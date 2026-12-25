@@ -31,11 +31,12 @@ func run(t: TestRunner) -> void:
 	_test_a_requisitioned_block_stops_being_calm(t)
 	_test_a_courtyard_can_be_reached(t)
 	_test_the_same_seed_plans_the_same_arcs(t)
-	_test_park_trees_keep_their_distance(t)
+	_test_the_trees_of_a_lot_keep_their_distance(t)
 	_test_a_quiet_square_is_dressed_with_its_monument(t)
 	_test_tree_runs_are_straight_runs_of_three_to_five(t)
 	_test_tree_runs_are_fixed_for_the_seed(t)
 	_test_trees_line_only_the_streets_a_run_may_take(t)
+	_test_a_side_street_of_her_first_walks_has_trees_near_its_ends_alone(t)
 	_test_pits_keep_their_spacing_across_a_whole_run(t)
 	_test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t)
 	_test_a_pit_is_on_its_streets_inner_sidewalk_on_streets_of_two_widths(t)
@@ -148,7 +149,7 @@ func _test_purposes_never_change_what_is_walkable(t: TestRunner) -> void:
 	# front yards: solid ground no building stands over, which no purpose's change opens.
 	var yards := 0
 	for i in 4:
-		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.seven_up_six_across(10, 2), 4)
+		var map := CityGenerator.generate(BASE_SEED + i * 7, Lattices.housed(Lattices.seven_up_six_across(10, 2), 4))
 		var before := _walkable_set(map)
 		map.repaint(_worst_case(map))
 		t.check(before == _walkable_set(map),
@@ -214,11 +215,11 @@ func _test_the_same_seed_plans_the_same_arcs(t: TestRunner) -> void:
 	t.check(same, "the same seed plans the same arcs")
 
 ## Two trees planted closer than the wider of their canopies read as one clump. A lot's trees are
-## placed by `_dress_block` with a spacing between them, so this drives the real placement
+## placed by `ParkTrees` with a spacing between them (a park's own stand in groups, `ParkFurniture`), so this drives the real placement
 ## pipeline (a built `City`, a real `start_day`) across a few seeds and holds every pair of trees
 ## `CityMap.anchor_of` puts in the same lot at least as far apart as the wider of the two is drawn,
 ## each at its own picture and scale.
-func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
+func _test_the_trees_of_a_lot_keep_their_distance(t: TestRunner) -> void:
 	var checked_any_pair := false
 	for seed_value: int in [BASE_SEED, BASE_SEED + 7, BASE_SEED + 14]:
 		var map := CityGenerator.generate(seed_value, Lattices.game())
@@ -238,7 +239,7 @@ func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 		var by_lot := {}
 		for node in city.props():
 			var prop := node as Prop
-			if prop.kind() != Prop.Kind.TREE:
+			if prop == null or prop.kind() != Prop.Kind.TREE:
 				continue
 			var anchor: Vector2i = map.anchor_of(map.block_at(prop.position))
 			var lot: Array = by_lot.get(anchor, [])
@@ -264,14 +265,13 @@ func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 ## **A quiet square is dressed with its statue or fountain at its centre** (minty-hedgehog 11): the
 ## real dressing (a built `City`, a real `start_day`) on the first two cities of the sweep that have a
 ## square stands exactly one, of the kind the layout carved, at the middle of its footing, with no tree
-## within a canopy's width of its base; and a square the arc requisitions keeps it standing on the
+## within the widest canopy's width of its base, at the largest a tree is drawn; and a square the arc requisitions keeps it standing on the
 ## churned ground, since its footing is solid all run and the dressing reads the layout, not the day's
 ## purpose.
 func _test_a_quiet_square_is_dressed_with_its_monument(t: TestRunner) -> void:
 	var dressed := 0
 	var requisitioned := 0
-	var clearance := Prop.MONUMENT_FOOTING_RADIUS \
-			+ TreePictures.widest_canopy() * City.PARK_TREE_SCALES.y
+	var clearance := Prop.MONUMENT_FOOTING_RADIUS + TreePictures.widest_canopy() * ParkTrees.SCALES.y
 	for map in _maps:
 		var squares: Array[Vector2i] = []
 		for block: Vector2i in map.blocks_with_plans():
@@ -300,7 +300,7 @@ func _test_a_quiet_square_is_dressed_with_its_monument(t: TestRunner) -> void:
 			var nearest := INF
 			for node in city.props():
 				var prop := node as Prop
-				if prop.kind() == Prop.Kind.TREE:
+				if prop != null and prop.kind() == Prop.Kind.TREE:
 					nearest = minf(nearest, prop.position.distance_to(centre))
 			t.check(nearest >= clearance, "seed %d square %s: the nearest tree stands %.0fpx from it, past %.0fpx"
 					% [map.city_seed(), block, nearest, clearance])
@@ -331,7 +331,7 @@ func _monuments_at(city: City, centre: Vector2) -> Array[Prop.Kind]:
 	var found: Array[Prop.Kind] = []
 	for node in city.props():
 		var prop := node as Prop
-		if prop.kind() in [Prop.Kind.STATUE, Prop.Kind.FOUNTAIN] \
+		if prop != null and prop.kind() in [Prop.Kind.STATUE, Prop.Kind.FOUNTAIN] \
 				and prop.position.distance_to(centre) < 1.0:
 			found.append(prop.kind())
 	return found
@@ -423,6 +423,20 @@ func _drawn_city(purpose: GameEnums.BlockPurpose, lattice := Lattices.game(), se
 	return map
 
 ## The street keys of `runs`, as a set.
+## **A street of her first two walks that runs across has a tree only at its first or last pit**, since one further in would
+## leave that sidewalk no room for what shuts a side street there; it has trees like any other.
+func _test_a_side_street_of_her_first_walks_has_trees_near_its_ends_alone(t: TestRunner) -> void:
+	var beside := 0
+	for map in _maps:
+		for tree in StreetTrees.planted(map):
+			if tree.street().z != 0 or not map.tutorial_ground().marks(tree.street()):
+				continue
+			beside += 1
+			var tiles := map.street_network().by_key(tree.street()).tile_rect()
+			t.check(mini(tree.tile().x - tiles.position.x, tiles.end.x - 1 - tree.tile().x) <= 1,
+					"seed %d: the tree at %s stands near an end of its street" % [map.city_seed(), tree.tile()])
+	t.check(beside > 0, "some such street has trees (%d)" % beside)
+
 func _run_streets(runs: Array[StreetTrees.Run]) -> Dictionary:
 	var keys := {}
 	for run in runs:
@@ -625,10 +639,14 @@ func _test_a_run_stays_off_a_precinct_on_streets_of_two_widths(t: TestRunner) ->
 ## **Two runs on one street line keep two lot-lengths between their nearest pits**, whole blocks of it: three blocks
 ## from one run's last to the next one's first where a lot-length is a block and the street that crosses there. With
 ## streets twelve tiles wide up the screen and six across it the lot-lengths are twenty tiles and fourteen, and a
-## run that took the other's would keep four blocks or two.
+## run that took the other's would keep four blocks or two. On blocks 14 tiles of 48px wide a block is 672px, and a run
+## that counted it in tiles of 32 would keep four as well.
 func _test_two_runs_on_one_line_keep_their_gap_on_streets_of_two_widths(t: TestRunner) -> void:
-	var lattice := StreetLattice.new(8, 2, 2, 8)
-	for axis: int in [0, 1]:
+	var of_two_widths := Lattices.of(8, 2, 2, 8)
+	for case: Array in [[of_two_widths, 0], [of_two_widths, 1],
+			[Lattices.asked_for({"block": "14x10", "tile": "48x32"}), 0]]:
+		var lattice: StreetLattice = case[0]
+		var axis: int = case[1]
 		var nearest := 100
 		for i in 24:
 			var map := _drawn_city(GameEnums.BlockPurpose.RESIDENTIAL, lattice, 4242 + i)
@@ -658,7 +676,7 @@ func _test_a_pit_is_never_on_a_junction_or_a_mouth(t: TestRunner) -> void:
 			t.check(within >= crossing.width(),
 					"seed %d: a pit at %s stands in a junction" % [map.city_seed(), tree.tile()])
 			var into_block := within - crossing.width()
-			t.check(into_block >= 1 and into_block <= Lattices.game().block() - 2,
+			t.check(into_block >= 1 and into_block <= crossing.block() - 2,
 					"seed %d: a pit at %s stands in a street mouth" % [map.city_seed(), tree.tile()])
 	t.check(checked > 0, "there were pits to check (%d)" % checked)
 
@@ -693,7 +711,7 @@ func _test_street_tree_beds_are_ground_decals(t: TestRunner) -> void:
 	var tree_count := 0
 	for node in city.props():
 		var prop := node as Prop
-		if prop.kind() == Prop.Kind.STREET_TREE:
+		if prop != null and prop.kind() == Prop.Kind.STREET_TREE:
 			tree_count += 1
 	t.check(planted.size() > 0, "the rendering contract has a planted tree to inspect")
 	t.check(tree_count == planted.size() and tree_count > 0,

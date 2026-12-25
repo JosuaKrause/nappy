@@ -24,7 +24,7 @@ somewhere.
   from north, and the pair of `@`s is a delimiter rather than decoration: a bearing's digits would
   otherwise run into the next step's. Every step presses both `move_*` axes at fractional strength
   through the same call the touch scheme uses, so the vector stays unit length and the rig walks at
-  `Tuning.WALK_SPEED` (92px/s) — **a step must never press a vector shorter than one**, which is
+  `Tuning.WALK_SPEED` (124px/s) — **a step must never press a vector shorter than one**, which is
   the rule `tests/test_touch.gd` holds for every input path. A malformed step fails the whole
   script rather than being skipped, because a script that silently drops one walks a different
   route than the one asked for. Three more shapes, for a trailer shot's path of several legs
@@ -40,6 +40,8 @@ somewhere.
   frames while the smooth one is pressed on physics ticks, so there the two agree to within a
   tick's walk; a recipe's `playback.smooth` presses both on ticks and is exact. It is pressed from the rig's physics tick, so it needs a script; a scene
   recipe asks for it with `playback.smooth`. No player's input path reads it.
+- **`--daylight SHARE`** starts the day with that share of its light and clock left, so a capture at dusk needs no wait:
+  `--daylight 0.05 --invincible` keeps the light there and nothing ends the day.
 - **`--flee [delay]`** turns round and runs when something starts chasing her. A rig that can only
   hold a direction can only ever demonstrate the *wrong* answer to a pursuit; the delay is the axis
   worth measuring — what the right answer costs when it is given late.
@@ -54,6 +56,9 @@ somewhere.
   checking is a sequence. The one thing it cannot do: `R` reloads the scene and the reloaded scene
   re-presses, so a rig restarting the game loops for ever — read the boot lines rather than waiting
   for the PNG.
+- **`--up-the-screen S D` moves where a script of seconds ends**: a leg up or down the screen covers `S` of the px it covers at
+  1, so a `--walk` written for the shipped pair ends elsewhere at another. A scene recipe, whose walk is such a script, is refused with
+  any but the shipped pair. Only her walk follows `S`, and nothing follows `D`.
 - **A direction or `run` given to `--press` is held, never tapped**: `--press move_right 2`, `--press run 2` and a key bound to one (`key:d`, `key:w`, the arrows, `key:shift`) press the action and keep it down, so the frame the capture draws has her walking. A tap's press and release land in the same frame and move nobody. `--walk`'s direction is held through the capture the same way, and everything the rig holds is let go once the frame has been read (or when the rig leaves the tree). A bare key sets `physical_keycode` as well as `keycode`, the one `project.godot`'s move bindings match.
 - **`--start-escape` with a rig has the escape's briefs pressed for it**, as `--route`'s walkers do: the section's brief holds the tree paused, and a `--walk` or an `--after` bounded run left behind it would go nowhere, so the rig presses it. A person's plain `--start-escape` keeps its brief, and so does the retry brief after a loss. The rig presses a held direction again every physics tick, since the touch controls let go of every direction whenever the tree pauses.
 - **`--spawn corner:nw|ne|sw|se`** points the camera where two border bands meet. It stands a couple

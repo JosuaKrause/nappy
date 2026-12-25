@@ -30,7 +30,7 @@ const _SCRATCH_SAVE := "user://test_finale_scratch.json"
 ## The seed the player played the escape on and could not win (inbox #771 in minty-lemur), from the building, and
 ## the tile on the tunnel chain's street where the second band's guard caught her.
 const PLAYERS_SEED := 4216201080
-const WHERE_THE_PLAYER_WAS_CAUGHT := Vector2i(74, 22)
+const WHERE_THE_PLAYER_WAS_CAUGHT := Vector2i(74, 24)
 
 ## Four cities rather than one. A chain is a search over a generated lattice and the thing most
 ## likely to go wrong about it — a park the walk cannot reach, an exit behind a wall — is a
@@ -93,6 +93,7 @@ const CASES: Array[String] = [
 	"_test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways",
 	"_test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground",
 	"_test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to",
+	"_test_no_chain_goes_through_an_alley",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -148,6 +149,25 @@ func _test_the_two_chains_part_at_the_door_and_never_meet_again(t: TestRunner) -
 				"seed %d: both chains are real walks (%d and %d cells)"
 				% [seed_value, plan.chains[0].cells.size(), plan.chains[1].cells.size()])
 
+## **Neither chain goes through an alley**, as no route of a day does (inbox #2668 in fluffy-panda, the
+## player: "let's take the alleys out of the route planning"), and both still arrive.
+func _test_no_chain_goes_through_an_alley(t: TestRunner) -> void:
+	for seed_value: int in SEEDS:
+		var map := MapCache.of(seed_value)
+		_paint_day_one(map)
+		var walk := FinalePlanner.route(map)
+		for chain in walk.chains:
+			t.check(chain.complete, "seed %d: the %s chain arrives" % [seed_value, CityExit.name_of(chain.exit_kind)])
+		var asked := 0
+		for rect in map.alley_lots():
+			for tile in map.rect_tiles(rect):
+				if map.tile_at(tile) != GameEnums.TileType.ALLEY:
+					continue
+				asked += 1
+				t.check(not walk.open_cells.has(map.route_cells().cell_of(tile)),
+						"seed %d: no chain holds the alley tile %s" % [seed_value, tile])
+		t.check(asked > 0, "seed %d: there were alley tiles to ask (%d)" % [seed_value, asked])
+
 ## *"A single path through the city that crosses three parks (the player can use them to calm down
 ## or get the baby back to sleep if it wakes up)."* Distinct is the load-bearing word: three stops
 ## on one park is one place to rest, not three.
@@ -184,13 +204,13 @@ const STOP_CROSSED_SEED := 4243
 ## show it (`_the_plain_walk_crosses`), so a change to the generator that takes the situation away fails here
 ## and does not leave the case passing on a city that no longer asks anything.
 ## - a leg to the exit crossing a stop the chain has already left: `4243`;
-## - a leg crossing a park of the other chain (`339462`) or one that is a stop of neither (`352171`);
-## - a leg crossing a stop of its own chain it has not reached yet (`338799`).
+## - a leg crossing a park of the other chain (`339462`) or one that is a stop of neither (`6`);
+## - a leg crossing a stop of its own chain it has not reached yet (`899`).
 const _SITUATIONS := {
 	STOP_CROSSED_SEED: "left",
 	339462: "other",
-	352171: "neither",
-	338799: "ahead",
+	6: "neither",
+	899: "ahead",
 }
 
 ## *"A route shouldn't go through it in the first place"* (inbox #2390 in jolly-otter), the escape's
@@ -203,43 +223,49 @@ const _SITUATIONS := {
 ## others than day 1's.
 func _test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to(t: TestRunner) -> void:
 	for seed_value: int in SEEDS + _SITUATIONS.keys():
-		var map := MapCache.of(seed_value)
-		_paint_the_last_day(map)
-		var grid := ReachabilityGrid.build(map)
-		var area_of := {}
-		var areas := ClosurePlanner.calm_areas(map)
-		for at in areas.size():
-			for tile in map.rect_tiles(areas[at].rect):
-				var node := grid.node_at(tile)
-				if node >= 0 and Tile.is_calm(map.tile_at(tile)):
-					area_of[node] = at
-		var plan := FinalePlanner.route(map)
-		var stops_of: Array[Array] = []
-		for chain: FinalePlanner.Chain in plan.chains:
-			var stop_areas: Array[int] = []
-			for stop: FinalePlanner.CalmArea in chain.stops:
-				stop_areas.append(area_of[stop.nodes[0]])
-			stops_of.append(stop_areas)
-		var shown := {}
-		for index in plan.chains.size():
-			var chain: FinalePlanner.Chain = plan.chains[index]
-			var met: Array[int] = []
-			for node in chain.nodes:
-				var at: int = area_of.get(node, -1)
-				if at >= 0 and (met.is_empty() or met[met.size() - 1] != at):
-					met.append(at)
-			t.check(met == stops_of[index],
-					"seed %d: a chain walks the calm areas of its stops once each, in order, and no other (%s, its stops %s)"
-					% [seed_value, met, stops_of[index]])
-			var taken: Dictionary = {}
-			if index == 1:
-				taken = plan.chains[0].cells.duplicate()
-				taken.erase(grid.cell_of(chain.nodes[0]))
-			for kind: String in _the_plain_walk_crosses(grid, chain, taken, area_of, stops_of[index], stops_of[1 - index]):
-				shown[kind] = true
+		var shown := what_the_plain_walks_cross(t, seed_value, MapCache.of(seed_value))
 		if _SITUATIONS.has(seed_value):
 			t.check(shown.has(_SITUATIONS[seed_value]),
 					"seed %d: the plain shortest walk still crosses a park (%s) that the chain keeps off" % [seed_value, _SITUATIONS[seed_value]])
+
+## Checks both chains of `map`, the city of `seed_value`, on the last day's ground, and answers the names of what
+## their plain shortest legs would cross (`_the_plain_walk_crosses()`). `tests/probes/escape_plain_walks.gd` scans
+## cities with it for one that shows a given name.
+func what_the_plain_walks_cross(t: TestRunner, seed_value: int, map: CityMap) -> Dictionary:
+	_paint_the_last_day(map)
+	var grid := ReachabilityGrid.build(map)
+	var area_of := {}
+	var areas := ClosurePlanner.calm_areas(map)
+	for at in areas.size():
+		for tile in map.rect_tiles(areas[at].rect):
+			var node := grid.node_at(tile)
+			if node >= 0 and Tile.is_calm(map.tile_at(tile)):
+				area_of[node] = at
+	var plan := FinalePlanner.route(map)
+	var stops_of: Array[Array] = []
+	for chain: FinalePlanner.Chain in plan.chains:
+		var stop_areas: Array[int] = []
+		for stop: FinalePlanner.CalmArea in chain.stops:
+			stop_areas.append(area_of[stop.nodes[0]])
+		stops_of.append(stop_areas)
+	var shown := {}
+	for index in plan.chains.size():
+		var chain: FinalePlanner.Chain = plan.chains[index]
+		var met: Array[int] = []
+		for node in chain.nodes:
+			var at: int = area_of.get(node, -1)
+			if at >= 0 and (met.is_empty() or met[met.size() - 1] != at):
+				met.append(at)
+		t.check(met == stops_of[index],
+				"seed %d: a chain walks the calm areas of its stops once each, in order, and no other (%s, its stops %s)"
+				% [seed_value, met, stops_of[index]])
+		var taken: Dictionary = {}
+		if index == 1:
+			taken = plan.chains[0].cells.duplicate()
+			taken.erase(grid.cell_of(chain.nodes[0]))
+		for kind: String in _the_plain_walk_crosses(grid, chain, taken, area_of, stops_of[index], stops_of[1 - index]):
+			shown[kind] = true
+	return shown
 
 ## What the plain shortest legs of `chain` (each from where the last leg ended to the nearest node of its
 ## next stop, the exit last, with `taken` the other chain's cells as wall and no calm area as wall) cross
@@ -560,9 +586,9 @@ const TWO_ARCHWAY_FIXTURE_SEEDS := [1, 7, 55]
 
 func _test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways(t: TestRunner) -> void:
 	var game := func(seed_value: int) -> CityMap:
-		return CityGenerator.generate(seed_value, Lattices.game(), CityGenerator.MIN_BUILDING_ROWS, 2)
+		return CityGenerator.generate(seed_value, Lattices.housed(Lattices.game(), Lattices.game().sizes().house_rows(), 2))
 	var fixture := func(seed_value: int) -> CityMap:
-		return CityGenerator.generate(seed_value, Lattices.seven_up_six_across(10, 2), 4, 2)
+		return CityGenerator.generate(seed_value, Lattices.housed(Lattices.seven_up_six_across(10, 2), 4, 2))
 	var game_seeds: Array[int] = []
 	game_seeds.assign(TWO_ARCHWAY_GAME_SEEDS)
 	var fixture_seeds: Array[int] = []
@@ -1109,7 +1135,7 @@ func _test_luring_its_guard_off_is_the_way_past_a_roadblock(t: TestRunner) -> vo
 ## that shows the lure walk beside it is not walking past nothing, and the player's rule is that
 ## luring the guard off is the way past (inbox #771 in minty-lemur). The warning runs its clock
 ## while she walks on, so the charge starts with her about level with the band, and it closes the
-## gap at 38px/s more than her walk: on every street the rig walks her along the sidewalk to where
+## gap at 51px/s more than her walk: on every street the rig walks her along the sidewalk to where
 ## the ground ends, and a charge that has begun is followed on (`RoadblockRig.TAIL`) until it has
 ## caught her, **round the corner where her street ends sooner**, since he follows her round
 ## buildings (`ChaseWay`) and turning the next corner is no way past him (inbox #1534 in
@@ -1129,7 +1155,7 @@ static func _check_a_posted_walk_is_caught(t: TestRunner, where: String, posted:
 ## is round, keeping only the sliver of its step that runs along it, and loses her; his way round
 ## (`PursuitSpec.walks_round_buildings()`, `ChaseWay`) brings him round the corner after her. With the
 ## band 48, 80 and 112px short of the cross street. A straight walker on a planned street is caught
-## some 20 to 60px past the band (`tests/probes/escape_roadblock_cost.gd` prints it), but on this
+## some 290 to 410px past the band (`tests/probes/escape_roadblock_cost.gd` prints it), but on this
 ## hand-drawn street her lane runs along its far edge and his way to it runs round his own band's
 ## end, so he reaches her later, after she has turned the corner; the walk below checks both on
 ## each band (she turned it, and he caught her).
@@ -1514,14 +1540,12 @@ const _NO_MASTS: Array[MastSites.Site] = []
 ## The escape's own rows, the four the city section's bag draws (`DaySpec.walk_bag_rows()`).
 const ESCAPE_ROWS := ["military_convoy", "abduction", "roadblock", "finale_explosion"]
 
-## **An alley's mouth wall fits the mouth**, on a day and in the escape: the widest row whose body
-## is no wider than the alley (`SealPlanner.plan_day()` picks it). A day's soft rows always
-## fitted; the escape's own list is seals sized for a whole street, and the widest of them
+## **An alley's mouth wall fits the mouth**, on a day and in the escape: a day's stall is as wide as the alley, and the
+## escape takes the widest row whose body is no wider (`SealPlanner.plan_day()` picks it). The escape's own list is seals sized for a whole street, and the widest of them
 ## stood across a 64px alley and two tiles into the buildings either side, over their roofs.
 ## *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for example")* Asked of every alley-mouth wall
 ## the escape's plans stand, by its body: nothing of it reaches a building tile.
 func _test_an_alley_mouth_wall_fits_the_mouth(t: TestRunner) -> void:
-	var mouth := float(Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE)
 	# Every day's own seal plan, on a city each, asked for the walls it stands on an alley's mouth.
 	var day_walls := 0
 	var map_of_days := MapCache.of(SEEDS[0])
@@ -1539,8 +1563,13 @@ func _test_an_alley_mouth_wall_fits_the_mouth(t: TestRunner) -> void:
 						!= GameEnums.TileType.ALLEY:
 					continue
 				day_walls += 1
-				t.check(seal.row().obstructs_within() * 2.0 <= mouth,
-						"day %d's alley-mouth row %s fits the mouth" % [day, seal.row_id()])
+				var alley := map_of_days.alley_at(map_of_days.world_to_tile(seal.placed_at()))
+				var between := map_of_days.tile_rect_to_world(alley)
+				var body := seal.shut_ground().box()
+				t.check(absf(body.size.x - between.size.x) < 0.5 and absf(body.position.x - between.position.x) < 0.5
+						if alley.size.x < alley.size.y else
+						absf(body.size.y - between.size.y) < 0.5 and absf(body.position.y - between.position.y) < 0.5,
+						"day %d's alley-mouth row %s fills the mouth from house to house and no further" % [day, seal.row_id()])
 	t.check(day_walls > 0, "there were days' alley-mouth walls to ask about (%d)" % day_walls)
 	var walls := 0
 	for seed_value: int in SEEDS:

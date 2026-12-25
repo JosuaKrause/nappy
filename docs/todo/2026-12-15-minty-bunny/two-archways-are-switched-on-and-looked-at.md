@@ -1,6 +1,6 @@
 # Two archways are switched on, and looked at
 
-**The change:** `CityGenerator.COURTYARD_ARCHWAYS` from 1 to 2, in a pull request of its own, before the next release. It waits for nothing. Everything that reads a courtyard's archways takes two already (`tools/decisions.sh minty-bunny`).
+**The change:** `Tuning.COURTYARD_ARCHWAYS` from 1 to 2, in a pull request of its own, before the next release. It waits for nothing. Everything that reads a courtyard's archways takes two already (`tools/decisions.sh minty-bunny`), and a run is played on two with `--archways 2`.
 
 **What the player gets:** a courtyard she can enter from one street and leave onto another, so that it is a way through the block and a place to calm the baby on the way: "inner court yards should have two entrances" (PLAYTEST-24 1).
 

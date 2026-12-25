@@ -17,12 +17,14 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 	match look.picture():
 		EventDef.Look.CAT, EventDef.Look.MOUSE, EventDef.Look.YELLER, EventDef.Look.NEIGHBOR, \
 				EventDef.Look.DOG_WALKER, EventDef.Look.BUSKER, EventDef.Look.LOOSE_DOG, \
-				EventDef.Look.LEAF_BLOWER, EventDef.Look.CYCLIST, EventDef.Look.CHARGING_DOG, \
+				EventDef.Look.CYCLIST, EventDef.Look.CHARGING_DOG, \
 				EventDef.Look.CHATTING_MOTHER, EventDef.Look.POSTER_CREW, \
-				EventDef.Look.POSTER_CREW_SQUARE, EventDef.Look.SKIP, EventDef.Look.IMPACT_CRATER, \
+				EventDef.Look.POSTER_CREW_SQUARE, EventDef.Look.IMPACT_CRATER, \
 				EventDef.Look.LANE_CRATER, EventDef.Look.STEAM, EventDef.Look.LOUDSPEAKER_MAST, \
 				EventDef.Look.SCHOOLCHILDREN, EventDef.Look.STREET_CHASE, EventDef.Look.FOOD_CART:
 			return FigureLook.new(event, look, body, drawer, skip_draw, drawn_view, trail)
+		EventDef.Look.LEAF_BLOWER:
+			return LeafBlowerLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.DELIVERY_VAN, EventDef.Look.FIRE_ENGINE, EventDef.Look.ICE_CREAM_VAN, \
 				EventDef.Look.LORRY, EventDef.Look.POLICE_CAR, EventDef.Look.UNMARKED_VAN, \
 				EventDef.Look.RIOT_VAN, EventDef.Look.ARMY_TRUCK, EventDef.Look.MOVING_VAN, \
@@ -34,19 +36,22 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 			return PursuerLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.BIRDS, EventDef.Look.SQUIRRELS:
 			return FlockLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.BARRICADE, \
-				EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.SCAFFOLDING, \
+		EventDef.Look.BARRICADE, \
+				EventDef.Look.COLLAPSED_FRONTAGE, \
 				EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN, \
 				EventDef.Look.WORKS_FENCE:
 			return SpreadLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.CAFE, EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT:
+		EventDef.Look.CAFE, EventDef.Look.SKIP, EventDef.Look.SCAFFOLDING, EventDef.Look.ROADWORKS, \
+				EventDef.Look.STALL:
+			return SidewalkFillingLook.new(event, look, body, drawer, skip_draw, drawn_view)
+		EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT:
 			return RankLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
 			return RoadblockLook.new(event, look, body, drawer, skip_draw, drawn_view,
 					barrier_post)
 		EventDef.Look.BURNING_BUILDING:
 			return FireLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.CHECKPOINT_HUT, EventDef.Look.CHECKPOINT_GATE, EventDef.Look.CHECKPOINT_POST:
+		EventDef.Look.CHECKPOINT_HUT, EventDef.Look.CHECKPOINT_GATE:
 			return CheckpointLook.new(event, look, body, drawer, skip_draw, drawn_view)
 	# `NONE`; `BURNT_SHELL`, drawn on the building it stands against; and a look drawn only in its
 	# badge (`LookSpec.drawn_only_in_its_badge()`, `EXPLOSION`).

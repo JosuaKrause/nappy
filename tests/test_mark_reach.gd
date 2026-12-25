@@ -6,7 +6,7 @@ extends RefCounted
 const TILE := Tuning.TILE_SIZE
 
 func run(t: TestRunner) -> void:
-	var game: Array[float] = [768.0, 1216.0, 1376.0]
+	var game: Array[float] = [784.0, 1232.0, 1408.0]
 	t.check(MarkReach.rings(Lattices.game()) == game, "on the game's lattice the rings are %s: %s"
 			% [game, MarkReach.rings(Lattices.game())])
 	# A block and a half and the seven-tile street; half a block and that street more; a block and it more.
@@ -17,6 +17,6 @@ func _test_the_rings(t: TestRunner, lattice: StreetLattice, tiles: Array[float])
 	var rings := MarkReach.rings(lattice)
 	t.check(rings.size() == 3 and rings[0] == tiles[0] * TILE and rings[1] == tiles[1] * TILE
 			and rings[2] == tiles[2] * TILE,
-			"on blocks of %d tiles they are %s tiles: %s px" % [lattice.block(), tiles, rings])
+			"on blocks of %d tiles they are %s tiles: %s px" % [lattice.block_size().x, tiles, rings])
 	t.check(MarkReach.near(lattice) == rings[0] and MarkReach.widest(lattice) == rings[2],
 			"the circle is the first of them and the widest the last")

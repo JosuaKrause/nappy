@@ -4,6 +4,8 @@ extends RefCounted
 ## A city that violates these is not merely ugly — it makes a run unwinnable in ways the
 ## player cannot see, so it is checked across many seeds rather than by looking at one.
 
+const ParkLayoutSuite := preload("res://tests/test_park_layout.gd")
+
 ## Seeds the guarantee sweep validates. Two hundred is the one long loop in this suite that earns
 ## its minutes: `CityGenerator.validation_problems()` is the whole of `docs/CITY.md`'s layout
 ## contract, the failures it exists to catch are one-seed-in-a-hundred arrangements, and a city that
@@ -29,13 +31,13 @@ var _cities := {}
 ## The lattice the case being run lays its cities out on: `run()` stands each of `_lattices()` here in turn.
 var _lattice: StreetLattice = null
 
-## The one number of the rows a building needs (`CityGenerator.MIN_BUILDING_ROWS`) the cities of the case being
+## The one number of the rows a building needs (`Tuning.MIN_BUILDING_ROWS`) the cities of the case being
 ## run are laid by, handed to the generator with the lattice.
-var _least_rows := CityGenerator.MIN_BUILDING_ROWS
+var _least_rows := Lattices.game().sizes().house_rows()
 
 ## The number of archways each courtyard of the cases being run is cut with
-## (`CityGenerator.COURTYARD_ARCHWAYS`), handed to the generator with the lattice.
-var _archways := CityGenerator.COURTYARD_ARCHWAYS
+## (`Tuning.COURTYARD_ARCHWAYS`), handed to the generator with the lattice.
+var _archways := Lattices.game().sizes().archways()
 
 ## **The fixture of the city the rows are written for**: blocks of 10 on streets seven tiles wide up the screen and
 ## six across it, with the least rows of a building 4. A case on it asks of the generator's rows what no
@@ -44,10 +46,14 @@ var _archways := CityGenerator.COURTYARD_ARCHWAYS
 const FIXTURE_BLOCK := 10
 const FIXTURE_LEAST_ROWS := 4
 ## The archways of a courtyard on the fixture, as a number and not the generator's own
-## (`CityGenerator.COURTYARD_ARCHWAYS`, one): the city the courts are written for has two, a way in by one
+## (`Tuning.COURTYARD_ARCHWAYS`, one): the city the courts are written for has two, a way in by one
 ## street and out by another.
 const FIXTURE_ARCHWAYS := 2
-## The least rows on blocks of 8, as a number and not the game's own (`CityGenerator.MIN_BUILDING_ROWS`): four rows on each
+## How deep a block is at the least, in tiles, for a park on it to have three benches, the game's own depth, and for two: on
+## shallower ones the playground, its path and what stands in the middle leave no ground for more.
+const LEAST_BLOCK_FOR_THREE_BENCHES := 12
+const LEAST_BLOCK_FOR_TWO_BENCHES := 10
+## The least rows on blocks of 8, as a number and not the game's own (`Tuning.MIN_BUILDING_ROWS`): four rows on each
 ## side of an alley across it do not fit a block of 8.
 const LEAST_ROWS_ON_BLOCKS_OF_EIGHT := 2
 ## How many of `_seed(i)`'s cities the sweep that validates every guarantee checks on a lattice that nothing is
@@ -68,9 +74,9 @@ func _lattices() -> Array[StreetLattice]:
 ## holds anything on a generated map, which is what makes one copy safe to hand round.
 func _map(i: int) -> CityMap:
 	if i >= CACHED_SEEDS:
-		return CityGenerator.generate(_seed(i), _lattice, _least_rows, _archways)
+		return CityGenerator.generate(_seed(i), _lattice)
 	if not _cities.has(i):
-		_cities[i] = CityGenerator.generate(_seed(i), _lattice, _least_rows, _archways)
+		_cities[i] = CityGenerator.generate(_seed(i), _lattice)
 	var found: CityMap = _cities[i]
 	return found
 
@@ -80,7 +86,7 @@ func run(t: TestRunner) -> void:
 	for at in lattices.size():
 		# The game's lattice, the first, validates every seed of the sweep; the others, which nothing is built
 		# on in the game, the fixture's fewer.
-		_stand_on(lattices[at], CityGenerator.MIN_BUILDING_ROWS if at == 0 else LEAST_ROWS_ON_BLOCKS_OF_EIGHT,
+		_stand_on(lattices[at], Lattices.game().sizes().house_rows() if at == 0 else LEAST_ROWS_ON_BLOCKS_OF_EIGHT,
 				SEEDS_TO_VALIDATE if at == 0 else FIXTURE_SEEDS_TO_VALIDATE)
 		_run_on_the_lattice(t)
 		_test_a_calm_zone_is_a_route_rather_than_a_lap(t)
@@ -94,8 +100,8 @@ func run(t: TestRunner) -> void:
 
 ## Makes `lattice` the one the next cases lay their cities out on, by `least_rows`.
 func _stand_on(lattice: StreetLattice, least_rows: int, seeds_to_validate: int,
-		archways: int = CityGenerator.COURTYARD_ARCHWAYS) -> void:
-	_lattice = lattice
+		archways: int = Lattices.game().sizes().archways()) -> void:
+	_lattice = Lattices.housed(lattice, least_rows, archways)
 	_least_rows = least_rows
 	_archways = archways
 	_seeds_to_validate = seeds_to_validate
@@ -111,6 +117,7 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_determinism(t)
 	_test_buildings_tile_the_blocks(t)
 	_test_no_building_is_shallower_than_its_lots_least(t)
+	_test_every_park_is_laid_out(t)
 	_test_a_one_row_piece_is_a_validation_problem(t)
 	_test_home_opens_onto_the_street(t)
 	_test_a_precincts_own_ground_is_never_built_over(t)
@@ -126,6 +133,7 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_a_missing_arm_has_no_crossing_on_it(t)
 	_test_nothing_goes_into_a_precinct(t)
 	_test_a_precincts_end_is_a_t_junction(t)
+	_test_no_precinct_lies_across_the_main_road(t)
 	_test_bollards_stand_where_the_paving_begins(t)
 	_test_an_alley_is_exactly_one_cell_wide(t)
 	_test_a_quiet_square_has_its_monument_at_its_centre(t)
@@ -328,15 +336,15 @@ func _test_guarantees_hold_across_seeds(t: TestRunner) -> void:
 
 func _test_determinism(t: TestRunner) -> void:
 	for i in 5:
-		var first := CityGenerator.generate(_seed(i), _lattice, _least_rows, _archways)
-		var second := CityGenerator.generate(_seed(i), _lattice, _least_rows, _archways)
+		var first := CityGenerator.generate(_seed(i), _lattice)
+		var second := CityGenerator.generate(_seed(i), _lattice)
 		t.check(first.walk_tiles() == second.walk_tiles(),
 				"seed %d regenerates the identical map" % _seed(i))
 		t.check(first.home_tile_rect() == second.home_tile_rect(), "seed %d puts the home back" % _seed(i))
 		t.check(first.calm_blocks_now() == second.calm_blocks_now(), "seed %d keeps its parks" % _seed(i))
 
-	var a := CityGenerator.generate(_seed(1), _lattice, _least_rows, _archways)
-	var b := CityGenerator.generate(_seed(2), _lattice, _least_rows, _archways)
+	var a := CityGenerator.generate(_seed(1), _lattice)
+	var b := CityGenerator.generate(_seed(2), _lattice)
 	t.check(a.walk_tiles() != b.walk_tiles(), "different seeds produce different cities")
 
 func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
@@ -354,6 +362,40 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 				if map.tile_at(tile) != GameEnums.TileType.BUILDING:
 					stray += 1
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
+
+## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
+## place its ways run to, a playground that lies along one of them with a whole side and that no path runs under
+## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, and three benches at the
+## least on the game's blocks, fewer on shallower ones (where they and the trees may stand is `tests/test_park_furniture.gd`'s). The objects the map hands out are one and the
+## same each time.
+func _test_every_park_is_laid_out(t: TestRunner) -> void:
+	var deep := _lattice.block_size().y
+	var fewest := 3 if deep >= LEAST_BLOCK_FOR_THREE_BENCHES else 2 if deep >= LEAST_BLOCK_FOR_TWO_BENCHES else 1
+	var parks := 0
+	var wrong: Array[String] = []
+	for i in CACHED_SEEDS:
+		var map := _map(i)
+		for block: Vector2i in map.blocks_with_plans():
+			if map.starting_purpose(block) != GameEnums.BlockPurpose.PARK:
+				continue
+			parks += 1
+			var layout := map.layout_of(block)
+			var park := map.park_layout(block)
+			var why := ParkLayoutSuite.faults(park, map.tile_rect_to_world(layout.open_ground()),
+					map.tile_rect_to_world(layout.playground_rect()))
+			if park.playground() != layout.playground_rect() or not layout.open_ground().grow(-1).encloses(park.playground()):
+				why.append("its playground is not the one laid")
+			if map.park_layout(block) != park:
+				why.append("laid out twice")
+			var things := map.park_furniture(block)
+			if things.benches().size() < fewest:
+				why.append("%d benches" % things.benches().size())
+			if map.park_furniture(block) != things:
+				why.append("furnished twice")
+			if not why.is_empty():
+				wrong.append("%d %s: %s" % [_seed(i), block, why])
+	t.check(parks > 0, "there are parks to ask (%d)" % parks)
+	t.check(wrong.is_empty(), "every park is laid out (not %s)" % [wrong.slice(0, 6)])
 
 ## **No building is shallower than its own lot's least rows: every piece has a wall and a roof, courtyards
 ## included** (the player's rule for every building the city draws, inbox #1957 in minty-gecko). The
@@ -385,7 +427,7 @@ func _test_no_building_is_shallower_than_its_lots_least(t: TestRunner) -> void:
 				"seed %d: the pieces still cover every BUILDING tile exactly once" % _seed(i))
 	t.check(pieces > 0 and courtyards > 0,
 			"the sweep had buildings and courtyards to ask (%d pieces, %d courtyards)" % [pieces, courtyards])
-	if _lattice.block() < 2 * _least_rows + CityGenerator.COURTYARD_SIZE_TILES:
+	if _lattice.across().block() < 2 * _least_rows + CityGenerator.COURTYARD_SIZE_TILES:
 		t.check(beside_courts > 0, "and some piece stood beside a court the block leaves fewer rows round (%d)"
 				% beside_courts)
 
@@ -398,13 +440,13 @@ func _least_rows_of(map: CityMap, lot: Rect2i) -> int:
 	if layout == null or not _lattice.block_rect(block).encloses(lot) or not layout.has_open_ground() \
 			or map.starting_purpose(block) != GameEnums.BlockPurpose.COURTYARD:
 		return _least_rows
-	return mini(_least_rows, (_lattice.block() - layout.open_ground().size.y) / 2)
+	return mini(_least_rows, (_lattice.across().block() - layout.open_ground().size.y) / 2)
 
 ## **A piece the join pass cannot join is a problem the second opinion names**, so `generate()` takes
 ## the next seed rather than ship a one-row building: a one-row lot added to a generated city is
 ## named, and the city as generated names none.
 func _test_a_one_row_piece_is_a_validation_problem(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_seed(0), _lattice, _least_rows, _archways)
+	var map := CityGenerator.generate(_seed(0), _lattice)
 	var whole := CityGenerator.validation_problems(map)
 	t.check(whole.is_empty(), "the city as generated names no problem: %s" % [whole])
 	var shallow := Rect2i(Vector2i.ZERO, Vector2i(3, 1))
@@ -457,7 +499,7 @@ func _test_a_precincts_own_ground_is_never_built_over(t: TestRunner) -> void:
 	# The sweep's own cities, plus the one seed that is here by name rather than by index. Built as
 	# `[map, seed]` pairs rather than as a set of seed numbers so the forty come out of `_map()`,
 	# which the guarantee sweep above has already generated and kept.
-	var checked: Array = [[CityGenerator.generate(24757, _lattice, _least_rows, _archways), 24757]]
+	var checked: Array = [[CityGenerator.generate(24757, _lattice), 24757]]
 	for i in seeds:
 		checked.append([_map(i), _seed(i)])
 	var precincts_found := 0
@@ -631,9 +673,8 @@ func _test_calm_zones_are_one_lot_of_one_thing(t: TestRunner) -> void:
 ## zone's, and solid ground, which is what tells the crowd and the telemetry map it is a wall.
 func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, seed_value: int) -> void:
 	var layout: BlockLayout = map.layout_of(anchor)
-	t.check(layout.open_ground().size.x == layout.open_ground().size.y
-			and layout.open_ground().size.x > CityGenerator.COURTYARD_SIZE_TILES,
-			"seed %d: complex %s has a square court %s tiles across, more than a single block's"
+	t.check(mini(layout.open_ground().size.x, layout.open_ground().size.y) > CityGenerator.COURTYARD_SIZE_TILES,
+			"seed %d: complex %s has a court %s tiles across, more than a single block's"
 			% [seed_value, anchor, layout.open_ground().size])
 	# The mass round the court holds a period less two tiles of building from side to side, whatever the block.
 	var mass := map.lot_rect(anchor).size - layout.open_ground().size
@@ -680,67 +721,43 @@ func _check_apartment_complex(t: TestRunner, map: CityMap, anchor: Vector2i, see
 			"seed %d complex %s took its %d inside streets (found %d)"
 			% [seed_value, anchor, absorbed, built])
 
-## The claim M21 exists to make good, as a relationship rather than a number.
+## **A calm zone is a route and not a lap, and one walk across it is not the whole of a nap.** Standing still drains
+## the sleepiness, so progress asks for motion, and in one block that is walking in a circle. A zone is long enough to
+## walk somewhere: one walk across it has to be worth a real share of a full meter, and never all of it, since then
+## arriving would be the whole game.
 ##
-## Playtest 03 watched the traced player walk in a circle inside a courtyard for twenty seconds.
-## That is what the rules ask for and no balance pass removes it: standing still *drains*
-## sleepiness, so progress requires motion, and a calm block is ten tiles across. The fix has
-## to be geometric — the calm has to be big enough that filling the meter is a matter of walking
-## somewhere rather than of walking round.
+## The rate falls with the size of a lot (`Tuning.sleepiness_calm_multiplier()`), so that a small area pays about as
+## much for one walk across itself as a big one: every shape is held within half of each other in walks to fill the
+## meter. A flat rate leaves one block and the big zone nearly three times apart.
 ##
-## So: crossing a zone corner to corner has to be worth a real share of a full meter, and it must
-## not be the whole of it — if a traverse filled the meter, arriving would be the whole game.
-##
-## **And the other half of this test was rewritten in M52 rather than repaired.** It used to say a
-## single block is *not* worth that share — "which is why one is a lap" — and that was the right
-## sentence while every calm area filled at one rate. The rate is a curve over the lot's width now
-## (`Tuning.sleepiness_calm_multiplier`), and the whole point of the curve is that **a small area
-## pays about as much per traverse of itself as a big one does**. Restating the old assertion
-## against the new rate would have been asserting the thing that was just deliberately removed, so
-## what is checked instead is the property the curve is *for*: the two sizes are within half of each
-## other in traverses-per-meter, where before the change they were 2.75x apart.
-##
-## Note what did **not** move, because it is the reason M21 exists and the curve does not repeal it:
-## a block is still a lap and a zone is still a route. The curve pays for the lap; it does not make
-## the block bigger.
+## The way across is asked in the px of the city she walks, streets in it included, whose tiles are wider than 32 px.
 func _test_a_calm_zone_is_a_route_rather_than_a_lap(t: TestRunner) -> void:
-	var zone_blocks := Tuning.CALM_ZONE_BLOCKS * Tuning.CALM_ZONE_BLOCKS
-	var fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(zone_blocks)
-	var block_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(1)
-	var zone := (Tuning.CALM_ZONE_BLOCKS * _lattice.block() * Vector2i.ONE
-			+ (Tuning.CALM_ZONE_BLOCKS - 1) * _lattice.box_size()) * Tuning.TILE_SIZE
-	var block_px := _lattice.block() * Tuning.TILE_SIZE
-	var zone_cross := Vector2(zone).length() / Tuning.WALK_SPEED
-	var block_cross := sqrt(2.0) * block_px / Tuning.WALK_SPEED
-	t.check(zone_cross > fill * 0.25,
-			"crossing a calm zone (%.1fs) is a quarter of a full meter (%.1fs) or better"
-			% [zone_cross, fill])
-	t.check(zone_cross < fill,
-			"and a zone is still not a whole meter in one traverse (%.1fs of %.1fs)"
-			% [zone_cross, fill])
+	var walks_to_fill := {}
+	var shapes: Array[Vector2i] = [Vector2i.ONE]
+	shapes.append_array(Tuning.CALM_ZONE_SHAPES)
+	for shape: Vector2i in shapes:
+		var fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(shape.x * shape.y)
+		var across := _one_walk_across(shape)
+		walks_to_fill[shape] = fill / across
+		t.check(across < fill, "one walk across calm ground of %s blocks (%.2f s) does not fill the meter (%.2f s)"
+				% [shape, across, fill])
+		t.check(shape == Vector2i.ONE or across > fill * 0.25,
+				"and across a zone it is a quarter of a full meter or better (%s, %.2f s of %.2f)" % [shape, across, fill])
+	var most: float = walks_to_fill.values().max()
+	var least: float = walks_to_fill.values().min()
+	t.check(most / least < 1.5, "a small calm area costs about as many walks across itself as a big one does (%s)"
+			% [walks_to_fill])
 
-	# Traverses of itself to fill the meter, for each size. The curve exists to bring these
-	# together; a ratio far from 1 in either direction is a size that is the obviously right or
-	# obviously wrong destination for a reason that is not about what it is.
-	var zone_laps := fill / zone_cross
-	var block_laps := block_fill / block_cross
-	t.check(maxf(zone_laps, block_laps) / minf(zone_laps, block_laps) < 1.5,
-			"a small calm area costs about what a zone does per traverse of itself "
-			+ "(%.1f laps against %.1f)" % [block_laps, zone_laps])
-	t.check(block_laps > 1.0 and zone_laps > 1.0,
-			"and neither size is filled by one traverse (%.1f, %.1f)" % [block_laps, zone_laps])
-
-	# **And the rectangle sits between them, which is the claim M52 added the shape on.** A 2x1 is
-	# a length rather than a diagonal — you walk it end to end — so its traverse is the long side
-	# and nothing else, and the curve pays it for two blocks. If this ever falls outside the two
-	# above, a rectangle has stopped being a calm area of its own and become either the obvious
-	# choice or the one nobody walks to.
-	var strip_fill := Tuning.METER_MAX / Tuning.sleepiness_gain_calm(Tuning.CALM_ZONE_BLOCKS)
-	for long_side: int in [zone.x, zone.y]:
-		var strip_laps := strip_fill / (float(long_side) / Tuning.WALK_SPEED)
-		t.check(strip_laps > 1.0 and strip_laps < maxf(block_laps, zone_laps) * 1.5,
-				"a 2x1 calm zone costs about what the other two do per traverse of itself "
-				+ "(%.1f laps, against %.1f and %.1f)" % [strip_laps, block_laps, zone_laps])
+## The seconds one walk across calm ground of `shape` blocks takes her: corner to corner where it is as many blocks
+## wide as deep, and from end to end of the longer side where it is a strip.
+func _one_walk_across(shape: Vector2i) -> float:
+	var tiles := _lattice.blocks_rect(Rect2i(Vector2i.ONE, shape))
+	var way := _lattice.grid().rect_of(tiles).size
+	if shape.x > shape.y:
+		way.y = 0.0
+	elif shape.y > shape.x:
+		way.x = 0.0
+	return _lattice.ground_rule().travel().length(way) / Tuning.WALK_SPEED
 
 ## The street lattice is never cut by generation, so closing any one street segment must
 ## still leave a way to a park. This is the property that lets Act IV drop barricades
@@ -1134,6 +1151,32 @@ func _test_a_precincts_end_is_a_t_junction(t: TestRunner) -> void:
 							"seed %d: %s at span %s's box is still a real junction"
 							% [_seed(i), tile, span])
 
+## **The main road is never a dead end for cars**: its carriageway is road or crossing over its whole length, the
+## southern shore's end included, so no precinct is paved across it. A precinct may end at it, and the sweep
+## counts the cities where one does, so that the guarantee is not passing on spans that never come near. Every
+## city of the sweep still has its two precincts, each three blocks long.
+func _test_no_precinct_lies_across_the_main_road(t: TestRunner) -> void:
+	var beside := 0
+	for i in _seeds_to_validate:
+		var map := _map(i)
+		var spans := map.precinct_stretches()
+		t.check(spans.size() == 2, "seed %d: a city has two precincts (%d)" % [_seed(i), spans.size()])
+		var spine := map.main_road_corridor()
+		for span in spans:
+			t.check(span.w - span.z + 1 == Tuning.PRECINCT_BLOCKS,
+					"seed %d: precinct %s is %d blocks long" % [_seed(i), span, Tuning.PRECINCT_BLOCKS])
+			if span.x == 0 and (span.z == spine or span.w == spine - 1):
+				beside += 1
+		var street := _lattice.up()
+		var middle := street.start_of(spine) + street.road_start() + street.road() / 2
+		var paved := 0
+		for y: int in map.size_in_tiles().y:
+			var type := map.tile_at(Vector2i(middle, y))
+			if type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING:
+				paved += 1
+		t.check(paved == 0, "seed %d: the main road is paved on %d rows by precincts %s" % [_seed(i), paved, spans])
+	t.check(beside > 0, "some precinct ends at the main road (%d)" % beside)
+
 ## `along`/`across` rather than `x`/`y`, the same swap `_test_nothing_goes_into_a_precinct`'s own
 ## rect does — a vertical span's corridor is the *x* band and its along-coordinate is *y*.
 func _along_across_rect(vertical: bool, along_lo: int, along_size: int,
@@ -1215,15 +1258,15 @@ func _test_an_alley_is_exactly_one_cell_wide(t: TestRunner) -> void:
 					else alley.position.y - lot.position.y
 			t.check(offset % 2 == 0, "seed %d: alley %s sits an even %d from the block's edge"
 					% [_seed(i), alley, offset])
-			t.check(offset >= 2 and offset <= _lattice.block() - Tuning.ALLEY_WIDTH_TILES - 2,
+			t.check(offset >= 2 and offset <= (lot.size.x if vertical else lot.size.y) - Tuning.ALLEY_WIDTH_TILES - 2,
 					"seed %d: alley %s leaves two tiles of building either side (offset %d)"
 					% [_seed(i), alley, offset])
 			if not vertical:
 				t.check(offset >= _least_rows and offset % (_least_rows / 2) == 0
-						and _lattice.block() - Tuning.ALLEY_WIDTH_TILES - offset >= _least_rows,
+						and lot.size.y - Tuning.ALLEY_WIDTH_TILES - offset >= _least_rows,
 						"seed %d: alley %s across the block lies %d rows from its north edge, on a multiple of half of %d, and leaves %d of building south"
 						% [_seed(i), alley, offset, _least_rows,
-						_lattice.block() - Tuning.ALLEY_WIDTH_TILES - offset])
+						lot.size.y - Tuning.ALLEY_WIDTH_TILES - offset])
 	t.check(rolled > 0, "some block's layout holds an alley (%d found)" % rolled)
 
 ## **The tutorial's ground is laid in every generated city, and nothing lasting stands on it**
@@ -1291,7 +1334,7 @@ func _test_the_tutorials_ground_is_laid_and_nothing_lasting_is_built_on_it(t: Te
 ## marked street taken out of the lattice after the fact is a problem it names, and so is the second
 ## walk's own park street, which only the second walk's route stands on.
 func _test_the_second_opinion_sees_a_tutorial_street_gone(t: TestRunner) -> void:
-	var map := CityGenerator.generate(_seed(0), _lattice, _least_rows, _archways)
+	var map := CityGenerator.generate(_seed(0), _lattice)
 	var whole := CityGenerator.validation_problems(map)
 	t.check(whole.is_empty(), "the city as generated holds every guarantee: %s" % [whole])
 	var key := map.tutorial_ground().marked_streets()[0]
@@ -1529,8 +1572,8 @@ func _test_the_side_opposite_the_first_archway_has_room(t: TestRunner) -> void:
 		for seed_value in OPPOSITE_SEEDS:
 			var seed_of_the_city := seed_value * 977 + 31
 			var where := "blocks of %d, least %d, seed %d" % [block_size, least, seed_of_the_city]
-			var map := CityGenerator.generate(seed_of_the_city, lattice, least, 2)
-			var with_one := CityGenerator.generate(seed_of_the_city, lattice, least, 1)
+			var map := CityGenerator.generate(seed_of_the_city, Lattices.housed(lattice, least, 2))
+			var with_one := CityGenerator.generate(seed_of_the_city, Lattices.housed(lattice, least, 1))
 			# `generate()` takes the next seed when a city is refused, so a second archway that broke
 			# the seed would otherwise be hidden by the next seed's city: the two are the seed's own.
 			if with_one.city_seed() == seed_of_the_city \
@@ -1612,7 +1655,7 @@ func _test_the_search_through_the_seeds_is_rare(t: TestRunner) -> void:
 ## direction's street lands on a different tile or a different count whichever way it is swapped. The
 ## places are written out below by hand from those numbers, never taken from the generator's own answer.
 func _the_lattice_of_two_widths() -> StreetLattice:
-	return StreetLattice.new(8, 2, 2, 7)
+	return Lattices.of(8, 2, 2, 7)
 
 ## **Two places where the generator picks a direction's street, and a lattice of equal widths cannot tell
 ## the right pick from the wrong one**: how far from the home a calm footprint must stand, by the period of

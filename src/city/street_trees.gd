@@ -173,6 +173,7 @@ static func planted(map: CityMap) -> Array[Fixture]:
 			found.append(_tree_at(map.tile_to_world(tile), tile, segment.key()))
 		return found
 	var door_tile := _door_tile(map)
+	var bare := _kept_for_what_shuts_a_side_street(map)
 	for run in runs(map):
 		# A street tree stands against the curb, which keeps the lane along the building fronts clear
 		# for anybody looking at a shop window.
@@ -180,7 +181,7 @@ static func planted(map: CityMap) -> Array[Fixture]:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("street_tree:%d:%d:%d:%d:%d" % [map.city_seed(),
 					0 if run.horizontal else 1, run.index, run.first, offset])
-			found.append_array(_plant_side(map.lattice(), run, offset, rng, door_tile))
+			found.append_array(_plant_side(map.lattice(), run, offset, rng, door_tile, bare))
 	for i in found.size():
 		if map.has_tree_move_from(found[i].tile()):
 			var moved_to := map.tree_move_from(found[i].tile())
@@ -225,16 +226,16 @@ static func _too_close_to_a_run_on_the_same_line(lattice: StreetLattice, run: Ru
 			return true
 	return false
 
-## The fewest empty blocks that have to separate two runs on the same kerb line for
-## `_pit_spacing()` to hold between the closest pits either could plant — the
-## last candidate tile of one run's last block (a block less `_MOUTH_MARGIN_TILES` and one cells in)
-## against the first candidate tile of the other's first block (`_MOUTH_MARGIN_TILES` cells in).
+## The fewest blocks on from one run's last block the next run on the same kerb line may start, for
+## `_pit_spacing()` to hold between the closest pits either could plant: the last candidate tile of the
+## one's last block (`_MOUTH_MARGIN_TILES` in from its end) and the first of the other's first block (as
+## many in from its start). Worked out in px, since a block's tiles are not 32 px at every size.
 static func _min_run_gap_blocks(lattice: StreetLattice, horizontal: bool) -> int:
-	var period := lattice.cross_streets(not horizontal).period()
-	var tiles_needed := _pit_spacing(lattice, horizontal) / float(Tuning.TILE_SIZE)
-	var gap := ceili((tiles_needed - 2.0 * _MOUTH_MARGIN_TILES + lattice.block() - 1) \
-			/ float(period))
-	return maxi(gap, 1)
+	var crossing := lattice.cross_streets(not horizontal)
+	var first := crossing.end_of(0) + _MOUTH_MARGIN_TILES
+	var last := crossing.end_of(0) + crossing.block() - 1 - _MOUTH_MARGIN_TILES
+	var over_a_block := crossing.px_of(last) - crossing.px_of(first)
+	return maxi(ceili((_pit_spacing(lattice, horizontal) + over_a_block) / crossing.period_px()), 1)
 
 static func _street_kind_of(map: CityMap, segment: StreetNetwork.Segment) -> GameEnums.StreetKind:
 	var vertical := not segment.horizontal
@@ -266,11 +267,34 @@ static func _fronts_a_qualifying_block(map: CityMap, segment: StreetNetwork.Segm
 static func _door_tile(map: CityMap) -> Vector2i:
 	return Vector2i(map.home_tile_rect().position.x, map.home_tile_rect().end.y)
 
-## One kerb of one run, planted end to end. The `along` coordinate walks each block's own street
+## **All but the first and the last tile a pit may take on either curb of a street across that her first two walks mark**
+## (`TutorialGround.marks()`), as a set: a tree further in would leave that sidewalk no room for the things that shut a side
+## street of the walk at its mouth (`SealPlanner._body_in_a_mouth()`), which are half a block long, where a branch of the
+## day's walk takes the street's other end. So no tree is planted on one, on any day. A street running up the screen is long
+## enough for both. Where the walks lie follows from the main road, the seed and her home (`TutorialGround.for_city()`), so a
+## map restored from its facts, which carries no ground of theirs, plants the same trees; a map with no home has no walks.
+static func _kept_for_what_shuts_a_side_street(map: CityMap) -> Dictionary:
+	var kept := {}
+	if not map.home_tile_rect().has_area():
+		return kept
+	var ground := map.tutorial_ground()
+	if ground == null:
+		ground = TutorialGround.for_city(map.main_road_corridor(), map.city_seed(), map.home_block_coordinate(), map.lattice())
+	for key in ground.marked_streets():
+		var street := map.street_network().by_key(key)
+		if street == null or not street.horizontal:
+			continue
+		var tiles := street.tile_rect()
+		for lane in street.section().curb_lanes():
+			for x in range(tiles.position.x + _MOUTH_MARGIN_TILES + 1, tiles.end.x - _MOUTH_MARGIN_TILES - 1):
+				kept[Vector2i(x, tiles.position.y + lane)] = true
+	return kept
+
+## One kerb of one run, planted end to end. No pit is dug on a tile of `bare`. The `along` coordinate walks each block's own street
 ## tiles inside the mouth margin and simply skips the junctions between them, so the spacing is
 ## measured over the run and a junction never carries a pit.
 static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: RandomNumberGenerator,
-		door_tile: Vector2i) -> Array[Fixture]:
+		door_tile: Vector2i, bare: Dictionary) -> Array[Fixture]:
 	var street := lattice.streets(not run.horizontal)
 	var crossing := lattice.cross_streets(not run.horizontal)
 	var cross_tile := street.start_of(run.index) + offset
@@ -283,13 +307,13 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 		var segment_key := Vector3i(block, run.index, 0) if run.horizontal \
 				else Vector3i(run.index, block, 1)
 		var base := crossing.end_of(block)
-		for k in range(_MOUTH_MARGIN_TILES, lattice.block() - _MOUTH_MARGIN_TILES):
+		for k in range(_MOUTH_MARGIN_TILES, crossing.block() - _MOUTH_MARGIN_TILES):
 			var along_tile := base + k
 			var tile := Vector2i(along_tile, cross_tile) if run.horizontal \
 					else Vector2i(cross_tile, along_tile)
 			if _chebyshev(tile, door_tile) <= 1:
 				continue
-			if rng.randf() >= STREET_TREE_PLANT_CHANCE:
+			if rng.randf() >= STREET_TREE_PLANT_CHANCE or bare.has(tile):
 				continue
 			var along_world := lattice.grid().axis(not run.horizontal).middle_of(along_tile)
 			if last_along > -INF and absf(along_world - last_along) < spacing:

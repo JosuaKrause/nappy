@@ -113,8 +113,8 @@ static func _crane_ground(street: StreetNetwork.Segment, lattice: StreetLattice)
 	var middle := rect.position.x + rect.size.x * 0.5
 	var from := floori(middle - CRANE_REACH_TILES * 0.5)
 	var to := ceili(middle + CRANE_REACH_TILES * 0.5)
-	return Rect2i(Vector2i(from, rect.position.y - lattice.block()),
-			Vector2i(to - from, lattice.block()))
+	return Rect2i(Vector2i(from, rect.position.y - lattice.across().block()),
+			Vector2i(to - from, lattice.across().block()))
 
 ## The kinds that can close a **street** on a given day. `Array[int]` rather than `Array[Kind]`
 ## because an enum is not a legal array element type — the values are `Kind` all the same. `PARK`

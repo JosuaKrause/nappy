@@ -57,7 +57,8 @@ const GRASS := Color("6d9159")
 const ALLEY_FLOOR := Color("3c3a42")
 const SQUARE_STONE := Color("9a9184")
 const HOME_STOOP := Color("b8836a")
-const SAND := Color("cbb083")
+## Lighter than either floor a playground has, so that it shows on a map between a lawn and a street.
+const PLAYGROUND := Color("cbb083")
 const FOREST_FLOOR := Color("4d6b45")
 const QUIET_STONE := Color("7f8a86")
 const COURTYARD_STONE := Color("9b9384")
@@ -193,7 +194,7 @@ const BUTTON_PRESSED := Color(0.95, 0.93, 0.88, 0.95)
 const BUTTON_SYMBOL := Color(0.97, 0.96, 0.94, 1.0)
 
 # --------------------------------------------------------------- buildings ---
-# One asset set covers every building: the near-white wall and roof tiles are multiplied by
+# One asset set covers every building: the near-white bricks and roof tiles are multiplied by
 # the variant's colour. These therefore still decide what a building looks like.
 
 const _ROOFS: Array[Color] = [
@@ -205,9 +206,22 @@ const _ROOFS: Array[Color] = [
 static func building_roof(variant: int) -> Color:
 	return _ROOFS[posmod(variant, _ROOFS.size())]
 
-## The visible front face is the roof colour in shade.
+## The bricks of the houses, one for each variant's roof: yellow, red and brown ones, the yellow and the red of
+## the fronts the player said yes to (inbox #2608 in dappled-stork) and a darker one of each. They are drawn near
+## white with their own shading and multiplied by this, and stay darker than the sidewalk and duller than any
+## cue's color, so whoever walks before them and a mark over them read first.
+const _WALLS: Array[Color] = [
+	Color("b08a5c"), Color("a3746a"), Color("83715f"),
+	Color("9a7a50"), Color("9a6a55"), Color("937c68"),
+]
+
+## The colour of a house's bricks for a building variant index.
 static func building_wall(variant: int) -> Color:
-	return building_roof(variant).darkened(0.42)
+	return _WALLS[posmod(variant, _WALLS.size())]
+
+## The bricks of her own house: its roof's brown in shade, which no other house wears.
+static func her_wall(variant: int) -> Color:
+	return building_roof(variant).darkened(0.22)
 
 ## A burnt-out block keeps its own colour underneath, drained and darkened, so the corner is
 ## recognisably the corner it was — which is the whole point of a scar.
@@ -215,7 +229,7 @@ static func burnt(colour: Color) -> Color:
 	return colour.lerp(Color("2e2a2c"), 0.72)
 
 ## A burnt building's front wall: drained to ash rather than blackened outright, so the soot over
-## its burnt-out windows and door (`Building.WINDOW_BURNT`, `ENTRANCE_DOOR_BURNT`) is black against
+## its burnt-out windows and door (`CityKit.WindowLook.BURNT`, `CityKit.Door.BURNT`) is black against
 ## it. A wall as dark as the soot hides the one mark that says the building burned, and reads as a
 ## building merely left dark. The roof above it keeps `burnt()`.
 static func burnt_wall(colour: Color) -> Color:

@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_a_count_of_tiles_is_the_px_they_add_up_to(t)
 	_test_the_first_tile_beyond_a_rect_is_the_one_outside_it_on_every_side(t)
 	_test_a_shape_covers_the_tiles_of_the_grid_it_is_handed(t)
+	_test_a_reach_covers_every_tile_within_it_whatever_their_size(t)
 
 static func _uneven() -> TileGrid:
 	return TileGrid.new(TileAxis.new([40, 40, 44, 40, 44, 40, 40, 32] as Array[int]),
@@ -102,3 +103,18 @@ func _test_a_shape_covers_the_tiles_of_the_grid_it_is_handed(t: TestRunner) -> v
 	t.check(shape.tiles_under(even, at) != found, "the even grid names other tiles for the same body")
 	t.check(found[0] == uneven.tile_at(at) or found.has(uneven.tile_at(at)),
 			"the tile the middle of the body stands on is one of them")
+
+## **No tile whose middle lies within a reach is left out of the count of tiles it covers**, on tiles of 32 px and on
+## smaller and uneven ones, where the reach over 32 would stop short: 280 px are nine tiles of 32 and ten of 28.
+func _test_a_reach_covers_every_tile_within_it_whatever_their_size(t: TestRunner) -> void:
+	var small := TileGrid.new(TileAxis.new([40, 28, 28, 28] as Array[int]), TileAxis.new([48] as Array[int]))
+	t.check(small.least_tile() == 28.0 and small.most_tiles_in(280.0) == 10 and TileGrid.even().most_tiles_in(280.0) == 9,
+			"the count is the smallest tile's")
+	for grid: TileGrid in [TileGrid.even(), small, _uneven()]:
+		for reach: float in [20.0, 100.0, 280.0]:
+			for column in 8:
+				var middle := grid.middle_of(Vector2i(column, 0)).x
+				var beyond := grid.most_tiles_in(reach) + 1
+				t.check(absf(grid.middle_of(Vector2i(column + beyond, 0)).x - middle) > reach
+						and absf(grid.middle_of(Vector2i(column - beyond, 0)).x - middle) > reach,
+						"the first tile past the count lies past %.0f px of column %d" % [reach, column])

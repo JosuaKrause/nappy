@@ -28,10 +28,11 @@ extends WayIn
 ## goes.
 
 ## What a carriageway tile costs to walk, against one for any other walkable tile.
-const ROAD_COST := 24
-## The most tiles one re-plan may take off the queue: several times what a detour round a body
-## takes, bounded so a ground with no way out never costs a frame more than this.
-const REPLAN_EXPANSIONS := 500
+const ROAD_COST := 27
+## The most tiles one re-plan may take off the queue: more than the longest detour round a street that shut takes
+## on the cities `tests/test_resistance_neighbor_walks.gd` walks, bounded so a ground with no way out never costs
+## a frame more than this. A longer way round can still be missed (`tests/probes/leafy_osprey_neighbor_gives_up.gd`).
+const REPLAN_EXPANSIONS := 600
 
 const _STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const _UNREACHED := -1

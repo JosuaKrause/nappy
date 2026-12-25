@@ -137,6 +137,47 @@ func _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t: TestRunner)
 			"each reads as the row built at the run's timing (--chargers 1.5 1.2)")
 	_shut(t, main)
 
+## Every lattice `main` asked its city's map on, and a real city laid out on each.
+class AskedStreets extends RefCounted:
+	var streets: Array[StreetLattice] = []
+
+	func ask(seed_value: int, lattice: StreetLattice) -> CityMap:
+		streets.append(lattice)
+		return CityGenerator.generate(seed_value, lattice)
+
+## **`main` lays its city out on the settings the run was started on** (`RunConfig.city_sizes()`, `RunConfig.ground_rule()`),
+## one lattice for the map, whose ground rule whoever moves on it asks, and for the rows; and hands the escape's
+## building, which has no streets, the same rule.
+func _test_a_boot_lays_its_city_out_on_the_runs_settings(t: TestRunner) -> void:
+	var rule := GroundRule.new(0.643, 0.8)
+	var asked := AskedStreets.new()
+	var main := _instance(["--block", "10x13", "--up-the-screen", "0.643", "0.8"], Calls.new())
+	main.use_city_maps(asked.ask)
+	await _enter(t, main)
+	t.check(asked.streets.size() == 1 and asked.streets[0].block_size() == Vector2i(10, 13)
+			and asked.streets[0].ground_rule().same_as(rule),
+			"the map is asked for on blocks of 10 by 13 under the rule --up-the-screen asked for")
+	t.check(Boot.city(main).map().lattice() == asked.streets[0], "and the city stands on that map")
+	for node: Node in _all(main, "EventInstance").slice(0, 1):
+		t.check((node as EventInstance).row().lattice() == asked.streets[0], "its rows are written for the same streets")
+	_shut(t, main)
+	main = await _boot(t, ["--up-the-screen", "0.643", "0.8", "--start-escape", "--no-title"], Calls.new())
+	var her := Boot.player(main)
+	t.check(her.press_for(Vector2(1.0, 1.0)).is_equal_approx(rule.travel().heading_of_seen(Vector2(1.0, 1.0))),
+			"and she walks the building under the rule")
+	_shut(t, main)
+
+## A refused setting of either kind ends the game before a map is asked for.
+func _test_a_refused_setting_ends_the_game_before_anything_is_built(t: TestRunner) -> void:
+	for words: Array in [["--block", "9x13"], ["--up-the-screen", "0.2", "1"]]:
+		var calls := Calls.new()
+		var main := _instance(words, calls)
+		var asked := AskedStreets.new()
+		main.use_city_maps(asked.ask)
+		t.add_child(main)
+		t.check(calls.quits.size() == 1 and asked.streets.is_empty(), "%s quits with no city asked for" % [words])
+		main.free()
+
 ## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
 ## walked with the movement keys held, her pictures go by twice as fast for the ground she covers as her
 ## legs ask. Which way the two numbers count is `tests/test_pushing_figure.gd`'s.
@@ -504,6 +545,8 @@ func run(t: TestRunner) -> void:
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
+	await _test_a_boot_lays_its_city_out_on_the_runs_settings(t)
+	await _test_a_refused_setting_ends_the_game_before_anything_is_built(t)
 	await _test_a_step_rate_run_hands_her_the_rate(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)
@@ -530,6 +573,7 @@ func run(t: TestRunner) -> void:
 	await _test_focus_lost_during_the_opening_shot_opens_the_pause_when_it_ends(t)
 	await _test_focus_lost_while_the_title_goes_to_black_opens_the_pause_when_the_shot_ends(t)
 	await _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t)
+	await _test_a_press_while_she_walks_out_cuts_the_walk_short(t)
 	await _test_a_run_on_another_seed_opens_on_the_shot(t)
 	await _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t)
 	await _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t)
@@ -555,7 +599,8 @@ func run(t: TestRunner) -> void:
 ## at her door.** Each process frame starts after the frame's physics, and everything is read then,
 ## at one moment: the current camera, the canvas transform it has set (a camera made current or freed
 ## in the frame's physics sets or hands back the transform there and then) and the door. Each entry
-## is `[camera name, world centre, she is shown, door's picture]`, recorded until `done` answers
+## is `[camera name, world centre, she is through the door, door's picture, where she stands, the way she
+## faces, how much of the HUD shows, ticks run]`, recorded until `done` answers
 ## true and `after` frames more.
 func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Array[Array]:
 	var frames: Array[Array] = []
@@ -570,11 +615,60 @@ func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Arr
 		var current := viewport.get_camera_2d()
 		var door := HomeDoorReads.door(Boot.city(main))
 		frames.append([String(current.name) if current else "none", centre,
-				Boot.player(main).visible, door.get("picture") if door else &"",
-				Boot.player(main).global_position, Boot.player(main).facing_direction()])
+				Boot.player(main).global_position.y > Boot.city(main).home_door().doorway().end.y,
+				door.get("picture") if door else &"",
+				Boot.player(main).global_position, Boot.player(main).facing_direction(),
+				(Boot.hud(main).get_node("Root") as Control).modulate.a, Engine.get_physics_frames()])
 		if done.call():
 			left -= 1
 	return frames
+
+## Each picture of a booted game as it is drawn, read after everything else in its process frame has run:
+## `[her door stands open, how far in px her feet are past the foot of its wall, the day's start is held,
+## anything of her is drawn over the doorway]`.
+class DoorPictures extends Node:
+	var _main: Node
+	var _seen: Array[Array] = []
+
+	func _init(main: Node) -> void:
+		_main = main
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		process_priority = 1000
+
+	func _process(_delta: float) -> void:
+		var city := Boot.city(_main)
+		var door := HomeDoorReads.door(city)
+		var opening := _main.get_node_or_null("DoorOpening") as DoorOpening
+		_seen.append([door != null and door.get("picture") == City.OPEN_DOOR_TEXTURE,
+				Boot.player(_main).global_position.y - city.home_door().doorway().end.y,
+				opening != null and opening.is_holding(),
+				Boot.player(_main).draws_over(city.home_door().doorway())])
+
+	func seen() -> Array[Array]:
+		return _seen
+
+## How far past the foot of the wall her feet are at the least once nothing of her is drawn over the doorway: her
+## picture's height above the ground point it stands on.
+const _CLEAR_OF_THE_DOOR := Stroller.FIGURE_HEIGHT - PushingFigure.PARENT_BELOW_THE_GROUND
+
+## **Her door is not shut while her picture still stands before it** (the player: "in the clip where she walks out
+## the door the door closes too early"): the first shut picture after an open one has her feet her own drawn
+## height past the foot of the wall, or she would be drawn over a shut door, and nothing of her is over the
+## doorway in it. Returns that picture's index, -1 when
+## the door was never seen to shut.
+func _check_the_door_waits_for_her_picture(t: TestRunner, seen: Array[Array], start: String) -> int:
+	var opened := false
+	for i in seen.size():
+		if seen[i][0]:
+			opened = true
+		elif opened:
+			t.check(not seen[i][3], "%s: nothing of her is over the doorway when the door is seen shut" % start)
+			t.check((seen[i][1] as float) >= _CLEAR_OF_THE_DOOR,
+					"%s: her door shuts only once her picture is past it (feet %.1f px past its foot, at least %.0f)"
+					% [start, seen[i][1], _CLEAR_OF_THE_DOOR])
+			return i
+	t.check(false, "%s: her door is seen open and then shut" % start)
+	return -1
 
 ## **The game walks her down out of her door and turns her to the way the route goes, and then the
 ## walk is hers**: she ends on the sidewalk below her door's column facing the route's first leg
@@ -598,13 +692,15 @@ func _check_the_game_walks_her_down_and_turns_her(t: TestRunner, main: Node, cit
 	t.check(player.facing_direction().is_equal_approx(route.facing_from(doorstep)),
 			"facing the way the route goes (%s)" % player.facing_direction())
 
-## **Her door opens at the start of a day with no shot in front of it, and shuts behind her** (inbox
+## **Her door opens at the start of a day with no shot in front of it** (inbox
 ## #2153 in misty-llama: "no, the door opening should happen every day."). Day 3 is started through the
 ## title (a `--day 3` boot), day 4 through the day's end and the summary's continue, the two ways a day
 ## starts at her door when no shot does, and the view each frame draws is read as day 1's is
-## (`_drawn_frames()`): her door stands open with her not yet shown and the view already centred on the
-## spot just below it, she is then shown there facing south with the door still open, and it is shut by
-## the time the beat is over. Days from the third on have no walk, so she stays where she appeared.
+## (`_drawn_frames()`): her door stands open with her still inside and the view already centred on the
+## spot just below it, she walks out onto that spot facing south, the view still. That spot is close under the
+## door, so she is still drawn over the doorway there and the door stands open into play; it shuts after her
+## first steps away (`_check_the_door_shuts_as_she_steps_off_it()`). Days from the third on begin there, and
+## day 3 is ended with the door open before day 4 begins.
 func _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE,
@@ -613,52 +709,108 @@ func _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t: TestRunner
 	var city := Boot.city(main)
 	var spot := city.map().stepping_out_position()
 	await Boot.press_title_button(t, main)
-	await _check_her_door_opens_and_shuts(t, main, city, spot, "day 3, from the title")
-	# The day's end and the summary's continue start the next day the same way.
+	await _check_her_door_opens(t, main, city, spot, "day 3, from the title")
+	await _check_the_door_shuts_as_she_steps_off_it(t, main, "day 3")
+	# The day's end and the summary's continue start the next day the same way. This one is ended while she
+	# still stands before her open door.
 	Boot.day(main).day_finished.emit(GameEnums.DayResult.WON)
 	await t.get_tree().physics_frame
 	await Boot.press_continue_button(t, main)
-	await _check_her_door_opens_and_shuts(t, main, city, spot, "day 4, from a summary's continue")
+	await _check_her_door_opens(t, main, city, spot, "day 4, from a summary's continue")
+	Boot.day(main).day_finished.emit(GameEnums.DayResult.WON)
+	await t.get_tree().physics_frame
+	await Boot.press_continue_button(t, main)
+	await _check_her_door_opens(t, main, city, spot, "day 5, after a day ended with the door open")
 	booted.free_all()
 	seat.end()
 
+## **Play begins with her door open behind her; it stays open while she stands, and while she walks up to it,
+## and shuts in the steps that take her picture off it.**
+func _check_the_door_shuts_as_she_steps_off_it(t: TestRunner, main: Node, start: String) -> void:
+	var pictures := DoorPictures.new(main)
+	t.add_child(pictures)
+	for _tick in 15:
+		await t.get_tree().physics_frame
+	Input.action_press(&"move_up")
+	for _tick in 15:
+		await t.get_tree().physics_frame
+	Input.action_release(&"move_up")
+	await t.get_tree().process_frame
+	t.check(not pictures.seen().is_empty() and pictures.seen().all(func(picture: Array) -> bool: return picture[0]),
+			"%s: the door stands open while she stands before it and walks up to it (%d pictures)"
+			% [start, pictures.seen().size()])
+	Input.action_press(&"move_down")
+	var limit := 3 * Engine.physics_ticks_per_second
+	while limit > 0 and pictures.seen().back()[0]:
+		limit -= 1
+		await t.get_tree().physics_frame
+	Input.action_release(&"move_down")
+	_check_the_door_waits_for_her_picture(t, pictures.seen(), start)
+	pictures.free()
+
 ## One start of a day at her door, read frame by frame from where it is under way: see
 ## `_test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot()`.
-func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot: Vector2,
+func _check_her_door_opens(t: TestRunner, main: Node, city: City, spot: Vector2,
 		start: String) -> void:
 	var opened := [false]
 	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
 	var clock: Array[float] = []
 	var street: Array[Vector2] = []
+	# Read on every physics tick of the beat, which the door's own length counts in: a loaded machine
+	# draws few frames in that time and still runs every tick.
+	var each_tick := func() -> void:
+		var door := HomeDoorReads.door(city)
+		var opening := main.get_node_or_null("DoorOpening") as DoorOpening
+		if door and door.get("picture") == City.OPEN_DOOR_TEXTURE and opening != null and opening.is_holding():
+			clock.append(Boot.day(main).seconds_left())
+			# All of them together: any one may stand at a curb and let a car go by.
+			street.append(crowd.agents().reduce(func(all: Vector2, agent: CrowdAgent) -> Vector2: return all + agent.position, Vector2.ZERO) as Vector2)
+	t.get_tree().physics_frame.connect(each_tick)
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			var door := HomeDoorReads.door(city)
 			var picture: Variant = door.get("picture") if door else &""
-			if picture == City.OPEN_DOOR_TEXTURE and not Boot.player(main).visible:
-				clock.append(Boot.day(main).seconds_left())
-				var agents := crowd.agents()
-				street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
 			opened[0] = opened[0] or picture == City.OPEN_DOOR_TEXTURE
-			return opened[0] and picture == City.DOOR_TEXTURE, 3)
+			return opened[0] and not (main.get_node("DoorOpening") as DoorOpening).is_holding(), 3)
+	t.get_tree().physics_frame.disconnect(each_tick)
 	var beat := frames.filter(func(frame: Array) -> bool:
 			return frame[3] == City.OPEN_DOOR_TEXTURE and not frame[2])
-	t.check(not beat.is_empty(), "%s: her door stands open with her not yet shown (%d frames)"
+	t.check(not beat.is_empty(), "%s: her door stands open with her still inside (%d frames)"
 			% [start, beat.size()])
 	t.check(beat.all(func(frame: Array) -> bool:
 				return (frame[1] as Vector2).distance_to(spot) < 3.0),
 			"%s: and the view is already centred on the spot just below it" % start)
 	t.check(clock.size() > 3 and clock.all(func(left: float) -> bool: return left == clock[0]),
-			"%s: the day's clock holds still while the door stands open" % start)
+			"%s: the day's clock holds still while the door holds the start" % start)
 	t.check(street.size() > 3 and street.any(func(at: Vector2) -> bool: return at != street[0]),
-			"%s: and the street moves on behind it (the first crowd agent is not frozen)" % start)
-	var out := frames.filter(func(frame: Array) -> bool:
-			return frame[3] == City.OPEN_DOOR_TEXTURE and frame[2])
-	t.check(not out.is_empty() and (out[0][4] as Vector2).distance_to(spot) < 3.0
-			and (out[0][5] as Vector2).is_equal_approx(Vector2.DOWN),
-			"%s: she is shown there facing south with the door still open" % start)
-	t.check(frames.back()[3] == City.DOOR_TEXTURE and frames.back()[2],
-			"%s: and the door has shut behind her once she is shown" % start)
+			"%s: and the street moves on behind it (its crowd is not frozen)" % start)
+	var out := frames.filter(func(frame: Array) -> bool: return frame[2])
+	t.check(not out.is_empty() and out.all(func(frame: Array) -> bool:
+				return ((frame[5] as Vector2).is_equal_approx(Vector2.DOWN)
+						and (frame[1] as Vector2).distance_to(frames[0][1] as Vector2) < 0.5)),
+			"%s: she comes out facing south, the view still" % start)
+	t.check(_longest_step(frames) < 12.0,
+			"%s: walking the whole way, never put down at once (the longest step %.1f px a tick)" % [start, _longest_step(frames)])
+	t.check(frames.back()[3] == City.OPEN_DOOR_TEXTURE and frames.back()[2],
+			"%s: and play begins with the door open behind her, she still drawn over it" % start)
 	t.check((frames.back()[4] as Vector2).distance_to(spot) < 3.0,
-			"%s: and she has not been walked anywhere (%s)" % [start, frames.back()[4]])
+			"%s: and she stands on that spot (%s)" % [start, frames.back()[4]])
+
+## The furthest she is moved in a tick between two frames of `frames` once she is out of the house: a loaded
+## machine runs several ticks to a frame, so a frame's step is shared among them.
+func _longest_step(frames: Array[Array]) -> float:
+	var longest := 0.0
+	for i in range(1, frames.size()):
+		if frames[i][2]:
+			longest = maxf(longest, (frames[i][4] as Vector2).distance_to(frames[i - 1][4] as Vector2)
+					/ maxf(float((frames[i][7] as int) - (frames[i - 1][7] as int)), 1.0))
+	return longest
+
+## The index of the first of `frames` that is two frames and two ticks after the one at `from`.
+func _at_rest(frames: Array[Array], from: int) -> int:
+	var i := from + 2
+	while i < frames.size() - 1 and (frames[i][7] as int) - (frames[from][7] as int) < 2:
+		i += 1
+	return i
 
 ## The index of the first frame no shot camera drew, after one it did; -1 with none.
 func _hand_back_frame(frames: Array[Array]) -> int:
@@ -1292,6 +1444,38 @@ func _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t: TestRunner) -
 	booted.free_all()
 	seat.end()
 
+## **A press while she is on her way out cuts the walk short**: she stands where play begins, clear of her door on
+## day 1, and her door is shut, in the very next picture.
+func _test_a_press_while_she_walks_out_cuts_the_walk_short(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
+			MapCache.source())
+	var main := booted.main
+	await Boot.press_title(t, main, "Tap", true)
+	var pictures := DoorPictures.new(main)
+	t.add_child(pictures)
+	# The first press cuts the way back to her door, which opens; she is waited for until her feet are out of it
+	# and her picture is not yet clear.
+	Boot.press_a_key(main)
+	var limit := 10 * Engine.physics_ticks_per_second
+	while limit > 0 and (pictures.seen().is_empty() or (pictures.seen().back()[1] as float) < 0.0):
+		limit -= 1
+		await t.get_tree().physics_frame
+	var doorway_foot := Boot.city(main).home_door().doorway().end.y
+	t.check(not pictures.seen().is_empty() and pictures.seen().back()[0]
+			and Boot.player(main).global_position.y - doorway_foot < _CLEAR_OF_THE_DOOR,
+			"she is on her way through her open door (%.1f px past its foot)"
+			% (Boot.player(main).global_position.y - doorway_foot))
+	Boot.press_a_key(main)
+	for _frame in 3:
+		await t.get_tree().process_frame
+	var last: Array = pictures.seen().back()
+	t.check(not last[0] and (last[1] as float) >= _CLEAR_OF_THE_DOOR and not last[2],
+			"cut short, she stands clear of her door, it is shut and play has begun (%.1f px past its foot)" % last[1])
+	pictures.free()
+	booted.free_all()
+	seat.end()
+
 ## **A run plays its seed's own city, and day 1 opens on its opening shot on any seed**, since every
 ## generated city is laid round its tutorial route. The suite's city source is the cache of the
 ## generator's cities, and the run's city is drawn through it as the game draws it
@@ -1314,19 +1498,25 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 
 ## The room `figure` is given, as world ground.
 func _room_of(figure: ParkFigure) -> Rect2:
+	if figure.look().kind() == ParkPeople.Pose.SITTING:
+		var drawn := ParkSeat.drawn(figure.look().way())
+		return Rect2(figure.position + drawn.position, drawn.size)
 	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
 	return Sprites.standing_rect(figure.position, room)
 
-## **Day 1's opening shot drives cars on the pan and keeps them out of the home block's picture, sits
-## the park's squirrels from its first frame, and fades into play** (inbox #2088 in freckled-owl).
+## **Day 1's opening shot has people on its way, drives cars on the pan and keeps them out of the home
+## block's picture, sits the park's squirrels from its first frame, and fades into play** (inbox #2088 in
+## freckled-owl; inbox #2566 in fluffy-koala for the people).
 ## Booted on the suite's seed, whose tutorial park has a group of squirrels, and played to its end
 ## on real physics frames: every frame the cars of the crowd are read against the picture the shot
-## ends on and the one the shot's camera shows. From the frame the home picture comes into view to
+## ends on and the one the shot's camera shows. Somebody walks in view on nearly every tick the camera
+## travels: the crowd's box outruns its walkers, so the streets have their people only where the shot has
+## asked the crowd to put them there. From the frame the home picture comes into view to
 ## the hand-over no car stands in both, no car appears or vanishes in view on the way (that cars are in view
 ## for most of it is the case below), and the
 ## cars in view at the last frame are the cars in view at the first of play; the squirrels are in
-## the world and drawn on the first frame, through the shot, and out of it a few frames after the
-## hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
+## the world and drawn on the first frame and as long as the park is in view, for show (`ShotEvents`), and out of
+## it a few frames after the hand-over; the park comes up from the morning fade's black as the pan begins and the fade is gone
 ## before the hand-over, so no cover is over her first picture.
 func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner) -> void:
 	var seat := Seat.new(t)
@@ -1341,10 +1531,14 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var tutorial := city.streets().tutorial_route()
 	var park := city.map().tile_rect_to_world(
 			ClosurePlanner.calm_area_rect(city.map(), tutorial.park_block()))
-	var squirrels := _squirrels_in(events, park)
+	var squirrels := _squirrels_in(city, park)
 	t.check(squirrels.size() == 1 and squirrels[0].is_inside_tree(),
 			"the shot's first frame has the park's group of squirrels in the world (%d)"
 			% squirrels.size())
+	t.check(not events.instances().any(func(instance: EventInstance) -> bool: return instance.row_id() == "squirrels"),
+			"and it is shown for the shot: the day's own group waits for her")
+	# Read now: the group goes once the camera has left the park behind.
+	var squirrels_at := squirrels[0].position if squirrels.size() == 1 else Vector2.INF
 	var home := Rect2(Boot.player(main).camera().get_screen_center_position()
 			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 	var fade := main.get_node_or_null("MorningFade") as MorningFade
@@ -1359,7 +1553,11 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	var vanished := 0
 	var before: Dictionary = {}
 	var last_in_view: Dictionary = {}
-	var limit := 30 * 12
+	var way_ticks := 0
+	var nobody_ticks := 0
+	var looked_at := shot.camera().get_screen_center_position()
+	# Twice the seconds the shot takes, so that a shot that never ends fails here and not at the runner.
+	var limit := 30 * 30
 	while is_instance_valid(shot) and shot.is_running() and limit > 0:
 		limit -= 1
 		await t.get_tree().physics_frame
@@ -1367,7 +1565,13 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			break
 		var view := Rect2(shot.camera().get_screen_center_position() - Tuning.VIEW_HALF_EXTENT,
 				Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
-		squirrels_every_frame = squirrels_every_frame and _squirrels_in(events, park).size() == 1
+		squirrels_every_frame = squirrels_every_frame \
+				and (_squirrels_in(city, park).size() == 1 or not view.intersects(park))
+		if shot.camera().get_screen_center_position() != looked_at:
+			looked_at = shot.camera().get_screen_center_position()
+			way_ticks += 1
+			nobody_ticks += int(not crowd.agents().any(func(agent: CrowdAgent) -> bool:
+					return agent.lane().kind() == CrowdAgent.Kind.WALKER and view.has_point(agent.position)))
 		var now: Dictionary = {}
 		for agent in crowd.agents():
 			if agent.lane().kind() != CrowdAgent.Kind.CAR:
@@ -1391,16 +1595,19 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 		if is_instance_valid(fade):
 			fade_cover = (fade.get_node("Cover") as ColorRect).color.a
 	t.check(limit > 0 and home_in_view, "the shot ran to its end, and the home block came into view")
+	t.check(way_ticks > 0 and nobody_ticks * 20 < way_ticks,
+			"people are on the way: somebody walks in view on nearly every tick the camera travels (%d of %d with nobody)"
+			% [nobody_ticks, way_ticks])
 	t.check(in_home_picture == 0,
 			"no car stands in the home block's picture from when it comes into view to the hand-over (%d car-frames)"
 			% in_home_picture)
 	t.check(appeared == 0 and vanished == 0,
 			"no car appears or vanishes in view on the pan (%d appeared, %d vanished)"
 			% [appeared, vanished])
-	t.check(squirrels_every_frame, "the squirrels sit in the park through the whole shot")
+	t.check(squirrels_every_frame, "the squirrels sit in the park on every frame of the shot that shows it")
 	var overlaps := 0
-	if squirrels.size() == 1:
-		var group := Rect2(squirrels[0].position, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
+	if squirrels_at != Vector2.INF:
+		var group := Rect2(squirrels_at, Vector2.ZERO).grow(36.0 + EventPlan.AMBIENT_ROOM)
 		for figure in city.park_people_within(park):
 			if _room_of(figure).intersects(group):
 				overlaps += 1
@@ -1422,20 +1629,20 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 			% [last_in_view.size(), moved])
 	for _frame in 8:
 		await t.get_tree().physics_frame
-	t.check(_squirrels_in(events, park).is_empty(),
+	t.check(_squirrels_in(city, park).is_empty(),
 			"a few frames after the hand-over the group is out of the world, as streaming has it by her")
-	# Play on past the door's shutting and a few seconds more, her first picture watched every frame:
+	# Play on a few seconds, her first picture watched every frame:
 	# the car-free start holds from the hand-over on, so no car, the pan's own least of all, drives into it.
 	var in_her_picture := 0
 	var her_picture := Rect2(Boot.player(main).camera().get_screen_center_position()
 			- Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow(20.0)
-	for _frame in ceili((DoorOpening.CLOSE_SECONDS + 3.0) * float(Engine.physics_ticks_per_second)):
+	for _frame in ceili(3.0 * float(Engine.physics_ticks_per_second)):
 		await t.get_tree().physics_frame
 		for agent in crowd.agents():
 			if agent.lane().kind() == CrowdAgent.Kind.CAR and her_picture.has_point(agent.position):
 				in_her_picture += 1
 	t.check(in_her_picture == 0,
-			"no car drives into her first picture from the hand-over to a few seconds after the door shuts (%d car-frames)"
+			"no car drives into her first picture in the few seconds after the hand-over (%d car-frames)"
 			% in_her_picture)
 	booted.free_all()
 	seat.end()
@@ -1485,6 +1692,8 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		var with_a_car := 0
 		var at_once := 0
 		var rest := shot.camera().get_screen_center_position()
+		# The shortest the travel can be, straight to her door: fewer ticks counted would be a pan half read.
+		var travel := rest.distance_to(Boot.city(main).map().stepping_out_position()) / OpeningShot.TRAVEL_SPEED
 		while is_instance_valid(shot) and shot.is_running() and shot.camera() != null:
 			var looks_at := shot.camera().get_screen_center_position()
 			if looks_at != rest:
@@ -1500,36 +1709,41 @@ func _test_a_car_is_in_view_for_most_of_the_pan_however_long_the_title_waits(t: 
 		Engine.physics_ticks_per_second = ticks
 		Engine.time_scale = clock
 		var share := float(with_a_car) / float(maxi(pan_ticks, 1))
-		t.check(pan_ticks >= roundi(OpeningShot.TRAVEL_SECONDS * float(ticks)) - 2 and share >= 0.5,
+		t.check(pan_ticks >= roundi(travel * float(ticks)) - 2 and share >= 0.5,
 				"a car is in view for most of the pan after %.1f s of title (%.2f of its %d ticks, up to %d at once)"
 				% [wait, share, pan_ticks, at_once])
 		booted.free_all()
 		seat.end()
 
-## The squirrels of `events` standing in `park`.
-func _squirrels_in(events: EventManager, park: Rect2) -> Array[EventInstance]:
+## The squirrels standing in `park` in `city`'s world, the day's own or shown for the shot alone.
+func _squirrels_in(city: City, park: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
-	for instance in events.instances():
-		if instance.row_id() == "squirrels" and park.has_point(instance.position):
+	for node: Node in city.get_node("Entities").get_children():
+		var instance := node as EventInstance
+		if instance != null and not instance.is_queued_for_deletion() and instance.row_id() == "squirrels" \
+				and park.has_point(instance.position):
 			found.append(instance)
 	return found
 
 ## **Day 1's opening shot ends on her own view and lets her out of her door** (inbox #2078 and
 ## #2081 in dappled-otter: the view jumped as she appeared; the door is to open, she to appear, and
-## the door to close again). The shot is played to its own end on the suite's seed, faster than real
+## the door to close again; inbox #2673: immediately after she appears; inbox #2742: the
+## picture jumped as play began, she and the HUD appearing with it). The shot is played to its own end on the suite's seed, faster than real
 ## time, and every frame's view is read off the viewport with the camera that drew it
 ## (`_drawn_frames()`): the frame her camera draws first shows what the shot's camera drew last, to
-## the pixel, and it is centred on where she appears, just below her door, no look-ahead ahead of
-## her (inbox #2099 in tiny-swan). Her door stands open while the view holds on it with her not yet
-## shown, she is shown with it open facing south, and it is shut by the time the shot has gone; the game
-## then walks her down onto the sidewalk and turns her to the route's way before play is hers (inbox
-## #2101 in tiny-swan).
+## the pixel, and it is centred on where play begins, on the sidewalk below her door, no look-ahead ahead of
+## her (inbox #2099 in tiny-swan). Her door opens while the view holds on it with her still inside, she walks
+## out of it down onto the sidewalk and turns to the route's way before play is hers (inbox
+## #2101 in tiny-swan), nothing else moving the picture the while, the door is shut behind her, and the HUD
+## comes only after play has begun.
 func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
 			MapCache.source())
 	var main := booted.main
 	await Boot.press_title(t, main, "Tap", true)
+	var pictures := DoorPictures.new(main)
+	t.add_child(pictures)
 	# The park's people (inbox #2077 in dappled-otter): drawn in the shot's first frame, and the same
 	# people, none added and none taken away, once it has handed her the view.
 	var city := Boot.city(main)
@@ -1546,8 +1760,13 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 			% [in_view.size(), people.size()])
 	var clock := Engine.time_scale
 	Engine.time_scale = _SHOT_SCALE
+	# A picture covers one tick at most, however loaded the machine: several would take her from the doorway to
+	# where play begins between two pictures, and the door could not be seen to shut on her way.
+	var steps := Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = 1
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			return main.find_children("*", "OpeningShot", false, false).is_empty(), 3)
+	Engine.max_physics_steps_per_frame = steps
 	Engine.time_scale = clock
 	var at := _hand_back_frame(frames)
 	t.check(at > 0, "the shot's camera handed the view to hers (%d frames)" % frames.size())
@@ -1558,26 +1777,37 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 		t.check(first.distance_to(last) < 0.5,
 				"her camera's first frame shows the shot's last, to the pixel (moved by %s)"
 				% (first - last))
-		var door_spot := city.map().stepping_out_position()
+		var door_spot := city.map().doorstep_world_position()
 		t.check(first.distance_to(door_spot) < 3.0,
-				"and that view is centred on where she appears, just below her door (%s, not %s)"
+				"and that view is centred on where play begins, on the sidewalk below her door (%s, not %s)"
 				% [first, door_spot])
 		t.check((frames[at][4] as Vector2).distance_to(door_spot) < 3.0
-				and (frames[at][5] as Vector2).is_equal_approx(Vector2.DOWN),
-				"she appears there, facing south (%s, facing %s)" % [frames[at][4], frames[at][5]])
+				and (frames[at][5] as Vector2).is_equal_approx(city.streets().tutorial_route().facing_from(door_spot)),
+				"she stands there, facing the route's way (%s, facing %s)" % [frames[at][4], frames[at][5]])
 		var beat := frames.slice(0, at).filter(func(frame: Array) -> bool:
 				return frame[3] == City.OPEN_DOOR_TEXTURE)
-		t.check(not beat.is_empty() and beat.all(func(frame: Array) -> bool:
-					return frame[0] == "ShotCamera" and not frame[2]),
-				"her door stands open while the shot's view holds on it, she not yet shown (%d frames)"
-				% beat.size())
-		t.check(frames[at][2] and frames[at][3] == City.OPEN_DOOR_TEXTURE,
-				"she is shown as the view comes back, her door open")
+		t.check(not beat.is_empty() and not beat[0][2] and beat.all(func(frame: Array) -> bool:
+					return frame[0] == "ShotCamera"),
+				"her door opens while the shot's view holds on it, she still inside (%d frames)" % beat.size())
+		# The picture still settles just after the camera has arrived: from two frames and two ticks after the
+		# door is first seen open, since a fast machine draws several frames to a tick and a slow one runs several
+		# ticks to a frame.
+		var out := frames.slice(_at_rest(frames, frames.find(beat[0])) if not beat.is_empty() else at, at + 1)
+		t.check(out.all(func(frame: Array) -> bool: return (frame[1] as Vector2).distance_to(last) < 0.5),
+				"from there to play nothing moves the picture (%d frames)" % out.size())
+		t.check(_longest_step(out) < 12.0,
+				"and she walks the whole way out, never put down at once (the longest step %.1f px a tick)"
+				% _longest_step(out))
+		t.check(out.all(func(frame: Array) -> bool: return (frame[6] as float) < 0.02),
+				"the HUD does not come with her, nor on play's first frame (%.2f)" % frames[at][6])
 		t.check(frames.back()[3] == City.DOOR_TEXTURE, "and it is shut once the shot has gone")
+		var shut := _check_the_door_waits_for_her_picture(t, pictures.seen(), "day 1")
+		t.check(shut >= 0 and pictures.seen()[shut][2], "day 1: it shuts during her walk out, before play begins")
 		await _check_the_game_walks_her_down_and_turns_her(t, main, city)
 	t.check(city.park_people_within(whole) == people,
 			"the same park people stand once the shot has gone, none added or taken away (%d)"
 			% people.size())
+	pictures.free()
 	booted.free_all()
 	seat.end()
 
@@ -2143,8 +2373,10 @@ func _ground_of(city: City) -> SceneryGround:
 
 ## The player's camera has no limits, so at each map corner the view is centered on her, the
 ## look-ahead is added toward the corner, and the ground has to be painted under all of it through
-## the view-driven residency. Fails if residency were clipped back to the border band, since the
-## view then reaches past the band on the east and west sides (the view is wider than the band).
+## the view-driven residency. Every corner's view reaches past the map (a check says so), so it is the ground outside
+## it that is asked for. The view is led as far as a run may ask for, 491 px past the map to the sides, which is past
+## the framed band of a block's longer side (`CityMap.outside_depth()`, 384 px): what lies out there is painted for
+## whatever view asks, and the band frames only the cameras that show the whole city.
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
@@ -2158,22 +2390,20 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var ground := _ground_of(city)
 
 	var half := Tuning.VIEW_HALF_EXTENT
-	var lead := Stroller.CAMERA_LOOK_AHEAD
 	var size := city.map().world_size()
 	var corners := {
 		"nw": Vector2(0.0, 0.0), "ne": Vector2(size.x, 0.0),
 		"sw": Vector2(0.0, size.y), "se": Vector2(size.x, size.y),
 	}
-	var beyond_the_band := false
+	var past_the_map := 0
 	for name: String in corners:
 		var toward: Vector2 = corners[name]
 		var glance := Vector2(
-				lead if toward.x > size.x * 0.5 else -lead,
-				lead if toward.y > size.y * 0.5 else -lead)
+				Stroller.longest_lead_for(Vector2.RIGHT if toward.x > size.x * 0.5 else Vector2.LEFT).x,
+				Stroller.longest_lead_for(Vector2.DOWN if toward.y > size.y * 0.5 else Vector2.UP).y)
 		var window := Rect2(toward + glance - half, half * 2.0)
-		var band := Rect2(Vector2.ZERO, size).grow(
-				city.map().outside_depth() * float(Tuning.TILE_SIZE))
-		beyond_the_band = beyond_the_band or not band.encloses(window)
+		if not Rect2(Vector2.ZERO, size).encloses(window):
+			past_the_map += 1
 		city.prepare_scenery_in(window)
 		var lo := city.map().world_to_tile(window.position)
 		var hi := city.map().world_to_tile(window.end - Vector2.ONE)
@@ -2187,7 +2417,8 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 				"corner %s: every cell the window can show is painted (%d unpainted of %d)"
 				% [name, unpainted, (hi.x - lo.x + 1) * (hi.y - lo.y + 1)])
 
-	t.check(beyond_the_band, "a corner view reaches past the band, so the check is not vacuous")
+	t.check(past_the_map == corners.size(),
+			"every corner's view reaches past the map, so the check is not vacuous (%d of %d)" % [past_the_map, corners.size()])
 	city.free()
 
 ## The trailer overview grows the finite city by one authored landscape margin. Its added east and

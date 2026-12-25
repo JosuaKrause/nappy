@@ -19,12 +19,16 @@ const RETURN_DAY := 13
 ## One `due()` call's slice of a walk, as `EventsAhead.place_what_is_owed_ahead()` asks it every
 ## physics tick (the director only counts seconds handed in, so this is a simulated walk).
 const STEP := 0.1
-## How far short of the map's ends the forced-interval walk and the rigged-bag walk turn round: a
+## How far short of the map's ends the paced walks and the rigged-bag walk turn round: a
 ## cyclist sited near an end waits for room (`EventDirector` refuses him where his place under his
 ## badge would be off the map), which is no fixed interval, and a patrol that waits for room comes
 ## later than its bag. Past the badge's reach, the view's half height and the furthest
 ## a place is moved down her line.
 const FAR_FROM_AN_END := 1200.0
+
+## How long the street drawn for the forced row's case is, in tiles: room to walk between the two turns
+## (`FAR_FROM_AN_END`).
+const DRAWN_STREET_TILES := 160
 
 func run(t: TestRunner) -> void:
 	_test_no_double_batch_in_a_day(t)
@@ -140,11 +144,18 @@ func _test_no_double_batch_in_a_day(t: TestRunner) -> void:
 ## director is handed the flag as the manager hands it (`force()`, taken up by `start_day()`): the
 ## queue stays the one forced row, and the forced row keeps coming at the forced interval (5s, a
 ## fixed wait where the return's pacing would roll 9 to 16s) before and after the return.
+##
+## **She walks a street drawn for the case**, one straight sidewalk with no side street, so a cyclist always has a way
+## to her: a cyclist is refused, rightly, wherever one place she can reach under his badge has none, and he then waits
+## for room, which is no interval of either pacing.
 func _test_forced_queue_is_untouched(t: TestRunner) -> void:
-	var map := _map()
+	var map := CityMap.new(Lattices.game(), Vector2i(Lattices.up().period(), DRAWN_STREET_TILES))
+	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+	Lattices.lay_a_street(map, Vector2i.ZERO, DRAWN_STREET_TILES, true)
 	var director := _director(map, "cyclist")
 	t.check(director.owed() == 1, "the forced day owes the one forced row (%d)" % director.owed())
-	var walk := Walk.new(director, map)
+	var walk := Walk.new(director, map,
+			map.tile_to_world(Vector2i(Lattices.up().width() - 1, DRAWN_STREET_TILES / 2)))
 	walk.turns_short_by = FAR_FROM_AN_END
 	var before := walk.hand_outs(40.0)
 	director.owe_the_return(RETURN_DAY, 0) # act IV, which would otherwise owe three
@@ -173,7 +184,7 @@ func _test_forced_queue_is_untouched(t: TestRunner) -> void:
 func _test_pacing_switches_after_the_return_is_owed(t: TestRunner) -> void:
 	var map := _map()
 	var ordinary := _a_route_of_cats_and_cyclists(map)
-	var before := _gaps(Walk.new(ordinary, map).hand_outs(300.0))
+	var before := _gaps(_away_from_the_ends(Walk.new(ordinary, map)).hand_outs(300.0))
 	t.check(before.size() >= 12, "the ordinary day hands out %d events to measure" % before.size())
 	t.check(before.min() >= EventDirector.AHEAD_INTERVAL.x - STEP,
 			"before the return, no gap (%.2fs) is under AHEAD_INTERVAL %s"
@@ -187,7 +198,7 @@ func _test_pacing_switches_after_the_return_is_owed(t: TestRunner) -> void:
 
 	var returning := _a_route_of_cats_and_cyclists(map)
 	returning.owe_the_return(RETURN_DAY, 0)
-	var after := _gaps(Walk.new(returning, map).hand_outs(300.0))
+	var after := _gaps(_away_from_the_ends(Walk.new(returning, map)).hand_outs(300.0))
 	t.check(after.size() >= 12, "the return hands out %d events to measure" % after.size())
 	t.check(after.min() >= EventDirector.RETURN_PATROL_INTERVAL.x - STEP,
 			"after the return, no gap (%.2fs) is under RETURN_PATROL_INTERVAL %s"
@@ -208,6 +219,12 @@ func _a_route_of_cats_and_cyclists(map: CityMap) -> EventDirector:
 		marbles.append_array(["cyclist", "cat_dash"])
 	director.start_recipe_route(marbles, [], marbles.size(), -1.0, 0)
 	return director
+
+## `walk`, turning round short of the map's ends, where a cyclist would wait for room and leave a gap that is no
+## pacing (`FAR_FROM_AN_END`).
+func _away_from_the_ends(walk: Walk) -> Walk:
+	walk.turns_short_by = FAR_FROM_AN_END
+	return walk
 
 ## The seconds between each pair of consecutive hand-outs of `hand_outs()`, from the first.
 func _gaps(handed: Array) -> Array[float]:

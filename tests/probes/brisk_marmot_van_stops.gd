@@ -94,7 +94,7 @@ func _print_city(t: TestRunner, seed_value: int) -> void:
 					var crossing := Lattices.game().cross_streets(runs == Vector2i.DOWN)
 					var inside := along_tiles % crossing.period() - crossing.width()
 					var toward := heading.y if runs == Vector2i.DOWN else heading.x
-					var ahead_tiles := (Lattices.game().block() - inside - 1) if toward > 0.0 else inside
+					var ahead_tiles := (crossing.block() - inside - 1) if toward > 0.0 else inside
 					kind = "in a block, box ahead %02d-%02d tiles" % [ahead_tiles / 2 * 2, ahead_tiles / 2 * 2 + 1]
 				var director := EventDirector.new(Shipped.rows(), map)
 				director.use_way_on(Director.FakeWayOn.new())

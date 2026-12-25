@@ -64,13 +64,13 @@ func agent_on(city: City, map: CityMap, kind: CrowdAgent.Kind, corridor: int, la
 ## world, the map, the lights and the day's streets handed to `Crowd.setup()`, empty ones where none
 ## are given) and with no city around it, which a suite of the crowd does not test. Free it with
 ## `free_crowd()`.
-func a_crowd(t: TestRunner, map: CityMap, streets: DayStreets = null) -> Crowd:
+func a_crowd(t: TestRunner, map: CityMap, streets: DayStreets = null, lights: TrafficSignals = null) -> Crowd:
 	var world := WorldContext.new()
 	t.add_child(world)
 	var crowd := Crowd.new()
 	crowd.name = "Crowd"
 	world.add_child(crowd)
-	crowd.setup(Shipped.rows(), world, map, TrafficSignals.new(map), streets if streets else DayStreets.new())
+	crowd.setup(Shipped.rows(), world, map, lights if lights else TrafficSignals.new(map), streets if streets else DayStreets.new())
 	return crowd
 
 ## Frees the world `a_crowd()` made, and the crowd and every agent in it with it.
@@ -117,12 +117,11 @@ func turned_out_by(t: TestRunner, map: CityMap, from: Vector2, way: Vector2, ope
 	free_crowd(crowd)
 	return stands
 
-## Whether every part of a car's body is over a road or a crosswalk.
+## Whether every part of a car's body, the ground it stands on (`VehicleFootprint`), is over a road or a crosswalk.
 static func body_is_on_the_road(map: CityMap, car: CrowdAgent) -> bool:
-	var nose := car.heading()
-	var side := Vector2(-nose.y, nose.x)
-	for along: float in [-26.0, -13.0, 0.0, 13.0, 26.0]:
-		for across: float in [-14.0, 0.0, 14.0]:
-			if not Tile.is_road(map.tile_at(map.world_to_tile(car.position + nose * along + side * across))):
+	for along: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for across: float in [-1.0, 0.0, 1.0]:
+			var place := car.position + TheCar.footprint().place_in_it(car.heading(), Vector2(along, across))
+			if not Tile.is_road(map.tile_at(map.world_to_tile(place))):
 				return false
 	return true

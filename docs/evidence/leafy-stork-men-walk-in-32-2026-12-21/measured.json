@@ -1,0 +1,34 @@
+{
+ "the policeman, west (day 12, an officer at 80 px/s)": {
+  "before": {"went, px": 69.5, "the foot strays over, px": [12.25, 13.5], "pictures shown": 8, "worst likeness, of 255": 25.4},
+  "after": {"went, px": 72.5, "the foot strays over, px": [0.44, 0.44, 0.44, 0.44], "pictures shown": 32, "worst likeness, of 255": 21.7}
+ },
+ "the policeman, north": {
+  "before": {"went, px": 73.5, "the foot strays over, px": [24.97, 24.47], "pictures shown": 8, "worst likeness, of 255": 10.5},
+  "after": {"went, px": 76.0, "the foot strays over, px": [10.97, 10.97, 10.97], "pictures shown": 28, "worst likeness, of 255": 11.5}
+ },
+ "the policeman, south": {
+  "before": {"went, px": 72.0, "the foot strays over, px": [25.47], "pictures shown": 8, "worst likeness, of 255": 12.9},
+  "after": {"went, px": 73.5, "the foot strays over, px": [10.97, 10.97, 10.97], "pictures shown": 27, "worst likeness, of 255": 12.9}
+ },
+ "the guard, east and a little down (day 10, walking off at 100 px/s)": {
+  "before": {"went, px": 150.1, "the foot strays over, px": [12.5, 12.5, 12.0, 12.0], "pictures shown": 8, "worst likeness, of 255": 11.5},
+  "after": {"went, px": 149.6, "the foot strays over, px": [0.44, 1.31, 0.5, 0.44, 0.62, 0.62, 0.62], "pictures shown": 32, "worst likeness, of 255": 10.4}
+ },
+ "the guard, south": {
+  "before": {"went, px": 150.1, "the foot strays over, px": [23.47, 23.97, 23.47, 23.47], "pictures shown": 8, "worst likeness, of 255": 8.6},
+  "after": {"went, px": 149.6, "the foot strays over, px": [10.48, 10.47, 10.97, 10.97, 10.97, 10.97, 9.98], "pictures shown": 30, "worst likeness, of 255": 8.6}
+ },
+ "the robber coming slowly, east (day 8)": {
+  "before": {"went, px": 46.0, "the foot strays over, px": [5.0], "pictures shown": 8, "worst likeness, of 255": 11.5},
+  "after": {"went, px": 45.5, "the foot strays over, px": [0.44, 0.44], "pictures shown": 32, "worst likeness, of 255": 9.9}
+ },
+ "the robber, north-west (walking off)": {
+  "before": {"went, px": 99.7, "the foot strays over, px": [17.24, 16.89], "pictures shown": 8, "worst likeness, of 255": 7.0},
+  "after": {"went, px": 99.7, "the foot strays over, px": [4.52, 4.65, 4.44, 4.3, 4.52], "pictures shown": 30, "worst likeness, of 255": 7.1}
+ },
+ "the guard with a passer-by, south-east, turning south as he goes (day 9)": {
+  "before": {"went, px": 42.9, "the foot strays over, px": [17.6], "pictures shown": 8, "worst likeness, of 255": 8.5},
+  "after": {"went, px": 43.5, "the foot strays over, px": [7.19], "pictures shown": 22, "worst likeness, of 255": 11.8}
+ }
+}

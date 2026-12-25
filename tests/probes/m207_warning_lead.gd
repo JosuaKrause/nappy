@@ -24,7 +24,7 @@ extends RefCounted
 ## the row's own warning, siting and speed decides the numbers. A row that is **warned of before
 ## it exists** — the cyclist, the
 ## day-3 dog, the fire engine, day 13's column — is a real `PendingWarning` first, with the
-## same place function the game gives it (`PendingWarning.down_her_line()`, `along_her_heading()`,
+## same place function the game gives it (`PendingWarning.down_her_line()`, `kept_down_her_heading()`,
 ## `on_its_route()`, `in_its_lane()`, each with the camera on her) and nothing in the world; the
 ## instance is created where it then points, just out of sight, once its badge alone is over, the way
 ## `EventManager.spawn_warned()` creates it: a non-pursuer with its telegraph spent, a pursuer with
@@ -145,7 +145,7 @@ static func gold_encounters() -> Array[Dictionary]:
 ## One pursuer met with one answer: `{created_at, seen_at, point_seen_at, chase_at, caught_at, ...}`,
 ## seconds from the first warning, `INF` where it never happened. The badge goes up with nothing in
 ## the world (the first warning) and she answers on that frame; once the badge's own time is up the
-## pursuer is created just out of sight along her heading (`PendingWarning.along_her_heading()` on
+## pursuer is created just out of sight along her heading (`PendingWarning.kept_down_her_heading()` on
 ## open ground, as the game places the day-3 dog, and the resistance's own pursuers where nothing is
 ## in the way). The dog's approach still runs; a sent robber or guard arrives chasing.
 static func gold(encounter: Dictionary, answer: Answer, edge: DangerEdge) -> Dictionary:
@@ -156,7 +156,8 @@ static func gold(encounter: Dictionary, answer: Answer, edge: DangerEdge) -> Dic
 			"chase_for": INF, "chase_seen": 0.0, "ends": "30s", "caught": false, "caught_at": INF}
 	var instance: EventInstance = null
 	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.along_her_heading(null, def, at, heading)
+		return PendingWarning.kept_down_her_heading(null, def, heading,
+				func() -> VisibleView: return null).call(at)
 	var made: Array[EventInstance] = []
 	var created_where := WhereSheIs.nowhere()
 	var arrive := func(place: Vector2, _at: Vector2) -> bool:
@@ -296,7 +297,7 @@ static func encounters() -> Array[Dictionary]:
 	var truck := Shipped.rows().by_id("fire_truck")
 	var kerb := Vector2(-beside_the_lane, 150.0)
 	var truck_where := func(her: Vector2) -> Vector2:
-		return PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0)
+		return PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0))
 	var truck_route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 		return PackedVector2Array([place, kerb])
 	list.append(_warned(truck, "warned, on its road to the fire", truck_where, truck_route, up))
@@ -327,7 +328,8 @@ static func encounters() -> Array[Dictionary]:
 	var sent_dog := EventSpawner.as_warned(dog)
 	for heading: Vector2 in [up, right]:
 		var dog_where := func(her: Vector2) -> Vector2:
-			return PendingWarning.along_her_heading(null, sent_dog, her, heading)
+			return PendingWarning.kept_down_her_heading(null, sent_dog, heading,
+					func() -> VisibleView: return null).call(her)
 		var dog_route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 			return PackedVector2Array([place])
 		list.append(_warned(sent_dog, "day 3, warned, down her heading, %s" % _axis(heading),

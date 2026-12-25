@@ -22,6 +22,8 @@ extends RefCounted
 ## by the look itself: a ground shadow, a dog's lead, a muzzle flash. The danger caret goes
 ## through `caret()`, so a recording drawer holds its colour, its width and its form.
 
+const _HALF_A_PIXEL := Vector2(0.5, 0.5)
+
 var _atlas: AtlasLibrary
 ## What the scenery this builds lays its pictures through (`SceneryDrawer`, handed in
 ## `EventScenery.draw_through()`): it holds nothing, so this drawer's own serves every scenery it
@@ -38,6 +40,10 @@ func stand(canvas: CanvasItem, picture: String, foot: Vector2, size := Vector2.Z
 		mirrored := false, colour := Color.WHITE) -> void:
 	Sprites.draw_standing(canvas, EventPictures.drawn(_atlas, picture), foot, size, mirrored, colour)
 
+## Lays one part of a house's front over a fire in it (`FrontDrawer.lay()`), the front's foot at `foot`.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	FrontDrawer.new(_atlas).lay(canvas, laid, foot)
+
 ## Lays `picture` on `canvas` into `rect`, in `canvas`'s own space, tinted by `colour`.
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	canvas.draw_texture_rect(EventPictures.drawn(_atlas, picture), rect, false, colour)
@@ -50,18 +56,32 @@ func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) 
 	canvas.draw_texture_rect_region(texture, band,
 			Rect2((band.position - whole.position) * texels, band.size * texels))
 
+## Whether `paint_faded()` can draw `picture`: it draws by coordinates on the page, so the page has to
+## hold the whole canvas, which the bake does for a picture its group lists under `whole` in
+## `assets/atlases/membership.json` (and for one with no empty canvas to cut).
+func can_paint_faded(picture: String) -> bool:
+	var texture := EventPictures.drawn(_atlas, picture)
+	return texture.region.size == texture.get_size()
+
 ## Lays on `canvas` the part of `picture` inside `outline` when the whole picture fills `whole`, all in
 ## `canvas`'s own space, at `shares` of its own strength at each corner of `outline` and evenly in
-## between: a picture that fades toward an edge that is not upright.
+## between: a picture that fades toward an edge that is not upright. Drawn by coordinates on the page,
+## so a picture the page holds only part of (`can_paint_faded()`) is an error and is not drawn.
 func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: PackedVector2Array,
 		shares: PackedFloat32Array) -> void:
+	if not can_paint_faded(picture):
+		push_error("paint_faded() needs '%s' whole on its page: list it under its group's `whole` in assets/atlases/membership.json" % picture)
+		return
 	var texture := EventPictures.drawn(_atlas, picture)
 	var texels := texture.region.size / whole.size
 	var page := texture.atlas.get_size()
 	var on_the_page := PackedVector2Array()
 	var colours := PackedColorArray()
 	for i in outline.size():
-		on_the_page.append((texture.region.position + (outline[i] - whole.position) * texels) / page)
+		# A corner on the picture's own edge reads the middle of its last pixel, since past it lies what is no picture
+		# and a cut there would show as a thin line.
+		var texel := ((outline[i] - whole.position) * texels).clamp(_HALF_A_PIXEL, texture.region.size - _HALF_A_PIXEL)
+		on_the_page.append((texture.region.position + texel) / page)
 		colours.append(Color(1.0, 1.0, 1.0, shares[i]))
 	canvas.draw_polygon(outline, colours, on_the_page, texture.atlas)
 

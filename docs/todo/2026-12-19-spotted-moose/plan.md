@@ -48,7 +48,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 |---|---|---|---|---|---|---|
 | Street tree (today's; from step 18 linden, acacia, birch) | none | pit 32 by 27, trunk 15 by 9 | on the curb lane's line | its crown (1.4) | about 27, as today | today's six runs; two periods apart |
 | Street lamp | none | 12 by 8 | 18 / 14 | nothing is refused for it | about 125 at corners, 70 on sides, 22 on the main road | below |
-| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficLight.place_of()` |
+| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficSignals.heads()` |
 | Light for people on foot (54 px high, so it comes after the taller traffic light) | none | 10 by 6 | 16 / 12 | nothing | 4 to each crossing of the main road | at both ends of each of the two walks over the main road, beside the walk, facing the walker |
 | Hydrant with two posts | one long body | 50 by 10 | 21 / 16 | nothing | 50 | a spot of two tiles, alone |
 | Mailbox | body | 15 by 10 | 22 / 16 | 20 px behind it | 25, one at least in each field of 4 by 4 blocks | a spot |
@@ -71,7 +71,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 - **Why the third tile and not the second.** The first two tiles are the mouth's (rule 7). And a walker rounding the corner counts the open tiles of the lane ahead from its own tile and makes no turn into a lane with under three (`WalkerStrategy._sidewalk_after_a_turn()`, `BODY_TURN_CLEARANCE_TILES` 3). A body in the third tile leaves it three, so it still turns in, into the lane along the houses. A body in the second tile would turn it away.
 - **What a spot holds.** A hydrant with its posts stands alone. A bin may stand 8 px beside a mailbox, a relay mailbox, the newspaper boxes or a stand, on every second such spot; **the bin is rolled first**. A spot of stands with a bin holds one empty stand (24 + 8 + 15 = 47 px). Without a bin it holds two empty stands (56 px) or one with a bicycle (44 px), half and half. A stand with a bicycle and a bin would be 67 px and does not occur.
 - **No spot stands** on her street, the main road, a pedestrian street, an alley, a passage, a street with one sidewalk, a side with trees, a side a lesson of days 1 and 2 stands on, or where rule 7 forbids. A lesson is stood on the tiles of its slot and is not placed when none takes it (`DawnTutorial`), so a spot there could take a lesson away for the run. The route is a pure function of the map (`TutorialRoute.on()`), and the map holds the ground both walks stand on (`CityMap.tutorial_ground()`). Where the lesson's side is not known when the owner is built, neither side of a lesson street (`TutorialGround.Walk.lesson_street_keys()`) holds a spot.
-- **Lamps.** One at one corner of every ordinary crossing, the corner rolled, 6 px behind both road edges, between the ends of the two walks. One more on one side in four that has no tree and no spot, in the fourth tile from a rolled end, shifted up to 6 px. On the main road one on each sidewalk of each block, in the fourth tile, and none at its crossings, where eight poles stand already. A lamp keeps 16 px from a tree's pit.
+- **Lamps.** One at one corner of every ordinary crossing, the corner rolled, 6 px behind both road edges, between the ends of the two walks. One more on one side in four that has no tree and no spot, in the fourth tile from a rolled end, shifted up to 6 px. On the main road one on each sidewalk of each block, in the fourth tile, and none at its crossings, where up to eight poles stand already. A lamp keeps 16 px from a tree's pit.
 - **What varies from side to side**: whether a side has a spot, which end, the shift, the kind, whether a bin stands beside it, how many stands and which hold a bicycle, which corner a crossing's lamp takes, which sides have a lamp. One kind of tree to a run (step 18). Nothing stands on the tile grid's middles but the trees.
 - **The numbers are start values.** The player judges how many on pictures (section 5).
 
@@ -83,7 +83,7 @@ A hedged park's lawn is 8 by 8 tiles inside its hedge, with paths 40 px wide fro
 |---|---|---|---|---|
 | Gatepost | none of its own | 14 by 9 | on the hedge's last piece each side of a way in, which is shut anyway | two a way in |
 | Park lamp | none | 12 by 8 | on the lawn, 6 px off a path's edge; one a tile inside each way in, one at the middle | 2 or 3 in a small park, 4 or 5 in a large one |
-| Bench | body | 47 by 11 beside a path across, 30 by 18 beside a path up | on the lawn, its front on the path's edge, facing the path; a tile from a way in's cell and from the middle | 1 to 3 a park, one to an arm of the path |
+| Bench | body | 47 by 11 beside a path across, 30 by 18 beside a path up | on the lawn, set and turned as minty-ibis has it; a tile from a way in's cell and from the middle | 1 to 3 a park, one to an arm of the path |
 | Park bin | body | 15 by 10 | 8 px beside a bench's end | one to two benches |
 | Flower bed, round or long | body | 58 by 37, 66 by 20 | on the lawn, 8 px off a path | 0 to 2 a park |
 | Slide | body | 65 by 10 | the playground's ground | once at most |
@@ -126,13 +126,13 @@ All of it is placed once, before any closure, seal, parked vehicle or event of a
 
 | Order | What | Seed |
 |---|---|---|
-| 1 | what stands for the run already: street trees, traffic lights (their places asked of `TrafficSignals`, the model, where `TrafficLight.place_of()` moves in step 5), posts and footings, the alleys' mouths, the ways in | the trees' own, unchanged: `street_tree_runs:<city>` and `street_tree:<city>:<direction>:<line>:<first>:<lane>` |
+| 1 | what stands for the run already: street trees, traffic lights (their places asked of `TrafficSignals`, the model), posts and footings, the alleys' mouths, the ways in | the trees' own, unchanged: `street_tree_runs:<city>` and `street_tree:<city>:<direction>:<line>:<first>:<lane>` |
 | 2 | lights for people on foot | none: from the main road's crossings |
 | 3 | a crossing's lamp | `fixture_lamp:<city>:<crossing>` |
 | 4 | the main road's lamps | `fixture_side_lamp:<city>:<street>:<lane>` |
 | 5 | **spot sites, with no kind**: has one, which end; a site is tested for both of its tiles | `fixture_spot:<city>:<street>:<lane>` |
-| 6 | mailboxes: field by field in reading order, the site of the field with the lowest value takes it | the value `hash("fixture_mailbox:<city>:<street>:<lane>")`, no stream |
-| 7 | relay mailboxes: sites in rising value, each tested against the mailboxes laid | the value `hash("fixture_relay:<city>:<street>:<lane>")` |
+| 6 | mailboxes: field by field in reading order, the site of the field with the lowest value takes it | the first number of a generator seeded with `hash("fixture_mailbox:<city>:<street>:<lane>")` (`SeededOrder`) |
+| 7 | relay mailboxes: sites in rising value, each tested against the mailboxes laid | the first number of a generator seeded with `hash("fixture_relay:<city>:<street>:<lane>")` (`SeededOrder`) |
 | 8 | every other site draws its kind; then every site its bin, its stands and their bicycle, and its shift | the site's own stream of order 5, drawn in this fixed order |
 | 9 | the other sides' lamps | `fixture_side_lamp`, as order 4 |
 | 10 | a bin's fixed roll for its state | `fixture_bin:<city>:<street>:<lane>` |
@@ -224,8 +224,6 @@ One mechanism and one pull request each. A round is built side by side: no two s
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
 | after the flip | 16 and 17, then 18; 19a to 19e in order; 20 any time after 11 | larger trees, the parks, the mail truck |
 
-No release is cut before step 4: the lamps stand at the crossings, dark.
-
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | nothing |
@@ -248,7 +246,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 | 18 | **Street trees of three kinds at real size**, one kind a run; rules 5 and 6 begin for trees | `tree_pictures.gd`, `street_trees.gd`, `fixture_kinds.gd` | G, 16, 17 |
 | 19a | **The owner takes over a park's dressing**, nothing changed | new `park_fixture_plan.gd`; `city_fixtures.gd`, `city.gd` (`_dress_block()` moves into the owner) | feathery-hawk's step 8 |
 | 19b | Park lamps, gateposts and bins | `park_fixture_plan.gd`, `fixture_kinds.gd` | 19a, their pictures |
-| 19c | Benches, and the park's people on them | the same, `park_people.gd` | 19b; dappled-gecko, a bench from the side, joins |
+| 19c | Benches, and the park's people on them | the same, `park_people.gd` | 19b; the bench from the side is dappled-gecko's pictures |
 | 19d | Flower beds and the playground | the same | 19c |
 | 19e | Park trees | the same | 19d |
 | 20 | **The mail truck stands at a mailbox** | plaid-stork's | 11 |
@@ -259,7 +257,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 |---|---|
 | 4 | lit below a share of the day's light that the step names, dark in the blackout and with `--blackout`; nothing redraws while she stands still |
 | 5 | the game's fingerprint equal to main's, since nothing more is laid. A census suite with every kind handed in: every rule of 1.1 on the suite's seeds, the same seed the same list, a kind left out moves no other, a mailbox in every field that has a site, no spot on a lesson's side |
-| 6 | a figure green while the walk over the main road is open to walkers and red otherwise, dark in the blackout; the day's count beside main with rule 5 on for the eight poles |
+| 6 | a figure green while the walk over the main road is open to walkers and red otherwise, dark in the blackout; the day's count beside main with rule 5 on for the poles, up to eight at a crossing |
 | 7a | with every kind handed in, `placement_rows.gd` on the same six cities and four days. Start values: 2215 or more of 2241 (the reading for a wider refusal, three tiles of both lanes on every side), each day within 2% of main's 580, 634, 487 and 540; each row printed beside main. No ground of the day within 8 px of a foot and no body in a body's cross-section, as a test. **On days 1 and 2 every lesson main places stands**, on the suite's seeds and on 18 cities. The game's own fingerprint equal to main's but for the lamps |
 | 7b, 7c | a seal, an ambient figure, and a walker or a run the director sends, each sited beside every kind, stand clear of it; six masts on every seed with every kind handed in |
 | 8 | a suite with tiles laid by hand: a walker steps over and back, none ends a tick in the tile, a walker pushed by her is not pushed into it, a side whose other lane is shut too turns its walkers round, a walker rounding the corner toward a body in the third tile turns in |
@@ -280,7 +278,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 - **How many**: four blocks from above with the numbers of 1.2, with half and with twice, before step 11 is merged.
 - **Whether the walkers' step to the other lane looks natural**, on a street running up and one running across, and whether a hydrant she slides off in a chase feels fair: step 11's clip.
 - **Whether the bins tell the decline**: one bin on days 3, 8 and 14.
-- **A crossing of the main road with its eight poles**; a stretch of curb with a spot and a parked van; a park's path with bench, lamp, bin and bed.
+- **A crossing of the main road with its poles**, up to eight; a stretch of curb with a spot and a parked van; a park's path with bench, lamp, bin and bed.
 
 ## 6. Weighed and set aside
 
@@ -298,7 +296,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 - **The pictures left to the kit's own line** (M4 and R1 of sandy-penguin): that line runs after the flip, so nothing would be seen before it.
 - **Masts asked at dawn**: a mast gone for the run.
 - **A lamp in the middle of a side, and one on every side**: no place left for a long van.
-- **A cap on a crossing's poles**: the main road's crossing has eight.
+- **A cap on a crossing's poles**: the main road's crossing has up to eight.
 - **Kinds laid one after another from shuffled lists**: a kind added later moves what stood.
 - **Fixtures along the houses**: they hide doors and windows and stand in the other lane.
 - **Draws from the city generator's stream; places in the save; places on tile middles; thinning after placing; a keep-clear list in each row.**

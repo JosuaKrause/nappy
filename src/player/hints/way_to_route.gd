@@ -1,17 +1,17 @@
 class_name WayToRoute
 extends RefCounted
-## **Which way day 1's tutorial route lies from a tile off it, and how far**, the one question the
-## wrong-way bubble's arrow answers (`BackToRouteWatcher`), as `WayBack` is to the turn-back bubble:
-## testable with no watcher. A table of walking distances in tiles from every tile to the route's
-## ground (**the field**), one sweep of the city's own flood (`CityMap.walk_field_from()`) begun from
-## every tile of the route (`TutorialRoute.ground()`), with today's closed tiles and soft-sealed tiles
-## shut. Both are written at dawn and never during a walk, so the field cannot go stale. A
-## carriageway is ground like any other in it: she is standing on one.
+## **Which way day 1's tutorial route lies from a tile off it, and how far**, which the wrong-way
+## bubble's arrow answers (`BackToRouteWatcher`), as `WayBack` is to the turn-back bubble: testable with no
+## watcher. The arrow's table is one of walking distances in tiles from every tile to the route's ground
+## (**the field**), one sweep of the city's own flood (`CityMap.walk_field_from()`) begun from every tile
+## of the route (`TutorialRoute.ground()`), with today's closed tiles and soft-sealed tiles shut. Both are
+## written at dawn and never during a walk, so the field cannot go stale. A carriageway is ground like any
+## other in it: she is standing on one.
 ##
-## **The field is swept on the first question of a walk**, not in `begin_walk()`: the day's seals are
-## written after the walk begins and before the first tick of play, and the watcher asks `steps_from()`
-## of her tile every tick, on the route as off it, so the one sweep falls on that tick, beside the
-## day's own planning, and never at the moment she steps off the route. A walk with no route sweeps
+## **The field is swept once the day is planned** (`get_ready()`, which is asked while she still waits inside her
+## home), not in `begin_walk()`, since the day's seals are written after the walk begins; or, on a start with no
+## such wait, on the first question of the walk, its first tick, since the watcher asks `steps_from()`
+## of her tile every tick, on the route as off it. Never at the moment she steps off the route. A walk with no route sweeps
 ## nothing.
 ##
 ## **An arrow is true or it is not there** (inbox #1830 in jolly-llama): `toward()` answers one of the
@@ -44,6 +44,11 @@ func begin_walk(route: TutorialRoute) -> void:
 	_route = route
 	_field = PackedInt32Array()
 	_swept = false
+
+## Sweeps the field now, so that the walk's first question finds it.
+func get_ready() -> void:
+	if _route != null:
+		_sweep()
 
 ## How many tiles she walks from `tile` to the route's ground: 0 on it; through its nearest reached
 ## neighbor, one more, for a tile the sweep did not reach (a soft-sealed or closed tile she stands on);

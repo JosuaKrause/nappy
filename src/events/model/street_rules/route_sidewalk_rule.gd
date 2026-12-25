@@ -100,7 +100,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## before the row is accepted and never repaired after — each row in turn is asked whether the day
 ## it is joining still has a line along every walked sidewalk.
 ##
-## **Only a street has sidewalks.** Where a route's cells stand on an alley, a park cut or a square
+## **Only a street has sidewalks.** Where a route's cells stand on a square or a courtyard's archway
 ## there is no band to walk along and no two ends to walk between, so the rule says nothing about
 ## that ground rather than inventing an answer for it — a row there is answered by the route's
 ## ground rule (`RouteGroundRule`) and by the line rule where the ground opens off a route's box or
@@ -207,31 +207,32 @@ func _reading_of(plan: EventPlan) -> _Reading:
 ## (`obstructs_within() + PLAYER_BODY_RADIUS`). A silent, cheap body — `delivery_van`'s own numbers —
 ## can close a lane by presence alone while charging nothing to walk past, so the filter that
 ## decides which rows are even worth asking `closes_a_walked_sidewalk_band` about has to see the
-## wider of the two rather than only the one `EventDef.line_reach()` already answers.
+## wider of the two rather than only the one `EventDef.line_reach()` already answers. A parked vehicle's body is no disc
+## and is not in it: the plan counts its rectangle beside it (`EventPlan.reach_touches()`).
 static func lane_reach_of(def: EventDef) -> float:
 	if def.obstructs_within() <= 0.0:
 		return def.line_reach()
-	return maxf(def.line_reach(), def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS)
+	return maxf(def.line_reach(), 0.0 if def.body().stands_on_its_ground() else def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS)
 
-## `rows` reduced to `[position.x, position.y, obstructs_within()]` triples, the shape
+## The ground the bodies of `rows` keep her off, what
 ## `closes_a_walked_sidewalk_band` asks for, each where its body stands on its street
 ## (`BodyStance.of_plan()`: a van parked across its sidewalk, a stall on the middle of one, a
 ## roadblock's band on the kerb beside its lane), and a body that spans the road as its own shape
-## (`EventScheduler.discs_of()`) — a row with no body contributes nothing to a physical reading, however
+## (`EventScheduler.ground_of()`) — a row with no body contributes nothing to a physical reading, however
 ## loud it is.
-static func bodies_of(map: CityMap, rows: Array[EventPlan]) -> Array:
-	var found: Array = []
+static func bodies_of(map: CityMap, rows: Array[EventPlan]) -> Array[ShutGround]:
+	var found: Array[ShutGround] = []
 	for plan in rows:
 		if plan.obstructs_within() > 0.0:
-			found.append_array(EventScheduler.discs_of(map, plan, BodyStance.of_plan(map, plan).center(),
+			found.append(EventScheduler.ground_of(map, plan, BodyStance.of_plan(map, plan).center(),
 					plan.obstructs_within()))
 	return found
 
 ## Whether a body of `bodies` (`bodies_of()`) keeps her off `at`, the middle of a tile: her own body beside it counted,
 ## so a tile this answers is one she cannot pass the body on. The one reading of a body both questions below ask.
-static func _a_body_takes(at: Vector2, bodies: Array) -> bool:
-	for body: Vector3 in bodies:
-		if body.z > 0.0 and at.distance_to(Vector2(body.x, body.y)) <= body.z + Tuning.PLAYER_BODY_RADIUS:
+static func _a_body_takes(at: Vector2, bodies: Array[ShutGround]) -> bool:
+	for body in bodies:
+		if body.is_within(at, Tuning.PLAYER_BODY_RADIUS):
 			return true
 	return false
 
@@ -242,7 +243,7 @@ static func _a_body_takes(at: Vector2, bodies: Array) -> bool:
 ## the pacing rule, where a van shuts the opening a beat leaves. This rule asks the bodies apart
 ## (`closes_a_walked_sidewalk_band()`).
 static func closes_the_run(map: CityMap, rect: Rect2i, horizontal: bool,
-		rows: Array[EventPlan], bodies: Array = []) -> bool:
+		rows: Array[EventPlan], bodies: Array[ShutGround] = []) -> bool:
 	var free := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -317,7 +318,7 @@ static func is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool
 ## `SIDEWALK`, and a band with none at all — every tile built over or absorbed into a calm zone's
 ## park — has nothing to close and answers `false`.
 static func closes_a_walked_sidewalk_band(map: CityMap, band: Rect2i, horizontal: bool,
-		bodies: Array) -> bool:
+		bodies: Array[ShutGround]) -> bool:
 	var free := {}
 	var first := -1
 	var last := -1

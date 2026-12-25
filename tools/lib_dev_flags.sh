@@ -18,6 +18,41 @@ _dev_flag_table() {
         | awk 'NF==2'
 }
 
+# Prints "flag form what it is", one per line, from dev_flags.gd's DEV_FLAG_VALUES: the settings, whose
+# values have a form (`10..14x10..14`) and a line in `--help`.
+_dev_flag_values() {
+    sed -n '/^## DEV_FLAG_VALUES$/,/^## END_DEV_FLAG_VALUES$/p' "$PROJECT_DIR/src/dev/dev_flags.gd" \
+        | sed -e '1d' -e '$d' -e 's/^##[[:space:]]*//'
+}
+
+# Prints the form a value of $1 has to have, and nothing for a flag that is no setting. The form of the
+# number a flag takes only if one is there stands after a slash (`0..125/0..45`).
+_dev_flag_form() {
+    _dev_flag_values | awk -v flag="$1" '$1 == flag { print $2 }'
+}
+
+# Prints what a value of $1 is, in words, and nothing for a flag that is no setting.
+_dev_flag_note() {
+    _dev_flag_values | awk -v flag="$1" '$1 == flag { $1 = ""; $2 = ""; sub(/^ +/, ""); print }'
+}
+
+# Whether the value $1 has the form $2: as many numbers, parted by the same x or comma, each from its own
+# least to its own most, and whole where both of those are. What else a value owes (an even number, a
+# block that holds its houses) is the game's to refuse.
+_has_the_form() {
+    awk -v value="$1" -v form="$2" 'BEGIN {
+        between = (form ~ /x/) ? "x" : ","
+        count = split(form, ranges, between)
+        if (split(value, numbers, between) != count) exit 1
+        for (i = 1; i <= count; i++) {
+            split(ranges[i], ends, /[.][.]/)
+            written = ((ends[1] ends[2]) ~ /[.]/) ? "^[0-9]*[.]?[0-9]+$" : "^[0-9]+$"
+            if (numbers[i] !~ written) exit 1
+            if (numbers[i] + 0 < ends[1] + 0 || numbers[i] + 0 > ends[2] + 0) exit 1
+        }
+    }'
+}
+
 # Loud failure if the table cannot be found at all -- a renamed marker must not silently make
 # every flag "unknown" (nothing would ever work) or silently accept everything (the whole point
 # of validating). Call once, before trusting the table for anything.
@@ -40,7 +75,7 @@ dev_flag_names() {
 # says what each flag takes without a second, hand-typed copy of the table to drift from it.
 # Semantics (what the value *means*) stay in README.md's own table; this is shape only.
 dev_flag_usage_lines() {
-    local name arity args
+    local name arity args note
     while read -r name arity; do
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
@@ -55,7 +90,8 @@ dev_flag_usage_lines() {
         case "$suffix" in
             *\**) args+=" (repeatable)" ;;
         esac
-        printf '  %s%s\n' "$name" "$args"
+        note="$(_dev_flag_note "$name")"
+        printf '  %s%s%s\n' "$name" "$args" "${note:+   $note}"
     done < <(_dev_flag_table)
 }
 
@@ -100,10 +136,17 @@ validate_dev_flags() {
         i=$(( i + 1 ))
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
-        local consumed=0
+        local consumed=0 form optional_form=""
+        form="$(_dev_flag_form "$tok")"
+        [[ "$form" == */* ]] && optional_form="${form#*/}"
+        form="${form%%/*}"
         while (( consumed < required )); do
             if (( i >= n )); then
                 echo "$tok is missing its value" >&2
+                return 1
+            fi
+            if [[ -n "$form" ]] && ! _has_the_form "${args[$i]}" "$form"; then
+                echo "$tok ${args[$i]} is refused. It takes $(_dev_flag_note "$tok")" >&2
                 return 1
             fi
             i=$(( i + 1 ))
@@ -118,6 +161,10 @@ validate_dev_flags() {
                 ;;
             *\?*)
                 if (( i < n )) && [[ "${args[$i]}" =~ ^-?[0-9]+([.][0-9]+)?$ ]]; then
+                    if [[ -n "$optional_form" ]] && ! _has_the_form "${args[$i]}" "$optional_form"; then
+                        echo "$tok ${args[$((i - 1))]} ${args[$i]} is refused. It takes $(_dev_flag_note "$tok")" >&2
+                        return 1
+                    fi
                     i=$(( i + 1 ))
                 fi
                 ;;
@@ -346,14 +393,16 @@ wait_or_kill() {
     # only when the read timed out. The caller holds the FIFO open read-write (fd 9) until the
     # watchdog has been reaped, so a line written before the watchdog opened it is not lost, and a
     # watchdog that already timed out leaves no writer blocked.
-    # A call interrupted inside `wait` leaves its FIFO in $TMPDIR: a trap to remove it would have to
-    # replace the caller's own INT/TERM/EXIT traps from inside a sourced function, so there is none.
+    # The FIFO's name is removed as soon as fd 9 holds it: both ends go through the descriptor, so a
+    # call interrupted inside `wait` leaves nothing in $TMPDIR, with no trap that would have to
+    # replace the caller's own INT/TERM/EXIT traps from inside a sourced function.
     local fifo
     fifo="$(mktemp -u)"
     mkfifo "$fifo"
     # The brace group's `9<>` is scoped to it: the caller's own fd 9, if it has one, is back as it
     # was afterwards.
     {
+        rm -f "$fifo"
         (
             # Any failed `read` kills: a timeout (1 on bash 3.2, above 128 on bash 4+) or an error
             # such as an unusable FIFO. A released one returns 0.
@@ -370,7 +419,6 @@ wait_or_kill() {
         echo >&9
         wait "$watchdog" 2>/dev/null
     } 9<>"$fifo"
-    rm -f "$fifo"
     if [[ -f "$marker" ]]; then
         rm -f "$marker"
         return 1

@@ -7,14 +7,13 @@ core, and headless laps of the same ticks, `rank.py --laps`). None of the 42 run
 over 4.6 ms after the day's first second, so what is left is the poster crew's siting and, smaller, the cyclist's sending ask.
 
 **Left:**
-- **What is left of the ask that sends the cyclist: 4.0 to 5.9 ms in the events' bucket, a frame of 10.9 to 11.9 ms** (day 11 seed 67 tick 703 and day 14
-  seed 4242 tick 1153, windowed; `docs/evidence/merry-walrus-cyclist-send-2026-12-02/`). The `cyclist` row's badge check
-  (`EventDirector._has_a_route_while_its_badge_is_up()`) asks a place down her line and a route of two points of each of the spots she may stand on
-  while the badge is up (69 and 34 in the two asks lapped), and sends him only when every spot has both, so the ask that sends him asks them all, and the
-  first refusal after a stretch with none asks the scan to the spot that refuses. What is left is the lap's 2.6 to 3.1 ms: the places' search
-  (`PendingWarning._down_her_line()`'s candidate loop, 1.2 ms, about 4.7 places a spot), the spots' enumeration (0.4 ms), the routes' short sweeps
-  (`Navigator.keeps_a_leg()`, 0.56 ms) and the view each spot builds (`SpawnSiting.ask_in_sight()`, 0.26 ms). A cheaper spot that answers the same is a cut;
-  a send spread over ticks changes when he arrives and goes back as a fork.
+- **What is left of the ask that sends the cyclist, once a second while he waits and once to send him.** It asks one line down her street
+  (`PendingWarning.down_her_line()`) and, on a day with region doors, the doors along it
+  (`EventDirector._passes_the_doors_while_its_badge_is_up()`), and no longer every spot she could stand on (the record
+  misty-koala-teal-wombat). Headless on a busy desktop a whole ask is 0.6 ms at the median, 1.2 at p95 and 16 at the most of 4000
+  (`MISTY_KOALA_MODE=bikes tests/probes/misty_koala_chases_held.gd`). No windowed frame of it is taken: the windowed walks whose ticks sent
+  him were day 11 seed 67 tick 703 and day 14 seed 4242 tick 1153 (`docs/evidence/merry-walrus-cyclist-send-2026-12-02/`), and he may now be sent
+  at another tick. Whether anything is left to cut is what a windowed walk says.
 - **The poster crew's first siting, `WalkSiting.lay_ahead()`: 6 to 11 ms headless, a windowed frame of 14 to 18 ms**, once a crew at a fixed tick
   (day 8 seeds 4242 and 1234 at ticks 736 and 706, day 10 seeds 4242 and 67 at 1121 and 1155, day 12 seeds 4242 and 1234 at 1169 and 2235, day 14
   seed 4242 at 967; day 8 seed 67's crew is sited at tick 990 headless and a frame of 20 and 21 ms at 773 in the windowed walks is not

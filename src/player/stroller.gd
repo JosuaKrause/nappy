@@ -8,8 +8,8 @@ extends CharacterBody2D
 ## (`PushingFigure`), so that both hands are on its bar in every view, or on its hood going south,
 ## where it is drawn without the bar.
 ##
-## Pushing, the two are the pictures rendered from their models (`PushingFigure`); carrying the baby,
-## the parent is the authored carrying set below.
+## The parent, and the pram they push, are the pictures rendered from their models: `PushingFigure` pushing it,
+## `CarryingFigure` with the baby in their arms.
 
 ## She has been let out of a checkpoint's hold and stands still, the frame she is shown again
 ## (`show_after_inspection()`): a heading the controls locked in with no finger down is dropped
@@ -25,75 +25,32 @@ const CAMERA_EASE_SECONDS := 0.5
 ## Vertical squash applied to ground-plane offsets, i.e. the obliqueness of the view.
 const OBLIQUE_Y := 0.7
 ## Radians per second the rig turns to face a new input direction.
-const FACING_TURN_SPEED := 12.0
-## How far the camera leads the player, in px.
-const CAMERA_LOOK_AHEAD := 46.0
-## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
-const CAMERA_LOOK_AHEAD_EASE := 3.0
+const FACING_TURN_SPEED := HerGround.TURNS_AT
+## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second):
+## all but a third of the way over 31 px of her walk. Worked from her walk, so a turn shows her what lies the new
+## way after the same ground whatever her pace.
+const CAMERA_LOOK_AHEAD_EASE := Tuning.WALK_SPEED / 30.7
+## The camera's `position_smoothing_speed`, per second: the smoothing trails her by 14 px at a walk and by as much
+## more as a run is faster. Worked from her walk, so that she stands at the same place on the screen at any pace and
+## sees as far ahead of her; a fixed one leaves her further along the view the faster she goes.
+const CAMERA_SMOOTHING := Tuning.WALK_SPEED / 14.4
+## How fast the further reach up the screen (`Tuning.CAMERA_LOOK_AHEAD_UP`) comes in and goes, per second: slower
+## than the rest of the lead, so that a turn up the screen sweeps the view little faster than it did
+## without it. Worked from her walk as the ease above is: half of it is there 0.7s after she turns, nine tenths
+## after 1.7s.
+const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
+
+## How fast she must be going, as a share of her walk, for the growing lead (`LeadGrowth`) to read it as going
+## a way at all. Low enough for her walk straight up the screen, which is seen to be slower.
+const GOING_AT := 0.3
 
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
 ## physical facing remains continuous — `EightDirection.SECTOR_DEGREES` and
 ## `EightDirection.HYSTERESIS_DEGREES`, the same selector `CrowdAgent`'s walkers now share.
 
-## Baked region names rather than `preload()`d textures, so the draw side asks for a region of the
-## page the rig already holds instead of a second resident copy of a picture that page carries.
-## The authoring SVG behind each name lives under `art/`, which the engine ignores, so there is
-## nothing to load here even by accident. Each direction has contact A, feet together C, then the
-## opposite contact B.
-## The escape scene's rig — the baby in her arms, no pram. Drawn in place of `PushingFigure`'s
-## whenever the baby is in her arms; see `_carrying_source()`.
-const MOTHER_CARRYING_FRONT: Array[String] = [
-	"rig/mother_carrying_front_a",
-	"rig/mother_carrying_front_c",
-	"rig/mother_carrying_front_b"]
-const MOTHER_CARRYING_BACK: Array[String] = [
-	"rig/mother_carrying_back_a",
-	"rig/mother_carrying_back_c",
-	"rig/mother_carrying_back_b"]
-const MOTHER_CARRYING_SIDE: Array[String] = [
-	"rig/mother_carrying_side_a",
-	"rig/mother_carrying_side_c",
-	"rig/mother_carrying_side_b"]
-const MOTHER_CARRYING_FRONT_DIAGONAL: Array[String] = [
-	"rig/mother_carrying_front_diagonal_a",
-	"rig/mother_carrying_front_diagonal_c",
-	"rig/mother_carrying_front_diagonal_b"]
-const MOTHER_CARRYING_BACK_DIAGONAL: Array[String] = [
-	"rig/mother_carrying_back_diagonal_a",
-	"rig/mother_carrying_back_diagonal_c",
-	"rig/mother_carrying_back_diagonal_b"]
-
-## The escape scene's rig — the baby in his arms, no pram. Drawn in place of `PushingFigure`'s
-## whenever the baby is in his arms.
-const FATHER_CARRYING_FRONT: Array[String] = [
-	"rig/father_carrying_front_a",
-	"rig/father_carrying_front_c",
-	"rig/father_carrying_front_b"]
-const FATHER_CARRYING_BACK: Array[String] = [
-	"rig/father_carrying_back_a",
-	"rig/father_carrying_back_c",
-	"rig/father_carrying_back_b"]
-const FATHER_CARRYING_SIDE: Array[String] = [
-	"rig/father_carrying_side_a",
-	"rig/father_carrying_side_c",
-	"rig/father_carrying_side_b"]
-const FATHER_CARRYING_FRONT_DIAGONAL: Array[String] = [
-	"rig/father_carrying_front_diagonal_a",
-	"rig/father_carrying_front_diagonal_c",
-	"rig/father_carrying_front_diagonal_b"]
-const FATHER_CARRYING_BACK_DIAGONAL: Array[String] = [
-	"rig/father_carrying_back_diagonal_a",
-	"rig/father_carrying_back_diagonal_c",
-	"rig/father_carrying_back_diagonal_b"]
-
-## Radians of `_walk_phase` per pixel she walks carrying the baby, so her cadence goes with her speed:
-## one turn, two steps, is about 70px. Pushing, her step is `PushingFigure`'s.
-const GAIT_RATE := 0.09
-
-## One distance-driven turn visits both open contacts with the shared passing pose between them.
-const CARRYING_GAIT_LOOP: Array[int] = [0, 1, 2, 1]
-
+## The marks over her and over the baby, as baked region names rather than `preload()`d textures, so the draw side
+## asks for a region of the page the rig already holds instead of a second resident copy of the picture.
 const ALERT := "props/alert"
 const ALERT_CLOSE := "props/alert_close"
 ## The baby's own three, which ride over the pram rather than over her. See `Baby.Cue`.
@@ -117,7 +74,8 @@ const INDICATOR_BOTTOM_PADDING := {
 ## The choice is made once per run (`RunState.start_run()`) and `docs/GRAPHICS.md` holds it
 ## fixed — carrying and texture resolution never reroll it — so the other parent's pictures
 ## are a page nothing in the run can ever draw. `STROLLER_ATLAS` is what the two share: the pram
-## itself, which either parent pushes.
+## itself, which either parent pushes. **And each parent carrying the baby is a page of their own**
+## (`parent_atlas()`): the escape holds that one and not the pushing one, and a day the other way round.
 ##
 ## **The marks over her head are on the UI's page.** *(PLAYTEST-109: "the UI and head indicators
 ## could be combined. also, those are textures that should always be loaded.")* A page is not a
@@ -129,13 +87,21 @@ const INDICATOR_BOTTOM_PADDING := {
 ## no group bakes them.
 const MOTHER_ATLAS := &"mother"
 const FATHER_ATLAS := &"father"
+const MOTHER_CARRYING_ATLAS := &"mother_carrying"
+const FATHER_CARRYING_ATLAS := &"father_carrying"
 const STROLLER_ATLAS := &"stroller"
 const INDICATOR_ATLAS := &"ui"
 
-## Which parent's page a run draws from. Asked by `main`'s boot as well as by `_ready()`, so the
-## answer lives here rather than being spelt out at each call site.
-static func parent_atlas(male: bool) -> StringName:
+## Which page the parent is drawn from, pushing the stroller or `carrying` the baby. Asked by `main`'s boot as well
+## as by `_enter_tree()`, so the answer lives here rather than being spelt out at each call site.
+static func parent_atlas(male: bool, carrying: bool) -> StringName:
+	if carrying:
+		return FATHER_CARRYING_ATLAS if male else MOTHER_CARRYING_ATLAS
 	return FATHER_ATLAS if male else MOTHER_ATLAS
+
+## The four pages a parent is drawn from, of which a boot holds one.
+static func every_parent_atlas() -> Array[StringName]:
+	return [MOTHER_ATLAS, FATHER_ATLAS, MOTHER_CARRYING_ATLAS, FATHER_CARRYING_ATLAS]
 
 ## How far above her head the warning mark floats, and how fast it flashes. She is 46px tall,
 ## so this clears her head by a few pixels and no more: at 68 the mark drifted far enough up
@@ -205,24 +171,29 @@ func steering_direction() -> Vector2:
 ## Bound by Main before the first drawing (`draw_as_father()`); reset, pause and carrying never
 ## choose it again.
 var _is_male := false
-## The run's parent pushing the stroller as they are drawn, and how far their step has come.
-var _pushing := PushingFigure.new(false)
+## The run's parent as they are drawn, and how far their step has come: pushing the stroller, or with the baby in
+## their arms.
+var _figure: ParentFigure = PushingFigure.new(false)
 
 ## Which parent she is drawn as, the father when `male` and the mother otherwise: told once by
 ## `main` as it makes her, before she enters the tree and takes her parent's page (`_enter_tree()`).
 func draw_as_father(male: bool) -> void:
 	_is_male = male
-	_pushing = PushingFigure.new(male)
-	_pushing.step_at(_step_rate)
+	_make_the_figure()
 
-## How much quicker she steps than her legs ask, pushing the stroller at a walk (`step_at()`).
+## Makes the figure she is drawn as anew: the parent the run draws, pushing or carrying.
+func _make_the_figure() -> void:
+	_figure = CarryingFigure.new(_is_male) if _carrying else PushingFigure.new(_is_male)
+	_figure.step_at(_step_rate)
+
+## How much quicker she steps than her legs ask, at a walk (`step_at()`).
 var _step_rate := Vector2.ONE
 
-## Has her step `rate` times as quickly, sideways (x) and up and down the screen (y), when she walks with
-## the stroller (`PushingFigure.step_at()`): `main` hands her `--step-rate` as it makes her.
+## Has her step `rate` times as quickly, sideways (x) and up and down the screen (y), when she walks
+## (`ParentFigure.step_at()`): `main` hands her `--step-rate` as it makes her.
 func step_at(rate: Vector2) -> void:
 	_step_rate = rate
-	_pushing.step_at(rate)
+	_figure.step_at(rate)
 
 ## The parent page `_ready()` took a reference on, so `_exit_tree()` gives back the same one even
 ## if `_is_male` were ever written afterwards. Empty before she is ready, which is why releasing it
@@ -238,8 +209,8 @@ func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
 ## The escape scene's carrying rig: the baby in the parent's arms instead of ahead in the pram.
-## Set once by `main` as the escape's first world is built, before she is ever drawn; nothing ever
-## flips it back, so there is no case of switching mid-walk to account for. Her collision circle is
+## Set once by `main` as the escape's first world is built, before she enters the tree and takes her page
+## (`_enter_tree()`); nothing ever flips it back, so there is no case of switching mid-walk to account for. Her collision circle is
 ## unchanged either way — see `_shape`'s own doc.
 var _carrying := false
 
@@ -248,9 +219,10 @@ func is_carrying() -> bool:
 	return _carrying
 
 ## Puts the baby in her arms: the escape scene's rig, which `main` hands her as it builds the escape's
-## first world.
+## first world, before she enters the tree.
 func use_carrying_rig() -> void:
 	_carrying = true
+	_make_the_figure()
 
 ## The map of the world she walks (`WorldMap`), handed in by whoever puts her in it (`set_map()`).
 ## Asked every physics frame whether her *current* position sits on a flight of stairs
@@ -315,10 +287,16 @@ func pram_shape() -> GroundShape:
 ## `_test_the_pram_is_the_size_the_rules_think_it_is` does for her own body.
 const PRAM_BODY_RADIUS := 8.0
 
+## The ground she stands on now, her stroller's with it unless she carries the baby: what a vehicle must not touch
+## (`VehicleTouch`).
+func ground() -> HerGround:
+	if _carrying:
+		return HerGround.new(global_position)
+	return HerGround.new(global_position, global_position + _facing * Tuning.PLAYER_BODY_RADIUS, PRAM_BODY_RADIUS)
+
 ## The current eight-direction projection, shared by both draw calls so mother and pram cannot
 ## disagree about which way the rig faces. Starts south to match the default `_facing`.
 var _view_direction := 2
-var _walk_phase := 0.0
 ## How long her own movement input stays ignored, set by `detain()`. Velocity is not touched here —
 ## it runs out through the ordinary friction the same as letting go of every key would, which is
 ## what makes a capture look like stopping rather than like being frozen. See `chatting_mother`.
@@ -329,8 +307,9 @@ var _led_heading := Vector2.ZERO
 ## *not led* while her collision mask is away.
 var _led := false
 var _led_speed := 0.0
-## Whether she has taken a step since `reset_at()` put her down: moved from where she stood by her own
-## input or by `lead()`; pressing into a wall turns her and moves her nowhere, so it is none. Her
+## Whether she has taken a step of her own since `reset_at()` put her down: moved from where she stood by her
+## own input; pressing into a wall turns her and moves her nowhere, and `lead()` is the game's walk, so neither is
+## one. Her
 ## view's look-ahead is for where she is going, so it stays at nothing until then.
 var _has_stepped := false
 ## The collision mask she had before `lead()` took it away.
@@ -338,6 +317,9 @@ var _mask_before_the_lead := 0
 ## Deflection from being walked into, decaying like any other velocity. Kept apart from
 ## `velocity` so an input frame cannot quietly erase it.
 var _shove := Vector2.ZERO
+## How quickly a deflection runs out, in px a second each second: a bump moves her under 3 px. Its own number and not
+## `Tuning.FRICTION`, since how far somebody knocks her has nothing to do with how quickly she stops.
+const _SHOVE_RUNS_OUT := 900.0
 ## The loudest warning raised this frame, and how long is left on it. Several systems can warn
 ## her at once — the traffic, an event telegraphing on top of her — so it is a *level with a
 ## hold* rather than a boolean somebody owns: the last caller to say "no" must not be able to
@@ -382,12 +364,12 @@ var _camera_smoothing_when_free := true
 ## `main`'s boot has already taken every one of these pages and holds them for the life of the
 ## process, so each of these only bumps a count that proves the page is there while she draws
 ## from it. **The parent is read here**, and `_exit_tree()` gives back the same one — `_is_male`
-## is bound before she enters the tree (`main._make_player()`) and `docs/GRAPHICS.md` holds it
+## and `_carrying` are bound before she enters the tree (`main._make_player()`, `use_carrying_rig()`) and `docs/GRAPHICS.md` holds it
 ## fixed for the run, so the two can never name different pages.
 func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
-	_parent_atlas = parent_atlas(_is_male)
+	_parent_atlas = parent_atlas(_is_male, _carrying)
 	_atlas.acquire(_parent_atlas)
 	_atlas.acquire(STROLLER_ATLAS)
 	_atlas.acquire(INDICATOR_ATLAS)
@@ -415,6 +397,7 @@ func _ready() -> void:
 	# The camera's own smoothing is the scene's, read once here, and a focus can switch it off
 	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
 	_scene_smoothing = _camera.position_smoothing_enabled
+	_camera.position_smoothing_speed = CAMERA_SMOOTHING
 	_camera_smoothing_when_free = _scene_smoothing
 	# After the camera, so each tick it reads the place the camera's own step made.
 	_tick_place = CameraTickPlace.new(_camera)
@@ -497,6 +480,57 @@ func stand_aside() -> void:
 	_tick_place.process_mode = Node.PROCESS_MODE_ALWAYS
 	_camera.reset_smoothing()
 
+## The opening in a house's wall she is coming out through, in world px, down to the wall's foot; empty when
+## she is coming out of none.
+var _doorway := Rect2()
+## Where the engine draws her from, towards where she is, between two ticks: her place as the last tick began, or
+## where she was last put outright.
+var _drawn_from := Vector2.ZERO
+## How dark she is drawn deep inside the house, and at the wall's foot no more.
+const INDOORS := Color(0.3, 0.3, 0.38)
+const _DOORWAY_SHADER := preload("res://assets/shaders/doorway.gdshader")
+
+## The material that hides her behind the wall round a doorway, drawn once before play so that no frame of
+## it compiles the shader.
+static func doorway_material() -> ShaderMaterial:
+	var through := ShaderMaterial.new()
+	through.shader = _DOORWAY_SHADER
+	return through
+
+## **Puts her at `inside`, behind the wall `doorway` is in**, to walk out through it (`DoorStepOut`): until
+## she is drawn with her feet past the wall's foot she is drawn over the house, but only where the doorway shows
+## her, out of the dark of the hall into the day's light. She is in the picture and not in the world yet:
+## `step_back_in()` is the day's start.
+func come_from_behind(doorway: Rect2, inside: Vector2) -> void:
+	_doorway = doorway
+	global_position = inside
+	var through := doorway_material()
+	through.set_shader_parameter("opening",
+			Vector4(doorway.position.x, doorway.position.y, doorway.end.x, doorway.end.y))
+	material = through
+	_marks.visible = false
+	visible = true
+	_reset_interpolation_if_shown()
+	DrawLayer.draw_on(self, DrawLayer.Layer.WARNING)
+	_come_through_the_doorway()
+
+## Lights her as she comes to the doorway, and draws her like anybody in the street once she is through. **Through
+## is both ends of the way she is drawn on past the wall's foot**, where she was as the last tick began as well as
+## where she is: the engine draws her between the two, and in the street a picture of her with her feet behind the
+## foot has the house sorted over it.
+func _come_through_the_doorway() -> void:
+	if not _doorway.has_area():
+		return
+	if minf(_drawn_from.y, global_position.y) <= _doorway.end.y:
+		self_modulate = INDOORS.lerp(Color.WHITE,
+				clampf(inverse_lerp(_doorway.position.y, _doorway.end.y, global_position.y), 0.0, 1.0))
+		return
+	_doorway = Rect2()
+	self_modulate = Color.WHITE
+	material = null
+	_marks.visible = true
+	DrawLayer.draw_on(self, DrawLayer.Layer.ENTITIES)
+
 ## And back in, when the day starts. The camera goes back to being part of the game, so that a real
 ## pause stops the view moving along with everything else.
 func step_back_in() -> void:
@@ -506,8 +540,26 @@ func step_back_in() -> void:
 	_camera.process_mode = Node.PROCESS_MODE_INHERIT
 	_tick_place.process_mode = Node.PROCESS_MODE_INHERIT
 
+## **Whether anything of her, or of the pram, is drawn over `area`** (world px) in this picture: the part of each
+## picture the atlas holds (what has anything on it and the pixel the bake keeps round that,
+## `AtlasLibrary.region()`), where the engine draws her between two ticks. What her street door waits on before it
+## shuts (`DoorOpening`).
+func draws_over(area: Rect2) -> bool:
+	var drawn := pose(clampf(_pace(), 0.0, 1.6))
+	var at := _drawn_from.lerp(global_position, DrawnStep.into_the_tick(self))
+	if _inked(drawn.parent_texture(), at + drawn.parent_foot).intersects(area):
+		return true
+	return not _carrying and _inked(drawn.pram_texture(), at + drawn.pram_foot).intersects(area)
+
+## Where the page's part of a picture standing on `foot` lands: the picture's empty rows and columns, the region's
+## margin (`AtlasLibrary.region()`), left out.
+static func _inked(texture: AtlasTexture, foot: Vector2) -> Rect2:
+	var canvas := Sprites.standing_rect(foot, texture.get_size())
+	return Rect2(canvas.position + texture.margin.position, texture.region.size)
+
 func _physics_process(delta: float) -> void:
-	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_drawn_from = global_position
+	var input_dir := input_she_moves_by()
 	if _detained_for > 0.0:
 		_detained_for = maxf(0.0, _detained_for - delta)
 		# Ignored rather than read: the run key doing nothing during a capture falls out of this
@@ -521,10 +573,10 @@ func _physics_process(delta: float) -> void:
 	_steering = input_dir
 
 	if input_dir != Vector2.ZERO:
-		velocity = velocity.move_toward(input_dir * top_speed, Tuning.ACCELERATION * delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, input_dir, top_speed, delta)
 		_turn_toward(input_dir.normalized(), delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+		velocity = eased(_map.ground_rule().travel(), velocity, Vector2.ZERO, 0.0, delta)
 	_update_view()
 	if _pram_collision:
 		# Unsquashed, unlike `pram_draw_offset()`: the collision body stays in the plain 2D plane
@@ -534,22 +586,24 @@ func _physics_process(delta: float) -> void:
 	_cast_shadows()
 	var before_the_slide := global_position
 	move_and_slide()
-	# A step is a move her own steering (or the game's hand on her) made, not a turn against a wall.
-	if input_dir != Vector2.ZERO and not global_position.is_equal_approx(before_the_slide):
+	_went = (global_position - before_the_slide) / delta
+	# A step is a move her own steering made: not a turn against a wall, and not one the game's hand led
+	# her, as out of her door, where the view follows her with no lead to take back as she turns.
+	if input_dir != Vector2.ZERO and not is_led() and not global_position.is_equal_approx(before_the_slide):
 		_has_stepped = true
+
+	_come_through_the_doorway()
 
 	# The deflection is moved separately rather than added to `velocity`, which stays what she
 	# is steering. Folding it in would have made `is_idle()` and `run_excess_ratio()` — the two
 	# questions the baby asks the rig — answer for the crowd rather than for the player.
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
-		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
-	# Stride cadence is driven by distance covered, so it stays in step at any speed.
-	if _carrying:
-		_advance_walk_phase(velocity.length() * delta)
-	else:
-		_pushing.cover(velocity * delta, _runs_at(_pace()))
-		_stand_the_shadows()
+		_shove = _shove.move_toward(Vector2.ZERO, _SHOVE_RUNS_OUT * delta)
+	# Stride cadence is driven by the ground her legs cover, so it stays in step at any speed and whichever way she goes,
+	# and she is drawn by the ground her body went, the deflection with it: held by a wall or by somebody, in place.
+	_figure.cover(velocity * delta, global_position - before_the_slide, _runs_at(_pace()), _map.ground_rule().travel())
+	_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
 	_alert_left = maxf(0.0, _alert_left - delta)
@@ -558,32 +612,42 @@ func _physics_process(delta: float) -> void:
 	_update_camera(delta)
 	queue_redraw()
 
-## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between
-## two ticks and the picture of her step goes with the ground she is drawn on
-## (`PushingFigure.show_between_ticks()`). Standing, running and carrying she changes with a tick alone.
+## **Her velocity as seen, one tick of `delta` on from `from`**: toward `heading`, her steering, at `speed` px of ground
+## a second, or toward standing with no heading, as quickly as `Tuning.quickness()` says. She goes the way she is
+## steered on the screen, and speeds up, goes and slows over the ground she covers (`travel`, `GroundRule.travel()`), so
+## up the screen she is seen to go slower by the share of speeds and takes as long to get there. What a movement script's
+## plan works her walk out by too (`WalkPlan`).
+static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
+	var going := travel.of_seen(from)
+	var wanted := travel.of_seen(travel.step(heading, speed))
+	var rate := Tuning.quickness(going, wanted)
+	return travel.seen(going.move_toward(wanted, rate * delta))
+
+## **Planted (`ParentFigure.is_planted()`), she is drawn anew in every drawn frame**, since the engine draws her
+## between two ticks and the picture of her step goes with the ground she is drawn on
+## (`ParentFigure.show_between_ticks()`). Otherwise she changes with a tick alone.
 func _process(_delta: float) -> void:
-	if _carrying or not PushingFigure.walks(_pace(), _runs_at(_pace())):
+	if not _figure.is_planted(_pace(), _runs_at(_pace())):
 		return
-	_pushing.show_between_ticks(Engine.get_physics_interpolation_fraction()
-			if is_physics_interpolated_and_enabled() else 1.0)
+	_figure.show_between_ticks(DrawnStep.into_the_tick(self))
 	_stand_the_shadows()
 	queue_redraw()
 
-## Her speed over her walking speed.
+## Her speed over the ground, over her walking speed.
 func _pace() -> float:
-	return velocity.length() / Tuning.WALK_SPEED
+	return current_speed() / Tuning.WALK_SPEED
 
 ## Whether she runs at `gait`, a share of her walking speed: `run_excess_ratio()`'s answer, which everything
 ## drawn of her asks.
 static func _runs_at(gait: float) -> bool:
 	return _run_excess_at(gait * Tuning.WALK_SPEED) > 0.0
 
-## Puts her shadow and the pram's with the two as they are drawn (`PushingFigure.off_their_ground()`), by
+## Puts her shadow and the pram's with the two as they are drawn (`ParentFigure.off_their_ground()`), by
 ## moving the nodes and not by casting them again, so nothing is redrawn for it.
 func _stand_the_shadows() -> void:
 	if _polygon_shadows:
 		return
-	var off := _pushing.off_their_ground(_pace(), _runs_at(_pace()))
+	var off := _figure.off_their_ground(_pace(), _runs_at(_pace()))
 	_shadow.position = off
 	_pram_shadow.position = off
 
@@ -642,12 +706,12 @@ func is_detained() -> bool:
 func is_led() -> bool:
 	return _led
 
-## **The game walks her on by herself**: she goes `heading` at `speed` whatever is held, through
+## **The game walks her on by herself**: she goes `heading` at `speed` px of ground a second whatever is held, through
 ## anything that would stop her, the map's boundary walls included, since the escape's end walks her
 ## past the map's edge into the tunnel or across the bridge (`EscapeWalkIn`). Her body, her gait,
 ## her view and her camera are the ordinary ones; only the steering and the ground are not hers.
 ## Asked every tick the walk goes on; `release()` gives her back. Her collision mask is put away
-## for it and restored there, whatever the heading (a zero one stands her still, led).
+## for it and restored there, whatever the heading; at no speed she stands still at once, led, turning to it.
 func lead(heading: Vector2, speed: float) -> void:
 	if not is_led():
 		_led = true
@@ -655,6 +719,8 @@ func lead(heading: Vector2, speed: float) -> void:
 		collision_mask = 0
 	_led_heading = heading.normalized()
 	_led_speed = speed
+	if speed <= 0.0:
+		velocity = Vector2.ZERO
 
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
@@ -699,10 +765,18 @@ func _stand_still_after_the_hold() -> void:
 	velocity = Vector2.ZERO
 	let_out_of_the_hold.emit()
 
-## The held input as she moves by it: what `Input.get_vector()` says. Read-only, for the
-## telemetry's blocked watch and the joystick's knob, which must show the heading she walks.
+## The held input as she moves by it, the way she heads on the screen. **What is pressed is a heading on the ground**
+## (`Input.get_vector()`), shown as the ground is by the share of speeds (`GroundRule.travel()`): two arrow keys held
+## together walk her as far across as up on the ground, so on the screen less far up. Whatever steers her toward a point
+## on the screen presses `press_for()` instead. Read-only, for the telemetry's blocked watch and the joystick's knob too,
+## which must show the heading she walks.
 func input_she_moves_by() -> Vector2:
-	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	return _map.ground_rule().travel().heading_seen(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+
+## What to press for her to walk `heading` on the screen: the same way on the ground, as long. For a finger, which she
+## goes exactly where it points (`TouchControls`), and for the rigs that walk her toward a point.
+func press_for(heading: Vector2) -> Vector2:
+	return _map.ground_rule().travel().heading_of_seen(heading)
 
 ## Resets physics interpolation on her own body, but only where the reset can do anything.
 ##
@@ -718,6 +792,7 @@ func input_she_moves_by() -> Vector2:
 ## mechanism exists to prevent, but not gone. `reset_at()` calls this the same way, after its own
 ## `visible = true`, for a day boundary that lands mid-hold.
 func _reset_interpolation_if_shown() -> void:
+	_drawn_from = global_position
 	if is_visible_in_tree():
 		reset_physics_interpolation()
 
@@ -779,7 +854,7 @@ static func view_centre_of(player: Node2D) -> Vector2:
 	var stroller := player as Stroller
 	return stroller._camera_screen_center() if stroller else player.global_position
 
-## Eases the camera onto `point` instead of following her — a checkpoint's hut, gate or post,
+## Eases the camera onto `point` instead of following her — a checkpoint's hut or gate,
 ## currently the only caller — over `CAMERA_EASE_SECONDS`, smooth-stepped rather than
 ## snapped or slid. `release_camera_focus()` is what hands it back.
 ##
@@ -800,6 +875,8 @@ func focus_camera_on(point: Vector2) -> void:
 	_camera.position_smoothing_enabled = false
 	_camera.top_level = true
 	_camera.offset = Vector2.ZERO
+	_up_reach_now = 0.0
+	_growth.reset()
 	_shaken_by = Vector2.ZERO
 	_camera.global_position = drawn_from
 	# Stops a one-tick slide from the old place: `top_level` just changed how this position is
@@ -858,7 +935,7 @@ func times_put_down() -> int:
 ## Setting `global_position` outright is the one honest way to say *this frame, she is simply
 ## there* — same as `reset_at()` puts her on the doorstep at the start of a day.
 ##
-## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own friction is
+## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own slowing is
 ## keyed to wherever the last contact pushed it, and a residual one now points at the pavement she
 ## was just standing on — inside the band she is being released from — so letting it run out would
 ## carry her straight back in. See `CheckpointController._release_finished_holds()`, the only
@@ -994,8 +1071,8 @@ func _pram_shares_her_column() -> bool:
 ## would lift the cue off a pram it is supposed to be sitting on.
 ##
 ## Carrying has no pram at all, so the cue is measured from her on every facing: `FIGURE_HEIGHT`
-## plus the same 6px above her feet, just over her head. Every carrying sprite is at most
-## `FIGURE_HEIGHT` tall (45px for the mother, 46px for the father), so it never overlaps the art.
+## plus the same 6px above her feet, just over her head. Every carrying picture reaches
+## less than `FIGURE_HEIGHT` over the ground, so the cue never overlaps the art.
 func baby_cue_lift() -> float:
 	# Carrying, the cue is just over her head on every facing. Lifted only walking south, it dropped
 	# to her chest the moment a turn crossed the horizontal and jumped back on the way out; lifted
@@ -1052,18 +1129,63 @@ func _update_camera(delta: float) -> void:
 	# The shake rides on the look-ahead and is taken off again before the next lerp, so it never
 	# drags the follow.
 	var shake := _shake.step(delta)
-	var follow := (_camera.offset - _shaken_by).lerp(_lead(), clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0))
-	_camera.offset = follow + shake
+	var share := clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0)
+	# The further reach up the screen is eased once by itself before the follow takes it, so it
+	# starts from rest at a turn and the view starts no faster than without it.
+	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
+	# Led by the game (`lead()`) she goes no way of her own, so to the growing lead she stands.
+	var goes := not is_led() and _went.length() > Tuning.WALK_SPEED * GOING_AT
+	_growth.step(_went.normalized() if goes else Vector2.ZERO, delta)
+	var target := _lead() + Vector2(0.0, -_up_reach_now) + _growth.offset()
+	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
 
-## Where her walking follow's look-ahead comes to rest: `CAMERA_LOOK_AHEAD` px ahead of her in the
-## way she faces, squashed on the screen's up-down axis as the ground is, and nothing while she has
-## not stepped since `reset_at()` (turning on the spot leads nowhere), so the view stands still on her
-## from the day's first frame and eases in on her first step.
+## **Where her walking follow's look-ahead comes to rest, facing `facing`** (unit): `Tuning.CAMERA_LOOK_AHEAD`
+## px ahead of her, squashed on the screen's up-down axis as the ground is, and `up` px more straight
+## up the screen as far as she faces that way (`_share_up()`): what she has from her first steps, and keeps
+## while she stands. The part that grows as she goes on is `longest_lead_for()`'s.
+static func lead_for(facing: Vector2, up := Tuning.CAMERA_LOOK_AHEAD_UP) -> Vector2:
+	return Vector2(facing.x, facing.y * OBLIQUE_Y) * Tuning.CAMERA_LOOK_AHEAD \
+			+ Vector2(0.0, -up * _share_up(facing))
+
+## **The furthest her view leads her going `way`** (unit), once the part that grows is whole at the longest
+## reach a run may ask for: `lead_for()` and `LeadGrowth.furthest_for()`. What has to hold wherever her view can
+## come to asks this one.
+static func longest_lead_for(way: Vector2) -> Vector2:
+	return lead_for(way) + LeadGrowth.furthest_for(way)
+
+## How much of the further reach up the screen a way of facing takes: 1 straight up, none across or
+## down, and the square between them, so it comes in smoothly from a walk across and a walk at a
+## slant up leaves the view's far corner within `Tuning.OUT_OF_SIGHT` of her.
+static func _share_up(facing: Vector2) -> float:
+	var up := maxf(-facing.y, 0.0)
+	return up * up
+
+## The look-ahead's part along the way she faces, without the further reach up the screen
+## (`_up_reach()`): nothing while she has not stepped since `reset_at()` (turning on the spot leads
+## nowhere), so the view stands still on her from the day's first frame and eases in on her first step.
 func _lead() -> Vector2:
-	if not _has_stepped:
-		return Vector2.ZERO
-	return Vector2(_facing.x, _facing.y * OBLIQUE_Y) * CAMERA_LOOK_AHEAD
+	return lead_for(_facing, 0.0) if _has_stepped else Vector2.ZERO
+
+## The further reach up the screen she is owed now, in px; nothing before her first step, as `_lead()`.
+func _up_reach() -> float:
+	return Tuning.CAMERA_LOOK_AHEAD_UP * _share_up(_facing) if _has_stepped else 0.0
+
+## The part of the further reach up the screen eased in so far, in px.
+var _up_reach_now := 0.0
+
+## The lead that grows the longer she keeps going one way; none until `use_lead_growth()`.
+var _growth := LeadGrowth.new()
+## The way her own steps took her on the last tick, in px a second: none against a wall she is steered at, so
+## the lead grows by the way she gets on and never by the way she presses.
+var _went := Vector2.ZERO
+
+## **Leads her further the longer she keeps going one way**, on top of the rest of the lead: by up to
+## `reach.x` px across the screen and `reach.y` down it, and up it by as much less as `Tuning` has up less
+## than down. `main` hands the run's answer (`RunConfig.lead_growth()`).
+func use_lead_growth(reach: Vector2) -> void:
+	_growth = LeadGrowth.new(reach.x, reach.y,
+			reach.y * Tuning.CAMERA_LEAD_GROWS_UP / Tuning.CAMERA_LEAD_GROWS_DOWN)
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
 ## to 1; `ViewShake`): eased, small, and on the walking follow only, so a focus on a hut is never
@@ -1076,7 +1198,8 @@ func shake_the_view(share: float) -> void:
 ## camera). Her camera follows from there as it follows any walk.
 func rest_the_look_ahead() -> void:
 	_has_stepped = true
-	_camera.offset = _lead()
+	_up_reach_now = _up_reach()
+	_camera.offset = _lead() + Vector2(0.0, -_up_reach_now)
 
 ## Puts the rig back on the doorstep at the start of a day, stopped and facing the street.
 func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
@@ -1098,10 +1221,15 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	# before it — `_reset_interpolation_if_shown()`'s own doc says why a reset made while still
 	# hidden is silently a no-op, which a day ending mid-checkpoint-hold would otherwise make this.
 	_reset_interpolation_if_shown()
+	# After that reset, which leaves her drawn here and nowhere else: put down past the wall of a doorway she
+	# was coming out of, she is through at once.
+	_come_through_the_doorway()
 	_camera_focused = false
 	_camera_easing_back = false
 	_shake = ViewShake.new()
 	_shaken_by = Vector2.ZERO
+	_up_reach_now = 0.0
+	_growth.reset()
 	if _camera:
 		_camera.top_level = false
 		_camera.position = Vector2.ZERO
@@ -1121,8 +1249,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
 	_view_direction = _nearest_view_direction()
-	_walk_phase = 0.0
-	_pushing.restart()
+	_figure.restart()
 	# The view has changed with no tick behind it, and a day can be put down on a paused tree, so the
 	# pram's shadow goes where the pram is drawn now.
 	if _shadow:
@@ -1156,22 +1283,25 @@ func camera() -> Camera2D:
 # ------------------------------------------------------------------ queries ---
 # Consumed by `Baby` to decide how the meters move.
 
+## How much ground she covers a second, whichever way she goes: `Tuning.WALK_SPEED` at a walk. How fast she is seen to go
+## is `velocity`'s own length, less up and down the screen where the share of speeds is under 1.
 func current_speed() -> float:
-	return velocity.length()
+	return _map.ground_rule().travel().length(velocity)
 
 ## True when the rig is close enough to stationary that sleepiness should drain.
 func is_idle() -> bool:
-	return velocity.length() < Tuning.IDLE_SPEED_THRESHOLD
+	return current_speed() < Tuning.IDLE_SPEED_THRESHOLD
 
 ## 0.0 at walking pace or below, 1.0 at a full sprint. Scales excitement from running, and above 0.0
 ## is what "she runs" means: whoever asks whether she runs asks this, and never compares her speed
 ## with `Tuning.WALK_SPEED` on its own.
 func run_excess_ratio() -> float:
-	return _run_excess_at(velocity.length())
+	return _run_excess_at(current_speed())
 
 ## `run_excess_ratio()` of a body going at `speed`. **A walk is exactly 0.0 in every direction**: a
-## velocity is two rounded numbers, so at a slant the length of a full walk comes out a few millionths
-## of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine calls equal to it is the walk.
+## velocity is two rounded numbers, so at a slant, and at a share of speeds under 1, the ground a full walk
+## covers comes out a few millionths of a px/s to either side of `Tuning.WALK_SPEED`, and a speed the engine
+## calls equal to it is the walk.
 static func _run_excess_at(speed: float) -> float:
 	if speed <= Tuning.WALK_SPEED or is_equal_approx(speed, Tuning.WALK_SPEED):
 		return 0.0
@@ -1204,7 +1334,7 @@ func _draw() -> void:
 
 	if _polygon_shadows:
 		# Shadows belong to the ground plane, so they go underneath both figures.
-		var off := Vector2.ZERO if _carrying else _pushing.off_their_ground(gait, _runs_at(gait))
+		var off := _figure.off_their_ground(gait, _runs_at(gait))
 		_fill_shadow(_shape, off)
 		if not _carrying:
 			_fill_shadow(_pram_shape, pram_draw_offset() + off)
@@ -1226,56 +1356,37 @@ func _draw_marks() -> void:
 
 ## The picture supplies the complete body, the stride and its small bob included.
 func _draw_parent(pose: Pose) -> void:
-	Sprites.draw_standing(self, pose.parent_texture(), pose.parent_foot, Vector2.ZERO, pose.mirrored)
+	Sprites.draw_standing(self, pose.parent_texture(), pose.parent_foot)
 
 ## The pram, a picture of its own for every view.
 func _draw_pram(pose: Pose) -> void:
 	Sprites.draw_standing(self, pose.pram_texture(), pose.pram_foot)
 
-## Distance advances the gait so slowing down changes cadence without changing the depicted loop.
-func _advance_walk_phase(distance: float) -> void:
-	_walk_phase = wrapf(_walk_phase + distance * GAIT_RATE, 0.0, TAU)
-
-## The frame of the gait she is in, for the scene recipes' manifest: carrying, the pose of the
-## carrying set; pushing, the picture of the walk or the run.
+## The picture of the walk or the run she is in at `gait`, for the scene recipes' manifest.
 func gait_frame(gait: float) -> int:
-	return _carrying_frame(gait) if _carrying else _pushing.frame(_runs_at(gait))
-
-## Carrying plays contact, passing, opposite contact, passing over one full turn. Keeping
-## that loop on `TAU` preserves the contact/passing change frequency instead of doubling step rate.
-func _carrying_frame(gait: float) -> int:
-	if gait <= PushingFigure.STANDS_UP_TO:
-		return 1
-	var quarter := int(floor(_walk_phase / (TAU / 4.0))) % CARRYING_GAIT_LOOP.size()
-	return CARRYING_GAIT_LOOP[quarter]
+	return _figure.frame(_runs_at(gait))
 
 ## What she is drawn as this frame, the one thing `_draw()` draws from and the one thing a test
 ## reads to know what was drawn. `gait` is her speed over `Tuning.WALK_SPEED`; at or below
-## `PushingFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Walking with the stroller,
-## the two are put down together off her own ground by `PushingFigure.off_their_ground()`, so her hands stay
-## on its bar.
+## `ParentFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Planted, she is put down off her own
+## ground by `ParentFigure.off_their_ground()`, and the stroller with her, so her hands stay on its bar.
 func pose(gait: float) -> Pose:
 	var drawn := Pose.new()
 	drawn.view = _view_direction
 	drawn.atlas = _atlas
-	if _carrying:
-		drawn.mirrored = EightDirection.is_mirrored(_view_direction)
-		drawn.parent_source = _carrying_source(_carrying_frame(gait))
-		return drawn
 	var runs := _runs_at(gait)
-	drawn.parent_source = _pushing.parent_picture(_view_direction, gait, runs)
-	var off := _pushing.off_their_ground(gait, runs)
-	drawn.parent_foot = off + Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
-	drawn.pram_source = _pushing.stroller_picture(_view_direction)
-	drawn.pram_foot = off + pram_draw_offset() + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
+	drawn.parent_source = _figure.parent_picture(_view_direction, gait, runs)
+	drawn.parent_foot = _figure.foot(gait, runs)
+	var pushing := _figure as PushingFigure
+	if pushing:
+		drawn.pram_source = pushing.stroller_picture(_view_direction)
+		drawn.pram_foot = pushing.stroller_foot(_view_direction, gait, runs)
 	return drawn
 
 ## The drawn state of `pose()`.
 class Pose extends RefCounted:
 	## The eight-view sector (`EightDirection`).
 	var view := 0
-	## Whether the parent is the east-facing picture mirrored about the feet: the carrying set's alone.
-	var mirrored := false
 	## The baked path of the parent's picture, and where the middle of its bottom edge stands.
 	var parent_source := ""
 	var parent_foot := Vector2.ZERO
@@ -1287,26 +1398,12 @@ class Pose extends RefCounted:
 
 	## The region she is drawn in; the run's own parent page is acquired for the whole run in
 	## `_enter_tree()`, so this is always the baked region and never the raw source.
-	func parent_texture() -> Texture2D:
+	func parent_texture() -> AtlasTexture:
 		return atlas.region(StringName(parent_source))
 
 	## The region of the pram, off the page the two parents share.
-	func pram_texture() -> Texture2D:
+	func pram_texture() -> AtlasTexture:
 		return atlas.region(StringName(pram_source))
-
-## The authored carrying view this frame draws, as the path it is baked under.
-func _carrying_source(frame: int) -> String:
-	if _view_direction == 0 or _view_direction == 4:
-		return FATHER_CARRYING_SIDE[frame] if _is_male else MOTHER_CARRYING_SIDE[frame]
-	if _view_direction == 1 or _view_direction == 3:
-		return (FATHER_CARRYING_FRONT_DIAGONAL[frame] if _is_male
-				else MOTHER_CARRYING_FRONT_DIAGONAL[frame])
-	if _view_direction == 2:
-		return FATHER_CARRYING_FRONT[frame] if _is_male else MOTHER_CARRYING_FRONT[frame]
-	if _view_direction == 5 or _view_direction == 7:
-		return (FATHER_CARRYING_BACK_DIAGONAL[frame] if _is_male
-				else MOTHER_CARRYING_BACK_DIAGONAL[frame])
-	return FATHER_CARRYING_BACK[frame] if _is_male else MOTHER_CARRYING_BACK[frame]
 
 ## Decides the eight-direction projection for this frame, with hysteresis rather than a single
 ## switching angle — `EightDirection.update()`, the selector `CrowdAgent`'s walkers now share.

@@ -35,16 +35,30 @@ const RUN_SEED := 2
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
+	_test_the_pages_of_a_day_are_held_on_that_day_alone(t)
 	_test_the_raid_seals_her_street_door(t)
-	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), StreetLattice.new(8, 2, 3, 2)]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 2)]:
 		_test_the_raid_waits_at_her_building_with_the_doorstep_open(t, lattice)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
-	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
+	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRules.plain(), Vector2.RIGHT)
+	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRule.new(GroundRule.LEAST, 1.0), Vector2.DOWN)
 	_test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t)
 	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
+
+## The raid's vans are drawn on the day of the raid and the men carrying the barrier's poles on the day of the park, so
+## each page is held on that day alone (`ResistanceHappenings.pages_of()`).
+func _test_the_pages_of_a_day_are_held_on_that_day_alone(t: TestRunner) -> void:
+	var alone: Dictionary[StringName, int] = {CarriedPoles.ATLAS_GROUP: ResistanceSteps.swing_day(),
+			VehicleKit.of(&"riot_van").page(): ResistanceSteps.NEIGHBOR_DAY}
+	for page in alone:
+		var days: Array[int] = []
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			if page in ResistanceHappenings.pages_of(day):
+				days.append(day)
+		t.check(days == [alone[page]], "%s is held on its own day alone (%s)" % [page, days])
 
 ## Her street door: ordinary at day 10's start, sealed the moment the raid actually arrives, out
 ## of her sight (PLAYTEST-131), and the scar it leaves is what every later day and a reloaded save
@@ -74,9 +88,12 @@ func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
 ## Day 11: **the market is boarded up where the route tree says she is going.** Two blocks wait to
 ## board up, both out of her sight; the tree names a cell of the one further from her, so that is the
 ## one that goes, and the nearer one, which the happenings fall back to when the tree says nothing
-## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is.
-func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner) -> void:
-	var map := _drawn_city()
+## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is. She walks `heading` under `rule`: down the
+## screen at the least share of speeds she is seen to go slower than `Tuning.AHEAD_MIN_SPEED`, and has chosen her way
+## after as long, since she covers her walk.
+func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner, rule: GroundRule,
+		heading: Vector2) -> void:
+	var map := _drawn_city(Lattices.under(rule))
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)
@@ -103,9 +120,9 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 	happenings.setup(Shipped.rows(), map, run_state, events, streets,
 			FakeCityFronts.new(), null, null)
 	happenings.start_day(ResistanceHappenings.MARKET_DAY)
-	happenings.tick(EventDirector.ON_HER_WAY_AFTER, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	happenings.tick(EventDirector.ON_HER_WAY_AFTER, door, rule.travel().step(heading, Tuning.WALK_SPEED))
 	t.check(state.purpose_of(map.plans_by_block(), further) == GameEnums.BlockPurpose.BOARDED_UP,
-			"the block the tree's cells reach is boarded up")
+			"under %s, the block the tree's cells reach is boarded up" % rule.words())
 	t.check(state.purpose_of(map.plans_by_block(), nearer) == GameEnums.BlockPurpose.COMMERCIAL,
 			"and the nearer block, which the happenings fall back to, is not")
 	events.free()
@@ -149,6 +166,12 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner, 
 		elif instance.row_id() == "police_patrol":
 			patrols += 1
 			t.check(instance.ground_shape() != null, "the patrol car keeps its shape")
+			t.check(instance.is_on_a_call(), "and it is on a call as it paces before her door")
+			var road := lattice.across()
+			var on := road.into_px(instance.global_position.y)
+			var half := instance.row().vehicle_ground().half_width(false)
+			t.check(road.lane(CrowdLanes.road_lane(road, -1.0)).line() == on, "on the line of its lane (%.1f px into the street, %.1f)" % [on, road.lane(CrowdLanes.road_lane(road, -1.0)).line()])
+			t.check(on - half > road.sidewalk_px(), "and with its side off her sidewalk (%.1f px)" % (on - half - road.sidewalk_px()))
 	t.check(vans == 2 and patrols == 1, "two vans and a patrol at her building (%d, %d)"
 			% [vans, patrols])
 	for instance in raid:
@@ -224,7 +247,9 @@ func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> v
 		var happenings := _raid_happenings(map, events, siting)
 		var van_at := map.tile_to_world(
 				Vector2i(door_tile.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side))
-		view.look(Rect2(van_at + van_box.position, van_box.size), null)
+		# The van's middle alone: its end lies beside the car at the end of its beat.
+		view.look(Rect2(van_at + Vector2(van_box.get_center().x - 8.0, van_box.position.y),
+				Vector2(16.0, van_box.size.y)), null)
 		var beat_in_view := false
 		for end: int in [-1, 1]:
 			var beat_end := map.tile_to_world(Vector2i(
@@ -249,7 +274,9 @@ func _raid_happenings(map: CityMap, events: FakeEventManager, siting: SpawnSitin
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceSteps.NEIGHBOR_DAY)
 	var happenings := ResistanceHappenings.new()
-	happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(),
+	# The rows of the map's own streets, since a van stands at the curb of the street it is written for.
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), map.lattice())
+	happenings.setup(rows, map, run_state, events, DayStreets.new(),
 			FakeCityFronts.new(), null, null, null, siting)
 	happenings.start_day(ResistanceSteps.NEIGHBOR_DAY)
 	return happenings

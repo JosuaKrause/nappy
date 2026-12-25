@@ -20,7 +20,7 @@ description: Generate, register and install illustrated PNGs under art/illustrat
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
-  the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents pushing the stroller, the police
+  the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police
   car, the taxi among the crowd's cars (`art/illustrated/crowd-taxi/`), the burning building's fire and the long
   shadows cast by the crowd's people and cars, the policeman, the robber, the guard and the police car (the parents cast
   ovals)
@@ -68,11 +68,14 @@ a direct family's exact raw generated source, prompt, hashes, deterministic regi
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
-`art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/policeman/`, `art/illustrated/{mother,father,stroller}/`,
-the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
-(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the burning building's fire,
+`art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/park-benches/`, `art/illustrated/policeman/`, `art/illustrated/shouter/`, `art/illustrated/{sweeper,leaves}/`, `art/illustrated/garbage/`, `art/illustrated/{mother,father,mother-carrying,father-carrying,stroller}/`,
+the police car and the event vehicles at real size, `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
+(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the smoke over a burning building,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
-and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`).
+and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), the ground of the streets, alleys,
+squares, courtyards and parks' paths, `art/illustrated/ground/`, and the houses' fronts,
+`art/illustrated/house-fronts/`, part by part (inbox #2439 in bouncy-llama), with the fire in their openings,
+`art/illustrated/front-fire/`.
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.
@@ -102,6 +105,9 @@ whichever bake wrote its pages. Both use the same drawing and animation code.
   it or `members_png`/`members_svg` if only one does — a bake reads and hashes its own mode's
   lists alone, so it is baked nowhere and `AtlasTable` answers `has_region()` false for it until
   that line exists.
+- **A picture that repeats or is drawn by coordinates on its page goes under the group's `whole` too**
+  (the burning building's smoke), or the bake cuts it to the part of its canvas that is not empty
+  (`docs/VISUALS.md`, "Baked atlases"). Every other sprite is cut and drawn as its whole canvas.
 - **A transfer PNG whose size disagrees with its SVG fails the bake by name.** There is no fallback: the
   game holds no second copy of the picture to fall back to, so a mismatch is a committed mistake
   rather than an unfinished art drop to work around.
@@ -125,7 +131,7 @@ meet, the parents' hands on the stroller's bar, it is
 by the offset of the view it draws.
 
 **A family the game holds is rendered, installed and baked by name with `tools/render-models.sh`**
-(`--check` says whether the installed pictures are what the scripts make, `--help` the rest). Its table
+(`--check` says whether the installed pictures are what the scripts make, a renderer's noise apart, `--help` the rest). Its table
 (`tools/render_models.py`) says which script makes which family and which files are the game's, and runs
 the scripts where their records keep them. A family whose model moves to a new script, or that is new to
 the game, gets its row there in the same change.
@@ -142,6 +148,8 @@ the game, gets its row there in the same change.
   model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
+- **Where there is a large drawing of the thing, the model is made from that**, not from the game's
+  small picture pixel by pixel (inbox #2262 in sandy-heron).
 - **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
   sandy-heron). The player asked for the inside of an open van's back to be modelled properly, said not
   to skimp on models, and said that the model's complexity is no worry since it is rendered anyway.
@@ -164,7 +172,9 @@ the game, gets its row there in the same change.
   game's size most of a fine face is gone, so a yes to the render is no yes to the picture.
 - **Further conversions are shown together on one pull request, where the player decides one by
   one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
-  stands there beside today's picture and reaches the game after the player's yes.
+  stands there beside other new ones and never beside an old version; how it is shown there, and
+  whether it waits for the player's answer before it goes into the game, is
+  `../orchestrating/references/visual-attempts.md`'s to say.
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
   of color steps and their colors, with no soft light. The art style stays as it is, and the model under
   it is what gets better (inbox #2201 in bouncy-hedgehog). Detail that the picture shows to be noisy
@@ -188,8 +198,8 @@ graphics documentation (`docs/GRAPHICS.md`) so it can be found again.
 Distinguish nondeterministic image generation from reproducible extraction and assembly of its
 saved output. A temporary script or chat-only command is insufficient provenance.
 
-For opaque ground tiles, extraction, boundary joints and the layered variant/damage/grass
-composition are in [the ground-tile reference](references/ground-tiles.md).
+For ground, the modelled family's floors and what lies on them, and the extraction and grass composition of the tiles that have
+no model, are in [the ground-tile reference](references/ground-tiles.md).
 
 For a transfer without an approved placement change, resolve textures only. Keep original scale,
 offsets, animation, mirroring, sorting, shadows, camera and gameplay behavior. A missing transfer
@@ -214,10 +224,10 @@ that every generated image is correct.
   mirroring might not work for a modelled picture (inbox #2222 in sandy-ibis).
 - **That a sheet shows the game's own pixels and labels a finer render** ("Rendered from a model") is
   the orchestrator's, open to the player's correction (plush-owl).
-- **That the gathering pull request shows today's picture beside each new one, and that a model
-  reaches the game only after the yes given there** ("Rendered from a model") is the filer's reading,
-  open to the player's correction (plush-owl). The player asked for the one pull request and to
-  decide there one by one (inbox #2209 in woolly-raven).
+- **That a new picture never stands beside an old version** ("Rendered from a model") is the
+  orchestrator's reading, open to the player's correction. Their words are that old versions should not
+  keep turning up in mockups (inbox #2706 in spry-marten), and a question why small things, the old
+  sizes, were still being added (inbox #2752 in calm-gecko).
 - **That noise is judged at the game's size, still and moving, and fixed in the model** ("Rendered
   from a model") is the filer's reading, open to the player's correction. The player's word
   is that too much detail might make things noisy and that this is fixed after it became too noisy

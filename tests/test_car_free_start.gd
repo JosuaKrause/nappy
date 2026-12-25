@@ -104,7 +104,8 @@ func _test_the_next_street_over(t: TestRunner) -> void:
 		streets.append(StreetNetwork.Segment.new(Lattices.game(), Vector2i(i + 1, 0), true))
 	var far_away := Rect2i(Vector2i(500, 500), Vector2i.ONE)
 	var period := float(Lattices.up().period())
-	var block := float(Lattices.game().block())
+	# A block is its shorter side here (`CarFreeStart.for_route()`).
+	var block := float(mini(Lattices.up().block(), Lattices.across().block()))
 	var start := CarFreeStart.for_route(_PastRoute.new(home, streets, far_away), Lattices.game(), _hold, _release)
 	_held = 0
 	_let_in = 0

@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a parked vehicle headed with the lane beside it, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a man facing the ground his leaves lie on, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -68,14 +68,63 @@ static func park_along(map: WorldMap, plan: EventPlan) -> void:
 ## **The heading of `row` standing at `at`**: where the row is a parked vehicle
 ## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
 ## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
-## there is no one curb. The one rule a parked vehicle's heading is decided by, asked for a plan
+## there is no one curb. A row with something lying on the ground ahead of it (`LookSpec.with_ground_ahead()`)
+## is headed the way that has ground for it (`_way_with_ground_ahead()`). The one rule either heading is decided by, asked for a plan
 ## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
 ## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
 static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
+	if row.body().fills_as() != &"" and SidewalkFilling.of(row.body().fills_as()).turns():
+		return _toward_the_nearer_junction(map, at, otherwise)
+	if row.look().has_ground_ahead():
+		return _way_with_ground_ahead(map, row, at)
 	if not row.is_parked_along_its_street():
 		return otherwise
 	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
 	return way if way != Vector2.ZERO else otherwise
+
+## The way along its street from `at` to the junction that is nearer, which is where the market stall's front looks; on open
+## ground the way to the nearer side of its block, and `otherwise` in a junction box.
+static func _toward_the_nearer_junction(map: WorldMap, at: Vector2, otherwise: Vector2) -> Vector2:
+	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	if offsets.x >= 0 and offsets.y >= 0:
+		return otherwise
+	var vertical := offsets.x >= 0
+	var crossing := map.lattice().cross_streets(vertical)
+	var along := at.y if vertical else at.x
+	var before := crossing.index_at_px(along)
+	var is_nearer_the_one_before := along - crossing.end_px(before) < crossing.start_px(before + 1) - along
+	if vertical:
+		return Vector2.UP if is_nearer_the_one_before else Vector2.DOWN
+	return Vector2.LEFT if is_nearer_the_one_before else Vector2.RIGHT
+
+## **The way along its street that has ground for what lies ahead of it** (`BodyStance.ground_ahead()`), so that it
+## never lies on the road, in a wall or round a tree: the way the traffic of the lane beside it goes, or the other. Where
+## there is no one curb, on a corner or in a park, the first of the four ways that has. The first way asked where none has.
+static func _way_with_ground_ahead(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
+	var beside := CrowdLanes.way_beside(map, map.world_to_tile(at))
+	var ways: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
+	if beside != Vector2.ZERO:
+		ways = [beside, -beside]
+	for way in ways:
+		if has_ground_ahead(map, BodyStance.of(map, row, at, way)):
+			return way
+	return ways[0]
+
+## Whether what lies ahead of a body standing as `stance` has the ground it needs: every tile under it can be walked, is
+## no road and lies on a street as the body does, or off one as it does, and nothing of the city's own stands there, a
+## street's tree or a park's among it (`WorldMap.has_something_of_its_own_on()`).
+static func has_ground_ahead(map: WorldMap, stance: BodyStance) -> bool:
+	var ground := stance.ground_ahead()
+	var on_a_street := map.is_street(map.world_to_tile(stance.center()))
+	var first := map.world_to_tile(ground.position)
+	var last := map.world_to_tile(ground.end - Vector2.ONE)
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var tile := Vector2i(x, y)
+			if not map.is_walkable(tile) or map.is_street(tile) != on_a_street \
+					or map.is_carriageway(tile) or map.is_crossing(tile):
+				return false
+	return not map.has_something_of_its_own_on(ground)
 
 ## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
 ## when nothing sited it, to the right. The one answer for an event placed by hand
@@ -130,23 +179,31 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	var forward := Vector2i.DOWN if vertical_corridor else Vector2i.RIGHT
 	var backward := -forward
 
+	var most := def.route().tiles(vertical_corridor)
 	var forward_room := room_along(tile, forward)
 	var backward_room := room_along(tile, backward)
 	var along := forward
 	var room := forward_room
 	# Prefer whichever way fits the whole route; if both do, or neither, flip a coin.
-	if backward_room > forward_room and backward_room >= def.route().tiles():
+	if backward_room > forward_room and backward_room >= most:
 		along = backward
 		room = backward_room
-	elif forward_room >= def.route().tiles() and backward_room >= def.route().tiles():
+	elif forward_room >= most and backward_room >= most:
 		if rng.randf() < 0.5:
 			along = backward
 			room = backward_room
 	elif backward_room > forward_room:
 		along = backward
 		room = backward_room
+	# A car at its real size has no choice of its way: it drives the way of the lane it stands in. The others take theirs by
+	# the draw until theirs is installed, since every day's and the escape's plan follows from which ways are refused.
+	var lane := _lane_it_drives_in(tile, vertical_corridor) if def.drives_at_its_real_size() else -1
+	if lane >= 0:
+		along = forward if CrowdLanes.road_direction(_map.lattice().streets(vertical_corridor), lane) > 0.0 \
+				else backward
+		room = room_along(tile, along)
 
-	var length := mini(def.route().tiles(), room)
+	var length := mini(most, room)
 	# Stop short of anything that stops the row (`CityMap.passable()`, as it moves: a closure's
 	# barrier, a seal, a body standing today) rather than walking or driving through it — and short
 	# of a calm zone's absorbed corridor as well. A corridor that ends in a park is not a corridor a
@@ -179,7 +236,22 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	if at_end < edge or at_end > limit - edge:
 		return PackedVector2Array()
 
-	return PackedVector2Array([_map.tile_to_world(tile), _map.tile_to_world(finish)])
+	var from := _map.tile_to_world(tile)
+	var to := _map.tile_to_world(finish)
+	if lane >= 0:
+		var street := _map.lattice().streets(vertical_corridor)
+		var axis := Vector2.AXIS_X if vertical_corridor else Vector2.AXIS_Y
+		var line := CrowdLanes.lane_centre(street, CrowdLanes.corridor_at(street, from[axis]), lane)
+		from[axis] = line
+		to[axis] = line
+	return PackedVector2Array([from, to])
+
+## The lane of the carriageway `tile` names in the street it lies on, for a car that drives down it: -1 on the middle tile
+## of a road of three, on a sidewalk and off the streets.
+func _lane_it_drives_in(tile: Vector2i, vertical_corridor: bool) -> int:
+	var offsets := _map.corridor_offsets(tile)
+	var offset := offsets.x if vertical_corridor else offsets.y
+	return offset if offset in _map.lattice().streets(vertical_corridor).road_lanes() else -1
 
 ## `mover` as this builder's routes are stopped: as it is, or with today's bodies left out where
 ## the builder passes them (`without_todays_bodies()`).

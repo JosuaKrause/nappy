@@ -42,6 +42,7 @@ DOORS = {
 }
 HERS = DoorLook("74402f", "5c3226", "6d5a3c")  # the brown red of her door today, and of no other
 BARS = "8f8b90"  # the iron of a ground floor's bars, gray paint on it
+RAILS = (0.02, 0.24, 0.66, 0.95)  # at which shares of the window's height the rails of its grille run
 CAGE_FRONT, CAGE_TOP = "a5a1a5", "7c787d"  # the same, of the box of bars round a machine
 # The sun of a window with bars: as much before the wall as `drawing.LIGHT`, and to the east, so that a round bar has a
 # side in the sun and one in the shade and throws its shade to the west, as all on the sidewalk does.
@@ -588,16 +589,16 @@ class Window(SashWindow):
     # ------------------------------------------------ before the window ---
 
     def bars(self, before=None):
-        """The grille of wrought iron of a ground floor: five round bars and three or four rails. Its foot bellies out;
-        behind a box of flowers, which hangs on it, it is straight; a machine that cools the room stands in a cage."""
+        """The grille of wrought iron of a ground floor: five round bars and three or four rails. It stands flat before
+        the wall, further out before shutters, so that its shadow is as straight as its bars; a machine that cools the
+        room stands in a cage."""
         if before == "cooler":
             self.cage()
         elif before == "flowers":
             self.grille([(0.02, 1.9), (0.97, 1.9)], (0.02, 0.34, 0.66, 0.95))
         else:
             wall = 2.8 if before == "shutters" else 1.9
-            belly = [(t / 8, wall + 3.4 * math.sin(math.pi * min(1.0, t / 5))) for t in range(9)]
-            self.grille([(0.02 + 0.95 * s, out) for s, out in belly], (0.02, 0.31, 0.66, 0.95))
+            self.grille([(0.02, wall), (0.97, wall)], RAILS)
 
     def grille(self, profile, rails, color=BARS, bent=()):
         """Five bars from the foot of the window to its head, and rails across them. `profile` says how far out of the
@@ -808,8 +809,8 @@ def burnt_window(kind, high=24.0, barred=False):
         burnt_colors(scene, ("8fa0a3",))
         scene.dx = middle
         if barred:
-            belly = [(0.02 + 0.95 * t / 8, 1.9 + 3.4 * math.sin(math.pi * min(1.0, t / 5))) for t in range(9)]
-            made.grille(belly, (0.02, 0.31, 0.66, 0.95), RUST, ((2, -1.6), (3, 1.3)))
+            flat = [(0.02 + 0.95 * t / 8, 1.9) for t in range(9)]  # in steps, for a bent bar to bow between its ends
+            made.grille(flat, RAILS, RUST, ((2, -1.6), (3, 1.3)))
         flames_left(scene, -18, 18, made.z1 + 7.4, high, ((-5, 12, 0.8), (6, 12, 1.0)))
         scene.dx = 0.0
         return made
@@ -989,35 +990,6 @@ def in_front_of(scene, row, flight):
     scene.hiding = range(since, len(scene.lines))
     for thing in scene.hiding:  # its lines are in its own picture
         scene.lines[thing] = (0, 0)
-
-
-class RoofLadder:
-    """The ladder from the top balcony, whose house floor line is `row`, to the roof `rows` up the wall: it stands
-    between the two windows, clear of the roof's ledge, and its sides bend over the ledge and down to the roof."""
-
-    MIDDLE, HALF, OUT = -9.0, 4.1, 9.6
-
-    def __init__(self, scene, middle, row, rows):
-        scene.dx = middle
-        in_front_of(scene, row, True)
-        foot, head, r = up(row + FireEscape.SILL), up(rows), 12.0
-        straight = [(-self.OUT, foot), (-self.OUT, head + 10.0)]
-        ladder(scene, (self.MIDDLE - self.HALF, self.MIDDLE + self.HALF), straight, 7.5)
-        for side in (-1, 1):  # the sides go on as two hooks to hold on to, which spread a little
-            path = [(self.HALF, -self.OUT, head + 10.0)]
-            for k in range(13):
-                t = math.pi * k / 12
-                out = self.HALF + 1.2 + 2.6 * k / 12
-                path.append((out, -self.OUT + r - r * math.cos(t), head + 17.0 + r * 0.8 * math.sin(t)))
-            path.append((self.HALF + 3.8, -self.OUT + 2 * r, head))
-            scene.thing(3, 1)
-            scene.tube([(self.MIDDLE + side * x, y, z) for x, y, z in path], 0.85, RAIL_LIGHT, 8)
-        for z in (foot + 24.0, foot + 52.0):  # what holds it to the wall
-            for side in (-1, 1):
-                x = self.MIDDLE + side * self.HALF
-                scene.thing(2, 1)
-                scene.tube([(x, -self.OUT, z), (x, -0.4, z)], 0.5, RAIL, 6)
-        scene.dx = 0.0
 
 
 # ---------------------------------------------------------------------------------- stone and iron ---

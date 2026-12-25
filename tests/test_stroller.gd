@@ -9,6 +9,9 @@ const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move
 ## there at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second).
 const LOOK_AHEAD_TICKS := 40
 const LOOK_AHEAD_SCALE := 8.0
+## Ticks after which the lead has grown whole a new way (`LeadGrowth`) and the camera has come to rest on it, as
+## it has once she has stood that long.
+const GROWN_TICKS := 180
 ## Directions of a whole turn she is steered in, one after the other: a tap can name any of them, and
 ## which of them come out a hair over a walk is the rounding's.
 const DIRECTIONS := 72
@@ -34,10 +37,74 @@ func run(t: TestRunner) -> void:
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
 	await _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t)
+	await _test_her_camera_leads_her_further_up_by_a_figures_height(t)
+	await _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t)
+	await _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t)
+	await _test_her_view_leads_no_further_while_a_wall_stops_her(t)
+	await _test_her_view_leads_no_further_while_the_game_leads_her(t)
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
+	await _test_a_step_the_game_leads_her_is_no_first_step(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
+	_test_she_is_drawn_over_what_her_pictures_put_anything_on(t)
+	await _test_she_comes_out_of_a_doorway_without_the_house_over_her(t)
+
+## **What she is drawn over is what her pictures put anything on**, to the pixel the atlas keeps round it: standing
+## and facing down the screen, the top of her head is the highest of the two, and the empty rows of her picture
+## above it are not her. Read against the picture's own file, not the atlas's cut copy of it.
+func _test_she_is_drawn_over_what_her_pictures_put_anything_on(t: TestRunner) -> void:
+	var rig := _rig(t)
+	rig.set_physics_process(false)
+	rig.reset_at(Vector2(100.0, 200.0))
+	var picture := Image.load_from_file(ProjectSettings.globalize_path("res://art/illustrated/mother/stand_south.png"))
+	var foot := rig.global_position + Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+	var head := foot.y - picture.get_height() + picture.get_used_rect().position.y
+	t.check(not rig.draws_over(Rect2(80.0, head - 21.0, 40.0, 20.0)),
+			"nothing of her is drawn above the top of her head (y %.1f)" % head)
+	t.check(rig.draws_over(Rect2(80.0, head - 20.0, 40.0, 20.5)), "and her head is drawn from there down")
+	t.check(not rig.draws_over(Rect2(120.0, head, 40.0, 60.0)) and not rig.draws_over(Rect2(40.0, head, 40.0, 60.0)),
+			"and nothing of her to either side")
+	rig.teleport_to(Vector2(100.0, 240.0))
+	t.check(not rig.draws_over(Rect2(80.0, head - 20.0, 40.0, 20.5)), "put down lower, she is drawn lower at once")
+	rig.free()
+
+## **Walking out of a doorway, she is drawn over the house until no picture of her can be behind its wall.** The
+## engine draws her between where she was as the last tick began and where she is, so she goes among the street's
+## things, where the house sorts over whatever has its feet behind the wall's foot, on the first tick both are past
+## the foot, and no earlier and no later. Put down past the wall outright, she is there at once.
+func _test_she_comes_out_of_a_doorway_without_the_house_over_her(t: TestRunner) -> void:
+	var doorway := Rect2(90.0, 150.0, 20.0, 50.0)
+	var foot := doorway.end.y
+	var inside := Vector2(100.0, doorway.position.y - 32.0)
+	var in_the_street := Node2D.new()
+	DrawLayer.draw_on(in_the_street, DrawLayer.Layer.ENTITIES)
+	var rig := _rig(t)
+	rig.come_from_behind(doorway, inside)
+	rig.lead(Vector2.DOWN, Tuning.WALK_SPEED)
+	var was := inside
+	var now := inside
+	var ticks := 0
+	var straddled := 0
+	var wrong: Array[String] = []
+	while was.y <= foot + 10.0 and ticks < 300:
+		await t.get_tree().physics_frame
+		ticks += 1
+		was = now
+		now = rig.global_position
+		var clear := was.y > foot and now.y > foot
+		straddled += 1 if was.y <= foot and now.y > foot else 0
+		if (rig.z_index == in_the_street.z_index) != clear:
+			wrong.append("drawn from %.2f to %.2f in layer %d" % [was.y, now.y, rig.z_index])
+	t.check(straddled == 1 and was.y > foot, "she walks across the foot of the wall, %d tick on both sides of it" % straddled)
+	t.check(wrong.is_empty(),
+			"she is in the street on exactly the ticks no picture of her is behind the wall (%s)" % [wrong])
+	rig.release()
+	rig.come_from_behind(doorway, inside)
+	rig.reset_at(Vector2(100.0, foot + 20.0))
+	t.check(rig.z_index == in_the_street.z_index, "put down past the wall, she is in the street at once")
+	rig.free()
+	in_the_street.free()
 
 ## **The game's hand on her gives her walls back whatever heading it led her by.** `lead()` puts her
 ## collision mask away so she can be walked through the map's boundary wall, and `release()` puts it
@@ -56,8 +123,10 @@ func _test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t: TestRunne
 		t.check(rig.collision_mask == 5, "and a second release changes nothing")
 		rig.free()
 
-func _rig(t: TestRunner) -> Stroller:
+func _rig(t: TestRunner, carrying := false) -> Stroller:
 	var rig := Stroller.new()
+	if carrying:
+		rig.use_carrying_rig()
 	rig.use_atlas(_library)
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -83,11 +152,9 @@ func _through_the_atlas(path: String) -> Texture2D:
 ## share, and the marks ride on the UI's, which is loaded before any city exists — see
 ## `Stroller.MOTHER_ATLAS`'s own doc and `tests/test_atlas_loading.gd`.
 func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
-	var atlas: Texture2D = null
 	for carrying: bool in [false, true]:
-		var rig := _rig(t)
-		if carrying:
-			rig.use_carrying_rig()
+		var atlas: Texture2D = null
+		var rig := _rig(t, carrying)
 		for direction in range(8):
 			rig.reset_at(Vector2.ZERO, _look(direction))
 			for gait: float in [0.0, 1.0, 1.8]:
@@ -107,6 +174,7 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 						"and it is exactly the size of the picture it stands in for")
 		rig.free()
 	var rig := _rig(t)
+	var her_page := rig.pose(1.0).parent_texture().atlas
 	var pram_atlas: Texture2D = null
 	for direction in range(8):
 		rig.reset_at(Vector2.ZERO, _look(direction))
@@ -118,13 +186,13 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 			pram_atlas = (pram as AtlasTexture).atlas
 		t.check((pram as AtlasTexture).atlas == pram_atlas,
 				"and direction %d is on the same page every other pram view is on" % direction)
-		t.check((pram as AtlasTexture).atlas != atlas,
+		t.check((pram as AtlasTexture).atlas != her_page,
 				"which is the page the two parents share, not the one her body is on")
 	for mark: String in HeadIndicators.ALL:
 		var packed := _library.region(StringName(mark))
 		t.check(packed is AtlasTexture,
 				"the head indicator %s is drawn from the UI's page" % mark.get_file())
-		t.check(not (packed is AtlasTexture) or (packed as AtlasTexture).atlas != atlas,
+		t.check(not (packed is AtlasTexture) or (packed as AtlasTexture).atlas != her_page,
 				"which is its own texture, not the one her body is on")
 	rig.free()
 
@@ -177,7 +245,6 @@ func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 		var pose := rig.pose(1.0)
 		hers[pose.parent_texture()] = true
 		prams[pose.pram_texture()] = true
-		t.check(not pose.mirrored, "direction %d is no other direction mirrored" % direction)
 		var way := GroundShadow.WAYS[direction]
 		t.check(pose.parent_source == "illustrated/mother/walk_%s_0" % way
 				and pose.pram_source == "illustrated/stroller/%s" % way,
@@ -634,6 +701,127 @@ func _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t: TestRunne
 			"and down the screen by the squash the ground has, not the full distance", 0.01)
 	rig.free()
 
+## **Something coming down the screen at her is whole in the picture as far off as something coming up
+## at her**: a figure stands upward from its feet, so the camera leads her up the screen further than
+## down by at least what the man with the dog stands above his feet, less what he draws below them.
+func _test_her_camera_leads_her_further_up_by_a_figures_height(t: TestRunner) -> void:
+	var box := EventFootprints.drawn_box_of(Shipped.rows().by_id("dog_walker"), true)
+	var height := -box.position.y - box.end.y
+	var rig := _rig(t)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var lead := {}
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN]:
+		rig.reset_at(Vector2(2000.0, 2000.0), way)
+		_steer(way)
+		await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+		lead[way] = camera.offset.dot(way)
+		_steer(Vector2.ZERO)
+	var further: float = float(lead[Vector2.UP]) - float(lead[Vector2.DOWN])
+	t.check(height > 0.0 and further >= height - 0.1,
+			"she is led %.1f px further up than down, a figure standing %.1f px" % [further, height])
+	rig.free()
+
+## **No turn takes a corner of her view past `Tuning.OUT_OF_SIGHT` from her**, the distance past which
+## things are taken out of the world, with an explosion's shake on top and the lead grown to the longest a run
+## may ask for. Turned aside from a walk up the screen, the lead across comes out while the further reach up is
+## still going, which is where the view's far corner is furthest off.
+func _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t: TestRunner) -> void:
+	var rig := _rig(t)
+	rig.use_lead_growth(Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST, Tuning.CAMERA_LEAD_GROWS_DOWN))
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.UP)
+	var furthest: Array[float] = [0.0]
+	var watch := func(_ran: int) -> void:
+		var shaken := camera.offset.abs() + Vector2.ONE * Tuning.VIEW_SHAKE_PX
+		furthest[0] = maxf(furthest[0], (shaken + Tuning.VIEW_HALF_EXTENT).length())
+	for way: Vector2 in [Vector2.RIGHT, Vector2(1.0, -1.0).normalized(), Vector2.DOWN]:
+		_steer(Vector2.UP)
+		await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+		_steer(way)
+		await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER, watch)
+	_steer(Vector2.ZERO)
+	t.check(furthest[0] > Tuning.VIEW_HALF_EXTENT.length() + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST * 0.5
+			and furthest[0] < Tuning.OUT_OF_SIGHT,
+			"her view's far corner gets %.1f px from her at most, shake and all, within %.1f" % [furthest[0],
+			Tuning.OUT_OF_SIGHT])
+	rig.free()
+
+## **Her view leads her further the longer she walks one way, and a stop takes only that away**: whole at the
+## reach she was handed, then back to the lead she has had from her first steps, which she keeps standing.
+func _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var reach := Vector2(80.0, 40.0)
+	rig.use_lead_growth(reach)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	for way: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		rig.reset_at(Vector2(2000.0, 2000.0), way)
+		t.check(camera.offset == Vector2.ZERO, "put down, she stands in the middle of the view")
+		var first_lead := Stroller.lead_for(way)
+		_steer(way)
+		await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+		var grown := camera.offset
+		_steer(Vector2.ZERO)
+		await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+		t.check(grown.distance_to(first_lead + way * reach) < 0.5,
+				"walking %s her view comes to lead her by %v, %v of it grown" % [way, grown, grown - first_lead])
+		t.check(camera.offset.distance_to(first_lead) < 0.5,
+				"and once she has stood it leads her by %v, as from her first steps" % camera.offset)
+	rig.free()
+
+## **Led by the game, as out of her door, nothing grows in her view's lead however long it goes on**: with no step of
+## her own yet it leads her by nothing at all.
+func _test_her_view_leads_no_further_while_the_game_leads_her(t: TestRunner) -> void:
+	var rig := _rig(t)
+	rig.use_lead_growth(Vector2(80.0, 40.0))
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	rig.lead(Vector2.DOWN, Tuning.WALK_SPEED)
+	await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+	t.check(rig.global_position.y > 2100.0, "the game walks her on (%v)" % rig.global_position)
+	t.check(camera.offset == Vector2.ZERO, "led, her view stays centred on her (%v)" % camera.offset)
+	rig.release()
+	rig.free()
+
+## **Steered at a wall she does not get on, and her view leads her no further for it**; nor is she drawn off her place by
+## the steps she takes against it.
+func _test_her_view_leads_no_further_while_a_wall_stops_her(t: TestRunner) -> void:
+	# The scene's own rig, which has the body a wall stops.
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	(rig.get_node("Baby") as Baby).use_bus(EventBus)
+	t.add_child(rig)
+	rig.use_lead_growth(Vector2(80.0, 40.0))
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(40.0, 400.0)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.collision_layer = rig.collision_mask
+	t.add_child(wall)
+	wall.global_position = Vector2(2070.0, 2000.0)
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	_steer(Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+	var feet := {}
+	for _tick in 6:
+		await PhysicsTicks.pass_ticks(t, 1)
+		feet[rig.pose(rig.current_speed() / Tuning.WALK_SPEED).parent_foot.x] = true
+	t.check(rig.current_speed() > 0.9 * Tuning.WALK_SPEED and feet.keys() == [0.0],
+			"her legs go on and she is drawn where she stands (%s)" % [feet.keys()])
+	_steer(Vector2.ZERO)
+	t.check(rig.global_position.x < 2050.0 and rig.global_position.x > 2000.0, "the wall stops her (%v)" % rig.global_position)
+	t.check(camera.offset.distance_to(Stroller.lead_for(Vector2.RIGHT)) < 0.5,
+			"steered at a wall her view leads her as from her first steps (%v)" % camera.offset)
+	wall.free()
+	rig.free()
+
 ## **The view stays centred on her while she stands at the start of a day**: put down facing south
 ## (`reset_at()`, as the day does from its third on), with nothing pressed, the camera's look-ahead
 ## is still nothing after the ticks it takes to settle, so nothing but her own step moves the view.
@@ -683,6 +871,26 @@ func _test_pressing_into_a_wall_is_not_a_first_step(t: TestRunner) -> void:
 	t.check(camera.offset == Vector2.ZERO,
 			"and the view stays centred on her (offset %s)" % camera.offset)
 	wall.free()
+	rig.free()
+
+## **A step the game leads her brings no look-ahead** (her walk out of her door): she is moved and the view
+## stays centred on her, both while she is led and after she is given back, until a step of her own.
+func _test_a_step_the_game_leads_her_is_no_first_step(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	(rig.get_node("Baby") as Baby).use_bus(EventBus)
+	t.add_child(rig)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var at := Vector2(2000.0, 2000.0)
+	rig.reset_at(at, Vector2.RIGHT)
+	rig.lead(Vector2.RIGHT, Tuning.WALK_SPEED)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	t.check(rig.global_position.x > at.x + 10.0, "the game has led her on (%s)" % rig.global_position)
+	t.check(camera.offset == Vector2.ZERO, "and the view stays centred on her (offset %s)" % camera.offset)
+	rig.release()
+	await PhysicsTicks.pass_ticks(t, 2)
+	t.check(camera.offset == Vector2.ZERO, "given back, it still does (offset %s)" % camera.offset)
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule

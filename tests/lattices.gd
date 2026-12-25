@@ -8,8 +8,41 @@ static var _game: StreetLattice = null
 ## The lattice the game lays its cities out on, made once a process and never written to.
 static func game() -> StreetLattice:
 	if _game == null:
-		_game = StreetLattice.of_the_game()
+		_game = StreetLattice.new(CitySizes.of_the_game())
 	return _game
+
+## The streets and blocks of `lattice`, the game's where none is named, played by the ground rule `rule`.
+static func under(rule: GroundRule, lattice: StreetLattice = null) -> StreetLattice:
+	return StreetLattice.new((lattice if lattice != null else game()).sizes(), rule)
+
+## **A lattice of square blocks and streets counted in tiles**: a block's side, one sidewalk, the road of a street
+## running across the screen and of one running up it, and then in px the sidewalk and the road of one running across
+## and of one running up, each left out (`0`) where its tiles are 32 px. A court's archways are the
+## game's, and so are a building's least rows where the block holds two such buildings and an alley between them, else the
+## most even count it does: two on a block of eight, where no city could be laid out on the game's four (`housed()`).
+static func of(block: int, sidewalk: int, road_across: int, road_up: int, sidewalk_px_across := 0,
+		road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0) -> StreetLattice:
+	var game_sizes := CitySizes.of_the_game()
+	var rows := mini(game_sizes.house_rows(), (block - Tuning.ALLEY_WIDTH_TILES) / 4 * 2)
+	return StreetLattice.new(CitySizes.new(Vector2i.ONE * block, Vector2i.ONE * 32,
+			_street(sidewalk, road_up, sidewalk_px_up, road_px_up),
+			_street(sidewalk, road_across, sidewalk_px_across, road_px_across),
+			rows, game_sizes.archways(), game_sizes.roof_reach()))
+
+## **The streets and blocks of a run started on other sizes**: `asked` in the words of the flags, each setting left out
+## the game's (`CitySizes.read()`).
+static func asked_for(asked: Dictionary) -> StreetLattice:
+	return StreetLattice.new(CitySizes.read(asked))
+
+static func _street(sidewalk: int, road: int, sidewalk_px: int, road_px: int) -> CitySizes.Street:
+	return CitySizes.Street.new(sidewalk_px if sidewalk_px != 0 else sidewalk * 32,
+			road_px if road_px != 0 else road * 32, sidewalk, road)
+
+## The streets and blocks of `lattice` with buildings at least `rows` rows deep and `archways` ways into a court.
+static func housed(lattice: StreetLattice, rows: int, archways := 1) -> StreetLattice:
+	var sizes := lattice.sizes()
+	return StreetLattice.new(CitySizes.new(sizes.block(), sizes.tile(), sizes.streets(true), sizes.streets(false), rows,
+			archways, sizes.roof_reach()))
 
 ## The game's streets running up the screen.
 static func up() -> StreetSection:
@@ -77,17 +110,17 @@ static func widest_road_px() -> float:
 ## means, since one that takes the other direction's number is right on the game's lattice and wrong
 ## on this one. The road is what is left between the sidewalks.
 static func seven_up_six_across(block: int, sidewalk: int) -> StreetLattice:
-	return StreetLattice.new(block, sidewalk, 6 - 2 * sidewalk, 7 - 2 * sidewalk)
+	return of(block, sidewalk, 6 - 2 * sidewalk, 7 - 2 * sidewalk)
 
 ## **A lattice wider than the game's will be**: streets nine tiles wide up the screen and eight across it,
 ## on blocks of `block` tiles with sidewalks of `sidewalk`, the road what is left between the sidewalks.
 static func nine_up_eight_across(block: int, sidewalk: int) -> StreetLattice:
-	return StreetLattice.new(block, sidewalk, 8 - 2 * sidewalk, 9 - 2 * sidewalk)
+	return of(block, sidewalk, 8 - 2 * sidewalk, 9 - 2 * sidewalk)
 
 ## **A lattice of square tiles**: every tile 32 px a side, so a sidewalk and a road of two tiles are 64 px each, on blocks
 ## of eight tiles. What a case worked out by hand in px of such a street stands on, whatever widths the game's streets have.
 static func square_tiles() -> StreetLattice:
-	return StreetLattice.new(8, 2, 2, 2)
+	return of(8, 2, 2, 2)
 
 ## **A lattice of the widths the player chose by eye for the city's streets** (inbox #2425 and #2427 in speckled-marmot;
 ## inbox #2434 in bouncy-llama): a street running up the screen has sidewalks of 80 px and a road of 128, one running
@@ -96,4 +129,4 @@ static func square_tiles() -> StreetLattice:
 ## made of the same numbers (`game()`); this one is built from them as written, so a case that names the player's
 ## streets says so.
 static func the_players_streets() -> StreetLattice:
-	return StreetLattice.new(10, 2, 2, 3, 72, 96, 80, 128)
+	return of(10, 2, 2, 3, 72, 96, 80, 128)

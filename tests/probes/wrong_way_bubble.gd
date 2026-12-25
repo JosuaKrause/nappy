@@ -113,8 +113,6 @@ func _dawn(seed_value: int) -> _Day:
 		boundary[segment.key()] = true
 	for rect in region.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region.door_alleys():
-		boundary[rect.position] = true
 	if spec.keeps_the_home_streets_clear():
 		for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
 			map.hold_segment(segment.key(), HeldStreets.Why.HOME)
@@ -135,7 +133,7 @@ func _frame(map: CityMap, tile: Vector2i, seconds: float, heading: Vector2) -> H
 	return HintFrame.new(map.tile_to_world(tile), heading, seconds)
 
 func _watcher(map: CityMap, route: TutorialRoute) -> BackToRouteWatcher:
-	var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map))
+	var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map), ShutStreets.new(map))
 	watcher.begin_walk(route)
 	return watcher
 

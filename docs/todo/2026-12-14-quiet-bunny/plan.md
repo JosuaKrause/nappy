@@ -20,7 +20,7 @@ The day the truck holds the task, day 7, has at most one task counted and so no 
 `Graffiti` gets `on_a_truck_at(tile) -> GraffitiLook` or null and is handed the run's seed for it; the table, times
 ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AFTER_TASKS`.
 
-## Both delivery bodies (the entry busy-marten's own pull request)
+## Both delivery bodies (in the game, picked by the tile alone, the record tall-quail; the share below is left to this plan)
 
 - **What this plan asks of it:** the boxy truck stands before shops always and at every second place elsewhere, by
   `LookSpec.variant_at()` with two pictures (what already picks a row's picture by its tile), and the live event answers
@@ -50,7 +50,7 @@ ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AF
   the one way the game parks it, and `paint()` is not null: outline then fill at 3 across and 20 down from the truck
   picture's corner, with `EventDrawer.paint()`, which takes a color; no other view wears paint). The 3 and 20 are
   measured on the planner's render `boxy_truck_east.png`, which is not kept
-  (`docs/evidence/brisk-toad-boxy-delivery-truck-2026-12-14/boxy_truck.py` draws it); if busy-marten's picture has another size or corner, they are
+  (`docs/evidence/brisk-toad-boxy-delivery-truck-2026-12-14/boxy_truck.py` draws it); if the picture in the game has another size or corner, they are
   measured again there. The thought bubble and the badge at the screen's edge show the clean truck; `docs/EVENTS.md`.
 - **Tests:** `test_graffiti.gd`: no sprayed truck at no task and at one; a truck sprayed at n is sprayed at n + 1 in
   the same pair and wears the sprout; **every pair comes up** among the sprayed trucks of a few hundred tiles; and at
@@ -66,7 +66,7 @@ ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AF
 
 ## What its pull request closes
 
-It finishes the third item of quiet-bunny and the truck's item of pebbly-squirrel (the signs on the delivery truck):
+It finishes the item of quiet-bunny and the truck's item of pebbly-squirrel (the signs on the delivery truck):
 each leaves the queue with it, and the record is written (the skill **committing**). Its stills are taken at the same
 seed and place for each count, `--seed N --day D --tasks T`.
 

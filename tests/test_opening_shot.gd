@@ -6,15 +6,31 @@ extends RefCounted
 ## viewport's current camera) and a door opening that records what it is told and steps her out when
 ## the suite says (`tests/fake_door_opening.gd`; the door's own beats are `tests/test_door_opening.gd`'s),
 ## so the camera the shot makes current, the view it hands back, what it asks of the door opening and
-## what it says when are what the game sees.
+## what it says when are what the game sees. One case reads a generated map, as plain data and with no city
+## built: that the way of a real one ends in the corner to her door is the generator's to give.
 
+const MapCache := preload("res://tests/city_map_cache.gd")
 const FakeDoorOpening := preload("res://tests/fake_door_opening.gd")
+
+## Counts the clicks of the emulated device, the ones the engine sends for a touch.
+class EmulatedClicks extends Node:
+	var count := 0
+
+	func _input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.is_pressed() \
+				and event.device == InputEvent.DEVICE_ID_EMULATION:
+			count += 1
 
 func run(t: TestRunner) -> void:
 	_test_the_line_runs_from_the_park_back_along_the_route(t)
+	_test_the_camera_turns_at_a_junction_and_squares_the_corner_to_her_door(t)
+	_test_the_last_corner_is_square_in_a_generated_city(t)
+	_test_a_way_level_with_her_door_has_no_corner_to_make(t)
 	await _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t)
+	_test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
+	await _test_one_tap_on_a_phone_is_one_press(t)
 	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
 	_test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(t)
 
@@ -33,18 +49,98 @@ func _centre(junction: Vector2i) -> Vector2:
 
 func _test_the_line_runs_from_the_park_back_along_the_route(t: TestRunner) -> void:
 	var line := OpeningShot.line_for(_route(), Lattices.game())
-	t.check(line.size() == 4, "the park and three junctions, short of her view (%d)" % line.size())
+	t.check(line.size() == 5, "the park, the street beside it and three junctions, short of her view (%d)" % line.size())
 	var park := Lattices.game().grid().rect_of(Lattices.game().block_rect(Vector2i(3, 3))).get_center()
 	t.check(line[0] == park, "it starts on the park's block")
-	t.check(line[1] == _centre(Vector2i(3, 3)) and line[2] == _centre(Vector2i(2, 3))
-			and line[3] == _centre(Vector2i(2, 2)),
+	t.check(line[2] == _centre(Vector2i(3, 3)) and line[3] == _centre(Vector2i(2, 3))
+			and line[4] == _centre(Vector2i(2, 2)),
 			"then the junctions from the route's far end back to where it leaves the doorstep's street")
+	t.check(_diagonal_legs(line) == 0 and line[1].distance_to(line[2]) > 0.0,
+			"and every leg of it runs along one axis, the one out of the park too (%s)" % [line])
+
+func _diagonal_legs(line: Array[Vector2]) -> int:
+	var found := 0
+	for i in range(1, line.size()):
+		var leg := (line[i] - line[i - 1]).abs()
+		found += int(minf(leg.x, leg.y) > 0.01)
+	return found
+
+## **The camera goes along her street until it is level with her door, then straight to it, round a square
+## corner** (inbox #2579 in plush-magpie; the player of a rounded one: "don't smooth out the turn in the end. go
+## first horizontally to the door -- then vertically"), and takes a junction's corner as a turn: read off where
+## the shot says its camera is on every tick of its way.
+func _test_the_camera_turns_at_a_junction_and_squares_the_corner_to_her_door(t: TestRunner) -> void:
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.0, 900.0)]
+	var places := _places_of_the_way(t, line, Vector2(1500.0, 700.0))
+	var tick := OpeningShot.TRAVEL_SPEED / float(Engine.physics_ticks_per_second)
+	var in_the_turn := 0
+	var sharpest := 0.0
+	for i in range(1, places.size() - 1):
+		if places[i + 1].x > 750.0:
+			break
+		in_the_turn += int(places[i].x > 0.01 and places[i].y < 899.99)
+		sharpest = maxf(sharpest, absf((places[i] - places[i - 1]).angle_to(places[i + 1] - places[i])))
+	t.check(in_the_turn > 2 and rad_to_deg(sharpest) < 20.0,
+			"it takes the junction's corner as a turn, no two ticks of it sharp (%d ticks, %.0f degrees at most)"
+			% [in_the_turn, rad_to_deg(sharpest)])
+	_check_the_last_corner(t, places, Vector2(1500.0, 900.0), tick, "on a hand-laid way")
+
+## The same corner at the end of the way of a generated city, whose streets, route and door are the ones the
+## game's shot has: the one thing the hand-laid way cannot say is that a real one ends with it.
+func _test_the_last_corner_is_square_in_a_generated_city(t: TestRunner) -> void:
+	var map := MapCache.of(4242)
+	var line := OpeningShot.line_for(TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST), map.lattice())
+	var door := map.stepping_out_position()
+	t.check(absf(line[line.size() - 1].x - door.x) > 100.0, "the way comes along her street to her door")
+	_check_the_last_corner(t, _places_of_the_way(t, line, door), Vector2(door.x, line[line.size() - 1].y),
+			OpeningShot.TRAVEL_SPEED / float(Engine.physics_ticks_per_second), "in a generated city")
+
+## A way whose last junction is level with her door already turns there, square, and makes no corner of its own.
+func _test_a_way_level_with_her_door_has_no_corner_to_make(t: TestRunner) -> void:
+	var line: Array[Vector2] = [Vector2(0.0, 900.0), Vector2(1500.0, 900.0)]
+	var places := _places_of_the_way(t, line, Vector2(1500.0, 200.0))
+	var off := places.filter(func(at: Vector2) -> bool: return at.x < 1499.99 and at.y < 899.99)
+	t.check(places.size() > 10 and off.is_empty() and places[places.size() - 1].x == 1500.0,
+			"it goes straight up to the door (%d places off its two legs)" % off.size())
+
+## That `places`, a tick apart, run along her street to `corner` and straight on from there, neither cutting it
+## nor stopping at it.
+func _check_the_last_corner(t: TestRunner, places: Array[Vector2], corner: Vector2, tick: float, where: String) -> void:
+	var after := places.filter(func(at: Vector2) -> bool: return absf(at.y - corner.y) > 0.01 and absf(at.x - corner.x) < 0.01)
+	var last: Array[Vector2] = places.slice(places.size() - after.size() - 12)
+	var cut := last.filter(func(at: Vector2) -> bool: return absf(at.x - corner.x) > 0.01 and absf(at.y - corner.y) > 0.01)
+	t.check(after.size() > 2 and cut.is_empty(),
+			"%s it runs along her street to level with her door, then straight to it (%d of the last %d places are on neither)"
+			% [where, cut.size(), last.size()])
+	var shortest := INF
+	for i in range(1, last.size()):
+		var moved := (last[i] - last[i - 1]).abs()
+		shortest = minf(shortest, moved.x + moved.y)
+	t.check(shortest > tick * 0.98, "%s it does not stop or slow at the corner (%.1f px a tick at least, of %.1f)" % [where, shortest, tick])
+
+## Where the camera is on every tick of its way along `line` to her camera's view at `door`.
+func _places_of_the_way(t: TestRunner, line: Array[Vector2], door: Vector2) -> Array[Vector2]:
+	var hers := _her_camera(t, door, Vector2.ZERO)
+	var shot := _shot(t)
+	var opening := _door(t)
+	shot.begin(hers, line, opening)
+	var step := 1.0 / float(Engine.physics_ticks_per_second)
+	var places: Array[Vector2] = []
+	var at := OpeningShot.REST_SECONDS
+	var arrives := _arrives(shot)
+	while at < arrives - step:
+		places.append(shot.camera_point_in(at))
+		at += step
+	shot.free()
+	opening.free()
+	hers.free()
+	return places
 
 ## A camera standing for hers, in the tree and current, standing at `at` and looking `lead` ahead
 ## of it, as hers looks ahead of her once she has walked on, its screen centre worked out. With the look-ahead, where it stands and what it shows are two
 ## points, so a shot that ends on the wrong one is seen.
 func _her_camera(t: TestRunner, at: Vector2,
-		lead := Vector2(-Stroller.CAMERA_LOOK_AHEAD, 0.0)) -> Camera2D:
+		lead := Vector2(-Tuning.CAMERA_LOOK_AHEAD, 0.0)) -> Camera2D:
 	var camera := Camera2D.new()
 	camera.name = "HerCamera"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -69,6 +165,20 @@ func _door(t: TestRunner) -> FakeDoorOpening:
 	t.add_child(door)
 	return door
 
+## The seconds from now until the camera of `shot`, just begun, stands where its way ends, by the shot's own
+## answer to where it will be (`OpeningShot.camera_point_in()`).
+func _arrives(shot: OpeningShot) -> float:
+	var there := 1000.0
+	var end := shot.camera_point_in(there)
+	var short := 0.0
+	for _halving in 40:
+		var between := (short + there) * 0.5
+		if shot.camera_point_in(between) == end:
+			there = between
+		else:
+			short = between
+	return there
+
 func _ticks(seconds: float) -> int:
 	return int(ceil(seconds * float(Engine.physics_ticks_per_second)))
 
@@ -78,14 +188,13 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
 	var her_view := hers.get_screen_center_position()
-	t.check(her_view.distance_to(hers.global_position) > Stroller.CAMERA_LOOK_AHEAD - 0.5,
+	t.check(her_view.distance_to(hers.global_position) > Tuning.CAMERA_LOOK_AHEAD - 0.5,
 			"her camera looks ahead of where it stands (%s, at %s), or this checks nothing"
 			% [her_view, hers.global_position])
 	var ended: Array[bool] = []
-	var closed: Array[bool] = []
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
-	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
+	var way_seconds := _arrives(shot) - OpeningShot.REST_SECONDS
 	var view := t.get_viewport().get_camera_2d()
 	t.check(view != hers and view.global_position == line[0],
 			"the view is cut to the park, on a camera of its own")
@@ -95,19 +204,20 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.9):
 		await t.get_tree().physics_frame
 	t.check(view.global_position == line[0], "it rests on the park before it moves")
-	# Halfway through the way: half of the line from the park through (600, 0) to her view.
-	var whole := line[0].distance_to(line[1]) + line[1].distance_to(her_view)
-	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.1 + OpeningShot.TRAVEL_SECONDS * 0.5):
+	# Halfway through the way: along the street to level with her view, then down to it.
+	var level := Vector2(her_view.x, line[0].y)
+	var whole := line[0].distance_to(level) + level.distance_to(her_view)
+	for _tick in _ticks(OpeningShot.REST_SECONDS * 0.1 + way_seconds * 0.5):
 		await t.get_tree().physics_frame
 	var halfway := view.global_position
-	var expected := line[0].lerp(line[1], whole * 0.5 / line[0].distance_to(line[1])) \
-			if whole * 0.5 <= line[0].distance_to(line[1]) \
-			else line[1].move_toward(her_view, whole * 0.5 - line[0].distance_to(line[1]))
-	t.check(halfway.distance_to(expected) < 30.0,
+	var expected := line[0].move_toward(level, whole * 0.5) if whole * 0.5 <= line[0].distance_to(level) \
+			else level.move_toward(her_view, whole * 0.5 - line[0].distance_to(level))
+	# The corner is cut by its arc, so it is a little further on than the line says.
+	t.check(halfway.distance_to(expected) < 60.0,
 			"halfway through the way it is halfway along the line (%s, not %s)" % [halfway, expected])
 	t.check(ended.is_empty() and shot.is_running() and door.times_begun() == 0,
 			"and the shot is still running, the door untouched")
-	for _tick in _ticks(OpeningShot.TRAVEL_SECONDS * 0.5 + 0.05):
+	for _tick in _ticks(way_seconds * 0.5 + 0.05):
 		await t.get_tree().physics_frame
 	t.check(door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
 			"at the end of the way the door's opening begins, once, and the view holds on it, she not yet out")
@@ -119,12 +229,33 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her own camera has the view back, showing what the shot showed last")
+	t.check(hers.is_physics_processing_internal(), "and it processes again, so it follows her")
 	t.check(shot.focus().where().distance_to(her_view) < 0.5,
 			"the focus keeps where the view ended (%s)" % shot.focus().where())
-	t.check(closed.is_empty(), "the shot is not over while her door is still shutting")
-	door.say_it_has_shut()
-	t.check(closed.size() == 1, "it says it is done once the door has shut, once")
 	shot.free()
+	door.free()
+	hers.free()
+
+## **The rest begins when the picture is whole, and the way back has one speed** (inbox #2355 in woolly-elk,
+## inbox #2493 in mossy-lark): a shot put up under a fade holds still for the fade and the whole rest after
+## it, and of two ways the one twice as long takes twice as long.
+func _test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t: TestRunner) -> void:
+	var fade := 1.2
+	var hers := _her_camera(t, Vector2(4000.0, 0.0), Vector2.ZERO)
+	var door := _door(t)
+	var seconds: Array[float] = []
+	for from: float in [2000.0, 0.0]:
+		var shot := _shot(t)
+		var line: Array[Vector2] = [Vector2(from, 0.0)]
+		shot.begin(hers, line, door, fade)
+		t.check(shot.camera_point_in(fade + OpeningShot.REST_SECONDS) == line[0]
+				and shot.camera_point_in(fade + OpeningShot.REST_SECONDS + 0.1) != line[0],
+				"the camera holds still through the fade and the rest after it, then moves")
+		seconds.append(_arrives(shot) - fade - OpeningShot.REST_SECONDS)
+		shot.free()
+		hers.make_current()
+	t.check(absf(seconds[1] - 2.0 * seconds[0]) < 0.01,
+			"a way twice as long takes twice as long (%.2f s and %.2f s)" % [seconds[0], seconds[1]])
 	door.free()
 	hers.free()
 
@@ -134,7 +265,7 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 ## limits, draws that centre on its last frame. Played faster than real time: only the places are
 ## checked.
 func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: TestRunner) -> void:
-	var hers := _her_camera(t, Vector2(40.0, 900.0), Vector2(0.0, -Stroller.CAMERA_LOOK_AHEAD))
+	var hers := _her_camera(t, Vector2(40.0, 900.0), Vector2(0.0, -Tuning.CAMERA_LOOK_AHEAD))
 	hers.limit_left = 0
 	hers.reset_physics_interpolation()
 	hers.force_update_scroll()
@@ -142,7 +273,7 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	t.check(her_view.x - hers.global_position.x > 50.0,
 			"her camera is held off where it stands by its limit (%s), or this checks nothing"
 			% her_view)
-	t.check(absf(her_view.y - hers.global_position.y) > Stroller.CAMERA_LOOK_AHEAD - 0.5,
+	t.check(absf(her_view.y - hers.global_position.y) > Tuning.CAMERA_LOOK_AHEAD - 0.5,
 			"and shows its look-ahead on the axis no limit holds (%s, at %s), or this checks nothing"
 			% [her_view, hers.global_position])
 	var shot := _shot(t)
@@ -155,8 +286,7 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	shot.begin(hers, line, door)
 	var last := Vector2.INF
 	var held_ticks := 0
-	var limit := _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS
-			+ DoorOpening.OPEN_SECONDS + 1.0)
+	var limit := _ticks(_arrives(shot) + DoorOpening.OPEN_SECONDS + 1.0)
 	while ended.is_empty() and limit > 0:
 		limit -= 1
 		var view := shot.camera()
@@ -194,7 +324,8 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	shot.begin(hers, line, door)
 	shot.keep_cars_off(picture)
 	var first_ticks := patches.size()
-	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS) + 2:
+	var arrives := _arrives(shot)
+	for _tick in _ticks(arrives) + 2:
 		await t.get_tree().physics_frame
 	door.say_seconds_left(0.0)
 	await t.get_tree().physics_frame
@@ -208,7 +339,7 @@ func _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t: TestRu
 	for i in range(1, reaches.size()):
 		shrinking = shrinking and reaches[i] <= reaches[i - 1]
 	t.check(shrinking, "no patch reaches further than the one before it")
-	var span := OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS + DoorOpening.OPEN_SECONDS
+	var span := arrives + DoorOpening.OPEN_SECONDS
 	t.check(absf(reaches[0] - (Tuning.CAR_SPEED.y * span + OpeningShot.CAR_PATCH_ROOM)) <= 1.0,
 			"the first reaches the fastest car's whole way and the margin from the picture (%.0f px)" % reaches[0])
 	var last := reaches[reaches.size() - 1]
@@ -262,6 +393,7 @@ func _press_key() -> InputEventKey:
 	key.pressed = true
 	return key
 
+## **A press cuts the way back short and she still comes out of her door**; a second one starts play.
 func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner) -> void:
 	var hers := _her_camera(t, Vector2(900.0, 900.0))
 	var her_view := hers.get_screen_center_position()
@@ -269,24 +401,69 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
 	var ended: Array[bool] = []
-	var closed: Array[bool] = []
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
-	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
-	for _tick in _ticks(OpeningShot.REST_SECONDS + OpeningShot.TRAVEL_SECONDS * 0.3):
+	for _tick in _ticks(_arrives(shot) * 0.6):
 		await t.get_tree().physics_frame
 	var held := _press_key()
 	held.echo = true
 	t.get_viewport().push_input(held)
 	t.check(ended.is_empty() and door.times_begun() == 0, "a held key's echo is not a skip")
+	var cuts: Array[Vector2] = []
+	shot.cut_short.connect(func() -> void: cuts.append(shot.camera().get_screen_center_position()))
 	t.get_viewport().push_input(_press_key())
-	t.check(ended == [true] and not shot.is_running(),
-			"a press mid-way opens her door and ends it at once, her door begun as she steps out")
+	t.check(cuts == [her_view] and door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"a press mid-way cuts the view to where it ends and opens her door, and the shot holds on it (%s)" % [cuts])
+	t.get_viewport().push_input(_press_key())
+	t.check(ended == [true] and not shot.is_running() and cuts.size() == 1,
+			"and a second, with the view on her door, ends it at once")
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")
-	door.say_it_has_shut()
-	t.check(closed.size() == 1, "and the shot is done once the door has shut behind her")
+	shot.free()
+	door.free()
+	hers.free()
+
+## **One tap on a phone is one press**: the engine sends a mouse click of its own beside the touch
+## (`Input.parse_input_event()`, the way a phone's arrives), which is no second press, so the tap cuts to her door
+## and she still comes out of it. A mouse's own left button presses; a notch of its wheel does not.
+func _test_one_tap_on_a_phone_is_one_press(t: TestRunner) -> void:
+	var hers := _her_camera(t, Vector2(900.0, 900.0))
+	var shot := _shot(t)
+	var door := _door(t)
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
+	var ended: Array[bool] = []
+	shot.finished.connect(func() -> void: ended.append(true))
+	shot.begin(hers, line, door)
+	for _tick in _ticks(_arrives(shot) * 0.6):
+		await t.get_tree().physics_frame
+	var notch := InputEventMouseButton.new()
+	notch.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	notch.pressed = true
+	t.get_viewport().push_input(notch)
+	t.check(door.times_begun() == 0 and ended.is_empty(), "a notch of the wheel is no press")
+	var probe := EmulatedClicks.new()
+	t.add_child(probe)
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	tap.position = Vector2(200.0, 200.0)
+	Input.parse_input_event(tap)
+	Input.flush_buffered_events()
+	await t.get_tree().process_frame
+	t.check(probe.count == 1, "the engine sends a click of its own beside the touch, or this checks nothing (%d)"
+			% probe.count)
+	t.check(door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"one tap cuts to her door and does not start play")
+	var lift := InputEventScreenTouch.new()
+	lift.position = tap.position
+	Input.parse_input_event(lift)
+	Input.flush_buffered_events()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	t.get_viewport().push_input(click)
+	t.check(ended == [true] and not shot.is_running(), "a mouse's own left button is a press")
+	probe.free()
 	shot.free()
 	door.free()
 	hers.free()

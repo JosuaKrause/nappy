@@ -49,6 +49,11 @@ func set_act(_act: int) -> void:
 func set_daylight(_fraction: float) -> void:
 	pass
 
+## The switch of the city's street lamps (`StreetLamps`), for the blackout to put them out by; in this
+## base, which stands no lamp, one that nothing hears.
+func street_lamps() -> StreetLamps:
+	return StreetLamps.new()
+
 ## **How bright the sky over the city is lit by a blast, 0 for not at all**, over the day's own
 ## light (`City.light_the_sky()`; `BlastLight`).
 func light_the_sky(_level: float) -> void:
@@ -66,6 +71,15 @@ func refresh_street_trees() -> void:
 func people_the_parks(_spoiled: Array[Rect2i], _kept_clear: Array[Rect2] = []) -> void:
 	pass
 
+## **Today's garbage sacks put out**, once the day's plan is made: clear of the ground `_plans` take
+## (`City.put_out_the_garbage()`).
+func put_out_the_garbage(_plans: Array[EventPlan]) -> void:
+	pass
+
+## The garbage that stands on the ground of `_plan`, put down after it, put elsewhere (`City.make_way_for()`).
+func make_way_for(_plan: EventPlan) -> void:
+	pass
+
 ## The kerbs of `route` tinted, for a walk handed in rather than grown (`City.tint_the_route()`).
 func tint_the_route(_route: RouteSource) -> void:
 	pass
@@ -77,7 +91,7 @@ func furnish_a_roof(_lot: Rect2i, _fixtures: Array) -> Array[String]:
 	return [NO_BUILDING_ON_THE_LOT]
 
 ## Restarts the traffic signals' cycle and runs it on `into_the_cycle` seconds, then cuts their
-## power when `dark`: a scene set in the last night's blackout.
+## power when `dark`, the street lamps' with it: a scene set in the last night's blackout.
 func start_the_signals(_into_the_cycle: float, _dark: bool) -> void:
 	pass
 

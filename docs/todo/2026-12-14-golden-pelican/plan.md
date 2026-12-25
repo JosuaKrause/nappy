@@ -42,7 +42,7 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
   A lattice of 7 and 6 is a test fixture (`tests/lattices.gd`).
 - **A vehicle's ground comes from its model**, in one generated table, and is worked out in the
   unshortened ground: the camera shows ground running away from it at 0.643 of its length, so the
-  crowd's car stands on 88.5 by 30.1 heading across and on 46.7 by 56.9 heading up.
+  crowd's car stands on 88.5 by 29.8 heading across and on 46.4 by 56.9 heading up.
 - **A parked vehicle's solid body is its footprint.** It stands in the middle of its sidewalk on both kinds of street from I; until I, on a street running across, 27 px are free behind it and the rest in front (section 2). One suite stands every sidewalk-blocking object on
   both kinds of street and fails a gap of 28.
 - **The fairness numbers that move**: the horn is timed from the car's nose, 2.2 s on a road of 96 and 2.9 s on a road of 128 (the least fair are 2.09 and 2.78 s). The amber is 2.4 s. The watch is 581 px. No noise number moves.
@@ -73,13 +73,13 @@ All in inbox #2336 and #2343 (filed in the playtest amber-lemur).
 
 The lattice is one object in the game; the record golden-pelican-busy-rabbit says how it was built.
 
-- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from four counts in `Tuning` (`BLOCK_SIZE` 8, `SIDEWALK_WIDTH` 2, `ROAD_TILES_ACROSS` 2, `ROAD_TILES_UP` 2, and 3 and a block of 10 after pull request G) and four widths in px (the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
+- **`StreetLattice`** (`src/city/street_lattice.gd`, data layer, numbers and arithmetic, names no map) is made from the city's sizes (`CitySizes`, whose defaults are `Tuning`'s: a block of 8 tiles, sidewalks and roads of 2, and a road of 3 up the screen and a block of 10 after pull request G; and four widths in px, the sidewalk and the road of each direction), and it makes the `TileGrid`. It hands out a **section** per direction (`StreetSection`): the street's width, its two sidewalk
   bands, its road band, the lanes, the curbs.
 - It answers the period per axis (15 tiles across the map, 14 down it, after G), the map's size, a block's
   rect, a junction box's rect, and for a coordinate which street it is in and where across it.
 - `CityMap` is built with one and answers `lattice()`. What has no map is handed it. The composition root makes the
-  game's from `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
-- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the four numbers outside the lattice's file.
+  game's from the run's `CitySizes`, which reads `Tuning`; a test takes one from `tests/lattices.gd`, the game's or one with two widths.
+- `tools/check_lattice_readers.py`, run by `tools/lint.sh`, fails a read of the numbers the city is laid out by (its `NAMES`) outside `CitySizes`.
 - **Readers with no street** take one of three rules:
   - asked of a known street, it takes that street's width;
   - a fairness promise takes the street that binds: the wider for a lead or a look-ahead
@@ -87,7 +87,7 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
     bound a reach stays under (`EventDef.is_heard_at_the_far_column()`); a distance said in blocks and streets follows
     the lattice too (where a task is put from its mark, `MarkReach`; a leg of a walk-on; the trees' pits);
   - a number about how something feels is asked of the lattice and is listed for the noise pass
-    (`SeenThings.ON_HER_STREET_PX` and `RouteLine.OFF_THE_LINE_PX` ask the lattice: from her sidewalk's middle to her street's far edge, 204 px on a street running across and 248 on one running up, and the widest street, 288 px).
+    (how far across her sidewalk a thing counts as on it, `SeenThings`: half the sidewalk and half its wider lane).
 
 ### 3.2 An odd street: the route search and the generator
 
@@ -134,15 +134,15 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   and on one running up 16 until pull request G and 32 from G, so the tightest arc tangent to both lanes is a circle of 16 until G and of 32 from G, and what is left over is driven straight.
   **`CAR_TURN_RADIUS_MIN` is the lattice's answer, not a constant**: the nearer of the two lane lines to its curb in the unshortened ground, 16 until G and 32 from G, so D changes no number and
   G moves it with the street. `tests/test_turns.gd` checks its relations at the lattice's answer on
-  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.35 from H, which comes after G). The screen velocity is the image of the real
+  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.2 from H, which comes after G). The screen velocity is the image of the real
   one, so position and heading stay continuous into the lane the car joins.
 
 ### 3.5 The crowd's cars
 
-| | Today | Real size, heading across | heading up |
+| | Before H | In the game, heading across | heading up |
 |---|---|---|---|
-| Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 30.1 | 56.9 by 46.7 |
-| Spare in its lane, each side | 2 | 9.0 | 8.6 |
+| Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 29.8 | 56.9 by 46.4 |
+| Spare in its lane, each side | 2 | 9.1 | 8.8 |
 | Least gap in a queue (a length and a nose of 14) | 66 | 102.5 | 70.9 |
 | Middle to the stop line (half a length and 8) | 34 | 52.3 | 36.5 |
 
@@ -152,8 +152,9 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 - The gap, the stop line, the room beyond a box (`Crowd._can_clear_the_box()`) and `FIGURE_WIDEST`
   (how much of an event car counts across a lane) read the footprint.
 - A crowd car already strikes only a body on the road (`Crowd._meet_the_player()`); nothing is added.
-- **Nothing pops in**: a vehicle is out of sight at `Tuning.OUT_OF_SIGHT` (420, 10 px past the far
-  corner with the camera's look-ahead) plus its drawn half-length on its heading. That holds for
+- **Nothing pops in**: a vehicle is out of sight at `Tuning.OUT_OF_SIGHT` (10 px past the far
+  corner with the camera's leads and an explosion's shake, and derived from them) plus its drawn
+  half-length on its heading. That holds for
   the crowd's cars, the event vehicles and where a warned thing is created.
 - **The car count is not changed.** A lane holds fewer real-size cars: 5.9 for a block and its street on a street running across and 7.9 on one running up, of cars of 3.5 m, the length the player kept (inbox #2442 in plush-yak). The pull request measures the mean speed, the stopped share,
   the gaps to cross in and the nearest pair in a lane, on main and on the branch.
@@ -180,7 +181,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 
 | Vehicle (row) | In the game on main | Long by wide | As seen, heading across | heading up |
 |---|---|---|---|---|
-| Crowd car, taxi | model (taxi on its branch) | 88.5 by 46.7 | 88.5 by 30.1 | 46.7 by 56.9 |
+| Crowd car, taxi | model, at real size | 88.5 by 46.4, its body without the mirrors | 88.5 by 29.8 | 46.4 by 56.9 |
 | Police car (`police_patrol`) | model (`ModelledVehicle`, #2267) | 82.8 by 46.7 | 82.8 by 30.1 | 46.7 by 53.2 |
 | Delivery van and truck (`delivery_van`) | drawing; model as evidence | 85.9 by 50.2 | 85.9 by 32.3 | 50.2 by 55.2 |
 | Ice cream truck (`ice_cream_van`) | drawing; model #2318 | 85.1 by 49.4 | 85.1 by 31.8 | 49.4 by 54.7 |
@@ -262,7 +263,7 @@ reaches over the curb or into the house.
 | Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | it stands on no such street | its back in the wall, at most 27 px free at its nose and 3 px of its body in the wall; from I, at real size, its nose is at the curb |
 | A soft seal's pair of vans | two delivery vans | as the delivery van | as the delivery van |
 | Skip | disc 44 at the curb: -6 / 26 | the vehicles' stance | the vehicles' stance |
-| Scaffolding, roadworks, checkpoint hut and post, impact crater | 64 across: 0 / 0 | unchanged | unchanged |
+| Scaffolding, roadworks, checkpoint hut, impact crater | 64 across: 0 / 0 | unchanged | unchanged |
 | Market stall | 56: 4 / 4 | unchanged | unchanged |
 | Café tables | 48: 8 / 8 | unchanged | unchanged |
 | A hard seal's wreck on a sidewalk (`burnt_out_car`, which lies across its street) | 48: 8 / 8 | a car's footprint, placed by band (section 6), centered; the wrecks stand edge to edge across the street, 5 on 240 px and 6 on 288 and leave nothing free (4 today) | the same; where lying across would be longer than the sidewalk it lies along its street |
@@ -357,7 +358,7 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is in the game (`tools/decisions.sh merry-sparrow`). I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, each parked vehicle in the middle of its sidewalk on both kinds of street, and no sidewalk that looks open and is shut: each parked vehicle's picture reads as fully blocking, judged against the mock-ups, which the filer reads as #2422's and #2231's (section 2); every check and sentence that states the 27 px place moves to the middle with it, sandy-penguin's plan's "where it stands" included | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van, each installed here or after: #2316 and #2318 as they are, since they are made at the scale of the people, and the others as they are remade at that scale |
-| J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck, unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
+| J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck (its flashing lamps too: brisk-toad's item "the vehicles of the events"), unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 | K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
 
 After K: the noise pass (the player's), the camera (the entry leafy-moose, the camera moves

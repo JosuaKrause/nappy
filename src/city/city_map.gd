@@ -82,13 +82,13 @@ func witness_only() -> Array[bool]:
 	var was: Array[bool] = [_recipe_exterior, _stretch_active]
 	_recipe_exterior = false
 	_stretch_active = false
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	return was
 
 func restore_edges(was: Array[bool]) -> void:
 	_recipe_exterior = was[0]
 	_stretch_active = was[1]
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 ## Block coordinate -> BlockPlan. The arc each block may travel, fixed at generation.
 ##
 ## Keyed by the block that **anchors a lot**, which is not always one block: a four-block calm zone
@@ -100,6 +100,12 @@ var _block_plans := {}
 ## Block coordinate -> BlockLayout. The carves, also fixed at generation. Anchors only, for the
 ## same reason as `_block_plans`: an absorbed block has no ground of its own.
 var _block_layouts := {}
+## What may stand in the middle of a park, by how often (`_middle_of_the_park()`).
+const _PARK_MIDDLES: Array[StringName] = [&"fountain", &"fountain", &"statue", &"round_bed", &""]
+## How each park asked for so far is laid out (`park_layout()`), by its block.
+var _park_layouts: Dictionary = {}
+## What stands in each park asked for so far (`park_furniture()`), by its block.
+var _park_furniture: Dictionary = {}
 ## Anchor block -> the rect of *blocks* its lot spans. Only multi-block lots appear here; a
 ## plain block's lot is itself and is not worth a dictionary entry. See `lot_blocks()`.
 var _zone_rects := {}
@@ -224,12 +230,9 @@ var _tutorial_ground: TutorialGround
 ## a road that stops a pavement's width later. That is where the bollards stand.
 var _precinct_spans: Array[Vector4i] = []
 var _building_rects: Array[Rect2i] = []
-## The pieces beside her doorstep that are too shallow to hold a floor and a roof: solid ground that no
-## building stands on, a front yard (`front_yard_lots()`).
+## The pieces beside her doorstep that are too shallow to hold a floor and a roof: solid ground in no building lot, a
+## front yard (`front_yard_lots()`).
 var _front_yard_rects: Array[Rect2i] = []
-## The fewest rows deep a building piece of this city is (`least_building_rows()`), laid by the
-## generator that made it.
-var _least_building_rows: int = CityGenerator.MIN_BUILDING_ROWS
 ## Blocks that are calm ground *right now*. Recomputed by `repaint()`, because which ground
 ## is calm is the thing that changes over a run.
 var _calm_blocks: Array[Vector2i] = []
@@ -259,6 +262,12 @@ var _closed_tiles: Dictionary:
 		return _blocked.todays_closed_tiles()
 	set(value):
 		_blocked.replace_closed_tiles(value)
+
+## Block -> the edge of its open ground (`CalmEdge`), laid when the map is finished
+## (`lay_calm_edges()`) and held for the run, whatever part of itself the map shows. Empty on a map
+## still being built, and once ground is written over (`restore_tiles()`, `add_stretch_tile()`)
+## until the edges are laid again.
+var _calm_edges := {}
 
 ## The calm areas taken off today's route tree, as the blocks that anchor them — the ones she has
 ## already used this act (`set_spent_calm()`) that `ClosurePlanner.calm_to_shut()` found could be
@@ -372,8 +381,8 @@ func is_held_at(tile: Vector2i) -> bool:
 ## Whether the street segment a tile stands on is held today for a body across it — a closure, a
 ## region wall or a hard seal, even where the street is also held for the home block — rather than only
 ## for the catalogue, as a region door and the streets round the home block are
-## (`HeldStreets.has_a_body_across()`). False inside a junction or a block. The turn-back bubble's way
-## back asks it of a street (`WayBack`).
+## (`HeldStreets.has_a_body_across()`). False inside a junction or a block. Whether a street is
+## shut to her is `ShutStreets`' to say, which asks this of a body's tile.
 func is_barred_at(tile: Vector2i) -> bool:
 	var segment := _network.segment_containing(tile)
 	return segment != null and _held.has_a_body_across(segment.key())
@@ -519,16 +528,17 @@ func building_lots() -> Array[Rect2i]:
 	return _building_rects
 
 ## The tile rect of each front yard: a piece of the home block beside her doorstep that cannot hold a
-## floor and a roof, so it is a lot of its own kind and no building (`_front_yard_rects`). Its
-## tiles are solid, as the building's would be, and no `building_lots()` entry holds them.
+## floor and a roof, so it is a lot of its own kind (`_front_yard_rects`). Its tiles are solid, as a building's are, and
+## no `building_lots()` entry holds them, so whoever puts a body or a picture over every solid tile asks for these too, as
+## the city does when it stands its buildings (`City._lots_with_a_building()`).
 func front_yard_lots() -> Array[Rect2i]:
 	return _front_yard_rects
 
-## The fewest rows deep a building piece of this city is, the number its generator laid it by
-## (`_least_building_rows`). A piece of a lot with a court inside its block may be shallower
+## The fewest rows deep a building piece of this city is, one of the sizes its lattice is laid out by
+## (`CitySizes.house_rows()`). A piece of a lot with a court inside its block may be shallower
 ## (`CityGenerator._least_rows_in()`).
 func least_building_rows() -> int:
-	return _least_building_rows
+	return _lattice.sizes().house_rows()
 
 ## The blocks that are calm ground right now, anchor blocks only (`_calm_blocks`).
 func calm_blocks_now() -> Array[Vector2i]:
@@ -631,6 +641,49 @@ func blocks_with_plans() -> Array:
 func layout_of(block: Vector2i) -> BlockLayout:
 	return _block_layouts.get(block)
 
+## **How the park of the lot anchored at `block` is laid out**: its paths, its playground, and where they leave room. Worked out
+## the first time it is asked, which is while the generator carves the block, and the same object from then on; a playground
+## the block was given otherwise (an authored scene's) stays where it is. Asked of a block that is or begins as a park; null for
+## one without open ground.
+func park_layout(block: Vector2i) -> ParkLayout:
+	if not _park_layouts.has(block):
+		var layout := layout_of(block)
+		if layout == null or not layout.has_open_ground():
+			return null
+		var none: Array[ParkLayout.Entrance] = []
+		_park_layouts[block] = ParkLayout.new(grid(), layout.open_ground(), hash("park_layout:%d:%d:%d" % [city_seed(), block.x,
+				block.y]), none, ParkLayout.Style.SWINGING, layout.playground_rect(),
+				_middle_of_the_park(block))
+	return _park_layouts[block]
+
+## What should stand in the middle of the park at `block`, drawn from the city's seed: two parks of five a fountain, one a statue,
+## one a round bed and one nothing. `ParkLayout` says whether there is room.
+func _middle_of_the_park(block: Vector2i) -> StringName:
+	return _PARK_MIDDLES[posmod(hash("park_middle:%d:%d:%d" % [city_seed(), block.x, block.y]), _PARK_MIDDLES.size())]
+
+## **What stands in the park of the lot anchored at `block`** (`ParkFurniture`), worked out the first
+## time it is asked and the same object from then on. Null for a block without open ground.
+func park_furniture(block: Vector2i) -> ParkFurniture:
+	if not _park_furniture.has(block):
+		var park := park_layout(block)
+		if park == null:
+			return null
+		var open := layout_of(block).open_ground()
+		var size := lattice().block_size()
+		_park_furniture[block] = ParkFurniture.new(park, hash("park_furniture:%d:%d:%d" % [city_seed(), block.x, block.y]),
+				float(open.get_area()) / float(size.x * size.y), park.laid_out() if layout_of(block).has_playground() else null)
+	return _park_furniture[block]
+
+## Overrides WorldMap.has_something_of_its_own_on.
+func has_something_of_its_own_on(ground: Rect2) -> bool:
+	if super(ground):
+		return true
+	var middle := ground.get_center()
+	if not tile_at(world_to_tile(middle)) in [GameEnums.TileType.PARK, GameEnums.TileType.PLAYGROUND]:
+		return false
+	var park := park_furniture(lot_holding(middle))
+	return park != null and park.stands_on(ground)
+
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
 	return _block_layouts.keys()
@@ -711,7 +764,7 @@ func tree_move_sources() -> Array[Vector2i]:
 func show_recipe_window(window: Rect2i) -> void:
 	_recipe_bounds = window
 	_recipe_exterior = true
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 ## Lists the road closure `closure` among those a recipe hands the city (`_recipe_closures`).
 func add_recipe_closure(closure: RoadClosure) -> void:
@@ -732,7 +785,8 @@ func add_stretch_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 	var index := tile.y * _size.x + tile.x
 	_stretch[index] = 1
 	_tiles[index] = type
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
+	_calm_edges.clear()
 
 ## Replaces the lots of buildings the city stands (`_building_rects`).
 func set_building_lots(lots: Array[Rect2i]) -> void:
@@ -767,14 +821,14 @@ func keep_dawn_ground() -> void:
 ## Makes the stretch what the single-tile questions answer (`_stretch_active`).
 func show_stretch() -> void:
 	_stretch_active = true
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 ## Empties the stretch and stops showing it, so the single-tile questions answer the whole map
 ## again (`_stretch`, `_stretch_active`).
 func drop_the_stretch() -> void:
 	_stretch_active = false
 	_stretch = PackedByteArray()
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 # ------------------------------------------------------ what the generator fixes in it ---
 # The generator and the recipe builders fill a map in as they decide each fact; each fact has a
@@ -823,10 +877,6 @@ func add_building_lot(rect: Rect2i) -> void:
 ## Records one more front yard, a tile rect (`_front_yard_rects`).
 func add_front_yard(rect: Rect2i) -> void:
 	_front_yard_rects.append(rect)
-
-## Records the fewest rows deep a building piece of this city is (`_least_building_rows`).
-func lay_least_building_rows(rows: int) -> void:
-	_least_building_rows = rows
 
 ## Notes a pinned choice the generator could not honor, for the recipe to report
 ## (`_recipe_diagnostics`).
@@ -878,6 +928,8 @@ func plan_of(block: Vector2i) -> BlockPlan:
 ## Gives `block` its carves (`_block_layouts`).
 func carve_block(block: Vector2i, layout: BlockLayout) -> void:
 	_block_layouts[block] = layout
+	_park_layouts.erase(block)
+	_park_furniture.erase(block)
 
 ## Records a plaza (`_square_rects`).
 func add_square(rect: Rect2i) -> void:
@@ -886,6 +938,7 @@ func add_square(rect: Rect2i) -> void:
 ## Records a through-alley (`_alley_rects`).
 func add_alley(rect: Rect2i) -> void:
 	_alley_rects.append(rect)
+	_chalk_marks = null
 
 ## Records which region each junction belongs to, indexed by `StreetNetwork.node_of()`
 ## (`_region_of_junction`).
@@ -928,7 +981,8 @@ func tiles_snapshot() -> PackedByteArray:
 ## Puts back the tile bytes `tiles_snapshot()` copied (`_tiles`).
 func restore_tiles(snapshot: PackedByteArray) -> void:
 	_tiles = snapshot
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
+	_calm_edges.clear()
 
 ## Whether `corridor` on the given axis is the spine — a fact about this city, read off the map
 ## rather than re-derived. There is one main road and it runs north to south, so `vertical` has to
@@ -946,26 +1000,17 @@ func is_main_road(vertical: bool, corridor: int) -> bool:
 func is_main_road_segment(segment: StreetNetwork.Segment) -> bool:
 	return segment != null and is_main_road(not segment.horizontal, segment.a.x)
 
-## **Whether a disc of ground of `radius` round `at` covers a tile of the main road's carriageway or
-## crossing paint**, the tiles a body's disc paints (`EventScheduler.block_a_disc()`: a tile whose
-## centre lies within the radius). The one answer the main road's keepers ask: `MainRoadOpenRule`
-## for a placed row and the seal planner for the site of a seal. False for a city with no main road.
-func main_road_covered_by(at: Vector2, radius: float) -> bool:
-	if _main_road < 0 or radius <= 0.0:
+## **Whether any of `tiles` is a tile of the main road's carriageway or crossing paint**, asked of the tiles a body shuts
+## (`ShutGround.tiles_within()`). The one answer the main road's keepers ask: `MainRoadOpenRule` for a placed row and the
+## seal planner for the site of a seal. False for a city with no main road.
+func main_road_has_any_of(tiles: Array[Vector2i]) -> bool:
+	if _main_road < 0:
 		return false
 	var spine := _lattice.up()
 	var left := spine.start_of(_main_road)
-	var reach := ceili(radius / float(Tuning.TILE_SIZE))
-	var centre := world_to_tile(at)
-	for dx in range(-reach, reach + 1):
-		var x := centre.x + dx
-		if x < left or x >= left + spine.width():
-			continue
-		for dy in range(-reach, reach + 1):
-			var tile := Vector2i(x, centre.y + dy)
-			if tile_to_world(tile).distance_to(at) <= radius \
-					and (is_carriageway(tile) or is_crossing(tile)):
-				return true
+	for tile in tiles:
+		if tile.x >= left and tile.x < left + spine.width() and (is_carriageway(tile) or is_crossing(tile)):
+			return true
 	return false
 
 ## What kind of street a stretch of corridor is: the axis, the corridor index, and how far along
@@ -1002,11 +1047,21 @@ func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
 	return street_kind(vertical, index, tile.y if vertical else tile.x)
 
-## How deep the framed border band outside the finite map is, in tiles: one block, on every side. The
+## A tile of walk as long as it is on average over a block and the street beside it, both ways, in the px a mover covers
+## (`GroundRule.travel()`): what a walk through the city is counted in tiles by. A street's tiles are longer than a
+## block's, so a block's own tile would count a walk shorter than it is.
+func mean_tile_of_walk() -> float:
+	var up := _lattice.up()
+	var across := _lattice.across()
+	var ground := ground_rule().travel()
+	return (ground.length(Vector2(up.period_px(), 0.0)) + ground.length(Vector2(0.0, across.period_px()))) \
+			/ (up.period() + across.period())
+
+## How deep the framed border band outside the finite map is, in tiles: a block's longer side, on every side. The
 ## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
 ## the view asks for them, the player's camera included.
 func outside_depth() -> int:
-	return _lattice.block()
+	return maxi(_lattice.block_size().x, _lattice.block_size().y)
 
 ## Whether there is a carriageway here. The one question a car asks about a street that a walker
 ## never does: a precinct is paved from frontage to frontage, so it is perfectly walkable ground
@@ -1063,6 +1118,8 @@ func copy() -> CityMap:
 	twin._blocked = _blocked.copy()
 	# The fixtures are shared: nothing writes them once they are laid (`CityFixtures`).
 	twin._fixtures = _fixtures
+	# And so are the edges (`CalmEdge`).
+	twin._calm_edges = _calm_edges.duplicate()
 	twin._day_record_version = _day_record_version
 	twin._recipe_bounds = _recipe_bounds
 	twin._recipe_exterior = _recipe_exterior
@@ -1081,6 +1138,9 @@ func copy() -> CityMap:
 		twin._block_plans[block] = (_block_plans[block] as BlockPlan).copy()
 	for block: Vector2i in _block_layouts:
 		twin._block_layouts[block] = (_block_layouts[block] as BlockLayout).copy()
+	# The parks' own layouts are shared: nothing writes one once it is made.
+	twin._park_layouts = _park_layouts.duplicate()
+	twin._park_furniture = _park_furniture.duplicate()
 	twin._zone_rects = _zone_rects.duplicate()
 	twin._zone_anchor = _zone_anchor.duplicate()
 	twin._absent_segments = _absent_segments.duplicate()
@@ -1097,7 +1157,6 @@ func copy() -> CityMap:
 	twin._precinct_spans = _precinct_spans.duplicate()
 	twin._building_rects = _building_rects.duplicate()
 	twin._front_yard_rects = _front_yard_rects.duplicate()
-	twin._least_building_rows = _least_building_rows
 	twin._calm_blocks = _calm_blocks.duplicate()
 	twin._playgrounds = _playgrounds.duplicate()
 	twin._home_block = _home_block
@@ -1131,7 +1190,7 @@ func copy() -> CityMap:
 ## - the ground, `tiles` (`PackedByteArray`, one byte per tile);
 ## - the lots, `building_rects`, `big_buildings`, `alley_rects`, `square_rects`,
 ##   `courtyard_rects` and `front_yard_rects`, and the multi-block lots, `zones`, each the rect of
-##   blocks it spans (each an `Array[Rect2i]`), and `least_building_rows` (`int`);
+##   blocks it spans (each an `Array[Rect2i]`);
 ## - each anchor block's arc, `_block_plans` (block -> `BlockPlan`), and its carves,
 ##   `block_layouts` (block -> `BlockLayout.capture()`);
 ## - the precincts, `precincts` (`Array[Vector4i]`);
@@ -1142,7 +1201,8 @@ func copy() -> CityMap:
 ## - the street trees where they stand, `trees` (`Array[Vector2i]`, the tiles of the trees among the
 ##   map's `fixtures()`).
 ##
-## Nothing in it is shared with this map. Today's records, the calm a repaint left and an authored
+## Nothing in it is shared with this map. The sizes the city is laid out on are not in it: `restored()` is handed the
+## lattice, which has them. Today's records, the calm a repaint left and an authored
 ## scene's own stretch are not in it: they are a day's or a scene's, laid on the restored map by
 ## whatever plays it.
 func capture() -> Dictionary:
@@ -1167,7 +1227,6 @@ func capture() -> Dictionary:
 			"power_station_door_key": _power_station_door_key,
 			"tiles": _tiles.duplicate(), "building_rects": _building_rects.duplicate(),
 			"front_yard_rects": _front_yard_rects.duplicate(),
-			"least_building_rows": _least_building_rows,
 			"big_buildings": _big_buildings.duplicate(), "alley_rects": _alley_rects.duplicate(),
 			"square_rects": _square_rects.duplicate(), "courtyard_rects": _courtyard_rects.duplicate(),
 			"zones": zones, "block_plans": plans, "block_layouts": layouts,
@@ -1178,8 +1237,9 @@ func capture() -> Dictionary:
 
 ## **The map `facts` describes**, `facts` being what `capture()` answers or the same facts read
 ## back from a saved scene. Its zones' members (`anchor_of()`) and its precincts' posts
-## (`index_posts()`) and its fixtures (`lay_fixtures()`) are worked out from the facts as generation
-## works them out; the trees become the scene's own list (`recipe_tree_tiles()`), which the fixtures
+## (`index_posts()`), its fixtures (`lay_fixtures()`) and the edges of its calm areas
+## (`lay_calm_edges()`) are worked out from the facts as generation works them out; the trees
+## become the scene's own list (`recipe_tree_tiles()`), which the fixtures
 ## are laid from once the scene keeps its dawn ground. Nothing in it is shared with `facts`.
 ## `street_lattice` is the layout the facts' streets were captured on.
 static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMap:
@@ -1194,10 +1254,8 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	map._tiles = (facts["tiles"] as PackedByteArray).duplicate()
 	# Assigned into the typed arrays: an untyped `Array` put in an `Array[T]` field is dropped.
 	map._building_rects.assign(facts["building_rects"])
-	# A saved context that names neither (a recipe file's context holds neither) has no front yard and
-	# reads as laid by the generator's own number.
+	# A saved context that names none (a recipe file's context holds none) has no front yard.
 	map._front_yard_rects.assign(facts.get("front_yard_rects", []))
-	map._least_building_rows = int(facts.get("least_building_rows", CityGenerator.MIN_BUILDING_ROWS))
 	map._big_buildings.assign(facts["big_buildings"])
 	map._alley_rects.assign(facts["alley_rects"])
 	map._square_rects.assign(facts["square_rects"])
@@ -1224,6 +1282,7 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	map._region_has_calm = (facts["region_has_calm"] as PackedByteArray).duplicate()
 	map._recipe_trees.assign(facts["trees"])
 	map.lay_fixtures()
+	map.lay_calm_edges()
 	return map
 
 ## **Every tile's type as `tile_at()` answers it**, a byte a tile, row by row (a tile's place is
@@ -1256,6 +1315,7 @@ func set_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 		# per-tile writers of a repaint drop two entries and rescan nothing.
 		_tiles_by_type.erase(_tiles[index])
 		_tiles_by_type.erase(type)
+		_chalk_marks = null
 		_tiles[index] = type
 
 func fill_rect(rect: Rect2i, type: GameEnums.TileType) -> void:
@@ -1306,9 +1366,32 @@ func index_posts() -> void:
 ## replacing whatever was laid before. Whatever finishes the map calls it once, last: the generator and
 ## `restored()`, when the streets, the blocks and the home are final, and the scene recipes' city
 ## builder again when it has changed which trees stand (`set_recipe_tree_moves()`, or
-## `set_recipe_trees()` with `keep_dawn_ground()`).
-func lay_fixtures() -> void:
-	_fixtures = CityFixtures.laid_for(self)
+## `set_recipe_trees()` with `keep_dawn_ground()`). `kinds` are the ones the game lays (`FixtureKinds.laid()`), and a
+## suite or a probe that asks what a kind does before the game shows it hands in its own.
+func lay_fixtures(kinds: Array[Fixture.Kind] = FixtureKinds.laid()) -> void:
+	_fixtures = CityFixtures.laid_for(self, kinds)
+
+## Lays the edge of every block's open ground (`calm_edge()`). Whatever finishes the map calls it
+## while the map shows itself whole, once the streets and the blocks are final: from there no tile's
+## walkability changes, so an edge serves every day of the run. The scene recipes' city builder calls it
+## again after it has written a stretch's ground.
+func lay_calm_edges() -> void:
+	_calm_edges.clear()
+	for block: Vector2i in _block_layouts:
+		var layout: BlockLayout = _block_layouts[block]
+		if layout.has_open_ground():
+			_calm_edges[block] = CalmEdge.of(self, layout.open_ground())
+
+## **The edge of the calm area `block` anchors** (`CalmEdge`): the ground that touches it, its ways in
+## and where a route to it ends. The one laid when the map was finished (`lay_calm_edges()`), handed to
+## whoever asks; on a map still being built, or while it shows a part of itself (a recipe's window, a
+## stretch), whose ground is not the whole map's, the edge as the ground shown stands now.
+func calm_edge(block: Vector2i) -> CalmEdge:
+	if not _recipe_exterior and not _stretch_active:
+		var laid: CalmEdge = _calm_edges.get(block)
+		if laid:
+			return laid
+	return CalmEdge.of(self, ClosurePlanner.calm_area_rect(self, block))
 
 ## Where each of a precinct's posts stands, in world space: a row of them across the carriageway
 ## band at each end of every precinct span, `BOLLARD_SPACING` apart and centred in the band. What
@@ -1455,6 +1538,13 @@ func alley_at(tile: Vector2i) -> Rect2i:
 			return rect
 	return Rect2i()
 
+## Whether `tile` is walkable ground of a through-alley: an alley from one street to another
+## (`alley_at()`), not a courtyard's archway, which is paved as an alley too, nor an alley a later
+## pass of the generation built over. The ground no route the game plans for her goes through
+## (`RouteTree`, `FinalePlanner`).
+func is_in_a_through_alley(tile: Vector2i) -> bool:
+	return tile_at(tile) == GameEnums.TileType.ALLEY and alley_at(tile).has_area()
+
 ## The `_building_rects` entry holding `tile`, or an empty rect.
 ##
 ## Overrides WorldMap.lot_at.
@@ -1555,8 +1645,8 @@ func lot_blocks(block: Vector2i) -> Rect2i:
 ## function of.
 ##
 ## It is the lot for open calm and **one** for a courtyard, however big the lot is, because what a
-## courtyard offers is its court: a four-block apartment complex is 27 tiles by 26 of building
-## with twelve tiles of ground a side in the middle of it, and paying it the rate of a four-block park would
+## courtyard offers is its court: a four-block apartment complex is 27 tiles by 30 of building
+## with a court of twelve tiles by fourteen in the middle of it, and paying it the rate of a four-block park would
 ## make the smallest calm area in the city the slowest one in it.
 ##
 ## The answer is unchanged for every lot that existed before apartment complexes did — a
@@ -1619,13 +1709,11 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 
 # --------------------------------------------------------------- conversion ---
 
-## The swing frame's own point inside `playground` — the playground's world-rect centre, 8px
-## above its bottom edge — so a caller can point at the swing itself rather than the whole
-## playground box. Kept in step with where `City._dress_block()` actually draws the frame: both
-## read the same two numbers off the same rect.
-func swing_position(playground: Rect2i) -> Vector2:
-	var world := tile_rect_to_world(playground)
-	return Vector2(world.get_center().x, world.end.y - 8.0)
+## Where the swings of the park at `block` stand, the middle of the ground they cover, so that a caller can point at them rather
+## than at the whole playground: what the park's own playground says (`ParkLayout.laid_out()`), INF where it has none.
+func swing_position(block: Vector2i) -> Vector2:
+	var park := park_layout(block)
+	return park.laid_out().place_of(&"swing") if park != null and park.laid_out() != null else Vector2.INF
 
 func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 	return tile_at(world_to_tile(world_position))
@@ -1658,6 +1746,14 @@ func doorstep_world_position() -> Vector2:
 		return (tile_to_world(tile) + tile_to_world(beside)) * 0.5
 	return tile_to_world(tile)
 
+## The sidewalk tiles below the notch her door stands in, the ones she comes out onto.
+func doorstep_tiles() -> Array[Vector2i]:
+	var tile := Vector2i(_home_rect.position.x, _home_rect.end.y)
+	var found: Array[Vector2i] = [tile]
+	if is_walkable(tile + Vector2i.RIGHT):
+		found.append(tile + Vector2i.RIGHT)
+	return found
+
 ## **Where stepping out of her front door, facing south, puts her**: centred under the door (the door
 ## stands at the middle of the notch's back wall, the notch being two tiles wide), half a tile below
 ## its foot, on the notch's first row. Where she is put down on every day that starts at her door; the
@@ -1675,7 +1771,7 @@ func starting_purpose(block: Vector2i) -> GameEnums.BlockPurpose:
 	var plan: BlockPlan = _block_plans.get(block)
 	return plan.starting_purpose() if plan else GameEnums.BlockPurpose.RESIDENTIAL
 
-## The lot nearest a world position, named by its anchor block. Events happen on streets,
+## The lot nearest a world position, named by one of its blocks. Events happen on streets,
 ## between blocks, so "which block did this happen to" is nearest-centre rather than
 ## containment — and it is nearest *lot* centre, so a fire on the edge of a four-block park is
 ## attributed to the park rather than to one quarter of it that has no arc of its own.
@@ -1689,6 +1785,13 @@ func block_at(world_position: Vector2) -> Vector2i:
 			closest = distance
 			best = block
 	return best
+
+## The lot whose ground `world_position` is on, named by its anchor block: what asks which park she is in asks this.
+## `block_at()` names the lot with the nearest middle, which along the rim of a park of several blocks is a house block
+## across the street. A place on a street answers the block before it, which for a street a zone absorbed is the
+## zone's own.
+func lot_holding(world_position: Vector2) -> Vector2i:
+	return anchor_of(_lattice.block_of(world_to_tile(world_position)))
 
 ## Repaints every block interior for the purposes `state` currently holds, and re-derives
 ## the things that follow from them.
@@ -1709,7 +1812,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	_day_record_version += 1
 	if not _recipe_dawn_tiles.is_empty():
 		_tiles = _recipe_dawn_tiles.duplicate()
-		_tiles_by_type.clear()
+		_forget_the_tile_lists()
 		_closed_tiles.clear()
 		_shut_calm.clear()
 		_shut_tiles.clear()
@@ -1731,7 +1834,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	# The home notch is carved out of a block interior, so it has to go back on top.
 	if _home_rect.size != Vector2i.ZERO:
 		fill_rect(_home_rect, GameEnums.TileType.HOME)
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	# Yesterday's closures are gone before today's are planned; the planner needs to see the
 	# whole lattice to decide what it can afford to take out of it.
 	_closed_tiles.clear()
@@ -2027,6 +2130,19 @@ func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
 	return found
 
 var _tiles_by_type := {}
+
+func _forget_the_tile_lists() -> void:
+	_tiles_by_type.clear()
+	_chalk_marks = null
+
+## **Where a chalk mark may stand** (`ChalkMarks`), worked out the first time it is asked and the same object until a tile
+## changes.
+func chalk_marks() -> ChalkMarks:
+	if _chalk_marks == null:
+		_chalk_marks = ChalkMarks.new(self)
+	return _chalk_marks
+
+var _chalk_marks: ChalkMarks = null
 
 func rect_tiles(rect: Rect2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []

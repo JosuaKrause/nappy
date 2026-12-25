@@ -38,6 +38,7 @@ var _atlas := AtlasLibrary.new()
 
 func run(t: TestRunner) -> void:
 	_atlas.acquire(&"events")
+	_atlas.acquire(ModelledFigure.ATLAS_GROUP)
 	await _test_a_weak_source_is_left_out(t)
 	await _test_a_source_above_the_floor_is_selected(t)
 	await _test_it_goes_to_zero_out_of_reach(t)
@@ -72,6 +73,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_repicked_fading_rim_is_lit_again_at_once(t)
 	await _test_a_weak_pick_is_lit_within_one_fade_of_the_stronger_ones_stopping(t)
 	await _test_a_holder_dropped_from_the_candidates_fades_and_gives_its_block_back(t)
+	_atlas.release(ModelledFigure.ATLAS_GROUP)
 	_atlas.release(&"events")
 
 ## A meter whose decay over the window is a number the test sets (`tests/halo_rig.gd`).

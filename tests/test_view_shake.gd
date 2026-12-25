@@ -10,7 +10,7 @@ func run(t: TestRunner) -> void:
 	_test_nothing_heard_shakes_nothing(t)
 	_test_the_share_falls_with_distance(t)
 
-## A shake at full strength never swings the view further than `ViewShake.MOST_PX` on either axis,
+## A shake at full strength never swings the view further than `Tuning.VIEW_SHAKE_PX` on either axis,
 ## does swing it, grows no wider as it goes, and is still once `ViewShake.SECONDS` have passed.
 func _test_a_full_shake_stays_small_and_dies_away(t: TestRunner) -> void:
 	var shake := ViewShake.new()
@@ -27,8 +27,8 @@ func _test_a_full_shake_stays_small_and_dies_away(t: TestRunner) -> void:
 			first_half = maxf(first_half, swing)
 		else:
 			second_half = maxf(second_half, swing)
-	t.check(widest > 0.5 and widest <= ViewShake.MOST_PX + 0.001,
-			"it swings the view, at most %.1fpx (%.2fpx)" % [ViewShake.MOST_PX, widest])
+	t.check(widest > 0.5 and widest <= Tuning.VIEW_SHAKE_PX + 0.001,
+			"it swings the view, at most %.1fpx (%.2fpx)" % [Tuning.VIEW_SHAKE_PX, widest])
 	t.check(second_half < first_half, "and dies away (%.2fpx, then %.2fpx)"
 			% [first_half, second_half])
 	t.check(shake.step(TICK) == Vector2.ZERO, "still once its time has passed")

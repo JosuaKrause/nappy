@@ -123,8 +123,9 @@ func _physics_process(_delta: float) -> void:
 		if absf(along) <= _SIDEWAYS_SLACK:
 			along = float(slope) if points[_point].y > here.y else -float(slope)
 		direction = Vector2(signf(along), 0.0)
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	var press := _player.press_for(direction)
+	TouchControls.set_axis(&"move_left", &"move_right", press.x)
+	TouchControls.set_axis(&"move_up", &"move_down", press.y)
 	# The pursued shaft is run, not walked: the masked man comes down it faster than a walk, and a
 	# walker is caught (`EventCatalogue._masked_pursuer()`).
 	if _pursued_shaft.has(_map.world_to_tile(here)):

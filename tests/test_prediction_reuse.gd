@@ -233,7 +233,7 @@ func _rows_differing_in_one_setting(definition: EventDef) -> Dictionary:
 ## The route `route` walks at `speed` and is otherwise the same: its kind, its length, whether it
 ## paces and whether it stops where it arrives.
 func _route_at_another_speed(route: RouteSpec, speed: float) -> RouteSpec:
-	var other := RouteSpec.at(speed, route.kind()).up_to_tiles(route.tiles())
+	var other := RouteSpec.at(speed, route.kind()).up_to_a_side_of(Vector2i(route.tiles(false), route.tiles(true)))
 	if route.paces_a_beat():
 		other = other.pacing()
 	if route.parks_where_it_arrives():
@@ -543,7 +543,7 @@ func _test_crowd_mutations(t: TestRunner) -> void:
 			_crowd_parity(t, source, at, "crowd door release")
 		# An about-face, the half turn of 16px radius between the two lanes of one carriageway.
 		var turn := CarTurn.about_face(Lattices.game(), false, 1.0, 0, CrowdLanes.road_lane(Lattices.across(), 1.0), 0.0, 0.0,
-				CrowdLanes.road_lane(Lattices.across(), -1.0), Vector2i(-1, -1))
+				CrowdLanes.road_lane(Lattices.across(), -1.0), Vector2i(-1, -1), TheCar.footprint())
 		source.take_the_turn(turn, 0.0)
 		# The turn's tangent is slanted, and the projection's two ways of placing the car and her round a slanted heading
 		# apart by up to 0.000008 on a rate (0.000003 on a sum of about 190), so these compare to a rounding.
@@ -924,6 +924,8 @@ static func _rim_target(rim: HaloRig.ToldRim) -> Array:
 func _test_halo_and_removal(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(SidewalkFilling.PAGE)
+	atlas.acquire(SidewalkPeople.PAGE)
 	var managers: Array[EventManager] = []
 	var halos: Array[ExcitementHalo] = []
 	var sources: Array[EventInstance] = []
@@ -993,4 +995,6 @@ func _test_halo_and_removal(t: TestRunner) -> void:
 		manager.free()
 	player.free()
 	baby.free()
+	atlas.release(SidewalkPeople.PAGE)
+	atlas.release(SidewalkFilling.PAGE)
 	atlas.release(&"events")

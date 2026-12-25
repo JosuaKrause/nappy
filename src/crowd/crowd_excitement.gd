@@ -180,7 +180,7 @@ func jolt_radii() -> Vector2:
 ## between two ticks (`CrowdAgent._draw_mark()`), and with `0.0` what is left right now. Draw-only:
 ## nothing in the simulation calls it and it changes nothing.
 func jolt_swell_after(seconds: float) -> float:
-	return clampf((_jolt - seconds) / _jolt_for, 0.0, 1.0) if _jolt > 0.0 else 1.0
+	return Bump.startle_left(_jolt - seconds, _jolt_for) if _jolt > 0.0 else 1.0
 
 ## Excitement per second this body puts out at a point, with no wall asked. The kernel is
 ## `GroundShape.eccentric_distance()`, eccentric while moving and the plain distance the instant it
@@ -213,7 +213,7 @@ func _field(at: Vector2) -> float:
 func _falloff_at(distance: float) -> float:
 	var total := Field.falloff(distance, _intensity, _inner, _outer)
 	if _jolt > 0.0:
-		total += Field.falloff(distance, _jolt_intensity * (_jolt / _jolt_for), _jolt_inner,
+		total += Field.falloff(distance, _jolt_intensity * Bump.startle_left(_jolt, _jolt_for), _jolt_inner,
 				_jolt_outer)
 	return total
 
@@ -291,18 +291,9 @@ func will_be_lethal(player_position: Vector2) -> bool:
 		return false
 	var vel := agent.velocity()
 	var forward := agent.heading()
-	var side := Vector2(-forward.y, forward.x)
-	var offset := player_position - agent.global_position
-	if absf(offset.dot(side)) > Tuning.CAR_STRIKE_HALF_WIDTH:
-		return false
-	# The box is the car's front half, 26px long, and a fast car covers more than that between two
-	# samples, so the question is answered on the line rather than by stepping: the car closes on
-	# her at `closing` px/s along its heading, and she is struck when the distance ahead of its
-	# centre falls into [0, CAR_STRIKE_HALF_LENGTH] within the horizon.
-	var ahead := offset.dot(forward)
-	if ahead < 0.0:
-		return false
-	var closing := vel.dot(forward)
-	if closing <= 0.0:
-		return ahead <= Tuning.CAR_STRIKE_HALF_LENGTH
-	return (ahead - Tuning.CAR_STRIKE_HALF_LENGTH) / closing <= Tuning.EXPECTED_IMPACT_HORIZON
+	# A fast car covers more than its front half between two samples, so the question is answered on
+	# the line rather than by stepping: slid along its heading, the box covers her from its nose
+	# backwards, so she is struck when the way to its nose is driven within the horizon.
+	var drives := maxf(0.0, vel.dot(forward)) * Tuning.EXPECTED_IMPACT_HORIZON
+	return VehicleFootprint.of(VehicleFootprint.CROWD_CAR).front_comes_over(agent.global_position, forward,
+			player_position, drives)

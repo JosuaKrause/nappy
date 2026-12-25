@@ -1,13 +1,12 @@
 extends RefCounted
 ## The city degrades: `Tuning.degradation_for()`, the cracked ground `GroundTiles` picks from it,
-## the litter and garbage sacks it places, and the storefronts and windows a building shutters.
+## the litter it lays, and the storefronts and windows a building shutters.
 ##
 ## None of this touches a walkable tile, a cost or a lane — it is presentation read off one curve
 ## — so what is checked here is the curve's own shape and that every downstream picker reads it
 ## the same way: deterministic per tile, non-decreasing with the day, and off entirely before the
 ## city has anything to show.
 
-const RecordingFrontDrawer := preload("res://tests/recording_front_drawer.gd")
 const UI := preload("res://tests/ui_screens.gd")
 ## What a building's front shows, read off the pictures it was drawn with.
 const FrontReads := preload("res://tests/front_reads.gd")
@@ -21,12 +20,10 @@ func run(t: TestRunner) -> void:
 	_test_pavement_cracks_before_road(t)
 	_test_litter_stays_off_roads_and_calm_ground(t)
 	_test_litter_grows_with_the_day(t)
-	_test_sacks_wait_for_the_curve_then_alleys_before_fronts(t)
-	await _test_boarded_storefronts_and_windows_shutter(t)
-	await _test_a_burnt_building_shows_nothing_intact(t)
+	await _test_a_boarded_house_has_nobody_behind_it(t)
 	await _test_a_tall_window_burns_out_tall(t)
 	await _test_ambient_shuttering_waits_for_the_curve(t)
-	await _test_storefront_variants_use_seeded_bags(t)
+	await _test_shops_beside_each_other_differ_and_stay_what_they_are(t)
 
 # ---------------------------------------------------------------------- the curve ---
 
@@ -139,6 +136,8 @@ func _test_litter_stays_off_roads_and_calm_ground(t: TestRunner) -> void:
 			t.check(type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING,
 					"no litter decal lands on the road's own lanes")
 			t.check(not Tile.is_calm(type), "no litter decal lands inside a calm area")
+			t.check(not map.chalk_marks().is_hidden_by(Rect2(entry.position, Vector2.ZERO).grow(4.0)),
+					"no litter decal lies under a place a chalk mark may stand")
 
 func _test_litter_grows_with_the_day(t: TestRunner) -> void:
 	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
@@ -149,270 +148,101 @@ func _test_litter_grows_with_the_day(t: TestRunner) -> void:
 		t.check(count >= last, "litter count never drops from day to day")
 		last = count
 
-# ---------------------------------------------------------------------- sacks ---
-
-func _test_sacks_wait_for_the_curve_then_alleys_before_fronts(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
-	t.check(GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY - 1).is_empty(),
-			"no sack stands before the curve starts")
-	var at_onset := GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY)
-	for entry in at_onset:
-		var tile := map.world_to_tile(entry.position)
-		t.check(map.tile_at(tile) == GameEnums.TileType.ALLEY,
-				"on the curve's own first day, every sack stands in an alley")
-	if GarbageSacks.FRONT_DAY <= Tuning.RUN_LENGTH_DAYS:
-		var at_front_day := GarbageSacks.placed(map, GarbageSacks.FRONT_DAY)
-		for entry in at_front_day:
-			var tile := map.world_to_tile(entry.position)
-			var type := map.tile_at(tile)
-			t.check(type == GameEnums.TileType.ALLEY or type == GameEnums.TileType.SIDEWALK,
-					"a sack only ever stands in an alley or on a sidewalk")
-
 # ---------------------------------------------------------------------- buildings ---
 
-func _test_boarded_storefronts_and_windows_shutter(t: TestRunner) -> void:
-	var building := FrontReads.new_building()
-	building.stand_on(Rect2i(), Vector2(96.0, 96.0), 0, GameEnums.BlockPurpose.COMMERCIAL, 64.0)
-	t.add_child(building)
-	building.show_condition(Building.Condition.BOARDED)
-	building.show_day(Tuning.RUN_LENGTH_DAYS)
-	await UI.frames(t, 2)
-	var front := FrontReads.look(building)
-	t.check(_variants(front).size() == building.columns() / 2,
-			"a three-column facade has one storefront variant per complete pair")
-	t.check(front.ground_floor_at(1) == &"",
-			"the second column of a storefront pair draws no duplicate texture")
-	t.check(front.ground_floor_at(2) == Building.WALL_BASE,
-			"an odd final commercial column keeps the ordinary wall base")
-	for col in range(0, building.columns() - 1, 2):
-		var texture: StringName = front.ground_floor_at(col)
-		t.check(Building.STOREFRONT_SHUTTERED_TEXTURES.has(texture),
-				"a boarded commercial ground floor shows a shuttered storefront")
-	var windows := 0
-	for cell: Vector2i in front.window_cells():
-		windows += 1
-		t.check(front.window_at(cell.x, cell.y) == Building.WINDOW_SHUTTERED_DARK,
-				"a boarded building's windows are shuttered and dark, never lit")
-	t.check(windows == building.columns() * (building.wall_tiles() - 1),
-			"and every upper floor's cell draws one (%d)" % windows)
-	building.free()
-
-## **A burnt building is drawn burnt, not only dark**: *"the *building* is what needs to be burnt"*
-## (olive-koala, statement 4). On a burnt front of any district, no window, door, storefront or
-## front parapet is one of the pictures an intact front draws. Each front is handed a drawer that
-## records what it paints, as the city hands it the real one, and what is asked is what the front
-## was drawn with: every picture against the intact ones, and a burnt parapet over each column, a
-## burnt window in each window cell and a burnt door on a door column.
-func _test_a_burnt_building_shows_nothing_intact(t: TestRunner) -> void:
-	var intact: Array[StringName] = [
-		Building.WINDOW_DARK, Building.WINDOW_LIT, Building.WINDOW_TALL_DARK,
-		Building.WINDOW_TALL_LIT, Building.WINDOW_SHUTTERED_DARK, Building.WINDOW_SHUTTERED_LIT,
-		Building.ENTRANCE_DOOR, Building.ENTRANCE_DOOR_INDUSTRIAL, Building.ROOF_EDGE_S,
-	]
-	intact.append_array(Building.STOREFRONT_TEXTURES)
-	intact.append_array(Building.STOREFRONT_AWNING_TEXTURES)
-	intact.append_array(Building.STOREFRONT_SHUTTERED_TEXTURES)
-	var shops := 0
-	var doors := 0
-	var windows := 0
-	var buildings: Array[Building] = []
-	var fronts: Array[RecordingFrontDrawer] = []
-	for i in 12:
-		var building := Building.new(FrontGrid.new())
-		var front := RecordingFrontDrawer.new()
-		var atlas := AtlasLibrary.new()
-		building.equip(atlas, RoofDrawer.new(atlas), front)
-		var purposes: Array[GameEnums.BlockPurpose] = [GameEnums.BlockPurpose.COMMERCIAL,
-				GameEnums.BlockPurpose.RESIDENTIAL, GameEnums.BlockPurpose.INDUSTRIAL]
-		building.stand_on(Rect2i(), Vector2(128.0, 128.0), 0, purposes[i % 3], 96.0)
-		building.position = Vector2(9000.0 + i * 173.0, 9100.0 + i * 61.0)
-		t.add_child(building)
-		# Equipped as the city equips it, it waits for the residency to stand it up.
-		building.residence().set_resident(true)
-		building.show_condition(Building.Condition.BURNT)
-		building.show_day(Tuning.RUN_LENGTH_DAYS)
-		buildings.append(building)
-		fronts.append(front)
-	await UI.frames(t, 2)
-	for i in buildings.size():
-		var building := buildings[i]
-		var drawn := fronts[i].pictures()
-		var parapets := 0
-		for picture in drawn:
-			if picture == Building.ROOF_EDGE_S or Building.ROOF_EDGE_S_BURNT.has(picture):
-				parapets += 1
-		t.check(parapets == building.columns(),
-				"a burnt front is drawn with a front parapet over each of its %d columns (%d)"
-				% [building.columns(), parapets])
-		# What was drawn is asked alone: how many cells and whether a door column are the front's
-		# layout, and the mock says what each was drawn with.
-		# Every cell above the ground floor, on a front that is not hers.
-		var window_cells := (building.wall_tiles() - 1) * building.columns()
-		var burnt_windows := drawn.count(Building.WINDOW_BURNT) \
-				+ drawn.count(Building.WINDOW_TALL_BURNT)
-		t.check(window_cells > 0 and burnt_windows == window_cells,
-				"a burnt front is drawn with a burnt window in each of its %d window cells (%d)"
-				% [window_cells, burnt_windows])
-		var door_drawn := drawn.count(Building.ENTRANCE_DOOR_BURNT)
-		# A shop is a commercial front's way in, so only it has no door of its own.
-		t.check(door_drawn == int(building.district() != GameEnums.BlockPurpose.COMMERCIAL),
-				"a burnt front with a door column is drawn with its burnt door, once (%d)" % door_drawn)
-		windows += burnt_windows
-		shops += drawn.count(Building.STOREFRONT_BURNT)
-		doors += door_drawn
-		for texture in drawn:
-			t.check(not intact.has(texture),
-					"a burnt %s front draws nothing intact (%s)"
-					% [GameEnums.BlockPurpose.keys()[building.district()], texture])
-		building.free()
-	t.check(windows > 0 and shops > 0 and doors > 0,
-			"burnt windows, shops and doors were drawn to ask about (%d, %d, %d)"
-			% [windows, shops, doors])
-
-## **A burnt window has the size of the one that burned**: a front is drawn lived in and then burnt, and
-## where its windows were tall each is drawn burnt tall, and where they were not none is. Counted over
-## both, a tall front burnt short would pass.
-func _test_a_tall_window_burns_out_tall(t: TestRunner) -> void:
-	var fronts: Array[RecordingFrontDrawer] = []
-	var buildings: Array[Building] = []
-	for i in 12:
-		var building := Building.new(FrontGrid.new())
-		var front := RecordingFrontDrawer.new()
-		var atlas := AtlasLibrary.new()
-		building.equip(atlas, RoofDrawer.new(atlas), front)
-		building.stand_on(Rect2i(), Vector2(128.0, 128.0), 0, GameEnums.BlockPurpose.RESIDENTIAL, 96.0)
-		building.position = Vector2(9000.0 + i * 173.0, 9100.0 + i * 61.0)
-		t.add_child(building)
-		building.residence().set_resident(true)
-		building.show_condition(Building.Condition.LIVED_IN)
-		buildings.append(building)
-		fronts.append(front)
-	await UI.frames(t, 2)
-	var were_tall: Array[int] = []
-	for i in buildings.size():
-		were_tall.append(fronts[i].pictures().count(Building.WINDOW_TALL_DARK)
-				+ fronts[i].pictures().count(Building.WINDOW_TALL_LIT))
-		buildings[i].show_condition(Building.Condition.BURNT)
-	await UI.frames(t, 2)
-	var tall_fronts := 0
-	for i in buildings.size():
-		var drawn := fronts[i].pictures()
-		var windows := (buildings[i].wall_tiles() - 1) * buildings[i].columns()
-		tall_fronts += int(were_tall[i] > 0)
-		t.check(drawn.count(Building.WINDOW_TALL_BURNT) == were_tall[i]
-				and drawn.count(Building.WINDOW_BURNT) == windows - were_tall[i],
-				"%d tall windows of %d burn out tall (%d) and the others do not (%d)" % [were_tall[i],
-				windows, drawn.count(Building.WINDOW_TALL_BURNT), drawn.count(Building.WINDOW_BURNT)])
-		buildings[i].free()
-	t.check(tall_fronts > 0 and tall_fronts < buildings.size(),
-			"tall fronts and others were burnt (%d of %d tall)" % [tall_fronts, buildings.size()])
-
-func _test_ambient_shuttering_waits_for_the_curve(t: TestRunner) -> void:
-	var any_shuttered_late := false
-	var any_shuttered_early := false
-	var buildings: Array[Building] = []
-	for i in range(0, 24):
+## `count` houses of three floors and five bays in `district`, in the tree, each with rolls of its own. What a burnt
+## one is drawn with is `tests/test_front_grid_readers.gd`'s.
+func _houses(t: TestRunner, count: int, district: GameEnums.BlockPurpose) -> Array[Building]:
+	var houses: Array[Building] = []
+	for i in count:
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(96.0, 96.0), 0, GameEnums.BlockPurpose.COMMERCIAL, 64.0)
+		building.stand_on(Rect2i(i * 11, 0, 10, 9), Vector2(10, 9) * Building.TILE, i, district, 6 * Building.TILE)
 		building.position = Vector2(i * 200.0, i * 137.0)
 		t.add_child(building)
-		building.show_condition(Building.Condition.LIVED_IN)
-		building.show_day(1)
-		buildings.append(building)
+		houses.append(building)
+	return houses
+
+func _test_a_boarded_house_has_nobody_behind_it(t: TestRunner) -> void:
+	for district: GameEnums.BlockPurpose in [GameEnums.BlockPurpose.COMMERCIAL, GameEnums.BlockPurpose.RESIDENTIAL]:
+		for building in _houses(t, 3, district):
+			building.show_condition(Building.Condition.BOARDED)
+			building.show_day(Tuning.RUN_LENGTH_DAYS)
+			await UI.frames(t, 2)
+			var front := FrontReads.look(building)
+			t.check(not front.windows().is_empty() and front.windows().values().all(
+					func(look: String) -> bool: return look in ["boarded", "broken"]),
+					"a boarded house's windows are boards and broken panes (%s)" % [front.windows().values()])
+			t.check(front.shops().is_empty() == (district != GameEnums.BlockPurpose.COMMERCIAL) and front.shops().values().all(
+					func(shop: String) -> bool: return shop.ends_with("_boarded")),
+					"and its shops are boarded up (%s)" % [front.shops().values()])
+			building.free()
+
+## **A burnt window has the size of the one that burned**: a front is drawn lived in and then burnt, and
+## the windows that were tall are the ones drawn burnt tall.
+func _test_a_tall_window_burns_out_tall(t: TestRunner) -> void:
+	var houses := _houses(t, 12, GameEnums.BlockPurpose.RESIDENTIAL)
 	await UI.frames(t, 2)
-	for building in buildings:
-		var front := FrontReads.look(building)
-		for col in building.columns():
-			if Building.STOREFRONT_SHUTTERED_TEXTURES.has(front.ground_floor_at(col)):
-				any_shuttered_early = true
+	var before: Array[Array] = []
+	for building in houses:
+		before.append(_tall_windows(building))
+		building.show_condition(Building.Condition.BURNT)
+	await UI.frames(t, 2)
+	var with_some := 0
+	for i in houses.size():
+		with_some += int(not before[i].is_empty())
+		t.check(_tall_windows(houses[i]) == before[i],
+				"house %d's tall windows burn out tall (%s, %s)" % [i, before[i], _tall_windows(houses[i])])
+		houses[i].free()
+	t.check(with_some > 0 and with_some < houses.size(), "houses with and without tall ones burnt (%d)" % with_some)
+
+static func _tall_windows(building: Building) -> Array:
+	var windows := FrontReads.look(building).windows()
+	var tall := windows.keys().filter(func(cell: Vector2i) -> bool: return windows[cell].begins_with("tall_"))
+	tall.sort()
+	return tall
+
+func _test_ambient_shuttering_waits_for_the_curve(t: TestRunner) -> void:
+	var houses := _houses(t, 24, GameEnums.BlockPurpose.COMMERCIAL)
+	await UI.frames(t, 2)
+	var early := 0
+	var late := 0
+	for building in houses:
+		early += _shut_shops(building)
 		building.show_day(Tuning.RUN_LENGTH_DAYS)
 	await UI.frames(t, 2)
-	for building in buildings:
-		var front := FrontReads.look(building)
-		for col in building.columns():
-			if Building.STOREFRONT_SHUTTERED_TEXTURES.has(front.ground_floor_at(col)):
-				any_shuttered_late = true
+	for building in houses:
+		late += _shut_shops(building)
 		building.free()
-	t.check(not any_shuttered_early, "a lived-in block shows no shuttered storefront on day 1")
-	t.check(any_shuttered_late,
-			"by the last day some lived-in commercial storefronts have shuttered ahead of any block turning")
+	t.check(early == 0, "a lived-in block shows no shut shop on day 1 (%d)" % early)
+	t.check(late > 0, "by the last day some shops have shut ahead of any block turning (%d)" % late)
 
-func _test_storefront_variants_use_seeded_bags(t: TestRunner) -> void:
-	var sampled: Array[Building] = []
-	var first_orders := {}
-	var bag_width := Building.STOREFRONT_TEXTURES.size()
-	for i in 16:
-		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(512.0, 96.0), 0, GameEnums.BlockPurpose.COMMERCIAL, 64.0)
-		building.position = Vector2(7000.0 + i * 137.0, 7100.0 + i * 89.0)
-		t.add_child(building)
-		sampled.append(building)
-	var same_seed := FrontReads.new_building()
-	same_seed.stand_on(Rect2i(), Vector2(512.0, 96.0), 0, GameEnums.BlockPurpose.COMMERCIAL, 64.0)
-	same_seed.position = sampled[0].position
-	t.add_child(same_seed)
-	var odd := FrontReads.new_building()
-	odd.stand_on(Rect2i(), Vector2(160.0, 96.0), 0, GameEnums.BlockPurpose.COMMERCIAL, 64.0)
-	t.add_child(odd)
-	var shallow := FrontReads.new_building()
-	shallow.stand_on(Rect2i(), Vector2(160.0, 32.0), 0, GameEnums.BlockPurpose.COMMERCIAL, 32.0)
-	t.add_child(shallow)
+static func _shut_shops(building: Building) -> int:
+	return FrontReads.look(building).shops().values().filter(
+			func(shop: String) -> bool: return shop.ends_with("_shut")).size()
+
+## What the shops of `building` sell, by their first bay.
+static func _goods_of(building: Building) -> Dictionary[int, String]:
+	var goods: Dictionary[int, String] = {}
+	var shops := FrontReads.look(building).shops()
+	for first in shops:
+		goods[first] = shops[first].get_slice("_", 1)
+	return goods
+
+func _test_shops_beside_each_other_differ_and_stay_what_they_are(t: TestRunner) -> void:
+	var houses := _houses(t, 16, GameEnums.BlockPurpose.COMMERCIAL)
 	await UI.frames(t, 2)
-	for building in sampled:
-		var variants := _variants(FrontReads.look(building))
-		for storefront_index in variants.size():
-			if storefront_index > 0:
-				t.check(variants[storefront_index] != variants[storefront_index - 1],
-						"neighboring storefronts use different variants")
-			if storefront_index % bag_width != 0 \
-					or storefront_index + bag_width > variants.size():
-				continue
-			var bag := variants.slice(storefront_index, storefront_index + bag_width)
-			var unique_bag := {}
-			for storefront_variant: int in bag:
-				unique_bag[storefront_variant] = true
-			t.check(unique_bag.size() == bag_width,
-					"each complete storefront bag uses every available variant once")
-		var order_key := ""
-		for storefront_variant: int in variants.slice(0, bag_width):
-			order_key += "%d," % storefront_variant
-		first_orders[order_key] = true
-	t.check(first_orders.size() > 1,
-			"different building seeds produce more than one storefront bag order")
-
-	t.check(_variants(FrontReads.look(sampled[0])) == _variants(FrontReads.look(same_seed)),
-			"a storefront variant bag is reproducible from the building seed")
-	var variants_before_state_changes := _variants(FrontReads.look(sampled[0])).duplicate()
-	sampled[0].draw_as(sampled[0].district(), sampled[0].look_variant(), 96.0)
-	sampled[0].draw_as(sampled[0].district(), sampled[0].look_variant(), 64.0)
-	sampled[0].show_day(Tuning.RUN_LENGTH_DAYS)
-	sampled[0].show_condition(Building.Condition.BOARDED)
+	var before: Array[Dictionary] = []
+	var sold := {}
+	for building in houses:
+		var goods := _goods_of(building)
+		before.append(goods)
+		for first in goods:
+			sold[goods[first]] = true
+		t.check(goods.size() == 2 and goods[0] != goods[2], "two shops beside each other sell different things (%s)" % [goods])
+		building.show_day(Tuning.RUN_LENGTH_DAYS)
+		building.show_condition(Building.Condition.BOARDED)
 	await UI.frames(t, 2)
-	t.check(_variants(FrontReads.look(sampled[0])) == variants_before_state_changes,
-			"day and condition changes preserve storefront variants")
-
-	t.check(_variants(FrontReads.look(odd)).size() == 2,
-			"an odd-width facade leaves its final wall column without a storefront")
-	t.check(_variants(FrontReads.look(shallow)).is_empty(),
-			"a one-row commercial facade keeps its ordinary wall base")
-	t.check(FrontReads.look(shallow).ground_floor_at(0) == Building.WALL_BASE,
-			"a one-row commercial facade draws its ordinary wall base")
-	for building in sampled:
-		building.free()
-	same_seed.free()
-	odd.free()
-	shallow.free()
-
-## The storefront variant behind each drawn storefront of the front `front` reads, left to right: the
-## index of the picture the ground floor shows in the first column of each storefront pair, in
-## whichever of the plain, awning or shuttered sets it comes from.
-func _variants(front: FrontReads) -> Array[int]:
-	var found: Array[int] = []
-	for col in range(0, front.building.columns(), 2):
-		var texture: StringName = front.ground_floor_at(col)
-		for set: Array in [Building.STOREFRONT_TEXTURES, Building.STOREFRONT_AWNING_TEXTURES,
-				Building.STOREFRONT_SHUTTERED_TEXTURES]:
-			if set.has(texture):
-				found.append(set.find(texture))
-				break
-	return found
+	for i in houses.size():
+		t.check(_goods_of(houses[i]) == before[i], "house %d's shops stay what they are when it is boarded up" % i)
+		houses[i].free()
+	t.check(sold.size() == CityKit.Goods.size(), "and every kind of shop is somewhere (%s)" % [sold.keys()])

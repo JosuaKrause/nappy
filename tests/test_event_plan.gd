@@ -36,7 +36,7 @@ func _door(id: String) -> EventPlan:
 	return body
 
 func _test_a_door_body_is_never_against_the_line(t: TestRunner) -> void:
-	for id: String in ["checkpoint_hut", "checkpoint_gate", "checkpoint_post"]:
+	for id: String in ["checkpoint_hut", "checkpoint_gate"]:
 		var door := _door(id)
 		t.check(door.is_door(), "a %s the region planner stands at a door is a door" % id)
 		t.check(not door.counts_against_the_line(),
@@ -49,7 +49,7 @@ func _test_a_door_body_is_never_against_the_line(t: TestRunner) -> void:
 			"a row not yet placed stands nowhere, so it counts against nothing")
 
 func _test_a_door_body_never_blocks_the_way(t: TestRunner) -> void:
-	for id: String in ["checkpoint_hut", "checkpoint_gate", "checkpoint_post"]:
+	for id: String in ["checkpoint_hut", "checkpoint_gate"]:
 		t.check(not _door(id).obstructs(),
 				"a %s stood at a door is a crossing she walks through, not a block" % id)
 	t.check(_sealed("roadblock").obstructs(), "while the region wall's own body blocks the way")
@@ -175,11 +175,10 @@ func _test_which_plans_are_fixed_parts(t: TestRunner) -> void:
 ## **A walker the crowd holds at a door is held at the gatehouse on its own sidewalk, like her, and
 ## never on the road** (PLAYTEST-58; `docs/MECHANICS.md`, "The crowd is held at the same
 ## gatehouses"): `Crowd` builds a walker's door hold at each door body that `detains_her()`, so of a
-## door's bodies the hut on each sidewalk and the alley door's post hold a walker, and the boom over
+## door's bodies the hut on each sidewalk holds a walker, and the boom over
 ## the road holds nobody, since what stops at it is the cars.
 func _test_a_walker_is_held_at_the_hut_and_never_at_the_boom(t: TestRunner) -> void:
-	t.check(_door("checkpoint_hut").detains_her() and _door("checkpoint_post").detains_her(),
-			"a door's hut and an alley door's post hold a walker")
+	t.check(_door("checkpoint_hut").detains_her(), "a door's hut holds a walker")
 	t.check(not _door("checkpoint_gate").detains_her(), "the boom over the road holds nobody")
 
 ## **Whether its field reaches a point** (`field_reaches()`) is its live event's answer while it is
@@ -371,6 +370,9 @@ func _test_the_box_round_what_it_measures_from(t: TestRunner) -> void:
 	var still := EventPlan.new(def, Vector2(320, 480))
 	t.check(still.bounds() == Rect2(still.body_at(), Vector2.ZERO),
 			"a plan standing still is boxed at the place it stands")
+	var van := EventPlan.new(Shipped.rows().by_id("moving_van"), Vector2(320, 480))
+	t.check(van.bounds() == van.body_ground().box().expand(van.body_at()) and van.bounds().has_area(),
+			"one with a body is boxed round the ground it covers: %s" % van.bounds())
 	var route := PackedVector2Array([Vector2(100, 400), Vector2(100, 160), Vector2(260, 160)])
 	var going := EventPlan.new(def, route[0], route)
 	t.check(going.bounds() == Rect2(Vector2(100, 160), Vector2(160, 240)),

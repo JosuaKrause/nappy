@@ -236,8 +236,7 @@ func _applies(row: EventDef, drive: String) -> bool:
 		"boom":
 			return row.picture() == EventDef.Look.CHECKPOINT_GATE
 		"hand":
-			return row.picture() == EventDef.Look.CHECKPOINT_HUT \
-					or row.picture() == EventDef.Look.CHECKPOINT_POST
+			return row.picture() == EventDef.Look.CHECKPOINT_HUT
 		"points":
 			return row.picture() == EventDef.Look.PROTEST
 	return true

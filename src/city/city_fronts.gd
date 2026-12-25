@@ -14,6 +14,9 @@ extends RefCounted
 ## door, so every question answers as a city with no fronts would, and a test hands a fake of its
 ## own (`tests/fake_city_fronts.gd`) where it needs to see what was asked.
 
+## How wide and how deep the ground before a way in is, in px: a door with its steps.
+const _DOORWAY := Vector2(48.0, 24.0)
+
 ## Every building the city built, fixed for the run: the city's own list, not a copy.
 var _buildings: Array[Building] = []
 ## Her street door, or null where an authored scene shows no home.
@@ -92,6 +95,23 @@ func facade_behind(sidewalk: Vector2) -> BuildingFacade:
 	var building := _building_behind(sidewalk)
 	return building.facade() if building != null else null
 
+## The windows a dumpster's chute can hang from, over every front of the city (`Building.windows_to_hang_from()`).
+func upper_windows() -> UpperWindows:
+	var found := UpperWindows.new()
+	for building in _buildings:
+		for x in building.windows_to_hang_from():
+			found.add(Vector2(x, building.position.y))
+	return found
+
+## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put
+## down for looks stands on (`TakenGround`).
+func doorways() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for building in _buildings:
+		for x in building.ways_in():
+			found.append(Rect2(x - _DOORWAY.x * 0.5, building.position.y, _DOORWAY.x, _DOORWAY.y))
+	return found
+
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:
 	if _map == null:
@@ -122,7 +142,7 @@ func present_block(block: Vector2i, state: CityState) -> void:
 ## door notch actually stands in front of (`_home_door_building()`). Her own floor, the one the escape
 ## begins on, down the hall from her own door. Idempotent, so
 ## `ResistanceHappenings.start_day()` calling it every day from day 11 on costs nothing once it is
-## set. That building's height is fixed rather than rolled (`City.HOME_BUILDING_WALL_ROWS`).
+## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`).
 func board_neighbor_window() -> void:
 	var building := _home_door_building()
 	if not building or building.neighbor_window_bay() >= 0:
@@ -157,3 +177,11 @@ func _home_door_building() -> Building:
 func seal_home_door() -> void:
 	if _home_door:
 		_home_door.picture = City.SEALED_DOOR_TEXTURE
+
+## Puts every light in the city's houses out, or back on: the windows, doors and shops of each building and her
+## own street door, which is a sprite of its own.
+func switch_power(on: bool) -> void:
+	for building in _buildings:
+		building.switch_power(on)
+	if _home_door:
+		_home_door.switch_power(on)

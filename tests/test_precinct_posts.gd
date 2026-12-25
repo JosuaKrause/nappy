@@ -17,25 +17,27 @@ func run(t: TestRunner) -> void:
 	_test_every_gap_is_narrower_than_her_body(t)
 	_test_nothing_walks_through_the_row_but_her_own_body(t)
 
-## The rows of one map, as lists of cross-axis centres, plus the axis they run along.
+## The rows of one map, as lists of cross-axis centres, plus the axis they run along. Read off the
+## posts alone, which the map lists row by row: a post further from the last than a post's spacing
+## begins the next row. A precinct that ends at another's street has its last row of posts in that
+## street too, so the street a post stands in does not say which precinct's row it is of.
 func _rows(map: CityMap) -> Array:
-	var rows := {}
 	var out: Array = []
-	var posts := map.post_positions()
-	for span in map.precinct_stretches():
-		var vertical := span.x == 1
+	var last := Vector2.INF
+	for at in map.post_positions():
+		if last == Vector2.INF or at.distance_to(last) > CityMap.BOLLARD_SPACING * 1.5:
+			out.append([] as Array[Vector2])
+		var row: Array[Vector2] = out.back()
+		row.append(at)
+		last = at
+	var rows: Array = []
+	for posts: Array[Vector2] in out:
+		var vertical := posts.size() < 2 or is_equal_approx(posts[0].y, posts[1].y)
+		var across: Array[float] = []
 		for at in posts:
-			var tile := map.world_to_tile(at)
-			if Lattices.game().streets(vertical).index_at(tile.x if vertical else tile.y) != span.y:
-				continue
-			var along: float = at.y if vertical else at.x
-			var key := "%d:%d:%d" % [span.y, int(vertical), int(along)]
-			if not rows.has(key):
-				rows[key] = {"vertical": vertical, "along": along, "across": [] as Array[float]}
-				out.append(rows[key])
-			var across: Array[float] = rows[key]["across"]
 			across.append(at.x if vertical else at.y)
-	return out
+		rows.append({"vertical": vertical, "along": posts[0].y if vertical else posts[0].x, "across": across})
+	return rows
 
 ## Every gap between two posts of a row is narrower than her body, on every map.
 func _test_every_gap_is_narrower_than_her_body(t: TestRunner) -> void:
@@ -45,7 +47,10 @@ func _test_every_gap_is_narrower_than_her_body(t: TestRunner) -> void:
 	var widest := 0.0
 	for i in 6:
 		var map := MapCache.of(1000 + i * 7919)
-		for row: Dictionary in _rows(map):
+		var rows := _rows(map)
+		t.check(rows.size() == map.precinct_stretches().size() * 2, "each precinct has a row at either end (%d rows)"
+				% rows.size())
+		for row: Dictionary in rows:
 			var across: Array = row.across
 			across.sort()
 			t.check(across.size() >= 2, "a row has at least two posts")

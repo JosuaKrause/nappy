@@ -61,7 +61,7 @@ const TITLE_PASS_ASLEEP := "The pass — asleep"
 const ID_WIDTH := 20
 
 ## The lattice every row is placed on and the far sidewalk is measured from.
-var _lattice := StreetLattice.of_the_game()
+var _lattice := StreetLattice.new(CitySizes.of_the_game())
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -364,8 +364,8 @@ func _header_text() -> String:
 			"(`EventDef.emission_at()`, which is what `contribution_at()` charges) averaged over " +
 			"the row's own pulse, times the sleeping sensitivity where the baby is asleep, less " +
 			"the walking decay. A pure query on the row's own data — no instance, no notice or " +
-			"chase state — so every included row gets a real number here, pursuers and the three " +
-			"detainers (`chatting_mother`, `checkpoint_hut`, `checkpoint_post`) included, the same " +
+			"chase state — so every included row gets a real number here, pursuers and the two " +
+			"detainers (`chatting_mother`, `checkpoint_hut`) included, the same " +
 			"way `walk_through_cost()` already prices them: a detainer's real cost is " +
 			"`Tuning.CHAT_EXCITEMENT` over the hold rather than this field, so its figures here are " +
 			"notional, exactly as `docs/EVENTS.md` already says of its own column.")

@@ -35,10 +35,10 @@ var _maps: Array[CityMap] = []
 
 ## The maps `first` to `first + count - 1` of the sweep, each generated from the seed it has in the
 ## whole sweep (`BASE_SEED + index * 13`), so a part sees the cities the one suite saw.
-func prepare(first: int, count: int, archways: int = CityGenerator.COURTYARD_ARCHWAYS) -> void:
+func prepare(first: int, count: int, archways: int = Lattices.game().sizes().archways()) -> void:
 	for i in range(first, first + count):
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game(),
-				CityGenerator.MIN_BUILDING_ROWS, archways))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13,
+				Lattices.housed(Lattices.game(), Lattices.game().sizes().house_rows(), archways)))
 
 
 ## The whole point. Every seed, every day, after the planner has taken what it wants.
@@ -238,7 +238,7 @@ func case_a_crane_stands_only_where_its_tower_fits(t: TestRunner) -> void:
 						"%s stands on an east-west street with building lots behind it" % label)
 				var drawn := ClosureMarker.tower_rect(closure.kind())
 				drawn.position += closure.cause_centre(map)
-				var block_top := map.grid().rows().start_of(street.tile_rect().position.y - Lattices.game().block())
+				var block_top := map.grid().rows().start_of(street.tile_rect().position.y - Lattices.across().block())
 				t.check(drawn.position.y >= block_top,
 						"%s's tower tops out inside the block north of its street (%.0f, the block %.0f)"
 						% [label, drawn.position.y, block_top])

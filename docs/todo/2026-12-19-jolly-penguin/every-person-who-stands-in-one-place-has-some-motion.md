@@ -4,7 +4,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 ## Who stands still today
 
-"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 24 kinds: **3 move while they stand, 21 do not.** The numbers are the ones the steps below use; 1 to 3, the people of the parks, move (`tools/decisions.sh jolly-penguin`).
+"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 21 kinds: **3 move while they stand, 18 do not.** The numbers are the ones the steps below use. 1 to 3, the people of the parks, and 26, whoever of the crowd stands, move (`tools/decisions.sh jolly-penguin`) and are not in it, and neither is 25, the worker at the repair van of each of its three crews (the records silver-alpaca and quiet-bunny-quiet-penguin).
 
 | # | Who | Drawn by, from what | What moves today | |
 |---|---|---|---|---|
@@ -22,18 +22,15 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 15 | Protesters | `RankLook`, `protester_*`, `protester_point_*` | nothing; parked, so the first picture, or a pointing pose when a task's objective exists | none |
 | 16 | The two gunmen of the firefight | `RankLook`, `gunman_*`, one picture | the bodies nothing; the muzzle flash is two circles sized in code, redrawn every frame | none for the bodies |
 | 17 | The guard of the checkpoint hut | `CheckpointLook`, `art/illustrated/guard/stand_*.png` and `alert_*.png` | nothing; `alert` (his raised hand) replaces `stand` while he warns | none |
-| 18 | The guard at the checkpoint post | the same | nothing | none |
 | 19 | The guards posted at a roadblock | `RoadblockLook`, `guard/stand_*.png` | nothing while posted | none |
 | 20 | The robber waiting in his alley (`alley_robbery`, and the task's and the mark's guards) | `PursuerPose`, `robber/stand_*.png`, `alert_*.png` | nothing | none |
 | 21 | The charging dog while it waits | `charging_dog_resting_*`, then `charging_dog_alert_*` | nothing | none |
 | 22 | Squirrels sitting up | `FlockLook`, `squirrel_sitting_*`, one picture a view | nothing until they bound off | none |
 | 23 | The cat crouched before it dashes | `cat_crouched_*` | nothing | none |
 | 24 | The food cart's vendor | baked into `food_cart.svg` and `food_cart_end.svg` | nothing | none |
-| 25 | The sewer, cable and power crew in the manhole | baked into `repair_van_*.svg` | nothing | none |
-| 26 | A crowd walker standing still (waiting at a light, held at a hut or a door) | `WalkerLook`, `crowd-walkers/walker_*_stand.png`, one picture a view, shared by both walks | nothing: below `IDLE_SPEED` the standing picture | none |
 | 27 | A cordon officer standing (day 12) | `CordonOfficer`, `policeman/stand_*.png` | the standing picture; how long one stands in play was not traced | none |
 
-**Not a person or an animal, so not in the count:** the swing (`Prop`, `art/props/swing_frame.svg`: the frame only, nobody sits on it and it does not swing); a rider would be a figure to add and the player's words are about the ones that exist.
+**Not a person or an animal, so not in the count:** a playground's swings (`Playground`: nobody sits on them and they do not swing); a rider would be a figure to add and the player's words are about the ones that exist.
 
 **Not drawn at all today, so nothing to move:** people in windows (no front draws a figure), the market stall's vendor, the ice cream truck's seller, a crane's or a road crew's workers, the soldiers of the military convoy and the night raid (their trucks are drawn, the men appear only as the pursuers they let out), the father at the home door (the door scene draws the door and not a person), and the people at the resistance's contact points (a chalk mark is drawn, no person). Each is a figure someone could add; the player's words are about the ones that exist, so none is proposed here.
 
@@ -55,7 +52,7 @@ Three tools exist, each with a precedent in the game:
 - **for a seated figure**: the three poses of the sitter of #2407 (back on the rest, leaning forward with forearms on thighs, legs crossed) already exist for four sides, so a slow change between them is a motion at no new art; a blink and a head turn are added to them (`docs/evidence/dappled-gecko-bench-from-the-side-2026-12-19/`; its limits: stills, one face and hair for everybody, nobody beside anybody);
 - **for an animal**: the breath (a flank), the head turn and, for a dog, an ear or the tail; the cat's crouch and the dog's rest and alert pictures are meanings (below) and keep theirs.
 
-The standing walker of the crowd has no such pictures today: the modelled pedestrian has two walks and one standing picture a view. The pose set above is what the next modelled pedestrian is rendered with.
+The crowd's standing walker has the breath, the head turn and the weight shift of this set; it has no blink, since the modelled pedestrian wears dark glasses, and no weight shift from the side, where none shows.
 
 ## What it must not do
 
@@ -78,10 +75,10 @@ So the design counts redraws. Measured on a desktop computer, a view with 18 of 
 
 First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
-1. **Crowd walkers standing** (26) and **the accident's onlookers** (4), who stand on the seal the player meets from day 6: the most numerous standing figures, at every light and queue. A standing picture with a weight shift and a blink; the most expensive in redraws, so it is measured as the parks' people were.
-2. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
+1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, those who wait at a red light included. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
+2. **The guards** (17, 19, 20): at huts and roadblocks, and the robber in his alley, with the rule above: a breath only, and nothing that reads as the raised hand.
 3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
-4. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
+4. **The one that stands baked into a picture** (24): the food cart's vendor, which needs the picture split and so a new render.
 5. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
 6. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
 7. **The four people of the parks walk out as themselves: walks rendered from their models.** On day 12 a grown-up who gets up leaves as the crowd's walker, in their own coat but with the walker's dark hair, so a gray-haired person turns dark-haired in her view; the children leave as themselves. It needs a walk of each of the four, eight frames and a stand from the five views the crowd's walker is drawn in (or the eight, unmirrored), rendered from the modelled pedestrian as their poses at rest are: the coat can be one for all four, tinted by the game, and the hands, legs and head are each person's own. `ParkLeaver` (`src/resistance/park_leaver.gd`) then draws them as it draws a child on foot. The walker's long shadows can serve if the bodies stay the walker's. What the pictures add to the crowd's page is measured first, since it is held for the whole run.

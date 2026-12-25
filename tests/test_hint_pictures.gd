@@ -4,6 +4,8 @@ extends RefCounted
 ## with none answers its fixed picture's layers where the street, or for the crosswalk its own
 ## glyph, takes them from, and a hint with neither answers null.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
+
 ## A watcher's subject when it has no single thing in front of her: no parts.
 var _no_subject := ThoughtPicture.new()
 const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
@@ -26,23 +28,23 @@ func _pictures(atlas: AtlasLibrary) -> HintPictures:
 	return HintPictures.new(atlas)
 
 func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var lorry := EventPictures.silhouette_of(EventDef.Look.LORRY)
-	t.check(lorry.size() == 2, "a lorry's silhouette is its body and its wheels (%s)" % [lorry])
-	var body := atlas.region(lorry[0])
-	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(lorry, body.get_size()))
+	var truck := EventPictures.silhouette_of(EventDef.Look.ARMY_TRUCK)
+	t.check(truck.size() == 2, "an army truck's silhouette is its body and its wheels (%s)" % [truck])
+	var body := atlas.region(truck[0])
+	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(truck, body.get_size()))
 	t.check(picture != null and picture.layer_count() == 2 and picture.size() == body.get_size(),
 			"the picture is the body's size, one layer for each of the silhouette's")
-	t.check(picture.texture(0) == body and picture.texture(1) == atlas.region(lorry[1]),
+	t.check(picture.texture(0) == body and picture.texture(1) == atlas.region(truck[1]),
 			"back to front, the body then its wheels")
 	t.check(picture.rect(0) == Rect2(Vector2.ZERO, body.get_size()) and picture.rect(1) == picture.rect(0),
 			"on one canvas, as the badge lays them")
-	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(lorry, body.get_size()))
+	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(truck, body.get_size()))
 	t.check(over_a_fixed.layer_count() == 2, "a subject wins over the hint's own picture")
 
 ## **A subject's parts are laid where it places them**, each the region the atlas draws at the rectangle the
 ## subject gives it, and the picture is the subject's size: a pack side by side stays side by side in the cloud.
 func _test_a_subjects_parts_are_laid_where_it_places_them(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var pair: Array[StringName] = [&"events/skip", &"events/dog"]
+	var pair: Array[StringName] = [&"events/food_cart", &"events/dog"]
 	var subject := ThoughtPicture.new()
 	for name in pair:
 		subject.beside(name, atlas.region(name).get_size())
@@ -161,7 +163,7 @@ func _test_the_chalk_mark_stands_alone_in_the_outlines_ink(t: TestRunner, atlas:
 				"and lies over the whole region, so the picture cuts its empty border (%s)" % [picture.rect(i)])
 	t.check(picture.size() == shown.size, "the picture is the part shown (%s)" % [picture.size()])
 	var page := atlas.page_image(ContactPoint.ATLAS_GROUP)
-	var drawn := Rect2(page.get_region(AtlasTable.baked().region_rect(ContactPoint.MARK)).get_used_rect())
+	var drawn := Rect2(BakedRegions.picture(page, ContactPoint.MARK).get_used_rect())
 	t.check(drawn.has_area() and shown.encloses(drawn) and drawn.grow(2.0).encloses(shown),
 			"which holds the whole drawing and little more (shown %s, drawn %s)" % [shown, drawn])
 

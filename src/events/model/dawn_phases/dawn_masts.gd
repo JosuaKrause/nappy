@@ -24,9 +24,14 @@ extends DawnPhase
 ## day-independent as the sites themselves, and it is `MastSites`' own count that shows how few
 ## sites it actually costs. `DawnContext.doors()` is only today's *open* doors, narrower than
 ## every boundary segment could ever be, so this second check is a safety net for whatever the
-## siting-time exclusion cannot see (an alley door among them) rather than the rule's main work
+## siting-time exclusion cannot see rather than the rule's main work
 ## — see `DoorClearanceRule.clear_of_the_doors()`, the same guarantee
 ## `tests/test_checkpoints.gd` holds for every row.
+##
+## **And a day a parked vehicle stands on its ground.** A seal's van is put down before the masts are
+## and is longer than the tile it is put on, so the mast, which is second, asks the two grounds
+## (`EventPlan.shares_ground_with()`, the question every rule asks of a pair) and gives way for the
+## day. `tests/test_dawn_masts.gd` holds it.
 ##
 ## On `CURFEW_ANNOUNCE_DAY` every standing site also gets a `curfew_announce` plan alongside its
 ## ordinary `loudspeaker` one — see that row's own doc for why a second, invisible plan is what
@@ -40,8 +45,8 @@ extends DawnPhase
 ##
 ## **So does a mast queued for day 11's task** (`EventManager.queue_a_mast()`): a
 ## `SILENCED_MAST` scar no site's foot is within a tile of is that mast, and it is planned again
-## at its own foot, silenced, under `added_mast_id()`, on every later day whose holds, closures
-## and doors leave the tile alone — the same refusals a site is planned under. One that was
+## at its own foot, silenced, under `added_mast_id()`, on every later day whose holds, closures,
+## doors and parked vehicles leave the tile alone — the same refusals a site is planned under. One that was
 ## never silenced left no scar and is not planned again (*"Only if silenced"*).
 ##
 ## Each plan is recorded on the location holding it (`DawnContext.hold_fixed_part()`), so the
@@ -74,6 +79,8 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 	var planned: Array[EventPlan] = []
 	if day < Tuning.MAST_FIRST_DAY:
 		return planned
+	var before := context.events().standing()
+	before.append_array(context.events().placements())
 	var loudspeaker := context.rows().heated(context.rows().mast(), heat)
 	var curfew := context.rows().heated(context.rows().by_id("curfew_announce"), heat) \
 			if day == CURFEW_ANNOUNCE_DAY else null
@@ -96,7 +103,8 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 		var added := EventPlan.new(loudspeaker, foot)
 		added.stand_as_a_mast(added_mast_id(foot))
 		added.silence()
-		planned.append(added)
+		if not _stands_in_a_vehicle(added, before):
+			planned.append(added)
 	for site in sites:
 		var tile := map.world_to_tile(site.foot())
 		if map.is_closed(tile) or map.is_held_at(tile) or map.is_on_home_block(tile):
@@ -107,6 +115,8 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 		var quiet := _was_silenced(site.foot(), day, scars)
 		var mast := EventPlan.new(loudspeaker, site.foot())
 		mast.stand_as_a_mast(site.id())
+		if _stands_in_a_vehicle(mast, before):
+			continue
 		if quiet:
 			mast.silence()
 		planned.append(mast)
@@ -117,6 +127,13 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 				announcement.silence()
 			planned.append(announcement)
 	return planned
+
+## Whether `mast` would stand in a parked vehicle of `before`, the bodies planned ahead of the masts.
+static func _stands_in_a_vehicle(mast: EventPlan, before: Array[EventPlan]) -> bool:
+	for other in before:
+		if other.is_placed() and mast.shares_ground_with(other):
+			return true
+	return false
 
 ## The id of a mast queued for day 11's task at `foot` (`EventManager.queue_a_mast()`), the same
 ## every day it is planned again from its scar, and never a `MastSites` site's own id.

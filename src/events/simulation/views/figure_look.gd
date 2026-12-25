@@ -1,10 +1,10 @@
 class_name FigureLook
 extends EventLook
 ## A row drawn as one figure: the people and animals who walk, stand or sit by themselves (the
-## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the leaf blower, the
+## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the
 ## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
-## after him, and the single pictures that stand on a spot (a skip, a food cart, a vent's steam, a
+## after him, and the single pictures that stand on a spot (a food cart, a vent's steam, a
 ## crater, a loudspeaker mast).
 
 ## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
@@ -15,6 +15,17 @@ extends EventLook
 ## `tests/test_event_views.gd` holds.
 const PACK_SLOTS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(-13.0, 10.0), Vector2(-21.0, -9.0),
 		Vector2(-31.0, 4.0), Vector2(-40.0, -12.0)]
+## **Who runs behind the first figure of a row drawn as `look`**, where `PACK_SLOTS` puts a child: the
+## other children, the policeman `trails` px behind the robber, nobody for any other.
+static func followers(look: EventDef.Look, trails: float) -> Array[Vector2]:
+	var behind: Array[Vector2] = []
+	if look == EventDef.Look.SCHOOLCHILDREN:
+		for i in range(1, PACK_SLOTS.size()):
+			behind.append(PACK_SLOTS[i])
+	elif look == EventDef.Look.STREET_CHASE:
+		behind.append(Vector2(-trails, 0.0))
+	return behind
+
 ## How far either side of a child, along the ground behind the leader, the way it runs is read,
 ## in px: a child is laid across that chord, so the pack takes a corner over this much ground either
 ## side of the corner rather than at its point, and a child on a half turn closes in onto the line
@@ -45,6 +56,9 @@ var _trail: EventTrail
 var _robber := ModelledFigure.robber()
 var _policeman := ModelledFigure.policeman()
 
+## The man who walks up and down shouting.
+var _shouter := ModelledFigure.shouter()
+
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
 ## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
@@ -61,8 +75,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.MOUSE_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.MOUSE_BY_VIEW_B)
 		EventDef.Look.YELLER:
-			_draw_eight_view(EventPictures.YELLER_BY_VIEW, event.facing_now(), canvas, false,
-					EventPictures.YELLER_BY_VIEW_B)
+			_draw_shouter(canvas)
 		EventDef.Look.NEIGHBOR:
 			_draw_eight_view(EventPictures.NEIGHBOR_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.NEIGHBOR_BY_VIEW_B)
@@ -76,9 +89,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_schoolchildren(canvas)
 		EventDef.Look.STREET_CHASE:
 			_draw_street_chase(canvas)
-		EventDef.Look.LEAF_BLOWER:
-			_draw_eight_view(EventPictures.LEAF_BLOWER_BY_VIEW, event.facing_now(), canvas, false,
-					EventPictures.LEAF_BLOWER_BY_VIEW_B)
 		EventDef.Look.CYCLIST:
 			var rider := _rider_pictures()
 			_draw_eight_view(rider[0], event.facing_now(), canvas, false, rider[1])
@@ -102,8 +112,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			# branch `reversing_lorry` has above. The other four views exist so the family is
 			# whole if anything ever does turn one.
 			_draw_eight_view(EventPictures.POSTER_CREW_SQUARE_BY_VIEW, event.facing_now(), canvas)
-		EventDef.Look.SKIP:
-			_draw_simple(EventPictures.SKIP, canvas)
 		EventDef.Look.FOOD_CART:
 			_draw_simple(_food_cart_picture(), canvas)
 		EventDef.Look.IMPACT_CRATER:
@@ -133,12 +141,12 @@ func _rider_pictures() -> Array[Dictionary]:
 
 ## The charging dog's two frames for this stage, `[by_view, by_view_b]`, `by_view_b` empty for a
 ## still pose: sitting while it waits (`is_waiting()`), its alert while it stands for its notice
-## (`is_standing_for_its_notice()`), and the gallop otherwise — the charge, the day-3 dog's
+## (`is_standing_for_its_notice()`) or stares at her over something shut (`is_facing_her_shut_off()`), and the gallop otherwise — the charge, the day-3 dog's
 ## approach, and the trot away when it gives up. The one place the choice is read.
 func _charging_dog_pictures() -> Array[Dictionary]:
 	if event.is_waiting():
 		return [EventPictures.CHARGING_DOG_RESTING_BY_VIEW, {}]
-	if event.is_standing_for_its_notice():
+	if event.is_standing_for_its_notice() or event.is_facing_her_shut_off():
 		return [EventPictures.CHARGING_DOG_ALERT_BY_VIEW, {}]
 	return [EventPictures.CHARGING_DOG_BY_VIEW, EventPictures.CHARGING_DOG_BY_VIEW_B]
 
@@ -169,17 +177,16 @@ func _draw_loose_dog(canvas: CanvasItem) -> void:
 ## way it is running there**, so a child still coming up to a corner faces the way the leader went
 ## only once it has turned it. **Everything is a function of the ground covered**
 ## (`EventTrail.ground_covered()`), so a pack that has stopped is still, and the same ground draws the
-## same pictures at the same places. **The halo traces the leader alone**, where the field it is
-## charging for stands.
+## same pictures at the same places. **The halo goes round every child**, since the pack is one thing
+## to her *(inbox #2737: "why is there only one kid with halo btw?")*: the rim's canvas is drawn as the
+## event's own is, each child where it stands (the shadows are refused there, `_draw_shadow()`), and
+## children who overlap share one outline, the rim lying behind them all.
 func _draw_schoolchildren(canvas: CanvasItem) -> void:
 	var view := select_view(event.facing_now())
 	var mirror := is_mirrored()
 	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
 	var ways: Array[Vector2] = []
 	var places := _pack_places(covered, ways)
-	if canvas == event.rim():
-		_drawer.stand(canvas, _pack_picture(0, view, covered), places[0], Vector2.ZERO, mirror)
-		return
 	var order: Array[int] = []
 	for i in places.size():
 		order.append(i)
@@ -278,7 +285,16 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 	if policeman_at.y <= 0.0:
 		draw_the_robber.call()
 
-## **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
+## The man who shouts, in the picture his walk has come to.
+func _draw_shouter(canvas: CanvasItem) -> void:
+	select_view(event.facing_now())
+	var walking := ModelledFigure.Pose.WALKING
+	var ground := _ground_drawn(_shouter, walking)
+	_cast_modelled(canvas, _shouter, walking, _view_sector, ground)
+	_draw_modelled(canvas, _shouter, walking, _view_sector, ground)
+
+## The man who shouts is redrawn in every drawn frame while he walks, where the engine draws him then
+## (`_ground_drawn()`). **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
 ## (`EventPictures.trails_along_its_heading()`, the pack and the chase): each child's weave and frame,
 ## and each of the chase's pair's frames and the policeman's place along the trail, are functions of
 ## the ground covered with a phase of their own, which no bit of the key can name. It settles the
@@ -286,7 +302,9 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 ##
 ## Overrides EventLook._picture_never_settles.
 func _picture_never_settles() -> bool:
-	if EventPictures.trails_along_its_heading(_look.picture()) and event.gait_is_moving():
+	var steps := _look.picture() == EventDef.Look.YELLER \
+			or EventPictures.trails_along_its_heading(_look.picture())
+	if steps and event.gait_is_moving():
 		return true
 	return super()
 

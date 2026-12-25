@@ -36,6 +36,8 @@ var _map: CityMap
 ## Where every tile of the map lies, handed out by the map at `configure()`: the rectangle each tile is drawn
 ## into and the tiles a region and a view cover.
 var _grid: TileGrid
+## What lies on each tile's floor, made by `configure()` for the map it lays.
+var _paving: GroundPaving
 ## Which source each tile is painted from, asked of the city that owns the answer
 ## (`City.scenery_ground_source()`), handed in by `configure()`.
 var _source_of := Callable()
@@ -80,6 +82,7 @@ func configure(map: CityMap, source_of: Callable, composed: TileSet) -> void:
 	_source_of = source_of
 	_tile_set = composed
 	_sheet = GroundSheet.new(composed)
+	_paving = GroundPaving.new(map)
 
 ## Hands the ground what every region's pictures are laid through, before it lays anything.
 func draw_through(through: SceneryDrawer) -> void:
@@ -225,25 +228,8 @@ func _lay(region: SceneryRegion, tile: Vector2i, rect: Rect2, water_cells: Array
 		wall_cells.append(tile)
 	if source >= 0:
 		region.lay(tile, rect, source, GroundLayers.atlas_coords_for(source, _map.city_seed(), tile, _tile_set),
-				_floor_from(tile, source))
-
-## Where the repeats of `source`'s floor start on `tile`: the world's corner, or for a crossing the edge of the road
-## it crosses (`GroundPieces.repeats_from_its_road()`), as the street's section has it, and for paving laid in slabs
-## (`GroundPieces.is_laid_in_slabs()`) the edge its row is laid from: the road's in a street running across, the
-## block's in a block. Along x a street's bands are whole slabs, so the world's corner serves.
-func _floor_from(tile: Vector2i, source: int) -> Vector2:
-	var along := GroundPieces.repeats_from_its_road(source)
-	if along == Vector2i.ZERO:
-		if not GroundPieces.is_laid_in_slabs(source):
-			return Vector2.ZERO
-		var across := _map.lattice().across()
-		var street := across.index_at(tile.y)
-		var from_road := across.start_px(street) + across.px_of(across.road_start())
-		return Vector2(0.0, from_road if across.offset_at(tile.y) >= 0 else across.end_px(street))
-	var section := _map.lattice().up() if along.x != 0 else _map.lattice().across()
-	var coordinate := tile.x if along.x != 0 else tile.y
-	var edge := section.start_px(section.index_at(coordinate)) + section.px_of(section.road_start())
-	return Vector2(edge, 0.0) if along.x != 0 else Vector2(0.0, edge)
+				_paving.floor_from(tile, source))
+		_paving.lay_on(region, tile, rect, source)
 
 ## Stands a water surface for `water_cells` on `region`, if there are any, drawn from the south
 ## water's tile, which starts drawing in the same frame so the surface never shows it empty.

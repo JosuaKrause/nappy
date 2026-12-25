@@ -39,7 +39,7 @@ static func started_run(run_seed: int) -> RunState:
 	run.start_run(run_seed)
 	return run
 
-## The catalogues `rows_on()` has built for lattices other than the game's, by the lattice's sizes (`_sizes_of()`).
+## The catalogues `rows_on()` has built for lattices other than the game's, by the lattice's sizes (`CitySizes.words()`).
 static var _rows_on := {}
 
 ## The catalogue at the shipped charger timing on `lattice`: the shipped one (`Shipped.rows()`) on the game's
@@ -49,19 +49,11 @@ static var _rows_on := {}
 static func rows_on(lattice: StreetLattice = null) -> EventCatalogue:
 	if lattice == null or lattice == Lattices.game():
 		return Shipped.rows()
-	var sizes := _sizes_of(lattice)
+	var sizes := lattice.sizes().words()
 	if not _rows_on.has(sizes):
 		_rows_on[sizes] = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
 	var rows: EventCatalogue = _rows_on[sizes]
 	return rows
-
-## What tells one lattice's streets from another's: its block, and each direction's width in tiles and its
-## sidewalk's and road's px.
-static func _sizes_of(lattice: StreetLattice) -> String:
-	var sizes: Array = [lattice.block()]
-	for street: StreetSection in [lattice.up(), lattice.across()]:
-		sizes.append_array([street.width(), street.sidewalk_px(), street.road_px()])
-	return str(sizes)
 
 ## A builder as a suite configures one before `build()`: handed the game's bus, as `main` hands
 ## it (`main._simulation_builder()`), and nothing else yet, its rows those of `lattice` (`rows_on()`).

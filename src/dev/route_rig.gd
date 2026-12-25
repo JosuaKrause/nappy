@@ -112,14 +112,14 @@ const _RESOLVE_TIMEOUT := 2.0
 ## `is_open()`/`is_obstructed()` pair per waypoint still ahead) to ask for on every frame.
 const _REPLAN_INTERVAL := 0.5
 
-## Below this in one `_REPLAN_INTERVAL` is "not really moving" — a sixth of `Tuning.WALK_SPEED`
-## (92px/s) times the interval, well under what an unobstructed leg covers, so a genuine stall
+## Below this in one `_REPLAN_INTERVAL` is "not really moving" — an eighth of `Tuning.WALK_SPEED`
+## (124px/s) times the interval, well under what an unobstructed leg covers, so a genuine stall
 ## (a crowd she cannot press through, a body she has fetched up against) is caught within a couple
 ## of checks even where every tile involved still answers `is_open()`.
 const _STUCK_DISTANCE := 8.0
 
 ## Further than this in one physics frame is a teleport, not a step — a tile, where walking covers
-## `Tuning.WALK_SPEED` (92px/s) over a sixtieth of a second, about a pixel and a half.
+## `Tuning.WALK_SPEED` (124px/s) over a sixtieth of a second, about two pixels.
 const _TELEPORT_DISTANCE := Tuning.TILE_SIZE * 1.0
 
 var _map: CityMap
@@ -405,10 +405,15 @@ func _follow(delta: float) -> void:
 		_follow(delta)
 		return
 	var direction := offset.normalized()
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 
-## Whether a door is holding her (`Stroller.is_detained()` — a `checkpoint_hut` or `checkpoint_post`
+## Presses what walks her along `direction`, a heading on the screen (`Stroller.press_for()`).
+func _press(direction: Vector2) -> void:
+	var press := _player.press_for(direction)
+	TouchControls.set_axis(&"move_left", &"move_right", press.x)
+	TouchControls.set_axis(&"move_up", &"move_down", press.y)
+
+## Whether a door is holding her (`Stroller.is_detained()` — a `checkpoint_hut`
 ## she walked into, which talks to her for `EventCatalogue.CHECKPOINT_DETAIN_SECONDS` and then sets her down
 ## on its far side), and the re-plan from wherever it set her down once it lets go. **A hold is not
 ## a stall**: she stands still because the door is doing what a door does, so the stall ladder is
@@ -448,7 +453,7 @@ func _held_at_a_door() -> bool:
 const _DOOR_HOLDS_PER_LEG := 2
 
 ## Counts a new hold against the door holding her — the nearest live door body that inspects her,
-## a hut or a post (`EventInstance.detains_her()`) — and gives the leg up once one door has held
+## a hut (`EventInstance.detains_her()`) — and gives the leg up once one door has held
 ## her more than `_DOOR_HOLDS_PER_LEG` times. Answers whether it gave up.
 func _count_the_door() -> bool:
 	var here := _player.global_position
@@ -717,8 +722,7 @@ func _begin_unstick() -> void:
 ## from where the maneuver began, or every direction has had its turn without one working.
 func _unstick(delta: float) -> void:
 	var direction := _unstick_order[_unstick_index]
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 	if _player.global_position.distance_to(_unstick_anchor) >= _UNSTICK_CLEAR_DISTANCE:
 		_end_unstick(true)
 		return
@@ -801,8 +805,7 @@ func _pace() -> void:
 		_settle_forward = not _settle_forward
 		return
 	var direction := offset.normalized()
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 
 func _advance_target() -> void:
 	_target_index += 1
@@ -902,8 +905,7 @@ func _runs_from_the_raised_hand() -> bool:
 	var here := _player.global_position
 	var direction := _heading_away_from(_flees_from.global_position, here,
 			_map.street_runs_along(_map.world_to_tile(here)))
-	TouchControls.set_axis(&"move_left", &"move_right", direction.x)
-	TouchControls.set_axis(&"move_up", &"move_down", direction.y)
+	_press(direction)
 	Input.action_press(&"run")
 	return true
 

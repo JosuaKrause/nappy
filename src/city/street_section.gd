@@ -17,7 +17,7 @@ extends RefCounted
 ## curb, so on a road three tiles wide the middle tile names none.
 ##
 ## **A sidewalk and a road are each so many px wide, and their tiles share that out** (`_share()`): a tile of a
-## street need not be as wide as a block's, which is `Tuning.TILE_SIZE`. Where they lie is the section's own axis
+## street need not be as wide as a block's (`CitySizes.tile()`). Where they lie is the section's own axis
 ## (`TileAxis`: the tiles of one period, repeated along the map), which the lattice joins with the other direction's
 ## into the map's grid (`StreetLattice.grid()`); every width, edge and place in px below is asked of it. **Half a
 ## street's tile is not half of `Tuning.TILE_SIZE`**, so a middle, a curb and a lane's line are asked here too.
@@ -54,22 +54,21 @@ var _every_lane: Array[int] = []
 ## The lane each tile across names, `null` for a tile that names none.
 var _lanes: Array[StreetLane] = []
 
-## Not made by a reader: `StreetLattice` makes its two. Whether these streets run up the screen,
-## then in tiles the block between two of them, one sidewalk and the road, and in px the sidewalk and the
-## road. The lattice refuses a width whose tiles could not be walked on (`refusal_of()`).
-func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int, sidewalk_wide: int,
-		road_wide: int) -> void:
+## Not made by a reader: `StreetLattice` makes its two. Whether these streets run up the screen and how wide
+## they are, then the block between two of them in tiles along the same axis and how big each of those tiles is
+## along it, in px. The lattice refuses a width whose tiles could not be walked on (`refusal_of()`).
+func _init(runs_up: bool, widths: CitySizes.Street, block_tiles: int, block_tile_px: int) -> void:
 	_runs_up = runs_up
-	_block = block
-	_sidewalk = sidewalk_tiles
-	_road = road_tiles
-	_width = 2 * sidewalk_tiles + road_tiles
-	_period = block + _width
-	var sizes: Array[int] = []
-	sizes.resize(block)
-	sizes.fill(Tuning.TILE_SIZE)
-	_axis = TileAxis.new(_share(sidewalk_wide, sidewalk_tiles) + _share(road_wide, road_tiles)
-			+ _share(sidewalk_wide, sidewalk_tiles) + sizes)
+	_block = block_tiles
+	_sidewalk = widths.sidewalk_tiles()
+	_road = widths.road_tiles()
+	_width = 2 * _sidewalk + _road
+	_period = _block + _width
+	var in_the_block: Array[int] = []
+	in_the_block.resize(_block)
+	in_the_block.fill(block_tile_px)
+	var of_a_sidewalk := _share(widths.sidewalk_px(), _sidewalk)
+	_axis = TileAxis.new(of_a_sidewalk + _share(widths.road_px(), _road) + of_a_sidewalk + in_the_block)
 	_width_px = _axis.start_of(_width)
 	_sidewalk_px = _axis.start_of(_sidewalk)
 	_road_px = _axis.start_of(_width - _sidewalk) - _axis.start_of(_sidewalk)
@@ -85,12 +84,6 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int, side
 	var between := (low_curb + high_curb) * 0.5
 	_take(StreetLane.new(road_start(), low_curb, between, true, -1.0))
 	_take(StreetLane.new(road_end() - 1, between, high_curb, true, 1.0))
-
-## **How wide a sidewalk or a road of `tiles` tiles is, in px**: the `px` it is given, or `tiles` tiles as wide as a
-## block's where it is given none, which is 0. Any other number is what it was given, so one that is no width, under
-## zero, is refused (`refusal_of()`) and not taken for none.
-static func band_px(px: int, tiles: int) -> int:
-	return px if px != 0 else tiles * Tuning.TILE_SIZE
 
 ## **Why a band `wide` px across is refused in `tiles` tiles**, in words, or `""` where it is not: a tile of it
 ## would be under `Tuning.TILE_SIZE` or as wide as `TOO_WIDE_PX`, or its two halves would not be alike.
@@ -193,9 +186,14 @@ func road_end() -> int:
 func is_road(offset: int) -> bool:
 	return offset >= _sidewalk and offset < _width - _sidewalk
 
-## How far into its own sidewalk `offset`, a sidewalk's tile, lies: `0` for the low tile of either.
-func into_sidewalk(offset: int) -> int:
-	return offset if offset < _sidewalk else offset - road_end()
+## **Whether `other` is on the sidewalk `one` is on**, two coordinates across the streets: the same street, and the same
+## of its two sidewalks. False where `one` is on no sidewalk (on a road, in a block).
+func is_on_the_sidewalk_of(one: int, other: int) -> bool:
+	var offset := offset_at(one)
+	var there := offset_at(other)
+	if offset < 0 or is_road(offset) or there < 0 or is_road(there):
+		return false
+	return index_at(other) == index_at(one) and (there < road_start()) == (offset < road_start())
 
 ## The lane the tile at `offset` names, `null` for a road's tile that names none.
 func lane(offset: int) -> StreetLane:
@@ -222,6 +220,11 @@ func every_lane() -> Array[int]:
 	return _every_lane
 
 # ---------------------------------------------------------- where the streets lie ---
+
+## How many tiles the block between two of these streets is along the axis their width lies on: its width between two
+## streets running up, its depth between two running across.
+func block() -> int:
+	return _block
 
 ## Tiles between the start of one street and the start of the next: a street and a block.
 func period() -> int:

@@ -6,14 +6,14 @@ extends RefCounted
 ## (`EventScheduler.clearance_around_her()`), the row's own check on load (`EventDef.validate()`) and the lanes the
 ## crowd's walkers keep off beside a body (`lanes_she_cannot_pass()`) cannot disagree.
 ##
-## **A parked vehicle, and the skip** (`EventDef.Pavement.PARKED`):
+## **A parked vehicle** (`EventDef.Pavement.PARKED`):
 ##
 ## - **on a street running up the screen** the middle of the body is on the middle of its sidewalk;
-## - **on one running across** `BEHIND_PX` are free behind it, up the screen, where its drawn body hides them, and the
-##   rest in front, on both sidewalks: toward the houses on the north one, toward the curb on the south one
-##   (inbox #2428 in bouncy-llama);
-## - **never over the curb's line or into a house**: where `BEHIND_PX` does not fit, what there is lies behind, and a
-##   body deeper than its sidewalk is centered on it.
+## - **on one running across** it stands low on its sidewalk, `CLEAR_OF_THE_CURB_PX` free in front of it on the upper
+##   one and `CLEAR_OF_THE_ROOF_PX` on the lower one (inbox #2554 in fluffy-koala), and the rest behind it, up the
+##   screen, which its drawn body hides and its solid one takes (`hidden_behind()`);
+## - **never into a house behind it**: where that strip does not fit in front, none lies behind, and a body deeper than
+##   its sidewalk is centered on it.
 ##
 ## **What backs into a building** (`AGAINST_THE_BUILDING`) stands on the middle of the tile along the houses, and no
 ## further back than leaves `BEHIND_PX` at its nose, so on a wide sidewalk less of it is in the wall. **A row that leaves
@@ -24,18 +24,31 @@ extends RefCounted
 
 ## How wide she is, and so the narrowest strip she fits through.
 const HER_WIDTH := 2.0 * Tuning.PLAYER_BODY_RADIUS
-## The widest strip that shuts her out, in whole px: what a parked vehicle leaves behind it.
+## The widest strip that shuts her out, in whole px: what the backing truck leaves at its nose.
 const BEHIND_PX := HER_WIDTH - 1.0
+## What a parked vehicle leaves free in front of it, down the screen, on a street running across: of the upper sidewalk
+## toward the curb, and of the lower one toward the houses, whose roof reaches over their edge of it. A vehicle of any
+## depth keeps the strip, and not a distance from the middle; the moving van's middle is then 12 px below its sidewalk's
+## on the upper one and 6 px on the lower one, where the player placed it (inbox #2554 in fluffy-koala).
+const CLEAR_OF_THE_CURB_PX := 6.5
+const CLEAR_OF_THE_ROOF_PX := 12.5
 
 var _middle: float
 var _free_low: float
 var _free_high: float
+## The strip up the screen from a parked vehicle on a street running across, which its drawn body hides and its solid
+## one takes (`hidden_behind()`).
+var _hidden_behind := 0.0
 var _moved: float
 var _lanes_shut: Array[int] = []
 
-func _init(middle: float, half: float, low_edge: float, street: StreetSection, tile_middle: float) -> void:
+func _init(middle: float, half: float, low_edge: float, street: StreetSection, tile_middle: float,
+		is_solid_behind := false) -> void:
 	_middle = middle
 	_free_low = middle - half - low_edge
+	if is_solid_behind:
+		_hidden_behind = maxf(0.0, _free_low)
+		_free_low -= _hidden_behind
 	_free_high = low_edge + street.sidewalk_px() - middle - half
 	_moved = absf(middle - tile_middle)
 	for offset in street.sidewalk_lanes():
@@ -46,7 +59,7 @@ func _init(middle: float, half: float, low_edge: float, street: StreetSection, t
 
 ## How a body of `row` placed on the sidewalk tile at `offset` across `street` stands.
 static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkStance:
-	var half := row.body().half_across_its_street()
+	var half := row.body().half_across_its_street(street.runs_up())
 	var band := street.sidewalk_px()
 	var low_edge := street.sidewalk_middle_px(offset) - band * 0.5
 	var tile_middle := (street.px_of(offset) + street.px_of(offset + 1)) * 0.5
@@ -54,7 +67,10 @@ static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkSta
 	match row.sidewalk_lane():
 		EventDef.Pavement.PARKED:
 			if not street.runs_up() and 2.0 * half < band:
-				middle = low_edge + minf(BEHIND_PX, band - 2.0 * half) + half
+				var in_front := CLEAR_OF_THE_CURB_PX if offset < street.road_start() else CLEAR_OF_THE_ROOF_PX
+				var behind := maxf(band - in_front - 2.0 * half, 0.0)
+				# A body that is no model's rectangle hides nothing behind it, so it leaves her none to fit through.
+				middle = low_edge + half + (behind if row.body().stands_on_its_ground() else minf(behind, BEHIND_PX))
 		EventDef.Pavement.AGAINST_THE_BUILDING:
 			middle = tile_middle
 			if not row.leaves_a_lane():
@@ -69,8 +85,9 @@ static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkSta
 ## (`BodyStance.lanes_beside_it_she_cannot_pass()`), read with the numbers `of()` reads where it puts one.
 static func standing_at(row: EventDef, street: StreetSection, offset: int, middle: float) -> SidewalkStance:
 	var band := street.sidewalk_px()
-	return SidewalkStance.new(middle, row.body().half_across_its_street(),
-			street.sidewalk_middle_px(offset) - band * 0.5, street, (street.px_of(offset) + street.px_of(offset + 1)) * 0.5)
+	return SidewalkStance.new(middle, row.body().half_across_its_street(street.runs_up()),
+			street.sidewalk_middle_px(offset) - band * 0.5, street, (street.px_of(offset) + street.px_of(offset + 1)) * 0.5,
+			row.body().stands_on_its_ground() and not street.runs_up())
 
 ## **Every way a body of `row` may stand on a sidewalk of its streets**: on both directions of street and both sidewalks,
 ## from each tile across them the row may be placed on.
@@ -137,11 +154,17 @@ func shuts_the_sidewalk() -> bool:
 ## **The lanes of its sidewalk whose line lies in a strip it leaves free that is narrower than she is**, as offsets
 ## across the street: lanes the crowd's walkers keep off beside it, so that they turn round where she has to. A lane
 ## whose line the body covers is not among them, since that is the body's own ground (`GroundShape.tiles_under()`).
-## On a street running across, a parked van leaves up to `BEHIND_PX` up the screen of it, and the lane in that strip is
-## shut: the one along the houses on the north sidewalk, the one at the curb on the south. A body that leaves a lane she
-## fits through (`EventDef.leaves_a_lane()`) shuts none.
+## On a street running across, a parked vehicle's solid body takes all that is up the screen of it (`hidden_behind()`), and
+## the lane in that strip is shut: the one along the houses on the upper sidewalk, the one at the curb on the lower. A body
+## that leaves a lane she fits through (`EventDef.leaves_a_lane()`) shuts none.
 func lanes_she_cannot_pass() -> Array[int]:
 	return _lanes_shut
+
+## **How far up the screen its solid body reaches past its footprint**: on a street running across, all a parked vehicle
+## leaves behind it, to the wall on the upper sidewalk and to the curb on the lower one, since its drawn body hides that
+## strip and nobody is to squeeze through where nothing shows a way. 0 for every other body.
+func hidden_behind() -> float:
+	return _hidden_behind
 
 ## How far the body stands from the middle of the tile it was placed on, in px.
 func moved_px() -> float:

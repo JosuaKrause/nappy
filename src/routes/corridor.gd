@@ -16,9 +16,9 @@ extends RefCounted
 ## tried and measured: the share of costly rows landing on the corridor nearly halved, because two
 ## thirds of every on-tree street's own pavement priced as one turning further out than it was.
 ## `RouteTree.segment_depths()` is the street-level question, asked exactly as it was before M69;
-## `RouteTree.node_depths()` is the cell-level one, and it is what answers correctly for a park cut
-## or an alley the tree actually takes — ground no street question could ever have told apart from
-## the rest of the same park.
+## `RouteTree.node_depths()` is the cell-level one, and it is what answers correctly for a square's
+## crossing or the courtyard's archway a route ends in — ground no street question could ever have told
+## apart from the rest of the same block.
 ##
 ## Three answers, and the middle one is the one the design is built on:
 ##
@@ -161,7 +161,8 @@ func depth(tile: Vector2i) -> int:
 ## street rather than down the middle of it. So the sidewalk across the street from a route is
 ## ground the route never touches, although the street it belongs to is the route's own — which is
 ## exactly where a wall belongs. The kerb tint does not follow this grain: it marks the whole
-## street, both kerb lines (`City.tint_the_route()`, which asks the tree's `RouteTree.marks_the_kerb_at()`, `depth()` at zero), so that which of a
+## street, both kerb lines (`City.tint_the_route()`, which asks the tree's `RouteTree.marks_the_kerb_at()`, `depth()` at zero but for the
+## stretch past a courtyard's archway, `ArchwayTintEnd`), so that which of a
 ## street's two sidewalks the route walks is not painted on the ground.
 ##
 ## It is the depth map read at the cell grain rather than a second structure: a node the tree
@@ -230,13 +231,13 @@ func is_in_a_gap(tile: Vector2i) -> bool:
 ##   which the player's example asks for: a restaurant drawn on one side leaves the side across it a
 ##   subset to draw from (inbox #1185 in gentle-owl), so the street as a whole is the route's;
 ## - **route-adjacent** where it is beside the routes (`_is_beside_the_routes()`): off them, one of
-##   its two junctions on the list of `route_junctions()`: a box a route crosses (a junction a park
-##   or alley cut crosses included) or the far end of a street a route runs along, which it may leave
+##   its two junctions on the list of `route_junctions()`: a box a route crosses (a junction a cut
+##   across a square crosses included) or the far end of a street a route runs along, which it may leave
 ##   short of;
 ## - **off the route** everywhere else, and everywhere for a corridor with no tree.
 ##
-## *Read as, the orchestrator's and open to correction:* the street grain and the junctions a park or
-## alley cut crosses (forks 1(a) and 1(b) of the placement proposal).
+## *Read as, the orchestrator's and open to correction:* the street grain and the junctions such a
+## cut crosses (forks 1(a) and 1(b) of the placement proposal).
 func view_of(segment: StreetNetwork.Segment) -> int:
 	if not _grid:
 		return PlacementView.View.OFF_THE_ROUTE
@@ -249,8 +250,8 @@ func view_of(segment: StreetNetwork.Segment) -> int:
 ## **Which of the three views ground beyond the streets is in**: an alley, an open lot's cell or a
 ## junction box (`DayLocations`), by the nearest of its tiles to the routes (`depth()`): on the route
 ## where a route runs over any of them, route-adjacent one grid step off, off the route further. The
-## grid's own grain, which tells an alley or a park cut the routes take apart from the rest of the
-## same lot.
+## grid's own grain, which tells a square's cut the routes take apart from the rest of the same lot. No
+## route runs over an alley, so an alley is never on the route.
 func view_of_ground(tiles: Rect2i) -> int:
 	var nearest := DEEP
 	for y in range(tiles.position.y, tiles.end.y):

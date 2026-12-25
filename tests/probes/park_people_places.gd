@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/park_people_places.gd
 ##
-## Each city is a real `City` dressed for day 1 as the game dresses it, so its trees and swing frames
+## Each city is a real `City` dressed for day 1 as the game dresses it, so its trees and swings
 ## stand where the people keep clear of them. A line holds the seed, how many of each kind stand, and a
 ## hash of every one's kind, place and coat in the order they were placed.
 ##

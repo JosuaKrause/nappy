@@ -77,8 +77,9 @@ func _test_the_task_van_stands_off_a_lamps_foot(t: TestRunner) -> void:
 	for tile in _least_map.tiles_of_type(GameEnums.TileType.SIDEWALK):
 		if _van_stands_over_a_foot_on(van, tile):
 			over_a_foot.append(tile)
-		elif clear.size() < CLEAR_TILES_AMONG_THEM and not over_a_foot.is_empty() \
-				and (tile - over_a_foot[0]).length() < 6.0:
+		elif clear.size() < CLEAR_TILES_AMONG_THEM \
+				and over_a_foot.any(func(other: Vector2i) -> bool: return (tile - other).length() < 6.0) \
+				and not _van_stands_over_a_pit_on(van, tile):
 			clear.append(tile)
 	t.check(over_a_foot.size() > 3 * CLEAR_TILES_AMONG_THEM,
 			"the city has sidewalk tiles a van would stand over a lamp's foot on (%d)" % over_a_foot.size())
@@ -115,6 +116,14 @@ func _van_stands_over_a_foot_on(row: EventDef, tile: Vector2i) -> bool:
 	var at := _least_map.tile_to_world(tile)
 	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
 	return _least_map.fixtures().has_a_foot_under(stance.pieces())
+
+## Whether the parked vehicle `row`, stood on `tile` the same way, lies over a street tree's pit: the
+## other ground the director refuses a vehicle, several tiles long, so a tile beside a pit is no
+## clear one.
+func _van_stands_over_a_pit_on(row: EventDef, tile: Vector2i) -> bool:
+	var at := _least_map.tile_to_world(tile)
+	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
+	return _least_map.fixtures().has_a_pit_under(stance.parked_ground())
 
 func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)
@@ -155,6 +164,8 @@ func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void
 	RunCity.events(_city).start_day(spec, _rng(8, "events"), [], doorstep)
 
 	var director := _director(t)
+	_said.clear()
+	director.use_trace(RecordingTrace.new(_said))
 	director.start_day(8, _rng(8, "resistance"), 300.0)
 	_read_the_mark(director)
 	t.check(director.current_step() != null and director.current_step().index == 6,
@@ -199,6 +210,12 @@ const BURNT_DOOR_CITY_SEED := 4251
 ## next day's plan too.
 const MAST_CITY_SEED := 4245
 
+## What the director of a recorded scar's ride said in the run log.
+var _said: Array[String] = []
+
+func _said_the_facade_stands_in() -> bool:
+	return _said.any(func(line: String) -> bool: return line.contains("the facade behind the shell stands in"))
+
 ## Day 8's red arrow ends on the burnt building's door, and the task's contact stands there too:
 ## *"or better to the door but the acceptance radius centered at the door should have a large
 ## enough radius for half the sidewalk to be covered"* (sandy-egret). The shell has no body and
@@ -227,10 +244,16 @@ func _check_the_task_is_at_the_burnt_buildings_door(t: TestRunner, director: Res
 	var size := float(Tuning.TILE_SIZE)
 	t.close_to(tip.y, lot.end.y - size * 0.5,
 			"the tip is half a tile up that building's ground floor", 0.01)
-	var door_col: int = (await _doors_drawn_on(t, [behind]))[behind]
-	if door_col >= 0:
-		t.close_to(tip.x, lot.position.x + (door_col + 0.5) * size,
-				"and on its entrance door, column %d of %s" % [door_col, behind.lot_rect()], 0.01)
+	var door_bay: int = (await _doors_drawn_on(t, [behind]))[behind]
+	# Where no ground at the door can be reached that day the front straight behind the shell stands in for it
+	# (`ResistanceDirector._the_door_behind()`), which the run log says.
+	var stands_in := _said_the_facade_stands_in()
+	_said.clear()
+	if stands_in:
+		t.close_to(tip.x, shell.global_position.x, "with no way to its door, the tip is on the front behind the shell", 0.01)
+	elif door_bay >= 0:
+		t.close_to(tip.x, lot.position.x + (door_bay + 0.5) * CityKit.BAY,
+				"and on its entrance door, in bay %d of %s" % [door_bay, behind.lot_rect()], 0.01)
 	else:
 		t.check(tip.x >= lot.position.x and tip.x <= lot.end.x,
 				"and on its own front, which has no entrance door (%s)" % behind.lot_rect())
@@ -311,10 +334,10 @@ func _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t: TestRunne
 		var below := _city.map().world_to_tile(way) + Vector2i.DOWN
 		var ok := absf(way.y - (lot.end.y - size * 0.5)) < 0.01 \
 				and _city.map().tile_at(below) == GameEnums.TileType.SIDEWALK
-		var door_col: int = doors[behind]
-		if door_col >= 0:
+		var door_bay: int = doors[behind]
+		if door_bay >= 0:
 			on_a_door += 1
-			ok = ok and absf(way.x - (lot.position.x + (door_col + 0.5) * size)) < 0.01
+			ok = ok and absf(way.x - (lot.position.x + (door_bay + 0.5) * CityKit.BAY)) < 0.01
 		if not ok:
 			wrong.append(tile)
 	t.check(on_a_door > fronts.size() / 2,
@@ -323,15 +346,16 @@ func _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t: TestRunne
 			"every front's way in is on its building's door, over a sidewalk (%d are not, first %s)"
 			% [wrong.size(), wrong.slice(0, 3)])
 
-## The column each of `buildings` draws its entrance door in (-1 for none), once each has been drawn
-## through a drawer that records.
+## The bay each of `buildings` draws its entrance door in, -1 for a front with none and for one of shops, whose way in
+## is a shop and whose door leads to the homes over them, once each has been drawn through a drawer that records.
 func _doors_drawn_on(t: TestRunner, buildings: Array) -> Dictionary:
 	for building: Building in buildings:
 		FrontReads.watch(building, _library)
 	await UI.frames(t, 2)
 	var doors := {}
 	for building: Building in buildings:
-		doors[building] = FrontReads.look(building).door_col()
+		var front := FrontReads.look(building)
+		doors[building] = front.doors().keys()[0] if front.shops().is_empty() and not front.doors().is_empty() else -1
 	return doors
 
 ## A run with no recorded `burnt_shell` scar (a `--day 8` start, or a day 3 that never burned)
@@ -744,18 +768,10 @@ func _test_the_swing_task_sits_at_an_open_playground(t: TestRunner) -> void:
 	t.check(director.rider() == null, "the swing sits on a bare point, not a rider")
 
 	var at := director.contact_position()
-	var on_a_swing := false
-	for rect in _city.map().playground_rects():
-		if _city.map().world_to_tile(_city.map().swing_position(rect)) \
-				== _city.map().world_to_tile(at):
-			on_a_swing = true
-			break
-	t.check(on_a_swing, "exactly at one open park's own swing")
 	var park := CityGenerator.swing_park(_city.map())
-	var layout: BlockLayout = _city.map().layout_of(park)
-	t.check(layout != null and _city.map().world_to_tile(_city.map().swing_position(
-			layout.playground_rect())) == _city.map().world_to_tile(at),
-			"and it is the park the city chose for day 12")
+	t.check(_city.map().layout_of(park).playground_rect() in _city.map().playground_rects(),
+			"the park the city chose for day 12 is open")
+	t.check(_city.map().swing_position(park) == at, "and the task is exactly at its swings")
 
 	director.free()
 
@@ -791,10 +807,8 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 				% [seed_value, GameEnums.BlockPurpose.keys()[before]])
 		var step := _perform_on(day)
 		var pool := NarrowTargetPool.tiles(step, map, null)
-		var layout: BlockLayout = map.layout_of(park)
-		t.check(pool.size() == 1 and pool[0] == map.world_to_tile(map.swing_position(
-				layout.playground_rect())), "seed %d: its swing is the task's only place" %
-				seed_value)
+		t.check(pool.size() == 1 and pool[0] == map.world_to_tile(map.swing_position(park)),
+				"seed %d: its swing is the task's only place" % seed_value)
 		t.check(state.take(map.plans_by_block(), park, day)
 				and state.purpose_of(map.plans_by_block(), park) == GameEnums.BlockPurpose.REQUISITIONED,
 				"seed %d: reaching the swing takes it" % seed_value)
@@ -808,8 +822,11 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 			% forced)
 
 ## Day 11: touching the mark sends her, by the red arrow, to the foot of one live mast; reaching it
-## silences that mast now and on every later day, through the scar it leaves — planned through the
-## real day order, since the masts are the day's own plans.
+## silences that mast now and leaves the scar at its foot that keeps it silent on every later day —
+## planned through the real day order, since the masts are the day's own plans. What a later dawn makes
+## of the scar is `tests/test_events_scheduler.gd`'s (a mast of a site) and
+## `tests/test_resistance_reach_relocated.gd`'s (a mast put up for the task, which a day that holds its
+## ground leaves out).
 func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner) -> void:
 	var run := _build_city_in_a_new_run(t, MAST_CITY_SEED)
 	var day := 11
@@ -837,6 +854,7 @@ func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner
 	t.check(director.red_arrow_target() == director.contact_position(),
 			"and the red arrow points at it")
 
+	var silenced_at := RunCity.events(_city).mast_foot(mast_id)
 	director.contact().complete_now()
 	var silenced_today := true
 	for plan in RunCity.events(_city).plans():
@@ -849,24 +867,12 @@ func _test_the_mast_task_silences_one_mast_for_the_rest_of_the_run(t: TestRunner
 			others_live = true
 	t.check(others_live, "and only that mast")
 
-	# The next morning, planned from the run's own scars.
-	var next_state := run.attempt_spend().block_arcs()
-	next_state.reset()
-	next_state.begin_day(_city.map().plans_by_block(), day + 1)
-	_city.start_day(next_state, day + 1, _rng(day + 1, "closures"))
-	RunCity.events(_city).start_day(DaySpec.for_day(day + 1), _rng(day + 1, "events"), [],
-			_city.map().doorstep_world_position())
-	var quiet_tomorrow := false
-	var live_tomorrow := false
-	for plan in RunCity.events(_city).plans():
-		if plan.mast_id() == "":
-			continue
-		if plan.mast_id() == mast_id:
-			quiet_tomorrow = plan.is_silenced()
-		elif not plan.is_silenced():
-			live_tomorrow = true
-	t.check(quiet_tomorrow, "it is still silenced the next day")
-	t.check(live_tomorrow, "while the others speak")
+	var scarred := 0
+	for scar: Dictionary in run.attempt_spend().scars():
+		if String(scar["id"]) == DawnMasts.SILENCED_MAST \
+				and (scar["position"] as Vector2).distance_to(silenced_at) < 1.0:
+			scarred += 1
+	t.check(scarred == 1, "and leaves its scar at that mast's foot, which every later dawn reads (%d)" % scarred)
 	director.free()
 
 ## Day 11's task draws among the masts near where she read the mark, weighted toward the nearer: a
@@ -1018,7 +1024,7 @@ func _test_day_ten_sends_her_to_the_neighbor_walking_home(t: TestRunner) -> void
 				"home, to her own door")
 		var length := 0.0
 		for i in range(1, neighbor.walks().size()):
-			length += neighbor.walks()[i - 1].distance_to(neighbor.walks()[i])
+			length += _city.map().ground_rule().travel().length(neighbor.walks()[i] - neighbor.walks()[i - 1])
 		var seconds := length / neighbor.row().speed()
 		t.check(absf(seconds - ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS)
 				<= (ResistanceDirector.NEIGHBOR_WALK_BAND_TILES + 2) * Tuning.TILE_SIZE

@@ -182,7 +182,7 @@ func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 		var side: String = sides[travel]
 		var her := Vector2.ZERO
 		var stop := her + travel * 600.0
-		var place := PendingWarning.on_its_route(def, her, stop, travel, 4000.0,
+		var place := PendingWarning.on_its_route(null, def, her, RoadToAStop.straight(stop, travel, 4000.0),
 				VisibleView.around(her, null))
 		t.check(place != Vector2.INF, "from %s, there is a place out of sight to create it" % side)
 		if place == Vector2.INF:
@@ -347,6 +347,7 @@ func _test_parked_it_is_solid_and_harmless(t: TestRunner) -> void:
 		if engine.has_parked():
 			break
 	t.check(engine.has_parked(), "the truck parks where its route ends")
+	t.check(engine.is_on_a_call(), "and is still on its call, standing at the fire")
 	t.check(not engine.source().will_be_lethal(Vector2(40.0, 0.0)),
 			"and a parked truck is not lethal ahead of it")
 	for place: Vector2 in [Vector2(40.0, 0.0), Vector2(-40.0, 0.0), Vector2(0.0, 30.0), Vector2(0.0, -30.0)]:

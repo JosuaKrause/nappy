@@ -12,7 +12,7 @@ extends RefCounted
 
 ## Her own width: the room her own sidewalk must leave beside a solid body.
 const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
-## The room the far sidewalk must leave beside a solid body to be open: a body's reach (`solid_reach()`) is where
+## The room the far sidewalk must leave beside a solid body to be open: a body's reach (`EventInstance.solid_box()`) is where
 ## her *centre* comes to rest against it, so it holds her radius already, and what is left to the curb needs
 ## hold only the other radius for her centre to pass.
 const FAR_ROOM := Tuning.PLAYER_BODY_RADIUS
@@ -95,7 +95,7 @@ func _across_of(point: Vector2) -> float:
 
 ## The middle of the lane of her sidewalk furthest from `point`: the lane a careful pass walks; the point
 ## of her way itself on no sidewalk.
-func farthest_lane_from(point: Vector2) -> Vector2:
+func _farthest_lane_from(point: Vector2) -> Vector2:
 	var far := _on_way
 	var most := -1.0
 	for lane in _her_lanes:
@@ -105,9 +105,9 @@ func farthest_lane_from(point: Vector2) -> Vector2:
 	return far
 
 ## The middle of the lane of her sidewalk furthest from `point`, taken along the street to abreast of `point`: the lane
-## of `farthest_lane_from()` where a thing that has walked on along the street stands now, not where it was sorted.
+## of `_farthest_lane_from()` where a thing that has walked on along the street stands now, not where it was sorted.
 func farthest_lane_abreast_of(point: Vector2) -> Vector2:
-	var lane := farthest_lane_from(point)
+	var lane := _farthest_lane_from(point)
 	return lane + _axis * (along_of(point) - along_of(lane))
 
 ## The middle of the lane of the far sidewalk furthest from `point`; `Vector2.INF` for no far side.
@@ -118,13 +118,14 @@ func farthest_far_lane_from(point: Vector2) -> Vector2:
 			far = lane
 	return far
 
-## **The widest gap between a body and an edge of her sidewalk**, in pixels: the body centred at `body`
-## with `half_width` about it. Her own width (`2 * Tuning.PLAYER_BODY_RADIUS`) is the least that leaves
+## **The widest gap between a body and an edge of her sidewalk**, in pixels: the solid `body`
+## on the ground it keeps her off. Her own width (`2 * Tuning.PLAYER_BODY_RADIUS`) is the least that leaves
 ## her room; zero where the point is on no sidewalk.
-func room_beside(body: Vector2, half_width: float) -> float:
+func room_beside(body: Rect2) -> float:
 	if not _on_a_sidewalk:
 		return 0.0
-	var offset := _across_of(body)
+	var offset := _across_of(body.get_center())
+	var half_width := _half_across(body)
 	return maxf(_edge_plus - (offset + half_width), _edge_minus + (offset - half_width))
 
 ## Her sidewalk's stretch from the point of her way `px` along the street, as a world rectangle: the
@@ -143,7 +144,7 @@ func _far_stretch(from_px: float, to_px: float) -> Rect2:
 	return _band(_far_edge(true), _far_edge(false), from_px, to_px)
 
 ## Whether crossing is an answer: a far sidewalk whose stretch from `from_px` to `to_px` along the street has
-## every tile open and no body centred on it that leaves her no room (a checkpoint's hut, post or boom always
+## every tile open and no body centred on it that leaves her no room (a checkpoint's hut or boom always
 ## shuts it), no thing in her sight whose noise a walk along it would leave her higher for (`_is_loud_on_the_far_stretch()`), and a
 ## crosswalk within ten tiles (`crossings`). The stretch is the one she would walk: the whole of her own sidewalk's
 ## for a body shutting it, abreast of a noise for a thing to avoid.
@@ -155,7 +156,7 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 		if _is_loud_on_the_far_stretch(thing, from_px, to_px):
 			return false
 	for body in events.bodies_centred_on(stretch):
-		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.body_position(), body.solid_reach()) <= FAR_ROOM:
+		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.solid_box()) <= FAR_ROOM:
 			return false
 	for tile in _tiles_of(stretch):
 		if not _map.is_open(tile):
@@ -165,7 +166,7 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 ## **Whether walking the far sidewalk's stretch from `from_px` to `to_px` past `thing` would raise her meter**
 ## (`pass_net_beside()` above zero), on the lane of that stretch farthest from it, the lane a careful walk takes. A
 ## cross thought then never sends her onto a sidewalk where a thing she can see would leave her higher than she began,
-## whichever thing it is. **Each thing is judged alone**, not summed: the line between *fine, far* and a noise to avoid is
+## whichever thing it is. **Each thing is judged alone**, not summed: the line of a noise to avoid is
 ## drawn per thing (`SeenThings`), so two things each under it on one lane do not make the lane loud here.
 ## `SeenThings._crossing_answers()` draws the same line for the thing the thought is about.
 func _is_loud_on_the_far_stretch(thing: EventInstance, from_px: float, to_px: float) -> bool:
@@ -250,9 +251,14 @@ func _far_edge(low: bool) -> float:
 	return -_far_end if low else -_far_near
 
 ## The widest gap between a body and an edge of the far sidewalk, as `room_beside()` is for her own.
-func _far_room_beside(body: Vector2, half_width: float) -> float:
-	var offset := _across_of(body)
+func _far_room_beside(body: Rect2) -> float:
+	var offset := _across_of(body.get_center())
+	var half_width := _half_across(body)
 	return maxf(_far_edge(false) - (offset + half_width), (offset - half_width) - _far_edge(true))
+
+## Half of what `body` takes across the street.
+func _half_across(body: Rect2) -> float:
+	return absf(_across.dot(body.size)) * 0.5
 
 func _band(low: float, high: float, from_px: float, to_px: float) -> Rect2:
 	var corner := _on_way + _across * low + _axis * from_px

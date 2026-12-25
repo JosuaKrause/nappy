@@ -88,6 +88,7 @@ FILES: dict[str, str] = {
     "src/frame_timing.gd": "data",
     "src/game_enums.gd": "data",
     "src/ground_shape.gd": "data",
+    "src/her_ground.gd": "data",
     "src/tile_axis.gd": "data",
     "src/tile_grid.gd": "data",
     "src/main.gd": "root",
@@ -96,8 +97,13 @@ FILES: dict[str, str] = {
     "src/palette.gd": "data",
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
+    # an order drawn from names: a function of texts alone
+    "src/seeded_order.gd": "data",
     "src/sprites.gd": "world",
+    "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
+    "src/vehicle_footprint.gd": "data",
+    "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
     # keeps across a scene reload, which the view and the observers are handed.
@@ -116,17 +122,44 @@ FILES: dict[str, str] = {
     # the city's fixtures, the street trees and the crossings' lamps, laid once from the finished map and held by it
     "src/city/city_fixtures.gd": "model",
     "src/city/city_generator.gd": "model",
+    # which pictures the fire in each part of a front is and where they stand on it: names and sizes alone
+    "src/city/kit_fire.gd": "data",
+    # which picture each part of a front is and where it stands on the wall: names and sizes alone
+    "src/city/city_kit.gd": "data",
+    "src/city/window_deal.gd": "model",
+    # what moves in a house's room and when: the deal's own objects, with no scene
+    "src/city/room_mover.gd": "model",
+    "src/city/light_turns.gd": "model",
+    "src/city/room_moves.gd": "data",  # what can move behind a window, picture by picture: names, turns and places
+    "src/city/window_rooms.gd": "data",  # the kinds of room behind a window, each look two of the kit's pictures
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
+    # how many windows have cooling machines, and which cages: shares over the parts' names
+    "src/city/cooling_machines.gd": "data",
     "src/city/fixture.gd": "data",
     "src/city/fixture_kinds.gd": "data",
+    "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
+    # the windows a chute can hang from, handed by the fronts to the seals' planner: points and a question over them
+    "src/city/upper_windows.gd": "data",
     "src/city/garbage_sacks.gd": "model",
+    "src/city/taken_ground.gd": "model",
+    "src/city/chalk_marks.gd": "model",  # where a chalk mark may stand, read off the map
+    "src/city/trash_kit.gd": "data",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",
     "src/city/graffiti_places.gd": "model",
     "src/city/held_streets.gd": "model",
+    "src/city/park_layout.gd": "model",
+    # what stands in a park and where, held by the map beside the layout it is laid by
+    "src/city/park_furniture.gd": "model",
+    "src/city/playground.gd": "model",
+    # the ground a bench takes, and which picture each thing of a park is: names and sizes alone
+    "src/city/park_seat.gd": "data",
+    "src/city/park_bin.gd": "data",
+    "src/city/park_things.gd": "data",
+    "src/city/park_paths.gd": "model",
     "src/city/ground_tiles.gd": "model",
     "src/city/litter.gd": "model",
     "src/city/marble_bag.gd": "model",
@@ -137,7 +170,12 @@ FILES: dict[str, str] = {
     "src/city/traffic_signals.gd": "model",
     "src/city/shut_lanes.gd": "data",
     "src/city/street_fixture_plan.gd": "model",
+    # one sidewalk of one street between two crossings, in px: a value over the lattice
+    "src/city/street_side.gd": "data",
+    # which sides have a spot for the things with a body, and what each holds: a placer over the map
+    "src/city/street_spots.gd": "model",
     "src/city/street_lane.gd": "data",
+    "src/city/city_sizes.gd": "data",
     "src/city/street_lattice.gd": "data",
     "src/city/street_section.gd": "data",
     "src/city/street_trees.gd": "model",
@@ -217,7 +255,16 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerFigure._trims": "picture names made from constants, never written",
     "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
+    "VehicleFootprint._made": "the footprints of a table of constants, each made once and never written",
+    "VehicleKit._every": "the vehicles rendered from a model, a table of constants, each made once and never written",
+    "VehicleKit._by_name": "the same rows by name",
+    "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
+    "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "SiteCrew._across": "the two who work at a site, made once from constants and never written",
+    "SiteCrew._up": "the same two on a street running up the screen",
     "EntityHalo._shared_material": "one shader material every halo shares",
+    "LampShine._laid": "one material every lit lamp's glass shares",
+    "LampShine._added": "one material every lit lamp's light on the ground shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",
     "EventExcitement._NO_WALLS": "open ground, never written",
     "AtlasTable._baked": "the baked region table, read once from the bake's file and never written",

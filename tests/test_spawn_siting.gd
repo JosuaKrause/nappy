@@ -20,13 +20,14 @@ func run(t: TestRunner) -> void:
 	_test_a_body_spanning_the_road_is_read_by_its_shape(t)
 	_test_a_chase_reaches_her_or_does_not(t)
 	_test_one_search_answers_both_callers(t)
-	_test_the_boundary_refuses_a_start_even_as_the_fallback(t)
+	_test_the_boundary_refuses_a_start(t)
 	_test_across_the_street(t)
 	_test_the_ground_a_contact_stands_on(t)
 	_test_open_where_legal_is_open_to_it_on_legal_ground(t)
 	_test_a_drawing_is_off_the_view_as_a_whole(t)
 	_test_a_drawing_is_on_the_view_by_its_centre_and_corners_wherever_it_stands(t)
 	_test_a_siting_over_a_fixed_view(t)
+	_test_a_thing_comes_to_her_only_down_an_open_way(t)
 
 ## A yard of sidewalk `size` tiles, on square tiles (`Lattices.square_tiles()`), so a tile's middle is `_centre()`.
 static func _yard(size := Vector2i(60, 40)) -> CityMap:
@@ -231,18 +232,19 @@ func _test_one_search_answers_both_callers(t: TestRunner) -> void:
 	t.check(sideways.clear and sideways.beside and is_equal_approx(sideways.at.y, her.y),
 			"walled above and below, he comes along her street beside her")
 	var only_up: Array[Vector2] = [Vector2.UP, Vector2.DOWN]
-	var stood_in := siting.start_out_of_sight(asked, only_up)
-	t.check(not stood_in.clear and stood_in.at.is_equal_approx(
+	t.check(siting.allows_every(SpawnSiting.STANDS, asked,
 			SpawnSiting.just_out_of_sight(asked.view, BOX, her, Vector2.UP)),
-			"with no clear run on any bearing asked, the first legal start stands in")
+			"the start above is legal ground out of her sight, so only his way to her is shut")
+	t.check(siting.start_out_of_sight(asked, only_up).at == Vector2.INF,
+			"with no clear run on any bearing asked, there is no start")
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
 	map.set_tile(HER_TILE, GameEnums.TileType.SIDEWALK)
 	t.check(siting.start_out_of_sight(asked, hashed).at == Vector2.INF,
 			"with no legal start at all, nothing is sent")
 
-## A start whose run at her goes through the boundary is refused outright, so it never stands in
-## either: a torn poster's pursuer takes the trap's rule here.
-func _test_the_boundary_refuses_a_start_even_as_the_fallback(t: TestRunner) -> void:
+## A start whose run at her goes through the boundary is refused, the next bearing answering: a torn poster's
+## pursuer takes the trap's rule here.
+func _test_the_boundary_refuses_a_start(t: TestRunner) -> void:
 	var map := _yard()
 	var her := _centre(HER_TILE)
 	var region := SpawnSiting.Region.new()
@@ -250,12 +252,9 @@ func _test_the_boundary_refuses_a_start_even_as_the_fallback(t: TestRunner) -> v
 	region.radii.append(20.0)
 	var siting := _siting(map, _view_about(her), region)
 	var asked := siting.ask(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
-	for x in range(HER_TILE.x - 3, HER_TILE.x + 4):
-		map.set_tile(Vector2i(x, HER_TILE.y + 3), GameEnums.TileType.BUILDING)
 	var bearings: Array[Vector2] = [Vector2.UP, Vector2.DOWN]
-	var start := siting.start_out_of_sight(asked, bearings)
-	t.check(not start.clear and start.at.y > her.y,
-			"through the door above he is never sent; the start below, with no run, stands in")
+	t.check(siting.start_out_of_sight(asked, bearings).at.y > her.y,
+			"through the door above he is never sent, and he comes from below")
 
 ## Across the street at a front door: the nearest start below her, out of sight, whose own chase
 ## reaches her; nothing where the ground below is all building.
@@ -421,3 +420,30 @@ func _test_a_siting_over_a_fixed_view(t: TestRunner) -> void:
 	t.check(is_equal_approx(SpawnSiting.lead_up_a_lane(BOX),
 			Offscreen.min_boundary() + BOX.size.y),
 			"a column's lead up a lane is the view's half height and its drawing's height")
+
+## **A thing comes to her only down a way open until it is level with her** (`comes_to_her()`): from just out
+## of sight above her down open ground it does; with a body on the tile below it, on one halfway to her or on the last
+## before hers, it does not; one on the tile behind her changes nothing; and down a line that runs beside her
+## view it does not however open the ground.
+func _test_a_thing_comes_to_her_only_down_an_open_way(t: TestRunner) -> void:
+	var her := _centre(HER_TILE)
+	var map := _yard()
+	var siting := _siting(map, _view_about(her))
+	var asked := siting.ask_in_sight(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
+	var above := SpawnSiting.just_out_of_sight(asked.view, BOX, her, Vector2.UP)
+	var further := above + Vector2.UP * TILE * 2.0
+	t.check(siting.comes_to_her(asked, above, Vector2.DOWN)
+			and siting.comes_to_her(asked, further, Vector2.DOWN), "open ground lets it come")
+	var beside := further + Vector2.RIGHT * (Tuning.VIEW_HALF_EXTENT.x + TILE)
+	t.check(not siting.comes_to_her(asked, beside, Vector2.DOWN), "a line beside her view never does")
+	var below := map.world_to_tile(above) + Vector2i.DOWN
+	for body: Vector2i in [below, below + Vector2i.DOWN * 2, HER_TILE + Vector2i.UP]:
+		map.obstruct_tiles(1, [body])
+		t.check(not siting.comes_to_her(asked, above, Vector2.DOWN)
+				and not siting.comes_to_her(asked, further, Vector2.DOWN), "a body at %s stops it short of her" % body)
+		map.release_obstruction(1)
+	map.obstruct_tiles(1, [HER_TILE + Vector2i.DOWN])
+	t.check(siting.comes_to_her(asked, above, Vector2.DOWN), "one behind her does not")
+	var close := her + Vector2.DOWN * (TILE * 0.5 - 1.0)
+	t.check(siting.comes_to_her(siting.ask_in_sight(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), close), above,
+			Vector2.DOWN), "nor with her back right against it")

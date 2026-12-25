@@ -208,7 +208,11 @@ func _test_one_calm_stretch_wins_a_day(t: TestRunner) -> void:
 ## mean the day is over before it starts, and a floor over the grace would mean dusk is the
 ## real opponent again, which is what M18 was undoing.
 func _test_a_day_is_a_minute_of_play_with_a_grace_of_three(t: TestRunner) -> void:
-	var leg := CityGenerator.MIN_HOME_TO_PARK_TILES * float(Tuning.TILE_SIZE) / Tuning.WALK_SPEED
+	# The least walk to calm ground is a number of the city's own periods (a block and the street after it).
+	var streets := Lattices.game()
+	var period := (streets.up().period_px() + streets.across().period_px()) * 0.5
+	var leg := CityGenerator.MIN_HOME_TO_PARK_TILES / float(CityGenerator.HOME_TO_PARK_REFERENCE_PERIOD_TILES) \
+			* period / Tuning.WALK_SPEED
 	var banked := Tuning.SLEEPINESS_GAIN_WALKING * leg
 	var stretch := (Tuning.METER_MAX - banked) / Tuning.sleepiness_gain_calm()
 	var shortest := leg + stretch + leg

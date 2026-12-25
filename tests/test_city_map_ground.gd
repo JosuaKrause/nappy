@@ -10,7 +10,7 @@ extends RefCounted
 ## And the three answers that are made of the street's own width, each asked on a map whose streets run up the
 ## screen seven tiles wide and across it six (`Lattices.seven_up_six_across()`), where a pick of the other
 ## direction's street is a wrong answer: whether a disc of ground covers the main road's carriageway
-## (`main_road_covered_by()`), where a precinct begins and ends along its street (`street_kind()`) and where its
+## (`main_road_has_any_of()`), where a precinct begins and ends along its street (`street_kind()`) and where its
 ## posts stand (`post_positions()`). The expected tiles are counted out by hand from the lattice drawn in
 ## `_odd_map()`.
 
@@ -53,7 +53,7 @@ func _test_the_home_block_is_its_whole_block_and_nothing_beside_it(t: TestRunner
 			"the next block is not")
 
 func _test_the_border_is_a_block_deep(t: TestRunner) -> void:
-	t.check(CityMap.new(Lattices.game()).outside_depth() == Lattices.game().block(),
+	t.check(CityMap.new(Lattices.game()).outside_depth() == Lattices.across().block(),
 			"the border outside the game's map is a block deep (%d tiles)" % CityMap.new(Lattices.game()).outside_depth())
 	for block: int in [8, 12]:
 		t.check(CityMap.new(Lattices.seven_up_six_across(block, 2)).outside_depth() == block,
@@ -76,11 +76,11 @@ func _test_the_main_road_is_covered_by_a_disc_in_the_streets_own_columns(t: Test
 	var map := _odd_map()
 	map.lay_main_road(1)
 	var radius := 20.0
-	t.check(map.main_road_covered_by(map.tile_to_world(Vector2i(21, 16)), radius),
+	t.check(map.main_road_has_any_of(ShutGround.disc(map.tile_to_world(Vector2i(21, 16)), radius).tiles_within(map.grid())),
 			"a disc over the spine's last column (x = 21) covers its carriageway")
-	t.check(not map.main_road_covered_by(map.tile_to_world(Vector2i(14, 16)), radius),
+	t.check(not map.main_road_has_any_of(ShutGround.disc(map.tile_to_world(Vector2i(14, 16)), radius).tiles_within(map.grid())),
 			"a disc over the road just west of the spine (x = 14) is not the main road's")
-	t.check(not map.main_road_covered_by(map.tile_to_world(Vector2i(22, 16)), radius),
+	t.check(not map.main_road_has_any_of(ShutGround.disc(map.tile_to_world(Vector2i(22, 16)), radius).tiles_within(map.grid())),
 			"a disc over the road just east of the spine (x = 22) is not the main road's")
 
 ## A precinct is paved from the road's edge of the crossroads before its first block to that of the crossroads past

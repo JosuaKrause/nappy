@@ -23,13 +23,65 @@ func run(t: TestRunner) -> void:
 	t.add_child(city)
 	var builder := RunCity.new_builder()
 	builder.leave_out(true, true, false)
-	RunCity.build(city, run, MapCache.of(SEED), builder)
+	var map := MapCache.of(SEED)
+	var laid := _the_edges_of(map)
+	RunCity.build(city, run, map, builder)
 	_test_a_live_event_charges_the_spot_it_stands_on(t, city)
 	_test_calm_ground_fills_sleepiness_faster_than_the_street(t, city)
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
 	_test_a_walk_is_handed_only_while_its_park_is_unused(t, city, run)
+	_test_the_light_and_the_power_reach_every_street_lamp(t, city)
+	_test_a_built_city_still_hands_out_the_edges_its_map_laid(t, city, laid)
 	city.free()
+
+## Each block's open ground's edge as `map` hands it out, by block.
+func _the_edges_of(map: CityMap) -> Dictionary:
+	var edges := {}
+	for block: Vector2i in map.plans_by_block():
+		if map.layout_of(block).has_open_ground():
+			edges[block] = map.calm_edge(block)
+	return edges
+
+## **In a built city an ask makes no second edge** (`CityMap.calm_edge()`): after the city has been built and
+## days dressed on it, every calm area's edge is the object the finished map handed out before. Building a
+## city takes a scene's edges off and on again (`CityMap.witness_only()`), which must drop none.
+func _test_a_built_city_still_hands_out_the_edges_its_map_laid(t: TestRunner, city: City,
+		laid: Dictionary) -> void:
+	var now := _the_edges_of(city.map())
+	var same := 0
+	for block: Vector2i in laid:
+		same += 1 if is_same(laid[block], now.get(block)) else 0
+	t.check(not laid.is_empty() and same == laid.size(),
+			"every one of the %d calm areas is answered by the edge laid once (%d)" % [laid.size(), same])
+
+## **The city wires its lamps**: every lamp it stands, the parks' among them, hears the one switch, the day's light reaches that
+## switch, and a scene set in the blackout cuts it with the signals' power, the glass and the light on the
+## ground of every lamp with it.
+func _test_the_light_and_the_power_reach_every_street_lamp(t: TestRunner, city: City) -> void:
+	var lamps := city.map().fixtures().of_kind(Fixture.Kind.STREET_LAMP).size()
+	lamps += city.find_children("*", "ParkThing", true, false).filter(func(node: Node) -> bool: return node.has_node("Glass")).size()
+	var switch := city.street_lamps()
+	t.check(lamps > 0 and switch.glowing.get_connections().size() == lamps,
+			"every one of the city's %d lamps hears its switch (%d)"
+			% [lamps, switch.glowing.get_connections().size()])
+	# The lamps' own: a light for people on foot lays its glow through the same class (`test_walk_light.gd`).
+	var shines := city.find_children("*", "LampShine", true, false).filter(
+			func(shine: Node) -> bool: return shine.get_parent() is FixtureSprite or shine.get_parent() is ParkThing)
+	t.check(shines.size() == lamps * 2, "each with its glass and its light on the ground (%d)" % shines.size())
+	city.set_daylight(1.0)
+	t.check(_shown(shines) == 0, "by day none is shown (%d)" % _shown(shines))
+	city.set_daylight(0.0)
+	t.check(_shown(shines) == shines.size(), "at dusk every one is (%d)" % _shown(shines))
+	city.start_the_signals(0.0, true)
+	t.check(_shown(shines) == 0, "and a blackout takes glass and ground light together (%d)" % _shown(shines))
+
+## How many of `shines` are shown.
+static func _shown(shines: Array[Node]) -> int:
+	var count := 0
+	for shine: LampShine in shines:
+		count += 1 if shine.visible else 0
+	return count
 
 ## **A day's tutorial route is handed only while its park is unused** (what the city dresses the day
 ## with, `DayStreets.tutorial_route()`, read after `City.start_day()`): day 2's ends at the second
@@ -106,36 +158,28 @@ func _test_a_live_event_charges_the_spot_it_stands_on(t: TestRunner, city: City)
 	instance.free()
 
 ## On a calm tile the city answers the calm curve for the lot the tile lies in (more than the street's
-## 1.0); on a walkable tile
-## that is not calm it answers 1.0.
+## 1.0), at the lot's rim as in its middle; on a walkable tile that is not calm it answers 1.0.
 func _test_calm_ground_fills_sleepiness_faster_than_the_street(t: TestRunner, city: City) -> void:
 	var map: CityMap = city.map()
-	var calm := Vector2i(-1, -1)
+	var asked := 0
+	for anchor: Vector2i in map.zone_anchors():
+		var ground := map.lot_rect(anchor)
+		var blocks := map.lot_blocks(anchor).get_area()
+		# The corner, where the middle of the house block across the street is nearer than the park's own.
+		for tile: Vector2i in [ground.position, ground.end - Vector2i.ONE, ground.get_center()]:
+			if Tile.is_calm(map.tile_at(tile)) and map.calm_blocks_now().has(anchor) \
+					and map.starting_purpose(anchor) != GameEnums.BlockPurpose.COURTYARD:
+				asked += 1
+				t.close_to(city.sleepiness_multiplier(map.tile_to_world(tile)), Tuning.sleepiness_calm_multiplier(blocks),
+						"on calm ground she gains at the calm curve for its lot of %d blocks (%s)" % [blocks, tile], 0.0001)
+	t.check(asked >= 3, "the city has a park of several blocks, asked at two corners and its middle (%d)" % asked)
 	var ordinary := Vector2i(-1, -1)
 	for y in map.size_in_tiles().y:
 		for x in map.size_in_tiles().x:
-			var tile := Vector2i(x, y)
-			if Tile.is_calm(map.tile_at(tile)):
-				# The largest lot, so a gain read off the wrong block count is not equal by luck.
-				if calm.x < 0 or lots(map, tile) > lots(map, calm):
-					calm = tile
-			elif map.tile_at(tile) == GameEnums.TileType.SIDEWALK and ordinary.x < 0:
-				ordinary = tile
-	t.check(calm.x >= 0 and ordinary.x >= 0, "the city has calm ground and ordinary ground")
-	if calm.x < 0 or ordinary.x < 0:
-		return
-	var calm_at := map.tile_to_world(calm)
-	var lot := lots(map, calm)
-	t.check(lot > 1, "the calm ground chosen lies in a lot of several blocks (%d)" % lot)
-	t.close_to(city.sleepiness_multiplier(calm_at), Tuning.sleepiness_calm_multiplier(lot),
-			"on calm ground she gains at the calm curve for its lot of %d blocks" % lot, 0.0001)
-	t.check(city.sleepiness_multiplier(calm_at) > 1.0, "which is more than the street's")
-	t.check(city.sleepiness_multiplier(map.tile_to_world(ordinary)) == 1.0,
+			if ordinary.x < 0 and map.tile_at(Vector2i(x, y)) == GameEnums.TileType.SIDEWALK:
+				ordinary = Vector2i(x, y)
+	t.check(ordinary.x >= 0 and city.sleepiness_multiplier(map.tile_to_world(ordinary)) == 1.0,
 			"and on an ordinary sidewalk it is the plain 1.0")
-
-## The blocks of the calm lot the tile lies in.
-static func lots(map: CityMap, tile: Vector2i) -> int:
-	return map.calm_lot_blocks(map.block_at(map.tile_to_world(tile)))
 
 ## The framing of the whole city is the map grown by the band painted outside it, less the reach of
 ## a glance the caller hands in: a longer look-ahead pulls each edge in by exactly the difference.

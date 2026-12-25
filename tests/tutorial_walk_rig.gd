@@ -15,14 +15,14 @@ extends RefCounted
 ## (`ExcitementSource.landed()`) on a walk stepped this way runs that step first in its own tick, as the game's tick does.
 ##
 ## **Her camera is where the windowed game's would be** (`FollowCamera`): leading her along her facing by the
-## look-ahead (`Stroller.CAMERA_LOOK_AHEAD`), eased in, and trailing her as the drawn camera does, so the
-## director judges sight against the view the player has (28 px ahead of her at a steady walk, not 46);
+## look-ahead (`Stroller.lead_for()`, the further reach up the screen included), eased in, and trailing
+## her as the drawn camera does, so the director judges sight against the view the player has (28 px
+## ahead of her at a steady walk across the screen, not 46);
 ## or, for a measurement, a fixed distance ahead of her (`walk()`'s `ahead`).
 ##
 ## **Met** is a live dog walker inside that view (`Tuning.VIEW_HALF_EXTENT` about the camera's centre).
 ## For each dog walker `walk()` says where she was when it came nearest, on the leg it was first seen
-## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, whether she was still short of
-## lesson (3)'s street (the junction box before it, where its crosswalk is, is not yet that street) when it was first seen, and whether
+## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, and whether
 ## the director sent it: created on a step that spent one of the moments she is owed
 ## (`EventManager.owed_ahead()`), rather than placed at dawn and streamed in.
 
@@ -53,16 +53,16 @@ static func seeds() -> Array[int]:
 		found.append(71717 + i * 91)
 	return found
 
-## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent,
-## short_of_his_street}`;
+## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent}`;
 ## empty with no route to walk. `watching`, when given, is called with the city's map and the route
 ## and answers the callable that is called with her position, her facing and the step's seconds before
 ## each step of the way out to the park (not the way home), for a suite that holds what a watcher asks
 ## of the walk. Her camera leads her as in play, or by `ahead` px along her facing
-## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is). `aside` is her place across her
-## sidewalk on lesson (2)'s street, in px from the middle toward lesson (3)'s street (`placed_aside()`).
+## (its height foreshortened by `Stroller.OBLIQUE_Y`, as the look-ahead is).
+## **On lesson (3)'s street she keeps the sidewalk she comes onto it by** (`_keeping_her_sidewalk()`), out and home: the
+## line crosses the street there, and a walk along it passes the dog walker across the road.
 static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
-		speed := Tuning.WALK_SPEED, watching := Callable(), aside := 0.0) -> Array[Dictionary]:
+		speed := Tuning.WALK_SPEED, watching := Callable()) -> Array[Dictionary]:
 	var met: Array[Dictionary] = []
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
@@ -96,7 +96,8 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 	RunCity.events(city).use_view_focus(focus)
 	var last_centre := [Vector2.INF]
 	var last_travel := [0.0]
-	var path := placed_aside(_to_the_park(city, route), route, city.map(), aside)
+	var line := _to_the_park(city, route)
+	var path := _keeping_her_sidewalk(line, route, city.map(), false)
 	if route and path.size() >= 2:
 		player.global_position = city.map().doorstep_world_position()
 		var seen := {}
@@ -129,17 +130,14 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 				var key := instance.get_instance_id()
 				if sent_now and not before.has(key):
 					sent[key] = true
-				# Any part of his drawn box in her view is in her view (his thought goes up on part of him), and
-				# he stands to look from a third of it: his centre may be out of view while he stands.
+				# Any part of his drawn box in her view is in her view: his centre may be out of it while some of him shows.
 				var in_view := instance.drawn_rect().intersects(
 						Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0))
 				if not seen.has(key):
 					if not in_view:
 						continue
-					var tile := city.map().world_to_tile(her)
 					seen[key] = {"where": "", "nearest": INF, "phase": phase[0],
-							"sent": sent.has(key), "short_of_his_street": not route.is_on_lesson(
-									TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)}
+							"sent": sent.has(key)}
 					met.append(seen[key])
 				var entry: Dictionary = seen[key]
 				var gap := instance.global_position.distance_to(her)
@@ -160,8 +158,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 		if not stood_in_park[0]:
 			met.append({"where": NEVER_IN_THE_PARK, "nearest": INF})
 		phase[0] = HOME
-		var back := path.duplicate()
-		back.reverse()
+		var back := _keeping_her_sidewalk(line, route, city.map(), true)
 		back.append(city.map().doorstep_world_position())
 		_along(player, back, tick, follow, speed)
 	player.free()
@@ -199,6 +196,35 @@ static func _to_the_park(city: City, route: TutorialRoute) -> Array[Vector2]:
 			points.append(map.tile_to_world(best))
 	return points
 
+## **`line`, the way to the park along the route's line, walked `homeward` or not, on the sidewalk of lesson (3)'s street
+## nearer the street she comes from**: the line's points on that street moved across to that sidewalk, and those of the
+## junction box she comes onto it by that lie on the other half of the box left out, so she turns onto it where she is.
+static func _keeping_her_sidewalk(line: Array[Vector2], route: TutorialRoute, map: CityMap,
+		homeward: bool) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	points.append_array(line)
+	if homeward:
+		points.reverse()
+	if route == null or points.is_empty():
+		return points
+	var streets := route.lesson_streets()
+	var street := streets[1]
+	var from := map.tile_rect_to_world(route.line_sidewalk(streets[2 if homeward else 0])).get_center()
+	var way := route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, from, homeward)
+	var across := Vector2.DOWN if street.horizontal else Vector2.RIGHT
+	var middle := map.tile_rect_to_world(street.tile_rect()).get_center()
+	var side := signf((way[0] - middle).dot(across))
+	var box := map.lattice().box_rect(route.junctions()[2 if homeward else 1])
+	var kept: Array[Vector2] = []
+	for point in points:
+		var tile := map.world_to_tile(point)
+		if street.tile_rect().has_point(tile):
+			point += across * (way[0] - point).dot(across)
+		elif box.has_point(tile) and signf((point - middle).dot(across)) != side:
+			continue
+		kept.append(point)
+	return kept
+
 ## **Her way with her place across her sidewalk on lesson (2)'s street moved `aside` px**, toward lesson (3)'s street
 ## (the direction of his way, `TutorialRoute.way_toward_her_along()`, never a direction on the screen; negative is away
 ## from it): every point of the row she walks the street's sidewalk along, after the one she lands on from her first
@@ -208,7 +234,8 @@ static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: City
 		aside: float) -> Array[Vector2]:
 	var moved: Array[Vector2] = []
 	moved.append_array(points)
-	var his_way := route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM) if route else PackedVector2Array()
+	var his_way := route.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
+			points[0]) if route and not points.is_empty() else PackedVector2Array()
 	if aside == 0.0 or his_way.size() < 2:
 		return moved
 	var toward := his_way[1].direction_to(his_way[0])
@@ -220,7 +247,7 @@ static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: City
 		if not on_her_row:
 			continue
 		var tile := map.world_to_tile(moved[i] - toward * 4.0)
-		if not landed and route.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) < 0:
+		if not landed and not route.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile):
 			continue
 		if landed:
 			moved[i] += toward * aside
@@ -230,7 +257,7 @@ static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: City
 ## **Her camera as the windowed game moves it** (`FollowCamera`), on `camera`, which is the rig's own for
 ## a walk and the suite's for the camera's own check: `ahead` px along her facing, or as in play.
 static func following(camera: Camera2D, ahead := AS_IN_PLAY) -> FollowCamera:
-	return FollowCamera.new(camera, ahead, _smoothing_speed())
+	return FollowCamera.new(camera, ahead)
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 		follow: FollowCamera, speed: float, watch := Callable()) -> void:
@@ -248,31 +275,31 @@ static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 ## `stride` along `facing` and puts the camera where the game's would be drawing from by then. In
 ## play (`AS_IN_PLAY`), stepped at the physics rate as `Stroller._update_camera()` and the camera's
 ## position smoothing step it: the offset eased toward the look-ahead along her facing
-## (`Stroller.CAMERA_LOOK_AHEAD`, its height times `Stroller.OBLIQUE_Y`), and the smoothed point
-## eased toward the place she stood `DRAWN_PLACE_LAG_TICKS` ago at the scene camera's smoothing speed
-## (Godot's `Camera2D` moves it that share of the way each tick). Otherwise a fixed `ahead` px along her facing.
+## (`Tuning.CAMERA_LOOK_AHEAD`, its height times `Stroller.OBLIQUE_Y`, and the further reach up the
+## screen, eased once by itself first), and the smoothed point eased toward the place she stood
+## `DRAWN_PLACE_LAG_TICKS` ago at `Stroller.CAMERA_SMOOTHING` (Godot's `Camera2D` moves it that share of
+## the way each tick). Otherwise a fixed `ahead` px along her facing.
 ##
 ## **The place the events read is the windowed game's, not a headless one's**: the camera's tick place there
 ## is one the drawn frames' smoothing leaves, against the interpolated place of the stroller, which stands a
 ## tick behind her, and it depends on the frames' own deltas, so a stroller walked on headless frames led
 ## her 39 px at a steady walk (read once, by a suite not kept) and the windowed game's 28. `DRAWN_PLACE_LAG_TICKS` is what the tick-wise
-## smoothing alone (a lead of 34 px) falls short of that by, measured on a windowed run (`tests/test_follow_camera.gd`
+## smoothing alone falls short of that by, measured on a windowed run (`tests/test_follow_camera.gd`
 ## holds the lead). It is a fit on steady stretches of a straight walk at a 60 Hz display: starts and turns are not measured.
 class FollowCamera:
 	## How many ticks the smoothing chases the place she stood at, behind her tick place: the smoothed point
-	## trails her by the 4 ticks of `share` (0.2) and these on top, 5.88 ticks of her walk, 18 px at `Tuning.WALK_SPEED`.
+	## trails her by the 2.5 ticks of `share` (0.29) and these on top, 4.4 ticks of her walk, 18 px at `Tuning.WALK_SPEED`.
 	const DRAWN_PLACE_LAG_TICKS := 1.88
 	var _trail: Array[Vector2] = []
 	var _camera: Camera2D
 	var _ahead: float
-	var _smoothing: float
 	var _smoothed := Vector2.INF
 	var _offset := Vector2.ZERO
+	var _up_reach := Vector2.ZERO
 
-	func _init(camera: Camera2D, ahead: float, smoothing: float) -> void:
+	func _init(camera: Camera2D, ahead: float) -> void:
 		_camera = camera
 		_ahead = ahead
-		_smoothing = smoothing
 
 	func carry(player: Node2D, facing: Vector2, stride: float, seconds: float) -> void:
 		var lead := Vector2(facing.x, facing.y * Stroller.OBLIQUE_Y)
@@ -289,8 +316,12 @@ class FollowCamera:
 		for i in ticks:
 			player.global_position += facing * (stride / float(ticks))
 			_trail.append(player.global_position)
-			_offset = _offset.lerp(lead * Stroller.CAMERA_LOOK_AHEAD, clampf(tick * 3.0, 0.0, 1.0))
-			var share := clampf(_smoothing * tick, 0.0, 1.0) if _smoothing > 0.0 else 1.0
+			var weight := clampf(tick * Stroller.CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0)
+			# The further reach up the screen is eased once by itself, as the camera eases it.
+			var reach := Stroller.lead_for(facing) - Stroller.lead_for(facing, 0.0)
+			_up_reach = _up_reach.lerp(reach, clampf(tick * Stroller.CAMERA_UP_REACH_EASE, 0.0, 1.0))
+			_offset = _offset.lerp(Stroller.lead_for(facing, 0.0) + _up_reach, weight)
+			var share := clampf(Stroller.CAMERA_SMOOTHING * tick, 0.0, 1.0)
 			_smoothed += (_place_behind(DRAWN_PLACE_LAG_TICKS) - _smoothed) * share
 		_camera.position = _smoothed + _offset - player.global_position
 
@@ -304,20 +335,6 @@ class FollowCamera:
 			return _trail.back()
 		var from := int(floor(at))
 		return _trail[from].lerp(_trail[from + 1], at - float(from))
-
-## The position smoothing speed of the camera in her scene (`scenes/player/stroller.tscn`), read off
-## the scene rather than restated; 0 where it sets none, which leaves no lag (`FollowCamera`).
-static func _smoothing_speed() -> float:
-	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
-	var state := scene.get_state()
-	for i in state.get_node_count():
-		if state.get_node_name(i) != "Camera2D":
-			continue
-		for p in state.get_node_property_count(i):
-			if state.get_node_property_name(i, p) == "position_smoothing_speed":
-				var speed: float = state.get_node_property_value(i, p)
-				return speed
-	return 0.0
 
 static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

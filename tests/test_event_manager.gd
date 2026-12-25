@@ -43,7 +43,6 @@ func run(t: TestRunner) -> void:
 		_test_a_catch_by_the_vans_man_is_lost_to_the_van,
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
-		_test_a_row_held_live_in_an_area_stays_until_it_is_let_go,
 		_test_an_ambient_group_answers_the_ground_it_stands_on,
 		_test_an_event_that_has_run_does_not_run_again,
 		_test_an_ambient_row_that_has_run_stays_spent,
@@ -607,7 +606,7 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	rig.free()
 
 ## **What a thought about a thing in sight asks of the events**: the rows with a picture any part of which is in
-## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_the_whole_of()`), the solid bodies whose
+## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_plainly()`), the solid bodies whose
 ## centre stands on a stretch, never one that only reaches it (`bodies_centred_on()`), and of a live row what its field
 ## is at the top of its beat at a point (`loudest_at()`).
 func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it(t: TestRunner) -> void:
@@ -619,7 +618,20 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 	var cyclist := events.spawn_extra(Shipped.rows().by_id("cyclist"), her + Vector2(0.0, 64.0))
 	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	t.check(events.rows_in_sight().has(hut), "a row with a picture in her view is in sight")
-	t.check(events.sees_the_whole_of(hut), "and its box is wholly in it")
+	t.check(events.sees_plainly(hut) and events.sees_half_of(hut), "and its box is wholly in it")
+	var box := hut.drawn_rect()
+	var half := Tuning.VIEW_HALF_EXTENT
+	events.visible_view().look(Rect2(Vector2(box.position.x + 1.0, her.y - half.y), half * 2.0), null)
+	t.check(events.rows_in_sight().has(hut) and not events.sees_plainly(hut) and events.sees_half_of(hut),
+			"one pixel past the picture's edge she does not see it plainly, though most of it is in view")
+	events.visible_view().look(Rect2(Vector2(box.end.x - 2.0, her.y - half.y), half * 2.0), null)
+	t.check(events.rows_in_sight().has(hut) and not events.sees_plainly(hut) and not events.sees_half_of(hut),
+			"and a sliver at the edge is not half of it")
+	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
+	hut.visible = false
+	t.check(not events.sees_plainly(hut) and not events.sees_half_of(hut),
+			"one that is not drawn (inside a checkpoint's hut) is not seen, wherever it stands")
+	hut.visible = true
 	var stretch := Rect2(hut.body_position() - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
 	var centred := events.bodies_centred_on(stretch)
 	t.check(centred.size() == 1 and centred[0] == hut, "the hut's centre is on the stretch it stands on")
@@ -629,7 +641,7 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 	t.check(cyclist.loudest_at(cyclist.body_position()) > 0.0 and cyclist.loudest_at(her + Vector2(5000.0, 0.0)) == 0.0,
 			"a row with a field is loud at its own feet and silent far off")
 	events.visible_view().look(VisibleView.around(her + Vector2(5000.0, 5000.0), null).camera_view(), null)
-	t.check(not events.rows_in_sight().has(hut) and not events.sees_the_whole_of(hut),
+	t.check(not events.rows_in_sight().has(hut) and not events.sees_plainly(hut),
 			"and out of her view it is neither in sight nor wholly seen")
 	events.retire(hut)
 	events.retire(cyclist)
@@ -721,37 +733,6 @@ func _test_an_event_waits_until_she_is_near_it(t: TestRunner) -> void:
 			% [Tuning.EVENT_STREAM_RADIUS, _widest_field()]
 			+ "never already on top of her when it appears")
 
-## **A row held live inside an area is in the world wherever she is, and only that row's plan inside
-## it** (`EventManager.keep_live_within()`, for the opening shot's view of a park she is not at): a
-## row of another kind standing beside it, and the same row elsewhere, stay out until she is near,
-## and once it is let go of (`let_go_of_within()`) streaming is by her again.
-func _test_a_row_held_live_in_an_area_stays_until_it_is_let_go(t: TestRunner) -> void:
-	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
-	var at := CrowdLanes.arterial_pavement(_stage.map())
-	var area := Rect2(at - Vector2(60.0, 60.0), Vector2(400.0, 120.0))
-	var held := EventPlan.new(Shipped.rows().by_id("squirrels"), at)
-	var beside := EventPlan.new(Shipped.rows().by_id("burning_building"), at + Vector2(200.0, 0.0))
-	var elsewhere := EventPlan.new(Shipped.rows().by_id("squirrels"),
-			at + Vector2(0.0, Tuning.EVENT_STREAM_RADIUS * 1.5))
-	var away := at - Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0)
-	_stage.events().start_recipe([beside, held, elsewhere] as Array[EventPlan], DaySpec.for_day(1),
-			1, away)
-	t.check(not held.is_in_the_world() and not beside.is_in_the_world(),
-			"she is far from all three, so none is in the world")
-	var live := _stage.events().keep_live_within("squirrels", area)
-	t.check(live != null and held.is_in_the_world() and _live(held) == live,
-			"holding the row in the area puts its plan there in the world now")
-	t.check(not beside.is_in_the_world() and not elsewhere.is_in_the_world(),
-			"and nothing else: not another row beside it, not the row elsewhere")
-	_stage.events().stream_around(away)
-	t.check(held.is_in_the_world() and _live(held) == live,
-			"it stays while she is far away, the very instance")
-	t.check(_stage.events().keep_live_within("burning_building", Rect2(at + Vector2(900.0, 900.0),
-			Vector2.ONE)) == null, "an area with none of the row in it holds nothing")
-	_stage.events().let_go_of_within("squirrels", area)
-	_stage.events().stream_around(away)
-	t.check(not held.is_in_the_world(), "let go of, it goes out as she is beyond its radius")
-
 ## **The ground the day's ambient animals stand on** in an asked-for area is a rect round each flock of
 ## an ambient row (the squirrels) standing in it and round nothing else: a flock outside the area, a
 ## one-body ambient row (a playground) and a one-shot stand on none, which is what the city keeps the
@@ -773,7 +754,7 @@ func _test_an_ambient_group_answers_the_ground_it_stands_on(t: TestRunner) -> vo
 		return
 	t.check(ground[0].has_point(at + Vector2(spread, 0.0)) and ground[0].has_point(at - Vector2(0.0, spread)),
 			"it takes in the whole of the group's spread round its middle")
-	t.check(not ground[0].has_point(at + Vector2(spread + EventManager.AMBIENT_ROOM + 2.0, 0.0)),
+	t.check(not ground[0].has_point(at + Vector2(spread + EventPlan.AMBIENT_ROOM + 2.0, 0.0)),
 			"and goes no further than the animals' pictures")
 
 func _widest_field() -> float:
@@ -1252,8 +1233,8 @@ func _live(plan: EventPlan) -> EventInstance:
 ## sidewalk and steps out onto the carriageway and back:
 ##
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
-## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
-##   only with her own walking and never jumps to another piece of ground;
+## - **the badge holds still**: its place keeps the same offset up the street from her every frame, on the
+##   sidewalk he comes down, so it moves only with her own walking and never jumps to another piece of ground;
 ## - **he is created once his second is up, on a sidewalk, at a place wholly out of her sight, with his telegraph
 ##   spent**, and he comes into sight as soon as he moves — or, where the ground just out of sight is
 ##   a cross street's carriageway and his sidewalk is beyond it, as soon as he has ridden that far —
@@ -1299,8 +1280,8 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	manager.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	var created: Array[EventInstance] = []
 	var placed: Array[Vector2] = []
-	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.down_her_line(map, def, at, Vector2.UP, VisibleView.around(at, null))
+	var where := PendingWarning.kept_down_her_line(map, def, Vector2.UP,
+			func() -> VisibleView: return VisibleView.around(player.global_position, null))
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
 		placed.append(place)
 		var path := PendingWarning.route_down_her_line(map, place, at, Vector2.UP)
@@ -1310,6 +1291,8 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		return true
 	var warning := manager.warn_first(def, her, where, arrive)
 	t.check(warning != null, "the cyclist's warning goes up on the sidewalk she is walking")
+	if warning:
+		warning.keep_to_the_line(Vector2.UP)
 	if not warning:
 		manager.free()
 		holder.free()
@@ -1338,7 +1321,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 			walked["came_at"] = walked["elapsed"]
 			return true
 		walked["looked"] += 1
-		if not (warning.points_at() - from).is_equal_approx(offset):
+		if not warning.points_at().is_equal_approx(Vector2(her.x, from.y) + offset):
 			walked["jumped"] += 1
 		# North up the sidewalk, then a stride out onto the carriageway and back.
 		var step := Vector2.UP
@@ -1360,16 +1343,16 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	var jumped: int = walked["jumped"]
 	var came_at: float = walked["came_at"]
 	t.check(looked > 0 and jumped == 0,
-			"it was watched (%d frames) and its place kept its offset from her every frame (%d not)"
+			"it was watched (%d frames) and its place kept its offset up the street from her every frame (%d not)"
 			% [looked, jumped])
 	t.check(created.size() == 1 and came_at <= Tuning.WARNING_ALONE_MAX + 2.0 * STEP,
 			"he is created once his %.2fs badge is over (%.2fs)" % [def.warned_for(), came_at])
 	if created.size() == 1:
 		var bike := created[0]
 		var view := VisibleView.around(her, null)
-		t.check(ground.has(map.tile_at(map.world_to_tile(bike.global_position))),
-				"on a sidewalk")
-		# Where he is created, before the step of the same frame that starts him onto the screen.
+		# Where he is created, before the step of the same frame that starts him onto the screen: from the last
+		# pixels of a sidewalk that step takes him onto the crosswalk he rides over to her.
+		t.check(ground.has(map.tile_at(map.world_to_tile(placed[0]))), "on a sidewalk")
 		t.check(SpawnSiting.is_out_of_sight(view, EventFootprints.footprint_of(def), her,
 				placed[0]),
 				"at a place wholly out of sight the frame he exists (%s, now %s)" % [placed[0], bike.global_position])

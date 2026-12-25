@@ -1,7 +1,8 @@
 class_name NeighborStarts
 extends RefCounted
 ## **The starts day 10's neighbor may be drawn from**: the sidewalk tiles whose walk home is within
-## a band of the walk asked for (`field`, `CityMap.walk_field()`), off her screen and on ground a
+## a band of the walk asked for (`field`, `CityMap.walk_field()`), off her screen
+## (`SpawnSiting.Rule.DRAWING_OFF_THE_VIEW`, over all that is drawn of the neighbor) and on ground a
 ## contact may stand on (`SpawnSiting.CONTACT_GROUND`). The draw takes the n-th tile offered, so the
 ## tiles are listed in `CityMap.tiles_of_type()`'s order and the same day offers the same tiles.
 ##
@@ -62,7 +63,8 @@ func forget() -> void:
 
 ## **Every tile the draw chooses among**, in `CityMap.tiles_of_type()`'s order: a sidewalk tile
 ## whose walk over `field` is within the band of `wanted`, at least `clear_of_her` px from `her`
-## (`Vector2.INF` for no one) and on ground a contact may stand on (`ground`).
+## (`Vector2.INF` for no one) with nothing drawn there in her view, and on ground a contact may stand on
+## (`ground`, `SpawnSiting.ask_of_ground()` of what the neighbor draws).
 func offered(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask,
 		her: Vector2) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
@@ -70,7 +72,7 @@ func offered(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask,
 		var walk := field[tile.y * _width + tile.x]
 		if walk < 0 or absi(walk - wanted) > _band:
 			continue
-		if _is_clear_of(tile, her) and _stands_on(tile, ground):
+		if _is_clear_of(tile, her, ground) and _stands_on(tile, ground):
 			found.append(tile)
 	return found
 
@@ -80,10 +82,14 @@ func is_offered(field: PackedInt32Array, wanted: int, tile: Vector2i, ground: Sp
 	var walk := _map.distance_at(field, tile)
 	if walk < 0 or absi(walk - wanted) > _band:
 		return false
-	return _is_clear_of(tile, her) and _stands_on(tile, ground)
+	return _is_clear_of(tile, her, ground) and _stands_on(tile, ground)
 
-func _is_clear_of(tile: Vector2i, her: Vector2) -> bool:
-	return her == Vector2.INF or _map.tile_to_world(tile).distance_to(her) >= _clear_of_her
+func _is_clear_of(tile: Vector2i, her: Vector2, ground: SpawnSiting.Ask) -> bool:
+	if her == Vector2.INF:
+		return true
+	var at := _map.tile_to_world(tile)
+	return at.distance_to(her) >= _clear_of_her \
+			and _siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, ground, at)
 
 ## `SpawnSiting.CONTACT_GROUND`: legal ground, then open to the mover.
 func _stands_on(tile: Vector2i, ground: SpawnSiting.Ask) -> bool:

@@ -5,12 +5,33 @@ extends Node
 
 # ---------------------------------------------------------------- movement ---
 
-const WALK_SPEED := 92.0
-const RUN_SPEED := 168.0
-const ACCELERATION := 700.0
-const FRICTION := 900.0
+## How fast she walks, in px of ground a second, whichever way she goes: a block and the street beside it in 4.9 s
+## across the screen and 5.0 up it. *(inbox #2566 in fluffy-koala,
+## the player, after playing it: "I do like the overall horizontal speed though"; and "the horizontal and vertical
+## block walking time should be the same", inbox #2565.)* What is timed to her walk is worked out from it, or says beside itself why it is not.
+const WALK_SPEED := 124.2
+## How fast she runs: 1.83 times her walk. *(PLAYTEST-27: "there should only ever be one speed (plus a second via
+## running)".)*
+const RUN_SPEED := 226.8
+## How quickly she gets up to speed, in px a second each second: a walk from standing in 0.13 s. In proportion to her
+## speeds, so a tap of a key moves her as many of the city's tiles as its length says and no more.
+const ACCELERATION := 945.0
+## How quickly she slows, in px a second each second, whether she lets go or is steered aside or back the way she came
+## (`quickness()`): down from a walk in 0.08 s, and round from a walk into a run the other way in 0.32 s, which every
+## chase's answer is counted with. **What counts here is the ground it takes**, 5 px from a walk: what comes at her
+## closes at a multiple of her speeds, so a turn that takes more ground is a late answer that is caught.
+const FRICTION := 1640.0
 ## Below this speed the player counts as idle (sleepiness drains).
 const IDLE_SPEED_THRESHOLD := 12.0
+
+## How quickly her velocity changes, in px a second each second, while she goes `going` and is steered `steered`, both
+## over the ground: by `ACCELERATION` from standing and along the way she goes, by `FRICTION` with nothing pressed or
+## steered straight across it or back, and between the two for a turn between, so a step aside takes no more ground
+## than a stop.
+func quickness(going: Vector2, steered: Vector2) -> float:
+	if going == Vector2.ZERO:
+		return ACCELERATION
+	return lerpf(FRICTION, ACCELERATION, maxf(going.normalized().dot(steered.normalized()), 0.0))
 
 # ------------------------------------------------------------- sleepiness ---
 
@@ -26,7 +47,7 @@ const METER_MAX := 100.0
 ## so a change to the length of a day cannot quietly make the street sufficient again.
 const SLEEPINESS_GAIN_WALKING := 0.42
 ## How much faster calm ground fills the meter than an ordinary street. A four-block zone is
-## **14.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
+## **11.9s from empty**, against a whole day of clean pavement reaching three quarters of the bar.
 ##
 ## Deliberately generous once the park is reached, because **the day is meant to be lost on the
 ## way there and not in it.** That makes this the constant that decides whether a day is winnable
@@ -36,15 +57,19 @@ const SLEEPINESS_GAIN_WALKING := 0.42
 ##
 ## It also has to be visibly faster than the pavement, not merely faster. A small multiple of a
 ## rate nobody can see does not read as a reward at all.
-const SLEEPINESS_CALM_ZONE_MULTIPLIER := 16.0
+##
+## **Its other end is the walk across the park**: one walk from corner to corner of a four-block zone, 11.0s at her
+## walk, may not fill the meter by itself, or arriving is the whole game. So a zone that grows, or a slower walk,
+## asks a lower number here, and a faster one bears a higher (`tests/test_generator.gd` holds it, for every shape of zone).
+const SLEEPINESS_CALM_ZONE_MULTIPLIER := 20.0
 
 ## How much faster again a **small** calm area fills it, as a curve over the lot's size.
 ##
 ## The rate goes as `1 / sqrt(blocks)`, normalised so a `CALM_ZONE_BLOCKS`-square zone is the base:
-## **16x for four blocks (14.9s from empty), 22.6x for two (10.5s), 32x for one (7.4s)**.
+## **20x for four blocks (11.9s from empty), 28.3x for two (8.4s), 40x for one (6.0s)**.
 ##
 ## **It divides by the side and not by the area, because a lap is a length.** A four-block zone is
-## 27 tiles across and 26 up and has a route through it; a single block is ten tiles across and has a lap
+## 27 tiles across and 30 up and has a route through it; a single block is ten tiles across and twelve up and has a lap
 ## round it. Paying inversely to the *width* of a lot pays each of them about the same for a lap, so
 ## a small area stops being the weaker destination for a reason that has nothing to do with what it
 ## is for, and *which* calm area to head for stays a real question — which is `docs/CITY.md`'s own
@@ -186,28 +211,30 @@ const COLUMN_SPACING := 128.0
 ## moment he reaches her rather than a field she can stroll out of.
 const OFFICER_STOP_SECONDS := 1.0
 
-## How fast it hunts once it starts — the same 130px/s every other pursuer in the game moves at
-## (`charging_dog`, `alley_robbery`, the man an investigating patrol lets out).
-## `validate_pursuit` allows the band
-## `WALK_SPEED + PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 112 to 148 — and a
+## **How fast everything that comes after her goes**, in px/s (`charging_dog`, `alley_robbery`, the hunting
+## roadblock's guard, the man an investigating patrol lets out, the masked man on the stairs): **halfway between her
+## walk and her run**, 175.5, so walking away loses ground as fast as running away gains it, which is what makes the
+## two answers read as opposites. `validate_pursuit` allows the band
+## `WALK_SPEED + PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 144 to 207 — and a
 ## second speed inside it would be a second answer to "can I outrun this", which is the one
 ## question a pursuit is allowed to ask.
-const HEAT_HUNTS_SPEED := 130.0
+const PURSUER_SPEED := (WALK_SPEED + RUN_SPEED) * 0.5
 
 # --------------------------------------------------------------------- city ---
 
 const TILE_SIZE := 32
-# **The numbers the city's streets are laid out by**: four counts of tiles and four widths in px.
-# `StreetLattice` is the one reader of them (`StreetLattice.of_the_game()`,
-# `tools/check_lattice_readers.py`): everything else asks the lattice it is handed, so a street's
-# width is asked of the street.
+# **The sizes a city is laid out by**, as the game is played: `CitySizes` is the one reader of them
+# (`CitySizes.of_the_game()`, `tools/check_lattice_readers.py`), and `TILE_SIZE` is a tile's side inside a
+# block there. A run may be given others by flag (`RunConfig.city_sizes()`), so everything else asks the
+# lattice it is handed, and a street's width is asked of the street.
 #
-# **A sidewalk's and a road's width is theirs, and its tiles share it out** (`StreetSection`), so
-# only a street's tiles are ever another size than `TILE_SIZE`, and only across the street. A width
-# whose tiles would be under `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
+# **A sidewalk's and a road's width is theirs, and its tiles share it out** (`StreetSection`): a street's
+# tiles are another size than a block's, only across the street. A width whose tiles would be under
+# `TILE_SIZE` or too wide to say "this tile is shut" of is refused.
 
-## A block's side, in tiles.
-const BLOCK_SIZE := 10
+## A block's width across the screen and its depth up it, in tiles.
+const BLOCK_TILES_WIDE := 10
+const BLOCK_TILES_DEEP := 12
 ## One sidewalk's width, in tiles; a street has one on each side of its road. A 1-tile sidewalk
 ## leaves only 2px of clearance for the rig, which makes walking a street feel like threading a
 ## needle.
@@ -222,6 +249,19 @@ const SIDEWALK_PX_ACROSS := 72
 const ROAD_PX_ACROSS := 96
 const SIDEWALK_PX_UP := 80
 const ROAD_PX_UP := 128
+## How many archways each courtyard is cut with, one tile wide each and onto a street of its own, one or
+## two. With one, a court is a pocket with one door; with two it is a way through the block, in by one
+## street and out by the one across it (`CityGenerator`).
+const COURTYARD_ARCHWAYS := 1
+## **The one number of the rows a building needs**: the fewest rows deep a building piece is, every one
+## a row of wall and the rest roof. At 2 a piece is one row of wall and one row of roof, and at 4 it is
+## one floor (two rows of wall) and two rows of roof. An even number of two or more.
+const MIN_BUILDING_ROWS := 4
+## **How far a roof is drawn over the sidewalk behind its building, in px**, so that whoever walks at the
+## sidewalk's south edge is partly behind it. A picture's number: where she can walk does not know it.
+## *(inbox #2520: "let's do 16px -- that keeps the dog still visible / recognizable".)* So
+## whatever can hurt her or warn her at that edge stays recognizable beside the roof.
+const ROOF_REACH_PX := 16
 ## Odd on both axes, and that is a constraint rather than a coincidence: an odd lattice has a
 ## **middle block**, and the home goes in it. See `CityGenerator._place_home`.
 ##
@@ -239,6 +279,20 @@ const ROAD_PX_UP := 128
 ## population per corridor, the arterial index — so a change here is a change to the whole density
 ## table. **Re-measure rather than convert.**
 const CITY_BLOCKS := Vector2i(11, 11)
+
+
+# ------------------------------------------------------------- up the screen ---
+# **How a length running up the screen counts beside one running across it**: `GroundRule` is the one reader, and
+# everything else asks the rule its map hands out. A run may be given the first two by flag
+# (`RunConfig.ground_rule()`, `--up-the-screen`).
+
+## How fast whatever moves by the rule goes up and down the screen beside sideways. At 1 it goes as fast.
+const SPEEDS_UP_THE_SCREEN := 1.0
+## How far a reach goes up and down the screen beside sideways. At 1 it goes as far.
+const DISTANCES_UP_THE_SCREEN := 1.0
+## How much of its length ground running up the screen shows in the cars' pictures: the sine of the 40 degrees their
+## camera looks down. It is what the pictures are rendered from and no dial.
+const PICTURES_UP_THE_SCREEN := 0.643
 
 
 # ------------------------------------------------------------- street trees ---
@@ -307,12 +361,12 @@ const MAX_CALM_BLOCKS := 7
 
 # ---------------------------------------------------- multi-block calm zones ---
 # A calm area has to be big enough to have a *route* through it. Progress requires motion —
-# standing still *drains* sleepiness — and a calm block is ten tiles across, which is jointly
+# standing still *drains* sleepiness — and a calm block is ten tiles by twelve, which is jointly
 # sufficient for a **lap**: the player circles inside it until the meter fills. That is not a
 # balance problem and no balance pass removes it.
 #
 # A square zone is 2x2 blocks with the streets between them absorbed, so it is
-# two blocks and a street, 928px across and 880 up, against a block's 320 — and a stretch
+# two blocks and a street, 928px across and 1008 up, against a block's 320 by 384 — and a stretch
 # of calm becomes a traverse of somewhere with sides to it. See docs/CITY.md, "Calm zones".
 
 ## Blocks per side of the **square** calm zone, which is the size every rate here is pitched
@@ -331,11 +385,11 @@ const CALM_ZONE_BLOCKS := 2
 ## rectangle — so a 2x1 is a lot of two blocks with the single street between them painted over.
 ##
 ## Both orientations are here on purpose. A city whose rectangles all run the same way is a rule
-## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x10
+## somebody learns once rather than a place, and the two are genuinely different to walk: a 27x12
 ## strip is a length with two ends, and which end you come in at is a route decision.
 ##
 ## The rate curve covers them without a case: `sleepiness_calm_multiplier` is `1 / sqrt` of the
-## block count, so two blocks fill in 10.5s against the square's 14.9s and a 2x1 pays for about one
+## block count, so two blocks fill in 8.4s against the square's 11.9s and a 2x1 pays for about one
 ## traverse of its long side, exactly as a square pays for one diagonal.
 const CALM_ZONE_SHAPES: Array[Vector2i] = [
 	Vector2i(CALM_ZONE_BLOCKS, CALM_ZONE_BLOCKS),
@@ -416,8 +470,8 @@ const REGION_COUNT := 4
 const REGION_WALL_FIRST_DAY := 9
 
 
-## How much clear ground a region door keeps around each of its own bodies — a hut, a boom or an
-## alley post. No event may be sited so that its own field (`EventDef.field_reach()`) reaches inside
+## How much clear ground a region door keeps around each of its own bodies — a hut or a
+## boom. No event may be sited so that its own field (`EventDef.field_reach()`) reaches inside
 ## this radius of one, and no mover's beat or path may run through it: the day's rules refuse the
 ## candidate (`DoorClearanceRule`), and `EventDirector.due()` waits rather than siting one in
 ## front of her there. *(2026-09-20, the player: "there should be a gap for events immediately
@@ -496,6 +550,13 @@ const CROWD_FIELD_RADIUS := 800.0
 ## Speed range, min..max. Walkers are slower than the player on purpose: passing someone is
 ## something *she* does, at a distance she chooses.
 const PEDESTRIAN_SPEED := Vector2(46.0, 74.0)
+
+## **How many of the crowd wait for the light at the main road, of one**: they stand at the curb while the light for people
+## on foot is red, so that she learns from them that it is (the player: "let's have some people who stop at the red light so
+## the player gets the hint that the light is red", inbox #2693 in azure-sparrow). The rest go over on red as soon as the
+## cars let them, which the player finds fine. A pick, set by how many reds show her somebody who stands and not for its own
+## sake: `tests/probes/mossy_goose_reds_with_somebody_waiting.gd` counts them. Who it is, `WaitAtTheCurb` says.
+const CROWD_WAITS_AT_RED := 0.4
 ## Ordinary traffic outpaces a walk but never quite matches the fire engine: an emergency
 ## vehicle has to stay the fastest thing on the road, or its long telegraph stops reading as
 ## urgency and starts reading as ordinary traffic.
@@ -614,15 +675,10 @@ const BUMP_STEP_ASIDE_TIME := 2.5
 ## honest three ways: they only move a lane, they cannot move into the carriageway
 ## (`WalkerStrategy._pavement_band`), and at `RUN_SPEED` she covers the notice distance in 0.57s against
 ## the 0.36s they need to clear a lane, so **running still hits people**.
-const CROWD_YIELD_DISTANCE := 96.0
+##
+## So the distance is seconds of her walking, a little over one.
+const CROWD_YIELD_DISTANCE := 1.044 * WALK_SPEED
 
-## The car's body, as a box rather than a circle: a car is two tiles long and one wide, and a
-## radius that covered its length would kill people standing beside it. The body is symmetric about
-## the car's centre, but only its *front half* kills (`Crowd._strike()`): the box runs from the
-## centre forward `CAR_STRIKE_HALF_LENGTH` and `CAR_STRIKE_HALF_WIDTH` either side of the axis, so
-## nobody dies behind a car that drives away from them.
-const CAR_STRIKE_HALF_LENGTH := 26.0
-const CAR_STRIKE_HALF_WIDTH := 14.0
 ## Below this a car cannot run anybody over, however close they stand to it. A car halted at a
 ## zebra is scenery, and walking into one must not end the day.
 const CAR_STRIKE_MIN_SPEED := 20.0
@@ -634,6 +690,11 @@ const CAR_STRIKE_MIN_SPEED := 20.0
 ## hundredth past a tenth is what gives a road of 64 px a horn of 1.6 s and not of 1.5.
 const FAIR_TIME_SPARE := 0.11
 
+## **How many times over she can walk off a road while its horn sounds** (`car_horn_time()`). The fairness contract asks
+## for `TELEGRAPH_HARD_FAIL_MARGIN` of them (`required_horn_time()`); the rest is time to notice and to choose, which
+## walking faster does not shorten.
+const CAR_HORN_CROSSINGS := 2.7
+
 ## The horn itself, as a jolt on the car that sounded it. A near miss costs something even
 ## when it is only a near miss.
 const CAR_HORN_INTENSITY := 18.0
@@ -644,44 +705,40 @@ const CAR_HORN_INNER_RADIUS := 45.0
 const CAR_HORN_OUTER_RADIUS := 132.0
 
 ## Traffic that queues instead of driving through itself. A car keeps `CAR_HEADWAY_TIME` seconds of
-## clear road in front of it and never closes to less than `CAR_GAP_MIN`, which is a car's own
-## length plus a nose.
+## clear road in front of it and never closes to less than its own length plus a nose, `CAR_QUEUE_NOSE`
+## (`VehicleFootprint.least_gap()`).
 ##
 ## The relationship that matters, and the one `tests/crowd_rig.gd` states: the headway has to
 ## be longer than the *braking* time from cruise, or a car physically cannot honour it and the
 ## queue resolves by interpenetration again. `CAR_BRAKE` is shared with the zebra, so this is
 ## free to check and cheap to get wrong.
 const CAR_HEADWAY_TIME := 0.85
-const CAR_GAP_MIN := 66.0
+const CAR_QUEUE_NOSE := 14.0
 
 ## Deceleration when a car gives way at a crossing, the hardest it can push: what its stopping distance
 ## (`CarStrategy.braking_distance()`) and the amber (`signal_amber_seconds()`) are worked out from.
 const CAR_BRAKE := 320.0
 
 ## How far ahead a car looks for a crossing to give way at. The relationship that matters is
-## `CAR_ZEBRA_SIGHT > CarStrategy.braking_distance(CAR_SPEED.y) + CAR_STOP_LINE_SETBACK`: a car always has
-## room to stop **at the line** for a zebra it can see, so giving way is never a screech.
+## `CAR_ZEBRA_SIGHT` over `CarStrategy.braking_distance(CAR_SPEED.y)`, half a car and the room it stands short of the
+## line together: a car always has room to stop **at the line** for a zebra it can see, so giving way is never a screech.
 const CAR_ZEBRA_SIGHT := 200.0
-## How far before the paint a car giving way comes to rest, measured to the car's centre. Its
-## nose is `CAR_STRIKE_HALF_LENGTH` in front of that, so it stops a few pixels short of the
-## zebra rather than over it.
+## How far short of its line the nose of one of the crowd's cars, or of an event's at its real size, stands: at a
+## junction box, whose near edge is the crosswalk's (`GiveWay.stop_line()`), and at a gate (`VehicleFootprint.stop_line_setback()`).
 ##
 ## **Giving way is aimed at a place, and this is the place.** Braking toward *zero speed* from
-## wherever a car happens to notice leaves it wherever the curve runs out — and `CAR_ZEBRA_SIGHT`
-## is nearly four times the distance it needs, so that is usually most of a block short — while
+## wherever a car happens to notice leaves it wherever the curve runs out, usually most of a block short, while
 ## saying nothing about not stopping on the paint. A car half a block back and a car parked on the
 ## crosswalk are the same missing thing.
-##
-## Why it matters more than it sounds: the painted carriageway is one of the two things standing
-## in for a telegraph in the traffic fairness contract. A car halted on the zebra is scenery by
-## `CAR_STRIKE_MIN_SPEED` and cannot hurt anybody — but it is *unreadable* scenery sitting on the
-## one place the game has told the player is the safe way across.
+const CAR_STOP_LINE_SPARE := 8.0
+## The same at a junction box for an event's car whose picture is not at its real size yet
+## (`EventDef.drives_at_its_real_size()`).
 const CAR_STOP_LINE_SETBACK := 34.0
 
 ## How far out a car starts watching the junction it is coming to.
 ##
 ## The relationship, the same one `CAR_ZEBRA_SIGHT` keeps and for the same reason: it has to
-## exceed `CarStrategy.braking_distance(CAR_SPEED.y)` by the setback, or a car that has only just seen a box
+## exceed `CarStrategy.braking_distance(CAR_SPEED.y)` by the setback and half a car, or a car that has only just seen a box
 ## it must wait at cannot stop before it. Below that the give-way turns into a car standing in the
 ## middle of the junction, which is the failure it exists to prevent rather than a milder version
 ## of it.
@@ -692,13 +749,15 @@ const CAR_JUNCTION_SIGHT := 200.0
 ##
 ## **The radius is the city's geometry rather than a dial.** A turn is a circle on the ground between two lanes
 ## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
-## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over twice the
-## car's own half width (`CAR_STRIKE_HALF_WIDTH`, 14px), under which an arc sweeps the body's inner flank backwards
-## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
-## radius or wider is refused, not squeezed.
+## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over the
+## car's own half width on the ground (23.2px, `VehicleFootprint`), under which an arc sweeps the body's inner flank backwards
+## through the centre of its own circle, which is a pivot rather than a turn. A turn into an arm that cannot be taken at that
+## radius or wider is refused, not squeezed. **The half turn in the street is tighter in its middle**, 23.0px on a street running up, since
+## between two curbs there is no wider one (`CarTurn`): it is a hair under half the car's width, and the wide arcs before and after it
+## are what makes it read as a turn.
 ##
 ## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 50px of
-## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 54, 1.4s — both long enough to watch, where
+## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 51.75, 1.4s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.39s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
 ## StreetLattice.tightest_turn()` is 112px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
@@ -729,22 +788,54 @@ const EVENT_STREAM_RADIUS := 900.0
 ## boundary does not flicker in and out as the player paces.
 const EVENT_STREAM_HYSTERESIS := 260.0
 
+## How far the camera leads the player, in px: across the screen, and `Stroller.OBLIQUE_Y` of it down
+## the screen or, before `CAMERA_LOOK_AHEAD_UP`, up it.
+const CAMERA_LOOK_AHEAD := 46.0
+## **How much further the camera leads her straight up the screen**, in px: the height of a grown
+## figure from its feet. Every figure stands upward from its feet, so something coming down the screen
+## at her is whole in the picture that much later than something coming up at her. With this the two
+## are whole in the picture equally far off (*inbox #2688 in azure-sparrow, the player: "up or down
+## shouldn't really matter, no?"*). Turned part of the way up, the share is `Stroller._share_up()`'s.
+const CAMERA_LOOK_AHEAD_UP := 42.0
+## **How much further still the camera leads her the longer she keeps going one way** (`LeadGrowth`), in
+## px, whole after `LeadGrowth.WHOLE_AFTER`: across the screen, down it and up it *(inbox #2728 in
+## silver-bunny, the player: "in general we can let the camera smoothly move so she can see more ahead of
+## her"; inbox #2741 in amber-marten: "80px looks good vertically. can be proportionally more horizontally")*.
+## Down and up are what the player saw as the 80 px clip. `--lead-grows` asks for another reach across and down.
+const CAMERA_LEAD_GROWS_ACROSS := 110.0
+const CAMERA_LEAD_GROWS_DOWN := 45.0
+const CAMERA_LEAD_GROWS_UP := 33.0
+## The furthest across `--lead-grows` may ask for: every distance that keeps a thing from appearing or going in
+## her view is worked from it, so each holds, and is the same, at whichever reach a run is played. Further, and
+## turning up the screen from a walk across would take her under a corner the thumbs' controls cover.
+const CAMERA_LEAD_GROWS_ACROSS_MOST := 125.0
+## The widest the view swings, in world px on either axis, for an explosion at full strength where she
+## stands (`ViewShake`): two screen pixels at zoom 2 for every one here. A first number, shown to the
+## player before it ships.
+const VIEW_SHAKE_PX := 3.0
+
+## What `OUT_OF_SIGHT` stands past the furthest corner of the view, in px, for the camera's smoothing,
+## which trails her by up to 10px at a run.
+const OUT_OF_SIGHT_SPARE := 10.0
 ## Far enough from the player that nothing there can be seen, which is what *nothing vanishes while
-## you are looking at it* is measured against.
+## you are looking at it* is measured against: `OUT_OF_SIGHT_SPARE` past the furthest corner the view
+## reaches from her. That corner is the view's own half extents (640x360 of world, the camera at zoom 2
+## over a 1280x720 viewport) with the lead across in full, the furthest it may grow to included, while the
+## further reach up is still in, as after turning aside from a walk up, and an explosion's shake on both axes.
 ##
-## The camera sits on her at zoom 2 over a 1280x720 viewport, so the visible world is 640x360 and
-## its far corner is 367px away; `Stroller.CAMERA_LOOK_AHEAD` can push that to about 410 on the
-## trailing side. 420 is the first round number outside it.
-##
-## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately more than twice this: an
+## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately about twice this: an
 ## event is put in the world *long* before it can be seen, so that nothing is ever watched into
 ## existence. This is the other end of the same rule — nothing is watched out of existence either.
-const OUT_OF_SIGHT := 420.0
+const OUT_OF_SIGHT := sqrt(
+		(VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + CAMERA_LEAD_GROWS_ACROSS_MOST + VIEW_SHAKE_PX)
+		* (VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + CAMERA_LEAD_GROWS_ACROSS_MOST + VIEW_SHAKE_PX)
+		+ (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)
+		* (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)) + OUT_OF_SIGHT_SPARE
 
 ## How far ahead of the player an `AHEAD` event crosses her line, in px. This is a *reaction
-## window* stated as a distance: at `WALK_SPEED` it is the two seconds she gets between seeing
+## window* stated as a distance: the ground she walks in the two seconds she gets between seeing
 ## the cat crouch and reaching the place it bolts through.
-const AHEAD_LEAD_DISTANCE := 184.0
+const AHEAD_LEAD_DISTANCE := 2.0 * WALK_SPEED
 ## Half the visible view along each axis, in px, from her: the camera sits on her at zoom 2 over a
 ## 1280x720 viewport, so the visible world is 640x360 — 320px sideways, 180px vertically.
 ##
@@ -841,8 +932,8 @@ const HINT_SHOWS_PER_LESSON := 3
 ## not an end she can walk out of**. *(Amendment 8 of M226, the player: "pursuers should never (or a
 ## long time) stop pursuing if she walks -- that will make it impossible to walk away".)* Walking
 ## away loses by construction: the pursuer is faster than a walk, and it keeps coming for longer than
-## any start it can be given takes to close at the 38px/s walking leaves it (from just off screen to
-## her side, about 340px, that is under 9s). Running is what ends a chase, at `PURSUIT_SHAKEN_OFF`'s
+## any start it can be given takes to close at the 51px/s walking leaves it (from just off screen to
+## her side, about 340px, that is under 7s). Running is what ends a chase, at `PURSUIT_SHAKEN_OFF`'s
 ## rate, so the sprint is priced by how soon she runs, never by this clock. A long cap rather than
 ## none, so a pursuer stood against a wall it cannot get round lets go in the end rather than
 ## charging her from behind it for the rest of the day. Every pursuer holds it: the day-3 dog, the
@@ -912,8 +1003,8 @@ const PURSUIT_MIN_NOTICE := 1.5
 ##
 ## **Stated over the player, not over the gap**, and the two are not the same rule in a real street.
 ## The same idea as geometry — *the gap has been opening for this long* — is unusable: a run opens
-## the gap at 38px/s against the day-3 dog, a fifth of a pixel a frame, so anything that momentarily
-## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.37s the
+## the gap at 51px/s against the day-3 dog, less than a pixel a frame, so anything that momentarily
+## stops her gaining ground resets the timer to zero. A corner, a kerb, a pedestrian, the 0.32s the
 ## about-turn itself takes. The dog then goes on chasing somebody who is visibly sprinting, which is
 ## the one outcome that makes the mechanic unteachable.
 ##
@@ -1092,10 +1183,11 @@ func signal_main_green_seconds(apart: float, box: float) -> float:
 ## It is a clearance period rather than a warning — the crossing arm stays red through it, and a car
 ## too close to stop is treated as already in the box — so it is as long as a car that commits as it
 ## begins takes to clear the box for whoever walks on the side street's green: the last distance the
-## slowest car can stop in, the box, and the front half of its body, which is the half that kills.
+## slowest car can stop in, the box, and the front half of its body heading up the screen, as
+## the main road runs, which is the half that kills.
 func signal_amber_seconds(box: float) -> float:
 	var commits_at := CAR_SPEED.x * CAR_SPEED.x / (2.0 * CAR_BRAKE)
-	return _fair_with_a_spare((commits_at + box + CAR_STRIKE_HALF_LENGTH) / CAR_SPEED.x)
+	return _fair_with_a_spare((commits_at + box + VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(true)) / CAR_SPEED.x)
 
 ## **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in
 ## its lane on a road `road_width` px wide**: 2.2 s on 96 px and 2.9 on 128, counted over the way a car
@@ -1104,7 +1196,7 @@ func signal_amber_seconds(box: float) -> float:
 ## stands on (`WorldMap.road_px_at()`). This is the traffic fairness contract, and
 ## `tests/test_tuning_fairness.gd` holds the warning she gets to it.
 func car_horn_time(road_width: float) -> float:
-	return _fair_with_a_spare(required_horn_time(road_width))
+	return _fair_with_a_spare(road_width * CAR_HORN_CROSSINGS / WALK_SPEED)
 
 ## Shortest horn a lethal car may fairly give on a road `road_width` px across, which is what she has
 ## to clear when it goes: long enough to walk out of the carriageway before the car arrives, with the
@@ -1114,11 +1206,11 @@ func required_horn_time(road_width: float) -> float:
 	return road_width * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
 
 ## **How far from her the crowd asks a car whether it sounds its horn**, on streets whose widest road is
-## `widest_road` px: as far as the fastest car drives in the longest horn there is, and half a car, since
+## `widest_road` px: as far as the fastest car drives in the longest horn there is, and half a car at its longest, heading across the screen, since
 ## the horn is timed from the nose and the distance is to the car's middle. Any nearer and the watch,
 ## not the car's speed, would say when she is warned.
 func car_horn_watch(widest_road: float) -> float:
-	return CAR_SPEED.y * car_horn_time(widest_road) + CAR_STRIKE_HALF_LENGTH
+	return CAR_SPEED.y * car_horn_time(widest_road) + VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)
 
 ## `shortest`, the fewest seconds that are fair, with `FAIR_TIME_SPARE` over it and rounded up to a tenth.
 func _fair_with_a_spare(shortest: float) -> float:

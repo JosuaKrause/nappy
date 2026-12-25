@@ -11,8 +11,9 @@ func run(t: TestRunner) -> void:
 	_test_every_park_is_peopled_the_same_every_time(t)
 	_test_each_figure_stands_on_its_own_ground_clear_of_the_others(t)
 	_test_a_figure_keeps_clear_of_what_the_park_already_stands(t)
+	_test_who_sits_has_a_bench_and_who_stands_a_reason(t)
 	_test_a_parks_people_are_not_each_others_twins(t)
-	_test_a_child_plays_on_the_sand(t)
+	_test_a_child_is_where_the_playground_has_a_place_for_one(t)
 
 ## The park blocks of `map` on day 1.
 func _parks(map: CityMap) -> Array[Vector2i]:
@@ -24,8 +25,11 @@ func _parks(map: CityMap) -> Array[Vector2i]:
 			found.append(block)
 	return found
 
-func _people(map: CityMap, block: Vector2i, standing: Array[Rect2] = []) -> Array[ParkPeople.Placed]:
-	return ParkPeople.placed(map, block, map.layout_of(block), standing)
+func _is_a_child(placed: ParkPeople.Placed) -> bool:
+	return placed.look().who() in ParkPersonLook.CHILDREN
+
+func _people(map: CityMap, block: Vector2i, kept_clear: Array[Rect2] = []) -> Array[ParkPeople.Placed]:
+	return ParkPeople.placed(map, block, map.layout_of(block), kept_clear)
 
 func _key(placed: ParkPeople.Placed) -> String:
 	var look := placed.look()
@@ -34,6 +38,9 @@ func _key(placed: ParkPeople.Placed) -> String:
 
 ## The room `placed` is given, as world ground.
 func _room_of(placed: ParkPeople.Placed) -> Rect2:
+	if placed.pose() == ParkPeople.Pose.SITTING:
+		var drawn := ParkSeat.drawn(placed.look().way())
+		return Rect2(placed.at() + drawn.position, drawn.size)
 	var room: Vector2 = ParkPeople.ROOM_FOR[placed.pose()]
 	return Sprites.standing_rect(placed.at(), room)
 
@@ -56,7 +63,7 @@ func _test_every_park_is_peopled_the_same_every_time(t: TestRunner) -> void:
 			if first.map(_key) != again.map(_key):
 				unlike.append("%d %s" % [seed_value, block])
 			var adults := first.filter(func(placed: ParkPeople.Placed) -> bool:
-					return placed.pose() != ParkPeople.Pose.CHILD)
+					return not _is_a_child(placed))
 			if adults.is_empty():
 				empty.append("%d %s" % [seed_value, block])
 			if map.layout_of(block).has_playground() and adults.size() == first.size():
@@ -68,7 +75,7 @@ func _test_every_park_is_peopled_the_same_every_time(t: TestRunner) -> void:
 
 ## **A figure stands where it can be seen whole, on its own ground, and never in another**: a
 ## grown-up's feet on open grass (`GameEnums.TileType.PARK`) and its room inside the park's open
-## ground, off the playground's sand; a child's feet on the sand; and no two rooms within
+## ground, its feet off the playground; a child's feet on the playground; and no two rooms within
 ## `ParkPeople.ROOM` of each other, so no two figures read as one shape.
 func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunner) -> void:
 	var figures := 0
@@ -87,9 +94,9 @@ func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunne
 				var tile := map.world_to_tile(placed.at())
 				var rect := _room_of(placed)
 				var on_ground := map.tile_at(tile) == GameEnums.TileType.PLAYGROUND
-				if placed.pose() != ParkPeople.Pose.CHILD:
+				if not _is_a_child(placed):
 					on_ground = map.tile_at(tile) == GameEnums.TileType.PARK and map.is_open(tile) \
-							and park.encloses(rect) and not rect.intersects(sand)
+							and park.encloses(rect) and not sand.has_point(placed.at())
 				if not on_ground:
 					off_ground.append("%d %s at %s" % [seed_value, block, placed.at()])
 				for other in rects:
@@ -100,15 +107,20 @@ func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunne
 	t.check(off_ground.is_empty(), "every figure stands on its own ground (not %s)" % [off_ground])
 	t.check(overlapping.is_empty(), "and clear of every other (not %s)" % [overlapping])
 
-## **What the park already stands is kept clear**: handed a picture over the middle of each park,
-## as a tree's or the swing frame's is handed (`City._dress_block()`), no figure's picture comes
-## within `ParkPeople.ROOM` of it, where the same park handed nothing stands someone there.
+## **What the park stands and what the day's animals keep is kept clear**: no grown-up who stands is within `ParkPeople.ROOM`
+## of a tree, a bench or a piece of the playground, and handed the middle of each park as the animals' ground, no figure's picture comes
+## near it, where the same park handed nothing stands someone there.
 func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -> void:
 	var stood_there := 0
 	var inside: Array[String] = []
+	var in_a_thing := 0
 	for seed_value in SEEDS:
 		var map := MapCache.of(seed_value)
 		for block in _parks(map):
+			var things := map.park_furniture(block).pictures()
+			for placed in _people(map, block):
+				if placed.pose() == ParkPeople.Pose.STANDING:
+					in_a_thing += int(things.any(_room_of(placed).grow(ParkPeople.ROOM).intersects))
 			var park := map.tile_rect_to_world(map.layout_of(block).open_ground())
 			var middle := Rect2(park.position + park.size * 0.25, park.size * 0.5)
 			for placed in _people(map, block):
@@ -121,7 +133,38 @@ func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -
 					inside.append("%d %s at %s" % [seed_value, block, placed.at()])
 	t.check(stood_there > 0, "with nothing standing, people stand in the parks' middles (%d)"
 			% stood_there)
-	t.check(inside.is_empty(), "with a picture there, nobody does (%s)" % [inside])
+	t.check(inside.is_empty(), "with animals there, nobody does (%s)" % [inside])
+	t.check(in_a_thing == 0, "and nobody stands in a tree, a bench or the swings (%d do)" % in_a_thing)
+
+## **Somebody sits in every park, each on a bench of their own and facing as it does, and who stands has a reason to**: they are
+## on the grass, right beside a path, the open place or the playground.
+const BESIDE := 40.0
+
+func _test_who_sits_has_a_bench_and_who_stands_a_reason(t: TestRunner) -> void:
+	var nobody_sits: Array[String] = []
+	var wrong: Array[String] = []
+	for seed_value in SEEDS:
+		var map := MapCache.of(seed_value)
+		for block in _parks(map):
+			var free := {}
+			for bench in map.park_furniture(block).benches():
+				free[bench.at()] = bench.way()
+			var benches := free.size()
+			var park := map.park_layout(block)
+			for placed in _people(map, block):
+				match placed.pose():
+					ParkPeople.Pose.SITTING:
+						if free.get(placed.at(), &"") != placed.look().way():
+							wrong.append("%d %s sits at %s" % [seed_value, block, placed.at()])
+						free.erase(placed.at())
+					ParkPeople.Pose.STANDING:
+						var from := park.clear_round(placed.at())
+						if from <= 0.0 or from > BESIDE:
+							wrong.append("%d %s stands at %s, %.0f px from any path" % [seed_value, block, placed.at(), from])
+			if free.size() == benches:
+				nobody_sits.append("%d %s" % [seed_value, block])
+	t.check(nobody_sits.is_empty(), "somebody sits in every park (not in %s)" % [nobody_sits])
+	t.check(wrong.is_empty(), "on a bench of their own, and who stands does so beside a path (not %s)" % [wrong])
 
 ## **Nobody's nearest neighbor is their own double**: of the grown-ups of a park, and of its children, the one
 ## standing nearest to somebody is always somebody else, and each of the modelled people is there before any is
@@ -145,13 +188,11 @@ func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
 				rolls[placed.roll()] = true
 				if placed.pose() != ParkPeople.Pose.SITTING:
 					ways[placed.look().way()] = true
-				else:
-					t.check(placed.look().way() == ParkPersonLook.SOUTH, "who sits faces south, as the bench does")
 			for standing in _what_may_stand_in(map, block):
 				var children: Array[ParkPeople.Placed] = []
 				var grown_ups: Array[ParkPeople.Placed] = []
 				for placed in _people(map, block, standing):
-					if placed.pose() == ParkPeople.Pose.CHILD:
+					if _is_a_child(placed):
 						children.append(placed)
 					else:
 						grown_ups.append(placed)
@@ -171,7 +212,7 @@ func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
 			"of %d people nobody's nearest is their own double (not %s)" % [neighbors, beside_a_double])
 	t.check(left_out.is_empty(), "each is in a park once before any is there twice (not %s)" % [left_out])
 	t.check(shared == 0, "no two people have the same clock (%d do)" % shared)
-	t.check(ways.size() == ParkPersonLook.WAYS.size(), "who stands or plays faces every way (%s)"
+	t.check(ways.size() == 3, "who stands or plays faces every way (%s)"
 			% [ways.keys()])
 
 ## What a park may already hold when its people are placed: nothing, or one thing two tiles wide at each of
@@ -197,21 +238,21 @@ func _nearest_to(somebody: ParkPeople.Placed, others: Array[ParkPeople.Placed]) 
 			nearest = other
 	return nearest
 
-## **A child digs in the sand and nowhere else**: the ground its play takes is on the playground, wherever
-## on it the child kneels and whichever way it faces.
-func _test_a_child_plays_on_the_sand(t: TestRunner) -> void:
+## **A child kneels in a sandbox or stands by the swings, each where the playground has a place for one** (`Playground.children()`),
+## and digs nowhere else.
+func _test_a_child_is_where_the_playground_has_a_place_for_one(t: TestRunner) -> void:
 	var children := 0
-	var off_the_sand: Array[String] = []
+	var elsewhere: Array[String] = []
 	for seed_value in SEEDS:
 		var map := MapCache.of(seed_value)
 		for block in _parks(map):
-			var sand := map.tile_rect_to_world(map.layout_of(block).playground_rect())
+			var spots := {}
+			for spot in map.park_furniture(block).playground().children():
+				spots[spot.at()] = [spot.way(), ParkPeople.Pose.CHILD_ON_FOOT if spot.is_on_foot() else ParkPeople.Pose.CHILD]
 			for placed in _people(map, block):
-				if placed.pose() != ParkPeople.Pose.CHILD:
+				if not _is_a_child(placed):
 					continue
 				children += 1
-				var ground: Rect2 = ParkPersonLook.PLAY_GROUND[placed.look().way()]
-				if not sand.encloses(Rect2(placed.at() + ground.position, ground.size)):
-					off_the_sand.append("%d %s at %s" % [seed_value, block, placed.at()])
-	t.check(children > 0 and off_the_sand.is_empty(),
-			"what each of %d children digs is on the sand (not %s)" % [children, off_the_sand])
+				if spots.get(placed.at()) != [placed.look().way(), placed.pose()]:
+					elsewhere.append("%d %s at %s" % [seed_value, block, placed.at()])
+	t.check(children > 0 and elsewhere.is_empty(), "each of %d children is at a place of its own (not %s)" % [children, elsewhere])

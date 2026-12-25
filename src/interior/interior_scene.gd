@@ -48,9 +48,14 @@ extends WorldContext
 ## **The meter does not fall in the escape's basement** *(inbox #765 in minty-lemur: "let's not replenish the meter
 ## in the basement it's a tense situation")*: walking there earns no decay, awake or asleep, so a
 ## blow's 40 to 50 points stay on the meter and the blows add up. It is the ground's
-## multiplier like the others, `InteriorScene.decay_multiplier()`, and it is the only ground inside
-## the building that is not 1.0.
+## multiplier like the others, `InteriorScene.decay_multiplier()`.
 const EXCITEMENT_DECAY_BASEMENT_MULTIPLIER := 0.0
+## **The lobby calms the baby faster than any other ground**, so that the run from the masked man and a
+## bang on the way are off the meter before the basement, where nothing comes off. It is the last ground
+## before the basement that gives anything back, and a walk across it takes off what 9.5s of walking a
+## hallway would: enough for the 36 points the run costs somebody who stood on his stairs before she ran, and the
+## first explosion outside after it. **A longer or shorter way through the lobby moves this by as much.**
+const EXCITEMENT_DECAY_LOBBY_MULTIPLIER := 3.8
 const FINALE_DISTANT_FLASH_MAX_SECONDS := 5.0
 ## The wait between two **distant** flashes in the hallway windows, as a bounded distribution
 ## rather than a period. *(2026-09-19: "the flashing lights in the window are too rare"; and, on
@@ -660,16 +665,20 @@ func _layer_node(layer: int, name: String, y_sorted := false) -> Node2D:
 # `InteriorScene` is a `WorldContext`, so the baby asks it how loud it is here: the answer of the
 # events it is handed (`WorldContext.use_excitement_sources()`, the sources of the day's
 # `EventManager` on the building's map, or none while the building is walked empty), and the
-# basement's decay.
+# basement's and the lobby's decay.
 
 ## **The basement gives nothing back**: the meter does not fall while she is in it, awake or asleep
 ## (`EXCITEMENT_DECAY_BASEMENT_MULTIPLIER`), so what a vent charges her with stays until she
-## is out. Every other part of the building is an ordinary 1.0.
+## is out. **The lobby before it gives back the most** (`EXCITEMENT_DECAY_LOBBY_MULTIPLIER`). Every other
+## part of the building is an ordinary 1.0.
 ##
 ## Overrides WorldContext.decay_multiplier.
 func decay_multiplier(world_position: Vector2) -> float:
-	if InteriorMap.part_at(_map.world_to_tile(world_position)) == "basement":
-		return EXCITEMENT_DECAY_BASEMENT_MULTIPLIER
+	match InteriorMap.part_at(_map.world_to_tile(world_position)):
+		"basement":
+			return EXCITEMENT_DECAY_BASEMENT_MULTIPLIER
+		"lobby":
+			return EXCITEMENT_DECAY_LOBBY_MULTIPLIER
 	return 1.0
 
 # ------------------------------------------------------------------ transitions ---

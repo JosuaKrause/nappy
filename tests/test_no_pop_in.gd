@@ -5,7 +5,7 @@ extends RefCounted
 ## `PendingWarning.down_her_line()` (the cyclist, the loose dog, the schoolchildren, the street chase
 ## and the dog walker the director sends, the last child of the pack and the policeman behind the
 ## robber included),
-## `along_her_heading()` (the day-3 dog), `on_its_route()` (the fire engine), `in_its_lane()` (day
+## `kept_down_her_heading()` (the day-3 dog), `on_its_route()` (the fire engine), `in_its_lane()` (day
 ## 13's column, and the convoy and the patrol the director sends) and
 ## `just_out_of_sight()` (the resistance's robber and guard) — puts the thing wholly outside the
 ## camera's whole view.
@@ -16,7 +16,7 @@ extends RefCounted
 ## (`EventLook.drawn_rect_now()`: its pictures, its shadow, and its danger caret from the
 ## caret's own drawing numbers and its own projection of her), asked of a look made round a fake
 ## event that answers what the arrival answers (`FakeEvent.answering_as()`). A footprint
-## (`footprint_of()`) that leaves anything out fails here. Asked over every bearing, cameras led every way her look-ahead can
+## (`arriving_footprint_of()`) that leaves anything out fails here. Asked over every bearing, cameras led every way her look-ahead can
 ## lead them, both input schemes (a corner the joystick's controls cover is not off screen for this),
 ## real cities as well as open ground, the column's lane at the main road's ends, and through a
 ## portrait window turned the way the game turns it.
@@ -37,7 +37,7 @@ const BEARINGS := 48
 func run(t: TestRunner) -> void:
 	_test_open_ground_over_every_bearing_and_camera(t)
 	_test_her_own_sidewalk_on_real_cities(t)
-	_test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t)
+	_test_the_lessons_dog_walker_created_at_the_far_end_of_his_street(t)
 	_test_the_road_and_the_lane(t)
 	_test_the_patrol_sent_down_the_road(t)
 	_test_the_lane_at_the_ends_of_the_road(t)
@@ -56,8 +56,8 @@ static func _rows() -> Array[EventDef]:
 			Shipped.rows().by_id("guardsman_giving_chase")]
 	return rows
 
-## The cameras she can be seen through, standing at `her`: on her, and led by her look-ahead
-## (`Stroller.CAMERA_LOOK_AHEAD`, foreshortened by `Stroller.OBLIQUE_Y` vertically) in each of eight
+## The cameras she can be seen through, standing at `her`: on her, and led as far as her camera ever leads
+## her (`Stroller.longest_lead_for()`, the part that grows as she goes on whole) in each of eight
 ## directions; each in both schemes, the tap scheme's first and the joystick's after it, so a view at
 ## an odd index is a joystick view.
 static func _views(her: Vector2) -> Array[VisibleView]:
@@ -65,7 +65,7 @@ static func _views(her: Vector2) -> Array[VisibleView]:
 	var leads: Array[Vector2] = [Vector2.ZERO]
 	for i in 8:
 		var way := Vector2.RIGHT.rotated(TAU * i / 8.0)
-		leads.append(Vector2(way.x, way.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD)
+		leads.append(Stroller.longest_lead_for(way))
 	for lead in leads:
 		for joystick: bool in [false, true]:
 			var view := VisibleView.new()
@@ -145,12 +145,13 @@ func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 			for i in BEARINGS:
 				var way := Vector2.RIGHT.rotated(TAU * i / BEARINGS)
 				var places: Array[Vector2] = [SpawnSiting.just_out_of_sight(
-						SpawnSiting.seen_from(view, her), EventFootprints.footprint_of(row), her,
+						SpawnSiting.seen_from(view, her), EventFootprints.arriving_footprint_of(row), her,
 						way)]
 				if row.comes_down_her_line():
 					places.append(PendingWarning.down_her_line(null, row, her, way, view))
 				if row.pursues():
-					places.append(PendingWarning.along_her_heading(null, row, her, way, view))
+					places.append(PendingWarning.kept_down_her_heading(null, row, way,
+							func() -> VisibleView: return view).call(her))
 				for at in places:
 					var instance := _arrival(row, at, her)
 					placed += 1
@@ -201,35 +202,31 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 			"on real cities, nothing any of %d sidewalk arrivals draws is in view on its first frame%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
-## **Lesson (3)'s dog walker, created along his way at the edge of her view, every 4 px, from a corner past his street's
-## far end** (`PendingWarning.furthest_out_of_sight_along()`, `EventDirector.LESSON_WALKER_SEARCH_STEP`): on the real cities'
-## arterial sidewalk, a way from a point out of her sight toward her, with her at each of the places along it and every
-## camera: wherever he is created, nothing he draws is in view on his first frame.
-func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t: TestRunner) -> void:
+## **Lesson (3)'s dog walker, created at the far end of his street where that is out of her sight**
+## (`PendingWarning.may_stand_out_of_sight()`): on the real cities' arterial sidewalk, with her at each of the places toward
+## it and every camera, wherever he may be created, nothing he draws is in view on his first frame.
+func _test_the_lessons_dog_walker_created_at_the_far_end_of_his_street(t: TestRunner) -> void:
 	var placed := 0
 	var popped: Array[String] = []
 	var row := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value, Lattices.game())
-		var start := CrowdLanes.arterial_pavement(map)
-		var from := start
-		var to := start + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
+		var far := CrowdLanes.arterial_pavement(map)
+		var near := far + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
 		for k in range(1, 16):
-			var her := start + Vector2(0.0, float(k) * Tuning.TILE_SIZE * 3.0)
+			var her := far + Vector2(0.0, float(k) * Tuning.TILE_SIZE * 3.0)
 			if not map.in_bounds(map.world_to_tile(her)):
 				continue
 			for view in _views(her):
-				var at := PendingWarning.furthest_out_of_sight_along(map, row, her, from, to, view,
-						EventDirector.LESSON_WALKER_SEARCH_STEP)
-				if at == Vector2.INF:
+				if not PendingWarning.may_stand_out_of_sight(map, row, her, far, view):
 					continue
-				var instance := _arrival(row, at, her, PackedVector2Array([at, to * 2.0 - from]))
+				var instance := _arrival(row, far, her, PackedVector2Array([far, near * 2.0 - far]))
 				placed += 1
 				if _drawn_in(view, instance) and popped.size() < 3:
-					popped.append("seed %d at %v, her at %v" % [seed_value, at, her])
+					popped.append("seed %d at %v, her at %v" % [seed_value, far, her])
 				instance.free()
 	t.check(placed > 20 and popped.is_empty(),
-			"on real cities, nothing he draws, created along his way every 4 px, is in view on his first frame (%d placed)%s"
+			"on real cities, nothing he draws, created at the far end of his street, is in view on his first frame (%d placed)%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
 ## The fire engine on its road, from every point up its street she may stand at, day 13's column
@@ -247,7 +244,7 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 	for up in range(0, 400, 16):
 		var her := kerb - Vector2.DOWN * float(up) + Vector2(48.0, 0.0)
 		for view in _views(her):
-			var at := PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0, view)
+			var at := PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0), view)
 			if at != Vector2.INF:
 				var engine := _arrival(truck, at, her, PackedVector2Array([at, kerb]))
 				placed += 1
@@ -358,7 +355,7 @@ static func _beside_the_streets(map: CityMap) -> Array[Vector2]:
 			var at := map.tile_to_world(tile)
 			var apart := true
 			for other in points:
-				if other.distance_to(at) < Lattices.game().block() * Tuning.TILE_SIZE:
+				if other.distance_to(at) < Lattices.across().block() * Tuning.TILE_SIZE:
 					apart = false
 			if apart:
 				points.append(at)
@@ -428,7 +425,7 @@ func _test_a_turned_window_shows_nothing_either(t: TestRunner) -> void:
 			for i in BEARINGS:
 				var way := Vector2.RIGHT.rotated(TAU * i / BEARINGS)
 				var at := SpawnSiting.just_out_of_sight(SpawnSiting.seen_from(view, her),
-						EventFootprints.footprint_of(row), her, way)
+						EventFootprints.arriving_footprint_of(row), her, way)
 				var instance := _arrival(row, at, her)
 				var rect := _drawn_by(instance)
 				instance.free()

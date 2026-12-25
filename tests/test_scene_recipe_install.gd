@@ -18,13 +18,13 @@ const STROLLER_SCENE_AT := Vector2i(16, 16)
 ## The context city every task scene is built on.
 const CONTEXT := 1917501
 ## The sidewalk at an alley mouth of that city, where a mast scene's player starts.
-const MOUTH := Vector2i(115, 80)
+const MOUTH := Vector2i(115, 90)
 ## The recipe whose city most cases stand on, and whose column of army trucks the column case authors.
 const TRUCKS := "res://scene-recipes/trailer-trucks.json"
 ## The seed a recipe boot starts its run on.
 const RECIPE_SEED := 11
 ## Where day 11's own mast stands on the context city, a sidewalk a mast may be put on.
-const MAST_AT := Vector2(4688, 2426)
+const MAST_AT := Vector2(3308, 3072)
 
 func run(t: TestRunner) -> void:
 	var loaded := SceneRecipe.load_file(TRUCKS, Lattices.game())
@@ -226,7 +226,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	for plan in made.events.plans():
 		if plan.row_id() == "fallen_tree":
 			fallen += 1
-			t.check(not made.map.main_road_covered_by(plan.body_at(), plan.blocking_radius()),
+			t.check(not made.map.main_road_has_any_of(plan.shut_ground().tiles_within(made.map.grid())),
 					"an authored fallen tree's body does not reach the main road's carriageway")
 	t.check(fallen > 0, "a fallen tree was authored (%d)" % fallen)
 	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
@@ -234,7 +234,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	var reaching := 0
 	for plan in made.events.plans():
 		if plan.row_id() == "fallen_tree" \
-				and made.map.main_road_covered_by(plan.body_at(), plan.blocking_radius()):
+				and made.map.main_road_has_any_of(plan.shut_ground().tiles_within(made.map.grid())):
 			reaching += 1
 	t.check(errors.is_empty() and reaching > 0,
 			"under the escape's spec the same tree is sited without the main-road keeping: %s (%d)"
@@ -245,7 +245,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 			made.map.fixtures().refused_tiles(), [] as Array[Vector2i], false)
 	var reaches := false
 	for body in left_alone.bodies():
-		reaches = reaches or made.map.main_road_covered_by(body.body_at(), body.blocking_radius())
+		reaches = reaches or made.map.main_road_has_any_of(body.shut_ground().tiles_within(made.map.grid()))
 	t.check(reaches, "the case is real: the same street's tree reaches it when the answer is false")
 	_free(stood)
 
@@ -278,14 +278,14 @@ func _test_an_authored_row_across_the_main_road_is_refused_for_a_day_and_not_the
 	_free(stood)
 
 ## The first tile of the main road's carriageway on `map` between two junctions, reading it row by
-## row: a road tile of a street segment that the main road covers (`CityMap.main_road_covered_by()`).
+## row: a road tile of a street segment that the main road covers (`CityMap.main_road_has_any_of()`).
 func _a_main_road_tile(map: CityMap) -> Vector2i:
 	for y in range(map.size_in_tiles().y):
 		for x in range(map.size_in_tiles().x):
 			var tile := Vector2i(x, y)
 			if map.tile_at(tile) == GameEnums.TileType.ROAD \
 					and map.street_network().segment_containing(tile) != null \
-					and map.main_road_covered_by(map.tile_to_world(tile), 1.0):
+					and map.main_road_has_any_of([tile]):
 				return tile
 	return Vector2i(-1, -1)
 

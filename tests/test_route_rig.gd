@@ -507,13 +507,18 @@ func _test_plan_never_steps_on_a_plain_road_tile_when_the_sidewalk_reaches(t: Te
 # ---------------------------------------------------------------- bodies ---
 
 ## A `delivery_van` held on the middle of the kerb tile `kerb`, the lane a seal holds a body in
-## (`SealPlanner.sealed_variant()`): a 22px body with a lane on either side of it whose middle is nearer
+## (`SealPlanner.sealed_variant()`): a body along the curb with a lane on either side of it whose middle is nearer
 ## its side than her radius, which is the ground these checks are about. The van a day parks stands across its
 ## sidewalk (`SidewalkStance`) and leaves no such lane beside it.
 func _a_van_held_at(kerb: Vector2i) -> EventInstance:
 	return RunCity.events(_city).spawn_extra(
 			SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true),
 			_city.map().tile_to_world(kerb))
+
+## How far `point` lies from the side of `van`, the rectangle it keeps her off (`EventInstance.solid_box()`); 0 inside it.
+func _off_the_side_of(van: EventInstance, point: Vector2) -> float:
+	var ground := van.solid_box()
+	return point.distance_to(point.clamp(ground.position, ground.end))
 
 ## A kerb tile with a two-lane pavement behind it and a building behind that, the carriageway in
 ## front, and the same on the three tiles either side along the street — the site the van is held
@@ -602,10 +607,9 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 			"the tile record has the van's kerb tile and not the frontage tile beside it")
 	var clear := planner.body_clear_tiles()
 	# A tile is kept clear of exactly where its middle is nearer the van's side than her radius: the frontage
-	# and the carriageway's first lane are where the streets' tiles across put them, 10px from the van's side
-	# on tiles of 32px and further on the game's.
+	# and the carriageway's first lane are where the streets' tiles across put them.
 	var surface := func(tile: Vector2i) -> float:
-		return van.global_position.distance_to(_city.map().tile_to_world(tile)) - van.ground_shape().reach()
+		return _off_the_side_of(van, _city.map().tile_to_world(tile))
 	for named: Array in [[frontage, "the frontage tile beside the van"],
 			[kerb - inward, "the carriageway's first lane beside the van"]]:
 		var tile: Vector2i = named[0]
@@ -653,9 +657,9 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 	# the street's tiles across are.
 	var van_row := SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true)
 	var van := RunCity.events(_city).spawn_extra(van_row, _city.map().tile_to_world(lane)
-			+ Vector2(inward) * (van_row.ground_shape().reach() + 10.0))
+			+ Vector2(inward) * (van_row.body().half_across_its_street(inward.x != 0) + 10.0))
 	var surface := func(point: Vector2) -> float:
-		return van.global_position.distance_to(point) - van.ground_shape().reach()
+		return _off_the_side_of(van, point)
 	var centre := _city.map().tile_to_world(lane)
 	t.check(surface.call(centre) < Tuning.PLAYER_BODY_RADIUS,
 			"the lane's centre is nearer the van's side than her radius (%.1fpx)" % surface.call(centre))
@@ -1661,49 +1665,49 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles, and act 4's, day 12's on run seed 17, ends a sample short of the calm
+## so day 10's never idles, act 2's ends on its way to the day's task, and act 4's, day 12's on run seed 17, ends a sample short of the calm
 ## ground it comes to, where the rig paces to settle the baby (`RouteRig._pace()`).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
-## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
+## 300 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
 ## is a real frame, three walks) is what keeps it from being longer.
-const WALK_TICKS := 400
+const WALK_TICKS := 300
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
 	[6, 46, [
-		Vector2(3562.1, 3414.0), Vector2(3684.7, 3414.0), Vector2(3807.4, 3414.0), Vector2(3930.1, 3414.0),
-		Vector2(3930.1, 3414.0), Vector2(3930.1, 3414.0), Vector2(3930.1, 3414.0), Vector2(3918.0, 3414.0),
-		Vector2(4040.6, 3414.0), Vector2(4163.3, 3414.0), Vector2(4286.0, 3414.0), Vector2(4408.6, 3414.0),
-		Vector2(4531.3, 3414.0), Vector2(4654.0, 3414.0), Vector2(4776.6, 3414.0), Vector2(4899.3, 3414.0),
-		Vector2(5022.0, 3414.0), Vector2(5144.6, 3414.0), Vector2(5267.3, 3414.0), Vector2(5390.0, 3414.0),
-		Vector2(5512.6, 3414.0), Vector2(5635.3, 3414.0), Vector2(5758.0, 3414.0), Vector2(5880.6, 3414.0),
-		Vector2(6003.3, 3414.0), Vector2(6103.0, 3434.8), Vector2(6108.9, 3548.6), Vector2(6231.5, 3546.0),
-		Vector2(6346.1, 3555.5), Vector2(6348.0, 3678.1), Vector2(6350.3, 3680.4), Vector2(6348.0, 3559.6),
-		Vector2(6348.0, 3437.0), Vector2(6442.1, 3414.0), Vector2(6564.8, 3414.0), Vector2(6649.0, 3377.7),
-		Vector2(6771.7, 3378.0), Vector2(6894.4, 3378.0), Vector2(6916.0, 3270.4), Vector2(6916.0, 3147.7),
+		Vector2(3637.0, 3762.0), Vector2(3668.0, 3629.6), Vector2(3668.0, 3464.0), Vector2(3668.0, 3298.4),
+		Vector2(3660.7, 3132.8), Vector2(3811.4, 3138.0), Vector2(3977.0, 3138.0), Vector2(4142.6, 3138.0),
+		Vector2(4308.2, 3138.0), Vector2(4473.8, 3138.0), Vector2(4639.4, 3138.0), Vector2(4805.0, 3138.0),
+		Vector2(4970.6, 3138.0), Vector2(5136.2, 3138.0), Vector2(5301.8, 3138.0), Vector2(5467.4, 3138.0),
+		Vector2(5633.0, 3138.0), Vector2(5700.0, 3038.6), Vector2(5776.0, 2943.9), Vector2(5776.0, 2778.3),
+		Vector2(5740.6, 2648.7), Vector2(5740.0, 2483.1), Vector2(5740.0, 2317.5), Vector2(5740.0, 2151.9),
+		Vector2(5740.0, 1986.3), Vector2(5740.0, 1820.7), Vector2(5740.0, 1655.1), Vector2(5740.0, 1489.5),
+		Vector2(5740.0, 1323.9), Vector2(5855.1, 1266.0), Vector2(5968.0, 1216.4), Vector2(5919.6, 1302.0),
+		Vector2(5754.0, 1302.0), Vector2(5740.0, 1451.0), Vector2(5740.0, 1616.6), Vector2(5740.0, 1782.2),
+		Vector2(5756.4, 1928.8), Vector2(5887.4, 1967.8),
 	]],
 	[10, 2, [
-		Vector2(3445.8, 3414.0), Vector2(3323.2, 3414.0), Vector2(3308.0, 3521.2), Vector2(3250.4, 3582.4),
-		Vector2(3127.7, 3582.0), Vector2(3100.0, 3677.1), Vector2(3100.0, 3799.7), Vector2(3100.0, 3922.4),
-		Vector2(3100.0, 4045.1), Vector2(3157.7, 4106.5), Vector2(3280.3, 4106.0), Vector2(3403.0, 4106.0),
-		Vector2(3525.7, 4106.0), Vector2(3648.3, 4106.0), Vector2(3668.0, 3998.5), Vector2(3725.5, 3937.5),
-		Vector2(3848.2, 3938.0), Vector2(3970.9, 3938.0), Vector2(4093.5, 3938.0), Vector2(4144.0, 3892.3),
-		Vector2(4144.0, 3801.5), Vector2(4144.0, 3678.8), Vector2(4144.0, 3556.1), Vector2(4038.0, 3546.0),
-		Vector2(3915.3, 3546.0), Vector2(3916.0, 3427.1), Vector2(3809.1, 3414.0), Vector2(3686.4, 3414.0),
-		Vector2(3597.9, 3378.0), Vector2(3475.3, 3378.0), Vector2(3352.6, 3378.0), Vector2(3308.0, 3294.9),
-		Vector2(3308.0, 3172.2), Vector2(3308.0, 3123.2), Vector2(3308.0, 3123.2), Vector2(3266.1, 2955.2),
-		Vector2(3268.0, 2857.3), Vector2(3268.0, 2857.3), Vector2(3436.4, 2854.6), Vector2(3559.0, 2854.0),
+		Vector2(3504.0, 3894.5), Vector2(3371.6, 3930.0), Vector2(3206.0, 3930.0), Vector2(3040.4, 3930.0),
+		Vector2(2874.8, 3930.0), Vector2(2709.2, 3930.0), Vector2(2543.6, 3930.0), Vector2(2378.0, 3930.0),
+		Vector2(2212.4, 3930.0), Vector2(2092.7, 3880.5), Vector2(2092.0, 3797.7), Vector2(2092.0, 3797.7),
+		Vector2(2092.0, 3546.3), Vector2(2092.0, 3380.7), Vector2(2052.0, 3245.0), Vector2(2052.0, 3079.4),
+		Vector2(2052.0, 2913.8), Vector2(2052.0, 2748.2), Vector2(1919.6, 2718.0), Vector2(1754.0, 2718.0),
+		Vector2(1588.4, 2718.0), Vector2(1422.8, 2718.0), Vector2(1257.2, 2718.0), Vector2(1091.6, 2718.0),
+		Vector2(1008.0, 2767.7), Vector2(1107.4, 2718.0), Vector2(1236.1, 2750.9), Vector2(1236.0, 2916.5),
+		Vector2(1236.0, 3082.1), Vector2(1236.0, 3247.7), Vector2(1302.0, 3342.3), Vector2(1467.6, 3342.0),
+		Vector2(1633.2, 3342.0), Vector2(1798.8, 3342.0), Vector2(1844.0, 3457.6), Vector2(1844.0, 3623.2),
+		Vector2(1844.0, 3656.4), Vector2(1873.4, 3799.2), Vector2(1884.0, 3946.0), Vector2(2032.9, 3966.0),
 	]],
 	[12, 17, [
-		Vector2(3445.8, 3414.0), Vector2(3323.2, 3414.0), Vector2(3308.0, 3521.2), Vector2(3316.7, 3586.0),
-		Vector2(3439.1, 3582.0), Vector2(3561.8, 3582.0), Vector2(3684.5, 3582.0), Vector2(3758.1, 3582.0),
-		Vector2(3880.7, 3582.0), Vector2(3954.3, 3582.0), Vector2(4077.0, 3582.0), Vector2(4144.0, 3640.5),
-		Vector2(4144.0, 3763.2), Vector2(4150.1, 3842.1), Vector2(4144.0, 3720.0), Vector2(4144.0, 3597.3),
-		Vector2(4036.7, 3582.0), Vector2(3914.0, 3582.0), Vector2(3916.0, 3700.4), Vector2(3916.0, 3823.1),
-		Vector2(3916.0, 3945.8), Vector2(3916.0, 4068.4), Vector2(3916.0, 4191.1), Vector2(3916.0, 4313.8),
-		Vector2(3916.0, 4436.4), Vector2(3916.0, 4559.1), Vector2(3916.0, 4681.8), Vector2(3808.4, 4702.0),
-		Vector2(3707.2, 4723.3), Vector2(3699.3, 4837.1), Vector2(3632.0, 4890.5),
+		Vector2(3404.8, 3798.0), Vector2(3308.5, 3806.9), Vector2(3308.3, 3790.4), Vector2(3314.0, 3680.7),
+		Vector2(3313.9, 3680.7), Vector2(3313.9, 3680.7), Vector2(3313.9, 3680.7), Vector2(3310.0, 3625.8),
+		Vector2(3308.0, 3460.3), Vector2(3308.0, 3294.7), Vector2(3308.0, 3178.8), Vector2(3308.0, 3178.8),
+		Vector2(3308.0, 2950.4), Vector2(3308.0, 2784.8), Vector2(3308.0, 2619.2), Vector2(3308.0, 2453.6),
+		Vector2(3308.0, 2288.0), Vector2(3308.0, 2122.4), Vector2(3308.0, 1956.8), Vector2(3208.6, 1890.0),
+		Vector2(3100.0, 1824.9), Vector2(3024.1, 1728.2), Vector2(3024.0, 1562.6), Vector2(2908.5, 1503.9),
+		Vector2(2815.2, 1435.9), Vector2(2799.7, 1510.2), Vector2(2750.4, 1434.0), Vector2(2700.0, 1318.1),
+		Vector2(2584.1, 1266.0),
 	]],
 ]
 

@@ -11,11 +11,12 @@ extends RefCounted
 ## take-away) over the units a generated day lays out and the routes her walk is sited on, which a
 ## hand-made unit and a fake siting would not show; no city is built round the manager, but for
 ## the beat's, whose crews stand in front of the blank walls only a city's buildings give
-## (`WalkSiting` asks the poster walls for their fronts). The one case that stands on drawn streets
+## (`WalkSiting` asks the poster walls for their fronts). Two cases stand on drawn streets
 ## (`DrawnStreetMap`: her home on a block, the day's units laid over them as the dawn lays them on any
-## map) is the units along a way a task will have confirmed: it asks which units the work ahead takes,
-## which is no matter of a city's layout. It is a suite of its own because its walks take a real tick
-## each.
+## map), since what they ask is no matter of a city's layout: the units along a way a task will have
+## confirmed, which asks which units the work ahead takes, and the beat laid in a unit whose draw is
+## kept, which needs a unit of three rows far from her door, a thing only about one generated city in
+## two has. It is a suite of its own because its walks take a real tick each.
 ##
 ## **Working ahead** (`EventsAhead._work_ahead()`) is held here too, since what it must not do is
 ## change what she meets: the same day walked under four clocks (one that never spends the budget,
@@ -69,9 +70,10 @@ func run(t: TestRunner) -> void:
 		var needs_the_walls := test == _test_a_beat_her_walk_lays_stands_in_a_unit_before_it_draws \
 				or test == _test_working_ahead_changes_nothing_she_can_meet
 		_lines.clear()
+		var on_drawn_streets := test == _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead \
+				or test == _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round
 		var on: CityMap = DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [] as Array[Vector2i],
-				[] as Array[Vector4i], HOME_BLOCK) \
-				if test == _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead else null
+				[] as Array[Vector4i], HOME_BLOCK) if on_drawn_streets else null
 		_stage = Rig.build_city_stage(t) if needs_the_walls \
 				else Rig.build_stage(t, null, on, RecordingTrace.new(_lines))
 		_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
@@ -832,8 +834,8 @@ func _test_a_beat_laid_in_a_kept_draws_unit_is_drawn_round(t: TestRunner) -> voi
 	var events := _stage.events()
 	var map := _stage.map()
 	var drew := _the_day_drawn_whole()
-	var far_row := _a_far_row(drew, func(one: _Drew, _k: int) -> bool: return one.ids.size() >= 3, _home())
-	t.check(not far_row.is_empty(), "the day drawn whole holds a unit of three rows or more far from her door")
+	var far_row := _a_far_row(drew, func(one: _Drew, _k: int) -> bool: return one.ids.size() >= 2, _home())
+	t.check(not far_row.is_empty(), "the day drawn whole holds a unit of several rows far from her door")
 	if far_row.is_empty():
 		return
 	var name: String = (far_row[0] as _Drew).name
@@ -903,9 +905,10 @@ func _test_a_day_started_again_with_a_draw_under_way_starts_clean(t: TestRunner)
 ## ask) is not worked out where no way is kept, and is where a way to a reached tile beside one of its
 ## rows is kept; and the day drawn after, whole, is the day drawn whole without it, the kept draws
 ## used only where their units read the same. The unit is not picked by where the day happens to lay
-## it: it is the first of the day's far units that the day with no way kept leaves unworked, which
-## says the work ahead stops short of the far units of the day at all (a check says that some far unit
-## is left).
+## it: it is the first of the day's far units that the day with no way kept leaves neither drawn nor
+## worked out, which says the work ahead stops short of the far units of the day at all (a check says
+## that some far unit is left). One drawn there is none to pick: a draw near her door first draws every
+## touching unit of lower rank, and such a chain can run to the map's far corner.
 func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: TestRunner) -> void:
 	var well_beyond := Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()) * 2.0 + 1000.0
 	var far_tiles := {}
@@ -920,13 +923,13 @@ func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: Tes
 	if far_units.is_empty():
 		return
 	var without := await _work_ahead_with_a_way_kept_to(t, Vector2i(-1, -1), far_units)
-	var worked_without: Dictionary = without["worked"]
+	var left_without: Dictionary = without["left"]
 	var far_unit := ""
 	for name in far_units:
-		if not bool(worked_without[name]):
+		if bool(left_without[name]):
 			far_unit = name
 			break
-	t.check(far_unit != "", "with no way kept, some unit far from her door is not worked out (%d far units)"
+	t.check(far_unit != "", "with no way kept, some unit far from her door is neither drawn nor worked out (%d far units)"
 			% far_units.size())
 	if far_unit == "":
 		return
@@ -942,7 +945,7 @@ func _test_the_units_along_a_way_a_task_will_confirm_are_worked_out_ahead(t: Tes
 ## The day started at her door under a clock that never spends the budget and walked for 120 ticks,
 ## with a way kept ahead to the reached tile nearest `toward` (a tile, `Vector2i(-1, -1)` for none).
 ## Answers `"worked"`, whether each of the units named `names` has its draw worked out and is not
-## drawn; `"place"`, the tile the way is kept to; and `"day"`, what every unit drew once the rest of
+## drawn; `"left"`, whether each has neither; `"place"`, the tile the way is kept to; and `"day"`, what every unit drew once the rest of
 ## the day is drawn.
 func _work_ahead_with_a_way_kept_to(t: TestRunner, toward: Vector2i, names: Array[String]) -> Dictionary:
 	var events := _stage.events()
@@ -967,12 +970,14 @@ func _work_ahead_with_a_way_kept_to(t: TestRunner, toward: Vector2i, names: Arra
 		ticks[0] = n
 	await PhysicsTicks.pass_ticks(t, 120, each)
 	var worked := {}
+	var left := {}
 	for unit in kept:
 		if names.has(unit.name()):
+			left[unit.name()] = not unit.is_drawn() and not draw.is_worked_out(unit)
 			worked[unit.name()] = not unit.is_drawn() and draw.is_worked_out(unit)
 	events.draw_the_ground_round(Vector2.ZERO, INF)
 	var day := Rig.what_the_units_drew(_stage.map(), kept)
 	events.use_player(null)
 	rig.free()
 	events.use_clock(Callable(), Callable())
-	return {"worked": worked, "place": place, "day": day}
+	return {"worked": worked, "left": left, "place": place, "day": day}

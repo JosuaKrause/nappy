@@ -153,7 +153,7 @@ func _measure_the_lessons(map: CityMap, route: TutorialRoute, seals: Array[Event
 static func _both_sidewalks_shut(map: CityMap, ground: WalkGround, street: StreetNetwork.Segment,
 		plans: Array[EventPlan]) -> bool:
 	var rect := street.tile_rect()
-	var bodies: Array = []
+	var bodies: Array[ShutGround] = []
 	var near := map.tile_rect_to_world(rect).grow(Tuning.PLAYER_BODY_RADIUS)
 	for plan in plans:
 		if not plan.is_placed() or plan.row().moves():
@@ -161,8 +161,7 @@ static func _both_sidewalks_shut(map: CityMap, ground: WalkGround, street: Stree
 		for solid in ground.held_by(plan):
 			if not solid.reaches(near, 0.0):
 				continue
-			for disc in solid.discs():
-				bodies.append(disc)
+			bodies.append(ShutGround.discs(solid.discs()))
 	for band in Lattices.game().sidewalk_bands(rect, street.horizontal):
 		if not RouteSidewalkRule.closes_a_walked_sidewalk_band(map, band, street.horizontal,
 				bodies):

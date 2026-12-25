@@ -1,4 +1,4 @@
-priority: now
+priority: parked
 
 # snowy-ferret — How fast things go up and down the screen is a setting, and it stays at 1 · filed 2026-12-21
 
@@ -6,12 +6,11 @@ priority: now
 
 **Read as** (the assistant's reading, not the player's words):
 - Going up a block takes her as long as going along one. On blocks of 10 by 12 tiles a block with its street is 608 px across and 624 px up, so the same speed on the screen in every direction gives it: 4.9 and 5.0 seconds at 1.35 times today's speed. **The share of the speed up and down the screen is 1.**
-- Step 1 of the plan goes into the game (pull request #2533) with the share at 1, as the setting to change it by.
+- Step 1 of the plan is in the game with the share at 1, as the setting to change it by (the record snowy-ferret-plush-plover).
 
-**What it replaces**, by the player's own later words: "We could do different speeds for different directions. Ie take the expected speeds and shrink their vertical axis. Can be a general transformation so nothing behaves differently" (inbox #2502 in spry-lynx, `docs/playtests/2026-12-21-spry-lynx.md`), which was planned with a share of 0.643. What that was for, a foot that stays where it was put down, holds going sideways through the walk in 32 pictures (leafy-stork); up and down the screen the foot slides, which the player allows a little of (inbox #2515 in olive-hawk). The signed plan of the new streets, curly-marmot's plan, section 4, stands as it is: "A px costs the same up the screen as across it."
+**What it replaces**, by the player's own later words: "We could do different speeds for different directions. Ie take the expected speeds and shrink their vertical axis. Can be a general transformation so nothing behaves differently" (inbox #2502 in spry-lynx, `docs/playtests/2026-12-21-spry-lynx.md`), which was planned with a share of 0.643. What that was for, a foot that stays where it was put down, holds going sideways through the walk in 32 pictures (leafy-stork); up and down the screen the foot slides, which the player allows a little of (inbox #2515 in olive-hawk). The man who shouts slides 4 to 6 px a step there, as the crowd's walkers do (found by review of pull request #2771). The signed plan of the new streets, curly-marmot's plan, section 4, stands as it is: "A px costs the same up the screen as across it."
 
-**Items.**
-1. [she-walks-by-the-share-of-speeds.md](she-walks-by-the-share-of-speeds.md), which goes in at 1.
+**Items**, numbered as the plan's steps; its step 1, the two shares as settings of a run and her walk by the share of speeds, is built.
 
 **Parked while the share is 1** (the assistant's pick, open to the player's overturn), since at 1 and 1 none of them changes what the player sees but the fifth, and the setting moves her walk alone until they are built:
 
@@ -33,4 +32,4 @@ What would make them worth discussing again: the player wanting another share th
 
 **The camera angle of the walking people's pictures** (the assistant's figures, pull request #2504), for the same later reader: the mother, the father, the policeman, the guard and the robber are rendered from 25 degrees down, where a step up the screen shows at 0.423 of its length, and the crowd's pedestrians from 40, where it shows at 0.643. So no one share makes every foot stay put.
 
-**The band `now`** is the filer's proposal, for step 1. Once it is in, only parked steps are left and the band is `parked`.
+**The band `parked`** is the filer's proposal: step 1 is in, and only parked steps are left.

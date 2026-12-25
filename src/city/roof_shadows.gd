@@ -11,8 +11,12 @@ extends RefCounted
 ## wall's drawn height onto the street, by the difference of the two walls onto a lower roof. It
 ## falls straight down: it goes no further along the light for falling further, as a building's
 ## shadow is one tile whatever its height. A higher building standing in its way stops it. Where the
-## next roof south covers this building's front, no wall is drawn between the two, so the shadow runs
-## on across it where it is.
+## next roof south covers this building's front up to its head, no wall is drawn between the two, so the
+## shadow runs on across it where it is; where upper floors show above a lower roof, it falls by them.
+##
+## **A roof that reaches over the sidewalk behind it** (`Building.reach_over_the_sidewalk()`) is lit and
+## shaded to the end of its reach, and a taller building's shadow on a lower roof starts as much
+## farther up as the taller roof's own edge does. The ground knows nothing of the reach.
 ##
 ## Everything is worked out from where the buildings stand and what stands on their roofs, when it
 ## is first asked for, and kept: nothing on a roof moves. `forget()` drops it all when a roof is
@@ -56,17 +60,21 @@ class Roof extends RefCounted:
 	var _piece_of: int
 	## What stands on it, `func() -> Array[Thing]`, asked once.
 	var _things: Callable
+	## How many px the roof is drawn past the lot's north edge, one entry per column
+	## (`Building.reach_over_the_sidewalk()`).
+	var _reach: Array[float]
 	## Where the lot's tiles lie in px, handed by the `RoofShadows` it is added to (`lie_on()`).
 	var _grid: TileGrid
 
 	func _init(lot: Rect2i, wall_rows: int, extension: Array[int], hall: Vector2i, piece_of: int,
-			things: Callable) -> void:
+			things: Callable, reach: Array[float] = []) -> void:
 		_lot = lot
 		_wall_rows = wall_rows
 		_extension = extension
 		_hall = hall
 		_piece_of = piece_of
 		_things = things
+		_reach = reach
 
 	func lot() -> Rect2i:
 		return _lot
@@ -97,6 +105,27 @@ class Roof extends RefCounted:
 			else:
 				runs.append(run)
 		return runs
+
+	## How many px the roof is drawn past `tile`'s north edge: none but on the lot's first row of tiles,
+	## where a sidewalk lies behind.
+	func reach_past(tile: Vector2i) -> float:
+		if not _lot.has_point(tile) or tile.y != _lot.position.y:
+			return 0.0
+		var cell := _cell_over(tile.x - _lot.position.x)
+		return _reach[cell] if cell >= _hall.x and cell < _hall.y and cell < _reach.size() else 0.0
+
+	## The ground the roof is drawn over, in px: its tiles, and what it reaches over past them.
+	func surface() -> Array[Rect2]:
+		var all: Array[Rect2] = []
+		for run in tiles():
+			all.append(_grid.rect_of(run))
+		for x in range(_lot.position.x, _lot.end.x):
+			var tile := Vector2i(x, _lot.position.y)
+			var reach := reach_past(tile)
+			if reach > 0.0:
+				var top := _grid.start_of(tile)
+				all.append(Rect2(top.x, top.y - reach, _grid.size_of(tile).x, reach))
+		return all
 
 	## The tiles that stand higher than a roof `rows` high, when this building does: its mass from its
 	## roof's far edge down to where its wall comes through that roof.
@@ -219,11 +248,15 @@ func _all_in_px(tiles: Array[Rect2i]) -> Array[Rect2]:
 ## in full shade when a taller building stands north-east of it, and in half, cut on the diagonal,
 ## when one stands to its north and none to its north-east. The taller building reaches down to where
 ## its wall comes through this roof, and where this roof starts at the foot of its front, down to that
-## foot, which is the wall seen above the roof.
+## foot, which is the wall seen above the roof. Where the taller roof reaches over a sidewalk, the
+## shadow starts that much farther up. No taller building casts on a roof's own reach: only one across the
+## sidewalk could, and this roof is drawn on over that one's front, past the end of the reach.
 func _lay_the_step_down(area: ShadeArea, roof: Roof) -> void:
 	var higher: Array[Rect2i] = []
+	var taller: Array[Roof] = []
 	for other in _roofs_near(roof.lot()):
 		if other.wall_rows() > roof.wall_rows() and not other.is_one_with(roof):
+			taller.append(other)
 			higher.append_array(other.tiles_above(roof.wall_rows()))
 			if roof.stands_at_the_foot_of(other):
 				higher.append(other.foot_of_the_front(roof.wall_rows()))
@@ -241,6 +274,18 @@ func _lay_the_step_down(area: ShadeArea, roof: Roof) -> void:
 					area.lay(ShadeArea.full_tile(tile, _grid))
 				elif stands_higher.call(tile + Vector2i.UP):
 					area.lay(ShadeArea.corner_of_tile(tile, _grid))
+				else:
+					_lay_the_shade_of_a_reach(area, tile, taller)
+
+## The south end of `tile`, of a lower roof, as deep as the roof of one of the `taller` buildings right
+## east of it reaches over the sidewalk: the shadow of that much of its edge.
+func _lay_the_shade_of_a_reach(area: ShadeArea, tile: Vector2i, taller: Array[Roof]) -> void:
+	var deep := 0.0
+	for other in taller:
+		deep = maxf(deep, other.reach_past(tile + Vector2i.RIGHT))
+	if deep > 0.0:
+		var here := _grid.rect_of(Rect2i(tile, Vector2i.ONE))
+		area.lay(ShadeArea.corners(Rect2(here.position.x, here.end.y - deep, here.size.x, deep)))
 
 # ------------------------------------------------------- what stands on a roof ---
 
@@ -252,7 +297,7 @@ func _fall_of(roof: Roof) -> Fall:
 
 func _work_out(roof: Roof) -> Fall:
 	var fall := Fall.new()
-	var surface := _all_in_px(roof.tiles())
+	var surface := roof.surface()
 	var lower: Array[Roof] = []
 	var higher: Array[Rect2] = []
 	for other in _roofs_near(roof.lot()):
@@ -272,7 +317,7 @@ func _work_out(roof: Roof) -> Fall:
 	for other in lower:
 		var down := Vector2.ZERO if other.is_one_with(roof) \
 				else Vector2(0.0, height - other.wall_rows() * TILE)
-		var there := _all_in_px(other.tiles())
+		var there := other.surface()
 		_lay_onto(fall, other, past.moved(down).within(there))
 		past = past.without(_polygons(there, -down))
 	fall.street = past.moved(Vector2(0.0, height))
@@ -294,14 +339,15 @@ static func _unstopped(past: ShadeArea, higher: Array[Rect2]) -> ShadeArea:
 	return past if stopped.is_empty() else past.without(stopped)
 
 ## Lays the part of `past` that runs over `roof`'s front where one of the `lower` roofs, the next one
-## south, covers it (no wall is drawn there, so nothing shows a height to fall), and answers the rest.
+## south, covers it up to its head (no wall is drawn there, so nothing shows a height to fall), and answers
+## the rest.
 func _over_the_front(past: ShadeArea, roof: Roof, lower: Array[Roof], fall: Fall) -> ShadeArea:
 	var front := Rect2i(roof.lot().position.x, roof.lot().end.y - roof.wall_rows(),
 			roof.lot().size.x, roof.wall_rows())
 	for other in lower:
 		for run in other.tiles():
 			var covered := run.intersection(front)
-			if not covered.has_area():
+			if not covered.has_area() or run.position.y > front.position.y:
 				continue
 			var strip: Array[Rect2] = [_in_px(Rect2i(covered.position.x, run.position.y,
 					covered.size.x, run.size.y))]

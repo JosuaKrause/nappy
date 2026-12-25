@@ -18,7 +18,7 @@ const STEP := 1.0 / 60.0
 ## How far along the street the van starts from the place it stops near, and where she stands: down the
 ## street from the van's stop, in px.
 const VAN_STARTS_BEHIND := 260.0
-const SHE_STANDS_AHEAD := 145.0
+const SHE_STANDS_AHEAD := 172.0
 
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
@@ -28,18 +28,18 @@ func run(t: TestRunner) -> void:
 		_test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t, map, street)
 
 ## The corridor and the first along tile of a block of a straight run of ordinary street with a junction box
-## behind it, which the van drives out of: the van stops, her view holding it whole and her 120px or more from
+## behind it, which the van drives out of: the van stops, her view holding it whole and her his least gap (`PursuitSpec.least_gap_beside_her()`, 138px) or more from
 ## where its man gets out, in the block's first tiles. `Vector2i(-1, -1)` for none.
 func _a_street_with_room(map: CityMap) -> Vector2i:
 	var length := 24
 	var run := a_straight_run(map, length)
 	if run.x < 0:
 		return Vector2i(-1, -1)
-	for along in range(run.y + 1, run.y + length - Lattices.game().block()):
+	for along in range(run.y + 1, run.y + length - Lattices.across().block()):
 		if Lattices.across().offset_at(along - 1) < 0:
 			continue
 		var clear := true
-		for tile in range(along, along + Lattices.game().block()):
+		for tile in range(along, along + Lattices.across().block()):
 			clear = clear and Lattices.across().offset_at(tile) < 0
 		if clear:
 			return Vector2i(run.x, along)

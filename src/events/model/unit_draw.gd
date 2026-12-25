@@ -102,7 +102,7 @@ func _init(units: DayUnits, drawing: MarbleDraw, bags: UnitBags,
 
 ## **How far beyond the stream radius a unit of the day's locations draws** (a street, a
 ## junction box, an alley, a park or a square; `UnitDraw`): the longer of the lattice's two periods
-## (`StreetLattice.longest_period_px()`), 608px. A
+## (`StreetLattice.longest_period_px()`), 624px. A
 ## unit is wanted once any part of it is within `Tuning.EVENT_STREAM_RADIUS` plus this of her, and drawn a
 ## unit a tick (`EventsAhead.draw_what_comes_near()`), so a draw is paid for well before the
 ## streaming looks there. It is also how far round its place a placement made from her walk
@@ -237,6 +237,15 @@ func _forget(unit: PlacementUnit) -> MarbleDrawJob:
 func is_worked_out(unit: PlacementUnit) -> bool:
 	var job: MarbleDrawJob = _kept.get(unit.name())
 	return job != null and job.is_done()
+
+## **The rows `unit`'s turn would place as its draw is worked out now** (`MarbleDrawJob.placed()`), to be
+## looked at and never changed: they are the very plans its turn records. None where it is not worked out.
+func rows_worked_out(unit: PlacementUnit) -> Array[EventPlan]:
+	var rows: Array[EventPlan] = []
+	if is_worked_out(unit):
+		var kept: MarbleDrawJob = _kept[unit.name()]
+		rows = kept.placed()
+	return rows
 
 ## What `unit`'s turn would find of its draw.
 enum Readiness { READY, NOT_BEGUN, UNDER_WAY, STALE }

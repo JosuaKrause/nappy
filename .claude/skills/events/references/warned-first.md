@@ -28,8 +28,9 @@ A row that arrives from off screen under the screen-edge badge is one
 by `EventSpawner.as_warned()`, which every warning goes through. It is a `PendingWarning` first
 (`EventManager.warn_first()`; PLAYTEST-145 2): nothing in the world, the badge up at once for the
 row's own `EventDef.warned_for()`, **at most `Tuning.WARNING_ALONE_MAX`** (`validate()` refuses
-longer; busy-quail #569), its place fixed against her so the badge moves only with her walking and
-never jumps.
+longer; busy-quail #569), its place moving only with her walking, so the badge never jumps: it is
+fixed against her, or, for a thing that keeps its line (`PendingWarning.keep_to_the_line()`: the
+cyclist and the charging dog), moves along that line only.
 
 Then the thing is created **just off screen** (calm-kestrel #559), where its ground has a place for
 it from where she is by then: `SpawnSiting.just_out_of_sight()` puts everything it can draw
@@ -44,8 +45,17 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
 - **A pursuer is created with its telegraph still to run**, since its telegraph is its approach —
   except one that arrives chasing (`PursuitSpec.Start.ARRIVES_CHASING`): the resistance's sent
   robber and guard, and a torn poster's pursuer on foot (olive-hedgehog #598).
-- **Where its ground has no place when the warning's time has run, the warning is withdrawn**; a
-  withdrawn day-3 dog is owed again.
+- **Where its ground has no place when the warning's time has run, it is asked again each tile she walks, for at
+  most as long once more, and then the warning is withdrawn** (`PendingWarning.tick()`); a
+  withdrawn day-3 dog is owed again. **A badge is not to come down with nothing after it**
+  (minty-dolphin #852), so a row's place is asked for enough before its badge goes up that the second
+  ask has one: the cyclist and the charging dog keep the
+  street and sidewalk their badge chose (`PendingWarning.kept_down_her_line()`, `kept_down_her_heading()`), the line
+  asked to have a place on it past as far as her view can come meanwhile, so nothing she does off that line is asked.
+  **A sent pursuer and the fire engine keep their place too**, and no badge goes up where their way to it is shut: the
+  engine its road (`EventSpawner._on_its_road()`), the pursuer his start while it is still one
+  (`SpawnSiting.still_stands()`). **A place she can see is no place**, nor one with a checkpoint between them: his
+  search is asked again whole, never a second set of rules, and with none in that time he is owed (`WarningBoard`).
 - **A row a place sets off** (`EventDef.is_set_off_by_a_place()`: the masked man on the escape's
   stairs, the escape city's explosions) is warned of the moment she comes within its
   `sets_off_within()` of where it starts (`SetOffWatch`; minty-dolphin #852), and created there
@@ -59,9 +69,10 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   and a fresh one each time she steps there.
   **The badge of a thing that comes all at once (`EventDef.comes_all_at_once()`: the explosion, whose
   badge is the whole of its notice) goes up only where her running for the whole of it cannot bring the
-  place into her sight**, so it never comes down without its bang (minty-dolphin #852), and the
-  explosion's set-off distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`) is far enough
-  out that walking or running into it never makes the badge wait.
+  place into her sight**, so it never comes down without its bang (minty-dolphin #852), and `SetOffWatch`
+  sets it off from far enough out that walking or running at it never makes the badge wait: its row's
+  own distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`), or what is out of her sight
+  (`Tuning.OUT_OF_SIGHT`), how far her view can come meanwhile and what it draws, where that is more.
 
 **Every screen-edge badge comes from this path** (minty-dolphin #852): a warning, then the thing it
 created keeping the badge until any of it is in sight (`EventInstance.was_warned_of()`,
@@ -89,7 +100,9 @@ the chase is lunge to catch, and the chase has three answers, one each for her w
 dog, standing, and walking away from it. `tests/test_events_pursuit.gd` fails if the warning or any
 of the three moves, and holds the figures. **No pursuer gives up on a walker** (olive-hedgehog #598):
 every chase lasts `Tuning.PURSUIT_TIME`, a long cap, so walking away loses by construction; running
-ends it at `PURSUIT_SHAKEN_OFF`'s rate.
+ends it at `PURSUIT_SHAKEN_OFF`'s rate. **The one other end is something shut**: a chaser it holds,
+with no short way round that she sees the whole of, stares for a moment and turns away (`EventPursuit`),
+so a start is sited with its way open and the rule is never what a wrong start leans on.
 
 ## What is not warned first
 

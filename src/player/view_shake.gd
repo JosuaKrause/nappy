@@ -5,17 +5,14 @@ extends RefCounted
 ## where it would be, two slow sines at different rates so it reads as a jolt rather than a
 ## buzz, and dies away eased over `SECONDS`. It moves the world under the camera only: the HUD, the
 ## screen-edge badges and the touch controls are drawn on their own layers and stay where they are,
-## and at `MOST_PX` nothing she has to see goes out of view.
+## and at `Tuning.VIEW_SHAKE_PX` nothing she has to see goes out of view.
 ##
 ## The game has no reduced-motion setting, so nothing here asks one. Held by `Stroller`, which adds
 ## `step()`'s offset to the look-ahead every physics tick (`Stroller.shake_the_view()`).
 
-## The widest the view swings, in world px, for an explosion at full strength where she stands: two
-## screen pixels at zoom 2 for every one here. A first number, shown to the player before it ships.
-const MOST_PX := 3.0
 ## How long a shake lasts, in seconds, from its jolt to still.
 const SECONDS := 0.45
-## **How strong a shake is at `distance` from the explosion**, as a share of `MOST_PX` (0 to 1) for an
+## **How strong a shake is at `distance` from the explosion**, as a share of `Tuning.VIEW_SHAKE_PX` (0 to 1) for an
 ## explosion whose shake is felt out to `reach`: the full share on top of it, falling in a straight
 ## line to nothing at `reach`. The shake reaches further than the explosion's noise does, so a near
 ## explosion out of her sight shakes the view without its bang reaching her.
@@ -34,9 +31,9 @@ var _age := SECONDS
 var _size := 0.0
 
 ## **Shakes the view for an explosion landing `share` of its full strength on her** (0 to 1): a
-## share of `MOST_PX`. A weaker shake than the one under way does not cut it short.
+## share of `Tuning.VIEW_SHAKE_PX`. A weaker shake than the one under way does not cut it short.
 func start(share: float) -> void:
-	var size := MOST_PX * clampf(share, 0.0, 1.0)
+	var size := Tuning.VIEW_SHAKE_PX * clampf(share, 0.0, 1.0)
 	if size <= 0.0:
 		return
 	if _age < SECONDS and size <= _size_now():

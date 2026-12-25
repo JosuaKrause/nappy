@@ -13,7 +13,7 @@ const SEED := 4242
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := a_crowd(t, map)
-	var street := a_straight_run(map, Lattices.game().block())
+	var street := a_straight_run(map, Lattices.across().block())
 	t.check(street.x >= 0, "this city has a straight run of ordinary street to stand walkers on")
 	if street.x >= 0:
 		_test_it_answers_only_a_walker_inside_the_view_and_the_reach(t, crowd, map, street)
@@ -153,11 +153,11 @@ func _test_it_gives_up_nobody_where_nobody_is_in_reach(t: TestRunner, crowd: Cro
 ## walker round instead of removing it (`CrowdField.has_stretch()`): nobody there is a passer-by to take.
 func _test_it_answers_nobody_on_a_stretch(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
-	var street := a_straight_run(map, Lattices.game().block())
+	var street := a_straight_run(map, Lattices.across().block())
 	if street.x < 0:
 		return
 	map.begin_stretch()
-	for along in range(street.y - 2, street.y + Lattices.game().block() + 2):
+	for along in range(street.y - 2, street.y + Lattices.across().block() + 2):
 		for offset in Lattices.up().width():
 			var tile := Vector2i(street.x * Lattices.up().period() + offset, along)
 			map.add_stretch_tile(tile, map.tile_at(tile))

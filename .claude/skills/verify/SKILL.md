@@ -133,6 +133,9 @@ request's own checks, which read its files, its description and its labels:
   (`tools/ci_queue_update.py`);
 - on a pull request touching `src/`, `tests/` or `tools/`, its description answers the
   architecture questions or says `No new piece or dependency: <what>` (`tools/ci_pr_questions.py`);
+- a deleted item with a section `## What the player said of it` leaves every sentence quoted there in a
+  record the pull request adds or changes, with something said beside it, or in such a section of an
+  item it adds or changes (`tools/ci_model_items.py`);
 - a pull request that adds a record of a queue entry whose `README.md` says `fable-only: true`
   carries the `fable-only` label, which the check reads through the API when it runs, and a label
   added or removed starts a new run (`tools/ci_fable_only.py`).
@@ -252,6 +255,9 @@ How a test is written — what it builds, what it mocks, what it holds — is **
   exit 0, and `tools/test.sh` exits non-zero on such a line and prints it. The engine does not say
   which suite left it, so the report lists the suites the process ran and one is found by running
   them alone. There is no allow-list: the suite that leaks frees what it took.
+- **A log past 50 MB stops the run**: `tools/test.sh` kills the process, removes the log and
+  names the first error lines, and a script under `src/` that does not compile ends the run before
+  any suite.
 - **A run is read through `tools/test.sh`'s verdict and from a file, never through `tail`**: an
   error in a suite's own `run()` counts no failure, and `tail` prints nothing until the end.
 - **Every tool's import pass (shell or Python) runs through `godot_import`** (`tools/lib_godot_import.sh`), so the editor it

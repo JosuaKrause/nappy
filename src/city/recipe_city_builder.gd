@@ -70,6 +70,11 @@ static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
 		var inland: Vector4i = map.precinct_stretches()[1]
 		if inland.x == 1 and absi(inland.y - map.main_road_corridor()) <= 1:
 			errors.append("precinct.spine: inland precinct cannot occupy the spine or its neighbor")
+		for span in map.precinct_stretches():
+			if CityGenerator.lies_across_the_main_road(span, map.main_road_corridor()):
+				errors.append(("precinct.across: %s lies across the main road (corridor %d), " +
+						"a dead end for its cars; end the span at the main road")
+						% [span, map.main_road_corridor()])
 	for pin: Dictionary in choices.get("layouts", []):
 		var block := Vector2i(int(pin["block"][0]), int(pin["block"][1]))
 		if map.layout_of(block) == null or map.starting_purpose(block) == GameEnums.BlockPurpose.BIG_BUILDING:
@@ -97,7 +102,7 @@ static func build(rows: EventCatalogue, data: Dictionary) -> Dictionary:
 		bounds = SceneRecipe.rect(extent["bounds"])
 		# A bounded view must retain whole footprints. Cutting a building at a camera-sized
 		# rectangle would leave its collider, roof and floor disagreeing at the seam.
-		for footprint in map.building_lots():
+		for footprint in map.building_lots() + map.front_yard_lots():
 			if footprint.intersects(bounds) and not bounds.encloses(footprint):
 				errors.append("extent.cuts_building: %s" % [footprint])
 		for closure in map.recipe_road_closures():
@@ -183,8 +188,12 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 		if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(lot) or not lot.has_area():
 			errors.append("stretch.buildings: lot outside the map or empty")
 			continue
-		if lot.size.y < CityGenerator.MIN_BUILDING_ROWS:
-			errors.append("stretch.buildings: lot %s is one row deep, a building has a wall row and a roof row" % lot)
+		# A front yard beside her doorstep stands as a low building and is no building lot (`CityMap.front_yard_lots()`),
+		# so a stretch that passes her door lists it at its own depth, and the map keeps it as the yard it is.
+		var is_a_yard := map.front_yard_lots().has(lot)
+		if lot.size.y < map.least_building_rows() and not is_a_yard:
+			errors.append("stretch.buildings: lot %s is %d rows deep, a building needs %d"
+					% [lot, lot.size.y, map.least_building_rows()])
 			continue
 		if not _fronts_the_stretch(map, lot):
 			errors.append("stretch.buildings: lot %s does not front the stretch" % lot)
@@ -192,7 +201,8 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 			if map.in_stretch(tile):
 				errors.append("stretch.buildings: lot overlaps authored ground at %s" % tile)
 		map.fill_rect(lot, GameEnums.TileType.BUILDING)
-		map.add_building_lot(lot)
+		if not is_a_yard:
+			map.add_building_lot(lot)
 		map.add_stretch_building(lot, {"district": GameEnums.BlockPurpose[str(listed["district"]).to_upper()],
 				"variant": int(listed["variant"]), "height": int(listed["height"]),
 				"condition": Building.Condition[str(listed["condition"]).to_upper()]})
@@ -226,6 +236,7 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 		map.add_stretch_crack(tile, Vector2i(int(crack[2]), int(crack[3])))
 	map.keep_dawn_ground()
 	map.lay_fixtures()
+	map.lay_calm_edges()
 	_plan_closures(rows, data, map, errors)
 	map.show_stretch()
 	for label: String in data.get("anchors", {}):

@@ -29,7 +29,9 @@ func streets_on_the_walk() -> Array[StreetNetwork.Segment]:
 func walks_the_street(_segment: StreetNetwork.Segment, _along := -1) -> bool:
 	return false
 
-## Whether the walk takes or reaches the through-alley `rect`, so a seal leaves its mouths open.
+## Whether the walk reaches the through-alley `rect`, one that opens onto a street of it, so a seal
+## leaves its mouths open. No walk goes through one. False for a walk that is a chain of streets, where
+## an open alley is a second way through.
 func reaches_the_alley(_map: CityMap, _rect: Rect2i) -> bool:
 	return false
 
@@ -46,8 +48,9 @@ func carries_a_route(_tile: Vector2i) -> bool:
 func end_tiles() -> Dictionary:
 	return {}
 
-## Whether `tile`'s street is on the walk, at the grain of the whole street: both kerb lines of every
-## street the walk runs along, intersection to intersection. What the route's kerb tint marks.
+## Whether the walk marks `tile`'s kerb, at the grain of the whole street: both kerb lines of every
+## street the walk runs along, intersection to intersection, but where a day's tree ends the mark at
+## a courtyard's archway (`ArchwayTintEnd`, a trial). What the route's kerb tint marks.
 func marks_the_kerb_at(_tile: Vector2i) -> bool:
 	return false
 

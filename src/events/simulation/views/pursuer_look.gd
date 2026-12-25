@@ -23,13 +23,14 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 ## **Whoever comes after her, drawn from his model** (`ModelledFigure`). He faces her while
 ## he is after her (`EventPursuit` keeps `EventInstance.facing_now()` on her), his vehicle's door as he walks
 ## back (`EventOfficer.walk_back()`), and where he waits for her, her (`_drawn_heading()`); what he is doing is
-## `_pose_now()`, and each picture of a gait is the ground he has covered. His long shadow is the same pose's.
+## `_pose_now()`, and each picture of a gait is the ground he has covered (`EventLook._ground_drawn()`). His long
+## shadow is the same pose's.
 ##
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	var view := select_view(_drawn_heading())
 	var pose := _pose_now()
-	var ground := event.path_travelled()
+	var ground := _ground_drawn(_man, pose)
 	_cast_modelled(canvas, _man, pose, _view_sector, ground)
 	var draw_him := func() -> void: _draw_modelled(canvas, _man, pose, _view_sector, ground)
 	if event.is_holding_someone():
@@ -57,9 +58,23 @@ func _pose_now() -> ModelledFigure.Pose:
 func current_bob() -> float:
 	return 0.0
 
+## The picture he is in, and whether he is walking: he is drawn once more when he stops, where he stands.
+##
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
-	return _man.step(_pose_now(), event.path_travelled())
+	var pose := _pose_now()
+	return 2 * _man.step(pose, _ground_drawn(_man, pose)) + (1 if _walks_between_ticks(pose) else 0)
+
+## **A man who walks is drawn anew in every drawn frame**, in the picture of the step that belongs where the
+## engine draws him now, as the crowd's walkers are (`CrowdAgent._process()`).
+##
+## Overrides EventLook._picture_never_settles.
+func _picture_never_settles() -> bool:
+	return _walks_between_ticks(_pose_now()) or super()
+
+## Whether he covers ground in `pose` and what is drawn of him changes with it between two ticks.
+func _walks_between_ticks(pose: ModelledFigure.Pose) -> bool:
+	return event.gait_is_moving() and _man.steps_between_ticks(pose)
 
 ## **The passer-by a man holds and the man**, whom `draw_him` draws, facing `view`: the passer-by
 ## (`HeldPasserByLook`) in their second frame while the man is `stepping`, over a shadow of their own, where

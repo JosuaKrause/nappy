@@ -27,11 +27,11 @@ extends RefCounted
 ##
 ## **A page may only be read from disk in a loading window.** `load()` blocks the frame that
 ## calls it, so a page that arrives on the frame it is first drawn in is a stutter the player
-## sees — *"we cannot start loading something in the frame we need it"*. A boot sequence opens a
-## window, names the moment it is (`MOMENT_STARTUP`, `MOMENT_DAY_BRIEF`, `MOMENT_ESCAPE`), takes
-## what it wants and closes it again; an `acquire()` that finds its page unloaded with no window
-## open loads it anyway and reports `MOMENT_OUTSIDE` with a `push_error`, which makes the test
-## gate red. See `moment_for_a_load()` for the third state, before any boot has claimed the
+## sees — *"we cannot start loading something in the frame we need it"*. A boot, a resumed day's
+## brief and the end of a day each open a window, name the moment it is
+## (`MOMENT_STARTUP`, `MOMENT_DAY_BRIEF`, `MOMENT_ESCAPE`), take what is wanted and close it
+## again; an `acquire()` that finds its page unloaded with no window open loads it anyway and
+## reports `MOMENT_OUTSIDE` with a `push_error`, which makes the test gate red. See `moment_for_a_load()` for the third state, before any boot has claimed the
 ## moments at all.
 ##
 ## The bake shares this file's `region_name_for()`, `illustrated_path_for()` and `plan()`, so
@@ -376,39 +376,47 @@ static func _aspect_ceiling(sizes: Array[Vector2i]) -> float:
 
 ## Removes `placed` from the free space `plan()` can still offer: every free rectangle `placed`
 ## overlaps is replaced by the up-to-four slabs of itself `placed` does not cover (left, right,
-## top, bottom, in that order), and a slab another slab already wholly encloses is dropped, since
-## a placement can only ever search it and find the larger one first. Exact duplicates are
-## collapsed before the containment check, or two equal rectangles would each call the other
-## redundant and both would be dropped.
+## top, bottom, in that order), and a slab another free rectangle already wholly encloses is dropped,
+## since a placement can only ever search it and find the larger one first. Of slabs that are equal
+## the first is kept, or each would call the other redundant and both would be dropped.
+##
+## **Only the slabs are asked whether they are redundant.** No free rectangle encloses another when this
+## starts (this function leaves none that does, and a page grows downward into room none of them reaches),
+## and a slab is a part of a rectangle that was there, so it can enclose none that is left. Asking every
+## rectangle of every other gives the same answer and takes most of a bake on a page of a thousand
+## pictures.
 static func _split_free_rects(free_rects: Array[Rect2i], placed: Rect2i) -> void:
 	var kept: Array[Rect2i] = []
+	# Where in `kept` each slab is.
+	var slabs: Array[int] = []
 	for free in free_rects:
 		if not free.intersects(placed):
 			kept.append(free)
 			continue
 		if placed.position.x > free.position.x:
+			slabs.append(kept.size())
 			kept.append(Rect2i(free.position, Vector2i(placed.position.x - free.position.x, free.size.y)))
 		if placed.end.x < free.end.x:
+			slabs.append(kept.size())
 			kept.append(Rect2i(Vector2i(placed.end.x, free.position.y),
 					Vector2i(free.end.x - placed.end.x, free.size.y)))
 		if placed.position.y > free.position.y:
+			slabs.append(kept.size())
 			kept.append(Rect2i(free.position, Vector2i(free.size.x, placed.position.y - free.position.y)))
 		if placed.end.y < free.end.y:
+			slabs.append(kept.size())
 			kept.append(Rect2i(Vector2i(free.position.x, placed.end.y),
 					Vector2i(free.size.x, free.end.y - placed.end.y)))
-	var deduped: Array[Rect2i] = []
-	for rect in kept:
-		if not deduped.has(rect):
-			deduped.append(rect)
-	free_rects.clear()
-	for i in deduped.size():
-		var redundant := false
-		for j in deduped.size():
-			if i != j and deduped[j] != deduped[i] and deduped[j].encloses(deduped[i]):
-				redundant = true
+	var redundant: Dictionary[int, bool] = {}
+	for i in slabs:
+		for j in kept.size():
+			if j != i and kept[j].encloses(kept[i]) and (kept[j] != kept[i] or j < i):
+				redundant[i] = true
 				break
-		if not redundant:
-			free_rects.append(deduped[i])
+	free_rects.clear()
+	for i in kept.size():
+		if not redundant.has(i):
+			free_rects.append(kept[i])
 
 
 # ----------------------------------------------------------- the two moments ---
@@ -467,9 +475,10 @@ func hold_for_the_process(group: StringName) -> void:
 	_resident[group] = true
 	acquire(group)
 
-## Gives back a residency taken earlier. The one caller is a boot whose run draws the *other*
-## parent than the last one did — a held restart rerolls the choice inside one process — and
-## dropping a page nothing in the new run will draw is the whole point of splitting the two.
+## Gives back a residency taken earlier. Its callers are a boot whose run draws the *other*
+## parent than the last one did — a held restart rerolls the choice inside one process — since
+## dropping a page nothing in the new run will draw is the whole point of splitting the two, and
+## `main` for a page only one day draws, once that day is over.
 func stop_holding(group: StringName) -> void:
 	if not _resident.has(group):
 		return
@@ -566,9 +575,16 @@ func release(group: StringName) -> void:
 
 # ---------------------------------------------------------------- the regions ---
 
-## The picture to draw, as an `AtlasTexture` over its group's page: its region's own size is
+## The picture to draw, as an `AtlasTexture` over its group's page: the picture's own size is
 ## what `get_size()` answers, so scale, offsets, mirroring, anchors and y-sort read exactly the
 ## number they read from a single-picture texture.
+##
+## **The page may hold less than the picture**: a sprite is baked as the part of its canvas that is
+## not empty, and the texture's `margin` is the rest, which the engine adds to the size it answers
+## and leaves empty in every way a canvas draws a texture, whole or a rectangle of it. The texture's
+## own `region` is therefore the part on the page, not the picture: whoever draws by coordinates on
+## the page (`EventDrawer.paint_faded()`) needs a picture the bake keeps whole, which its group lists
+## under `whole` in `assets/atlases/membership.json`.
 ##
 ## **Null when the group is not acquired**, with an error naming the region — see the class
 ## note. The `AtlasTexture` is cached per name and dropped with the page, so a draw call costs a
@@ -587,7 +603,9 @@ func region(name: StringName) -> AtlasTexture:
 		return null
 	var texture := AtlasTexture.new()
 	texture.atlas = page.texture
-	texture.region = Rect2(_table.region_rect(name))
+	var part := _table.region_rect(name)
+	texture.region = Rect2(part)
+	texture.margin = Rect2(_table.part_at(name), _table.native_size(name) - part.size)
 	# So a neighbour's pixel is never sampled across a region's own edge — see `PADDING`.
 	texture.filter_clip = true
 	_textures[name] = texture

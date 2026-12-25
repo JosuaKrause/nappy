@@ -1,0 +1,7 @@
+<!-- The blue lamps at the back of fire_engine.svg while they shine, laid over it on the same canvas. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="36" viewBox="0 0 62 36" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M56.2 2.8 L59.0 2.8 L59.0 5.4 L56.2 5.4 Z" fill="#4a9cff" stroke="#4a9cff" stroke-width="3.6" opacity="0.2"/>
+  <path d="M56.2 2.8 L59.0 2.8 L59.0 5.4 L56.2 5.4 Z" fill="#4a9cff" stroke="#4a9cff" stroke-width="1.8" opacity="0.5"/>
+  <path d="M56.2 2.8 L59.0 2.8 L59.0 5.4 L56.2 5.4 Z" fill="#4a9cff" stroke="none"/>
+  <path d="M56.9 3.4 L58.3 3.4 L58.3 4.8 L56.9 4.8 Z" fill="#f0f8ff" stroke="none"/>
+</svg>

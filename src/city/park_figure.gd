@@ -1,6 +1,6 @@
 class_name ParkFigure
 extends ScenerySprite
-## **One of a park's people** (`ParkPeople`): seated on a bench, standing on the grass or at play on the
+## **One of a park's people** (`ParkPeople`): seated on a bench, standing on the grass or a child at the
 ## playground, drawn from the modelled people (`ParkPersonLook`) in a coat tinted with one of the crowd's
 ## own colours, so the park's people read as the city's ordinary people at rest and never as one of the
 ## day's events, which have to stand out.
@@ -31,12 +31,8 @@ const PERSON_SHADOW := {
 	ParkPeople.Pose.SITTING: 5.0,
 	ParkPeople.Pose.STANDING: 6.5,
 	ParkPeople.Pose.CHILD: 4.5,
+	ParkPeople.Pose.CHILD_ON_FOOT: 4.5,
 }
-## The bench's ground under `--polygon-shadows`, a segment between its two end legs, 12px either side of the
-## middle.
-const BENCH_HALF_LENGTH := 12.0
-const BENCH_DEPTH := 3.0
-
 ## The city's library (`AtlasLibrary`), whose crowd page the figure draws from and holds a
 ## reference on while it is in the tree.
 var _atlas: AtlasLibrary
@@ -95,11 +91,17 @@ func step_away() -> void:
 ## drawing node holds the page it draws from.
 const CROWD_ATLAS := &"crowd"
 
+## Every page it draws from: the crowd's, and for who sits the park's, which has the bench.
+func _pages() -> Array[StringName]:
+	return [CROWD_ATLAS, ParkThing.PARK_ATLAS] if _look.kind() == ParkPeople.Pose.SITTING else [CROWD_ATLAS]
+
 func _enter_tree() -> void:
-	_atlas.acquire(CROWD_ATLAS)
+	for page in _pages():
+		_atlas.acquire(page)
 
 func _exit_tree() -> void:
-	_atlas.release(CROWD_ATLAS)
+	for page in _pages():
+		_atlas.release(page)
 
 func _ready() -> void:
 	_shadow = GroundShadow.under(self, _atlas)
@@ -144,8 +146,8 @@ func _draw() -> void:
 ## The shadows as polygons, under `--polygon-shadows`.
 func _fill_the_shadows() -> void:
 	if _look.kind() == ParkPeople.Pose.SITTING:
-		draw_colored_polygon(GroundShape.segment(BENCH_HALF_LENGTH, BENCH_DEPTH)
-				.shadow_outline(Vector2.ZERO), Palette.SHADOW)
+		var foot := ParkSeat.foot(_look.way())
+		draw_colored_polygon(GroundShape.rect(foot.size * 0.5).shadow_outline(foot.get_center()), Palette.SHADOW)
 	if not _gone:
 		var radius: float = PERSON_SHADOW[_look.kind()]
 		draw_colored_polygon(GroundShape.point(radius).shadow_outline(Vector2.ZERO), Palette.SHADOW)

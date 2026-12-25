@@ -27,11 +27,14 @@ const DOOR_DAY_SEED := 4246
 ## the crowd has been placed round it for four seconds. A car standing in that one crossroads is a
 ## matter of the city, and about half the cities (4242's among them) have none there.
 const POCKET_CITY_SEED := 8
+## The block her home is recorded on in the home pockets case: an inner one, off the main road of
+## `StreetMap.full()`, so each of its four corners is a whole four-armed junction.
+const POCKET_HOME := Vector2i(7, 5)
 ## The city the contended-turns scenario stands in: a seal at one junction forces turns that end in
 ## front of the camera, which a city only does when its sealed junction has traffic through it. A
 ## seed holds each of this rig's cases by the city it lays (4244's has none of these turns on screen),
 ## so the case is read again whenever the generator changes what a city is.
-const CONTENDED_TURNS_CITY_SEED := 4249
+const CONTENDED_TURNS_CITY_SEED := 4251
 const STEP := 1.0 / 60.0
 ## How many times every agent of the morning is put back in beside a plain edge
 ## (`_test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture()`): about half the morning's cars are the
@@ -159,45 +162,45 @@ func _still_open(car: CrowdAgent, vertical: bool, tiles: Array[Vector2i]) -> int
 	return open
 
 ## A pocket is walled by a street round the home block that a closure, a wall or a hard seal also
-## holds, and not by one held for the home block alone, over several seeds' cities: a junction at
-## the home block with every arm held, the home block's own arms held for the home block as well.
+## holds, and not by one held for the home block alone: a junction at the home block with every arm
+## held, the home block's own arms held for the home block as well. On a whole lattice of streets
+## (`StreetMap`) with her home recorded on the inner block `POCKET_HOME`, since what a generated city's
+## calm ground leaves standing round the home block is a matter of its seed.
 func run_home_pockets(t: TestRunner) -> void:
-	var seeds: Array[int] = [1, 2, 3, 4, POCKET_CITY_SEED]
-	for city_seed in seeds:
-		var map := MapCache.of(city_seed)
-		var home := {}
-		for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
-			home[segment.key()] = true
-		var found := _a_junction_at_home(map, home)
-		t.check(not found.is_empty(), "seed %d has a plain four-armed junction at the home block" % city_seed)
-		if found.is_empty():
-			continue
-		var arms: Array[StreetNetwork.Segment] = []
-		arms.assign(found["arms"])
-		var centre: Vector2i = found["centre"]
-		var reasons: Array[HeldStreets.Why] = [
-				HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
-		for reason in reasons:
-			map.clear_day_holds()
-			var on_home := 0
-			for arm in arms:
-				map.hold_segment(arm.key(), reason)
-				if home.has(arm.key()):
-					map.hold_segment(arm.key(), HeldStreets.Why.HOME)
-					on_home += 1
-			var pockets := CrowdPockets.new()
-			pockets.refresh(map)
-			t.check(on_home > 0 and pockets.holds(centre),
-					"seed %d: arms held for reason %d, %d of them round the home block too, make a pocket"
-					% [city_seed, reason, on_home])
+	var map := StreetMap.full()
+	map.record_home_block(POCKET_HOME)
+	var home := {}
+	for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
+		home[segment.key()] = true
+	var found := _a_junction_at_home(map, home)
+	t.check(not found.is_empty(), "there is a plain four-armed junction at the home block")
+	if found.is_empty():
+		return
+	var arms: Array[StreetNetwork.Segment] = []
+	arms.assign(found["arms"])
+	var centre: Vector2i = found["centre"]
+	var reasons: Array[HeldStreets.Why] = [
+			HeldStreets.Why.SEAL, HeldStreets.Why.WALL, HeldStreets.Why.CLOSURE]
+	for reason in reasons:
 		map.clear_day_holds()
+		var on_home := 0
 		for arm in arms:
-			map.hold_segment(arm.key(), HeldStreets.Why.HOME if home.has(arm.key()) else HeldStreets.Why.SEAL)
-		var open_pockets := CrowdPockets.new()
-		open_pockets.refresh(map)
-		t.check(not open_pockets.holds(centre),
-				"seed %d: arms round the home block held for it alone stay open, so no pocket" % city_seed)
-		map.clear_day_holds()
+			map.hold_segment(arm.key(), reason)
+			if home.has(arm.key()):
+				map.hold_segment(arm.key(), HeldStreets.Why.HOME)
+				on_home += 1
+		var pockets := CrowdPockets.new()
+		pockets.refresh(map)
+		t.check(on_home > 0 and pockets.holds(centre),
+				"arms held for reason %d, %d of them round the home block too, make a pocket"
+				% [reason, on_home])
+	map.clear_day_holds()
+	for arm in arms:
+		map.hold_segment(arm.key(), HeldStreets.Why.HOME if home.has(arm.key()) else HeldStreets.Why.SEAL)
+	var open_pockets := CrowdPockets.new()
+	open_pockets.refresh(map)
+	t.check(not open_pockets.holds(centre),
+			"arms round the home block held for it alone stay open, so no pocket")
 
 ## A junction with four arms, a drive-through centre and at least one arm round the home block:
 ## `{"arms", "centre"}`, or empty.
@@ -240,11 +243,10 @@ func run_door_day(t: TestRunner) -> void:
 		var door_city: City = door_day["city"]
 		door_city.free()
 
-## Where a hard seal stands its bodies across `segment`: `StreetSpread.by_reach()` over the
-## segment's whole cross-section, at the seal's own body radius, as the planner places a seal.
+## Where a hard seal stands its bodies across `segment`: `StreetSpread.of_a_row()` over the
+## segment's whole cross-section, by the seal's own body, as the planner places a seal.
 func _across(segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
-	return StreetSpread.by_reach(_city.map().tile_rect_to_world(segment.tile_rect()),
-			segment.horizontal, def.obstructs_within())
+	return StreetSpread.of_a_row(_city.map().tile_rect_to_world(segment.tile_rect()), segment.horizontal, def.body())
 
 ## One stride of `agent` in seconds at the fastest its kind goes: its strategy's stride length
 ## over the top of its kind's speed range.
@@ -284,7 +286,7 @@ func _advance(seconds: float) -> void:
 ## walkers at all, since a sealed street with nobody on it was the complaint.
 ##
 ## The seal is stood here the way `SealPlanner` stands one — the same `sealed_variant` and the same
-## `StreetSpread.by_reach()` across the street — rather than by planning a day, so the segment under test is
+## `StreetSpread.of_a_row()` across the street — rather than by planning a day, so the segment under test is
 ## this one and not whatever the seed rolled.
 func _test_a_hard_seal_shuts_its_street_to_the_crowd(t: TestRunner) -> void:
 	var segment: StreetNetwork.Segment = null
@@ -429,6 +431,17 @@ func _test_nobody_is_placed_in_a_sealed_junction(t: TestRunner) -> void:
 
 	_city.map().clear_day_holds()
 
+## How long the pocket's test waits for room for its car, in seconds: several times what a queue takes to drive on.
+const ROOM_WITHIN := 30.0
+
+## Whether a car may stand at `here`, in a lane that runs down the screen: none of that lane is within a queue's gap of it.
+func _has_room_for_a_car(here: Vector2) -> bool:
+	for agent: CrowdAgent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and absf(agent.position.x - here.x) < TheCar.half_width(Vector2.DOWN) \
+				and absf(agent.position.y - here.y) <= TheCar.footprint().least_gap(true):
+			return false
+	return true
+
 ## M119, item 2: a car sealed in leaves — but not while she is looking at it. And while she is
 ## looking, it stands rather than pacing (M146, "a pocketed agent stands, then leaves unseen" —
 ## the player's own *"it looks very weird otherwise"* about the pacing this replaces).
@@ -453,6 +466,11 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 	_advance_watching(4.0, at)
 	var down := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var lane := CrowdLanes.lane_centre(Lattices.up(), CrowdLanes.corridor_at(Lattices.up(), at.x), down)
+	# Once the day's own cars of that lane leave room for one more there.
+	for _tick in roundi(ROOM_WITHIN / STEP):
+		if _has_room_for_a_car(Vector2(lane, at.y)):
+			break
+		RunCity.crowd(_city).step(STEP)
 	var pinned: CrowdAgent = _rig.a_car_at(RunCity.crowd(_city), Vector2(lane, at.y), Vector2.DOWN)
 	for arm: StreetNetwork.Segment in sealed["arms"]:
 		_city.map().hold_segment(arm.key(), HeldStreets.Why.SEAL)
@@ -489,7 +507,7 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 			+ "caught it across the watched seconds (%d moved further than that)")
 			% [standing_at.size(), moved])
 
-	# Far enough that the junction is off camera (`Tuning.OUT_OF_SIGHT`, 420px) and well inside the
+	# Far enough that the junction is off camera (`Tuning.OUT_OF_SIGHT`) and well inside the
 	# crowd's own box (`CROWD_FIELD_RADIUS`, 800px), so what empties it is the pocket rule and not
 	# the field's ordinary edge. Pointed at the middle of the map so the box does not hang over the
 	# boundary.
@@ -658,7 +676,7 @@ static func _drivable_step() -> float:
 
 ## The play viewport around the field's centre — 1280x720 design pixels at the play zoom of 2, which
 ## is `Tuning.VIEW_HALF_EXTENT` of world either way. `CrowdField.centre_point()` is the camera, which is
-## what `CrowdAgent._out_of_view()` already measures against, and `Tuning.OUT_OF_SIGHT` (420px) is the
+## what `CrowdAgent._out_of_view()` already measures against, and `Tuning.OUT_OF_SIGHT` is the
 ## radius outside this box's own far corner (367px) — so a legal recycle is always outside it.
 func _on_screen(at: Vector2, focus: Vector2) -> bool:
 	var offset := at - focus
@@ -682,7 +700,7 @@ func _on_screen(at: Vector2, focus: Vector2) -> bool:
 ## few pixels at the exact moment an arc ends — so a plain twenty-second watch reports a clean bill
 ## of health on a build that teleports, which is the one failure a test like this must not have.
 ## What the follower *is*, to the landing, is an entry in `TrafficIndex` just behind the spot, so the
-## rig puts one there itself: every frame, for every car on an arc, half a `Tuning.CAR_GAP_MIN`
+## rig puts one there itself: every frame, for every car on an arc, half a queue's least gap
 ## behind wherever that arc ends. The booking is still the entry nearest the landing, so
 ## `TrafficIndex.give_back()` still takes the right one back — what changes is that the arrival then
 ## finds the spot occupied, which is exactly the state the retreat fired in.
@@ -735,7 +753,7 @@ func _test_no_car_in_sight_ever_moves_further_than_it_drove(t: TestRunner) -> vo
 		for agent: CrowdAgent in RunCity.crowd(_city).agents():
 			if agent.is_turning():
 				traffic.claim(agent.turn_lane_key(),
-						agent.turn_landing() - Tuning.CAR_GAP_MIN * 0.5)
+						agent.turn_landing() - TheCar.least_gap(Vector2.DOWN) * 0.5)
 		for agent: CrowdAgent in RunCity.crowd(_city).agents():
 			var was: Array = before.get(agent.get_instance_id(), [])
 			if was.is_empty():
@@ -1664,7 +1682,7 @@ class Landings extends RefCounted:
 ## How far past the map's north edge a car may be put coming out of the tunnel: the roof over the
 ## portal, the border's depth of rock, less half a car.
 func _tunnel_entry_room() -> float:
-	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - Tuning.CAR_STRIKE_HALF_LENGTH
+	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - TheCar.half_length(Vector2.DOWN)
 
 ## A spine car that is put into the world past the map's edge is put out of anybody's sight: coming
 ## out of the tunnel it is wholly inside the opaque dark and no deeper than the mountain roof, and
@@ -1700,13 +1718,14 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 				var y: float = agent.position.y
 				if name == "tunnel" and y < 0.0:
 					landed += 1
-					if y > -CarStrategy.TUNNEL_ROOM:
+					if y > -CarStrategy.TUNNEL_ROOM + 0.01:
 						in_view += 1
 					if y < -_tunnel_entry_room():
 						too_deep += 1
 				elif name == "bridge" and y > size.y:
 					landed += 1
-					if y < size.y + CarStrategy.BRIDGE_ENTRY_MIN:
+					# A place is held to less than a hundredth of a px, and a car can be put on the very line.
+					if y < size.y + CarStrategy.BRIDGE_ENTRY_MIN - 0.01:
 						in_view += 1
 		t.check(landed > 0, "%s: spine cars were put past the edge, so the check is not vacuous" % name)
 		t.check(in_view == 0 and too_deep == 0,
@@ -1746,10 +1765,10 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 				furthest_south = maxf(furthest_south, agent.position.y - size.y)
 				if agent.position.y < 0.0 or agent.position.y > size.y:
 					seen_past_the_edge += 1
-		t.check(furthest_north <= _tunnel_entry_room() + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(furthest_north <= _tunnel_entry_room() + TheCar.half_length(Vector2.DOWN),
 				"%s: arrivals stay beneath the tunnel roof (furthest %.0fpx)"
 				% [name, furthest_north])
-		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + TheCar.half_length(Vector2.DOWN),
 				"%s: departures vanish inside the dark before reaching the mountain (%.0fpx)"
 				% [name, departing_north])
 		t.check(furthest_south <= CityEdge.BRIDGE_DECK_PX,
@@ -1904,29 +1923,29 @@ func _test_the_entry_roll_is_kept_inside_its_own_room(t: TestRunner) -> void:
 ## lands with its centre on the line and its whole picture past it.
 ##
 ## Pinned like M120's own `_test_the_entry_roll_is_kept_inside_its_own_room` — a real but partial
-## 45px of room, past the picture clearance (`AgentLook.entry_clearance()`)'s reach for a walker (38px) and for an off-spine
-## car (26-28px), rather than flush with zero room. A flush field proves too much *and* too little
+## 80px of room, past the picture clearance (`AgentLook.entry_clearance()`)'s reach for a walker (38px) and for an off-spine
+## car (62px), rather than flush with zero room. A flush field proves too much *and* too little
 ## at once here: with the fix, that axis and direction can never succeed at all — every attempt is
 ## refused and the loop always settles somewhere else — so a flush rig collects zero samples for the
 ## very case this test is about and cannot tell the fix from its own absence. With real room to
 ## spread across, some rolls still land inside the clearance and are refused, and the ones that are
 ## not prove the guarantee rather than assume it: **fails without the fix**, since before it every
-## roll in `[0, 45)` was accepted rather than only `[38, 45)` (or `[26-ish, 45)` for a car).
+## roll in `[0, 80)` was accepted rather than only `[38, 80)` (or `[62, 80)` for a car).
 ##
 ## Read off the crowd's own recycle (`be_recycled()` on an agent's lane, what the crowd does to a body that leaves
-## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 45px
+## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 80px
 ## from the true one: the landings are made rather than waited for, since how many of a minute's leavers land heading
 ## into this axis is the draw's, and on wider streets a minute left too few cars to say anything. A city of this test's
 ## own, so no other test's closures or seals can shut the corridors it stands beside and starve it of samples.
 func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRunner) -> void:
-	# The box's north edge 45px from the true one, as the west edge is 50px in the test above; the
+	# The box's north edge 80px from the true one, as the west edge is 50px in the test above; the
 	# focus is in from the west and east edges as well, so the box is not grown to make up for ground
 	# it hangs over.
-	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 45.0)
+	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 80.0)
 	RunCity.crowd(_city).start_day(1, _rng(56), at)
 	var bounds := CrowdField.new(_city.map(), at).along_bounds(true)
-	t.check(is_equal_approx(bounds.x, 45.0),
-			"the field's own edge sits 45px from the true one, or the rig below is not testing it")
+	t.check(is_equal_approx(bounds.x, 80.0),
+			"the field's own edge sits 80px from the true one, or the rig below is not testing it")
 	var worst := {CrowdAgent.Kind.WALKER: INF, CrowdAgent.Kind.CAR: INF}
 	var samples := {CrowdAgent.Kind.WALKER: 0, CrowdAgent.Kind.CAR: 0}
 	RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(at))
@@ -1947,7 +1966,8 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 		var label := "car" if kind == CrowdAgent.Kind.CAR else "walker"
 		t.check(samples[kind] > 5,
 				"%s: enough landings come into this axis to say anything (%d)" % [label, samples[kind]])
-		t.check(worst[kind] >= 0.0,
+		# A place holds its coordinate in single precision.
+		t.check(worst[kind] >= -0.01,
 				"%s: the picture never reaches past the true edge (worst %.1fpx short of its own "
 				% [label, worst[kind]] + "clearance)")
 

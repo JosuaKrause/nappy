@@ -16,14 +16,20 @@ rather than stands.
 
 ## It gives way where the crowd's cars do
 
-This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car
-gives way short of a zebra she is waiting at off the main road, and at a red light, so the zebra
-stays the safe way over, and **never inside a junction box**: for a zebra beyond the box it holds at
-the box's entry line, since a car standing there holds up the crossing street: the crowd's cars stop short of a standing event car in their lane (`CarStrategy.road_before_a_figure()`). **Decide that before the nose
-reaches the box**, from the box's own sight and wherever she waits along that zebra: a car that
-looks for the far zebra through the zebra's own sight circle (`Tuning.CAR_ZEBRA_SIGHT`) sees her
-standing out on its second tile only once its nose is in the box, counts itself committed, and
-stands there.
+This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car asks what the crowd's
+cars ask (`WayPastHer`), of the way its route takes it (`EventRouteWalk.its_way()`, its corners included and straight on past
+its last known point), against the same ground of hers (`WhereSheIs.crossings()`), **once a step, at the pose before it**, and
+its warning and its strike read that answer after the step. It stands at once from any speed
+(`WayPastHer.StandsAtOnce`), so its pace is all or nothing, **but past somebody at the curb's very edge**, where a car at its
+real size keeps over inside its lane and goes by at the crowd's crawl (`EventCarBerth`), as **crowd-traffic** has it. What walks its
+route is beside the route by that much, so whatever asks where on its route it is takes it off first
+(`EventRouteWalk._on_its_route()`). It holds at a red light, and **never inside a junction box** for
+somebody it can wait for before it: it holds at the box's entry line, since a car standing there holds up the crossing street
+(the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). One already in the
+box drives on past somebody who only stands at the curb, and stands where it is for one who steps out in front of it. **No
+branch by street, corner or distance belongs here**: a car asked about every crosswalk of its street stands blocks away for
+her, and one asked about the first corner alone stands in the box of the second. One that is leaving (`EventDeparture`) asks nothing: it
+cannot end the day.
 
 ## Seven traps
 

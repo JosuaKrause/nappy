@@ -12,29 +12,29 @@ const VIEW_BY_SECTOR: Array[String] = [
 	"back_diagonal", "back", "back_diagonal",
 ]
 
-## The five authored views, keyed by name the way the walker's tables are. Three layers per view on
+## The five views the model is rendered in, keyed by name the way the walker's tables are. Three layers per view on
 ## one canvas and one anchor: the body, tinted per car; the trim, glass and lamps, untinted above it;
 ## and the wheels, untinted above both, which stay on the ground while the body and trim ride
-## `bob()`. Front and back are 30x46, side is 52x30, the diagonals are 52x42. The wheels are named
+## `bob()`. Front and back are 58x86, side is 100x57, the diagonals are 100x78. The wheels are named
 ## here as they start; `RollingWheels.picture()` names the picture they have rolled on to.
 const BODY_BY_VIEW := {
-	"front": "crowd/car_front_body",
-	"back": "crowd/car_back_body",
-	"side": "crowd/car_side_body",
-	"front_diagonal": "crowd/car_front_diagonal_body",
-	"back_diagonal": "crowd/car_back_diagonal_body",
+	"front": "illustrated/crowd-car/car_front_body",
+	"back": "illustrated/crowd-car/car_back_body",
+	"side": "illustrated/crowd-car/car_side_body",
+	"front_diagonal": "illustrated/crowd-car/car_front_diagonal_body",
+	"back_diagonal": "illustrated/crowd-car/car_back_diagonal_body",
 }
 
 const TRIM_BY_VIEW := {
-	"front": "crowd/car_front_trim",
-	"back": "crowd/car_back_trim",
-	"side": "crowd/car_side_trim",
-	"front_diagonal": "crowd/car_front_diagonal_trim",
-	"back_diagonal": "crowd/car_back_diagonal_trim",
+	"front": "illustrated/crowd-car/car_front_trim",
+	"back": "illustrated/crowd-car/car_back_trim",
+	"side": "illustrated/crowd-car/car_side_trim",
+	"front_diagonal": "illustrated/crowd-car/car_front_diagonal_trim",
+	"back_diagonal": "illustrated/crowd-car/car_back_diagonal_trim",
 }
 
-## A taxi's body and trim, in the same five views and on the same canvases but for the side, which is two rows taller
-## for the sign over the roof's far edge: the body in white for the yellow to tint, and over it everything else on the
+## A taxi's body and trim, in the same five views, on canvases that may be taller for the sign on its roof: the body in
+## white for the yellow to tint, and over it everything else on the
 ## car, the sign, the rails, the mirrors, the glass and the lamps. A taxi draws the same wheels as every car
 ## (`WHEELS_BY_VIEW`) and casts the same long shadow.
 const TAXI_BODY_BY_VIEW := {
@@ -54,11 +54,11 @@ const TAXI_TRIM_BY_VIEW := {
 }
 
 const WHEELS_BY_VIEW := {
-	"front": "crowd/car_front_wheels",
-	"back": "crowd/car_back_wheels",
-	"side": "crowd/car_side_wheels",
-	"front_diagonal": "crowd/car_front_diagonal_wheels",
-	"back_diagonal": "crowd/car_back_diagonal_wheels",
+	"front": "illustrated/crowd-car/car_front_wheels",
+	"back": "illustrated/crowd-car/car_back_wheels",
+	"side": "illustrated/crowd-car/car_side_wheels",
+	"front_diagonal": "illustrated/crowd-car/car_front_diagonal_wheels",
+	"back_diagonal": "illustrated/crowd-car/car_back_diagonal_wheels",
 }
 
 ## How many of the cars the traffic brings in are taxis, one in so many: the share of `dress()`'s rolls that come out
@@ -75,11 +75,9 @@ const TAXI_ONE_IN := 10
 const IDLE_SPEED := 5.0
 
 ## How finely the redraw key reads a car's live heading: each component of the unit vector to the
-## nearest hundred-and-twenty-eighth. That is at most 1/256 of error per component, so the anchor it
-## decides — `26·|heading.y| + 14·|heading.x|`, whose steepest term is the 26 — is held back by at
-## most `(26 + 14) / 256`, about a sixth of a world pixel, and the long shadow, which lies on the same
-## line (`cast_on()`), by as much. Nothing a screen can show at any zoom the game uses is frozen waiting for a
-## step.
+## nearest hundred-and-twenty-eighth, so the anchor it decides (`_ground_line()`, 14 to 23 px) and the long shadow,
+## which lies on the same line (`cast_on()`), are held back by a small part of a px. Nothing a screen can show at any
+## zoom the game uses is frozen waiting for a step.
 ##
 ## **A car in a lane costs nothing for it.** `heading()` there is exactly `(±1, 0)` or `(0, ±1)`,
 ## built from `_direction` rather than integrated from a float, so the key is the same value every
@@ -90,11 +88,8 @@ const HEADING_STEPS := 128.0
 ## lane bob fully, and only a car braking below it settles.
 const BOB_FULL_SPEED := Tuning.CAR_TURN_SPEED
 
-## How much empty canvas each authored view leaves below its drawn content, in px — read off
-## `facings.csv`'s alpha bounds (`docs/evidence/svg-vehicles-2026-09-10/facings.csv`, the `car`
-## rows): the two diagonals draw to y40 of a 42-tall canvas and front and back to y44 of a 46-tall
-## one, while the side view's content touches the bottom row. The anchor adds it back, so what lands
-## on the ground line is the drawn corner rather than the empty edge above it.
+## How much empty canvas each view leaves below its drawn content, in px, as the render leaves it: the anchor adds it
+## back, so what lands on the ground line is the picture's lowest row.
 const CANVAS_BOTTOM_MARGIN := {
 	"front": 2.0,
 	"back": 2.0,
@@ -103,10 +98,17 @@ const CANVAS_BOTTOM_MARGIN := {
 	"back_diagonal": 2.0,
 }
 
-## Where on the canvas of a rendered shadow (50x34) the middle of the car's ground line is, in px. The
+## Where on the canvas of a rendered shadow (94x63) the middle of the car's ground line is, in px. The
 ## render writes it beside the pictures (`art/illustrated/long-shadows/shadows.json`, its car's
 ## `anchor`), and a new length moves it.
-const GROUND_LINE_ON_THE_SHADOW := Vector2(28.0, 26.0)
+const GROUND_LINE_ON_THE_SHADOW := Vector2(53.0, 48.0)
+
+## How far below the ground under the car's middle its picture's lowest row is, in px, as the render writes it beside
+## the shadow's anchor (`middle`): heading across the screen, halfway between and up it. It is a tire's foot, which stands
+## in from the bumper, so it is nearer than `VehicleFootprint.southern_reach()`.
+const FOOT_ACROSS := 13.93
+const FOOT_ASLANT := 22.67
+const FOOT_UP := 22.54
 
 ## Whether this car is a taxi, decided when it is dressed and again each time the traffic brings it in.
 var _taxi := false
@@ -157,6 +159,14 @@ func advance(covered: Vector2) -> void:
 func bob() -> float:
 	return RollingWheels.lift(_travelled, _agent.velocity().length() / BOB_FULL_SPEED)
 
+## Over its roof, which stands over the middle half of its ground.
+##
+## Overrides AgentLook.caret_height.
+func caret_height() -> float:
+	return _car.high_as_seen() + 0.5 * _car.southern_reach(_agent.heading()) + CARET_OVER_THE_ROOF
+
+const CARET_OVER_THE_ROOF := 14.0
+
 ## Overrides AgentLook.carets.
 func carets() -> bool:
 	return true
@@ -198,7 +208,7 @@ func heading_key() -> Vector2i:
 func entry_clearance(vertical: bool) -> float:
 	if vertical:
 		var body := AtlasTable.baked().native_size(region_of(BODY_BY_VIEW["front"]))
-		var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH + float(CANVAS_BOTTOM_MARGIN["front"])
+		var south_reach := FOOT_UP + float(CANVAS_BOTTOM_MARGIN["front"])
 		return maxf(south_reach, float(body.y) - south_reach)
 	var side := AtlasTable.baked().native_size(region_of(BODY_BY_VIEW["side"]))
 	return float(side.x) * 0.5
@@ -208,52 +218,49 @@ func palette() -> Array:
 	return Palette.CAR_PAINT
 
 ## Where a car's body texture is anchored for `Sprites.draw_standing`, which always bottom-centres a
-## texture at the point it is given. Every one of the five views is a standing elevation whose
-## bottom row is the car's **nearest ground contact**, so one registration rule holds for the whole
-## family, stated over the heading rather than per view: the drawn content's bottom edge lands on the
-## southernmost point of the car's body.
-##
-## That body is `Tuning.CAR_STRIKE_HALF_LENGTH` (26) by `CAR_STRIKE_HALF_WIDTH` (14), centred on the
-## node and rotated onto the heading, so its southern reach is `26·|heading.y| + 14·|heading.x|` —
-## 26 pointed along a vertical lane, 14 along a horizontal one, `(26 + 14)/sqrt(2)` ≈ 28.28 at
-## exactly 45 degrees, and every value between while a car is on an arc.
+## texture at the point it is given: the picture's lowest row lands `_ground_line()` below the car's middle, so the ground
+## under the model's middle is the point the car drives by, at every heading.
+static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
+	return Vector2(0.0, _ground_line(forward) + float(CANVAS_BOTTOM_MARGIN[view_name]))
+
+## How far below the car's middle its picture meets the ground, heading along `forward`: where its nearest tire touches
+## the road, so where its shadow lies (`cast_on()`). The render's own three (`FOOT_ACROSS`, `FOOT_ASLANT`, `FOOT_UP`) at
+## the headings it was made for, and the smooth line through them between.
 ##
 ## **Read off the live heading rather than off the quantised view, because a turn is continuous and
 ## the eight views are not.** `EightDirection` swaps the texture at a sector boundary; if the anchor
 ## swapped with it the body would jump the whole difference between two views' ground lines in one
-## frame. The same arithmetic keeps the long shadow, the debug view's bounding box and the
-## picture travelling together for the whole manoeuvre. A standing car's heading is exactly
-## cardinal, so this is an exact value there. Because it is read off the heading, the redraw gate
+## frame. The same arithmetic keeps the long shadow and the
+## picture travelling together for the whole manoeuvre. Because it is read off the heading, the redraw gate
 ## reads the heading too (`heading_key()`).
-static func body_anchor(view_name: String, forward: Vector2) -> Vector2:
-	return Vector2(0.0, ground_line(forward) + float(CANVAS_BOTTOM_MARGIN[view_name]))
+static func _ground_line(forward: Vector2) -> float:
+	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	var upright := car.heading_up(forward)
+	var straight := lerpf(FOOT_ACROSS, FOOT_UP, upright)
+	return straight + 4.0 * upright * (1.0 - upright) * (FOOT_ASLANT - (FOOT_ACROSS + FOOT_UP) * 0.5)
 
-## How far below the car's centre its picture meets the ground, heading along `forward`: the
-## southern reach of its body, `26·|heading.y| + 14·|heading.x|` (`body_anchor()` says why that is
-## the line every view stands on). Where its wheels touch the road, so where its shadow lies
-## (`cast_on()`).
-static func ground_line(forward: Vector2) -> float:
-	return Tuning.CAR_STRIKE_HALF_LENGTH * absf(forward.y) \
-			+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(forward.x)
+var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 
-## One oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the two ends of its
-## capsule along the live heading, the nearer one on its picture's ground line (`ground_line()`), so
+## One oval per wheel pair (`GroundShape.paired_shadow_ovals()`), the pairs at the two ends of a capsule
+## as long and as wide as its ground, along the live heading, the nearer one on its picture's ground line (`_ground_line()`), so
 ## they lie under its tyres and never above its roof.
 ##
 ## Overrides AgentLook.shadow_ovals.
 func shadow_ovals(at: Vector2) -> Array[Rect2]:
 	var forward := _agent.heading()
-	return _agent.shape().paired_shadow_ovals(at, forward, ground_line(forward))
+	var half := _car.half_extents(forward)
+	var rounding := minf(half.x, half.y)
+	return GroundShape.segment(half.x - rounding, rounding).paired_shadow_ovals(at, forward, _ground_line(forward))
 
 ## The long shadow rendered from the car's model, of the sector `draw_body()` draws and registered as
 ## its picture is: the point of the shadow's canvas the car's picture stands on lies on
-## `ground_line()`, so the shadow starts under the wheels and moves with the picture through a turn.
+## `_ground_line()`, so the shadow starts under the wheels and moves with the picture through a turn.
 ##
 ## Overrides AgentLook.cast_on.
 func cast_on(shadow: GroundShadow) -> void:
 	var drawn := picture(_agent.velocity())
 	shadow.cast_picture(StringName("illustrated/long-shadows/car_%s" % GroundShadow.WAYS[drawn.x]),
-			Vector2(0.0, ground_line(_agent.heading())) - GROUND_LINE_ON_THE_SHADOW)
+			Vector2(0.0, _ground_line(_agent.heading())) - GROUND_LINE_ON_THE_SHADOW)
 
 ## Draws the body, trim and wheels onto `canvas`. **Both callers have already lifted the canvas by
 ## `bob()`**, so what stays on the ground, a car's wheels, is drawn back down by the same amount
@@ -270,8 +277,6 @@ func draw_body(canvas: CanvasItem) -> void:
 	var forward := _agent.heading()
 	var grounded := Vector2(0.0, -bob())
 	var view_name: String = VIEW_BY_SECTOR[drawn.x]
-	# The same heading the debug view's bounding box is drawn on, so the picture cannot register
-	# against a car that is not there.
 	var anchor := body_anchor(view_name, forward)
 	var bodies := TAXI_BODY_BY_VIEW if _taxi else BODY_BY_VIEW
 	var trims := TAXI_TRIM_BY_VIEW if _taxi else TRIM_BY_VIEW

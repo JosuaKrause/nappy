@@ -23,7 +23,8 @@ func run(t: TestRunner) -> void:
 	_test_a_van_spawned_with_no_plan_heads_with_its_lane(t)
 	_test_the_pelican_bag_is_the_handed_runs(t)
 	_test_a_door_says_what_it_does_to_her_and_moves_nobody(t)
-	_test_a_failed_lesson_retry_leaves_the_director_running(t)
+	_test_a_failed_lesson_retry_leaves_the_director_running(t, GroundRules.plain(), Vector2.RIGHT)
+	_test_a_failed_lesson_retry_leaves_the_director_running(t, GroundRule.new(GroundRule.LEAST, 1.0), Vector2.UP)
 	_test_the_world_lists_the_parts_of_a_door(t)
 	await _test_the_manager_sees_her_only_once_she_is_handed_in(t)
 	_test_only_a_lethal_thing_puts_the_mark_over_her_head(t)
@@ -272,12 +273,12 @@ func _test_a_door_says_what_it_does_to_her_and_moves_nobody(t: TestRunner) -> vo
 	var doors := CheckpointController.new(parts.world, spawn,
 			Shipped.rows().door_guard(),
 			Shipped.rows().charger_timing().warning())
-	# A post is a plan the day's streaming brings in once she is near (`EventStreaming.add()`).
-	var post_at := Vector2(3000.0, 3000.0)
-	var post_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_post"), post_at)
-	parts.streaming.add(post_plan)
-	parts.streaming.stream_around(post_at)
-	var hut := parts.streaming.event_of(post_plan)
+	# A hut is a plan the day's streaming brings in once she is near (`EventStreaming.add()`).
+	var hut_at := Vector2(3000.0, 3000.0)
+	var hut_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_hut"), hut_at)
+	parts.streaming.add(hut_plan)
+	parts.streaming.stream_around(hut_at)
+	var hut := parts.streaming.event_of(hut_plan)
 	var her := _her(t)
 	her.global_position = hut.global_position + Vector2(0.0, 4.0)
 	parts.world.use_player(her)
@@ -290,7 +291,7 @@ func _test_a_door_says_what_it_does_to_her_and_moves_nobody(t: TestRunner) -> vo
 	doors.check_detentions()
 	t.check(said.size() == 2 and said[0][0] == "in" and said[0][1] == hut.global_position
 			and said[1][0] == "hold" and is_equal_approx(said[1][1], hut.detains_for()),
-			"a post that takes her in says so, then that she is held for its seconds: %s" % [said])
+			"a hut that takes her in says so, then that she is held for its seconds: %s" % [said])
 	t.check(her.visible and not her.is_detained() and her.global_position == standing,
 			"and nothing is done to her by the controller itself")
 	var guard := 0
@@ -313,24 +314,24 @@ func _test_the_world_lists_the_parts_of_a_door(t: TestRunner) -> void:
 	var parts := _parts(t)
 	var near := Vector2(3000.0, 3000.0)
 	var dog_plan := EventPlan.new(Shipped.rows().by_id("dog_walker"), near)
-	var post_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_post"), near + Vector2(64.0, 0.0))
+	var gate_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_gate"), near + Vector2(64.0, 0.0))
 	var hut_plan := EventPlan.new(Shipped.rows().by_id("checkpoint_hut"), near + Vector2(128.0, 0.0))
-	for plan: EventPlan in [dog_plan, post_plan, hut_plan]:
+	for plan: EventPlan in [dog_plan, gate_plan, hut_plan]:
 		parts.streaming.add(plan)
 	parts.streaming.stream_around(near)
 	var dog := parts.streaming.event_of(dog_plan)
-	var post := parts.streaming.event_of(post_plan)
+	var gate := parts.streaming.event_of(gate_plan)
 	var hut := parts.streaming.event_of(hut_plan)
-	t.check(parts.world.door_parts() == ([post, hut] as Array[EventInstance]),
-			"a post and a hut are the parts of a door and a dog walker is not")
-	parts.world.let_go(post)
+	t.check(parts.world.door_parts() == ([gate, hut] as Array[EventInstance]),
+			"a gate and a hut are the parts of a door and a dog walker is not")
+	parts.world.let_go(gate)
 	t.check(parts.world.door_parts() == ([hut] as Array[EventInstance]),
 			"an event let go of the world leaves the list")
-	parts.world.take_in(post)
-	t.check(parts.world.door_parts() == ([hut, post] as Array[EventInstance]),
+	parts.world.take_in(gate)
+	t.check(parts.world.door_parts() == ([hut, gate] as Array[EventInstance]),
 			"one taken in joins it after the ones already there")
-	parts.world.keep_only([dog, post] as Array[EventInstance])
-	t.check(parts.world.door_parts() == ([post] as Array[EventInstance]),
+	parts.world.keep_only([dog, gate] as Array[EventInstance])
+	t.check(parts.world.door_parts() == ([gate] as Array[EventInstance]),
 			"the world keeping only some events keeps their parts of a door")
 	parts.world.let_go_of_every_event()
 	t.check(parts.world.door_parts().is_empty(), "an emptied world has no door")
@@ -408,9 +409,11 @@ class _CountingBoard extends WarningBoard:
 		asked += 1
 		return super(def, her, where, arrive)
 
-func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner) -> void:
+## Walking `heading` under `rule`: up the screen at the least share of speeds she is seen to go slower than
+## `Tuning.AHEAD_MIN_SPEED`, and the lesson is asked again all the same, since she covers her walk.
+func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner, rule: GroundRule, heading: Vector2) -> void:
 	# An empty city map: the director owes its retry the same way with nothing on the ground.
-	var map := CityMap.new(Lattices.game())
+	var map := CityMap.new(Lattices.under(rule))
 	var told: Array[String] = []
 	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows())
 			.in_the_city(map)
@@ -423,13 +426,13 @@ func _test_a_failed_lesson_retry_leaves_the_director_running(t: TestRunner) -> v
 	var director := _RetryDirector.new(Shipped.rows(), map)
 	lesson.use_director(director, null)
 	var body := CharacterBody2D.new()
-	body.velocity = Vector2.RIGHT * Tuning.WALK_SPEED
+	body.velocity = rule.travel().step(heading, Tuning.WALK_SPEED)
 	world.use_player(body)
 	for frame in 150:
 		lesson.place_what_is_owed_ahead(FRAME)
 	t.check(board.asked == 3,
-			"a blocked lesson is asked at once, then retried twice in 2.5s, rather than every frame (%d)"
-			% board.asked)
+			"under %s, a blocked lesson is asked at once, then retried twice in 2.5s, rather than every frame (%d)"
+			% [rule.words(), board.asked])
 	t.check(told.any(func(line: String) -> bool:
 			return line.contains("has nowhere off screen to stand")),
 			"and the run log says the lesson is owed again")

@@ -54,8 +54,29 @@ func run(t: TestRunner) -> void:
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
 	_test_what_an_authored_scene_writes_is_what_the_map_answers(t)
 	_test_a_map_with_no_calm_ground_says_none(t)
+	_test_a_place_in_a_park_is_in_that_parks_lot_to_its_rim(t)
 	_test_a_new_day_moves_the_day_record(t)
 	_test_the_tiles_of_a_type_follow_the_scene_edges(t)
+	_test_a_calm_areas_edge_is_one_object_until_the_ground_shown_changes(t)
+
+## Every tile of a park of several blocks, the street it absorbed and its rim included, is in that park's lot, though the
+## middle of the next block is nearer to the rim than the park's own; and a tile of the next block is in that block's.
+## On a hand-drawn map with one park, of each shape in turn.
+func _test_a_place_in_a_park_is_in_that_parks_lot_to_its_rim(t: TestRunner) -> void:
+	for shape: Vector2i in Tuning.CALM_ZONE_SHAPES:
+		var map := CityMap.new(Lattices.game())
+		var zone := Rect2i(Vector2i(3, 3), shape)
+		map.record_zone(zone.position, zone)
+		for block in map.rect_tiles(zone):
+			map.record_zone_member(block, zone.position)
+		var elsewhere := 0
+		for tile in map.rect_tiles(map.lot_rect(zone.position)):
+			if map.lot_holding(map.tile_to_world(tile)) != zone.position:
+				elsewhere += 1
+		t.check(elsewhere == 0, "every tile of a park of %s blocks is in its lot (%d are not)" % [shape, elsewhere])
+		var beside := zone.position + Vector2i(shape.x, 0)
+		t.check(map.lot_holding(map.tile_to_world(map.lot_rect(beside).position)) == beside,
+				"and the first tile of the block beside it is in that block's")
 
 ## `tiles_of_type()` answers what `tile_at()` answers now. Every writer of the ground and every
 ## switch of the recipe window or the stretch is asked on both sides: the lists are asked first, so
@@ -105,6 +126,53 @@ func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: St
 		t.check(map.tiles_of_type(type) == scan,
 				"%s: the tiles of type %d are a fresh scan" % [when, type])
 
+## **A finished map hands out one edge a calm area** (`calm_edge()`), the same object on every ask and after
+## whatever shows the map otherwise has been taken off again (`witness_only()`, `restore_edges()`, which a
+## city does while it is built). While an authored scene shows a part of the map it gets the edge of the
+## ground it shows: a recipe's window that holds the park and nothing round it, and a stretch that holds the
+## park and the sidewalk west of it alone, laid again after the stretch wrote the ground, as its builder does.
+func _test_a_calm_areas_edge_is_one_object_until_the_ground_shown_changes(t: TestRunner) -> void:
+	var park := Rect2i(12, 4, 4, 4)
+	var map := _park_with_sidewalk_round_it(park)
+	var edge := map.calm_edge(Vector2i.ZERO)
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)) and edge.frontage().size() == 16,
+			"one edge, with the ground on all four sides (%d tiles)" % edge.frontage().size())
+	var shown := map.witness_only()
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)), "the same one while a scene's edges are off")
+	map.restore_edges(shown)
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)), "and the same one once they are back")
+	map.show_recipe_window(park)
+	t.check(not is_same(edge, map.calm_edge(Vector2i.ZERO)), "a recipe's window gets the edge of what it shows")
+	shown = map.witness_only()
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)), "a whole-city rule of that scene the one laid")
+	map.restore_edges(shown)
+	map = _park_with_sidewalk_round_it(park)
+	map.begin_stretch()
+	for tile in map.rect_tiles(park):
+		map.add_stretch_tile(tile, GameEnums.TileType.PARK)
+	for tile in map.rect_tiles(Rect2i(park.position + Vector2i.LEFT, Vector2i(1, park.size.y))):
+		map.add_stretch_tile(tile, GameEnums.TileType.SIDEWALK)
+	map.lay_calm_edges()
+	map.show_stretch()
+	t.check(map.calm_edge(Vector2i.ZERO).frontage().size() == park.size.y,
+			"in a stretch with one of them, that side alone (%d tiles)"
+			% map.calm_edge(Vector2i.ZERO).frontage().size())
+	shown = map.witness_only()
+	t.check(is_same(map.calm_edge(Vector2i.ZERO), map.calm_edge(Vector2i.ZERO)),
+			"and a whole-city rule of the stretch one laid edge")
+	map.restore_edges(shown)
+
+## A map with the park `park` as the first block's open ground, two tiles of sidewalk round it, its edges laid.
+func _park_with_sidewalk_round_it(park: Rect2i) -> CityMap:
+	var map := CityMap.new(Lattices.game(), _SCENE_EDGE_SIZE)
+	map.fill_rect(park.grow(2), GameEnums.TileType.SIDEWALK)
+	map.fill_rect(park, GameEnums.TileType.PARK)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(park)
+	map.carve_block(Vector2i.ZERO, layout)
+	map.lay_calm_edges()
+	return map
+
 ## A new day repaints the map, which replaces the day's records with no closure to write them, so
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)
 ## reads them again.
@@ -138,8 +206,8 @@ func _test_a_restored_map_captures_what_it_was_restored_from(t: TestRunner, orig
 ## capture hold both, so that a line dropping either one fails here and not in a later step that reads them.
 func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(
 		t: TestRunner) -> void:
-	var lattice := Lattices.seven_up_six_across(10, 2)
-	var original := CityGenerator.generate(SEEDS[0], lattice, 4)
+	var lattice := Lattices.housed(Lattices.seven_up_six_across(10, 2), 4)
+	var original := CityGenerator.generate(SEEDS[0], lattice)
 	t.check(original.front_yard_lots().size() == 2 and original.least_building_rows() == 4,
 			"the fixture's city has the two front yards and the least rows 4 it was laid by")
 	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
@@ -154,8 +222,8 @@ func _test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_
 ## order, on every court.
 func _test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(
 		t: TestRunner) -> void:
-	var lattice := Lattices.seven_up_six_across(10, 2)
-	var original := CityGenerator.generate(SEEDS[0], lattice, 4, 2)
+	var lattice := Lattices.housed(Lattices.seven_up_six_across(10, 2), 4, 2)
+	var original := CityGenerator.generate(SEEDS[0], lattice)
 	var two := 0
 	for twin: CityMap in [original.copy(), CityMap.restored(original.capture(), lattice)]:
 		for block: Vector2i in original.blocks_with_layouts():

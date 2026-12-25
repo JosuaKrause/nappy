@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import fnmatch
 import io
@@ -15,7 +16,7 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_models as models
@@ -31,7 +32,32 @@ def tracked(*paths: str) -> list[str]:
     return done.stdout.splitlines()
 
 
+def indexed(path: str) -> bytes:
+    """A tracked file's bytes out of the index, so a sparse checkout answers as a full one."""
+    done = subprocess.run(["git", "cat-file", "blob", f":{path}"], cwd=ROOT, capture_output=True, check=True)
+    return done.stdout
+
+
 class TableTests(unittest.TestCase):
+    def test_a_wreck_is_named_for_the_way_its_model_is_turned(self) -> None:
+        # The model turns each wreck's end view 90 degrees one way or the other from heading east (`KINDS`, read from
+        # the script's source since it imports Blender), and the installed picture of that way is that render.
+        script = "docs/evidence/brisk-toad-blender-crashed-cars-2026-12-14/burnt_out_cars.py"
+        kinds = next(
+            node.value
+            for node in ast.parse(indexed(script)).body
+            if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "KINDS"
+        )
+        assert isinstance(kinds, ast.Dict)
+        for key, kind in zip(kinds.keys, kinds.values, strict=True):
+            assert key is not None and isinstance(kind, ast.Call)
+            name, way = ast.literal_eval(key), {90.0: "north", -90.0: "south"}[ast.literal_eval(kind.args[1])]
+            renders = f"docs/evidence/{models.REAL_SIZE}/models/1.90/burnt_out_cars"
+            rendered = Image.open(io.BytesIO(indexed(f"{renders}/burnt_out_car_vertical_{name}.png")))
+            installed = Image.open(ROOT / f"art/illustrated/event-vehicles/burnt_out_car_{name}_{way}.png")
+            differ = ImageChops.difference(rendered.convert("RGBA"), installed.convert("RGBA"))
+            self.assertIsNone(differ.getbbox(alpha_only=False), f"burnt_out_car_{name}_{way} is not its end")
+
     def test_every_script_is_there(self) -> None:
         scripts = {step.script for family in models.FAMILIES for step in family.steps}
         self.assertEqual(set(tracked(*scripts)), scripts)
@@ -89,6 +115,7 @@ class CommandLineTests(unittest.TestCase):
             done = self.run_tool(*args)
             self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("street-fixtures", self.run_tool().stdout)
+        self.assertIn("noise", self.run_tool("--help").stdout)
 
     def test_what_it_does_not_know_is_refused(self) -> None:
         for args in (("nobody",), ("--nothing",), ("guard", "nobody"), ("--chec", "guard"), ("--check",)):
@@ -115,6 +142,13 @@ class RunTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
+        # A failed render keeps its scratch folder for the person who ran it: here that folder is
+        # made inside the test's own, so it goes with the test.
+        self.scratch_parent = Path(temporary.name) / "tmp"
+        self.scratch_parent.mkdir()
+        redirect = unittest.mock.patch.object(tempfile, "tempdir", str(self.scratch_parent))
+        redirect.start()
+        self.addCleanup(redirect.stop)
         self.root = Path(temporary.name) / "repository"
         self.elsewhere = Path(temporary.name) / "elsewhere"
         self.art = self.root / "art/illustrated/one"
@@ -178,6 +212,21 @@ class RunTests(unittest.TestCase):
             if makes == "a.png":
                 self.assertIn("one/b.png", said)
 
+    def test_a_stopped_call_removes_the_folder_it_made(self) -> None:
+        for stop in (KeyboardInterrupt, SystemExit):
+            with (
+                unittest.mock.patch.object(models.Runner, "run", side_effect=stop),
+                self.assertRaises(stop),
+            ):
+                self.call()
+            self.assertEqual(list(self.scratch_parent.iterdir()), [])
+
+    def test_a_call_refused_for_disk_room_removes_the_folder_it_made(self) -> None:
+        with unittest.mock.patch.object(models, "headroom", lambda _w, _c: False):
+            status, said = self.call()
+        self.assertEqual(status, 1, said)
+        self.assertEqual(list(self.scratch_parent.iterdir()), [])
+
     def test_a_failed_check_does_not_say_nothing_differs(self) -> None:
         status, said = self.call("--check", status=1)
         self.assertNotEqual(status, 0)
@@ -239,6 +288,52 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(
             (self.art / models.SHADOWS_JSON).read_text(), '{\n "length": 0.5,\n "one": {\n  "a": 2\n }\n}\n'
         )
+
+    def test_a_table_goes_to_its_own_path_where_it_differs(self) -> None:
+        repository = self.made.parent / "repository"
+        art, kept = repository / models.ART, repository / "assets/hands.json"
+        for folder in (art, kept.parent, self.made.parent / "work"):
+            folder.mkdir(parents=True)
+        kept.write_text("[1]")
+        family = models.Family("one", "", (), (), (), tables=(models.Table("hands.json", "assets/hands.json"),))
+        work = self.made.parent / "work"
+        self.assertEqual(models.gather(family, work)[2], ["assets/hands.json, from hands.json"])
+        for written, differs in (("[1]", []), ("[2]", ["assets/hands.json"])):
+            (work / "hands.json").write_text(written)
+            made, entries, missing = models.gather(family, work)
+            found = models.compare(family, made, entries, art)
+            self.assertEqual((missing, found.tables, found.same()), ([], differs, not differs))
+        self.assertEqual(models.install(found, made, entries, art), 1)
+        self.assertEqual(kept.read_text(), "[2]")
+
+    def test_a_renderers_noise_is_named_and_left_alone_and_a_step_more_is_a_difference(self) -> None:
+        pixels, levels = models.NOISE_PIXELS, models.NOISE_LEVELS
+        for name, count, by in (
+            ("noise.png", pixels, levels),
+            ("wide.png", pixels + 1, levels),
+            ("far.png", 1, levels + 1),
+        ):
+            kept = Image.new("RGBA", (pixels, 2), (100, 100, 100, 255))
+            made = kept.copy()
+            for k in range(count):
+                made.putpixel((k % pixels, k // pixels), (100, 100, 100 + by, 255))
+            kept.save(self.art / "one" / name)
+            made.save(self.made / "one" / name)
+        installed = (self.art / "one/noise.png").read_bytes()
+        found = models.compare(self.family, self.made, {}, self.art)
+        self.assertEqual([name for name, _how in found.noise], ["one/noise.png"])
+        self.assertEqual([name for name, _how in found.changed], ["one/far.png", "one/wide.png"])
+        self.assertEqual(models.install(found, self.made, {}, self.art), 2)
+        self.assertEqual((self.art / "one/noise.png").read_bytes(), installed)
+        for name in ("wide.png", "far.png"):
+            (self.made / "one" / name).unlink()
+            (self.art / "one" / name).unlink()
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            alone = models.compare(self.family, self.made, {}, self.art)
+            models.report(alone)
+        self.assertTrue(alone.same())
+        self.assertIn(f"one/noise.png: {pixels} pixels, by at most {levels} of 255", said.getvalue())
 
 
 if __name__ == "__main__":

@@ -5,6 +5,13 @@ after: 2026-12-14-golden-pelican
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-22-frosty-elk.md`). Of parked vans moved closer to the street so that a car hits whoever sneaks past them, direct quote: "or actually can we move it back but just extend the car hitbox to the side a bit? getting clipped by a car is not great" (inbox #2572 in frosty-elk). Then, answering the assistant's reading, which had kept everybody on the sidewalk safe "even right at the curb", direct quote: "yeah no a car should not be allowed to overlap her at all. the only time it is okay for her to touch a car is 1) the car is not moving 2) she touches the back. everything else should be lethal immediately"; and right after: "a car also shouldn't start moving if she would touch it" (inbox #2575 in frosty-elk).
 
+**The rule as shown has their yes** (the playtest file is `docs/playtests/2026-12-22-merry-alpaca.md`).
+Of the clips of it in the game (a car that waits, a car touched from behind, a lethal touch), which
+still stood at the top of the page of the new graphics, direct quote: "New: your car rule in the
+game - I approved that already, no?" (inbox #2618 in merry-alpaca). **Read as** (the assistant's
+reading, not the player's words): the car rule as the three clips show it is approved, likely by
+their "Everything else looks good" (inbox #2613 in merry-alpaca), said while the clips stood there.
+
 **Which vehicles it holds for.** Asked whether the fire truck, the police car and the army trucks should be deadly at the front and side too as soon as they move, direct quote: "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie, `docs/playtests/2026-12-22-plush-magpie.md`).
 
 **Read as** (the assistant's reading, not the player's words):
@@ -29,6 +36,8 @@ Standing, every one of them is solid and harmless to touch.
 1. [what-touching-a-car-does.md](what-touching-a-car-does.md)
 
 **The order:** after golden-pelican (vehicles and streets at real size), since what touches her is measured on real sizes. sunny-hare (where a parked vehicle stands, and that she cannot sneak past it unhurt) waits on this one.
+
+**All of golden-pelican's steps left, H, I, J and K, come before this rule.** It is the orchestrating session's pick, open to the player's overturn, told to them in the chat, where they did not object. It reads "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten, the playtest file `docs/playtests/2026-12-23-spry-marten.md`), which does not name the car rule, as putting the vehicles at real size into the game first, over the reading of their earlier word on the order (inbox #2611 in quiet-quail) that the car rule is built with the switch to the new graphics beside it. The `after:` line says the same. Pull request #2640, which builds this rule, was open when that was filed.
 
 **Open as well:** whether cars keep further from the curb, in the item.
 

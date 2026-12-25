@@ -1,7 +1,7 @@
 class_name StreetLattice
 extends RefCounted
 ## **The layout of the city's streets and blocks**, the one object that owns its arithmetic: a
-## block is so many tiles on a side, every street has two sidewalks of as many tiles, and how many
+## block is so many tiles wide and so many deep, every street has two sidewalks of as many tiles, and how many
 ## tiles its road has and how wide its sidewalks and its road are in px its direction says. Streets and blocks alternate from the map's corner, with a
 ## street on every side of every block:
 ##
@@ -22,12 +22,14 @@ extends RefCounted
 ## `narrowest_sidewalk_px()`).
 ##
 ## Numbers and arithmetic only: no map, no node and nothing that stands on the ground. A `CityMap`
-## is built with one and answers it (`WorldMap.lattice()`); a caller with no map is handed it. The
-## game's is made once by the composition root, from `Tuning` (`of_the_game()`), and this file is the
-## only reader of the numbers there (`tools/check_lattice_readers.py`). A suite makes another to
-## ask about streets of another width (`tests/lattices.gd`).
+## is built with one and answers it (`WorldMap.lattice()`); a caller with no map is handed it. It is made
+## of the city's sizes (`CitySizes`), which it hands on (`sizes()`): the game's once, by the composition root, on
+## the run's own (`RunConfig.city_sizes()`), and a suite's on others, to ask about streets of another width
+## (`tests/lattices.gd`).
 
-var _block: int
+var _sizes: CitySizes
+## A block's width and depth, in tiles.
+var _block: Vector2i
 var _sidewalk: int
 var _up: StreetSection
 var _across: StreetSection
@@ -48,23 +50,19 @@ var _widest_road_px: float
 var _longest_period_px: float
 ## Where every tile of a map laid out on these streets lies, in px.
 var _grid: TileGrid
+## How a length up these streets counts beside one across them (`ground_rule()`).
+var _rule: GroundRule
 
-## The lattice the game is played on, as `Tuning` has it.
-static func of_the_game() -> StreetLattice:
-	return StreetLattice.new(Tuning.BLOCK_SIZE, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_ACROSS,
-			Tuning.ROAD_TILES_UP, Tuning.SIDEWALK_PX_ACROSS, Tuning.ROAD_PX_ACROSS, Tuning.SIDEWALK_PX_UP,
-			Tuning.ROAD_PX_UP)
-
-## In tiles: a block's side, one sidewalk, the road of a street running across the screen and the
-## road of one running up it. Then in px: one sidewalk and the road of a street running across, and of
-## one running up, each left out (`0`) where its tiles are `Tuning.TILE_SIZE` wide. A width whose
-## tiles are refused (`StreetSection.refusal_of()`) is an engine error.
-func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int,
-		sidewalk_px_across := 0, road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0) -> void:
-	_block = block_tiles
-	_sidewalk = sidewalk_tiles
-	_up = _section_of(true, road_up, sidewalk_px_up, road_px_up)
-	_across = _section_of(false, road_across, sidewalk_px_across, road_px_across)
+## The streets and blocks of a city of `sizes`, which is played by the ground rule `rule`, the shipped one where none is
+## named. Both directions' sidewalks have as many tiles. A street whose tiles are refused
+## (`CitySizes.Street.refusal()`) is an engine error.
+func _init(sizes: CitySizes, rule: GroundRule = null) -> void:
+	_rule = rule if rule != null else GroundRule.shipped()
+	_sizes = sizes
+	_block = sizes.block()
+	_sidewalk = sizes.streets(true).sidewalk_tiles()
+	_up = _section_of(true)
+	_across = _section_of(false)
 	_up_width = _up.width()
 	_up_period = _up.period()
 	_across_width = _across.width()
@@ -78,20 +76,28 @@ func _init(block_tiles: int, sidewalk_tiles: int, road_across: int, road_up: int
 	_widest_road_px = maxf(_up.road_px(), _across.road_px())
 	_longest_period_px = maxf(_up.period_px(), _across.period_px())
 
-## The section of the streets running up the screen or across it, its sidewalk and its road as wide as given and
-## refused where the tiles of either cannot be walked on.
-func _section_of(runs_up: bool, road: int, sidewalk_px: int, road_px: int) -> StreetSection:
-	var sidewalk_wide := StreetSection.band_px(sidewalk_px, _sidewalk)
-	var road_wide := StreetSection.band_px(road_px, road)
-	for refused: String in [StreetSection.refusal_of(sidewalk_wide, _sidewalk), StreetSection.refusal_of(road_wide, road)]:
-		if not refused.is_empty():
-			push_error("a street running %s: %s" % ["up" if runs_up else "across", refused])
-	return StreetSection.new(runs_up, _block, _sidewalk, road, sidewalk_wide, road_wide)
+## The section of the streets running up the screen or across it. Their width lies along `x` where they run up, and so
+## does the width of the blocks between them; across the screen it is the blocks' depth, along `y`.
+func _section_of(runs_up: bool) -> StreetSection:
+	var refused := _sizes.streets(runs_up).refusal()
+	if refused != "":
+		push_error("a street running %s: %s" % ["up" if runs_up else "across", refused])
+	var axis := 0 if runs_up else 1
+	return StreetSection.new(runs_up, _sizes.streets(runs_up), _block[axis], _sizes.tile()[axis])
+
+## The sizes these streets and blocks are laid out by, the ones that are no street's among them: what a building needs.
+func sizes() -> CitySizes:
+	return _sizes
 
 ## **Where every tile of a map on these streets lies, in px**: the streets running up lay the columns out and the
 ## ones running across the rows, each as its section has them. A map hands it out as its own (`WorldMap.grid()`).
 func grid() -> TileGrid:
 	return _grid
+
+## **How a length up the screen counts beside one across it on these streets**, which a map on them hands out as its own
+## (`WorldMap.ground_rule()`).
+func ground_rule() -> GroundRule:
+	return _rule
 
 # ----------------------------------------------------------------- the two directions ---
 
@@ -114,8 +120,9 @@ func cross_streets(vertical: bool) -> StreetSection:
 
 # ------------------------------------------------------------------ on every street ---
 
-## A block's side, in tiles.
-func block() -> int:
+## A block's size in tiles: `x` its width across the screen, `y` its depth up it. A reader that goes along a street, or
+## across one, asks that direction's section (`StreetSection.block()`).
+func block_size() -> Vector2i:
 	return _block
 
 ## One sidewalk's width, in tiles: the same on every street.
@@ -165,7 +172,7 @@ func map_tiles() -> Vector2i:
 ## The tiles of one block, without the streets round it.
 func block_rect(which: Vector2i) -> Rect2i:
 	return Rect2i(which.x * _up_period + _up_width, which.y * _across_period + _across_width,
-			_block, _block)
+			_block.x, _block.y)
 
 ## The tiles a rect of blocks spans, **the streets between them included**.
 ##
@@ -270,8 +277,8 @@ func streets_before(tile: Vector2i) -> Vector2i:
 func street_rect(junction: Vector2i, horizontal: bool) -> Rect2i:
 	var origin := box_origin(junction)
 	if horizontal:
-		return Rect2i(origin.x + _up_width, origin.y, _block, _across_width)
-	return Rect2i(origin.x, origin.y + _across_width, _up_width, _block)
+		return Rect2i(origin.x + _up_width, origin.y, _block.x, _across_width)
+	return Rect2i(origin.x, origin.y + _across_width, _up_width, _block.y)
 
 ## The two sidewalks along `rect`, a stretch of street as wide as the street is and running across
 ## the screen where `horizontal`: the low one first.
@@ -286,14 +293,14 @@ func with_the_streets_round(rect: Rect2i) -> Rect2i:
 	return rect.grow_individual(_up_width, _across_width, _up_width, _across_width)
 
 ## **The radius of the tightest circle a car turns on anywhere on these streets**, on the ground before the camera
-## shortens it (`UnshortenedGround`): the nearer of the two directions' lanes to its own curb, which is the circle
+## shortens it (`GroundRule.drawn()`): the nearer of the two directions' lanes to its own curb, which is the circle
 ## that fits the corner of a junction box between the lane a car leaves and the one it joins.
 func tightest_turn() -> float:
 	return minf(_lane_from_its_curb(_up), _lane_from_its_curb(_across))
 
-static func _lane_from_its_curb(street: StreetSection) -> float:
+func _lane_from_its_curb(street: StreetSection) -> float:
 	var lane := street.lane(street.road_start())
-	return UnshortenedGround.length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
+	return _rule.drawn().length_of_seen(not street.runs_up(), lane.line() - lane.band().x)
 
 # ------------------------------------------------------------ a point across its street ---
 

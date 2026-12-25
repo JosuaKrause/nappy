@@ -480,7 +480,7 @@ func _hazard_tiles() -> Dictionary:
 			continue
 		var reach := instance.catch_shuts_within() + _HAZARD_MARGIN
 		var centre := _map.world_to_tile(instance.global_position)
-		var radius_tiles := ceili(reach / Tuning.TILE_SIZE) + 1
+		var radius_tiles := _map.grid().most_tiles_in(reach) + 1
 		for dy in range(-radius_tiles, radius_tiles + 1):
 			for dx in range(-radius_tiles, radius_tiles + 1):
 				var tile := centre + Vector2i(dx, dy)
@@ -606,9 +606,10 @@ func _planned_body_tiles(plan: EventPlan) -> Dictionary:
 func _planned_pieces(plan: EventPlan) -> Array[StandingPiece]:
 	return BodyStance.of_plan(_map, plan).pieces()
 
-## The angle a piece's spine lies at: its axis for a shape with a spine, none for a disc.
+## The angle a piece lies at: its axis for a shape with a spine and for a rectangle, none for a disc.
 func _angle_of(piece: StandingPiece) -> float:
-	return piece.axis().angle() if piece.ground_shape().spine_half_length() > 0.0 else 0.0
+	var shape := piece.ground_shape()
+	return piece.axis().angle() if shape.is_rect() or shape.spine_half_length() > 0.0 else 0.0
 
 ## Where a door body stands now: its live event's place while it is in the world
 ## (`EventPlan.where_it_stands_now()`), where its instance will stand otherwise
@@ -618,7 +619,7 @@ func _door_now(plan: EventPlan) -> Vector2:
 			else BodyStance.of_plan(_map, plan).center()
 
 ## Every tile whose centre lies within a door's reach — `EventPlan.detain_distance()` from a
-## `checkpoint_hut` or `checkpoint_post` (`EventPlan.detains_again()`, the two that inspect her),
+## `checkpoint_hut` (`EventPlan.detains_again()`, the one that inspects her),
 ## plus `ARRIVE_RADIUS` for the corner she cuts at a waypoint — except the tiles on any door body's own
 ## crossing line, the row or column through it along its facing, which is the axis the door sets her
 ## down across. Every door of the day, for the streaming reason `body_clear_tiles()` gives: a door
@@ -713,8 +714,7 @@ func _latched_door_bodies() -> Dictionary:
 ## (`_blocked_for_phase()`), because **the rig never goes through the boom**, raised or
 ## lowered *(2026-09-24, the player: "The bot shouldn't route through the boom either way.")*: a
 ## raised boom is ground she may walk under, and the walk sets a guard on her
-## (`CheckpointController.watch_the_door_lines()`), so a door is crossed at a hut or an alley
-## post. Stated over the bodies rather than over a trigger, since the boom inspects nobody. A
+## (`CheckpointController.watch_the_door_lines()`), so a door is crossed at a hut. Stated over the bodies rather than over a trigger, since the boom inspects nobody. A
 ## hut stands on each sidewalk a lane's width from the road, so both of its crossing lanes are
 ## nearer the hut than the boom and stay open. Worked out once a day, since doors do not move.
 func _gate_ground() -> Dictionary:
@@ -723,7 +723,7 @@ func _gate_ground() -> Dictionary:
 	_gate_ground_ready = true
 	_gate_ground_tiles = {}
 	var doors: Array[EventPlan] = []
-	# Every door body (`EventPlan.is_door()`: the huts, the posts and the boom), since the ground
+	# Every door body (`EventPlan.is_door()`: the huts and the boom), since the ground
 	# kept off is the ground nearer the boom than any of the others.
 	for plan: EventPlan in _events.walk_events().placed_and_unspent():
 		if plan.is_door():
@@ -734,7 +734,7 @@ func _gate_ground() -> Dictionary:
 		var at := BodyStance.of_plan(_map, gate).center()
 		var reach := gate.solid_reach() + Tuning.PLAYER_BODY_RADIUS + ARRIVE_RADIUS
 		var centre_tile := _map.world_to_tile(at)
-		var span := ceili(reach / Tuning.TILE_SIZE) + 1
+		var span := _map.grid().most_tiles_in(reach) + 1
 		for dy in range(-span, span + 1):
 			for dx in range(-span, span + 1):
 				var tile := centre_tile + Vector2i(dx, dy)
@@ -761,7 +761,7 @@ func _add_door_reach(door: Vector2, facing: Vector2, reach: float, near: Diction
 		lines: Dictionary) -> void:
 	var axis := facing.normalized()
 	var centre_tile := _map.world_to_tile(door)
-	var span := ceili(reach / Tuning.TILE_SIZE) + 1
+	var span := _map.grid().most_tiles_in(reach) + 1
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre_tile + Vector2i(dx, dy)
@@ -807,15 +807,15 @@ func _tiles_near_body(instance: EventInstance, margin: float) -> Dictionary:
 	return _tiles_near_pieces(instance.standing_pieces(), margin)
 
 ## The tiles whose centre lies within `margin` of any of a body's `StandingPiece`s, each measured
-## against its real shape: a segment turned along its axis the way `EventBody.go_down()` turns its
-## capsule, and a rectangle left square.
+## against its real shape: a segment or a rectangle turned along its axis the way `EventBody.go_down()` turns
+## its body.
 func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictionary:
 	var near := {}
 	for piece in pieces:
 		var shape := piece.ground_shape()
 		var angle := _angle_of(piece)
 		var centre_tile := _map.world_to_tile(piece.center())
-		var span := ceili((shape.reach() + margin) / Tuning.TILE_SIZE) + 1
+		var span := _map.grid().most_tiles_in(shape.reach() + margin) + 1
 		for dy in range(-span, span + 1):
 			for dx in range(-span, span + 1):
 				var tile := centre_tile + Vector2i(dx, dy)
@@ -828,7 +828,7 @@ func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictiona
 func _tiles_near_point(point: Vector2, margin: float) -> Dictionary:
 	var near := {}
 	var centre_tile := _map.world_to_tile(point)
-	var span := ceili(margin / Tuning.TILE_SIZE) + 1
+	var span := _map.grid().most_tiles_in(margin) + 1
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre_tile + Vector2i(dx, dy)
@@ -1266,7 +1266,7 @@ func unstick_order(away: Vector2, reach: float) -> Array[Vector2]:
 	return clear_of_doors
 
 ## Whether `point` lies inside the circle a door body takes her in from
-## (`EventPlan.detain_distance()` of a hut or a post, `EventPlan.detains_again()`).
+## (`EventPlan.detain_distance()` of a hut, `EventPlan.detains_again()`).
 func _into_a_door(point: Vector2) -> bool:
 	for planned: EventPlan in _events.walk_events().placed_and_unspent():
 		if not planned.detains_again():

@@ -215,12 +215,12 @@ static func prop_kind_names() -> Array[String]:
 			names.append(key.to_lower())
 	return names
 
-## The litter a stretch places, by the picture's own name (`Litter.TEXTURES`, `props/litter_cup`
+## The litter a stretch places, by the picture's own name (`Litter.TEXTURES`, `illustrated/garbage/litter_cup`
 ## as `cup`).
 static func litter_names() -> Array[String]:
 	var names: Array[String] = []
 	for texture in Litter.TEXTURES:
-		names.append(str(texture).trim_prefix("props/litter_"))
+		names.append(str(texture).get_file().trim_prefix("litter_"))
 	return names
 
 ## The shape of `stretch` (`docs/SCENE_RECIPES.md`, "The task scenes"); whether each piece fits the
@@ -261,6 +261,8 @@ static func _validate_stretch(stretch: Dictionary, errors: Array[String]) -> voi
 				or not integer(building.get("variant")) or not integer(building.get("height")) \
 				or int(building.get("height", 0)) < 1 or not building.get("condition") in conditions:
 			errors.append("stretch.buildings: requires lot [x,y,w,h], a district, an integer variant, a height in tiles and a condition")
+		elif int(building.height) > 1 and int(building.height) % FrontGrid.FLOOR_TILES != 0:
+			errors.append("stretch.buildings: a height is whole floors of %d tiles, or a front yard's one" % FrontGrid.FLOOR_TILES)
 	for tree: Variant in stretch.get("trees", []):
 		if not tuple(tree, 2, true):
 			errors.append("stretch.trees: a street tree is its pit tile [x,y]")

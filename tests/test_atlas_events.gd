@@ -1,11 +1,11 @@
 extends RefCounted
-## The events draw from the one baked `events` page rather than from individually preloaded
+## The events draw from the baked `events` page, and the men drawn from a model from the `men` page beside it, rather than from individually preloaded
 ## textures or a runtime-packed group per family. `tests/test_event_views.gd`,
 ## `tests/test_event_strides.gd` and `tests/test_events_catalogue.gd` pin the drawing selection
 ## itself — which picture a look, a view, a stride frame or a checkpoint fixture reaches for;
 ## this suite holds the two things the move onto the page adds, which none of those files has a
-## natural home for: **every picture any of them can reach is actually on that page**, and
-## `EventManager` holds it for its own life, read off the run log's lines for the page
+## natural home for: **every picture any of them can reach is actually on its page**, and
+## `EventManager` holds both for its own life, read off the run log's lines for a page
 ## (`tests/atlas_page_log.gd`).
 ##
 ## **Why the completeness sweep is over the script's constants rather than over
@@ -19,7 +19,7 @@ extends RefCounted
 ##
 ## **Which page each one is on, and when a page may be read from disk at all, is
 ## `tests/test_atlas_loading.gd`'s.** The manager's hold watched here is what that rule rests on:
-## with `main.RESIDENT_GROUPS` holding `events` from boot, the manager's acquire and release is only
+## with `main.RESIDENT_GROUPS` holding both from boot, the manager's acquire and release is only
 ## ever a count on a page that is already there.
 ##
 ## **`region()` is never called on an unacquired group here**, the same restraint
@@ -32,6 +32,9 @@ const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const PageLog := preload("res://tests/atlas_page_log.gd")
 
+## The pages an event is drawn from.
+const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP, &"vehicle_police_car"]
+
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)
 	_test_every_look_a_row_can_carry_has_pictures_on_the_page(t)
@@ -39,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_both_dog_families_draw_their_accepted_transfers(t)
 	_test_the_pelican_has_no_illustrated_png(t)
 	_test_the_manager_holds_its_page_for_its_own_life(t)
+	_test_the_manager_holds_the_days_own_pages_for_that_day(t)
 	_test_a_manager_freed_mid_day_still_gives_its_page_back(t)
 
 # ------------------------------------------------------------- the whole page ---
@@ -109,22 +113,39 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 	for look: EventDef.Look in looks.keys():
 		if look == EventDef.Look.NONE:
 			continue
-		var sources := EventPictures.family_sources(look)
+		var pages: Dictionary[String, StringName] = {}
+		for picture in EventPictures.family_sources(look):
+			var driving := VehicleKit.driving_as(look)
+			pages[picture] = driving.page() if driving != null else EventPictures.ATLAS_GROUP
+		for standing in VehicleKit.standing_as(look):
+			for picture in standing.standing_pictures():
+				pages[picture] = standing.page()
+		var filling := SidewalkFilling.drawn_as(look)
+		if filling != null:
+			for picture in filling.pictures():
+				pages[picture] = SidewalkFilling.PAGE
+			for one in filling.people():
+				for picture in one.pictures():
+					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
-				sources.append(picture)
-		t.check(not sources.is_empty(),
+				pages[picture] = ModelledFigure.ATLAS_GROUP
+		if look == EventDef.Look.LEAF_BLOWER:
+			for way: String in ["east", "south", "west", "north"]:
+				pages["illustrated/leaves/heap_%s" % way] = ModelledFigure.ATLAS_GROUP
+				for n in LeafBlowerLook.SWEEP:
+					pages["illustrated/leaves/air_%s_%d" % [way, n]] = ModelledFigure.ATLAS_GROUP
+					pages["illustrated/sweeper/stand_%s_%d" % [way, n / 2]] = ModelledFigure.ATLAS_GROUP
+		t.check(not pages.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
-		for picture in sources:
+		for picture in pages:
 			checked += 1
-			var name := StringName(picture)
-			t.check(AtlasTable.baked().group_of(name) == EventPictures.ATLAS_GROUP,
+			t.check(AtlasTable.baked().group_of(StringName(picture)) == pages[picture],
 					"'%s' draws %s from the '%s' page"
-					% [looks[look], picture.get_file(), EventPictures.ATLAS_GROUP])
+					% [looks[look], picture.get_file(), pages[picture]])
 	t.check(checked > 0, "some look listed a picture to check (%d)" % checked)
 
-## The screen-edge badge draws `EventPictures.icon_for()`'s own silhouette as a region of the same
-## page the thing in the street draws from — `DangerEdge._draw_arrow()` reads
+## The screen-edge badge draws `EventPictures.icon_for()`'s own silhouette as a region of a page the thing in the street draws from — `DangerEdge._draw_arrow()` reads
 ## `AtlasTable.native_size()` for the badge's fit and `AtlasLibrary.region()` for the picture, so
 ## a silhouette missing from the page is an arrow that says nothing on a day the row appears.
 func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
@@ -138,9 +159,13 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			continue
 		checked += 1
 		var name := StringName(icon)
-		t.check(AtlasTable.baked().group_of(name) == EventPictures.ATLAS_GROUP,
-				"'%s' badge draws %s from the '%s' page"
-				% [def.id(), icon.get_file(), EventPictures.ATLAS_GROUP])
+		var pages := PAGES.duplicate()
+		for standing in VehicleKit.standing_as(def.picture()):
+			pages.append(standing.page())
+		if SidewalkFilling.drawn_as(def.picture()) != null:
+			pages.append(SidewalkFilling.PAGE)
+		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
+				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
 
 ## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the
@@ -228,25 +253,45 @@ func _manager(t: TestRunner, atlas: AtlasLibrary) -> EventManager:
 ## reference a day's events took and never gave back would leave the page held after the manager is
 ## freed, so the one release line at the end is what says the counts balanced.
 func _test_the_manager_holds_its_page_for_its_own_life(t: TestRunner) -> void:
+	for group in PAGES:
+		var atlas := AtlasLibrary.new()
+		var pages := PageLog.new(atlas)
+		var manager := _manager(t, atlas)
+		t.check(pages.held(group) and pages.loads(group) == 1,
+				"the manager holds '%s' from the moment it is in the tree" % group)
+		_start_a_day(manager, 1)
+		t.check(pages.loads(group) == 1 and pages.releases(group) == 0,
+				"a day's events draw on the page the manager holds, reading nothing more")
+		manager.stand_down()
+		t.check(pages.releases(group) == 0,
+				"clearing the day keeps the page held rather than releasing and reloading it")
+		_start_a_day(manager, 2)
+		t.check(pages.loads(group) == 1 and pages.releases(group) == 0,
+				"and a second day starts on the same page (%d loads)" % pages.loads(group))
+		manager.stand_down()
+		manager.free()
+		t.check(pages.releases(group) == 1,
+				"freeing the manager is what finally gives the page back, with no reference left over")
+		pages.stop()
+
+## **What one day alone draws is held for that day** (`EventManager.hold_the_days_pages()`, the raid's vans, handed in
+## by the resistance's happenings): read once as the day is started, held through a second hand-in of the same day,
+## dropped when the next day hands in none, and given back by a manager torn down with it held.
+func _test_the_manager_holds_the_days_own_pages_for_that_day(t: TestRunner) -> void:
+	var raid := ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY)
+	var page := raid[0]
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
-	var group := EventPictures.ATLAS_GROUP
 	var manager := _manager(t, atlas)
-	t.check(pages.held(group) and pages.loads(group) == 1,
-			"the manager holds the page from the moment it is in the tree")
-	_start_a_day(manager, 1)
-	t.check(pages.loads(group) == 1 and pages.releases(group) == 0,
-			"a day's events draw on the page the manager holds, reading nothing more")
-	manager.stand_down()
-	t.check(pages.releases(group) == 0,
-			"clearing the day keeps the page held rather than releasing and reloading it")
-	_start_a_day(manager, 2)
-	t.check(pages.loads(group) == 1 and pages.releases(group) == 0,
-			"and a second day starts on the same page (%d loads)" % pages.loads(group))
-	manager.stand_down()
+	t.check(not pages.held(page), "an ordinary day does not hold '%s'" % page)
+	manager.hold_the_days_pages(raid)
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY))
+	t.check(pages.held(page) and pages.loads(page) == 1, "its own day holds it, read once")
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY + 1))
+	t.check(not pages.held(page), "and the day after lets it go")
+	manager.hold_the_days_pages(raid)
 	manager.free()
-	t.check(pages.releases(group) == 1,
-			"freeing the manager is what finally gives the page back, with no reference left over")
+	t.check(not pages.held(page), "a manager torn down on that day gives it back")
 	pages.stop()
 
 ## The leak `clear()` cannot catch, since it never releases: a manager torn down mid-day — quitting to
@@ -258,9 +303,8 @@ func _test_a_manager_freed_mid_day_still_gives_its_page_back(t: TestRunner) -> v
 	var pages := PageLog.new(atlas)
 	var manager := _manager(t, atlas)
 	_start_a_day(manager, 1)
-	t.check(pages.held(EventPictures.ATLAS_GROUP),
-			"the day's manager holds its page before the manager is torn down")
+	t.check(PAGES.all(pages.held), "the day's manager holds its pages before it is torn down")
 	manager.free()
-	t.check(not pages.held(EventPictures.ATLAS_GROUP),
-			"freeing the manager mid-day releases the events page too, with no clear() in between")
+	t.check(not PAGES.any(pages.held),
+			"freeing the manager mid-day releases them too, with no clear() in between")
 	pages.stop()

@@ -4,7 +4,7 @@
 
 **What the player gets:** the people and the cars go slower on the screen up and down, their steps and wheels with them; the horn, the amber and the lights are timed for the road as she walks it and the box as a car drives it, so a horn on a street running across comes earlier and she waits longer at the main road.
 
-**Waits on:** step 1 ([she-walks-by-the-share-of-speeds.md](she-walks-by-the-share-of-speeds.md)), and golden-pelican's step H (the cars' footprints), which writes the same car code. The event cars' part and golden-pelican's step J: whichever lands second merges main.
+**Waits on:** golden-pelican's step H (the cars' footprints), which writes the same car code. The event cars' part and golden-pelican's step J: whichever lands second merges main.
 
 **In the plan:** [plan.md](plan.md), section 3, "Step 3", with sections 2.4 (the lights) and 2.5 (the crowd's count).
 

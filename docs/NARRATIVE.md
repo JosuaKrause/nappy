@@ -120,7 +120,7 @@ trucks coming down the main road on her way, and on past her and out of the city
 
 **Day 14** is the last night — either the sabotage (good ending) or simply the last walk home
 (neutral ending). The sabotage is a hand-over at the power station's front door, and she is
-walking away from it when the city goes dark: every lit window, every traffic light and every
+walking away from it when the city goes dark: every lit window, every street lamp, every traffic light and every
 loudspeaker at once, the masts because they run on the same power. The walk home is under dead
 lights, harder than the day before it rather than easier. And it does not end on a screen:
 winning day 14 with every task complete goes on the same night to the escape, the building and
@@ -186,7 +186,7 @@ that one instead.
 
 **A task is near its mark.** The man shouting the task puts in the street, the van, a roadblock
 and the building burnt for a run with no day-3 fire stand where one of her paths from where she
-read the mark first reaches the edge of a circle of `MarkReach.near()` (768px:
+read the mark first reaches the edge of a circle of `MarkReach.near()` (784px:
 the mark's own block or the next one) round her, drawn among those places — *"create a
 circle around the current player position with the radius of the desired distance -- then follow
 the path until it reaches the edge of the circle"* — and out of her view when they are put there
@@ -195,8 +195,8 @@ mast is one her paths reach inside that circle, or one put up on its edge. When 
 edge qualifies, the nearest place that does. **Day 13's roadblock is one the day placed**:
 dawn stands roadblocks on the streets beside her routes, off them and never on the main road, so
 that one is close by wherever she reads the mark, and the task takes the nearest her paths reach
-inside that circle, then half a block and a street further out (1,216px), then a block and a street
-further (1,376px). Where none is, the nearest stretch of a street beside her routes that is out of
+inside that circle, then half a block and a street further out (1,232px), then a block and a street
+further (1,408px). Where none is, the nearest stretch of a street beside her routes that is out of
 her sight becomes a roadblock, whatever stood there taken away. Nothing is added in the walk, so
 where neither is, the task offers nothing after its mark. Any roadblock answers the task, and
 the arrow chooses among them all.
@@ -220,9 +220,9 @@ front of the station's two-tile door short of their two far outer corners (57.7p
 "the acceptance radius centered at the door should have a large enough radius for half the
 sidewalk to be covered"; the player, on the station's corners: "for now let's just use my word on
 the radii"), the
-ellipse at the swing frame's base, whose semi-axes are half the frame's picture's width and half
-its height, so it spans the picture (`Prop.swing_frame_base()`, 28 by 17px, 56 by 34px across),
-with the oval of shadow under each of its A-frames inside it, her body has to touch, and day 9's
+ellipse at the swings' base (`Playground.swing_reach()`, semi-axes of 60 by 30px round the middle of the ground they cover, 80 by
+26px), which her body has to touch and does wherever the swings stop her, at their ends and corners too, where the
+stroller before her holds her 22px off, and day 9's
 crossing, which is done by going through the door and never by standing near it. *(2026-10-03, [quiet-yak](playtests/2026-10-03-quiet-yak.md), inbox #484, #487, #489 and #492: "the red arrows should point to the actual item -- however, the radius of
 acceptance should be big enough to be possible to do" · "No! Never besides the item!" · "Should
 trigger on the action not on a proximity test" · "Place an ellipse at its base. That's the area to
@@ -439,7 +439,7 @@ the same daily walk route, now empty of everything the player learned to avoid.
 
 She hands the key over at the station's door and walks away with someone sent after her; the
 lights stay on until the station is out of sight. Then the city goes dark around her in one frame: every lit window, every
-traffic light, the station's own hall. The loudspeakers cut out mid-sentence — the first real
+street lamp and traffic light, the station's own hall. The loudspeakers cut out mid-sentence — the first real
 silence in the run, and it is mechanical rather than described: the masts have no power of their
 own, so the blackout stops every one of them at once (`Blackout`, through
 `EventManager.silence_all_masts()`), and no mast anywhere in the city is speaking for the first

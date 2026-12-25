@@ -27,7 +27,8 @@
 # ground written, anywhere under src/ the closure planner does not reach
 # (tools/check_closure_writers.py); none of the numbers the streets are laid out by is read anywhere but
 # in the street lattice (tools/check_lattice_readers.py); no place under src/ is turned into a tile, or a tile into a
-# place, by arithmetic on the tile's size anywhere but in the tile grid (tools/check_tile_arithmetic.py); and no doc
+# place, by arithmetic on the tile's size anywhere but in the tile grid (tools/check_tile_arithmetic.py); no way is
+# measured in the screen's px where the ground rule should be asked (tools/check_ground_lengths.py); and no doc
 # or code comment names a file under
 # tests/ that does not exist (tools/check_test_paths.py), which reads the governed docs but DECISIONS.md and the
 # queue's and review list's files, and the comments of every .gd file under src/, tests/ and tools/.
@@ -103,7 +104,9 @@ closes a street or writes the closed ground where the closure planner does not r
 none of the numbers the city's streets are laid out by is read anywhere but in the street lattice
 (tools/check_lattice_readers.py; run on a full lint and when a .gd file is named), that
 no place under src/ is divided by a tile's size and floored and no tile's number multiplied by it anywhere but in the tile grid
-(tools/check_tile_arithmetic.py; run on a full lint and when a .gd file under src/ is named), and
+(tools/check_tile_arithmetic.py; run on a full lint and when a .gd file under src/ is named), that
+no way under src/ is measured in the screen's px where the ground rule should be asked
+(tools/check_ground_lengths.py; the same scope), and
 that no doc or .gd comment names a tests/ file that does not exist (tools/check_test_paths.py; on a
 full lint over everything it covers, else over the named files it covers), and that no governed doc
 names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
@@ -600,6 +603,33 @@ lint_tile_arithmetic() {
     fi
 }
 
+# No way under src/ is measured in the screen's own px but where the check's tables hold it: the run's ground
+# rule is asked (tools/check_ground_lengths.py, under the host's python3, reading src/ as text), so it runs on a
+# full lint and when a `.gd` file under src/ is named.
+lint_ground_lengths() {
+    local f run=0 out status
+    [[ $# -eq 0 ]] && run=1
+    for f in "$@"; do
+        [[ "$f" == src/*.gd ]] && run=1
+    done
+    [[ "$run" -eq 0 ]] && return
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the ground lengths and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    out="$(python3 tools/check_ground_lengths.py 2>&1)"
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            # The script's own summary line is not a hit; each `path:line:` line is.
+            [[ "$line" == tools/check_ground_lengths.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+    fi
+}
+
 # No doc or code comment names a tests/ file that does not exist (tools/check_test_paths.py, under
 # the host's python3). On a full lint it reads everything it covers; given files, the ones of them
 # it covers (a governed doc, or a .gd file under src/, tests/ or tools/).
@@ -816,6 +846,7 @@ if [[ $# -eq 0 ]]; then
     lint_closure_writers
     lint_lattice_readers
     lint_tile_arithmetic
+    lint_ground_lengths
     lint_test_paths
     lint_doc_paths
     lint_queue_layout
@@ -825,6 +856,7 @@ else
     lint_closure_writers "${files[@]}"
     lint_lattice_readers "${files[@]}"
     lint_tile_arithmetic "${files[@]}"
+    lint_ground_lengths "${files[@]}"
     lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
     lint_queue_layout "${files[@]}"

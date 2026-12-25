@@ -1,7 +1,8 @@
 class_name WalkerLook
 extends AgentLook
 ## A walker's picture: one of the city's ordinary people (`WalkerFigure`) in a coat tinted per walker,
-## walking by the ground it covers and standing with both feet down when it covers none.
+## walking by the ground it covers and standing with both feet down when it covers none, with a small
+## motion of its own (`StandingMotion`).
 
 ## How far a walker's picture is counted as reaching, in px: this far either side of where it stands
 ## and this far north of it. The body and the head, one answer whatever the stride is doing: a
@@ -27,14 +28,20 @@ const WAITS_IN_MID_STEP := 6
 
 ## The person drawn: the walk they keep and how far into it they are.
 var _figure := WalkerFigure.new()
-## Whether they are drawn walking or standing, as `picture()` last answered, which every tick asks.
+## What they do while they stand.
+var _motion := StandingMotion.new()
+## Whether they are drawn walking or standing, as `goes_unseen()` last worked out, which every tick does,
+## on the screen or off it.
 var _walking := false
 ## For how many ticks no step has been taken.
 var _held_for := 0
+## The heading the sector drawn was last worked out for.
+var _heading := Vector2.INF
 
 ## Overrides AgentLook.dress.
 func dress(roll: int) -> void:
 	_figure.take_walk(roll)
+	_motion.take_seed(roll)
 
 ## A placement starts the walk afresh, which keeps it deterministic for a given seed, the same
 ## reason `Stroller.reset_at()` zeroes its own walk for a new day.
@@ -42,6 +49,7 @@ func dress(roll: int) -> void:
 ## Overrides AgentLook.restart.
 func restart() -> void:
 	_figure.restart()
+	_motion.begin()
 	_held_for = 0
 
 ## Takes the steps for `covered`, **the ground this tick truly took the walker over** and never the ground it
@@ -57,6 +65,8 @@ func advance(covered: Vector2) -> void:
 	var ground := covered.dot(EightDirection.way(view))
 	_figure.cover(ground)
 	_held_for = 0 if absf(ground) > NO_STEP else _held_for + 1
+	if not _walking:
+		_motion.run_on(1.0 / Engine.physics_ticks_per_second)
 
 ## A walker walks in more pictures than there are ticks to show them (`WalkerFigure.FRAMES`).
 ##
@@ -68,12 +78,11 @@ func changes_between_ticks() -> bool:
 func show_between_ticks(into_the_tick: float) -> void:
 	_figure.show_between_ticks(into_the_tick)
 
-## The frame to draw somebody headed `heading` (`heading_at()`): the walk's own while they take steps, and both
-## feet down once they have stopped *(PLAYTEST-65: "when stopping movement the animation should always go to the
-## together frame")*, at once when they stop of themselves and after `WAITS_IN_MID_STEP` when they are held.
-func frame_at(heading: Vector2) -> int:
-	var stands := heading.length() <= IDLE_SPEED or _held_for > WAITS_IN_MID_STEP
-	return WalkerFigure.STANDING if stands else _figure.walking_frame()
+## Whether somebody headed `heading` (`heading_at()`) stands: both feet down once they have stopped
+## *(PLAYTEST-65: "when stopping movement the animation should always go to the together frame")*, at once
+## when they stop of themselves and after `WAITS_IN_MID_STEP` when they are held.
+func _stands_at(heading: Vector2) -> bool:
+	return heading.length() <= IDLE_SPEED or _held_for > WAITS_IN_MID_STEP
 
 ## The walker's heading this frame, for `along`, a `velocity()` the caller already holds: its
 ## along-lane velocity plus whatever its steering is doing across the lane right now, which swings a
@@ -86,7 +95,8 @@ func heading_at(along: Vector2) -> Vector2:
 	return _agent.steering_added_to(along)
 
 ## What the walker draws at `moving`, its `velocity()`: the sector, advanced from the heading and
-## held through the boundary and the idle speed, the mirror, and the frame of the walk. One
+## held through the boundary and the idle speed, the mirror, and the frame of the walk or of the motion
+## they stand with, which begins anew with every stop. One
 ## `velocity()` serves the frame and the sector, since nothing between them moves it, and
 ## `draw_body()` and `cast_on()` draw what this last answered, the walk brought on to where it is shown
 ## (`show_between_ticks()`). A placement leaves no cross-lane steering running, so the heading is
@@ -95,11 +105,20 @@ func heading_at(along: Vector2) -> Vector2:
 ##
 ## Overrides AgentLook.picture.
 func picture(moving: Vector2) -> Vector3i:
+	goes_unseen(moving)
+	return Vector3i(view, 1 if flipped() else 0, _frame())
+
+## Overrides AgentLook.goes_unseen.
+func goes_unseen(moving: Vector2) -> void:
 	var heading := heading_at(moving)
-	var third := frame_at(heading)
-	_walking = third != WalkerFigure.STANDING
-	view = EightDirection.update(view, heading, IDLE_SPEED)
-	return Vector3i(view, 1 if flipped() else 0, third)
+	if heading != _heading:
+		# The same heading asked for again leaves the sector where it is, so it is asked once.
+		_heading = heading
+		view = EightDirection.update(view, heading, IDLE_SPEED)
+	var stands := _stands_at(heading)
+	if stands and _walking:
+		_motion.begin()
+	_walking = not stands
 
 ## A walker's picture rises north of its position: it overhangs a north edge by its full height and a
 ## south edge by a striding shoe at most, and half its width either side. The larger of the two is kept
@@ -122,4 +141,6 @@ func cast_on(shadow: GroundShadow) -> void:
 	_figure.cast_on(shadow, view, _frame())
 
 func _frame() -> int:
-	return _figure.walking_frame() if _walking else WalkerFigure.STANDING
+	if _walking:
+		return _figure.walking_frame()
+	return WalkerFigure.standing_frame(_motion.weight(), _motion.breathes_out(), _motion.look())

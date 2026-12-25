@@ -28,6 +28,11 @@ extends DawnPhase
 ## junction her routes cross it stands on the nearest tile of its cell that does not, and a cell with no such tile
 ## stands without one.
 ##
+## **And in a park it keeps off what stands there** (`ParkGroundRule`, the rule everything a day stands in a park is asked): it
+## leaves her way past everything solid there, and no tree, fountain or statue hides it. Where its cell has no such tile it stands
+## on the nearest one of the park outside the cell, and where the whole park has none on the tile hidden least, since a used park is
+## shut by what is seen and heard in it.
+##
 ## Three things keep it from being a punishment for playing well, and all three are load-bearing:
 ##
 ## - **It spoils with events, not by taking the ground away.** The park is still there, still
@@ -44,7 +49,7 @@ extends DawnPhase
 ##
 ## What denies calm ground is holding the meter above `EXCITEMENT_CALM_THRESHOLD` against
 ## `CALM_ZONE_DENIAL_RATE`, 7.7/s — so a busker at intensity 19.3 has a *useful* radius of
-## 157px whatever his 190px reach says, in a lot 928px by 880. That is a small share of one, and a
+## 157px whatever his 190px reach says, in a lot 928px by 1008. That is a small share of one, and a
 ## day that rolls one spoiler for the block she used is still a day she settles in that same block.
 ## **The rate is fixed and the intensity is not**, so raising a row's intensity is the one thing
 ## that widens this: the busker's own reach grew by half when it was raised to clear the ground it
@@ -97,7 +102,7 @@ const CALM_ZONE_DENIAL_RATE := 7.7
 ## a body is the reading to avoid**: once every stationary row is solid, a person is 18px across and
 ## that rule empties the pool, so nothing can be put in a park at all.
 ##
-## So it is stated as what it means. A body you can walk around does not close a lot 928px by 880; one you
+## So it is stated as what it means. A body you can walk around does not close a lot 928px by 1008; one you
 ## have to route around does. Sized to sit above a person and well under `construction`, which is
 ## exactly the thing it is there to keep out.
 const OBSTRUCTION_A_PARK_CAN_HOLD := 16.0
@@ -163,24 +168,27 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 	var placed: Array[String] = []
 	var standing: Array[Vector2i] = []
 	var cells := _spoiling_grid(ground, pool)
+	var park_ground := ParkGroundRule.new(map)
+	var is_a_park := park_ground.is_a_parks(open[0])
 	for cell in cells:
 		var def := _pick_by_what_it_denies(pool, rng)
-		# Snapped to the nearest open tile of the lot, so nothing lands on a closed street or
-		# outside the calm ground the cell was measured from.
-		var at := map.tile_to_world(_nearest_of(open, map.world_to_tile(cell)))
-		var plan := EventPlan.new(def, at)
-		# A body on a tile a route runs along stands beside the route instead, in its own cell:
-		# the park is shut by what is placed in it (PLAYTEST-140 8), so a cell keeps its spoiler where
-		# any tile of it allows one; where none does (the two line questions also refuse a tile that takes
-		# her line or the last way across the street, inbox #2139 in curly-bison) the cell stands without.
-		if not context.keeps_the_routes(plan):
-			plan = _beside_the_routes(def, cell, cells, open, context)
-			if plan == null:
-				continue
+		# What stands in a park leaves a cell few tiles, and they may be the ones beside a neighbor's.
+		var free := _apart_from(standing, open, map) if is_a_park else open
+		var may_leave_its_cell := is_a_park and _beside_the_routes(def, cell, cells, open, context) != null
+		var plan: EventPlan = null
+		# In sight beside its cell before hidden in it.
+		for offered: Array[Vector2i] in park_ground.best_first(def, free):
+			plan = _stand_in_its_cell(def, cell, cells, offered, is_a_park, context)
+			if plan == null and may_leave_its_cell:
+				plan = _first_that_stands(def, _nearest_first(offered, map.world_to_tile(cell)), context)
+			if plan != null:
+				break
+		if plan == null:
+			continue
 		events.add(plan)
 		placed.append(def.id())
 		standing.append(map.world_to_tile(plan.placed_at()))
-	var in_sight := _stand_one_in_sight(context, rng, context.seen_from(block), pool, open, standing)
+	var in_sight := _stand_one_in_sight(context, rng, context.seen_from(block), pool, open, standing, park_ground)
 	if in_sight != null:
 		events.add(in_sight)
 	if placed.is_empty() and in_sight == null:
@@ -198,12 +206,13 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 ## ground** (`DawnContext.keeps_the_routes()`), rolled from `pool` on `rng`, or null: where `seen_from`
 ## is empty (every park but the remembered one), where a spoiler of the grid already stands within
 ## `SIGHT_STRIP` of the park's nearest tile (`standing`, the tiles the grid's spoilers stand on), or
-## where no tile of the park allows its body. Nothing is rolled in the first two cases, so a park
+## where no tile of the park allows its body. Where the rolled one finds no tile within `SIGHT_STRIP` of the
+## nearest, the narrowest row of `pool` that does, and that no tree hides there, stands there instead. Nothing is rolled in the first two cases, so a park
 ## that is not seen from anywhere rolls exactly what it did. Tiles are asked nearest first, ties by
 ## row and then column, so the body is checked before it is accepted and nothing is repaired after.
 static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator,
 		seen_from: Array[Vector2i], pool: Array[EventDef], open: Array[Vector2i],
-		standing: Array[Vector2i]) -> EventPlan:
+		standing: Array[Vector2i], park_ground: ParkGroundRule) -> EventPlan:
 	if seen_from.is_empty():
 		return null
 	var nearness := {}
@@ -223,11 +232,75 @@ static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator
 			return null
 	var def := _pick_by_what_it_denies(pool, rng)
 	var map := context.map()
-	for tile: Vector2i in order:
-		var plan := EventPlan.new(def, map.tile_to_world(tile))
+	var in_order: Array[Vector2i] = []
+	in_order.assign(order)
+	var rolled: EventPlan = null
+	for offered: Array[Vector2i] in park_ground.best_first(def, in_order):
+		rolled = _first_that_stands(def, offered, context)
+		if rolled != null:
+			break
+	if rolled != null and Vector2(map.world_to_tile(rolled.placed_at()) - edge).length() <= SIGHT_STRIP:
+		return rolled
+	# A bench or a tree near the edge can keep the rolled one out of sight of the way on: something narrower stands there then.
+	var in_the_strip: Array[Vector2i] = []
+	in_the_strip.assign(in_order.filter(func(tile: Vector2i) -> bool: return Vector2(tile - edge).length() <= SIGHT_STRIP))
+	var narrowest_first := pool.duplicate()
+	narrowest_first.sort_custom(func(a: EventDef, b: EventDef) -> bool:
+		if a.obstructs_within() != b.obstructs_within():
+			return a.obstructs_within() < b.obstructs_within()
+		return a.id() < b.id())
+	for other: EventDef in narrowest_first:
+		var unhidden: Array[Vector2i] = park_ground.best_first(other, in_the_strip)[0]
+		var plan := _first_that_stands(other, unhidden, context)
+		if plan != null:
+			return plan
+	return rolled
+
+## `def` on the first of `tiles` that leaves the day's routes their ground, or null.
+static func _first_that_stands(def: EventDef, tiles: Array[Vector2i], context: DawnContext) -> EventPlan:
+	for tile in tiles:
+		var plan := EventPlan.new(def, context.map().tile_to_world(tile))
 		if context.keeps_the_routes(plan):
 			return plan
 	return null
+
+## **`def` stood for `cell` on the tile of `offered` nearest its middle that lies in the cell**, or null where none allows it. Snapped to an open tile of the lot, so nothing lands on a
+## closed street or outside the calm ground the cell was measured from; a tile of another cell is taken only on ground that is no
+## park (`is_a_park`).
+##
+## **A body on a tile a route runs along stands beside the route instead, in its own cell**
+## (`_beside_the_routes()`): the park is shut by what is placed in it (PLAYTEST-140 8), so a cell keeps its spoiler where
+## any tile of it allows one; where none does (the two line questions also refuse a tile that takes
+## her line or the last way across the street, inbox #2139 in curly-bison) the cell stands without.
+static func _stand_in_its_cell(def: EventDef, cell: Vector2, cells: Array[Vector2], offered: Array[Vector2i], is_a_park: bool,
+		context: DawnContext) -> EventPlan:
+	if offered.is_empty():
+		return null
+	var map := context.map()
+	var at := map.tile_to_world(_nearest_of(offered, map.world_to_tile(cell)))
+	if not is_a_park or _is_nearest_to(cell, at, cells):
+		var plan := EventPlan.new(def, at)
+		if context.keeps_the_routes(plan):
+			return plan
+	return _beside_the_routes(def, cell, cells, offered, context)
+
+## Those of `tiles` that are `EventScheduler.EVENT_SPACING_ANY` or more from the spoilers on `standing`.
+static func _apart_from(standing: Array[Vector2i], tiles: Array[Vector2i], map: CityMap) -> Array[Vector2i]:
+	var apart: Array[Vector2i] = []
+	apart.assign(tiles.filter(func(tile: Vector2i) -> bool: return standing.all(func(other: Vector2i) -> bool:
+		return map.tile_to_world(tile).distance_to(map.tile_to_world(other)) >= EventScheduler.EVENT_SPACING_ANY)))
+	return apart
+
+## `tiles`, those nearest `centre` first, and the same order on every run: ties go by row, then column.
+static func _nearest_first(tiles: Array[Vector2i], centre: Vector2i) -> Array[Vector2i]:
+	var order: Array[Vector2i] = tiles.duplicate()
+	order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var to_a := (a - centre).length_squared()
+		var to_b := (b - centre).length_squared()
+		if to_a != to_b:
+			return to_a < to_b
+		return a.y < b.y if a.y != b.y else a.x < b.x)
+	return order
 
 ## **`def` stood on the open tile of `cell`'s own ground nearest its centre that leaves the day's
 ## routes their ground** (`DawnContext.keeps_the_routes()`), or null where every tile of the cell
@@ -242,16 +315,7 @@ static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator
 static func _beside_the_routes(def: EventDef, cell: Vector2, cells: Array[Vector2],
 		open: Array[Vector2i], context: DawnContext) -> EventPlan:
 	var map := context.map()
-	var centre := map.world_to_tile(cell)
-	var order := open.duplicate()
-	# Nearest first, and the same order on every run: ties go by row, then column.
-	order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var to_a := (a - centre).length_squared()
-		var to_b := (b - centre).length_squared()
-		if to_a != to_b:
-			return to_a < to_b
-		return a.y < b.y if a.y != b.y else a.x < b.x)
-	for tile: Vector2i in order:
+	for tile in _nearest_first(open, map.world_to_tile(cell)):
 		var at := map.tile_to_world(tile)
 		if not _is_nearest_to(cell, at, cells):
 			continue

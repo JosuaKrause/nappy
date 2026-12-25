@@ -70,6 +70,7 @@ var _seed_override := 0
 var _day_override := 1
 ## `-1.0` for "not given"; see `day_length_for()`.
 var _day_length_override := -1.0
+var _daylight := 1.0
 var _parent_override := ""
 var _hard_mode_requested := false
 var _nerves_override := 0
@@ -90,6 +91,9 @@ var _touch_forced := false
 var _steady_camera_forced := false
 ## `--web`: the quit question answers as the web export does (`QuitOption.available()`).
 var _web_preview := false
+## `--lead-grows`: how far the camera's growing lead reaches, across the screen and down it
+## (`Stroller.use_lead_growth()`).
+var _lead_growth := Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN)
 
 # ------------------------------------------------------------- what is placed ---
 
@@ -97,6 +101,11 @@ var _spawn_target := ""
 var _meters_override := Vector2(-1.0, -1.0)
 ## `--chargers`' warning and radius factor, or `(-1, -1)`; see `charger_timing()`.
 var _charger_timing_override := Vector2(-1.0, -1.0)
+## The sizes the run's city is laid out by and how a length up the screen counts beside one across it, and why the ones
+## asked for are not the run's (`""` where they are, or none were).
+var _city_sizes: CitySizes = null
+var _ground_rule: GroundRule = null
+var _settings_refusal := ""
 var _forced_row := ""
 var _forced_interval := 0.0
 var _pelican := false
@@ -190,6 +199,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._seed_override = flags.seed_override()
 	config._day_override = flags.day_override()
 	config._day_length_override = flags.day_length_override()
+	config._daylight = flags.daylight()
 	config._parent_override = flags.parent_override()
 	config._hard_mode_requested = flags.hard_mode_requested()
 	config._nerves_override = flags.nerves_override()
@@ -206,10 +216,12 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._touch_forced = flags.touch_forced()
 	config._steady_camera_forced = flags.steady_camera_forced()
 	config._web_preview = flags.web_preview()
+	config._lead_growth = flags.lead_growth()
 
 	config._spawn_target = flags.spawn_target()
 	config._meters_override = flags.meters_override()
 	config._charger_timing_override = flags.charger_timing_override()
+	config._take_the_settings(flags.settings_asked(), flags.recipe_path())
 	config._forced_row = flags.forced_row()
 	config._forced_interval = flags.forced_interval()
 	config._pelican = flags.pelican()
@@ -323,6 +335,10 @@ func nerves_override() -> int:
 func tasks_override() -> int:
 	return _tasks_override
 
+## The share of its light a day starts with, `1.0` but for `--daylight`.
+func daylight() -> float:
+	return _daylight
+
 ## Whether `--invincible` was given.
 func is_invincible() -> bool:
 	return _invincible
@@ -356,6 +372,11 @@ func skips_the_focus_pause() -> bool:
 func forces_touch() -> bool:
 	return _touch_forced
 
+## How much further her camera leads the longer she keeps going one way, in px: across the screen, and
+## down it (`--lead-grows`; none where both are 0).
+func lead_growth() -> Vector2:
+	return _lead_growth
+
 ## Whether `--steady-camera` asks for her camera to look from the tick's own place on a screen too;
 ## `main` answers the question with the platform (no screen drawn) and this.
 func forces_steady_camera() -> bool:
@@ -383,6 +404,49 @@ func charger_timing() -> ChargerTiming:
 	if _charger_timing_override.x < 0.0:
 		return EventCatalogue.shipped_charger_timing()
 	return ChargerTiming.of(_charger_timing_override.x, _charger_timing_override.y)
+
+# The settings a run may be started on in place of the game's own (`DevFlags.settings_asked()`), each a flag or the same
+# word in the page's address. Refused in one place: where any of them is, all of them are the game's.
+
+## **The sizes this run's city is laid out by** (`--block`, `--tile`, `--streets-up`, `--streets-across`,
+## `--house-rows`, `--archways`, `--roof-reach`), each one not given the game's own. `main` builds the run's lattice of them, which
+## everything else is handed.
+func city_sizes() -> CitySizes:
+	return _city_sizes
+
+## **How a length up the screen counts beside one across it in this run** (`--up-the-screen`), or the shipped rule. `main`
+## builds the run's lattice with it and hands it to the building's map, and whoever moves asks the map it is on.
+func ground_rule() -> GroundRule:
+	return _ground_rule
+
+## Why the settings asked for are not the run's, in one line, or `""` where they are.
+func settings_refusal() -> String:
+	return _settings_refusal
+
+## Each setting the run is not on the game's own of, in the words its flag takes, for the readout and the run log: none
+## where it is on the game's own altogether.
+func settings_in_words() -> Array[String]:
+	var games := CitySizes.of_the_game().words().split("  ")
+	var words: Array[String] = []
+	for size in _city_sizes.words().split("  "):
+		if size not in games:
+			words.append(size)
+	if not _ground_rule.same_as(GroundRule.shipped()):
+		words.append("up-the-screen %s" % _ground_rule.words())
+	return words
+
+## A scene recipe is played on the game's own settings alone: its places are written for the game's sizes and its walk in
+## seconds and headings (`WalkPlan`), which end elsewhere where she goes up the screen at another speed.
+func _take_the_settings(asked: Dictionary, recipe: String) -> void:
+	_city_sizes = CitySizes.read(asked)
+	_ground_rule = GroundRule.read(asked)
+	_settings_refusal = _city_sizes.refusal() if _city_sizes.refusal() != "" else _ground_rule.refusal()
+	if _settings_refusal == "" and recipe != "" and not settings_in_words().is_empty():
+		_settings_refusal = "a scene recipe is written for the game's own settings, not for %s" \
+				% "  ".join(settings_in_words())
+	if _settings_refusal != "":
+		_city_sizes = CitySizes.of_the_game()
+		_ground_rule = GroundRule.shipped()
 
 ## The row `--force` sends, or `""`.
 func forced_row() -> String:

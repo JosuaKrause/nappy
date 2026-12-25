@@ -89,6 +89,14 @@ func refresh_street_trees() -> void:
 				emptied += 1
 	_fake_emptied_at_refresh.append(emptied)
 
+## Overrides CityDressing.put_out_the_garbage.
+func put_out_the_garbage(plans: Array[EventPlan]) -> void:
+	_fake_asked.append("put_out_the_garbage %d" % plans.size())
+
+## Overrides CityDressing.make_way_for.
+func make_way_for(plan: EventPlan) -> void:
+	_fake_asked.append("make_way_for %s" % plan.row_id())
+
 ## Overrides CityDressing.people_the_parks.
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_fake_asked.append("people_the_parks %s" % [spoiled])

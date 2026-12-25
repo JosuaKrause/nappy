@@ -77,6 +77,7 @@ func run(t: TestRunner) -> void:
 	_test_the_officers_come_from_out_of_her_sight_and_walk_into_it(t)
 	_test_the_officers_are_placed_by_the_siting_they_are_handed(t)
 	_test_the_cordons_figures_ask_the_library_it_is_handed(t)
+	_test_at_the_last_gap_an_officer_stands_at_each_side(t)
 	_test_a_taper_with_only_the_edge_row_to_walk_is_walked_on_to_ground_off_the_park(t)
 	_test_the_open_edge_shrinks_to_one_gap_nearest_her(t)
 	_test_the_last_gap_is_on_ground_that_reaches_home_under_the_days_obstruction(t)
@@ -359,11 +360,22 @@ class SitingBarredBesideThePark extends SpawnSiting:
 				return false
 		return super(rule, asked, at)
 
+## The table of the officers' hands, counting how often a hand's place is asked of it.
+class AskedHands extends HandPlaces:
+	var asked := 0
+
+	## Overrides HandPlaces.hand.
+	func hand(arm: String, number: int) -> Vector2:
+		asked += 1
+		return super(arm, number)
+
 ## **The cordon's officers, tape and posts ask the library the cordon is handed** for their pages, not
 ## a library of their own: a cordon handed a recording library (`tests/recording_atlas.gd`) and ticked
 ## until it has put out its officers, tape and posts has had each kind ask it, as many times as there
-## are of them standing. The park is drawn on streets (`DrawnStreetMap`) in a bare world.
+## are of them standing. **And the officers' hands are read off the table it is handed** (`use_hands()`), so the
+## touch that sends for them reads none. The park is drawn on streets (`DrawnStreetMap`) in a bare world.
 func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> void:
+	var hands := AskedHands.new()
 	var map := _a_swing_park()
 	var world := WorldContext.new()
 	t.add_child(world)
@@ -375,6 +387,7 @@ func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> vo
 	var recording := RecordingAtlas.new()
 	var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world,
 			recording, park, siting)
+	cordon.use_hands(hands)
 	var waited := 0.0
 	while waited < PATIENCE and (CordonInTheWorld.tapes(world).is_empty() or CordonInTheWorld.posts(world).is_empty()):
 		view.look(Rect2(swing - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
@@ -388,9 +401,55 @@ func _test_the_cordons_figures_ask_the_library_it_is_handed(t: TestRunner) -> vo
 	t.check(recording.acquired_from("res://src/resistance/cordon_officer.gd") >= officers,
 			"every officer asked the cordon's library for his page (%d of %d)"
 			% [recording.acquired_from("res://src/resistance/cordon_officer.gd"), officers])
-	t.check(recording.acquired_from("res://src/resistance/cordon_tape.gd") >= tapes + planted,
-			"every piece of tape and every post asked it for theirs (%d of %d)"
-			% [recording.acquired_from("res://src/resistance/cordon_tape.gd"), tapes + planted])
+	t.check(recording.acquired_from("res://src/resistance/cordon_tape.gd") >= tapes,
+			"every piece of tape asked it for its own (%d of %d)"
+			% [recording.acquired_from("res://src/resistance/cordon_tape.gd"), tapes])
+	t.check(recording.acquired_from("res://src/resistance/cordon_pole.gd") >= planted,
+			"and every pole (%d of %d)" % [recording.acquired_from("res://src/resistance/cordon_pole.gd"), planted])
+	t.check(hands.asked > 0, "the officers read their hands off the table handed (%d asks)" % hands.asked)
+	cordon.clear()
+	world.free()
+
+## **While the last gap is open an officer stands at each side of it and the way out between them is free**: she
+## stands in it, so it cannot close, and both are farther from its middle than her whole shape reaches. It closes on
+## the tick she is out of the way, since their rounds have run on by the clock, and then its middle pole goes down
+## and they leave one behind the other. In a bare world with no events, so the two tapers are all there are.
+func _test_at_the_last_gap_an_officer_stands_at_each_side(t: TestRunner) -> void:
+	var map := _a_swing_park()
+	var world := WorldContext.new()
+	t.add_child(world)
+	var park := CityGenerator.swing_park(map)
+	var swing := CordonInTheWorld.park_ground(map, park).get_center()
+	var navigator := Navigator.new(map)
+	var view := VisibleView.new()
+	var siting := SpawnSiting.new(map, navigator, func() -> VisibleView: return view)
+	var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world, AtlasLibrary.new(), park, siting)
+	view.look(Rect2(swing - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+	cordon.tick(STEP, swing)
+	var clock := STEP
+	while clock < ParkCordon.PARK_CLOSING_SECONDS + 4.0:
+		cordon.tick(STEP, cordon.last_gap)
+		clock += STEP
+	var out := Vector2(cordon.gap[0].outward)
+	var sides: Array[float] = []
+	for officer in CordonInTheWorld.officers(world):
+		sides.append((officer.position - cordon.last_gap).dot(out.orthogonal()))
+	t.check(not cordon.is_closed() and sides.size() == 2, "with her in the gap it stays open and the two wait (%d)"
+			% sides.size())
+	t.check(sides.size() == 2 and sides.min() < -ParkCordon.HER_REACH and sides.max() > ParkCordon.HER_REACH,
+			"one at each side, clear of her way out (%s)" % [sides])
+	cordon.tick(STEP, swing)
+	t.check(cordon.is_closed(), "it closes on the tick she is out of the way")
+	for _tick in 40:
+		cordon.tick(STEP, swing)
+	var at_the_middle := CordonInTheWorld.posts(world).filter(func(pole: CordonPole) -> bool:
+		return pole.position.distance_to(cordon.last_gap) < 1.0)
+	t.check(at_the_middle.size() == 1, "and its middle pole is put down (%d)" % at_the_middle.size())
+	for _tick in 40:
+		cordon.tick(STEP, swing)
+	var leaving := CordonInTheWorld.officers(world)
+	t.check(leaving.size() == 2 and leaving[0].position.distance_to(leaving[1].position) > ParkCordon.TAPER_SPACING * 0.6,
+			"they leave one behind the other")
 	cordon.clear()
 	world.free()
 
@@ -921,7 +980,7 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 ## has, `ParkFigure`, stood on the city's parks before the touch): nobody vanishes in her view, since
 ## whoever she can see is replaced in the same tick by a walker standing where they stood, and a
 ## walker is gone only where she cannot see it; whoever she cannot see is gone at once. Nobody walks
-## through tape that is up, everyone crosses the line within the last gap, and the gap closes only
+## through tape that is up or over a bench, everyone crosses the line within the last gap, and the gap closes only
 ## once none of them is inside it. On the suite's city the park is small and everyone is out long
 ## before the close, so the gap's wait for them is held by the four-block park's case below.
 func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRunner) -> void:
@@ -958,7 +1017,10 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 	var her := [fixture.swing]
 	var shows := _camera_on(her, view_scale)
 	var officer := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)
-	var seen := {"vanished": 0, "gone_in_view": 0, "through_tape": 0, "crossed_wide": 0,
+	var benches := _city.map().park_furniture(park).benches()
+	# The bench each walker got up from, until they are off it.
+	var own := {}
+	var seen := {"vanished": 0, "gone_in_view": 0, "through_tape": 0, "crossed_wide": 0, "sat": 0, "over_a_bench": 0,
 			"walked": 0, "closed_with_them_inside": false, "closed_at": -1.0}
 	var last := {}
 	var waited := 0.0
@@ -999,6 +1061,18 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 					seen.crossed_wide += 1
 			else:
 				seen.walked += 1
+				for bench in benches:
+					if bench.foot().has_point(walker.position):
+						own[walker] = bench
+						seen.sat += 1
+			for bench in benches:
+				if not bench.foot().has_point(walker.position):
+					if own.get(walker) == bench:
+						own.erase(walker)
+						# Off it by its back, where the back rest stands.
+						seen.over_a_bench += int((walker.position - bench.foot().get_center()).dot(ParkSeat.FACES[bench.way()]) < 0.0)
+				elif own.get(walker) != bench:
+					seen.over_a_bench += 1
 		last = now
 		if not was_closed and cordon != null and cordon.is_closed():
 			seen.closed_at = waited
@@ -1013,6 +1087,8 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 			"and nobody of the park's people is left standing in it")
 	t.check(seen.vanished == 0, "nobody vanishes in her view as they get up (%d)" % seen.vanished)
 	t.check(seen.gone_in_view == 0, "nor once they are walking (%d)" % seen.gone_in_view)
+	t.check(seen.sat > 0 and seen.over_a_bench == 0,
+			"whoever sat gets up by the front of their bench, and nobody walks over another (%d sat, %d steps)" % [seen.sat, seen.over_a_bench])
 	t.check(seen.through_tape == 0, "nobody walks through tape that is up (%d)" % seen.through_tape)
 	t.check(seen.crossed_wide == 0, "everyone leaves the park through the last gap (%d did not)"
 			% seen.crossed_wide)

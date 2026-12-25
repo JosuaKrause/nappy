@@ -33,10 +33,13 @@ const REACH_LIMIT := Tuning.TILE_SIZE * 0.5 - 1.0
 const SEARCH_LIMIT := 4096
 
 var _map: WorldMap
+## `REACH_LIMIT`, or as much under half of this map's smallest tile where that is smaller.
+var _reach_limit := REACH_LIMIT
 
 ## A navigator over `map`, or over open ground where none is named.
 func _init(map: WorldMap = null) -> void:
 	_map = map if map else WorldMap.open_ground()
+	_reach_limit = minf(REACH_LIMIT, _map.grid().least_tile() * 0.5 - 1.0)
 
 ## The map this navigator walks.
 func map() -> WorldMap:
@@ -99,7 +102,7 @@ func _sweep_is_clear(from: Vector2, delta: Vector2, mover: Mover) -> bool:
 		if not _map.passable(start, built):
 			return true
 		asked = built
-	var reach := minf(mover.body_reach(), REACH_LIMIT)
+	var reach := minf(mover.body_reach(), _reach_limit)
 	var to := from + delta
 	if reach > 0.0:
 		to += delta.normalized() * reach
@@ -193,11 +196,11 @@ func path(from: Vector2, to: Vector2, mover: Mover, avoid := Rect2i(),
 ## or `path()`'s own way, which a caller that cares tells by its length. A caller that wants the way
 ## only while it is shorter than another (`ParkCordon._lay()`) is answered without the search going
 ## on past the tiles such a way could reach: a way of `n` tiles is at least `n - 2` tile steps long,
-## so no tile more than `longest / TILE_SIZE + 3` steps from `from` is gone on from (the last step
+## so no tile more than `longest / TileGrid.least_tile() + 3` steps from `from` is gone on from (the last step
 ## is room for the rounding of the lengths).
 func _path_within(from: Vector2, to: Vector2, mover: Mover, avoid: Rect2i,
 		longest: float) -> PackedVector2Array:
-	return _path_to(from, to, mover, avoid, 0.0, floori(longest / Tuning.TILE_SIZE) + 3)
+	return _path_to(from, to, mover, avoid, 0.0, floori(longest / _map.grid().least_tile()) + 3)
 
 ## **The way from `from` to `to` outside `avoid`, or along `inner`** (`avoid` less its outer ring, so
 ## the ring is ground the second way may use) where that is shorter by more than `slack` px or the
@@ -287,17 +290,17 @@ func _search(start: Vector2i, mover: Mover, avoid: Rect2i, arrived: Callable,
 				queue.append(next)
 	return PackedVector2Array()
 
-## **A way for `mover` to follow somebody round the buildings between them** (`ChaseWay`), seeing
-## along `sight`: made once by a pursuer that walks round buildings to her (the roadblock's posted
-## guard, from the start; day 13's task guard, when he is set on her from a city away), and kept by
-## it.
+## **A way for `mover` to follow somebody round what stands between them** (`ChaseWay`), seeing
+## along `sight`: made once by a chaser that needs one (the roadblock's posted guard, from the start;
+## day 13's task guard, when he is set on her from a city away; any other, when something shut first
+## holds him), and kept by it.
 func way_to(mover: Mover, sight: Mover) -> ChaseWay:
 	return ChaseWay.new(self, mover, sight)
 
 # -------------------------------------------------------------------- chases ---
 
 ## How finely `reaches()` walks a chase, in px: an eighth of a tile, finer than a chase's own step
-## at 30 frames a second (130px/s, about 4.3px).
+## at 30 frames a second (175.5px/s, about 5.9px).
 const REACH_STEP := Tuning.TILE_SIZE / 8.0
 
 ## **Whether the chase `mover` takes from `from` reaches somebody standing at `to`** within `limit`
@@ -310,8 +313,9 @@ const REACH_STEP := Tuning.TILE_SIZE / 8.0
 ## one coming round it.
 ##
 ## **The straight chase is the one a start is sited for.** Every pursuer sent at her from a start
-## chases straight; only the roadblock's posted guard and day 13's task guard walk round buildings
-## (`way_to()`), and both are in the world already when they come for her, so no start is sited for
+## chases straight. Ways round (`way_to()`) come later: a chaser something shut holds takes a short one
+## (`EventPursuit`), and the roadblock's posted guard and day 13's task guard walk round buildings
+## however far it is, both in the world already when they come for her, so no start is sited for
 ## their way.
 func reaches(from: Vector2, to: Vector2, mover: Mover, limit: float,
 		avoid := Callable()) -> bool:
@@ -360,34 +364,11 @@ func _first_shut_leg(route: PackedVector2Array, mover: Mover) -> int:
 			return i
 	return route.size()
 
-## **Whether `trim()` keeps a first leg of `route`**: two points or more of what it hands back, which
-## is all a caller asking only whether a route can be walked at all reads of the cut. `trim()` keeps
-## the leg whole where its whole sweep is open and otherwise cuts it at the largest share
-## `_farthest_along()` finds open, keeping a leg only where that share is above zero, so the leg
-## is kept exactly when the whole sweep or one of the shares that search tries in turn (a half, a
-## quarter, down to the last of at most a pixel) is open. Asked here for the shortest share first,
-## a sweep of at most a pixel and the body's reach, which is open wherever the mover stands in the clear, so
-## the answer is nearly always one short sweep rather than the leg's whole length and then the
-## search's every step; where it is not open, each of the others is asked in turn, so the answer is
-## `trim()`'s whatever the ground. A route of fewer than two points keeps none.
-func keeps_a_leg(route: PackedVector2Array, mover: Mover) -> bool:
-	if not _map.has_ground():
-		return route.size() >= 2
-	if route.size() < 2 or not passable_at(route[0], mover):
-		return false
-	var from := route[0]
-	var leg := route[1] - from
-	var length := leg.length()
-	var share := 1.0
-	while share * length > 1.0:
-		share *= 0.5
-	if _sweep_is_clear(from, leg * share, mover):
-		return true
-	while share < 1.0:
-		share *= 2.0
-		if _sweep_is_clear(from, leg * share, mover):
-			return true
-	return false
+## **Whether the way straight from `from` to `to` is open to `mover`**: it may stand at `from` and on every tile
+## of the line, the last one's included. What stands past `to` is not asked, so `trim()` keeps a route down that
+## line and on to `to` less the body's reach at the least. One sweep whatever the answer, for a caller asking many ways.
+func is_open_way(from: Vector2, to: Vector2, mover: Mover) -> bool:
+	return not _map.has_ground() or passable_at(from, mover) and _map.step_is_clear(from, to, mover)
 
 ## **Whether `trim()` keeps `route` whole**: every leg open (`_first_shut_leg()`), or only the last
 ## shut and cut by `_farthest_along()` within the tolerance of `Vector2.is_equal_approx()` of its end.

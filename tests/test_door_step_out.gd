@@ -8,6 +8,8 @@ func run(t: TestRunner) -> void:
 	await _test_she_walks_down_at_her_own_pace_then_turns_and_is_given_back(t)
 	await _test_she_who_is_already_there_only_turns(t)
 	await _test_a_walk_cancelled_gives_her_back_where_she_stands(t)
+	await _test_she_waits_inside_and_comes_out_to_where_play_begins(t)
+	await _test_arriving_now_puts_her_where_the_walk_ends(t)
 
 func _ticks(seconds: float) -> int:
 	return int(ceil(seconds * float(Engine.physics_ticks_per_second)))
@@ -46,8 +48,9 @@ func _test_she_walks_down_at_her_own_pace_then_turns_and_is_given_back(t: TestRu
 	for _tick in _ticks(0.5):
 		await t.get_tree().physics_frame
 	t.check(player.releases() == 1 and not player.is_led(), "she is given back once, a moment after the sidewalk")
-	t.check(player.global_position.y >= down_to and player.global_position.y < down_to + 4.0,
-			"standing on the sidewalk (%s, from %.1f)" % [player.global_position, down_to])
+	var a_step := Tuning.WALK_SPEED / float(Engine.physics_ticks_per_second)
+	t.check(player.global_position.y >= down_to and player.global_position.y < down_to + a_step + 0.1,
+			"standing on the sidewalk, no more than a tick's step past where it begins (%s, from %.1f)" % [player.global_position, down_to])
 	t.check(player.facing_direction() == Vector2.LEFT,
 			"turned to the way the route goes (%s)" % player.facing_direction())
 	var after := player.global_position
@@ -82,5 +85,55 @@ func _test_a_walk_cancelled_gives_her_back_where_she_stands(t: TestRunner) -> vo
 	t.check(player.global_position == stopped, "and leads her no further (%s)" % player.global_position)
 	walk.cancel()
 	t.check(player.releases() == 1, "a second cancel gives nothing back twice")
+	walk.free()
+	player.free()
+
+## A doorway in a wall whose foot is at y 200, and the spot below it she comes out to.
+const _DOORWAY := Rect2(90.0, 150.0, 20.0, 50.0)
+const _OUTSIDE := Vector2(100.0, 280.0)
+
+## **She waits behind the wall, sets off when told, says once that she is through, and is given back on the
+## very spot** her view has been resting on: the two together are why nothing in the picture moves but her.
+func _test_she_waits_inside_and_comes_out_to_where_play_begins(t: TestRunner) -> void:
+	var player := _her(t, _OUTSIDE)
+	var walk := _walk(t)
+	var said: Array[String] = []
+	walk.came_through.connect(func() -> void: said.append("through at %d" % int(player.global_position.y > _DOORWAY.end.y)))
+	walk.walked_out.connect(func() -> void: said.append("there"))
+	walk.wait_behind(player, _DOORWAY, _OUTSIDE, Vector2.LEFT)
+	for _tick in 5:
+		await t.get_tree().physics_frame
+	t.check(player.global_position.y < _DOORWAY.position.y and player.global_position.x == _OUTSIDE.x and said.is_empty(),
+			"she waits over the doorway's top, behind the wall, until she is told (%s)" % player.global_position)
+	t.check(player.view_rests_on() == _OUTSIDE, "her view resting on the spot she will come to")
+	var takes := walk.seconds_left()
+	walk.set_off()
+	var ticks := 0
+	var view_rested := true
+	while player.releases() == 0 and ticks < 300:
+		await t.get_tree().physics_frame
+		ticks += 1
+		view_rested = view_rested and (player.releases() > 0 or player.view_rests_on() == _OUTSIDE)
+	t.check(said == ["through at 1", "there"], "she says she is past the wall's foot, once, and that she is there (%s)" % [said])
+	t.check(player.global_position == _OUTSIDE and player.facing_direction() == Vector2.LEFT,
+			"on the spot itself, facing the way she is to go (%s, %s)" % [player.global_position, player.facing_direction()])
+	t.check(view_rested and player.view_rests_on() == Vector2.INF, "her view rests there the while, and follows her from then on")
+	t.check(ticks <= _ticks(takes) + 2, "in the seconds it said (%d ticks, %.2f s)" % [ticks, takes])
+	t.check(walk.seconds_left() == 0.0, "of which none is left")
+	walk.free()
+	player.free()
+
+func _test_arriving_now_puts_her_where_the_walk_ends(t: TestRunner) -> void:
+	var player := _her(t, _OUTSIDE)
+	var walk := _walk(t)
+	var said: Array[String] = []
+	walk.came_through.connect(func() -> void: said.append("through"))
+	walk.walked_out.connect(func() -> void: said.append("there"))
+	walk.arrive_now()
+	t.check(said.is_empty(), "with no walk there is nowhere to arrive")
+	walk.wait_behind(player, _DOORWAY, _OUTSIDE, Vector2.LEFT)
+	walk.arrive_now()
+	t.check(said == ["through", "there"] and player.global_position == _OUTSIDE and player.releases() == 1,
+			"she is through and there in the same call, and given back (%s at %s)" % [said, player.global_position])
 	walk.free()
 	player.free()

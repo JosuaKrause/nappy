@@ -15,6 +15,7 @@ extends Node
 ##   leaves behind, the rows summoned on sight and the run's pelican bag;
 ## - `WarningBoard`: the screen-edge badges up for something not in the world yet, and the mark over
 ##   her head;
+## - `ShotEvents`: the day's events where the opening shot's camera is and she is not, for show;
 ## - `SetOffWatch`: the places that set a row off, warned first, the masked man's;
 ## - `EventsAhead`: what the director puts in front of her while she walks;
 ## - `CheckpointController`: the district doors as she meets them, whose holds and releases come
@@ -59,6 +60,8 @@ var _spawner: EventSpawner
 var _warnings: WarningBoard
 ## What the director puts in front of her while she walks.
 var _ahead: EventsAhead
+## What stands of the day where the opening shot's camera is and she is not (`ShotEvents`).
+var _shot_events: ShotEvents
 ## The places that set a row off, the masked man's (`SetOffWatch`).
 var _set_off: SetOffWatch
 ## **The district doors as she meets them** (`CheckpointController`): the holds, the releases, the
@@ -99,10 +102,6 @@ var _walk: RouteSource = null
 
 ## Authored scenes install a complete event plan; ambient directors cannot replace its actors.
 var _recipe_plan := false
-## How far past a group's spread its animals' pictures reach, in px: a squirrel sitting up is under
-## thirty px tall and wide, so half of that and some air.
-const AMBIENT_ROOM := 16.0
-
 ## The calm ground the walk's dawn spoiled (`spoiled_ground()`), taken with each walk's plan.
 var _spoiled_ground: Array[Rect2i] = []
 
@@ -118,6 +117,7 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_streaming = EventStreaming.new(world, _spawner, _walk_events)
 	_ahead = EventsAhead.new(world, _streaming, _spawner, _warnings, _walk_events)
 	_ahead.use_sitings(SitingMaker.new(world, _walk_events))
+	_shot_events = ShotEvents.new(world, _walk_events, _streaming, _spawner, _ahead)
 	_set_off = SetOffWatch.new(world, _streaming, _warnings, _walk_events)
 	_checkpoints = CheckpointController.new(world, _spawner.spawn, world.rows().door_guard(),
 			world.rows().charger_timing().warning())
@@ -129,19 +129,47 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_checkpoints.holds_her.connect(_hold_her)
 	_checkpoints.lets_her_out.connect(_let_her_out)
 
-## Takes the one reference on the baked page every `EventInstance` draws from — the whole catalogue,
-## the checkpoint kit and the crater on one page (`EventPictures.ATLAS_GROUP`), for the manager's
-## own life rather than one per family per instant: a page that came and went with the last instance
+## Takes the one reference on each of the baked pages every `EventInstance` draws from — the whole
+## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
+## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`) and the vehicles at
+## real size (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
-## (PLAYTEST-109). In a booted game the count is on a page `main.RESIDENT_GROUPS` already holds; the
-## pair is what proves the page is there while a day's events draw from it.
+## (PLAYTEST-109). In a booted game the count is on pages `main.RESIDENT_GROUPS` already holds; the
+## pair is what proves they are there while a day's events draw from them.
 ## `_enter_tree()`/`_exit_tree()` rather than `_ready()`, so a manager that leaves the tree and
 ## comes back keeps the count right.
 func _enter_tree() -> void:
-	world.surroundings().atlas().acquire(EventPictures.ATLAS_GROUP)
+	var atlas := world.surroundings().atlas()
+	atlas.acquire(EventPictures.ATLAS_GROUP)
+	atlas.acquire(ModelledFigure.ATLAS_GROUP)
+	atlas.acquire(KitFire.ATLAS_GROUP)
+	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
+		atlas.acquire(page)
 
 func _exit_tree() -> void:
-	world.surroundings().atlas().release(EventPictures.ATLAS_GROUP)
+	var atlas := world.surroundings().atlas()
+	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
+		atlas.release(page)
+	atlas.release(KitFire.ATLAS_GROUP)
+	atlas.release(ModelledFigure.ATLAS_GROUP)
+	atlas.release(EventPictures.ATLAS_GROUP)
+
+## The pages today draws and other days do not (`hold_the_days_pages()`).
+var _the_days_pages: Array[StringName] = []
+
+## **Holds `pages`, what today's events draw and other days' do not, in place of the last day's**, from whoever sends
+## those events (`ResistanceHappenings.start_day()`, the raid's vans), for as long as the manager holds its own. In a
+## booted game `main` holds them already and nothing is read here.
+func hold_the_days_pages(pages: Array[StringName]) -> void:
+	var before := _the_days_pages
+	_the_days_pages = pages
+	if not is_inside_tree():
+		return
+	var atlas := world.surroundings().atlas()
+	for page in pages:
+		atlas.acquire(page)
+	for page in before:
+		atlas.release(page)
 
 ## **Lets go of the warnings when the manager goes**, so the parts go with it. A warning still up
 ## holds the callbacks that put its row in the world or owe it again (`PendingWarning.arrive`,
@@ -193,6 +221,8 @@ func spawn_siting() -> SpawnSiting:
 
 ## The siting `spawn_siting()` answers, made by `setup()`; null in a world that is not the city.
 var _spawn_siting: SpawnSiting
+## Whether she wants to cross at a crosswalk (`use_crosswalk_wish()`), null in a world with no crowd.
+var _wish: CrosswalkWish = null
 ## Whether `setup()` has been called: a manager is set up for one world.
 var _set_up := false
 
@@ -215,6 +245,11 @@ func use_bus(bus: _BUS) -> void:
 ## flow hands her in whenever she is put into a world (`main._put_her_in()`).
 func use_player(player: Node2D) -> void:
 	world.use_player(player)
+
+## **Hands the manager whether she wants to cross at a crosswalk** (`Crowd.crosswalk_wish()`), which the events' cars
+## give way by as the crowd's do. Handed once, by whoever stands the two (`SimulationBuilder`).
+func use_crosswalk_wish(wish: CrosswalkWish) -> void:
+	_wish = wish
 
 ## **Hands the manager what the on-screen controls cover** (`TouchControls.covering()`), which the
 ## day's view reads the scheme from each frame (`VisibleView.use_cover()`); null for none, the tap
@@ -409,6 +444,7 @@ func _clear() -> void:
 	# hears nowhere, not where she stood at the end of the last one.
 	world.where_she_is().forget()
 	end_the_charges_still_running()
+	_shot_events.end()
 	_ahead.clear()
 	for instance in world.instances():
 		instance.take_out()
@@ -525,19 +561,19 @@ signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 
 ## **Every solid body that stands on `stretch`**, a rectangle of the world such as a stretch of sidewalk: a live
 ## event that is solid now (`EventInstance.is_solid()`) and whose body (`body_position()`) stops her within the
-## stretch (`solid_reach()` of it), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
+## stretch (`EventInstance.solid_box()`), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
 ## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
 func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
 	for instance in world.instances():
 		if instance.is_gone() or not instance.is_solid():
 			continue
-		if stretch.grow(instance.solid_reach()).has_point(instance.body_position()):
+		if stretch.intersects(instance.solid_box()):
 			found.append(instance)
 	return found
 
 ## **The district doors' bodies she may walk through that she can see this frame**: a checkpoint
-## hut or post, which takes her in and lets her out on its far side (`EventInstance.inspects_her()`),
+## hut, which takes her in and lets her out on its far side (`EventInstance.inspects_her()`),
 ## in her view (`visible_view()`). The thought bubble that tells her she may walk through a hut asks
 ## it (`WalkThroughHutWatcher`).
 func doors_in_sight() -> Array[EventInstance]:
@@ -562,11 +598,21 @@ func rows_in_sight() -> Array[EventInstance]:
 			seen.append(instance)
 	return seen
 
-## Whether the whole of `instance`'s drawn box is in her view this frame (`VisibleView.sees_all()`, the
-## test a charger's warning is held to).
-func sees_the_whole_of(instance: EventInstance) -> bool:
+## **Whether she can see what `instance` is this frame**, what a thought about it is held to: it is drawn, not over and
+## not leaving, and the whole of its drawn box is in her view (`VisibleView.sees_all()`, the test a charger's warning is
+## held to). A box longer than half the view (`Tuning.VIEW_HALF_EXTENT`, the car accident's across the screen) may never
+## fit it, and is seen with half of it in view (`sees_half_of()`).
+func sees_plainly(instance: EventInstance) -> bool:
+	if not sees_half_of(instance) or instance.is_gone() or instance.is_on_its_way_out():
+		return false
 	var box := instance.drawn_rect()
-	return box.has_area() and world.visible_view().sees_all(box)
+	return world.visible_view().sees_all(box) or box.size.x > Tuning.VIEW_HALF_EXTENT.x \
+			or box.size.y > Tuning.VIEW_HALF_EXTENT.y
+
+## Whether `instance` is drawn (one inside a checkpoint's hut is not) and at least half of its drawn box is in her view
+## this frame.
+func sees_half_of(instance: EventInstance) -> bool:
+	return instance.visible and world.visible_view().share_of(instance.drawn_rect()) >= 0.5
 
 ## **Every solid body whose centre stands on `stretch`**: `bodies_on()` without the reach, so a body
 ## beside the stretch, in an alley or at the curb, is not on it. What the cross-the-street thought asks
@@ -629,7 +675,7 @@ func _tick_the_events(delta: float) -> void:
 	var she_is_here := world.has_player()
 	if she_is_here:
 		step_what_is_ahead(delta)
-		_spawner.summon_what_has_been_sighted(_walk_events.plans_that_call_in())
+		_spawner.summon_what_has_been_sighted(delta, _walk_events.plans_that_call_in())
 		_spawner.report_the_pelicans_in_view()
 		_watch_the_encounters(delta)
 		# A place she has reached sets its row off before the warnings run, so a row set off at once
@@ -637,6 +683,7 @@ func _tick_the_events(delta: float) -> void:
 		_set_off.watch(world.player().global_position)
 		_warnings.run(delta, world.player().global_position)
 	step_the_encounters(delta)
+	_shot_events.step(delta)
 	if she_is_here:
 		_warnings.warn_about_the_ground_she_is_on()
 	step_the_doors(delta)
@@ -715,6 +762,7 @@ func step_the_encounters(delta: float) -> void:
 	# Then every live event takes its step, having been told where she is, with or without her.
 	_step_them(delta)
 	if she_is_here:
+		_have_her_meet_them()
 		_ahead.let_the_officers_out()
 
 ## **Every live event's step, once a physics tick, in the order they live in `world.instances()`**
@@ -728,11 +776,24 @@ func _step_them(delta: float) -> void:
 		if is_instance_valid(instance) and not instance.is_held_by_hand():
 			instance.step(delta)
 
+## **Whoever of them she walks into is moved apart from her** (`EventInstance.meet_her()`), and she is
+## pushed her share as the crowd pushes her (`Crowd.BUMP_SHOVE_SPEED`). Nobody meets her while a door
+## holds her inside.
+func _have_her_meet_them() -> void:
+	var her := world.player() as Stroller
+	if her == null or world.where_she_is().is_held_at_a_door():
+		return
+	var push := Vector2.ZERO
+	for instance in world.instances():
+		push += instance.meet_her(her.global_position)
+	if push != Vector2.ZERO:
+		her.shove(push.normalized() * Crowd.BUMP_SHOVE_SPEED)
+
 ## **Tells where she is, once a tick** (`WhereSheIs.tell()`, `EventWorld.where_she_is()`), which
 ## every instance was handed when it was made and hears from then on.
 ##
 ## Here rather than in the instance for the same reason `Crowd` finds who stands ahead of a car
-## (`LaneMover.Lane.see_a_pedestrian_at()`) rather than letting each car look: the player is found
+## (`LaneStrategy.be_told_of_her()`) rather than letting each car look: the player is found
 ## once a frame in one place, and an `EventInstance` has never had to know she exists. It is handed
 ## a point, and everything it does with the point is a distance.
 ##
@@ -765,7 +826,7 @@ func _tell_them_where_she_is() -> void:
 	if stroller != null and not stroller.is_carrying():
 		pram = stroller.global_position + stroller.facing_direction() * Tuning.PLAYER_BODY_RADIUS
 	world.where_she_is().tell(world.player().global_position, pram, world.visible_view(), running,
-			awake, held)
+			awake, held, _wish, stroller.velocity if stroller != null else Vector2.ZERO)
 	for instance in world.instances():
 		instance.source().set_outranked(instance.counts_as_one_barrier() and instance != strongest)
 
@@ -856,15 +917,14 @@ func draw_round_her_start(at: Vector2) -> void:
 func keep_live(id: String, at: Vector2) -> EventInstance:
 	return _streaming.keep_live(id, at)
 
-## The planned instance of the row `id` inside `area`, put in the world and held there
-## (`EventStreaming.keep_live_within()`).
-func keep_live_within(id: String, area: Rect2) -> EventInstance:
-	return _streaming.keep_live_within(id, area)
+## **Shows the day along `way` to a camera that is not hers** (`ShotEvents.begin()`), `camera_in` answering
+## where it is some seconds from now: day 1's opening shot. For show alone, until `show_no_more()`.
+func show_along(way: Array[Vector2], camera_in: Callable) -> void:
+	_shot_events.begin(way, camera_in)
 
-## Releases the hold `keep_live_within()` put on the row `id` inside `area`
-## (`EventStreaming.let_go_of_within()`).
-func let_go_of_within(id: String, area: Rect2) -> void:
-	_streaming.let_go_of_within(id, area)
+## The shot is over: what `show_along()` stood for it goes (`ShotEvents.end()`).
+func show_no_more() -> void:
+	_shot_events.end()
 
 ## Takes today's plans of the rows `ids` inside `rect` out of the day
 ## (`EventStreaming.take_away_within()`), the units over `rect` drawn first
@@ -916,14 +976,14 @@ func spoiled_ground() -> Array[Rect2i]:
 	return _spoiled_ground
 
 ## **The ground the day's ambient groups standing in `within` stand on**, each plan's own answer
-## (`EventPlan.flock_ground()`: its flock's spread and `AMBIENT_ROOM` for the animals' own pictures).
+## (`EventPlan.flock_ground()`: its flock's spread and `EventPlan.AMBIENT_ROOM` for the animals' own pictures).
 ## The city stands the park's people clear of it (`City.people_the_parks()`), for the one park the
 ## opening shot shows.
 func ambient_ground(within: Rect2) -> Array[Rect2]:
 	var ground: Array[Rect2] = []
 	for plan in _walk_events.plans():
 		if plan.row().is_ambient() and within.has_point(plan.placed_at()):
-			var stands_on := plan.flock_ground(AMBIENT_ROOM)
+			var stands_on := plan.flock_ground(EventPlan.AMBIENT_ROOM)
 			if stands_on.has_area():
 				ground.append(stands_on)
 	return ground
@@ -998,10 +1058,10 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 
 ## Sends `def` at her from out of her sight, warned first, where `search` says he starts and
 ## `arrive` creates him (`WarningBoard.send_from_out_of_sight()`): a task's trap and day 13's task
-## guard, as the resistance sends them.
-func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
-		arrive: Callable) -> PendingWarning:
-	return _warnings.send_from_out_of_sight(def, her, search, arrive)
+## guard, as the resistance sends them. One no way at her is open for yet is asked again as she walks on.
+func send_from_out_of_sight(def: EventDef, her: Vector2, siting: SpawnSiting, search: Callable,
+		arrive: Callable) -> void:
+	_warnings.send_from_out_of_sight(def, her, siting, search, arrive)
 
 ## Creates `def` on `path` for a row whose warning ran before it existed
 ## (`EventSpawner.spawn_warned()`).
@@ -1071,3 +1131,7 @@ func passers_by() -> PassersBy:
 ## recycles a car standing there (`EventStreaming.use_body_listener()`).
 func use_body_listener(listener: Callable) -> void:
 	_streaming.use_body_listener(listener)
+
+## Hands the streaming who is told every plan placed or moved after dawn (`EventStreaming.use_row_listener()`).
+func use_row_listener(listener: Callable) -> void:
+	_streaming.use_row_listener(listener)

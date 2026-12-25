@@ -27,9 +27,18 @@ const RecipeErrors := preload("res://tests/recipe_runtime_errors.gd")
 
 ## Where each recipe is written and loaded, and what loading it answers.
 var _errors := RecipeErrors.new()
+## The ground rule the walks are on: she, the plan and the rig are handed the same one, as a run hands them its own.
+var _rule := GroundRules.plain()
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
+	# On ground that counts the same up the screen as across it, and on ground that does not.
+	for rule: GroundRule in [GroundRule.new(0.643, 1.0), GroundRule.new(0.8, 0.643)]:
+		_rule = rule
+		await _test_west_then_north_ends_where_the_abrupt_script_does(t)
+		await _test_an_oblique_bearing_turn_ends_where_the_abrupt_script_does(t)
+		await _test_a_running_turn_and_a_turn_after_a_short_lead_in(t)
+	_rule = GroundRules.plain()
 	await _test_west_then_north_ends_where_the_abrupt_script_does(t)
 	await _test_the_turn_sweeps_through_the_bearings_between(t)
 	await _test_an_oblique_bearing_turn_ends_where_the_abrupt_script_does(t)
@@ -52,6 +61,7 @@ func _rig(t: TestRunner) -> Stroller:
 	camera.name = "Camera2D"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	rig.add_child(camera)
+	rig.set_map(GroundRules.open_ground(_rule))
 	t.add_child(rig)
 	return rig
 
@@ -68,6 +78,8 @@ class TickClock extends RefCounted:
 ## process.
 func _walk_rig(script: String, smooth: bool, clock: TickClock) -> AutoScreenshot:
 	var words := ["--screenshot", "scratch_unused.png", "--after", "600", "--walk", script]
+	words.append("--up-the-screen")
+	words.append_array(_rule.words().split(" "))
 	if smooth:
 		words.append("--smooth-walk")
 	var rig := AutoScreenshot.from_config(RunConfig.parse(PackedStringArray(words), "", true))
@@ -78,7 +90,7 @@ func _walk_rig(script: String, smooth: bool, clock: TickClock) -> AutoScreenshot
 ## every tick (`positions[n]` after `n` ticks), her velocity after every tick, and the plan.
 func _walk(t: TestRunner, script: String, smooth: bool) -> Dictionary:
 	var steps := AutoScreenshot.parse_script(script)
-	var plan := WalkPlan.make(steps, Engine.physics_ticks_per_second, smooth)
+	var plan := WalkPlan.make(steps, Engine.physics_ticks_per_second, smooth, _rule.travel())
 	var total := 0.0
 	for step: Dictionary in steps:
 		total += float(step.seconds)
@@ -207,7 +219,7 @@ func _test_a_running_turn_and_a_turn_after_a_short_lead_in(t: TestRunner) -> voi
 ## run, bit for bit, never a blend.
 func _test_smooth_off_presses_exactly_the_abrupt_script(t: TestRunner) -> void:
 	var steps := AutoScreenshot.parse_script("1w0.5p1.2@45@0.6S1n")
-	var plan := WalkPlan.make(steps, Engine.physics_ticks_per_second, false)
+	var plan := WalkPlan.make(steps, Engine.physics_ticks_per_second, false, _rule.travel())
 	var mismatches := 0
 	var ticks := 0
 	var elapsed := 0
@@ -229,8 +241,8 @@ func _test_smooth_off_presses_exactly_the_abrupt_script(t: TestRunner) -> void:
 func _test_what_is_never_smoothed_presses_exactly_the_abrupt_script(t: TestRunner) -> void:
 	for script: String in ["1e1W", "1e0.5p1w", "1e0.1n1w"]:
 		var steps := AutoScreenshot.parse_script(script)
-		var abrupt := WalkPlan.make(steps, Engine.physics_ticks_per_second, false)
-		var smooth := WalkPlan.make(steps, Engine.physics_ticks_per_second, true)
+		var abrupt := WalkPlan.make(steps, Engine.physics_ticks_per_second, false, _rule.travel())
+		var smooth := WalkPlan.make(steps, Engine.physics_ticks_per_second, true, _rule.travel())
 		var differ := 0
 		for tick in 100:
 			var a := abrupt.input_at(tick)
@@ -244,8 +256,9 @@ func _test_what_is_never_smoothed_presses_exactly_the_abrupt_script(t: TestRunne
 ## The deadzone `Input.get_vector()` applies is undone before the press, so what she reads is the
 ## blend itself, not a slower walk still.
 func _test_a_blended_press_reads_back_as_the_blend(t: TestRunner) -> void:
+	var plan := WalkPlan.make([], Engine.physics_ticks_per_second, true, _rule.travel())
 	for wanted: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.1, 0.0), Vector2(0.3, -0.6)]:
-		WalkPlan.press({"direction": wanted, "run": false, "blending": true})
+		plan.press({"direction": wanted, "run": false, "blending": true})
 		var read := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		t.check(read.distance_to(wanted) < 0.0001,
 				"a blended press of %s reads back as itself (got %s)" % [wanted, read])

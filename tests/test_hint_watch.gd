@@ -31,9 +31,9 @@ class _Cue extends HintWatcher:
 	var _across := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
+	var _stays_away := false
 	var _counted := &""
 	var _runs := Tuning.HINT_SHOWS_PER_LESSON
-	var _rests := false
 	var _case := &""
 	var _thing := 0
 	var _called := &""
@@ -43,10 +43,6 @@ class _Cue extends HintWatcher:
 	var _moves_its_way := false
 	var _per_thing := false
 	var _urgent := false
-	var _asks_no_move := false
-	var _rests_after_cross := false
-	var _is_cross := false
-	var _waits_for_the_standing := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -66,38 +62,6 @@ class _Cue extends HintWatcher:
 
 	func stop() -> void:
 		_applies = false
-
-	## Makes the thought standing one that asks no move of her, as *not that way* does.
-	func ask_no_move() -> void:
-		_asks_no_move = true
-
-	## Overrides HintWatcher.stands_asking_no_move.
-	func stands_asking_no_move() -> bool:
-		return _asks_no_move
-
-	## Makes the thought one that rests only after a cross thought.
-	func rest_only_after_a_cross() -> void:
-		_rests_after_cross = true
-
-	## Overrides HintWatcher.rests_only_after_a_cross.
-	func rests_only_after_a_cross() -> bool:
-		return _rests_after_cross
-
-	## Makes the thought one that waits its second behind a standing thought that asks no move.
-	func wait_behind_one_that_asks_no_move() -> void:
-		_waits_for_the_standing = true
-
-	## Overrides HintWatcher.replaces_one_that_asks_no_move_at_once.
-	func replaces_one_that_asks_no_move_at_once() -> bool:
-		return not _waits_for_the_standing
-
-	## Makes the thought one that asks her to cross.
-	func ask_to_cross() -> void:
-		_is_cross = true
-
-	## Overrides HintWatcher.is_a_cross_thought.
-	func is_a_cross_thought() -> bool:
-		return _is_cross
 
 	## Makes the hint one that pre-empts a standing thought at once.
 	func be_urgent() -> void:
@@ -142,6 +106,14 @@ class _Cue extends HintWatcher:
 	func end(over := true) -> void:
 		_over = over
 
+	## Says the hint could no longer go up from under the exclamation mark, as one about a thing she does not see any more.
+	func stay_away() -> void:
+		_stays_away = true
+
+	## Overrides HintWatcher.comes_back.
+	func comes_back(frame: HintFrame) -> bool:
+		return not _stays_away and super(frame)
+
 	## Says she already does what the hint asks, or does not.
 	func be_obsolete(obsolete := true) -> void:
 		_obsolete = obsolete
@@ -157,11 +129,10 @@ class _Cue extends HintWatcher:
 	func every_time() -> bool:
 		return _every_time
 
-	## Counts the hint's shows under `id`, `runs` a run, and has it rest after another thought when `rests`.
-	func count_as(id: StringName, runs := Tuning.HINT_SHOWS_PER_LESSON, rests := false) -> void:
+	## Counts the hint's shows under `id`, `runs` a run.
+	func count_as(id: StringName, runs := Tuning.HINT_SHOWS_PER_LESSON) -> void:
 		_counted = id
 		_runs = runs
-		_rests = rests
 
 	## Says the case, the thing and what she calls it, for the standing thought.
 	func be_about_a(case_id: StringName, thing: int, called := &"") -> void:
@@ -176,10 +147,6 @@ class _Cue extends HintWatcher:
 	## Overrides HintWatcher.shows_a_run.
 	func shows_a_run() -> int:
 		return _runs
-
-	## Overrides HintWatcher.rests_after_another.
-	func rests_after_another() -> bool:
-		return _rests
 
 	## Overrides HintWatcher.about.
 	func about() -> StringName:
@@ -336,6 +303,9 @@ func run(t: TestRunner) -> void:
 	await _test_a_lesson_hint_stops_at_its_limit(t)
 	await _test_a_timed_bubble_goes_after_its_show(t)
 	await _test_the_exclamation_mark_wins_the_column(t)
+	await _test_a_walk_begun_under_the_mark_brings_nothing_back(t)
+	await _test_only_an_obsolete_thought_about_a_thing_stays_away_after_the_mark(t)
+	await _test_a_thought_that_could_not_go_up_again_does_not_come_back(t)
 	await _test_a_walk_starts_afresh(t)
 	await _test_the_bubble_is_the_watchs_and_stands_over_her_once(t)
 	await _test_the_bubble_keeps_one_offset_from_her_while_she_moves(t)
@@ -355,7 +325,6 @@ func run(t: TestRunner) -> void:
 	await _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t)
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
-	await _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
 	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
 	await _test_the_cloud_is_reported_again_when_its_arrow_comes_off(t)
@@ -363,10 +332,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_replacing_hint_is_reported_going_up(t)
 	await _test_the_exclamation_mark_takes_the_report_down_and_the_return_puts_it_back(t)
 	await _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t)
-	await _test_a_thought_counted_under_a_three_part_id_and_one_under_its_row_both_go_up(t)
-	await _test_a_three_part_thought_replaced_in_its_first_second_gives_its_own_id_back(t)
-	await _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t)
-	await _test_a_thought_that_rests_only_after_a_cross_rests_after_one_alone(t)
+	await _test_a_thought_counted_under_an_id_of_its_own_and_one_under_its_row_both_go_up(t)
+	await _test_a_thought_of_its_own_id_replaced_in_its_first_second_gives_its_own_id_back(t)
 	await _test_the_report_carries_the_case_and_the_thing(t)
 	await _test_a_given_back_show_is_told_to_its_watcher(t)
 	await _test_a_watcher_is_told_each_way_its_cloud_comes_down(t)
@@ -531,6 +498,77 @@ func _test_the_exclamation_mark_wins_the_column(t: TestRunner) -> void:
 	t.check(lines.size() == 1 and bubble.is_shown_now(), "once the mark is down the bubble that waited goes up")
 	_finish(her, watch)
 
+## **A thought about a thing that came to nothing under the exclamation mark does not come back** (`HintWatcher.comes_back()`):
+## she no longer sees its thing, or did what it asks, while the mark had the column. **One about her or the way does**, obsolete
+## or not: the turn-back cloud comes back with the arrow of the press she made under the mark.
+func _test_only_an_obsolete_thought_about_a_thing_stays_away_after_the_mark(t: TestRunner) -> void:
+	for about_a_thing: bool in [true, false]:
+		var lines: Array[String] = []
+		var bubble := _Bubble.new()
+		var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
+		var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+		var her := _her(t)
+		watch.use_player(her)
+		await _frames(t, 3)
+		cue.stop()
+		t.check(bubble.is_shown_now(), "the bubble is up")
+		her.warn(Stroller.Alert.SOON, 5.0)
+		await _frames(t, 3)
+		t.check(not bubble.is_shown_now(), "the mark takes the column")
+		cue.be_obsolete()
+		if about_a_thing:
+			cue.stay_away()
+		her.stand_down(&"")
+		for i in 3:
+			await _frames(t, 1)
+			t.check(not (about_a_thing and bubble.is_shown_now()), "one about a thing is not shown again (frame %d)" % i)
+		t.check(bubble.is_shown_now() != about_a_thing, "and one about her or the way comes back (about a thing %s)" % about_a_thing)
+		t.check(("its show given back" in "\n".join(lines)) == about_a_thing, "the one that stays away gives its show back")
+		_finish(her, watch)
+
+## **A walk that begins while a thought waits under the exclamation mark takes it down for good**: the mark going brings nothing back,
+## and the next thought goes up as any does.
+func _test_a_walk_begun_under_the_mark_brings_nothing_back(t: TestRunner) -> void:
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
+	var watch := _watch(t, [cue] as Array[HintWatcher], [] as Array[String], bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "fixture: the bubble is up")
+	cue.stop()
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 3)
+	watch.begin_walk(null)
+	her.stand_down(&"")
+	await _frames(t, 3)
+	t.check(not bubble.is_shown_now(), "nothing comes back on the new walk")
+	cue.start()
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now(), "and a thought asked on it goes up")
+	_finish(her, watch)
+
+## **Nor does one that could no longer go up** (`HintWatcher.comes_back()`): she faces away from its thing by then. One that had
+## not stood long enough to read gives its show back.
+func _test_a_thought_that_could_not_go_up_again_does_not_come_back(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var bubble := _Bubble.new()
+	var cue := _Cue.new(HintKind.Kind.WALK_WIDE)
+	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.stop()
+	her.warn(Stroller.Alert.SOON, 5.0)
+	await _frames(t, 3)
+	cue.stay_away()
+	her.stand_down(&"")
+	await _frames(t, 3)
+	t.check(not bubble.is_shown_now(), "it is not shown again")
+	t.check(cue.came_down == 1, "its watcher is told that its cloud is down")
+	t.check("withheld after" in "\n".join(lines), "and the run log says that its show is given back")
+	_finish(her, watch)
+
 func _test_a_walk_starts_afresh(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
@@ -631,15 +669,15 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
-	var skip := ThoughtPicture.overlaid([&"events/skip"] as Array[StringName], Vector2(30.0, 20.0))
-	cue.be_about(skip)
+	var cart := ThoughtPicture.overlaid([&"events/food_cart"] as Array[StringName], Vector2(30.0, 20.0))
+	cue.be_about(cart)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
 	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.TURN_BACK)]
 	t.check(bubble.told() == up, "the picture answered for the winner's kind is the one told")
-	t.check(_pictures.subjects_asked().has(skip),
+	t.check(_pictures.subjects_asked().has(cart),
 			"and the pictures were asked with the very thing the hint is about")
 	_finish(her, watch)
 
@@ -1028,8 +1066,8 @@ func _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t: TestR
 	t.check(ledger.has_shows_left(&"cross_street", 1), "not under the hint's own id")
 	_finish(her, watch)
 	var quiet_lines: Array[String] = []
-	var quiet := _Cue.new(HintKind.Kind.WALK_PAST, false, false)
-	quiet.count_as(&"walk_past/fine_quiet")
+	var quiet := _Cue.new(HintKind.Kind.CHALK_MARK, false, false)
+	quiet.count_as(&"chalk_mark/x")
 	var again := _watch(t, [quiet] as Array[HintWatcher], quiet_lines, _Bubble.new(), QUICK_SHOW_SECONDS)
 	var her_again := _her(t)
 	again.use_player(her_again)
@@ -1038,43 +1076,45 @@ func _test_a_hint_is_counted_under_the_id_it_names_and_the_runs_it_asks(t: TestR
 			"a hint that asks for the lesson's shows gets them and no more (%s)" % [quiet_lines])
 	_finish(her_again, again)
 
-## **Two ids of one row are two counts**: a thought counted under `walk_wide/not_that_way/x` and one under
+## **Two ids of one row are two counts**: a thought counted under `chalk_mark/x` and one under
 ## `walk_wide/x` both go up in one run, each is spent once, and the plan line lists the two apart.
-func _test_a_thought_counted_under_a_three_part_id_and_one_under_its_row_both_go_up(t: TestRunner) -> void:
+func _test_a_thought_counted_under_an_id_of_its_own_and_one_under_its_row_both_go_up(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var ledger := HintLedger.new()
 	var off_her_way := _Cue.new(HintKind.Kind.CROSS_STREET, false, false)
-	off_her_way.count_as(&"walk_wide/not_that_way/x", 1)
+	off_her_way.count_as(&"chalk_mark/x", 1)
 	var passing := _Cue.new(HintKind.Kind.USE_ZEBRA, false, false)
 	passing.count_as(&"walk_wide/x", 1)
 	var per_thing := _Cue.new(HintKind.Kind.WALK_WIDE, false)
 	per_thing.count_per_thing()
-	var watch := _watch(t, [off_her_way, passing, per_thing] as Array[HintWatcher], lines, _Bubble.new(),
+	var past := _Cue.new(HintKind.Kind.CHALK_MARK, false)
+	past.count_per_thing()
+	var watch := _watch(t, [off_her_way, passing, per_thing, past] as Array[HintWatcher], lines, _Bubble.new(),
 			QUICK_SHOW_SECONDS, HintWatch.COUNTED_AFTER_SECONDS, ledger)
 	var her := _her(t)
 	watch.use_player(her)
 	await _shown_in_turn(t, off_her_way, 2)
 	await _shown_in_turn(t, passing, 2)
 	var said := lines.filter(func(line: String) -> bool: return "thought bubble" in line)
-	t.check(said.size() == 2 and "walk_wide/not_that_way/x" in said[0] and "walk_wide/x (" in said[1],
+	t.check(said.size() == 2 and "chalk_mark/x" in said[0] and "walk_wide/x (" in said[1],
 			"each is said once, however often it is asked (%s)" % [lines])
-	t.check(not ledger.has_shows_left(&"walk_wide/not_that_way/x", 1) and not ledger.has_shows_left(&"walk_wide/x", 1),
+	t.check(not ledger.has_shows_left(&"chalk_mark/x", 1) and not ledger.has_shows_left(&"walk_wide/x", 1),
 			"and each is spent under its own id")
 	lines.clear()
 	watch.begin_walk(null)
-	t.check(lines.size() == 1 and lines[0].contains("walk_wide spent not_that_way/x 1, x 1"),
+	t.check(lines.size() == 1 and lines[0].contains("chalk_mark spent x 1") and lines[0].contains("walk_wide spent x 1"),
 			"the next walk's plan line lists the two apart (%s)" % [lines])
 	_finish(her, watch)
 
-## **A thought counted under a three-part id, replaced inside its first second, gives that id back**, so a
-## thought about a loud thing off her way is not spent by a cloud nobody read.
-func _test_a_three_part_thought_replaced_in_its_first_second_gives_its_own_id_back(t: TestRunner) -> void:
+## **A thought counted under an id of its own, replaced inside its first second, gives that id back**, so it
+## is not spent by a cloud nobody read.
+func _test_a_thought_of_its_own_id_replaced_in_its_first_second_gives_its_own_id_back(t: TestRunner) -> void:
 	var lines: Array[String] = []
 	var ledger := HintLedger.new()
 	var higher := _Cue.new(HintKind.Kind.BACK_TO_ROUTE, false, true)
 	higher.be_urgent()
 	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
-	lower.count_as(&"walk_wide/not_that_way/x", 1)
+	lower.count_as(&"chalk_mark/x", 1)
 	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, _Bubble.new(), HintWatch.SHOW_SECONDS,
 			HintWatch.COUNTED_AFTER_SECONDS, ledger)
 	var her := _her(t)
@@ -1082,51 +1122,9 @@ func _test_a_three_part_thought_replaced_in_its_first_second_gives_its_own_id_ba
 	await _frames(t, 2)
 	higher.start()
 	await _frames(t, 3)
-	t.check(lower.given_back == 1 and ledger.has_shows_left(&"walk_wide/not_that_way/x", 1),
-			"the replaced thought's own three-part id is given back (%s)" % [lines])
+	t.check(lower.given_back == 1 and ledger.has_shows_left(&"chalk_mark/x", 1),
+			"the replaced thought's own id is given back (%s)" % [lines])
 	_finish(her, watch)
-
-func _test_a_thought_that_asks_no_move_rests_after_another_comes_down(t: TestRunner) -> void:
-	var lines: Array[String] = []
-	var advice := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
-	var fine := _Cue.new(HintKind.Kind.WALK_PAST, false, true)
-	fine.count_as(&"walk_past/fine_quiet", 3, true)
-	var watch := _watch(t, [advice, fine] as Array[HintWatcher], lines, _Bubble.new(), QUICK_SHOW_SECONDS)
-	var her := _her(t)
-	watch.use_player(her)
-	await _shown_in_turn(t, advice, 1)
-	fine.start()
-	await _frames(t, 30)
-	t.check(not lines.any(func(line: String) -> bool: return "walk_past" in line),
-			"a harmless thought waits while another has only just come down (%s)" % [lines])
-	await _frames(t, int(HintWatch.REST_SECONDS * 60.0))
-	t.check(lines.any(func(line: String) -> bool: return "walk_past" in line),
-			"and goes up once the rest is over (%s)" % [lines])
-	_finish(her, watch)
-
-func _test_a_thought_that_rests_only_after_a_cross_rests_after_one_alone(t: TestRunner) -> void:
-	for after_a_cross: bool in [true, false]:
-		var lines: Array[String] = []
-		var before := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
-		if after_a_cross:
-			before.ask_to_cross()
-		var later := _Cue.new(HintKind.Kind.USE_ZEBRA, false, true)
-		later.count_as(&"walk_wide/not_that_way/x", 3, true)
-		later.rest_only_after_a_cross()
-		var watch := _watch(t, [before, later] as Array[HintWatcher], lines, _Bubble.new(), QUICK_SHOW_SECONDS)
-		var her := _her(t)
-		watch.use_player(her)
-		await _shown_in_turn(t, before, 1)
-		later.start()
-		await _frames(t, 30)
-		var up := lines.any(func(line: String) -> bool: return "walk_wide" in line)
-		t.check(up != after_a_cross, ("a thought that rests only after a cross thought waits while one has only just come down"
-				if after_a_cross else "and goes straight up after any other thought") + " (%s)" % [lines])
-		if after_a_cross:
-			await _frames(t, int(HintWatch.REST_SECONDS * 60.0))
-			t.check(lines.any(func(line: String) -> bool: return "walk_wide" in line),
-					"and goes up once the rest is over (%s)" % [lines])
-		_finish(her, watch)
 
 func _test_the_report_carries_the_case_and_the_thing(t: TestRunner) -> void:
 	var told: Array[String] = []
@@ -1331,63 +1329,6 @@ func _test_her_own_steering_is_her_first_step_and_her_being_moved_is_not(t: Test
 ## How many physics frames `seconds` take.
 func _frames_for(seconds: float) -> int:
 	return int(ceil(seconds * float(Engine.physics_ticks_per_second)))
-
-## **A thought that asks a move takes the place of one that asks none at once** (a *not that way* standing in front of the
-## dog walker's *cross*): the standing thought's second is not waited out. A higher thought that itself rests after another
-## asks no move either and waits it as it does for any standing thought.
-func _test_a_thought_that_asks_a_move_takes_the_place_of_one_that_asks_none_at_once(t: TestRunner) -> void:
-	var lines: Array[String] = []
-	var bubble := _Bubble.new()
-	var higher := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
-	var lower := _Cue.new(HintKind.Kind.USE_ZEBRA)
-	lower.ask_no_move()
-	var watch := _watch(t, [higher, lower] as Array[HintWatcher], lines, bubble)
-	var her := _her(t)
-	watch.use_player(her)
-	await _frames(t, 2)
-	await _frames(t, _frames_for(0.2))
-	higher.start()
-	await _frames(t, 3)
-	var in_turn: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA),
-			_pictures.picture_of(HintKind.Kind.CROSS_STREET)]
-	t.check(bubble.told() == in_turn,
-			"a thought that asks a move replaces the standing one that asks none on the tick it wins (%s)" % [lines])
-	_finish(her, watch)
-
-	var resting_lines: Array[String] = []
-	var resting_bubble := _Bubble.new()
-	var resting := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
-	resting.count_as(&"resting", Tuning.HINT_SHOWS_PER_LESSON, true)
-	var standing := _Cue.new(HintKind.Kind.USE_ZEBRA)
-	standing.ask_no_move()
-	var second_watch := _watch(t, [resting, standing] as Array[HintWatcher], resting_lines, resting_bubble)
-	var second_her := _her(t)
-	second_watch.use_player(second_her)
-	await _frames(t, 2)
-	await _frames(t, _frames_for(0.2))
-	resting.start()
-	await _frames(t, _frames_for(0.5))
-	var only_standing: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.USE_ZEBRA)]
-	t.check(resting_bubble.told() == only_standing,
-			"one that itself rests after another thought waits the standing one's second (%s)" % [resting_lines])
-	_finish(second_her, second_watch)
-
-	var waiting_lines: Array[String] = []
-	var waiting_bubble := _Bubble.new()
-	var waiting := _Cue.new(HintKind.Kind.CROSS_STREET, false, true)
-	waiting.wait_behind_one_that_asks_no_move()
-	var held := _Cue.new(HintKind.Kind.USE_ZEBRA)
-	held.ask_no_move()
-	var third_watch := _watch(t, [waiting, held] as Array[HintWatcher], waiting_lines, waiting_bubble)
-	var third_her := _her(t)
-	third_watch.use_player(third_her)
-	await _frames(t, 2)
-	await _frames(t, _frames_for(0.2))
-	waiting.start()
-	await _frames(t, _frames_for(0.5))
-	t.check(waiting_bubble.told() == only_standing,
-			"one that waits behind a thought that asks no move, the sidewalk that is blocked, waits its second (%s)" % [waiting_lines])
-	_finish(third_her, third_watch)
 
 ## **A thought, once up, stands `HintWatch.STAND_SECONDS` before another replaces it**, unless the new one pre-empts
 ## (`HintWatcher.pre_empts()`): a higher thought due 0.2 s in goes up at the end of the second, if it still holds,

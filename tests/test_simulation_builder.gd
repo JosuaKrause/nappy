@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_the_building_stands_its_events_alone(t)
 	_test_the_world_answers_her_from_the_events_then_the_crowd(t)
 	_test_a_dark_city_says_so_on_the_bus_it_was_handed(t)
+	_test_a_dark_city_puts_its_worlds_lamps_out(t)
 	_test_both_worlds_events_report_on_the_bus_it_was_handed(t)
 	_test_the_dressed_day_pastes_the_walls(t)
 	await _test_the_tags_are_counted_before_the_walls_are_dressed(t)
@@ -55,14 +56,16 @@ func run(t: TestRunner) -> void:
 ## free it with `_free()`.
 func _city(t: TestRunner, builder: SimulationBuilder = null, bus: _BUS = null,
 		dark_from_the_start := false, buildings: Array[Building] = [],
-		map: CityMap = null, run_seed := RUN_SEED, world := CityDressing.new()) -> Dictionary:
+		map: CityMap = null, run_seed := RUN_SEED, world: CityDressing = null) -> Dictionary:
 	if map == null:
 		map = StreetMap.full()
+	var run := RunState.new()
+	run.start_run(run_seed)
+	if world == null:
+		world = FrontedDressing.new(CityFronts.over(buildings, null, Vector2.ZERO, map, run, RunTrace.new()))
 	t.add_child(world)
 	for building in buildings:
 		world.add_child(building)
-	var run := RunState.new()
-	run.start_run(run_seed)
 	var streets := DayStreets.new()
 	var signals := TrafficSignals.new(map)
 	if builder == null:
@@ -83,6 +86,18 @@ class FrontedDressing extends CityDressing:
 	## Overrides CityDressing.fronts.
 	func fronts() -> CityFronts:
 		return _given
+
+## A dressing whose street lamps are the switch it was made with, and whose fronts hold no building.
+class LitDressing extends FrontedDressing:
+	var _lamps: StreetLamps
+
+	func _init(lamps: StreetLamps) -> void:
+		super(CityFronts.new())
+		_lamps = lamps
+
+	## Overrides CityDressing.street_lamps.
+	func street_lamps() -> StreetLamps:
+		return _lamps
 
 ## Frees the world `_city()` or `_building()` made, and the simulation under it with it.
 static func _free(made: Dictionary) -> void:
@@ -196,7 +211,7 @@ func _test_the_building_stands_its_events_alone(t: TestRunner) -> void:
 			Vector2.ZERO)
 	t.check(simulation.events().event_of(far_plan) != null,
 			"its events stream the whole plan, since the building is walked through doors")
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.across().block())
 	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var yeller := simulation.events().spawn_extra(Shipped.rows()
 			.by_id("homeless_yeller"), at)
@@ -223,7 +238,7 @@ func _test_the_world_answers_her_from_the_events_then_the_crowd(t: TestRunner) -
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.across().block())
 	var walker: CrowdAgent = street_rig.place_on(crowd, map, CrowdAgent.Kind.WALKER, stretch.x, 1,
 			float(stretch.y + 2) * Tuning.TILE_SIZE, 1.0)
 	var at := walker.global_position
@@ -256,6 +271,16 @@ func _test_a_dark_city_says_so_on_the_bus_it_was_handed(t: TestRunner) -> void:
 	_free(made)
 	bus.free()
 
+## **The blackout is handed the world's own street lamps**: a city dark from the start puts lit ones out.
+func _test_a_dark_city_puts_its_worlds_lamps_out(t: TestRunner) -> void:
+	var said: Array[float] = []
+	var lamps := StreetLamps.new()
+	lamps.glowing.connect(func(strength: float) -> void: said.append(strength))
+	lamps.use_daylight(0.0)
+	var made := _city(t, null, null, true, [], null, RUN_SEED, LitDressing.new(lamps))
+	t.check(said == [1.0, 0.0], "lit at dusk, they are put out as it is stood (%s)" % [said])
+	_free(made)
+
 ## **Both worlds' events report on the bus the builder was handed**: a row put in a city's
 ## simulation and one put in the building's each say on it that they are telegraphing, as the page
 ## counts every event it saw coming. Both worlds, since the city's and the building's managers are
@@ -267,7 +292,7 @@ func _test_both_worlds_events_report_on_the_bus_it_was_handed(t: TestRunner) -> 
 	builder.use_bus(bus)
 	var made := _city(t, builder)
 	var map: CityMap = made["map"]
-	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = CrowdStreetRig.new().a_straight_run(map, Lattices.across().block())
 	var at := map.tile_to_world(Vector2i(stretch.x * Lattices.up().period() + 1, stretch.y + 2))
 	var before := bus.times("event_telegraphed")
 	_simulation(made).events().spawn_extra(Shipped.rows().by_id("homeless_yeller"),
@@ -301,21 +326,21 @@ func _test_the_dressed_day_pastes_the_walls(t: TestRunner) -> void:
 	_free(made)
 
 ## **The resistance's tags are counted on the dressed day's word, before the walls are dressed by
-## it**: a city of twelve fronts, far enough apart that each holds one of the run's places, stood over a run with three tasks done, draws no
+## it**: a city of twelve fronts, each wide enough for a gap between two windows and far enough apart to hold one of the run's places, stood over a run with three tasks done, draws no
 ## tag before its first dawn and twelve after it, four a task, which a count made after the walls
 ## were dressed would leave at none until the next dawn. The tags are read off what the fronts
 ## paint, each watched through a recording drawer.
 func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var fronts := _fronts(map, 6, 12)
+	var fronts := _fronts(map, 8, 12)
 	t.check(fronts.size() == 12, "the hand-drawn map has twelve fronts far apart (%d)" % fronts.size())
 	var buildings: Array[Building] = []
 	for front in fronts:
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+		building.stand_on(Rect2i(), Vector2(8, 4) * Building.TILE, 0,
 				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
 		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
-		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		building.position = Vector2(face.x + 4.0 * Building.TILE, face.y)
 		buildings.append(building)
 	var made := _city(t, null, null, false, buildings, map)
 	var run: RunState = made["run"]
@@ -337,12 +362,12 @@ func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> v
 func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var buildings: Array[Building] = []
-	for front in _fronts(map, 6, 12):
+	for front in _fronts(map, 8, 12):
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+		building.stand_on(Rect2i(), Vector2(8, 4) * Building.TILE, 0,
 				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
 		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
-		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		building.position = Vector2(face.x + 4.0 * Building.TILE, face.y)
 		buildings.append(building)
 	var made := _city(t, null, null, false, buildings, map)
 	var run: RunState = made["run"]
@@ -366,13 +391,16 @@ func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> 
 			% [wall_places, elsewhere, on_wall_places])
 	_free(made)
 
-## How many tags `buildings` drew when last drawn: two paints each.
+## How many tags `buildings` drew when last drawn, each once, whether on a wall or on a wall and the sheet over it.
 static func _tags_drawn(buildings: Array[Building]) -> int:
-	var paints := 0
+	var tags := 0
 	for building in buildings:
+		var places := {}
 		for entry in SheetsInTheRecord.drawn(building):
-			paints += 1 if SheetsInTheRecord.is_a_tag(entry.picture) else 0
-	return paints / 2
+			if SheetsInTheRecord.is_a_tag(entry.picture):
+				places[entry.at] = true
+		tags += places.size()
+	return tags
 
 ## The west ends of up to `count` runs of `length` front tiles on `map` (the sidewalk in front of
 ## a block's south face), in the order they are read, west to east and north to south: on each row,
@@ -525,7 +553,7 @@ class CrowdPictureCount extends AtlasLibrary:
 
 	## Overrides AtlasLibrary.region.
 	func region(name: StringName) -> AtlasTexture:
-		if String(name).begins_with("crowd/"):
+		if String(name).begins_with("illustrated/crowd-"):
 			asked += 1
 		return super.region(name)
 
@@ -584,7 +612,7 @@ func _test_meeting_her_reaches_the_crowd_the_walls_and_the_blackout(t: TestRunne
 	var rng := RandomNumberGenerator.new()
 	rng.seed = RUN_SEED
 	var street_rig := CrowdStreetRig.new()
-	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.game().block())
+	var stretch: Vector2i = street_rig.a_straight_run(map, Lattices.across().block())
 	var on_it := Vector2(float(stretch.x), float(stretch.y + 2)) * Tuning.TILE_SIZE
 	var far := Vector2.ZERO if on_it.distance_to(Vector2.ZERO) > on_it.distance_to(map.world_size()) \
 			else map.world_size()

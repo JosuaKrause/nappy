@@ -1,12 +1,12 @@
 extends RefCounted
 ## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the
-## figures every park dressed today stands, kept clear of its trees and swing frame, none on the
+## figures every park dressed today stands, kept clear of its trees and swings, none on the
 ## ground the day's dawn spoiled, registered with the scenery residency, and the same on every
 ## dressing of the same day. Where each figure stands in a park is `tests/test_park_people.gd`'s.
 ##
 ## **A real `City`, built over a map from the cache** (`tests/city_map_cache.gd`), because this is a
 ## direct test of the city: what it stands is the city's own dressing of its parks, its trees and
-## swing frames placed from the city seed, and its own scenery residency.
+## swings placed from the city seed, and its own scenery residency.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")
@@ -45,6 +45,9 @@ func run(t: TestRunner) -> void:
 	builder.leave_out(true, true, false)
 	RunCity.build(_city, _run, MapCache.of(SEED), builder)
 	_test_every_park_is_peopled_clear_of_its_trees_and_swing(t)
+	_test_a_park_stands_the_benches_and_trees_the_map_has(t)
+	_test_whoever_chases_her_is_kept_off_the_fountains_and_statues(t)
+	_test_the_parks_lamps_are_lit_with_the_streets(t)
 	_test_the_park_people_wait_for_the_scenery_round_them(t)
 	_test_the_same_day_stands_the_same_people(t)
 	_test_a_spoiled_park_stands_nobody(t)
@@ -81,29 +84,25 @@ func _in(block: Vector2i) -> Array[ParkFigure]:
 
 ## The room `figure` is given, as world ground.
 func _room_of(figure: ParkFigure) -> Rect2:
+	if figure.look().kind() == ParkPeople.Pose.SITTING:
+		var drawn := ParkSeat.drawn(figure.look().way())
+		return Rect2(figure.position + drawn.position, drawn.size)
 	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
 	return Sprites.standing_rect(figure.position, room)
 
-## The ground the park's trees and swing frames are drawn over, read off the props the city stands.
-func _park_pictures() -> Array[Rect2]:
+## The ground the parks' trees and playgrounds' pieces are drawn over, where the map has them.
+func _park_pictures(parks: Array[Vector2i]) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	for node in _city.props():
-		var prop := node as Prop
-		if prop == null:
-			continue
-		var size := Vector2.ZERO
-		if prop.kind() == Prop.Kind.TREE:
-			size = TreePictures.drawn_size(prop.variant(), prop.scale_factor())
-		elif prop.kind() == Prop.Kind.PLAYGROUND_FRAME:
-			size = Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))
-		else:
-			continue
-		found.append(Rect2(prop.position - Vector2(size.x * 0.5, size.y), size))
+	for block in parks:
+		for tree in _city.map().park_furniture(block).trees():
+			found.append(tree.drawn())
+		for piece in _city.map().park_furniture(block).pieces():
+			found.append(piece.drawn())
 	return found
 
-## **Every park the day dresses has people, and none of them stands in a tree or the swing frame**
+## **Every park the day dresses has people, and none of them stands in a tree or a piece of the playground**
 ## (inbox #2077 in dappled-otter): each park block holds figures, and no figure's picture overlaps a
-## park tree's or a swing frame's, read off the props the city stood.
+## park tree's or a piece's; the children are at the pieces, each at a place of its own (`Playground.children()`).
 func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> void:
 	var parks := _dress(1)
 	var empty: Array[Vector2i] = []
@@ -112,16 +111,98 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 			empty.append(block)
 	t.check(not parks.is_empty() and empty.is_empty(),
 			"every park of the day is peopled (%d parks, none in %s)" % [parks.size(), empty])
-	var pictures := _park_pictures()
+	var pictures := _park_pictures(parks)
 	var crossing := 0
 	for figure in _everyone():
+		if figure.look().who() in ParkPersonLook.CHILDREN:
+			continue
 		var rect := _room_of(figure)
 		for picture in pictures:
 			if rect.intersects(picture):
 				crossing += 1
 	t.check(not pictures.is_empty() and crossing == 0,
-			"and none stands in a tree or a swing frame (%d of %d pictures crossed)"
+			"and no grown-up stands in a tree or a piece of the playground (%d of %d pictures crossed)"
 			% [crossing, pictures.size()])
+
+## **A park stands what its one owner has, and no more** (`CityMap.park_furniture()`): a `ParkThing` at the place of each of its
+## things, and what stops her (`ParkFurniture.solids()`) is solid on the ground its foot covers, a tree and a lamp nowhere.
+func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> void:
+	var parks := _dress(1)
+	var owed: Array[Vector2] = []
+	var feet := {}
+	for block in parks:
+		var furniture := _city.map().park_furniture(block)
+		for tree in furniture.trees():
+			owed.append(tree.at())
+		for bench in furniture.benches():
+			owed.append(bench.at())
+		for thing in furniture.others():
+			owed.append(thing.at())
+			# Its front plank is a picture of its own.
+			if thing.thing() == ParkThing.SANDBOX:
+				owed.append(thing.at())
+		for solid in furniture.solids():
+			feet[solid.at()] = solid.foot()
+	var stood: Array[Vector2] = []
+	var unlike := 0
+	for node in _city.props():
+		var thing := node as ParkThing
+		if thing == null:
+			continue
+		var at := thing.position - thing.sorts_at()
+		stood.append(at)
+		var bodies := node.find_children("*", "CollisionShape2D", true, false)
+		if thing.sorts_at().y <= 0.0 and bodies.is_empty() == feet.has(at):
+			unlike += 1
+		for body: CollisionShape2D in bodies:
+			var solid := body.shape.get_rect()
+			var foot: Rect2 = feet.get(at, Rect2())
+			unlike += int(not Rect2(body.global_position + solid.position, solid.size).grow(0.01).encloses(foot)
+					or not foot.grow(0.01).encloses(Rect2(body.global_position + solid.position, solid.size)))
+	owed.sort()
+	stood.sort()
+	t.check(not owed.is_empty() and stood == owed, "each thing the map has in a park stands once (%d, owed %d)" % [stood.size(), owed.size()])
+	t.check(unlike == 0, "what is solid is so on its foot, a tree and a lamp nowhere (%d are not)" % unlike)
+
+## **What is too high to run over is on the map's record of solid bodies** once the parks have their people, and nothing else of a
+## park is; asked again it is there once, so that the next day's clearing takes all of it.
+func _test_whoever_chases_her_is_kept_off_the_fountains_and_statues(t: TestRunner) -> void:
+	var map := _city.map()
+	var parks := _dress(1)
+	_city.people_the_parks(_none)
+	var high := 0
+	var wrong := 0
+	for block in parks:
+		for thing in map.park_furniture(block).solids():
+			var tile := map.world_to_tile(thing.foot().get_center())
+			high += int(thing.stops_a_chaser())
+			wrong += int(map.is_obstructed(tile) != thing.stops_a_chaser())
+			wrong += int(thing.stops_a_chaser() and int(map.obstructed_tiles().get(tile, 0)) != 1)
+	t.check(high > 0 and wrong == 0, "each of the %d fountains and statues keeps a chaser off, and nothing else (%d wrong)" % [high, wrong])
+	map.clear_day_obstructions()
+
+## The parks' lamps hear the street lamps' own switch: dark by day, lit once the light goes, a park dressed while they are lit
+## included, and dark with the power off.
+func _test_the_parks_lamps_are_lit_with_the_streets(t: TestRunner) -> void:
+	_dress(1)
+	_city.set_daylight(1.0)
+	t.check(_lit_in_the_parks() == 0, "by day no lamp of a park is lit")
+	_city.set_daylight(0.1)
+	var lit := _lit_in_the_parks()
+	t.check(lit > 0 and lit == _lamps_of_the_parks().size(), "at dusk every one is (%d)" % lit)
+	_dress(1)
+	t.check(_lit_in_the_parks() == lit, "and so they are where a park is dressed while they shine")
+	_city.street_lamps().switch_power(false)
+	t.check(_lit_in_the_parks() == 0, "with the power off none is")
+	_city.street_lamps().switch_power(true)
+	_city.set_daylight(1.0)
+
+func _lamps_of_the_parks() -> Array[Node2D]:
+	return _city.props().filter(func(node: Node2D) -> bool: return node is ParkThing and node.has_node("GroundLight"))
+
+func _lit_in_the_parks() -> int:
+	return _lamps_of_the_parks().filter(func(node: Node2D) -> bool:
+		return (node.get_node("GroundLight") as LampShine).visible).size()
 
 ## **A figure is prepared with the scenery round it, as the park's trees are**: registered with the
 ## residency, the one farthest from her door is not drawn while the view is on her door, and is

@@ -156,6 +156,8 @@ var _edge_badges := EdgeBadges.new()
 
 # Tile and ground state, so a transition can be spotted.
 var _was_calm := false
+## The lot of the calm ground she last came onto, so that the line on her leaving names the park and not the street.
+var _calm_lot := Vector2i(-1, -1)
 var _was_road := false
 var _was_frozen := false
 
@@ -170,7 +172,8 @@ var _carriageway := 0.0
 ## same tree. Null in the escape, whose chains are not a route tree, which keeps `path` silent.
 var _tree: RouteTree
 ## The tile-level translation of `_tree` — since M69 the tree grows on `ReachabilityGrid` cells, so
-## a park cut or an alley the tree actually took answers `on` here exactly like a street would.
+## a square's cut the tree actually took answers `on` here exactly like a street would. An alley never
+## does: no route goes through one.
 var _corridor: Corridor
 ## `on` the corridor, `off` it, or `away` from ground the grid cannot reach today. Held across a
 ## junction rather than answered there: `_corridor.depth` still answers for one, but the state is
@@ -328,6 +331,7 @@ func start(restarted: bool) -> void:
 ## state is only read where there is a map to read it from.
 func _forget_the_walk() -> void:
 	_was_calm = _map.is_calm_zone(_player.global_position) if _map else false
+	_calm_lot = _map.lot_holding(_player.global_position) if _was_calm else Vector2i(-1, -1)
 	_was_road = _map != null and Tile.is_road(_map.tile_type_at_world(_player.global_position))
 	_was_frozen = false
 	_road_since = 0.0
@@ -541,7 +545,7 @@ static func _shares_a_branch(a: Array[int], b: Array[int]) -> bool:
 ## `away` is calm ground — a destination rather than a route choice, so a won day spent in a park
 ## does not count as leaving the corridor (see `_flush_corridor`). Everything else answers `on` or
 ## `off` straight from `_corridor.depth`, which M69 gives a real answer at every cell rather than
-## only on a named street: a junction or an alley the tree actually uses now reads `on` directly,
+## only on a named street: a junction or a square's cut the tree actually uses now reads `on` directly,
 ## where it used to hold whatever state she was already in for lack of a segment to ask.
 func _corridor_state(here: Vector2) -> String:
 	var tile := _map.world_to_tile(here)
@@ -595,11 +599,12 @@ func _watch_the_ground(here: Vector2, delta: float) -> void:
 	# answers *"same park every day?"*, which it can only do if every arrival counts.
 	var calm := _map.is_calm_zone(here)
 	if calm != _was_calm:
-		var block := _map.block_at(here)
+		if calm:
+			_calm_lot = _map.lot_holding(here)
 		var what := RunTrace.purpose(
-				_run.attempt_spend().block_arcs().purpose_of(_map.plans_by_block(), block))
+				_run.attempt_spend().block_arcs().purpose_of(_map.plans_by_block(), _calm_lot))
 		_log.note("calm" if calm else "left", "%s %s %s, sleep %.0f" % [
-			"entered" if calm else "left", what, RunTrace.tile(block),
+			"entered" if calm else "left", what, RunTrace.tile(_calm_lot),
 			_baby.sleepiness_level()])
 	_was_calm = calm
 

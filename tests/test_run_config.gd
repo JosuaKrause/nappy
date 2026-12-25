@@ -30,6 +30,11 @@ const SEED := 4242
 const FORCED_INTERVAL := 2.0
 const FORCED_SCALE := 3.0
 const FORCED_WITHIN := 6.0
+## Where the forced walk starts down the arterial's sidewalk, as a share of the map's height: on the
+## built city (`_test_the_forced_row_is_handed_to_the_director()`), and on the booted one, whose day
+## has `SEED`'s sidewalk barred where the built one's walk runs, so that no cyclist can come there.
+const BUILT_WALK_FROM := 0.5
+const BOOTED_WALK_FROM := 0.3
 
 func run(t: TestRunner) -> void:
 	_test_a_release_build_reads_no_command_line_flag(t)
@@ -40,7 +45,11 @@ func run(t: TestRunner) -> void:
 	_test_a_resolved_config_cannot_change(t)
 	_test_a_recipe_stands_in_for_the_run_flags(t)
 	_test_the_charger_timing_is_the_flags_or_the_shipped_one(t)
+	_test_the_settings_are_the_flags_or_the_games(t)
+	_test_a_refused_setting_leaves_the_games(t)
+	_test_the_flag_table_says_what_each_setting_takes(t)
 	_test_the_step_rate_is_the_flags_or_once_each_way(t)
+	_test_how_far_the_lead_grows_is_the_flags_or_the_games(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
 	_test_the_title_is_skipped_by_a_rig_or_a_recipe(t)
@@ -93,15 +102,15 @@ func _test_a_release_build_reads_no_command_line_flag(t: TestRunner) -> void:
 
 func _test_a_debug_build_reads_them(t: TestRunner) -> void:
 	var debug := RunConfig.parse(_words(["--day", "99", "--seed", "7", "--invincible",
-			"--layers", "1,3", "--ground-mode", "3", "--day-length", "40", "--escape-bag", "B"]),
+			"--layers", "1,3", "--ground-mode", "3", "--day-length", "40", "--escape-bag", "B", "--daylight", "0.25"]),
 			"", true)
 	t.check(debug.day_override() == Tuning.RUN_LENGTH_DAYS, "--day is clamped into the run")
 	t.check(debug.seed_override() == 7 and debug.is_invincible()
 			and debug.layers_override() == [1, 3]
 			and debug.ground_mode() == 3 and is_equal_approx(debug.day_length_for(3), 40.0)
-			and debug.escape_bag() == "B",
+			and debug.escape_bag() == "B" and is_equal_approx(debug.daylight(), 0.25),
 			"and every other flag given is read")
-	t.check(debug.dev_flag_words().size() == 13, "the words themselves are kept, all of them")
+	t.check(debug.dev_flag_words().size() == 15, "the words themselves are kept, all of them")
 
 ## `--tasks N` reaches the run's configuration on a debug build and not on a release one, `0` is a
 ## count of its own, and a value that is not a whole number from 0 to 8 is refused with the flag's
@@ -208,17 +217,105 @@ func _test_the_charger_timing_is_the_flags_or_the_shipped_one(t: TestRunner) -> 
 	t.check(is_equal_approx(flagged.warning(), 1.5)
 			and is_equal_approx(flagged.notice(100.0), 120.0),
 			"--chargers 1.5 1.2 warns for 1.5s with every radius at 1.2 times its own")
-	var page := RunConfig.parse(none, "?debug=1&chargers=1.25,0.85", false)
+	var page := RunConfig.parse(none, "?debug=1&chargers=1.25,1.35", false)
 	t.check(is_equal_approx(page.charger_timing().warning(), 1.25)
-			and is_equal_approx(page.charger_timing().notice(100.0), 85.0)
+			and is_equal_approx(page.charger_timing().notice(100.0), 135.0)
 			and page.used_a_web_debug_flag(),
 			"a release page that asked ?debug=1 reads ?chargers= and counts as having used"
 			+ " the bundle")
-	for config: RunConfig in [RunConfig.parse(none, "?chargers=1.25,0.85", false),
+	for config: RunConfig in [RunConfig.parse(none, "?chargers=1.25,1.35", false),
 			RunConfig.parse(_words(["--chargers", "1.5", "1.2"]), "", false),
 			RunConfig.parse(none, "", true)]:
 		t.check(config.charger_timing().same_as(shipped),
 				"a run that asked for no timing it can read plays the shipped one")
+
+## **The settings a run is started on** (`RunConfig.city_sizes()`, `RunConfig.ground_rule()`): a debug build's flags, or a
+## release page's words once it asked `?debug=1`, which then counts as having used the bundle, so the page's save is
+## neither read nor written; the game's own for every one not given.
+func _test_the_settings_are_the_flags_or_the_games(t: TestRunner) -> void:
+	var none := PackedStringArray()
+	var asked := ["--block", "10x13", "--up-the-screen", "0.643", "0.8", "--archways", "2"]
+	var flagged := RunConfig.parse(_words(asked), "", true)
+	t.check(flagged.city_sizes().block() == Vector2i(10, 13) and flagged.city_sizes().archways() == 2
+			and flagged.ground_rule().same_as(GroundRule.new(0.643, 0.8)) and flagged.settings_refusal() == "",
+			"%s are the run's" % " ".join(_words(asked)))
+	t.check(flagged.settings_in_words() == (["block 10x13", "archways 2", "up-the-screen 0.643 0.800"] as Array[String]),
+			"and the ones that are not the game's own are what it names: %s" % [flagged.settings_in_words()])
+	var page := RunConfig.parse(none, "?debug=1&block=12x12&streets-up=96%2C160&up-the-screen=0.643,0.8", false)
+	t.check(page.city_sizes().block() == Vector2i(12, 12) and page.city_sizes().streets(true).road_px() == 160
+			and page.ground_rule().same_as(GroundRule.new(0.643, 0.8)), "a page that asked ?debug=1 reads the same words")
+	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys():
+		t.check(RunConfig.parse(none, "?debug=1&%s=" % setting, false).used_a_web_debug_flag(),
+				"a page that names %s leaves the save alone" % setting)
+	for config: RunConfig in [RunConfig.parse(none, "?block=12x12&up-the-screen=0.643,0.8", false),
+			RunConfig.parse(_words(asked), "", false), RunConfig.parse(none, "", true)]:
+		t.check(config.settings_in_words().is_empty() and config.settings_refusal() == "",
+				"a run that may ask for none, or asks for none, is on the game's own")
+
+## A value that cannot be read or played on, and any setting but the game's own under a scene recipe, is refused by name,
+## and then every setting is the game's, one that was no refusal beside it included.
+func _test_a_refused_setting_leaves_the_games(t: TestRunner) -> void:
+	for words: Array in [["--block", "9x13"], ["--tile", "wide"], ["--house-rows"], ["--up-the-screen", "0.39", "1"],
+			["--up-the-screen", "1", "1.01"], ["--up-the-screen", "fast", "1"], ["--up-the-screen", "0.8"],
+			["--block", "9x13", "--up-the-screen", "0.643", "1"], ["--up-the-screen", "0.2", "1", "--block", "12x12"],
+			["--block", "12x12", "--recipe", "res://a.json"], ["--up-the-screen", "0.643", "1", "--recipe", "res://a.json"]]:
+		var refused := RunConfig.parse(_words(words), "", true)
+		t.check(refused.settings_refusal() != "" and refused.settings_in_words().is_empty(),
+				"%s is refused, and the run is on the game's own: %s" % [words, refused.settings_refusal()])
+	t.check(RunConfig.parse(PackedStringArray(), "?debug=1&up-the-screen=0.8", false).settings_refusal() != "",
+			"and so is a page's one number where there are two")
+	var shipped := Array(GroundRule.shipped().words().split(" "))
+	t.check(RunConfig.parse(_words(["--recipe", "res://a.json", "--up-the-screen"] + shipped), "", true).settings_refusal() == "",
+			"a recipe on the game's own settings is no refusal, asked for or not")
+
+## The shell tools refuse a value before Godot starts by the form the flag table gives it, and print in `--help` what it
+## is: the numbers of both are the ones the game refuses by.
+func _test_the_flag_table_says_what_each_setting_takes(t: TestRunner) -> void:
+	var block := _ends(CitySizes.BLOCK_TILES)
+	var tile := _ends(CitySizes.TILE_PX)
+	var street := ",".join([_ends(CitySizes.SIDEWALK_PX), _ends(CitySizes.ROAD_PX)])
+	var forms := {
+		"block": "x".join([block, block]), "tile": "x".join([tile, tile]), "streets-up": street, "streets-across": street,
+		"house-rows": _ends(CitySizes.HOUSE_ROWS), "archways": _ends(CitySizes.ARCHWAYS),
+		"roof-reach": _ends(CitySizes.ROOF_REACH_PX),
+		"up-the-screen": "%s..1" % GroundRule.LEAST,
+		"lead-grows": "/".join([_ends(Vector2i(0, roundi(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST))),
+				_ends(Vector2i(0, roundi(Tuning.CAMERA_LEAD_GROWS_DOWN)))]),
+	}
+	var source := FileAccess.get_file_as_string("res://src/dev/dev_flags.gd")
+	var table := source.get_slice("## DEV_FLAG_VALUES\n", 1).get_slice("## END_DEV_FLAG_VALUES", 0)
+	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys() + ["lead-grows"]:
+		var form: String = forms[setting]
+		var line := ""
+		for candidate in table.split("\n"):
+			if candidate.contains("--%s " % setting):
+				line = candidate.get_slice("--%s " % setting, 1)
+		t.check(line.get_slice(" ", 0) == form, "the table's form of --%s is %s: '%s'" % [setting, form, line])
+		var said := line.trim_prefix(form)
+		for number in form.replace("x", "..").replace(",", "..").replace("/", "..").split(".."):
+			t.check(said.contains(number), "and its words name %s: '%s'" % [number, said])
+
+func _ends(least_and_most: Vector2i) -> String:
+	return "%d..%d" % [least_and_most.x, least_and_most.y]
+
+## **How much further the camera leads her as she goes on** (`RunConfig.lead_growth()`): the game's own reach
+## unless `--lead-grows` names one across, and one down with it if it likes, neither longer than the longest
+## that keeps things from appearing in her view.
+func _test_how_far_the_lead_grows_is_the_flags_or_the_games(t: TestRunner) -> void:
+	var games := RunConfig.parse(_words([]), "", true).lead_growth()
+	t.check(games.x > 0.0 and games.x <= Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST and games.y > 0.0,
+			"with no flag the lead grows by the game's own reach (%v)" % games)
+	for asked: Array in [[["--lead-grows", "80"], Vector2(80.0, games.y)],
+			[["--lead-grows", "80", "20"], Vector2(80.0, 20.0)],
+			[["--lead-grows", "80", "--no-save"], Vector2(80.0, games.y)],
+			[["--lead-grows", "0"], Vector2.ZERO],
+			[["--lead-grows", str(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST + 1.0)], games],
+			[["--lead-grows", "80", str(Tuning.CAMERA_LEAD_GROWS_DOWN + 1.0)], games],
+			[["--lead-grows", "-1"], games], [["--lead-grows", "far"], games]]:
+		var words: Array = asked[0]
+		var expected: Vector2 = asked[1]
+		var got := RunConfig.parse(_words(words), "", true).lead_growth()
+		t.check(got == expected, "%s asks for %v (%v)" % [" ".join(PackedStringArray(words)), expected, got])
 
 ## **How quickly the parent steps** (`RunConfig.step_rate()`): a debug build's `--step-rate`, or a release
 ## page's `?steprate=` once it asked `?debug=1`, which then counts as having used the bundle; anywhere else,
@@ -339,9 +436,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				"--blackout", "--pelican", "--force", "cyclist", str(FORCED_INTERVAL)])
 		if invincible:
 			words.append("--invincible")
-		# A named city: on one rolled at the boot a thing standing on the sidewalk where he would be created can
-		# hold him back for the whole of this walk (`EventDirector._has_a_route_while_its_badge_is_up()`), which
-		# is the director's own refusal and says nothing of the flags.
+		# A named city, so every run of this suite asks of the same one.
 		words.append_array(_words(["--no-save", "--no-telemetry", "--seed", str(SEED)]))
 		# The run this boot plays is the test's own, parked in a home the game takes it from.
 		var run := RunState.new()
@@ -376,7 +471,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				== EventSpawner.PelicanRig.ALWAYS,
 				"and the events it stands are handed theirs")
 		# `--blackout` and `--force` have no reader but the parts' own behavior, read on the run
-		# that nothing but a win ends (`DayController.set_invincible()`), so a walk can take its time.
+		# that nothing but a win ends (`DayController.set_invincible()`), so the ticks can take their time.
 		if invincible and city != null:
 			# Past the title and the day's brief, as a played day is, so she walks the city and its
 			# parts are handed her (`WorldSimulation.meet_her()`).
@@ -412,9 +507,17 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 			await PhysicsTicks.pass_ticks(t, 2)
 			t.check(not city.traffic_signals().is_powered(),
 					"the blackout is handed --blackout: far from the station the lights go out")
-			var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map())
+			# The row and its seconds are two hand-ins. A forced day owes the one forced row where day 1
+			# owes many, and the cyclist on the walk says the seconds. Whether a cyclist can come is the
+			# generated street's matter, since a badge goes up only for one who can
+			# (`PendingWarning.down_her_line()`), and a booted `main` has no drawn
+			# street: she walks a stretch of this city's sidewalk that one can come down.
+			var owed := RunCity.events(city).owed_ahead()
+			t.check(owed == 1, "the events are handed --force: the day owes the forced row alone (%d)" % owed)
+			var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map(),
+					BOOTED_WALK_FROM)
 			t.check(first >= FORCED_INTERVAL - _walk_step() and first <= FORCED_WITHIN,
-					"the events are handed --force: the cyclist comes after its wait (%.1fs)" % first)
+					"and the seconds with it: the cyclist comes after its wait (%.1fs)" % first)
 		booted.free_all()
 		home.free()
 
@@ -428,7 +531,7 @@ class CrowdPictureCount extends AtlasLibrary:
 
 	## Overrides AtlasLibrary.region.
 	func region(name: StringName) -> AtlasTexture:
-		if String(name).begins_with("crowd/"):
+		if String(name).begins_with("illustrated/crowd-"):
 			asked += 1
 		return super.region(name)
 
@@ -561,7 +664,8 @@ func _test_the_forced_row_is_handed_to_the_director(t: TestRunner) -> void:
 	var spec := DaySpec.for_day(1)
 	RigStreets.begin(city.streets(), city.map(), spec)
 	RunCity.events(city).start_day(spec, rng, consumed)
-	var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map())
+	var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map(),
+			BUILT_WALK_FROM)
 	t.check(first < INF and first >= FORCED_INTERVAL - _walk_step(),
 			"the forced cyclist comes after the wait the flag names, not before (%.1fs)" % first)
 	t.check(first <= FORCED_WITHIN, "and within the walk, not after the day's own 11s or more")
@@ -573,15 +677,15 @@ static func _walk_step() -> float:
 	return 1.0 / Engine.physics_ticks_per_second * FORCED_SCALE
 
 ## **How far into a walk the first cyclist comes**, in game seconds, or INF for none: her walked
-## south down the middle of the arterial's sidewalk by hand at `Tuning.WALK_SPEED`, on real physics
-## ticks `FORCED_SCALE` times real time, for `FORCED_WITHIN` seconds, the way the loose dog's suite
-## walks her, and read off the cyclists `events` puts in the world that it had not before. Her own
-## physics is off for it, so only the walk moves her.
+## south down the middle of the arterial's sidewalk by hand at `Tuning.WALK_SPEED` from `from` of the
+## map's height, on real physics ticks `FORCED_SCALE` times real time, for `FORCED_WITHIN` seconds,
+## the way the loose dog's suite walks her, and read off the cyclists `events` puts in the world that
+## it had not before. Her own physics is off for it, so only the walk moves her.
 func _first_cyclist_on_a_walk(t: TestRunner, events: EventManager, her: Stroller,
-		map: CityMap) -> float:
+		map: CityMap, from: float) -> float:
 	her.set_physics_process(false)
 	var start := CrowdLanes.arterial_pavement(map)
-	start.y = map.world_size().y * 0.5
+	start.y = map.world_size().y * from
 	her.global_position = start
 	var step := _walk_step()
 	var before := events.instances().duplicate()

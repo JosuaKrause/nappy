@@ -171,17 +171,18 @@ rm -f "$OUT"
 # a watcher can hand focus straight back the moment it happens; a no-op everywhere this cannot run
 # cleanly (see rig_focus_guard_available).
 FOCUS_NOTED="$(rig_focus_note)"
+# The watcher dies with the rig on every exit path below, including a signal from outside: it is
+# stopped explicitly the moment Godot is done with, and this trap catches every other way this
+# script itself stops running first. Set with no watcher yet, so no failure between the launch and
+# the watcher's start leaves the restore unrun, and before the readings below, whose scratch folder
+# it removes too: the reading before the run can wait long enough to be stopped.
+FOCUS_WATCHER_PID=""
+trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup' EXIT
 # A frame-timing flag forwarded here (--frame-record, --frame-trace) reads the machine before and
 # after, warns when it is busy and carries on (tools/lib_quiet_machine.sh).
 if measuring_flag_present "$@"; then
     quiet_machine_before "$PROJECT_DIR"
 fi
-# The watcher dies with the rig on every exit path below, including a signal from outside: it is
-# stopped explicitly the moment Godot is done with, and this trap catches every other way this
-# script itself stops running first. Set right after arming, with no watcher yet, so no failure
-# between the launch and the watcher's start leaves the restore unrun.
-FOCUS_WATCHER_PID=""
-trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"' EXIT
 # A measuring run's output goes through tee into a log, where the game names the record it wrote.
 if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
 	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \

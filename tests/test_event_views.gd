@@ -22,11 +22,12 @@ extends RefCounted
 ##
 ## It also holds the rows drawn as several figures behind one, the schoolchildren's pack and the
 ## policeman behind the robber in the street chase, which of its two pictures the food cart lies in on
-## each axis of street, which crew's picture a repair van is drawn in by the tile it stands on, and
+## each axis of street, and
 ## what a live row drawn through the recording drawer stands against what its row obstructs: a barrier's end posts at the edge of its obstruction, and a whole scene's slices
 ## spanning it.
 
 const STEP := 1.0 / 60.0
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
@@ -47,13 +48,10 @@ const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, f
 ## checks below run once over the whole set rather than once per family by hand.
 const FAMILY_DICTS := {
 	"person": EventPictures.PERSON_BY_VIEW,
-	"yeller": EventPictures.YELLER_BY_VIEW,
 	"busker": EventPictures.BUSKER_BY_VIEW,
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
-	"cafe_sitter": EventPictures.CAFE_SITTER_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
-	"leaf_blower": EventPictures.LEAF_BLOWER_BY_VIEW,
 	"chatting_mother_walking": EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW,
 	"chatting_mother_talking": EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW,
 	"cat_crouched": EventPictures.CAT_CROUCHED_BY_VIEW,
@@ -66,13 +64,9 @@ const FAMILY_DICTS := {
 	"pelican_cyclist": EventPictures.PELICAN_BY_VIEW,
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
 	"pigeon_down": EventPictures.PIGEON_DOWN_BY_VIEW,
-	"delivery_van": EventPictures.DELIVERY_VAN_BY_VIEW,
 	"fire_engine": EventPictures.FIRE_ENGINE_BY_VIEW,
-	"ice_cream_van": EventPictures.ICE_CREAM_VAN_BY_VIEW,
-	"lorry": EventPictures.LORRY_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
-	"riot_van": EventPictures.RIOT_VAN_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
 	"held_passer_by_body": EventPictures.HELD_PASSER_BY_BODY_BY_VIEW,
 	"held_passer_by_trim": EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW,
@@ -95,38 +89,26 @@ const ANIMAL_SIDE_REUSE := {
 }
 
 ## The vehicle families' own `"side"` entry, same reuse rule as `ANIMAL_SIDE_REUSE` above —
-## `facings.csv` marks every one of these "existing canonical source" too, `riot_van` included.
+## `facings.csv` marks every one of these "existing canonical source" too.
 const VEHICLE_SIDE_REUSE := {
-	"delivery_van": EventPictures.DELIVERY_VAN,
 	"fire_engine": EventPictures.FIRE_ENGINE,
-	"ice_cream_van": EventPictures.ICE_CREAM_VAN,
-	"lorry": EventPictures.LORRY,
 	"unmarked_van": EventPictures.UNMARKED_VAN,
 	"army_truck": EventPictures.ARMY_TRUCK,
-	"riot_van": EventPictures.RIOT_VAN,
 }
 
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `ice_cream_van` and `lorry` are the two genuinely east-authored families;
-## `riot_van` joins `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck` as west-authored
-## — see `RIOT_VAN_BY_VIEW`'s own doc comment.
+## `fire_engine`, `unmarked_van` and `army_truck` are west-authored.
 const VEHICLE_SIDE_FACES_WEST := {
-	"delivery_van": true,
 	"fire_engine": true,
-	"ice_cream_van": false,
-	"lorry": false,
 	"unmarked_van": true,
 	"army_truck": true,
-	"riot_van": true,
 }
 
 func run(t: TestRunner) -> void:
 	_test_select_view_holds_and_mirrors(t)
 	_test_select_view_zero_heading_holds(t)
-	await _test_cafe_sitters_face_their_own_tables(t)
-	_test_roadwork_barrier_has_an_upright_vertical_source(t)
 	_test_roadblock_barrier_is_end_on_down_a_column(t)
 	await _test_roadblock_guard_stands_clear_of_the_band(t)
 	await _test_a_spread_covers_the_ground_its_body_closes(t)
@@ -151,17 +133,16 @@ func run(t: TestRunner) -> void:
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
 	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
+	await _test_the_halo_goes_round_every_child_of_the_pack(t)
 	await _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t)
 	await _test_the_chase_runs_round_a_turn_without_a_jump(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
-	await _test_a_stationary_vans_nose_points_the_way_it_is_headed(t)
+	await _test_a_wreck_keeps_its_picture_as_drawn(t)
 	_test_reversing_lorry_only_ever_faces_the_side_view(t)
 	_test_vehicle_views_are_grounded_at_the_canvas_bottom(t)
 	await _test_the_food_cart_lies_along_its_kerb(t)
 	_test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t)
-	await _test_a_repair_van_is_the_crew_its_tile_picks(t)
 	_test_burst_water_main_draws_no_body_shadow(t)
-	_test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t)
 	_test_every_moving_vehicle_has_wheels_on_its_own_canvas(t)
 	_test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t)
 	_test_a_walking_event_keeps_its_stride_bob(t)
@@ -169,7 +150,6 @@ func run(t: TestRunner) -> void:
 	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
 	_test_a_thought_about_the_dog_walker_shows_the_dog_alone(t)
 	_test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t)
-	_test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t)
 	_test_every_other_look_is_thought_of_as_its_badge_shows_it(t)
 	_test_a_live_event_is_thought_of_as_its_rows_thought_picture(t)
 	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
@@ -216,91 +196,9 @@ func _test_select_view_zero_heading_holds(t: TestRunner) -> void:
 			"an exactly zero heading holds whatever sector was last drawn")
 	instance.free()
 
-## Café sitters use their alternating chair offset to face their own table. The fixed -7px
-## screen-depth lift `_draw_cafe()` stands a sitter by is not part of this bearing: horizontal
-## frontages use the two side facings, and vertical frontages use the two upright front/back
-## facings. A café drawn on either axis with a recording drawer handed in says which picture each
-## table's sitter was drawn in and whether it was mirrored, and where the sitter and the table
-## stand.
-func _test_cafe_sitters_face_their_own_tables(t: TestRunner) -> void:
-	var expected := {
-		false: [[Vector2.RIGHT, "side", false], [Vector2.LEFT, "side", true]],
-		true: [[Vector2.DOWN, "front", false], [Vector2.UP, "back", false]],
-	}
-	var sitters := {}
-	for picture: String in EventPictures.CAFE_SITTER_BY_VIEW.values():
-		sitters[picture] = true
-	for picture: String in EventPictures.CAFE_SITTER_BY_VIEW_B.values():
-		sitters[picture] = true
-	for spread_vertical: bool in [false, true]:
-		var instance: EventInstance = await DrawnEvent.stand(t,
-				Shipped.rows().by_id("cafe_tables"), spread_vertical)
-		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var axis := Vector2.DOWN if spread_vertical else Vector2.RIGHT
-		# Each table's slice holds its sitter's own layers (`EventScenery`) and, over them, its
-		# table on its front; the first two tables are a pair, the second the mirrored chair.
-		var sitter_in := {}
-		for entry in drawer.draws:
-			if entry.kind == &"scenery" and sitters.has(entry.picture) \
-					and is_instance_valid(entry.canvas):
-				sitter_in[(entry.canvas as Node).get_parent()] = entry
-		var tables: Array = []
-		for canvas in drawer.canvases():
-			for entry in drawer.shown_on(canvas):
-				if entry.picture == EventPictures.CAFE_TABLE and sitter_in.has(canvas.get_parent()):
-					tables.append([sitter_in[canvas.get_parent()], entry])
-		tables.sort_custom(func(a: Array, b: Array) -> bool:
-			return RecordingEventDrawer.foot_about(a[1], instance).dot(axis) \
-					< RecordingEventDrawer.foot_about(b[1], instance).dot(axis))
-		for alternate: bool in [false, true]:
-			var what := "%s café chair %s" % ["vertical" if spread_vertical else "horizontal",
-					"right" if alternate else "left"]
-			var expectation: Array = expected[spread_vertical][int(alternate)]
-			var pair: Array = tables[int(alternate)] if tables.size() > int(alternate) else [{}, {}]
-			var sitter: Dictionary = pair[0]
-			var table: Dictionary = pair[1]
-			if sitter.is_empty():
-				t.check(false, "%s: a sitter and a table were drawn at it" % what)
-				continue
-			# The chair is where the sitter stands before the lift up the screen.
-			var chair := RecordingEventDrawer.foot_about(sitter, instance) - Vector2(0.0, -7.0)
-			var toward := RecordingEventDrawer.foot_about(table, instance) - chair
-			t.check((expectation[0] as Vector2).dot(toward) > 0.0,
-					"%s points toward its table (the table %s from the chair)" % [what, toward])
-			var view: String = expectation[1]
-			var sitter_picture: String = sitter.picture
-			t.check(sitter_picture == EventPictures.CAFE_SITTER_BY_VIEW[view]
-					or sitter_picture == EventPictures.CAFE_SITTER_BY_VIEW_B[view],
-					"%s uses the %s view (drew %s)" % [what, view, sitter_picture.get_file()])
-			t.check(sitter.mirrored == expectation[2],
-					"%s mirrors only its west-facing side view" % what)
-		instance.free()
-
-## A roadworks panel stays upright when an east-west street lays the spread down local Y. The
-## directional source carries the red event-barrier palette in that projection; the closure's
-## amber panel is a different object and is not substituted here.
-func _test_roadwork_barrier_has_an_upright_vertical_source(t: TestRunner) -> void:
-	var horizontal := EventPictures.BARRIER_SEGMENT
-	var vertical := EventPictures.BARRIER_SEGMENT_VERTICAL
-	t.check(EventPictures.roadwork_segment_texture(false) == horizontal,
-			"north-south roadworks uses the broad panel source")
-	t.check(EventPictures.roadwork_segment_texture(true) == vertical,
-			"east-west roadworks uses the upright panel source")
-	# The sizes come from the baked region table (`AtlasTable.baked().native_size()`, which answers with
-	# nothing acquired and no texture loaded), since the panels are region names now rather than
-	# textures. A region's size is the source picture's own size, so this is the same projection
-	# question it always was.
-	var across := EventPictures.native_size(horizontal)
-	var upright := EventPictures.native_size(vertical)
-	t.check(across.x >= across.y - 1.0,
-			"the across panel is the broad projection")
-	t.check(upright.y > upright.x,
-			"the vertical panel is the upright projection")
-
 ## A roadblock stacked down a north-south column draws its own end-on picture rather than the
 ## broadside one repeated per segment *(2026-09-25: "the barrier is still the sideway view for
-## each segment in vertical")*. It is picked by the spread's axis the way the roadworks barrier's
-## is, and it is the roadblock's own picture, not the roadworks one's.
+## each segment in vertical")*. It is picked by the spread's axis.
 func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
 	var broadside := EventPictures.ROADBLOCK_SEGMENT
 	var end_on := EventPictures.ROADBLOCK_SEGMENT_VERTICAL
@@ -308,8 +206,6 @@ func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
 			"a roadblock across a north-south street draws the broadside segment")
 	t.check(EventPictures.roadblock_segment_texture(true) == end_on,
 			"a roadblock stacked down an east-west street draws the end-on segment")
-	t.check(end_on != EventPictures.roadwork_segment_texture(true),
-			"and it is the roadblock's own end-on picture, not the roadworks barrier's")
 	var upright := EventPictures.native_size(end_on)
 	t.check(upright.y > upright.x,
 			"the end-on segment is the upright projection (%s)" % upright)
@@ -375,16 +271,14 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 ## intentional?")* Along the run, the repeated segments reach from one end of the body to the
 ## other — the body's own reach along its spine, `obstructs_within()` — broadside across the picture
 ## and end-on up it, where a segment standing on its middle would put the whole column half a
-## segment up the screen from its own ground. Asked of the roadblock and of the roadworks barrier,
-## the two rows that draw a capped band through `_draw_spread()`, each drawn with a recording
-## drawer handed in.
+## segment up the screen from its own ground. Asked of the roadblock, the row that draws a capped band
+## through `_draw_spread()`, drawn with a recording drawer handed in.
 func _test_a_spread_covers_the_ground_its_body_closes(t: TestRunner) -> void:
-	for id: String in ["roadblock", "construction"]:
+	for id: String in ["roadblock"]:
 		var def := Shipped.rows().by_id(id)
 		for vertical: bool in [false, true]:
 			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
-			var picture := EventPictures.roadblock_segment_texture(vertical) if id == "roadblock" \
-					else EventPictures.roadwork_segment_texture(vertical)
+			var picture := EventPictures.roadblock_segment_texture(vertical)
 			var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
 			var span := Rect2()
 			var first := true
@@ -685,8 +579,8 @@ func _test_the_robber_waits_comes_slowly_runs_and_reaches(t: TestRunner) -> void
 		last_walked = walks
 	t.check(instance.global_position.x > 30.0,
 			"walking at her through his notice (%.1fpx)" % instance.global_position.x)
-	t.check(steps.size() == ModelledFigure.FRAMES and other == 0,
-			"his slow walk shows all its pictures (%d) and nothing but it and his warning (%d frames)"
+	t.check(steps.size() > ModelledFigure.WALK_PICTURES >> 1 and other == 0,
+			"his slow walk goes through its pictures (%d) and nothing but it and his warning (%d frames)"
 			% [steps.size(), other])
 	t.check(changes <= 2, "and goes from one to the other once each way at most (%d times)" % changes)
 	_hold(instance, instance_where, her, STEP)
@@ -782,8 +676,7 @@ func _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t: Test
 	guard.free()
 	var hut := _drawn_at_the_origin(t, Shipped.rows().by_id("checkpoint_hut"),
 			WhereSheIs.nowhere())
-	var post := _drawn_at_the_origin(t, Shipped.rows().by_id("checkpoint_post"), WhereSheIs.nowhere())
-	for door: EventInstance in [hut, post]:
+	for door: EventInstance in [hut]:
 		t.check(await _stood_pictures(t, door) == ["illustrated/guard/stand_south"],
 				"%s: its guard stands with his hands down until a crossing warns her" % door.row_id())
 		door.raise_its_guards_hand(true)
@@ -1002,18 +895,7 @@ func _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t: TestRunner)
 	var deepest := 0.0
 	for sector in 8:
 		var heading := _heading_for_sector(sector)
-		var where := WhereSheIs.nowhere()
-		var instance := EventInstance.new()
-		instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
-				heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
-				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
-		instance.arrive_from_its_warning()
-		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
-		t.add_child(instance)
-		instance.set_process(false)
-		instance.set_physics_process(false)
-		where.tell(heading * 3000.0)
-		_hold(instance, where, heading * 3000.0, 0.5)
+		var instance := _running_along(t, def, heading)
 		var first := await _pack_drawn(t, instance, families)
 		var again := await _pack_drawn(t, instance, families)
 		five = five and first.size() == 5
@@ -1039,6 +921,91 @@ func _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t: TestRunner)
 	t.check(in_its_view, "each child drawn in the view of the pack's heading, on every heading")
 	t.check(inside_its_rect, "every child inside what the look says it puts on the screen")
 	t.check(held, "with no ground covered between two frames, the same pictures at the same places")
+
+## `def` set up at the origin, sent down a route along `heading`, drawn through a recording drawer and
+## walked half a second of it, warned and in the tree and stepped only by hand; the caller frees it.
+func _running_along(t: TestRunner, def: EventDef, heading: Vector2) -> EventInstance:
+	var where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
+			heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+			.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+	instance.arrive_from_its_warning()
+	instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+	t.add_child(instance)
+	instance.set_process(false)
+	instance.set_physics_process(false)
+	_hold(instance, where, heading * 3000.0, 0.5)
+	return instance
+
+## **The halo goes round every child of the pack** *(inbox #2737: "why is there only one kid with halo
+## btw?")*: lit, the rim draws on its own canvas the five children the event's canvas shows, each in the
+## same picture, place and mirroring, once for each offset of its ring (`EntityHalo.HALO_OFFSETS`), and
+## no shadow. Every child and its ring (`EntityHalo.HALO_MARGIN`) lie inside what the look says it puts
+## on the screen (`drawn_rect_now()`) and inside the row's footprint. The street chase's rim goes round
+## the robber alone, since the policeman costs her nothing.
+func _test_the_halo_goes_round_every_child_of_the_pack(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
+			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
+			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	var footprint := EventFootprints.footprint_of(def)
+	var every_child := true
+	var every_offset := true
+	var no_shadow := true
+	var inside_its_rect := true
+	var inside_its_footprint := true
+	for sector in 8:
+		var instance := _running_along(t, def, _heading_for_sector(sector))
+		var shown := await _pack_drawn(t, instance, families)
+		var traced := await _traced_by_the_rim(t, instance)
+		every_offset = every_offset and traced.size() == shown.size() * EntityHalo.HALO_OFFSETS
+		no_shadow = no_shadow and not DrawnEvent.drawer_of(instance).shaded().has(instance.rim())
+		var rect := _drawn_rect_of(instance)
+		var fake := FakeEvent.answering_as(instance)
+		var bob := Vector2(0.0, fake.look_for(instance.row()).current_bob())
+		fake.free()
+		for child: Dictionary in shown:
+			every_child = every_child and shown.size() == 5 and traced.filter(func(entry: Dictionary) -> bool:
+					return entry["picture"] == child["picture"] and entry["mirrored"] == child["mirrored"] \
+					and (entry["foot"] as Vector2).is_equal_approx(child["foot"])).size() \
+					== EntityHalo.HALO_OFFSETS
+			var ring: Rect2 = child["rect"]
+			ring = ring.grow(EntityHalo.HALO_MARGIN)
+			ring.position += bob
+			inside_its_rect = inside_its_rect and rect.encloses(ring)
+			inside_its_footprint = inside_its_footprint and footprint.encloses(ring)
+		instance.free()
+	t.check(every_child and every_offset,
+			"on every heading the rim traces all five children the event shows, where it shows them, "
+			+ "and nothing else")
+	t.check(no_shadow, "and no shadow of theirs")
+	t.check(inside_its_rect, "every child's rim inside what the look says it puts on the screen")
+	t.check(inside_its_footprint, "every child's rim inside the row's footprint")
+	var chase := _running_along(t, Shipped.rows().by_id("street_chase"), Vector2.RIGHT)
+	var pictures := (await _traced_by_the_rim(t, chase)).map(func(entry: Dictionary) -> String:
+			return entry["picture"])
+	var robber := _robber_in(ModelledFigure.Pose.FLEEING)
+	t.check(not pictures.is_empty() and pictures.all(func(picture: String) -> bool:
+			return picture in robber.values()), "the street chase's rim goes round the robber alone")
+	chase.free()
+
+## What the rim of `instance` draws on its own canvas the last time it is drawn: it lights the rim and
+## lets frames pass, since a rim draws once its alpha has risen above nothing.
+func _traced_by_the_rim(t: TestRunner, instance: EventInstance) -> Array[Dictionary]:
+	instance.source().rim().set_strength(EntityHalo.MAX_ALPHA, Palette.HALO_STRONG)
+	await DrawnEvent.frames(t)
+	var rim := instance.rim()
+	var laid: Array[Dictionary] = []
+	var last := -1
+	for entry in DrawnEvent.drawer_of(instance).draws:
+		if entry["canvas"] == rim and entry["kind"] == &"stand":
+			var frame: int = entry["frame"]
+			if frame > last:
+				last = frame
+				laid.clear()
+			laid.append(entry)
+	return laid
 
 ## The children `instance` lays on its own canvas in one drawn frame, in the order laid: each
 ## `{"picture", "foot", "rect"}` the recording drawer recorded of a picture of `families`, `foot` being the
@@ -1173,7 +1140,9 @@ func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: S
 		t.check(frames > 100 and furthest_move <= 3.0 * run,
 				"'%s' round %s, no %s moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
 				% [def.id(), turn, noun, furthest_move, 3.0 * run, frames])
-		t.check(furthest_back <= def.look().trails_behind() + 0.01,
+		# Less than the least step the trail keeps (`EventTrail.LEAST_STEP`) is the most it can be over: turned
+		# back on itself within a tick, the first may have moved under a step from the last place kept.
+		t.check(furthest_back <= def.look().trails_behind() + EventTrail.LEAST_STEP,
 				"and no %s is further from the first than the %.0fpx the row trails (%.1fpx at most)"
 				% [noun, def.look().trails_behind(), furthest_back])
 
@@ -1306,20 +1275,13 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 # `docs/evidence/svg-vehicles-2026-09-10/facings.csv`.
 
 ## Which catalogue row exercises each vehicle family's own heading source: `fire_truck` and
-## `military_convoy` are mobile and reach every sector in real play; `delivery_van`,
-## `ice_cream_van` and `night_raid` are parked along one of four sidewalks, and `reversing_lorry`
-## and `abduction` (while idling) never turn away from their own fixed siting — but `setup()`'s `face`
-## argument sets `_heading` and the starting `_view_sector` the same way regardless, so every sector
-## is reachable here for the purpose of pinning the table, whether or not the row would ever be
-## seen at it in play.
+## `military_convoy` are mobile and reach every sector in real play, and `abduction` (while idling)
+## never turns away from its own fixed siting, but `setup()`'s `face` argument sets `_heading` and the
+## starting `_view_sector` the same way regardless, so every sector is reachable here.
 const VEHICLE_DEF_ID := {
-	"delivery_van": "delivery_van",
 	"fire_engine": "fire_truck",
-	"ice_cream_van": "ice_cream_van",
-	"lorry": "reversing_lorry",
 	"unmarked_van": "abduction",
 	"army_truck": "military_convoy",
-	"riot_van": "night_raid",
 }
 
 ## Each vehicle family's own mirror per sector (0 E .. 7 NE), transcribed directly from
@@ -1327,15 +1289,10 @@ const VEHICLE_DEF_ID := {
 ## — so a mistake in `_draw_eight_view()`'s `side_faces_west` inversion cannot cancel a mistake
 ## here. Every family matches `EXPECTED_MIRRORED` exactly except at sectors 0 (E) and 4 (W), which
 ## invert for the five whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
-## `riot_van` among them.
 const VEHICLE_MIRROR_BY_SECTOR := {
-	"delivery_van": [true, false, false, true, false, true, false, false],
 	"fire_engine": [true, false, false, true, false, true, false, false],
 	"unmarked_van": [true, false, false, true, false, true, false, false],
 	"army_truck": [true, false, false, true, false, true, false, false],
-	"ice_cream_van": [false, false, false, true, true, true, false, false],
-	"lorry": [false, false, false, true, true, true, false, false],
-	"riot_van": [true, false, false, true, false, true, false, false],
 }
 
 ## The whole binding, per family and per sector: the view `EIGHT_VIEW_BY_SECTOR` names, and the
@@ -1365,38 +1322,17 @@ func _test_vehicle_views_match_facings_csv_per_sector(t: TestRunner) -> void:
 					% [name, sector, expected_mirror[sector], mirror])
 		instance.free()
 
-## A moving van and a repair van have one side picture each, authored with the cab at the left
-## (west), so the one headed east is drawn mirrored and the one headed west is not: the nose points
-## the way the lane beside it goes. A wreck has no heading to show and keeps its picture as drawn.
-## End on, on a street running up, the moving van headed down the screen is drawn from its front and
-## the one headed up from its ramp; the repair van has its rear picture alone.
-func _test_a_stationary_vans_nose_points_the_way_it_is_headed(t: TestRunner) -> void:
-	var map := EastWestStreet.new()
-	for at: Array in [["moving_van", Vector2.RIGHT, true], ["moving_van", Vector2.LEFT, false],
-			["repair_van", Vector2.RIGHT, true], ["repair_van", Vector2.LEFT, false],
-			["burnt_out_car", Vector2.RIGHT, false]]:
-		var id: String = at[0]
-		var heading: Vector2 = at[1]
-		# A wreck lies across its street, so its side is seen on the street running the other way.
-		var street: WorldMap = NorthSouthStreet.new() if id == "burnt_out_car" else map
-		var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(id), false,
-				null, street, DrawnEvent.AT, heading)
-		var mirrors: Array[bool] = []
-		for entry in DrawnEvent.shown(instance):
-			if entry.canvas == instance and entry.kind == &"stand":
-				mirrors.append(entry.mirrored)
-		t.check(not mirrors.is_empty() and not mirrors.has(not at[2]),
-				"%s headed %s is drawn %s (%s)"
-				% [id, heading, "mirrored" if at[2] else "as authored", mirrors])
-		instance.free()
-	for end_on: Array in [["moving_van", Vector2.DOWN, EventPictures.MOVING_VAN_FRONT],
-			["moving_van", Vector2.UP, EventPictures.MOVING_VAN_VERTICAL]]:
-		var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(end_on[0]),
-				false, null, NorthSouthStreet.new(), DrawnEvent.AT, end_on[1])
-		var stood := _stood_on_its_own_canvas(instance)
-		t.check(stood == [end_on[2]], "%s headed %s on a street running up is drawn as %s (%s)"
-				% [end_on[0], end_on[1], end_on[2], stood])
-		instance.free()
+## A wreck has no heading to show and keeps its picture as drawn. It lies across its street, so its side is seen on the
+## street running the other way.
+func _test_a_wreck_keeps_its_picture_as_drawn(t: TestRunner) -> void:
+	var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id("burnt_out_car"), false,
+			null, NorthSouthStreet.new(), DrawnEvent.AT, Vector2.RIGHT)
+	var mirrors: Array[bool] = []
+	for entry in DrawnEvent.shown(instance):
+		if entry.canvas == instance and entry.kind == &"stand":
+			mirrors.append(entry.mirrored)
+	t.check(not mirrors.is_empty() and not mirrors.has(true), "a wreck is drawn as authored (%s)" % [mirrors])
+	instance.free()
 
 ## `reversing_lorry` (`AGAINST_THE_BUILDING`) only ever faces due east or west —
 ## `RowGround._wants_this_side()` refuses any facing that is not purely horizontal — so its
@@ -1433,7 +1369,7 @@ func _test_vehicle_views_are_grounded_at_the_canvas_bottom(t: TestRunner) -> voi
 		var by_view: Dictionary = FAMILY_DICTS[name]
 		for view: String in ["front", "back", "front_diagonal", "back_diagonal"]:
 			var picture: String = by_view[view]
-			var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+			var image := BakedRegions.picture(page, StringName(picture))
 			var bounds := image.get_used_rect()
 			t.check(bounds.size.y > 0, "%s's %s view has some ink to measure" % [name, view])
 			var ground := bounds.end.y
@@ -1441,7 +1377,7 @@ func _test_vehicle_views_are_grounded_at_the_canvas_bottom(t: TestRunner) -> voi
 			# rides a bob above them, so the wheels picture is the ground contact being measured.
 			var wheels := StringName(picture + "_wheels")
 			if AtlasTable.baked().has_region(wheels):
-				var wheel_image := page.get_region(AtlasTable.baked().region_rect(wheels))
+				var wheel_image := BakedRegions.picture(page, wheels)
 				ground = maxi(ground, wheel_image.get_used_rect().end.y)
 			var gap := image.get_height() - ground
 			t.check(gap <= FOOTPRINT_TOLERANCE_PX,
@@ -1485,7 +1421,7 @@ func _test_the_food_cart_lies_along_its_kerb(t: TestRunner) -> void:
 ## off the baked events `page` as the vehicles' grounding is: where it meets the ground. 0 for a
 ## picture with no ink there.
 func _ground_ink_width(page: Image, picture: String) -> float:
-	var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+	var image := BakedRegions.picture(page, StringName(picture))
 	var used := image.get_used_rect()
 	var scale := float(image.get_width()) / EventPictures.native_size(picture).x
 	var left := image.get_width()
@@ -1531,88 +1467,9 @@ func _test_the_unmarked_vans_body_is_as_long_and_wide_as_its_picture(t: TestRunn
 
 ## How wide `picture`'s whole ink is, in the picture's own units, read off the baked events `page`.
 func _whole_ink_width(page: Image, picture: String) -> float:
-	var image := page.get_region(AtlasTable.baked().region_rect(StringName(picture)))
+	var image := BakedRegions.picture(page, StringName(picture))
 	return float(image.get_used_rect().size.x) / (float(image.get_width())
 			/ EventPictures.native_size(picture).x)
-
-## How many tiles along a street the repair van is stood on to see its crews.
-const REPAIR_VAN_TILES := 12
-
-## **A repair van is drawn as the crew the tile it stands on picks** *(minty-hedgehog 13:
-## "sewer/cable/electricity repair van")*: one row, three pictures (`LookSpec.in_variants()`), which
-## of them read off where it stands (`EventInstance.picture_variant()`), so the same site is the
-## same crew every time. Stood through a recording drawer along `REPAIR_VAN_TILES` tiles of an
-## east-west street and of a north-south one, each van is drawn in its crew's side picture on the
-## first and its end picture on the second, and all three crews are drawn along each. A van stood
-## again at the same place, as a plan streamed out and back in is, and one stood at another pixel
-## of the same tile, are drawn as the same crew. A row with one picture answers the first wherever
-## it stands. Each crew's pictures meet the ground inside twice the row's body, the disc it
-## obstructs as (`_ground_ink_width()`).
-func _test_a_repair_van_is_the_crew_its_tile_picks(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("repair_van")
-	var streets: Array[Array] = [
-			[EastWestStreet.new(), EventPictures.REPAIR_VAN_SIDES, Vector2.RIGHT, "an east-west"],
-			[NorthSouthStreet.new(), EventPictures.REPAIR_VAN_ENDS, Vector2.DOWN, "a north-south"]]
-	for street in streets:
-		var map: WorldMap = street[0]
-		var crews: Array[String] = street[1]
-		var along: Vector2 = street[2]
-		var vans: Array[EventInstance] = []
-		for i in REPAIR_VAN_TILES:
-			vans.append(DrawnEvent.build(t, def, false, null, map,
-					DrawnEvent.AT + along * Tuning.TILE_SIZE * float(i)))
-		await DrawnEvent.frames(t)
-		var drawn: Array[String] = []
-		for van in vans:
-			var stood := _stood_on_its_own_canvas(van)
-			var crew := van.picture_variant()
-			t.check(crew >= 0 and crew < crews.size() and stood == [crews[crew]],
-					"on %s street a repair van at %s is drawn as its crew %d (%s)"
-					% [street[3], van.position, crew, str(stood)])
-			if stood.size() == 1 and not drawn.has(stood[0]):
-				drawn.append(stood[0])
-			van.free()
-		t.check(drawn.size() == crews.size(),
-				"along %d tiles of %s street every crew is drawn (%s)"
-				% [REPAIR_VAN_TILES, street[3], str(drawn)])
-	var map := EastWestStreet.new()
-	var first: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
-	var once := _stood_on_its_own_canvas(first)
-	first.free()
-	var again: EventInstance = await DrawnEvent.stand(t, def, false, null, map)
-	var nearby: EventInstance = await DrawnEvent.stand(t, def, false, null, map,
-			DrawnEvent.AT + Vector2(5.0, 3.0))
-	t.check(once.size() == 1 and _stood_on_its_own_canvas(again) == once
-			and _stood_on_its_own_canvas(nearby) == once,
-			"a repair van stood again where it stood, and at another pixel of its tile, is drawn "
-			+ "as the same crew (%s, %s, %s)" % [str(once), str(_stood_on_its_own_canvas(again)),
-					str(_stood_on_its_own_canvas(nearby))])
-	again.free()
-	nearby.free()
-	var van_row := Shipped.rows().by_id("delivery_van")
-	for i in 4:
-		var plain := DrawnEvent.build(t, van_row, false, null, map,
-				DrawnEvent.AT + Vector2.RIGHT * Tuning.TILE_SIZE * float(i))
-		t.check(plain.picture_variant() == 0,
-				"a row with one picture is drawn in it wherever it stands (%d)" % plain.picture_variant())
-		plain.free()
-	var page := AtlasLibrary.new().page_image(EventPictures.ATLAS_GROUP)
-	t.check(page != null, "the baked events page reads back as an image")
-	if page == null:
-		return
-	for picture: String in EventPictures.REPAIR_VAN_SIDES + EventPictures.REPAIR_VAN_ENDS:
-		var width := _ground_ink_width(page, picture)
-		t.check(width > 0.0 and width <= def.obstructs_within() * 2.0,
-				"%s meets the ground across %.1fpx, inside twice its %.0fpx body"
-				% [picture, width, def.obstructs_within()])
-
-## The pictures `instance` stood on its own canvas the last time it was drawn, each once.
-func _stood_on_its_own_canvas(instance: EventInstance) -> Array[String]:
-	var stood: Array[String] = []
-	for entry in DrawnEvent.shown(instance):
-		if entry.canvas == instance and entry.kind == &"stand" and not stood.has(entry.picture):
-			stood.append(entry.picture)
-	return stood
 
 ## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
 ## asked for no shadow under it — the row's look says whether a shadow goes under its body
@@ -1626,100 +1483,6 @@ func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 	t.check(Shipped.rows().by_id("fallen_tree").look().casts_a_shadow(),
 			"fallen_tree, burst_water_main's same-geometry sibling, keeps the ordinary body shadow")
 
-## **The riot van and the moving van cast one oval per wheel pair, under a body of their own**
-## (minty-hedgehog 1): their ground shape is the scene round them (`EventVehicleLook.SCENE_SHAPED`,
-## the night raid's disc holding its officers, the moving van's band under its ramp), wider than the
-## van, so their shadow is laid under a body read off the picture they are drawn with. The riot van
-## at every sector, and the moving van side on and end on, cast two ovals together no wider than the
-## picture drawn for that view, where the night raid's scene is wider than the riot van.
-func _test_a_scene_shaped_van_casts_its_shadow_under_its_wheels(t: TestRunner) -> void:
-	var raid := Shipped.rows().by_id("night_raid")
-	var raid_side := EventPictures.native_size(EventPictures.RIOT_VAN_BY_VIEW["side"]).x
-	t.check(_outlines_bounds([raid.ground_shape().shadow_outline(Vector2.ZERO)]).size.x
-			> raid_side, "the night raid's scene is wider than the riot van's side picture")
-	for sector in range(8):
-		var instance := FakeEvent.new()
-		instance.heading = Vector2.from_angle(deg_to_rad(sector * 45.0))
-		instance.shape = raid.ground_shape()
-		var look := instance.look_for(raid)
-		var drawn := EventPictures.native_size(
-				EventPictures.RIOT_VAN_BY_VIEW[look.select_view(instance.heading)]).x
-		var outlines := look.shadow_outlines(Vector2.ZERO)
-		var width := _outlines_bounds(outlines).size.x
-		t.check(outlines.size() == 2 and width <= drawn,
-				"the riot van at sector %d casts two ovals no wider than its %.0fpx picture (%d, %.1fpx)"
-				% [sector, drawn, outlines.size(), width])
-		instance.free()
-	var moving := Shipped.rows().by_id("moving_van")
-	# Side on, end on headed up (its ramp toward her) and end on headed down (its front).
-	for stood: Array in [[true, Vector2.RIGHT, "side on"], [false, Vector2.UP, "end on, its ramp"],
-			[false, Vector2.DOWN, "end on, its front"]]:
-		var side_on: bool = stood[0]
-		var instance := FakeEvent.new()
-		instance.side_on = side_on
-		instance.heading = stood[1]
-		instance.solid_direction = Vector2.RIGHT if side_on else Vector2.DOWN
-		instance.shape = moving.ground_shape()
-		var look := instance.look_for(moving)
-		var picture := EventPictures.stationary_vehicle_texture(EventDef.Look.MOVING_VAN, side_on,
-				0, stood[1] == Vector2.DOWN)
-		var drawn := EventPictures.stationary_vehicle_extent(picture, side_on,
-				moving.body().drawn_width()).x
-		var outlines := look.shadow_outlines(Vector2.ZERO)
-		var width := _outlines_bounds(outlines).size.x
-		if not side_on:
-			_check_the_end_on_van_stands_on_its_tyres(t, outlines, picture)
-		t.check(outlines.size() == 2 and width <= drawn,
-				"the moving van %s casts two ovals no wider than its %.0fpx picture (%d, %.1fpx)"
-				% [stood[2], drawn, outlines.size(), width])
-		instance.free()
-
-## The moving van end on is stood on its picture's bottom row, `picture`'s height below its node, and
-## its nearer tyres end rows above it: the nearer oval's middle lies on the row its tyres' feet stand
-## on, read off the picture's own source, and not the bottom row below it (the ramp's foot from
-## behind). From behind the tyres are the dark rectangles; from the front they are the four dark
-## boxes of the first path, the lower pair the nearer.
-func _check_the_end_on_van_stands_on_its_tyres(t: TestRunner, outlines: Array[PackedVector2Array],
-		picture: String) -> void:
-	var source := FileAccess.get_file_as_string("res://art/%s.svg" % picture)
-	var tyre_feet: Array[float] = []
-	var tyre := RegEx.create_from_string(
-			"<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" height=\"([0-9.]+)\" fill=\"#221f28\"")
-	for found in tyre.search_all(source):
-		tyre_feet.append(float(found.get_string(1)) + float(found.get_string(2)))
-	if picture == EventPictures.MOVING_VAN_FRONT:
-		var boxes := RegEx.create_from_string("<path d=\"([^\"]*)\" fill=\"#26232a\"").search(source)
-		for corner in RegEx.create_from_string("L[0-9.]+ ([0-9.]+)").search_all(
-				boxes.get_string(1) if boxes else ""):
-			tyre_feet.append(float(corner.get_string(1)))
-	t.check(tyre_feet.size() >= 2, "the end-on moving van's source %s draws its tyres (%d)"
-			% [picture, tyre_feet.size()])
-	if tyre_feet.size() < 2:
-		return
-	var picture_height := EventPictures.native_size(picture).y
-	var tyre_line: float = float(tyre_feet.max()) - picture_height
-	var nearer := -INF
-	for outline in outlines:
-		nearer = maxf(nearer, _outlines_bounds([outline]).get_center().y)
-	t.check(absf(nearer - tyre_line) < 1.0,
-			"the end-on moving van's nearer oval lies on the line its tyres stand on (%.1f against %.1f; the ramp's foot is at 0)"
-			% [nearer, tyre_line])
-
-## The box round every point of `outlines`.
-func _outlines_bounds(outlines: Array[PackedVector2Array]) -> Rect2:
-	var bounds := Rect2()
-	var first := true
-	for outline in outlines:
-		for point in outline:
-			if first:
-				bounds = Rect2(point, Vector2.ZERO)
-				first = false
-			else:
-				bounds = bounds.expand(point)
-	return bounds
-
-# ------------------------------------------------------------ the wheels ---
-
 ## **Every drawn vehicle that moves rolls on a wheels picture of its own** (one rendered from a model
 ## is `tests/test_modelled_vehicle.gd`'s), one per view, baked on the
 ## `events` page on exactly its body's canvas — the one size `Sprites.draw_standing()` bottom-centres
@@ -1729,9 +1492,7 @@ func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> v
 	var looks := {
 		EventDef.Look.FIRE_ENGINE: EventPictures.FIRE_ENGINE_BY_VIEW,
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
-		EventDef.Look.RIOT_VAN: EventPictures.RIOT_VAN_BY_VIEW,
 		EventDef.Look.ARMY_TRUCK: EventPictures.ARMY_TRUCK_BY_VIEW,
-		EventDef.Look.LORRY: EventPictures.LORRY_BY_VIEW,
 	}
 	t.check(EventPictures.WHEELS_BY_LOOK.size() == looks.size(),
 			"the drawn moving vehicles and nothing else roll on wheels of their own (%d looks)"
@@ -1918,35 +1679,12 @@ func _test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t: Tes
 				and is_equal_approx(picture.rect(i - 1).end.y, picture.rect(i).end.y),
 				"child %d stands beside the one before, not over it, on the same ground line" % i)
 
-## **A thought about the cafe tables shows a table with its sitter**, seated as the street seats the sitter of a
-## frontage's first table: the side view, its feet `CAFE_SEAT_ALONG` of the table's length toward the chair and
-## `CAFE_SEAT_LIFT` up the screen from the table's, laid first so the table stands over the sitter. The
-## conversation is the noise and the table the obstacle; a bare table under the sound lines teaches that
-## furniture makes a noise (inbox #2066 in velvet-kestrel).
-func _test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t: TestRunner) -> void:
-	var picture := EventPictures.thought_picture_of(EventDef.Look.CAFE)
-	var sitter := StringName(str(EventPictures.CAFE_SITTER_BY_VIEW["side"]))
-	var table := StringName(EventPictures.CAFE_TABLE)
-	var parts: Array[StringName] = [sitter, table]
-	t.check(picture.names() == parts, "a thought about the cafe shows its sitter and then its table (%s)" % [picture.names()])
-	if picture.names().size() != 2:
-		return
-	var seat := picture.rect(0)
-	var at_the_table := picture.rect(1)
-	t.check(seat.size == EventPictures.native_size(String(sitter))
-			and at_the_table.size == EventPictures.native_size(String(table)), "each at its own size")
-	var from_the_table := Vector2(seat.get_center().x, seat.end.y) - Vector2(at_the_table.get_center().x, at_the_table.end.y)
-	t.check(from_the_table.is_equal_approx(Vector2(-at_the_table.size.x * EventPictures.CAFE_SEAT_ALONG,
-			-EventPictures.CAFE_SEAT_LIFT)), "the sitter's feet stand where the street seats a sitter from its table's (%s)"
-			% [from_the_table])
-	t.check(seat.intersects(at_the_table), "so the sitter sits behind the table, not beside it")
-
-## **Every other look is thought of as its badge shows it**: the dog walker, the schoolchildren and the cafe
-## tables are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
+## **Every other look is thought of as its badge shows it**: the dog walker and the schoolchildren
+## are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
 ## about it the picture the street shows small, wheels included, over one canvas.
 func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -> void:
 	var laid_otherwise: Array[EventDef.Look] = [EventDef.Look.NONE, EventDef.Look.DOG_WALKER,
-			EventDef.Look.SCHOOLCHILDREN, EventDef.Look.CAFE]
+			EventDef.Look.SCHOOLCHILDREN]
 	var looks := {}
 	for def in CatalogueRows.every():
 		if not laid_otherwise.has(def.picture()):
@@ -1961,7 +1699,7 @@ func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -
 				"'%s' is thought of as its badge shows it" % looks[look])
 
 ## **A live event is thought of as its row's thought picture** (`EventInstance.thought_picture()`): the dog
-## walker's is its dog, a reversing lorry's keeps its wheels, and an instance with no row has none and no thought.
+## walker's is its dog, a fire truck's keeps its wheels, and an instance with no row has none and no thought.
 func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner) -> void:
 	var walker := EventInstance.new()
 	walker.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO)
@@ -1969,11 +1707,11 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 	t.check(walker.thought_picture().names() == dog, "a live dog walker is thought of as the dog")
 	t.check(walker.thought_picture().names() != walker.silhouette(), "which is not the picture of his badge")
 	walker.free()
-	var lorry := EventInstance.new()
-	lorry.setup(Shipped.rows().by_id("reversing_lorry"), Vector2.ZERO)
-	t.check(lorry.thought_picture().names().size() == 2 and lorry.thought_picture().names() == lorry.silhouette(),
-			"a live reversing lorry is thought of with its wheels, as its badge shows it")
-	lorry.free()
+	var engine := EventInstance.new()
+	engine.setup(Shipped.rows().by_id("fire_truck"), Vector2.ZERO)
+	t.check(engine.thought_picture().names().size() == 2 and engine.thought_picture().names() == engine.silhouette(),
+			"a live fire truck is thought of with its wheels, as its badge shows it")
+	engine.free()
 	var bare := EventInstance.new()
 	t.check(bare.thought_picture().is_empty(), "an instance with no row has no thought picture")
 	t.check(not bare.has_a_thought(), "and no thought")
@@ -1981,16 +1719,15 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 
 ## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
 ## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet
-## it, and the cap is the half that used to break it — centred at `±half`, `barrier_end.svg` (6px
-## wide) hung 3px past each end of a `construction` barrier's 72px obstruction. A `construction`
-## barrier is drawn broadside and end-on with a recording drawer handed in, and the end posts it
+## it, and the cap is the half that is easy to break: centred at `±half`, a post hangs half its width past each
+## end of the barrier's obstruction. A `roadblock` is drawn broadside and end-on with a recording drawer handed in, and the end posts it
 ## stands are read off what it was told to draw: where each post's feet are, against the real
 ## asset size and the real `obstructs_within()`, and in which order each slice draws its post and
 ## its segment.
 func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("construction")
+	var def := Shipped.rows().by_id("roadblock")
 	var half := maxf(11.0, def.obstructs_within())
-	var cap_size := EventPictures.native_size(EventPictures.BARRIER_END)
+	var cap_size := EventPictures.native_size(EventPictures.ROADBLOCK_END)
 	t.check(cap_size.y > cap_size.x * 2.0,
 			"the post is an upright picture (%s), so its height and width are different questions"
 			% cap_size)
@@ -1999,17 +1736,19 @@ func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
 		var along := Vector2.DOWN if vertical else Vector2.RIGHT
 		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
 		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var segment := EventPictures.roadwork_segment_texture(vertical)
+		var segment := EventPictures.roadblock_segment_texture(vertical)
 		# Each slice's draws in its own order, the slices far end first.
 		var slices: Array = []
 		for canvas in drawer.canvases():
-			slices.append(drawer.shown_on(canvas))
+			# The guards posted at it are drawn on nodes of their own, which hold no segment.
+			if not _entry_of(drawer.shown_on(canvas), segment).is_empty():
+				slices.append(drawer.shown_on(canvas))
 		slices.sort_custom(func(a: Array, b: Array) -> bool:
 			return _along_of(a, segment, instance, along) < _along_of(b, segment, instance, along))
 		var posts: Array[float] = []
 		for drawn: Array in slices:
 			for entry: Dictionary in drawn:
-				if entry.picture == EventPictures.BARRIER_END:
+				if entry.picture == EventPictures.ROADBLOCK_END:
 					posts.append(RecordingEventDrawer.foot_about(entry, instance).dot(along))
 		posts.sort()
 		t.check(posts.size() == 2 and is_equal_approx(posts[0] - cap_size.x * 0.5, -half)
@@ -2070,7 +1809,7 @@ static func _posts_drawn(drawn: Array, segment: String, behind: bool,
 	for entry: Dictionary in drawn:
 		if entry.picture == segment:
 			segment_seen = true
-		elif entry.picture == EventPictures.BARRIER_END and segment_seen != behind:
+		elif entry.picture == EventPictures.ROADBLOCK_END and segment_seen != behind:
 			feet.append(RecordingEventDrawer.foot_about(entry, instance))
 	return feet
 
@@ -2125,6 +1864,8 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var name := "the %s holding a walker in %s" % [who, coat.to_html(false)]
 			t.check(man.is_holding_someone() and man.held_coat() == coat,
 					"%s holds them, in the coat they wore" % name)
+			# Drawn where his last tick put him: between two ticks is `tests/test_event_strides.gd`'s.
+			man.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 			t.add_child(man)
 			man.queue_redraw()
 			await t.get_tree().process_frame
@@ -2175,7 +1916,8 @@ func _test_the_man_who_holds_a_passer_by_is_drawn_gripping_them(t: TestRunner) -
 			var row := HoldingMan.row_on(int(entry[0]))
 			var walker_from_him := (HoldingMan.walker_at(row) - man.global_position).round()
 			t.check(body["foot"] == walker_from_him and trim["foot"] == body["foot"]
-					and hand["foot"] == figure.foot(),
+					and hand["foot"] == figure.off_his_ground(ModelledFigure.Pose.HOLDING, facing,
+							man.path_travelled()) + figure.foot(),
 					"%s: on the frame he takes hold they stand where the walker stood (%s)" % [name, walker_from_him])
 			var over: bool = bodies[0] > hands[0]
 			t.check(trims[0] == bodies[0] + 1 and over == ((body["foot"] as Vector2).y > 0.0),

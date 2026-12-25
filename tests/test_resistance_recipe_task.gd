@@ -21,9 +21,9 @@ const ResistanceReads := preload("res://tests/resistance_reads.gd")
 ## The context city every task scene is built on, so a mark here is a mark there.
 const CONTEXT := 1917501
 ## An alley mouth of that city, the mark most task scenes start at.
-const MOUTH := Vector2i(115, 79)
+const MOUTH := Vector2i(115, 89)
 ## The tile one step into that alley from the mouth, where its mark stands.
-const MARK := Vector2i(115, 78)
+const MARK := Vector2i(115, 88)
 ## The seed a recipe boot starts its run on.
 const RECIPE_SEED := 11
 
@@ -240,10 +240,10 @@ func _test_a_neighbor_start_the_day_could_not_draw_is_refused(t: TestRunner) -> 
 	var director := stand.director
 	var own_run := stand.run
 	var map := stand.map
-	var mark := map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 166)))
+	var mark := map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 186)))
 	# A sidewalk a block from her door: a few tiles of walk from home, nowhere near the band of
 	# about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` of walk the day draws a start from.
-	var near_home := Vector2i(75, 96)
+	var near_home := Vector2i(75, 108)
 	t.check(map.tile_at(near_home) == GameEnums.TileType.SIDEWALK, "the probe stands on a sidewalk")
 	var errors := director.start_recipe_task(10, own_run.calendar().day_rng(10, "resistance"), 300.0, mark,
 			map.tile_to_world(near_home))

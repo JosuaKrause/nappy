@@ -33,8 +33,17 @@ extends RefCounted
 ##   --seed          1
 ##   --day           1
 ##   --day-length    1
+##   --daylight      1
 ##   --meters        2
 ##   --chargers      2
+##   --block         1
+##   --tile          1
+##   --streets-up    1
+##   --streets-across 1
+##   --house-rows    1
+##   --archways      1
+##   --roof-reach    1
+##   --up-the-screen 2
 ##   --step-rate     2
 ##   --spawn         1
 ##   --follow        1
@@ -71,6 +80,7 @@ extends RefCounted
 ##   --tap           2
 ##   --touch         0
 ##   --steady-camera 0
+##   --lead-grows    1?
 ##   --web           0
 ##   --title         0
 ##   --no-title      0
@@ -89,6 +99,24 @@ extends RefCounted
 ##   --recipe-manifest 1
 ##   --recipe-draft  1
 ## END_DEV_FLAG_TABLE
+##
+## **What the value of a setting may be** (`_settings()`): after the flag the form of each value, its numbers' least and
+## most with the letter or comma that parts them, and then what it is, in words. `tools/lib_dev_flags.sh` refuses a
+## value of another form before Godot starts and prints the words in `--help`. The numbers are the ones the game
+## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`, `lead_growth()`), and a number the flag takes only if one
+## is there (`?` above) has its form after a slash, which `tests/test_run_config.gd` holds these lines to.
+##
+## DEV_FLAG_VALUES
+##   --block 10..14x10..14 a block in tiles, wide x deep, each way 10 to 14: 10x13
+##   --tile 28..48x28..48 a tile inside a block in px, wide x high, each way an even number, 28 to 48: 32x32
+##   --streets-up 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running up the screen, in px: 80,128
+##   --streets-across 64..96,64..208 a sidewalk (64 to 96) and the road (64 to 208) of a street running across the screen, in px: 72,96
+##   --house-rows 2..6 the fewest rows of tiles a building is deep: 2, 4 or 6
+##   --archways 1..2 the ways into a courtyard: 1 or 2
+##   --roof-reach 0..32 how far a roof is drawn over the sidewalk behind its building, in px, 0 to 32: 16
+##   --up-the-screen 0.4..1 how fast she goes and how far reaches go up and down the screen beside sideways, each from 0.4 to 1: 0.643 1
+##   --lead-grows 0..125/0..45 how much further the camera leads her the longer she goes one way, in whole px across the screen, 0 to 125, and down it if a second number is given, 0 to 45: 110 45
+## END_DEV_FLAG_VALUES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
 ## that supply the input themselves. A run Godot's own movie writer records (`--write-movie`, which
@@ -191,7 +219,7 @@ static func _readout_from_query(query: String) -> bool:
 
 ## The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
 ## (`day_override()`, `invincible()`, `layers_override()`, `controls_word()`, `start_escape()`,
-## `meters_override()`, `charger_timing_override()`, `step_rate()`, `day_length_override()`, `ending_override()`,
+## `meters_override()`, `charger_timing_override()`, `settings_asked()`, `step_rate()`, `day_length_override()`, `ending_override()`,
 ## `blackout_requested()`, `escape_bag()`, `building_flash_gap()`, `ground_mode()`,
 ## `frame_record_requested()`, `polygon_shadows_requested()`, and `WebDisplay`'s `?dpr=`)
 ## — never the input-driving or picture-taking half, and no file but the frame record's, which
@@ -206,8 +234,9 @@ func live_debug_requested() -> bool:
 static func _live_debug_requested(is_debug: bool, readout: bool) -> bool:
 	return is_debug or readout
 
-## The query parameter names `live_debug_requested()`'s bundle answers to. `GameSave._uses_save()`
-## reads `web_debug_flag_used()` against this list, so a release page's visitor who typed one of
+## The query parameter names `live_debug_requested()`'s bundle answers to, but for the settings a run is started on,
+## whose names are `_settings()`' alone (`_is_a_live_debug_name()`). `GameSave._uses_save()`
+## reads `web_debug_flag_used()` against both, so a release page's visitor who typed one of
 ## these never touches the save a real player's page shares, as against `?debug=1` alone, which
 ## opens the bundle without using any of it.
 const _LIVE_DEBUG_QUERY_KEYS := [
@@ -215,6 +244,17 @@ const _LIVE_DEBUG_QUERY_KEYS := [
 	"ending", "blackout", "escapebag", "buildingflashgap", "groundmode", "framerecord",
 	"polygonshadows", "steprate",
 ]
+
+## **The settings a run may be started on in place of the game's own**, by name: the flag's own without its dashes and the
+## page's parameter. The one list of them, put together from the objects that hold them: the command line and the page
+## are read by it (`settings_asked()`), and the player's save is kept from a page that names one by it.
+static func _settings() -> Array:
+	return CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys()
+
+## Whether `name` is a parameter of the bundle. A setting is asked of the list the page is read by, so none can be read
+## off a page that still plays the player's save.
+static func _is_a_live_debug_name(name: String) -> bool:
+	return name in _LIVE_DEBUG_QUERY_KEYS or name in _settings()
 
 ## Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is
 ## open, as against merely being allowed to. `false` on a release page nobody asked `?debug=1` of,
@@ -227,7 +267,7 @@ func web_debug_flag_used() -> bool:
 static func _web_debug_flag_used_in_query(query: String) -> bool:
 	for parameter in query.trim_prefix("?").split("&"):
 		var pair := parameter.split("=", true, 1)
-		if pair.size() >= 1 and pair[0] in _LIVE_DEBUG_QUERY_KEYS:
+		if pair.size() >= 1 and _is_a_live_debug_name(pair[0]):
 			return true
 	return false
 
@@ -462,6 +502,29 @@ static func _parse_charger_timing(warning: String, reach: String) -> Vector2:
 			% [ChargerTiming.LEAST_REACH, ChargerTiming.MOST_REACH])
 	return Vector2(-1.0, -1.0)
 
+## **The settings the run was asked to start on** (`_settings()`), each one's name to the words it was given, from
+## `--block 10x13` or, in the open bundle, from `?block=10x13`; two words (`--up-the-screen 0.643 1`) are joined by a
+## comma, as the page writes them. What the words mean and whether they are refused are for the object that holds the
+## setting (`CitySizes.read()`, `GroundRule.read()`).
+func settings_asked() -> Dictionary:
+	var asked := {}
+	var args := active_args()
+	for setting: String in _settings():
+		var at := args.find("--" + setting)
+		if at != -1:
+			var given := PackedStringArray()
+			for word in args.slice(at + 1):
+				if word.begins_with("--"):
+					break
+				given.append(word)
+			asked[setting] = ",".join(given)
+		elif live_debug_requested():
+			for parameter in _query.trim_prefix("?").split("&"):
+				var pair := parameter.split("=", true, 1)
+				if pair.size() == 2 and pair[0] == setting:
+					asked[setting] = pair[1].uri_decode()
+	return asked
+
 ## `--step-rate <sideways> <up-and-down>` (or `?steprate=sideways,up-and-down` in the open bundle): how many
 ## times as quickly the parent steps as their own legs ask, walking with the stroller, going sideways and
 ## going up and down the screen (`PushingFigure.step_at()`), so other rates can be played without a rebuild
@@ -589,6 +652,33 @@ static func _parse_building_flash_gap(raw: String) -> float:
 			+ "ignoring the flag") % raw)
 	return 0.0
 
+## `--lead-grows ACROSS [DOWN]`: how much further the camera leads her once she has kept going one way, in px,
+## across the screen and down it (up it the lead keeps its share of the reach down). The game's own reach
+## where the flag is not given, and its own reach down where only ACROSS is; `--lead-grows 0` leaves the
+## growing lead out. Neither may be longer than the longest that keeps things from appearing in her view.
+func lead_growth() -> Vector2:
+	var games := Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN)
+	var words := active_args()
+	var index := words.find("--lead-grows")
+	if index == -1 or index + 1 >= words.size():
+		return games
+	var across := words[index + 1]
+	if not _is_a_reach(across, Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST):
+		push_warning("--lead-grows: '%s' is not a number of px from 0 to %d, ignoring the flag" % [across,
+				roundi(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST)])
+		return games
+	if index + 2 >= words.size() or not words[index + 2].is_valid_float():
+		return Vector2(float(across), games.y) if float(across) > 0.0 else Vector2.ZERO
+	var down := words[index + 2]
+	if not _is_a_reach(down, Tuning.CAMERA_LEAD_GROWS_DOWN):
+		push_warning("--lead-grows: '%s' down is not a number of px from 0 to %d, ignoring the flag" % [down,
+				roundi(Tuning.CAMERA_LEAD_GROWS_DOWN)])
+		return games
+	return Vector2(float(across), float(down))
+
+static func _is_a_reach(word: String, most: float) -> bool:
+	return word.is_valid_float() and float(word) >= 0.0 and float(word) <= most
+
 ## `--ground-mode 1|2|3` (or `?groundmode=` in the open bundle): how a needed nearby ground region
 ## is scheduled, as `SceneryGround.Mode` numbers it — `1` every needed region whole in its frame
 ## under the soft budget, `2` (the default) at most one whole region a frame, `3` one region spread
@@ -670,6 +760,20 @@ func day_length_override() -> float:
 		if from_query > 0.0:
 			return from_query
 	return -1.0
+
+## `--daylight SHARE` starts a day with that share of its light and of its clock left, `1` at dawn and `0.05` near dusk, so
+## that dusk can be looked at at once, with `--invincible` for as long as one likes. `1.0` is "not given"; a value that is no
+## number over 0 and up to 1 is refused with a warning and read as that.
+func daylight() -> float:
+	var args := active_args()
+	var index := args.find("--daylight")
+	if index == -1 or index + 1 >= args.size():
+		return 1.0
+	var share := args[index + 1]
+	if share.is_valid_float() and float(share) > 0.0 and float(share) <= 1.0:
+		return float(share)
+	push_warning("--daylight: '%s' is not over 0 and up to 1, ignoring" % share)
+	return 1.0
 
 ## The bare parsing of `?daylength=`: anything that is not a positive number refuses the whole value
 ## with `push_warning`.

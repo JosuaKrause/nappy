@@ -1,23 +1,48 @@
 {
-  "version": 1, "name": "A wrong path, a turn, and the other sidewalk", "seed": 11,
-  "extent": {"scope": "full"}, "city": {"context_seed": 1917501},
-  "anchors": {"start": {"world": [2667.5, 2426]}, "blower": {"tile": [80, 68]}},
-  "setup": {"tutorial_complete": true, "day": 1, "parent": "mother", "player": {"at": "start", "facing": "east"},
-    "background": {"crowd": true, "uniform_walkers": true, "walker_multiplier": 2},
-    "seals": [{"segment": [5, 4, 0], "candidate": "cafe_pair"}],
-    "roof_fixtures": [{"lot": [75, 54, 10, 10], "fixtures": [
-      {"cell": [1, 3], "kind": "water_tank"}, {"cell": [6, 3], "kind": "water_tank"},
-      {"cell": [4, 1], "kind": "vent"}]}],
-    "events": [{"name": "obstacle", "row": "leaf_blower", "at": "blower", "age": 1.8}]},
-  "playback": {"settled_camera": true, "walk": "2.86e2.61w1.78n2.41e", "smooth": true, "duration": 9.66, "capture_at": 8.21,
-    "observations": [{"tick": 29, "subject": "player", "condition": "moving"},
-      {"tick": 46, "subject": "player", "condition": "moving"},
-      {"tick": 86, "subject": "player", "condition": "moving"},
-      {"tick": 86, "subject": "player", "condition": "near", "at": [2931, 2426], "distance": 35},
-      {"tick": 89, "subject": "obstacle", "condition": "visible"},
-      {"tick": 114, "subject": "player", "condition": "moving"},
-      {"tick": 143, "subject": "player", "condition": "near", "at": [2752, 2426], "distance": 45},
-      {"tick": 180, "subject": "player", "condition": "moving"},
-      {"tick": 237, "subject": "player", "condition": "moving"},
-      {"tick": 288, "subject": "player", "condition": "near", "at": [2909, 2262.5], "distance": 35}]}
+  "version": 1,
+  "name": "A wrong path, a turn, and the other sidewalk",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {
+    "context_seed": 1917501,
+    "dead_ends": [
+      {"segment":[5,9,0],"end":"b"},{"segment":[3,4,0],"end":"a"},{"segment":[5,9,1],"end":"a"},{"segment":[0,6,0],"end":"b"},
+      {"segment":[0,5,1],"end":"b"},{"segment":[5,7,1],"end":"b"},{"segment":[11,1,1],"end":"b"},{"segment":[9,9,0],"end":"a"}
+    ]
+  },
+  "anchors": {"start":{"world":[2667.5,3306]},"blower":{"tile":[80,94]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "mother",
+    "player": {"at":"start","facing":"east"},
+    "background": {"crowd":true,"uniform_walkers":true,"walker_multiplier":2},
+    "seals": [{"segment":[5,5,0],"candidate":"cafe_pair"}],
+    "roof_fixtures": [
+      {
+        "lot": [75,78,10,12],
+        "fixtures": [{"cell":[1,3],"kind":"water_tank"},{"cell":[6,3],"kind":"water_tank"},{"cell":[4,1],"kind":"vent"}]
+      }
+    ],
+    "events": [{"name":"obstacle","row":"leaf_blower","at":"blower","age":1.8}]
+  },
+  "playback": {
+    "settled_camera": true,
+    "walk": "2.12e1.93w1.32n1.79e",
+    "smooth": true,
+    "duration": 7.16,
+    "capture_at": 6.08,
+    "observations": [
+      {"tick":21,"subject":"player","condition":"moving"},
+      {"tick":34,"subject":"player","condition":"moving"},
+      {"tick":64,"subject":"player","condition":"moving"},
+      {"tick":64,"subject":"player","condition":"near","at":[2931,3306],"distance":35},
+      {"tick":66,"subject":"obstacle","condition":"visible"},
+      {"tick":84,"subject":"player","condition":"moving"},
+      {"tick":106,"subject":"player","condition":"near","at":[2752,3306],"distance":45},
+      {"tick":133,"subject":"player","condition":"moving"},
+      {"tick":176,"subject":"player","condition":"moving"},
+      {"tick":214,"subject":"player","condition":"near","at":[2909,3142.5],"distance":35}
+    ]
+  }
 }

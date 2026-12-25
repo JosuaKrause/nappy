@@ -71,10 +71,10 @@ on, and verifying escape with the actual Baby meter.
   first flight, and she has to run to the door (inbox #764 in minty-lemur).
 - **The checkpoint guard is the one pursuer exempt from the stand-off, by the player's choice**
   (inbox #764 in minty-lemur, inbox #788 in minty-lemur). His warning comes before he exists — from the frame she crosses a
-  door's line, the hut's guard across the road (or the post's; the nearer hut's where the far one's
+  door's line, the hut's guard across the road (the nearer hut's where the far one's
   hand would not be all in sight) raises his hand for every
   charger's warning (`ChargerTiming.warning()`); back across first, it is called off — and once it has run with her
-  still across he charges from that hut or post, inside his own stand-off
+  still across he charges from that hut, inside his own stand-off
   (`PursuitSpec.Start.CHARGES_AT_ONCE`: no notice of his own, telegraph 0). So his charge is not met at the
   stand-off: the answer is the warning — go back, or go on running — which
   `tests/test_checkpoints.gd` walks. **No other row may start `CHARGES_AT_ONCE` without the player's

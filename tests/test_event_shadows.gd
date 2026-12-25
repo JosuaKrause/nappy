@@ -36,6 +36,9 @@ func run(t: TestRunner) -> void:
 func _atlas() -> AtlasLibrary:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	# A vehicle's shadow is on its own page (`VehicleKit`), and the cases stand every row the catalogue has.
+	for page in EventPictures.VEHICLE_PAGES + ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY):
+		atlas.acquire(page)
 	return atlas
 
 func _shadow_of(instance: EventInstance) -> RecordingGroundShadow:
@@ -188,12 +191,12 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.release(&"events")
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
-## `RoadblockLook.PostedGuard`): the slices of a barrier, a café, a protest and a roadblock fill the ground
+## `RoadblockLook.PostedGuard`): the slices of a barrier, a protest and a roadblock fill the ground
 ## under them, and each of the two guards posted at a roadblock casts the long one rendered of him to the
 ## shadow node of his own node, on the shadows' layer.
 func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
 	var atlas := _atlas()
-	for id: String in ["barricade", "cafe_tables", "protest", "roadblock"]:
+	for id: String in ["barricade", "protest", "roadblock"]:
 		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
 		var under_slices := 0
 		var under_guards := 0
@@ -242,17 +245,21 @@ func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
 	atlas.release(&"events")
 
 ## **A checkpoint's guard casts the long shadow rendered of him from his own feet**, beside the hut, whose
-## own oval stays under it; an alley's door has him alone, and he casts his from its middle.
+## own oval stays under it.
 func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> void:
 	var atlas := _atlas()
-	for id: String in ["checkpoint_hut", "checkpoint_post"]:
+	for id: String in ["checkpoint_hut"]:
 		var door := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
 		var shadow := _shadow_of(door)
 		var feet := door.its_guards_feet() - door.global_position
-		var his := ModelledFigure.guard().shadow_box()
+		var his := RecordingGroundShadow.new(atlas)
+		his.begin_cast()
+		ModelledFigure.guard().cast_on(his, ModelledFigure.Pose.STANDING, 2, 0.0, feet)
+		his.end_cast()
 		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_stand_south"
-				and shadow.pictures() == 1 and shadow.picture_box() == Rect2(his.position + feet, his.size),
+				and shadow.pictures() == 1 and shadow.picture_box() == his.picture_box(),
 				"'%s': the guard's long shadow starts at his feet (%s)" % [id, feet])
+		his.free()
 		t.check(shadow != null and EventFootprints.footprint_of(door.row()).encloses(shadow.picture_box()),
 				"'%s': and all of it is in what the row can put on the screen" % id)
 		t.check(shadow != null and shadow.shown().size() == (1 if id == "checkpoint_hut" else 0),

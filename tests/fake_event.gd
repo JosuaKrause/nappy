@@ -46,6 +46,8 @@ var line_to_her := Vector2.ZERO
 var lived := 0.0
 var ticked := 0.0
 var travelled := 0.0
+## What the last tick covered of it (`covered_in_the_last_tick()`).
+var last_covered := 0.0
 ## The stride (`gait_phase()`, `gait_is_moving()`) and its own offset into an idle animation
 ## (`idle_offset()`).
 var stride := 0.0
@@ -59,6 +61,8 @@ var approaching_at := 0.0
 ## Whether it moves along a route of its own (`moves()`) and whether it drives (`drives()`).
 var travels := false
 var is_a_car := false
+## Whether it is a car on a call (`is_on_a_call()`).
+var on_a_call := false
 ## What its row says of its field: its peak (`peak()`), how long one beat of its pulse lasts
 ## (`pulses_every()`), how long its telegraph lasts (`telegraphs_for()`), how far its core
 ## reaches (`core_within()`) and the rate it emits now (`current_intensity()`).
@@ -76,7 +80,7 @@ var core_asked: Array[Vector2] = []
 ## `loudest_reach` of its body and zero beyond, or, with `loudest_falls_off`, the rate times `1 - (d / reach)^2`
 ## at a distance `d` from its body, as a row's field does; whether it is solid now
 ## (`is_solid()`) and the id of its row (`row_id()`).
-## Whether it is a checkpoint's hut or post she may walk through (`inspects_her()`) and its boom
+## Whether it is a checkpoint's hut she may walk through (`inspects_her()`) and its boom
 ## (`is_a_boom()`).
 var inspecting := false
 var boom := false
@@ -88,23 +92,26 @@ var row_name := ""
 ## The thought its row declares about a thing seen (`thought()`): a thing to avoid with every answer
 ## declared, unless a test says otherwise, and the pictures its badge (`silhouette()`) and a thought about it
 ## (`thought_picture()`, `thought_drawn`) show.
-var thought_spec := ThoughtSpec.to_avoid().crossed_for().fine_across()
+var thought_spec := ThoughtSpec.to_avoid().crossed_for()
 var badge_names: Array[StringName] = []
 var thought_drawn := ThoughtPicture.new()
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
 var solid_extent := 0.0
+## The box its body keeps her off (`solid_box()`), no area for one `solid_reach()` says whole.
+var solid_ground := Rect2()
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
 ## box its drawing fills (`drawn_box()`) with the one its row occupies (`footprint()`).
 var shape: GroundShape = null
+## The ground a car that drives covers at every heading (`vehicle_ground()`), null for every other row.
+var car_ground: VehicleFootprint = null
 var box := Rect2()
 var footprint_box := Rect2()
 ## The axis its solid body lies along (`solid_axis()`), the axis its spread runs along
-## (`spread_axis()`), the point an offset along that spread is (`spread_at()`, the origin for an
-## offset not set) and whether a stopped vehicle shows its side (`stands_side_on()`).
+## (`spread_axis()`) and the point an offset along that spread is (`spread_at()`, the origin for an
+## offset not set).
 var solid_direction := Vector2.RIGHT
 var spread_direction := Vector2.RIGHT
 var spread_points: Dictionary[float, Vector2] = {}
-var side_on := false
 ## Which of its look's pictures it is drawn in (`picture_variant()`): the first until set.
 var variant := 0
 ## Whether its guard has his hand raised (`is_its_guard_warning()`), is inside
@@ -172,6 +179,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.lived = instance.age()
 	fake.ticked = instance.clock()
 	fake.travelled = instance.path_travelled()
+	fake.last_covered = instance.covered_in_the_last_tick()
 	fake.stride = instance.gait_phase()
 	fake.striding = instance.gait_is_moving()
 	fake.idle_start = instance.idle_offset()
@@ -180,6 +188,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.approaching_at = instance.approach_speed()
 	fake.travels = instance.moves()
 	fake.is_a_car = instance.drives()
+	fake.on_a_call = instance.is_on_a_call()
 	fake.field_peak = instance.peak()
 	fake.pulse_length = instance.pulses_every()
 	fake.telegraph_length = instance.telegraphs_for()
@@ -189,13 +198,14 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.travelling_at = instance.travel_velocity()
 	fake.guard_lost = instance.has_lost_its_guard()
 	fake.solid_extent = instance.solid_reach()
+	fake.solid_ground = instance.solid_box()
 	fake.emitting = instance.current_intensity()
 	fake.shape = instance.ground_shape()
+	fake.car_ground = instance.vehicle_ground()
 	fake.box = instance.drawn_box()
 	fake.footprint_box = instance.footprint()
 	fake.solid_direction = instance.solid_axis()
 	fake.spread_direction = instance.spread_axis()
-	fake.side_on = instance.stands_side_on()
 	fake.variant = instance.picture_variant()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
@@ -231,6 +241,7 @@ func tick(delta: float, moved: float) -> void:
 	lived += delta
 	ticked += delta
 	travelled += moved
+	last_covered = moved
 
 ## A look of `row` made round this fake the way `EventInstance.setup()` makes the real event's
 ## (`EventLooks.for_row()`), drawing through `drawer`, which a test that reads pictures hands
@@ -309,6 +320,10 @@ func clock() -> float:
 func path_travelled() -> float:
 	return travelled
 
+## Overrides EventInstance.covered_in_the_last_tick.
+func covered_in_the_last_tick() -> float:
+	return last_covered
+
 ## Overrides EventInstance.gait_phase.
 func gait_phase() -> float:
 	return stride
@@ -340,6 +355,10 @@ func moves() -> bool:
 ## Overrides EventInstance.drives.
 func drives() -> bool:
 	return is_a_car
+
+## Overrides EventInstance.is_on_a_call.
+func is_on_a_call() -> bool:
+	return on_a_call
 
 ## Overrides EventInstance.peak.
 func peak() -> float:
@@ -420,6 +439,16 @@ func silhouette() -> Array[StringName]:
 func thought_picture() -> ThoughtPicture:
 	return thought_drawn
 
+## Overrides EventInstance.solid_box.
+func solid_box() -> Rect2:
+	return solid_ground if solid_ground.has_area() else Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+
+## Overrides EventInstance.is_solid_within.
+func is_solid_within(at: Vector2, reach: float) -> bool:
+	if of_row != null and of_row.body().stands_on_its_ground():
+		return at.distance_to(at.clamp(solid_box().position, solid_box().end)) <= reach
+	return at.distance_to(body_position()) <= solid_reach() + reach
+
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:
 	return solid_extent
@@ -431,6 +460,10 @@ func current_intensity(_pulse_multiplier_override := -1.0) -> float:
 ## Overrides EventInstance.ground_shape.
 func ground_shape() -> GroundShape:
 	return shape
+
+## Overrides EventInstance.vehicle_ground.
+func vehicle_ground() -> VehicleFootprint:
+	return car_ground
 
 ## Overrides EventInstance.drawn_box.
 func drawn_box() -> Rect2:
@@ -451,10 +484,6 @@ func spread_axis() -> Vector2:
 ## Overrides EventInstance.spread_at.
 func spread_at(offset: float) -> Vector2:
 	return spread_points.get(offset, Vector2.ZERO)
-
-## Overrides EventInstance.stands_side_on.
-func stands_side_on() -> bool:
-	return side_on
 
 ## Overrides EventInstance.picture_variant.
 func picture_variant() -> int:

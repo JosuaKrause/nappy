@@ -298,7 +298,8 @@ func _test_a_walker_goes_round_a_body_at_a_precincts_end(t: TestRunner) -> void:
 		t.check(went_on >= 1, "fixture: some go on past a body on the rows %s (%d)" % [rows, went_on])
 
 ## On a map that shows the block of the third street up and nothing else, a car comes in at its two ends, in the middle
-## of the last row of each and in the lane that leads in, but not at one she can see: 420px or less from where she is.
+## of the last row of each and in the lane that leads in, but not at one she can see: `Tuning.OUT_OF_SIGHT` and half a car
+## or less from where she is.
 func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 	var map := _map()
 	var types: Dictionary[Vector2i, GameEnums.TileType] = {}
@@ -309,8 +310,12 @@ func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 	for tile in types:
 		map.add_stretch_tile(tile, types[tile])
 	map.show_stretch()
-	# The north end is the middle of the street, 1360, at 1376: 430px from the first place and 410 from the second.
-	for row: Array in [[946.0, true], [966.0, false]]:
+	# The north end is the middle of the street, 1360, at 1376. A car is out of sight beyond `Tuning.OUT_OF_SIGHT` and half
+	# its length, which is more heading across the screen than up it: 10px past the longer from the first place, and 10
+	# short of the shorter from the second.
+	var out_of_sight := Tuning.OUT_OF_SIGHT
+	for row: Array in [[1376.0 - out_of_sight - TheCar.half_length(Vector2.RIGHT) - 10.0, true],
+			[1376.0 - out_of_sight - TheCar.half_length(Vector2.DOWN) + 10.0, false]]:
 		var field := CrowdField.new(map, Vector2.ZERO)
 		field.use_stretch()
 		field.centre_on(Vector2(1360.0, row[0]))
@@ -487,8 +492,9 @@ func _test_a_car_is_in_a_box_from_its_first_px_to_its_last(t: TestRunner) -> voi
 	for row: Array in [[Vector2.DOWN, Vector2(1328, 1600), 1680.0, 1920.0], [Vector2.RIGHT, Vector2(1140, 1824), 1216.0, 1504.0]]:
 		var crowd := a_crowd(t, _map())
 		var car := a_car_at(crowd, row[1], row[0])
-		for place: Array in [[float(row[2]) - 27.0, false], [float(row[2]) - 25.0, true], [float(row[3]) + 25.0, true],
-				[float(row[3]) + 27.0, false]]:
+		var half := TheCar.half_length(row[0])
+		for place: Array in [[float(row[2]) - half - 1.0, false], [float(row[2]) - half + 1.0, true],
+				[float(row[3]) + half - 1.0, true], [float(row[3]) + half + 1.0, false]]:
 			car.lane().be_placed_along(place[0])
 			t.check(car.junction_occupied() == (Vector2i(2, 3) if place[1] else Vector2i(-1, -1)),
 					"driving %s, a car at %.0f is %s the box: %s" % [row[0], place[0], "in" if place[1] else "clear of",
@@ -526,7 +532,7 @@ func _test_a_boom_stops_both_lanes_of_its_road(t: TestRunner) -> void:
 			if car.speed() < 1.0:
 				break
 		var short_of_it := ((row[2] as Vector2) - car.position).dot(row[1])
-		t.check(car.speed() < 1.0 and short_of_it > 26.0, "driving %s a car comes to a stand before the boom: %.0fpx short of it at %.0fpx/s"
+		t.check(car.speed() < 1.0 and short_of_it > TheCar.half_length(row[1]), "driving %s a car comes to a stand before the boom: %.0fpx short of it at %.0fpx/s"
 				% [row[1], short_of_it, car.speed()])
 		free_crowd(crowd)
 
@@ -554,18 +560,21 @@ func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
 		for frame in 600:
 			crowd.step(STEP)
 			var nose := car.heading()
-			var side := Vector2(-nose.y, nose.x)
-			for corner: Vector2 in [Vector2(26, 14), Vector2(26, -14), Vector2(-26, 14), Vector2(-26, -14)]:
-				nearest = maxf(nearest, (car.position + nose * corner.x + side * corner.y).dot(way))
+			for corner: Vector2 in [Vector2.ONE, Vector2(1, -1), Vector2(-1, 1), -Vector2.ONE]:
+				nearest = maxf(nearest, (car.position + TheCar.footprint().place_in_it(nose, corner)).dot(way))
 			off_the_road += int(not body_is_on_the_road(map, car))
 			came_back = came_back or (not car.is_turning() and car.heading().is_equal_approx(-way))
-			if came_back:
+			# It turns nearer the middle of the road than the lanes' lines, and has steered over to its own by here.
+			if came_back and (car.position - row[0] as Vector2).dot(way) < 0.0:
 				break
 		var back := (Vector2(1392, 0) if way == Vector2.DOWN else Vector2(1328, 0) if way == Vector2.UP
 				else Vector2(0, 1776) if way == Vector2.RIGHT else Vector2(0, 1824))
 		var across := Vector2(absf(way.y), absf(way.x))
 		t.check(came_back and absf((car.position - back).dot(across)) < 0.5, "driving %s at a shut road it comes back in the other lane: at %s" % [way, car.position])
-		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - 40.0,
+		# It leaves half its own length more than its half turn needs, the margin its brake aims short by, and the 5 px
+		# its circle nearer the middle takes less than the one between the two lines, which the brake leaves room for.
+		var spare := TheCar.half_length(way) + CarStrategy.TURN_ROOM_MARGIN + 5.0
+		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - spare,
 				"driving %s it turns in what is left of the road, and comes to %.1f of the %.0f it is shut at"
 				% [way, absf(nearest), absf(row[4])])
 		t.check(off_the_road == 0, "and its body keeps to the road (%d frames off it)" % off_the_road)
@@ -732,7 +741,7 @@ const STANDS := 1.0
 
 ## **A morning's crowd walks and drives for a minute and everybody stays where they belong**: nobody is in a wall, no
 ## walker is on a road outside a crosswalk, no part of a car is off the road, and whoever stands has a reason: a car is
-## at the line before a junction or behind another car, and a walker has none, with no door and no event on the map.
+## at the line before a junction or behind another car, or waits a moment for the lane its half turn lands in, and a walker is at a curb, for the light or a car, with no door and no event on the map.
 ## Asked on the player's streets and on ones of 32px tiles (`Lattices.square_tiles()`), where a car's body is not: one
 ## put down with its middle on the road can stand with its nose over a precinct's paving there.
 func _test_a_crowd_goes_about_for_a_minute(t: TestRunner) -> void:
@@ -743,7 +752,9 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	# The fourth street up is a precinct for a block and the sixth across one for three, so the crowd has one each
 	# way to walk on and to drive round, and turns round in the street before the junctions the second one shuts.
 	var map := StreetMap.full(5, [Vector4i(1, 3, 2, 3), Vector4i(0, 5, 5, 7)] as Array[Vector4i], lattice)
-	var crowd := a_crowd(t, map)
+	var lights := TrafficSignals.new(map)
+	var curbs := CurbPlaces.new(map, lights)
+	var crowd := a_crowd(t, map, null, lights)
 	var middle := map.world_size() * 0.5
 	crowd.start_day(2, _rng(1), middle)
 	crowd.use_focus(FakeCrowdFocus.new(middle))
@@ -756,6 +767,7 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	var idle: Array[String] = []
 	for frame in roundi(60.0 / TICK):
 		crowd.step(TICK)
+		curbs.refresh()
 		for agent in crowd.agents():
 			var at := agent.position
 			stood[agent] = stood.get(agent, 0.0) + TICK if at.distance_to(stands_at.get(agent, Vector2.INF)) < 0.05 else 0.0
@@ -763,7 +775,10 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 			if headed.get(agent, agent.travelling_vertically()) != agent.travelling_vertically():
 				turned[agent] = true
 			headed[agent] = agent.travelling_vertically()
-			if stood[agent] > STANDS and not (agent.is_car() and _has_to_wait(crowd, agent)):
+			if not agent.is_car() and stood[agent] > 0.0 and _waits_at_a_curb(crowd, curbs, agent):
+				# Once his reason is gone he has the ticks between two looks to see it.
+				stood[agent] = minf(stood[agent], STANDS - WaitAtTheCurb.LOOKS_EVERY * TICK)
+			if stood[agent] > STANDS and not (agent.is_car() and (_has_to_wait(crowd, agent) or _waits_for_the_lane_back(crowd, lattice, agent, stood[agent]))):
 				idle.append("%s at %s" % ["a car" if agent.is_car() else "a walker", at])
 			if frame % 5 != 0:
 				continue
@@ -778,17 +793,61 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	t.check(idle.is_empty(), "on %s streets nobody stands still for no reason: %d times, %s" % [streets, idle.size(), idle.slice(0, 4)])
 	free_crowd(crowd)
 
+## Whether a walker that stands is at a curb (`WaitAtTheCurb`) with a reason: the main road's light for people on foot is red,
+## or a car is at the junction or comes to it.
+func _waits_at_a_curb(crowd: Crowd, curbs: CurbPlaces, walker: CrowdAgent) -> bool:
+	# One who waits reports that he goes nowhere; one who is stuck behind something does not.
+	if walker.velocity() != Vector2.ZERO:
+		return false
+	var lane := walker.lane()
+	var ground := curbs.ground(lane.is_vertical())
+	var road := lane.box_ahead()
+	var ahead := ground.distance_to_the_curb(road, lane.position_along(), lane.direction())
+	if ahead <= -WaitAtTheCurb.PUSHED_OVER or ahead >= curbs.reach(ground):
+		return false
+	if curbs.is_red(lane.is_vertical(), road, lane.corridor_index()):
+		return true
+	# As far off as a car comes from while he goes over.
+	var takes := (ahead + ground.road_px()) / walker.speed()
+	return crowd.agents().any(func(car: CrowdAgent) -> bool:
+		return car.is_car() and car.position.distance_to(walker.position) < car.lane().cruise_speed() * takes + TheCar.least_gap(car.heading()))
+
+## Whether a car that has stood for `seconds` waits for the lane its half turn in the street lands in: another car is in the
+## road that turn keeps free there (`CarTurn.landing()`, `CarTurn.room_behind_landing()`), or has booked it for a turn of
+## its own. It has then not stood longer than a car takes to drive its own gap clear at the pace of a turn, and a tenth of
+## a second to come to its stand: one that stands on after that has no reason to.
+func _waits_for_the_lane_back(crowd: Crowd, lattice: StreetLattice, car: CrowdAgent, seconds: float) -> bool:
+	var gap := TheCar.least_gap(car.heading())
+	if car.is_turning() or seconds > gap / Tuning.CAR_TURN_SPEED + 0.1:
+		return false
+	var lane := car.lane()
+	var back := CrowdLanes.road_lane(lane.street(), -lane.direction())
+	var turn := CarTurn.about_face(lattice, lane.is_vertical(), lane.direction(), lane.corridor_index(), lane.lane_index(),
+			lane.position_across(), lane.position_along(), back, Vector2i(-1, -1), TheCar.footprint())
+	var key := LaneMover.make_lane_key(lane.is_vertical(), lane.corridor_index(), back, -lane.direction())
+	for other in crowd.agents():
+		if not other.is_car() or other == car:
+			continue
+		var there := INF
+		if other.is_turning() and other.turn_lane_key() == key:
+			there = other.turn_landing()
+		elif other.lane_key() == key:
+			there = other.queue_position()
+		if there < turn.landing() + gap and there > turn.landing() - turn.room_behind_landing() - gap:
+			return true
+	return false
+
 ## Whether a car that stands is at the line before a junction or has another car a gap ahead of it in its lane. A car
 ## on the arc of a turn has neither: it is past the line, and a car standing there is in the way of whoever it turns
 ## across.
 func _has_to_wait(crowd: Crowd, car: CrowdAgent) -> bool:
 	if car.lane().is_in_the_arc():
 		return false
-	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SETBACK + 8.0:
+	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SPARE + 8.0:
 		return true
 	for other in crowd.agents():
 		var ahead := (other.position - car.position).dot(car.heading())
-		if other.is_car() and ahead > 0.0 and ahead < Tuning.CAR_GAP_MIN + 10.0 \
+		if other.is_car() and ahead > 0.0 and ahead < TheCar.least_gap(other.heading()) + 10.0 \
 				and absf((other.position - car.position).cross(car.heading())) < 20.0:
 			return true
 	return false

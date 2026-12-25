@@ -280,11 +280,11 @@ class Meter extends RefCounted:
 			asleep = false
 
 ## The camera's view round her once it has settled on her walking `heading`: `Tuning.VIEW_HALF_EXTENT`
-## either way of her, led by `Stroller.CAMERA_LOOK_AHEAD` the way `Stroller` leads it (its
+## either way of her, led by `Tuning.CAMERA_LOOK_AHEAD` the way `Stroller` leads it (its
 ## `OBLIQUE_Y` squash on the vertical): the camera's view of what `EventManager` hands a waiting
 ## charger as `WhereSheIs.view()`; the view round her alone for no heading.
 static func view_round(her: Vector2, heading: Vector2) -> Rect2:
-	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	var lead := Stroller.lead_for(heading)
 	return Rect2(her + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 
 ## One frame of the world round her: `where` (the one the instances were handed) told where
@@ -448,7 +448,7 @@ const REACTION := 0.3
 
 ## The lure, as baiting is played under the one-radius rule (inbox #788 in minty-lemur): in from `from` at a walk
 ## until a guard's hand goes up, then standing where she is, her speed changing at
-## `Tuning.ACCELERATION` as hers does, until he charges; `REACTION` later turned and run straight
+## `Tuning.quickness()` as hers does, until he charges; `REACTION` later turned and run straight
 ## back, until every charge has given up; then standing until each guard who charged has left his
 ## post for good (at most 30s); then `walk()` from there to `to`. Answers `{"lure": …, "after": …}`, each in
 ## `walk()`'s shape, the lure's with `nearest` as well, the closest any charging guard came to her
@@ -476,7 +476,8 @@ static func lure(t: Node, map: CityMap, group: Array[EventPlan], from: Vector2,
 		meter.feed(instances, her, false, speed == 0.0)
 		for instance in instances:
 			warned = warned or (not instance.is_waiting() and not instance.has_lost_its_guard())
-		speed = move_toward(speed, 0.0 if warned else Tuning.WALK_SPEED, Tuning.ACCELERATION * STEP)
+		var at_most := 0.0 if warned else Tuning.WALK_SPEED
+		speed = move_toward(speed, at_most, Tuning.quickness(Vector2(speed, 0.0), Vector2(at_most, 0.0)) * STEP)
 		her += heading * speed * STEP
 		if warned:
 			frames += 1
@@ -489,7 +490,7 @@ static func lure(t: Node, map: CityMap, group: Array[EventPlan], from: Vector2,
 				lured[instance] = true
 				nearest = minf(nearest, instance.global_position.distance_to(her))
 		var wanted := 0.0 if since < REACTION else -Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += heading * speed * STEP
 		var running := speed < -Tuning.WALK_SPEED
 		if tick(where, instances, her, running, heading if speed >= 0.0 else -heading):

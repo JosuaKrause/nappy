@@ -79,8 +79,6 @@ func _one_day(day: int) -> int:
 			boundary[segment.key()] = true
 		for rect in region_plan.walled_alleys():
 			boundary[rect.position] = true
-		for rect in region_plan.door_alleys():
-			boundary[rect.position] = true
 		var seal_rng := RandomNumberGenerator.new()
 		seal_rng.seed = hash("placement_rows seals:%d:%d" % [i, day])
 		var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, seal_rng,
@@ -168,7 +166,8 @@ func _crop(map: CityMap, corridor: Corridor, plan: EventPlan, touched: Array[Vec
 	var shut_now := EventScheduler.blocked_by(map, [plan] as Array[EventPlan])
 	var core_only := {}
 	var core_disc := {}
-	EventScheduler.block_a_disc(map, core_disc, plan.body_at(), plan.row().core_within())
+	for tile in ShutGround.disc(plan.body_at(), plan.row().core_within()).tiles_within(map.grid()):
+		core_disc[tile] = true
 	for tile: Vector2i in core_disc:
 		if not shut_now.has(tile):
 			core_only[tile] = true

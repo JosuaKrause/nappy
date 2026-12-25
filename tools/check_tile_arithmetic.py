@@ -91,21 +91,19 @@ CONST = re.compile(r"^(?:static[ \t]+)?(?:const|var)[ \t]+(\w+)")
 
 KINDS = ("divide", "multiply", "alias")
 
-# What a line is for, where it may stand: a length counted in tiles, which is 32 px wherever the line is asked.
+# What a line is for, where it may stand: a length said in 32 px, the size of a picture's cell, whatever a tile is.
 INSIDE_A_BLOCK = (
-    "a building's own picture or a block's inside, drawn and counted in 32 px tiles; no street runs through it"
+    "a building's own picture or the escape's interior, drawn and counted in cells of 32 px whatever a tile measures"
 )
 OUTSIDE = "the sea, the quay or the land outside the city, in 32 px tiles; no street runs through it"
 ALONG_A_STREET = (
-    "a length along a street or a step of a search, in tiles of 32 px: every tile is 32 long along its street, "
-    "and a step is a length however it is counted"
+    "a length of so many times 32 px, or a step of a search: it says how far on the ground and not how many tiles, "
+    "so it is right whatever a tile's size is"
 )
 
 # (file under the root, function or constant the line stands in, kind) -> the reason it may stand there.
 ALLOWED: dict[tuple[str, str, str], str] = {
-    ("src/city/street_section.gd", "band_px", "multiply"): (
-        "the lattice lays the grid: a sidewalk or a road it is given no width for is its tiles at 32 px each"
-    ),
+    ("src/city/city_sizes.gd", "of_the_game", "multiply"): "the game's tile inside a block, handed to the grid",
     ("src/world/world_map.gd", "grid", "even"): "the grid of a map with no streets is the even one",
     ("src/city/building.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/city/building_facade.gd", "TILE", "alias"): INSIDE_A_BLOCK,
@@ -114,10 +112,9 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/city/roof_silhouettes.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/interior/interior_scene.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/interior/interior_map_plan.gd", "blocker_outline", "multiply"): INSIDE_A_BLOCK,
-    ("src/city/city.gd", "_height_for", "multiply"): "a building's height in rows of 32 px",
-    ("src/city/city.gd", "_home_building_height", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "_draw_as_the_recipe_says", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "camera_bounds", "multiply"): OUTSIDE,
+    ("src/city/city.gd", "_border_source", "multiply"): "the depth of the tunnel's picture, in cells of 32 px",
     ("src/city/city_edge.gd", "_swallow_the_road", "multiply"): OUTSIDE,
     ("src/city/city_edge.gd", "_roof_the_tunnel", "alias"): OUTSIDE,
     ("src/crowd/car_strategy.gd", "TUNNEL_ROOM", "multiply"): OUTSIDE,
@@ -125,25 +122,17 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/crowd/car_strategy.gd", "has_left_the_map", "alias"): OUTSIDE,
     ("src/crowd/lane_strategy.gd", "has_left_the_map", "alias"): OUTSIDE,
     ("src/day/escape_walk_in.gd", "_target_for", "multiply"): OUTSIDE,
-    ("src/routes/seal_planner.gd", "ALLEY_MOUTH_BODY_REACH", "multiply"): "an alley's width, inside a block",
-    ("src/routes/seal_planner.gd", "_widest_that_fits_a_mouth", "multiply"): "an alley's width, inside a block",
     ("src/dev/dev_rig.gd", "for_spawn_target", "multiply"): ALONG_A_STREET,
     ("src/dev/scene_recipe_runtime.gd", "PICTURE_REACH", "alias"): ALONG_A_STREET,
-    ("src/events/model/way_confirmation.gd", "_clear_by", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/event_director.gd", "_round_the_corner_toward", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/event_director.gd", "_past_her_through_the_next_box", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/pending_warning.gd", "route_down_her_line", "multiply"): ALONG_A_STREET,
-    ("src/events/simulation/walk_siting.gd", "_could_be_in_her_view", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/way_on.gd", "SWERVE", "alias"): ALONG_A_STREET,
     ("src/player/hints/her_way.gd", "LOOK_PX", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "task_guard_farthest", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "TASK_HALF_EXTENT", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "_draw_the_ground_along", "multiply"): ALONG_A_STREET,
     ("src/telemetry/telemetry_observer.gd", "TRAIL_SAMPLE_DISTANCE", "alias"): ALONG_A_STREET,
-    ("src/world/navigator.gd", "_path_within", "divide"): (
-        "a bound on the steps of a search, floor(length / 32): no tile is under 32 px, so no more tiles than that "
-        "lie along a length"
-    ),
 }
 
 # (file, function or constant, kind) -> the step of the tile plan that converts that site: a line that is right only

@@ -23,6 +23,7 @@ const STEP := 1.0 / 60.0
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HoldingMan := preload("res://tests/holding_man.gd")
+const DrawnBetweenTicks := preload("res://tests/drawn_between_ticks.gd")
 const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 
 ## What a real dog walker answers walking its route, read off one set up on open ground and walked
@@ -39,13 +40,11 @@ const WALK: PackedVector2Array = [
 
 ## Every family that gained a stride this round, its "a" and "b" tables paired so the
 ## completeness, distinctness and "differs from a" checks below run once over the whole set.
-## Neither `cafe_sitter` nor `busker` is here: their own idle-timer alternation is checked in its
+## `busker` is not here: his own idle-timer alternation is checked in its
 ## own section rather than folded into the distance-driven gait checks every entry here shares.
 const GAIT_FAMILY_DICTS := {
 	"person": [EventPictures.PERSON_BY_VIEW, EventPictures.PERSON_BY_VIEW_B],
-	"yeller": [EventPictures.YELLER_BY_VIEW, EventPictures.YELLER_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
-	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
 	"chatting_mother_walking":
 			[EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW, EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW_B],
 	"cat_running": [EventPictures.CAT_RUNNING_BY_VIEW, EventPictures.CAT_RUNNING_BY_VIEW_B],
@@ -59,7 +58,6 @@ const GAIT_FAMILY_DICTS := {
 }
 
 const IDLE_FAMILY_DICTS := {
-	"cafe_sitter": [EventPictures.CAFE_SITTER_BY_VIEW, EventPictures.CAFE_SITTER_BY_VIEW_B],
 	"busker": [EventPictures.BUSKER_BY_VIEW, EventPictures.BUSKER_BY_VIEW_B],
 }
 
@@ -81,6 +79,7 @@ func run(t: TestRunner) -> void:
 	_test_gait_and_idle_phase_reset_on_setup(t)
 	_test_gait_query_is_stable_within_a_tick(t)
 	await _test_the_held_passer_by_steps_with_the_man_who_holds_them(t)
+	await _test_a_man_who_walks_steps_between_two_ticks(t)
 
 # ------------------------------------------------------------------- the tables ---
 
@@ -99,7 +98,7 @@ func _test_b_tables_are_complete(t: TestRunner) -> void:
 					"%s has a resolving idle-frame %s view" % [name, view])
 
 ## Every family with a b table draws something different from its own a frame at every view — the
-## walker precedent's own "legs and shoes cross" (or the sitters' lean, or the busker's raised
+## walker precedent's own "legs and shoes cross" (or the busker's raised
 ## hand) has to actually be a different picture, not a second preload of the same source.
 func _test_b_tables_differ_from_a_per_view(t: TestRunner) -> void:
 	for name: String in GAIT_FAMILY_DICTS:
@@ -361,13 +360,11 @@ func _the_dog_drawn(instance: EventInstance) -> Array[String]:
 
 # ------------------------------------------------------------------- the idle timer ---
 
-## Neither the café sitters nor the busker ever move — `EventCatalogue._cafe_tables()`
-## and `_busker()` are both stationary rows — so their own alternation has to come from
+## The busker never moves — `EventCatalogue._busker()` is a stationary row — so his own alternation has to come from
 ## `idle_is_stepping()`'s timer rather than any distance covered, and it does actually flip both
 ## ways over a long enough run.
 func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void:
 	var periods := {
-		"cafe_tables": EventPictures.SITTER_IDLE_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 	}
 	for def_id: String in periods:
@@ -394,7 +391,7 @@ func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void
 		event.free()
 
 ## "A per-instance phase offset from the instance's own RNG stream so a row of sitters does not
-## lean in unison": two cafés sited at different positions must draw different offsets.
+## lean in unison": two events sited at different positions must draw different offsets.
 func _test_idle_phase_offset_differs_by_siting(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("cafe_tables")
 	var a := EventInstance.new()
@@ -470,6 +467,8 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
 		var figure := EventPictures.modelled(row.picture())[0]
 		var gripping := ModelledPictures.of(figure, ModelledFigure.Pose.HOLDING)
+		# Drawn where his last tick put him: between two ticks is the test after this one's.
+		man.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		t.add_child(man)
 		var together := true
 		var man_steps := 0
@@ -502,3 +501,42 @@ func _test_the_held_passer_by_steps_with_the_man_who_holds_them(t: TestRunner) -
 		t.check(man_steps > 0 and man_rests > 0,
 				"and both frames were drawn over the walk (%d mid-stride, %d at rest)" % [man_steps, man_rests])
 		man.free()
+
+## **A man who walks is drawn in every frame between two ticks, on the ground of the picture that shows**
+## (`ModelledFigure.off_his_ground()`), so that his foot stays where it was put down: a real man walking a
+## passer-by back, his picture and where he is put down read off the recording drawer.
+func _test_a_man_who_walks_steps_between_two_ticks(t: TestRunner) -> void:
+	var row := HoldingMan.row_on(Tuning.REGION_WALL_FIRST_DAY)
+	var drawer := RecordingEventDrawer.new()
+	var man := HoldingMan.holding(row, Color("6b7a8c"), drawer)
+	var figure := EventPictures.modelled(row.picture())[0]
+	var holding := ModelledFigure.Pose.HOLDING
+	t.add_child(man)
+	# On his way back and turned toward it.
+	for i in 6:
+		man.step(STEP)
+	var sector := EightDirection.nearest(man.facing_now())
+	var pictures := {}
+	var seen := {"wanted": "", "foot": Vector2.ZERO, "from": 0, "missed": 0, "frames": 0}
+	var watch := DrawnBetweenTicks.new(man, man.step, func(fraction: float) -> void:
+		if seen["wanted"] != "":
+			var here := drawer.draws.slice(int(seen["from"])).filter(func(drawn: Dictionary) -> bool:
+				return drawn["picture"] == seen["wanted"] and (drawn["foot"] as Vector2).is_equal_approx(
+						seen["foot"]))
+			seen["missed"] += 1 if here.is_empty() else 0
+			seen["frames"] += 1
+		seen["from"] = drawer.draws.size()
+		var ground := man.path_travelled() - man.covered_in_the_last_tick() * (1.0 - fraction)
+		seen["wanted"] = figure.picture(holding, sector, ground)
+		seen["foot"] = figure.off_his_ground(holding, sector, ground) + figure.foot()
+		pictures[seen["wanted"]] = true)
+	await watch.watch(t, 6)
+	t.check(man.is_holding_someone() and EightDirection.nearest(man.facing_now()) == sector,
+			"he walks them back all the while, one way")
+	t.check(watch.apart_within_a_tick() > 0.4 and pictures.size() > 4,
+			"frames are drawn well apart within one tick (%.2f of it, %d pictures)"
+			% [watch.apart_within_a_tick(), pictures.size()])
+	t.check(seen["missed"] == 0, "each is in the picture of the ground he is drawn on, put down where it belongs "
+			+ "(%d of %d are not)" % [seen["missed"], seen["frames"]])
+	watch.free()
+	man.free()

@@ -214,11 +214,11 @@ install_programs() {
                 shown ${sudo_cmd[@]+"${sudo_cmd[@]}"} apt-get install -y $packages || true
             fi
             if (( uv_by_script )); then
-                local scratch
-                scratch="$(mktemp -d)"
+                local download
+                download="$(mktemp -d "$scratch/uv.XXXXXX")"
                 echo "+ curl -LsSf https://astral.sh/uv/install.sh -o <scratch>/uv-install.sh && sh <scratch>/uv-install.sh"
-                if curl -LsSf https://astral.sh/uv/install.sh -o "$scratch/uv-install.sh"; then sh "$scratch/uv-install.sh" || true; fi
-                rm -rf "$scratch"
+                if curl -LsSf https://astral.sh/uv/install.sh -o "$download/uv-install.sh"; then sh "$download/uv-install.sh" || true; fi
+                rm -rf "$download"
                 PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
                 export PATH
                 hash -r
@@ -272,7 +272,7 @@ godot_target() {
     fi
 }
 install_godot() {
-    local asset base scratch expected target
+    local asset base download expected target
     asset="$(godot_asset)" || { cannot "godot $godot_version" "no Godot download for this CPU: $(uname -m)"; return; }
     target="$(godot_target)"
     if (( no_install )); then cannot "godot $godot_version" "not installed: --no-install"; return; fi
@@ -283,24 +283,24 @@ install_godot() {
         return
     fi
     if ! have curl || ! have unzip; then cannot "godot $godot_version" "needs curl and unzip first"; return; fi
-    scratch="$(mktemp -d)"
+    download="$(mktemp -d "$scratch/godot.XXXXXX")"
     base="https://github.com/godotengine/godot/releases/download/${godot_version}-stable"
     echo "+ curl -fL $base/$asset"
-    if ! curl -fL --retry 3 -o "$scratch/$asset" "$base/$asset" || ! curl -fsSL --retry 3 -o "$scratch/SHA512-SUMS.txt" "$base/SHA512-SUMS.txt"; then
-        rm -rf "$scratch"; cannot "godot $godot_version" "the download failed"; return
+    if ! curl -fL --retry 3 -o "$download/$asset" "$base/$asset" || ! curl -fsSL --retry 3 -o "$download/SHA512-SUMS.txt" "$base/SHA512-SUMS.txt"; then
+        rm -rf "$download"; cannot "godot $godot_version" "the download failed"; return
     fi
-    expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1 }' "$scratch/SHA512-SUMS.txt")"
-    if [[ -z "$expected" || "$expected" != "$(sha512_of "$scratch/$asset")" ]]; then
-        rm -rf "$scratch"; cannot "godot $godot_version" "the download does not match the release's checksum: nothing unpacked"; return
+    expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1 }' "$download/SHA512-SUMS.txt")"
+    if [[ -z "$expected" || "$expected" != "$(sha512_of "$download/$asset")" ]]; then
+        rm -rf "$download"; cannot "godot $godot_version" "the download does not match the release's checksum: nothing unpacked"; return
     fi
     if [[ "$platform" == darwin ]]; then
         local app_dir="${NAPPY_GODOT_APP_DIR:-/Applications}"
-        mkdir -p "$app_dir" && shown unzip -q -o "$scratch/$asset" -d "$app_dir"
+        mkdir -p "$app_dir" && shown unzip -q -o "$download/$asset" -d "$app_dir"
     else
-        mkdir -p "$HOME/godot" && shown unzip -q -o "$scratch/$asset" -d "$HOME/godot" &&
+        mkdir -p "$HOME/godot" && shown unzip -q -o "$download/$asset" -d "$HOME/godot" &&
             mv -f "$HOME/godot/${asset%.zip}" "$target" && chmod +x "$target"
     fi
-    rm -rf "$scratch"
+    rm -rf "$download"
     if [[ -x "$target" ]]; then
         say installed "godot $godot_version" "$(tilde "$target")"
         godot_path="$target"

@@ -89,6 +89,14 @@ var _body_listener := Callable()
 func use_body_listener(listener: Callable) -> void:
 	_body_listener = listener
 
+## Who is told every plan placed or moved after dawn (`use_row_listener()`).
+var _row_listener := Callable()
+
+## **Tells `listener` every plan placed after dawn or moved**, `func(plan: EventPlan)`, whether or not it has a body on
+## the map's record: the city, whose garbage gives way to it (`CityDressing.make_way_for()`).
+func use_row_listener(listener: Callable) -> void:
+	_row_listener = listener
+
 ## Adds one plan new to the walk (placed after dawn) to the walk's, its body recorded where it
 ## stands, so it streams in like any planned row, and tells the listener the ground that body
 ## stands on.
@@ -107,8 +115,14 @@ func move_the_body(plan: EventPlan) -> void:
 ## Records `plan`'s body on the map, then tells the listener the tiles it covers, so what the
 ## listener rolls (a recycled car's new place) reads the body as already there.
 func _record_and_tell(plan: EventPlan) -> void:
-	var tiles := _spawner.record_the_body(plan.get_instance_id(), plan.row(), plan.placed_at(),
-			plan.faces())
+	if _row_listener.is_valid():
+		_row_listener.call(plan)
+	tell_the_ground_taken(_spawner.record_the_body(plan.get_instance_id(), plan.row(),
+			plan.placed_at(), plan.faces()))
+
+## Tells the listener the ground a body recorded on the map now stands on (`use_body_listener()`): a plan's,
+## or a figure's stood for the opening shot (`ShotEvents`).
+func tell_the_ground_taken(tiles: Array[Vector2i]) -> void:
 	if _body_listener.is_valid() and not tiles.is_empty():
 		_body_listener.call(tiles)
 
@@ -227,28 +241,6 @@ func keep_live(id: String, at: Vector2) -> EventInstance:
 		return event_of(plan)
 	return null
 
-## **Puts the planned instance of the row `id` standing inside `area` in the world now and holds it
-## there** wherever she is, as `keep_live()` does for one row at a point, for a scene that shows a
-## place she is not at: day 1's opening shot, on the park its squirrels sit in. Only that row's plan
-## inside `area`, never what else is planned near it. Null when today plans none there. Released by
-## `let_go_of_within()`, after which streaming is by her again.
-func keep_live_within(id: String, area: Rect2) -> EventInstance:
-	for plan in _walk.placed_within(area):
-		if plan.row_id() != id:
-			continue
-		if event_of(plan) == null:
-			stream_in(plan)
-		plan.keep_in_the_world()
-		return event_of(plan)
-	return null
-
-## Releases what `keep_live_within()` held for `id` inside `area`: streaming takes the instance out
-## when she is beyond the stream radius and its hysteresis, as for any other, and not before.
-func let_go_of_within(id: String, area: Rect2) -> void:
-	for plan in _walk.placed_within(area):
-		if plan.row_id() == id:
-			plan.let_go_of_the_world()
-
 func stream_in(plan: EventPlan) -> void:
 	var first_time := not plan.has_been_in_the_world()
 	# The scar is recorded the first time the event is put in the world and never again: walking
@@ -268,7 +260,7 @@ func stream_in(plan: EventPlan) -> void:
 	# **An event that has already run picks up where it left off.** Without this a streamed-out
 	# event is rebuilt from `plan.placed_at()`, which is the tile the *day* chose at dawn — so a dog
 	# walker that has covered three hundred pixels teleports back to the top of its street every
-	# time the player leaves its radius and returns, and at 32px/s against her 92 that is most
+	# time the player leaves its radius and returns, and at 32px/s against her 124 that is most
 	# times. From outside it reads as an event that never goes anywhere.
 	#
 	# It restores rather than catching up on lost time, which is the whole design of streaming: the

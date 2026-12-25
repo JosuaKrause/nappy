@@ -219,15 +219,15 @@ static func press_title_button(t: TestRunner, main: Node, button_name := "Tap") 
 	UI.push(screen, UI.touch_at(UI.centre(UI.button(screen, button_name)), true))
 	await UI.frames(t)
 
-## **Skips day 1's opening shot** the way a player does, with a key pushed through the viewport, when
+## **Skips day 1's opening shot** the way a player does, with two presses of a key pushed through the viewport, the
+## first cutting the view to her door and the second starting play where her walk out of it ends, when
 ## one is running under `main`; does nothing otherwise. A press before the shot has begun does
 ## nothing, and the title starts the run two frames after its own press, so this is called a frame
 ## or two after the title's press. The title's fade to black is waited out first
 ## (`wait_for_the_opening_shot()`), so the shot has begun, and two frames of it are drawn before the
-## key. The old synchronous start left that gap between the shot's start and the skip, and
-## `test_frame_record_wiring` reads its frames through it: its walk stops on the first stored row
-## holding a scenery update and its ticks, and a skip in the frame right after the shot's heavy
-## set-up frame gives such a row before the baby's influence sweep has run.
+## key, as a player sees the shot before pressing. The frame the key is pushed in can still hold
+## physics ticks that ran under the shot's pause, so a suite that wants a tick of the day awaits
+## what that tick does.
 static func skip_the_opening_shot(main: Node) -> void:
 	if a_fade_stands(main) and not _a_shot_runs(main):
 		await wait_for_the_opening_shot(main)
@@ -237,14 +237,20 @@ static func skip_the_opening_shot(main: Node) -> void:
 		var shot := found as OpeningShot
 		if shot == null or not shot.is_running():
 			continue
-		var key := InputEventKey.new()
-		key.keycode = KEY_SPACE
-		key.pressed = true
-		UI.push(main, key)
-		var release := InputEventKey.new()
-		release.keycode = KEY_SPACE
-		UI.push(main, release)
+		for _press in 2:
+			if shot.is_running():
+				press_a_key(main)
 		return
+
+## A key pressed and let go, pushed through `main`'s viewport.
+static func press_a_key(main: Node) -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	UI.push(main, key)
+	var release := InputEventKey.new()
+	release.keycode = KEY_SPACE
+	UI.push(main, release)
 
 ## Lets real frames pass while a morning fade is on its way and no opening shot is running, until the
 ## shot it puts up has begun; returns at once when there is no fade or a shot is already running.
@@ -286,14 +292,14 @@ static func press_continue_button(t: TestRunner, main: Node) -> void:
 	UI.push(screen, UI.touch_at(UI.centre(UI.button(screen, "Continue")), true))
 	await UI.frames(t)
 
-## **Waits out the beat her door holds the start of a day for** (`DoorOpening`), on real physics frames
+## **Waits out what her door holds the start of a day for** (`DoorOpening`: its open beat and her walk out of it), on real physics frames
 ## (the engine's time scale is left alone: a raised one disturbs the ticks counted after it), when one is running under `main`; does nothing otherwise. A suite that starts
 ## a day through a continue, or boots one carried on from a checkpoint, and reads the day at once calls
-## this first, since she is shown and the day engaged only as the beat ends.
+## this first, since the day is engaged only once she stands where play begins.
 static func wait_out_her_door(t: TestRunner, main: Node) -> void:
 	var opening := main.get_node_or_null("DoorOpening") as DoorOpening
 	if opening != null and opening.is_holding():
-		var limit := ceili(DoorOpening.OPEN_SECONDS * Engine.physics_ticks_per_second) + 30
+		var limit := ceili(opening.takes() * Engine.physics_ticks_per_second) + 30
 		while is_instance_valid(opening) and opening.is_holding() and limit > 0:
 			await t.get_tree().physics_frame
 			limit -= 1

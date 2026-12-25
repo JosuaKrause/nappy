@@ -35,6 +35,13 @@ func _init(sizes: Array[int]) -> void:
 func uniform_size() -> float:
 	return _px_float if _tiles == 1 else 0.0
 
+## How big the smallest tile is, in px.
+func least_size() -> float:
+	var least := _px
+	for index in _tiles:
+		least = mini(least, _starts[index + 1] - _starts[index])
+	return float(least)
+
 ## The tile `place` lies in: the one that starts at or before it and ends after it.
 func index_at(place: float) -> int:
 	var period := floori(place / _px_float)

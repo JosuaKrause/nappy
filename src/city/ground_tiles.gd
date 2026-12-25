@@ -1,28 +1,23 @@
 class_name GroundTiles
 extends RefCounted
-## Chooses the tile art for every ground cell.
+## Chooses the source of every ground cell: which floor it has, whether it is cracked today and how badly, and which curb
+## runs on it, so that a route can have its own tinted. What lies on the floor, a road's line and a crossing among it, is
+## `GroundPaving`'s to place.
 ##
-## The city used to draw its ground with `draw_rect` and computed lines. That is now
-## `assets/ground_tileset.tres`, and this is the single place that decides which tile a cell
-## gets — kerbs, centre lines and crossings included, so those are authored art rather than
-## geometry recomputed every redraw.
-##
-## Source ids mirror the order the tileset was built in. Keep them in step.
+## Source ids are those of `assets/ground_tileset.tres`; a cracked source and a curb have none there, since each is drawn as
+## its floor (`GroundPieces`) with a picture over it.
 
 const ROAD := 0
-const ROAD_LINE_E := 1
-const ROAD_LINE_W := 2
-const ROAD_LINE_N := 3
-const ROAD_LINE_S := 4
-const CROSSING_V := 5
-const CROSSING_H := 6
 const SIDEWALK := 7
 const SIDEWALK_KERB_N := 8
 const SIDEWALK_KERB_S := 9
 const SIDEWALK_KERB_E := 10
 const SIDEWALK_KERB_W := 11
 const GRASS := 12
-const SAND := 13
+## The two soft floors a playground may have: rubber poured in one piece, and rubber tiles.
+const PLAY_POURED := 13
+const PLAY_TILES := 36
+const PLAY_FLOORS: Array[int] = [PLAY_POURED, PLAY_TILES]
 const ALLEY := 14
 const PLAZA := 15
 const STOOP := 16
@@ -30,11 +25,6 @@ const FOREST := 17
 const QUIET_SQUARE := 18
 const COURTYARD := 19
 const SPOILED := 20
-const ROAD_MAIN := 21
-const ROAD_MAIN_LINE_E := 22
-const ROAD_MAIN_LINE_W := 23
-const ROAD_MAIN_LINE_N := 24
-const ROAD_MAIN_LINE_S := 25
 const SIDEWALK_KERB_MAIN_N := 26
 const SIDEWALK_KERB_MAIN_S := 27
 const SIDEWALK_KERB_MAIN_E := 28
@@ -58,16 +48,10 @@ const BULKHEAD := 32
 const FENCE := 33
 const MOUNTAIN := 34
 const SCREE := 35
-const CROSSING_MAIN_N := 36
-const CROSSING_MAIN_S := 37
-const CROSSING_MAIN_W := 38
-const CROSSING_MAIN_E := 39
 
-## Two patterns at each of three damage levels, for the three tile types a day can crack. Drop-in
-## replacements for the *plain* road/sidewalk/alley source alone — a kerb, a road line, a crossing
-## and the main road keep their own markings, since no cracked variant of those exists and none
-## should: the milestone asked for variety and gradient on the ground she actually walks, not a
-## second edge-marking family to keep in step with the first.
+## Two patterns at each of three damage levels, for the three tile types a day can crack, in the place of the *plain*
+## road, sidewalk or alley alone: a curb, a crossing, the main road and the tiles at a road's line never crack. Which of its
+## six pictures a level shows is `GroundPaving`'s lot; the pattern is what a scene recipe's list of cracks names.
 const ROAD_CRACKED_HAIRLINE_A := 40
 const ROAD_CRACKED_HAIRLINE_B := 41
 const ROAD_CRACKED_CRACKED_A := 42
@@ -120,14 +104,6 @@ const ROUTE_KERB_TWIN := {
 	SIDEWALK_KERB_MAIN_W: 65,
 }
 
-## A road's whole center line on one tile, for the middle tile of a road with an odd number of them, on
-## a street running up the screen and on one running across it. No tile set source carries these: each is
-## laid as the two halves of its line (`GroundPieces.halves_of()`), so it has no picture of its own.
-const ROAD_MIDDLE_UP := 66
-const ROAD_MIDDLE_ACROSS := 67
-const ROAD_MAIN_MIDDLE_UP := 68
-const ROAD_MAIN_MIDDLE_ACROSS := 69
-
 ## The tinted twin for a kerb source, or -1 if `source` is not one of `ROUTE_KERB_SOURCES`.
 static func route_twin_of(source: int) -> int:
 	return ROUTE_KERB_TWIN.get(source, -1)
@@ -150,14 +126,14 @@ static func source_for(map: CityMap, tile: Vector2i, day: int) -> int:
 			return _cracked(map, tile, day, _sidewalk_variant(map, tile), SIDEWALK,
 					_SIDEWALK_CRACKS, _SIDEWALK_CRACK_FACTOR)
 		GameEnums.TileType.ROAD:
-			return _cracked(map, tile, day, _road_variant(map, tile), ROAD,
-					_ROAD_CRACKS, _ROAD_CRACK_FACTOR)
+			return _cracked(map, tile, day, ROAD, ROAD, _ROAD_CRACKS, _ROAD_CRACK_FACTOR) if _may_crack(map, tile) else ROAD
 		GameEnums.TileType.CROSSING:
-			return _crossing_variant(map, tile)
+			return ROAD
 		GameEnums.TileType.PARK:
 			return GRASS
 		GameEnums.TileType.PLAYGROUND:
-			return SAND
+			return play_floor_of(map, map.anchor_of(Vector2i(map.lattice().up().index_at(tile.x),
+					map.lattice().across().index_at(tile.y))))
 		GameEnums.TileType.ALLEY:
 			return _cracked(map, tile, day, ALLEY, ALLEY, _ALLEY_CRACKS, _ALLEY_CRACK_FACTOR)
 		GameEnums.TileType.SQUARE:
@@ -175,9 +151,16 @@ static func source_for(map: CityMap, tile: Vector2i, day: int) -> int:
 		_:
 			return -1
 
+## The floor of the playground in the lot anchored at block `lot`: one or the other by the city's seed, half and half.
+static func play_floor_of(map: CityMap, lot: Vector2i) -> int:
+	# Drawn and not read off the hash's last bit, which is no more than the parity of the digits hashed.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("play_floor:%d:%d:%d" % [map.city_seed(), lot.x, lot.y])
+	return PLAY_FLOORS[rng.randi_range(0, PLAY_FLOORS.size() - 1)]
+
 ## Picks a cracked replacement for `source`, or leaves it alone. `source` only ever becomes
-## `plain` (`ROAD`, `SIDEWALK` or `ALLEY`) here — a kerb or a road line is a different source and
-## passes straight through, which is what keeps a crack from ever eating a marking.
+## `plain` (`ROAD`, `SIDEWALK` or `ALLEY`) here — a kerb is a different source and
+## passes straight through, which is what keeps a crack from ever eating it.
 ##
 ## Deterministic per tile from the city's own seed, not the day: `severity` is a tile's fixed
 ## place in the queue, rolled once, and only how much of `Tuning.degradation_for(day) * factor`
@@ -265,92 +248,22 @@ static func _sidewalk_variant(map: CityMap, tile: Vector2i) -> int:
 			return SIDEWALK_KERB_MAIN_N if main else SIDEWALK_KERB_N
 	return SIDEWALK
 
-## The center line runs down the road's middle, whatever its tiles: where the middle is the seam between
-## two of them, each carries half of the line, and where it lies inside one, the middle tile of an odd
-## number, that tile carries all of it and the others are plain. Junctions get plain asphalt: a center
-## line does not run through one.
-##
-## A main road is the same geometry in a darker asphalt with an unbroken double line, and the
-## carriageway is the half of the difference that has to read from a distance — it is what a
-## player sees before she sees the traffic on it.
-static func _road_variant(map: CityMap, tile: Vector2i) -> int:
+## Whether a road tile may crack: not on the main road, and not where the road's middle lies in the tile or on its edge,
+## since the line is there and a crack never eats a marking. A junction has no line. Where the line itself lies is
+## `GroundPaving`'s, in px of the street.
+static func _may_crack(map: CityMap, tile: Vector2i) -> bool:
 	var up := map.lattice().up()
 	var across := map.lattice().across()
 	var x := up.offset_at(tile.x)
 	var y := across.offset_at(tile.y)
-	var x_main := map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN
-	var y_main := map.street_kind_at(false, tile) == GameEnums.StreetKind.MAIN
+	if (x >= 0 and map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN) \
+			or (y >= 0 and map.street_kind_at(false, tile) == GameEnums.StreetKind.MAIN):
+		return false
+	if x >= 0 and y >= 0:
+		return true
+	return not (x >= 0 and _is_at_the_middle(up, x) or y >= 0 and _is_at_the_middle(across, y))
 
-	var line := -1
-	if x >= 0 and y < 0:
-		line = _center_line(up, x, ROAD_MAIN_LINE_E, ROAD_MAIN_LINE_W, ROAD_MAIN_MIDDLE_UP) if x_main \
-				else _center_line(up, x, ROAD_LINE_E, ROAD_LINE_W, ROAD_MIDDLE_UP)
-	elif y >= 0 and x < 0:
-		line = _center_line(across, y, ROAD_MAIN_LINE_S, ROAD_MAIN_LINE_N, ROAD_MAIN_MIDDLE_ACROSS) if y_main \
-				else _center_line(across, y, ROAD_LINE_S, ROAD_LINE_N, ROAD_MIDDLE_ACROSS)
-	if line >= 0:
-		return line
-	# Off the middle, inside a junction, or a stretch of main-road carriageway where a side street's
-	# zebra would have been. Either way it is the main road's own surface if either corridor is one.
-	return ROAD_MAIN if (x_main and x >= 0) or (y_main and y >= 0) else ROAD
-
-## Which part of `street`'s center line the tile at `offset` across it carries: `before` where the road's
-## middle is the tile's high edge, `after` where it is its low one, `whole` where it lies inside the tile,
-## and -1 where the tile is away from it. The two sidewalks are alike, so the road's middle is the street's.
-static func _center_line(street: StreetSection, offset: int, before: int, after: int, whole: int) -> int:
+## Whether the middle of `street` lies in its tile at `offset` or on that tile's edge.
+static func _is_at_the_middle(street: StreetSection, offset: int) -> bool:
 	var middle := street.width_px() * 0.5
-	var low := street.px_of(offset)
-	var high := street.px_of(offset + 1)
-	if high == middle:
-		return before
-	if low == middle:
-		return after
-	return whole if low < middle and middle < high else -1
-
-## A crossing is where a carriageway passes over the *other* corridor's pavement, so the
-## road's axis is whichever of the two offsets is on the carriageway.
-##
-## **On the main road it is not a zebra**, and that is a rule rather than a decoration. A zebra
-## means *the traffic gives way to you*, and on the spine it does not — what stops it is the light,
-## which is the whole contract of the signals check in `tests/test_tuning_fairness.gd`. Zebra paint there contradicts the rule at
-## every junction of the one street where getting it wrong ends the day.
-##
-## What stands in its place is **two dotted lines** and not nothing: paint the crossing away and a
-## walker crossing a side street is standing on open carriageway, when the one thing a zebra is for
-## is saying where a person on a road is meant to be. The tile type is unchanged for that reason —
-## every rule that reads `CROSSING`, from the traffic's give-way scan to where an event may stand,
-## goes on meaning what it meant. Only the picture moved.
-##
-## The two lines run **along the way she is crossing**, one at each edge of the two-tile band, so
-## each tile carries the one on its own outer side: the low tile of a pavement band the low line
-## (`StreetSection.into_sidewalk()`).
-static func _crossing_variant(map: CityMap, tile: Vector2i) -> int:
-	var up := map.lattice().up()
-	var across := map.lattice().across()
-	var across_x := up.is_road(up.offset_at(tile.x))
-	# The dotted-line paint belongs to the **junction**, not the arm being crossed: one light
-	# governs every crossing where the spine meets a side street, so a crossing at that junction
-	# reads the same whichever of the two corridors it actually happens to cross. Checked on
-	# either corridor rather than only `across_x`'s, even though only the vertical one can answer
-	# `MAIN` today — a main road is stated as "one axis" as a design fact about the city
-	# (docs/CITY.md), not as a shortcut this predicate gets to take.
-	var main := map.street_kind_at(true, tile) == GameEnums.StreetKind.MAIN \
-			or map.street_kind_at(false, tile) == GameEnums.StreetKind.MAIN
-	if not main:
-		return CROSSING_V if across_x else CROSSING_H
-	# The spine's last two tiles before the tunnel are the border junction's outward crossing, and
-	# they are drawn as the road they lead on to rather than as a crossing: the picture in the mouth
-	# of a tunnel is asphalt going into the dark, and the border paints these same tiles onward
-	# under the portal, where crossing paint would be a ladder lying in the road. The tile type is
-	# untouched — a walker on the outer pavement still crosses here — only the picture changes.
-	# **The bridge end keeps its crossing paint.** The same two tiles lead on to the deck, and
-	# there the crossing is a real crossing in the open, in front of a bridge anybody can see the
-	# far side of; the tunnel is the one place the paint contradicts the picture.
-	if across_x and tile.y < across.road_start():
-		return _road_variant(map, tile)
-	if across_x:
-		# A north-south carriageway: she crosses east to west, so the lines run that way.
-		return CROSSING_MAIN_N if across.into_sidewalk(across.offset_at(tile.y)) == 0 \
-				else CROSSING_MAIN_S
-	return CROSSING_MAIN_W if up.into_sidewalk(up.offset_at(tile.x)) == 0 \
-			else CROSSING_MAIN_E
+	return street.px_of(offset) <= middle and middle <= street.px_of(offset + 1)

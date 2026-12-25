@@ -25,6 +25,23 @@
 #     sub-agent's own transcript (beside the parent's, by agent_id) is the one read, and a payload
 #     naming the sub-agent's file itself is read as it is; a cut last line hides nothing, and a
 #     60 MB transcript is searched in well under the hook's timeout
+#   - the work items a brief names, in a repository of its own with a worktree and a brief: every edit
+#     of any file there is refused, at any attempt, naming each unread item with its path, size and
+#     title beside the skills, which keep their own rule; it passes once the transcript shows the
+#     item as it stands now returned by a Read, whole or in parts that cover it, or by a plain cat;
+#     not by a part, a failed read, a cut output, or a command with a pipe, a redirection, an
+#     option or another program; where the result is not in the transcript the read's time is held against the
+#     file's; an item that changed is asked for again and the agent's own edit of it is not; an
+#     absolute path to a file outside the repository is held the same way; a read made before a
+#     compaction counts no more, for a session and for a sub-agent; the line is read bold, as a bullet,
+#     indented, with a list below it or a file's name alone, every such line counts, and one that names
+#     nothing that can be found is refused with the right form; an item that is no file is refused,
+#     naming the files that hold what it held; a transcript that cannot be read lets the edit through
+#     with a line said once; a brief with no Items line refuses a model's source (art/, assets/atlases/, a Blender script
+#     under docs/evidence/) at every attempt and nothing else, and "Items: none" refuses nothing; with
+#     no brief, in the main checkout and in a detached checkout, nothing is said, and the Codex
+#     adapter is never refused. Every other case here runs the hook where git has no answer, so that
+#     a brief for the branch under test changes none of them
 #   - the window after a refusal, with the hook's clock set to the second: an edit in the same
 #     second or one second after is refused in one line that is true of a call of the same message
 #     and of an edit made again too soon, and is not counted from; from two seconds after, the same
@@ -515,7 +532,7 @@ rules_read() {
             | jq -r '.hookSpecificOutput | .permissionDecision // (if .additionalContext then "context" else "none" end)')
         rules_text=$(printf '%s' "$rules_raw" \
             | jq -r '.hookSpecificOutput | .permissionDecisionReason // .additionalContext // empty')
-        rules_names=$(printf '%s\n' "$rules_text" | sed -n 's/^- \([a-z-]*\) (.*/\1/p' | tr '\n' ',')
+        rules_names=$(printf '%s\n' "$rules_text" | sed -n 's/^- \([A-Za-z0-9./_-]*\) (.*/\1/p' | tr '\n' ',')
     fi
     [ -n "$rules_unbounded" ] || note_hook_size "$1" "$rules_raw" "$rules_text"
 }
@@ -523,17 +540,31 @@ rules_read() {
 # what the size bounds are about.
 rules_unbounded=""
 
+# The checkout whose hook the rule cases call, and whose files they name. The hook looks for the
+# brief of the branch checked out there; with $root that is whatever branch this suite runs on, so
+# git is given no repository to answer from. The work items' cases point it at a repository of
+# their own.
+rules_root="$root"
+# Runs that checkout's project-rules.sh on the payload on stdin.
+project_rules() {
+    if [ "$rules_root" = "$root" ]; then
+        GIT_DIR="$work_dir/no-repository" "$rules_root/.claude/hooks/project-rules.sh"
+    else
+        "$rules_root/.claude/hooks/project-rules.sh"
+    fi
+}
+
 # One call of project-rules.sh: $1 session, $2 agent ("" for the main session), $3 tool, $4 the
-# file's path under $root ("" for a call that names no file), $5 the payload's transcript_path
+# file's path under $rules_root ("" for a call that names no file), $5 the payload's transcript_path
 # (the payload has none when it is empty).
 rules_call() {
     local payload
-    payload=$(jq -n --arg s "$1" --arg a "$2" --arg t "$3" --arg p "${4:+$root/$4}" --arg tp "${5:-}" \
+    payload=$(jq -n --arg s "$1" --arg a "$2" --arg t "$3" --arg p "${4:+$rules_root/$4}" --arg tp "${5:-}" \
         '{session_id: $s, tool_name: $t, tool_input: (if $p == "" then {} else {file_path: $p} end)}
          + (if $a == "" then {} else {agent_id: $a} end)
          + (if $tp == "" then {} else {transcript_path: $tp} end)')
     rules_read "project-rules.sh, $3 ${4:-(no file)}" \
-        "$(printf '%s' "$payload" | "$root/.claude/hooks/project-rules.sh")"
+        "$(printf '%s' "$payload" | project_rules)"
 }
 
 # One call of session-rules.sh: $1 session, $2 agent ("" for the main session), $3 source.
@@ -707,7 +738,7 @@ printf 'a file where the state directory would be\n' > "$work_dir/not-a-director
 unwritable_call() {
     rules_read "project-rules.sh, no writable state directory" \
         "$(printf '{"session_id":"unwritable","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$root/$gd_file" \
-            | TMPDIR="$work_dir/not-a-directory" "$root/.claude/hooks/project-rules.sh" 2>/dev/null)"
+            | TMPDIR="$work_dir/not-a-directory" project_rules 2>/dev/null)"
 }
 unwritable_call
 assert_rules "no writable state directory, first .gd edit -> context naming godot, not a refusal" context "godot,"
@@ -880,6 +911,358 @@ if [ "${CI:-}" = true ]; then
         fail "the retry's check of a 60 MB transcript took $tx_took s"
     fi
 fi
+
+# ------------------------------------------------------- the work items a brief names --------
+# A repository of its own: the hooks under test, one entry with items, a worktree on a branch and
+# that branch's brief in the main checkout, which is where tools/agent-setup.sh puts them.
+items_main="$work_dir/items-repository"
+items_tree=".claude/worktrees/some-model"
+mkdir -p "$items_main/.claude/briefs" "$items_main/docs/todo/2026-01-01-quiet-crab" \
+    "$items_main/docs/evidence/quiet-crab-a-model"
+cp -R "$root/.claude/hooks" "$root/.claude/skills" "$items_main/.claude/"
+crash_item="docs/todo/2026-01-01-quiet-crab/the-crash.md"
+truck_item="docs/todo/2026-01-01-quiet-crab/the-fire-truck.md"
+crash_text='# The crash with its people
+
+## What the player said of it
+
+- "thicker arms" (inbox #1 in quiet-crab)
+'
+printf '%s' "$crash_text" > "$items_main/$crash_item"
+printf '# The fire truck\n' > "$items_main/$truck_item"
+printf 'import math\nimport bpy\n' > "$items_main/docs/evidence/quiet-crab-a-model/model.py"
+printf 'import math\n' > "$items_main/docs/evidence/quiet-crab-a-model/measure.py"
+printf '.claude/\n' > "$items_main/.gitignore"
+git -C "$items_main" init -q -b main
+git -C "$items_main" add .
+git -C "$items_main" -c user.name=t -c user.email=t@example.com commit -q -m base
+git -C "$items_main" worktree add -q -b art/some-model "$items_main/$items_tree" main
+git -C "$items_main" worktree add -q --detach "$items_main/.claude/worktrees/a-review" main
+items_brief="$items_main/.claude/briefs/art-some-model.md"
+# $1 the brief's Items line, or "" for a brief without one. The words in the middle of a line that
+# follow it are none.
+write_items_brief() {
+    printf 'branch: art/some-model\n\n# A model\n%s\nA line `Items: docs/todo/x/not-this.md`.\n' "$1" > "$items_brief"
+}
+rules_root="$items_main"
+items_plain="$items_tree/notes.txt"
+
+rules_call items-no-brief "" Edit "$items_tree/art/props/bench.svg"
+assert_rules "a worktree whose branch has no brief, a model's source -> the skills alone" deny "svg-art,"
+rules_call items-no-brief "" Edit "$items_plain"
+assert_rules "a worktree whose branch has no brief, a file no skill governs -> nothing" none ""
+
+write_items_brief "Items: $crash_item, \`$truck_item\`."
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+assert_rules "a brief naming two items, an edit of a file no skill governs -> refused, naming both" \
+    deny "$crash_item,$truck_item,"
+assert_rules_say "the refusal gives an item's path, size, title and reading" \
+    "- $crash_item (1 KB): The crash with its people [not read]"
+assert_rules_say "the refusal says under which checkout the items are" "under $items_main/$items_tree where its path is not absolute"
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+assert_rules "the fourth attempt with neither read -> refused as the first was" deny "$crash_item,$truck_item,"
+rules_call items-no-payload "" Edit "$items_plain"
+assert_rules "a payload with no transcript -> let through, with context" context ""
+assert_rules_say "the refusal of a payload with no transcript lets nothing pass unsaid" "could not be checked for a whole read"
+rules_call items-no-payload "" Edit "$items_plain"
+assert_rules "said once, the next edit -> nothing" none ""
+rules_call items-lost "" Edit "$items_plain" "$tx_dir/not-there.jsonl"
+assert_rules "a transcript that is not there -> let through, with context" context ""
+assert_rules_say "saying where the hook looked" "cannot read this session's transcript at $tx_dir/not-there.jsonl"
+rules_call items-beside "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+assert_rules "the first edit of a governed file -> refused, naming the skill and the items" \
+    deny "godot,$crash_item,$truck_item,"
+
+# Appends to transcript $1 one call of a tool and what it returned, the shapes the harness writes.
+#   $2 the tool  $3 its input as JSON  $4 the message's own fields as JSON: when ("at"), and the
+#   result ("content", "is_error", "toolUseResult"), left out where the transcript has none
+item_call_count=0
+item_call() {
+    item_call_count=$((item_call_count + 1))
+    jq -nc --arg id "toolu_$item_call_count" --arg name "$2" --argjson input "$3" --argjson more "$4" '
+        {type: "assistant", timestamp: ($more.at // "2001-01-01T00:00:00.000Z"),
+            message: {content: [{type: "tool_use", id: $id, name: $name, input: $input}]}},
+        (if $more.content == null then empty else
+            {type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: $more.content}
+                + (if $more.is_error then {is_error: true} else {} end)]}}
+                + (if $more.toolUseResult then {toolUseResult: $more.toolUseResult} else {} end) end)' >> "$tx_dir/$1.jsonl"
+}
+# A Read by transcript $1 of the file $2 as it stands, from line $3, $4 lines of it ("" for both: whole).
+item_read() {
+    item_call "$1" Read \
+        "$(jq -nc --arg p "$2" --arg from "$3" --arg many "$4" '{file_path: $p}
+            + (if $from == "" then {} else {offset: ($from | tonumber), limit: ($many | tonumber)} end)')" \
+        "$(jq -nc --rawfile text "$2" --arg p "$2" --argjson from "${3:-1}" --argjson many "${4:-1000}" '
+            ($text | split("\n")[$from - 1:$from - 1 + $many]) as $lines
+            | {content: ([$lines | to_entries[] | "\(.key + $from)\t\(.value)"] | join("\n")),
+               toolUseResult: {type: "text", file: {filePath: $p, startLine: $from, content: ($lines | join("\n"))}}}')"
+}
+# A shell command $2 by transcript $1 that printed the text $3.
+item_shell() {
+    item_call "$1" Bash "$(jq -nc --arg c "$2" '{command: $c}')" "$(jq -nc --arg t "$3" '{content: $t}')"
+}
+crash_file="$items_main/$items_tree/$crash_item"
+write_items_brief "Items: $crash_item"
+
+item_read item-whole "$crash_file" "" ""
+rules_call item-whole "" Edit "$items_plain" "$tx_dir/item-whole.jsonl"
+assert_rules "the whole item read before the first edit -> let through" none ""
+item_read item-parts "$crash_file" 1 2
+rules_call item-parts "" Edit "$items_plain" "$tx_dir/item-parts.jsonl"
+assert_rules "a part of the item read -> refused" deny "$crash_item,"
+assert_rules_say "saying that it was read in part" "[read in part, or changed since]"
+item_read item-parts "$crash_file" 3 9
+rules_call item-parts "" Edit "$items_plain" "$tx_dir/item-parts.jsonl"
+assert_rules "the parts together cover the item -> let through" none ""
+
+# Where the transcript does not hold what a Read returned, its time is compared with the file's.
+item_call item-later Read "$(jq -nc --arg p "$crash_file" '{file_path: $p}')" '{"at": "2099-01-01T00:00:00.000Z"}'
+rules_call item-later "" Edit "$items_plain" "$tx_dir/item-later.jsonl"
+assert_rules "a read whose result the transcript lacks, later than the file -> let through" none ""
+item_call item-earlier Read "$(jq -nc --arg p "$crash_file" '{file_path: $p}')" '{}'
+rules_call item-earlier "" Edit "$items_plain" "$tx_dir/item-earlier.jsonl"
+assert_rules "one earlier than the file -> refused" deny "$crash_item,"
+item_call item-later-part Read "$(jq -nc --arg p "$crash_file" '{file_path: $p, limit: 2}')" '{"at": "2099-01-01T00:00:00.000Z"}'
+rules_call item-later-part "" Edit "$items_plain" "$tx_dir/item-later-part.jsonl"
+assert_rules "a part later than the file -> refused" deny "$crash_item,"
+
+# The shell: a plain cat whose output holds the whole file, alone or in a row of commands.
+item_shell item-cat "cat $crash_file" "$crash_text"
+item_shell item-cat-row "cd /somewhere && cat $crash_item; ls" "$crash_text"$'\nnotes.txt'
+for item_kind in item-cat item-cat-row; do
+    rules_call "$item_kind" "" Edit "$items_plain" "$tx_dir/$item_kind.jsonl"
+    assert_rules "a read by $item_kind -> let through" none ""
+done
+item_shell item-cat-cut "cat $crash_file" "${crash_text:0:40}"
+item_shell item-cat-piped "cat $crash_file | grep -v zz" "$crash_text"
+item_shell item-cat-redirected "cat $crash_file > copy.md; cat copy.md" "$crash_text"
+item_shell item-cat-numbered "cat -n $crash_file" "$crash_text"
+item_shell item-sed "sed -n 1,99p $crash_file" "$crash_text"
+item_shell item-head "head -99 $crash_file" "$crash_text"
+item_shell item-rg "rg . $crash_file" "$crash_text"
+item_shell item-listed "ls $crash_file" "$crash_file"
+item_call item-failed Read "$(jq -nc --arg p "$crash_file" '{file_path: $p}')" \
+    '{"at": "2099-01-01T00:00:00.000Z", "content": "File does not exist.", "is_error": true}'
+tx_call "$tx_dir/item-named.jsonl" Agent "$(jq -nc --arg p "Read $crash_item" '{prompt: $p}')"
+for item_kind in item-cat-cut item-cat-piped item-cat-redirected item-cat-numbered item-sed item-head item-rg \
+    item-listed item-failed item-named; do
+    rules_call "$item_kind" "" Edit "$items_plain" "$tx_dir/$item_kind.jsonl"
+    assert_rules "a transcript that holds only $item_kind -> refused" deny "$crash_item,"
+done
+
+# The skills keep their own rule beside it: refused once, let through unread at the third attempt.
+item_read item-skill "$crash_file" "" ""
+rules_call item-skill "" Edit "$items_tree/zz_probe.gd" "$tx_dir/item-skill.jsonl"
+assert_rules "the item read, the skill not -> refused, naming the skill alone" deny "godot,"
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_age item-skill-third ""
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_age item-skill-third ""
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+assert_rules "the third attempt with neither read -> the skill is let go, the item still refuses" deny "$crash_item,"
+assert_rules_say "and the skill's own line stands beside it" "The edit passes at the third attempt, so that a skill"
+
+# A sub-agent is judged by its own transcript, the parent's read of the item not counting.
+mkdir -p "$tx_dir/item-whole/subagents"
+cp "$tx_none" "$tx_dir/item-whole/subagents/agent-builder-two.jsonl"
+rules_call item-whole builder-two Edit "$items_plain" "$tx_dir/item-whole.jsonl"
+assert_rules "a sub-agent that takes over, the item read by its parent only -> refused" deny "$crash_item,"
+
+# An item that changes is asked for again; what the agent's own edit leaves in it is not.
+edit_item() {
+    rules_read "project-rules.sh, an edit of the item" "$(jq -nc --arg s "$1" --arg p "$crash_file" --arg tp "$tx_dir/$1.jsonl" \
+        --argjson input "$2" '{session_id: $s, tool_name: "Edit", transcript_path: $tp, tool_input: ({file_path: $p} + $input)}' \
+        | project_rules)"
+}
+item_read item-changes "$crash_file" "" ""
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+printf -- '- "and faster steam" (inbox #2 in quiet-crab)\n' >> "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "a sentence added to the item after it was read -> refused again" deny "$crash_item,"
+assert_rules_say "saying that it changed" "[read in part, or changed since]"
+touch -t 200001010000 "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "the change is seen in the content, whatever the file's time -> refused" deny "$crash_item,"
+item_read item-changes "$crash_file" 5 9
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "the changed part read -> let through" none ""
+touch "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "a new time on the same content -> nothing" none ""
+rules_age item-changes ""
+edit_item item-changes '{"old_string": "thicker arms", "new_string": "much $& \"thicker\" arms"}'
+assert_rules "an edit of the item itself, its skill not read yet -> refused" deny "playtest-feedback,"
+rules_age item-changes ""
+tx_call "$tx_dir/item-changes.jsonl" Skill '{"skill":"playtest-feedback"}'
+edit_item item-changes '{"old_string": "thicker arms", "new_string": "much $& \"thicker\" arms"}'
+assert_rules "the edit made again -> let through" none ""
+jq -nj --rawfile now "$crash_file" '$now | split("thicker arms") | join("much $& \"thicker\" arms")' > "$work_dir/edited"
+cat "$work_dir/edited" > "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "after the agent's own edit of the item -> not asked again" none ""
+printf -- '- "one more" (inbox #3 in quiet-crab)\n' >> "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "after somebody else's on top of it -> refused again" deny "$crash_item,"
+printf '%s' "$crash_text" > "$crash_file"
+
+# A file outside the repository that holds the player's words until the item is written.
+words_file="$work_dir/words-on-the-crash.md"
+printf '# What was said of the crash\n\nthin arms\n' > "$words_file"
+write_items_brief "Items: $words_file, $crash_item"
+rules_call words-source "" Edit "$items_tree/art/props/bench.svg" "$tx_none"
+assert_rules "an absolute path beside an item, a model's source -> refused, naming both" \
+    deny "svg-art,$words_file,$crash_item,"
+assert_rules_say "with the file's size and title" "- $words_file (1 KB): What was said of the crash"
+item_read words-part "$crash_file" "" ""
+item_read words-part "$words_file" 1 1
+rules_call words-part "" Edit "$items_plain" "$tx_dir/words-part.jsonl"
+assert_rules "the file read in part -> refused, naming it alone" deny "$words_file,"
+item_read words-part "$words_file" "" ""
+rules_call words-part "" Edit "$items_plain" "$tx_dir/words-part.jsonl"
+assert_rules "the file read whole -> let through" none ""
+
+# A read made before the context was compacted counts no more: found in the transcript or noted by an
+# edit that passed, for a session and for a sub-agent.
+compacted_line='{"type":"system","subtype":"compact_boundary","content":"Conversation compacted","uuid":"u"}'
+write_items_brief "Items: $crash_item"
+for compacted_agent in "" builder-three; do
+    compacted="item-compacted${compacted_agent:+/subagents/agent-$compacted_agent}"
+    mkdir -p "$tx_dir/item-compacted/subagents"
+    item_read "$compacted" "$crash_file" "" ""
+    printf '%s\n' "$compacted_line" >> "$tx_dir/$compacted.jsonl"
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: read, then compacted -> refused" deny "$crash_item,"
+    assert_rules_say "saying why" "[read only before the context was compacted]"
+    item_read "$compacted" "$crash_file" 1 2
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: a part read after it -> refused" deny "$crash_item,"
+    item_read "$compacted" "$crash_file" "" ""
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: read whole after it -> let through" none ""
+    item_shell "$compacted" "ls" 'a tool that prints "subtype":"compact_boundary"'
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: the words in a tool's output are no compaction" none ""
+    printf '%s\n' "$compacted_line" >> "$tx_dir/$compacted.jsonl"
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: compacted again after an edit that passed -> refused" deny "$crash_item,"
+    item_read "$compacted" "$crash_file" "" ""
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_none"
+    assert_rules "${compacted_agent:-a session}: read again -> let through, and noted" none ""
+done
+
+# The forms of the line. $1 what is tried, $2 the brief's lines, $3 the items an edit is refused for.
+assert_items_line() {
+    write_items_brief "$2"
+    rules_call "items-form-$((item_forms += 1))" "" Edit "$items_plain" "$tx_none"
+    assert_rules "$1 -> refused, naming what it names" deny "$3"
+}
+item_forms=0
+crash_name="${crash_item##*/}"
+truck_name="${truck_item##*/}"
+assert_items_line "a line of its own for each" "Items: $crash_item"$'\n\n## Amendment\n'"Items: $truck_item" \
+    "$crash_item,$truck_item,"
+assert_items_line "none, and an amendment that names one" "Items: none, no model yet"$'\n\n'"Items: $crash_item" "$crash_item,"
+assert_items_line "none and a path in one line" "Items: none of the models yet, $crash_item" "$crash_item,"
+assert_items_line "bold, with a file's name alone" "**Items:** \`$crash_item\`, \`$truck_name\` (the truck)." \
+    "$crash_item,$truck_item,"
+assert_items_line "a bullet, and names without an ending" "- **Items**: the-crash, the-fire-truck" "$crash_item,$truck_item,"
+assert_items_line "indented and in small letters" "   items: $crash_name" "$crash_item,"
+assert_items_line "one item" "Item: $crash_name" "$crash_item,"
+assert_items_line "a list below it" $'Items:\n\n- '"$crash_item"$'\n- the truck: `'"$truck_name"$'`\n\n- docs/not-one-of-them.md' \
+    "$crash_item,$truck_item,"
+assert_items_line "a line that goes on after a comma" "Items: $crash_item,"$'\n  '"$truck_item"$'\nVerify: tools/x.sh' \
+    "$crash_item,$truck_item,"
+
+# A line that names nothing that can be found is said, and refuses at every attempt.
+for item_words in "the fire truck" "" "docs/todo/2026-01-01-quiet-crab/" "docs/todo/<entry>/<item>.md"; do
+    write_items_brief "Items: $item_words"
+    for attempt in first second third; do
+        rules_call items-unclear "" Edit "$items_plain" "$tx_none"
+        assert_rules "Items: $item_words, the $attempt attempt -> refused" deny ""
+    done
+    assert_rules_say "saying what it could not read" "$item_words\" "
+    assert_rules_say "with the right form" "    Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md"
+done
+mkdir -p "$items_main/$items_tree/docs/todo/2026-01-02-calm-owl"
+printf '# Another\n' > "$items_main/$items_tree/docs/todo/2026-01-02-calm-owl/$crash_name"
+write_items_brief "Items: $crash_name, $truck_item"
+rules_call items-two-of-a-name "" Edit "$items_plain" "$tx_none"
+assert_rules "a name two files have, beside a path -> refused, naming the path's" deny "$truck_item,"
+assert_rules_say "saying that two have it" "\"$crash_name\" is the name of 2 files under docs/todo/"
+rm -r "$items_main/$items_tree/docs/todo/2026-01-02-calm-owl"
+write_items_brief "2. **\`Items:\` is read kindly.** Every such line counts."
+rules_call items-mentioned "" Edit "$items_plain" "$tx_none"
+assert_rules "a sentence about the line -> nothing" none ""
+
+# An item that is no file is refused at every attempt, saying where its words went.
+write_items_brief "Items: docs/todo/2026-01-01-quiet-crab/the-fire-trcuk.md"
+rules_call item-mistyped "" Edit "$items_plain" "$tx_none"
+assert_rules "a path with a typing error -> refused" deny ""
+assert_rules_say "saying that git knows none" "the-fire-trcuk.md is no file here: git knows no such file"
+assert_rules_say "and which names are like it" "$truck_item"
+write_items_brief "Items: $crash_item"
+mv "$crash_file" "$work_dir/the-crash.md"
+rules_call item-put-away "" Edit "$items_plain" "$tx_none"
+assert_rules "an item deleted and not committed -> refused" deny ""
+assert_rules_say "saying what prints it" ":$crash_item prints it as it last stood"
+drivers_item="docs/todo/2026-01-01-quiet-crab/two-drivers-who-argue.md"
+printf '# The drivers\n\n## What the player said of it\n\n- "thicker arms" (inbox #1 in quiet-crab)\n' \
+    > "$items_main/$items_tree/$drivers_item"
+printf '# The wrecks\n' > "$items_main/$items_tree/docs/todo/2026-01-01-quiet-crab/the-crash-on-the-sidewalk.md"
+git -C "$items_main/$items_tree" add -A
+git -C "$items_main/$items_tree" -c user.name=t -c user.email=t@example.com commit -q -m split
+for attempt in first second third; do
+    rules_call item-split "" Edit "$items_plain" "$tx_none"
+    assert_rules "an item that was split, the $attempt attempt -> refused" deny ""
+done
+assert_rules_say "naming the file that quotes what it quoted" "$drivers_item"
+assert_rules_say "and the one with its name's words" "docs/todo/2026-01-01-quiet-crab/the-crash-on-the-sidewalk.md"
+assert_rules_say "and who corrects the line" "Correct the line in the brief yourself"
+write_items_brief "Items: $drivers_item"
+item_read item-split-read "$items_main/$items_tree/$drivers_item" "" ""
+rules_call item-split-read "" Edit "$items_plain" "$tx_dir/item-split-read.jsonl"
+assert_rules "the line corrected and the file read -> let through" none ""
+rules_call item-split-read "" Edit "$items_tree/art/props/bench.svg" "$tx_dir/item-split-read.jsonl"
+assert_rules "and a model's source -> its skill alone" deny "svg-art,"
+write_items_brief "Items: $work_dir/no-such-words.md"
+rules_call item-local-gone "" Edit "$items_plain"
+assert_rules "a local file that is not there, no transcript -> refused" deny ""
+
+write_items_brief "Items: $truck_item"
+rules_call items-main-checkout "" Edit "notes.txt" "$tx_none"
+assert_rules "the main checkout on main -> nothing" none ""
+rules_call items-detached "" Edit ".claude/worktrees/a-review/notes.txt" "$tx_none"
+assert_rules "a detached review checkout -> nothing" none ""
+rules_unbounded=1
+rules_call codex-items "" Edit "$items_plain" "$tx_none"
+assert_rules "the Codex adapter -> nothing" none ""
+rules_unbounded=""
+
+write_items_brief ""
+for source_file in art/props/bench.svg assets/atlases/membership.json docs/evidence/quiet-crab-a-model/model.py; do
+    for attempt in first second third; do
+        rules_call items-missing "" Edit "$items_tree/$source_file"
+        rules_age items-missing ""
+        assert_rules "no Items line, $source_file, the $attempt attempt -> refused" deny ""
+    done
+    assert_rules_say "saying that the line is missing" "has no line that names the work items of its models"
+done
+rules_read "project-rules.sh, a new Blender script" "$(jq -n --arg p "$items_main/$items_tree/docs/evidence/new.py" \
+    '{session_id: "items-new", tool_name: "Write", tool_input: {file_path: $p, content: "import bpy\n"}}' | project_rules)"
+assert_rules_say "no Items line, a Blender script not written yet -> refused" "has no line that names the work items"
+rules_call items-missing-docs "" Edit "$items_tree/docs/evidence/quiet-crab-a-model/measure.py"
+assert_rules "no Items line, a script that builds no model -> the skills alone" deny "verify,session-captures,"
+rules_call items-missing-tools "" Edit "$items_tree/tools/zz_probe.py"
+assert_rules "no Items line, tooling -> the skills alone" deny "python-tooling,cli-tools,"
+rules_call items-missing-plain "" Edit "$items_tree/docs/CITY.md"
+assert_rules "no Items line, a doc -> nothing" none ""
+write_items_brief "Items: none, the logo is no model"
+rules_call items-none "" Edit "$items_tree/art/logo.svg"
+assert_rules "Items: none, a file under art/ -> the skills alone" deny "svg-art,"
+rules_root="$root"
 
 # ---------------------------------------------------------------- per-agent marker keying -----
 rules_call main-session sub-agent-a Edit "$gd_file"
@@ -1152,7 +1535,7 @@ assert_first_edit "a path that climbs out of the repository -> nothing" \
     "" "../zz-elsewhere/src/events/x.gd"
 rules_read "project-rules.sh, a path outside the repository" \
     "$(printf '{"session_id":"outside-session","tool_name":"Edit","tool_input":{"file_path":"/tmp/elsewhere/src/events/x.gd"}}' \
-        | "$root/.claude/hooks/project-rules.sh")"
+        | project_rules)"
 assert_rules "a same-named folder outside the repository -> nothing" none ""
 
 # ------------------------------------------------- CLAUDE.md's path table and the hook's rows ---

@@ -89,6 +89,10 @@ var _role_offers := {}
 ## The home street's tile rect, asked once a ground (`_doorstep()`).
 var _doorstep_rect := Rect2i()
 var _doorstep_is_known := false
+## Where a car called to a front has a road on this map (`roads()`).
+var _roads: RoadsToAFront
+## The question a row asks -> the tiles its scan refused for paving alone (`fronts_short_of_road()`).
+var _short_of_road := {}
 
 ## The ground of a walk on `map` routed by `corridor` (null for a walk with no routes), setting off
 ## from the home's front door or not (`from_the_door`), each tile offered as often as `weights`
@@ -153,11 +157,12 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ## its tiles is offered `Weights.precinct()` times over. Weighting the ground rather than adding a
 ## rule keeps everything that reads the answer working unchanged.
 ##
-## **A parked vehicle is refused a tile from which it would shut the crossing street's sidewalk**
-## (`_keeps_the_corner_open()`), which only a vehicle longer than any of today's does, and kept under a question of its
-## own for the same reason as the next.
+## **What shuts its sidewalk is refused a tile from which it would shut the crossing street's too**
+## (`_keeps_the_corner_open()`): a parked vehicle, or a thing that fills its sidewalk, the restaurant's tables and the
+## dug-up sidewalk among them, on the tile beside a junction. Kept under a question of its own for the same reason as the
+## next.
 ##
-## **Anything `EventDef.lies_as_a_spread()` is refused a corner**, kept under a question of its own so the
+## **Anything `EventDef.takes_no_corner()` is refused a corner**, kept under a question of its own so the
 ## scan stays shared with every row that has no orientation to get wrong on one: a tile whose two
 ## coordinates are both inside a street belongs to two streets at once, and there is no single
 ## street left for a spread to lie across or be centered on.
@@ -167,10 +172,15 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ## has no wall at all for the burnt building's red arrow to end on, and it is the last night's
 ## building. Kept under its own question, so a poster crew asking for the same lane keeps the
 ## station's front.
+##
+## **A row that burns its front is refused one whose street has too little road for the engine it
+## calls** (`RoadsToAFront.is_short_of_road()`): one on a pedestrian street, which has none, and one that
+## paving cuts off within `RoadsToAFront.ROOM` with no such length of road on the other side either.
+## They are kept apart (`fronts_short_of_road()`) for the fire her walk lays where it offers no other.
 func tiles_for(def: EventDef, side: int = -1) -> Array[Vector2i]:
 	var wanted: int = def.sidewalk_lane() if side < 0 else side
 	var scanned := _scanned(def, wanted)
-	if not def.lies_as_a_spread() and not _can_reach_a_corner(def):
+	if not def.takes_no_corner() and not _can_reach_a_corner(def):
 		return scanned
 	var question := _question(def, wanted)
 	if not _tiles.has(question):
@@ -206,10 +216,9 @@ func offers_for(def: EventDef, side: int = -1) -> Dictionary:
 ## question, since the wall band has a gradient, and so is whether a wall is one by cost, since two
 ## rows alike in everything else can still disagree about the rim.
 ##
-## **No row that stands only in alleys stands in one she has to walk down**
-## (`EventDef.stands_only_in_alleys()`: the robber and the mouse). An alley the day's corridor runs
-## through is ground she has no way around, and a robbery has no telegraph she could see coming: a
-## risk with no warning is only fair on ground she chose to enter.
+## **No row that stands only in alleys stands in one she has to walk down**, and nothing here has to
+## refuse it: no route goes through an alley (`RouteTree`), so every alley is ground she chooses to
+## enter, which is where a risk with no telegraph she could see coming, a robbery, is fair.
 ##
 ## With no corridor, or for a row the day does not place for a role
 ## (`GameEnums.BlockerRole.NONE`), the answer is `offers_for()`'s.
@@ -222,10 +231,7 @@ func offers_for_role(def: EventDef, role: GameEnums.BlockerRole) -> Dictionary:
 	if not _role_offers.has(question):
 		var offers := {}
 		var open := offers_for(def)
-		var only_in_alleys := def.stands_only_in_alleys()
 		for tile: Vector2i in open:
-			if only_in_alleys and _corridor.depth(tile) == 0:
-				continue
 			var times := _times_for_role(tile, role, def.ends_the_day(), by_cost)
 			if times > 0:
 				offers[tile] = int(open[tile]) * times
@@ -245,9 +251,24 @@ func offers_for_role_at(def: EventDef, role: GameEnums.BlockerRole, tile: Vector
 		return false
 	if _corridor == null or role == GameEnums.BlockerRole.NONE:
 		return true
-	if def.stands_only_in_alleys() and _corridor.depth(tile) == 0:
-		return false
 	return _times_for_role(tile, role, def.ends_the_day(), is_a_wall_by_cost(def)) > 0
+
+## **The fronts `tiles_for(def)` refuses for want of road and for nothing else**, each once, in the
+## map's own order: the second choice of a fire her walk lays (`SitedGround.short_of_road()`). Empty for
+## a row that burns no front.
+func fronts_short_of_road(def: EventDef) -> Array[Vector2i]:
+	if not def.burns_its_front():
+		return [] as Array[Vector2i]
+	_scanned(def, def.sidewalk_lane())
+	var question := _scan_question(def, def.sidewalk_lane())
+	var kept: Array[Vector2i] = _short_of_road[question]
+	return kept
+
+## Where a car called to a front has a road on this ground's map.
+func roads() -> RoadsToAFront:
+	if not _roads:
+		_roads = RoadsToAFront.new(_map)
+	return _roads
 
 # ------------------------------------------------------------------ the scan ---
 
@@ -259,20 +280,25 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 	if _map.is_closed(tile) or _doorstep().has_point(tile) or _map.is_held_at(tile) \
 			or _map.is_on_home_block(tile) or _map.fixtures().refused_tiles().has(tile) \
 			or _station_of(def).has_point(tile + Vector2i.UP) \
-			or not _wants_this_side(tile, side):
+			or not _wants_this_side(tile, side) \
+			or (def.burns_its_front() and roads().is_short_of_road(tile)):
 		return false
 	return not _is_refused_at_a_corner(def, tile)
 
 ## What `def` asks of the ground when it wants `side`: rows that ask the same thing share one
-## answer. A spread asks for no corner on top of what its scan asks (`_scan_question()`), and a parked vehicle
-## long enough to reach over one for none near it.
+## answer. A spread asks for no corner on top of what its scan asks (`_scan_question()`), and a body long
+## enough to reach over one for none near it, by its own length and by which vehicles it may be.
 func _question(def: EventDef, side: int) -> String:
-	var question := _scan_question(def, side) + ("|no-corner" if def.lies_as_a_spread() else "")
-	return question + ("|corner-clear-%.1f" % def.obstructs_within() if _can_reach_a_corner(def) else "")
+	var question := _scan_question(def, side) + ("|no-corner" if def.takes_no_corner() else "")
+	if not _can_reach_a_corner(def):
+		return question
+	var body := def.body()
+	return "%s|corner-clear-%s-%s-%s" % [question, body.vehicles(), body.half_along_its_street(false),
+			body.half_along_its_street(true)]
 
 ## What `def` asks of the scan when it wants `side`: the kinds of tile it stands on, the lane of
 ## the sidewalk (a parked vehicle is put where what stands at the kerb is, so the two share a scan), and
-## whether it burns the front it stands at.
+## whether it burns the front it stands at, which two of the refusals turn on.
 func _scan_question(def: EventDef, side: int) -> String:
 	if side == EventDef.Pavement.PARKED:
 		side = EventDef.Pavement.AT_THE_KERB
@@ -293,7 +319,9 @@ func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 	var refused := _map.fixtures().refused_tiles()
 	var station := _station_of(def)
 	var precinct := _weights.precinct()
+	var burns := def.burns_its_front()
 	var open: Array[Vector2i] = []
+	var short_of_road: Array[Vector2i] = []
 	for type in def.ground_kinds():
 		for candidate in _map.tiles_of_type(type as GameEnums.TileType):
 			if _map.is_closed(candidate) or doorstep.has_point(candidate) \
@@ -302,11 +330,16 @@ func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 					or station.has_point(candidate + Vector2i.UP) \
 					or not _wants_this_side(candidate, side):
 				continue
+			if burns and roads().is_short_of_road(candidate):
+				short_of_road.append(candidate)
+				continue
 			open.append(candidate)
 			if _map.street_kind_at(true, candidate) == GameEnums.StreetKind.PEDESTRIAN \
 					or _map.street_kind_at(false, candidate) == GameEnums.StreetKind.PEDESTRIAN:
 				for _extra in precinct - 1:
 					open.append(candidate)
+	if burns:
+		_short_of_road[_scan_question(def, side)] = short_of_road
 	return open
 
 ## The tiles of the home street on a walk that sets off from the home's front door, else none.
@@ -334,32 +367,37 @@ func _is_a_corner(tile: Vector2i) -> bool:
 	return offsets.x >= 0 and offsets.y >= 0
 
 ## Whether `def` is refused `tile` for a junction's corner it stands in or reaches over: a spread on the corner
-## itself, and a parked vehicle where it leaves her too little of the crossing street's sidewalk
+## itself, and what shuts its own sidewalk where it leaves her too little of the crossing street's
 ## (`_keeps_the_corner_open()`).
 func _is_refused_at_a_corner(def: EventDef, tile: Vector2i) -> bool:
-	if def.lies_as_a_spread() and _is_a_corner(tile):
+	if def.takes_no_corner() and _is_a_corner(tile):
 		return true
 	return _can_reach_a_corner(def) and not _keeps_the_corner_open(def, tile)
 
-## Whether a parked vehicle is so long that it shuts the crossing street's sidewalk from the tile beside a junction:
-## what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask.
+## Whether what shuts its sidewalk, parked along it (`EventDef.Pavement.PARKED`) or solid on its own ground
+## (`BodySpec.stands_on_its_ground()`), is so long that it shuts the crossing street's too from the tile beside a
+## junction: what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask.
 func _can_reach_a_corner(def: EventDef) -> bool:
-	return def.sidewalk_lane() == EventDef.Pavement.PARKED and def.obstructs_within() \
+	if def.sidewalk_lane() != EventDef.Pavement.PARKED and not def.body().stands_on_its_ground():
+		return false
+	return def.body().half_along_its_street(false) \
 			> Tuning.TILE_SIZE * 0.5 + _map.lattice().narrowest_sidewalk_px() - SidewalkStance.HER_WIDTH
 
-## **Whether a parked vehicle on `tile` leaves her the crossing street's sidewalk at both ends of its street**: what
+## **Whether `def` on `tile` leaves her the crossing street's sidewalk at both ends of its street**: what
 ## lies between the tile's middle and the junction box, and the sidewalk of the crossing street inside the box, less
-## the vehicle's own reach along its street, is as wide as she is (`SidewalkStance.HER_WIDTH`).
+## half the length of the body that would stand there, is as wide as she is (`SidewalkStance.HER_WIDTH`). On a corner
+## itself it does not, and off every street, in a square, there is no corner to shut.
 func _keeps_the_corner_open(def: EventDef, tile: Vector2i) -> bool:
 	var offsets := _map.corridor_offsets(tile)
 	if (offsets.x >= 0) == (offsets.y >= 0):
-		return false
+		return offsets.x < 0
 	var vertical := offsets.x >= 0
 	var crossing := _map.lattice().cross_streets(vertical)
 	var at := _map.tile_to_world(tile)
 	var past := crossing.into_px(at.y if vertical else at.x) - crossing.width_px()
 	var nearest := minf(past, crossing.period_px() - crossing.width_px() - past)
-	return nearest + crossing.sidewalk_px() - def.obstructs_within() >= SidewalkStance.HER_WIDTH
+	var reach := def.on_the_street_at(at).body().half_along_its_street(vertical)
+	return nearest + crossing.sidewalk_px() - reach >= SidewalkStance.HER_WIDTH
 
 ## Whether `tile` is the lane of the sidewalk `side` names (`EventDef.Pavement`).
 ##

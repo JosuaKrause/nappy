@@ -15,7 +15,7 @@ extends RefCounted
 ## **Which cases keep a generated city, and why** (a suite that builds a real city and is not a
 ## direct test of the city says so). The cases over `_days` (`BASE_SEED`, `SEEDS` cities, each planned
 ## on `DAYS`) hold the construction's promises of **every day the generator plans**: a route is a walk
-## that arrives, it stays off shut streets, the main road and a carriageway, it ends where it
+## that arrives, it stays off shut streets, the main road, a carriageway and the alleys, it ends where it
 ## touches its area, no route crosses or runs beside another open park, a street holding only ends is
 ## off the tree, the two routes of one area share no cell, every reachable calm area is on the tree,
 ## a gap is a street between two strands, and the same day grows the same tree. Each is an exact
@@ -53,14 +53,18 @@ class Day extends RefCounted:
 	## them: one `CityMap` is shared by every day of a seed and `repaint()` moves what is calm, so
 	## asking a later test to re-grow day 1 asks it against day 14's city.
 	var again: RouteTree
-	## Each calm area's edge (`CalmEdge`) by its block, made while the map was painted for this day,
-	## since `CalmEdge.of()` reads which tiles are calm and the map moves on to the next day.
+	## The edge (`CalmEdge`) of each area that is calm on this day, by its block. An edge is the same on
+	## every day, since it reads what can be walked and never what a block is; which areas are calm is
+	## the day's.
 	var edges := {}
 	## Tile -> true for every tile of an open calm area's ground and of the streets that hold a cell of its
 	## edge, taken while the map was painted for this day: what R2 keeps a route off.
 	var spared := {}
 
 var _days: Array[Day] = []
+## How many of the cities have a witness that goes through an alley, the premise of
+## `_test_no_route_goes_through_an_alley()`.
+var _witnesses_in_an_alley := 0
 ## The layout every city and every drawn map of the suite is on.
 var _lattice: StreetLattice
 
@@ -71,8 +75,11 @@ func _init(lattice := Lattices.game()) -> void:
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
 		var map := CityGenerator.generate(BASE_SEED + i * 31, _lattice)
+		_test_no_route_goes_through_an_alley(t, map)
 		for day: int in DAYS:
 			_days.append(_plan(map, day))
+	t.check(_witnesses_in_an_alley > 0, "a route could go through an alley: the witness does in %d of %d cities"
+			% [_witnesses_in_an_alley, SEEDS])
 	_test_a_route_is_a_walk_from_the_calm_to_the_door(t)
 	_test_the_tree_only_uses_streets_that_are_there(t)
 	_test_no_route_runs_along_the_main_road(t)
@@ -260,7 +267,7 @@ const LONG_PARKS_DEAD_ENDS := {Vector3i(9, 4, 1): false, Vector3i(8, 5, 0): true
 ## (`Lattices.the_players_streets()`), found by growing trees with the check in `RouteTree._end_is_clear()` taken out.
 ## About one roll in a thousand does, since a walk seldom keeps to the box's far row, so the case names them and
 ## checks that the way is there: on other streets it fails there and asks for a roll of its own.
-const LONG_PARK_ROLLS: Array[int] = [958, 18]
+const LONG_PARK_ROLLS: Array[int] = [1502, 18]
 
 ## **A route does not take over a way that touches its own park again** (inbox #1950 in lilac-koala, the player:
 ## route calculations stop when they touch a park). A junction where a street ends against the side of a park of two
@@ -615,6 +622,47 @@ func _test_no_route_runs_along_the_main_road(t: TestRunner) -> void:
 								("seed %d day %d: %s's route stands on the main road only where " +
 								"it crosses at a junction (%s)")
 								% [planned.map.city_seed(), planned.day, branch.area, tile])
+
+## **No route goes through an alley, on any day.** *(inbox #2668 in fluffy-panda, the player: "if you exit an
+## alley there is no obvious next direction to go"; "let's take the alleys out of the route planning".)*
+## On every day of the run, the tutorial's own with its route, no cell of the tree (a branch, the trunk,
+## the spur) holds a tile of a through-alley, asked of `CityMap.alley_lots()` and the tile's type tile by
+## tile. An alley whose street the tree walks is still reached (`RouteTree.reaches_the_alley()`), so it
+## is the planning that leaves them out and not the city. A courtyard's archway is paved as an alley and
+## is none.
+##
+## **It cannot pass vacuously**: the generator's witness, grown on the same city by the same code, does
+## go through one, which is counted over the days' cities by `_witnesses_in_an_alley`.
+func _test_no_route_goes_through_an_alley(t: TestRunner, map: CityMap) -> void:
+	var alleys := {}
+	for rect in map.alley_lots():
+		for tile in map.rect_tiles(rect):
+			if map.tile_at(tile) == GameEnums.TileType.ALLEY:
+				alleys[tile] = true
+	var walks := TutorialWalks.on(map)
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		map.repaint(state)
+		var tree := RouteTree.for_day(map, day, walks.route_for(DaySpec.for_day(day).tutorial_walk()))
+		var held := _tiles_held_in(tree, map, alleys)
+		t.check(held.is_empty(), "seed %d day %d: no route goes through an alley (%s)"
+				% [map.city_seed(), day, held.slice(0, 3)])
+		var reached := map.alley_lots().filter(func(rect: Rect2i) -> bool:
+			return alleys.has(rect.position) and tree.reaches_the_alley(map, rect))
+		t.check(not reached.is_empty(), "seed %d day %d: an alley beside a route is still reached"
+				% [map.city_seed(), day])
+	if not _tiles_held_in(RouteTree.for_the_run(map), map, alleys).is_empty():
+		_witnesses_in_an_alley += 1
+
+## The tiles of `wanted` the cells of `tree` hold.
+func _tiles_held_in(tree: RouteTree, map: CityMap, wanted: Dictionary) -> Array[Vector2i]:
+	var held: Array[Vector2i] = []
+	for cell: Vector2i in tree.cells():
+		for tile in _tiles_of(map, cell):
+			if wanted.has(tile):
+				held.append(tile)
+	return held
 
 ## **A route crosses a carriageway only at a junction.** *(2026-09-13, PLAYTEST-69: "the routing
 ## should only cross the street at intersections. in block crossings are possible in game but

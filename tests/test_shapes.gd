@@ -15,6 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_distance_to_spine_of_a_point(t)
 	_test_distance_to_spine_of_a_segment(t)
 	_test_a_shape_reaches_over_a_rect(t)
+	_test_the_point_of_a_shape_nearest_another(t)
 	_test_collision_shape_types_and_sizes(t)
 	_test_band_reduces_to_a_point_under_its_own_radius(t)
 	_test_every_catalogue_row_agrees_with_its_shape(t)
@@ -57,6 +58,16 @@ func _test_distance_to_spine_of_a_point(t: TestRunner) -> void:
 			"on a point's own spine (the origin) is zero")
 	t.check(is_equal_approx(shape.distance_to_spine(Vector2(3.0, 4.0)), 5.0),
 			"off it is the plain Euclidean distance, whatever the shape's own radius is")
+
+## The point of a body nearest another: on its edge toward a point outside it, the point itself where the body covers it.
+func _test_the_point_of_a_shape_nearest_another(t: TestRunner) -> void:
+	var disc := GroundShape.point(10.0)
+	t.check(disc.nearest_to(Vector2(30, 0), Vector2.ZERO).is_equal_approx(Vector2(10, 0)), "a disc's edge toward the point")
+	t.check(disc.nearest_to(Vector2(3, 4), Vector2.ZERO).is_equal_approx(Vector2(3, 4)), "a point it covers is its own")
+	var long := GroundShape.segment(40.0, 5.0)
+	t.check(long.nearest_to(Vector2(20, 50), Vector2.ZERO).is_equal_approx(Vector2(20, 5)), "beside a segment, straight across")
+	t.check(long.nearest_to(Vector2(0, 100), Vector2(0, 10), Vector2.DOWN).is_equal_approx(Vector2(0, 55)),
+			"past the end of one lying the other way, its rounded end")
 
 ## Asked of a rect 12 by 8 px round the origin: from its side, past its corner, from inside, and of a
 ## segment whose ends are both well off it.
@@ -177,12 +188,12 @@ func _test_every_seal_candidate_agrees_with_its_shape(t: TestRunner) -> void:
 # not a disc.
 
 const _SPREAD_LOOKS: Array[EventDef.Look] = [
-	EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.ROADBLOCK,
+	EventDef.Look.ROADBLOCK,
 	EventDef.Look.CLOSING_ROADBLOCK,
-	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL, EventDef.Look.CAFE,
+	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
 	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-	EventDef.Look.SCAFFOLDING, EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
+	EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:
@@ -255,8 +266,8 @@ func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> v
 				"the map has a real %s street to check" % ("horizontal" if horizontal else "vertical"))
 		if not segment:
 			continue
-		var positions := StreetSpread.by_reach(map.tile_rect_to_world(segment.tile_rect()),
-				segment.horizontal, def.obstructs_within())
+		var positions := StreetSpread.of_a_row(map.tile_rect_to_world(segment.tile_rect()),
+				segment.horizontal, def.body())
 		t.check(positions.size() > 0, "the seal places at least one body on this street")
 		if positions.is_empty():
 			continue
@@ -384,7 +395,7 @@ func _test_a_built_building_carries_its_own_footprint_as_its_body(t: TestRunner)
 
 # -------------------------------------------------------------- the strike box ---
 
-## `Tuning.CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH` is the lethal rectangle
+## The front half of the car's ground (`VehicleFootprint.front_covers()`) is the lethal rectangle
 ## `CrowdExcitement.will_be_lethal()` reads — a different mechanism from this shape, on the player's own
 ## "lethal != noise" — but the noise shape still has to be at least as big as what it stands next
 ## to, or a car would read (and cast a shadow) smaller than the box that actually kills. If this
@@ -393,12 +404,12 @@ func _test_a_crowd_car_shape_is_not_smaller_than_its_strike_box(t: TestRunner) -
 	var car := CrowdAgent.new(CrowdAgent.Kind.CAR)
 	var shape: GroundShape = car.lane().strategy().ground_shape()
 	car.free()
-	t.check(shape.reach() >= Tuning.CAR_STRIKE_HALF_LENGTH,
+	t.check(shape.rect_half_extents().x >= TheCar.half_length(Vector2.RIGHT),
 			"a car's noise shape reaches at least as far as its strike box's half-length (%.1f >= %.1f)"
-			% [shape.reach(), Tuning.CAR_STRIKE_HALF_LENGTH])
-	t.check(shape.rounding_radius() >= Tuning.CAR_STRIKE_HALF_WIDTH,
+			% [shape.rect_half_extents().x, TheCar.half_length(Vector2.RIGHT)])
+	t.check(shape.rect_half_extents().y >= TheCar.half_width(Vector2.RIGHT),
 			"and across at least as far as its strike box's half-width (%.1f >= %.1f)"
-			% [shape.rounding_radius(), Tuning.CAR_STRIKE_HALF_WIDTH])
+			% [shape.rect_half_extents().y, TheCar.half_width(Vector2.RIGHT)])
 
 # ---------------------------------------------------------------- the pictures ---
 

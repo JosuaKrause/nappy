@@ -30,20 +30,20 @@ extends RefCounted
 ## **The floor under all three is what one crossing costs, not taste.** *(2026-09-19: "the steam
 ## frequencies are too slow.")* A vent stands on a one-tile cell and holds her centre
 ## `EventCatalogue.STEAM_VENT_BODY` + `Tuning.PLAYER_BODY_RADIUS` (16 + 14 = 30px) out, so clearing it
-## means covering 60px — 0.65s at `Tuning.WALK_SPEED` (92px/s). A vent's corridor is shut for
+## means covering 60px — 0.48s at `Tuning.WALK_SPEED` (124px/s). A vent's corridor is shut for
 ## `EventCatalogue.FINALE_STEAM_BLOWS_FOR` and open for the rest of its period, so the shortest period leaves
-## `4.0 − 2.0 = 2.0s` of open corridor against that 0.65s: a second and a third of margin, which is
+## `4.0 − 2.0 = 2.0s` of open corridor against that 0.48s: a second and a half of margin, which is
 ## the "at least a second" a gate owes somebody who started walking a moment too late. Anything
-## under 3.7s would stop owing it.
+## under 3.5s would stop owing it.
 const FINALE_STEAM_PERIODS: Array[float] = [4.0, 4.5, 5.5]
 
 ## **How far into their clocks the vents and the explosions outside are as the section begins**, in
 ## seconds, so that what they are at when she reaches the basement is what the corridor's cost was found
-## fair at: somebody who runs only from the masked man is there 19s in and passes with a wait at one vent and
-## little on the meter. The first explosion comes before the basement, where the meter does not go down:
-## in the hallway she crosses if she is still there, else in the lobby (`_place_the_explosions_outside()`),
-## both with windows to light. A way down that takes longer or shorter moves this by as much.
-const FINALE_CLOCKS_AHEAD := 9.2
+## fair at: somebody who never stops is there 14.3s in, 7s sooner than by a way with a third hallway. She
+## reaches it with an empty meter whatever the masked man's stairs cost her, since the lobby takes that off
+## (`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`). A way down that takes longer or shorter moves this
+## by as much.
+const FINALE_CLOCKS_AHEAD := 7.0
 
 ## Which stairwell the fire closes, and it is **always the left one** *(2026-09-19: "there should be
 ## a fire on the left like it is right now but the top floor right side should be completely blocked

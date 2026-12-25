@@ -2,7 +2,7 @@ class_name LookSpec
 extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
 ## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
-## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
+## it trails reaches, whether a rider of it may be the run's
 ## pelican, which sides of its band a guard stands on, and how many pictures of it there are. A row
 ## holds one (`EventDef.look()`); nothing changes it once it exists (a refinement returns a new
 ## value), so a row's copies share it by reference. `none()` is a row with no picture of its own.
@@ -50,11 +50,6 @@ var _casts_a_shadow := true
 ## (`EventPictures.trails_along_its_heading()`), drawn by the look the picture picks.
 var _trails_behind := 0.0
 
-## **Whether its own hold hides the whole of it**: `checkpoint_post`, one guard at an alley mouth
-## and nothing else, who goes in with her (`EventFootprints.hidden_by_its_hold()`). A hut or a
-## gate is a structure, drawn through its hold.
-var _vanishes_into_its_hold := false
-
 ## **Whether a rider on it may be drawn as the pelican** (`EventSpawner.rolls_a_pelican()`): the
 ## cyclist, about one in 400 drawn as a pelican on the same bike. Only the picture changes.
 var _may_be_a_pelican := false
@@ -90,12 +85,22 @@ var _flashes := false
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
 
-## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for every look
-## but the repair van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for a look drawn as
+## one thing; more for the delivery van, repair van and burnt-out car rows, each drawn as one of several vehicles. Which of them a live
 ## event is drawn in is read off its tile (`variant_at()`) and held by the event
 ## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
 ## the row keeps one look and one badge silhouette whatever it is drawn in.
 var _variants := 1
+
+## How far ahead of its feet what lies on the ground before it reaches, in px: `x` where it faces along a
+## street running across, `y` along one running up, which the camera shortens. Zero for nothing.
+var _ahead := Vector2.ZERO
+## How far to either side of that line it reaches: `y` for one running across, `x` for one running up.
+var _ahead_beside := Vector2.ZERO
+## Where the heap itself begins and how far to either side it reaches, both read as the two above: what flies over it lands
+## nearer and further out (`heap_ahead()`).
+var _heap_from := Vector2.ZERO
+var _heap_beside := Vector2.ZERO
 
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
@@ -133,12 +138,6 @@ func trailing(reach: float) -> LookSpec:
 	spec._trails_behind = reach
 	return spec
 
-## The same look, its whole figure hidden while its hold has it.
-func hiding_in_its_hold() -> LookSpec:
-	var spec := _copy()
-	spec._vanishes_into_its_hold = true
-	return spec
-
 ## The same look, a rider of it drawn as the pelican about one time in 400.
 func maybe_a_pelican() -> LookSpec:
 	var spec := _copy()
@@ -170,6 +169,18 @@ func guarded_on(sides: Array[int]) -> LookSpec:
 	spec._guard_sides = sides.duplicate()
 	return spec
 
+## With something lying on the ground ahead of it, the leaves a man has blown together: `ahead` px from its feet
+## at most and `beside` px to either side (`ground_ahead()`), the heap of it from `heap_from` on and `heap_beside` px to
+## either side (`heap_ahead()`). **The row then faces along its street**, the way
+## that has ground of its own kind for it (`PlanBuilder.parked_heading()`).
+func with_ground_ahead(ahead: Vector2, beside: Vector2, heap_from: Vector2, heap_beside: Vector2) -> LookSpec:
+	var made := _copy()
+	made._ahead = ahead
+	made._ahead_beside = beside
+	made._heap_from = heap_from
+	made._heap_beside = heap_beside
+	return made
+
 ## The picture it is drawn as, which is the silhouette its badge carries
 ## (`EventPictures.icon_for()`).
 func picture() -> EventDef.Look:
@@ -196,10 +207,6 @@ func casts_a_shadow() -> bool:
 func trails_behind() -> float:
 	return _trails_behind
 
-## Whether its own hold hides the whole of it: one guard at an alley mouth.
-func vanishes_into_its_hold() -> bool:
-	return _vanishes_into_its_hold
-
 ## Whether a rider of it may be the run's one pelican: the cyclist, which is the only row that
 ## draws from the run's pelican bag.
 func may_be_drawn_as_a_pelican() -> bool:
@@ -218,6 +225,22 @@ func variant_at(tile: Vector2i) -> int:
 	if _variants <= 1:
 		return 0
 	return _tile_hash(tile) % _variants
+
+## Whether something lies on the ground ahead of it.
+func has_ground_ahead() -> bool:
+	return _ahead != Vector2.ZERO
+
+## The ground from its feet to the far edge of what lies ahead of it, about its feet, where it faces `way`, one of
+## the four ways a street runs.
+func ground_ahead(way: Vector2) -> Rect2:
+	var far := way * _ahead
+	var beside := Vector2(absf(way.y), absf(way.x)) * _ahead_beside
+	return Rect2(-beside, beside * 2.0).merge(Rect2(far - beside, beside * 2.0))
+
+## The part of `ground_ahead()` the heap itself lies on, without what flies over it.
+func heap_ahead(way: Vector2) -> Rect2:
+	var beside := Vector2(absf(way.y), absf(way.x)) * _heap_beside
+	return Rect2(way * _heap_from - beside, beside * 2.0).merge(Rect2(way * _ahead - beside, beside * 2.0))
 
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
@@ -240,10 +263,13 @@ func _copy() -> LookSpec:
 	spec._warning_picture = _warning_picture
 	spec._casts_a_shadow = _casts_a_shadow
 	spec._trails_behind = _trails_behind
-	spec._vanishes_into_its_hold = _vanishes_into_its_hold
 	spec._may_be_a_pelican = _may_be_a_pelican
 	spec._guard_sides = _guard_sides.duplicate()
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
 	spec._variants = _variants
+	spec._ahead = _ahead
+	spec._ahead_beside = _ahead_beside
+	spec._heap_from = _heap_from
+	spec._heap_beside = _heap_beside
 	return spec

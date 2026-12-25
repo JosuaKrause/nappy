@@ -4,24 +4,24 @@
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
 registration as evidence. Rooftop equipment, fallen trees and burst water mains are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents pushing the stroller, the police car and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
 SVG's own raster everywhere else. **The choice is made before the game runs and nothing at
 runtime can move it** — see "Baked atlases" below.
-The transferred artwork covers both parents' carrying animation frames, five authored views
-supplying eight directions through explicit east/west mirroring. The garbage
-sack, sack pile and five litter decals also use registered PNGs. The outdoor ground catalogue
-under `art/tiles/` uses registered PNG materials and components. Shared ground bases and transparent damage, markings
-and grass features are composed in the engine through `GroundLayers`.
+The garbage sacks and the litter are rendered from models
+(`docs/GRAPHICS.md`, "Garbage sacks and litter"). The ground
+of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
+(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
+land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
 from models in Blender, in the drawn street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled
 car", "The modelled police car", "The modelled pedestrian", "The park's people", "The modelled policeman", "The modelled robber" and "The modelled guard"), and so are the
-parents pushing the stroller, and the stroller, in all eight directions with no mirroring ("The modelled
-parents and the stroller" there). Other families use SVGs unless their catalogue row says otherwise.
+parents, pushing the stroller and carrying the baby, and the stroller, in all eight directions with no mirroring ("The modelled
+parents and the stroller" and "The modelled parents carrying the baby" there). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the
 [identity generation record](evidence/comic-identity-2026-09-12/GENERATION.md).
@@ -29,8 +29,7 @@ Compare directions, gait frames and state variants together so each parent carry
 reads as the same person pushing the stroller. The female presentation wears red; the male
 presentation has short brown hair and a blue overshirt. A run selects one with equal probability
 from an independent seeded stream, before its player is placed; days and state changes only read it.
-Carrying uses three distinct poses in four phases: open, together, opposite open, together, and
-stopping selects the together pose. Pushing uses 32 pictures of the walk, eight of the run and one standing.
+Both use 32 pictures of the walk and one standing; of the run, pushing uses eight and carrying 32.
 
 ## Reference roles
 
@@ -44,10 +43,8 @@ interior marks and contours should be authored in the reference style.
 Use these for the illustration style. Exclude their interface, debug notes and annotations.
 Keep the game's perspective and the SVG subject's identity.
 
-The [player authoring sources](graphics-creation/player/README.md) preserve the high-fidelity SVG
-targets used for the accepted PNG sprites. Their manifest distinguishes those creation references
-from the runtime SVG fallback artwork. Both presentations provide contact and together poses. Use the
-creation-reference family for high-fidelity generation and its linked recipes for reproduction.
+The [player authoring sources](graphics-creation/player/README.md) preserve the drawings the parents' models were made
+after.
 
 ## Where the pictures live
 
@@ -65,7 +62,8 @@ with `assets/atlases/baked/regions.json` beside them, `assets/atlases/membership
 stroller icon sizes and the social card — are `art/`'s too; the application icon is the
 repository root's own `icon.png`, which the engine does load.
 
-A region changes no picture: it reports its source's own size, so scale, offsets, mirroring,
+A region changes no picture: it reports its source's own size, the empty part of its canvas
+included, so scale, offsets, mirroring,
 anchors, shadows and sorting read exactly the numbers they read from a texture of its own.
 Drawing transforms, animation timing, ground anchors, sorting, collision and camera framing
 remain the existing game's responsibility.
@@ -74,7 +72,7 @@ remain the existing game's responsibility.
 
 `tools/bake-atlases.sh` writes one PNG page per group of `assets/atlases/membership.json` into
 the gitignored `assets/atlases/baked/`, beside `assets/atlases/baked/regions.json` — where each picture sits on its
-page and how big it is — and `assets/atlases/baked/bake_manifest.json`, which records the SHA-256 of every input the
+page, how big it is and which part of it the page holds — and `assets/atlases/baked/bake_manifest.json`, which records the SHA-256 of every input the
 bake read. The bake is the engine itself, headless: each authored SVG goes through
 `Image.load_svg_from_buffer()` at scale 1.0 and `fix_alpha_edges()`, which is the same
 rasterizer and the same alpha treatment the import pass gives the same file under
@@ -82,6 +80,20 @@ rasterizer and the same alpha treatment the import pass gives the same file unde
 the import pass produces. Sprite groups get a transparent one-pixel border around each region
 and opaque tile families an extruded one, so a filtered sample at a region's edge reads the
 picture rather than its neighbour.
+
+**A sprite is on its page as the part of its canvas that is not empty**, with one empty pixel round
+it so that a filtered edge fades as it does on the whole canvas. Most of a walker's canvas is empty,
+and a page's memory is its area whatever is on it. `assets/atlases/baked/regions.json` holds the
+canvas's size and where on it the part begins, `AtlasLibrary.region()` hands the picture out as the
+whole canvas (the `AtlasTexture`'s `margin`), and nothing that draws one knows of the cut: a picture
+is anchored, mirrored, scaled, turned and cut into slices by its canvas. Two kinds are laid whole.
+**The pages with an extruded border** (a group whose `padding` is `extrude` in
+`assets/atlases/membership.json`) hold tiles and the parts of a front, whose edge pixels are repeated
+round them; the ground compositor, the torn posters, the roofs' shadows and the interior's `TileSet`
+take theirs off a page by rectangle. **And a picture its group lists under `whole`** in `assets/atlases/membership.json` is one drawn by coordinates on the page: the burning
+building's smoke (`EventDrawer.paint_faded()`), a strip that begins again where it ends. The cut
+saves memory on the graphics card and not download, since empty canvas costs next to nothing in a
+compressed page.
 
 **The presentation mode is the bake's, and there is no other.** The default bake takes the
 illustrated PNG wherever one exists beside the SVG and agrees with it on size, the authored SVG's
@@ -115,22 +127,27 @@ drops it on the last reference, `region(name)` hands out an `AtlasTexture` over 
 the region table (`AtlasTable`, read once per process) answers a picture's own size with nothing
 loaded at all. One library is held by the `Sitting` and handed down from `main`; a node handed none
 makes its own. **Every family but the ground and the events draws from it directly.** `Stroller` acquires
-the run's own parent (`mother` or `father`), `stroller` — the pram, which either parent pushes —
+the run's own parent (`mother` or `father`, and in the escape `mother_carrying` or `father_carrying`), `stroller` — the pram, which either parent pushes —
 and `ui`, where the marks over her head sit beside the screen furniture. `Crowd` acquires
 `crowd` on its first day and every `CrowdAgent` reads its region off the page the owner is
 already holding. `src/city/prop.gd`, `src/city/litter.gd` and `src/city/city_decals.gd` ask
 `region()` and `native_size()` on region names rather than on loaded textures. Buildings, the
 street kit (the city edge, closure markers, traffic lights), the UI (`ModeButton`,
 `TouchControls`, `SaveIndicator`) and the interior (`InteriorScene`, `InteriorTileSet`) each
-acquire their own group as they enter the tree and release it as they leave. The events are one
-page — the whole catalogue, the checkpoint kit and the finale's crater — and `EventManager` holds
-one reference on it for its own life, which the screen-edge badge's silhouettes draw from too, so
-the thing at the edge of the screen and the thing in the street are the same pixels. The ground
-composes its tiles from regions of the `ground` page's image on every repaint.
+acquire their own group as they enter the tree and release it as they leave. The events are two
+pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater) and `men` (the
+policeman, the guard and the robber, whose walks of 32 pictures do not fit beside the rest), and
+`EventManager` holds one reference on each for its own life, which the screen-edge badge's
+silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
+the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
+`cordon_men` ("When a page loads"). The ground composes its tiles from regions of the `ground` page's
+image on every repaint.
 
 ## When a page loads
 
-**A page is read from disk at startup or during a day brief and at no other moment.**
+**A page is read from disk at startup or between two days and at no other moment.** Between two days
+is a resumed day's brief and the continue that ends a day, its screen still up; both open the
+`day brief` window.
 `acquire()` is a blocking `load()` in whatever frame calls it, so a page that arrives on the
 frame it is first drawn in is a stutter the player sees. `AtlasLibrary` is told which moment is
 open — `startup`, `day brief`, or `escape` for the `--start-escape` boot, which is that mode's
@@ -146,18 +163,23 @@ holds it for the life of the process and `main._new_city()` hands it to each cit
 (`City.use_ground_recipe()`), which passes it to `GroundLayers.build_tile_set()`. So a day's repaint
 composes from the held page and the held recipe and reads nothing from disk.
 
-**`main`'s boot holds every group a day can draw for the life of the process** —
+**`main`'s boot holds every group an ordinary day can draw for the life of the process** —
 `main.RESIDENT_GROUPS`, plus the run's own parent — so nothing is ever unloaded between one day
 and the next, and a consumer's own `acquire()`/`release()` pair is only ever a count on a page
 that is already there. The residency is what makes that true by construction: a consumer's
 release can drop the count to the residency underneath it and no further, so a city torn down
 between two runs or a node re-entering the tree costs no reload.
 
-**Two groups are not in that list.** The **other parent's** page — the choice is fixed for a
+**These groups are not in that list.** The **other parent's** page — the choice is fixed for a
 run, so the run that draws the mother never loads the father's views, and a held restart
-that rerolls the choice gives the previous one back. And the **interior**, which only the escape
+that rerolls the choice gives the previous one back. The page of the run's parent **carrying the baby**, which the escape's boot holds in
+the place of the one that pushes the stroller, and no day loads. And the **interior**, which only the escape
 sequence draws; it is held from the `--start-escape` boot, and moves to that sequence's own
-brief when M102, the finale, has one.
+brief when M102, the finale, has one. And **`cordon_men`**, which only the park's day, day 12, draws
+(`ResistanceHappenings.pages_of()`): it is taken at that day's boot, at its brief where it is resumed,
+or at the continue that ends the day before, and let go as the next day starts. The table of the
+officers' hands in its pictures, `assets/cordon_hands.json`, is read with it, so the touch that sends
+for them reads nothing.
 
 The run log carries one `texture` line per page actually read, with the moment, the milliseconds
 the read took and the page's size, and one per page actually dropped, with how long it was
@@ -170,57 +192,46 @@ names no group for, which is what a group folded into another leaves behind.
 `tools/export-web.sh` runs it with `--fatal` after every export, so either fails the export.
 
 `GroundLayers` builds a presentation TileSet from the authored source resource, which names each
-source's baked region and holds no texture of its own. Every base, overlay, damage stencil, grass
-feature and whole authored tile it draws is a region of `AtlasLibrary.page_image(&"ground")`, read
-once per build, and the composed pictures go to the GPU as one sheet. Its component
-manifest, `assets/ground_layers.json`, assigns a shared base and transparent
-overlays to each supported source ID; it stays under `assets/` because the game reads it at
-runtime, and the Web preset's `include_filter` names it so the export keeps it. Curbstones, street paint, crosswalks and damage blend in
-the engine; pixels outside their alpha remain the base's own pixels. Parks and forests have sparse clump
+source's baked region and holds no texture of its own. Every floor, everything that lies on one and every
+grass feature is a region of `AtlasLibrary.page_image(&"ground")`, read once per build, and the pictures go to the GPU as one
+sheet, on which each picture of the modelled family (`GroundKit`) is a source of its own. Only two things are composed: the
+grass of parks and forests, whose base and clumps `assets/ground_layers.json` names, and the curbs' twins with the yellow of her
+route. That manifest stays under `assets/` because the game reads it at runtime, and the Web preset's `include_filter` names it
+so the export keeps it. Curbs, street paint, crossings and damage are not composed into tiles: they lie on the floors, where
+`GroundPaving` puts them. Parks and forests have sparse clump
 arrangements selected by city seed and tile coordinates. Daily repaints start from the authored
 resource, keeping composition stable.
 
-**A default bake's page carries what it composes from and nothing it composes.** The layers are
-on it, and the eleven whole tiles whose source the recipe composes nothing for — `bulkhead`,
-`courtyard`, `fence`, `mountain`, `plaza`, `precinct`, `quiet_square`, `sand`, `scree`,
-`spoiled`, `stoop` — and no whole picture of the 46 sources it does compose. Each of the eleven
-is its transfer but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in
-both bakes, so that is the one SVG raster of a ground tile that reaches the game. **A composed source's picture is therefore its
-composition or nothing**: a recipe that cannot be carried out — a missing base, component,
-damage pool or grass feature — is a `push_error` naming the source and what was missing, and the
-test gate is red for it. A `tools/bake-atlases.sh --svg` page is the reverse: all 57 whole tiles,
-no layer, and nothing composed but the route-kerb tint, which it finds by matching the
-curbstone's own fill colour. Source IDs and gameplay geometry stay fixed in both.
+**The modelled family and six whole tiles are in both bakes**: `bulkhead`, `fence`, `mountain`, `sand`, `scree` and `spoiled`, each
+its transfer in a default bake but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in both. **Grass and
+forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
+carried out, for a missing base or grass feature, is a `push_error` naming the source and what was missing, and the test gate is
+red for it. A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
+in both.
 
 Each runtime replacement matches the SVG's native dimensions and functional anchors.
 Identity/export variants retain their documented source-derived canvas sizes. Registration preserves
 the redrawn artwork's real transparency rather than stamping the SVG's primitive silhouette
 over it. Opaque ground stays opaque; outlines, transparent gaps, internal placement and visual
 quality require inspection alongside dimension and anchor checks.
-Each parent's complete family, pushing and carrying, is a baked page of its own, and the stroller is
-a third; `Stroller` acquires the run's two as it enters the tree, for the whole run. The bake mode and the
+Each parent has a baked page pushing the stroller and one carrying the baby, and the stroller is
+a page of its own; `Stroller` acquires the parent's one it is drawn from as it enters the tree, and the stroller's. The bake mode and the
 pose selector never reroll a presentation.
-The [male player recipe](evidence/male-player-2026-09-19/GENERATION.md) preserves its SVG-first
-sources, generated carrying sheets, native registration and eight-direction comparisons.
 The [record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md)
 documents the rendered pushing pictures: the models they come from, how a render becomes a picture of the
 game, and the captures. The stroller's shadow and the baby's cue share its drawn place, that of the view
 drawn; the collision body keeps its separate ground-plane position.
-The [comic prop record](evidence/comic-props-2026-09-12/GENERATION.md) preserves the redrawn
-garbage and litter, their generated silhouettes and reproducible anchor registration.
 The [city prop record](evidence/comic-city-props-2026-09-12/GENERATION.md) covers trees,
-their opaque ground bed, the overhead bollard cap and rooftop equipment. The
-[carrying hip-motion record](evidence/comic-carrying-hip-motion-2026-09-12/GENERATION.md) documents
-F — Hip motion, its whole-figure source pairings and reproducible walking rollout.
+their opaque ground bed, the overhead bollard cap and rooftop equipment.
 The [tile generation record](evidence/style-transfer-tiles-2026-09-12/GENERATION.md) preserves
 the terrain sheets, source-pair manifest and native/repeated-neighbor comparisons. Ground tiles
 use fixed cell extraction because every pixel belongs to a filled tile, including its edges.
 The [ground component recipe](evidence/layered-ground-2026-09-12/GENERATION.md) retains the
-background-free damage stencils, curbstones, street paint and grass clumps. It also prepares
-the asphalt and soft grass bases offline by blending four quarter-turn orientations with equal
+grass clumps the game draws, among components it has no use for. It also prepares
+the soft grass base offline by blending four quarter-turn orientations with equal
 contributions.
 The [engine layout recipe](evidence/layered-ground-layout-2026-09-12/GENERATION.md) assembles
-the actual runtime textures in generated streets, junctions and grass patches.
+those components in generated streets, junctions and grass patches; of these the game draws the grass.
 The [forest runtime probe](evidence/grass-runtime-2026-09-12/GENERATION.md) checks the actual
 Main scene's loaded forest and park materials and records the ground cells around a reported location.
 The [quiet-square recipe](evidence/quiet-square-2026-09-12/GENERATION.md) documents its muted

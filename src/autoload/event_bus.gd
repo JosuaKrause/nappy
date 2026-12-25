@@ -111,7 +111,7 @@ signal event_lit_unmet(id: String)
 ## A charger's warning going up, the level below its charge, which `pursuit_began` is sent for: a
 ## waiting charger noticing her (`EventInstance.warns_by_radius()`), the masked man on the tick he
 ## comes (his badge was his warning), the raised hand of the man a vehicle lets out and of day 13's guard in her view — once per
-## instance — and a checkpoint hut's or post's guard raising his hand from her crossing of its
+## instance — and a checkpoint hut's guard raising his hand from her crossing of its
 ## door's line (`CheckpointController.warn_at_the_doors()`, `door_guard`), each time he does.
 signal pursuit_warned(id: String)
 ## `EventPursuit`'s own moment a pursuer comes for her: its charge, never its warning — a
@@ -130,7 +130,7 @@ signal pursuit_caught(id: String)
 signal pursuit_cut_short(id: String)
 ## `EventInstance._be_done()`'s own moment a charge that had begun is over without catching her.
 ## `shaken_off` is `EventInstance.has_given_up()` — `EventPursuit`'s own record of whether she outran it
-## (`Tuning.PURSUIT_SHAKEN_OFF`) rather than its `duration` simply running out. Never for a charge
+## (`Tuning.PURSUIT_SHAKEN_OFF`) rather than its `duration` running out or its way to her being shut. Never for a charge
 ## that caught her (`pursuit_caught`) or was cut short (`pursuit_cut_short`), so every charge ends in
 ## exactly one of the four.
 signal pursuit_ended(id: String, shaken_off: bool)
@@ -182,7 +182,7 @@ signal pelican_struck_her(instance: Node2D)
 # Reported rather than logged where they happen: the crowd is a gameplay file and the telemetry
 # stays out of the files that decide things.
 
-## The player walked into somebody and shoved them aside.
+## The player walked into somebody and shoved them aside, a walker of the crowd or an event's figure.
 signal crowd_bumped(at: Vector2)
 ## A car had to sound its horn at her standing in its lane.
 signal car_near_miss(at: Vector2)
@@ -200,7 +200,7 @@ signal resistance_contact_available(step: int)
 ## step index. Listen-only, for `VisitCounter` — see docs/TELEMETRY.md, "The page counts visits".
 signal resistance_mark_seen(step: int)
 ## `CheckpointController.check_detentions()`'s own catch — `chatting_mother`, or a checkpoint's
-## hut or post — named by the catching row's own `id()`; `VisitCounter` turns that into `chat` or
+## hut — named by the catching row's own `id()`; `VisitCounter` turns that into `chat` or
 ## `checkpoint`. Listen-only — see docs/TELEMETRY.md, "The page counts visits".
 signal player_detained(id: String)
 ## `PosterWalls._tear()`'s own moment a sheet actually tears (never a tear that missed, which
@@ -271,8 +271,8 @@ signal controls_chosen(joystick: bool, by_key: bool)
 ## cloud, takes the new press's way, and when it returns after the exclamation mark has had her column;
 ## never on a tick that changes nothing. The HUD says the same thought in words.
 ## The hint is its id and not its `HintKind`, which lives above this autoload. `about` is the id of the
-## case of the thing the thought is about (`SeenCase.id_of()`: "cross", "fine_far", ...), empty for a
-## thought about no thing seen; `thing` is the instance id of the node the thing and its noise source
+## case the words are chosen by: of the thing the thought is about (`SeenCase.id_of()`: "cross",
+## "keep_away"), or the wrong way's shut street ("shut_way"), empty for a thought with no case; `thing` is the instance id of the node the thing and its noise source
 ## both stand on, zero for a thought about no thing; `called` is the key of what she calls the thing
 ## (`ThoughtSpec.called_as()`), which her words name it by, empty for a thought about no thing.
 signal thought_put_up(hint: StringName, direction: Vector2i, about: StringName, thing: int, called: StringName)

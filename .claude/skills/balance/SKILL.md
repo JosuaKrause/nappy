@@ -79,14 +79,18 @@ than of the city, so it does **not** scale with the lattice.
 
 ## Crowd density
 
-`Tuning.CROWD_PEDESTRIANS_PER_ACT` / `CROWD_CARS_PER_ACT`, and `CrowdLanes.ARTERIAL_BUSYNESS`, which
-is one street's share of the streets the player can see rather than of the whole city.
+`Tuning.CROWD_PEDESTRIANS_PER_ACT` / `CROWD_CARS_PER_ACT`, and the main road's weight among the streets the
+player can see, not of the whole city: `CrowdLanes.ARTERIAL_BUSYNESS` for people and
+`CrowdLanes.ARTERIAL_CAR_BUSYNESS` for cars. **A longer car or a longer gap between cars costs her gaps to
+cross in**, so either is measured with `tests/probes/golden_pelican_traffic_figures.gd`, on main and on the branch.
 
 Then **measure it**, with a throwaway probe over a minute of a real day:
 
 - how often there is a safe gap to cross the arterial, and an ordinary street
 - the mean wait at the kerb
 - contacts in a forty-second walk down a lane centre **and** holding the midline between two lanes
+  (the rig steers her back to her line: each contact pushes her off it, and once pushed clear of a
+  lane she meets nobody in it, so with her drifting two runs compare two different lines)
 - whether any two cars share a lane closer than a car's length
 
 A lane has a **capacity**, and past it the arterial jams solid and no controller helps. The

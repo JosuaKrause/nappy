@@ -12,10 +12,10 @@ extends LaneMover
 ## rim and the caret drawn on it, the jolt a contact or a horn leaves, and the drawing.
 
 ## Where a car's own caret sits, and how big it is. Matched to `EventInstance`'s so the two carets
-## are the same cue rather than two similar ones, but lower, because a car is 26px of sprite
-## against a standing figure's 46.
-const MARK_HEIGHT := 30.0
+## are the same cue rather than two similar ones; it is drawn over the car's roof (`CarLook.caret_height()`),
+## and `HIGHEST_MARK` is as high as that is for any heading.
 const MARK_WIDTH := 15.0
+const HIGHEST_MARK := 58.0
 
 ## The coat or paint colour, rolled from its look's palette as it is placed.
 var _colour := Color.WHITE
@@ -102,9 +102,9 @@ var _rim := SourceRim.new(_build_rim)
 ## `end_the_frame()` asks `CrowdView.drawn_box()` about, its long shadow to the west and the south
 ## included, which is therefore there as the agent comes into view. `ENTRY_PICTURE_ROOM` either side, and
 ## above that a car's doubled caret at its tallest (`_draw_mark()`): the upper chevron's top stands
-## `MARK_HEIGHT + 10 + 1.65 × MARK_WIDTH` above the node, about 65px, with its outline's width on top.
-const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0),
-		ENTRY_PICTURE_ROOM * 2.0, MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
+## `HIGHEST_MARK + 10 + 1.65 × MARK_WIDTH` above the node, about 93px, with its outline's width on top.
+const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WIDTH * 1.65 + 4.0),
+		ENTRY_PICTURE_ROOM * 2.0, HIGHEST_MARK + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
 
 ## Asks for a redraw when what this agent is showing has actually changed, and answers whether it
 ## had to be redrawn for this tick.
@@ -115,9 +115,9 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ##
 ## **And only while any of it can be on the screen** (`CrowdView.drawn_box()`, `DRAWN_REACH`). Most
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
-## projection; the key is still kept every frame, so nothing about the picture's own state depends
-## on where the camera is, and an agent coming back into the box redraws once on that frame whatever
-## the key says.
+## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
+## is kept, every tick (`AgentLook.goes_unseen()`), so an agent coming back into the box has the
+## picture it would have had, and redraws once on that frame whatever the key says.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
@@ -126,11 +126,11 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## A car's third term is the step of its wheels with its body's bob instead, which moves once in eight
 ## pixels of road while nothing else about a car in a lane does.
 ## **A car's drawing also reads its live heading, twice**:
-## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
-## node, and `CarLook.cast_on()` lays the long shadow on that same line. Both are continuous through an arc
-## while the sector is not, so `CarLook.heading_key()` carries the live heading too. A key made only
-## of the quantised half leaves a car that has turned wearing the anchor it last
-## had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
+## `CarLook.body_anchor()` registers the picture on its nearest tire's ground line, 13.9 px south of the
+## node heading across the screen and 22.5 heading up it, and `CarLook.cast_on()` lays the long shadow on
+## that same line. Both are continuous through an arc while the sector is not, so `CarLook.heading_key()`
+## carries the live heading too. A key made only of the quantised half leaves a car that has turned wearing the
+## anchor it last had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
 ## picture about nine pixels south of its own body for the rest of its run in that lane — while
 ## `EntityHalo`, which re-traces the body every frame it is drawn, stands where the car belongs.
 ##
@@ -149,12 +149,6 @@ func end_the_frame(delta: float) -> bool:
 	# The clocks only a crowd member keeps, its excitement's clock and the seconds of agitation a
 	# contact or a horn left, run here because every tick that is not skipped ends here.
 	_excitement.advance(delta)
-	var moving := velocity()
-	var picture := _look.picture(moving)
-	var drawn_heading := _look.heading_key()
-	var changed := picture != _picture or drawn_heading != _drawn_heading
-	_picture = picture
-	_drawn_heading = drawn_heading
 	# Off screen nothing is redrawn and no caret is projected: the picture is left as it was, and
 	# the first frame any of it (`DRAWN_REACH`) is back inside the box the screen shows
 	# (`CrowdView.drawn_box()`) redraws it from what it is now, caret included, which is before the
@@ -165,10 +159,15 @@ func end_the_frame(delta: float) -> bool:
 	if has_a_screen:
 		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
 	if has_a_screen and not _view.drawn_box().intersects(covers):
+		_look.goes_unseen(velocity())
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
-	changed = changed or _picture_is_stale
+	var picture := _look.picture(velocity())
+	var drawn_heading := _look.heading_key()
+	var changed := _picture_is_stale or picture != _picture or drawn_heading != _drawn_heading
+	_picture = picture
+	_drawn_heading = drawn_heading
 	_picture_is_stale = false
 	_drawn_every_frame = _look.changes_between_ticks() \
 			and (not has_a_screen or _view.shown_box().intersects(covers))
@@ -212,8 +211,7 @@ func _ready() -> void:
 ## frame would cost the per-frame work the crowd's step on the tick gave up.
 func _process(_delta: float) -> void:
 	if _drawn_every_frame:
-		_look.show_between_ticks(Engine.get_physics_interpolation_fraction()
-				if is_physics_interpolated_and_enabled() else 1.0)
+		_look.show_between_ticks(DrawnStep.into_the_tick(self))
 		queue_redraw()
 		_cast_shadow()
 		return
@@ -403,7 +401,7 @@ func _draw_mark() -> void:
 	var swell := _excitement.jolt_swell_after(ahead)
 	set_process(_excitement.is_startled())
 	var scale := 0.55 + 0.45 * swell
-	var at := Vector2(0.0, -(MARK_HEIGHT + 10.0 * swell))
+	var at := Vector2(0.0, -(_look.caret_height() + 10.0 * swell))
 	var colour := Palette.MARK_LETHAL if strength == 2 else Palette.MARK_COSTLY
 	Sprites.draw_caret(self, at, MARK_WIDTH * scale, colour)
 	if strength == 2:

@@ -6,11 +6,10 @@ extends RefCounted
 ##
 ## A shape is a **spine** plus a **radius**: the spine is either a point or a segment of
 ## half-length along local +X, and the radius is the rounding around it. That gives a disc
-## (point spine) and a capsule (segment spine). **A third kind, a rectangle, exists only because
-## a building's footprint is one** — its half extents, an axis-aligned box in the object's own
-## frame — and nothing else in the game uses it: every other obstructing thing reduces to a
-## point or a band, which is why `band()` below still hands out only those two. There is still
-## no polygon.
+## (point spine) and a capsule (segment spine). **A third kind, a rectangle, is a building's
+## footprint and a parked vehicle's** (`BodySpec.vehicle()`) — its half extents, a box in the object's
+## own frame. Every other obstructing thing reduces to a point or a band, which is why `band()` below
+## hands out only those two. There is no polygon.
 ##
 ## **The excitement field is the Minkowski sum of this datum and a kernel** — `field_distance()`
 ## and `field_outline()` below, read by an event's field (`EventInstance.field_at()`), a crowd
@@ -76,9 +75,8 @@ static func segment(half_length_in: float, radius_in: float) -> GroundShape:
 	shape._kind = Kind.SEGMENT
 	return shape
 
-## A rectangle shape: `half_extents_in` in the object's own frame — a building's footprint, halved.
-## The only caller today is `Building`; nothing else in the game has a footprint that is not
-## already a point or a band.
+## A rectangle shape: `half_extents_in` in the object's own frame — the footprint of a building
+## (`Building`) or of a vehicle (`VehicleFootprint.shape()`), halved.
 static func rect(half_extents_in: Vector2) -> GroundShape:
 	var shape := GroundShape.new(0.0, 0.0)
 	shape._kind = Kind.RECT
@@ -166,11 +164,23 @@ func tiles_under(grid: TileGrid, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> 
 func covers(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
 	return distance_to_spine((point - at).rotated(-axis.angle())) <= _radius
 
+## **The point of this shape's own body nearest `point`**, when it is placed at `at`, lying along `axis`: `point`
+## itself where the body covers it. Asked of a point or a segment, as `reaches_over()` is.
+func nearest_to(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Vector2:
+	if _kind == Kind.RECT:
+		var half := _spine_half_extents(axis.normalized())
+		return point.clamp(at - half, at + half)
+	var along := axis.normalized()
+	var on_spine := at + along * clampf((point - at).dot(along), -_half_length, _half_length)
+	return on_spine + (point - on_spine).limit_length(_radius)
+
 ## **Whether this shape's own body reaches over `ground`**, a world rect, when it is placed at `at`, lying
-## along `axis`: exact for any `axis`, and false where the two only touch. Asked of a point or a segment, the
-## shapes a standing body has; a building's rectangle has no spine to measure from.
+## along `axis`: exact for any `axis`, and false where the two only touch. A rectangle is asked
+## lying along the screen's own axes, as a parked vehicle does.
 func reaches_over(ground: Rect2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
-	assert(_kind != Kind.RECT, "a building's lot is asked of its tiles")
+	if _kind == Kind.RECT:
+		var half := _spine_half_extents(axis.normalized())
+		return Rect2(at - half, half * 2.0).intersects(ground)
 	var from := at - axis.normalized() * _half_length
 	var to := at + axis.normalized() * _half_length
 	if ground.has_point(from):

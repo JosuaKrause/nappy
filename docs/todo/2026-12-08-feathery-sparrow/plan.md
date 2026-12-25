@@ -8,6 +8,10 @@ changed and what was set aside is the record `tools/decisions.sh feathery-sparro
 `docs/evidence/feathery-sparrow-arrows-2026-12-19/`: the critique, the runs and their readers, with a README
 saying what each is and how it was run; a `probes/...` below is a file in it.
 
+**The dog walker does not stop** (inbox #2697 in azure-sparrow, replacing their yes to the stop, inbox
+#2392 in jolly-otter). So what this plan says of him standing, section 5 and its steps C and D among it,
+does not hold; the entry's README says what is left.
+
 ## 0. The player's words, and two facts
 
 - **The arrow** (inbox #2393 in jolly-otter): "whenever the player has a thought about going a certain
@@ -48,18 +52,13 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 2 | the sidewalk is blocked (`cross_street`) | "The sidewalk is blocked. I should cross the street." | slim arrow on the crosswalk's stripes | Yes: over her own street | unchanged (inbox #1830 in jolly-llama) |
 | 3 | turn back, a way back known (`turn_back`) | "The way is blocked. I'd better turn back." | U-turn arrow beside the barrier | Yes: back along the shut street | unchanged (inbox #1830 in jolly-llama) |
 | 4 | turn back, none known | "I can't get through here." | none | No | none |
-| 5 | the wrong way, a walk back (`back_to_route`) | "This doesn't look right. I'll try a different way." | U-turn arrow beside the park tree | Yes: the first step of the walk back to the route | unchanged (inbox #1830 in jolly-llama) |
+| 5 | the wrong way, a walk back (`back_to_route`) | "This isn't the way I planned. I'll go back to it."; on a shut street "This doesn't look right. I'll try a different way." | U-turn arrow beside the park tree | Yes: the first step of the walk back to the route | unchanged (inbox #1830 in jolly-llama) |
 | 6 | the wrong way, no walk back | "I should find a park." | none | No | none |
 | 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | No, the plan's reading: it names a thing to use, in sight; the way to it is two moves | none, decided by the player ("no arrow -- it should be obvious", inbox #2492 in mossy-lark; section 8) |
 | 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | the park tree: the slim arrow beside it on day 1, none on day 2 | **Yes on day 1, decided by the player** (inbox #2417 in golden-raven): the route's next step, at both of its moments; **no on day 2**, where the tree stands alone | **day 1: the slim arrow beside the tree, pointing the route's next step** (in the game, `tools/decisions.sh silver-chipmunk`); day 2: none |
 | 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question; the plan's reading is the question mark and no arrow (inbox #1771 in spry-wombat asked it) | unchanged |
 | 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
-| 11 | the same, a guard at an alley's post | "The guard will let me through." | none | No, the same | none |
 | 12 | a thing to keep away from (*keep away*) | "That loose dog is barking. I'd better keep away." | sound lines | No: away is every way but one | unchanged |
-| 13 | a thing not on her way (*not that way*) | "That leaf blower is roaring. I'm not going that way." | sound lines | No: it names a way only to refuse it | unchanged |
-| 14 | fine, far (`walk_past`) | "That dog is barking, but not on my side." | none | No | none |
-| 15 | fine, with room | "That food cart is sizzling, but I can get by." | none | No | none |
-| 16 | fine, quiet | "I can get past that moving van on this side." | none | No: the way she already walks | none |
 
 **One rule states the table**: a thought shows an arrow where its words say she goes one way that the
 world defines as a single screen step, and nowhere else; the slim arrow for a way she walks on, the U-turn
@@ -145,7 +144,7 @@ the player named as how the connection is learned (inbox #2086 in merry-bison); 
 still beside every thing to keep away from or not on her way.
 
 **Where that is not enough.** A player who obeys every *cross* on day 1 sees no sound lines and no rim
-(the stall is *fine, far*, the dog walker *cross*, the man shouting *cross* on about half the walks), so
+(the stall and the dog walker are *cross*, the man shouting *cross* on about half the walks), so
 "this is noise" rests on her words and the dog in the street. What this plan adds is in the street:
 while he stands, his dog visibly barks (5.3), at the moment the cloud is up. The general answer is sound
 lines drawn off the source itself, the queue entry spry-osprey (sound lines come off a thing on its
@@ -540,6 +539,6 @@ the chalk mark's question mark and no arrow (inbox #1771 in spry-wombat was a qu
    read as looking at the pram, and no picture of it exists yet.
 5. **The dog's bark as a drawing beside a painted walk** (5.3), in the one scene judged on looks.
 6. **The 294 seeds, the crowd and touch on the full set are step D's** (6.2).
-7. **Rows 7, 10 and 13 are readings** (the crosswalk, the hut, *not that way*): "names a way" is where the
+7. **Rows 7 and 10 are readings** (the crosswalk, the hut): "names a way" is where the
    rule can be read wider, and the plan picks the narrow reading; row 7's sign, no arrow, is the player's
    (inbox #2492 in mossy-lark).

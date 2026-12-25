@@ -6,7 +6,7 @@ extends RefCounted
 ## location holds it (and gives it back on a move); a placed beat is judged without its own body
 ## and gives its location back only once it has another, drawn with nothing on it where its unit
 ## has drawn since; a row refused in a look is not judged again in it; one ask offers at most
-## `LOCATIONS_A_LOOK` locations; a mast near the mark takes the first free location of the tiles
+## `LOCATIONS_A_LOOK` locations, those of the row's first choice of ground before its second; a mast near the mark takes the first free location of the tiles
 ## it is offered; a fire lit at dusk is laid off her path first. A row a mark rigs
 ## (`lay_just_ahead()`) takes the nearest free location straight ahead of her on her branch and
 ## out of her view, within `JUST_AHEAD`: never one in her view, never one beyond that reach, and
@@ -23,6 +23,7 @@ extends RefCounted
 
 func run(t: TestRunner) -> void:
 	_test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_passes_it_on(t)
+	_test_a_beat_takes_its_first_choice_of_ground_before_its_second(t)
 	_test_a_taken_or_unavailable_location_is_never_offered_nor_a_tile_the_tree_does_not_carry(t)
 	_test_off_the_routes_it_waits_and_says_so(t)
 	_test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_empty(t)
@@ -37,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
 	_test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t)
+	_test_a_row_a_mark_rigs_passes_over_a_place_she_would_walk_past_unseen(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
 	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
@@ -111,6 +113,8 @@ class _Judge extends LocationGround:
 ## The tiles a row stands on, as a check sets them, and every tile asked of it.
 class _Ground extends SitedGround:
 	var set_of_tiles := {}
+	## The second choice of whatever row is asked about.
+	var second_choice := {}
 	var asked: Array[Vector2i] = []
 
 	func _init() -> void:
@@ -119,11 +123,15 @@ class _Ground extends SitedGround:
 	## Overrides SitedGround.takes.
 	func takes(_def: EventDef, tile: Vector2i) -> bool:
 		asked.append(tile)
-		return set_of_tiles.has(tile)
+		return set_of_tiles.has(tile) or second_choice.has(tile)
 
 	## Overrides SitedGround.tiles_of.
 	func tiles_of(_def: EventDef) -> Dictionary:
 		return set_of_tiles
+
+	## Overrides SitedGround.short_of_road.
+	func short_of_road(_def: EventDef) -> Dictionary:
+		return second_choice
 
 	## Overrides SitedGround.prepare.
 	func prepare(_def: EventDef) -> void:
@@ -215,6 +223,53 @@ func _test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_pa
 			"the first the judge answers for is taken for the day, the others not")
 	t.check(fire.placed_at().is_equal_approx(Vector2(60, ROW_Y) * float(Tuning.TILE_SIZE)),
 			"on the first tile of it the walk offered")
+
+## **A row with a second choice of ground** (`SitedGround.short_of_road()`, the fire's fronts its engine only
+## comes near) is laid on its first choice where the look offers one no more than a block further to walk than the second,
+## on its second where that is refused or stands further off, and at dusk, off her way, on its first alone.
+func _test_a_beat_takes_its_first_choice_of_ground_before_its_second(t: TestRunner) -> void:
+	for refuses_the_first: bool in [false, true]:
+		var rig := _rig(24, 50)
+		var l50 := _location(50, ROW_Y)
+		var l60 := _location(60, ROW_Y)
+		rig.locations.table = [l50, l60] as Array[Location]
+		for x in range(48, 60):
+			for y in range(ROW_Y, ROW_Y + 2):
+				rig.ground.set_of_tiles.erase(Vector2i(x, y))
+				rig.ground.second_choice[Vector2i(x, y)] = true
+		if refuses_the_first:
+			rig.judge.refuses = [l60] as Array[Location]
+		var fire := _unplaced("burning_building")
+		rig.walk.set_plans([fire] as Array[EventPlan])
+		rig.siting.begin_look(_her(), Vector2.RIGHT)
+		var laid := rig.siting.lay_ahead(fire)
+		rig.siting.end_look()
+		t.check(_asked(rig.judge)[0] == l60, "the location of its first choice is asked first, though it is further")
+		t.check(laid and (l50 if refuses_the_first else l60).is_taken(),
+				"and the fire is laid %s" % ("on its second where that is refused" if refuses_the_first else "there"))
+	var far := _rig(24, 70)
+	var near := _location(50, ROW_Y)
+	var a_way_off := _location(90, ROW_Y)
+	far.locations.table = [near, a_way_off] as Array[Location]
+	for x in range(48, 90):
+		for y in range(ROW_Y, ROW_Y + 2):
+			far.ground.set_of_tiles.erase(Vector2i(x, y))
+			far.ground.second_choice[Vector2i(x, y)] = true
+	var on_her_way := _unplaced("burning_building")
+	far.walk.set_plans([on_her_way] as Array[EventPlan])
+	far.siting.begin_look(_her(), Vector2.RIGHT)
+	far.siting.lay_ahead(on_her_way)
+	far.siting.end_look()
+	t.check(near.is_taken() and not a_way_off.is_taken(),
+			"with its first choice blocks further on, the fire is laid on the second she comes to")
+	var dusk := _rig(24, 50)
+	dusk.locations.table = [_location(50, ROW_Y)] as Array[Location]
+	dusk.ground.second_choice = dusk.ground.set_of_tiles
+	dusk.ground.set_of_tiles = {}
+	var unmet := _unplaced("burning_building")
+	dusk.walk.set_plans([unmet] as Array[EventPlan])
+	t.check(not dusk.siting.lay_off_her_path(unmet, Vector2.INF, RandomNumberGenerator.new()),
+			"a fire lit at dusk is never laid on its second choice")
 
 ## Preparing a row at a day's start has the judge do what its first ask would do mid-walk (the
 ## line rule's junction boxes), and asks it of no location.
@@ -592,6 +647,26 @@ func _test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t: TestRunn
 	rig.siting.end_look()
 	t.check(laid and _asked(rig.judge) == [ahead],
 			"the location up the side street is never offered, and the man is laid on her line (%s)"
+			% [_asked(rig.judge)])
+
+## **A place her view never reaches as she walks past it is not on her way**: her view ends 180 px below
+## her, so along the screen a far sidewalk 192 px or more below her line is out of it the whole way, though
+## her path reaches it; the man is laid on the place behind it that she walks up to.
+func _test_a_row_a_mark_rigs_passes_over_a_place_she_would_walk_past_unseen(t: TestRunner) -> void:
+	var rig := _rig(5, 40)
+	var below := _location(24, ROW_Y + 6)
+	for y in range(below.tiles().position.y, below.tiles().end.y):
+		for x in range(below.tiles().position.x, below.tiles().end.x):
+			rig.ground.set_of_tiles[Vector2i(x, y)] = 1
+	var ahead := _location(28, ROW_Y)
+	rig.locations.table = [below, ahead] as Array[Location]
+	var man := _unplaced("homeless_yeller")
+	rig.walk.set_plans([man] as Array[EventPlan])
+	rig.siting.begin_look(_her(), Vector2.RIGHT)
+	var laid := rig.siting.lay_just_ahead(man)
+	rig.siting.end_look()
+	t.check(laid and _asked(rig.judge) == [ahead],
+			"the place below her view is never offered, and the man is laid where she sees him (%s)"
 			% [_asked(rig.judge)])
 
 ## **Where nothing just ahead of her is out of her view, it waits and says so**: a location in her

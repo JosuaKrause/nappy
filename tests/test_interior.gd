@@ -1796,8 +1796,9 @@ func _is_shut(vent: EventPlan, at: float, steam: EventDef) -> bool:
 
 ## *"Let's not replenish the meter in the basement it's a tense situation."* (inbox #765 in minty-lemur) The
 ## scene answers the baby's `decay_multiplier()` with `InteriorScene.EXCITEMENT_DECAY_BASEMENT_MULTIPLIER`
-## (nothing) at every tile of the basement's corridor and with an ordinary 1.0 in every other part
-## of the building, so a blow's points stay on the meter until she is out.
+## (nothing) at every tile of the basement's corridor, so a blow's points stay on the meter until she is
+## out; with more than any other ground's in the lobby before it, so what the masked man's stairs cost her
+## is off the meter by then; and with an ordinary 1.0 in every other part of the building.
 func _test_the_meter_does_not_fall_in_the_basement(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
 	t.add_child(scene)
@@ -1810,14 +1811,15 @@ func _test_the_meter_does_not_fall_in_the_basement(t: TestRunner) -> void:
 	t.check(worst == 0.0 and InteriorScene.EXCITEMENT_DECAY_BASEMENT_MULTIPLIER == 0.0,
 			"no tile of the basement corridor gives any decay back (%.2f)" % worst)
 	for part in PARTS:
-		if part == "basement":
+		if part == "basement" or part == "lobby":
 			continue
 		var at := scene.map().tile_to_world(scene.map().waypoint(part))
 		t.check(scene.decay_multiplier(at) == 1.0,
 				"%s is ordinary ground for the meter" % part)
 	var f := InteriorMap.build()
-	t.check(scene.decay_multiplier(scene.map().tile_to_world(f.door("lobby:basement").tile)) == 1.0,
-			"the lobby's basement door is still ordinary ground")
+	t.check(scene.decay_multiplier(scene.map().tile_to_world(f.door("lobby:basement").tile)) > 1.0
+			and scene.decay_multiplier(scene.map().tile_to_world(scene.map().waypoint("lobby"))) > 1.0,
+			"the lobby gives back more than ordinary ground, as far as its basement door")
 	t.check(scene.decay_multiplier(scene.map().tile_to_world(f.door("basement:entry").tile)) == 0.0,
 			"the basement's entry tile gives nothing back")
 	scene.free()

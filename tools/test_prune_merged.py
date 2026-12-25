@@ -548,6 +548,7 @@ class SparseLintTests(unittest.TestCase):
             "check_closure_writers.py",
             "check_lattice_readers.py",
             "check_tile_arithmetic.py",
+            "check_ground_lengths.py",
             "check_test_paths.py",
             "check_doc_paths.py",
             "check_queue_layout.py",

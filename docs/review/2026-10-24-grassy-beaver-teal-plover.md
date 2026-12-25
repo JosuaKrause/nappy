@@ -1,12 +1,15 @@
-# grassy-beaver — Walk the opening shot · 2026-11-26
+# grassy-beaver — Watch day 1's opening in a new game · 2026-11-26
 
-Start a new run and press the title's button. The view cuts to the close park, rests a second, follows
-the way home along the street the first lessons are on at one pace for about five seconds, and ends at
-her door, where the line *Tap to walk, double tap to run* appears and she walks; a tap or a key skips
-it at any point. Play it a few times (the player's own words: a few test runs to see how it feels) and
-once with the tap at once. The question a run answers: is the shot kept. Does the park read as where she
-is going, does the way back teach the route, is a second on the park and five along the way the right
-length, and is the street at her door free of cars when the view arrives (a car that drove in the crowd's
-box the whole way is still there; it was none in the one burst). A retry of day 1, and a resumed save,
-start on her with no shot. Two choices beyond what was asked are open to overturn too: the walking line
-waits for the shot's end, and a window that loses focus during the shot gets its pause when the shot ends. The shot is one class and its wiring in `main`, so dropping it is cheap.
+Start a new run and press the title's button. The view cuts to the close park under the morning's
+fade, rests there once the park has come up whole, and goes home along the streets at one speed,
+with a sharp last turn up or down to her door. It passes people and cars on the way. The door
+opens, she steps out and the line *Tap to walk, double tap to run* appears. A tap or a key skips the
+shot at any point, and a second new game is the place to try that about halfway along the way.
+
+The questions a run answers. Are 2 seconds on the park long enough to take it in? Do the streets on
+the way, and the one before her home, look as full as they do in play? Does anybody or anything
+appear, vanish or jump, above all as she steps out? After a skip in the middle of the way, does her
+street look like a street in play?
+
+Two choices beyond what was asked are open to overturn as well: the walking line waits for the
+shot's end, and a window that loses focus during the shot gets its pause when the shot ends.
