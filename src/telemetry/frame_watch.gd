@@ -7,7 +7,7 @@ extends RefCounted
 ## calls, the renderable objects, the primitives and the two loop times beside it, and those are
 ## what separate *too many texture switches* from *too much work before the renderer is reached*.
 ##
-## `TelemetryObserver` holds one, hands it each frame's length (`watch()`) and starts it over with
+## `TelemetryObserver` holds one, hands it each frame's real length (`watch()`) and starts it over with
 ## a day (`restart()`); it writes through the `note` it is handed, the run log's in the game.
 ##
 ## **Timed off the frame's length rather than off `Telemetry.clock()`**, unlike the observer's
@@ -29,7 +29,7 @@ const REPORT_INTERVAL := 1.0
 
 var _sink: Callable
 
-# Time since the last `frame` entry and the longest single frame seen since it, in frame seconds.
+# Time since the last `frame` entry and the longest single frame seen since it, in real seconds.
 var _since := 0.0
 var _worst := 0.0
 
@@ -57,7 +57,7 @@ func _init(note: Callable) -> void:
 func _note(kind: String, text: String) -> void:
 	_sink.call(kind, text)
 
-## One frame `delta` seconds long. `spikes` is whether `--spikes` was given; only then is `scene`
+## One frame `delta` real seconds long. `spikes` is whether `--spikes` was given; only then is `scene`
 ## called, for her tile and the live event count this frame (`[Vector2i, int]`), so with the flag off
 ## this costs one boolean check beyond the frame line's own arithmetic.
 func watch(delta: float, spikes: bool, scene: Callable) -> void:
