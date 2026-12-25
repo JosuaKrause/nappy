@@ -1,0 +1,34 @@
+template                       file                   bytes      packed  sha256, first 16
+size                           index.wasm          29130361     7179350  18b82d38b7a12f1b
+size                           index.js              251073       62359  78b3d27f6f9d79ed
+speedthin                      index.wasm          40893122     9111180  435cd471b1ee67b5
+speedthin                      index.js              251194       62398  3e56502409e91954
+sizecalls                      index.wasm          29130922     7179834  27b54f040e6d406e
+sizecalls                      index.js              251082       62366  39d5d2ec6484297f
+sizemod                        index.wasm          29161360     7191197  0f979e3c1d025ce1
+sizemod                        index.js              251082       62366  39d5d2ec6484297f
+callsmod                       index.wasm          29161921     7191563  ade06d33943f6ffa
+callsmod                       index.js              251082       62366  39d5d2ec6484297f
+stock-nothreads_release        index.wasm          39514754    10084286  fc74679e3b97f768
+stock-nothreads_release        index.js              279815       68391  33c94cb3175f3333
+stock-dlink_nothreads_release  index.wasm           1508095      581993  d37e06f7126849a8
+stock-dlink_nothreads_release  godot.side.wasm     44078870    10486156  e0c3b75ff009c54b
+stock-dlink_nothreads_release  index.js             2859484      358174  631bbecee5e5136b
+sizethin                       godot.wasm          29130361     7179350  18b82d38b7a12f1b
+
+the template built from the pins and the engine the page serves: the wasm is the same, byte for byte
+
+more to download, packed bytes: the wasm, and in brackets the wasm with the engine's script beside it
+  sizecalls                      against size                           484 (      491)
+  speedthin                      against size                       1931830 (  1931869)
+  sizemod                        against size                         11847 (    11854)
+  callsmod                       against size                         12213 (    12220)
+  stock-dlink_nothreads_release  against stock-nothreads_release     983863 (  1273646)
+
+start, seconds from the navigation, mean of the runs (each run in brackets); served from the same machine
+  t-size       the engine's first line 1.27 (1.28 1.28 1.27 1.25); day 1 started 12.07 (11.85 13.13 11.79 11.52); of it the day's own setup 4.85 (4.79 5.46 4.57 4.57)
+  t-speedthin  the engine's first line 1.37 (1.39 1.40 1.38 1.32); day 1 started 11.12 (11.22 11.54 10.89 10.85); of it the day's own setup 4.10 (4.23 4.20 3.97 3.98)
+  c-size       the engine's first line 1.18 (1.17 1.20); day 1 started 11.77 (10.75 12.79); of it the day's own setup 4.85 (4.10 5.59)
+  c-sizecalls  the engine's first line 1.22 (1.27 1.16); day 1 started 10.57 (10.74 10.40); of it the day's own setup 3.82 (3.82 3.81)
+  d-stock      the engine's first line 1.41 (1.46 1.36); day 1 started 14.87 (15.15 14.60); of it the day's own setup 6.44 (5.94 6.93)
+  d-dlink      the engine's first line 1.87 (2.16 1.59); day 1 started 15.45 (16.76 14.14); of it the day's own setup 6.07 (6.04 6.11)

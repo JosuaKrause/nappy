@@ -14,7 +14,6 @@ extends RefCounted
 ## own feet (`slice_feet()`, `add_slices()`), each sorting against her on its own.
 ##
 ## The layers, from the bottom:
-## - `BACKDROP`: the building's stairwell walls, drawn behind its own floor.
 ## - `GROUND`: the ground, its decals, the buildings' shadows and anything lying flat on the floor,
 ##   at the engine's default `z_index` of 0, which a world's own ground nodes already draw at.
 ## - `BUILDINGS`: the escape building's walls, which nothing on its floors can stand behind, and in
@@ -51,7 +50,7 @@ extends RefCounted
 ##   it outlines cannot be read.
 
 ## The layers, in draw order: a layer later in the list is drawn over every earlier one.
-enum Layer { BACKDROP, GROUND, BUILDINGS, DOORS, GROUND_LIGHT, GROUND_MARKS, HALO, SHADOWS, ENTITIES,
+enum Layer { GROUND, BUILDINGS, DOORS, GROUND_LIGHT, GROUND_MARKS, HALO, SHADOWS, ENTITIES,
 		OVERHANGS, WARNING, OVERHEAD, DEBUG }
 
 ## The `z_index` a layer draws at: its place in the list, counted from `GROUND` at 0. Every layer

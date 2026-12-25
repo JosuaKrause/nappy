@@ -339,9 +339,9 @@ static func without_its_aftermath(def: EventDef) -> EventDef:
 ## **The fire in the building's stairwell**: `burning_building` without its aftermath, and the whole
 ## hazard again. Outdoors the fire costs nothing and stands nothing on the sidewalk (the fire engine
 ## it calls in is the danger); neither belongs in a stairwell. So this one costs the meter while it
-## burns and closes the shaft it stands in: a 30px body (five flames spanning ±31px) that casts its
-## shadow, 18 over the row's 60–260px field, and a 3s pulse, so it breathes between a quarter of
-## that and all of it (11.25/s on average) and its flames roar and die back with it. The building
+## burns and closes the shaft it stands in: a 30px body, 18 over the row's 60–260px field, and a 3s
+## pulse, so it breathes between a quarter of that and all of it (11.25/s on average) and its rim
+## breathes with it. The building
 ## places it (`BuildingPlan`), not her walk, so it is a scripted row on no day rather than a one-shot. Its id stays the row's, being the same fire to
 ## everything that counts or logs it.
 func building_fire() -> EventDef:
@@ -350,7 +350,6 @@ func building_fire() -> EventDef:
 		var draft := fire.redraft()
 		draft.body(BodySpec.solid(GroundShape.point(30.0)).unmet().parked())
 		draft.field(fire.field().at_peak(18.0).pulsing_every(3.0))
-		draft.look(fire.look().casting_a_shadow())
 		draft.not_sited_from_her_walk()
 		# The building's own row, placed by its plan and nothing else: `SCRIPTED` on day 0, the day
 		# nobody plays, like the escape's other rows, so no day's dawn reaches it and the rule that
@@ -2298,6 +2297,7 @@ func _roadblock_draft(id: String, span: BodySpec.Span, picture: EventDef.Look) -
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round()
 			.going_on()
+			.keeping_off_tree_pits()
 			.as_a_spread(), span))
 	# `GOES_ON` and not `PARKS`: his guard leaves his post and gives chase, and `validate()` refuses
 	# `PARKS` for a row that chases. The concrete band turns cars by its tiles.
