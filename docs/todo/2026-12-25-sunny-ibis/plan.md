@@ -205,20 +205,23 @@ All in the simulation layer (`src/crowd/`) but `SeparationPass`, which is world.
 
 ## 6. The steps, each one pull request
 
-Sum of the parts on day 1 with cars in: 9.6 ms (measured whole: 8.9). All savings are **worked out, none measured**.
+**In the order they are built**, by what each saves for the work. The figures are from the desktop's web page with cars in, and
+the phone's are reckoned from them and its two frame records ([the evidence](../../evidence/sunny-ibis-phone-time-2026-12-25/README.md)). Steps
+keep their numbers.
 
-| # | Pull request | Saves (worked out) |
-|---|---|---|
-| 0 | the quick wins (built) | 1.1 ms, **measured** together (10 % +-3) |
-| 1 | unseen walkers go on inside their tile; the comparing suite | 1.8 to 2.3 ms |
-| 2 | a plan runs as far as the ground is known clear; a changed body cuts it | 0.4 to 0.8 ms |
-| - | `ExcitementHalo._pick_and_predict()` leaves out by distance who cannot reach her (its own item) | 0.4 to 1.0 ms **a frame** |
-| 3 | cars out of her boundary drive on the fed wants | 0.6 to 1.0 ms |
-| 4 | the lanes' queues and who is at which junction are kept | about 0.5 ms, the least certain |
+| Order | Pull request | Saves here | Phone, reckoned |
+|---|---|---|---|
+| built | step 0, the quick wins; step 1, unseen walkers go on inside their tile | step 1: 1.5 ms of 12.3 a tick, **measured** | about 2 ms |
+| 1 | the small ones outside the crowd: only plans near her are asked to stream, events that never come in reach are not projected, the turn-back hint asks only bodies near her | 0.8 ms a tick and 0.3 a picture, **measured** on prototypes | about 1.4 and 0.6 |
+| 2 | step 2, a plan runs as far as the ground is known clear, a changed body cuts it; and the curb's look on a plan | about 1 ms of 2.5, worked out | about 1.3 |
+| 3 | telling the cars of her: most cars whose way past her is worked out get nothing for it | at most about 0.6 of 0.9, worked out | about 0.8 |
+| 4 | step 4, the lanes' queues and who is at which junction are kept | at most 0.5, about 0.35 likely | about 0.5 |
+| last, or not | step 3, cars out of her boundary drive on the fed wants | **at most 0.3, measured** | under 0.5 |
 
+**What goes through the debate first** (**orchestrating**, "Which path"): the curb's part of the second, which this plan does
+not design, and the third, since it touches the fairness contract. `tests/probes/plush_lark_table.gd` has to come out the same.
 **Not built:** walkers in view (3 % for the only risk somebody can see); plans on a stretch or in a hut's queue.
-**After step 1 the later steps are looked at anew**: its run in turns times a planned tick. Step 1 is section 7.
-**Outside the steps, a pull request of its own, and only if the curb still shows after step 1 is timed:** in reach of
+**A part of the curb's look that is thought out:** in reach of
 a road his lane does not lead over, `WaitAtTheCurb.advance()` works the whole question out every tick and returns. It
 returns first while the box ahead, street, lane and axis are the ones it last asked for (`_asked_at`) and that was no
 road: a place, which hurrying cannot outrun, and never a longer count.
@@ -319,29 +322,29 @@ planned ticks at 4 to 6 µs, about 39 full steps a tick (0.8) and the figures' a
 
 `LanePlaces` (the other half of #2819) changes how `_roll_a_place()`, `_recycle()`, `_enter_at_a_stretch_end()` and
 `seat_on()` **find** a place; a plan only needs each to end it. The table changes a day's draws and so the recorded
-log; a plan step changes neither. **Order:** the quick wins; the title shot with its table (in flight); step 1;
-step 2; the halo; step 3; the table for the other four places; step 4. **Never the table in one pull request with a
-plan step**, whose proof is that nothing moved. The order of steps 2 to 4 is open (section 9).
+log; a plan step changes neither. The order of the steps is section 6's; the table for the other four places comes after
+step 2. **Never the table in one pull request with a plan step**, whose proof is that nothing moved.
 
 ## 9. For the player
 
 Nothing waits on the player before building: every step leaves what they see and what a day costs as it is.
 1. **The phone.** One frame record of day 1 after step 1: whether the shares hold there decides what follows. Pick:
    ask once, on the board, when step 1 is merged.
-2. **Only if the phone still lags after step 4**: may people far out of sight walk more simply than those near, or be
-   fewer? Both change the crowd, so it is theirs. Pick: neither before steps 1 to 4 and the halo are measured.
+2. **Whether the phone may have a lighter street.** All of section 6 brings it to about 15 pictures a second at full speed, reckoned,
+   and not to 30. Half the cars would save 3 to 3.7 ms a tick there, 50 people fewer about 2, people out of view stepping
+   every second tick up to 2.8, the halo on every second picture about 2.4 a picture. Each changes the crowd or what is
+   seen, so it is theirs. Pick: ask once the first of section 6 is merged and the phone's next record is in.
 
 **The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd
-costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. So step 1 helps the people's part
-alone, and what comes next is ordered anew by an investigation of its own; the order of steps 2 to 4 is open until then.
+costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. More than half of what the cars cost
+is the crowd's pass over them and not their own steps, which is why step 3 comes last.
 
 ## 10. Least certain
 
-1. **What a planned tick costs in GDScript.** Nobody has timed one (the prototype ran under loads of 7 to 23); every
-   saving here rests on 4 to 6 µs.
+1. **How much of the curb's look and of coming to a next tile can be saved.** What they cost is measured; the 1 ms is not.
 2. **Whether the rest tick is the whole of the prototype's gap.** By hand its three walkers do not add up to 10 px.
 3. **Step 3:** whether `edge_ahead()` finding nothing means `room_ahead()` finds nothing. **Step 2:** whether a
    precinct can begin inside a block, and what else a scan of clear ground does. **Step 4:** its saving.
-4. **The phone's shares**, in a build that is neither headless nor debug; days with huts and gates, never run.
+4. **What the phone gains.** Every figure for it is reckoned; days with huts and gates were never timed.
 
 **Signed: Fable, Opus. 2026-12-25.**
