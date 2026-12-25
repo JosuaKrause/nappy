@@ -529,5 +529,123 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("usage: tools/check_evidence_folders.py", text)
 
 
+DATED = "docs/evidence/small-pictures-" + check_evidence_folders.FORMAT_RULE_DATE
+DAY_BEFORE = "docs/evidence/small-pictures-2026-12-26"
+
+
+@contextlib.contextmanager
+def small_caps() -> Iterator[None]:
+    """A still cap of ten bytes and a clip cap of twenty, so that a picture over one is small."""
+    with (
+        mock.patch.object(check_evidence_folders, "STILL_MAX_BYTES", 10),
+        mock.patch.object(check_evidence_folders, "CLIP_MAX_BYTES", 20),
+    ):
+        yield
+
+
+class PictureRuleTests(unittest.TestCase):
+    """The formats and the caps by kind of a folder dated FORMAT_RULE_DATE or later."""
+
+    def found(self, readme: str, files: dict[str, str], folder: str = DATED, sparse: bool = False) -> list[str]:
+        paper = {f"{folder}/README.md": f"Taken on {COMMIT}.\n\n{readme}\n"}
+        return hits(paper | {f"{folder}/{name}": text for name, text in files.items()}, sparse=sparse)
+
+    def test_the_rule_date_is_after_the_day_the_rules_landed(self) -> None:
+        self.assertEqual(check_evidence_folders.FORMAT_RULE_DATE, "2026-12-27")
+
+    def test_a_webp_still_and_a_webp_clip_pass(self) -> None:
+        self.assertEqual(self.found("Two pictures.", {"a.webp": "p", "walk.clip.webp": "p"}), [])
+
+    def test_each_other_format_fails_unless_named(self) -> None:
+        for name in ("a.png", "a.gif", "a.jpg", "a.JPEG", "a.mp4", "sub/a.PNG"):
+            with self.subTest(name=name):
+                found = self.found("Pictures.", {name: "p"})
+                self.assertEqual(len(found), 1, found)
+                self.assertTrue(found[0].startswith(f"{DATED}/{name}: a "), found[0])
+                self.assertIn("because", found[0])
+
+    def test_a_folder_dated_before_the_rule_is_not_held(self) -> None:
+        self.assertEqual(self.found("x", {"a.png": "p", "a.gif": "p", "a.mp4": "p"}, folder=DAY_BEFORE), [])
+
+    def test_a_name_with_its_reason_passes(self) -> None:
+        for readme in (
+            "`a.png` is a PNG because check.py compares its pixels.",
+            "- a.png: kept lossless, because the diff reads its pixels",
+            "The picture a.png stays as it is\nbecause the player sent it.",
+            f"`{DATED}/a.png` is kept because a tool reads it.",
+            "| [a.png](a.png) | PNG because a byte-for-byte comparison |",
+            "- `*.png` are PNG, because the runner compares each byte for byte.",
+        ):
+            with self.subTest(readme=readme):
+                self.assertEqual(self.found(readme, {"a.png": "p"}), [])
+
+    def test_a_name_in_a_folder_below_is_read_by_path_name_or_pattern(self) -> None:
+        for readme in (
+            "frames/a.png is compared, so it stays because it is an input.",
+            "a.png stays because it is an input.",
+            "`frames/*.png` stay because they are inputs.",
+        ):
+            with self.subTest(readme=readme):
+                self.assertEqual(self.found(readme, {"frames/a.png": "p"}), [])
+
+    def test_a_name_without_a_reason_or_a_reason_elsewhere_fails(self) -> None:
+        for readme in (
+            "The files are a.png.",
+            "- a.png\n- b.webp, small because cropped",
+            "| a.png | the first frame |\n| b.webp | because |",
+            "a.png is here.\n\nIt is lossless because a tool reads it.",
+            "data.png is kept because a tool reads it.",
+            "`*.gif` are kept because they move.",
+            "other/a.png is kept because a tool reads it.",
+            "*.png are kept because a tool reads them.",
+        ):
+            with self.subTest(readme=readme):
+                self.assertEqual(len(self.found(readme, {"a.png": "p"})), 1, readme)
+
+    def test_a_manifest_may_give_the_reason_and_another_file_may_not(self) -> None:
+        reason = "a.png stays because a tool reads it\n"
+        files = {f"{DATED}/manifest.txt": f"{COMMIT}\n{reason}", f"{DATED}/a.png": "p"}
+        self.assertEqual(hits(files), [])
+        files = {f"{DATED}/README.md": f"{COMMIT}\n", f"{DATED}/notes.md": reason, f"{DATED}/a.png": "p"}
+        self.assertEqual(len(hits(files)), 1)
+
+    def test_a_checkout_that_lacks_the_folder_reads_the_reason_from_the_index(self) -> None:
+        self.assertEqual(self.found("a.png stays because a tool reads it.", {"a.png": "p"}, sparse=True), [])
+        self.assertEqual(len(self.found("a.png.", {"a.png": "p"}, sparse=True)), 1)
+
+    def test_each_kind_has_its_cap(self) -> None:
+        reason = "`*.png` `*.gif` `*.mp4` `*.jpg` stay because the test names them."
+        with small_caps():
+            at_the_cap = {"s.webp": "x" * 10, "s.png": "x" * 10, "c.clip.webp": "x" * 20, "c.gif": "x" * 20}
+            self.assertEqual(self.found(reason, at_the_cap), [])
+            for name, size, kind in (
+                ("s.webp", 11, "a still"),
+                ("s.png", 11, "a still"),
+                ("s.jpg", 11, "a still"),
+                ("c.clip.webp", 21, "a clip"),
+                ("c.gif", 21, "a clip"),
+                ("c.mp4", 21, "a clip"),
+            ):
+                with self.subTest(name=name):
+                    found = self.found(reason, {name: "x" * size})
+                    self.assertEqual(len(found), 1, found)
+                    self.assertIn(f"cap of {kind}", found[0])
+
+    def test_the_caps_are_the_rules_numbers(self) -> None:
+        self.assertEqual(check_evidence_folders.STILL_MAX_BYTES, 300_000)
+        self.assertEqual(check_evidence_folders.CLIP_MAX_BYTES, 1_000_000)
+
+    def test_a_cap_is_not_held_before_the_rule_date_or_on_other_files(self) -> None:
+        with small_caps():
+            self.assertEqual(self.found("x", {"a.webp": "x" * 30}, folder=DAY_BEFORE), [])
+            self.assertEqual(self.found("x", {"run.log": "x" * 30}), [])
+
+    def test_a_file_over_the_cap_of_any_file_is_reported_once(self) -> None:
+        big = "x" * (check_evidence_folders.MAX_FILE_BYTES + 1)
+        found = self.found("x", {"a.webp": big})
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("cap of a file under", found[0])
+
+
 if __name__ == "__main__":
     unittest.main()
