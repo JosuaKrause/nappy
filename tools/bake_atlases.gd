@@ -63,7 +63,7 @@ const SHAPE_SCRIPT := "src/ground_shape.gd"
 ## `_hash_input()` below), so any change to either, this bump included, already makes every
 ## checkout's recorded hash disagree with the tree and forces a rebake without a second constant
 ## kept in step with this one in the wrapper's own Python.
-const TOOL_VERSION := 4
+const TOOL_VERSION := 5
 
 const MEMBERSHIP_PATH := "res://assets/atlases/membership.json"
 ## Every key a group record may carry. Checked rather than ignored, because a typo in one of the

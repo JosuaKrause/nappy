@@ -6,7 +6,7 @@ extends EventBehaviour
 ## where it heads now. What follows takes the corner the one ahead took, and does not swing round it
 ## in one frame: a turn made at a stall or a junction in her view pops nothing (olive-hedgehog #598).
 ##
-## Composed for a row whose look trails along its heading (`EventPictures.trails_along_its_heading()`),
+## Composed for a row whose look draws something along that ground (`EventPictures.lies_where_it_ran()`),
 ## last of its event's behaviours, so it keeps the place each tick ends at, whatever moved it: its
 ## route, or its departure while it leaves. Saved with its plan, so a pack streamed back in comes
 ## back strung out along the ground it ran.

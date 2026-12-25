@@ -218,16 +218,13 @@ tile earlier from below, and the straining, barking dog with its taut lead. The 
 stays for the first dog walker and "it'll have to look good" (inbox #2392 in jolly-otter); these are how the
 plan answers them.
 
-### 5.1 He and his dog are drawn figures
+### 5.1 He and his dog are models
 
-The man is five drawings, `art/events/person_{front,back,side,front_diagonal,back_diagonal}.svg`, each
-with a stride frame, on an 18 by 42 px canvas, feet at its bottom center. The dog is fifteen drawings,
-`art/events/dog_{view}.svg` with `_b` and `_c`, each with a comic picture under
-`art/illustrated/svg-transfer/events/` that the default bake takes in its place. The lead is a line drawn
-in code (`FigureLook._draw_dog_walker()`), the dog 20.8 px east or west of him. Standing today is both on
-their rest frames: a walking figure held still. So the standing pictures are drawn, under **svg-art**
-(step C). Modelling him is the queue entry brisk-toad's (further models are built apart and shown
-together); none exists, and this item does not wait for one.
+Both are rendered from Blender models and drawn by `DogWalkerLook`: he walks in 32 pictures, the dog ahead of him and a
+little to his right, and the leash is a line in code from his hand to its collar. Him standing, the dog standing, looking
+round, sniffing and barking, and its turn on the spot are rendered too
+(`docs/evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/`) and not in the game, since he never stops. **What 5.3
+and step C say of pictures to be drawn is replaced by those.**
 
 ### 5.2 Where he stands, and when he is sent
 
@@ -306,7 +303,7 @@ the body carry the bark. The same pet: tan coat, cream chest and muzzle, hanging
 **The bark has no comic picture.** The dog's walk is drawn from its comic transfers; the ten new pictures
 are drawings, since a Claude Code session has no image generator (**illustrated-png**); a session with
 one could make the ten transfers. The game has this seam already: the charging dog's rest and alert are
-drawings beside a comic gallop (`docs/GRAPHICS.md`, "The comic dogs"). **The fifteen pictures go to the
+drawings beside a comic gallop (they are models now, 5.1). **The fifteen pictures go to the
 player as a sheet before any code**, each beside its rest frame, with that seam named.
 
 **Which view: the one that faces her.** While he stands the look draws him toward her, as it draws the
@@ -352,7 +349,7 @@ so a stand cut at any tick leaves no picture half way, and a stand that never be
   and which half of the bark's half second it is; it answers the man's picture, the dog's picture and
   place, the lead's two ends, which is drawn first, and **a number for the redraw key**. It draws nothing
   and loads no picture.
-- **The look draws what the pose says** (`FigureLook._draw_dog_walker()`) **and puts the pose's number in
+- **The look draws what the pose says** (`DogWalkerLook`) **and puts the pose's number in
   the key.** An event redraws only when its picture key changes: "A term missing from the key is a frozen
   picture rather than a crash" (`event_look.gd`). The stand covers no ground, so without it the stand
   picture, the dog's move and the bark would never reach the screen. The number rides where the man who

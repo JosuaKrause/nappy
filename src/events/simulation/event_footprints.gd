@@ -137,11 +137,17 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
 	var figures := EventPictures.modelled(row.picture())
+	# One whose look draws it smaller while it arrives is put down by that size and not by all its pictures can fill.
+	var arrives := Vector2.ZERO if row.waits_for_her() else EventPictures.arrives_as(row.picture())
+	if arrives != Vector2.ZERO:
+		figures = []
+		box = _standing_box(row.picture(), arrives)
+		any = true
 	for figure in figures:
 		var his := wherever_he_stands(row, figure.box())
 		box = his if not any else box.merge(his)
 		any = true
-	var round_its_feet := EventPictures.drawn_round_its_feet(row.picture())
+	var round_its_feet := EventPictures.drawn_round_its_feet(row.picture(), row.look().trails_behind())
 	if round_its_feet.has_area():
 		box = round_its_feet if not any else box.merge(round_its_feet)
 		any = true
@@ -161,8 +167,8 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	var trail := row.look().trails_behind()
 	if trail > 0.0 and EventPictures.trails_along_its_heading(row.picture()):
 		box = box.grow(trail)
-	elif trail > 0.0:
-		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
+	else:
+		trail = 0.0
 	for figure in figures:
 		box = box.merge(wherever_he_stands(row, figure.shadow_box()).grow(trail))
 	# Room for the bob and the rim of the picture, and for the step it takes on the tick it is made, before
@@ -279,23 +285,16 @@ static func guard_post_heading(vertical: bool, side: int) -> Vector2:
 
 # ---------------------------------------------------------------- the warning ---
 
-## The largest of a row's warning pictures (`LookSpec.warning_picture()`): the dog's alert, what the
-## robber is taken to fill (`EventPictures.ROBBER_WARNS_AS`), or what the guard is with his hand raised
+## The largest of a row's warning pictures (`LookSpec.warning_picture()`): what the dog
+## (`EventPictures.CHARGING_DOG_WARNS_AS`) and the robber are taken to fill (`EventPictures.ROBBER_WARNS_AS`), or what the guard is with his hand raised
 ## (`EventPictures.GUARD_WARNS_AS`) for anyone else drawn standing in a warning.
 static func warning_picture_size(look: LookSpec) -> Vector2:
 	match look.warning_picture():
 		LookSpec.WarningPicture.ROBBER_ALERT:
 			return EventPictures.ROBBER_WARNS_AS
 		LookSpec.WarningPicture.DOG_ALERT:
-			return _dogs_alert_size()
+			return EventPictures.CHARGING_DOG_WARNS_AS
 	return EventPictures.GUARD_WARNS_AS
-
-## The widest and tallest of the views of the charging dog's alert.
-static func _dogs_alert_size() -> Vector2:
-	var size := Vector2.ZERO
-	for view: String in EventPictures.CHARGING_DOG_ALERT_BY_VIEW:
-		size = size.max(EventPictures.native_size(EventPictures.CHARGING_DOG_ALERT_BY_VIEW[view]))
-	return size
 
 ## The world rect a roadblock's guard fills with his hand raised, standing at the post on `her` side
 ## of a band at `band_at` laid along `vertical` — what his warning draws
