@@ -453,8 +453,8 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 
 # --------------------------------------------------------- the tutorial route ---
 
-## The rows that teach one of day 1's lessons on the route by shutting her sidewalk (`DawnTutorial`): the delivery
-## van, the first thing she meets, and the moving van two streets on.
+## The rows that teach one of day 1's lessons on the route by shutting her sidewalk (`DawnTutorial`): the moving
+## van, the first thing she meets, and the delivery van two streets on.
 const _TUTORIAL_LESSON_ROWS := [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]
 
 ## How far across her line a soft pair at a side street's mouth may reach before it can refuse a

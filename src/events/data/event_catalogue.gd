@@ -3143,7 +3143,7 @@ func _works_fence() -> EventDef:
 
 ## A soft seal, both bodies the same row: a moving van with its ramp down on each sidewalk, its doors open. The ramp is
 ## part of its ground (`VehicleFootprint`), so it is the longest thing that parks. Day 1's tutorial stands one alone
-## (`TutorialLessons.SHUTS_HER_SIDEWALK`), which is what its ground is for: no bag draws the row.
+## (`TutorialLessons.SHUTS_HER_FIRST_SIDEWALK`), which is what its ground is for: no bag draws the row.
 func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)

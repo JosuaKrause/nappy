@@ -2,8 +2,8 @@ class_name DawnTutorial
 extends DawnPhase
 ## **The lessons, stood on the tutorial route at dawn** (`TutorialRoute`, handed in on the day
 ## whose spec walks one, `DawnContext.tutorial_route()`), the rows its walk's table names
-## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the delivery van for (2), shutting
-## her sidewalk halfway along the first street; the moving van shutting it just past the box for (4); the yeller pacing for (6), on the last street
+## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the moving van for (2), shutting
+## her sidewalk halfway along the first street; the delivery van shutting it just past the box for (4); the yeller pacing for (6), on the last street
 ## before the park. **Each stands on the sidewalk she comes onto its street by**, across the street from the route's line, which
 ## crosses there (`TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY`). (3)'s dog walker is sent toward her by the director, never placed
 ## (`EventDirector`), and (5) is the crossing where the cars start, the far end of (4)'s street,

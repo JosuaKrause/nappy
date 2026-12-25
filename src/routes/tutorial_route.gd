@@ -510,7 +510,7 @@ func line_sidewalk(segment: StreetNetwork.Segment) -> Rect2i:
 	return _map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal)[_line()[index]]
 
 ## **The sidewalk across the carriageway from the line on `segment`**, a lesson street: where the
-## first van stands, and the one the moving van shuts. An empty rect for a street the route
+## moving van stands, and the one the delivery van shuts. An empty rect for a street the route
 ## does not run down.
 func far_sidewalk(segment: StreetNetwork.Segment) -> Rect2i:
 	var index := _streets.find(segment)

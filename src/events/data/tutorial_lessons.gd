@@ -60,11 +60,14 @@ const THE_LOUD_CRASH := "car_accident_seal"
 
 ## The row that teaches (2) and the first thing she meets: it shuts the sidewalk she comes by from the houses to the
 ## curb, so that it is plain at once that she has to cross *(grassy-pelican #2812: "A truck blocks the whole sidewalk so
-## it's very obvious that you need to cross")*. *Proposed, not asked for:* that the truck is the delivery van.
-const SHUTS_HER_FIRST_SIDEWALK := "delivery_van"
+## it's very obvious that you need to cross")*. The longest thing that parks, so it stands on a street running across the
+## screen, as the first lesson street does: her thought waits for half of a body to be in the picture, and on a street
+## running up or down that is only once she stands at this one's ramp. *Proposed, not asked for:* that the truck is the
+## moving van.
+const SHUTS_HER_FIRST_SIDEWALK := "moving_van"
 ## The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about. *Proposed, not asked
 ## for:* another vehicle than (2)'s, so that she does not meet the same thing twice.
-const SHUTS_HER_SIDEWALK := "moving_van"
+const SHUTS_HER_SIDEWALK := "delivery_van"
 ## The row whose beat she times for (6).
 const PACES_HER_SIDEWALK := "homeless_yeller"
 
