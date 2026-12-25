@@ -7,8 +7,8 @@ extends EventLook
 ## Two fires share one look. **A fire with a body burns on the stairs**: the finale's stairwell
 ## fire (`EventCatalogue.building_fire()`), which is the hazard there. Its flames are the burning building's, set
 ## on the steps, over her and between the rails of the two flights (`BuildingRooms`, which has the fire's light, smoke
-## and sparks too). They keep their own color in the stairwell's red light, and are brighter and darker with what the
-## fire costs at the moment. **A fire with none burns on
+## and sparks too). They keep their own colors whatever light the building lays over them, since a fire gives light;
+## what it costs at the moment is told by its rim. **A fire with none burns on
 ## the building its row stands before**: the street fire, *"the fire goes on the building. the
 ## challenge is the fire truck not the fire"* (PLAYTEST-144, statement 12) and *"it only makes sense
 ## for the fire to come out of the windows and potentially have some stuff on the roof, too"*
@@ -27,8 +27,6 @@ const _BEFORE_THE_WALL := 1.0
 const _ON_THE_STAIRS := "illustrated/escape-rooms/fire_%d"
 const _ON_THE_STAIRS_PICTURES := 8
 const _ON_THE_STAIRS_BOX := Rect2(-89.0, -58.0, 104.0, 179.0)
-## How bright those flames are while the fire costs least, as a share of their own color.
-const _AT_ITS_LEAST := 0.75
 
 ## The fire on the building it stands before, or null where it burns where it stands, and where that
 ## building's front has its foot in this event's own space: found on the first ask, since a sited fire
@@ -100,9 +98,7 @@ func move_nodes(redraw := false) -> void:
 		event.queue_redraw()
 	_at_the_wall.visible = _shows_anything()
 	if _body.has_a_body():
-		var own := BuildingRooms.own_light(event.light_over_it())
-		var bright := lerpf(_AT_ITS_LEAST, 1.0, _share_of_its_peak_now())
-		_at_the_wall.self_modulate = Color(own.r * bright, own.g * bright, own.b * bright)
+		_at_the_wall.self_modulate = BuildingRooms.own_light(event.light_over_it())
 	if redraw:
 		_at_the_wall.queue_redraw()
 
