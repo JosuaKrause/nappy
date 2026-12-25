@@ -34,6 +34,7 @@ var _body_at := Vector2.INF
 ## where it stands now.
 var _shut_ground: ShutGround = null
 var _body_ground: ShutGround = null
+var _seen_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -417,6 +418,7 @@ func shut_ground() -> ShutGround:
 func _forget_its_ground() -> void:
 	_shut_ground = null
 	_body_ground = null
+	_seen_ground = null
 
 ## **The ground its body covers where it stands** (`BodyStance.ground_it_covers()`), in the pieces it is solid in:
 ## nothing for a plan with no place, for a row with no body and for one that walks.
@@ -427,6 +429,19 @@ func body_ground() -> ShutGround:
 		_body_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_covers() \
 				if stands_still() else ShutGround.nothing()
 	return _body_ground
+
+## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`) with the cones of what shuts a
+## whole street (`BodyStance.ground_it_is_seen_on()`), or for a row with no body the
+## ground its shadow falls from (`ground_shape()`), as wide as its flock spreads where it is one. Nothing for a plan with
+## no place, for one whose row walks or runs and for a row with no picture.
+func standing_ground() -> ShutGround:
+	if _def.body().loops_as() != &"" and is_placed():
+		if _seen_ground == null:
+			_seen_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_is_seen_on()
+		return _seen_ground
+	if _def.has_a_body() or not is_placed() or _def.moves() or ground_shape() == null:
+		return body_ground()
+	return ShutGround.disc(body_at(), ground_shape().reach() + _def.flock().spread())
 
 ## **Whether this plan and `other` would stand in each other, one of them a parked vehicle**, which is longer than the
 ## spacing the day keeps between two middles (`EventScheduler.EVENT_SPACING_ANY`): the ground of the two bodies overlaps

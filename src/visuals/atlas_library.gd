@@ -622,13 +622,16 @@ func region(name: StringName) -> AtlasTexture:
 	return texture
 
 ## **The region of the picture `name` for `canvas` to draw, whose page holds numbers in place of colors**, and the only way to
-## one: `region()` refuses it, since whoever lays it as any other picture shows noise. Null, with an error, where `canvas`
-## does not wear `material_of(name)`.
+## one: `region()` refuses it, since whoever lays it as any other picture shows noise. Null, with an error, where the page is
+## not acquired and where `canvas` does not wear `material_of(name)`.
 func region_by_number(name: StringName, canvas: CanvasItem) -> AtlasTexture:
+	var page: Page = _pages.get(_table.group_of(name))
+	if page == null or page.texture == null:
+		push_error("Region '%s' asked for while its group '%s' is not acquired" % [name, _table.group_of(name)])
+		return null
 	if canvas.material == null or canvas.material != material_of(name):
 		push_error("Region '%s' holds numbers in place of colors, and '%s' does not wear material_of() it" % [name, canvas.name])
 		return null
-	var page: Page = _pages.get(_table.group_of(name))
 	if not page.of_numbers.has(name):
 		page.of_numbers[name] = _cut(name, page)
 	return page.of_numbers[name]

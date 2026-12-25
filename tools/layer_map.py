@@ -144,6 +144,9 @@ FILES: dict[str, str] = {
     # places along the fronts, windows or doors, handed by the fronts to the seals' planner: points and a question
     "src/city/front_places.gd": "data",
     "src/city/garbage_sacks.gd": "model",
+    "src/city/taken_ground.gd": "model",
+    "src/city/chalk_marks.gd": "model",  # where a chalk mark may stand, read off the map
+    "src/city/trash_kit.gd": "data",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",
     "src/city/graffiti_places.gd": "model",

@@ -20,6 +20,8 @@ const _FOLDER := "illustrated/burst-water-main/"
 ## How long the ground of the burst water main is, along a street running across and along one running up.
 const _MAIN_ACROSS := 154.0
 const _MAIN_UP := 132.0
+## How far past its ground, along its street, the cones round it stand, in px.
+const _CONES_PAST := 24.0
 
 
 ## Its pictures on one kind of street.
@@ -132,6 +134,12 @@ static func drawn_as(look_of_it: EventDef.Look) -> StreetLoop:
 ## the screen where `runs_up`.
 func half_extents(runs_up: bool, street_px: float) -> Vector2:
 	return Vector2(_long_up if runs_up else _long_across, street_px) * 0.5
+
+
+## How far past its ground, along its street, something that belongs to it still stands: what nothing else may stand in, though
+## she and the crowd walk there.
+func reaches_past() -> float:
+	return _CONES_PAST
 
 
 ## Its pictures on a street running up the screen where `runs_up`, one with no road where `is_paved`.

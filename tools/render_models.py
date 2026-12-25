@@ -120,6 +120,7 @@ def _out(name: str) -> tuple[str, str]:
 
 
 SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
+GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
 # Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
@@ -652,6 +653,24 @@ FAMILIES: tuple[Family, ...] = (
             Take("park-things-art/long-shadows/in_park_*.png", "long-shadows"),
         ),
         ("park-things/*", "long-shadows/in_park_*.png"),
+    ),
+    Family(
+        "garbage",
+        "the garbage sacks and heaps with their long shadows, and the litter",
+        (
+            # Rendered on the processor, which gives the same bytes each time; the card differs in some pixels.
+            Blender(_record(GARBAGE, "trash.py"), (*_out("garbage"), "--samples", "16")),
+            Python(
+                _record(GARBAGE, "finish.py"),
+                ("--renders", "{work}/garbage", *_out("garbage-art")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (
+            Take("garbage-art/trash/*.png", "garbage"),
+            Take("garbage-art/long-shadows/*.png", "garbage", ((r"\.png$", "_shadow.png"),)),
+        ),
+        ("garbage/*",),
     ),
     Family(
         "policeman-carrying",
