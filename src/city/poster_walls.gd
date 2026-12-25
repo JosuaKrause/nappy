@@ -237,9 +237,9 @@ func _read_the_places() -> void:
 		var glass: Array[bool] = []
 		for place in building.sheet_places():
 			var col := place.column()
-			var front := _map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
+			var front := front_tile(_map, building, place)
 			# Over a street a park took in, a tile is wider than a column, and two places can lie before one tile.
-			if not _is_a_front(_map, front) or tiles.has(front):
+			if not is_a_front(_map, front) or tiles.has(front):
 				continue
 			cols.append(col)
 			tiles.append(front)
@@ -251,10 +251,14 @@ func _read_the_places() -> void:
 			_by_tile[tiles[i]] = Vector2i(_walls.size(), i)
 		_walls.append({"building": building, "cols": cols, "tiles": tiles, "signs": signs, "glass": glass})
 
+## The sidewalk tile `place` on the front of `building` hangs over, which names its cell; no front where `is_a_front()` says so.
+static func front_tile(map: CityMap, building: Building, place: Building.SheetPlace) -> Vector2i:
+	return map.world_to_tile(Vector2(building.front_x(place.at().x), building.position.y + Building.TILE * 0.5))
+
 ## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
 ## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
 ## can face an alley, a park or a courtyard instead, and nobody pastes or tears from there.
-static func _is_a_front(map: CityMap, tile: Vector2i) -> bool:
+static func is_a_front(map: CityMap, tile: Vector2i) -> bool:
 	return map.pavement_inward(tile) == Vector2i.UP \
 			and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING
 
@@ -536,7 +540,7 @@ func _push_to_tear(delta: float, at: Vector2, steering: Vector2) -> void:
 		# A door, a portico or a fire escape's column is part of the building's front but carries
 		# no sheet: a push held across it goes on (crossing one takes under 0.4s, and starting the
 		# count again there would let the next sheet escape). Only leaving the front ends it.
-		if _is_a_front(_map, tile) and _presses_into_the_front(tile, at, steering):
+		if is_a_front(_map, tile) and _presses_into_the_front(tile, at, steering):
 			return
 		_pressed_for = 0.0
 		_sliding = false

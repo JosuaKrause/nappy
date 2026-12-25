@@ -495,6 +495,22 @@ func bounds() -> Rect2:
 	var ground := body_ground()
 	return box if ground.is_empty() else box.merge(ground.box())
 
+## **Whether its body goes over `ground` on the route it walks**, or sets out on it; for one that stands, whether the place
+## it was put at lies there. As wide as the ground its shadow falls from. Asked of a body of the city's own that is to stand
+## on nobody's way (`TakenGround.lets_a_body_stand()`): a beat is walked as it was drawn, and goes round nothing.
+func goes_over(ground: Rect2) -> bool:
+	if not is_placed():
+		return false
+	var wide := maxf(solid_reach(), ground_shape().reach() if ground_shape() != null else 0.0)
+	var asked := ground.grow(wide)
+	var ends := _ends()
+	for i in ends.size():
+		var leg := Rect2(ends[i], Vector2.ZERO).expand(ends[maxi(i - 1, 0)])
+		# A leg along a street has no width, which a rect with no area would be told apart from.
+		if leg.grow(0.5).intersects(asked):
+			return true
+	return false
+
 ## Distance from a point to the nearest part of this event — the point it stands at, or the
 ## nearest point of the route it will travel. A fire engine two streets away that is going
 ## to come down *this* one has to be in the world before it sets off, or its whole telegraph

@@ -112,6 +112,17 @@ func doorways() -> Array[Rect2]:
 			found.append(Rect2(x - _DOORWAY.x * 0.5, building.position.y, _DOORWAY.x, _DOORWAY.y))
 	return found
 
+## **The sidewalk before every place a sheet may hang today**, world rects of the tile in front of each: where she stands to
+## tear one down (`PosterWalls`), whether one hangs yet or not, since a crew may paste any of them while she walks.
+func sheet_ground() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for building in _buildings:
+		for place in building.sheet_places():
+			var tile := PosterWalls.front_tile(_map, building, place)
+			if PosterWalls.is_a_front(_map, tile):
+				found.append(_map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)))
+	return found
+
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:
 	if _map == null:

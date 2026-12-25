@@ -1728,10 +1728,12 @@ func _dress_the_stretch() -> void:
 ##
 ## Overrides CityDressing.put_out_the_garbage.
 func put_out_the_garbage(plans: Array[EventPlan]) -> void:
-	for prop: Prop in _garbage.values():
-		_take_away(prop)
+	for placed: GarbageSacks.Placed in _garbage:
+		_take_away(placed)
 	_garbage.clear()
-	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways()))
+	var none: Array[Rect2] = []
+	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways(),
+			_fronts.sheet_ground() if _day >= GarbageSacks.LARGE_DAY else none))
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
 
@@ -1746,7 +1748,7 @@ func make_way_for(plan: EventPlan) -> void:
 	var moved := _sacks.make_way_for(plan)
 	for placed: GarbageSacks.Placed in moved:
 		if _garbage.has(placed):
-			_take_away(_garbage[placed])
+			_take_away(placed)
 			_garbage.erase(placed)
 		if moved[placed] != null:
 			_add_garbage(moved[placed])
@@ -1767,8 +1769,14 @@ func _add_garbage(placed: GarbageSacks.Placed) -> void:
 	sack.dress_as_garbage(_atlas, placed)
 	_garbage[placed] = sack
 	_add_prop(sack)
+	if placed.stops_her():
+		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()))
 
-func _take_away(prop: Prop) -> void:
+## Takes `placed` out of the city, and a large heap off the map's record of solid bodies, where `_add_garbage()` put it so
+## that the crowd, whoever chases her, the red arrow and a task's place all go by it.
+func _take_away(placed: GarbageSacks.Placed) -> void:
+	_map.release_obstruction(placed.get_instance_id())
+	var prop := _garbage[placed]
 	_props.erase(prop)
 	prop.queue_free()
 

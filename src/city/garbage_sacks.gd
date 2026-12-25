@@ -13,7 +13,10 @@ extends RefCounted
 ## finds no room is a small one, and what finds none at all is not put out. So a day with more standing on its sidewalks
 ## has nearly as much garbage as one with less.
 ##
-## **None has a body**: she walks through a sack and a heap as the crowd does.
+## **The large heap stops her** (`Placed.body()`), and nothing else does: a sack and a small heap are walked over. So a large
+## one stands only where the rest of its sidewalk is left to her and to everybody whose way leads there
+## (`TakenGround.lets_a_body_stand()`), **none comes to stand anywhere while the day runs**, and one that is in the way of what
+## the day puts down later is a small one from then on (`make_way_for()`).
 
 ## Building fronts start a day after alleys do, on the day of the first chalk mark, so that the city she is asked to resist
 ## for is seen to fall apart ("it doesn't really feel that we would need to resist against anything", PLAYTEST-117 6).
@@ -42,6 +45,11 @@ const _SUNK_OF_100 := 40
 const _SHIFTS: Array[int] = [0, 1, -1, 2, -2, 3, -3]
 ## How much ground two of them leave between them, in px.
 const _APART := 2.0
+## How much of its sidewalk is free of everybody past either end of a large heap, in tiles along it: a walker who goes round
+## the one is back before the next, as past a fixture (`CityFixtures.may_stand()`).
+const _CLEAR_TILES := 2
+## More than half as wide as anybody who walks a beat, in px.
+const _WIDEST := 64.0
 const _CELL := 128.0
 
 ## One tile's garbage as the day rolls it, before anything is asked about the ground.
@@ -71,8 +79,8 @@ class Site extends RefCounted:
 	func is_a_pile() -> bool:
 		return _pile
 
-	## The pictures it may be on `day`, the largest first.
-	func pictures(day: int) -> Array[StringName]:
+	## The pictures it may be on `day`, the largest first; without those that stop her where not `may_stop_her`.
+	func pictures(day: int, may_stop_her := true) -> Array[StringName]:
 		if not _pile:
 			if day >= HEAP_DAY and _roll < _TORN_OF_100:
 				return [TrashKit.SACK_TORN]
@@ -83,7 +91,7 @@ class Site extends RefCounted:
 		var heap := TrashKit.HEAP_WITH_BOARDS if _roll >= 100 - _BOARDS_OF_100 else TrashKit.SMALL_HEAP
 		var found: Array[StringName] = []
 		# A large one would leave no way along an alley to speak of, so an alley has none.
-		if day >= LARGE_DAY and _roll < _LARGE_OF_100 and not _in_an_alley:
+		if may_stop_her and day >= LARGE_DAY and _roll < _LARGE_OF_100 and not _in_an_alley:
 			found.append(TrashKit.heap(TrashKit.LARGE_HEAP, up))
 		found.append(TrashKit.heap(heap, up))
 		found.append(TrashKit.TWO_SACKS)
@@ -114,6 +122,29 @@ class Placed extends RefCounted:
 		var covered := TrashKit.covers(_picture)
 		return Rect2(_at + covered.position, covered.size)
 
+	## **What of it stops her**, as world rects, each on to the wall it leans on, so that there is nothing behind it to be
+	## caught in: empty for all but a large heap.
+	func body() -> Array[Rect2]:
+		var found: Array[Rect2] = []
+		var to_the_wall := Vector2(_site.wall()) * TrashKit.from_the_wall(_picture)
+		for rect in TrashKit.solid(_picture):
+			var back := rect.get_center() * Vector2(_site.wall().abs())
+			var reached := rect.expand(rect.get_center() - back + to_the_wall)
+			found.append(Rect2(_at + reached.position, reached.size))
+		return found
+
+	func stops_her() -> bool:
+		return not TrashKit.solid(_picture).is_empty()
+
+	## The tiles of `grid` its body covers, as what a day stands covers its own (`GroundShape.tiles_under()`).
+	func tiles_under(grid: TileGrid) -> Array[Vector2i]:
+		var found: Array[Vector2i] = []
+		for rect in body():
+			for tile in GroundShape.rect(rect.size * 0.5).tiles_under(grid, rect.get_center()):
+				if not found.has(tile):
+					found.append(tile)
+		return found
+
 	## What its picture covers on the screen, up from its ground.
 	func seen() -> Rect2:
 		var box := TrashKit.picture_box(_picture)
@@ -124,6 +155,8 @@ var _day: int
 var _taken: TakenGround
 ## Cell of `_CELL` px -> what is put out whose ground point lies in it.
 var _out := {}
+## Those of them that stop her, each with the sidewalk it needs free (`_beside()`).
+var _large: Dictionary[Placed, Rect2] = {}
 
 ## The garbage of `day` on `map`, whose ground `taken` answers for.
 func _init(map: CityMap, day: int, taken: TakenGround) -> void:
@@ -138,29 +171,38 @@ func put_out(sites: Array[Site]) -> Array[Placed]:
 	for piles: bool in [true, false]:
 		for site in sites:
 			if site.is_a_pile() == piles:
-				var placed := _stand(site)
+				var placed := _stand(site, true)
 				if placed != null:
 					found.append(placed)
 	return found
 
-## **Makes way for `plan`**, put down after the garbage was: whatever stands on its ground is put out again beside it.
-## Answers what went, each with what stands instead or null.
+## **Makes way for `plan`**, put down after the garbage was: whatever stands on its ground is put out again beside it, and so
+## is a large heap on its way or on the sidewalk it needs beside it, as a small one. Answers what went, each with what stands instead or null.
 func make_way_for(plan: EventPlan) -> Dictionary[Placed, Placed]:
 	_taken.add(plan)
 	var moved: Dictionary[Placed, Placed] = {}
-	var ground := plan.standing_ground()
-	if ground.is_empty():
+	if not plan.is_placed():
 		return moved
-	for placed in _near(ground.box(TakenGround.CLEAR)):
-		if ground.overlaps(ShutGround.rect(placed.ground().grow(TakenGround.CLEAR))):
-			(_out[_cell_of(placed.at())] as Array).erase(placed)
+	var ground := plan.standing_ground()
+	var reach := plan.bounds().grow(_WIDEST)
+	if not ground.is_empty():
+		reach = reach.merge(ground.box())
+	for placed in _large:
+		if _large[placed].intersects(reach) and TakenGround.keeps_a_body_off(plan, placed.body(), _large[placed]):
 			moved[placed] = null
+	if not ground.is_empty():
+		for placed in _near(ground.box(TakenGround.CLEAR)):
+			if ground.overlaps(ShutGround.rect(placed.ground().grow(TakenGround.CLEAR))):
+				moved[placed] = null
 	for placed: Placed in moved:
-		moved[placed] = _stand(placed.site())
+		(_out[_cell_of(placed.at())] as Array).erase(placed)
+		_large.erase(placed)
+	for placed: Placed in moved:
+		moved[placed] = _stand(placed.site(), false)
 	return moved
 
-func _stand(site: Site) -> Placed:
-	for picture in site.pictures(_day):
+func _stand(site: Site, may_stop_her: bool) -> Placed:
+	for picture in site.pictures(_day, may_stop_her):
 		for shift in _SHIFTS:
 			var tile := site.tile() + Vector2i(absi(site.wall().y), absi(site.wall().x)) * shift
 			if shift != 0 and (site.wall() == Vector2i.ZERO or _wall_behind(_map, tile) != site.wall()
@@ -172,6 +214,8 @@ func _stand(site: Site) -> Placed:
 				if not _out.has(cell):
 					_out[cell] = []
 				(_out[cell] as Array).append(placed)
+				if placed.stops_her():
+					_large[placed] = _beside(placed)
 				return placed
 	return null
 
@@ -189,7 +233,28 @@ func _has_room(placed: Placed) -> bool:
 	for other in _near(apart):
 		if other.ground().intersects(apart):
 			return false
-	return _taken.is_free(ground) and not _taken.hides_a_mark(placed.seen())
+	return _taken.is_free(ground) and not _taken.hides_a_mark(placed.seen()) \
+			and (not placed.stops_her() or _taken.lets_a_body_stand(placed.body(), _beside(placed)))
+
+## The whole width of the sidewalk along the large heap `placed` and `_CLEAR_TILES` past either end of it: what has to be free
+## for the way past it to be one.
+func _beside(placed: Placed) -> Rect2:
+	var wall := placed.site().wall()
+	var ground := placed.ground()
+	var street := _map.lattice().streets(wall.x != 0)
+	var tile := _map.grid().size_of(_map.world_to_tile(placed.at()))
+	var along := Vector2(absi(wall.y), absi(wall.x)) * tile * _CLEAR_TILES
+	var from := ground.position - along
+	var to := ground.end + along
+	var at_the_wall := placed.at() + Vector2(wall) * TrashKit.from_the_wall(placed.picture())
+	var at_the_curb := at_the_wall - Vector2(wall) * street.sidewalk_px()
+	if wall.x != 0:
+		from.x = minf(at_the_wall.x, at_the_curb.x)
+		to.x = maxf(at_the_wall.x, at_the_curb.x)
+	else:
+		from.y = minf(at_the_wall.y, at_the_curb.y)
+		to.y = maxf(at_the_wall.y, at_the_curb.y)
+	return Rect2(from, to - from)
 
 ## Its ground point with its back to the wall, `tile`'s middle where there is none.
 func _leant_on(wall: Vector2i, tile: Vector2i, picture: StringName) -> Vector2:
