@@ -243,6 +243,8 @@ src/
 	                      ground it covers, and the switch; a building, the home door and
 	                      every scenery sprite are each composed of one
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
+	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
+	                      feet; the pieces are one picture from wall to wall, with its long shadow
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -298,7 +300,9 @@ src/
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
-    closure_marker.gd     one barrier panel, sign, piece of wreckage or crane tower
+	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
+	                      it takes (RoadDugUp)
+    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -373,6 +377,12 @@ src/
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
+	lane_run.gd           one lane of one street and the way it is gone along
+	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
+	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
+	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
+	pan_timetable.gd      when and where each car of such a way is put down, laid out for the whole way before
+	                      it begins (`PanTimetable`)
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
@@ -406,6 +416,9 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
+	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
+	                        and its ground
 	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
 	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
@@ -1097,7 +1110,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   interior/               the escape building's floor plan and stair parts
-  closures/               barriers, the sign, what is lying in the road, and the crane
+  closures/               the shut park's fence, what is lying in a closed street, and the crane
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
@@ -1836,8 +1849,9 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
   them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
-  tile of its run a slice, each drawing its band of the picture, a closure's barrier and a park's
-  fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
+  tile of its run a slice, each drawing its band of the picture, what fills a closed street that runs across the screen one
+  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), a park's
+  fence panel by panel, post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.
 - Ground: freeable `SceneryRegion` children of `SceneryGround`, fed by `GroundTiles`,

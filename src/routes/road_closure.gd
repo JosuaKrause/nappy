@@ -167,6 +167,10 @@ func covers_tile(tile: Vector2i) -> bool:
 func fits_within(window: Rect2i) -> bool:
 	return window.encloses(_segment.tile_rect())
 
+## Whether the street it closes is a pedestrian one (`TutorialRoute.is_a_precinct()`).
+func is_a_precinct(map: CityMap) -> bool:
+	return TutorialRoute.is_a_precinct(map, _segment)
+
 ## The two mouths the barriers stand across, the `a` end first, each a tile rectangle one tile thick
 ## across the street (`StreetNetwork.Segment.mouth_rect()`). A `ParkClosure`'s are its run's strip,
 ## twice.
@@ -198,12 +202,6 @@ func barrier_runs_across() -> bool:
 ## a whole edge) can say so without this class knowing anything drew it that way.
 func barrier_width() -> float:
 	return _segment.section().width_px()
-
-## How far up the screen an end-on line's panels are drawn above the ground they cover. None for a
-## street, whose line meets no other. The park's renderer positions its two rails separately
-## at their authored elevations rather than shifting this street panel.
-func end_on_rise() -> float:
-	return 0.0
 
 ## Where a post stands on its own, at the end of a line of barrier or at the corner two lines turn
 ## on (`ClosureMarker.Piece.POST`). None for a street: its line runs wall to wall across the mouth,
