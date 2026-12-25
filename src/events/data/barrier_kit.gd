@@ -1,0 +1,206 @@
+class_name BarrierKit
+extends RefCounted
+## **What the police and the army put across a street, rendered from models**: the pieces of a roadblock (`piece()`), the
+## booth of a checkpoint (`booth()`) and its boom (`boom()`), each picture with the point of its canvas that lies on the
+## middle of its ground, and the same point of its long shadow. At 25 px to a metre, beside her
+## (`art/illustrated/barrier-kit/`; `docs/GRAPHICS.md`, "What the police and the army put across a street").
+##
+## Data, with no scene: the pictures are named and never loaded.
+
+## Whose roadblock it is (`force_on()`).
+enum Force { POLICE, ARMY }
+
+## The parts a roadblock is laid out of (`RoadblockPieces`): the upper or left sidewalk's, the far one's, the road's with
+## its sign, an alley mouth's, and the road's with no sign, for the one that leaves a sidewalk free. *("there are two kinds of
+## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur.)*
+enum Piece { SIDEWALK, SIDEWALK_BEYOND, ROAD, ALLEY, ROAD_OPEN }
+
+## The atlas group that holds every picture here and its shadow.
+const PAGE := &"barrier_kit"
+const _FOLDER := "illustrated/barrier-kit/"
+
+## The first day the roadblocks are the army's: the morning it arrives (`docs/NARRATIVE.md`). The escape comes after it.
+const ARMY_FROM_DAY := 13
+
+## Seconds each picture of a boom stands while its arm goes up or comes down.
+const BOOM_STEP_SECONDS := 0.05
+
+## Where a boom's picture on a street running across is cut in two, in px below the middle of the road: above it stand the
+## cabinet at the upper curb and the arm that turns on it, below it the fork at the lower curb and the two signs.
+const BOOM_CUT := 3.0
+
+## Seconds a booth's door stands open for the guard who comes out of it.
+const DOOR_OPEN_SECONDS := 0.7
+
+
+## One picture of the kit.
+class Picture extends RefCounted:
+	var _named: String
+	var _middle: Vector2
+	var _middle_of_the_shadow: Vector2
+	var _shadow_named: String
+
+	func _init(named: String, on_the_picture: Vector2, on_the_shadow: Vector2, shadow_of := "") -> void:
+		_named = _FOLDER + named
+		_middle = on_the_picture
+		_middle_of_the_shadow = on_the_shadow
+		_shadow_named = _FOLDER + (named if shadow_of.is_empty() else shadow_of) + "_shadow"
+
+	func picture() -> String:
+		return _named
+
+	## The same one with its lamps out, for a city with no power: a booth or a boom, whose shadow is the same.
+	func without_power() -> Picture:
+		var dark := Picture.new("", _middle, _middle_of_the_shadow)
+		dark._named = _named + "_dark"
+		dark._shadow_named = _shadow_named
+		return dark
+
+	func shadow() -> StringName:
+		return StringName(_shadow_named)
+
+	## The point of its canvas, from the top left, that lies on the middle of its ground.
+	func middle() -> Vector2:
+		return _middle
+
+	## The same point of its shadow's canvas.
+	func middle_of_the_shadow() -> Vector2:
+		return _middle_of_the_shadow
+
+
+static var _pieces: Dictionary[StringName, Picture] = {
+	&"police_sidewalk_up": Picture.new("police_sidewalk_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
+	&"police_sidewalk_beyond_up": Picture.new("police_sidewalk_beyond_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
+	&"police_road_up": Picture.new("police_road_up", Vector2(66.0, 62.0), Vector2(80.0, 19.0)),
+	&"police_road_open_up": Picture.new("police_road_open_up", Vector2(66.0, 33.0), Vector2(80.0, 9.0)),
+	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 33.0), Vector2(48.0, 9.0)),
+	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
+	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
+	&"police_road_across": Picture.new("police_road_across", Vector2(42.0, 85.0), Vector2(75.0, 50.0)),
+	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(13.0, 71.0), Vector2(24.0, 50.0)),
+	&"police_alley_across": Picture.new("police_alley_across", Vector2(13.0, 55.0), Vector2(24.0, 34.0)),
+	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 42.0), Vector2(64.0, 23.0)),
+	&"army_road_up": Picture.new("army_road_up", Vector2(66.0, 67.0), Vector2(88.0, 23.0)),
+	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(66.0, 41.0), Vector2(88.0, 23.0)),
+	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 41.0), Vector2(56.0, 23.0)),
+	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
+	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(45.0, 85.0), Vector2(81.0, 50.0)),
+	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(29.0, 72.0), Vector2(34.0, 50.0)),
+	&"army_alley_across": Picture.new("army_alley_across", Vector2(29.0, 69.0), Vector2(34.0, 34.0)),
+}
+
+## The booth on each of the four sidewalks, shut. The upper one and the two of a street running up show their front, and
+## the lower one its back.
+static var _booths: Dictionary[SidewalkFilling.Place, Picture] = {
+	SidewalkFilling.Place.UPPER: Picture.new("hut_upper", Vector2(37.0, 97.0), Vector2(74.0, 35.0)),
+	SidewalkFilling.Place.LOWER: Picture.new("hut_lower", Vector2(37.0, 70.0), Vector2(73.0, 35.0)),
+	SidewalkFilling.Place.LEFT: Picture.new("hut_left", Vector2(42.0, 92.0), Vector2(70.0, 29.0)),
+	SidewalkFilling.Place.RIGHT: Picture.new("hut_right", Vector2(42.0, 92.0), Vector2(67.0, 29.0)),
+}
+
+## The same booths with the door open. The lower one's door is on the road's side, out of sight behind it.
+static var _booths_open: Dictionary[SidewalkFilling.Place, Picture] = {
+	SidewalkFilling.Place.UPPER: Picture.new("hut_upper_open", Vector2(39.0, 97.0), Vector2(74.0, 35.0), "hut_upper"),
+	SidewalkFilling.Place.LEFT: Picture.new("hut_left_open", Vector2(42.0, 92.0), Vector2(70.0, 29.0), "hut_left"),
+	SidewalkFilling.Place.RIGHT: Picture.new("hut_right_open", Vector2(42.0, 92.0), Vector2(67.0, 29.0), "hut_right"),
+}
+
+## The boom from lowered to raised, over the road of a street running up the screen (`true`) and across it.
+static var _booms: Dictionary[bool, Array] = {
+	true: [
+		Picture.new("boom_up_0", Vector2(77.0, 35.0), Vector2(90.0, 9.0)),
+		Picture.new("boom_up_1", Vector2(77.0, 50.0), Vector2(100.0, 9.0)),
+		Picture.new("boom_up_2", Vector2(77.0, 87.0), Vector2(102.0, 9.0)),
+		Picture.new("boom_up_3", Vector2(77.0, 114.0), Vector2(90.0, 9.0)),
+		Picture.new("boom_up_4", Vector2(77.0, 126.0), Vector2(90.0, 9.0)),
+		Picture.new("boom_up_5", Vector2(77.0, 128.0), Vector2(90.0, 9.0)),
+	],
+	false: [
+		Picture.new("boom_across_0", Vector2(34.0, 86.0), Vector2(59.0, 57.0)),
+		Picture.new("boom_across_1", Vector2(34.0, 84.0), Vector2(59.0, 57.0)),
+		Picture.new("boom_across_2", Vector2(34.0, 83.0), Vector2(66.0, 57.0)),
+		Picture.new("boom_across_3", Vector2(34.0, 127.0), Vector2(86.0, 57.0)),
+		Picture.new("boom_across_4", Vector2(34.0, 170.0), Vector2(95.0, 57.0)),
+		Picture.new("boom_across_5", Vector2(34.0, 186.0), Vector2(96.0, 57.0)),
+	],
+}
+
+
+## Whose roadblocks stand on `day`.
+static func force_on(day: int) -> Force:
+	return Force.ARMY if day >= ARMY_FROM_DAY else Force.POLICE
+
+
+## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one, but
+## `men_beside_it` on a street running across: there the wire on the ground leaves their places free, as it does beside its
+## other pieces wherever a man may stand.
+static func piece(force: Force, of_it: Piece, runs_up: bool, men_beside_it := false) -> Picture:
+	if force == Force.ARMY and men_beside_it and not runs_up and of_it in [Piece.SIDEWALK, Piece.SIDEWALK_BEYOND]:
+		return _pieces[&"army_sidewalk_manned_across"]
+	var whose := "police" if force == Force.POLICE else "army"
+	var part := "road"
+	match of_it:
+		Piece.SIDEWALK:
+			part = "sidewalk"
+		Piece.SIDEWALK_BEYOND:
+			part = "sidewalk_beyond" if force == Force.POLICE else "sidewalk"
+		Piece.ALLEY:
+			part = "alley"
+		Piece.ROAD_OPEN:
+			part = "road_open"
+	return _pieces[StringName("%s_%s_%s" % [whose, part, "up" if runs_up else "across"])]
+
+
+## The booth on `place`, its door open where it is and shows, its lamps lit where there is power.
+static func booth(place: SidewalkFilling.Place, open := false, powered := true) -> Picture:
+	var its := _booths_open[place] if open and _booths_open.has(place) else _booths[place]
+	return its if powered else its.without_power()
+
+
+## How many pictures a boom's arm takes from lowered (0) to raised (the last).
+static func boom_steps() -> int:
+	return _booms[true].size()
+
+
+## The boom at `step`, over the road of a street running up the screen where `runs_up`, its lamps lit where there is power.
+static func boom(runs_up: bool, step: int, powered := true) -> Picture:
+	var its: Picture = _booms[runs_up][step]
+	return its if powered else its.without_power()
+
+
+## Every picture a row drawn as `look` can show, whichever force's it is; empty for a look that is drawn another way.
+static func drawn_as(look: EventDef.Look) -> Array[Picture]:
+	var found: Array[Picture] = []
+	match look:
+		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
+			found.assign(_pieces.values())
+		EventDef.Look.CHECKPOINT_HUT:
+			found.assign(_booths.values() + _booths_open.values())
+			found.append_array(_unpowered(found))
+		EventDef.Look.CHECKPOINT_GATE:
+			found.assign(_booms[true] + _booms[false])
+			found.append_array(_unpowered(found))
+	return found
+
+
+static func _unpowered(lit: Array[Picture]) -> Array[Picture]:
+	var dark: Array[Picture] = []
+	for its in lit:
+		dark.append(its.without_power())
+	return dark
+
+
+## The picture that stands for a row drawn as `look` at any size, in a thought or a badge, for a roadblock of `force`: the
+## open one is told by a sidewalk's barrier and the closing one by the road's with its sign.
+static func icon(look: EventDef.Look, force := Force.POLICE) -> String:
+	match look:
+		EventDef.Look.ROADBLOCK:
+			return piece(force, Piece.SIDEWALK, true).picture()
+		EventDef.Look.CLOSING_ROADBLOCK:
+			return piece(force, Piece.ROAD, true).picture()
+		EventDef.Look.CHECKPOINT_HUT:
+			return _booths[SidewalkFilling.Place.UPPER].picture()
+		EventDef.Look.CHECKPOINT_GATE:
+			return boom(true, 0).picture()
+	return ""

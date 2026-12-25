@@ -26,7 +26,7 @@ priority: now
 
 **The photos,** in `docs/reference/`: `police-barrier-concrete-painted-dragon-01.jpg` (the shape), `police-barrier-concrete-blue-stripes-01.jpg` (the standard design), `boom-gate-closed-between-booths-01.jpg`, `boom-gate-open-arm-01.jpg` and `boom-gate-open-pivot-01.jpg` (the boom, shut and up); for the army's, `fence-on-concrete-wall-barbed-wire-01.jpg` and `-02.jpg` (the fence they chose) and the other pictures of walls and wire the playtest file names.
 
-**Beside it.** The models and their way into the game are the item [roadblocks-and-the-checkpoints-hut-and-boom.md](../2026-12-23-curly-walrus/roadblocks-and-the-checkpoints-hut-and-boom.md) of [curly-walrus](../2026-12-23-curly-walrus/README.md) (pull request #2773); this entry is what they asked changed. The metal fences and the wooden trestles of the same words are entries of their own: speckled-owl (metal fences where a protest is) and frosty-sparrow (wooden trestles at pedestrian streets).
+**Beside it.** The first models, which are in the game, are the record [dotted-otter](../../decisions/2026-12-23-curly-walrus-dotted-otter.md) of [curly-walrus](../2026-12-23-curly-walrus/README.md) (pull request #2773); this entry is what they asked changed. The metal fences and the wooden trestles of the same words are entries of their own: speckled-owl (metal fences where a protest is) and frosty-sparrow (wooden trestles at pedestrian streets).
 
 **The band `now`** is the filer's proposal: the player named none.
 
