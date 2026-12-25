@@ -369,6 +369,22 @@ class BlobslessCloneTests(unittest.TestCase):
             self.assertTrue(self.holds(clone, f"{OLD}/legacy.png"))
             self.assertFalse(self.holds(clone, f"{OLD}/untouched.png"))
 
+    def test_a_folder_renamed_into_the_rules_is_judged_in_a_blobless_clone_as_on_main(self) -> None:
+        moved = "docs/evidence/legacy-" + check_evidence_folders.FORMAT_RULE_DATE
+        with tempfile.TemporaryDirectory() as raw, tiny_cap():
+            origin, clone = self.build(raw)
+            git(origin, "mv", f"{OLD}/untouched.png", f"{SWEPT}/untouched.png")
+            (origin / moved).mkdir()
+            git(origin, "mv", f"{OLD}/legacy.png", f"{moved}/legacy.png")
+            git(origin, "commit", "-q", "-m", "rename")
+            git(clone, "pull", "-q")
+            self.assertFalse(self.holds(clone, f"{moved}/legacy.png"))
+            found = check_evidence_folders.check(clone, base="HEAD~1")
+            sized = [line.split(":")[0] for line in found if "bytes as stored" in line]
+            self.assertEqual(sized, [f"{moved}/legacy.png", f"{SWEPT}/untouched.png"])
+            main = [line.split(":")[0] for line in check_evidence_folders.check(origin) if "bytes as stored" in line]
+            self.assertEqual([path for path in main if not path.endswith("/new.png")], sized)
+
     def test_a_move_or_a_mode_change_of_an_old_oversized_file_writes_no_blob_and_passes(self) -> None:
         with tempfile.TemporaryDirectory() as raw, tiny_cap():
             self.build(raw)
@@ -557,7 +573,9 @@ class PictureRuleTests(unittest.TestCase):
         self.assertEqual(self.found("Two pictures.", {"a.webp": "p", "walk.clip.webp": "p"}), [])
 
     def test_each_other_format_fails_unless_named(self) -> None:
-        for name in ("a.png", "a.gif", "a.jpg", "a.JPEG", "a.mp4", "sub/a.PNG"):
+        names = ["a.png", "a.gif", "a.jpg", "a.JPEG", "a.mp4", "sub/a.PNG"]
+        names += ["a.webm", "a.mov", "a.avif", "a.apng", "a.bmp", "a.tif", "a.TIFF"]
+        for name in names:
             with self.subTest(name=name):
                 found = self.found("Pictures.", {name: "p"})
                 self.assertEqual(len(found), 1, found)
@@ -578,6 +596,17 @@ class PictureRuleTests(unittest.TestCase):
         ):
             with self.subTest(readme=readme):
                 self.assertEqual(self.found(readme, {"a.png": "p"}), [])
+
+    def test_a_name_with_a_space_is_given_its_reason_in_backticks(self) -> None:
+        for name, readme in (
+            ("the door.png", "`the door.png` stays because a tool reads it."),
+            ("sub dir/the door.png", "`sub dir/the door.png` stays because a tool reads it."),
+            ("the door.png", f"- `{DATED}/the door.png`: kept, because the diff reads its pixels"),
+            ("the door.png", "`a.webp` is small; `the door.png` stays because a tool reads it."),
+        ):
+            with self.subTest(readme=readme):
+                self.assertEqual(self.found(readme, {name: "p"}), [])
+        self.assertEqual(len(self.found("`the window.png` stays because it does.", {"the door.png": "p"})), 1)
 
     def test_a_name_in_a_folder_below_is_read_by_path_name_or_pattern(self) -> None:
         for readme in (

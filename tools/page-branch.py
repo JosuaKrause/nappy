@@ -11,6 +11,11 @@ as the GitHub role given (tools/agent-identity.py). A lock in the repository's g
 builders of one clone apart, since several write at once, and a push refused because the branch moved
 is made again on the new head.
 
+The branch is public, so a file goes there only when it carries nothing beyond what shows it
+(tools/lib_picture_metadata.py): a picture or clip with camera data, a place, XMP, a comment or a color
+profile its colors do not need is refused, and so is a file that is neither a picture nor text.
+tools/evidence_picture.py writes a clean copy.
+
 The branch is never merged, deleted or force-pushed while its pictures are linked.
 
   uv run python tools/page-branch.py --role claude-coder \\
@@ -34,6 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import check_evidence_folders
+import lib_picture_metadata
 
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "art-brisk-toad-every-new-model"
@@ -118,10 +124,11 @@ def tree_with(root: Path, head: str, blobs: dict[str, str], replace: bool) -> st
             _mode, kind, held = entry.split("\t")[0].split()
             if kind == "blob" and held == sha:
                 continue
-            if kind != "blob" or not replace:
+            grows = check_evidence_folders.ACCEPTED.match(path.rsplit("/", 1)[1])
+            if kind != "blob" or not (replace and grows):
                 raise PageError(
                     f"{path} is on the branch already with other content: a delivered file stays as it is, so give"
-                    " the new one another name (--replace for a README that grew)"
+                    " the new one another name (--replace is for a README, GENERATION.md or manifest that grew)"
                 )
         changed[path] = sha
     if not changed:
@@ -212,7 +219,10 @@ def build_parser() -> argparse.ArgumentParser:
         prog="tools/page-branch.py",
         description=f"Commits files into docs/evidence/<folder>/ on {BRANCH}, the page of pictures' branch, "
         "without checking it out, pushes (never forced) as the GitHub role given and prints each file's link "
-        "by the new commit. The branch is never merged, deleted or force-pushed while its pictures are linked.",
+        "by the new commit. A picture or clip that carries camera data, a place, XMP, a comment or a color profile "
+        "it does not need is refused, and so is a file that is neither a picture nor text "
+        "(tools/evidence_picture.py writes a clean copy). The branch is never merged, deleted or force-pushed "
+        "while its pictures are linked.",
         epilog="example: tools/page-branch.py --role claude-coder --folder brisk-gecko-the-door-2026-12-28 door.webp",
         allow_abbrev=False,
     )
@@ -222,8 +232,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--replace",
         action="store_true",
-        help="let a file take the place of one the branch holds, for a README that grew; a picture that was "
-        "delivered keeps its content and a new attempt takes a new name",
+        help="let a README, GENERATION.md or manifest take the place of the one the branch holds, for one that "
+        "grew; every other delivered file keeps its content and a new attempt takes a new name",
     )
     parser.add_argument("files", nargs="+", type=Path, help="the files to put there, under their own names")
     return parser
@@ -243,6 +253,10 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT, wrap: Wrap | None 
                 f"{file}: {file.stat().st_size:,} bytes, over the {check_evidence_folders.MAX_FILE_BYTES:,}-byte cap"
                 " of an evidence file"
             )
+    for file in args.files:
+        why = lib_picture_metadata.refusal(file.read_bytes(), file.name)
+        if why:
+            parser.error(f"{file}: {why}")
     if len(set(names)) != len(names):
         parser.error("two files of one name would go to one path")
     if args.message_file is None:

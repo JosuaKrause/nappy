@@ -14,7 +14,8 @@ description: Where gameplay stills, bursts and run folders are kept as evidence,
 - **A capture is dated runtime evidence, never an approved visual reference**: it records one
   build, seed, route and presentation state.
 - **A new evidence picture is small**: a still is WebP of at most 300 KB, a clip an animated WebP
-  named `.clip.webp` of at most 1 MB ("What a new picture or clip is").
+  named `.clip.webp` of at most 1 MB, and neither carries camera data, a place or a comment ("What a
+  new picture or clip is").
 - **A picture made for the page of pictures alone goes on the page's branch, not into `main`** ("The
   page of pictures' branch").
 - **Retain what the run was meant to show**, with contradictory results and failed trials, and
@@ -95,17 +96,21 @@ one statement of how.
 - **A clip is an animated WebP named `<name>.clip.webp`**, at most 1 MB. The name is how the check
   tells a clip from a still, since it never reads a picture.
 - **PNG stays only where something reads the pixels exactly**, a comparison byte for byte or a tool's
-  input, and then within the still's cap. A PNG, GIF, JPEG or MP4 in an evidence folder is named in
-  the folder's README with its reason, in one paragraph, list item or table row that says `because`;
-  a pattern in backticks, such as `` `frames/*.png` ``, names a set.
+  input, and then within the still's cap. A picture or clip in another format than WebP (PNG, GIF,
+  APNG, JPEG, AVIF, BMP, TIFF, MP4, MOV, WEBM) in an evidence folder is named in the folder's README
+  with its reason, in one paragraph, list item or table row that says `because`; a name with a space
+  stands in backticks, and a pattern in backticks, such as `` `frames/*.png` ``, names a set.
+- **It carries only what shows it**: its pixels, its times and a color profile its colors need, never
+  camera data, a place, XMP, a comment or a thumbnail, since the repository is public.
 - **The tools write this.** `tools/shot.sh`, `tools/scene-recipes.sh` and `tools/svg-preview.sh`'s
   ruled sheets write WebP, with `--png` where pixels are compared (`svg-preview.sh`'s raw renders are
   a tool's input and stay PNG). `tools/clip.sh` writes the `.clip.webp` of a burst, and `--mp4` a
-  video to watch. `tools/evidence_picture.py` converts and crops any other picture, and a script
-  that composes a sheet saves it through that module's `save_still`.
+  video to watch. `tools/evidence_picture.py` converts and crops any other picture, writes a moving
+  one as a clip with all its frames and their times or refuses it, and names what it leaves out of the
+  source. A script that composes a sheet saves it through that module's `save_still`.
 - **`tools/lint.sh` holds the formats and the caps** for folders dated 2026-12-27 or later
   (`tools/check_evidence_folders.py`); a folder dated earlier is not held to them. It reads names and
-  sizes, so the crop, the scale and the quality are a review's to judge.
+  sizes, so the crop, the scale, the quality and what a picture carries are a review's to judge.
 - **Old evidence is not converted**: a rewritten file is a new blob beside the old one in history.
   Old evidence that can be made again, at the commit of its time or from `main`, is to be deleted
   from `main`, without rewriting the history (inbox #2834 in bouncy-bunny); the queue entry
@@ -117,10 +122,16 @@ one statement of how.
 `art-brisk-toad-every-new-model`, so that it does not go into `main`** (inbox #2834 in
 bouncy-bunny).
 
-- **`tools/page-branch.py --role <role> --folder <folder> <files>`** puts files into
+- **`uv run python tools/page-branch.py --role <role> --folder <folder> <files>`** puts files into
   `docs/evidence/<folder>/` there, as in `main`, without a checkout of the branch, and prints each
   file's link by the new commit. Several builders may run it at once. The folder's README goes there
-  with its pictures, since the check holds the branch's folders as it holds `main`'s.
+  with its pictures, since the check holds the branch's folders as it holds `main`'s; `--replace`
+  lets a README, `GENERATION.md` or manifest that grew take the place of the one there, and no other
+  file.
+- **It refuses a file that carries more than shows it** ("What a new picture or clip is"), and one it
+  cannot read through: a picture or clip goes as WebP, PNG, JPEG or GIF, any other file as text. A
+  picture it refuses, a Blender render with its resolution and offset among them, is written clean by
+  `tools/evidence_picture.py`.
 - **The page links its pictures by that branch's commits.**
 - **A pull request that lands brings no picture made for the page alone.** What it keeps is the
   folder's README with the recipe and the commit, the model's scripts and inputs, and at most a few
@@ -152,9 +163,13 @@ rig run and the trailer are made and watched locally and stay out of the reposit
   the crop and the whole multiple, 300 KB a still and 1 MB a clip, PNG only where pixels are read)
   are the orchestrating session's picks, open to the player's overturn. The player asked for smaller
   pictures in better formats (inbox #2834 in bouncy-bunny).
-- **How the check holds it** (the folders from 2026-12-27, two days after the rules landed, so that
-  the pull requests open then land under the old rules; the `.clip.webp` name; a reason being the
-  word `because` beside the file's name) is the builder's, open to the player's overturn.
+- **The date the check holds it from** (the folders from 2026-12-27, two days after the rules landed,
+  so that the pull requests open then land under the old rules), **and that no picture carries more
+  than shows it**, are the orchestrating session's picks, open to the player's overturn.
+- **How the check holds it** (the `.clip.webp` name; a reason being the word `because` beside the
+  file's name; which other formats ask for one) is the builder's, and so is how what a picture carries
+  is kept off (`tools/page-branch.py` refuses rather than rewrites, and takes text as it is), open to
+  the player's overturn.
 - **That the page's pictures go on its branch and nowhere in `main`, what a landing pull request keeps,
   and that the branch is never merged, deleted or force-pushed** ("The page of pictures' branch") are
   the orchestrating session's picks, open to the player's overturn. The player said the pictures

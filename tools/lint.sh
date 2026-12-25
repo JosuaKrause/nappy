@@ -47,8 +47,8 @@
 # 2026-12-12 or later names a commit in full (40 hex digits) in it; and no
 # file is over 1 MB as stored in a folder dated 2026-12-12 or later, or added or changed by the pull request
 # (evidence from before that day, archive/ and the loose files are not swept, unless a pull request
-# rewrites one); and in a folder dated 2026-12-27 or later a PNG, GIF, JPEG or MP4 is named in the README with
-# its reason, a still is at most 300 KB and a clip at most 1 MB. It reads the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads
+# rewrites one); and in a folder dated 2026-12-27 or later a picture or clip that is no WebP is named in the
+# README with its reason, a still is at most 300 KB and a clip at most 1 MB. It reads the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads
 # the same as a full one; a clone that lacks the blobs (CI's gates job) sizes a pull request's changed files,
 # named by --base origin/$GITHUB_BASE_REF, and on a push to main the dated folders' files from GitHub's tree.
 #
@@ -114,7 +114,7 @@ names in backticks a path of this repository that does not exist (tools/check_do
 evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
 no README footprint line states a wrong file count and, from 2026-12-12 on, the README names a commit in full (40 hex digits) and no file is over 1 MB as stored in a folder dated 2026-12-12 or later or
 added or changed by the pull request, older evidence not being swept, and that in a folder dated 2026-12-27 or later
-a PNG, GIF, JPEG or MP4 is named in the README with its reason, a still is at most 300 KB and a clip at most 1 MB
+a picture or clip that is no WebP is named in the README with its reason, a still is at most 300 KB and a clip at most 1 MB
 (tools/check_evidence_folders.py;
 on a full lint over all folders, else over the folders of the named files under docs/evidence/; in a pull request's CI run the
 sizes of the files it changed are read as well, where the clone lacks the blobs, and on a push to main the dated folders' files are sized from GitHub's tree), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,

@@ -1190,6 +1190,7 @@ tools/
   telemetry.sh            show a run log; stats.sh aggregates them
   clip.sh / clip.py       convert an animation burst to a clip beside its frames
   evidence_picture.py     write a picture kept as evidence: WebP, or a PNG where pixels are compared
+  lib_picture_metadata.py what a picture carries beyond its pixels, times and a needed color profile
   page-branch.py          put files on the page of pictures' branch without checking it out
   reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk, stripped, faces and plates covered
   remove-checkerboard.py  extract painted pixels from a checkerboard-background PNG

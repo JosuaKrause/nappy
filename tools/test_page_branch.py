@@ -14,7 +14,10 @@ import threading
 import unittest
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 from unittest import mock
+
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -27,6 +30,20 @@ SPEC.loader.exec_module(page_branch)
 FOLDER = "brisk-gecko-a-door-2026-12-28"
 ROLE_ENV = ["env", "GIT_AUTHOR_NAME=role[bot]", "GIT_COMMITTER_NAME=role[bot]"]
 ROLE_ENV += ["GIT_AUTHOR_EMAIL=role@example.com", "GIT_COMMITTER_EMAIL=role@example.com"]
+
+
+def picture(shade: int = 0, kind: str = "WEBP", **options: Any) -> bytes:
+    """The bytes of a small flat picture, another for another shade."""
+    out = io.BytesIO()
+    Image.new("RGB", (4, 4), (shade, 0, 0)).save(out, kind, **options)
+    return out.getvalue()
+
+
+def noise() -> bytes:
+    """A clean PNG over the cap of a still."""
+    out = io.BytesIO()
+    Image.frombytes("RGB", (400, 300), os.urandom(400 * 300 * 3)).save(out, "PNG")
+    return out.getvalue()
 
 
 def git(root: Path, *args: str) -> str:
@@ -152,6 +169,17 @@ class PutTests(unittest.TestCase):
             page_branch.put(at.work, [changed], FOLDER, "m", as_role, replace=True)
             self.assertEqual(at.held(f"docs/evidence/{FOLDER}/README.md"), "two")
 
+    def test_replace_reaches_the_readme_and_no_delivered_picture(self) -> None:
+        with page() as at:
+            files = [at.file("README.md", b"one"), at.file("door.webp", b"door")]
+            page_branch.put(at.work, files, FOLDER, "m", as_role)
+            head = at.head()
+            files = [at.file("README.md", b"two"), at.file("door.webp", b"another door")]
+            with self.assertRaisesRegex(page_branch.PageError, "door.webp is on the branch already"):
+                page_branch.put(at.work, files, FOLDER, "m", as_role, replace=True)
+            self.assertEqual(at.head(), head)
+            self.assertEqual(at.held(f"docs/evidence/{FOLDER}/door.webp"), "door")
+
     def test_a_branch_that_moved_before_the_push_is_tried_again_on_its_new_head(self) -> None:
         with page() as at:
             moves: list[bool] = []
@@ -250,7 +278,7 @@ class MainTests(unittest.TestCase):
 
     def test_it_prints_a_link_by_the_new_commit(self) -> None:
         with page() as at:
-            code, out, err = self.run_main(self.base(at, at.file("the door.webp", b"door")), at.work)
+            code, out, err = self.run_main(self.base(at, at.file("the door.webp", picture())), at.work)
             self.assertEqual(code, 0, err)
             commit = at.head()
             self.assertIn(f"pushed: {commit}", out)
@@ -260,7 +288,7 @@ class MainTests(unittest.TestCase):
 
     def test_a_folder_with_no_readme_on_the_branch_is_said(self) -> None:
         with page() as at:
-            code, _, err = self.run_main(self.base(at, at.file("a.webp", b"a")), at.work)
+            code, _, err = self.run_main(self.base(at, at.file("a.webp", picture())), at.work)
             self.assertEqual(code, 0)
             self.assertIn("no README", err)
             code, _, err = self.run_main(self.base(at, at.file("README.md", b"r")), at.work)
@@ -270,7 +298,7 @@ class MainTests(unittest.TestCase):
     def test_the_message_is_read_from_a_file(self) -> None:
         with page() as at:
             message = at.file("message", b"Evidence: the door\n\nCo-Authored-By: someone <a@b>\n")
-            args = ["--message-file", str(message), *self.base(at, at.file("a.webp", b"a"))]
+            args = ["--message-file", str(message), *self.base(at, at.file("a.webp", picture()))]
             self.assertEqual(self.run_main(args, at.work)[0], 0)
             self.assertIn("Co-Authored-By: someone", git(at.origin, "log", "-1", "--format=%B", at.head()))
 
@@ -287,11 +315,11 @@ class MainTests(unittest.TestCase):
     def test_refusals_come_before_any_work(self) -> None:
         with page() as at:
             head = at.head()
-            good = str(at.file("a.webp", b"a"))
+            good = str(at.file("a.webp", picture()))
             big = str(at.file("big.webp", b"x" * 1_000_001))
             (at.files / "other").mkdir()
             twin = at.files / "other" / "a.webp"
-            twin.write_bytes(b"b")
+            twin.write_bytes(picture(9))
             cases = {
                 "no role": ["--folder", FOLDER, good],
                 "a reviewer": ["--role", "claude-reviewer", "--folder", FOLDER, good],
@@ -314,9 +342,29 @@ class MainTests(unittest.TestCase):
                     put.assert_not_called()
             self.assertEqual(at.head(), head)
 
+    def test_a_picture_with_a_place_in_it_is_refused_and_nothing_is_pushed(self) -> None:
+        exif = Image.Exif()
+        exif[0x8825] = {1: "N", 2: (52.0, 30.0, 0.0), 3: "E", 4: (13.0, 24.0, 0.0)}
+        with page() as at:
+            head = at.head()
+            for name, data, said in (
+                ("photo.webp", picture(exif=exif), "EXIF data"),
+                ("photo.jpg", picture(kind="JPEG", exif=exif), "EXIF data"),
+                ("photo.png", picture(kind="PNG", exif=exif), "EXIF data"),
+                ("film.mp4", b"\x00\x00\x00\x18ftypmp42", "cannot be read through"),
+            ):
+                with self.subTest(name=name), mock.patch.object(page_branch, "put") as put:
+                    clean = at.file("a.webp", picture())
+                    code, _, err = self.run_main(self.base(at, clean, at.file(name, data)), at.work)
+                    self.assertEqual(code, 2, err)
+                    self.assertIn(f"{name}: ", err)
+                    self.assertIn(said, err)
+                    put.assert_not_called()
+            self.assertEqual(at.head(), head)
+
     def test_a_picture_the_check_would_fail_is_warned_of(self) -> None:
         with page() as at:
-            code, _, err = self.run_main(self.base(at, at.file("a.png", b"x" * 300_001)), at.work)
+            code, _, err = self.run_main(self.base(at, at.file("a.png", noise())), at.work)
             self.assertEqual(code, 0)
             self.assertIn("not a WebP", err)
             self.assertIn("over the 300,000-byte cap", err)
@@ -324,7 +372,7 @@ class MainTests(unittest.TestCase):
     def test_a_failure_is_said_without_a_traceback(self) -> None:
         with page() as at:
             git(at.work, "remote", "set-url", "origin", str(at.files / "gone"))
-            code, _, err = self.run_main(self.base(at, at.file("a.webp", b"a")), at.work)
+            code, _, err = self.run_main(self.base(at, at.file("a.webp", picture())), at.work)
             self.assertEqual(code, 1)
             self.assertTrue(err.startswith("page-branch: "), err)
 
