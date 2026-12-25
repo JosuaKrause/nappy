@@ -15,6 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_with_no_wait_is_in_its_telegraph_then_active(t)
 	_test_a_waiting_row_notices_warns_and_waits_again(t)
 	_test_a_departure_and_a_finish_are_phases(t)
+	_test_a_noise_that_is_over_has_no_beat(t)
 	_test_a_dog_shaken_off_mid_telegraph_is_telegraphing_until_its_clock_runs(t)
 	_test_a_held_notice_comes_back_as_far_run(t)
 	_test_a_badge_up_alone_points_and_counts_down(t)
@@ -135,6 +136,23 @@ func _test_a_departure_and_a_finish_are_phases(t: TestRunner) -> void:
 		leaving_ticks += 1
 	t.check(instance.is_gone() and not instance.is_on_its_way_out(),
 			"finished, it is done, and only done")
+	instance.free()
+
+## The old man who shouts is seen ranting by the beat of his noise (`Rant`), so once he walks off for good and is silent there is none:
+## it stays at its quietest, where no rant begins.
+func _test_a_noise_that_is_over_has_no_beat(t: TestRunner) -> void:
+	var instance := EventInstance.new()
+	instance.setup(Shipped.rows().by_id("homeless_yeller"), Vector2.ZERO, PackedVector2Array([Vector2.ZERO, Vector2(400.0, 0.0)]),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).hearing(WhereSheIs.nowhere()))
+	while instance.into_its_beat() < 0.3:
+		instance.step(STEP)
+	instance.leave_for_a_completed_task()
+	var loudest := 0.0
+	for tick in int(instance.pulses_every() / STEP):
+		instance.step(STEP)
+		loudest = maxf(loudest, instance.into_its_beat())
+	t.check(instance.is_on_its_way_out() and instance.current_intensity() == 0.0, "he is on his way out and silent")
+	t.check(loudest == 0.0, "and no beat of his comes to its loud part (%.2f)" % loudest)
 	instance.free()
 
 ## **A telegraph is a promise about the clock, not the phase.** The day-3 lesson dog spends its

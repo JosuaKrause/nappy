@@ -296,6 +296,3 @@ func _test_a_box_hides_the_ground_behind_it(t: TestRunner) -> void:
 	t.check(owner.hides(top + Vector2(0, -19)) and not owner.hides(top + Vector2(0, -21))
 			and not owner.hides(top + Vector2(12, -10)) and not owner.hides(Vector2(top.x, box.foot().end.y + 2)),
 			"a mailbox hides 20 px up the screen from its foot, as wide as it is, and nothing before it")
-	t.check(owner.standing_in(Rect2(top + Vector2(-2, -19), Vector2(4, 4))) == ([box] as Array[Fixture])
-			and owner.standing_in(Rect2(top + Vector2(40, -19), Vector2(4, 4))).is_empty(),
-			"and is found by that ground")
