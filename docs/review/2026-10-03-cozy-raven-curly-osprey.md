@@ -1,18 +1,22 @@
 # cozy-raven — Judge the red truck crane that shuts a street, and whether it should be a closure · 2026-12-02
 
 **What to do.** Start seed 4242 on day 5 beside its crane (`tools/run.sh --seed 4242 --day 5 --spawn
-closure:1 --invincible`): she stands at one mouth of a street a red truck crane has shut. Walk up to
-the barrier on either sidewalk and watch the tank on the hook. Then play a few fresh runs through act
-I, from home, and note for each crane you meet where you first saw that the street was shut.
+closure:1 --invincible`): she stands at one mouth of a street a red truck crane has shut. Go to the
+upper sidewalk, walk up to the barrier there and watch the tank on the hook. The tank is seen from
+there alone: from the lower sidewalk the tank and the upper arm are out of the picture, and only the
+truck and the foot of the arm are seen. Then play a few fresh runs through act I, from home, and note
+for each crane you meet where you first saw that the street was shut.
 
 **Where to look.** At the mouth: the closure's barriers and sign, as at any shut street, and behind
-them the crane on its four feet in the road, its arm over the house above, a water tank swinging on
-its hook. From the next street north nothing of it is seen over the roofs.
+them the crane on its four feet in the road. From the upper sidewalk its arm is seen over the house
+above, with a water tank swinging on its hook. From the next street up the screen nothing of it is
+seen over the roofs.
 
-**The question a run answers.** Does the crane, which is lower than a tower over the roofs, still tell
-her early enough that the way is shut, or did you walk up to the street and then turn back? Does it
-read as a crane at work, and does the swinging tank read as hanging from it? And is a crane right as a
-kind of road closure (one street shut for one day, behind barriers at both mouths, never on a street
+**The question a run answers.** Which crane do you want: this one, whole in view from the upper
+sidewalk of its own street and not seen from the next street up, or a taller one that shows from the
+next street up and whose top is cut off by the edge of the picture in its own street? This one is
+built, the builder's pick, open to your overturn. Does it read as a crane at work, and does the
+swinging tank read as hanging from it? And is a crane right as a kind of road closure (one street shut for one day, behind barriers at both mouths, never on a street
 the day needs), or would you rather have it as an event of its own, met more often on the streets off
 her routes? The two cost different things. As a closure it takes the place of a few of the streets the
 days close (19 cranes over days 1 to 4 of 30 cities), each of them one the day would have shut with

@@ -74,7 +74,6 @@ half as far at the same pace, so half as fast, and has no line.
 |---|---|
 | `fence-with-the-plate-street-closed-street-{across,up}.webp`, `truck-crane-whose-tank-swings-lightly-street-across.webp` | Her before it, as large as on the screen |
 | `fence-with-the-plate-street-closed-close-street-{across,up}.webp`, `truck-crane-whose-tank-swings-lightly-close-street-across.webp` | Three times as large |
-
 | `truck-crane-whose-tank-swings-lightly-moving-across-upper.webp` | The tank swings, one round of 4.2 seconds, as large as on the screen. From the lower sidewalk the tank is out of view |
 
 **In the running game** (`tests/probes/curly_walrus_the_crane_in_the_game.gd`, seed 4242, day 1, the crowd and the day's other events taken off):

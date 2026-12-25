@@ -27,8 +27,10 @@ is not in the game; its item holds the design for it.
 The record `2026-10-03-cozy-raven-tawny-chipmunk` built the crane tall enough to show from the next street north, a pick the
 player did not ask for ("It is seen from the next street up"), with the tower sorted over the roofs. **The truck crane is lower
 and is not seen from there**: its head is 253 pixels above the middle of the street where the tower's top was 328, so that the
-whole arm is in view from the barrier on the upper sidewalk. That is the builder's pick, open to the player's overturn. The
-review item `2026-10-03-cozy-raven-curly-osprey` asks what a run can answer of it.
+whole arm is in view from the barrier on the upper sidewalk. **From the lower sidewalk the tank and the upper arm are out of the
+picture**, so the swing the player asked for is seen from the upper sidewalk alone; from the lower one the truck and the foot of
+the arm are seen. That is the builder's pick, open to the player's overturn. The review item `2026-10-03-cozy-raven-curly-osprey`
+asks what a run can answer of it.
 
 ## Open to the player's overturn
 
@@ -67,7 +69,8 @@ day's continue.
   met. The crane makes no noise.
 - "looks good" (inbox #2800 in brisk-alpaca), of the model: the model is in the game as it was shown.
 - "Have the water tower swing a bit or something like that" (inbox #2800 in brisk-alpaca): met. The water tank on the hook swings
-  (`truck-crane-in-the-running-game-its-tank-swings.webp`).
+  (`truck-crane-in-the-running-game-its-tank-swings.webp`). It is seen from the upper sidewalk; from the lower one the tank and
+  the upper arm are out of the picture.
 - "this can go in." (inbox #2824 in bouncy-bunny), of the first clip of the swinging tank: it is in.
 - "but we could also make the movement even more subtle and remove the rope to the ground." · "rope actually makes logical sense
   but here it is a bit of a distraction and has a bend in the middle." · "the movement feels like strong wind right now." · "but
