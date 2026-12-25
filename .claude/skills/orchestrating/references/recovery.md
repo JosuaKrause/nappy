@@ -38,7 +38,7 @@ from the pushed state instead.
 `SendMessage` addressed to the id on the newest `agent:` line of its brief resumes it with its
 context, and its worktree still holds its uncommitted work. `tools/agent-status.sh` prints that id
 per worktree only when it finds the agent's transcript, and reports warm or cold. A cold one is
-replaced as step 4 below says, with a fresh agent briefed from the brief and the worktree's state.
+replaced as the first section says, with a fresh agent briefed from the brief and the worktree's state.
 
 **When the session itself is gone** (the machine went down and a new one was started),
 `SendMessage` answers `No transcript found for agent ID`: the new session does not hold the agents'
