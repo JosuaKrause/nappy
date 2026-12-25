@@ -26,8 +26,11 @@ const _SETS: Array[Dictionary] = [
 ## and at the swings one on the western seat and one behind it, who pushes, each from the middle of the foot of what they are at.
 const _IN_THE_SAND: Array[Array] = [[Vector2(-21.0, 8.0), &"east"], [Vector2(23.0, 10.0), &"west"], [Vector2(1.0, -15.0), &"south"]]
 const _BEHIND_THE_SEAT := Vector2(-15.0, -18.0)
+## Who swings is placed this far south of the ground under the seat, in px, so as to be drawn over the frame; the pictures lie
+## that much further up.
+const BEFORE_THE_FRAME := Vector2(0.0, 1.0)
 ## See `seat_at()`.
-const _SEAT := Vector2(-15.0, 0.0) + ParkSwing.BEFORE_THE_FRAME
+const _SEAT := Vector2(-15.0, 0.0) + BEFORE_THE_FRAME
 ## Where the middle of the mat is from the slide's own.
 const _MAT := Vector2(-48.0, 1.0)
 

@@ -166,6 +166,18 @@ func look() -> StringName:
 func next_change() -> float:
 	return _next_change
 
+## Whoever it is gets up and goes: nothing of them changes any more, and what goes on is the seat of a swing, which
+## swings out (`ParkSwing.swinging_out()`).
+func get_up() -> void:
+	_breath_changes = INF
+	_look_changes = INF
+	if _kind == ParkPeople.Pose.CHILD_SWINGING:
+		_coming = ParkSwing.swinging_out(_pose)
+		_pose_on()
+	else:
+		_pose_changes = INF
+	_mark_the_next_change()
+
 ## Runs the clock on to `now`, seconds since it began, and answers whether the person is to be drawn
 ## anew. A `now` the clock has already reached changes nothing.
 func run_to(now: float) -> bool:

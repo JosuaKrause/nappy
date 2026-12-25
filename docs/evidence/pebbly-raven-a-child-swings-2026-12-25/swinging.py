@@ -18,8 +18,9 @@ The western seat, its two chains and the child turn as one about the beam (`angl
 - `pushes_K_coat.png` and `pushes_K_trim_WHO.png`, who stands behind it;
 - `places.json`, each group's canvas and ground point, and where the head goes on every coat.
 
-A shadow of who swings holds only what falls beside the shadow of `swings_taken`, so that the two laid over each other are
-never darker where they meet.
+Among the shadows `swings_swings_K.png` is who swings with the seat, and `swings_left_K.png` the seat of `seat_K.png` with nobody
+on it, for while it swings out. Each holds only what falls beside the shadow of `swings_taken`, so that the two laid over each
+other are never darker where they meet.
 """
 
 import argparse
@@ -235,12 +236,11 @@ def shadows(solids, scratch):
     swings(still, seats=("east",))
     still = fixtures.solid(still)
     whole = {"taken": shape(still)}
-    for k in (*range(PICTURES), None):
+    for name, k in [(f"swings_{k}", k) for k in range(PICTURES)] + [(f"left_{k}", k) for k in range(PICTURES // 2 + 1)]:
         moving = Scene()
-        seat(moving, 0.0 if k is None else angle(k))
-        rider = [] if k is None else solids[f"swings_{k}"]
-        rider = [([(x + SEAT_X, y, z) for x, y, z in points], faces) for points, faces in rider]
-        whole["left" if k is None else f"swings_{k}"] = shape(still + fixtures.solid(moving) + rider)
+        seat(moving, angle(k))
+        rider = [([(x + SEAT_X, y, z) for x, y, z in points], faces) for points, faces in solids.get(name, [])]
+        whole[name] = shape(still + fixtures.solid(moving) + rider)
     folder = scratch / "shadows"
     folder.mkdir(exist_ok=True)
     pushing = {name: shape(parts) for name, parts in solids.items() if name.startswith("pushes")}

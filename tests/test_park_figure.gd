@@ -30,12 +30,15 @@ class MovedView extends DrawnView:
 func run(t: TestRunner) -> void:
 	for kind: ParkPeople.Pose in ParkPeople.Pose.values():
 		await _test_it_moves_only_where_it_is_seen(t, kind)
-		await _test_what_stays_when_they_have_gone(t, kind)
+		if kind != ParkPeople.Pose.CHILD_SWINGING:
+			await _test_what_stays_when_they_have_gone(t, kind)
+	await _test_the_seat_swings_out_when_its_child_has_gone(t)
+	await _test_who_pushes_keeps_the_time_of_who_swings(t)
 	await _test_its_shadow_moves_with_it(t)
 	await _test_nothing_is_drawn_once_its_pictures_are_freed(t)
 
 func _figure(t: TestRunner, kind: ParkPeople.Pose, atlas: AtlasLibrary, view: DrawnView) -> ParkFigure:
-	var who := ParkPersonLook.CHILDREN[0] if kind in [ParkPeople.Pose.CHILD, ParkPeople.Pose.CHILD_ON_FOOT] else ParkPersonLook.GROWN_UPS[0]
+	var who := ParkPersonLook.GROWN_UPS[0] if kind in [ParkPeople.Pose.SITTING, ParkPeople.Pose.STANDING] else ParkPersonLook.CHILDREN[0]
 	var figure := ParkFigure.new()
 	figure.dress(atlas, ParkPeople.Placed.new(PLACE, Color.WHITE,
 			ParkPersonLook.new(kind, who, ParkPersonLook.SOUTH), 7), view)
@@ -106,13 +109,84 @@ func _test_what_stays_when_they_have_gone(t: TestRunner, kind: ParkPeople.Pose) 
 	var stays := {
 		ParkPeople.Pose.SITTING: ["bench_south", "bench_south"],
 		ParkPeople.Pose.STANDING: [],
-		ParkPeople.Pose.CHILD_ON_FOOT: [],
+		ParkPeople.Pose.CHILD_PUSHING: [],
 		ParkPeople.Pose.CHILD: ["child_south_digs_left", "park_child_south_digs_left"],
 	}
 	left.sort()
 	_same(t, left, stays[kind], "once %s has gone, what is drawn is what stays and its shadow" % named)
 	t.check(await _drawn_frames(t, atlas) == 0, "and it is not drawn again")
 	figure.free()
+
+## **The seat of a swing swings out by itself**: from the frame its child has gone, only the seat on its chains is drawn, with the
+## shadow it has there, again and again until it hangs still, and then no more.
+func _test_the_seat_swings_out_when_its_child_has_gone(t: TestRunner) -> void:
+	var atlas := RecordingAtlas.new()
+	var figure := _figure(t, ParkPeople.Pose.CHILD_SWINGING, atlas, MovedView.new())
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	atlas.pictures_asked()
+	figure.step_away()
+	var seats := {}
+	var others: Array[String] = []
+	var clock := Engine.time_scale
+	Engine.time_scale = FASTER / 4.0
+	var played := 0.0
+	while played < PLAYED:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+		for asked in atlas.pictures_asked():
+			var named := String(asked).get_file()
+			if named.begins_with("seat_"):
+				seats[named] = true
+			elif not named.begins_with("swings_left_"):
+				others.append(named)
+	Engine.time_scale = clock
+	t.check(seats.size() >= 5 and others.is_empty(), "the empty seat alone swings on (%s, not %s)" % [seats.keys(), others])
+	t.check(await _drawn_frames(t, atlas) == 0 and not figure.is_processing(), "and once it hangs still nothing is asked of it")
+	figure.free()
+
+## **Who pushes is never out of step with who swings**, though the residency prepared the one a while before the other: the
+## hands are up while the seat is the farthest back and hang while it is the farthest ahead. And once who swings has gone, who
+## pushes goes on.
+func _test_who_pushes_keeps_the_time_of_who_swings(t: TestRunner) -> void:
+	var atlas := RecordingAtlas.new()
+	var swings := _figure(t, ParkPeople.Pose.CHILD_SWINGING, atlas, MovedView.new())
+	var pushes := _figure(t, ParkPeople.Pose.CHILD_PUSHING, atlas, MovedView.new())
+	pushes.keep_time_with(swings)
+	pushes.residence().set_resident(false)
+	var clock := Engine.time_scale
+	Engine.time_scale = FASTER / 10.0
+	var played := 0.0
+	while played < 1.3:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+	pushes.residence().set_resident(true)
+	var hands := {"swings_0": [], "swings_%d" % (ParkSwing.PICTURES / 2): []}
+	var seat := ""
+	var pushing := ""
+	while played < PLAYED * 2.0:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+		for asked in atlas.pictures_asked():
+			var named := String(asked).get_file()
+			if named.ends_with("_coat"):
+				if named.begins_with("swings_"):
+					seat = named.trim_suffix("_coat")
+				else:
+					pushing = named.trim_suffix("_coat")
+		var seen: Array = hands.get(seat, [])
+		if pushing != "" and not seen.has(pushing):
+			seen.append(pushing)
+	t.check(not (hands["swings_0"] as Array).is_empty() and (hands["swings_0"] as Array).all(func(pose: String) -> bool:
+			return pose in ["pushes_3", "pushes_4"]), "prepared later, the hands are at the back when the seat is there (%s)" % [hands])
+	_same(t, hands["swings_%d" % (ParkSwing.PICTURES / 2)], ["pushes_0"], "and hang when it is the farthest ahead")
+	swings.step_away()
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	atlas.pictures_asked()
+	swings.free()
+	Engine.time_scale = clock
+	pushes.free()
 
 ## **The shadow is the one of the pose**: as somebody standing moves their weight from one leg to the other, the
 ## shadow of either is cast.

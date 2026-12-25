@@ -144,8 +144,7 @@ func way() -> StringName:
 func is_a_child() -> bool:
 	return _who in CHILDREN
 
-## Whether what they do is somebody else's half as well, so that their time may never stop for one of them alone.
-func keeps_time_with_another() -> bool:
+func _is_at_the_swings() -> bool:
 	return _kind in [ParkPeople.Pose.CHILD_SWINGING, ParkPeople.Pose.CHILD_PUSHING]
 
 ## A clock for this person, which is all of theirs that moves; `together` as `ParkPeople.Placed.together()` has it.
@@ -159,11 +158,11 @@ func clock(roll: int, together := 0) -> ParkPersonClock:
 ## (`AtlasLibrary.region()`), and `drawer` lays it.
 func draw_on(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, clock_now: ParkPersonClock,
 		coat: Color) -> void:
-	if keeps_time_with_another():
+	if _is_at_the_swings():
 		_draw_at_the_swings(canvas, drawer, picture_of, clock_now, coat)
 		return
 	if _kind == ParkPeople.Pose.SITTING:
-		draw_what_stays(canvas, drawer, picture_of)
+		draw_what_stays(canvas, drawer, picture_of, clock_now.pose())
 		if _way != SOUTH:
 			_draw_on_the_bench(canvas, drawer, picture_of, clock_now, coat)
 			return
@@ -195,7 +194,7 @@ func _draw_at_the_swings(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: 
 	var up := Vector2.ZERO
 	var ground := ParkSwing.PUSHER_GROUND
 	if _kind == ParkPeople.Pose.CHILD_SWINGING:
-		up = ParkSwing.BEFORE_THE_FRAME
+		up = Playground.BEFORE_THE_FRAME
 		ground = ParkSwing.CHILD_GROUND
 		_lay(canvas, drawer, picture_of, ParkSwing.seat(pose), -ParkSwing.SEAT_GROUND - up)
 	_lay(canvas, drawer, picture_of, ParkSwing.coat(pose), -ground - up, coat)
@@ -203,13 +202,14 @@ func _draw_at_the_swings(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: 
 	_put(canvas, drawer, picture_of, "head_%s_%s_%s" % [_way, _who, clock_now.look()],
 			ParkSwing.head_at(pose) - MIDDLE_OF_A_HEAD - up)
 
-## Draws what is left where they were once they have got up: the bench, the seat of the swing, or the pail and the dug sand.
-func draw_what_stays(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable) -> void:
+## Draws what is left where they were once they have got up: the bench, the seat of the swing as it hangs in `pose`, or the
+## pail and the dug sand.
+func draw_what_stays(canvas: CanvasItem, drawer: SceneryDrawer, picture_of: Callable, pose: StringName) -> void:
 	match _kind:
 		ParkPeople.Pose.SITTING:
 			_lay(canvas, drawer, picture_of, ParkKit.bench(_way), -ParkKit.BENCH_GROUND)
 		ParkPeople.Pose.CHILD_SWINGING:
-			_lay(canvas, drawer, picture_of, ParkSwing.seat_left(), -ParkSwing.SEAT_GROUND - ParkSwing.BEFORE_THE_FRAME)
+			_lay(canvas, drawer, picture_of, ParkSwing.seat(pose), -ParkSwing.SEAT_GROUND - Playground.BEFORE_THE_FRAME)
 		ParkPeople.Pose.CHILD:
 			var ground: Vector2 = GROUND[_kind]
 			_put(canvas, drawer, picture_of, "child_%s_%s_left" % [_way, _play], -ground)
@@ -225,17 +225,17 @@ func cast_on(shadow: GroundShadow, pose: StringName) -> void:
 		ParkPeople.Pose.CHILD:
 			_cast(shadow, "child_%s_%s" % [_way, _play])
 		ParkPeople.Pose.CHILD_SWINGING:
-			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.CHILD_SHADOW_GROUND - ParkSwing.BEFORE_THE_FRAME)
+			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.CHILD_SHADOW_GROUND - Playground.BEFORE_THE_FRAME)
 		ParkPeople.Pose.CHILD_PUSHING:
 			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.PUSHER_SHADOW_GROUND)
 
-## Casts onto `shadow` the shadow of what `draw_what_stays()` draws, which for somebody who stood is none.
-func cast_what_stays(shadow: GroundShadow) -> void:
+## Casts onto `shadow` the shadow of what `draw_what_stays()` draws in `pose`, which for somebody who stood is none.
+func cast_what_stays(shadow: GroundShadow, pose: StringName) -> void:
 	match _kind:
 		ParkPeople.Pose.SITTING:
 			shadow.cast_picture(ParkKit.shadow(_way, &""), -ParkKit.SHADOW_GROUND)
 		ParkPeople.Pose.CHILD_SWINGING:
-			shadow.cast_picture(ParkSwing.shadow_left(), -ParkSwing.CHILD_SHADOW_GROUND - ParkSwing.BEFORE_THE_FRAME)
+			shadow.cast_picture(ParkSwing.shadow(pose), -ParkSwing.CHILD_SHADOW_GROUND - Playground.BEFORE_THE_FRAME)
 		ParkPeople.Pose.STANDING, ParkPeople.Pose.CHILD_PUSHING:
 			var none: Array[Rect2] = []
 			shadow.cast(none)

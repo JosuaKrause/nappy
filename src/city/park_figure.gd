@@ -23,10 +23,11 @@ extends ScenerySprite
 ##
 ## **It leaves only with what empties its park** (`step_away()`): day 12's cordon walks the people it
 ## can see out through its last gap and takes the rest away out of her sight (`ParkCordon`). A
-## seated person's bench stays where it stood, and so do the seat of a swing and a child's pail and dug sand.
+## seated person's bench stays where it stood, and so do a child's pail and dug sand; the seat of a swing swings out and comes
+## to rest, and with that nothing of the figure is asked again.
 ##
-## **Who swings and who pushes keep their time off the residency too**, since they are one movement of two figures and one of
-## them can be resident without the other.
+## **Who pushes keeps the time of who swings** (`keep_time_with()`), since they are one movement of two figures and the
+## residency may prepare one of them some frames before the other.
 
 ## The radius of each pose's shadow round its feet while shadows are drawn as polygons
 ## (`--polygon-shadows`).
@@ -45,6 +46,8 @@ var _coat := Color.WHITE
 ## The person's own clock, and the seconds it has been asked about: the time this figure has been resident.
 var _clock: ParkPersonClock
 var _now := 0.0
+## Whoever this one's time is taken from while they are there, null for everybody but who pushes a swing.
+var _keeps_time_with: ParkFigure = null
 ## The screen's drawn view, handed in, which decides whether a change is drawn now.
 var _view: DrawnView
 ## What lays the pictures on the figure's canvas, the city's own, handed in (`SceneryDrawer`).
@@ -68,6 +71,10 @@ func dress(library: AtlasLibrary, placed: ParkPeople.Placed, view := DrawnView.n
 	_drawer = drawer
 	position = placed.at()
 
+## Hands in who swings where this one pushes: from here on, and until they have gone, their time is this one's.
+func keep_time_with(who_swings: ParkFigure) -> void:
+	_keeps_time_with = who_swings
+
 ## Who they are and the way they face.
 func look() -> ParkPersonLook:
 	return _look
@@ -81,12 +88,14 @@ func is_gone() -> bool:
 	return _gone
 
 ## **The person gets up and goes**: drawn no more, and their shadow with them, for the rest of the
-## day; a seated person's bench and a child's pail and sand stay, with their shadows. The next morning's
+## day; a seated person's bench and a child's pail and sand stay, with their shadows, and the seat of a swing swings out. The next morning's
 ## dressing stands the park's people again (`City.people_the_parks()`).
 func step_away() -> void:
 	if _gone:
 		return
 	_gone = true
+	_clock.run_to(_now)
+	_clock.get_up()
 	_move_only_while_here()
 	_cast()
 	queue_redraw()
@@ -113,16 +122,18 @@ func _ready() -> void:
 	_move_only_while_here()
 
 func _process(delta: float) -> void:
-	_now += delta
-	if _now < _clock.next_change() or not residence().is_resident() or not _view.shows(self, ParkPersonLook.REACH):
+	_now = _now + delta if _keeps_time_with == null or _keeps_time_with.is_gone() else _keeps_time_with._now
+	if _now < _clock.next_change() or not _view.shows(self, ParkPersonLook.REACH):
 		return
 	if _clock.run_to(_now):
 		_cast()
 		queue_redraw()
+	if _gone:
+		_move_only_while_here()
 
-## Nobody is asked anything while the residency has freed their pictures, but for the time of a swing, or once they have gone.
+## Nobody is asked anything while the residency has freed their pictures, or once they have gone and nothing they left moves.
 func _move_only_while_here() -> void:
-	set_process((residence().is_resident() or _look.keeps_time_with_another()) and not _gone)
+	set_process(residence().is_resident() and _clock.next_change() < INF)
 
 ## Overrides ScenerySprite._apply_residence.
 func _apply_residence(resident: bool) -> void:
@@ -133,7 +144,7 @@ func _cast() -> void:
 	if _shadow == null:
 		return
 	if _gone:
-		_look.cast_what_stays(_shadow)
+		_look.cast_what_stays(_shadow, _clock.pose())
 	else:
 		_look.cast_on(_shadow, _clock.pose())
 
@@ -143,7 +154,7 @@ func _draw() -> void:
 	if _shadow == null:
 		_fill_the_shadows()
 	if _gone:
-		_look.draw_what_stays(self, _drawer, _atlas.region)
+		_look.draw_what_stays(self, _drawer, _atlas.region, _clock.pose())
 	else:
 		_look.draw_on(self, _drawer, _atlas.region, _clock, _coat)
 

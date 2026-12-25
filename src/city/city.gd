@@ -1914,19 +1914,19 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 ## only the trees clear of the fence.
 func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 	var furniture := _map.park_furniture(block)
-	var benches: Dictionary[Vector2, ParkThing] = {}
+	var seats: Dictionary[Vector2, ParkThing] = {}
 	for bench in furniture.benches():
 		if not _recipe_contains(bench.at()):
 			continue
 		var stands := ParkThing.bench(_atlas, _scenery_drawer, bench.way())
 		stands.position = bench.at()
-		benches[bench.at()] = stands
+		seats[bench.at()] = stands
 		_add_prop(stands)
-	_park_seats[block] = benches
+	_park_seats[block] = seats
 	for standing in furniture.others():
 		var thing := _stand_in_the_park(standing)
 		if standing.thing() == ParkThing.SWINGS:
-			benches[Playground.seat_at(standing.at())] = thing
+			seats[Playground.seat_at(standing.at())] = thing
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
 		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
@@ -1971,15 +1971,20 @@ func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> 
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
 			continue
-		var benches := _park_seats[block]
+		var seats := _park_seats[block]
+		var who_swings: ParkFigure = null
 		for placed in ParkPeople.placed(_map, block, layout, kept_clear):
 			if not _recipe_contains(placed.at()):
 				continue
 			var figure := ParkFigure.new()
 			figure.dress(_atlas, placed, _drawn_view, _scenery_drawer)
 			if placed.pose() in [ParkPeople.Pose.SITTING, ParkPeople.Pose.CHILD_SWINGING]:
-				var bench: ParkThing = benches[placed.at()]
-				bench.seat_somebody(true)
+				var seat: ParkThing = seats[placed.at()]
+				seat.seat_somebody(true)
+			if placed.pose() == ParkPeople.Pose.CHILD_SWINGING:
+				who_swings = figure
+			elif placed.pose() == ParkPeople.Pose.CHILD_PUSHING and who_swings != null:
+				figure.keep_time_with(who_swings)
 			_park_people.append(figure)
 			add_entity(figure)
 			scenery.register(figure.residence())
@@ -2011,9 +2016,9 @@ func _take_down_the_park_people() -> void:
 		if is_instance_valid(figure):
 			figure.queue_free()
 	_park_people.clear()
-	for benches: Dictionary in _park_seats.values():
-		for bench: ParkThing in benches.values():
-			bench.seat_somebody(false)
+	for seats: Dictionary in _park_seats.values():
+		for seat: ParkThing in seats.values():
+			seat.seat_somebody(false)
 
 ## Whether `ground` overlaps any of `spoiled`, the calm areas the day's dawn spoiled.
 static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:

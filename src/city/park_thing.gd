@@ -76,8 +76,8 @@ static func of(atlas: AtlasLibrary, drawer: SceneryDrawer, standing: ParkFurnitu
 	thing._foot = ParkThings.FEET[named]
 	thing._is_round = named in _ROUND
 	if named == SWINGS:
-		thing._taken_picture = ParkSwing.TAKEN
-		thing._taken_shadow = ParkSwing.TAKEN_SHADOW
+		thing._taken_picture = ParkSwing.taken()
+		thing._taken_shadow = ParkSwing.taken_shadow()
 	if named == SANDBOX:
 		thing._sort_at(Vector2(0.0, thing._foot.position.y))
 	if named == &"fountain":

@@ -15,22 +15,16 @@ extends RefCounted
 const _PICTURES := "illustrated/park-swings/%s"
 const _SHADOWS := "illustrated/long-shadows/swings_%s"
 
-## The swings while somebody has the western seat: the frame and the other seat, on the canvas of the whole (`ParkThings`).
-static var TAKEN := StringName(_PICTURES % "swings_taken")
-static var TAKEN_SHADOW := StringName(_SHADOWS % "taken")
-
 ## One swing there and back, in seconds, and how much quicker or slower one child's is than another's.
 const THERE_AND_BACK := 2.6
 const PACE := Vector2(0.96, 1.06)
 ## The pictures of one swing, from the farthest back on.
 const PICTURES := 32
+## How long the empty seat takes to lose two thirds of its way to either side once whoever had it has gone, in seconds.
+const DIES_DOWN := 2.6
 ## What who pushes does, from the moment the seat is the farthest back: the picture, and up to what share of the swing. The
 ## hands meet the back there and go with it, and hang for the rest.
 const PUSHES: Array[Array] = [[3, 0.03], [4, 0.09], [5, 0.17], [6, 0.25], [1, 0.31], [0, 0.78], [1, 0.86], [2, 0.96], [3, 1.0]]
-
-## Who swings is placed this far south of the ground under the seat, in px, so as to be drawn over the frame; the pictures lie
-## that much further up.
-const BEFORE_THE_FRAME := Vector2(0.0, 1.0)
 
 const SEAT_GROUND := Vector2(6.0, 40.0)
 const CHILD_GROUND := Vector2(9.0, 32.0)
@@ -45,6 +39,15 @@ const _PUSHES_HEAD: Array[int] = [16, 16, 17, 17, 15, 13, 15]
 
 const _SWINGS := "swings_%d"
 const _PUSHES := "pushes_%d"
+const _LEFT := "left_%d"
+
+## The swings while somebody has the western seat, and their shadow: the frame and the other seat, on the canvas of the whole
+## (`ParkThings`).
+static func taken() -> StringName:
+	return StringName(_PICTURES % "swings_taken")
+
+static func taken_shadow() -> StringName:
+	return StringName(_SHADOWS % "taken")
 
 ## One round of who swings, from the farthest back, `pace` times as long as `THERE_AND_BACK`.
 static func swinging(pace: float) -> Array[ParkPersonClock.Held]:
@@ -63,17 +66,41 @@ static func pushing(pace: float) -> Array[ParkPersonClock.Held]:
 		from = until
 	return found
 
-## The seat on its chains in `pose` of who swings: on the way back it hangs where it hung on the way there.
+## **The seat swings out by itself once whoever swung in `pose` has gone**: from where it hung, at the pace it had, less far
+## each time (`DIES_DOWN`), until it hangs still for good. The first picture is `pose`'s own, held for what is left of it.
+static func swinging_out(pose: StringName) -> Array[ParkPersonClock.Held]:
+	var found: Array[ParkPersonClock.Held] = []
+	var from := _number_of(pose)
+	var number := _hangs_at(from)
+	var held := 0.0
+	var passed := 1
+	while exp(-_seconds_of(passed) / DIES_DOWN) * PICTURES / TAU > 0.5:
+		var hangs := _seat_after(from, passed)
+		if hangs != number:
+			found.append(ParkPersonClock.Held.new(StringName(_LEFT % number), held))
+			number = hangs
+			held = 0.0
+		held += _seconds_of(1)
+		passed += 1
+	found.append(ParkPersonClock.Held.new(StringName(_LEFT % number), held))
+	found.append(ParkPersonClock.Held.new(StringName(_LEFT % (PICTURES / 4)), INF))
+	return found
+
+## Which of the seat's pictures is the nearest to where it hangs `passed` pictures of a swing after `from`.
+static func _seat_after(from: int, passed: int) -> int:
+	var ahead := -cos(TAU * (from + passed) / PICTURES) * exp(-_seconds_of(passed) / DIES_DOWN)
+	return roundi(acos(-ahead) * PICTURES / TAU)
+
+static func _seconds_of(pictures: int) -> float:
+	return THERE_AND_BACK * pictures / PICTURES
+
+## The seat on its chains in `pose`, with somebody on it or not.
 static func seat(pose: StringName) -> StringName:
-	var number := _number_of(pose)
-	return StringName(_PICTURES % "seat_%d" % mini(number, PICTURES - number))
+	return StringName(_PICTURES % "seat_%d" % _hangs_at(_number_of(pose)))
 
-## The seat that hangs still, and its shadow, once whoever had it has gone.
-static func seat_left() -> StringName:
-	return StringName(_PICTURES % "seat_%d" % (PICTURES / 4))
-
-static func shadow_left() -> StringName:
-	return StringName(_SHADOWS % "left")
+## The number of the seat's picture for the picture `number` of a swing: on the way back it hangs where it hung on the way there.
+static func _hangs_at(number: int) -> int:
+	return mini(number, PICTURES - number)
 
 static func coat(pose: StringName) -> StringName:
 	return StringName(_PICTURES % "%s_coat" % pose)

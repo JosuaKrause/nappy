@@ -170,6 +170,7 @@ shows the water beside the earlier one, and
 | `art/props/tree_pit.svg` | `src/city/city_decals.gd` draws this tile-sized bed centered beneath the street tree, below buildings and upright entities. `src/city/street_trees.gd` decides placement on the residential/commercial street-tree runs. `City.refresh_street_trees()` refreshes both layers; a pit a fallen tree took is hidden for the day. |
 | `art/props/bollard.svg` | `src/city/prop.gd` draws perimeter bollards. |
 | `art/illustrated/park-people/`: `{sitter,stander,child}_{way}_{pose}_{coat,trim_{who}}.png`, `head_{way}_{who}_{open,shut,left,right}.png`, `child_{way}_{digs,smooths}_left.png`, and `places.json` beside them | `ParkPersonLook` (`src/city/park_person_look.gd`), held by each of a park's people (`src/city/park_figure.gd`), placed by `ParkPeople` and stood by `City.people_the_parks()`, and by a child walking out of a closed park (`src/resistance/park_leaver.gd`). One canvas and one ground point for each kind: who sits 18×33 at (9, 22), who stands 22×35 at (11, 30), a child at play 30×22 at (15, 12) and on foot 16×21 at (8, 17), a head 16×18 at its middle (8, 7), the bench 32×31 at (16, 25). See "The park's people" below. |
+| `art/illustrated/park-swings/`: `swings_{0..31}_{coat,trim_{who}}.png`, `pushes_{0..6}_{coat,trim_{who}}.png`, `seat_{0..16}.png`, `swings_taken.png`, and `places.json` beside them | `ParkSwing` (`src/city/park_swing.gd`), laid by `ParkPersonLook` for who swings and who pushes, with the heads of `park-people/`; `swings_taken.png`, the frame and the other seat, by `ParkThing`. One canvas and one ground point for each kind: who swings 18×35 at (9, 32), who pushes 16×21 at (8, 17), the seat on its chains 12×40 at (6, 40). Their shadows are `art/illustrated/long-shadows/swings_*.png`. See "The park's people" below. |
 | `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), drawn by `ParkThing` while nobody sits there and by `ParkPersonLook` with who does: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that the city takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
 | `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds, the lamp and the playground's swings, slide, seesaw and sandbox (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
@@ -568,8 +569,8 @@ modelled pedestrian and from a child modelled beside it: `art/illustrated/park-p
 with no SVG. Four grown-ups (`ParkPersonLook.GROWN_UPS`: short brown hair, short gray hair, long hair, black
 curls) and two children (`CHILDREN`: short fair hair, brown pigtails), dealt in each park once the
 places are found (`ParkPeople`), so that the person of their kind nearest to anybody is never their own double and
-everybody is there once before anybody is there twice. A double further off is possible: a third child in a
-sandbox, which half of them have, looks like one of the other two
+everybody is there once before anybody is there twice. A double further off is possible: the two at a large
+playground's swings look like the two in its sandbox, and a third child there like one of them
 (`tests/probes/park_people_places.gd` counts them over thirty cities). None wears glasses, so that a blink shows.
 
 - **A person is three pictures, one over the other**: the coat in grays, the same for everybody and tinted
@@ -584,9 +585,14 @@ sandbox, which half of them have, looks like one of the other two
   a person keeps their time, and is run on to now on the first frame back in the view's margin.
 - **Who sits faces as their bench does, any of the four ways; who stands and who plays faces south, east or west.** Nobody
   who stands shows their back, so there is no picture of it. None is mirrored. A child kneels
-  in the sand of a sandbox, where all that it digs lies inside the planks, or stands on both feet beside the swings of a small
-  playground, where there is no sand (`Playground.children()`).
-- **The bench stays when the person gets up**; so do a child's pail and dug sand.
+  in the sand of a sandbox, where all that it digs lies inside the planks (`Playground.children()`), or is at the swings.
+- **At every playground's swings one child swings and another pushes it** (inbox #2847 in gentle-sparrow; `Playground.at_the_swings()`,
+  `ParkSwing`), from `art/illustrated/park-swings/`: the child, the western seat and its two chains are one movement, a pendulum of the
+  model's own length, 1.7 m from the beam to the seat, 2.6 seconds there and back, slow at both ends, in 32 pictures. The hands of the
+  one behind meet the back at the farthest point. Both take the time from one number of their own park, so no two parks swing in step.
+  While somebody has the seat, `ParkThing` draws the swings without it.
+- **The bench stays when the person gets up**; so do a child's pail and dug sand, and an empty seat swings out and comes to rest within seconds,
+  its shadow with it.
 - **On day 12 the cordon walks the swing park's people out**: a child on their own feet, in two steps and a stand from
   four sides, with the head they played with; a grown-up as the crowd's walker (`WalkerFigure`) in their own coat.
 - **The bench beside a path is 48px long and faces any of the four ways** (`ParkKit`, `art/illustrated/park-benches/`);
@@ -603,6 +609,9 @@ code to. The script and what the motions are is the
 [park's people's record](evidence/jolly-penguin-the-parks-people-move-2026-12-19/README.md); the captures, the
 placing compared and what it costs are in
 [their record in the game](evidence/jolly-penguin-park-people-in-the-game-2026-12-19/README.md).
+The two at the swings are `swinging.py`'s, in
+[their record](evidence/pebbly-raven-a-child-swings-2026-12-25/README.md), which lists what each part of a swing does and has the clips;
+`tests/test_park_swing.gd` holds the code to its `places.json`.
 The benches from four sides are `benches.py`'s, in
 [the benches' record](evidence/dappled-gecko-benches-as-pictures-2026-12-22/README.md).
 
