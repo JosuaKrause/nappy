@@ -2,7 +2,8 @@ extends RefCounted
 ## Measurement for the crane that shuts a street: where the modelled one, which takes a street running across from wall to wall
 ## and nearly from barrier to barrier, has room. For each of `CITIES` cities (3) from the `FROM`th on it goes over every street that
 ## `RoadClosure.takes_a_crane()`, and over the streets that `DAYS` (with commas) close, and says how many have no opening
-## between their barriers, no street tree and no fixture's foot in the crane's ground (`GROUND`), and both. Not a suite.
+## between their barriers, no street tree and no fixture's foot in the crane's ground (`GROUND`), and both; and how many of the
+## cities have a crane on one of the days of act I. Not a suite.
 ##
 ##     CITIES=30 tools/test.sh probes/curly_walrus_streets_for_the_crane.gd
 
@@ -15,6 +16,7 @@ func run(t: TestRunner) -> void:
 	var days := (OS.get_environment("DAYS") if OS.has_environment("DAYS") else "1,2,3,4").split(",")
 	var sums: Dictionary[String, int] = {}
 	for i in range(from, from + cities):
+		var met_in_act_one := false
 		for named in days:
 			var day := PlacementProbeDay.prepared(int(named), i, "streets for the crane", t, true)
 			if named == days[0]:
@@ -27,10 +29,13 @@ func run(t: TestRunner) -> void:
 				var street := day.map.street_network().by_key(closure.street_key())
 				_add(sums, "closed streets running across")
 				if closure.kind() == RoadClosure.Kind.CRANE:
+					met_in_act_one = met_in_act_one or Tuning.act_for_day(int(named)) == 1
 					_count(day.map, closure, "cranes now", sums)
 				elif RoadClosure.takes_a_crane(day.map, street):
 					_count(day.map, closure, "closed, may take one", sums)
 			day.city.free()
+		if met_in_act_one:
+			_add(sums, "cities with a crane in act I")
 	sums.sort()
 	for one in sums:
 		print("CRANE %s: %d" % [one, sums[one]])

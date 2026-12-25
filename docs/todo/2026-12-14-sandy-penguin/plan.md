@@ -533,9 +533,9 @@ after the vehicles.**
   (`EventInstance.go_in_at()`), the window the neighbor is at, and the fire escapes and porticos.
   None of them reads a tile where it means a bay or a floor.
 - **Not on the grid, though the first list named them: the collapsed frontage, the scaffolding and
-  the crane's tower over a block** (`RoadClosure.CRANE_REACH_TILES`, the width of its picture, which
-  comes from the kit's table). None of them counts a bay or a floor: the crane's strip is its
-  tower's picture over building lots, which are tiles, and the scaffolding's picture is made to the
+  the crane's arm over a block** (`RoadClosure.CRANE_REACH_TILES`, the width of what of it stands over
+  the house, a figure of its model's pictures). None of them counts a bay or a floor: the crane's strip is its
+  arm's picture over building lots, which are tiles, and the scaffolding's picture is made to the
   floors' height by the kit (section 13). They ask `FrontGrid` nothing in L and are not in its files;
   the record of L says that this departs from the plan as signed.
 - **On the sidewalk** (the stall, the café's tables, the skip, the checkpoint's hut, the works
@@ -763,7 +763,7 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 | Her doorstep (2 by 2 tiles), a monument's footing (2 by 2), an alley (two tiles) | a door's bay; a statue's base; a way for people on foot, 2.6 m at K |
 | The raid's vans, three tiles from her door (`RAID_VAN_OFFSET_TILES`) | a van's length beside a doorstep one bay wide; at a block of 10 both stand inside her block's length (3.4); read again in I against the footprint |
 | The room kept round a checkpoint's door (`CHECKPOINT_EVENT_GAP` 176 px) | the gate's own field (120 px), which 4.4 keeps |
-| The crane's strip over a block (`RoadClosure.CRANE_REACH_TILES` 7) | the width of its tower's picture, a machine's; from the kit's table once it is modelled |
+| The crane's strip over a block (`RoadClosure.CRANE_REACH_TILES` 7) | the width of its arm and what hangs from it, a machine's, from its model |
 | The radii of a row that makes no noise, stops short of the far sidewalk, or is sent at her | 4.4 |
 | The six sidewalk locations and three sections of a street (`StreetLocations.SECTION_ENDS`, thirds) | shares of a street's length, so they follow; "the overall placement logic will still stay the same" (inbox #2336 in amber-lemur). The declared table of what a day places is not touched |
 
@@ -1173,9 +1173,9 @@ Nothing is left disagreed for a block of 10 either. Its round settled:
 
 ## 13. How a front is laid, and how it burns
 
-What stands before a front counts no bay and no floor: the strip of a front a crane reaches over is its tower's
-picture over the building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so its width is the kit's number
-with the tower's; the scaffolding's picture is made to the floors' height by the kit; and the collapsed frontage has
+What stands before a front counts no bay and no floor: the strip of a front a crane reaches over is its arm's
+picture over the building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so its width is a number of the
+crane's model; the scaffolding's picture is made to the floors' height by the kit; and the collapsed frontage has
 neither.
 
 ### How a front is laid

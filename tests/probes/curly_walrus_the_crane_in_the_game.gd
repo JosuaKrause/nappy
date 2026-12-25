@@ -35,7 +35,10 @@ func run(t: TestRunner) -> void:
 	var closure := RoadClosure.new(RoadClosure.Kind.CRANE, _street())
 	print("CRANE %s" % closure.street_words())
 	_city.map().close_streets([closure] as Array[RoadClosure])
+	# Stood after the day is built, so inside a window of its own: the crane's pages load as it enters the tree.
+	seat.sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_DAY_BRIEF)
 	_city._stand_what_shuts_the_streets([closure] as Array[RoadClosure], [] as Array[RoadDugUp])
+	seat.sitting.atlas().close_loading_window()
 	var mouths := closure.mouth_centres(_city.map())
 	if OS.has_environment("CLIP"):
 		await _walk_up(t, mouths[1] + Vector2(FROM, -BESIDE), Vector2.LEFT, 0)

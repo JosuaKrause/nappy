@@ -48,9 +48,9 @@ const KINDS := {
 }
 
 ## How often a street that `takes_a_crane()` is said to be closed by one, once the planner has
-## accepted it and its kind is not a fallen tree. Set so that a run meets a crane in act I, which closes one street a day, in
-## about half of all runs, though only a street with room for all of it takes one. `tests/probes/curly_walrus_streets_for_the_crane.gd`
-## counts the cranes that stand.
+## accepted it and its kind is not a fallen tree. Set so that about two runs in five meet a crane in act I, which closes one
+## street a day, and high, since only a street with room for all of it takes one.
+## `tests/probes/curly_walrus_streets_for_the_crane.gd` counts both.
 const CRANE_OFFER := 0.8
 ## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
 ## lots whole: what of it stands over the house, its arm and the tank that hangs from it, is no wider. Centred on the street's

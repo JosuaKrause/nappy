@@ -170,8 +170,9 @@ colors and 6.2 MB by number, one byte a pixel in place of four.
 ## When a page loads
 
 **A page is read from disk at startup or between two days and at no other moment.** Between two days
-is a resumed day's brief and the continue that ends a day, its screen still up; both open the
-`day brief` window.
+is a resumed day's brief and the continue that ends a day, its screen still up, both of which open the
+`day brief` window, and the building of the day that follows, which `main._start()` does inside a window of its own, before
+a frame of it is walked (at the boot, the `startup` one).
 `acquire()` is a blocking `load()` in whatever frame calls it, so a page that arrives on the
 frame it is first drawn in is a stutter the player sees. `AtlasLibrary` is told which moment is
 open — `startup`, `day brief`, or `escape` for the `--start-escape` boot, which is that mode's
@@ -203,7 +204,10 @@ brief when M102, the finale, has one. And **`cordon_men`**, which only the park'
 (`ResistanceHappenings.pages_of()`): it is taken at that day's boot, at its brief where it is resumed,
 or at the continue that ends the day before, and let go as the next day starts. The table of the
 officers' hands in its pictures, `assets/cordon_hands.json`, is read with it, so the touch that sends
-for them reads nothing.
+for them reads nothing. And the three pages of **the crane** that shuts a street (`crane`, `crane_load` and `crane_load_shadow`,
+about 2 MB together), which only a day with a crane draws: which day that is, is known once its streets are shut, so what stands
+in the street takes its pages as the day is built and gives them back when the last crane goes, and a day after a day with a
+crane that has one too keeps them.
 
 The run log carries one `texture` line per page actually read, with the moment, the milliseconds
 the read took and the page's size, and one per page actually dropped, with how long it was

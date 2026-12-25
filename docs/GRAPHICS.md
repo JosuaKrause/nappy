@@ -268,7 +268,7 @@ dug up each cone, the ladder, the bag, the heap, the pieces of the road and the 
 piece. The models are in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/`, the family is `street-fillings` of
 `tools/render-models.sh`.
 
-- **The crane** (`crane_across`, on a page of its own, `crane`, which the game holds for the whole run): a red truck crane on its four feet, its
+- **The crane** (`crane_across`, on a page of its own, `crane`, held, as the two pages of what hangs from it are, only while a crane stands in a street): a red truck crane on its four feet, its
   arm over the house above. On the upper sidewalk lies what goes up after the tank, on the lower one what came down and what the crane
   brought. It is one piece but for the cones at its ends, which stand beside the signs of the barriers. **What hangs from it swings**
   (`CraneLoad`, drawn by `CraneLoadSprite`): the water tank with its ropes, and what it shades of the street, 84 pictures of 50 ms each in
