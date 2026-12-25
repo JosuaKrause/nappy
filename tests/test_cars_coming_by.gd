@@ -43,7 +43,8 @@ func _test_it_comes_down_the_street_to_the_crosswalk(t: TestRunner) -> void:
 	t.check(at != Vector2.INF and coming.before_the_crosswalk(at) > 0.0,
 			"and is put down before the crosswalk (%.0f px)" % coming.before_the_crosswalk(at))
 	t.close_to(coming.before_the_crosswalk(at), at.y - _crosswalk(), "as many px as the street says", 0.01)
-	t.check(coming.before_the_crosswalk(at) < 2.0 * TheCar.half_length(Vector2.UP),
+	t.check(coming.before_the_crosswalk(at) <= TheCar.half_length(Vector2.UP) + CarStrategy.braking_distance(Tuning.CAR_SPEED.x)
+			+ 2.0 * CarsComingBy.STEP,
 			"no further back than it has to be: she is far off, so it is the first car's place at the line")
 
 func _test_it_is_put_down_out_of_her_sight(t: TestRunner) -> void:

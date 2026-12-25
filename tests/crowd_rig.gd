@@ -1733,43 +1733,38 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 func _test_a_held_car_waits_before_a_crosswalk_until_the_cars_are_let_in(t: TestRunner) -> void:
 	var crowd := RunCity.crowd(_city)
 	var map := _city.map()
-	var at := map.world_size() * 0.5
-	_a_day_round(at)
-	var all := _cars_on_the_road()
-	crowd.hold_new_cars()
-	crowd.park_cars_in(Rect2(Vector2.ZERO, map.world_size()))
-	var tried := 0
-	for segment in map.street_segments():
-		var junction := segment.a
+	var everywhere := Rect2(Vector2.ZERO, map.world_size())
+	var middle := map.world_size() * 0.5
+	var streets := map.street_segments().filter(func(segment: StreetNetwork.Segment) -> bool:
+		return not segment.horizontal and map.street_kind_at(true, segment.tile_rect().get_center()) == GameEnums.StreetKind.ORDINARY)
+	streets.sort_custom(func(one: StreetNetwork.Segment, other: StreetNetwork.Segment) -> bool:
+		return map.tile_rect_to_world(one.tile_rect()).get_center().distance_squared_to(middle) \
+				< map.tile_rect_to_world(other.tile_rect()).get_center().distance_squared_to(middle))
+	t.check(streets.size() >= 2, "the city has two ordinary streets to ask at (%d)" % streets.size())
+	for segment: StreetNetwork.Segment in streets.slice(0, 2):
 		var ground := map.tile_rect_to_world(segment.tile_rect())
-		var way := map.tile_rect_to_world(map.lattice().box_rect(junction)).get_center() - ground.get_center()
-		# The crosswalk at the near end of a street that leads away from her, a little out of her sight.
-		var crosswalk := ground.get_center() + way.normalized() * absf(ground.size.dot(way.normalized())) * 0.5
-		var off := crosswalk.distance_to(at)
-		if tried == 2 or segment.horizontal or off < Tuning.OUT_OF_SIGHT + 20.0 or off > Tuning.CROWD_FIELD_RADIUS - 150.0 \
-				or map.street_kind_at(true, segment.tile_rect().get_center()) != GameEnums.StreetKind.ORDINARY:
-			continue
-		tried += 1
-		crowd.wait_with_a_car_at(segment, junction)
+		var crosswalk := Vector2(ground.get_center().x, ground.position.y)
+		# She stands on the street before the crosswalk, a little further from it than she sees.
+		_a_day_round(crosswalk + Vector2.UP * (Tuning.OUT_OF_SIGHT + 50.0))
+		var all := _cars_on_the_road()
+		crowd.hold_new_cars()
+		crowd.park_cars_in(everywhere)
+		crowd.wait_with_a_car_at(segment, segment.a)
 		_advance(5.0)
 		var waits := _cars_besides([])
-		t.check(waits.size() == 1, "one car waits before the crosswalk at %s, and no other is on the road (%d)" % [junction, waits.size()])
+		t.check(waits.size() == 1, "one car waits before the crosswalk at %s, and no other is on the road (%d)" % [segment.a, waits.size()])
 		if waits.size() != 1:
 			continue
-		var stood_at := waits[0].position
-		var before := (crosswalk - stood_at).dot(waits[0].heading())
-		t.check(waits[0].is_out_of_sight() and not VehicleTouch.moves(waits[0].speed()) and before > 0.0 and before < 120.0,
-				"it stands out of her sight, short of the crosswalk (%.0f px)" % before)
+		var car := waits[0]
+		var before := car.position.y - crosswalk.y
+		t.check(car.is_out_of_sight() and not VehicleTouch.moves(car.speed()) and before > 0.0 and before < 100.0
+				and car.heading() == Vector2.UP,
+				"it stands out of her sight, short of the crosswalk (%.0f px) and on its way to it" % before)
 		crowd.let_cars_in()
 		_advance(3.0)
-		t.check(not is_instance_valid(waits[0]) or (waits[0].position - crosswalk).dot(waits[0].heading()) > 0.0 \
-				or waits[0].position.distance_to(stood_at) > 200.0,
-				"let in, it has driven over the crosswalk 3 s later, whoever stands at the curb")
+		t.check(car.position.y < crosswalk.y, "let in, it is over the crosswalk 3 s later, whoever comes to the curb")
 		_advance(Crowd.LET_IN_OVER)
-		t.check(_cars_on_the_road() == all, "and every car of the day is back on the road (%d of %d)" % [_cars_on_the_road(), all])
-		crowd.hold_new_cars()
-		crowd.park_cars_in(Rect2(Vector2.ZERO, map.world_size()))
-	t.check(tried == 2, "the city has two such crosswalks to ask at (%d)" % tried)
+		t.check(_cars_on_the_road() == all, "and every car of the day is on the road again, no more (%d of %d)" % [_cars_on_the_road(), all])
 	crowd.let_cars_in()
 
 ## **Holding one patch parks the cars nobody can see inside it, at once and at every tick after, and

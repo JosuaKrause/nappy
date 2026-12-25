@@ -8,6 +8,10 @@ extends RefCounted
 ##
 ##     CARS_SEEDS=0:36 tools/test.sh probes/sandy_walrus_cars_at_the_second_van.gd
 ##
+## `CARS_WALK=OBEY` walks as a player who does what each thought says (`walk_thoughts_by_seed.gd`'s `OBEY`) rather than along the
+## line, `CARS_NONE_WAITS=1` lets the cars in at the same moment with none waiting before the crosswalk, and `CARS_TRACE=1` prints the
+## cars of that street from the let-in on, five times a second.
+##
 ## `CARS_SEEDS` is a range of places in the list of seeds (the first in, the last out), `CARS_PACE` her pace as a
 ## share of her walk, and `CARS_WAITS` the seconds she stands at the curb of the delivery van's crosswalk. Per seed it prints
 ## one `CARS` line:
@@ -18,6 +22,9 @@ extends RefCounted
 ## - `came`: the cars she has seen come along the van's street toward that crosswalk, from either side of it, by the time she is at the curb, and `there` how many are in her
 ##   picture on their way to it then (`near`, how far off the nearest is), `passed` how many of them have driven over it by then;
 ## - `popped`: cars that were first there, or were somewhere else a tick before, inside her picture;
+## - `on her line`: the cars whose body stands or drives over the line she crosses on as she is at the curb;
+## - `stood`: with `CARS_WAITS`, the longest she stood at that curb with no car in her picture coming to the crosswalk, and how
+##   many drove over it meanwhile;
 ## - `struck`: how often a car struck her; `took`, `meter`: the seconds of the walk and the most excited the baby was.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -130,6 +137,8 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	var stood := {}
 	var popped := [0]
 	var since := [-1.0]
+	var longest_alone := [0.0]
+	var drove_over := [0]
 	var on_her_line := [0]
 	var body := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	var traces := OS.get_environment("CARS_TRACE") != ""
@@ -181,8 +190,7 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 			if not shows:
 				continue
 			var off := agent.position - crosswalk
-			var comes := absf(off.dot(in_axis.orthogonal())) < 60.0 and absf(agent.heading().dot(in_axis)) > 0.7 \
-					and off.dot(in_axis) * agent.heading().dot(in_axis) < 0.0
+			var comes := _comes_to(agent, crosswalk, in_axis)
 			if shows and curb[0] < 0.0 and not comes and came.has(id):
 				passed[id] = true
 			if comes and (curb[0] < 0.0 or curb[0] == clock[0]):
@@ -209,19 +217,39 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 			at_van_street[0] = false
 			var velocity := player.velocity
 			player.velocity = Vector2.ZERO
+			var alone := 0.0
+			var over := {}
 			for _n in int(waits / STEP):
 				crowd._tick_the_crowd(STEP)
+				var is_alone := true
+				for agent in crowd.agents():
+					var to_it := (agent.position - crosswalk) if agent.is_car() else Vector2.INF
+					if to_it == Vector2.INF or absf(to_it.dot(in_axis.orthogonal())) > 60.0:
+						continue
+					if _comes_to(agent, crosswalk, in_axis) and picture.has_point(agent.position):
+						is_alone = false
+					if absf(to_it.dot(in_axis)) < 10.0:
+						over[agent.get_instance_id()] = true
+				alone = 0.0 if is_alone else alone + STEP
+				longest_alone[0] = maxf(longest_alone[0], alone)
+			drove_over[0] = over.size()
 			stood.clear()
 			for agent in crowd.agents():
 				stood[agent.get_instance_id()] = agent.position
 			player.velocity = velocity
 	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
-	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f on her line %d, passed %d; popped %d struck %d; took %.1f meter %.1f" % [
+	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f on her line %d, passed %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it" % [
 			seed_value, (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
-			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], on_her_line[0], passed.size(), popped[0], _struck, clock[0], most[0]])
+			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], on_her_line[0], passed.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0]])
 	crowd.use_player(null)
 	player.free()
 	city.free()
+
+## Whether a car drives along the street of `crosswalk`, which runs along `axis`, toward it, or stands before it so.
+static func _comes_to(agent: CrowdAgent, crosswalk: Vector2, axis: Vector2) -> bool:
+	var off := agent.position - crosswalk
+	return absf(off.dot(axis.orthogonal())) < 60.0 and absf(agent.heading().dot(axis)) > 0.7 \
+			and off.dot(axis) * agent.heading().dot(axis) < 0.0
 
 ## What holds a car that stands or slows, for the trace.
 static func _why(agent: CrowdAgent) -> String:

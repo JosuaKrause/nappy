@@ -474,6 +474,38 @@ func _route_to_the_east() -> TutorialRoute:
 	var junctions: Array[Vector2i] = [Vector2i(1, 0)]
 	return TutorialRoute.new(CityMap.new(Lattices.game()), home, streets, junctions, Vector2i.ZERO, Rect2i())
 
+## A route that names, by hand, the street she crosses with cars and the ground a car waits for her and the cars come in from.
+class _RouteWithACrossing extends TutorialRoute:
+	const WAITS := Rect2i(20, 0, 4, 4)
+	const COME_IN := Rect2i(24, 0, 4, 4)
+
+	func _init() -> void:
+		var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 0), true)]
+		var junctions: Array[Vector2i] = [Vector2i(1, 0)]
+		super(CityMap.new(Lattices.game()), StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true), streets, junctions,
+				Vector2i.ZERO, Rect2i())
+
+	static func crossed() -> StreetNetwork.Segment:
+		return StreetNetwork.Segment.new(Lattices.game(), Vector2i(2, 0), true)
+
+	## Overrides TutorialRoute.street_crossed_with_cars.
+	func street_crossed_with_cars() -> StreetNetwork.Segment:
+		return crossed()
+
+	## Overrides TutorialRoute.arrives_at.
+	func arrives_at(segment: StreetNetwork.Segment) -> Vector2i:
+		return segment.a
+
+	## Overrides TutorialRoute.ground_where_a_car_waits_for_her.
+	func ground_where_a_car_waits_for_her() -> Array[Rect2i]:
+		var rects: Array[Rect2i] = [WAITS]
+		return rects
+
+	## Overrides TutorialRoute.ground_where_the_cars_come_in.
+	func ground_where_the_cars_come_in() -> Array[Rect2i]:
+		var rects: Array[Rect2i] = [COME_IN]
+		return rects
+
 ## **She is put down facing south, out of her door, on every day**, the days that walk a route
 ## included, whose way east the route's own answer would give (`TutorialRoute.facing_from()`): the game
 ## turns her to it once it has walked her down (`DoorStepOut`), after she is put down.
@@ -509,6 +541,22 @@ func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
 	var world: DayWorld = rig["world"]
 	var crowd: FakeCrowd = world.crowd() as FakeCrowd
 	t.check(crowd.car_free_start() != null, "the crowd is handed the car-free start")
+	_put_the_start_away(rig)
+
+	# From the ground the route names, the crowd is asked for one car at the crossing the route names, and for the others further on.
+	rig = _start_rig(t, spec, false, null, _RouteWithACrossing.new())
+	director = rig["director"]
+	director.use_a_title_in_front(false)
+	_start(director, spec)
+	world = rig["world"]
+	crowd = world.crowd() as FakeCrowd
+	_asked.clear()
+	crowd.car_free_start().watch_her(Lattices.px_at(Vector2(_RouteWithACrossing.WAITS.get_center())))
+	var one_waits := "crowd wait_with_a_car_at %s %s" % [_RouteWithACrossing.crossed().key(), _RouteWithACrossing.crossed().a]
+	t.check(_asked.has(one_waits) and not _asked.has("crowd let_cars_in"),
+			"where the route says so one car waits before the crossing, and the others stay held (%s)" % [_asked])
+	crowd.car_free_start().watch_her(Lattices.px_at(Vector2(_RouteWithACrossing.COME_IN.get_center())))
+	t.check(_asked.has("crowd let_cars_in"), "and further on the cars are let in")
 	_put_the_start_away(rig)
 
 	rig = _start_rig(t, spec, false, null, route)
