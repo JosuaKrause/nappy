@@ -146,12 +146,12 @@ image on every repaint.
 
 ## Colors by number
 
-**A long loop of large pictures is held as numbers in place of colors.** The burst water main is 96 pictures as wide as a
-street, 24 for each kind of street it may stand on, all of them needed on one day: 23.3 MB on the graphics card in full
-colors and 6.2 MB by number, one byte a pixel in place of four.
+**A long loop of large pictures is held as numbers in place of colors.** The burst water main's water is 192 pictures as large as
+the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day: 5.7 MB on the graphics card in full
+colors and 1.4 MB by number, one byte a pixel in place of four. What stands still of it is one picture each, in its colors.
 
 - **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
-  (`docs/evidence/curly-walrus-the-burst-water-main-in-the-game-2026-12-24/colors.py`). A half-clear edge is a color of its own.
+  (`docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24/colors.py`). A half-clear edge is a color of its own.
 - **A group with `"by_number": true`** in `assets/atlases/membership.json` is baked as a gray page: a number for each pixel, 0
   where the picture is quite clear, and in four rows below the pictures the red, the green, the blue and the clearness of each
   number. A 256th color fails the bake.
