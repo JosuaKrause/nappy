@@ -184,7 +184,7 @@ class _Day:
 		watch.begin_walk(route)
 		EventBus.thought_put_up.connect(_on_up)
 		EventBus.thought_taken_down.connect(_on_down)
-		var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+		var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
 		var last_centre := Vector2.INF
 		var last_travel := 0.0
 		var afresh := 0.0

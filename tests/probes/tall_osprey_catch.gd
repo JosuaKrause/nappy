@@ -18,7 +18,7 @@ extends RefCounted
 ## The rig walks her along a line at the robber from outside his notice
 ## (`EventDef.notice_within()`, read off the row), and answers after a reaction time drawn per
 ## seed: `turns` runs away `reaction` seconds after the lunge (the chase begins), accelerating
-## at `Tuning.ACCELERATION`. Other rigs: stands still, walks away, runs from the notice.
+## at `Tuning.quickness()`. Other rigs: stands still, walks away, runs from the notice.
 
 const STEP := 1.0 / 60.0
 const SEEDS := 200
@@ -122,7 +122,7 @@ func _caught(def: EventDef, mode: String, rng: RandomNumberGenerator) -> bool:
 			wanted = Tuning.RUN_SPEED
 		elif mode == "turn_at_notice" and since_notice != INF and since_notice >= reaction:
 			wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her.x += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)

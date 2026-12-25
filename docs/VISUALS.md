@@ -11,8 +11,8 @@ The game draws whichever raster the bake chose: a registered PNG where one exist
 SVG's own raster everywhere else. **The choice is made before the game runs and nothing at
 runtime can move it** — see "Baked atlases" below.
 The transferred artwork covers both parents' carrying animation frames, five authored views
-supplying eight directions through explicit east/west mirroring. The garbage
-sack, sack pile and five litter decals also use registered PNGs. The ground
+supplying eight directions through explicit east/west mirroring. The garbage sacks and the litter are rendered from models
+(`docs/GRAPHICS.md`, "Garbage sacks and litter"). The ground
 of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
 (`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
 land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
@@ -226,8 +226,6 @@ The [record of the parents in the game](evidence/golden-magpie-parents-in-game-2
 documents the rendered pushing pictures: the models they come from, how a render becomes a picture of the
 game, and the captures. The stroller's shadow and the baby's cue share its drawn place, that of the view
 drawn; the collision body keeps its separate ground-plane position.
-The [comic prop record](evidence/comic-props-2026-09-12/GENERATION.md) preserves the redrawn
-garbage and litter, their generated silhouettes and reproducible anchor registration.
 The [city prop record](evidence/comic-city-props-2026-09-12/GENERATION.md) covers trees,
 their opaque ground bed, the overhead bollard cap and rooftop equipment. The
 [carrying hip-motion record](evidence/comic-carrying-hip-motion-2026-09-12/GENERATION.md) documents

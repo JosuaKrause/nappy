@@ -2470,7 +2470,7 @@ func _guard_rig(def: EventDef, guard_at: Vector2, her_at: Vector2, heading: Vect
 	var elapsed := 0.0
 	while elapsed < head_start:
 		var early := speed if elapsed >= reaction else minf(speed, Tuning.WALK_SPEED)
-		moving = move_toward(moving, early, Tuning.ACCELERATION * STEP)
+		moving = move_toward(moving, early, Tuning.quickness(Vector2(moving, 0.0), Vector2(early, 0.0)) * STEP)
 		her += heading * moving * STEP
 		elapsed += STEP
 	var guard_where := WhereSheIs.nowhere()
@@ -2480,7 +2480,7 @@ func _guard_rig(def: EventDef, guard_at: Vector2, her_at: Vector2, heading: Vect
 	var result := {"caught": false, "gave_up": false, "lethal_in_notice": false, "ended_at": INF}
 	while elapsed < 12.0 + head_start and not guard.is_gone() and not guard.is_on_its_way_out():
 		var wanted := speed if elapsed >= reaction else minf(speed, Tuning.WALK_SPEED)
-		moving = move_toward(moving, wanted, Tuning.ACCELERATION * STEP)
+		moving = move_toward(moving, wanted, Tuning.quickness(Vector2(moving, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += heading * moving * STEP
 		guard_where.tell(her, Vector2.INF, null, moving > Tuning.WALK_SPEED)
 		guard.step(STEP)

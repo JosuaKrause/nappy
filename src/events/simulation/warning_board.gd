@@ -115,7 +115,7 @@ class Sent:
 
 	## The start his badge chose, where he is still held to it with her at `standing`, else what his search answers now.
 	func start_for(chosen: SpawnSiting.Start, standing: Vector2, bearing: Vector2) -> SpawnSiting.Start:
-		var asked := siting.ask(EventFootprints.footprint_of(def), EventInstance.mover_for(def), standing)
+		var asked := siting.ask(EventFootprints.arriving_footprint_of(def), EventInstance.mover_for(def), standing)
 		return chosen if siting.still_stands(asked, chosen.at) else search.call(standing, bearing)
 
 ## The sent pursuers no way at her was open for yet.

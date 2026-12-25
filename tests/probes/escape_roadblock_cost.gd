@@ -16,7 +16,7 @@ extends RefCounted
 ##   charge is under way. Ends at a catch; a walk that turned no corner prints how far past the band
 ##   along her line he caught her.
 ## - **lure**: in at a walk until a guard's hand goes up, standing until he charges, then turned and
-##   run straight back 0.3s later at `Tuning.ACCELERATION` until every charge has given up, then
+##   run straight back 0.3s later at `Tuning.quickness()` until every charge has given up, then
 ##   standing until each guard who charged has left his post for good. Prints the nearest a charging
 ##   guard came to her.
 ## - **after**: on from where the lure left her, at a walk, past the band to the far end. A guard

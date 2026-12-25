@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 	_test_a_pursuer_is_sited_where_it_can_be_seen(t)
 	_test_a_hard_fail_toward_player_row_is_lethal_by_the_time_it_reaches_her(t)
 	_test_the_day_3_dog_keeps_its_gold_timing(t)
+	_test_a_pursuer_lunges_at_somebody_standing_still(t)
 	_test_the_resistances_pursuers_are_fitted_to_the_dog(t)
 	_test_a_sent_pursuer_counts_running_before_he_is_visible(t)
 	_test_a_paced_event_walks_a_beat(t)
@@ -58,6 +59,7 @@ func run(t: TestRunner) -> void:
 	_test_the_robber_catches_her_by_coming_round_the_corner(t)
 	_test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t)
 	_test_he_is_at_her_only_within_his_lunge_of_her(t)
+	_test_a_held_notice_runs_out_at_the_stand_off(t)
 	_test_a_dog_shut_off_from_her_stares_and_turns_away(t)
 	_test_a_dog_led_against_a_barrier_goes_round_it_by_a_short_way(t)
 	_test_a_dog_takes_no_way_round_that_is_long_or_out_of_her_view(t)
@@ -144,7 +146,7 @@ func _answer_rig(def: EventDef, reaction: float) -> Dictionary:
 		var wanted := -Tuning.WALK_SPEED
 		if since_the_lunge != INF and since_the_lunge >= reaction:
 			wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		if speed > Tuning.WALK_SPEED:
 			result["running"] = float(result["running"]) + STEP
 		her.x += speed * STEP
@@ -224,8 +226,8 @@ func _a_building_corner(map: CityMap) -> Dictionary:
 	return {}
 
 ## The alley robber's catch is smaller than his lunge's reach (tall-osprey, 2026-10-04): he catches
-## at 26px and lunges from 116px (`PursuitSpec.lunge_reach()` 38), so the room between lunge and
-## catch is 90px, and no pursuer but the robber and the ones read off him moves its lunge off
+## at 26px and lunges from 143px (`PursuitSpec.lunge_reach()` 38), so the room between lunge and
+## catch is 117px, and no pursuer but the robber and the ones read off him moves its lunge off
 ## its own catch.
 func _test_the_robbers_lunge_is_further_out_than_his_catch(t: TestRunner) -> void:
 	# The robber, and the pursuer on foot a torn poster sends, who is the task robber's chase in a
@@ -238,8 +240,8 @@ func _test_the_robbers_lunge_is_further_out_than_his_catch(t: TestRunner) -> voi
 			t.check(is_equal_approx(def.standoff_reach(), def.lethal_reach()),
 					"'%s' lunges from its own catch" % def.id())
 	# A `PursuitSpec.lunge_reach()` inside the catch would stand the pursuer off closer than
-	# `PURSUIT_REACTION` of its own approach from taking her: 10px on a 26px catch is an 88px
-	# stand-off, 62px of room, 0.48s at 130px/s. `validate()` refuses it on load (asked here
+	# `PURSUIT_REACTION` of its own approach from taking her: 10px on a 26px catch is a 115px
+	# stand-off, 89px of room, 0.51s at 175.5px/s. `validate()` refuses it on load (asked here
 	# through the predicate, since the refusal is a `push_error`, which fails the whole run); a
 	# lunge exactly at the catch is allowed.
 	var robbery := Shipped.rows().by_id("alley_robbery")
@@ -359,7 +361,7 @@ func _test_a_pursuer_leaves_room_to_answer(t: TestRunner) -> void:
 ## The three walks above hold a constant speed from the first frame, and all three passed while a
 ## player was reporting the encounter as unplayable — because nobody can turn round in nought
 ## seconds and nothing said she had to. Reversing a walk into a run takes
-## `(WALK_SPEED + RUN_SPEED) / ACCELERATION` = 0.37s, and the thing keeps coming through all of it.
+## `WALK_SPEED / FRICTION + RUN_SPEED / ACCELERATION` = 0.32s, and the thing keeps coming through all of it.
 ##
 ## What is asserted is the shape rather than any one number: **it can be answered, answering sooner
 ## costs strictly less, and doing nothing still loses.** The cost is bounded by
@@ -394,7 +396,7 @@ func _test_the_answer_is_priced_by_how_soon_it_is_given(t: TestRunner) -> void:
 
 		# The price is the about-turn plus being visibly outrun, and nothing else. A chase that ran
 		# its clock however well it was played would cost `PURSUIT_TIME` here instead.
-		var turn := (Tuning.WALK_SPEED + Tuning.RUN_SPEED) / Tuning.ACCELERATION
+		var turn := Tuning.WALK_SPEED / Tuning.FRICTION + Tuning.RUN_SPEED / Tuning.ACCELERATION
 		t.check(at_once["running"] < Tuning.PURSUIT_SHAKEN_OFF + turn + 0.5,
 				"and it costs %.1fs of running rather than the %.1fs chase"
 				% [at_once["running"], def.lasts_for()])
@@ -524,7 +526,7 @@ static func _warned_down_her_line(def: EventDef, her: Vector2, direction: Vector
 ## the time from the first warning she can see (the badge) to the dog first visible (anything it
 ## draws in view), and the **chase** is from its lunge to the catch. Its numbers stay as built — a
 ## half-second badge alone (`warned_for()`), a 4.5s approach (`telegraphs_for()`) and a chase at
-## 130px/s that does not give up on a walker (`Tuning.PURSUIT_TIME`, a long cap; amendment 8: "pursuers
+## 175.5px/s that does not give up on a walker (`Tuning.PURSUIT_TIME`, a long cap; amendment 8: "pursuers
 ## should never (or a long time) stop pursuing if she walks") — and so does what she meets: walked as
 ## she meets it (`M207Lead.gold()`, the probe's own walk, straight down her line), the warning is the
 ## half-second badge in all three answers and the chase is the lesson's own, 0.35s walking into it,
@@ -562,12 +564,37 @@ func _test_the_day_3_dog_keeps_its_gold_timing(t: TestRunner) -> void:
 			if met["caught"]:
 				var chase: float = met["caught_at"] - met["chase_at"]
 				var expected: float = chases[answer]
-				if answer == M207Lead.Answer.AWAY and encounter["heading"] == Vector2.RIGHT:
-					expected = 3.95
 				t.close_to(chase, expected,
 						"%s: the chase, lunge to catch, is the lesson's %.2fs (%.2fs)"
 						% [how, expected, chase], 0.05)
 	edge.free()
+
+## **A pursuer that comes to somebody standing still lunges when it gets to its stand-off**, wherever in the city she
+## stands and whichever way it comes: it closes to exactly that distance, and a place is two rounded numbers, so the
+## gap it stops at may be a hair over it. Held there, it would wait out its whole approach in front of her.
+func _test_a_pursuer_lunges_at_somebody_standing_still(t: TestRunner) -> void:
+	var dog := Shipped.rows().by_id("charging_dog")
+	var from := Offscreen.min_boundary()
+	var closes_in := (from - PursuitSpec.standoff(dog.chase_speed(), dog.standoff_reach())) / dog.chase_speed()
+	var late: Array[String] = []
+	var asked := 0
+	for her: Vector2 in [Vector2.ZERO, Vector2(1942.8, 2720.0), Vector2(3168.3, 2858.3), Vector2(5120.7, 611.9)]:
+		for way in 16:
+			var where := WhereSheIs.nowhere()
+			where.tell(her, Vector2.INF, null, false)
+			var instance := EventInstance.new()
+			instance.setup(dog, her + Vector2.RIGHT.rotated(TAU * way / 16.0) * from, PackedVector2Array(),
+					Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).hearing(where))
+			var clock := 0.0
+			while instance.is_telegraphing() and clock < dog.telegraphs_for():
+				instance.step(STEP)
+				clock += STEP
+			asked += 1
+			if clock > closes_in + 3.0 * STEP:
+				late.append("%s, way %d: %.2fs" % [her, way, clock])
+			instance.free()
+	t.check(late.is_empty(), "the dog lunges as it gets to its stand-off, %.2fs from out of sight, all %d ways (%s)"
+			% [closes_in, asked, "; ".join(late)])
 
 ## **The resistance's own pursuers are warned first like the day-3 dog, and arrive chasing.** *(M137's
 ## timing fork, the player: "A, remove the exemption"; amendment 7 of M226: "why would the robber walk
@@ -915,9 +942,9 @@ func _run_inside_the_warning_rig(t: TestRunner, def: EventDef) -> Dictionary:
 	var elapsed := 0.0
 	while elapsed < 10.0 and not instance.is_gone() and not result["caught"]:
 		if noticed_for >= 0.0 and noticed_for < 0.5:
-			speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.ACCELERATION * STEP)
+			speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(Vector2(speed, 0.0), Vector2(Tuning.RUN_SPEED, 0.0)) * STEP)
 		else:
-			speed = move_toward(speed, 0.0, Tuning.ACCELERATION * STEP)
+			speed = move_toward(speed, 0.0, Tuning.quickness(Vector2(speed, 0.0), Vector2(0.0, 0.0)) * STEP)
 		her.x += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		if instance_where.is_running():
@@ -999,7 +1026,7 @@ func _standing_rig(t: TestRunner, def: EventDef, player_speed: float, reaction :
 	while elapsed < seconds and not instance.is_gone() and not instance.is_on_its_way_out() \
 			and not result["caught"]:
 		if since_the_lunge != INF and since_the_lunge >= reaction:
-			speed = move_toward(speed, then_speed, Tuning.ACCELERATION * STEP)
+			speed = move_toward(speed, then_speed, Tuning.quickness(Vector2(speed, 0.0), Vector2(then_speed, 0.0)) * STEP)
 		if stop_at >= 0.0 and speed < 0.0 \
 				and instance.global_position.distance_to(her) + speed * STEP <= stop_at:
 			speed = 0.0
@@ -1071,10 +1098,12 @@ func _test_a_pursuer_stops_at_walls(t: TestRunner) -> void:
 	t.add_child(instance)
 	instance.set_process(false)
 
-	# Clear the telegraph with her held far off, so what follows is about the wall and not about
-	# the stand-off.
-	instance_where.tell(map.tile_to_world(north) + Vector2(-4000.0, 0.0))
+	# Clear the telegraph with her held far off down the open sidewalk, where nothing shut ends its chase, and
+	# put it back where it began, so what follows is about the wall and not about the stand-off.
+	var from := instance.position
+	instance_where.tell(from + Vector2(0.0, 1000.0))
 	_advance(instance, def.telegraphs_for() + 0.1)
+	instance.position = from
 	t.check(not instance.is_telegraphing(), "the dog is chasing by the time she rounds the corner")
 
 	# She walks from the building's north face round to its east face — the corner a straight
@@ -1304,7 +1333,7 @@ func _test_a_late_notice_is_answered_by_his_warning(t: TestRunner) -> void:
 			var caught := false
 			while elapsed < 8.0 and not caught and not instance.is_gone():
 				if answer == "run" and elapsed >= 0.3:
-					speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.ACCELERATION * STEP)
+					speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(Vector2(speed, 0.0), Vector2(Tuning.RUN_SPEED, 0.0)) * STEP)
 				her += Navigator.new(map).step(her, d1 * speed * STEP, Mover.lattice())
 				instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 				instance.step(STEP)
@@ -1463,7 +1492,7 @@ func _sampled_line_is_walkable(map: CityMap, from: Vector2, to: Vector2, per_px 
 ## from 38px and whose catch is 26px, is priced from his lunge as every distance rule he has is, so
 ## a gap priced from his catch is too small for him. His notice lasts until she can be running away
 ## from a walk toward him. And the contract is walked, not asserted: she walks straight at him, reacts
-## `PURSUIT_REACTION` after his hand goes up, and has to brake and turn under `Tuning.ACCELERATION`;
+## `PURSUIT_REACTION` after his hand goes up, and has to brake and turn under `Tuning.quickness()`;
 ## from his least gap he never comes within his lunge of her and never catches her, while from a third
 ## of it the same answer is caught.
 func _test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t: TestRunner) -> void:
@@ -1508,7 +1537,7 @@ func _answer_a_man_put_down(man: EventDef, gap: float, reaction: float) -> Dicti
 	var result := {"caught": false, "closest": INF}
 	while elapsed < 8.0 and not instance.is_gone() and not result["caught"]:
 		var wanted := Tuning.RUN_SPEED if elapsed >= reaction else -Tuning.WALK_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her.x += speed * STEP
 		man_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)
@@ -1702,6 +1731,25 @@ func _view_of(map: CityMap, tiles: Rect2i) -> VisibleView:
 	var view := VisibleView.new()
 	view.look(Rect2(corner, Vector2(tiles.size) * size), null)
 	return view
+
+## **Its lunge held by the barrier and at rest at its stand-off, its notice still runs out**, and it comes round to her: a
+## stand-off closed to lands a few millionths to either side of it, which counts as at it and not as inside it. She
+## stands 4px short of a tile's middle and it starts 170px off, where it comes to rest a hair inside.
+func _test_a_held_notice_runs_out_at_the_stand_off(t: TestRunner) -> void:
+	var map := _barred_map(14)
+	var where := WhereSheIs.new()
+	var her := map.tile_to_world(Vector2i(23, 12)) + Vector2(-4.0, 0.0)
+	where.tell(her, Vector2.INF, _view_of(map, Rect2i(8, 4, 26, 16)))
+	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var dog := _instance(t, row, her + Vector2(-170.0, 0.0), PackedVector2Array(), map, where)
+	var nearest := INF
+	for i in int(8.0 / STEP):
+		dog.step(STEP)
+		nearest = minf(nearest, dog.global_position.distance_to(her))
+		if nearest < Tuning.TILE_SIZE:
+			break
+	t.check(nearest < Tuning.TILE_SIZE, "a dog held at its stand-off by a barrier comes round to her (%.0fpx)" % nearest)
+	dog.free()
 
 ## The dog that waits on the map does not notice her through the barrier, however near she stands.
 func _test_a_dog_that_waits_does_not_take_up_the_chase_through_a_barrier(t: TestRunner) -> void:

@@ -575,8 +575,7 @@ class Walk:
 		EventBus.thought_put_up.connect(up)
 		EventBus.thought_taken_down.connect(down)
 		EventBus.thought_leaving.connect(leaving)
-		var follow := WalkThoughtsBySeed.Rig.FollowCamera.new(camera, WalkThoughtsBySeed.Rig.AS_IN_PLAY,
-				WalkThoughtsBySeed.Rig._smoothing_speed())
+		var follow := WalkThoughtsBySeed.Rig.FollowCamera.new(camera, WalkThoughtsBySeed.Rig.AS_IN_PLAY)
 		var last_centre := [Vector2.INF]
 		var last_travel := [0.0]
 		var tick := func() -> void:

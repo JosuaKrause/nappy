@@ -350,7 +350,8 @@ func _berth_for_her(at: Vector2) -> float:
 			if street.lane(offset).holds(street.into_px(from.x if up else from.y)):
 				lane = offset
 		var line := CrowdLanes.lane_centre(street, street.index_at_px(from.x if up else from.y), lane)
-		var by := LaneBerth.beside(_where.ground(), _row.vehicle_ground(), street.lane(lane), up, line, from, heading, piece.length())
+		var by := LaneBerth.beside(_where.ground(), _row.vehicle_ground(), street.lane(lane), up, line, from, heading, piece.length(),
+				_where.going())
 		if by > 0.0:
 			_berth.lies_in_its_lane(heading, lane != CrowdLanes.road_lane(street, heading.y if up else heading.x))
 			return by
