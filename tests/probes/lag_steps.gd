@@ -155,7 +155,7 @@ func _take_a_turn(delta: float) -> void:
 
 
 ## Whether two builds walk the crowd alike: a digest of every agent's place, speed and heading, in the
-## crowd's order and to the last bit, with the sums of the places beside it, to be compared between logs.
+## crowd's order, with the sums of the places beside it, to be compared between logs.
 func _say_where_they_are() -> void:
 	var walkers := Vector2.ZERO
 	var cars := Vector2.ZERO

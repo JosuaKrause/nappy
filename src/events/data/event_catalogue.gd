@@ -2210,13 +2210,9 @@ func _curfew_announce() -> EventDef:
 ## round on the far side, never through. Two rows drawing armed men across a street and meaning
 ## different things cannot share a name, any more than a silhouette.
 ##
-## **Drawn as one continuous barrier, not a row of blocks** (PLAYTEST-55).
-## `RoadblockLook._draw_roadblock()` repeats one segment capped by `EventPictures.ROADBLOCK_END`
-## through `SpreadLook._draw_spread()`: the broadside `EventPictures.ROADBLOCK_SEGMENT`, or the
-## end-on `EventPictures.ROADBLOCK_SEGMENT_VERTICAL` down a north-south column, the rail-with-caps
-## construction `roadworks` reads as one thing. `art/events/checkpoint_block.svg` is the badge's own
-## icon (`EventPictures.icon_for()`): a badge is read small, and the concrete-block silhouette is
-## the clearest single frame of "a street being held".
+## **Drawn as one continuous barrier, not a row of blocks** (PLAYTEST-55): the pieces of the kit its body covers
+## (`RoadblockPieces`), the police's until day 12 and the army's from day 13 (`BarrierKit.force_on()`). A thought about it
+## shows a sidewalk's piece (`BarrierKit.icon()`).
 ##
 ## **Its band covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay let's
 ## use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox
@@ -2294,9 +2290,7 @@ func _roadblock() -> EventDef:
 ## way (`BodySpec.Span.WHOLE_STREET`), so it covers the whole street, 240 or 288px, and shuts both sidewalks ("there are two kinds of
 ## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur;
 ## "close the street fully", PLAYTEST-135 7). It has a picture and a badge of its own
-## (`EventDef.Look.CLOSING_ROADBLOCK`): a lower barrier with a coil of razor wire along its top,
-## drawn wall to wall at the width it collides at, so the badge says which kind is coming before
-## either is in sight, whether she can get past it or has to go round.
+## (`EventDef.Look.CLOSING_ROADBLOCK`): the same pieces laid from wall to wall, and the road's, with its sign, in a thought.
 ##
 ## **It stands only where a closed street is allowed.** On a street her routes run down the
 ## one-sidewalk rule (`OneSidewalkOpenRule`) reads its band at the street's middle and refuses it,
@@ -3258,8 +3252,8 @@ func _checkpoint_hut() -> EventDef:
 ## the disc was, on whichever street the door stands, every reach read off the row (the planners'
 ## clearances, the rig's ground under the boom, how near the arm may be to her before it stays up)
 ## is unchanged on the road it was written for, and the lane tiles the disc covered, whose centres lie on
-## the spine, stay covered. The drawn arm is one picture, drawn over a road of
-## `EventPictures.BOOM_DRAWN_OVER_ROAD` and stretched along the arm to the road it bars (`CheckpointLook`).
+## the spine, stay covered. Each of the two
+## roads has a picture of its own (`BarrierKit.boom()`).
 const CHECKPOINT_BOOM_RADIUS := 12.0
 
 ## The boom over the roadway between a door's two huts. **It never inspects her**: a lowered boom is

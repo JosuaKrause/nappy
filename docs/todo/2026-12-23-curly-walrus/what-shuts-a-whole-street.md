@@ -2,25 +2,15 @@
 
 **Step 4 of the order**, what is being built of it now.
 
-**What the player gets:** the closed road (the barrier and the sign with the roadworks behind them) and the crashed cars are each rendered from a model. The other things that shut a street have an item each: [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md), [the-works-fence.md](the-works-fence.md) and [the-crane.md](the-crane.md).
+**What the player gets:** the crashed cars are rendered from a model, and by a wider reading of the player's word a crew works at some of the roads dug up (below). The barriers with their sign, the road dug up and the burst water main are in the game. The other things that shut a street have an item each: [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md), [the-works-fence.md](the-works-fence.md) and [the-crane.md](the-crane.md).
 
-**Modelled, and putting them into the game is what is left:** the barrier and sign of a shut street with the roadworks behind them (pull request #2762); the crash with its people (pull request #2765).
+**Modelled, and putting them into the game is what is left:** the crash with its people (pull request #2765).
+
+**The crew at a closed road.** The player: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten). They said it of the dug-up sidewalk, which has one at half of its sites. **Read as** (the orchestrating session's wider reading, not the player's word): the road dug up from wall to wall has a crew at some sites too. It has none today. The two workers of the dug-up sidewalk (`SiteCrew`), one who digs and one who looks on, stand at some of the closed roads and not at others, by chance.
 
 **Planned in another entry:** the crash goes into the game by the entry sunny-trout and step K of the entry golden-pelican, and is built there.
 
-**What the player said of them,** direct quotes from `docs/playtests/2026-12-24-spry-hedgehog.md`, in the order said:
-- Of the barricades of a shut street in a zigzag: "why the zig zag?" (inbox #2763 in spry-hedgehog), and of three rows: "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog).
-- Of the dark heap behind them: "also what is the black pile of rubble?" (inbox #2763 in spry-hedgehog).
-- Of the closed road with the barricades and sign changed: "this can go in but look at the references on how things look like when you dig up the road a little bit" (inbox #2763 in spry-hedgehog).
-
-**Read as** (the assistant's reading, not the player's words):
-- The barricades stand in one straight row, the sign behind it at the angle shown.
-- The closed road goes in with its barricades and sign. Its trench follows the photos of dug-up streets (`docs/reference/street-dig-pipes-and-cables-01.jpg`, `street-dig-fenced-01.jpg`): the cut edge of the road, several pipes, cables, timber, sand and gravel. A small pass, not a new design.
-- The black heap did not read; the road taken out of the trench lies there in a few large flat pieces with their yellow line (the orchestrating session's pick; it is in the picture they answered with "this can go in").
-
 **Of the crash of pull request #2765 they said that their earlier words had not been carried out**: "I already gave feedback to the car crash before" · "No my earlier feedback was that the arms were too thin." (inbox #2788 in olive-lemur). Those words, and the one other that is open, are "the arms of the other guys from the crash on the sidewalk (guy taking photos and the other one) have weirdly thin arms" and "the steam coming out of the car wrecks can be a bit faster" (inbox #2350 in woolly-elk). **Open, and being built**: both go in with the crash (the entry sunny-trout, branch `feature-sunny-trout-the-crash-in-the-game`). The crash does not wait for a yes (inbox #2785 in velvet-sparrow), and what is not answered stays a question on the page (#2231).
 
-**For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of each evidence folder has the rest.
-- **Barrier:** the row is 11 on a street running up and 17 on one running across, with the sign 24 and 43, the sign on the shut side on both.
-- **Trench:** between the barriers, no body of its own. On a street running up it lies nearer the barrier than mid-street, or it is out of view; on one running across it keeps clear of a door.
+**For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of its evidence folder has the rest.
 - **Crash:** the cars' ground is 46 up and 71 across; both sidewalks stay open.
