@@ -1,7 +1,7 @@
 class_name StreetFillingSprite
 extends ScenerySprite
-## One piece of a thing that lies or stands across a closed street (`StreetFilling`): of the barriers at one of its ends, or of the road
-## dug up between them. The pieces of one thing are one picture from house wall to house wall, each standing where its own foot does, so
+## One piece of a thing that lies or stands across a closed street (`StreetFilling`): of the barriers at one of its ends, of the road
+## dug up between them, or of the crane that stands there. The pieces of one thing are one picture from house wall to house wall, each standing where its own foot does, so
 ## that whoever walks up to it is before one and behind the next. One of them has the long shadow of the whole.
 
 var _shown: StreetFilling.Picture
@@ -41,6 +41,14 @@ func _draw() -> void:
 	for part in _piece.parts():
 		var size := part.size if part.has_area() else texture.get_size()
 		_drawer.draw(self, texture, Rect2(_from_its_foot(_shown.middle()) + part.position, size), part)
+
+## Its picture and its shadow, which reach further from its foot than the fallback's box where a crane's arm goes up.
+##
+## Overrides ScenerySprite._scenery_bounds.
+func _scenery_bounds() -> Rect2:
+	var pictures := AtlasTable.baked()
+	var covered := Rect2(global_position + _from_its_foot(_shown.middle()), pictures.native_size(_shown.picture()))
+	return covered.merge(Rect2(global_position + _from_its_foot(_shown.middle_of_the_shadow()), pictures.native_size(_shown.shadow())))
 
 ## Where the top left corner of a canvas lies from this piece's foot, the middle of the street being at `middle` on it.
 func _from_its_foot(middle: Vector2) -> Vector2:

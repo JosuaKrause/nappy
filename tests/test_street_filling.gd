@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 		for shown: StreetFilling.Picture in [StreetFilling.barrier(runs_up, true), StreetFilling.barrier(runs_up, false),
 				StreetFilling.roadworks(runs_up)]:
 			_test_the_pieces_are_the_picture(t, shown)
+	_test_the_pieces_are_the_picture(t, StreetFilling.crane())
 	for at_a: bool in [true, false]:
 		_test_a_row_going_away_is_no_piece_longer_than_a_tile(t, StreetFilling.barrier(false, at_a))
 		for piece in StreetFilling.barrier(false, at_a).pieces():

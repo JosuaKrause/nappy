@@ -245,8 +245,6 @@ connected park fence. These are separate from the event pictures with similar no
 | `art/closures/fallen_tree{,_vertical}.svg` | Centre marker for a fallen-tree closure: the root plate torn up on edge, the trunk along the road with a snapped branch, and the crown on its side, the same clumped olive broadleaf as the illustrated street trees. `fallen_tree` (98×40) lies across a north-south street; `_vertical` (44×122) lies across an east-west one, the root plate at the far end with its torn face to the camera, the trunk down the screen and the crown at the near end. |
 | `art/closures/crashed_car{,_vertical}.svg` | Centre marker for a crash closure: two cars nose to nose, drawn at half the size of the crowd's cars and not from their model ("The modelled car" below; [the same two modelled](evidence/brisk-toad-blender-crashed-cars-2026-12-14/README.md) are not in the game), both fronts crushed, the red one's hood sprung, steam, glass, a bumper and a hubcap on the road. `crashed_car` (80×38) is the two profiles across a north-south street; `_vertical` (40×84) is the two in the crowd cars' end view, slewed, across an east-west one: the blue car far and facing the camera, the red one near and facing away. |
 | `art/closures/rubble{,_vertical}.svg` | Centre marker for a rubble closure: a heap of fallen facade — a slab of brick wall, a window in its frame, a concrete slab, a timber beam, bent reinforcing bars and loose bricks over dusty concrete. `rubble` (86×34) lies across a north-south street; `_vertical` (44×106) is the heap lying north to south across an east-west one, its crest down the middle, lit on the left and shaded on the right, its near end facing the camera. |
-| `art/closures/crane_vertical.svg` | Centre marker for a crane closure (`RoadClosure.Kind.CRANE`), the base, on `street_kit`: a cross-shaped steel base frame on timber mats, two stacks of concrete ballast blocks either side of the mast, the first section of red lattice mast rising from the frame's middle to the top edge, and a panel of mesh site fence at each side of the near end. 56×70: it lies along the bottom 64px of its canvas and stands half that below the street's middle with its own band shadow, as every `_vertical` cause does. A crane closes only an east-west street, so there is no picture lying across. |
-| `art/closures/crane_tower.svg` | The crane's tower (`ClosureMarker.Piece.TOWER`), on `street_kit`: a red open-lattice mast, the slewing ring with the operator's cab under the jib, a long jib to the east with its trolley, cable and orange hook block, a short counter-jib to the west carrying concrete ballast, and the tower head with tie bars to both. 220×290, bottom-centre anchor at the foot of its mast, which `ClosureMarker.tower_rect()` stands on the top edge of `crane_vertical.svg`; it draws no shadow. Over an east-west street it rises over the roofs of the block to the north and tops out inside it (the street's middle is 120px from the block and the block is 320px deep), so from the next street north its top and jib show over the buildings; the lattice is open, so the roofs show through it. 220 wide is the strip of building lots `RoadClosure.takes_a_crane()` asks for. Red is the player's word (minty-hedgehog 13). |
 
 `ClosureMarker.cause_picture()` picks a cause's picture by the street's axis: `CAUSES` for a
 north-south street, `CAUSES_VERTICAL` for an east-west one. Each `_vertical` picture is drawn again
@@ -255,10 +253,7 @@ parts on their sides. Every cause is drawn feet-anchored with its own shadow und
 (`ClosureMarker._draw_cause()`): across, a point shadow at the street's middle; down the screen, a
 band down the screen. A `_vertical` picture lies along the bottom of its canvas over the same
 length of road its across picture spans, and stands half that below the street's middle
-(`ClosureMarker.cause_feet()`), so both are centred on the street they close; the crane's base,
-which has no across picture, says its own length of road (64px). A kind with more than lies in
-the road has a `TOWERS` picture too (`ClosureMarker.tower_picture()`, the crane's alone), a piece
-of its own standing on its base, so the base's shadow is read off the base and never off the tower.
+(`ClosureMarker.cause_feet()`), so both are centred on the street they close.
 
 ### What shuts a whole street
 
@@ -273,6 +268,14 @@ dug up each cone, the ladder, the bag, the heap, the pieces of the road and the 
 piece. The models are in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/`, the family is `street-fillings` of
 `tools/render-models.sh`.
 
+- **The crane** (`crane_across`, on a page of its own, `crane`, held, as the two pages of what hangs from it are, only while a crane stands in a street): a red truck crane on its four feet, its
+  arm over the house above. On the upper sidewalk lies what goes up after the tank, on the lower one what came down and what the crane
+  brought. It is one piece but for the cones at its ends, which stand beside the signs of the barriers. **What hangs from it swings**
+  (`CraneLoad`, drawn by `CraneLoadSprite`): the water tank with its ropes, and what it shades of the street, 84 pictures of 50 ms each in
+  `art/illustrated/crane-load/`, by number (`docs/VISUALS.md`, "Colors by number"), on the pages `crane_load` and `crane_load_shadow`.
+  A round is one swing of a pendulum on a rope that long, 4.2 seconds, 2 degrees to either side. The tank lies right behind the crane, so that
+  only the arm is before it. The models are in `docs/evidence/curly-walrus-the-crash-the-fence-and-the-crane-2026-12-24/`, the family is
+  `crane` of `tools/render-models.sh`.
 - **The barriers** (`barrier_{across,up}_{far,near}`) stand in one straight row across each end of every closed street, whatever
   closed it: red and white boards on folding legs with amber lamps, and behind them, on the shut side, the sign
   ROAD CLOSED at an angle. `far` is the upper or left end, `near` the lower or right one. The two differ, since the sign is on
