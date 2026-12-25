@@ -736,6 +736,8 @@ src/
 	  event_streaming.gd    the day's plan and the live instance each plan streams in as, kept in its
 	                         own table with the clock of a plan that comes again, carrying its state
 	                         out and back; the repeats, the masts, a finished plan spent
+	  plans_within_reach.gd the walk's plans the streaming asks each tick: those live or near enough
+	                        to come in, picked again as she walks and as it is told one moved or came in
 	  event_spawner.gd      every instance made, with its scar, its body and the bang outside;
 	                         what a row leaves where it goes off; the rows summoned on sight; the pelican bag,
 	                         and the pelican's first landing on her
@@ -1799,6 +1801,12 @@ half skips a body past `CrowdSources.silent_beyond()` without calling into it. E
 field can reach past, at any speed or heading, so the sums are the same to the last bit. Two kinds of
 event are exempt and always work the field out: a flock, whose birds stand away from the node, and
 an instance that is leaving (a guard walking away from his barrier), whose band stands away from it.
+
+The projection leaves a far source out by the same distances: where she and it, each on its present
+course, never come within it of each other in the five seconds, every sample would be zero, so none
+is taken (`ExcitementSource.expected_gross_at()`), though the pair may be close enough to matter if
+one of them turned. An event and a crowd body each state theirs for this
+(`_projection_silent_squared()`), an event the same one its present rate reads.
 
 ## Determinism
 
