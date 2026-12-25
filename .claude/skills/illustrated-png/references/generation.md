@@ -20,11 +20,8 @@ Inspect it and both `docs/style-references/graphics-reference-urban-01.jpeg` and
 only: omit their interface and debug annotations. Do not substitute a different character identity,
 projection or composition. Archived experiments and unapproved outputs are not style references.
 
-Player generation targets and the runtime SVG in `art/rig/` have separate roles. Preserve the
-creation-reference family in `docs/graphics-creation/player/`; its manifest links each
-creation SVG, runtime SVG and illustrated PNG. Both families provide contact and together poses.
-Use the preserved creation target when
-reproducing its high-fidelity PNG, and keep the original source hashes and authoring order.
+The parents are rendered from models, pushing the stroller and carrying the baby, and no picture of them is generated. The
+drawings the models were made after are preserved in `docs/graphics-creation/player/`.
 
 ## Directions, frames and variants form one family
 
