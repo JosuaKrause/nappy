@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## **It lasts until she is off it, not only until she is out**: the people going round step back into their own lane
 ## the moment the ground is given back, and on a day that starts her on the sidewalk that lane is the one she stands
-## in, so given back as play begins it has somebody walk into her a quarter of a second later, before she can have
+## in, so given back as play begins it has somebody walk into her about half a second later, before she can have
 ## taken a step. While she stands there they go on round her; as she walks off they make way for her as for anybody
 ## who walks (`WalkerStrategy.make_way_for()`). On a day that starts her in the notch above the sidewalk she never
 ## stands on it, and it is given back as play begins: it is the only way to her home, which whatever looks for one
