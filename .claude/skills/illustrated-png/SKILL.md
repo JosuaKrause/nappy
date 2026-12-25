@@ -17,6 +17,8 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   the modelled police car (inbox #2242 in dappled-kestrel), to the modelled robber (inbox #2249 in
   busy-magpie), to the modelled guard (inbox #2239 in velvet-ferret) and to the taxi in the traffic
   (inbox #2334 in pebbly-otter).
+- **Before a thing is modelled, its parts are listed with what each does in the real thing**, and
+  their shapes follow from that ("Rendered from a model").
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
@@ -148,6 +150,12 @@ the game, gets its row there in the same change.
   model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
+- **Before a thing is modelled, its parts are listed with what each does in the real thing** (inbox #2816
+  in grassy-egret): what it holds, moves, closes or balances, and who uses it from which side. Shape,
+  size, place and direction follow from that. A boom's lower beam hangs close over the road and is
+  shorter than the upper one, since it closes the gap and must hit nothing; a sign faces who has to
+  read it. The list stands in the model's record, the sheet that shows the model beside the photo is
+  checked against it, and the finished model is asked whether it would work.
 - **Where there is a large drawing of the thing, the model is made from that**, not from the game's
   small picture pixel by pixel (inbox #2262 in sandy-heron).
 - **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
@@ -215,6 +223,11 @@ that every generated image is correct.
 
 ## Proposed, not asked for
 
+- **That the parts and what each does are written as a list in the model's record, that the sheet
+  beside the photo is checked against that list, and that the finished model is asked whether it would
+  work** ("Rendered from a model") are the orchestrator's way of doing it, open to the player's
+  correction. The player asked that the purposes of the different parts be thought about when
+  modeling (inbox #2816 in grassy-egret).
 - **Which of the two decides where a reference and good sense pull apart** ("Rendered from a model")
   is the filer's reading, open to the player's correction (plush-owl). The player's word is a mix of
   both (inbox #2209 in woolly-raven).

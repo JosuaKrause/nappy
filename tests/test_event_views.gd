@@ -102,10 +102,7 @@ const VEHICLE_SIDE_FACES_WEST := {
 func run(t: TestRunner) -> void:
 	_test_select_view_holds_and_mirrors(t)
 	_test_select_view_zero_heading_holds(t)
-	_test_roadblock_barrier_is_end_on_down_a_column(t)
 	await _test_roadblock_guard_stands_clear_of_the_band(t)
-	await _test_a_spread_covers_the_ground_its_body_closes(t)
-	await _test_a_spread_cap_matches_what_it_obstructs(t)
 	await _test_a_whole_scene_spans_its_obstruction(t)
 	_test_family_dictionaries_are_complete(t)
 	_test_people_views_are_five_distinct_pictures(t)
@@ -189,67 +186,18 @@ func _test_select_view_zero_heading_holds(t: TestRunner) -> void:
 			"an exactly zero heading holds whatever sector was last drawn")
 	instance.free()
 
-## A roadblock stacked down a north-south column draws its own end-on picture rather than the
-## broadside one repeated per segment *(2026-09-25: "the barrier is still the sideway view for
-## each segment in vertical")*. It is picked by the spread's axis.
-func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
-	var broadside := EventPictures.ROADBLOCK_SEGMENT
-	var end_on := EventPictures.ROADBLOCK_SEGMENT_VERTICAL
-	t.check(EventPictures.roadblock_segment_texture(false) == broadside,
-			"a roadblock across a north-south street draws the broadside segment")
-	t.check(EventPictures.roadblock_segment_texture(true) == end_on,
-			"a roadblock stacked down an east-west street draws the end-on segment")
-	var upright := EventPictures.native_size(end_on)
-	t.check(upright.y > upright.x,
-			"the end-on segment is the upright projection (%s)" % upright)
-
 ## The guards stand beside their barrier, never over it *(2026-09-25: "also the guards are on top
-## of the barrier?")*, one on each side (*"have one guard on each side?"*): on both street axes,
-## each one's whole standing picture is outside the whole of the barrier's drawn picture, on his
-## own side of it, facing out from it towards where she would come from. A roadblock drawn on
-## either axis with a recording drawer handed in gives both: the band's segments and end posts on
-## its slices, and the posted guards on its band.
+## of the barrier?")*, one on each side (*"have one guard on each side?"*): the police's and the army's, the open kind and
+## the one that closes its street, on both street axes, his feet clear of the row's own ground. That nothing of a row is
+## drawn over any of them is `tests/test_roadblock_men.gd`'s.
 func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("roadblock")
-	for vertical: bool in [false, true]:
-		var axis := "end-on" if vertical else "broadside"
-		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
-		var band := _drawn_band(instance)
-		t.check(band.size.x > 0.0 and band.size.y > 0.0,
-				"%s, the barrier has a picture to stand clear of (%s)" % [axis, band])
-		var guards: Array[Dictionary] = []
-		for entry in DrawnEvent.drawer_of(instance).shown():
-			if _guard_in(ModelledFigure.Pose.STANDING).has(entry.picture):
-				guards.append(entry)
-		for side: int in [-1, 1]:
-			var on_his_side: Array[Dictionary] = []
-			for entry in guards:
-				var foot := RecordingEventDrawer.foot_about(entry, instance)
-				if signf(foot.x if vertical else foot.y) == signf(side):
-					on_his_side.append(entry)
-			t.check(on_his_side.size() == 1,
-					"%s, side %d: one guard is drawn standing on that side of the band (%d)"
-					% [axis, side, on_his_side.size()])
-			if on_his_side.size() != 1:
-				continue
-			var feet := RecordingEventDrawer.foot_about(on_his_side[0], instance) - ModelledFigure.guard().foot()
-			var stands_as := EventPictures.GUARD_STANDS_POSTED_AS
-			var guard := Rect2(feet - Vector2(stands_as.x * 0.5, stands_as.y), stands_as)
-			t.check(not guard.intersects(band),
-					"%s, side %d: the guard, who fills %s, is clear of the barrier's picture %s"
-					% [axis, side, guard, band])
-			# Facing out from it: the view and the mirror a heading pointing away from the band
-			# picks for him.
-			var heading := EventFootprints.guard_post_heading(vertical, side)
-			var sector := EightDirection.nearest(heading)
-			var guard_picture: String = on_his_side[0].picture
-			var standing := ModelledFigure.Pose.STANDING
-			t.check(heading.dot(feet) > 0.0
-					and guard_picture == ModelledFigure.guard().picture(standing, sector, 0.0)
-					and on_his_side[0].mirrored == ModelledFigure.guard().is_mirrored(standing, sector),
-					"%s, side %d: facing out from it (%s, drawn %s%s)" % [axis, side, heading,
-						guard_picture.get_file(), " mirrored" if on_his_side[0].mirrored else ""])
-		instance.free()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BarrierKit.PAGE)
+	for id: String in ["roadblock", "closing_roadblock"]:
+		for day: int in [BarrierKit.ARMY_FROM_DAY - 1, BarrierKit.ARMY_FROM_DAY]:
+			for vertical: bool in [false, true]:
+				await _each_guard_stands_clear(t, atlas, id, day, vertical)
+	atlas.release(BarrierKit.PAGE)
 	# The one who gives chase is the one on her side, across the band; level with its line, south.
 	t.check(EventFootprints.guard_side_toward(false, Vector2(30.0, -200.0)) == -1
 			and EventFootprints.guard_side_toward(false, Vector2(-30.0, 200.0)) == 1
@@ -259,51 +207,48 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 	t.check(EventFootprints.guard_side_toward(false, Vector2(170.0, 0.0)) == 1,
 			"and level with the band's own line it is the camera-facing south")
 
-## **The barrier's picture covers the ground its body closes, on both axes, and no more.**
-## *(2026-09-25: "only the barrier doesn't actually reach the full width/height is that
-## intentional?")* Along the run, the repeated segments reach from one end of the body to the
-## other — the body's own reach along its spine, `obstructs_within()` — broadside across the picture
-## and end-on up it, where a segment standing on its middle would put the whole column half a
-## segment up the screen from its own ground. Asked of the roadblock, the row that draws a capped band
-## through `_draw_spread()`, drawn with a recording drawer handed in.
-func _test_a_spread_covers_the_ground_its_body_closes(t: TestRunner) -> void:
-	for id: String in ["roadblock"]:
-		var def := Shipped.rows().by_id(id)
-		for vertical: bool in [false, true]:
-			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
-			var picture := EventPictures.roadblock_segment_texture(vertical)
-			var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
-			var span := Rect2()
-			var first := true
-			for entry in DrawnEvent.drawer_of(instance).shown():
-				if entry.picture != picture:
-					continue
-				var rect := RecordingEventDrawer.rect_about(entry, instance)
-				span = rect if first else span.merge(rect)
-				first = false
-			instance.free()
-			var from := span.position.y if vertical else span.position.x
-			var to := span.end.y if vertical else span.end.x
-			t.check(not first and is_equal_approx(from, -def.obstructs_within())
-					and is_equal_approx(to, def.obstructs_within()),
-					"%s: the segments run %.1f..%.1f along the run, the body's own %.0f..%.0f"
-					% [what, from, to, -def.obstructs_within(), def.obstructs_within()])
-
-## The union of every picture a drawn roadblock's band was drawn in, segments and end posts, about
-## the event's origin.
-static func _drawn_band(instance: EventInstance) -> Rect2:
-	var vertical := instance.runs_vertically()
-	var band_pictures := [EventPictures.roadblock_segment_texture(vertical),
-			EventPictures.ROADBLOCK_END]
-	var union := Rect2()
-	var first := true
+func _each_guard_stands_clear(t: TestRunner, atlas: AtlasLibrary, id: String, day: int, vertical: bool) -> void:
+	var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(id), vertical, null, null, DrawnEvent.AT,
+			Vector2.RIGHT, null, null, day)
+	var what := "%s on day %d, %s" % [id, day, "end-on" if vertical else "broadside"]
+	var row_pictures: Array[String] = []
+	for its in BarrierKit.drawn_as(EventDef.Look.ROADBLOCK):
+		row_pictures.append(its.picture())
+	var guards: Array[Dictionary] = []
+	var row: Array[Dictionary] = []
 	for entry in DrawnEvent.drawer_of(instance).shown():
-		if not band_pictures.has(entry.picture):
-			continue
-		var rect := RecordingEventDrawer.rect_about(entry, instance)
-		union = rect if first else union.merge(rect)
-		first = false
-	return union
+		if row_pictures.has(entry.picture):
+			row.append(entry)
+		elif entry.canvas is RoadblockLook.PostedGuard:
+			guards.append(entry)
+	t.check(guards.size() == 2 and not row.is_empty(), "%s: a guard on each side of the row (%d)" % [what, guards.size()])
+	for entry in guards:
+		var feet := (entry.canvas as Node2D).global_position
+		var off := feet - instance.body_position()
+		# Behind a row that lies across the screen its wire stands before his boots; beside one that lies down it, nothing does.
+		if vertical:
+			var under := 0
+			for part in row:
+				under += _opaque_over(atlas, part, part.canvas as Node2D, Rect2(feet - Vector2(7.0, 5.0), Vector2(14.0, 5.0)))
+			t.check(under == 0, "%s: and stands beside it, nothing of the row or its wire where his boots are (%d px)" % [what, under])
+		else:
+			t.check(absf(off.y) > Tuning.TILE_SIZE * 0.5 + 8.0, "%s: and stands beside its ground, not on it" % what)
+	instance.free()
+
+## How many opaque pixels of what `drawn` put on `slice` lie over `box`, in world space.
+static func _opaque_over(atlas: AtlasLibrary, drawn: Dictionary, slice: Node2D, box: Rect2) -> int:
+	var whole: Rect2 = drawn.rect
+	var shown := whole
+	if drawn.kind == &"band":
+		shown = whole.intersection(drawn.band as Rect2)
+	var over := Rect2(shown.position + slice.global_position, shown.size).intersection(box)
+	var image := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(drawn.picture as String))
+	var corner := whole.position + slice.global_position
+	var count := 0
+	for y in range(int(over.position.y - corner.y), int(over.end.y - corner.y)):
+		for x in range(int(over.position.x - corner.x), int(over.end.x - corner.x)):
+			count += 1 if image.get_pixel(x, y).a > 0.5 else 0
+	return count
 
 # ------------------------------------------------------------------- the tables ---
 
@@ -626,11 +571,11 @@ func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> voi
 	t.check(not guard.global_position.is_equal_approx(guard.body_position())
 			and guard.is_standing_for_its_notice(),
 			"the guard on her side has noticed her and stands for his notice")
-	t.check(_is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)), "hand raised")
+	t.check(_is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.ALERT)), "hand raised")
 	var post := guard.global_position
 	_hold(guard, guard_where, her, hot.pursuit().warns_for() - 0.2)
 	t.check(guard.global_position.is_equal_approx(post)
-			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)),
+			and _is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.ALERT)),
 			"at his post, hand raised, through his warning")
 	# Out of his radius he waits at the band's centre again (that both posts are manned and the body
 	# is under him is `tests/test_event_barrier_post.gd`'s).
@@ -640,11 +585,11 @@ func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> voi
 			"out of his radius he waits at the band's centre again")
 	_hold(guard, guard_where, her, STEP)
 	t.check(guard.is_standing_for_its_notice()
-			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)),
+			and _is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.ALERT)),
 			"and back inside it he raises his hand again")
 	_hold(guard, guard_where, her, hot.pursuit().warns_for() + 0.2)
 	t.check(not guard.is_telegraphing()
-			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.RUNNING)),
+			and _is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.RUNNING)),
 			"then, his warning run with her still inside his radius, he runs")
 	guard.free()
 
@@ -1463,17 +1408,14 @@ func _whole_ink_width(page: Image, picture: String) -> float:
 	return float(image.get_used_rect().size.x) / (float(image.get_width())
 			/ EventPictures.native_size(picture).x)
 
-## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
-## asked for no shadow under it — the row's look says whether a shadow goes under its body
-## (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads, and this pins that
-## answer the same way the rest of this file pins one rather than calling a `_draw_*` function
-## directly. `fallen_tree` shares the row's single-body geometry (`docs/EVENTS.md`, "Seal
-## pictures") and keeps the ordinary shadow, so that answer is the only difference between the two.
+## The burst water main tears the ground open and covers none of it, so no patch of shade goes under its body: the row's
+## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. What stands up out of
+## it has the long shadow of its model (`StreetLoopLook`). `fallen_tree` lies on the ground and keeps the patch.
 func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 	t.check(not Shipped.rows().by_id("burst_water_main").look().casts_a_shadow(),
-			"burst_water_main opts out of the body shadow every other seal draws")
+			"no patch of shade goes under the burst water main")
 	t.check(Shipped.rows().by_id("fallen_tree").look().casts_a_shadow(),
-			"fallen_tree, burst_water_main's same-geometry sibling, keeps the ordinary body shadow")
+			"and one goes under the fallen tree, which lies on the ground")
 
 ## **Every drawn vehicle that moves rolls on a wheels picture of its own** (one rendered from a model
 ## is `tests/test_modelled_vehicle.gd`'s), one per view, baked on the
@@ -1708,102 +1650,6 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 	t.check(bare.thought_picture().is_empty(), "an instance with no row has no thought picture")
 	t.check(not bare.has_a_thought(), "and no thought")
 	bare.free()
-
-## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
-## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet
-## it, and the cap is the half that is easy to break: centred at `±half`, a post hangs half its width past each
-## end of the barrier's obstruction. A `roadblock` is drawn broadside and end-on with a recording drawer handed in, and the end posts it
-## stands are read off what it was told to draw: where each post's feet are, against the real
-## asset size and the real `obstructs_within()`, and in which order each slice draws its post and
-## its segment.
-func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("roadblock")
-	var half := maxf(11.0, def.obstructs_within())
-	var cap_size := EventPictures.native_size(EventPictures.ROADBLOCK_END)
-	t.check(cap_size.y > cap_size.x * 2.0,
-			"the post is an upright picture (%s), so its height and width are different questions"
-			% cap_size)
-	for vertical: bool in [false, true]:
-		var axis := "end-on" if vertical else "broadside"
-		var along := Vector2.DOWN if vertical else Vector2.RIGHT
-		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
-		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var segment := EventPictures.roadblock_segment_texture(vertical)
-		# Each slice's draws in its own order, the slices far end first.
-		var slices: Array = []
-		for canvas in drawer.canvases():
-			# The guards posted at it are drawn on nodes of their own, which hold no segment.
-			if not _entry_of(drawer.shown_on(canvas), segment).is_empty():
-				slices.append(drawer.shown_on(canvas))
-		slices.sort_custom(func(a: Array, b: Array) -> bool:
-			return _along_of(a, segment, instance, along) < _along_of(b, segment, instance, along))
-		var posts: Array[float] = []
-		for drawn: Array in slices:
-			for entry: Dictionary in drawn:
-				if entry.picture == EventPictures.ROADBLOCK_END:
-					posts.append(RecordingEventDrawer.foot_about(entry, instance).dot(along))
-		posts.sort()
-		t.check(posts.size() == 2 and is_equal_approx(posts[0] - cap_size.x * 0.5, -half)
-				and is_equal_approx(posts[1] + cap_size.x * 0.5, half),
-				"%s, each post's outer edge (%s, %.1f wide) lands on the %.1fpx obstruction, not past it"
-				% [axis, posts, cap_size.x, half])
-		t.check(posts.size() == 2 and not is_equal_approx(posts[1], half),
-				"%s, and it is not simply centred at ±half (%s)" % [axis, posts])
-		var first: Array = slices[0]
-		var last: Array = slices[slices.size() - 1]
-		var before := _posts_drawn(first, segment, true, instance)
-		var after := _posts_drawn(last, segment, false, instance)
-		if vertical:
-			# End-on, the extent along the run is the post's picture height; what it covers of the
-			# run is still its width. The near post's feet stand within that width of the barrier's
-			# near end — inside the last segment's own slice of ground, which ends at the end of the
-			# body — rather than half a post's height in toward the middle.
-			var last_segment := _entry_of(last, segment)
-			var last_slice_starts := RecordingEventDrawer.rect_about(last_segment, instance) \
-					.position.y if not last_segment.is_empty() else INF
-			var near := posts[posts.size() - 1] if not posts.is_empty() else 0.0
-			t.check(half - near <= cap_size.x and near > last_slice_starts,
-					"end-on, the near post stands at the barrier's end (%.1f of %.1f), inside the last"
-					% [near, half] + " segment's slice (from %.1f)" % last_slice_starts)
-			# A post sorts with its end slice, so draw order within the slice is its only depth.
-			# The side drawn behind the board has to be the far end, up the screen, and the near
-			# end is the only one drawn over it.
-			t.check(before.size() == 1 and before[0].dot(along) < 0.0 and after.size() == 1
-					and after[0].dot(along) > 0.0,
-					"end-on, the far post is drawn behind the board (%s) and only the near one over it (%s)"
-					% [before, after])
-		else:
-			t.check(before.is_empty() and after.size() == 2,
-					"broadside, both posts are drawn over the board (before %s, after %s)"
-					% [before, after])
-		instance.free()
-
-## Where along the run the slice that drew `drawn` stands: its segment's feet.
-static func _along_of(drawn: Array, segment: String, instance: EventInstance,
-		along: Vector2) -> float:
-	var entry := _entry_of(drawn, segment)
-	return RecordingEventDrawer.foot_about(entry, instance).dot(along) if not entry.is_empty() \
-			else INF
-
-## The first of `drawn` showing `picture`, or an empty dictionary.
-static func _entry_of(drawn: Array, picture: String) -> Dictionary:
-	for entry: Dictionary in drawn:
-		if entry.picture == picture:
-			return entry
-	return {}
-
-## The feet, about the event's origin, of the end posts a slice drew before its segment (`behind`)
-## or after it.
-static func _posts_drawn(drawn: Array, segment: String, behind: bool,
-		instance: EventInstance) -> Array[Vector2]:
-	var feet: Array[Vector2] = []
-	var segment_seen := false
-	for entry: Dictionary in drawn:
-		if entry.picture == segment:
-			segment_seen = true
-		elif entry.picture == EventPictures.ROADBLOCK_END and segment_seen != behind:
-			feet.append(RecordingEventDrawer.foot_about(entry, instance))
-	return feet
 
 ## **A whole-scene hard seal spans its obstruction at the ground point.** A `fallen_tree` drawn
 ## on either axis with a recording drawer handed in: every slice cuts its band out of the one

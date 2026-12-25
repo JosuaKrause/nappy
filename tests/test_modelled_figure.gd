@@ -76,7 +76,7 @@ func _men() -> Array[Man]:
 			ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.HOLDING]
 	return [
 		Man.new("policeman", ModelledFigure.policeman(), [ModelledFigure.Pose.WALKING,
-				ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.HOLDING], stands, []),
+				ModelledFigure.Pose.JOGGING, ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.HOLDING], stands, []),
 		Man.new("robber", ModelledFigure.robber(), [ModelledFigure.Pose.CREEPING,
 				ModelledFigure.Pose.WALKING, ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.FLEEING], stands,
 				[ModelledFigure.Pose.STANDING, ModelledFigure.Pose.ALERT, ModelledFigure.Pose.LUNGING,

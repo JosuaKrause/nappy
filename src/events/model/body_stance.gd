@@ -54,6 +54,9 @@ var _row_ground: GroundShape
 ## (`backs_in_over()`), round its middle as the origin; no area for every other body.
 var _backs_in_over := Rect2()
 
+## Whether it stands on a street with no road (`WorldMap.street_kind_at()`): false for a stance made with no map.
+var _is_paved := false
+
 ## Not asked for directly: `of()` and `of_plan()` are how a stance is made.
 func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
 		facing: Vector2, tile_grid: TileGrid = null, street_lattice: StreetLattice = null) -> void:
@@ -81,8 +84,11 @@ func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
 ## yet built, so a body moved after dawn stands where the record says it does.
 static func of(map: WorldMap, row: EventDef, at: Vector2, facing: Vector2) -> BodyStance:
 	var center := _stood_at(map, row, at)
-	return BodyStance.new(row, center, lies_vertically_at(map, center),
+	var stance := BodyStance.new(row, center, lies_vertically_at(map, center),
 			_stands_side_on(row.body(), map, center, facing), facing, map.grid(), map.lattice())
+	if row.body().loops_as() != &"":
+		stance._is_paved = map.street_kind_at(stance.runs_up(), map.world_to_tile(center)) == GameEnums.StreetKind.PEDESTRIAN
+	return stance
 
 ## **How a body of `row` built at `at` stands, as far as the lattice says without a map**: the stance `of()` gives it on
 ## a sidewalk beside a road, where every parked vehicle stands. What a plan, holding no map, reads the ground of its body
@@ -211,6 +217,25 @@ func filling_picture() -> SidewalkFilling.Picture:
 	if _row.body().fills_as() == &"":
 		return null
 	return SidewalkFilling.of(_row.body().fills_as()).at(sidewalk_place(), _facing)
+
+## The pictures of what shuts its whole street there; null for every other body.
+func street_loop() -> StreetLoop.Loop:
+	if _row.body().loops_as() == &"":
+		return null
+	return StreetLoop.of(_row.body().loops_as()).on_a_street(runs_up(), _is_paved)
+
+## **The ground it is seen to stand on**: the ground it covers, and for what shuts its whole street the cones on the
+## sidewalks beside it too (`StreetLoop.reaches_past()`).
+func ground_it_is_seen_on() -> ShutGround:
+	if _row.body().loops_as() == &"":
+		return ground_it_covers()
+	var along := Vector2.DOWN if runs_up() else Vector2.RIGHT
+	var past := along * StreetLoop.of(_row.body().loops_as()).reaches_past()
+	return ShutGround.rect(footprint().grow_individual(past.x, past.y, past.x, past.y))
+
+## Whether the ground of what stands on it lies along a street running up the screen (`BodySpec.shape_on()`).
+func runs_up() -> bool:
+	return not _side_on
 
 ## **The rectangle a parked vehicle, or what fills its sidewalk, keeps her off**, the strip hidden behind it included; no area for any other body.
 func parked_ground() -> Rect2:

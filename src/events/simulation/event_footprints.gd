@@ -9,10 +9,6 @@ extends RefCounted
 ## Everything here reads the row's data and `EventPictures`' measurements; nothing reads a look or an
 ## instance's drawing, so siting and drawing agree because both read this one class.
 
-## The gap between a posted roadblock guard's picture and the barrier's, so the two never touch —
-## see `guard_post_offset()`.
-const _GUARD_POST_CLEARANCE := 2.0
-
 ## The box a row's own picture fills standing on its feet at the origin — `drawn_box_of()` before an
 ## instance exists, and without the run a spread covers, which only an instance's own street decides.
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
@@ -77,6 +73,9 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 ## covers on its street and its roof over that, so on a street running up it is as narrow as the vehicle is wide and
 ## reaches from its near end to the roof of its far one. Its canvas's margins, its mirrors among them, are a few px more.
 static func parked_box_of(stance: BodyStance) -> Rect2:
+	var loop := stance.street_loop()
+	if loop != null:
+		return Rect2(-loop.middle(), EventPictures.native_size(loop.picture(0)))
 	var high := 0.0
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
@@ -151,6 +150,10 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	if round_its_feet.has_area():
 		box = round_its_feet if not any else box.merge(round_its_feet)
 		any = true
+	for kit in BarrierKit.drawn_as(row.picture()):
+		var its := Rect2(-kit.middle(), EventPictures.native_size(kit.picture()))
+		box = its if not any else box.merge(its)
+		any = true
 	for picture in _pictures_of(row):
 		var size := EventPictures.native_size(picture)
 		if size.x <= 0.0 or size.y <= 0.0:
@@ -201,6 +204,8 @@ static func _moved(box: Rect2, by: Vector2) -> Rect2:
 
 ## Every picture `row` can be drawn in: its look's family, or for a vehicle that stands those of the vehicles it may be.
 static func _pictures_of(row: EventDef) -> Array[String]:
+	if not BarrierKit.drawn_as(row.picture()).is_empty():
+		return []
 	if row.body().vehicles().is_empty():
 		return EventPictures.family_sources(row.picture())
 	var found: Array[String] = []
@@ -254,28 +259,23 @@ static func guard_side_toward(vertical: bool, toward: Vector2) -> int:
 	var across := toward.x if vertical else toward.y
 	return -1 if across < 0.0 else 1
 
+## How far from the middle of its row a roadblock's man stands: to either side of one that lies down the screen, in the
+## place the army's wire on the ground leaves for him, and above and below one that lies across it, where he is
+## `EventPictures.GUARD_STANDS_POSTED_AS` tall and his head stays clear of the barriers' foot.
+##
+## **They decide how late she may still turn and run**: the further out he stands, the nearer he is to her as he sets off.
+const GUARD_POST_BESIDE := 23.0
+const GUARD_POST_BEHIND := 32.0
+const GUARD_POST_BEFORE := EventPictures.GUARD_STANDS_POSTED_AS.y + 2.0
+
 ## **Where a posted roadblock guard's feet stand relative to the band's centre: beside it, never
-## over it** (PLAYTEST-135 2). The whole of him, as big as he is taken to stand there
-## (`EventPictures.GUARD_STANDS_POSTED_AS`), is kept clear of the whole of the barrier's picture,
-## `_GUARD_POST_CLEARANCE` apart, on `side`:
-##
-## - **End-on** (`vertical`), the column is as wide as `roadblock_segment_vertical.svg`, so he stands
-##   level with the band's centre, half the column's width and half his own out to the east or west.
-## - **Broadside**, the barrier stands as tall as `roadblock_segment.svg` on the band's line, so to
-##   the north his feet stand that far behind it and to the south his own height in front of it —
-##   his head clear of the barrier's foot rather than over it.
-##
-## The barrier is measured off its picture, so a redrawn one moves the post with it.
+## over it** (PLAYTEST-135 2), on `side`: level with its middle to the east or west where the row lies down
+## the screen (`vertical`), and behind or before its middle where it lies across. The signs stand further along the row. The
+## same for the police's and the army's.
 static func guard_post_offset(vertical: bool, side: int) -> Vector2:
-	var guard := EventPictures.GUARD_STANDS_POSTED_AS
 	if vertical:
-		var column := EventPictures.native_size(EventPictures.ROADBLOCK_SEGMENT_VERTICAL)
-		return Vector2(signf(side) * (column.x * 0.5 + guard.x * 0.5 + _GUARD_POST_CLEARANCE), 0.0)
-	if side < 0:
-		return Vector2(0.0,
-				-(EventPictures.native_size(EventPictures.ROADBLOCK_SEGMENT).y
-				+ _GUARD_POST_CLEARANCE))
-	return Vector2(0.0, guard.y + _GUARD_POST_CLEARANCE)
+		return Vector2(signf(side) * GUARD_POST_BESIDE, 0.0)
+	return Vector2(0.0, GUARD_POST_BEFORE if side > 0 else -GUARD_POST_BEHIND)
 
 ## Which way a posted guard faces: straight out from the barrier on his own side, towards where she
 ## would come from — so the turn to face her the frame the near one notices her is still a turn.
@@ -325,13 +325,26 @@ static func hut_doorway(map: WorldMap, at: Vector2) -> Vector2i:
 		return -inward
 	return Vector2i.DOWN
 
-## **Where a checkpoint hut's guard stands, from the hut's own place**, for a hut whose doorway is
-## `doorway` (`hut_doorway()`): posted beside it on the pavement rather than in the doorway, offset
-## along one axis by the doorway's turn so the two never overlap whichever of the four the doorway
-## is. Where `CheckpointLook` draws him and where his raised hand stands
-## (`EventInstance.its_guards_feet()`).
-static func hut_guard_beside(doorway: Vector2i) -> Vector2:
-	return Vector2(0.0, HUT_GUARD_BESIDE) if doorway.x == 0 else Vector2(HUT_GUARD_BESIDE, 0.0)
+## The sidewalk a hut with `doorway` stands on (`hut_doorway()`), which says which of the kit's booths it is
+## (`BarrierKit.booth()`).
+static func hut_place(doorway: Vector2i) -> SidewalkFilling.Place:
+	match doorway:
+		Vector2i.UP:
+			return SidewalkFilling.Place.LOWER
+		Vector2i.RIGHT:
+			return SidewalkFilling.Place.LEFT
+		Vector2i.LEFT:
+			return SidewalkFilling.Place.RIGHT
+	return SidewalkFilling.Place.UPPER
 
-## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px.
+## **Where a checkpoint hut's guard stands, from the hut's own place**, for a hut whose doorway is `doorway`
+## (`hut_doorway()`): on the boards laid for him, before its front on a street running up and beside it on one running
+## across, where the boom's cabinet stands before the upper one's front. Where `CheckpointLook` draws him and where his
+## raised hand stands (`EventInstance.its_guards_feet()`).
+static func hut_guard_beside(doorway: Vector2i) -> Vector2:
+	return Vector2(HUT_GUARD_BESIDE, 0.0) if doorway.x == 0 else Vector2(0.0, HUT_GUARD_BEFORE)
+
+## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px: beside it, and before its front, near
+## enough to it that whoever walks past on the sidewalk of the crossing street walks in front of him.
 const HUT_GUARD_BESIDE := 22.0
+const HUT_GUARD_BEFORE := 15.0

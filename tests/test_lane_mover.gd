@@ -22,10 +22,12 @@ const RECYCLES := 40
 const RECYCLES_AMONG_BODIES := 600
 ## How many times the one car is recycled.
 const CAR_RECYCLES := 200
+const STEP := 1.0 / 30.0
 
 func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t)
 	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
+	_test_a_walker_goes_round_a_body_put_down_in_the_next_tile(t)
 	_test_a_recycled_car_records_the_box_it_holds(t)
 	_test_a_seated_walker_stands_on_its_stretch_out_of_view_and_off_the_bodies(t)
 	_test_a_walker_a_faster_box_leaves_stands_where_it_is(t)
@@ -122,6 +124,41 @@ func _test_a_recycled_car_records_the_box_it_holds(t: TestRunner) -> void:
 			"each of them records the box the car holds for the next placement (%d of %d did not)"
 			% [unrecorded, in_a_box])
 	car.free()
+
+## **A walker who has already looked ahead goes round a body put down in the next tile**, on the lane beside it, as
+## one goes who meets it standing: he looks once a tile, and the guard that keeps him out of the body lets him come
+## to no other. The body lies across his own lane alone, and he is asked from every place along a tile.
+func _test_a_walker_goes_round_a_body_put_down_in_the_next_tile(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var corridor := field.corridor_range(true).x + 1
+	# Between two junctions, a tile and more clear of either.
+	var across := map.lattice().across()
+	var row := across.index_at_px(field.centre_point().y) + 1
+	var block := Vector2(across.end_px(row) + 80.0, across.start_px(row + 1) - 80.0)
+	var met := 0
+	var held := 0
+	for walker_seed in 24:
+		var walker := CrowdAgent.new()
+		walker.setup(CrowdAgent.Kind.WALKER, map, field, walker_seed, 0.0)
+		if not walker.seat_on(true, corridor, block):
+			walker.free()
+			continue
+		walker.step(STEP)
+		var ahead := map.world_to_tile(walker.position) + Vector2i(walker.heading())
+		met += 1
+		map.obstruct_tiles(1, [ahead] as Array[Vector2i])
+		var way := walker.heading()
+		for _tick in 120:
+			walker.step(STEP)
+		held += int((walker.position - map.tile_to_world(ahead)).dot(way) <= 0.0)
+		map.release_obstruction(1)
+		walker.free()
+	t.check(met >= 8 and held == 0,
+			"everybody with a body put down in the next tile has gone round it four seconds later (%d of %d not)"
+			% [held, met])
 
 ## **A walker seated on a stretch of street stands on it, where nobody can see it and off every body**, and
 ## one whose stretch holds no such spot stands where it stood (`LaneMover.seat_on()`).

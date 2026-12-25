@@ -245,7 +245,7 @@ func _test_the_caret_strength_is_in_the_key(t: TestRunner) -> void:
 
 # ---------------------------------------------------------- the idle animations ---
 
-## The crash's smoke, the burst main's fountain, the busker's strum, a café sitter's lean, a poster
+## The crash's smoke, the busker's strum, a café sitter's lean, a poster
 ## crew's brush and the basement vent's steam alternate two frames off `idle_is_stepping()` while
 ## standing perfectly still: none of them moves an inch or covers any ground, so a distance-driven
 ## key would have silenced every one. The cloud-only steam moves its owner's key; the others keep
@@ -253,7 +253,6 @@ func _test_the_caret_strength_is_in_the_key(t: TestRunner) -> void:
 func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 	var periods := {
 		"car_accident": EventPictures.CAR_ACCIDENT_SMOKE_PERIOD,
-		"burst_water_main": EventPictures.BURST_MAIN_SPLASH_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 		"poster_crew": EventPictures.POSTER_CREW_PASTE_PERIOD,
 		"basement_steam": EventPictures.STEAM_BILLOW_PERIOD,
@@ -289,9 +288,6 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 		t.check(a != b, "the crash has its own second frame (vertical %s)" % vertical)
 		t.check(EventPictures.wide_scene_shadow(b) == EventPictures.wide_scene_shadow(a),
 				"and it draws the first frame's shadow (vertical %s)" % vertical)
-		t.check(EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN, vertical, true)
-				!= EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN, vertical),
-				"the burst main has its own second frame (vertical %s)" % vertical)
 
 # ------------------------------------------------------- what turns without moving ---
 

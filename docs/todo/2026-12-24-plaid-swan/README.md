@@ -2,7 +2,7 @@ priority: now
 
 # plaid-swan — The burst water main modelled anew: a broken pipe in a washed-out hole · filed 2026-12-24
 
-**The player's words** (the playtest files are `docs/playtests/2026-12-24-brisk-alpaca.md`, and for the older words that hold for the new model `docs/playtests/PLAYTEST-66.md`, `docs/playtests/PLAYTEST-128.md`, `docs/playtests/2026-09-26-sunny-lynx.md` and `docs/playtests/2026-12-24-spry-hedgehog.md`), direct quotes, in the order said:
+**The player's words** (the playtest files are `docs/playtests/2026-12-24-brisk-alpaca.md`, and for the older words that hold for the new model `docs/playtests/PLAYTEST-66.md`, `docs/playtests/PLAYTEST-128.md`, `docs/playtests/2026-09-26-sunny-lynx.md` and `docs/playtests/2026-12-24-spry-hedgehog.md`; what they said of the first still picture of the new model is in the item, from `docs/playtests/2026-12-24-grassy-pelican.md`), direct quotes, in the order said:
 
 - "don't draw a shadow for water main breaks." (PLAYTEST-66).
 - "splashing water (from the main break) or puffs of smoke (from the car crash) or steam (from the escape) should have (at least) a two frame animation to convey what they are better" (PLAYTEST-128 12).

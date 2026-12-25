@@ -1,6 +1,6 @@
 # The man who shouts is an old man who rants
 
-For the queue entry curly-walrus. The player on the man in the game before (inbox #2809): "I like the old take with a hooded bearded gray haired old man
+For the queue entry curly-walrus. The player on the man in the game before (inbox #2809 in grassy-pelican): "I like the old take with a hooded bearded gray haired old man
 ranting about. right now they look young but with gray hair and flailing their arms around instead of ranting".
 
 **Claim.** An old man by his shape, after the old drawing: tall and thin, a hood up, a short gray beard, one long worn coat in one dark brown. He rants

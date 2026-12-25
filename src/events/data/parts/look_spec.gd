@@ -31,7 +31,7 @@ var _picture := EventDef.Look.NONE
 var _warning_picture := WarningPicture.GUARD_ALERT
 
 ## Whether a shadow is put down under its body. `true` for most rows; each that writes
-## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
+## `casting_no_shadow()` says why beside it: `burst_water_main` is ground torn open,
 ## `burning_building` and `burnt_shell` are drawn on the building they stand against, the
 ## `squirrels` are a flock whose animals each put down a shadow of their own, the
 ## `schoolchildren` are a pack whose children each put down one, and the `repair_van`'s contact

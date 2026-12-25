@@ -93,8 +93,8 @@ const WALK_CYCLE := 38.0
 ## sprint was picked at. *(inbox #2239 in velvet-ferret, the player: "Spring looks better", "*sprint".)* The pictures'
 ## foot keeps its spot over 86.7 px, so it slides forward by a quarter of the way while it is down.
 const SPRINT_CYCLE := 2.0 * Tuning.PURSUER_SPEED / 3.0
-## The same of the jog a roadblock's guard leaves at: 2.1 steps a second at that pace, and the foot keeps its spot over
-## 121.3 px.
+## The same of the jog a roadblock's man leaves at, policeman or guard: 2.1 steps a second at that pace, and the
+## foot keeps its spot over 121.3 px.
 const JOG_CYCLE := Tuning.PURSUER_SPEED / 1.07
 
 ## The ground one walk of the old man who shouts covers, in px: shorter steps than the crowd's, one walk a second at his
@@ -272,11 +272,14 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 ## **The policeman on foot** (`art/illustrated/policeman/`). His pictures are 44x50 with the ground at
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`).
+##
+## At a jog he leaves a roadblock, as the guard who stands there later does.
 static func policeman() -> ModelledFigure:
 	return ModelledFigure.new("policeman", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
 		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
+		Pose.JOGGING: Gait.run(JOG_CYCLE),
 	})
 
 ## **The robber** (`art/illustrated/robber/`). His pictures are 46x50 with the ground at (23, 43) and his
