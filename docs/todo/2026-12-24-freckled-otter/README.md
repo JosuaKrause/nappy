@@ -10,6 +10,8 @@ priority: later
 
 **It waits on that footage.** Nothing of what changes is designed or guessed before it. B goes into the game by step 4 of the entry curly-walrus (everything in the game gets a model), which this pass comes after.
 
+**Before it.** The entry plaid-swan (the burst water main modelled anew) models the main anew after a broken pipe they have since described (inbox #2800 in brisk-alpaca), in place of B's look; this pass looks at that model beside the footage.
+
 **The band `later`** is the orchestrating session's, open to the player's overturn.
 
 **Items.**

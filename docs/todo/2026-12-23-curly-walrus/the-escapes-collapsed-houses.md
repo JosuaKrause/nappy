@@ -9,5 +9,6 @@
 ## What the player said of it
 
 - 2026-12-24, of the fallen house front in the city: "why would there be bricks on the roof?" (inbox #2763 in spry-hedgehog). It holds here: what lies on or before a house has to have a reason. Look at it before the model goes in.
+- 2026-12-24: "The collapsed house looks good" (inbox #2800 in brisk-alpaca). The model is approved.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.
