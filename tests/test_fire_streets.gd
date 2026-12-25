@@ -99,14 +99,14 @@ func _test_three_streets_hold_the_engines_road_wherever_she_sees_the_fire(t: Tes
 	var x := up.end_of(ROW)
 	while x < up.start_of(ROW + FireStreets.IN_A_ROW):
 		var front := map.tile_to_world(Vector2i(x, map.lattice().across().start_of(ROW)))
-		x += 3
+		x += 1
 		if map.pavement_inward(map.world_to_tile(front)) == Vector2i.ZERO:
 			continue
 		var stop := roads.stops_for(front, 0.0)[0]
 		var to_the_east := stop.at(Vector2.RIGHT)
 		var to_the_west := stop.at(Vector2.LEFT)
-		for step in range(-20, 21):
-			var her := front + Vector2(step * 16.0, 0.0)
+		for step in range(-40, 41):
+			var her := front + Vector2(step * 8.0, 0.0)
 			var view := VisibleView.around(her + Stroller.lead_for(Vector2(signf(step + 0.5), 0.0)), null)
 			if not view.sees(front):
 				continue
@@ -116,4 +116,4 @@ func _test_three_streets_hold_the_engines_road_wherever_she_sees_the_fire(t: Tes
 					and PendingWarning.on_its_route(null, engine, her, RoadToAStop.straight(to_the_west, Vector2.RIGHT,
 					to_the_west.x - west), view, runs_on) == Vector2.INF:
 				without += " %.0f from %.0f" % [front.x - west, her.x - front.x]
-	t.check(asked > 500 and without == "", "the engine comes straight along the street (%d asked, none:%s)" % [asked, without])
+	t.check(asked > 1000 and without == "", "the engine comes straight along the street (%d asked, none:%s)" % [asked, without])
