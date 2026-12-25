@@ -9,6 +9,7 @@ func run(t: TestRunner) -> void:
 	_test_every_picture_is_on_its_page_and_holds_its_own_middle(t)
 	_test_it_is_as_wide_as_whatever_sidewalk_it_stands_on(t)
 	_test_it_reaches_as_far_along_its_street_as_it_is_drawn_and_no_further(t)
+	_test_a_dumpster_moved_to_a_window_is_clear_of_the_corner(t)
 	_test_a_scaffold_has_no_picture_for_the_sidewalk_that_shows_no_front(t)
 	_test_only_the_stall_has_a_front_and_shows_it_the_way_it_faces(t)
 	_test_the_dumpster_has_its_chute_only_turned_to_a_house(t)
@@ -78,6 +79,16 @@ func _solid_box(path: String) -> Rect2i:
 				low = low.min(Vector2i(x, y))
 				high = high.max(Vector2i(x + 1, y + 1))
 	return Rect2i(low, high - low)
+
+## **A dumpster moved to a window keeps to its house by its ground alone**: the seals keep the ground of a moved body her
+## radius from both junction boxes (`SealPlanner`), and across a street, the one way a chute hangs, the dumpster is drawn
+## no further past its middle than that, so the move asks no corner of its own.
+func _test_a_dumpster_moved_to_a_window_is_clear_of_the_corner(t: TestRunner) -> void:
+	var filling := SidewalkFilling.of(&"dumpster")
+	var reach := filling.reach_along_its_street(false)
+	var kept := filling.half_extents(false, 80.0).x + Tuning.PLAYER_BODY_RADIUS
+	t.check(maxf(reach.x, reach.y) <= kept, "the dumpster reaches %.0fpx across, within the %.0fpx its ground is kept"
+			% [maxf(reach.x, reach.y), kept])
 
 func _test_a_scaffold_has_no_picture_for_the_sidewalk_that_shows_no_front(t: TestRunner) -> void:
 	var scaffolding := SidewalkFilling.of(&"scaffolding")

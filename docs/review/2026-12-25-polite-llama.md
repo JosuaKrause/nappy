@@ -10,6 +10,11 @@ the house's line on the ground, so a strip of bare sidewalk shows between it and
 pictures of the two places you sent are in
 `docs/evidence/polite-llama-tables-at-the-corner-2026-12-25/`.
 
+**The market stall still stands past the corner**, nearly every second one (216 of 464 single ones in
+a count over 16 cities), by up to 37px on a street running across, and a few more of those that shut
+a street are stalls past a corner than before. It stays so until the stall is redone at the curb (the
+entry sunny-koala).
+
 **The question a run answers.** Is the strip below a crossing what you meant by flush, and is it
 right that the dug-up sidewalk, the dumpster and the scaffolding now keep to the corner too?
 
@@ -17,5 +22,5 @@ right that the dug-up sidewalk, the dumpster and the scaffolding now keep to the
 rather than the roof's drawn edge (with these tiles both refuse the same places for the tables, so
 the looser line would change nothing unless the planter were drawn lower or the tables moved by
 less than a tile); the dug-up sidewalk, the dumpster and the scaffolding held to the same rule, though
-on a few days this leaves more than one in ten fewer of one of them; the market stall left as it is,
-for its new place.
+on a few days this leaves more than one in ten fewer of one of them; the market stall left past the
+corner until it is redone.

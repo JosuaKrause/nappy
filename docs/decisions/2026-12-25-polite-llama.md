@@ -24,7 +24,8 @@ The item's section, whole, with how each sentence is met.
 ## What is built
 
 - **`SidewalkFilling` keeps how far each filling is drawn** past the middle of its ground (`drawn_to()`: to either side on a street running across; up and down the screen on one running up), from the solid pixels of its pictures, and which fillings keep to their house (`keeping_to_its_house()`: all but the market stall). `reach_along_its_street()` is the further of the drawing and the ground, toward each end. `test_sidewalk_filling.gd` reads the pictures and holds the numbers to them.
-- **The rule** is `RowGround.ends_at_its_corners()`: from the body's middle to the junction box there is at least its reach that way. `RowGround` asks it of a tile, and `SealPlanner._has_no_room_for()` of a seal's body where it is sited, so a seal steps along its street to a site that keeps to the corner, and a mouth of the tutorial's route takes its body further in.
+- **The rule** is `RowGround.ends_at_its_corners()`: from the body's middle to the junction box there is at least its reach that way. `RowGround` asks it of a tile, and `SealPlanner` of a place before it builds a body there: along a street (`_would_pass_a_corner()`), so a seal steps to a site that keeps to the corner, and at a mouth of the tutorial's route (`_body_in_a_mouth()`), which takes its body further in. A dumpster moved to a window asks nothing of its own: the seals keep a moved body's ground her radius from both junction boxes, which is more than the dumpster draws past its ground, and `test_sidewalk_filling.gd` holds that.
+- **One corner rule for each thing**: the parked vehicles' rule (`RowGround._keeps_the_corner_open()`, she can still pass on the crossing sidewalk) is not asked of what keeps to its house. It refuses such a thing only where its ground reaches past the box by more than the crossing sidewalk less her 28px, and a sidewalk is at least 64px, so the flush rule refuses every one of those places already.
 
 ## The choices
 
@@ -47,10 +48,12 @@ Open to the player's overturn.
 | restaurant, single (3758) | 447 | 477 (226 on the ground) | 277 | ground 31, drawn 49 |
 | restaurant, seal (6894) | 21 | 0 | 0 | ground 31 |
 | dug-up, single (815) | 135 | 79 | 107 | ground 36, drawn 61 |
-| dug-up, seal (6550) | 22 | 74 (drawing only) | 4 | ground 21 |
+| dug-up, seal (6550) | 22 | 74 (drawing only, but for a few with 4px of ground) | 4 | ground 21 |
 | dumpster, seal (4598) | 8 | 37 (drawing only) | 0 | ground 29 |
 | scaffolding, seal (2565) | 2 | 95 (drawing only) | 0 | drawn 86 |
-| market stall, single (1864), unchanged | 590 | 187 | 85 | drawn 46 |
+| market stall, single (1864), not held to the rule | 590 | 187 | 85 | drawn 46 |
+
+**The market stall still passes the corner**, nearly every second single one (872 of 1867 on the branch). The seals' stalls pass it at a few more places than on main, since a picture with no site that keeps to the corner gives its street to another, often the market pair: the review counted 30 past a corner on main and 39 on the branch, the furthest 37px (16 cities by days 1, 5, 9 and 13, and 8 cities of day 2). So at a few places a restaurant or a dug-up sidewalk that passed the corner is now a stall that passes it. The entry sunny-koala, the stall's new place, holds the rule as part of what it builds.
 
 **How many the days hold**, main and branch, and the days that lose more than one in ten of the kind:
 
@@ -62,6 +65,10 @@ Open to the player's overturn.
 | scaffolding | 2565 | 2557 | 8 | 2 (worst 5 to 4) |
 | market stall (not held to the rule) | 10453 | 10525 | 0 | 0 |
 | everything the days hold | 110693 | 110582 | 80 | 0 |
+
+**The loss is not spread evenly**, which the whole count hides, since most of each kind stand in seals, whose number does not change. By the review's count (16 cities), day 1 loses 29 of 345 single restaurants and days 5, 9 and 13 together 3 of 562; of the single dug-up sidewalks 15 of 156 are lost. No city loses more than 6 restaurants on day 1.
+
+**The cost of the seals' plan.** Asked of a body once it was built, the rule made day 1's seal plan slower (587ms beside main's 544ms, the mean of 8 cities). Asked of the place before a body is built, it is no dearer than main (522ms beside 591ms, the same 8 cities; day 9, 354ms beside 389ms), on a loaded PC, where the spread between two runs is as large as the difference.
 
 The sealed streets are the same number on every one of the 280 city-days (35056 in all), and so are the seals' bodies (69128): where a filling's picture has no site that keeps to the corner, the seal takes another picture, the market pair among them.
 

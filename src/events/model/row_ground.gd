@@ -159,9 +159,9 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ##
 ## **What fills its sidewalk and keeps to its house is refused a tile from which it would pass the corner**
 ## (`ends_at_its_corners()`), on its ground or as it is drawn: the restaurant's tables and the dug-up sidewalk among them.
-## **And what shuts its sidewalk is refused one from which it would shut the crossing street's too**
-## (`_keeps_the_corner_open()`): a parked vehicle, and the market stall where the sidewalks are narrow. Kept under a
-## question of its own for the same reason as the next.
+## **And what shuts its sidewalk without keeping to a house is refused one from which it would shut the crossing
+## street's too** (`_keeps_the_corner_open()`): a parked vehicle, and the market stall where the sidewalks are narrow. Kept
+## under a question of its own for the same reason as the next.
 ##
 ## **Anything `EventDef.takes_no_corner()` is refused a corner**, kept under a question of its own so the
 ## scan stays shared with every row that has no orientation to get wrong on one: a tile whose two
@@ -401,8 +401,11 @@ static func ends_at_its_corners(map: CityMap, body: BodySpec, at: Vector2) -> bo
 
 ## Whether what shuts its sidewalk, parked along it (`EventDef.Pavement.PARKED`) or solid on its own ground
 ## (`BodySpec.stands_on_its_ground()`), is so long that it shuts the crossing street's too from the tile beside a
-## junction: what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask.
+## junction: what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask. What keeps to its house is
+## not asked: it passes no corner at all (`ends_at_its_corners()`), which leaves her all of the crossing sidewalk.
 func _can_reach_a_corner(def: EventDef) -> bool:
+	if def.body().keeps_to_its_house():
+		return false
 	if def.sidewalk_lane() != EventDef.Pavement.PARKED and not def.body().stands_on_its_ground():
 		return false
 	return def.body().half_along_its_street(false) \
