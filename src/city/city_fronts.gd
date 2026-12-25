@@ -144,15 +144,13 @@ func present_block(block: Vector2i, state: CityState) -> void:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 
-## Boards the neighbor's window for the rest of the run: the third-floor window — floor index
-## 3, ground floor is floor 0 — nearest above her own door (her building draws a window in every bay
+## Boards the neighbor's window for the rest of the run: the top floor's window
+## (`Building.neighbor_window_floor()`) nearest above her own door (her building draws a window in every bay
 ## of an upper floor, so the bay nearest her door), on the one home-block `Building` the
-## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
-## this height, down the hall from her own door. It stands above the top of the screen at the
-## normal camera on her doorstep, facing away down the street — turning to face the building
-## brings it into frame (PLAYTEST-134, statement 4 revisited). Idempotent, so
+## door notch actually stands in front of (`_home_door_building()`). Her own floor, the one the escape
+## begins on, down the hall from her own door. Idempotent, so
 ## `ResistanceHappenings.start_day()` calling it every day from day 11 on costs nothing once it is
-## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`), so the third is always there.
+## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`).
 func board_neighbor_window() -> void:
 	var building := _home_door_building()
 	if not building or building.neighbor_window_bay() >= 0:
@@ -169,7 +167,7 @@ func board_neighbor_window() -> void:
 			best_bay = bay
 	building.board_neighbor_window_at(best_bay)
 	_trace.note("contact",
-			"the neighbor's window is boarded at column %d, row %d (the third floor)"
+			"the neighbor's window is boarded at column %d, row %d (the top floor)"
 			% [best_bay, building.neighbor_window_floor()])
 
 ## The one `Building` the door stands in front of, her own, as the city told it
