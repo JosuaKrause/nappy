@@ -85,11 +85,6 @@ func before_a_large_heap() -> Array[Vector2i]:
 func make_way_for(_plan: EventPlan) -> void:
 	pass
 
-## The way from `_from` to `_to`, where a task sends her, left as wide as the day's plan has it
-## (`City.keep_the_way_wide()`). `_is_seen` says of a world rect whether she is looking at any of it.
-func keep_the_way_wide(_from: Vector2, _to: Vector2, _is_seen: Callable) -> void:
-	pass
-
 ## The kerbs of `route` tinted, for a walk handed in rather than grown (`City.tint_the_route()`).
 func tint_the_route(_route: RouteSource) -> void:
 	pass

@@ -129,8 +129,7 @@ src/
 	city_generator.gd     seeded generation
 	trash_kit.gd          the garbage's pictures: where each stands on its own and what it covers (TrashKit)
 	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, which of them stop her, and
-	                      what makes way for a row put down later or for a task's way (GarbageSacks)
-	needed_way.gd         the streets from one place of the city to another, where a task sends her (NeededWay)
+	                      what makes way for a row put down later (GarbageSacks)
 	taken_ground.gd       whether a piece of ground is free of what the day, the street and the houses have there,
 	                      whether something that stops her may stand on it,
 	                      and whether a picture would hide a chalk mark (TakenGround)

@@ -548,7 +548,6 @@ func _ready() -> void:
 		var events := _city_simulation.events()
 		_resistance.setup(_rows, _city.map(), _run, events, _city.streets(), _city.fronts(),
 				_city, _city.navigator(), events.spawn_siting())
-		_resistance.use_way_listener(_city.keep_the_way_wide)
 		_resistance.use_player(_player)
 		# The director's own question about her view — no camera of its own, so it asks the day's
 		# one view (`VisibleView`) rather than growing a second one: "has she seen this" for a
