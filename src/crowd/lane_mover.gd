@@ -1010,7 +1010,11 @@ func step(delta: float) -> void:
 	_propose_the_step(delta)
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
-	_keep_out_of_a_body(stood_on)
+	# A step that stays on the tile it started on is in no body it was not in already, so the check is
+	# asked only of one that leaves the held ground: few do, and it is every agent's every tick.
+	_held_by_a_body = false
+	if not _tile_ground.has_point(_move.steps_to()):
+		_keep_out_of_a_body(stood_on)
 	var stood_at := position
 	position = _move.commit()
 	_strategy.after_the_step(position - stood_at)
@@ -1022,13 +1026,17 @@ func step(delta: float) -> void:
 		end_the_frame(delta)
 		return
 	# A closed tile within reach, or for a car a parked figure in its lane (inbox #909 in freckled-moose): the same
-	# turn round either way.
-	if _blocked_in <= _acts_within or _strategy.blocked_by_a_figure():
+	# turn round either way. Only a car is asked about figures, since a walker turns round at none
+	# (`LaneStrategy.blocked_by_a_figure()`) and there are several walkers to each car.
+	if _blocked_in <= _acts_within or (_kind == Kind.CAR and _strategy.blocked_by_a_figure()):
 		_strategy.divert(delta)
 	# A car with no road either way goes when nobody is looking, which is the rule a body a pocket
 	# has caught already follows. It is the same situation read off the lane instead of off the
-	# junction — see `LaneStrategy.nowhere_to_turn`.
-	if _has_left_the_field() or (_strategy.has_nowhere_to_turn() and _out_of_view()):
+	# junction — see `LaneStrategy.nowhere_to_turn`, which only a car's strategy ever sets.
+	# Almost everybody is well inside the field, and that one look says they have not left it
+	# (`CrowdField.is_well_inside()`), so the whole question is asked of the rest alone.
+	if (not _field.is_well_inside(position) and _has_left_the_field()) \
+			or (_kind == Kind.CAR and _strategy.has_nowhere_to_turn() and _out_of_view()):
 		_recycle()
 	end_the_frame(delta)
 
@@ -1057,7 +1065,8 @@ func _propose_the_step(delta: float) -> void:
 
 ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,
 ## when the step proposed (`_move.steps_to()`) would carry it in. `stood_on` is the tile it was
-## on before that step.
+## on before that step. Asked only of a step that leaves the held ground (`step()`), which is also
+## where `_held_by_a_body` is taken down.
 ##
 ## **A brake and a sidestep are both approaches, and an approach arrives late.** A car easing toward
 ## a blockage overshoots by whatever the last frame's speed bought it, and a walker crossing to the
@@ -1075,9 +1084,6 @@ func _propose_the_step(delta: float) -> void:
 ##
 ## Asked before anything holds another tile, so the ground held (`_tile_ground`) is still the ground of `stood_on`.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
-	_held_by_a_body = false
-	if _tile_ground.has_point(_move.steps_to()):
-		return
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())) or not _strategy.may_stand_on(stood_on):
 		return
 	_hold_inside_the_tile(false)
@@ -1581,9 +1587,11 @@ func has_the_box_it_turns_in() -> bool:
 ## edge it is *heading for*, and gets the depth of the entry band behind the edge it came in at.
 ## The obvious symmetric version — "outside the box" — makes the approach lane uninhabitable,
 ## because anything recycled just outside it qualifies again on the very next frame.
+##
+## **It answers no for everybody `CrowdField.is_well_inside()`**, which `step()` asks first, since that
+## one look settles nearly everybody on nearly every tick. The other callers, a walker held at a hut and
+## a recycle on a stretch, are few and ask only this.
 func _has_left_the_field() -> bool:
-	if _field.is_well_inside(position):
-		return false
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var at := _along()

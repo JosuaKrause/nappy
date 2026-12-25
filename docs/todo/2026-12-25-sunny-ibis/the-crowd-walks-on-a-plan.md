@@ -6,10 +6,9 @@
 
 **The design is made**, by the debate of two planners (**orchestrating**, "How a design is made"), and signed: [plan.md](plan.md), which a builder reads whole. It is the planners' proposal, open to the player's overturn. The planners' working files, among them the measurement it cites (`measured/REPORT-STEPS.md`), are not committed.
 
-**Its five steps**, each a pull request of its own:
+**Its steps**, each a pull request of its own, numbered as the plan's section 6 numbers them. Step 0, the cheap savings that change nothing, is built (the record olive-wombat-velvet-hawk): **it measures 1.1 ms or 10 % of the crowd's tick with the cars in, not the 1.3 ms or 15 % the plan was written with.** The plan's other figures that rest on step 0, such as section 7's 3.9 ms for the walkers nobody sees and its saving of 1.8 to 2.3 ms, were worked out from the older one.
 
-- **Step 0,** the cheap savings that change nothing, is being built (branch `perf-the-crowds-step-asks-less`).
-- **Step 1 is next:** walkers nobody sees go on inside their tile, and a suite holds two crowds, plans on and off, to the same ticks. The plan's section 7 is its brief. It needs step 0 on `main`.
+- **Step 1 is next:** walkers nobody sees go on inside their tile, and a suite holds two crowds, plans on and off, to the same ticks. The plan's section 7 is its brief.
 - **Step 2:** a plan runs as far as the ground is known clear, and a changed body cuts it.
 - **Step 3:** cars far from her drive on what the crowd already feeds them.
 - **Step 4:** the lanes' queues and who is at which junction are kept and not gathered anew each tick.
