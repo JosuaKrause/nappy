@@ -20,11 +20,29 @@ led by the probe at her walking speed; in the game she crosses the bridge at a r
 | `mountainside`, `quay-by-day`, `quay-at-dusk`, `corner-north-west`, `corner-south-east` | The edge between, and two corners |
 | `clip-cars-at-the-tunnel`, `clip-cars-at-the-bridge` | Cars out of and into the tunnel, and both ways over the bridge |
 | `clip-along-the-mountain`, `clip-along-the-quay` | Along the edge, past where the pictures come round |
-| `clip-out-by-the-tunnel`, `clip-out-by-the-bridge` | Both ways out in the escape |
+| `clip-into-the-tunnel`, `clip-out-by-the-bridge` | Both ways out in the escape; in the tunnel the baby's "Zzz" goes dark with her (`walk_in.gd`) |
+| `her-thought-goes-dark-too` | The same steps with a thought still over her, four pictures side by side |
+| `a-cars-caret-at-the-mouth` | A taxi driving out at her: its nose 69, 60 and 29 px inside. The first has no caret, the full dark ends at 64 (`caret.gd`) |
 | `her-mark-and-a-caret-at-the-mouth`, `her-thought-at-the-mouth` | Her exclamation mark, her thought and the caret over a firefight at the wall beside the mouth, over the tunnel's front (`marks.gd`) |
 | `the-wall-stays-wet` | A splash on the sea wall, and the same stone a second later, dark in the splash's shape (four times as large; `marks.gd`) |
 
 Clips are 50 ms a picture, in the game's own pixels. Taken on refs/pull/2783/head, on main 5adba71637ac78fd5af885550c14fff47ad2493e.
+
+## How long she has from the caret to the car
+
+`caret_lead.gd`, run without a window (`--headless --fixed-fps 30`) on this branch and on main f6bfb2d5a, seed 4242, day 3: she steps into the
+lane of the cars that come out, 14.5 px south of the map's edge, as near as she gets, or 40, and stands there. The same four cars struck her on both, on the
+same px and at the same speed; the time is from the first tick its caret is to be seen until its strike covers her.
+
+| She stands | Car's speed at the strike | Here | On main |
+|---|---|---|---|
+| 40 px south | 73 px/s | 1.37 s | 0.13 s |
+| 40 px south | 106 px/s | 1.00 s | 0.13 s |
+| 14.5 px south | 39 px/s | 1.47 s | none |
+| 14.5 px south | 64 px/s | 1.10 s | none |
+
+On main the portal covers the caret until the car's middle is out from under it. The fastest car (185 px/s) that did not brake for her would
+leave her 0.4 s here by its way alone, from the end of the full dark to her at 14.5. Her own exclamation mark and the horn are as on main.
 
 ## The player's words on both
 
@@ -91,11 +109,15 @@ NAMED=escape ARGS="--start-escape city" ONLY=tunnel,bridge_far,last_of_the_bridg
 export SHOTS=DIR/clips
 NAMED=c ARGS="--day 3" CLIP=210 ONLY=tunnel,bridge probe
 NAMED=c ARGS="--day 3" CLIP=60 ONLY=along_the_mountain,along_the_quay probe
-NAMED=e ARGS="--start-escape city" CLIP=80 ONLY=out_by_the_tunnel,out_by_the_bridge probe
+NAMED=e ARGS="--start-escape city" CLIP=80 ONLY=out_by_the_bridge probe
 uv run python $here/sheets.py --shots DIR/shots --clips DIR/clips --out $here
 cp $here/marks.gd tests/probes/marks.gd  # taken away again afterwards
 SHOTS=DIR/marks godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/marks.gd
 ```
+
+`caret.gd` and `walk_in.gd` run as `marks.gd` does. `clip-into-the-tunnel` is pictures 3 to 18 of `walk_in.gd`, each cut to (320, 0)-(960, 720)
+and halved; `her-thought-goes-dark-too` is 4, 7, 10 and 13 of a run with `THOUGHT=1`, each cut to (510, 80)-(770, 500);
+`a-cars-caret-at-the-mouth` is three pictures of `caret.gd`, each cut to (440, 0)-(840, 560).
 
 `her-mark-and-a-caret-at-the-mouth` is one `mark-and-caret` frame with the flashing mark lit and `her-thought-at-the-mouth` is
 `thought`, each cut to (340, 20)-(1040, 460); `the-wall-stays-wet` is (480, 385)-(660, 438) of two `wet` frames, one with a splash

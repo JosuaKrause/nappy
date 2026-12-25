@@ -24,7 +24,8 @@ extends ScenerySprite
 ##   higher over somebody, her exclamation mark, her thought and the caret over a thing, is drawn over it (below).
 ## - **Every mark is over everything here.** The pieces that lie over the entities are on `DrawLayer.Layer.OVERHANGS`, under
 ##   the warning layer her marks are on, and they say what they cover (`covered_area()`), where the caret over a car or an
-##   event is raised to the warning layer too (`Overhangs`).
+##   event is raised to the warning layer too (`Overhangs`). **Whatever is still wholly in the full dark inside
+##   (`full_dark()`) has no caret**: it would stand on the mountainside with nothing under it.
 ## - **The dark inside darkens a car a step at a time** as its nose goes in and is whole after `TUNNEL_DEPTH_TILES`; the
 ##   stone and the mountain over the arch cover it from there on, where the traffic takes it away and puts it in.
 ## - **The bridge's deck and its shadow are in the building layer**, under the entities, because they are ground: a car
@@ -55,6 +56,8 @@ const _FOLDER := "illustrated/city-edge/"
 ## number describe the same hole**, so one moves with the other. `City._border_source` carries the carriageway exactly
 ## this far out of the map.
 const TUNNEL_DEPTH_TILES := 2
+## That depth in px: how far north of the map's edge the dark is whole.
+const DARK_FROM_PX := TUNNEL_DEPTH_TILES * float(Tuning.TILE_SIZE)
 
 ## How far the bridge deck is driven and walked south of the map, in px: a car on the spine
 ## stays on it (`CarStrategy.BRIDGE_RUN`) for as long as any view could show it.
@@ -175,6 +178,13 @@ func covered_area() -> Rect2:
 			var wide := AtlasTable.baked().native_size(_region(&"bridge_tower")).x
 			return Rect2(-wide * 0.5, 0.0, wide, _drawn_long())
 	return Rect2()
+
+## The ground inside the tunnel where nothing can be seen, in this piece's own px: from where the dark is whole, as deep as
+## a car is ever put in, across the front. Empty for every other piece.
+func full_dark() -> Rect2:
+	if piece != Piece.TUNNEL_OVER:
+		return Rect2()
+	return Rect2(_FRONT.position.x, -ROOF_PX, _FRONT.size.x, ROOF_PX - DARK_FROM_PX)
 
 ## Whether lanterns hang on this piece, which then hears the street lamps' switch.
 func has_lanterns() -> bool:

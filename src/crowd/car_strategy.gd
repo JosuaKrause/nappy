@@ -1429,9 +1429,9 @@ func has_left_the_map(at: float, limit: float) -> bool:
 	return at < -north_room or at > limit + south_room
 
 ## How far past the map's north edge a car departing into the tunnel exists: the depth of the
-## dark opening (`CityEdge.TUNNEL_DEPTH_TILES`, opaque at its far end) plus half a car, so the
+## dark opening (`CityEdge.DARK_FROM_PX`, opaque at its far end) plus half a car, so the
 ## car's rear is inside the dark before the car stops existing.
-const TUNNEL_ROOM := float(CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE) + _LONG_ON_THE_SPINE * 0.5
+const TUNNEL_ROOM := CityEdge.DARK_FROM_PX + _LONG_ON_THE_SPINE * 0.5
 
 ## How far past the map's south edge a car on the spine exists: the length of the bridge deck
 ## (`CityEdge.BRIDGE_DECK_PX`) less a car, so it is never driving off the end of the deck.

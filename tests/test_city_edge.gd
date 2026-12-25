@@ -58,6 +58,10 @@ func _test_every_mark_is_over_the_edge(t: TestRunner) -> void:
 	var at_the_wall := Vector2(-104.0, 15.0) + Vector2(0.0, -EventPictures.MARK_HEIGHT - 10.0)
 	t.check(front.covered_area().has_point(at_the_wall),
 			"a mark over somebody at the wall beside the mouth is under the front (%s)" % front.covered_area())
+	# As deep as a car is put in nothing is seen, and from where the dark on the road grows thinner a car is.
+	var dark := front.full_dark()
+	t.check(is_equal_approx(dark.end.y, -CityEdge.DARK_FROM_PX) and is_equal_approx(dark.position.y, -CityEdge.ROOF_PX),
+			"nothing is seen in the tunnel from where its dark is whole on (%s)" % dark)
 	front.free()
 
 func _test_the_bridge_goes_on_past_the_last_picture(t: TestRunner) -> void:

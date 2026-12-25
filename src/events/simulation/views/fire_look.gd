@@ -84,7 +84,6 @@ func release_nodes() -> void:
 	if _at_the_wall != null and is_instance_valid(_at_the_wall):
 		_at_the_wall.queue_free()
 	_at_the_wall = null
-	super()
 
 ## A rim round the fire stands behind the fire, at the wall.
 ##

@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_pram_has_its_own_trailing_body(t)
 	await _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t)
 	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
+	_test_what_hangs_over_her_goes_dark_with_her(t)
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
@@ -566,6 +567,28 @@ func _a_slant_a_hair_over_a_walk() -> Vector2:
 		if (way * Tuning.WALK_SPEED).length() > Tuning.WALK_SPEED:
 			return way
 	return Vector2.ZERO
+
+## In the dark of the tunnel what is drawn over her on the warning layer goes dark, her thought with her own marks, and
+## nothing else of hers does; a day begun again has it whole.
+func _test_what_hangs_over_her_goes_dark_with_her(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	t.add_child(rig)
+	var thought := ThoughtBubble.new()
+	rig.add_child(thought)
+	var lit := func() -> Array: return rig.get_children().filter(func(child: Node) -> bool:
+			return child is CanvasItem and (child as CanvasItem).self_modulate == Color.WHITE)
+	var whole: int = (lit.call() as Array).size()
+	rig.go_into_the_dark(0.5)
+	t.check(thought.self_modulate.is_equal_approx(Color(0.5, 0.5, 0.5, 0.5)) and rig.self_modulate == Color.WHITE,
+			"half way in her thought is half dark, and she is left to the dark that lies over her")
+	t.check((lit.call() as Array).size() == whole - 2, "with it her own marks alone (%d of %d stay)"
+			% [(lit.call() as Array).size(), whole])
+	rig.go_into_the_dark(1.0)
+	t.check(thought.self_modulate.a == 0.0, "and all the way in nothing of it is seen")
+	rig.reset_at(Vector2.ZERO)
+	t.check((lit.call() as Array).size() == whole, "put down for a day she has all of it again")
+	rig.free()
 
 ## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the
 ## pram does: she carries the baby in her arms instead.

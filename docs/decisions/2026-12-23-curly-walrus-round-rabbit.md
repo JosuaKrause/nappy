@@ -17,7 +17,17 @@ sea wall with its rail and lanterns, and the fence. The models, the pictures and
   the thought. The caret is drawn with its thing, on the thing's own layer, so under those pieces, and under a quay
   lantern, it is drawn on a node of its own raised to the warning layer (`Overhangs`, `MarkNode`). Raising every caret
   everywhere was rejected: it would put each over the buildings, which hide one now. The dark inside the tunnel is under
-  the marks too, so a car coming out at her shows its caret before the car is out.
+  the marks too.
+- **A vehicle still wholly in the tunnel's full dark has no caret** (`Overhangs.hides()`): the caret comes once the end of it
+  nearest the camera is less than 64 px inside, whichever way it drives and however long it is, the crowd's cars and the events'
+  vehicles alike. Raised from the first, it slid down the bare mountainside with no car under it. Beside main it is
+  still the earlier warning: standing in the lane at the mouth she has 1.0 to 1.5 s from a caret to the strike of the four cars
+  measured, where main's portal hides the caret and leaves none to 0.13 s (the evidence folder's README has the table). For its first
+  moments the caret's upper half lies on the lowest rocks over the cornice; waiting until it is all on the stone would show it
+  later than the car. That limit is the reviewer's pick, open to the player's overturn.
+- **What hangs over her goes dark with her as she is walked into the tunnel** (`Stroller.go_into_the_dark()`): the baby's "Zzz", her
+  exclamation mark and her thought are drawn over the stone, where the dark cannot reach them, and "Zzz" had stayed lit there after
+  she was gone, on main too.
 - **The bridge is drawn 512 px further than she and the cars go on it.** She is walked to 1280 px in the escape, and there the
   view reaches some 257 px on: the old deck ended in the last picture.
 - **The lanterns burn with the street lamps** (`StreetLamps`) and lay their light on the ground. The lamps inside the tunnel burn by day
@@ -75,7 +85,7 @@ Every sentence of the player's on the two ways out and the edge between them, an
 - "cars and people still go off the map" (PLAYTEST-16 1), "it's now correctly t-junctions but the cars and people still go off the map" (PLAYTEST-37 4), "the north edge still has people and cars walking into the mountain and disappearing" · "it happens on all sides" (PLAYTEST-19 8), "while people or cars cannot leave the map anymore from non-tunnel/bridge edge locations they can still spawn there and walk/drive out of nowhere" (PLAYTEST-66), "one thing I noticed is people still come out from outside the map" (PLAYTEST-69). **Met** before and unchanged: nothing that moves or places anybody is touched but the depth a car is put into the tunnel, which is the depth it had.
 - "cars are visibly driving behind the tunnel on the mountain -- they should either be behind the mountain or despawn once they enter the tunnel fully" (inbox #579 in olive-hedgehog). **Met**: the front and the mountain over the arch lie over the cars, 384 px deep, as deep as a car is ever put in.
 - "traffic on the main road always needs to be able to go from the tunnel to the bridge unhindered" · "(this doesn't apply to escape)" (inbox #1186 in gentle-owl). **Met** before and unchanged: nothing is placed.
-- "the escape should end when actually entering the tunnel or crossing the bridge not when reach that intersection." (inbox #1733 in spry-ferret). **Met**: `clip-out-by-the-tunnel`, `clip-out-by-the-bridge`, `last-picture-on-the-bridge`; the place where it ends has not moved.
+- "the escape should end when actually entering the tunnel or crossing the bridge not when reach that intersection." (inbox #1733 in spry-ferret). **Met**: `clip-into-the-tunnel`, `clip-out-by-the-bridge`, `last-picture-on-the-bridge`; the place where it ends has not moved.
 - "you called the tunnel "north tunnel" can you add a name plate for the bridge and call it "south bridge"" (inbox #2786 in velvet-sparrow). **Met**: `both-plates-close`, `bridge-by-day`.
 
 **Of the edge between them**

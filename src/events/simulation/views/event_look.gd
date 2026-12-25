@@ -236,7 +236,7 @@ func _picture_key() -> Vector4i:
 	# The caret's strength is cached against `age` and where she is
 	# (`ExcitementSource.caret_strength()`) and was already asked once per draw through
 	# `_wants_a_mark()`, so asking it here costs a frame exactly what it always cost.
-	var caret := event.source().caret_strength()
+	var caret := event.source().caret_strength() if _wants_a_mark() else 0
 	var picture := _look.picture()
 	var swell := 0.0
 	var flashed_off := false
@@ -358,6 +358,8 @@ func _draws_nothing_now() -> bool:
 var _mark: MarkNode = null
 ## Whether something of the world's frame stands over the caret where the event is now (`Overhangs`).
 var _mark_is_over := false
+## Whether nothing of the event can be seen where it is now, in the dark of the tunnel (`Overhangs.hides()`).
+var _is_hidden := false
 
 ## Whether the caret is drawn on a node of the look's own rather than on the event's canvas.
 func _mark_has_its_own_node() -> bool:
@@ -369,7 +371,9 @@ func _wants_a_mark_node() -> bool:
 
 ## Makes, raises or lets go of the node the caret is drawn on, for where the event stands now.
 func _keep_the_mark_node() -> void:
-	_mark_is_over = _is_under_an_overhang()
+	var overhangs := event.overhangs()
+	_is_hidden = overhangs != null and overhangs.hides(event.ground_shape(), event.global_position, event.solid_axis())
+	_mark_is_over = overhangs != null and _is_under_one_of(overhangs)
 	if not _wants_a_mark_node():
 		if _mark != null:
 			_mark.queue_free()
@@ -381,10 +385,9 @@ func _keep_the_mark_node() -> void:
 		_mark.queue_redraw()
 	_mark.lift(_mark_is_over)
 
-## Whether something of the world's frame stands over where the caret would be drawn.
-func _is_under_an_overhang() -> bool:
-	var overhangs := event.overhangs()
-	if overhangs == null or not overhangs.near(event.global_position):
+## Whether one of `overhangs` stands over where the caret would be drawn.
+func _is_under_one_of(overhangs: Overhangs) -> bool:
+	if not overhangs.near(event.global_position):
 		return false
 	var room := EventPictures.largest_mark_rect()
 	room.position += event.global_position + Vector2(0.0, _picture_drop_now())
@@ -616,8 +619,11 @@ func _shadow_pieces() -> Array[StandingPiece]:
 ## beside a still mother; the halo reports what has landed from the moment she is in its field, and
 ## the caret marks what she can still change. The one exception is a pursuer whose catch is a stop (the
 ## man a patrol car lets out), whose stop is counted whole while he is about to land it.
+##
+## **And a thing nobody can see yet carries none**: a car on its way out of the tunnel has its caret from when its nose is
+## out of the dark (`Overhangs.hides()`).
 func _wants_a_mark() -> bool:
-	return event.source().caret_strength() > 0
+	return event.source().caret_strength() > 0 and not _is_hidden
 
 ## The share of its peak (`EventInstance.peak()`) the event emits right now, 0..1, or 1 for a row
 ## with no field: how hard the mark is breathing, and what a family's own picture swells with.
@@ -941,11 +947,10 @@ func enter_tree() -> void:
 func move_nodes(_redraw := false) -> void:
 	pass
 
-## Lets go of every drawing node, for an event leaving the tree. A look with nodes of its own calls this too.
+## Lets go of the drawing nodes that stand beside the event in the world, for an event leaving the tree. A child of the
+## event goes out and comes back with it, the caret's node (`MarkNode`) among them.
 func release_nodes() -> void:
-	if _mark != null and is_instance_valid(_mark):
-		_mark.queue_free()
-	_mark = null
+	pass
 
 ## The band a roadblock's barrier stands as, or null.
 func band_node() -> Node2D:

@@ -253,7 +253,9 @@ second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 **Nothing the world hangs over the street covers a mark.** Her exclamation mark, the baby's cue and the thought are on
 `DrawLayer.Layer.WARNING`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
 lanterns, lies under that layer and says what it covers (`Overhangs`), and a caret there is drawn on a node raised to it
-(`MarkNode`). Something new that hangs over the street adds its area there.
+(`MarkNode`). Something new that hangs over the street adds its area there. **A caret never stands over a thing nobody can see
+yet**: where what hangs there hides a thing whole, the tunnel's full dark, the thing has none until its near end is out
+(`Overhangs.hides()`), so it never points at bare rock.
 
 `Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the

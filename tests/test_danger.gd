@@ -72,7 +72,8 @@ func _test_a_car_on_course_is_red_one_beside_her_line_is_not(t: TestRunner) -> v
 	_street_rig.free_crowd(crowd)
 
 ## A car under something that hangs over the street (`Overhangs`, the bridge's beams) draws its caret on a node of its
-## own on the warning layer, and one with nothing over it on its own canvas. The car is placed as the test above places
+## own on the warning layer, and one with nothing over it on its own canvas. One still wholly in the dark there, as deep in
+## the tunnel, has none raised until its nose is out. The car is placed as the test above places
 ## its own, with her standing in its lane.
 func _test_a_cars_caret_under_an_overhang_is_raised(t: TestRunner) -> void:
 	var street := _a_street(t)
@@ -103,6 +104,17 @@ func _test_a_cars_caret_under_an_overhang_is_raised(t: TestRunner) -> void:
 	t.check(marks.size() == 1 and (marks[0] as MarkNode).z_index == reference.z_index,
 			"and under an overhang on the warning layer")
 	reference.free()
+	for out: float in [-1.0, 1.0]:
+		var tunnel := Overhangs.new()
+		var over := Rect2(car.global_position - Vector2(200.0, 200.0), Vector2(400.0, 400.0))
+		var nose := 200.0 + TheCar.half_length(Vector2.DOWN)
+		tunnel.add(over, Rect2(over.position, Vector2(400.0, nose - out)))
+		car.use_overhangs(tunnel)
+		car.queue_redraw()
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		t.check(car.mood().caret_strength() == 2 and (raised.call() as Array).size() == (1 if out > 0.0 else 0),
+				"with its nose %s the dark its caret is %s" % (["out of", "raised"] if out > 0.0 else ["still in", "not up"]))
 	_street_rig.free_crowd(crowd)
 
 ## `PEDESTRIAN_INTENSITY` (4.2/s) times `Tuning.EXPECTED_IMPACT_HORIZON` (5s) is 21, under

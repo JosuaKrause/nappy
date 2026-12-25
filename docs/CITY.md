@@ -3040,7 +3040,7 @@ an invisible wall.
   rather than because the map stops. They are lethal for the reason every stretch of carriageway is
   lethal; the danger needs nothing of its own. The two are not the same depth: the bridge carries
   the road as far as any view asks (drawn past `CityEdge.BRIDGE_DECK_PX`, to which she and the cars go), and the tunnel
-  carries it only as far as the portal's opening (`CityEdge.TUNNEL_DEPTH_TILES`), fading to dark inside the mouth. The
+  carries it only as far as the portal's opening (`CityEdge.DARK_FROM_PX`), fading to dark inside the mouth. The
   portal's upper part and the mountain over it lie over the traffic, so a leaving car is never seen on the rock, and so
   do the bridge's beams. **Each has its name on a plate**, NORTH TUNNEL over the arch and SOUTH BRIDGE on the first tower's
   upper beam, whose near side is the one she sees from the quay (inbox #2786 in velvet-sparrow). Their lanterns and the
@@ -3485,7 +3485,9 @@ Top-down camera with a fake vertical extrusion:
   towers, plate and cables lie over whoever walks or drives there, on `DrawLayer.Layer.OVERHANGS`,
   under the warning layer. The city notes what each covers, and what each quay lantern covers as it
   rises over the promenade (`Overhangs`); the caret over a car or an event under one of these is drawn
-  on the warning layer too (`MarkNode`).
+  on the warning layer too (`MarkNode`). A car still wholly in the tunnel's full dark, 64 px inside, has no caret until
+  its nose is out (`Overhangs.hides()`), and in the escape what hangs over her goes dark with her there
+  (`Stroller.go_into_the_dark()`).
 
   **What stands on a roof is a child of its building**, at its foot in the building's own coordinates
   (`Building.RoofObject`, `Building.StationStack`), so it is drawn over the roof's cells and sorts with

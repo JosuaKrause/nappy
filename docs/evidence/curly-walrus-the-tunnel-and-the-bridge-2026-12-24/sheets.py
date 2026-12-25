@@ -20,7 +20,7 @@ CLOSE = {"both-plates-close": (("day-tunnel_far", (700, 270, 960, 330)), ("day-b
 CLIPS = {
     "clip-cars-at-the-tunnel": ("c-tunnel", 0, 62, (520, 0, 1180, 640)), "clip-cars-at-the-bridge": ("c-bridge", 27, 75, (520, 60, 1180, 720)),
     "clip-along-the-mountain": ("c-along_the_mountain", 26, 60, (0, 0, 1280, 720)), "clip-along-the-quay": ("c-along_the_quay", 28, 60, (0, 0, 1280, 720)),
-    "clip-out-by-the-tunnel": ("e-out_by_the_tunnel", 0, 13, (320, 0, 960, 720)), "clip-out-by-the-bridge": ("e-out_by_the_bridge", 0, 80, (320, 0, 960, 720)),
+    "clip-out-by-the-bridge": ("e-out_by_the_bridge", 0, 80, (320, 0, 960, 720)),
 }  # fmt: skip
 
 

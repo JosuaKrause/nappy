@@ -72,6 +72,10 @@ static func draw_on(item: CanvasItem, layer: int) -> void:
 		item.z_as_relative = false
 		item.z_index = z
 
+## Whether `item` draws on `layer` by itself, whatever layer its parent is on (`draw_on()`).
+static func is_drawn_on(item: CanvasItem, layer: int) -> bool:
+	return not item.z_as_relative and item.z_index == _z_of(layer)
+
 ## Draws `item` as a part of its parent again, on whatever layer the parent is on: what takes back a
 ## `draw_on()` for a node that is raised only for a while (`MarkNode`).
 static func draw_with_parent(item: CanvasItem) -> void:

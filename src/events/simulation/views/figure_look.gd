@@ -507,8 +507,8 @@ func build_nodes() -> void:
 	_stand_the_parts()
 
 ## Stands the layers again when the picture changed, draws the caret over them again with it, and
-## shows both while the event is. They stay
-## the event's child while it is out of the tree and build their own pictures again as they come
+## shows both while the event is. The layers and the caret's node stay
+## the event's children while it is out of the tree, and the layers build their own pictures again as they come
 ## back with it (`EventScenery`), so entering and leaving the tree ask nothing of this look.
 ##
 ## Overrides EventLook.move_nodes.

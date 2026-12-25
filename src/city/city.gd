@@ -828,10 +828,10 @@ func bridge_world_position() -> Vector2:
 	return Vector2(_spine_centre_x(), _map.world_size().y)
 
 ## Tells the world what of its frame stands over the street (`Overhangs`): `area`, in the space of a node at `at`,
-## or nothing for an empty one.
-func _add_overhang(at: Vector2, area: Rect2) -> void:
+## or nothing for an empty one, and `dark` the part of it where nothing can be seen, if any.
+func _add_overhang(at: Vector2, area: Rect2, dark: Rect2 = Rect2()) -> void:
 	if area.has_area():
-		overhangs().add(Rect2(at + area.position, area.size))
+		overhangs().add(Rect2(at + area.position, area.size), Rect2(at + dark.position, dark.size))
 
 ## Each piece says which layer it is in (`CityEdge.layer()`, which says why), and its lamps hear the city's switch.
 func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
@@ -839,7 +839,7 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	exit.dress(_atlas, _scenery_drawer, piece)
 	exit.position = at
 	add_entity(exit, exit.layer())
-	_add_overhang(at, exit.covered_area())
+	_add_overhang(at, exit.covered_area(), exit.full_dark())
 	scenery.register(exit.residence())
 	if exit.has_lanterns():
 		_street_lamps.glowing.connect(exit.shine)
@@ -2077,7 +2077,7 @@ func _composed_ground_tile_set() -> TileSet:
 ## city goes on and this is how you would leave it* — is a tunnel mouth set into a cliff with no
 ## road reaching it. **The two exceptions are not the same depth.** The bridge carries the road as
 ## far as any view asks (the deck is drawn over it, past `CityEdge.BRIDGE_DECK_PX`), because a deck is in the open; the tunnel carries it only as far as the
-## portal's opening (`CityEdge.TUNNEL_DEPTH_TILES`), because past the mouth the road is inside the
+## portal's opening (`CityEdge.DARK_FROM_PX`), because past the mouth the road is inside the
 ## mountain and what is on top of it is rock.
 ##
 ## Nothing here is walkable and none of it has a `GameEnums.TileType`: this names the ground's
@@ -2114,7 +2114,7 @@ func _border_source(x: int, y: int) -> int:
 		var on_to_the_bridge := south > 0
 		# The rows that lie under the portal's opening, whose depth is the picture's and not a count of the city's rows.
 		var into_the_tunnel := north > 0 and _map.grid().rows().start_of(y + 1) \
-				> -CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE
+				> -CityEdge.DARK_FROM_PX
 		if on_to_the_bridge or into_the_tunnel:
 			return GroundTiles.source_for(_map, Vector2i(x, clampi(y, 0, _map.size_in_tiles().y - 1)), _day)
 	if north > 0:

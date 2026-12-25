@@ -378,10 +378,13 @@ func _draw() -> void:
 		_show_the_mark()
 
 ## Draws the caret on this car, or has the node over the world's frame draw it where something of the frame
-## stands over the place it is drawn (`Overhangs`), so that nothing of the frame covers it.
+## stands over the place it is drawn (`Overhangs`), so that nothing of the frame covers it. A car of which nothing is
+## out of the dark in there yet has none (`Overhangs.hides()`).
 func _show_the_mark() -> void:
-	var over := _carets and _overhangs != null and _overhangs.near(global_position) \
-			and _excitement.caret_strength() > 0 and _overhangs.covers(_mark_room())
+	var shown := _carets and _excitement.caret_strength() > 0 \
+			and not (_overhangs != null and _overhangs.hides(shape(), global_position, heading()))
+	var over := shown and _overhangs != null and _overhangs.near(global_position) \
+			and _overhangs.covers(_mark_room())
 	if over and _raised_mark == null:
 		_raised_mark = MarkNode.new(_draw_mark)
 		add_child(_raised_mark)
@@ -389,7 +392,7 @@ func _show_the_mark() -> void:
 	if _raised_mark != null:
 		_raised_mark.visible = over
 		_raised_mark.queue_redraw()
-	if _carets and not over:
+	if shown and not over:
 		_draw_mark(self)
 
 ## The room the doubled caret takes at its tallest, in world px (`_draw_mark()`'s own arithmetic).

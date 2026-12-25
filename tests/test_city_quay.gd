@@ -90,6 +90,10 @@ func _test_the_marks_are_raised_over_the_edge(t: TestRunner, city: City, lantern
 				"a mark over somebody at the wall beside the tunnel's mouth is under its front (%.0f)" % aside)
 	t.check(overhangs.covers(Rect2(city.bridge_world_position() + Vector2(-50.0, 200.0), Vector2.ONE)),
 			"a mark over a car on the bridge is under its towers and cables")
+	t.check(overhangs.hides(null, tunnel - Vector2(0.0, CityEdge.DARK_FROM_PX + 1.0), Vector2.DOWN)
+			and not overhangs.hides(null, tunnel - Vector2(0.0, CityEdge.DARK_FROM_PX - 1.0), Vector2.DOWN)
+			and not overhangs.hides(null, city.bridge_world_position() + Vector2(0.0, 200.0), Vector2.DOWN),
+			"what stands in the tunnel's full dark is hidden, and nothing on the bridge is")
 	t.check(lanterns.all(func(lantern: QuayLantern) -> bool:
 			return overhangs.covers(Rect2(lantern.position - Vector2(0.0, 60.0), Vector2.ONE))),
 			"a mark behind a quay lantern is under it")
