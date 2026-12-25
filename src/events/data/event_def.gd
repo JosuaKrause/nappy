@@ -15,7 +15,7 @@ const HEAT_HUNTS_LEVEL := Tuning.RESISTANCE_GOAL - 1
 ## guard's one radius, and the hunting vans' before they let their men out. Drawn at the run's
 ## `ChargerTiming.notice()` of this, 225px as shipped, since the player found 180px way too small
 ## for a charger to notice her within (curly-moose #803). Over
-## `PursuitSpec.standoff(Tuning.HEAT_HUNTS_SPEED, 54)` (132px, against the van's own inner radius),
+## `PursuitSpec.standoff(Tuning.PURSUER_SPEED, 54)` (159px, against the van's own inner radius),
 ## since under the stand-off the whole notice is spent standing still; a van never notices her past
 ## its 250px field (`at_heat()`), where it would decide about her before she can feel it.
 const HEAT_HUNTS_WITHIN := 180.0
@@ -29,7 +29,7 @@ const HEAT_INVESTIGATES_LEVEL := 3
 ## man gets out, in px, as written. Drawn at the run's `ChargerTiming.notice()` of this, as
 ## every charger's notice is (curly-moose #803), and **never past the patrol's own 185px outer
 ## radius** (`at_heat()`), so it decides about her only once she can feel it: 185px as shipped.
-## Wider than the man's stand-off (116px), so he usually gets out with room to hold his ground and
+## Wider than the man's stand-off (143px), so he usually gets out with room to hold his ground and
 ## give the notice he owes her (`PursuitSpec.Start.SETS_OFF_BESIDE_HER` covers him when she is
 ## nearer). Once he is back in, the car stands for her while she is in its lane within the radius
 ## it stopped at (`EventCarDriving.stand_for_her()`), so stopped however far out, it never pulls
@@ -602,7 +602,7 @@ func sets_off_within() -> float:
 
 ## **Whether walking into its place may set it off at once** (`as_set_off_at_once()`): a thing
 ## that comes at her from there, where its set-off distance alone, with no badge up first, keeps it
-## as far from her as its warning owes (`minimum_telegraph()`), as the masked man's 426px does
+## as far from her as its warning owes (`minimum_telegraph()`), as the masked man's 430px does
 ## against his catch — the same reckoning `warning_time()` holds the copy to. **A thing that stands
 ## where it comes is warned for its own `warned_for()` whichever way she came in** (the escape
 ## city's explosion): it comes all at once, with no approach for her to watch, so the badge before
@@ -1334,7 +1334,7 @@ func at_heat(level: int, chargers: ChargerTiming) -> EventDef:
 	hot.notice(NoticeSpec.at(notices_within))
 	if _hunts.pursuit() != null:
 		# He hunts as the row says, at the ladder's own speed.
-		hot.pursuit(_hunts.pursuit().at_speed(Tuning.HEAT_HUNTS_SPEED))
+		hot.pursuit(_hunts.pursuit().at_speed(Tuning.PURSUER_SPEED))
 		# The shared trigger is authored once, against the widest cold field in the catalogue
 		# (`abduction`'s 250px); a row whose own field reaches less far would notice her from
 		# outside its own field, which `Tuning.validate_pursuit()` refuses. Widening only the hunting

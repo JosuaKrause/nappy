@@ -12,12 +12,16 @@ extends RefCounted
 ## picture still. After that, what does not lie the way she goes drains away while what does builds,
 ## which carries the lead from the old way over to the new one; standing, all of it drains.
 
-## Seconds of walking one way after which the lead first moves, and after which it is whole.
-const BEGINS_AFTER := 0.5
-const WHOLE_AFTER := 3.0
-## Seconds in which a way she no longer goes drains from whole to none.
-const LETS_GO_IN := 1.5
-## Seconds she may go another way, or stand, before anything drains.
+## Seconds of going one way after which the lead first moves, and after which it is whole: 46 and 276 px of her
+## walk (0.37 and 2.2 s). Worked from her walk as the rest of the lead's eases are, so that the picture reaches
+## as far ahead of her after the same ground whatever her pace, and what comes at her is in it no later.
+const BEGINS_AFTER := 46.0 / Tuning.WALK_SPEED
+const WHOLE_AFTER := 276.0 / Tuning.WALK_SPEED
+## Seconds in which a way she no longer goes drains from whole to none: 138 px of her walk (1.1 s), so that a
+## turn too swings the picture over in the same ground.
+const LETS_GO_IN := 138.0 / Tuning.WALK_SPEED
+## Seconds she may go another way, or stand, before anything drains. A time and no ground of hers: how long a tap
+## or a short stop of the player's lasts.
 const HOLD_SECONDS := 0.4
 ## How far off the way she has been going still counts as going it, in radians: a joystick's jitter.
 const SAME_WAY := PI / 18.0

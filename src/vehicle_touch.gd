@@ -128,8 +128,19 @@ func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
 ## the line through its nearest place to her, so she is over that line before she touches any of it.
 func seconds_until_touched(at: Vector2, heading: Vector2, her: HerGround, going := Vector2.ZERO) -> float:
 	var core := _footprint.core_extents(heading)
+	return _seconds_until_against(-core, core, at, heading, her, going)
+
+## The same for the half of it in front of its middle alone, which is where it strikes: somebody behind it is not in front of
+## it for touching its rear.
+func seconds_until_in_front(at: Vector2, heading: Vector2, her: HerGround, going := Vector2.ZERO) -> float:
+	var core := _footprint.core_extents(heading)
+	return _seconds_until_against(Vector2(0.0, -core.y), core, at, heading, her, going)
+
+## The same for the part of its ground between `low` and `high`, seen from its middle along its heading and less its
+## rounding.
+func _seconds_until_against(low: Vector2, high: Vector2, at: Vector2, heading: Vector2, her: HerGround, going: Vector2) -> float:
 	var local := (her.middle() - at).rotated(-heading.angle())
-	var nearest := at + local.clamp(-core, core).rotated(heading.angle()) - her.middle()
+	var nearest := at + local.clamp(low, high).rotated(heading.angle()) - her.middle()
 	return her.seconds_to_reach(nearest.length() - _rounding - TOUCHES_WITHIN, nearest.normalized(), going)
 
 ## The px between its side's way and her ground, whichever way she turns her stroller: nothing where some turn of hers

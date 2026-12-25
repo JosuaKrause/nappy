@@ -26,6 +26,10 @@ const STEP := 0.1
 ## a place is moved down her line.
 const FAR_FROM_AN_END := 1200.0
 
+## How long the street drawn for the forced row's case is, in tiles: room to walk between the two turns
+## (`FAR_FROM_AN_END`).
+const DRAWN_STREET_TILES := 160
+
 func run(t: TestRunner) -> void:
 	_test_no_double_batch_in_a_day(t)
 	_test_forced_queue_is_untouched(t)
@@ -140,11 +144,18 @@ func _test_no_double_batch_in_a_day(t: TestRunner) -> void:
 ## director is handed the flag as the manager hands it (`force()`, taken up by `start_day()`): the
 ## queue stays the one forced row, and the forced row keeps coming at the forced interval (5s, a
 ## fixed wait where the return's pacing would roll 9 to 16s) before and after the return.
+##
+## **She walks a street drawn for the case**, one straight sidewalk with no side street, so a cyclist always has a way
+## to her: a cyclist is refused, rightly, wherever one place she can reach under his badge has none, and he then waits
+## for room, which is no interval of either pacing.
 func _test_forced_queue_is_untouched(t: TestRunner) -> void:
-	var map := _map()
+	var map := CityMap.new(Lattices.game(), Vector2i(Lattices.up().period(), DRAWN_STREET_TILES))
+	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+	Lattices.lay_a_street(map, Vector2i.ZERO, DRAWN_STREET_TILES, true)
 	var director := _director(map, "cyclist")
 	t.check(director.owed() == 1, "the forced day owes the one forced row (%d)" % director.owed())
-	var walk := Walk.new(director, map)
+	var walk := Walk.new(director, map,
+			map.tile_to_world(Vector2i(Lattices.up().width() - 1, DRAWN_STREET_TILES / 2)))
 	walk.turns_short_by = FAR_FROM_AN_END
 	var before := walk.hand_outs(40.0)
 	director.owe_the_return(RETURN_DAY, 0) # act IV, which would otherwise owe three
