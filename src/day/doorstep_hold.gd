@@ -8,9 +8,10 @@ extends RefCounted
 ## in, so given back as play begins it has somebody walk into her a quarter of a second later, before she can have
 ## taken a step. While she stands there they go on round her; as she walks off they make way for her as for anybody
 ## who walks (`WalkerStrategy.make_way_for()`). On a day that starts her in the notch above the sidewalk she never
-## stands on it, and it is given back on the first tick of play.
+## stands on it, and it is given back as play begins: it is the only way to her home, which whatever looks for one
+## on foot would find shut.
 ##
-## Flow layer: it keeps one patch of one map and is told where she is, once a tick of play.
+## Flow layer: it keeps one patch of one map and is told where she is, as play begins and once a tick of it.
 
 var _map: WorldMap
 var _tiles: Array[Vector2i]
@@ -22,7 +23,7 @@ func _init(map: WorldMap, tiles: Array[Vector2i]) -> void:
 	_tiles = tiles
 	_map.obstruct_tiles(get_instance_id(), _tiles)
 
-## One tick of play, with where she stands: the first that finds her off the ground gives it back, for good.
+## Where she stands: the first time that finds her off the ground gives it back, for good.
 func watch_her(at: Vector2) -> void:
 	if not _over and not _tiles.has(_map.world_to_tile(at)):
 		give_back()

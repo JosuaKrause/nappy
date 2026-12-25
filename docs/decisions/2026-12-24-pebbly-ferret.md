@@ -18,8 +18,8 @@ red after 2 of 8 title waits.
 
 **Built:** `DoorstepHold` (`src/day/doorstep_hold.gd`) keeps that ground until she has walked off it. While she stands
 there people go on round her; as she walks off they make way as for anybody who walks. On a day that starts her in the
-notch above the sidewalk (every day but the first two) she never stands on it, and it is given back on the first tick
-of play.
+notch above the sidewalk (every day but the first two) she never stands on it, and it is given back as play begins,
+as before.
 
 **The check** reads every tick of the second after the walk is hers and asks that nothing moves her in it, and that the
 crowd still goes round the ground she stands on. The second question does not depend on who walks by: with the ground
@@ -38,5 +38,6 @@ with every drawn frame held for 45 ms, so that several ticks run in one frame.
 - *Nobody of the crowd in the check, or the place read on the tick the walk ends.* Either makes the check green and
   leaves the bump in the game.
 - *A wider bound.* The bump has no bound the check could name.
-- *The ground kept until she has taken a step, on every day.* From the third day on she stands above it, and it is her
-  only way out: whoever comes after her would find no way to her while she stood still.
+- *The ground kept until she has taken a step, on every day.* From the third day on she stands above it, and it is the
+  only way to her home. Kept one tick into day 13, it had `tests/test_park_return.gd` find the park cut off from her
+  home. On days 1 and 2 nothing looks for a way home round what stands in the street.

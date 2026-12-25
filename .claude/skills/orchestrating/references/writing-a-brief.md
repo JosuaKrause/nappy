@@ -29,7 +29,7 @@ it was told at spawn time.
   records under `docs/decisions/` that carry its design (`tools/decisions.sh` finds them), and the
   specific docs and source files it will touch. The agent starts cold; everything it needs must be
   named, not assumed.
-- **The work items of its models, on a line of its own that starts with `Items:`** (inbox #2788), as
+- **The work items of its models, on a line of its own that starts with `Items:`** (inbox #2788 in olive-lemur), as
   paths from the repository's root with commas between them:
 
   ```

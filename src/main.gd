@@ -1756,6 +1756,10 @@ func _engage_the_day() -> void:
 	_flow.engage()
 	_everybody_pauses_with_the_game_again()
 	_player.step_back_in()
+	# Where she stands above her doorstep the ground is given back here, before anything of the day asks for a way
+	# to her home, which leads over it.
+	if _doorstep_hold:
+		_doorstep_hold.watch_her(_player.global_position)
 	_hand_the_streets_her()
 	if _city:
 		_pauses_with_the_game(_city)
@@ -1862,7 +1866,7 @@ func _everybody_pauses_with_the_game_again() -> void:
 		_step_out.process_mode = Node.PROCESS_MODE_PAUSABLE
 
 ## Nobody walks where she comes out, nor into her while she stands there: the crowd goes round the sidewalk below
-## her door until she has walked off it (`DoorstepHold`, told of her by the tick of play).
+## her door until she has walked off it (`DoorstepHold`, told of her as play begins and by every tick of it).
 func _keep_the_crowd_off_her_doorstep() -> void:
 	if _doorstep_hold:
 		_doorstep_hold.give_back()
