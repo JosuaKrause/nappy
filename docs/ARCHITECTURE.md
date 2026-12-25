@@ -377,6 +377,12 @@ src/
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
+	lane_run.gd           one lane of one street and the way it is gone along
+	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
+	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
+	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
+	pan_timetable.gd      when and where each car of such a way is put down, laid out for the whole way before
+	                      it begins (`PanTimetable`)
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile

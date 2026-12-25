@@ -1591,7 +1591,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
 ## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
 ## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
-## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
+## are seated to be in view all along the pan (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
@@ -1646,10 +1646,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
 		var pan_cars := RandomNumberGenerator.new()
 		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
-		crowd.seat_cars_for_the_shot(OpeningShot.PAN_CARS, pan_cars,
-				func(at: Vector2, velocity: Vector2, lead: float, unseen: bool) -> bool:
-					return shot.suits_a_car(at, velocity, lead, picture, unseen),
-				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
+		crowd.seat_cars_for_the_shot(shot.way_past_the_cars(picture), pan_cars)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
 
