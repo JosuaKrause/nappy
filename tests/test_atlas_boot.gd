@@ -500,19 +500,22 @@ func _rig(t: TestRunner, male: bool, atlas: AtlasLibrary) -> Stroller:
 	rig.set_physics_process(false)
 	return rig
 
-## One live page texture per group the run log says is held, taken through `region()` so the object
-## compared is the one a draw call would actually reach.
+## One live page texture per group the run log says is held, taken through `region()`, or for a page of numbers through
+## `region_by_number()`, so the object compared is the one a draw call would actually reach.
 func _page_objects(atlas: AtlasLibrary, watched: PageLog) -> Dictionary:
 	var objects: Dictionary = {}
+	var canvas := Node2D.new()
 	for group: StringName in AtlasTable.baked().groups():
 		if not watched.held(group):
 			continue
 		var sample := _a_region_of(group)
 		if sample == &"":
 			continue
-		var region := atlas.region(sample)
+		canvas.material = atlas.material_of(sample)
+		var region := atlas.region_by_number(sample, canvas) if atlas.is_by_number(sample) else atlas.region(sample)
 		if region != null:
 			objects[group] = region.atlas
+	canvas.free()
 	return objects
 
 func _a_region_of(group: StringName) -> StringName:

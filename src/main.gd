@@ -40,8 +40,8 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## taken beside it in `_hold_every_page_a_day_draws()`. **Nor is `interior`**, which no ordinary
 ## day enters a building to draw; the escape's own boot takes that one.
 ##
-## **`events` and `men` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
-## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
+## **`events`, `men` and `dogs` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
+## the finale's crater, the policeman, the guard and the robber, and the dogs (the dog walker is out on every day), and a day can stream any row drawn
 ## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 ##
 ## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
@@ -50,10 +50,12 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
-	&"events", &"men", &"front_fire", &"shadows",
+	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	SidewalkPeople.PAGE,
+	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
+	&"burst_water_main_paved_up", &"burst_water_main_shadow",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -2117,9 +2119,10 @@ func _exit_tree() -> void:
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
 ## open request — so the only lever left is a real draw call. Throwaway `Node2D`s draw the
 ## halo material, the lost-day grey, the south water's lines (`SouthWaterTile.lines_material()`, the material its
-## tile draws with) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
+## tile draws with), the doorway she comes out through, the colors of a picture held by number
+## (`AtlasLibrary.warm_material()`, the burst water main's) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
 ## are freed after the frame reaches the renderer. Their shader outputs are
-## transparent (the water's and the lamps' draw a transparent colour), so the boot
+## transparent (all but the halo's and the grey's draw a transparent colour), so the boot
 ## cannot flash any probe even though all sit inside the visible canvas. The sea wall's shaders
 ## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
 ## small viewport of their own, which nothing shows.
@@ -2184,8 +2187,8 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	grey_probe.queue_redraw()
 
 	var lamp_probes: Array[Node2D] = []
-	# The lamps' lights, and the doorway she comes out of her home through.
-	var shone: Array[Material] = [Stroller.doorway_material()]
+	# The lamps' lights, the doorway she comes out of her home through, and the colors of a picture held by number.
+	var shone: Array[Material] = [Stroller.doorway_material(), AtlasLibrary.warm_material()]
 	shone.append_array(LampShine.warm_materials())
 	for shining in shone:
 		var lamp_probe := Node2D.new()

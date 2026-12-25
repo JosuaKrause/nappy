@@ -171,7 +171,7 @@ func _test_both_rotor_phases_share_one_registration(t: TestRunner) -> void:
 	t.check(authored.size() == 2 and authored[0] == authored[1],
 			"both rotor phases share one registration in the housing canvas")
 
-## A crash and a burst main are drawn in slices, each holding its part's scenery
+## A crash is drawn in slices, each holding its part's scenery
 ## (`SpreadLook.Slice`, `EventScenery`), so what is asked here is asked of every slice's. The
 ## axis it spreads on is the street it stands on (`EastWestStreet` is one running east-west), the
 ## way the game hands `setup()` a map. What each layer of the scenery stands is read off a recording
@@ -180,7 +180,7 @@ func _test_both_rotor_phases_share_one_registration(t: TestRunner) -> void:
 func _test_event_parts(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
-	for id: String in ["car_accident", "burst_water_main"]:
+	for id: String in ["car_accident"]:
 		for vertical: bool in [false, true]:
 			var instance := EventInstance.new()
 			var laid := RecordingSceneryDrawer.new()
@@ -224,8 +224,7 @@ func _test_event_parts(t: TestRunner) -> void:
 			t.check(body != null and instance.is_solid(), "%s/%s stands a solid body" % [id, vertical])
 			t.check(first_ask,
 					"the event's first drawn frame asks for its draw, so the gate is live for the check below")
-			var period := EventPictures.CAR_ACCIDENT_SMOKE_PERIOD if id == "car_accident" \
-					else EventPictures.BURST_MAIN_SPLASH_PERIOD
+			var period := EventPictures.CAR_ACCIDENT_SMOKE_PERIOD
 			var before := {}
 			for layer: SceneryLayer in moving + still:
 				before[layer] = _pictures_on(laid, layer)
