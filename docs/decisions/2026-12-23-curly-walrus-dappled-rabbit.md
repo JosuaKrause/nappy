@@ -2,7 +2,7 @@
 
 The rest of the entry's step 7. The shouting man and the man with the leaf blower are the record curly-walrus-pebbly-marten.
 
-**The player's words**, direct quotes: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten). Of a walk with fewer pictures: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala). Of the man with the dog, asked whether he should walk on: "yes, he keeps walking" (inbox #2697 in azure-sparrow). Of new models altogether: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow). How the dogs and the man look was the orchestrating session's pick, shown on the page of pictures (#2231) too, and of the dogs in the running game they say: "love it" (inbox #2800).
+**The player's words**, direct quotes: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten). Of a walk with fewer pictures: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala). Of the man with the dog, asked whether he should walk on: "yes, he keeps walking" (inbox #2697 in azure-sparrow). Of new models altogether: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow). How the dogs and the man look was the orchestrating session's pick, shown on the page of pictures (#2231) too, and of the dogs in the running game they say: "love it" (inbox #2800 in brisk-alpaca).
 
 **Built.**
 - **One dog model, three breeds**: the walked one tan with a red collar, the loose one white and brown with its leash dragged behind, the one that comes at her larger, black, with ears that stand and no collar. The man is on the body and the 32-picture walk of the city's people. 1176 pictures and 584 shadows; the 46 old drawings, their comic transfers and tables are gone. Pictures, sizes and how to make them again: `docs/evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/README.md`.
@@ -12,6 +12,7 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 - **What play reads of their size are constants**, the sizes the old drawings had, so that no canvas changes when she is noticed or how far a bite reaches.
 - **The dogs' own atlas page**, `dogs`, held on every day, since the dog walker is out on every day.
 - **An atlas page is packed tallest first** and no longer largest area first.
+- **The atlas suite asks for a view's own transfer path by made-up names**: no diagonal picture with a comic transfer is left in the tree, the dogs' having been among the last, and `AtlasLibrary.illustrated_path_for()` could still lose a view's suffix for the next one. The bake takes what stands at that path for every name alike.
 - **A badge and thought picture of each dog** cut to what is drawn, the black one's with a pale line round it.
 
 **Measured beside main.**
@@ -19,7 +20,7 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 - The day-1 lesson's dog walker: created, first seen, thought about, barking and paid for the same, line for line, on 25 city seeds and on 42 walks over 21 seeds, all at her new pace.
 - Any other dog walker is put down 25 to 33 px further off going across or coming down the screen (379 and 372 px for 346, 224 for 196), nowhere nearer, and the same coming up: his dog goes ahead of him now, and on main it stood in her view in the frame it was made. At a walk toward each other that is a fifth of a second later. The loose dog coming down starts 17 px further off, for its long shadow.
 - A frame with three dogs in view, each beside the same street without them, medians on a loaded machine, measured before #2615: 2.1 ms more for 1.6 on main without drawing to a screen, 4.8 for 3.9 with it; 82 draw calls for 66.
-- All atlas pages together, beside main with what fills a sidewalk (#2776) in both: 84.3 MB in memory for 83.2, 14.5 MB as files for 13.4.
+- All atlas pages together, beside main with the tunnel and the bridge (#2783) in both: 95.0 MB in memory for 94.1, 17.2 MB as files for 16.2.
 
 **At her pace (#2615)** the loose dog runs 164 px a second for 132 and the charging one 175.5 for 130; the man with his dog goes 32 as before, and the trot of a dog that gives up 110.
 - **A run is picked for the frame that is drawn**, as a walk is. The game moves things 30 times a second, and a bound showed 5 to 11 of its 24 pictures, while a paw that was down went along by up to 4.5 px; now 13 to 23 are shown and it moves 0.9 to 2.7 px, about what one picture is.
@@ -84,7 +85,7 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 
 **Of these models themselves**
 
-- "love it" (inbox #2800), of the clips of the dogs in the running game on the page of pictures (#2231): the black one that comes at her and the one that gives up at a barrier, the man with his dog, the loose one with its leash. Breeds, coats, clothes and sizes are the assistant's picks, shown in those clips.
+- "love it" (inbox #2800 in brisk-alpaca), of the clips of the dogs in the running game on the page of pictures (#2231): the black one that comes at her and the one that gives up at a barrier, the man with his dog, the loose one with its leash. Breeds, coats, clothes and sizes are the assistant's picks, shown in those clips.
 
 **Older words of theirs that the game already meets and that this leaves alone:**
 
