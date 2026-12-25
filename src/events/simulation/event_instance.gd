@@ -1975,9 +1975,8 @@ func is_telegraphing_still() -> bool:
 # The event half of "every living thing that moves has a stride" — a two-frame alternation: the
 # stride is kept here, by the ground the event covers, and read by whichever look draws a second frame (`EventLook.gait_is_stepping()`).
 
-## Radians of gait phase per pixel walked: the mother's own rate (`Stroller.GAIT_RATE`), so a figure
-## drawn in her idiom steps as she does. Stated here rather than read from her, since how fast an
-## event's figure steps is the event's own.
+## Radians of gait phase per pixel walked: one cycle of two steps in about 70 px of ground. Stated
+## here, since how fast an event's figure steps is the event's own.
 const GAIT_RATE := 0.09
 
 ## Advances `_gait_phase` by `moved` (px covered this tick, positive or exactly zero — `_tick()`

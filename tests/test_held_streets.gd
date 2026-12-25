@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_a_held_segment_is_held_for_the_reasons_it_was_given(t)
 	_test_only_a_door_or_a_home_street_is_crossable(t)
 	_test_a_body_stands_across_a_closure_a_wall_and_a_hard_seal(t)
+	_test_a_seal_that_shuts_by_its_noise(t)
 	_test_a_copy_and_a_clear_are_independent(t)
 
 func _test_a_held_segment_is_held_for_the_reasons_it_was_given(t: TestRunner) -> void:
@@ -63,6 +64,17 @@ func _test_a_body_stands_across_a_closure_a_wall_and_a_hard_seal(t: TestRunner) 
 	held.hold(home, HeldStreets.Why.HOME)
 	t.check(not held.has_a_body_across(door) and not held.has_a_body_across(home)
 			and not held.has_a_body_across(Vector3i(0, 0, 0)), "a door, a home street and a street not held have none")
+
+## **A seal's noise is a reason of its own beside the seal**: the street has a body across it as every hard seal's
+## has, and only the one held for its noise is shut by it.
+func _test_a_seal_that_shuts_by_its_noise(t: TestRunner) -> void:
+	var held := HeldStreets.new()
+	held.hold(A, HeldStreets.Why.SEAL)
+	held.hold(A, HeldStreets.Why.NOISE)
+	held.hold(B, HeldStreets.Why.SEAL)
+	t.check(held.is_shut_by_noise(A) and held.has_a_body_across(A) and not held.is_crossable(A),
+			"a seal that shuts by its noise says so, and is a seal like any other to the crowd")
+	t.check(not held.is_shut_by_noise(B) and not held.is_shut_by_noise(C), "a seal that shuts by its bodies does not, nor a street not held")
 
 func _test_a_copy_and_a_clear_are_independent(t: TestRunner) -> void:
 	var held := HeldStreets.new()

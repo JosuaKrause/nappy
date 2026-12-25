@@ -133,7 +133,7 @@ func _frame(map: CityMap, tile: Vector2i, seconds: float, heading: Vector2) -> H
 	return HintFrame.new(map.tile_to_world(tile), heading, seconds)
 
 func _watcher(map: CityMap, route: TutorialRoute) -> BackToRouteWatcher:
-	var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map))
+	var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map), ShutStreets.new(map))
 	watcher.begin_walk(route)
 	return watcher
 

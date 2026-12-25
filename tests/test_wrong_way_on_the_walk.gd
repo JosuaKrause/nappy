@@ -20,7 +20,7 @@ func run(t: TestRunner) -> void:
 	for seed_value in SEEDS:
 		var tally := {"steps": 0, "asked": 0, "park": 0}
 		var watching := func(map: CityMap, route: TutorialRoute) -> Callable:
-			var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map))
+			var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map), ShutStreets.new(map))
 			watcher.begin_walk(route)
 			return func(at: Vector2, facing: Vector2, seconds: float) -> void:
 				var frame := HintFrame.new(at, facing, seconds)

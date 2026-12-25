@@ -18,8 +18,9 @@ the exclamation mark has the column. The cloud itself holds no words.
    and does it help the street she is deciding about, or crowd it?
 2. Do its words match what the cloud says, every time, and does it come and go with the cloud, never earlier,
    never later?
-3. Do the words sound like her: "The way is blocked. I'd better turn back.", "This doesn't look right. I'll try a different
-   way." (the wrong way with its arrow up, and "I should find a park." once the arrow is off), "I shouldn't walk in the road. I'll use the crosswalk.", "The sidewalk is
+3. Do the words sound like her: "The way is blocked. I'd better turn back.", "This isn't the way I planned. I'll go back to
+   it." (off the way shown, with its arrow up; "This doesn't look right. I'll try a different way." on a street that
+   is shut; "I should find a park." once the arrow is off), "I shouldn't walk in the road. I'll use the crosswalk.", "The sidewalk is
    blocked. I should cross the street.", "That loose dog is barking. I'd better keep away.", "I should take her to a park. She'll sleep there.",
    "Hmm, what is that chalk mark?", "I can walk through the gatehouse."?
 
