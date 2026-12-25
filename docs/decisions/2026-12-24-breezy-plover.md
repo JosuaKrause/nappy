@@ -28,6 +28,8 @@ So three quarters or more on the streets running across and nine tenths beside t
 
 **The days beside the build without a body** (thirty cities, days 12 to 14): every plan, every closed street, the task's place and whom the mark sends in, and where, the same on all 90 days (`tests/probes/breezy_plover_days_beside_main.gd`, run on both). No ground and no calm area is cut off by a heap. The way to where she stands for the task is as long as without the heaps in 122 of 180 readings and one to four tiles longer in the rest.
 
+**The escape.** 48 walks of the escape's city section end as on main, to the tenth of a second (`tests/probes/escape_winnable.gd`).
+
 **The walkers.** Beside 48 heaps for a minute each (two cities, days 12 and 14, the upper sidewalks, the lower ones and beside a street running up), and again with the heaps' bodies off (`tests/probes/breezy_plover_past_a_heap.gd`):
 
 | | with the body | without |
