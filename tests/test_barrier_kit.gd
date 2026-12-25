@@ -73,7 +73,7 @@ func _test_a_piece_down_the_screen_leaves_a_man_his_place(t: TestRunner) -> void
 	}
 	for force: BarrierKit.Force in BarrierKit.Force.values():
 		for piece: BarrierKit.Piece in places:
-			var its := BarrierKit.piece(force, piece, false, true)
+			var its := BarrierKit.piece(force, piece, false)
 			var picture := BakedRegions.picture(page, StringName(its.picture()))
 			var under := 0
 			for along: float in places[piece]:

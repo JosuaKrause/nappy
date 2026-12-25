@@ -23,6 +23,9 @@ const HIS_BOOTS := 9.0
 const A_TOE := 2
 ## How much of him, in px down from the top of his helmet, is his head: nothing lies over it, wherever he stands.
 const HIS_HEAD := 12.0
+## How far up from his feet, in px, his belt is. Behind the army's fence its rail and the two wires next to it run together there;
+## above it lie mesh and single wires alone.
+const HIS_BELT := 18.0
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -89,7 +92,7 @@ func _check(t: TestRunner, atlas: AtlasLibrary, what: String, map: WorldMap, bod
 		for part in row:
 			for at in _hides(atlas, part, him):
 				hidden += 1
-				solid += 1 if at.y < feet.y - HIS_BOOTS and _is_solid(atlas, part, at) else 0
+				solid += 1 if at.y < feet.y - HIS_BELT and _is_solid(atlas, part, at) else 0
 				on_his_head += 1 if at.y < _top_of(atlas, him) + HIS_HEAD else 0
 				above_his_boots += 1 if at.y < feet.y - HIS_BOOTS else 0
 				if not by.contains(part.picture as String):
@@ -98,7 +101,7 @@ func _check(t: TestRunner, atlas: AtlasLibrary, what: String, map: WorldMap, bod
 		var stands_behind_it := not stood[0].runs_vertically() and from_the_row.y < 0.0
 		if stands_behind_it and day >= BarrierKit.ARMY_FROM_DAY and not stood[0].row_id().begins_with("checkpoint"):
 			t.check(solid == 0 and on_his_head == 0,
-					"%s: the man at %s is seen through the fence (%d px of him under mesh and wire, %d under something solid, %d on his head, by%s)"
+					"%s: the man at %s is seen through the fence (%d px of him under mesh and wire, %d above his belt under something solid, %d on his head, by%s)"
 					% [what, from_the_row, hidden, solid, on_his_head, by])
 			continue
 		t.check(above_his_boots == 0 and (stands_behind_it or hidden <= A_TOE),

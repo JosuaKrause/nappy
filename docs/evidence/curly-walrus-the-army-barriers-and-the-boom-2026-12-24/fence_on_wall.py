@@ -5,7 +5,6 @@ Laid out of the same pieces as `army.py`'s kinds, each on the ground the game's 
 """
 
 import math
-import os
 import random
 
 from army import CONCRETE, CONCRETE_DARK, CONCRETE_TOP, DAMP, PARTS
@@ -51,7 +50,7 @@ def length_of_wall(on, u0, u1, seed, ends, word=None):
 
 def chain_link(on, u0, u1):
     """The mesh between two posts: wires that cross aslant, a light top rail and a wire along the foot."""
-    a, b, low, high, pitch = u0 + 1.2, u1 - 1.2, WALL + 1.5, RAIL - 1.5, float(os.environ.get("PITCH", "7.0"))
+    a, b, low, high, pitch = u0 + 1.2, u1 - 1.2, WALL + 1.5, RAIL - 1.5, 7.0
     on.thing(0, 0)
     tall, wide = high - low, b - a
     for k in range(math.ceil((wide + tall) / pitch)):
