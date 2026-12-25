@@ -7,14 +7,20 @@ never seen one where it stays level". Of three kinds of the army's on a first sh
 with further photographs: "I think the one with concrete plus wired fence plus barbed wire looks best." Of the sheet
 with that one: "I like the police one and the straight wires. The rings look nothing like the reference anyway".
 
+Of the first boom with its sign on it: "the boom looks nothing like its reference" · "also the stop sign shouldn't stick out" (inbox #2806), and:
+"the most obvious detail about the boom is the trapezoid narrows to the bottom (since the boom closes off the street almost without gap and it
+needs to be narrower to not collide with anything). while your version has a gap below the boom that one could almost drive under (with a sports
+car maybe) and it narrows to the top" (inbox #2813).
+
 **Claim.** Each stands on the ground the first version's stood on, so no body, place or way past changes. The booths are the first version's,
 unchanged: "Don't use the guardhouses from my photos. I think yours looked better."
-**Pictures**, all of the running game: `army-and-police.webp` (the army's and the police's; both kinds of street,
-shutting and with a sidewalk free), `boom-shut-half-up.webp`, `boom-goes-up-and-down.webp` (a picture every 50 ms of the game's own time, three of
-its frames at 60 a second; `CLIP=boom DAY=9`), `variants.webp` (the first sheet).
-`boom-beside-its-photographs.webp` is no capture: `boom_sheet.py` puts the model of `boom_with_its_sign.py` between the game's booths, beside the
-three photographs. The two captures of the boom show the model before it, which the game draws.
-**Limits.** `variants.webp` is the running game's, on its own streets, with the drawn street trees, sacks and litter taken off.
+**Pictures**, all of the running game but one: `army-and-police.webp` (the army's and the police's; both kinds of street,
+shutting and with a sidewalk free), `boom-shut-half-up.webp` and `boom-goes-up-and-down.webp` (both kinds of street; a picture every 50 ms of the
+game's own time, three of its frames at 60 a second; `CLIP=boom DAY=9`), `variants.webp` (the first sheet).
+`boom-beside-its-photographs.webp` is no capture: `boom_sheet.py` puts the pictures the game draws together, between the game's booths, beside the
+three photographs.
+**Limits.** The captures are the running game's, on its own streets, with the drawn street trees, sacks and litter taken off. In the boom's
+nobody but her walks, and the arm goes up and down by itself.
 
 ## The army's: a fence on a wall
 
@@ -42,13 +48,30 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
 
 ## The boom
 
-A yellow truss of two bars that run together at its end, red and white stripes along both, the STOP sign fixed between them, a short striped arm
-and the counterweight behind the pivot, on a block of concrete. Length, place, height, the six pictures and their time are the first version's.
+`boom_with_its_sign.py`, after the player's three photographs. Length, place, height, the six pictures and their time are the first version's.
 
-- **On a street running up** the sign turns with the arm and lies on its side when the arm is up.
-- **On one running across** the game draws the lowered arm in three parts (`BarrierKit.BOOM_CUTS`), so that the plates lie before a car of the
-  upper lane and behind one of the lower. The arm is seen from its end, where a plate square to the cars shows only its edge. Two plates stand on it as a V, each
-  turned 30 degrees to its own side; they go up with the arm and tip over backwards.
+| Part | What it does | What follows for its shape |
+|---|---|---|
+| cabinet | holds the motor and carries the arm | plain steel, to her waist, a door with a handle, beside the lane |
+| bearings | the arm turns between them | two cheeks on the cabinet's lid with the bolt through them |
+| counterweight | balances the arm | a short arm behind the pivot, outside the cabinet, so it sinks as the long one rises |
+| upper beam | carries everything | thick, from the pivot to the fork, deepest near the pivot |
+| lower beam | closes the gap a car or a pram could go under | 16 cm over the road, shorter at both ends, so it hits nothing |
+| gusset, slanted end, crosspiece | tie the lower beam to the upper one | a solid plate near the pivot, a slope and a post at the far end |
+| red and white plates | show the arm to a driver | let into the yellow, on both faces |
+| STOP sign | tells the driver | between the beams in the arm's own plane, lettered on both sides, turning with the arm |
+| signal | says that the way is shut | two red lenses to either side, on a post beside the cabinet; dark once the arm is up |
+| fork | takes the arm's end | steel, at the far curb |
+
+- **On a street running across** the arm is seen from its end, where neither its faces nor the sign show. The red and white goes round its outer edges
+  there as well. The game draws the lowered arm in three parts (`BarrierKit.BOOM_CUTS`), so that it lies before a car of the upper lane and behind one
+  of the lower.
+- **Narrower than in the photographs**: the cabinet is 19 px wide and the counterweight's arm short, since there is no more room between the lane and
+  the booth with its sandbags.
+
+Tried and left: a truss of two striped bars that ran together at its end, narrow above and high over the road, which the player turned down; two
+plates set as a V on the arm on a street running across, which stuck out; a second plate on the sign's far face, which showed as a white ghost once
+the arm leaned.
 
 ## What was looked at
 
@@ -76,7 +99,7 @@ booths and renderer from `curly-walrus-the-roadblock-and-the-checkpoint-2026-12-
 
 ```bash
 here=docs/evidence/curly-walrus-the-army-barriers-and-the-boom-2026-12-24
-KIND=F blender --background --factory-startup --threads 4 --python $here/render_kit.py -- --out DIR/F   # A, B and C the same way
+KIND=F blender --background --factory-startup --threads 4 --python $here/render_kit.py -- --out DIR/F --card   # A, B and C the same way
 cp DIR/F/*.png art/illustrated/barrier-kit/ && uv run python $here/anchors.py DIR/F/things.json
 cp docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/in_the_game.gd tests/probes/   # and away again
 STAND=1 DAY=13 SEED=4242 SHOTS=DIR/shots-F godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/in_the_game.gd
