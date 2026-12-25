@@ -123,6 +123,12 @@ the cross step leaves it walking along the street beside the body and crossing o
 **And an agent already standing somewhere it may not be is left alone**, or the guard turns a bad
 placement into a permanent one.
 
+**A look ahead is kept for a tile, and one held by a body looks again if a body has changed since**
+(`LaneMover._look_ahead()`, `WorldMap.obstruction_version()`). Whoever has looked before a body stood in
+the next tile is held at its edge by the guard above, comes to no other tile, and would stand there for as
+long as the body does. Only the held one: everybody else meets the change in the next tile, and the whole
+crowd looking again on one tick is a hitch (`tests/probes/pebbly_ferret_bodies_change.gd`, `PART=cost`).
+
 ## A lane decision is stated over the lane, not over where the body happens to be
 
 `LaneMover._detour` has already carried a walker off its own lane, so a scan taken from the tile it
