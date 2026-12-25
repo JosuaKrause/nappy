@@ -673,9 +673,9 @@ square.
 | --- | --- | --- | --- | --- |
 | ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
 | in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
-| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
-| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
-| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
+| one walk across it | 4.0 s | 7.5 s | 8.1 s | 11.0 s |
+| a full meter of calm | 6.0 s | 8.4 s | 8.4 s | 11.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.04 | 1.08 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -917,7 +917,8 @@ sidewalks shut**, the player's own words for the entry grassy-beaver's lesson (c
 a dead end: "a deadend / both sidewalks are blocked" (curly-moose #819). Every street off the tree
 is sealed, so such a side street that day 2's tree leaves off it is usually one. A thinned soft pair
 leaves one sidewalk open and a car accident's gaps can be walked, so neither is a dead end by those
-words. Nothing builds one on purpose, so a city can have none; the record
+words. Her thoughts call the accident's street shut all the same, by its noise ("And it shuts its street to
+her by that noise", below). Nothing builds one on purpose, so a city can have none; the record
 grassy-beaver-rosy-trout holds how many a city has, counted when day 2 had no route of its own, and
 `tests/probes/grassy_beaver_day_two.gd` measures what day 2 leaves on its route instead (the record
 merry-lark-gray-owl holds what it printed).
@@ -2005,6 +2006,11 @@ burst main (a crater between two barriers) leave no gaps to close and stay at ze
 mouth rather than from the route: the junction box and her line through it lie outside its field, so the
 route itself stays as quiet as a soft pair leaves it.
 
+**And it shuts its street to her by that noise.** The road *"cannot be taken"* and the noise *"prevents the player from
+walking past it"* (PLAYTEST-01 12; PLAYTEST-63), so the street is held for the seal's noise beside the seal
+(`HeldStreets.is_shut_by_noise()`, from `EventDef.shuts_a_street_by_its_noise()`), and her thoughts there are those of a
+shut street (`ShutStreets`): pressed against its cars she thinks of turning back.
+
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
 stated over `obstructs_within()` — the ground the scene *closes*, half its street either way (120px on a street running across, 144 on one running up) — rather than over
@@ -2210,8 +2216,11 @@ past its first block is one this pass seals, and it seals each **at its mouth on
 than mid-street, so a step into it meets the seal at once: a soft pair, never the delivery van,
 which blocks her sidewalk for the first crossing lesson, nor the market stall, the noise she passes
 wide, and never thinned. No side street of the route is a precinct (the generator keeps precinct
-paving off the marked streets), so a pair always closes it. The seal stands the first tile in from the
-junction box that keeps its bodies, and hers beside them, out of the box, past any street tree.
+paving off the marked streets), so a pair always closes it. Each sidewalk's body stands at a place of its own
+(`SealPlanner._body_in_a_mouth()`): the nearest to the junction box that keeps it, and hers beside it, out of the box, clear
+of every tree's pit, of every fixture and of the ground a branch walks, and begun in the mouth's half of the street, so she
+meets it there. Where the rolled pair has no place on both sidewalks another of the day's pairs does, or each sidewalk takes
+the thing that fits it.
 **One mouth of day 2's route is named, and takes the loud car accident instead of a soft pair** (the
 walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
 the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
@@ -2564,7 +2573,7 @@ power station's: its facade is drawn whole whatever its condition says, and its 
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than `RoadsToAFront.ROOM` (1157px) of road at the other. Such a front burns only
+at one end with less than `RoadsToAFront.ROOM` (1216px) of road at the other. Such a front burns only
 where a look at her way offers the fire no other within a block of it, and only where a road ends in
 reach of it.
 
@@ -2648,21 +2657,25 @@ rather than smuggled in.
   threshold, since she walks the pavement and looks at it while the carriageway is behind her — a
   kerb, a road line, a crossing and the main road stay whole. A crack lies on the floor under everything
   that is laid on it, so at a block's corner it ends under the lowered curb.
-- **Loose litter.** Small ground decals — an eaten apple, a newspaper, a crushed cup, a torn bag,
-  a rolled can — placed at generation from the curve and a seeded roll, on pavements, alleys and
-  squares. Never on the road's own lanes and never inside a calm area, which falls out of the
+- **Loose litter.** Small ground decals — a newspaper, loose sheets, a cup, a can, a bottle, a shop's bag, a pizza box, an eaten apple —
+  from the curve and a seeded roll, on pavements, alleys and
+  squares, and at a curb or a wall's foot what the wind drifts together. Never on the road's own lanes and never inside a calm area, which falls out of the
   eligible ground rather than needing its own check: neither is either. They carry no body, no
   field and no y-sort — `CityDecals` draws them flat, between the ground and the buildings, so they
-  lie under everything the way a kerb or a centre line does.
-- **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts a couple
-  of days after that — the city's services failing in the back streets before they fail on the
-  ones she actually shops on. A single sack is a `Prop` with a `GroundShape` for its shadow and no
-  body, drawn exactly like a bollard; a heaped pile is the same, also with no body, and one leaning on a side wall has its far part
-  behind the building's corner — whether a pile
-  that narrows an alley should obstruct her is a decision for when one is actually seen standing in
-  an alley she has to use, not before. The mouse in the alley (`alley_mouse`) prefers a tile beside
-  a standing pile once both exist, as extra copies in the scheduler's own candidate roll rather
-  than as a new placement rule.
+  lie under everything the way a kerb or a centre line does, and she walks over them.
+- **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts from the day
+  after, the day of the first chalk mark, a few at first and all of them a day later — the city's services failing in the back streets before they fail on the
+  ones she actually shops on. **A place keeps its garbage and gathers more**: a tile's own roll says whether it has a
+  single sack or a pile, and a pile is two sacks at first, a heap from `GarbageSacks.HEAP_DAY` (day 8) and for half of
+  those on a sidewalk a large one from `GarbageSacks.LARGE_DAY` (day 12). Each leans on the wall behind it.
+  **None stands in anything the day puts down**: once the day is planned they are put out on ground that is free
+  (`TakenGround`, which asks the day's plans, the street's fixtures and the houses' ways in; somebody who stands and waits with no
+  body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
+  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
+  or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
+  behind it. They
+  have no body, a large heap neither: she walks through them. The mouse in the alley (`alley_mouse`) prefers a tile beside
+  a pile, as extra copies in the scheduler's own candidate roll rather than as a new placement rule.
 - **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
   every window above is boarded or broken, with nobody behind it: services gone the same day the block itself went dark.
   Short of a block actually boarding, a share of ordinary `COMMERCIAL` ground floors is shut behind its shutters too
@@ -3367,7 +3380,9 @@ Top-down camera with a fake vertical extrusion:
   kerb-side tile of a pavement, never within a
   tile of either end of its street (which is already where every crossing and every fixed
   checkpoint mouth stands — see "What closes a street" above) and never within a tile of the
-  home's own door. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
+  home's own door. **On a street running across that her first two walks mark** (`TutorialGround.marks()`) it stands only on
+  the first or the last tile a pit may take: the things that shut such a street at its mouth are half a block long, and a
+  pit further in would leave the sidewalk no room for one. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
   and like a park tree it has no body: she walks through a street tree exactly as she walks
   through one in a park, so a pavement with trees costs the route nothing a bare one does not.
 - **A tree and an event never share ground.** *(2026-09-12, the player: "events can only be placed
@@ -3497,7 +3512,7 @@ Top-down camera with a fake vertical extrusion:
 
 Editable SVG art lives in `art/`, which the engine ignores and the atlas bake reads —
 ground tiles under `art/tiles/`, building
-tiles under `art/buildings/`, the player carrying the baby under `art/rig/`, scenery under
+tiles under `art/buildings/`, scenery under
 `art/props/`, event bodies under `art/events/` — with a per-act palette multiplied
 over the whole canvas. `Palette` holds only the colours the code still chooses at runtime;
 a tree's green lives in the file that draws the tree.

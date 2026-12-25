@@ -64,9 +64,6 @@ const ARMY_TRUCK_BACK := "events/army_truck_back"
 const ARMY_TRUCK_FRONT_DIAGONAL := "events/army_truck_front_diagonal"
 const ARMY_TRUCK_BACK_DIAGONAL := "events/army_truck_back_diagonal"
 const FLAME := "events/flame"
-const BARRIER_SEGMENT := "events/barrier_segment"
-const BARRIER_SEGMENT_VERTICAL := "events/barrier_segment_vertical"
-const BARRIER_END := "events/barrier_end"
 const RUBBLE := "events/rubble"
 const CHECKPOINT_BLOCK := "events/checkpoint_block"
 const ROADBLOCK_SEGMENT := "events/roadblock_segment"
@@ -82,10 +79,8 @@ const CLOSING_ROADBLOCK_BLOCK := "events/closing_roadblock_block"
 const GUARD_SHADOW_RADIUS := 9.0
 
 const BARRICADE_PILE := "events/barricade_pile"
-const CAFE_TABLE := "events/cafe_table"
 const DOG := "events/dog"
 const CYCLIST := "events/cyclist"
-const STALL := "events/stall"
 ## The man with the leaf blower, the tube straight ahead of him.
 const LEAF_BLOWER := "illustrated/sweeper/stand_east_10"
 const PIGEON := "events/pigeon"
@@ -96,12 +91,10 @@ const CHATTING_MOTHER_WALKING := "events/chatting_mother_walking"
 const FALLEN_TREE := "events/fallen_tree"
 const CAR_ACCIDENT := "events/car_accident"
 const CAR_ACCIDENT_SHADOW := "events/car_accident_shadow"
-const SKIP := "events/skip"
 ## The food cart: its side, laid on an east-west street, and its end, laid on a north-south one, so
 ## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
-const SCAFFOLDING := "events/scaffolding"
 const BURST_MAIN := "events/burst_water_main"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
 const WORKS_FENCE := "events/works_fence"
@@ -218,31 +211,6 @@ const POSTER_CREW_SQUARE_BY_VIEW := {
 	"side": "events/poster_crew_square_side",
 	"front_diagonal": "events/poster_crew_square_front_diagonal",
 	"back_diagonal": "events/poster_crew_square_back_diagonal",
-}
-## Where a cafe's sitter sits from the middle of the table it sits at: `CAFE_SEAT_ALONG` of the table's
-## length along the frontage toward the chair, and `CAFE_SEAT_LIFT` px up the screen, a fixed screen-depth
-## nudge that puts the sitter visibly behind the table whichever way the frontage runs. The street seats
-## every sitter by it (`RankLook._cafe_seat()`), and a thought about the cafe seats its one sitter by it
-## (`thought_picture_of()`), so the cloud's table and sitter stand as the street's do.
-const CAFE_SEAT_ALONG := 0.26
-const CAFE_SEAT_LIFT := 7.0
-const CAFE_SITTER_BY_VIEW := {
-	"front": "events/cafe_sitter_front",
-	"back": "events/cafe_sitter_back",
-	"side": "events/cafe_sitter_side",
-	"front_diagonal": "events/cafe_sitter_front_diagonal",
-	"back_diagonal": "events/cafe_sitter_back_diagonal",
-}
-## A lean, not a stride: the sitters never move, so this alternates on
-## `EventLook.idle_is_stepping()`'s own timer rather than on `EventLook.gait_is_stepping()`'s distance.
-## Everything but the lap/table-contact stays put; the seated body above it leans a couple of pixels
-## — see the SVG's own comment.
-const CAFE_SITTER_BY_VIEW_B := {
-	"front": "events/cafe_sitter_front_b",
-	"back": "events/cafe_sitter_back_b",
-	"side": "events/cafe_sitter_side_b",
-	"front_diagonal": "events/cafe_sitter_front_diagonal_b",
-	"back_diagonal": "events/cafe_sitter_back_diagonal_b",
 }
 const PROTESTER_BY_VIEW := {
 	"front": "events/protester_front",
@@ -879,19 +847,19 @@ static func icon_for(look: EventDef.Look) -> String:
 	var standing := VehicleKit.standing_as(look)
 	if not standing.is_empty():
 		return standing[0].icon()
+	var filling := SidewalkFilling.drawn_as(look)
+	if filling != null:
+		return filling.icon()
 	match look:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
 		EventDef.Look.YELLER: return YELLER
 		EventDef.Look.DOG_WALKER: return PERSON
-		EventDef.Look.CAFE: return CAFE_TABLE
 		EventDef.Look.BUSKER: return BUSKER
-		EventDef.Look.ROADWORKS: return BARRIER_SEGMENT
 		EventDef.Look.FIRE_ENGINE: return FIRE_ENGINE
 		EventDef.Look.BURNING_BUILDING: return FLAME
 		EventDef.Look.BURNT_SHELL: return RUBBLE
 		EventDef.Look.LOOSE_DOG: return DOG
-		EventDef.Look.STALL: return STALL
 		EventDef.Look.LEAF_BLOWER: return LEAF_BLOWER
 		EventDef.Look.BIRDS: return PIGEON
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
@@ -913,8 +881,6 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.FIREFIGHT: return GUNMAN
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CAR_ACCIDENT
-		EventDef.Look.SKIP: return SKIP
-		EventDef.Look.SCAFFOLDING: return SCAFFOLDING
 		EventDef.Look.BURST_MAIN: return BURST_MAIN
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
@@ -977,9 +943,6 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 ##   dog makes the noise, and the walker who holds the lead makes none.
 ## - **The schoolchildren**: `SCHOOLCHILDREN_IN_A_THOUGHT` children side by side, so the cloud shows a pack
 ##   of children where one child would be a passer-by (`_schoolchildren_thought()`).
-## - **The cafe tables**: a table with its sitter, as the street seats one (`_cafe_thought()`): the
-##   conversation is the noise and the table the obstacle, and a bare table under the sound lines is
-##   furniture that makes a noise.
 ## Every other look shows its `silhouette_of()`, over one canvas. The choice is made here because a part
 ## under `src/events/data` may not name a view class.
 static func thought_picture_of(look: EventDef.Look) -> ThoughtPicture:
@@ -988,8 +951,6 @@ static func thought_picture_of(look: EventDef.Look) -> ThoughtPicture:
 			return overlaid([StringName(DOG)] as Array[StringName])
 		EventDef.Look.SCHOOLCHILDREN:
 			return _schoolchildren_thought()
-		EventDef.Look.CAFE:
-			return _cafe_thought()
 	return overlaid(silhouette_of(look))
 
 ## The parts `names` as a thought picture over one canvas the first part's own size, back to front: a silhouette as
@@ -1008,17 +969,6 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		var child := SCHOOLCHILD_A if i % 2 == 0 else str(SCHOOLCHILD_B_BY_VIEW["side"])
 		children.beside(StringName(child), native_size(child))
 	return children
-
-## The cafe as a thought shows it: one table with its sitter seated behind it, to its left and facing it, as
-## the street seats the sitter of a frontage's first table on a street that runs across the screen
-## (`RankLook._cafe_seat()`: `CAFE_SEAT_ALONG` of the table's length from its middle, `CAFE_SEAT_LIFT`
-## up the screen, in the side view), the sitter laid first so the table stands over the sitter's lap.
-static func _cafe_thought() -> ThoughtPicture:
-	var table := native_size(CAFE_TABLE)
-	var sitter := str(CAFE_SITTER_BY_VIEW["side"])
-	return ThoughtPicture.new() \
-			.standing(StringName(sitter), native_size(sitter), Vector2(-table.x * CAFE_SEAT_ALONG, -CAFE_SEAT_LIFT)) \
-			.standing(StringName(CAFE_TABLE), table, Vector2.ZERO)
 
 ## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
 ## `WORKS_FENCE`) draws,
@@ -1064,13 +1014,7 @@ static func wide_scene_shadow(picture: String) -> String:
 		return CAR_ACCIDENT_VERTICAL_SHADOW
 	return ""
 
-## The roadworks panel source follows the spread's authored projection. The vertical source is
-## selected for an east-west street or horizontal alley; the ordinary source remains the broad
-## panel for a north-south street or vertical alley.
-static func roadwork_segment_texture(spread_vertical: bool) -> String:
-	return BARRIER_SEGMENT_VERTICAL if spread_vertical else BARRIER_SEGMENT
-
-## The roadblock's barrier follows the same projection rule as the roadworks one above: the
+## The roadblock's barrier follows the spread's authored projection: the
 ## end-on picture for a band stacked down a north-south column (an east-west street or a
 ## horizontal alley), the broadside one otherwise. Stacking the broadside picture down a column
 ## repeats a side view per segment rather than drawing one barrier running away from the camera.
@@ -1087,9 +1031,6 @@ static func closing_roadblock_segment_texture(spread_vertical: bool) -> String:
 const BOB_PER_PX := PI / 34.0
 const BOB_HEIGHT := 2.5
 
-## A few seconds per swap — slow enough that a café frontage reads as sitting rather than
-## fidgeting. See `EventLook.idle_is_stepping()`.
-const SITTER_IDLE_PERIOD := 3.4
 ## A strum's own tempo. See `EventLook.idle_is_stepping()`.
 const BUSKER_STRUM_PERIOD := 0.5
 ## A brush stroke's, for a poster crew pasting. See `POSTER_CREW_BY_VIEW_B`.
@@ -1123,7 +1064,9 @@ const ATLAS_GROUP := &"events"
 ## van has its page on its own day alone (`ResistanceHappenings.pages_of()`).
 const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
-	&"vehicle_burnt_out_cars", &"vehicle_police_car"]
+	&"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
+	SidewalkPeople.PAGE,
+]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
 ## (`EventSurroundings.drawn_from()`), whose own `get_size()` is the source picture's size, so every offset,
@@ -1186,6 +1129,11 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		_collect(sources, modelled.pictures())
 	for standing in VehicleKit.standing_as(look):
 		_collect(sources, standing.standing_pictures())
+	var filling := SidewalkFilling.drawn_as(look)
+	if filling != null:
+		_collect(sources, filling.pictures())
+		for one in filling.people():
+			_collect(sources, one.pictures())
 	match look:
 		EventDef.Look.CAT:
 			_collect_views(sources, [CAT_CROUCHED_BY_VIEW, CAT_RUNNING_BY_VIEW,
@@ -1200,13 +1148,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.DOG_WALKER:
 			_collect_views(sources, [PERSON_BY_VIEW, PERSON_BY_VIEW_B, DOG_BY_VIEW, DOG_BY_VIEW_B,
 					DOG_BY_VIEW_C])
-		EventDef.Look.CAFE:
-			_collect_views(sources, [CAFE_SITTER_BY_VIEW, CAFE_SITTER_BY_VIEW_B])
-			_collect(sources, [CAFE_TABLE])
 		EventDef.Look.BUSKER:
 			_collect_views(sources, [BUSKER_BY_VIEW, BUSKER_BY_VIEW_B])
-		EventDef.Look.ROADWORKS:
-			_collect(sources, [BARRIER_SEGMENT, BARRIER_SEGMENT_VERTICAL, BARRIER_END])
 		EventDef.Look.FIRE_ENGINE:
 			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
 			for lamp: StringName in FIRE_ENGINE_LAMPS:
@@ -1222,8 +1165,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [RUBBLE])
 		EventDef.Look.LOOSE_DOG:
 			_collect_views(sources, [DOG_BY_VIEW, DOG_BY_VIEW_B, DOG_BY_VIEW_C])
-		EventDef.Look.STALL:
-			_collect(sources, [STALL])
 		EventDef.Look.LEAF_BLOWER:
 			# Drawn from a model, with what lies and flies ahead of him (`LeafBlowerLook`).
 			pass
@@ -1277,10 +1218,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [COLLAPSED_FRONTAGE])
 		EventDef.Look.WORKS_FENCE:
 			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
-		EventDef.Look.SCAFFOLDING:
-			_collect(sources, [SCAFFOLDING])
-		EventDef.Look.SKIP:
-			_collect(sources, [SKIP])
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.CHECKPOINT_HUT:

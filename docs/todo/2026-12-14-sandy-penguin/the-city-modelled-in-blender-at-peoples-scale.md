@@ -1,6 +1,6 @@
 # The city modelled in Blender at people's scale
 
-**The plan:** [plan.md](plan.md), signed by two planners, gives the pull requests in section 5, each with its mechanism, its files and what it waits on. The first is the picture of one street corner (section 10), which the player judges before the streets and blocks change in the game.
+**The plan:** [plan.md](plan.md), signed by two planners, gives the pull requests in section 5, each with its mechanism, its files and what it waits on. The first is the picture of one street corner (section 10). No step waits for the player to judge a picture before it goes into the game (inbox #2785 in velvet-sparrow).
 
 **What the player gets:** the city at the scale of the people and the vehicles: the shops, doors, buildings and water towers modelled in Blender, with doors as tall as a person and water towers whose shadows fall as they would from the real thing.
 

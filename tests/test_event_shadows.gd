@@ -191,12 +191,12 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.release(&"events")
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
-## `RoadblockLook.PostedGuard`): the slices of a barrier, a café, a protest and a roadblock fill the ground
+## `RoadblockLook.PostedGuard`): the slices of a barrier, a protest and a roadblock fill the ground
 ## under them, and each of the two guards posted at a roadblock casts the long one rendered of him to the
 ## shadow node of his own node, on the shadows' layer.
 func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
 	var atlas := _atlas()
-	for id: String in ["barricade", "cafe_tables", "protest", "roadblock"]:
+	for id: String in ["barricade", "protest", "roadblock"]:
 		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
 		var under_slices := 0
 		var under_guards := 0

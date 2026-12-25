@@ -553,7 +553,7 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	if not her.is_near(ahead):
 		_over_for_her = 0.0
 		return WayPastHer.new()
-	_keep_over_for(her.ground())
+	_keep_over_for(her.ground(), her.going())
 	var speed := _mover.speed()
 	var queues := not _lane.is_in_the_arc() and _lane.gap_ahead() < INF and _lane.leader_speed() < VehicleTouch.MOVES_FROM
 	if queues:
@@ -577,13 +577,13 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	return answer
 
 ## **It keeps over for `her` at the curb beside its way** (`LaneBerth.beside()`): in the lane it drives as far as it drives
-## straight on, and in the one it turns into, by where its arc ends, until the arc has begun.
-func _keep_over_for(her: HerGround) -> void:
+## straight on, and in the one it turns into, by where its arc ends, until the arc has begun. She is `going` as she does.
+func _keep_over_for(her: HerGround, going: Vector2) -> void:
 	var turn := _lane.turn()
 	var is_in_the_arc := _lane.is_in_the_arc()
 	var runs := 0.0 if is_in_the_arc else _straight_ahead() if turn == null else _lane.turn_run_up()
 	_over_for_her = LaneBerth.beside(her, _car, _lane.street().lane(_lane.lane_index()), _lane.is_vertical(), _lane.lane_centre(), _mover.position,
-			_mover.heading(), runs)
+			_mover.heading(), runs, going)
 	_berth.keep(_over_for_her)
 	if turn == null or is_in_the_arc or turn.is_about_face():
 		return
@@ -591,7 +591,7 @@ func _keep_over_for(her: HerGround) -> void:
 	var joins := _map.lattice().streets(up).lane(turn.exit_lane_index())
 	var line := CrowdLanes.lane_centre(_map.lattice().streets(up), turn.exit_corridor_index(), turn.exit_lane_index())
 	_end_the_turn_off_its_line(-joins.curb_side() * LaneBerth.beside(her, _car, joins, up, line, turn.lands_at(), turn.landing_heading(),
-			Tuning.CAR_ZEBRA_SIGHT))
+			Tuning.CAR_ZEBRA_SIGHT, going))
 
 ## Has the turn it has not begun end `off` px off its lane's line, where it has the run-up for that and sweeps nothing but
 ## road; as it was otherwise.
@@ -1134,6 +1134,8 @@ func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
 ## caller's next move depends on it: the lane the arc lands in empties by itself and the ground it
 ## sweeps does not. See `TurnRefusal`.
 func _commit_to_a_turn(turn: CarTurn) -> TurnRefusal:
+	if not turn.has_a_circle():
+		return TurnRefusal.TOO_TIGHT
 	var along := _lane.position_along()
 	var run_up := (turn.entry_point_along() - along) * _lane.direction()
 	# Further off than the car watches a junction from is further off than it can know the road is

@@ -82,6 +82,7 @@ func run(t: TestRunner) -> void:
 	_test_friction_is_drawn_onto_the_routes_streets(t)
 	_test_a_wall_never_stands_on_a_route(t)
 	_test_a_long_vehicle_keeps_a_corner_open(t)
+	_test_what_fills_a_sidewalk_keeps_a_corner_open(t)
 	_test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t)
 	_test_a_front_that_burns_has_road_for_its_engine(t)
 
@@ -250,6 +251,30 @@ func _test_a_long_vehicle_keeps_a_corner_open(t: TestRunner) -> void:
 					t.check(long.has(tile) == (from_the_end > 0), "a vehicle reaching 70px is %s %s, where it leaves %dpx"
 							% ["offered" if from_the_end > 0 else "refused", name, left + 32 * from_the_end])
 					t.check(short.has(tile), "a vehicle reaching 22px is offered %s" % name)
+
+## **What fills its sidewalk leaves her the crossing street's as well** (`SidewalkFilling`): beside a junction of a street
+## running across, the restaurant's tables would leave her 17px of it and the dug-up sidewalk 27, so neither is offered the
+## first tile, and both are the next. Up the screen both are short enough for the first. The two are of two lengths and
+## neither is given the other's answer.
+func _test_what_fills_a_sidewalk_keeps_a_corner_open(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var ground := RowGround.new(SpanningStreets.map_of(lattice), null, false, RowGround.Weights.new(), Callable())
+	for id: String in ["cafe_tables", "construction"]:
+		var offers := ground.offers_for(Shipped.rows().by_id(id))
+		for across: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, across)
+			var rect := segment.tile_rect()
+			var length := rect.size.x if across else rect.size.y
+			for curb in segment.section().curb_lanes():
+				for from_the_end in 2:
+					for end: int in [from_the_end, length - 1 - from_the_end]:
+						var tile := rect.position + (Vector2i(end, curb) if across else Vector2i(curb, end))
+						var stands := from_the_end > 0 or not across
+						t.check(offers.has(tile) == stands, "%s is %s %d tiles from a junction on a street running %s"
+								% [id, "offered" if stands else "refused", from_the_end, "across" if across else "up"])
+	var longer := Shipped.rows().by_id("cafe_tables")
+	var shorter := Shipped.rows().by_id("construction")
+	t.check(not is_same(ground.offers_for(longer), ground.offers_for(shorter)), "each is answered by its own length")
 
 ## **A tile asked alone is answered as the whole map is**: `offers_for_role_at()` says of every tile
 ## of the map, and of a few off it, what `offers_for_role().has()` does, for every lane of the

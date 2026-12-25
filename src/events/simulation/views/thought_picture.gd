@@ -31,12 +31,12 @@ static func overlaid(names: Array[StringName], canvas: Vector2) -> ThoughtPictur
 ## (y = 0), so parts laid one after another stand side by side, left to right. Answers the picture.
 func beside(name: StringName, size: Vector2) -> ThoughtPicture:
 	var left := 0.0 if _names.is_empty() else _box.end.x
-	return standing(name, size, Vector2(left + size.x * 0.5, 0.0))
+	return _standing(name, size, Vector2(left + size.x * 0.5, 0.0))
 
 ## Lays the part `name`, `size` big, over the parts so far, its foot (the middle of its bottom edge, where
 ## `Sprites.draw_standing()` stands a picture) at `foot`. Answers the picture, so the parts read in the order
 ## they are laid.
-func standing(name: StringName, size: Vector2, foot: Vector2) -> ThoughtPicture:
+func _standing(name: StringName, size: Vector2, foot: Vector2) -> ThoughtPicture:
 	_add(name, Rect2(foot - Vector2(size.x * 0.5, size.y), size))
 	return self
 

@@ -14,6 +14,9 @@ extends RefCounted
 ## door, so every question answers as a city with no fronts would, and a test hands a fake of its
 ## own (`tests/fake_city_fronts.gd`) where it needs to see what was asked.
 
+## How wide and how deep the ground before a way in is, in px: a door with its steps.
+const _DOORWAY := Vector2(48.0, 24.0)
+
 ## Every building the city built, fixed for the run: the city's own list, not a copy.
 var _buildings: Array[Building] = []
 ## Her street door, or null where an authored scene shows no home.
@@ -91,6 +94,23 @@ func way_in_behind(sidewalk: Vector2) -> Vector2:
 func facade_behind(sidewalk: Vector2) -> BuildingFacade:
 	var building := _building_behind(sidewalk)
 	return building.facade() if building != null else null
+
+## The windows a dumpster's chute can hang from, over every front of the city (`Building.windows_to_hang_from()`).
+func upper_windows() -> UpperWindows:
+	var found := UpperWindows.new()
+	for building in _buildings:
+		for x in building.windows_to_hang_from():
+			found.add(Vector2(x, building.position.y))
+	return found
+
+## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put
+## down for looks stands on (`TakenGround`).
+func doorways() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for building in _buildings:
+		for x in building.ways_in():
+			found.append(Rect2(x - _DOORWAY.x * 0.5, building.position.y, _DOORWAY.x, _DOORWAY.y))
+	return found
 
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:

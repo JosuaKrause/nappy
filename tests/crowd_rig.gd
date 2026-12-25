@@ -89,6 +89,7 @@ const PARTS := {
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
+		"_test_a_car_let_in_on_the_tick_after_it_was_parked_is_in_the_traffic",
 		"_test_cars_seated_for_the_shot_stand_where_asked_and_a_cut_parks_every_car_in_its_picture",
 		"_test_ending_the_shots_seating_lets_go_of_its_cars_and_asks_the_shot_no_more",
 		"_test_a_tick_of_the_shot_asks_for_one_place_found_or_not",
@@ -1769,6 +1770,30 @@ func _test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only(t: TestRunner
 	t.check(_cars_on_the_road() == _cars_in_view_of(at).size(),
 			"the whole city's hold covers the patch: only the cars in her view are left (%d of %d)"
 			% [_cars_on_the_road(), _cars_in_view_of(at).size()])
+	crowd.let_cars_in()
+
+## **A car parked and let in again on the next tick is in the traffic**: it is the last of the crowd
+## before and after, so the crowd reads the same at both ticks' sort, and the queue and the traffic
+## index are filled from that sort. Asked of the index, right after a rebuild of it.
+func _test_a_car_let_in_on_the_tick_after_it_was_parked_is_in_the_traffic(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var index := TrafficIndex.new()
+	crowd.use_traffic(index)
+	var at := _city.map().world_size() * 0.5
+	crowd.use_focus(FakeCrowdFocus.new(at))
+	crowd.let_cars_in()
+	crowd.start_day(1, _rng(1), at)
+	crowd.step(STEP)
+	var car: CrowdAgent = crowd.agents()[crowd.agent_count() - 1]
+	t.check(car.lane().kind() == CrowdAgent.Kind.CAR and car.is_out_of_sight(),
+			"the last of day 1's crowd is a car out of her view")
+	crowd.hold_new_cars_in(HeldGround.new(Rect2(car.position - Vector2.ONE, Vector2.ONE * 2.0)))
+	t.check(not crowd.agents().has(car), "and the hold of the ground it stands on parks it")
+	crowd.step(STEP)
+	t.check(crowd.agents()[crowd.agent_count() - 1] == car, "the next tick lets it in again, last")
+	crowd.space_out_the_traffic(STEP)
+	t.check(not index.room_at(car.lane_key(), car.queue_position(), 1.0),
+			"and it is in the traffic, where the other cars look before they enter a lane")
 	crowd.let_cars_in()
 
 ## How many cars are out of sight inside `patch`.

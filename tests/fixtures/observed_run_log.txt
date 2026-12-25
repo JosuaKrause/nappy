@@ -7,7 +7,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 123 tiles of walk to the station door
 0.0 plan closed: roadworks v(11,9)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x71, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x67, moving_van x57, pigeon_flock x7, playground x4, scaffolding x35, skip x36, squirrels x4, works_fence x2
+0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x60, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x75, moving_van x59, pigeon_flock x7, playground x4, scaffolding x20, skip x43, squirrels x4, works_fence x2
 0.0 start doorstep (97,106), facing 180°
 0.0 nerve normal mode: the last nerve goes back to the latest checkpoint
 0.0 nerve normal mode: the last nerve goes back to the latest checkpoint
@@ -23,10 +23,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 123 tiles of walk to the station door
 0.0 plan closed: roadworks v(11,9)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x71, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x67, moving_van x57, pigeon_flock x7, playground x4, scaffolding x35, skip x36, squirrels x4, works_fence x2
+0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x60, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x75, moving_van x59, pigeon_flock x7, playground x4, scaffolding x20, skip x43, squirrels x4, works_fence x2
 0.0 start doorstep (97,106), facing 180°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
-0.0 lost lost_crying after 0.0s to self — She started crying. I can't settle her now. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 161px (out of range)
+0.0 lost lost_crying after 0.0s to self — She started crying. I can't settle her now. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 142px (out of range)
 0.0 nerve spent a nerve on day 1 (act 1); 3 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
@@ -37,10 +37,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 123 tiles of walk to the station door
 0.0 plan closed: roadworks v(11,9)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x71, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x67, moving_van x57, pigeon_flock x7, playground x4, scaffolding x35, skip x36, squirrels x4, works_fence x2
+0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x60, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x75, moving_van x59, pigeon_flock x7, playground x4, scaffolding x20, skip x43, squirrels x4, works_fence x2
 0.0 start doorstep (97,106), facing 180°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
-0.0 lost lost_hard_fail after 0.0s to homeless-yeller — It went wrong. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 161px (out of range)
+0.0 lost lost_hard_fail after 0.0s to homeless-yeller — It went wrong. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 142px (out of range)
 0.0 nerve spent a nerve on day 1 (act 1); 2 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
@@ -51,10 +51,10 @@ begin_day 1 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 123 tiles of walk to the station door
 0.0 plan closed: roadworks v(11,9)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x71, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x67, moving_van x57, pigeon_flock x7, playground x4, scaffolding x35, skip x36, squirrels x4, works_fence x2
+0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x60, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x75, moving_van x59, pigeon_flock x7, playground x4, scaffolding x20, skip x43, squirrels x4, works_fence x2
 0.0 start doorstep (97,106), facing 180°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
-0.0 lost lost_timeout after 210.0s — Dusk. I'm still out here. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 161px (out of range)
+0.0 lost lost_timeout after 210.0s — Dusk. I'm still out here. | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0 | near: neighbor 142px (out of range)
 0.0 nerve spent a nerve on day 1 (act 1); 1 left — day 1 again
 begin_day 1 1 4243 4243 210.0
 0.0 plan regions: 0 boundary, 0 wall, 0 door, calm by region: [1, 1, 1, 1]
@@ -65,7 +65,7 @@ begin_day 1 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 123 tiles of walk to the station door
 0.0 plan closed: roadworks v(11,9)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x71, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x67, moving_van x57, pigeon_flock x7, playground x4, scaffolding x35, skip x36, squirrels x4, works_fence x2
+0.0 plan events: alley_mouse x4, burst_water_main x32, cafe_tables x60, cat_dash x6, chatting_mother, delivery_van x51, dog_walker x12, homeless_yeller x13, leaf_blower x20, loose_dog x8, market_stall x75, moving_van x59, pigeon_flock x7, playground x4, scaffolding x20, skip x43, squirrels x4, works_fence x2
 0.0 start doorstep (97,106), facing 180°
 0.0 path 0% of her street time on the corridor (0.0s on, 0.0s off, 0.0s off the streets)
 0.0 home WON, 210.0s to spare
@@ -77,8 +77,9 @@ begin_day 2 1 4243 4243 210.0
 0.0 contact the neighbor leaves for work, 136 tiles of walk to the station door
 0.0 plan closed: accident v(10,9)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x5, burst_water_main x19, busker x6, cafe_tables x49, car_accident x15, cat_dash x7, chatting_mother x2, construction x39, cyclist x4, delivery_van x36, dog_walker x8, fallen_tree, food_cart x2, homeless_yeller x9, ice_cream_van x6, leaf_blower x18, loose_dog x3, market_stall x62, moving_van x45, playground x4, repair_van x5, scaffolding x19, schoolchildren x4, skip x19, squirrels x4, works_fence x2
+0.0 plan events: alley_mouse x5, burst_water_main x19, busker x6, cafe_tables x44, car_accident x15, cat_dash x7, chatting_mother x2, construction x32, cyclist x4, delivery_van x37, dog_walker x8, fallen_tree, food_cart x2, homeless_yeller x8, ice_cream_van x5, leaf_blower x18, loose_dog x3, market_stall x68, moving_van x51, playground x4, repair_van x4, scaffolding x13, schoolchildren x4, skip x19, squirrels x4, works_fence x2
 0.0 start doorstep (97,106), facing 180°
+0.0 near neighbor at (96,109), 36px, exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0
 === the escape
 begin_section 15 Escape the building 4243 180.0
 0.0 start entered the building at (7,1), facing 0°
