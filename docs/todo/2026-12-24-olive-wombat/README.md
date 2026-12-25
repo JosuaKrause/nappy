@@ -9,12 +9,12 @@ priority: now
 
 **Read as** (the assistant's reading, not the player's words): on the phone the title's opening shot, where the camera travels the way from the park to her door, stutters; play starts smoothly and lags again later in the day; and in the worst of it she moved a long way between one picture of the screen and the next. It is a bug report from playing.
 
-**What was measured** (the orchestrating session's reading of the player's frame record of day 1, not the player's words): a frame takes 46 ms in the median and up to 396 ms, the crowd's step is the largest part of it, and up to eight steps of the simulation run in one frame, which is the jump they saw.
+**What was measured** from the player's frame record of day 1, which is kept outside the repository (the orchestrating session's figures, not the player's words): a frame takes 46 ms in the median and up to 396 ms, the crowd's step is the largest part of it, and up to eight steps of the simulation run in one frame, which is the jump they saw.
 
 **Beside it.** merry-walrus (the game is laggy again) is the lag on a laptop, downy-hare (the frame goes straight to the screen) is the web build's frame, and merry-lynx (a phone frame record of day 12) waits for a record of another day.
 
 **The band `now`** is the note's.
 
 **Items.**
-1. [the-phone-slows-down-instead-of-jumping.md](the-phone-slows-down-instead-of-jumping.md)
+1. [she-is-not-thrown-ahead.md](she-is-not-thrown-ahead.md)
 2. [the-intro-and-the-later-day-run-smoothly.md](the-intro-and-the-later-day-run-smoothly.md)

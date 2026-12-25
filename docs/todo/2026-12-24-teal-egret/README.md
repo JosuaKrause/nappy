@@ -9,7 +9,7 @@ priority: now
 - "how does the stop sign not move with the boom? I've never seen one where it stays level" (inbox #2800 in brisk-alpaca).
 - "Concrete for actual blocking. The dragon one shows the shape most clearly but the nypd one is the more standard design. Also there is a boom closed and open" (inbox #2800 in brisk-alpaca), of the photos they added.
 - "Don't use the guardhouses from my photos. I think yours looked better." · "Maybe get some inspiration but I prefer yours over the real one" (inbox #2800 in brisk-alpaca), of the checkpoint's booths.
-- "I added two new photos regarding army barrier. But also just a fence with barbed wire at the top would work. But your barbed wires just don't look right. Maybe I can find a photo" (inbox #2806 in grassy-pelican), of three variants of the army's barriers.
+- "I added two new photos regarding army barrier. But also just a fence with barbed wire at the top would work. But your barbed wires just don't look right. Maybe I can find a photo" (inbox #2806 in grassy-pelican), of the army's barriers.
 - "I think the one with concrete plus wired fence plus barbed wire looks best." · "There is also a video with a brief view of a fence with barbed wire" (inbox #2806 in grassy-pelican).
 - "Army fence and police concrete -- I like the police one and the straight wires. The rings look nothing like the reference anyway" (inbox #2806 in grassy-pelican).
 - "in the horizontal view the signs face the wrong direction" · "nobody from that side would be able to read their side's sign" (inbox #2806 in grassy-pelican).
@@ -23,8 +23,6 @@ priority: now
 - On a street running across, a sign at a roadblock is read by whoever comes to it from its side. Which signs they mean they did not name.
 - The stop sign is fixed to the boom and turns with it.
 - The checkpoint's booths stay as modelled; a photo's booth may lend a detail and does not replace them.
-
-**Proposed, not asked for:** how the army's barriers are to read better is worked out against photos of real ones and at variants, not by thinning the wire alone.
 
 **The photos,** in `docs/reference/`: `police-barrier-concrete-painted-dragon-01.jpg` (the shape), `police-barrier-concrete-blue-stripes-01.jpg` (the standard design), `boom-gate-closed-between-booths-01.jpg`, `boom-gate-open-arm-01.jpg` and `boom-gate-open-pivot-01.jpg` (the boom, shut and up); for the army's, `fence-on-concrete-wall-barbed-wire-01.jpg` and `-02.jpg` (the fence they chose) and the other pictures of walls and wire the playtest file names.
 

@@ -125,3 +125,20 @@ assistant's, marked as such.
 
    The market stall does raise excitement near it in the game today (its row in the event catalogue
    has a pulsing field), which the context above misses where it says that it makes no noise.
+
+## Review items these words answer
+
+**Note** (the assistant's, added at filing). Four items under `docs/review/` are answered and go with
+this filing:
+
+- `2026-12-23-curly-walrus-downy-trout` (does one see from afar which dog is dangerous) and
+  `2026-12-22-golden-bunny` (does the black dog's stare read as given up, or as about to charge):
+  both by "love it" (inbox #2800 in brisk-alpaca), said of the clips of the dogs in the running game,
+  the one that gives up among them.
+- `2026-12-23-curly-walrus-jolly-koala` (do the man who shouts and the man with the leaf blower look
+  right on the street): by the two statements of #2809 above, on his looking young and flailing, and
+  on removing the leaves.
+- `2026-12-23-curly-walrus-tiny-yak` (is the market stall seller's motion right, or is he to stand
+  still): by #2812 above, "The animation should then be either the seller praising the wares or
+  haggling loudly with a customer." The restaurant's guests and waiter, whom that item names beside
+  him, are not asked about there: the item holds their motion as approved already.

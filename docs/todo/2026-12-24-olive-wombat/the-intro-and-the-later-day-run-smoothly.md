@@ -7,6 +7,6 @@
 **Proposed, not asked for** (open to the player's overturn):
 
 - Why the crowd's step costs so much in their record is found first and cut, with the same behavior before and after and the frame times compared over equal stretches of play.
-- The intro is measured on a record that holds it (the item [the-phone-slows-down-instead-of-jumping.md](the-phone-slows-down-instead-of-jumping.md)), and the player is asked for one if this machine does not show the stutter.
+- The intro is measured on a record that holds it (the item [she-is-not-thrown-ahead.md](she-is-not-thrown-ahead.md)), and the player is asked for one if this machine does not show the stutter.
 
 **What is judged:** by the player, on the phone.

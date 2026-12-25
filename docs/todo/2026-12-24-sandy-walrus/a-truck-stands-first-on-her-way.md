@@ -4,6 +4,8 @@
 
 **The player's words:** "for the tutorial I'm thinking the first obstacle should be a truck not a market stall." · "A truck blocks the whole sidewalk so it's very obvious that you need to cross." (inbox #2812 in grassy-pelican).
 
+**The order it changes.** Of the lesson of a noise she can pass wide, for which the market stall was then proposed, they said "we should do that before we teach crossing" (gentle-owl #1253), and day 1 teaches the noise first and the crossing after it. **Read as** (the orchestrating session's reading): their new words decide it: the first obstacle is a truck, so crossing comes first, and the noise is taught after it, by the dog walker and the man who shouts.
+
 **What holds:** it stands on the sidewalk she comes by, the yellow line she follows crosses the street there, and the day can always be finished. A lesson of day 1 stands on about as many cities as it does today, and no fewer for the truck.
 
 **Proposed, not asked for** (open to the player's overturn):

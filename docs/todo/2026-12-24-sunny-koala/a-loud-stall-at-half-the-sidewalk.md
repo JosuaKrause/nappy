@@ -4,6 +4,8 @@
 
 **The player's words:** "I'm thinking of it taking up only half the sidewalk and having noise that increases excitement from the seller trying to praise their wares." · "A market stall would still look somewhat open but the player should cross anyway." (inbox #2812 in grassy-pelican).
 
+**A later lesson.** "The nature of the market stall I think we need to change a bit which would make it more suitable for later lessons not the first one." (inbox #2812 in grassy-pelican). Its place as a lesson later than the first is open work of this item: which lesson, and on which day, they did not say.
+
 **Read first:** the section "What the player said of it" of [the-stall-with-more-detail.md](../2026-12-24-feathery-owl/the-stall-with-more-detail.md), the model's item.
 
 **What holds:** every day can be finished, and the stall's danger is told before it costs her, as every row's is.

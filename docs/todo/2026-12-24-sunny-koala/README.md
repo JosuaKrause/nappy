@@ -16,7 +16,7 @@ after: 2026-12-24-sandy-walrus
 - The stall leaves half of its sidewalk open to see and to walk, and the right choice is still to cross, because of its seller's noise.
 - "At the side of the road" is at the curb; "as before as I described above" is the alley stall they saw, described earlier in the same note.
 - For the stall alone this replaces their rule that whatever stands on a sidewalk uses all of it (inbox #2752 in calm-gecko).
-- It may be a later lesson of the tutorial; which one they did not say.
+- They would have it a later lesson of the tutorial and not the first; which one, and on which day, they did not say, and the item holds it open.
 
 **Beside it.** The model's own item is [the-stall-with-more-detail.md](../2026-12-24-feathery-owl/the-stall-with-more-detail.md) of feathery-owl (the market stall gets more detail), which holds everything they have said of the model. The first obstacle of the tutorial is sandy-walrus (the truck), which comes first. A photo of a stall at the curb is `market-stall-tarp-fruit-crates-01` among the reference pictures (pull request #2811).
 
