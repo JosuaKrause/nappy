@@ -547,6 +547,29 @@ func case_a_wall_off_the_corridor_never_fails_the_invariant(t: TestRunner) -> vo
 					"seed %d day %d: %d off-corridor streets would have cut the calm"
 					% [map.city_seed(), day, refused])
 
+## The streets a case has the day keep open for the fire's engine.
+class _Kept extends FireStreets:
+	var keys := {}
+
+	## Overrides FireStreets.keeps_open.
+	func keeps_open(key: Vector3i) -> bool:
+		return keys.has(key)
+
+## **A street kept open for the fire's engine is not closed, and another is in its place**: the day planned again with every
+## street it closed kept open closes as many others.
+func case_a_street_kept_open_is_closed_elsewhere(t: TestRunner) -> void:
+	var day := 3
+	for map in _maps:
+		var kept := _Kept.new()
+		var closed := _closed_set(_plan_uncached(map, day))
+		kept.keys = closed
+		var again := _closed_set(_plan_uncached(map, day, kept))
+		var shut := 0
+		for key: Vector3i in again:
+			shut += int(closed.has(key))
+		t.check(not closed.is_empty() and shut == 0 and again.size() == closed.size(),
+				"seed %d: %d streets closed, none of the %d kept open" % [map.city_seed(), again.size(), closed.size()])
+
 ## A day, planned the way the game plans it: the city becomes today's city first, because
 ## which blocks are calm is what the invariant is stated over.
 ##
@@ -591,12 +614,12 @@ func case_a_spawn_beside_a_closure_lands_on_walkable_ground(t: TestRunner) -> vo
 ## The real thing, with no memory of having been asked before — what `case_closures_are_
 ## deterministic` calls twice to find out whether `ClosurePlanner.plan_day` itself repeats itself,
 ## rather than whether a cache does.
-func _plan_uncached(map: CityMap, day: int) -> Array[RoadClosure]:
+func _plan_uncached(map: CityMap, day: int, kept: FireStreets = null) -> Array[RoadClosure]:
 	_repaint_for(map, day)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
 	return ClosurePlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), rng,
-			RouteTree.for_day(map, day, _tutorial_for(map, day)))
+			RouteTree.for_day(map, day, _tutorial_for(map, day)), null, null, kept)
 
 ## Today's city, and then today's corridor grown on it — the order `City.start_day` uses.
 ## Memoized for the same reason `_plan` is: several functions below ask for the same seed's same

@@ -68,8 +68,9 @@ var touching := false
 
 ## This body as a thing that charges the baby (`CrowdExcitement`): its field, the jolt a contact or
 ## a horn leaves and its share of the field, its clock, its ledger of what it has landed, its
-## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, which
-## is the one channel that reaches every body in the crowd whether or not it is near a road.
+## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, while it
+## can matter to her (`CrowdExcitement.has_anything_for()`), which is the one channel by which a body
+## in the crowd hears her, whether or not it is near a road.
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them

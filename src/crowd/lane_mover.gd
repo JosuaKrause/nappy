@@ -1520,8 +1520,8 @@ func turning_in() -> Vector2i:
 ## The axes a car holds a junction box on, as `box_held()` states them and `TrafficIndex` counts them:
 ## 1 for the north-south arm, 2 for the east-west one, both for a car in a turn. Bit 4 is not an axis:
 ## it says the car is standing in the box rather than only too close to stop short of it.
-const HOLDS_NORTH_SOUTH := 1
-const HOLDS_EAST_WEST := 2
+const HOLDS_NORTH_SOUTH := RoadShare.HELD_UP
+const HOLDS_EAST_WEST := RoadShare.HELD_ACROSS
 const STANDS_IN_THE_BOX := 4
 
 ## **The one answer to which junction box this car holds, and on which axes**, as

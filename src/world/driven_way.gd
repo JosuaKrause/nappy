@@ -63,6 +63,8 @@ var _pieces: Array[Piece] = []
 var _length := 0.0
 ## What the places along its arcs lie in.
 var _arcs := Rect2()
+## How far along it its first place of an arc is.
+var _turns_after := INF
 ## The direction of the street it turns onto out of another, where it does.
 var _turns_onto_up := false
 var _turns_onto_across := false
@@ -74,6 +76,7 @@ func goes_straight(from: Vector2, heading: Vector2, length: float) -> void:
 
 ## One place of an arc, the next `PLACES_EVERY` further on.
 func passes(at: Vector2, heading: Vector2) -> void:
+	_turns_after = minf(_turns_after, _length)
 	_arcs = _arcs.expand(at) if _arcs.position != Vector2.ZERO else Rect2(at, Vector2.ZERO)
 	_pieces.append(Piece.new(at, heading, 0.0, _length))
 	_length += PLACES_EVERY
@@ -103,6 +106,10 @@ func pieces_near(ground: Rect2, half: float) -> Array[Piece]:
 	if _arcs.position == Vector2.ZERO or _arcs.grow(half).intersects(ground):
 		return _pieces
 	return _pieces.filter(func(piece: Piece) -> bool: return piece.length() > 0.0)
+
+## How far along it its first arc begins, in px, `INF` where it has none.
+func turns_after() -> float:
+	return _turns_after
 
 ## How long all of it is, in px.
 func length() -> float:

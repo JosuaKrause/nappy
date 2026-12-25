@@ -177,7 +177,8 @@ src/
 	                      scenery round her, the ground's tile pictures); the city extends it, a test
 	                      hands a fake
 	day_streets.gd        today's streets as dawn left them: the route tree, the region wall and
-	                      doors, the closures, the region a siting reads; the city writes it
+	                      doors, the closures, the streets a house may burn on, the region a siting
+	                      reads; the city writes it
 	city_fronts.gd        the building fronts the story changes (the burnt frontage, a block
 	                      shown during the day, the neighbor's window, her sealed door); the
 	                      city builds it over its buildings and her door
@@ -298,6 +299,8 @@ src/
 	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it
 	closure_planner.gd    picks the day's closures; enforces the two-routes invariant
+	fire_streets.gd       the streets a house may burn on today and the ones kept open for its engine,
+	                      picked before anything shuts a street
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
@@ -388,6 +391,7 @@ src/
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
+	long_turn.gd          how a vehicle longer than a road is wide goes round a corner, on the whole junction
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	                      at the curb (`LaneBerth`): it steers there and back only while it drives
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
@@ -591,7 +595,8 @@ src/
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
 	                        kept free of rows, a lamp's foot kept clear of standing bodies, what
 	                        lies ahead of a row on its own ground and in nobody's place, her
-	                        way past a park's benches and a place no tree of it hides, one
+	                        way past a park's benches and a place no tree of it hides, the
+	                        road of a street kept open for the fire's engine, one
 	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
@@ -958,7 +963,9 @@ src/
 	                      its arcs, laid by the crowd's cars and the events' alike
 	bump.gd               when she and somebody who walks are in contact, which way he is moved and how the
 	                      startle fades, for the crowd's walkers (`Crowd`) and the events' (`EventBump`)
-	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her, the crowd's and the events'
+	road_share.gd         what the crowd's cars and an event's long one know of each other: where they are,
+	                      whose a junction is, and how far the long one may drive before it is in one
+	lane_berth.gd         how far over toward the middle of its road a car keeps, for her, the crowd's and the events'
 	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
 	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
@@ -1759,8 +1766,9 @@ func contribution_at(at: Vector2) -> float:
 `EventInstance.field_at()` implements the falloff from `docs/MECHANICS.md` and applies the
 telegraph fraction if the instance is still in its telegraph phase; `EventExcitement` caches its
 rate on the instance's age. Adding an event type never requires touching `Baby`. The halo
-(`ExcitementHalo`) is handed the same sets and reads every source's ledger back for the rims and
-its projection for the carets.
+(`ExcitementHalo`) is handed the same sets and reads each source's ledger back for the rims and
+its projection for the carets; a set leaves out, before it is asked, a source that could answer
+nothing to either (`ExcitementSources.every_source_with_anything_for()`).
 
 The scan is linear. An earlier draft of this document called for a uniform spatial hash;
 the day's live event count never grows past a few dozen, so a hash would have been more
@@ -2013,8 +2021,11 @@ kills a process whose log passes 50 MB.
 - `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
   the pictures' length and width
 - `test_car_before_a_shut_road.gd` — no car stands for good before a road shut close past a junction, or comes over a curb turning round there
-- `test_event_car_past_the_curb.gd` — the patrol car goes past her at the curb, touches her nowhere, and never waits there for good
-- `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
+- `test_event_car_past_the_curb.gd` — the patrol car and the fire truck go past her at the curb, touch her nowhere, and never wait there for good
+- `test_lane_berth.gd` — how a car steers over for somebody at the curb, and back, and how far a wide one may
+- `test_long_turn.gd` — the four turns of a vehicle longer than a road is wide, with no part of it over a sidewalk
+- `test_road_share.gd` — how far an event's long car gets before one of the crowd's, and whose a junction is
+- `test_long_car_in_traffic.gd` — the fire truck among the crowd's cars: behind them, at a junction's line and through it
 - `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
 - `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off
