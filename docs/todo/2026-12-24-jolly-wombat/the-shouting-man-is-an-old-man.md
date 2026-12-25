@@ -14,5 +14,6 @@
 - "the yeller walks around, too, no?" (PLAYTEST-56), said when he was listed among those who stand. Met: he walks his round, and the ranting walk keeps it.
 - 2026-12-24: "I like the old take with a hooded bearded gray haired old man ranting about." (inbox #2809 in grassy-pelican). **Open.**
 - 2026-12-24: "right now they look young but with gray hair and flailing their arms around instead of ranting" (inbox #2809 in grassy-pelican). **Open.**
+- 2026-12-25, of the new model's pictures (commit b98d1a310, pull request #2823): "old man looks good now." (inbox #2825 in bouncy-bunny). An approval of the old man, the two sentences above with it; **open** until it is in the game.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, every person, whoever walks.

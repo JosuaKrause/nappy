@@ -25,5 +25,8 @@ them), the chiptune style, and their live annotate servers (any page in the same
 items. the current sound is bad -- I already heard that back then (and told codex) -- nothing has
 changed since" (inbox #950 in bouncy-marten). Asked whether the entry should then leave `next`: "how
 is it being next a contradiction to we only act on questions when the item actually gets picked up
-and discussed?" (inbox #957 in bouncy-marten). **Read as:** the entry stays `next`; picking it up is
-the revival of the sound work, and the next listen and its questions are taken up then.
+and discussed?" (inbox #957 in bouncy-marten). **Read as:** the entry stays `next`.
+
+**The sound work is taken up again** in the entry [quiet-marmot](../2026-12-25-quiet-marmot/README.md) (four sounds
+to guess), which leaves the earlier attempts aside at the player's word, so pass 4's listen and its questions are not
+taken up there. What this entry builds stays for the first ambience bed.

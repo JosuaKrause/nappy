@@ -235,6 +235,11 @@ time; the player asks for tests that are isolated and not flaky instead.
 5. **Watch `main`'s CI run on the last merge commit**, which the script prints once every PR has
    merged, with the read below.
 
+**Never cancel the `ci` run of a commit of `main` whose deploy is still wanted**, to free runners or
+for anything else: the deploy's first job waits on that run's `test` check, so a canceled run fails
+the deploy, which does not start again by itself and takes a second run of both. An older run of
+`main` may be canceled once a newer commit's deploy has published and taken its place.
+
 **CI's state is read through GraphQL, sparingly, in every read a session writes itself.** A pull
 request's is `gh pr view <n> --json statusCheckRollup`, and `main`'s is the commit's
 `statusCheckRollup` asked through `gh api graphql`. **`gh run watch` is never used**: it polls
@@ -556,6 +561,8 @@ to the player's correction:
 - **The numbers `tools/await-merge.sh` waits by**, which its `--help` gives: how the end of CI is
   estimated, the undershoot, the time between polls and the cap. The player asked for a better
   estimate, undershot a little, with the rest polled by a script (inbox #1070 in gentle-walrus).
+- **When a `ci` run of `main` may be canceled** ("Merging"): the orchestrating session's, from a run
+  canceled while its deploy still waited on it, open to the player's correction.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two

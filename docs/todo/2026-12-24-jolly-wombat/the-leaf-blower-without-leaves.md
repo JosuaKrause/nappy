@@ -11,5 +11,6 @@
 ## What the player said of it
 
 - 2026-12-24: "I think just remove the leaves and then it looks good" (inbox #2809 in grassy-pelican). **Open.** The rest of the model is approved.
+- 2026-12-25, of the clip without the leaves (commit b98d1a310): "leaf blower we could add the air(?) coming out of the blower from before" (inbox #2825 in bouncy-bunny). The air is in the pictures of pull request #2823; **open** until it is in the game.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, every person, whoever stands, sits or works in one place.

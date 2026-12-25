@@ -4,7 +4,7 @@
 
 **What the player gets:** the sea in the south and its splash on the wall look as good as they do today beside a modelled wall. Shaders draw them, flat; the list of the old graphics counts them, since they lie in the world.
 
-**What is open is whether a model takes their place at all.** The player worked out today's water word by word and said "water looks good" (below), while "nothing in the game should be flat" is later. The assistant's pick, open to the player's overturn: the water keeps its shaders, and only the wall and what stands on it get a model. **In no other entry.**
+**What is open is whether a prerendered water takes their place.** The player worked out today's water word by word and said "water looks good" (below), and now asks for a try at a prerendered one. Until they have seen it and said yes, the water keeps its shaders, and only the wall and what stands on it get a model (the assistant's pick, open to the player's overturn). **The try is planned in** the entry [snowy-chipmunk](../2026-12-25-snowy-chipmunk/README.md), the harbor's water prerendered.
 
 ## What the player said of it
 
@@ -15,5 +15,6 @@
 - 2026-12-21: "splash is good -- let's limit how dark it can be though -- should be more subtle" (inbox #2560 in fluffy-koala), "drying of the wall should also take longer so it doesn't look like just a replay of the splash itself" (inbox #2569 in fluffy-koala). Met on main.
 - 2026-12-22: "water looks good" (inbox #2571 in frosty-elk). An approval.
 - 2026-12-23: "is the voronoi weighting interpolated linearly? can we do sinusoidal?" (inbox #2696 in spry-marten). Met on main; one of two ways is asked in the review item quiet-lemur.
+- 2026-12-25, after their yes to the moving water of the burst main: "in the style of the water main break." · "can you try manually recreating the harbour water and splashing up the bulkhead." · "maybe prerendering is just the way to go." · "maybe use the current water as reference or maybe not if you think a direct new render would look better" (inbox #2833 in bouncy-bunny). **Open**: a try, shown first. Read as (the orchestrating session's reading): "manually" lets the try's shapes come from elsewhere than the Voronoi, which their words above ask of the shaders' water (inbox #2517 in olive-hawk); what holds for good is theirs to say when they have seen it.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model.
