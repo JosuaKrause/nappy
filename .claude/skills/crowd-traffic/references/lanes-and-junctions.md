@@ -32,6 +32,11 @@ choosing an arm of a junction has to look before it commits:
 - **A place in a box is asked for room past it too** (`CarStrategy.has_room_here()`): a car put into a box
   behind a queue stands there as long as one that drove in, and no brake can help it. It is the box rule's own
   sum, `CarStrategy.has_room_past_a_box()`, never a second one.
+- **What the ground answers is not rolled for again and again**: `LanePlaces` holds, for a lane and a kind, where one
+  may be put down today, by the mover's own rules (`LaneMover.may_be_put_down_on()`), and hands out a place between two
+  bounds for one roll. What moves (the lane's next car, a junction's box) is asked at the moment. The opening shot's
+  cars are drawn from it (`PanTimetable`); the morning, a recycle and a walker's seat roll and check still. **A
+  refused place is never asked for again on the next tick**, or a tick's cost lasts as long as the refusal does.
 - **A recycle is only ever moved back from its roll** (`CarStrategy._go_back_to()`). It is rolled at
   the field's edge, out of her view, and the last car of the lane can be ahead of that, on her screen.
 - **A retry is not a guarantee.** Re-rolls into a busy lane still all miss now and then.
