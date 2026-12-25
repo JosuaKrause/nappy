@@ -195,6 +195,9 @@ const WALKER_SEATS_PER_TICK := 6
 ## Seconds until the next parked car re-enters, and the gap between two of them.
 var _let_in_clock := 0.0
 var _let_in_gap := 0.0
+## The crosswalk the first cars are brought to (`let_cars_in_toward()`), null for none, and how many were put down for it.
+var _coming_by: CarsComingBy = null
+var _brought_by := 0
 ## What says when new cars are held and let in (`CarFreeStart`), ticked with her position; null for
 ## a day that has none.
 var _car_free_start: CarFreeStart = null
@@ -624,6 +627,7 @@ func clear() -> void:
 	_shot_cars.clear()
 	_shot_car_leaves.clear()
 	_end_the_shots_seating()
+	_coming_by = null
 	_streets_coming_in = null
 	_seats_owed.clear()
 	if _field:
@@ -2001,6 +2005,50 @@ func let_cars_in() -> void:
 	_let_in_gap = LET_IN_OVER / maxf(1.0, float(_parked.size()))
 	_let_in_clock = 0.0
 
+## `let_cars_in()`, **with cars on their way to one crosswalk**: the one over `street` at `junction`, an end of it. While
+## parked cars are left, one after another is put down in the lane that comes down that street to it, each just out of
+## her sight (`CarsComingBy`); the others re-enter as `let_cars_in()` says.
+func let_cars_in_toward(street: StreetNetwork.Segment, junction: Vector2i) -> void:
+	let_cars_in()
+	var surveyor := _make_an_agent(CrowdAgent.Kind.CAR)
+	surveyor.take_a_survey(CrowdAgent.Kind.CAR, _map, _field)
+	_coming_by = CarsComingBy.new(_map.lattice(), street, junction, LanePlaces.new(_map, surveyor))
+	_brought_by = 0
+
+## Puts a parked car down on its way to the crosswalk (`let_cars_in_toward()`) when there is room for one.
+func _bring_a_car() -> void:
+	if _coming_by == null or _parked.is_empty() or _coming_by.lane() == null:
+		return
+	var lane := _coming_by.lane()
+	var at := _coming_by.next_place(_furthest_on_its_way(), _field.looking_at(),
+			Tuning.OUT_OF_SIGHT + _car.half_length(lane.is_vertical()), _field.half_extent())
+	if at == Vector2.INF or not _has_room_in_a_lane(lane.key(), at.dot(lane.heading())):
+		return
+	var agent := _make_an_agent(CrowdAgent.Kind.CAR)
+	# The slowest a car drives, so that she sees it come.
+	var problem := agent.setup_at(CrowdAgent.Kind.CAR, _map, _field, hash(Vector2i(lane.key(), _brought_by)), at,
+			lane.heading(), Tuning.CAR_SPEED.x)
+	var rules := agent.lane().strategy()
+	if not problem.is_empty() or not rules.is_clear_of_crossing_traffic():
+		agent.free()
+		return
+	rules.hold_the_box_here()
+	_world.add_entity(agent)
+	_agents.append(agent)
+	agent.reset_physics_interpolation()
+	_brought_by += 1
+	# It is one of the day's own cars: a parked one goes for it.
+	var parked: CrowdAgent = _parked.pop_back()
+	parked.free()
+
+## How far before the crosswalk the last car on its way there is, in px; 0 for none.
+func _furthest_on_its_way() -> float:
+	var furthest := 0.0
+	for other in _agents:
+		if other.is_car() and other.lane_key() == _coming_by.lane().key() and _field.is_well_inside(other.position):
+			furthest = maxf(furthest, _coming_by.before_the_crosswalk(other.position))
+	return furthest
+
 func _park_every_car() -> void:
 	for agent: CrowdAgent in _agents.duplicate():
 		if agent.lane().kind() == CrowdAgent.Kind.CAR:
@@ -2035,6 +2083,9 @@ func _park(agent: CrowdAgent) -> void:
 
 func _let_the_parked_in(delta: float) -> void:
 	if _entry_hold.holds() or _parked.is_empty():
+		return
+	_bring_a_car()
+	if _parked.is_empty():
 		return
 	_let_in_clock -= delta
 	if _let_in_clock > 0.0:

@@ -260,16 +260,16 @@ static func following(camera: Camera2D, ahead := AS_IN_PLAY) -> FollowCamera:
 	return FollowCamera.new(camera, ahead)
 
 static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
-		follow: FollowCamera, speed: float, watch := Callable()) -> void:
+		follow: FollowCamera, speed: float, watch := Callable(), step := STEP) -> void:
 	for point in points:
 		while player.global_position.distance_to(point) > 1.0:
 			var toward := point - player.global_position
-			var stride := minf(toward.length(), speed * STEP)
+			var stride := minf(toward.length(), speed * step)
 			player.velocity = toward.normalized() * speed
 			if watch.is_valid():
-				watch.call(player.global_position, toward.normalized(), STEP)
+				watch.call(player.global_position, toward.normalized(), step)
 			tick.call()
-			follow.carry(player, toward.normalized(), stride, STEP)
+			follow.carry(player, toward.normalized(), stride, step)
 
 ## **Her camera as the windowed game moves it, for a stroller that runs no frames**: each step it carries her
 ## `stride` along `facing` and puts the camera where the game's would be drawing from by then. In

@@ -9,8 +9,9 @@ extends RefCounted
 ##
 ## **Day 1's layout** is the progression the player gave *(gentle-owl #1253; what stands first, grassy-pelican
 ## #2812)*: on its four lesson streets (2) a van that shuts her sidewalk is street 0's, (3) the dog walker's is
-## street 1's, (4) crossing with no cars is street 2's and (6) timing the yeller street 3's, the last before the
-## park. (5), crossing with cars, is the junction at the far end of (4)'s street, not a street.
+## street 1's, (4) crossing with cars is street 2's and (6) timing the yeller street 3's, the last before the
+## park. (5), crossing with cars where no van says to, is the junction at the far end of (4)'s street, not a street.
+## The crossing with no cars is (2)'s: the cars come in on the way to (4)'s (`CarFreeStart`).
 ## **Each of the four stands on the sidewalk she comes onto its street by, and the route's line crosses
 ## there** (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps to her sidewalk meets every lesson on it,
 ## and one who does what the thoughts ask walks the line (inbox #2578: the obstacle stands on her side, so
@@ -23,21 +24,21 @@ extends RefCounted
 ## they take and the bend are the design's picks (design section 7; the record merry-lark-mossy-plover).
 
 ## The lessons along a route, numbered as the progression numbers them: (1) get to the park is the
-## walk itself, then (2) a shut sidewalk, answered on the other one, (3) a noise source with little room, (4)
-## crossing the road with no cars about, (5) crossing the road with cars, and (6) timing the yeller. Day 2's own
+## walk itself, then (2) a shut sidewalk, answered on the other one with no cars about, (3) a noise source with little room, (4)
+## crossing the road with cars, (5) crossing it again with no van to send her, and (6) timing the yeller. Day 2's own
 ## are (7) a pinch on her sidewalk she squeezes past and (8) crossing where the cars drive, at the
-## start of a street whose arrival sidewalk a row shuts, as (4) does with no cars. Each stands on a
+## start of a street whose arrival sidewalk a row shuts, as (4) does. Each stands on a
 ## lesson street of its own (`Layout.street_of()`) but day 1's (5), which is a junction: the far end
 ## of (4)'s street, where the line crosses a carriageway again.
-enum Lesson { A_SHUT_SIDEWALK = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_NO_CARS = 4,
-		CROSSING_WITH_CARS = 5, TIMING_THE_YELLER = 6, A_PINCH_ON_HER_SIDEWALK = 7,
+enum Lesson { A_SHUT_SIDEWALK = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_CARS = 4,
+		CROSSING_WITH_NO_VAN = 5, TIMING_THE_YELLER = 6, A_PINCH_ON_HER_SIDEWALK = 7,
 		CROSSING_IN_TRAFFIC = 8 }
 
 ## The lessons whose obstacle takes the sidewalk she comes onto the street by, so that the line crosses that
 ## street where she comes onto it (`TutorialRoute`): the two vans, the dog walker, the man who shouts, and
 ## day 2's repair crew. Day 2's pinch is squeezed past and moves nobody.
 const TAKES_THE_SIDEWALK_SHE_COMES_BY: Array[Lesson] = [Lesson.A_SHUT_SIDEWALK,
-		Lesson.NOISE_WITH_LESS_ROOM, Lesson.CROSSING_WITH_NO_CARS, Lesson.TIMING_THE_YELLER,
+		Lesson.NOISE_WITH_LESS_ROOM, Lesson.CROSSING_WITH_CARS, Lesson.TIMING_THE_YELLER,
 		Lesson.CROSSING_IN_TRAFFIC]
 
 ## Which sidewalk of a lesson street a row stands on: the one the line walks, or the one across the
@@ -167,7 +168,7 @@ static func layout_for(walk: DaySpec.TutorialWalk) -> Layout:
 	if walk != DaySpec.TutorialWalk.FIRST:
 		return Layout.new()
 	var streets := {Lesson.A_SHUT_SIDEWALK: 0, Lesson.NOISE_WITH_LESS_ROOM: 1,
-			Lesson.CROSSING_WITH_NO_CARS: 2, Lesson.TIMING_THE_YELLER: 3}
+			Lesson.CROSSING_WITH_CARS: 2, Lesson.TIMING_THE_YELLER: 3}
 	var slots: Array[Slot] = [
 		Slot.new(SHUTS_HER_FIRST_SIDEWALK, 0, Sidewalk.FAR, From.MIDDLE),
 		Slot.new(SHUTS_HER_SIDEWALK, 2, Sidewalk.FAR, From.ARRIVAL_BOX),

@@ -1,0 +1,201 @@
+extends RefCounted
+## Measurement probe for sandy-walrus (cars come in from the second crossing on, the delivery van's): over
+## `grassy_beaver_lessons.gd`'s 144 seeds, day 1 walked from her door to the park along the route's line at her
+## walking pace, with the day's events and the whole live crowd, held and let in as the game does it
+## (`CarFreeStart`). She never waits for a car, so a car that does not give way strikes her.
+##
+## Not a suite: it prints rather than asserts. Run by name, one Godot at a time:
+##
+##     CARS_SEEDS=0:36 tools/test.sh probes/sandy_walrus_cars_at_the_second_van.gd
+##
+## `CARS_SEEDS` is a range of places in the list of seeds (the first in, the last out), `CARS_PACE` her pace as a
+## share of her walk, and `CARS_WAITS` the seconds she stands at the curb of the delivery van's crosswalk. Per seed it prints
+## one `CARS` line:
+##
+## - `let in`: how far before that curb the cars were let in, in seconds;
+## - `first van`, `dog`: the cars in her picture while she is on the moving van's street, and while the dog
+##   walker is on his and not yet behind her (and how long before that curb he is behind her);
+## - `came`: the cars she has seen come along the van's street toward that crosswalk, from either side of it, by the time she is at the curb, and `there` how many are in her
+##   picture on their way to it then (`near`, how far off the nearest is), `passed` how many of them have driven over it by then;
+## - `popped`: cars that were first there, or were somewhere else a tick before, inside her picture;
+## - `struck`: how often a car struck her; `took`, `meter`: the seconds of the walk and the most excited the baby was.
+
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const Rig := preload("res://tests/tutorial_walk_rig.gd")
+const Lessons := preload("res://tests/probes/grassy_beaver_lessons.gd")
+const STEP := 0.05
+
+var _struck := 0
+
+func _on_struck(_reason: String) -> void:
+	_struck += 1
+
+func run(t: TestRunner) -> void:
+	var seeds := Lessons._seeds()
+	var ends := OS.get_environment("CARS_SEEDS").split(":")
+	if ends.size() == 2:
+		seeds = seeds.slice(int(ends[0]), int(ends[1]))
+	EventBus.hard_fail_triggered.connect(_on_struck)
+	for seed_value in seeds:
+		_walk(t, seed_value)
+	EventBus.hard_fail_triggered.disconnect(_on_struck)
+	t.check(true, "a probe asserts nothing")
+
+func _walk(t: TestRunner, seed_value: int) -> void:
+	_struck = 0
+	var run_state := RunCity.started_run(seed_value)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run_state, CityGenerator.generate(seed_value, Lattices.game()))
+	var map := city.map()
+	var walks := TutorialWalks.on(map)
+	var route := walks.route_for(DaySpec.TutorialWalk.FIRST)
+	city.use_tutorial_walks(walks)
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), 1)
+	city.start_day(state, 1, _rng(seed_value, "closures"))
+	var consumed: Array[String] = []
+	var events := RunCity.events(city)
+	events.start_day(DaySpec.for_day(1), _rng(seed_value, "events"), consumed, map.doorstep_world_position())
+	var player := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false
+	player.add_child(camera)
+	var baby := Baby.new()
+	baby.name = "Baby"
+	player.add_child(baby)
+	t.add_child(player)
+	player.set_physics_process(false)
+	baby.set_physics_process(false)
+	player.global_position = map.doorstep_world_position()
+	baby.set_world(city)
+	baby.reset()
+	events.use_player(player)
+	var focus := FakeViewFocus.new()
+	events.use_view_focus(focus)
+	var crowd := RunCity.crowd(city)
+	crowd.set_physics_process(false)
+	crowd.use_bus(EventBus)
+	var let_in := [-1.0]
+	var clock := [0.0]
+	var start := _car_free_start(route, map, crowd, func() -> void: let_in[0] = clock[0])
+	crowd.use_car_free_start(start)
+	start.hold_now()
+	crowd.start_day(1, _rng(seed_value, "crowd"), player.global_position)
+	crowd.use_player(player)
+	crowd.use_focus(StrollerFocus.new(player))
+	var path: Array[Vector2] = Rig._to_the_park(city, route)
+	var pace := float(OS.get_environment("CARS_PACE")) if OS.get_environment("CARS_PACE") != "" else 1.0
+	var waits := float(OS.get_environment("CARS_WAITS")) if OS.get_environment("CARS_WAITS") != "" else 0.0
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
+	var streets := route.lesson_streets()
+	var third := map.tile_rect_to_world(streets[2].tile_rect())
+	var toward := route.arrives_at(streets[2])
+	var in_axis := Vector2(streets[2].other_end(toward) - toward)
+	var box: Rect2i = route.quiet_ground()[2]
+	# Where her line goes over the road in the box she comes by: at either arm of it.
+	var crosswalk := third.get_center() - in_axis * absf(third.size.dot(in_axis)) * 0.5
+	for i in range(1, path.size()):
+		if box.has_point(map.world_to_tile(path[i])) and absf((path[i] - path[i - 1]).normalized().dot(in_axis)) < 0.5:
+			crosswalk += in_axis * (path[i] - crosswalk).dot(in_axis)
+			break
+	var at_van_street := [false]
+	var curb := [-1.0]
+	var came := {}
+	var passed := {}
+	var there := [0]
+	var near := [INF]
+	var seen_first := {}
+	var seen_dog := {}
+	var dog_behind := [-1.0]
+	var stood := {}
+	var popped := [0]
+	var most := [0.0]
+	var tick := func() -> void:
+		var centre := Stroller.view_centre_of(player)
+		focus.move_to(centre, 0.0)
+		events.step_the_repeats(STEP)
+		events.step_what_is_ahead(STEP)
+		events.step_the_encounters(STEP)
+		crowd._tick_the_crowd(STEP)
+		baby._physics_process(STEP)
+		most[0] = maxf(most[0], baby.excitement_level())
+		clock[0] += STEP
+		var her := player.global_position
+		var tile := map.world_to_tile(her)
+		var picture := Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var dog_ahead := false
+		for instance in events.instances():
+			if instance.row_id() == Rig.ROW and route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile):
+				var off := instance.global_position - her
+				dog_ahead = dog_ahead or off.dot(Vector2(route.way_on(tile))) > 0.0
+				if dog_behind[0] < 0.0 and off.dot(Vector2(route.way_on(tile))) <= 0.0:
+					dog_behind[0] = clock[0]
+		# At the curb: the last tick before she is on the van's street's road at the end she comes by.
+		if curb[0] < 0.0 and box.has_point(tile) \
+				and Tile.is_road(map.tile_at(map.world_to_tile(her + player.velocity.normalized() * 24.0))) \
+				and absf(player.velocity.normalized().dot(in_axis)) < 0.5:
+			curb[0] = clock[0]
+			at_van_street[0] = true
+		var now := {}
+		for agent in crowd.agents():
+			if not agent.is_car():
+				continue
+			var id := agent.get_instance_id()
+			now[id] = agent.position
+			var shows := picture.has_point(agent.position)
+			if shows and (not stood.has(id) or (stood[id] as Vector2).distance_to(agent.position) > 40.0):
+				popped[0] += 1
+			if not shows:
+				continue
+			if streets[0].tile_rect().has_point(tile):
+				seen_first[id] = true
+			if dog_ahead:
+				seen_dog[id] = true
+			var off := agent.position - crosswalk
+			var comes := absf(off.dot(in_axis.orthogonal())) < 60.0 and absf(agent.heading().dot(in_axis)) > 0.7 \
+					and off.dot(in_axis) * agent.heading().dot(in_axis) < 0.0
+			if shows and curb[0] < 0.0 and not comes and came.has(id):
+				passed[id] = true
+			if comes and (curb[0] < 0.0 or curb[0] == clock[0]):
+				came[id] = true
+				if curb[0] == clock[0]:
+					there[0] += 1
+					near[0] = minf(near[0], agent.position.distance_to(her))
+		stood.clear()
+		stood.merge(now)
+		if at_van_street[0]:
+			at_van_street[0] = false
+			var velocity := player.velocity
+			player.velocity = Vector2.ZERO
+			for _n in int(waits / STEP):
+				crowd._tick_the_crowd(STEP)
+			stood.clear()
+			for agent in crowd.agents():
+				stood[agent.get_instance_id()] = agent.position
+			player.velocity = velocity
+	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
+	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d there %d near %.0f, passed %d; popped %d struck %d; took %.1f meter %.1f" % [
+			seed_value, (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
+			came.size(), there[0], near[0], passed.size(), popped[0], _struck, clock[0], most[0]])
+	crowd.use_player(null)
+	player.free()
+	city.free()
+
+## The car-free start as `DayDirector` makes it, telling `told` when the cars are let in.
+static func _car_free_start(route: TutorialRoute, map: CityMap, crowd: Crowd, told: Callable) -> CarFreeStart:
+	var crossed := route.street_crossed_with_cars()
+	var let_in := func() -> void:
+		told.call()
+		crowd.let_cars_in()
+	var toward := func() -> void:
+		told.call()
+		crowd.let_cars_in_toward(crossed, route.arrives_at(crossed))
+	return CarFreeStart.for_route(route, map.lattice(), crowd.hold_new_cars, let_in, toward)
+
+static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:1:%s" % [seed_value, stream])
+	return rng

@@ -574,24 +574,35 @@ func _lay_the_places() -> void:
 func _touches_the_remembered_park(junction: Vector2i) -> bool:
 	return _map.lattice().with_the_streets_round(_remembered_park).intersects(_box(junction))
 
-## **The ground past the crossing with no cars**, as tile rects: the sidewalk the line leaves lesson
-## (4)'s junction on (`line_sidewalk()` of its street), every lesson street after it, and every
-## junction box past that junction, lesson (5)'s at the street's far end first. The sidewalk she
-## arrives toward, which the van shuts just past the box, is not on it, nor is the street's
-## carriageway: she has not crossed yet. It is where the car-free start lets the cars in
-## (`CarFreeStart`), so the lesson and the release read one answer. Empty on a route too short for
-## lesson (4).
-func ground_past_the_crossing_with_no_cars() -> Array[Rect2i]:
+## **The ground she stands on when the cars come in**, as tile rects: the half of the street before lesson (4)'s that
+## is nearer it, and everything of the route from there on (`CarFreeStart`). So far before the crosswalk that a car put
+## down out of her sight is before it as she is at the curb (`CarsComingBy`), and so near it that no car is in her picture until the dog
+## walker is behind her. Empty on a route too short for lesson (4), or with no street before it.
+func ground_where_the_cars_come_in() -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
-	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS)
-	if index < 0:
+	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_CARS)
+	if index < 1:
 		return rects
-	rects.append(line_sidewalk(_streets[index]))
-	for i in range(index + 1, _streets.size()):
+	var before := _streets[index - 1]
+	var half := before.tile_rect()
+	var on := _junctions[index] - before.other_end(_junctions[index])
+	if before.horizontal:
+		half.size.x /= 2
+	else:
+		half.size.y /= 2
+	if on.x + on.y > 0:
+		half.position = before.tile_rect().end - half.size
+	rects.append(half)
+	for i in range(index, _streets.size()):
 		rects.append(_streets[i].tile_rect())
-	for i in range(index + 1, _junctions.size()):
+	for i in range(index, _junctions.size()):
 		rects.append(_box(_junctions[i]))
 	return rects
+
+## **The street she crosses with cars about**, lesson (4)'s, at the junction she comes onto it by (`arrives_at()`);
+## null on a route too short for it.
+func street_crossed_with_cars() -> StreetNetwork.Segment:
+	return _lesson_street(TutorialLessons.Lesson.CROSSING_WITH_CARS)
 
 ## **The ground no row drawn after the lessons may be loud on**, as tile rects: the street lesson
 ## (3) is met on (both sidewalks and the carriageway) and the junction box at each end. The director
