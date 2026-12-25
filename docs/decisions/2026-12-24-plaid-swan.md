@@ -45,7 +45,7 @@ has its barriers and no seal, so that every row loses a few mains):
   On the first days nothing else quiet shuts a street, and few streets have 240 px between two doors.
 - **With #2793 merged in**, where a closed street has its barriers and no seal, the same count gives 690 mains, 196 before a door (94 on day 1) and 48 across an alley's mouth, where the
   old length gives 779, 125 and 30. The probe plans day 3 without the streets kept open for the fire's engine (#2796), where the game stands no main.
-- **A mouth shut is not an alley shut**: nearly every alley has another. On the ground she can walk from her door that day, past every seal and closed street, the mains
+- **A mouth shut is not an alley shut**: of the 47 alleys with a main across a mouth in these ten cities on the five days, 32 can still be entered from their other end (14 of 22 on day 1; there the mains cut off 5, and 3 are cut off without them). On the ground she can walk from her door that day, past every seal and closed street, the mains
   alone cut off 10 of 1250 alleys and none of 150 courts; the old length cuts off 12 alleys and no court.
 - **None stands where it has no room**: in a street tree, on a fixture or in a body of the region's wall. A main whose street has no such place takes the first of the day's other
   pictures that has one, those that shut the street whole before a pair on its two sidewalks, and the street has no seal where none has (`SealPlanner._in_its_place()`). First only another
@@ -94,6 +94,7 @@ Their words for every model of its kind:
   alleys and parks properly into account." (PLAYTEST-20 1): met for the courts, none of which a main cuts off, and for the checks, since the day's ways to the calm places and to its task are found
   with these streets shut. Met in part for the alleys: the mains cut off 10 of 1250, two fewer than at the old length, although they stand across 48 mouths in place of 30. It stands
   under the choices and on the review item.
+- "the probability of blocking off alleys should be way lower" (PLAYTEST-25 5): the mains keep to it in part, by the same count: fewer alleys cut off than at the old length, more mouths with a main across.
 - "should still be possible to avoid them but it should be clear that that road cannot be taken" (PLAYTEST-01 12): met, two rows of barricades from wall to wall, and she is stopped at
   them on both sidewalks and from both ends; `pressed-against-the-barricades.webp`.
 - "roofs also should be drawn over objects." · "the barrier looks on top of the roof in those pictures." (PLAYTEST-57): met, the lower house's roof lies over the rows' near ends.
