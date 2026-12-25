@@ -185,7 +185,7 @@ Sum of the parts on day 1 with cars in: 9.6 ms (measured whole: 8.9). All saving
 
 | # | Pull request | Saves (worked out) |
 |---|---|---|
-| 0 | the quick wins (`perf-the-crowds-step-asks-less`, being built) | 1.3 ms, **measured** together (15 % +-6) |
+| 0 | the quick wins (built) | 1.1 ms, **measured** together (10 % +-3) |
 | 1 | unseen walkers go on inside their tile; the comparing suite | 1.8 to 2.3 ms |
 | 2 | a plan runs as far as the ground is known clear; a changed body cuts it | 0.4 to 0.8 ms |
 | - | `ExcitementHalo._pick_and_predict()` leaves out by distance who cannot reach her (its own item) | 0.4 to 1.0 ms **a frame** |
