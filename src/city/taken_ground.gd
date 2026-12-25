@@ -30,7 +30,7 @@ var _kept_free_near: RectBuckets
 ## The ground a body keeps off besides: where she stands to tear a sheet down.
 var _kept_open: Array[Rect2]
 var _kept_open_near: RectBuckets
-## The plans that walk a way, or set out from a place, and the box round each one's.
+## The plans that walk a way, or set out from a place.
 var _walkers: Array[EventPlan] = []
 ## The plans told after the ground was read, and the box round each one's ground when it was told.
 var _later: Array[EventPlan] = []

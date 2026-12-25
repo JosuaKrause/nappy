@@ -261,7 +261,8 @@ func is_obstructed(tile: Vector2i) -> bool:
 ## point exactly asks both tiles beside it. **The line a pursuer notices her along, lunges along and
 ## catches her along** (`EventInstance.Figure.clear_line_to()`), and the line day 13's waiting guard is
 ## placed to have from the roadblock he guards (`ResistanceDirector._roadblock_guard_spot()`) — one
-## walk, so a spot chosen for its line is one his notice sees from (leafy-puffin, inbox #648).
+## walk, so a spot chosen for its line is one his notice sees from (leafy-puffin, inbox #648), but for a large
+## garbage heap on it, which the choice overlooks (`Mover.put_down()`) and his notice does not.
 ## Stricter than `wall_between()`, which asks how deep into a wall a line runs.
 ##
 ## **The day's solids stop it like a wall, with two ends left out.** A line from inside a solid it

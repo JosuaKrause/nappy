@@ -1083,7 +1083,7 @@ func _guard_position(rng: RandomNumberGenerator, at: Vector2, for_mark: bool, he
 ## within `reach` of it (`_body_touch_reach()`): a tile's centre in the band round the body that
 ## `_maybe_set_a_trap()` describes — from `core_within() + reach`, so no touch lands her in his
 ## catch, to `notice_within() + reach`, past which no touch can wake him — with **a clear line to
-## the body** (`CityMap.clear_line()`), since he notices her only along one *(leafy-puffin, inbox
+## the body** (`CityMap.clear_line()`), a garbage heap on it aside, since he notices her only along one *(leafy-puffin, inbox
 ## #648: "yes noticing needs a clear line")* and a guard behind a building from the roadblock guards
 ## nothing.
 ##
