@@ -1,9 +1,11 @@
 """Cut this folder's clips and sheet from a movie's pictures (Godot's --write-movie, 60 pictures a second).
 
 usage: cut.py [-h|--help] clip FRAMES_DIR FIRST LAST OUT.mp4
+       cut.py [-h|--help] webp FRAMES_DIR FIRST LAST LEFT,TOP,RIGHT,BOTTOM WIDTH OUT.webp
        cut.py [-h|--help] sheet OUT.png FRAMES_DIR:NUMBER:LABEL...
 
-`clip` takes every third picture and shows it for 50 ms, so the clip runs at the game's own pace.
+`clip` and `webp` take every third picture and show it for 50 ms, so the clip runs at the game's own pace.
+`webp` cuts each picture to the box given in the picture's pixels and scales it to WIDTH.
 `sheet` puts single pictures in a grid, three in a row, each under its label.
 """
 
@@ -34,6 +36,16 @@ def clip(folder: str, first: int, last: int, out: str) -> None:
         raise SystemExit(run.returncode)
 
 
+def webp(folder: str, first: int, last: int, box: str, width: int, out: str) -> None:
+    left, top, right, bottom = (int(part) for part in box.split(","))
+    size = (width, round((bottom - top) * width / (right - left)))
+    frames = [
+        Image.open(picture(folder, number)).convert("RGB").crop((left, top, right, bottom)).resize(size)
+        for number in range(first, last + 1, STEP)
+    ]
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=50, loop=0, quality=70, method=6)
+
+
 def sheet(out: str, cells: list[str]) -> None:
     rows = (len(cells) + 2) // 3
     page = Image.new("RGB", (SIZE[0] * 3, (SIZE[1] + BAR) * rows), (30, 30, 30))
@@ -52,6 +64,8 @@ def main(argv: list[str]) -> int:
         return 0
     if len(argv) == 5 and argv[0] == "clip":
         clip(argv[1], int(argv[2]), int(argv[3]), argv[4])
+    elif len(argv) == 7 and argv[0] == "webp":
+        webp(argv[1], int(argv[2]), int(argv[3]), argv[4], int(argv[5]), argv[6])
     elif len(argv) >= 3 and argv[0] == "sheet":
         sheet(argv[1], argv[2:])
     else:
