@@ -4,7 +4,8 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
     blender --background --factory-startup --threads 4 --python-exit-code 1 --python render.py -- --out DIR [--only NAME ...] [--at K ...]
 
-`DIR/NAME.png` is everything that stands still, `DIR/NAME_KK.png` the water alone at picture KK of the loop, both at the game's size. The water
+`DIR/NAME.png` is everything that stands still, `DIR/NAME_row0.png` and `DIR/NAME_row1.png` its two
+rows of barricades alone, and `DIR/NAME_KK.png` the water alone at picture KK of the loop, both at the game's size. The water
 has a canvas of its own, as large as the hole (`DIR/NAME_hole.png` is the hole with no water in it, which the water is cut out by), and
 `DIR/things.json` says where on either canvas the middle of the street lies.
 """
@@ -79,6 +80,14 @@ def main():
             small, _fine, at, _north = thing_picture(scene, out / "scratch", options.samples, canvas)
             save(small, out / f"{name}.png")
             table[name] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
+            for side in options.rows:  # either row of the barrier alone, since she passes behind the one and before the other
+                row = Scene()
+                washout.around(row, hole)
+                washout.barred(row, hole, (side,))
+                canvas = canvas_of(row)
+                small, _fine, at, _north = thing_picture(row, out / "scratch", options.samples, canvas)
+                save(small, out / f"{name}_row{side}.png")
+                table[f"{name}_row{side}"] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
         chosen = range(spill.PICTURES) if options.at is None else options.at
         if chosen:
             still = Scene()
@@ -87,6 +96,7 @@ def main():
             dry, _fine, at, _north = thing_picture(still, out / "scratch", options.samples, canvas)
             save(dry, out / f"{name}_hole.png")
             table[f"{name}_hole"] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
+            listed.write_text(json.dumps(table, indent=1) + "\n")
             for k in chosen:
                 wet = thing_picture(with_water(still, hole, k / spill.PICTURES), out / "scratch", options.samples, canvas)[0]
                 save(cut(wet, dry), out / f"{name}_{k:02d}.png")

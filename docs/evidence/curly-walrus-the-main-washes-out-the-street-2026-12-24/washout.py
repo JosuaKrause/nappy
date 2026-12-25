@@ -20,6 +20,7 @@ SPRUNG = {-1: (-1.0, -1.0), 1: (3.5, 5.5)}  # how far the open end of either lie
 MISSING = (0.20, 1.35)  # which part of the left length's collar is gone, the ways round it
 CONCRETE = ("aaa294", "b7afa0", "978f82")
 GRANITE = "a9a49b"
+PAVING, PAVING_LIGHT, PAVING_DARK = "ae9274", "b89b7b", "a08467"  # a pedestrian street's
 COLLAR = "b98660"
 RUST, RUST_LIGHT, RUST_DARK, LIME, INSIDE, BROKEN = "8c573f", "a06a4b", "6f4335", "a8937a", "2a1c1a", "c98f68"
 WET = {"sand": "8f744f", "sand light": "a5875d", "earth": "6b4f39", "earth light": "7d5f46", "earth dark": "4f3a2c", "gravel": "74706b", "black": "241a18"}
@@ -58,6 +59,7 @@ class Hole:
     main: float  # where the main lies across the hole
     rows: tuple  # where the two rows of barricades stand along the street
     seed: int = 4
+    paved: bool = False  # a pedestrian street: paved from wall to wall, with no road and no curb
 
     @property
     def wall(self):
@@ -78,6 +80,8 @@ class Hole:
 
     def off_the_road(self, a):
         """How far past the curb the rim lies in the direction `a`; below 0 it is on the road."""
+        if self.paved:
+            return 1.0
         r = float(self.rim(a))
         x, y, _z = self.at(r * math.cos(a), r * math.sin(a))
         return abs(x if self.up else y) - self.curb
@@ -124,6 +128,8 @@ class Hole:
 
 ACROSS = Hole(False, (0.0, 18.0), (76.0, 74.0), 0.07, 6.0, 30.0, (-104.0, 104.0))
 UP = Hole(True, (12.0, 2.0), (68.0, 75.0), -0.09, -6.0, 31.0, (-120.0, 90.0), 11)
+PAVED_ACROSS = Hole(False, (0.0, 6.0), (74.0, 72.0), 0.05, 8.0, 29.0, (-104.0, 104.0), 23, True)
+PAVED_UP = Hole(True, (-6.0, 2.0), (70.0, 74.0), -0.06, 4.0, 30.0, (-120.0, 90.0), 37, True)
 
 
 def around(scene, hole):
@@ -150,7 +156,7 @@ def edge(scene, hole, chance):
         a += step
     for first, last in marks:
         road, shelf = hole.off_the_road((first + last) / 2) <= 0, chance.random() < 0.45
-        shelf = shelf and all(abs(math.remainder((first + last) / 2 - math.radians(p.way), TAU)) > 0.3 for p in FALLEN[hole.up] if p.kind == "lined")
+        shelf = shelf and all(abs(math.remainder((first + last) / 2 - math.radians(p.way), TAU)) > 0.3 for p in FALLEN[hole.up, hole.paved] if p.kind == "lined")
         turns = np.linspace(first, last, max(3, round((last - first) * 24)))
 
         def lip(least, most, low, high, color, line, sag=0.0, turns=turns):
@@ -168,7 +174,7 @@ def edge(scene, hole, chance):
             lip(*((9, 15) if shelf else (0.4, 3.0)), -4.4, 0.5, top, (3 if shelf else 2, 1), chance.uniform(1.5, 5.0) if shelf else 0.0)
             lip(*((3, 7) if shelf else (4.0, 9.5)), -11.5, -4.6 - (3 if shelf else 0), chance.choice(CONCRETE), (2.2, 1))
         else:
-            lip(*((6, 11) if shelf else (0.3, 2.5)), -3.8, 0.5, chance.choice((SLAB, SLAB_LIGHT, SLAB_DARK)), (2.2, 1), chance.uniform(0.5, 2.5) if shelf else 0.0)
+            lip(*((6, 11) if shelf else (0.3, 2.5)), -3.8, 0.5, chance.choice((PAVING, PAVING_LIGHT, PAVING_DARK) if hole.paved else (SLAB, SLAB_LIGHT, SLAB_DARK)), (2.2, 1), chance.uniform(0.5, 2.5) if shelf else 0.0)
             lip(2.5, 6.5, -8.5, -3.9 - (2 if shelf else 0), chance.choice(CONCRETE), (2, 1))
     for a in curbs:  # the curb's stones, broken off with the rest
         r = float(hole.rim(a))
@@ -360,13 +366,13 @@ def fallen_in(scene, hole, chance, pieces):
         if piece.kind in ("road", "lined"):
             road_piece(scene, chance, at, piece.half, toward + piece.turn, piece.lean, toward, foot, piece.kind == "lined")
         elif piece.kind == "slab":
-            slab(scene, chance, at, piece.half, toward + piece.turn, piece.lean, toward, chance.choice((SLAB, SLAB_LIGHT)), foot=foot, broken=0.35)
+            slab(scene, chance, at, piece.half, toward + piece.turn, piece.lean, toward, chance.choice((PAVING, PAVING_LIGHT) if hole.paved else (SLAB, SLAB_LIGHT)), foot=foot, broken=0.35)
         else:
             slab(scene, chance, at, piece.half, toward + piece.turn, piece.lean, toward, GRANITE, thick=6.0, foot=foot)
 
 
 FALLEN = {
-    False: (
+    (False, False): (
         Fallen("lined", 191.0, 0.83, (20.0, 15.0), -0.26, 0.80, 2.0),
         Fallen("lined", 341.0, 0.88, (15.0, 17.0), 0.10, 0.52, 9.0),
         Fallen("road", 226.0, 0.90, (13.0, 15.0), 0.25, 0.60),
@@ -376,7 +382,7 @@ FALLEN = {
         Fallen("slab", 110.0, 0.80, (12.0, 13.0), 0.45, 0.62, 5.0),
         Fallen("slab", 143.0, 0.84, (12.0, 14.0), 0.25, 0.80, 2.0),
     ),
-    True: (
+    (True, False): (
         Fallen("lined", 101.0, 0.80, (16.0, 16.0), -0.10, 0.62, 3.0),
         Fallen("lined", 258.0, 0.83, (19.0, 16.0), 0.30, 0.80, 2.0),
         Fallen("road", 140.0, 0.85, (17.0, 17.0), 0.30, 0.72, 1.0),
@@ -385,6 +391,23 @@ FALLEN = {
         Fallen("curb", 38.0, 0.80, (14.0, 3.5), 0.6, 0.70, 2.0),
         Fallen("slab", 18.0, 0.88, (12.0, 13.0), -0.2, 0.90, 9.0),
         Fallen("slab", 340.0, 0.84, (12.0, 13.0), 0.2, 0.75),
+    ),
+    (False, True): (
+        Fallen("slab", 196.0, 0.84, (17.0, 14.0), -0.15, 0.80, 2.0),
+        Fallen("slab", 222.0, 0.86, (12.0, 13.0), 0.40, 0.65),
+        Fallen("slab", 316.0, 0.86, (14.0, 15.0), 0.25, 0.60, 3.0),
+        Fallen("slab", 344.0, 0.86, (13.0, 12.0), -0.35, 0.85, 3.0),
+        Fallen("slab", 48.0, 0.82, (13.0, 14.0), 0.45, 0.70, 4.0),
+        Fallen("slab", 104.0, 0.80, (12.0, 13.0), 0.50, 0.62, 5.0),
+        Fallen("slab", 146.0, 0.84, (12.0, 14.0), -0.30, 0.80, 2.0),
+    ),
+    (True, True): (
+        Fallen("slab", 78.0, 0.80, (15.0, 14.0), 0.35, 0.62, 4.0),
+        Fallen("slab", 130.0, 0.84, (13.0, 13.0), -0.40, 0.75, 3.0),
+        Fallen("slab", 200.0, 0.85, (15.0, 14.0), 0.20, 0.70, 2.0),
+        Fallen("slab", 234.0, 0.84, (12.0, 13.0), -0.35, 0.60),
+        Fallen("slab", 318.0, 0.84, (13.0, 14.0), 0.40, 0.66, 2.0),
+        Fallen("slab", 346.0, 0.85, (13.0, 12.0), -0.20, 0.85, 3.0),
     ),
 }
 
@@ -411,8 +434,8 @@ def still(scene, hole, rows=(0, 1)):
     edge(scene, hole, chance)
     broken_main(scene, hole, chance)
     hanging(scene, hole, chance)
-    fallen_in(scene, hole, chance, FALLEN[hole.up])
+    fallen_in(scene, hole, chance, FALLEN[hole.up, hole.paved])
     barred(scene, hole, rows)
 
 
-THINGS = {"washout_across": ACROSS, "washout_up": UP}
+THINGS = {"washout_across": ACROSS, "washout_up": UP, "washout_paved_across": PAVED_ACROSS, "washout_paved_up": PAVED_UP}
