@@ -327,6 +327,10 @@ func keeps_ground_clear_of_it() -> bool:
 ## the park cordon tests her centre (a body stops her shape, a catch does not); 0 for an event
 ## that neither stands in the way nor ends the day. What the park cordon's last gap is kept
 ## clear of (`ParkCordon._clear_of_the_day()`).
+##
+## **The whole circle round its body, for one solid on a rectangle too** (`stands_on_its_ground()`): what is seen of a thing
+## goes on past the ground it covers (the cones and the thin water of a burst main, 24 px along the sidewalk), and the last
+## way out is no place to be exact about it.
 func clearance(her_reach: float) -> float:
 	if not keeps_ground_clear_of_it():
 		return 0.0
@@ -336,15 +340,6 @@ func clearance(her_reach: float) -> float:
 	if _def.ends_the_day():
 		reach = maxf(reach, _def.lethal_reach())
 	return reach
-
-## **Whether `point` stands clear of it** for a figure `her_reach` across, whose clearance `reach` is (`clearance()`,
-## worked out once by a caller that asks of many points): past the whole of it, or, beside a parked vehicle, past what the
-## vehicle's rectangle and its field reach.
-func leaves_clear(point: Vector2, her_reach: float, reach: float) -> bool:
-	if point.distance_to(where_it_stands_now()) >= reach:
-		return true
-	return stands_on_its_ground() and not shut_ground().is_within(point, her_reach) \
-			and point.distance_to(body_at()) >= _def.field_reach()
 
 ## Where this event stands now: its instance's position while it is in the world, where it stands
 ## as placed otherwise (`body_at()`).

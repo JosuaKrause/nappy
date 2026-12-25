@@ -264,6 +264,8 @@ var _gait_phase := 0.0
 ## yeller, the dog walker's own stop) hold frame a rather than whatever `_gait_phase` last landed
 ## on. See `_advance_gait()` and `EventLook.gait_is_stepping()`.
 var _covered_last := 0.0
+## How long the last tick was, in seconds; 0 before the first.
+var _last_tick := 0.0
 ## A deterministic 0..1 drawn once, in `setup()`, from this instance's own siting position — the
 ## same position-hash approach `EventFlock._roll()` uses, since the day's own RNG is not reachable
 ## from here and streaming an instance out and back in must not draw twice from it. Offsets the café
@@ -740,6 +742,7 @@ func walk_on_by_hand(delta: float) -> void:
 	position += _heading * step
 	_move.place(position)
 	_path_travelled += step
+	_last_tick = delta
 	_advance_gait(step)
 
 ## **One physics tick of the event**, which its manager runs in a fixed order
@@ -816,6 +819,7 @@ func _commit_the_step() -> void:
 
 ## What it does in one tick, run by `step()`.
 func _tick(delta: float) -> void:
+	_last_tick = delta
 	_clock += delta
 	_age += delta
 	_hold_the_notice_clock(delta)
@@ -2181,6 +2185,11 @@ func gait_is_moving() -> bool:
 ## a share of (`DrawnStep`).
 func covered_in_the_last_tick() -> float:
 	return _covered_last
+
+## How fast it went in the last tick, in px/s of ground covered: next to nothing for a chaser something shut holds, whatever
+## its own speed.
+func pace_in_the_last_tick() -> float:
+	return _covered_last / _last_tick if _last_tick > 0.0 else 0.0
 
 ## Seconds this instance has been stepped, the idle animations' clock.
 func clock() -> float:
