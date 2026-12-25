@@ -1039,7 +1039,7 @@ FAMILIES: tuple[Family, ...] = (
     # render of them made again differs in its grain.
     Family(
         "burst-water-main",
-        "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",
+        "the burst water main: 48 pictures for each of the four kinds of street, in 80 colors a loop",
         (
             Blender(_record(WATER_MAIN, "render.py"), _out("water-main"), card=True),
             Python(

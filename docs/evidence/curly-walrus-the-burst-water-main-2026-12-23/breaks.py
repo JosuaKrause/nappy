@@ -374,6 +374,8 @@ def splash(scene, street, flood, at, since, t, chance):
     # The stream takes it along.
     on_u, on_v = (float(p) * since for p in flood.pace(np.array(u), np.array(v)))
     u, v = u + on_u, v + on_v
+    if abs(v) > street.wall - 6.0:  # against a house, where the foam of the wall is
+        return
     level = float(flood.swell(np.array(u), np.array(v), t))
     color = chance.choice(SPRAY[:2])
     for _ in range(3):

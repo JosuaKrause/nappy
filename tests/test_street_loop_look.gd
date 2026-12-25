@@ -49,7 +49,8 @@ func _test_its_pictures_follow_the_clock_of_the_event(t: TestRunner, atlas: Atla
 			"its nodes wear what turns the numbers of its page into colors")
 	var seen := {}
 	var was := _picture_on(event)
-	for step in 24:
+	var round_of := event.stance().street_loop().pictures().size()
+	for step in round_of:
 		await _frames(t)
 		t.check(_picture_on(event) == was, "with no time passing it stands still at picture %d" % step)
 		event.step(StreetLoop.SECONDS_A_PICTURE)
@@ -57,7 +58,7 @@ func _test_its_pictures_follow_the_clock_of_the_event(t: TestRunner, atlas: Atla
 		t.check(_picture_on(event) != was, "one picture's time later it shows another")
 		was = _picture_on(event)
 		seen[was] = true
-	t.check(seen.size() == 24, "a round shows each picture once (%d)" % seen.size())
+	t.check(seen.size() == round_of, "a round shows each picture once (%d of %d)" % [seen.size(), round_of])
 	under.free()
 
 func _test_two_are_not_in_step(t: TestRunner, atlas: AtlasLibrary) -> void:
@@ -69,12 +70,13 @@ func _test_two_are_not_in_step(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var here: EventInstance = await DrawnEvent.stand(under, row, false, atlas)
 	var there: EventInstance = await DrawnEvent.stand(other, row, false, atlas, null, DrawnEvent.AT + Vector2(624.0, 0.0))
 	var apart := 0
-	for step in 24:
+	var round_of := here.stance().street_loop().pictures().size()
+	for step in round_of:
 		here.step(StreetLoop.SECONDS_A_PICTURE)
 		there.step(StreetLoop.SECONDS_A_PICTURE)
 		await _frames(t)
 		apart += int(_picture_on(here) != _picture_on(there))
-	t.check(apart == 24, "two that began together never show the same picture (%d of 24)" % apart)
+	t.check(apart == round_of, "two that began together never show the same picture (%d of %d)" % [apart, round_of])
 	under.free()
 	other.free()
 

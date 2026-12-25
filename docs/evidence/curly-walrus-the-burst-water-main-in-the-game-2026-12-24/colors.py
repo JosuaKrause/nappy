@@ -2,12 +2,14 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"]
 # ///
-"""Paints the 24 pictures of each of the burst water main's four loops with one set of 255 colors, and copies its shadow.
+"""Paints the 48 pictures of each of the burst water main's four loops with one set of 80 colors, and copies its shadow.
 
     uv run colors.py --pictures FOLDER --out FOLDER
 
 `--pictures` holds what `render.py` of the folder curly-walrus-the-burst-water-main-2026-12-23 wrote. A color is red, green, blue and how
 clear it is, so a half-clear edge keeps its own. What is quite clear stays so and takes no color. Prints how far the pixels moved.
+
+The colors stand in the order of how bright they are, so that neighbors on a picture have numbers near each other, which pack smaller.
 """
 
 import argparse
@@ -20,8 +22,8 @@ from scipy.cluster.vq import kmeans2
 from scipy.spatial import cKDTree
 
 SETS = ("across", "up", "paved_across", "paved_up")
-PICTURES = 24
-COLORS = 255
+PICTURES = 48
+COLORS = 80
 
 
 def main() -> None:
@@ -42,6 +44,7 @@ def main() -> None:
         colors = np.clip(np.round(colors), 0, 255)
         colors[:, 3] = np.maximum(colors[:, 3], 1)
         colors = np.unique(colors, axis=0)
+        colors = colors[np.argsort(colors[:, :3] @ [0.30, 0.59, 0.11], kind="stable")]
         _, nearest = cKDTree(colors).query(pixels)
         off = np.abs(pixels - colors[nearest]).max(axis=1)
         print(f"{name}: {len(colors)} colors, mean {off.mean():.2f}, 99 of 100 within {np.percentile(off, 99):.0f}, worst {off.max():.0f}")
