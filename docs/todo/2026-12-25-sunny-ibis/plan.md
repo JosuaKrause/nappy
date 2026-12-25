@@ -215,7 +215,7 @@ keep their numbers.
 |---|---|---|---|
 | built | step 0, the quick wins; step 1, unseen walkers go on inside their tile | step 1: 1.5 ms of 12.3 a tick, **measured** | about 2 ms |
 | built | two of the small ones outside the crowd: only plans near her are asked to stream (the record sunny-ibis-curly-swan), events that cannot come in reach are not projected (sunny-ibis-crisp-ibis) | 0.44 to 0.57 ms a tick and 0.41 a picture, **measured** | about 0.9 and 0.8 |
-| 1 | the third of them: the turn-back hint asks only bodies near her | 0.15 ms a tick, **measured** on a prototype | 0.2 to 0.35 |
+| built | the third of them: the turn-back hint asks each body's box before anything else of it (the record sunny-ibis-spotted-bunny) | 0.29 to 0.41 ms a tick, **measured** | about 0.6 |
 | 2 | step 2, a plan runs as far as the ground is known clear, a changed body cuts it; and the curb's look on a plan | about 1 ms of 2.5, worked out | about 1.3 |
 | 3 | telling the cars of her: most cars whose way past her is worked out get nothing for it | at most about 0.6 of 0.9, worked out | about 0.8 |
 | 4 | step 4, the lanes' queues and who is at which junction are kept | at most 0.5, about 0.35 likely | about 0.5 |

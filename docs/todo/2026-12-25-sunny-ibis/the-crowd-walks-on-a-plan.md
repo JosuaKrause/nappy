@@ -10,6 +10,8 @@
 
 **Built beside the steps:** an event that cannot reach her is not worked out ahead for the halo (the record sunny-ibis-crisp-ibis).
 It saves 0.41 ms a picture on a desktop page (0.33 to 0.47); nothing of it is measured on a phone.
+The hint to turn back asks each body's box before anything else of it (the record sunny-ibis-spotted-bunny): 0.29 to
+0.41 ms a tick less on a desktop page, none of it timed on a phone.
 
 - **Step 2:** a plan runs as far as the ground is known clear, and a changed body cuts it. Counted on day 1, 10.1 walkers a tick take a whole step because they come to the next tile, at 110 us each on the machine it was measured on: about a ms a tick in all, of which step 2 can save what the look ahead and the laying cost on clear ground.
 - **Step 4:** the lanes' queues and who is at which junction are kept and not gathered anew each tick.
@@ -18,7 +20,7 @@ It saves 0.41 ms a picture on a desktop page (0.33 to 0.47); nothing of it is me
 **Beside the crowd**, the events' streaming asks only the planned events near her (the record sunny-ibis-curly-swan):
 0.44 to 0.57 ms a tick less on day 1 on one PC, none of it timed on a phone.
 
-**The order** is the plan's section 6, from [the measurement of 2026-12-25](../../evidence/sunny-ibis-phone-time-2026-12-25/README.md). Two pull requests that are no step of the plan are in it: the last small saving outside the crowd comes first (the turn-back hint asks only bodies near her), and telling the cars of her comes between step 2 and step 4.
+**The order** is the plan's section 6, from [the measurement of 2026-12-25](../../evidence/sunny-ibis-phone-time-2026-12-25/README.md). One pull request that is no step of the plan is still open in it: telling the cars of her comes between step 2 and step 4.
 
 **The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. All of the order together is reckoned to bring 13 or 14 pictures a second at full speed, not 30.
 

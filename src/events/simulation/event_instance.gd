@@ -307,6 +307,13 @@ var _sight: Mover
 ## `setup()`, asked for every answer about its body, and told what happens to it.
 var _body: EventBody
 
+## What `solid_box()` is made from, read off its row and its stance once (`_measure_its_box()`), since the turn-back
+## bubble asks every event's box on every tick: a parked vehicle's own rectangle (`BodyStance.parked_ground()`, no area
+## for any other body), and how far every other body reaches each way from where it stands (`EventDef.solid_reach()`,
+## which goes through the row's pieces).
+var _parked_box := Rect2()
+var _box_reach := 0.0
+
 ## The rim `ExcitementHalo` lights on this event (`Rim`), handed to its source: its own body's,
 ## or the band's while a guard walks away from his barrier.
 var _rim := Rim.new(self)
@@ -378,6 +385,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	if _look is SpreadLook:
 		(_look as SpreadLook).letting_go_of_the_slices.connect(_release_rims_on_slices)
 	_body = EventBody.new(definition, definition.body(), _where, self, stance, _gate_state)
+	_measure_its_box()
 	# What its figure is to a walker that meets it standing: walked round as an object or a vehicle,
 	# walked through as a person or an animal (`EventBody.is_walked_round()`).
 	_move.be_walked_round(_body.is_walked_round())
@@ -466,9 +474,14 @@ func body_position() -> Vector2:
 ## The box round the ground its body keeps her off: a parked vehicle's own rectangle (`BodyStance.parked_ground()`), and
 ## `solid_reach()` each way from where its body stands for every other.
 func solid_box() -> Rect2:
-	if _def.body().stands_on_its_ground():
-		return stance().parked_ground()
-	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+	if _parked_box.has_area():
+		return _parked_box
+	return Rect2(body_position(), Vector2.ZERO).grow(_box_reach)
+
+## Reads what `solid_box()` is made from. Both stand until it is stood somewhere else (`move_to()`).
+func _measure_its_box() -> void:
+	_parked_box = stance().parked_ground()
+	_box_reach = _def.solid_reach()
 
 ## Whether its body reaches within `reach` of `at`: the rectangle of a parked vehicle, and the circle of `solid_reach()`
 ## round where its body stands for every other.
@@ -1377,6 +1390,7 @@ func move_to(at: Vector2) -> void:
 	global_position = stance.center()
 	_move.place(position)
 	_body.land_at(stance)
+	_measure_its_box()
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
 	_picture_variant = _def.look().variant_at(_map.world_to_tile(position))

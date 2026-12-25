@@ -60,6 +60,7 @@ func run(t: TestRunner) -> void:
 		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
 		_test_a_recipes_walk_sites_over_the_tree_and_locations_it_is_handed,
 		_test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight,
+		_test_a_body_is_answered_as_far_as_any_row_of_the_catalogue_reaches,
 		_test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it,
 		_test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers,
 	]
@@ -74,6 +75,7 @@ func run(t: TestRunner) -> void:
 		_test_a_waiting_row_stands_outside_its_trigger_at_the_spawn_target,
 		_test_the_walk_is_handed_the_ground_the_dawn_made,
 		_test_what_is_sited_on_her_walk_asks_the_ground_the_walk_carries,
+		_test_the_bodies_on_a_stretch_are_those_a_walked_day_has_there,
 	]
 	for test in on_the_generated_map:
 		_stage = Rig.build_stage(t)
@@ -604,6 +606,116 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	events.retire(cyclist)
 	events.use_player(null)
 	rig.free()
+
+## **The box `bodies_on()` asks first of every body is never smaller than its row and the way it stands say**, for every
+## row of the catalogue, hot or not: the disc of `solid_reach()` round where its body stands, or a parked vehicle's own
+## rectangle. Each row is stood on a sidewalk of a street running up the screen and of one running across, then moved
+## to the other (`move_extra()`), and answers for a stretch just inside each side of that ground.
+func _test_a_body_is_answered_as_far_as_any_row_of_the_catalogue_reaches(t: TestRunner) -> void:
+	var events := _stage.events()
+	var map := _stage.map()
+	var up := CrowdLanes.arterial_pavement(map)
+	var across := _a_sidewalk_across(map)
+	var rows: Array[EventDef] = []
+	for def in CatalogueRows.every():
+		rows.append(def)
+		var hot := Shipped.rows().heated(def, Tuning.RESISTANCE_GOAL)
+		if hot != def:
+			rows.append(hot)
+	var asked := 0
+	var missed := PackedStringArray()
+	for def in rows:
+		for places: Array in [[up, across], [across, up]]:
+			var from: Vector2 = places[0]
+			var to: Vector2 = places[1]
+			var body := events.spawn_extra(def.on_the_street_at(from), from)
+			for moved: bool in [false, true]:
+				if moved:
+					events.move_extra(body, to)
+				var ground := _ground_its_row_says(body)
+				if not body.is_solid() or not ground.has_area():
+					continue
+				var middle := ground.get_center()
+				var half := ground.size * 0.5 - Vector2(0.25, 0.25)
+				for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+					asked += 1
+					var here := Rect2(middle + side * half - Vector2(0.2, 0.2), Vector2(0.4, 0.4))
+					if not events.bodies_on(here).has(body):
+						missed.append("%s on the %s side" % [def.id(), side])
+			events.retire(body)
+	t.check(asked > rows.size(), "there were sides of bodies to ask (%d of %d rows)" % [asked, rows.size()])
+	t.check(missed.is_empty(), "every row's whole ground is answered for: %s" % [", ".join(missed)])
+
+## The ground `instance`'s row and the way it stands say its body keeps her off.
+static func _ground_its_row_says(instance: EventInstance) -> Rect2:
+	if instance.row().body().stands_on_its_ground():
+		return instance.stance().parked_ground()
+	return Rect2(instance.body_position(), Vector2.ZERO).grow(instance.row().solid_reach())
+
+## The middle of a sidewalk tile of a street running across the screen, near the middle of `map`.
+static func _a_sidewalk_across(map: CityMap) -> Vector2:
+	var middle := map.size_in_tiles() / 2
+	for dy in range(0, middle.y):
+		var tile := Vector2i(middle.x, middle.y + dy)
+		if map.street_runs_along(tile) == Vector2i.RIGHT and map.tile_at(tile) == GameEnums.TileType.SIDEWALK:
+			return map.tile_to_world(tile)
+	return Vector2.INF
+
+## **The bubble's question has one answer however it is reached**: along a walk of day 9, with what streams in and
+## goes, `bodies_on()` answers for stretches round her and at every body what asking each event in turn whether it is
+## there, solid and on the stretch answers, its ground worked out anew from its row and the way it stands.
+func _test_the_bodies_on_a_stretch_are_those_a_walked_day_has_there(t: TestRunner) -> void:
+	var events := _stage.events()
+	var day := 9
+	Rig.start(_stage, day)
+	events.stream_within(Tuning.EVENT_STREAM_RADIUS)
+	var route := Rig.longest_route_out(_stage, day)
+	var rig := Rig.walker(t, _stage, route[0])
+	var stride := 24.0
+	var next := 0
+	var asked := 0
+	var found := 0
+	var differ := PackedStringArray()
+	for step in 300:
+		while next < route.size() and route[next].distance_to(rig.global_position) <= stride:
+			next += 1
+		if next >= route.size():
+			break
+		var heading := (route[next] - rig.global_position).normalized()
+		rig.velocity = heading * Tuning.WALK_SPEED
+		rig.global_position += heading * stride
+		events.step_what_is_ahead(stride / Tuning.WALK_SPEED)
+		events.step_the_encounters(stride / Tuning.WALK_SPEED)
+		for stretch in _stretches_to_ask(events, rig.global_position):
+			var there: Array[EventInstance] = []
+			for instance in events.instances():
+				if instance.is_gone() or not instance.is_solid():
+					continue
+				if stretch.intersects(_ground_its_row_says(instance)):
+					there.append(instance)
+			asked += 1
+			found += there.size()
+			if events.bodies_on(stretch) != there:
+				differ.append("step %d %s" % [step, stretch])
+	t.check(asked > 1000 and found > 300, "the walk asked and met bodies (%d asked, %d met)" % [asked, found])
+	t.check(differ.is_empty(), "every stretch is answered the same: %s" % [", ".join(differ.slice(0, 5))])
+	events.use_player(null)
+	rig.free()
+
+## The four stretches ahead of her the turn-back bubble asks, one for each way she may face, and a small one over each
+## side of every body in the world.
+static func _stretches_to_ask(events: EventManager, her: Vector2) -> Array[Rect2]:
+	var radius := Tuning.PLAYER_BODY_RADIUS
+	var depth := TurnBackWatcher.DEPTH
+	var stretches: Array[Rect2] = [
+		Rect2(her.x, her.y - radius, depth, radius * 2.0), Rect2(her.x - depth, her.y - radius, depth, radius * 2.0),
+		Rect2(her.x - radius, her.y, radius * 2.0, depth), Rect2(her.x - radius, her.y - depth, radius * 2.0, depth),
+	]
+	for instance in events.instances():
+		var box := instance.solid_box()
+		for point: Vector2 in [box.position, box.end]:
+			stretches.append(Rect2(point - Vector2(2.0, 2.0), Vector2(4.0, 4.0)))
+	return stretches
 
 ## **What a thought about a thing in sight asks of the events**: the rows with a picture any part of which is in
 ## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_plainly()`), the solid bodies whose
