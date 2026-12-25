@@ -57,6 +57,26 @@ from lights in the flames and added to the room: it falls off evenly to nothing,
 **Sizes.** She is 45 pixels high, 59 of the model's units, so a door is 70 units high, the size of the street doors beside her, the windows are as large as
 the fronts', their sill at her waist, and the wall is 98.
 
+## What each part is for
+
+The player: "think about purposes of different parts when modeling". Each part of the rooms, what it does, and what follows from it:
+
+| Part | What it is for | So |
+|---|---|---|
+| Handrail on the wall | A hand holds it from before the first step until after the last | It runs on past both, level, turns into the wall so that no sleeve catches, and stands on brackets every 40 px |
+| Rail toward the eye | Keeps one from falling off the flight and the landings | On every open edge, with bars; its newels carry it where a flight turns |
+| Short rail at the foot | Keeps people out from under the lower flight, where the head has no room | From the newel to the south wall |
+| Lamp in a cage | Lights a door and its landing, and the middle of a flight; the cage keeps knocks off the glass | One over each door, one over each flight, each at the end of its wire's pipe |
+| Two red lamps on a box | Show the way out when the power fails, from the battery in the box | Over each door, over the lamp |
+| Pipe with the wires | Feeds the lamps | From lamp to lamp and up |
+| Red pipe with a valve | The fire brigade screws a hose on | Out of the wall under the upper flight, and it ends at a hand's height over the steps, over the rail |
+| Green paint, a line on it | Takes the scuffs of people on the stairs | As high as a hip, along steps and landings alone |
+| Wall lamp | Lights the hallway between two windows | Its plate holds the arm, the arm holds the glass off the wall, the glass throws the light down |
+| Hanging lamp | Lights the middle, before the elevator | A plate at the ceiling holds the chain, the chain the stem; it hangs higher than she is tall |
+| Radiator | Warms the cold air under a window | Under a window, its valve at the pipe |
+| Door of an apartment | Shuts a flat off | The casing covers the gap to the wall, the saddle the gap under the door, the mat lies before it. Behind each lies one flat, its rooms one behind the other as in an old narrow house, 4 columns wide; two of the four doors before stood 2 columns apart, which leaves a flat no width |
+| Boots, a folded paper | Left by who lives there | At two of the doors, flat or low, against the wall |
+
 ## For the install
 
 The pictures the game would hold are in `held/`: the light is in them, and the color the game lays over the whole building
