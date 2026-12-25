@@ -38,8 +38,8 @@ LOWER_TOP, LOWER = -18.4, -23.0  # the lower beam's
 # Along it: where it grows deep, where the gusset's slope and its straight end begin and where that ends.
 NECK, SLOPE, STRAIGHT, GUSSET = 12.0, 24.0, 35.0, 40.0
 HALF, LOWER_HALF = 2.6, 1.9  # half of either beam's thickness
-CABINETS = {False: ((-5.4, -7.0), (12.0, 12.0)), True: ((-19.0, -9.0), (6.0, 7.0))}  # its corners, along the arm and across the street's way
-BESIDE = {False: 13.2, True: 8.2}  # where the counterweight begins, across the street's way: past the cabinet, and past the booth's window ledge
+CABINETS = {False: ((-5.4, -7.0), (12.0, 12.0)), True: ((-19.0, -10.0), (6.0, 5.2))}  # its corners, along the arm and across the street's way
+BESIDE = {False: 13.2, True: 6.2}  # where the counterweight begins, across the street's way: past the cabinet, and past the booth's window ledge
 LID = 21.5
 
 
