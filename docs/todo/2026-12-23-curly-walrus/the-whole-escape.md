@@ -2,7 +2,7 @@
 
 **Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
 
-**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The fire on the stairs is modelled with the stairwell. The gunmen of day 13 are not modelled. The building they go into has two hallways above the lobby (the record azure-bison).
+**In the escape:** the hallways, the stairwells and the fire on the stairs (the record curly-walrus-sunny-ferret). **Modelled, and not in the escape yet:** the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The gunmen of day 13 are not modelled. The building they go into has two hallways above the lobby (the record azure-bison).
 
 **What the player said of the whole of it, which every part keeps:**
 - 2026-10-18: "the escape doors should be in a way that the graphics is always under her right now the door can be drawn on top of her." (inbox #789 in minty-lemur). Met on main: the doors have a layer of their own under her (`src/interior/interior_scene.gd`). **A modelled door has height and can undo it: no part of a door is drawn over her, in any of the rooms.**
@@ -21,19 +21,16 @@
 
 **What the player gets:** everything the escape shows is modelled.
 
-- **The rooms and the street outside**, an item each: [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-hallways.md](the-escapes-hallways.md), [the-escapes-stairwell.md](the-escapes-stairwell.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-fire.md](the-escapes-fire.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
+- **The rooms and the street outside**, an item each: [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
 - **The tunnel and the bridge**, which this item holds: the tunnel's front casts no long shadow onto the sidewalk before it, and nothing shows either of them come down (above).
 
 **Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the record azure-bison) is not touched by these words and stays.
 
 **Planned in part:** the sixteen ways of turning of the parent carrying the baby are the entry bouncy-lark's, built there. The fallen house front comes with step 4.
 
-**The hallways' and the stairwell's model exists**, shown and not installed: `inside.py`, `hallway.py`, `stairwell.py` and `render.py` in `docs/evidence/curly-walrus-escape-hallways-and-stairwell-2026-12-24/`, on the lobby's walls, stone floor, runner, lamps and light, with the plan of the entry azure-bison. The pictures as the game would hold them are in its folder `held`, and its README has the table of sizes and offsets. **What the install takes:**
-- **Whole rooms, no tiles.** One picture for the lower hallway and one for hers with the ceiling down, each once dark and once in the window flash; one for the stairwell, the same for both, in the red light. They take the place of the ground tiles, the walls, the windows, the lamps, the elevator, the thresholds, the rubble, the stairs, the stairwells' doors and the shaft's backdrop in those parts. The lobby and the basement keep theirs until they are modelled.
-- **What is drawn over her** is a picture of its own on the canvas of its room: the chandelier, and the stairwell's rails toward the eye. Everything else is under her.
-- **The light.** The building's color stays laid over everything (`InteriorScene._lighting_at()`); a flash changes the room's picture and that color together. The hallways' color `Palette.ESCAPE_GLOOM` becomes lighter, from (0.46, 0.48, 0.62) to (0.70, 0.72, 0.86), or she is hard to see on a phone: a proposal, open to the player's overturn.
-- **What does not move:** the doors, the flights, the landings, the windows', the lamps' and the elevator's columns, where she can walk. The walls are higher than today's, since a door is as high as the street doors beside her, and the pictures reach further up over ground nobody walks.
-- **The lobby** takes the same height of doors, windows and wall when it is taken over, or its elevator is smaller than the one upstairs.
-- **She** carries the baby here, as the entry golden-magpie has her in the game (`art/illustrated/mother/`).
+**What the hallways and the stairwells leave for the rooms still to go in** (`BuildingRooms`, `src/interior/building_rooms.gd`, holds the pictures of a modelled room):
+- **The lobby** takes the same height of doors, windows and wall as the hallways, or its elevator is smaller than the one upstairs, and the hallways' light (`Palette.ESCAPE_HALLWAY_GLOOM`): until then it is darker than they are.
+- **What is drawn over her** is a picture of its own on the canvas of its room. Everything else is under her.
+- **She** carries the baby here, as the entry golden-magpie has her in the game (`art/illustrated/mother-carrying/`).
 
 **In no other entry:** everything else. It needs one kit for the house from inside and one for outside, so it is three pull requests or more.

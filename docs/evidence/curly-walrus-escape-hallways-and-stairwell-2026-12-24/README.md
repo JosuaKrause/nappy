@@ -1,7 +1,7 @@
 # The escape's hallways and stairwell, and the fire on its stairs, as models to look at
 
-For step 11 of the entry curly-walrus (`docs/todo/2026-12-23-curly-walrus/the-whole-escape.md`, `the-escapes-stairwell.md`,
-`the-escapes-hallways.md`, `the-escapes-fire.md`). The player's words, inbox #2736 in amber-marten: "I'm saying you should model
+For step 11 of the entry curly-walrus (`docs/todo/2026-12-23-curly-walrus/the-whole-escape.md`, and the record
+curly-walrus-sunny-ferret). The player's words, inbox #2736 in amber-marten: "I'm saying you should model
 them properly instead of relying on the pixel level instructions I gave before"; and of the first pictures of these rooms, inbox
 #2800: "the wall side handrails end before the stairs? Also, can you show how it looks like with the fire?" and "the spacing of
 the apartments is odd. Also the lamps look very simple".
@@ -13,7 +13,8 @@ the ways through are where the escape with two hallways has them (`src/interior/
 461c7ea66 on the branch of #2586), and so is the fire (`BuildingPlan.fire_tile()` there: the landing's second tile, before the
 flight down to the lobby). The player's sketches are `docs/reference/escape-{floor-hallway,stairwell}-sketch-01.jpg`.
 
-**Limits.** Nothing is installed: no picture here is of the running game. Rooms and fire are laid together by a script, and she is
+**Limits.** No picture here is of the running game, which has these rooms: its clips are in
+`docs/evidence/curly-walrus-the-escapes-rooms-in-the-game-2026-12-25/`. Rooms and fire are laid together by a script, and she is
 laid in, the game's own picture of the mother carrying the baby (`art/illustrated/mother-carrying/`), on tiles she can stand on.
 In the clips she goes 124.2 px of the game a second, `Tuning.WALK_SPEED`, 6.2 px a picture of 50 ms. The masked man, the lobby and the
 basement are not in them.
@@ -121,8 +122,7 @@ Today's whole page for the inside of the house, the lobby and the basement inclu
 - **In order**: room, its firelight, smoke, she, the upper flight's rail with its firelight, flames, the lower flight's rail with its
   firelight, sparks. The flames are one loop, since no rail is drawn between two rows of them. Over her where she can stand come
   single sparks; in the clip a flame's tip reaches 2 of her pixels at most.
-- **Today's five flames grow and shrink with what the fire costs at that moment** (a pulse of 3 seconds), which tells when to pass.
-  These flames do not yet. The strength of the light and the height of the flames can carry it; to be decided at the install.
+- **What the fire costs at the moment** (a pulse of 3 seconds) is told by the rim the game draws round it; the flames keep their colors.
 - What of it does harm, how near she may go and what it costs stay the game's own.
 
 With the lamps on (`*-lamps-on`) the rooms are shown for the look; the escape is the night of the blackout and never shows them so.
@@ -141,7 +141,8 @@ uv run --with numpy --with pillow python $HERE/burning.py --seen SEEN --rooms RO
 uv run --with numpy --with pillow python $HERE/lay.py --rooms ROOMS --fire FIRE --out PICTURES --before BEFORE
 ```
 
-`held/` has the pictures of the tables above, from `ROOMS/held` and `FIRE`, the burning stairwell's room, with the soot in it, and its
+`install.py` puts the pictures of `held/` into the game's folder, `art/illustrated/escape-rooms/`, and makes the haze under the lower
+hallway's ceiling. `held/` has the pictures of the tables above, from `ROOMS/held` and `FIRE`, the burning stairwell's room, with the soot in it, and its
 rails from `FIRE/held`.
 
 `--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory and takes 5 to 15 minutes. `BEFORE` is what

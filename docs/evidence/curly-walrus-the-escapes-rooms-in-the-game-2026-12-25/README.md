@@ -15,7 +15,12 @@ man are the game's cue for what charges the meter. The lobby and the basement st
 | `along-the-hallway.clip.webp` | The lower hallway, its west end lit by the fire, dark and in the flashes of explosions |
 | `the-chase-mother.clip.webp`, `the-chase-father.clip.webp` | The masked man down the right stairs, both parents |
 
-Made at commit 0844e5329b6129c2300aa5a8d819bc269421e261 by
+**The fire's colors**, read off frames 330, 380, 420 and 450 of the movie: at the brightest, the middle and the darkest color of the
+flames the game shows the model's own, such as (255, 203, 87), (236, 122, 44) and (194, 69, 31). On the wall beside them, at three spots,
+the game's color is the room's in the red light with the model's firelight added at 1.1 of its strength, which breathes between 0.8 and
+1.2.
+
+`she-meets-the-fire.clip.webp` was made at commit 04379a08293c50c13b7600fb6c82d64304613c42, the others before it, all in one way. Made at commit 0844e5329b6129c2300aa5a8d819bc269421e261 by
 
     godot --path . --resolution 1280x720 --write-movie FRAMES/frame.png --fixed-fps 60 --quit-after 1000 -- \
         --start-escape --seed 7351 --route tunnel --no-save --no-title --parent mother
