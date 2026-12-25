@@ -62,6 +62,8 @@ func _test_every_source_is_its_region_on_one_sheet(t: TestRunner) -> void:
 		sheet = source.texture if sheet == null else sheet
 		var drawn := source.texture.get_image().get_region(source.get_tile_texture_region(Vector2i.ZERO))
 		var region := page.get_region(AtlasTable.baked().region_rect(sources[id] as StringName))
+		if id == GroundTiles.MOUNTAIN:  # the mountain further up is the part of its foot's picture that is over the wall
+			region = region.get_region(Rect2i(Vector2i.ZERO, drawn.get_size()))
 		if source.texture != sheet or drawn.get_size() != region.get_size() or drawn.get_data() != region.get_data():
 			wrong.append(sources[id])
 	t.check(wrong.is_empty(), "every source is its own region, whole and on the one sheet (wrong: %s)" % [wrong])

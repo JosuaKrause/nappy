@@ -4258,6 +4258,10 @@
         "src/visuals/ground_layers.gd"
       ],
       "members": [
+        "art/illustrated/city-edge/fence_east.png",
+        "art/illustrated/city-edge/fence_west.png",
+        "art/illustrated/city-edge/mountain.png",
+        "art/illustrated/city-edge/sea_wall.png",
         "art/illustrated/ground/alley.png",
         "art/illustrated/ground/alley_drain.png",
         "art/illustrated/ground/alley_gutter_across.png",
@@ -4387,10 +4391,6 @@
         "art/illustrated/ground/stop_south.png",
         "art/illustrated/ground/stop_west.png",
         "art/illustrated/ground/valve.png",
-        "art/tiles/bulkhead.svg",
-        "art/tiles/fence.svg",
-        "art/tiles/mountain.svg",
-        "art/tiles/scree.svg",
         "art/tiles/spoiled.svg"
       ],
       "members_png": [
@@ -9733,13 +9733,13 @@
       "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: every day has streets, signals and closures",
       "padding": "transparent",
       "consumers": [
-        "src/routes/closure_marker.gd",
-        "src/city/traffic_light.gd",
         "src/city/city_edge.gd",
+        "src/city/fixture_sprite.gd",
         "src/city/quay_lantern.gd",
         "src/city/quay_rail.gd",
+        "src/city/traffic_light.gd",
         "src/resistance/cordon_tape.gd",
-        "src/city/fixture_sprite.gd"
+        "src/routes/closure_marker.gd"
       ],
       "members": [
         "art/closures/barrier_across.svg",
@@ -9761,11 +9761,7 @@
         "art/closures/rubble.svg",
         "art/closures/rubble_vertical.svg",
         "art/closures/sign_closed.svg",
-        "art/props/bridge_deck.svg",
-        "art/props/quay_lantern.svg",
-        "art/props/quay_rail.svg",
         "art/props/street_lamp_light.svg",
-        "art/props/tunnel_mouth.svg",
         "art/illustrated/street-fixtures/street_lamp_south.png",
         "art/illustrated/street-fixtures/street_lamp_south_lit.png",
         "art/illustrated/street-fixtures/street_lamp_south_glass.png",
@@ -11737,6 +11733,46 @@
         "art/illustrated/sidewalk-fillings/crew/dug_up_up_looks_039_shadow.png",
         "art/illustrated/sidewalk-fillings/crew/dug_up_up_looks_040.png",
         "art/illustrated/sidewalk-fillings/crew/dug_up_up_looks_040_shadow.png"
+      ]
+    },
+    "city_edge": {
+      "lifetime": "held from startup for the life of the process, so nothing ever starts loading in the frame that needs it: she can walk to either end of the city on every day",
+      "padding": "transparent",
+      "consumers": [
+        "src/city/city_edge.gd",
+        "src/city/quay_lantern.gd",
+        "src/city/quay_rail.gd"
+      ],
+      "members": [
+        "art/illustrated/city-edge/bridge_cables.png",
+        "art/illustrated/city-edge/bridge_deck.png",
+        "art/illustrated/city-edge/bridge_glow_east.png",
+        "art/illustrated/city-edge/bridge_glow_west.png",
+        "art/illustrated/city-edge/bridge_landing_east.png",
+        "art/illustrated/city-edge/bridge_landing_west.png",
+        "art/illustrated/city-edge/bridge_shadow.png",
+        "art/illustrated/city-edge/bridge_sign.png",
+        "art/illustrated/city-edge/bridge_tower.png",
+        "art/illustrated/city-edge/quay_lantern.png",
+        "art/illustrated/city-edge/quay_lantern_glass.png",
+        "art/illustrated/city-edge/quay_rail.png",
+        "art/illustrated/city-edge/tunnel_dark.png",
+        "art/illustrated/city-edge/tunnel_dark_off.png",
+        "art/illustrated/city-edge/tunnel_east.png",
+        "art/illustrated/city-edge/tunnel_feet.png",
+        "art/illustrated/city-edge/tunnel_glow_east.png",
+        "art/illustrated/city-edge/tunnel_glow_west.png",
+        "art/illustrated/city-edge/tunnel_inside.png",
+        "art/illustrated/city-edge/tunnel_lamps.png",
+        "art/illustrated/city-edge/tunnel_lamps_off.png",
+        "art/illustrated/city-edge/tunnel_over.png",
+        "art/illustrated/city-edge/tunnel_west.png"
+      ],
+      "whole": [
+        "art/illustrated/city-edge/bridge_cables.png",
+        "art/illustrated/city-edge/bridge_deck.png",
+        "art/illustrated/city-edge/bridge_shadow.png",
+        "art/illustrated/city-edge/quay_rail.png"
       ]
     },
     "garbage": {

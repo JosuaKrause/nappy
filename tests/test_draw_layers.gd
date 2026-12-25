@@ -106,7 +106,10 @@ func _test_the_layers_keep_their_reasons(t: TestRunner) -> void:
 			"a lamp's light lies on the ground, under every mark, halo, shadow and standing thing")
 	t.check(z.call(DrawLayer.Layer.ENTITIES) < z.call(DrawLayer.Layer.WARNING)
 			and z.call(DrawLayer.Layer.WARNING) < z.call(DrawLayer.Layer.OVERHEAD),
-			"a warning figure is over the street's figures and under the tunnel's dark")
+			"a warning figure is over the street's figures and under the chandeliers")
+	t.check(z.call(DrawLayer.Layer.ENTITIES) < z.call(DrawLayer.Layer.OVERHANGS)
+			and z.call(DrawLayer.Layer.OVERHANGS) < z.call(DrawLayer.Layer.WARNING),
+			"what hangs over the street is over whoever walks or drives there and under every mark")
 	for layer: int in DrawLayer.Layer.values():
 		t.check(layer == DrawLayer.Layer.DEBUG
 				or z.call(layer) < z.call(DrawLayer.Layer.DEBUG),

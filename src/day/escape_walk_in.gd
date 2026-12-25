@@ -11,15 +11,18 @@ extends Node
 ## moves. **No walkable ground is added**: she is led through
 ## the map's boundary wall (`Stroller.lead()`), over what `CityEdge` draws past the edge.
 ##
+## **What hangs over her goes dark with her in the tunnel** (`Stroller.go_into_the_dark()`): it is drawn over the stone, so
+## the dark inside does not reach it.
+##
 ## Each way out is configured by what `CityEdge` draws, never by a number of its own: the tunnel is
-## walked as deep as its opening (`CityEdge.TUNNEL_DEPTH_TILES` rows, where the ramp is fully
+## walked as deep as its opening (`CityEdge.DARK_FROM_PX`, where the ramp is fully
 ## dark) and the bridge as far as its deck runs (`CityEdge.BRIDGE_DECK_PX`), both from the map's
 ## edge, half the threshold row's depth past its centre.
 
 signal arrived
 
 ## How fast the game walks her in, by way out: into the tunnel at a walk, so that the dark ramp
-## inside its opening (`CityEdge.TUNNEL_DARK`) takes her a step at a time over most of a second
+## inside its opening (`CityEdge.Piece.TUNNEL_OVER`) takes her a step at a time over most of a second
 ## rather than in a blink; across the deck at a run, since it is a long way over open water.
 static func speed_for(exit_kind: int) -> float:
 	return Tuning.WALK_SPEED if exit_kind == CityExit.Kind.TUNNEL else Tuning.RUN_SPEED
@@ -38,8 +41,7 @@ func _ready() -> void:
 static func _target_for(exit_kind: int, threshold: Vector2, row_px: float) -> Vector2:
 	var half_row := row_px * 0.5
 	if exit_kind == CityExit.Kind.TUNNEL:
-		return threshold + Vector2(0.0,
-				-(half_row + CityEdge.TUNNEL_DEPTH_TILES * float(Tuning.TILE_SIZE)))
+		return threshold + Vector2(0.0, -(half_row + CityEdge.DARK_FROM_PX))
 	return threshold + Vector2(0.0, half_row + CityEdge.BRIDGE_DECK_PX)
 
 ## Takes her by the hand at the threshold of `exit_kind`, whose point on the spine is `threshold`, the
@@ -59,7 +61,10 @@ func is_walking() -> bool:
 func _physics_process(_delta: float) -> void:
 	if _player == null:
 		return
-	if (_target - _player.global_position).dot(_heading) <= 0.0:
+	var still_to_go := (_target - _player.global_position).dot(_heading)
+	if _heading == Vector2.UP:
+		_player.go_into_the_dark(1.0 - still_to_go / CityEdge.DARK_FROM_PX)
+	if still_to_go <= 0.0:
 		var done := _player
 		_player = null
 		set_physics_process(false)
