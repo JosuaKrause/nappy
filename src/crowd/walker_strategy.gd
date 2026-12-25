@@ -261,7 +261,8 @@ func begin_frame(delta: float) -> bool:
 		_lane.be_recycled()
 	return true
 
-## **He goes on, or stands, until the edge of his tile or of the corridor or block he is in**, where he looks ahead and may turn.
+## **He goes on, or stands, until the edge of his tile or of the corridor or block he is in**, where he looks ahead and may
+## turn, or until he would touch a figure that stands on his way.
 ## His curb goes on being asked on every tick (`begin_frame()`), and his pace with it. None is laid while he makes way for
 ## somebody or hurries, while he steers to his line, or while a checkpoint's hut is on his mind.
 ##
@@ -272,10 +273,13 @@ func lay_a_plan(plan: LanePlan, delta: float) -> void:
 			or _mover.steering_added_to(Vector2.ZERO) != Vector2.ZERO:
 		return
 	var pace := paced(_mover.speed())
-	if pace < 0.0 or not _map.course_keepers().walker_keepers_near(_mover.position).is_empty():
+	if pace < 0.0:
 		return
 	var covered := pace * delta
-	plan.lay(covered, STANDS_BY_A_PLAN_FOR if covered == 0.0 else _lane.ticks_on_this_ground(covered))
+	var ticks := STANDS_BY_A_PLAN_FOR if covered == 0.0 else _lane.ticks_on_this_ground(covered)
+	if ticks > 0:
+		ticks = _map.course_keepers().steps_before_a_touch(_mover.position, _mover.heading() * covered, _move.body_radius(), ticks)
+	plan.lay(covered, ticks)
 
 ## The two factors are asked only when they can be anything but one, since every walker's frame and
 ## every reading of its velocity pays for this: a walker not yielding and not at a door walks at
@@ -766,6 +770,7 @@ func give_way_on_the_step(delta: float) -> void:
 		if away.dot(forward) <= 0.0 and not separation.overlaps_one_standing(move):
 			return
 	move.step_to(cleared)
+	_mover.end_the_plan()
 	if away != Vector2.ZERO:
 		step_aside(away, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## of the questions a walker asks on a tick can get another answer, and the questions are asked of the curbs, the
 ## lights, the cars, the figures of the day, the bodies on its streets and the crowd's own box. The same crowd is
 ## stepped twice, with plans and without (`Crowd.use_plans()`), and every agent's place, speed and velocity are
-## compared on every tick. On red the first agent and tick that differ are named.
+## compared on every tick, and the picture of whoever is seen: which way he faces, and at which step. On red the first agent and tick that differ are named.
 ##
 ## **What the runs hold besides walking**, all of it in one run, each checked to have happened to a walker nobody
 ## sees, or the comparison would say nothing of it:
@@ -14,7 +14,10 @@ extends RefCounted
 ##   curb: one whom the box leaves on a tick he rests on is recycled on a later one;
 ## - a figure walks among the crowd, stands, and walks again; one is set down on other ground, twice; one comes new;
 ##   and a vehicle as long as the fire truck, which is several bodies to who walks beside it, drives, stands and drives;
-## - a body is stood on the streets and taken away.
+## - a body is stood on the streets and taken away;
+## - somebody who walks, and somebody who stands, comes into the picture off a plan.
+##
+## **The picture is read off the agent's private `_picture`**: it is drawn and nothing else answers it.
 ##
 ## No player walks here: what her bump does to a walker is `test_lane_mover.gd`'s.
 
@@ -29,7 +32,7 @@ const TICKS := 600
 ## is no difference.
 const GRAIN := 16.0
 ## How many numbers of each agent are kept of a tick.
-const KEPT := 5
+const KEPT := 6
 ## A body is stood on the streets on each of these ticks, before walkers of that moment, and taken away again after
 ## `BODY_STANDS_FOR` ticks: they come to it in one second, and others are still on their way when it goes.
 const BODY_AT: Array[int] = [150, 380]
@@ -44,10 +47,12 @@ const LONG := "the long vehicle put somebody off"
 const SEVERAL := "somebody walked within the notice of several bodies of the long vehicle"
 const ROUND_THE_BODY := "somebody went round the body on the street"
 const OVER_IT_LATER := "somebody walked where the body had stood once it was gone"
-const CASES: Dictionary[String, int] = {LEFT_RESTING: 0, WALKED_INTO: 0, WALKED_INTO_AGAIN: 0, SET_DOWN: 0, NEW: 0, LONG: 0,
+const CAME_ON_WALKING := "somebody walked into the picture off a plan"
+const CAME_ON_STANDING := "somebody who stood by a plan came into the picture"
+const CASES: Dictionary[String, int] = {CAME_ON_WALKING: 0, CAME_ON_STANDING: 0, LEFT_RESTING: 0, WALKED_INTO: 0, WALKED_INTO_AGAIN: 0, SET_DOWN: 0, NEW: 0, LONG: 0,
 		SEVERAL: 0, ROUND_THE_BODY: 0, OVER_IT_LATER: 0}
 ## The least share of the ticks of walkers nobody sees that has to be gone on a plan.
-const LEAST_SHARE := 0.5
+const LEAST_SHARE := 0.65
 ## From these ticks on the picture cuts to where the crowd's box has just left somebody who waits at a curb, every
 ## `CUTS_AGAIN_AFTER` ticks until one of them rested on that tick: her walk alone leaves one in thousands of ticks.
 const CUTS_FROM: Array[int] = [100, 500]
@@ -188,8 +193,8 @@ func _first_difference(one: WhatHappened, other: WhatHappened) -> String:
 
 func _said(kept: PackedInt32Array, agent: int) -> String:
 	var at := agent * KEPT
-	return "at (%.2f, %.2f), speed %.2f, going (%.2f, %.2f)" % [kept[at] / GRAIN, kept[at + 1] / GRAIN,
-			kept[at + 2] / GRAIN, kept[at + 3] / GRAIN, kept[at + 4] / GRAIN]
+	return "at (%.2f, %.2f), speed %.2f, going (%.2f, %.2f), picture %d" % [kept[at] / GRAIN, kept[at + 1] / GRAIN,
+			kept[at + 2] / GRAIN, kept[at + 3] / GRAIN, kept[at + 4] / GRAIN, kept[at + 5]]
 
 # -------------------------------------------------------------- what is handed in ---
 
@@ -342,6 +347,8 @@ class WhatHappened extends RefCounted:
 	var _stood_at := PackedVector2Array()
 	## Who the box had left at the end of the tick before, resting.
 	var _left_resting := {}
+	## Who was on a plan at the end of the tick before.
+	var _by_a_plan := {}
 
 	func _init(crowd: Crowd, map: CityMap, view: MovingView) -> void:
 		_crowd = crowd
@@ -364,6 +371,8 @@ class WhatHappened extends RefCounted:
 			var going := agent.velocity()
 			for number: float in [agent.position.x, agent.position.y, agent.speed(), going.x, going.y]:
 				kept.append(roundi(number * GRAIN))
+			kept.append(_shown(agent) if _view.sees(agent) else 0)
+			_note_the_picture(i, agent)
 			if agent.lane().kind() != CrowdAgent.Kind.WALKER or _view.sees(agent):
 				_left_resting.erase(i)
 				continue
@@ -373,6 +382,18 @@ class WhatHappened extends RefCounted:
 			_note_the_figures(i, agent, tick, figures)
 			_note_the_body(agent, body, it_stands)
 		trace.append(kept)
+
+	## The sector, the mirror and the frame an agent shows, as one number.
+	func _shown(agent: CrowdAgent) -> int:
+		return (agent._picture.x * 2 + agent._picture.y) * 1000 + agent._picture.z + 1
+
+	func _note_the_picture(index: int, agent: CrowdAgent) -> void:
+		if _by_a_plan.has(index) and _view.sees(agent) and agent.position.distance_to(_stood_at[index]) < A_RECYCLE:
+			cases[CAME_ON_STANDING if agent.position == _stood_at[index] else CAME_ON_WALKING] += 1
+		if agent.is_on_a_plan():
+			_by_a_plan[index] = true
+		else:
+			_by_a_plan.erase(index)
 
 	## The box has left him and he stands before a road where he stood: he rested on this tick, or he would be gone.
 	func _note_the_curb(index: int, agent: CrowdAgent) -> void:

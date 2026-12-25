@@ -1017,7 +1017,8 @@ var frame_timing: CrowdTiming = null
 ##
 ## **Somebody nobody sees goes on by a plan** (`LanePlan`), laid at the end of a whole step by its kind
 ## (`LaneStrategy.lay_a_plan()`): for as many ticks as every question below can only get the answer it got, nothing is left of
-## a tick but the kind's own start of it, the step, the field's edge and the picture's end (`_go_on_by_the_plan()`). Whatever
+## a tick but the kind's own start of it, the step, the field's edge and the picture's end (`_go_on_by_the_plan()`). A figure
+## that stands was counted when the plan was laid; only one that changed since the last tick is given way to anew. Whatever
 ## could change an answer ends the plan (`end_the_plan()`), and the tick it ends on is whole from there on. So it stands
 ## where it would without plans on every tick, which `tests/test_crowd_plans_unchanged.gd` holds.
 func step(delta: float) -> void:
@@ -1042,13 +1043,19 @@ func step(delta: float) -> void:
 	# probes and the rigs.
 	var covered := _strategy.paced(_speed) * delta
 	_propose_the_step(covered, delta)
-	if _plan.is_laid():
-		if _plan.is_for(covered) and _map.course_keepers().walker_keepers_near(position).is_empty():
-			_go_on_by_the_plan(delta)
-			return
+	if _plan.is_laid() and not _plan.is_for(covered):
 		end_the_plan()
-	if _map.course_keepers().has_any():
+	var keepers := _map.course_keepers()
+	if _plan.is_laid() and not keepers.has_a_changed_one_near(position):
+		_go_on_by_the_plan(delta)
+		return
+	if keepers.has_any():
 		_strategy.give_way_on_the_step(delta)
+	if _plan.is_laid():
+		# A figure near it changed, or is under way, and left it its step: what it may touch is counted anew.
+		_go_on_by_the_plan(delta)
+		_plan.cut_to(keepers.steps_before_a_touch(position, heading() * covered, _move.body_radius(), NOTHING_AHEAD))
+		return
 	_take_the_step()
 	_look_ahead()
 	_meet_what_is_ahead(delta)
