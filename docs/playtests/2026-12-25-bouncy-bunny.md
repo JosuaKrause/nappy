@@ -29,6 +29,14 @@ marked as such.
 
    > only do them if it's quick to do
 
+5. **The player's words.**
+
+   > New: the crane swings its water tank -- looks good
+
+6. **Context** (the assistant's):
+
+   Of the new clip on the page #2231 (#2765 at 995912eb8): half the swing, no rope to the ground.
+
 ## #2825
 
 1. **The note.**
@@ -166,6 +174,14 @@ marked as such.
 2. **Context** (the assistant's):
 
    Said in the session chat on 2026-12-25, after the yes to the moving water of the burst main (inbox #2826), whose water is a simulated and prerendered loop of 48 pictures of 50 ms from a model.
+
+3. **The player's words.**
+
+   > the water does look better although the splashing is at discrete points instead of across the side. is there a way we could achieve something like this in a shader instead of rendering multiple megabytes?
+
+4. **Context** (the assistant's):
+
+   Of the clip "Harbor water, new and today's (clip)" on the page #2231 (#2838 at 17bb0dadb), the first round of the prerendered harbor water: 5.9 MB by number, a loop of 4.8 s.
 
 ## #2834
 
