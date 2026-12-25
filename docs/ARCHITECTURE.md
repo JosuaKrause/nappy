@@ -382,6 +382,7 @@ src/
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
 	lane_run.gd           one lane of one street and the way it is gone along
+	lane_plan.gd          for how many ticks nothing has to be decided for one body, and its pace until then (`LanePlan`)
 	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
 	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
 	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
