@@ -377,6 +377,12 @@ src/
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
+	lane_run.gd           one lane of one street and the way it is gone along
+	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
+	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
+	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
+	pan_timetable.gd      when and where each car of such a way is put down, laid out for the whole way before
+	                      it begins (`PanTimetable`)
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
@@ -413,6 +419,8 @@ src/
 	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
 	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
 	                        and its ground
+	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
+	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
 	                        them shows when, by the place's own clock
 	  site_crew.gd          the two who may work at a dug-up sidewalk
@@ -449,6 +457,7 @@ src/
 	                        builds once, the corridor, the day's events, locations, ground and rules;
 	                        handed to every phase, and what a phase asks it to record or judge: a fixed
 	                        part's location, a body off the routes
+	  roadblock_pieces.gd   which pieces a roadblock's body is laid out of, and where
 	  event_plan.gd         one placed event's row, position, role and path: what the manager needs to
 	                        spawn one instance; told when its live event enters and leaves the world
 	  event_save.gd         what a live event was in the middle of when it left the world: its age,
@@ -651,7 +660,7 @@ src/
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
 	                         every picture (each a region of the baked `events` page, the men drawn
-	                         from a model on the `men` page beside it) and the
+	                         from a model on the `men` page beside it and the dogs on `dogs`) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid or side by side),
@@ -673,6 +682,8 @@ src/
 	                         the pieces of a building's fire are `BuildingFire`'s
 	                         (`views/building_fire.gd`), made by the fire's look from the front the
 	                         event stands before (`EventInstance.facade_behind()`);
+	                         when the old man who shouts rants and when he mutters is `Rant`'s (`views/rant.gd`),
+	                         told the ground he covered and where his noise's beat is;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -773,6 +784,7 @@ src/
 	door_opening.gd       her door opening at a day's start, her walk out of it set off, and the door shutting in
 	                      the first picture nothing of her is drawn over it: the one sequence every day's start runs
 	                      (`main`; the shot ends in it)
+	doorstep_hold.gd      the sidewalk below her door kept clear of the crowd until she has walked off it
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to come
 	                      out (`door_opening.gd`); a tap cuts to that; `main` runs it from the title
@@ -1099,7 +1111,6 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   buildings/              roof tiles, 32x32 SVG, and the power station
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
-  checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
   closures/               the shut park's fence, what is lying in a closed street, and the crane
   crowd/                  cars, body plus colour trim
@@ -1110,9 +1121,9 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
-  illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
-  illustrated/sweeper/    the man with the leaf blower, and
-  illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
+  illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model
+  illustrated/sweeper/    the man with the leaf blower and the air out of it, rendered from a Blender model
+  illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
@@ -1150,7 +1161,7 @@ tools/
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
                           with the engine's own rasterizer, cuts a sprite to the part of its
                           canvas that is not empty, and packs it into its page with a
-                          greedy free-rectangle packer, roughly square
+                          greedy free-rectangle packer, tallest first, roughly square
   audit-pck.sh            list an exported .pck and report the baked constituents left in it,
                           and any page its own regions.json names no group for; --fatal makes
                           either an error, which is how export-web.sh runs it
@@ -1799,6 +1810,22 @@ checkpoint's moves at its own distances, and a day's start (`tests/test_camera_v
 which fails a margin the camera outruns). The events run before her in the tick, so the decisions read the
 place the camera held on the tick before. Two runs of a day compare equal on every tick with their
 drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
+
+## A device that falls behind
+
+**A frame runs two physics ticks at most** (`physics/common/max_physics_steps_per_frame` in
+`project.godot`), so real time is held down to fifteen frames a second and below that the world slows
+down. Without the bound a tick that costs more than its thirtieth of a second makes every frame owe more
+ticks than the last, and she is seen to jump by all of them (inbox #2808).
+
+**Every second promised to her is counted on the world's time**: a tick's delta, or a frame's, which
+the engine shortens by the ticks it leaves out, as it does for tweens and scene timers. So a
+badge's warning, a line on the HUD, a fade, the opening shot and the day's clock slow down together.
+What reads the machine's clock (`Time`) is what belongs to the person or the device and not to the
+world: the timing of a press, the title's restart guard, the return window, the save's flush, the
+work budgets, the frame record and the run log's `frame` and `spike` lines. A movie (`--fixed-fps`) is not bounded, since its frames are of one
+length. A rig's `--after N` counts the same seconds of the world, and on a machine drawing fewer than
+fifteen frames a second it takes longer to reach them, against the rig's own wall-clock limit.
 
 ## Rendering / 2.5D
 

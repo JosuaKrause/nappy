@@ -119,7 +119,8 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
-SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
+LEAF_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
+ROADBLOCKS = "curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24"
 GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
@@ -177,9 +178,10 @@ def _parent_carrying(name: str) -> Family:
     )
 
 
-def _figure(name: str, holds: str, folder: str) -> Family:
+def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
-    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those."""
+    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
+    `takes` are what a further record adds to him."""
     return Family(
         name,
         holds,
@@ -189,8 +191,27 @@ def _figure(name: str, holds: str, folder: str) -> Family:
                 _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
                 ("--man", name, "--only", "pictures", *_out(name)),
             ),
+            *also,
         ),
-        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows")),
+        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows"), *takes),
+        (f"{name}/*.png", f"long-shadows/{name}_*.png"),
+    )
+
+
+DOGS = "curly-walrus-the-dogs-and-the-dog-walker-2026-12-24"
+
+
+def _dog(name: str, holds: str) -> Family:
+    """The man who walks his dog, or one of the three dogs: one script renders all four on one canvas, and
+    one cuts them to the game's."""
+    return Family(
+        name,
+        holds,
+        (
+            Blender(_record(DOGS, "render.py"), _out("dogs")),
+            Python(_record(DOGS, "pack.py"), ("--from", "{work}/dogs", "--game", "{work}/dogs-cut")),
+        ),
+        (Take(f"dogs-cut/{name}/*.png", name), Take(f"dogs-cut/long-shadows/{name}_*.png", "long-shadows")),
         (f"{name}/*.png", f"long-shadows/{name}_*.png"),
     )
 
@@ -656,7 +677,24 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("park-benches/*", "long-shadows/bench_*.png"),
     ),
-    _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    _figure(
+        "policeman",
+        "the policeman on foot, and his long shadows",
+        "quiet-puffin-policeman-in-game-2026-12-14",
+        # The jog he leaves a roadblock at.
+        also=(Blender(_record(ROADBLOCKS, "policeman_jog.py"), _out("policeman-jog")),),
+        takes=(
+            Take("policeman-jog/policeman/jog_*.png", "policeman"),
+            Take("policeman-jog/long-shadows/policeman_jog_*.png", "long-shadows"),
+        ),
+    ),
+    Family(
+        "barrier-kit",
+        "what the police and the army put across a street, and a checkpoint's booths and boom",
+        (Blender(_record(ROADBLOCKS, "render.py"), _out("barrier-kit"), card=True),),
+        (Take("barrier-kit/*.png", "barrier-kit"),),
+        ("barrier-kit/*.png",),
+    ),
     Family(
         "park-things",
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
@@ -710,29 +748,35 @@ FAMILIES: tuple[Family, ...] = (
     ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
-    # One script and one step make both men.
     Family(
         "shouter",
-        "the man who walks up and down shouting, and his long shadows",
-        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        "the old man who walks up and down ranting, and his long shadows",
+        (Blender(_record("curly-walrus-the-old-man-who-rants-2026-12-24", "render.py"), _out("shouter")),),
         (
-            Take("shouter-and-blower/shouter/*.png", "shouter"),
-            Take("shouter-and-blower/long-shadows/shouter_*.png", "long-shadows"),
+            Take("shouter/shouter/*.png", "shouter"),
+            Take("shouter/long-shadows/shouter_*.png", "long-shadows"),
         ),
         ("shouter/*.png", "long-shadows/shouter_*.png"),
     ),
     Family(
         "leaf-blower",
-        "the man with the leaf blower, his leaves, what flies over them, and their long shadows",
-        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        "the man with the leaf blower, the air out of it, and his long shadows",
         (
-            Take("shouter-and-blower/sweeper/*.png", "sweeper"),
-            Take("shouter-and-blower/leaves/*.png", "leaves"),
-            Take("shouter-and-blower/long-shadows/sweeper_*.png", "long-shadows"),
-            Take("shouter-and-blower/long-shadows/leaves_*.png", "long-shadows"),
+            Blender(_record(LEAF_BLOWER, "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),
+            Blender(_record("jolly-wombat-the-air-out-of-the-blower-2026-12-25", "air.py"), _out("leaf-blower-air")),
         ),
-        ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
+        (
+            Take("leaf-blower/sweeper/*.png", "sweeper"),
+            Take("leaf-blower-air/sweeper/*.png", "sweeper"),
+            Take("leaf-blower/long-shadows/sweeper_*.png", "long-shadows"),
+        ),
+        ("sweeper/*.png", "long-shadows/sweeper_*.png"),
     ),
+    # One script makes all four.
+    _dog("dog-walker", "the man who walks his dog, and the long shadows"),
+    _dog("walked-dog", "the dog he walks, and the long shadows"),
+    _dog("loose-dog", "the dog that runs loose, dragging its leash, and the long shadows"),
+    _dog("charging-dog", "the dog that comes at her, and the long shadows"),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),

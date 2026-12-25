@@ -213,6 +213,10 @@ var _cruise := 60.0
 var _scan_at := Vector2i(-9999, -9999)
 var _scan_vertical := false
 var _scan_direction := 0.0
+## The bodies that way was worked out over (`WorldMap.obstruction_version()`), and whether one holds this agent where it
+## stands on this tick (`_keep_out_of_a_body()`).
+var _scan_bodies := -1
+var _held_by_a_body := false
 ## Tiles to the first thing this agent cannot pass, or `NOTHING_AHEAD` for a clear road.
 var _blocked_in := NOTHING_AHEAD
 
@@ -663,6 +667,35 @@ func _take_the_map(map: CityMap) -> void:
 	_lookahead_px = lookahead(_lattice)
 	_tile_ground = Rect2()
 
+## **Makes this mover a surveyor of the ground its kind may be put down on** (`LanePlaces`): it takes the map, the box
+## and its kind's own questions, is asked about lanes from then on (`may_be_put_down_on()`), and joins no crowd.
+func take_a_survey(agent_kind: Kind, map: CityMap, crowd_field: CrowdField) -> void:
+	_take_kind(agent_kind)
+	_take_the_shape()
+	_take_the_map(map)
+	_field = crowd_field
+	_hand_the_strategy_its_parts()
+
+## Whether one of its kind may be put down on the tile `along_tile` along `lane`: everything a placement asks of the
+## ground, which stands still, and nothing of what moves on it. The same for every px of the tile. It leaves this mover
+## standing there, so it is asked of a surveyor (`take_a_survey()`).
+func may_be_put_down_on(lane: LaneRun, along_tile: int) -> bool:
+	_face(lane.is_vertical())
+	_corridor = lane.corridor()
+	_lane = lane.offset()
+	_direction = lane.direction()
+	_set_along(_crossing_now.axis().middle_of(along_tile))
+	_lane_centre = _lane_centre_here()
+	_set_cross(_lane_centre)
+	return _stands_on_a_street() and not _strategy.is_in_a_pocket() and _strategy.can_go_on_from_here()
+
+## The first and the last px along a street that runs up the screen, or across it, where the whole picture of one of its
+## kind is on the map.
+func room_for_its_picture(vertical: bool) -> Vector2:
+	if vertical != _vertical:
+		_face(vertical)
+	return _room_for_its_picture()
+
 ## Constructs a pinned actor through the same initial lane eligibility as a rolled morning.
 ## The cross coordinate must already be the lane center; authoring never snaps a placement.
 func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value: int,
@@ -780,7 +813,7 @@ func _roll_a_place(axis_roll: float) -> void:
 	var placed := false
 	for _street in 4:
 		_choose_lane(axis_roll)
-		var bounds := _field.placement_bounds(_vertical, _direction * _cruise)
+		var bounds := _field.along_bounds(_vertical)
 		# **A held segment can swallow most of a corridor's visible stretch** — a region wall or a
 		# hard seal is kept off `held` by the tile, not by a fraction of it, so a field
 		# centred close to one narrows the open ground a random draw can land on far more than a
@@ -1042,6 +1075,7 @@ func _propose_the_step(delta: float) -> void:
 ##
 ## Asked before anything holds another tile, so the ground held (`_tile_ground`) is still the ground of `stood_on`.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
+	_held_by_a_body = false
 	if _tile_ground.has_point(_move.steps_to()):
 		return
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())) or not _strategy.may_stand_on(stood_on):
@@ -1050,6 +1084,7 @@ func _keep_out_of_a_body(stood_on: Vector2i) -> void:
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())):
 		return
 	_hold_inside_the_tile(true)
+	_held_by_a_body = true
 
 ## Pulls one axis of the proposed step back inside the tile this agent started the step in (`_tile_ground`). A
 ## pixel short of the far edge, the same fencepost `_recycle` gives up so a clamp cannot land exactly
@@ -1355,7 +1390,7 @@ func _lane_centre_here() -> float:
 	return _strategy.lane_centre_here()
 
 ## How far the way ahead is clear, in tiles, worked out **once per tile** rather than once per
-## frame. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
+## frame, and once more for one held by a body put down since. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
 ##
 ## **Sampling a tile grid by stepping world points aliases, and it aliases where it matters.** A
 ## single probe fired seven tiles out answers *is there something coming up* and cannot answer *is
@@ -1365,8 +1400,11 @@ func _lane_centre_here() -> float:
 ## once, and something in one on 87% of frames.
 ##
 ## **Caching it by tile is what pays for the walk**, and it is exact rather than an approximation:
-## the answer depends on the agent's tile, its axis and its direction, and on a map that is fixed
-## for the day. An agent covers a tile in about twenty frames at walking pace, so seven lookups per
+## the answer depends on the agent's tile, its axis and its direction, and on a map that changes under a crowd
+## only by a body put down or taken away. Whoever walks on meets that change in the next tile's look. **One held at
+## the edge of a body (`_keep_out_of_a_body()`) comes to no next tile**, so it looks again where it stands if a body
+## has changed since it looked, or it would stand there for as long as the body does. Everybody looking again on
+## the tick a body changes would be a hitch. An agent covers a tile in about twenty frames at walking pace, so seven lookups per
 ## tile is cheaper than the one probe per frame it replaces — and the probe was the version that
 ## could not see a wall.
 ##
@@ -1377,9 +1415,11 @@ func _look_ahead() -> void:
 	if not _tile_ground.has_point(from):
 		_hold_the_tile_of(from)
 	var here := _tile
-	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction:
+	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction \
+			and not (_held_by_a_body and _scan_bodies != _map.obstruction_version()):
 		return
 	_scan_at = here
+	_scan_bodies = _map.obstruction_version()
 	_scan_vertical = _vertical
 	_scan_direction = _direction
 	_strategy.on_new_scan(here)
@@ -1595,11 +1635,15 @@ func _entry_picture_clearance() -> float:
 ## morning roll lands anywhere in the field's box with no room question asked otherwise, and that
 ## box is already clamped flush to the true edge near one.
 func _within_the_map_with_room_for_its_picture() -> bool:
+	var room := _room_for_its_picture()
+	var at := _along()
+	return at >= room.x and at <= room.y
+
+func _room_for_its_picture() -> Vector2:
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var clearance := _entry_picture_clearance()
-	var at := _along()
-	return at >= clearance and at <= limit - clearance
+	return Vector2(clearance, limit - clearance)
 
 ## How far outside the box an agent may enter, in px.
 ##
