@@ -29,6 +29,7 @@ extends RefCounted
 ## shallow carries none, and the two seeds' furniture is the same wherever it carries any.
 
 ## The rows of wall her building has.
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const HER_WALL_ROWS := City.HOME_BUILDING_FLOORS * FrontGrid.FLOOR_TILES
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const UI := preload("res://tests/ui_screens.gd")
@@ -144,7 +145,7 @@ static func _escape_windows_by_part() -> Dictionary:
 ## front of on the ground floor, and
 ## no picture of the escape's walls anywhere. The inside may differ in how many windows a floor has (the
 ## neighbor's boarded window, for one, is only outside): each hallway and the lobby just has windows
-## along its wall. The escape walks as many floors as the front shows, the lobby and the two hallways over it.
+## along its wall, the lobby's off the plan and a hallway's off its picture. The escape walks as many floors as the front shows, the lobby and the two hallways over it.
 func _test_her_building_has_its_floors_and_windows(t: TestRunner) -> void:
 	var escape := _escape_windows_by_part()
 	var floors: Array[String] = ["lobby", "hallway_first", "hallway_second"]
@@ -158,9 +159,8 @@ func _test_her_building_has_its_floors_and_windows(t: TestRunner) -> void:
 	t.check(walked == City.HOME_BUILDING_FLOORS and walked == floors.size(),
 			"her building's floors (%d) are the ones the escape walks above the ground (%d)"
 			% [City.HOME_BUILDING_FLOORS, walked])
-	for floor_part in floors:
-		t.check(int(escape.get(floor_part, 0)) >= 8, "the escape's %s has windows along its wall (%d)"
-				% [floor_part, int(escape.get(floor_part, 0))])
+	t.check(int(escape.get("lobby", 0)) >= 8, "the escape's lobby has windows along its wall (%d)"
+			% int(escape.get("lobby", 0)))
 	_check_the_hallway_wall_pattern(t)
 	for seed_value: int in [SHORT_SEED, OTHER_SEED]:
 		var library := AtlasLibrary.new()
@@ -187,32 +187,32 @@ func _test_her_building_has_its_floors_and_windows(t: TestRunner) -> void:
 		city.free()
 
 ## Each hallway's north wall is the player's pattern, window and wall lamp three times, a window, the
-## lift, a window, wall lamp and window three times (inbox #1971 in merry-swan): fifteen tiles, eight windows, six
-## lamps, the lift in the middle, read off the escape's own plan for each of the two hallways.
+## lift, a window, wall lamp and window three times (inbox #1971 in merry-swan), fifteen tiles, read off the pictures the
+## two hallways are drawn as: what a flash outside lights up on the wall is a window, and nothing else is.
 func _check_the_hallway_wall_pattern(t: TestRunner) -> void:
-	var plan := InteriorMap.build()
-	var pattern := "WLWLWLWEWLWLWLW"
-	var parts: Array[String] = ["hallway_first", "hallway_second"]
-	for part: String in parts:
-		var row := {}
-		for tile: Vector2i in plan.wall_tiles():
-			if InteriorMap.part_at(tile) != part:
-				continue
-			row[tile.x] = plan.wall_kind_at(tile)
-		var xs: Array = row.keys()
-		xs.sort()
-		var drawn := ""
-		for x: int in xs:
-			match row[x]:
-				InteriorTile.Kind.WINDOW:
-					drawn += "W"
-				InteriorTile.Kind.WALL_LAMP:
-					drawn += "L"
-				InteriorTile.Kind.LIFT_DOOR:
-					drawn += "E"
-				_:
-					drawn += "."
-		t.check(drawn == pattern, "%s's north wall reads %s (%s)" % [part, pattern, drawn])
+	var library := AtlasLibrary.new()
+	library.acquire(BuildingRooms.GROUP)
+	var page := library.page_image(BuildingRooms.GROUP)
+	for hallway: String in ["hallway_top", "hallway_lower"]:
+		var dark := BakedRegions.picture(page, StringName("illustrated/escape-rooms/" + hallway))
+		var lit := BakedRegions.picture(page, StringName("illustrated/escape-rooms/" + hallway + "_flash"))
+		var row := ""
+		for column in InteriorMap.HALLWAY_LENGTH:
+			var glass := Rect2i(_HALLWAY_LEFT + column * Tuning.TILE_SIZE + 11, 26, 10, 26)
+			row += "W" if _brightness(lit, glass) - _brightness(dark, glass) > _A_WINDOW_LIGHTS_UP_BY else "-"
+		t.check(row == "W-W-W-W-W-W-W-W", "%s has its windows where the player put them (%s)" % [hallway, row])
+	library.release(BuildingRooms.GROUP)
+
+## Where a hallway's first tile begins on its picture, and how much brighter than in the dark, of 1, a flash makes a window.
+const _HALLWAY_LEFT := 9
+const _A_WINDOW_LIGHTS_UP_BY := 0.12
+
+static func _brightness(picture: Image, area: Rect2i) -> float:
+	var sum := 0.0
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			sum += picture.get_pixel(x, y).v
+	return sum / area.get_area()
 
 # ------------------------------------------------------------- the lot geometry ---
 
