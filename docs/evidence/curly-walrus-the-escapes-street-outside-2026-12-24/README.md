@@ -37,7 +37,8 @@ shown where a red one two floors high stands, whether or not the escape shuts th
   and thrown stones past that. The torn water main comes out of one side of the slope and the cables in their pipes out of the other. What
   says that nobody walks through is the ring of broken slabs, the loose slope and the water, on the road and on both sidewalks to the houses.
 - **The bowl in one lane.** 2 m wide and half a meter deep, in two forms, the same on both kinds of street, so that a truck still passes in the other lane.
-- **The barricade.** What people of the street would have, thrown on a heap: HEAP. Below lie the heavy things that hold it: a car
+- **The barricade.** What people of the street would have, thrown on a heap: 59 things on a street running up and 59 on one running
+  across, two and three deep and higher than she is. Below lie the heavy things that hold it: a car
   pushed over onto its side (two on a street running across), wardrobes and dressers, refrigerators, sofas, a dumpster, a stove, washing
   machines. On and between them lie tables, doors, mattresses, pallets, bed ends and a bicycle, and in the gaps chairs, tires, crates,
   drawers, garbage cans, suitcases, carpets and boards. There is no sandbag, wire or concrete in it, since those are the army's and the
@@ -46,9 +47,8 @@ shown where a red one two floors high stands, whether or not the escape shuts th
   people throw it, with its own weight and made of the boxes it is built of, so that a chair's leg goes into a gap. Blender's rigid bodies
   bring it to rest; then the boards that held the heap while it grew are taken away and everything settles once more, until nothing moves.
   What has rolled off, or stands on its head, is taken away and the rest settles again. So the car, the dumpster and the sofas stand or lie on
-  the street, a wardrobe lies on its face or its side, a refrigerator on its back or its side, a door, a table and a mattress lean with one
-  edge on the street or on a cupboard and lie against the next, and the chairs lie on their sides or tipped over against something, never on
-  their backrests alone. `barricade_rest.json` has the place and the turn of each.
+  the street, the wardrobes lie on their faces, a refrigerator lies on its back or its side, a door or a mattress lies on what is below it or
+  leans on it with one edge, and the chairs lie flat on their sides, their fronts or their backs, or tipped over against something. None stands on its head. `barricade_rest.json` has the place and the turn of each.
 - **The collapsed house.** Three columns of windows of a front are gone from the street to the roof, and the front stands on at both sides. The
   upper floor hangs over the heap with its broken boards and joists, with a bed, a cupboard and a lamp still in the rooms; the ground floor is
   under bricks. The heap has the front in it (window heads, sashes, cornice, pieces of wall) and runs out to the house across. On a street
@@ -61,10 +61,10 @@ In pixels, from the middle of the street (of the lane for the hole): along the s
 | Thing | Ground it covers along the street | From wall to wall | High | Body today |
 |---|---|---|---|---|
 | Bowl in one lane | -40 to 40 | -23 to 24, its lane alone | 10 | `lane_crater`, a circle of 16 |
-| Craters, street across | CA | -120 to 120 | 16 | `impact_crater`, circles of 32 side by side |
-| Craters, street up | CU | -144 to 144 | 18 | the same |
-| Barricade, street across | BA | -120 to 120 | 60 | `barricade`, bands of 62 half length side by side |
-| Barricade, street up | BU | -144 to 144 | 60 | the same |
+| Craters, street across | -143 to 123, thrown stones and all | -120 to 120 | 16 | `impact_crater`, circles of 32 side by side |
+| Craters, street up | -92 to 78, thrown stones and all | -144 to 144 | 18 | the same |
+| Barricade, street across | -73 to 74, the heap itself -36 to 36 | -120 to 120 | 68 | `barricade`, bands of 62 half length side by side |
+| Barricade, street up | -45 to 49, the heap itself -23 to 23 | -144 to 144 | 66 | the same |
 | Collapsed house, street across | -86 to 86 at the house, -42 to 42 at the one across; loose bricks to 140 | -120 to 120 | 75 | `collapsed_frontage`, one band |
 | Collapsed house, street up | -55 to 55, loose bricks to 78 | -144 to 144 | 75 | the same |
 

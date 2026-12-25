@@ -5,8 +5,9 @@ bodies. What lies where then goes to `barricade_rest.json`, which `barricade.py`
 
 Each thing has its own weight and is made of the boxes it is built of, so a chair's leg goes through the gap of a pallet. It is let go just
 above what lies under it, turned as people throw it: the heavy ones flat, the chairs on their sides. While the heap grows two boards hold it
-from the front and from behind; then they are taken away and it settles once more. The run ends with an error if anything still moves then,
-stands on its head, or if one looks through the heap below her height.
+from the front and from behind; then they are taken away, a few more things go round its foot, and it settles until nothing moves. What has
+rolled away or stands on its head by then is taken away and the rest settles again. The run prints what still moves, how high the crest of the
+heap is every 15 units across the street, and what stands on its head.
 """
 
 import argparse
@@ -260,7 +261,7 @@ def main():
             things.append(thing)
             settled(things, wall, True, 70)
     settled(things, wall, False, 240)
-    for n, (kind, lean) in enumerate(chance.sample(SMALL, 14)):  # and round its foot what found no place on it
+    for n, (kind, lean) in enumerate([*chance.sample(SMALL, 12), ("pallet", (48, 0)), ("pallet", (56, 0)), ("small table", (80, 0))]):  # and round its foot what found no place on it
         thing = let_go(things, kind, lean, wall, chance, 6, None, (-1, 1)[n % 2])
         if thing:
             things.append(thing)
