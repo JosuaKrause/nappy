@@ -180,7 +180,7 @@ var _shot_car_leaves: Dictionary[int, float] = {}
 var _shot_rng: RandomNumberGenerator = null
 ## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
 ## (`VehicleFootprint.least_gap()`).
-var _shot_car_room := 3.0 * _car.least_gap(false)
+var _shot_car_room := 2.0 * _car.least_gap(false)
 ## The seconds after a car of the timetable comes into the picture that are asked whether it is short of cars.
 const SHOT_CAR_LEADS: Array[float] = [0.0, 0.4, 0.8]
 ## What the streets the box comes to are owed while the opening shot's camera carries it

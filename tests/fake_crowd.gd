@@ -23,7 +23,6 @@ var _fake_gates: Array[GateState] = []
 var _fake_stretches := 0
 var _fake_car_free_start: CarFreeStart = null
 var _fake_patches: Array[HeldGround] = []
-var _fake_seated: Array[int] = []
 
 ## A crowd that notes its asks as lines of `asked`, the list a suite shares among its stand-ins.
 func _init(asked: Array[String] = []) -> void:
@@ -83,13 +82,8 @@ func park_cars_in(_area: Rect2) -> void:
 	_fake_asked.append("crowd park_cars_in")
 
 ## Overrides Crowd.seat_cars_for_the_shot.
-func seat_cars_for_the_shot(count: int, _rng: RandomNumberGenerator, _suits: Callable,
-		_aim: Callable, _span: float) -> void:
-	_fake_seated.append(count)
-
-## How many cars each `seat_cars_for_the_shot()` asked for, in order.
-func cars_seated() -> Array[int]:
-	return _fake_seated
+func seat_cars_for_the_shot(_way: CameraWay, _rng: RandomNumberGenerator) -> void:
+	_fake_asked.append("crowd seat_cars_for_the_shot")
 
 ## The patches `hold_new_cars_in()` was asked for, in order.
 func patches_held() -> Array[HeldGround]:

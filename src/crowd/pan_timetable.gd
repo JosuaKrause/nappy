@@ -16,11 +16,11 @@ const MOMENT := 0.2
 ## How many cars of the timetable are to be in the picture at every moment (`Crowd`).
 const CARS_IN_VIEW := 2
 ## How many it plans for a moment, so that a car that is left out has another behind it.
-const PLANNED_AT_A_MOMENT := 4
+const PLANNED_AT_A_MOMENT := 5
 ## How many cars it tries on each lane that crosses the picture before it takes the one that is in it longest.
-const TRIED_ON_A_LANE := 2
+const TRIED_ON_A_LANE := 3
 ## How far inside the picture's edge a car counts as in it, in px.
-const VIEW_ROOM := 60.0
+const VIEW_ROOM := 20.0
 ## How far outside the picture a car stands when it is put down, so that nothing of it shows, in px.
 const UNSEEN_ROOM := 80.0
 ## The same as it is planned: further out, for the ticks the entries before it take.
@@ -155,13 +155,14 @@ func _worth_of(entry: Entry) -> float:
 	return float(count)
 
 ## The entry of a car on `lane` at `speed` that is `place` along it at a moment, in the picture then: put down as late as it
-## still stands out of the picture, or at the beginning. Null where its street does not stand open from there to the picture,
+## still stands out of the picture and in no junction, or at the beginning. Null where its street does not stand open from there to the picture,
 ## where another entry has its place in the lane, or where the shot has no room for it.
 func _entry_through(lane: LaneRun, speed: float, place: float, moment: int) -> Entry:
 	var across := CrowdLanes.lane_centre(_lattice.streets(lane.is_vertical()), lane.corridor(), lane.offset())
 	var step := lane.direction() * speed * MOMENT
 	var since := moment
-	while since > 0 and _pictures[since].grow(PLANNED_ROOM).has_point(lane.point(place + step * float(since - moment), across)):
+	while since > 0 and (_pictures[since].grow(PLANNED_ROOM).has_point(lane.point(place + step * float(since - moment), across))
+			or not _stops_before_a_junction(lane, place + step * float(since - moment), speed)):
 		since -= 1
 	var enters := moment
 	while enters > since and _shows(lane.point(place + step * float(enters - 1 - moment), across), enters - 1):
@@ -182,12 +183,21 @@ func _entry_through(lane: LaneRun, speed: float, place: float, moment: int) -> E
 		return null
 	return entry
 
+## Whether a car put down there stands in no junction and can still stop before the next: one that cannot has the junction's
+## box (`LaneMover.box_held()`), and whoever crosses there has it mostly, so it would be refused when its moment comes.
+func _stops_before_a_junction(lane: LaneRun, along: float, speed: float) -> bool:
+	var crossing := _lattice.cross_streets(lane.is_vertical())
+	var nose := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(lane.is_vertical())
+	return crossing.street_at(crossing.coordinate_at(along - nose * lane.direction())) < 0 \
+			and GiveWay.distance_to_box(crossing, along, lane.direction(), nose) >= CarStrategy.braking_distance(speed)
+
 func _shows(at: Vector2, moment: int) -> bool:
 	return _pictures[moment].grow(-VIEW_ROOM).has_point(at)
 
-## The open stretch of `lane` that `place` is on, between two other px along it.
+## The open stretch of `lane` that `place` is on, as far as two other px along it and one px over: a `Vector2` holds a
+## place less exactly than it is worked out, so one at the very end of its own bounds would lie past them.
 func _open_round(lane: LaneRun, place: float, one: float, other: float) -> Vector2:
-	for stretch in _places.stretches_within(lane, Vector2(minf(minf(one, other), place), maxf(maxf(one, other), place) + 1.0)):
+	for stretch in _places.stretches_within(lane, Vector2(minf(minf(one, other), place) - 1.0, maxf(maxf(one, other), place) + 1.0)):
 		if place >= stretch.x and place <= stretch.y:
 			return stretch
 	return Vector2(INF, -INF)
