@@ -48,6 +48,9 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
 ## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
+##
+## **The crane's three are held on every day too**, about 2 MB: any day may close a street with one, and which day does is known
+## only once its streets are planned, past the moment a page may load in.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
@@ -57,6 +60,7 @@ const RESIDENT_GROUPS: Array[StringName] = [
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
 	&"burst_water_main_paved_up", &"burst_water_main_shadow",
+	&"crane", &"crane_load", &"crane_load_shadow",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an

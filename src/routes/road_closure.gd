@@ -48,9 +48,9 @@ const KINDS := {
 }
 
 ## How often a street that `takes_a_crane()` is said to be closed by one, once the planner has
-## accepted it and its kind is not a fallen tree. Set so that about half of runs see a crane in act I,
-## which closes one street a day; the share measured is in the record
-## `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`.
+## accepted it and its kind is not a fallen tree. Set so that a run meets a crane in act I, which closes one street a day, in
+## about half of all runs, though only a street with room for all of it takes one. `tests/probes/curly_walrus_streets_for_the_crane.gd`
+## counts the cranes that stand.
 const CRANE_OFFER := 0.8
 ## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
 ## lots whole: what of it stands over the house, its arm and the tank that hangs from it, is no wider. Centred on the street's
@@ -95,7 +95,7 @@ static func offered_by_street(closure_kind: int) -> bool:
 ## the junction box. Lots, trees and fixtures are fixed for the run (no purpose change moves a walkable tile), so the answer is
 ## the same on every day.
 static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
-	if not street.horizontal or not _has_room_for_a_crane(map, RoadClosure.new(Kind.CRANE, street)):
+	if not street.horizontal or not _has_room_for_a_crane(map, street):
 		return false
 	var ground := _crane_ground(street, map.lattice())
 	if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(ground):
@@ -105,13 +105,14 @@ static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 			return false
 	return true
 
-static func _has_room_for_a_crane(map: CityMap, closed: RoadClosure) -> bool:
-	var ground := StreetFilling.crane().ground_at(closed.cause_centre(map))
-	var mouths := closed.mouth_centres(map)
-	if closed.is_a_precinct(map) or ground.position.x < mouths[0].x or ground.end.x > mouths[1].x:
+static func _has_room_for_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
+	var ground := StreetFilling.crane().ground_at(map.tile_rect_to_world(street.tile_rect()).get_center())
+	var left := map.tile_rect_to_world(street.mouth_rect(true)).get_center().x
+	var right := map.tile_rect_to_world(street.mouth_rect(false)).get_center().x
+	if TutorialRoute.is_a_precinct(map, street) or ground.position.x < left or ground.end.x > right:
 		return false
 	return not map.fixtures().stand_on(ground, map.grid()) \
-			and not closed.tiles(map).any(func(tile: Vector2i) -> bool: return closed.opens_beside(tile, map))
+			and not map.rect_tiles(street.tile_rect()).any(func(tile: Vector2i) -> bool: return _opens_beside(street, tile, map))
 
 ## The tiles the arm of a crane on the east-west `street` stands over: the whole depth of the
 ## block to its north, across every tile a strip `CRANE_REACH_TILES` wide centred on the street's
@@ -181,9 +182,12 @@ func is_a_precinct(map: CityMap) -> bool:
 
 ## Whether an alley, an archway or open ground beside the street opens on `tile`, one of its own.
 func opens_beside(tile: Vector2i, map: CityMap) -> bool:
-	var aside := Vector2i.RIGHT if barrier_runs_across() else Vector2i.DOWN
+	return _opens_beside(_segment, tile, map)
+
+static func _opens_beside(street: StreetNetwork.Segment, tile: Vector2i, map: CityMap) -> bool:
+	var aside := Vector2i.DOWN if street.horizontal else Vector2i.RIGHT
 	for out: Vector2i in [tile + aside, tile - aside]:
-		if not covers_tile(out) and map.is_walkable(out):
+		if not street.tile_rect().has_point(out) and map.is_walkable(out):
 			return true
 	return false
 

@@ -15927,7 +15927,7 @@
       ]
     },
     "crane": {
-      "lifetime": "with the closed street it stands in: only a day with a crane has it",
+      "lifetime": "resident: any day may close a street with a crane (`main.RESIDENT_GROUPS`)",
       "padding": "transparent",
       "consumers": [
         "src/events/data/street_filling.gd"
@@ -15938,7 +15938,7 @@
       ]
     },
     "crane_load": {
-      "lifetime": "with the closed street it stands in: only a day with a crane has it",
+      "lifetime": "resident: any day may close a street with a crane (`main.RESIDENT_GROUPS`)",
       "padding": "transparent",
       "by_number": true,
       "consumers": [
@@ -16032,7 +16032,7 @@
       ]
     },
     "crane_load_shadow": {
-      "lifetime": "with the closed street it stands in: only a day with a crane has it",
+      "lifetime": "resident: any day may close a street with a crane (`main.RESIDENT_GROUPS`)",
       "padding": "transparent",
       "by_number": true,
       "consumers": [
