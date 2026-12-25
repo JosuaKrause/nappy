@@ -192,6 +192,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/events/simulation/event_manager.gd", "is_chased"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "_could_be_watched"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "keep_live"): ORDER,
+    ("src/events/simulation/plans_within_reach.gd", "around"): STREAM,
     ("src/events/simulation/shot_events.gd", "_is_left_behind"): STREAM,
     ("src/events/simulation/shot_events.gd", "_undrawn_along"): SCREEN,
     ("src/events/simulation/walk_siting.gd", "_just_ahead_on_her_path"): STREAM,
