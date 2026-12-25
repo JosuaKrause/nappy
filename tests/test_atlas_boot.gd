@@ -227,7 +227,7 @@ func _test_a_boot_hands_its_one_library_to_everything_it_draws(t: TestRunner) ->
 			stack.append_array(node.get_children())
 			help_texts += 1 if node is HelpText else 0
 			mode_buttons += 1 if node is ModeButton else 0
-			closure_pieces += 1 if node is ClosureMarker else 0
+			closure_pieces += 1 if node is ClosureMarker or node is StreetFillingSprite else 0
 			controls += 1 if node is TouchControls else 0
 			save_symbols += 1 if node is SaveIndicator else 0
 			buildings += 1 if node is InteriorScene else 0
@@ -266,8 +266,9 @@ func _test_a_boot_hands_its_one_library_to_everything_it_draws(t: TestRunner) ->
 				"%s: every mode button asked the sitting's library for its page (%d of %d)"
 				% [where, recording.acquired_from("res://src/ui/mode_button.gd"), mode_buttons])
 		# A closure's barrier panels, posts and cause, the park's fence among them, take their page in
-		# `ClosureMarker._enter_tree()`; the building stands none.
-		var closure_asks := recording.acquired_from("res://src/routes/closure_marker.gd")
+		# `ClosureMarker._enter_tree()`, a closed street's in `StreetFillingSprite`'s; the building stands none.
+		var closure_asks := recording.acquired_from("res://src/routes/closure_marker.gd") \
+				+ recording.acquired_from("res://src/city/street_filling_sprite.gd")
 		t.check(section != DaySpec.Section.NONE or closure_pieces > 0,
 				"%s: the day stands closure pieces to ask about (%d)" % [where, closure_pieces])
 		t.check(closure_asks >= closure_pieces,
@@ -500,19 +501,22 @@ func _rig(t: TestRunner, male: bool, atlas: AtlasLibrary) -> Stroller:
 	rig.set_physics_process(false)
 	return rig
 
-## One live page texture per group the run log says is held, taken through `region()` so the object
-## compared is the one a draw call would actually reach.
+## One live page texture per group the run log says is held, taken through `region()`, or for a page of numbers through
+## `region_by_number()`, so the object compared is the one a draw call would actually reach.
 func _page_objects(atlas: AtlasLibrary, watched: PageLog) -> Dictionary:
 	var objects: Dictionary = {}
+	var canvas := Node2D.new()
 	for group: StringName in AtlasTable.baked().groups():
 		if not watched.held(group):
 			continue
 		var sample := _a_region_of(group)
 		if sample == &"":
 			continue
-		var region := atlas.region(sample)
+		canvas.material = atlas.material_of(sample)
+		var region := atlas.region_by_number(sample, canvas) if atlas.is_by_number(sample) else atlas.region(sample)
 		if region != null:
 			objects[group] = region.atlas
+	canvas.free()
 	return objects
 
 func _a_region_of(group: StringName) -> StringName:

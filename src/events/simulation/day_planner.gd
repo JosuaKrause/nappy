@@ -203,7 +203,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
 			streets.tutorial_route(), region_plan.door_plans(), region_plan.wall_plans(),
-			world.surroundings().fronts().upper_windows())
+			world.surroundings().fronts().upper_windows(), world.surroundings().fronts().house_doors())
 	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
 	# rolled soft pair where its tile was refused.
 	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):
@@ -289,13 +289,13 @@ func calm_as_the_map_stands() -> CalmAreas:
 ## The escape city's plan: its walk (`FinalePlanner.route()`) and what stands on and off it
 ## (`plan_the_escape_city()`), on `rng`. **Nothing is held**: a hold keeps the catalogue's own roll
 ## off ground something else has taken, and the escape's seals keep their own record instead, so
-## the day's holds are cleared once the walk is placed rather than left for a rig that ran a day
-## on the same map.
+## the holds of a day that ran on the same map are cleared before anything is planned: the seals skip a street held for a
+## closure (`SealPlanner.plan_day()`), and no street of the escape is closed.
 func _plan_the_escape_city(spec: DaySpec, rng: RandomNumberGenerator) -> Plan:
+	world.city_map().clear_day_holds()
 	var walk := FinalePlanner.route(world.city_map())
 	var result := Plan.new(plan_the_escape_city(world.rows(), world.city_map(), walk, rng, spec,
 			world.plan_builder(), true, world.trace()), walk, PackedVector2Array(), false)
-	world.city_map().clear_day_holds()
 	return result
 
 ## **What the escape puts in the city, on its walk `walk`**: each placed by the day's own code under

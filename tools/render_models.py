@@ -595,9 +595,15 @@ REAL_SIZE_FAMILIES = (
 BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
 PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
 TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+WATER_MAIN = "curly-walrus-the-burst-water-main-2026-12-23"
 FILLED_PLACES = (
     *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
     *(f"stall_{way}" for way in ("east", "west", "north", "south")),
+)
+WHOLE_STREET = "curly-walrus-what-shuts-a-whole-street-2026-12-23"
+CLOSED_STREET = (
+    *(f"barrier_{way}_{end}" for way in ("across", "up") for end in ("far", "near")),
+    *(f"roadworks_{way}" for way in ("across", "up")),
 )
 FAMILIES: tuple[Family, ...] = (
     Family(
@@ -1038,6 +1044,21 @@ FAMILIES: tuple[Family, ...] = (
         ),
     ),
     Family(
+        "street-fillings",
+        "what stands and lies across a closed street: its barriers with the sign, and the road dug up",
+        (
+            Blender(
+                _record(WHOLE_STREET, "render.py"),
+                (*_out("whole-street"), "--samples", "16", "--only", *CLOSED_STREET),
+                card=True,
+            ),
+        ),
+        _named(
+            "whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"
+        ),
+        ("street-fillings/*.png",),
+    ),
+    Family(
         "sidewalk-people",
         "the guests and the waiter at the restaurant's tables and the market stall's seller, a picture a step",
         (Blender(_record(PLACE_PEOPLE, "moves.py"), _out("sidewalk-people")),),
@@ -1065,6 +1086,23 @@ FAMILIES: tuple[Family, ...] = (
             ),
         ),
         ("sidewalk-fillings/crew/*.png",),
+    ),
+    # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
+    # pixels by a step or two. The installed pictures of the street running across are the ones the player saw, and a
+    # render of them made again differs in its grain.
+    Family(
+        "burst-water-main",
+        "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",
+        (
+            Blender(_record(WATER_MAIN, "render.py"), _out("water-main"), card=True),
+            Python(
+                _record("curly-walrus-the-burst-water-main-in-the-game-2026-12-24", "colors.py"),
+                ("--pictures", "{work}/water-main", *_out("water-main-in-colors")),
+                ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
+            ),
+        ),
+        (Take("water-main-in-colors/*.png", "burst-water-main"),),
+        ("burst-water-main/*.png",),
     ),
 )
 

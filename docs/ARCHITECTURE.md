@@ -190,8 +190,9 @@ src/
 	                      the city's fronts answer for the sidewalk before it
 	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
 	                      and hands it to every building, and no other reader of a front needs it
-	upper_windows.gd      the windows a dumpster's chute can hang from (`UpperWindows`): the city's fronts say
-	                      them and the day's seals are handed them
+	front_places.gd       places along the houses' fronts (`FrontPlaces`), the windows a dumpster's chute can hang
+	                      from and the doors people go in by: the city's fronts say them and the day's seals
+	                      are handed them
 	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
 	                      where and in what order; the building says what its front has
 	public_front.gd       what of stone one public building wears (`PublicFront`): which of the seven fronts,
@@ -242,6 +243,8 @@ src/
 	                      ground it covers, and the switch; a building, the home door and
 	                      every scenery sprite are each composed of one
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
+	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
+	                      feet; the pieces are one picture from wall to wall, with its long shadow
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -297,7 +300,9 @@ src/
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
-    closure_marker.gd     one barrier panel, sign, piece of wreckage or crane tower
+	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
+	                      it takes (RoadDugUp)
+    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -405,10 +410,15 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
+	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
+	                        and its ground
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
 	                        them shows when, by the place's own clock
 	  site_crew.gd          the two who may work at a dug-up sidewalk
 	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
+	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
+	                        long its ground is and its loop of pictures on each of the four kinds of street
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -655,7 +665,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -1091,7 +1101,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
-  closures/               barriers, the sign, what is lying in the road, and the crane
+  closures/               the shut park's fence, what is lying in a closed street, and the crane
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
@@ -1813,8 +1823,9 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
   them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
-  tile of its run a slice, each drawing its band of the picture, a closure's barrier and a park's
-  fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
+  tile of its run a slice, each drawing its band of the picture, what fills a closed street that runs across the screen one
+  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), a park's
+  fence panel by panel, post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.
 - Ground: freeable `SceneryRegion` children of `SceneryGround`, fed by `GroundTiles`,

@@ -5,7 +5,7 @@ extends EventDrawer
 ## picture an event shows where is the look's to decide, and how a picture looks on a canvas is the
 ## real drawer's.
 ##
-## The scenery of a partly animated picture (a crash's or a burst main's slices, a café sitter, the
+## The scenery of a partly animated picture (a crash's slices, a café sitter, the
 ## busker, a poster crew pasting) is built for real, since the look stands it as a node: a drawer
 ## handed the atlas the scenery is cut from builds it, and one handed none builds a scenery that
 ## lays nothing (`InertScenery`), which is still recorded. The scenery lays its pictures through the

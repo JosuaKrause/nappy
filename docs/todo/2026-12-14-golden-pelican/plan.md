@@ -309,7 +309,7 @@ The riot van's and the moving van's footprints are measured when their models ar
   become two cars' footprints from #2342's renders, one per direction of street. A check holds: no
   strip of 28 across the road, and on each sidewalk one lane, at least 28 and under 56.
 - **Pictures**: spreads drawn in segments need nothing. Scenes one picture wide (`fallen_tree`,
-  `burst_water_main`, `collapsed_frontage`) and the closures' pictures under `art/closures/` are
+  `collapsed_frontage`) and the closures' pictures under `art/closures/` are
   fitted to 240 and 288 at the flip and redrawn when next touched. New: a road tile with the yellow line
   down its middle, three-tile crossings, the bridge and the tunnel at a road of 96. A precinct's
   bollards are counted from the band (seven on 96).

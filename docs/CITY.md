@@ -951,8 +951,8 @@ at either end — never half way down. That is the legibility promise, and it is
 
 > You never commit to a street without having already seen that it is shut.
 
-Standing at a junction, the barrier across the mouth is right there, and the sign on its
-middle panel faces you. It cannot be discovered half way down, because there is nothing to
+Standing at a junction, the row of barriers across the mouth is right there from wall to wall, and the sign behind
+it says that the road is closed. It cannot be discovered half way down, because there is nothing to
 discover half way down — you were stopped at the entrance.
 
 Traffic is the second channel and it carries further: crowd agents divert at the junction
@@ -1914,7 +1914,7 @@ Both ends of the journey are exempt from being charged for their own doorway:
 
 | Kind | From | What it is |
 | --- | --- | --- |
-| `ROADWORKS` | day 1 | A trench, a spoil heap and a length of pipe. |
+| `ROADWORKS` | day 1 | The road dug up from wall to wall down to its pipes and cables, with a heap of sand and the broken road beside the trench. |
 | `FALLEN_TREE` | day 1 | A tree down across the road, roots and all — only on a street that has trees, and it takes one of their pits with it. |
 | `CRASH` | day 1 | Two cars that met. |
 | `CORDON` | day 4 | Barriers and an order. Act II closes streets on purpose. |
@@ -1925,6 +1925,25 @@ The escalation is the point: act I closes a street by accident, act II by order,
 bringing the building down. Mechanically they are identical — a street you cannot walk down
 is a street you cannot walk down — and that is deliberate, because a closure that also had
 rules would be an event.
+
+**The road dug up** (`RoadDugUp`). A trench runs from house wall to house wall, so **nobody walks over it**: its tiles are
+closed ground to everybody and its body stops her. *(The builder's picks, open to the player's overturn.)* It is dug only where it is in nobody's way:
+
+- **clear of every alley and archway** that opens on the street between its two barriers, and with all of them to the same side
+  of it, so that it parts none from another and the ground it takes leads nowhere. What `ClosurePlanner` found reachable when it
+  accepted the closure still is, and no closure is asked for again because of a trench;
+- **under no street tree and no foot of a lamp or a hydrant**;
+- **clear of the doors of the houses above it** on a street running across, 60 px to either side, where the street has the room;
+- **not on a pedestrian street**, since what is dug up is asphalt with its yellow line.
+
+On a street running up it lies beside the lower barrier, or the upper one where it does not fit there, and on one running
+across nearest the middle. **A street with no such place keeps its barriers and its signs and has no trench**: a street running across with an alley in it
+is one, being hardly longer than the trench.
+
+**Nothing else shuts a closed street.** Its barriers do, at both ends, so `SealPlanner` puts no seal between them or at its mouth, whatever
+closed it: *"inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly"* (PLAYTEST-49). The seal is drawn all the same
+and not put down, so that no other street's changes, and one fewer only adds ground she can reach from an alley. Its barriers shut it for
+her thoughts too (`ShutStreets`): they take both sidewalks at either end, also where an alley leaves its middle open.
 
 **One kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
 fenced_park`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
@@ -1999,7 +2018,7 @@ pavements either side of them are ground she can walk. What closes them is
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
 emits the way every event does and `WorldContext.excitement_sources_at` is unchanged. What has changed is
 that a seal may be loud, and only this one is — the fallen tree (one trunk kerb to kerb) and the
-burst main (a crater between two barriers) leave no gaps to close and stay at zero.
+burst water main (torn ground and water from house to house) leave no gaps to close and stay at zero.
 
 **A crash can stand in a tutorial route's mouth.** Day 2's route names the mouth straight on at the bend for it
 ("Sealing the tree"). It is the same row and the same loud field, placed where it is felt walking up to the
@@ -2108,7 +2127,7 @@ cut it off — which is most of it, but not necessarily all: an alley mouth or a
 can open onto the middle of a closed street, and the ground beside it is still reachable from
 that side however the two mouths are sealed. `ReachabilityGrid` is what tells the difference,
 flooding the day's tiles with every barrier tile added on top; what the flood never reaches is
-what `closed_tile_set()` holds.
+what `closed_tile_set()` holds. The tiles of a road dug up are barrier tiles too ("What closes a street").
 
 - The **event scheduler** places nothing there, shortens a mobile event's route so it stops
   before a barrier, and counts closures as part of what is in the way when it checks that a
@@ -2133,8 +2152,8 @@ gatehouse day on a share of that (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, app
 wall around the whole city. `SealPlanner` (`src/routes/seal_planner.gd`) is the
 separate pass that does that: every street off the day's tree, real and not the home's own —
 about 187 of the lattice's 264 on a typical day — carries a **seal** (a share of them from the
-gatehouse day on, and none on a street where no picture of the day stands clear of a route's end
-cell, both below), so the corridor stops being the *cheapest* way through and becomes the
+gatehouse day on, none on a street a road closure shuts, and none on one where no picture of the day stands clear of a route's end
+cell, the first and the last below), so the corridor stops being the *cheapest* way through and becomes the
 *only* free one. It is planned the same morning as the
 closures, off the same tree, and counted apart from the day's events: a seal is a fact about
 where she may walk, not a piece of the catalogue's variety.
@@ -2151,7 +2170,13 @@ tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; 
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
-van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **A thing whose
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **The burst water main, the longest thing that shuts a
+street in one piece, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
+no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
+across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
+another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
+fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
+day draws one. Only where none does the main stands before one. **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
@@ -2257,17 +2282,15 @@ station's door walks) is off the tree, so the seal planner seals each of them, a
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
-collapsed frontage, a burst main or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
+collapsed frontage or a fallen tree, the burst water main, 154px or 132px along its street, in place of a works fence, and where no hard picture is narrower a pair of delivery vans, which
 leaves the carriageway open, so she loses time there instead of finding it shut.
 
 **Where no picture of the day has such a site, the seal keeps clear of the end cells alone**: the
 site nearest the middle whose bodies cover no tile of an end cell, which may reach the edge of the
 junction box at the street's other end, as a seal at a street's middle can on any day. That is a
-pedestrian street before the burnt-out car is offered, whose two pictures (the burst main and the
-works fence) are as wide as each other, with an end cell at one end and a route through the box at
+street with an end cell at one end and a route through the box and into the street at
 the other. **A street where no picture of the day stands clear of even the end cells carries no
-seal**: a pedestrian street with an end cell at each end before the burnt-out car is offered, or a
-street lined with trees whose standing trees take every site a narrow picture would clear the end
+seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
 cells from. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
@@ -2669,7 +2692,7 @@ rather than smuggled in.
   single sack or a pile, and a pile is two sacks at first, a heap from `GarbageSacks.HEAP_DAY` (day 8) and for half of
   those on a sidewalk a large one from `GarbageSacks.LARGE_DAY` (day 12). Each leans on the wall behind it.
   **None stands in anything the day puts down**: once the day is planned they are put out on ground that is free
-  (`TakenGround`, which asks the day's plans, the street's fixtures and the houses' ways in; somebody who stands and waits with no
+  (`TakenGround`, which asks the day's plans, the street's fixtures, the houses' ways in and what shuts a street, its barriers and the road dug up; somebody who stands and waits with no
   body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
   their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
   or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
