@@ -44,9 +44,10 @@ const _FLOORS := {
 ## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
 ## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
-## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
-## the lobby and the hallways over it, the top one hers and the neighbor's
-## (`Building.neighbor_window_floor()`).
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed,
+## and one for each floor of the escape's building from the street up: the lobby and the two hallways over it
+## (`tests/test_home_block.gd` counts them off the escape's own plan), the top one hers, where the escape
+## begins (PLAYTEST-131), and the neighbor's (`Building.neighbor_window_floor()`).
 const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 

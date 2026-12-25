@@ -189,6 +189,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/events/simulation/behaviours/event_flock.gd", "_run"): PICTURE,
     ("src/events/simulation/event_body.gd", "come_down_clear_of_her"): BODY,
     ("src/events/simulation/event_manager.gd", "_draw_the_ground_over"): ORDER,
+    ("src/events/simulation/event_manager.gd", "is_chased"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "_could_be_watched"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "keep_live"): ORDER,
     ("src/events/simulation/shot_events.gd", "_is_left_behind"): STREAM,

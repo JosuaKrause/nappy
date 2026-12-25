@@ -1,7 +1,7 @@
 class_name InteriorMapPlan
 extends WorldMap
 ## The escape scene's whole building as **one** map: a sparse grid of `InteriorTile.Kind` cells
-## holding all seven parts — three hallways, two stairwells, the lobby and the basement — laid out
+## holding all six parts — two hallways, two stairwells, the lobby and the basement — laid out
 ## with wide unwalkable gaps between them, joined only by doors that teleport rather than by a
 ## shared floor. *(2026-09-10, playtest 55: "instead of multiple maps have all parts of the house
 ## on the same map with enough space inbetween and on transition fade to black, teleport, then
@@ -20,13 +20,15 @@ extends WorldMap
 ## basement, where its events are sited, what a door leads to — so the scene that draws it
 ## (`InteriorScene`) and the events placed in it read one map.
 
-## A threshold that teleports to another door's own tile — or, for the basement's
+## A threshold that teleports to where another door puts her down (`comes_out_at()`) — or, for the basement's
 ## `EMERGENCY_EXIT`, to the title screen instead, which is not a `Door` at all; see
 ## `InteriorScene._start_exit()`.
 class Door:
-	var id := ""              ## Globally unique — "hallway_third:left", "stairwell_left:landing_third".
+	var id := ""              ## Globally unique — "hallway_second:left", "stairwell_left:landing_second".
 	var tile := Vector2i.ZERO ## Where this door's threshold stands.
 	var target_door := ""     ## The id of the door this one teleports to.
+	## How far below its tile's middle it puts her down, in px. 0 for a door that puts her down on its own tile.
+	var lower_by := 0.0
 
 ## Tile position -> `InteriorTile.Kind`, for every painted interior cell any part actually has
 ## (door thresholds included). Most are walkable ground; the stair grammar also paints `c`, `C`
@@ -38,7 +40,7 @@ var _tiles: Dictionary = {}
 ## Not part of `_tiles`: nothing ever stands *on* a wall cell, so a wall needs a position to be
 ## drawn at rather than a floor-grid position.
 var _walls: Dictionary = {}
-## Where a fresh run starts — the third floor's own door, mid-hallway on its south edge.
+## Where a fresh run starts — her own door on the top floor, mid-hallway on its south edge.
 var _start_tile := Vector2i.ZERO
 ## `id -> Door`, every door in the building.
 var _doors: Dictionary = {}
@@ -83,6 +85,9 @@ var _grid := PackedByteArray()
 ## (`blocker_outline()`), as the part of it that stays solid, in world space: what a line through the
 ## cell meets (`_ground_stops()`). Built by `finish()`.
 var _cut_cells := {}
+## The wedge between the flight that comes down to a landing and the flight that leaves it, by its solid
+## tile, as the slope of the flight down (`slope_dir_at()`). Built by `finish()`.
+var _wedges: Dictionary[Vector2i, int] = {}
 
 ## Whether a walker may stand here. **The rubble is asked first**, since its cells carry ordinary
 ## walkable floor and are closed by the collapse rather than by the kind painted under it.
@@ -226,11 +231,15 @@ func finish() -> void:
 		if in_bounds(tile) and is_walkable(tile):
 			_grid[tile.y * _size.x + tile.x] = 1
 	_cut_cells.clear()
+	_wedges.clear()
 	var bands := flight_bands()
 	for band: Dictionary in bands:
 		for tile: Vector2i in band["cells"]:
 			if _cut_cells.has(tile):
 				continue
+			var down := _flight_down_beside(tile, bands)
+			if down != 0:
+				_wedges[tile] = down
 			var outline := blocker_outline(tile, bands)
 			if outline.is_empty():
 				continue
@@ -322,10 +331,26 @@ func _one_wide(tile: Vector2i, across: Vector2i) -> bool:
 ## slope (`InteriorTile.flight_direction()`). Off a flight, a landing tile included, she walks the
 ## way she presses (inbox #782 in minty-lemur).
 ##
+## **Past the landing's edge, between the flight up and the flight down, she is on the flight down**
+## (`_wedges`): the point of the wedge between them is cut off (`blocker_outline()`), and her centre is
+## over the wedge's tile only there. So a press to that side takes her down the stairs she is at,
+## whatever its angle, and never holds her against the wedge.
+##
 ## Overrides WorldMap.slope_dir_at.
 func slope_dir_at(world_position: Vector2) -> int:
-	return InteriorTile.flight_direction(_tiles.get(world_to_tile(world_position),
-			InteriorTile.Kind.NONE))
+	var tile := world_to_tile(world_position)
+	if _wedges.has(tile):
+		return _wedges[tile]
+	return InteriorTile.flight_direction(floor_kind_at(tile))
+
+## **Five degrees, for the engine's fifteen: only a press all but straight into a wall stops her.** She
+## runs down a landing with somebody after her, and a stick a little off straight down at its foot takes
+## her along onto the flight it leans to. A press straight into a wall holds her still, a thumb's tremble
+## included.
+##
+## Overrides WorldMap.goes_along_a_wall_from.
+func goes_along_a_wall_from() -> float:
+	return deg_to_rad(5.0)
 
 # ------------------------------------------------------------------ the footprint ---
 
@@ -372,6 +397,11 @@ func footprint() -> Rect2i:
 ## descending-west flight is the mirror, `-x - y`. One unit is 22.6px across the slope.
 const FLIGHT_HALF_WIDTH := 1.125
 
+## How far short of the landing the point of the wedge between two flights is cut off, in tiles
+## (`blocker_outline()`): her body's radius and a pixel and a half more, so that wherever she comes against
+## the wedge her centre is past the landing's edge, where the flight down has her (`slope_dir_at()`).
+const _WEDGE_SHORT_OF_THE_LANDING := (Tuning.PLAYER_BODY_RADIUS + 1.5) / Tuning.TILE_SIZE
+
 ## Every flight in the building as `{normal, centre, cells}`: `normal` is `(slope, -1)`, `centre`
 ## the mean of `normal · cell centre` over the flight's cells, and `cells` the solid cells beside it
 ## (its eight-neighbours that are not walkable), which are the ones `blocker_outline()` cuts. A
@@ -410,6 +440,13 @@ func flight_bands() -> Array[Dictionary]:
 ## The blocker for a solid `tile` as a convex outline in pixels about the tile's centre, or empty
 ## for the plain full cell. Each flight it stands beside cuts away the part of it inside that
 ## flight's band, keeping the side of the band its own centre is on.
+##
+## **The wedge between two flights that meet at a landing has no point.** Its two faces are square to
+## the two diagonals a player holds on that landing, so against a point at the landing's edge a press down
+## and left from the row above the flight down would stand still beside the stairs it is for. Off a stair
+## she goes the way she presses (inbox #782 in minty-lemur), so it is the wall that gives and not the
+## press: the point is cut off upright, `_WEDGE_SHORT_OF_THE_LANDING`, and with her centre just past the
+## landing's edge she is walking down (`slope_dir_at()`).
 func blocker_outline(tile: Vector2i, bands: Array[Dictionary]) -> PackedVector2Array:
 	var corners := PackedVector2Array([Vector2(tile), Vector2(tile) + Vector2(1, 0),
 			Vector2(tile) + Vector2(1, 1), Vector2(tile) + Vector2(0, 1)])
@@ -424,12 +461,36 @@ func blocker_outline(tile: Vector2i, bands: Array[Dictionary]) -> PackedVector2A
 		# Kept: `side * (normal · p) >= side * centre + FLIGHT_HALF_WIDTH`.
 		outline = clip_to_half_plane(outline, normal * side, side * centre + FLIGHT_HALF_WIDTH)
 		cut = true
+	if _flight_down_beside(tile, bands) != 0:
+		var way := 1.0 if floor_kind_at(tile + Vector2i.RIGHT) == InteriorTile.Kind.STAIRWELL_FLOOR else -1.0
+		var face := tile.x + 0.5 + way * (0.5 - _WEDGE_SHORT_OF_THE_LANDING)
+		outline = clip_to_half_plane(outline, Vector2(-way, 0.0), -way * face)
 	if not cut or outline == corners:
 		return PackedVector2Array()
 	var local := PackedVector2Array()
 	for point in outline:
 		local.append((point - Vector2(tile) - Vector2(0.5, 0.5)) * Tuning.TILE_SIZE)
 	return local
+
+## The slope of the flight down where solid `tile` is the wedge between it and the flight that comes down
+## to the same landing, or 0 for every other tile: beside the landing, with a flight above it and one below.
+func _flight_down_beside(tile: Vector2i, bands: Array[Dictionary]) -> int:
+	if floor_kind_at(tile + Vector2i.RIGHT) != InteriorTile.Kind.STAIRWELL_FLOOR \
+			and floor_kind_at(tile + Vector2i.LEFT) != InteriorTile.Kind.STAIRWELL_FLOOR:
+		return 0
+	var above := 0
+	var below := 0
+	for band: Dictionary in bands:
+		if not (band["cells"] as Dictionary).has(tile):
+			continue
+		var normal: Vector2 = band["normal"]
+		var centre: float = band["centre"]
+		# `normal` points up the screen, so a tile past the band's centre line lies above the flight.
+		if normal.dot(Vector2(tile) + Vector2(0.5, 0.5)) > centre:
+			below = int(normal.x)
+		else:
+			above = int(normal.x)
+	return below if above != 0 else 0
 
 ## The part of convex `polygon` where `normal · p >= limit` (Sutherland–Hodgman against one line).
 static func clip_to_half_plane(polygon: PackedVector2Array, normal: Vector2, limit: float
@@ -459,7 +520,7 @@ const NOWHERE := Vector2i(-999999, -999999)
 func waypoint(id: String) -> Vector2i:
 	return _waypoints.get(id, NOWHERE)
 
-## Where a fresh run starts — the third floor's own door, mid-hallway on its south edge.
+## Where a fresh run starts — her own door on the top floor, mid-hallway on its south edge.
 func start_world_position() -> Vector2:
 	return tile_to_world(_start_tile)
 
@@ -486,20 +547,74 @@ func stairwell_tiles(part_id: String) -> Array[Vector2i]:
 			found.append(tile)
 	return found
 
-## One shaft's own walk, its lobby landing to its top landing, tile by tile. A shaft is a corridor
-## with no branches too — the level `F` columns and the `t/m` and `T/M` diagonals are the only
-## ground in the grammar — so its shortest walk *is* the staircase, and anything that has to travel
-## the shaft travels it over cells she could stand on rather than across the solid `c`/`C`/`b`
-## sides and the background between the flights.
+## How far inside the middle of a landing's column a man running through runs, in tiles, on the side its
+## flights leave from. A quarter: the shorter way round, and still within his catch
+## (`EventCatalogue.MASKED_PURSUER_CATCH`) of her wherever she stands on it, the doorway above and the
+## landing's lowest corner included.
+const _LANDING_RUN_INSIDE := 0.25
+
+## **The line somebody running down the whole of a shaft takes, past the door `past_door`**: from its
+## top landing down to the lobby's landing, as world points. Each flight is run on its centre line
+## (`_middle_of_the_stair()`), and the landing below that door along its inner side
+## (`_LANDING_RUN_INSIDE`), from the level of the flight that comes down to it to the level of the one
+## that leaves it. So there is no edge of a flight, no corner of the landing and no doorway for her to
+## stand in where he goes by out of reach. A shaft is a corridor with no branches (the level `F`
+## columns and the `t/m` and `T/M` diagonals are the only ground in the grammar), so its shortest walk
+## *is* the staircase.
 ##
-## The doors are dead ends off it: each `D` cell's only walkable neighbours are the level approach
-## below it, so a shortest walk never stands on one.
-func stairwell_walk(part_id: String) -> Array[Vector2i]:
-	var bottom := waypoint("%s:landing_lobby" % part_id)
+## It ends on the lobby's landing and not in the lobby's door, whose threshold stays more than a tile
+## from it.
+func run_down_the_stairs(part_id: String, past_door: String) -> PackedVector2Array:
 	var top := waypoint(part_id)
-	if bottom == NOWHERE or top == NOWHERE:
-		return []
-	return _shortest_walk(bottom, top)
+	var past := door(past_door)
+	var lobby := door("%s:landing_lobby" % part_id)
+	if top == NOWHERE or past == null or lobby == null:
+		return PackedVector2Array()
+	var above := _down_the_flights(_shortest_walk(top, past.tile))
+	var below := _down_the_flights(
+			_shortest_walk(_lowest_of_the_landing(past.tile), _lowest_of_the_landing(lobby.tile)))
+	if above.is_empty() or below.is_empty():
+		return PackedVector2Array()
+	var middle := tile_to_world(past.tile)
+	var toward := Vector2i.LEFT if above[-1].x < middle.x else Vector2i.RIGHT
+	var inside := middle.lerp(tile_to_world(past.tile + toward), _LANDING_RUN_INSIDE).x
+	var line := PackedVector2Array([tile_to_world(top)])
+	line.append_array(above)
+	line.append(Vector2(inside, above[-1].y))
+	line.append(Vector2(inside, below[0].y))
+	line.append_array(below)
+	line.append(_foot_of_the_landing(lobby.tile))
+	return line
+
+## The flight cells of `walk` as points on their flights' centre lines, its landings left out.
+func _down_the_flights(walk: Array[Vector2i]) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for tile in walk:
+		if InteriorTile.flight_direction(floor_kind_at(tile)) != 0:
+			points.append(_middle_of_the_stair(tile))
+	return points
+
+## The point of flight cell `tile` on its flight's centre line: half-way between it and the cell of the
+## same flight above or below it, a flight being two cells deep in every column.
+func _middle_of_the_stair(tile: Vector2i) -> Vector2:
+	var slope := InteriorTile.flight_direction(floor_kind_at(tile))
+	for beside: Vector2i in [Vector2i.DOWN, Vector2i.UP]:
+		if InteriorTile.flight_direction(floor_kind_at(tile + beside)) == slope:
+			return (tile_to_world(tile) + tile_to_world(tile + beside)) * 0.5
+	return tile_to_world(tile)
+
+## The middle of the lowest two cells of the landing that runs down from the door at `door_tile`, level
+## with the centre line of the flight that leaves it.
+func _foot_of_the_landing(door_tile: Vector2i) -> Vector2:
+	var lowest := _lowest_of_the_landing(door_tile)
+	return (tile_to_world(lowest) + tile_to_world(lowest + Vector2i.UP)) * 0.5
+
+## The lowest cell of the landing that runs down from the door at `door_tile`.
+func _lowest_of_the_landing(door_tile: Vector2i) -> Vector2i:
+	var lowest := door_tile
+	while floor_kind_at(lowest + Vector2i.DOWN) == InteriorTile.Kind.STAIRWELL_FLOOR:
+		lowest += Vector2i.DOWN
+	return lowest
 
 ## Where the basement corridor is one tile wide on the way out, in the order she meets them —
 ## `_corridor_narrows`, what the layout laid rather than whatever the geometry happens to offer.
@@ -580,8 +695,8 @@ func _walk_avoiding(from: Vector2i, to: Vector2i, blocked: Dictionary) -> Array[
 	return path
 
 ## **The way out of the building, from `from` to the service exit**, as the legs it is walked in:
-## each leg a tile walk inside one part, ending on a door's threshold (which carries her to its
-## counterpart, where the next leg starts) or, the last, on the exit. Fewest tiles walked, and no leg
+## each leg a tile walk inside one part, ending on a door's threshold (which carries her to where its
+## counterpart puts her down, where the next leg starts) or, the last, on the exit. Fewest tiles walked, and no leg
 ## steps on any door but the one it ends on, since a door under her feet is a crossing whether or
 ## not she meant it. `blocked` is ground to keep off (a set: tile -> anything), as the fire's cell
 ## is. Empty where there is no way out.
@@ -616,7 +731,7 @@ func way_out(from: Vector2i, blocked: Dictionary = {}) -> Array[Array]:
 			var via := _door_at(here)
 			if via == null or not _doors.has(via.target_door):
 				continue
-			arrives_at = (_doors[via.target_door] as Door).tile
+			arrives_at = world_to_tile(comes_out_at(_doors[via.target_door]))
 		# Her teleport costs nothing; every other step is a tile of the walk inside the part.
 		for node in nodes:
 			if node == arrives_at or settled.has(node) or InteriorMap.part_at(node) != InteriorMap.part_at(arrives_at):
@@ -641,6 +756,11 @@ func _door_at(tile: Vector2i) -> Door:
 		if (_doors[id] as Door).tile == tile:
 			return _doors[id]
 	return null
+
+## Where whoever comes out of `out_of` is put down, as a world point: the middle of its tile, or as far below it
+## as the door says (`Door.lower_by`).
+func comes_out_at(out_of: Door) -> Vector2:
+	return tile_to_world(out_of.tile) + Vector2(0.0, out_of.lower_by)
 
 ## Whether `tile` is a transition trigger, and what it leads to: `{"kind": "door", "door": Door}`,
 ## `{"kind": "exit"}`, or empty. The exact question the scene asks every frame she walks
