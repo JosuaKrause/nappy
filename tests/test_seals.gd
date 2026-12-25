@@ -49,6 +49,8 @@ const BASE_SEED := 71717
 ## The day the power station's street is sealed on, which offers every vehicle a seal stands, and by how many draws.
 const DOOR_DAY := 5
 const DOOR_DRAWS := 60
+## A day whose one other picture that shuts a street without a tree is the crash.
+const CRASH_DAY := 2
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
 const NO_TILE := Vector2i(-1, -1)
 
@@ -102,6 +104,7 @@ func run(t: TestRunner) -> void:
 	_test_a_chute_hangs_from_a_window_or_not_at_all(t)
 	_test_what_leans_on_a_house_has_one_behind_it(t)
 	_test_the_burst_main_stands_before_no_door_where_its_street_has_room(t)
+	_test_what_takes_a_mains_place_is_moved_off_the_doors(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
@@ -2145,6 +2148,40 @@ func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: Tes
 			"mains stood, some were moved, some gave way and few stand before a door (%d, %d, %d, %d)"
 			% [stood, moved, gave_way, elsewhere])
 	t.check(loud * 2 < gave_way, "and most of what took a main's place is quiet (%d of %d are not)" % [loud, gave_way])
+
+## **A picture that takes a burst main's place is moved along its street until it stands before no door**, as the main itself
+## is: on drawn streets whose doors leave no main a place, one of them where somebody looks on at a crash in the middle of its
+## street, every crash that takes a main's place stands before no door, and none in the middle.
+func _test_what_takes_a_mains_place_is_moved_off_the_doors(t: TestRunner) -> void:
+	var map := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, [] as Array[Vector2i])
+	var by_the_houses := CarCrash.on(false).feet().reduce(func(a: Vector2, b: Vector2) -> Vector2: return a if a.y < b.y else b) as Vector2
+	var doors := FrontPlaces.new()
+	for segment in map.street_network().segments():
+		var street := map.tile_rect_to_world(segment.tile_rect())
+		if segment.horizontal:
+			for n in range(-1, 2):
+				doors.add(Vector2(street.get_center().x + by_the_houses.x + n * 100.0, street.position.y))
+	var tree := FakeRouteTree.new(map)
+	var none: Array[EventPlan] = []
+	var in_its_place := 0
+	for i in 5:
+		var plans: Array[Array] = []
+		for handed: FrontPlaces in [null, doors]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash("doors:%d" % i)
+			plans.append(SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(CRASH_DAY), tree, rng, {}, null, null, none, none,
+					null, handed))
+		var was := _pictures_by_street(map, plans[0])
+		for body: EventPlan in plans[1]:
+			var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+			if body.row_id() != "car_accident" or not segment.horizontal or was.get(segment.key(), "") != "burst_water_main":
+				continue
+			in_its_place += 1
+			var street := map.tile_rect_to_world(segment.tile_rect())
+			t.check(_doors_before(doors, street, Rect2(body.placed_at() + by_the_houses - Vector2(8.0, 8.0), Vector2(16.0, 16.0))).is_empty(),
+					"draw %d: whoever looks on at the crash at %s stands before no door" % [i, body.placed_at()])
+			t.check(absf(body.placed_at().x - street.get_center().x) > 8.0, "and the crash is moved off the middle of its street")
+	t.check(in_its_place > 0, "crashes took a main's place (%d)" % in_its_place)
 
 static func _opens_onto_an_alley(map: CityMap, segment: StreetNetwork.Segment) -> bool:
 	return map.rect_tiles(segment.tile_rect().grow(1)).any(func(tile: Vector2i) -> bool: return Tile.is_alley(map.tile_at(tile)))

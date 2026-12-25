@@ -51,6 +51,7 @@ entry's other half, stood in the game before this. The evidence is
 | "the car crash single pedestrian lane on each side is fine" (inbox #2336 in amber-lemur) | 40 px are free on each sidewalk between the curb and the one who looks on: `test_car_crash`. |
 | "the arms of the other guys from the crash on the sidewalk (guy taking photos and the other one) have weirdly thin arms. in general the size makes more sense now." (inbox #2350 in woolly-elk) | Their sleeves show 3.1 to 3.7 px, a walker's 2.7 to 2.9, where one arm showed 1.1 to 1.9: `arms.png`. The size stays. |
 | "the steam coming out of the car wrecks can be a bit faster" (inbox #2350 in woolly-elk) | 13 px a second where the clip they saw had 2.3: `steam.webp`. |
+| "steam looks better. I can't really make out whether the arms are fixed.", and then, with the close picture of the arms, "Arms look good now" (inbox #2800) | Of the crash in the running game, on 2026-12-25. Both met: the steam and the arms stay as they are. |
 | "No my earlier feedback was that the arms were too thin. [...] The comments you repeated shouldn't change anything since they were just confirmations" (inbox #2788 in olive-lemur) | The arms, above; nothing they approved is asked again. |
 | "the people should look like people in the game -- those people do not look like it" (PLAYTEST-50 4) | All four are the crowd's modelled walker in poses of their own. |
 | "the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63) · "Bodies sit, gap is a fair price" (PLAYTEST-68) | The bodies are the two cars' ground, and the field is as it was: `test_seals`. The four people are solid too, since whoever stands stops her (inbox #2669 in fluffy-panda). |
@@ -63,7 +64,7 @@ entry's other half, stood in the game before this. The evidence is
 
 ## What else holds
 
-**The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14 every seal stands where it does on main (420 days, 5024 crashes), and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
+**The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14, with no door asked about, every seal stands where it does on main (420 days, 5024 crashes), and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
 
 **A day has the same events as on main, each in the same place**: over 30 cities and days 1 to 14 (420 days, 176,867 events of 47 kinds) not one
 is lost, added or moved (`tests/probes/sunny_trout_what_a_day_has.gd`). What moves is when four of them are drawn, and the recorded log of
@@ -73,8 +74,24 @@ of the streets 11 and 7 at (192, 130), and two men with leaf blowers on the corn
 to 2550 px from the nearest crash, so none of them was refused its ground. As a day begins, the streets along her own are filled as far as the neighbor who
 leaves for work could walk straight on (`Happenings._send_the_neighbor_to_work()`). On main he could as far as tile 164; here the one with
 a hand to the mouth stands in his line at the crash at tile 131. What lies beyond is filled as she comes near, long before she sees it, and comes out the same: with her
-street filled up to tile 164 the two days are equal, and with every street filled as well. Not measured: a thing her walk lays itself, such as day 3's fire, takes the nearest
-street on her way that is not filled yet, and could take another one where the nearer ones all are.
+street filled up to tile 164 the two days are equal, and with every street filled as well.
+
+**What her own walk lays comes as on main.** Ten cities, days 1 to 14, she walks the day's longest route out and home for four minutes
+(`tests/probes/sunny_trout_what_her_walk_lays.gd`): day 3's fire in all ten and 358 poster crews, each at the same second and in the same place as
+on main. Of what is sent toward her, 1165 on both, a few stand elsewhere: a chase, a cat or a patrol in five of the 140 days, one day with one dog walker more and one
+patrol less.
+
+**The neighbor who leaves for work goes round whoever looks on.** His way is laid over the ground as it stands at dawn, the four people's tiles included. Thirty
+cities, two mornings each (`tests/probes/sunny_trout_the_neighbor_at_a_crash.gd`): 12 of the 60 walks come past a crash, 13 on main. He passes each with 21 px or more
+between the middle of his feet and the nearest of them, never stands still or turns back, and is 0 to 3 seconds later at work; all 60 end as on main (57 in at the door).
+On day 2 of city 4243, the day of the recorded log, his way leaves her street before that crash and comes no nearer than 326 px to any.
+
+**What takes a burst water main's place is moved along its street, as the main itself is** (`SealPlanner._is_moved_off_the_ways_in()`). A main that finds no place
+clear of the doors and the alleys' mouths gives way to another hard picture that leaves them open. Each of those was asked only where it was first sited; the crash
+now reaches a house's door by the one who looks on beside it, was refused, and in city 71717 on day 5 a main stayed on a tree's pit. Every such picture but the
+fallen tree is tried along the street now. In 15 cities over 14 days, with a door in every house, 243 of 2979 mains, each before a door or a mouth, give
+way, nearly all to burnt-out cars, which make no noise; the crashes are 2503 where they were 2523. **Left as it is:** nothing asks a crash that is drawn first, and in 253 of the
+2503 somebody looks on right before a door or a mouth, where nobody stood on main.
 
 **In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are. A crash in the world costs a tick 51 µs, as the drawn one did (52).
 
@@ -84,6 +101,8 @@ street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px w
 
 ## Rejected
 
+- *The one who looks on left out of the question about the doors*, so that a crash takes a main's place as before: he is solid, and she could not
+  stand there.
 - *The cars across the street*, as #2765 had turned them: two cars that spun, each a quarter round. It overturns the player's words above, and
   nobody had told them.
 - *People without a body*, as the drawn ones were: she would walk through them on the one lane that is open.
