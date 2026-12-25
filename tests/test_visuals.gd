@@ -16,10 +16,9 @@ extends RefCounted
 ## centre, real alpha where the source had it — and that is what `_transfer_rules` below gates. An
 ## SVG bake carries the thing being transferred *from*, where the same three are deliberately not
 ## true: an authored `tiles/layers/*.svg` is a whole opaque tile, because an SVG bake composes
-## nothing (`GroundLayers._layer_recipe()` returns `{}` for one); the authored `props/garbage_sack`
-## leaves a pixel under its own feet. The authored vectors are judged by eye under the **svg-art** skill. Every
-## release and every CI run is a default bake, so the gated half is asked on every tree that
-## matters and the suite says out loud when it is not.
+## nothing (`GroundLayers._layer_recipe()` returns `{}` for one). The authored vectors are judged by
+## eye under the **svg-art** skill. Every release and every CI run is a default bake, so the gated half
+## is asked on every tree that matters and the suite says out loud when it is not.
 ##
 ## The rest are about *placement and coverage* and hold for either bake.
 
@@ -42,13 +41,11 @@ const FEWEST_WHOLE_GROUND_TILES := 13
 const FEWEST_GROUND_COMPONENTS := 4
 
 ## The props whose placement is a contract their caller relies on, by region name. Each is drawn
-## by `Prop`, `Litter` or `CityDecals` on a point — a ground decal on its own centre, a standing
+## by `Prop` or `CityDecals` on a point — a ground decal on its own centre, a standing
 ## object on its feet — so a picture that drifts inside its canvas moves in the world without
 ## anything in the code changing.
-const CENTRED_PROPS: Array[StringName] = [&"props/bollard", &"props/litter_apple",
-		&"props/litter_bag", &"props/litter_can", &"props/litter_cup", &"props/litter_newspaper"]
-const STANDING_PROPS: Array[StringName] = [&"props/garbage_sack", &"props/garbage_sacks_pile",
-		&"props/tree_a", &"props/tree_b"]
+const CENTRED_PROPS: Array[StringName] = [&"props/bollard"]
+const STANDING_PROPS: Array[StringName] = [&"props/tree_a", &"props/tree_b"]
 ## The one prop that is ground rather than an object on it: the pit a street tree stands in, drawn
 ## flat under the tree, so a transparent pixel in it would show the paving through the soil.
 const OPAQUE_PROP := &"props/tree_pit"

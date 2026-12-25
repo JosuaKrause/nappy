@@ -14,9 +14,9 @@ extends ParentFigure
 ## every answer here is asked by.
 
 ## The pictures of the run, evenly spaced over its two steps (`Stride`), and the ground one cycle of it covers, in
-## px: the 2.2 cycles a second it is posed for.
+## px: the ground the run is posed for, 2.97 cycles a second at `Tuning.RUN_SPEED`.
 const RUN_PICTURES := 8
-const RUN_CYCLE := Tuning.RUN_SPEED / 2.2
+const RUN_CYCLE := 76.364
 
 ## How far below the ground point each figure's pictures end, in px. The ground is in the middle of
 ## every picture across.

@@ -71,6 +71,15 @@ func refresh_street_trees() -> void:
 func people_the_parks(_spoiled: Array[Rect2i], _kept_clear: Array[Rect2] = []) -> void:
 	pass
 
+## **Today's garbage sacks put out**, once the day's plan is made: clear of the ground `_plans` take
+## (`City.put_out_the_garbage()`).
+func put_out_the_garbage(_plans: Array[EventPlan]) -> void:
+	pass
+
+## The garbage that stands on the ground of `_plan`, put down after it, put elsewhere (`City.make_way_for()`).
+func make_way_for(_plan: EventPlan) -> void:
+	pass
+
 ## The kerbs of `route` tinted, for a walk handed in rather than grown (`City.tint_the_route()`).
 func tint_the_route(_route: RouteSource) -> void:
 	pass

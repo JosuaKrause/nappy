@@ -293,6 +293,8 @@ func _plan_the_walk(world: DayWorld, today: int) -> void:
 	# tree's own pit. `City.start_day` already emptied the pits its own closures took, so this is
 	# the second half of one refresh rather than a repair of it — see `City.refresh_street_trees`.
 	_dressing.refresh_street_trees()
+	# The garbage, once what stands today is known: it gives way to all of it.
+	_dressing.put_out_the_garbage(_events.plans())
 	# **The park's people stand once the dawn has said which parks it spoils**, so a spoiled park
 	# is empty from the first frame rather than emptied in front of her, and before her first frame,
 	# so nothing in a park is added while she looks. A walk with nobody on its streets (the escape)

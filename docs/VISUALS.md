@@ -10,8 +10,8 @@ generated source sheets remain generation evidence.
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
 SVG's own raster everywhere else. **The choice is made before the game runs and nothing at
 runtime can move it** — see "Baked atlases" below.
-The transferred artwork covers the garbage
-sack, the sack pile and five litter decals. The ground
+The garbage sacks and the litter are rendered from models
+(`docs/GRAPHICS.md`, "Garbage sacks and litter"). The ground
 of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
 (`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
 land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
@@ -221,12 +221,8 @@ The [record of the parents in the game](evidence/golden-magpie-parents-in-game-2
 documents the rendered pushing pictures: the models they come from, how a render becomes a picture of the
 game, and the captures. The stroller's shadow and the baby's cue share its drawn place, that of the view
 drawn; the collision body keeps its separate ground-plane position.
-The [comic prop record](evidence/comic-props-2026-09-12/GENERATION.md) preserves the redrawn
-garbage and litter, their generated silhouettes and reproducible anchor registration.
 The [city prop record](evidence/comic-city-props-2026-09-12/GENERATION.md) covers trees,
-their opaque ground bed, the overhead bollard cap and rooftop equipment. The
-[carrying hip-motion record](evidence/comic-carrying-hip-motion-2026-09-12/GENERATION.md) documents
-F — Hip motion, its whole-figure source pairings and reproducible walking rollout.
+their opaque ground bed, the overhead bollard cap and rooftop equipment.
 The [tile generation record](evidence/style-transfer-tiles-2026-09-12/GENERATION.md) preserves
 the terrain sheets, source-pair manifest and native/repeated-neighbor comparisons. Ground tiles
 use fixed cell extraction because every pixel belongs to a filled tile, including its edges.

@@ -193,7 +193,7 @@ func _test_a_mark_ahead_of_her_never_moves_out_of_the_picture(t: TestRunner) -> 
 			var view := Rect2(first_seen + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 			if walks == _WALKS_AT_A_MARK or not marks.any(func(other: Vector2) -> bool:
 					return other.distance_to(first_seen) < ResistanceDirector.NOTICE_RADIUS \
-							and not view.grow(ResistanceDirector.MARK_HALF_EXTENT.x).has_point(other)):
+							and not view.grow(ChalkMarks.HALF_EXTENT.x).has_point(other)):
 				continue
 			if not director.start_recipe_task(6, _rng(6, "resistance"), 300.0, mark_at).is_empty():
 				continue
