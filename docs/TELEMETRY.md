@@ -762,7 +762,9 @@ question, and it is one subtraction.
 ### What a frame cost
 
 The `frame` entry, once a second, written by the observer's `FrameWatch`
-(`src/telemetry/frame_watch.gd`), which the observer hands each frame's length:
+(`src/telemetry/frame_watch.gd`), which the observer hands each frame's real length, read
+off the machine's clock since a frame's own delta leaves out the ticks a slow frame does not catch up
+on (`docs/ARCHITECTURE.md`, "A device that falls behind"); a pause is no frame:
 
 ```
   12.0  frame    fps 118, worst frame 22.4ms, draws 342, objects 351, primitives 4120, process 4.21ms, physics 0.83ms
@@ -789,7 +791,7 @@ engine keeps the longest `_process` interval and the longest physics tick it saw
 second and hands each over once a second, replacing the last (`docs/DECISIONS.md`, M138, what the
 readout's `process` and `physics` lines measure); the `process` interval runs from the start of
 `_process` through the rendering server's own `sync()` and `draw()`, so it carries the render
-submit. `worst frame` (the observer's own longest `_process` delta over the same second) and
+submit. `worst frame` (the observer's own longest time from one `_process` to the next over the same second) and
 `process` (the engine's own worst interval, render submit included) are therefore two readings of
 the same hitch from two sides, and read close together whenever the render submit is not where
 the second's cost fell.
@@ -825,7 +827,7 @@ anything at all.
 
 `frame` gives the engine's own per-second maximum, and the engine cannot say *when in the second*
 that maximum fell or what the game was doing at the time. Under `--spikes`, the observer's frame
-watch keeps the same second's running mean of its frame deltas — the mean of every frame already seen since
+watch keeps the same second's running mean of its frame lengths — the mean of every frame already seen since
 the last report, reusing `frame`'s own interval rather than a window of its own — and remembers
 whichever frame ran past twice that mean, the worst one if more than one did:
 
@@ -849,7 +851,7 @@ into the next reads:
 
 `"nothing else changed that frame"` means only that the watched tile and live count did not
 change. It cannot exclude other game work, or a retirement and spawn that leave the live count
-unchanged. The legacy delta is simulation time; the counters on the once-a-second `frame` line
+unchanged. The length is real time; the counters on the once-a-second `frame` line
 belong to the reporting frame. Use the raw trace below for temporal attribution. **A picture
 arriving late is not among the answers because it cannot happen**: every page a day draws is held
 from the boot's own loading window, and one read outside a window writes its own `texture` line
@@ -984,7 +986,10 @@ the scenery queue's updates and how far past its budget they ran (`scenery_over_
 jobs it ran by kind (`jobs_ground`, `jobs_building`, `jobs_prop` for every other registered item,
 `jobs_shadow`, `jobs_decal`) with the guard's synchronous preparations apart
 (`guard_preparations`), whether the frame was drawn, the renderer's draw calls, objects and
-primitives, the crowd and live-event counts, her position, the day and the process frame.
+primitives, the crowd and live-event counts, her position, the day, the process frame and whether it is the
+opening shot's (`opening_shot`). A row's `physics_steps` is at most the project's
+`physics/common/max_physics_steps_per_frame`; a run of rows at that number is a device on which the
+world runs slower than real time.
 
 **What `draw` holds is counted, not timed.** *(2026-10-04, jolly-trout, #541: "Can we get more
 granular mobile measurements or would that break up things that are currently drawn together into
@@ -1005,8 +1010,11 @@ a row with 0 means the engine reported nothing, and `environment.render_cpu_repo
 any row held a value, so a build that does not report it says so rather than looking like a fast
 renderer.
 
-**Only play is kept**: a frame that is paused, on the title or on a summary is timed, so the
-phases stay in step, but not stored. The storage is a preallocated ring of `FrameLedger.CAPACITY`
+**Only play and day 1's opening shot are kept**: a frame that is paused, on the title or on a
+summary is timed, so the phases stay in step, but not stored. A row's `opening_shot` is 1 in a
+frame of the shot (inbox #2808: "The intro camera movement is very laggy on the phone now") and 0
+in play; the summary reads both together, her position in the shot's rows is where
+she waits behind her door, and the row's place on the camera's way is its time from the first of them. The storage is a preallocated ring of `FrameLedger.CAPACITY`
 rows (about five minutes at 60 frames a second, `src/telemetry/frame_ledger.gd`) that keeps the
 most recent frames and counts what it overwrote; it survives a held restart, so a recording that
 caught a stutter is not lost to the restart after it. Nothing in it allocates, prints or touches
@@ -1379,7 +1387,8 @@ build has nothing in `project.godot` to reach:
   `physics` above cannot show, since both are the engine's own once-a-second worst (M138, above)
   and cannot say *which* frame in that second was the long one, or what the fourteen ordinary
   frames around it looked like. Fed from `DebugReadout._process()`'s own `delta`, not from
-  `FrameCost`, because a number that already discarded 239 of the last 240 readings cannot be un-discarded. One
+  `FrameCost` (that delta is the world's time, so past two ticks a frame a bar still clips and only the mean
+  line reads low), because a number that already discarded 239 of the last 240 readings cannot be un-discarded. One
   bar per frame, one design pixel wide, newest at the right, in a 240 by 48 design-pixel box: height
   scaled so a 33.3ms (30fps) frame reaches the top and anything longer clips, with two thin
   reference lines at 16.7ms (labelled `60`) and 33.3ms (labelled `30`) and a third, unlabelled
