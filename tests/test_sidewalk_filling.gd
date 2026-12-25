@@ -37,8 +37,9 @@ func _test_it_is_as_wide_as_whatever_sidewalk_it_stands_on(t: TestRunner) -> voi
 						"%s covers a sidewalk of %.0f px" % [thing, wide])
 
 ## **What the rule at a house's corner reads is what the pictures show** (`SidewalkFilling.reach_along_its_street()`): on
-## every picture it has, the solid pixels (more than half opaque) lie within the reach at both ends of its street, and at each
-## end the reach is no further than the widest picture's pixels or the body's own ground.
+## every picture it has, the solid pixels (more than half opaque) lie within the reach at both ends of its street, and the
+## reach is no further than the widest picture's pixels or the body's own ground: at each end on a street running up, at the
+## further of the two on one running across.
 func _test_it_reaches_as_far_along_its_street_as_it_is_drawn_and_no_further(t: TestRunner) -> void:
 	for thing in THINGS:
 		var filling := SidewalkFilling.of(thing)
@@ -59,7 +60,9 @@ func _test_it_reaches_as_far_along_its_street_as_it_is_drawn_and_no_further(t: T
 			var half := filling.half_extents(runs_up, 80.0).x
 			var way := "up" if runs_up else "across"
 			t.check(drawn.x <= reach.x and drawn.y <= reach.y, "%s, %s: drawn %s is within its reach %s" % [thing, way, drawn, reach])
-			t.check(reach.x <= maxf(drawn.x, half) and reach.y <= maxf(drawn.y, half),
+			# Across a street the row keeps one number for both sides, so the further of the two is what it is held to.
+			var widest := drawn if runs_up else Vector2.ONE * maxf(drawn.x, drawn.y)
+			t.check(reach.x <= maxf(widest.x, half) and reach.y <= maxf(widest.y, half),
 					"%s, %s: its reach %s is no further than what is drawn %s or its ground %.2f" % [thing, way, reach, drawn, half])
 
 ## The box of the pixels of the picture at `path` that are more than half opaque (an alpha above 128 of 255).
