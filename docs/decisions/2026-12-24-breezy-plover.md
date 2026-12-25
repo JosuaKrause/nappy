@@ -6,16 +6,27 @@
 
 **Picks, open to the player's overturn, the first two above all.**
 - **The dawns leave bare the walls a large heap comes to lean on by the last day**, from the first poster day on, since she could not get to a sheet behind one. Ten cities then have 280 sheets she can tear each and not 308, 9 of 100 fewer; no other sheet moves, and nothing in the game counts them (no task, ending, text or table asks how many hang or are torn). The other way is no wall kept bare: then 3 to 4 large heaps a city stand on the upper sidewalks, since by day 12 a sheet hangs on nearly every place for one.
-- **The way past is 42 or 43 px wide** of 72 on a street running across, and 47 or 48 of 80 beside one running up, from the heap's front to the curb, for her 28; two tiles past either end nobody stands on it. @@WIDTH@@
+- **The way past is 42 or 43 px wide** of 72 on a street running across, and 47 or 48 of 80 beside one running up, from the heap's front to the curb, for her 28; two tiles past either end nobody stands on it. A wider way, 48 px, was weighed and not taken: stepping aside she is neither stopped nor slowed at any heap, and whoever runs into one is stopped by its front, however wide the way beside it. Fewer large heaps would stand for it.
 - It looks for a place up to eight tiles along its wall, a sack three; where it finds none the place has a small heap.
 - **None comes to stand while the day runs.** One in the way of what is put down later is a small one from then on. Day 13's guard waits where he would with no garbage about, and a heap under him gives way.
 - A poster crew is sent to no wall that something solid stands before, and leaves such a place out of the wall it pastes.
 
-**The streets are nearly as full as before.** Large heaps standing in ten cities (401 to 410), beside the build without a body, on the upper sidewalks, the lower ones and beside the streets running up: 132, 172 and 544 on day 12 (of 175, 228 and 614), 161, 217 and 694 on day 13 (of 213, 286 and 780), 191, 262 and 863 on day 14 (of 255, 347 and 973), so three quarters on the streets running across and nine tenths beside the others. What refuses the rest is somebody who stands on the way past; without that reason alone day 14 has 245, 347 and 1006. A small heap stands in each one's place.
+**The streets are nearly as full as before.** Large heaps standing in ten cities (401 to 410, `tests/probes/breezy_plover_heaps_by_wall.gd`), beside main's, whose heaps have no body:
 
-**A run past one.** @@RUN@@
+| Day | upper sidewalks | lower sidewalks | beside a street running up |
+|---|---|---|---|
+| 12 | 132 of 165 | 172 of 220 | 543 of 609 |
+| 13 | 161 of 211 | 218 of 277 | 691 of 775 |
+| 14 | 191 of 248 | 261 of 336 | 865 of 966 |
 
-**The days beside the build without a body** (thirty cities, days 12 to 14): @@DAYS@@
+So three quarters or more on the streets running across and nine tenths beside the others. What refuses the rest is somebody who stands on the way past; without that reason alone day 14 has 239, 338 and 1004. A small heap stands in each one's place.
+
+**A run past one.** In two cities on days 12 to 14 she ran past 69 heaps along the wall, the middle and the curb, with the stroller and somebody after her who set out 90 px behind, and each run again with the heaps' bodies off (`tests/probes/breezy_plover_run_past_a_heap.gd`).
+- Stepping aside in time costs her 0.1 s, 0.3 at most, and never stops her. Running into the heap and only then turning costs 0.5 to 0.9 s, of which she stands 0.27. Nothing holds her for good, and nobody catches her who would not without the heap.
+- The ways of the day's task (to the mark, on to the swing or the roadblock, to the station's door) take as long as without the heaps, to 0.3 s.
+- **Somebody close at her back as she comes to it**: 60 px behind her he catches her in none of 48 runs, 40 px behind in 9, of which 8 are all those where she runs into the heap by the wall, and 1 of the other 40; without the heap in none. He is that close only over the first 80 px of a run, since he gives up once she has drawn ahead of him for a third of a second.
+
+**The days beside the build without a body** (thirty cities, days 12 to 14): every plan, every closed street, the task's place and whom the mark sends in, and where, the same on all 90 days (`tests/probes/breezy_plover_days_beside_main.gd`, run on both). No ground and no calm area is cut off by a heap. The way to where she stands for the task is as long as without the heaps in 122 of 180 readings and one to four tiles longer in the rest.
 
 **The walkers.** @@WALKERS@@
 
