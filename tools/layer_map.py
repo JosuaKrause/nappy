@@ -266,6 +266,7 @@ STATIC_CACHES: dict[str, str] = {
     "BarrierKit._booths_open": "the same booths with the door open",
     "BarrierKit._booms": "a boom's pictures, a table of constants, each made once and never written",
     "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "StreetFilling._every": "what shuts a whole street, a table of constants, each made once and never written",
     "StreetLoop._every": "what shuts a street and moves, a table of constants, made once and never written",
     "SiteCrew._across": "the two who work at a site, made once from constants and never written",
     "SiteCrew._up": "the same two on a street running up the screen",

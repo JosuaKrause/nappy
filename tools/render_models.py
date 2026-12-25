@@ -640,6 +640,11 @@ FILLED_PLACES = (
     *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
     *(f"stall_{way}" for way in ("east", "west", "north", "south")),
 )
+WHOLE_STREET = "curly-walrus-what-shuts-a-whole-street-2026-12-23"
+CLOSED_STREET = (
+    *(f"barrier_{way}_{end}" for way in ("across", "up") for end in ("far", "near")),
+    *(f"roadworks_{way}" for way in ("across", "up")),
+)
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -1119,6 +1124,21 @@ FAMILIES: tuple[Family, ...] = (
         tuple(
             f"sidewalk-fillings/{thing}_*.png" for thing in ("dug_up", "dumpster", "restaurant", "scaffolding", "stall")
         ),
+    ),
+    Family(
+        "street-fillings",
+        "what stands and lies across a closed street: its barriers with the sign, and the road dug up",
+        (
+            Blender(
+                _record(WHOLE_STREET, "render.py"),
+                (*_out("whole-street"), "--samples", "16", "--only", *CLOSED_STREET),
+                card=True,
+            ),
+        ),
+        _named(
+            "whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"
+        ),
+        ("street-fillings/*.png",),
     ),
     Family(
         "sidewalk-people",

@@ -114,6 +114,7 @@ func run(t: TestRunner) -> void:
 	_test_a_street_kept_open_for_the_engine_keeps_its_road(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
+	_test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -426,10 +427,12 @@ func _candidate_of(row_id: String) -> SealPlanner.Candidate:
 func _hard_positions(map: CityMap, segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
 	return StreetSpread.of_a_row(map.tile_rect_to_world(segment.tile_rect()), segment.horizontal, def.body())
 
+## A fresh morning on `map`: day `day`'s ground, with nothing held from the day a check before planned.
 func _repaint_for(map: CityMap, day: int) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)
+	map.clear_day_holds()
 
 func _seal_rng(map: CityMap, day: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -1767,6 +1770,39 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 		if not joined:
 			return false
 	return true
+
+## **Nothing but its barriers shuts a closed street, and closing it changes no other street's seal** (PLAYTEST-49, "inside fully
+## blocked streets (eg tree) restaurants etc can still spawn which is silly"). Every tenth street the day seals is closed, on a day
+## with the region wall, on one without and on a day she walks a tutorial route, whose mouths are sealed by a rule of their own.
+func _test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t: TestRunner) -> void:
+	for map: CityMap in _maps:
+		for day: int in [1, 3, 9]:
+			_repaint_for(map, day)
+			var spec := DaySpec.for_day(day)
+			var walk := _tutorial_for(map, day)
+			var tree := RouteTree.for_day(map, day, walk)
+			var plain := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day), {}, null, walk)
+			var streets := {}
+			for n in range(0, plain.size(), 10):
+				var segment := map.street_network().segment_containing(map.world_to_tile(plain[n].placed_at()))
+				if segment != null:
+					streets[segment.key()] = true
+			for key: Vector3i in streets:
+				map.hold_segment(key, HeldStreets.Why.CLOSURE)
+			var left := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day), {}, null, walk)
+			map.clear_day_holds()
+			t.check(not streets.is_empty() and _off(map, left, streets) == _off(map, left, {}),
+					"day %d: nothing stands on any of the %d closed streets" % [day, streets.size()])
+			t.check(_off(map, left, streets) == _off(map, plain, streets), "day %d: every other street has the seal it had" % day)
+
+## Which bodies of `seals` stand where, leaving out those on `streets`.
+func _off(map: CityMap, seals: Array[EventPlan], streets: Dictionary) -> Array[String]:
+	var said: Array[String] = []
+	for body in seals:
+		var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+		if segment == null or not streets.has(segment.key()):
+			said.append("%s %s" % [body.row_id(), body.placed_at()])
+	return said
 
 # ------------------------------------------------------------- the tutorial route ---
 

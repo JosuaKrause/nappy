@@ -548,6 +548,10 @@ func calm_blocks_now() -> Array[Vector2i]:
 func fenced_park_block() -> Vector2i:
 	return _fenced_park
 
+## Whether `tile` is ground of today's fenced park (`_fenced_tiles`), and so shut by the park's fence and not by a closed street.
+func is_in_the_fenced_park(tile: Vector2i) -> bool:
+	return _fenced_tiles.has(tile)
+
 ## The act today's fenced park was chosen in, or 0 when none stands today (`_fenced_park_act`).
 func fenced_park_act() -> int:
 	return _fenced_park_act
@@ -1655,6 +1659,9 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## day's tiles from the doorstep with every barrier tile added on top, and whatever a closed
 ## street's own ground the flood never reaches is what goes in `_closed_tiles`.
 ##
+## **A road dug up in one of them (`dug_up`) is barrier as well**: nobody walks over it, or on the ground between it and the
+## street's end that nothing else opens on.
+##
 ## Built once for every closure of the day together, not one at a time: whether a bypass survives
 ## can depend on ground a *different* closure also touches, so the barrier tiles of the whole set
 ## have to be down before any of them is judged.
@@ -1664,7 +1671,7 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## of that ground's fence, not a street, so it adds nothing here: its ground is already in. A
 ## `_shut_calm` area that is not `_fenced_park` is not: its ground stays open, so it is not a barrier
 ## anything needs to route around.
-func close_streets(closures: Array[RoadClosure]) -> void:
+func close_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp] = []) -> void:
 	_closed_tiles.clear()
 	_day_record_version += 1
 	_closed_tiles.merge(_fenced_tiles)
@@ -1679,6 +1686,9 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 		for mouth in closure.mouth_rects():
 			for tile in rect_tiles(mouth):
 				barrier_tiles[tile] = true
+	for road in dug_up:
+		for tile in road.tiles():
+			barrier_tiles[tile] = true
 	var grid := ReachabilityGrid.build(self)
 	var reached := grid.flood([world_to_tile(doorstep_world_position())], barrier_tiles)
 	for closure in streets:

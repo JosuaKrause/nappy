@@ -291,13 +291,13 @@ func calm_as_the_map_stands() -> CalmAreas:
 ## The escape city's plan: its walk (`FinalePlanner.route()`) and what stands on and off it
 ## (`plan_the_escape_city()`), on `rng`. **Nothing is held**: a hold keeps the catalogue's own roll
 ## off ground something else has taken, and the escape's seals keep their own record instead, so
-## the day's holds are cleared once the walk is placed rather than left for a rig that ran a day
-## on the same map.
+## the holds of a day that ran on the same map are cleared before anything is planned: the seals skip a street held for a
+## closure (`SealPlanner.plan_day()`), and no street of the escape is closed.
 func _plan_the_escape_city(spec: DaySpec, rng: RandomNumberGenerator) -> Plan:
+	world.city_map().clear_day_holds()
 	var walk := FinalePlanner.route(world.city_map())
 	var result := Plan.new(plan_the_escape_city(world.rows(), world.city_map(), walk, rng, spec,
 			world.plan_builder(), true, world.trace()), walk, PackedVector2Array(), false)
-	world.city_map().clear_day_holds()
 	return result
 
 ## **What the escape puts in the city, on its walk `walk`**: each placed by the day's own code under

@@ -69,7 +69,7 @@ func _test_a_cause_across_the_street_draws_its_shadow_from_the_shadow_page(t: Te
 	for case: Array in cases:
 		var library := ShadowChildren.library(case[2] as bool)
 		var marker := ClosureMarker.new()
-		marker.stand_as(case[0] as ClosureMarker.Piece, RoadClosure.Kind.ROADWORKS, case[1] as bool)
+		marker.stand_as(case[0] as ClosureMarker.Piece, RoadClosure.Kind.CRASH, case[1] as bool)
 		marker.use_atlas(library)
 		t.add_child(marker)
 		for i in 2:
@@ -83,20 +83,16 @@ func _test_a_cause_across_the_street_draws_its_shadow_from_the_shadow_page(t: Te
 		marker.free()
 
 ## **A crane closes only an east-west street**, so it has a base lying down the screen and nothing
-## lying across; its base is centred on the street over the roadworks' length of road, whose footprint
-## it keeps. No other kind has a tower, and none lies across.
+## lying across; its base's picture holds the length of road it lies along. No other kind has a tower, and none lies across.
 func _test_a_crane_lies_down_the_screen_only(t: TestRunner) -> void:
 	var crane := RoadClosure.Kind.CRANE
 	var base := ClosureMarker.cause_picture(crane, false)
 	t.check(base != &"" and ClosureMarker.cause_picture(crane, true) == &"",
 			"a crane has a base lying down the screen (%s) and nothing lying across" % base)
-	var lie := float(AtlasTable.baked().native_size(
-			ClosureMarker.cause_picture(RoadClosure.Kind.ROADWORKS, true)).x)
+	var lie := ClosureMarker.cause_feet(crane, false).y * 2.0
 	var base_size := AtlasTable.baked().native_size(base)
 	t.check(float(base_size.y) >= lie,
 			"the crane's base (%dpx tall) holds the %.0fpx of road it lies along" % [base_size.y, lie])
-	t.check(is_zero_approx(ClosureMarker.cause_feet(crane, false).y - lie * 0.5),
-			"the crane's base is centred on the street over the roadworks' length of road")
 	t.check(ClosureMarker.tower_picture(crane, true) == &"",
 			"a crane has no tower lying across the screen")
 	for kind: int in ClosureMarker.CAUSES:

@@ -21,8 +21,7 @@ const MANIFEST_PATH := "res://assets/atlases/baked/bake_manifest.json"
 ## above nought that a table that failed to load cannot pass this suite by sweeping nothing.
 const FEWEST_CREDIBLE_REGIONS := 400
 ## The same guard for the pictures drawn by hand that have a file of their own to be compared with: a diagonal's vector or
-## a transfer. Their number falls with every drawing a model
-## replaces, since a model's pictures are none of them.
+## a transfer. Their number falls with every drawing a model replaces, since a model's pictures are none of them.
 const FEWEST_DRAWN_BY_HAND := 40
 
 func run(t: TestRunner) -> void:
