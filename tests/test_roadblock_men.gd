@@ -1,5 +1,6 @@
 extends RefCounted
-## **Nothing of a roadblock or a checkpoint is drawn over a man who stands in front of it**: the police's and the army's, on a
+## **Nothing of a roadblock or a checkpoint is drawn over a man who stands in front of it, and a man behind the army's fence is
+## seen through it**: the police's and the army's, on a
 ## street running up and on one running across, in every form the game stands one in: the one that shuts its street, the open
 ## one from either curb, the three bodies of the wall between two districts, an alley's mouth, and a checkpoint's booths with
 ## the boom between them, lowered and raised.
@@ -20,6 +21,8 @@ const HIS_BOOTS := 9.0
 ## Beside a row that lies down the screen, and before one, a loop of wire that lies nearer than he does may touch a toe: this
 ## many px and no more.
 const A_TOE := 2
+## How much of him, in px down from the top of his helmet, is his head: nothing lies over it, wherever he stands.
+const HIS_HEAD := 12.0
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -79,21 +82,46 @@ func _check(t: TestRunner, atlas: AtlasLibrary, what: String, map: WorldMap, bod
 	for him in guards:
 		var hidden := 0
 		var above_his_boots := 0
+		var solid := 0
+		var on_his_head := 0
 		var by := ""
 		var feet := (him.canvas as Node2D).global_position
 		for part in row:
 			for at in _hides(atlas, part, him):
 				hidden += 1
+				solid += 1 if at.y < feet.y - HIS_BOOTS and _is_solid(atlas, part, at) else 0
+				on_his_head += 1 if at.y < _top_of(atlas, him) + HIS_HEAD else 0
 				above_his_boots += 1 if at.y < feet.y - HIS_BOOTS else 0
 				if not by.contains(part.picture as String):
 					by += " " + (part.picture as String)
 		var from_the_row := feet - stood[0].body_position()
 		var stands_behind_it := not stood[0].runs_vertically() and from_the_row.y < 0.0
+		if stands_behind_it and day >= BarrierKit.ARMY_FROM_DAY and not stood[0].row_id().begins_with("checkpoint"):
+			t.check(solid == 0 and on_his_head == 0,
+					"%s: the man at %s is seen through the fence (%d px of him under mesh and wire, %d under something solid, %d on his head, by%s)"
+					% [what, from_the_row, hidden, solid, on_his_head, by])
+			continue
 		t.check(above_his_boots == 0 and (stands_behind_it or hidden <= A_TOE),
 				"%s: the man at %s is not drawn over (%d px of him, %d of them above his boots, by%s)"
 				% [what, from_the_row, hidden, above_his_boots, by])
 	for instance in stood:
 		instance.free()
+
+## Whether what `part` shows at `at` in the world is a body and not mesh, wire or a rail one sees past: it and every pixel round
+## it are opaque.
+static func _is_solid(atlas: AtlasLibrary, part: Dictionary, at: Vector2) -> bool:
+	var picture := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(part.picture as String))
+	var here := Vector2i((at - (part.rect as Rect2).position - (part.canvas as Node2D).global_position).round())
+	for y in range(here.y - 1, here.y + 2):
+		for x in range(here.x - 1, here.x + 2):
+			if not Rect2i(Vector2i.ZERO, picture.get_size()).has_point(Vector2i(x, y)) or picture.get_pixel(x, y).a <= 0.5:
+				return false
+	return true
+
+## The world y of the top row of `him` that shows anything.
+static func _top_of(atlas: AtlasLibrary, him: Dictionary) -> float:
+	var picture := BakedRegions.picture(atlas.page_image(ModelledFigure.ATLAS_GROUP), StringName(him.picture as String))
+	return (him.rect as Rect2).position.y + (him.canvas as Node2D).global_position.y + picture.get_used_rect().position.y
 
 ## Where in the world an opaque pixel of `him` lies under an opaque one of `part`: nowhere if `part` is sorted behind him or is
 ## drawn before him on his own canvas.
