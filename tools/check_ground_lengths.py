@@ -111,7 +111,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/day/loss_hold.gd", "_zoom_for"): SCREEN,
     ("src/day/opening_shot.gd", "_rounded"): SCREEN,
     ("src/day/opening_shot.gd", "begin"): SCREEN,
-    ("src/day/opening_shot.gd", "suits_a_car"): SCREEN,
+    ("src/day/opening_shot.gd", "lets_a_car_drive"): SCREEN,
     ("src/dev/auto_screenshot.gd", "parse_script"): NO_LENGTH,
     ("src/dev/building_walker.gd", "_has_reached"): RIG,
     ("src/dev/building_walker.gd", "_physics_process"): RIG,

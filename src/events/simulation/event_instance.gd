@@ -1858,6 +1858,11 @@ func peak() -> float:
 func pulses_every() -> float:
 	return _def.pulses_every()
 
+## How far into a beat of its field's pulse it is now, 0 to 1, loudest at 0.5 (`FieldSpec.into_a_beat()`). 0, where a beat
+## is quietest, for one on its way out, which makes no noise any more.
+func into_its_beat() -> float:
+	return 0.0 if is_on_its_way_out() else _def.field().into_a_beat(_age)
+
 ## **The rate its field lands at `point` at the top of its beat**, in points a second: its peak
 ## through the same kernel the meter prices it in (`field_at()`, the body's own shape and the way it
 ## travels), the swell and the telegraph left out. What a thought about a thing in sight asks of it,

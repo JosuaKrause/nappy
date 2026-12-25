@@ -1509,11 +1509,7 @@ func _market_stall() -> EventDef:
 ## `EventScheduler.WALL_WORTH_OF_COST`, which that constant explains alongside `dog_walker`'s.
 func _leaf_blower() -> EventDef:
 	var row := _draft("leaf_blower")
-	# The leaves he has blown together lie 26 to 70px ahead of him, and 15 to 46px on a street running up, and the dust he blows out
-	# of them lands up to 37px beside his line there and 23px where he faces along a street running across, as his
-	# pictures have them (`LeafBlowerLook`).
-	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).with_ground_ahead(Vector2(70.0, 46.0), Vector2(37.0, 23.0),
-			Vector2(26.0, 15.0), Vector2(22.0, 15.0)))
+	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).facing_along_its_street())
 	row.body(BodySpec.solid(GroundShape.point(PERSON_BODY)).walked_through().parked())
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.PARK,
 			GameEnums.TileType.SQUARE])
