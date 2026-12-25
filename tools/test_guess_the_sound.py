@@ -17,7 +17,7 @@ assert SPEC and SPEC.loader
 guess = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(guess)
 
-RATE = guess.RATE
+RATE: int = guess.RATE
 
 
 def sine(hz: float, seconds: float, amplitude: float = 1.0) -> list[float]:
