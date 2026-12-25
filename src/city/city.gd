@@ -1468,8 +1468,13 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
-	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace)
-	_streets.begin_day(tree, plan, closures, walk)
+	# Before anything shuts a street: where a house may burn today, and the streets its engine comes by, which the closures
+	# here and the seals and the day's rows after them leave open.
+	var fires := FireStreets.plan_day(_rows, _map, spec, tree, plan)
+	if not fires.is_empty():
+		_trace.note("plan", fires.summary_words())
+	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace, fires)
+	_streets.begin_day(tree, plan, closures, walk, fires)
 	_map.close_streets(closures)
 	for closure in closures:
 		_spawn_closure(closure)

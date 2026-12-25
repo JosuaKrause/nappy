@@ -24,6 +24,7 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_passes_it_on(t)
 	_test_a_beat_takes_its_first_choice_of_ground_before_its_second(t)
+	_test_the_fire_waits_for_a_street_kept_open_for_its_engine(t)
 	_test_a_taken_or_unavailable_location_is_never_offered_nor_a_tile_the_tree_does_not_carry(t)
 	_test_off_the_routes_it_waits_and_says_so(t)
 	_test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_empty(t)
@@ -115,6 +116,8 @@ class _Ground extends SitedGround:
 	var set_of_tiles := {}
 	## The second choice of whatever row is asked about.
 	var second_choice := {}
+	## The tiles on a street a house may burn on, none on a day that keeps no such street.
+	var on_fire_streets := {}
 	var asked: Array[Vector2i] = []
 
 	func _init() -> void:
@@ -124,6 +127,14 @@ class _Ground extends SitedGround:
 	func takes(_def: EventDef, tile: Vector2i) -> bool:
 		asked.append(tile)
 		return set_of_tiles.has(tile) or second_choice.has(tile)
+
+	## Overrides SitedGround.has_fire_streets_for.
+	func has_fire_streets_for(_def: EventDef) -> bool:
+		return not on_fire_streets.is_empty()
+
+	## Overrides SitedGround.is_on_a_fire_street.
+	func is_on_a_fire_street(tile: Vector2i) -> bool:
+		return on_fire_streets.has(tile)
 
 	## Overrides SitedGround.tiles_of.
 	func tiles_of(_def: EventDef) -> Dictionary:
@@ -270,6 +281,27 @@ func _test_a_beat_takes_its_first_choice_of_ground_before_its_second(t: TestRunn
 	dusk.walk.set_plans([unmet] as Array[EventPlan])
 	t.check(not dusk.siting.lay_off_her_path(unmet, Vector2.INF, RandomNumberGenerator.new()),
 			"a fire lit at dusk is never laid on its second choice")
+
+## **The fire stands on a street the day keeps open for its engine** (`FireStreets`): one further along her way is offered
+## alone and waited for where it is refused, and any front is taken only where her way ahead holds none.
+func _test_the_fire_waits_for_a_street_kept_open_for_its_engine(t: TestRunner) -> void:
+	for case: String in ["ahead", "refused", "none ahead"]:
+		var rig := _rig(24, 50)
+		var near := _location(50, ROW_Y)
+		var kept := _location(80, ROW_Y)
+		rig.locations.table = [near, kept] as Array[Location]
+		rig.ground.on_fire_streets[Vector2i(300 if case == "none ahead" else 80, ROW_Y)] = true
+		if case == "refused":
+			rig.judge.refuses = [kept] as Array[Location]
+		var fire := _unplaced("burning_building")
+		rig.walk.set_plans([fire] as Array[EventPlan])
+		rig.siting.begin_look(_her(), Vector2.RIGHT)
+		rig.siting.lay_ahead(fire)
+		rig.siting.end_look()
+		t.check(_asked(rig.judge) == ([near if case == "none ahead" else kept] as Array[Location]),
+				"%s: the kept street alone is asked, or the nearest front where there is none" % case)
+		t.check(kept.is_taken() == (case == "ahead") and near.is_taken() == (case == "none ahead"),
+				"%s: and the fire is laid there or waits" % case)
 
 ## Preparing a row at a day's start has the judge do what its first ask would do mid-walk (the
 ## line rule's junction boxes), and asks it of no location.

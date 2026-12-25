@@ -177,7 +177,8 @@ src/
 	                      scenery round her, the ground's tile pictures); the city extends it, a test
 	                      hands a fake
 	day_streets.gd        today's streets as dawn left them: the route tree, the region wall and
-	                      doors, the closures, the region a siting reads; the city writes it
+	                      doors, the closures, the streets a house may burn on, the region a siting
+	                      reads; the city writes it
 	city_fronts.gd        the building fronts the story changes (the burnt frontage, a block
 	                      shown during the day, the neighbor's window, her sealed door); the
 	                      city builds it over its buildings and her door
@@ -294,6 +295,8 @@ src/
 	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it
 	closure_planner.gd    picks the day's closures; enforces the two-routes invariant
+	fire_streets.gd       the streets a house may burn on today and the ones kept open for its engine,
+	                      picked before anything shuts a street
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
@@ -571,7 +574,8 @@ src/
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
 	                        kept free of rows, a lamp's foot kept clear of standing bodies, what
 	                        lies ahead of a row on its own ground and in nobody's place, her
-	                        way past a park's benches and a place no tree of it hides, one
+	                        way past a park's benches and a place no tree of it hides, the
+	                        road of a street kept open for the fire's engine, one
 	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open

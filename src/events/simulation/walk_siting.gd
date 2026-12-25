@@ -170,10 +170,18 @@ func end_look() -> void:
 ## leaves it out) and gives its old location back only once it has another. Nothing is drawn round
 ## a pick first: a unit that has not drawn draws round the beat, and one that has is part of what
 ## the beat is judged among. Inside a look.
+##
+## **The fire takes a street the day keeps open for its engine** (`FireStreets`), so the engine comes straight along it, and
+## waits for one ahead of her; any other front is offered only where her way ahead has no free one on such a street, so that a
+## fire is still met *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
 func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
+	if _ground.has_fire_streets_for(def):
+		var on_a_fire_street := _on_her_branch(def, true)
+		if not on_a_fire_street.is_empty():
+			return _lay_on_the_first(plan, on_a_fire_street)
 	return _lay_on_the_first(plan, _first_choices_first(def, _on_her_branch(def)))
 
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
@@ -327,8 +335,9 @@ func waits() -> Dictionary:
 ## from her. A free location is of a unit that has not drawn while it is open
 ## (`Location.is_open()`): a draw records every open location of its unit as it fills in. The one
 ## corner is a street section a dawn phase closed: free, and drawn before its unit fills in, so it
-## is offered in the second tier (no beat's ground is carriageway today).
-func _on_her_branch(def: EventDef) -> Dictionary:
+## is offered in the second tier (no beat's ground is carriageway today). With `fire_streets_only`, only
+## tiles on a street a house may burn on count (`SitedGround.is_on_a_fire_street()`).
+func _on_her_branch(def: EventDef, fire_streets_only := false) -> Dictionary:
 	var undrawn := {}
 	var drawn := {}
 	if not _cells_asked:
@@ -341,7 +350,7 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 	for cell in _cells:
 		if ground_by_cell.has(cell):
 			for tile: Vector2i in (ground_by_cell[cell] as Array[Vector2i]):
-				if not _ground.takes(def, tile):
+				if fire_streets_only and not _ground.is_on_a_fire_street(tile) or not _ground.takes(def, tile):
 					continue
 				if _map.tile_to_world(tile).distance_to(_at) < NOT_YET_REAL:
 					continue

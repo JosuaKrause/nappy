@@ -203,7 +203,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
 			streets.tutorial_route(), region_plan.door_plans(), region_plan.wall_plans(),
-			world.surroundings().fronts().upper_windows())
+			world.surroundings().fronts().upper_windows(), streets.fire_streets())
 	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
 	# rolled soft pair where its tile was refused.
 	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):
@@ -248,6 +248,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	dawn.use_the_run(consumed, world.run().attempt_spend().scars(), world.run().resistance().progress())
 	dawn.use_the_doors(doors)
 	dawn.use_what_stands(standing)
+	dawn.use_the_fire_streets(streets.fire_streets())
 	dawn.use_mast_sites(world.mast_sites())
 	dawn.use_trace(world.trace())
 	dawn.use_the_roadblock_row(beside)

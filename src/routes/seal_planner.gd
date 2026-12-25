@@ -326,11 +326,14 @@ static func _rows_on(candidate: Candidate, segment: StreetNetwork.Segment) -> Ar
 ## (`RegionPlan.wall_plans()`), which stand before a seal is planned: a parked vehicle of a seal is put down in none of
 ## them (`_seal_along_tile()`). `windows` is what the standing houses show a chute may hang from (`_hang_the_chutes()`);
 ## with none handed every dumpster stands without one.
+##
+## **A street kept open for the fire's engine** (`fires`, `FireStreets.keeps_open()`) is sealed with a soft picture alone,
+## whose bodies stand on the two sidewalks and leave the road free, and left unsealed where none of those has a site on it.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: RouteSource,
 		rng: RandomNumberGenerator, skip: Dictionary = {},
 		held: HeldStreets = null, tutorial: TutorialRoute = null,
 		doors: Array[EventPlan] = [], wall: Array[EventPlan] = [],
-		windows: UpperWindows = null) -> Array[EventPlan]:
+		windows: UpperWindows = null, fires: FireStreets = null) -> Array[EventPlan]:
 	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
 	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
 	# itself is, rather than trusting a caller to clear it first.
@@ -343,6 +346,10 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		return planned
 	var day := spec.day_number()
 	var pictures := _pictures_for(spec)
+	var off_the_road: Array[Candidate] = []
+	for picture in pictures:
+		if _leaves_the_road_free(picture):
+			off_the_road.append(picture)
 	# The city's standing street trees, asked once rather than once per street. `trees` is the
 	# ground no seal body may stand on (`_seal_along_tile` steps along the street until it is
 	# clear); `lined` is which streets may carry a fallen tree at all; `emptied` collects the pits
@@ -402,11 +409,13 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		if thinned and not _seals_this_street(rng):
 			continue
 		var on_a_precinct := TutorialRoute.is_a_precinct(map, segment)
-		var candidate := _pick_candidate(rows, pictures, day, rng, lined.has(key), on_a_precinct)
+		var keeps_the_road := fires != null and fires.keeps_open(key)
+		var candidate := _pick_candidate(rows, off_the_road if keeps_the_road else pictures, day, rng, lined.has(key),
+				on_a_precinct)
 		if not candidate:
 			continue
 		candidate = _picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
-				on_a_precinct, trees, not spec.seals_off_the_main_road(), route, region)
+				on_a_precinct, trees, not spec.seals_off_the_main_road(), route, region, keeps_the_road)
 		# No picture of the day has a site clear of the end cells: the street carries no seal, which
 		# only adds ground she can reach (the **city** skill's one monotonic exception). See
 		# `_picture_clear_of_the_walk()`.
@@ -794,6 +803,10 @@ static func _pick_candidate(rows: EventCatalogue, pictures: Array[Candidate], da
 		return null
 	return eligible[rng.randi_range(0, eligible.size() - 1)]
 
+## Whether `candidate` leaves the road of a street that has one free: a pair on the two sidewalks.
+static func _leaves_the_road_free(candidate: Candidate) -> bool:
+	return candidate.strength == Strength.SOFT
+
 ## Whether `candidate` may seal a street on `day`: every row it names is available by then
 ## (`EventDef.own_first_day()`), a fallen tree only on a street with trees of its own
 ## (`street_has_trees`, `FALLEN_TREE_SEAL_ID`), on a pedestrian street
@@ -975,11 +988,12 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ##
 ## **The street the power station's door faces is asked too**, end cell or none: a vehicle too long to stand beside the
 ## door (`_shuts_the_station_door()`), the moving van, has no site there, and the narrowest of the day's other pictures
-## stands in its place.
+## stands in its place. Where `keeps_the_road`, only a picture that leaves the road free is asked
+## (`_leaves_the_road_free()`).
 static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
 		on_a_precinct: bool, trees: Dictionary, keeps_the_main_road_open: bool,
-		route: RouteSource, region: Array[EventPlan]) -> Candidate:
+		route: RouteSource, region: Array[EventPlan], keeps_the_road := false) -> Candidate:
 	# A pair's bodies are as long as their models, so trees on both curbs can leave one no place on any street.
 	var may_have_no_site := route != null and not route.end_tiles().is_empty() \
 			or _is_the_station_doors_street(map, segment) or candidate.strength == Strength.SOFT
@@ -988,7 +1002,8 @@ static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		return candidate
 	var pictures: Array[Candidate] = []
 	for other in candidates():
-		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct):
+		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct) \
+				and (not keeps_the_road or _leaves_the_road_free(other)):
 			pictures.append(other)
 	pictures.sort_custom(func(a: Candidate, b: Candidate) -> bool:
 		var kin_a := a.strength == candidate.strength
