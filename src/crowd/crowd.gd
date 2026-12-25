@@ -1507,30 +1507,30 @@ func _meet_the_player() -> void:
 	if going.length() <= Tuning.IDLE_SPEED_THRESHOLD:
 		going = Vector2.ZERO
 
-	for agent in _agents:
-		var its_lane := agent.lane()
-		if its_lane.kind() == CrowdAgent.Kind.WALKER:
-			# Out of reach of both, which is most of the crowd: `make_way_for()` would return at its
-			# own distance test and `_bump()` would release the contact and return nothing, so this
-			# is the one thing either of them does for a walker this far off. See
-			# `_BEYOND_CONTACT_SQUARED` for why the test cannot disagree with theirs.
-			if (agent.global_position - here).length_squared() > _BEYOND_CONTACT_SQUARED:
-				agent.be_touched(false)
-				continue
-			its_lane.strategy().make_way_for(here, going)
-			shove += _bump(agent, here)
+	# The walkers from their own list and then the cars from theirs, so that nobody is asked its kind
+	# and a car is looked at only while she is on the road.
+	_sort_by_kind()
+	for agent in _walkers:
+		# Out of reach of both, which is most of the crowd: `make_way_for()` would return at its own
+		# distance test and `_bump()` would release the contact and return nothing, so this is the one
+		# thing either of them does for a walker this far off. See `_BEYOND_CONTACT_SQUARED` for why
+		# the test cannot disagree with theirs.
+		if agent.global_position.distance_squared_to(here) > _BEYOND_CONTACT_SQUARED:
+			agent.be_touched(false)
 			continue
-		# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach: it is about a car that has
-		# already noticed her. The horn's watch is wider (`_horn_watch`), because a fast car's fairness
-		# contract needs more warning than 200px of travel gives it; see `tests/test_tuning_fairness.gd`'s
-		# traffic check and the crowd-traffic skill's "The traffic fairness contract".
-		if not on_the_road:
-			continue
-		var distance := agent.global_position.distance_to(here)
-		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
-			return
-		if distance <= _horn_watch:
-			closing = _horn(agent, here) or closing
+		agent.lane().strategy().make_way_for(here, going)
+		shove += _bump(agent, here)
+	# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach: it is about a car that has
+	# already noticed her. The horn's watch is wider (`_horn_watch`), because a fast car's fairness
+	# contract needs more warning than 200px of travel gives it; see `tests/test_tuning_fairness.gd`'s
+	# traffic check and the crowd-traffic skill's "The traffic fairness contract".
+	if on_the_road:
+		for agent in _cars:
+			var distance := agent.global_position.distance_to(here)
+			if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
+				return
+			if distance <= _horn_watch:
+				closing = _horn(agent, here) or closing
 
 	if shove != Vector2.ZERO:
 		_player.shove(shove.normalized() * BUMP_SHOVE_SPEED)

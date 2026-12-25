@@ -63,9 +63,10 @@ when a picture of the pelican has a file at its transfer path, or when any PNG u
 
 The player may authorize a bounded PNG-first family when photographs or a reviewed generated
 concept define the subject more faithfully than an existing SVG. The player permits three: the M109
-rooftop equipment, the fallen tree and the burst water main (tawny-yak). Only the rooftop equipment
-exists as PNGs today (`art/illustrated/roof-equipment/`); the fallen tree and the burst water main
-hold the same permission and render their SVGs, with no accepted PNG (`docs/GRAPHICS.md`). Preserve
+rooftop equipment, the fallen tree and the burst water main (tawny-yak). The rooftop equipment
+exists as PNGs (`art/illustrated/roof-equipment/`), and so does the burst water main, rendered from
+its model (`art/illustrated/burst-water-main/`, held by its scripts as below); the fallen tree holds
+the same permission and renders its SVG, with no accepted PNG (`docs/GRAPHICS.md`). Preserve
 a direct family's exact raw generated source, prompt, hashes, deterministic registration, native
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model

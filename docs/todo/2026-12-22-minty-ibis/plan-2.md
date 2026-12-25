@@ -31,10 +31,12 @@ One order for every park; a park differs only in what it is given (hedge, ways i
 
 | Stops her | Does not |
 |---|---|
-| the hedge, for everybody on foot, not for sight or noise (feathery-hawk's plan, 1) | trees (spotted-moose's plan, 1.1 and 1.3) |
-| the gatepost, as part of the hedge's last tile (spotted-moose, 1.3) | lamps (the same) |
-| the fountain's and the statue's footing, today a circle of 26 px, fitted to the new foot: the small fountain's 64 by 41, the larger one's 120 by 77, the statue's 54 by 35 | the swings and the sandbox (the same) |
-| benches, bins, **flower beds**, the slide, the seesaw (spotted-moose, 1.3) | the sand, the gravel |
+| the hedge, for everybody on foot, not for sight or noise (feathery-hawk's plan, 1) | lamps (spotted-moose's plan, 1.3) |
+| the gatepost, as part of the hedge's last tile (spotted-moose, 1.3) | a tree's crown: she passes under it |
+| a tree's trunk at its foot, and no more (inbox #2846 in gentle-sparrow; the entry striped-kestrel) | |
+| the fountain's and the statue's footing, today a circle of 26 px, fitted to the new foot: the small fountain's 64 by 41, the larger one's 120 by 77, the statue's 54 by 35 | the sand, the gravel |
+| benches, bins, **flower beds**, the slide, the seesaw (spotted-moose, 1.3) | |
+| the swings and the sandbox (the record minty-ibis-pebbly-walrus) | |
 | who sits or stands (plush-badger) | |
 | the pond: new, my pick | |
 

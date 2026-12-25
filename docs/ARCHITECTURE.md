@@ -430,7 +430,8 @@ src/
 	  site_crew.gd          the two who may work at a dug-up sidewalk
 	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
 	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
-	                        long its ground is and its loop of pictures on each of the four kinds of street
+	                        long its ground is and the parts it is drawn in on each of the four kinds of street,
+	                        what stands still a picture each, or a piece of one a trestle, and what moves a loop of them
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -1865,7 +1866,8 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
   them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
   tile of its run a slice, each drawing its band of the picture, what fills a closed street that runs across the screen one
-  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), a park's
+  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), the barricades beside a burst
+  water main cut the same way (`StreetFilling.one_under_the_other()`), a park's
   fence panel by panel, post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.

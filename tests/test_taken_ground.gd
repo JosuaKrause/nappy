@@ -40,7 +40,7 @@ func run(t: TestRunner) -> void:
 	var end := torn.get_center() + along * absf(along.dot(torn.size)) * 0.5
 	var beside_a_main := TakenGround.new(map, [burst] as Array[EventPlan], no_doors)
 	t.check(not beside_a_main.is_free(Rect2(torn.get_center() - box.size * 0.5, box.size)), "a burst water main does")
-	t.check(not beside_a_main.is_free(Rect2(end + along * 16.0 - box.size * 0.5, box.size)), "and so do the cones beside it, past its body")
+	t.check(not beside_a_main.is_free(Rect2(end - box.size * 0.5, box.size)), "up to its barricades")
 	t.check(beside_a_main.is_free(Rect2(end + along * 60.0 - box.size * 0.5, box.size)), "but not the street past them")
 	var treed := MapWithATree.new(Lattices.game())
 	t.check(not TakenGround.new(treed, none, no_doors).is_free(box), "a street tree does, as wide as its pit")
