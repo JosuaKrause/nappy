@@ -20,10 +20,10 @@ const DAY := 1
 const TICKS_A_PICTURE := 3
 ## Where she stands: how far from the middle of the thing along the street, and from the middle of the street, in px.
 const STAND := {
-	"across-upper": Vector2(130.0, -76.0), "across-lower": Vector2(130.0, 76.0),
-	"up": Vector2(112.0, 100.0), "up-from-above": Vector2(96.0, -100.0),
-	"paved-across-upper": Vector2(130.0, -76.0), "paved-across-lower": Vector2(130.0, 76.0),
-	"paved-up": Vector2(112.0, 60.0), "paved-up-from-above": Vector2(96.0, -60.0),
+	"across-upper": Vector2(164.0, -76.0), "across-lower": Vector2(164.0, 76.0),
+	"up": Vector2(122.0, 100.0), "up-from-above": Vector2(104.0, -100.0),
+	"paved-across-upper": Vector2(164.0, -76.0), "paved-across-lower": Vector2(164.0, 76.0),
+	"paved-up": Vector2(122.0, 60.0), "paved-up-from-above": Vector2(104.0, -60.0),
 }
 
 var _city: City

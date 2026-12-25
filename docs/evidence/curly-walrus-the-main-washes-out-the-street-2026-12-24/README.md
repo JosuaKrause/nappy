@@ -1,30 +1,43 @@
 # The burst water main in a hole it washed out
 
-For the queue entry curly-walrus. The player: "Let's start from the pipe excavation model and put a break in the pipe. Let's water come out
-from there. Pool a little bit in the hole (the water won't fill up the hole fully. It will wash out the hole instead) the walls will wash
-out a bit and the asphalt will cave in." Then: "the hole probably wouldn't stretch the while street like in the excavation and instead of
-construction equipment there would only be a safety barrier" (inbox #2800). Nothing in the game changes here.
+For the queue entry plaid-swan. The player: "Let's start from the pipe excavation model and put a break in the pipe." · "Let's water come out
+from there." · "Pool a little bit in the hole (the water won't fill up the hole fully. It will wash out the hole instead) the walls will wash
+out a bit and the asphalt will cave in." (inbox #2800 in brisk-alpaca). Then: "the hole probably wouldn't stretch the while street like in the
+excavation and instead of construction equipment there would only be a safety barrier" (inbox #2803 in brisk-alpaca). The game's own pictures are
+not changed here.
 
-Of the first still: "Why is the street wet? Why is the fountain coming from somewhere not the pipe? Breaks would happen where two segments
-meet" and "What is an that random dirt on the street?" (the same note).
+**Claim.** `across-upper.webp` and `up.webp` are the model in the running game, on a street running across and on one running up, with her and the
+stroller at their real size before the barrier; `across-upper-close.webp` and `up-close.webp` are the same twice as large, in hard pixels. The
+old main has come apart where two of its lengths meet, the water shoots out of that gap and falls back into the hole, and a little of it stands
+on the bottom and runs off along the main. The street round the hole is dry and clean, and a row of barricades on either side shuts it from house
+wall to house wall. The hole, the pipe and the barricades are still pictures; the water alone moves.
 
-**Claim.** `second-still-street-across.webp` is one moment of the model on a street running across: the old main has come apart at the joint of
-two of its lengths, the water shoots out of that gap and falls back into the hole, and a little of it stands on the bottom and runs off along
-the main. The road and the sidewalk's edge have caved in; the street round the hole is dry and clean. A row of barricades stands on either side
-from house wall to house wall. `still-street-up.webp` is the same on a street running up, and has no crack along the main any more: the open joint alone is
-the break.
+**Its pace.** Nothing is sped up. A clip is one round of the water, 48 pictures of 50 ms, 2.4 seconds. The water falls as gravity has it at 25 px to a
+meter: it leaves the joint at 3.4 to 4.1 meters a second, rises up to half a meter, falls up to 0.9 and is 0.4 to 0.8 seconds in the air. In the
+rendered pictures the gush moves down the screen by 1 to 3 px a picture, no faster than that gives (4.5 at the most). The last picture and the first
+differ no more than any two that follow each other (4.35 in a range of 4.13 to 4.82 across, 4.93 in 4.26 to 5.49 up).
 
-**Limits.** Stills, enlarged. The street under them is painted flat in the street's colors, not the running game's, and she is not in it. The
-moving water and the pictures in the game are not made yet. `first-still-street-across.webp` is the picture the player's words above are about.
+**Limits.** The pictures are laid into the game by a probe, which puts her down too: she stands still, and the barricades do not stop her. The day's
+people, cars, events and the street trees, still drawn the old way, are taken off. A computer's window of 1280 by 720, not a phone. The barricades
+cast no shadow. Pedestrian streets are not shown.
 
-- `washout.py` has what stands still, `spill.py` the water at each moment of a loop, `render.py` makes the pictures.
+**Stills.** `third-still-street-across.webp` and `still-street-up.webp` are one moment each on a street painted flat in the street's colors.
+`first-still-street-across.webp` and `second-still-street-across.webp` are what the player answered on the way: "Why is the street wet?" · "Why is the
+fountain coming from somewhere not the pipe? Breaks would happen where two segments meet" · "What is an that random dirt on the street?" of the first,
+and "You don't need the crack in the pipe. The misaligned segments already fully convey the message" of the second (inbox #2805 in grassy-pelican).
+
+- `washout.py` has what stands still, `spill.py` the water at each moment of a loop, `render.py` makes the pictures, `shots.gd` lays them into the
+  running game and `clips.py` makes the clips.
 - `pieces.py`, `street.py` and `works.py` are the closed road's files of these names, unchanged: its barricades, its pieces of road.
 - News photographs of streets washed out in San Francisco and Philadelphia were looked at and not kept: plates of asphalt with their paint
-  still on them tilt into a dark hole, with cracks round it and brown mud on the road.
+  still on them tilt into a dark hole.
 
-Made on main at 4951ae0409e609d6fdc9eb5d3b176a2293132bac, from the root of the repository, with Blender 5.2 as `blender`:
+Made on 702ef2834f95b63f6ce7faac1586bbf128914e07, from the root of the repository, with Blender 5.2 as `blender`:
 
 ```bash
 here=docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24
-blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR --card --samples 8 --at 0
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR --card --samples 8 --only washout_across washout_up
+cp $here/shots.gd tests/probes/
+SHOTS=CAPTURES PICTURES=DIR CLIP=48 ONLY=across-upper godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/shots.gd  # and up
+uv run $here/clips.py --shots CAPTURES --out $here --only across-upper up
 ```
