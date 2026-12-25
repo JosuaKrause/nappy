@@ -17,16 +17,16 @@ const _FOLDER := "illustrated/street-fillings/"
 
 ## One part of a picture that sorts among whoever walks by itself: what of the canvas it shows, and where on the ground it stands.
 class Piece extends RefCounted:
-	var _part: Rect2
+	var _parts: Array[Rect2]
 	var _foot: float
 
-	func _init(part_of_the_canvas: Rect2, foot_of_it: float) -> void:
-		_part = part_of_the_canvas
+	func _init(parts_of_the_canvas: Array[Rect2], foot_of_it: float) -> void:
+		_parts = parts_of_the_canvas
 		_foot = foot_of_it
 
-	## The part of the canvas it shows, in its pixels; empty for the whole of it.
-	func part() -> Rect2:
-		return _part
+	## The parts of the canvas it shows, in its pixels, none over another; an empty rectangle for the whole of it.
+	func parts() -> Array[Rect2]:
+		return _parts
 
 	## How far below the middle of the street it stands, in px (`DrawLayer`, "Within a layer, depth is the feet").
 	func foot() -> float:
@@ -89,15 +89,18 @@ const _MIDDLE_OF_THE_ROW := 148.0
 const _FOOT_OF_THE_SIGN := 16.0
 ## The lines the sign takes, from over its plate to under its feet.
 const _LINES_OF_THE_SIGN := Vector2(98.0, 172.0)
+## Where the edge of its plate and the tip of its foot reach in among the trestles: on the row at the right end and at the left one.
+const _THE_SIGN_AMONG_THE_TRESTLES_NEAR: Array[Rect2] = [Rect2(27.0, 99.0, 4.0, 18.0), Rect2(27.0, 117.0, 3.0, 1.0), Rect2(27.0, 159.0, 3.0, 7.0)]
+const _THE_SIGN_AMONG_THE_TRESTLES_FAR: Array[Rect2] = [Rect2(17.0, 99.0, 4.0, 18.0), Rect2(18.0, 117.0, 3.0, 1.0), Rect2(18.0, 159.0, 3.0, 7.0)]
 
 
 static var _every: Dictionary[StringName, Picture] = {
 	&"barrier_up_near": Picture.new("barrier_up_near", _STREET_KIT, Vector2(145.0, 73.0), Vector2(160.0, 21.0), _whole(8.0)),
 	&"barrier_up_far": Picture.new("barrier_up_far", _STREET_KIT, Vector2(145.0, 50.0), Vector2(160.0, 8.0), _whole(8.0)),
 	&"barrier_across_near": Picture.new("barrier_across_near", _STREET_KIT, Vector2(37.0, 148.0), Vector2(75.0, 118.0),
-			_a_row(Vector2(27.0, 48.0), Vector2(0.0, 27.0))),
+			_a_row(Vector2(27.0, 48.0), Vector2(0.0, 27.0), _THE_SIGN_AMONG_THE_TRESTLES_NEAR)),
 	&"barrier_across_far": Picture.new("barrier_across_far", _STREET_KIT, Vector2(11.0, 148.0), Vector2(34.0, 118.0),
-			_a_row(Vector2(0.0, 21.0), Vector2(21.0, 48.0))),
+			_a_row(Vector2(0.0, 21.0), Vector2(21.0, 48.0), _THE_SIGN_AMONG_THE_TRESTLES_FAR)),
 	&"roadworks_up": Picture.new("roadworks_up", _STREET_KIT, Vector2(145.0, 103.0), Vector2(145.0, 81.0), _whole(24.0),
 			Rect2(-142.0, -78.0, 284.0, 124.0)),
 	&"roadworks_across": Picture.new("roadworks_across", _STREET_KIT, Vector2(59.0, 124.0), Vector2(64.0, 122.0), _beside_the_trench(),
@@ -117,29 +120,35 @@ static func roadworks(runs_up: bool) -> Picture:
 
 ## A picture that lies across the screen, in one piece with its nearest foot `foot` below the middle of the street.
 static func _whole(foot: float) -> Array[Piece]:
-	return [Piece.new(Rect2(), foot)]
+	return [Piece.new([Rect2()], foot)]
 
 
 ## The pieces of a row of barriers on a street running across: each trestle's, in the `columns` of the canvas (from, to), and the
-## sign's, in the columns beside them.
-static func _a_row(columns: Vector2, columns_of_the_sign: Vector2) -> Array[Piece]:
-	var pieces := _one_under_the_other(columns, _UNDER_THE_TRESTLES, _MIDDLE_OF_THE_ROW)
-	pieces.append(Piece.new(_part(columns_of_the_sign, _LINES_OF_THE_SIGN), _FOOT_OF_THE_SIGN))
+## sign's, in the columns beside them and where it reaches in `among` them, so that the sign is in one piece whole.
+static func _a_row(columns: Vector2, columns_of_the_sign: Vector2, among: Array[Rect2]) -> Array[Piece]:
+	var pieces: Array[Piece] = []
+	for trestle in _one_under_the_other(columns, _UNDER_THE_TRESTLES, _MIDDLE_OF_THE_ROW):
+		pieces.append(Piece.new(_without(trestle.parts(), among), trestle.foot()))
+	var of_the_sign: Array[Rect2] = [_part(columns_of_the_sign, _LINES_OF_THE_SIGN)]
+	of_the_sign.append_array(among)
+	pieces.append(Piece.new(of_the_sign, _FOOT_OF_THE_SIGN))
 	return _furthest_first(pieces)
 
 
 ## The pieces of the road dug up on a street running across. **The trench and what lies flat over it stand at its far end**, so nobody
 ## who leans over its edge is under it. What stands up does so at its own feet: the cones before the trench, the ladder that looks out of
-## it, and behind it the bag, the heap, the pieces of the road and the pipes.
+## it, and behind it the bag, the heap, the pieces of the road and the pipes. The pieces of the road lean on the heap and the sheets reach over the
+## trench's edge, and there a cut goes through them: further in on the closed ground than anybody comes.
 static func _beside_the_trench() -> Array[Piece]:
 	const MIDDLE := 124.0
 	const FAR_END := -119.0
 	var pieces := _one_under_the_other(Vector2(0.0, 16.0), [20.0, 47.0, 75.0, 106.0, 169.0, 199.0, 229.0], MIDDLE)
-	pieces.append_array(_one_under_the_other(Vector2(100.0, 193.0), [43.0, 113.0, 164.0, 230.0], MIDDLE))
-	pieces.append(Piece.new(_part(Vector2(23.0, 43.0), Vector2(121.0, 165.0)), 20.0))
-	for flat: Rect2 in [_part(Vector2(16.0, 100.0), Vector2(0.0, 121.0)), _part(Vector2(16.0, 23.0), Vector2(121.0, 165.0)),
-			_part(Vector2(43.0, 100.0), Vector2(121.0, 165.0)), _part(Vector2(16.0, 100.0), Vector2(165.0, 246.0))]:
-		pieces.append(Piece.new(flat, FAR_END))
+	pieces.append_array(_one_under_the_other(Vector2(100.0, 193.0), [43.0, 115.0, 168.0], MIDDLE))
+	pieces.append(Piece.new([_part(Vector2(110.0, 193.0), Vector2(168.0, 230.0))], 106.0))
+	pieces.append(Piece.new([_part(Vector2(23.0, 43.0), Vector2(121.0, 165.0))], 20.0))
+	pieces.append(Piece.new([_part(Vector2(16.0, 100.0), Vector2(0.0, 121.0)), _part(Vector2(16.0, 23.0), Vector2(121.0, 165.0)),
+			_part(Vector2(43.0, 100.0), Vector2(121.0, 165.0)), _part(Vector2(16.0, 100.0), Vector2(165.0, 168.0)),
+			_part(Vector2(16.0, 110.0), Vector2(168.0, 246.0))], FAR_END))
 	return _furthest_first(pieces)
 
 
@@ -149,9 +158,29 @@ static func _one_under_the_other(columns: Vector2, lines_under: Array[float], mi
 	var pieces: Array[Piece] = []
 	var top := 0.0
 	for under in lines_under:
-		pieces.append(Piece.new(_part(columns, Vector2(top, under)), under - middle))
+		pieces.append(Piece.new([_part(columns, Vector2(top, under))], under - middle))
 		top = under
 	return pieces
+
+
+## What is left of `parts` without `taken`: beside each rectangle taken out of one, and over and under it.
+static func _without(parts: Array[Rect2], taken: Array[Rect2]) -> Array[Rect2]:
+	var left := parts
+	for hole in taken:
+		var kept: Array[Rect2] = []
+		for part in left:
+			var cut := part.intersection(hole)
+			if not cut.has_area():
+				kept.append(part)
+				continue
+			for rest: Rect2 in [_part(Vector2(part.position.x, part.end.x), Vector2(part.position.y, cut.position.y)),
+					_part(Vector2(part.position.x, cut.position.x), Vector2(cut.position.y, cut.end.y)),
+					_part(Vector2(cut.end.x, part.end.x), Vector2(cut.position.y, cut.end.y)),
+					_part(Vector2(part.position.x, part.end.x), Vector2(cut.end.y, part.end.y))]:
+				if rest.has_area():
+					kept.append(rest)
+		left = kept
+	return left
 
 
 ## The part of a canvas in `columns` and `lines`, each from and to.

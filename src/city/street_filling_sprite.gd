@@ -38,8 +38,9 @@ func _draw() -> void:
 	if not residence().is_resident():
 		return
 	var texture := _atlas.region(_shown.picture())
-	var part := _piece.part() if _piece.part().has_area() else Rect2(Vector2.ZERO, texture.get_size())
-	_drawer.draw(self, texture, Rect2(_from_its_foot(_shown.middle()) + part.position, part.size), _piece.part())
+	for part in _piece.parts():
+		var size := part.size if part.has_area() else texture.get_size()
+		_drawer.draw(self, texture, Rect2(_from_its_foot(_shown.middle()) + part.position, size), part)
 
 ## Where the top left corner of a canvas lies from this piece's foot, the middle of the street being at `middle` on it.
 func _from_its_foot(middle: Vector2) -> Vector2:

@@ -9,13 +9,14 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 **What is built.**
 
 - **One table of what fills a whole street**, `StreetFilling`: a picture for a street running across and one for a street
-  running up, its long shadow, where the middle of the street lies on it, where its nearest foot stands and the ground it covers.
-  `StreetFillingSprite` draws a row of it, one picture from house wall to house wall. The fallen wall, the crane and the water main are rows still to come.
+  running up, its long shadow, where the middle of the street lies on it, the pieces it stands in, each with its foot, and the ground it covers.
+  `StreetFillingSprite` draws one piece; the pieces are one picture from house wall to house wall. The fallen wall, the crane and the water main are rows still to come.
 - **On a street running across, a picture stands in pieces, each at its own feet**, since there it goes away from the camera (`DrawLayer`): each trestle of the barriers, the sign,
   and of the road dug up each cone, the ladder, the bag, the heap, the pieces of the road and the pipes. Whoever walks up to it is over what stands further away and under what stands nearer.
   First the whole row sorted at one point, the wall of the lower house, and its lamps and legs lay on the hood of her stroller where she was stopped by it; the review found it. The pieces are parts of the
   one picture. A trestle's piece reaches from the feet of the one behind it to its own, as the slices of every other long picture do, so where her stroller reaches into
   the row the lamp of the next barrier nearer than she is lies behind it. Cut at the lamps, that lamp would lie on the hood again. The trench itself lies under everybody.
+  The sign is one piece whole, with the edge of its plate and the tip of its foot that reach in among the trestles: cut at the trestles' columns, 4 px of it lay under the hood and the rest over it.
 - **Every closed street has the new barriers and the sign**, whatever closed it: the row is the closure's and not the kind's. The body is as before,
   24 px deep across each end.
 - **A street closed for roadworks is dug up** from wall to wall, with the road that was taken out beside the trench in a few flat pieces. The black heap of the

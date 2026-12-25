@@ -29,11 +29,11 @@ func _test_the_pieces_lay_one_picture(t: TestRunner, shown: StreetFilling.Pictur
 	var shadows := 0
 	for sprite in sprites:
 		var laid := recorder.shown_on(sprite)
-		in_place = in_place and laid.size() == 1 and laid[0].texture == library.region(shown.picture())
-		if laid.size() == 1:
-			var rect: Rect2 = laid[0].rect
-			var source: Rect2 = laid[0].source
-			in_place = in_place and (sprite.position + rect.position).is_equal_approx(corner + source.position) \
+		in_place = in_place and not laid.is_empty()
+		for part in laid:
+			var rect: Rect2 = part.rect
+			var source: Rect2 = part.source
+			in_place = in_place and part.texture == library.region(shown.picture()) and (sprite.position + rect.position).is_equal_approx(corner + source.position) \
 					and rect.size == (source.size if source.has_area() else Vector2(AtlasTable.baked().native_size(shown.picture())))
 		shadows += ShadowChildren.of(sprite).size()
 	t.check(in_place, "%s: every one of its %d pieces lies where it is on the picture" % [shown.picture(), sprites.size()])

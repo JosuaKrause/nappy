@@ -802,7 +802,7 @@ func _check_street_pieces_keep_their_own_renderer(t: TestRunner, city: City,
 				standing += 1 if fillings.any(func(node: Node) -> bool:
 					return (node as Node2D).position.is_equal_approx(mouths[n] + Vector2(0.0, piece.foot())) \
 							and recording.shown_on(node as CanvasItem).any(func(laid: Dictionary) -> bool:
-								return laid.texture == library.region(wanted.picture()) and laid.source == piece.part())) else 0
+								return laid.texture == library.region(wanted.picture()) and piece.parts().has(laid.source))) else 0
 			checked += 1
 			t.check(standing == wanted.pieces().size(),
 					"the closed street's end at %s has its own barrier, each piece at its foot (%d of %d)"

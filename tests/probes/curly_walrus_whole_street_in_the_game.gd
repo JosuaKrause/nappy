@@ -11,7 +11,7 @@ extends RefCounted
 ## With `THOUGHT`: she walks up against the barriers of a street running up until she thinks of turning back, and the picture has the
 ## thought over her.
 ##
-## With `PRESSED`: on a street running across she walks up against the barriers until she is stopped, from both ends on five lines from
+## With `PRESSED`: on a street running across she walks up against the barriers until she is stopped, from both ends on six lines from
 ## wall to wall, and between the barriers against the trench from both sides and against the barriers and their sign. A line says how far
 ## from the middle of the barriers, or from the trench's edge, she stops.
 ##
@@ -98,7 +98,7 @@ func _press_against_all(t: TestRunner) -> void:
 	var trench := dug_up[0].filling().ground()
 	trench.position += dug_up[0].middle()
 	_her.set_physics_process(true)
-	for aside: float in [-96.0, -60.0, 0.0, 50.0, 88.0]:
+	for aside: float in [-96.0, -60.0, -12.0, 0.0, 50.0, 88.0]:
 		var line := Vector2(0.0, aside)
 		for n in 2:
 			var out := Vector2.LEFT if n == 0 else Vector2.RIGHT
