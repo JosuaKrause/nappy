@@ -5,11 +5,10 @@ extends RefCounted
 
 const EastWestStreet := preload("res://tests/east_west_street.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
-const FakeEvent := preload("res://tests/fake_event.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_the_cars_and_everybody_stand_at_their_own_feet(t)
-	_test_a_drawing_is_asked_for_only_when_somebody_moves(t)
+	await _test_each_is_drawn_again_only_when_he_moves(t)
 	_test_the_caret_is_over_the_cars_and_on_nobody(t)
 
 func _test_the_cars_and_everybody_stand_at_their_own_feet(t: TestRunner) -> void:
@@ -47,24 +46,52 @@ func _test_the_cars_and_everybody_stand_at_their_own_feet(t: TestRunner) -> void
 		instance.free()
 	atlas.release(CarCrash.PAGE)
 
-func _test_a_drawing_is_asked_for_only_when_somebody_moves(t: TestRunner) -> void:
-	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("car_accident"))
-	var people := CarCrash.on(not event.runs_vertically()).people()
-	look.redraw_if_the_picture_changed()
-	var asked := 0
-	var moved := 0
-	var was := people.map(func(one: PlacePerson) -> String: return one.picture(event.clock()))
-	for step in int(people[0].round_seconds() / CarCrash.STEP):
-		event.tick(CarCrash.STEP, 0.0)
-		var now := people.map(func(one: PlacePerson) -> String: return one.picture(event.clock()))
-		var asks := look.redraw_if_the_picture_changed()
-		t.check(asks == (now != was), "step %d: drawn again exactly when somebody's picture is another" % step)
-		asked += 1 if asks else 0
-		moved += 1 if now != was else 0
+## Everybody is drawn again when his own picture is another one and at no other time, and the cars never.
+func _test_each_is_drawn_again_only_when_he_moves(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(CarCrash.PAGE)
+	var scene := CarCrash.on(true)
+	var instance := EventInstance.new()
+	var drawer := RecordingEventDrawer.new(atlas)
+	instance.setup(Shipped.rows().by_id("car_accident"), Vector2(300.0, 300.0), PackedVector2Array(), Vector2.RIGHT,
+			EventSurroundings.new().reading(Shipped.rows()).on(WorldMap.open_ground()).drawn_from(atlas).drawing_through(drawer))
+	t.add_child(instance)
+	# Past its warning, whose end changes the caret and draws the whole scene again.
+	for i in 100:
+		instance.step(CarCrash.STEP)
+	for i in 3:
+		await t.get_tree().process_frame
+	var drawn := {}
+	for slice in drawer.slices():
+		slice.draw.connect(func() -> void: drawn[slice] = int(drawn.get(slice, 0)) + 1)
+	var shows := func(one: PlacePerson) -> String:
+		return one.picture(instance.clock() + instance.idle_offset() * one.round_seconds())
+	var was := scene.people().map(shows)
+	var turned := [0, 0, 0, 0]
+	for step in 120:
+		instance.step(CarCrash.STEP)
+		var now := scene.people().map(shows)
+		for who in now.size():
+			turned[who] += int(now[who] != was[who])
 		was = now
-	t.check(asked == moved and moved > 10, "somebody moved %d times in a round" % moved)
-	event.free()
+		await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var moved := 0
+	for slice in drawer.slices():
+		var who := -1
+		for n in scene.feet().size():
+			if scene.feet()[n].is_equal_approx(slice.global_position - instance.body_position()):
+				who = n
+		var times := int(drawn.get(slice, 0))
+		if who < 0:
+			t.check(times == 0, "the cars are drawn once (%d times more)" % times)
+			continue
+		t.check(times == turned[who], "%d is drawn again when he moves: %d times for %d" % [who, times, turned[who]])
+		moved += times
+	t.check(moved > 10, "somebody moved %d times" % moved)
+	t.remove_child(instance)
+	instance.free()
+	atlas.release(CarCrash.PAGE)
 
 func _test_the_caret_is_over_the_cars_and_on_nobody(t: TestRunner) -> void:
 	for runs_up: bool in [false, true]:

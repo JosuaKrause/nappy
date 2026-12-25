@@ -4,8 +4,8 @@ extends SpreadLook
 ## or behind each of them by where she walks. The steam rises on the front of the cars' slice, and what lies on the road
 ## is under everybody.
 ##
-## **It goes by a clock of its own that knows nothing of her**, and no two crashes begin their round together. A picture is
-## drawn again when somebody's changes, about four times a second, and the steam alone when its own does, ten times.
+## **It goes by a clock of its own that knows nothing of her**, and no two crashes begin their round together. Somebody is
+## drawn again when his own picture changes, and so is the steam, ten times a second; the cars are drawn once.
 ##
 ## The caret stands over the cars and not on the event's own canvas, which they would cover (`CarCrash.Scene.mark_foot()`),
 ## and the rim traces the cars, the one thing of the scene that is loud, from behind them.
@@ -14,9 +14,8 @@ extends SpreadLook
 ## `_CARS`.
 var _drawn_by: Array[int] = []
 const _CARS := -1
-## Which picture each of them shows, and how often any of those has changed.
+## Which picture each of them shows.
 var _shown: Array[String] = []
-var _changes := 0
 ## The step of the scene's clock that was looked at last, and the picture of the steam that is drawn.
 var _looked_at := -1
 var _puff := ""
@@ -90,33 +89,31 @@ func draw_the_slice_front(canvas: CanvasItem, index: int) -> void:
 	_draw_mark(canvas)
 	canvas.draw_set_transform(Vector2.ZERO)
 
-## Counts who has turned to another picture, and draws the steam when it has.
+## Draws again who has turned to another picture, with the shadows, and the steam when it has: each on its own node, the
+## others left as they are.
 ##
 ## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
 	var scene := _scene()
 	var now := _now()
-	if scene.steam().step_at(now) == _looked_at:
+	if _slices.is_empty() or scene.steam().step_at(now) == _looked_at:
 		return
 	_looked_at = scene.steam().step_at(now)
-	var shown: Array[String] = []
-	for one in scene.people():
-		shown.append(one.picture(now))
-	if shown != _shown:
-		_shown = shown
-		_changes += 1
-	if scene.steam().picture(now) == _puff:
-		return
-	_puff = scene.steam().picture(now)
-	var cars := _drawn_by.find(_CARS)
-	if cars >= 0 and cars < _slices.size():
-		_slices[cars].redraw_front()
-
-## A drawing for each change of somebody's picture.
-##
-## Overrides EventLook._step_in_key.
-func _step_in_key() -> int:
-	return _changes
+	var people := scene.people()
+	_shown.resize(people.size())
+	var somebody_turned := false
+	for who in people.size():
+		var picture := people[who].picture(now)
+		if picture == _shown[who]:
+			continue
+		_shown[who] = picture
+		_slices[_drawn_by.find(who)].queue_redraw()
+		somebody_turned = true
+	if somebody_turned:
+		event.queue_redraw()
+	if scene.steam().picture(now) != _puff:
+		_puff = scene.steam().picture(now)
+		_slices[_drawn_by.find(_CARS)].redraw_front()
 
 ## Overrides EventLook._mark_has_its_own_node.
 func _mark_has_its_own_node() -> bool:
