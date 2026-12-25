@@ -2,6 +2,14 @@
 
 **What it shows.**
 
+- `right-stairs-mother.mp4`, `right-stairs-father.mp4`: the way down the right stairs at her pace of today, from the end of the
+  hallway to the lobby's door, on db1ab8388629b8642399f62e1ffbf6f2350210ed (`refs/pull/2586/head`). She stands for 0.3 s once the
+  picture is there, then goes down the landing and runs. The rooms are the drawings that were there before; their models are
+  not in the game yet. `right-stairs-pictures.png`: six pictures of the two, the mother above and the father below.
+  Recorded with both walker patches below, `STYLE=chase WAIT_LEG=2 WAIT=0 STAND=0.3 godot --path . --resolution 1280x720
+  --write-movie <folder>/frame.png --fixed-fps 60 -- --start-escape --seed 7351 --route tunnel --parent mother|father --no-save
+  --no-title --player-view`, and cut by `cut.py`: pictures 520 to 860, every third one shown for 50 ms. The game's own clock in the
+  pictures goes 3.17 s in 190 of them, so she runs as fast in the clip as in the game.
 - `way-down.mp4`: the clip the player saw, from her door on the top floor to the right stairs with the masked man
   coming after her, at the pace she had then. Commit 90521c4da608116120fdb86ddcc28d588c4a6ef4. The way is the same; every
   speed in it is older than her pace of today.
