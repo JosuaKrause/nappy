@@ -1057,7 +1057,8 @@ func _test_one_let_go_of_for_a_fresh_one_ends_its_charge_once(t: TestRunner) -> 
 	var men: Array[EventInstance] = []
 	for _time in 2:
 		her.global_position = here
-		await PhysicsTicks.pass_ticks(t, 2)
+		# His badge is up alone first, and he comes as it has run.
+		await PhysicsTicks.pass_ticks(t, PhysicsTicks.ticks_for(row.warned_for()) + 2)
 		men.append(_stage.events().event_of(plan))
 		her.global_position = beside
 		await PhysicsTicks.pass_ticks(t, 2)
