@@ -8,8 +8,9 @@ of she's asleep let's head back home" (inbox #2853 in spotted-squirrel).
 
 **Read as** (the assistant's reading, not the player's words):
 
-- A new thought in the bubble over her when the baby first falls asleep, with words like "She's
-  asleep. Let's head back home." The words are an example, so their form is the builder's.
+- A new thought in the bubble over her when the baby first falls asleep, along the lines of their
+  words. The line picked is "She's asleep. I should head back home.", open to their overturn: her
+  thoughts are to herself, with no "let's".
 - "The first time" is once in a run and not once a day.
 - The home arrow and the sleeping mark over the pram stay as they are.
 

@@ -25,7 +25,8 @@ asleep let's head back home" (inbox #2853 in spotted-squirrel).
 - **The baby:** she emits `EventBus.return_phase_started` when she falls asleep, again each time she
   falls asleep after waking, and `Baby.force_sleep()` emits it too; `Baby.is_asleep()` answers
   whether she is asleep now. The watchers are handed no baby: the frame they are asked with
-  (`HintFrame`) carries her position, heading and steering only. A narrow reader handed to the
+  (`HintFrame`) carries her position, her heading, the tick's length, whether she steers herself and
+  whether the game is leading her. A narrow reader handed to the
   watcher, as the chalk mark's watcher is handed one by `main`, is one way.
 - **What shows the moment today:** the sleeping mark over the pram (`Stroller._draw_baby_cue()`) and
   the home arrow (`HomeArrow`, shown on a day whose goal is home while she is returning, with "home"
@@ -38,7 +39,7 @@ asleep let's head back home" (inbox #2853 in spotted-squirrel).
 ## What is asked
 
 A thought in the bubble, with her words beside it, the first time the baby falls asleep, along the
-lines of "She's asleep. Let's head back home."
+lines of "she's asleep let's head back home", their words.
 
 ## What is read into it, and what is picked
 
@@ -52,11 +53,20 @@ Each is the assistant's, open to the player's overturn.
   the other thing for every lesson: a lost attempt gives its shows back, and the way home is where
   a day is often lost. So the count of this one has to stay through a lost day. The plainer
   alternative is the ledger as it is, where a replayed day says it again.
+- **A walk that ends within the bubble's first second** (a car, a day won on arrival) takes the
+  bubble down with no refund: `HintWatch` counts a show as the bubble goes up and gives it back only
+  when it is replaced, becomes obsolete or does not return from under the exclamation mark. Once the
+  count stays through a lost day, a bubble she never saw would stay counted, so this one is refunded
+  or withheld there.
 - **Its place in the order** (a proposal): below the thoughts that correct what she does now (turn
   back, back to the route, the crosswalk, turn here) and those about things on the street, above the
   way to the park, the chalk mark and the gatehouse; it replaces nothing at once.
-- **The words:** first person, to herself, as her other thoughts are. The player's own phrase,
-  "She's asleep. Let's head back home.", fits.
+- **The words:** "She's asleep. I should head back home." Their words, "she's asleep let's head
+  back home", say "let's", and her thoughts are first person singular, to herself, with no "let's"
+  or "we" (inbox #2079 in dappled-otter; the record azure-toad), which
+  `tests/test_hint_words.gd` holds for every line. They gave the words as "along the lines of", so
+  the pick keeps what the line says in her voice. The other way is their "let's" as a stated
+  exception, with that suite, the comment in `src/ui/texts.gd` and `docs/EVENTS.md` changed for it.
 - **The picture** is the game's own art, one picture: the pram with its sleeping mark, or her own
   house's door (the builder's pick). No arrow or sign in the cloud, since the home arrow names the
   way.
@@ -71,10 +81,13 @@ Each is the assistant's, open to the player's overturn.
   is still the first.
 - **She wakes while it stands:** the line is no longer true, so the bubble is obsolete and goes
   after its second; if it had stood under a second the show is given back.
-- **She is already walking home:** it is said all the same, since it states what happened.
+- **She is already walking home:** it is said all the same, since it states what happened. This goes
+  against an older word, that a thought is never put up for a move she is already making (below,
+  inbox #2043 in dappled-hawk); their newer words, the first time the baby falls asleep, win here.
 - **A game continued from a save:** the run is saved when a day is started and between days. A run
   continued after she saw it on an earlier day shows nothing. A game closed in the middle of a
-  walk resumes at that day's start with the count of that start, so it can show again.
+  walk resumes at that day's start with the count of that start and is charged as a lost day, so it
+  can show again: the one exception to "a day tried again" above.
 
 ## The player's older words on thoughts that hold for this one
 
@@ -88,6 +101,8 @@ Each is the assistant's, open to the player's overturn.
   constant thought bubbles." (inbox #819 in curly-moose).
 - "we need to be careful to not shower the player with too much information." (inbox #2040 in
   dappled-hawk).
+- "if a bubble shows when the player is doing the right thing we potentially tell them to correct in
+  the wrong direction" (inbox #2043 in dappled-hawk).
 - "once a thought ends (because the player does the right thing) it should stay up a little bit
   longer or there should be a minimum time." (inbox #2357 in woolly-elk).
 - "the thought should only come if she has to take an action." (inbox #2578 in plush-magpie). Here
@@ -99,7 +114,8 @@ Each is the assistant's, open to the player's overturn.
 ## Done when
 
 Suites hold: it shows once when she falls asleep, waits behind a higher thought and still shows,
-is not counted when she could not see it, stays counted after a lost day, and is silent in the
-escape, on the doorstep and when she wakes. The list of thoughts in `docs/EVENTS.md` ("Thought
-bubble over the player") names it. A still of the bubble in the running game goes in the pull
+is not counted when she could not see it, a walk that ends inside its first second included, stays
+counted after a lost day, and is silent in the escape, on the doorstep and when she wakes.
+`docs/EVENTS.md` names it in the list of thoughts ("Thought bubble over the player") and gives it a
+row in "What each thought teaches". A still of the bubble in the running game goes in the pull
 request.
