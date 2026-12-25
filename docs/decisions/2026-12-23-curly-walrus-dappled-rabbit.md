@@ -16,7 +16,7 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 
 **Measured beside main.**
 - Day 3's dog at her new pace (#2615), from eight sides and with all four answers: put down, seen, set off and at her in the same tick as on main. From the start of its run to her: 0.35 s walking into it, 0.58 s standing, 2.05 s walking away, 2.37 on some slants. One that waits notices her, warns and comes in the same ticks too. The rows' numbers (body, noise, reach, telegraph, speed) are main's.
-- The day-1 lesson's dog walker: created, first seen, thought about, barking and paid for the same, line for line, on 24 city seeds and on 60 walks over 20 seeds.
+- The day-1 lesson's dog walker: created, first seen, thought about, barking and paid for the same, line for line, on 25 city seeds and on 42 walks over 21 seeds, all at her new pace.
 - Any other dog walker is put down 25 to 33 px further off going across or coming down the screen (379 and 372 px for 346, 224 for 196), nowhere nearer, and the same coming up: his dog goes ahead of him now, and on main it stood in her view in the frame it was made. At a walk toward each other that is a fifth of a second later. The loose dog coming down starts 17 px further off, for its long shadow.
 - A frame with three dogs in view, each beside the same street without them, medians on a loaded machine: 2.1 ms more for 1.6 on main without drawing to a screen, 4.8 for 3.9 with it; 82 draw calls for 66.
 - All atlas pages together, beside main with what fills a sidewalk (#2776) in both: 84.3 MB in memory for 83.2, 14.5 MB as files for 13.4.
