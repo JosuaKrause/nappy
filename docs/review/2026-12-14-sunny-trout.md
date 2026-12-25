@@ -7,6 +7,6 @@ Nothing you have approved is asked again. New since your yes is:
 
 - **The marks of the wheels, a hubcap and a bumper on the road**, and water under the cars. Does anything of it look out of place?
 
-![She walks past, on a street running up](../evidence/sunny-trout-the-crash-in-the-game-2026-12-24/past-the-crash-street-up.webp)
+![She walks past, on a street running up](../evidence/sunny-trout-the-crash-in-the-game-2026-12-24/past-the-crash-street-up.clip.webp)
 
-![She walks past, on a street running across](../evidence/sunny-trout-the-crash-in-the-game-2026-12-24/past-the-crash-street-across.webp)
+![She walks past, on a street running across](../evidence/sunny-trout-the-crash-in-the-game-2026-12-24/past-the-crash-street-across.clip.webp)

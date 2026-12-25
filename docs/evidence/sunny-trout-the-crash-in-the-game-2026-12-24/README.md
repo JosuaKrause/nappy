@@ -9,8 +9,8 @@ inbox #2343 in amber-lemur, and "the car crash single pedestrian lane on each si
 
 | Clip | What it shows |
 |---|---|
-| `past-the-crash-street-up.webp`, `past-the-crash-street-across.webp` | She walks past on a sidewalk, by day |
-| `past-the-crash-street-up-dusk.webp` | The same at the end of the day's light |
+| `past-the-crash-street-up.clip.webp`, `past-the-crash-street-across.clip.webp` | She walks past on a sidewalk, by day |
+| `past-the-crash-street-up-dusk.clip.webp` | The same at the end of the day's light |
 
 Each picture shows for 50 ms, at twice the size of the game's pixels. The clips run at the game's own pace: she walks 124.2 px a second in
 them, measured from her places in the clip, and in the game (`Tuning.WALK_SPEED`).
@@ -18,7 +18,7 @@ them, measured from her places in the clip, and in the game (`Tuning.WALK_SPEED`
 | Comparison | What to compare |
 |---|---|
 | `arms.png` | The sleeves of the two who look on, before in the upper row and now in the lower, with those of the drivers and of a walker of the crowd at the right. Seven times the game's pixels. |
-| `steam.webp` | How fast a puff rises: at the left the clip the player called too slow, at the right the crash now, both at the game's speed. |
+| `steam.clip.webp` | How fast a puff rises: at the left the clip the player called too slow, at the right the crash now, both at the game's speed. |
 
 ## The models
 
@@ -27,7 +27,7 @@ them, measured from her places in the clip, and in the game (`Tuning.WALK_SPEED`
 - `people.py`, `scene.py`: the two drivers, their argument and the two who look on, from pull request #2342 (`refs/pull/2342/head`,
   e1f63166199796c7e1ffd30a2b0dc895f1b7af64), which drew them first and shows them at that size. The arms of the two who look on are held clear of the
   coat here (`arms.png`: before and now, beside the drivers and a walker of the crowd), and so is the blue driver's hand on his chest.
-- `compare.py`: makes `arms.png` and `steam.webp`, the steam of #2342's clip beside the steam now, both at the game's speed. Where the two who look on stand in the
+- `compare.py`: makes `arms.png` and `steam.clip.webp`, the steam of #2342's clip beside the steam now, both at the game's speed. Where the two who look on stand in the
   game is `CarCrash`'s.
 - `render.py`, `pieces.py`: the pictures of the cars, the road, the steam and the long shadow. Both scripts come from pull request #2765
   (fc2b21fa1), which holds the works fence and the crane.
@@ -48,8 +48,9 @@ The page is 517 by 584 pixels, 1.2 MB in memory: 54 pictures of the cars, the ro
 The clips, made on this branch, from the root of the repository, `DIR` a folder outside it:
 
 ```bash
-SHOTS=DIR CLIP=66 DAY=6 WAY=up SIDE=high AT=5 godot --path . --resolution 1280x720 --fixed-fps 60 \
+SHOTS=DIR CLIP=66 DAY=6 WAY=up SIDE=high AT=6 godot --path . --resolution 1280x720 --fixed-fps 60 \
     res://tests/tests.tscn -- probes/sunny_trout_past_the_crash.gd   # WAY=across SIDE=low AT=1, and DAYLIGHT=0.05 for dusk
 ```
 
-The first 56 pictures of each are the clip.
+The first 56 pictures of each are the clip, cropped to the crash and her way past it, at commit b1454ed38f58d23e2298337f52523676741d4591
+(`refs/pull/2797/head`), city 4242.

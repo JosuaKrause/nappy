@@ -4,7 +4,7 @@ on, and the steam.
     uv run python compare.py --before DIR --clip FILE
 
 `DIR` holds the people as they were (`people.py` of refs/pull/2342/head, `--at real`), `FILE` is `real-arguing-north-south.webp` of
-the same pull request, the clip the player saw. Everything else is read from `art/illustrated/`. Writes `arms.png` and `steam.webp`
+the same pull request, the clip the player saw. Everything else is read from `art/illustrated/`. Writes `arms.png` and `steam.clip.webp`
 beside this file.
 """
 
@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--clip", type=Path, required=True, help="the clip the player saw")
     given = parser.parse_args()
     arms(given.before, HERE / "arms.png")
-    steam(given.clip, HERE / "steam.webp")
+    steam(given.clip, HERE / "steam.clip.webp")
 
 
 main()
