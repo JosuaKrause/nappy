@@ -555,6 +555,7 @@ func _make_an_agent(kind: CrowdAgent.Kind) -> CrowdAgent:
 	agent.use_atlas(_atlas)
 	agent.mood().hear_in(_sources)
 	agent.use_entry_hold(_entry_hold)
+	agent.use_plans(_uses_plans)
 	agent.use_overhangs(_world.overhangs())
 	return agent
 

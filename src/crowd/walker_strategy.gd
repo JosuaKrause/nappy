@@ -137,6 +137,10 @@ const NO_DOOR := Vector3i(-9999, -9999, -9999)
 var _refused_hut: WalkerDoorHold = null
 var _refused_door_key := NO_DOOR
 
+## For how many ticks one who stands lays a plan before he takes a whole step again: of no weight, since what sets him going
+## ends the plan.
+const STANDS_BY_A_PLAN_FOR := 90
+
 ## The answer of `_precinct_way_is_shut_cached()` and what it was asked for; dropped when a new
 ## look-ahead scan starts, since the bodies on the map can change under a walker that stands still.
 var _way_shut_known := false
@@ -256,6 +260,22 @@ func begin_frame(delta: float) -> bool:
 	if _lane.has_left_the_field():
 		_lane.be_recycled()
 	return true
+
+## **He goes on, or stands, until the edge of his tile or of the corridor or block he is in**, where he looks ahead and may turn.
+## His curb goes on being asked on every tick (`begin_frame()`), and his pace with it. None is laid while he makes way for
+## somebody or hurries, while he steers to his line, or while a checkpoint's hut is on his mind.
+##
+## Overrides LaneStrategy.lay_a_plan.
+func lay_a_plan(plan: LanePlan, delta: float) -> void:
+	if _detour_left > 0.0 or _yield_left > 0.0 or _door_state != DoorState.WALKING or _door_hold != null \
+			or _refused_hut != null or _lane.door_ahead() != null or _lane.corridor_crossed() != _lane.junction_index() \
+			or _mover.steering_added_to(Vector2.ZERO) != Vector2.ZERO:
+		return
+	var pace := paced(_mover.speed())
+	if pace < 0.0 or not _map.course_keepers().walker_keepers_near(_mover.position).is_empty():
+		return
+	var covered := pace * delta
+	plan.lay(covered, STANDS_BY_A_PLAN_FOR if covered == 0.0 else _lane.ticks_on_this_ground(covered))
 
 ## The two factors are asked only when they can be anything but one, since every walker's frame and
 ## every reading of its velocity pays for this: a walker not yielding and not at a door walks at

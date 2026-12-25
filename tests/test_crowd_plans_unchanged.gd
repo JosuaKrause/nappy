@@ -368,16 +368,11 @@ class WhatHappened extends RefCounted:
 				_left_resting.erase(i)
 				continue
 			unseen += 1
-			if _is_on_a_plan(agent):
-				on_a_plan += 1
+			on_a_plan += int(agent.is_on_a_plan())
 			_note_the_curb(i, agent)
 			_note_the_figures(i, agent, tick, figures)
 			_note_the_body(agent, body, it_stands)
 		trace.append(kept)
-
-	## Nobody is: a walker holds no plan to ask him for.
-	func _is_on_a_plan(_agent: CrowdAgent) -> bool:
-		return false
 
 	## The box has left him and he stands before a road where he stood: he rested on this tick, or he would be gone.
 	func _note_the_curb(index: int, agent: CrowdAgent) -> void:

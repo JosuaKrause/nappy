@@ -197,6 +197,11 @@ func is_in_a_pocket() -> bool:
 func begin_frame(_delta: float) -> bool:
 	return false
 
+## Lays `plan` for as many ticks from the next one on as nothing this kind asks on a tick can get another answer, or leaves it
+## as it is, which is ended (`LaneMover.step()`). `delta` is the length of a tick.
+func lay_a_plan(_plan: LanePlan, _delta: float) -> void:
+	pass
+
 ## The speed the lane step advances at this frame, from the speed the agent travels at.
 func paced(speed: float) -> float:
 	return speed

@@ -225,6 +225,11 @@ var _detour := 0.0
 ## Seconds this agent has left of the stride it owes its last about-face. See `_turn_round()`.
 var _turn_back_hold := 0.0
 
+## For how many ticks nothing has to be decided for it, and whether it lays such plans at all (`Crowd.use_plans()`).
+## See `step()`.
+var _plan := LanePlan.new()
+var _uses_plans := true
+
 ## **What a lane strategy and the crowd may ask of a lane mover, and tell it.** The mover's lane state
 ## (its axis, corridor, lane, direction, speed, turn and the rest) is its own; this is the narrow view
 ## it builds over it (`LaneMover.lane()`) and hands each strategy. The strategies, which are the
@@ -315,6 +320,22 @@ class Lane:
 		if along < _of._crossed_from or along >= _of._crossed_to:
 			_of._cross_at(along)
 		return _of._crossed
+
+	## How many ticks of `covered` px along its lane, more than none, leave it in the tile its look-ahead was worked out in and
+	## in the corridor or the block it is in, one fewer than there is room for: so many nothing on its way has it decide
+	## anything. None for one who has not looked ahead from where it stands.
+	func ticks_on_this_ground(covered: float) -> int:
+		if not _of._tile_ground.has_point(_of.position) or _of._scan_at != _of._tile \
+				or _of._scan_vertical != _of._vertical or _of._scan_direction != _of._direction:
+			return 0
+		var along := position_along()
+		var ground := _of._tile_ground
+		var room := 0.0
+		if _of._direction > 0.0:
+			room = minf(ground.end.y if _of._vertical else ground.end.x, _of._crossed_to) - along
+		else:
+			room = along - maxf(ground.position.y if _of._vertical else ground.position.x, _of._crossed_from)
+		return maxi(0, floori(room / covered) - 1)
 
 	func kind() -> Kind:
 		return _of._kind
@@ -468,19 +489,20 @@ class Lane:
 
 	## It walks across its lane to `target`, kept within `band`.
 	func detour_to_within(target: float, band: Vector2) -> void:
-		_of._detour = clampf(target, band.x, band.y) - _of._lane_centre
+		_of._keep_off_its_line(clampf(target, band.x, band.y) - _of._lane_centre)
 
 	## It keeps `by` px off its lane's centre line, less than nothing toward the low side of its street.
 	func keep_off_its_line(by: float) -> void:
-		_of._detour = by
+		_of._keep_off_its_line(by)
 
 	## It walks straight again.
 	func end_the_detour() -> void:
-		_of._detour = 0.0
+		_of._keep_off_its_line(0.0)
 
 	## What it looked at ahead is stale, so the next look-ahead scans afresh.
 	func look_ahead_afresh() -> void:
 		_of._scan_at = Vector2i(-9999, -9999)
+		_of.end_the_plan()
 
 	## A hut stands `along` its line ahead of it.
 	func see_a_door_ahead(hut: WalkerDoorHold, along: float) -> void:
@@ -588,6 +610,10 @@ func use_crowd_parts(day_traffic: TrafficIndex, day_pockets: CrowdPockets, scree
 	_view = screen
 	frame_timing = charge_to
 	_hand_the_strategy_its_parts()
+
+## Says whether it goes on by plans while nobody sees it (`step()`). It walks and drives the same either way.
+func use_plans(now: bool) -> void:
+	_uses_plans = now
 
 ## Hands the mover the crowd's hold on new cars, which a recycle asks of it.
 func use_entry_hold(hold: CarEntryHold) -> void:
@@ -984,6 +1010,12 @@ var frame_timing: CrowdTiming = null
 ## car's give-way, turn wait and bob, the excitement's jolt) ends on a tick (minty-dolphin #866).
 ## The node is drawn interpolated between two ticks (see `_ready()`). A rig steps the whole crowd
 ## with `Crowd.step()`; a suite may step one agent by hand.
+##
+## **Somebody nobody sees goes on by a plan** (`LanePlan`), laid at the end of a whole step by its kind
+## (`LaneStrategy.lay_a_plan()`): for as many ticks as every question below can only get the answer it got, nothing is left of
+## a tick but the kind's own start of it, the step, the field's edge and the picture's end (`_go_on_by_the_plan()`). Whatever
+## could change an answer ends the plan (`end_the_plan()`), and the tick it ends on is whole from there on. So it stands
+## where it would without plans on every tick, which `tests/test_crowd_plans_unchanged.gd` holds.
 func step(delta: float) -> void:
 	# The stride an about-face owes its new heading, run down here rather than where it is spent, so
 	# that a body held at a gate or stopped behind a queue works it off too. See `_turn_round()`.
@@ -1004,13 +1036,47 @@ func step(delta: float) -> void:
 	# game one always does (about 44 stand on every tick of day 1), so the gate saves nothing there;
 	# it saves each agent's call into its strategy in a world with no figure at all, as in the crowd
 	# probes and the rigs.
-	_propose_the_step(_strategy.paced(_speed) * delta, delta)
+	var covered := _strategy.paced(_speed) * delta
+	_propose_the_step(covered, delta)
+	if _plan.is_laid():
+		if _plan.is_for(covered) and _map.course_keepers().walker_keepers_near(position).is_empty():
+			_go_on_by_the_plan(delta)
+			return
+		end_the_plan()
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
 	_take_the_step()
 	_look_ahead()
 	_meet_what_is_ahead(delta)
 	end_the_frame(delta)
+	_lay_a_plan(delta)
+
+## The rest of a tick gone by the plan, once its step is proposed.
+func _go_on_by_the_plan(delta: float) -> void:
+	var stood_at := position
+	position = _move.commit()
+	advance_the_picture(position - stood_at)
+	_plan.pass_a_tick()
+	if not _field.is_well_inside(position) and _has_left_the_field():
+		_recycle()
+	end_the_frame(delta)
+
+## Has its kind lay a plan where nobody sees it and it holds itself back for nothing: no about-face's stride, no body it is
+## held at, nothing ahead that it acts on, and no stretch, whose ends are asked about on every tick.
+func _lay_a_plan(delta: float) -> void:
+	if not _uses_plans or not is_unseen() or _turn_back_hold > 0.0 or _held_by_a_body or _blocked_in <= _acts_within \
+			or _field.has_stretch():
+		return
+	_strategy.lay_a_plan(_plan, delta)
+
+## **It takes its whole step on the next tick**: the one way a plan ends before its time, for everything that could have it
+## decide something. Safe at any time, twice, and with no plan laid.
+func end_the_plan() -> void:
+	_plan.end()
+
+## Whether its next tick is gone by a plan.
+func is_on_a_plan() -> bool:
+	return _plan.is_laid()
 
 ## **The step proposed, checked against the ground and taken**, with what follows from where it has come to.
 func _take_the_step() -> void:
@@ -1314,6 +1380,14 @@ func _furthest_back_towards(target: float) -> float:
 ## a car does not get out of anybody's way, since the carriageway is hers to stay off.
 func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 	_strategy.step_aside(away, distance, seconds)
+
+## Keeps it `by` px off its lane's line from here on. The same line asked for again, as a curb does on every tick, is
+## nothing that happened.
+func _keep_off_its_line(by: float) -> void:
+	if by == _detour:
+		return
+	_detour = by
+	end_the_plan()
 
 ## Drops any sidestep. A detour is a distance across *this* corridor, so it means nothing once the
 ## agent has changed corridor, changed lane, or swapped its axes at a junction.
@@ -1976,6 +2050,10 @@ func _dress() -> void:
 ## someone else to look at. It draws nothing from `_rng`.
 func _come_in_anew() -> void:
 	pass
+
+## Whether nobody saw it at the end of its last tick, so that it may go on by a plan. Not for a mover with no picture.
+func is_unseen() -> bool:
+	return false
 
 ## Ends every frame that is not skipped, once: the crowd member runs its clocks down by `delta` and
 ## redraws what changed in its picture, answering whether it asked for a redraw. A hook rather than
