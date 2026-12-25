@@ -11,14 +11,15 @@ import math
 import random
 
 import numpy as np
-from flow import WATER, WET, Flood
+from flow import LOOP, METER, WATER, WET, Flood
 from pieces import S, blend, cone, flat, rock
 
 ASPHALT, ASPHALT_LIGHT, ASPHALT_EDGE = "55504f", "615b59", "2d2827"
 SLAB, SLAB_LIGHT, SLAB_DARK, SLAB_EDGE = "ab947a", "bba58a", "9a856c", "75634f"
 CURB, DASH = "c0ab8f", "d6a548"
 PAVING, PAVING_LIGHT, PAVING_DARK, PAVING_EDGE, JOINT = "ae9274", "b89b7b", "a08467", "76604b", "8a7057"  # a pedestrian street's
-LOOP_PICTURES = 24
+LOOP_PICTURES = 48
+GRAVITY = 9.81 * METER  # units a second, each second
 
 
 class Street:
@@ -315,38 +316,81 @@ def ground_b(scene, street):
 SPRAY = ("e6e0d1", "d3cab6", "bcb098", "f1ede2")
 
 
-def spray(scene, street, t):
+def flight(top):
+    """How long what is thrown `top` units up is in the air, in seconds."""
+    return 2.0 * math.sqrt(2.0 * top / GRAVITY)
+
+
+def spray(scene, street, flood, t):
     """The jets: ropes of water thrown up, each on its own way through the air, long and thick as it leaves the seam and torn to drops as it
-    comes down. A flight lasts one loop or two."""
-    chance = random.Random(77)
+    comes down. Each is in the air as long as its height takes and leaves the seam once in a loop; a part of them splash where they land."""
+    chance, landing = random.Random(77), random.Random(41)
     scene.thing(0, 0)
-    for v0, high, strong, lean_u, lean_v in jets_b(street):
-        for n in range(int(170 * strong)):
+    for jet, (v0, high, strong, lean_u, lean_v) in enumerate(jets_b(street)):
+        n, flown = 0, 0.0
+        while flown < 170 * strong * (1.7 if high > 60 else 1.0) * LOOP:  # so many are in the air at once
             core = n % 2 == 0
-            loops = 1 if high < 60 or chance.random() < 0.3 else 2
+            n += 1
             born = chance.random()
             top = high * (chance.uniform(0.7, 1.05) if core else chance.uniform(0.3, 0.85))
-            # The main pushes unevenly: what leaves the seam at one moment of the loop flies higher than what leaves at another.
-            top *= 1.0 + 0.24 * math.sin(math.tau * born + v0) + 0.12 * math.sin(2 * math.tau * born + 2.3 * v0)
+            # The main pushes unevenly, in slow waves that reach each jet at a time of its own.
+            top *= 1.0 + 0.20 * math.sin(math.tau * (born + 0.38 * jet)) + 0.08 * math.sin(2 * math.tau * (born + 0.23 * jet))
+            lasts = flight(top)
+            assert lasts < LOOP, "a flight closes in one loop, and what is left of it is the pause before the next"
+            flown += lasts
             wide = 6.0 if core else 15.0
             out = (lean_u * 2.4 + chance.gauss(0, 1) * wide, lean_v * 2.4 + chance.gauss(0, 1) * wide)
             foot = (seam(street, v0) + chance.uniform(-2.5, 2.5), v0 + chance.uniform(-6, 6) * strong)
             color, thick = chance.choices(SPRAY, (5, 4, 2, 3))[0], chance.uniform(0.8, 1.25) * (0.75 + 0.35 * strong)
-            for k in range(loops):
-                age = (((t + born) % 1.0) + k) / loops
-                long = 0.10 * (1 - age) + 0.012
-                path = []
-                for m in range(6):
-                    at = min(max(age - long * m / 5, 0.0), 1.0)
-                    across = foot[1] + out[1] * at * 1.6
-                    if street.runs == "up":  # beside a street running up, the houses' roofs lie level with it on the picture
-                        across = min(max(across, 3 - street.wall), street.wall - 3)
-                    x, y = street.at(foot[0] + out[0] * at * 1.6, across)
-                    path.append((x, y, 1.0 + top * 4 * at * (1 - at)))
-                if math.dist(path[0], path[-1]) < 0.6:
-                    continue
-                r = thick * (2.3 - 1.75 * min(age * 1.5, 1.0))
-                scene.tube(path, [r * 0.55, r, r * 0.95, r * 0.75, r * 0.5, r * 0.15], color, 6)
+
+            def way(at, foot=foot, out=out, top=top):
+                across = foot[1] + out[1] * at * 1.6
+                if street.runs == "up":  # beside a street running up, the houses' roofs lie level with it on the picture
+                    across = min(max(across, 3 - street.wall), street.wall - 3)
+                return (foot[0] + out[0] * at * 1.6, across, 1.0 + top * 4 * at * (1 - at))
+
+            splashes = landing.random() < 0.35
+            age = ((t - born) % 1.0) * LOOP / lasts
+            if age > 1.0:
+                if splashes:
+                    splash(scene, street, flood, way(1.0), (age - 1.0) * lasts, t, random.Random(f"{jet} {n}"))
+                continue
+            long = 0.10 * (1 - age) + 0.012
+            path = []
+            for m in range(6):
+                u, v, z = way(max(age - long * m / 5, 0.0))
+                path.append((*street.at(u, v), z))
+            if math.dist(path[0], path[-1]) < 0.6:
+                continue
+            r = thick * (2.3 - 1.75 * min(age * 1.5, 1.0))
+            scene.tube(path, [r * 0.55, r, r * 0.95, r * 0.75, r * 0.5, r * 0.15], color, 6)
+
+
+def splash(scene, street, flood, at, since, t, chance):
+    """What a drop throws up where it came down on water `since` seconds ago: a few small ones, and a ring that widens."""
+    u, v, _z = at
+    if since > 0.6 or float(flood.reach(np.array(u), np.array(v))) < 2.0:
+        return
+    # The stream takes it along.
+    on_u, on_v = (float(p) * since for p in flood.pace(np.array(u), np.array(v)))
+    u, v = u + on_u, v + on_v
+    level = float(flood.swell(np.array(u), np.array(v), t))
+    color = chance.choice(SPRAY[:2])
+    for _ in range(3):
+        top, a, fast = chance.uniform(3.0, 8.0), chance.uniform(0, math.tau), chance.uniform(6.0, 18.0)
+        lasts = flight(top)
+        if since < lasts:
+            path = []
+            for back in (0.0, 0.035):
+                s = max(since - back, 0.0)
+                x, y = street.at(u + math.cos(a) * fast * s, v + math.sin(a) * fast * s)
+                path.append((x, y, level + top * 4 * s / lasts * (1 - s / lasts)))
+            if math.dist(*path) > 0.2:
+                scene.tube(path, [0.75, 0.45], color, 5)
+    if since < 0.3 and chance.random() < 0.5:
+        r, thin = 1.2 + 7.0 * since, 0.4 * (1.0 - since / 0.4)
+        ring = [(u + r * math.cos(k * math.tau / 10), v + r * math.sin(k * math.tau / 10)) for k in range(11)]
+        scene.tube([(*street.at(a, b), level + 0.3) for a, b in ring], [thin] * 11, SPRAY[2], 4)
 
 
 def bursting(scene, street, t):
@@ -356,7 +400,7 @@ def bursting(scene, street, t):
     gravel(scene, street, flood, 160, 9)
     cones(scene, street, cone_spots(street, flood))
     water(scene, street, flood, t)
-    spray(scene, street, t)
+    spray(scene, street, flood, t)
     return flood
 
 

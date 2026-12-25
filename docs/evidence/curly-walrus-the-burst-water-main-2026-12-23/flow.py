@@ -3,11 +3,16 @@
 `u` runs along the street and `v` across it, in the model's units of 4 cm. Everything that moves comes back to where it began after
 one `LOOP` seconds, so the pictures of one loop follow each other without a seam: a pattern is carried along by the water for one loop
 while it fades in and out, three of them a third of a loop apart.
+
+How fast it runs is what water a hand deep does on a street. One that falls by a hundredth lets it run at 1.4 meters a second (Manning, for
+asphalt), and a wave on it moves at 1.0. So the stream runs at about 1.5, the deeper gutter at up to 1.8, what backs up at the other end at
+0.3, and the film at the water's edge at about 0.5.
 """
 
 import numpy as np
 
-LOOP = 1.2  # seconds
+LOOP = 2.4  # seconds
+METER = 25.0  # units
 WATER, WET = "0000fe", "0000fd"  # stand for the water and for the wet foot of a wall in the model; `paint` gives them their colors
 TONES = {
     "deep": "5d5242", "deep dark": "4c4338", "deep light": "70644f", "sheen": "7b7664",
@@ -67,18 +72,19 @@ class Flood:
         return far * (1 + 0.16 * noise(v / 41.0, side * 3.3, self.seed + 1) + 0.07 * noise(v / 13.0, u / 40.0, self.seed + 2)) - away
 
     def pace(self, u, v):
-        """The way the water runs there, in units a second."""
+        """The way the water runs there, in units a second, the same on every street, whichever way that one lies on the picture."""
         # The street falls toward the one end: most of the water runs off there, and the rest backs up a little way at the other.
-        pu, pv = (30.0 + 34.0 * np.tanh((u - self.middle(v) + 14.0) / 26.0)) * self.long, 0.0
+        pu, pv = METER * (0.45 + 0.65 * np.tanh((u - self.middle(v) + 14.0) / 26.0)), 0.0
         for wu, wv, strong, wide in self.wells:
             du, dv = u - wu, v - wv
-            out = strong * wide * 1.6 / (du * du + dv * dv + wide * wide * 0.6)
+            out = strong * wide * 0.14 / (du * du + dv * dv + wide * wide * 0.6)
             pu, pv = pu + du * out, pv + dv * out
         gutter = np.exp(-(((np.abs(v) - self.curb + 9.0) / 12.0) ** 2)) * (self.spread[2] > 0)
-        pu = pu * (1 + 0.8 * gutter)
-        pv = pv * (1 - 0.7 * gutter) + 9.0 * np.sign(v) * (np.abs(v) < self.curb - 10)
+        pu = pu * (1 + 0.4 * gutter)
+        pv = pv * (1 - 0.7 * gutter) + 0.25 * METER * np.sign(v) * (np.abs(v) < self.curb - 10)
         speed = np.hypot(pu, pv)
-        slow = np.minimum(1.0, 78.0 / np.maximum(speed, 1e-6))
+        # The ground holds a thin film back more than deep water.
+        slow = np.interp(self.reach(u, v), [0.0, 30.0], [0.4, 1.0]) * np.minimum(1.0, 1.8 * METER / np.maximum(speed, 1e-6))
         return pu * slow, pv * slow
 
     def carried(self, u, v, t, size, seed, pace=None):
