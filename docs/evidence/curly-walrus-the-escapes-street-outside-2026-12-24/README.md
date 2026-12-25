@@ -38,7 +38,8 @@ shown where a red one two floors high stands, whether or not the escape shuts th
   says that nobody walks through is the ring of broken slabs, the loose slope and the water, on the road and on both sidewalks to the houses.
 - **The bowl in one lane.** 2 m wide and half a meter deep, in two forms, the same on both kinds of street, so that a truck still passes in the other lane.
 - **The barricade.** What people of the street would have, thrown on a heap: 59 things on a street running up and 59 on one running
-  across, two and three deep and higher than she is. Below lie the heavy things that hold it: a car
+  across, two and three deep and higher than she is, but for one dip in each: to four fifths of her height beside the armchair
+  on the street running across, and to just under it on the one running up. Below lie the heavy things that hold it: a car
   pushed over onto its side (two on a street running across), wardrobes and dressers, refrigerators, sofas, a dumpster, a stove, washing
   machines. On and between them lie tables, doors, mattresses, pallets, bed ends and a bicycle, and in the gaps chairs, tires, crates,
   drawers, garbage cans, suitcases, carpets and boards. There is no sandbag, wire or concrete in it, since those are the army's and the
