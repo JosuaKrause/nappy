@@ -11,7 +11,8 @@ extends RefCounted
 ##
 ## **The movers that keep their course** (a "keeper", a name of this class's, each held as a
 ## `Keeper`) are the moves on the list that do not give way (`MoveProposal.gives_way()` false) and have a
-## body (a body radius above zero). Which of them a body gives way to depends on the body:
+## body (a body radius above zero). **A vehicle at its real size is several of them, nose to tail**
+## (`MoveProposal.body_places()`): one circle round it all would reach over the whole sidewalk it drives beside. Which of them a body gives way to depends on the body:
 ##
 ## - **A walker gives way to a keeper under way**, one that moved within the last `UNDER_WAY_TICKS`
 ##   gatherings, whatever it is; **and to a standing one only if its move says a walker goes round
@@ -61,13 +62,17 @@ const NOTICE_REACH := Tuning.CROWD_YIELD_DISTANCE
 const _CELL := 2.0 * NOTICE_REACH
 
 var _moves: ProposedMoves
-## Every move this pass has seen that could be a keeper, by move, so its pose and stillness carry
-## from one gathering to the next; one that leaves the list is dropped at the next gathering.
+## Every move this pass has seen that could be a keeper, by move, as the keepers its body is made up of, so its pose and
+## stillness carry from one gathering to the next; one that leaves the list is dropped at the next gathering.
 var _seen := {}
 ## This tick's keepers a walker gives way to, in the order their moves joined the list.
 var _for_walkers: Array[Keeper] = []
 ## This tick's keepers a crowd car gives way to, in the order their moves joined the list.
 var _for_cars: Array[Keeper] = []
+## Those of `_for_cars` that have parked and stood still since the last gathering, in the same order:
+## what a car turns round behind. Every car asks for them on every tick it drives, and most ticks
+## there are none, so they are not looked for among the others each time.
+var _parked: Array[Keeper] = []
 ## The walkers' keepers by the cell of the grid they may be noticed from (`walker_keepers_near()`),
 ## each cell's list in the order the keepers joined: built by `gather()`, so a walker asks the one
 ## cell it stands in and never every keeper there is.
@@ -86,23 +91,27 @@ func _init(moves: ProposedMoves) -> void:
 func gather() -> void:
 	_for_walkers.clear()
 	_for_cars.clear()
+	_parked.clear()
 	_walker_cells.clear()
 	var still_here := {}
 	for move in _moves.keeping_their_course():
 		if move.body_radius() <= 0.0:
 			continue
-		var keeper: Keeper = _seen.get(move)
-		if keeper == null:
-			keeper = Keeper.new(move)
-			_seen[move] = keeper
-		keeper.look()
-		still_here[move] = keeper
-		if keeper.ticks_still <= UNDER_WAY_TICKS or keeper.stood_round:
-			_for_walkers.append(keeper)
-			_file_in_the_grid(keeper)
-		if keeper.ticks_still != NEVER_MOVED:
-			_car_bounds = _grown(_car_bounds, _for_cars.is_empty(), keeper.at)
-			_for_cars.append(keeper)
+		var parts: Array = _seen.get(move, [])
+		if parts.size() != move.body_places().size():
+			parts = range(move.body_places().size()).map(func(which: int) -> Keeper: return Keeper.new(move, which))
+		still_here[move] = parts
+		for keeper: Keeper in parts:
+			keeper.look()
+			if keeper.ticks_still <= UNDER_WAY_TICKS or keeper.stood_round:
+				_for_walkers.append(keeper)
+				_file_in_the_grid(keeper)
+			# A vehicle comes into the world standing, and may stand from its first tick on: no queue drives into it for that.
+			if keeper.ticks_still != NEVER_MOVED or parts.size() > 1:
+				_car_bounds = _grown(_car_bounds, _for_cars.is_empty(), keeper.at)
+				_for_cars.append(keeper)
+				if move.has_parked() and keeper.step == Vector2.ZERO:
+					_parked.append(keeper)
 	_seen = still_here
 
 ## Puts `keeper` on the list of every cell its notice square (`NOTICE_REACH` each way from its centre)
@@ -221,16 +230,15 @@ func overlaps_one_standing(move: MoveProposal) -> bool:
 ## at (`CarStrategy._give_way()`, `CarStrategy._distance_to_the_blockage()`).
 func edge_ahead(at: Vector2, forward: Vector2, half_width: float, widest: float, reach: float,
 		lead_ticks: float, parked_only := false) -> float:
-	if _for_cars.is_empty() or not _car_bounds.grow(reach + _WIDEST_REACH).has_point(at):
+	var among: Array[Keeper] = _parked if parked_only else _for_cars
+	if among.is_empty() or not _car_bounds.grow(reach + _WIDEST_REACH).has_point(at):
 		return INF
 	var side := Vector2(-forward.y, forward.x)
 	var nearest := INF
-	for keeper in _for_cars:
-		if parked_only and not (keeper.move.has_parked() and keeper.step == Vector2.ZERO):
-			continue
+	for keeper in among:
 		var offset := keeper.at - at
 		var along := offset.dot(forward)
-		if along <= 0.0 or along - keeper.radius > reach:
+		if along <= 0.0 or along - keeper.radius > reach or keeper.has_its_middle_behind(at, forward, half_width):
 			continue
 		var width := half_width + minf(keeper.radius, widest)
 		var lateral := offset.dot(side)
@@ -261,7 +269,7 @@ func room_ahead(at: Vector2, forward: Vector2, half: Vector2) -> float:
 	for keeper in _for_cars:
 		var offset := keeper.at - at
 		var along := offset.dot(forward)
-		if along <= 0.0:
+		if along <= 0.0 or keeper.has_its_middle_behind(at, forward, half.y):
 			continue
 		var lateral := absf(offset.dot(side))
 		if lateral >= half.y + minf(keeper.radius, half.y):
@@ -271,7 +279,7 @@ func room_ahead(at: Vector2, forward: Vector2, half: Vector2) -> float:
 				- beside * beside))))
 	return room
 
-## **One mover that keeps its course, as this pass sees it**: its move, the pose it stood at when
+## **One mover that keeps its course, or one part of it, as this pass sees it**: its move, the pose it stood at when
 ## last gathered, how far it moved since the gathering before, how many gatherings in a row it has
 ## stood still, and whether a walker goes round it while it stands.
 class Keeper extends RefCounted:
@@ -282,6 +290,14 @@ class Keeper extends RefCounted:
 	## How far it moved between the last two gatherings, one tick apart in the game: its heading and
 	## its speed per tick.
 	var step := Vector2.ZERO
+	## Whether it is the front part of a vehicle whose middle is behind `at`, on the line driven along `forward`, `half_width`
+	## to each side: a car a long vehicle came into the world on drives out before it, and that one waits for it to.
+	func has_its_middle_behind(from: Vector2, forward: Vector2, half_width: float) -> bool:
+		if move.body_places().size() < 2:
+			return false
+		var middle := at - move.body_places()[_which] - from
+		return middle.dot(forward) <= 0.0 and absf(middle.dot(forward.orthogonal())) < half_width
+
 	## How many gatherings in a row it has stood still, or `NEVER_MOVED` while it has not moved since
 	## this pass first saw it.
 	var ticks_still := NEVER_MOVED
@@ -290,17 +306,23 @@ class Keeper extends RefCounted:
 	## Whether a walker goes round it while it stands (`MoveProposal.is_walked_round()`): an
 	## object or a vehicle.
 	var stood_round := false
+	## Which of the places its body is made up of it is.
+	var _which: int
 
-	func _init(of: MoveProposal) -> void:
+	func _init(of: MoveProposal, which: int) -> void:
 		move = of
-		at = of.stands_at()
+		_which = which
+		at = _place()
+
+	func _place() -> Vector2:
+		return move.stands_at() + move.body_places()[_which]
 
 	## Reads its pose off its move: how far it went since the last look, and whether it stood.
 	func look() -> void:
 		radius = move.body_radius()
 		stood_round = move.is_walked_round()
-		step = move.stands_at() - at
-		at = move.stands_at()
+		step = _place() - at
+		at = _place()
 		if step.length() > PLACEMENT_STEP:
 			step = Vector2.ZERO
 		if step != Vector2.ZERO:

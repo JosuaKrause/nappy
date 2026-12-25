@@ -23,7 +23,7 @@ const MOUSE_B := "events/mouse_b"
 ## The man who walks his dog, his arm out to the leash.
 const DOG_WALKER := "illustrated/dog-walker/walk_south-east_8"
 ## The man who shouts, one arm up and his mouth open.
-const YELLER := "illustrated/shouter/walk_south-east_10"
+const YELLER := "illustrated/shouter/rant_south-east_5"
 const NEIGHBOR := "events/neighbor_front"
 const BUSKER := "events/busker"
 const POSTER_CREW := "events/poster_crew"
@@ -46,11 +46,6 @@ const GUNMAN := "events/gunman"
 ## convention, `docs/evidence/svg-vehicles-2026-09-10/facings.csv`. The four-way suffixed sets below
 ## it are each family's front, back and two diagonals, bound through `EventLook._draw_eight_view()`.
 ## Each family's unbound `_end.svg` stays on disk (see `docs/GRAPHICS.md`, the events table).
-const FIRE_ENGINE := "events/fire_engine"
-const FIRE_ENGINE_FRONT := "events/fire_engine_front"
-const FIRE_ENGINE_BACK := "events/fire_engine_back"
-const FIRE_ENGINE_FRONT_DIAGONAL := "events/fire_engine_front_diagonal"
-const FIRE_ENGINE_BACK_DIAGONAL := "events/fire_engine_back_diagonal"
 const UNMARKED_VAN := "events/unmarked_van"
 const UNMARKED_VAN_FRONT := "events/unmarked_van_front"
 const UNMARKED_VAN_BACK := "events/unmarked_van_back"
@@ -240,7 +235,7 @@ const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 ## The same of a guard who comes after her, who is taken to be as wide as his outstretched arm.
 const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 
-## The size the man who shouts is taken to be, and the man with the leaf blower, whose leaves are not counted.
+## The size the man who shouts is taken to be, and the man with the leaf blower.
 const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
 const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
 
@@ -269,7 +264,7 @@ static func arrives_as(look: EventDef.Look) -> Vector2:
 	return CHARGING_DOG_ARRIVES_AS if look == EventDef.Look.CHARGING_DOG else Vector2.ZERO
 
 ## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
-## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`), the dog ahead of the man who walks it
+## with the leaf blower, his machine and the air out of it (`LeafBlowerLook.box()`), the dog ahead of the man who walks it
 ## (`DogWalkerLook.box()`), and the leash a loose dog drags, `trails` px long (`LooseDogLook.box()`). Empty for every other look.
 static func drawn_round_its_feet(look: EventDef.Look, trails := 0.0) -> Rect2:
 	match look:
@@ -530,19 +525,12 @@ const SCHOOLCHILD_B_BY_VIEW_B := {
 }
 ## The vehicle-scale families below share the same five-view shape as every family above, but not
 ## all of them share its mirror convention: `docs/evidence/svg-vehicles-2026-09-10/README.md` — "the
-## existing delivery van, fire engine, unmarked van, riot van, army truck and moving van side
+## existing delivery van, unmarked van, riot van, army truck and moving van side
 ## pictures visibly place the cab at the left" — so their single `"side"` picture is authored facing
 ## **west**, backwards from every side picture above. `EventLook._draw_eight_view()`'s own
 ## `side_faces_west` parameter is the one bit that reads, per family, from `facings.csv`'s
 ## `mirror_x` column rather than being assumed; every front, back and diagonal view is unaffected;
 ## each is its own picture for its own compass point regardless of which way the side view faces.
-const FIRE_ENGINE_BY_VIEW := {
-	"front": FIRE_ENGINE_FRONT,
-	"back": FIRE_ENGINE_BACK,
-	"side": FIRE_ENGINE,
-	"front_diagonal": FIRE_ENGINE_FRONT_DIAGONAL,
-	"back_diagonal": FIRE_ENGINE_BACK_DIAGONAL,
-}
 const UNMARKED_VAN_BY_VIEW := {
 	"front": UNMARKED_VAN_FRONT,
 	"back": UNMARKED_VAN_BACK,
@@ -564,13 +552,6 @@ const ARMY_TRUCK_BY_VIEW := {
 ## `EventLook.current_bob()` so the lift `EventLook.draw()` gives the whole drawing reaches the
 ## body alone. The parked delivery and ice-cream vans never move, so their pictures keep their
 ## wheels and sit still.
-const FIRE_ENGINE_WHEELS_BY_VIEW := {
-	"front": "events/fire_engine_front_wheels",
-	"back": "events/fire_engine_back_wheels",
-	"side": "events/fire_engine_wheels",
-	"front_diagonal": "events/fire_engine_front_diagonal_wheels",
-	"back_diagonal": "events/fire_engine_back_diagonal_wheels",
-}
 const UNMARKED_VAN_WHEELS_BY_VIEW := {
 	"front": "events/unmarked_van_front_wheels",
 	"back": "events/unmarked_van_back_wheels",
@@ -586,7 +567,6 @@ const ARMY_TRUCK_WHEELS_BY_VIEW := {
 	"back_diagonal": "events/army_truck_back_diagonal_wheels",
 }
 const WHEELS_BY_LOOK := {
-	EventDef.Look.FIRE_ENGINE: FIRE_ENGINE_WHEELS_BY_VIEW,
 	EventDef.Look.UNMARKED_VAN: UNMARKED_VAN_WHEELS_BY_VIEW,
 	EventDef.Look.ARMY_TRUCK: ARMY_TRUCK_WHEELS_BY_VIEW,
 }
@@ -595,27 +575,9 @@ const WHEELS_BY_LOOK := {
 ## their inner edge. Every other wheels picture is drawn over its body, the order each tyre had
 ## when it was part of the one picture — so a vehicle at rest is the same pixels either way.
 const WHEELS_BEHIND_THE_BODY: Array[String] = [
-	"events/fire_engine_front_wheels", "events/fire_engine_back_wheels",
 	"events/unmarked_van_front_wheels", "events/unmarked_van_back_wheels",
 	"events/army_truck_front_wheels", "events/army_truck_back_wheels",
 ]
-
-## The fire engine's lamps (`VehicleLamps`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
-## seen in: the two on each front corner of the roof from everywhere, the two in the middle of its front
-## edge and the two over the headlights from in front, the pairs at its back from the side and from behind.
-## `fire_engine_lamp()` names its picture.
-const FIRE_ENGINE_LAMPS := {
-	&"1": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"2": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"3": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"4": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"m_left": ["front", "front_diagonal"],
-	&"m_right": ["front", "front_diagonal"],
-	&"front_left": ["front", "front_diagonal"],
-	&"front_right": ["front", "front_diagonal"],
-	&"rear_red": ["back", "side", "back_diagonal"],
-	&"rear_blue": ["back", "side", "back_diagonal"],
-}
 
 ## The pictures of the model `look` is drawn from while it drives, or null for a look that is drawn another way: the row
 ## of the vehicles' table for it (`VehicleKit.driving_as()`). Everything below that asks a table about a vehicle asks
@@ -623,15 +585,6 @@ const FIRE_ENGINE_LAMPS := {
 static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
 	var kit := VehicleKit.driving_as(look)
 	return ModelledVehicle.new(kit) if kit != null else null
-
-## The fire engine's `lamp` while it shines, laid over its picture of `view` on the same canvas, or empty
-## where that view does not show it.
-static func fire_engine_lamp(lamp: StringName, view: String) -> String:
-	var views: Array = FIRE_ENGINE_LAMPS[lamp]
-	if view not in views:
-		return ""
-	var picture: String = FIRE_ENGINE_BY_VIEW[view]
-	return picture + "_lamp_" + lamp
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
@@ -772,7 +725,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.YELLER: return YELLER
 		EventDef.Look.DOG_WALKER: return DOG_WALKER
 		EventDef.Look.BUSKER: return BUSKER
-		EventDef.Look.FIRE_ENGINE: return FIRE_ENGINE
 		EventDef.Look.BURNING_BUILDING: return FLAME
 		EventDef.Look.BURNT_SHELL: return RUBBLE
 		EventDef.Look.LOOSE_DOG: return LOOSE_DOG
@@ -957,11 +909,11 @@ const ATLAS_GROUP := &"events"
 ## van has its page on its own day alone (`ResistanceHappenings.pages_of()`).
 const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
-	&"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
+	&"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	BarrierKit.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_shadow",
+	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1048,11 +1000,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			pass
 		EventDef.Look.BUSKER:
 			_collect_views(sources, [BUSKER_BY_VIEW, BUSKER_BY_VIEW_B])
-		EventDef.Look.FIRE_ENGINE:
-			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
-			for lamp: StringName in FIRE_ENGINE_LAMPS:
-				for view: String in FIRE_ENGINE_LAMPS[lamp]:
-					_collect(sources, [fire_engine_lamp(lamp, view)])
 		EventDef.Look.BURNING_BUILDING:
 			# The flame of a fire that burns where it stands. What burns on a building's front is
 			# the front's own size and not a picture's on its feet, so `BuildingFire` lays it.
@@ -1065,7 +1012,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			# Drawn from a model (`modelled()`).
 			pass
 		EventDef.Look.LEAF_BLOWER:
-			# Drawn from a model, with what lies and flies ahead of him (`LeafBlowerLook`).
+			# Drawn from a model, with the air out of his tube (`LeafBlowerLook`).
 			pass
 		EventDef.Look.BIRDS:
 			_collect_views(sources, [PIGEON_BY_VIEW, PIGEON_DOWN_BY_VIEW])
@@ -1151,7 +1098,7 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## the art rather than of the geometry.** `is_mirrored()` mirrors exactly the three west sectors on
 ## the assumption every family's `"side"` picture is authored facing east, which holds for most —
 ## every person/animal/rider family bound before this one
-## — but not for `fire_engine`, `unmarked_van` and `army_truck`, whose side pictures
+## — but not for `unmarked_van` and `army_truck`, whose side pictures
 ## place the cab at the left (`docs/evidence/svg-vehicles-2026-09-10/README.md`). Passing `true`
 ## flips the mirror flag for the `"side"` view alone; every diagonal and front/back view already
 ## mirrors the same way regardless, since each is authored facing its own specific compass point
@@ -1170,25 +1117,13 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## and only the body rises and falls; the wheels go over the body or, for the pictures in
 ## `WHEELS_BEHIND_THE_BODY`, under it.
 ##
-## **`draw_shadow` is false only for a vehicle drawn over its own body**, the fire engine and the unmarked
+## **`draw_shadow` is false only for a vehicle drawn over its own body**, the unmarked
 ## van (`EventLook.body_anchor()`), whose shadow is that body and stays under the node: it is drawn there
 ## first, and `at`, where the picture stands in local space, is the body's southern edge. Every other
 ## caller's picture stands on the node's own origin, over the shadow drawn here.
 
-## How much empty canvas each of the fire engine's views leaves below its own drawn content, in px
-## (`art/events/fire_engine*.svg`): the side view's tyres end
-## a row above its canvas's bottom, the front and back views' wheels five rows above theirs and the
-## diagonals' four.
-const FIRE_ENGINE_CANVAS_BOTTOM_MARGIN := {
-	"front": 5.0,
-	"back": 5.0,
-	"side": 1.0,
-	"front_diagonal": 4.0,
-	"back_diagonal": 4.0,
-}
-
-## The same for the unmarked van's views (`art/events/unmarked_van*.svg`, tyres included): the side
-## view's tyres touch its canvas's bottom row, the front and back views' wheels end five rows above
+## How much empty canvas each of the unmarked van's views leaves below its own drawn content, in px
+## (`art/events/unmarked_van*.svg`, tyres included): the side view's tyres touch its canvas's bottom row, the front and back views' wheels end five rows above
 ## theirs and the diagonals' four.
 const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
 	"front": 5.0,
@@ -1199,15 +1134,13 @@ const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
 }
 
 ## How many empty rows each view of the car family `look` belongs to leaves below what it draws, by
-## view: a vehicle's rendered from a model (`ModelledVehicle.canvas_margins()`), the fire engine's or
-## the unmarked van's. None for any other look, whose pictures stand on their canvas's bottom row.
+## view: a vehicle's rendered from a model (`ModelledVehicle.canvas_margins()`), or the
+## unmarked van's. None for any other look, whose pictures stand on their canvas's bottom row.
 static func canvas_margins(look: EventDef.Look) -> Dictionary:
 	var modelled := modelled_vehicle(look)
 	if modelled != null:
 		return modelled.canvas_margins()
 	match look:
-		EventDef.Look.FIRE_ENGINE:
-			return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN
 		EventDef.Look.UNMARKED_VAN:
 			return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN
 		_:

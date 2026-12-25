@@ -25,7 +25,12 @@ would have to agree with the lane geometry to land on a lane, so it is the geome
 **An event car that turns a corner takes an arc of the same kind** (`WayOn`, through `CarTurn.into_an_arm()`),
 driven as a few straight pieces. **The arc is laid for the vehicle it is handed**, since the turn over the far lane waits until
 its tail is off the curb: a crowd car hands its own ground, an event's the size all of them turn at until each has its real
-one (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. It points along the piece it is on, so fewer pieces swing its nose
+one (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), so the two circles there differ, 51.75px of ground and 70. **One longer than a road is
+wide takes no such arc** (`LongTurn`, the fire engine): it goes on further, swings over the far lane and comes round with its back
+inside its front, on circles its back wheels roll and that a search found for the game's streets. They are found and not worked out, so a
+street of another width needs the search again (its script is named in the class). It faces from its back wheels to its middle
+(`TrailingBack`), never along the piece of its way it is on, and after a turn over the far lane it is straight only some way past
+the box, which is why its stop may lie further on than the fire (`RoadToAStop.round_the_next_crossing()`). It points along the piece it is on, so fewer pieces swing its nose
 further out than the arc does, over the far curb.
 
 **An arc may begin and end off its lanes' lines**, by what the car keeps over toward the middle for her at the curb

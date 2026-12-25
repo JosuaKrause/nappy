@@ -108,10 +108,13 @@ static func _note(trace: RunTrace, kind: String, text: String) -> void:
 ## here draws anything for it. The fenced ground itself was decided at the repaint and is already
 ## closed on the map, so every candidate below is judged with it closed.
 ##
+## **A street kept open for the fire's engine is never closed** (`fires`, `FireStreets.keeps_open()`): it is passed over
+## and the next of the day's candidates is closed in its place, so the day closes as many.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		rng: RandomNumberGenerator, tree: RouteTree, region_plan: RegionPlan = null,
-		trace: RunTrace = null) -> Array[RoadClosure]:
-	var chosen := _close_streets(rows, map, spec, rng, tree, region_plan, trace)
+		trace: RunTrace = null, fires: FireStreets = null) -> Array[RoadClosure]:
+	var chosen := _close_streets(rows, map, spec, rng, tree, region_plan, trace,
+			fires if fires else FireStreets.new())
 	var fenced := map.fenced_park_block()
 	if fenced.x >= 0:
 		for fence in ParkClosure.fence(map, fenced):
@@ -120,7 +123,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 
 static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		rng: RandomNumberGenerator, tree: RouteTree, region_plan: RegionPlan,
-		trace: RunTrace = null) -> Array[RoadClosure]:
+		trace: RunTrace, fires: FireStreets) -> Array[RoadClosure]:
 	var chosen: Array[RoadClosure] = []
 	var day := spec.day_number()
 	# Whatever this day does or does not close, it owns the answer to which pits are empty — so a
@@ -156,6 +159,8 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	for segment in _shuffled_candidates(map, home, areas, corridor, regions, rng):
 		if chosen.size() >= wanted:
 			break
+		if fires.keeps_open(segment.key()):
+			continue
 		today_closed[segment.key()] = true
 		if _invariant_holds(map, grid, areas, today_closed, places):
 			var kind := name_kind(kinds, reached, rng, tree_segments.has(segment.key()),

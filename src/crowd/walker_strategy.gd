@@ -312,7 +312,7 @@ func stride_length() -> float:
 ## Overrides LaneStrategy.choose_lane.
 func choose_lane(roll: float) -> void:
 	var vertical := roll < 0.5
-	var corridors := _field.placement_corridors(vertical)
+	var corridors := _field.corridor_range(vertical)
 	var corridor: int
 	if _field.weighs_walkers_uniformly():
 		corridor = _rng.randi_range(corridors.x, corridors.y)
@@ -710,12 +710,14 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 func give_way_on_the_step(delta: float) -> void:
 	var separation := _map.course_keepers()
 	var move := _move
-	var candidates := separation.walker_keepers_near(move.stands_at())
+	# Where its step was proposed from, which is where it still stands.
+	var at := _mover.position
+	var candidates := separation.walker_keepers_near(at)
 	if candidates.is_empty():
 		return
 	var near := false
 	for keeper: SeparationPass.Keeper in candidates:
-		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:
+		if keeper.at.distance_squared_to(at) > _FIGURE_NOTICE_SQUARED:
 			continue
 		near = true
 		make_way_for(keeper.at, keeper.step / delta)

@@ -35,6 +35,7 @@ var _spent_one_shots: Array[String] = []
 var _scars: Array[Dictionary] = []
 var _heat := 0
 var _doors := PackedVector2Array()
+var _fire_streets: FireStreets = null
 var _standing: Array[EventPlan] = []
 var _mast_sites: Array[MastSites.Site] = []
 var _trace: RunTrace = null
@@ -94,6 +95,10 @@ func use_the_doors(doors: PackedVector2Array) -> void:
 ## (`DayEvents.standing()`).
 func use_what_stands(standing: Array[EventPlan]) -> void:
 	_standing = standing
+
+## Hands the dawn the streets kept open for the fire's engine, which the day's rules keep every body off (`rules()`).
+func use_the_fire_streets(streets: FireStreets) -> void:
+	_fire_streets = streets
 
 ## Hands the dawn the run's mast sites (`mast_sites()`).
 func use_mast_sites(sites: Array[MastSites.Site]) -> void:
@@ -334,7 +339,7 @@ func rules() -> StreetInvalidation:
 			walk_ground = WalkGround.new(_map, events().standing(), _walk)
 		_rules = StreetInvalidation.new(_map, corridor(), _leave_alone(), _doors,
 				_builder if _spec.notices_one_at_a_time() else null, walk_ground,
-				not _spec.seals_off_the_main_road(), null, _route_line_ground())
+				not _spec.seals_off_the_main_road(), null, _route_line_ground(), _fire_streets)
 	return _rules
 
 ## **Holds the day's unit draw** (`UnitDraw`), which the dawn draw's phase prepares

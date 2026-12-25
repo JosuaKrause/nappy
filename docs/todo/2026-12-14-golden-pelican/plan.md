@@ -186,7 +186,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 | Delivery van and truck (`delivery_van`) | drawing; model as evidence | 85.9 by 50.2 | 85.9 by 32.3 | 50.2 by 55.2 |
 | Ice cream truck (`ice_cream_van`) | drawing; model #2318 | 85.1 by 49.4 | 85.1 by 31.8 | 49.4 by 54.7 |
 | Repair van (`repair_van`) | drawing; model #2316 | 70.9 by 42.0 the van alone (89.3 by 50.2 with the cones and barrier of its work site) | 70.9 by 27.0 (89.3 by 32.3) | 42.0 by 45.6 (50.2 by 57.4) |
-| Fire truck (`fire_truck`) | drawing; model as evidence | 111.3 by 53.2 | 111.3 by 34.2 | 53.2 by 71.6 |
+| Fire truck (`fire_truck`) | model | 185 by 56 | 185 by 36 | 56 by 119 |
 | Unmarked van (`abduction`) | drawing; model as evidence | 87.4 by 49.4 | 87.4 by 31.8 | 49.4 by 56.2 |
 | Army truck (`military_convoy`) | drawing; model #2326 | 106.4 by 49.4 | 106.4 by 31.8 | 49.4 by 68.4 |
 | Riot van (`night_raid`) | drawing; model on its branch | measured at its install | | |
@@ -203,7 +203,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
   game reads (`VehicleFootprint.of(look)`), so no row writes a vehicle's size by hand. A vehicle
   still drawn has its two numbers beside its drawing until its model is installed, and its drawing
   is shown at 1.9 from the pull request that gives it its real-size body.
-- **Wider than its lane while driving**: the fire truck by 2.2 across and 5.2 up, the unmarked van
+- **Wider than its lane while driving**: the fire truck by 4.2 across and 8 up, the unmarked van
   and the army truck by 1.4 up. Each reaches over the line and the curb by that much, which the
   reading recorded with the player's rule allows. Each strikes only on the road.
 - The entry velvet-magpie's comparison of outline against shape goes on for what is not a vehicle.
@@ -358,7 +358,7 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is in the game (`tools/decisions.sh merry-sparrow`). I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, each parked vehicle in the middle of its sidewalk on both kinds of street, and no sidewalk that looks open and is shut: each parked vehicle's picture reads as fully blocking, judged against the mock-ups, which the filer reads as #2422's and #2231's (section 2); every check and sentence that states the 27 px place moves to the middle with it, sandy-penguin's plan's "where it stands" included | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van, each installed here or after: #2316 and #2318 as they are, since they are made at the scale of the people, and the others as they are remade at that scale |
-| J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck (its flashing lamps too: brisk-toad's item "the vehicles of the events"), unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
+| J | **The event vehicles that drive, at real size.** The unmarked van and the army truck: footprint, strike and horn. The police car (`tools/decisions.sh golden-pelican-teal-alpaca`) and the fire truck (`tools/decisions.sh golden-pelican-crisp-dolphin`) have theirs | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 | K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
 
 After K: the noise pass (the player's), the camera (the entry leafy-moose, the camera moves

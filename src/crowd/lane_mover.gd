@@ -667,6 +667,35 @@ func _take_the_map(map: CityMap) -> void:
 	_lookahead_px = lookahead(_lattice)
 	_tile_ground = Rect2()
 
+## **Makes this mover a surveyor of the ground its kind may be put down on** (`LanePlaces`): it takes the map, the box
+## and its kind's own questions, is asked about lanes from then on (`may_be_put_down_on()`), and joins no crowd.
+func take_a_survey(agent_kind: Kind, map: CityMap, crowd_field: CrowdField) -> void:
+	_take_kind(agent_kind)
+	_take_the_shape()
+	_take_the_map(map)
+	_field = crowd_field
+	_hand_the_strategy_its_parts()
+
+## Whether one of its kind may be put down on the tile `along_tile` along `lane`: everything a placement asks of the
+## ground, which stands still, and nothing of what moves on it. The same for every px of the tile. It leaves this mover
+## standing there, so it is asked of a surveyor (`take_a_survey()`).
+func may_be_put_down_on(lane: LaneRun, along_tile: int) -> bool:
+	_face(lane.is_vertical())
+	_corridor = lane.corridor()
+	_lane = lane.offset()
+	_direction = lane.direction()
+	_set_along(_crossing_now.axis().middle_of(along_tile))
+	_lane_centre = _lane_centre_here()
+	_set_cross(_lane_centre)
+	return _stands_on_a_street() and not _strategy.is_in_a_pocket() and _strategy.can_go_on_from_here()
+
+## The first and the last px along a street that runs up the screen, or across it, where the whole picture of one of its
+## kind is on the map.
+func room_for_its_picture(vertical: bool) -> Vector2:
+	if vertical != _vertical:
+		_face(vertical)
+	return _room_for_its_picture()
+
 ## Constructs a pinned actor through the same initial lane eligibility as a rolled morning.
 ## The cross coordinate must already be the lane center; authoring never snaps a placement.
 func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value: int,
@@ -784,7 +813,7 @@ func _roll_a_place(axis_roll: float) -> void:
 	var placed := false
 	for _street in 4:
 		_choose_lane(axis_roll)
-		var bounds := _field.placement_bounds(_vertical, _direction * _cruise)
+		var bounds := _field.along_bounds(_vertical)
 		# **A held segment can swallow most of a corridor's visible stretch** — a region wall or a
 		# hard seal is kept off `held` by the tile, not by a fraction of it, so a field
 		# centred close to one narrows the open ground a random draw can land on far more than a
@@ -981,7 +1010,11 @@ func step(delta: float) -> void:
 	_propose_the_step(delta)
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
-	_keep_out_of_a_body(stood_on)
+	# A step that stays on the tile it started on is in no body it was not in already, so the check is
+	# asked only of one that leaves the held ground: few do, and it is every agent's every tick.
+	_held_by_a_body = false
+	if not _tile_ground.has_point(_move.steps_to()):
+		_keep_out_of_a_body(stood_on)
 	var stood_at := position
 	position = _move.commit()
 	_strategy.after_the_step(position - stood_at)
@@ -993,13 +1026,17 @@ func step(delta: float) -> void:
 		end_the_frame(delta)
 		return
 	# A closed tile within reach, or for a car a parked figure in its lane (inbox #909 in freckled-moose): the same
-	# turn round either way.
-	if _blocked_in <= _acts_within or _strategy.blocked_by_a_figure():
+	# turn round either way. Only a car is asked about figures, since a walker turns round at none
+	# (`LaneStrategy.blocked_by_a_figure()`) and there are several walkers to each car.
+	if _blocked_in <= _acts_within or (_kind == Kind.CAR and _strategy.blocked_by_a_figure()):
 		_strategy.divert(delta)
 	# A car with no road either way goes when nobody is looking, which is the rule a body a pocket
 	# has caught already follows. It is the same situation read off the lane instead of off the
-	# junction — see `LaneStrategy.nowhere_to_turn`.
-	if _has_left_the_field() or (_strategy.has_nowhere_to_turn() and _out_of_view()):
+	# junction — see `LaneStrategy.nowhere_to_turn`, which only a car's strategy ever sets.
+	# Almost everybody is well inside the field, and that one look says they have not left it
+	# (`CrowdField.is_well_inside()`), so the whole question is asked of the rest alone.
+	if (not _field.is_well_inside(position) and _has_left_the_field()) \
+			or (_kind == Kind.CAR and _strategy.has_nowhere_to_turn() and _out_of_view()):
 		_recycle()
 	end_the_frame(delta)
 
@@ -1028,7 +1065,8 @@ func _propose_the_step(delta: float) -> void:
 
 ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,
 ## when the step proposed (`_move.steps_to()`) would carry it in. `stood_on` is the tile it was
-## on before that step.
+## on before that step. Asked only of a step that leaves the held ground (`step()`), which is also
+## where `_held_by_a_body` is taken down.
 ##
 ## **A brake and a sidestep are both approaches, and an approach arrives late.** A car easing toward
 ## a blockage overshoots by whatever the last frame's speed bought it, and a walker crossing to the
@@ -1046,9 +1084,6 @@ func _propose_the_step(delta: float) -> void:
 ##
 ## Asked before anything holds another tile, so the ground held (`_tile_ground`) is still the ground of `stood_on`.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
-	_held_by_a_body = false
-	if _tile_ground.has_point(_move.steps_to()):
-		return
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())) or not _strategy.may_stand_on(stood_on):
 		return
 	_hold_inside_the_tile(false)
@@ -1491,8 +1526,8 @@ func turning_in() -> Vector2i:
 ## The axes a car holds a junction box on, as `box_held()` states them and `TrafficIndex` counts them:
 ## 1 for the north-south arm, 2 for the east-west one, both for a car in a turn. Bit 4 is not an axis:
 ## it says the car is standing in the box rather than only too close to stop short of it.
-const HOLDS_NORTH_SOUTH := 1
-const HOLDS_EAST_WEST := 2
+const HOLDS_NORTH_SOUTH := RoadShare.HELD_UP
+const HOLDS_EAST_WEST := RoadShare.HELD_ACROSS
 const STANDS_IN_THE_BOX := 4
 
 ## **The one answer to which junction box this car holds, and on which axes**, as
@@ -1552,9 +1587,11 @@ func has_the_box_it_turns_in() -> bool:
 ## edge it is *heading for*, and gets the depth of the entry band behind the edge it came in at.
 ## The obvious symmetric version — "outside the box" — makes the approach lane uninhabitable,
 ## because anything recycled just outside it qualifies again on the very next frame.
+##
+## **It answers no for everybody `CrowdField.is_well_inside()`**, which `step()` asks first, since that
+## one look settles nearly everybody on nearly every tick. The other callers, a walker held at a hut and
+## a recycle on a stretch, are few and ask only this.
 func _has_left_the_field() -> bool:
-	if _field.is_well_inside(position):
-		return false
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var at := _along()
@@ -1606,11 +1643,15 @@ func _entry_picture_clearance() -> float:
 ## morning roll lands anywhere in the field's box with no room question asked otherwise, and that
 ## box is already clamped flush to the true edge near one.
 func _within_the_map_with_room_for_its_picture() -> bool:
+	var room := _room_for_its_picture()
+	var at := _along()
+	return at >= room.x and at <= room.y
+
+func _room_for_its_picture() -> Vector2:
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var clearance := _entry_picture_clearance()
-	var at := _along()
-	return at >= clearance and at <= limit - clearance
+	return Vector2(clearance, limit - clearance)
 
 ## How far outside the box an agent may enter, in px.
 ##

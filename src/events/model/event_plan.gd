@@ -34,7 +34,6 @@ var _body_at := Vector2.INF
 ## where it stands now.
 var _shut_ground: ShutGround = null
 var _body_ground: ShutGround = null
-var _seen_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -52,11 +51,9 @@ var _mast_id := ""
 var _silenced := false
 
 ## **A plan that comes again** (`repeats()`): seconds from one of its instances coming to the
-## next, and seconds from one being done to the next coming (`EventDef.comes_again_every()`,
-## `repeat_after`, the row's unless a placement gives this plan its own, as each of the building's
-## vents has its own period). Streaming keeps the clock they set (`EventStreaming`).
+## next (`EventDef.comes_again_every()`, the row's unless a placement gives this plan its own, as each
+## of the building's vents has its own period). Streaming keeps the clock they set (`EventStreaming`).
 var _repeat_every := 0.0
-var _repeat_after := 0.0
 ## Seconds from the start of the walk to its first instance coming (`come_first_in()`), so plans that
 ## come again on clocks of their own start out of step. 0 for a plan whose instance may be in the
 ## world at once, which is every plan that does not repeat.
@@ -72,6 +69,9 @@ var _arrives_aged := 0.0
 ## Whether its row is set off by a place (`EventDef.is_set_off_by_a_place()`), read once: the streaming
 ## asks it of every plan of the walk each tick.
 var _set_off_by_a_place := false
+## The ground whose every crossing onto sends a fresh one (`come_whenever_she_steps_on()`), empty for a
+## plan set off by how near she comes to where it starts, or by no place at all.
+var _stepped_on := Rect2()
 ## Whether its row ends the day and does not pursue (`EventDef.ends_the_day()`, `EventDef.pursues()`),
 ## read once: the walk asks `keeps_its_field_clear()` of every plan it holds each time it sends a row
 ## ahead of her, and what is left of the question is the role, which a judge gives later.
@@ -85,14 +85,28 @@ func _init(definition: EventDef, at: Vector2,
 	_path = route
 	if definition:
 		_repeat_every = definition.comes_again_every()
-		_repeat_after = definition.comes_again_after()
 		_set_off_by_a_place = definition.is_set_off_by_a_place()
 		_lethal_and_standing = definition.ends_the_day() and not definition.pursues()
 
-## Whether this plan's instance comes again once it is done (`comes_again_every()`,
-## `comes_again_after()`).
+## Whether this plan's instance comes again once it is done (`comes_again_every()`, or on
+## her next step onto its ground, `comes_whenever_she_steps_on_it()`).
 func repeats() -> bool:
-	return _repeat_every > 0.0 or _repeat_after > 0.0
+	return _repeat_every > 0.0 or comes_whenever_she_steps_on_it()
+
+## **Makes a plan a place sets off come each time she steps onto `ground`** (world space), from its
+## start, rather than once she is near where it starts: the masked man, whom the door she takes to
+## the middle of his stairs sends down from the top of them. The ground may be anywhere on the map,
+## in another part of the building included.
+func come_whenever_she_steps_on(ground: Rect2) -> void:
+	_stepped_on = ground
+
+## Whether each step of hers onto a piece of ground sends a fresh one (`come_whenever_she_steps_on()`).
+func comes_whenever_she_steps_on_it() -> bool:
+	return _stepped_on.has_area()
+
+## Whether going from `was` to `now` is a step onto the ground that sends it: onto it from off it.
+func is_stepped_onto(was: Vector2, now: Vector2) -> bool:
+	return _stepped_on.has_point(now) and not _stepped_on.has_point(was)
 
 ## Where its live event stands while this plan is streamed in, nowhere otherwise: the handle it was
 ## told when its event entered the world (`enter_the_world()`). A plan is the day's intention and
@@ -329,8 +343,8 @@ func keeps_ground_clear_of_it() -> bool:
 ## clear of (`ParkCordon._clear_of_the_day()`).
 ##
 ## **The whole circle round its body, for one solid on a rectangle too** (`stands_on_its_ground()`): what is seen of a thing
-## goes on past the ground it covers (the cones and the thin water of a burst main, 24 px along the sidewalk), and the last
-## way out is no place to be exact about it.
+## goes on past the ground it covers (a parked vehicle's roof stands over its footprint, and its mirrors reach past it), and the
+## last way out is no place to be exact about it.
 func clearance(her_reach: float) -> float:
 	if not keeps_ground_clear_of_it():
 		return 0.0
@@ -413,7 +427,6 @@ func shut_ground() -> ShutGround:
 func _forget_its_ground() -> void:
 	_shut_ground = null
 	_body_ground = null
-	_seen_ground = null
 
 ## **The ground its body covers where it stands** (`BodyStance.ground_it_covers()`), in the pieces it is solid in:
 ## nothing for a plan with no place, for a row with no body and for one that walks.
@@ -425,15 +438,10 @@ func body_ground() -> ShutGround:
 				if stands_still() else ShutGround.nothing()
 	return _body_ground
 
-## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`) with the cones of what shuts a
-## whole street (`BodyStance.ground_it_is_seen_on()`), or for a row with no body the
+## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`), or for a row with no body the
 ## ground its shadow falls from (`ground_shape()`), as wide as its flock spreads where it is one. Nothing for a plan with
 ## no place, for one whose row walks or runs and for a row with no picture.
 func standing_ground() -> ShutGround:
-	if _def.body().loops_as() != &"" and is_placed():
-		if _seen_ground == null:
-			_seen_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_is_seen_on()
-		return _seen_ground
 	if _def.has_a_body() or not is_placed() or _def.moves() or ground_shape() == null:
 		return body_ground()
 	return ShutGround.disc(body_at(), ground_shape().reach() + _def.flock().spread())
@@ -522,9 +530,11 @@ func distance_from(at: Vector2) -> float:
 ## because streaming puts the question to every plan of the walk on every physics tick: it is the one
 ## question the loop puts to a plan (`EventStreaming.stream_around()`). Infinite for a plan a place
 ## sets off (`is_set_off_by_a_place()`), which her coming near it never streams in or out: it comes
-## when she reaches its place (`SetOffWatch`) and stays until it is done.
+## when she reaches its place (`SetOffWatch`) and stays until it is done. Infinite too for one that comes
+## where she stands (`comes_where_she_stands()`): it comes on its clock alone, and where the last one
+## came is no place of the next, which may be waiting for her to leave ground it stays off (`stay_off()`).
 func streaming_distance_from(at: Vector2) -> float:
-	if _spent or _position == Vector2.INF or _set_off_by_a_place:
+	if _spent or _position == Vector2.INF or _set_off_by_a_place or _at_her:
 		return INF
 	return _position.distance_to(at) if _path.size() < 2 else distance_from(at)
 
@@ -933,11 +943,6 @@ func come_again_every(seconds: float) -> void:
 func comes_again_every() -> float:
 	return _repeat_every
 
-## Seconds from one of its instances being done to the next coming (`EventDef.comes_again_after()`),
-## 0 for a plan that does not wait on its last instance.
-func comes_again_after() -> float:
-	return _repeat_after
-
 ## Makes its first instance come `seconds` from the start (`first_comes_in()`), so plans that come
 ## again on clocks of their own start out of step: the building's vents, its explosions.
 func come_first_in(seconds: float) -> void:
@@ -958,6 +963,28 @@ func come_where_she_stands() -> void:
 ## (`come_where_she_stands()`).
 func comes_where_she_stands() -> bool:
 	return _at_her
+
+## The ground none of its instances comes on while she is on it, and how long after she has left it a
+## first one that fell due there comes (`stay_off()`).
+var _stays_off := Rect2()
+var _comes_after_it := 0.0
+
+## Keeps it off `area` while she is on it (`stays_off()`). Its first instance, falling due there, waits
+## and comes `seconds` after she has left (`comes_after_it()`), so every walk has one; a later one is left
+## out. The next comes at its own time either way. The explosion outside, which leaves her alone on the
+## stairs the masked man chases her down.
+func stay_off(area: Rect2, seconds: float) -> void:
+	_stays_off = area
+	_comes_after_it = seconds
+
+## Whether it does not come with her standing at `at` (`stay_off()`).
+func stays_off(at: Vector2) -> bool:
+	return _stays_off.has_point(at)
+
+## Seconds after she has left the ground it stays off until a first instance that fell due there comes
+## (`stay_off()`).
+func comes_after_it() -> float:
+	return _comes_after_it
 
 ## Makes each of its instances arrive `seconds` into its life (`arrives_aged()`), its first
 ## included: the explosion outside, whose notice is already over when it comes.

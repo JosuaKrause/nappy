@@ -6,7 +6,7 @@ extends RefCounted
 ## and guarantees: a building with one way through it has no route-redundancy invariant to keep.
 ## See `docs/TODO.md`, "M112 — The escape scene, walkable" for the brief this lays out.
 ##
-## **Seven parts, one shared grid, joined only by doors.** Each part — three hallways, two
+## **Six parts, one shared grid, joined only by doors.** Each part — two hallways, two
 ## stairwells, the lobby, the basement — is laid out at its own `_ORIGIN`, `_SLOT_STRIDE` (64
 ## tiles) apart from its neighbours in the slot order below. `Stroller`'s `Camera2D` at zoom 2 sees
 ## 640×360, 20×11.25 tiles — so a 64-tile stride leaves at least 50 tiles of nothing between any
@@ -14,7 +14,7 @@ extends RefCounted
 ## makes "no part is in view from another" true by construction rather than by measurement.
 ## `tests/test_interior.gd` still checks it, by flood fill.
 ##
-## Three hallways share one layout: a 15-tile east-west hallway, two rows deep, with a stair door
+## Two hallways share one layout: a 15-tile east-west hallway, two rows deep, with a stair door
 ## at each end — opposite ends, not the two the sketch drew both at the right, a player decision
 ## (playtest 55: "that way having a fire on the stairs forces you to enter a floor hallway and walk
 ## to the other end"). **The top floor's right half is shut by a fallen ceiling** — see
@@ -29,18 +29,19 @@ extends RefCounted
 ## stair and the exit at the top.
 
 const _SLOT_STRIDE := 64
-const _HALLWAY_THIRD_ORIGIN := Vector2i(0 * _SLOT_STRIDE, 0)
+const _HALLWAY_SECOND_ORIGIN := Vector2i(0 * _SLOT_STRIDE, 0)
 const _STAIRWELL_LEFT_ORIGIN := Vector2i(1 * _SLOT_STRIDE, 0)
-const _STAIRWELL_RIGHT_ORIGIN := Vector2i(2 * _SLOT_STRIDE, 0)
-const _HALLWAY_SECOND_ORIGIN := Vector2i(3 * _SLOT_STRIDE, 0)
-const _HALLWAY_FIRST_ORIGIN := Vector2i(4 * _SLOT_STRIDE, 0)
-const _LOBBY_ORIGIN := Vector2i(5 * _SLOT_STRIDE, 0)
-const _BASEMENT_ORIGIN := Vector2i(6 * _SLOT_STRIDE, 0)
+const _HALLWAY_FIRST_ORIGIN := Vector2i(2 * _SLOT_STRIDE, 0)
+const _STAIRWELL_RIGHT_ORIGIN := Vector2i(3 * _SLOT_STRIDE, 0)
+const _LOBBY_ORIGIN := Vector2i(4 * _SLOT_STRIDE, 0)
+const _BASEMENT_ORIGIN := Vector2i(5 * _SLOT_STRIDE, 0)
 
-## The part each slot holds, in slot order — the same order as the `_ORIGIN`s above.
+## The part each slot holds, in slot order — the same order as the `_ORIGIN`s above, which is the order
+## she walks them in. **The right stairwell lies east of the hallway she comes to it from**, so the
+## screen-edge badge of the masked man, up as she steps through that hallway's right door, is on the
+## door's side of the screen.
 const _SLOT_PARTS: Array[String] = [
-	"hallway_third", "stairwell_left", "stairwell_right", "hallway_second", "hallway_first",
-	"lobby", "basement",
+	"hallway_second", "stairwell_left", "hallway_first", "stairwell_right", "lobby", "basement",
 ]
 
 ## Which part `tile` belongs to, or `""` for a tile in no slot. By slot rather than by looking the
@@ -55,14 +56,13 @@ static func part_at(tile: Vector2i) -> String:
 
 static func build() -> InteriorMapPlan:
 	var f := InteriorMapPlan.new()
-	_build_hallway(f, "hallway_third", _HALLWAY_THIRD_ORIGIN, true)
-	_build_hallway(f, "hallway_second", _HALLWAY_SECOND_ORIGIN, false)
+	_build_hallway(f, "hallway_second", _HALLWAY_SECOND_ORIGIN, true)
 	_build_hallway(f, "hallway_first", _HALLWAY_FIRST_ORIGIN, false)
 	_build_stairwell(f, "left", _STAIRWELL_LEFT_ORIGIN)
 	_build_stairwell(f, "right", _STAIRWELL_RIGHT_ORIGIN)
 	_build_lobby(f, _LOBBY_ORIGIN)
 	_build_basement(f, _BASEMENT_ORIGIN)
-	f.start_on(f.waypoint("hallway_third"))
+	f.start_on(f.waypoint("hallway_second"))
 	_mark_diagonal_clearances(f)
 	f.finish()
 	return f
@@ -100,14 +100,14 @@ const HALLWAY_LENGTH := 15
 const LIFT_COLUMN := HALLWAY_LENGTH / 2
 ## The north wall of a hallway is, from the west, window and wall lamp three times over, a window, the
 ## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan):
-## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps. The eight windows are the
-## eight of her building's front on each floor; the stair doors stand at the two ends of the south row,
+## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps, to the five windows her
+## building's front has on each floor; the stair doors stand at the two ends of the south row,
 ## under a window each. Column 8, which `TOP_FLOOR_RUBBLE` sits under, is a window.
 const WINDOW_COLUMNS: Array[int] = [0, 2, 4, 6, 8, 10, 12, 14]
 const LAMP_COLUMNS: Array[int] = [1, 3, 5, 9, 11, 13]
 const LEFT_DOOR_COLUMN := 0
 const RIGHT_DOOR_COLUMN := HALLWAY_LENGTH - 1
-## Her own apartment door, third floor only — implied on the south edge below the view, the same
+## Her own apartment door, top floor only — implied on the south edge below the view, the same
 ## as every other apartment door on every floor.
 const HALLWAY_START_COLUMN := HALLWAY_LENGTH / 2
 ## The sparse south-edge apartment recesses read as individual apartments instead of a repeated
@@ -129,7 +129,7 @@ const LOCKED_APARTMENT_COLUMNS: Array[int] = [2, 5, HALLWAY_START_COLUMN, 10]
 ## could mistake for a way through.
 const TOP_FLOOR_RUBBLE := Rect2i(8, 0, 2, 2)
 
-## `id` is "hallway_third"/"hallway_second"/"hallway_first" — the part name every door and
+## `id` is "hallway_second" (hers, the top one) or "hallway_first" — the part name every door and
 ## waypoint on this hallway is prefixed with, and the name `_build_stairwell()` reads back to wire
 ## up the counterpart on each landing door.
 static func _build_hallway(f: InteriorMapPlan, id: String, origin: Vector2i, is_start: bool) -> void:
@@ -160,9 +160,9 @@ static func _build_hallway(f: InteriorMapPlan, id: String, origin: Vector2i, is_
 
 # ------------------------------------------------------------------------------ stairwell ---
 
-## The player-supplied grammar's first 22 rows are literal. The final four finish the same
-## east-descending landing far enough to place the fourth (`lobby`) door and its two-cell level
-## approach; no unused next flight is appended below it.
+## The player-supplied grammar's rows, literal, as far down as the third (`lobby`) door and its
+## two-cell level approach: two flights, one for each floor above the lobby; no unused next flight is
+## appended below it.
 const STAIRWELL_ROWS: Array[String] = [
 	"..........",
 	".D........",
@@ -182,23 +182,24 @@ const STAIRWELL_ROWS: Array[String] = [
 	".DTMC.....",
 	".FMC......",
 	".FC.......",
-	".Ft.......",
-	".Fmt......",
-	".bcmt.....",
-	"...cmt....",
-	"....cmt...",
-	".....cmtD.",
-	"......cmF.",
-	".......cF.",
 ]
-const STAIRWELL_SIZE := Vector2i(10, 26)
+const STAIRWELL_SIZE := Vector2i(10, 18)
 ## Every named landing waypoint is the first level `F` below its door, local to the grammar.
 const STAIRWELL_TOP_LANDING_LOCAL := Vector2i(1, 2)
 
 ## Top to bottom. The last has no flights of its own — it is the shaft's own floor, and its door
 ## leads to the lobby rather than to a hallway.
-const _STAIRWELL_LANDINGS: Array[String] = ["landing_third", "landing_second", "landing_first", "landing_lobby"]
-const _STAIRWELL_HALLWAYS: Array[String] = ["hallway_third", "hallway_second", "hallway_first"]
+const _STAIRWELL_LANDINGS: Array[String] = ["landing_second", "landing_first", "landing_lobby"]
+const _STAIRWELL_HALLWAYS: Array[String] = ["hallway_second", "hallway_first"]
+
+## **The door in the middle of the right stairs puts her down on the landing, not in the doorway**: this far
+## below its middle, in px. The doorway is beside the foot of the flight the masked man comes down
+## (`BuildingPlan`), and the lobby's door lies down and to the left of it, so a stick pointed at that door
+## from there walks her up into him. From here every stick from straight left to 80 degrees below it takes her
+## to the flight down; a few px higher the level one still slides her up the wedge between the flights. The left stairs' door has
+## no flight anybody comes down, and the fire is on its landing, so it puts her down in the doorway as
+## every other door does.
+const _COMES_OUT_LOWER := {"stairwell_right:landing_first": 58.0}
 
 static func _build_stairwell(f: InteriorMapPlan, side: String, origin: Vector2i) -> void:
 	var part_id := "stairwell_%s" % side
@@ -214,7 +215,9 @@ static func _build_stairwell(f: InteriorMapPlan, side: String, origin: Vector2i)
 				var landing_id: String = _STAIRWELL_LANDINGS[door_index]
 				var counterpart := "%s:%s" % [_STAIRWELL_HALLWAYS[door_index], side] \
 						if door_index < _STAIRWELL_HALLWAYS.size() else "lobby:%s" % side
-				_add_door(f, "%s:%s" % [part_id, landing_id], at, counterpart)
+				var id := "%s:%s" % [part_id, landing_id]
+				var lower_by: float = _COMES_OUT_LOWER.get(id, 0.0)
+				_add_door(f, id, at, counterpart, lower_by)
 				var landing := at + Vector2i.DOWN
 				f.add_waypoint("%s:%s" % [part_id, landing_id], landing)
 				if door_index == 0:
@@ -377,10 +380,12 @@ static func _lay_basement_band(f: InteriorMapPlan, origin: Vector2i, x_min: int,
 
 # ---------------------------------------------------------------------------------- doors ---
 
-static func _add_door(f: InteriorMapPlan, id: String, tile: Vector2i, target_door: String) -> void:
+static func _add_door(f: InteriorMapPlan, id: String, tile: Vector2i, target_door: String,
+		lower_by := 0.0) -> void:
 	var d := InteriorMapPlan.Door.new()
 	d.id = id
 	d.tile = tile
 	d.target_door = target_door
+	d.lower_by = lower_by
 	f.paint_floor(tile, InteriorTile.Kind.DOOR)
 	f.add_door(d)

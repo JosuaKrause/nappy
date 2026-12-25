@@ -1001,6 +1001,13 @@ func report_the_charge_cut_short() -> void:
 	if counts_a_charge() and not is_gone():
 		_charge.cut_short()
 
+## **Its charge ran out without catching her** because it is taken out of the world still running
+## (`EventStreaming.let_go_of_the_last()`): counted as outlasted, as one that ran its line to the end is.
+## Telemetry only.
+func report_the_charge_outlasted() -> void:
+	if counts_a_charge():
+		_charge.end(false)
+
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
 ## that charges at once (the checkpoint guard): his warning was the hut guard's
 ## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning.
@@ -1419,8 +1426,8 @@ static var _NO_BIRDS: Array[EventFlock.Bird] = []
 ## event with an `aftermath.leaves_behind()` stops **where the thing it leaves belongs** — the escape's
 ## explosion left its crater where it went off, and goes no further. Anything with no departure
 ## speed has no way to go anywhere; a café that closes is simply over. And a row with
-## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the near kerb
-## across from the building (`CityMap.kerb_across_from()`) and stays there for the
+## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the road
+## before the burning building (`RoadsToAFront.stops_for()`) and stays there for the
 ## rest of the day, because a standing field beside a fire she was led to is the cost that makes the
 ## pair a street to turn round on rather than one to hurry past.
 ##
@@ -1857,6 +1864,11 @@ func peak() -> float:
 ## (`EventDef.pulses_every()`).
 func pulses_every() -> float:
 	return _def.pulses_every()
+
+## How far into a beat of its field's pulse it is now, 0 to 1, loudest at 0.5 (`FieldSpec.into_a_beat()`). 0, where a beat
+## is quietest, for one on its way out, which makes no noise any more.
+func into_its_beat() -> float:
+	return 0.0 if is_on_its_way_out() else _def.field().into_a_beat(_age)
 
 ## **The rate its field lands at `point` at the top of its beat**, in points a second: its peak
 ## through the same kernel the meter prices it in (`field_at()`, the body's own shape and the way it

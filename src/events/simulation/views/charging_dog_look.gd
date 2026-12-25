@@ -89,10 +89,10 @@ func _long_shadow_box(_trail: float) -> Rect2:
 func _shadows(pose: ModelledFigure.Pose) -> ModelledFigure.Pose:
 	return ModelledFigure.Pose.ALERT if pose == ModelledFigure.Pose.ALERT_BARKING else pose
 
-## Whether it gets anywhere: as fast at least as a chase that something holds is told by (`EventPursuit.MAKES_GROUND`), so a
+## Whether it gets anywhere: as fast at least as a chase that something holds is told by (`Navigator.MAKES_GROUND`), so a
 ## dog pushed slowly along a wall it is kept from passing is a dog that stands.
 func _makes_ground() -> bool:
-	return event.pace_in_the_last_tick() >= EventPursuit.MAKES_GROUND * event.row().chase_speed()
+	return event.pace_in_the_last_tick() >= Navigator.MAKES_GROUND * event.row().chase_speed()
 
 ## What it does now. Asked in every frame it is in view, which is what keeps when it sat and when it ran.
 func _pose() -> ModelledFigure.Pose:

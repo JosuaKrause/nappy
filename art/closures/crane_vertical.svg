@@ -2,8 +2,8 @@
      cross-shaped steel base frame on timber mats, two stacks of concrete ballast blocks either side
      of the mast, the first section of the red lattice mast rising from the frame's middle, and a
      panel of mesh site fence at each side of its near end. Feet-anchored at the bottom centre; the
-     frame lies along the bottom 64px of the canvas, the same length of road `roadworks.svg` spans
-     across a north-south street, and `ClosureMarker` stands it half that below the street's
+     frame lies along the bottom 64px of the canvas (`ClosureMarker._CRANE_LIES_ALONG`),
+     and `ClosureMarker` stands it half that below the street's
      middle so it is centred there, with its own ground shadow under it; none is drawn here. The
      mast section runs to the middle of the canvas's top edge, where `crane_tower.svg` stands on
      it. There is no picture across a north-south street: a crane closes only an east-west one. -->
