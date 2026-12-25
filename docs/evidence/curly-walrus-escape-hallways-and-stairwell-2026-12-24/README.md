@@ -1,30 +1,58 @@
-# The escape's hallways and stairwell, as models to look at
+# The escape's hallways and stairwell, and the fire on its stairs, as models to look at
 
-For step 11 of the entry curly-walrus (`docs/todo/2026-12-23-curly-walrus/the-whole-escape.md`). The player's words, inbox #2736 in amber-marten: "I'm saying you should model them properly
-instead of relying on the pixel level instructions I gave before".
+For step 11 of the entry curly-walrus (`docs/todo/2026-12-23-curly-walrus/the-whole-escape.md`, `the-escapes-stairwell.md`,
+`the-escapes-hallways.md`, `the-escapes-fire.md`). The player's words, inbox #2736 in amber-marten: "I'm saying you should model
+them properly instead of relying on the pixel level instructions I gave before"; and of the first pictures of these rooms, inbox
+#2800: "the wall side handrails end before the stairs? Also, can you show how it looks like with the fire?" and "the spacing of
+the apartments is odd. Also the lamps look very simple".
 
 **Claim.** The two hallways above the lobby and the stairwell are modelled as real rooms, with one kit for the house from
-inside that takes over the approved lobby's walls, floor, runner, lamps and light. Doors, landings, flights, windows, lamps
-and the ways through are where the escape with two hallways has them (`src/interior/interior_map.gd` at
-461c7ea66 on the branch of #2586). The player's sketches are `docs/reference/escape-{floor-hallway,stairwell}-sketch-01.jpg`.
+inside that takes over the approved lobby's walls, floor, runner, brass, glass and light, and the fire that shuts the lower flight
+burns in the stairwell with the burning building's own flames. Landings, flights, the stairs' doors, windows, lamps and
+the ways through are where the escape with two hallways has them (`src/interior/interior_map.gd` at
+461c7ea66 on the branch of #2586), and so is the fire (`BuildingPlan.fire_tile()` there: the landing's second tile, before the
+flight down to the lobby). The player's sketches are `docs/reference/escape-{floor-hallway,stairwell}-sketch-01.jpg`.
 
-**Limits.** Nothing is installed: no picture here is of the running game. She is laid into the renders at her size on tiles
-she can stand on. She is her own model with the baby in her arms, a stand-in for these pictures (`carrying.py`); how she
-carries is the entry golden-magpie's. The fire on the stairs, the masked man, the lobby and the basement are not in them.
+**Limits.** Nothing is installed: no picture here is of the running game. Rooms and fire are laid together by a script, and she is
+laid in, the game's own picture of the mother carrying the baby (`art/illustrated/mother-carrying/`), on tiles she can stand on.
+In the clips she goes 124.2 px of the game a second, `Tuning.WALK_SPEED`, 6.2 px a picture of 50 ms. The masked man, the lobby and the
+basement are not in them.
 
 | Picture | What to look at |
 |---|---|
+| `rail-before-and-now.png` | The four ends of the handrails on the wall, before on the left and now on the right of each pair |
+| `she-meets-the-fire.webp` | She comes down to the fire, stands before it and leaves by the door behind her, 50 ms a picture |
+| `she-leaves-the-fire.webp` | The hallway below hers: she comes out of the stairs, whose fire lights that end |
+| `fire-close.png` | The fire with her before it, three times as large, power out and lamps on |
+| `fire-whole.png` | The whole burning stairwell, the same two |
+| `hallway-before-and-now.png` | The lower hallway dark, lit and in the flash, before and now: the apartments' doors and the lamps |
+| `lamps-before-and-now.png` | A wall lamp and the hanging lamp six times as large, dark, lit and in the flash, before above and now below |
 | `her-floor-power-out.png`, `her-floor-lamps-on.png` | Her floor, the ceiling down across it |
 | `lower-hallway-dark-and-flash.png`, `lower-hallway-lamps-on.png` | The hallway below: dark, in a window flash, and with its lamps on |
-| `stairwell-power-out.png`, `stairwell-lamps-on.png` | The whole stairwell, she on each of its two flights |
+| `stairwell-power-out.png`, `stairwell-lamps-on.png` | The whole stairwell without the fire, she on each of its two flights |
 | `she-goes-down.webp` | She walks from the upper door to the lobby's, 50 ms a picture |
 
-All are twice the game's pixels, which is their size on the screen.
+All are twice the game's pixels, which is their size on the screen, but for those that say so.
 
 **The stair is a real one.** The upper flight goes down to the right along the back wall and the lower one comes back in
 front of it, so the wall under the upper flight stands one flight nearer the eye, and the lobby's door is in that wall. That is
 the one arrangement with straight flights which puts all three doors, both flights and the landings on the plan's rows. A
-flight falls as many rows as it goes columns, so it is steeper than a house's: 53 degrees, 24 steps.
+flight falls as many rows as it goes columns, but for 4 columns at each end, so it is steeper than a house's: 53 degrees, 24 steps.
+
+**The handrails on the wall** run along the whole flight and on, level, past its first and its last step, to the frame of the door,
+where they turn into the wall. A foot would be 7.5 px; the flights begin 4 px inside their tiles and the doors stand 1 px nearer the side
+walls, which leaves 5.6. At the head of the lower flight there is no wall any more, and the rail ends in the newel the upper flight
+starts from. The green field goes as far as the steps, there up to the stringer that comes down on it.
+
+**The apartments.** A floor has three, as many as fit behind the ten windows of the house's front, at columns 3, 7 and 11 of 15: 128 px
+from door to door, symmetric about hers, a lamp or the elevator across from each. Today's four are at 2, 5, 7 and 10. Their
+doors are locked and only drawn (`LOCKED_APARTMENT_COLUMNS`): no man comes out and she cannot go in. Hers in the middle, where she starts, and the
+stairs' doors at both ends do not move, and none lies under the fallen ceiling at 8 and 9. No door has a number or a name, as the
+player has it (PLAYTEST-131 2): during the escape only a door's back is shown.
+
+**The fire.** `simulate.py`'s fire of the burning building, with its colors, line and loop of eight pictures at ten a second,
+stands on the steps in four rows of five flames, each at its own moment, so all move. Its light is a picture of its own, rendered
+from lights in the flames and added to the room: it falls off evenly to nothing, with no edge, and breathes slowly.
 
 **Sizes.** She is 45 pixels high, 59 of the model's units, so a door is 70 units high, the size of the street doors beside her, the windows are as large as
 the fronts', their sill at her waist, and the wall is 98.
@@ -32,16 +60,32 @@ the fronts', their sill at her waist, and the wall is 98.
 ## For the install
 
 The pictures the game would hold are in `held/`: the light is in them, and the color the game lays over the whole building
-(`Palette.ESCAPE_*`) is not. Whole rooms, no tiles. An offset is from the first pixel of the part's own origin tile to the
+(`Palette.ESCAPE_*`, the scene's `modulate`) is not. Whole rooms, no tiles. An offset is from the first pixel of the part's own origin tile to the
 picture's upper left corner.
 
 | Picture | Size | Offset | Drawn |
 |---|---|---|---|
 | `hallway-power-out`, `hallway-flash` | 498 x 176 | -9, -82 | under her |
 | `hallway-top-power-out`, `hallway-top-flash` | 498 x 176 | -9, -82 | under her |
-| `chandelier-power-out`, `chandelier-flash` | on the hallway's canvas, 28 x 56 used | -9, -82 | over her |
+| `chandelier-power-out`, `chandelier-flash` | on the hallway's canvas | -9, -82 | over her |
 | `stairwell-power-out` | 274 x 636 | 23, -48 | under her |
 | `stairwell-rails-power-out` | the stairwell's canvas | 23, -48 | over her |
+| `stairwell-burning-*` | the same two and their `firelight` | 23, -48 | the left stairwell |
+| `hallway-burning-power-out`, `-flash`, `-firelight` | 498 x 176 | -9, -82 | the lower hallway, whose west end is the burning stairs' |
+
+The sizes and bytes of the loops are measured with the last render.
+
+**What the fire asks of the game's drawing:**
+
+- **Its light is added** (`CanvasItemMaterial.BLEND_MODE_ADD`), its strength going up and down slowly (`flicker()` in `lay.py`).
+- **It keeps its own colors.** The scene's `modulate` colors all in it, so the fire, its light and its sparks are drawn with the inverse of
+  that color, or outside the scene that has it; in red light alone they would be red and dark.
+- **She is lit too**: more of the fire's color the nearer she is (`Fire.picture()`).
+- **In order**: room, its firelight, smoke, she, flames, the rails toward the eye with their firelight, the front row of the flames, sparks.
+  Nothing of it is drawn over her where she can stand but single sparks.
+- **Today's five flames grow and shrink with what the fire costs at that moment** (a pulse of 3 seconds), which tells when to pass.
+  These flames do not yet. The strength of the light and the height of the flames can carry it; to be decided at the install.
+- What of it does harm, how near she may go and what it costs stay the game's own.
 
 With the lamps on (`*-lamps-on`) the rooms are shown for the look; the escape is the night of the blackout and never shows them so.
 
@@ -51,12 +95,15 @@ By Blender 5.2.5, no window, nothing installed beside it, from the root of the r
 
 ```sh
 HERE=docs/evidence/curly-walrus-escape-hallways-and-stairwell-2026-12-24
+FIRST=docs/evidence/burning-building-fire-2026-12-14
 BLENDER="blender --background --factory-startup --threads 4 --python-exit-code 1 --python"
 $BLENDER $HERE/render.py -- --out ROOMS --samples 24 --card
-$BLENDER $HERE/carrying.py -- --out HER --frames 16 --gait stand --gait walk
-uv run python $HERE/lay.py --rooms ROOMS --her HER --out PICTURES
+for scene in big small smoke; do $BLENDER $FIRST/simulate.py -- --scene $scene --out SEEN; done
+uv run --with numpy --with pillow python $HERE/burning.py --seen SEEN --rooms ROOMS --out FIRE
+uv run --with numpy --with pillow python $HERE/lay.py --rooms ROOMS --fire FIRE --out PICTURES --before BEFORE
 ```
 
-`--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory. The models it
-builds on are those of bcdb7b3cfe57bc5629e60d49c5ffb8fb555ddd50, in the folders `her-lobby-behind-the-door-2026-12-23`,
-`azure-lynx-all-the-fronts-2026-12-19`, `azure-lynx-one-shop-one-door-2026-12-15` and `amber-tapir-her-torso-upright-2026-12-15`.
+`--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory. `BEFORE` is what
+`render.py` wrote at 838165ac10ed91ad2a3a80105fa3f7ffa40391de; without it the pictures side by side are left out. The models it
+builds on are those of b765b286500f6cf9a077be2848990e48402fd2f8, in the folders `her-lobby-behind-the-door-2026-12-23`,
+`azure-lynx-all-the-fronts-2026-12-19` and `azure-lynx-one-shop-one-door-2026-12-15`.
