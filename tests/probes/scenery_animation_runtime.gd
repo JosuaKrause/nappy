@@ -56,8 +56,8 @@ func _ready() -> void:
 		_watch(entry.object, "roof_static")
 	for layer in _rotors():
 		_watch(layer, "roof_rotor")
-	_event("burst_water_main", false, Vector2(670, 235), 2.0)
-	_event("burst_water_main", true, Vector2(1000, 380), 1.6)
+	_event("busker", false, Vector2(670, 400), 2.0)
+	_event("busker", true, Vector2(1100, 400), 2.0)
 	_watch_the_events()
 	_water = SceneryWater.new()
 	_water.position = Vector2(40, 495)
@@ -108,14 +108,13 @@ func _rotors() -> Array[SceneryLayer]:
 	return rotors
 
 ## The event's own drawer, which paints as the real one does and keeps the scenery it was asked to
-## build, so the probe finds the layers an event's slices stand without asking the event.
+## build, so the probe finds the layers a figure stands as without asking the event.
 class SeeingDrawer extends EventDrawer:
 	var sceneries: Array[EventScenery] = []
 
 	## Overrides EventDrawer.scenery.
-	func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
-			band: Rect2, mirrored := false) -> EventScenery:
-		var built := super(picture, extent, anchor, shadow, band, mirrored)
+	func scenery(picture: String, mirrored := false) -> EventScenery:
+		var built := super(picture, mirrored)
 		sceneries.append(built)
 		return built
 
@@ -133,9 +132,7 @@ func _event(id: String, vertical: bool, at: Vector2, factor: float) -> void:
 	_seen[event] = drawer
 	_watch(event, id + "_owner")
 
-## Watches every scenery layer of the events, by kind: the scene is drawn in slices beside each
-## event, each with its part's scenery, and the slices go into the world on the idle frame after the
-## event is made, so this waits a frame and a drawn frame for them before it looks.
+## Watches every scenery layer of the events, by kind, a frame and a drawn frame after they are made.
 func _watch_the_events() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -222,10 +219,10 @@ func _finish(duration: float) -> void:
 	for key: String in _counts:
 		if key.ends_with("static") or key.ends_with("owner") or key == "water_surface":
 			static_held = static_held and _counts[key] == 0
-	var animated: bool = _counts.roof_rotor > 0 and _counts.burst_water_main_motion > 0
+	var animated: bool = _counts.roof_rotor > 0 and _counts.busker_motion > 0
 	var metadata := {"schema_version": 1, "frames": _frames, "duration_seconds": duration,
 		"target_fps": 12, "status": "complete", "reason": "frame_cap",
-		"context": "Synthetic layout of production nodes; roof 1.7x, horizontal scenes 2x, vertical 1.6x, water 1.3x",
+		"context": "Synthetic layout of production nodes; roof 1.7x, figures 2x, water 1.3x",
 		"draw_counts": _counts, "static_held": static_held, "animated": animated,
 		"paused_clocks_held": before == paused, "resumed_clocks": resumed,
 		"engine": Engine.get_version_info(), "arguments": Array(OS.get_cmdline_args())}
@@ -246,8 +243,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(30, 35), "SCENERY ANIMATION — production-node fixture (enlarged)",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 25)
 	for label: Array in [[Vector2(40, 80), "Roof vent · 1.7x"],
-			[Vector2(475, 110), "Broken pipe · 2x"], [Vector2(475, 305), "Crash smoke · 2x"],
-			[Vector2(935, 150), "Both vertical views · 1.6x"],
+			[Vector2(475, 110), "Street musician, on both kinds of street · 2x"],
 			[Vector2(40, 478), "South water, one live tile · 1.3x"],
 			[Vector2(475, 610), "Only small details change their drawing."],
 			[Vector2(475, 642), "Source artwork, timing and body geometry retained."]]:

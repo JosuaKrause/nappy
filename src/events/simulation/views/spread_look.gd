@@ -1,7 +1,7 @@
 class_name SpreadLook
 extends EventLook
 ## A row drawn as a run across its street — a barricade, a collapsed
-## frontage, and three whole-street scenes (a fallen tree, a burst main, a works fence) —
+## frontage, and two whole-street scenes (a fallen tree, a works fence) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`), the roadblock (`RoadblockLook`) and the car crash (`CrashLook`) are drawn in slices too.
 
@@ -13,36 +13,12 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas)
-		EventDef.Look.BURST_MAIN:
-			if canvas != event or _slices.is_empty():
-				_draw_wide_scene(EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN,
-						event.runs_vertically(),
-						idle_is_stepping(EventPictures.BURST_MAIN_SPLASH_PERIOD)), canvas)
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_draw_the_spread(canvas)
 
 ## Told just before the slices are freed, so whatever stands behind one (the event's rim) is given
 ## back first by its owner.
 signal letting_go_of_the_slices
-
-## The partly animated picture each slice holds (`EventScenery`), index for index with `_slices`:
-## the scenery behind each slice of a burst main. Empty for a look
-## whose slices hold none.
-var _sceneries: Array[EventScenery] = []
-
-## The partly animated pictures its slices hold (`_sceneries`): retained painter-order layers,
-## shown while the instance is, on the frame its own clock picks. The whole
-## A/B sources remain the badge and halo pictures.
-##
-## Overrides EventLook._update_scenery.
-func _update_scenery() -> void:
-	if _sceneries.is_empty():
-		return
-	var shown := _shows_anything()
-	var frame_b := idle_is_stepping(EventPictures.BURST_MAIN_SPLASH_PERIOD)
-	for scenery in _sceneries:
-		scenery.visible = shown
-		scenery.set_frame(frame_b)
 
 ## The draw size for one slice of a spread: `along` is its length down the axis it spreads on,
 ## `thickness` is its extent across that axis, swapped into `(x, y)` for whichever axis that is —
@@ -160,15 +136,14 @@ func _draw_the_spread(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 
 ## **One slice of a long picture on the screen**: a node of its own in the world's entity layer,
 ## standing at its slice's feet (`DrawLayer.add_slices()`), drawing its own part of the picture
-## through the look that made it (`draw_the_slice()`), and for a burst main holding that part's scenery. Freed with the instance.
+## through the look that made it (`draw_the_slice()`). Freed with the instance.
 ##
 ## **It holds its look by a weak reference.** The event is the one holder of its look, so the look
 ## goes when the event is freed; a slice is freed only at the end of that frame and may be asked to
 ## draw once more, and then it draws nothing. A strong reference would keep the look, and through it
 ## the freed event, alive until the slice goes, and the slice would draw from it.
 ##
-## What it holds is drawn over what it draws itself, in the order it was put in: the scenery of a burst main stands
-## behind it instead (`show_behind_parent`), and a firefight's slice holds its gunman's muzzle flash, a crash's the
+## What it holds is drawn over what it draws itself: a firefight's slice holds its gunman's muzzle flash, a crash's the
 ## steam over its cars (`add_front()`).
 class Slice extends Node2D:
 	var _look: WeakRef
@@ -246,7 +221,7 @@ func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
 ## a look drawn on the event's node alone.
 func _slice_plan() -> PackedVector2Array:
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
 	var pictures := _spread_pictures()
@@ -279,7 +254,7 @@ func _wide_scene_band(index: int) -> Rect2:
 	return Rect2(run[0].x + width * index, -FAR, width, FAR * 2.0)
 
 ## Builds the slices of a look drawn in slices (`_slice_plan()`), put in beside it once it has
-## settled into the world (`_attach_the_slices()`), and the scenery behind each slice of a burst main. None when nothing of it is drawn.
+## settled into the world (`_attach_the_slices()`). None when nothing of it is drawn.
 func _build_the_slices() -> void:
 	var plan := _slice_plan()
 	if plan.is_empty() or _skip_draw:
@@ -293,25 +268,14 @@ func _build_the_slices() -> void:
 		# interpolation.
 		slice.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		_slices.append(slice)
-		_build_the_scenery_of(slice, i)
+		_fill_the_slice(slice, i)
 	_update_scenery()
 	_attach_the_slices.call_deferred()
 
-## The scenery of a burst main's slice, slice `index`: the part of every span over the slice's band, standing at the
-## instance's origin.
-func _build_the_scenery_of(slice: Slice, index: int) -> void:
-	if _look.picture() != EventDef.Look.BURST_MAIN:
-		return
-	var picture := EventPictures.wide_scene_texture(_look.picture(), event.runs_vertically())
-	var half := _half_run()
-	var size := EventPictures.native_size(picture)
-	var thickness := size.x if event.runs_vertically() else size.y
-	var scenery := _drawer.scenery(picture, _spread_extent(half * 2.0, thickness),
-			_wide_scene_anchor(event.runs_vertically(), half), "", _wide_scene_band(index))
-	scenery.position = -_slice_feet[index]
-	scenery.show_behind_parent = true
-	slice.add_child(scenery)
-	_sceneries.append(scenery)
+## Puts what slice `index` holds into it, as it is built: nothing, for a look whose slices only draw
+## (`Slice.add_front()`).
+func _fill_the_slice(_slice: Slice, _index: int) -> void:
+	pass
 
 ## Puts the slices into the world at their feet, each ahead of the event in the tree, so at a
 ## tie of feet its caret is drawn over its own picture. Done on the idle frame after the slices are
@@ -352,7 +316,7 @@ func _move_the_slices(redraw := false) -> void:
 			slice.redraw()
 
 ## Slice `index` of the picture, drawn on its own node, `canvas`, from the body's own origin: what a
-## slice asks of the look that made it each time it is drawn. A burst main's draws nothing itself: its scenery does.
+## slice asks of the look that made it each time it is drawn.
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var origin := -_slice_feet[index]
 	match _look.picture():
@@ -360,8 +324,6 @@ func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas, index,
 					origin)
-		EventDef.Look.BURST_MAIN:
-			pass
 		_:
 			var pictures := _spread_pictures()
 			_draw_spread_slices(pictures[0], pictures[1], canvas, origin, index, index)
@@ -371,7 +333,7 @@ func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 func draw_the_slice_front(_canvas: CanvasItem, _index: int) -> void:
 	pass
 
-## Frees the slices with whatever they hold: the scenery, and a rim standing behind the first,
+## Frees the slices with whatever they hold: a front, and a rim standing behind the first,
 ## given back on the spot as a rim always is (`EntityHalo.release()`).
 func _release_the_slices() -> void:
 	letting_go_of_the_slices.emit()
@@ -380,7 +342,6 @@ func _release_the_slices() -> void:
 			slice.hide()
 			slice.queue_free()
 	_slices.clear()
-	_sceneries.clear()
 
 ## One end cap of a spread, standing at its end of the run — see `_draw_spread`.
 func _draw_cap(canvas: CanvasItem, cap: String, cap_size: Vector2, origin: Vector2, half: float,
@@ -407,7 +368,7 @@ static func _cap_sides(vertical: bool, behind: bool) -> Array[float]:
 ## A whole-scene picture is one body, including on an east-west street. Its vertical asset is
 ## fitted to the obstruction's diameter, so its standing point moves to the far end of the
 ## obstruction: `Sprites.draw_standing` anchors the bottom edge, while this scene must span both
-## sides of the ground point. Only the three wide scenes use this path; segmented looks keep the
+## sides of the ground point. Only the two wide scenes use this path; segmented looks keep the
 ## repeated standing anchors above unchanged.
 ##
 ## **On the screen it is cut into slices** along its run (`_wide_scene_band()`): slice `only` draws

@@ -34,6 +34,7 @@ var _body_at := Vector2.INF
 ## where it stands now.
 var _shut_ground: ShutGround = null
 var _body_ground: ShutGround = null
+var _seen_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -417,6 +418,7 @@ func shut_ground() -> ShutGround:
 func _forget_its_ground() -> void:
 	_shut_ground = null
 	_body_ground = null
+	_seen_ground = null
 
 ## **The ground its body covers where it stands** (`BodyStance.ground_it_covers()`), in the pieces it is solid in:
 ## nothing for a plan with no place, for a row with no body and for one that walks.
@@ -428,10 +430,15 @@ func body_ground() -> ShutGround:
 				if stands_still() else ShutGround.nothing()
 	return _body_ground
 
-## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`), or for a row with no body the
+## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`) with the cones of what shuts a
+## whole street (`BodyStance.ground_it_is_seen_on()`), or for a row with no body the
 ## ground its shadow falls from (`ground_shape()`), as wide as its flock spreads where it is one. Nothing for a plan with
 ## no place, for one whose row walks or runs and for a row with no picture.
 func standing_ground() -> ShutGround:
+	if _def.body().loops_as() != &"" and is_placed():
+		if _seen_ground == null:
+			_seen_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_is_seen_on()
+		return _seen_ground
 	if _def.has_a_body() or not is_placed() or _def.moves() or ground_shape() == null:
 		return body_ground()
 	return ShutGround.disc(body_at(), ground_shape().reach() + _def.flock().spread())
@@ -484,7 +491,8 @@ func _ends() -> PackedVector2Array:
 	return _path if _path.size() >= 2 else PackedVector2Array([body_at()])
 
 ## **The box round everything `distance_from()` and `gap_to()` measure from and the ground its body covers**: its route's
-## points, or the one place it stands with its body (`body_ground()`). A plan whose box is at least a reach from a box is at
+## points, or the one place it stands with its body (`body_ground()`), and the rectangle it keeps her off (`shut_ground()`)
+## where it is solid on one. A plan whose box is at least a reach from a box is at
 ## least that far from everything inside it, which a caller asking many routes of the same ground uses to ask only the
 ## plans that could matter (`NearbyPlans`).
 func bounds() -> Rect2:
@@ -492,7 +500,7 @@ func bounds() -> Rect2:
 	var box := Rect2(ends[0], Vector2.ZERO)
 	for point in ends:
 		box = box.expand(point)
-	var ground := body_ground()
+	var ground := shut_ground() if stands_on_its_ground() else body_ground()
 	return box if ground.is_empty() else box.merge(ground.box())
 
 ## Distance from a point to the nearest part of this event — the point it stands at, or the

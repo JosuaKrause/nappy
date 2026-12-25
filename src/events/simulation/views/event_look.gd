@@ -190,8 +190,7 @@ func _picture_never_settles() -> bool:
 ## carry one.** `idle_is_stepping()` is a function of the clock alone and knows nothing about the
 ## row asking, so handing it to every instance would flip every seal's key twice a second for an
 ## animation it does not have — the gate would then be paying its whole cost and buying nothing. And
-## a frame its own moving layers show (`EventScenery`: the crash's smoke, the burst main's fountain,
-## a café sitter's lean, the busker's strum, a poster crew's brush) is left out too, since swapping
+## a frame its own moving layers show (`EventScenery`: the busker's strum, a poster crew's brush) is left out too, since swapping
 ## it redraws those layers and nothing of the owner's.
 func _idle_frame_in_key() -> bool:
 	return false
@@ -933,7 +932,7 @@ func _update_scenery() -> void:
 	pass
 
 ## Whether anything of the event is shown: it is drawn at all (not `--skip events`) and it is not
-## gone. What a drawing node of its own (a slice, the scenery behind one) is shown by.
+## gone. What a drawing node of its own (a slice, a figure's layers) is shown by.
 func _shows_anything() -> bool:
 	return not (_skip_draw or event.is_gone())
 

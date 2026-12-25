@@ -68,8 +68,8 @@ func _slice_plan() -> PackedVector2Array:
 
 ## The cars' slice has a front, for the steam and the caret.
 ##
-## Overrides SpreadLook._build_the_scenery_of.
-func _build_the_scenery_of(slice: Slice, index: int) -> void:
+## Overrides SpreadLook._fill_the_slice.
+func _fill_the_slice(slice: Slice, index: int) -> void:
 	if _drawn_by[index] == _CARS:
 		slice.add_front()
 
@@ -92,7 +92,7 @@ func draw_the_slice_front(canvas: CanvasItem, index: int) -> void:
 
 ## Counts who has turned to another picture, and draws the steam when it has.
 ##
-## Overrides SpreadLook._update_scenery.
+## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
 	var scene := _scene()
 	var now := _now()

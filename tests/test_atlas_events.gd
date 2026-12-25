@@ -129,6 +129,10 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 			for one in filling.people():
 				for picture in one.pictures():
 					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
+		if StreetLoop.drawn_as(look) != null:
+			# Each of its loops is a page of its own, named for it.
+			for picture in StreetLoop.drawn_as(look).pictures():
+				pages[picture] = StringName("%s_%s" % [looks[look], picture.get_file().left(-3)])
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.ATLAS_GROUP
@@ -152,6 +156,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 ## a silhouette missing from the page is an arrow that says nothing on a day the row appears.
 func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 	var checked := 0
+	var atlas := AtlasLibrary.new()
 	for def in CatalogueRows.every():
 		if def.picture() == EventDef.Look.NONE:
 			continue
@@ -170,6 +175,11 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(CarCrash.PAGE)
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
+		var small := EventPictures.silhouette_of(def.picture())
+		small.append_array(EventPictures.thought_picture_of(def.picture()).names())
+		for part in small:
+			t.check(not atlas.is_by_number(part), "'%s' is shown small by %s in its colors, never by a picture of numbers"
+					% [def.id(), part])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
 
 ## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the

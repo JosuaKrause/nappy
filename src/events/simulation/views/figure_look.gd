@@ -497,8 +497,7 @@ func _stand_the_parts() -> void:
 	_parts_mirrored = mirrored
 	if picture.is_empty():
 		return
-	_parts = _drawer.scenery(picture, EventPictures.native_size(picture), Vector2.ZERO, "",
-			Rect2(), mirrored)
+	_parts = _drawer.scenery(picture, mirrored)
 	_parts.name = "Parts"
 	event.add_child(_parts)
 	_mark = Mark.new(self)

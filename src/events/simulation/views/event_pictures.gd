@@ -93,21 +93,12 @@ const FALLEN_TREE := "events/fallen_tree"
 ## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
-const BURST_MAIN := "events/burst_water_main"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
 const WORKS_FENCE := "events/works_fence"
-## Directional siblings for the three whole-street scenes. Upright props are authored
+## Directional siblings for the two whole-street scenes. Upright props are authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
-const BURST_MAIN_VERTICAL := "events/burst_water_main_vertical"
 const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
-## The burst main's second frames, one per street axis: the same canvas and every pixel of the scene but the
-## fountain surging and splashing on the rims. `wide_scene_texture()` picks them off
-## `EventLook.idle_is_stepping()`, on the period below, since the scene never moves.
-const BURST_MAIN_B := "events/burst_water_main_b"
-const BURST_MAIN_VERTICAL_B := "events/burst_water_main_vertical_b"
-## A splash's own tempo: water under pressure surges quickly.
-const BURST_MAIN_SPLASH_PERIOD := 0.5
 
 # ---------------------------------------------------------- eight-view families ---
 # Every family below shares the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd
@@ -841,6 +832,9 @@ static func icon_for(look: EventDef.Look) -> String:
 	var filling := SidewalkFilling.drawn_as(look)
 	if filling != null:
 		return filling.icon()
+	var loop := StreetLoop.drawn_as(look)
+	if loop != null:
+		return loop.icon()
 	match look:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
@@ -872,7 +866,6 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.FIREFIGHT: return GUNMAN
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CarCrash.on(true).picture()
-		EventDef.Look.BURST_MAIN: return BURST_MAIN
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.CHECKPOINT_HUT: return HUT_SOUTH
@@ -961,7 +954,7 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		children.beside(StringName(child), native_size(child))
 	return children
 
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `BURST_MAIN`, `WORKS_FENCE`) draws,
+## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `WORKS_FENCE`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
@@ -972,20 +965,10 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 ## segments are close enough to square for the dimension swap itself. `EventDef.look()` and
 ## `EventInstance.runs_vertically()` together pick the texture, with no field on the def.
 ##
-## `frame_b` asks for the scene's second frame where it has one — the burst
-## main's fountain. On screen the two are `EventScenery` layers, one behind each of the scene's
-## slices (`SpreadLook._build_the_slices()`), and `SpreadLook._update_scenery()` alternates their
-## frame off its own `EventLook.idle_is_stepping()` call; `EventLook.draw_body()` only picks `frame_b`
-## here when it draws the whole scene itself, which happens on the halo's own canvas (`canvas !=
-## self`) or with no slices standing. The fallen tree and the works fence have nothing that moves
-## and answer their one picture either way.
-static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := false) -> String:
+## Neither scene has anything that moves.
+static func wide_scene_texture(look: EventDef.Look, vertical: bool) -> String:
 	match look:
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE_VERTICAL if vertical else FALLEN_TREE
-		EventDef.Look.BURST_MAIN:
-			if frame_b:
-				return BURST_MAIN_VERTICAL_B if vertical else BURST_MAIN_B
-			return BURST_MAIN_VERTICAL if vertical else BURST_MAIN
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
 
@@ -1042,6 +1025,8 @@ const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	CarCrash.PAGE,
 	SidewalkPeople.PAGE,
+	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
+	&"burst_water_main_paved_up", &"burst_water_main_shadow",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1188,8 +1173,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			for runs_up: bool in [false, true]:
 				_collect(sources, CarCrash.on(runs_up).pictures())
 		EventDef.Look.BURST_MAIN:
-			_collect(sources, [BURST_MAIN, BURST_MAIN_VERTICAL, BURST_MAIN_B,
-					BURST_MAIN_VERTICAL_B])
+			_collect(sources, StreetLoop.drawn_as(look).pictures())
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
 		EventDef.Look.WORKS_FENCE:

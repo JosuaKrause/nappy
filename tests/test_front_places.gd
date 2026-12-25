@@ -1,9 +1,9 @@
 extends RefCounted
-## `UpperWindows`, the windows a dumpster's chute can hang from: which of them are near a point, on its line alone, and in
+## `FrontPlaces`, the windows a dumpster's chute can hang from: which of them are near a point, on its line alone, and in
 ## what order. The points here are plain numbers.
 
 func run(t: TestRunner) -> void:
-	var windows := UpperWindows.new()
+	var windows := FrontPlaces.new()
 	t.check(windows.near(Vector2.ZERO, 1000.0).is_empty(), "with no house there is none")
 	for x: float in [100.0, 164.0, 228.0, 400.0]:
 		windows.add(Vector2(x, 50.0))

@@ -1471,17 +1471,14 @@ func _whole_ink_width(page: Image, picture: String) -> float:
 	return float(image.get_used_rect().size.x) / (float(image.get_width())
 			/ EventPictures.native_size(picture).x)
 
-## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
-## asked for no shadow under it — the row's look says whether a shadow goes under its body
-## (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads, and this pins that
-## answer the same way the rest of this file pins one rather than calling a `_draw_*` function
-## directly. `fallen_tree` shares the row's single-body geometry (`docs/EVENTS.md`, "Seal
-## pictures") and keeps the ordinary shadow, so that answer is the only difference between the two.
+## The burst water main tears the ground open and covers none of it, so no patch of shade goes under its body: the row's
+## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. What stands up out of
+## it has the long shadow of its model (`StreetLoopLook`). `fallen_tree` lies on the ground and keeps the patch.
 func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 	t.check(not Shipped.rows().by_id("burst_water_main").look().casts_a_shadow(),
-			"burst_water_main opts out of the body shadow every other seal draws")
+			"no patch of shade goes under the burst water main")
 	t.check(Shipped.rows().by_id("fallen_tree").look().casts_a_shadow(),
-			"fallen_tree, burst_water_main's same-geometry sibling, keeps the ordinary body shadow")
+			"and one goes under the fallen tree, which lies on the ground")
 
 ## **Every drawn vehicle that moves rolls on a wheels picture of its own** (one rendered from a model
 ## is `tests/test_modelled_vehicle.gd`'s), one per view, baked on the
