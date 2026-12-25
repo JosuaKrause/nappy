@@ -1737,7 +1737,8 @@ func put_out_the_garbage(plans: Array[EventPlan]) -> void:
 
 ## **What no large heap may stand on today**: where she tears a sheet that hangs, and every sidewalk the day's routes are walked
 ## along (`Corridor.walked_sidewalks()`), the way to the swing of day 12 and to the station's door on the last night among them,
-## which stay as wide as the day's plan left them. Nothing before the first day with a large heap.
+## which stay as wide as the day's plan left them; and that night the whole street of the door, which she may come down from
+## either end. Nothing before the first day with a large heap.
 func _ground_no_heap_narrows() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	if _day < GarbageSacks.LARGE_DAY:
@@ -1748,6 +1749,8 @@ func _ground_no_heap_narrows() -> Array[Rect2]:
 		for walked: Array in tree.corridor().walked_sidewalks(_map):
 			var sidewalk: Rect2 = walked[2]
 			found.append(sidewalk)
+	if _day == Tuning.POWER_STATION_DAY and _map.has_power_station():
+		found.append(_map.tile_rect_to_world(_map.power_station_door_street().tile_rect()))
 	return found
 
 ## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
