@@ -476,6 +476,10 @@ src/
 	  plan_builder.gd       builds one event's plan at a tile: a row's facing, its route along
 	                        the street, room among placed plans, where its body stands; handed the map
 	                        and what it asks (what stops a row, where a body stands, the room)
+	  drawn_boxes.gd        what the placement asks about the pictures on the screen (`DrawnBoxes`): the box a
+	                        standing vehicle's picture covers, the boxes of the people who stand and, asked
+	                        first, one box they all lie in, answered by the simulation's placement_pictures.gd,
+	                        which the builder is handed
 	  row_ground.gd         which tiles a row may stand on today and how many times over each is
 	                        offered: one object a walk, made at dawn and handed to every placement
 	                        that asks, then to the walk; handed the map, the corridor, the
@@ -596,7 +600,8 @@ src/
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
-	                        kept free of rows, a lamp's foot kept clear of standing bodies, what
+	                        kept free of rows, nobody standing where a parked vehicle is drawn over him,
+	                        a lamp's foot kept clear of standing bodies, what
 	                        lies ahead of a row on its own ground and in nobody's place, her
 	                        way past a park's benches and a place no tree of it hides, the
 	                        road of a street kept open for the fire's engine, one
@@ -633,6 +638,8 @@ src/
 	  event_footprints.gd   where a row's pictures and body stand, off the pictures themselves: the
 	                        box it draws, all it can put on the screen, its solid footprint and its
 	                        spine, the roadblock guard's post, a warning's picture
+	  placement_pictures.gd the boxes of the pictures the day's placement asks about (`DrawnBoxes`): a
+	                        standing vehicle's, a person's, a filled sidewalk's people's
 	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped
@@ -1997,6 +2004,9 @@ kills a process whose log passes 50 MB.
   path, a crouching row that holds still until it bolts.
 - `test_events_pursuit.gd` — the chase on a rig that accelerates: the three answers she can
   give, a pursuer kept waiting, and one stopped by a wall.
+- `test_in_view_rule.gd` — `InViewRule` over a fake of the pictures' boxes, and
+- `test_placement_pictures.gd` — the boxes `PlacementPictures` answers for plans built on drawn
+  streets.
 - `test_event_manager.gd` — the manager over drawn streets, with plans of the case's own:
   retirement, successors, summed excitement, streaming. Its header says which cases stand it on
   the generated map (a day started through it) or in a city (the city's own dawn), and why: an
