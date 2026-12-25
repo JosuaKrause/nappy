@@ -251,7 +251,7 @@ func _draw_arrow(def: EventDef, world_position: Vector2, distance: float,
 	# `announces_its_coming()`; every warned row announces, so the two paths draw the same rows.)
 	# The size comes from the region table rather than from the texture, so the badge's own fit is
 	# arithmetic that needs nothing loaded; the region itself is the one thing here that does, and
-	# the `events` page and the `men`'s are held for the whole process from either boot's own loading
+	# the `events`, `men` and `dogs` pages are held for the whole process from either boot's own loading
 	# window (`main.RESIDENT_GROUPS`), so they are there in the building as in the city.
 	var silhouette := EventPictures.silhouette_of(def.picture())
 	var art := Vector2(AtlasTable.baked().native_size(silhouette[0]))

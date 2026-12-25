@@ -86,7 +86,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | finale_explosion     |      wall |      24.0 |              — |           — |        300.0 |        520.0 |            — |            — |         — |             122.4 |
 | lane_crater          |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | impact_crater        |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
-| masked_pursuer       |      wall |      18.0 |              — |           — |         28.0 |        120.0 |            — |            — |     195.0 |              14.3 |
+| masked_pursuer       |      wall |      18.0 |              — |           — |         28.0 |        120.0 |            — |            — |     175.5 |              14.3 |
 | basement_steam       |  friction |      25.0 |              — |           — |         24.0 |         90.0 |          4.0 |          6.2 |         — |              18.7 |
 
 ## Walking at a fixed distance — awake
@@ -287,7 +287,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | finale_explosion     |     -40.3 |     -40.3 |     -40.5 |     -40.7 |     -41.3 |        -42.1 |
 | lane_crater          |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
 | impact_crater        |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
-| masked_pursuer       |       5.5 |       5.3 |       4.7 |       1.6 |       0.0 |          0.0 |
+| masked_pursuer       |       5.8 |       5.7 |       5.0 |       1.6 |       0.0 |          0.0 |
 | basement_steam       |         — |      -8.4 |      -7.8 |      -4.0 |       0.0 |          0.0 |
 
 ## The pass — asleep
@@ -354,5 +354,5 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | finale_explosion     |     -44.3 |     -44.3 |     -44.4 |     -44.4 |     -44.5 |        -44.6 |
 | lane_crater          |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
 | impact_crater        |         — |     -11.4 |     -11.0 |      -8.6 |       0.0 |          0.0 |
-| masked_pursuer       |       1.0 |       0.9 |       0.6 |      -0.6 |       0.0 |          0.0 |
+| masked_pursuer       |       1.0 |       1.0 |       0.7 |      -0.8 |       0.0 |          0.0 |
 | basement_steam       |         — |      -8.4 |      -7.8 |      -4.0 |       0.0 |          0.0 |

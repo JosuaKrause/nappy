@@ -183,7 +183,7 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 	EventDef.Look.CLOSING_ROADBLOCK,
 	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
-	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
+	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT,
 	EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
 ]
 
@@ -888,10 +888,10 @@ func _test_a_wide_scene_faces_its_street(t: TestRunner) -> void:
 			"an east-west street draws its directional picture, not the same one relabelled")
 	t.check(horizontal != vertical, "and the two are not the same asset")
 
-	# The other three whole-scene rows carry the same guarantee — checked once each rather than
+	# The other two whole-scene rows carry the same guarantee — checked once each rather than
 	# re-running the segment arithmetic, since `wide_scene_texture`'s own match is what could
 	# regress silently if a future picture forgot its vertical sibling.
-	for look: EventDef.Look in [EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
+	for look: EventDef.Look in [EventDef.Look.CAR_ACCIDENT,
 			EventDef.Look.WORKS_FENCE]:
 		var wide := EventPictures.wide_scene_texture(look, false)
 		var tall := EventPictures.wide_scene_texture(look, true)

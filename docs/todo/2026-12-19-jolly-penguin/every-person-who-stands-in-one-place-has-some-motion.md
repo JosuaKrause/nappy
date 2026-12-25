@@ -16,7 +16,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 9 | Poster crew at the advertising column (`poster_crew_square`) | `poster_crew_square_*`, no second picture | nothing | none |
 | 10 | The man who shouts (`homeless_yeller`) | `yeller_*` with a second picture each | he paces at 30 px/s and the pictures swap with the ground he covers; no arm or mouth moves | none at rest |
 | 11 | The neighbor parked at his door (`neighbor_heading_home`) | `neighbor_*`; the row is parked | only the first picture | none |
-| 12 | The man walking his dog, and the dog, when stopped | `person_*` and `dog_*` with `_b`, `_c` | the pair's gait while walking; stopped, a fixed picture each. Whether he ever stops is not known (the row has no parking) | none at rest |
+| 12 | The man walking his dog, and the dog, when stopped | `DogWalkerLook`, `dog-walker/walk_*` and `walked-dog/walk_*` | the pair walks in 32 pictures and never stops: over whole days walked he stood in no tick. Him standing and holding against the pull, the dog standing, looking round, sniffing and barking, and its turn on the spot are rendered (the record of the dogs' models, `docs/evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/`) and not in the game: they go in when he is given stops | none, he never rests |
 | 13 | The chatting mother talking (`chatting_mother`) | `chatting_mother_talking_*`, one picture a view | nothing (her walk has two pictures) | none |
 | 14 | The leaf blower | `leaf_blower_*`; the `_b` pictures exist but the code never reaches them | nothing | none |
 | 15 | Protesters | `RankLook`, `protester_*`, `protester_point_*` | nothing; parked, so the first picture, or a pointing pose when a task's objective exists | none |
@@ -24,7 +24,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 17 | The guard of the checkpoint hut | `CheckpointLook`, `art/illustrated/guard/stand_*.png` and `alert_*.png` | nothing; `alert` (his raised hand) replaces `stand` while he warns | none |
 | 19 | The guards posted at a roadblock | `RoadblockLook`, `guard/stand_*.png` | nothing while posted | none |
 | 20 | The robber waiting in his alley (`alley_robbery`, and the task's and the mark's guards) | `PursuerPose`, `robber/stand_*.png`, `alert_*.png` | nothing | none |
-| 21 | The charging dog while it waits | `charging_dog_resting_*`, then `charging_dog_alert_*` | nothing | none |
+| 21 | The charging dog while it waits | `ChargingDogLook`, `charging-dog/sit_*`, then `rise_*` and `alert_*` | it breathes, in 8 pictures | **moves** |
 | 22 | Squirrels sitting up | `FlockLook`, `squirrel_sitting_*`, one picture a view | nothing until they bound off | none |
 | 23 | The cat crouched before it dashes | `cat_crouched_*` | nothing | none |
 | 24 | The food cart's vendor | baked into `food_cart.svg` and `food_cart_end.svg` | nothing | none |
@@ -77,7 +77,7 @@ First the kinds with no motion at all that she sees most. A kind does not wait f
 
 1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, those who wait at a red light included. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
 2. **The guards** (17, 19, 20): at huts and roadblocks, and the robber in his alley, with the rule above: a breath only, and nothing that reads as the raised hand.
-3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
+3. **The animals** (22, 23): sitting squirrels and the crouched cat, a breath only. The waiting dog breathes already (21).
 4. **The one that stands baked into a picture** (24): the food cart's vendor, which needs the picture split and so a new render.
 5. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
 6. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
