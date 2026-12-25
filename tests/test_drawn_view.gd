@@ -406,9 +406,10 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 ## by hand at its own speed over each frame's own length, and the manager's tick is off, so
 ## nothing else moves it, bar the one tick that retires it.
 func _test_the_edge_redraws_only_while_a_badge_is_up_or_coming_down(t: TestRunner) -> void:
-	# The page the badge's picture and the engine's are drawn from, as `main` hands the edge it.
+	# The pages a badge and the engine's own picture are drawn from, as `main` hands the edge them.
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(&"events")
+	for page: StringName in [&"events", &"vehicle_fire_truck"]:
+		atlas.acquire(page)
 	# Handed open ground drawn in a node it holds and a run of its own (`EventSurroundings.on()`,
 	# then `EventManager.setup()`, as the escape's building is set up).
 	var run := RunState.new()
@@ -463,7 +464,8 @@ func _test_the_edge_redraws_only_while_a_badge_is_up_or_coming_down(t: TestRunne
 	edge.free()
 	standing.free()
 	manager.free()
-	atlas.release(&"events")
+	for page: StringName in [&"events", &"vehicle_fire_truck"]:
+		atlas.release(page)
 
 ## Lets one real frame pass and answers whether the engine drew `edge` in it (`drawn`, its count of
 ## `draw` signals).

@@ -69,6 +69,7 @@ FAR = "asks whether something is far enough, and a length by any share is never 
 DAWN = "a rule of the dawn, which stays as seen, so a seed is the same day at every pair of shares"
 STREAM = "held to the radius the events stream in at, which is about the screen"
 PICTURE = "a place or a size within a picture"
+DRAWN_GROUND = "measured on the ground the vehicles' pictures show already (`GroundRule.drawn()`)"
 ORDER = "it only orders places, says whether two are one or counts tiles"
 HEADING = "whether there is a heading, or how long a held one is"
 NO_LENGTH = "not a length of the world: a string's, an array's, or a turn's or a walked line's own answer"
@@ -229,6 +230,8 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/vehicle_touch.gd", "is_out_of_reach"): BODY,
     ("src/vehicle_touch.gd", "_seconds_until_against"): BODY,
     ("src/vehicle_touch.gd", "where_she_walks"): HEADING,
+    ("src/events/simulation/behaviours/trailing_back.gd", "_off_after"): DRAWN_GROUND,
+    ("src/events/simulation/behaviours/trailing_back.gd", "_work_out"): DRAWN_GROUND,
     ("src/world/driven_way.gd", "pieces_near"): BODY,
     ("src/world/driven_way.gd", "touches"): BODY,
     ("src/world/lane_berth.gd", "lay"): BODY,
@@ -241,6 +244,9 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/visuals/eight_direction.gd", "update"): HEADING,
     ("src/world/modelled_figure.gd", "ground_seen"): PICTURE,
     ("src/world/release_latch.gd", "update"): HOLD,
+    ("src/world/road_share.gd", "room_along"): BODY,
+    ("src/world/road_share.gd", "_reaches"): BODY,
+    ("src/world/road_share.gd", "_drives_into"): BODY,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
     ("src/world/separation_pass.gd", "look"): BODY,

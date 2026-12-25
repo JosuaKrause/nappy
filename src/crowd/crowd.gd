@@ -234,6 +234,8 @@ var _curbs: CurbPlaces
 var _gap: GapInTheTraffic
 ## Who of the crowd is on a road, which its cars look at.
 var _people := PeopleOnTheRoad.new()
+## What its cars and an event's long one know of each other: the map's (`WorldMap.road_share()`), its own until it has one.
+var _share := RoadShare.new()
 var _asks_of_the_people := 0
 ## How long a horn is in the street she stands in, in seconds, read once a tick from her own tile.
 var _horn_time := 0.0
@@ -384,7 +386,8 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 	_map = map
 	_wish = CrosswalkWish.new(map, signals)
 	_curbs = CurbPlaces.new(map, signals)
-	_gap = GapInTheTraffic.new(_cars, signals)
+	_share = map.road_share()
+	_gap = GapInTheTraffic.new(_cars, signals, _share)
 	_asks_within = Tuning.CAR_JUNCTION_SIGHT + map.lattice().longest_period_px()
 	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
@@ -1092,6 +1095,8 @@ func _give_way_at_junctions() -> void:
 		arriving.append(agent)
 		arriving_from.append(distance)
 
+	if _share.is_asked():
+		_share.tell(_where_the_cars_are(), occupied)
 	# The boxes held now, for every placement this frame to look at: a car recycled or put down
 	# is a placement, and one that lands in a box the crossing arm holds is inside a car the
 	# negotiation below can do nothing about (see `CarStrategy.is_clear_of_crossing_traffic()`).
@@ -1101,12 +1106,19 @@ func _give_way_at_junctions() -> void:
 		if int(occupied.get(junction, 0)) == 3:
 			_collide_in_the_box(inside_the_box[junction])
 
+	# A box an event's car takes is held on both axes: nobody enters it until that car is out.
+	for box in _share.boxes_taken():
+		occupied[box] = 3
+		_traffic.hold_box(box, 3)
+	# And one it comes to behind others is theirs: the queue before it goes first and the other arms wait.
+	var cleared := _share.boxes_cleared()
+
 	for junction: Vector2i in approaching:
 		var queue: Array[CrowdAgent] = approaching[junction]
 		var distance_of: Array[float] = distances[junction]
 		var busy := int(occupied.get(junction, 0))
 		var signalled := _signals != null and _signals.is_signalled(junction)
-		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, her at
+		# What keeps a car out whoever has right of way: an event's long car coming along another arm, a crossing car in the box, a red light, her at
 		# the crosswalk beyond, no room beyond.
 		var can_go: Array[bool] = []
 		var has_a_turn: Array[bool] = []
@@ -1116,7 +1128,8 @@ func _give_way_at_junctions() -> void:
 			var strategy := queue[i].lane().strategy()
 			var is_red := GiveWay.is_red(_signals, junction, vertical)
 			var waits := strategy.waits_for_people() and strategy.has_stood_before_the_junction() < CarStrategy.STANDS_FOR_PEOPLE
-			var is_free := not is_red and not waits and not strategy.past_her().holds_before_the_junction() \
+			var makes_way := cleared.has(junction) and queue[i].heading().dot(cleared[junction]) < 0.5
+			var is_free := not makes_way and not is_red and not waits and not strategy.past_her().holds_before_the_junction() \
 					and _can_clear_the_box(queue[i], distance_of[i])
 			strategy.be_told_of_the_junction(is_free, is_red)
 			is_free = is_free and not strategy.waits_for_people()
@@ -1142,6 +1155,13 @@ func _give_way_at_junctions() -> void:
 	# Nor is a car put down in a box with somebody of the crowd on the road there.
 	for where in _people.where_they_are():
 		_traffic.hold_box(Vector2i(where.x, where.y), 3)
+
+func _where_the_cars_are() -> Array[RoadShare.Car]:
+	var ground := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	var cars: Array[RoadShare.Car] = []
+	for agent in _cars:
+		cars.append(RoadShare.Car.new(agent.global_position, agent.heading(), ground.half_extents(agent.heading())))
+	return cars
 
 ## Cars stop at a checkpoint gate exactly the way they stop at a red light: a hold found here, told
 ## to the car (`LaneMover.Lane.find_a_gate_to_hold_at()`) and consumed by `CarStrategy._give_way()`

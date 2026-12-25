@@ -2077,6 +2077,22 @@ own stream), so it leaves every hand and every other street's kind where they we
 still the weighted shuffle below. An authored scene's pinned closures are held to the day's drawn count
 in the scene's own city.
 
+### The streets kept open for the fire's engine
+
+**On the day a house burns (day 3), the houses that may burn are picked first and the streets are shut round them**
+*(inbox #2814: "just rig the placement so you choose potential burning house locations first and make sure there are 3
+consequtive open street segments. do that before placing the barriers for the day")*. `FireStreets` picks them once the
+day's route tree and the region wall stand and before the first closure: every street across the screen that a route walks
+with a building's front beside it, wherever it is one of three streets on end on one line that all carry cars, with no pedestrian
+street across the junctions between and beside them, since its paving takes the whole junction. Those three
+are kept open for the day, so the engine comes straight along the house's own street from one side or the other. Where a
+street has more than one such row, the one that keeps the fewest further streets open is taken.
+
+Whatever would shut a street is told and asks before it is accepted (`FireStreets.keeps_open()`): a closure takes another
+street, so the day closes as many; a seal on such a street is one of the pairs that stand on its two sidewalks and leave
+the road free; and no row of the day lies on its road (`KeptRoadRule`). The fire takes one of the houses as she walks
+(`docs/EVENTS.md`, "A set piece happens where she is going").
+
 ### Where a closure goes — a wall, off the corridor
 
 **A closure is never placed on the day's corridor**, and preferentially lands on a turning off it
@@ -2165,7 +2181,8 @@ and the later acts' wreckage) stands as many bodies as its width needs across th
 sidewalk to sidewalk, so nothing gets past, the outer two flush with the street's edges so none
 reaches over the buildings either side (`StreetSpread.of_a_row()`). A **soft** seal takes both pavements (`construction`,
 `cafe_tables`, `market_stall` or `delivery_van`, one on each side) and leaves the carriageway open:
-the road is always still there, so a soft seal always costs time, never the day. A soft seal's
+the road is always still there, so a soft seal always costs time, never the day. It is the only kind that stands on a
+street kept open for the fire's engine. A soft seal's
 street is open to the day's rows and the ground of its two bodies is not: no row stands within two
 tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; `docs/EVENTS.md`,
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
@@ -2595,10 +2612,13 @@ burnt. `burning_building` only ever catches on a wall `building.gd` actually
 draws (`EventDef.Pavement.AT_THE_FRONT`, the frontage lane of a north sidewalk, and only where the
 tile behind it is on the map), so there is always a real facade behind the scar to burn. Never the
 power station's: its facade is drawn whole whatever its condition says, and its transformer yard
-has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
+has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). It burns on a
+street the day keeps open for its engine ("The streets kept open for the fire's engine") wherever her way ahead holds one no
+more than ten blocks further to walk to than the nearest front (`WalkSiting.A_KEPT_STREET_WITHIN`: past that she has mostly
+parted from the branch it is on, and would never see it burn), and where it holds none, not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than `RoadsToAFront.ROOM` (1216px) of road at the other. Such a front burns only
+at one end with less than 1372px of road (`RoadsToAFront.ROOM_BUT_FOR_ITS_LENGTH` and the engine's own length) at the other. Such a front burns only
 where a look at her way offers the fire no other within a block of it, and only where a road ends in
 reach of it.
 
