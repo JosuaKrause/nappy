@@ -88,8 +88,8 @@ A hedged park's lawn is 8 by 8 tiles inside its hedge, with paths 40 px wide fro
 | Flower bed, round or long | body | 58 by 37, 66 by 20 | on the lawn, 8 px off a path | 0 to 2 a park |
 | Slide | body | 65 by 10 | the playground's ground | once at most |
 | Seesaw | body along its beam | about 70 by 6 | the playground's ground | once at most |
-| Swing | none, as today's frame | 80 by 26 | where today's stands: day 12's task ends under it | always |
-| Sandbox | none | 54 by 31 | the playground's ground | once at most |
+| Swing | body where its model stands on the ground (minty-ibis-pebbly-walrus) | 80 by 26 | where today's stands: day 12's task ends under it | always |
+| Sandbox | body where its model stands on the ground (minty-ibis-pebbly-walrus) | 54 by 31 | the playground's ground | once at most |
 | Park tree: oak, maple, birch; woods: beech, fir, bush | a small one at the foot, the woods' with their models (striped-kestrel) | trunk | off paths, playground, monument and a way in's cells; no crown over a bench, a path south of it or a way in; the fir at the edges | what the spacing lets in; today's count is the cap |
 
 - **A park's bodies keep 40 px** from each other, from the hedge and from the swing, so no park has a pocket. A bench never narrows a path.
@@ -309,7 +309,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 Nothing waits for an answer. How many, and how each thing looks to walk past, is judged on the pictures of section 5 and in the game.
 
 **Told:**
-- hydrants, mailboxes, newspaper boxes, bicycle stands, bins, benches, flower beds, the slide and the seesaw stop her; lamps, lights, the swing and the sandbox do not; of the trees, the parks' get a small body at the foot and the street trees' is open until measured (inbox #2846 in gentle-sparrow; the entry striped-kestrel);
+- hydrants, mailboxes, newspaper boxes, bicycle stands, bins, benches, flower beds, the slide and the seesaw stop her; lamps, lights, the swing and the sandbox do not (in the game the swings and the sandbox do stop her, the record minty-ibis-pebbly-walrus); of the trees, the parks' get a small body at the foot and the street trees' is open until measured (inbox #2846 in gentle-sparrow; the entry striped-kestrel);
 - the walkers of the crowd step to the other lane at such a thing and back;
 - her own street and the main road have no boxes and no bins, and her street no lamp but at its crossings;
 - the sidewalks the lessons of days 1 and 2 stand on have no boxes and no bins either;

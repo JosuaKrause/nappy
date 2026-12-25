@@ -2228,7 +2228,7 @@ lobby's door takes her he comes no nearer than 39px, 15.5 past his catch (`Event
 landing's floor, where she stands and is caught. Going down the landing first and then turning, she has the
 same 0.6s, with 12.5px to spare on the slowest such line until the door takes her; 0.7s is in time on all of them, the slowest by a
 hair, and 0.8s on one. **A walker gets away only if she already holds her way as the picture appears, and
-then by a few pixels**: with a stick from straight left to 60 degrees below it, by 2.5 to 6.5px, as the door
+then by a few pixels**: with a stick from straight left to 60 degrees below it, by 2.0 to 6.1px, as the door
 is taking her; steeper she is caught. Setting off 0.1s later she is caught but at 45 and 50 degrees (by half a
 pixel), and 0.2s later on every stick. Walking down for a second and a half before she runs is in time on
 every line down the landing. A fifth of a second up the wrong flight, up and toward him, is in time if she
