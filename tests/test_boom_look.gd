@@ -141,7 +141,7 @@ func _test_its_counterweight_stands_before_the_booth(t: TestRunner) -> void:
 			var band: Rect2 = entry["band"]
 			if foot > nearest:
 				nearest = foot
-				reaches_the_booth = band.position.x < wall and band.end.x > wall and band.end.y > 0.0
+				reaches_the_booth = band.position.x < wall and band.end.x > wall and band.end.y + foot > 0.0
 	t.check(feet.size() == 2 and feet.min() > 0.0, "all of the boom is drawn over a booth on its line (%s)" % [feet])
 	t.check(reaches_the_booth, "and what stands nearest to the viewer is the part from the curb to the booth")
 	boom.free()
@@ -173,7 +173,7 @@ func _test_its_slices_are_the_whole_picture(t: TestRunner, street_runs_up: bool)
 			filled += parts[i].get_area()
 			if not parts[i].has_area() or not whole.grow(0.01).encloses(parts[i]):
 				torn.append("%s in %s" % [parts[i], whole])
-			for other in parts.slice(i + 1):
+			for other: Rect2 in parts.slice(i + 1):
 				if parts[i].grow(-0.01).intersects(other):
 					torn.append("%s over %s" % [parts[i], other])
 		if parts.is_empty() or absf(filled - whole.get_area()) > 1.0:

@@ -58,7 +58,7 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
 |---|---|---|
 | cabinet | holds the motor and carries the arm | plain steel, to her waist, a door with a handle, beside the lane |
 | bearings | the arm turns between them | two cheeks on the cabinet's lid with the bolt through them |
-| counterweight | balances the arm | a short striped arm behind the pivot, outside the cabinet and on the viewer's side of it, so it sinks as the long one rises; a block of steel more than two and a half times as wide as that arm, its corners taken off, that ends just over the ground |
+| counterweight | balances the arm | a short striped arm behind the pivot, outside the cabinet and on the viewer's side of it, so it sinks as the long one rises; a block of steel two and a half times as wide as that arm, its corners taken off, that ends just over the ground |
 | upper beam | carries everything | thick, from the pivot to the fork, deepest near the pivot |
 | lower beam | closes the gap a car or a pram could go under | 16 cm over the road, shorter at both ends, so it hits nothing |
 | gusset, slanted end, crosspiece | tie the lower beam to the upper one | a solid plate near the pivot, a slope and a post at the far end |
@@ -71,7 +71,7 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
   there as well. The game draws the lowered arm in three parts (`BarrierKit.BOOM_CUTS`), so that it lies before a car of the upper lane and behind one
   of the lower.
 - **The counterweight against the photograph**, both measured by the thick beam at the pivot: there the block is 1.65 beams wide, 1 long, and its
-  arm 0.6 wide; here 2 wide, 1.4 long and 0.75, a little larger so that it reads at the game's size.
+  arm 0.6 wide; here 1.85 wide, 1.25 long and 0.75, a little larger so that it reads at the game's size.
 - **What stands where.** Cabinet, short arm and weight stand nearer to the viewer than the booth's wall and its window's ledge, and nothing else stands
   on the ground the weight sinks to. On a street running up the game draws them as a part of its own, sorted at its own foot
   (`BarrierKit.BOOM_FOOT`), over the booth; the weight ends short of the guard, who stands nearer still.
@@ -116,3 +116,11 @@ uv run python $here/sheet.py --out army-and-police.webp "Army=DIR/shots-F" "Poli
 ```
 
 The police's row is day 8's, the army's day 13's.
+
+The boom's three pictures, taken on the tree of the commit that holds them, on the street running up with `FAR=1`, so that the whole arm is in the picture:
+
+```bash
+FAR=1 CLIP=boom DAY=9 SEED=4242 EACH=1 FIRST=3 ONLY=checkpoint_gate-3-up SHOTS=DIR/boom godot ... probes/in_the_game.gd   # as above
+CLIP=boom DAY=9 SEED=4242 EACH=1 FIRST=2 ONLY=checkpoint_gate-3-across SHOTS=DIR/boom godot ... probes/in_the_game.gd
+uv run python $here/boom_in_the_game.py --up DIR/boom/checkpoint_gate-3-up-4 --across DIR/boom/checkpoint_gate-3-across-3 --photos docs/reference --out DIR
+```

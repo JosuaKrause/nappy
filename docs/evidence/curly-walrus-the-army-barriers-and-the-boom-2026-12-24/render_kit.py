@@ -25,4 +25,5 @@ if __name__ == "__main__":
 
     kind = os.environ.get("KIND", CHOSEN)
     render.THINGS = police.THINGS | booths.THINGS | (army.things(kind) if kind in "ABC" else fence_on_wall.THINGS) | boom_with_its_sign.THINGS
+    render.thing_picture = booths.corner_alone(render.thing_picture)
     render.main()

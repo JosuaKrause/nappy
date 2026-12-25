@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROUND = {"up": (470, 100, 950, 660), "across": (540, 0, 1020, 560)}  # the part of a capture round the whole boom
 NEAR = {"up": (480, 190, 930, 600), "across": (570, 0, 1020, 410)}  # and nearer, with the counterweight and its booth in the middle
-FOOT = {"up": (710, 400, 870, 560), "across": (700, 180, 860, 340)}  # and the counterweight alone
+FOOT = {"up": (710, 400, 870, 560), "across": (705, 130, 865, 290)}  # and the counterweight alone
 SHOWN = ((3, "shut"), (5, "half up"), (12, "up"))
 PICTURES, GAP, HEAD = 32, 8, 26
 DARK, LIGHT = (38, 36, 42), (236, 232, 224)

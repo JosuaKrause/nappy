@@ -126,7 +126,7 @@ static var _booms: Dictionary[bool, Array] = {
 		Picture.new("boom_up_5", Vector2(75.0, 132.0), Vector2(89.0, 15.0)),
 	],
 	false: [
-		Picture.new("boom_across_0", Vector2(20.0, 100.0), Vector2(45.0, 66.0)),
+		Picture.new("boom_across_0", Vector2(20.0, 99.0), Vector2(45.0, 66.0)),
 		Picture.new("boom_across_1", Vector2(20.0, 99.0), Vector2(45.0, 66.0)),
 		Picture.new("boom_across_2", Vector2(20.0, 99.0), Vector2(67.0, 66.0)),
 		Picture.new("boom_across_3", Vector2(20.0, 128.0), Vector2(87.0, 66.0)),

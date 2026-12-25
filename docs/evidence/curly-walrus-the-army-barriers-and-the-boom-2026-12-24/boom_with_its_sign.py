@@ -118,16 +118,16 @@ def counterweight(arm, beside):
     on.thing(2.5, 1)
     arm.block(-3.0, 1.8, -2.2, 2.6, HALF, middle + 2.0, IRON)
     on.thing(2.5, 1)
-    arm.slab([(-3.4, 3.2), (-2.4, 2.2), (2.0, 2.2), (3.0, 3.2), (3.0, 10.4), (2.0, 11.4), (-2.4, 11.4), (-3.4, 10.4)], middle - 3.2, middle + 3.2, YELLOW)
-    arm.block(-12.6, -3.4, 3.8, 9.8, middle - 2.4, middle + 2.4, YELLOW)
+    arm.slab([(-3.4, 1.4), (-2.4, 0.4), (2.0, 0.4), (3.0, 1.4), (3.0, 8.8), (2.0, 9.8), (-2.4, 9.8), (-3.4, 8.8)], middle - 3.2, middle + 3.2, YELLOW)
+    arm.block(-10.8, -3.4, 2.1, 8.1, middle - 2.4, middle + 2.4, YELLOW)
     on.thing(0, 0)
     for v0, v1 in ((middle + 2.1, middle + 2.55), (middle - 2.55, middle - 2.1)):
-        arm.plates(-12.2, -3.6, 4.9, 8.7, v0, v1, 2.9)
+        arm.plates(-10.4, -3.6, 3.2, 7.0, v0, v1, 2.3)
     on.thing(3, 1)
-    u0, u1, w0, w1, off = -23.4, -12.2, -1.2, 14.8, 2.4  # its four corners are taken off
+    u0, u1, w0, w1, off = -20.0, -10.0, -2.4, 12.6, 1.7  # its corners are taken off, and it turns past the guard's sleeve
     arm.slab([(u0, w0 + off), (u0 + off, w0), (u1 - off, w0), (u1, w0 + off), (u1, w1 - off), (u1 - off, w1), (u0 + off, w1), (u0, w1 - off)], beside, beside + thick, WEIGHT)
     on.thing(0, 0)
-    arm.block(-19.6, -17.4, 1.6, 3.8, beside + thick, beside + thick + 0.5, IRON)  # the bolt it hangs by
+    arm.block(-17.0, -14.8, 0.2, 2.4, beside + thick, beside + thick + 0.5, IRON)  # the bolt it hangs by
 
 
 def cabinet(on, across):
