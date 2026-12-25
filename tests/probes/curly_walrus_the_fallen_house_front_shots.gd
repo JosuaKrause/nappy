@@ -6,7 +6,7 @@ extends RefCounted
 ## Not a suite: it draws rather than asserts. `PICTURES` is the folder `make.py` of
 ## `docs/evidence/curly-walrus-the-fallen-house-front-2026-12-25/` wrote and `SHOTS` the one the captures go to, two for each picture,
 ## `<name>-<upper|lower>.png`, the lower `STEP` px of the world further down. `TAKE` lists what to take, each
-## `<front|wall>:<north|south|west|east>[:torn]:<number>`, the number saying which of the places that would do. With no `TAKE` it
+## `<front|wall>:<north|south|west|east>[:torn|:before]:<number>`, the number saying which of the places that would do. With no `TAKE` it
 ## prints, for each side, the places that would do, the floors of their house and the number of its bricks' color.
 ##
 ##     TAKE="front:south:0" SHOTS=<folder> PICTURES=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
@@ -83,7 +83,7 @@ func _take(t: TestRunner, main: Node, take: String) -> void:
 	var words := take.split(":")
 	var kind := words[0]
 	var side := words[1]
-	var torn := words.size() > 3
+	var torn := words[2] == "torn"
 	var place: Place = _found[side][int(words[-1])]
 	var house := place.house
 	var vertical := side in ["west", "east"]
@@ -97,7 +97,9 @@ func _take(t: TestRunner, main: Node, take: String) -> void:
 	for tree in _city.props():
 		tree.visible = false
 	var laid: Array[Node] = []
-	_lay_the_heap("heap_%s_%s_%d" % [kind, side, _brick(house)], place.middle, 24.0 if vertical else 118.0, laid)
+	# As the first model of a west or an east wall had it: the heap on the gap's own row of the screen.
+	var lies := place.middle - Vector2(0.0, house.wall_tiles() * 32.0 if words[2] == "before" else 0.0)
+	_lay_the_heap("heap_%s_%s_%d" % [kind, side, _brick(house)], lies, 24.0 if vertical else 118.0, laid)
 	if side == "south":
 		var foot := Vector2(place.middle.x, house.global_position.y)
 		_lay_the_windows(house, place.middle.x, laid)
@@ -114,6 +116,9 @@ func _take(t: TestRunner, main: Node, take: String) -> void:
 		camera.offset = place.middle + Vector2(0.0, middle + (n - 0.5) * STEP) - _her.global_position
 		camera.reset_smoothing()
 		await _pass(t, 45)
+		for piece in house.get_children():  # nothing moves behind the windows of a house with its front gone
+			if side == "south" and piece is RoomRunner.MovingWindow:
+				(piece as RoomRunner.MovingWindow).visible = false
 		await _save(t, "%s-%s" % [take.replace(":", "-"), "lower" if n else "upper"])
 	camera.offset = Vector2.ZERO
 	print("SHOT %s: %s, %d floors, brick %d" % [take, place.middle, _floors(house), _brick(house)])

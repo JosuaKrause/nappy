@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--say", nargs="*", default=[])
     parser.add_argument("--cut", nargs=4, type=int, default=(140, 0, 1000, 1080))
     parser.add_argument("--quality", type=int, default=86)
+    parser.add_argument("--times", type=int, default=1, help="how many times as large as on the screen")
     options = parser.parse_args()
     left, top, wide, high = options.cut
     head, gap = 28 if options.say else 0, 10
@@ -50,6 +51,7 @@ def main():
         sheet.paste(whole(options.shots, name).crop((left, top, left + wide, top + high)), (x, head))
         if n < len(options.say):
             draw.text((x + 6, 5), options.say[n], INK, font(15))
+    sheet = sheet.resize((sheet.width * options.times, sheet.height * options.times), Image.Resampling.NEAREST)
     sheet.save(options.out / options.named, quality=options.quality, method=6)
 
 

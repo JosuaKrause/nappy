@@ -207,8 +207,9 @@ def masonry(scene, chance, broken, left, right):
                 scene.box((c - 0.1, -0.2, z), (d + 0.1, THICK - 0.4, z + COURSE), blend(MORTAR, brick, 0.35))
 
 
-def slab(scene, chance, broken, z, left, right, roof=False):
-    """A floor, or the roof, broken off toward the street: its boards, the joists under them and the plaster of the ceiling below."""
+def slab(scene, chance, broken, z, left, right, between, roof=False):
+    """A floor, or the roof, broken off toward the street: its boards, the joists under them and the plaster of the ceiling below.
+    The joists show only `between` the ends of the wall that still stands."""
     starts, y = [], 8.0
     x = left
     while x < right:
@@ -227,6 +228,8 @@ def slab(scene, chance, broken, z, left, right, roof=False):
     if z < 1:
         return starts
     for x, start in starts[1::3]:
+        if not between[0] + 4 < x < between[1] - 4:
+            continue
         scene.thing(2.2, 1.0)
         out = start - chance.uniform(1, 11)
         beam(scene, (x, out, z - 6.0 - chance.uniform(0, 1.5)), (x, broken.deep + 2, z - 6.0), 5.0, 8.0, BOARD_DARK)
@@ -314,13 +317,18 @@ def south(scene, broken):
     courses = round(broken.floors * 20)
     left, right = edges(chance, courses)
     x0, x1 = min(left) - 2, max(right) + 2
+
+    def ends(course):
+        near = slice(max(course - 4, 0), course + 2)
+        return max(left[near]), min(right[near])
+
     scene.thing(0, 0)
     scene.box((-200, broken.deep + 4, 0), (200, broken.deep + 6, broken.high - 2), DARKER)
     for k in range(broken.floors):
         rooms(scene, chance, broken, k, x0, x1)
-        slab(scene, chance, broken, k * FLOOR + 0.05, x0, x1)
+        slab(scene, chance, broken, k * FLOOR + 0.05, x0, x1, ends(k * 20))
     masonry(scene, chance, broken, left, right)
-    starts = slab(scene, chance, broken, broken.high, x0, x1, True)
+    starts = slab(scene, chance, broken, broken.high, x0, x1, ends(courses), True)
     spill(scene, chance, broken)
     ring = [(left[-1], 0.0), *((max(min(x + 3.5, right[-1]), left[-1]), y + chance.uniform(2.0, 5.0)) for x, y in starts), (right[-1], 0.0)]
     points = [(-500, 0.0), *ring, (500, 0.0), (500, 500), (-500, 500)]

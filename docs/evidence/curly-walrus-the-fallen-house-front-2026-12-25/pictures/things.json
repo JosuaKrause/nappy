@@ -1,0 +1,154 @@
+{
+ "gap_front_east_1": {
+  "foot": [
+   58,
+   70
+  ]
+ },
+ "gap_front_north_1": {
+  "foot": [
+   74,
+   8
+  ]
+ },
+ "gap_front_west_1": {
+  "foot": [
+   4,
+   70
+  ]
+ },
+ "gap_front_west_1_torn": {
+  "foot": [
+   4,
+   70
+  ]
+ },
+ "gap_wall_east_1": {
+  "foot": [
+   58,
+   62
+  ]
+ },
+ "gap_wall_north_1": {
+  "foot": [
+   67,
+   8
+  ]
+ },
+ "gap_wall_west_1": {
+  "foot": [
+   4,
+   62
+  ]
+ },
+ "heap_front_east_1": {
+  "foot": [
+   146,
+   71
+  ],
+  "shadow": [
+   157,
+   55
+  ]
+ },
+ "heap_front_north_1": {
+  "foot": [
+   89,
+   124
+  ],
+  "shadow": [
+   90,
+   122
+  ]
+ },
+ "heap_front_south_5": {
+  "foot": [
+   88,
+   139
+  ],
+  "shadow": [
+   89,
+   122
+  ]
+ },
+ "heap_front_west_1": {
+  "foot": [
+   146,
+   71
+  ],
+  "shadow": [
+   148,
+   55
+  ]
+ },
+ "heap_wall_east_1": {
+  "foot": [
+   146,
+   61
+  ],
+  "shadow": [
+   156,
+   59
+  ]
+ },
+ "heap_wall_north_1": {
+  "foot": [
+   88,
+   122
+  ],
+  "shadow": [
+   90,
+   120
+  ]
+ },
+ "heap_wall_south_5": {
+  "foot": [
+   87,
+   134
+  ],
+  "shadow": [
+   88,
+   122
+  ]
+ },
+ "heap_wall_west_1": {
+  "foot": [
+   145,
+   61
+  ],
+  "shadow": [
+   146,
+   59
+  ]
+ },
+ "open_front_3_5": {
+  "foot": [
+   100,
+   232
+  ]
+ },
+ "open_wall_3_5": {
+  "foot": [
+   100,
+   232
+  ]
+ },
+ "window_a": {
+  "foot": [
+   0,
+   64
+  ]
+ },
+ "window_b": {
+  "foot": [
+   0,
+   64
+  ]
+ },
+ "window_c": {
+  "foot": [
+   0,
+   64
+  ]
+ }
+}
