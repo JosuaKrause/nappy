@@ -74,12 +74,12 @@ The roadblock's signs stand behind the row on a street running up, 17 pixels at 
 
 `pictures/` has 57 pictures and 35 shadows. A booth with its door open and a thing with its lamps out have the shadow of the plain one.
 `things.json` says for each its size, its ground point on the picture and on the shadow, the ground it covers and its height. In the game they are
-a page of 937 by 1090, 4.1 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.8 MB together.
+a page of 957 by 1036, 4.0 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.7 MB together.
 
 ## The pictures
 
-All from the running game, days 8, 9, 13 and 14 of seed 4242, as large as on the screen: the roadblocks and the men who leave them at
-188058f2495a144669e232699ceb12b9c7ace78c, with her pace of #2615 in it, but for the first three of the two kinds (1c713644f3e2aedb7e1887560bfaecf5fed0feeb), whose look has not changed; the checkpoint's stills and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (all refs/pull/2773/head). The clips run at the
+All from the running game, days 8, 9, 10, 13 and 14 of seed 4242, as large as on the screen: the roadblocks and the men who leave them at
+188058f2495a144669e232699ceb12b9c7ace78c, with her pace of #2615 in it, but for the first three of the two kinds (1c713644f3e2aedb7e1887560bfaecf5fed0feeb), and but for what shows a shut row on a street running across, taken with its signs turned (c69427fc72aaeafd2e13d84e311a5a27c439bb98, days 10 and 13: the two kinds; on top of it with the burst water main merged in, days 9 and 13: the men at a wall and the guard who leaves); the checkpoint's stills and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (all refs/pull/2773/head). The clips run at the
 game's own pace: a picture is three frames of a game held to 60 a second and is shown for 50 ms, and she walks 124.2 pixels in a second of
 the clip, as she does in the game (the line `PACE` of `in_the_game.gd`).
 

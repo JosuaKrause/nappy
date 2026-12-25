@@ -89,7 +89,6 @@ const CAR_ACCIDENT_SHADOW := "events/car_accident_shadow"
 ## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
-const BURST_MAIN := "events/burst_water_main"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
 const WORKS_FENCE := "events/works_fence"
 ## Directional siblings for the four whole-street scenes. Vehicles and upright props are authored
@@ -97,20 +96,14 @@ const WORKS_FENCE := "events/works_fence"
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
 const CAR_ACCIDENT_VERTICAL := "events/car_accident_vertical"
 const CAR_ACCIDENT_VERTICAL_SHADOW := "events/car_accident_vertical_shadow"
-const BURST_MAIN_VERTICAL := "events/burst_water_main_vertical"
 const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
-## The crash's and the burst main's second frames, one per street axis: the same canvas and every
-## pixel of the scene but the moving part — the crash's smoke one puff further up, the main's
-## fountain surging and splashing on the rims. `wide_scene_texture()` picks them off
-## `EventLook.idle_is_stepping()`, on the two periods below, since neither scene ever moves.
+## The crash's second frame, one per street axis: the same canvas and every pixel of the scene but
+## the moving part, its smoke one puff further up. `wide_scene_texture()` picks it off
+## `EventLook.idle_is_stepping()`, on the period below, since the scene never moves.
 const CAR_ACCIDENT_B := "events/car_accident_b"
 const CAR_ACCIDENT_VERTICAL_B := "events/car_accident_vertical_b"
-const BURST_MAIN_B := "events/burst_water_main_b"
-const BURST_MAIN_VERTICAL_B := "events/burst_water_main_vertical_b"
 ## A puff of smoke's own tempo: slow enough that the smoke reads as rising rather than flickering.
 const CAR_ACCIDENT_SMOKE_PERIOD := 1.2
-## A splash's: water under pressure surges quickly, so the fountain beats faster than the smoke.
-const BURST_MAIN_SPLASH_PERIOD := 0.5
 
 # ---------------------------------------------------------- eight-view families ---
 # Every family below shares the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd
@@ -770,6 +763,9 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 	var kit := BarrierKit.icon(look, force)
 	if not kit.is_empty():
 		return kit
+	var loop := StreetLoop.drawn_as(look)
+	if loop != null:
+		return loop.icon()
 	match look:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
@@ -799,7 +795,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.FIREFIGHT: return GUNMAN
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CAR_ACCIDENT
-		EventDef.Look.BURST_MAIN: return BURST_MAIN
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
@@ -886,8 +881,7 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		children.beside(StringName(child), native_size(child))
 	return children
 
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
-## `WORKS_FENCE`) draws,
+## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `WORKS_FENCE`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
@@ -898,8 +892,7 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 ## segments are close enough to square for the dimension swap itself. `EventDef.look()` and
 ## `EventInstance.runs_vertically()` together pick the texture, with no field on the def.
 ##
-## `frame_b` asks for the scene's second frame where it has one — the crash's smoke and the burst
-## main's fountain. On screen the two are `EventScenery` layers, one behind each of the scene's
+## `frame_b` asks for the scene's second frame where it has one, the crash's smoke. On screen the two are `EventScenery` layers, one behind each of the scene's
 ## slices (`SpreadLook._build_the_slices()`), and `SpreadLook._update_scenery()` alternates their
 ## frame off its own `EventLook.idle_is_stepping()` call; `EventLook.draw_body()` only picks `frame_b`
 ## here when it draws the whole scene itself, which happens on the halo's own canvas (`canvas !=
@@ -912,10 +905,6 @@ static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := f
 			if frame_b:
 				return CAR_ACCIDENT_VERTICAL_B if vertical else CAR_ACCIDENT_B
 			return CAR_ACCIDENT_VERTICAL if vertical else CAR_ACCIDENT
-		EventDef.Look.BURST_MAIN:
-			if frame_b:
-				return BURST_MAIN_VERTICAL_B if vertical else BURST_MAIN_B
-			return BURST_MAIN_VERTICAL if vertical else BURST_MAIN
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
 
@@ -971,6 +960,8 @@ const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	BarrierKit.PAGE,
 	SidewalkPeople.PAGE,
+	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
+	&"burst_water_main_paved_up", &"burst_water_main_shadow",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1115,8 +1106,7 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [CAR_ACCIDENT, CAR_ACCIDENT_VERTICAL, CAR_ACCIDENT_SHADOW,
 					CAR_ACCIDENT_VERTICAL_SHADOW, CAR_ACCIDENT_B, CAR_ACCIDENT_VERTICAL_B])
 		EventDef.Look.BURST_MAIN:
-			_collect(sources, [BURST_MAIN, BURST_MAIN_VERTICAL, BURST_MAIN_B,
-					BURST_MAIN_VERTICAL_B])
+			_collect(sources, StreetLoop.drawn_as(look).pictures())
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
 		EventDef.Look.WORKS_FENCE:

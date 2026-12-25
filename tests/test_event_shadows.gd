@@ -145,7 +145,8 @@ func _test_the_thief_and_the_policeman_cast_a_long_shadow_each(t: TestRunner) ->
 ## look which puts its shadow down a way of its own is asked too, lying across the street and along it, with a
 ## shadow node and without one. A shadow is filled (`EventDrawer.fill_shadow()`) or painted in the shadow's
 ## color (the crash's own picture of it). The copy is made as `LossFocus` makes it, from the halo of the
-## event's lit rim. Everything either canvas was ever drawn is read, not what it shows now: a halo draws
+## event's lit rim. What shuts a street and never stands still (`StreetLoop`) is left out: it is silent, so it never has a halo nor ends a
+## day, and its picture is numbers that only its own node turns into colors. Everything either canvas was ever drawn is read, not what it shows now: a halo draws
 ## inside its own `draw` signal, before the drawer counts it (`RecordingEventDrawer.shown_on()`).
 func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 	for as_polygons: bool in [false, true]:
@@ -154,7 +155,8 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.use_polygon_shadows(as_polygons)
 		var events: Array[EventInstance] = []
 		for row in CatalogueRows.every():
-			if row.look().is_drawn_in_the_world() and row.id() != EventCatalogue.BURNT_SHELL_ID:
+			if row.look().is_drawn_in_the_world() and row.id() != EventCatalogue.BURNT_SHELL_ID \
+					and StreetLoop.drawn_as(row.picture()) == null:
 				for vertical: bool in [false, true]:
 					events.append(DrawnEvent.build(t, row, vertical, atlas))
 		await DrawnEvent.frames(t)

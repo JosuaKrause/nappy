@@ -73,6 +73,9 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 ## covers on its street and its roof over that, so on a street running up it is as narrow as the vehicle is wide and
 ## reaches from its near end to the roof of its far one. Its canvas's margins, its mirrors among them, are a few px more.
 static func parked_box_of(stance: BodyStance) -> Rect2:
+	var loop := stance.street_loop()
+	if loop != null:
+		return Rect2(-loop.middle(), EventPictures.native_size(loop.picture(0)))
 	var high := 0.0
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())

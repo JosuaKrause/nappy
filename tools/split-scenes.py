@@ -41,8 +41,6 @@ VIEWS = ("front", "back", "side", "front_diagonal", "back_diagonal")
 # than silently registering another layout. The wide scenes are drawn in slices; the figures stand
 # on their feet, and only the poster crew's back view has a second frame of its own.
 EXPECTED_SPANS = {
-    "burst_water_main": 7,
-    "burst_water_main_vertical": 7,
     "car_accident": 3,
     "car_accident_vertical": 3,
     **{f"busker_{view}": 3 for view in VIEWS},
