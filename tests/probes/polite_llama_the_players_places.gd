@@ -4,6 +4,8 @@ extends RefCounted
 ## thing that fills a sidewalk within reach of her: its row, its tile, and how far its middle is from the junction box at
 ## each end of its street.
 ##
+## The crowd is taken off for the picture.
+##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to, `AT` the tiles she stands on as
 ## `x,y;x,y`, `LOOK` a fixed shift in px of the camera's view from her (`x,y`). `TABLES_AT` moves the tables nearest her
 ## along their street, to that many px from the junction box at its end nearer them, for a picture of where a looser rule
@@ -39,6 +41,9 @@ func run(t: TestRunner) -> void:
 		if OS.get_environment("TABLES_AT") != "":
 			_move_the_tables(city.map(), events, her.global_position, float(OS.get_environment("TABLES_AT")))
 			await _pass(t, 30)
+		# The crowd's people and cars are taken off, so that the pictures show the street and what stands on it.
+		RunCity.crowd(city).clear()
+		await _pass(t, 2)
 		for instance: EventInstance in events.instances():
 			if instance.global_position.distance_to(her.global_position) < 400.0:
 				_say(city.map(), instance)

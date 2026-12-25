@@ -65,6 +65,8 @@ Open to the player's overturn.
 
 The sealed streets are the same number on every one of the 280 city-days (35056 in all), and so are the seals' bodies (69128): where a filling's picture has no site that keeps to the corner, the seal takes another picture, the market pair among them.
 
+**Days 1 and 2.** What the walk's lessons stand on the route (the moving van, the delivery van, the man who shouts, the food cart, the repair van and the crash) fills no sidewalk and is untouched. The restaurants, dumpsters and dug-up sidewalks round it that stood past a corner move as on every day.
+
 ## What was rejected
 
 - **The parked vehicles' rule** (leave her the crossing sidewalk to walk), which the tables had: it lets them reach 52px onto it.
