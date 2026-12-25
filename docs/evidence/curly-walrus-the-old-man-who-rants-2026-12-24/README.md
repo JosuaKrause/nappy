@@ -12,6 +12,8 @@ measured in the model. Going up or down the screen the camera shortens a step an
 |---|---|
 | `old-drawing-before-and-new.png` | Front, side and back, as large as on the screen: the old drawing, the man in the game before, the new one ranting |
 | `in-game-upper.webp` | Eight seconds of the running game, a picture every 50 ms: he walks his beat, rants while his noise is loud, mutters between. He covered 240 pixels in 8.00 seconds of the game's clock, his own 30 a second |
+| `in-game-left.webp` | The same on the left sidewalk of a street running up: his face and his hand from the front, his hand from behind |
+| `leaf-blower-in-game.webp` | Four seconds of the man with the leaf blower: he sweeps the tube, and there are no leaves on the ground or in the air |
 
 ## What each part is for
 

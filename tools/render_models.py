@@ -119,6 +119,7 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+LEAF_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
@@ -734,7 +735,7 @@ FAMILIES: tuple[Family, ...] = (
     Family(
         "leaf-blower",
         "the man with the leaf blower, and his long shadows",
-        (Blender(_record("curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24", "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),),
+        (Blender(_record(LEAF_BLOWER, "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),),
         (
             Take("leaf-blower/sweeper/*.png", "sweeper"),
             Take("leaf-blower/long-shadows/sweeper_*.png", "long-shadows"),
