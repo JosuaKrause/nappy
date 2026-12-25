@@ -15,7 +15,7 @@ Then, of the clip of the first round, the new water beside today's:
 
 **Read as** (the assistant's reading, not the player's words): they like the new water better than today's, want the splash to run along the whole side of the wall, and ask whether a shader can give that look in place of the megabytes of pictures.
 
-**What it is:** a try at the water in the south and its splash on the sea wall, made anew as prerendered pictures the way the burst main's water is made, to look at before anything goes into the game. Whether today's water is its reference or it is rendered directly is the maker's choice.
+**What it is:** a try at the water in the south and its splash on the sea wall, made anew, to look at before anything goes into the game: first as prerendered pictures the way the burst main's water is made, and now, since they asked, as a live shader with that look if one can give it. Whether today's water is its reference or it is rendered directly is the maker's choice.
 
 **The band `now`** is the orchestrating session's, open to the player's overturn: the note names none.
 

@@ -4,7 +4,7 @@
 
 **What the player gets:** the sea in the south and its splash on the wall look as good as they do today beside a modelled wall. Shaders draw them, flat; the list of the old graphics counts them, since they lie in the world.
 
-**What is open is whether a prerendered water takes their place.** The player worked out today's water word by word and said "water looks good" (below), and now asks for a try at a prerendered one. Until they have seen it and said yes, the water keeps its shaders, and only the wall and what stands on it get a model (the assistant's pick, open to the player's overturn). **The try is planned in** the entry [snowy-chipmunk](../2026-12-25-snowy-chipmunk/README.md), the harbor's water prerendered.
+**What is open is whether a new water, prerendered or drawn live by a shader, takes their place.** The player worked out today's water word by word and said "water looks good" (below), then asked for a try at a prerendered one and, having seen it, whether a shader can give that look. Until they have seen it and said yes, the water keeps its shaders, and only the wall and what stands on it get a model (the assistant's pick, open to the player's overturn). **The try is planned in** the entry [snowy-chipmunk](../2026-12-25-snowy-chipmunk/README.md), the harbor's water prerendered.
 
 ## What the player said of it
 

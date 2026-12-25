@@ -12,11 +12,13 @@ priority: now
 
 **Read as** (the assistant's reading, not the player's words): three decisions.
 
-- Old evidence that can be made again, at the commit of its time or from `main`, is deleted from `main`. The history stays as it is, as the record calm-elk has it. What cannot be made again stays: the player's own recordings, photographs, phone and frame records, and telemetry of their plays.
-- New evidence pictures are smaller and in better formats: WebP, cropped to what is to be seen.
-- What is made for the page of pictures (pull request #2231) is committed on that pull request's branch and never reaches `main`.
+- Old evidence that can be made again, at the commit of its time or from `main`, is deleted, without rewriting the history (as the record calm-elk has it).
+- New evidence pictures are smaller and in better formats.
+- What is made for the page of pictures (pull request #2231) may live on that pull request's branch, so that it does not go into `main`.
 
-**What it overturns.** "The evidence already in the repository is left as it is", which the records golden-owl-olive-bison (a cap on new evidence files) and golden-owl-mossy-walrus (a README names its commit) carry from the player's earlier words (inbox #2137 in azure-kestrel, inbox #2138 in amber-lynx). Their newer words replace it.
+How each of the three is done is the orchestrating session's pick, marked in the items.
+
+**What it overturns.** Their earlier words on the files already in the repository: "let's not change those since they're already in the repository. Even zipping them would just use up more space" (inbox #2137 in azure-kestrel), which the records golden-owl-olive-bison (a cap on new evidence files) and golden-owl-mossy-walrus (a README names its commit) carry. Their newer words replace it.
 
 **The band `now`** is the orchestrating session's, open to the player's overturn: the note names none.
 

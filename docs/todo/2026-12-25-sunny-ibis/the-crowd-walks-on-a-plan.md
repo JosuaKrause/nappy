@@ -4,7 +4,7 @@
 
 **The player's words:** "most of the time a movement path doesn't change. you can compute it once. you only need to recompute it if something unexpected happens" (inbox #2819 in spotted-otter).
 
-**The design is made**, by the debate of two planners (**orchestrating**, "How a design is made"), and signed: [plan.md](plan.md), which a builder reads whole. It is the planners' proposal, open to the player's overturn.
+**The design is made**, by the debate of two planners (**orchestrating**, "How a design is made"), and signed: [plan.md](plan.md), which a builder reads whole. It is the planners' proposal, open to the player's overturn. The planners' working files, among them the measurement it cites (`measured/REPORT-STEPS.md`), are not committed.
 
 **Its five steps**, each a pull request of its own:
 

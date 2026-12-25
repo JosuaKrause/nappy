@@ -195,7 +195,7 @@ marked as such.
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
-   Three decisions. (1) Old evidence that can be made again, at the commit of its time or from main, is deleted from main; the history stays as it is (as in calm-elk). This overturns "leave the evidence already in the repository as it is" (inbox #2137 in azure-kestrel, inbox #2138 in amber-lynx). What cannot be made again stays: the player's own recordings, photographs, phone and frame records, telemetry of their plays. (2) New evidence pictures are smaller and in better formats: WebP, cropped to what is to be seen. (3) What is made for the page of pictures (#2231) is committed on that pull request's branch and never reaches main.
+   Three decisions. (1) Old evidence that can be made again, at the commit of its time or from main, is deleted, without rewriting the history (as in calm-elk). This overturns leaving the evidence already in the repository as it is (inbox #2137 in azure-kestrel). (2) New evidence pictures are smaller and in better formats. (3) What is made for the page of pictures (#2231) may live on that pull request's branch, so that it does not go into main.
 
 ## #2835
 

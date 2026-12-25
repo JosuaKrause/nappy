@@ -561,8 +561,8 @@ to the player's correction:
 - **The numbers `tools/await-merge.sh` waits by**, which its `--help` gives: how the end of CI is
   estimated, the undershoot, the time between polls and the cap. The player asked for a better
   estimate, undershot a little, with the rest polled by a script (inbox #1070 in gentle-walrus).
-- **When a `ci` run of `main` may be canceled** ("Merging"): the orchestrating session's, from a run
-  canceled while its deploy still waited on it, open to the player's correction.
+- **When a `ci` run of `main` may be canceled** ("Merging"): the orchestrating session's, open to the
+  player's correction.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two
