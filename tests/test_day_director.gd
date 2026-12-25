@@ -415,7 +415,7 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 	var errors := _start(director, spec)
 	t.check(errors.is_empty(), "a day's start stands")
 	t.check(_asked_in_order(["started 1", "stand %d" % spec.day_number(), "stood", "dress start_day",
-			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees",
+			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees", "put_out_the_garbage 0",
 			"people_the_parks %s" % [[SPOILED_LOT]], "resistance 1 210",
 			"draw (100.0, 200.0)", "stream (100.0, 200.0)", "crowd start_day",
 			"reset_at (100.0, 200.0) (0.0, 1.0)", "baby reset"]),

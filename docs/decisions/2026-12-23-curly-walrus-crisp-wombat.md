@@ -25,7 +25,7 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
   with its own sign. It showed one panel for both.
 - **Nothing but its barriers shuts a closed street.** Of a street fully blocked the player had said that "inside fully blocked streets (eg tree) restaurants etc can still spawn
   which is silly" (PLAYTEST-49). The day's events were kept off such a street then (M100), and the seals were not: tables, a van or a dumpster stood behind the barriers, and in the new
-  trench. Now no seal stands on a closed street, whatever closed it, nor a garbage sack where the road is dug up. The seal is still drawn and not put down, so that no other street's changes.
+  trench. Now no seal stands on a closed street, whatever closed it, and no garbage lies under the barriers or where the road is dug up (`TakenGround`). The seal is still drawn and not put down, so that no other street's changes.
 - **The old drawings are out**, in the archive of rejected graphics (`what-shuts-a-whole-street-2026-12-24`), with their code. `barrier_across`
   stays as the shut park's fence.
 
