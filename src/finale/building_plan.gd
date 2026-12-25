@@ -39,11 +39,12 @@ const FINALE_STEAM_PERIODS: Array[float] = [4.0, 4.5, 5.5]
 
 ## **How far into their clocks the vents and the explosions outside are as the section begins**, in
 ## seconds, so that what they are at when she reaches the basement is what the corridor's cost was found
-## fair at: somebody who never stops is there 14.3s in, 7s sooner than by a way with a third hallway. She
+## fair at: somebody who never stops is there 15.6s in and walks on once its picture is, 5.4s sooner than by a way
+## with a third hallway. She
 ## reaches it with an empty meter whatever the masked man's stairs cost her, since the lobby takes that off
 ## (`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`). A way down that takes longer or shorter moves this
 ## by as much.
-const FINALE_CLOCKS_AHEAD := 7.0
+const FINALE_CLOCKS_AHEAD := 5.4
 
 ## Which stairwell the fire closes, and it is **always the left one** *(2026-09-19: "there should be
 ## a fire on the left like it is right now but the top floor right side should be completely blocked
