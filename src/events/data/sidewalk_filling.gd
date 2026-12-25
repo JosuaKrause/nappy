@@ -108,6 +108,8 @@ var _whole := ""
 ## and toward the top and the bottom of the screen on one running up.
 var _drawn_across := 0.0
 var _drawn_up := Vector2.ZERO
+## Whether nothing of it ever passes its house's corner (`keeping_to_its_house()`).
+var _keeps_to_its_house := false
 
 
 func _init(look_of_it: EventDef.Look, long_across: float, long_up: float, pictures: Dictionary[Place, Picture],
@@ -147,7 +149,7 @@ static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
 					.with(SidewalkPeople.at_the_tables_on_the_left()),
 			Place.RIGHT: Picture.new("restaurant_right", Vector2(45.0, 82.0), Vector2(93.0, 82.0))\
 					.with(SidewalkPeople.at_the_tables_on_the_right()),
-		}, {}, "restaurant_whole").drawn_to(80.0, 65.0, 44.0),
+		}, {}, "restaurant_whole").drawn_to(80.0, 65.0, 44.0).keeping_to_its_house(),
 		&"dumpster": SidewalkFilling.new(EventDef.Look.SKIP, 154.4, 106.0, {
 			Place.UPPER: Picture.new("dumpster_below_a_window", Vector2(80.0, 138.0), Vector2(83.0, 36.0)).below_a_window(),
 			Place.LOWER: dumpster_across,
@@ -155,15 +157,15 @@ static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
 			Place.RIGHT: dumpster_up,
 		}, {
 			Place.UPPER: dumpster_across,
-		}).drawn_to(78.0, 80.0, 53.0),
+		}).drawn_to(78.0, 80.0, 53.0).keeping_to_its_house(),
 		&"scaffolding": SidewalkFilling.new(EventDef.Look.SCAFFOLDING, 103.4, 96.0, {
 			Place.UPPER: Picture.new("scaffolding_upper", Vector2(54.0, 185.0), Vector2(148.0, 39.0)).against_a_house(),
 			Place.LEFT: scaffolding_up,
 			Place.RIGHT: scaffolding_up,
-		}).drawn_to(52.0, 150.0, 48.0),
+		}).drawn_to(52.0, 150.0, 48.0).keeping_to_its_house(),
 		&"dug_up_sidewalk": SidewalkFilling.new(EventDef.Look.ROADWORKS, 137.2, 104.6, {
 			Place.UPPER: dug_up_across, Place.LOWER: dug_up_across, Place.LEFT: dug_up_up, Place.RIGHT: dug_up_up,
-		}).drawn_to(69.0, 77.0, 52.0),
+		}).drawn_to(69.0, 77.0, 52.0).keeping_to_its_house(),
 		&"market_stall": SidewalkFilling.new(EventDef.Look.STALL, 106.0, 34.1, {
 			Place.UPPER: stall_west, Place.LOWER: stall_west, Place.LEFT: stall_north, Place.RIGHT: stall_north,
 		}, {
@@ -174,10 +176,16 @@ static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
 
 ## The same, its pictures standing `across` px to either side of the middle of its ground on a street running across, and
 ## `up` px toward the top of the screen and `down` px toward the bottom on one running up: the solid pixels of the widest
-## and the tallest picture it has, rounded to the px (the soft edge of a picture, under half opaque, is not counted).
+## and the tallest picture it has, rounded to the px (the soft edge of a picture, half opaque or less, is not counted).
 func drawn_to(across: float, up: float, down: float) -> SidewalkFilling:
 	_drawn_across = across
 	_drawn_up = Vector2(up, down)
+	return self
+
+
+## The same, of a thing nothing of which passes its house's corner into the crossing street (`keeps_to_its_house()`).
+func keeping_to_its_house() -> SidewalkFilling:
+	_keeps_to_its_house = true
 	return self
 
 
@@ -198,6 +206,12 @@ static func drawn_as(look_of_it: EventDef.Look) -> SidewalkFilling:
 ## screen where `runs_up`.
 func half_extents(runs_up: bool, sidewalk_px: float) -> Vector2:
 	return Vector2(_long_up if runs_up else _long_across, sidewalk_px) * 0.5
+
+
+## Whether a place where it would pass its house's corner is refused it: every one but the market stall, which only
+## keeps off the corner itself.
+func keeps_to_its_house() -> bool:
+	return _keeps_to_its_house
 
 
 ## **How far from the middle of its ground it reaches toward each end of its street**, on its ground or in what is drawn of

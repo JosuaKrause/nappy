@@ -1204,9 +1204,11 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 	return false
 
 ## Whether `body`, solid on its model's own ground, has no room where it stands: a street tree or its pit, a fixture's foot
-## or one of `standing` is in its way, or the house it leans on is missing.
+## or one of `standing` is in its way, the house it leans on is missing, or what keeps to its house would pass the corner
+## (`RowGround.ends_at_its_corners()`).
 static func _has_no_room_for(map: CityMap, body: EventPlan, trees: Dictionary, standing: Array[EventPlan]) -> bool:
-	if trees.has(map.world_to_tile(body.placed_at())) or _has_no_front_to_lean_on(map, body):
+	if trees.has(map.world_to_tile(body.placed_at())) or _has_no_front_to_lean_on(map, body) \
+			or not RowGround.ends_at_its_corners(map, body.row().body(), body.placed_at()):
 		return true
 	if map.fixtures().has_a_pit_under(body.shut_ground().box()) \
 			or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces()):
