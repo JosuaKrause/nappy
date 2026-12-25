@@ -154,7 +154,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/events/model/shut_ground.gd", "is_within"): DAWN,
     ("src/events/model/shut_ground.gd", "overlaps"): DAWN,
     ("src/events/model/shut_ground.gd", "_reaches_into"): DAWN,
-    ("src/events/model/event_plan.gd", "leaves_clear"): HOLD,
+    ("src/events/model/walk_events.gd", "is_clear_at"): HOLD,
     ("src/events/model/dawn_phases/dawn_masts.gd", "_plans"): DAWN,
     ("src/events/model/dawn_phases/dawn_masts.gd", "_was_silenced"): DAWN,
     ("src/events/model/dawn_phases/dawn_tutorial.gd", "_tiles_for"): DAWN,
