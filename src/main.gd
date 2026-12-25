@@ -48,6 +48,10 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
 ## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
+##
+## **The crane's three pages are not in this list**, about 2 MB that only a day with a crane in a street draws. Which day that
+## is, is known only once its streets are shut, so `_start()` builds a day with a loading window open, and what stands in them
+## takes and gives back its own pages there.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
@@ -2413,11 +2417,17 @@ func _pauses_with_the_game(node: Node) -> void:
 ## carries and what the next boot reads, is written here, the one place every walk of every boot
 ## passes through. **The clock runs from here**: every screen that can stand in front of the walk
 ## pauses the tree, and the day's clock pauses with it. Whatever screen comes next is the caller's.
+##
+## **A day is built with a loading window open.** Its streets are shut as it is built, and what only today's streets draw (the
+## crane) reads its page then, at the boot or between two days, before a frame of the day is walked.
 func _start(spec: DaySpec, restarted := false) -> bool:
 	# Before she is put down, so it is her camera that the start sets on her.
 	_hand_back_the_loss_view()
 	_facts.set_escape_section(spec.section_kind())
+	if spec.section_kind() == DaySpec.Section.NONE:
+		_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_STARTUP if _first_day else AtlasLibrary.MOMENT_DAY_BRIEF)
 	var errors := _flow.start(_new_director(), spec, restarted)
+	_sitting.atlas().close_loading_window()
 	_first_day = false
 	if not errors.is_empty():
 		_scene_failed(errors)
