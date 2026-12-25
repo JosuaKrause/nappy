@@ -22,7 +22,8 @@ pale puff of dust stood at the mouth of his tube, over the leaves (`leaves.py` i
 It has a picture for each of the 40 steps of a sweep there and back and not the man's 21, since on the way back it would run into the tube. Facing up the screen he stands before
 it, any other way it is drawn over him.
 
-SIZES
+**Cost:** 160 pictures, 0.17 MB of files and 0.44 MB in memory (each cut to what is not empty). The leaves, what flew over them and their shadows took 0.34 MB of files. No node
+and nothing that ticks came with it.
 
 ## Tried and left
 

@@ -11,19 +11,20 @@ from pathlib import Path
 from PIL import Image
 
 PLACES = ("upper", "lower", "left", "right")
-WIDE, HIGH, GAP = 300, 200, 4
+WIDE, HIGH, GAP = 290, 200, 4
+# The left upper corner of what is kept of each place's stills: him and the sidewalk round him, without the roofs' tanks and pipes, which are still old drawings.
+KEPT = {"upper": (40, 80), "lower": (40, 20), "left": (208, 0), "right": (100, 0)}
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--stills", type=Path, required=True)
 parser.add_argument("--out", type=Path, required=True)
-parser.add_argument("--at", type=int, nargs=8, default=(0,) * 8, help="the left upper corner of the part kept of each place's stills")
 options = parser.parse_args()
 rows = [[Image.open(one).convert("RGB") for one in sorted(options.stills.glob(f"leaf_blower-{place}-[0-9]*.png"))] for place in PLACES]
 clip = []
 for shown in zip(*rows, strict=True):
     whole = Image.new("RGB", (2 * WIDE + GAP, 2 * HIGH + GAP), "white")
     for n, still in enumerate(shown):
-        left, top = options.at[2 * n : 2 * n + 2]
+        left, top = KEPT[PLACES[n]]
         whole.paste(still.crop((left, top, left + WIDE, top + HIGH)), (n % 2 * (WIDE + GAP), n // 2 * (HIGH + GAP)))
     clip.append(whole)
 made = options.out / "leaf-blower-four-ways.webp"
