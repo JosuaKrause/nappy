@@ -35,7 +35,7 @@ const LAYER_CANVAS := Vector2i(32, 32)
 ## bake composes from layers. This is the smaller of the two, so the
 ## sweep below stays a guard against having found nothing rather than a second copy of the
 ## per-mode membership `tests/test_atlas_ground.gd` already pins exactly.
-const FEWEST_WHOLE_GROUND_TILES := 13
+const FEWEST_WHOLE_GROUND_TILES := 11
 ## And how many layer components there are: the grass's four in a default bake, none at all in an `--svg` one,
 ## which composes nothing and carries no layer in return.
 const FEWEST_GROUND_COMPONENTS := 4
@@ -64,8 +64,7 @@ func run(t: TestRunner) -> void:
 	if not _transfer_rules:
 		print("test_visuals: %s bake — the transfer registration rules are not asked of the "
 				% AtlasTable.baked().bake_mode() + "authored vectors; see this file's own note")
-	_test_the_rig_stands_on_its_canvas_bottom(t)
-	_test_the_pushing_pictures_stand_on_their_ground(t)
+	_test_the_parents_and_the_stroller_stand_on_their_ground(t)
 	_test_ground_tiles_cover_their_cell(t)
 	_test_ground_components_keep_their_canvas(t)
 	_test_props_keep_the_placement_their_callers_draw_on(t)
@@ -75,43 +74,15 @@ func run(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------- the rig ---
 
-## Every view of a parent carrying the baby is an upright figure the game draws feet-down on a point
-## (`Sprites.draw_standing()`), so its artwork has to reach the bottom of its own canvas and sit
-## centred across it — otherwise she floats or walks beside herself when she turns. Each also has
-## to carry real transparency *inside* its own bounds: the gaps between an arm and a body are
-## what stop a figure reading as a filled block.
-func _test_the_rig_stands_on_its_canvas_bottom(t: TestRunner) -> void:
-	var checked := 0
-	for name: StringName in BakedRegions.names():
-		if not String(name).begins_with("rig/"):
-			continue
-		var image := _region_image(name)
-		if image == null:
-			t.check(false, "%s reads back off its page" % name)
-			continue
-		checked += 1
-		var bounds := _visible_bounds(image)
-		t.check(bounds.has_area(), "%s has visible artwork" % name)
-		if not bounds.has_area():
-			continue
-		t.check(bounds.end.y == image.get_height(),
-				"%s keeps its canvas-bottom ground anchor" % name)
-		t.check(_has_a_clear_pixel_inside(image, bounds),
-				"%s keeps real transparency within its own artwork bounds" % name)
-		if _transfer_rules:
-			var visible_centre := float(bounds.position.x) + float(bounds.size.x) / 2.0
-			t.check(absf(visible_centre - float(image.get_width()) / 2.0) <= ANCHOR_TOLERANCE,
-					"%s stays centred on its ground anchor" % name)
-	t.check(checked >= 30, "there were rig views to ask about (%d)" % checked)
-
-## A parent pushing the stroller, and the stroller, are drawn by the point of the ground they stand on,
-## which is the same few rows over the lower edge of every picture of a figure (`PushingFigure`): a
+## A parent, pushing the stroller or carrying the baby, and the stroller are drawn by the point of the ground they stand on,
+## which is the same few rows over the lower edge of every picture of a figure (`PushingFigure`, `CarryingFigure`): a
 ## standing parent's shoes and the stroller's wheels reach down to it, and nothing is cut by an edge.
-func _test_the_pushing_pictures_stand_on_their_ground(t: TestRunner) -> void:
+func _test_the_parents_and_the_stroller_stand_on_their_ground(t: TestRunner) -> void:
 	var checked := 0
 	for name: StringName in BakedRegions.names():
 		var text := String(name)
-		var parent := text.begins_with("illustrated/mother/") or text.begins_with("illustrated/father/")
+		var carrying := text.begins_with("illustrated/mother-carrying/") or text.begins_with("illustrated/father-carrying/")
+		var parent := carrying or text.begins_with("illustrated/mother/") or text.begins_with("illustrated/father/")
 		if not parent and not text.begins_with("illustrated/stroller/"):
 			continue
 		var image := _region_image(name)
@@ -121,18 +92,19 @@ func _test_the_pushing_pictures_stand_on_their_ground(t: TestRunner) -> void:
 			continue
 		if parent and not text.contains("/stand_"):
 			continue
-		var below := PushingFigure.PARENT_BELOW_THE_GROUND if parent \
-				else PushingFigure.STROLLER_BELOW_THE_GROUND
+		var below := PushingFigure.STROLLER_BELOW_THE_GROUND
+		if parent:
+			below = CarryingFigure.BELOW_THE_GROUND if carrying else PushingFigure.PARENT_BELOW_THE_GROUND
 		t.check(_visible_bounds(image).end.y > image.get_height() - int(below),
 				"%s reaches down to the ground it stands on" % name)
-	t.check(checked >= 280, "there were pushing pictures to ask about (%d)" % checked)
+	t.check(checked >= 1000, "there were pictures of them to ask about (%d)" % checked)
 
 # ---------------------------------------------------------------- the ground ---
 
 ## A ground picture is the floor of a cell, so every pixel of it is opaque: the TileSet draws one
 ## per cell with nothing behind it, and a hole shows the void. The layer components below are the
 ## exception and are excluded here by name — those are drawn *over* a base and are supposed to be
-## mostly transparent. The sea wall (`GroundTiles.BULKHEAD`) is a whole tile like any other: the
+## mostly transparent. The sea wall (`GroundTiles.BULKHEAD`) and the mountainside are whole like any other: the
 ## south water begins on the row below it, and nothing is drawn beneath it.
 ##
 ## **How many whole tiles there are to ask about is the bake's** — see
@@ -207,7 +179,8 @@ func _family_floors() -> Array[StringName]:
 	var authored: TileSet = load("res://assets/ground_tileset.tres")
 	for index in authored.get_source_count():
 		var named := authored.get_source(authored.get_source_id(index)).resource_name
-		if named.begins_with(GroundKit.FOLDER):
+		if named.begins_with(GroundKit.FOLDER) or GroundPieces.kind_of(authored.get_source_id(index)) == GroundPieces.Kind.EDGE \
+				or named.ends_with("/mountain"):
 			floors.append(StringName(named))
 	return floors
 
@@ -341,13 +314,6 @@ func _has_opaque_and_clear(image: Image) -> bool:
 			opaque = opaque or alpha >= 0.95
 			clear = clear or alpha <= 0.01
 	return opaque and clear
-
-func _has_a_clear_pixel_inside(image: Image, bounds: Rect2i) -> bool:
-	for y in range(bounds.position.y, bounds.end.y):
-		for x in range(bounds.position.x, bounds.end.x):
-			if image.get_pixel(x, y).a <= 0.01:
-				return true
-	return false
 
 func _visible_bounds(image: Image) -> Rect2i:
 	var min_x := image.get_width()

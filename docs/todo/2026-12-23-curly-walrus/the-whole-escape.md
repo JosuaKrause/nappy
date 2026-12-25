@@ -2,7 +2,7 @@
 
 **Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
 
-**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The tunnel and the bridge are modelled (pull request #2783). The gunmen of day 13 and the fire are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The gunmen of day 13 and the fire are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
 
 **What the player said of the whole of it, which every part keeps:**
 - 2026-10-18: "the escape doors should be in a way that the graphics is always under her right now the door can be drawn on top of her." (inbox #789 in minty-lemur). Met on main: the doors have a layer of their own under her (`src/interior/interior_scene.gd`). **A modelled door has height and can undo it: no part of a door is drawn over her, in any of the rooms.**
@@ -16,18 +16,16 @@
 
 **The brief for the escape**, 2026-09-09, stands in no playtest, only in the record `docs/decisions/2026-09-09-M102-the-finales-brief-and-the-collisions-the-player-answered.md`. What it says of one room or thing is in that item. Of the whole:
 - "masked men are trying to capture the player, army trucks are driving on the streets, explosions happen off screen (but loud enough to cause excitement) leaving craters on the street. burnt cars, blockades, craters, etc. block paths through the city." · "no regular cars or regular people on the street." · "this is the climax of the story with lots of lethal and dangerous events." (the record M102, the finale's brief). Met on main; the models keep each of them.
-- "the timer for the sequence is the same length and running out loses (the bridge/tunnel collapses or something like that)." (the record M102, the finale's brief). That it loses is met. **Open: nothing shows the tunnel or the bridge come down**; at zero the escape ends with the line of any day, "Dusk. I'm still out here." (`Texts.DAY_LOST_DUSK`). With both modelled it can be shown. How is not said: a collapse she sees as the time runs out, at the way out she is nearest to, is the filer's proposal, and it is built after the two stand in the game (pull request #2783).
+- "the timer for the sequence is the same length and running out loses (the bridge/tunnel collapses or something like that)." (the record M102, the finale's brief). That it loses is met. **Open: nothing shows the tunnel or the bridge come down**; at zero the escape ends with the line of any day, "Dusk. I'm still out here." (`Texts.DAY_LOST_DUSK`). With both modelled it can be shown. How is not said: a collapse she sees as the time runs out, at the way out she is nearest to, is the filer's proposal.
 
-**The tunnel and the bridge carry their names.** The player's words (`docs/playtests/2026-12-24-velvet-sparrow.md`), direct quote: "you called the tunnel "north tunnel" can you add a name plate for the bridge and call it "south bridge"" (inbox #2786 in velvet-sparrow). **Read as** (the assistant's reading): the tunnel keeps its sign, NORTH TUNNEL, and the bridge gets a plate of the same kind, SOUTH BRIDGE, where one reads it on the way to the bridge. The plates are being built with the models (pull request #2783).
 
 **What the player gets:** everything the escape shows is modelled.
 
 - **The rooms and the street outside**, an item each: [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-hallways.md](the-escapes-hallways.md), [the-escapes-stairwell.md](the-escapes-stairwell.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-fire.md](the-escapes-fire.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
-- **The tunnel and the bridge**, which this item holds.
-- **The parent carrying the baby**, mother and father, from the front, the back, the side and both diagonals.
+- **The tunnel and the bridge**, which this item holds: the tunnel's front casts no long shadow onto the sidewalk before it, and nothing shows either of them come down (above).
 
 **Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
 
-**Planned in part:** the parent carrying the baby is the entry golden-magpie's, and its sixteen ways of turning the entry bouncy-lark's; both are built there. The fallen house front comes with step 4.
+**Planned in part:** the sixteen ways of turning of the parent carrying the baby are the entry bouncy-lark's, built there. The fallen house front comes with step 4.
 
-**In no other entry:** everything else. It needs one kit for the house from inside and one for outside, and the parent on the modelled parents' bodies, so it is three pull requests or more.
+**In no other entry:** everything else. It needs one kit for the house from inside and one for outside, so it is three pull requests or more.

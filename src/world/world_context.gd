@@ -92,6 +92,15 @@ func layers() -> WorldLayers:
 
 var _layers: WorldLayers
 
+## Where something of this world's frame hangs over whoever stands in the street, so a mark there is drawn
+## over it. The city adds its edge's pieces as it stands them; any other world has none.
+func overhangs() -> Overhangs:
+	if _overhangs == null:
+		_overhangs = Overhangs.new()
+	return _overhangs
+
+var _overhangs: Overhangs
+
 # ------------------------------------------------------------- the player's walk ---
 
 ## **Something going off outside this world's walls**, as a row from outside comes

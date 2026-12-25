@@ -13,8 +13,10 @@ stays fixed through every day, retry and escape; it changes no route, rules or s
 
 The parent is **Peregrine**, in either presentation. The baby is **Wren**.
 
-They are the only proper nouns in the game — the city has no name, the country has no name, and
-nobody on the other side of a checkpoint is ever given one. Two is what the premise can afford:
+They are the only names of anybody in the game — the city has no name, the country has no name, and
+nobody on the other side of a checkpoint is ever given one. The two ways out of the city carry a
+plate each, NORTH TUNNEL and SOUTH BRIDGE, which say on which side of the city they lie and not
+which city it is. Two is what the premise can afford:
 a name says who somebody is to *you* without saying where they are or which side they are on,
 which is the one piece of explaining that costs nothing.
 

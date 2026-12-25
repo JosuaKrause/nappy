@@ -159,6 +159,26 @@ def _parent(name: str, holds: str) -> Family:
     return Family(name, holds, PARENTS_STEPS, (Take(f"parents/{name}/*.png", name),), (f"{name}/*.png",))
 
 
+CARRYING = "golden-magpie-parents-carrying-the-baby-2026-12-24"
+
+
+def _parent_carrying(name: str) -> Family:
+    """One script makes the game's pictures of both parents at one height, so each family renders both."""
+    return Family(
+        f"{name}-carrying",
+        f"the {name} carrying the baby in the escape",
+        (
+            *(
+                Blender(_record(CARRYING, "carry.py"), ("--who", who, *_out(f"carrying/{who}")))
+                for who in ("mother", "father")
+            ),
+            Python(_record(CARRYING, "pictures.py"), ("--made", "{work}/carrying", *_out("parents-carrying"))),
+        ),
+        (Take(f"parents-carrying/{name}-carrying/*.png", f"{name}-carrying"),),
+        (f"{name}-carrying/*.png",),
+    )
+
+
 def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
     walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
@@ -731,6 +751,8 @@ FAMILIES: tuple[Family, ...] = (
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
+    _parent_carrying("mother"),
+    _parent_carrying("father"),
     Family(
         "crowd-car",
         "the crowd's car in body, trim and wheels, and its long shadows",
@@ -833,6 +855,17 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("ground/*.png", "ground"), Take("ground-play/play_*.png", "ground")),
         ("ground/*.png",),
+    ),
+    Family(
+        "city-edge",
+        "the tunnel, the bridge, the mountainside, the sea wall with its rail and lantern, the fence",
+        (
+            Blender(
+                _record("curly-walrus-the-tunnel-and-the-bridge-2026-12-24", "render.py"), _out("city-edge"), card=True
+            ),
+        ),
+        (Take("city-edge/*.png", "city-edge"),),
+        ("city-edge/*.png",),
     ),
     Family(
         "house-fronts",

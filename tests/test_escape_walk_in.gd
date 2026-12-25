@@ -38,6 +38,10 @@ func _check_the_walk_in(t: TestRunner, exit_kind: int, row_px: float) -> void:
 	for _frame in 10:
 		await t.get_tree().physics_frame
 	t.check(arrivals[0] == 0 and her.is_led(), "ten ticks in, the %s walk is still going" % name)
+	var inside := clampf((edge_y - her.global_position.y) / CityEdge.DARK_FROM_PX, 0.0, 1.0) if tunnel else 0.0
+	var a_tick := Tuning.WALK_SPEED / float(Engine.physics_ticks_per_second) / CityEdge.DARK_FROM_PX
+	t.check(absf(her.dark_share() - inside) <= a_tick + 0.001,
+			"what hangs over her is as dark as she is far in (%.2f of %.2f)" % [her.dark_share(), inside])
 	var speed := Tuning.WALK_SPEED if tunnel else Tuning.RUN_SPEED
 	t.check(is_equal_approx(her.led_speed(), speed),
 			"and she is led at %s (%s)" % ["a walk" if tunnel else "a run", her.led_speed()])
@@ -46,6 +50,8 @@ func _check_the_walk_in(t: TestRunner, exit_kind: int, row_px: float) -> void:
 		await t.get_tree().physics_frame
 		frames += 1
 	t.check(arrivals[0] == 1, "the %s walk arrives, once (%d)" % [name, arrivals[0]])
+	t.check(is_equal_approx(her.dark_share(), 1.0 if tunnel else 0.0),
+			"and nothing over her is lit in the tunnel, and all of it on the bridge")
 	var step := speed / float(Engine.physics_ticks_per_second)
 	t.check(absf(her.global_position.y - target.y) <= step * 2.0,
 			"and only when she is %s (%s, wanted %s)"
