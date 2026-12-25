@@ -12,7 +12,7 @@ What each part does, and what follows for its shape:
 - gusset: the solid plate that takes the lower beam's load into the upper one, sloped toward the pivot to clear the cabinet.
 - slanted end and crosspiece: tie the lower beam's far end back to the upper one, short of the fork.
 - plates: red and white, let into the yellow, for a driver to see the arm from either side.
-- STOP sign: for the driver, so on both faces, in the arm's plane between the beams, fixed to it: it turns with the arm and widens nothing.
+- STOP sign: for the driver, so lettered on both sides, in the arm's plane between the beams, fixed to it: it turns with the arm and widens nothing.
 - signal: two red lenses to either side, lit while the way is shut, on a post of its own beside the cabinet.
 - fork: takes the upper beam's end, so that the arm rests and cannot be pushed aside.
 
@@ -69,22 +69,23 @@ class Arm:
 
 
 def stop(arm, u, w, half):
-    """The American stop sign on both faces of the arm, `half` from its middle to a side, its middle at (u, w)."""
-    r = half / math.cos(math.radians(22.5))
-    for face in (1.0, -1.0):  # who reads it on the far face stands on the other side, so his right is the other way
-        for size, near, color in ((r, HALF + 0.3, WHITE), (r - 1.1, HALF + 0.45, RED)):
-            arm.on.thing(1.5 if size == r else 0, 0.6 if size == r else 0)
-            ring = [(u + size * math.cos(math.radians(22.5 + 45 * k)), w + size * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
-            arm.slab(ring, *sorted((face * (HALF - 1.0), face * near)), color)
-        arm.on.thing(0, 0)
+    """The American stop sign, one plate on the near face of the beams, lettered on both its sides, `half` from its middle to a side, its middle
+    at (u, w). A second plate on the far face would show above this one as soon as the arm leans."""
+    r, back, front = half / math.cos(math.radians(22.5)), HALF - 0.7, HALF + 0.3
+    for size, near, far, color in ((r, front, back, WHITE), (r - 1.1, front + 0.15, back - 0.15, RED)):
+        arm.on.thing(1.5 if size == r else 0, 0.6 if size == r else 0)
+        ring = [(u + size * math.cos(math.radians(22.5 + 45 * k)), w + size * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+        arm.slab(ring, far, near, color)
+    arm.on.thing(0, 0)
+    for way, v in ((1.0, front + 0.1), (-1.0, back - 0.3)):  # whoever reads the far side has his right the other way
         left, top = -7.5, 2.5 * PIXEL_UP
         for letter in "STOP":
             for r_, row in enumerate(LETTERS[letter]):
                 for i, bit in enumerate(row):
                     if bit == "1":
                         p, q = left + i, top - (r_ + 1) * PIXEL_UP
-                        a, b = sorted((u - face * p, u - face * (p + 1)))  # `u` runs to the left of whoever reads the near face
-                        arm.block(a, b, w + q, w + q + PIXEL_UP, *sorted((face * (HALF + 0.4), face * (HALF + 0.6))), WHITE)
+                        a, b = sorted((u - way * p, u - way * (p + 1)))  # `u` runs to the left of whoever reads the near side
+                        arm.block(a, b, w + q, w + q + PIXEL_UP, v, v + 0.2, WHITE)
             left += 4.0
 
 

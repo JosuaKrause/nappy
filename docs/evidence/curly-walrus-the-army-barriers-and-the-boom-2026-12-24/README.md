@@ -12,6 +12,8 @@ unchanged: "Don't use the guardhouses from my photos. I think yours looked bette
 **Pictures**, all of the running game: `army-and-police.webp` (the army's and the police's; both kinds of street,
 shutting and with a sidewalk free), `boom-shut-half-up.webp`, `boom-goes-up-and-down.webp` (a picture every 50 ms of the game's own time, three of
 its frames at 60 a second; `CLIP=boom DAY=9`), `variants.webp` (the first sheet).
+`boom-beside-its-photographs.webp` is no capture: `boom_sheet.py` puts the model of `boom_with_its_sign.py` between the game's booths, beside the
+three photographs. The two captures of the boom show the model before it, which the game draws.
 **Limits.** `variants.webp` is the running game's, on its own streets, with the drawn street trees, sacks and litter taken off.
 
 ## The army's: a fence on a wall
