@@ -246,6 +246,7 @@ src/
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
 	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
 	                      feet; the pieces are one picture from wall to wall, with its long shadow
+	crane_load_sprite.gd  what hangs from the crane of a closed street, or its shadow: a loop that turns only in view
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -305,7 +306,7 @@ src/
 	                      one of reachable and the director draws from
 	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
 	                      it takes (RoadDugUp)
-    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
+    closure_marker.gd     one piece of wreckage or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -423,6 +424,7 @@ src/
 	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
 	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
 	                        and its ground
+	  crane_load.gd         the tank on the crane's hook and what it shades of the street: two loops of pictures
 	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
 	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
@@ -1123,7 +1125,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   interior/               the escape building's floor plan and stair parts
-  closures/               the shut park's fence, what is lying in a closed street, and the crane
+  closures/               the shut park's fence, and what is lying in a closed street
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
