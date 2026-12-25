@@ -79,6 +79,11 @@ leaves for work could walk straight on (`Happenings._send_the_neighbor_to_work()
 a hand to the mouth stands in his line at the crash at tile 131. What lies beyond is filled as she comes near, long before she sees it, and comes out the same: with her
 street filled up to tile 164 the two days are equal, and with every street filled as well.
 
+**The route rig's recorded walk of day 10 (run seed 2) is recorded again**, for whoever looks on. Everything on that street stands where it does on
+main, two crashes among it, at (1072, 3240) and (1680, 3240). On main she walked its lower sidewalk along the houses, at y 3342; here somebody looks
+on there beside the second crash, so for a second and a half she takes the lane along the curb, at y 3306, and is back on the old walk before she
+turns. The first thirty samples are the old ones, the last seven within 0.3 px.
+
 **What her own walk lays comes as on main.** Ten cities, days 1 to 14, she walks the day's longest route out and home for four minutes
 (`tests/probes/sunny_trout_what_her_walk_lays.gd`): day 3's fire in all ten and 358 poster crews, each at the same second and in the same place as
 on main. Of what is sent toward her, 1165 on both, a few differ in place, time or order, on 7 of the 140 days: mostly a cat a few tiles further
