@@ -428,7 +428,9 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 				var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it,
 						not spec.seals_off_the_main_road(), region)
 				if not instead.bodies().any(func(body: EventPlan) -> bool:
-						return _shuts_a_way_in(map, segment, body, house_doors, _mouths_onto(map, segment))):
+						return _shuts_a_way_in(map, segment, body, house_doors, _mouths_onto(map, segment))) \
+						or other.id != FALLEN_TREE_SEAL_ID \
+						and _is_moved_off_the_ways_in(map, instead, house_doors, trees, route, region):
 					sited = instead
 					emptied.append_array(emptied_by_it)
 					break
@@ -1346,29 +1348,38 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlace
 ## a door is wide, and a soft seal's bodies leave the road open.
 static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan]) -> bool:
+	return not sited.bodies().any(func(body: EventPlan) -> bool: return body.row().body().loops_as() != &"") \
+			or _is_moved_off_the_ways_in(map, sited, house_doors, trees, route, standing)
+
+## **Moves the hard seal `sited` along its street, all its bodies together, to the nearest place where it leaves the ways in
+## open**, and answers whether there is one: room for each body (`_may_stand_moved()`), before no house's door and across no
+## alley's mouth (`_shuts_a_way_in()`). Where there is none it is moved to the nearest place with room, if there is one.
+## What shuts a street from house to house is asked it, and so is every picture that would take its place, which may reach a
+## door as well: one of those who look on at a crash stands by the houses. Not the fallen tree, which lies where its pit is.
+static func _is_moved_off_the_ways_in(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
+		route: RouteSource, standing: Array[EventPlan]) -> bool:
 	var bodies := sited.bodies()
-	var all_open := true
 	var mouths := _mouths_onto(map, sited.segment)
-	for i in bodies.size():
-		if bodies[i].row().body().loops_as() == &"":
+	var with_room: Array[EventPlan] = []
+	var is_open := false
+	for by in _steps_along(map, sited.segment, bodies[0]):
+		var moved := bodies.duplicate()
+		if by != Vector2.ZERO:
+			for i in bodies.size():
+				moved[i] = EventPlan.new(bodies[i].row(), bodies[i].placed_at() + by)
+		if moved.any(func(body: EventPlan) -> bool:
+				return route.walks_the_street(sited.segment, _tile_along(map, sited.segment, body)) \
+						or not _may_stand_moved(map, sited.segment, body, trees, route, standing, [])):
 			continue
-		var with_room: EventPlan = null
-		var is_open := false
-		for by in _steps_along(map, sited.segment, bodies[i]):
-			var moved := bodies[i] if by == Vector2.ZERO else EventPlan.new(bodies[i].row(), bodies[i].placed_at() + by)
-			if route.walks_the_street(sited.segment, _tile_along(map, sited.segment, moved)) \
-					or not _may_stand_moved(map, sited.segment, moved, trees, route, standing, []):
-				continue
-			if with_room == null:
-				with_room = moved
-			if not _shuts_a_way_in(map, sited.segment, moved, house_doors, mouths):
-				with_room = moved
-				is_open = true
-				break
-		if with_room != null:
-			bodies[i] = with_room
-		all_open = all_open and is_open
-	return all_open
+		is_open = not moved.any(func(body: EventPlan) -> bool:
+				return _shuts_a_way_in(map, sited.segment, body, house_doors, mouths))
+		if is_open or with_room.is_empty():
+			with_room = moved
+		if is_open:
+			break
+	for i in with_room.size():
+		bodies[i] = with_room[i]
+	return is_open
 
 ## How far `body` may be moved along `segment` in whole steps and keep its ground clear of both ends, no move first and
 ## then the nearest.

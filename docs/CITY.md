@@ -2149,7 +2149,8 @@ van is, another picture seals the street (`SealPlanner._shuts_the_station_door()
 street in one piece, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
 no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
-another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
+another of the day's hard pictures that leaves them open, moved along the street to where it does as the main would be, but for
+the fallen tree, which lies at its pit: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
 day draws one. Only where none does the main stands before one. **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and

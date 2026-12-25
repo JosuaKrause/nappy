@@ -56,11 +56,17 @@ func _walk_past(t: TestRunner, city: City, her: Stroller, crash: EventPlan, runs
 	var key := "move_up" if runs_up else "move_right"
 	if not OS.has_environment("STAND"):
 		Input.action_press(key)
+	# Her pace is read from the second picture on, once she has set off.
+	var from := her.global_position
 	for n in int(_said("CLIP", "0")):
 		for frame in FRAMES_A_PICTURE:
 			await t.get_tree().process_frame
 		await _save(t, "%s-%04d" % [named, n])
+		if n == 1:
+			from = her.global_position
 	Input.action_release(key)
+	print("SHOT in the clip she walks %.1f px a second, in the game %.1f" % [her.global_position.distance_to(from)
+			/ maxf(0.05 * (int(_said("CLIP", "0")) - 2), 0.05), Tuning.WALK_SPEED])
 	print("SHOT %s: the crash is at tile %s, she is %s from it" % [named, city.map().world_to_tile(middle), her.global_position - middle])
 
 func _said(named: String, otherwise: String) -> String:
