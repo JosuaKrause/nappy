@@ -6,8 +6,6 @@
 
 **What it takes**, for each of the neighbor, the two schoolchildren, the chatting mother and the dragged passer-by: a model after today's drawing, shown to the player on the page of new models (pull request #2231, the entry brisk-toad); then the walk as leafy-stork builds it (`Stride`, 32 pictures, a step rate that fits the model's own stride).
 
-**The parents carrying the baby** are modelled in the entry golden-magpie, and turned sixteen ways in the entry bouncy-lark (her carrying the baby in the escape); this item gives that walk its 32 pictures, and whichever lands second takes the other's counts.
-
 **What stays:** who each of them is at a glance, and where and how fast they walk.
 
 **What is judged:** by the player: each model on the page, then the walk in the game.

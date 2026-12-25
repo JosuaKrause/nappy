@@ -2,7 +2,7 @@
 
 The rest of the entry's step 7. The shouting man and the man with the leaf blower are the record curly-walrus-pebbly-marten.
 
-**The player's words**, direct quotes: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten). Of a walk with fewer pictures: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala). Of the man with the dog, asked whether he should walk on: "yes, he keeps walking" (inbox #2697 in azure-sparrow). Of new models altogether: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow). Of these they have said nothing yet: how the dogs and the man look is the orchestrating session's pick, open to the player's overturn, and stands on the page of pictures (#2231) too.
+**The player's words**, direct quotes: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten). Of a walk with fewer pictures: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala). Of the man with the dog, asked whether he should walk on: "yes, he keeps walking" (inbox #2697 in azure-sparrow). Of new models altogether: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow). How the dogs and the man look was the orchestrating session's pick, shown on the page of pictures (#2231) too, and of the dogs in the running game they say: "love it" (inbox #2800).
 
 **Built.**
 - **One dog model, three breeds**: the walked one tan with a red collar, the loose one white and brown with its leash dragged behind, the one that comes at her larger, black, with ears that stand and no collar. The man is on the body and the 32-picture walk of the city's people. 1176 pictures and 584 shadows; the 46 old drawings, their comic transfers and tables are gone. Pictures, sizes and how to make them again: `docs/evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/README.md`.
@@ -18,7 +18,7 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 - Day 3's dog at her new pace (#2615), from eight sides and with all four answers: put down, seen, set off and at her in the same tick as on main. From the start of its run to her: 0.35 s walking into it, 0.58 s standing, 2.05 s walking away, 2.37 on some slants. One that waits notices her, warns and comes in the same ticks too. The rows' numbers (body, noise, reach, telegraph, speed) are main's.
 - The day-1 lesson's dog walker: created, first seen, thought about, barking and paid for the same, line for line, on 25 city seeds and on 42 walks over 21 seeds, all at her new pace.
 - Any other dog walker is put down 25 to 33 px further off going across or coming down the screen (379 and 372 px for 346, 224 for 196), nowhere nearer, and the same coming up: his dog goes ahead of him now, and on main it stood in her view in the frame it was made. At a walk toward each other that is a fifth of a second later. The loose dog coming down starts 17 px further off, for its long shadow.
-- A frame with three dogs in view, each beside the same street without them, medians on a loaded machine: 2.1 ms more for 1.6 on main without drawing to a screen, 4.8 for 3.9 with it; 82 draw calls for 66.
+- A frame with three dogs in view, each beside the same street without them, medians on a loaded machine, measured before #2615: 2.1 ms more for 1.6 on main without drawing to a screen, 4.8 for 3.9 with it; 82 draw calls for 66.
 - All atlas pages together, beside main with what fills a sidewalk (#2776) in both: 84.3 MB in memory for 83.2, 14.5 MB as files for 13.4.
 
 **At her pace (#2615)** the loose dog runs 164 px a second for 132 and the charging one 175.5 for 130; the man with his dog goes 32 as before, and the trot of a dog that gives up 110.
@@ -66,6 +66,7 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 - "Dog, the short way round -- fair enough for this case but this is a spawning issue not a dog pathing issue" (inbox #2709 in spry-marten): kept. The way round and the places a dog is sent from are untouched. How the black dog's stare reads is what the review item golden-bunny asks.
 - "there are two loose dogs. one with badge and one without, no?" (inbox #2483 in cozy-puffin): met as to telling them apart. The one with the badge is the black dog, the one without it white and brown.
 - "No circles around entities. How dangerous a thing is should be visible from *looking at the thing*." (PLAYTEST-02 8, a paraphrase): met by breed and stance. Whether one sees it in time is what the review item asks.
+- "Sometimes I get yellow exclamation marks on top of my head without any indication where from — remember the main indicator should be the entity itself — and it doesn't actually have an effect on gameplay, I can just keep doing what I was doing." (PLAYTEST-05 3): met. The black dog's breed and stance say it, and its red mark and rim stand on it (clip `charging-dog-in-game-across.webp`).
 
 **Of every model, animal and moving thing**
 
@@ -74,14 +75,16 @@ The rest of the entry's step 7. The shouting man and the man with the leaf blowe
 - "all living things should have movement animation" (PLAYTEST-56), "all of them should have some motion or animation" (inbox #2418 in speckled-marmot): met. The sitting dog breathes, the warning one barks.
 - "also when stopping movement the animation should always go to the together frame" (PLAYTEST-65), said of people: met. A dog that stops is drawn sitting or standing.
 - "graphics that have multiple variants, like the player, should stay consistent" (PLAYTEST-62): met. Every way shows the same dog.
-- "The ellipse ones don't work well." (inbox #700 in velvet-marten), of shadows: met. Each casts a long shadow of its own for its poses.
+- "currently shadows are oval below objects." · "for most objects the oval spans the entire visual bounding box." · "this does not read as shadow." · "for example, the shadow of a car goes all the way above the roof of the car." · "it should only be where the wheels would reasonably be." · "either we keep the oval for shadows and adjust their number and extent to what makes them look reasonable or we draw a custom shadow for each object that resembles what we would expect a shadow of that object to look like" (inbox #423 in minty-hedgehog), "The ellipse ones don't work well." (inbox #700 in velvet-marten): met. Each casts a long shadow of its own shape for its poses.
 - "you will get a freeze frame of their position as halo while they keep flying" (PLAYTEST-66), "at the very least if something has a caret it needs a halo as well." (PLAYTEST-36 1): kept. The rim is drawn from the picture that shows.
 - "take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur): she stands beside all of them in the still below the clips.
 - "let's do 16px -- that keeps the dog still visible / recognizable" (inbox #2520 in golden-lemur), of a roof reaching over the sidewalk: met. Under it the paws of all of them are hidden and each is still told (`dogs-under-a-roof.png`).
-- "why is it the small cars?" · "why do you keep adding small things?" (inbox #2752 in calm-gecko): met. The clips have the cars at real size and nothing old.
+- "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten), "why is it the small cars?" · "why do you keep adding small things?" (inbox #2752 in calm-gecko): met. The clips are the running game, with the cars at real size and nothing old.
 - "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow): met.
 
-**Of these models themselves** the player has said nothing yet. Breeds, coats, clothes and sizes are picks, open to their overturn.
+**Of these models themselves**
+
+- "love it" (inbox #2800), of the clips of the dogs in the running game on the page of pictures (#2231): the black one that comes at her and the one that gives up at a barrier, the man with his dog, the loose one with its leash. Breeds, coats, clothes and sizes are the assistant's picks, shown in those clips.
 
 **Older words of theirs that the game already meets and that this leaves alone:**
 

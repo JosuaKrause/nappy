@@ -861,7 +861,9 @@ func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> vo
 	t.check(thought.get_parsed_text() == "", "the report of it coming down clears them at once")
 
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY, "the wrong way with its arrow up says its line")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_OFF_THE_PLAN, "off the way shown, with its arrow up, says its line")
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, BackToRouteWatcher.SHUT_WAY, 0, &"")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY, "and on a shut street that this does not look right")
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.ZERO, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY_NO_ARROW,
 			"and says its other line when the arrow comes off")

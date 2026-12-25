@@ -117,7 +117,7 @@ func _press_twice(t: TestRunner, order: String, under_the_mark: bool) -> void:
 	var head_on := body + Vector2.UP * stop_at
 	var side_on := body + Vector2.RIGHT * stop_at + Vector2.DOWN * 3.0
 	var way := _Watchers._Way.new(Vector2i.DOWN, Vector2i.UP)
-	var watcher := TurnBackWatcher.new(mouth.map, mouth.events, way)
+	var watcher := TurnBackWatcher.new(mouth.map, mouth.events, way, _Watchers._Shut.new())
 	watcher.begin_walk(_Watchers._Route.new(-1, Rect2i()))
 	var told: Array[String] = []
 	var bus := _BUS.new()
