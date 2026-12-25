@@ -668,15 +668,16 @@ Rendered from models at 25 px to a metre, beside her: 57 pictures in `art/illust
 booth's two share one, and what has its lamps out has that of its lit picture), on a page of their own held for the whole run (`BarrierKit.PAGE`). `BarrierKit` names each picture and
 the point of its canvas that lies on the middle of its ground.
 
-- **Whose it is follows from the walk she is on** (`EventSurroundings.on_the_walk_of()`, `BarrierKit.force_on()`): the police's until day 12, the army's from day 13 and in the escape, however that was begun. The police's are barriers of blue and white plastic hooked into
-  each other, a blue lamp on the white ones and the sign POLICE, ROAD CLOSED; the army's are blocks of concrete with coils of
-  barbed wire, sandbags in the middle of the road and the sign ARMY, KEEP OUT. In a row that lies down the screen the wire on the
-  ground leaves a place free wherever a man may stand beside it, and the concrete and the wire on top go on behind him.
+- **Whose it is follows from the walk she is on** (`EventSurroundings.on_the_walk_of()`, `BarrierKit.force_on()`): the police's until day 12, the army's from day 13 and in the escape, however that was begun. The police's are low barriers of pale concrete, end
+  to end, with two dark blue stripes that the word POLICE interrupts, and the sign POLICE, ROAD CLOSED; the army's are a wall of
+  concrete that reaches her chest with ARMY stenciled on it, a fence of chain link standing on it as high again, posts that end in a Y
+  of two arms with barbed wire along them, and the sign ARMY, KEEP OUT. So the two are told apart by the fence and by the stripes. One sees
+  the street and a man behind the army's through its mesh.
 - **A row is laid out of pieces** (`RoadblockPieces.on()`): sidewalk, road, sidewalk for the one that closes its street, its own
   sidewalk and the road for the open one, one piece at an alley's mouth. **The sign stands on the one that closes its street
   and never on the open one** (`BarrierKit.Piece.ROAD`, `ROAD_OPEN`), so it tells the two kinds apart. On a street running up it stands behind
   the row, to the right of the man there, so that neither hides the other; on one running across one stands on either side, each turned to whoever comes from beyond the row, who reads it
-  behind the barrier. On the lower sidewalk of a street running across the
+  behind the barrier; the army's on a street running up hangs on the fence itself, beside the man behind the row. On the lower sidewalk of a street running across the
   piece goes on under the roof. A row lying down the screen is cut into a slice a tile, so that it sorts against her bit by bit,
   and at its men's feet too, so that nothing that lies behind a man is drawn over him (`tests/test_roadblock_men.gd` counts it in every form).
 - **Its men** are policemen until guards walk the city, and guardsmen from day 9, as every pursuer on foot is
@@ -687,14 +688,18 @@ the point of its canvas that lies on the middle of its ground.
   is under the roof. Its guard stands on the boards: before the front on a street running up, beside it on one running across. The
   door stands open for `BarrierKit.DOOR_OPEN_SECONDS` when a guard comes out after her.
 - **The boom** goes up and comes down in six pictures of 50 ms (`BoomLook`), from the moment its body goes or comes. On a street
-  running across it turns on the upper curb, so the raised arm stands behind what is on the road, and the fork and the two STOP
-  signs at the lower curb stand before it.
+  running across it turns on the upper curb, so the raised arm stands behind what is on the road. The arm is a yellow truss with red
+  and white stripes, and its STOP sign is fixed to it and turns with it, so it lies on its side when the arm is up; on a street running
+  across two plates stand on the arm, each turned a little to its own side. There the lowered arm is cut in three
+  (`BarrierKit.BOOM_CUTS`): the signs hang over the upper lane, before a car in it and behind one in the lower, and the fork at the
+  lower curb stands before both.
 - **With the city's power off** (`Blackout`, `EventManager.switch_power()`) the booth's lamp and window and the boom's lamps are
-  dark. The police's blue lamps burn on batteries, and none of theirs stands on a day without power.
+  dark.
 - **What counts as having met one** is a size of its own (`EventPictures.BARRIER_STANDS_AS`, `BOOTH_STANDS_AS`,
   `BOOM_STANDS_AS`), so a stove pipe or a sign above it does not say when she has seen it.
 
-The script is `render.py` in `docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/`, whose README has the bodies
+The script is `render_kit.py` in [the record of the army's barriers and the boom](evidence/curly-walrus-the-army-barriers-and-the-boom-2026-12-24/README.md),
+which takes the booths and the frame from `docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/`, whose README has the bodies
 beside the feet of the pictures.
 
 ### The modelled policeman

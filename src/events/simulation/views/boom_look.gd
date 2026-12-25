@@ -7,8 +7,9 @@ extends SpreadLook
 ## she stands `CHECKPOINT_BOOM_RADIUS` and her own radius off its line when it goes up, and it never comes down while she or
 ## a car is under it (`Crowd._stop_for_gates()`).
 ##
-## **On a street running across it is two nodes.** The arm turns on the upper curb, so raised it stands behind whoever is
-## on the road, and the fork and the signs at the lower curb stand before them.
+## **On a street running across it is three nodes** (`BarrierKit.BOOM_CUTS`). The arm turns on the upper curb, so raised it stands
+## behind whoever is on the road, signs and all; lowered, what hangs over the upper lane, the STOP signs with it, stands before a car
+## of that lane and behind one of the lower; and the arm's end and its fork at the lower curb stand before both.
 
 ## Whether its arm is up, as last seen, and when that changed on the event's clock. An arm it finds up or down stays so.
 var _up := false
@@ -53,26 +54,23 @@ func step() -> int:
 func _step_in_key() -> int:
 	return step() * 2 + (1 if event.has_power() else 0)
 
-## The upper curb and the lower one, on a street running across.
+## The upper curb, the middle of the road and the lower curb, on a street running across.
 ##
 ## Overrides SpreadLook._slice_plan.
 func _slice_plan() -> PackedVector2Array:
 	if _runs_up():
 		return PackedVector2Array()
 	var half := _body.obstructs_within()
-	return PackedVector2Array([Vector2(0.0, -half), Vector2(0.0, half)])
+	return PackedVector2Array([Vector2(0.0, -half), Vector2.ZERO, Vector2(0.0, half)])
 
 ## Overrides SpreadLook.draw_the_slice.
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var here := _picture_now()
-	var whole := _where(here, -_slice_feet[index])
-	var cut := BarrierKit.BOOM_CUT - _slice_feet[index].y
-	var band := whole
-	if index == 0:
-		band.size.y = cut - whole.position.y
-	else:
-		band = Rect2(whole.position.x, cut, whole.size.x, whole.end.y - cut)
-	_drawer.paint_band(canvas, here.picture(), whole, band)
+	var foot := _slice_feet[index]
+	var whole := _where(here, -foot)
+	var from := whole.position.y if index == 0 else BarrierKit.BOOM_CUTS[index - 1] - foot.y
+	var to := whole.end.y if index == BarrierKit.BOOM_CUTS.size() else BarrierKit.BOOM_CUTS[index] - foot.y
+	_drawer.paint_band(canvas, here.picture(), whole, Rect2(whole.position.x, from, whole.size.x, to - from))
 
 ## The arm at its highest, over the ground its body closes.
 ##

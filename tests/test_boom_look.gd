@@ -1,6 +1,7 @@
 extends RefCounted
 ## `BoomLook`: the arm of a door's boom goes from lowered to raised and back one picture after the other, over the long
-## shadow of the picture it shows, and on a street running across the arm stands behind the road and its fork before it.
+## shadow of the picture it shows, and on a street running across
+## the block it turns on stands behind the road, the STOP signs between its two lanes and its fork before them.
 ## Drawn through a recording drawer (`DrawnEvent`) on a gate handed its shared state as a door's is.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
@@ -13,7 +14,8 @@ func run(t: TestRunner) -> void:
 		await _test_the_arm_goes_up_and_down_by_its_pictures(t, street_runs_up)
 		await _test_a_boom_found_raised_is_raised(t, street_runs_up)
 	await _test_its_lamps_go_out_with_the_power(t)
-	await _test_its_upper_curb_sorts_behind_the_road_and_its_lower_one_before_it(t)
+	await _test_its_signs_sort_between_the_two_lanes(t)
+	await _test_its_slices_are_the_whole_picture(t)
 
 func _test_its_lamps_go_out_with_the_power(t: TestRunner) -> void:
 	var atlas := _atlas()
@@ -101,7 +103,7 @@ func _test_a_boom_found_raised_is_raised(t: TestRunner, street_runs_up: bool) ->
 	boom.free()
 	atlas.release(BarrierKit.PAGE)
 
-func _test_its_upper_curb_sorts_behind_the_road_and_its_lower_one_before_it(t: TestRunner) -> void:
+func _test_its_signs_sort_between_the_two_lanes(t: TestRunner) -> void:
 	var atlas := _atlas()
 	var boom := _boom(t, false, GateState.new(DrawnEvent.AT), atlas)
 	await DrawnEvent.frames(t)
@@ -110,7 +112,44 @@ func _test_its_upper_curb_sorts_behind_the_road_and_its_lower_one_before_it(t: T
 	for slice in DrawnEvent.drawer_of(boom).slices():
 		feet.append(slice.global_position.y - boom.global_position.y)
 	feet.sort()
-	t.check(feet.size() == 2 and feet[0] <= -road * 0.5 and feet[1] >= road * 0.5,
+	var lane := road * 0.25
+	t.check(feet.size() == 3 and feet[0] <= -road * 0.5 and feet[2] >= road * 0.5,
 			"whoever is on the road goes over what stands at the upper curb and under what stands at the lower (%s)" % [feet])
+	t.check(feet.size() == 3 and feet[1] > -lane and feet[1] < lane,
+			"the signs over the road hide a car of the upper lane and are hidden by one of the lower (%s)" % [feet])
+	boom.free()
+	atlas.release(BarrierKit.PAGE)
+
+## In every step of the arm the bands of its slices, laid one below the other, are its picture once and with no gap.
+func _test_its_slices_are_the_whole_picture(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var gate := GateState.new(DrawnEvent.AT)
+	var boom := _boom(t, false, gate, atlas)
+	await DrawnEvent.frames(t)
+	gate.set_boom_up(true)
+	var torn: Array[String] = []
+	var steps := {}
+	for tick in ceili(BarrierKit.BOOM_STEP_SECONDS * (BarrierKit.boom_steps() + 1) / STEP):
+		boom.step(STEP)
+		await DrawnEvent.frames(t)
+		var bands: Array[Rect2] = []
+		var whole := Rect2()
+		for slice in DrawnEvent.drawer_of(boom).slices():
+			for entry in DrawnEvent.drawer_of(boom).shown_on(slice):
+				var its: Rect2 = entry["rect"]
+				var band: Rect2 = entry["band"]
+				var off := slice.global_position - boom.global_position
+				whole = Rect2(its.position + off, its.size)
+				bands.append(Rect2(band.position + off, band.size))
+		bands.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y < b.position.y)
+		var down_to := whole.position.y
+		for band in bands:
+			if not is_equal_approx(band.position.y, down_to) or band.size.y <= 0.0:
+				torn.append("%s in %s" % [band, whole])
+			down_to = band.end.y
+		if bands.is_empty() or not is_equal_approx(down_to, whole.end.y):
+			torn.append("ends at %s in %s" % [down_to, whole])
+		steps[_step_shown(boom, false)] = true
+	t.check(torn.is_empty() and steps.size() > 1, "its slices are its whole picture, once, in each of %d steps (%s)" % [steps.size(), torn])
 	boom.free()
 	atlas.release(BarrierKit.PAGE)

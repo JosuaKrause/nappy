@@ -25,9 +25,10 @@ const ARMY_FROM_DAY := 13
 ## Seconds each picture of a boom stands while its arm goes up or comes down.
 const BOOM_STEP_SECONDS := 0.05
 
-## Where a boom's picture on a street running across is cut in two, in px below the middle of the road: above it stand the
-## cabinet at the upper curb and the arm that turns on it, below it the fork at the lower curb and the two signs.
-const BOOM_CUT := 3.0
+## Where a boom's picture on a street running across is cut in three, in px below the middle of the road: above the first cut
+## stands the block at the upper curb with the arm that turns on it, once it is up; between the two hang the lowered arm and its
+## STOP signs over the upper lane; below the second lie the arm's end and the fork it rests in at the lower curb.
+const BOOM_CUTS: Array[float] = [-45.0, 3.0]
 
 ## Seconds a booth's door stands open for the guard who comes out of it.
 const DOOR_OPEN_SECONDS := 0.7
@@ -79,15 +80,15 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"police_road_across": Picture.new("police_road_across", Vector2(43.0, 85.0), Vector2(75.0, 50.0)),
 	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(14.0, 71.0), Vector2(21.0, 50.0)),
 	&"police_alley_across": Picture.new("police_alley_across", Vector2(14.0, 55.0), Vector2(20.0, 34.0)),
-	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(43.0, 38.0), Vector2(60.0, 11.0)),
-	&"army_road_up": Picture.new("army_road_up", Vector2(67.0, 73.0), Vector2(85.0, 21.0)),
-	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(67.0, 40.0), Vector2(85.0, 11.0)),
-	&"army_alley_up": Picture.new("army_alley_up", Vector2(35.0, 38.0), Vector2(53.0, 11.0)),
-	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(17.0, 66.0), Vector2(33.0, 39.0)),
-	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(17.0, 66.0), Vector2(33.0, 39.0)),
-	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 83.0), Vector2(82.0, 51.0)),
-	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(17.0, 68.0), Vector2(36.0, 51.0)),
-	&"army_alley_across": Picture.new("army_alley_across", Vector2(17.0, 62.0), Vector2(33.0, 35.0)),
+	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(43.0, 63.0), Vector2(78.0, 8.0)),
+	&"army_road_up": Picture.new("army_road_up", Vector2(67.0, 63.0), Vector2(102.0, 8.0)),
+	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(67.0, 63.0), Vector2(102.0, 8.0)),
+	&"army_alley_up": Picture.new("army_alley_up", Vector2(35.0, 63.0), Vector2(70.0, 8.0)),
+	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(12.0, 92.0), Vector2(47.0, 38.0)),
+	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(12.0, 92.0), Vector2(47.0, 38.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 104.0), Vector2(82.0, 50.0)),
+	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(12.0, 104.0), Vector2(47.0, 50.0)),
+	&"army_alley_across": Picture.new("army_alley_across", Vector2(12.0, 88.0), Vector2(47.0, 34.0)),
 }
 
 ## The booth on each of the four sidewalks, shut. The upper one and the two of a street running up show their front, and
