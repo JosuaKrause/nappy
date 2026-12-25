@@ -40,6 +40,24 @@ context, and its worktree still holds its uncommitted work. `tools/agent-status.
 per worktree only when it finds the agent's transcript, and reports warm or cold. A cold one is
 replaced as step 4 below says, with a fresh agent briefed from the brief and the worktree's state.
 
+**When the session itself is gone** (the machine went down and a new one was started),
+`SendMessage` answers `No transcript found for agent ID`: the new session does not hold the agents'
+transcripts.
+
+1. **Check first that git's store and the worktrees are whole**: empty object files, open merges,
+   files of zero length, uncommitted work.
+2. **Copy each agent's `agent-<id>.jsonl` and `agent-<id>.meta.json`** from
+   `~/.claude/projects/<project>/<old session id>/subagents/` into the new session's own
+   `subagents/` folder, the originals untouched, and **only when the old session is not running**:
+   never two sessions with the same agents.
+3. **Drop from a copy a last line the crash cut in half.** A bad line anywhere else is a stop.
+4. **`SendMessage` to the same id while the agent is warm** (**orchestrating**'s 55 minutes). Every
+   shell and background task is gone, and everything under `/tmp`, so the message says so, gives the
+   state found in the agent's worktree (head, open merge, uncommitted files, a run whose log has no
+   end) and what to do first: commit and push what exists nowhere else.
+
+**Resume first, new work after.**
+
 ## After a limit or an outage
 
 **A limit or an outage stops every agent at once, and the pause's length decides what happens
@@ -85,3 +103,7 @@ Waiting or repeatedly pushing empty commits does not resolve a merge conflict.
   proposal, open to the player's correction. The player's words are that a cold agent is not
   resumed (woolly-finch 5) and that state is kept where a fresh session finds it (inbox #986 in
   brisk-pelican).
+- **How the agents of a session that is gone are resumed** (the checks, the copied transcripts and
+  what the message says) is the orchestrating session's way, used once, open to the player's
+  correction. The player asked for what a crash had lost to be recovered and whether the agents
+  could be resumed (inbox #2820 in curly-pelican).
