@@ -24,6 +24,10 @@ enum Why {
 	HOME = 8,
 	## A hard seal's segment.
 	SEAL = 16,
+	## A hard seal's segment that the seal shuts by its noise and not by its bodies
+	## (`EventDef.shuts_a_street_by_its_noise()`), beside `SEAL`: the ground she could walk past it on is
+	## free, and the noise over it is what shuts the street to her.
+	NOISE = 32,
 }
 
 ## Segment key (`StreetNetwork.Segment.key()`) -> the mask of the `Why`s it is held for.
@@ -50,6 +54,11 @@ func is_for(key: Vector3i, why: Why) -> bool:
 ## the home block too, and its body still stands across the street.
 func has_a_body_across(key: Vector3i) -> bool:
 	return is_for(key, Why.CLOSURE) or is_for(key, Why.WALL) or is_for(key, Why.SEAL)
+
+## Whether a hard seal shuts the segment `key` by its noise, the ground beside its bodies being free
+## (`Why.NOISE`).
+func is_shut_by_noise(key: Vector3i) -> bool:
+	return is_for(key, Why.NOISE)
 
 ## Whether the crowd may cross the held segment `key` anyway: it is a region door or borders the
 ## home block, held so that no catalogue row lands on it, and **no body stands across it**
