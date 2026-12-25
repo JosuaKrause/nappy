@@ -17,8 +17,7 @@ const PICTURE_SECONDS := 0.05
 const MIDDLE := SWEEP / 4
 
 ## Where the ground he stands on is on each canvas, in px, which the render writes beside the pictures
-## (`pictures/sweeper.json` in
-## `docs/evidence/curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24/`).
+## (`pictures/sweeper.json` in `docs/evidence/curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24/`).
 const MAN_AT := Vector2(29.0, 37.0)
 const MANS_SHADOW_AT := Vector2(31.0, 16.0)
 
@@ -64,8 +63,7 @@ func _lay(canvas: CanvasItem, picture: String, at: Vector2) -> void:
 func _step_in_key() -> int:
 	return _now()
 
-## The box about his feet that he and his shadow are drawn in,
-## whichever way he faces.
+## The box about his feet that he and his shadow are drawn in, whichever way he faces.
 static func box() -> Rect2:
 	var whole := Rect2()
 	for laid: Array in [[_MAN % ["east", 0], MAN_AT], [_MANS_SHADOW % ["east", 0], MANS_SHADOW_AT]]:

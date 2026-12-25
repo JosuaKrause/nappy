@@ -69,8 +69,8 @@ static func park_along(map: WorldMap, plan: EventPlan) -> void:
 ## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
 ## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
 ## there is no one curb. A person who stands facing along his street (`LookSpec.facing_along_its_street()`)
-## is headed that way too, and across the screen where there is no one curb (`_along_its_street()`). The one rule either heading is decided by, asked for a plan
-## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
+## is headed that way too, and across the screen where there is no one curb (`_along_its_street()`).
+## The one rule either heading is decided by, asked for a plan (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
 ## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
 static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
 	if row.body().fills_as() != &"" and SidewalkFilling.of(row.body().fills_as()).turns():
