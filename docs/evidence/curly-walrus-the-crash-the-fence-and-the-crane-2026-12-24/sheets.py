@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
 NAMES = {
     "works_fence": "fence-with-the-plate-street-closed",
-    "crane": "truck-crane-with-its-cabs-and-weights",
+    "crane": "truck-crane-whose-tank-swings-lightly",
 }
 PLACES = {
     "across": {"across-upper": "street across, she is on the upper sidewalk", "across-lower": "street across, she is on the lower sidewalk"},
@@ -69,7 +69,7 @@ def main():
                 frames = [Image.open(path).convert("RGB").crop(box) for path in sorted(options.shots.glob(f"{thing}-{place}-[0-9][0-9][0-9].png"))]
                 if not frames:
                     continue
-                path = options.out / f"{NAMES[thing]}-tank-swings-{place}.webp"
+                path = options.out / f"{NAMES[thing]}-moving-{place}.webp"
                 for quality in range(82, 9, -8):  # a file of the evidence holds at most a megabyte
                     frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, quality=quality, method=6)
                     if path.stat().st_size < 1_000_000:

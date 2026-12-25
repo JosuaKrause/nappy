@@ -49,29 +49,36 @@ Its ground is 241 pixels along the street, wall to wall. It is a kind of closure
 
 ### The tank swings
 
-The player, of the pictures above: "looks good. Have the water tower swing a bit or something like that" (inbox #2800 in brisk-alpaca). A light
-wind moves it, no storm.
+The player, of the pictures without it: "looks good. Have the water tower swing a bit or something like that" (inbox #2800 in brisk-alpaca).
+Of a first loop, which swung 4 degrees to a side and had a slack line to the ground: "this can go in. but we could also make the movement even
+more subtle and remove the rope to the ground. rope actually makes logical sense but here it is a bit of a distraction and has a bend in the
+middle. the movement feels like strong wind right now" (inbox #2824). That loop is at 8dfd4f6082a85e58dc2881b83d212b87e01746a1. This one swings
+half as far at the same pace, so half as fast, and has no line.
 
 - **Its period is that of its rope**: from the head of the arm to the middle of the tank are 111 units of 4 cm, 4.44 m, so 2 pi sqrt(4.44 / 9.81)
   = 4.23 seconds. The loop is one swing, 84 pictures of 50 ms (4.2 seconds), and its last picture goes over into its first.
-- **How far**: 4 degrees to either side along the house, 1.2 toward it and away, on axes turned by 10 degrees, so the tank goes round a slight
-  oval; it turns 5 degrees about its rope with it. In the picture the tank goes 16 pixels from side to side.
+- **How far**: 2 degrees to either side along the house, 0.6 toward it and away, on axes turned by 10 degrees, so the tank goes round a slight
+  oval; it turns 2 degrees about its rope with it. In the picture the tank goes 8 pixels from side to side.
 - **What goes with it**: the four ropes, which turn as the block does, the hook block, the hook, the slings and the tank, which below the hook
-  lean 1.12 times as far. The line it is steadied by hangs slack from its foot, follows a little late, and its end lies still on the sidewalk.
+  lean 1.12 times as far.
 - **Its shadow moves on the street.** None falls on the house: the street's shadows fall to the lower left, away from the houses above.
 - **The crane is one still picture, and what hangs is a loop of its own, laid under it**: of the crane only the arm is before the tank, and all
   that lies on the sidewalk is clear of it. The loop's shadow leaves out what the crane's own covers already, so none lies on another.
-- **What it takes**: 74 by 185 pixels a picture and 122 by 82 for its shadow, 84 of each, 7.96 megabytes in full color. Painted with 255 colors
-  by number (`colors.py`), as the burst water main is, 1.99; a color then moves by 1.84 of 255 on average, 99 of 100 by at most 11, none by more
-  than 32. The loop's pictures are not in `pictures/`: `render.py` makes them.
-- **From one picture to the next** the tank moves 0.7 pixels at most, across the seam as well.
+- **What it takes**: 66 by 122 pixels a picture and 98 by 81 for its shadow, 84 of each, 5.37 megabytes in full color. Painted with 255 colors
+  by number (`colors.py`), as the burst water main is, 1.34; a color then moves by 1.5 of 255 on average, 99 of 100 by at most 9, none by more
+  than 34. The loop's pictures are not in `pictures/`: `render.py` makes them.
+- **From one picture to the next** the tank moves 0.4 pixels at most, across the seam as well.
 
 | Picture | What it shows |
 |---|---|
-| `fence-with-the-plate-street-closed-street-{across,up}.webp`, `truck-crane-with-its-cabs-and-weights-street-across.webp` | Her before it, as large as on the screen |
-| `fence-with-the-plate-street-closed-close-street-{across,up}.webp`, `truck-crane-with-its-cabs-and-weights-close-street-across.webp` | Three times as large |
+| `fence-with-the-plate-street-closed-street-{across,up}.webp`, `truck-crane-whose-tank-swings-lightly-street-across.webp` | Her before it, as large as on the screen |
+| `fence-with-the-plate-street-closed-close-street-{across,up}.webp`, `truck-crane-whose-tank-swings-lightly-close-street-across.webp` | Three times as large |
 
-| `truck-crane-with-its-cabs-and-weights-tank-swings-across-upper.webp` | The tank swings, one round of 4.2 seconds, as large as on the screen. From the lower sidewalk the tank is out of view |
+| `truck-crane-whose-tank-swings-lightly-moving-across-upper.webp` | The tank swings, one round of 4.2 seconds, as large as on the screen. From the lower sidewalk the tank is out of view |
+
+**Room in the city** (`tests/probes/curly_walrus_streets_for_the_crane.gd`, 30 cities, days 1 to 4): of 2,133 streets whose houses today's crane may
+stand before, 1,600 have no alley or archway between their barriers, no tree and no lamp or hydrant where the crane and its things lie; 450 have an
+opening. Of the 20 cranes on those days 13 stand on a street with room.
 
 `pictures/` has each at the game's size, its long shadow as a mask, and in `things.json` the middle of the street on both and the ground covered.
 
