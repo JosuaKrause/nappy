@@ -35,7 +35,8 @@ entry's other half, stood in the game before this. The evidence is
 - **The crowd goes round them and past the crash.** Each takes the tile under his feet, and the one who looks on the lane along the houses, so that
   the lane along the curb is the crowd's: "they should still walk through a car accident since the sidewalk is free there" (PLAYTEST-78). Four crashes of
   one day, on each kind of street the one nearest the main road and the one furthest from it, two minutes each
-  (`tests/probes/sunny_trout_crowd_round_the_crash.gd`): 444 walkers got past and 7 turned back, 429 and 7 on main; nobody stood still there. The crowd may
+  (`tests/probes/sunny_trout_crowd_round_the_crash.gd`): 429 walkers got past and 7 turned back, 431 and 7 on main,
+  counted with the walkers' plans of #2851 in; nobody stood still there. The crowd may
   walk through somebody who stands (inbox #905 in freckled-moose: "it's fine"); it does so only where the day's first moment puts it on him.
 - **The caret stands over the blue car**, clear of the drivers' heads, and **the halo traces the cars alone**, from behind them (dappled-egret).
 - **The old drawings are out**, in the archive of rejected graphics (`car-crash-2026-12-24`), with their code.
@@ -55,7 +56,7 @@ entry's other half, stood in the game before this. The evidence is
 | "No my earlier feedback was that the arms were too thin. [...] The comments you repeated shouldn't change anything since they were just confirmations" (inbox #2788 in olive-lemur) | The arms, above; nothing they approved is asked again. |
 | "the people should look like people in the game -- those people do not look like it" (PLAYTEST-50 4) | All four are the crowd's modelled walker in poses of their own. |
 | "the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63) · "Bodies sit, gap is a fair price" (PLAYTEST-68) | The bodies are the two cars' ground, and the field is as it was: `test_seals`. The four people are solid too, since whoever stands stops her (inbox #2669 in fluffy-panda). |
-| "they should still walk through a car accident since the sidewalk is free there" (PLAYTEST-78) | The crowd goes past by the lane along the curb: `test_crowd_bodies`, and at four crashes 444 walkers past where main has 429, 7 turned back on both. |
+| "they should still walk through a car accident since the sidewalk is free there" (PLAYTEST-78) | The crowd goes past by the lane along the curb: `test_crowd_bodies`, and at four crashes 429 walkers past where main has 431, 7 turned back on both. |
 | "splashing water (from the main break) or puffs of smoke (from the car crash) or steam (from the escape) should have (at least) a two frame animation" (PLAYTEST-128 12) · "separate the animated parts out and only animate the small bits not the entire texture" (sunny-lynx) | 24 pictures of steam, drawn alone; the cars are drawn once. |
 | "car accident has halo drawn on top" (inbox #601 in azure-koala) | The halo is behind the cars: `test_halo_behind`. |
 | "The shadow of the car accident shouldn't be across everything" (2026-09-09, the record "SVG artwork and upcoming milestone assets") | The cars and each person cast a shadow of their own. |
@@ -120,7 +121,8 @@ Two runs of one side differ by as much as the two sides do, but for laying again
 the people, the steam and the shadows are 22 nodes laid a second, where the drawn crash had 4. **Out of view nothing of it is drawn again**, and its look
 costs what main's does. Nobody has measured it on the phone itself.
 
-**Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
+**Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; that a burst water main with no clear place before a door or
+an alley's mouth gives way to another hard picture, mostly burnt-out cars; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
 street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px where it is 40 now.
 
 **What it shares with the burst water main and the crane, and what is its own.** Shared: what takes a main's place is looked for in one search
