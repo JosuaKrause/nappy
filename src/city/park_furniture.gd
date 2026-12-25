@@ -95,7 +95,9 @@ const _EDGE_BAND := 80.0
 ## How far a crown or a lantern may hang over the sidewalk beside the park.
 const _OVER_THE_SIDEWALK := 24.0
 const _GROUP_TRIES := 80
-const _TREE_TRIES := 8
+## How many places are tried for each tree of a group. Her way between two trunks refuses most places, and with fewer tries a
+## park is left with fewer trees than it has room for.
+const _TREE_TRIES := 32
 
 ## What grows by a park's edge, and what grows farther in, by how often; the pine only by the edge, since its boughs hide most.
 const _KINDS_BY_THE_EDGE: Array[StringName] = [&"wood_pine", &"park_oak", &"wood_beech", &"park_maple", &"park_birch"]
@@ -614,6 +616,10 @@ func _may_stand(thing: Standing, beside: Bench = null) -> bool:
 # ---------------------------------------------------------------------------------- the trees ---
 
 func _plant_the_trees(rng: RandomNumberGenerator) -> void:
+	# The solids' feet, read once: every try of every tree asks all of them.
+	var taken: Array[Rect2] = []
+	for thing in _solids:
+		taken.append(thing.foot())
 	var owed := roundi(TREES_PER_BLOCK * _lots)
 	var lawn := _layout.lawn()
 	var middles: Array[Vector2] = []
@@ -626,12 +632,12 @@ func _plant_the_trees(rng: RandomNumberGenerator) -> void:
 			continue
 		if middles.any(func(other: Vector2) -> bool: return other.distance_to(at) < _BETWEEN_GROUPS):
 			continue
-		if _plant_a_group(rng, at, _KINDS_BY_THE_EDGE if is_by_the_edge else _KINDS_WITHIN, owed):
+		if _plant_a_group(rng, at, _KINDS_BY_THE_EDGE if is_by_the_edge else _KINDS_WITHIN, owed, taken):
 			middles.append(at)
 
-## Plants a group round `middle` of one of `kinds`, the park never having more than `owed`; its bush is the third to be planted at the latest,
-## since few groups have room for more trees. Whether one tree of it stands.
-func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[StringName], owed: int) -> bool:
+## Plants a group round `middle` of one of `kinds`, the park never having more than `owed`. Whether one tree of it stands.
+## `taken` holds the feet of everything solid.
+func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[StringName], owed: int, taken: Array[Rect2]) -> bool:
 	var kind := kinds[rng.randi_range(0, kinds.size() - 1)]
 	var many := rng.randi_range(_IN_A_GROUP.x, _IN_A_GROUP.y)
 	var bush := rng.randf() < _BUSHES
@@ -640,20 +646,21 @@ func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[St
 		if planted == many or _trees.size() == owed:
 			break
 		var at := (middle + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * _GROUP_REACH).round()
-		var tree := Planted.new(at, &"bush" if bush and planted == mini(many, 3) - 1 else kind)
-		if _may_be_planted(tree):
+		var tree := Planted.new(at, &"bush" if bush and planted == many - 1 else kind)
+		if _may_be_planted(tree, taken):
 			_trees.append(tree)
 			_solids.append(tree)
+			taken.append(tree.foot())
 			planted += 1
 	return planted > 0
 
-func _may_be_planted(tree: Planted) -> bool:
+func _may_be_planted(tree: Planted, taken: Array[Rect2]) -> bool:
 	var lawn := _layout.lawn()
 	if not lawn.grow(-_TRUNK_INSET).has_point(tree.at()):
 		return false
 	var her_way := tree.foot().grow(ParkLayout.HER_WAY)
-	for thing in _solids:
-		if thing.foot().intersects(her_way):
+	for foot in taken:
+		if foot.intersects(her_way):
 			return false
 	# A bush's foot reaches a px nearer the viewer than its picture.
 	var crown := tree.drawn().merge(tree.foot())

@@ -3444,9 +3444,9 @@ Top-down camera with a fake vertical extrusion:
   checkpoint mouth stands — see "What closes a street" above) and never within a tile of the
   home's own door. **On a street running across that her first two walks mark** (`TutorialGround.marks()`) it stands only on
   the first or the last tile a pit may take: the things that shut such a street at its mouth are half a block long, and a
-  pit further in would leave the sidewalk no room for one. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
-  and like a park tree it has no body: she walks through a street tree exactly as she walks
-  through one in a park, so a pavement with trees costs the route nothing a bare one does not.
+  pit further in would leave the sidewalk no room for one. It is a `Prop`, feet-anchored so she passes behind its canopy.
+  **A street tree has no body and she walks through it**, so a pavement with trees costs the route nothing a bare one does
+  not. A park's tree stops her at its trunk.
 - **A tree and an event never share ground.** *(2026-09-12, the player: "events can only be placed
   where no trees are (except for the fallen tree which must empty out one tree lot)".)* The trees
   are the city's and fixed for the run while the events are the day's, so the day is what yields:
