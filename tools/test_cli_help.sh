@@ -599,7 +599,7 @@ else
     echo "skip run.sh -- --overview (no import cache or no current atlases in this checkout; CI's game job runs it)"
 fi
 if atlases_current; then
-    assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh "$work_dir/shot-sep.webp" 1 -- --overview
+    assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh --png "$work_dir/shot-sep.png" 1 -- --overview
 else
     echo "skip shot.sh ... -- --overview (no current atlases in this checkout; CI's game job runs it)"
 fi
