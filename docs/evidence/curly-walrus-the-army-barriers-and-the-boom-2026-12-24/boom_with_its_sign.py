@@ -1,109 +1,182 @@
-"""The boom after the player's photographs: a yellow truss of two bars that run together at its end, red and white stripes along both, the STOP sign
-fixed between them, and behind the pivot a short striped arm and the counterweight, on a block of concrete. It is one stiff thing: whatever is on
-it goes where the arm goes and turns as the arm turns.
+"""The checkpoint's boom after the player's three photographs (`docs/reference/boom-gate-*.jpg`). Lying down it is a trapezoid, wide above and narrow
+below: the gap over the road nearly closes, and what hangs lowest is short enough to clear the cabinet and the fork as it swings.
 
-On a street running up, the sign lies on its side when the arm stands up. On one running across, the arm is seen from its end and a plate square to
-the cars would show its edge alone, so two plates stand on the arm as a V, each turned toward the cars of its side and toward the viewer; when
-the arm goes up they go with it and tip over backwards.
+What each part does, and what follows for its shape:
+
+- cabinet: holds the motor and carries the arm; plain steel, to her waist, a door with a handle for whoever repairs it, beside the lane.
+- bearings: the two cheeks on the cabinet's lid that the arm turns between, with the bolt through them.
+- counterweight: balances the arm, so the motor lifts little. A short arm behind the pivot, on the same shaft but outside the cabinet, so that it
+  can sink past it as the long one rises; its weight ends just over the ground.
+- upper beam: carries everything and reaches from the pivot to the fork; so it is thick, and deepest near the pivot, where the load is.
+- lower beam: closes the gap a car or a pram could go under, 16 cm over the road; shorter at both ends, so that it hits nothing.
+- gusset: the solid plate that takes the lower beam's load into the upper one, sloped toward the pivot to clear the cabinet.
+- slanted end and crosspiece: tie the lower beam's far end back to the upper one, short of the fork.
+- plates: red and white, let into the yellow, for a driver to see the arm from either side.
+- STOP sign: for the driver, so on both faces, in the arm's plane between the beams, fixed to it: it turns with the arm and widens nothing.
+- signal: two red lenses to either side, lit while the way is shut, on a post of its own beside the cabinet.
+- fork: takes the upper beam's end, so that the arm rests and cannot be pushed aside.
+
+On a street running across the arm is seen from its end, where the plates on its faces do not show; there the red and white goes round its outer
+edges as well.
 """
 
 import math
 
-from boom import PIVOT, REACH, TURNS, fork
-from frame import IRON, IRON_LIGHT, LETTERS, PIXEL_UP, RED, WHITE, Frame, without_power
+from frame import IRON, LETTERS, PIXEL_UP, RED, STEEL, STEEL_LIGHT, WHITE, Frame, without_power
 from pieces import flat
 
-YELLOW, YELLOW_DARK, BLOCK, BLOCK_DARK = "e9b92c", "b98a1d", "b3ada0", "8b8578"
-APART = 15.0  # how far the second bar runs above the first
+PIVOT = 27.0  # how high the arm turns, 1.1 m
+TURNS = (0, 14, 36, 58, 76, 84)  # how far it is up, in degrees, a picture each
+REACH = {False: 70.0, True: 50.5 / 0.64}  # from the middle of the road to the pivot, and to the fork
+YELLOW, YELLOW_DARK, HOUSING = "f0c02a", "b98a1d", "e39a2c"
+CABINET, CABINET_LID, CABINET_LINE = "adb1b0", "c6cac8", "7f8584"
+
+# Across the arm from the pivot, upward while it lies.
+TOP, UNDER, DEEP = 5.5, -2.6, -8.5  # the upper beam's two edges, and its lower one near the pivot
+LOWER_TOP, LOWER = -18.4, -23.0  # the lower beam's
+# Along it: where it grows deep, where the gusset's slope and its straight end begin and where that ends.
+NECK, SLOPE, STRAIGHT, GUSSET = 12.0, 24.0, 35.0, 40.0
+HALF, LOWER_HALF = 2.6, 1.9  # half of either beam's thickness
+CABINETS = {False: ((-7.0, -13.0), (12.0, 7.0)), True: ((-19.0, -9.0), (6.0, 7.0))}  # its corners, along the arm and across the street's way
+LID = 21.5
 
 
 class Arm:
-    """A frame that turns with the arm: `u` out along it from the pivot, `w` across it, upward while it lies, `v` toward the back."""
+    """A frame that turns with the arm: `u` out along it from the pivot, `w` across it, upward while it lies, `v` toward the counterweight."""
 
-    def __init__(self, on, degrees, side):
-        self.on, self.side, a = on, side, math.radians(degrees)
+    def __init__(self, on, degrees):
+        self.on, a = on, math.radians(degrees)
         self.c, self.s = math.cos(a), math.sin(a)
 
     def at(self, u, w, v):
-        return self.on.at(u * self.c - w * self.s, self.side + v, PIVOT + u * self.s + w * self.c)
+        return self.on.at(u * self.c - w * self.s, v, PIVOT + u * self.s + w * self.c)
 
     def slab(self, outline, v0, v1, color):
-        """The outline (u, w) from `v0` to `v1`."""
+        """The convex outline (u, w) from `v0` to `v1`."""
         n = len(outline)
         points = [self.at(u, w, v) for v in (v0, v1) for u, w in outline]
         faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
         self.on.scene.add(points, [*faces, tuple(range(n))[::-1], tuple(range(n, 2 * n))], color)
 
-    def bar(self, u0, w0, u1, w1, half, thick, color):
-        self.slab([(u0, w0 - half), (u1, w1 - half), (u1, w1 + half), (u0, w0 + half)], -thick, thick, color)
+    def block(self, u0, u1, w0, w1, v0, v1, color):
+        self.slab([(u0, w0), (u1, w0), (u1, w1), (u0, w1)], v0, v1, color)
+
+    def plates(self, u0, u1, w0, w1, v0, v1, long=5.6):
+        """Red and white plates one after the other, about `long` each."""
+        count = max(2, round((u1 - u0) / long))
+        for k in range(count):
+            self.block(u0 + (u1 - u0) * k / count, u0 + (u1 - u0) * (k + 1) / count, w0, w1, v0, v1, RED if k % 2 == 0 else WHITE)
 
 
-def stop(arm, middle, radius, right, toward):
-    """The American stop sign, its middle at `middle` (u, w, v) on the arm. With the arm down, `toward` is the way it faces and `right` the
-    reader's right, both as (along the arm, toward the back)."""
-    on = arm.on
-
-    def at(p, q, near):  # on the plate: to the reader's right, upward, toward the reader
-        return arm.at(middle[0] + p * right[0] + near * toward[0], middle[1] + q, middle[2] + p * right[1] + near * toward[1])
-
-    for size, near0, near1, color in ((radius, -0.5, 0.5, WHITE), (radius - 1.2, -0.8, 0.8, RED)):
-        on.thing(3 if size == radius else 0, 1 if size == radius else 0)
-        ring = [(size * math.cos(math.radians(22.5 + 45 * k)), size * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
-        points = [at(p, q, near) for near in (near0, near1) for p, q in ring]
-        faces = [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)]
-        on.scene.add(points, [*faces, tuple(range(8))[::-1], tuple(range(8, 16))], color)
-    on.thing(0, 0)
-    left, top = -7.5, 2.5 * PIXEL_UP
-    for letter in "STOP":
-        for r, row in enumerate(LETTERS[letter]):
-            for i, bit in enumerate(row):
-                if bit == "1":
-                    q1, q0 = top - r * PIXEL_UP, top - (r + 1) * PIXEL_UP
-                    corners = [at(p, q, 1.1) for p, q in ((left + i, q0), (left + i + 1, q0), (left + i + 1, q1), (left + i, q1))]
-                    on.scene.add(corners, [(0, 1, 2, 3)], WHITE)
-        left += 4.0
+def stop(arm, u, w, half):
+    """The American stop sign on both faces of the arm, `half` from its middle to a side, its middle at (u, w)."""
+    r = half / math.cos(math.radians(22.5))
+    for face in (1.0, -1.0):  # who reads it on the far face stands on the other side, so his right is the other way
+        for size, near, color in ((r, HALF + 0.3, WHITE), (r - 1.1, HALF + 0.45, RED)):
+            arm.on.thing(1.5 if size == r else 0, 0.6 if size == r else 0)
+            ring = [(u + size * math.cos(math.radians(22.5 + 45 * k)), w + size * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+            arm.slab(ring, *sorted((face * (HALF - 1.0), face * near)), color)
+        arm.on.thing(0, 0)
+        left, top = -7.5, 2.5 * PIXEL_UP
+        for letter in "STOP":
+            for r_, row in enumerate(LETTERS[letter]):
+                for i, bit in enumerate(row):
+                    if bit == "1":
+                        p, q = left + i, top - (r_ + 1) * PIXEL_UP
+                        a, b = sorted((u - face * p, u - face * (p + 1)))  # `u` runs to the left of whoever reads the near face
+                        arm.block(a, b, w + q, w + q + PIXEL_UP, *sorted((face * (HALF + 0.4), face * (HALF + 0.6))), WHITE)
+            left += 4.0
 
 
-def truss(on, long, degrees, side):
-    """The arm, `side` toward the back of the pivot's middle."""
-    arm = Arm(on, degrees, side)
-    first, last = 15.0, long - 12.0  # where the second bar begins and where it bends down to the first
+def long_arm(arm, long, round_the_edges):
+    """The two beams with what ties them together, `long` from the pivot to the end."""
+    on, end, tip = arm.on, long * 0.865, long * 0.965
     on.thing(3, 0.6)
-    arm.bar(-14.0, 0.0, long, 0.0, 3.2, 1.6, YELLOW)  # the lower one, its short end behind the pivot
-    arm.slab([(4.0, 2.0), (first + 14.0, 2.0), (first + 4.0, APART), (first, APART + 2.2), (4.0, 6.0)], -1.3, 1.3, YELLOW)  # the plate they stand on
-    arm.bar(first, APART, last, APART, 3.0, 1.6, YELLOW)
-    arm.bar(last - 0.5, APART, long - 1.0, 1.5, 2.0, 1.6, YELLOW)
-    on.thing(0, 0.4)
-    for u in (long * 0.36, long * 0.8):
-        arm.bar(u - 1.0, APART / 2, u + 1.0, APART / 2, APART / 2, 0.8, YELLOW_DARK)
+    arm.block(-4.0, long, UNDER, TOP, -HALF, HALF, YELLOW)
+    arm.slab([(NECK - 4.0, UNDER), (NECK, DEEP), (SLOPE, DEEP), (SLOPE, UNDER)], -HALF, HALF, YELLOW)
+    arm.slab([(SLOPE, UNDER), (SLOPE, DEEP), (STRAIGHT, LOWER), (GUSSET, LOWER), (GUSSET, UNDER)], -LOWER_HALF, LOWER_HALF, YELLOW)
+    arm.block(GUSSET, end, LOWER, LOWER_TOP, -LOWER_HALF, LOWER_HALF, YELLOW)
+    arm.slab([(end, LOWER), (tip, UNDER), (tip - 5.5, UNDER), (end - 1.0, LOWER_TOP), (end - 1.0, LOWER)], -LOWER_HALF, LOWER_HALF, YELLOW)
+    arm.block(end - 5.5, end - 2.0, LOWER_TOP, UNDER, -LOWER_HALF, LOWER_HALF, YELLOW)
     on.thing(0, 0)
-    for w, u0, u1 in ((0.0, first + 12.0, long - 2.0), (APART, first + 6.0, last - 1.0), (0.0, -13.0, -4.0)):
-        count = max(2, round((u1 - u0) / 5.0))
-        for k in range(count):  # the stripes, on both faces, yellow left above and below them
-            a, b = u0 + (u1 - u0) * k / count, u0 + (u1 - u0) * (k + 1) / count
-            arm.slab([(a, w - 1.4), (b, w - 1.4), (b, w + 1.4), (a, w + 1.4)], -1.9, 1.9, RED if k % 2 == 0 else WHITE)
-    # Its counterweight and the bolt it turns on.
-    on.thing(3, 1)
-    arm.slab([(-20.0, -5.0), (-12.0, -5.0), (-12.0, 4.0), (-20.0, 4.0)], -3.4, 3.4, IRON_LIGHT)
-    on.thing(2, 1)
-    arm.slab([(3.0 * math.cos(math.tau * k / 12), 3.0 * math.sin(math.tau * k / 12)) for k in range(12)], -2.6, 2.6, IRON)
-    for u in (long * 0.5 - 17.0, long - 4.0):
-        on.thing(1.5, 0.6)
-        arm.slab([(u - 1.6, 3.0), (u + 1.6, 3.0), (u + 1.6, 5.4), (u - 1.6, 5.4)], -2.0, 2.0, "e2483a" if on.powered else "7a2f2a")
-    return arm
+    for face in (1.0, -1.0):
+        arm.plates(5.0, long - 6.0, -0.8, 3.8, *sorted((face * (HALF - 0.5), face * (HALF + 0.12))))
+        arm.plates(GUSSET + 0.5, end - 1.0, LOWER + 1.3, LOWER_TOP - 0.2, *sorted((face * (LOWER_HALF - 0.5), face * (LOWER_HALF + 0.12))))
+    if round_the_edges:
+        arm.plates(5.0, long - 6.0, TOP - 0.5, TOP + 0.12, -HALF + 0.9, HALF - 0.9)
+        arm.plates(GUSSET + 0.5, end - 1.0, LOWER - 0.12, LOWER + 0.5, -LOWER_HALF + 0.7, LOWER_HALF - 0.7)
+    stop(arm, long * 0.55, (UNDER + LOWER_TOP) / 2, 9.4)
 
 
-def block(on, wide, deep):
-    """The block of concrete it stands on, the box of its motor on that, with a lamp."""
-    on.thing(3, 1)
-    on.box((-wide, -deep, 0.0), (wide, deep, 15.0), BLOCK)
-    on.box((-wide + 0.8, -deep + 0.8, 15.0), (wide - 0.8, deep - 0.8, 15.6), "cbc6ba")
-    on.thing(0, 0)
-    on.box((-wide, -deep - 0.15, 0.0), (wide, -deep, 2.4), BLOCK_DARK)
+def counterweight(arm):
+    """The short arm behind the pivot, outside the cabinet, level above the long one and hanging as that one stands up."""
+    on = arm.on
     on.thing(2.5, 1)
-    on.box((-4.0, -3.0, 15.6), (4.0, 5.0, PIVOT + 3.0), YELLOW_DARK)
+    arm.block(-8.0, 0.0, 1.0, 11.0, 7.4, 12.2, YELLOW)
+    arm.block(-3.0, 1.5, -2.0, 2.5, HALF, 11.0, IRON)
+    arm.block(-17.0, -8.0, 3.6, 10.6, 7.8, 11.8, YELLOW)
+    on.thing(0, 0)
+    for v0, v1 in ((11.5, 11.95), (7.65, 8.0)):
+        arm.plates(-16.6, -8.0, 4.9, 9.3, v0, v1, 2.9)
+    on.thing(3, 1)
+    arm.block(-25.0, -16.0, 1.2, 12.6, 7.4, 12.2, STEEL)
+
+
+def cabinet(on, across):
+    """The steel box of the motor with its door, the bearings on its lid."""
+    (u0, v0), (u1, v1) = CABINETS[across]
+    on.thing(3, 1)
+    on.box((u0 - 0.6, v0 - 0.6, 0.0), (u1 + 0.6, v1 + 0.6, 1.6), CABINET_LINE)
+    on.box((u0, v0, 1.6), (u1, v1, LID - 1.2), CABINET)
+    on.box((u0 - 0.6, v0 - 0.6, LID - 1.2), (u1 + 0.6, v1 + 0.6, LID), CABINET_LID)
+    on.thing(0, 0)
+    # The door, on the face toward whoever looks, and its handle and hinges.
+    def face(a0, a1, z0, z1, out, color):
+        if across:
+            on.box((u1, a0, z0), (u1 + out, a1, z1), color)
+        else:
+            on.box((a0, v1, z0), (a1, v1 + out, z1), color)
+
+    a0, a1 = (v0 + 2.0, v1 - 2.0) if across else (u0 + 2.0, u1 - 2.0)
+    face(a0, a1, 3.6, LID - 2.6, 0.15, CABINET_LINE)
+    face(a0 + 0.9, a1 - 0.9, 4.8, LID - 3.8, 0.25, CABINET)
+    face(a1 - 5.0, a1 - 2.0, 11.0, 12.6, 0.8, IRON)
+    for v in (-HALF - 2.0, HALF + 0.3):  # the bearings, the arm between them
+        on.thing(2, 1)
+        on.prism(-3.6, 3.6, [(v, LID), (v + 1.7, LID), (v + 1.7, PIVOT + 2.6), (v, PIVOT + 2.6)], STEEL_LIGHT, 0.8)
+    on.thing(0, 0)
+    on.upright([(1.9 * math.cos(math.tau * k / 10), PIVOT + 1.9 * math.sin(math.tau * k / 10)) for k in range(10)], HALF + 1.9, HALF + 2.4, IRON)
+
+
+def signal(on, across, shut):
+    """The light beside the cabinet: its lenses face up and down the street that is shut."""
     on.thing(2, 1)
-    on.scene.turned(on.at(0, 1.0, PIVOT + 3.0), [(2.6, 0.0), (2.9, 0.8), (2.9, 3.4), (1.9, 5.0), (0.3, 5.6)], "e79a2e" if on.powered else "7d5a34", 18)
+    on.box((-2.4, -2.4, 0.0), (2.4, 2.4, 1.4), STEEL)
+    on.box((-0.9, -0.9, 1.4), (0.9, 0.9, 36.0), STEEL)
+    on.thing(2.5, 1)
+    wide, deep = (2.6, 3.4) if across else (3.4, 2.6)
+    on.box((-wide, -deep, 34.0), (wide, deep, 50.0), HOUSING)
+    lit = "ff4a36" if shut and on.powered else "2b2729"
+    for z in (38.0, 46.0):
+        for way in (-1.0, 1.0):
+            on.thing(0, 0)
+            ring = [(2.3 * math.cos(math.tau * k / 12), z + 2.3 * math.sin(math.tau * k / 12)) for k in range(12)]
+            face = Frame(on.scene, on.at(0.0, 0.0), math.pi / 2 if across else 0.0)
+            face.upright(ring, *sorted((way * 2.4, way * (4.4 if across else 2.9))), lit)
+            on.thing(0.8, 0.4)
+            hood = [(-2.7, z + 2.4), (2.7, z + 2.4), (2.7, z + 3.3), (-2.7, z + 3.3)]
+            face.upright(hood, *sorted((way * 2.4, way * 5.0)), YELLOW_DARK)
+
+
+def fork(on):
+    """The post with the fork that takes the end of the upper beam."""
+    on.thing(3, 1)
+    on.box((-3.6, -4.6, 0.0), (3.6, 4.6, 1.6), STEEL)
+    on.box((-1.7, -1.7, 1.6), (1.7, 1.7, PIVOT + UNDER - 2.0), STEEL_LIGHT)
+    on.thing(2, 0.8)
+    on.box((-2.2, -HALF - 1.8, PIVOT + UNDER - 2.0), (2.2, HALF + 1.8, PIVOT + UNDER - 0.2), STEEL)
+    for v in (-HALF - 1.8, HALF + 0.4):
+        on.box((-2.2, v, PIVOT + UNDER - 2.0), (2.2, v + 1.4, PIVOT + 4.0), STEEL)
 
 
 def boom(across, degrees):
@@ -111,21 +184,14 @@ def boom(across, degrees):
         flat(scene, far=500.0)
         out = REACH[across]
         long = 2 * out + 1.0
-        if across:
-            fork(Frame(scene, (0.0, -out, 0.0)))
-            block(Frame(scene, (7.0, out, 0.0)), 8.5, 9.0)
-            here = Frame(scene, (0.0, out, 0.0), -math.pi / 2)  # `u` runs down the picture, from the upper curb to the lower one
-            arm = truss(here, long, degrees, 0.0)
-            aside, down = math.sin(math.radians(30.0)), math.cos(math.radians(30.0))
-            here.thing(1.5, 0.8)
-            arm.bar(long / 2, APART, long / 2, APART + 1.0, 6.0, 1.0, IRON)
-            for way in (-1.0, 1.0):  # each looks down the picture, along the arm, and 30 degrees to its own side
-                stop(arm, (long / 2 + 3.0, APART + 7.0, way * 10.0), 11.0, (-way * aside, down), (down, way * aside))
-        else:
-            fork(Frame(scene, (-out, -5.5, 0.0)))
-            block(Frame(scene, (out, 3.5, 0.0)), 9.0, 7.0)
-            arm = truss(Frame(scene, (out, 0.0, 0.0), math.pi), long, degrees, 5.5)  # turned about, `u` runs from the right curb to the left one
-            stop(arm, (long / 2, APART / 2, 3.0), 11.5, (-1.0, 0.0), (0.0, 1.0))
+        # `u` runs out over the road from the pivot: down the picture from the upper curb, or to the left from the right one.
+        here = Frame(scene, (0.0, out, 0.0), -math.pi / 2) if across else Frame(scene, (out, -1.0, 0.0), math.pi)
+        fork(here.within(2 * out - 1.0, 0.0))
+        signal(Frame(scene, (-13.0, out + 8.0, 0.0) if across else (61.0, 17.0, 0.0)), across, degrees < TURNS[-1])
+        cabinet(here, across)
+        arm = Arm(here, degrees)
+        long_arm(arm, long, across)
+        counterweight(arm)
 
     return build
 
