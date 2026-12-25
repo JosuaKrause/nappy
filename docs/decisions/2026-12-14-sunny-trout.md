@@ -59,12 +59,12 @@ entry's other half, stood in the game before this. The evidence is
 | "splashing water (from the main break) or puffs of smoke (from the car crash) or steam (from the escape) should have (at least) a two frame animation" (PLAYTEST-128 12) · "separate the animated parts out and only animate the small bits not the entire texture" (sunny-lynx) | 24 pictures of steam, drawn alone; the cars are drawn once. |
 | "car accident has halo drawn on top" (inbox #601 in azure-koala) | The halo is behind the cars: `test_halo_behind`. |
 | "The shadow of the car accident shouldn't be across everything" (2026-09-09, the record "SVG artwork and upcoming milestone assets") | The cars and each person cast a shadow of their own. |
-| "yes, let's keep things light on day 1." · "move it to day 2" (inbox #834 in minty-dolphin) | No crash on day 1, as before: every seal stands where it did. |
+| "yes, let's keep things light on day 1." · "move it to day 2" (inbox #834 in minty-dolphin) | No crash on day 1, as before. |
 | "if overtaking hits an oncoming car a crash should happen which is a very exciting event so the player has to clear the area fast." (PLAYTEST-02 4) | The loud crash she hurries past is this one. **Not met: that two driving cars crash before her eyes**, which the player put off then ("something to discuss at a later time"). The entry coral-hare, a faster car that overtakes a slower one, holds it. |
 
 ## What else holds
 
-**The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14, with no door asked about, every seal stands where it does on main (420 days, 5024 crashes), and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
+**The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14, with no door asked about, every seal stood where it does on main (420 days, 5024 crashes) before the crashes below were moved for whoever looks on, and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
 
 **A day has the same events as on main, each in the same place**: over 30 cities and days 1 to 14 (420 days, 176,867 events of 47 kinds) not one
 is lost, added or moved (`tests/probes/sunny_trout_what_a_day_has.gd`). What moves is when four of them are drawn, and the recorded log of
@@ -90,8 +90,16 @@ On day 2 of city 4243, the day of the recorded log, his way leaves her street be
 clear of the doors and the alleys' mouths gives way to another hard picture that leaves them open. Each of those was asked only where it was first sited; the crash
 now reaches a house's door by the one who looks on beside it, was refused, and in city 71717 on day 5 a main stayed on a tree's pit. Every such picture but the
 fallen tree is tried along the street now. In 15 cities over 14 days, with a door in every house, 243 of 2979 mains, each before a door or a mouth, give
-way, nearly all to burnt-out cars, which make no noise; the crashes are 2503 where they were 2523. **Left as it is:** nothing asks a crash that is drawn first, and in 253 of the
-2503 somebody looks on right before a door or a mouth, where nobody stood on main.
+way, nearly all to burnt-out cars, which make no noise; the crashes are 2503 where they were 2523.
+
+**Whoever looks on keeps out of the ways she has to go in or out by** (`SealPlanner._has_somebody_in_a_way_in()`), the orchestrating session's pick, open to
+the player's overturn. In 253 of those 2503 crashes he stood before a house's door or an alley's mouth so that she could not stand there. Before a house's
+door he may: nobody goes in. Asked was where she has to go: in 44 he left less than her width, 28 px, in one piece: 26 px of an alley's mouth in 40, where every chalk
+mark is, and 10 or 22 px of a courtyard's archway in 4, the gate of a calm place. He never stood before the power station's door or her own. No seal stands on a
+street with a district's door. The burnt building's door (day 8) was not counted: its task itself looks for ground she can stand on. The
+question is part of choosing a seal's tile, so the crash is laid on the nearest tile where he is in nobody's way, and nothing is moved afterwards. The same
+count now finds none: those 44 stand one tile (32 px) further along, all 2503 are still crashes, and no other body of the 53,491 moved
+(`tests/probes/sunny_trout_seals_and_doors.gd`). What is said above of a day's other events, of what her walk lays and of the neighbor was measured before this.
 
 **In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are. A crash in the world costs a tick 51 µs, as the drawn one did (52).
 
@@ -100,6 +108,8 @@ street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px w
 
 ## Rejected
 
+- *The one who looks on left out of the scene where he is in a way in*: a second row and a second picture of the crash, for what one tile along mends.
+- *He kept off the houses' doors too*: 210 crashes more would be moved, or give way to another picture, for doors nobody uses.
 - *The one who looks on left out of the question about the doors*, so that a crash takes a main's place as before: he is solid, and she could not
   stand there.
 - *The cars across the street*, as #2765 had turned them: two cars that spun, each a quarter round. It overturns the player's words above, and
