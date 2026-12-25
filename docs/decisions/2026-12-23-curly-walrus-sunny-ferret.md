@@ -6,15 +6,23 @@
 (`BuildingRooms`, `src/interior/building_rooms.gd`). The old drawings of those rooms are deleted, the first stair kit and the floors
 nothing bound with them. The lobby and the basement keep theirs until their own steps.
 
-**Nothing of play moved:** the map's floor, doors, flights and bodies, the fire's tile and cost, the masked man's line and start, the
+**One thing of play moved, a pick open to the player's overturn: who comes up from the lobby is stopped below the lowest flame**
+(`BuildingPlan.burning_steps()`), and stands clear of the fire, seen whole before it, as she stood before the old, smaller fire. The
+modelled fire burns down over the first steps of the lower flight, where the old one stood on the landing alone, and its body of 30 px
+let her walk up into the flames. Nothing needs those steps: the way out leaves this shaft by the door above the fire, that door is
+reached from above and from its hallway, no task and nobody is there, the masked man runs the other stairs, and she can always turn
+round and go down. From above the fire's own body stops her where it did. What the fire costs is asked of the map as before, so at each
+distance it is the same; the nearest she comes from below is some 175 px, where it was 44. Tried and rejected: the flames always over
+her, in which she vanished, and the flames behind her, in which she stood in the middle of the fire unharmed; a longer body for the
+fire, since what it costs is measured from that.
+
+**Nothing else of play moved:** the map's floor, doors, flights and bodies, the fire's tile and cost, the masked man's line and start, the
 flash's rhythm and the red light are untouched.
 
 **What sorts how.** The room, the fire's light on it, the smoke and the haze are under her; the hanging lamp is over everything. The
 rails toward the eye and the fire stand on the floor and sort with her by their feet: a rail is over whoever walks its flight, and the
-flames are before the upper flight's rail and post and behind the lower one's (inbox #2828 in bouncy-bunny). **The flames are over
-her as she comes down to them and behind her as she comes up from the lobby**, all of them by one foot, the middle of the fire. Tried
-and rejected: the flames over her always, in which she vanished as she came up; and each flame by its own foot, since the lowest burn
-farther down the steps than she can stand and cover her there too. Doors are in the room's picture and so under her always.
+flames are before the upper flight's rail and post and behind the lower one's (inbox #2828 in bouncy-bunny). The
+entities' own order does it, with nothing made for it. Doors are in the room's picture and so under her always.
 
 **The fire gives light.** The building's red is laid over everything in it, so what shines wears that color's inverse and shows its own:
 the flames' colors read off the running game are the model's to the number. She is lit the nearer she stands to it. **Tried and

@@ -2276,7 +2276,8 @@ Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and
 is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
 hallways and the lobby, the fire's own light at the lower hallway's west end, darker in the windowless basement, and the red of the emergency lighting in
 the two stairwells, where the fire keeps its own color and lights her the nearer she is
-(`BuildingRooms.firelight_on()`). The light changes only when she changes part, which is under a door's fade to
+(`BuildingRooms.firelight_on()`). Its flames burn down over the first steps of the flight to the lobby, and who comes
+up from there is stopped below them (`BuildingPlan.burning_steps()`). The light changes only when she changes part, which is under a door's fade to
 black. The city she walks out into is the same night, with every window, street lamp and traffic light dark
 from its first frame (docs/CITY.md, "The power station").
 

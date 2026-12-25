@@ -8,8 +8,8 @@ extends RefCounted
 ## hanging lamp is over everything, as what hangs from a ceiling is (`DrawLayer.Layer.OVERHEAD`). **The rails toward
 ## the eye stand on the floor and sort by their feet with her**, among the entities: each has its foot below the
 ## flight it stands before, so it is over whoever walks there. The flames, which the fire's own look draws
-## (`FireLook`), sort by the fire's foot: before the upper flight's rail, behind the lower one's, over her where she
-## comes down to them and behind her where she comes up from below.
+## (`FireLook`), sort by the fire's foot: before the upper flight's rail, behind the lower one's, and over her where she
+## comes down to them.
 ##
 ## **The fire keeps its own colors.** The building's light is multiplied over everything in it, and in the
 ## stairwells it is red, so what shines by itself wears the inverse of that light (`own_light()`).

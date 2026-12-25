@@ -4,6 +4,7 @@ extends RefCounted
 ## what is before what is made by three of them together, the rooms, the scene's sorting and the fire's own look, and the
 ## player asked for that order twice (inbox #2813 in spotted-otter, inbox #2828 in bouncy-bunny).
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const BuildingEvents := preload("res://tests/building_events.gd")
 const InteriorRig := preload("res://tests/interior_rig.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
@@ -74,7 +75,6 @@ func _test_the_fire_on_the_stairs(t: TestRunner) -> void:
 	var her := Node2D.new()
 	scene.add_entity(her)
 	var map := scene.map()
-	var fire_tile := BuildingPlan.fire_tile(map)
 	her.global_position = map.tile_to_world(map.waypoint("stairwell_%s:landing_first" % BuildingPlan.BURNING_SIDE))
 	scene.process_player(her, 0.0)
 	for frame in 4:
@@ -87,7 +87,8 @@ func _test_the_fire_on_the_stairs(t: TestRunner) -> void:
 		var worn: Color = flames.back().colour
 		t.check((worn * scene.light_over_everything()).is_equal_approx(Color.WHITE),
 				"its flames show their own colors under the stairwell's red light (%s)" % worn)
-		_check_what_is_before_what(t, scene, fire, her, fire_tile)
+		_check_what_is_before_what(t, scene, fire, her)
+		await _check_she_is_stopped_below_the_fire(t, scene, fire)
 	t.check(her.self_modulate.r > 1.0, "she is lit beside it (%s)" % her.self_modulate)
 	her.global_position = scene.start_world_position()
 	scene.process_player(her, 0.0)
@@ -95,33 +96,67 @@ func _test_the_fire_on_the_stairs(t: TestRunner) -> void:
 	events.free()
 	scene.free()
 
-## The upper flight's rail is behind the flames and the lower one's before them; whoever comes down to them is behind
-## them, and whoever comes up from the lobby before them, wherever her body lets her stand.
-func _check_what_is_before_what(t: TestRunner, scene: InteriorScene, fire: Node2D, her: Node2D, fire_tile: Vector2i) -> void:
+## The upper flight's rail is behind the flames and the lower one's before them, and she, come down to the landing, behind them.
+func _check_what_is_before_what(t: TestRunner, scene: InteriorScene, fire: Node2D, her: Node2D) -> void:
 	var upper := scene.find_child("StairwellBurningRailUpper", true, false) as Node2D
 	var lower := scene.find_child("StairwellBurningRailLower", true, false) as Node2D
 	t.check(_is_before(fire, upper), "the upper flight's rail and post are behind the flames")
 	t.check(_is_before(lower, fire), "the lower flight's rail and post are before the flames")
-	var map := scene.map()
-	var reach := Shipped.rows().building_fire().obstructs_within() + Tuning.PLAYER_BODY_RADIUS
-	var above := 0
-	var below := 0
-	for tile: Vector2i in map.stairwell_tiles("stairwell_%s" % BuildingPlan.BURNING_SIDE):
-		for step: Vector2 in [Vector2.ZERO, Vector2(0.0, -15.0), Vector2(0.0, 15.0)]:
-			her.global_position = map.tile_to_world(tile) + step
-			if not map.is_walkable(tile) or her.global_position.distance_to(fire.global_position) < reach:
-				continue
-			if tile.y < fire_tile.y:
-				above += 1
-				if not _is_before(fire, her):
-					t.check(false, "the flames are over her as she comes down to them (%s)" % tile)
-			else:
-				below += 1
-				if not _is_before(her, fire):
-					t.check(false, "she is seen before the flames as she comes up to them (%s)" % tile)
-				if not _is_before(lower, her):
-					t.check(false, "and behind the rail she walks along (%s)" % tile)
-	t.check(above > 10 and below > 10, "she was asked from above and from below (%d, %d)" % [above, below])
+	t.check(_is_before(fire, her), "and she is behind them, come down to the landing")
+
+## **Whoever comes up from the lobby is stopped below the lowest flame**: her real body, the real press held on real ticks,
+## from the lobby's landing to where she can go no farther, whichever way she leans there. No flame of any picture of the
+## loop is over her or behind her feet, and she can turn round and go down.
+func _check_she_is_stopped_below_the_fire(t: TestRunner, scene: InteriorScene, fire: Node2D) -> void:
+	var packed: PackedScene = load("res://scenes/player/stroller.tscn")
+	var her: Stroller = packed.instantiate()
+	her.use_carrying_rig()
+	her.set_map(scene.map())
+	scene.add_entity(her)
+	her.reset_at(scene.map().tile_to_world(scene.map().waypoint("stairwell_%s:landing_lobby" % BuildingPlan.BURNING_SIDE)))
+	var start := her.global_position
+	var page := AtlasLibrary.new().page_image(BuildingRooms.GROUP)
+	var flames: Array[Image] = []
+	for picture in 8:
+		flames.append(BakedRegions.picture(page, StringName("illustrated/escape-rooms/fire_%d" % picture)))
+	for presses: Array in [["move_right"], ["move_right", "move_up"], ["move_right", "move_down"], ["move_up"]]:
+		for action: String in presses:
+			Input.action_press(action)
+		var before := Vector2.INF
+		var ticks := 0
+		while ticks < 600 and (ticks < 30 or before.distance_to(her.global_position) > 0.05):
+			before = her.global_position
+			await PhysicsTicks.pass_ticks(t, 6)
+			ticks += 6
+		for action: String in presses:
+			Input.action_release(action)
+		var at := her.global_position - fire.global_position
+		t.check(ticks < 600 and her.global_position.distance_to(start) > 4.0 * Tuning.TILE_SIZE,
+				"she comes up toward the fire and is stopped, pressing %s (%s from it)" % [presses, at])
+		t.check(_flames_over(flames, Rect2(at + Vector2(-_HER_HALF_WIDTH, -_HER_HEIGHT), Vector2(2.0 * _HER_HALF_WIDTH, _HER_HEIGHT + 3.0))) == 0,
+				"no flame is over her or behind her feet there (%s)" % at)
+	Input.action_press("move_left")
+	await PhysicsTicks.pass_ticks(t, 60)
+	Input.action_release("move_left")
+	t.check(her.global_position.y > fire.global_position.y + 5.0 * Tuning.TILE_SIZE, "and she can turn round and go down (%s)" % her.global_position)
+	her.free()
+
+## How far to each side of her feet and how high over them she is drawn, both parents.
+const _HER_HALF_WIDTH := 10.0
+const _HER_HEIGHT := 46.0
+## Where a picture of the flames begins, from the fire's own feet.
+const _FLAMES_AT := Vector2(-89.0, -58.0)
+
+## How many pixels of `flames` lie in `box`, which is counted from the fire's own feet.
+static func _flames_over(flames: Array[Image], box: Rect2) -> int:
+	var count := 0
+	for picture in flames:
+		var over := Rect2i(Rect2(box.position - _FLAMES_AT, box.size)).intersection(Rect2i(Vector2i.ZERO, picture.get_size()))
+		for y in range(over.position.y, over.end.y):
+			for x in range(over.position.x, over.end.x):
+				if picture.get_pixel(x, y).a > 0.0:
+					count += 1
+	return count
 
 ## Whether the engine draws `top` over `under`: on one layer, in one parent that sorts by the feet.
 static func _is_before(top: Node2D, under: Node2D) -> bool:

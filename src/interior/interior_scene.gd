@@ -162,6 +162,8 @@ var _entities: Node2D
 ## footprint hold none at all, so without this she could walk clean through a wall she can see, or
 ## off the map's own edge, or straight across a gap from one part into another.
 var _collision: Node2D
+## What keeps her off the steps that burn (`BuildingPlan.burning_steps()`), which are ground and no wall.
+var _burning_steps: StaticBody2D
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 ## True from the first fade-to-black frame of a transition until she is put down, so
@@ -268,6 +270,7 @@ func build() -> void:
 	_lay_the_rooms()
 	_rebuild_overlays()
 	_rebuild_collision()
+	_shut_the_burning_steps()
 	_lit_for = _map.start_position()
 	modulate = _lighting_at(_lit_for)
 
@@ -305,6 +308,20 @@ func _rebuild_collision() -> void:
 			body.position = _map.tile_to_world(tile)
 			body.add_child(shape)
 			_collision.add_child(body)
+
+func _shut_the_burning_steps() -> void:
+	var burning := BuildingPlan.burning_steps(_map)
+	if not burning.has_area():
+		return
+	var ground := RectangleShape2D.new()
+	ground.size = burning.size
+	var shape := CollisionShape2D.new()
+	shape.shape = ground
+	_burning_steps = StaticBody2D.new()
+	_burning_steps.name = "BurningSteps"
+	_burning_steps.position = burning.get_center()
+	_burning_steps.add_child(shape)
+	add_child(_burning_steps)
 
 ## A flight's blocker cells are cut to its band (`InteriorMapPlan.flight_bands()`,
 ## `blocker_outline()`), so she walks a flight's slope rather than a zigzag of its corners.
@@ -758,6 +775,10 @@ func take_the_walls_out() -> void:
 	remove_child(_collision)
 	_collision.free()
 	_collision = null
+	if _burning_steps != null:
+		remove_child(_burning_steps)
+		_burning_steps.free()
+	_burning_steps = null
 
 ## Hides everything the building draws, once she has walked out and the city stands where it was:
 ## its floor and every layer node it draws in (`layers()`), whose walls and doors stand on the

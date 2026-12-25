@@ -7,8 +7,7 @@ extends EventLook
 ## Two fires share one look. **A fire with a body burns on the stairs**: the finale's stairwell
 ## fire (`EventCatalogue.building_fire()`), which is the hazard there. Its flames are the burning building's, set
 ## on the steps and drawn on the event itself, so they sort by its foot, the middle of the fire: over her where she comes
-## down to them, and behind her where she comes up from the lobby, all of them, so that she is never lost in the ones that
-## burn farther down than she stands. The rails of the two flights sort on either side of it (`BuildingRooms`, which has the
+## down to them. Who comes up from the lobby is stopped below them (`BuildingPlan.burning_steps()`). The rails of the two flights sort on either side of it (`BuildingRooms`, which has the
 ## fire's light, smoke and sparks too). They keep their own colors whatever light the building lays over them, since a fire gives light;
 ## what it costs at the moment is told by its rim. **A fire with none burns on
 ## the building its row stands before**: the street fire, *"the fire goes on the building. the
