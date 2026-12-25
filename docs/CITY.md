@@ -2000,7 +2000,7 @@ pavements either side of them are ground she can walk. What closes them is
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
 emits the way every event does and `WorldContext.excitement_sources_at` is unchanged. What has changed is
 that a seal may be loud, and only this one is — the fallen tree (one trunk kerb to kerb) and the
-burst water main (torn ground and water from house to house) leave no gaps to close and stay at zero.
+burst water main (a hole between two rows of barricades from house to house) leave no gaps to close and stay at zero.
 
 **A crash can stand in a tutorial route's mouth.** Day 2's route names the mouth straight on at the bend for it
 ("Sealing the tree"). It is the same row and the same loud field, placed where it is felt walking up to the
@@ -2264,7 +2264,7 @@ station's door walks) is off the tree, so the seal planner seals each of them, a
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
-collapsed frontage or a fallen tree, the burst water main, 154px or 132px along its street, in place of a works fence, and where no hard picture is narrower a pair of delivery vans, which
+collapsed frontage or a fallen tree, the burst water main, 226px or 146px along its street, in place of a works fence, and where no hard picture is narrower a pair of delivery vans, which
 leaves the carriageway open, so she loses time there instead of finding it shut.
 
 **Where no picture of the day has such a site, the seal keeps clear of the end cells alone**: the

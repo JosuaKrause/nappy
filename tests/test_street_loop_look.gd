@@ -1,12 +1,12 @@
 extends RefCounted
 ## `StreetLoopLook`: how what shuts a street from house to house is drawn, on the row that stands so. The event is one
-## stood by `tests/drawn_event.gd` with a recording drawer, since what is asked is which picture its node lays at which
+## stood by `tests/drawn_event.gd` with a recording drawer, since what is asked is which picture its nodes lay at which
 ## moment of the event's own clock; the atlas is real, as the node's material is the page's.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const ROW := "burst_water_main"
 const PAGES: Array[StringName] = [&"events", &"shadows", &"burst_water_main_across", &"burst_water_main_up",
-	&"burst_water_main_paved_across", &"burst_water_main_paved_up", &"burst_water_main_shadow"]
+	&"burst_water_main_paved_across", &"burst_water_main_paved_up", &"burst_water_main_still"]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -14,26 +14,34 @@ func run(t: TestRunner) -> void:
 		atlas.acquire(page)
 	await _test_its_pictures_follow_the_clock_of_the_event(t, atlas)
 	await _test_two_are_not_in_step(t, atlas)
-	await _test_what_stands_is_sorted_by_where_it_ends_and_flat_water_lies_under_all(t, atlas)
+	await _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t, atlas)
 	for page in PAGES:
 		atlas.release(page)
 
-## The nodes the water is on, from the top of the screen down: the flat water, and what stands.
-func _nodes(event: EventInstance) -> Array[StreetLoopLook.Moving]:
-	var found: Array[StreetLoopLook.Moving] = []
+## The nodes its parts are on, in the order they are drawn where they are sorted alike.
+func _nodes(event: EventInstance) -> Array[StreetLoopLook.Laid]:
+	var found: Array[StreetLoopLook.Laid] = []
 	for node in event.get_parent().get_children():
-		if node is StreetLoopLook.Moving and not node.is_queued_for_deletion():
-			found.append(node as StreetLoopLook.Moving)
-	found.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.global_position.y < b.global_position.y)
+		if node is StreetLoopLook.Laid and not node.is_queued_for_deletion():
+			found.append(node as StreetLoopLook.Laid)
 	return found
 
-## The one picture all its nodes show, or an empty text where they show none or not the same.
-func _picture_on(event: EventInstance) -> String:
-	var pictures := {}
+func _pictures_on(event: EventInstance, node: Node2D) -> Array[String]:
+	var found: Array[String] = []
+	for drawn in DrawnEvent.drawer_of(event).shown_on(node):
+		found.append(str(drawn.picture))
+	return found
+
+## The node of its water, the one that wears a page's colors.
+func _water(event: EventInstance) -> StreetLoopLook.Laid:
 	for node in _nodes(event):
-		for drawn in DrawnEvent.drawer_of(event).shown_on(node):
-			pictures[drawn.picture] = true
-	return str(pictures.keys()[0]) if pictures.size() == 1 else ""
+		if node.material != null:
+			return node
+	return null
+
+## The picture of its water that shows.
+func _picture_on(event: EventInstance) -> String:
+	return _pictures_on(event, _water(event))[0]
 
 func _frames(t: TestRunner) -> void:
 	for i in 3:
@@ -44,12 +52,17 @@ func _test_its_pictures_follow_the_clock_of_the_event(t: TestRunner, atlas: Atla
 	var under := Node2D.new()
 	t.add_child(under)
 	var event: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(ROW), false, atlas)
-	var colors := atlas.material_of(StringName(_picture_on(event)))
-	t.check(colors != null and _nodes(event).all(func(node: Node2D) -> bool: return node.material == colors),
-			"its nodes wear what turns the numbers of its page into colors")
+	t.check(_water(event).material == atlas.material_of(StringName(_picture_on(event))),
+			"its water wears what turns the numbers of its page into colors")
+	var still: Array[Array] = []
+	for node in _nodes(event):
+		if node != _water(event):
+			still.append(_pictures_on(event, node))
+	t.check(still.size() == 3, "and what stands still is on nodes of its own (%d)" % still.size())
+	var round_of_it := roundi(event.stance().street_loop().lasts() / StreetLoop.SECONDS_A_PICTURE)
 	var seen := {}
 	var was := _picture_on(event)
-	for step in 24:
+	for step in round_of_it:
 		await _frames(t)
 		t.check(_picture_on(event) == was, "with no time passing it stands still at picture %d" % step)
 		event.step(StreetLoop.SECONDS_A_PICTURE)
@@ -57,7 +70,12 @@ func _test_its_pictures_follow_the_clock_of_the_event(t: TestRunner, atlas: Atla
 		t.check(_picture_on(event) != was, "one picture's time later it shows another")
 		was = _picture_on(event)
 		seen[was] = true
-	t.check(seen.size() == 24, "a round shows each picture once (%d)" % seen.size())
+	t.check(seen.size() == round_of_it, "a round shows each picture once (%d)" % seen.size())
+	var after: Array[Array] = []
+	for node in _nodes(event):
+		if node != _water(event):
+			after.append(_pictures_on(event, node))
+	t.check(after == still, "and what stands still shows the same pictures as before")
 	under.free()
 
 func _test_two_are_not_in_step(t: TestRunner, atlas: AtlasLibrary) -> void:
@@ -78,32 +96,29 @@ func _test_two_are_not_in_step(t: TestRunner, atlas: AtlasLibrary) -> void:
 	under.free()
 	other.free()
 
-## The ground it shuts is sorted by where it ends, and the flat water on either side of it from where the picture begins, so
-## that she and a pole that stand in that water are drawn over it. The parts make up the whole picture, each px once.
-func _test_what_stands_is_sorted_by_where_it_ends_and_flat_water_lies_under_all(t: TestRunner, atlas: AtlasLibrary) -> void:
+## What lies in the ground is sorted from where its picture begins, so she is never under it. On a street running up a row
+## of barricades is sorted where it stands: she is behind the one below the hole and before the one above it.
+func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: TestRunner, atlas: AtlasLibrary) -> void:
 	for vertical: bool in [false, true]:
 		var under := Node2D.new()
 		t.add_child(under)
 		var event: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(ROW), vertical, atlas)
 		var ground := event.stance().parked_ground()
 		var nodes := _nodes(event)
-		t.check(nodes.size() == 2, "it is on two nodes (%d)" % nodes.size())
-		var flat := DrawnEvent.drawer_of(event).shown_on(nodes[0])
-		var standing := DrawnEvent.drawer_of(event).shown_on(nodes[1])
-		var whole := Rect2(nodes[0].global_position + (flat[0].rect as Rect2).position, (flat[0].rect as Rect2).size)
-		t.check(is_equal_approx(nodes[0].global_position.y, whole.position.y), "the flat water is sorted at the top of the picture")
-		t.check(nodes[1].global_position.y > event.body_position().y, "what stands is sorted below the middle of its ground")
-		t.check(standing.size() == 1 and flat.size() == 2, "one part stands, and one lies flat on either side of it")
-		var covered := 0.0
-		for entry: Dictionary in standing + flat:
-			var node: Node2D = entry.canvas
-			var part := Rect2(node.global_position + (entry.band as Rect2).position, (entry.band as Rect2).size)
-			covered += part.get_area()
-			t.check(whole.encloses(part), "%s is a part of the picture" % part)
-			var over := part.intersection(ground).get_area()
-			t.check(over > 0.0 if node == nodes[1] else is_zero_approx(over),
-					"only what stands is over the ground it shuts (%s on %s)" % [part, ground])
-		t.check(is_equal_approx(covered, whole.get_area()), "the parts make up the whole picture")
+		t.check(nodes.size() == 4, "it is on four nodes: the hole, its water and two rows (%d)" % nodes.size())
+		var middle := event.body_position().y
+		for node in nodes:
+			var laid := DrawnEvent.drawer_of(event).shown_on(node)
+			var rect: Rect2 = laid[0].rect
+			var box := Rect2(node.global_position + rect.position, rect.size)
+			if node in nodes.slice(0, 2):
+				t.check(is_equal_approx(node.global_position.y, box.position.y), "what lies in the ground is sorted at its picture's top")
+				t.check(ground.encloses(box), "and lies on the ground it shuts (%s on %s)" % [box, ground])
+			else:
+				t.check(ground.grow(3.0).intersects(box), "a row stands at the ground's end")
+		if vertical:
+			t.check(nodes[2].global_position.y < middle and nodes[2].global_position.y > ground.position.y, "one row stands above the hole")
+			t.check(nodes[3].global_position.y > middle and nodes[3].global_position.y < ground.end.y, "and one below it")
 		under.remove_child(event)
 		await _frames(t)
 		t.check(nodes.all(func(node: Variant) -> bool: return not is_instance_valid(node)), "they leave the street with their event")
