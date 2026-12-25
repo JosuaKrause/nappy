@@ -68,14 +68,6 @@ func _spread_extent(along: float, thickness: float) -> Vector2:
 ## across it. Anything else would be a lie about where the player can walk. On either axis the
 ## segments cover the run its body closes (`_spread_run()`) and no further.
 ##
-## **The end cap is inset by half its own width, for the same reason, on either axis.** A cap
-## centred at `±half` hangs half its own width past the obstruction — which is the picture claiming
-## ground the collision does not hold. Insetting so the cap's *outer* edge lands on `±half` makes
-## the drawn extent equal the obstructed one, matching the segments rather than overhanging them.
-## A cap is an upright post on both axes, so it is drawn at its own size and its width is what it
-## covers along the run whichever way the run goes (`_cap_along`). End-on, the far post stands
-## behind the board and the near one in front of it (`_cap_sides`).
-##
 ## **On the screen it is drawn in slices** (`_build_the_slices()`), one per segment, each standing
 ## at its own feet, so a run going away from the camera sorts slice by slice against her: on this
 ## node's own canvas nothing is drawn here. On any other canvas — a rim tracing the
@@ -84,17 +76,14 @@ func _spread_extent(along: float, thickness: float) -> Vector2:
 ## left standing while its owner walks away needs (`RoadblockLook._draw_roadblock()`,
 ## `PursuitSpec.leaves_its_body_standing()`). Zero, the default, is every other caller: the spread is drawn
 ## where the instance is.
-func _draw_spread(segment_picture: String, cap: String, canvas: CanvasItem,
-		origin := Vector2.ZERO) -> void:
+func _draw_spread(segment_picture: String, canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 	if _drawn_by_its_slices(canvas):
 		return
-	_draw_spread_slices(segment_picture, cap, canvas, origin, 0,
-			_spread_slice_count(segment_picture) - 1)
+	_draw_spread_slices(segment_picture, canvas, origin, 0, _spread_slice_count(segment_picture) - 1)
 
 ## Slices `first` to `last` of the spread on `canvas`, the spread's origin at `origin`: the shadow
-## and the far cap with the first slice, before its segment, and the near cap or caps with the last,
-## after its segment — the order the whole picture is drawn in.
-func _draw_spread_slices(segment_picture: String, cap: String, canvas: CanvasItem, origin: Vector2,
+## with the first slice, before its segment.
+func _draw_spread_slices(segment_picture: String, canvas: CanvasItem, origin: Vector2,
 		first: int, last: int) -> void:
 	var run := _spread_run()
 	var half := run[0].distance_to(run[1]) * 0.5
@@ -103,18 +92,11 @@ func _draw_spread_slices(segment_picture: String, cap: String, canvas: CanvasIte
 	var segments := _spread_slice_count(segment_picture)
 	var width := half * 2.0 / segments
 	var feet := DrawLayer.slice_feet(run[0], run[1], segments)
-	var cap_size := EventPictures.native_size(cap) if not cap.is_empty() else Vector2.ZERO
 	for i in range(first, last + 1):
 		if i == 0:
 			_draw_body_shadow(canvas, origin)
-			if not cap.is_empty():
-				for side: float in _cap_sides(event.runs_vertically(), true):
-					_draw_cap(canvas, cap, cap_size, origin, half, side)
 		_drawer.stand(canvas, segment_picture, origin + feet[i],
 				_spread_extent(width, thickness))
-		if i == segments - 1 and not cap.is_empty():
-			for side: float in _cap_sides(event.runs_vertically(), false):
-				_draw_cap(canvas, cap, cap_size, origin, half, side)
 
 ## How many segments a spread of `segment_picture` is drawn in: as few as cover its run with no
 ## segment stretched past its own picture's length.
@@ -141,27 +123,18 @@ func _spread_run() -> PackedVector2Array:
 func _half_run() -> float:
 	return _body.drawn_width() * 0.5
 
-## The segment and the end cap (`""` for none) a spread-drawn look repeats along its run, or an
-## empty list for a look that is not drawn as a spread.
-func _spread_pictures() -> PackedStringArray:
+## The segment a spread-drawn look repeats along its run, or `""` for a look that is not drawn as a spread.
+func _spread_picture() -> String:
 	match _look.picture():
 		EventDef.Look.BARRICADE:
-			return PackedStringArray([EventPictures.BARRICADE_PILE, ""])
+			return EventPictures.BARRICADE_PILE
 		EventDef.Look.COLLAPSED_FRONTAGE:
-			return PackedStringArray([EventPictures.COLLAPSED_FRONTAGE, ""])
-		EventDef.Look.ROADBLOCK:
-			return PackedStringArray([EventPictures.roadblock_segment_texture(event.runs_vertically()),
-					EventPictures.ROADBLOCK_END])
-		EventDef.Look.CLOSING_ROADBLOCK:
-			return PackedStringArray([
-					EventPictures.closing_roadblock_segment_texture(event.runs_vertically()),
-					EventPictures.CLOSING_ROADBLOCK_END])
-	return PackedStringArray()
+			return EventPictures.COLLAPSED_FRONTAGE
+	return ""
 
 ## The whole spread of the event's look on `canvas` (`_draw_spread()`).
 func _draw_the_spread(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
-	var pictures := _spread_pictures()
-	_draw_spread(pictures[0], pictures[1], canvas, origin)
+	_draw_spread(_spread_picture(), canvas, origin)
 
 # ------------------------------------------------------------------ the slices ---
 # **A picture longer than a tile is drawn in slices**, each a node of its own in the world's entity
@@ -265,11 +238,11 @@ func _slice_plan() -> PackedVector2Array:
 				EventDef.Look.WORKS_FENCE:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
-	var pictures := _spread_pictures()
-	if pictures.is_empty():
+	var picture := _spread_picture()
+	if picture.is_empty():
 		return PackedVector2Array()
 	var spread := _spread_run()
-	return DrawLayer.slice_feet(spread[0], spread[1], _spread_slice_count(pictures[0]))
+	return DrawLayer.slice_feet(spread[0], spread[1], _spread_slice_count(picture))
 
 ## The run a wide scene covers from its own origin, far end first: its shape end to end
 ## (`DrawLayer.run_of()`), the whole ground the scene is drawn over — for the crash, both cars and
@@ -384,8 +357,7 @@ func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 		EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN:
 			pass
 		_:
-			var pictures := _spread_pictures()
-			_draw_spread_slices(pictures[0], pictures[1], canvas, origin, index, index)
+			_draw_spread_slices(_spread_picture(), canvas, origin, index, index)
 
 ## What of slice `index` is drawn over what the slice holds, on its front (`Front`), from the body's
 ## own origin: nothing, for a look whose slices put in no front.
@@ -402,28 +374,6 @@ func _release_the_slices() -> void:
 			slice.queue_free()
 	_slices.clear()
 	_sceneries.clear()
-
-## One end cap of a spread, standing at its end of the run — see `_draw_spread`.
-func _draw_cap(canvas: CanvasItem, cap: String, cap_size: Vector2, origin: Vector2, half: float,
-		side: float) -> void:
-	_drawer.stand(canvas, cap,
-			origin + event.spread_at(_cap_offset(half, _cap_along(cap_size), side)), cap_size)
-
-## Which end caps are drawn before the segments (`behind` true) and which after, as the `side` of
-## each (−1 the start of the run, +1 its end): before the first slice's segment and after the last
-## one's (`_draw_spread_slices()`). A cap stands inside its end slice's ground, so it sorts with
-## that slice and its draw order within the slice is its only depth. Broadside, both posts stand
-## level with the board and go over it. End-on, the run goes away from the camera: the start is its
-## far end, so that post stands behind the board and is drawn first, and only the near post goes
-## over it.
-static func _cap_sides(vertical: bool, behind: bool) -> Array[float]:
-	var sides: Array[float] = []
-	if vertical:
-		sides.append(-1.0 if behind else 1.0)
-	elif not behind:
-		sides.append(-1.0)
-		sides.append(1.0)
-	return sides
 
 ## A whole-scene picture is one body, including on an east-west street. Its vertical asset is
 ## fitted to the obstruction's diameter, so its standing point moves to the far end of the
@@ -466,20 +416,6 @@ func _draw_wide_scene(picture: String, canvas: CanvasItem, only := -1,
 
 static func _wide_scene_anchor(vertical: bool, half: float) -> Vector2:
 	return Vector2(0.0, half) if vertical else Vector2.ZERO
-
-## The along-axis offset for one end cap, inset from `±half` by half the cap's own extent on that
-## axis so its outer edge lands on the obstruction boundary rather than past it — see
-## `_draw_spread`.
-static func _cap_offset(half: float, cap_along: float, side: float) -> float:
-	return side * (half - cap_along * 0.5)
-
-## How much of a spread's run one end cap covers on the ground: the post's own width, on both
-## axes. **Never its picture's height on an end-on run**, though that is the extent along the
-## spread there: the height is how tall the post stands, not how much of the street it takes up,
-## and insetting by it stands each end post half its height in from its end of the barrier, so on
-## a 64px column the two 26px posts cover most of it rather than capping it.
-static func _cap_along(cap_size: Vector2) -> float:
-	return cap_size.x
 
 ## Overrides EventLook.build_nodes.
 func build_nodes() -> void:

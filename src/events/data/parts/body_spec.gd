@@ -344,6 +344,10 @@ func on_a_street_of(street: StreetSection) -> BodySpec:
 func spans_a_street() -> bool:
 	return _span != Span.NONE
 
+## Which part of its street it takes its length from.
+func spans() -> Span:
+	return _span
+
 ## Whether it takes its length from the road alone (`Span.ROAD`: a door's boom, the road's barrier of a region's
 ## wall): a capsule as long as the road is wide and as deep along the street as its rounding, so a disc of its reach
 ## overstates it along the street by half the road less the rounding.

@@ -9,7 +9,7 @@ extends Node
 ## call to `_go_dark()` puts out every light in the city's houses, her street door's and the station's
 ## own hall among them (`CityFronts.switch_power()`),
 ## every traffic light (`TrafficSignals.use_power()`), every street lamp (`StreetLamps.switch_power()`),
-## and every loudspeaker mast
+## the lamps of the checkpoints (`EventManager.switch_power()`) and every loudspeaker mast
 ## (`EventManager.silence_all_masts()`), because the masts have no power of their own. The
 ## distance is what the story needs as well as what the picture needs: the station is off screen, so
 ## the moment is the city going dark around her rather than one building, and the minutes it takes
@@ -132,6 +132,7 @@ func _go_dark() -> void:
 	_fronts.switch_power(false)
 	_signals.use_power(false)
 	_lamps.switch_power(false)
+	_events.switch_power(false)
 	if _events.silence_all_masts() > 0 and _bus:
 		_bus.city_went_quiet.emit()
 
@@ -142,6 +143,7 @@ func restore() -> void:
 	_fronts.switch_power(true)
 	_signals.use_power(true)
 	_lamps.switch_power(true)
+	_events.switch_power(true)
 
 func _sabotaged() -> bool:
 	return _resistance.sabotage_went_through() or _forced

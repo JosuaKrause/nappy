@@ -127,6 +127,8 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 			for one in filling.people():
 				for picture in one.pictures():
 					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
+		for its in BarrierKit.drawn_as(look):
+			pages[its.picture()] = BarrierKit.PAGE
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.ATLAS_GROUP
@@ -164,6 +166,8 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:
 			pages.append(SidewalkFilling.PAGE)
+		if not BarrierKit.drawn_as(def.picture()).is_empty():
+			pages.append(BarrierKit.PAGE)
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
