@@ -119,3 +119,16 @@ BASE style=all wait=6 stand=0 | WON at 21.2 meter 100.0 peak 100.0 | basement@17
 == two hallways, the father
 BASE style=chase wait=0 stand=0.4 | WON at 22.6 meter 40.0 peak 40.0 | basement@16.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@13.1:26 leg4@16.0:0
 BASE style=chase wait=2 stand=0.4 | WON at 22.9 meter 3.1 peak 25.9 | basement@18.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@15.2:26 leg4@18.0:0
+== two hallways, the same, but straight down out of the doorway first, as the lines of stairs-as-built.txt go
+BASE style=chase wait=0 stand=0.4 | WON at 22.6 meter 39.5 peak 39.5 | basement@16.1:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@13.2:27 leg4@16.1:0
+BASE style=chase wait=0 stand=0.6 | WON at 22.6 meter 37.7 peak 37.7 | basement@16.3:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@13.4:33 leg4@16.3:0
+BASE style=chase wait=0.3 stand=0.4 | WON at 22.6 meter 36.1 peak 36.1 | basement@16.4:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.3:0 leg3@13.6:27 leg4@16.4:0
+BASE style=chase wait=0.3 stand=0.6 | WON at 22.6 meter 33.5 peak 33.5 | basement@16.6:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.3:0 leg3@13.8:33 leg4@16.6:0
+BASE style=chase wait=0.6 stand=0.4 | WON at 22.6 meter 16.3 peak 27.3 | basement@16.7:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.6:0 leg3@13.9:27 leg4@16.7:0
+BASE style=chase wait=0.6 stand=0.6 | WON at 22.6 meter 13.6 peak 33.1 | basement@16.9:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.6:0 leg3@14.1:33 leg4@16.9:0
+BASE style=chase wait=1 stand=0.4 | WON at 22.6 meter 10.5 peak 27.3 | basement@17.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0 leg3@14.3:27 leg4@17.2:0
+BASE style=chase wait=1 stand=0.6 | WON at 22.6 meter 8.0 peak 33.1 | basement@17.4:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0 leg3@14.5:33 leg4@17.4:0
+BASE style=chase wait=2 stand=0.4 | WON at 23.0 meter 3.7 peak 27.3 | basement@18.1:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@15.3:27 leg4@18.1:0
+BASE style=chase wait=2 stand=0.6 | WON at 23.2 meter 5.9 peak 33.1 | basement@18.3:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@15.5:33 leg4@18.3:0
+BASE style=chase wait=4 stand=0.4 | WON at 26.8 meter 27.3 peak 27.3 | basement@20.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0 leg3@17.3:27 leg4@20.2:0
+BASE style=chase wait=4 stand=0.6 | WON at 26.8 meter 25.2 peak 33.1 | basement@20.4:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0 leg3@17.5:33 leg4@20.4:0

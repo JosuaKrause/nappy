@@ -39,9 +39,9 @@ a clean escape, and the table takes 10 px over his catch of 23.5.
 - **A walker is caught on every line**, on the three quickest ones 3.1 s after the picture, a step from the lobby's door.
 - **What limits it is him passing the doorway**, 1.1 s after the picture: whoever still stands there is caught.
 - Walking down for 1.5 s first and then running gets through on every line, 36.7 px from him at the nearest; 2 s is caught on the slowest.
-- A fifth of a second up the wrong flight and then running gets through on every line after 0.1 to 0.3 s of standing, a third of a second
+- A fifth of a second up the wrong flight and then running gets through on every line after up to 0.3 s of standing, a third of a second
   after up to 0.2 s, half a second never.
-- Turning back to the door works up to 0.3 s after the picture (29 px), walking.
+- Turning back to the door works up to 0.3 s after the picture (34 px), walking.
 
 **Tried and not taken:** a pace of his own (190, 192, 193, 195 and 200 px/s), which catches walkers who use the dark and leaves a
 runner less time; and, at her earlier pace, a man who comes down slower while she stands in the doorway, against the rule that a
@@ -91,11 +91,12 @@ The meter at the exit, by how long she stands on the first hallway she crosses, 
 | three hallways | 46 | 23 | 16 | 13 | 49 | 25 | 12 | 7 | 69 | 47 | 35 | 20 | 23 | 27 | 14 | 12 | 42 | 41 | 29 | 17 | 31 | 55 | 42 | 13 |
 | two | 43 | 34 | 5 | 10 | 46 | 22 | 9 | 4 | 64 | 45 | 32 | 17 | 20 | 24 | 11 | 9 | 39 | 39 | 26 | 14 | 28 | 52 | 39 | 24 |
 
-And by how long she stands on his stairs once she sees them, with 0 to 8 s in the hallway before: after 0.2 s 41 to 3 in place of 42 to
-12, after 0.4 s 51 to 3 in place of 50 to 10. The most any of them is above three hallways is 16 (40 for 24, no wait and 0.4 s).
-A stand of 0.6 s, the longest
-that gets her down, is not measured in the basement. Nobody cried. The mother and the father give the same numbers. Somebody who runs all the way cries on every one of three walks with
-three hallways, and on one of three with two. The building takes 21.3 s in place of 26.7 for one who never stops.
+And by how long she stands on his stairs once she sees them, with 0 to 8 s in the hallway before: after 0.2 s 41 to 3
+in place of 42 to 12, after 0.4 s 51 to 3 in place of 50 to 10, after 0.6 s, the longest that gets her down, 38 to 6
+in place of 24 to 13 (0 to 4 s before). The most any of them is above three hallways is 16 (40 for 24, no wait and 0.4
+s). Nobody cried. The mother and the father give the same numbers. Somebody who runs all the way cries on every one of
+three walks with three hallways, and on one of three with two. The building takes 21.3 s in place of 26.7 for one who
+never stops.
 
 **Tried:** without the lobby's share, 93 at the exit after 8 s and a stand of 0.4 s. Before her pace changed: no clocks ahead, 79 for no wait where three
 hallways gave 15; the first bang alone moved to 14 s, 98 after 10 s; every bang due on his stairs waiting, 100 after 21.4 s for
