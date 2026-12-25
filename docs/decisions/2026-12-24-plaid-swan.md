@@ -69,7 +69,7 @@ has its barriers and no seal, so that every row loses a few mains):
 - "What is an that random dirt on the street?" (inbox #2805 in grassy-pelican): met, nothing lies on the street; the same two pictures.
 - "You don't need the crack in the pipe. The misaligned segments already fully convey the message" (inbox #2805 in grassy-pelican): met, the crack is gone and the joint as it was; `third-still-street-across.webp` beside `second-still-street-across.webp`.
 - "New: the burst water main, moving -- looks good" (inbox #2826), of the two clips of it in the running game, across and up: met, those pictures are the ones in the game, the rows where they stood; `across-upper.webp`, `up.webp`.
-- "Broken pipe, street up -- this one looks good" (inbox #2813 in spotted-otter): met, that model with its two rows is the one in the game; `still-street-up.webp`, `up.webp`.
+- "Broken pipe, street up -- this one looks good" (inbox #2813 in spotted-otter), of the still of the street up, which asked "two rows of barriers, one on each side: good, or is one enough?": met, that model with its two rows is the one in the game; `still-street-up.webp`, `up.webp`.
 
 Their words for every model of its kind:
 
