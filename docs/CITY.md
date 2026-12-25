@@ -917,7 +917,8 @@ sidewalks shut**, the player's own words for the entry grassy-beaver's lesson (c
 a dead end: "a deadend / both sidewalks are blocked" (curly-moose #819). Every street off the tree
 is sealed, so such a side street that day 2's tree leaves off it is usually one. A thinned soft pair
 leaves one sidewalk open and a car accident's gaps can be walked, so neither is a dead end by those
-words. Nothing builds one on purpose, so a city can have none; the record
+words. Her thoughts call the accident's street shut all the same, by its noise ("And it shuts its street to
+her by that noise", below). Nothing builds one on purpose, so a city can have none; the record
 grassy-beaver-rosy-trout holds how many a city has, counted when day 2 had no route of its own, and
 `tests/probes/grassy_beaver_day_two.gd` measures what day 2 leaves on its route instead (the record
 merry-lark-gray-owl holds what it printed).
@@ -1941,7 +1942,8 @@ is one, being hardly longer than the trench.
 
 **Nothing else shuts a closed street.** Its barriers do, at both ends, so `SealPlanner` puts no seal between them or at its mouth, whatever
 closed it: *"inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly"* (PLAYTEST-49). The seal is drawn all the same
-and not put down, so that no other street's changes, and one fewer only adds ground she can reach from an alley.
+and not put down, so that no other street's changes, and one fewer only adds ground she can reach from an alley. Its barriers shut it for
+her thoughts too (`ShutStreets`): they take both sidewalks at either end, also where an alley leaves its middle open.
 
 **One kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
 fenced_park`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
@@ -2022,6 +2024,11 @@ burst water main (torn ground and water from house to house) leave no gaps to cl
 ("Sealing the tree"). It is the same row and the same loud field, placed where it is felt walking up to the
 mouth rather than from the route: the junction box and her line through it lie outside its field, so the
 route itself stays as quiet as a soft pair leaves it.
+
+**And it shuts its street to her by that noise.** The road *"cannot be taken"* and the noise *"prevents the player from
+walking past it"* (PLAYTEST-01 12; PLAYTEST-63), so the street is held for the seal's noise beside the seal
+(`HeldStreets.is_shut_by_noise()`, from `EventDef.shuts_a_street_by_its_noise()`), and her thoughts there are those of a
+shut street (`ShutStreets`): pressed against its cars she thinks of turning back.
 
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are

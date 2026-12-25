@@ -3,7 +3,9 @@ extends RefCounted
 ## 0) planned on each of `DAYS` (with commas) as the game plans it (`PlacementProbeDay`). A line a day: the streets sealed with each
 ## hard picture, those closed by each kind, apart by how the street runs, and how many streets are shut at all; and the hash of which
 ## streets those are and of what closed each, to lay beside another checkout's, with how many things the dawn placed; then a line a closed
-## street (`OPEN`) and one saying what else the roads dug up shut off (`LOST`, which has to be 0). Not a suite.
+## street (`OPEN`), one saying what else the roads dug up shut off (`LOST`, which has to be 0), and one (`CLOSED`) saying how many of the
+## closed streets are shut to her at both ends and in the middle (`ShutStreets`), which has to be all, and what the day stands on
+## their ground, which has to be nothing. Not a suite.
 ##
 ##     CITIES=30 tools/test.sh probes/curly_walrus_whole_streets.gd
 
@@ -64,6 +66,27 @@ func _say_what_is_open(day: PlacementProbeDay, city: int, named: String) -> void
 		print("OPEN city %d day %s %s %s %s: %d of %d%s" % [city, named, closure.street_key(), RoadClosure.display_name(closure.kind()),
 				"up" if closure.barrier_runs_across() else "across", open, ground.size(), dug])
 	_say_what_is_lost(day, city, named)
+	_say_what_stands_on_them(day, city, named)
+
+func _say_what_stands_on_them(day: PlacementProbeDay, city: int, named: String) -> void:
+	var streets := ShutStreets.new(day.map)
+	var closed := 0
+	var shut := 0
+	var on_them: Array[String] = []
+	for closure in day.closures():
+		if closure is ParkClosure:
+			continue
+		var ground := closure.tiles(day.map)
+		var tiles := Rect2i(ground[0], Vector2i.ONE).merge(Rect2i(ground[-1], Vector2i.ONE))
+		closed += 1
+		var asked: Array[Vector2i] = [tiles.position, tiles.get_center(), tiles.end - Vector2i.ONE]
+		shut += 1 if asked.all(streets.is_shut) else 0
+		var street := day.map.tile_rect_to_world(tiles)
+		for plan: EventPlan in day.seals() + day.placements():
+			var stands_on := plan.standing_ground()
+			if street.has_point(plan.placed_at()) or not stands_on.is_empty() and stands_on.box().intersects(street):
+				on_them.append("%s %s" % [plan.row_id(), closure.street_key()])
+	print("CLOSED city %d day %s: %d streets, %d shut to her, on them %s" % [city, named, closed, shut, on_them])
 
 ## The ground open with the closures alone and shut with their roads dug up as well, outside the closed streets.
 func _say_what_is_lost(day: PlacementProbeDay, city: int, named: String) -> void:

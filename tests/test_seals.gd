@@ -87,6 +87,7 @@ func run(t: TestRunner) -> void:
 	_test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t)
 	_test_whole_scene_hard_seals_place_a_single_body(t)
 	_test_a_placed_crash_keeps_its_two_car_bodies(t)
+	_test_a_crash_holds_its_street_as_shut_by_its_noise(t)
 	_test_squeezing_past_a_crash_costs_more_than_half_the_meter(t)
 	_test_no_seal_body_stands_in_a_street_tree(t)
 	_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door(t)
@@ -1258,6 +1259,33 @@ func _test_a_placed_crash_keeps_its_two_car_bodies(t: TestRunner) -> void:
 						"seed %d day %d: and the band its field and picture are stated over"
 						% [map.city_seed(), day])
 	t.check(found > 0, "some day across the sweep sealed a street with a crash (%d)" % found)
+
+## **A street a crash seals is held as shut by its noise, and no other hard seal's is** *(PLAYTEST-01 12: "block off
+## all other roads with events that cause excitement overload")*: asked of the day's own plan, on day 2, whose route names
+## a mouth for the crash, and on a later day, and of an authored seal.
+func _test_a_crash_holds_its_street_as_shut_by_its_noise(t: TestRunner) -> void:
+	var map := _maps[0]
+	for day: int in [2, 5]:
+		var held := HeldStreets.new()
+		var plans := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), _tree_for(map, day), _seal_rng(map, day),
+				{}, held, _tutorial_for(map, day))
+		var by_noise := {}
+		for plan in plans:
+			if plan.row_id() == "car_accident":
+				by_noise[map.street_network().segment_containing(map.world_to_tile(plan.placed_at())).key()] = true
+		var answered := held.keys().filter(func(key: Vector3i) -> bool: return held.is_shut_by_noise(key))
+		t.check(not by_noise.is_empty() and answered.size() == by_noise.size() and by_noise.has_all(answered)
+				and held.size() > by_noise.size(),
+				"day %d: of %d streets held for a hard seal, the %d with a crash are shut by its noise (%d)"
+				% [day, held.size(), by_noise.size(), answered.size()])
+	var street := SpanningStreets.street_of(Lattices.game(), true)
+	for id: String in ["car_accident_seal", "burst_main_seal"]:
+		var ground := SpanningStreets.map_of(Lattices.game())
+		SealPlanner.seal_street(Shipped.rows(), ground, street, SealPlanner.candidate_named(id), RouteSource.new(), {},
+				[] as Array[Vector2i], false).stand_whole(ground)
+		t.check(ground.held_streets().is_for(street.key(), HeldStreets.Why.SEAL)
+				and ground.held_streets().is_shut_by_noise(street.key()) == (id == "car_accident_seal"),
+				"an authored %s holds its street, by its noise where it is the crash" % id)
 
 ## **The gap in a crash is a price, not a way through.** *(2026-09-12: "it should emanate an
 ## excitement field that prevents the player from walking past it".)* The body is the two cars, so

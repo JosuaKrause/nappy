@@ -17,7 +17,7 @@ extends HintWatcher
 ## (`EventInstance.holds_off()`: the shape of a solid piece of its body, as it stops her), so a body
 ## standing to her side, or further along the street than that, does not ask. The barrier is a
 ## closed tile (`CityMap.is_closed()`) under the rectangle `DEPTH` deep in front of her body, or a live
-## solid body on a tile that shuts its street (`WayBack.shuts_its_street()`). A body on a street held
+## solid body that shuts its street (`ShutStreets.shuts_its_street()`). A body on a street held
 ## for the catalogue only (a café, a district door's hut), or one that does not hold her, is no
 ## barrier, and does not hide one behind it: every body on the stretch is asked. Armed again once
 ## nothing presses her.
@@ -77,6 +77,7 @@ const NO_TILE := Vector2i(-1000000, -1000000)
 var _map: CityMap
 var _events: EventManager
 var _way: WayBack
+var _streets: ShutStreets
 var _armed := true
 var _pressed := 0.0
 ## The pictures of the body or the park's fence she is against, empty for a closed street or for none.
@@ -95,10 +96,11 @@ var _press_at := Vector2.ZERO
 var _has_press := false
 var _held := false
 
-func _init(map: CityMap, events: EventManager, way: WayBack) -> void:
+func _init(map: CityMap, events: EventManager, way: WayBack, streets: ShutStreets) -> void:
 	_map = map
 	_events = events
 	_way = way
+	_streets = streets
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -194,7 +196,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var along := Vector2(step)
 	for body in _events.bodies_on(ahead):
 		var tile := _map.world_to_tile(body.body_position())
-		if not _way.shuts_its_street(tile):
+		if not _streets.shuts_its_street(tile):
 			continue
 		if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 				or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
