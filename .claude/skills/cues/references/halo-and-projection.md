@@ -11,7 +11,10 @@ what keeps the halo the one narrow exception to "no rings", and what the amber c
   by analogy to this one. `ExcitementHalo._select_sources()` decides which entities earn one, once a
   frame, and `EntityHalo` is the one place that draws. **The whole crowd is in the candidate set**
   (M92-the-halo-says-how-much-it-cost), cars on a busy street and people on a busy sidewalk alike,
-  so the source is attributed exactly. `CONTRIBUTION_FLOOR` and `MAX_SOURCES` are what keep a busy
+  so the source is attributed exactly. A set may leave out of a frame only a source that could answer
+  nothing to any of it (`ExcitementSources.every_source_with_anything_for()`), a walker who never comes
+  near enough; **a change to what a source can do at a distance changes that test with it**
+  (`CrowdExcitement.has_anything_for()`, a walker given a caret, a longer field or a faster hurry). `CONTRIBUTION_FLOOR` and `MAX_SOURCES` are what keep a busy
   sidewalk legible.
 - **Traced from the thing, never sized to its reach** (M89-a-halo-says-what-is-costing-her).
   `EntityHalo` re-runs the entity's own body-drawing at a ring of offsets `HALO_MARGIN` (4px) out,

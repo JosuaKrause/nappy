@@ -3717,7 +3717,10 @@ combined outline, and not gated on a higher threshold. `ExcitementHalo._select_s
 every `ExcitementSource` of the sets it is handed, an event's and a crowd body's alike since both
 compose one, so the crowd and the events are offered on the same terms. `CONTRIBUTION_FLOOR` and `MAX_SOURCES`
 (the eight strongest) are what keep a busy pavement legible rather than a special case admitting
-only the caret-worthy.
+only the caret-worthy. **A walker who could answer nothing this frame is not asked**
+(`CrowdExcitement.has_anything_for()`): one with nothing left in his window and no rim held, whose
+course never comes within his field's reach of hers over the horizon. Every rim, its strength and every
+caret are what asking the whole crowd would give.
 
 Four cues, four sentences, each decided by one quantity — and the same two numbers, the points a
 source lands on the meter and the five seconds either side of now, carry all of them:
@@ -3787,7 +3790,7 @@ Three rules underneath the table, in the order they matter:
    **Shared between every source that lands, the way the halo shares its own decay, and stepped from
    what the bar holds.** *(2026-09-20, PLAYTEST-115: "with two sources near her every caret reads
    low", each netting the whole of her decay against itself.)* Once a frame, in the pass it already
-   runs for the halo's own `total_landed`, `ExcitementHalo` asks every live event and crowd body for
+   runs for the halo's own `total_landed`, `ExcitementHalo` asks every candidate, live event and crowd body alike, for
    its gross (the gain above what it lands now) and reads back the series that gross was worked from
    (`ExcitementSource.projected_series()`: the rate it is projected to put out at each quarter second
    of the horizon, its present rate held where it is not sampled). The sum of those series times her

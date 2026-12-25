@@ -90,8 +90,8 @@ func _init(the_body: Node2D) -> void:
 
 ## Where the caret measures her from (`caret_strength()`): where this source hears she is, or
 ## `Vector2.INF` for nowhere. A source with no account of its own measures from nowhere; a crowd
-## body is told the point once a frame (`CrowdExcitement.set_her_at()`) and an event hears it from
-## its manager's word (`WhereSheIs`).
+## body is told the point once a frame while it can matter (`CrowdExcitement.set_her_at()`,
+## `CrowdExcitement.has_anything_for()`) and an event hears it from its manager's word (`WhereSheIs`).
 func _her_at() -> Vector2:
 	return Vector2.INF
 
@@ -292,7 +292,7 @@ var _expected_landed_cache := 0.0
 ##
 ## **The reach is asked before whether it projects at all** (`_projects()`): every check before the
 ## sampling answers zero, and most of a day's sources are out of reach, so the type's question is
-## asked only of the few near enough to matter. The halo asks this of every source every drawn
+## asked only of the few near enough to matter. The halo asks this of every candidate every drawn
 ## frame. What each check leaves in the series is `projected_series()`'s: nothing for a source
 ## outranked or out of reach, its present rate held for one in reach that is not sampled.
 ##

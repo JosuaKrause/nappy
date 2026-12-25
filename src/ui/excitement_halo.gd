@@ -33,7 +33,9 @@ extends Node2D
 ##
 ## **Its candidates are every source of the sets it is handed** (`ExcitementSources`, the world's
 ## own, `WorldContext.use_excitement_sources()`): the events and the whole crowd in the city, the
-## events alone in the building.
+## events alone in the building. A set leaves out, before anything is asked of them, the sources that
+## could answer nothing to any of it (`ExcitementSources.every_source_with_anything_for()`), so every
+## sum and every rim is the one all of them would give.
 
 ## Excitement/s a source has to reach at her own position before it earns a place in the halo.
 ##
@@ -179,8 +181,9 @@ func use_frame_timing(timing: FrameTiming) -> void:
 ## Every frame: tell every candidate where she is standing, pick the sources, tell each one's rim
 ## how bright it reads and what colour it is, and tell everything else zero.
 ##
-## **The candidate set is every source of every set, the whole crowd included** *(2026-09-08, the
-## player: "a busy street is noisy because of cars and a busy sidewalk is noisy because of
+## **The candidate set is every source of every set, the whole crowd included, less the ones that
+## could answer nothing this frame** (`ExcitementSources.every_source_with_anything_for()`)
+## *(2026-09-08, the player: "a busy street is noisy because of cars and a busy sidewalk is noisy because of
 ## people")*: `CONTRIBUTION_FLOOR` and `MAX_SOURCES` keep a busy sidewalk legible.
 ##
 ## **`total_landed` and `decay` are read once, over every candidate, before anybody's net is
@@ -225,7 +228,7 @@ func _pick_and_predict() -> void:
 	var player_sensitivity := _baby.current_sensitivity()
 	_candidates.clear()
 	for set in _sets:
-		set.every_source(_candidates)
+		set.every_source_with_anything_for(_candidates, here, player_velocity)
 	var picked := _select_sources(_candidates, here)
 	# A `Dictionary` keyed by the picked sources themselves, built once off the (at most
 	# `MAX_SOURCES`) picked set, so the loop below tests membership in O(1) rather than a linear

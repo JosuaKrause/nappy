@@ -1743,8 +1743,9 @@ func contribution_at(at: Vector2) -> float:
 `EventInstance.field_at()` implements the falloff from `docs/MECHANICS.md` and applies the
 telegraph fraction if the instance is still in its telegraph phase; `EventExcitement` caches its
 rate on the instance's age. Adding an event type never requires touching `Baby`. The halo
-(`ExcitementHalo`) is handed the same sets and reads every source's ledger back for the rims and
-its projection for the carets.
+(`ExcitementHalo`) is handed the same sets and reads each source's ledger back for the rims and
+its projection for the carets; a set leaves out, before it is asked, a source that could answer
+nothing to either (`ExcitementSources.every_source_with_anything_for()`).
 
 The scan is linear. An earlier draft of this document called for a uniform spatial hash;
 the day's live event count never grows past a few dozen, so a hash would have been more
