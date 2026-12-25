@@ -322,8 +322,8 @@ class Lane:
 		return _of._crossed
 
 	## How many ticks of `covered` px along its lane, more than none, leave it in the tile its look-ahead was worked out in and
-	## in the corridor or the block it is in, one fewer than there is room for: so many nothing on its way has it decide
-	## anything. None for one who has not looked ahead from where it stands.
+	## in the corridor or the block it is in, a hair short of the edge: on so many nothing on its way has it decide anything,
+	## and the tick that takes it over the edge is a whole one. None for one who has not looked ahead from where it stands.
 	func ticks_on_this_ground(covered: float) -> int:
 		if not _of._tile_ground.has_point(_of.position) or _of._scan_at != _of._tile \
 				or _of._scan_vertical != _of._vertical or _of._scan_direction != _of._direction:
@@ -335,7 +335,7 @@ class Lane:
 			room = minf(ground.end.y if _of._vertical else ground.end.x, _of._crossed_to) - along
 		else:
 			room = along - maxf(ground.position.y if _of._vertical else ground.position.x, _of._crossed_from)
-		return maxi(0, floori(room / covered) - 1)
+		return maxi(0, floori((room - SeparationPass.A_HAIR) / covered))
 
 	func kind() -> Kind:
 		return _of._kind
@@ -1076,6 +1076,8 @@ func goes_on_quietly(delta: float, keepers: SeparationPass, inside: Rect2, drawn
 	if keepers.has_a_changed_one_near(position):
 		_plan.give_the_tick_back()
 		return false
+	if _turn_back_hold > 0.0:
+		_turn_back_hold = maxf(0.0, _turn_back_hold - delta)
 	position = to
 	_move.place(to)
 	if not inside.has_point(to) and _has_left_the_field():
@@ -1104,10 +1106,11 @@ func _go_on_by_the_plan(delta: float) -> void:
 		_recycle()
 	end_the_frame(delta)
 
-## Has its kind lay a plan where nobody sees it and it holds itself back for nothing: no about-face's stride, no body it is
-## held at, nothing ahead that it acts on, and no stretch, whose ends are asked about on every tick.
+## Has its kind lay a plan where nobody sees it and it holds itself back for nothing: no body it is held at, nothing ahead
+## that it acts on, and no stretch, whose ends are asked about on every tick. The stride an about-face owes runs down on a
+## plan as off it: only another about-face asks for it, and what would have it turn ends the plan.
 func _lay_a_plan(delta: float) -> void:
-	if not _uses_plans or not _is_unseen() or _turn_back_hold > 0.0 or _held_by_a_body or _blocked_in <= _acts_within \
+	if not _uses_plans or not _is_unseen() or _held_by_a_body or _blocked_in <= _acts_within \
 			or _field.has_stretch():
 		return
 	_strategy.lay_a_plan(_plan, delta)

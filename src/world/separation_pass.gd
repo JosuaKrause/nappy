@@ -59,7 +59,7 @@ const _WIDEST_REACH := 64.0
 const NOTICE_REACH := Tuning.CROWD_YIELD_DISTANCE
 ## How much further than its body a keeper is taken to reach by whoever counts the steps to it, in px: more than a sum of
 ## many steps is off by its rounding.
-const _A_HAIR := 0.05
+const A_HAIR := 0.05
 ## The side of a cell of the walkers' grid: twice the notice reach, so a keeper's notice square
 ## covers at most two cells across.
 const _CELL := 2.0 * NOTICE_REACH
@@ -179,7 +179,7 @@ func steps_before_a_touch(at: Vector2, step: Vector2, radius: float, most: int) 
 	if pace_squared > 0.0:
 		steps = mini(steps, floori((NOTICE_REACH - _WIDEST_REACH - radius) / sqrt(pace_squared)))
 	for keeper in walker_keepers_near(at):
-		var reach := radius + keeper.radius + _A_HAIR
+		var reach := radius + keeper.radius + A_HAIR
 		var offset := at - keeper.at
 		var room := offset.length_squared() - reach * reach
 		if room < 0.0:

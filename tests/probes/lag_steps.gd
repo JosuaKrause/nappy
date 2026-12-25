@@ -15,8 +15,9 @@ extends Node
 ##   `STEPS_BUILDS` (2 unless set) says how many builds there are; 0 is the build as it was.
 ## - `plans` lets the crowd that lays plans (`Crowd.use_plans()`, build 1) and the one that lays none (build 0) take
 ##   turns the same way, with nothing set anywhere.
-## - `each` times every walker's step by itself, and says what a step gone by a plan costs, a whole one of a walker nobody
-##   sees, how many there are a tick of each, and for how many a figure near them changed.
+## - `each` times every step of a walker nobody sees by itself, and says how many there are a tick of each kind and what one
+##   costs: on a plan with nobody asked, on a plan and asked, whole with a plan laid after it, and whole with none laid, by the
+##   reason.
 ##
 ## `STEPS_PLANS=0` has nobody lay a plan, in every mode but `plans`: the digests are the same with it and without.
 ##
@@ -48,9 +49,10 @@ var _shadows: Dictionary[int, WalkerLook] = {}
 var _was_unseen: Dictionary[int, bool] = {}
 var _pictures := PackedInt64Array([0, 0, 0, 0, 0, 0])
 var _lays_plans := true
-## `each`'s sums: ticks, steps gone by a plan and their us, whole steps of walkers nobody sees and theirs, rest ticks and
-## theirs, and walkers nobody sees near whom a figure changed.
-var _each := PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0])
+## `each`'s sums: its ticks, and by what kind of step a walker nobody sees took, how many there were and their us.
+var _each_ticks := 0
+var _each_count: Dictionary[String, int] = {}
+var _each_us: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
@@ -123,10 +125,9 @@ func _write() -> void:
 				+ "%d came back onto it (%d of them standing), %d of those with another sector"
 				% [_pictures[3], _pictures[5], _pictures[4]])
 	if _mode == "each":
-		print("[steps] a tick has %.1f walkers' steps gone by a plan at %.2f us, %.1f whole ones nobody sees at %.2f us, %.1f rests at %.2f us; a figure near %.1f changed"
-				% [_a_tick(1), _us(2, 1), _a_tick(3), _us(4, 3), _a_tick(5), _us(6, 5), _a_tick(7)])
-	for k: String in _p:
-		print("[parts] %s %.1f a tick, %.2f us" % [k, float(_c[k]) / _each[0], float(_p[k]) / _c[k]])
+		for what: String in _each_count:
+			print("[steps] each: %s, %.2f a tick at %.2f us"
+					% [what, float(_each_count[what]) / _each_ticks, float(_each_us[what]) / _each_count[what]])
 	var file := FileAccess.open("%s-whole.csv" % _out, FileAccess.WRITE)
 	file.store_line("tick,agents,cars,us,build")
 	for line in _wholes:
@@ -201,32 +202,62 @@ func _time_each_step(delta: float) -> void:
 	var keepers := (_crowd._map as CityMap).course_keepers()
 	var inside := (_crowd._field as CrowdField).well_inside()
 	var drawn := (_crowd._view as CrowdView).drawn_box()
-	_each[0] += 1
+	_each_ticks += 1
 	for agent in _crowd.agents():
 		if agent.is_car() or not agent._is_unseen():
 			agent.step(delta)
 			continue
+		if keepers.has_a_changed_one_near(agent.position):
+			_count("(a figure near changed)", 0)
 		var on_a_plan := agent.is_on_a_plan()
-		_each[7] += int(keepers.has_a_changed_one_near(agent.position))
-		var stood := agent.position
 		var began := Time.get_ticks_usec()
-		var q := agent.goes_on_quietly(delta, keepers, inside, drawn)
-		if not q:
+		var is_quiet := agent.goes_on_quietly(delta, keepers, inside, drawn)
+		if not is_quiet:
 			agent.step(delta)
 		var took := Time.get_ticks_usec() - began
-		_p["quiet" if q else ("asked" if on_a_plan else ("whole+laid" if agent.is_on_a_plan() else "whole, none laid"))] = _p.get("quiet" if q else ("asked" if on_a_plan else ("whole+laid" if agent.is_on_a_plan() else "whole, none laid")), 0) + took
-		_c["quiet" if q else ("asked" if on_a_plan else ("whole+laid" if agent.is_on_a_plan() else "whole, none laid"))] = _c.get("quiet" if q else ("asked" if on_a_plan else ("whole+laid" if agent.is_on_a_plan() else "whole, none laid")), 0) + 1
-		var kind := 1 if on_a_plan and agent.position != stood else (5 if agent.position == stood else 3)
-		_each[kind] += 1
-		_each[kind + 1] += took
+		if is_quiet:
+			_count("on a plan, nobody asked", took)
+		elif on_a_plan:
+			_count("on a plan, asked", took)
+		elif agent.is_on_a_plan():
+			_count("whole, a plan laid after it", took)
+		else:
+			_count("whole, none laid: " + _why_no_plan(agent, delta), took)
 
 
-func _a_tick(which: int) -> float:
-	return float(_each[which]) / maxi(1, _each[0])
+func _count(what: String, took: int) -> void:
+	_each_us[what] = _each_us.get(what, 0) + took
+	_each_count[what] = _each_count.get(what, 0) + 1
 
 
-func _us(sum: int, count: int) -> float:
-	return float(_each[sum]) / maxi(1, _each[count])
+## The first of the reasons `LaneMover._lay_a_plan()` and `WalkerStrategy.lay_a_plan()` lay none for, in their order.
+func _why_no_plan(agent: CrowdAgent, delta: float) -> String:
+	var kind := agent._strategy as WalkerStrategy
+	var lane := kind._lane
+	if not agent._is_unseen():
+		return "he is seen now"
+	if kind._stands_at_the_curb() and kind._at_the_curb.rests():
+		return "he rests at a curb"
+	if agent._held_by_a_body:
+		return "held at a body"
+	if agent._blocked_in <= agent._acts_within:
+		return "something ahead that he acts on"
+	if kind._detour_left > 0.0:
+		return "steps aside for somebody"
+	if kind._yield_left > 0.0:
+		return "hurries or waits for somebody"
+	if kind._door_state != WalkerStrategy.DoorState.WALKING or kind._door_hold != null or kind._refused_hut != null or lane.door_ahead() != null:
+		return "a hut"
+	if lane.corridor_crossed() != lane.junction_index():
+		return "comes to another corridor"
+	if agent.steering_added_to(Vector2.ZERO) != Vector2.ZERO:
+		return "steers to his line"
+	var covered := kind.paced(agent.speed()) * delta
+	if covered < 0.0:
+		return "steps back"
+	if covered > 0.0 and lane.ticks_on_this_ground(covered) <= 0:
+		return "the edge of his tile or corridor is a step away"
+	return "a figure is a step away"
 
 
 ## Whether two builds walk the crowd alike: a digest of every agent's place, speed and heading, in the
@@ -285,6 +316,3 @@ func _hold_the_pictures(delta: float) -> void:
 			_pictures[3] += 1
 			_pictures[4] += int(look.view != drawn.x)
 			_pictures[5] += int(not shadow._walking)
-
-var _p: Dictionary[String, int] = {}
-var _c: Dictionary[String, int] = {}
