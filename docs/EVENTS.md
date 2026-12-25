@@ -954,7 +954,7 @@ loses by construction from any start; running ends it, at `Tuning.PURSUIT_SHAKEN
 is the last end of any chase, but for one something shut has stopped (below).
 
 **A chase never stands running against something shut.** *("I saw a dog stuck behind a barrier trying to run to me",
-inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`EventPursuit.LOOKS_ROUND_AFTER`)
+inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`Navigator.LOOKS_ROUND_AFTER`)
 looks for a way round (`ChaseWay`) and takes it only where it is short, at most twice the way straight to her and at most
 six tiles longer (`EventPursuit.ROUND_AT_MOST_TIMES`, `ROUND_AT_MOST_LONGER`), and she sees the whole of it from where
 she stands: one that left her view and came back from another side would come at her with no warning, which the fairness
@@ -1080,8 +1080,10 @@ wall a tile thick, and keeps the figure's body clear of what it walks toward. So
 a bike or a dog coming down her line and a car sent at her are cut, before they are accepted, to
 the ground they can run on (`Navigator.trim()`), and a crossing never starts or ends inside a lot; a
 route a solid was put across since ends where the solid stands, and the figure leaves from there; a
-departure that meets a solid straight ahead leaves by a way out of her sight
-(`Navigator.way_out()`); a man walking back to his vehicle goes round what was put across his trail
+departure that meets a solid ahead leaves by a way out of her sight (`Navigator.way_out()`): at once
+where no step is left to it, and after `Navigator.LOOKS_ROUND_AFTER` where it only slides along the
+solid without making ground (`Navigator.makes_ground()`, a quarter of its step), as at a wall met
+nearly square-on; a man walking back to his vehicle goes round what was put across his trail
 (`Navigator.path()`); and a pursuer's notice, lunge and catch are along a line a figure on foot
 could walk (`CityMap.clear_line()`), which sees out of a band he stands in and never hides her behind
 the tile she stands on. One exception: the flock's birds, since they fly (their flock's own ground
@@ -1526,7 +1528,8 @@ she is (28px, `SidewalkStance.HER_WIDTH`).
 
 **What shuts a street from house to house in one piece covers all of its width** (`StreetLoop`, the burst water main):
 its body is a rectangle as wide as the street it stands on, whatever that is (`BodySpec.filling_a_street()`), and as long
-as the ground its model covers there. Its place is the middle of that ground, not of the break the water comes out of.
+as the ground its model shuts there, from the outer foot of one row of barricades to the outer foot of the other. Its place
+is the middle of that ground.
 
 **What fills a sidewalk covers all of it, from the houses to the curb** (`SidewalkFilling`: the restaurant's tables, the
 dumpster, the scaffolding, the dug-up sidewalk and the market stall): its body is a rectangle as wide as the sidewalk it
@@ -1814,10 +1817,11 @@ The city's fixed parts have their own phases, above.
 route's lessons are placed at dawn on the way to its park, and placement off the route is ordinary**
 (gentle-owl #1253). `DawnTutorial` runs after the fixed parts and day 13's roadblocks and before
 the scripted rows, handed the route in the dawn's context (`DawnContext.tutorial_route()`, from
-`DayStreets.tutorial_route()`). The progression is the player's: (1) get to the park, (2) a noise
-source she can pass wide, (3) one with less room, (4) crossing the road with no cars about, (5)
-crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1253; minty-dolphin
-#834 puts the yeller last). Day 2 adds its own (the last bullet).
+`DayStreets.tutorial_route()`). The progression is the player's: (1) get to the park, (2) a truck
+across her whole sidewalk, so that it is plain at once that she has to cross (grassy-pelican #2812), (3) a noise
+with little room, (4) crossing the road with no cars about, (5) crossing the road with cars, (6) timing the
+yeller, then the park (gentle-owl #1253; minty-dolphin #834 puts the yeller last). Day 2 adds its own (the last
+bullet). No lesson of day 1 is a noise that stands still: what noise costs is taught by the dog walker and the yeller.
 
 - **The line.** `TutorialRoute` lays the sidewalk she walks along each lesson street, and the day's
   tree grows the park's branch along it (`TutorialRoute.line_ground()`), so the sidewalk the tree
@@ -1826,22 +1830,25 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   lesson (5)'s, the far end of lesson (4)'s street, it crosses a carriageway again.
 - **The streets are the layout's** (`TutorialLessons.layout_for()`: data, one table per walk; the
   route answers a lesson's street only where its layout has it, so day 2's five streets never have
-  day 1's lessons counted onto them). Day 1's layout, on its four streets: the stall on the first, the
-  dog walker on the second, the van's crossing at the start of the third and the yeller on the
+  day 1's lessons counted onto them). Day 1's layout, on its four streets: the moving van halfway along the first, the
+  dog walker on the second, the delivery van's crossing at the start of the third and the yeller on the
   fourth. The route ends at the junction on the tutorial park's
   near corner; the street that goes on along the park is no part of it, and no field may reach calm
   ground she has not used (`UnusedCalmRule`), so it carries no lesson. **Each of the four stands on the sidewalk she comes
   onto its street by, and the line crosses the street there** (inbox #2578: the obstacle is on her side, so that she has
-  to act; `TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY`): the stall on her own front door's side, the dog walker
+  to act; `TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY`): the moving van on her own front door's side, the dog walker
   on the side she turns onto, the delivery van on the side the dog walker sends her to, just past the box, and the yeller
-  on the side the van sends her to, on the last street before the park. A player who keeps to one sidewalk meets
-  the stall and the dog walker on it, and who never crosses for him may have the van across the street. The
+  on the side that van sends her to, on the last street before the park. A player who keeps to one sidewalk meets
+  the first van and the dog walker on it, and who never crosses for him may have the second van across the street. The
   dawn stands the layout's slots (`TutorialRoute.lesson_slots()`, `DawnTutorial`) and nothing of
   its own.
-- **The rows.** (2) is the market stall on the sidewalk she comes by: free on the line, across the street, a loud
-  wall on its own sidewalk. A noise whose cost reaches across the carriageway, as the leaf blower's does (165px),
-  would take her line, which the day's rules refuse on any route (`RouteLineRule`). (4) is the
-  delivery van, silent, so the lesson is the crossing. (6) is the yeller, his beat on her sidewalk,
+- **The rows.** (2) is the moving van with its ramp down, on the sidewalk she comes by: silent, solid from
+  the houses to the curb, so the lesson is that a shut sidewalk is answered on the other one. Her thought there is
+  "The sidewalk is blocked. I should cross the street." It is 220px long, and that thought waits until half of a body is
+  in the picture, so it stands on the first street, which runs across the screen, and not on the third, which runs up or
+  down: there she would stand at its ramp before the thought came. (4) is the delivery van, in any of its three
+  vehicles, silent too, so the lesson is the crossing. No car is about at either: the cars come in once she is over the zebra before the second
+  (`CarFreeStart`). (6) is the yeller, his beat on her sidewalk,
   for her to time her pass; whether timing it costs less than walking past untimed is not measured.
   His slot starts at the junction she comes onto his street at, lesson (5)'s crossing with cars, so
   wherever he stands his beat reaches that crossing; kept off it, his beat leaves the sidewalk only at
@@ -1854,9 +1861,8 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   for the day and asked of the day's rules; a slot no tile of which they allow stands nothing, and
   the run log says so. `tests/probes/grassy_beaver_lessons.gd` counts how often each lesson stands:
   the yeller is refused on some routes, by `UnusedCalmRule` (his field reaches a calm area she has
-  not used from every tile of his slot) or `RouteLineRule`, and the van and the stall on fewer by
-  `RouteLineRule`, so on those days day 1 teaches fewer lessons (the record
-  grassy-beaver-golden-puffin has the counts).
+  not used from every tile of his slot) or `RouteLineRule`, so on those days day 1 teaches one lesson fewer; the two vans
+  stand on every city it counts (the record sandy-walrus has the counts).
 - **Nothing else on the route.** Every other location of the route's units past the first block,
   its lesson streets and their junction boxes, and of the streets the route leaves open and their far
   boxes (the street along its park, and on day 2 day 1's park street too), is drawn empty at dawn. *Proposed, not asked for:*
@@ -2868,9 +2874,9 @@ are solid", and `docs/CITY.md`, "A closure is silent".
 | `fallen_tree` | SCRIPTED | day 1 | Placed fresh every morning as a **hard seal**: a tapered trunk down kerb to kerb, branching roots at one end and an irregular crown at the other. `obstructs_within()` half the street it lies across, 120px of a 240px street and 144 of a 288px one, so `SealPlanner._hard_positions` places one body spanning it edge to edge. Each street axis has its own continuous scene, selected by `EventPictures.wide_scene_texture`. The picture spans equally to either side of the ground point across the street. On an east–west street its vertical extent is centred on that point too; on a north–south street its bottom edge meets the ground point. |
 | `car_accident` | SCRIPTED | day 2 | A **hard seal**, sealing streets from day 2 (its picture's own first day, `SealPlanner.Candidate`; the row is act I's) so day 1 stays light (minty-dolphin #834): two cars locked together across the carriageway, glass between them, smoke puffing up off the wreck in two alternating frames, and an onlooker on each pavement. The cars follow the street: end views next to one another on a north–south street, side views arranged across an east–west street. Both pictures keep the people upright. Separate shadows ground each car and onlooker without darkening the space between them. The scene closes the whole street the way `fallen_tree` does, and is **solid only at the two cars**, spaced as each picture's own ground contacts are and fitted to the road they stand on (21px of radius apiece on a road of 96px, 28px on one of 128), so the debris and both pavements are walkable. What closes them is the field: `EventCatalogue.CAR_ACCIDENT_INTENSITY`, the only seal that emits, at inner radius `GroundShape.BAND_RADIUS` over the scene's own band with a 72px shoulder. Squeezing past costs more than half the meter (`tests/test_seals.gd`). It seals no pedestrian street, where its walkable pavements would be a way through (`SealPlanner._closes_a_precinct()`). |
 | `skip` / `scaffolding` | SCRIPTED | day 1 | A **soft seal**: a dumpster on one sidewalk facing a scaffold on the other — the two-obstacles-facing-each-other reading of a soft seal, drawn as two different pictures rather than one row twice. Each fills its sidewalk from the houses to the curb (`SidewalkFilling`). On a street running across the scaffold is always on the upper sidewalk, where the front it stands against shows, and the dumpster on the lower one (inbox #2752 in calm-gecko), but every second such street has a dumpster on both, the upper one with its chute below a window; on a street running up the scaffold is on the left. |
-| `burst_water_main` | SCRIPTED | day 1 | A **hard seal**: the street torn open from house to house, water shooting out of the break and running off to one side, cones set out round it (`StreetLoop`). Solid on the torn road and on the water one cannot see through, a rectangle as wide as its street, 154px along a street running across and 132px along one running up; the cones and the thin water past it are walked over. It stands before no house's door and across no alley's mouth where its street has another place for it (`docs/CITY.md`, "Sealing the tree"). |
+| `burst_water_main` | SCRIPTED | day 1 | A **hard seal**: a hole in the middle of the street, washed out by an old main that came apart at a joint and still shoots water into it, and a row of barricades from house to house on either side (`StreetLoop`). Solid from the one row to the other, a rectangle as wide as its street, 226px along a street running across and 146px along one running up. It stands before no house's door and across no alley's mouth where its street has another place for it (`docs/CITY.md`, "Sealing the tree"). |
 | `works_fence` | SCRIPTED | day 1 | A **hard seal**, act I's second picture solid all across: a municipal works fence closing the street wall to wall while its paving is relaid, five steel mesh panels on concrete feet with an orange banner and a round no-entry sign, a pallet of slabs and a heap of sand behind it. Offered on pedestrian streets only (`SealPlanner.Candidate`'s `pedestrian_streets_only`), where with the burst main it is one of the two pictures a precinct has on days 1 to 3 (`SealPlanner._closes_a_precinct()`); every other street's draw is as it was. Same single-body geometry and static whole-street scene as `fallen_tree`, one authored picture per street axis. |
-| `moving_van` | SCRIPTED | day 1 | A **soft seal**: a lorry parked on the sidewalk with its ramp down, the same body on each pavement (`PARKED`). It is drawn from its model (`VehicleKit`), cab, cargo box, open doors and ramp, and the ramp is part of the ground it covers, so it is the longest thing that parks: side on its nose points the way its lane goes, end on it is seen from its front where its lane goes down the screen and from its ramp where it goes up. The picture stays distinct from the reversing lorry. |
+| `moving_van` | SCRIPTED | day 1 | A **soft seal**: a lorry parked on the sidewalk with its ramp down, the same body on each pavement (`PARKED`). Day 1's tutorial stands one alone, across her sidewalk, as the first thing she meets ("The lessons on the tutorial route"). It is drawn from its model (`VehicleKit`), cab, cargo box, open doors and ramp, and the ramp is part of the ground it covers, so it is the longest thing that parks: side on its nose points the way its lane goes, end on it is seen from its front where its lane goes down the screen and from its ramp where it goes up. The picture stays distinct from the reversing lorry. |
 | `burnt_out_car` | SCRIPTED | day 4 | A **hard seal**, from act II onward: four burnt-out wrecks modelled on the crowd's car, in turn along the row so that no two neighbors are the same (`EventDef.in_a_row_from()`). They lie along the screen's vertical on every street, nose to tail across a street running across the screen and side by side across one running up, as many as fit, each touching the next (`StreetSpread.of_a_row()`): four and six on the game's streets, with what is left over, about 5px, at either wall. |
 | `collapsed_frontage` | SCRIPTED | day 4 | A **hard seal**, from act II onward: rubble spilled frontage to frontage, a small debris segment repeated by `_draw_spread` — its own picture, styled beside `rubble.svg` (the badge silhouette of `burnt_shell`, which draws nothing in the street) rather than sharing it. |
 

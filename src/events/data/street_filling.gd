@@ -179,6 +179,9 @@ static func _the_crane_and_its_cones() -> Array[Piece]:
 
 ## Things that stand one nearer than the other in the same `columns` of a canvas, each with its feet on a line of `lines_under`: a piece
 ## reaches from the feet of the one behind it to its own. `middle` is the line of the canvas on the middle of the street.
+##
+## **The one way a row that goes away from the camera is cut**, the barriers of a closed street and the barricades beside a burst
+## water main (`StreetLoop`) alike, each by the feet of its own trestles.
 static func one_under_the_other(columns: Vector2, lines_under: Array[float], middle: float) -> Array[Piece]:
 	var pieces: Array[Piece] = []
 	var top := 0.0
