@@ -24,8 +24,6 @@ func run(t: TestRunner) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 
 	_render_sheet("people-native.png", "people-3x.png", [
-		_row("dog-walker person", _heading_row("dog_walker", EventPictures.PERSON_BY_VIEW)),
-		_row("dog-walker's dog", _heading_row("dog_walker", EventPictures.DOG_BY_VIEW)),
 		_row("busker", _heading_row("busker", EventPictures.BUSKER_BY_VIEW)),
 		_row("poster crew", _heading_row("poster_crew", EventPictures.POSTER_CREW_BY_VIEW)),
 		_row("poster crew, square",
@@ -43,8 +41,6 @@ func run(t: TestRunner) -> void:
 	_render_sheet("animals-rider-native.png", "animals-rider-3x.png", [
 		_row("cat, crouched", _heading_row("cat_dash", EventPictures.CAT_CROUCHED_BY_VIEW)),
 		_row("cat, running", _heading_row("cat_dash", EventPictures.CAT_RUNNING_BY_VIEW)),
-		_row("loose dog", _heading_row("loose_dog", EventPictures.DOG_BY_VIEW)),
-		_row("charging dog", _heading_row("charging_dog", EventPictures.CHARGING_DOG_BY_VIEW)),
 		_row("cyclist", _heading_row("cyclist", EventPictures.CYCLIST_BY_VIEW)),
 	])
 

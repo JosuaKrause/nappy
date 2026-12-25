@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 	RunCity.crowd(Boot.city(booted.main)).clear()
 	# A library of its own, so that every page is there whatever the day holds.
 	var atlas := AtlasLibrary.new()
-	for page: StringName in [&"ui", &"events", &"men", &"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck",
+	for page: StringName in [&"ui", &"events", &"men", &"dogs", &"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck",
 			&"vehicle_repair_van", &"vehicle_riot_van", &"vehicle_backing_truck", &"vehicle_burnt_out_cars"]:
 		atlas.acquire(page)
 	var above := CanvasLayer.new()

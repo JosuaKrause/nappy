@@ -189,10 +189,13 @@ static func illustrated_path_for(source_path: String) -> String:
 ## checking more candidates per placement — cheap next to the bake's own rasterizing.
 ##
 ## `regions[i]` is where `sizes[i]` goes, in the caller's own order. **Deterministic**: members
-## are placed largest padded area first, ties broken by the caller's own array order — which the
-## bake already sorts alphabetically — so two bakes of the same tree place every member the same
+## are placed tallest first, then by padded area, ties broken by the caller's own array order — which
+## the bake already sorts alphabetically — so two bakes of the same tree place every member the same
 ## way, and the free-rectangle list a placement leaves is itself a pure function of the placements
-## before it.
+## before it. **Tallest first and not largest area first**: a page of some thousand pictures cut to what is
+## drawn on them holds hardly two of one size, and neighbors of one height leave nothing between them that is too
+## low for anything to come. A page grows by the height of the member that finds no room, so what stands beside
+## it is as high as it or lower and the smaller ones still go into every rest.
 ##
 ## **The square root is where the search starts, not the answer.** A single width can leave an
 ## obvious hole a wider page would not: `street_kit` packed at its own square-root width (366)
@@ -238,6 +241,8 @@ static func plan(sizes: Array[Vector2i]) -> Dictionary:
 	for index in sizes.size():
 		order.append(index)
 	order.sort_custom(func(a: int, b: int) -> bool:
+		if padded[a].y != padded[b].y:
+			return padded[a].y > padded[b].y
 		var area_a := padded[a].x * padded[a].y
 		var area_b := padded[b].x * padded[b].y
 		if area_a != area_b:

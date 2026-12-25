@@ -167,9 +167,8 @@ func _test_every_picture_stands_where_comparing_every_free_rectangle_puts_it(t: 
 	var few: Array[Vector2i] = [Vector2i(24, 60), Vector2i(60, 24), Vector2i(41, 41), Vector2i(18, 7)]
 	var pages: Dictionary[String, Array] = {
 		"one size": [], "a few sizes": [], "any size": [], "thin": [], "rooms alike": [],
-		"above": [Vector2i(179, 5), Vector2i(5, 60), Vector2i(68, 5), Vector2i(5, 101), Vector2i(72, 5),
-				Vector2i(5, 66), Vector2i(100, 5), Vector2i(5, 154), Vector2i(153, 5), Vector2i(5, 46),
-				Vector2i(168, 5), Vector2i(5, 92)],
+		"above": [Vector2i(95, 5), Vector2i(5, 63), Vector2i(94, 5), Vector2i(5, 162), Vector2i(41, 5),
+				Vector2i(5, 154), Vector2i(150, 5), Vector2i(5, 148)],
 	}
 	for i in 80:
 		pages["one size"].append(Vector2i(37, 52))

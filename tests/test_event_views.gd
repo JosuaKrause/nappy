@@ -47,7 +47,6 @@ const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, f
 ## Every family's own five-view table, name to dictionary, so the completeness and distinctness
 ## checks below run once over the whole set rather than once per family by hand.
 const FAMILY_DICTS := {
-	"person": EventPictures.PERSON_BY_VIEW,
 	"busker": EventPictures.BUSKER_BY_VIEW,
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
@@ -56,10 +55,6 @@ const FAMILY_DICTS := {
 	"chatting_mother_talking": EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW,
 	"cat_crouched": EventPictures.CAT_CROUCHED_BY_VIEW,
 	"cat_running": EventPictures.CAT_RUNNING_BY_VIEW,
-	"dog": EventPictures.DOG_BY_VIEW,
-	"charging_dog": EventPictures.CHARGING_DOG_BY_VIEW,
-	"charging_dog_resting": EventPictures.CHARGING_DOG_RESTING_BY_VIEW,
-	"charging_dog_alert": EventPictures.CHARGING_DOG_ALERT_BY_VIEW,
 	"cyclist": EventPictures.CYCLIST_BY_VIEW,
 	"pelican_cyclist": EventPictures.PELICAN_BY_VIEW,
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
@@ -80,8 +75,6 @@ const FAMILY_DICTS := {
 const ANIMAL_SIDE_REUSE := {
 	"cat_crouched": EventPictures.CAT_CROUCHED,
 	"cat_running": EventPictures.CAT_RUNNING,
-	"dog": EventPictures.DOG,
-	"charging_dog": EventPictures.CHARGING_DOG,
 	"cyclist": EventPictures.CYCLIST,
 	"pigeon": EventPictures.PIGEON,
 	"pigeon_down": EventPictures.PIGEON_DOWN,
@@ -355,11 +348,6 @@ func _test_state_pairs_stay_visually_distinct(t: TestRunner) -> void:
 	var pairs := [
 		["cat_crouched", "cat_running"],
 		["chatting_mother_walking", "chatting_mother_talking"], ["pigeon", "pigeon_down"],
-		# Every charger's three stages, each distinct from its neighbours *(velvet-marten, #699:
-		# "neutral (with neutral visuals), warning (...needs to be visually distinct), and then the
-		# actual charging")*.
-		["charging_dog_resting", "charging_dog_alert"], ["charging_dog_alert", "charging_dog"],
-		["charging_dog_resting", "charging_dog"],
 	]
 	for pair: Array in pairs:
 		var a: Dictionary = FAMILY_DICTS[pair[0]]
@@ -479,14 +467,19 @@ func _is_drawn_from(pictures: Array[String], by_view: Dictionary, also_by_view :
 	return not pictures.is_empty() and pictures.all(func(picture: String) -> bool:
 			return by_view.values().has(picture) or also_by_view.values().has(picture))
 
+## The dog that waits for her sits, stands up and warns once it notices her, and then runs.
 func _test_the_waiting_dog_rests_stands_alert_and_gallops(t: TestRunner) -> void:
+	var sits := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.SITTING)
+	var rises := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RISING)
+	var warns := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.ALERT)
+	warns.merge(_dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.ALERT_BARKING))
 	var def := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1)
 	var instance_where := WhereSheIs.nowhere()
 	var instance := _drawn_at_the_origin(t, def, instance_where)
 	_hold(instance, instance_where, Vector2(def.notice_within() + 60.0, 0.0), 1.0)
 	var pictures := await _stood_pictures(t, instance)
-	t.check(instance.is_waiting() and _is_drawn_from(pictures, EventPictures.CHARGING_DOG_RESTING_BY_VIEW),
-			"waiting for her, the dog sits, with no stride frame")
+	t.check(instance.is_waiting() and _is_drawn_from(pictures, sits),
+			"waiting for her, the dog sits")
 	# Inside its radius, where she stands through its warning.
 	var standoff := PursuitSpec.standoff(def.chase_speed(), def.standoff_reach())
 	var her := Vector2((def.notice_within() + standoff) * 0.5, 0.0)
@@ -503,31 +496,30 @@ func _test_the_waiting_dog_rests_stands_alert_and_gallops(t: TestRunner) -> void
 		# Drawn at the start, the middle and the end of its warning.
 		if i == 0 or i * 2 == warning_steps or i == warning_steps - 1:
 			alert = alert and _is_drawn_from(await _stood_pictures(t, instance),
-					EventPictures.CHARGING_DOG_ALERT_BY_VIEW)
-	t.check(alert, "its alert, a still picture, through its warning")
+					rises if i == 0 else warns)
+	t.check(alert, "standing up, and then its warning")
 	t.check(still, "and it does not move toward her while it warns")
 	# Back out of its radius it sits again, and warns again when she comes back.
 	_hold(instance, instance_where, Vector2(def.notice_within() + 10.0, 0.0), STEP)
 	pictures = await _stood_pictures(t, instance)
-	t.check(instance.is_waiting() and _is_drawn_from(pictures, EventPictures.CHARGING_DOG_RESTING_BY_VIEW),
+	t.check(instance.is_waiting() and _is_drawn_from(pictures, sits),
 			"out of its radius again, it sits")
 	_hold(instance, instance_where, her, STEP)
-	t.check(_is_drawn_from(await _stood_pictures(t, instance), EventPictures.CHARGING_DOG_ALERT_BY_VIEW),
-			"and back inside, it warns again")
+	t.check(_is_drawn_from(await _stood_pictures(t, instance), rises), "and back inside, it stands up again")
 	_hold(instance, instance_where, her, def.pursuit().warns_for() + 0.2)
-	# Galloping it draws both stride frames, one after the other, and only those.
-	var first_frame := false
-	var second_frame := false
+	# Galloping it draws one picture of its run after another, and only those, until it is at her.
+	var run := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RUNNING)
+	var shown := {}
 	var gallop := not instance.is_telegraphing()
-	for i in 40:
+	for i in 16:
+		if instance.global_position.distance_to(her) <= def.lethal_reach():
+			break
 		pictures = await _stood_pictures(t, instance)
-		gallop = gallop and _is_drawn_from(pictures, EventPictures.CHARGING_DOG_BY_VIEW,
-				EventPictures.CHARGING_DOG_BY_VIEW_B)
-		first_frame = first_frame or _is_drawn_from(pictures, EventPictures.CHARGING_DOG_BY_VIEW)
-		second_frame = second_frame or _is_drawn_from(pictures, EventPictures.CHARGING_DOG_BY_VIEW_B)
+		gallop = gallop and _is_drawn_from(pictures, run)
+		shown.merge({pictures[0]: true})
 		_hold(instance, instance_where, her, 3.0 * STEP)
-	t.check(gallop and first_frame and second_frame,
-			"once its warning has run with her still inside it gallops, both frames")
+	t.check(gallop and shown.size() > 8,
+			"once its warning has run with her still inside it gallops (%d pictures)" % shown.size())
 	instance.free()
 
 ## **The day-3 dog's telegraph is its approach**, so it is drawn galloping at her for all of it and
@@ -540,8 +532,8 @@ func _test_the_day_3_dog_gallops_through_its_approach(t: TestRunner) -> void:
 	_hold(instance, instance_where, Vector2(400.0, 0.0), 1.0)
 	t.check(instance.is_telegraphing() and not instance.is_standing_for_its_notice(),
 			"its approach is its telegraph, and it does not stand for it")
-	t.check(_is_drawn_from(await _stood_pictures(t, instance), EventPictures.CHARGING_DOG_BY_VIEW,
-			EventPictures.CHARGING_DOG_BY_VIEW_B), "drawn galloping")
+	t.check(_is_drawn_from(await _stood_pictures(t, instance),
+			_dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RUNNING)), "drawn galloping")
 	t.check(instance.global_position.x > 100.0, "and coming (%.0fpx in a second)"
 			% instance.global_position.x)
 	instance.free()
@@ -1645,16 +1637,16 @@ func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> 
 	bare.free()
 
 ## **A thought about the dog walker shows the dog and no walker**: the dog makes the noise, and the walker
-## who holds its lead makes none (inbox #2066 in velvet-kestrel), so the cloud holds `events/dog`, the side view the street
-## draws at the end of his lead, one layer. His badge still draws the walker.
+## who holds its lead makes none (inbox #2066 in velvet-kestrel), so the cloud holds the dog from the side, barking, one
+## layer. His badge still draws the walker.
 func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> void:
-	var dog: Array[StringName] = [&"events/dog"]
+	var dog: Array[StringName] = [StringName(EventPictures.WALKED_DOG)]
 	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER).names()
 	t.check(names == dog, "a thought about the dog walker shows the dog alone (%s)" % [names])
-	t.check(EventPictures.DOG == EventPictures.DOG_BY_VIEW["side"],
-			"and the dog is the side view the street draws at the end of his lead")
-	t.check(not names.has(StringName(EventPictures.PERSON)), "no walker is in it")
-	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.PERSON)),
+	t.check(EventPictures.WALKED_DOG.begins_with("illustrated/walked-dog/"),
+			"and the dog is the one at the end of his leash")
+	t.check(not names.has(StringName(EventPictures.DOG_WALKER)), "no walker is in it")
+	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.DOG_WALKER)),
 			"while the screen-edge badge still draws the walker")
 
 ## **A thought about the schoolchildren shows a pack**: more than one child, side by side on one ground line, the
@@ -1700,7 +1692,7 @@ func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -
 func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner) -> void:
 	var walker := EventInstance.new()
 	walker.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO)
-	var dog: Array[StringName] = [&"events/dog"]
+	var dog: Array[StringName] = [StringName(EventPictures.WALKED_DOG)]
 	t.check(walker.thought_picture().names() == dog, "a live dog walker is thought of as the dog")
 	t.check(walker.thought_picture().names() != walker.silhouette(), "which is not the picture of his badge")
 	walker.free()
@@ -1935,6 +1927,10 @@ static func _guard_in(pose: ModelledFigure.Pose) -> Dictionary:
 ## The modelled policeman's pictures in `pose`, facing `sector` alone when one is named.
 static func _policeman_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
 	return ModelledPictures.of(ModelledFigure.policeman(), pose, sector)
+
+## The pictures of `dog` in `pose`.
+static func _dog_in(dog: ModelledFigure, pose: ModelledFigure.Pose) -> Dictionary:
+	return ModelledPictures.of(dog, pose)
 
 ## The modelled robber's, the same way.
 static func _robber_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
