@@ -81,54 +81,74 @@ func _press_against_one(t: TestRunner) -> void:
 	var put_up := func(hint: StringName, direction: Vector2i, about: StringName, _thing: int, called: StringName) -> void:
 		thoughts.append("%s %s: %s" % [hint, direction, words.line_for(hint, direction, about, called)])
 	EventBus.thought_put_up.connect(put_up)
-	var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS, _street(runs_up))]
-	var dug_up := _city._roads_dug_up(closures)
-	_city.map().close_streets(closures, dug_up)
-	_city._stand_what_shuts_the_streets(closures, dug_up)
-	var mouths := closures[0].mouth_centres(_city.map())
 	_her.set_physics_process(true)
+	# First, since this thought comes once until she has been back on the way shown to her.
+	var between := _closed_with_an_opening(runs_up)
+	if between != Vector2.INF:
+		var way := WayToRoute.new(_city.map())
+		way.begin_walk(_city.streets().tutorial_route())
+		var back := way.toward(_city.map().world_to_tile(between), Vector2.DOWN)
+		await _stand_until_she_thinks(t, between, -Vector2(back), &"back_to_route", thoughts)
+		print("BETWEEN THE BARRIERS %s, the way back %s: %s" % [kind, back, thoughts])
 	for n in 2:
 		var out := (Vector2.DOWN if runs_up else Vector2.RIGHT) * (1.0 if n == 1 else -1.0)
-		var aside := Vector2(40.0, 0.0) if runs_up else Vector2(0.0, 40.0)
-		await _walk_until_she_thinks(t, mouths[n] + aside + out * 90.0, -out, &"turn_back", thoughts)
+		var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS, _street(runs_up, out * 330.0))]
+		var dug_up := _city._roads_dug_up(closures)
+		_city.map().close_streets(closures, dug_up)
+		_city._stand_what_shuts_the_streets(closures, dug_up)
+		var aside := Vector2(100.0, 0.0) if runs_up else Vector2(0.0, 76.0)
+		await _walk_until_she_thinks(t, closures[0].mouth_centres(_city.map())[n] + aside + out * 330.0, -out, &"turn_back", thoughts)
 		await _pass(t, 30)
 		await _save(t, "thought-%s-%s" % [kind, "far" if n == 0 else "near"], true)
 		print("BEFORE THE BARRIERS %s, %s end: %s" % [kind, "far" if n == 0 else "near", thoughts])
-	var between := _closed_with_an_opening(runs_up)
-	if between != Vector2.INF:
-		await _walk_until_she_thinks(t, between, Vector2.ZERO, &"back_to_route", thoughts)
-		print("BETWEEN THE BARRIERS %s: %s" % [kind, thoughts])
 	EventBus.thought_put_up.disconnect(put_up)
 
-## Puts her at `from` and has her walk along `way`, or stand, until `thoughts` has the hint `wanted` or ten seconds are over.
-func _walk_until_she_thinks(t: TestRunner, from: Vector2, way: Vector2, wanted: StringName, thoughts: Array[String]) -> void:
-	var key := &"move_right" if way.x > 0.0 else &"move_left" if way.x < 0.0 else &"move_down" if way.y > 0.0 else &"move_up"
-	_her.reset_at(from, way if way != Vector2.ZERO else Vector2.DOWN)
-	await _pass(t, 4)
+## Puts her at `from`, turned to `facing`, with the walk begun afresh on the ground as it is shut now, until `thoughts` has the hint
+## `wanted` or ten seconds are over.
+func _stand_until_she_thinks(t: TestRunner, from: Vector2, facing: Vector2, wanted: StringName, thoughts: Array[String]) -> void:
+	_her.reset_at(from, facing)
+	(t.get_tree().root.find_children("*", "HintWatch", true, false)[0] as HintWatch).begin_walk(_city.streets().tutorial_route())
 	thoughts.clear()
-	RunCity.crowd(_city).clear()
-	if way != Vector2.ZERO:
-		Input.action_press(key)
 	for tick in 600:
 		await t.get_tree().physics_frame
 		if thoughts.any(func(thought: String) -> bool: return thought.begins_with(wanted)):
 			break
-	if way != Vector2.ZERO:
-		Input.action_release(key)
 
-## Closes a street that runs so and that an alley or an archway opens on, and answers a place on its open sidewalk; INF where the
+## Puts her at `from`, with nobody and nothing of the day round her, and has her walk along `way` until `thoughts` has the
+## hint `wanted` or ten seconds are over. The thought of the way shown to her does not go up while she walks back to it.
+func _walk_until_she_thinks(t: TestRunner, from: Vector2, way: Vector2, wanted: StringName, thoughts: Array[String]) -> void:
+	var key := &"move_right" if way.x > 0.0 else &"move_left" if way.x < 0.0 else &"move_down" if way.y > 0.0 else &"move_up"
+	_her.reset_at(from, way)
+	await _pass(t, 4)
+	thoughts.clear()
+	RunCity.crowd(_city).clear()
+	for other: EventInstance in RunCity.events(_city).instances().duplicate():
+		RunCity.events(_city).retire(other)
+	Input.action_press(key)
+	for tick in 600:
+		await t.get_tree().physics_frame
+		if thoughts.any(func(thought: String) -> bool: return thought.begins_with(wanted)):
+			break
+	Input.action_release(key)
+
+## Closes a street off the way shown to her that runs so and that an alley or an archway opens on, with a walk back to that way, and answers the middle of its open sidewalks; INF where the
 ## city has none.
 func _closed_with_an_opening(runs_up: bool) -> Vector2:
 	var map := _city.map()
+	var route := _city.streets().tutorial_route()
 	for segment in map.street_network().segments():
 		if segment.horizontal == runs_up or not map.has_street(segment.key()) or map.held_streets().has(segment.key()):
 			continue
 		var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.CORDON, segment)]
 		map.close_streets(closures)
-		for tile in closures[0].tiles(map):
-			if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not map.is_closed(tile):
-				_city._stand_what_shuts_the_streets(closures, [] as Array[RoadDugUp])
-				return map.tile_to_world(tile)
+		var open := closures[0].tiles(map).filter(func(tile: Vector2i) -> bool:
+				return map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not map.is_closed(tile))
+		var middle: Vector2i = open[open.size() / 2] if not open.is_empty() else Vector2i.ZERO
+		var way := WayToRoute.new(map)
+		way.begin_walk(route)
+		if not open.is_empty() and way.steps_from(middle) > 0 and not route.is_beside_its_park(middle):
+			_city._stand_what_shuts_the_streets(closures, [] as Array[RoadDugUp])
+			return map.tile_to_world(middle)
 	return Vector2.INF
 
 func _press_against_all(t: TestRunner) -> void:
@@ -233,8 +253,9 @@ func _save(t: TestRunner, named: String, with_her_thought := false) -> void:
 	await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("SHOTS"), named])
 
-## An ordinary street with houses on both sides that nothing shuts yet.
-func _street(runs_up: bool) -> StreetNetwork.Segment:
+## An ordinary street with houses on both sides that nothing shuts yet; with `come_from`, one whose end there is come to by a street that
+## is open to her, that far from the end.
+func _street(runs_up: bool, come_from := Vector2.ZERO) -> StreetNetwork.Segment:
 	var skipped := int(OS.get_environment("AT"))
 	var map := _city.map()
 	for segment in map.street_network().segments():
@@ -243,6 +264,10 @@ func _street(runs_up: bool) -> StreetNetwork.Segment:
 			continue
 		if map.street_kind_at(runs_up, segment.tile_rect().position) != GameEnums.StreetKind.ORDINARY \
 				or RoadDugUp.in_the_street(RoadClosure.new(RoadClosure.Kind.ROADWORKS, segment), map, [] as Array[float]) == null:
+			continue
+		var street := map.tile_rect_to_world(segment.tile_rect())
+		var before := map.world_to_tile(street.get_center() + come_from.sign() * street.size * 0.5 + come_from)
+		if come_from != Vector2.ZERO and (map.street_network().segment_containing(before) == null or ShutStreets.new(map).is_shut(before)):
 			continue
 		if skipped == 0:
 			return segment

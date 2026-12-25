@@ -4,8 +4,8 @@ extends RefCounted
 ## hard picture, those closed by each kind, apart by how the street runs, and how many streets are shut at all; and the hash of which
 ## streets those are and of what closed each, to lay beside another checkout's, with how many things the dawn placed; then a line a closed
 ## street (`OPEN`), one saying what else the roads dug up shut off (`LOST`, which has to be 0), and one (`CLOSED`) saying how many of the
-## closed streets are shut to her at both ends and in the middle (`ShutStreets`), which has to be all, and what the day stands on
-## their ground, which has to be nothing. Not a suite.
+## closed streets are shut to her at both ends and in the middle (`ShutStreets`), which has to be all, and what the day stands
+## in one or beside one so that it reaches over it, which has to be no seal. Not a suite.
 ##
 ##     CITIES=30 tools/test.sh probes/curly_walrus_whole_streets.gd
 
@@ -85,7 +85,7 @@ func _say_what_stands_on_them(day: PlacementProbeDay, city: int, named: String) 
 		for plan: EventPlan in day.seals() + day.placements():
 			var stands_on := plan.standing_ground()
 			if street.has_point(plan.placed_at()) or not stands_on.is_empty() and stands_on.box().intersects(street):
-				on_them.append("%s %s" % [plan.row_id(), closure.street_key()])
+				on_them.append("%s %s %s" % [plan.row_id(), "in" if street.has_point(plan.placed_at()) else "reaches over", closure.street_key()])
 	print("CLOSED city %d day %s: %d streets, %d shut to her, on them %s" % [city, named, closed, shut, on_them])
 
 ## The ground open with the closures alone and shut with their roads dug up as well, outside the closed streets.
