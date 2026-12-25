@@ -19,6 +19,8 @@ description: Rules for the crowd and the traffic — separation, lanes and junct
 - **Nothing enters a junction box it cannot leave.**
 - **A slot a body holds is given back on every way out**, through one function.
 - **A rig that steps the crowd calls `Crowd.step()`**, the whole tick, never the agents alone.
+- **Whatever writes to a walker outside his own step, or adds a question to it, ends or cuts his plan**: one nobody sees
+  goes on by a plan and is asked almost nothing until it ends (`references/lanes-and-junctions.md`, "A walker nobody sees").
 - **A number that moves regenerates `docs/COSTS.md` in the same commit** (the **balance** skill).
 
 The detail of one area each is in three reference files beside this one, to be read whole before the
