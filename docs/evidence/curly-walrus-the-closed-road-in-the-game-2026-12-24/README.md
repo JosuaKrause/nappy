@@ -20,8 +20,8 @@ streets of the first three pictures are closed by the probe, not by the day; the
 Made at 076659cb1d2f635a32a6716e70fc2e62447ea04e by `tests/probes/curly_walrus_whole_street_in_the_game.gd`: by itself; with `DAYLIGHT=0.05`; with `SEED=2 DAY=3 WALKED=8`; with
 `THOUGHT=1`. `closed-street-with-an-opening.webp` and `the-thought-of-turning-back.webp` are cut out of the frame.
 
-`pressed-against-the-barriers.webp` and `inside-the-closed-street.webp` were made at 6b031a78497b188c3ea3da13f6e4107945283cdc with `PRESSED=1`, each cut out of the frame and doubled. She walks there by
-herself until a body stops her: 34 px before the middle of the barriers, 22 px before the trench. At the same commit the pictures of the first and the third row were taken again: they differ from the ones here by
+`pressed-against-the-barriers.webp` and `inside-the-closed-street.webp` were made at 07f7b67d2ca86b3474d541313da712783195b4b1 with `PRESSED=1`, each cut out of the frame and doubled. She walks there by
+herself until a body stops her: 34 px before the middle of the barriers, 22 px before the trench. At 6b031a78497b188c3ea3da13f6e4107945283cdc the pictures of the first and the third row were taken again: they differ from the ones here by
 5 pixels of the game at most, at the front of the stroller.
 
 **The count.** `the-count.txt.gz` is what `tests/probes/curly_walrus_whole_streets.gd` printed for 30 cities on all 14 days, at 29659f09939d8ce83be226011cbe47543337e14d (cities 0 to 9 at its parent, whose planning is the same) and at main,
