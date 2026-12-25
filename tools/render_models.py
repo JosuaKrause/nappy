@@ -859,6 +859,17 @@ FAMILIES: tuple[Family, ...] = (
         ("ground/*.png",),
     ),
     Family(
+        "city-edge",
+        "the tunnel, the bridge, the mountainside, the sea wall with its rail and lantern, the fence",
+        (
+            Blender(
+                _record("curly-walrus-the-tunnel-and-the-bridge-2026-12-24", "render.py"), _out("city-edge"), card=True
+            ),
+        ),
+        (Take("city-edge/*.png", "city-edge"),),
+        ("city-edge/*.png",),
+    ),
+    Family(
         "house-fronts",
         "the houses' fronts part by part: doors, windows, shops, stone, escapes, her front, sheets, signs, carving",
         (

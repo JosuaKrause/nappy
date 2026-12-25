@@ -142,7 +142,8 @@ count.
   (`DrawLayer.Layer.GROUND_LIGHT`).
 - **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
 - **A park's lamp is lit by the same switch and lays the same light**, round its foot (`ParkThing`; the record minty-ibis).
-- **Nothing else gets a light by analogy**: no thing but the lamps of the streets and the parks lays a light on the ground, and the glow of a
+- **The lanterns at the city's edge are lamps of the street too**: the tunnel's, the bridge's and the quay's burn by the same switch and lay the same light (`CityEdge`, `QuayLantern`; the record curly-walrus-round-rabbit).
+- **Nothing else gets a light by analogy**: no thing but the lamps of the streets, the parks and the city's edge lays a light on the ground, and the glow of a
   light for people on foot, which stays on its post, is no licence for another.
 
 `FixtureSprite` and a park's `ParkThing` draw it, each through one `LampLight` (`LampShine`).
@@ -248,6 +249,13 @@ not in the catalogue, a car, has nothing at all.
 
 If a new kind of thing needs a cue from the table, it draws the same shape from the same place. **A
 second hand-drawn chevron is how a deliberately short vocabulary gets long.**
+
+**Nothing the world hangs over the street covers a mark.** Her exclamation mark, the baby's cue and the thought are on
+`DrawLayer.Layer.WARNING`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
+lanterns, lies under that layer and says what it covers (`Overhangs`), and a caret there is drawn on a node raised to it
+(`MarkNode`). Something new that hangs over the street adds its area there. **A caret never stands over a thing nobody can see
+yet**: where what hangs there hides a thing whole, the tunnel's full dark, the thing has none until its near end is out
+(`Overhangs.hides()`), so it never points at bare rock.
 
 `Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the

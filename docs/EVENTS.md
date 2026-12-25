@@ -2661,7 +2661,7 @@ standing at his. Two fields make that work and both are general rather than writ
   225px is not a chase**: he is back at the band, both guards posted and the body under him, and
   he can warn again (`EventPursuit`, `EventBarrierPost.back_at_the_band()`). **While he warns he is drawn above the
   street's other figures**, on the warning layer (`PursuitSpec.is_drawn_over_the_street()`,
-  `DrawLayer.Layer.WARNING`), under the tunnel's overhead dark: he sorts at his own feet, so a van
+  `DrawLayer.Layer.WARNING`): he sorts at his own feet, so a van
   parked in front of his post or another band nearer her would otherwise be drawn over the man
   whose raised hand is the warning; once he charges he sorts with them again. Once he has chased, he does not come back for her, and **the guard at the
   other post walks off with him**, on every day as in the escape, so the band stands unmanned

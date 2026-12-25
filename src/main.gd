@@ -49,7 +49,7 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"park",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
