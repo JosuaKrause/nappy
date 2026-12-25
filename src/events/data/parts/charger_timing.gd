@@ -24,7 +24,7 @@ extends RefCounted
 ## (`Tuning.validate_pursuit()`). The most is the edge of the grid `tests/probes/charger_warning.gd`
 ## walks: every waiting charger stays fair to it at every warning the flag accepts, and nothing
 ## past it has been walked (the alley robber then notices her within 252px, his field 272px).
-const LEAST_REACH := 0.85
+const LEAST_REACH := 1.05
 const MOST_REACH := 1.4
 
 ## Seconds a charger warns before it charges; see `warning()`.

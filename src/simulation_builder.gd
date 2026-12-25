@@ -157,6 +157,8 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	crowd.setup(_rows, world, map, signals, streets, navigator)
 	# A body placed on her walk that stands on a lane takes the car there away, where she cannot see.
 	events.use_body_listener(crowd.recycle_cars_on)
+	# And the garbage that stands where a row is put down stands elsewhere.
+	events.use_row_listener(world.make_way_for)
 	# The events' cars wait at a crosswalk for what the crowd's cars wait for.
 	events.use_crosswalk_wish(crowd.crosswalk_wish())
 	# The morning neighbor queues at a checkpoint hut as a walker does.
@@ -224,8 +226,9 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings)
 	var seen := SeenThingWatcher.new(things)
-	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
-			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings, seen),
+	var shut := ShutStreets.new(map)
+	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map, shut), shut),
+			BackToRouteWatcher.new(map, WayToRoute.new(map), shut), UseZebraWatcher.new(map, crossings, seen),
 			TurnHereWatcher.new(map, events),
 			seen,
 			CrossStreetWatcher.new(map, events, crossings, things),

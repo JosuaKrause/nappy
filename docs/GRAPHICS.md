@@ -175,8 +175,7 @@ shows the water beside the earlier one, and
 | `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), drawn by `ParkThing` while nobody sits there and by `ParkPersonLook` with who does: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that the city takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
 | `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds, the lamp and the playground's swings, slide, seesaw and sandbox (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
-| `art/props/litter_{apple,newspaper,cup,bag,can}.svg` | `src/city/litter.gd` (`Litter.placed()`, a pure function of `CityMap` and the day) rolls one decal per qualifying pavement, alley or square tile from `Tuning.degradation_for(day)`; `src/city/city_decals.gd` (`CityDecals`, the scene's `Decals` node, between `Ground` and `Buildings`) draws every one flat, with no body, field or y-sort. |
-| `art/props/garbage_sack.svg`/`garbage_sacks_pile.svg` | `src/city/garbage_sacks.gd` (`GarbageSacks.placed()`, a pure function of `CityMap` and the day) rolls a sack in alleys from `Tuning.DEGRADATION_FIRST_DAY` and beside building fronts a couple of days later; `src/city/city.gd` (`_place_garbage_sacks()`) adds each as a `Prop` (`Kind.SACK`/`SACK_PILE`) with a `GroundShape` for its shadow and no body. |
+| Garbage sacks and litter | `art/illustrated/garbage/`: four sacks, three heaps each along a wall that runs across and one that runs up, with their long shadows beside them (`_shadow`), and ten pieces of litter, rendered from models at 25 px to a meter; page `garbage`, held on the days that have any (`TrashKit.is_out_on()`), and for a scene recipe's stretch that lists any. `TrashKit` says where each stands on its picture and the ground it covers; `GarbageSacks` where a day's stand, drawn by `Prop`; `Litter` where a day's litter lies, drawn flat by `CityDecals`. The models: `docs/evidence/curly-walrus-garbage-sacks-and-litter-2026-12-24/`. |
 | `art/props/{tunnel_mouth,bridge_deck}.svg` | `src/city/city_edge.gd` draws the tunnel and the bridge where a street meets the map boundary. |
 | `art/props/street_lamp_light.svg` | The light a lit lamp lays on the ground, one for every street lamp and every park's lamp: a level ellipse 96×64 on `street_kit`, a warm yellow (`#ffc46e`), 0.42 opaque at its middle and fading to nothing at its rim with no edge. The rim round what costs her (`EntityHalo`) is drawn over it, and late in the day the feet of its palest steps are lost on the lit road for a while. `LampShine` adds it to the ground's color, unshaded, on `DrawLayer.Layer.GROUND_LIGHT`, its middle under the lamp's head, its strength the lamp's `modulate`. |
 | `art/props/{quay_rail,quay_lantern}.svg` | The fittings on the southern bulkhead, both standing in the bulkhead row outside the map with no body (`City._fit_out_the_bulkhead`). `src/city/quay_rail.gd` lays `quay_rail.svg` end to end, one run each side of the bridge, y-sorted with the entities on its posts' foot, since it rises over the promenade's last row: 32×18, transparent but for a guard rail whose posts stand on the seaward edge of the sea wall's coping (5.5px into the bulkhead row, `QuayRail.FOOT_BELOW_EDGE`; 16px below the picture's top) and rise to a top rail and a mid rail, with half-posts at both edges so it repeats with no seam. `src/city/quay_lantern.gd` stands one `quay_lantern.svg` (18×76, anchor at its bottom centre, the plinth's foot 2px above it on the rail posts' foot line, so it sorts in front of the rail) in the rail's line opposite every street's axis and every block's middle, y-sorted with the entities. Both are in the city's 2.5D projection, painted iron in the street bollard's metal, lit from the west; the lantern's glass is drawn unlit. The stills and the review sheet of the rail against mooring bollards are under `docs/evidence/jolly-panda-waterfront-edge-2026-12-01/`. |
@@ -675,7 +674,9 @@ with, wherever the game shows him: `art/illustrated/policeman/`, a direct PNG fa
   with a hand on somebody, 32 pictures each; and its sprint, eight.
 - **A gait's picture is the ground he has covered**, so nothing lifts him in a bob: one cycle of two steps is
   38px in both walks, what his legs cover, whichever way he goes (`ModelledFigure.WALK_CYCLE`), 2.1 cycles a second at a
-  cordon officer's 80px/s, and 86.7px in the sprint, three steps a second at a chase's 130px/s.
+  cordon officer's 80px/s, and 117px in the sprint, three steps a second at a chase's 175.5px/s
+  (`ModelledFigure.SPRINT_CYCLE`). His sprint was picked at three, and the pictures show a foot that covers 86.7px, so it
+  slides forward by a quarter of the way while it is down.
 - **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2499 in plush-beaver), as the crowd's
   and the parents' do: he is drawn anew in every drawn frame, between two ticks as well, on the ground where the
   picture that shows belongs, at most 0.6px from where he is (`ModelledFigure.off_his_ground()`). Up and down the
@@ -745,7 +746,7 @@ him: `art/illustrated/robber/`, a direct PNG family with no SVG.
   reach changes arms with the mirror. A mirrored picture laid over the one
   rendered for real differs by at most 12 of 255 levels. A mirrored gait is half a cycle on, so the leg that steps is
   the same one in his picture and in his shadow. **His long shadow has all eight ways in every pose.**
-- **One cycle of two steps is 38px in both walks**, two steps a second at the slow one's 40px/s, and 86.7px in both
+- **One cycle of two steps is 38px in both walks**, two steps a second at the slow one's 40px/s, and 117px in both
   runs, and his foot stays put going sideways, all as the policeman's.
 - **His hands are out only as he warns her and as he lunges**, from 38px of her until he has her at 26, about a tenth
   of a second; between the two he sprints.
@@ -806,8 +807,8 @@ the policeman and the robber, the masked man of the escape among them (`PursuerL
 - **Five ways and the west mirrored, in every pose**: nothing about him is on one side. A mirrored gait is half a
   cycle on, so the leg that steps is the same one in his picture and in his shadow. **His long shadow has all eight
   ways in every pose.**
-- **One cycle of two steps is 38px in the walk and with somebody in his grip, 86.7px in the sprint and 121.3px in
-  the jog**, which is two steps a second at 130px/s. Walking, his foot stays put going sideways, as the policeman's.
+- **One cycle of two steps is 38px in the walk and with somebody in his grip, 117px in the sprint and 164px in
+  the jog**, which is two steps a second at 175.5px/s (`ModelledFigure.JOG_CYCLE`). Walking, his foot stays put going sideways, as the policeman's.
 - **What he does is chosen in one place**, `PursuerPose.of()`: his hand raised while he stands for his notice, the
   sprint while he is after her, his arm out from 38px of her, and once his chase is over the way he leaves. A
   roadblock's guard leaves at the jog, his partner of the far post with him, since they go at the pace he chased her
@@ -1067,12 +1068,7 @@ city seed and tile. The [component recipe](evidence/layered-ground-2026-09-12/GE
 `tools/bake-atlases.sh --svg` bake carries `tiles/grass` and `tiles/forest` whole instead and composes only the tint of the
 route's curbs; the modelled family is in both bakes.
 
-`art/illustrated/svg-transfer/props/` supplies `garbage_sack.png` (28×34) and
-`garbage_sacks_pile.png` (42×34), bottom-center anchored, plus `litter_{can,apple,bag,newspaper,cup}.png`
-(32×32), center anchored. These use the existing `Prop` and `CityDecals` drawing paths with
-the comic redraw's own alpha. Their [generation record](evidence/comic-props-2026-09-12/GENERATION.md)
-preserves shared material references and reproducible extraction and anchor registration.
-The same replacement directory contains `tree_a.png` (40×46), `tree_b.png` (40×52),
+`art/illustrated/svg-transfer/props/` contains `tree_a.png` (40×46), `tree_b.png` (40×52),
 `bollard.png` (12×12) and `tree_pit.png` (32×32). `Prop` resolves the trees and overhead bollard
 cap; `CityDecals` draws the opaque tree bed on the ground. Standing canvases use bottom-center
 anchors; the tree bed uses its center. Their

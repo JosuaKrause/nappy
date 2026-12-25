@@ -92,6 +92,8 @@ src/
 	                        and whether it is laid on the picture
 	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
 	                        city's walk field from the route's ground), the one way the wrong-way arrow points
+	  shut_streets.gd       which streets are shut to her today, both sidewalks blocked or a seal's noise over
+	                        it: what the wrong way's words and the turn-back thought both ask
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
 	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
@@ -122,6 +124,13 @@ src/
 	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
+	trash_kit.gd          the garbage's pictures: where each stands on its own and what it covers (TrashKit)
+	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, and what makes way for
+	                      a row put down later (GarbageSacks)
+	taken_ground.gd       whether a piece of ground is free of what the day, the street and the houses have there,
+	                      and whether a picture would hide a chalk mark (TakenGround)
+	chalk_marks.gd        the tiles a chalk mark may stand on, one in from each alley's mouth, read off the map,
+	                      which hands them out (ChalkMarks)
 	city_fixtures.gd      the city's fixtures, the street trees and the crossings' lamps: laid once from
 	                      the finished map, which holds it and hands it out; the drawing, the closures, the
 	                      seals, the masts' sites and the ground a row is offered ask it (CityFixtures)
@@ -155,7 +164,8 @@ src/
 	through_roads.gd      the stretches of carriageway a car can drive into and go on from without
 	                      turning round, worked out once a walk from the map as it stands
 	held_streets.gd       today's held street segments and why each is held (closure, wall, door, home
-	                      street, seal), worked out once at dawn and asked by siting and the crowd
+	                      street, seal, and a seal that shuts by its noise), worked out once at dawn and
+	                      asked by siting, the crowd and her thoughts of a shut street
 	street_layout.gd      the street lattice painted onto a map's tiles; the generator lays every
 	                      city's streets through it, and a test's street map does too
 	city.gd               the scene: ground, buildings, props, boundary, queries (is_alley)
@@ -1768,9 +1778,9 @@ travel past the earlier one. So the view a decision read stands that far from th
 thing out of sight and asking whether a point is on the view grow the view by a margin that follows how
 far the camera travelled on its last tick (`ViewFocus.margin()`, `VisibleView.margin_after()`,
 `VisibleView.placement_view()`): 1.5 times that travel plus twice how much it grew on the tick (a camera that
-speeds up outruns the last tick's travel), and 5 px, the look-ahead's first step from rest, which also
+speeds up outruns the last tick's travel), and 6.5 px, the look-ahead's first step from rest, which also
 covers an ease's first step from a standing camera at a checkpoint's distances.
-A walk's margin is about 12 px, a run's about 15 and an ease's several times that. It is measured on every drawn
+A walk's margin is about 13 px, a run's about 18 and an ease's several times that. It is measured on every drawn
 frame, with the camera moved inside the tick as the game's events move it, of a walk, a run, a reversal, dodges
 every nine and every three ticks, the ease onto a hut and its release with her standing and running, a
 checkpoint's moves at its own distances, and a day's start (`tests/test_camera_view_gap.gd`,
@@ -1860,9 +1870,13 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
   look-ahead in the movement direction, longer straight up the screen than down it by a grown figure's
   height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
   further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
+  smoothing and the eases are worked from her walking speed (`Stroller.CAMERA_SMOOTHING`,
+  `CAMERA_LOOK_AHEAD_EASE`): from her first steps the view stands 28 px ahead of her sideways and 14 down the
+  screen, up it that much further still, and a turn swings it over in the same ground, whatever her pace. The
   longer she keeps going one way, the further the lead reaches that way (`LeadGrowth`, which `Stroller`
   tells her way on every tick): how far is `Tuning`'s, or `--lead-grows`', handed by `main` from
-  `RunConfig`. The distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the
+  `RunConfig`, and how soon is worked from her walk too. The distance past which things are taken away
+  (`Tuning.OUT_OF_SIGHT`) is derived from the
   view's size, the leads, the longest the growing one may be asked for, and the shake, so a longer lead
   moves it; whatever asks where her view can come to asks `Stroller.longest_lead_for()`. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,

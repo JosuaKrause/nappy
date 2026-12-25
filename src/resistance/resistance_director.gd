@@ -310,13 +310,6 @@ var _ground := NO_TILE
 ## it, so the point that stands a contact does not ask again what the search before it asked.
 ## Emptied with the day.
 var _cleared := {}
-## Every alley mouth of `_mouths_of` (`_alley_mouths()`), built the first time a mark asks.
-var _mouths: Array[Vector2i] = []
-var _mouths_of: CityMap
-## The tile each of those mouths puts its mark on, one step in (`_mark_tile_of()`), in the same
-## order and built with them.
-var _mark_tiles_of_mouths: Array[Vector2i] = []
-
 ## Hands the director the art's pages its marks and its happenings' cordon draw from — the city's
 ## own (`City.atlas()`), handed by `main` before `setup()`, which hands it on to the happenings. A
 ## director handed none draws each mark from a library of the mark's own.
@@ -581,7 +574,7 @@ func _the_pinned_mark() -> Vector2:
 	var refusal := ""
 	if not _map.tile_to_world(tile).is_equal_approx(_pinned_mark):
 		refusal = "is not a tile centre"
-	elif not _is_mark_tile(_map, tile):
+	elif not (_map.is_walkable(tile) and _map.chalk_marks().may_stand_on(tile)):
 		refusal = "is not one tile in from an alley mouth"
 	elif not _spawn_siting.allows_every(SpawnSiting.CONTACT_GROUND, _spawn_siting.ask_of_ground(),
 			_pinned_mark) or not _reachable_from_home(tile):
@@ -1371,7 +1364,7 @@ func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting
 ## each answer).
 func _draw_arrival_position(rng: RandomNumberGenerator, her: Vector2, def: EventDef,
 		front_door := false, prefer := Vector2.ZERO) -> SpawnSiting.Start:
-	var asked := _spawn_siting.ask(EventFootprints.footprint_of(def), _chaser, her)
+	var asked := _spawn_siting.ask(EventFootprints.arriving_footprint_of(def), _chaser, her)
 	if prefer != Vector2.ZERO:
 		var preferred: Array[Vector2] = [prefer]
 		var kept := _spawn_siting.start_out_of_sight(asked, preferred, front_door)
@@ -1575,16 +1568,12 @@ func _draw_guard_position_near_far_mouth(rng: RandomNumberGenerator, at: Vector2
 		return candidate
 	return Vector2.INF
 
-## Half the chalk mark's own picture, around its centre: `chalk_mark.svg` is 32px square in the
-## world, drawn centre-anchored (`ContactPoint._draw_chalk()`).
-const MARK_HALF_EXTENT := Vector2(16.0, 16.0)
-
 ## The box about its feet a chalk mark's picture, a waiting robber's body and a task's rider are
-## kept out of her view by (`SpawnSiting.Rule.DRAWING_OFF_THE_VIEW`): the mark's `MARK_HALF_EXTENT`
+## kept out of her view by (`SpawnSiting.Rule.DRAWING_OFF_THE_VIEW`): the mark's `ChalkMarks.HALF_EXTENT`
 ## about its centre, the robber's body and the long shadow that falls south-west of him
 ## (`ModelledFigure.robber()`, standing), whichever way he faces, and
 ## `TASK_HALF_EXTENT` about the tile a task stands on.
-const MARK_BOX := Rect2(-MARK_HALF_EXTENT, MARK_HALF_EXTENT * 2.0)
+const MARK_BOX := Rect2(-ChalkMarks.HALF_EXTENT, ChalkMarks.HALF_EXTENT * 2.0)
 const GUARD_BOX := Rect2(-28.0, -48.0, 42.0, 72.0)
 const TASK_BOX := Rect2(-TASK_HALF_EXTENT, TASK_HALF_EXTENT * 2.0)
 
@@ -1646,8 +1635,7 @@ func _alley_ends(at: Vector2) -> Array[Vector2]:
 		# beside is the street end, and the courtyard's inner end is the far one.
 		for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var mouth := tile + step
-			if _map.tile_at(mouth) != GameEnums.TileType.ALLEY or not _is_alley_mouth(_map, mouth) \
-					or _mark_tile_of(_map, mouth) != tile:
+			if not _map.chalk_marks().belongs_to(tile, mouth):
 				continue
 			var inner_end := _courtyard_inner_end(at, tile)
 			if inner_end == Vector2.INF:
@@ -1748,90 +1736,12 @@ func _place_contact(step: ResistanceSteps.Step, rng: RandomNumberGenerator,
 		candidates.append_array(_map.tiles_of_type(type as GameEnums.TileType))
 	return _pick_near(candidates, rng, mark, _rows.by_id(step.task_event_id))
 
-## **A chalk mark's alley is chosen by its mouth**: every mouth the dawn draw (`_place_contact()`) and every
-## relocation (`_nearest_alley_within()`) may choose, the mark standing one tile in from it
-## (`_marks()`). *(2026-10-03, quiet-yak, inbox #486, the player, asked whether a mark may sit
-## in the middle of its alley: "Mouth only".)* A through-alley's mouths are
-## its end tiles along its long axis, both of them across its two-tile width
-## (`CityMap.alley_lots()`), so four to an alley; a courtyard passage's is its tile that opens onto
-## ground that is neither alley nor courtyard — the street end. In `CityMap.tiles_of_type()`'s own
-## order, so a seeded draw over them is the same every time. Built once per map and kept.
-func _alley_mouths() -> Array[Vector2i]:
-	if _mouths_of == _map and not _mouths.is_empty():
-		return _mouths
-	_mouths = []
-	_mark_tiles_of_mouths = []
-	_mouths_of = _map
-	for tile in _map.tiles_of_type(GameEnums.TileType.ALLEY):
-		if _is_alley_mouth(_map, tile):
-			_mouths.append(tile)
-			_mark_tiles_of_mouths.append(_mark_tile_of(_map, tile))
-	return _mouths
-
-## **The tiles a chalk mark may stand on: one step into its alley from each mouth**
-## (`_alley_mouths()`, `_mark_tile_of()`), so touching it within `ContactPoint.REACH` (36px) of its
-## centre, 48px in from the street's edge, takes her at least 12px inside the alley.
-## *(2026-10-10, azure-puffin, inbox #664, the player: "let's move the chalk mark one tile into the
-## alley so I actually have to enter the alley to activate it".)* Reachability, legal ground and the
+## **The tiles a chalk mark may stand on** (`ChalkMarks.tiles()`), which the dawn draw (`_place_contact()`) and every
+## relocation (`_nearest_alley_within()`) choose from. Reachability, legal ground and the
 ## tiles a completed step used (`RunState.facts().completed_resistance_alley_tiles()`) are all asked of
-## these tiles. In `_alley_mouths()`'s order, so a seeded draw over them is the same every time.
-## The director keeps its own list for every later draw and relocation.
+## these tiles.
 func _marks() -> Array[Vector2i]:
-	_alley_mouths()
-	return _mark_tiles_of_mouths
-
-## The tile a mark stands on for the alley whose mouth is `mouth`: one step in from it along the
-## alley's long axis for a through-alley (`CityMap.alley_lots()`), and for a courtyard's passage the
-## next tile toward the courtyard, which is courtyard ground where the passage is one tile long.
-## `mouth` itself when no tile lies in from it.
-static func _mark_tile_of(map: CityMap, mouth: Vector2i) -> Vector2i:
-	for rect in map.alley_lots():
-		if not rect.has_point(mouth):
-			continue
-		var step := Vector2i.ZERO
-		if rect.size.y >= rect.size.x:
-			step = Vector2i.DOWN if mouth.y == rect.position.y else Vector2i.UP
-		else:
-			step = Vector2i.RIGHT if mouth.x == rect.position.x else Vector2i.LEFT
-		var inner := mouth + step
-		return inner if rect.has_point(inner) else mouth
-	for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var inner := mouth + step
-		var type := map.tile_at(inner)
-		if (type == GameEnums.TileType.ALLEY or type == GameEnums.TileType.COURTYARD) \
-				and map.is_walkable(inner):
-			return inner
-	return mouth
-
-## Whether `tile` is where a mark stands: the tile `_mark_tile_of()` names for some alley mouth.
-static func _is_mark_tile(map: CityMap, tile: Vector2i) -> bool:
-	if not map.is_walkable(tile):
-		return false
-	if _is_alley_mouth(map, tile) and _mark_tile_of(map, tile) == tile:
-		return true
-	for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var mouth := tile + step
-		if _is_alley_mouth(map, mouth) and _mark_tile_of(map, mouth) == tile and mouth != tile:
-			return true
-	return false
-
-## Whether `tile` is an alley's mouth — see `_alley_mouths()`.
-static func _is_alley_mouth(map: CityMap, tile: Vector2i) -> bool:
-	if map.tile_at(tile) != GameEnums.TileType.ALLEY:
-		return false
-	for rect in map.alley_lots():
-		if not rect.has_point(tile):
-			continue
-		if rect.size.y >= rect.size.x:
-			return tile.y == rect.position.y or tile.y == rect.end.y - 1
-		return tile.x == rect.position.x or tile.x == rect.end.x - 1
-	for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var next := tile + step
-		var type := map.tile_at(next)
-		if type != GameEnums.TileType.ALLEY and type != GameEnums.TileType.COURTYARD \
-				and map.is_walkable(next):
-			return true
-	return false
+	return _map.chalk_marks().tiles()
 
 ## **Where her paths first reach the edge of the circle** of `MarkReach.near()` round `her`, where she
 ## read the mark, and the ground inside it they cross on the way: walked tile by tile from her own
@@ -3414,8 +3324,8 @@ func _approach_key(roadblock: EventInstance) -> Vector2i:
 ## starts after her from where he is: from the band with a clear line, as he would have; from the
 ## ring past the band, or round a corner, the same. **He starts after her and walks round buildings
 ## to her** (`EventInstance._chase_way`): where no clear line runs to her he follows the walk to her,
-## refreshed as she moves, unless she leaves him behind: he gains on a walker only 38px a second (his
-## 130 against `Tuning.WALK_SPEED`'s 92), so a long walk away can outlast his `Tuning.PURSUIT_TIME`
+## refreshed as she moves, unless she leaves him behind: he gains on a walker only 51px a second (his
+## 175.5 against `Tuning.WALK_SPEED`'s 124), so a long walk away can outlast his `Tuning.PURSUIT_TIME`
 ## chase; running still shakes him off, as it does any chase. In her sight he is the guard she can
 ## already see, already in the world, so nothing appears; wholly off the camera's view, at the
 ## roadblock before or anywhere else, he is never set on her where he stands, since a charger

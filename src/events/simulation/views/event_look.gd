@@ -398,8 +398,8 @@ func gait_is_stepping() -> bool:
 ## each half, so the two together split the turn into four equal beats: step, rest, opposite step,
 ## rest, each `PI / 2 / GAIT_RATE` (17.5px) of ground. The dog therefore changes picture exactly
 ## when the dog walker's own two frames swap, and a whole four-beat walk is 70px: a beat is 545ms
-## at the dog walker's 32px/s, close to the 450ms the pictures were reviewed at, and 132ms at the
-## loose dog's 132px/s, where the dog is running.
+## at the dog walker's 32px/s, close to the 450ms the pictures were reviewed at, and 107ms at the
+## loose dog's 164px/s, where the dog is running.
 func gait_is_second_half() -> bool:
 	return event.gait_phase() >= PI
 
