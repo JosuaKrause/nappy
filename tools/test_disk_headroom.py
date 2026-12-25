@@ -228,7 +228,7 @@ class ToolRefusalTests(HeadroomFixture):
         self.assertFalse(output.exists())
 
     def test_shot(self) -> None:
-        still = self.root / "still.png"
+        still = self.root / "still.webp"
         self.assert_refused(self.run_tool("tools/shot.sh", str(still), "1"), "tools/shot.sh")
         self.assertFalse(still.exists())
 

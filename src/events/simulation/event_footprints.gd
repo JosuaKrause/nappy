@@ -75,7 +75,11 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 static func parked_box_of(stance: BodyStance) -> Rect2:
 	var loop := stance.street_loop()
 	if loop != null:
-		return Rect2(-loop.middle(), EventPictures.native_size(loop.picture(0)))
+		var box := Rect2()
+		for part in loop.parts():
+			var canvas := Rect2(-part.middle(), EventPictures.native_size(part.pictures()[0]))
+			box = canvas if not box.has_area() else box.merge(canvas)
+		return box
 	var high := 0.0
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())

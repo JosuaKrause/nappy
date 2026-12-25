@@ -431,24 +431,18 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 				not spec.seals_off_the_main_road(), region)
 		if not _leaves_the_ways_in_open(map, sited, house_doors, trees, route, region):
 			var offered := _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct)
-			var instead_of_it := _quiet_ones(rows, offered)
-			instead_of_it.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
-			if sited.bodies().any(func(body: EventPlan) -> bool:
-					return map.fixtures().has_a_pit_under(body.body_ground().box())):
-				instead_of_it.append_array(offered)
-			for other in instead_of_it:
-				var emptied_by_it: Array[Vector2i] = []
-				if other.id == candidate.id or other.strength != Strength.HARD or not _has_a_site_clear_of_the_walk(rows, map, segment, other,
-						trees, not spec.seals_off_the_main_road(), route, region):
-					continue
-				var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it,
-						not spec.seals_off_the_main_road(), region)
-				if not instead.bodies().any(func(body: EventPlan) -> bool:
-						return _shuts_a_way_in(map, segment, body, house_doors, _mouths_onto(map, segment))):
-					sited = instead
-					emptied.append_array(emptied_by_it)
-					break
-		if candidate.strength == Strength.SOFT:
+			var in_turn := _quiet_ones(rows, offered)
+			in_turn.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
+			var has_room := not sited.bodies().any(func(body: EventPlan) -> bool:
+				return _has_no_room_for(map, body, trees, region))
+			if not has_room:
+				in_turn.append_array(offered)
+			sited = _in_its_place(rows, map, sited, has_room, in_turn, route, trees, emptied,
+					not spec.seals_off_the_main_road(), house_doors, region)
+			# Nothing of the day has room there: the street carries no seal, the same exception as above.
+			if sited == null:
+				continue
+		if sited.candidate.strength == Strength.SOFT:
 			if windows != null:
 				_hang_the_chutes(map, sited, windows, trees, route, region, [])
 			soft_pairs.append(sited)
@@ -1095,7 +1089,8 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## Where along `segment` this seal's bodies stand, as a tile coordinate on the street's own along
 ## axis — and, for a fallen tree, which pit that empties.
 ##
-## **A seal never stands in a tree**, nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
+## **A seal never stands on a line of tiles across the street that holds a tree** (a row of wrecks, deeper along the street than a
+## tile, can still reach the pit on the line beside it), nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
 ## doors of the `region`, which stand already, nor any vehicle of one across the power station's door. A seal is one of
 ## the day's bodies like any other (`docs/EVENTS.md`, "Where in the city, and why"), but it does not come through the scheduler's
 ## candidate ground: `plan_day` puts one on each off-tree street it seals whether or not the scheduler
@@ -1419,12 +1414,8 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlace
 ## to where it does**: to the place nearest where it was sited that has room for all of its ground (`_may_stand_moved()`: no
 ## tree, no fixture, clear of both crossing streets' sidewalks) and stands before no house's door and across no alley's mouth
 ## (`_shuts_a_way_in()`). False where the street has no such place: it is moved to the nearest one with room, if there is
-## one, and `plan_day()` asks for another hard picture that leaves them open: the quiet ones first, the narrowest before the
-## others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the one
-## loud picture that shuts a street, stands in its place no more often than the day draws one. Where none of those does it
-## stands before the door or the mouth, but never in a tree: where its street has no room for it at all, any other hard picture
-## that leaves them open takes its place, the loud one too. No other seal is asked: those that shut a street in one row are as short along it as
-## a door is wide, and a soft seal's bodies leave the road open.
+## one, and `plan_day()` asks for another picture (`_in_its_place()`). No other seal is asked: those that shut a street in one
+## row are as short along it as a door is wide, and a soft seal's bodies leave the road open.
 static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan]) -> bool:
 	var bodies := sited.bodies()
@@ -1450,6 +1441,44 @@ static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors
 			bodies[i] = with_room
 		all_open = all_open and is_open
 	return all_open
+
+## **What seals the street of `sited`, a picture that would shut a way in there** (`_leaves_the_ways_in_open()`): the first of
+## `in_turn` that shuts the whole street and leaves them all open. `plan_day()` hands the quiet ones first, the narrowest
+## before the others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the
+## one loud picture that shuts a street, stands there no more often than the day draws one. Where none does, `sited` stays before
+## the door or the mouth.
+##
+## **It never stays where it has no room** (`has_room` false: in a street tree, on a fixture or in a body of the region's wall,
+## `_has_no_room_for()`). `in_turn` then ends in every other picture the day offers the street, the loud one too, and what is
+## taken is, in this order, one that shuts the whole street and leaves the ways in open, one that shuts it before a door or a mouth,
+## and a pair on the two sidewalks. Null where none of them has a site either: the street is left without a seal, which only
+## adds ground she can reach (the **city** skill's one monotonic exception), decided before anything is placed. The pit of a
+## fallen tree that is taken goes into `emptied`.
+static func _in_its_place(rows: EventCatalogue, map: CityMap, sited: SitedSeal, has_room: bool, in_turn: Array[Candidate],
+		route: RouteSource, trees: Dictionary, emptied: Array[Vector2i], keeps_the_main_road_open: bool, house_doors: FrontPlaces,
+		region: Array[EventPlan]) -> SitedSeal:
+	var segment := sited.segment
+	var mouths := _mouths_onto(map, segment)
+	var before_a_way_in: SitedSeal = sited if has_room else null
+	var emptied_before_it: Array[Vector2i] = []
+	for strength: int in [Strength.HARD, Strength.SOFT]:
+		for other in in_turn:
+			if other.id == sited.candidate.id or other.strength != strength or not _has_a_site_clear_of_the_walk(rows, map,
+					segment, other, trees, keeps_the_main_road_open, route, region):
+				continue
+			var emptied_by_it: Array[Vector2i] = []
+			var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it, keeps_the_main_road_open, region)
+			if strength == Strength.SOFT or not instead.bodies().any(func(body: EventPlan) -> bool:
+					return _shuts_a_way_in(map, segment, body, house_doors, mouths)):
+				emptied.append_array(emptied_by_it)
+				return instead
+			if before_a_way_in == null:
+				before_a_way_in = instead
+				emptied_before_it = emptied_by_it
+		if before_a_way_in != null:
+			break
+	emptied.append_array(emptied_before_it)
+	return before_a_way_in
 
 ## How far `body` may be moved along `segment` in whole steps and keep its ground clear of both ends, no move first and
 ## then the nearest.

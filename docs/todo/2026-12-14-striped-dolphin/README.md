@@ -6,7 +6,7 @@ priority: later
 
 **Context.** The README's table of flags says `--zoom <factor>` scales the camera's zoom, "`0.5` shows twice as much each way". This capture came back framed as it is without the flag:
 
-`tools/shot.sh out.png 3 --seed 4242 --day 8 --tasks 8 --zoom 0.25 --invincible --no-save`
+`tools/shot.sh out.webp 3 --seed 4242 --day 8 --tasks 8 --zoom 0.25 --invincible --no-save`
 
 The flag is applied once, in `DevRig.setup_follow_camera()`, which multiplies the zoom of whichever camera is current at that moment. Whether another camera is current then, or something sets her camera's zoom afterwards, is not known: the cause was not looked for. Until it works, a picture of more than one street needs a walk or a map drawn from the run's data.
 

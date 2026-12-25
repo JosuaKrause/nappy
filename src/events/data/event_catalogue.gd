@@ -3091,14 +3091,14 @@ func _scaffolding() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A hard seal: the road torn open from house to house, water shooting out of the break and running off to one side, "the
-## one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures"). A loop of pictures of a model
-## (`StreetLoop`), solid on the torn road and on the water one cannot see through.
+## A hard seal: an old main sprung apart at a joint in the hole it washed out, a row of barricades from house to house on
+## either side of it, "the one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures"). Pictures
+## of a model whose water moves (`StreetLoop`), solid from the one row to the other.
 func _burst_water_main() -> EventDef:
 	var row := _draft("burst_water_main")
 	row.scripted_on(0, 1)
-	# The ground is torn open and not covered, so no patch of shade goes under it: what stands up out of it has the long
-	# shadow of its model.
+	# The ground is torn open and not covered, so nothing of it casts a shadow (PLAYTEST-66: "don't draw a shadow for water
+	# main breaks").
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
 	row.body(BodySpec.filling_a_street(&"burst_water_main", _lattice.across().width_px(), _lattice.up().width_px()) \
 			.walked_round().parked())

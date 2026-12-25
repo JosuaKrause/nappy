@@ -913,7 +913,7 @@ const VEHICLE_PAGES: Array[StringName] = [
 	BarrierKit.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_shadow",
+	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed

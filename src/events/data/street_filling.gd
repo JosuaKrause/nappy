@@ -127,7 +127,7 @@ static func _whole(foot: float) -> Array[Piece]:
 ## sign's, in the columns beside them and where it reaches in `among` them, so that the sign is in one piece whole.
 static func _a_row(columns: Vector2, columns_of_the_sign: Vector2, among: Array[Rect2]) -> Array[Piece]:
 	var pieces: Array[Piece] = []
-	for trestle in _one_under_the_other(columns, _UNDER_THE_TRESTLES, _MIDDLE_OF_THE_ROW):
+	for trestle in one_under_the_other(columns, _UNDER_THE_TRESTLES, _MIDDLE_OF_THE_ROW):
 		pieces.append(Piece.new(_without(trestle.parts(), among), trestle.foot()))
 	var of_the_sign: Array[Rect2] = [_part(columns_of_the_sign, _LINES_OF_THE_SIGN)]
 	of_the_sign.append_array(among)
@@ -142,8 +142,8 @@ static func _a_row(columns: Vector2, columns_of_the_sign: Vector2, among: Array[
 static func _beside_the_trench() -> Array[Piece]:
 	const MIDDLE := 124.0
 	const FAR_END := -119.0
-	var pieces := _one_under_the_other(Vector2(0.0, 16.0), [20.0, 47.0, 75.0, 106.0, 169.0, 199.0, 229.0], MIDDLE)
-	pieces.append_array(_one_under_the_other(Vector2(100.0, 193.0), [43.0, 115.0, 168.0], MIDDLE))
+	var pieces := one_under_the_other(Vector2(0.0, 16.0), [20.0, 47.0, 75.0, 106.0, 169.0, 199.0, 229.0], MIDDLE)
+	pieces.append_array(one_under_the_other(Vector2(100.0, 193.0), [43.0, 115.0, 168.0], MIDDLE))
 	pieces.append(Piece.new([_part(Vector2(110.0, 193.0), Vector2(168.0, 230.0))], 106.0))
 	pieces.append(Piece.new([_part(Vector2(23.0, 43.0), Vector2(121.0, 165.0))], 20.0))
 	pieces.append(Piece.new([_part(Vector2(16.0, 100.0), Vector2(0.0, 121.0)), _part(Vector2(16.0, 23.0), Vector2(121.0, 165.0)),
@@ -154,7 +154,10 @@ static func _beside_the_trench() -> Array[Piece]:
 
 ## Things that stand one nearer than the other in the same `columns` of a canvas, each with its feet on a line of `lines_under`: a piece
 ## reaches from the feet of the one behind it to its own. `middle` is the line of the canvas on the middle of the street.
-static func _one_under_the_other(columns: Vector2, lines_under: Array[float], middle: float) -> Array[Piece]:
+##
+## **The one way a row that goes away from the camera is cut**, the barriers of a closed street and the barricades beside a burst
+## water main (`StreetLoop`) alike, each by the feet of its own trestles.
+static func one_under_the_other(columns: Vector2, lines_under: Array[float], middle: float) -> Array[Piece]:
 	var pieces: Array[Piece] = []
 	var top := 0.0
 	for under in lines_under:
