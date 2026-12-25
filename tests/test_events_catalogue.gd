@@ -1182,19 +1182,18 @@ func _every_row_and_copy() -> Array[EventDef]:
 	return found
 
 ## **A row that is none of a thing to avoid raises no noise thought, and the rows a lesson is taught on declare what
-## the lesson needs**: the dog walker is crossed for, the market stall is crossed for, the man
-## shouting is crossed for, the food cart she squeezes past and the van that shuts her sidewalk raise none (no thought
+## the lesson needs**: the dog walker is crossed for, the man
+## shouting is crossed for, the food cart she squeezes past and the vans that shut her sidewalk raise none (no thought
 ## says that a thing is harmless), the crash seal is a thing to avoid and nothing more.
 func _test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	t.check(rows.by_id("dog_walker").thought().may_be_crossed_for(), "the dog walker may be crossed for")
-	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_crossed_for(),
-			"the market stall may be crossed for: it stands on the sidewalk she comes by (inbox #2578)")
 	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_crossed_for(),
 			"the man shouting may be crossed for: his own thought is to cross (inbox #2080 in dappled-otter)")
 	t.check(not rows.by_id(TutorialLessons.A_PINCH).thought().raises(), "the food cart raises no thought")
-	t.check(not rows.by_id(TutorialLessons.SHUTS_HER_SIDEWALK).thought().raises(),
-			"nor does the delivery van that shuts her sidewalk: cross the street speaks for it")
+	for van: String in [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]:
+		t.check(not rows.by_id(van).thought().raises(),
+				"nor does '%s', which shuts her sidewalk: cross the street speaks for it" % van)
 	var crash := rows.by_id("car_accident").thought()
 	t.check(crash.raises() and not crash.may_be_crossed_for() ,
 			"the crash seal is a thing to avoid and never crossed for")

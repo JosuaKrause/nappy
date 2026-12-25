@@ -7,9 +7,9 @@ extends RefCounted
 ## its walk's layout (`TutorialRoute.on()`) and answers a lesson's street only for a lesson its layout
 ## has, so a second walk of five streets never has day 1's lessons counted onto it.
 ##
-## **Day 1's layout** is the progression the player gave *(gentle-owl #1253)*: on its four lesson
-## streets (2) a noise she can pass wide is street 0's, (3) the dog walker's is street 1's, (4)
-## crossing with no cars is street 2's and (6) timing the yeller street 3's, the last before the
+## **Day 1's layout** is the progression the player gave *(gentle-owl #1253; what stands first, grassy-pelican
+## #2812)*: on its four lesson streets (2) a van that shuts her sidewalk is street 0's, (3) the dog walker's is
+## street 1's, (4) crossing with no cars is street 2's and (6) timing the yeller street 3's, the last before the
 ## park. (5), crossing with cars, is the junction at the far end of (4)'s street, not a street.
 ## **Each of the four stands on the sidewalk she comes onto its street by, and the route's line crosses
 ## there** (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps to her sidewalk meets every lesson on it,
@@ -23,20 +23,20 @@ extends RefCounted
 ## they take and the bend are the design's picks (design section 7; the record merry-lark-mossy-plover).
 
 ## The lessons along a route, numbered as the progression numbers them: (1) get to the park is the
-## walk itself, then (2) a noise source she can pass wide, (3) one with less room, (4) crossing the
-## road with no cars about, (5) crossing the road with cars, and (6) timing the yeller. Day 2's own
+## walk itself, then (2) a shut sidewalk, answered on the other one, (3) a noise source with little room, (4)
+## crossing the road with no cars about, (5) crossing the road with cars, and (6) timing the yeller. Day 2's own
 ## are (7) a pinch on her sidewalk she squeezes past and (8) crossing where the cars drive, at the
 ## start of a street whose arrival sidewalk a row shuts, as (4) does with no cars. Each stands on a
 ## lesson street of its own (`Layout.street_of()`) but day 1's (5), which is a junction: the far end
 ## of (4)'s street, where the line crosses a carriageway again.
-enum Lesson { NOISE_PASSED_WIDE = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_NO_CARS = 4,
+enum Lesson { A_SHUT_SIDEWALK = 2, NOISE_WITH_LESS_ROOM = 3, CROSSING_WITH_NO_CARS = 4,
 		CROSSING_WITH_CARS = 5, TIMING_THE_YELLER = 6, A_PINCH_ON_HER_SIDEWALK = 7,
 		CROSSING_IN_TRAFFIC = 8 }
 
 ## The lessons whose obstacle takes the sidewalk she comes onto the street by, so that the line crosses that
-## street where she comes onto it (`TutorialRoute`): a noise, the dog walker, the van, the man who shouts, and
+## street where she comes onto it (`TutorialRoute`): the two vans, the dog walker, the man who shouts, and
 ## day 2's repair crew. Day 2's pinch is squeezed past and moves nobody.
-const TAKES_THE_SIDEWALK_SHE_COMES_BY: Array[Lesson] = [Lesson.NOISE_PASSED_WIDE,
+const TAKES_THE_SIDEWALK_SHE_COMES_BY: Array[Lesson] = [Lesson.A_SHUT_SIDEWALK,
 		Lesson.NOISE_WITH_LESS_ROOM, Lesson.CROSSING_WITH_NO_CARS, Lesson.TIMING_THE_YELLER,
 		Lesson.CROSSING_IN_TRAFFIC]
 
@@ -58,14 +58,13 @@ const SHUTS_HER_SIDEWALK_IN_TRAFFIC := "repair_van"
 ## things light on day 1. move it to day 2")*.
 const THE_LOUD_CRASH := "car_accident_seal"
 
-## The row that teaches (2), a noise source she can pass wide, on the sidewalk she comes by: free on the
-## line, across the street, and a loud wall on its own sidewalk. A row whose cost reaches across the carriageway (the
-## leaf blower's, 165px) would take her line, which the day's rules refuse on a route
-## (`RouteLineRule`); the stall's reaches 58px. *Proposed, not asked for* (gentle-owl #1253, the
-## orchestrator's sketch).
-const NOISE_PASSED_WIDE := "market_stall"
-## The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about.
-const SHUTS_HER_SIDEWALK := "delivery_van"
+## The row that teaches (2) and the first thing she meets: it shuts the sidewalk she comes by from the houses to the
+## curb, so that it is plain at once that she has to cross *(grassy-pelican #2812: "A truck blocks the whole sidewalk so
+## it's very obvious that you need to cross")*. *Proposed, not asked for:* that the truck is the delivery van.
+const SHUTS_HER_FIRST_SIDEWALK := "delivery_van"
+## The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about. *Proposed, not asked
+## for:* another vehicle than (2)'s, so that she does not meet the same thing twice.
+const SHUTS_HER_SIDEWALK := "moving_van"
 ## The row whose beat she times for (6).
 const PACES_HER_SIDEWALK := "homeless_yeller"
 
@@ -164,10 +163,10 @@ static func layout_for(walk: DaySpec.TutorialWalk) -> Layout:
 		return _second_walks_layout()
 	if walk != DaySpec.TutorialWalk.FIRST:
 		return Layout.new()
-	var streets := {Lesson.NOISE_PASSED_WIDE: 0, Lesson.NOISE_WITH_LESS_ROOM: 1,
+	var streets := {Lesson.A_SHUT_SIDEWALK: 0, Lesson.NOISE_WITH_LESS_ROOM: 1,
 			Lesson.CROSSING_WITH_NO_CARS: 2, Lesson.TIMING_THE_YELLER: 3}
 	var slots: Array[Slot] = [
-		Slot.new(NOISE_PASSED_WIDE, 0, Sidewalk.FAR, From.MIDDLE),
+		Slot.new(SHUTS_HER_FIRST_SIDEWALK, 0, Sidewalk.FAR, From.MIDDLE),
 		Slot.new(SHUTS_HER_SIDEWALK, 2, Sidewalk.FAR, From.ARRIVAL_BOX),
 		Slot.new(PACES_HER_SIDEWALK, 3, Sidewalk.FAR, From.ARRIVAL_BOX),
 	]

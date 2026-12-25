@@ -3142,13 +3142,15 @@ func _works_fence() -> EventDef:
 	return row.build()
 
 ## A soft seal, both bodies the same row: a moving van with its ramp down on each sidewalk, its doors open. The ramp is
-## part of its ground (`VehicleFootprint`), so it is the longest thing that parks.
+## part of its ground (`VehicleFootprint`), so it is the longest thing that parks. Day 1's tutorial stands one alone
+## (`TutorialLessons.SHUTS_HER_SIDEWALK`), which is what its ground is for: no bag draws the row.
 func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
 	row.body(BodySpec.vehicle([&"moving_van"]).walked_round().parked()
 			.parked_along_its_street())
+	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
