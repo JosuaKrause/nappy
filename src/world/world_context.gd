@@ -110,6 +110,12 @@ var _overhangs: Overhangs
 func bang_outside() -> void:
 	pass
 
+## **The light this world lays over everything it draws**, multiplied over it: what shines by itself wears its
+## inverse to keep its own color (`BuildingRooms.own_light()`). White, no light of its own, but in the
+## building, which is lit part by part.
+func light_over_everything() -> Color:
+	return modulate
+
 ## What this world's ground does to her each frame she walks it, asked by the run flow
 ## (`main`) of the world she walks: the building's doors fade her through and its light follows the
 ## part she is in. Nothing in a world whose ground does nothing to her walk.

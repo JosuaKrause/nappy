@@ -33,6 +33,14 @@ var _scenery := SceneryDrawer.new()
 func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
+## Holds `group`'s page for a look whose pictures are on none the events' manager holds, until `let_go()`.
+func hold(group: StringName) -> void:
+	_atlas.acquire(group)
+
+## Gives back a page `hold()` took.
+func let_go(group: StringName) -> void:
+	_atlas.release(group)
+
 ## Stands `picture` on `canvas` with the middle of its bottom edge at `foot`, in `canvas`'s own
 ## space, at `size` (its own size for zero), mirrored left to right when `mirrored`, tinted by
 ## `colour` (`Sprites.draw_standing()`).

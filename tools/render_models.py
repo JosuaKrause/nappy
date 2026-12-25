@@ -226,6 +226,7 @@ FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
+ESCAPE_ROOMS = "curly-walrus-escape-hallways-and-stairwell-2026-12-24"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 # The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
@@ -1037,6 +1038,44 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("moving-rooms/*.png", "moving-rooms"),),
         ("moving-rooms/*.png",),
+    ),
+    Family(
+        "escape-rooms",
+        "the escape's two hallways and two stairwells, the fire on its stairs and what it lights",
+        (
+            # The rooms the fire lights were rendered with more rays of light than the others.
+            *(
+                Blender(
+                    _record(ESCAPE_ROOMS, "render.py"),
+                    (*_out("escape-rooms-rendered"), "--room", room, "--samples", samples),
+                    card=True,
+                )
+                for room, samples in (
+                    ("hallway", "24"),
+                    ("hallway-top", "24"),
+                    ("stairwell", "24"),
+                    ("hallway-burning", "32"),
+                    ("stairwell-burning", "32"),
+                )
+            ),
+            *(_burn(scene) for scene in ("big", "small", "smoke")),
+            Python(
+                _record(ESCAPE_ROOMS, "burning.py"),
+                ("--seen", "{work}/fire-seen", "--rooms", "{work}/escape-rooms-rendered", *_out("escape-rooms-fire")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+            Python(
+                _record(ESCAPE_ROOMS, "install.py"),
+                (
+                    *("--rooms", "{work}/escape-rooms-rendered"),
+                    *("--fire", "{work}/escape-rooms-fire"),
+                    *_out("escape-rooms"),
+                ),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (Take("escape-rooms/*.png", "escape-rooms"),),
+        ("escape-rooms/*.png",),
     ),
     Family(
         "front-fire",

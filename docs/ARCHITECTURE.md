@@ -999,6 +999,8 @@ src/
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
 	                      page's own baked regions
+	building_rooms.gd     the modelled hallways and stairwells, each one picture under her with what
+	                      hangs or stands toward the eye over her, their flash and the fire's light
 	interior_scene.gd     the WorldContext node that draws the building's map: paints it once,
 	                      every door's fade-teleport-fade transition, the service exit, and the
 	                      hallway windows that flash for a bang outside and for the far ones between
@@ -1861,7 +1863,7 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
-  bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
+  bottom: the ground, the building's walls and the city's bridge, the building's
   doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, what of
   the city's edge hangs over the street (the tunnel's front and dark, the bridge's towers), a figure warning and every
   mark over the street, the building's chandeliers, and the debug view. It is the only place a `z_index` is written

@@ -40,7 +40,9 @@ extends RefCounted
 ## whole atom** on every claim. The round-robin is what keeps the regions comparable in size
 ## rather than the first seed eating the map before the others start.
 ##
-## **The wall stands at a boundary crossing's mouth, one tile deep, never its midpoint.** A segment
+## **The wall stands at a boundary crossing's mouth, one tile deep, never its midpoint**, or up to
+## `SealPlanner.WALL_MOST_TILES_IN` tiles in from it where a light, a tree or a house's door is at the mouth
+## (`SealPlanner.place_hard_on()`). A segment
 ## has two mouths and the wall stands at one of them (`CityMap.wall_stands_at_a()`, decided at
 ## generation); an alley has two mouths and, when it is a crossing, both are walled. A midpoint
 ## band reaches roughly two tiles either way at the checkpoint row's own radius, wide enough to
@@ -518,9 +520,11 @@ static func _region_of_segment(map: CityMap, segment: StreetNetwork.Segment) -> 
 ## The region a segment's whole **ground** belongs to — the question the wall's mouth placement
 ## makes meaningful where `_region_of_segment` cannot answer at all. An interior segment's ground is
 ## simply its own region, the same answer either function gives. A boundary segment's wall stands
-## one tile deep at one mouth (`CityMap.wall_stands_at_a()`), so the rest of its length — right up
-## to that one-tile band — is walkable from the **far** end and unreachable from the near one; this
-## returns the far end's region. `-1` for an absent segment, same as `_region_of_segment`.
+## one tile deep at or near one mouth (`CityMap.wall_stands_at_a()`), so the ground behind the wall
+## is walkable from the **far** end and unreachable from the near one, and this returns the far end's
+## region. Where the wall stands in from its mouth (`SealPlanner.place_hard_on()`), the strip before
+## it is walked from the near end and belongs to the near region; no alley or archway opens onto that
+## strip, so the answer holds for every alley. `-1` for an absent segment, same as `_region_of_segment`.
 ##
 ## This is also what a through-alley's two mouths are compared against to decide whether it is a
 ## **crossing**: `plan_day` calls this on the real street at each end, and the alley is a crossing
@@ -585,8 +589,11 @@ static func home_region(map: CityMap) -> int:
 ## on the tree, never on which regions are calm-less. `tests/test_regions.gd` restates "the home
 ## region has a door, or every calm area the tree reaches is in the home region" as the
 ## unconditional sentence it always was rather than working around a rule that no longer exists.
+##
+## `house_doors` are the doors of the houses that stand, which a street's wall keeps clear of
+## (`SealPlanner.place_hard_on()`); null where no house is asked about.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
-		tree: RouteTree) -> RegionPlan:
+		tree: RouteTree, house_doors: FrontPlaces = null) -> RegionPlan:
 	var plan := RegionPlan.new()
 	if not spec.region_wall_stands() or not tree:
 		return plan
@@ -607,7 +614,9 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	for segment in plan.wall_segments():
 		var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
 		var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
-		plan.add_wall_plans(SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a))
+		var wall := SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a, house_doors)
+		plan.add_wall_plans(wall)
+		plan.take_down_lights(SealPlanner.lights_in_a_wall(map, segment, wall))
 	# The street doors' bodies, all stood by now: an alley's mouth body stands clear of them
 	# (`SealPlanner.alley_mouth_wall()`).
 	var street_doors := plan.door_plans().duplicate()
