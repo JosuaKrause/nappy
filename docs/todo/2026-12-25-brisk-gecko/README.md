@@ -22,6 +22,5 @@ How each of the three is done is the orchestrating session's pick, marked in the
 
 **The band `now`** is the orchestrating session's, open to the player's overturn: the note names none.
 
-**Items,** in this order.
-1. [the-rules-and-their-check.md](the-rules-and-their-check.md)
-2. [the-old-evidence-is-deleted.md](the-old-evidence-is-deleted.md)
+**Items.**
+- [the-old-evidence-is-deleted.md](the-old-evidence-is-deleted.md)

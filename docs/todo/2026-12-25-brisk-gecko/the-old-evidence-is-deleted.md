@@ -1,6 +1,6 @@
 # The old evidence that can be made again is deleted from main
 
-**What the player gets:** a checkout that is far smaller. It waits for [the rules and their check](the-rules-and-their-check.md).
+**What the player gets:** a checkout that is far smaller. New evidence is held to the format and size rules of **session-captures** (record brisk-gecko).
 
 **The player's words:** "so I would be for deleting old evidence especially if it can easily be regenerated if needed (by going to the commit at the time and doing it or even from main)." · "for now it's okay if the history isn't rewritten since subagents only check out shallow anyway." (inbox #2834 in bouncy-bunny).
 
