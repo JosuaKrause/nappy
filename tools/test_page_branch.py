@@ -258,6 +258,15 @@ class MainTests(unittest.TestCase):
                 f"https://raw.githubusercontent.com/someone/game/{commit}/docs/evidence/{FOLDER}/the%20door.webp", out
             )
 
+    def test_a_folder_with_no_readme_on_the_branch_is_said(self) -> None:
+        with page() as at:
+            code, _, err = self.run_main(self.base(at, at.file("a.webp", b"a")), at.work)
+            self.assertEqual(code, 0)
+            self.assertIn("no README", err)
+            code, _, err = self.run_main(self.base(at, at.file("README.md", b"r")), at.work)
+            self.assertEqual(code, 0)
+            self.assertNotIn("no README", err)
+
     def test_the_message_is_read_from_a_file(self) -> None:
         with page() as at:
             message = at.file("message", b"Evidence: the door\n\nCo-Authored-By: someone <a@b>\n")

@@ -119,7 +119,8 @@ bouncy-bunny).
 
 - **`tools/page-branch.py --role <role> --folder <folder> <files>`** puts files into
   `docs/evidence/<folder>/` there, as in `main`, without a checkout of the branch, and prints each
-  file's link by the new commit. Several builders may run it at once.
+  file's link by the new commit. Several builders may run it at once. The folder's README goes there
+  with its pictures, since the check holds the branch's folders as it holds `main`'s.
 - **The page links its pictures by that branch's commits.**
 - **A pull request that lands brings no picture made for the page alone.** What it keeps is the
   folder's README with the recipe and the commit, the model's scripts and inputs, and at most a few

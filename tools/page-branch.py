@@ -186,6 +186,13 @@ def link(root: Path, remote: str, commit: str, path: str) -> str:
     return f"https://raw.githubusercontent.com/{owner}/{repo}/{commit}/{urllib.parse.quote(path)}"
 
 
+def lacks_a_readme(root: Path, commit: str, folder: str) -> bool:
+    """Whether the folder, as `commit` holds it, has no README or manifest, which the evidence check fails."""
+    base = f"{check_evidence_folders.EVIDENCE}/{folder}/"
+    held = git(root, "ls-tree", "--name-only", commit, "--", base).splitlines()
+    return not any(check_evidence_folders.ACCEPTED.match(path.removeprefix(base)) for path in held)
+
+
 def size_notes(folder: str, files: Sequence[Path]) -> list[str]:
     """What the picture rules would say of these files in that folder: warned of here, failed by the check."""
     if not check_evidence_folders.picture_rules(folder):
@@ -258,6 +265,12 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT, wrap: Wrap | None 
             replace=args.replace,
         )
         links = [link(root, REMOTE, done.commit, path) for path in done.paths]
+        if lacks_a_readme(root, done.commit, args.folder):
+            print(
+                f"page-branch: {args.folder} has no README on the branch: put one there too, with the"
+                " recipe and the commit, or the check fails the page's pull request",
+                file=sys.stderr,
+            )
     except PageError as error:
         print(f"page-branch: {error}", file=sys.stderr)
         return 1
