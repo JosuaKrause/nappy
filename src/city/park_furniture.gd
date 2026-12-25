@@ -649,12 +649,17 @@ func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[St
 
 func _may_be_planted(tree: Planted) -> bool:
 	var lawn := _layout.lawn()
+	if not lawn.grow(-_TRUNK_INSET).has_point(tree.at()):
+		return false
+	var her_way := tree.foot().grow(ParkLayout.HER_WAY)
+	for thing in _solids:
+		if thing.foot().intersects(her_way):
+			return false
 	# A bush's foot reaches a px nearer the viewer than its picture.
 	var crown := tree.drawn().merge(tree.foot())
 	# A crown behind a lamp hides nothing of it.
 	if _lamps.any(func(lamp: Standing) -> bool: return lamp.at().y < tree.at().y and lamp.drawn().intersects(crown) \
 			or lamp.foot().grow(ROOM).intersects(tree.foot())):
 		return false
-	return lawn.grow(-_TRUNK_INSET).has_point(tree.at()) and lawn.grow(_OVER_THE_SIDEWALK).encloses(crown) \
-			and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) and not _is_drawn_over(crown) \
-			and _solids.all(func(other: Standing) -> bool: return not other.foot().grow(ParkLayout.HER_WAY).intersects(tree.foot()))
+	return lawn.grow(_OVER_THE_SIDEWALK).encloses(crown) and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) \
+			and not _is_drawn_over(crown)
