@@ -10,17 +10,12 @@ uniform float now;
 uniform sampler2D wall : filter_linear, repeat_enable;
 uniform sampler2D noise : filter_linear, repeat_enable;
 
-varying vec2 at;
-
-void vertex() {
-	at = VERTEX;
-}
-
 const int MOMENTS = 14;
 const float APART = 0.25;
 const float LIVES = 1.7;
 
 void fragment() {
+	vec2 at = FRAGCOORD.xy;
 	float x = at.x * 2.0;
 	float s = at.y * 2.0;
 	float rows = float(textureSize(wall, 0).y);

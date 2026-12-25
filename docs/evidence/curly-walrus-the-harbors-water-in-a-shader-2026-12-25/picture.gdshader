@@ -20,12 +20,6 @@ uniform vec3 sky : source_color;
 uniform vec3 pale : source_color;
 uniform vec3 white : source_color;
 
-varying vec2 at;
-
-void vertex() {
-	at = VERTEX;
-}
-
 // The bursts of a splash in the air at once, and the seconds between two.
 const int BURSTS = 14;
 const float APART = 0.1;
@@ -102,6 +96,7 @@ vec2 splash(float x, float up, float edge) {
 }
 
 void fragment() {
+	vec2 at = FRAGCOORD.xy;
 	float x = at.x;
 	float y = at.y - UP;
 	float edge = standing(surface(x, 0.0));

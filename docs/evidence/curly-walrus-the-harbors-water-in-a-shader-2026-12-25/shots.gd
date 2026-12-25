@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Not a suite: it draws rather than asserts. It runs from `tests/probes/`, where it is copied to and not kept. `LIVE` is this folder,
 ## `SHOTS` the folder the captures go to, `PICTURES` the one with the prerendered pictures. `ONLY` names one place, `CLIP` how many
-## pictures of 50 ms to take.
+## pictures of 50 ms to take, `BEFORE` how many the live water has run before the first (400).
 ##
 ##     LIVE=res://<this folder> SHOTS=<folder> PICTURES=<folder> CLIP=96 godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/shots.gd
@@ -168,7 +168,7 @@ func _take(t: TestRunner, place: String, water: Array[Texture2D], wall: Array[Te
 		lives.append(live)
 	print("SHOT %s: her at %s, %d surfaces of today's, foot of the wall %s, view %s" % [place, stand, old.size(), edge.y + 32.0,
 			t.get_viewport().get_canvas_transform().affine_inverse() * t.get_viewport().get_visible_rect()])
-	for n in 3 * 96 - 1:  # three rounds of the prerendered loop, so both show the same moment, and the stone is wet by then
+	for n in int(OS.get_environment("BEFORE")) if OS.has_environment("BEFORE") else 400:  # 20 s, in which the stone gets as wet as it stays
 		_step()
 		await t.get_tree().physics_frame
 	for n in maxi(1, int(OS.get_environment("CLIP"))):

@@ -7,14 +7,9 @@ render_mode blend_disabled;
 uniform float around;
 uniform float back_step;
 
-varying vec2 at;
-
-void vertex() {
-	at = VERTEX;
-}
-
 void fragment() {
-	float x = UV.x * around;
+	vec2 at = FRAGCOORD.xy;
+	float x = at.x * 4.0;
 	float back = floor(at.y) * back_step;
 	float high = 0.0;
 	float rise = 0.0;

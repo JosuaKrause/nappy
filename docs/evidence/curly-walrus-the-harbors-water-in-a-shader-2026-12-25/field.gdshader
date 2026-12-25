@@ -6,13 +6,8 @@ render_mode blend_disabled;
 
 uniform float around;
 
-varying vec2 at;
-
-void vertex() {
-	at = VERTEX;
-}
-
 void fragment() {
+	vec2 at = FRAGCOORD.xy;
 	float x = at.x * 2.0;
 	float s = floor(at.y) * 2.0;
 	float thrown_back = BACK * exp(-s / BACK_DIES);

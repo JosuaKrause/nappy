@@ -17,9 +17,9 @@ const COLORS := {"deep": "1b4058", "base": "245672", "mid": "3b7089", "sky": "7f
 var _here: String
 var _around: int
 var _waves: Array = []
-var _drawings: Array[ShaderMaterial] = []
+var _drawings: Dictionary[String, ShaderMaterial] = {}
 var _views: Dictionary[String, SubViewport] = {}
-var _drawn_at := -1.0
+var _phases := PackedFloat32Array()
 
 func _init(here: String) -> void:
 	name = "LiveWater"
@@ -28,14 +28,17 @@ func _init(here: String) -> void:
 	_around = int(made["around"])
 	_waves = made["waves"]
 	var noise := ImageTexture.create_from_image(Image.load_from_file(here + "/noise.png"))
+	# Drawn in this order where several are drawn in one frame, so each reads what the one before it has just drawn.
 	_add("wall", Vector2i(_around >> 2, BACKS))
 	_add("field", Vector2i(_around >> 1, (DEEP >> 1) + 8))
 	_add("foam", Vector2i(_around >> 1, 30))
+	_add("picture", Vector2i(_around, UP + DEEP))
 	_add("mark", Vector2i(_around, UP))
 	_add("stone", Vector2i(_around, UP))
-	_add("picture", Vector2i(_around, UP + DEEP))
-	_views["mark"].render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
-	for drawing in _drawings:
+	for kept: SubViewport in _views.values():
+		kept.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
+	look_at(0.0, _around)
+	for drawing: ShaderMaterial in _drawings.values():
 		drawing.set_shader_parameter("around", float(_around))
 		drawing.set_shader_parameter("back_step", BACK_STEP)
 		drawing.set_shader_parameter("noise", noise)
@@ -56,26 +59,49 @@ func _add(title: String, pixels: Vector2i) -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	var drawing := ShaderMaterial.new()
 	drawing.shader = load("%s/%s.gdshader" % [_here, title])
-	var canvas := ColorRect.new()
-	canvas.size = Vector2(pixels)
-	canvas.material = drawing
-	view.add_child(canvas)
+	# Two, for a stretch that runs over the picture's end; what neither covers is not drawn and keeps what it has.
+	for n in 2:
+		var canvas := ColorRect.new()
+		canvas.name = "Part%d" % n
+		canvas.size = Vector2(pixels)
+		canvas.material = drawing
+		view.add_child(canvas)
 	add_child(view)
 	_views[title] = view
-	_drawings.append(drawing)
+	_drawings[title] = drawing
 
-## Draws the water as it is `seconds` into its clock, once.
+## Draws only the water over the `wide` px of wall from the world's `from` on, which is what the screen shows and a little more.
+func look_at(from: float, wide: float) -> void:
+	for view: SubViewport in _views.values():
+		var share := float(view.size.x) / _around
+		for n in 2:
+			var part: ColorRect = view.get_node("Part%d" % n)
+			part.position.x = floorf((fposmod(from, _around) - n * _around) * share)
+			part.size.x = ceilf(wide * share) + 1.0
+			part.visible = n == 0 or part.position.x + part.size.x > 0.0
+
+## What is drawn together, in the order one needs the other.
+const PARTS: Array[Array] = [["wall", "field", "foam"], ["picture"], ["mark", "stone"]]
+
+## Draws the water as it is `seconds` into its clock, all of it in one frame.
 func draw_at(seconds: float) -> void:
-	var phases := PackedFloat32Array(_waves.map(
-			func(w: Dictionary) -> float: return fposmod(float(w["phase"]) + float(w["turn"]) * seconds, TAU)))
-	for drawing in _drawings:
-		drawing.set_shader_parameter("phase", phases)
+	for part in PARTS.size():
+		draw_part(part, seconds)
+
+## Draws one of the `PARTS` of the water as it is `seconds` into its clock. A caller that draws a part a frame, all three of them for one
+## moment, has the water move 20 times a second and no frame that carries all of it.
+func draw_part(part: int, seconds: float) -> void:
+	if part == 0:
+		_phases = PackedFloat32Array(_waves.map(
+				func(w: Dictionary) -> float: return fposmod(float(w["phase"]) + float(w["turn"]) * seconds, TAU)))
+	for title: String in PARTS[part]:
+		var drawing := _drawings[title]
+		if part == 0:
+			drawing.set_shader_parameter("phase", _phases)
 		drawing.set_shader_parameter("now", fposmod(seconds, 1280.0))
 		drawing.set_shader_parameter("elapsed", seconds)
-		drawing.set_shader_parameter("drawn_at", _drawn_at)
-	_drawn_at = seconds
-	for view: SubViewport in _views.values():
-		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		drawing.set_shader_parameter("drawn_at", seconds)
+		_views[title].render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func view(title: String) -> SubViewport:
 	return _views[title]
