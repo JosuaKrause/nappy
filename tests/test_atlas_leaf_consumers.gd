@@ -23,7 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_every_street_kit_region_is_baked_on_its_group(t)
 	_test_street_kit_consumers_share_one_reference_count(t)
 	_test_each_street_kit_consumer_holds_its_own_reference(t)
-	_test_city_edge_also_holds_ground(t)
+	_test_city_edge_also_holds_its_own_page(t)
 	_test_every_ui_region_is_baked_on_its_group(t)
 	_test_ui_consumers_share_one_reference_count(t)
 	_test_each_ui_consumer_holds_its_own_reference(t)
@@ -94,7 +94,6 @@ func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = [
 		ClosureMarker.FENCE_ACROSS,
 		ParkFenceMarker.RAIL_ALONG, ParkFenceMarker.JOINT, ParkFenceMarker.MOUNTED_SIGN,
-		CityEdge.TUNNEL, CityEdge.BRIDGE,
 	]
 	for runs_up: bool in [false, true]:
 		for filling: StreetFilling.Picture in [StreetFilling.barrier(runs_up, true), StreetFilling.barrier(runs_up, false),
@@ -112,8 +111,6 @@ func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 		for state: String in ["dark", "stop", "walk"]:
 			names.append(StringName(WalkLight.PICTURES % [way, state]))
 	_check_regions(t, names, &"street_kit", "the street kit")
-	t.check(AtlasTable.baked().group_of(CityEdge.MOUNTAIN) == &"ground",
-			"the city edge's mountain tile is on the ground page, not street_kit")
 
 ## `ClosureMarker`, `TrafficLight`, `CityEdge`, `ParkFenceMarker` and `CordonTape` each acquire
 ## `street_kit` independently, from different files, and the group still counts references rather
@@ -134,7 +131,7 @@ func _test_street_kit_consumers_share_one_reference_count(t: TestRunner) -> void
 	light.mount(atlas, null, Vector2i.ZERO, null)
 	t.add_child(light)
 	var edge := CityEdge.new()
-	edge.dress(atlas, CityEdge.Piece.TUNNEL, Lattices.up(), Lattices.across().block())
+	edge.dress(atlas, SceneryDrawer.new(), CityEdge.Piece.TUNNEL)
 	t.add_child(edge)
 	var park := ParkFenceMarker.new()
 	park.use_atlas(atlas)
@@ -171,7 +168,7 @@ func _test_each_street_kit_consumer_holds_its_own_reference(t: TestRunner) -> vo
 			return node,
 		"the city edge": func(atlas: AtlasLibrary) -> Node:
 			var node := CityEdge.new()
-			node.dress(atlas, CityEdge.Piece.TUNNEL, Lattices.up(), Lattices.across().block())
+			node.dress(atlas, SceneryDrawer.new(), CityEdge.Piece.TUNNEL)
 			return node,
 		"the park fence": func(atlas: AtlasLibrary) -> Node:
 			var node := ParkFenceMarker.new()
@@ -198,19 +195,19 @@ func _check_holds_its_own(t: TestRunner, make: Callable, group: StringName, labe
 			"%s gives its '%s' reference back when it leaves" % [label, group])
 	pages.stop()
 
-## The city edge is the one consumer with two groups — see `city_edge.gd`'s own doc for why it
-## acquires `ground` itself rather than relying on anything else to have done so.
-func _test_city_edge_also_holds_ground(t: TestRunner) -> void:
+## The city edge is the one consumer with two groups: its own page, and `street_kit` for the light its lanterns lay on the
+## ground.
+func _test_city_edge_also_holds_its_own_page(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
 	var edge := CityEdge.new()
-	edge.dress(atlas, CityEdge.Piece.TUNNEL, Lattices.up(), Lattices.across().block())
+	edge.dress(atlas, SceneryDrawer.new(), CityEdge.Piece.TUNNEL)
 	t.add_child(edge)
 	t.check(pages.held(&"street_kit"), "the city edge holds street_kit on its own")
-	t.check(pages.held(&"ground"), "and holds ground alongside it, for the mountain tile")
+	t.check(pages.held(CityEdge.GROUP), "and holds its own page alongside it")
 	edge.free()
 	t.check(pages.releases(&"street_kit") == 1, "freeing it drops street_kit")
-	t.check(pages.releases(&"ground") == 1, "and drops ground with it")
+	t.check(pages.releases(CityEdge.GROUP) == 1, "and drops its own page with it")
 	pages.stop()
 
 # ------------------------------------------------------------------------ ui ---

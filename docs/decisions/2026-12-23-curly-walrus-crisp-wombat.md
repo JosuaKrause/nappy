@@ -84,7 +84,7 @@ to her, and no seal, water main or crash stands on one; 23 mains and 22 crashes 
 - "New: the closed road, with your changes -- this can go in but look at the references on how things look like when you dig up the road a little bit" (inbox #2763 in spry-hedgehog). **Done after the photos** in
   `docs/reference/` (`street-dig-pipes-and-cables-01.jpg`, `street-dig-fenced-01.jpg`): the cut edge of the road, pipes, ducts, cables, timber, sand and gravel. The player has seen the closed road in the game since, see the next line.
 - 2026-12-25, of "the closed road in the running game", three pictures that asked whether it is plain that nobody gets through, whether it is shut on both sidewalks and whether the stroller stands
-  before the barrier and not in it: "lgtm" (inbox #2800). **Approved.**
+  before the barrier and not in it: "lgtm" (inbox #2800 in brisk-alpaca). **Approved.**
 - "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko). **Met:** both reach from house wall to house wall.
 - "why is it the small cars?" and "why do you keep adding small things?" (inbox #2752 in calm-gecko), "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in
   spry-marten). **Met:** the pictures are the running game's.
