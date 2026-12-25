@@ -75,6 +75,9 @@ turn-back thought, as before: the thought belongs to closures, walls and seals.
   no place and no direction, as cozy-swan's reasons ask. Walking the shown street backwards says them too.
 - "A way that goes on" is read as a street with a sidewalk that can be walked through, not as a route to the walk's own
   park, so the two cities above say the new line.
+- Off the shown way beside a car accident she says the old line, "This doesn't look right", though its gap can be
+  taken at a price (PLAYTEST-68). No accident stands on day 1, so on the tutorial days this is day 2's. The other
+  way is the new line there, with the turn-back thought kept for whoever presses against the cars.
 
 Rejected: a second sweep of the whole city from its parks with the shown way left out, as the game's measure of
 shut. It agrees with the street test on every open street, calls a sealed street she can leave by another arm open,
@@ -93,6 +96,7 @@ sentences on it.
 - "doesn't have to be a full hard seal -- street can be open -- just both sidewalks need to be blocked -- no valid route goes off of the tutorial route past the first block" (gentle-owl). Met: The road is not counted; a side street with both sidewalks sealed says the old line. `test_shut_streets`.
 - "block off all other roads with events that cause excitement overload — should still be possible to avoid them but it should be clear that that road cannot be taken — example of such events: road construction, fallen tree, car accident, etc." (PLAYTEST-01 12). Met: A car accident's street is shut to her thoughts by its noise: she is told to turn back there, and off the shown way she says it does not look right. `test_shut_streets`, `test_seals`, `test_held_streets`.
 - "a car crash right now has a full bounding box even though there are gaps in the sprite. the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63). Met: The crash's bodies and field are unchanged, and the field is what shuts the street, though its sidewalks are free. `test_shut_streets`, `test_seals`.
+- "Bodies sit, gap is a fair price" (PLAYTEST-68, of a crash's gap on either sidewalk, which costs a little over half the meter and not the day). Met: The price and the bodies are unchanged, and she can still take the gap; the thought says only that the street is not the way, and holds her nowhere.
 - "not so sure about "...the park must be on the left/right" how would she know this? wouldn't "this is blocked, let me try a different way"" (speckled-pelican). Met: Neither line names a direction or a place; the shut street's line keeps "a different way".
 - "the thought bubbles during the tutorial are confusing. if I go the wrong way it shows me the zebra crossing instead of the turn around." (mossy-hare). Met: Unchanged: the turn-around arrow, as in the evidence picture.
 - "the barrier / wrong way bubble should have a reversing arrow *in the direction* the player should return to." (jolly-llama). Met: Unchanged: in the evidence picture it points back toward the shown way.
