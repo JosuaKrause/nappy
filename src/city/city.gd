@@ -44,9 +44,10 @@ const _FLOORS := {
 ## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
 ## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
-## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
-## the lobby and the hallways over it, the top one hers and the neighbor's
-## (`Building.neighbor_window_floor()`).
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed,
+## and one for each floor of the escape's building from the street up: the lobby and the two hallways over it
+## (`tests/test_home_block.gd` counts them off the escape's own plan), the top one hers, where the escape
+## begins (PLAYTEST-131), and the neighbor's (`Building.neighbor_window_floor()`).
 const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 
@@ -196,6 +197,11 @@ var scenery: SceneryResidency
 var _tinted_route: RouteSource = null
 ## Rebuilt every day from the block purposes; freed and replaced wholesale.
 var _props: Array[Node2D] = []
+## Today's garbage, null until it is put out (`put_out_the_garbage()`), and the prop each sack and heap of it is drawn as.
+var _sacks: GarbageSacks = null
+var _garbage: Dictionary[GarbageSacks.Placed, Prop] = {}
+## Whether this city holds the garbage's page.
+var _holds_garbage := false
 ## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
 ## and taken down with yesterday's props (`_dress_blocks()`).
 var _park_people: Array[ParkFigure] = []
@@ -205,6 +211,8 @@ var _park_benches: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
+## The ground under today's barriers, roads dug up and cranes, which the garbage keeps off (`put_out_the_garbage()`).
+var _ground_shut_off: Array[Rect2] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
 ## What moves behind their windows, null in a city with no house.
@@ -423,6 +431,9 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	_atlas.acquire(ParkThing.PARK_ATLAS)
 	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
 	_atlas.acquire(CityKit.ATLAS_GROUP)
+	# And the garbage's where a recipe's stretch lists any: it may be of a day `main` holds no garbage for, and
+	# this is inside the boot's loading window, which the day's dressing is not.
+	_hold_the_garbage_page()
 	_paint_ground()
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
@@ -469,6 +480,8 @@ func _exit_tree() -> void:
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
 		_atlas.release(ParkThing.PARK_ATLAS)
+		if _holds_garbage:
+			_atlas.release(TrashKit.ATLAS_GROUP)
 
 ## Which act's cast the city is under. See Palette.act_tint.
 ##
@@ -762,8 +775,7 @@ func _spawn_the_edge_of_the_city() -> void:
 ## **The rail runs as far as anything can be seen from her**: past each end of the map by
 ## `Tuning.OUT_OF_SIGHT`, further than her camera looks from the corner of the promenade and
 ## further than the border band `camera_bounds()` frames, so no view finds the rail stopping short.
-## It is laid in two runs, one each side of the spine's corridor, where the bridge deck and its
-## parapets stand in the bulkhead row instead.
+## It is laid in two runs, one each side of the stone the bridge comes ashore on, and ends at it on either side.
 ##
 ## **A lantern stands opposite the axis of every street and the middle of every block**, half a
 ## lattice period apart, so the ones opposite a street end line up with the street; the spine's own
@@ -772,11 +784,12 @@ func _fit_out_the_bulkhead() -> void:
 	var edge := _map.world_size().y
 	var reach := ceilf(Tuning.OUT_OF_SIGHT)
 	var up := _map.lattice().up()
-	var runs: Array[Vector2] = [Vector2(-reach, up.start_px(_map.main_road_corridor())),
-		Vector2(up.end_px(_map.main_road_corridor()), _map.world_size().x + reach)]
+	var bridge := _spine_centre_x()
+	var runs: Array[Vector2] = [Vector2(-reach, bridge - CityEdge.BRIDGE_ENDS_HALF),
+		Vector2(bridge + CityEdge.BRIDGE_ENDS_HALF, _map.world_size().x + reach)]
 	for run in runs:
 		var rail := QuayRail.new()
-		rail.dress(_atlas, run.y - run.x)
+		rail.dress(_atlas, _scenery_drawer, run.y - run.x)
 		rail.position = Vector2(run.x, edge + QuayRail.FOOT_BELOW_EDGE)
 		add_entity(rail)
 		scenery.register(rail.residence())
@@ -789,10 +802,13 @@ func _fit_out_the_bulkhead() -> void:
 		if is_equal_approx(x, _spine_centre_x()):
 			continue
 		var lantern := QuayLantern.new()
-		lantern.dress(_atlas)
+		lantern.dress(_atlas, _scenery_drawer)
 		lantern.position = Vector2(x, edge + QuayLantern.ANCHOR_BELOW_EDGE)
 		add_entity(lantern)
+		_add_overhang(lantern.position, lantern.covered_area())
 		scenery.register(lantern.residence())
+		_street_lamps.glowing.connect(lantern.shine)
+		lantern.shine(_street_lamps.strength())
 
 ## The two ways the spine leaves: a tunnel under the mountain to the north, a bridge over the water
 ## to the south.
@@ -806,9 +822,10 @@ func _fit_out_the_bulkhead() -> void:
 ## lethal for the same reason every other carriageway is. See `CityEdge` — *the city goes on and
 ## this is how you would leave it*.
 func _spawn_spine_exits() -> void:
-	_spawn_exit(CityEdge.Piece.TUNNEL, tunnel_world_position())
-	_spawn_exit(CityEdge.Piece.TUNNEL_DARK, tunnel_world_position())
-	_spawn_exit(CityEdge.Piece.BRIDGE, bridge_world_position())
+	for piece: CityEdge.Piece in [CityEdge.Piece.TUNNEL, CityEdge.Piece.TUNNEL_INSIDE, CityEdge.Piece.TUNNEL_OVER]:
+		_spawn_exit(piece, tunnel_world_position())
+	for piece: CityEdge.Piece in [CityEdge.Piece.BRIDGE, CityEdge.Piece.BRIDGE_ENDS, CityEdge.Piece.BRIDGE_OVER]:
+		_spawn_exit(piece, bridge_world_position())
 
 ## The spine's own centre line, in world space — where both exits are anchored, and the one place
 ## that arithmetic lives now that the finale asks where the ways out are as well as drawing them.
@@ -823,20 +840,24 @@ func tunnel_world_position() -> Vector2:
 func bridge_world_position() -> Vector2:
 	return Vector2(_spine_centre_x(), _map.world_size().y)
 
-## The dark inside the tunnel goes in a layer of its own above the entities, so it lands on a car
-## as the car drives in; the portal's face is y-sorted with them; the bridge and the road are
-## ground and go under them. `CityEdge` says why the dark cannot be y-sorted too.
+## Tells the world what of its frame stands over the street (`Overhangs`): `area`, in the space of a node at `at`,
+## or nothing for an empty one, and `dark` the part of it where nothing can be seen, if any.
+func _add_overhang(at: Vector2, area: Rect2, dark: Rect2 = Rect2()) -> void:
+	if area.has_area():
+		overhangs().add(Rect2(at + area.position, area.size), Rect2(at + dark.position, dark.size))
+
+## Each piece says which layer it is in (`CityEdge.layer()`, which says why), and its lamps hear the city's switch.
 func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	var exit := CityEdge.new()
-	exit.dress(_atlas, piece, _map.lattice().up(), _map.outside_depth())
+	exit.dress(_atlas, _scenery_drawer, piece)
 	exit.position = at
-	if exit.overhangs():
-		add_entity(exit, DrawLayer.Layer.OVERHEAD)
-	elif exit.occludes():
-		add_entity(exit)
-	else:
-		add_entity(exit, DrawLayer.Layer.BUILDINGS)
+	add_entity(exit, exit.layer())
+	_add_overhang(at, exit.covered_area(), exit.full_dark())
 	scenery.register(exit.residence())
+	if exit.has_lanterns():
+		_street_lamps.glowing.connect(exit.shine)
+		exit.shine(_street_lamps.strength())
+	_street_lamps.powered.connect(exit.use_power)
 
 ## A signal head on every arm of every junction the spine passes through.
 ##
@@ -1378,6 +1399,7 @@ func _dress(state: CityState, day: int) -> void:
 	# scars.
 	_sync_home_door()
 	_paint_ground()
+	_hold_the_garbage_page()
 	_decals.set_placed(_recipe_litter(day))
 	_dress_blocks(state)
 
@@ -1405,9 +1427,9 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
-	_map.close_streets(closures)
-	for closure in closures:
-		_spawn_closure(closure)
+	var dug_up := _roads_dug_up(closures)
+	_map.close_streets(closures, dug_up)
+	_stand_what_shuts_the_streets(closures, dug_up)
 	if _map.has_stretch():
 		_run.posters().mark_pasted_through(day)
 	day_dressed.emit(day, spec)
@@ -1449,11 +1471,24 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
-	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace)
-	_streets.begin_day(tree, plan, closures, walk)
-	_map.close_streets(closures)
+	# Before anything shuts a street: where a house may burn today, and the streets its engine comes by, which the closures
+	# here and the seals and the day's rows after them leave open.
+	var fires := FireStreets.plan_day(_rows, _map, spec, tree, plan)
+	if not fires.is_empty():
+		_trace.note("plan", fires.summary_words())
+	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace, fires)
+	_streets.begin_day(tree, plan, closures, walk, fires)
+	var dug_up := _roads_dug_up(closures)
+	_map.close_streets(closures, dug_up)
+	_stand_what_shuts_the_streets(closures, dug_up)
+
+## Stands what is seen of the closed streets and of the roads dug up in them, with the bodies that stop her.
+func _stand_what_shuts_the_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp]) -> void:
+	_ground_shut_off.clear()
 	for closure in closures:
 		_spawn_closure(closure)
+	for road in dug_up:
+		_dig_up(road)
 
 ## The route's own curbstones, tinted — a trial of whether a faint hint on the ground can stay under
 ## the threshold of being noticed as one; see `docs/CITY.md`, "Guiding her to the calm". **One tint
@@ -1564,86 +1599,132 @@ func _spawn_closure(closure: RoadClosure) -> void:
 		post.stand_as(ClosureMarker.Piece.POST, closure.kind(), true)
 		post.position = feet
 		_add_closure_node(post, true)
-	for mouth in closure.mouth_centres(_map):
-		_spawn_barrier(closure, mouth)
-	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
-	# middle, so the tower sorts with its base among everything standing on the ground.
-	var across := closure.barrier_runs_across()
-	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
-	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+	var mouths := closure.mouth_centres(_map)
+	for n in mouths.size():
+		_spawn_barrier(closure, mouths[n], n == 0)
+	if closure.kind() == RoadClosure.Kind.CRANE:
+		_stand_the_crane(closure.cause_centre(_map))
+	elif ClosureMarker.cause_picture(closure.kind(), closure.barrier_runs_across()) != &"":
+		_stand_the_cause(closure)
 
-## Stands one `piece` of what closed the street on the street's middle.
-func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
+## Stands the crane on the middle of its street, `middle`, with what hangs from it (`CraneLoad`): the tank right behind the crane,
+## and what it shades of the street. It needs no body, since no way opens on its street between the barriers
+## (`RoadClosure.takes_a_crane()`).
+func _stand_the_crane(middle: Vector2) -> void:
+	var crane := StreetFilling.crane()
+	var begins_at := fposmod(middle.x + middle.y, CraneLoad.lasts())
+	var foot := crane.pieces()[-1].foot()
+	var tank := CraneLoadSprite.new(CraneLoad.tank(), foot, Color.WHITE, begins_at, _atlas, _scenery_drawer, _drawn_view)
+	tank.position = middle + Vector2(0.0, foot)
+	_add_closure_node(tank, true)
+	if not _atlas.draws_shadows_as_polygons():
+		var shade := CraneLoadSprite.new(CraneLoad.shadow(), 0.0, Palette.SHADOW, begins_at, _atlas, _scenery_drawer, _drawn_view)
+		shade.position = middle
+		_add_closure_node(shade, true)
+		DrawLayer.draw_on(shade, DrawLayer.Layer.SHADOWS)
+	_fill_the_street(crane, middle)
+	_ground_shut_off.append(crane.ground_at(middle))
+
+## Lays `shown` across a closed street, the middle of the street at `middle`: each of its pieces at its own foot
+## (`DrawLayer.add_slices()`), the furthest with the shadow of them all.
+func _fill_the_street(shown: StreetFilling.Picture, middle: Vector2) -> void:
+	var slices: Array[Node2D] = []
+	var feet := PackedVector2Array()
+	for piece in shown.pieces():
+		slices.append(StreetFillingSprite.new(shown, piece, slices.is_empty(), _atlas, _scenery_drawer))
+		feet.append(middle + Vector2(0.0, piece.foot()))
+	DrawLayer.add_slices(self, slices, feet)
+	for slice in slices:
+		_track_closure_node(slice)
+
+## The roads dug up in the streets `closures` closes for roadworks (`RoadDugUp`): each where it keeps clear of the doors of the
+## houses above it, whose fronts the pictures of a street running across meet.
+func _roads_dug_up(closures: Array[RoadClosure]) -> Array[RoadDugUp]:
+	var found: Array[RoadDugUp] = []
+	for closure in closures:
+		if closure.kind() != RoadClosure.Kind.ROADWORKS:
+			continue
+		var middle := closure.cause_centre(_map)
+		var wall := middle.y - closure.barrier_width() * 0.5
+		var doors: Array[float] = []
+		if not closure.barrier_runs_across():
+			for building in _buildings:
+				if absf(building.global_position.y - wall) < 2.0:
+					doors.append(building.to_global(building.way_in_local_point(building.to_local(middle).x)).x)
+		var dug_up := RoadDugUp.in_the_street(closure, _map, doors)
+		if dug_up != null:
+			found.append(dug_up)
+	return found
+
+## Digs a road up: its picture, and the body that stops her at it as its closed tiles stop everybody else.
+func _dig_up(road: RoadDugUp) -> void:
+	_fill_the_street(road.filling(), road.middle())
+	var ground := road.filling().ground()
+	_ground_shut_off.append(road.filling().ground_at(road.middle()))
+	var body := Footprint.new().add(GroundShape.rect(ground.size * 0.5), ground.get_center()).body()
+	body.position = road.middle()
+	_add_closure_node(body, false)
+
+## Lays what closed the street on the street's middle.
+func _stand_the_cause(closure: RoadClosure) -> void:
 	var marker := ClosureMarker.new()
 	marker.use_atlas(_atlas)
 	marker.draw_through(_scenery_drawer)
-	marker.stand_as(piece, closure.kind(), closure.barrier_runs_across())
+	marker.stand_as(ClosureMarker.Piece.CAUSE, closure.kind(), closure.barrier_runs_across())
 	marker.position = closure.cause_centre(_map)
 	_add_closure_node(marker, true)
 
-## A line of barrier panels across the mouth, with the sign on the middle one, and one static
-## body behind the whole line. The panels are the line's slices (`DrawLayer.add_slices()`), each
-## standing at its own feet, so a barrier running away from the camera y-sorts panel by panel
-## against the player; the collision is one box, because collision does not care what order things
-## are drawn in.
-##
-## **The line's width is the closure's own** (`barrier_width()`), a street's width for an ordinary
-## closure and one calm area's own edge for a `ParkClosure` — so a run longer or shorter than a
-## street's mouth still tiles panels edge to edge across its own real length rather than a fixed
-## one, with no overlap and no gap to overshoot a corner with. The panels run the barrier's own
-## footprint end to end (`_barrier_footprint()`, `DrawLayer.run_of()`), and a park's fence post to
-## post (`ParkClosure.rail_ends()`).
-func _spawn_barrier(closure: RoadClosure, at: Vector2) -> void:
-	var across := closure.barrier_runs_across()
-	var width := closure.barrier_width()
+## What stands across one end of a closed street or along one run of a shut park's edge, `at_a` the upper or left end of a street:
+## its picture, and one static body behind the whole line, which is what she and everybody else is stopped by.
+func _spawn_barrier(closure: RoadClosure, at: Vector2, at_a: bool) -> void:
 	var footprint := _barrier_footprint(closure)
-	var picture_width := width
-	var picture_at := at
-	var ends := DrawLayer.run_of(footprint, at)
 	if closure is ParkClosure:
-		var fence := closure as ParkClosure
-		# An open end's post is inset on its own ground. Rails end on that post, while
-		# the collision below continues to cover the entire entrance as planned.
-		var start_inset := 0.0 if fence.start_turns_a_corner() else ParkClosure.POST_HALF
-		var end_inset := 0.0 if fence.end_turns_a_corner() else ParkClosure.POST_HALF
-		picture_width -= start_inset + end_inset
-		picture_at += (Vector2.RIGHT if across else Vector2.DOWN) * (start_inset - end_inset) * 0.5
-		ends = fence.rail_ends()
-	var pitch := float(AtlasTable.baked().native_size(ClosureMarker.FENCE_ACROSS).x)
-	if closure is ParkClosure and not across:
-		pitch = 44.0
-	var panels := maxi(1, roundi(picture_width / pitch))
-	var span := picture_width / panels
+		_stand_the_fence(closure as ParkClosure, at)
+	else:
+		_fill_the_street(StreetFilling.barrier(closure.barrier_runs_across(), at_a), at)
+	var body := footprint.body()
+	body.position = at
+	_add_closure_node(body, false)
+	var size := _barrier_size(closure)
+	_ground_shut_off.append(Rect2(at - size * 0.5, size))
+
+## The panels of one run of a shut park's fence, with the sign on the middle one. The panels are the run's slices
+## (`DrawLayer.add_slices()`), each standing at its own feet, so a run going away from the camera y-sorts panel by panel against
+## her. They run post to post (`ParkClosure.rail_ends()`), edge to edge across the run's real length.
+func _stand_the_fence(fence: ParkClosure, at: Vector2) -> void:
+	var across := fence.barrier_runs_across()
+	# An open end's post is inset on its own ground. Rails end on that post, while
+	# the collision continues to cover the entire entrance as planned.
+	var start_inset := 0.0 if fence.start_turns_a_corner() else ParkClosure.POST_HALF
+	var end_inset := 0.0 if fence.end_turns_a_corner() else ParkClosure.POST_HALF
+	var width := fence.barrier_width() - start_inset - end_inset
+	var middle := at + (Vector2.RIGHT if across else Vector2.DOWN) * (start_inset - end_inset) * 0.5
+	var ends := fence.rail_ends()
+	var pitch := float(AtlasTable.baked().native_size(ClosureMarker.FENCE_ACROSS).x) if across else 44.0
+	var panels := maxi(1, roundi(width / pitch))
+	var span := width / panels
 	var sign_panel := panels / 2
-	if closure is ParkClosure and not across:
+	if not across:
 		# This is the nearest panel whose elevated rail can cross the sign. Draw the
 		# composite after that rail; later panels start at or below the sign's feet.
-		var sign_from_start := at.y - (picture_at.y - picture_width * 0.5)
+		var sign_from_start := at.y - (middle.y - width * 0.5)
 		sign_panel = mini(panels - 1,
 				ceili((sign_from_start + ParkFenceMarker.UPPER_RISE) / span) - 1)
 	var feet := DrawLayer.slice_feet(ends[0], ends[1], panels)
 	var slices: Array[Node2D] = []
 	for i in panels:
-		var panel := ParkFenceMarker.new() if closure is ParkClosure else ClosureMarker.new()
+		var panel := ParkFenceMarker.new()
 		panel.use_atlas(_atlas)
 		panel.draw_through(_scenery_drawer)
 		panel.stand_as(ClosureMarker.Piece.SIGN if i == sign_panel else ClosureMarker.Piece.FENCE,
-				closure.kind(), across)
-		panel.cover_slice(span, closure.end_on_rise())
-		if panel is ParkFenceMarker:
-			(panel as ParkFenceMarker).mount_rail(i < panels - 1,
-					-(closure as ParkClosure).outward().x * 4.0)
-			(panel as ParkFenceMarker).mount_sign(at - feet[i])
+				fence.kind(), across)
+		panel.cover_slice(span)
+		panel.mount_rail(i < panels - 1, -fence.outward().x * 4.0)
+		panel.mount_sign(at - feet[i])
 		slices.append(panel)
 	DrawLayer.add_slices(self, slices, feet)
 	for panel in slices:
 		_track_closure_node(panel)
-
-	var body := footprint.body()
-	body.position = at
-	_add_closure_node(body, false)
 
 ## **A closure's barrier line as a solid**: one box `barrier_width()` long and
 ## `Tuning.CLOSURE_BARRIER_DEPTH` deep, laid across the street or along the park's edge, its origin
@@ -1651,10 +1732,12 @@ func _spawn_barrier(closure: RoadClosure, at: Vector2) -> void:
 ## the line stands on a mouth the closure takes (`CityMap.close_streets()`), so every other mover is
 ## stopped by the same line.
 static func _barrier_footprint(closure: RoadClosure) -> Footprint:
+	return Footprint.of(GroundShape.rect(_barrier_size(closure) * 0.5))
+
+static func _barrier_size(closure: RoadClosure) -> Vector2:
 	var width := closure.barrier_width()
-	var size := Vector2(width, Tuning.CLOSURE_BARRIER_DEPTH) if closure.barrier_runs_across() \
+	return Vector2(width, Tuning.CLOSURE_BARRIER_DEPTH) if closure.barrier_runs_across() \
 			else Vector2(Tuning.CLOSURE_BARRIER_DEPTH, width)
-	return Footprint.of(GroundShape.rect(size * 0.5))
 
 func _add_closure_node(node: Node, y_sorted: bool) -> void:
 	if y_sorted:
@@ -1673,6 +1756,9 @@ func _dress_blocks(state: CityState) -> void:
 	for prop in _props:
 		prop.queue_free()
 	_props.clear()
+	# Yesterday's went with the props; today's is put out once the day is planned.
+	_garbage.clear()
+	_sacks = null
 	_take_down_the_park_people()
 	_park_benches.clear()
 	if _map.has_stretch():
@@ -1682,7 +1768,6 @@ func _dress_blocks(state: CityState) -> void:
 			var purpose := state.purpose_of(_map.plans_by_block(), block)
 			_dress_block(block, purpose)
 		_dress_precincts()
-		_place_garbage_sacks()
 	for building in _buildings:
 		var listed: Dictionary = _map.stretch_building_on(building.lot_rect())
 		building.show_condition(int(listed.condition) as Building.Condition if not listed.is_empty() \
@@ -1690,11 +1775,14 @@ func _dress_blocks(state: CityState) -> void:
 		building.show_day(_day)
 	_fronts.mark_the_burnt_frontage()
 
-## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree, bollard
-## and sack where the recipe puts it, in place of the rolls a day's blocks and streets would make. A playground on it has its
+## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree and bollard where the
+## recipe puts it, in place of the rolls a day's blocks and streets would make, and its sacks with the garbage
+## (`put_out_the_garbage()`). A playground on it has its
 ## pieces, since where they stand is told by its ground.
 func _dress_the_stretch() -> void:
 	for listed in _map.stretch_prop_list():
+		if int(listed.kind) in [Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			continue
 		var prop := Prop.new()
 		prop.dress(_atlas, int(listed.kind) as Prop.Kind, int(listed.variant), float(listed.scale))
 		prop.position = listed.at
@@ -1706,16 +1794,67 @@ func _dress_the_stretch() -> void:
 			for piece in _map.park_furniture(block).pieces():
 				_stand_in_the_park(piece)
 
-## Today's garbage sacks — `GarbageSacks.placed()` re-rolled from the day, unlike the trees above:
-## the city degrades over the run, so unlike a park's planting this is not the same every morning.
-## Each is a `Prop` with a `GroundShape` for its shadow and no body, exactly as decorative as a
-## bollard.
-func _place_garbage_sacks() -> void:
-	for entry in GarbageSacks.placed(_map, _day):
-		var sack := Prop.new()
-		sack.dress(_atlas, Prop.Kind.SACK_PILE if entry.pile else Prop.Kind.SACK)
-		sack.position = entry.position
-		_add_prop(sack)
+## **Today's garbage put out** (`GarbageSacks`): on the tiles the day rolls, or on a stretch where the recipe lists it,
+## clear of what `plans` stand there, of the street's fixtures, of the houses' ways in and of what shuts a street. Asked once the day's plan is
+## made, before the first frame of the day, as the parks' people are. Asked again it is put out anew.
+##
+## Overrides CityDressing.put_out_the_garbage.
+func put_out_the_garbage(plans: Array[EventPlan]) -> void:
+	for prop: Prop in _garbage.values():
+		_take_away(prop)
+	_garbage.clear()
+	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off))
+	for placed in _sacks.put_out(_garbage_sites()):
+		_add_garbage(placed)
+
+## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
+## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
+## her sight.
+##
+## Overrides CityDressing.make_way_for.
+func make_way_for(plan: EventPlan) -> void:
+	if _sacks == null:
+		return
+	var moved := _sacks.make_way_for(plan)
+	for placed: GarbageSacks.Placed in moved:
+		if _garbage.has(placed):
+			_take_away(_garbage[placed])
+			_garbage.erase(placed)
+		if moved[placed] != null:
+			_add_garbage(moved[placed])
+
+func _garbage_sites() -> Array[GarbageSacks.Site]:
+	if not _map.has_stretch():
+		return GarbageSacks.sites_on(_map, _day)
+	var sites: Array[GarbageSacks.Site] = []
+	for listed in _map.stretch_prop_list():
+		if int(listed.kind) in [Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			sites.append(GarbageSacks.site_at(_map, listed.at, int(listed.kind) == Prop.Kind.SACK_PILE))
+	return sites
+
+func _add_garbage(placed: GarbageSacks.Placed) -> void:
+	if not _recipe_contains(placed.at()):
+		return
+	var sack := Prop.new()
+	sack.dress_as_garbage(_atlas, placed)
+	_garbage[placed] = sack
+	_add_prop(sack)
+
+func _take_away(prop: Prop) -> void:
+	_props.erase(prop)
+	prop.queue_free()
+
+## The page of the garbage held on a day that has any and let go on one that has none, a recipe's stretch by what it lists.
+func _hold_the_garbage_page() -> void:
+	var has_any := TrashKit.is_out_on(_day) or not _map.stretch_litter_list().is_empty() \
+			or (_map.has_stretch() and not _garbage_sites().is_empty())
+	if has_any == _holds_garbage:
+		return
+	_holds_garbage = has_any
+	if has_any:
+		_atlas.acquire(TrashKit.ATLAS_GROUP)
+	else:
+		_atlas.release(TrashKit.ATLAS_GROUP)
 
 ## What a block's buildings look like now. A boarded-up street and a burnt-out one are the
 ## same footprints and very different places. The dawn dressing's and the fronts' own
@@ -2058,17 +2197,18 @@ func _composed_ground_tile_set() -> TileSet:
 ## - **East and west — a fence, then grass going into forest.** The city runs out into open
 ##   country rather than stopping at anything, which is why the fence is palings and not a wall:
 ##   it has to say *the city ends here* without saying *you are shut in*.
-## - **North — scree, then the mountainside.** The one side that is a wall, and it should read as
-##   one: the city backs onto rock.
+## - **North — a low wall, then the mountainside.** The one side that is a wall, and it should read as
+##   one: the city backs onto rock. One picture 640 px wide comes round along the edge, counted from the
+##   tunnel's middle (`GroundPaving.floor_from()`), so the front's own piece of mountain takes the place of one.
 ##
 ## **Two exceptions, and they are the whole reason the exits exist.** The spine leaves by a tunnel
 ## north and a bridge south, so at the spine's own width the carriageway carries on through the
-## border instead of being buried in it — see `_spawn_spine_exits`, and `CityEdge._swallow_the_road`
+## border instead of being buried in it — see `_spawn_spine_exits`, and `CityEdge.Piece.TUNNEL_OVER`
 ## for the road going into the dark. Take the exceptions away and `CityEdge`'s whole sentence — *the
 ## city goes on and this is how you would leave it* — is a tunnel mouth set into a cliff with no
 ## road reaching it. **The two exceptions are not the same depth.** The bridge carries the road as
-## far as any view asks (the deck is `CityEdge.BRIDGE_DECK_PX` long), because a deck is in the open; the tunnel carries it only as far as the
-## portal's opening (`CityEdge.TUNNEL_DEPTH_TILES`), because past the mouth the road is inside the
+## far as any view asks (the deck is drawn over it, past `CityEdge.BRIDGE_DECK_PX`), because a deck is in the open; the tunnel carries it only as far as the
+## portal's opening (`CityEdge.DARK_FROM_PX`), because past the mouth the road is inside the
 ## mountain and what is on top of it is rock.
 ##
 ## Nothing here is walkable and none of it has a `GameEnums.TileType`: this names the ground's
@@ -2091,7 +2231,7 @@ func _paint_outside_the_map(tile: Vector2i) -> int:
 ##
 ## So **a band runs the full width of the map**, and the east and west bands are what is left in
 ## between. A mountain that carries on past the last street is a mountain; a fence that stops where
-## the scree starts is a fence meeting a hillside, which is what a fence does. What this cannot do,
+## the mountain starts is a fence meeting a hillside, which is what a fence does. What this cannot do,
 ## and deliberately does not, is anything *at* the corner: no headland, no bay, no new terrain.
 ##
 ## The order below is the whole rule. North first, then south, then whatever is left.
@@ -2105,16 +2245,16 @@ func _border_source(x: int, y: int) -> int:
 		var on_to_the_bridge := south > 0
 		# The rows that lie under the portal's opening, whose depth is the picture's and not a count of the city's rows.
 		var into_the_tunnel := north > 0 and _map.grid().rows().start_of(y + 1) \
-				> -CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE
+				> -CityEdge.DARK_FROM_PX
 		if on_to_the_bridge or into_the_tunnel:
 			return GroundTiles.source_for(_map, Vector2i(x, clampi(y, 0, _map.size_in_tiles().y - 1)), _day)
 	if north > 0:
-		return GroundTiles.SCREE if north == 1 else GroundTiles.MOUNTAIN
+		return GroundTiles.MOUNTAIN_FOOT if _map.grid().rows().start_of(y) >= -GroundPaving.MOUNTAIN_HIGH_PX else GroundTiles.MOUNTAIN
 	if south > 0:
 		return GroundTiles.BULKHEAD if south == 1 else GroundTiles.WATER
 	var out := maxi(west, east)
 	if out == 1:
-		return GroundTiles.FENCE
+		return GroundTiles.FENCE if west > east else GroundTiles.FENCE_EAST
 	return GroundTiles.GRASS if out <= 3 else GroundTiles.FOREST
 
 ## Whether this column is the carriageway of the spine, which is the one thing that crosses the

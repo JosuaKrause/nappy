@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a parked vehicle headed with the lane beside it, a man facing the ground his leaves lie on, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a man facing along his street, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -19,24 +19,31 @@ var _walks_as: Callable
 ## `(candidate: EventPlan, already: Array[EventPlan]) -> float`: the candidate's room among the
 ## placed plans, `-INF` for none.
 var _room_among: Callable
+## The boxes of the pictures a placement asks about (`drawn_boxes()`).
+var _boxes: DrawnBoxes
 ## Whether a route passes today's bodies (`without_todays_bodies()`).
 var _passes_todays_bodies := false
 
 ## A builder over `map` that asks `walks_as` what stops a moving row and `room_among` the room a
-## candidate has among placed plans.
-func _init(map: CityMap, walks_as: Callable, room_among: Callable) -> void:
+## candidate has among placed plans, and that hands `boxes` to whoever judges what it builds.
+func _init(map: CityMap, walks_as: Callable, room_among: Callable, boxes: DrawnBoxes) -> void:
 	_map = map
 	_walks_as = walks_as
 	_room_among = room_among
+	_boxes = boxes
 
 ## **A builder like this one whose routes are not stopped by today's bodies** (`Mover.BODIES`
 ## cleared from what stops a row, its body's reach kept): a route laid on the map as the dawn left
 ## it. At dawn no body is on the map, so it builds what this one does; while she walks it keeps
 ## what was sited or is live from changing a unit's draw (`DawnDraw`).
 func without_todays_bodies() -> PlanBuilder:
-	var builder := PlanBuilder.new(_map, _walks_as, _room_among)
+	var builder := PlanBuilder.new(_map, _walks_as, _room_among, _boxes)
 	builder._passes_todays_bodies = true
 	return builder
+
+## The boxes of the pictures on the screen, for the day's rules (`InViewRule`).
+func drawn_boxes() -> DrawnBoxes:
+	return _boxes
 
 ## One candidate placement on a given tile, with its route built if it moves. `within`, where it
 ## has area, bounds a route along the street: it stops at the last tile inside it, as at a closure.
@@ -68,46 +75,46 @@ static func park_along(map: WorldMap, plan: EventPlan) -> void:
 ## **The heading of `row` standing at `at`**: where the row is a parked vehicle
 ## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
 ## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
-## there is no one curb. A row with something lying on the ground ahead of it (`LookSpec.with_ground_ahead()`)
-## is headed the way that has ground for it (`_way_with_ground_ahead()`). The one rule either heading is decided by, asked for a plan
-## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
+## there is no one curb. A person who stands facing along his street (`LookSpec.facing_along_its_street()`)
+## is headed that way too, and away from the road where there is no one curb (`_along_its_street()`).
+## The one rule either heading is decided by, asked for a plan (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
 ## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
 static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
-	if row.look().has_ground_ahead():
-		return _way_with_ground_ahead(map, row, at)
+	if row.body().fills_as() != &"" and SidewalkFilling.of(row.body().fills_as()).turns():
+		return _toward_the_nearer_junction(map, at, otherwise)
+	if row.look().faces_along_its_street():
+		return _along_its_street(map, at)
 	if not row.is_parked_along_its_street():
 		return otherwise
 	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
 	return way if way != Vector2.ZERO else otherwise
 
-## **The way along its street that has ground for what lies ahead of it** (`BodyStance.ground_ahead()`), so that it
-## never lies on the road, in a wall or round a tree: the way the traffic of the lane beside it goes, or the other. Where
-## there is no one curb, on a corner or in a park, the first of the four ways that has. The first way asked where none has.
-static func _way_with_ground_ahead(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
-	var beside := CrowdLanes.way_beside(map, map.world_to_tile(at))
-	var ways: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
-	if beside != Vector2.ZERO:
-		ways = [beside, -beside]
-	for way in ways:
-		if has_ground_ahead(map, BodyStance.of(map, row, at, way)):
-			return way
-	return ways[0]
+## The way along its street from `at` to the junction that is nearer, which is where the market stall's front looks; on open
+## ground the way to the nearer side of its block, and `otherwise` in a junction box.
+static func _toward_the_nearer_junction(map: WorldMap, at: Vector2, otherwise: Vector2) -> Vector2:
+	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	if offsets.x >= 0 and offsets.y >= 0:
+		return otherwise
+	var vertical := offsets.x >= 0
+	var crossing := map.lattice().cross_streets(vertical)
+	var along := at.y if vertical else at.x
+	var before := crossing.index_at_px(along)
+	var is_nearer_the_one_before := along - crossing.end_px(before) < crossing.start_px(before + 1) - along
+	if vertical:
+		return Vector2.UP if is_nearer_the_one_before else Vector2.DOWN
+	return Vector2.LEFT if is_nearer_the_one_before else Vector2.RIGHT
 
-## Whether what lies ahead of a body standing as `stance` has the ground it needs: every tile under it can be walked, is
-## no road and lies on a street as the body does, or off one as it does, and nothing of the city's own stands there, a
-## street's tree or a park's among it (`WorldMap.has_something_of_its_own_on()`).
-static func has_ground_ahead(map: WorldMap, stance: BodyStance) -> bool:
-	var ground := stance.ground_ahead()
-	var on_a_street := map.is_street(map.world_to_tile(stance.center()))
-	var first := map.world_to_tile(ground.position)
-	var last := map.world_to_tile(ground.end - Vector2.ONE)
-	for x in range(first.x, last.x + 1):
-		for y in range(first.y, last.y + 1):
-			var tile := Vector2i(x, y)
-			if not map.is_walkable(tile) or map.is_street(tile) != on_a_street \
-					or map.is_carriageway(tile) or map.is_crossing(tile):
-				return false
-	return not map.has_something_of_its_own_on(ground)
+## The way the traffic of the lane beside `at` goes. Where there is no one curb it is a way across the screen: on a
+## junction's corner the one that turns its back on the road running up, so to the left on the two western corners, and
+## to the right anywhere else.
+static func _along_its_street(map: WorldMap, at: Vector2) -> Vector2:
+	var tile := map.world_to_tile(at)
+	var beside := CrowdLanes.way_beside(map, tile)
+	if beside != Vector2.ZERO:
+		return beside
+	var into := map.corridor_offsets(tile)
+	var is_on_a_western_corner := into.x >= 0 and into.y >= 0 and into.x * 2 < map.lattice().streets(true).width()
+	return Vector2.LEFT if is_on_a_western_corner else Vector2.RIGHT
 
 ## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
 ## when nothing sited it, to the right. The one answer for an event placed by hand

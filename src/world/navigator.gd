@@ -300,17 +300,27 @@ func way_to(mover: Mover, sight: Mover) -> ChaseWay:
 # -------------------------------------------------------------------- chases ---
 
 ## How finely `reaches()` walks a chase, in px: an eighth of a tile, finer than a chase's own step
-## at 30 frames a second (130px/s, about 4.3px).
+## at 30 frames a second (175.5px/s, about 5.9px).
 const REACH_STEP := Tuning.TILE_SIZE / 8.0
+## The share of its step something keeps, at the least, to be making ground: a slide along a wall met nearly
+## square-on keeps only a sliver. Asked of a chase (`reaches()`, `EventPursuit`), of a departure
+## (`EventDeparture`) and by how a chaser is drawn.
+const MAKES_GROUND := 0.25
+## How long something makes no ground before it looks for another way, in seconds: a chase for a way round
+## (`EventPursuit`), a departure for a way out (`EventDeparture`).
+const LOOKS_ROUND_AFTER := 0.5
+
+## Whether `moved`, of a step `step_length` px long, is making ground: `MAKES_GROUND` of it at the least.
+static func makes_ground(moved: Vector2, step_length: float) -> bool:
+	return moved.length() >= step_length * MAKES_GROUND
 
 ## **Whether the chase `mover` takes from `from` reaches somebody standing at `to`** within `limit`
 ## px of ground: walked the way `EventPursuit` walks a pursuer at her, straight at her and sliding
 ## along walls (`step()`), stopped by what stops her, never stuck against a wall and never taking a
 ## step `avoid` refuses (`func(from: Vector2, to: Vector2) -> bool`, true for a step it may not
 ## take; empty for none — a siting's region wall and doors, `SpawnSiting`). **Stuck includes
-## creeping**: a slide along a wall met nearly square-on keeps only the sliver of the step that runs
-## along it, so a step that keeps under a quarter of its length is a mover standing at the wall, not
-## one coming round it.
+## creeping**: a step that makes no ground (`makes_ground()`) is a mover standing at the wall, not one
+## coming round it.
 ##
 ## **The straight chase is the one a start is sited for.** Every pursuer sent at her from a start
 ## chases straight. Ways round (`way_to()`) come later: a chaser something shut holds takes a short one
@@ -326,7 +336,7 @@ func reaches(from: Vector2, to: Vector2, mover: Mover, limit: float,
 		if toward.length() <= REACH_STEP:
 			return true
 		var moved := step(at, toward.normalized() * REACH_STEP, mover)
-		if moved.length() < REACH_STEP * 0.25 \
+		if not makes_ground(moved, REACH_STEP) \
 				or (avoid.is_valid() and bool(avoid.call(at, at + moved))):
 			return false
 		at += moved

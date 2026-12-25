@@ -348,7 +348,7 @@ func stride_length() -> float:
 func choose_lane(_roll: float) -> void:
 	var vertical := _pick_axis_by_weight()
 	var corridor := CrowdLanes.pick_corridor_in_range(_rng, _map, vertical,
-			_field.placement_corridors(vertical), true)
+			_field.corridor_range(vertical), true)
 	var street := _map.lattice().streets(vertical)
 	var lane: int = street.road_lanes()[_rng.randi_range(0, 1)]
 	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(street, lane),
@@ -389,7 +389,8 @@ func enter_at_an_end(_along_tile: int) -> bool:
 ##
 ## Overrides LaneStrategy.is_in_a_pocket.
 func is_in_a_pocket() -> bool:
-	if _pockets == null:
+	# No tile is worked out for a car that is nowhere near a pocket.
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return false
 	return _pockets.holds(_map.world_to_tile(_mover.position))
 
@@ -403,7 +404,7 @@ func is_in_a_pocket() -> bool:
 ## so a car whose step simply stopped advancing would still be drawn and predicted as travelling.
 ## Reading `velocity()` down to zero here is the same trick a door hold already relies on.
 func _pocket_factor() -> float:
-	if _pockets == null:
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return 1.0
 	return 0.0 if _pockets.holds(_map.world_to_tile(_mover.position)) else 1.0
 
@@ -553,7 +554,7 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	if not her.is_near(ahead):
 		_over_for_her = 0.0
 		return WayPastHer.new()
-	_keep_over_for(her.ground())
+	_keep_over_for(her.ground(), her.going())
 	var speed := _mover.speed()
 	var queues := not _lane.is_in_the_arc() and _lane.gap_ahead() < INF and _lane.leader_speed() < VehicleTouch.MOVES_FROM
 	if queues:
@@ -577,13 +578,13 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	return answer
 
 ## **It keeps over for `her` at the curb beside its way** (`LaneBerth.beside()`): in the lane it drives as far as it drives
-## straight on, and in the one it turns into, by where its arc ends, until the arc has begun.
-func _keep_over_for(her: HerGround) -> void:
+## straight on, and in the one it turns into, by where its arc ends, until the arc has begun. She is `going` as she does.
+func _keep_over_for(her: HerGround, going: Vector2) -> void:
 	var turn := _lane.turn()
 	var is_in_the_arc := _lane.is_in_the_arc()
 	var runs := 0.0 if is_in_the_arc else _straight_ahead() if turn == null else _lane.turn_run_up()
 	_over_for_her = LaneBerth.beside(her, _car, _lane.street().lane(_lane.lane_index()), _lane.is_vertical(), _lane.lane_centre(), _mover.position,
-			_mover.heading(), runs)
+			_mover.heading(), runs, going)
 	_berth.keep(_over_for_her)
 	if turn == null or is_in_the_arc or turn.is_about_face():
 		return
@@ -591,7 +592,7 @@ func _keep_over_for(her: HerGround) -> void:
 	var joins := _map.lattice().streets(up).lane(turn.exit_lane_index())
 	var line := CrowdLanes.lane_centre(_map.lattice().streets(up), turn.exit_corridor_index(), turn.exit_lane_index())
 	_end_the_turn_off_its_line(-joins.curb_side() * LaneBerth.beside(her, _car, joins, up, line, turn.lands_at(), turn.landing_heading(),
-			Tuning.CAR_ZEBRA_SIGHT))
+			Tuning.CAR_ZEBRA_SIGHT, going))
 
 ## Has the turn it has not begun end `off` px off its lane's line, where it has the run-up for that and sweeps nothing but
 ## road; as it was otherwise.
@@ -1134,6 +1135,8 @@ func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
 ## caller's next move depends on it: the lane the arc lands in empties by itself and the ground it
 ## sweeps does not. See `TurnRefusal`.
 func _commit_to_a_turn(turn: CarTurn) -> TurnRefusal:
+	if not turn.has_a_circle():
+		return TurnRefusal.TOO_TIGHT
 	var along := _lane.position_along()
 	var run_up := (turn.entry_point_along() - along) * _lane.direction()
 	# Further off than the car watches a junction from is further off than it can know the road is
@@ -1330,7 +1333,13 @@ func _has_room_to_land(turn: CarTurn) -> bool:
 	# body sweeps (`CarTurn.room_behind_landing()`).
 	var clear := _car.least_gap(turn.exits_vertically())
 	return _traffic.room_at(key, turn.landing(), clear) \
-			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear)
+			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear) \
+			and _is_clear_of_a_long_car(turn.lands_at(), turn.landing_heading())
+
+## Whether the lane at `at`, driven along `heading`, has room there beside the event's car that is as long as a queue
+## (`RoadShare`).
+func _is_clear_of_a_long_car(at: Vector2, heading: Vector2) -> bool:
+	return _map.road_share().is_clear_of_it(at, heading, _car.half_extents(heading), Tuning.CAR_STOP_LINE_SPARE)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.
@@ -1427,9 +1436,9 @@ func has_left_the_map(at: float, limit: float) -> bool:
 	return at < -north_room or at > limit + south_room
 
 ## How far past the map's north edge a car departing into the tunnel exists: the depth of the
-## dark opening (`CityEdge.TUNNEL_DEPTH_TILES`, opaque at its far end) plus half a car, so the
+## dark opening (`CityEdge.DARK_FROM_PX`, opaque at its far end) plus half a car, so the
 ## car's rear is inside the dark before the car stops existing.
-const TUNNEL_ROOM := float(CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE) + _LONG_ON_THE_SPINE * 0.5
+const TUNNEL_ROOM := CityEdge.DARK_FROM_PX + _LONG_ON_THE_SPINE * 0.5
 
 ## How far past the map's south edge a car on the spine exists: the length of the bridge deck
 ## (`CityEdge.BRIDGE_DECK_PX`) less a car, so it is never driving off the end of the deck.
@@ -1446,12 +1455,12 @@ const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Tuning.CAMERA_LOOK_AHEAD \
 const _LONG_ON_THE_SPINE := VehicleFootprint.CROWD_CAR_LONG * Tuning.PICTURES_UP_THE_SCREEN
 
 ## How far past the map's edge a car on the spine may be put coming in: onto the bridge deck to the
-## south, and to the north under the roof over the portal (`CityMap.outside_depth()` rows of
-## mountain drawn over the traffic) less half a car, so it exists only under the roof or in the
+## south, and to the north under the roof over the portal (as deep as the border band, `CityMap.outside_depth()`, and no
+## deeper than the mountain drawn over the traffic, `CityEdge.ROOF_PX`) less half a car, so it exists only under the roof or in the
 ## dark, never in the open. `TUNNEL_ROOM` is how shallow it may be put there: front and rear already
 ## inside the opaque dark.
 func _spine_room(south: bool) -> float:
-	return BRIDGE_RUN if south else _map.outside_depth() * float(Tuning.TILE_SIZE) \
+	return BRIDGE_RUN if south else minf(_map.outside_depth() * float(Tuning.TILE_SIZE), CityEdge.ROOF_PX) \
 			- _car.half_length(true)
 
 ## Pushes a spine car that has just rolled its entry past the map's edge out of anybody's sight:
@@ -1473,7 +1482,7 @@ func hide_the_spine_entry() -> void:
 ## `has_left_the_map()`: ordinary agents get one tile, northbound cars stop inside the dark.
 ##
 ## **A departure's tile of slack is never seen**: it happens at the edge of the field's own box,
-## hundreds of pixels from the camera, so the one frame it is a tile into the scree changes
+## hundreds of pixels from the camera, so the one frame it is a tile into the mountain changes
 ## nothing anybody is looking at. An entry is the one placement that can be the very first frame
 ## on screen, and the plain boundary is exactly where a player standing at the edge of the map is
 ## looking — so an ordinary walker or car may not land past it at all. A car arriving on the
@@ -1604,7 +1613,7 @@ func has_room_here() -> bool:
 	if not _traffic:
 		return true
 	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), _least_gap) \
-			and _can_leave_the_box_it_holds()
+			and _is_clear_of_a_long_car(_mover.global_position, _mover.heading()) and _can_leave_the_box_it_holds()
 
 ## Whether the car next ahead of where this one is put leaves it room past the box it holds
 ## (`LaneMover.box_held()`: it stands in it, or is too close to stop short of it). True where it holds none.

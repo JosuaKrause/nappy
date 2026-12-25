@@ -8,7 +8,9 @@ priority: later
 
 **Read as** (the assistant's reading, not the player's words): water main B goes into the game as it is, and it gets a second pass once there is footage of a real one from the player.
 
-**It waits on that footage.** Nothing of what changes is designed or guessed before it. B goes into the game by step 4 of the entry curly-walrus (everything in the game gets a model), which this pass comes after.
+**It waits on that footage.** Nothing of what changes is designed or guessed before it.
+
+**What it looks at.** The burst water main in the game is a pipe come apart at a joint in the hole it washed out, modelled after a design of theirs (inbox #2800 in brisk-alpaca; the record plaid-swan); it took B's place, and this pass looks at that model beside the footage.
 
 **The band `later`** is the orchestrating session's, open to the player's overturn.
 

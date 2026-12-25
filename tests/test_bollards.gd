@@ -45,10 +45,17 @@ func _prop(t: TestRunner, kind: Prop.Kind, at := Vector2.ZERO) -> Prop:
 ## A tree, a street tree, a sack and a pile stay bodiless and a post has a body. A quiet square's
 ## statue and fountain have one too, which `tests/test_monument_footing.gd` holds.
 func _test_trees_and_sacks_stay_bodiless(t: TestRunner) -> void:
-	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE, Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE]:
 		var prop := _prop(t, kind)
 		t.check(prop.body_shape() == null, "Prop.Kind %d stays bodiless" % kind)
 		prop.free()
+	for pile: bool in [false, true]:
+		var garbage := Prop.new()
+		garbage.dress_as_garbage(null, GarbageSacks.Placed.new(GarbageSacks.Site.new(Vector2i.ZERO, Vector2i.UP, pile, 0, false),
+				TrashKit.SACK_FULL, Vector2.ZERO))
+		t.add_child(garbage)
+		t.check(garbage.body_shape() == null, "garbage stays bodiless")
+		garbage.free()
 	var post := _prop(t, Prop.Kind.BOLLARD)
 	t.check(post.body_shape() != null, "a bollard has a body")
 	post.free()

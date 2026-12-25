@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_pram_has_its_own_trailing_body(t)
 	await _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t)
 	_test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t)
+	_test_what_hangs_over_her_goes_dark_with_her(t)
 	_test_polygon_shadows_leave_her_no_shadow_node(t)
 	await _test_her_family_comes_from_its_baked_pages(t)
 	await _test_the_view_centre_is_her_camera_or_a_bodys_position(t)
@@ -45,6 +46,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
 	await _test_a_step_the_game_leads_her_is_no_first_step(t)
+	await _test_she_sets_off_from_a_door_once_its_picture_is_there(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 	_test_she_is_drawn_over_what_her_pictures_put_anything_on(t)
@@ -123,8 +125,10 @@ func _test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t: TestRunne
 		t.check(rig.collision_mask == 5, "and a second release changes nothing")
 		rig.free()
 
-func _rig(t: TestRunner) -> Stroller:
+func _rig(t: TestRunner, carrying := false) -> Stroller:
 	var rig := Stroller.new()
+	if carrying:
+		rig.use_carrying_rig()
 	rig.use_atlas(_library)
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -150,11 +154,9 @@ func _through_the_atlas(path: String) -> Texture2D:
 ## share, and the marks ride on the UI's, which is loaded before any city exists — see
 ## `Stroller.MOTHER_ATLAS`'s own doc and `tests/test_atlas_loading.gd`.
 func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
-	var atlas: Texture2D = null
 	for carrying: bool in [false, true]:
-		var rig := _rig(t)
-		if carrying:
-			rig.use_carrying_rig()
+		var atlas: Texture2D = null
+		var rig := _rig(t, carrying)
 		for direction in range(8):
 			rig.reset_at(Vector2.ZERO, _look(direction))
 			for gait: float in [0.0, 1.0, 1.8]:
@@ -174,6 +176,7 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 						"and it is exactly the size of the picture it stands in for")
 		rig.free()
 	var rig := _rig(t)
+	var her_page := rig.pose(1.0).parent_texture().atlas
 	var pram_atlas: Texture2D = null
 	for direction in range(8):
 		rig.reset_at(Vector2.ZERO, _look(direction))
@@ -185,13 +188,13 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 			pram_atlas = (pram as AtlasTexture).atlas
 		t.check((pram as AtlasTexture).atlas == pram_atlas,
 				"and direction %d is on the same page every other pram view is on" % direction)
-		t.check((pram as AtlasTexture).atlas != atlas,
+		t.check((pram as AtlasTexture).atlas != her_page,
 				"which is the page the two parents share, not the one her body is on")
 	for mark: String in HeadIndicators.ALL:
 		var packed := _library.region(StringName(mark))
 		t.check(packed is AtlasTexture,
 				"the head indicator %s is drawn from the UI's page" % mark.get_file())
-		t.check(not (packed is AtlasTexture) or (packed as AtlasTexture).atlas != atlas,
+		t.check(not (packed is AtlasTexture) or (packed as AtlasTexture).atlas != her_page,
 				"which is its own texture, not the one her body is on")
 	rig.free()
 
@@ -244,7 +247,6 @@ func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 		var pose := rig.pose(1.0)
 		hers[pose.parent_texture()] = true
 		prams[pose.pram_texture()] = true
-		t.check(not pose.mirrored, "direction %d is no other direction mirrored" % direction)
 		var way := GroundShadow.WAYS[direction]
 		t.check(pose.parent_source == "illustrated/mother/walk_%s_0" % way
 				and pose.pram_source == "illustrated/stroller/%s" % way,
@@ -567,6 +569,28 @@ func _a_slant_a_hair_over_a_walk() -> Vector2:
 			return way
 	return Vector2.ZERO
 
+## In the dark of the tunnel what is drawn over her on the warning layer goes dark, her thought with her own marks, and
+## nothing else of hers does; a day begun again has it whole.
+func _test_what_hangs_over_her_goes_dark_with_her(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	t.add_child(rig)
+	var thought := ThoughtBubble.new()
+	rig.add_child(thought)
+	var lit := func() -> Array: return rig.get_children().filter(func(child: Node) -> bool:
+			return child is CanvasItem and (child as CanvasItem).self_modulate == Color.WHITE)
+	var whole: int = (lit.call() as Array).size()
+	rig.go_into_the_dark(0.5)
+	t.check(thought.self_modulate.is_equal_approx(Color(0.5, 0.5, 0.5, 0.5)) and rig.self_modulate == Color.WHITE,
+			"half way in her thought is half dark, and she is left to the dark that lies over her")
+	t.check((lit.call() as Array).size() == whole - 2, "with it her own marks alone (%d of %d stay)"
+			% [(lit.call() as Array).size(), whole])
+	rig.go_into_the_dark(1.0)
+	t.check(thought.self_modulate.a == 0.0, "and all the way in nothing of it is seen")
+	rig.reset_at(Vector2.ZERO)
+	t.check((lit.call() as Array).size() == whole, "put down for a day she has all of it again")
+	rig.free()
+
 ## Her shadow and the pram's are children drawn on the shadow layer, and the pram's goes when the
 ## pram does: she carries the baby in her arms instead.
 func _test_her_shadow_and_the_prams_are_drawn_on_the_shadow_layer(t: TestRunner) -> void:
@@ -786,7 +810,8 @@ func _test_her_view_leads_no_further_while_the_game_leads_her(t: TestRunner) -> 
 	rig.release()
 	rig.free()
 
-## **Steered at a wall she does not get on, and her view leads her no further for it.**
+## **Steered at a wall she does not get on, and her view leads her no further for it**; nor is she drawn off her place by
+## the steps she takes against it.
 func _test_her_view_leads_no_further_while_a_wall_stops_her(t: TestRunner) -> void:
 	# The scene's own rig, which has the body a wall stops.
 	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
@@ -808,6 +833,12 @@ func _test_her_view_leads_no_further_while_a_wall_stops_her(t: TestRunner) -> vo
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
 	_steer(Vector2.RIGHT)
 	await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+	var feet := {}
+	for _tick in 6:
+		await PhysicsTicks.pass_ticks(t, 1)
+		feet[rig.pose(rig.current_speed() / Tuning.WALK_SPEED).parent_foot.x] = true
+	t.check(rig.current_speed() > 0.9 * Tuning.WALK_SPEED and feet.keys() == [0.0],
+			"her legs go on and she is drawn where she stands (%s)" % [feet.keys()])
 	_steer(Vector2.ZERO)
 	t.check(rig.global_position.x < 2050.0 and rig.global_position.x > 2000.0, "the wall stops her (%v)" % rig.global_position)
 	t.check(camera.offset.distance_to(Stroller.lead_for(Vector2.RIGHT)) < 0.5,
@@ -884,6 +915,26 @@ func _test_a_step_the_game_leads_her_is_no_first_step(t: TestRunner) -> void:
 	rig.release()
 	await PhysicsTicks.pass_ticks(t, 2)
 	t.check(camera.offset == Vector2.ZERO, "given back, it still does (offset %s)" % camera.offset)
+	rig.free()
+
+## **Out of one of the escape's doors she stands until its picture is there, and the stick held through it takes
+## her on from then** (`Stroller.come_out_of_a_door()`): nothing moves her in the dark, and she need not press again.
+func _test_she_sets_off_from_a_door_once_its_picture_is_there(t: TestRunner) -> void:
+	const BLACK := 0.35
+	var rig := _rig(t)
+	var at := Vector2(2000.0, 2000.0)
+	var dark := PhysicsTicks.ticks_for(BLACK)
+	_steer(Vector2.RIGHT)
+	rig.come_out_of_a_door(at, Vector2.UP, BLACK)
+	await PhysicsTicks.pass_ticks(t, dark)
+	t.check(rig.global_position == at, "with the stick held she is where the door put her down while it is dark (%s)"
+			% rig.global_position)
+	await PhysicsTicks.pass_ticks(t, 3)
+	t.check(rig.global_position.x > at.x + 1.0, "and walks on the same press once it is not (%s)" % rig.global_position)
+	_steer(Vector2.ZERO)
+	rig.come_out_of_a_door(at, Vector2.UP, BLACK)
+	await PhysicsTicks.pass_ticks(t, dark + 3)
+	t.check(rig.global_position == at, "with nothing pressed she goes on standing (%s)" % rig.global_position)
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule

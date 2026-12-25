@@ -82,6 +82,7 @@ func run(t: TestRunner) -> void:
 	_test_every_walk_keeps_a_park_open_past_its_benches(t)
 	_test_every_walk_keeps_a_row_off_what_stands(t)
 	_test_no_vehicle_is_put_down_in_the_end_of_another(t)
+	_test_a_judge_handed_the_pictures_keeps_a_man_in_view(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
 ## along the east street's north sidewalk and goes up the north street's east sidewalk, and a leaf blower on
@@ -122,7 +123,7 @@ func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var at := Vector2i(41, 43)
 	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"), map.tile_to_world(at))
-	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1456.0, 1408.0))]
+	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1600.0, 1408.0))]
 	var other: Array[EventPlan] = []
 	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
 	var day := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null,
@@ -456,3 +457,17 @@ func _test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t: TestRunner) ->
 			"the refusal is counted under the rule's name")
 	t.check(rules.room(past, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
 			"one standing past its loud reach keeps its room")
+
+## **A judge handed the pictures' boxes asks them** (`InViewRule`), in both orders: a man is refused behind a standing
+## van and a van in front of a standing man, each counted under that rule, while the same two with the van up the
+## street are both allowed.
+func _test_a_judge_handed_the_pictures_keeps_a_man_in_view(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var rules := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null, true,
+			null, null, null, DrawnBoxesByRow.new())
+	var answers := DrawnBoxesByRow.answers_of(rules, map)
+	t.check(not answers["man_behind"], "a man is not put down behind a standing van")
+	t.check(not answers["van_in_front"], "a van is not put down in front of a standing man")
+	t.check(answers["man_in_front"], "a van up the street of him covers nothing")
+	t.check(rules.refusals().get("InViewRule", 0) == 2, "both are the in-view rule's refusals (%s)"
+			% [rules.refusals()])

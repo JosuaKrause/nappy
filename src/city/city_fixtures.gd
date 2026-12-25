@@ -128,6 +128,11 @@ func has_a_pit_under(ground: Rect2) -> bool:
 			return true
 	return false
 
+## **Whether `ground` lies over a street tree's pit or a fixture's foot**: what covers a closed street from house to house is asked.
+func stand_on(ground: Rect2, grid: TileGrid) -> bool:
+	var piece := StandingPiece.new(ground.get_center(), GroundShape.rect(ground.size * 0.5), Vector2.RIGHT, grid)
+	return has_a_pit_under(ground) or has_a_foot_under([piece] as Array[StandingPiece])
+
 ## **Whether what the day stands or parks may stand on `ground`**, the pieces it covers: it comes no nearer to a foot
 ## than `CLEAR_OF_A_FOOT`. **One that is a body** (`has_a_body`) also shares no cross-section of the sidewalk with a
 ## fixture's body, so nobody is left less than one of them leaves, and where it leaves the lane against the curb
@@ -183,15 +188,6 @@ func step_aside(place: Vector2, radius: float) -> Vector2:
 			furthest = far
 			aside = -toward * far
 	return aside
-
-## The fixtures with a foot whose picture's ground, the foot and what it hides, `ground` meets, in the order they were
-## laid. A street tree has no foot here.
-func standing_in(ground: Rect2) -> Array[Fixture]:
-	var found: Array[Fixture] = []
-	for index in _near.near(ground):
-		if _covers(_footed[index]).intersects(ground):
-			found.append(_footed[index])
-	return found
 
 ## The keys of the streets at least one fixture of `kind` stands on, as a set, a thing in a junction's
 ## box being on none of them (`Fixture.is_on_a_street()`): for the street trees,

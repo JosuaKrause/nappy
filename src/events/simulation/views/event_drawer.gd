@@ -8,7 +8,7 @@ extends RefCounted
 ## `paint_band()` lays the part of a wide scene that falls in one slice's band; `paint_faded()` lays a
 ## part of one that fades toward an edge (the smoke of a burning building); and `scenery()`
 ## builds the retained layers of a partly animated picture: the scenery that stands behind one slice
-## of a crash or a burst main, or a figure whose idle frame moves part of it. The events'
+## of a crash, or a figure whose idle frame moves part of it. The events'
 ## surroundings make one over their atlas (`EventSurroundings.drawer()`) and every instance the
 ## manager makes is handed it (`EventSpawner.create()`; a suite's recording drawer comes through
 ## `EventSurroundings.drawing_through()`); an instance nobody handed one (a suite's, a
@@ -33,6 +33,14 @@ var _scenery := SceneryDrawer.new()
 func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
+## Holds `group`'s page for a look whose pictures are on none the events' manager holds, until `let_go()`.
+func hold(group: StringName) -> void:
+	_atlas.acquire(group)
+
+## Gives back a page `hold()` took.
+func let_go(group: StringName) -> void:
+	_atlas.release(group)
+
 ## Stands `picture` on `canvas` with the middle of its bottom edge at `foot`, in `canvas`'s own
 ## space, at `size` (its own size for zero), mirrored left to right when `mirrored`, tinted by
 ## `colour` (`Sprites.draw_standing()`).
@@ -48,10 +56,17 @@ func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	canvas.draw_texture_rect(EventPictures.drawn(_atlas, picture), rect, false, colour)
 
+## What a canvas item has to wear to draw `picture`, for one whose page holds numbers in place of colors, and null for every
+## other (`AtlasLibrary.material_of()`).
+func material_of(picture: String) -> ShaderMaterial:
+	return _atlas.material_of(StringName(picture))
+
 ## Lays on `canvas` the part of `picture` that falls inside `band` when the whole picture fills
-## `whole`, both in `canvas`'s own space: one slice's share of a wide scene.
+## `whole`, both in `canvas`'s own space: one slice's share of a wide scene. A picture that holds numbers in place of colors
+## is laid by this alone, on a canvas that wears `material_of()` it.
 func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) -> void:
-	var texture := EventPictures.drawn(_atlas, picture)
+	var name := StringName(picture)
+	var texture := _atlas.region_by_number(name, canvas) if _atlas.is_by_number(name) else _atlas.region(name)
 	var texels := texture.get_size() / whole.size
 	canvas.draw_texture_rect_region(texture, band,
 			Rect2((band.position - whole.position) * texels, band.size * texels))
@@ -88,7 +103,7 @@ func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: Pac
 ## The retained layers of a partly animated `picture` (`EventScenery`): the part of every span of
 ## it inside `band` (no area for all of it) when the whole picture is `extent` standing on
 ## `anchor`, mirrored about `anchor` when `mirrored`, and `shadow`, the contact shadow, whole (`""`
-## for none). One slice of a crash or a burst main, or a figure on its feet. Not yet in the tree;
+## for none). One slice of a crash, or a figure on its feet. Not yet in the tree;
 ## the look puts it where it stands.
 func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
 		band: Rect2, mirrored := false) -> EventScenery:

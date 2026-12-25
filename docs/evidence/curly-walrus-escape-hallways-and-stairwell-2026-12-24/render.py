@@ -22,6 +22,8 @@ import kit  # noqa: E402
 import numpy as np  # noqa: E402
 from drawing import C, S, Scene, save, smaller  # noqa: E402
 from hallway import Hallway  # noqa: E402
+import lobby  # noqa: E402
+import stairwell as stairs  # noqa: E402
 from lobby import DEEP, LONG  # noqa: E402
 from stairwell import Stairwell  # noqa: E402
 
@@ -56,36 +58,39 @@ def in_strips(options, build, moods):
         save(np.concatenate(strips), folder / f"{name}-{mood}.png")
 
 
-def hallway(options, fallen, name):
+def hallway(options, fallen, name, burning=False):
     def build():
         scene = Scene()
-        room = Hallway(scene, fallen)
+        room = Hallway(scene, fallen, burning=burning)
         side = round(inside.THICK) + MARGIN
         foot = -30
         high = round((DEEP + inside.THICK) * S + inside.HIGH * C) + MARGIN - foot
         pictures = [(name, room.unseen | room.hanging, None)]
-        if not fallen:
+        if not fallen and not burning:
             pictures.append(("chandelier", room.unseen, room.hanging))
         return scene, (-side, foot, (round(LONG) + 2 * side, high)), room.lights(), pictures
 
-    in_strips(options, build, {"lamps-on": inside.LAMPS_ON, "power-out": inside.POWER_OUT, "flash": inside.FLASH})
+    moods = {"lamps-on": inside.LAMPS_ON, "power-out": inside.POWER_OUT, "flash": inside.FLASH}
+    in_strips(options, build, {"firelight": inside.FIRELIGHT, **moods} if burning else moods)
 
 
-def stairwell(options):
+def stairwell(options, name="stairwell", burning=False):
     def build():
         scene = Scene()
-        room = Stairwell(scene)
-        pictures = [("stairwell", room.unseen | room.rails, None), ("stairwell-rails", room.unseen, room.rails)]
+        room = Stairwell(scene, burning)
+        pictures = [(name, room.unseen | room.rails, None), (f"{name}-rails", room.unseen, room.rails)]
         return scene, room.canvas(), room.lights(), pictures
 
-    in_strips(options, build, {"lamps-on": inside.LAMPS_ON, "power-out": inside.EMERGENCY})
+    moods = {"lamps-on": inside.LAMPS_ON, "power-out": inside.EMERGENCY}
+    more = {"firelight": inside.FIRELIGHT, "walls": inside.Only((lobby.PLASTER, stairs.GREEN, stairs.GREEN_LINE))}
+    in_strips(options, build, {**more, **moods} if burning else moods)
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--room", choices=("hallway", "hallway-top", "stairwell"), help="render this one alone")
+    parser.add_argument("--room", choices=("hallway", "hallway-top", "hallway-burning", "stairwell", "stairwell-burning"), help="render this one alone")
     parser.add_argument("--samples", type=int, default=48, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card (CUDA)")
     options = parser.parse_args(argv)
@@ -98,6 +103,10 @@ def main():
         hallway(options, True, "hallway-top")
     if options.room in (None, "stairwell"):
         stairwell(options)
+    if options.room in (None, "stairwell-burning"):
+        stairwell(options, "stairwell-burning", burning=True)
+    if options.room in (None, "hallway-burning"):
+        hallway(options, False, "hallway-burning", burning=True)
 
 
 if __name__ == "__main__":

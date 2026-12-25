@@ -61,6 +61,7 @@ func run(t: TestRunner) -> void:
 	_test_the_turn_constants_hold_their_relationships(t)
 	_test_an_arc_is_a_circle_on_the_ground_from_lane_to_lane(t)
 	_test_a_half_turn_goes_from_lane_to_lane(t)
+	_test_a_half_turn_from_the_middle_of_the_road_is_none(t)
 	_test_a_turn_begun_late_is_tightened_to_the_streets_tightest(t)
 	# Each scenario stands in a city of its own, built over a run of its own, so none leans on what
 	# an earlier one left closed, held or driving.
@@ -247,6 +248,20 @@ func _check_it_drives(t: TestRunner, arc: CarTurn, starts: Vector2, ends: Vector
 		slipped = maxf(slipped, absf(step.length() / (length / PIECES) - arc.seen_pace_at(halfway)))
 	t.check(skewed < 0.01 and slipped < 0.01, "%s: it points the way it is seen to go, at the pace it is seen to (%.4f rad, %.4f)"
 			% [what, skewed, slipped])
+
+## A half turn in the street goes round the middle of its road, so a car standing on that very middle has no circle to take:
+## every place and heading of it would be no number. One a px off it has one.
+func _test_a_half_turn_from_the_middle_of_the_road_is_none(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	for vertical: bool in [true, false]:
+		var street := lattice.streets(vertical)
+		for off: float in [0.0, 1.0]:
+			var arc := CarTurn.about_face(lattice, vertical, 1.0, 1, CrowdLanes.road_lane(street, 1.0),
+					CarTurn.carriageway_centre(street, 1) + off, 300.0, CrowdLanes.road_lane(street, -1.0), Vector2i(-1, -1), TheCar.footprint())
+			t.check(arc.has_a_circle() == (off != 0.0), "a half turn %.0f px off the middle of a street running %s is%s one to drive"
+					% [off, "up" if vertical else "across", " not" if off == 0.0 else ""])
+			if arc.has_a_circle():
+				t.check(arc.heading_at(0.0).is_normalized() and arc.lands_at().is_finite(), "and its places and headings are numbers")
 
 ## **A car past where its turn should have started takes what is left as a tighter circle, down to the streets'
 ## own**: southbound, turning east along the lane there, a px of ground wider than the tightest and a px

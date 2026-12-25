@@ -720,28 +720,55 @@ func _walk_the_arrivals(t: TestRunner, where: String, begin: Vector2i) -> void:
 	rig.free_all()
 	day.free_all()
 
+## How long a frame is held up for the frame line, in milliseconds: past what the world is moved on by
+## in one frame, however many ticks that is.
+const LONG_FRAME_MSEC := 400
+## How long a pause lasts there, longer than the held frame.
+const PAUSE_MSEC := 900
+## How long every other frame is held up, so that a second of them is a handful.
+const SHORT_FRAME_MSEC := 60
+
 ## The observer on real frames, `--spikes` given, on the bare map rig: it hands its frame watch each
 ## frame's length and, for the spike line, her tile and the live events (none), so a `frame` line
-## reaches the run log once a second of frames has passed. The engine's time scale makes that
-## second a handful of frames, and is put back after.
+## reaches the run log once a second of frames has passed. **The length is the real one**: a frame held
+## up for 400 ms is the line's worst frame and the spike's at no less than that, though the world was
+## moved on by a moment; and a pause longer than that, begun before it, is no frame at all.
 func _test_the_observer_watches_its_frames_on_real_frames(t: TestRunner) -> void:
 	_fresh_log()
 	var rig := Rig.new(t, _log, CityMap.new(Lattices.game()), null, true)
+	rig.observer.process_mode = Node.PROCESS_MODE_PAUSABLE
 	rig.player.global_position = Vector2(100.0, 100.0)
 	_log.begin_run(0)
 	_log.begin_day(1, 1, 1, 1, Rig.LENGTH)
-	var scale := Engine.time_scale
-	Engine.time_scale = 50.0
-	var framed := false
-	for i in 400:
-		await rig.frame()
-		framed = not _lines_of("frame").is_empty()
-		if framed:
+	for _frame in 3:
+		await _a_frame_held_for(rig, SHORT_FRAME_MSEC)
+	t.get_tree().paused = true
+	await _a_frame_held_for(rig, PAUSE_MSEC)
+	await _a_frame_held_for(rig, SHORT_FRAME_MSEC)
+	t.get_tree().paused = false
+	for _frame in 3:
+		await _a_frame_held_for(rig, SHORT_FRAME_MSEC)
+	await _a_frame_held_for(rig, LONG_FRAME_MSEC)
+	for _frame in 30:
+		if not _lines_of("frame").is_empty():
 			break
-	Engine.time_scale = scale
-	t.check(framed, "the observer's frames write the frame line once a second of them has passed")
+		await _a_frame_held_for(rig, SHORT_FRAME_MSEC)
+	var framed := _lines_of("frame")
+	t.check(framed.size() == 1, "the observer's frames write the frame line once a second of them has passed")
+	if framed.size() == 1:
+		var worst := framed[0].get_slice("worst frame ", 1).to_float()
+		t.check(worst >= LONG_FRAME_MSEC and worst < PAUSE_MSEC,
+				"its worst frame is the held one at its real length, and the pause is none (%s)" % framed[0])
+	var spikes := _lines_of("spike")
+	t.check(spikes.size() == 1 and spikes[0].get_slice("spike ", 1).to_float() >= LONG_FRAME_MSEC,
+			"and so is the spike line's (%s)" % [spikes])
 	_log.end_run()
 	rig.free_all()
+
+## One real frame of `rig` that takes at least `msec` milliseconds.
+func _a_frame_held_for(rig: Rig, msec: int) -> void:
+	OS.delay_msec(msec)
+	await rig.frame()
 
 ## One scripted walk, stepped on the physics tick by a node of its own that runs before the observer in
 ## each: she heads east for `EAST_TICKS` (longer than `TelemetryObserver.TURN_COMMIT_TIME`), then
@@ -777,8 +804,9 @@ class WalkScript extends Node:
 const WALK_FASTER := 8
 ## How long each frame of a hitching run is held up, in milliseconds, one run for each: at
 ## `WALK_FASTER` times the engine's tick rate, several ticks run in each frame the engine then
-## catches up on. Three sizes, so that no line falls on a frame's last tick by luck in all of them.
+## catches up on, up to `HITCH_TICKS`, more than a frame of the game holds. Three sizes, so that no line falls on a frame's last tick by luck in all of them.
 const HITCH_MSECS: Array[int] = [15, 25, 45]
+const HITCH_TICKS := 8
 
 ## The `turn` lines the log holds after the scripted walk, whose frames are each held up by
 ## `hitch_msec` milliseconds: the same ticks, a frame to every few of them.
@@ -794,6 +822,8 @@ func _turn_lines_of_a_walk(t: TestRunner, hitch_msec: int) -> Array[String]:
 	var clock := Engine.time_scale
 	Engine.physics_ticks_per_second = rate * WALK_FASTER
 	Engine.time_scale = clock * WALK_FASTER
+	var steps := Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = HITCH_TICKS
 	var frames := 0
 	while not walk.is_over() and frames < 10000:
 		await t.get_tree().process_frame
@@ -802,6 +832,7 @@ func _turn_lines_of_a_walk(t: TestRunner, hitch_msec: int) -> Array[String]:
 			OS.delay_msec(hitch_msec)
 	Engine.physics_ticks_per_second = rate
 	Engine.time_scale = clock
+	Engine.max_physics_steps_per_frame = steps
 	walk.free()
 	var lines := _lines_after_the_run("turn")
 	rig.free_all()

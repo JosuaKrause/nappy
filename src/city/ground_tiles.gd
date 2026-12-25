@@ -31,10 +31,10 @@ const SIDEWALK_KERB_MAIN_E := 28
 const SIDEWALK_KERB_MAIN_W := 29
 const PRECINCT := 30
 
-## The land the city stops at. These five are the **only** sources no `GameEnums.TileType` maps
+## The land the city stops at. These are the **only** sources no `GameEnums.TileType` maps
 ## to, and that is deliberate: they are painted outside `map.size_in_tiles()` by
 ## `City._paint_outside_the_map` and nothing in the game can stand on them, so giving them tile
-## types would put five entries nobody can reach into every `match` that walks the enum — and
+## types would put entries nobody can reach into every `match` that walks the enum — and
 ## into `Tile.is_walkable`, which is the one place a mistake would be silent and expensive.
 ##
 ## See `City._paint_outside_the_map` for which side gets which.
@@ -42,12 +42,16 @@ const PRECINCT := 30
 ## No tile set source carries `WATER`: the ground draws a water cell on the south water's surfaces
 ## (`SceneryWater`), never in its regions.
 const WATER := 31
-## The sea wall, an opaque tile: its coping at the promenade's level and its face dropping a tile
-## to the water, which begins on the row south of it (`art/tiles/bulkhead.svg`).
+## The sea wall: its coping at the promenade's level and its face dropping a tile
+## to the water, which begins on the row south of it. Its picture comes round every 320 px.
 const BULKHEAD := 32
+## The fence round the city at the west, leaning out at its head, and the same turned over at the east.
 const FENCE := 33
+const FENCE_EAST := 37
+## The mountainside: its foot, with the low wall along the sidewalk, is one picture 384 px high; further up, where
+## only a view of the whole city reaches, what is above the wall on it repeats.
 const MOUNTAIN := 34
-const SCREE := 35
+const MOUNTAIN_FOOT := 35
 
 ## Two patterns at each of three damage levels, for the three tile types a day can crack, in the place of the *plain*
 ## road, sidewalk or alley alone: a curb, a crossing, the main road and the tiles at a road's line never crack. Which of its

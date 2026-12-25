@@ -515,8 +515,7 @@ class Walk:
 		_player.add_child(_baby)
 		_baby.set_physics_process(false)
 		_player.global_position = _city.map().doorstep_world_position()
-		var follow := CurlyPuffinSight.Rig.FollowCamera.new(camera, CurlyPuffinSight.Rig.AS_IN_PLAY,
-				CurlyPuffinSight.Rig._smoothing_speed())
+		var follow := CurlyPuffinSight.Rig.FollowCamera.new(camera, CurlyPuffinSight.Rig.AS_IN_PLAY)
 		CurlyPuffinSight.Rig._along(_player, _path, tick, follow, Tuning.WALK_SPEED)
 		_report()
 		_player.free()
@@ -618,7 +617,7 @@ class Walk:
 		if rec.row != "dog_walker":
 			return ""
 		for ev in _events.instances():
-			if ev.row_id() == TutorialLessons.NOISE_PASSED_WIDE and not ev.is_gone():
+			if ev.row_id() == "market_stall" and not ev.is_gone():
 				var to_it := ev.body_position() - her
 				return "%.0f px %s" % [to_it.length(), "ahead" if to_it.dot(heading) > 0.0 else "behind"]
 		return "no stall"

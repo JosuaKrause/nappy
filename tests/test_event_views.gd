@@ -47,25 +47,18 @@ const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, f
 ## Every family's own five-view table, name to dictionary, so the completeness and distinctness
 ## checks below run once over the whole set rather than once per family by hand.
 const FAMILY_DICTS := {
-	"person": EventPictures.PERSON_BY_VIEW,
 	"busker": EventPictures.BUSKER_BY_VIEW,
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
-	"cafe_sitter": EventPictures.CAFE_SITTER_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
 	"chatting_mother_walking": EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW,
 	"chatting_mother_talking": EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW,
 	"cat_crouched": EventPictures.CAT_CROUCHED_BY_VIEW,
 	"cat_running": EventPictures.CAT_RUNNING_BY_VIEW,
-	"dog": EventPictures.DOG_BY_VIEW,
-	"charging_dog": EventPictures.CHARGING_DOG_BY_VIEW,
-	"charging_dog_resting": EventPictures.CHARGING_DOG_RESTING_BY_VIEW,
-	"charging_dog_alert": EventPictures.CHARGING_DOG_ALERT_BY_VIEW,
 	"cyclist": EventPictures.CYCLIST_BY_VIEW,
 	"pelican_cyclist": EventPictures.PELICAN_BY_VIEW,
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
 	"pigeon_down": EventPictures.PIGEON_DOWN_BY_VIEW,
-	"fire_engine": EventPictures.FIRE_ENGINE_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
@@ -81,8 +74,6 @@ const FAMILY_DICTS := {
 const ANIMAL_SIDE_REUSE := {
 	"cat_crouched": EventPictures.CAT_CROUCHED,
 	"cat_running": EventPictures.CAT_RUNNING,
-	"dog": EventPictures.DOG,
-	"charging_dog": EventPictures.CHARGING_DOG,
 	"cyclist": EventPictures.CYCLIST,
 	"pigeon": EventPictures.PIGEON,
 	"pigeon_down": EventPictures.PIGEON_DOWN,
@@ -92,7 +83,6 @@ const ANIMAL_SIDE_REUSE := {
 ## The vehicle families' own `"side"` entry, same reuse rule as `ANIMAL_SIDE_REUSE` above —
 ## `facings.csv` marks every one of these "existing canonical source" too.
 const VEHICLE_SIDE_REUSE := {
-	"fire_engine": EventPictures.FIRE_ENGINE,
 	"unmarked_van": EventPictures.UNMARKED_VAN,
 	"army_truck": EventPictures.ARMY_TRUCK,
 }
@@ -100,9 +90,8 @@ const VEHICLE_SIDE_REUSE := {
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `fire_engine`, `unmarked_van` and `army_truck` are west-authored.
+## `unmarked_van` and `army_truck` are west-authored.
 const VEHICLE_SIDE_FACES_WEST := {
-	"fire_engine": true,
 	"unmarked_van": true,
 	"army_truck": true,
 }
@@ -110,12 +99,7 @@ const VEHICLE_SIDE_FACES_WEST := {
 func run(t: TestRunner) -> void:
 	_test_select_view_holds_and_mirrors(t)
 	_test_select_view_zero_heading_holds(t)
-	await _test_cafe_sitters_face_their_own_tables(t)
-	_test_roadwork_barrier_has_an_upright_vertical_source(t)
-	_test_roadblock_barrier_is_end_on_down_a_column(t)
 	await _test_roadblock_guard_stands_clear_of_the_band(t)
-	await _test_a_spread_covers_the_ground_its_body_closes(t)
-	await _test_a_spread_cap_matches_what_it_obstructs(t)
 	await _test_a_whole_scene_spans_its_obstruction(t)
 	_test_family_dictionaries_are_complete(t)
 	_test_people_views_are_five_distinct_pictures(t)
@@ -153,7 +137,6 @@ func run(t: TestRunner) -> void:
 	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
 	_test_a_thought_about_the_dog_walker_shows_the_dog_alone(t)
 	_test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t)
-	_test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t)
 	_test_every_other_look_is_thought_of_as_its_badge_shows_it(t)
 	_test_a_live_event_is_thought_of_as_its_rows_thought_picture(t)
 	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
@@ -200,151 +183,18 @@ func _test_select_view_zero_heading_holds(t: TestRunner) -> void:
 			"an exactly zero heading holds whatever sector was last drawn")
 	instance.free()
 
-## Café sitters use their alternating chair offset to face their own table. The fixed -7px
-## screen-depth lift `_draw_cafe()` stands a sitter by is not part of this bearing: horizontal
-## frontages use the two side facings, and vertical frontages use the two upright front/back
-## facings. A café drawn on either axis with a recording drawer handed in says which picture each
-## table's sitter was drawn in and whether it was mirrored, and where the sitter and the table
-## stand.
-func _test_cafe_sitters_face_their_own_tables(t: TestRunner) -> void:
-	var expected := {
-		false: [[Vector2.RIGHT, "side", false], [Vector2.LEFT, "side", true]],
-		true: [[Vector2.DOWN, "front", false], [Vector2.UP, "back", false]],
-	}
-	var sitters := {}
-	for picture: String in EventPictures.CAFE_SITTER_BY_VIEW.values():
-		sitters[picture] = true
-	for picture: String in EventPictures.CAFE_SITTER_BY_VIEW_B.values():
-		sitters[picture] = true
-	for spread_vertical: bool in [false, true]:
-		var instance: EventInstance = await DrawnEvent.stand(t,
-				Shipped.rows().by_id("cafe_tables"), spread_vertical)
-		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var axis := Vector2.DOWN if spread_vertical else Vector2.RIGHT
-		# Each table's slice holds its sitter's own layers (`EventScenery`) and, over them, its
-		# table on its front; the first two tables are a pair, the second the mirrored chair.
-		var sitter_in := {}
-		for entry in drawer.draws:
-			if entry.kind == &"scenery" and sitters.has(entry.picture) \
-					and is_instance_valid(entry.canvas):
-				sitter_in[(entry.canvas as Node).get_parent()] = entry
-		var tables: Array = []
-		for canvas in drawer.canvases():
-			for entry in drawer.shown_on(canvas):
-				if entry.picture == EventPictures.CAFE_TABLE and sitter_in.has(canvas.get_parent()):
-					tables.append([sitter_in[canvas.get_parent()], entry])
-		tables.sort_custom(func(a: Array, b: Array) -> bool:
-			return RecordingEventDrawer.foot_about(a[1], instance).dot(axis) \
-					< RecordingEventDrawer.foot_about(b[1], instance).dot(axis))
-		for alternate: bool in [false, true]:
-			var what := "%s café chair %s" % ["vertical" if spread_vertical else "horizontal",
-					"right" if alternate else "left"]
-			var expectation: Array = expected[spread_vertical][int(alternate)]
-			var pair: Array = tables[int(alternate)] if tables.size() > int(alternate) else [{}, {}]
-			var sitter: Dictionary = pair[0]
-			var table: Dictionary = pair[1]
-			if sitter.is_empty():
-				t.check(false, "%s: a sitter and a table were drawn at it" % what)
-				continue
-			# The chair is where the sitter stands before the lift up the screen.
-			var chair := RecordingEventDrawer.foot_about(sitter, instance) - Vector2(0.0, -7.0)
-			var toward := RecordingEventDrawer.foot_about(table, instance) - chair
-			t.check((expectation[0] as Vector2).dot(toward) > 0.0,
-					"%s points toward its table (the table %s from the chair)" % [what, toward])
-			var view: String = expectation[1]
-			var sitter_picture: String = sitter.picture
-			t.check(sitter_picture == EventPictures.CAFE_SITTER_BY_VIEW[view]
-					or sitter_picture == EventPictures.CAFE_SITTER_BY_VIEW_B[view],
-					"%s uses the %s view (drew %s)" % [what, view, sitter_picture.get_file()])
-			t.check(sitter.mirrored == expectation[2],
-					"%s mirrors only its west-facing side view" % what)
-		instance.free()
-
-## A roadworks panel stays upright when an east-west street lays the spread down local Y. The
-## directional source carries the red event-barrier palette in that projection; the closure's
-## amber panel is a different object and is not substituted here.
-func _test_roadwork_barrier_has_an_upright_vertical_source(t: TestRunner) -> void:
-	var horizontal := EventPictures.BARRIER_SEGMENT
-	var vertical := EventPictures.BARRIER_SEGMENT_VERTICAL
-	t.check(EventPictures.roadwork_segment_texture(false) == horizontal,
-			"north-south roadworks uses the broad panel source")
-	t.check(EventPictures.roadwork_segment_texture(true) == vertical,
-			"east-west roadworks uses the upright panel source")
-	# The sizes come from the baked region table (`AtlasTable.baked().native_size()`, which answers with
-	# nothing acquired and no texture loaded), since the panels are region names now rather than
-	# textures. A region's size is the source picture's own size, so this is the same projection
-	# question it always was.
-	var across := EventPictures.native_size(horizontal)
-	var upright := EventPictures.native_size(vertical)
-	t.check(across.x >= across.y - 1.0,
-			"the across panel is the broad projection")
-	t.check(upright.y > upright.x,
-			"the vertical panel is the upright projection")
-
-## A roadblock stacked down a north-south column draws its own end-on picture rather than the
-## broadside one repeated per segment *(2026-09-25: "the barrier is still the sideway view for
-## each segment in vertical")*. It is picked by the spread's axis the way the roadworks barrier's
-## is, and it is the roadblock's own picture, not the roadworks one's.
-func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
-	var broadside := EventPictures.ROADBLOCK_SEGMENT
-	var end_on := EventPictures.ROADBLOCK_SEGMENT_VERTICAL
-	t.check(EventPictures.roadblock_segment_texture(false) == broadside,
-			"a roadblock across a north-south street draws the broadside segment")
-	t.check(EventPictures.roadblock_segment_texture(true) == end_on,
-			"a roadblock stacked down an east-west street draws the end-on segment")
-	t.check(end_on != EventPictures.roadwork_segment_texture(true),
-			"and it is the roadblock's own end-on picture, not the roadworks barrier's")
-	var upright := EventPictures.native_size(end_on)
-	t.check(upright.y > upright.x,
-			"the end-on segment is the upright projection (%s)" % upright)
-
 ## The guards stand beside their barrier, never over it *(2026-09-25: "also the guards are on top
-## of the barrier?")*, one on each side (*"have one guard on each side?"*): on both street axes,
-## each one's whole standing picture is outside the whole of the barrier's drawn picture, on his
-## own side of it, facing out from it towards where she would come from. A roadblock drawn on
-## either axis with a recording drawer handed in gives both: the band's segments and end posts on
-## its slices, and the posted guards on its band.
+## of the barrier?")*, one on each side (*"have one guard on each side?"*): the police's and the army's, the open kind and
+## the one that closes its street, on both street axes, his feet clear of the row's own ground. That nothing of a row is
+## drawn over any of them is `tests/test_roadblock_men.gd`'s.
 func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("roadblock")
-	for vertical: bool in [false, true]:
-		var axis := "end-on" if vertical else "broadside"
-		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
-		var band := _drawn_band(instance)
-		t.check(band.size.x > 0.0 and band.size.y > 0.0,
-				"%s, the barrier has a picture to stand clear of (%s)" % [axis, band])
-		var guards: Array[Dictionary] = []
-		for entry in DrawnEvent.drawer_of(instance).shown():
-			if _guard_in(ModelledFigure.Pose.STANDING).has(entry.picture):
-				guards.append(entry)
-		for side: int in [-1, 1]:
-			var on_his_side: Array[Dictionary] = []
-			for entry in guards:
-				var foot := RecordingEventDrawer.foot_about(entry, instance)
-				if signf(foot.x if vertical else foot.y) == signf(side):
-					on_his_side.append(entry)
-			t.check(on_his_side.size() == 1,
-					"%s, side %d: one guard is drawn standing on that side of the band (%d)"
-					% [axis, side, on_his_side.size()])
-			if on_his_side.size() != 1:
-				continue
-			var feet := RecordingEventDrawer.foot_about(on_his_side[0], instance) - ModelledFigure.guard().foot()
-			var stands_as := EventPictures.GUARD_STANDS_POSTED_AS
-			var guard := Rect2(feet - Vector2(stands_as.x * 0.5, stands_as.y), stands_as)
-			t.check(not guard.intersects(band),
-					"%s, side %d: the guard, who fills %s, is clear of the barrier's picture %s"
-					% [axis, side, guard, band])
-			# Facing out from it: the view and the mirror a heading pointing away from the band
-			# picks for him.
-			var heading := EventFootprints.guard_post_heading(vertical, side)
-			var sector := EightDirection.nearest(heading)
-			var guard_picture: String = on_his_side[0].picture
-			var standing := ModelledFigure.Pose.STANDING
-			t.check(heading.dot(feet) > 0.0
-					and guard_picture == ModelledFigure.guard().picture(standing, sector, 0.0)
-					and on_his_side[0].mirrored == ModelledFigure.guard().is_mirrored(standing, sector),
-					"%s, side %d: facing out from it (%s, drawn %s%s)" % [axis, side, heading,
-						guard_picture.get_file(), " mirrored" if on_his_side[0].mirrored else ""])
-		instance.free()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BarrierKit.PAGE)
+	for id: String in ["roadblock", "closing_roadblock"]:
+		for day: int in [BarrierKit.ARMY_FROM_DAY - 1, BarrierKit.ARMY_FROM_DAY]:
+			for vertical: bool in [false, true]:
+				await _each_guard_stands_clear(t, atlas, id, day, vertical)
+	atlas.release(BarrierKit.PAGE)
 	# The one who gives chase is the one on her side, across the band; level with its line, south.
 	t.check(EventFootprints.guard_side_toward(false, Vector2(30.0, -200.0)) == -1
 			and EventFootprints.guard_side_toward(false, Vector2(-30.0, 200.0)) == 1
@@ -354,53 +204,48 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 	t.check(EventFootprints.guard_side_toward(false, Vector2(170.0, 0.0)) == 1,
 			"and level with the band's own line it is the camera-facing south")
 
-## **The barrier's picture covers the ground its body closes, on both axes, and no more.**
-## *(2026-09-25: "only the barrier doesn't actually reach the full width/height is that
-## intentional?")* Along the run, the repeated segments reach from one end of the body to the
-## other — the body's own reach along its spine, `obstructs_within()` — broadside across the picture
-## and end-on up it, where a segment standing on its middle would put the whole column half a
-## segment up the screen from its own ground. Asked of the roadblock and of the roadworks barrier,
-## the two rows that draw a capped band through `_draw_spread()`, each drawn with a recording
-## drawer handed in.
-func _test_a_spread_covers_the_ground_its_body_closes(t: TestRunner) -> void:
-	for id: String in ["roadblock", "construction"]:
-		var def := Shipped.rows().by_id(id)
-		for vertical: bool in [false, true]:
-			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
-			var picture := EventPictures.roadblock_segment_texture(vertical) if id == "roadblock" \
-					else EventPictures.roadwork_segment_texture(vertical)
-			var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
-			var span := Rect2()
-			var first := true
-			for entry in DrawnEvent.drawer_of(instance).shown():
-				if entry.picture != picture:
-					continue
-				var rect := RecordingEventDrawer.rect_about(entry, instance)
-				span = rect if first else span.merge(rect)
-				first = false
-			instance.free()
-			var from := span.position.y if vertical else span.position.x
-			var to := span.end.y if vertical else span.end.x
-			t.check(not first and is_equal_approx(from, -def.obstructs_within())
-					and is_equal_approx(to, def.obstructs_within()),
-					"%s: the segments run %.1f..%.1f along the run, the body's own %.0f..%.0f"
-					% [what, from, to, -def.obstructs_within(), def.obstructs_within()])
-
-## The union of every picture a drawn roadblock's band was drawn in, segments and end posts, about
-## the event's origin.
-static func _drawn_band(instance: EventInstance) -> Rect2:
-	var vertical := instance.runs_vertically()
-	var band_pictures := [EventPictures.roadblock_segment_texture(vertical),
-			EventPictures.ROADBLOCK_END]
-	var union := Rect2()
-	var first := true
+func _each_guard_stands_clear(t: TestRunner, atlas: AtlasLibrary, id: String, day: int, vertical: bool) -> void:
+	var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(id), vertical, null, null, DrawnEvent.AT,
+			Vector2.RIGHT, null, null, day)
+	var what := "%s on day %d, %s" % [id, day, "end-on" if vertical else "broadside"]
+	var row_pictures: Array[String] = []
+	for its in BarrierKit.drawn_as(EventDef.Look.ROADBLOCK):
+		row_pictures.append(its.picture())
+	var guards: Array[Dictionary] = []
+	var row: Array[Dictionary] = []
 	for entry in DrawnEvent.drawer_of(instance).shown():
-		if not band_pictures.has(entry.picture):
-			continue
-		var rect := RecordingEventDrawer.rect_about(entry, instance)
-		union = rect if first else union.merge(rect)
-		first = false
-	return union
+		if row_pictures.has(entry.picture):
+			row.append(entry)
+		elif entry.canvas is RoadblockLook.PostedGuard:
+			guards.append(entry)
+	t.check(guards.size() == 2 and not row.is_empty(), "%s: a guard on each side of the row (%d)" % [what, guards.size()])
+	for entry in guards:
+		var feet := (entry.canvas as Node2D).global_position
+		var off := feet - instance.body_position()
+		# Behind a row that lies across the screen its wire stands before his boots; beside one that lies down it, nothing does.
+		if vertical:
+			var under := 0
+			for part in row:
+				under += _opaque_over(atlas, part, part.canvas as Node2D, Rect2(feet - Vector2(7.0, 5.0), Vector2(14.0, 5.0)))
+			t.check(under == 0, "%s: and stands beside it, nothing of the row or its wire where his boots are (%d px)" % [what, under])
+		else:
+			t.check(absf(off.y) > Tuning.TILE_SIZE * 0.5 + 8.0, "%s: and stands beside its ground, not on it" % what)
+	instance.free()
+
+## How many opaque pixels of what `drawn` put on `slice` lie over `box`, in world space.
+static func _opaque_over(atlas: AtlasLibrary, drawn: Dictionary, slice: Node2D, box: Rect2) -> int:
+	var whole: Rect2 = drawn.rect
+	var shown := whole
+	if drawn.kind == &"band":
+		shown = whole.intersection(drawn.band as Rect2)
+	var over := Rect2(shown.position + slice.global_position, shown.size).intersection(box)
+	var image := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(drawn.picture as String))
+	var corner := whole.position + slice.global_position
+	var count := 0
+	for y in range(int(over.position.y - corner.y), int(over.end.y - corner.y)):
+		for x in range(int(over.position.x - corner.x), int(over.end.x - corner.x)):
+			count += 1 if image.get_pixel(x, y).a > 0.5 else 0
+	return count
 
 # ------------------------------------------------------------------- the tables ---
 
@@ -445,11 +290,6 @@ func _test_state_pairs_stay_visually_distinct(t: TestRunner) -> void:
 	var pairs := [
 		["cat_crouched", "cat_running"],
 		["chatting_mother_walking", "chatting_mother_talking"], ["pigeon", "pigeon_down"],
-		# Every charger's three stages, each distinct from its neighbours *(velvet-marten, #699:
-		# "neutral (with neutral visuals), warning (...needs to be visually distinct), and then the
-		# actual charging")*.
-		["charging_dog_resting", "charging_dog_alert"], ["charging_dog_alert", "charging_dog"],
-		["charging_dog_resting", "charging_dog"],
 	]
 	for pair: Array in pairs:
 		var a: Dictionary = FAMILY_DICTS[pair[0]]
@@ -569,14 +409,19 @@ func _is_drawn_from(pictures: Array[String], by_view: Dictionary, also_by_view :
 	return not pictures.is_empty() and pictures.all(func(picture: String) -> bool:
 			return by_view.values().has(picture) or also_by_view.values().has(picture))
 
+## The dog that waits for her sits, stands up and warns once it notices her, and then runs.
 func _test_the_waiting_dog_rests_stands_alert_and_gallops(t: TestRunner) -> void:
+	var sits := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.SITTING)
+	var rises := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RISING)
+	var warns := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.ALERT)
+	warns.merge(_dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.ALERT_BARKING))
 	var def := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1)
 	var instance_where := WhereSheIs.nowhere()
 	var instance := _drawn_at_the_origin(t, def, instance_where)
 	_hold(instance, instance_where, Vector2(def.notice_within() + 60.0, 0.0), 1.0)
 	var pictures := await _stood_pictures(t, instance)
-	t.check(instance.is_waiting() and _is_drawn_from(pictures, EventPictures.CHARGING_DOG_RESTING_BY_VIEW),
-			"waiting for her, the dog sits, with no stride frame")
+	t.check(instance.is_waiting() and _is_drawn_from(pictures, sits),
+			"waiting for her, the dog sits")
 	# Inside its radius, where she stands through its warning.
 	var standoff := PursuitSpec.standoff(def.chase_speed(), def.standoff_reach())
 	var her := Vector2((def.notice_within() + standoff) * 0.5, 0.0)
@@ -593,31 +438,30 @@ func _test_the_waiting_dog_rests_stands_alert_and_gallops(t: TestRunner) -> void
 		# Drawn at the start, the middle and the end of its warning.
 		if i == 0 or i * 2 == warning_steps or i == warning_steps - 1:
 			alert = alert and _is_drawn_from(await _stood_pictures(t, instance),
-					EventPictures.CHARGING_DOG_ALERT_BY_VIEW)
-	t.check(alert, "its alert, a still picture, through its warning")
+					rises if i == 0 else warns)
+	t.check(alert, "standing up, and then its warning")
 	t.check(still, "and it does not move toward her while it warns")
 	# Back out of its radius it sits again, and warns again when she comes back.
 	_hold(instance, instance_where, Vector2(def.notice_within() + 10.0, 0.0), STEP)
 	pictures = await _stood_pictures(t, instance)
-	t.check(instance.is_waiting() and _is_drawn_from(pictures, EventPictures.CHARGING_DOG_RESTING_BY_VIEW),
+	t.check(instance.is_waiting() and _is_drawn_from(pictures, sits),
 			"out of its radius again, it sits")
 	_hold(instance, instance_where, her, STEP)
-	t.check(_is_drawn_from(await _stood_pictures(t, instance), EventPictures.CHARGING_DOG_ALERT_BY_VIEW),
-			"and back inside, it warns again")
+	t.check(_is_drawn_from(await _stood_pictures(t, instance), rises), "and back inside, it stands up again")
 	_hold(instance, instance_where, her, def.pursuit().warns_for() + 0.2)
-	# Galloping it draws both stride frames, one after the other, and only those.
-	var first_frame := false
-	var second_frame := false
+	# Galloping it draws one picture of its run after another, and only those, until it is at her.
+	var run := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RUNNING)
+	var shown := {}
 	var gallop := not instance.is_telegraphing()
-	for i in 40:
+	for i in 16:
+		if instance.global_position.distance_to(her) <= def.lethal_reach():
+			break
 		pictures = await _stood_pictures(t, instance)
-		gallop = gallop and _is_drawn_from(pictures, EventPictures.CHARGING_DOG_BY_VIEW,
-				EventPictures.CHARGING_DOG_BY_VIEW_B)
-		first_frame = first_frame or _is_drawn_from(pictures, EventPictures.CHARGING_DOG_BY_VIEW)
-		second_frame = second_frame or _is_drawn_from(pictures, EventPictures.CHARGING_DOG_BY_VIEW_B)
+		gallop = gallop and _is_drawn_from(pictures, run)
+		shown.merge({pictures[0]: true})
 		_hold(instance, instance_where, her, 3.0 * STEP)
-	t.check(gallop and first_frame and second_frame,
-			"once its warning has run with her still inside it gallops, both frames")
+	t.check(gallop and shown.size() > 8,
+			"once its warning has run with her still inside it gallops (%d pictures)" % shown.size())
 	instance.free()
 
 ## **The day-3 dog's telegraph is its approach**, so it is drawn galloping at her for all of it and
@@ -630,8 +474,8 @@ func _test_the_day_3_dog_gallops_through_its_approach(t: TestRunner) -> void:
 	_hold(instance, instance_where, Vector2(400.0, 0.0), 1.0)
 	t.check(instance.is_telegraphing() and not instance.is_standing_for_its_notice(),
 			"its approach is its telegraph, and it does not stand for it")
-	t.check(_is_drawn_from(await _stood_pictures(t, instance), EventPictures.CHARGING_DOG_BY_VIEW,
-			EventPictures.CHARGING_DOG_BY_VIEW_B), "drawn galloping")
+	t.check(_is_drawn_from(await _stood_pictures(t, instance),
+			_dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RUNNING)), "drawn galloping")
 	t.check(instance.global_position.x > 100.0, "and coming (%.0fpx in a second)"
 			% instance.global_position.x)
 	instance.free()
@@ -724,11 +568,11 @@ func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> voi
 	t.check(not guard.global_position.is_equal_approx(guard.body_position())
 			and guard.is_standing_for_its_notice(),
 			"the guard on her side has noticed her and stands for his notice")
-	t.check(_is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)), "hand raised")
+	t.check(_is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.ALERT)), "hand raised")
 	var post := guard.global_position
 	_hold(guard, guard_where, her, hot.pursuit().warns_for() - 0.2)
 	t.check(guard.global_position.is_equal_approx(post)
-			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)),
+			and _is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.ALERT)),
 			"at his post, hand raised, through his warning")
 	# Out of his radius he waits at the band's centre again (that both posts are manned and the body
 	# is under him is `tests/test_event_barrier_post.gd`'s).
@@ -738,11 +582,11 @@ func _test_the_roadblock_guard_raises_his_hand_at_his_post(t: TestRunner) -> voi
 			"out of his radius he waits at the band's centre again")
 	_hold(guard, guard_where, her, STEP)
 	t.check(guard.is_standing_for_its_notice()
-			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.ALERT)),
+			and _is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.ALERT)),
 			"and back inside it he raises his hand again")
 	_hold(guard, guard_where, her, hot.pursuit().warns_for() + 0.2)
 	t.check(not guard.is_telegraphing()
-			and _is_drawn_from(await _stood_pictures(t, guard), _guard_in(ModelledFigure.Pose.RUNNING)),
+			and _is_drawn_from(await _stood_pictures(t, guard), _policeman_in(ModelledFigure.Pose.RUNNING)),
 			"then, his warning run with her still inside his radius, he runs")
 	guard.free()
 
@@ -1230,7 +1074,9 @@ func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: S
 		t.check(frames > 100 and furthest_move <= 3.0 * run,
 				"'%s' round %s, no %s moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
 				% [def.id(), turn, noun, furthest_move, 3.0 * run, frames])
-		t.check(furthest_back <= def.look().trails_behind() + 0.01,
+		# Less than the least step the trail keeps (`EventTrail.LEAST_STEP`) is the most it can be over: turned
+		# back on itself within a tick, the first may have moved under a step from the last place kept.
+		t.check(furthest_back <= def.look().trails_behind() + EventTrail.LEAST_STEP,
 				"and no %s is further from the first than the %.0fpx the row trails (%.1fpx at most)"
 				% [noun, def.look().trails_behind(), furthest_back])
 
@@ -1367,7 +1213,6 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 ## never turns away from its own fixed siting, but `setup()`'s `face` argument sets `_heading` and the
 ## starting `_view_sector` the same way regardless, so every sector is reachable here.
 const VEHICLE_DEF_ID := {
-	"fire_engine": "fire_truck",
 	"unmarked_van": "abduction",
 	"army_truck": "military_convoy",
 }
@@ -1378,7 +1223,6 @@ const VEHICLE_DEF_ID := {
 ## here. Every family matches `EXPECTED_MIRRORED` exactly except at sectors 0 (E) and 4 (W), which
 ## invert for the five whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
 const VEHICLE_MIRROR_BY_SECTOR := {
-	"fire_engine": [true, false, false, true, false, true, false, false],
 	"unmarked_van": [true, false, false, true, false, true, false, false],
 	"army_truck": [true, false, false, true, false, true, false, false],
 }
@@ -1559,17 +1403,13 @@ func _whole_ink_width(page: Image, picture: String) -> float:
 	return float(image.get_used_rect().size.x) / (float(image.get_width())
 			/ EventPictures.native_size(picture).x)
 
-## `burst_water_main`'s crater is sunk into the road rather than standing on it, so the player
-## asked for no shadow under it — the row's look says whether a shadow goes under its body
-## (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads, and this pins that
-## answer the same way the rest of this file pins one rather than calling a `_draw_*` function
-## directly. `fallen_tree` shares the row's single-body geometry (`docs/EVENTS.md`, "Seal
-## pictures") and keeps the ordinary shadow, so that answer is the only difference between the two.
+## The burst water main tears the ground open and covers none of it, so no patch of shade goes under its body: the row's
+## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. `fallen_tree` lies on the ground and keeps the patch.
 func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 	t.check(not Shipped.rows().by_id("burst_water_main").look().casts_a_shadow(),
-			"burst_water_main opts out of the body shadow every other seal draws")
+			"no patch of shade goes under the burst water main")
 	t.check(Shipped.rows().by_id("fallen_tree").look().casts_a_shadow(),
-			"fallen_tree, burst_water_main's same-geometry sibling, keeps the ordinary body shadow")
+			"and one goes under the fallen tree, which lies on the ground")
 
 ## **Every drawn vehicle that moves rolls on a wheels picture of its own** (one rendered from a model
 ## is `tests/test_modelled_vehicle.gd`'s), one per view, baked on the
@@ -1578,7 +1418,6 @@ func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 ## ones drawn under their body name wheels that exist.
 func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> void:
 	var looks := {
-		EventDef.Look.FIRE_ENGINE: EventPictures.FIRE_ENGINE_BY_VIEW,
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
 		EventDef.Look.ARMY_TRUCK: EventPictures.ARMY_TRUCK_BY_VIEW,
 	}
@@ -1650,14 +1489,14 @@ func _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t: TestRunner
 				canvas.free()
 
 ## **A moving vehicle's body rides about a pixel over its wheels, on a phase of ground covered,
-## and a stopped one sits still.** A fire truck's look, round an event that covers ground
+## and a stopped one sits still.** An army truck's look, round an event that covers ground
 ## each tick (striding, as a real one set up on open ground answers on every tick it drove),
 ## bobs within `WheelBob.HEIGHT` and reaches it, the lift is `WheelBob.lift()` of exactly the
 ## ground covered, and the redraw key moves with it; round the same event the tick it covers no
 ## ground (not striding, as a real one answers a tick it stood), the body is back down on its
 ## wheels.
 func _test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("fire_truck")
+	var def := Shipped.rows().by_id("military_convoy")
 	var instance := FakeEvent.new()
 	instance.travels = true
 	instance.approaching_at = def.approach_speed()
@@ -1736,16 +1575,16 @@ func _test_a_live_event_is_shown_small_as_its_rows_silhouette(t: TestRunner) -> 
 	bare.free()
 
 ## **A thought about the dog walker shows the dog and no walker**: the dog makes the noise, and the walker
-## who holds its lead makes none (inbox #2066 in velvet-kestrel), so the cloud holds `events/dog`, the side view the street
-## draws at the end of his lead, one layer. His badge still draws the walker.
+## who holds its lead makes none (inbox #2066 in velvet-kestrel), so the cloud holds the dog from the side, barking, one
+## layer. His badge still draws the walker.
 func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> void:
-	var dog: Array[StringName] = [&"events/dog"]
+	var dog: Array[StringName] = [StringName(EventPictures.WALKED_DOG)]
 	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER).names()
 	t.check(names == dog, "a thought about the dog walker shows the dog alone (%s)" % [names])
-	t.check(EventPictures.DOG == EventPictures.DOG_BY_VIEW["side"],
-			"and the dog is the side view the street draws at the end of his lead")
-	t.check(not names.has(StringName(EventPictures.PERSON)), "no walker is in it")
-	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.PERSON)),
+	t.check(EventPictures.WALKED_DOG.begins_with("illustrated/walked-dog/"),
+			"and the dog is the one at the end of his leash")
+	t.check(not names.has(StringName(EventPictures.DOG_WALKER)), "no walker is in it")
+	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.DOG_WALKER)),
 			"while the screen-edge badge still draws the walker")
 
 ## **A thought about the schoolchildren shows a pack**: more than one child, side by side on one ground line, the
@@ -1767,35 +1606,12 @@ func _test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t: Tes
 				and is_equal_approx(picture.rect(i - 1).end.y, picture.rect(i).end.y),
 				"child %d stands beside the one before, not over it, on the same ground line" % i)
 
-## **A thought about the cafe tables shows a table with its sitter**, seated as the street seats the sitter of a
-## frontage's first table: the side view, its feet `CAFE_SEAT_ALONG` of the table's length toward the chair and
-## `CAFE_SEAT_LIFT` up the screen from the table's, laid first so the table stands over the sitter. The
-## conversation is the noise and the table the obstacle; a bare table under the sound lines teaches that
-## furniture makes a noise (inbox #2066 in velvet-kestrel).
-func _test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t: TestRunner) -> void:
-	var picture := EventPictures.thought_picture_of(EventDef.Look.CAFE)
-	var sitter := StringName(str(EventPictures.CAFE_SITTER_BY_VIEW["side"]))
-	var table := StringName(EventPictures.CAFE_TABLE)
-	var parts: Array[StringName] = [sitter, table]
-	t.check(picture.names() == parts, "a thought about the cafe shows its sitter and then its table (%s)" % [picture.names()])
-	if picture.names().size() != 2:
-		return
-	var seat := picture.rect(0)
-	var at_the_table := picture.rect(1)
-	t.check(seat.size == EventPictures.native_size(String(sitter))
-			and at_the_table.size == EventPictures.native_size(String(table)), "each at its own size")
-	var from_the_table := Vector2(seat.get_center().x, seat.end.y) - Vector2(at_the_table.get_center().x, at_the_table.end.y)
-	t.check(from_the_table.is_equal_approx(Vector2(-at_the_table.size.x * EventPictures.CAFE_SEAT_ALONG,
-			-EventPictures.CAFE_SEAT_LIFT)), "the sitter's feet stand where the street seats a sitter from its table's (%s)"
-			% [from_the_table])
-	t.check(seat.intersects(at_the_table), "so the sitter sits behind the table, not beside it")
-
-## **Every other look is thought of as its badge shows it**: the dog walker, the schoolchildren and the cafe
-## tables are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
+## **Every other look is thought of as its badge shows it**: the dog walker and the schoolchildren
+## are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
 ## about it the picture the street shows small, wheels included, over one canvas.
 func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -> void:
 	var laid_otherwise: Array[EventDef.Look] = [EventDef.Look.NONE, EventDef.Look.DOG_WALKER,
-			EventDef.Look.SCHOOLCHILDREN, EventDef.Look.CAFE]
+			EventDef.Look.SCHOOLCHILDREN]
 	var looks := {}
 	for def in CatalogueRows.every():
 		if not laid_otherwise.has(def.picture()):
@@ -1814,7 +1630,7 @@ func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -
 func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner) -> void:
 	var walker := EventInstance.new()
 	walker.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO)
-	var dog: Array[StringName] = [&"events/dog"]
+	var dog: Array[StringName] = [StringName(EventPictures.WALKED_DOG)]
 	t.check(walker.thought_picture().names() == dog, "a live dog walker is thought of as the dog")
 	t.check(walker.thought_picture().names() != walker.silhouette(), "which is not the picture of his badge")
 	walker.free()
@@ -1827,101 +1643,6 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 	t.check(bare.thought_picture().is_empty(), "an instance with no row has no thought picture")
 	t.check(not bare.has_a_thought(), "and no thought")
 	bare.free()
-
-## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
-## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet
-## it, and the cap is the half that used to break it — centred at `±half`, `barrier_end.svg` (6px
-## wide) hung 3px past each end of a `construction` barrier's 72px obstruction. A `construction`
-## barrier is drawn broadside and end-on with a recording drawer handed in, and the end posts it
-## stands are read off what it was told to draw: where each post's feet are, against the real
-## asset size and the real `obstructs_within()`, and in which order each slice draws its post and
-## its segment.
-func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("construction")
-	var half := maxf(11.0, def.obstructs_within())
-	var cap_size := EventPictures.native_size(EventPictures.BARRIER_END)
-	t.check(cap_size.y > cap_size.x * 2.0,
-			"the post is an upright picture (%s), so its height and width are different questions"
-			% cap_size)
-	for vertical: bool in [false, true]:
-		var axis := "end-on" if vertical else "broadside"
-		var along := Vector2.DOWN if vertical else Vector2.RIGHT
-		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
-		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var segment := EventPictures.roadwork_segment_texture(vertical)
-		# Each slice's draws in its own order, the slices far end first.
-		var slices: Array = []
-		for canvas in drawer.canvases():
-			slices.append(drawer.shown_on(canvas))
-		slices.sort_custom(func(a: Array, b: Array) -> bool:
-			return _along_of(a, segment, instance, along) < _along_of(b, segment, instance, along))
-		var posts: Array[float] = []
-		for drawn: Array in slices:
-			for entry: Dictionary in drawn:
-				if entry.picture == EventPictures.BARRIER_END:
-					posts.append(RecordingEventDrawer.foot_about(entry, instance).dot(along))
-		posts.sort()
-		t.check(posts.size() == 2 and is_equal_approx(posts[0] - cap_size.x * 0.5, -half)
-				and is_equal_approx(posts[1] + cap_size.x * 0.5, half),
-				"%s, each post's outer edge (%s, %.1f wide) lands on the %.1fpx obstruction, not past it"
-				% [axis, posts, cap_size.x, half])
-		t.check(posts.size() == 2 and not is_equal_approx(posts[1], half),
-				"%s, and it is not simply centred at ±half (%s)" % [axis, posts])
-		var first: Array = slices[0]
-		var last: Array = slices[slices.size() - 1]
-		var before := _posts_drawn(first, segment, true, instance)
-		var after := _posts_drawn(last, segment, false, instance)
-		if vertical:
-			# End-on, the extent along the run is the post's picture height; what it covers of the
-			# run is still its width. The near post's feet stand within that width of the barrier's
-			# near end — inside the last segment's own slice of ground, which ends at the end of the
-			# body — rather than half a post's height in toward the middle.
-			var last_segment := _entry_of(last, segment)
-			var last_slice_starts := RecordingEventDrawer.rect_about(last_segment, instance) \
-					.position.y if not last_segment.is_empty() else INF
-			var near := posts[posts.size() - 1] if not posts.is_empty() else 0.0
-			t.check(half - near <= cap_size.x and near > last_slice_starts,
-					"end-on, the near post stands at the barrier's end (%.1f of %.1f), inside the last"
-					% [near, half] + " segment's slice (from %.1f)" % last_slice_starts)
-			# A post sorts with its end slice, so draw order within the slice is its only depth.
-			# The side drawn behind the board has to be the far end, up the screen, and the near
-			# end is the only one drawn over it.
-			t.check(before.size() == 1 and before[0].dot(along) < 0.0 and after.size() == 1
-					and after[0].dot(along) > 0.0,
-					"end-on, the far post is drawn behind the board (%s) and only the near one over it (%s)"
-					% [before, after])
-		else:
-			t.check(before.is_empty() and after.size() == 2,
-					"broadside, both posts are drawn over the board (before %s, after %s)"
-					% [before, after])
-		instance.free()
-
-## Where along the run the slice that drew `drawn` stands: its segment's feet.
-static func _along_of(drawn: Array, segment: String, instance: EventInstance,
-		along: Vector2) -> float:
-	var entry := _entry_of(drawn, segment)
-	return RecordingEventDrawer.foot_about(entry, instance).dot(along) if not entry.is_empty() \
-			else INF
-
-## The first of `drawn` showing `picture`, or an empty dictionary.
-static func _entry_of(drawn: Array, picture: String) -> Dictionary:
-	for entry: Dictionary in drawn:
-		if entry.picture == picture:
-			return entry
-	return {}
-
-## The feet, about the event's origin, of the end posts a slice drew before its segment (`behind`)
-## or after it.
-static func _posts_drawn(drawn: Array, segment: String, behind: bool,
-		instance: EventInstance) -> Array[Vector2]:
-	var feet: Array[Vector2] = []
-	var segment_seen := false
-	for entry: Dictionary in drawn:
-		if entry.picture == segment:
-			segment_seen = true
-		elif entry.picture == EventPictures.BARRIER_END and segment_seen != behind:
-			feet.append(RecordingEventDrawer.foot_about(entry, instance))
-	return feet
 
 ## **A whole-scene hard seal spans its obstruction at the ground point.** A `fallen_tree` drawn
 ## on either axis with a recording drawer handed in: every slice cuts its band out of the one
@@ -2048,6 +1769,10 @@ static func _guard_in(pose: ModelledFigure.Pose) -> Dictionary:
 ## The modelled policeman's pictures in `pose`, facing `sector` alone when one is named.
 static func _policeman_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:
 	return ModelledPictures.of(ModelledFigure.policeman(), pose, sector)
+
+## The pictures of `dog` in `pose`.
+static func _dog_in(dog: ModelledFigure, pose: ModelledFigure.Pose) -> Dictionary:
+	return ModelledPictures.of(dog, pose)
 
 ## The modelled robber's, the same way.
 static func _robber_in(pose: ModelledFigure.Pose, sector := -1) -> Dictionary:

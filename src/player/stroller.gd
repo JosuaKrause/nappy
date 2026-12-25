@@ -8,8 +8,8 @@ extends CharacterBody2D
 ## (`PushingFigure`), so that both hands are on its bar in every view, or on its hood going south,
 ## where it is drawn without the bar.
 ##
-## Pushing, the two are the pictures rendered from their models (`PushingFigure`); carrying the baby,
-## the parent is the authored carrying set below.
+## The parent, and the pram they push, are the pictures rendered from their models: `PushingFigure` pushing it,
+## `CarryingFigure` with the baby in their arms.
 
 ## She has been let out of a checkpoint's hold and stands still, the frame she is shown again
 ## (`show_after_inspection()`): a heading the controls locked in with no finger down is dropped
@@ -26,11 +26,18 @@ const CAMERA_EASE_SECONDS := 0.5
 const OBLIQUE_Y := 0.7
 ## Radians per second the rig turns to face a new input direction.
 const FACING_TURN_SPEED := HerGround.TURNS_AT
-## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
-const CAMERA_LOOK_AHEAD_EASE := 3.0
+## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second):
+## all but a third of the way over 31 px of her walk. Worked from her walk, so a turn shows her what lies the new
+## way after the same ground whatever her pace.
+const CAMERA_LOOK_AHEAD_EASE := Tuning.WALK_SPEED / 30.7
+## The camera's `position_smoothing_speed`, per second: the smoothing trails her by 14 px at a walk and by as much
+## more as a run is faster. Worked from her walk, so that she stands at the same place on the screen at any pace and
+## sees as far ahead of her; a fixed one leaves her further along the view the faster she goes.
+const CAMERA_SMOOTHING := Tuning.WALK_SPEED / 14.4
 ## How fast the further reach up the screen (`Tuning.CAMERA_LOOK_AHEAD_UP`) comes in and goes, per second: slower
 ## than the rest of the lead, so that a turn up the screen sweeps the view little faster than it did
-## without it. Half of it is there 0.9s after she turns, nine tenths after 2.3s.
+## without it. Worked from her walk as the ease above is: half of it is there 0.7s after she turns, nine tenths
+## after 1.7s.
 const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
 
 ## How fast she must be going, as a share of her walk, for the growing lead (`LeadGrowth`) to read it as going
@@ -42,64 +49,8 @@ const GOING_AT := 0.3
 ## physical facing remains continuous — `EightDirection.SECTOR_DEGREES` and
 ## `EightDirection.HYSTERESIS_DEGREES`, the same selector `CrowdAgent`'s walkers now share.
 
-## Baked region names rather than `preload()`d textures, so the draw side asks for a region of the
-## page the rig already holds instead of a second resident copy of a picture that page carries.
-## The authoring SVG behind each name lives under `art/`, which the engine ignores, so there is
-## nothing to load here even by accident. Each direction has contact A, feet together C, then the
-## opposite contact B.
-## The escape scene's rig — the baby in her arms, no pram. Drawn in place of `PushingFigure`'s
-## whenever the baby is in her arms; see `_carrying_source()`.
-const MOTHER_CARRYING_FRONT: Array[String] = [
-	"rig/mother_carrying_front_a",
-	"rig/mother_carrying_front_c",
-	"rig/mother_carrying_front_b"]
-const MOTHER_CARRYING_BACK: Array[String] = [
-	"rig/mother_carrying_back_a",
-	"rig/mother_carrying_back_c",
-	"rig/mother_carrying_back_b"]
-const MOTHER_CARRYING_SIDE: Array[String] = [
-	"rig/mother_carrying_side_a",
-	"rig/mother_carrying_side_c",
-	"rig/mother_carrying_side_b"]
-const MOTHER_CARRYING_FRONT_DIAGONAL: Array[String] = [
-	"rig/mother_carrying_front_diagonal_a",
-	"rig/mother_carrying_front_diagonal_c",
-	"rig/mother_carrying_front_diagonal_b"]
-const MOTHER_CARRYING_BACK_DIAGONAL: Array[String] = [
-	"rig/mother_carrying_back_diagonal_a",
-	"rig/mother_carrying_back_diagonal_c",
-	"rig/mother_carrying_back_diagonal_b"]
-
-## The escape scene's rig — the baby in his arms, no pram. Drawn in place of `PushingFigure`'s
-## whenever the baby is in his arms.
-const FATHER_CARRYING_FRONT: Array[String] = [
-	"rig/father_carrying_front_a",
-	"rig/father_carrying_front_c",
-	"rig/father_carrying_front_b"]
-const FATHER_CARRYING_BACK: Array[String] = [
-	"rig/father_carrying_back_a",
-	"rig/father_carrying_back_c",
-	"rig/father_carrying_back_b"]
-const FATHER_CARRYING_SIDE: Array[String] = [
-	"rig/father_carrying_side_a",
-	"rig/father_carrying_side_c",
-	"rig/father_carrying_side_b"]
-const FATHER_CARRYING_FRONT_DIAGONAL: Array[String] = [
-	"rig/father_carrying_front_diagonal_a",
-	"rig/father_carrying_front_diagonal_c",
-	"rig/father_carrying_front_diagonal_b"]
-const FATHER_CARRYING_BACK_DIAGONAL: Array[String] = [
-	"rig/father_carrying_back_diagonal_a",
-	"rig/father_carrying_back_diagonal_c",
-	"rig/father_carrying_back_diagonal_b"]
-
-## Radians of `_walk_phase` per pixel she walks carrying the baby, so her cadence goes with her speed:
-## one turn, two steps, is about 70px. Pushing, her step is `PushingFigure`'s.
-const GAIT_RATE := 0.09
-
-## One distance-driven turn visits both open contacts with the shared passing pose between them.
-const CARRYING_GAIT_LOOP: Array[int] = [0, 1, 2, 1]
-
+## The marks over her and over the baby, as baked region names rather than `preload()`d textures, so the draw side
+## asks for a region of the page the rig already holds instead of a second resident copy of the picture.
 const ALERT := "props/alert"
 const ALERT_CLOSE := "props/alert_close"
 ## The baby's own three, which ride over the pram rather than over her. See `Baby.Cue`.
@@ -123,7 +74,8 @@ const INDICATOR_BOTTOM_PADDING := {
 ## The choice is made once per run (`RunState.start_run()`) and `docs/GRAPHICS.md` holds it
 ## fixed — carrying and texture resolution never reroll it — so the other parent's pictures
 ## are a page nothing in the run can ever draw. `STROLLER_ATLAS` is what the two share: the pram
-## itself, which either parent pushes.
+## itself, which either parent pushes. **And each parent carrying the baby is a page of their own**
+## (`parent_atlas()`): the escape holds that one and not the pushing one, and a day the other way round.
 ##
 ## **The marks over her head are on the UI's page.** *(PLAYTEST-109: "the UI and head indicators
 ## could be combined. also, those are textures that should always be loaded.")* A page is not a
@@ -135,13 +87,21 @@ const INDICATOR_BOTTOM_PADDING := {
 ## no group bakes them.
 const MOTHER_ATLAS := &"mother"
 const FATHER_ATLAS := &"father"
+const MOTHER_CARRYING_ATLAS := &"mother_carrying"
+const FATHER_CARRYING_ATLAS := &"father_carrying"
 const STROLLER_ATLAS := &"stroller"
 const INDICATOR_ATLAS := &"ui"
 
-## Which parent's page a run draws from. Asked by `main`'s boot as well as by `_ready()`, so the
-## answer lives here rather than being spelt out at each call site.
-static func parent_atlas(male: bool) -> StringName:
+## Which page the parent is drawn from, pushing the stroller or `carrying` the baby. Asked by `main`'s boot as well
+## as by `_enter_tree()`, so the answer lives here rather than being spelt out at each call site.
+static func parent_atlas(male: bool, carrying: bool) -> StringName:
+	if carrying:
+		return FATHER_CARRYING_ATLAS if male else MOTHER_CARRYING_ATLAS
 	return FATHER_ATLAS if male else MOTHER_ATLAS
+
+## The four pages a parent is drawn from, of which a boot holds one.
+static func every_parent_atlas() -> Array[StringName]:
+	return [MOTHER_ATLAS, FATHER_ATLAS, MOTHER_CARRYING_ATLAS, FATHER_CARRYING_ATLAS]
 
 ## How far above her head the warning mark floats, and how fast it flashes. She is 46px tall,
 ## so this clears her head by a few pixels and no more: at 68 the mark drifted far enough up
@@ -211,24 +171,29 @@ func steering_direction() -> Vector2:
 ## Bound by Main before the first drawing (`draw_as_father()`); reset, pause and carrying never
 ## choose it again.
 var _is_male := false
-## The run's parent pushing the stroller as they are drawn, and how far their step has come.
-var _pushing := PushingFigure.new(false)
+## The run's parent as they are drawn, and how far their step has come: pushing the stroller, or with the baby in
+## their arms.
+var _figure: ParentFigure = PushingFigure.new(false)
 
 ## Which parent she is drawn as, the father when `male` and the mother otherwise: told once by
 ## `main` as it makes her, before she enters the tree and takes her parent's page (`_enter_tree()`).
 func draw_as_father(male: bool) -> void:
 	_is_male = male
-	_pushing = PushingFigure.new(male)
-	_pushing.step_at(_step_rate)
+	_make_the_figure()
 
-## How much quicker she steps than her legs ask, pushing the stroller at a walk (`step_at()`).
+## Makes the figure she is drawn as anew: the parent the run draws, pushing or carrying.
+func _make_the_figure() -> void:
+	_figure = CarryingFigure.new(_is_male) if _carrying else PushingFigure.new(_is_male)
+	_figure.step_at(_step_rate)
+
+## How much quicker she steps than her legs ask, at a walk (`step_at()`).
 var _step_rate := Vector2.ONE
 
-## Has her step `rate` times as quickly, sideways (x) and up and down the screen (y), when she walks with
-## the stroller (`PushingFigure.step_at()`): `main` hands her `--step-rate` as it makes her.
+## Has her step `rate` times as quickly, sideways (x) and up and down the screen (y), when she walks
+## (`ParentFigure.step_at()`): `main` hands her `--step-rate` as it makes her.
 func step_at(rate: Vector2) -> void:
 	_step_rate = rate
-	_pushing.step_at(rate)
+	_figure.step_at(rate)
 
 ## The parent page `_ready()` took a reference on, so `_exit_tree()` gives back the same one even
 ## if `_is_male` were ever written afterwards. Empty before she is ready, which is why releasing it
@@ -244,8 +209,8 @@ func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
 ## The escape scene's carrying rig: the baby in the parent's arms instead of ahead in the pram.
-## Set once by `main` as the escape's first world is built, before she is ever drawn; nothing ever
-## flips it back, so there is no case of switching mid-walk to account for. Her collision circle is
+## Set once by `main` as the escape's first world is built, before she enters the tree and takes her page
+## (`_enter_tree()`); nothing ever flips it back, so there is no case of switching mid-walk to account for. Her collision circle is
 ## unchanged either way — see `_shape`'s own doc.
 var _carrying := false
 
@@ -254,9 +219,10 @@ func is_carrying() -> bool:
 	return _carrying
 
 ## Puts the baby in her arms: the escape scene's rig, which `main` hands her as it builds the escape's
-## first world.
+## first world, before she enters the tree.
 func use_carrying_rig() -> void:
 	_carrying = true
+	_make_the_figure()
 
 ## The map of the world she walks (`WorldMap`), handed in by whoever puts her in it (`set_map()`).
 ## Asked every physics frame whether her *current* position sits on a flight of stairs
@@ -267,9 +233,11 @@ func use_carrying_rig() -> void:
 var _map := WorldMap.open_ground()
 
 ## Puts her on `map`, the world she walks from now on: `main` as each world is built and she is
-## put into it, a test for the map it stands her on.
+## put into it, a test for the map it stands her on. How nearly straight into a wall she has to press to
+## stand still against it is the map's (`WorldMap.goes_along_a_wall_from()`).
 func set_map(map: WorldMap) -> void:
 	_map = map
+	wall_min_slide_angle = map.goes_along_a_wall_from()
 
 ## Her own ground shape and the pram's, which their shadows are cast from (`_cast_shadows()`) — 9px
 ## and 12px, the same two numbers the shadow always used. Fixed rather than computed in a `setup()`, since
@@ -329,7 +297,6 @@ func ground() -> HerGround:
 ## The current eight-direction projection, shared by both draw calls so mother and pram cannot
 ## disagree about which way the rig faces. Starts south to match the default `_facing`.
 var _view_direction := 2
-var _walk_phase := 0.0
 ## How long her own movement input stays ignored, set by `detain()`. Velocity is not touched here —
 ## it runs out through the ordinary friction the same as letting go of every key would, which is
 ## what makes a capture look like stopping rather than like being frozen. See `chatting_mother`.
@@ -350,6 +317,9 @@ var _mask_before_the_lead := 0
 ## Deflection from being walked into, decaying like any other velocity. Kept apart from
 ## `velocity` so an input frame cannot quietly erase it.
 var _shove := Vector2.ZERO
+## How quickly a deflection runs out, in px a second each second: a bump moves her under 3 px. Its own number and not
+## `Tuning.FRICTION`, since how far somebody knocks her has nothing to do with how quickly she stops.
+const _SHOVE_RUNS_OUT := 900.0
 ## The loudest warning raised this frame, and how long is left on it. Several systems can warn
 ## her at once — the traffic, an event telegraphing on top of her — so it is a *level with a
 ## hold* rather than a boolean somebody owns: the last caller to say "no" must not be able to
@@ -394,12 +364,12 @@ var _camera_smoothing_when_free := true
 ## `main`'s boot has already taken every one of these pages and holds them for the life of the
 ## process, so each of these only bumps a count that proves the page is there while she draws
 ## from it. **The parent is read here**, and `_exit_tree()` gives back the same one — `_is_male`
-## is bound before she enters the tree (`main._make_player()`) and `docs/GRAPHICS.md` holds it
+## and `_carrying` are bound before she enters the tree (`main._make_player()`, `use_carrying_rig()`) and `docs/GRAPHICS.md` holds it
 ## fixed for the run, so the two can never name different pages.
 func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
-	_parent_atlas = parent_atlas(_is_male)
+	_parent_atlas = parent_atlas(_is_male, _carrying)
 	_atlas.acquire(_parent_atlas)
 	_atlas.acquire(STROLLER_ATLAS)
 	_atlas.acquire(INDICATOR_ATLAS)
@@ -427,6 +397,7 @@ func _ready() -> void:
 	# The camera's own smoothing is the scene's, read once here, and a focus can switch it off
 	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
 	_scene_smoothing = _camera.position_smoothing_enabled
+	_camera.position_smoothing_speed = CAMERA_SMOOTHING
 	_camera_smoothing_when_free = _scene_smoothing
 	# After the camera, so each tick it reads the place the camera's own step made.
 	_tick_place = CameraTickPlace.new(_camera)
@@ -576,18 +547,15 @@ func step_back_in() -> void:
 func draws_over(area: Rect2) -> bool:
 	var drawn := pose(clampf(_pace(), 0.0, 1.6))
 	var at := _drawn_from.lerp(global_position, DrawnStep.into_the_tick(self))
-	if _inked(drawn.parent_texture(), at + drawn.parent_foot, drawn.mirrored).intersects(area):
+	if _inked(drawn.parent_texture(), at + drawn.parent_foot).intersects(area):
 		return true
-	return not _carrying and _inked(drawn.pram_texture(), at + drawn.pram_foot, false).intersects(area)
+	return not _carrying and _inked(drawn.pram_texture(), at + drawn.pram_foot).intersects(area)
 
 ## Where the page's part of a picture standing on `foot` lands: the picture's empty rows and columns, the region's
 ## margin (`AtlasLibrary.region()`), left out.
-static func _inked(texture: AtlasTexture, foot: Vector2, mirrored: bool) -> Rect2:
+static func _inked(texture: AtlasTexture, foot: Vector2) -> Rect2:
 	var canvas := Sprites.standing_rect(foot, texture.get_size())
-	var inked := Rect2(canvas.position + texture.margin.position, texture.region.size)
-	if mirrored:
-		inked.position.x = 2.0 * foot.x - inked.end.x
-	return inked
+	return Rect2(canvas.position + texture.margin.position, texture.region.size)
 
 func _physics_process(delta: float) -> void:
 	_drawn_from = global_position
@@ -631,13 +599,11 @@ func _physics_process(delta: float) -> void:
 	# questions the baby asks the rig — answer for the crowd rather than for the player.
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
-		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
-	# Stride cadence is driven by the ground covered, so it stays in step at any speed and whichever way she goes.
-	if _carrying:
-		_advance_walk_phase(current_speed() * delta)
-	else:
-		_pushing.cover(velocity * delta, _runs_at(_pace()), _map.ground_rule().travel())
-		_stand_the_shadows()
+		_shove = _shove.move_toward(Vector2.ZERO, _SHOVE_RUNS_OUT * delta)
+	# Stride cadence is driven by the ground her legs cover, so it stays in step at any speed and whichever way she goes,
+	# and she is drawn by the ground her body went, the deflection with it: held by a wall or by somebody, in place.
+	_figure.cover(velocity * delta, global_position - before_the_slide, _runs_at(_pace()), _map.ground_rule().travel())
+	_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
 	_alert_left = maxf(0.0, _alert_left - delta)
@@ -647,21 +613,23 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 ## **Her velocity as seen, one tick of `delta` on from `from`**: toward `heading`, her steering, at `speed` px of ground
-## a second, by `Tuning.ACCELERATION`, or toward standing with no heading, by `Tuning.FRICTION`. She goes the way she is
+## a second, or toward standing with no heading, as quickly as `Tuning.quickness()` says. She goes the way she is
 ## steered on the screen, and speeds up, goes and slows over the ground she covers (`travel`, `GroundRule.travel()`), so
 ## up the screen she is seen to go slower by the share of speeds and takes as long to get there. What a movement script's
 ## plan works her walk out by too (`WalkPlan`).
 static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
-	var rate := Tuning.ACCELERATION if heading != Vector2.ZERO else Tuning.FRICTION
-	return travel.seen(travel.of_seen(from).move_toward(travel.of_seen(travel.step(heading, speed)), rate * delta))
+	var going := travel.of_seen(from)
+	var wanted := travel.of_seen(travel.step(heading, speed))
+	var rate := Tuning.quickness(going, wanted)
+	return travel.seen(going.move_toward(wanted, rate * delta))
 
-## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between
-## two ticks and the picture of her step goes with the ground she is drawn on
-## (`PushingFigure.show_between_ticks()`). Standing, running and carrying she changes with a tick alone.
+## **Planted (`ParentFigure.is_planted()`), she is drawn anew in every drawn frame**, since the engine draws her
+## between two ticks and the picture of her step goes with the ground she is drawn on
+## (`ParentFigure.show_between_ticks()`). Otherwise she changes with a tick alone.
 func _process(_delta: float) -> void:
-	if _carrying or not PushingFigure.walks(_pace(), _runs_at(_pace())):
+	if not _figure.is_planted(_pace(), _runs_at(_pace())):
 		return
-	_pushing.show_between_ticks(DrawnStep.into_the_tick(self))
+	_figure.show_between_ticks(DrawnStep.into_the_tick(self))
 	_stand_the_shadows()
 	queue_redraw()
 
@@ -674,12 +642,12 @@ func _pace() -> float:
 static func _runs_at(gait: float) -> bool:
 	return _run_excess_at(gait * Tuning.WALK_SPEED) > 0.0
 
-## Puts her shadow and the pram's with the two as they are drawn (`PushingFigure.off_their_ground()`), by
+## Puts her shadow and the pram's with the two as they are drawn (`ParentFigure.off_their_ground()`), by
 ## moving the nodes and not by casting them again, so nothing is redrawn for it.
 func _stand_the_shadows() -> void:
 	if _polygon_shadows:
 		return
-	var off := _pushing.off_their_ground(_pace(), _runs_at(_pace()))
+	var off := _figure.off_their_ground(_pace(), _runs_at(_pace()))
 	_shadow.position = off
 	_pram_shadow.position = off
 
@@ -729,6 +697,14 @@ func _redirect_along_a_flight(raw: Vector2) -> Vector2:
 func detain(seconds: float) -> void:
 	_detained_for = maxf(_detained_for, seconds)
 
+## Puts her down on the far side of a door whose picture is `seconds_of_black` from being there: at `where`,
+## facing `look`, stopped (`reset_at()`), and held there until it is (`detain()`). Whatever is pressed as the picture
+## stands moves her from that tick on, a key, a finger or a stick held since before the door included, so she
+## never walks in the dark and never has to press again.
+func come_out_of_a_door(where: Vector2, look: Vector2, seconds_of_black: float) -> void:
+	reset_at(where, look)
+	detain(seconds_of_black)
+
 ## Whether her own movement input is currently being ignored. For the telemetry, which has to be
 ## able to tell a capture apart from a player who is simply not moving.
 func is_detained() -> bool:
@@ -753,6 +729,16 @@ func lead(heading: Vector2, speed: float) -> void:
 	_led_speed = speed
 	if speed <= 0.0:
 		velocity = Vector2.ZERO
+
+## Darkens what hangs over her, `share` of the way to nothing (0 for none of it): the baby's cue, her exclamation mark and
+## her thought, whatever of hers is on the warning layer. That is over the stone of the tunnel she is walked into, where the
+## dark that lies over her cannot reach them.
+func go_into_the_dark(share: float) -> void:
+	var left := 1.0 - clampf(share, 0.0, 1.0)
+	for child in get_children():
+		var hanging := child as CanvasItem
+		if hanging != null and DrawLayer.is_drawn_on(hanging, DrawLayer.Layer.WARNING):
+			hanging.self_modulate = Color(left, left, left, left)
 
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
@@ -967,7 +953,7 @@ func times_put_down() -> int:
 ## Setting `global_position` outright is the one honest way to say *this frame, she is simply
 ## there* — same as `reset_at()` puts her on the doorstep at the start of a day.
 ##
-## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own friction is
+## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own slowing is
 ## keyed to wherever the last contact pushed it, and a residual one now points at the pavement she
 ## was just standing on — inside the band she is being released from — so letting it run out would
 ## carry her straight back in. See `CheckpointController._release_finished_holds()`, the only
@@ -1103,8 +1089,8 @@ func _pram_shares_her_column() -> bool:
 ## would lift the cue off a pram it is supposed to be sitting on.
 ##
 ## Carrying has no pram at all, so the cue is measured from her on every facing: `FIGURE_HEIGHT`
-## plus the same 6px above her feet, just over her head. Every carrying sprite is at most
-## `FIGURE_HEIGHT` tall (45px for the mother, 46px for the father), so it never overlaps the art.
+## plus the same 6px above her feet, just over her head. Every carrying picture reaches
+## less than `FIGURE_HEIGHT` over the ground, so the cue never overlaps the art.
 func baby_cue_lift() -> float:
 	# Carrying, the cue is just over her head on every facing. Lifted only walking south, it dropped
 	# to her chest the moment a turn crossed the horizontal and jumped back on the way out; lifted
@@ -1238,6 +1224,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	global_position = where
 	_outright_moves += 1
 	velocity = Vector2.ZERO
+	go_into_the_dark(0.0)
 	_facing = look.normalized()
 	_has_stepped = false
 	_shove = Vector2.ZERO
@@ -1281,8 +1268,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	# A reset has no preceding turn to preserve, so choose `look` directly instead of applying the
 	# moving-view hold from whichever direction the last day happened to finish facing.
 	_view_direction = _nearest_view_direction()
-	_walk_phase = 0.0
-	_pushing.restart()
+	_figure.restart()
 	# The view has changed with no tick behind it, and a day can be put down on a paused tree, so the
 	# pram's shadow goes where the pram is drawn now.
 	if _shadow:
@@ -1367,7 +1353,7 @@ func _draw() -> void:
 
 	if _polygon_shadows:
 		# Shadows belong to the ground plane, so they go underneath both figures.
-		var off := Vector2.ZERO if _carrying else _pushing.off_their_ground(gait, _runs_at(gait))
+		var off := _figure.off_their_ground(gait, _runs_at(gait))
 		_fill_shadow(_shape, off)
 		if not _carrying:
 			_fill_shadow(_pram_shape, pram_draw_offset() + off)
@@ -1389,56 +1375,37 @@ func _draw_marks() -> void:
 
 ## The picture supplies the complete body, the stride and its small bob included.
 func _draw_parent(pose: Pose) -> void:
-	Sprites.draw_standing(self, pose.parent_texture(), pose.parent_foot, Vector2.ZERO, pose.mirrored)
+	Sprites.draw_standing(self, pose.parent_texture(), pose.parent_foot)
 
 ## The pram, a picture of its own for every view.
 func _draw_pram(pose: Pose) -> void:
 	Sprites.draw_standing(self, pose.pram_texture(), pose.pram_foot)
 
-## Distance advances the gait so slowing down changes cadence without changing the depicted loop.
-func _advance_walk_phase(distance: float) -> void:
-	_walk_phase = wrapf(_walk_phase + distance * GAIT_RATE, 0.0, TAU)
-
-## The frame of the gait she is in, for the scene recipes' manifest: carrying, the pose of the
-## carrying set; pushing, the picture of the walk or the run.
+## The picture of the walk or the run she is in at `gait`, for the scene recipes' manifest.
 func gait_frame(gait: float) -> int:
-	return _carrying_frame(gait) if _carrying else _pushing.frame(_runs_at(gait))
-
-## Carrying plays contact, passing, opposite contact, passing over one full turn. Keeping
-## that loop on `TAU` preserves the contact/passing change frequency instead of doubling step rate.
-func _carrying_frame(gait: float) -> int:
-	if gait <= PushingFigure.STANDS_UP_TO:
-		return 1
-	var quarter := int(floor(_walk_phase / (TAU / 4.0))) % CARRYING_GAIT_LOOP.size()
-	return CARRYING_GAIT_LOOP[quarter]
+	return _figure.frame(_runs_at(gait))
 
 ## What she is drawn as this frame, the one thing `_draw()` draws from and the one thing a test
 ## reads to know what was drawn. `gait` is her speed over `Tuning.WALK_SPEED`; at or below
-## `PushingFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Walking with the stroller,
-## the two are put down together off her own ground by `PushingFigure.off_their_ground()`, so her hands stay
-## on its bar.
+## `ParentFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Planted, she is put down off her own
+## ground by `ParentFigure.off_their_ground()`, and the stroller with her, so her hands stay on its bar.
 func pose(gait: float) -> Pose:
 	var drawn := Pose.new()
 	drawn.view = _view_direction
 	drawn.atlas = _atlas
-	if _carrying:
-		drawn.mirrored = EightDirection.is_mirrored(_view_direction)
-		drawn.parent_source = _carrying_source(_carrying_frame(gait))
-		return drawn
 	var runs := _runs_at(gait)
-	drawn.parent_source = _pushing.parent_picture(_view_direction, gait, runs)
-	var off := _pushing.off_their_ground(gait, runs)
-	drawn.parent_foot = off + Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
-	drawn.pram_source = _pushing.stroller_picture(_view_direction)
-	drawn.pram_foot = off + pram_draw_offset() + Vector2(0.0, PushingFigure.STROLLER_BELOW_THE_GROUND)
+	drawn.parent_source = _figure.parent_picture(_view_direction, gait, runs)
+	drawn.parent_foot = _figure.foot(gait, runs)
+	var pushing := _figure as PushingFigure
+	if pushing:
+		drawn.pram_source = pushing.stroller_picture(_view_direction)
+		drawn.pram_foot = pushing.stroller_foot(_view_direction, gait, runs)
 	return drawn
 
 ## The drawn state of `pose()`.
 class Pose extends RefCounted:
 	## The eight-view sector (`EightDirection`).
 	var view := 0
-	## Whether the parent is the east-facing picture mirrored about the feet: the carrying set's alone.
-	var mirrored := false
 	## The baked path of the parent's picture, and where the middle of its bottom edge stands.
 	var parent_source := ""
 	var parent_foot := Vector2.ZERO
@@ -1456,20 +1423,6 @@ class Pose extends RefCounted:
 	## The region of the pram, off the page the two parents share.
 	func pram_texture() -> AtlasTexture:
 		return atlas.region(StringName(pram_source))
-
-## The authored carrying view this frame draws, as the path it is baked under.
-func _carrying_source(frame: int) -> String:
-	if _view_direction == 0 or _view_direction == 4:
-		return FATHER_CARRYING_SIDE[frame] if _is_male else MOTHER_CARRYING_SIDE[frame]
-	if _view_direction == 1 or _view_direction == 3:
-		return (FATHER_CARRYING_FRONT_DIAGONAL[frame] if _is_male
-				else MOTHER_CARRYING_FRONT_DIAGONAL[frame])
-	if _view_direction == 2:
-		return FATHER_CARRYING_FRONT[frame] if _is_male else MOTHER_CARRYING_FRONT[frame]
-	if _view_direction == 5 or _view_direction == 7:
-		return (FATHER_CARRYING_BACK_DIAGONAL[frame] if _is_male
-				else MOTHER_CARRYING_BACK_DIAGONAL[frame])
-	return FATHER_CARRYING_BACK[frame] if _is_male else MOTHER_CARRYING_BACK[frame]
 
 ## Decides the eight-direction projection for this frame, with hysteresis rather than a single
 ## switching angle — `EightDirection.update()`, the selector `CrowdAgent`'s walkers now share.

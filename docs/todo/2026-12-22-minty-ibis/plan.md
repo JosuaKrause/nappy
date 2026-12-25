@@ -52,7 +52,8 @@ The paths come first and cut the lawn into corners. Each corner gets a use: the 
 
 - **A bench** stops her with its foot as drawn: 48 by 12 px beside a path running across, 19 by 31 beside one running up. With somebody on it or not.
 - **Who stands** stops her with the foot of a standing figure, a child with its own; two who talk are one body, since nobody fits between them.
-- **Trees, the swing and the sand** have none, as today.
+- **The sand** has none, and the playground's pieces stop her (the record minty-ibis-pebbly-walrus).
+- **A tree** has a small body at its foot, about the trunk, and she passes under its crown (inbox #2846 in gentle-sparrow; the entry striped-kestrel).
 - They make no noise and are no part of the crowd.
 - **28 px stay free** past every body, checked before it is placed; the sketch's flood over the lawn becomes a test over generated cities, from every way in, to the swing too.
 - Day 12: who gets up and goes takes the body along; the bench keeps its own.

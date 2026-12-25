@@ -43,6 +43,6 @@ func stands_over_a_foot(row: EventDef, at: Vector2, facing: Vector2) -> bool:
 	if not row.has_a_body() or row.stands_in_ranks():
 		return false
 	var stance := BodyStance.of(_map, row, at, facing)
-	if row.body().is_a_vehicle() and _map.fixtures().has_a_pit_under(stance.parked_ground()):
+	if row.body().stands_on_its_ground() and _map.fixtures().has_a_pit_under(stance.parked_ground()):
 		return true
 	return _map.fixtures().has_a_foot_under(stance.pieces())

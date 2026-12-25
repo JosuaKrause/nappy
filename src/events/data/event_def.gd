@@ -15,7 +15,7 @@ const HEAT_HUNTS_LEVEL := Tuning.RESISTANCE_GOAL - 1
 ## guard's one radius, and the hunting vans' before they let their men out. Drawn at the run's
 ## `ChargerTiming.notice()` of this, 225px as shipped, since the player found 180px way too small
 ## for a charger to notice her within (curly-moose #803). Over
-## `PursuitSpec.standoff(Tuning.HEAT_HUNTS_SPEED, 54)` (132px, against the van's own inner radius),
+## `PursuitSpec.standoff(Tuning.PURSUER_SPEED, 54)` (159px, against the van's own inner radius),
 ## since under the stand-off the whole notice is spent standing still; a van never notices her past
 ## its 250px field (`at_heat()`), where it would decide about her before she can feel it.
 const HEAT_HUNTS_WITHIN := 180.0
@@ -29,7 +29,7 @@ const HEAT_INVESTIGATES_LEVEL := 3
 ## man gets out, in px, as written. Drawn at the run's `ChargerTiming.notice()` of this, as
 ## every charger's notice is (curly-moose #803), and **never past the patrol's own 185px outer
 ## radius** (`at_heat()`), so it decides about her only once she can feel it: 185px as shipped.
-## Wider than the man's stand-off (116px), so he usually gets out with room to hold his ground and
+## Wider than the man's stand-off (143px), so he usually gets out with room to hold his ground and
 ## give the notice he owes her (`PursuitSpec.Start.SETS_OFF_BESIDE_HER` covers him when she is
 ## nearer). Once he is back in, the car stands for her while she is in its lane within the radius
 ## it stopped at (`EventCarDriving.stand_for_her()`), so stopped however far out, it never pulls
@@ -92,7 +92,7 @@ enum Look {
 	POSTER_CREW_SQUARE, ## The same crew at a free-standing advertising column, which is what a
 	                    ## square has instead of a wall. Its own look, since two rows that draw
 	                    ## the same man are one look.
-	ROADBLOCK,    ## Poured concrete and a hazard stripe. A street being *held*.
+	ROADBLOCK,    ## What the police or the army hold a street with (`BarrierKit`), a sidewalk left free.
 	UNMARKED_VAN, ## No windows, no livery, a door standing open. The one with a hole in it.
 	ROBBER,       ## A man in a hood, drawn from his model (`ModelledFigure.robber()`): he waits, warns her
 	              ## standing or walking at her, sprints, reaches for her and walks off.
@@ -106,7 +106,7 @@ enum Look {
 	CAR_ACCIDENT, ## Two cars locked together, glass and an onlooker on each pavement.
 	SKIP,         ## A skip across its sidewalk. Half of a soft seal.
 	SCAFFOLDING,  ## Poles and boards closing the footway. The other half of a soft seal.
-	BURST_MAIN,   ## A crater, water across the asphalt, a barrier at each kerb.
+	BURST_MAIN,   ## A hole a burst main washed out, between two rows of barricades (`StreetLoop`).
 	MOVING_VAN, ## A lorry parked across its sidewalk with its ramp down.
 	BURNT_OUT_CAR, ## A car burnt to the shell, `BURNT_SHELL`'s charred palette at vehicle scale.
 	COLLAPSED_FRONTAGE, ## A frontage spilled into the street, brick and a fallen beam.
@@ -155,9 +155,8 @@ enum Look {
 	                  ## the street, where it is only ever heard (and lit); what it leaves there is
 	                  ## the crater, a row of its own.
 	# ---- the roadblock that shuts its whole street ----
-	CLOSING_ROADBLOCK, ## A lower barrier than `ROADBLOCK`'s, wall to wall, with a coil of razor
-	                   ## wire along its top and square red and cream blocks on its face: a
-	                   ## street shut, nobody past. Badged by one block under the wire.
+	CLOSING_ROADBLOCK, ## The same barriers from wall to wall with their sign, which the other has not
+	                   ## (`BarrierKit.Piece.ROAD`): a street shut, nobody past.
 	# ---- the escape's explosion's crater ----
 	LANE_CRATER, ## The hole an off-screen burst leaves in the road, one lane wide: `IMPACT_CRATER`'s
 	             ## ground drawn a tile across, flat, centred and unshadowed like it, so a car
@@ -237,7 +236,6 @@ func _init(draft: EventDraft) -> void:
 	_ground_weights = draft.drafted_ground_weights()
 	_placement = draft.drafted_ground()
 	_repeat_every = draft.drafted_repeat_every()
-	_repeat_after = draft.drafted_repeat_after()
 	_duration = draft.drafted_duration()
 	_spawn_mode = draft.drafted_spawn_mode()
 	_from_day_after = draft.drafted_switch()
@@ -430,6 +428,14 @@ func solid_reach() -> float:
 func is_solid_in_parts() -> bool:
 	return not _body.declared_pieces().is_empty()
 
+## **Whether it shuts a street by its noise**: it leaves ground free beside its bodies
+## (`is_solid_in_parts()`), and its field over that ground is what keeps her from walking past
+## *(PLAYTEST-01 12: "block off all other roads with events that cause excitement overload";
+## PLAYTEST-63: "it should emanate an excitement field that prevents the player from walking past
+## it")*. The crash. Asked of a row that seals a street (`SealPlanner`).
+func shuts_a_street_by_its_noise() -> bool:
+	return is_solid_in_parts() and _field.has_a_field()
+
 ## Whether it moves along a route of its own (`RouteSpec.moves()`).
 func moves() -> bool:
 	return _route.moves()
@@ -514,10 +520,6 @@ func field() -> FieldSpec:
 ## row that comes once. A plan may carry its own (`EventPlan.comes_again_every()`), as each of
 ## the basement's vents keeps its own period.
 var _repeat_every: float
-## Seconds from one of a planned row's instances being done — finished, or leaving the end of its
-## route — to the next coming: the masked man, another of whom comes up the shaft this long after
-## the last has run out of the top of it. 0 for a row that does not wait on its last one.
-var _repeat_after: float
 
 var _duration: float
 
@@ -587,7 +589,9 @@ func is_sent_ahead() -> bool:
 ## place sets off (`EventDraft.set_off_within()`): the masked man on the escape's stairs and the
 ## escape city's explosions. A plan of such a row is not in the world until she comes within this
 ## of where it starts (`SetOffWatch`), and then comes under its warning, its badge pointing at that
-## place, with its telegraph spent.
+## place, with its telegraph spent. **The masked man is sent by her step onto a door instead**
+## (`EventPlan.come_whenever_she_steps_on()`), and this is how far from where he starts that door puts
+## her, which `warning_time()` counts from.
 var _set_off_within := 0.0
 
 ## Whether a place sets it off (`_set_off_within`): not in the world until she comes near where it
@@ -600,44 +604,22 @@ func is_set_off_by_a_place() -> bool:
 func sets_off_within() -> float:
 	return _set_off_within
 
-## **Whether walking into its place may set it off at once** (`as_set_off_at_once()`): a thing
-## that comes at her from there, where its set-off distance alone, with no badge up first, keeps it
-## as far from her as its warning owes (`minimum_telegraph()`), as the masked man's 426px does
-## against his catch — the same reckoning `warning_time()` holds the copy to. **A thing that stands
-## where it comes is warned for its own `warned_for()` whichever way she came in** (the escape
-## city's explosion): it comes all at once, with no approach for her to watch, so the badge before
-## it is the whole of its notice *(minty-lemur #785: explosions off screen with a warning sign
-## showing the explosion)*.
-func may_be_set_off_at_once() -> bool:
-	if not is_set_off_by_a_place() or comes_all_at_once():
-		return false
-	return _time_to_reach_from(_where_set_off_at_once()) + 0.001 >= minimum_telegraph()
-
-## How far from her the copy set off at once comes (`as_set_off_at_once()`): its set-off
-## distance, and never nearer than a thing just out of sight.
-func _where_set_off_at_once() -> float:
-	return maxf(Offscreen.min_boundary(), _set_off_within)
+## How near her it is created, at the nearest, in px: just out of sight on the view's short axis, and for a
+## row that comes at her from a place (the masked man) as far off as its place sets it off. What she walks
+## while its badge is up alone takes nothing off that: the ground that sends him is a door's, which holds
+## her until it has put her down on his stairs.
+func _created_at_the_nearest() -> float:
+	if is_set_off_by_a_place() and not comes_all_at_once():
+		return maxf(Offscreen.min_boundary(), _set_off_within)
+	return Offscreen.min_boundary()
 
 ## **How long after it is created `created_at` px from her it can first reach her**, both closing:
 ## its own speed and her walk, to its reach (its lethal reach for a row that ends the day, its
-## field's otherwise). What `warning_time()` adds to the badge, and what decides whether a place
-## may set a row off at once (`may_be_set_off_at_once()`), so the two cannot reckon it apart.
+## field's otherwise). What `warning_time()` adds to the badge.
 func _time_to_reach_from(created_at: float) -> float:
 	var closing := _route.speed() + Tuning.WALK_SPEED
 	var reach := lethal_reach() if ends_the_day() else field_reach()
 	return maxf(0.0, created_at - reach) / closing
-
-## **The copy a place sets off at once**: its badge up alone for no time, for her walking into its
-## place, so it comes on the tick she reaches it, as near as its set-off distance; asked only of a
-## row that `may_be_set_off_at_once()`. The row itself is warned for its own `warned_for()` first,
-## for her already inside its place when it may come, or arriving inside it through a door
-## (`SetOffWatch`). Validated as it is made.
-func as_set_off_at_once() -> EventDef:
-	var draft := redraft()
-	draft.warning(_warning.cut_to(0.0))
-	var variant := draft.build()
-	variant.validate()
-	return variant
 
 ## Whether the director warns of it first in the lane of the road beside her when it sends it
 ## ahead of her (`SentAhead.is_warned_first()`, a row of the road, `keeps_to_the_carriageway()`):
@@ -960,10 +942,10 @@ var _shuts_its_sidewalk := false
 ## Under 0 until it is read.
 var _off_its_tile_by := -1.0
 
-## Whether the row draws itself as a spread laid along its street's axis (`BodySpec.Lie.SPREAD`), so a
-## corner, which belongs to two streets at once, is no ground for it.
-func lies_as_a_spread() -> bool:
-	return _body.lies() == BodySpec.Lie.SPREAD
+## Whether no corner of a sidewalk takes it, which belongs to two streets at once, since the row is made for one: a spread
+## laid along its street's axis (`BodySpec.Lie.SPREAD`), and what fills its sidewalk.
+func takes_no_corner() -> bool:
+	return _body.lies() == BodySpec.Lie.SPREAD or _body.fills_as() != &""
 
 ## Whether the row is people standing in ranks along their street (`BodySpec.Lie.ALONG`): the protest's
 ## placards and the firefight's two sides, a crowd as wide as the crossing it stands on.
@@ -985,11 +967,6 @@ func burns_its_front() -> bool:
 ## that calls none: the burning building calls the fire engine in.
 func calls_in() -> String:
 	return _aftermath.calls_in()
-
-## Seconds after one of its instances ends that the next comes, or 0 for a row that does not come
-## again on a clock (`_repeat_after`). A plan made of it starts from this.
-func comes_again_after() -> float:
-	return _repeat_after
 
 ## **The first day the row may be used as a seal**, which ordinary availability (`available_on()`)
 ## cannot say for a `SCRIPTED` row: its `_scripted_day` is a day nobody plays, `barricade`'s own is
@@ -1076,8 +1053,7 @@ enum Pavement {
 	## row whose `OnHerWay.pastes_a_front()` is set).
 	AT_THE_FRONT,
 	## **Parked beside a road**: placed on the tile against the kerb, where `AT_THE_KERB` is, and standing across its
-	## sidewalk so that she fits past on neither side (`SidewalkStance`). Every vehicle parked along its street, and the
-	## skip.
+	## sidewalk so that she fits past on neither side (`SidewalkStance`). Every vehicle parked along its street.
 	PARKED,
 }
 
@@ -1335,7 +1311,7 @@ func at_heat(level: int, chargers: ChargerTiming) -> EventDef:
 	hot.notice(NoticeSpec.at(notices_within))
 	if _hunts.pursuit() != null:
 		# He hunts as the row says, at the ladder's own speed.
-		hot.pursuit(_hunts.pursuit().at_speed(Tuning.HEAT_HUNTS_SPEED))
+		hot.pursuit(_hunts.pursuit().at_speed(Tuning.PURSUER_SPEED))
 		# The shared trigger is authored once, against the widest cold field in the catalogue
 		# (`abduction`'s 250px); a row whose own field reaches less far would notice her from
 		# outside its own field, which `Tuning.validate_pursuit()` refuses. Widening only the hunting
@@ -1392,10 +1368,10 @@ func validate() -> bool:
 	# **A row that comes again comes from a plan**: a repeat is kept on its plan's clock, and only a
 	# `MAP` row has a plan.
 	# `MAP` row has a plan to keep it on.
-	if _repeat_every < 0.0 or _repeat_after < 0.0:
+	if _repeat_every < 0.0:
 		push_error("event '%s' repeats after a negative wait" % _id)
 		return false
-	if (_repeat_every > 0.0 or _repeat_after > 0.0) and _spawn_mode != SpawnMode.MAP:
+	if _repeat_every > 0.0 and _spawn_mode != SpawnMode.MAP:
 		push_error("event '%s' repeats but is not MAP-sited: only a plan can bring it again" % _id)
 		return false
 	if not _body.says_what_it_stands_as():
@@ -1844,16 +1820,12 @@ func nearest_crouch() -> float:
 ## where it is created. Created closest (`Offscreen.min_boundary()`, just out of sight on the
 ## view's short axis) and reaching her with her walking into it: at its lethal reach for a
 ## row that ends the day, and at its field's forward reach for any other. A field that already covers her
-## where it is created adds nothing. **A row a place sets off at once** (`as_set_off_at_once()`,
-## its badge alone for no time) is created on the tick she walks into its place, so as far from
-## her as its set-off distance (`sets_off_within()`), never nearer than just out of sight.
+## where it is created adds nothing. **A row that comes at her from a place** (the masked man) is
+## created as far from her as its place sets it off (`_created_at_the_nearest()`).
 func warning_time() -> float:
 	if not warns_before_it_exists():
 		return telegraphs_for()
-	var created_at := Offscreen.min_boundary()
-	if is_set_off_by_a_place() and warned_for() <= 0.0:
-		created_at = _where_set_off_at_once()
-	return warned_for() + _time_to_reach_from(created_at)
+	return warned_for() + _time_to_reach_from(_created_at_the_nearest())
 
 ## How long this row's badge is up alone, with nothing in the world, before it is placed just out of
 ## sight (`PendingWarning`), for a row warned of before it exists. A pursuer's is its
@@ -2119,10 +2091,10 @@ func core_reach() -> float:
 
 ## **The shape its field is priced from** (`EventInstance.field_shape()`), and the reach a long
 ## body gives it (`field_reach()`): its body's shape, or none — a point at its centre — for a row whose
-## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine) or that has no
-## shape.
+## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine), for a parked vehicle or for one that
+## has no shape. What fills its sidewalk is priced from its centre too, so how long a thing is carries its noise no further.
 func datum() -> GroundShape:
-	return null if _field.is_priced_from_its_centre() or _body.is_a_vehicle() else ground_shape()
+	return null if _field.is_priced_from_its_centre() or _body.stands_on_its_ground() else ground_shape()
 
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.
@@ -2240,7 +2212,7 @@ static func _curb_to_the_far_column(street: StreetSection) -> float:
 ## denies beside it (`EventPlan.denies()`).
 func line_reach() -> float:
 	if _line_reach < 0.0:
-		var body_reach := 0.0 if _body.is_a_vehicle() else obstructs_within()
+		var body_reach := 0.0 if _body.stands_on_its_ground() else obstructs_within()
 		_line_reach = maxf(heard_within() if ends_the_day() else loud_within(), body_reach)
 	return _line_reach
 
@@ -2282,8 +2254,8 @@ func announces_its_coming(walk_speed: float) -> bool:
 
 ## **Whether it comes all at once**: warned of before it exists and standing where it comes, so
 ## there is no approach for her to watch — the escape city's explosion. Its badge is the whole of
-## its notice: it gets one whatever its speed (`announces_its_coming()`), a place never sets it
-## off at once (`may_be_set_off_at_once()`), and a place puts its badge up only where her moving
+## its notice: it gets one whatever its speed (`announces_its_coming()`), and a place puts its badge
+## up only where her moving
 ## during it cannot bring the place into her sight (`SetOffWatch`).
 func comes_all_at_once() -> bool:
 	return _warning.is_warned_first() and not _route.moves()

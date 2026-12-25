@@ -27,7 +27,7 @@ extends Control
 ##
 ## **What it reads is the day's events, not a day.** It asks the `EventManager` it is handed for
 ## `instances()`, which the manager answers in the city and in the building alike — so the masked
-## man coming up a stairwell is announced exactly the way a fire engine coming down a street is.
+## man coming down a stairwell is announced exactly the way a fire engine coming down a street is.
 ## See `setup()`.
 ##
 ## **Every badge is a warning put up before its thing exists.** The manager's `pending_warnings()`
@@ -251,7 +251,7 @@ func _draw_arrow(def: EventDef, world_position: Vector2, distance: float,
 	# `announces_its_coming()`; every warned row announces, so the two paths draw the same rows.)
 	# The size comes from the region table rather than from the texture, so the badge's own fit is
 	# arithmetic that needs nothing loaded; the region itself is the one thing here that does, and
-	# the `events` page and the `men`'s are held for the whole process from either boot's own loading
+	# the `events`, `men` and `dogs` pages are held for the whole process from either boot's own loading
 	# window (`main.RESIDENT_GROUPS`), so they are there in the building as in the city.
 	var silhouette := EventPictures.silhouette_of(def.picture())
 	var art := Vector2(AtlasTable.baked().native_size(silhouette[0]))

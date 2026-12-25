@@ -24,7 +24,7 @@ somewhere.
   from north, and the pair of `@`s is a delimiter rather than decoration: a bearing's digits would
   otherwise run into the next step's. Every step presses both `move_*` axes at fractional strength
   through the same call the touch scheme uses, so the vector stays unit length and the rig walks at
-  `Tuning.WALK_SPEED` (92px/s) — **a step must never press a vector shorter than one**, which is
+  `Tuning.WALK_SPEED` (124px/s) — **a step must never press a vector shorter than one**, which is
   the rule `tests/test_touch.gd` holds for every input path. A malformed step fails the whole
   script rather than being skipped, because a script that silently drops one walks a different
   route than the one asked for. Three more shapes, for a trailer shot's path of several legs
@@ -74,7 +74,7 @@ somewhere.
   woolly-finch 16). A still lands on a two-second turn, a stride or a wing beat by luck, and cannot
   establish that motion was smooth; the burst is the same rig with thirty-six frames over three
   seconds and a timing record, so **evidence about anything that moves is a burst, not a
-  screenshot**. `tools/shot.sh out.png 10 --seed 4242 --spawn signal --layers 2,3 --press
+  screenshot**. `tools/shot.sh out.webp 10 --seed 4242 --spawn signal --layers 2,3 --press
   snapshot_burst 5` records from second five to eight and quits at ten; `tools/clip.sh` makes the
   video, and the **session-captures** skill says what is kept and what a frame may be said to prove.
 - **`--invincible` keeps the day running so the capture can wait for its moment** (woolly-finch 17).

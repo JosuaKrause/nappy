@@ -29,10 +29,42 @@ internal revision loop. For artwork, sound or any visual or audible result:
   change the artifact being reviewed.
 - Label an attempt's actual verification limits: an existing file and plausible stream metadata do
   not prove its audio or picture matches the requested result.
-- Showing an attempt does not authorize runtime installation.
+- Showing an attempt does not authorize runtime installation. **For now a model that is built,
+  reviewed and green goes into the game without waiting for the player's answer**, and is shown on the
+  page of pictures all the same (inbox #2785 in velvet-sparrow).
+
+## The page of pictures
+
+**Pictures and clips reach the player on one standing pull request, the page of pictures, and never
+in the chat, where no link to one is sent either** (inbox #2788 in olive-lemur). The orchestrating session keeps the page; a builder
+delivers what goes on it in this form.
+
+- **Its pictures are kept on its own branch and linked by that branch's commits**, put there with
+  `tools/page-branch.py` (**session-captures**, "The page of pictures' branch").
+- **The newest stands at the top of the description**, and the top holds only what they are to look at.
+- **Every picture has a name in words, written as text beside it** and used by no other picture, so
+  that they can say which one they mean.
+- **Every picture has a line saying what to compare or what to watch for**, or that there is nothing
+  to decide. A question stands there only while it is open.
+- **New is shown against new, never against an old version**, in what the picture shows and in what
+  stands around it (inbox #2706 in spry-marten, inbox #2752 in calm-gecko), and the difference it is about can be seen in the
+  picture at the size it is shown.
+- **What is answered or settled is moved, pictures and all, into the folded section of answered things**
+  (inbox #2564 in fluffy-koala), and what they have approved is not put to them again
+  (inbox #2618 in merry-alpaca).
+- **A label means the same in every picture and in every message**: an A in one picture is not
+  another thing's A in the text beside it, and a message names the picture by its name.
 
 ## Proposed, not asked for
 
+- **What of "The page of pictures" is a reading**: that new is never shown against an old version
+  (the player asked that old versions not keep turning up in mockups, inbox #2706 in spry-marten, and
+  why small things were still being added, inbox #2752 in calm-gecko), that a builder delivers in the
+  same form, that no two pictures share a name, that the difference has to be visible at the size
+  shown, and that a label keeps its meaning from one picture to the next. The rest is the player's.
+- **That a model waits for the yes given on the page once the going in without waiting ends**
+  (the point right above "The page of pictures") is the filer's reading of the player's word to decide there one by one
+  (inbox #2209 in woolly-raven; plush-owl), and holds again when the player says so (inbox #2785 in velvet-sparrow).
 - **The form of the picture a by-eye question gets** (only the options and the stages either side,
   each lettered, each said in words) is the filer's proposal, open to the player's correction. The
   player asked for a picture of the options apart from the sheet (woolly-penguin #758).

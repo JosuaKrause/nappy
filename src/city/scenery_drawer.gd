@@ -6,7 +6,7 @@ extends RefCounted
 ## one and hands it to its decals (`CityDecals.drawer`), to every closure piece
 ## (`ClosureMarker.draw_through()`), to each of the park's people (`ParkFigure.dress()`), and through
 ## its roof drawer (`RoofDrawer`) to every vent's turning rotor; an event's drawer (`EventDrawer`) holds one of its
-## own and hands it to the scenery of every crash and burst main it builds (`EventScenery.draw_through()`).
+## own and hands it to the scenery of every crash it builds (`EventScenery.draw_through()`).
 ## Each owner hands it on to the layers it makes (`SceneryLayer.drawer`).
 ##
 ## The splash at the sea wall's foot is filled through it as well (`SeaWallSplash`, `fill()`).

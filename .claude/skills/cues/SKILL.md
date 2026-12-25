@@ -142,7 +142,8 @@ count.
   (`DrawLayer.Layer.GROUND_LIGHT`).
 - **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
 - **A park's lamp is lit by the same switch and lays the same light**, round its foot (`ParkThing`; the record minty-ibis).
-- **Nothing else gets a light by analogy**: no thing but the lamps of the streets and the parks lays a light on the ground, and the glow of a
+- **The lanterns at the city's edge are lamps of the street too**: the tunnel's, the bridge's and the quay's burn by the same switch and lay the same light (`CityEdge`, `QuayLantern`; the record curly-walrus-round-rabbit).
+- **Nothing else gets a light by analogy**: no thing but the lamps of the streets, the parks and the city's edge lays a light on the ground, and the glow of a
   light for people on foot, which stays on its post, is no licence for another.
 
 `FixtureSprite` and a park's `ParkThing` draw it, each through one `LampLight` (`LampShine`).
@@ -249,6 +250,13 @@ not in the catalogue, a car, has nothing at all.
 If a new kind of thing needs a cue from the table, it draws the same shape from the same place. **A
 second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 
+**Nothing the world hangs over the street covers a mark.** Her exclamation mark, the baby's cue and the thought are on
+`DrawLayer.Layer.WARNING`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
+lanterns, lies under that layer and says what it covers (`Overhangs`), and a caret there is drawn on a node raised to it
+(`MarkNode`). Something new that hangs over the street adds its area there. **A caret never stands over a thing nobody can see
+yet**: where what hangs there hides a thing whole, the tunnel's full dark, the thing has none until its near end is out
+(`Overhangs.hides()`), so it never points at bare rock.
+
 `Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the
 first just said. `stand_down(source)` is the smallest thing that is not a setter.
@@ -281,7 +289,8 @@ the run lesson holds the line of text** (`HudLines`: one line of text at a time,
 two-channel rule's second channel is knowingly withheld: the run lesson is an instruction about danger. The line shows
 whether or not the control lessons are learned, since the bubble is already rationed by the run's
 `HintLedger`. It names no place she could not know (inbox #2152 in speckled-pelican): the
-wrong way on day 1 says only that this does not look right and that she will try a different way, since
+wrong way on day 1 says only that this is not the way she planned and that she will go back to it, or, on a
+shut street, that this does not look right and that she will try a different way, since
 she cannot know where the park is, and no line names a direction at all (the orchestrator's pick, below). Its box stands between the two corners the on-screen controls cover, under where she and the pram come to
 however far the camera leads her, so that it never lies over them, and every line fits it on one line.
 

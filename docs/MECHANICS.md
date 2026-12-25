@@ -12,9 +12,9 @@ The win meter. Fills only under the right conditions.
 | Condition | Rate (per second) |
 | --- | --- |
 | Walking, excitement below calm threshold | `+0.42` |
-| Walking, in a **four-block calm zone** | `+0.42 × 15` = `+6.3` |
-| Walking, in a **two-block** calm area | `+0.42 × 21.2` = `+8.9` |
-| Walking, in a **single-block** calm area | `+0.42 × 30` = `+12.6` |
+| Walking, in a **four-block calm zone** | `+0.42 × 20` = `+8.4` |
+| Walking, in a **two-block** calm area | `+0.42 × 28.3` = `+11.9` |
+| Walking, in a **single-block** calm area | `+0.42 × 40` = `+16.8` |
 | Running | `0` (never fills while running) |
 | Idle / near-idle | `-1.0` (drains) |
 | Excitement at or above `CALM_THRESHOLD` | `0` (frozen, never drains) |
@@ -38,8 +38,8 @@ other, and they are what makes the walk the game:
 
 - A whole day of undisturbed street walking reaches about **76** of 100. The street is real
   progress and can never be enough, so circling the starting block cannot win a day.
-- A calm stretch clears the meter in **15.9s** in a four-block zone and **7.9s** in a single
-  block, and the walk out has already contributed. A second in a park is worth fifteen on the
+- A calm stretch clears the meter in **11.9s** in a four-block zone and **6.0s** in a single
+  block, and the walk out has already contributed. A second in a park is worth twenty on the
   pavement, because the park has to be *obviously* the answer. **The reward moves whenever the walk
   to it gets harder**: everything between the doorstep and the park — a solid catalogue, a crowd
   that bites, a pacing man, a robber — is spent on the way there, which is where the day is meant
@@ -50,15 +50,15 @@ other, and they are what makes the walk the game:
 
 **And the calm has to be big enough to walk in.** The three rates above are jointly sufficient for
 a *lap*: progress requires motion, so a calm area smaller than a stretch of walking is somewhere you
-circle rather than somewhere you go. A four-block calm zone is 928×1008px — 14.9s corner to corner
-against the 15.9s a full meter takes — so the calm is a route. A two-block zone is the same claim on
-one axis: 928px long across or 1008px up, 10.1s or 11.0s end to end against the 11.2s two blocks fill in. The margins are narrow
+circle rather than somewhere you go. A four-block calm zone is 928×1008px — 11.0s corner to corner
+against the 11.9s a full meter takes — so the calm is a route. A two-block zone is the same claim on
+one axis: 928px long across or 1008px up, 7.5s or 8.1s end to end against the 8.4s two blocks fill in. The margins are narrow
 and it is the relationship rather than either number that has to survive: **a calm area must be more
 than one lap wide.** See `docs/CITY.md`, "Calm zones".
 
 **The rate is a curve over the lot's size, and it exists to pay for that lap rather than to be
-generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **15x for four
-blocks, 21.2x for two, 30x for one.**
+generous.** It goes as `1 / sqrt(blocks)`, normalised so a 2x2 zone is the base — **20x for four
+blocks, 28.3x for two, 40x for one.**
 
 **It divides by the side rather than by the block count**, and that is the trap in it: a 1x1
 against a 2x2 is a factor of two in width and *four* in area, so dividing by blocks makes a single
@@ -378,23 +378,29 @@ This makes the walk home a real second act rather than a victory lap.
 
 | Property | Value |
 | --- | --- |
-| Walk speed | `92 px/s` |
-| Run speed | `168 px/s` |
-| Acceleration | `700 px/s²` |
-| Friction (deceleration) | `900 px/s²` |
+| Walk speed | `124.2 px/s` |
+| Run speed | `226.8 px/s` |
+| Acceleration | `945 px/s²` |
+| Friction (letting go, or steering aside or back) | `1640 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
+
+**The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it
+take her 4.9 s across the screen and 5.0 s up it. What is timed to her pace is worked out from it: every pursuer goes
+halfway between her walk and her run (`Tuning.PURSUER_SPEED`), a horn sounds for so many of her crossings of the road, and
+the things that run down her sidewalk keep a lead over her walk. The crowd, the cars, the cyclist and the
+seconds of a day are not.
 
 **Every one of them is over the ground she covers, and how much of it the screen shows up and down is a setting of
 the run**: `--up-the-screen <speeds> <distances>`, two shares from 0.4 to 1, which the map hands out
 (`WorldMap.ground_rule()`, `GroundRule`). By the share of speeds (`Tuning.SPEEDS_UP_THE_SCREEN`) she is seen to go
-slower up and down the screen than across it, at 0.643 of it 59 px a second beside 92, while she covers as much ground,
+slower up and down the screen than across it, at 0.643 of it 80 px a second beside 124, while she covers as much ground,
 takes as long to get to her walk, steps at the same rate, rolls the stroller as far and is charged for a run alike whichever way she goes.
 Only she goes by it: the crowd, the cars and every event go as fast up the screen as across it whatever it is. One
 length is measured by the share of distances (`Tuning.DISTANCES_UP_THE_SCREEN`): how near she comes to the quiet dog of
 day 1's lesson before it barks. Both ship at 1, where a px up the screen is a px across it.
 
 **What is pressed is a heading on the ground**: two arrow keys held together walk her as far across as up on the
-ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 77 px a second). A finger is
+ground, which the screen shows as less far up by the share of speeds (at 0.643, 33 degrees and 104 px a second). A finger is
 turned to the ground before it presses (`Stroller.press_for()`), so she goes exactly where a tap or the joystick points.
 
 Controls: arrow keys or WASD to walk, hold **Shift** to run, **Esc** to pause. There is no
@@ -522,7 +528,7 @@ Three things about it that only show up by walking a rig down a real pavement an
 meter, none of which a data-level test can see:
 
 - **Somebody bumped along their own line of travel steps aside**, rather than being pushed
-  further along it. She walks at 92 and they walk at 60, so pushing them straight ahead
+  further along it. She walks at 124 and they walk at 60, so pushing them straight ahead
   separates nobody: it ploughs a wedge of pedestrians down the pavement in front of her, all of
   them permanently in contact and permanently loud.
 - **A contact startles once, not once per frame.** `CrowdAgent.touching` is the hysteresis.
@@ -550,7 +556,8 @@ wrong, and `WorldContext.excitement_sources_at` still adds its sets (the events'
 **When an event figure and the crowd meet, the crowd yields and the figure keeps its course and its
 timing** (inbox #884 in plaid-raven): a charging dog does not care, and a pedestrian does not want
 to be overrun. An event figure, an event car and day 12's cordon officers are given way to; nothing
-about them changes for the crowd, so every catch, notice and departure is timed as it is with an
+about them changes for the crowd, but for the fire engine, which is too long to be driven round: the crowd makes way for it as far
+as it can, and it waits behind the cars that are before it in its lane and for a junction to be clear ([EVENTS.md](EVENTS.md)). So every catch, notice and departure is timed as it is with an
 empty street.
 
 - **A walker gives way to every figure under way, and to an object or a vehicle standing still,
@@ -632,8 +639,8 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 
    | Road | At least, to be fair | The horn |
    | --- | --- | --- |
-   | 96px | `96 × 2 / 92 = 2.09 s` | 2.2 s |
-   | 128px | 2.78 s | 2.9 s |
+   | 96px | `96 × 2 / 124.2 = 1.55 s` | 2.2 s |
+   | 128px | 2.06 s | 2.9 s |
 
    A car that speeds up counts the way it covers speeding up to its own speed, so one pulling off
    toward her warns her as long before its strike reaches her as one at its speed does. A car too slow to
@@ -648,8 +655,9 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    her, which may still sound its horn as it passes, or one turning off its line, round or into a side
    street, short of where she stands on it, which is silent. One whose turn swings its strike over her
    beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
-   it, its turn already begun included. Every horn is that least time with 0.11 s over it (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth
-   of a second. The horn is itself a jolt (~8 points), so a near miss costs something even when it
+   it, its turn already begun included. Every horn is 2.7 walks across the road (`Tuning.CAR_HORN_CROSSINGS`), more than the two it has to be, with 0.11 s
+   over them (`Tuning.FAIR_TIME_SPARE`), rounded up to a tenth of a second: the rest is time to notice and to choose, which
+   walking faster does not shorten. The horn is itself a jolt (~8 points), so a near miss costs something even when it
    stays a near miss. The crowd watches for it as far out as the fastest car drives in the longest
    horn its streets have, and half a car (`Tuning.car_horn_watch()`) — wider than the 200px the
    strike and the give-way scan use. `tests/test_tuning_fairness.gd`'s traffic check holds all of it,
@@ -723,8 +731,11 @@ The rules, and they are separable:
 - **A car asks one question of the way it will drive** (`WayPastHer`, asked of `DrivenWay`): could she touch it at a place
   of its way before it could stand there? Its way is where its whole body goes from here on: its lane, or the straight up
   to its turn, the arc and the lane it lands in, until it is past her. She is asked for on the ground she may go over
-  (`CrosswalkWish.crossings()`): the crosswalks near her, and while she is on that road the road up to 56 px beside the paint
-  to either side, so a corner she cuts is hers too. So a car that turns owes her the crosswalk it turns onto and the
+  (`CrosswalkWish.crossings()`): the crosswalks near her, from as far off as she runs while the fastest car comes to a stand
+  (146 px off the street), and while she is on that road the road up to 56 px beside the paint, and 76 px where she
+  is going there, a third of a second of her run, to either side, so a corner she cuts is hers too, from her last steps to
+  the curb on where she walks to it aslant. Running along the road to a crosswalk she has that ground as she comes to it, before
+  she is within the 56 px. So a car that turns owes her the crosswalk it turns onto and the
   one it turns off over, and not the one straight past the junction, where it never comes.
 - **Whether she has the right there is a fact about her and her light, not about the car.** Over an ordinary street she
   always has it. Over the main road she has it from her green, and a car that is still driving counts the seconds until
@@ -737,6 +748,11 @@ The rules, and they are separable:
   road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
   she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
   stands on the paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **One she runs up on from behind counts her before she is level with it.** She runs faster than any car drives, so she
+  is not left behind for its driving on. While any of it is over her crosswalk or still comes to it, it goes no faster than
+  it can stand from before she could be in front of its middle, which is where it strikes (`WayPastHer`,
+  `VehicleTouch.seconds_until_in_front()`). At its full speed that begins with her some 70 px behind its middle; who stands
+  there or walks after it holds back only one she is all but level with. A car that is off the crosswalk drives on.
 - **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
   its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the
   box stops every street that meets in it, and then the junctions their queues reach back to. One already in the box goes
@@ -749,11 +765,12 @@ The rules, and they are separable:
 - **A crowd car goes by somebody who stands along the very edge of the curb, the stroller along it, and touches her nowhere**
   (`LaneBerth`). On its
   lane's line its side is under 10px from the curb, so it keeps over toward the middle inside its own lane, by up to 7.6px on a
-  street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. It does so
+  street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. **It begins 0.6 s before she is beside it**, from where
+  she then is along the street and across it: it slows for somebody who runs up on it from behind, and once it stands it cannot steer. It does so
   anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
   out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
-  and 3 on one running across. An event's car does not: it waits for her within about a px of
-  the edge for as long as she stands.
+  and 3 on one running across. An event's car goes by her along the edge
+  the same way, but waits for the stroller; one not at its real size yet (the unmarked van) waits for her within about a px of the edge too.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit
@@ -1084,7 +1101,7 @@ start the day at once, as before. During the beat on a day with no shot the day 
 shot (the day's clock, the meters and the resistance are paused with the tree, the city runs on: cars, walkers and
 pigeons move, the walkers going round the sidewalk below her door), she is out of the world until it begins, and the HUD waits; Esc is taken and does
 nothing, and a window losing focus opens its pause when the day begins. There is no skip on such a day: the whole takes
-about a second and a half. **On days 1 and 2 she walks on down to the sidewalk and turns to the way the route goes**
+a little over a second. **On days 1 and 2 she walks on down to the sidewalk and turns to the way the route goes**
 (below); from day 3 on play begins right below the door, she facing south. **A sealed door (day 11 on) opens too**, in its own picture
 (`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the notice and its red stamp on the leaf and the seal strips torn) and shuts back to the sealed
 one, by the same rule. A save of a continued day is written as she steps out, when the day is engaged.
@@ -1120,7 +1137,7 @@ ends in it.
 - **The camera rests on the park for `REST_SECONDS` (2 s), counted from when the picture is whole** (inbox #2355 in
   woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's `IN_SECONDS`
   first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels at one speed,
-  `TRAVEL_SPEED` (300 px a second, a little over three times her walk), however long the way is** (inbox #2493 in mossy-lark), so
+  `TRAVEL_SPEED` (300 px a second, about two and a half times her walk), however long the way is** (inbox #2493 in mossy-lark), so
   a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. Her door's own sequence is held once, by every day's (above). The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
   retired as play begins (`CameraHandover`), which hands the view back to hers.
 - **The shot ends on the picture play begins with, to the pixel, centred on where play begins** (inbox #2078 in
@@ -1138,22 +1155,18 @@ ends in it.
   the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
   outruns traffic (it travels faster than the fastest car), so a
   car is in it for a second or two: the morning's own density leaves most of the pan with none. So the shot supplies cars.
-  **Seated**: before the first frame `OpeningShot.PAN_CARS` cars are placed on the streets of the
-  box (`Crowd.seat_cars_for_the_shot()`), each rolled again until `OpeningShot.suits_a_car()` takes
-  it: driving straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) at its own second across
-  the first `CAR_SEATING_SPAN` seconds, its road does not lead to the picture in the time left, and
-  the patch below never parks it before the view has it. A roll is drawn along the stretch of its
-  street the rolled car is in the view from at its second (`CrowdField.seat_within()`: the view's own
-  length, moved back by what the car drives until then), so a few rolls find a spot however long the
-  blocks are. **Kept coming**: while one of the next
-  two seconds has fewer than `Crowd.SHOT_CARS_IN_VIEW` (2) seated cars in view, each tick looks for one new place for
-  it, out of sight (`CAR_UNSEEN_ROOM` outside the view), at the second with the fewest, rolled among equals. The fresh
-  car takes the place of a seated one that nobody sees and will not see within two seconds, and with none such it
-  is one more, up to `PAN_CARS`: the hold below lets go of the seated cars it covers, so replacing alone would run
-  out of them. Found or not, that was the tick's one look, since a look costs a tick the most when every roll is
-  refused, which is nearly always while the view closes on her home (`Crowd._reseat_the_shot_cars()`; the rolls are
-  made round where the view will be, and a spot within three car gaps of another car in its lane is refused, so the
-  next resolve moves nothing a player could see). **Kept out of the picture**: the picture the shot ends on, her own camera's
+  **Laid out once**: the camera's way is known when the shot begins (`CameraWay`, `OpeningShot.way_past_the_cars()`), and so
+  are the lanes and how fast a car goes, so under the black the whole way's cars are laid out
+  (`Crowd.seat_cars_for_the_shot()`, `PanTimetable`): for every fifth of a second, cars that are in the picture then, up to
+  `PLANNED_AT_A_MOMENT` (5), each drawn on a stretch of its lane where a car may be put down today (`LanePlaces`),
+  driving straight on over open road, on a road that does not lead to the picture the shot ends on in the time left,
+  and never where the patch below would park it before the view has it. **Put down as its moment comes**: the ones the way
+  begins with stand before the first frame, and each later one is put down out of sight (`UNSEEN_ROOM` outside the view),
+  short of a junction, as late as that allows. What nobody can know ahead is asked then, once: whether fewer than
+  `CARS_IN_VIEW` (2) of the shot's cars will be in view as it comes in, and whether another car is on the spot or in
+  the junction. A car left out is not looked for again; a later one of the timetable stands for the same seconds, and one
+  that a hold takes or a light keeps back is made up for the same way. A car that has been through the picture goes, out of
+  sight. **Kept out of the picture**: the picture the shot ends on, her own camera's
   view, and every place a car could drive to it from in the time left, at the fastest a car goes and
   with `CAR_PATCH_ROOM` over (`OpeningShot._car_patch()`), is held for new cars from the first frame and on every tick
   (`Crowd.hold_new_cars_in()`, handed on through `car_patch_changed`; the hold parks the cars out
@@ -1161,15 +1174,14 @@ ends in it.
   then along (`HeldGround`), so a street the view travels a block or two aside from her home keeps its
   cars, which have the corner to go round. The patch shrinks to the picture as the
   hand-over nears, a car outside it cannot reach the picture in time, and a car out of sight inside
-  it is parked, a seated car being let go of rather than parked for later (`_park()`), and another seated in its stead where the shot's question allows one. A car in
+  it is parked, a seated car being let go of rather than parked for later (`_park()`). A car in
   view is left driving, so nothing appears or vanishes in view.
   **What it does not promise**: the view is on the picture for the shot's last two seconds or so, when no
   car can be in it, and a seated car's road is predicted as a straight line, so a car that turns is
   not where it was placed for. **At the hand-over every car seated for the shot goes**
   (`Crowd.let_go_of_the_shot_cars()`: in sight or not, since the crowd's radius reaches past her
   screen and one left just off it would drive into her first picture while the door stands open), and
-  with it the crowd's questions to the shot, which is freed a moment later (`_reseat_the_shot_cars()`
-  has nothing to ask). The cars standing in her first picture are parked first
+  with it the timetable and the crowd's questions to the shot, which is freed a moment later. The cars standing in her first picture are parked first
   (`Crowd.park_cars_in()`), so a skip, which reaches the hand-over from the middle of the pan,
   leaves none at her door. Then the whole city's hold takes over (`Crowd.hold_new_cars()`, which
   replaces the patch's), the day's own cars in view drive on and leave, and the car-free start above
@@ -1184,7 +1196,8 @@ ends in it.
   waits where it is to be seated again (`CrowdField.outrun_the_walkers()`), and a few are made over the day's count
   while none is free. At the hand-over a walker re-enters at the edge again and those over the count go, out of sight
   only (`Crowd.let_go_of_the_shot_walkers()`). **Nobody walks where she comes out**: the crowd goes round the sidewalk
-  below her door (`CityMap.doorstep_tiles()`) until she is out. A skip cuts the view, so the box goes to her with it
+  below her door (`CityMap.doorstep_tiles()`) until she has walked off it, so nobody walks into her while she still
+  stands where the game put her (`DoorstepHold`). A skip cuts the view, so the box goes to her with it
   and everybody is placed anew there (`Crowd.place_the_walkers_anew()`).
 - **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked
   vehicles, works, closures, stalls and people of the day's events, the lesson's own first, each at its
@@ -1273,8 +1286,8 @@ lead, so a turn up the screen stays soft.
 
 **The longer she keeps going one way, the further the picture reaches that way** (`LeadGrowth`): by up
 to `Tuning.CAMERA_LEAD_GROWS_ACROSS` across the screen, `CAMERA_LEAD_GROWS_DOWN` down it and
-`CAMERA_LEAD_GROWS_UP` up it. Nothing is added in the first half second, and the whole of it is there
-after three. A step round somebody, a tap or a short stop leaves the picture still; a turn she keeps to
+`CAMERA_LEAD_GROWS_UP` up it. Nothing is added in the first 46 px of her walk (0.4 s), and the whole of it is there
+after 276 (2.2 s), worked from her pace (`LeadGrowth.WHOLE_AFTER`). A step round somebody, a tap or a short stop leaves the picture still; a turn she keeps to
 carries the added reach over to the new way, a walk the game leads her on adds nothing, and when she stands it goes away softly, the lead of her
 first steps staying. So a street she walks down shows more of what is coming, and whoever comes from
 behind her is seen later, but for the warning at the screen's edge, which stands until she can see him.
@@ -1549,7 +1562,7 @@ after the first second.
 Two rules answer it, and they are the same rule twice: the contract restated as geometry.
 
 - **`PursuitSpec.standoff()`.** The telegraph is spent closing to `standoff_reach() + speed ×
-  PURSUIT_REACTION` (the reach is the inner radius unless a row catches at a reach of its own; the alley robber catches at 26px and his lunge is measured from 38px, `PursuitSpec.lunge_reach()`, so his stand-off is 116px) and *holding* it, lunging the moment she walks in, because she will: it is sited in
+  PURSUIT_REACTION` (the reach is the inner radius unless a row catches at a reach of its own; the alley robber catches at 26px and his lunge is measured from 38px, `PursuitSpec.lunge_reach()`, so his stand-off is 143px) and *holding* it, lunging the moment she walks in, because she will: it is sited in
   front of her and forward is where she was going. Clamping the approach at zero instead leaves the
   contract true of the dog and false of the encounter — it stands politely still while she closes
   the gap herself.
@@ -1562,14 +1575,14 @@ Two rules answer it, and they are the same rule twice: the contract restated as 
 **A man put down beside her has no approach to hold a stand-off through, so the rule is stated over where
 he may be put down**: `PursuitSpec.least_gap_beside_her()`, his lunge plus `PURSUIT_MIN_MARGIN` plus what
 she walks in her `PURSUIT_REACTION` plus the ground she needs to brake a walk toward him
-(`WALK_SPEED² / (2 × ACCELERATION)`), 120px for the robber's 38px lunge. The vehicle that lets him out
+(`WALK_SPEED² / (2 × FRICTION)`), 138px for the robber's 38px lunge. The vehicle that lets him out
 does not stop while a place he may get out is nearer her (`EventInvestigation`), and
 `Tuning.validate_pursuit()` refuses a copy that keeps less or whose notice ends before she can be running
 away. It is priced for her walking at him; her running at him is the case it does not price, as
 `standoff()` does not.
 
-`charging_dog` is 130px/s and intensity 12 for two reasons worth keeping. 130 is *symmetric*:
-walking loses 38px a second and running gains 38, which is the version of "opposite outcomes" a
+`charging_dog` is 175.5px/s and intensity 12 for two reasons worth keeping. 175.5 is *symmetric*, halfway between her
+walk and her run: walking loses 51px a second and running gains 51, which is the version of "opposite outcomes" a
 player can feel. And it is lethal — it does not also need to be the loudest thing in act I.
 
 ### Why the break-off is a rate and not a distance
@@ -1594,20 +1607,21 @@ nought seconds:
 
 | she | outcome | cost |
 | --- | --- | ---: |
-| turns and runs at the lunge | it gives up 1.1s later, 68px at the closest | 0.86s of running, **12 points** |
-| dithers 0.1s, then runs | it gives up, 45px at the closest | 0.86s, 12 points |
-| dithers 0.2s or more | caught | the day |
+| turns and runs at the lunge | it gives up, 95px at the closest | 0.87s of running, **12 points** |
+| dithers 0.1s, then runs | it gives up, 60px at the closest | 0.75s, 11 points |
+| dithers 0.2s, then runs | it gives up, 30px at the closest | 0.65s, 9 points |
+| dithers 0.25s or more | caught | the day |
 | walks away | caught | the day |
 | stands still | caught | the day |
 
 **The price of the answer is flat, and that is the design**: running from a thing that follows costs
-about a tenth of the meter, and hesitating costs the day. What reacting sooner buys is margin — 68px
-against 45 — rather than a discount.
+about an eighth of the meter, and hesitating costs the day. What reacting sooner buys is margin — 95px
+against 60 — rather than a discount.
 
-**The open question is the window at the lunge**, which the table puts between 0.1s and 0.2s. She is
+**The open question is the window at the lunge**, which the table puts between 0.2s and 0.25s. She is
 walking *into* the thing at that instant, so the gap closes at its chase speed plus `WALK_SPEED` and the
 stand-off is worth about a third of the `PURSUIT_REACTION` it was bought with; reversing a walk into
-a run costs another 0.37s on top. A player answers during the **telegraph**, where the dog is
+a run costs another 0.32s on top. A player answers during the **telegraph**, where the dog is
 visible and closing for two and a half seconds, so the lunge is the worst case rather than the
 expected one — but the worst case is what a contract is for. Widening it means widening the
 stand-off, and a stand-off much past 180px is a dog that visibly reverses away from her through its
@@ -2086,7 +2100,7 @@ is in the dark as well.
 **A full clock per section, `RunConfig.FINALE_LENGTH_SECONDS` (180s), stated on its own rather than
 reused from the ordinary day's length** — the player asked that the escape not be easy, so it does
 not grow when the ordinary day does. Each section starts one as it begins, standing still behind its
-brief the way a day's stands still behind the title, so the time spent walking down three floors is
+brief the way a day's stands still behind the title, so the time spent walking down the building is
 not time the city has lost: the service door is the building's goal, which ends its day, and the
 city's begins with a whole clock. The countdown, the three losing paths, the
 `EventBus.day_time_changed` the HUD draws from, and `--invincible` standing the clock still are all
@@ -2161,7 +2175,7 @@ different than the rest of the game.")* The screen-edge badge, the excitement ha
 view's layers are built with whichever world a boot builds first and pointed at the next one when
 she walks out of the service door. What they read is the world's **events** — the day's own
 `EventManager` in both, the building's handed the building's map and its own placements
-(`BuildingPlan`) — and a crowd only where there is one, so indoors the masked man coming up a stairwell raises the same badge a
+(`BuildingPlan`) — and a crowd only where there is one, so indoors the masked man coming down a stairwell raises the same badge a
 fire engine coming down a street does, and the fire she is standing beside wears the same rim a
 dog on a sidewalk does. The debug view's fields, shadows and bounding boxes (`1`–`3`) trace the
 building's events, walls and her; the readout (`4`) names the section's day and its words beside
@@ -2180,38 +2194,57 @@ floor's hallway between her own door and the right stair door, both rows of it
 (`InteriorMap.TOP_FLOOR_RUBBLE`), so the right stairwell cannot be entered on that floor at all and
 the only flight down is the left one — which is the shaft the fire is in
 (`BuildingPlan.BURNING_SIDE`, fixed rather than rolled, since a fire on the shut side would
-leave her nothing). **The fire always stands on the second floor's level approach, never rolled**
-(`InteriorMapPlan.waypoint()` of the left shaft's second-floor landing, one cell in), so it closes
-the flight from the second floor down and the first half of the walk is the same every attempt:
-left from the third floor to the second, then across that hallway to the other stairwell and down
-to the first. The last leg is not forced: from the first floor the right shaft reaches the lobby
-and the left one stays open too, which is the way off the masked man's shaft when he comes up the
-right one. A fire on the first floor's approach would shut only the last left flight and leave the second
-one open, so she would never need to cross over. Getting past the fire means stepping through the nearest corridor door and walking to the other end of that
+leave her nothing). **The building is the lobby and two hallways above it, hers the top one** *(inbox #2568 in frosty-elk, the
+player: "two hallways forced left side first which has a fire. second you enter in the middle and the
+man chases from the top floor")*, as many floors as the front of her home shows
+(docs/CITY.md, "The home"). **The fire always stands on the first floor's level approach, never rolled**
+(`InteriorMapPlan.waypoint()` of the left shaft's first-floor landing, one cell in), so it closes
+the flight from there down to the lobby and the walk is the same every attempt: left from her floor to
+the one below, then across that hallway to the other stairwell and down it to the lobby. Getting past the
+fire means stepping through the nearest corridor door and walking to the other end of that
 hallway, which is why the two stair doors are at opposite ends; the right shaft it leads to is
 where the masked man is.
 
-**And he keeps coming.** A masked man runs the right shaft foot to top; once he is out of the top
-of it, another comes up from the foot `EventCatalogue.FINALE_PURSUER_RESPAWN_SECONDS` later, for as long
-as she is in the building. The answer is the one the row is built around — step through the
-nearest corridor door and let him pass. **A place sets him off** *(minty-dolphin #852, the player:
-"The stair guard can become a charger that is triggered by a location if necessary")*: he is not in
-the world until she comes within 426px of the foot of the shaft *(inbox #764 in minty-lemur, inbox
-#782 in minty-lemur)*, and walking into that place puts his badge up and brings him there on the same
-tick, already running, with no warning clock *(inbox #788 in minty-lemur, the player: "No delay, as
-on main")*; inside the place already when he may come, his badge is up alone for a second first.
-Coming down from the second floor, that place begins at the head of the second
-flight: from there a runner gets through to the first floor's door on every line onto the flight, and a
-walker is caught when she takes the flight holding plain left from the row level with its head tread
-or the row below, or down-left from the landing tile between the two flights. A walker who holds
-plain left from that landing tile gets through, and the margins are thin against his 23.5px catch
-*(inbox #865 in minty-dolphin)* (on the tightest runner's line, walking until he runs, then running, and turning plain
-left at row 11's centre, he comes 24.6px from her centre on the tick, 1.1px outside it; the walker
-down-left from the landing tile comes 22.7px, 0.8px inside; she is caught if she starts running 0.3s
-late). In the stairwell the foot of the shaft is off screen,
-and only the screen-edge badge shows him coming, up from his warning until he is in her view *(inbox #788 in minty-lemur: "Let's show that at least")*; the player accepted both *(inbox #782 in minty-lemur)*. So
-the side she switched to is not a side she can settle on, which is the whole point of him: the way
-down is a sequence of crossings rather than one.
+**She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to
+the door")*. She comes out on the landing in the middle of the right stairs and a masked man runs down them
+from the top floor after her, past her door and on to the lobby's landing. **That door puts her down on the
+landing, 58px below the doorway's middle** (`InteriorMapPlan.comes_out_at()`; every other door puts her
+down in its doorway), since the doorway is beside the foot of the flight he comes down and the lobby's
+door lies down and to the left: from there a stick pointed at that door takes her to the flight down. **Her
+step onto the hallway's door sends him** (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`): his
+badge goes up on the door's side of the screen as the door closes behind her, and he sets off 0.22s
+later, while it is dark, from the first steps of the top flight (`BuildingPlan.PURSUER_STARTS_DOWN`,
+50px down his line). **She cannot set off before the picture of his stairs is there**, which is the rule
+at every door of the building (`Stroller.come_out_of_a_door()`, `InteriorScene.FADE_SECONDS`): what she
+has held since before the door takes her on from that moment, so nothing on the way is won or lost in the
+dark. As the picture stands he is on the flight above her, in her view, about 165px away. He runs at the
+pace of everybody who chases her on foot (`Tuning.PURSUER_SPEED`, 175.5px/s) against her walk of 124 and
+her run of 227.
+
+**A runner gets through on every stick from straight left to 80 degrees below it** if she stands no longer
+than 0.6s once the picture is there, whether the stick was held through the dark or pushed then. Until the
+lobby's door takes her he comes no nearer than 39px, 15.5 past his catch (`EventCatalogue.MASKED_PURSUER_CATCH`,
+23.5px); in that door's fade no nearer than 37px. Held all but straight down the stick runs her into the
+landing's floor, where she stands and is caught. Going down the landing first and then turning, she has the
+same 0.6s, with 12.5px to spare on the slowest such line until the door takes her; 0.7s is in time on all of them, the slowest by a
+hair, and 0.8s on one. **A walker gets away only if she already holds her way as the picture appears, and
+then by a few pixels**: with a stick from straight left to 60 degrees below it, by 2.0 to 6.1px, as the door
+is taking her; steeper she is caught. Setting off 0.1s later she is caught but at 45 and 50 degrees (by half a
+pixel), and 0.2s later on every stick. Walking down for a second and a half before she runs is in time on
+every line down the landing. A fifth of a second up the wrong flight, up and toward him, is in time if she
+stood no longer than 0.3s first, a third of a second if she stood no longer than 0.1s, and half a second is
+not. `tests/probes/escape_stairwell_guard_trigger.gd` prints all of it.
+
+**There is no waiting him out.** Standing where she is put down is caught 0.9s after the picture is there:
+his line passes within his catch of the doorway and of every corner of the landing below it
+(`InteriorMapPlan.run_down_the_stairs()`). **The door lets her back in at once while he is after her**,
+as soon as she presses into its opening or steps up onto its tile (`InteriorScene.let_her_turn_back_while()`).
+She is put down below it, so she is back in the hallway only if she turns as the picture stands, or about
+0.1s after at a run; later he has her first. Back in the hallway she is safe, and the next step onto the
+door sends a fresh one from the top. **With nobody after her the door takes her again only once she has left
+its area**, as every door does, and here that area reaches as much further as she is put down below the
+tile. On the lobby's threshold a runner is out of his reach, and the chase ends there; a walker he may still
+catch on it, while its fade begins.
 
 **On a stair she walks the stair's own 45 degrees** *(inbox #783 in minty-lemur)*, **and off a stair the way
 she presses** *(inbox #782 in minty-lemur)*. On a flight tile any press with a leftward part walks 45 degrees to
@@ -2231,21 +2264,32 @@ flight's first or last tread she walks the whole flight within two degrees of 45
 edge; from the landing tile one row below that, she slides along the stair side for about a tile
 before she is on the line. `tests/test_interior.gd` pins the steering of every tile of both
 shafts for eight directions and an analog diagonal, and her body's heading on every flight, down and
-up; `tests/probes/escape_stairs_heading.gd` prints both.
+up; `tests/probes/escape_stairs_heading.gd` prints both. **The wedge between two flights that meet at a
+landing has no point**: it is cut off upright a little short of the landing, and past the landing's edge
+there she is on the flight down, so a press down and to its side never holds her against it. In the
+building only a press within 5 degrees of straight into a wall stops her, in place of the street's 15
+(`WorldMap.goes_along_a_wall_from()`).
 
 **The building is dark, because it is the night of the blackout.** *(The player, 2026-09-20: "it
 can be gloomy in the hallways and basement and maybe emergency (red?) lighting in the stairs".)*
 Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and the part she is in
 is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
-hallways and the lobby, darker in the windowless basement, and the red of the emergency lighting in
-the two stairwells. The light changes only when she changes part, which is under a door's fade to
+hallways and the lobby, the fire's own light at the lower hallway's west end, darker in the windowless basement, and the red of the emergency lighting in
+the two stairwells, where the fire keeps its own color and lights her the nearer she is
+(`BuildingRooms.firelight_on()`). Its flames burn down over the first steps of the flight to the lobby, and who comes
+up from there is stopped below them (`BuildingPlan.burning_steps()`). The light changes only when she changes part, which is under a door's fade to
 black. The city she walks out into is the same night, with every window, street lamp and traffic light dark
 from its first frame (docs/CITY.md, "The power station").
 
 **The night outside is light and noise, and they are separate things.** Every
 `EventCatalogue.FINALE_EXPLOSION_INTERVAL` a bomb goes off close enough to shake the building: every
 hallway window in it goes white for `InteriorScene.FINALE_WINDOW_FLASH_SECONDS` and the hallway she is in
-is lit with it, and the meter takes the hit, wherever she is standing. Between those, far more often, a distant flash lights the same
+is lit with it, and the meter takes the hit, wherever she is standing. **None comes while she is on the
+right stairs**, where the masked man is after her. **Where the first one finds her is a matter of when she
+gets there**: somebody who never stops is in the basement by then. It falls due on his stairs for somebody
+who has lost some 4 to 6s before them, and comes to her a second after she has left them, in the lobby
+(`EventPlan.stay_off()`, `BuildingPlan.EXPLOSION_AFTER_THE_STAIRS`); a later one that falls due there is
+left out. Between those, far more often, a distant flash lights the same
 windows the same way and does nothing else at all — no event, no field, nothing on the meter. A
 shelled city is what she can see out of the window; what she is charged for is only what is close
 enough to hear.
@@ -2272,8 +2316,10 @@ pocket between two vents is still never shut at both ends for long enough to fil
 **And the meter does not fall in the basement** *("let's not replenish the meter in the basement it's a
 tense situation")*: walking there earns no decay, awake or asleep, because the building answers the
 ground's decay multiplier with `InteriorScene.EXCITEMENT_DECAY_BASEMENT_MULTIPLIER` (0) on the basement's
-tiles and 1.0 elsewhere. What a blow charges her with stays until she is out, so a mistimed vent
-is paid for at the next one; the rest of the escape recovers as it always did.
+tiles. What a blow charges her with stays until she is out, so a mistimed vent
+is paid for at the next one. **The lobby before it gives back 3.8 times what other ground does**
+(`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`), so the run from the masked man, and an explosion outside that found
+her on the way down, are off the meter as she takes the basement's door; the rest of the building is an ordinary 1.0.
 
 **Two hint lines, said once each** as she starts walking a section she has not walked before:
 *"Escape the building"* and *"Escape the city"* — the same words that head each section's brief,
@@ -2299,7 +2345,7 @@ barricade catches her. See `docs/EVENTS.md`, "The heat".
 there when she walks toward them; a bright flash with each, matching the building's; random flashes
 for bombs further away; a little shake for a close one; nothing so short or quick it is dangerous
 for viewers)*. One the bag stood on a street is set off as she comes near
-it, from about 985px (`SetOffWatch`): its screen-edge badge, the mushroom cloud,
+it, from about 1045px (`SetOffWatch`): its screen-edge badge, the mushroom cloud,
 points at it for a second, and then it goes off there, but only while it and the crater it leaves
 are wholly out of her sight, so neither a bang nor a crater ever appears in her view. The distance
 is what can be out of her sight at all (`Tuning.OUT_OF_SIGHT`, with her view led as far as it goes),

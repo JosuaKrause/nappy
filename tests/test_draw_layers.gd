@@ -88,8 +88,6 @@ func _test_the_layers_keep_their_reasons(t: TestRunner) -> void:
 	var z := func(layer: int) -> int: return _z_asked_onto(layer)
 	t.check(z.call(DrawLayer.Layer.GROUND) == 0,
 			"the ground draws at the engine's default z, where a world's own ground nodes draw")
-	t.check(z.call(DrawLayer.Layer.BACKDROP) < z.call(DrawLayer.Layer.GROUND),
-			"the stairwell's walls are behind the floor")
 	t.check(z.call(DrawLayer.Layer.BUILDINGS) < z.call(DrawLayer.Layer.ENTITIES),
 			"the escape's walls and the city's bridge are under everything standing on the ground")
 	t.check(z.call(DrawLayer.Layer.BUILDINGS) < z.call(DrawLayer.Layer.DOORS)
@@ -106,7 +104,10 @@ func _test_the_layers_keep_their_reasons(t: TestRunner) -> void:
 			"a lamp's light lies on the ground, under every mark, halo, shadow and standing thing")
 	t.check(z.call(DrawLayer.Layer.ENTITIES) < z.call(DrawLayer.Layer.WARNING)
 			and z.call(DrawLayer.Layer.WARNING) < z.call(DrawLayer.Layer.OVERHEAD),
-			"a warning figure is over the street's figures and under the tunnel's dark")
+			"a warning figure is over the street's figures and under the chandeliers")
+	t.check(z.call(DrawLayer.Layer.ENTITIES) < z.call(DrawLayer.Layer.OVERHANGS)
+			and z.call(DrawLayer.Layer.OVERHANGS) < z.call(DrawLayer.Layer.WARNING),
+			"what hangs over the street is over whoever walks or drives there and under every mark")
 	for layer: int in DrawLayer.Layer.values():
 		t.check(layer == DrawLayer.Layer.DEBUG
 				or z.call(layer) < z.call(DrawLayer.Layer.DEBUG),
@@ -170,7 +171,7 @@ func _test_slices_stand_at_their_own_feet(t: TestRunner) -> void:
 func _test_a_spread_is_drawn_in_slices_ahead_of_its_instance(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
-	var def := Shipped.rows().by_id("construction")
+	var def := Shipped.rows().by_id("barricade")
 	for vertical: bool in [false, true]:
 		var what := "end-on" if vertical else "broadside"
 		var world := WorldContext.new()
@@ -229,7 +230,7 @@ func _test_the_slices_go_with_their_event(t: TestRunner) -> void:
 	var world := WorldContext.new()
 	t.add_child(world)
 	var instance := EventInstance.new()
-	instance.setup(Shipped.rows().by_id("construction"), Vector2(200.0, 200.0),
+	instance.setup(Shipped.rows().by_id("barricade"), Vector2(200.0, 200.0),
 			PackedVector2Array(), Vector2.RIGHT,
 			EventSurroundings.new().reading(Shipped.rows()) \
 			.on(WorldMap.open_ground()) \
@@ -271,21 +272,20 @@ static func _slices_in(layer: Node) -> int:
 			count += 1
 	return count
 
-## **Every long picture the item names is drawn in slices**, not only the spreads: the café, one
-## slice a table and its sitter, the protest's rank and the firefight, one slice a figure, and the
-## four wide scenes, one a tile of their run.
+## **Every long picture the item names is drawn in slices**, not only the spreads: the protest's rank and the firefight, one slice a figure, and the
+## three wide scenes, one a tile of their run.
 ## Each stands in a world in more than one slice, every slice ahead of its instance in the entity
 ## layer; a protest's back rank stands up the screen of its front rank; a wide scene's bands
 ## together cover its picture's run exactly, and end-on its slices rise toward the camera. The bands
 ## are read off a recording drawer handed in (`tests/recording_event_drawer.gd`), over the same
-## atlas, so a crash's and a burst main's scenery is still built behind each slice: the part of
+## atlas, so a crash's scenery is still built behind each slice: the part of
 ## the picture each slice of a fallen tree was drawn with, and the band each slice's scenery was
 ## cut to.
 func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
-	for id: String in ["cafe_tables", "protest", "firefight", "fallen_tree", "car_accident",
-			"burst_water_main", "works_fence"]:
+	for id: String in ["protest", "firefight", "fallen_tree", "car_accident",
+			"works_fence"]:
 		for vertical: bool in [false, true]:
 			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
 			var world := WorldContext.new()
@@ -313,7 +313,7 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 			if id == "protest" and slices.size() > 2:
 				t.check(slices[0].global_position.y < slices[slices.size() - 1].global_position.y,
 						"%s: the back rank stands up the screen of the front rank" % what)
-			if id in ["fallen_tree", "car_accident", "burst_water_main", "works_fence"]:
+			if id in ["fallen_tree", "car_accident", "works_fence"]:
 				var covered := 0.0
 				var bands := 0
 				for slice in slices:

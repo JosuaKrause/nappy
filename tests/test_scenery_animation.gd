@@ -171,7 +171,7 @@ func _test_both_rotor_phases_share_one_registration(t: TestRunner) -> void:
 	t.check(authored.size() == 2 and authored[0] == authored[1],
 			"both rotor phases share one registration in the housing canvas")
 
-## A crash and a burst main are drawn in slices, each holding its part's scenery
+## A crash is drawn in slices, each holding its part's scenery
 ## (`SpreadLook.Slice`, `EventScenery`), so what is asked here is asked of every slice's. The
 ## axis it spreads on is the street it stands on (`EastWestStreet` is one running east-west), the
 ## way the game hands `setup()` a map. What each layer of the scenery stands is read off a recording
@@ -180,7 +180,7 @@ func _test_both_rotor_phases_share_one_registration(t: TestRunner) -> void:
 func _test_event_parts(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
-	for id: String in ["car_accident", "burst_water_main"]:
+	for id: String in ["car_accident"]:
 		for vertical: bool in [false, true]:
 			var instance := EventInstance.new()
 			var laid := RecordingSceneryDrawer.new()
@@ -224,8 +224,7 @@ func _test_event_parts(t: TestRunner) -> void:
 			t.check(body != null and instance.is_solid(), "%s/%s stands a solid body" % [id, vertical])
 			t.check(first_ask,
 					"the event's first drawn frame asks for its draw, so the gate is live for the check below")
-			var period := EventPictures.CAR_ACCIDENT_SMOKE_PERIOD if id == "car_accident" \
-					else EventPictures.BURST_MAIN_SPLASH_PERIOD
+			var period := EventPictures.CAR_ACCIDENT_SMOKE_PERIOD
 			var before := {}
 			for layer: SceneryLayer in moving + still:
 				before[layer] = _pictures_on(laid, layer)
@@ -286,24 +285,21 @@ func _test_event_parts(t: TestRunner) -> void:
 	atlas.release(&"events")
 
 ## A figure whose idle frame moves only part of it (the busker's strumming arm, a poster crew's
-## brush pasting at the wall it faces, a café sitter's lean) stands as layers of its own
-## (`EventScenery`) on its event, or on its table's slice for a café, in its view's mirror. What is
+## brush pasting at the wall it faces) stands as layers of its own
+## (`EventScenery`) on its event, in its view's mirror. What is
 ## held is the player's guarantee (sunny-lynx): the frame swaps the moving layers' pictures, and
-## the stationary layers, the event's own canvas and a café's slice and table are not drawn again
+## the stationary layers, the event's own canvas are not drawn again
 ## for it. Counted off each canvas's `draw` signal, which a headless run emits like any other.
 func _test_figure_parts(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	# The row, the heading it is sited along, the street it stands on, the period it swaps on and
-	# whether its view is the mirrored one: 1 for mirrored, 0 for not, -1 for a café, whose sitters
-	# each face their own table (`tests/test_event_views.gd` holds which way).
+	# whether its view is the mirrored one: 1 for mirrored, 0 for not.
 	var cases: Array = [
 		["busker", Vector2.RIGHT, false, EventPictures.BUSKER_STRUM_PERIOD, 0],
 		["busker", Vector2.LEFT, false, EventPictures.BUSKER_STRUM_PERIOD, 1],
 		["busker", Vector2.DOWN, false, EventPictures.BUSKER_STRUM_PERIOD, 0],
 		["poster_crew", Vector2.UP, false, EventPictures.POSTER_CREW_PASTE_PERIOD, 0],
-		["cafe_tables", Vector2.RIGHT, false, EventPictures.SITTER_IDLE_PERIOD, -1],
-		["cafe_tables", Vector2.RIGHT, true, EventPictures.SITTER_IDLE_PERIOD, -1],
 	]
 	for case: Array in cases:
 		var id: String = case[0]
@@ -330,7 +326,6 @@ func _test_figure_parts(t: TestRunner) -> void:
 		instance.step(instance.telegraphs_for() + 0.01)
 		await t.get_tree().process_frame
 		var sceneries := _sceneries_of(pictures)
-		# The busker and a crew stand one figure; a café one sitter per table.
 		t.check(not sceneries.is_empty(), "%s stands its figures as layers of their own (%d)"
 				% [what, sceneries.size()])
 		var owners: Array[CanvasItem] = [instance]

@@ -1,5 +1,5 @@
 extends RefCounted
-## The "decoration" `AtlasLibrary` group — props, litter and city decals. `tests/test_atlas_library.gd`
+## The "decoration" `AtlasLibrary` group — props and city decals. `tests/test_atlas_library.gd`
 ## already covers the atlas contract every group shares (every member baked, no two regions
 ## overlap, geometry answered with nothing acquired, a page arriving and leaving with its
 ## references); this suite covers what is specific to this family: a prop's shadow reads its size
@@ -25,8 +25,6 @@ func run(t: TestRunner) -> void:
 func _test_shadow_sizes_read_the_region_table(t: TestRunner) -> void:
 	var point_cases := [
 		[Prop.Kind.BOLLARD, Prop.BOLLARD, 0.4],
-		[Prop.Kind.SACK, Prop.SACK, 0.35],
-		[Prop.Kind.SACK_PILE, Prop.SACK_PILE, 0.3],
 	]
 	for case: Array in point_cases:
 		var kind: Prop.Kind = case[0]
@@ -114,7 +112,7 @@ func _bounds(outline: PackedVector2Array) -> Rect2:
 ## drawn once with the baked oval, and none under `--polygon-shadows`, where the prop fills its own.
 func _test_a_props_shadow_is_drawn_from_the_shadow_page(t: TestRunner) -> void:
 	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE,
-			Prop.Kind.BOLLARD, Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			Prop.Kind.BOLLARD]:
 		for polygons: bool in [false, true]:
 			var library := ShadowChildren.library(polygons)
 			library.acquire(&"decoration")

@@ -68,8 +68,9 @@ var touching := false
 
 ## This body as a thing that charges the baby (`CrowdExcitement`): its field, the jolt a contact or
 ## a horn leaves and its share of the field, its clock, its ledger of what it has landed, its
-## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, which
-## is the one channel that reaches every body in the crowd whether or not it is near a road.
+## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, while it
+## can matter to her (`CrowdExcitement.has_anything_for()`), which is the one channel by which a body
+## in the crowd hears her, whether or not it is near a road.
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them
@@ -115,9 +116,12 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WID
 ##
 ## **And only while any of it can be on the screen** (`CrowdView.drawn_box()`, `DRAWN_REACH`). Most
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
-## projection; the key is still kept every frame, so nothing about the picture's own state depends
-## on where the camera is, and an agent coming back into the box redraws once on that frame whatever
-## the key says.
+## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
+## is kept (`AgentLook.advance_unseen()`, `AgentLook.goes_unseen()`), so an agent coming back into the
+## box faces the way it would have, but for a tick now and then, and redraws once on that frame whatever
+## the key says. A walker's stride and what he does while he stands (`StandingMotion`) pause off the
+## screen: he goes on from where he was last seen, and one who has stopped since comes in with both feet
+## down, looking ahead.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
@@ -149,12 +153,6 @@ func end_the_frame(delta: float) -> bool:
 	# The clocks only a crowd member keeps, its excitement's clock and the seconds of agitation a
 	# contact or a horn left, run here because every tick that is not skipped ends here.
 	_excitement.advance(delta)
-	var moving := velocity()
-	var picture := _look.picture(moving)
-	var drawn_heading := _look.heading_key()
-	var changed := picture != _picture or drawn_heading != _drawn_heading
-	_picture = picture
-	_drawn_heading = drawn_heading
 	# Off screen nothing is redrawn and no caret is projected: the picture is left as it was, and
 	# the first frame any of it (`DRAWN_REACH`) is back inside the box the screen shows
 	# (`CrowdView.drawn_box()`) redraws it from what it is now, caret included, which is before the
@@ -165,10 +163,17 @@ func end_the_frame(delta: float) -> bool:
 	if has_a_screen:
 		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
 	if has_a_screen and not _view.drawn_box().intersects(covers):
+		_look.goes_unseen()
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
-	changed = changed or _picture_is_stale
+	# Whoever may be seen takes the whole step, from the next tick on.
+	end_the_plan()
+	var picture := _look.picture(velocity())
+	var drawn_heading := _look.heading_key()
+	var changed := _picture_is_stale or picture != _picture or drawn_heading != _drawn_heading
+	_picture = picture
+	_drawn_heading = drawn_heading
 	_picture_is_stale = false
 	_drawn_every_frame = _look.changes_between_ticks() \
 			and (not has_a_screen or _view.shown_box().intersects(covers))
@@ -192,6 +197,15 @@ func end_the_frame(delta: float) -> bool:
 		queue_redraw()
 		return true
 	return false
+
+## Overrides LaneMover._is_unseen.
+func _is_unseen() -> bool:
+	return _picture_is_stale
+
+## Overrides LaneMover._ends_the_frame_unseen.
+func _ends_the_frame_unseen(delta: float, drawn: Rect2) -> bool:
+	_excitement.advance(delta)
+	return not drawn.intersects(Rect2(position + DRAWN_REACH.position, DRAWN_REACH.size))
 
 ## Overrides LaneMover._ready.
 func _ready() -> void:
@@ -254,6 +268,15 @@ var _atlas: AtlasLibrary
 func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
+## Hands this agent where its world's frame stands over the street (`Overhangs`), as the crowd makes it. An agent
+## handed none draws its caret on its own canvas everywhere.
+func use_overhangs(over_the_street: Overhangs) -> void:
+	_overhangs = over_the_street
+
+var _overhangs: Overhangs = null
+## The node the caret is drawn on over the world's frame, made the first time it is needed.
+var _raised_mark: MarkNode = null
+
 ## The picture region `name` of the atlas this agent's look draws from.
 func picture_region(name: StringName) -> AtlasTexture:
 	return _atlas.region(name)
@@ -283,9 +306,15 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	_look.restart()
 
+## A tick nobody saw it on is told apart (`AgentLook.advance_unseen()`): the flag is still up on the
+## tick it comes back on, and that tick's redraw follows.
+##
 ## Overrides LaneMover.advance_the_picture.
 func advance_the_picture(covered: Vector2) -> void:
-	_look.advance(covered)
+	if _picture_is_stale:
+		_look.advance_unseen(covered)
+	else:
+		_look.advance(covered)
 
 ## The coat, or the paintwork. Authored near-white and multiplied, the same trick the buildings use,
 ## so a crowd is not one silhouette in one colour ninety times over.
@@ -366,8 +395,32 @@ func _draw() -> void:
 		_look.draw_body(self)
 		Sprites.set_base_transform(self, Transform2D.IDENTITY)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _carets:
-		_draw_mark()
+	if _carets or _raised_mark != null:
+		_show_the_mark()
+
+## Draws the caret on this car, or has the node over the world's frame draw it where something of the frame
+## stands over the place it is drawn (`Overhangs`), so that nothing of the frame covers it. A car of which nothing is
+## out of the dark in there yet has none (`Overhangs.hides()`).
+func _show_the_mark() -> void:
+	var shown := _carets and _excitement.caret_strength() > 0 \
+			and not (_overhangs != null and _overhangs.hides(shape(), global_position, heading()))
+	var over := shown and _overhangs != null and _overhangs.near(global_position) \
+			and _overhangs.covers(_mark_room())
+	if over and _raised_mark == null:
+		_raised_mark = MarkNode.new(_draw_mark)
+		add_child(_raised_mark)
+		_raised_mark.lift(true)
+	if _raised_mark != null:
+		_raised_mark.visible = over
+		_raised_mark.queue_redraw()
+	if shown and not over:
+		_draw_mark(self)
+
+## The room the doubled caret takes at its tallest, in world px (`_draw_mark()`'s own arithmetic).
+func _mark_room() -> Rect2:
+	var top := _look.caret_height() + 10.0 + MARK_WIDTH * 1.65
+	var bottom := _look.caret_height() - MARK_WIDTH * 0.5
+	return Rect2(global_position + Vector2(-MARK_WIDTH, -top), Vector2(MARK_WIDTH * 2.0, top - bottom))
 
 ## The caret over a car, in the same two strengths `EventInstance` draws.
 ##
@@ -389,7 +442,9 @@ func _draw() -> void:
 ## the one thing a ring does that a discrete symbol does not get for free — and holds full size
 ## the rest of the time, since a projected approach with no jolt running has no envelope of its
 ## own to breathe with.
-func _draw_mark() -> void:
+##
+## Drawn on `canvas`: this body's own, or the node that carries it over the world's frame (`_show_the_mark()`).
+func _draw_mark(canvas: CanvasItem) -> void:
 	var strength := _excitement.caret_strength()
 	if strength <= 0:
 		return
@@ -404,7 +459,7 @@ func _draw_mark() -> void:
 	var scale := 0.55 + 0.45 * swell
 	var at := Vector2(0.0, -(_look.caret_height() + 10.0 * swell))
 	var colour := Palette.MARK_LETHAL if strength == 2 else Palette.MARK_COSTLY
-	Sprites.draw_caret(self, at, MARK_WIDTH * scale, colour)
+	Sprites.draw_caret(canvas, at, MARK_WIDTH * scale, colour)
 	if strength == 2:
-		Sprites.draw_caret(self, at - Vector2(0.0, MARK_WIDTH * scale * 0.85),
+		Sprites.draw_caret(canvas, at - Vector2(0.0, MARK_WIDTH * scale * 0.85),
 				MARK_WIDTH * scale, colour)

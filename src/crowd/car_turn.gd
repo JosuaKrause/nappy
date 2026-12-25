@@ -246,6 +246,11 @@ func lands_over_by() -> float:
 
 var _off_its_line := 0.0
 
+## Whether there is a circle to drive at all: none for a half turn in the street from the very middle of its road, which has no
+## radius, so no place and no heading on it is a number. The car steers on toward its lane and asks again.
+func has_a_circle() -> bool:
+	return _radius > 0.0
+
 ## How long the arc is on the ground, which is what the car's wheels roll.
 func length() -> float:
 	return _radius * (sweep - 2.0 * _eases) + _wide_radius * 2.0 * _eases

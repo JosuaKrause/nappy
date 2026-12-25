@@ -120,10 +120,11 @@ const CITY_WENT_QUIET := "The loudspeakers cut out mid-sentence."
 ## Turn back at a barrier: with an arrow (a true way back), and without one.
 const THOUGHT_BLOCKED_GO_BACK := "The way is blocked. I'd better turn back."
 const THOUGHT_BLOCKED := "I can't get through here."
-## The wrong way on day 1, with the arrow up: she cannot know where the park is, so the line says only that this
-## is not right and that she will try a different way. Once the arrow is off, the next line says what she is after,
-## a park and not the park (she may not have seen one), and no longer opens with "Wrong way.", which she cannot
-## know either.
+## Off the way the opening shot showed, on day 1, with the arrow up: on a way that goes on, only that it is not
+## the way she planned; on a street that is shut, that this is not right and that she will try a different way.
+## Neither names a direction, since she cannot know where the park is. Once the arrow is off, the last line says
+## what she is after, a park and not the park (she may not have seen one).
+const THOUGHT_OFF_THE_PLAN := "This isn't the way I planned. I'll go back to it."
 const THOUGHT_WRONG_WAY := "This doesn't look right. I'll try a different way."
 const THOUGHT_WRONG_WAY_NO_ARROW := "I should find a park."
 const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the crosswalk."
@@ -133,7 +134,7 @@ const THOUGHT_TURN_HERE := "Both sidewalks are blocked. I'll turn here."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
 ## The thought of a district door she may walk through (`WalkThroughHutWatcher`), a checkpoint hut.
-const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
+const THOUGHT_GUARD_HUT := "I can walk through the gatehouse."
 
 ## **What she calls each thing to avoid, and the sound it makes**, by the key its row declares
 ## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and the sound as a verb phrase that

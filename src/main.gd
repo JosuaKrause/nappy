@@ -40,19 +40,26 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## taken beside it in `_hold_every_page_a_day_draws()`. **Nor is `interior`**, which no ordinary
 ## day enters a building to draw; the escape's own boot takes that one.
 ##
-## **`events` and `men` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
-## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
-## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+## **`events`, `men`, `dogs` and `BarrierKit.PAGE` are held like every other one.** They carry the drawn things of the catalogue and
+## the finale's crater; the policeman, the guard and the robber; the dogs (the dog walker is out on every day); and the roadblocks and the checkpoint's
+## booths and boom. A day can stream any row drawn from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 ##
 ## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
 ## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
 ## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
+##
+## **The crane's three pages are not in this list**, about 2 MB that only a day with a crane in a street draws. Which day that
+## is, is known only once its streets are shut, so `_start()` builds a day with a loading window open, and what stands in them
+## takes and gives back its own pages there.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"park",
-	&"events", &"men", &"front_fire", &"shadows",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
+	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
-	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car",
+	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck",
+	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, SidewalkPeople.PAGE,
+	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
+	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -62,6 +69,8 @@ const NO_FURTHER_GROUPS: Array[StringName] = []
 ## And what a boot into the escape holds on top of them: the building's pictures, which no day
 ## enters a building to draw.
 const ESCAPE_ONLY_GROUPS: Array[StringName] = [&"interior"]
+## And what one that opens in the building holds until she has walked out of it: the modelled rooms.
+const BUILDING_ONLY_GROUPS: Array[StringName] = [&"interior", BuildingRooms.GROUP]
 
 @onready var _status: Label = $CanvasLayer/Status
 @onready var _status_layer: CanvasLayer = $CanvasLayer
@@ -140,6 +149,9 @@ var _step_out: DoorStepOut
 ## `_open_her_door_for_the_day()` runs at every other start of a day at her door. Built when first
 ## needed, once the city's door stands (`_the_door_opening()`); null before.
 var _door_opening: DoorOpening
+## The sidewalk below her door, kept clear of the crowd until she has walked off it
+## (`_keep_the_crowd_off_her_doorstep()`); null before the first start of a day at her door.
+var _doorstep_hold: DoorstepHold = null
 var _resistance: ResistanceDirector
 ## Where the hands of the officers who put up day 12's barrier are in their pictures, read with their page
 ## (`_hold_the_days_own_pages()`); null before the first day that needs it.
@@ -477,9 +489,10 @@ func _ready() -> void:
 	# rule the moment exists for is satisfied here instead, at the one point in the sequence where
 	# nobody is watching a frame, and no ordinary day pays for those pictures.
 	if first.section_kind() == DaySpec.Section.NONE:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS, false)
 	else:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, ESCAPE_ONLY_GROUPS)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, BUILDING_ONLY_GROUPS
+				if first.section_kind() == DaySpec.Section.BUILDING else ESCAPE_ONLY_GROUPS, true)
 	# A save whose day was under way when it was written loses that day, through the same code
 	# path an ordinary lost day takes — one nerve, the resistance given back, the same day again,
 	# and the last nerve doing exactly what it does there: a hard run ends, a normal one goes back
@@ -585,7 +598,7 @@ func _ready() -> void:
 	if walks_a_day and config.asks_for_a_frame_record():
 		_frame_recorder = FrameRecorder.new()
 		add_child(_frame_recorder)
-		_frame_recorder.setup(_flow.in_the_title, _event_source(), _crowd_now(),
+		_frame_recorder.setup(_flow.in_the_title, _in_the_opening_shot, _event_source(), _crowd_now(),
 				_city.ground_mode_in_force(), _player, _day,
 				_run, _sitting, _frame_records_dir)
 		_readout.watch_frames(_frame_recorder)
@@ -1049,7 +1062,7 @@ func _the_run_city() -> CityMap:
 ## `InteriorScene` holds the black at full opacity from the moment she reaches the door, and
 ## `_start()` clears it once she has been put down on the street, so nothing of the city is seen
 ## being assembled. The building's own events stop rather than playing on to an empty map — the
-## vents, the window flashes and the masked man who comes up the shaft every few seconds would
+## vents, the window flashes and the masked man on the stairs would
 ## otherwise run for the rest of the sequence, unseen and in the log.
 ##
 ## The world answers what its walk is won at — on a walk home the map her front door is on, on a walk
@@ -1081,6 +1094,7 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 		_build_the_escape_city(spec)
 		if _interior:
 			_interior.put_the_pictures_away()
+			_sitting.atlas().stop_holding(BuildingRooms.GROUP)
 		_add_the_route_rig_in_the_city()
 	if _building_simulation:
 		_building_simulation.events().stand_down()
@@ -1190,7 +1204,7 @@ func _build_the_escape_building() -> void:
 	_interior.exit_requested.connect(_day.reach_the_exit)
 
 	_player = _make_player()
-	_interior.arrived_through_a_door.connect(_player.reset_at)
+	_interior.arrived_through_a_door.connect(_player.come_out_of_a_door)
 	_player.use_carrying_rig()
 	_interior.add_entity(_player)
 	_player.set_camera_limits(_interior.camera_bounds())
@@ -1202,6 +1216,7 @@ func _build_the_escape_building() -> void:
 	_building_simulation = _simulation_builder().in_the_building(_interior, _interior.map(),
 			_interior.navigator(), _run)
 	_building_simulation.events().use_player(_player)
+	_interior.let_her_turn_back_while(_building_simulation.events().is_chased)
 	_building_simulation.events().use_view_focus(StrollerViewFocus.new(_player))
 	_hand_the_controls_cover_to_the_events()
 	_building_seed = _run.calendar().day_rng(_run.header().day(), "finale-interior").randi()
@@ -1285,7 +1300,7 @@ func _exit_point(exit_kind: int) -> Vector2:
 	return Vector2(spine.x, row.y)
 
 ## `--start-escape`'s raw word (`config.start_escape_at()`), mapped onto a building part's waypoint to
-## teleport to before the first frame — `"hallway_third"`, her own door, for every word this does
+## teleport to before the first frame — `"hallway_second"`, her own door, for every word this does
 ## not recognise, which covers both "not given" and a typo alike; `InteriorScene.part_world_
 ## position()` falls back the same way for a part name it does not recognise, so the two defaults
 ## agree without one calling the other. Kept here rather than in `DevFlags`, since mapping a word
@@ -1293,7 +1308,7 @@ func _exit_point(exit_kind: int) -> Vector2:
 ##
 ## `"city"` is the one answer that is not a part of the building: it boots section two on its own,
 ## with no building built at all, so a rig or a person can look at the finale's streets without
-## walking down three floors first. `_the_first_day()` is what reads it that way.
+## walking down the building first. `_the_first_day()` is what reads it that way.
 func _escape_start_part() -> String:
 	return _escape_part_for(config.start_escape_at())
 
@@ -1310,12 +1325,10 @@ static func _escape_part_for(raw: String) -> String:
 			return "lobby"
 		"basement":
 			return "basement"
-		"floor:2":
-			return "hallway_second"
 		"floor:1":
 			return "hallway_first"
 		_:
-			return "hallway_third"
+			return "hallway_second"
 
 ## `--route`'s walker (`RouteRig`, `src/dev/route_rig.gd`) on the city as it stands, started afresh
 ## by every `day_planned` from here on. `resistance` is null in the escape, which has no subquest.
@@ -1584,7 +1597,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
 ## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
 ## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
-## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
+## are seated to be in view all along the pan (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
@@ -1639,10 +1652,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
 		var pan_cars := RandomNumberGenerator.new()
 		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
-		crowd.seat_cars_for_the_shot(OpeningShot.PAN_CARS, pan_cars,
-				func(at: Vector2, velocity: Vector2, lead: float, unseen: bool) -> bool:
-					return shot.suits_a_car(at, velocity, lead, picture, unseen),
-				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
+		crowd.seat_cars_for_the_shot(shot.way_past_the_cars(picture), pan_cars)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
 
@@ -1685,6 +1695,10 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		crowd.let_go_of_the_shot_walkers()
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
+
+## Whether day 1's opening shot is running.
+func _in_the_opening_shot() -> bool:
+	return is_instance_valid(_opening_shot) and _opening_shot.is_running()
 
 ## The window lost focus while the shot ran or her door held the start of the day: the pause it would
 ## have opened opens now that play has begun, as it does for a day whose window is left.
@@ -1752,6 +1766,10 @@ func _engage_the_day() -> void:
 	_flow.engage()
 	_everybody_pauses_with_the_game_again()
 	_player.step_back_in()
+	# Where she stands above her doorstep the ground is given back here, before anything of the day asks for a way
+	# to her home, which leads over it.
+	if _doorstep_hold:
+		_doorstep_hold.watch_her(_player.global_position)
 	_hand_the_streets_her()
 	if _city:
 		_pauses_with_the_game(_city)
@@ -1857,15 +1875,12 @@ func _everybody_pauses_with_the_game_again() -> void:
 	if _step_out:
 		_step_out.process_mode = Node.PROCESS_MODE_PAUSABLE
 
-## Nobody walks where she comes out: the crowd goes round the sidewalk below her door until she is
-## out of it.
+## Nobody walks where she comes out, nor into her while she stands there: the crowd goes round the sidewalk below
+## her door until she has walked off it (`DoorstepHold`, told of her as play begins and by every tick of it).
 func _keep_the_crowd_off_her_doorstep() -> void:
-	var opening := _the_door_opening()
-	var door_way := opening.get_instance_id()
-	_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
-	var let_them_by := _city.map().release_obstruction.bind(door_way)
-	if not opening.stepped_out.is_connected(let_them_by):
-		opening.stepped_out.connect(let_them_by, CONNECT_ONE_SHOT)
+	if _doorstep_hold:
+		_doorstep_hold.give_back()
+	_doorstep_hold = DoorstepHold.new(_city.map(), _city.map().doorstep_tiles())
 
 ## She has walked out of her door and stands where play begins: the day begins.
 func _on_she_steps_out_of_her_door() -> void:
@@ -2040,7 +2055,7 @@ func _retire_the_boot_camera() -> void:
 		camera.force_update_scroll()
 
 ## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
-## another day, inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
+## another day, and the garbage's (`TrashKit.is_out_on()`), inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
 ## end of the day before. The table of the officers' hands is read with their page and handed to the resistance,
 ## so the touch that sends for them reads nothing.
 func _hold_the_days_own_pages() -> void:
@@ -2051,6 +2066,10 @@ func _hold_the_days_own_pages() -> void:
 			atlas.hold_for_the_process(group)
 		else:
 			atlas.stop_holding(group)
+	if TrashKit.is_out_on(_run.header().day()):
+		atlas.hold_for_the_process(TrashKit.ATLAS_GROUP)
+	else:
+		atlas.stop_holding(TrashKit.ATLAS_GROUP)
 	if CarriedPoles.ATLAS_GROUP in today and _hand_places == null:
 		_hand_places = HandPlaces.new()
 	if _resistance:
@@ -2069,11 +2088,11 @@ func _hold_the_days_own_pages() -> void:
 ##
 ## **The parent is known by now on every path**, which is why it is taken here rather than in a
 ## first day brief: `RunState.start_run()` rolls it (`_ready()`, a few lines above the call) and
-## a resumed run reads it off the save in the same place, both before the city is built. The other
-## parent's page is dropped rather than left held, because the held restart (`_restart_run()`)
-## reloads the scene into the same process and rerolls the choice — without this, one process that
-## restarted once would be holding both.
-func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -> void:
+## a resumed run reads it off the save in the same place, both before the city is built. They have
+## one page pushing the stroller and one `carrying` the baby, which the escape alone draws, and the boot holds the one it
+## draws. The three other pages a parent has are dropped rather than left held, because the held restart
+## (`_restart_run()`) and the escape reload the scene into the same process, and without this it would hold two.
+func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName], carrying: bool) -> void:
 	var elapsed := Time.get_ticks_msec()
 	var atlas := _sitting.atlas()
 	atlas.claim_the_loading_moments(moment)
@@ -2081,15 +2100,19 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -
 		atlas.hold_for_the_process(group)
 	for group in also:
 		atlas.hold_for_the_process(group)
-	atlas.stop_holding(Stroller.parent_atlas(not _run.header().parent_is_father()))
-	atlas.hold_for_the_process(Stroller.parent_atlas(_run.header().parent_is_father()))
+	var parent := Stroller.parent_atlas(_run.header().parent_is_father(), carrying)
+	for page in Stroller.every_parent_atlas():
+		if page != parent:
+			atlas.stop_holding(page)
+	atlas.hold_for_the_process(parent)
 	_hold_the_days_own_pages()
 	atlas.close_loading_window()
 	# Beside "city generated in N ms" for the same reason that one is printed: a reader working
 	# out where a boot went belongs next to the other numbers.
 	# The resident pages, what this boot takes on top, the run's parent and the day's own.
 	var pages := RESIDENT_GROUPS.size() + also.size() + 1 \
-			+ ResistanceHappenings.pages_of(_run.header().day()).size()
+			+ ResistanceHappenings.pages_of(_run.header().day()).size() \
+			+ int(TrashKit.is_out_on(_run.header().day()))
 	print("[Main] %d atlas pages held from %s in %d ms"
 			% [pages, moment, Time.get_ticks_msec() - elapsed])
 
@@ -2108,9 +2131,10 @@ func _exit_tree() -> void:
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
 ## open request — so the only lever left is a real draw call. Throwaway `Node2D`s draw the
 ## halo material, the lost-day grey, the south water's lines (`SouthWaterTile.lines_material()`, the material its
-## tile draws with) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
+## tile draws with), the doorway she comes out through, the colors of a picture held by number
+## (`AtlasLibrary.warm_material()`, the burst water main's) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
 ## are freed after the frame reaches the renderer. Their shader outputs are
-## transparent (the water's and the lamps' draw a transparent colour), so the boot
+## transparent (all but the halo's and the grey's draw a transparent colour), so the boot
 ## cannot flash any probe even though all sit inside the visible canvas. The sea wall's shaders
 ## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
 ## small viewport of their own, which nothing shows.
@@ -2175,8 +2199,8 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	grey_probe.queue_redraw()
 
 	var lamp_probes: Array[Node2D] = []
-	# The lamps' lights, and the doorway she comes out of her home through.
-	var shone: Array[Material] = [Stroller.doorway_material()]
+	# The lamps' lights, the doorway she comes out of her home through, and the colors of a picture held by number.
+	var shone: Array[Material] = [Stroller.doorway_material(), AtlasLibrary.warm_material()]
 	shone.append_array(LampShine.warm_materials())
 	for shining in shone:
 		var lamp_probe := Node2D.new()
@@ -2397,11 +2421,17 @@ func _pauses_with_the_game(node: Node) -> void:
 ## carries and what the next boot reads, is written here, the one place every walk of every boot
 ## passes through. **The clock runs from here**: every screen that can stand in front of the walk
 ## pauses the tree, and the day's clock pauses with it. Whatever screen comes next is the caller's.
+##
+## **A day is built with a loading window open.** Its streets are shut as it is built, and what only today's streets draw (the
+## crane) reads its page then, at the boot or between two days, before a frame of the day is walked.
 func _start(spec: DaySpec, restarted := false) -> bool:
 	# Before she is put down, so it is her camera that the start sets on her.
 	_hand_back_the_loss_view()
 	_facts.set_escape_section(spec.section_kind())
+	if spec.section_kind() == DaySpec.Section.NONE:
+		_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_STARTUP if _first_day else AtlasLibrary.MOMENT_DAY_BRIEF)
 	var errors := _flow.start(_new_director(), spec, restarted)
+	_sitting.atlas().close_loading_window()
 	_first_day = false
 	if not errors.is_empty():
 		_scene_failed(errors)
@@ -2963,6 +2993,8 @@ func _physics_process(delta: float) -> void:
 			and _day.is_running() \
 			and not _tree_is_paused():
 		_run.header().count_a_play_tick()
+		if _doorstep_hold:
+			_doorstep_hold.watch_her(_player.global_position)
 		# The resistance first, as the tree order always had it (`Resistance` is added before `Day`):
 		# the tick a day ends on does not tick the resistance once more after the end.
 		if _resistance:
@@ -3139,7 +3171,7 @@ func _pause_on_focus_lost() -> void:
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
 	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
 	# beyond what was asked, open to the player's overturn.**
-	if _opening_shot and _opening_shot.is_running():
+	if _in_the_opening_shot():
 		_focus_lost_in_the_shot = true
 		return
 	# Nor over the beat her door holds the start of a day for: the pause opens when she steps out.

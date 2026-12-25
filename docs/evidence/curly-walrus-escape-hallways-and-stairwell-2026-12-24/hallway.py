@@ -5,7 +5,8 @@ Its frame is the lobby's: x from the left end, y from the south wall to the wall
 
 - North wall: a window in every second column, a lamp in the columns between, the dead elevator in the middle.
 - South wall, which is cut low: the passages to the stairwells in the first and the last column and the shut doors of
-  the apartments, hers in the middle, each with its mat in the hallway.
+  the apartments between them, hers in the middle. A floor has three, as many as fit behind the ten windows of the
+  house's front, and from each door to the next it is four columns; across from each stands a lamp or the elevator.
 - On the top floor the ceiling has come down over the columns 8 and 9, from wall to wall.
 """
 
@@ -20,15 +21,15 @@ from inside import DOOR_HIGH, HIGH
 from lobby import COLUMN, DEEP, LONG, middle
 
 WINDOWS, LAMPS, ELEVATOR = (0, 2, 4, 6, 8, 10, 12, 14), (1, 3, 5, 9, 11, 13), 7
-STAIRS, APARTMENTS = (0, 14), (2, 5, 7, 10)
+STAIRS, APARTMENTS = (0, 14), (3, 7, 11)
 ELEVATOR_HALF = 17.0
 RADIATORS = (2, 12)
 CHANDELIER = 6
 SILL, HEAD, HALF = 31.0, 77.0, 13.4  # the fronts' windows, their sill at her waist
 BASE = 17.0
 LOW = 8.0  # how high the south wall stands where it is cut
-MATS = {2: ("7a5b41", "5d4431"), 5: ("5a5f55", "44483f"), 7: ("8a4a3a", "6b382c"), 10: ("6f6650", "554d3b")}
-LEAF = "8a6a5c"
+MATS = {3: ("7a5b41", "4f3a2a"), 7: ("8a4a3a", "5a2e25"), 11: ("5f665a", "3f443b")}
+LEAF, LEAF_EDGE = "8a5234", "c08a5c"
 TORN = [(251, 79.4), (256, 75), (263, 76), (268, 68), (277, 69), (280, 62), (286, 58), (291, 60), (297, 55), (302, 61)]
 TORN += [(311, 64), (313, 71), (325, 73), (329, 79.4)]
 PLASTER_BACK, LATH, JOIST = "d9d5c8", "9c7a52", "6e5039"
@@ -36,9 +37,11 @@ PLASTER_BACK, LATH, JOIST = "d9d5c8", "9c7a52", "6e5039"
 
 class Hallway(lobby.Lobby):
     """Builds a hallway into `scene`, with the ceiling down where `fallen`. `unseen` are the numbers of what stands between
-    it and the eye, `hanging` those of the chandelier."""
+    it and the eye, `hanging` those of the chandelier. With `burning` the stairs behind its west end are on fire, and the
+    fire's light comes in at their opening as one more layer of light."""
 
-    def __init__(self, scene, fallen, seed=3):
+    def __init__(self, scene, fallen, seed=3, burning=False):
+        self.burning = burning
         self.scene, self.lit, self.chance = scene, True, random.Random(seed)
         self.stones, self.joint = lobby.SLATE, lobby.JOINT
         self.plaster, self.ceiling = lobby.PLASTER, lobby.CEILING
@@ -59,11 +62,13 @@ class Hallway(lobby.Lobby):
             self.torn()
 
     def lights(self):
-        lamps = [((middle(c), DEEP - 6.0, 62.0), 3.6, 2.0) for c in LAMPS]
-        lamps += [((middle(CHANDELIER) + a, 58.0, 72.0), 1.6, 1.6) for a in (-9.0, 9.0)]
+        lamps = [((middle(c), DEEP - 11.0, 55.0), 3.8, 2.0) for c in LAMPS]
+        lamps += [((middle(CHANDELIER) + a, 56.0, 69.0), 1.6, 1.6) for a in (-9.0, 9.0)]
         red = [((middle(c), -22.0, 76.0), 2.8, 2.0) for c in STAIRS]
         lamps += [((middle(c), -30.0, 60.0), 1.5, 2.0) for c in (*APARTMENTS, *STAIRS)]
+        fire = [((middle(0) + a, -44.0 + b, up), 13.0, 7.0) for a, b, up in ((-4.0, 0.0, 16.0), (4.0, 4.0, 34.0))]
         return {
+            **({"fire": Light(fire)} if self.burning else {}),
             "lamps": Light(lamps),
             "windows": Light(sun=((0.34, 0.80, 0.62), 5.0, 1.5), sky=2.2),
             "red": Light(red),
@@ -124,7 +129,7 @@ class Hallway(lobby.Lobby):
         self.elevator(lift)
         self.notice(lift)
         for column in LAMPS:
-            self.lamp(middle(column), DEEP, -1, z=62.0, r=4.6)
+            inside.sconce(scene, middle(column), DEEP, 66.0)
 
     def base(self, stretches):
         """The lobby's wooden base along the north wall: a foot, raised flats, a rail."""
@@ -161,6 +166,8 @@ class Hallway(lobby.Lobby):
                 cut_block(scene, (x, -THICK, -2.0), (a, 0.0, LOW))
             x = b
         for a, b, is_open in doorways:
+            if not is_open:
+                self.framed(a, b)
             for c, d in ((a, a + 1.4), (b - 1.4, b)):  # the lining of the doorway, cut with the wall
                 scene.thing(0, 0)
                 scene.box((c, -THICK - 0.8, 0.0), (d, 0.8, LOW + 0.4), "a58a72", kind="cut")
@@ -169,13 +176,18 @@ class Hallway(lobby.Lobby):
                 scene.thing(1, 1)
                 scene.box((a + 1.4, -THICK, -1.0), (b - 1.4, 0.0, 0.1), self.stones[1], 0.1)
                 continue
-            # The door, shut on the hallway's side. It is cut with the wall, whose top runs on over it; under that is the
-            # side it turns to the flat, in its own shade.
-            for z0, z1, tone in ((-1.0, LOW - 0.3, "3a2a26"), (LOW - 0.3, LOW, LEAF)):
+            # The door, shut on the hallway's side, cut with the wall: its edge, lighter, over the panels it turns to the flat.
+            for z0, z1, y0, y1, tone in ((-1.0, LOW - 0.3, -4.4, 0.0, LEAF), (LOW - 0.3, LOW, -4.4, 0.0, LEAF_EDGE)):
+                scene.thing(1, 1)
+                scene.box((a + 1.4, y0, z0), (b - 1.4, y1, z1), tone)
+            wide = (b - a - 2.8) / 2
+            for k in range(2):
                 scene.thing(0, 0)
-                scene.box((a + 1.4, -3.6, z0), (b - 1.4, 0.0, z1), tone, kind="cut")
+                c = a + 1.4 + k * wide
+                scene.box((c + 2.0, -4.6, 0.4), (c + wide - 2.0, -4.4, LOW - 2.0), blend(LEAF, "2a1a14", 0.45))
         for column, (cloth, edge) in MATS.items():
             self.mat(middle(column), cloth, edge)
+        self.by_the_doors()
 
     def beyond(self, a, b, is_open):
         """The floor beyond a doorway, which is lost in the dark after a step or two."""
@@ -188,14 +200,51 @@ class Hallway(lobby.Lobby):
                 x = a + 1.4 + k * wide
                 tone = self.stones[(n // 2 + k) % 4] if is_open else blend("5b5048", "52473f", n % 2)
                 scene.thing(1 if n < 4 else 0, 1 if n < 4 else 0)
+                if self.burning and is_open and a < LONG / 2:
+                    dark *= 0.35
                 scene.box((x, y - 5.0, -1.0), (x + wide - 0.3, y - 0.2, 0.0), blend(tone, "18171c", dark), 0.1)
 
-    def mat(self, x, cloth, edge):
+    def framed(self, a, b):
+        """What shows of an apartment's door from the hallway: the wide casing on both sides of it, on its plinths, the wooden
+        saddle on its threshold, and the light of the flat under it while there is power."""
         scene = self.scene
-        scene.thing(1, 1)
-        scene.box((x - 10.0, 11.0, 0.1), (x + 10.0, 24.0, 0.7), edge, 0.2)
+        for side, edge in ((-1, a), (1, b)):
+            c, d = sorted((edge, edge + side * 5.0))
+            scene.thing(2, 1)
+            scene.box((c, 0.0, 0.0), (d, 2.4, LOW + 0.6), WOOD, 0.2)
+            scene.box((min(edge, edge + side * 1.6), 0.0, 0.0), (max(edge, edge + side * 1.6), 3.2, LOW + 1.0), WOOD_LIGHT, 0.2)
+            scene.thing(1, 1)
+            scene.box((c - 0.5, 0.0, 0.0), (d + 0.5, 3.8, 3.2), WOOD_DARK, 0.2)
+        scene.thing(2, 1)
+        scene.box((a, -1.0, 0.0), (b, 5.0, 0.9), "a07c52", 0.3)
         scene.thing(0, 0)
-        scene.box((x - 8.4, 13.0, 0.2), (x + 8.4, 22.0, 0.9), cloth, 0.2)
+        scene.box((a + 1.6, 0.1, 0.9), (b - 1.6, 1.5, 1.05), inside.UNDER_A_DOOR, kind="glow")
+
+    def mat(self, x, cloth, edge):
+        """A door mat of coir: its border, two stripes, and the short pile at its ends."""
+        scene, near, far, half = self.scene, 7.0, 22.0, 12.5
+        scene.thing(2, 1)
+        scene.box((x - half, near, 0.1), (x + half, far, 0.9), edge, 0.2)
+        scene.thing(0, 0)
+        scene.box((x - half + 1.8, near + 1.8, 0.2), (x + half - 1.8, far - 1.8, 1.1), cloth, 0.2)
+        for y in (near + 4.4, far - 4.4):
+            scene.thing(0, 0)
+            scene.box((x - half + 3.4, y - 0.7, 0.2), (x + half - 3.4, y + 0.7, 1.25), edge)
+
+    def by_the_doors(self):
+        """What the neighbors left at their doors: today's paper, folded, and a pair of rubber boots."""
+        scene, x = self.scene, middle(APARTMENTS[-1]) + 20.5
+        for up, turn in ((0.0, 0.0), (1.5, 0.6)):
+            scene.thing(2, 1)
+            scene.box((x - 4.5 + turn, 6.0, up), (x + 4.5 + turn, 12.6, up + 1.5), "d9d5c6", 0.3)
+        scene.thing(0, 0)
+        for y in (7.6, 9.0, 10.4):
+            scene.box((x - 3.2, y - 0.25, 3.0), (x + 3.6, y + 0.25, 3.1), "7d7a72")
+        x = middle(APARTMENTS[0]) - 21.0
+        for a in (-2.6, 2.6):
+            scene.thing(2, 1)
+            scene.turned((x + a, 5.4, 1.0), [(1.7, 0.0), (1.7, 5.0), (2.1, 9.0), (2.1, 9.4)], "39463f", 14)
+            scene.ball((x + a, 7.8, 1.5), (1.9, 3.6, 1.6), "39463f", around=14, down=10)
 
     def over_the_wall(self):
         """What one does not see: the rest of the south wall, the ceiling, the walls round the landings."""
@@ -255,20 +304,28 @@ class Hallway(lobby.Lobby):
                     tilt = chance.uniform(-0.7, 0.7)
                     self.lath((c, y - 1.2, z - tilt), (d, y - 1.2, z + tilt), chance.choice((LATH, "846544", "77593c")))
 
-    def chandelier(self, x, y=58.0, z=72.0):
-        """Three globes on curved arms round a stem of brass, hung from the ceiling."""
-        scene, metal, dark = self.scene, lobby.METAL, lobby.METAL_DARK
+    def chandelier(self, x, y=58.0, z=81.0):
+        """Three tulips on curved arms round a turned stem of brass, on a chain from its plate at the ceiling, high enough that
+        she walks under it upright. The ceiling is not
+        there to be seen, so the plate sits where the wall's upper edge runs behind it, over where the room's light ends: it and
+        the chain have their own color and no shade."""
+        scene, metal, dark, light = self.scene, lobby.METAL, lobby.METAL_DARK, inside.BRASS_LIGHT
+        top = HIGH + (DEEP - y) * S / 0.766 - 3.6
         scene.thing(2, 1)
-        scene.tube([(x, y, z + 4.0), (x, y, HIGH + (DEEP - y) * S / 0.766)], 0.55, dark, 8)
-        scene.turned((x, y, z - 3.0), [(0.4, 0), (2.2, 1.2), (2.8, 3.0), (1.4, 5.0), (0.7, 8.0)], metal, 20)
-        for turn in (0.5, 0.5 + math.tau / 3, 0.5 + 2 * math.tau / 3):
+        scene.turned((x, y, top), [(0.8, 0.0), (2.2, 0.8), (5.6, 2.2), (6.2, 3.4), (6.2, 4.0)], dark, 24, kind="glow")
+        inside.chain(scene, x, y, z + 14.0, top + 0.6, dark)
+        scene.thing(3, 1)
+        stem = [(0.4, 0.0), (1.5, 0.9), (0.8, 2.2), (2.6, 4.2), (3.4, 6.0), (2.8, 7.8), (1.3, 9.2), (1.8, 10.4), (1.1, 11.6), (1.7, 14.0), (0.9, 16.4), (0.6, 18.4)]
+        scene.turned((x, y, z - 4.0), stem, metal, 22)
+        scene.thing(0, 0)
+        scene.turned((x, y, z + 1.7), [(3.55, 0.0), (3.55, 0.7)], light, 22)
+        for turn in (0.5 * math.pi, 0.5 * math.pi + math.tau / 3, 0.5 * math.pi + 2 * math.tau / 3):
             c, s = math.cos(turn), math.sin(turn)
+            path = [(2.6, 2.0), (5.6, -1.2), (9.2, 0.6), (12.6, 4.6), (15.0, 4.6), (15.8, 2.4)]
             scene.thing(2, 1)
-            path = [(x + c * r, y + s * r, z + up) for r, up in ((1.5, 0.0), (5.0, -2.4), (9.0, -2.0), (11.0, 1.0))]
-            scene.tube(path, 0.7, metal, 8)
-            scene.turned((x + c * 11.0, y + s * 11.0, z + 0.6), [(1.0, 0), (2.6, 0.8), (2.6, 1.4)], dark, 16)
-            scene.thing(2, 1)
-            scene.ball((x + c * 11.0, y + s * 11.0, z + 5.0), (3.8, 3.8, 3.8), lobby.GLASS, kind="glow", around=24, down=16)
+            scene.tube([(x + c * r, y + s * r, z + up) for r, up in path], 0.8, metal, 10)
+            scene.ball((x + c * 5.6, y + s * 5.6, z - 2.6), (0.9, 0.9, 1.3), dark, around=12, down=8)
+            inside.shade(scene, x + c * 15.8, y + s * 15.8, z + 0.2, 0.92)
 
 
 class Collapse:

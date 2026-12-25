@@ -13,17 +13,17 @@
     "events": [{"name":"fire","row":"burning_building","at":"fire"}]
   },
   "playback": {
-    "walk": "2.8w3.2n2.4s",
-    "duration": 17.5,
-    "capture_at": 16.5,
+    "walk": "2.07w2.37n1.72s",
+    "duration": 16.77,
+    "capture_at": 15.77,
     "observations": [
       {"tick":1,"subject":"fire","condition":"off_screen"},
       {"tick":1,"subject":"fire","condition":"clear_of_both_views","half":[160,480]},
-      {"tick":84,"subject":"fire","condition":"visible"},
-      {"tick":100,"subject":"row:fire_truck","condition":"visible"},
-      {"tick":125,"subject":"row:fire_truck","condition":"moving"},
-      {"tick":405,"subject":"row:fire_truck","condition":"visible"},
-      {"tick":525,"subject":"row:fire_truck","condition":"near","at":"kerb","distance":24}
+      {"tick":62,"subject":"fire","condition":"visible"},
+      {"tick":78,"subject":"row:fire_truck","condition":"visible"},
+      {"tick":103,"subject":"row:fire_truck","condition":"moving"},
+      {"tick":383,"subject":"row:fire_truck","condition":"visible"},
+      {"tick":503,"subject":"row:fire_truck","condition":"near","at":"kerb","distance":24}
     ]
   }
 }

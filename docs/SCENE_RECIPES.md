@@ -29,7 +29,7 @@ including its authored day. Escape retry restores that setup too.
 
 `tools/scene-recipes.sh` runs every scene's scripted assertions headlessly and retains logs and
 JSON manifests. Repeated `--recipe FILE` selects a subset; `--output DIR` chooses their folder.
-`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.png`) and at its
+`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.webp`) and at its
 `playback.capture_at` time. This is elapsed
 simulation time after the full world and movement start: events, traffic, animation and the
 camera advance together during this pre-roll. It is adjustable independently for every scene.
@@ -259,8 +259,8 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
 | `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles (whole floors of two, a front yard's one) and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
-| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`) |
-| `stretch.litter` | `{kind, at}`: each piece of litter (`apple`, `newspaper`, `cup`, `bag`, `can`) |
+| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`); a sack leans on the wall behind its tile, as `GarbageSacks` has it |
+| `stretch.litter` | `{kind, at}`: each piece of litter (`newspaper`, `papers`, `cup`, `can`, `bottle`, `bag`, `pizza_box`, `apple`, `drift_across`, `drift_up`) |
 | `stretch.cracks` | `[x, y, level, pattern]`: each cracked tile, level 0 (hairline) to 2 (broken); a tile not listed is whole |
 | `setup.posters` | the sheets on the walls fronting it; a stretch pastes no dawn of its own |
 | `setup.actors` | its starting walkers and cars |
@@ -423,7 +423,7 @@ keeps its existing sequence and retry behavior.
 | `city.layouts` | `[{block:[x,y],seed:integer}]` supplies a block builder's own deterministic layout stream; absorbed or replaced pins fail. |
 | `city.dead_ends` | `[{segment:[x,y,axis],end:"a"}]` pins an eligible segment and its wall end; `b` chooses the other end. The ordinary generator fills remaining quota. |
 | `city.power_station` | `{blocks:[x,y,2,1],door_block:[x,y]}` pins the horizontal landmark and its ordinary eligible door. Industrial ranking, reference-tree exclusion, calm reachability and region separation still apply. |
-| `city.closures` | `[{segment:[x,y,axis],kind:"roadworks"}]` authors the day's closures; other kinds are `fallen_tree`, `crash`, `cordon`, `rubble`, `crane`. An explicit `setup.day` supplies eligibility context. A `crane` is refused (`closure.crane`) on a street that cannot take one (`RoadClosure.takes_a_crane()`: east-west, with building lots behind it), as a `fallen_tree` is on a street with no tree. |
+| `city.closures` | `[{segment:[x,y,axis],kind:"roadworks"}]` authors the day's closures; other kinds are `fallen_tree`, `crash`, `cordon`, `rubble`, `crane`. An explicit `setup.day` supplies eligibility context. A `crane` is refused (`closure.crane`) on a street that cannot take one (`RoadClosure.takes_a_crane()`: east-west, with room for all of it and building lots behind it), as a `fallen_tree` is on a street with no tree. |
 | `city.tree_moves` | `[{from:[tile_x,tile_y],to:[tile_x,tile_y]}]` moves an existing street tree and its pit to the opposite curb of the same street. Sources must exist and destinations must be open, clear of the home door and other tree footprints. |
 
 A segment is keyed by its lower-numbered junction and axis (0 horizontal, 1 vertical).

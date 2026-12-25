@@ -24,7 +24,7 @@ extends EventBehaviour
 ## `Tuning.PURSUIT_SHAKEN_OFF` seconds ends a chase and walking away never does.
 ##
 ## **It never stands running against something shut** (`_held_for`): "I saw a dog stuck behind a barrier trying to run
-## to me" (inbox #2666 in fluffy-panda). Making no ground for `LOOKS_ROUND_AFTER`, it looks for a way round
+## to me" (inbox #2666 in fluffy-panda). Making no ground for `Navigator.LOOKS_ROUND_AFTER`, it looks for a way round
 ## (`ChaseWay`) and takes one that is short and that she sees the whole of (`_is_a_short_way()`, `_she_sees()`), since
 ## one that left her view and came back from another side would come at her with no warning. A man a vehicle let out takes
 ## one twice as long as short, seen whole the same. Once on it, it lets go only
@@ -32,14 +32,9 @@ extends EventBehaviour
 ## faces her over what is shut for a moment, and turns away (`EventInstance.Figure.is_shut_off()`). **A guard who walks
 ## round buildings from the first keeps his own rule** and goes however far it is.
 
-## How long it makes no ground before it looks for a way round, in seconds.
-const LOOKS_ROUND_AFTER := 0.5
 ## How long it makes no ground, at the least, before a chase with no way ends, in seconds; a sweep of a whole city that
 ## finds none can take it a little further.
 const LETS_GO_AFTER := 1.0
-## The share of its step it keeps, at the least, to be making ground: a slide along a wall met nearly square-on keeps
-## only a sliver (`Navigator.reaches()`).
-const MAKES_GROUND := 0.25
 ## How many times the straight way to her a way round is at the most, and how many tiles longer than it.
 const ROUND_AT_MOST_TIMES := 2.0
 const ROUND_AT_MOST_LONGER := 6
@@ -54,6 +49,17 @@ var _held_for := 0.0
 var _looked_round := false
 ## Whether it is on the way round it looked for, until it has a clear line to her again.
 var _goes_round := false
+
+## How near its stand-off counts as at it, in px: it closes to exactly the stand-off, and a place is two rounded
+## numbers, so the gap it comes to rest at is a few millionths to either side. Without this a pursuer that has
+## come to somebody standing still holds there for its whole telegraph instead of lunging.
+const _AT_THE_STAND_OFF := 0.01
+## How long one that closes on her from out of sight (the day-3 dog) is in the world before her running shakes it
+## off, in seconds. Shorter than the notice it owes her (`Tuning.PURSUIT_MIN_NOTICE`), because it comes to its lunge
+## in a few tenths of a second: held to the whole notice, whoever turns and runs as it lunges runs on in front of it
+## for a second. Measured, so that the answer costs the baby what the lesson is to cost, about 17 points up or down
+## the screen (`tests/probes/coral_rabbit_reaction.gd`).
+const HOLDS_ON_FOR := 1.25
 
 ## **True once a wall has held its lunge back**: she came inside its stand-off with no clear line
 ## between them, or it first noticed her already inside it, which only a wall between them can do.
@@ -187,10 +193,10 @@ func _chase(delta: float) -> void:
 	_figure.step_by(moved)
 	# Ground covered, not ground gained: sliding along a wall is still moving.
 	_figure.walk_on(moved.length())
-	_let_go_of_what_is_shut(delta, step > 0.0 and moved.length() < step * MAKES_GROUND)
+	_let_go_of_what_is_shut(delta, not Navigator.makes_ground(moved, step))
 
 ## **Something shut stands between them**: `is_stopped`, its step kept from making ground this tick, or a lunge the
-## wall holds back with no clear line. After `LOOKS_ROUND_AFTER` it looks for a way round, which `_chase()` follows from
+## wall holds back with no clear line. After `Navigator.LOOKS_ROUND_AFTER` it looks for a way round, which `_chase()` follows from
 ## the tick it is found to be one it takes; once it is known to have none, `LETS_GO_AFTER` at the least, the chase ends. A
 ## chase that is still stopped with a way in hand ends as well, so none stands there for longer; but a held lunge that has
 ## a way round it would take goes on holding, which is its own rule (`_lunge_held`).
@@ -200,7 +206,7 @@ func _let_go_of_what_is_shut(delta: float, is_stopped: bool) -> void:
 		_held_for = 0.0
 		return
 	_held_for += delta
-	if _held_for < LOOKS_ROUND_AFTER:
+	if _held_for < Navigator.LOOKS_ROUND_AFTER:
 		return
 	var way_round: ChaseWay = _figure.way_round_to_her()
 	if way_round == null:
@@ -289,7 +295,7 @@ func pause_a_held_notice(delta: float) -> void:
 		return
 	if _figure.chase_age() - delta >= _figure.notice_time():
 		return
-	if _figure.place().distance_to(her) < _figure.charge_radius():
+	if _figure.place().distance_to(her) < _figure.charge_radius() - _AT_THE_STAND_OFF:
 		_figure.hold_the_notice(delta)
 
 ## **Whether he is at her**: coming for her, his notice over, and within his lunge of her
@@ -310,8 +316,9 @@ func forget_her_run() -> void:
 ## **She ran, so it backs off**: seconds of her running, not seconds of the gap opening, since a
 ## corner, a kerb or a body in the way resets a gap-based timer while she is plainly running. A
 ## charger that waits for her is shaken off only once he has charged: while he warns, running inside
-## his radius counts for nothing (inbox #788 in minty-lemur). An ordinary pursuer keeps its approach
-## notice (`Tuning.PURSUIT_MIN_NOTICE`) first; one sent at her already warned with its badge, so
+## his radius counts for nothing (inbox #788 in minty-lemur). One that closes on her from
+## out of sight holds on for `HOLDS_ON_FOR` first, a man put down beside her for the whole notice
+## (`Tuning.PURSUIT_MIN_NOTICE`); one sent at her already warned with its badge, so
 ## running counts while it is still off screen (tall-owl).
 func _shaken_off(delta: float, range_to_her: float) -> bool:
 	if _where.is_running() and not (_figure.warns_by_radius() and _figure.is_telegraphing()):
@@ -319,9 +326,11 @@ func _shaken_off(delta: float, range_to_her: float) -> bool:
 	else:
 		_outrun_for = 0.0
 	last_range = range_to_her
+	var closes_from_out_of_sight := _row.starts_by(PursuitSpec.Start.NOTICES) and not _row.waits_for_her()
+	var holds_on := HOLDS_ON_FOR if closes_from_out_of_sight else Tuning.PURSUIT_MIN_NOTICE
 	var may_give_up: bool = _row.starts_by(PursuitSpec.Start.ARRIVES_CHASING) \
 			or _row.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE) or _figure.warns_by_radius() \
-			or _figure.chase_age() >= Tuning.PURSUIT_MIN_NOTICE
+			or _figure.chase_age() >= holds_on
 	return _outrun_for >= Tuning.PURSUIT_SHAKEN_OFF and may_give_up
 
 ## **How far it closes this tick while its telegraph runs, and whether it lunges.** It closes to the
@@ -346,11 +355,11 @@ func _close_through_the_telegraph(delta: float, step: float, range_to_her: float
 	var clear: bool = _figure.clear_line_to(_where.at())
 	if beside_her or _lunge_held:
 		step = clampf(range_to_her - standoff, 0.0, step)
-		if _lunge_held and clear and range_to_her >= standoff:
+		if _lunge_held and clear and range_to_her >= standoff - _AT_THE_STAND_OFF:
 			_figure.begin(EventInstance.Phase.ACTIVE)
 	elif _figure.warns_by_radius():
 		step = clampf(range_to_her - standoff, 0.0, step)
-	elif range_to_her <= standoff:
+	elif range_to_her <= standoff + _AT_THE_STAND_OFF:
 		if clear:
 			_figure.begin(EventInstance.Phase.ACTIVE)
 		else:

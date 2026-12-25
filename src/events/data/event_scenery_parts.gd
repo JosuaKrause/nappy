@@ -4,24 +4,6 @@ extends RefCounted
 ## The source SVG painter order is the editable input; crop metadata is derived.
 
 const LAYERS := {
-	"burst_water_main": [
-		["burst_water_main_static_0", 26, 21, 148, 29, false],
-		["burst_water_main_motion_1", 38, 29, 126, 19, true],
-		["burst_water_main_static_2", 62, 15, 76, 33, false],
-		["burst_water_main_motion_3", 76, 37, 49, 6, true],
-		["burst_water_main_static_4", 51, 22, 98, 28, false],
-		["burst_water_main_motion_5", 63, 1, 74, 40, true],
-		["burst_water_main_static_6", 3, 1, 194, 42, false],
-	],
-	"burst_water_main_vertical": [
-		["burst_water_main_vertical_static_0", 3, 1, 43, 170, false],
-		["burst_water_main_vertical_motion_1", 8, 40, 31, 117, true],
-		["burst_water_main_vertical_static_2", 7, 49, 36, 95, false],
-		["burst_water_main_vertical_motion_3", 15, 114, 21, 15, true],
-		["burst_water_main_vertical_static_4", 0, 72, 50, 79, false],
-		["burst_water_main_vertical_motion_5", 0, 82, 50, 40, true],
-		["burst_water_main_vertical_static_6", 14, 166, 22, 33, false],
-	],
 	"busker_back": [
 		["busker_back_static_0", 0, 2, 29, 42, false],
 		["busker_back_motion_1", 6, 12, 12, 19, true],
@@ -46,26 +28,6 @@ const LAYERS := {
 		["busker_side_static_0", 0, 2, 30, 42, false],
 		["busker_side_motion_1", 12, 12, 14, 16, true],
 		["busker_side_static_2", 9, 0, 17, 27, false],
-	],
-	"cafe_sitter_back": [
-		["cafe_sitter_back_static_0", 0, 20, 16, 10, false],
-		["cafe_sitter_back_motion_1", 1, 0, 15, 25, true],
-	],
-	"cafe_sitter_back_diagonal": [
-		["cafe_sitter_back_diagonal_static_0", 0, 18, 16, 12, false],
-		["cafe_sitter_back_diagonal_motion_1", 1, 0, 15, 27, true],
-	],
-	"cafe_sitter_front": [
-		["cafe_sitter_front_static_0", 0, 20, 16, 10, false],
-		["cafe_sitter_front_motion_1", 1, 0, 15, 25, true],
-	],
-	"cafe_sitter_front_diagonal": [
-		["cafe_sitter_front_diagonal_static_0", 0, 18, 16, 12, false],
-		["cafe_sitter_front_diagonal_motion_1", 1, 0, 15, 27, true],
-	],
-	"cafe_sitter_side": [
-		["cafe_sitter_side_static_0", 3, 19, 13, 11, false],
-		["cafe_sitter_side_motion_1", 2, 0, 14, 25, true],
 	],
 	"car_accident": [
 		["car_accident_static_0", 10, 5, 123, 45, false],

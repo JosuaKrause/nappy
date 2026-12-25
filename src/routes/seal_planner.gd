@@ -185,6 +185,9 @@ class Candidate extends RefCounted:
 	var id := ""
 	var strength := Strength.SOFT
 	var def_ids: Array[String] = []
+	## The rows of every second street that runs across the screen, where the picture has another pair for those; empty
+	## where it has one pair for all (`_rows_on()`).
+	var other_ids_across: Array[String] = []
 	## The first day the picture may seal a street, on top of its rows' own
 	## (`EventDef.own_first_day()`): a scripted row's first day is its act's, so a picture that
 	## waits past it says so here rather than in the row (`_eligible()`).
@@ -222,7 +225,9 @@ static func _build_candidates() -> Array[Candidate]:
 		# From day 2 *(minty-dolphin #834, the player: "yes, let's keep things light on day 1. move it
 		# to day 2")*: the row is act I's and offered from the act's first day, so the picture waits.
 		_candidate("car_accident_seal", Strength.HARD, ["car_accident"], 2),
-		_candidate("skip_scaffolding_pair", Strength.SOFT, ["skip", "scaffolding"]),
+		# On every second street across the screen a dumpster on either sidewalk, the upper one's chute below a window: the
+		# orchestrating session's pick, open to the player's overturn.
+		_a_pair_with_another("skip_scaffolding_pair", ["scaffolding", "skip"], ["skip", "skip"]),
 		_candidate("burst_main_seal", Strength.HARD, ["burst_water_main"]),
 		# Act I's second picture solid all across, so a pedestrian street has two on days 1 to 3
 		# (`_closes_a_precinct()`); offered there only, so every other street's draw is unchanged.
@@ -241,6 +246,18 @@ static func _candidate(id: String, strength: int, def_ids: Array[String],
 	found.first_day = first_day
 	found.pedestrian_streets_only = pedestrian_streets_only
 	return found
+
+static func _a_pair_with_another(id: String, def_ids: Array[String], other_ids_across: Array[String]) -> Candidate:
+	var found := _candidate(id, Strength.SOFT, def_ids)
+	found.other_ids_across = other_ids_across
+	return found
+
+## The rows `candidate` puts on `segment`, by the street alone, so that a day asks for no draw.
+static func _rows_on(candidate: Candidate, segment: StreetNetwork.Segment) -> Array[String]:
+	if candidate.other_ids_across.is_empty() or not segment.horizontal:
+		return candidate.def_ids
+	var at := segment.tile_rect().position
+	return candidate.def_ids if absi(hash(at)) % 2 == 0 else candidate.other_ids_across
 
 # ------------------------------------------------------------------- planning ---
 
@@ -307,11 +324,16 @@ static func _candidate(id: String, strength: int, def_ids: Array[String],
 ## `doors` is today's region doors' plans (`RegionPlan.door_plans()`), which an alley-mouth seal
 ## stands clear of (`_alley_mouth_body_rect()`). Empty on a walk with no doors. `wall` is the region wall's bodies
 ## (`RegionPlan.wall_plans()`), which stand before a seal is planned: a parked vehicle of a seal is put down in none of
-## them (`_seal_along_tile()`).
+## them (`_seal_along_tile()`). `windows` is what the standing houses show a chute may hang from (`_hang_the_chutes()`);
+## with none handed every dumpster stands without one.
+##
+## **A street kept open for the fire's engine** (`fires`, `FireStreets.keeps_open()`) is sealed with a soft picture alone,
+## whose bodies stand on the two sidewalks and leave the road free, and left unsealed where none of those has a site on it.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: RouteSource,
 		rng: RandomNumberGenerator, skip: Dictionary = {},
 		held: HeldStreets = null, tutorial: TutorialRoute = null,
-		doors: Array[EventPlan] = [], wall: Array[EventPlan] = []) -> Array[EventPlan]:
+		doors: Array[EventPlan] = [], wall: Array[EventPlan] = [],
+		windows: FrontPlaces = null, house_doors: FrontPlaces = null, fires: FireStreets = null) -> Array[EventPlan]:
 	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
 	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
 	# itself is, rather than trusting a caller to clear it first.
@@ -324,6 +346,10 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		return planned
 	var day := spec.day_number()
 	var pictures := _pictures_for(spec)
+	var off_the_road: Array[Candidate] = []
+	for picture in pictures:
+		if _leaves_the_road_free(picture):
+			off_the_road.append(picture)
 	# The city's standing street trees, asked once rather than once per street. `trees` is the
 	# ground no seal body may stand on (`_seal_along_tile` steps along the street until it is
 	# clear); `lined` is which streets may carry a fallen tree at all; `emptied` collects the pits
@@ -365,26 +391,37 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			var ends: Array = mouths[key]
 			for at_a: bool in ends:
 				var at_mouth := _seal_a_mouth(rows, map, segment, at_a, pictures, day, rng,
-						trees, route, str(named.get(TutorialRoute.mouth_key(segment, at_a), "")))
-				if not at_mouth:
+						trees, route, planned, str(named.get(TutorialRoute.mouth_key(segment, at_a), "")))
+				# A closed street's barrier stands across its mouth, wall to wall: that is what shuts it here.
+				if not at_mouth or _is_closed(map, key):
 					continue
+				if windows != null:
+					_hang_the_chutes(map, at_mouth, windows, trees, route, planned, [at_a])
 				planned.append_array(at_mouth.bodies())
 				if at_mouth.candidate.strength == Strength.SOFT:
 					at_mouth.shut_the_sidewalk(map, true)
 					at_mouth.shut_the_sidewalk(map, false)
 				elif held != null:
-					held.hold(key, HeldStreets.Why.SEAL)
+					for why in at_mouth.holds_its_street_for():
+						held.hold(key, why)
 			continue
 		if not may_seal(map, spec, route, segment):
 			continue
 		if thinned and not _seals_this_street(rng):
 			continue
 		var on_a_precinct := TutorialRoute.is_a_precinct(map, segment)
-		var candidate := _pick_candidate(rows, pictures, day, rng, lined.has(key), on_a_precinct)
+		var keeps_the_road := fires != null and fires.keeps_open(key)
+		var candidate := _pick_candidate(rows, off_the_road if keeps_the_road else pictures, day, rng, lined.has(key),
+				on_a_precinct)
 		if not candidate:
 			continue
 		candidate = _picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
-				on_a_precinct, trees, not spec.seals_off_the_main_road(), route, region)
+				on_a_precinct, trees, not spec.seals_off_the_main_road(), route, region, keeps_the_road)
+		# A street closed for the day (`_is_closed()`) has its barriers and nothing else. The picture is drawn for it all the same (a
+		# soft one's thinning in `_thin_soft_pairs()`), so that no other street's changes; not standing it only adds
+		# ground, the same exception as below.
+		if candidate != null and candidate.strength == Strength.HARD and _is_closed(map, key):
+			continue
 		# No picture of the day has a site clear of the end cells: the street carries no seal, which
 		# only adds ground she can reach (the **city** skill's one monotonic exception). See
 		# `_picture_clear_of_the_walk()`.
@@ -392,28 +429,42 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			continue
 		var sited := seal_street(rows, map, segment, candidate, route, trees, emptied,
 				not spec.seals_off_the_main_road(), region)
-		if candidate.strength == Strength.SOFT:
+		if not _leaves_the_ways_in_open(map, sited, house_doors, trees, route, region):
+			var offered := _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct)
+			var in_turn := _quiet_ones(rows, offered)
+			in_turn.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
+			var has_room := not sited.bodies().any(func(body: EventPlan) -> bool:
+				return _has_no_room_for(map, body, trees, region))
+			if not has_room:
+				in_turn.append_array(offered)
+			sited = _in_its_place(rows, map, sited, has_room, in_turn, route, trees, emptied,
+					not spec.seals_off_the_main_road(), house_doors, region)
+			# Nothing of the day has room there: the street carries no seal, the same exception as above.
+			if sited == null:
+				continue
+		if sited.candidate.strength == Strength.SOFT:
+			if windows != null:
+				_hang_the_chutes(map, sited, windows, trees, route, region, [])
 			soft_pairs.append(sited)
 		else:
 			planned.append_array(sited.bodies())
 			if held != null:
-				held.hold(key, HeldStreets.Why.SEAL)
+				for why in sited.holds_its_street_for():
+					held.hold(key, why)
 	map.set_seal_tree_pits(emptied)
 	planned.append_array(_thin_soft_pairs(map, soft_pairs, rng))
 	var beside_the_mouths := doors.duplicate()
 	for body in planned:
-		if body.is_a_parked_vehicle():
+		if body.stands_on_its_ground():
 			beside_the_mouths.append(body)
 	planned.append_array(_seal_alley_mouths(rows, map, route, spec, rng, skip, tutorial, beside_the_mouths))
 	return planned
 
 # --------------------------------------------------------- the tutorial route ---
 
-## The rows that teach one of day 1's lessons on the route (`DawnTutorial`): the market stall the
-## noise she passes wide and the delivery van the sidewalk that makes her cross. Only the van's
-## entry does work here: the stall's reach already passes `_tutorial_mouth_most_reach()`, and the entry
-## stays so the lesson rows are left out by what they are, whatever their reach is set to.
-const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK]
+## The rows that teach one of day 1's lessons on the route by shutting her sidewalk (`DawnTutorial`): the moving
+## van, the first thing she meets, and the delivery van two streets on.
+const _TUTORIAL_LESSON_ROWS := [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]
 
 ## How far across her line a soft pair at a side street's mouth may reach before it can refuse a
 ## lesson's tiles: the distance between the two lanes of a sidewalk where they are nearest, 36px on a street running
@@ -467,10 +518,10 @@ static func _mouths_of(tutorial: TutorialRoute) -> Dictionary:
 ## **At the mouth rather than mid-street**, so a step into a side street meets the seal at once
 ## rather than a dead end a few seconds later, which is day 2's lesson. It stands as near the
 ## route's junction box as it can while its body, and her own beside it, stay out of the box
-## (`_mouth_along_tile()`), so it never narrows the route's own line through the junction.
+## (`_body_in_a_mouth()`), so it never narrows the route's own line through the junction.
 static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		at_a: bool, pictures: Array[Candidate], day: int, rng: RandomNumberGenerator,
-		trees: Dictionary, route: RouteSource, named_picture := "") -> SitedSeal:
+		trees: Dictionary, route: RouteSource, standing: Array[EventPlan], named_picture := "") -> SitedSeal:
 	var eligible: Array[Candidate] = []
 	for candidate in pictures:
 		if offers(rows, candidate, day, false, false) and _seals_a_tutorial_mouth(rows, candidate):
@@ -486,16 +537,29 @@ static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNet
 			return named
 	if picked == null:
 		return null
-	# The rolled pair, or the next of the day's pairs where a tree stands in every place the rolled one has there: a pair
-	# of moving vans takes up most of the mouth's half of the street.
+	# The rolled pair, or the next of the day's pairs with a place for both its bodies there. Where no pair has one, each
+	# sidewalk takes the first of the pairs' things that has a place on it.
 	var first := eligible.find(picked)
+	var ids: Array[String] = []
 	for step in eligible.size():
 		var pair := eligible[(first + step) % eligible.size()]
-		var along := _mouth_along_tile(rows, map, segment, at_a, pair, trees)
-		if along >= 0:
-			return SitedSeal.new(segment, pair, along, _place(rows, map, segment, pair, along))
-	var by_the_box := _by_the_box(rows, map, segment, at_a, picked)
-	return SitedSeal.new(segment, picked, by_the_box, _place(rows, map, segment, picked, by_the_box))
+		var bodies: Array[EventPlan] = []
+		var rows_here := _rows_on(pair, segment)
+		for side in rows_here.size():
+			var body := _body_in_a_mouth(rows, map, segment, at_a, rows_here[side], side, trees, route, standing)
+			if body != null:
+				bodies.append(body)
+		if bodies.size() == rows_here.size():
+			return SitedSeal.new(segment, pair, bodies)
+		ids.append_array(pair.def_ids)
+	var mixed: Array[EventPlan] = []
+	for side in 2:
+		for id in ids:
+			var body := _body_in_a_mouth(rows, map, segment, at_a, id, side, trees, route, standing)
+			if body != null:
+				mixed.append(body)
+				break
+	return SitedSeal.new(segment, picked, mixed)
 
 ## **A mouth's named picture, standing where it teaches**, or null where it is refused. The picture is
 ## the lesson, so it is never swapped for a narrower one: the caller rolls the soft pair instead. It
@@ -539,7 +603,7 @@ static func _seal_a_named_mouth(rows: EventCatalogue, map: CityMap, segment: Str
 		for tile in box_tiles:
 			if _is_along_the_field(map, body, tile, segment, field_reach):
 				return null
-	return SitedSeal.new(segment, candidate, along, bodies)
+	return SitedSeal.new(segment, candidate, bodies)
 
 ## Whether `tile`'s centre lies in the field of a body standing on `segment`, whose spine runs across the
 ## street: within `field_reach` of it along the street.
@@ -588,30 +652,42 @@ static func _reach_of(rows: EventCatalogue, candidate: Candidate, map: CityMap,
 		reach = maxf(reach, rows.by_id(id).on_the_street_at(on_it).body().half_along_its_street(not segment.horizontal))
 	return reach + Tuning.PLAYER_BODY_RADIUS
 
-## Where along `segment` a seal of `candidate` at its `at_a` mouth stands: the first tile in from the junction box
-## (`_by_the_box()`), so the seal never narrows the route's own line through the junction, stepped
-## further in past any street tree (a seal never stands in one, `_stands_in_something()`), within the
-## half of the street nearest the mouth, the route's kept ground (`TutorialRoute.kept_ground()`); -1 where a tree
-## stands in every such place.
-static func _mouth_along_tile(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, at_a: bool,
-		candidate: Candidate, trees: Dictionary) -> int:
-	var rect := segment.tile_rect()
-	var count: int = rect.size.x if segment.horizontal else rect.size.y
-	var inward := 1 if at_a else -1
-	var first := _by_the_box(rows, map, segment, at_a, candidate)
-	for step in range(0, count / 2 - _tiles_in_from_the_box(map, segment, _reach_of(rows, candidate, map, segment))):
-		if not _stands_in_something(rows, map, segment, candidate, first + inward * step, trees):
-			return first + inward * step
-	return -1
+## How far a body in a mouth is moved along to look for a place, in px.
+const _MOUTH_STEP := 8.0
 
-## The first tile in along `segment` from its junction box at the `at_a` mouth from which a body of `candidate`, with
-## hers beside it, stays out of the box.
-static func _by_the_box(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, at_a: bool,
-		candidate: Candidate) -> int:
-	var mouth := segment.mouth_rect(at_a).position
-	var base: int = mouth.x if segment.horizontal else mouth.y
-	return base + (1 if at_a else -1) \
-			* _tiles_in_from_the_box(map, segment, _reach_of(rows, candidate, map, segment))
+## **The body of the row `id` that shuts one sidewalk of `segment` at its `at_a` mouth** (`side` 0 for the upper or left
+## sidewalk, 1 for the other), or null where it has no place there: the nearest one to the route's junction box that keeps
+## her own body beside it out of the box, so the seal never narrows the route's own line through the junction. The two
+## bodies of a pair are asked apart, since a tree on one sidewalk says nothing of the other.
+##
+## **She meets it within the half of the street nearest the mouth**, the route's kept ground
+## (`TutorialRoute.kept_ground()`): her middle gets no further in than that. And it ends short of the street's other
+## junction as it does of this one. What it stands in, over or against is `_has_no_room_for()`'s to say, and it
+## covers no cell the walk carries, a branch along the street's far half among them.
+static func _body_in_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, at_a: bool,
+		id: String, side: int, trees: Dictionary, route: RouteSource, standing: Array[EventPlan]) -> EventPlan:
+	var street := map.tile_rect_to_world(segment.tile_rect())
+	var from := street.position if at_a else street.end
+	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var inward := axis if at_a else -axis
+	var long := absf(axis.dot(street.size))
+	var clear := Tuning.PLAYER_BODY_RADIUS
+	var at := 0.0
+	while at < long:
+		at += _MOUTH_STEP
+		var body := _soft_body(rows, map, segment, id, side, (from + inward * at).dot(axis))
+		var box := body.shut_ground().box()
+		var ends := [inward.dot(box.position - from), inward.dot(box.end - from)]
+		var starts: float = ends.min()
+		var stops: float = ends.max()
+		if starts > long * 0.5 + Tuning.PLAYER_BODY_RADIUS or stops > long - clear:
+			return null
+		if starts < clear or _has_no_room_for(map, body, trees, standing):
+			continue
+		if not _reaches_a_tile(map, [body], func(tile: Vector2i) -> bool:
+				return route != null and route.carries_a_route(tile)):
+			return body
+	return null
 
 ## How many tiles in along `segment` from its junction box the first tile lies whose centre is `reach` or more from
 ## the box, whose own centre is half a tile in from its edge.
@@ -654,7 +730,7 @@ static func runs_through(segment: StreetNetwork.Segment, cells: RouteCells, open
 ## and it matters more here than on a day, because a loud wall either side of a chain street
 ## would price the one route through the city as if she were walking through the walls.
 ##
-## `roadblock`, whose own badge picture is `checkpoint_block.svg`, is deliberately not one of them
+## `roadblock` is deliberately not one of them
 ## for exactly that reason: it emits 13 over a 179px field and is manned, so a street lined with
 ## them would be the loudest thing on the map and none of it is ground she is meant to reach.
 ## Its guards appear in the finale anyway, on foot and hunting, which is what that row is here for.
@@ -743,6 +819,10 @@ static func _pick_candidate(rows: EventCatalogue, pictures: Array[Candidate], da
 		return null
 	return eligible[rng.randi_range(0, eligible.size() - 1)]
 
+## Whether `candidate` leaves the road of a street that has one free: a pair on the two sidewalks.
+static func _leaves_the_road_free(candidate: Candidate) -> bool:
+	return candidate.strength == Strength.SOFT
+
 ## Whether `candidate` may seal a street on `day`: every row it names is available by then
 ## (`EventDef.own_first_day()`), a fallen tree only on a street with trees of its own
 ## (`street_has_trees`, `FALLEN_TREE_SEAL_ID`), on a pedestrian street
@@ -792,40 +872,50 @@ static func _eligible(rows: EventCatalogue, candidate: Candidate, day: int) -> b
 			return false
 	return true
 
-## One seal sited on one street (`seal_street()`): the street, the picture, the tile on the
-## street's own along axis its bodies stand at (`-1` for the midpoint), and the bodies.
+## One seal sited on one street (`seal_street()`): the street, the picture and the bodies.
 class SitedSeal extends RefCounted:
 	var segment: StreetNetwork.Segment
 	var candidate: Candidate
-	var along := -1
 	var _bodies: Array[EventPlan] = []
 
-	func _init(the_segment: StreetNetwork.Segment, the_candidate: Candidate, at: int,
+	func _init(the_segment: StreetNetwork.Segment, the_candidate: Candidate,
 			placed: Array[EventPlan]) -> void:
 		segment = the_segment
 		candidate = the_candidate
-		along = at
 		_bodies = placed
 
 	## The seal's bodies, as they stand on the street.
 	func bodies() -> Array[EventPlan]:
 		return _bodies
 
+	## What a hard seal's street is held for: the seal, and its noise where that is what shuts the street
+	## to her (`EventDef.shuts_a_street_by_its_noise()`).
+	func holds_its_street_for() -> Array[HeldStreets.Why]:
+		var whys: Array[HeldStreets.Why] = [HeldStreets.Why.SEAL]
+		if _bodies.any(func(body: EventPlan) -> bool: return body.row().shuts_a_street_by_its_noise()):
+			whys.append(HeldStreets.Why.NOISE)
+		return whys
+
 	## What follows an authored seal, which `seal_street()` leaves to its caller: a hard seal's
 	## street held on the map, a soft seal's two sidewalks shut.
 	func stand_whole(map: CityMap) -> void:
 		if candidate.strength == Strength.HARD:
-			map.hold_segment(segment.key(), HeldStreets.Why.SEAL)
+			for why in holds_its_street_for():
+				map.hold_segment(segment.key(), why)
 		else:
 			shut_the_sidewalk(map, true)
 			shut_the_sidewalk(map, false)
 
 	## Shuts one pavement of a soft seal to walkers (`CityMap.soft_sealed_tiles()`): both lanes of
 	## the near side (`near`, the lower end of the street's cross-section) or of the far one, at the
-	## tile the bodies stand at. `_thin_soft_pairs()` shuts the side of each body it keeps, and a
-	## scene recipe's authored soft seal shuts both.
+	## tile its body stands at there, and nothing where none does. `_thin_soft_pairs()` shuts the side of each body it
+	## keeps, and a scene recipe's authored soft seal shuts both.
 	func shut_the_sidewalk(map: CityMap, near: bool) -> void:
-		SealPlanner._mark_soft_sealed(map, SealPlanner._sidewalk_band_tiles(segment, near, along))
+		for body in _bodies:
+			var tile := map.world_to_tile(body.placed_at())
+			var across := SealPlanner._sidewalk_band_tiles(segment, near, tile.x if segment.horizontal else tile.y)
+			if across.has(tile):
+				SealPlanner._mark_soft_sealed(map, across)
 
 ## **One seal on one street, at the site the day's own pass gives it**: where along the street it
 ## stands (`_seal_along_tile()`, off any standing tree, or on the pit a fallen tree empties into
@@ -848,8 +938,7 @@ static func seal_street(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 			keeps_the_main_road_open, route, region)
 	if route.walks_the_street(segment, along):
 		along = -1
-	return SitedSeal.new(segment, candidate, along, _place(rows, map, segment, candidate,
-			along))
+	return SitedSeal.new(segment, candidate, _place(rows, map, segment, candidate, along))
 
 ## Whether a seal of `candidate` standing at `along` on `segment` has a body that, with her own
 ## beside it, covers a cell the walk `route` carries (`RouteSource.carries_a_route()`), on a street
@@ -892,7 +981,7 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## **The picture a street is sealed with, kept clear of the walk's end cells where one is.** `candidate`
 ## when some site on `segment` has its bodies, with hers beside them, clear of every cell the walk
 ## carries there (`_covers_the_walk()`), which a street with an end cell at each end denies the pictures
-## that reach 3.4 tiles from their middle (the fallen tree, the car crash, the burst main, the works
+## that reach 3.4 tiles from their middle (the fallen tree, the car crash, the works
 ## fence, the collapsed frontage); otherwise the first of the day's other pictures that does have one, a
 ## picture of the same strength before any other and the narrowest first. What she meets is the
 ## narrowest picture the day offers: a line of burnt-out cars in place of a wider hard seal, and where no
@@ -902,9 +991,8 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## **Where no picture clears the whole walk, the end cells alone are kept clear**: the same order asked
 ## again, of a site clear of every tile of every end cell while a body may still reach the edge of a
 ## junction box a route runs through, as a seal at a street's middle does on any day. That is the case
-## of a pedestrian street before the burnt-out cars are offered (day 4): it is offered only the burst
-## main and the works fence, both 3.4 tiles wide, and an end cell at one end with a route through the
-## box at the other leaves neither a site clear of both.
+## of a street with an end cell at one end and a route through the box and into the street at the other, which can leave
+## no picture a site clear of both.
 ##
 ## **Null where no picture of the day has even that**, a street with an end cell at each end and no
 ## picture narrow enough to stand between them, and the street carries no seal (`plan_day()`): the end
@@ -915,25 +1003,19 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ##
 ## **The street the power station's door faces is asked too**, end cell or none: a vehicle too long to stand beside the
 ## door (`_shuts_the_station_door()`), the moving van, has no site there, and the narrowest of the day's other pictures
-## stands in its place.
+## stands in its place. Where `keeps_the_road`, only a picture that leaves the road free is asked
+## (`_leaves_the_road_free()`).
 static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
 		on_a_precinct: bool, trees: Dictionary, keeps_the_main_road_open: bool,
-		route: RouteSource, region: Array[EventPlan]) -> Candidate:
+		route: RouteSource, region: Array[EventPlan], keeps_the_road := false) -> Candidate:
+	# A pair's bodies are as long as their models, so trees on both curbs can leave one no place on any street.
 	var may_have_no_site := route != null and not route.end_tiles().is_empty() \
-			or _is_the_station_doors_street(map, segment)
+			or _is_the_station_doors_street(map, segment) or candidate.strength == Strength.SOFT
 	if not may_have_no_site or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
 			keeps_the_main_road_open, route, region):
 		return candidate
-	var pictures: Array[Candidate] = []
-	for other in candidates():
-		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct):
-			pictures.append(other)
-	pictures.sort_custom(func(a: Candidate, b: Candidate) -> bool:
-		var kin_a := a.strength == candidate.strength
-		if kin_a != (b.strength == candidate.strength):
-			return kin_a
-		return _widest_reach(rows, map, segment, a) < _widest_reach(rows, map, segment, b))
+	var pictures := _others_offered(rows, map, segment, candidate, day, street_has_trees, on_a_precinct, keeps_the_road)
 	for other in pictures:
 		if _has_a_site_clear_of_the_walk(rows, map, segment, other, trees,
 				keeps_the_main_road_open, route, region):
@@ -944,6 +1026,37 @@ static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 				keeps_the_main_road_open, route, region, true):
 			return other
 	return null
+
+## The day's other pictures `segment` is offered (`offers()`), those as strong as `candidate` before any other and the
+## narrowest first; where `keeps_the_road`, only those that leave the road free (`_leaves_the_road_free()`).
+static func _others_offered(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, candidate: Candidate,
+		day: int, street_has_trees: bool, on_a_precinct: bool, keeps_the_road := false) -> Array[Candidate]:
+	var pictures: Array[Candidate] = []
+	for other in candidates():
+		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct) \
+				and (not keeps_the_road or _leaves_the_road_free(other)):
+			pictures.append(other)
+	pictures.sort_custom(func(a: Candidate, b: Candidate) -> bool:
+		var kin_a := a.strength == candidate.strength
+		if kin_a != (b.strength == candidate.strength):
+			return kin_a
+		return _widest_reach(rows, map, segment, a) < _widest_reach(rows, map, segment, b))
+	return pictures
+
+## The pictures of `offered` that shut a whole street and cost her nothing to be near, in the order they stand in.
+static func _quiet_ones(rows: EventCatalogue, offered: Array[Candidate]) -> Array[Candidate]:
+	return offered.filter(func(other: Candidate) -> bool:
+		return other.strength == Strength.HARD and other.def_ids.all(func(id: String) -> bool:
+			return not rows.by_id(id).has_a_field()))
+
+## What the day would seal such a street with next (`_pick_candidate()`), read off a copy of `rng`, so that every street
+## after it is sealed as it would have been.
+static func _what_the_next_number_draws(rows: EventCatalogue, pictures: Array[Candidate], day: int, rng: RandomNumberGenerator,
+		street_has_trees: bool, on_a_precinct: bool) -> Candidate:
+	var next := RandomNumberGenerator.new()
+	next.seed = rng.seed
+	next.state = rng.state
+	return _pick_candidate(rows, pictures, day, next, street_has_trees, on_a_precinct)
 
 ## How far the widest body of `candidate` on `segment` reaches: its blocking radius and her body's.
 static func _widest_reach(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
@@ -976,7 +1089,8 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## Where along `segment` this seal's bodies stand, as a tile coordinate on the street's own along
 ## axis — and, for a fallen tree, which pit that empties.
 ##
-## **A seal never stands in a tree**, nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
+## **A seal never stands on a line of tiles across the street that holds a tree** (a row of wrecks, deeper along the street than a
+## tile, can still reach the pit on the line beside it), nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
 ## doors of the `region`, which stand already, nor any vehicle of one across the power station's door. A seal is one of
 ## the day's bodies like any other (`docs/EVENTS.md`, "Where in the city, and why"), but it does not come through the scheduler's
 ## candidate ground: `plan_day` puts one on each off-tree street it seals whether or not the scheduler
@@ -1085,15 +1199,19 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 	for body in _place(rows, map, segment, candidate, along):
 		if is_at_the_station and _shuts_the_station_door(map, segment, body):
 			return true
-		if not body.is_a_parked_vehicle():
-			continue
-		if map.fixtures().has_a_pit_under(body.shut_ground().box()) \
-				or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces()):
+		if body.stands_on_its_ground() and _has_no_room_for(map, body, trees, region):
 			return true
-		for standing in region:
-			if body.shares_ground_with(standing):
-				return true
 	return false
+
+## Whether `body`, solid on its model's own ground, has no room where it stands: a street tree or its pit, a fixture's foot
+## or one of `standing` is in its way, or the house it leans on is missing.
+static func _has_no_room_for(map: CityMap, body: EventPlan, trees: Dictionary, standing: Array[EventPlan]) -> bool:
+	if trees.has(map.world_to_tile(body.placed_at())) or _has_no_front_to_lean_on(map, body):
+		return true
+	if map.fixtures().has_a_pit_under(body.shut_ground().box()) \
+			or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces()):
+		return true
+	return standing.any(func(other: EventPlan) -> bool: return body.shares_ground_with(other))
 
 ## Whether `segment` is the street the power station's front door faces, which always runs across the screen.
 static func _is_the_station_doors_street(map: CityMap, segment: StreetNetwork.Segment) -> bool:
@@ -1123,7 +1241,7 @@ static func _place(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Se
 		candidate: Candidate, along: int) -> Array[EventPlan]:
 	if candidate.strength == Strength.HARD:
 		return _place_hard(rows, map, segment, candidate.def_ids[0], along)
-	return _place_soft(rows, map, segment, candidate.def_ids, along)
+	return _place_soft(rows, map, segment, _rows_on(candidate, segment), along)
 
 ## A hard seal: the named row, repeated across the street's whole width so nothing can slip past
 ## on either side of it. See `_hard_positions` for how many copies that takes and why the count
@@ -1199,19 +1317,223 @@ static func _the_walls_road_body(def: EventDef) -> EventDef:
 ## (`SidewalkStance`), which shuts it.
 static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_ids: Array[String], along: int = -1) -> Array[EventPlan]:
-	var tiles := _cross_section_tiles(segment, along)
-	var curbs := segment.section().curb_lanes()
-	var side_a := tiles[curbs[0]]
-	var side_b := tiles[curbs[1]]
-	var def_a := sealed_variant(rows.by_id(def_ids[0]), false)
-	var def_b := sealed_variant(rows.by_id(def_ids[1]), false)
+	var middle := map.tile_to_world(_cross_section_tiles(segment, along)[0])
 	var planned: Array[EventPlan] = []
-	planned.append(EventPlan.new(def_a, map.tile_to_world(side_a)))
-	planned.append(EventPlan.new(def_b, map.tile_to_world(side_b)))
-	# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
-	for body in planned:
-		PlanBuilder.park_along(map, body)
+	for side in def_ids.size():
+		planned.append(_soft_body(rows, map, segment, def_ids[side], side, middle.x if segment.horizontal else middle.y))
 	return planned
+
+## The body of the row `id` on one sidewalk of `segment` (`side` 0 for the upper or left one, 1 for the other), `along_px`
+## down the street's own axis.
+static func _soft_body(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, id: String, side: int,
+		along_px: float) -> EventPlan:
+	var lane := map.tile_to_world(_cross_section_tiles(segment)[segment.section().curb_lanes()[side]])
+	var at := Vector2(along_px, lane.y) if segment.horizontal else Vector2(lane.x, along_px)
+	var body := EventPlan.new(sealed_variant(rows.by_id(id), false), at)
+	# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
+	PlanBuilder.park_along(map, body)
+	return body
+
+## How far along its street a dumpster is moved to stand below a window, in px: a bay and a half.
+const _TO_A_WINDOW := 96.0
+
+## **Hangs the chute of each dumpster of `sited` that can have one** (`SidewalkFilling.Picture.hangs_from_a_window()`): it is
+## turned to the house at its back and moved along its street, `_TO_A_WINDOW` at most, until its middle is below the nearest
+## of `windows` where it has room (`_may_stand_moved()`). One with no such window stands where it stood, without a chute.
+static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlaces, trees: Dictionary,
+		route: RouteSource, standing: Array[EventPlan], mouths: Array) -> void:
+	var bodies := sited.bodies()
+	for i in bodies.size():
+		var body := bodies[i]
+		if body.row().body().fills_as() == &"":
+			continue
+		var turned := _turned_to_the_house(body, body.placed_at())
+		var stance := BodyStance.of_plan(map, turned)
+		if not stance.filling_picture().hangs_from_a_window():
+			continue
+		var foot := Vector2(stance.center().x, stance.footprint().position.y)
+		for x in windows.near(foot, _TO_A_WINDOW):
+			var below := _turned_to_the_house(body, body.placed_at() + Vector2(x - foot.x, 0.0))
+			if _may_stand_moved(map, sited.segment, below, trees, route, standing, mouths):
+				bodies[i] = below
+				break
+
+## **Whether `sited` leaves the ways in on its street open, what shuts its street from house to house (`StreetLoop`) moved
+## to where it does**: to the place nearest where it was sited that has room for all of its ground (`_may_stand_moved()`: no
+## tree, no fixture, clear of both crossing streets' sidewalks) and stands before no house's door and across no alley's mouth
+## (`_shuts_a_way_in()`). False where the street has no such place: it is moved to the nearest one with room, if there is
+## one, and `plan_day()` asks for another picture (`_in_its_place()`). No other seal is asked: those that shut a street in one
+## row are as short along it as a door is wide, and a soft seal's bodies leave the road open.
+static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
+		route: RouteSource, standing: Array[EventPlan]) -> bool:
+	var bodies := sited.bodies()
+	var all_open := true
+	var mouths := _mouths_onto(map, sited.segment)
+	for i in bodies.size():
+		if bodies[i].row().body().loops_as() == &"":
+			continue
+		var with_room: EventPlan = null
+		var is_open := false
+		for by in _steps_along(map, sited.segment, bodies[i]):
+			var moved := bodies[i] if by == Vector2.ZERO else EventPlan.new(bodies[i].row(), bodies[i].placed_at() + by)
+			if route.walks_the_street(sited.segment, _tile_along(map, sited.segment, moved)) \
+					or not _may_stand_moved(map, sited.segment, moved, trees, route, standing, []):
+				continue
+			if with_room == null:
+				with_room = moved
+			if not _shuts_a_way_in(map, sited.segment, moved, house_doors, mouths):
+				with_room = moved
+				is_open = true
+				break
+		if with_room != null:
+			bodies[i] = with_room
+		all_open = all_open and is_open
+	return all_open
+
+## **What seals the street of `sited`, a picture that would shut a way in there** (`_leaves_the_ways_in_open()`): the first of
+## `in_turn` that shuts the whole street and leaves them all open. `plan_day()` hands the quiet ones first, the narrowest
+## before the others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the
+## one loud picture that shuts a street, stands there no more often than the day draws one. Where none does, `sited` stays before
+## the door or the mouth.
+##
+## **It never stays where it has no room** (`has_room` false: in a street tree, on a fixture or in a body of the region's wall,
+## `_has_no_room_for()`). `in_turn` then ends in every other picture the day offers the street, the loud one too, and what is
+## taken is, in this order, one that shuts the whole street and leaves the ways in open, one that shuts it before a door or a mouth,
+## and a pair on the two sidewalks. Null where none of them has a site either: the street is left without a seal, which only
+## adds ground she can reach (the **city** skill's one monotonic exception), decided before anything is placed. The pit of a
+## fallen tree that is taken goes into `emptied`.
+static func _in_its_place(rows: EventCatalogue, map: CityMap, sited: SitedSeal, has_room: bool, in_turn: Array[Candidate],
+		route: RouteSource, trees: Dictionary, emptied: Array[Vector2i], keeps_the_main_road_open: bool, house_doors: FrontPlaces,
+		region: Array[EventPlan]) -> SitedSeal:
+	var segment := sited.segment
+	var mouths := _mouths_onto(map, segment)
+	var before_a_way_in: SitedSeal = sited if has_room else null
+	var emptied_before_it: Array[Vector2i] = []
+	for strength: int in [Strength.HARD, Strength.SOFT]:
+		for other in in_turn:
+			if other.id == sited.candidate.id or other.strength != strength or not _has_a_site_clear_of_the_walk(rows, map,
+					segment, other, trees, keeps_the_main_road_open, route, region):
+				continue
+			var emptied_by_it: Array[Vector2i] = []
+			var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it, keeps_the_main_road_open, region)
+			if strength == Strength.SOFT or not instead.bodies().any(func(body: EventPlan) -> bool:
+					return _shuts_a_way_in(map, segment, body, house_doors, mouths)):
+				emptied.append_array(emptied_by_it)
+				return instead
+			if before_a_way_in == null:
+				before_a_way_in = instead
+				emptied_before_it = emptied_by_it
+		if before_a_way_in != null:
+			break
+	emptied.append_array(emptied_before_it)
+	return before_a_way_in
+
+## How far `body` may be moved along `segment` in whole steps and keep its ground clear of both ends, no move first and
+## then the nearest.
+static func _steps_along(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> Array[Vector2]:
+	var street := map.tile_rect_to_world(segment.tile_rect())
+	var box := body.shut_ground().box()
+	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var back := axis.dot(box.position - street.position)
+	var forth := axis.dot(street.end - box.end)
+	var found: Array[Vector2] = [Vector2.ZERO]
+	for step in range(1, floori(maxf(back, forth) / _MOUTH_STEP) + 1):
+		var by := step * _MOUTH_STEP
+		if by <= back:
+			found.append(-axis * by)
+		if by <= forth:
+			found.append(axis * by)
+	return found
+
+## The tile coordinate `body` stands at on `segment`'s own along axis.
+static func _tile_along(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> int:
+	var tile := map.world_to_tile(body.placed_at())
+	return tile.x if segment.horizontal else tile.y
+
+## Whether `body` on `segment` leaves her no place to stand before a house's door, one of `house_doors`, or in one of the
+## `mouths` that open onto it (`_mouths_onto()`).
+static func _shuts_a_way_in(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan,
+		house_doors: FrontPlaces, mouths: Array[Array]) -> bool:
+	var ground := body.body_ground()
+	if house_doors != null and segment.horizontal:
+		var box := ground.box(Tuning.PLAYER_BODY_RADIUS)
+		var front := map.tile_rect_to_world(segment.tile_rect()).position.y
+		for x in house_doors.near(Vector2(box.get_center().x, front), box.size.x * 0.5):
+			if ground.is_within(Vector2(x, front + Tuning.PLAYER_BODY_RADIUS), Tuning.PLAYER_BODY_RADIUS):
+				return true
+	return mouths.any(func(mouth: Array[Vector2i]) -> bool:
+		return mouth.all(func(tile: Vector2i) -> bool:
+			return ground.is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS)))
+
+## The mouths of the alleys and archways that open onto `segment`, each as the tiles of the street before it.
+static func _mouths_onto(map: CityMap, segment: StreetNetwork.Segment) -> Array[Array]:
+	var rect := segment.tile_rect()
+	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+	var across := Vector2i.ONE - along
+	var long := rect.size.x if segment.horizontal else rect.size.y
+	var found: Array[Array] = []
+	for far: bool in [false, true]:
+		var first := rect.position + (across * (rect.size - Vector2i.ONE) if far else Vector2i.ZERO)
+		var to_the_house := across if far else -across
+		var mouth: Array[Vector2i] = []
+		for n in long + 1:
+			if n < long and Tile.is_alley(map.tile_at(first + along * n + to_the_house)):
+				mouth.append(first + along * n)
+			elif not mouth.is_empty():
+				found.append(mouth)
+				mouth = [] as Array[Vector2i]
+	return found
+
+static func _turned_to_the_house(body: EventPlan, at: Vector2) -> EventPlan:
+	var turned := EventPlan.new(body.row(), at)
+	turned.face(Vector2.UP)
+	return turned
+
+## Whether `body` of a seal on `segment` may stand moved along it: room there (`_has_no_room_for()`), clear of both
+## junctions, of the power station's door and of every cell the walk carries, and, at a mouth of the tutorial's walk (each of
+## `mouths` whether it is the street's `a` end), still met within the half of the street nearest it.
+static func _may_stand_moved(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan, trees: Dictionary,
+		route: RouteSource, standing: Array[EventPlan], mouths: Array) -> bool:
+	var street := map.tile_rect_to_world(segment.tile_rect())
+	var box := body.shut_ground().box()
+	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var from_a := axis.dot(box.position - street.position)
+	var from_b := axis.dot(street.end - box.end)
+	if minf(from_a, from_b) < Tuning.PLAYER_BODY_RADIUS:
+		return false
+	for at_a: bool in mouths:
+		if (from_a if at_a else from_b) > axis.dot(street.size) * 0.5 + Tuning.PLAYER_BODY_RADIUS:
+			return false
+	if _has_no_room_for(map, body, trees, standing) \
+			or _is_the_station_doors_street(map, segment) and _shuts_the_station_door(map, segment, body):
+		return false
+	return not _reaches_a_tile(map, [body], func(tile: Vector2i) -> bool:
+			return route != null and route.carries_a_route(tile))
+
+## Whether `body` leans on a house (`SidewalkFilling.Picture.leans_on_a_front()`) and has none at its back all along it, or
+## stands on a sidewalk that shows no front, so that there is no picture of it there.
+static func _has_no_front_to_lean_on(map: CityMap, body: EventPlan) -> bool:
+	if body.row().body().fills_as() == &"":
+		return false
+	var stance := BodyStance.of_plan(map, body)
+	if not SidewalkFilling.of(body.row().body().fills_as()).stands_at(stance.sidewalk_place()):
+		return true
+	if not stance.filling_picture().leans_on_a_front():
+		return false
+	var ground := stance.footprint()
+	var behind := Rect2(ground.position + Vector2(0.0, -1.0), Vector2(ground.size.x, 1.0))
+	match stance.sidewalk_place():
+		SidewalkFilling.Place.LEFT:
+			behind = Rect2(ground.position + Vector2(-1.0, 0.0), Vector2(1.0, ground.size.y))
+		SidewalkFilling.Place.RIGHT:
+			behind = Rect2(Vector2(ground.end.x, ground.position.y), Vector2(1.0, ground.size.y))
+	var first := map.world_to_tile(behind.position)
+	var last := map.world_to_tile(behind.end - Vector2(0.5, 0.5))
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			if map.tile_at(Vector2i(x, y)) != GameEnums.TileType.BUILDING:
+				return true
+	return false
 
 ## The final pass: drop one body of `SEAL_THINNING_FRACTION` of the day's soft pairs, so a
 ## wrong turn stays open long enough to be taken and discovered. *(Playtest 22, finding 6: "removing
@@ -1237,22 +1559,31 @@ static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## (`tests/test_seals.gd`) is about *reaching* somewhere, and dropping a barrier only adds reachable
 ## ground, never takes it away. A pass that only ever removes obstruction is the one case `CLAUDE.md`
 ## names as safe.
+##
+## The pair of a closed street (`_is_closed()`) is drawn like the others and not kept: its barriers shut it.
 static func _thin_soft_pairs(map: CityMap, pairs: Array, rng: RandomNumberGenerator) \
 		-> Array[EventPlan]:
 	var kept: Array[EventPlan] = []
 	for sited: SitedSeal in pairs:
-		# Shut at the along tile `seal_street()` chose for this pair, so the tiles marked shut to
-		# walkers are the ones the bodies actually stand on rather than the street's own midpoint.
 		var pair := sited.bodies()
+		var stands := not _is_closed(map, sited.segment.key())
 		if pair.size() == 2 and rng.randf() < SEAL_THINNING_FRACTION:
 			var side := rng.randi_range(0, 1)
+			if not stands:
+				continue
 			kept.append(pair[side])
 			sited.shut_the_sidewalk(map, side == 0)
-		else:
+		elif stands:
 			kept.append_array(pair)
 			sited.shut_the_sidewalk(map, true)
 			sited.shut_the_sidewalk(map, false)
 	return kept
+
+## Whether a road closure shuts the street `key` today. **No seal stands on such a street**: its barriers shut it at both ends, and
+## a restaurant or a stall behind them would have come there through nothing (PLAYTEST-49, "inside fully blocked streets (eg tree)
+## restaurants etc can still spawn which is silly").
+static func _is_closed(map: CityMap, key: Vector3i) -> bool:
+	return map.held_streets().is_for(key, HeldStreets.Why.CLOSURE)
 
 ## Both walker-lane tiles of one pavement side of `segment` — the whole width of it, not
 ## only the one a soft seal's own body stands on, so a walker on either lane of that pavement is
@@ -1374,7 +1705,13 @@ static func _seal_alley_mouths(rows: EventCatalogue, map: CityMap, route: RouteS
 	var def_id := _alley_mouth_def(rows, _pictures_for(spec), day)
 	if def_id == "":
 		return planned
-	var mouth_def := sealed_variant(rows.by_id(def_id), true)
+	var mouth_draft := sealed_draft(rows.by_id(def_id), true)
+	var fills_as := rows.by_id(def_id).body().fills_as()
+	if fills_as != &"":
+		# As wide as the alley, where it is a sidewalk's width on a street.
+		mouth_draft.body(BodySpec.filling_a_sidewalk(fills_as, 2.0 * alley_mouth_body_reach(map.lattice(), false),
+				2.0 * alley_mouth_body_reach(map.lattice(), true)).walked_round().parked())
+	var mouth_def := mouth_draft.build()
 	var every := spec.seals_off_every_other_street()
 	# On a day the region wall stands, the same share `_seals_this_street` keeps of the streets,
 	# folded into the one roll each qualifying alley already gets rather than rolled a second time.
@@ -1449,7 +1786,8 @@ static func alley_mouth_body_reach(lattice: StreetLattice, vertical: bool) -> fl
 ## the main road stands on its mouth row, where no alley opens, and never moves one. The rule is the
 ## bodies' distance rather than the main road's name, so any door standing beside an alley's mouth
 ## moves it the same way, and so does a parked vehicle of a seal among `doors` whose ground the body at the end row would
-## stand in (`EventPlan.body_ground()`). Every alley-mouth body asks here: a seal's and the region wall's.
+## stand in (`EventPlan.body_ground()`). The region wall's body asks here, and a seal's that is round; one that fills the
+## alley (`SidewalkFilling`) begins at the alley's edge and asks with its own rectangle (`_alley_mouth_plan()`).
 ## The alley stays shut at that end and the end row is left open, a nook of the
 ## sidewalk.
 static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
@@ -1458,7 +1796,7 @@ static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, a
 	var at := map.tile_rect_to_world(mouth).get_center()
 	var reach := alley_mouth_body_reach(map.lattice(), vertical)
 	for door in doors:
-		if door.body_ground().overlaps(ShutGround.disc(at, reach)) if door.is_a_parked_vehicle() \
+		if door.body_ground().overlaps(ShutGround.disc(at, reach)) if door.stands_on_its_ground() \
 				else door.obstructs_within() > 0.0 \
 				and at.distance_to(door.placed_at()) < door.obstructs_within() + reach:
 			var inward := Vector2i.DOWN if vertical else Vector2i.RIGHT
@@ -1468,8 +1806,32 @@ static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, a
 
 static func _alley_mouth_plan(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
 		def: EventDef, doors: Array[EventPlan]) -> EventPlan:
-	var mouth := _alley_mouth_body_rect(map, rect, vertical, at_start, doors)
-	return EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
+	if def.body().fills_as() == &"":
+		return EventPlan.new(def, map.tile_rect_to_world(_alley_mouth_body_rect(map, rect, vertical, at_start, doors)).get_center())
+	var mouth := alley_mouth_rect(rect, vertical, at_start)
+	var plan := _filling_from(map, mouth, vertical, at_start, def)
+	if doors.any(func(door: EventPlan) -> bool: return plan.shares_ground_with(door)):
+		var inward := Vector2i.DOWN if vertical else Vector2i.RIGHT
+		mouth.position += inward if at_start else -inward
+		return _filling_from(map, mouth, vertical, at_start, def)
+	return plan
+
+## `def`, which fills an alley from wall to wall, begun at the outer edge of `mouth`, the row of tiles at the alley's
+## `at_start` end: what is longer than the row goes on into the alley and not out of it. Its front looks out of the
+## alley, at whoever comes along the street.
+static func _filling_from(map: CityMap, mouth: Rect2i, vertical: bool, at_start: bool, def: EventDef) -> EventPlan:
+	var out := Vector2.UP if vertical else Vector2.LEFT
+	var row := map.tile_rect_to_world(mouth)
+	var draft := def.redraft()
+	draft.body(def.body().as_wide_as(row.size.x if vertical else row.size.y))
+	var as_wide := draft.build()
+	var centred := EventPlan.new(as_wide, row.get_center())
+	centred.face(out if at_start else -out)
+	var ground := centred.shut_ground().box()
+	var before := row.position - ground.position if at_start else row.end - ground.end
+	var plan := EventPlan.new(as_wide, centred.placed_at() + (Vector2(0.0, before.y) if vertical else Vector2(before.x, 0.0)))
+	plan.face(centred.faces())
+	return plan
 
 ## The public entry point to the same alley-mouth placement, for `RegionPlanner`'s own crossing-
 ## alley wall — one body per mouth, of the sealed roadblock row `def` (`sealed_draft()`) rather
@@ -1505,6 +1867,10 @@ static func _alley_mouth_def(rows: EventCatalogue, pictures: Array[Candidate],
 			var def := rows.by_id(id)
 			if def and day >= def.own_first_day():
 				ids.append(id)
+	for id in ids:
+		# As wide as what it fills, a mouth as well as a sidewalk, and shut whichever way it is met.
+		if rows.by_id(id).body().fills_as() != &"" and SidewalkFilling.of(rows.by_id(id).body().fills_as()).turns():
+			return id
 	return _widest_that_fits_a_mouth(rows, ids)
 
 ## Of `ids`, the row with the widest `obstructs_within()` whose body still fits a through-alley's

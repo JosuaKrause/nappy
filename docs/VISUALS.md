@@ -3,26 +3,25 @@
 **PNG assets normally have a corresponding SVG asset authored and reviewed first.** SVG-first
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
-registration as evidence. Rooftop equipment, fallen trees and burst water mains are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents pushing the stroller, the police car, the event vehicles at real size and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+registration as evidence. Rooftop equipment and fallen trees are the current
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
 SVG's own raster everywhere else. **The choice is made before the game runs and nothing at
 runtime can move it** — see "Baked atlases" below.
-The transferred artwork covers both parents' carrying animation frames, five authored views
-supplying eight directions through explicit east/west mirroring. The garbage
-sack, sack pile and five litter decals also use registered PNGs. The ground
+The garbage sacks and the litter are rendered from models
+(`docs/GRAPHICS.md`, "Garbage sacks and litter"). The ground
 of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
-(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
-land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
+(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest and the spoiled ground
+are under `art/tiles/`, with registered PNGs, and the land round the city with its tunnel and its bridge is rendered from models too (`art/illustrated/city-edge/`).
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
 from models in Blender, in the drawn street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled
 car", "The modelled police car", "The modelled pedestrian", "The park's people", "The modelled policeman", "The modelled robber" and "The modelled guard"), and so are the
-parents pushing the stroller, and the stroller, in all eight directions with no mirroring ("The modelled
-parents and the stroller" there). Other families use SVGs unless their catalogue row says otherwise.
+parents, pushing the stroller and carrying the baby, and the stroller, in all eight directions with no mirroring ("The modelled
+parents and the stroller" and "The modelled parents carrying the baby" there). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the
 [identity generation record](evidence/comic-identity-2026-09-12/GENERATION.md).
@@ -30,8 +29,7 @@ Compare directions, gait frames and state variants together so each parent carry
 reads as the same person pushing the stroller. The female presentation wears red; the male
 presentation has short brown hair and a blue overshirt. A run selects one with equal probability
 from an independent seeded stream, before its player is placed; days and state changes only read it.
-Carrying uses three distinct poses in four phases: open, together, opposite open, together, and
-stopping selects the together pose. Pushing uses 32 pictures of the walk, eight of the run and one standing.
+Both use 32 pictures of the walk and one standing; of the run, pushing uses eight and carrying 32.
 
 ## Reference roles
 
@@ -45,10 +43,8 @@ interior marks and contours should be authored in the reference style.
 Use these for the illustration style. Exclude their interface, debug notes and annotations.
 Keep the game's perspective and the SVG subject's identity.
 
-The [player authoring sources](graphics-creation/player/README.md) preserve the high-fidelity SVG
-targets used for the accepted PNG sprites. Their manifest distinguishes those creation references
-from the runtime SVG fallback artwork. Both presentations provide contact and together poses. Use the
-creation-reference family for high-fidelity generation and its linked recipes for reproduction.
+The [player authoring sources](graphics-creation/player/README.md) preserve the drawings the parents' models were made
+after.
 
 ## Where the pictures live
 
@@ -131,27 +127,52 @@ drops it on the last reference, `region(name)` hands out an `AtlasTexture` over 
 the region table (`AtlasTable`, read once per process) answers a picture's own size with nothing
 loaded at all. One library is held by the `Sitting` and handed down from `main`; a node handed none
 makes its own. **Every family but the ground and the events draws from it directly.** `Stroller` acquires
-the run's own parent (`mother` or `father`), `stroller` — the pram, which either parent pushes —
+the run's own parent (`mother` or `father`, and in the escape `mother_carrying` or `father_carrying`), `stroller` — the pram, which either parent pushes —
 and `ui`, where the marks over her head sit beside the screen furniture. `Crowd` acquires
 `crowd` on its first day and every `CrowdAgent` reads its region off the page the owner is
 already holding. `src/city/prop.gd`, `src/city/litter.gd` and `src/city/city_decals.gd` ask
 `region()` and `native_size()` on region names rather than on loaded textures. Buildings, the
 street kit (the city edge, closure markers, traffic lights), the UI (`ModeButton`,
 `TouchControls`, `SaveIndicator`) and the interior (`InteriorScene`, `InteriorTileSet`) each
-acquire their own group as they enter the tree and release it as they leave. The events are two
-pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater) and `men` (the
-policeman, the guard and the robber, whose walks of 32 pictures do not fit beside the rest), and
+acquire their own group as they enter the tree and release it as they leave. The events are three
+pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater), `men` (those
+drawn from a model, whose walks of 32 pictures do not fit beside the rest) and `dogs` (the three
+dogs, for which the men's has no room), and
 `EventManager` holds one reference on each for its own life, which the screen-edge badge's
 silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
 the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
 `cordon_men` ("When a page loads"). The ground composes its tiles from regions of the `ground` page's
 image on every repaint.
 
+## Colors by number
+
+**A long loop of large pictures is held as numbers in place of colors.** The burst water main's water is 192 pictures as large as
+the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day: 5.7 MB on the graphics card in full
+colors and 1.4 MB by number, one byte a pixel in place of four. What stands still of it is one picture each, in its colors.
+
+- **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
+  (`docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24/colors.py`). A half-clear edge is a color of its own.
+- **A group with `"by_number": true`** in `assets/atlases/membership.json` is baked as a gray page: a number for each pixel, 0
+  where the picture is quite clear, and in four rows below the pictures the red, the green, the blue and the clearness of each
+  number. A 256th color fails the bake.
+- **`AtlasLibrary.material_of()`** answers what a canvas item has to wear to draw a picture, null for one from a page of
+  colors, and is the only place that hands out the shader, `assets/shaders/colors_by_number.gdshader`. It is also the only one that
+  hands out such a picture, by `region_by_number()`, to a canvas that wears that material: `region()` refuses it with an error, since
+  whoever lays it like any other picture shows black and white noise. The boot draws the shader once (`warm_material()`).
+- **What is shown small is never one of them.** A thought bubble and a badge lay every picture as it is on its page and filter it, so
+  the water main has a small picture of its own for those, in its colors (`StreetLoop.icon()`).
+- **The shader reads whole pixels**, whatever filter the canvas has, since a mix of two numbers is the number of some third
+  color. So a page by number suits pictures drawn at their own size, and its colors keep the day's light, the dye of the canvas
+  item and the draw order of any other picture.
+- **The page has to reach the card as it was baked**, gray and with no smaller copies of itself; `tests/test_atlas_library.gd`
+  holds that and reads the colors back.
+
 ## When a page loads
 
 **A page is read from disk at startup or between two days and at no other moment.** Between two days
-is a resumed day's brief and the continue that ends a day, its screen still up; both open the
-`day brief` window.
+is a resumed day's brief and the continue that ends a day, its screen still up, both of which open the
+`day brief` window, and the building of the day that follows, which `main._start()` does inside a window of its own, before
+a frame of it is walked (at the boot, the `startup` one).
 `acquire()` is a blocking `load()` in whatever frame calls it, so a page that arrives on the
 frame it is first drawn in is a stutter the player sees. `AtlasLibrary` is told which moment is
 open — `startup`, `day brief`, or `escape` for the `--start-escape` boot, which is that mode's
@@ -174,15 +195,19 @@ that is already there. The residency is what makes that true by construction: a 
 release can drop the count to the residency underneath it and no further, so a city torn down
 between two runs or a node re-entering the tree costs no reload.
 
-**Three groups are not in that list.** The **other parent's** page — the choice is fixed for a
+**These groups are not in that list.** The **other parent's** page — the choice is fixed for a
 run, so the run that draws the mother never loads the father's views, and a held restart
-that rerolls the choice gives the previous one back. And the **interior**, which only the escape
+that rerolls the choice gives the previous one back. The page of the run's parent **carrying the baby**, which the escape's boot holds in
+the place of the one that pushes the stroller, and no day loads. And the **interior**, which only the escape
 sequence draws; it is held from the `--start-escape` boot, and moves to that sequence's own
 brief when M102, the finale, has one. And **`cordon_men`**, which only the park's day, day 12, draws
 (`ResistanceHappenings.pages_of()`): it is taken at that day's boot, at its brief where it is resumed,
 or at the continue that ends the day before, and let go as the next day starts. The table of the
 officers' hands in its pictures, `assets/cordon_hands.json`, is read with it, so the touch that sends
-for them reads nothing.
+for them reads nothing. And the three pages of **the crane** that shuts a street (`crane`, `crane_load` and `crane_load_shadow`,
+about 2 MB together), which only a day with a crane draws: which day that is, is known once its streets are shut, so what stands
+in the street takes its pages as the day is built and gives them back when the last crane goes, and a day after a day with a
+crane that has one too keeps them.
 
 The run log carries one `texture` line per page actually read, with the moment, the milliseconds
 the read took and the page's size, and one per page actually dropped, with how long it was
@@ -205,8 +230,8 @@ so the export keeps it. Curbs, street paint, crossings and damage are not compos
 arrangements selected by city seed and tile coordinates. Daily repaints start from the authored
 resource, keeping composition stable.
 
-**The modelled family and six whole tiles are in both bakes**: `bulkhead`, `fence`, `mountain`, `sand`, `scree` and `spoiled`, each
-its transfer in a default bake but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in both. **Grass and
+**The modelled families and one whole tile are in both bakes**: `spoiled` is
+its transfer in a default bake. **Grass and
 forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
 carried out, for a missing base or grass feature, is a `push_error` naming the source and what was missing, and the test gate is
 red for it. A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed
@@ -217,21 +242,15 @@ Identity/export variants retain their documented source-derived canvas sizes. Re
 the redrawn artwork's real transparency rather than stamping the SVG's primitive silhouette
 over it. Opaque ground stays opaque; outlines, transparent gaps, internal placement and visual
 quality require inspection alongside dimension and anchor checks.
-Each parent's complete family, pushing and carrying, is a baked page of its own, and the stroller is
-a third; `Stroller` acquires the run's two as it enters the tree, for the whole run. The bake mode and the
+Each parent has a baked page pushing the stroller and one carrying the baby, and the stroller is
+a page of its own; `Stroller` acquires the parent's one it is drawn from as it enters the tree, and the stroller's. The bake mode and the
 pose selector never reroll a presentation.
-The [male player recipe](evidence/male-player-2026-09-19/GENERATION.md) preserves its SVG-first
-sources, generated carrying sheets, native registration and eight-direction comparisons.
 The [record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md)
 documents the rendered pushing pictures: the models they come from, how a render becomes a picture of the
 game, and the captures. The stroller's shadow and the baby's cue share its drawn place, that of the view
 drawn; the collision body keeps its separate ground-plane position.
-The [comic prop record](evidence/comic-props-2026-09-12/GENERATION.md) preserves the redrawn
-garbage and litter, their generated silhouettes and reproducible anchor registration.
 The [city prop record](evidence/comic-city-props-2026-09-12/GENERATION.md) covers trees,
-their opaque ground bed, the overhead bollard cap and rooftop equipment. The
-[carrying hip-motion record](evidence/comic-carrying-hip-motion-2026-09-12/GENERATION.md) documents
-F — Hip motion, its whole-figure source pairings and reproducible walking rollout.
+their opaque ground bed, the overhead bollard cap and rooftop equipment.
 The [tile generation record](evidence/style-transfer-tiles-2026-09-12/GENERATION.md) preserves
 the terrain sheets, source-pair manifest and native/repeated-neighbor comparisons. Ground tiles
 use fixed cell extraction because every pixel belongs to a filled tile, including its edges.

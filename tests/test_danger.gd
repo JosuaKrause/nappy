@@ -22,8 +22,10 @@ extends RefCounted
 ##     How dangerous a thing is has to be visible from looking at *the thing*.
 
 func run(t: TestRunner) -> void:
-	_atlas.acquire(&"events")
+	for page in PAGES:
+		_atlas.acquire(page)
 	_test_a_car_on_course_is_red_one_beside_her_line_is_not(t)
+	await _test_a_cars_caret_under_an_overhang_is_raised(t)
 	_test_a_walker_brushing_past_is_unmarked(t)
 	_test_the_arterial_at_ordinary_density_marks_nobody(t)
 	await _test_a_warning_cannot_be_cleared_by_somebody_who_cannot_see_it(t)
@@ -35,15 +37,17 @@ func run(t: TestRunner) -> void:
 	_test_the_pram_says_how_the_baby_is(t)
 	_test_the_babys_cue_only_steps_aside_for_something(t)
 	_test_the_carried_babys_cue_stays_over_her_head(t)
-	_atlas.release(&"events")
+	for page in PAGES:
+		_atlas.release(page)
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CrowdStreetRig := preload("res://tests/crowd_street_rig.gd")
 
 const STEP := 1.0 / 60.0
 
-## The events' atlas page, held for the suite: an event or a badge in the tree is drawn on real
-## frames, and the game hands each the library it draws from.
+## The atlas pages of what is drawn here, the events' and the fire engine's own, held for the suite: an event or a badge
+## in the tree is drawn on real frames, and the game hands each the library it draws from.
+const PAGES: Array[StringName] = [&"events", &"vehicle_fire_truck"]
 var _atlas := AtlasLibrary.new()
 
 # ------------------------------------------------------------------- the mark ---
@@ -68,6 +72,52 @@ func _test_a_car_on_course_is_red_one_beside_her_line_is_not(t: TestRunner) -> v
 	car.mood().set_her_at(beside_its_line)
 	t.check(not car.mood().will_be_lethal(beside_its_line),
 			"the same car passing beside her — she would have to step into it herself — is not")
+	_street_rig.free_crowd(crowd)
+
+## A car under something that hangs over the street (`Overhangs`, the bridge's beams) draws its caret on a node of its
+## own on the warning layer, and one with nothing over it on its own canvas. One still wholly in the dark there, as deep in
+## the tunnel, has none raised until its nose is out. The car is placed as the test above places
+## its own, with her standing in its lane.
+func _test_a_cars_caret_under_an_overhang_is_raised(t: TestRunner) -> void:
+	var street := _a_street(t)
+	if street.is_empty():
+		return
+	var crowd: Crowd = street.crowd
+	var car: CrowdAgent = _street_rig.place_on(crowd, street.map, CrowdAgent.Kind.CAR, street.corridor,
+			CrowdLanes.road_lane(Lattices.up(), 1.0), street.along, 1.0, true, Lattices.up().sidewalk_lanes(),
+			Tuning.CAR_SPEED.x)
+	# The crowd holds still, or a tick would tell the car there is nobody there.
+	crowd.set_physics_process(false)
+	car.mood().set_her_at(car.global_position + Vector2(0.0, 60.0))
+	var raised := func() -> Array: return car.get_children().filter(
+			func(child: Node) -> bool: return child is MarkNode and (child as MarkNode).visible)
+	car.queue_redraw()
+	await t.get_tree().process_frame
+	t.check(car.mood().caret_strength() == 2 and (raised.call() as Array).is_empty(),
+			"with nothing over it a car draws its caret itself")
+	var overhangs := Overhangs.new()
+	overhangs.add(Rect2(car.global_position - Vector2(200.0, 200.0), Vector2(400.0, 400.0)))
+	car.use_overhangs(overhangs)
+	car.queue_redraw()
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var reference := Node2D.new()
+	DrawLayer.draw_on(reference, DrawLayer.Layer.WARNING)
+	var marks: Array = raised.call()
+	t.check(marks.size() == 1 and (marks[0] as MarkNode).z_index == reference.z_index,
+			"and under an overhang on the warning layer")
+	reference.free()
+	for out: float in [-1.0, 1.0]:
+		var tunnel := Overhangs.new()
+		var over := Rect2(car.global_position - Vector2(200.0, 200.0), Vector2(400.0, 400.0))
+		var nose := 200.0 + TheCar.half_length(Vector2.DOWN)
+		tunnel.add(over, Rect2(over.position, Vector2(400.0, nose - out)))
+		car.use_overhangs(tunnel)
+		car.queue_redraw()
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		t.check(car.mood().caret_strength() == 2 and (raised.call() as Array).size() == (1 if out > 0.0 else 0),
+				"with its nose %s the dark its caret is %s" % (["out of", "raised"] if out > 0.0 else ["still in", "not up"]))
 	_street_rig.free_crowd(crowd)
 
 ## `PEDESTRIAN_INTENSITY` (4.2/s) times `Tuning.EXPECTED_IMPACT_HORIZON` (5s) is 21, under

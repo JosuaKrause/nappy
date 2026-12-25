@@ -9,10 +9,6 @@ extends RefCounted
 ## Everything here reads the row's data and `EventPictures`' measurements; nothing reads a look or an
 ## instance's drawing, so siting and drawing agree because both read this one class.
 
-## The gap between a posted roadblock guard's picture and the barrier's, so the two never touch —
-## see `guard_post_offset()`.
-const _GUARD_POST_CLEARANCE := 2.0
-
 ## The box a row's own picture fills standing on its feet at the origin — `drawn_box_of()` before an
 ## instance exists, and without the run a spread covers, which only an instance's own street decides.
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
@@ -77,10 +73,21 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 ## covers on its street and its roof over that, so on a street running up it is as narrow as the vehicle is wide and
 ## reaches from its near end to the roof of its far one. Its canvas's margins, its mirrors among them, are a few px more.
 static func parked_box_of(stance: BodyStance) -> Rect2:
+	var loop := stance.street_loop()
+	if loop != null:
+		var box := Rect2()
+		for part in loop.parts():
+			var canvas := Rect2(-part.middle(), EventPictures.native_size(part.pictures()[0]))
+			box = canvas if not box.has_area() else box.merge(canvas)
+		return box
 	var high := 0.0
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
 	var ground := stance.footprint()
+	if stance.row().body().fills_as() != &"":
+		# Its picture reaches as far over its ground as its canvas does.
+		var above := stance.filling_picture().middle().y
+		high = maxf(0.0, above - (stance.center().y - ground.position.y))
 	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it
@@ -88,8 +95,8 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 ## coming down the screen draws its front view, not the side view its badge shows) wherever it can
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
 ## shadow (a disc of its shape's radius at its feet) and the long one of a man drawn from a model
-## (`ModelledFigure.shadow_box()`; a modelled vehicle's lies inside what its pictures take,
-## `tests/test_modelled_vehicle.gd`), what is drawn all round its feet (`EventPictures.drawn_round_its_feet()`), what it trails (`LookSpec.trails_behind()`: the
+## (`ModelledFigure.shadow_box()`) or of a vehicle that drives, each way it can head (`ModelledVehicle.shadow_box()`),
+## what is drawn all round its feet (`EventPictures.drawn_round_its_feet()`), what it trails (`LookSpec.trails_behind()`: the
 ## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader or the
 ## policeman behind the robber, any way round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it
@@ -109,19 +116,47 @@ static func footprint_of(row: EventDef) -> Rect2:
 	var its := _own_footprint_of(left)
 	return its if not box.has_area() else box.merge(its)
 
+## `footprint_of()` with room all round for what the step a thing takes on the tick it is made, before it is first
+## drawn (`EventManager`'s own step), brings nearer beyond the room the footprint has already: what a place it comes
+## to out of her sight is worked out with, so that a fast one is not in her view on its first frame. The step is a
+## tick's seconds, `Engine.time_scale` over the ticks a second, at its fastest, with the bob of that step.
+##
+## **No more than that**: somebody walking away from a pursuer is gained on by 51 px a second, so every pixel here
+## is a fiftieth of a second more between the badge and the day-3 dog, whose half second the player approved.
+static func arriving_footprint_of(row: EventDef) -> Rect2:
+	var box := footprint_of(row)
+	if not box.has_area():
+		return box
+	var step := maxf(row.speed(), row.chase_speed()) * Engine.time_scale / float(Engine.physics_ticks_per_second)
+	var bob := absf(sin(step * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
+	return box.grow(maxf(step + bob - _ROOM_FOR_BOB_AND_RIM, 0.0))
+
+## The room `footprint_of()` keeps all round a picture, for its bob and the excitement halo's rim.
+const _ROOM_FOR_BOB_AND_RIM := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
+
 ## `footprint_of()` without what the row leaves behind: everything its own look can put on the
 ## screen.
 static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
 	var figures := EventPictures.modelled(row.picture())
+	# One whose look draws it smaller while it arrives is put down by that size and not by all its pictures can fill.
+	var arrives := Vector2.ZERO if row.waits_for_her() else EventPictures.arrives_as(row.picture())
+	if arrives != Vector2.ZERO:
+		figures = []
+		box = _standing_box(row.picture(), arrives)
+		any = true
 	for figure in figures:
 		var his := wherever_he_stands(row, figure.box())
 		box = his if not any else box.merge(his)
 		any = true
-	var round_its_feet := EventPictures.drawn_round_its_feet(row.picture())
+	var round_its_feet := EventPictures.drawn_round_its_feet(row.picture(), row.look().trails_behind())
 	if round_its_feet.has_area():
 		box = round_its_feet if not any else box.merge(round_its_feet)
+		any = true
+	for kit in BarrierKit.drawn_as(row.picture()):
+		var its := Rect2(-kit.middle(), EventPictures.native_size(kit.picture()))
+		box = its if not any else box.merge(its)
 		any = true
 	for picture in _pictures_of(row):
 		var size := EventPictures.native_size(picture)
@@ -139,18 +174,22 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	var trail := row.look().trails_behind()
 	if trail > 0.0 and EventPictures.trails_along_its_heading(row.picture()):
 		box = box.grow(trail)
-	elif trail > 0.0:
-		box = box.merge(Rect2(-trail, -8.0, trail * 2.0, 8.0))
+	else:
+		trail = 0.0
 	for figure in figures:
 		box = box.merge(wherever_he_stands(row, figure.shadow_box()).grow(trail))
+	var vehicle := EventPictures.modelled_vehicle(row.picture())
+	if vehicle != null and row.drives():
+		for sector in GroundShadow.WAYS.size():
+			var heading := Vector2.from_angle(TAU * float(sector) / float(GroundShadow.WAYS.size()))
+			box = box.merge(vehicle.shadow_box(sector, row.vehicle_ground().southern_reach(heading)))
 	# Room for the bob and the rim of the picture, and for the step it takes on the tick it is made, before
 	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
 	# long shadow needs of it. The danger caret's rectangle gets the same room all round, since the step
 	# brings it nearer her as it does the rest.
-	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
-	box = box.grow(room)
+	box = box.grow(_ROOM_FOR_BOB_AND_RIM)
 	if row.has_a_field() or row.ends_the_day():
-		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(room)))
+		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(_ROOM_FOR_BOB_AND_RIM)))
 	return box
 
 ## `box`, of somebody `row` draws from a model (`EventPictures.modelled()`), at every place he is drawn at from
@@ -174,6 +213,8 @@ static func _moved(box: Rect2, by: Vector2) -> Rect2:
 
 ## Every picture `row` can be drawn in: its look's family, or for a vehicle that stands those of the vehicles it may be.
 static func _pictures_of(row: EventDef) -> Array[String]:
+	if not BarrierKit.drawn_as(row.picture()).is_empty():
+		return []
 	if row.body().vehicles().is_empty():
 		return EventPictures.family_sources(row.picture())
 	var found: Array[String] = []
@@ -227,28 +268,23 @@ static func guard_side_toward(vertical: bool, toward: Vector2) -> int:
 	var across := toward.x if vertical else toward.y
 	return -1 if across < 0.0 else 1
 
+## How far from the middle of its row a roadblock's man stands: to either side of one that lies down the screen, in the
+## place the army's wire on the ground leaves for him, and above and below one that lies across it, where he is
+## `EventPictures.GUARD_STANDS_POSTED_AS` tall and his head stays clear of the barriers' foot.
+##
+## **They decide how late she may still turn and run**: the further out he stands, the nearer he is to her as he sets off.
+const GUARD_POST_BESIDE := 23.0
+const GUARD_POST_BEHIND := 32.0
+const GUARD_POST_BEFORE := EventPictures.GUARD_STANDS_POSTED_AS.y + 2.0
+
 ## **Where a posted roadblock guard's feet stand relative to the band's centre: beside it, never
-## over it** (PLAYTEST-135 2). The whole of him, as big as he is taken to stand there
-## (`EventPictures.GUARD_STANDS_POSTED_AS`), is kept clear of the whole of the barrier's picture,
-## `_GUARD_POST_CLEARANCE` apart, on `side`:
-##
-## - **End-on** (`vertical`), the column is as wide as `roadblock_segment_vertical.svg`, so he stands
-##   level with the band's centre, half the column's width and half his own out to the east or west.
-## - **Broadside**, the barrier stands as tall as `roadblock_segment.svg` on the band's line, so to
-##   the north his feet stand that far behind it and to the south his own height in front of it —
-##   his head clear of the barrier's foot rather than over it.
-##
-## The barrier is measured off its picture, so a redrawn one moves the post with it.
+## over it** (PLAYTEST-135 2), on `side`: level with its middle to the east or west where the row lies down
+## the screen (`vertical`), and behind or before its middle where it lies across. The signs stand further along the row. The
+## same for the police's and the army's.
 static func guard_post_offset(vertical: bool, side: int) -> Vector2:
-	var guard := EventPictures.GUARD_STANDS_POSTED_AS
 	if vertical:
-		var column := EventPictures.native_size(EventPictures.ROADBLOCK_SEGMENT_VERTICAL)
-		return Vector2(signf(side) * (column.x * 0.5 + guard.x * 0.5 + _GUARD_POST_CLEARANCE), 0.0)
-	if side < 0:
-		return Vector2(0.0,
-				-(EventPictures.native_size(EventPictures.ROADBLOCK_SEGMENT).y
-				+ _GUARD_POST_CLEARANCE))
-	return Vector2(0.0, guard.y + _GUARD_POST_CLEARANCE)
+		return Vector2(signf(side) * GUARD_POST_BESIDE, 0.0)
+	return Vector2(0.0, GUARD_POST_BEFORE if side > 0 else -GUARD_POST_BEHIND)
 
 ## Which way a posted guard faces: straight out from the barrier on his own side, towards where she
 ## would come from — so the turn to face her the frame the near one notices her is still a turn.
@@ -258,23 +294,16 @@ static func guard_post_heading(vertical: bool, side: int) -> Vector2:
 
 # ---------------------------------------------------------------- the warning ---
 
-## The largest of a row's warning pictures (`LookSpec.warning_picture()`): the dog's alert, what the
-## robber is taken to fill (`EventPictures.ROBBER_WARNS_AS`), or what the guard is with his hand raised
+## The largest of a row's warning pictures (`LookSpec.warning_picture()`): what the dog
+## (`EventPictures.CHARGING_DOG_WARNS_AS`) and the robber are taken to fill (`EventPictures.ROBBER_WARNS_AS`), or what the guard is with his hand raised
 ## (`EventPictures.GUARD_WARNS_AS`) for anyone else drawn standing in a warning.
 static func warning_picture_size(look: LookSpec) -> Vector2:
 	match look.warning_picture():
 		LookSpec.WarningPicture.ROBBER_ALERT:
 			return EventPictures.ROBBER_WARNS_AS
 		LookSpec.WarningPicture.DOG_ALERT:
-			return _dogs_alert_size()
+			return EventPictures.CHARGING_DOG_WARNS_AS
 	return EventPictures.GUARD_WARNS_AS
-
-## The widest and tallest of the views of the charging dog's alert.
-static func _dogs_alert_size() -> Vector2:
-	var size := Vector2.ZERO
-	for view: String in EventPictures.CHARGING_DOG_ALERT_BY_VIEW:
-		size = size.max(EventPictures.native_size(EventPictures.CHARGING_DOG_ALERT_BY_VIEW[view]))
-	return size
 
 ## The world rect a roadblock's guard fills with his hand raised, standing at the post on `her` side
 ## of a band at `band_at` laid along `vertical` — what his warning draws
@@ -305,13 +334,26 @@ static func hut_doorway(map: WorldMap, at: Vector2) -> Vector2i:
 		return -inward
 	return Vector2i.DOWN
 
-## **Where a checkpoint hut's guard stands, from the hut's own place**, for a hut whose doorway is
-## `doorway` (`hut_doorway()`): posted beside it on the pavement rather than in the doorway, offset
-## along one axis by the doorway's turn so the two never overlap whichever of the four the doorway
-## is. Where `CheckpointLook` draws him and where his raised hand stands
-## (`EventInstance.its_guards_feet()`).
-static func hut_guard_beside(doorway: Vector2i) -> Vector2:
-	return Vector2(0.0, HUT_GUARD_BESIDE) if doorway.x == 0 else Vector2(HUT_GUARD_BESIDE, 0.0)
+## The sidewalk a hut with `doorway` stands on (`hut_doorway()`), which says which of the kit's booths it is
+## (`BarrierKit.booth()`).
+static func hut_place(doorway: Vector2i) -> SidewalkFilling.Place:
+	match doorway:
+		Vector2i.UP:
+			return SidewalkFilling.Place.LOWER
+		Vector2i.RIGHT:
+			return SidewalkFilling.Place.LEFT
+		Vector2i.LEFT:
+			return SidewalkFilling.Place.RIGHT
+	return SidewalkFilling.Place.UPPER
 
-## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px.
+## **Where a checkpoint hut's guard stands, from the hut's own place**, for a hut whose doorway is `doorway`
+## (`hut_doorway()`): on the boards laid for him, before its front on a street running up and beside it on one running
+## across, where the boom's cabinet stands before the upper one's front. Where `CheckpointLook` draws him and where his
+## raised hand stands (`EventInstance.its_guards_feet()`).
+static func hut_guard_beside(doorway: Vector2i) -> Vector2:
+	return Vector2(HUT_GUARD_BESIDE, 0.0) if doorway.x == 0 else Vector2(0.0, HUT_GUARD_BEFORE)
+
+## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px: beside it, and before its front, near
+## enough to it that whoever walks past on the sidewalk of the crossing street walks in front of him.
 const HUT_GUARD_BESIDE := 22.0
+const HUT_GUARD_BEFORE := 15.0

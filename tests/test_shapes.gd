@@ -131,9 +131,14 @@ func _test_band_reduces_to_a_point_under_its_own_radius(t: TestRunner) -> void:
 # this suite. These tests hold the same rule directly, over the shapes themselves, so a failure
 # here says which row and which copy rather than only that validation failed somewhere.
 
+## What shuts its whole street has a shape for each kind of street (`BodySpec.filling_a_street()`), and closes as much as
+## the longer reach of the two.
 func _shape_agrees(def: EventDef) -> bool:
 	if def.obstructs_within() <= 0.0:
 		return true
+	if def.body().loops_as() != &"":
+		return is_equal_approx(def.obstructs_within(),
+				maxf(def.body().shape_on(false).reach(), def.body().shape_on(true).reach()))
 	return def.ground_shape() != null and is_equal_approx(def.ground_shape().reach(), def.obstructs_within())
 
 func _test_every_catalogue_row_agrees_with_its_shape(t: TestRunner) -> void:
@@ -188,12 +193,12 @@ func _test_every_seal_candidate_agrees_with_its_shape(t: TestRunner) -> void:
 # not a disc.
 
 const _SPREAD_LOOKS: Array[EventDef.Look] = [
-	EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.ROADBLOCK,
+	EventDef.Look.ROADBLOCK,
 	EventDef.Look.CLOSING_ROADBLOCK,
-	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL, EventDef.Look.CAFE,
+	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
-	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-	EventDef.Look.SCAFFOLDING, EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
+	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT,
+	EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:

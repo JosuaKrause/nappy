@@ -5,7 +5,8 @@ carries its task, its read-first list for the task, its fence and its live-agent
 says to follow this file; `tools/agent-setup.sh` prints the spawn prompt that names both. Where
 the brief and this file differ, the brief's task-specific line wins and says so.
 
-**Read first, in order:** the entry's folder under `docs/todo/` (its `README.md` and every item
+**Read first, in order:** each work item on the brief's `Items:` line, whole, its section
+`## What the player said of it` above all, since every sentence there is one the work has to meet (inbox #2788 in olive-lemur); the entry's folder under `docs/todo/` (its `README.md` and every item
 file); the playtest files it cites under `docs/playtests/` (the player's own words — these win over
 the entry's paraphrase); the records the brief names under `docs/decisions/` (`tools/decisions.sh
 <noun>` finds more); then the source files. `CLAUDE.md` is already in your context. **Before your
@@ -17,7 +18,12 @@ refusal and the reading is yours to do first. **Nor can it see what is in your c
 transcript for a tool call that reads each skill it named (a `Read` of the whole file, the `Skill` tool, or another tool call, a shell or script command, that
 names the file), refuses again naming those with none, and lets the third attempt through whatever the
 transcript shows (the orchestrator's proposal, sandy-trout, which the player approved, inbox #1588 in teal-quail). A refusal is answered by reading every skill it names that is not already in your context, whole,
-before the edit is made again, and never by a helper that retries a refused edit on its own.
+before the edit is made again, and never by a helper that retries a refused edit on its own. The same refusal names the work items
+of the brief's `Items:` line, and stands at every attempt until each is read whole as it stands now: with
+the Read tool, or a plain `cat` with no pipe, redirection or option, and again after your context was compacted.
+Where it says that an item is no file, or that it cannot read the line, correct that line in your brief yourself, to the
+files that hold the player's words now, and read those: the one edit of a brief that is yours. One that says the brief has
+no such line is a stop, reported to the orchestrator, whose line it is.
 This file carries what a builder needs of **verify** and **committing**, so neither is read for an
 ordinary task, and a tool the brief names explains itself: run `tools/<name> --help`.
 
@@ -102,7 +108,7 @@ write goes through a file", says why each call stands alone.
 
 **Never edit** `docs/TODO.md`, anything under `docs/todo/`, `docs/review/`, `docs/decisions/` or
 `docs/playtests/` — the queue move and the record are the orchestrator's — nor `.claude/briefs/`
-(untracked, the orchestrator's). Stay inside the brief's fence; other live agents own the files the
+(untracked, the orchestrator's; its `Items:` line alone is corrected, "Read first"). Stay inside the brief's fence; other live agents own the files the
 brief's live-agents paragraph lists, and where two fences name one file, touch only your own lines
 and keep each hunk small. Before pushing your last commit, `git fetch origin main` and merge it if
 it moved, as **merging-main** says (explicit theirs/ours/base review, then a semantic
@@ -194,8 +200,9 @@ player's save. **No agent opens the Godot editor** (inbox #1203 in gentle-owl, i
 that launches it included; the game's own windows follow the rules here, and each one opens on the
 player's own screen. At most one or two `tools/shot.sh` captures at the end for evidence; the brief
 says whether a still or a burst, and whether `--invincible` may be used. The player's CLI cannot
-show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named as
-**session-captures** says, push, and embed them in the PR description as images with commit-pinned
+show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named and in a
+format and size as **session-captures** says (a picture made for the page of pictures alone goes on
+the page's branch, by that skill), push, and embed them in the PR description as images with commit-pinned
 `https://github.com/JosuaKrause/nappy/raw/<sha>/…` URLs. A visible change with no pictures fails
 review.
 

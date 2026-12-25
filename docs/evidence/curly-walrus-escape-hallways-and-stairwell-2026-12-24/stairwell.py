@@ -18,7 +18,10 @@ from drawing import C, S, blend
 from inside import IRON, IRON_LIGHT, RED_LAMP, THICK, WOOD_DARK, WOOD_LIGHT, Light, cut_block
 
 WEST, EAST = 32.0, 288.0  # the shaft's side walls
-FOOT, HEAD_OF_IT = 256.0, 64.0  # where the flights end
+# Where the flights end: 4 units inside the tiles the plan gives them, which leaves a rail on the wall room to run on, level,
+# past the first and the last step, up to the frame of the door.
+FOOT, HEAD_OF_IT = 252.0, 68.0
+DOORS = (47.0, 273.0)  # each against its side wall, a unit off the middle of its tile for the same reason
 LANE = 64.0 / S  # how wide a flight is
 OVER = 80.0 / S  # how far the top landing reaches out: half a row more than a flight
 SHAFT = 144.0 / S  # from the back wall to the south wall
@@ -29,6 +32,10 @@ RISE, RUN = MIDDLE / RISERS, (FOOT - HEAD_OF_IT) / (RISERS - 1)
 DADO, RAIL = 38.0, 27.0
 BAND = 13.0  # the stringer, from the steps down
 GREEN, GREEN_LINE = "6d7d74", "46534d"  # the enamel paint of the walls' lower part
+CHAR, ASH = "191413", "2c2725"  # wood and cloth that burn, stone and steel in the fire
+# The fire: it burns on the upper steps of the lower flight and on the landing's half before them, so that flight is shut and
+# the door behind it is not. In columns it reaches from `BURNS` to the shaft's wall.
+BURNS = 190.0
 TREAD, RISER, STEEL = "a3a5a6", "5a5f63", "4d5a58"
 DOOR, DOOR_LIGHT = "7b4a3c", "8f5a49"
 RED_POINTS = "c9402f"
@@ -40,17 +47,18 @@ def row(y, z):
 
 class Stairwell:
     """Builds it into `scene`. `unseen` are the numbers of what stands between it and the eye, `rails` those of the rails
-    toward the eye, which are drawn over her."""
+    toward the eye, which are drawn over her. With `burning` it is the shaft whose lower flight is on fire: what burns there is
+    charred, and the fire's light is one more layer of light."""
 
-    def __init__(self, scene):
-        self.scene = scene
+    def __init__(self, scene, burning=False):
+        self.scene, self.burning = scene, burning
         self.plaster, self.stones = lobby.PLASTER, lobby.SLATE
         self.shell()
         self.landings()
         self.flight(HEAD_OF_IT, 1, TOP, 0.0)
         self.flight(FOOT, -1, MIDDLE, -LANE)
         self.dados()
-        for x, y, z, number, at in ((48.0, 0.0, TOP, 3, (92, 42)), (272.0, 0.0, MIDDLE, 2, (236, 74)), (48.0, -LANE, BOTTOM, 1, (98, 96))):
+        for x, y, z, number, at in ((DOORS[0], 0.0, TOP, 3, (94, 42)), (DOORS[1], 0.0, MIDDLE, 2, (234, 78)), (DOORS[0], -LANE, BOTTOM, 1, (100, 96))):
             self.door(x, y, z)
             self.fixtures(x, y, z)
             self.number(number, at[0], y, z + at[1])
@@ -80,11 +88,28 @@ class Stairwell:
         return TOP - (x - HEAD_OF_IT) / (FOOT - HEAD_OF_IT) * MIDDLE
 
     def lights(self):
-        spots = [(48.0, 0.0, TOP + 81), (272.0, 0.0, MIDDLE + 81), (48.0, -LANE, 81.0)]
+        spots = [(DOORS[0], 0.0, TOP + 81), (DOORS[1], 0.0, MIDDLE + 81), (DOORS[0], -LANE, 81.0)]
         between = [(160.0, 0.0, self.level(160.0) + 78.0), (160.0, -LANE, self.level(160.0) - MIDDLE + 74.0)]
-        lamps = [((x, y - 6.0, z), 15.0, 2.2) for x, y, z in spots + between]
+        lamps = [((x, y - 9.0, z), 15.0, 2.2) for x, y, z in spots + between]  # before the cages
         red = [((x, y - 6.0, z + 16.0), 6.0, 1.8) for x, y, z in spots]
-        return {"lamps": Light(lamps), "red": Light(red)}
+        made = {"lamps": Light(lamps), "red": Light(red)}
+        if self.burning:  # as many lights as it is long, in the flames and over the steps
+            flames = [(270.0, 1.22, 26.0, 1.0), (246.0, 1.5, 30.0, 1.0), (222.0, 1.5, 26.0, 0.8), (202.0, 1.5, 18.0, 0.5)]
+            fire = [((x, -LANE * lane, self.lower(x) + up), 5.0 * share, 9.0) for x, lane, up, share in flames]
+            made["fire"] = Light(fire)
+        return made
+
+    @staticmethod
+    def lower(x):
+        """How high the line through the lower flight's steps is over `x`, and the landing's floor past its head."""
+        return min(max((x - HEAD_OF_IT) / (FOOT - HEAD_OF_IT), 0.0), 1.0) * MIDDLE
+
+    def burnt(self, color, x, y, z, to=CHAR, most=0.9):
+        """A color as the fire has left it: charred where it burns, and less so a few steps below it."""
+        if not self.burning or z > MIDDLE + 60.0:
+            return color
+        share = min(max((x - BURNS + 34.0) / 44.0, 0.0), 1.0) * min(max((-y / LANE - 0.62) / 0.36, 0.0), 1.0)
+        return blend(color, to, round(most * share * share * (3 - 2 * share), 2))
 
     # ------------------------------------------------------------- the shell ---
 
@@ -127,7 +152,7 @@ class Stairwell:
                 a, b = x0 + (x1 - x0) * i / across, back - (back - front) * (j + 1) / along
                 c, d = x0 + (x1 - x0) * (i + 1) / across, back - (back - front) * j / along
                 scene.thing(1, 1)
-                scene.box((a + 0.25, b + 0.35, z - 0.9), (c - 0.25, d - 0.35, z), self.stones[(3 * i + 5 * j + i * j) % 4], 0.1)
+                scene.box((a + 0.25, b + 0.35, z - 0.9), (c - 0.25, d - 0.35, z), self.burnt(self.stones[(3 * i + 5 * j + i * j) % 4], (a + c) / 2 if z == MIDDLE else 0.0, d, z, ASH, 0.75), 0.1)
         # The middle landing ends at the south wall, which is cut here as at the foot of the picture.
         cut_block(scene, (FOOT, -SHAFT - THICK, MIDDLE - 9.0), (EAST, -SHAFT, MIDDLE + inside_low()))
 
@@ -141,20 +166,24 @@ class Stairwell:
         far, near = back - 27.0, front + 25.0
         for k in range(RISERS - 1):
             a, b, level = x + way * RUN * k, x + way * RUN * (k + 1), z - RISE * (k + 1)
+
+            def left(color, to=CHAR, most=0.9, at=((a + b) / 2, back - 1.0, level)):
+                return self.burnt(color, *at, to, most)
+
             scene.thing(1, 1)
-            scene.box((a - way * 0.4, front + 0.6, level - 1.0), (a + way * 0.5, back, level + RISE - 1.7), RISER)
+            scene.box((a - way * 0.4, front + 0.6, level - 1.0), (a + way * 0.5, back, level + RISE - 1.7), left(RISER, ASH, 0.6))
             scene.thing(2, 2)
             tone = blend(TREAD, self.stones[k % 4], 0.25)
-            scene.box((a, front - 0.5, level - 2.2), (b + way * 1.1, back, level), tone, 0.25)
+            scene.box((a, front - 0.5, level - 2.2), (b + way * 1.1, back, level), left(tone, ASH, 0.7), 0.25)
             edge, foot = sorted((b - way * 0.6, b + way * 1.0)), sorted((a + way * 0.4, a + way * 2.6))
             for y0, y1, lit, shade in ((front - 0.4, back - 0.6, "eae5d6", "77797b"), (near, far, cloth_edge, cloth_back)):
                 on = 0.0 if lit == "eae5d6" else 0.35
                 if on:  # the lobby's runner, laid down the middle of the steps
                     scene.thing(0, 0)
-                    scene.box((a + way * 0.4, y0, level), (b + way * 1.0, y1, level + on), cloth)
+                    scene.box((a + way * 0.4, y0, level), (b + way * 1.0, y1, level + on), left(cloth))
                 scene.thing(0, 0)  # the front edge of the tread in the light, and at its back the shade of the riser
-                scene.box((edge[0], y0, level + on), (edge[1], y1, level + on + 0.12), lit)
-                scene.box((foot[0], y0, level + on), (foot[1], y1, level + on + 0.1), shade)
+                scene.box((edge[0], y0, level + on), (edge[1], y1, level + on + 0.12), left(lit, ASH, 0.75))
+                scene.box((foot[0], y0, level + on), (foot[1], y1, level + on + 0.1), left(shade))
         end = x + way * (FOOT - HEAD_OF_IT)
         scene.thing(3, 2)
         outline = []  # a sawn stringer: its upper edge steps with the treads
@@ -172,8 +201,14 @@ class Stairwell:
         """The walls' lower part in green enamel, with a line along its top. It goes down with the steps."""
         a, b = HEAD_OF_IT, FOOT
         self.dado([(WEST, TOP), (a, TOP), (b, MIDDLE), (EAST, MIDDLE)], 0.0)
-        end = b - 17.0  # there the upper flight's stringer comes down on it
-        self.dado([(WEST, 0.0), (a, 0.0), (end, MIDDLE * (end - a) / (b - a))], -LANE)
+        # Beside the lower flight it goes up with the steps until the upper flight's stringer comes down on it: `end` is where
+        # that meets the line along its top, and in the corner under the stringer it runs on to `corner`.
+        fall, stringer = MIDDLE / (b - a), TOP - RISE - BAND
+        both = fall + (TOP - RISE - MIDDLE) / (b - 1.0 - a)
+        end, corner = a + (stringer - DADO) / both, a + stringer / both
+        self.dado([(WEST, 0.0), (a, 0.0), (end, fall * (end - a))], -LANE)
+        self.scene.thing(0, 1)
+        self.plate([(end, fall * (end - a)), (corner, fall * (corner - a)), (end, fall * (end - a) + DADO)], -LANE - 0.35, -LANE, GREEN)
         self.dado([(a + 6.0, 0.0), (EAST, 0.0)], -2 * LANE + 0.6, clip=True)
 
     def dado(self, line, y, clip=False):
@@ -219,9 +254,8 @@ class Stairwell:
         scene.box((x - 7.0, y - 2.6, z + high - 4.6), (x + 1.0, y - 0.8, z + high - 1.8), IRON_LIGHT, 0.2)
 
     def fixture_lamp(self, x, y, z):
-        """The lobby's round lamp."""
-        self.lit = True
-        lobby.Lobby.lamp(self, x, y, -1, z, r=4.6)
+        """The lamp of a back stair, in its cage."""
+        inside.bulkhead(self.scene, x, y, z)
 
     def fixtures(self, x, y, z):
         """Over a door its lamp, and over that the emergency lamp on the box with its battery."""
@@ -238,13 +272,13 @@ class Stairwell:
         scene, upper, lower = self.scene, self.level(160.0) + 86.0, self.level(160.0) - MIDDLE + 82.0
         for path in (
             [(160.0, CEILING), (160.0, upper - 2.0)],
-            [(160.0, TOP + 97.0), (56.0, TOP + 97.0)],
-            [(272.0, CEILING), (272.0, MIDDLE + 101.0)],
+            [(160.0, TOP + 97.0), (DOORS[0] + 8.0, TOP + 97.0)],
+            [(DOORS[1], CEILING), (DOORS[1], MIDDLE + 101.0)],
         ):
             self.pipe(path, 0.0, 0.7, "a09a89")
         under = self.level(160.0) - 12.0
         self.pipe([(160.0, under), (160.0, lower - 2.0)], -LANE, 0.7, "a09a89")
-        self.pipe([(160.0, 224.0), (48.0, 224.0), (48.0, 101.0)], -LANE, 0.7, "a09a89")
+        self.pipe([(160.0, 224.0), (DOORS[0], 224.0), (DOORS[0], 101.0)], -LANE, 0.7, "a09a89")
         for x, y, z in ((160.0, 0.0, TOP + 97.0), (160.0, -LANE, 224.0)):
             scene.thing(1, 1)
             scene.box((x - 2.4, y - 2.0, z - 2.4), (x + 2.4, y, z + 2.4), "8f8b80", 0.3)
@@ -260,10 +294,15 @@ class Stairwell:
                 self.scene.box((x - r, out - r, z - r), (x + r, y, z + r), IRON_LIGHT, 0.2)
 
     def standpipe(self, x):
-        """The fire department's water pipe: from the upper flight down through the lower one, a valve for a hose on it."""
+        """The fire department's water pipe: it comes out of the wall under the upper flight and ends in the valve a hose is
+        screwed to, at the height of a hand over the steps and over the rail."""
         scene, y, red = self.scene, -LANE, "a23a2c"
-        self.pipe([(x, self.level(x) - 12.0), (x, 14.0)], y, 1.9, red)
-        z = 70.0
+        z = 52.0
+        self.pipe([(x, self.level(x) - 24.0), (x, z - 5.0)], y, 1.9, red)
+        for up in (self.level(x) - 24.0, z - 5.0):  # its elbow into the wall, and the cap on its end
+            scene.thing(2, 1)
+            scene.ball((x, y - 2.3, up), (2.4, 2.4, 2.4), red, around=14, down=10)
+        scene.tube([(x, y - 2.3, self.level(x) - 24.0), (x, y, self.level(x) - 24.0)], 2.1, red, 12)
         scene.thing(2, 1)
         scene.tube([(x, y - 2.3, z), (x, y - 7.5, z)], 1.7, red, 10)
         scene.thing(1, 1)
@@ -306,16 +345,31 @@ class Stairwell:
     # ------------------------------------------------------------- the rails ---
 
     def wall_rails(self):
-        for y, line in (
-            (0.0, [(HEAD_OF_IT + 2, TOP), (FOOT - 2, MIDDLE)]),
-            (-LANE, [(HEAD_OF_IT + 2, 0.0), (FOOT - 22, MIDDLE * 172 / 192)]),
-        ):
-            (a, p), (b, q) = line
+        """The handrails on the wall: along the whole flight and on, level, past its first and its last step, as far as the frame
+        of the door, where they turn back into the wall. The lower flight's ends at its head in the newel the upper one starts
+        from, since there the wall is gone."""
+        past = 5.6  # from the last step to the frame, less a hand's breadth
+        a, b, out = HEAD_OF_IT, FOOT, 3.0
+        upper = [(a - past, 0.0, TOP), (a - past, -out, TOP), (a, -out, TOP), (b, -out, MIDDLE), (b + past, -out, MIDDLE), (b + past, 0.0, MIDDLE)]
+        y = -LANE - out
+        lower = [(a - past, -LANE, 0.0), (a - past, y, 0.0), (a, y, 0.0), (b, y, MIDDLE), (b + 0.6, -LANE + 2.2, MIDDLE)]
+        for line, wall, brackets in ((upper, 0.0, (a + 3, 114.0, 160.0, 206.0, b - 3)), (lower, -LANE, (a + 3, 112.0, 155.0, 198.0, 226.0))):
             self.scene.thing(2, 1)
-            self.scene.tube([(a, y - 3.0, p + RAIL), (b, y - 3.0, q + RAIL)], 1.0, WOOD_LIGHT, 10)
-            for t in (0.05, 0.35, 0.65, 0.95):
-                x, z = a + (b - a) * t, p + (q - p) * t + RAIL
-                self.scene.tube([(x, y - 3.0, z - 0.6), (x, y - 2.4, z - 3.0), (x, y, z - 3.2)], 0.5, IRON, 6)
+            self.wood([(x, y, z + RAIL) for x, y, z in line], 1.25)
+            for x in brackets:
+                z = (self.level(x) if wall == 0.0 else self.lower(x)) + RAIL
+                self.scene.tube([(x, wall - out, z - 0.6), (x, wall - 2.4, z - 3.0), (x, wall, z - 3.2)], 0.5, IRON, 6)
+
+    def wood(self, points, radius, seams=12):
+        """A handrail of wood along `points`, charred where the fire has it."""
+        if not self.burning:
+            self.scene.tube(points, radius, WOOD_LIGHT, 10)
+            return
+        for p, q in itertools.pairwise(points):
+            count = seams if math.dist(p, q) > 60 else 1
+            for k in range(count):
+                c, d = (tuple(m + (n - m) * t / count for m, n in zip(p, q, strict=True)) for t in (k, k + 1))
+                self.scene.tube([c, d], radius, self.burnt(WOOD_LIGHT, (c[0] + d[0]) / 2, c[1], c[2] - RAIL - 1.0), 10)
 
     def open_rails(self):
         """The rails toward the eye: a newel at each end of a flight, bars of iron on the steps, a wooden handrail."""
@@ -345,13 +399,13 @@ class Stairwell:
             scene.tube([(x, y, z - 2.0), (x, y, z + RAIL)], 0.5, IRON, 6)
         scene.tube([(p, q, z + 4.0) for p, q, z in (a, b)], 0.55, IRON, 6)
         scene.thing(2, 1)
-        scene.tube([(p, q, z + RAIL) for p, q, z in (a, b)], 1.35, WOOD_LIGHT, 10)
+        self.wood([(p, q, z + RAIL) for p, q, z in (a, b)], 1.35)
 
     def newel(self, x, y, z):
         scene = self.scene
         scene.thing(3, 2)
-        scene.box((x - 1.9, y - 1.9, z - 1.0), (x + 1.9, y + 1.9, z + RAIL + 3.0), WOOD_DARK, 0.35)
-        scene.ball((x, y, z + RAIL + 4.4), (2.2, 2.2, 2.0), WOOD_LIGHT, around=16, down=10)
+        scene.box((x - 1.9, y - 1.9, z - 1.0), (x + 1.9, y + 1.9, z + RAIL + 3.0), self.burnt(WOOD_DARK, x, y - 40.0 * (z == MIDDLE), z), 0.35)
+        scene.ball((x, y, z + RAIL + 4.4), (2.2, 2.2, 2.0), self.burnt(WOOD_LIGHT, x, y - 40.0 * (z == MIDDLE), z), around=16, down=10)
 
 
 def inside_low():
