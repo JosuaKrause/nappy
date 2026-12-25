@@ -664,22 +664,21 @@ long as its shadow is drawn.
 
 ### What the police and the army put across a street
 
-Rendered from models at 25 px to a metre, beside her: 57 pictures in `art/illustrated/barrier-kit/`, each with a long shadow (a
+Rendered from models at 25 px to a metre, beside her: 56 pictures in `art/illustrated/barrier-kit/`, each with a long shadow (a
 booth's two share one, and what has its lamps out has that of its lit picture), on a page of their own held for the whole run (`BarrierKit.PAGE`). `BarrierKit` names each picture and
 the point of its canvas that lies on the middle of its ground.
 
 - **Whose it is follows from the walk she is on** (`EventSurroundings.on_the_walk_of()`, `BarrierKit.force_on()`): the police's until day 12, the army's from day 13 and in the escape, however that was begun. The police's are low barriers of pale concrete, end
   to end, with two dark blue stripes that the word POLICE interrupts, and the sign POLICE, ROAD CLOSED; the army's are a wall of
   concrete that reaches her chest with ARMY stenciled on it, a fence of chain link standing on it as high again, posts that end in a Y
-  of two arms with barbed wire along them, and the sign ARMY, KEEP OUT. So the two are told apart by the fence and by the stripes. One sees
+  of two arms with two straight strands of barbed wire along each, and the sign ARMY, KEEP OUT. So the two are told apart by the fence and by the stripes. One sees
   the street and a man behind the army's through its mesh.
 - **A row is laid out of pieces** (`RoadblockPieces.on()`): sidewalk, road, sidewalk for the one that closes its street, its own
   sidewalk and the road for the open one, one piece at an alley's mouth. **The sign stands on the one that closes its street
   and never on the open one** (`BarrierKit.Piece.ROAD`, `ROAD_OPEN`), so it tells the two kinds apart. On a street running up it stands behind
-  the row, to the right of the man there, so that neither hides the other; on one running across one stands on either side, each turned to whoever comes from beyond the row, who reads it
-  behind the barrier; the army's on a street running up hangs on the fence itself, beside the man behind the row. On the lower sidewalk of a street running across the
+  the row, to the right of the man there, so that neither hides the other; on one running across one stands on either side, each turned to whoever comes from its own side; the army's on a street running up hangs on the fence itself, beside the man behind the row. On the lower sidewalk of a street running across the
   piece goes on under the roof. A row lying down the screen is cut into a slice a tile, so that it sorts against her bit by bit,
-  and at its men's feet too, so that nothing that lies behind a man is drawn over him (`tests/test_roadblock_men.gd` counts it in every form).
+  and at its men's feet too, so that nothing that lies behind a man is drawn over him (`tests/test_roadblock_men.gd` counts it in every form); behind the army's fence only its mesh and wire lie before him, and nothing over his head.
 - **Its men** are policemen until guards walk the city, and guardsmen from day 9, as every pursuer on foot is
   (`EventSurroundings.guards_walk_the_city()`), so from day 9 to day 12 guardsmen stand at the police's barriers. They stand 23 px to either side of a row lying down the screen, and 32 behind and 46 before one
   lying across (`EventFootprints.guard_post_offset()`), level with its middle. How late she may still turn and run from a raised hand

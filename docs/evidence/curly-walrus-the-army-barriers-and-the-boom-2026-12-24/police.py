@@ -83,7 +83,7 @@ def piece(part, across):
         if part == "road" and not across:
             road_closed(scene, (33.0, 15.0, 0.0), 0.0)
         police(on, "road" if part == "road_open" else part)
-        if part == "road" and across:  # as the first version's
+        if part == "road" and across:  # each turned to whoever comes from its own side
             road_closed(scene, (-26.0, 44.0, 0.0), math.radians(-24.0))
             road_closed(scene, (26.0, 44.0, 0.0), math.radians(24.0))
 

@@ -4,15 +4,15 @@ For the queue entry teal-egret, after the player's words on the pictures of pull
 doesn't read right. Maybe it's the perspective. Maybe it's the barbed wire". Of the police's: "those look like plastic barriers (like for
 construction)", and with their photographs: "Concrete for actual blocking". Of the boom: "how does the stop sign not move with the boom? I've
 never seen one where it stays level". Of three kinds of the army's on a first sheet: "But your barbed wires just don't look right" (inbox #2806), and
-with further photographs: "I think the one with concrete plus wired fence plus barbed wire looks best."
+with further photographs: "I think the one with concrete plus wired fence plus barbed wire looks best." Of the sheet
+with that one: "I like the police one and the straight wires. The rings look nothing like the reference anyway".
 
 **Claim.** Each stands on the ground the first version's stood on, so no body, place or way past changes. The booths are the first version's,
 unchanged: "Don't use the guardhouses from my photos. I think yours looked better."
-**Pictures**, all of the running game: `army-and-police.webp` (the army's with rings, with strands only, and the police's; both kinds of street,
+**Pictures**, all of the running game: `army-and-police.webp` (the army's and the police's; both kinds of street,
 shutting and with a sidewalk free), `boom-shut-half-up.webp`, `boom-goes-up-and-down.webp` (a picture every 50 ms of the game's own time, three of
 its frames at 60 a second; `CLIP=boom DAY=9`), `variants.webp` (the first sheet).
-**Limits.** `variants.webp` is the running game's, on its own streets, with the drawn street trees, sacks and litter taken off. Whether the wire is
-rings or strands alone is a pick, open to the player.
+**Limits.** `variants.webp` is the running game's, on its own streets, with the drawn street trees, sacks and litter taken off.
 
 ## The army's: a fence on a wall
 
@@ -20,12 +20,10 @@ rings or strands alone is a pick, open to the player.
 them posts, a top rail and chain link as high again; every post ends in a Y of two arms with barbed wire along them; KEEP OUT hangs on the
 fence of the one that shuts its street.
 
-- **FC**, the game's (`CHOSEN` in `render_kit.py`): the near arm carries two straight strands, the far one a flat row of even rings between two
-  strands, each ring a third over the next. In a row that lies down the screen the rings only touch, since there they are seen aslant and run
-  together at the game's size when they overlap.
-- **F**: two straight strands on either arm and no rings.
+Two straight strands of wire lie along either arm, a barb at every even step. Three lengths of wall make a piece, so no post stands before the man at its middle.
 
-Tried and left: three strands to an arm and a barb every 28 cm, which ran into a gray band.
+Tried and left: rings, a flat row of them on the far arm between two strands, which the player turned down; three strands to an arm and a barb
+every 28 cm, which ran into a gray band; soot on the concrete, which read as a small arch at the game's size.
 
 ## The first sheet's three kinds, none of them chosen
 
@@ -53,8 +51,7 @@ and the counterweight behind the pivot, on a block of concrete. Length, place, h
 ## What was looked at
 
 The player's photographs: a barrier with a dragon painted on it, one with two stripes and lettering, a boom that is down and one that is up; a wall of
-concrete with a fence of chain link on it, posts that end in a Y and wire along them; a flat row of rings of barbed wire over an iron fence, which the
-game's rings follow; a gate with straight strands. And on
+concrete with a fence of chain link on it, posts that end in a Y and wire along them; a flat row of rings of barbed wire over an iron fence; a gate with straight strands. And on
 Wikimedia Commons, looked at and not kept:
 
 | Photograph | What was taken from it |
@@ -77,11 +74,11 @@ booths and renderer from `curly-walrus-the-roadblock-and-the-checkpoint-2026-12-
 
 ```bash
 here=docs/evidence/curly-walrus-the-army-barriers-and-the-boom-2026-12-24
-KIND=FC blender --background --factory-startup --threads 4 --python $here/render_kit.py -- --out DIR/FC   # F, A, B and C the same way
-cp DIR/FC/*.png art/illustrated/barrier-kit/ && uv run python $here/anchors.py DIR/FC/things.json
+KIND=F blender --background --factory-startup --threads 4 --python $here/render_kit.py -- --out DIR/F   # A, B and C the same way
+cp DIR/F/*.png art/illustrated/barrier-kit/ && uv run python $here/anchors.py DIR/F/things.json
 cp docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/in_the_game.gd tests/probes/   # and away again
-STAND=1 DAY=13 SEED=4242 SHOTS=DIR/shots-FC godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/in_the_game.gd
-uv run python $here/sheet.py --out army-and-police.webp "Army, strands and rings=DIR/shots-FC" "Army, strands only=DIR/shots-F" "Police=DIR/shots-police"
+STAND=1 DAY=13 SEED=4242 SHOTS=DIR/shots-F godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/in_the_game.gd
+uv run python $here/sheet.py --out army-and-police.webp "Army=DIR/shots-F" "Police=DIR/shots-police"
 ```
 
 The police's row is day 8's, the army's day 13's.

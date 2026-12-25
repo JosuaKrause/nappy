@@ -85,7 +85,6 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(67.0, 63.0), Vector2(102.0, 8.0)),
 	&"army_alley_up": Picture.new("army_alley_up", Vector2(35.0, 63.0), Vector2(70.0, 8.0)),
 	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(12.0, 92.0), Vector2(47.0, 38.0)),
-	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(12.0, 92.0), Vector2(47.0, 38.0)),
 	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 104.0), Vector2(82.0, 50.0)),
 	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(12.0, 104.0), Vector2(47.0, 50.0)),
 	&"army_alley_across": Picture.new("army_alley_across", Vector2(12.0, 88.0), Vector2(47.0, 34.0)),
@@ -133,12 +132,8 @@ static func force_on(day: int) -> Force:
 	return Force.ARMY if day >= ARMY_FROM_DAY else Force.POLICE
 
 
-## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one, but
-## `men_beside_it` on a street running across: there the wire on the ground leaves their places free, as it does beside its
-## other pieces wherever a man may stand.
-static func piece(force: Force, of_it: Piece, runs_up: bool, men_beside_it := false) -> Picture:
-	if force == Force.ARMY and men_beside_it and not runs_up and of_it in [Piece.SIDEWALK, Piece.SIDEWALK_BEYOND]:
-		return _pieces[&"army_sidewalk_manned_across"]
+## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one.
+static func piece(force: Force, of_it: Piece, runs_up: bool) -> Picture:
 	var whose := "police" if force == Force.POLICE else "army"
 	var part := "road"
 	match of_it:

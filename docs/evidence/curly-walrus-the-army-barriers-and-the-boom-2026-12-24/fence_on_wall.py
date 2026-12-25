@@ -93,7 +93,7 @@ def piece(part, across):
     def build(scene):
         flat(scene, far=900.0)
         on = Frame(scene, (0.0, 0.0, 0.0), -math.pi / 2 if across else 0.0)
-        its = {"road_open": "road", "sidewalk_manned": "sidewalk"}.get(part, part)
+        its = "road" if part == "road_open" else part
         long, seed = SPANS[its][1 if across else 0], {"sidewalk": 3, "road": 5, "alley": 8}[its]
         a, b = -long / 2, long / 2
         spans = [(a + long * n / 3, a + long * (n + 1) / 3) for n in range(3)]  # three to every piece, so that no post stands before the man at its middle
@@ -112,11 +112,11 @@ def piece(part, across):
         if not across:  # on the fence, beside the man who stands behind the middle of the row
             plate(on.within(33.0, -1.8), ("KEEP", "OUT"), WALL + 2.0, 26.0, posts=(), head=("ARMY", OLIVE))
             return
-        for side in (-1.0, 1.0):  # turned to whoever comes from beyond the row
+        for side in (-1.0, 1.0):  # each turned to whoever comes from its own side
             its_sign = Frame(scene, (side * 30.0, 31.0, 0.0), math.radians(24.0 * side))
             plate(its_sign, ("KEEP", "OUT"), 42.0, 26.0, posts=(-8.0, 8.0), head=("ARMY", OLIVE))
 
     return build
 
 
-THINGS = {f"army_{part}_{'across' if across else 'up'}": piece(part, across) for part, across in PARTS}
+THINGS = {f"army_{part}_{'across' if across else 'up'}": piece(part, across) for part, across in PARTS if part != "sidewalk_manned"}

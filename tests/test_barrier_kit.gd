@@ -1,14 +1,19 @@
 extends RefCounted
 ## `BarrierKit`, the pictures of what the police and the army put across a street: each is on the kit's page with its
-## long shadow, its ground point inside its canvas, nothing of it lies where a man stands beside it, and a roadblock changes
+## long shadow, its ground point inside its canvas, nothing of it lies where a man stands beside it, a sign beside a row faces
+## whoever comes from its side, and a roadblock changes
 ## hands once.
 
 const BakedRegions := preload("res://tests/baked_regions.gd")
+
+## How far beside the middle of a row, in px, its own pieces reach no more and a sign may stand.
+const CLEAR_OF_THE_ROW := 12
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_is_baked_with_its_shadow(t)
 	_test_every_piece_is_there_for_both_forces(t)
 	_test_a_piece_down_the_screen_leaves_a_man_his_place(t)
+	_test_a_sign_beside_a_row_faces_whoever_comes(t)
 	_test_the_roadblocks_change_hands_once_and_for_good(t)
 
 func _every_picture() -> Array[BarrierKit.Picture]:
@@ -80,6 +85,32 @@ func _test_a_piece_down_the_screen_leaves_a_man_his_place(t: TestRunner) -> void
 							if Rect2i(Vector2i.ZERO, picture.get_size()).has_point(at) and picture.get_pixelv(at).a > 0.5:
 								under += 1
 			t.check(under == 0, "%s: nothing of it lies where a man beside it has his boots (%d px)" % [its.picture().get_file(), under])
+	atlas.release(BarrierKit.PAGE)
+
+## On a street running across a sign stands on either side of the row that shuts it, turned to the people who come from that side
+## *(2026-12-24: "nobody from that side would be able to read their side's sign")*: the plate's edge nearer to the row is the one
+## nearer to the viewer, so its top runs down toward the row.
+func _test_a_sign_beside_a_row_faces_whoever_comes(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BarrierKit.PAGE)
+	for force: BarrierKit.Force in BarrierKit.Force.values():
+		var its := BarrierKit.piece(force, BarrierKit.Piece.ROAD, false)
+		var picture := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(its.picture()))
+		var row := roundi(its.middle().x)
+		for side: int in [-1, 1]:
+			var beside := Rect2i(0 if side < 0 else row + CLEAR_OF_THE_ROW, 0, row - CLEAR_OF_THE_ROW if side < 0 else picture.get_width() - row - CLEAR_OF_THE_ROW, picture.get_height())
+			var sign_shows := picture.get_region(beside)
+			var used := sign_shows.get_used_rect()
+			var tops: Array[int] = []  # from its edge away from the row to the one beside it, its feet left out
+			for x in range(used.position.x, used.end.x):
+				for y in range(used.position.y, used.get_center().y):
+					if sign_shows.get_pixel(x, y).a > 0.5:
+						tops.append(y)
+						break
+			if side > 0:
+				tops.reverse()
+			t.check(tops.size() > 2 and tops[0] < tops[tops.size() - 1], "%s: the sign %s of the row faces whoever comes from there (its top from %s)"
+					% [its.picture(), "left" if side < 0 else "right", tops])
 	atlas.release(BarrierKit.PAGE)
 
 ## From the first day to the night of the escape: the police's stand first, and once the army's stand they stay.
