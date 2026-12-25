@@ -1,7 +1,8 @@
 extends RefCounted
 ## `BarrierKit`, the pictures of what the police and the army put across a street: each is on the kit's page with its
 ## long shadow, its ground point inside its canvas, nothing of it lies where a man stands beside it, a sign beside a row faces
-## whoever comes from its side, a boom that is down leaves no gap over the road, and a roadblock changes hands once.
+## whoever comes from its side, a boom that is down leaves no gap over the road, its counterweight has ground of its own, and a
+## roadblock changes hands once.
 
 const BakedRegions := preload("res://tests/baked_regions.gd")
 
@@ -11,12 +12,20 @@ const CLEAR_OF_THE_ROW := 12
 ## How far from the middle of the road, in px along the arm, the cabinet and the fork of a boom that is down begin.
 const CLEAR_OF_THE_POSTS := Vector2i(-64, 50)
 
+## Half as wide as a guard at a booth is drawn with his arms at his sides, in px.
+const HALF_A_GUARD := 11
+
+## Where the counterweight sinks to beside the booth, in px from the middle of the booth's ground: at the right one's corner on a
+## street running up (`true`), and beside the upper one's cabinet on one running across.
+const WHERE_THE_WEIGHT_SINKS: Dictionary[bool, Rect2i] = {true: Rect2i(-36, 10, 20, 24), false: Rect2i(14, 18, 6, 16)}
+
 func run(t: TestRunner) -> void:
 	_test_every_picture_is_baked_with_its_shadow(t)
 	_test_every_piece_is_there_for_both_forces(t)
 	_test_a_piece_down_the_screen_leaves_a_man_his_place(t)
 	_test_a_sign_beside_a_row_faces_whoever_comes(t)
 	_test_a_boom_that_is_down_leaves_no_gap(t)
+	_test_a_counterweight_has_ground_of_its_own(t)
 	_test_the_roadblocks_change_hands_once_and_for_good(t)
 
 func _every_picture() -> Array[BarrierKit.Picture]:
@@ -140,6 +149,30 @@ func _test_a_boom_that_is_down_leaves_no_gap(t: TestRunner) -> void:
 				% [its.picture().get_file(), rows[topmost], rows[lowest]])
 		t.check(absi(middle.y - lowest) <= 4, "%s: its lowest edge is a hand's breadth over the road (%d px)"
 				% [its.picture().get_file(), middle.y - lowest])
+	atlas.release(BarrierKit.PAGE)
+
+## Beside the boom nothing of the booth, no sandbag above all, lies on the ground its counterweight sinks to *(2026-12-25: "how is the
+## anchor and counterweight in front of the sand bags? that doesn't look right")*, and on a street running up it never reaches the
+## guard before the booth, who stands nearer to the viewer.
+func _test_a_counterweight_has_ground_of_its_own(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BarrierKit.PAGE)
+	var page := atlas.page_image(BarrierKit.PAGE)
+	for runs_up: bool in WHERE_THE_WEIGHT_SINKS:
+		for open: bool in [false, true]:
+			var booth := BarrierKit.booth(SidewalkFilling.Place.RIGHT if runs_up else SidewalkFilling.Place.UPPER, open)
+			var picture := BakedRegions.picture(page, StringName(booth.picture()))
+			var ground := WHERE_THE_WEIGHT_SINKS[runs_up]
+			ground.position += Vector2i(booth.middle().round())
+			var taken := picture.get_region(ground.intersection(Rect2i(Vector2i.ZERO, picture.get_size()))).get_used_rect()
+			t.check(not taken.has_area(), "%s: nothing of it stands where the counterweight sinks to (%s)" % [booth.picture().get_file(), taken])
+	var street := Lattices.game().streets(true)
+	var guard := roundi((street.road_px() + street.sidewalk_px()) * 0.5) - HALF_A_GUARD
+	for step in BarrierKit.boom_steps():
+		var its := BarrierKit.boom(true, step)
+		var used := BakedRegions.picture(page, StringName(its.picture())).get_used_rect()
+		var reaches := used.end.x - roundi(its.middle().x)
+		t.check(reaches <= guard, "%s: it ends beside the guard before the booth (%d px of %d)" % [its.picture().get_file(), reaches, guard])
 	atlas.release(BarrierKit.PAGE)
 
 ## From the first day to the night of the escape: the police's stand first, and once the army's stand they stay.

@@ -10,6 +10,9 @@ extends SpreadLook
 ## **On a street running across it is three nodes** (`BarrierKit.BOOM_CUTS`). The arm turns on the upper curb, so raised it stands
 ## behind whoever is on the road; lowered, what hangs over the upper lane stands before a car of that lane and behind one of the
 ## lower; and the arm's end and its fork at the lower curb stand before both.
+##
+## **On a street running up it is two** (`BarrierKit.BOOM_FOOT`): the arm, and the cabinet with the counterweight, which stand
+## nearer to the viewer than the wall of the booth beside them. *("here the counterweight is behind the building", inbox #2830.)*
 
 ## Whether its arm is up, as last seen, and when that changed on the event's clock. An arm it finds up or down stays so.
 var _up := false
@@ -54,12 +57,12 @@ func step() -> int:
 func _step_in_key() -> int:
 	return step() * 2 + (1 if event.has_power() else 0)
 
-## The upper curb, the middle of the road and the lower curb, on a street running across.
+## The upper curb, the middle of the road and the lower curb, on a street running across; the arm and its foot, on one running up.
 ##
 ## Overrides SpreadLook._slice_plan.
 func _slice_plan() -> PackedVector2Array:
 	if _runs_up():
-		return PackedVector2Array()
+		return PackedVector2Array([Vector2(0.0, BarrierKit.BOOM_ARM_STANDS), Vector2(0.0, BarrierKit.BOOM_FOOT_STANDS)])
 	var half := _body.obstructs_within()
 	return PackedVector2Array([Vector2(0.0, -half), Vector2.ZERO, Vector2(0.0, half)])
 
@@ -67,10 +70,23 @@ func _slice_plan() -> PackedVector2Array:
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var here := _picture_now()
 	var foot := _slice_feet[index]
-	var whole := _where(here, -foot)
-	var from := whole.position.y if index == 0 else BarrierKit.BOOM_CUTS[index - 1] - foot.y
-	var to := whole.end.y if index == BarrierKit.BOOM_CUTS.size() else BarrierKit.BOOM_CUTS[index] - foot.y
-	_drawer.paint_band(canvas, here.picture(), whole, Rect2(whole.position.x, from, whole.size.x, to - from))
+	for part in _parts_of(_where(here, Vector2.ZERO), index):
+		_drawer.paint_band(canvas, here.picture(), _where(here, -foot), Rect2(part.position - foot, part.size))
+
+## What slice `index` shows of a picture that fills `whole`, both from the middle of the road. The parts of all its slices together
+## are the picture once.
+func _parts_of(whole: Rect2, index: int) -> Array[Rect2]:
+	if not _runs_up():
+		var from := whole.position.y if index == 0 else BarrierKit.BOOM_CUTS[index - 1]
+		var to := whole.end.y if index == BarrierKit.BOOM_CUTS.size() else BarrierKit.BOOM_CUTS[index]
+		return [Rect2(whole.position.x, from, whole.size.x, to - from)]
+	var corner := BarrierKit.BOOM_FOOT
+	if index > 0:
+		return [Rect2(corner, whole.end - corner)]
+	return [
+		Rect2(whole.position, Vector2(whole.size.x, corner.y - whole.position.y)),
+		Rect2(whole.position.x, corner.y, corner.x - whole.position.x, whole.end.y - corner.y),
+	]
 
 ## The arm at its highest, over the ground its body closes.
 ##

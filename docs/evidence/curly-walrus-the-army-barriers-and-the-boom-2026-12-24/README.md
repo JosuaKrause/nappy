@@ -12,13 +12,17 @@ Of the first boom with its sign on it: "the boom looks nothing like its referenc
 needs to be narrower to not collide with anything). while your version has a gap below the boom that one could almost drive under (with a sports
 car maybe) and it narrows to the top" (inbox #2813).
 
-**Claim.** Each stands on the ground the first version's stood on, so no body, place or way past changes. The booths are the first version's,
-unchanged: "Don't use the guardhouses from my photos. I think yours looked better."
-**Pictures**, all of the running game but one: `army-and-police.webp` (the army's and the police's; both kinds of street,
+Of the next one's foot, on the sheet beside the photographs: "how is the anchor and counterweight in front of the sand bags? that doesn't look
+right. also the counter weight is bigger" · "needs to be bigger", and on the clip: "here the counterweight is behind the building" (inbox #2830).
+
+**Claim.** Each stands on the ground the first version's stood on, so no body, place or way past changes. The booths are the first version's
+("Don't use the guardhouses from my photos. I think yours looked better."), but for the sandbags beside the boom, which leave its counterweight
+the ground it sinks to (`booths.py`): one stack is gone from the right booth of a street running up, and the one before the guard's place at the
+upper booth of a street running across is one row deep.
+**Pictures**, all of the running game but the first sheet: `army-and-police.webp` (the army's and the police's; both kinds of street,
 shutting and with a sidewalk free), `boom-shut-half-up.webp` and `boom-goes-up-and-down.webp` (both kinds of street; a picture every 50 ms of the
 game's own time, three of its frames at 60 a second; `CLIP=boom DAY=9`), `variants.webp` (the first sheet).
-`boom-beside-its-photographs.webp` is no capture: `boom_sheet.py` puts the pictures the game draws together, between the game's booths, beside the
-three photographs.
+`boom-beside-its-photographs.webp` lays captures of the running game beside the three photographs (`boom_sheet.py`).
 **Limits.** The captures are the running game's, on its own streets, with the drawn street trees, sacks and litter taken off. In the boom's
 nobody but her walks, and the arm goes up and down by itself.
 
@@ -54,7 +58,7 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
 |---|---|---|
 | cabinet | holds the motor and carries the arm | plain steel, to her waist, a door with a handle, beside the lane |
 | bearings | the arm turns between them | two cheeks on the cabinet's lid with the bolt through them |
-| counterweight | balances the arm | a short arm behind the pivot, outside the cabinet, so it sinks as the long one rises |
+| counterweight | balances the arm | a short striped arm behind the pivot, outside the cabinet and on the viewer's side of it, so it sinks as the long one rises; a block of steel more than two and a half times as wide as that arm, its corners taken off, that ends just over the ground |
 | upper beam | carries everything | thick, from the pivot to the fork, deepest near the pivot |
 | lower beam | closes the gap a car or a pram could go under | 16 cm over the road, shorter at both ends, so it hits nothing |
 | gusset, slanted end, crosspiece | tie the lower beam to the upper one | a solid plate near the pivot, a slope and a post at the far end |
@@ -66,8 +70,13 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
 - **On a street running across** the arm is seen from its end, where neither its faces nor the sign show. The red and white goes round its outer edges
   there as well. The game draws the lowered arm in three parts (`BarrierKit.BOOM_CUTS`), so that it lies before a car of the upper lane and behind one
   of the lower.
-- **Narrower than in the photographs**: the cabinet is 19 px wide and the counterweight's arm short, since there is no more room between the lane and
-  the booth with its sandbags.
+- **The counterweight against the photograph**, both measured by the thick beam at the pivot: there the block is 1.65 beams wide, 1 long, and its
+  arm 0.6 wide; here 2 wide, 1.4 long and 0.75, a little larger so that it reads at the game's size.
+- **What stands where.** Cabinet, short arm and weight stand nearer to the viewer than the booth's wall and its window's ledge, and nothing else stands
+  on the ground the weight sinks to. On a street running up the game draws them as a part of its own, sorted at its own foot
+  (`BarrierKit.BOOM_FOOT`), over the booth; the weight ends short of the guard, who stands nearer still.
+- **Narrower than in the photographs**: the cabinet is 17 px wide and the counterweight's arm short, since there is no more room between the lane and
+  the guard before the booth.
 
 Tried and left: a truss of two striped bars that ran together at its end, narrow above and high over the road, which the player turned down; two
 plates set as a V on the arm on a street running across, which stuck out; a second plate on the sign's far face, which showed as a white ghost once

@@ -1,7 +1,8 @@
 extends RefCounted
 ## `BoomLook`: the arm of a door's boom goes from lowered to raised and back one picture after the other, over the long
 ## shadow of the picture it shows, and on a street running across
-## the cabinet it turns on stands behind the road, the arm between its two lanes and its fork before them.
+## the cabinet it turns on stands behind the road, the arm between its two lanes and its fork before them; on one running up the
+## cabinet and the counterweight stand before the booth beside them.
 ## Drawn through a recording drawer (`DrawnEvent`) on a gate handed its shared state as a door's is.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
@@ -15,7 +16,9 @@ func run(t: TestRunner) -> void:
 		await _test_a_boom_found_raised_is_raised(t, street_runs_up)
 	await _test_its_lamps_go_out_with_the_power(t)
 	await _test_its_arm_sorts_between_the_two_lanes(t)
-	await _test_its_slices_are_the_whole_picture(t)
+	await _test_its_counterweight_stands_before_the_booth(t)
+	for street_runs_up: bool in [false, true]:
+		await _test_its_slices_are_the_whole_picture(t, street_runs_up)
 
 func _test_its_lamps_go_out_with_the_power(t: TestRunner) -> void:
 	var atlas := _atlas()
@@ -120,11 +123,35 @@ func _test_its_arm_sorts_between_the_two_lanes(t: TestRunner) -> void:
 	boom.free()
 	atlas.release(BarrierKit.PAGE)
 
-## In every step of the arm the bands of its slices, laid one below the other, are its picture once and with no gap.
-func _test_its_slices_are_the_whole_picture(t: TestRunner) -> void:
+## On a street running up the booth beside the boom stands on the boom's own line, and is drawn over whatever of the arm reaches it
+## unless that stands nearer to the viewer *(2026-12-25: "here the counterweight is behind the building")*.
+func _test_its_counterweight_stands_before_the_booth(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var boom := _boom(t, true, GateState.new(DrawnEvent.AT), atlas)
+	await DrawnEvent.frames(t)
+	var road := boom.row().lattice().streets(true)
+	var wall := road.road_px() * 0.5
+	var feet: Array[float] = []
+	var nearest := -INF
+	var reaches_the_booth := false
+	for slice in DrawnEvent.drawer_of(boom).slices():
+		var foot := slice.global_position.y - boom.global_position.y
+		feet.append(foot)
+		for entry in DrawnEvent.drawer_of(boom).shown_on(slice):
+			var band: Rect2 = entry["band"]
+			if foot > nearest:
+				nearest = foot
+				reaches_the_booth = band.position.x < wall and band.end.x > wall and band.end.y > 0.0
+	t.check(feet.size() == 2 and feet.min() > 0.0, "all of the boom is drawn over a booth on its line (%s)" % [feet])
+	t.check(reaches_the_booth, "and what stands nearest to the viewer is the part from the curb to the booth")
+	boom.free()
+	atlas.release(BarrierKit.PAGE)
+
+## In every step of the arm what its slices show is its picture once: no two parts overlap, none leaves it and together they fill it.
+func _test_its_slices_are_the_whole_picture(t: TestRunner, street_runs_up: bool) -> void:
 	var atlas := _atlas()
 	var gate := GateState.new(DrawnEvent.AT)
-	var boom := _boom(t, false, gate, atlas)
+	var boom := _boom(t, street_runs_up, gate, atlas)
 	await DrawnEvent.frames(t)
 	gate.set_boom_up(true)
 	var torn: Array[String] = []
@@ -132,7 +159,7 @@ func _test_its_slices_are_the_whole_picture(t: TestRunner) -> void:
 	for tick in ceili(BarrierKit.BOOM_STEP_SECONDS * (BarrierKit.boom_steps() + 1) / STEP):
 		boom.step(STEP)
 		await DrawnEvent.frames(t)
-		var bands: Array[Rect2] = []
+		var parts: Array[Rect2] = []
 		var whole := Rect2()
 		for slice in DrawnEvent.drawer_of(boom).slices():
 			for entry in DrawnEvent.drawer_of(boom).shown_on(slice):
@@ -140,16 +167,19 @@ func _test_its_slices_are_the_whole_picture(t: TestRunner) -> void:
 				var band: Rect2 = entry["band"]
 				var off := slice.global_position - boom.global_position
 				whole = Rect2(its.position + off, its.size)
-				bands.append(Rect2(band.position + off, band.size))
-		bands.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y < b.position.y)
-		var down_to := whole.position.y
-		for band in bands:
-			if not is_equal_approx(band.position.y, down_to) or band.size.y <= 0.0:
-				torn.append("%s in %s" % [band, whole])
-			down_to = band.end.y
-		if bands.is_empty() or not is_equal_approx(down_to, whole.end.y):
-			torn.append("ends at %s in %s" % [down_to, whole])
-		steps[_step_shown(boom, false)] = true
-	t.check(torn.is_empty() and steps.size() > 1, "its slices are its whole picture, once, in each of %d steps (%s)" % [steps.size(), torn])
+				parts.append(Rect2(band.position + off, band.size))
+		var filled := 0.0
+		for i in parts.size():
+			filled += parts[i].get_area()
+			if not parts[i].has_area() or not whole.grow(0.01).encloses(parts[i]):
+				torn.append("%s in %s" % [parts[i], whole])
+			for other in parts.slice(i + 1):
+				if parts[i].grow(-0.01).intersects(other):
+					torn.append("%s over %s" % [parts[i], other])
+		if parts.is_empty() or absf(filled - whole.get_area()) > 1.0:
+			torn.append("%.0f of %.0f px" % [filled, whole.get_area()])
+		steps[_step_shown(boom, street_runs_up)] = true
+	t.check(torn.is_empty() and steps.size() > 1, "street runs up %s: its slices are its whole picture, once, in each of %d steps (%s)"
+			% [street_runs_up, steps.size(), torn])
 	boom.free()
 	atlas.release(BarrierKit.PAGE)

@@ -30,6 +30,15 @@ const BOOM_STEP_SECONDS := 0.05
 ## lowered arm over the upper lane; below the second lie the arm's end and the fork it rests in at the lower curb.
 const BOOM_CUTS: Array[float] = [-45.0, 3.0]
 
+## The upper left corner, from the middle of the road, of what stands before the booth in a boom's picture on a street running up:
+## the cabinet, the short arm and the counterweight it carries, with whatever else of the picture lies right of it and below.
+const BOOM_FOOT := Vector2(56.0, -26.0)
+
+## How far below the middle of the road that part stands, in px, where the weight's ground ends toward the viewer; and the arm
+## itself, over the road and before the railings beside either booth.
+const BOOM_FOOT_STANDS := 14.0
+const BOOM_ARM_STANDS := 1.0
+
 ## Seconds a booth's door stands open for the guard who comes out of it.
 const DOOR_OPEN_SECONDS := 0.7
 

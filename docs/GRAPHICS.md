@@ -668,7 +668,8 @@ the point of its canvas that lies on the middle of its ground.
   lane, a short counterweight behind it, and rests in a fork; a signal beside the cabinet shows red until the arm is wholly up and then
   nothing. On a street running across the arm is seen from its end, with red and white round its outer edges, and is cut in three
   (`BarrierKit.BOOM_CUTS`): what hangs over the upper lane lies before a car in it and behind one in the lower, and the fork at the
-  lower curb stands before both.
+  lower curb stands before both. On a street running up it is cut in two (`BarrierKit.BOOM_FOOT`): the cabinet and the counterweight stand
+  before the booth beside them and are drawn over it, and the booth's sandbags leave the weight the ground it sinks to.
 - **With the city's power off** (`Blackout`, `EventManager.switch_power()`) the booth's lamp and window and the signal beside
   the boom are dark.
 - **What counts as having met one** is a size of its own (`EventPictures.BARRIER_STANDS_AS`, `BOOTH_STANDS_AS`,

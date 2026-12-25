@@ -4,7 +4,7 @@
 of concrete to her chest with a fence of chain link on it, posts that end in a Y and two straight strands of barbed wire along each arm. The
 checkpoint's boom is a yellow arm that is wide above and narrow below and hangs 16 cm over the road, its STOP sign fixed between its beams. The
 signs beside a roadblock on a street running across face whoever comes from their own side. Bodies, ways past, where the men stand, the boom's
-length, place and time, and the booths are those of the first version (the record curly-walrus-dotted-otter). Models, sheets and what was looked at:
+length, place and time, and the booths are those of the first version (the record curly-walrus-dotted-otter), but for the sandbags beside the boom. Models, sheets and what was looked at:
 `docs/evidence/curly-walrus-the-army-barriers-and-the-boom-2026-12-24/`.
 
 **How the two forces are told apart**, though both are of concrete: the army's by its fence, twice as high, the police's by its stripes.
@@ -13,6 +13,11 @@ length, place and time, and the booths are those of the first version (the recor
 two plates set as a V on a street running across; the player turned both down. The third began with a list of its parts and what each does, which is
 in the evidence's README: the lower beam closes the gap and has to hit nothing, so it hangs near the road and is the shorter one.
 `tests/test_barrier_kit.gd` reads that off the picture.
+
+**The boom's foot was changed once more.** The counterweight was small, sank onto the booth's sandbags, and on a street running up the running
+game drew the booth over it, since the whole boom was sorted at its own line; a sheet put together outside the game showed it before the booth.
+Cabinet and weight now stand on ground of their own before the booth's wall, on both kinds of street, and on one running up they are a part of
+their own, sorted at its foot. The weight takes the photograph's proportions, a little larger.
 
 **Rejected for the army's**: walls with one coil of wire, baskets of earth with sandbags, blocks with steel hedgehogs (none was chosen); rings of
 wire on the fence (turned down); three strands to an arm, which ran into a gray band; soot on the concrete, which read as an arch.
@@ -28,7 +33,9 @@ mesh and single wires lie before him and nothing before his head. The police's r
   there. What says that it is shut is the arm across the road, the signal and the booth. The alternative is a sign that stands out to the side, which the
   player turned down.
 - The signal beside the cabinet shows red until the arm is wholly up, then nothing. The alternative is a green, which could read as an invitation to her.
-- The cabinet and the counterweight's arm are smaller than in the photographs, for want of room between the lane and the booth with its sandbags.
+- The cabinet is smaller and the counterweight's arm shorter than in the photographs, for want of room between the lane and the guard before the booth.
+- The stack of sandbags at the right booth's corner toward the road is gone on a street running up, and the one before the guard's place at the upper
+  booth is one row deep in place of two on a street running across. The alternative on a street running up is a single bag's length farther along.
 - KEEP OUT hangs on the army's fence on a street running up and stands on a board beside it on one running across.
 
 **What is not done:** the small motion of the men at their posts (inbox #2418 in speckled-marmot), in the entry jolly-penguin. Of the real booths,
@@ -60,11 +67,14 @@ navy walls and a gray hipped roof of ribbed metal were noted and nothing of them
 - "the boom looks nothing like its reference" (inbox #2806 in grassy-pelican): made anew: cabinet, counterweight, thick beam with plates let into it, shorter beam, solid plate, slanted end. Picture `boom-beside-its-photographs.webp`.
 - "also the stop sign shouldn't stick out" (inbox #2806 in grassy-pelican): it lies between the two beams in the arm's own plane, on both kinds of street. Picture `boom-shut-half-up.webp`.
 - "the most obvious detail about the boom is the trapezoid narrows to the bottom (since the boom closes off the street almost without gap and it needs to be narrower to not collide with anything). while your version has a gap below the boom that one could almost drive under (with a sports car maybe) and it narrows to the top" (inbox #2813): the long beam is above, the shorter one 16 cm over the road. `test_barrier_kit`, picture `boom-shut-half-up.webp`.
+- "Boom beside its photographs -- how is the anchor and counterweight in front of the sand bags? that doesn't look right." (inbox #2830): no sandbag lies where the cabinet and the counterweight stand and sink to. `test_barrier_kit`, picture `boom-beside-its-photographs.webp`.
+- "also the counter weight is bigger" · "needs to be bigger" (inbox #2830): a block 16 px wide and 11 long, where it was 11 and 9, and nearly twice as thick. Picture `boom-beside-its-photographs.webp`.
+- "New boom goes up and down (clip -- here the counterweight is behind the building" (inbox #2830): it is drawn before the booth in all six positions, on both kinds of street. `test_boom_look`, clip `boom-goes-up-and-down.webp`.
 - "think about purposes of different parts when modeling" (inbox #2816 in grassy-egret): the list of parts and what each does is in the evidence's README, and the model follows it.
 
 **The booths**
 
-- "Don't use the guardhouses from my photos. I think yours looked better." · "Maybe get some inspiration but I prefer yours over the real one" (inbox #2800 in brisk-alpaca): unchanged.
+- "Don't use the guardhouses from my photos. I think yours looked better." · "Maybe get some inspiration but I prefer yours over the real one" (inbox #2800 in brisk-alpaca): unchanged, but for the sandbags that make room for the boom's counterweight.
 
 **Every model of its kind**
 

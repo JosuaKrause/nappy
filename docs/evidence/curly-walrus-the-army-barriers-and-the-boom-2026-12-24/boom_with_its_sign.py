@@ -5,8 +5,9 @@ What each part does, and what follows for its shape:
 
 - cabinet: holds the motor and carries the arm; plain steel, to her waist, a door with a handle for whoever repairs it, beside the lane.
 - bearings: the two cheeks on the cabinet's lid that the arm turns between, with the bolt through them.
-- counterweight: balances the arm, so the motor lifts little. A short arm behind the pivot, on the same shaft but outside the cabinet, so that it
-  can sink past it as the long one rises; its weight ends just over the ground.
+- counterweight: balances the arm, so the motor lifts little. A short arm behind the pivot, on the same shaft but outside the cabinet, on the
+  viewer's side of it, so that it can sink past it as the long one rises; its weight ends just over the ground, and nothing else stands on the
+  ground it sinks to (`booths.py`). A block of steel two and a half times as wide as the arm that carries it, since it has to balance the long one.
 - upper beam: carries everything and reaches from the pivot to the fork; so it is thick, and deepest near the pivot, where the load is.
 - lower beam: closes the gap a car or a pram could go under, 16 cm over the road; shorter at both ends, so that it hits nothing.
 - gusset: the solid plate that takes the lower beam's load into the upper one, sloped toward the pivot to clear the cabinet.
@@ -29,7 +30,7 @@ PIVOT = 27.0  # how high the arm turns, 1.1 m
 TURNS = (0, 14, 36, 58, 76, 84)  # how far it is up, in degrees, a picture each
 REACH = {False: 70.0, True: 50.5 / 0.64}  # from the middle of the road to the pivot, and to the fork
 YELLOW, YELLOW_DARK, HOUSING = "f0c02a", "b98a1d", "e39a2c"
-CABINET, CABINET_LID, CABINET_LINE = "adb1b0", "c6cac8", "7f8584"
+CABINET, CABINET_LID, CABINET_LINE, WEIGHT = "adb1b0", "c6cac8", "7f8584", "84909a"
 
 # Across the arm from the pivot, upward while it lies.
 TOP, UNDER, DEEP = 5.5, -2.6, -8.5  # the upper beam's two edges, and its lower one near the pivot
@@ -37,7 +38,8 @@ LOWER_TOP, LOWER = -18.4, -23.0  # the lower beam's
 # Along it: where it grows deep, where the gusset's slope and its straight end begin and where that ends.
 NECK, SLOPE, STRAIGHT, GUSSET = 12.0, 24.0, 35.0, 40.0
 HALF, LOWER_HALF = 2.6, 1.9  # half of either beam's thickness
-CABINETS = {False: ((-7.0, -13.0), (12.0, 7.0)), True: ((-19.0, -9.0), (6.0, 7.0))}  # its corners, along the arm and across the street's way
+CABINETS = {False: ((-5.4, -7.0), (12.0, 12.0)), True: ((-19.0, -9.0), (6.0, 7.0))}  # its corners, along the arm and across the street's way
+BESIDE = {False: 13.2, True: 8.2}  # where the counterweight begins, across the street's way: past the cabinet, and past the booth's window ledge
 LID = 21.5
 
 
@@ -109,18 +111,23 @@ def long_arm(arm, long, round_the_edges):
     stop(arm, long * 0.55, (UNDER + LOWER_TOP) / 2, 9.4)
 
 
-def counterweight(arm):
-    """The short arm behind the pivot, outside the cabinet, level above the long one and hanging as that one stands up."""
-    on = arm.on
+def counterweight(arm, beside):
+    """The short arm behind the pivot, outside the cabinet from `beside` on, level above the long one and hanging as that one stands up."""
+    on, thick = arm.on, 9.0
+    middle = beside + thick / 2
     on.thing(2.5, 1)
-    arm.block(-8.0, 0.0, 1.0, 11.0, 7.4, 12.2, YELLOW)
-    arm.block(-3.0, 1.5, -2.0, 2.5, HALF, 11.0, IRON)
-    arm.block(-17.0, -8.0, 3.6, 10.6, 7.8, 11.8, YELLOW)
+    arm.block(-3.0, 1.8, -2.2, 2.6, HALF, middle + 2.0, IRON)
+    on.thing(2.5, 1)
+    arm.slab([(-3.4, 3.2), (-2.4, 2.2), (2.0, 2.2), (3.0, 3.2), (3.0, 10.4), (2.0, 11.4), (-2.4, 11.4), (-3.4, 10.4)], middle - 3.2, middle + 3.2, YELLOW)
+    arm.block(-12.6, -3.4, 3.8, 9.8, middle - 2.4, middle + 2.4, YELLOW)
     on.thing(0, 0)
-    for v0, v1 in ((11.5, 11.95), (7.65, 8.0)):
-        arm.plates(-16.6, -8.0, 4.9, 9.3, v0, v1, 2.9)
+    for v0, v1 in ((middle + 2.1, middle + 2.55), (middle - 2.55, middle - 2.1)):
+        arm.plates(-12.2, -3.6, 4.9, 8.7, v0, v1, 2.9)
     on.thing(3, 1)
-    arm.block(-25.0, -16.0, 1.2, 12.6, 7.4, 12.2, STEEL)
+    u0, u1, w0, w1, off = -23.4, -12.2, -1.2, 14.8, 2.4  # its four corners are taken off
+    arm.slab([(u0, w0 + off), (u0 + off, w0), (u1 - off, w0), (u1, w0 + off), (u1, w1 - off), (u1 - off, w1), (u0 + off, w1), (u0, w1 - off)], beside, beside + thick, WEIGHT)
+    on.thing(0, 0)
+    arm.block(-19.6, -17.4, 1.6, 3.8, beside + thick, beside + thick + 0.5, IRON)  # the bolt it hangs by
 
 
 def cabinet(on, across):
@@ -192,7 +199,7 @@ def boom(across, degrees):
         cabinet(here, across)
         arm = Arm(here, degrees)
         long_arm(arm, long, across)
-        counterweight(arm)
+        counterweight(arm, BESIDE[across])
 
     return build
 
