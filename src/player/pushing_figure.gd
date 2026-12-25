@@ -4,7 +4,7 @@ extends ParentFigure
 ## of the stroller the ground they have covered comes to, where the stroller stands before
 ## the parent, and which of the two is nearer the viewer. Walking, the two are drawn off their ground together.
 ##
-## **Their run is not planted**, so a standing foot strays about 10 px going sideways in it: it has 8 pictures, and
+## **Their run is not planted**, so a standing foot strays about 11 px going sideways in it: it has 8 pictures, and
 ## drawing the parent and the stroller on each one's own ground would move the two in steps of 9.5 px.
 ##
 ## The stroller in these pictures is one solid thing that turns with the parent, both hands where its

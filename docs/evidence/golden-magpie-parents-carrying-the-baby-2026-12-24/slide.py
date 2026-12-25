@@ -21,7 +21,7 @@ VIEW = {
     "west": "side_west", "north-west": "back_diagonal_west", "north": "back", "north-east": "back_diagonal",
 }
 BELOW = {"carrying": 7.0, "pushing": 6.0}  # `CarryingFigure.BELOW_THE_GROUND`, `PushingFigure.PARENT_BELOW_THE_GROUND`
-FULL = {"walk": 92.0, "run": 168.0}  # `Tuning.WALK_SPEED` and `RUN_SPEED`, px of ground a second
+FULL = {"walk": 124.2, "run": 226.8}  # `Tuning.WALK_SPEED` and `RUN_SPEED`, px of ground a second
 STILL = 1.0  # px of the screen in one tick: a full walk up the screen is about 2
 ASTRAY = 0.5  # px of the screen in one tick off her usual move that way: further, and something bends or holds her
 

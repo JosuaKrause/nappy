@@ -7,7 +7,9 @@
 moving. `place` is where the screen shows the ground point the parent is drawn on, `head` the middle of the top of the
 picture drawn there (`--art` is the checkout's `art/`), and `body` what `place` would be if nobody were planted. Each is told
 as how far it strays from its own smooth course (a curve of the fifth degree through the stretch, which is the camera's
-easing) from end to end, along the way they go, in px of the screen; the worst stretch.
+easing) from end to end, along the way they go, in px of the screen; the worst stretch. Last it prints, for a parent and a
+gait, the middle and the range of `place` over the ways and places **where the camera is steady itself: `body` at most 2 px**
+(`STEADY`). Elsewhere the camera's own easing, or something they brush, is in the number too.
 
 **Held**: the frames in which the legs go on and the body moves neither since the frame before nor until the next one (under
 0.05 px of the game); the one frame in which it comes to stand or sets off again is a step of the walk and not told here.
@@ -21,14 +23,16 @@ import functools
 import itertools
 import json
 import math
+import statistics
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-FULL = {"walk": 92.0, "run": 168.0}  # `Tuning.WALK_SPEED` and `RUN_SPEED`, px of ground a second
+FULL = {"walk": 124.2, "run": 226.8}  # `Tuning.WALK_SPEED` and `RUN_SPEED`, px of ground a second
 WAYS = {"east": (1, 0), "south-east": (1, 1), "south": (0, 1), "south-west": (-1, 1), "west": (-1, 0), "north-west": (-1, -1), "north": (0, -1), "north-east": (1, -1)}
 LEAST = 25
+STEADY = 2.0  # px of the screen that `body` may stray for a stretch to count in the summary
 BELOW = {"carrying": 7.0, "pushing": 6.0}  # `CarryingFigure.BELOW_THE_GROUND`, `PushingFigure.PARENT_BELOW_THE_GROUND`
 
 
@@ -71,9 +75,10 @@ def main():
     parser.add_argument("--art", type=Path, required=True)
     parser.add_argument("--json", type=Path, help="write the table here too")
     options = parser.parse_args()
-    told = {}
+    told, folders = {}, {}
     for path in options.rows:
         rows = json.loads(path.read_text())
+        folders[path.stem] = rows[0]["picture"].split("/")[1]
         found = told.setdefault(path.stem, {"open": {}, "held": {}, "along": {}})
         keyed = []
         for before, row in itertools.pairwise(rows):
@@ -106,6 +111,13 @@ def main():
         for kind in ("held", "along"):
             for name, line in found[kind].items():
                 print(f"{path.stem:26} {kind} {name:12} {line}")
+    steady = {}
+    for name, found in told.items():
+        for key, line in found["open"].items():
+            if line["body"] <= STEADY:
+                steady.setdefault((folders[name], key.split()[0]), []).append(line["place"])
+    for (folder, gait), places in sorted(steady.items()):
+        print(f"{folder} {gait}: {statistics.median(places):.2f} ({min(places)} to {max(places)}) over {len(places)}")
     if options.json:
         options.json.write_text(json.dumps(told, indent=1) + "\n")
 
