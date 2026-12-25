@@ -646,6 +646,7 @@ CLOSED_STREET = (
     *(f"barrier_{way}_{end}" for way in ("across", "up") for end in ("far", "near")),
     *(f"roadworks_{way}" for way in ("across", "up")),
 )
+CRANE_AND_FENCE = "curly-walrus-the-crash-the-fence-and-the-crane-2026-12-24"
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -1140,7 +1141,29 @@ FAMILIES: tuple[Family, ...] = (
         _named(
             "whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"
         ),
-        ("street-fillings/*.png",),
+        ("street-fillings/barrier_*.png", "street-fillings/roadworks_*.png"),
+    ),
+    Family(
+        "crane",
+        "the crane that shuts a street, and the water tank that swings on its hook, 84 pictures in 255 colors",
+        (
+            Blender(
+                _record(CRANE_AND_FENCE, "render.py"),
+                (*_out("crane"), "--samples", "16", "--only", "crane_across", "crane_load"),
+                card=True,
+            ),
+            Python(
+                _record(CRANE_AND_FENCE, "colors.py"),
+                ("--pictures", "{work}/crane", *_out("crane-in-colors")),
+                ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
+            ),
+        ),
+        (
+            *_named("crane", ("crane_across", "crane_across_shadow"), "street-fillings"),
+            Take("crane-in-colors/crane_load_[0-9]*.png", "crane-load", (("^crane_", ""),)),
+            Take("crane-in-colors/crane_load_shadow_*.png", "crane-load", (("^crane_load_", ""),)),
+        ),
+        ("street-fillings/crane_*.png", "crane-load/*.png"),
     ),
     Family(
         "sidewalk-people",

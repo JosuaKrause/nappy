@@ -4,7 +4,7 @@
 
 **What the player gets:** the basement is a real one: brick walls, floor, debris, puddles, the rat, the grate and its steam, the mouse, the emergency exit. What the room does in play (where the doors, stairs, windows and lamps are, the ways through) stays.
 
-**Modelled** (pull request #2780). In it a rat crosses before her where the game has the mouse, since a mouse is five pixels long at its true size: the builder's pick, open to the player's overturn. They said "maybe some mice" (the record M102, the finale's brief), so **the pick departs from their sentence**. **It goes into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled** (pull request #2780). In it a rat crosses before her where the game has the mouse, since a mouse is five pixels long at its true size: the builder's pick, open to the player's overturn. They said "maybe some mice" (the record M102, the finale's brief), so **the pick departs from their sentence**. The building it goes into has two hallways above the lobby (the record azure-bison).
 
 ## What the player said of it
 

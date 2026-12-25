@@ -79,6 +79,10 @@ class Picture extends RefCounted:
 	func ground() -> Rect2:
 		return _ground
 
+	## The ground it covers with the middle of its street at `middle`.
+	func ground_at(middle_of_the_street: Vector2) -> Rect2:
+		return Rect2(_ground.position + middle_of_the_street, _ground.size)
+
 
 ## The row of barriers on a street running across, seen from its end: the lines of its canvas under the feet of each of the sixteen trestles,
 ## two to a barrier, from the upper wall down. A trestle's piece reaches from the feet of the one behind it to its own.
@@ -105,6 +109,8 @@ static var _every: Dictionary[StringName, Picture] = {
 			Rect2(-142.0, -78.0, 284.0, 124.0)),
 	&"roadworks_across": Picture.new("roadworks_across", _STREET_KIT, Vector2(59.0, 124.0), Vector2(64.0, 122.0), _beside_the_trench(),
 			Rect2(-56.0, -119.0, 182.0, 238.0)),
+	&"crane_across": Picture.new("crane_across", &"crane", Vector2(125.0, 252.0), Vector2(154.0, 117.0), _the_crane_and_its_cones(),
+			Rect2(-123.0, -115.0, 242.0, 230.0)),
 }
 
 
@@ -116,6 +122,12 @@ static func barrier(runs_up: bool, at_a: bool) -> Picture:
 ## The road dug up from wall to wall.
 static func roadworks(runs_up: bool) -> Picture:
 	return _every[&"roadworks_up" if runs_up else &"roadworks_across"]
+
+
+## The truck crane that lifts a water tank onto the house above, with what lies ready on either sidewalk. It stands on a street
+## running across alone. The tank that hangs from it is a loop of its own (`CraneLoad`).
+static func crane() -> Picture:
+	return _every[&"crane_across"]
 
 
 ## A picture that lies across the screen, in one piece with its nearest foot `foot` below the middle of the street.
@@ -149,6 +161,19 @@ static func _beside_the_trench() -> Array[Piece]:
 	pieces.append(Piece.new([_part(Vector2(16.0, 100.0), Vector2(0.0, 121.0)), _part(Vector2(16.0, 23.0), Vector2(121.0, 165.0)),
 			_part(Vector2(43.0, 100.0), Vector2(121.0, 165.0)), _part(Vector2(16.0, 100.0), Vector2(165.0, 168.0)),
 			_part(Vector2(16.0, 110.0), Vector2(168.0, 246.0))], FAR_END))
+	return _furthest_first(pieces)
+
+
+## The pieces of the crane. Nobody comes nearer to it than its street's barriers, so the truck and all that lies ready are one,
+## sorted at the end nearest the camera. The cones at its two ends stand beside the barriers' signs, each at its own feet.
+static func _the_crane_and_its_cones() -> Array[Piece]:
+	const MIDDLE := 252.0
+	const NEAR_END := 118.0
+	const BESIDE_THE_LEFT_CONES := 12.0
+	const BESIDE_THE_RIGHT_CONES := 233.0
+	var pieces := one_under_the_other(Vector2(0.0, BESIDE_THE_LEFT_CONES), [215.0, 294.0, 364.0], MIDDLE)
+	pieces.append_array(one_under_the_other(Vector2(BESIDE_THE_RIGHT_CONES, 246.0), [214.0, 292.0, 340.0], MIDDLE))
+	pieces.append(Piece.new([_part(Vector2(BESIDE_THE_LEFT_CONES, BESIDE_THE_RIGHT_CONES), Vector2(0.0, 367.0))], NEAR_END))
 	return _furthest_first(pieces)
 
 

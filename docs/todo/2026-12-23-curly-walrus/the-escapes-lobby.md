@@ -6,7 +6,7 @@
 
 **The lobby's model exists**: `lobby.py` in `docs/evidence/her-lobby-behind-the-door-2026-12-23/`, the whole room with this item's layout, true to her size, seen today through her street door alone (the record `docs/decisions/2026-12-23-curly-walrus.md`). `room.py` beside it renders it as the escape looks into it. **Its floor is not the one the escape draws today**: square tiles of gray stone with a dark green runner, where `art/interior/hallway_floor.svg` is bare stone in staggered courses with no runner. That is the assistant's pick and goes the other way round than the player's own proposal ("we could actually just use the real escape lobby", below), open to their overturn: the escape takes the model's floor over with this step, so that the lobby behind her door and the lobby she flees through are one room. This step takes the model over and adds the night, the barricade, the flash in the windows and the notice on the dead elevator.
 
-**It goes into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+The building it goes into has two hallways above the lobby (the record azure-bison).
 
 **Read as** (the assistant's reading): one sees her building's lobby through the door, the one the escape has, in a perspective in which she stands on its floor. One model of the lobby serves the door and this step. The door shows it, by the game's own camera, so she walks out on its floor.
 

@@ -167,6 +167,8 @@ func end_the_frame(delta: float) -> bool:
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
+	# Whoever may be seen takes the whole step, from the next tick on.
+	end_the_plan()
 	var picture := _look.picture(velocity())
 	var drawn_heading := _look.heading_key()
 	var changed := _picture_is_stale or picture != _picture or drawn_heading != _drawn_heading
@@ -195,6 +197,15 @@ func end_the_frame(delta: float) -> bool:
 		queue_redraw()
 		return true
 	return false
+
+## Overrides LaneMover._is_unseen.
+func _is_unseen() -> bool:
+	return _picture_is_stale
+
+## Overrides LaneMover._ends_the_frame_unseen.
+func _ends_the_frame_unseen(delta: float, drawn: Rect2) -> bool:
+	_excitement.advance(delta)
+	return not drawn.intersects(Rect2(position + DRAWN_REACH.position, DRAWN_REACH.size))
 
 ## Overrides LaneMover._ready.
 func _ready() -> void:

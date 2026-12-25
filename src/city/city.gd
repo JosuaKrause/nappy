@@ -44,9 +44,10 @@ const _FLOORS := {
 ## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
 ## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
-## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
-## the lobby and the hallways over it, the top one hers and the neighbor's
-## (`Building.neighbor_window_floor()`).
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed,
+## and one for each floor of the escape's building from the street up: the lobby and the two hallways over it
+## (`tests/test_home_block.gd` counts them off the escape's own plan), the top one hers, where the escape
+## begins (PLAYTEST-131), and the neighbor's (`Building.neighbor_window_floor()`).
 const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 
@@ -210,7 +211,7 @@ var _park_benches: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
-## The ground under today's barriers and roads dug up, which the garbage keeps off (`put_out_the_garbage()`).
+## The ground under today's barriers, roads dug up and cranes, which the garbage keeps off (`put_out_the_garbage()`).
 var _ground_shut_off: Array[Rect2] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
@@ -1619,13 +1620,28 @@ func _spawn_closure(closure: RoadClosure) -> void:
 	var mouths := closure.mouth_centres(_map)
 	for n in mouths.size():
 		_spawn_barrier(closure, mouths[n], n == 0)
-	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
-	# middle, so the tower sorts with its base among everything standing on the ground.
-	var across := closure.barrier_runs_across()
-	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
-	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+	if closure.kind() == RoadClosure.Kind.CRANE:
+		_stand_the_crane(closure.cause_centre(_map))
+	elif ClosureMarker.cause_picture(closure.kind(), closure.barrier_runs_across()) != &"":
+		_stand_the_cause(closure)
+
+## Stands the crane on the middle of its street, `middle`, with what hangs from it (`CraneLoad`): the tank right behind the crane,
+## and what it shades of the street. It needs no body, since no way opens on its street between the barriers
+## (`RoadClosure.takes_a_crane()`).
+func _stand_the_crane(middle: Vector2) -> void:
+	var crane := StreetFilling.crane()
+	var begins_at := fposmod(middle.x + middle.y, CraneLoad.lasts())
+	var foot := crane.pieces()[-1].foot()
+	var tank := CraneLoadSprite.new(CraneLoad.tank(), foot, Color.WHITE, begins_at, _atlas, _scenery_drawer, _drawn_view)
+	tank.position = middle + Vector2(0.0, foot)
+	_add_closure_node(tank, true)
+	if not _atlas.draws_shadows_as_polygons():
+		var shade := CraneLoadSprite.new(CraneLoad.shadow(), 0.0, Palette.SHADOW, begins_at, _atlas, _scenery_drawer, _drawn_view)
+		shade.position = middle
+		_add_closure_node(shade, true)
+		DrawLayer.draw_on(shade, DrawLayer.Layer.SHADOWS)
+	_fill_the_street(crane, middle)
+	_ground_shut_off.append(crane.ground_at(middle))
 
 ## Lays `shown` across a closed street, the middle of the street at `middle`: each of its pieces at its own foot
 ## (`DrawLayer.add_slices()`), the furthest with the shadow of them all.
@@ -1662,17 +1678,17 @@ func _roads_dug_up(closures: Array[RoadClosure]) -> Array[RoadDugUp]:
 func _dig_up(road: RoadDugUp) -> void:
 	_fill_the_street(road.filling(), road.middle())
 	var ground := road.filling().ground()
-	_ground_shut_off.append(Rect2(ground.position + road.middle(), ground.size))
+	_ground_shut_off.append(road.filling().ground_at(road.middle()))
 	var body := Footprint.new().add(GroundShape.rect(ground.size * 0.5), ground.get_center()).body()
 	body.position = road.middle()
 	_add_closure_node(body, false)
 
-## Stands one `piece` of what closed the street on the street's middle.
-func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
+## Lays what closed the street on the street's middle.
+func _stand_the_cause(closure: RoadClosure) -> void:
 	var marker := ClosureMarker.new()
 	marker.use_atlas(_atlas)
 	marker.draw_through(_scenery_drawer)
-	marker.stand_as(piece, closure.kind(), closure.barrier_runs_across())
+	marker.stand_as(ClosureMarker.Piece.CAUSE, closure.kind(), closure.barrier_runs_across())
 	marker.position = closure.cause_centre(_map)
 	_add_closure_node(marker, true)
 
