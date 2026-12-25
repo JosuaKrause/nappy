@@ -1,6 +1,6 @@
 # The burst water main is a broken pipe in a washed-out hole
 
-**What the player gets:** the burst water main that shuts a street, modelled anew: a broken pipe in the dug-up ground with water coming out of it, a little pooled in a washed-out hole, the asphalt caved in.
+**What the player gets:** the burst water main that shuts a street, modelled anew: a pipe broken at a joint in the dug-up ground, its two segments out of line, with water coming out of the break, a little pooled in a washed-out hole, the asphalt caved in and the street otherwise dry and clean.
 
 **Starts from** the closed road's trench (`trench.py` in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/`, pull request #2762), which is not taken over as it is.
 
@@ -25,5 +25,8 @@
 - 2026-12-24: "is that sped up?" (inbox #2800 in brisk-alpaca). **Open**: the new water moves at the pace water has.
 - 2026-12-24: "The water main break. Let's start from the pipe excavation model and put a break in the pipe." · "Let's water come out from there." · "Pool a little bit in the hole (the water won't fill up the hole fully. It will wash out the hole instead) the walls will wash out a bit and the asphalt will cave in." · "That's where we're at when she comes by" (inbox #2800 in brisk-alpaca). **Open**: it replaces the look of B.
 - 2026-12-24: "you don't have to literally take that model since the hole probably wouldn't stretch the while street like in the excavation and instead of construction equipment there would only be a safety barrier" (inbox #2803 in brisk-alpaca). **Open**: a hole in a part of the street, a safety barrier, no construction equipment.
+- 2026-12-24, of the first still picture of the new model: "Why is the street wet?" · "Why is the fountain coming from somewhere not the pipe? Breaks would happen where two segments meet" (inbox #2805 in grassy-pelican). **Open.** Read as (the orchestrating session's reading): the street round the hole is dry, and the water comes out of the pipe itself, at a break where two of its segments meet.
+- 2026-12-24: "What is an that random dirt on the street?" (inbox #2805 in grassy-pelican). **Open.** Read as: no patches of mud or grit lie on the asphalt.
+- 2026-12-24: "You don't need the crack in the pipe. The misaligned segments already fully convey the message" (inbox #2805 in grassy-pelican). **Open.** Read as: the break is the two segments out of line, with no crack or hole blown in a length of pipe.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, whatever stands on a sidewalk, what shuts a whole street.

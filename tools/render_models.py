@@ -199,6 +199,24 @@ def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), tak
     )
 
 
+DOGS = "curly-walrus-the-dogs-and-the-dog-walker-2026-12-24"
+
+
+def _dog(name: str, holds: str) -> Family:
+    """The man who walks his dog, or one of the three dogs: one script renders all four on one canvas, and
+    one cuts them to the game's."""
+    return Family(
+        name,
+        holds,
+        (
+            Blender(_record(DOGS, "render.py"), _out("dogs")),
+            Python(_record(DOGS, "pack.py"), ("--from", "{work}/dogs", "--game", "{work}/dogs-cut")),
+        ),
+        (Take(f"dogs-cut/{name}/*.png", name), Take(f"dogs-cut/long-shadows/{name}_*.png", "long-shadows")),
+        (f"{name}/*.png", f"long-shadows/{name}_*.png"),
+    )
+
+
 WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
 # Every modelled vehicle at 1.9 times the size it was made at, its real size beside people.
 CROWD_CARS = _record("art-real-size-moving-vehicles-2026-12-15", "render.py")
@@ -599,6 +617,7 @@ REAL_SIZE_FAMILIES = (
 BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
 PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
 TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+WATER_MAIN = "curly-walrus-the-burst-water-main-2026-12-23"
 FILLED_PLACES = (
     *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
     *(f"stall_{way}" for way in ("east", "west", "north", "south")),
@@ -748,6 +767,11 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
     ),
+    # One script makes all four.
+    _dog("dog-walker", "the man who walks his dog, and the long shadows"),
+    _dog("walked-dog", "the dog he walks, and the long shadows"),
+    _dog("loose-dog", "the dog that runs loose, dragging its leash, and the long shadows"),
+    _dog("charging-dog", "the dog that comes at her, and the long shadows"),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
@@ -1086,6 +1110,23 @@ FAMILIES: tuple[Family, ...] = (
             ),
         ),
         ("sidewalk-fillings/crew/*.png",),
+    ),
+    # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
+    # pixels by a step or two. The installed pictures of the street running across are the ones the player saw, and a
+    # render of them made again differs in its grain.
+    Family(
+        "burst-water-main",
+        "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",
+        (
+            Blender(_record(WATER_MAIN, "render.py"), _out("water-main"), card=True),
+            Python(
+                _record("curly-walrus-the-burst-water-main-in-the-game-2026-12-24", "colors.py"),
+                ("--pictures", "{work}/water-main", *_out("water-main-in-colors")),
+                ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
+            ),
+        ),
+        (Take("water-main-in-colors/*.png", "burst-water-main"),),
+        ("burst-water-main/*.png",),
     ),
 )
 

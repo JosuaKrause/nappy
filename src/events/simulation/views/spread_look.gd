@@ -1,7 +1,7 @@
 class_name SpreadLook
 extends EventLook
 ## A row drawn as a run across its street — a barricade, a collapsed
-## frontage, and the four whole-street scenes (a fallen tree, a crash, a burst main, a
+## frontage, and the three whole-street scenes (a fallen tree, a crash, a
 ## works fence) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`) and the roadblock (`RoadblockLook`) are drawn in slices too.
@@ -19,11 +19,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 				_draw_wide_scene(EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT,
 						event.runs_vertically(),
 						idle_is_stepping(EventPictures.CAR_ACCIDENT_SMOKE_PERIOD)), canvas)
-		EventDef.Look.BURST_MAIN:
-			if canvas != event or _slices.is_empty():
-				_draw_wide_scene(EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN,
-						event.runs_vertically(),
-						idle_is_stepping(EventPictures.BURST_MAIN_SPLASH_PERIOD)), canvas)
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_draw_the_spread(canvas)
 
@@ -32,7 +27,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 signal letting_go_of_the_slices
 
 ## The partly animated picture each slice holds (`EventScenery`), index for index with `_slices`:
-## the scenery behind each slice of a crash or a burst main, a café table's sitter. Empty for a look
+## the scenery behind each slice of a crash, a café table's sitter. Empty for a look
 ## whose slices hold none.
 var _sceneries: Array[EventScenery] = []
 
@@ -50,12 +45,9 @@ func _update_scenery() -> void:
 		scenery.visible = shown
 		scenery.set_frame(frame_b)
 
-## The idle period the scenery its slices hold swaps its two frames on: the crash's smoke, else
-## the burst main's fountain.
+## The idle period the scenery its slices hold swaps its two frames on: the crash's smoke.
 func _scenery_period() -> float:
-	return EventPictures.CAR_ACCIDENT_SMOKE_PERIOD \
-			if _look.picture() == EventDef.Look.CAR_ACCIDENT \
-			else EventPictures.BURST_MAIN_SPLASH_PERIOD
+	return EventPictures.CAR_ACCIDENT_SMOKE_PERIOD
 
 ## The draw size for one slice of a spread: `along` is its length down the axis it spreads on,
 ## `thickness` is its extent across that axis, swapped into `(x, y)` for whichever axis that is —
@@ -146,7 +138,7 @@ func _draw_the_spread(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 
 ## **One slice of a long picture on the screen**: a node of its own in the world's entity layer,
 ## standing at its slice's feet (`DrawLayer.add_slices()`), drawing its own part of the picture
-## through the look that made it (`draw_the_slice()`), and for a crash or a burst main holding that
+## through the look that made it (`draw_the_slice()`), and for a crash holding that
 ## part's scenery. Freed with the instance.
 ##
 ## **It holds its look by a weak reference.** The event is the one holder of its look, so the look
@@ -155,7 +147,7 @@ func _draw_the_spread(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 ## the freed event, alive until the slice goes, and the slice would draw from it.
 ##
 ## What it holds is drawn over what it draws itself, in the order it was put in: the scenery of a
-## crash or a burst main stands behind it instead (`show_behind_parent`), a café's slice holds
+## crash stands behind it instead (`show_behind_parent`), a café's slice holds
 ## its sitter's layers and then its table (`add_front()`), which goes over the sitter, and a
 ## firefight's slice holds its gunman's muzzle flash the same way.
 class Slice extends Node2D:
@@ -234,7 +226,7 @@ func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
 ## a look drawn on the event's node alone.
 func _slice_plan() -> PackedVector2Array:
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN, \
+		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, \
 				EventDef.Look.WORKS_FENCE:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
@@ -269,8 +261,8 @@ func _wide_scene_band(index: int) -> Rect2:
 	return Rect2(run[0].x + width * index, -FAR, width, FAR * 2.0)
 
 ## Builds the slices of a look drawn in slices (`_slice_plan()`), put in beside it once it has
-## settled into the world (`_attach_the_slices()`), and the scenery behind each slice of a crash or
-## a burst main. None when nothing of it is drawn.
+## settled into the world (`_attach_the_slices()`), and the scenery behind each slice of a crash.
+## None when nothing of it is drawn.
 func _build_the_slices() -> void:
 	var plan := _slice_plan()
 	if plan.is_empty() or _skip_draw:
@@ -288,10 +280,10 @@ func _build_the_slices() -> void:
 	_update_scenery()
 	_attach_the_slices.call_deferred()
 
-## The scenery of a crash's or a burst main's slice, slice `index`: the part of every span over the
+## The scenery of a crash's slice, slice `index`: the part of every span over the
 ## slice's band, standing at the instance's origin, the first slice's with the contact shadow whole.
 func _build_the_scenery_of(slice: Slice, index: int) -> void:
-	if _look.picture() not in [EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN]:
+	if _look.picture() != EventDef.Look.CAR_ACCIDENT:
 		return
 	var picture := EventPictures.wide_scene_texture(_look.picture(), event.runs_vertically())
 	var half := _half_run()
@@ -345,7 +337,7 @@ func _move_the_slices(redraw := false) -> void:
 			slice.redraw()
 
 ## Slice `index` of the picture, drawn on its own node, `canvas`, from the body's own origin: what a
-## slice asks of the look that made it each time it is drawn. A crash's or a burst main's draws
+## slice asks of the look that made it each time it is drawn. A crash's draws
 ## nothing itself: its scenery does.
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var origin := -_slice_feet[index]
@@ -354,7 +346,7 @@ func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas, index,
 					origin)
-		EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN:
+		EventDef.Look.CAR_ACCIDENT:
 			pass
 		_:
 			_draw_spread_slices(_spread_picture(), canvas, origin, index, index)

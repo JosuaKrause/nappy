@@ -95,6 +95,10 @@ func run(t: TestRunner) -> void:
 		_test_walking_he_is_drawn_where_the_picture_belongs(t, man)
 		_test_his_shadow_is_of_the_step_drawn_and_falls_south_west(t, man)
 	_test_a_gait_has_as_many_pictures_as_it_is_handed(t)
+	_test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t)
+	_test_their_feet_stay_put_as_the_camera_sees_the_ground(t)
+	_test_a_running_dogs_paws_stay_put_and_it_flies_the_rest(t)
+	_test_their_legs_go_on_as_they_turn(t)
 
 ## What he is shown in is on the page, and what the page holds of him is shown: a picture nothing draws is
 ## memory held for the life of the process.
@@ -216,6 +220,127 @@ func _test_a_gait_has_as_many_pictures_as_it_is_handed(t: TestRunner) -> void:
 	t.check(shown.size() == 32 and half_on, "32 pictures of a walk, a mirrored one 16 on (%d)" % shown.size())
 	t.check(turns == 4, "one leg passes the other twice (%d turns)" % turns)
 	t.check(steps.size() == 40, "every picture of both gaits is a step of its own (%d)" % steps.size())
+
+## The dog walker, his dog, the loose one and the one that comes at her, and the poses each has.
+func _dogs_and_their_man() -> Dictionary[ModelledFigure, Array]:
+	return {
+		ModelledFigure.dog_walker(): ["dog-walker", ModelledFigure.Pose.WALKING],
+		ModelledFigure.walked_dog(): ["walked-dog", ModelledFigure.Pose.WALKING, ModelledFigure.Pose.WALKING_BARKING],
+		ModelledFigure.loose_dog(): ["loose-dog", ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.RUNNING_BARKING],
+		ModelledFigure.charging_dog(): ["charging-dog", ModelledFigure.Pose.SITTING, ModelledFigure.Pose.RISING,
+				ModelledFigure.Pose.ALERT, ModelledFigure.Pose.ALERT_BARKING, ModelledFigure.Pose.RUNNING,
+				ModelledFigure.Pose.JOGGING],
+	}
+
+## Every picture they are shown in is on the page and inside the box they are put down by, and the page holds none of
+## theirs that is never shown. What is done on the spot goes by seconds, asked a hundredth at a time.
+func _test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t: TestRunner) -> void:
+	var table := AtlasTable.baked()
+	var theirs := _dogs_and_their_man()
+	for figure: ModelledFigure in theirs:
+		var word: String = theirs[figure][0]
+		var shown := {}
+		var missing := {}
+		var outside := {}
+		for pose: ModelledFigure.Pose in theirs[figure].slice(1):
+			for sector in 8:
+				for step in 1500:
+					var ground := step * (0.01 if not figure.steps_between_ticks(pose) and step < 400 else 0.1)
+					var name := figure.picture(pose, sector, ground)
+					if shown.has(name + str(sector)):
+						continue
+					shown[name + str(sector)] = name
+					if not table.has_region(StringName(name)):
+						missing[name] = true
+					elif not figure.box().grow(0.01).encloses(figure.filled(pose, sector, ground)):
+						outside[name] = true
+		var names := {}
+		for name: String in shown.values():
+			names[name] = true
+		# What stands for a dog on a badge and in a thought.
+		names["illustrated/%s/badge" % word] = true
+		var page := ModelledFigure.DOGS_ATLAS_GROUP if word.ends_with("-dog") else ModelledFigure.ATLAS_GROUP
+		var held := BakedRegions.on(page).filter(func(name: StringName) -> bool:
+				return String(name).begins_with("illustrated/%s/" % word))
+		var unused := held.filter(func(name: StringName) -> bool: return not names.has(String(name)))
+		t.check(names.size() > 100 and missing.is_empty(), "every picture of the %s is baked (%s are not)" % [word, missing.keys()])
+		t.check(unused.is_empty(), "and none is held that is never shown (%s)" % [unused])
+		t.check(outside.is_empty(), "and none reaches out of the box it is put down by (%s)" % [outside.keys()])
+
+## **Whichever way they walk, a foot stays where it was put down as the camera shows the ground**: while one picture shows
+## they are drawn on one place, and a cycle covers as much less of the map up and down the screen as the camera shortens it.
+func _test_their_feet_stay_put_as_the_camera_sees_the_ground(t: TestRunner) -> void:
+	for figure: ModelledFigure in [ModelledFigure.dog_walker(), ModelledFigure.walked_dog()]:
+		var walking := ModelledFigure.Pose.WALKING
+		for sector in 8:
+			var way := EightDirection.way(sector)
+			var stands: Dictionary[String, Vector2] = {}
+			var slid := 0.0
+			for step in 140:
+				var ground := step * 0.05
+				var name := figure.picture(walking, sector, ground)
+				var at := way * ground + figure.off_his_ground(walking, sector, ground)
+				if stands.has(name):
+					slid = maxf(slid, stands[name].distance_to(at))
+				else:
+					stands[name] = at
+			t.check(slid < 0.01, "going %s nobody slides while one picture shows (%.2f px)" % [GroundShadow.WAYS[sector], slid])
+		t.check(is_equal_approx(figure.ground_a_cycle(walking, 2), figure.ground_a_cycle(walking, 0) * sin(deg_to_rad(40.0))),
+				"and going down the screen a cycle is as short as the camera shows it")
+
+## **A dog that runs farther in a bound than its legs reach covers the rest in the air**: while a paw is down its pictures go
+## by with the ground its legs cover, so that no paw slides, and still a bound is the whole of the cycle, in order.
+func _test_a_running_dogs_paws_stay_put_and_it_flies_the_rest(t: TestRunner) -> void:
+	var running := ModelledFigure.Pose.RUNNING
+	var legs: Dictionary[ModelledFigure, float] = {
+		ModelledFigure.loose_dog(): ModelledFigure.LOOSE_DOGS_LEGS,
+		ModelledFigure.charging_dog(): ModelledFigure.CHARGING_DOGS_LEGS,
+	}
+	for dog in legs:
+		t.check(dog.steps_between_ticks(running), "more than one picture of a bound goes by in a tick, so it is drawn between them")
+		for sector: int in [0, 1, 2]:
+			var cycle := dog.ground_a_cycle(running, sector)
+			var reach := legs[dog] * ModelledFigure.ground_seen(sector)
+			var steps := 2000
+			var slid := 0.0
+			var stood := 0
+			var back := 0
+			var share := 0.0
+			for step in range(1, steps):
+				var now := dog.into_a_cycle(running, sector, cycle * step / steps)
+				back += 1 if now <= share else 0
+				var flies := ModelledFigure.DOG_FLIES.any(func(flight: Vector2) -> bool:
+						return now > flight.x and share < flight.y)
+				if not flies:
+					stood += 1
+					slid += absf(cycle / steps - (now - share) * reach)
+				share = now
+			var name := "%s going %s" % [dog.picture(running, sector, 0.0).get_slice("/", 1), GroundShadow.WAYS[sector]]
+			t.check(cycle > reach and stood > steps / 4 and slid < 0.05,
+					"the %s: a bound is %.0f px for the %.0f its legs cover, and a paw that is down stays (%.2f px)"
+					% [name, cycle, reach, slid])
+			t.check(back == 0 and share > 0.99, "the %s: its pictures go by in order, once a bound (%d back, to %.2f)"
+					% [name, back, share])
+
+## **Who turns goes on in the step he is in**: at whatever ground he turns, and whichever way, his picture is the same one of
+## its gait before and after, and he steps on from it by the ground he covers.
+func _test_their_legs_go_on_as_they_turn(t: TestRunner) -> void:
+	for figure: ModelledFigure in [ModelledFigure.dog_walker(), ModelledFigure.loose_dog()]:
+		var gait := ModelledFigure.Pose.WALKING if figure.steps_between_ticks(ModelledFigure.Pose.WALKING) \
+				else ModelledFigure.Pose.RUNNING
+		var legs := ModelledFigure.Legs.new()
+		var jumped := 0
+		var covered := 100.0
+		var sector := 0
+		for turn in 24:
+			var was := legs.ground(covered, sector) / figure.ground_a_cycle(gait, sector)
+			sector = posmod(sector + (3 if turn % 2 == 0 else -1), 8)
+			var now := legs.ground(covered, sector) / figure.ground_a_cycle(gait, sector)
+			jumped += 0 if is_equal_approx(was, now) else 1
+			var before := legs.ground(covered, sector)
+			covered += 7.3
+			jumped += 0 if is_equal_approx(legs.ground(covered, sector) - before, 7.3) else 1
+		t.check(jumped == 0, "his legs go on from where they were as he turns (%d jumps)" % jumped)
 
 func _test_a_still_pose_is_one_picture_whatever_ground_he_covered(t: TestRunner, man: Man) -> void:
 	var steps := {}
