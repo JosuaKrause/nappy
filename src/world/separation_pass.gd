@@ -57,6 +57,9 @@ const _WIDEST_REACH := 64.0
 ## **How far a walker notices a keeper from** (`Tuning.CROWD_YIELD_DISTANCE`): the distance beyond which
 ## a figure is too far to make way for, and, since no body reaches that far, to touch on a step.
 const NOTICE_REACH := Tuning.CROWD_YIELD_DISTANCE
+## How much further than its body a keeper is taken to reach by whoever counts the steps to it, in px: more than a sum of
+## many steps is off by its rounding.
+const _A_HAIR := 0.05
 ## The side of a cell of the walkers' grid: twice the notice reach, so a keeper's notice square
 ## covers at most two cells across.
 const _CELL := 2.0 * NOTICE_REACH
@@ -73,6 +76,9 @@ var _for_cars: Array[Keeper] = []
 ## each cell's list in the order the keepers joined: built by `gather()`, so a walker asks the one
 ## cell it stands in and never every keeper there is.
 var _walker_cells := {}
+## Those of them that changed since the last gathering (`Keeper.has_changed`), in the same cells: empty for nearly
+## every walker, who then need not ask about any (`has_a_changed_one_near()`).
+var _changed_cells := {}
 ## What a walker standing where no keeper can be noticed from is answered.
 var _no_keepers: Array[Keeper] = []
 ## The same rectangle round every keeper a crowd car gives way to (`edge_ahead()`, `room_ahead()`).
@@ -88,6 +94,7 @@ func gather() -> void:
 	_for_walkers.clear()
 	_for_cars.clear()
 	_walker_cells.clear()
+	_changed_cells.clear()
 	var still_here := {}
 	for move in _moves.keeping_their_course():
 		if move.body_radius() <= 0.0:
@@ -100,25 +107,27 @@ func gather() -> void:
 			keeper.look()
 			if keeper.ticks_still <= UNDER_WAY_TICKS or keeper.stood_round:
 				_for_walkers.append(keeper)
-				_file_in_the_grid(keeper)
+				_file_in_the_grid(keeper, _walker_cells)
+				if keeper.has_changed:
+					_file_in_the_grid(keeper, _changed_cells)
 			# A vehicle comes into the world standing, and may stand from its first tick on: no queue drives into it for that.
 			if keeper.ticks_still != NEVER_MOVED or parts.size() > 1:
 				_car_bounds = _grown(_car_bounds, _for_cars.is_empty(), keeper.at)
 				_for_cars.append(keeper)
 	_seen = still_here
 
-## Puts `keeper` on the list of every cell its notice square (`NOTICE_REACH` each way from its centre)
+## Puts `keeper` on the list of every cell of `cells` its notice square (`NOTICE_REACH` each way from its centre)
 ## touches, after the keepers that joined before it.
-func _file_in_the_grid(keeper: Keeper) -> void:
+func _file_in_the_grid(keeper: Keeper, cells: Dictionary) -> void:
 	var low := _cell_of(keeper.at - Vector2(NOTICE_REACH, NOTICE_REACH))
 	var high := _cell_of(keeper.at + Vector2(NOTICE_REACH, NOTICE_REACH))
 	for x in range(low.x, high.x + 1):
 		for y in range(low.y, high.y + 1):
 			var cell := Vector2i(x, y)
-			if not _walker_cells.has(cell):
+			if not cells.has(cell):
 				var made: Array[Keeper] = []
-				_walker_cells[cell] = made
-			var filed: Array[Keeper] = _walker_cells[cell]
+				cells[cell] = made
+			var filed: Array[Keeper] = cells[cell]
 			filed.append(keeper)
 
 static func _cell_of(at: Vector2) -> Vector2i:
@@ -136,6 +145,42 @@ static func _grown(bounds: Rect2, first: bool, at: Vector2) -> Rect2:
 func walker_keepers_near(at: Vector2) -> Array[Keeper]:
 	var near: Array[Keeper] = _walker_cells.get(_cell_of(at), _no_keepers)
 	return near
+
+## **Whether a keeper within a walker's notice of `at` changed since the last gathering**: it is new, stands elsewhere,
+## reaches further or less far, or is one to go round now and was not. Somebody whose way was clear of every keeper has
+## nothing to ask about them until this says so. One set down on other ground counts, though it did not walk there.
+func has_a_changed_one_near(at: Vector2) -> bool:
+	var changed: Array[Keeper] = _changed_cells.get(_cell_of(at), _no_keepers)
+	for keeper in changed:
+		if keeper.at.distance_squared_to(at) <= NOTICE_REACH * NOTICE_REACH:
+			return true
+	return false
+
+## **How many steps of `step` a walker at `at`, `radius` round, takes before one of them touches a keeper**, `most` at the
+## most, and never so many that he comes where a keeper he cannot notice from `at` might stand. 0 for one who touches
+## one already.
+##
+## **Every keeper counts as standing where it is, one under way too**: it may stop there on the next tick, and then it has
+## not changed and nobody is told of it.
+func steps_before_a_touch(at: Vector2, step: Vector2, radius: float, most: int) -> int:
+	var steps := most
+	var pace_squared := step.length_squared()
+	if pace_squared > 0.0:
+		steps = mini(steps, floori((NOTICE_REACH - _WIDEST_REACH - radius) / sqrt(pace_squared)))
+	for keeper in walker_keepers_near(at):
+		var reach := radius + keeper.radius + _A_HAIR
+		var offset := at - keeper.at
+		var room := offset.length_squared() - reach * reach
+		if room < 0.0:
+			return 0
+		# Where along the steps the two circles first meet, if he comes nearer to it at all.
+		var nearing := -offset.dot(step)
+		if nearing <= 0.0:
+			continue
+		var beside := nearing * nearing - pace_squared * room
+		if beside >= 0.0:
+			steps = mini(steps, floori((nearing - sqrt(beside)) / pace_squared))
+	return steps
 
 ## Whether any keeper at all stands on this tick's lists, for a body that gives way: false only where
 ## no figure stands at all (the crowd probes and the rigs without figures; in the game about 44
@@ -300,6 +345,9 @@ class Keeper extends RefCounted:
 	## Whether a walker goes round it while it stands (`MoveProposal.is_walked_round()`): an
 	## object or a vehicle.
 	var stood_round := false
+	## Whether it is new, or anything a walker gives way to it by is another since the last look. A step alone does not say
+	## so: one set down on other ground has none.
+	var has_changed := false
 	## Which of the places its body is made up of it is.
 	var _which: int
 
@@ -313,6 +361,8 @@ class Keeper extends RefCounted:
 
 	## Reads its pose off its move: how far it went since the last look, and whether it stood.
 	func look() -> void:
+		# One not looked at yet has no radius, and a body has.
+		has_changed = move.body_radius() != radius or move.is_walked_round() != stood_round or _place() != at
 		radius = move.body_radius()
 		stood_round = move.is_walked_round()
 		step = _place() - at

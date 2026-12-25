@@ -26,6 +26,8 @@ func run(t: TestRunner) -> void:
 	_test_a_placement_is_not_a_walk(t)
 	_test_a_walker_is_told_of_the_keepers_it_can_notice(t)
 	_test_a_long_vehicle_moves_nobody_it_does_not_touch(t)
+	_test_the_steps_before_a_touch(t)
+	_test_a_walker_is_told_who_changed(t)
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
 
@@ -392,6 +394,92 @@ func _test_a_long_vehicle_moves_nobody_it_does_not_touch(t: TestRunner) -> void:
 	var before := at + Vector2(half.x, 3.0)
 	t.check(_cleared(pass_over, before).distance_to(before) > 4.0, "whoever is at its nose is")
 	map.unlist_move(truck)
+
+## **The steps a walker takes before he touches a figure are the ones the pass's own test finds clear**
+## (`SeparationPass.steps_before_a_touch()` against `touches_one_of()`): as many or one fewer, past a person under way, an
+## object and a vehicle that is several bodies, from all round them, straight at them and by them.
+func _test_the_steps_before_a_touch(t: TestRunner) -> void:
+	const MOST := 24
+	const REACH := 7.0
+	var map := WorldMap.open_ground()
+	var pass_over := map.course_keepers()
+	var at := Vector2(5000.0, 5000.0)
+	var person := _a_figure(map, at + Vector2(54.0, 0.0), false)
+	var object := _a_figure(map, at - Vector2(50.0, 0.0), true)
+	var truck := MoveProposal.new()
+	truck.use_a_long_body(VehicleFootprint.of(&"fire_truck").half_extents(Vector2.RIGHT), Vector2.RIGHT)
+	truck.be_walked_round(true)
+	map.list_move(truck, at + Vector2(0.0, 80.0))
+	pass_over.gather()
+	person.place(at + Vector2(50.0, 0.0))
+	pass_over.gather()
+	var too_many := 0
+	var too_few := 0
+	var met := 0
+	var walker := MoveProposal.new(true)
+	walker.use_body_radius(REACH)
+	for from: Vector2 in [Vector2.ZERO, Vector2(20.0, 10.0), Vector2(-15.0, 25.0)]:
+		for degrees in range(0, 360, 5):
+			var step := Vector2.from_angle(deg_to_rad(degrees)) * 2.1
+			var clear := 0
+			while clear < MOST:
+				walker.propose_to(at + from, at + from + step * float(clear + 1))
+				if pass_over.touches_one_of(pass_over.walker_keepers_near(at + from), walker):
+					break
+				clear += 1
+			var said := pass_over.steps_before_a_touch(at + from, step, REACH, MOST)
+			too_many += int(said > clear)
+			too_few += int(said < clear - 1)
+			met += int(clear < MOST)
+	t.check(met > 40, "the ways asked about meet a figure (%d)" % met)
+	t.check(too_many == 0, "no way is said to be clear for a step that touches one (%d)" % too_many)
+	t.check(too_few == 0, "and none for more than a step less than it is (%d)" % too_few)
+	t.check(pass_over.steps_before_a_touch(at, Vector2.ZERO, REACH, 90) == 90, "one who stands clear of them is touched by none")
+	t.check(pass_over.steps_before_a_touch(object.stands_at() + Vector2(5.0, 0.0), Vector2.ZERO, REACH, 90) == 0,
+			"one who touches one already has no step")
+	var far := at + Vector2(4000.0, 0.0)
+	t.check(pass_over.steps_before_a_touch(far, Vector2.RIGHT * 2.0, REACH, 1000) * 2.0 < SeparationPass.NOTICE_REACH,
+			"with nobody near, no more steps than lead to the end of what he can notice")
+	for move: MoveProposal in [person, object, truck]:
+		map.unlist_move(move)
+
+## **A walker is told of a figure near him that changed, on the one tick it did** (`SeparationPass.has_a_changed_one_near()`):
+## one that is new, walks, is set down elsewhere, reaches further, is one to go round now, or turns where it stands. Not of
+## one that stands as it did, that is out of his notice, or that he may walk through.
+func _test_a_walker_is_told_who_changed(t: TestRunner) -> void:
+	var map := WorldMap.open_ground()
+	var pass_over := map.course_keepers()
+	var at := Vector2(5000.0, 5000.0)
+	var figure := _a_figure(map, at, true)
+	pass_over.gather()
+	t.check(pass_over.has_a_changed_one_near(at + Vector2(100.0, 0.0)), "a new figure is told of")
+	t.check(not pass_over.has_a_changed_one_near(at + Vector2(SeparationPass.NOTICE_REACH + 1.0, 0.0)),
+			"and not to somebody who cannot notice it")
+	pass_over.gather()
+	t.check(not pass_over.has_a_changed_one_near(at), "one that stands as it did is not")
+	var elsewhere := at + Vector2(400.0, 0.0)
+	var changes: Dictionary[String, Callable] = {
+		"walks": func() -> void: figure.place(at + Vector2(PLACEMENT_WALK, 0.0)),
+		"is set down on other ground": func() -> void: figure.place(elsewhere),
+		"reaches further": func() -> void: figure.use_body_radius(figure.body_radius() + 1.0),
+		"is a vehicle now": func() -> void: figure.use_a_long_body(Vector2(60.0, 20.0), Vector2.RIGHT),
+		"turns where it stands": func() -> void: figure.use_a_long_body(Vector2(60.0, 20.0), Vector2.DOWN),
+	}
+	for change: String in changes:
+		changes[change].call()
+		pass_over.gather()
+		var told := pass_over.has_a_changed_one_near(figure.stands_at() + Vector2(0.0, 30.0))
+		pass_over.gather()
+		t.check(told, "one that %s is told of" % change)
+		t.check(not pass_over.has_a_changed_one_near(figure.stands_at()), "and on no later tick")
+	map.unlist_move(figure)
+	var person := _a_figure(map, at, false)
+	pass_over.gather()
+	t.check(not pass_over.has_a_changed_one_near(at), "a new person who stands is nobody to give way to")
+	person.be_walked_round(true)
+	pass_over.gather()
+	t.check(pass_over.has_a_changed_one_near(at), "and is told of once he is one to go round")
+	map.unlist_move(person)
 
 func _cleared(pass_over: SeparationPass, at: Vector2) -> Vector2:
 	var walker := MoveProposal.new(true)
