@@ -25,6 +25,18 @@ const Rig := preload("res://tests/tutorial_walk_rig.gd")
 const Lessons := preload("res://tests/probes/grassy_beaver_lessons.gd")
 const STEP := 0.05
 
+## A walker who does what each thought says (`WalkThoughtsBySeed`'s `OBEY`), and where she stood each step.
+class _Obeying extends WalkThoughtsBySeed.Walk:
+	var _stood: Array[Vector2] = []
+
+	## Overrides WalkThoughtsBySeed.Walk._step_the_acts.
+	func _step_the_acts() -> void:
+		super()
+		_stood.append(_player.global_position)
+
+	func stood_at() -> Array[Vector2]:
+		return _stood
+
 var _struck := 0
 
 func _on_struck(_reason: String) -> void:
@@ -43,6 +55,11 @@ func run(t: TestRunner) -> void:
 
 func _walk(t: TestRunner, seed_value: int) -> void:
 	_struck = 0
+	var obeyed: Array[Vector2] = []
+	if OS.get_environment("CARS_WALK") == "OBEY":
+		var walk := _Obeying.new(t, seed_value, 1, false, WalkThoughtsBySeed.Mode.OBEY)
+		walk.walk()
+		obeyed = walk.stood_at()
 	var run_state := RunCity.started_run(seed_value)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -86,7 +103,7 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	crowd.start_day(1, _rng(seed_value, "crowd"), player.global_position)
 	crowd.use_player(player)
 	crowd.use_focus(StrollerFocus.new(player))
-	var path: Array[Vector2] = Rig._to_the_park(city, route)
+	var path: Array[Vector2] = obeyed if obeyed.size() > 1 else Rig._to_the_park(city, route)
 	var pace := float(OS.get_environment("CARS_PACE")) if OS.get_environment("CARS_PACE") != "" else 1.0
 	var waits := float(OS.get_environment("CARS_WAITS")) if OS.get_environment("CARS_WAITS") != "" else 0.0
 	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
@@ -112,6 +129,10 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	var dog_behind := [-1.0]
 	var stood := {}
 	var popped := [0]
+	var since := [-1.0]
+	var on_her_line := [0]
+	var body := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	var traces := OS.get_environment("CARS_TRACE") != ""
 	var most := [0.0]
 	var tick := func() -> void:
 		var centre := Stroller.view_centre_of(player)
@@ -146,14 +167,19 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 			var id := agent.get_instance_id()
 			now[id] = agent.position
 			var shows := picture.has_point(agent.position)
-			if shows and (not stood.has(id) or (stood[id] as Vector2).distance_to(agent.position) > 40.0):
+			# Any of its body, for what must not be seen, and its middle, for what is to be.
+			var half := body.half_extents(agent.heading())
+			var any_shows := picture.intersects(Rect2(agent.position - half, half * 2.0))
+			if any_shows and (not stood.has(id) or (stood[id] as Vector2).distance_to(agent.position) > 40.0):
 				popped[0] += 1
-			if not shows:
+			if not any_shows:
 				continue
 			if streets[0].tile_rect().has_point(tile):
 				seen_first[id] = true
 			if dog_ahead:
 				seen_dog[id] = true
+			if not shows:
+				continue
 			var off := agent.position - crosswalk
 			var comes := absf(off.dot(in_axis.orthogonal())) < 60.0 and absf(agent.heading().dot(in_axis)) > 0.7 \
 					and off.dot(in_axis) * agent.heading().dot(in_axis) < 0.0
@@ -161,9 +187,22 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				passed[id] = true
 			if comes and (curb[0] < 0.0 or curb[0] == clock[0]):
 				came[id] = true
+				if since[0] < 0.0:
+					since[0] = clock[0]
+				if curb[0] == clock[0] and absf(off.dot(in_axis)) < half.length() * 0.8 + 14.0:
+					on_her_line[0] += 1
 				if curb[0] == clock[0]:
 					there[0] += 1
 					near[0] = minf(near[0], agent.position.distance_to(her))
+		if traces and let_in[0] >= 0.0 and (curb[0] < 0.0 or clock[0] < curb[0] + 4.0) and int(roundf(clock[0] / STEP)) % 4 == 0:
+			var line := "T %.1f%s her along %.0f across %.0f tile %s |" % [clock[0] - let_in[0], "*" if curb[0] >= 0.0 else "",
+					(her - crosswalk).dot(in_axis), (her - crosswalk).dot(in_axis.orthogonal()), tile]
+			for agent in crowd.agents():
+				var off := agent.position - crosswalk
+				if agent.is_car() and absf(off.dot(in_axis.orthogonal())) < 60.0 and absf(off.dot(in_axis)) < 700.0:
+					line += " %d:%.0f%s v%.0f%s" % [agent.get_instance_id() % 1000, off.dot(in_axis), "<" if agent.heading().dot(in_axis) < -0.7 else (">" if agent.heading().dot(in_axis) > 0.7 else "x"),
+							agent.velocity().length(), (" SEEN" if picture.has_point(agent.position) else "") + _why(agent)]
+			print(line)
 		stood.clear()
 		stood.merge(now)
 		if at_van_street[0]:
@@ -177,12 +216,26 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				stood[agent.get_instance_id()] = agent.position
 			player.velocity = velocity
 	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
-	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d there %d near %.0f, passed %d; popped %d struck %d; took %.1f meter %.1f" % [
+	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f on her line %d, passed %d; popped %d struck %d; took %.1f meter %.1f" % [
 			seed_value, (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
-			came.size(), there[0], near[0], passed.size(), popped[0], _struck, clock[0], most[0]])
+			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], on_her_line[0], passed.size(), popped[0], _struck, clock[0], most[0]])
 	crowd.use_player(null)
 	player.free()
 	city.free()
+
+## What holds a car that stands or slows, for the trace.
+static func _why(agent: CrowdAgent) -> String:
+	var rules := agent.lane().strategy()
+	var why := ""
+	if agent.lane().junction_hold() < INF:
+		why += " box %.0f" % agent.lane().junction_hold()
+	if rules.waits_for_people():
+		why += " people"
+	if rules.past_her().holds_before_the_junction() or rules.past_her().pace() < 130.0:
+		why += " her"
+	if agent.lane().gap_ahead() < 200.0:
+		why += " queue"
+	return why
 
 ## The car-free start as `DayDirector` makes it, telling `told` when the cars are let in.
 static func _car_free_start(route: TutorialRoute, map: CityMap, crowd: Crowd, told: Callable) -> CarFreeStart:
@@ -191,8 +244,8 @@ static func _car_free_start(route: TutorialRoute, map: CityMap, crowd: Crowd, to
 		told.call()
 		crowd.let_cars_in()
 	var toward := func() -> void:
-		told.call()
-		crowd.let_cars_in_toward(crossed, route.arrives_at(crossed))
+		if OS.get_environment("CARS_NONE_WAITS") == "":
+			crowd.wait_with_a_car_at(crossed, route.arrives_at(crossed))
 	return CarFreeStart.for_route(route, map.lattice(), crowd.hold_new_cars, let_in, toward)
 
 static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:

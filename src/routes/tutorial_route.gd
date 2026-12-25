@@ -587,12 +587,25 @@ func ground_where_the_cars_come_in() -> Array[Rect2i]:
 	var last := before.tile_rect()
 	var on := _junctions[index] - before.other_end(_junctions[index])
 	if before.horizontal:
-		last.size.x = last.size.x * 2 / 3
+		last.size.x = last.size.x / 2
 	else:
-		last.size.y = last.size.y * 2 / 3
+		last.size.y = last.size.y / 2
 	if on.x + on.y > 0:
 		last.position = before.tile_rect().end - last.size
 	rects.append(last)
+	rects.append_array(_ground_from(index))
+	return rects
+
+## **The ground from which on a car waits before the crosswalk of lesson (4)'s street**, out of her sight, until the cars come
+## in (`CarFreeStart`): the whole street before it with the box she comes onto that by, and everything of the route from there on. So
+## early that whoever of the crowd is on that crosswalk is over it by then. Empty where `ground_where_the_cars_come_in()` is.
+func ground_where_a_car_waits_for_her() -> Array[Rect2i]:
+	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_CARS)
+	return _ground_from(index - 1) if index >= 1 else [] as Array[Rect2i]
+
+## Every lesson street from the one at `index` on, and every junction box from the one she comes onto it by.
+func _ground_from(index: int) -> Array[Rect2i]:
+	var rects: Array[Rect2i] = []
 	for i in range(index, _streets.size()):
 		rects.append(_streets[i].tile_rect())
 	for i in range(index, _junctions.size()):
