@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     parser.add_argument("--every", type=int, default=1, help="of the load's loop only every so many-th picture")
+    parser.add_argument("--first", type=int, default=0, help="the picture of the load's loop to begin with")
     options = parser.parse_args(argv)
     unknown = set(options.only or ()) - {*THINGS, LOAD}
     if unknown:
@@ -91,12 +92,12 @@ def main():
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", name, table[name], flush=True)
     if not options.only or LOAD in options.only:
-        table[LOAD] = the_load(out, options.samples, options.every)
+        table[LOAD] = the_load(out, options.samples, options.first, options.every)
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", LOAD, table[LOAD], flush=True)
 
 
-def the_load(out, samples, every):
+def the_load(out, samples, first, every):
     """What hangs from the crane, `crane_load_00.png` and on, each with its shadow as far as the crane's own, which stands still, does not
     lie there already. It belongs under the crane's picture: the arm is all that is before it. Answers where the middle of the street is."""
     west, low, canvas = LOAD_AT
@@ -104,7 +105,7 @@ def the_load(out, samples, every):
     still = Scene()
     THINGS["crane_across"](still)
     lies, _foot = shadow_picture(still, out / "scratch", LOAD_SHADE_AT)
-    for n in range(0, crane.LOOP, every):
+    for n in range(first, crane.LOOP, every):
         scene = Scene()
         crane.load(scene, n / crane.LOOP)
         small, _fine, at, _north = thing_picture(scene, out / "scratch", samples, LOAD_AT)

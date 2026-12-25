@@ -61,13 +61,17 @@ wind moves it, no storm.
 - **Its shadow moves on the street.** None falls on the house: the street's shadows fall to the lower left, away from the houses above.
 - **The crane is one still picture, and what hangs is a loop of its own, laid under it**: of the crane only the arm is before the tank, and all
   that lies on the sidewalk is clear of it. The loop's shadow leaves out what the crane's own covers already, so none lies on another.
+- **What it takes**: 74 by 185 pixels a picture and 122 by 82 for its shadow, 84 of each, 7.96 megabytes in full color. Painted with 255 colors
+  by number (`colors.py`), as the burst water main is, 1.99; a color then moves by 1.84 of 255 on average, 99 of 100 by at most 11, none by more
+  than 32. The loop's pictures are not in `pictures/`: `render.py` makes them.
+- **From one picture to the next** the tank moves 0.7 pixels at most, across the seam as well.
 
 | Picture | What it shows |
 |---|---|
 | `fence-with-the-plate-street-closed-street-{across,up}.webp`, `truck-crane-with-its-cabs-and-weights-street-across.webp` | Her before it, as large as on the screen |
 | `fence-with-the-plate-street-closed-close-street-{across,up}.webp`, `truck-crane-with-its-cabs-and-weights-close-street-across.webp` | Three times as large |
 
-| `truck-crane-with-its-cabs-and-weights-tank-swings-across-{upper,lower}.webp` | The tank swings, one round of 4.2 seconds, as large as on the screen |
+| `truck-crane-with-its-cabs-and-weights-tank-swings-across-upper.webp` | The tank swings, one round of 4.2 seconds, as large as on the screen. From the lower sidewalk the tank is out of view |
 
 `pictures/` has each at the game's size, its long shadow as a mask, and in `things.json` the middle of the street on both and the ground covered.
 
@@ -84,6 +88,7 @@ cp $here/shots.gd tests/probes/shots.gd   # and away again afterwards
 SHOTS=DIR/shots PICTURES=DIR/pictures godot --path . --resolution 1280x720 --fixed-fps 60 \
     res://tests/tests.tscn -- probes/shots.gd   # with CLIP=1 for the swinging tank
 uv run python $here/sheets.py --shots DIR/shots --out $here
+uv run --script $here/colors.py --pictures DIR/pictures --out DIR/colors   # the loop by number
 ```
 
 `pieces.py`, `street.py` and `works.py` are the files of those names of `curly-walrus-what-shuts-a-whole-street-2026-12-23` (pull request

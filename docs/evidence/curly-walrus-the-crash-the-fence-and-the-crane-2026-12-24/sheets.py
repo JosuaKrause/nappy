@@ -25,7 +25,7 @@ CLOSE = {
     ("works_fence", "up"): ("up", (240, 60, 860, 460)),
     ("crane", "across"): ("across-upper", (700, 0, 1280, 720)),
 }
-CLIPS = {("crane", "across"): {"across-upper": (560, 0, 1280, 720), "across-lower": (560, 0, 1280, 720)}}
+CLIPS = {("crane", "across"): {"across-upper": (560, 0, 1280, 720)}}
 
 
 def font(size):
