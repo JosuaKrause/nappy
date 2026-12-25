@@ -22,7 +22,7 @@ class Way:
 	var row := 0
 	## The stick she holds from there.
 	var stick := Vector2.ZERO
-	## Seconds she stands in the doorway first, and seconds she walks before she runs.
+	## Seconds she stands where the door put her down first, and seconds she walks before she runs.
 	var stands := 0.0
 	var walks := 0.0
 	## Seconds she holds up and left, onto the flight he comes down, before she turns to her line.
@@ -84,7 +84,7 @@ static func held_at(degrees: float) -> Way:
 	return Way.new("a stick %.0f degrees below left" % degrees, FIRST_ROW, stick_at(degrees))
 
 ## One meeting: her real body steps onto the hallway's door, the building's door carries her through its
-## fade (`InteriorScene.process_player()`) and puts her down in the doorway on the stairs, she is held there until its
+## fade (`InteriorScene.process_player()`) and puts her down on the landing of the stairs, she is held there until its
 ## picture is there, her stick pressed already, and from then on
 ## she goes `way` down, up the lobby's landing where she comes onto it, until a door has carried her off
 ## the stairs or she is caught. Answers the outcome ("through" to the lobby, "back" in the hallway,
