@@ -8,7 +8,8 @@ extends RefCounted
 ## junction box she crosses (`WayAcrossRule`), her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
-## that closes ground (`MainRoadOpenRule`); no standing body over the foot of one of the city's fixtures
+## that closes ground (`MainRoadOpenRule`), and so is the road of a street kept open for the fire's engine
+## (`KeptRoadRule`); no standing body over the foot of one of the city's fixtures
 ## (`FixtureGroundRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
 ## take (`SharedGroundRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
@@ -50,11 +51,12 @@ var _refusals := {}
 ## judges share one, `DawnContext`), else this derives its own.
 ## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
-## which seals the main road itself.
+## which seals the main road itself. `fires` is the day's streets kept open for the fire's engine, null for a walk that
+## keeps none.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
 		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null,
-		line_ground: RouteLineGround = null) -> void:
+		line_ground: RouteLineGround = null, fires: FireStreets = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_corridor = corridor
@@ -62,6 +64,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
+	if fires and not fires.is_empty():
+		_rules.append(KeptRoadRule.new(map, fires))
 	_rules.append(FixtureGroundRule.new(map))
 	_rules.append(ParkGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())

@@ -167,7 +167,8 @@ func _test_a_row_that_does_not_announce_has_no_badge(t: TestRunner) -> void:
 
 func _test_the_drawing_shows_every_badge_the_model_lists(t: TestRunner) -> void:
 	var atlas := _PictureAtlas.new()
-	atlas.acquire(&"events")
+	for page: StringName in [&"events", &"vehicle_fire_truck"]:
+		atlas.acquire(page)
 	var source := _Source.new(Shipped.rows(), EventSurroundings.new())
 	var player := Node2D.new()
 	t.add_child(player)
@@ -196,7 +197,8 @@ func _test_the_drawing_shows_every_badge_the_model_lists(t: TestRunner) -> void:
 	edge.free()
 	player.free()
 	source.free()
-	atlas.release(&"events")
+	for page: StringName in [&"events", &"vehicle_fire_truck"]:
+		atlas.release(page)
 
 ## An atlas that notes the pictures a control asks for in each of its draw passes. The control's
 ## `draw` signal comes before its `_draw()` in a pass, so a pass is closed by the next one's signal.

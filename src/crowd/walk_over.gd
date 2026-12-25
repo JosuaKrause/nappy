@@ -30,6 +30,13 @@ func road_runs_up() -> bool:
 func road() -> int:
 	return _road
 
+## His place, and the way he goes over it from there.
+func where_he_is() -> Vector2:
+	return _mover.position
+
+func goes_along() -> Vector2:
+	return Vector2(_direction, 0.0) if _runs_up else Vector2(0.0, _direction)
+
 ## The line he walks on, along the road, in px.
 func line() -> float:
 	return _mover.lane().position_across()

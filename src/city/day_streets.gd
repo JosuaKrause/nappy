@@ -31,17 +31,20 @@ var _sited_region: SpawnSiting.Region = null
 var _sited_from: RegionPlan = null
 ## Today's closed streets. The barriers and wreckage that say so are the city's.
 var _closures: Array[RoadClosure] = []
+## Where a house may burn today and the streets kept open for its engine, picked before the closures.
+var _fires := FireStreets.new()
 ## Today's tutorial route, on a day whose spec walks one and whose park is unused, or null.
 var _tutorial: TutorialRoute = null
 
 # ------------------------------------------------------------------- writes ---
 
 ## Today's streets, as dawn grew them: the tree, the region plan grown from it and the closures
-## placed off both, with today's tutorial route where the day has one. The plan is not edited once
-## handed over (`siting_region()`).
+## placed off both, with today's tutorial route where the day has one and the streets a house may burn on (`fires`, none
+## where it is left out). The plan is not edited once handed over (`siting_region()`).
 func begin_day(tree: RouteTree, plan: RegionPlan,
-		closures: Array[RoadClosure], tutorial: TutorialRoute = null) -> void:
+		closures: Array[RoadClosure], tutorial: TutorialRoute = null, fires: FireStreets = null) -> void:
 	_tutorial = tutorial
+	_fires = fires if fires else FireStreets.new()
 	_tree = tree
 	_region_plan = plan
 	_closures = closures
@@ -68,6 +71,11 @@ func tutorial_route() -> TutorialRoute:
 ## the same contract as `route_tree()`.
 func region_plan() -> RegionPlan:
 	return _region_plan
+
+## Where a house may burn today, and the streets kept open for the engine it calls; empty on a day nothing burns and for
+## a rig that begins its day without them.
+func fire_streets() -> FireStreets:
+	return _fires
 
 ## Today's closed streets; empty until a day closes some.
 func closures() -> Array[RoadClosure]:
