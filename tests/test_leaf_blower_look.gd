@@ -1,58 +1,77 @@
 extends RefCounted
-## The man with the leaf blower as he is drawn (`LeafBlowerLook`): the leaves that lie ahead of him, and
-## the ground they need.
+## The man with the leaf blower as he is drawn (`LeafBlowerLook`): himself with his machine and the air out of it, and nothing beside them.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
+const MAN := "illustrated/sweeper/stand_"
+const AIR := "illustrated/sweeper/air_"
 
 func run(t: TestRunner) -> void:
-	_test_his_leaves_lie_within_the_ground_his_row_says(t)
-	await _test_his_leaves_lie_under_everybody(t)
-	await _test_on_a_corner_they_lie_on_the_sidewalk_ahead(t)
+	await _test_he_and_the_air_out_of_his_tube_are_all_that_is_drawn(t)
+	await _test_the_air_goes_on_where_he_sweeps_back(t)
 	await _test_his_picture_goes_by_the_events_clock_alone(t)
 
-## What the plan builder keeps on one kind of ground is what the pictures of the leaves cover.
-func _test_his_leaves_lie_within_the_ground_his_row_says(t: TestRunner) -> void:
-	var look := Shipped.rows().by_id("leaf_blower").look()
-	t.check(look.has_ground_ahead(), "the row says that something lies ahead of him")
+## *(inbox #2809: "I think just remove the leaves and then it looks good"; inbox #2825: "leaf blower we could add the air(?) coming out
+## of the blower from before".)* Whichever way he faces, at every step of his sweep.
+func _test_he_and_the_air_out_of_his_tube_are_all_that_is_drawn(t: TestRunner) -> void:
 	for way: Vector2 in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
-		var ground := look.ground_ahead(way)
-		t.check(LeafBlowerLook.box().grow(2.0).encloses(ground), "%s: %s is inside what is drawn" % [way, ground])
-		t.check(ground.get_center().dot(way) > 0.0, "and lies ahead of him")
+		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("leaf_blower"), false, null, null, DrawnEvent.AT, way)
+		var others := {}
+		var steps := {}
+		var in_order := true
+		var at_his_place := true
+		for step in LeafBlowerLook.SWEEP:
+			var man := -1
+			var air := -1
+			var shown := DrawnEvent.shown(instance)
+			for n in shown.size():
+				var picture := str(shown[n]["picture"])
+				var at := (shown[n]["rect"] as Rect2).position
+				if picture.begins_with(MAN):
+					man = n
+					at_his_place = at_his_place and at == -LeafBlowerLook.MAN_AT
+				elif picture.begins_with(AIR):
+					air = n
+					steps[picture] = true
+					at_his_place = at_his_place and at == -LeafBlowerLook.AIR_AT
+				else:
+					others[picture] = true
+			in_order = in_order and man >= 0 and air >= 0 and (air < man) == (way == Vector2.UP)
+			await _go_on(t, instance)
+		t.check(others.is_empty(), "%s: he and the air are drawn, and nothing besides (%s)" % [way, others.keys()])
+		t.check(at_his_place, "%s: both on his own place" % way)
+		t.check(in_order, "%s: the air is behind him where he faces up the screen, and before him otherwise" % way)
+		t.check(steps.size() == LeafBlowerLook.SWEEP, "%s: and has a picture for every step of a sweep (%d)" % [way, steps.size()])
+		instance.queue_free()
 
-## His leaves are a node of their own under whoever stands, since nobody's legs are hidden by what has no body.
-func _test_his_leaves_lie_under_everybody(t: TestRunner) -> void:
+## On the way back he is in the pictures of the way there, and the air is not, or it would go back into the tube.
+func _test_the_air_goes_on_where_he_sweeps_back(t: TestRunner) -> void:
 	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("leaf_blower"), false)
-	var heap := instance.get_node_or_null("Heap") as Node2D
-	t.check(heap != null and heap.z_index < DrawLayer.Layer.ENTITIES - DrawLayer.Layer.GROUND, "his leaves lie under whoever stands")
+	var airs_of := {}
+	for step in LeafBlowerLook.SWEEP:
+		var man := ""
+		var air := ""
+		for drawn in DrawnEvent.shown(instance):
+			var picture := str(drawn["picture"])
+			man = picture if picture.begins_with(MAN) else man
+			air = picture if picture.begins_with(AIR) else air
+		airs_of.get_or_add(man, {})[air] = true
+		await _go_on(t, instance)
+	var twice := airs_of.values().filter(func(airs: Dictionary) -> bool: return airs.size() == 2)
+	t.check(airs_of.size() == LeafBlowerLook.SWEEP / 2 + 1 and twice.size() == airs_of.size() - 2,
+			"each of his pictures but the two at the ends of the sweep shows with two of the air (%d of %d)" % [twice.size(), airs_of.size()])
 	instance.queue_free()
 
-## On a corner he stands on the middle of a tile and not of the sidewalk he faces along, so all of the leaves are laid as far
-## aside as that is, and he is not.
-func _test_on_a_corner_they_lie_on_the_sidewalk_ahead(t: TestRunner) -> void:
-	var map := StreetMap.full()
-	var at := map.tile_to_world(Lattices.game().box_origin(Vector2i.ONE * 2))
-	var row := Shipped.rows().by_id("leaf_blower")
-	var instance := await DrawnEvent.stand(t, row, false, null, map, at, Vector2.UP)
-	var aside := BodyStance.of(map, row, at, Vector2.UP).aside_to_the_ground_ahead()
-	t.check(aside.x > 0.0 and is_zero_approx(aside.y), "the middle of the sidewalk is beside him (%s)" % aside)
-	var laid := {}
-	for drawn in DrawnEvent.drawer_of(instance).draws:
-		laid[str(drawn["picture"]).get_file().get_slice("_", 0)] = (drawn["rect"] as Rect2).position
-	t.check(laid.get("heap") == aside - LeafBlowerLook.HEAP_AT, "the heap lies there (%s)" % [laid.get("heap")])
-	t.check(laid.get("air") == aside - LeafBlowerLook.AIR_AT, "and what flies over it (%s)" % [laid.get("air")])
-	t.check(laid.get("stand") == -LeafBlowerLook.MAN_AT, "and he stands on his own place (%s)" % [laid.get("stand")])
-	instance.queue_free()
+## One step of the sweep further, and drawn.
+func _go_on(t: TestRunner, instance: EventInstance) -> void:
+	instance.step(LeafBlowerLook.PICTURE_SECONDS)
+	instance.queue_redraw()
+	await DrawnEvent.frames(t)
 
 ## A picture lasts as long as the event's clock says: frames drawn while it stands, a paused game's, show the same ones.
 func _test_his_picture_goes_by_the_events_clock_alone(t: TestRunner) -> void:
 	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("leaf_blower"), false)
 	var draws := DrawnEvent.drawer_of(instance).draws
-	var shown := func() -> String:
-		var last := ""
-		for drawn in draws:
-			if str(drawn["picture"]).contains("/air_"):
-				last = str(drawn["picture"])
-		return last
+	var shown := func() -> String: return str(draws[-1]["picture"]) if not draws.is_empty() else ""
 	var first: String = shown.call()
 	instance.queue_redraw()
 	await DrawnEvent.frames(t)

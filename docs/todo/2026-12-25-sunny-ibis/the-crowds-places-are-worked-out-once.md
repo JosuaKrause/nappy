@@ -16,5 +16,10 @@
 
 - The table forgets everything when anything of the day moves, which is cheap for a shot; for the day's whole crowd it forgets only the streets that a closure, a seal or a body changes.
 - Whoever needs a place draws from those stretches cut to the bounds asked for (the box, the band at its edge, the view), weighted by their length, so a standing question is never retried. Only what moves is asked at that moment (room behind the next car, a crossing's box), and a refusal there takes the next stretch.
-- What it is worth is measured before it is built, and a day's randomness changes with it, so the observers' log is recorded anew.
-- It comes after the cheap savings the measurement of the crowd's step finds. The plainer alternative is the table for the title's shot alone, which they would count as less than they hoped for.
+- A day's randomness changes with it, so the observers' log is recorded anew.
+- It comes where [the signed plan](plan.md) puts it ("Beside the table of places"): after the plan's step 3 and before its step 4, and never in one pull request with a plan step, whose proof is that nothing moved.
+
+**Found, not asked for** (by the review of pull request #2836, the table's; the player has said nothing of either):
+
+- The table can keep an answer from pockets (ground walled off from the rest, where nobody is put down) that the crowd has not worked out anew. It forgets its answers when the day's record or a body moves, while the pockets are worked out again only at the start of the crowd's step (`CrowdPockets.refresh()` in `Crowd.step()`), so a place asked about between the change and that step is answered from the old pockets and kept. Whoever gives the table to the other four closes this.
+- In `tests/test_wait_at_the_curb.gd`, above `_side_curb()`, a doc comment ("How often a car of the shot is asked for until one lands where the case needs it.") describes a constant that is deleted; it goes with the next change to that file.

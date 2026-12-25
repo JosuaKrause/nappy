@@ -19,4 +19,4 @@ priority: now
 
 **Items.**
 1. [the-crowds-places-are-worked-out-once.md](the-crowds-places-are-worked-out-once.md)
-2. [the-crowd-walks-on-a-plan.md](the-crowd-walks-on-a-plan.md)
+2. [the-crowd-walks-on-a-plan.md](the-crowd-walks-on-a-plan.md), whose signed design is [plan.md](plan.md)

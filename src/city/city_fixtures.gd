@@ -184,15 +184,6 @@ func step_aside(place: Vector2, radius: float) -> Vector2:
 			aside = -toward * far
 	return aside
 
-## The fixtures with a foot whose picture's ground, the foot and what it hides, `ground` meets, in the order they were
-## laid. A street tree has no foot here.
-func standing_in(ground: Rect2) -> Array[Fixture]:
-	var found: Array[Fixture] = []
-	for index in _near.near(ground):
-		if _covers(_footed[index]).intersects(ground):
-			found.append(_footed[index])
-	return found
-
 ## The keys of the streets at least one fixture of `kind` stands on, as a set, a thing in a junction's
 ## box being on none of them (`Fixture.is_on_a_street()`): for the street trees,
 ## what `ClosurePlanner` and `SealPlanner` read to decide whether a fallen tree may happen on a street
