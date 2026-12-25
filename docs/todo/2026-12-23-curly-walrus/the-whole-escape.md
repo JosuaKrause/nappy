@@ -2,7 +2,7 @@
 
 **Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
 
-**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The gunmen of day 13 and the fire are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The fire on the stairs is modelled with the stairwell. The gunmen of day 13 are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
 
 **What the player said of the whole of it, which every part keeps:**
 - 2026-10-18: "the escape doors should be in a way that the graphics is always under her right now the door can be drawn on top of her." (inbox #789 in minty-lemur). Met on main: the doors have a layer of their own under her (`src/interior/interior_scene.gd`). **A modelled door has height and can undo it: no part of a door is drawn over her, in any of the rooms.**
