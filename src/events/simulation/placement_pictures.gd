@@ -1,7 +1,7 @@
 class_name PlacementPictures
 extends DrawnBoxes
 ## **The boxes of the pictures a day's placement asks about**, read off the sizes the pictures have: a standing
-## vehicle's by its ground and height (`EventFootprints.parked_box_of()`), a crash by the run its cars are drawn over,
+## vehicle's by what its picture holds where it stands (`EventVehicleLook.parked_picture_box()`), a crash by the run its cars are drawn over,
 ## a person who is the event's own by the size he is taken to be (`EventFootprints.box_of()`), a roadblock's guards at
 ## their posts, and somebody at a filled sidewalk by what his own pictures show
 ## (the atlas's trimmed rects). Stateless: nothing is drawn and no page is loaded.
@@ -32,7 +32,10 @@ func vehicle_of(plan: EventPlan, map: WorldMap) -> DrawnBoxes.Drawn:
 		var run := EventFootprints.drawn_box_of(row, stance.lies_vertically())
 		var covered := Rect2(stance.center() + run.position, run.size)
 		return DrawnBoxes.Drawn.new(covered, covered.end.y)
-	var box := EventFootprints.parked_box_of(stance)
+	var box := Rect2()
+	for vehicle in row.body().vehicles():
+		var shown := EventVehicleLook.parked_picture_box(stance, VehicleKit.of(vehicle), plan.faces())
+		box = shown if box.size == Vector2.ZERO else box.merge(shown)
 	return DrawnBoxes.Drawn.new(Rect2(stance.center() + box.position, box.size), stance.center().y)
 
 ## Overrides DrawnBoxes.people_of.

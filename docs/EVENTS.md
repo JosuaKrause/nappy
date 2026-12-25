@@ -2084,8 +2084,8 @@ roadblock, a robber or a dog waiting, a protest, a firefight. The vehicles are e
 a burnt-out car and a crashed pair of cars. **Somebody who is only part of a place may be covered up to half**
 (a stall's seller, a restaurant's guests and waiter, the workers at a dig), since the place is what
 costs or warns and is judged by its own ground. Whoever walks is not judged. The boxes are the pictures'
-own sizes (`PlacementPictures`, handed to the model as `DrawnBoxes`): a vehicle's by its ground and
-height, a person's by the size he is taken to be, a filled sidewalk's people by what their pictures
+own sizes (`PlacementPictures`, handed to the model as `DrawnBoxes`): a vehicle's by what its picture
+holds where it stands, a person's by the size he is taken to be, a filled sidewalk's people by what their pictures
 show. Not judged: the guard at a checkpoint's hut and the region wall's doors, and what is put down while
 she walks by the resistance or a fire's engine.
 
