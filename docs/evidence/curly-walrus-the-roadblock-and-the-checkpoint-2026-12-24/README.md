@@ -95,7 +95,9 @@ the clip, as she does in the game (the line `PACE` of `in_the_game.gd`).
 ## What is drawn over the men
 
 `tests/test_roadblock_men.gd` stands each form the game has and counts the opaque pixels of a man that lie under something of the row, the booth or the
-boom sorted in front of him. Before: the row cut a tile apart, and the army's sign 8 px higher.
+boom sorted in front of him. Before: the row cut a tile apart, and the army's sign 8 px higher. The test counts a part level with a man's feet
+as covering him, which asks more than the game's drawing does, where a man added after such a part lies over it. Before is what the game drew, so an
+alley's mouth, where the row ended level with its men's feet, reads 0.
 
 | Force, street | Form | Before | Now |
 |---|---|---|---|
@@ -106,7 +108,7 @@ boom sorted in front of him. Before: the row cut a tile apart, and the army's si
 | Army, street across | open, the lower sidewalk shut | 10 left, 18 right | 1 left, 0 right |
 | Army, street across | a wall, the men on the upper sidewalk | 46 each, their boots under the sign | 0 |
 | Army, street across | a wall, the men on the lower sidewalk | 0 | 0 |
-| Army, street across | an alley's mouth | 91 left, 99 right | 0 |
+| Army, street across | an alley's mouth | 0 | 0 |
 | Army, street up | the men before the row, in every form | 0 | 0 |
 | Army, street up | the men behind it: shut; open; a wall; an alley's mouth | 13; 34 and 35; 40 each; 38 | the same |
 

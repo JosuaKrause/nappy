@@ -31,9 +31,9 @@ him on a street running across, that is 1.53 s into the warning for who walked u
 
 **Nothing of a row is drawn over a man who stands in front of it**, counted in every form of it (`tests/test_roadblock_men.gd`; the table is in the
 evidence's README). Three places had been found by eye, one after the other: the army's sign over the boots of the men on the upper
-sidewalk at a wall between two districts, and a strand of its wire over the men beside two of its rows. The count found the alley's
-mouth as well, with the most of all. So a row that lies down the screen is cut at its men's feet too, and what is behind
-them is drawn behind them; the army's sign stands 8 px lower on the street. Rejected: the wire ended a loop earlier, which clears
+sidewalk at a wall between two districts, and a strand of its wire over the men beside two of its rows. So a row that lies down
+the screen is cut at its men's feet too, and what is behind them is drawn behind them; the army's sign stands 8 px lower on the
+street. Rejected: the wire ended a loop earlier, which clears
 only the places that are known; and a road's piece of its own for the wall, since one sign fits both.
 
 **He leaves at main's new speed**: 175.5 px a second, the policeman with as many steps a second as the guard (`ModelledFigure.JOG_CYCLE`). As with

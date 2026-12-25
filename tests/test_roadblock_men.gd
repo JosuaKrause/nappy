@@ -97,6 +97,9 @@ func _check(t: TestRunner, atlas: AtlasLibrary, what: String, map: WorldMap, bod
 
 ## Where in the world an opaque pixel of `him` lies under an opaque one of `part`: nowhere if `part` is sorted behind him or is
 ## drawn before him on his own canvas.
+##
+## **A part level with his feet counts as covering him**, though the game may draw him over it: canvases at one y are drawn in
+## the order they stand in the tree, and a man added after the part lies on top. The count does not lean on that order.
 static func _hides(atlas: AtlasLibrary, part: Dictionary, him: Dictionary) -> Array[Vector2]:
 	var hidden: Array[Vector2] = []
 	var its := part.canvas as Node2D
