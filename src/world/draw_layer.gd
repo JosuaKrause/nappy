@@ -38,8 +38,7 @@ extends RefCounted
 ##   whatever stands beside or behind it is under its wall and its roof and whatever stands in front
 ##   is over both (docs/CITY.md, "Rendering").
 ## - `OVERHANGS`: what stands over everybody in the street and under every mark: the city edge's
-##   tunnel front with the dark inside it, and the towers, plate and cables of its bridge (`CityEdge`); in the
-##   building the stairs' rails toward the eye and the fire between them (`BuildingRooms`, `FireLook`).
+##   tunnel front with the dark inside it, and the towers, plate and cables of its bridge (`CityEdge`).
 ## - `WARNING`: what must not be hidden while it warns, drawn over the street's other figures and
 ##   over every building: a figure that stands for its warning (the warning roadblock guard,
 ##   `EventInstance`), and her exclamation mark and the baby's cue (`Stroller`) and the thought bubble

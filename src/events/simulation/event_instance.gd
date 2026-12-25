@@ -2152,12 +2152,12 @@ func _exit_tree() -> void:
 	if _look:
 		_look.release_nodes()
 
-## Adds `node` to the world this instance is drawn in, on `layer`, the entities unless the look asks for another
+## Adds `node` to the world this instance is drawn in, on the entity layer
 ## (`WorldContext.add_entity()`), or beside it in its own parent where no world draws it — a rig that
 ## stands it under a bare node.
-func add_beside_it(node: Node2D, layer: int = DrawLayer.Layer.ENTITIES) -> void:
+func add_beside_it(node: Node2D) -> void:
 	if _is_drawn_in_a_world():
-		_drawn_in.add_entity(node, layer)
+		_drawn_in.add_entity(node)
 	else:
 		get_parent().add_child(node)
 

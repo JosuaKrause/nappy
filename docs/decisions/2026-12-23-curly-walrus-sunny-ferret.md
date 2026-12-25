@@ -9,10 +9,12 @@ nothing bound with them. The lobby and the basement keep theirs until their own 
 **Nothing of play moved:** the map's floor, doors, flights and bodies, the fire's tile and cost, the masked man's line and start, the
 flash's rhythm and the red light are untouched.
 
-**What sorts how.** The room, the fire's light on it, the smoke and the haze are under her; the rails toward the eye are over her,
-under every mark; the hanging lamp is over everything. That layer is y-sorted in the building, so that the flames, which the fire's own
-look draws, stand before the upper flight's rail and post and behind the lower one's (inbox #2828 in bouncy-bunny). Doors are in the
-room's picture and so under her always.
+**What sorts how.** The room, the fire's light on it, the smoke and the haze are under her; the hanging lamp is over everything. The
+rails toward the eye and the fire stand on the floor and sort with her by their feet: a rail is over whoever walks its flight, and the
+flames are before the upper flight's rail and post and behind the lower one's (inbox #2828 in bouncy-bunny). **The flames are over
+her as she comes down to them and behind her as she comes up from the lobby**, all of them by one foot, the middle of the fire. Tried
+and rejected: the flames over her always, in which she vanished as she came up; and each flame by its own foot, since the lowest burn
+farther down the steps than she can stand and cover her there too. Doors are in the room's picture and so under her always.
 
 **The fire gives light.** The building's red is laid over everything in it, so what shines wears that color's inverse and shows its own:
 the flames' colors read off the running game are the model's to the number. She is lit the nearer she stands to it. **Tried and
@@ -20,9 +22,12 @@ rejected:** flames brighter and darker with what the fire costs at the moment, i
 they came out dull beside the approved clip. Scaling the one picture would lift the upper rows of flames off their steps. The rim
 round the fire breathes with the cost, as the rim of anything that charges the meter.
 
-**Pages.** The rooms are a page of their own, `escape_rooms`, 13.4 MB, held from an escape's boot that opens in the building and given
-back as she walks out. Main held 0.5 MB for the building's inside, of which 0.1 MB is left. The smoke is 5.5 MB of it; at half its size
-it would be 1.4.
+**The fire lights the left end alone** (inbox #2827 in bouncy-bunny). In the render the glass of a wall lamp takes the fire's light
+however far off it hangs, so the lamps glowed along the whole lower hallway; `install.py` dims each to what the wall beside it gets.
+
+**Pages.** The rooms are a page of their own, `escape_rooms`, 8.8 MB, held from an escape's boot that opens in the building and
+given back as she walks out. The old drawings took 0.5 MB for the building's inside, of which 0.1 MB is left. The smoke's pictures are
+half its size and drawn twice as large, which changes no pixel to be seen and saves 4.1 MB.
 
 **Picks, open to the player's overturn:**
 - **The hallways are lighter than the drawing they replace**: the light over them is (0.70, 0.72, 0.86) for (0.46, 0.48, 0.62), the one
@@ -51,7 +56,7 @@ it would be 1.4.
 **The stairwells:**
 
 - 2026-09-09: "elevator is non-functioning so we need to take the staircase down a few floors (not excessively many)." (the record M102, the finale's brief). Met on main; two hallways above the lobby (the record azure-bison).
-- 2026-09-10: "we need a staircase, a mechanical looking floor for the staircase shaft." (the record svg-completion-and-selective-rejection-retention). Met on main by a floor of metal plate. **Not met by the model**, whose stairwell floor is stone tile: it says what the shaft is made of and names no pixel, so "model them properly" does not replace it. The review item curly-walrus-cozy-lark asks.
+- 2026-09-10: "we need a staircase, a mechanical looking floor for the staircase shaft." (the record svg-completion-and-selective-rejection-retention). Met on main by a floor of metal plate. **Not met by the model**, whose stairwell floor is stone tile: it says what the shaft is made of and names no pixel, so "model them properly" does not replace it. They have approved the stairwell with this stone since (inbox #2813, #2828 and #2829), so it stays: the pick, which the review item curly-walrus-cozy-lark puts to them.
 - 2026-09-10: "one note on the stairs. they should zig zag sideways not back to front." · "the two staircases in the building are just one on the left side and one on the right side" (PLAYTEST-53). Met on main, and stays.
 - 2026-09-10: "the inner stairs need to work as tiles and need to be walkable so they need to be actually 2.5D and be separated in handrail and stair tiles and landings" (PLAYTEST-54). Met on main; the model needs the rail apart from the steps too, since she walks between them.
 - 2026-09-10: "staircase map one staircase one each side. each floor has two doors that can be entered which lead to the same hallway layout as above. bottom doors lead to lobby" (PLAYTEST-55), of their sketch. Replaced in one point by "I'm thinking we could have one stairway map only show one stairway (instead of both in the same map) and have their doors at the opposing ends." (PLAYTEST-55): two rooms with one staircase each. Met on main, and stays, the doors to the lobby at the bottom among it.
@@ -65,8 +70,8 @@ it would be 1.4.
 - 2026-10-18: "the guard in the escape stairwell should start charging when the player is at the end of the second stair" · "make the radius bigger to achieve the result -- don't place him higher up" (inbox #782 in minty-lemur), "player should have to run to the door" (inbox #764 in minty-lemur), and 2026-10-24 "it is the exception to the regular warning anyway" (inbox #803 in curly-moose). Met on main. From where he runs is replaced by "the man chases from the top floor" (inbox #2568 in frosty-elk), met: he comes down from the top floor as she steps through the door to the middle of his stairs (the record azure-bison).
 - 2026-12-24, of the hallways and stairwell as models: "the wall side handrails end before the stairs?" (inbox #2800 in brisk-alpaca). Met in the model (commit c4ae7afc7, pull request #2778): the rail on the wall runs on past the steps to the door's frame, which they approve below. met: in the game (`the-chase-mother.clip.webp`). What they asked in the same words to see with the fire is in this record.
 - 2026-12-25: "Handrails, old and new -- this is good" (inbox #2813 in spotted-otter), of the rail that runs on to the door, beside the one that ended at the last step. An approval; met: in the game (`the-chase-mother.clip.webp`).
-- 2026-12-25: "Out of the stairwell (clip) -- looks good" (inbox #2813 in spotted-otter), of the clip of her leaving the stairs that the fire shuts, on the model. An approval; met: in the game (`the-chase-mother.clip.webp`).
-- 2026-12-25, of the clip of her coming out of the burning stairs into the hallway whose end the fire lights (commit c6c6f1548): "Out of the stairwell (clip -- looks good" (inbox #2829 in bouncy-bunny). An approval; met: in the game (`the-chase-mother.clip.webp`).
+- 2026-12-25: "Out of the stairwell (clip) -- looks good" (inbox #2813 in spotted-otter), of the clip of her leaving the stairs that the fire shuts, on the model. An approval; met: in the game (`she-meets-the-fire.clip.webp`, where she leaves by the door, and `along-the-hallway.clip.webp`, the lit end she comes out at).
+- 2026-12-25, of the clip of her coming out of the burning stairs into the hallway whose end the fire lights (commit c6c6f1548): "Out of the stairwell (clip -- looks good" (inbox #2829 in bouncy-bunny). An approval; met: in the game (`she-meets-the-fire.clip.webp`, where she leaves by the door, and `along-the-hallway.clip.webp`, the lit end she comes out at).
 - 2026-12-25, of the handrails old and new (commit c6c6f1548): "Handrails, old and new -- new looks good" (inbox #2829 in bouncy-bunny). An approval of the rail that runs on to the door's frame; met: in the game (`the-chase-mother.clip.webp`).
 
 **The fire:**

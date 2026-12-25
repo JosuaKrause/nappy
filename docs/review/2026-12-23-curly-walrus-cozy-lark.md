@@ -6,4 +6,4 @@ Play `tools/run.sh --start-escape` once or twice at your own pace, down the left
 
 **Do the rooms read while you play: do you see at once that the fire shuts the stairs, where the doors to the stairs are, and where you can walk on the flights with the rails in front of you? And is she easy to see in the hallways and in the red light?**
 
-**The floor of the stairwell.** You asked for "a mechanical looking floor for the staircase shaft". The old drawing had metal plate; the model has stone tile on its landings. **Should the landings be metal plate again, or is the stone right?**
+**The floor of the stairwell.** You asked for "a mechanical looking floor for the staircase shaft". The old drawing had metal plate; the model has stone tile on its landings, and you have liked the pictures and clips of the stairwell with that stone since. I would keep the stone, which costs nothing; metal plate again means a new render of both stairwells. **Is the stone right?**

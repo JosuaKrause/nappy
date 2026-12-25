@@ -240,8 +240,6 @@ func build() -> void:
 	_walls = _layer_node(DrawLayer.Layer.BUILDINGS, "Walls")
 	_doors = _layer_node(DrawLayer.Layer.DOORS, "Doors")
 	_entities = _layer_node(DrawLayer.Layer.ENTITIES, "Entities", true)
-	# Sorted by their feet too: the fire's flames stand between the rails of two flights (`BuildingRooms`).
-	_layer_node(DrawLayer.Layer.OVERHANGS, "Overhangs", true)
 	_collision = Node2D.new()
 	_collision.name = "Collision"
 	add_child(_collision)
@@ -270,7 +268,8 @@ func build() -> void:
 	_lay_the_rooms()
 	_rebuild_overlays()
 	_rebuild_collision()
-	modulate = _lighting_at(_map.start_position())
+	_lit_for = _map.start_position()
+	modulate = _lighting_at(_lit_for)
 
 ## One blocker per non-walkable cell in a margin around the whole building's footprint, including
 ## every gap between parts — so a gap blocks her exactly the way a wall does, and the only way from
@@ -373,6 +372,9 @@ func _lighting_at(tile: Vector2i) -> Color:
 		return Palette.ESCAPE_FLASH_LIGHT
 	return Palette.ESCAPE_HALLWAY_GLOOM if part.begins_with("hallway") else Palette.ESCAPE_GLOOM
 
+## The tile the building is lit for: hers, as last asked.
+var _lit_for := Vector2i.ZERO
+
 # ------------------------------------------------------------------ the flash ---
 
 ## Every window that is a wall sprite, the lobby's, kept so a flash can light all of them at once with the hallways,
@@ -397,6 +399,7 @@ var _window_flash_left := 0.0
 ## two texture assignments.
 func _flash_windows() -> void:
 	_window_flash_left = FINALE_WINDOW_FLASH_SECONDS
+	modulate = _lighting_at(_lit_for)
 	if _rooms != null:
 		_rooms.flash(true)
 	var texture := _atlas.region(HALLWAY_WINDOW_FLASH)
@@ -505,6 +508,8 @@ func _process(delta: float) -> void:
 	_window_flash_left = maxf(0.0, _window_flash_left - delta)
 	if _window_flash_left > 0.0:
 		return
+	# The light goes with the pictures, on the same drawn frame, or the dark room is seen in the flash's light.
+	modulate = _lighting_at(_lit_for)
 	if _rooms != null:
 		_rooms.flash(false)
 	var texture := _atlas.region(HALLWAY_WINDOW)
@@ -572,7 +577,7 @@ func _add_standing(tile: Vector2i, name: StringName) -> void:
 	add_entity(sprite, DrawLayer.Layer.DOORS)
 
 ## A threshold sits at a floor tile's south boundary. Its origin is intentionally lower than an
-## upright stairwell door's: the opening belongs to the wall beyond the corridor, not the floor.
+## upright door's: the opening belongs to the wall beyond the corridor, not the floor.
 func _add_threshold(tile: Vector2i, name: StringName) -> void:
 	var sprite := Sprite2D.new()
 	var texture := _atlas.region(name)
@@ -660,7 +665,8 @@ func decay_multiplier(world_position: Vector2) -> float:
 ##
 ## Overrides WorldContext.process_player.
 func process_player(player: Node2D, _delta: float) -> void:
-	modulate = _lighting_at(_map.world_to_tile(player.global_position))
+	_lit_for = _map.world_to_tile(player.global_position)
+	modulate = _lighting_at(_lit_for)
 	if _rooms != null:
 		player.self_modulate = _rooms.firelight_on(player.global_position, modulate)
 	_door_release_latch.update(player.global_position)
@@ -783,5 +789,6 @@ func _teleport_to_door(door_id: String) -> void:
 	_door_release_latch.arm(at, _DOOR_RELEASE_RADIUS + door.lower_by)
 	_was_at = at
 	# Under the black, so the part she arrives in is never seen in the light of the one she left.
-	modulate = _lighting_at(door.tile)
+	_lit_for = door.tile
+	modulate = _lighting_at(_lit_for)
 	arrived_through_a_door.emit(at, Vector2.UP, FADE_SECONDS)

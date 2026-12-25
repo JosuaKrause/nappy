@@ -4,11 +4,12 @@ extends RefCounted
 ## toward the eye laid over her, and no tiles: the two hallways and the two stairwells. `InteriorScene` makes it, says which part is which room, and
 ## tells it the light it lays over the building; where she may walk is the map's and nothing here changes it.
 ##
-## **What is under her** is on the buildings layer: the room, the fire's light on it and the smoke. **What is
-## over her** is on the overhangs, under every mark: the rails toward the eye; and the hallway's hanging lamp, over
-## everything as what hangs from a ceiling is (`DrawLayer.Layer.OVERHEAD`). The overhangs are y-sorted here,
-## so the flames, which the fire's own look draws (`FireLook`), stand by their feet before the upper flight's
-## rail and behind the lower one's.
+## **What is under her** is on the buildings layer: the room, the fire's light on it and the smoke. The hallway's
+## hanging lamp is over everything, as what hangs from a ceiling is (`DrawLayer.Layer.OVERHEAD`). **The rails toward
+## the eye stand on the floor and sort by their feet with her**, among the entities: each has its foot below the
+## flight it stands before, so it is over whoever walks there. The flames, which the fire's own look draws
+## (`FireLook`), sort by the fire's foot: before the upper flight's rail, behind the lower one's, over her where she
+## comes down to them and behind her where she comes up from below.
 ##
 ## **The fire keeps its own colors.** The building's light is multiplied over everything in it, and in the
 ## stairwells it is red, so what shines by itself wears the inverse of that light (`own_light()`).
@@ -27,12 +28,15 @@ const _SPARKS_CORNER := Vector2(155.0, 219.0)
 ## Where a hallway's picture begins, from its first tile's corner, and where on it the haze under its ceiling does.
 const _HALLWAY_CORNER := Vector2(-9.0, -82.0)
 const _HAZE_CORNER := Vector2(9.0, 6.0)
-## The rows the two rails stand on, from the stairwell's first tile: the landing the fire burns on lies between.
+## The rows the two rails stand on, from the stairwell's first tile: the end of the upper flight and of the lower one,
+## with the fire's foot between them.
 const _UPPER_RAIL_FOOT := 9.0 * Tuning.TILE_SIZE
 const _LOWER_RAIL_FOOT := 18.0 * Tuning.TILE_SIZE
 
 const _PICTURES_A_SECOND := 10.0
 const _SMOKE_PICTURES := 16
+## How much larger than its pictures the smoke is drawn: its forms are soft, and its page a quarter of what it would be.
+const _SMOKE_SCALE := 2.0
 const _SPARKS_PICTURES := 16
 const _HAZE_PICTURES := 16
 ## The haze drifts: each of its pictures stands as long as three of the fire's.
@@ -80,6 +84,8 @@ func lay_stairwell(corner: Vector2, burning: bool) -> void:
 	_lay("stairwell_burning", at)
 	_light(_lay("stairwell_burning_firelight", at))
 	_smoke = _lay("smoke_0", at + _SMOKE_CORNER)
+	_smoke.scale = Vector2.ONE * _SMOKE_SCALE
+	_smoke.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_stand("stairwell_burning_rail_upper", at + _RAIL_UPPER_CORNER, upper)
 	_light(_stand("stairwell_burning_rail_upper_firelight", at + _RAIL_UPPER_CORNER, upper))
 	_stand("stairwell_burning_rail_lower", at + _RAIL_LOWER_CORNER, lower)
@@ -162,9 +168,9 @@ func _picture(name: String) -> AtlasTexture:
 func _lay(name: String, at: Vector2) -> Sprite2D:
 	return _hang(name, at, Vector2.ZERO, DrawLayer.Layer.BUILDINGS)
 
-## Stands picture `name` over her, its foot on the row `foot`, by which it sorts among what is over her.
+## Stands picture `name` on the row `foot`, by which it sorts with her and with everything else on the floor.
 func _stand(name: String, at: Vector2, foot: float) -> Sprite2D:
-	return _hang(name, Vector2(at.x, foot), Vector2(0.0, at.y - foot), DrawLayer.Layer.OVERHANGS)
+	return _hang(name, Vector2(at.x, foot), Vector2(0.0, at.y - foot), DrawLayer.Layer.ENTITIES)
 
 func _hang(name: String, at: Vector2, offset: Vector2, layer: int) -> Sprite2D:
 	var sprite := Sprite2D.new()

@@ -564,7 +564,7 @@ func source() -> EventExcitement:
 ## Notes the node and frees it with the fake, as no world takes it.
 ##
 ## Overrides EventInstance.add_beside_it.
-func add_beside_it(node: Node2D, _layer: int = DrawLayer.Layer.ENTITIES) -> void:
+func add_beside_it(node: Node2D) -> void:
 	added.append(node)
 
 ## Notes the nodes and frees them with the fake, as no world takes them.

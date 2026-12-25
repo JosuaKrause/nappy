@@ -641,7 +641,7 @@ right on its own: a window in every bay of every floor, the ground floor include
 her street door stands in front of (`Building._bay_under_door()`), so a front as wide
 as her block (five bays) shows five windows on each upper floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
-a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows
+a window, wall lamp and window three times (in the pictures of the hallways, `BuildingRooms`): eight windows
 to the front's five: the inside
 may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
 wall, the windows and the ground floor are the kit's own parts, as any house's, its bricks always brown
@@ -3568,7 +3568,7 @@ Top-down camera with a fake vertical extrusion:
   of the eight directions — the stride is a frame swap, because with the legs drawn into the
   sprite there is nothing left to swing (`docs/GRAPHICS.md`, "The modelled parents and the stroller").
 - Anything whose *size* carries meaning is drawn at that size rather than at the art's own.
-  The stairwell fire's flames scale with what it is currently emitting, and a blocking object is drawn
+  A blocking object is drawn
   by repeating a segment across exactly the width it obstructs — so what is on screen is
   what is in the way. **The catalogue states the same rule from the other end**: an event that
   stands still is *solid at the width it is drawn*. See `docs/EVENTS.md`, "Solid things are solid".

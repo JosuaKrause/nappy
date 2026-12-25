@@ -474,8 +474,7 @@ func _test_every_tile_of_a_stairwell_steers_every_press_along_its_flight(t: Test
 	scene.free()
 
 ## **Every door in the building is drawn under her** *(the player, 2026-10-18: the escape's door
-## graphics should always be under her)*: the stairwell doors, the open and the apartments'
-## thresholds, the emergency exit, the lift door and the entrance. Asked of the canvas the way the
+## graphics should always be under her)*: the open thresholds, the emergency exit, the lift door and the entrance. Asked of the canvas the way the
 ## engine orders it, by her absolute z against each door picture's, and for one in her own z and
 ## y-sorted with her, by its foot against hers, with her standing on every walkable tile within a
 ## tile of each door, at the tile's centre and at its four edges as near as her body lets her.

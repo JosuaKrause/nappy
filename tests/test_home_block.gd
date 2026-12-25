@@ -28,8 +28,8 @@ extends RefCounted
 ## place anything on a roof under three rows, so a home-block building whose roof is that
 ## shallow carries none, and the two seeds' furniture is the same wherever it carries any.
 
-## The rows of wall her building has.
 const BakedRegions := preload("res://tests/baked_regions.gd")
+## The rows of wall her building has.
 const HER_WALL_ROWS := City.HOME_BUILDING_FLOORS * FrontGrid.FLOOR_TILES
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const UI := preload("res://tests/ui_screens.gd")

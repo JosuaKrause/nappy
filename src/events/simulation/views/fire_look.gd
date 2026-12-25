@@ -6,8 +6,10 @@ extends EventLook
 ##
 ## Two fires share one look. **A fire with a body burns on the stairs**: the finale's stairwell
 ## fire (`EventCatalogue.building_fire()`), which is the hazard there. Its flames are the burning building's, set
-## on the steps, over her and between the rails of the two flights (`BuildingRooms`, which has the fire's light, smoke
-## and sparks too). They keep their own colors whatever light the building lays over them, since a fire gives light;
+## on the steps and drawn on the event itself, so they sort by its foot, the middle of the fire: over her where she comes
+## down to them, and behind her where she comes up from the lobby, all of them, so that she is never lost in the ones that
+## burn farther down than she stands. The rails of the two flights sort on either side of it (`BuildingRooms`, which has the
+## fire's light, smoke and sparks too). They keep their own colors whatever light the building lays over them, since a fire gives light;
 ## what it costs at the moment is told by its rim. **A fire with none burns on
 ## the building its row stands before**: the street fire, *"the fire goes on the building. the
 ## challenge is the fire truck not the fire"* (PLAYTEST-144, statement 12) and *"it only makes sense
@@ -37,7 +39,7 @@ var _front_foot := Vector2.ZERO
 
 var _looked_for_a_front := false
 
-## The node the fire on a front or on the stairs is drawn on, from the first drawn frame it is in the tree, or null.
+## The node the fire on a front is drawn on, from the first drawn frame it is in the tree, or null.
 var _at_the_wall: OnTheFront = null
 
 ## **The fire on a front, at the foot of its wall**: it draws through the look that made it
@@ -53,11 +55,8 @@ class OnTheFront extends Node2D:
 		if look != null:
 			look.draw_at_the_wall(self)
 
-## The fire on `canvas`, the node at the wall or on the stairs, as it lies about the row's own feet.
+## The fire on `canvas`, the node at the wall, as it lies about the row's own feet.
 func draw_at_the_wall(canvas: OnTheFront) -> void:
-	if _body.has_a_body():
-		_draw_fire_on_the_stairs(canvas)
-		return
 	_draw_fire_on_a_front(canvas, _fire_on_a_front(), Vector2.UP * _BEFORE_THE_WALL)
 
 ## Overrides EventLook._draw_figure.
@@ -65,8 +64,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	if _look.picture() != EventDef.Look.BURNING_BUILDING or (canvas == event and _at_the_wall != null):
 		return
 	if _body.has_a_body():
-		if canvas != event:
-			_draw_fire_on_the_stairs(canvas)
+		_draw_fire_on_the_stairs(canvas)
 		return
 	var fire := _fire_on_a_front()
 	if fire == null:
@@ -74,37 +72,30 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	else:
 		_draw_fire_on_a_front(canvas, fire, _front_foot)
 
-## Stands the fire's node at the wall, or on the stairs over her, on the first drawn frame the event is in the tree, shows it while the event
+## Stands the fire's node at the wall on the first drawn frame the event is in the tree, shows it while the event
 ## is and draws it again for its next pictures.
 ##
 ## Overrides EventLook.move_nodes.
 func move_nodes(redraw := false) -> void:
 	if _at_the_wall == null:
-		var on_the_stairs := _body.has_a_body()
-		if not event.is_inside_tree() or event.get_parent() == null \
-				or (not on_the_stairs and _fire_on_a_front() == null):
+		if not event.is_inside_tree() or event.get_parent() == null or _fire_on_a_front() == null:
 			return
-		if on_the_stairs:
-			_drawer.hold(BuildingRooms.GROUP)
-		var at := event.global_position
-		if not on_the_stairs:
-			at += _front_foot + Vector2.DOWN * _BEFORE_THE_WALL
+		var at := event.global_position + _front_foot + Vector2.DOWN * _BEFORE_THE_WALL
 		_at_the_wall = OnTheFront.new(self)
 		_at_the_wall.name = "FireOnTheFront"
 		_at_the_wall.position = at
-		event.add_beside_it(_at_the_wall, DrawLayer.Layer.OVERHANGS if on_the_stairs else DrawLayer.Layer.ENTITIES)
+		event.add_beside_it(_at_the_wall)
 		_at_the_wall.global_position = at
 		_at_the_wall.reset_physics_interpolation()
 		event.queue_redraw()
 	_at_the_wall.visible = _shows_anything()
-	if _body.has_a_body():
-		_at_the_wall.self_modulate = BuildingRooms.own_light(event.light_over_it())
 	if redraw:
 		_at_the_wall.queue_redraw()
 
 ## Overrides EventLook.release_nodes.
 func release_nodes() -> void:
-	if _at_the_wall != null and _body.has_a_body():
+	if _holds_the_flames:
+		_holds_the_flames = false
 		_drawer.let_go(BuildingRooms.GROUP)
 	if _at_the_wall != null and is_instance_valid(_at_the_wall):
 		_at_the_wall.queue_free()
@@ -140,10 +131,16 @@ func _draw_fire_on_a_front(canvas: CanvasItem, fire: BuildingFire, foot: Vector2
 static func _moved(rect: Rect2, foot: Vector2) -> Rect2:
 	return Rect2(rect.position + foot, rect.size)
 
-## The flames on the stairs, in the picture of their loop the fire is at.
+## Whether this look holds the page its flames on the stairs are on: from their first drawing until its nodes go.
+var _holds_the_flames := false
+
+## The flames on the stairs, in the picture of their loop the fire is at and in their own colors under the building's light.
 func _draw_fire_on_the_stairs(canvas: CanvasItem) -> void:
+	if not _holds_the_flames:
+		_holds_the_flames = true
+		_drawer.hold(BuildingRooms.GROUP)
 	_drawer.paint(canvas, _ON_THE_STAIRS % posmod(BuildingFire.step_at(event.age()), _ON_THE_STAIRS_PICTURES),
-			_ON_THE_STAIRS_BOX)
+			_ON_THE_STAIRS_BOX, BuildingRooms.own_light(event.light_over_it()))
 
 ## Flames scaled by what the event is currently emitting, so a fire visibly roars: five flames 11px apart.
 func _draw_fire_where_it_stands(canvas: CanvasItem) -> void:

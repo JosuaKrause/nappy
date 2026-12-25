@@ -84,7 +84,7 @@ The player: "think about purposes of different parts when modeling". Each part o
 
 ## For the install
 
-The pictures the game would hold are in `held/`: the light is in them, and the color the game lays over the whole building
+The pictures the game holds are in `art/illustrated/escape-rooms/`, under the names `install.py` gives them: the light is in them, and the color the game lays over the whole building
 (`Palette.ESCAPE_*`, the scene's `modulate`) is not. Whole rooms, no tiles. An offset is from the first pixel of the part's own origin tile to the
 picture's upper left corner.
 
@@ -96,11 +96,11 @@ picture's upper left corner.
 | `stairwell-power-out` | 274 x 636 | 23, -48 | under her |
 | `stairwell-rails-power-out` | the stairwell's canvas | 23, -48 | over her |
 | `stairwell-burning-power-out`, `-firelight` | 274 x 636 | 23, -48 | the left stairwell's room, under her |
-| `stairwell-burning-rails-upper-power-out`, `-firelight` | 223 x 221 | in `held/places.json` | the upper flight's rail: over her, under the flames |
-| `stairwell-burning-rails-lower-power-out`, `-firelight` | 190 x 232 | in `held/places.json` | the lower flight's rail: over the flames |
+| `stairwell-burning-rails-upper-power-out`, `-firelight` | 223 x 221 | 9, 132 on the stairwell's canvas | the upper flight's rail: under the flames |
+| `stairwell-burning-rails-lower-power-out`, `-firelight` | 190 x 232 | 42, 388 on it | the lower flight's rail: over the flames |
 | `hallway-burning-power-out`, `-flash`, `-firelight` | 498 x 176 | -9, -82 | the lower hallway, whose west end is the burning stairs' |
 
-The loops of the fire and the burning stairwell's two rails lie on the stairwell's canvas, their corners in `held/places.json`,
+The loops of the fire and the burning stairwell's two rails lie on the stairwell's canvas, at (160, 294) for the fire, (7, 10) for the smoke and (155, 219) for the sparks,
 counted from its first pixel. Memory is 4 bytes a pixel of the whole picture:
 
 | Loop | Pictures, ten a second | Size | Memory |
@@ -138,12 +138,13 @@ BLENDER="blender --background --factory-startup --threads 4 --python-exit-code 1
 $BLENDER $HERE/render.py -- --out ROOMS --samples 24 --card
 for scene in big small smoke; do $BLENDER $FIRST/simulate.py -- --scene $scene --out SEEN; done
 uv run --with numpy --with pillow python $HERE/burning.py --seen SEEN --rooms ROOMS --out FIRE
+uv run --with numpy --with pillow python $HERE/install.py --rooms ROOMS --fire FIRE --out GAME
 uv run --with numpy --with pillow python $HERE/lay.py --rooms ROOMS --fire FIRE --out PICTURES --before BEFORE
 ```
 
-`install.py` puts the pictures of `held/` into the game's folder, `art/illustrated/escape-rooms/`, and makes the haze under the lower
-hallway's ceiling. `held/` has the pictures of the tables above, from `ROOMS/held` and `FIRE`, the burning stairwell's room, with the soot in it, and its
-rails from `FIRE/held`.
+`install.py` makes the game's pictures from `ROOMS/held` and `FIRE`: the smoke at half its size, the haze under the lower hallway's
+ceiling, and that hallway's firelight with the lamps' glass dimmed as the wall beside each is. The render lights the glass however far
+off the fire is, which `she-leaves-the-fire.webp` still shows. `tools/render-models.sh escape-rooms` runs all of these steps.
 
 `--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory and takes 5 to 15 minutes. `BEFORE` is what
 `render.py` wrote at 838165ac10ed91ad2a3a80105fa3f7ffa40391de; without it the pictures side by side are left out. The models it
