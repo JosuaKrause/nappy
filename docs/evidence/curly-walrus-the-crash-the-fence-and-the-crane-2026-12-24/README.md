@@ -1,7 +1,7 @@
 # The works fence and the crane, modelled
 
 For the queue entry curly-walrus, step 4. The player: "in the end nothing in the game should be flat -- everything should have a blender
-model for it" (inbox #2736 in amber-marten). Nothing in the game changes here.
+model for it" (inbox #2736 in amber-marten). The pictures laid into the game by `shots.gd` are followed by those of the crane as the game itself stands it.
 
 **Claim.** Each thing stands on the streets as wide as the game has them, at 25 pixels a meter, and shuts what the game's own shuts.
 **Limits.** The streets, the houses, she and the light are the running game's; the new pictures are laid into it by `shots.gd` and nothing
@@ -75,6 +75,14 @@ half as far at the same pace, so half as fast, and has no line.
 | `fence-with-the-plate-street-closed-close-street-{across,up}.webp`, `truck-crane-whose-tank-swings-lightly-close-street-across.webp` | Three times as large |
 
 | `truck-crane-whose-tank-swings-lightly-moving-across-upper.webp` | The tank swings, one round of 4.2 seconds, as large as on the screen. From the lower sidewalk the tank is out of view |
+
+**In the running game** (`tests/probes/curly_walrus_the_crane_in_the_game.gd`, seed 4242, day 1, the crowd and the day's other events taken off):
+she walks up against the barriers until she is stopped, 34 pixels from their middle at each end and on either sidewalk.
+
+| Picture | What it shows |
+|---|---|
+| `truck-crane-in-the-running-game-right-upper.webp`, `truck-crane-in-the-running-game-left-lower.webp` | She is pressed against the barriers. Compare: no part of the barriers behind her lies over her or the stroller |
+| `truck-crane-in-the-running-game-its-tank-swings.webp` | Ten seconds at the game's own pace: the tank swings behind the arm |
 
 **Room in the city** (`tests/probes/curly_walrus_streets_for_the_crane.gd`, 30 cities, days 1 to 4): of 2,133 streets whose houses today's crane may
 stand before, 1,600 have no alley or archway between their barriers, no tree and no lamp or hydrant where the crane and its things lie; 450 have an
