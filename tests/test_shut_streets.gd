@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_a_seal_on_each_sidewalk_shuts_it(t)
 	_test_a_hard_seal_shuts_it_by_its_bodies_or_its_noise(t)
 	_test_a_closed_street_is_shut(t)
+	_test_barriers_shut_a_street_that_an_alley_opens_on(t)
 	_test_a_doors_street_is_open(t)
 	_test_only_a_street_is_shut(t)
 
@@ -98,6 +99,25 @@ func _test_a_closed_street_is_shut(t: TestRunner) -> void:
 	map.close_streets([FakeClosure.new(map.rect_tiles(_street()))] as Array[RoadClosure])
 	t.check(_is_shut_everywhere(map, true), "a closed street is shut")
 	t.check(_is_shut_everywhere(map, false, false), "and the street round the corner is open")
+
+## **The barriers of a closed street shut it at both its ends, with its middle open**: an alley lets her in between them, where the
+## ground stays open (`CityMap.close_streets()`), and neither sidewalk goes on from one end to the other. On both kinds of street, and
+## a tile of the barriers, which she is pressed against from the junction, shuts it.
+func _test_barriers_shut_a_street_that_an_alley_opens_on(t: TestRunner) -> void:
+	for horizontal: bool in [true, false]:
+		var map := StreetMap.full()
+		map.lay_home(Rect2i(Lattices.game().box_rect(Vector2i(5, 5)).position, Vector2i.ONE))
+		var street := _street(horizontal)
+		var block := Lattices.game().block_rect(JUNCTION)
+		var middle := street.position + street.size / 2
+		map.fill_rect(Rect2i(middle.x, block.position.y, 1, block.size.y) if horizontal
+				else Rect2i(block.position.x, middle.y, block.size.x, 1), GameEnums.TileType.ALLEY)
+		var closure := RoadClosure.new(RoadClosure.Kind.ROADWORKS, map.street_network().segment_containing(middle))
+		map.close_streets([closure] as Array[RoadClosure])
+		var where := "across the screen" if horizontal else "up the screen"
+		t.check(not map.is_closed(middle) and map.is_closed(street.position) and map.is_closed(street.end - Vector2i.ONE),
+				"its middle is open ground and its two ends are not (%s)" % where)
+		t.check(_is_shut_everywhere(map, true, horizontal), "and the street is shut (%s)" % where)
 
 ## **A street held for a door has nothing on its sidewalks that stops her**: its huts let her through, so the map
 ## records no body of theirs, and the hold alone shuts nothing.

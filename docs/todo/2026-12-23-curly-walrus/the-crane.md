@@ -9,7 +9,7 @@
 **Planned in** the kit of the entry sandy-penguin, and built there.
 
 **For putting it into the game.** Read off the pictures, in pixels along the street, where a body across the street is 48 today; the README of the evidence folder has the rest.
-- **Crane:** 241 along the street, wall to wall, between the barriers.
+- **Crane:** 241 along the street, wall to wall, between the barriers. It is a row of `StreetFilling`, the table of what fills a whole street, drawn by `StreetFillingSprite` as the barriers are.
 
 **The modelled crane replaces a pick.** The crane in the game is tall enough to show from the next street north (the record `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`, proposed and not asked for), and the review item `docs/review/2026-10-03-cozy-raven-curly-osprey.md` asks the player whether that tower tells them from there that the street beyond is shut. The modelled one is lower and is not seen from there (the builder's pick, open to the player's overturn; they have not answered the question about it). The pull request that puts it in takes that question out of the review item, whose other questions stay, and its record names the pick it replaces.
 
