@@ -16,10 +16,10 @@
   },
   "playback": {
     "settled_camera": true,
-    "walk": "3.31s",
-    "duration": 3.31,
-    "capture_at": 1.99,
+    "walk": "2.45s",
+    "duration": 2.45,
+    "capture_at": 1.47,
     "title": "Nappy",
-    "observations": [{"tick":40,"subject":"player","condition":"visible"},{"tick":60,"subject":"player","condition":"moving"}]
+    "observations": [{"tick":30,"subject":"player","condition":"visible"},{"tick":44,"subject":"player","condition":"moving"}]
   }
 }

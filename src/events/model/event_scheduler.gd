@@ -91,42 +91,24 @@ const WALL_DEEP_WEIGHT := 4
 ## from 69.6 placements to 27.8 of 113. The ground off the paths is what was asked to be closed;
 ## nobody asked for the paths to be cleared.
 ##
-## The line is set by two rows instead, and by the right two. **`dog_walker` costs 42.7 and has to
-## stay friction**: the dog-walker decision arriving twice on day one is the route decision this
-## game is made of, and a dog walker that is never on her route is that decision deleted. **And
-## `leaf_blower` at 52.9 has to stay a wall**, because without it the non-lethal half of the range
-## is act III and later rows only, and *"very costly to deadly"* stops being a range anybody meets
-## — `tests/test_events_placement.gd` samples five days and counts both kinds. The line goes
-## between them, same as it always has — what moved is where the two rows themselves sit.
+## The line is set by two rows instead, and by the right two: **`dog_walker` has to stay friction**, since the
+## dog walker arriving twice on day one is the route decision this game is made of, and one that is never on
+## her route is that decision deleted; **and `leaf_blower` has to stay a wall**, because without it the
+## non-lethal half of the range is act III and later rows only, and *"very costly to deadly"* stops being a
+## range anybody meets (`tests/test_events_placement.gd` samples five days and counts both kinds). The line goes
+## between them, with `protest`, friction at its start, just under it; `docs/COSTS.md` prices all three.
 ##
-## **It is in points of the meter, so it moves when the meter's own arithmetic does, and it moved
-## again for a different reason than the walking decay this time.** *(2026-09-20: "restore fully
-## now, raising leaf_blower by what the decay took from it and moving the line to sit between the
-## two again".)* `homeless_yeller` and `dog_walker` both lost the net gain a real pass past them
-## used to land once M117 raised the walking decay from 3.5 to 6.0/s, and restoring either of them
-## fully pushes its own `walk_through_cost()` past where the line used to sit — the intensity a
-## full restoration needs costs more than a dog walker used to, on its own numbers, before this
-## row is even touched. Raising the two rows without moving the line would have made one of them a
-## wall; raising the line without also raising `leaf_blower` would have let the non-lethal half of
-## the range go empty again. Both moved together, `leaf_blower`'s own core answering the same
-## walking-decay loss the other two rows answer, at `Tuning.EXCITEMENT_DECAY_WALKING`'s current
-## rate — this reading is not itself a re-derivation for the decay's own sake, only for the two
-## rows either side of it.
-##
-## **Raising the walking decay still lowers every row's cost unevenly**, the netting-off-over-time
-## effect this line's own history already carries: that is why `protest` (269px of 15/s) fell from
-## 42.3 to 27.6 and crossed under `dog_walker`'s **old** number (105px of 26/s), which no threshold
-## can undo — a protest now genuinely costs less to walk through than a dog walker's old field did,
-## so it is on the routes with the rest of the ordinary expensive city regardless of where this
-## line sits.
+## **It is in points of the meter, so it moves when the meter's own arithmetic does**: with the walking decay,
+## which lowers every row's cost unevenly (a wide quiet field loses most), and with her walking speed, which
+## lowers every row's alike, a pass being the shorter the faster she walks. Walking faster is no reason for a
+## row to change sides, so the line comes down with it and the day is planned as before.
 ##
 ## What that leaves on the corridor is `cafe_tables`, `market_stall`, `homeless_yeller`,
 ## `delivery_van`, `protest` and the dog walker, and what it puts off it is `leaf_blower`,
 ## `burning_building`, `pigeon_flock`, `loose_dog`, `military_convoy`, `night_raid`, `fire_truck`
-## and every lethal row — the same two lists as before this line moved, checked catalogue-wide
-## rather than assumed: nothing else crosses it either way. Re-measure with
-## `tests/probes/m117_decay.gd` if the cost table moves; do not re-derive it.
-const WALL_WORTH_OF_COST := Tuning.METER_MAX * 0.48
+## and every lethal row. Re-measure with `tests/probes/m117_decay.gd` if the cost table moves; do not
+## re-derive it.
+const WALL_WORTH_OF_COST := Tuning.METER_MAX * 0.36
 
 ## **Plans what stands on the walk the dawn's context describes** (`DawnContext`): which rows, how
 ## they are drawn, and which placement rules apply are all the spec's (`DaySpec`, "how its events
@@ -315,12 +297,16 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 static func clearance_around_her(def: EventDef) -> float:
 	var reach := 0.0
 	if def.obstructs_within() > 0.0:
-		reach = def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS
+		reach = _body_reach_round_a_point(def) + Tuning.PLAYER_BODY_RADIUS
 	if def.ends_the_day():
 		reach = maxf(reach, def.heard_within())
 	if reach <= 0.0:
 		return 0.0
 	return reach + maxf(Tuning.TILE_SIZE * 0.5, def.stands_off_its_tile_by())
+
+## The furthest a body of `def` reaches from its middle: to a corner of its rectangle for a parked vehicle.
+static func _body_reach_round_a_point(def: EventDef) -> float:
+	return def.solid_reach() if def.body().stands_on_its_ground() else def.obstructs_within()
 
 ## What the day is placing a row **for**, which is the only thing that makes *wall* and *friction*
 ## mean anything. See `docs/CITY.md`, "The words for it".
@@ -448,6 +434,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 	around.append_array(standing)
 	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null, null,
 			keeps_the_main_road_open)
+	rules.turn_to_its_ground(candidate, around)
 	if rules.room(candidate, role_for(def, day), tile, already, around) == -INF:
 		why.append("the day's rules refuse %s on tile %s" % [def.id(), tile])
 		return null
@@ -505,29 +492,31 @@ static func _takes_a_whole_sidewalk(def: EventDef) -> bool:
 
 # ---------------------------------------------------------------- park rules ---
 
-## Today's closures plus the ground every blocker blocks the way with (`discs_of()`: its obstruction circle, or a
-## body that spans the road as its own shape), each where its body stands
+## Today's closures plus the ground every blocker blocks the way with (`ground_of()`: its obstruction circle, a parked
+## vehicle's rectangle, or a body that spans the road as its own shape), each where its body stands
 ## (`EventPlan.body_at()`: a roadblock's band on the kerb beside its lane), as the `blocked` set
 ## `ReachabilityGrid.flood()` takes. Public because the probes that measure what a day closes paint
 ## the same set, and a second copy of this loop would be a second answer to the same question.
 static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 	var blocked := map.closed_tile_set().duplicate()
 	for plan in blockers:
-		for disc in discs_of(map, plan, plan.body_at(), plan.blocking_radius()):
-			block_a_disc(map, blocked, Vector2(disc.x, disc.y), disc.z)
+		for tile in ground_of(map, plan, plan.body_at(), plan.blocking_radius()).tiles_within(map.grid()):
+			blocked[tile] = true
 	return blocked
 
-## **The ground `plan` blocks the way with, as discs** `Vector3(x, y, radius)`, as the day's rules read a body: the one
-## disc of `radius` round `at`, where the reader reads the plan, for every body but one that takes its length from the
-## road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
+## **The ground `plan` blocks the way with**, as the day's rules read a body: the plan's own answer for a parked vehicle
+## and a burnt-out car (`EventPlan.shut_ground()`), and the one disc of `radius` round `at`, where the reader reads the plan, for every other
+## body but one that takes its length from the road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
 ## (`BodyStance.pieces()`), moved by as much as `at` lies off where its body stands and covered by discs as
 ## `WalkGround.Solid.discs()` lays them, with the disc of `radius` added where `radius` reaches past the body (a catch
 ## that shuts more ground). A disc of its reach would stand half its road along the street where the body is only as
 ## deep as its rounding: on a road of 128 px, 64 px where it is 32 for the barrier and 12 for the boom. On a road
 ## of 64 px the barrier is the one disc it always was.
-static func discs_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> Array[Vector3]:
+static func ground_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> ShutGround:
+	if plan.shuts_a_rectangle():
+		return plan.shut_ground().moved(at - plan.body_at())
 	if not plan.row().body().spans_the_road():
-		return [Vector3(at.x, at.y, radius)]
+		return ShutGround.disc(at, radius)
 	var found: Array[Vector3] = []
 	if radius > plan.obstructs_within():
 		found.append(Vector3(at.x, at.y, radius))
@@ -535,17 +524,4 @@ static func discs_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float)
 	for piece in stance.pieces():
 		var solid := WalkGround.Solid.new(piece.center() - stance.center() + at, piece.ground_shape(), piece.axis())
 		found.append_array(solid.discs())
-	return found
-
-## Paints one disc of ground into a `blocked` set — a body's obstruction, or a field treated as
-## ground she will not walk through.
-static func block_a_disc(map: CityMap, blocked: Dictionary, at: Vector2, radius: float) -> void:
-	if radius <= 0.0:
-		return
-	var reach := map.grid().most_tiles_in(radius)
-	var centre := map.world_to_tile(at)
-	for dy in range(-reach, reach + 1):
-		for dx in range(-reach, reach + 1):
-			var tile := centre + Vector2i(dx, dy)
-			if map.tile_to_world(tile).distance_to(at) <= radius:
-				blocked[tile] = true
+	return ShutGround.discs(found)

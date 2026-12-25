@@ -15,6 +15,11 @@ extends HintWatcher
 ##   count: no position on the way from the door to the park may ask, speckled-elk #1811). The arrow
 ##   is `TutorialRoute.way_on()`.
 ##
+## **The words say which of two ways she is on** (`about()`), read as the bubble goes up and held while it
+## stands. Where the street is shut (`ShutStreets.is_shut()`: asked off the route only) she is told it
+## does not look right (`SHUT_WAY`); everywhere else the way she is on goes on somewhere, the route walked
+## backwards included, and she only says it is not the way she planned (inbox #2494 in mossy-lark).
+##
 ## **Beside the park nothing asks and a bubble that is up comes down**
 ## (`TutorialRoute.is_beside_its_park()`): the park is in sight and a step off, so nothing she does
 ## there is the wrong way. Nor does it ask on a tick she already walks the arrow's way
@@ -38,6 +43,8 @@ extends HintWatcher
 ## steps behind is the measure of backwards. The crosswalk's bubble stays down while she is off the route
 ## before the park (`UseZebraWatcher`), so it neither flashes during the wait nor follows the bubble.
 
+## The case (`about()`) of a bubble that went up on a street that is shut.
+const SHUT_WAY := &"shut_way"
 ## Seconds she is off the route before the bubble goes up.
 const OFF_ROUTE_SECONDS := 0.6
 ## How many steps behind her furthest point along the route she is walking it backwards: six, two
@@ -52,6 +59,7 @@ const WALKED_BACK_PIXELS := 8.0
 
 var _map: CityMap
 var _way: WayToRoute
+var _streets: ShutStreets
 var _route: TutorialRoute = null
 var _off_for := 0.0
 var _armed := true
@@ -68,14 +76,18 @@ var _furthest := 0
 var _lowest := 0
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
+## Her tile as of the last tick, and the case of the bubble as it went up.
+var _tile := Vector2i.ZERO
+var _about := &""
 ## Her position in pixels, and its coordinate along the shown arrow furthest against it since the
 ## bubble went up.
 var _where := Vector2.ZERO
 var _furthest_against := 0.0
 
-func _init(map: CityMap, way: WayToRoute) -> void:
+func _init(map: CityMap, way: WayToRoute, streets: ShutStreets) -> void:
 	_map = map
 	_way = way
+	_streets = streets
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -88,6 +100,10 @@ func pre_empts() -> bool:
 ## Overrides HintWatcher.every_time.
 func every_time() -> bool:
 	return true
+
+## Overrides HintWatcher.get_ready.
+func get_ready() -> void:
+	_way.get_ready()
 
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(route: TutorialRoute) -> void:
@@ -104,6 +120,13 @@ func begin_walk(route: TutorialRoute) -> void:
 	_lowest = 0
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
+	_about = &""
+
+## `SHUT_WAY` for a bubble that went up on a shut street, empty for any other.
+##
+## Overrides HintWatcher.about.
+func about() -> StringName:
+	return _about
 
 ## The way back as of the last tick this watcher was asked: along the route off it or behind on it, none
 ## where there is none (she stands on the route again, which does not take an arrow she has followed off
@@ -141,6 +164,7 @@ func asks(frame: HintFrame) -> bool:
 	if _shown_direction != Vector2i.ZERO:
 		_furthest_against = minf(_furthest_against, _along_of(_where))
 	var tile := _map.world_to_tile(_where)
+	_tile = tile
 	var walk_back := _way.steps_from(tile)
 	_direction = Vector2i.ZERO
 	if _route.has_in_its_park(tile):
@@ -173,6 +197,7 @@ func shown() -> void:
 	_lowest = _position
 	_shown_direction = _direction
 	_furthest_against = _along_of(_where)
+	_about = SHUT_WAY if not _on_the_route and _streets.is_shut(_tile) else &""
 
 ## Keeps her furthest point while armed, her lowest while not, and arms her again by one step the
 ## right way on the route.

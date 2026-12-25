@@ -12,6 +12,10 @@ const ANGLES: Array[float] = [0.0, 30.0, -30.0, 45.0, -45.0]
 ## How far before the junction the car begins.
 const FROM := 150.0
 const BOX := Vector2i(2, 2)
+## How far behind the curb's edge she stands, in px: a little further than she gets while a car notices her
+## (`WayPastHer.NOTICES_WITHIN`), since nearer than that an event's car stands for as long as she does, and is met driving
+## by nobody.
+const BEHIND_THE_EDGE := 2.7
 
 func run(t: TestRunner) -> void:
 	for id in ROWS:
@@ -70,7 +74,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 	var way := 1.0 if turning == 0.0 else turning
 	var paint := crossing.end_px(2) - crossing.sidewalk_px() if way > 0.0 else crossing.start_px(2)
 	var road := street.start_px(2) + street.sidewalk_px()
-	var across := road - 2.0 if curb < 0.0 else road + street.road_px() + 2.0
+	var across := road - BEHIND_THE_EDGE if curb < 0.0 else road + street.road_px() + BEHIND_THE_EDGE
 	var at := CarTurn.world(over_up, paint + crossing.sidewalk_px() * fposmod(case * 0.382, 1.0), across)
 	var over := CarTurn.world(over_up, 0.0, -curb)
 	var steps := over.rotated(deg_to_rad(turned))
@@ -85,7 +89,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 			EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
 	t.add_child(car)
 	car.set_process(false)
-	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(row.ground_shape()))
+	var touch := VehicleTouch.new(row.vehicle_ground())
 	# From its nose at the junction's edge to it well past her, by how far this row drives.
 	var after := -1
 	var steps_at := lerpf(70.0, 330.0, fposmod(case * 0.618, 1.0))

@@ -116,7 +116,7 @@ func _init(kind: ParkPeople.Pose, roll: int, play: StringName = PLAYS[0]) -> voi
 	_breath_chance.seed = hash([roll, "breath"])
 	_look_chance.seed = hash([roll, "look"])
 	_pose_chance.seed = hash([roll, "pose"])
-	if kind != ParkPeople.Pose.CHILD:
+	if kind in [ParkPeople.Pose.SITTING, ParkPeople.Pose.STANDING]:
 		_breath = _between(_breath_chance, BREATH)
 		_breath_changes = _breath_chance.randf_range(0.0, _breath * (1.0 - BREATH_IN_SHARE))
 	_look_changes = _look_chance.randf_range(0.0, BETWEEN_BLINKS.y)
@@ -130,6 +130,9 @@ func _init(kind: ParkPeople.Pose, roll: int, play: StringName = PLAYS[0]) -> voi
 		ParkPeople.Pose.STANDING:
 			_settled = ON_A_LEG[_pose_chance.randi_range(0, 1)]
 			_pose_changes = _pose_chance.randf_range(0.0, ON_ONE_LEG.y)
+		ParkPeople.Pose.CHILD_ON_FOOT:
+			_settled = ON_BOTH
+			_pose_changes = INF
 		_:
 			_settled = RESTS_IN[play]
 			_pose_changes = _pose_chance.randf_range(0.0, CHILD_RESTS.y)

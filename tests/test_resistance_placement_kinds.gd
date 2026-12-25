@@ -77,8 +77,9 @@ func _test_the_task_van_stands_off_a_lamps_foot(t: TestRunner) -> void:
 	for tile in _least_map.tiles_of_type(GameEnums.TileType.SIDEWALK):
 		if _van_stands_over_a_foot_on(van, tile):
 			over_a_foot.append(tile)
-		elif clear.size() < CLEAR_TILES_AMONG_THEM and not over_a_foot.is_empty() \
-				and (tile - over_a_foot[0]).length() < 6.0:
+		elif clear.size() < CLEAR_TILES_AMONG_THEM \
+				and over_a_foot.any(func(other: Vector2i) -> bool: return (tile - other).length() < 6.0) \
+				and not _van_stands_over_a_pit_on(van, tile):
 			clear.append(tile)
 	t.check(over_a_foot.size() > 3 * CLEAR_TILES_AMONG_THEM,
 			"the city has sidewalk tiles a van would stand over a lamp's foot on (%d)" % over_a_foot.size())
@@ -115,6 +116,14 @@ func _van_stands_over_a_foot_on(row: EventDef, tile: Vector2i) -> bool:
 	var at := _least_map.tile_to_world(tile)
 	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
 	return _least_map.fixtures().has_a_foot_under(stance.pieces())
+
+## Whether the parked vehicle `row`, stood on `tile` the same way, lies over a street tree's pit: the
+## other ground the director refuses a vehicle, several tiles long, so a tile beside a pit is no
+## clear one.
+func _van_stands_over_a_pit_on(row: EventDef, tile: Vector2i) -> bool:
+	var at := _least_map.tile_to_world(tile)
+	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
+	return _least_map.fixtures().has_a_pit_under(stance.parked_ground())
 
 func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)
@@ -759,18 +768,10 @@ func _test_the_swing_task_sits_at_an_open_playground(t: TestRunner) -> void:
 	t.check(director.rider() == null, "the swing sits on a bare point, not a rider")
 
 	var at := director.contact_position()
-	var on_a_swing := false
-	for rect in _city.map().playground_rects():
-		if _city.map().world_to_tile(_city.map().swing_position(rect)) \
-				== _city.map().world_to_tile(at):
-			on_a_swing = true
-			break
-	t.check(on_a_swing, "exactly at one open park's own swing")
 	var park := CityGenerator.swing_park(_city.map())
-	var layout: BlockLayout = _city.map().layout_of(park)
-	t.check(layout != null and _city.map().world_to_tile(_city.map().swing_position(
-			layout.playground_rect())) == _city.map().world_to_tile(at),
-			"and it is the park the city chose for day 12")
+	t.check(_city.map().layout_of(park).playground_rect() in _city.map().playground_rects(),
+			"the park the city chose for day 12 is open")
+	t.check(_city.map().swing_position(park) == at, "and the task is exactly at its swings")
 
 	director.free()
 
@@ -806,10 +807,8 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 				% [seed_value, GameEnums.BlockPurpose.keys()[before]])
 		var step := _perform_on(day)
 		var pool := NarrowTargetPool.tiles(step, map, null)
-		var layout: BlockLayout = map.layout_of(park)
-		t.check(pool.size() == 1 and pool[0] == map.world_to_tile(map.swing_position(
-				layout.playground_rect())), "seed %d: its swing is the task's only place" %
-				seed_value)
+		t.check(pool.size() == 1 and pool[0] == map.world_to_tile(map.swing_position(park)),
+				"seed %d: its swing is the task's only place" % seed_value)
 		t.check(state.take(map.plans_by_block(), park, day)
 				and state.purpose_of(map.plans_by_block(), park) == GameEnums.BlockPurpose.REQUISITIONED,
 				"seed %d: reaching the swing takes it" % seed_value)

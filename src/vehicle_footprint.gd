@@ -27,11 +27,39 @@ const CROWD_CAR_LONG := 88.5
 const EVENTS_VEHICLE_TURNING := &"events_vehicle_turning"
 const _AT_A_CORNER := Vector2(12.0, 14.0)
 
+## The repair van with its work site, whichever crew's it is: one body in three coats.
+const _REPAIR_VAN := Vector3(196.0, 54.4, 75.0)
+
 ## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name: its model's own
 ## measures of what stands on the ground or right over its tires, its body, and never of what only hangs out over it, a
 ## mirror or an open door; the height without a taxi's sign.
 const _SIZES: Dictionary[StringName, Vector3] = {
 	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.4, 34.6),
+	&"unmarked_van": Vector3(138.0, 52.0, 58.0),
+	&"army_truck": Vector3(172.0, 55.0, 71.9),
+	&"riot_van": Vector3(148.0, 54.4, 69.0),
+	&"delivery_van": Vector3(142.3, 54.7, 62.7),
+	&"boxy_truck": Vector3(148.0, 54.2, 80.0),
+	&"mail_truck": Vector3(158.0, 54.4, 73.0),
+	# The van's with its ramp down.
+	&"moving_van": Vector3(220.1, 54.4, 77.3),
+	&"ice_cream_truck": Vector3(145.0, 53.6, 71.5),
+	# The van and its work site, one behind the other: the sewer crew's, and the cable crew's and the power crew's on the
+	# same ground.
+	&"repair_van": _REPAIR_VAN,
+	&"repair_van_cable": _REPAIR_VAN,
+	&"repair_van_power": _REPAIR_VAN,
+	# How far the row of cones on the road beside it reaches along the curb and out from it.
+	&"repair_van_cones": Vector3(191.8, 8.0, 16.4),
+	&"backing_truck": Vector3(176.0, 56.0, 82.2),
+	&"fire_truck": Vector3(185.0, 56.0, 0.0),
+	# Its one measured height has the lamps on its roof in it.
+	&"police_car": Vector3(85.5, 41.8, 39.9),
+	# A wreck covers what a car does, and stands as high.
+	&"burnt_out_car_shut": Vector3(88.5, 46.4, 34.6),
+	&"burnt_out_car_hood": Vector3(88.5, 46.4, 34.6),
+	&"burnt_out_car_trunk": Vector3(88.5, 46.4, 34.6),
+	&"burnt_out_car_rusted": Vector3(88.5, 46.4, 34.6),
 }
 
 static var _made := _make_all()
@@ -41,12 +69,17 @@ var _core: Vector2
 var _rounding: float
 var _high: float
 var _ground: UnshortenedGround
+## `shape()` across the screen and up it, made once.
+var _lies_across: GroundShape
+var _lies_up: GroundShape
 
 func _init(core: Vector2, rounding: float, high: float, ground: UnshortenedGround) -> void:
 	_core = core
 	_rounding = rounding
 	_high = high
 	_ground = ground
+	_lies_across = shape(false)
+	_lies_up = shape(true)
 
 ## The footprint of the vehicle named `vehicle`, a name of the table.
 static func of(vehicle: StringName) -> VehicleFootprint:
@@ -66,9 +99,22 @@ static func drawn_at(shape: GroundShape) -> VehicleFootprint:
 	return VehicleFootprint.new(Vector2(shape.spine_half_length(), 0.0), shape.rounding_radius(), 0.0,
 			UnshortenedGround.new(1.0))
 
+## The ground it covers in px before the camera shortens it, long by wide.
+func on_the_ground() -> Vector2:
+	return (_core + Vector2(_rounding, _rounding)) * 2.0
+
+## How high it stands, in px of the ground's measure; 0 where its height is not measured.
+func high() -> float:
+	return _high
+
 ## How far up the screen its roof is seen over the ground under it.
 func high_as_seen() -> float:
 	return _high * _HEIGHTS_SHOWN
+
+## The box the vehicle named `vehicle` is in her view by, seen from the side: its length, and its body no higher than its
+## roof is seen over the ground, the roof itself left out.
+static func seen_from_the_side(vehicle: StringName) -> Vector2:
+	return Vector2(of(vehicle).on_the_ground().x, of(vehicle).high_as_seen())
 
 ## How much of a height the cars' camera shows, looking down at the slant that shows `Tuning.PICTURES_UP_THE_SCREEN` of
 ## the ground running up the screen.
@@ -117,6 +163,17 @@ func shape(vertical: bool) -> GroundShape:
 	if _rounding > 0.0:
 		return GroundShape.segment(_core.x, _rounding)
 	return GroundShape.rect(Vector2(half_length(vertical), half_width(vertical)))
+
+## Its ground as a shape as seen heading along `heading`, a rectangle lying along it: the same one shape each time it is
+## asked across the screen, and up it, and one of its own in a turn between.
+func shape_along(heading: Vector2) -> GroundShape:
+	if _rounding > 0.0:
+		return shape(false)
+	if is_zero_approx(heading.y):
+		return _lies_across
+	if is_zero_approx(heading.x):
+		return _lies_up
+	return GroundShape.rect(half_extents(heading))
 
 ## Where a place of its ground is seen from its middle, heading along `heading`: `share` of the way to its bumper and to
 ## its side, each from -1 to 1.

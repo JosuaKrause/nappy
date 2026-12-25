@@ -1,10 +1,10 @@
 class_name FigureLook
 extends EventLook
 ## A row drawn as one figure: the people and animals who walk, stand or sit by themselves (the
-## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the leaf blower, the
+## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the
 ## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
-## after him, and the single pictures that stand on a spot (a skip, a food cart, a vent's steam, a
+## after him, and the single pictures that stand on a spot (a food cart, a vent's steam, a
 ## crater, a loudspeaker mast).
 
 ## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
@@ -56,6 +56,9 @@ var _trail: EventTrail
 var _robber := ModelledFigure.robber()
 var _policeman := ModelledFigure.policeman()
 
+## The man who walks up and down shouting.
+var _shouter := ModelledFigure.shouter()
+
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
 ## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
@@ -72,8 +75,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.MOUSE_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.MOUSE_BY_VIEW_B)
 		EventDef.Look.YELLER:
-			_draw_eight_view(EventPictures.YELLER_BY_VIEW, event.facing_now(), canvas, false,
-					EventPictures.YELLER_BY_VIEW_B)
+			_draw_shouter(canvas)
 		EventDef.Look.NEIGHBOR:
 			_draw_eight_view(EventPictures.NEIGHBOR_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.NEIGHBOR_BY_VIEW_B)
@@ -87,9 +89,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_schoolchildren(canvas)
 		EventDef.Look.STREET_CHASE:
 			_draw_street_chase(canvas)
-		EventDef.Look.LEAF_BLOWER:
-			_draw_eight_view(EventPictures.LEAF_BLOWER_BY_VIEW, event.facing_now(), canvas, false,
-					EventPictures.LEAF_BLOWER_BY_VIEW_B)
 		EventDef.Look.CYCLIST:
 			var rider := _rider_pictures()
 			_draw_eight_view(rider[0], event.facing_now(), canvas, false, rider[1])
@@ -113,8 +112,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			# branch `reversing_lorry` has above. The other four views exist so the family is
 			# whole if anything ever does turn one.
 			_draw_eight_view(EventPictures.POSTER_CREW_SQUARE_BY_VIEW, event.facing_now(), canvas)
-		EventDef.Look.SKIP:
-			_draw_simple(EventPictures.SKIP, canvas)
 		EventDef.Look.FOOD_CART:
 			_draw_simple(_food_cart_picture(), canvas)
 		EventDef.Look.IMPACT_CRATER:
@@ -288,7 +285,16 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 	if policeman_at.y <= 0.0:
 		draw_the_robber.call()
 
-## **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
+## The man who shouts, in the picture his walk has come to.
+func _draw_shouter(canvas: CanvasItem) -> void:
+	select_view(event.facing_now())
+	var walking := ModelledFigure.Pose.WALKING
+	var ground := _ground_drawn(_shouter, walking)
+	_cast_modelled(canvas, _shouter, walking, _view_sector, ground)
+	_draw_modelled(canvas, _shouter, walking, _view_sector, ground)
+
+## The man who shouts is redrawn in every drawn frame while he walks, where the engine draws him then
+## (`_ground_drawn()`). **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
 ## (`EventPictures.trails_along_its_heading()`, the pack and the chase): each child's weave and frame,
 ## and each of the chase's pair's frames and the policeman's place along the trail, are functions of
 ## the ground covered with a phase of their own, which no bit of the key can name. It settles the
@@ -296,7 +302,9 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 ##
 ## Overrides EventLook._picture_never_settles.
 func _picture_never_settles() -> bool:
-	if EventPictures.trails_along_its_heading(_look.picture()) and event.gait_is_moving():
+	var steps := _look.picture() == EventDef.Look.YELLER \
+			or EventPictures.trails_along_its_heading(_look.picture())
+	if steps and event.gait_is_moving():
 		return true
 	return super()
 
@@ -430,25 +438,6 @@ var _parts: EventScenery = null
 var _parts_picture := ""
 var _parts_mirrored := false
 
-## The node the caret is drawn on while the figure stands as layers, after them in the event's
-## children so it is painted over them; null while `_parts` is.
-var _mark: Mark = null
-
-## **The caret over a figure drawn in parts**: a node at the event's own origin, drawing through
-## the look that made it (`draw_the_mark()`), redrawn whenever the event's picture is
-## (`move_nodes()`). It holds its look weakly, as a café's slice does, so a freed look draws
-## nothing.
-class Mark extends Node2D:
-	var _look: WeakRef
-
-	func _init(look: FigureLook) -> void:
-		_look = weakref(look)
-
-	func _draw() -> void:
-		var look := _look.get_ref() as FigureLook
-		if look != null:
-			look.draw_the_mark(self)
-
 ## The first frame of the view the figure stands in now and whether it is mirrored, for a figure whose
 ## two idle frames differ in that view; `["", false]` for any other.
 func _moving_view() -> Array:
@@ -483,30 +472,26 @@ func _stand_the_parts() -> void:
 	if _parts != null:
 		_parts.queue_free()
 		_parts = null
-		_mark.queue_free()
-		_mark = null
 	_parts_picture = picture
 	_parts_mirrored = mirrored
 	if picture.is_empty():
+		_keep_the_mark_node()
 		return
 	_parts = _drawer.scenery(picture, EventPictures.native_size(picture), Vector2.ZERO, "",
 			Rect2(), mirrored)
 	_parts.name = "Parts"
 	event.add_child(_parts)
-	_mark = Mark.new(self)
-	_mark.name = "Mark"
-	event.add_child(_mark)
+	_keep_the_mark_node()
+	event.move_child(_mark, -1)
+	_mark.queue_redraw()
 	_update_scenery()
 
-## The caret on `canvas`, the node over the figure's layers (`Mark`), as `draw()` would have put it
-## on the event's own canvas, and nothing on a frame that draws nothing of the event.
-func draw_the_mark(canvas: CanvasItem) -> void:
-	if not _draws_nothing_now():
-		_draw_mark(canvas)
-
-## Overrides EventLook._mark_has_its_own_node.
-func _mark_has_its_own_node() -> bool:
-	return _mark != null
+## The caret stands on a node of its own while the figure stands as layers, which would paint over it
+## on the event's canvas, and while it is over the world's frame.
+##
+## Overrides EventLook._wants_a_mark_node.
+func _wants_a_mark_node() -> bool:
+	return _parts != null or super()
 
 ## Whether the figure on `canvas` is left to its layers: on the event's own canvas, once they stand.
 func _drawn_by_its_parts(canvas: CanvasItem) -> bool:
@@ -522,8 +507,8 @@ func build_nodes() -> void:
 	_stand_the_parts()
 
 ## Stands the layers again when the picture changed, draws the caret over them again with it, and
-## shows both while the event is. They stay
-## the event's child while it is out of the tree and build their own pictures again as they come
+## shows both while the event is. The layers and the caret's node stay
+## the event's children while it is out of the tree, and the layers build their own pictures again as they come
 ## back with it (`EventScenery`), so entering and leaving the tree ask nothing of this look.
 ##
 ## Overrides EventLook.move_nodes.
@@ -533,8 +518,6 @@ func move_nodes(redraw := false) -> void:
 	if _parts != null:
 		_parts.visible = _shows_anything()
 		_mark.visible = _parts.visible
-		if redraw:
-			_mark.queue_redraw()
 
 ## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:

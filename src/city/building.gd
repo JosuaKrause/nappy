@@ -1408,6 +1408,40 @@ func _ground_floor_has_room_at(bay: int) -> bool:
 func has_window_at(level: int, bay: int) -> bool:
 	return _draws_window_at(level, bay)
 
+## The world x of the middle of every window something can hang from down to the ground: those of the first floor over
+## the ground (`has_window_at()`), but one in a bay with a way in, the house's door, her street door or a public building's
+## entrance, or behind a fire escape. None on the power station, which draws its own front, and on a yard.
+func windows_to_hang_from() -> Array[float]:
+	var found: Array[float] = []
+	if _power_station or _is_a_yard:
+		return found
+	for bay in bays():
+		if has_window_at(1, bay) and bay != _drawn_door_bay() and not bay in _civic_entrance_bays() \
+				and not (_is_her_building and _bay_under_door(bay)) and not _is_behind_an_escape(bay, 1):
+			found.append(bay_centre_x(bay))
+	return found
+
+## The world x of the middle of every way into this house: its door, a public building's entrance, each of its shops, her
+## street door and the power station's.
+func ways_in() -> Array[float]:
+	var found: Array[float] = []
+	if _is_a_yard:
+		return found
+	if _power_station:
+		found.append(position.x + _cell(_station_door_col, 0).x + TILE * CityMap.POWER_STATION_DOOR_TILES * 0.5)
+		return found
+	if _is_her_building:
+		found.append((_door_span.x + _door_span.y) * 0.5)
+	if _drawn_door_bay() >= 0:
+		found.append(bay_centre_x(_drawn_door_bay()))
+	for bay in _civic_entrance_bays():
+		found.append(bay_centre_x(bay))
+	var shop := _grid.shop_bays()
+	for store in _storefront_variant.size():
+		if _shop_is_drawn(store * shop):
+			found.append(position.x + _way_in_local_x(_bay_west_x(store * shop) + _grid.width_of(shop) * 0.5))
+	return found
+
 ## Whether ground-floor bay `bay`'s world-space footprint overlaps her street door
 ## (`_door_span`): the door may straddle two bays, and both draw plain wall. False without a span.
 func _bay_under_door(bay: int) -> bool:

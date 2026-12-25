@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "name": "Walking, running, about, running back, up at a run and a stop",
+  "seed": 11,
+  "extent": {
+    "scope": "full"
+  },
+  "city": {
+    "context_seed": 1917501
+  },
+  "anchors": {
+    "start": {
+      "world": [
+        3100,
+        3762
+      ]
+    }
+  },
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "mother",
+    "player": {
+      "at": "start",
+      "facing": "east"
+    },
+    "background": {
+      "crowd": true
+    }
+  },
+  "playback": {
+    "settled_camera": false,
+    "walk": "1.5e2.2E2.2w0.8p0.8E2.6N1.2p",
+    "duration": 11.2,
+    "capture_at": 5.0
+  }
+}

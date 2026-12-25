@@ -85,7 +85,8 @@ class Solid extends RefCounted:
 	## The piece as discs, `Vector3(x, y, radius)`, for `closes_a_walked_sidewalk_band()`, which
 	## asks about discs. **A cover, never an approximation from inside**: a capsule is laid as
 	## discs at most `DISC_PITCH` apart along its spine, each grown to the half-pitch's diagonal so
-	## the gaps between them are covered too, and a rectangle as the one disc of its own reach.
+	## the gaps between them are covered too, and a rectangle
+	## (a parked vehicle) as a row of them down its length, each reaching over its whole width.
 	func discs() -> Array[Vector3]:
 		if shape.is_segment():
 			var along := axis * shape.spine_half_length()
@@ -98,7 +99,16 @@ class Solid extends RefCounted:
 				found.append(Vector3(at.x, at.y, grown))
 			return found
 		if shape.is_rect():
-			return [Vector3(centre.x, centre.y, shape.reach())]
+			var half := shape.rect_half_extents()
+			var down := axis if half.x >= half.y else axis.orthogonal()
+			var length := maxf(half.x, half.y)
+			var steps := ceili(length * 2.0 / DISC_PITCH)
+			var each := length * 2.0 / float(steps)
+			var row: Array[Vector3] = []
+			for i in steps:
+				var on := centre + down * (each * (float(i) + 0.5) - length)
+				row.append(Vector3(on.x, on.y, Vector2(minf(half.x, half.y), each * 0.5).length()))
+			return row
 		return [Vector3(centre.x, centre.y, shape.rounding_radius())]
 
 ## The pitch of the lattice her centre is asked about on, a quarter of a tile: fine enough that
@@ -245,13 +255,13 @@ func leaves_a_sidewalk_open(own: Array[Solid]) -> bool:
 			# every tile against every disc, and most of a street's bodies stand on the other
 			# side of it.
 			var reach := _map.tile_rect_to_world(band).grow(Tuning.PLAYER_BODY_RADIUS)
-			var bodies: Array = []
+			var bodies: Array[ShutGround] = []
 			for solid: Solid in near:
 				if not solid.reaches(reach, 0.0):
 					continue
 				for disc in solid.discs():
 					if reach.grow(disc.z).has_point(Vector2(disc.x, disc.y)):
-						bodies.append(disc)
+						bodies.append(ShutGround.disc(Vector2(disc.x, disc.y), disc.z))
 			if not RouteSidewalkRule.closes_a_walked_sidewalk_band(_map, band, segment.horizontal,
 					bodies):
 				open = true

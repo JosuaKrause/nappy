@@ -78,7 +78,7 @@ The player allowed rectangles and liked how the streets looked on them (inbox #2
 
 ## 4. Distances
 
-- **A px costs the same up the screen as across it.** Her speed (92 px a second), the crowd's speeds, every reach and every clock are in px and read no tile. The camera shortens ground running up the screen; that is so today.
+- **A px costs the same up the screen as across it.** Her speed (124 px a second), the crowd's speeds, every reach and every clock are in px and read no tile. The camera shortens ground running up the screen; that is so today.
 - **A tile walked is 34.3 to 36.4 px in the mean** (Opus probe, her door to every calm area of 24 cities), and ranking calm areas by tiles or by px differs in 2 of 801 pairs. Searches go on counting tiles.
 - **Lengths written in tiles keep the signed values**: routes of 36, 48, 60, 60 and 28 tiles, beats of 10, a park at least 36 from her door, the hints' search of 12.
 - **Going a block up the screen is 8% shorter than a block across** (560 against 608 px), because the street crossed on the way is 240 and not 288. It is what the picture shows.

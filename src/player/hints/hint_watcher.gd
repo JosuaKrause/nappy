@@ -46,8 +46,9 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
-## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are
-## chosen by; empty for a hint about no thing seen. Read every tick the bubble is up, after `shown()`.
+## **The case the standing thought's words are chosen by**: the case of the thing it is about
+## (`SeenCase.id_of()`), or the wrong way's shut street (`BackToRouteWatcher.SHUT_WAY`); empty for a hint
+## whose words have no case. Read every tick the bubble is up, after `shown()`.
 func about() -> StringName:
 	return &""
 
@@ -69,6 +70,11 @@ func show_given_back() -> void:
 ## Called by `HintWatch` at the start of every walk, a retry included, with the walk's tutorial
 ## route (null on a walk that has none): the watcher forgets the last walk and is armed again.
 func begin_walk(_route: TutorialRoute) -> void:
+	pass
+
+## Called by `HintWatch` once the walk's day is planned and before she walks it, on a start that waits for
+## her: the watcher works out now what its first question would otherwise work out on play's first tick.
+func get_ready() -> void:
 	pass
 
 ## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how

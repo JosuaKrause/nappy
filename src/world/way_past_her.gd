@@ -56,13 +56,13 @@ class Brakes extends RefCounted:
 	func comes_down_to(speed: float, road: float) -> float:
 		return sqrt(speed * speed + 2.0 * _gently * road)
 
-## A vehicle that stands from its one speed on the tick it needs to, or drives on at it: it needs `drives_on` px to notice
-## her, and no more. Its pace is all or nothing.
+## A vehicle that stands from any speed on the tick it needs to: it needs `drives_on` px to notice her, and no more. Its pace
+## is all or nothing, but for one that goes past somebody at the curb at a crawl, to which it comes down gently.
 class StandsAtOnce extends Brakes:
 	var _drives_on: float
 
-	func _init(drives_on: float) -> void:
-		super(0.0, 0.0, 0.0)
+	func _init(drives_on: float, gently := 0.0, crawl := 0.0) -> void:
+		super(0.0, gently, crawl)
 		_drives_on = drives_on
 
 	## Overrides WayPastHer.Brakes.stands_in.
@@ -79,6 +79,8 @@ class StandsAtOnce extends Brakes:
 
 	## Overrides WayPastHer.Brakes.comes_down_to.
 	func comes_down_to(speed: float, road: float) -> float:
+		if _crawl > 0.0 and speed <= 0.0 and road > _drives_on:
+			return super(_crawl, road - _drives_on)
 		return maxf(speed, stands_within(road))
 
 ## How much sooner she could touch a vehicle a px further round its arc, at the most, turned about into px along it for a
@@ -213,6 +215,7 @@ func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, g
 		# It goes past her nearest as its nose comes level with her, and no nearer after that.
 		var level := clampf((her.middle() - piece.place(0.0)).dot(piece.heading()) - half.x + half.y, over.x, over.y)
 		if touch.is_past(piece.place(over.x), piece.heading(), her):
+			_pace = minf(_pace, _before_she_is_in_front(piece, over, touch, brakes, her, going, sooner_no))
 			continue
 		is_past_her = false
 		if _is_too_far_off(piece, over.x, level, touch, brakes, her):
@@ -273,6 +276,28 @@ static func _tightest(piece: DrivenWay.Piece, first: float, last: float, at_last
 		else:
 			far = between
 	return brakes.stands_within(before + near)
+
+## The speed it may have with her behind it from the first of the places `over` along `piece` on: she runs faster than any
+## car drives, so it stands before she could be in front of its middle, or it is off that ground by then.
+static func _before_she_is_in_front(piece: DrivenWay.Piece, over: Vector2, touch: VehicleTouch, brakes: Brakes, her: HerGround,
+		going: Vector2, sooner_no: float) -> float:
+	var near := over.x
+	var far := over.y
+	if _stands_before_her(piece, far, touch, brakes, her, going, sooner_no):
+		return INF
+	for _halving in HALVINGS if far > near else 0:
+		var between := (near + far) * 0.5
+		if _stands_before_her(piece, between, touch, brakes, her, going, sooner_no):
+			near = between
+		else:
+			far = between
+	return brakes.stands_within(piece.begins_after() + near)
+
+## Whether, coming to a stand `on` px along `piece`, it stands before she could be in front of its middle there.
+static func _stands_before_her(piece: DrivenWay.Piece, on: float, touch: VehicleTouch, brakes: Brakes, her: HerGround,
+		going: Vector2, sooner_no: float) -> bool:
+	var there := maxf(sooner_no, touch.seconds_until_in_front(piece.place(on), piece.heading(), her, going))
+	return brakes.stands_in(there) >= brakes.stands_within(piece.begins_after() + on)
 
 ## Whether she goes away from its line where it is, clear of its side already.
 static func _walks_off(way: DrivenWay, touch: VehicleTouch, her: HerGround, going: Vector2) -> bool:

@@ -662,6 +662,7 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 			if not front.public_ways_in().is_empty():
 				looks.append(_over_the_way_in(front))
 			_check_the_facade(t, building, front, map.city_seed(), met)
+			wrong.append_array(_faults_of_what_hangs(building, front, map, met))
 			if building.is_power_station():
 				continue
 			wrong.append_array(_faults_at_an_alley(building, front, map, met))
@@ -680,8 +681,37 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 	for kind: String in ["public", "in stone", "with a portico", "windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
 			"low way in", "high way in",
 			"covered bays", "windows over a roof", "wholly covered",
-			"bays at an alley", "windows over an alley"]:
+			"bays at an alley", "windows over an alley", "windows to hang from", "one over a way in", "one behind an escape"]:
 		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
+
+## The windows a chute may hang from (`Building.windows_to_hang_from()`) against what is drawn: each bay with a window drawn
+## on the first floor over the ground, no way in drawn below it and no fire escape before it, and no other bay. None on the
+## power station.
+func _faults_of_what_hangs(building: Building, front: FrontReads, map: CityMap, met: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	var told := building.windows_to_hang_from()
+	if building.is_power_station():
+		return ["the power station has a window to hang from"] as Array[String] if not told.is_empty() else wrong
+	for bay in building.bays():
+		var over_a_way_in := front.doors().has(bay)
+		for first: int in front.public_ways_in():
+			over_a_way_in = over_a_way_in or bay == first or bay == first + 1
+		for col in range(bay * FrontGrid.BAY_TILES, (bay + 1) * FrontGrid.BAY_TILES):
+			over_a_way_in = over_a_way_in or building.is_her_building() and _under_door(building, col, map)
+		var behind_an_escape := false
+		for first: int in front.escapes():
+			behind_an_escape = behind_an_escape or bay == first or bay == first + 1
+		var drawn := front.windows().has(Vector2i(bay, 1))
+		if drawn and over_a_way_in:
+			_count(met, "one over a way in")
+		if drawn and behind_an_escape:
+			_count(met, "one behind an escape")
+		var expected := drawn and not over_a_way_in and not behind_an_escape
+		if expected:
+			_count(met, "windows to hang from")
+		if told.has(building.bay_centre_x(bay)) != expected:
+			wrong.append("%s bay %d %s a window to hang from" % [building.lot_rect(), bay, "is not" if expected else "is"])
+	return wrong
 
 ## What whoever stands before a public building tells it from another by: its entrance, or the relief over its portico; on
 ## one floor, which has no relief, what stands on its ledge.

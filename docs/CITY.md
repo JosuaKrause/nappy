@@ -239,7 +239,7 @@ Tile types:
 | `PARK` | yes | **Calm zone.** The sleepiness and decay multipliers above; the sleepiness one is a curve over the lot's size. |
 | `SQUARE` | yes | Open plaza. Neutral, high visibility, gathering events spawn here. |
 | `ALLEY` | yes | +3.0/s excitement. Shortcut between blocks. Resistance contact point. |
-| `PLAYGROUND` | yes | Calm ground, same as `PARK`. Sits inside parks; the `playground` ambient row that draws the swing frame there (see EVENTS) is free. |
+| `PLAYGROUND` | yes | Calm ground, same as `PARK`. Sits inside parks; the `playground` ambient row that stands there (see EVENTS) is free. |
 | `HOME` | yes | Start and goal tile. |
 
 ## Generation algorithm
@@ -263,8 +263,10 @@ Tile types:
    "The home" below.
 5. **Lay out the parks** — every `PARK` district is laid out from its paths (`ParkLayout`): a way in on each side (a park
    of one block leaves out its west or its east side), an open place near the middle, a path between the two, and one
-   playground whose sand borders on a path with one whole side, inset from the lot's edge. It is worked out once from the
-   lot and the seed, and `CityMap.park_layout()` hands the same object to whoever asks where a park's things are.
+   playground that lies along a path with one whole side, inset from the lot's edge: 8 by 6 tiles with swings, a slide, a seesaw
+   and a sandbox where the park is two blocks wide (`ParkLayout.LARGE`), 3 by 3 with the swings alone elsewhere. It is worked out once from the
+   lot and the seed, and `CityMap.park_layout()` hands the same object to whoever asks where a park's things are. What stands
+   in its middle is drawn from the seed too and moves no path and no playground, so it changes no tile of a city.
 6. **Place home** — a 2×2 notch centred on the south edge of the **middle block**. The middle
    block is claimed as `RESIDENTIAL` before step 3, so nothing calm can be rolled into it and no
    zone can absorb it; exempted from step 4, every tile of its lot is still `BUILDING` when the
@@ -671,9 +673,9 @@ square.
 | --- | --- | --- | --- | --- |
 | ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
 | in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
-| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
-| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
-| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
+| one walk across it | 4.0 s | 7.5 s | 8.1 s | 11.0 s |
+| a full meter of calm | 6.0 s | 8.4 s | 8.4 s | 11.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.04 | 1.08 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -915,7 +917,8 @@ sidewalks shut**, the player's own words for the entry grassy-beaver's lesson (c
 a dead end: "a deadend / both sidewalks are blocked" (curly-moose #819). Every street off the tree
 is sealed, so such a side street that day 2's tree leaves off it is usually one. A thinned soft pair
 leaves one sidewalk open and a car accident's gaps can be walked, so neither is a dead end by those
-words. Nothing builds one on purpose, so a city can have none; the record
+words. Her thoughts call the accident's street shut all the same, by its noise ("And it shuts its street to
+her by that noise", below). Nothing builds one on purpose, so a city can have none; the record
 grassy-beaver-rosy-trout holds how many a city has, counted when day 2 had no route of its own, and
 `tests/probes/grassy_beaver_day_two.gd` measures what day 2 leaves on its route instead (the record
 merry-lark-gray-owl holds what it printed).
@@ -2003,6 +2006,11 @@ burst main (a crater between two barriers) leave no gaps to close and stay at ze
 mouth rather than from the route: the junction box and her line through it lie outside its field, so the
 route itself stays as quiet as a soft pair leaves it.
 
+**And it shuts its street to her by that noise.** The road *"cannot be taken"* and the noise *"prevents the player from
+walking past it"* (PLAYTEST-01 12; PLAYTEST-63), so the street is held for the seal's noise beside the seal
+(`HeldStreets.is_shut_by_noise()`, from `EventDef.shuts_a_street_by_its_noise()`), and her thoughts there are those of a
+shut street (`ShutStreets`): pressed against its cars she thinks of turning back.
+
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
 stated over `obstructs_within()` — the ground the scene *closes*, half its street either way (120px on a street running across, 144 on one running up) — rather than over
@@ -2135,12 +2143,15 @@ where she may walk, not a piece of the catalogue's variety.
 **hard** seal (the barricade, the fallen tree, the burst water main, the works fence, the car accident
 and the later acts' wreckage) stands as many bodies as its width needs across the street's whole width,
 sidewalk to sidewalk, so nothing gets past, the outer two flush with the street's edges so none
-reaches over the buildings either side (`StreetSpread.by_reach()`). A **soft** seal takes both pavements (`construction`,
+reaches over the buildings either side (`StreetSpread.of_a_row()`). A **soft** seal takes both pavements (`construction`,
 `cafe_tables`, `market_stall` or `delivery_van`, one on each side) and leaves the carriageway open:
 the road is always still there, so a soft seal always costs time, never the day. A soft seal's
 street is open to the day's rows and the ground of its two bodies is not: no row stands within two
 tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; `docs/EVENTS.md`,
-"Separation"). **A thing whose
+"Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
+neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
+tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
@@ -2205,8 +2216,11 @@ past its first block is one this pass seals, and it seals each **at its mouth on
 than mid-street, so a step into it meets the seal at once: a soft pair, never the delivery van,
 which blocks her sidewalk for the first crossing lesson, nor the market stall, the noise she passes
 wide, and never thinned. No side street of the route is a precinct (the generator keeps precinct
-paving off the marked streets), so a pair always closes it. The seal stands the first tile in from the
-junction box that keeps its bodies, and hers beside them, out of the box, past any street tree.
+paving off the marked streets), so a pair always closes it. Each sidewalk's body stands at a place of its own
+(`SealPlanner._body_in_a_mouth()`): the nearest to the junction box that keeps it, and hers beside it, out of the box, clear
+of every tree's pit, of every fixture and of the ground a branch walks, and begun in the mouth's half of the street, so she
+meets it there. Where the rolled pair has no place on both sidewalks another of the day's pairs does, or each sidewalk takes
+the thing that fits it.
 **One mouth of day 2's route is named, and takes the loud car accident instead of a soft pair** (the
 walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
 the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
@@ -2559,7 +2573,7 @@ power station's: its facade is drawn whole whatever its condition says, and its 
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than `RoadsToAFront.ROOM` (1024px) of road at the other. Such a front burns only
+at one end with less than `RoadsToAFront.ROOM` (1216px) of road at the other. Such a front burns only
 where a look at her way offers the fire no other within a block of it, and only where a road ends in
 reach of it.
 
@@ -2643,21 +2657,25 @@ rather than smuggled in.
   threshold, since she walks the pavement and looks at it while the carriageway is behind her — a
   kerb, a road line, a crossing and the main road stay whole. A crack lies on the floor under everything
   that is laid on it, so at a block's corner it ends under the lowered curb.
-- **Loose litter.** Small ground decals — an eaten apple, a newspaper, a crushed cup, a torn bag,
-  a rolled can — placed at generation from the curve and a seeded roll, on pavements, alleys and
-  squares. Never on the road's own lanes and never inside a calm area, which falls out of the
+- **Loose litter.** Small ground decals — a newspaper, loose sheets, a cup, a can, a bottle, a shop's bag, a pizza box, an eaten apple —
+  from the curve and a seeded roll, on pavements, alleys and
+  squares, and at a curb or a wall's foot what the wind drifts together. Never on the road's own lanes and never inside a calm area, which falls out of the
   eligible ground rather than needing its own check: neither is either. They carry no body, no
   field and no y-sort — `CityDecals` draws them flat, between the ground and the buildings, so they
-  lie under everything the way a kerb or a centre line does.
-- **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts a couple
-  of days after that — the city's services failing in the back streets before they fail on the
-  ones she actually shops on. A single sack is a `Prop` with a `GroundShape` for its shadow and no
-  body, drawn exactly like a bollard; a heaped pile is the same, also with no body, and one leaning on a side wall has its far part
-  behind the building's corner — whether a pile
-  that narrows an alley should obstruct her is a decision for when one is actually seen standing in
-  an alley she has to use, not before. The mouse in the alley (`alley_mouse`) prefers a tile beside
-  a standing pile once both exist, as extra copies in the scheduler's own candidate roll rather
-  than as a new placement rule.
+  lie under everything the way a kerb or a centre line does, and she walks over them.
+- **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts from the day
+  after, the day of the first chalk mark, a few at first and all of them a day later — the city's services failing in the back streets before they fail on the
+  ones she actually shops on. **A place keeps its garbage and gathers more**: a tile's own roll says whether it has a
+  single sack or a pile, and a pile is two sacks at first, a heap from `GarbageSacks.HEAP_DAY` (day 8) and for half of
+  those on a sidewalk a large one from `GarbageSacks.LARGE_DAY` (day 12). Each leans on the wall behind it.
+  **None stands in anything the day puts down**: once the day is planned they are put out on ground that is free
+  (`TakenGround`, which asks the day's plans, the street's fixtures and the houses' ways in; somebody who stands and waits with no
+  body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
+  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
+  or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
+  behind it. They
+  have no body, a large heap neither: she walks through them. The mouse in the alley (`alley_mouse`) prefers a tile beside
+  a pile, as extra copies in the scheduler's own candidate roll rather than as a new placement rule.
 - **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
   every window above is boarded or broken, with nobody behind it: services gone the same day the block itself went dark.
   Short of a block actually boarding, a share of ordinary `COMMERCIAL` ground floors is shut behind its shutters too
@@ -2679,22 +2697,31 @@ is loud, and the reason a park is quiet.
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
 - **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
-  or an event's figure by, while something holds their way, in the line at a checkpoint hut and at the main road's
-  curb while its light for people on foot is red (below); standing, they breathe, shift their weight and turn their head
+  or an event's figure by, while something holds their way, in the line at a checkpoint hut and at a
+  curb while they let a car by or the main road's light for people on foot is red (below); standing, they breathe, shift their weight and turn their head
   by waits of their own (`StandingMotion`), which nothing in play sets off.
 - **Some of the crowd wait at the main road's red light** (inbox #2693 in azure-sparrow), so that she learns from
   them that it is red. Who does is a walker's nature, read off its seed (`Tuning.CROWD_WAITS_AT_RED`): they
   stand at the curb facing the road and go when it turns green, at every red. **The others go over on red when no car
-  would hit them** (`GapInTheTraffic`): one is over the road before a car that comes could be at the crosswalk, or lets it
-  by first, and stands at the curb until then. It asks where each car is, how fast it goes, how near its leader is and
-  whether it turns, once, before the first step, for the line he stands on and his pace; so he keeps both until he is
-  over, and goes round nobody on the road. **Who stands has a place** (`CurbPlaces`): one in each lane of the sidewalk at the curb, one
+  would hit them**: one is over the road before a car that comes could be at the crosswalk, or lets it
+  by first, and stands at the curb until then.
+- **Nobody of the crowd is driven through at a crosswalk** (inbox #2752 in calm-gecko): its cars and its people look at each other.
+  **Where no light decides, whoever is on foot goes first.** He looks before the first step onto any road (`GapInTheTraffic`):
+  a car that can still stop calmly before the junction holds him up as little as one that stands there, since it stops for
+  whoever is on the road (`PeopleOnTheRoad`), so the ones at a curb go over together; one that comes too fast for that he lets
+  by. **A car that has stood `CarStrategy.STANDS_FOR_PEOPLE` (4 s) has its turn**: whoever comes to the curb after it
+  lets it go, and it goes before the cars that cross its way. So neither stands for good. A car waits only for who is on the
+  road, never for who stands at a curb, and he only for a car, so the two never wait for each other. Beside the main road the
+  light says whose turn it is for the side street's crosswalks too: on its cars' green people go in a gap. With somebody on the
+  road there no car is put down in that junction.
+- **He keeps his line and his pace from the first step until he is over**, and goes round nobody on the road, since the gap was
+  looked for with both. **Who stands has a place** (`CurbPlaces`): one in each lane of the sidewalk at the curb, one
   behind each of them, and any more behind the corner, so the middle of the sidewalk stays free toward the crosswalk.
-  Along the main road those at the corner stand between the lines its sidewalk is walked on, halfway from its curb lane to its middle and from its
+  Those at the corner stand between the lines the crossed street's own sidewalk is walked on, halfway from its curb lane to its middle and from its
   middle to its wall lane, so whoever walks along it passes them in his lane and she passes them down its middle. For her, along
-  the main road, they stand clear of her line, a step back from the curb or nearer it, and
-  come back to their places; for her on her way to the curb they step to the side; never onto the road. With the lights dark nobody waits, and
-  the cars ask nothing of who stands at a curb, as they ask nothing of any walker.
+  that street, they stand clear of her line, a step back from the curb or nearer it, and
+  come back to their places; for her on her way to the curb they step to the side; never onto the road. With the lights dark nobody waits for one, and
+  over the main road they go in a gap, its cars having the right there as they have it against her; after 5 s of standing they are let over.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the
@@ -2720,23 +2747,43 @@ is loud, and the reason a park is quiet.
   structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
 - **A park's benches stand by its paths and its trees in groups** (inbox #2672 in round-heron; `ParkFurniture`, which
-  `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the sand, one
-  of them at the playground where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
-  as wide as it stands, with her own width free round it. **Whatever a day stands in a park she used keeps that way free
-  too, and stands where no tree hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
+  `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the playground, one
+  of them at a small playground and up to three round a large one, where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
+  as wide as it stands, with her way free round it (`ParkLayout.HER_WAY`, her 28 px width and 4 px more: a lane
+  of exactly her width holds her).
+- **A park's playground has a soft rubber floor and modelled pieces** (inbox #2736; `Playground`): swings, a slide, a seesaw and a
+  sandbox in a large one, the swings alone in a small one. **Each stops her on the ground its model covers**
+  (`ParkThings.FEET`), and between any two of them, and between them and whatever else is solid in the park, she has her way with
+  the stroller. No piece stands in the crowd's way, since nobody of it walks through a park. A lamp stands beside the gravel that
+  leads to the floor.
+- **A park has a fountain, a statue, a round flower bed or nothing in its middle**, where its paths meet
+  (`CityMap._middle_of_the_park()`: two parks of five have a fountain, one a statue, one a bed and one nothing), and the first
+  benches stand round it and face it. **Lamps, trash cans and flower beds stand beside the paths and never on one**: a lamp 6 px
+  off, just inside a way in, by the open place and in a large park all along, any two 190 px apart or more, so that a park of one
+  block has one or two (one nearer its edge, 10 px in, where no other place is left) and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
+  second bench; a bed 8 px off, one for each block's worth of ground and four at the most. **What stands in the middle, the
+  trash cans and the beds stop her as the benches do**, each as wide as its foot, with her way free past every one of them, a
+  can and its bench being one thing to walk round; a lamp and a tree stop nobody. The fountain runs while it is near the view
+  (`FountainWater`). **A park's lamps are lit by the street lamps' own switch** (`StreetLamps`, "A street lamp stands at one
+  corner" below): from half the day's light on, softly, with the same light on the ground, round the foot, and dark with the
+  power off. **Whoever chases her comes round a fountain, a statue and a slide** (`City._record_the_monuments()` puts them on the map's
+  record of solid bodies once the day is planned), and one who waits across from her does not see her past it, as past those of a
+  quiet square; over a bench, a can and a bed he runs, and between the legs of the swings.
+- **Whatever a day stands in a park she used keeps her way free past all of that
+  too, and stands where no tree, fountain or statue hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
   make an event harder to spot (PLAYTEST-58); where the trees hide all the ground a spoiler could have, it stands on the tile
   they hide least. She herself, a child or a dog can still stand behind a crown and not be seen.
-  The trees, ten a block's worth of ground at the most, hide no path, no bench, no sand and not the open lawn, the widest round
+  The trees, ten a block's worth of ground at the most, hide no path, nothing that stands beside one, no playground and not the open lawn, the widest round
   of grass, where the squirrels are.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on its benches, standing beside a path,
-  the open place or the sand, and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
+  the open place or the playground, and children in its sandbox or beside its swings (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as have a reason to stand clear of its trees, and
-  `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
+  `CHILDREN` children where it has a playground, one more in half of the sandboxes, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
   stands elsewhere then, most of the other grown-ups keep their places and coats but may have another head, and
-  the children may be placed anew. Each has a small motion by a clock of their own, a blink or a breath
+  a child whose place they keep is not there. Each has a small motion by a clock of their own, a blink or a breath
   (`ParkPersonClock`), that nothing in play sets off. They have no body, no field and no noise, and none is a
   crowd agent, so the park keeps its quiet: the noise floor is the crowd's sum and they are not in
   it. They stand once the day's plan is made and before her first frame
@@ -2977,14 +3024,14 @@ an invisible wall.
 - **The border is the land, and each side says why the city ends.** South a sea wall a tile high,
   with a guard rail along its coping and lanterns standing in the rail's line, and then open water,
   no buildings; east
-  and west a fence, then grass going into forest; north scree and then mountainside. It is the land
+  and west a fence, then grass going into forest; north a low wall and the mountainside behind it. It is the land
   rather than a ring of frontages dressing the edge. `City._paint_outside_the_map` paints its
   ground, outside the map, where no tile, route or event can reach. The rail and the lanterns
   (`QuayRail`, `QuayLantern`, stood there by `City._fit_out_the_bulkhead`) are the only objects on
   it: they stand on the coping in the bulkhead row with no body, so the walkable set is the same tile for tile and
   the boundary wall is still what stops her, now with a rail to show where it is. The rail runs past
   each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
-  where the bridge leaves; a lantern stands opposite the axis of every street and the middle of every
+  at the stone the bridge comes ashore on; a lantern stands opposite the axis of every street and the middle of every
   block. Water has its own surfaces, drawn from one live tile of drifting
   lines and absent from the static ground sheet and its regions; the bulkhead and bridge remain in the
   static ground, the bulkhead row being the opaque sea wall, and the water begins at its foot, on
@@ -3002,9 +3049,13 @@ an invisible wall.
 - **The spine leaves by a tunnel north and a bridge south**, so the city ends because the land does
   rather than because the map stops. They are lethal for the reason every stretch of carriageway is
   lethal; the danger needs nothing of its own. The two are not the same depth: the bridge carries
-  the road as far as any view asks (`CityEdge.BRIDGE_DECK_PX`), and the tunnel carries it only as far as the portal's
-  opening (`CityEdge.TUNNEL_DEPTH_TILES`), fading to dark inside the mouth, with mountain painted
-  above the portal both under and over the traffic so a leaving car is never seen on the rock.
+  the road as far as any view asks (drawn past `CityEdge.BRIDGE_DECK_PX`, to which she and the cars go), and the tunnel
+  carries it only as far as the portal's opening (`CityEdge.DARK_FROM_PX`), fading to dark inside the mouth. The
+  portal's upper part and the mountain over it lie over the traffic, so a leaving car is never seen on the rock, and so
+  do the bridge's beams. **Each has its name on a plate**, NORTH TUNNEL over the arch and SOUTH BRIDGE on the first tower's
+  upper beam, whose near side is the one she sees from the quay (inbox #2786 in velvet-sparrow). Their lanterns and the
+  quay's burn when the street lamps do and lay the same light on the ground, the lamps inside the tunnel burn by day too,
+  and in the escape all of them are dark with the power (PLAYTEST-119 17).
 - **There is no east or west exit, and there is no east-west main road.** There is one main road
   and it runs north to south. A carriageway running out into a wood is a road to nowhere, and the
   corridor it would run on is an arterial in no other part of the game.
@@ -3333,7 +3384,9 @@ Top-down camera with a fake vertical extrusion:
   kerb-side tile of a pavement, never within a
   tile of either end of its street (which is already where every crossing and every fixed
   checkpoint mouth stands — see "What closes a street" above) and never within a tile of the
-  home's own door. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
+  home's own door. **On a street running across that her first two walks mark** (`TutorialGround.marks()`) it stands only on
+  the first or the last tile a pit may take: the things that shut such a street at its mouth are half a block long, and a
+  pit further in would leave the sidewalk no room for one. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
   and like a park tree it has no body: she walks through a street tree exactly as she walks
   through one in a park, so a pavement with trees costs the route nothing a bare one does not.
 - **A tree and an event never share ground.** *(2026-09-12, the player: "events can only be placed
@@ -3438,6 +3491,14 @@ Top-down camera with a fake vertical extrusion:
   ends at the lot's edge, and over somebody right beside a wall its outer few pixels go behind the
   corner with their shoulder.
 
+  **No mark goes behind the city's edge.** The tunnel's front with the dark inside it and the bridge's
+  towers, plate and cables lie over whoever walks or drives there, on `DrawLayer.Layer.OVERHANGS`,
+  under the warning layer. The city notes what each covers, and what each quay lantern covers as it
+  rises over the promenade (`Overhangs`); the caret over a car or an event under one of these is drawn
+  on the warning layer too (`MarkNode`). A car still wholly in the tunnel's full dark, 64 px inside, has no caret until
+  its nose is out (`Overhangs.hides()`), and in the escape what hangs over her goes dark with her there
+  (`Stroller.go_into_the_dark()`).
+
   **What stands on a roof is a child of its building**, at its foot in the building's own coordinates
   (`Building.RoofObject`, `Building.StationStack`), so it is drawn over the roof's cells and sorts with
   the building. A stack of the power station is 192px tall from a foot on the hall's roof and rises
@@ -3463,7 +3524,7 @@ Top-down camera with a fake vertical extrusion:
 
 Editable SVG art lives in `art/`, which the engine ignores and the atlas bake reads —
 ground tiles under `art/tiles/`, building
-tiles under `art/buildings/`, the player carrying the baby under `art/rig/`, scenery under
+tiles under `art/buildings/`, scenery under
 `art/props/`, event bodies under `art/events/` — with a per-act palette multiplied
 over the whole canvas. `Palette` holds only the colours the code still chooses at runtime;
 a tree's green lives in the file that draws the tree.

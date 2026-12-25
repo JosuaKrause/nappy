@@ -119,7 +119,16 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
+GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
+PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
+# Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
+# which is not the game's.
+PLAY_FLOORS = (
+    *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
+    *(f"play_edge_{side}" for side in "nsew"),
+)
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -146,6 +155,26 @@ PARENTS_STEPS: tuple[Step, ...] = (
 
 def _parent(name: str, holds: str) -> Family:
     return Family(name, holds, PARENTS_STEPS, (Take(f"parents/{name}/*.png", name),), (f"{name}/*.png",))
+
+
+CARRYING = "golden-magpie-parents-carrying-the-baby-2026-12-24"
+
+
+def _parent_carrying(name: str) -> Family:
+    """One script makes the game's pictures of both parents at one height, so each family renders both."""
+    return Family(
+        f"{name}-carrying",
+        f"the {name} carrying the baby in the escape",
+        (
+            *(
+                Blender(_record(CARRYING, "carry.py"), ("--who", who, *_out(f"carrying/{who}")))
+                for who in ("mother", "father")
+            ),
+            Python(_record(CARRYING, "pictures.py"), ("--made", "{work}/carrying", *_out("parents-carrying"))),
+        ),
+        (Take(f"parents-carrying/{name}-carrying/*.png", f"{name}-carrying"),),
+        (f"{name}-carrying/*.png",),
+    )
 
 
 def _figure(name: str, holds: str, folder: str) -> Family:
@@ -255,6 +284,7 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+LOBBY = "her-lobby-behind-the-door-2026-12-23"
 MOVING_ROOMS = "busy-goose-something-moves-in-the-rooms-2026-12-22"
 # The windows that stand so for what moves in them alone, by the frame each is:
 # a plain curtain along the tub, an open sash.
@@ -390,9 +420,12 @@ MOVING_VAN = "brisk-toad-moving-vans-real-size-2026-12-21"
 ICE_CREAM = "rosy-kestrel-ice-cream-truck-real-size-2026-12-21"
 SELLER = "rosy-kestrel-the-seller-does-something-2026-12-21"
 REPAIR_VAN = "quiet-bunny-sewer-repair-van-real-size-2026-12-21"
+CREWS = "quiet-bunny-cable-and-power-crews-2026-12-23"
 WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
 BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
 STANDING = "art-real-size-standing-scenes-2026-12-15"
+MOVING_VEHICLES = "art-real-size-moving-vehicles-2026-12-15"
+AT_REAL_SIZE = ("--size", "1.9")
 DOORS = "brisk-toad-the-doors-open-2026-12-22"
 # The ways a wheel is seen turning, which are rendered again at its two later steps.
 TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
@@ -523,7 +556,7 @@ REAL_SIZE_FAMILIES = (
     ),
     _real_size(
         "repair-van",
-        "the sewer crew's repair van at real size, its worker and its cones (the worker's renders take about an hour)",
+        "the three crews' repair vans at real size, their workers and the cones (the renders take over two hours)",
         "repair_van",
         (
             Blender(_record(REPAIR_VAN, "repair_van.py"), _out("repair")),
@@ -539,8 +572,16 @@ REAL_SIZE_FAMILIES = (
                 *("--worker-renders", "{work}/worker"),
             ),
             _collect("repair_van_cones", "--models", "{work}/cones/repair_van_cones", into="repair_van"),
+            # The cable crew and the power crew, on the sewer crew's ground, camera and light.
+            Blender(_record(CREWS, "crews.py"), _out("crews")),
+            Blender(_record(CREWS, "crews.py"), (*_out("crews"), "--shadow")),
+            Python(
+                _record(CREWS, "pictures.py"),
+                ("collect", "--renders", "{work}/crews", *_out("real-repair_van")),
+                ("numpy==2.3.5",),
+            ),
         ),
-        also=("repair_van_cones",),
+        also=("repair_van_cones", "repair_van_cable", "repair_van_power"),
     ),
     _parked(
         "backing-truck",
@@ -551,6 +592,13 @@ REAL_SIZE_FAMILIES = (
     BURNT,
 )
 
+BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
+PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
+TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+FILLED_PLACES = (
+    *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
+    *(f"stall_{way}" for way in ("east", "west", "north", "south")),
+)
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -608,6 +656,10 @@ FAMILIES: tuple[Family, ...] = (
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
         (
             Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
+            # The swings again, with brighter chains, over those of the step before.
+            Blender(_record(PLAYGROUND, "make_swing.py"), _out("park-models"), card=True),
+            # The larger sandbox over the small one, and its front plank.
+            Blender(_record(PLAYGROUND, "make_sandbox.py"), _out("park-models"), card=True),
             Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
             Python(
                 _record(PARK_THINGS, "family.py"),
@@ -622,6 +674,24 @@ FAMILIES: tuple[Family, ...] = (
         ("park-things/*", "long-shadows/in_park_*.png"),
     ),
     Family(
+        "garbage",
+        "the garbage sacks and heaps with their long shadows, and the litter",
+        (
+            # Rendered on the processor, which gives the same bytes each time; the card differs in some pixels.
+            Blender(_record(GARBAGE, "trash.py"), (*_out("garbage"), "--samples", "16")),
+            Python(
+                _record(GARBAGE, "finish.py"),
+                ("--renders", "{work}/garbage", *_out("garbage-art")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (
+            Take("garbage-art/trash/*.png", "garbage"),
+            Take("garbage-art/long-shadows/*.png", "garbage", ((r"\.png$", "_shadow.png"),)),
+        ),
+        ("garbage/*",),
+    ),
+    Family(
         "policeman-carrying",
         "the policeman carrying the barrier's poles, and the arm that drops them",
         (
@@ -634,9 +704,34 @@ FAMILIES: tuple[Family, ...] = (
     ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
+    # One script and one step make both men.
+    Family(
+        "shouter",
+        "the man who walks up and down shouting, and his long shadows",
+        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        (
+            Take("shouter-and-blower/shouter/*.png", "shouter"),
+            Take("shouter-and-blower/long-shadows/shouter_*.png", "long-shadows"),
+        ),
+        ("shouter/*.png", "long-shadows/shouter_*.png"),
+    ),
+    Family(
+        "leaf-blower",
+        "the man with the leaf blower, his leaves, what flies over them, and their long shadows",
+        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        (
+            Take("shouter-and-blower/sweeper/*.png", "sweeper"),
+            Take("shouter-and-blower/leaves/*.png", "leaves"),
+            Take("shouter-and-blower/long-shadows/sweeper_*.png", "long-shadows"),
+            Take("shouter-and-blower/long-shadows/leaves_*.png", "long-shadows"),
+        ),
+        ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
+    ),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
+    _parent_carrying("mother"),
+    _parent_carrying("father"),
     Family(
         "crowd-car",
         "the crowd's car in body, trim and wheels, and its long shadows",
@@ -655,26 +750,34 @@ FAMILIES: tuple[Family, ...] = (
         (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/taxi_*_trim.png", "crowd-taxi")),
         ("crowd-taxi/*.png",),
     ),
-    Family(
+    _real_size(
         "police-car",
-        "the police car and its wheels, its lamps while they shine, and its long shadows",
+        "the police car at real size, its wheels, lamps while they shine, doors and long shadows",
+        "police_car",
         (
-            Blender(WHEELS, ("--car", "police_car", *_out("police"))),
-            Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
-            Blender(_record(FLASHING, "police_lamps.py"), _out("police-lamps")),
+            Blender(_record(MOVING_VEHICLES, "render.py"), ("--vehicle", "police_car", *_out("police"), *AT_REAL_SIZE)),
+            Blender(_record(FLASHING, "police_lamps.py"), (*_out("police-lamps"), *AT_REAL_SIZE)),
             Python(
                 _record(FLASHING, "cut_lamps.py"),
-                ("--renders", "{work}/police-lamps", "--vehicle", "police_car", *_out("police-lamps-cut")),
+                (
+                    "--renders",
+                    "{work}/police-lamps",
+                    "--vehicle",
+                    "police_car",
+                    *_out("police-lamps-cut"),
+                    *AT_REAL_SIZE,
+                ),
                 ("numpy==2.3.5",),
             ),
+            *_doors("police_car"),
+            Python(
+                _record("golden-pelican-the-police-car-at-real-size-2026-12-23", "collect_police.py"),
+                (
+                    *("--models", "{work}/police", "--lamps", "{work}/police-lamps-cut"),
+                    *("--doors", "{work}/patches-police_car", *_out("real-police_car")),
+                ),
+            ),
         ),
-        (
-            Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
-            Take("police-lamps-cut/police_car_*.png", "event-vehicles"),
-            Take("police-shadows/police_car_*.png", "long-shadows"),
-        ),
-        ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),
-        (Entry("police-shadows/shadows.json", "car", "police_car"),),
     ),
     Family(
         "street-fixtures",
@@ -702,7 +805,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "ground",
-        "the ground: streets, alleys, squares, her steps and a park's paths",
+        "the ground: streets, alleys, squares, her steps, a park's paths and a playground's floor",
         (
             Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
             # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
@@ -720,6 +823,7 @@ FAMILIES: tuple[Family, ...] = (
                 _out("ground-paths"),
                 card=True,
             ),
+            Blender(_record(PLAYGROUND, "make_play.py"), (*_out("ground-play"), "--only", *PLAY_FLOORS), card=True),
             Python(
                 _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
                 (
@@ -728,8 +832,19 @@ FAMILIES: tuple[Family, ...] = (
                 ),
             ),
         ),
-        (Take("ground/*.png", "ground"),),
+        (Take("ground/*.png", "ground"), Take("ground-play/play_*.png", "ground")),
         ("ground/*.png",),
+    ),
+    Family(
+        "city-edge",
+        "the tunnel, the bridge, the mountainside, the sea wall with its rail and lantern, the fence",
+        (
+            Blender(
+                _record("curly-walrus-the-tunnel-and-the-bridge-2026-12-24", "render.py"), _out("city-edge"), card=True
+            ),
+        ),
+        (Take("city-edge/*.png", "city-edge"),),
+        ("city-edge/*.png",),
     ),
     Family(
         "house-fronts",
@@ -770,9 +885,13 @@ FAMILIES: tuple[Family, ...] = (
                 (*_out("fronts-unlit-doors"), "--only", *UNLIT_DOORS),
                 card=True,
             ),
-            Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
             Blender(_record(BOARDED_DOORS, "boarded.py"), _out("fronts-boarded-doors"), card=True),
-            Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
+            # Her gardens alone are taken, so one state of the door is enough. The door comes from the lobby's script.
+            Blender(
+                _record(GROUND, "make_front.py"),
+                (*_out("fronts-hers"), "--only", "stone-fence", "--doors", "shut"),
+            ),
+            Blender(_record(LOBBY, "her_door.py"), _out("fronts-hers")),
             Python(
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
@@ -797,7 +916,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
-            *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
             *_named("fronts-boarded-doors", [f"{name}_boarded" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-carved", CARVED, "house-fronts"),
             Take("fronts-carved/places_carved.json", "house-fronts"),
@@ -887,13 +1006,70 @@ FAMILIES: tuple[Family, ...] = (
         ("burning-building/*.png",),
     ),
     *REAL_SIZE_FAMILIES,
+    Family(
+        "sidewalk-fillings",
+        "what fills a sidewalk: restaurant's tables, market stall, dumpster, scaffolding, the dug-up one",
+        (
+            Blender(_record(BLOCKERS, "render.py"), _out("blockers"), card=True),
+            Blender(_record(TABLES_AND_STALL, "places.py"), _out("tables-and-stall")),
+        ),
+        (
+            Take("blockers/d*.png", "sidewalk-fillings", (("^dumpster_across_chute", "dumpster_below_a_window"),)),
+            Take(
+                "blockers/scaffold_*.png",
+                "sidewalk-fillings",
+                (("^scaffold_across", "scaffolding"), ("^scaffold_", "scaffolding_")),
+            ),
+            # The places without anybody, whose people are `sidewalk-people`'s, and two with everybody at rest.
+            *(
+                Take(
+                    f"tables-and-stall/{place}{part}.png",
+                    "sidewalk-fillings",
+                    (("^tables", "restaurant"), ("_empty", "")),
+                )
+                for place in FILLED_PLACES
+                for part in ("_empty", "_shadow")
+            ),
+            Take("tables-and-stall/tables_upper.png", "sidewalk-fillings", (("^tables_upper", "restaurant_whole"),)),
+            Take("tables-and-stall/stall_west.png", "sidewalk-fillings", (("^stall_west", "stall_whole"),)),
+        ),
+        tuple(
+            f"sidewalk-fillings/{thing}_*.png" for thing in ("dug_up", "dumpster", "restaurant", "scaffolding", "stall")
+        ),
+    ),
+    Family(
+        "sidewalk-people",
+        "the guests and the waiter at the restaurant's tables and the market stall's seller, a picture a step",
+        (Blender(_record(PLACE_PEOPLE, "moves.py"), _out("sidewalk-people")),),
+        (
+            Take("sidewalk-people/restaurant_*.png", "sidewalk-fillings/people"),
+            Take("sidewalk-people/stall_*.png", "sidewalk-fillings/people"),
+        ),
+        ("sidewalk-fillings/people/*.png",),
+    ),
+    # The digger's pictures come out as installed to the pixel. The installed ones of the man who looks on (`_looks_`)
+    # differ from his render in about 120 pixels each, grain and a few strays: the same man in the same pose.
+    Family(
+        "dug-up-sidewalk-crew",
+        "the two at work in a dug-up sidewalk, a picture for every 50 ms that differs; about an hour and a half",
+        (
+            Blender(
+                _record(BLOCKERS, "crew_render.py"),
+                (*_out("dug-up-crew"), "--samples", "12", "--site", "dug_up_across", "dug_up_up"),
+                card=True,
+            ),
+        ),
+        (
+            Take(
+                "dug-up-crew/crew/dug_up_*.png", "sidewalk-fillings/crew", ((r"_(\d\d)((_shadow)?\.png)$", r"_0\1\2"),)
+            ),
+        ),
+        ("sidewalk-fillings/crew/*.png",),
+    ),
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
-NOT_IN_GAME = (
-    "the larger fire truck, the police car at real size, the mail truck that drives with its driver, the crashed "
-    "cars and the firefighters"
-)
+NOT_IN_GAME = "the larger fire truck, the mail truck that drives with its driver, the crashed cars and the firefighters"
 
 
 def _expanded(arg: str) -> list[str]:

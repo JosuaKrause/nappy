@@ -49,7 +49,7 @@ func _measure_cached(defs: Array[EventDef]) -> Vector2i:
 	var hits := 0
 	for _pass in PASSES:
 		for def in defs:
-			if def.lies_as_a_spread():
+			if def.body().lies() == BodySpec.Lie.SPREAD:
 				hits += 1
 	return Vector2i(Time.get_ticks_usec() - began, hits)
 

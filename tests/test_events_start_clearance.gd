@@ -63,14 +63,14 @@ const SPOTS_APART := 1.0
 
 ## **A delivery van never stands where its body reaches the spot she is put down on**: for a tile of each sidewalk of
 ## both kinds of street, and in every direction from it, the nearest spot from which the day still offers the tile
-## (`EventScheduler.street_ground()`) is at least the van's 22px and her 14 from the middle of the van as it stands. A
-## van stands up to 31px off the tile it was put on, so a room of half a tile round the tile does not hold it.
+## (`EventScheduler.street_ground()`) is at least her 14px from the ground the van covers as it stands
+## (`BodyStance.parked_ground()`), which reaches far past its tile along the street.
 func _test_a_van_is_offered_no_tile_it_would_reach_her_from(t: TestRunner) -> void:
 	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
 		var map := SpanningStreets.map_of(lattice)
 		var ground := EventScheduler.row_ground(map, null, false)
 		var van := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id("delivery_van")
-		var apart := van.obstructs_within() + Tuning.PLAYER_BODY_RADIUS
+		var apart := Tuning.PLAYER_BODY_RADIUS
 		for horizontal: bool in [false, true]:
 			var segment := SpanningStreets.street_of(lattice, horizontal)
 			var rect := segment.tile_rect()
@@ -78,7 +78,7 @@ func _test_a_van_is_offered_no_tile_it_would_reach_her_from(t: TestRunner) -> vo
 				var tile := rect.position + (Vector2i(rect.size.x / 2, curb) if horizontal
 						else Vector2i(curb, rect.size.y / 2))
 				var at := map.tile_to_world(tile)
-				var stands := BodyStance.of_plan(map, EventPlan.new(van, at)).center()
+				var stands := BodyStance.of_plan(map, EventPlan.new(van, at)).parked_ground()
 				var nearest := INF
 				var spots := 0
 				for direction in DIRECTIONS:
@@ -89,11 +89,12 @@ func _test_a_van_is_offered_no_tile_it_would_reach_her_from(t: TestRunner) -> vo
 						away += SPOTS_APART
 					if away > 0.0 and away < 200.0:
 						spots += 1
-						nearest = minf(nearest, (at + toward * away).distance_to(stands))
+						var spot := at + toward * away
+						nearest = minf(nearest, spot.distance_to(spot.clamp(stands.position, stands.end)))
 				t.check(spots == DIRECTIONS, "the tile is refused near her and offered further off, in every direction (%d)"
 						% spots)
 				t.check(nearest >= apart, ("a van on the %s sidewalk of a street running %s, %.0fpx wide, stands %.1fpx "
-						+ "from where she is put down, at least its body and hers (%.0fpx)") % [
+						+ "from where she is put down, at least her own body (%.0fpx)") % [
 						"low" if curb < segment.section().road_start() else "high",
 						"across" if horizontal else "up", segment.section().sidewalk_px(), nearest, apart])
 

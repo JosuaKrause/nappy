@@ -44,12 +44,12 @@
  },
  "police_car": {
   "canvas": [
-   48,
-   33
+   89,
+   63
   ],
   "anchor": [
-   27,
-   24
+   50,
+   45
   ],
   "pictures": 8
  },
@@ -338,5 +338,27 @@
    61
   ],
   "pictures": 2
+ },
+ "repair_van_cable": {
+  "canvas": [
+   210,
+   159
+  ],
+  "anchor": [
+   111,
+   123
+  ],
+  "pictures": 4
+ },
+ "repair_van_power": {
+  "canvas": [
+   210,
+   159
+  ],
+  "anchor": [
+   111,
+   123
+  ],
+  "pictures": 4
  }
 }

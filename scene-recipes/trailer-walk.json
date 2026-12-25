@@ -14,15 +14,15 @@
   },
   "playback": {
     "settled_camera": true,
-    "walk": "0.34s8.09w",
+    "walk": "0.25s5.99w",
     "smooth": true,
-    "duration": 8.43,
-    "capture_at": 3.98,
+    "duration": 6.24,
+    "capture_at": 2.95,
     "observations": [
-      {"tick":39,"subject":"player","condition":"moving"},
-      {"tick":119,"subject":"player","condition":"moving"},
-      {"tick":200,"subject":"player","condition":"moving"},
-      {"tick":249,"subject":"player","condition":"moving"}
+      {"tick":29,"subject":"player","condition":"moving"},
+      {"tick":88,"subject":"player","condition":"moving"},
+      {"tick":148,"subject":"player","condition":"moving"},
+      {"tick":184,"subject":"player","condition":"moving"}
     ]
   }
 }

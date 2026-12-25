@@ -30,7 +30,7 @@ extends RefCounted
 ## **break-off**. See `Tuning.PURSUIT_SHAKEN_OFF`.
 ##
 ## What boxes it in, in both directions: **walking must still lose** and **running must still win**
-## inside `Tuning.PURSUIT_TIME`, both at 38px/s of authority against the day-3 dog, and the stand-off has to
+## inside `Tuning.PURSUIT_TIME`, both at 51px/s of authority against the day-3 dog, and the stand-off has to
 ## be **on screen** — the visible world is 640x360 at zoom 2, so a dog standing much past 180px in
 ## front of her telegraphs off the top of the screen when she walks north or south, and the sight of
 ## it is the whole cue.
@@ -283,7 +283,7 @@ func _copy() -> PursuitSpec:
 ## usually walking *into* it — a pursuer is sited in front of her, forward is where she was going,
 ## and it is her walking into the stand-off that fires the lunge rather than her stopping — so the gap closes
 ## at `pursue_speed + WALK_SPEED` and the notice is worth about a third of what this buys. Reversing
-## a walk into a run costs another `(WALK_SPEED + RUN_SPEED) / ACCELERATION` seconds on top, during
+## a walk into a run costs another `WALK_SPEED / FRICTION + RUN_SPEED / ACCELERATION` seconds on top, during
 ## which the thing keeps coming. Measured against the day-3 dog the real window is about **two tenths
 ## of a second**.
 ##
@@ -302,18 +302,18 @@ static func standoff(pursue_speed: float, inner: float) -> float:
 ## other way:
 ##
 ##     standoff_reach + PURSUIT_MIN_MARGIN + WALK_SPEED × PURSUIT_REACTION
-##             + WALK_SPEED² / (2 × ACCELERATION)
+##             + WALK_SPEED² / (2 × FRICTION)
 ##
-## rounded up to a whole pixel, 120 for the robber's 38px lunge. **It is measured from his lunge and not
+## rounded up to a whole pixel, 138 for the robber's 38px lunge. **It is measured from his lunge and not
 ## from his catch**, as every distance rule this man has is (`standoff()`; azure-tapir #526: the
-## player's last answer there is a 116px stand-off with every rule kept, which is why his lunge is
-## 38px). Derived, never chosen: `Tuning.validate_pursuit()` refuses a copy that keeps a lower one.
+## player's last answer there is "116px, keep every rule", 0.6s of his run and a 38px lunge at the pace he had then;
+## the same 0.6s and 38px are 143px now). Derived, never chosen: `Tuning.validate_pursuit()` refuses a copy that keeps a lower one.
 ##
 ## **What it does not price: her running at him.** Like `standoff()`, it is priced for a walk; answering
 ## a raised hand is never done by running at it.
 static func least_gap_beside_her(standoff_reach: float) -> float:
 	return ceilf(standoff_reach + Tuning.PURSUIT_MIN_MARGIN + Tuning.WALK_SPEED * PURSUIT_REACTION
-			+ Tuning.WALK_SPEED * Tuning.WALK_SPEED / (2.0 * Tuning.ACCELERATION))
+			+ Tuning.WALK_SPEED * Tuning.WALK_SPEED / (2.0 * Tuning.FRICTION))
 
 ## Whether a man put down `gap` from her leaves her room to answer his raised hand, for a pursuer
 ## whose lunge is measured from `standoff_reach`: the gap is no less than `least_gap_beside_her()`.
@@ -329,4 +329,4 @@ static func lasts_until_she_can_run(notice: float) -> bool:
 ## in seconds: her reaction, then the about-turn from a walk toward him into a run. The least gap is
 ## sound only while this is no more than his notice (`Tuning.validate_pursuit()`).
 static func time_to_run_from_a_walk() -> float:
-	return PURSUIT_REACTION + (Tuning.WALK_SPEED + Tuning.RUN_SPEED) / Tuning.ACCELERATION
+	return PURSUIT_REACTION + Tuning.WALK_SPEED / Tuning.FRICTION + Tuning.RUN_SPEED / Tuning.ACCELERATION

@@ -27,8 +27,9 @@ extends CanvasLayer
 ## `HomeArrow`'s own class doc and `Palette.TASK_ARROW`.
 @onready var _task_arrow: HomeArrow = $Root/TaskArrow
 @onready var _teach: HelpText = $Root/Teach
-## Her thought in words, while the thought bubble over her stands (`_on_thought_put_up()`): in the
-## teaching line's own place and never beside it, since `HudLines` shows one line of text at a time.
+## Her thought in words, while the thought bubble over her stands (`_on_thought_put_up()`): low in the
+## picture, under where she and the pram come to with the camera leading her as far up the screen as it does,
+## so that it never lies over them, and never beside the teaching line, since `HudLines` shows one line of text at a time.
 @onready var _thought: HelpText = $Root/Thought
 
 ## Whether the debug header and the developer's furniture show — the build's own answer until
@@ -94,6 +95,10 @@ const _STATE_TEXT := {
 	GameEnums.BabyState.ASLEEP: "asleep - go home",
 	GameEnums.BabyState.CRYING: "crying - day lost",
 }
+
+## Everything the HUD draws, under one item: what is made transparent to hold the HUD back.
+func whole() -> CanvasItem:
+	return _root
 
 func _ready() -> void:
 	ScreenOrientation.pin_to_design_box(_root)
@@ -326,7 +331,7 @@ func _say(line: String, seconds: float, kind := HudLines.Teach.PLAIN) -> void:
 # The thought bubble over her, said in words: `HintWatch` reports what the cloud says
 # (`EventBus.thought_put_up`, `thought_taken_down`), `HudLines` holds which of her words and the teaching line
 # stands (one line of text at a time, inbox #2040 in dappled-hawk) and `HintWords` picks her line; this shows
-# what `HudLines` answers. Her words stand in the teaching line's own place, since the two never stand
+# what `HudLines` answers. Her words stand below the teaching line's place, clear of her; the two never stand
 # together, and follow the cloud with no tail of their own, whether or not the control lessons are learned,
 # since the bubble is rationed by the run's `HintLedger`.
 

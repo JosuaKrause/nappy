@@ -1,7 +1,7 @@
 class_name PlanBoxes
 extends RefCounted
 ## **Which placed plans could matter to a stretch of ground**: each plan's box (the box round
-## everything it measures a distance from, `EventPlan.bounds()`), the reach of its field
+## everything it measures a distance from and its body, `EventPlan.bounds()`), the reach of its field
 ## (`EventPlan.field_reach()`) and whether it is placed, kept for each plan asked of by its
 ## `line_version()` (which moves wherever a plan's place or route does) and made again only where it
 ## changed. `near()` leaves out the plans whose box is at least their reach from a box: **exact, not

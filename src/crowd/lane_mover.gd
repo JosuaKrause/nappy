@@ -169,6 +169,11 @@ var _tile_ground := Rect2()
 var _crossed := -1
 var _crossed_from := INF
 var _crossed_to := -INF
+## The box ahead (`_box_ahead()`), the ground along the street it holds for and the way it was asked for.
+var _box := -1
+var _box_from := INF
+var _box_to := -INF
+var _box_direction := 0.0
 ## Its own RNG, seeded from the day and its own index. Per-agent rather than shared so a
 ## turn taken at a junction cannot depend on the order agents happen to reach junctions in
 ## — which frame timing would otherwise decide.
@@ -294,6 +299,10 @@ class Lane:
 	func crossing_street() -> StreetSection:
 		return _of._crossing_now
 
+	## Which of the streets that cross its lane it is on the road of or comes to next (`GiveWay.box_index()`).
+	func box_ahead() -> int:
+		return _of._box_ahead()
+
 	## The corridor it stands in of the streets that cross its lane, or `-1` in the block between two:
 	## `CrowdLanes.corridor_at()` where it stands, asked of every walker every tick, so the street is asked only when
 	## it leaves the corridor or the block it was in.
@@ -350,6 +359,13 @@ class Lane:
 	## Whether the street segment `tile` is on is shut to it today, the way a hard blocker is.
 	func street_is_shut_at(tile: Vector2i) -> bool:
 		return _of._segment_is_shut(tile)
+
+	## How many tiles on from `from`, a `step` each and `limit` at the most, `ClearGround` answers clear for this agent's kind:
+	## none without one to ask.
+	func clear_tiles(from: Vector2i, step: Vector2i, limit: int) -> int:
+		if _of._ground == null:
+			return 0
+		return _of._ground.clear_run(_of._strategy.clear_ground_kind(_of._vertical), from, step, limit)
 
 	## Whether it stands somewhere it could have got to on its own.
 	func stands_on_a_street() -> bool:
@@ -679,7 +695,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	if _speed < range_of_speed.x or _speed > range_of_speed.y:
 		return "actor speed is outside its ordinary generation range"
 	_cruise = _speed
-	if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture():
+	if not _may_stand_here() or not _within_the_map_with_room_for_its_picture():
 		return "actor placement fails ordinary street/body clearance"
 	if _strategy.is_in_a_pocket():
 		return "car placement is in a closed traffic pocket"
@@ -696,8 +712,8 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
 	# A placement starts the picture's own state afresh (a walker's stride at rest), which keeps a
-	# placement deterministic for a given seed, the same reason `Stroller.reset_at()` zeroes
-	# `_walk_phase` for a new day.
+	# placement deterministic for a given seed, as `Stroller.reset_at()` puts her at the start of a
+	# step for a new day.
 	restart_the_picture()
 	_strategy.draw_the_door_answer()
 	_roll_a_place(axis_roll)
@@ -825,7 +841,7 @@ func _settle_junction() -> void:
 ## legitimately begin outside the map. Everywhere else outside the map is refused, the same
 ## exception `cannot_go_on()` makes: a walker placed out there would find every direction blocked
 ## and go nowhere, which is worse than the retry `_recycle` already has to make anyway.
-func _stands_on_a_street() -> bool:
+func _may_stand_here() -> bool:
 	var tile := _map.world_to_tile(position)
 	if _segment_is_shut(tile):
 		return false
@@ -842,6 +858,10 @@ func _stands_on_a_street() -> bool:
 	if not _strategy.may_be_placed_on(tile):
 		return false
 	return _map.is_street(tile)
+
+## Whether it stands where a roll may leave it: somewhere it may stand, and no ground its kind is never rolled onto.
+func _stands_on_a_street() -> bool:
+	return _may_stand_here() and _strategy.may_be_rolled_onto(_map.world_to_tile(position))
 
 ## **Recycles this agent (`_recycle()`) where nobody can see it go** (`_out_of_view()`): what
 ## `Crowd.recycle_cars_on()` asks of a car a body has landed on. An agent in her view is left as it
@@ -1070,6 +1090,8 @@ func speed() -> float:
 ## shortens as it runs up the screen (`CarTurn.seen_pace_at()`), and at its whole pace again the frame the arc
 ## ends, so the speed seen steps there where the arc meets a street running up the screen.
 func velocity() -> Vector2:
+	if _turn == null:
+		return _strategy.paced_velocity((Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)) * _speed)
 	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
 	return _strategy.paced_velocity(heading() * _speed * pace)
 
@@ -1081,7 +1103,7 @@ func velocity() -> Vector2:
 ## diagonal is across the traffic it was queueing with. It ties to the axis it came in on,
 ## which is the half of the turn it has not yet finished.
 func travelling_vertically() -> bool:
-	if _is_in_the_arc():
+	if _turn != null and _is_in_the_arc():
 		var forward := heading()
 		return absf(forward.y) >= absf(forward.x)
 	return _vertical
@@ -1115,12 +1137,23 @@ func junction_occupied() -> Vector2i:
 
 ## The junction this agent is coming to, whether or not it is in it yet.
 func junction_ahead() -> Vector2i:
-	return GiveWay.junction_at(GiveWay.box_index(_crossing_now, _along(), _direction), _corridor,
-			_vertical)
+	return GiveWay.junction_at(_box_ahead(), _corridor, _vertical)
 
 ## Distance from this agent's nose to the near edge of that box. Negative once it is inside.
 func distance_to_junction() -> float:
-	return GiveWay.distance_to_box(_crossing_now, _along(), _direction, _nose)
+	return (GiveWay.box_near_edge(_crossing_now, _box_ahead(), _direction) - _along()) * _direction - _nose
+
+## Which road's box it is in or comes to next (`GiveWay.box_index()`), kept for as long as it is on the same tile and goes the
+## same way: the crowd, the lane and the brake ask it several times a tick.
+func _box_ahead() -> int:
+	var along := _along()
+	if along <= _box_from or along >= _box_to or _direction != _box_direction:
+		var tile := _crossing_now.coordinate_at(along)
+		_box_from = _crossing_now.px_of(tile)
+		_box_to = _crossing_now.px_of(tile + 1)
+		_box_direction = _direction
+		_box = GiveWay.box_index(_crossing_now, along, _direction)
+	return _box
 
 ## Which way it is pointing, in world space: a unit vector along its actual line of travel,
 ## **continuous through a turn**.
@@ -1133,7 +1166,7 @@ func distance_to_junction() -> float:
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.
 func heading() -> Vector2:
-	if _is_in_the_arc():
+	if _turn != null and _is_in_the_arc():
 		return _turn.heading_at(_turn.distance_travelled())
 	return Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)
 
@@ -1301,6 +1334,7 @@ func _face(vertical: bool) -> void:
 	if _shape != null:
 		_take_the_shape()
 	_crossed_to = -INF
+	_box_to = -INF
 
 ## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
 func _cross_at(along: float) -> void:
@@ -1508,6 +1542,8 @@ func has_the_box_it_turns_in() -> bool:
 ## The obvious symmetric version — "outside the box" — makes the approach lane uninhabitable,
 ## because anything recycled just outside it qualifies again on the very next frame.
 func _has_left_the_field() -> bool:
+	if _field.is_well_inside(position):
+		return false
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var at := _along()
@@ -1577,9 +1613,10 @@ const ENTRY_SPREAD := 420.0
 ## street though it had no room or was in a pocket.
 const ENTRY_ROLLS := 6
 
-## How many it makes at the most when none of those stood on a street at all: its last roll is then
-## where it comes in, and that can be inside a body (a walker keeps whatever it is placed in until it
-## walks out). Rolls are cheap and an agent that cannot be placed on a street in this many has only
+## How many it makes at the most, for one of two reasons. When none of those stood on a street at all, its
+## last roll is where it comes in, and that can be inside a body (a walker keeps whatever it is placed in
+## until it walks out). When every one that did put a car in a junction somebody is in, it would come down
+## on them. Rolls are cheap and an agent that cannot be placed on a street in this many has only
 ## the fallback after the loop.
 const ENTRY_ROLLS_AT_MOST := 24
 
@@ -1609,10 +1646,11 @@ const SEAT_ROLLS := 6
 ##
 ## And it has to be a piece of road **nobody is on**. A recycled car that cannot see the lane it
 ## lands in leaves the positional resolve to sort it out, which is the resolve doing a placement's
-## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street,
-## and when none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`, because the last roll is what it
-## keeps then and may be inside a body; an entry band with nothing free in it must still put the
-## car somewhere.
+## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street and
+## put no car in a junction somebody is in. When none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`: the
+## last roll is what it keeps if none stood on a street, and may be inside a body, and a car that keeps
+## one in such a junction comes down on whoever is there. An entry band with nothing free in it must
+## still put the car somewhere.
 ##
 ## **And it has to be somewhere with a way out of it.** A spot inside a pocket — a junction whose
 ## four arms are all held — is refused exactly the way a spot with no room is, because an agent put
@@ -1644,10 +1682,12 @@ func _recycle() -> void:
 		reset_physics_interpolation()
 		return
 	var legal: Array = []
+	var is_clear := false
 	for attempt in ENTRY_ROLLS_AT_MOST:
 		# `ENTRY_ROLLS` are the preference; the rest are only for an agent none of those stood on a
-		# street for, since the last roll is what it keeps then, and that one may be inside a body.
-		if attempt >= ENTRY_ROLLS and not legal.is_empty():
+		# street for, since the last roll is what it keeps then, and that one may be inside a body, and for a car
+		# they all put in a junction somebody is in: it would come down on them.
+		if attempt >= ENTRY_ROLLS and is_clear:
 			break
 		_choose_lane(_rng.randf())
 		var bounds := _field.along_bounds(_vertical)
@@ -1675,8 +1715,10 @@ func _recycle() -> void:
 				and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 			legal = []
 			break
-		if legal.is_empty():
-			legal = _placement_taken()
+		if not is_clear:
+			is_clear = _strategy.is_clear_of_crossing_traffic()
+			if legal.is_empty() or is_clear:
+				legal = _placement_taken()
 	if not legal.is_empty():
 		_take_the_placement(legal)
 	_strategy.join_the_back_of_the_queue()

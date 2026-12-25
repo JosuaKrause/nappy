@@ -32,6 +32,7 @@ static func _on_the_road(def: EventDef, sector: int) -> FakeEvent:
 	event.is_a_car = true
 	event.travels = true
 	event.shape = def.ground_shape()
+	event.car_ground = def.vehicle_ground()
 	return event
 
 ## Heading each way: no more pictures than its own on no call; on one, a picture for each lamp that way shows, as

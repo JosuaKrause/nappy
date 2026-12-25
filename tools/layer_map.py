@@ -141,7 +141,12 @@ FILES: dict[str, str] = {
     "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
+    # the windows a chute can hang from, handed by the fronts to the seals' planner: points and a question over them
+    "src/city/upper_windows.gd": "data",
     "src/city/garbage_sacks.gd": "model",
+    "src/city/taken_ground.gd": "model",
+    "src/city/chalk_marks.gd": "model",  # where a chalk mark may stand, read off the map
+    "src/city/trash_kit.gd": "data",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",
     "src/city/graffiti_places.gd": "model",
@@ -149,8 +154,10 @@ FILES: dict[str, str] = {
     "src/city/park_layout.gd": "model",
     # what stands in a park and where, held by the map beside the layout it is laid by
     "src/city/park_furniture.gd": "model",
+    "src/city/playground.gd": "model",
     # the ground a bench takes, and which picture each thing of a park is: names and sizes alone
     "src/city/park_seat.gd": "data",
+    "src/city/park_bin.gd": "data",
     "src/city/park_things.gd": "data",
     "src/city/park_paths.gd": "model",
     "src/city/ground_tiles.gd": "model",
@@ -249,6 +256,12 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
     "VehicleFootprint._made": "the footprints of a table of constants, each made once and never written",
+    "VehicleKit._every": "the vehicles rendered from a model, a table of constants, each made once and never written",
+    "VehicleKit._by_name": "the same rows by name",
+    "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
+    "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "SiteCrew._across": "the two who work at a site, made once from constants and never written",
+    "SiteCrew._up": "the same two on a street running up the screen",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

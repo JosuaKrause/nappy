@@ -20,11 +20,9 @@ var _pit_chunks: Dictionary = {}
 
 const TREE_PIT := &"props/tree_pit"
 
-## The atlas group the street's decoration is drawn from — the five litter decals and
-## the tree bed here, and the trees, the bollard, the swing frame, the garbage sack and its pile
-## that `Prop` draws. One group rather than two, because they are placed and dressed together
-## and a street shows them together: a sack on the kerb beside a tree over a bed of litter is
-## exactly the run of sprites the composite was asked to stop breaking between. The group's
+## The atlas group the street's decoration is drawn from: the tree bed here, and the trees and the bollard
+## that `Prop` draws. The litter is on the garbage's own page (`TrashKit.ATLAS_GROUP`), which the city holds on the
+## days that have any. This group's
 ## lifetime is the city's: `City.build()` acquires it before the first day is drawn and
 ## `City._exit_tree()` releases it.
 const DECORATION_ATLAS := &"decoration"
@@ -116,7 +114,7 @@ func _prepare_chunk(key: Vector2i) -> void:
 	_resident[key] = layer
 	for entry: Litter.Placed in _litter_chunks.get(key, []):
 		var texture := _atlas.region(Litter.TEXTURES[entry.texture_index])
-		layer.append(texture, Rect2(entry.position - texture.get_size() * 0.5, texture.get_size()))
+		layer.append(texture, Rect2((entry.position - texture.get_size() * 0.5).round(), texture.get_size()))
 	for entry: Fixture in _pit_chunks.get(key, []):
 		if not _map.is_tree_pit_emptied(entry.tile()):
 			var texture := _atlas.region(TREE_PIT)
@@ -127,7 +125,7 @@ func _draw() -> void:
 		return
 	for entry in _placed:
 		var texture := _atlas.region(Litter.TEXTURES[entry.texture_index])
-		_drawer.draw(self, texture, Rect2(entry.position - texture.get_size() * 0.5,
+		_drawer.draw(self, texture, Rect2((entry.position - texture.get_size() * 0.5).round(),
 				texture.get_size()), Rect2())
 	var pit := _atlas.region(TREE_PIT)
 	for entry in _street_tree_pits:

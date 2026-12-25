@@ -12,7 +12,7 @@ extends RefCounted
 
 ## Her own width: the room her own sidewalk must leave beside a solid body.
 const ROOM := 2.0 * Tuning.PLAYER_BODY_RADIUS
-## The room the far sidewalk must leave beside a solid body to be open: a body's reach (`solid_reach()`) is where
+## The room the far sidewalk must leave beside a solid body to be open: a body's reach (`EventInstance.solid_box()`) is where
 ## her *centre* comes to rest against it, so it holds her radius already, and what is left to the curb needs
 ## hold only the other radius for her centre to pass.
 const FAR_ROOM := Tuning.PLAYER_BODY_RADIUS
@@ -118,13 +118,14 @@ func farthest_far_lane_from(point: Vector2) -> Vector2:
 			far = lane
 	return far
 
-## **The widest gap between a body and an edge of her sidewalk**, in pixels: the body centred at `body`
-## with `half_width` about it. Her own width (`2 * Tuning.PLAYER_BODY_RADIUS`) is the least that leaves
+## **The widest gap between a body and an edge of her sidewalk**, in pixels: the solid `body`
+## on the ground it keeps her off. Her own width (`2 * Tuning.PLAYER_BODY_RADIUS`) is the least that leaves
 ## her room; zero where the point is on no sidewalk.
-func room_beside(body: Vector2, half_width: float) -> float:
+func room_beside(body: Rect2) -> float:
 	if not _on_a_sidewalk:
 		return 0.0
-	var offset := _across_of(body)
+	var offset := _across_of(body.get_center())
+	var half_width := _half_across(body)
 	return maxf(_edge_plus - (offset + half_width), _edge_minus + (offset - half_width))
 
 ## Her sidewalk's stretch from the point of her way `px` along the street, as a world rectangle: the
@@ -155,7 +156,7 @@ func is_a_way_across(events: EventManager, crossings: NearestCrossing, from_px: 
 		if _is_loud_on_the_far_stretch(thing, from_px, to_px):
 			return false
 	for body in events.bodies_centred_on(stretch):
-		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.body_position(), body.solid_reach()) <= FAR_ROOM:
+		if body.inspects_her() or body.is_a_boom() or _far_room_beside(body.solid_box()) <= FAR_ROOM:
 			return false
 	for tile in _tiles_of(stretch):
 		if not _map.is_open(tile):
@@ -250,9 +251,14 @@ func _far_edge(low: bool) -> float:
 	return -_far_end if low else -_far_near
 
 ## The widest gap between a body and an edge of the far sidewalk, as `room_beside()` is for her own.
-func _far_room_beside(body: Vector2, half_width: float) -> float:
-	var offset := _across_of(body)
+func _far_room_beside(body: Rect2) -> float:
+	var offset := _across_of(body.get_center())
+	var half_width := _half_across(body)
 	return maxf(_far_edge(false) - (offset + half_width), (offset - half_width) - _far_edge(true))
+
+## Half of what `body` takes across the street.
+func _half_across(body: Rect2) -> float:
+	return absf(_across.dot(body.size)) * 0.5
 
 func _band(low: float, high: float, from_px: float, to_px: float) -> Rect2:
 	var corner := _on_way + _across * low + _axis * from_px

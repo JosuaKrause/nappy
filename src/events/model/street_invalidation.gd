@@ -9,7 +9,7 @@ extends RefCounted
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
 ## that closes ground (`MainRoadOpenRule`); no standing body over the foot of one of the city's fixtures
-## (`FixtureGroundRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
+## (`FixtureGroundRule`); no row whose leaves would lie on the road or round a tree (`GroundAheadRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
 ## take (`SharedGroundRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
@@ -32,6 +32,7 @@ var _rules: Array[StreetRule] = []
 var _ground: RouteLineGround
 var _line_rule: RouteLineRule
 var _way_rule: WayAcrossRule
+var _ground_ahead: GroundAheadRule
 ## The box round each plan the room is weighed among (`room_around()`).
 var _boxes: PlanBoxes
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
@@ -63,6 +64,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
 	_rules.append(FixtureGroundRule.new(map))
+	_ground_ahead = GroundAheadRule.new(map)
+	_rules.append(_ground_ahead)
 	_rules.append(ParkGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
@@ -79,6 +82,17 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
+
+## **Turns `candidate`, just built and not judged yet, right about where what lies ahead of it would lie on somebody or on no
+## ground of its own and has room the other way** (`GroundAheadRule`), so that the man with the leaf blower stands where he
+## was put with his leaves on his other side. Leaves every other row, and one with room neither way, as it was built.
+func turn_to_its_ground(candidate: EventPlan, around: Array[EventPlan]) -> void:
+	if not candidate.row().look().has_ground_ahead() or _ground_ahead.has_room_ahead(candidate, around):
+		return
+	var way := candidate.faces()
+	candidate.face(-way)
+	if not _ground_ahead.has_room_ahead(candidate, around):
+		candidate.face(way)
 
 ## **From here on no row may be loud on `ground`** (world rects, `QuietGroundRule`). Said by the
 ## dawn phase that has stood what the ground is kept for, so those rows were judged without it.
@@ -267,6 +281,8 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 ## - `EventScheduler.EVENT_SPACING_ANY` — nothing is ever drawn inside anything else. Two tiles, thousands of
 ##   candidates, so refusing costs a re-roll and nothing else. Asked here among the placed rows; what
 ##   stands besides them, the seals and the region wall's bodies, is `SharedGroundRule`'s to ask of.
+##   A parked vehicle is longer than that either way, so beside one the ground of the two bodies is asked as well
+##   (`EventPlan.shares_ground_with()`).
 ## - **Nothing else happens inside a lethal event's field.** `Tuning.validate_event()` states the
 ##   telegraph contract *per event* and the player experiences the sum, so at one event per block
 ##   "walk out of this radius" can quietly mean "walk into the next one". For a row that only costs
@@ -295,7 +311,7 @@ static func room_around(candidate: EventPlan, already: Array[EventPlan],
 		if not plan.is_placed():
 			continue
 		var gap := candidate.gap_to(plan)
-		if gap < EventScheduler.EVENT_SPACING_ANY:
+		if gap < EventScheduler.EVENT_SPACING_ANY or candidate.shares_ground_with(plan):
 			return -INF
 		if plan.keeps_its_field_clear() and gap < plan.field_reach():
 			return -INF
