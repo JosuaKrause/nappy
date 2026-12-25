@@ -3,7 +3,8 @@ extends RefCounted
 ## **Which words her thought has on the HUD**: the one place that says which hint says what, as
 ## `HintSigns` is the one place for the signs beside a picture and `HintPictures` for the pictures.
 ## A pure lookup from the hint's id (`HintKind.id_of()`, which `EventBus.thought_put_up` carries),
-## the way its arrow points and, for a thought about a thing she has seen, the id of its case
+## the way its arrow points, the case the thought reports where it has one (the wrong way's shut street,
+## `BackToRouteWatcher.SHUT_WAY`) and, for a thought about a thing she has seen, the id of its case
 ## (`SeenCase.id_of()`) and the key of what she calls it (`ThoughtSpec.called_as()`) to the line (`Texts`) the HUD
 ## shows while the bubble stands. **A case is never read from a direction**: the thing's case is said by what the
 ## thought reports. **A line about a thing names the thing**: the sentence of its case holds her name for it
@@ -11,8 +12,8 @@ extends RefCounted
 ## say a line alike and no line says a case without a thing; a thing she has no name for says nothing.
 ##
 ## **A line is true whenever it is said**: no line names a way or a place she could not know, so the wrong way
-## on day 1 says only that this is not right (while its arrow is up) or what she is after (once the arrow is
-## off), whichever way the arrow points.
+## on day 1 says only, while its arrow is up, that this is not the way she planned, or on a shut street that
+## this does not look right, and once the arrow is off what she is after, whichever way the arrow points.
 ## An id no hint has says nothing.
 
 ## What each hint says, by id, for a hint that has one line whatever its arrow does.
@@ -34,7 +35,8 @@ func _init() -> void:
 	_by_case[SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)] = Texts.THOUGHT_KEEP_AWAY
 
 ## The line hint `hint` says while its bubble stands with its arrow pointing `direction` on the screen
-## (`Vector2i.ZERO` for no arrow), about a thing of case `about` (empty for none) that she calls `called` (a key of
+## (`Vector2i.ZERO` for no arrow), with the case `about` (a thing's, or the wrong way's shut street; empty for
+## none), about a thing that she calls `called` (a key of
 ## `Texts.THING_NAMES`, or for a door she may walk through, `WalkThroughHutWatcher.HUT`), or "" for an id no hint
 ## has. A thought about a thing she has seen says its case's line with her name for the thing; with no case or no name it says nothing.
 func line_for(hint: StringName, direction: Vector2i, about := &"", called := &"") -> String:
@@ -43,7 +45,7 @@ func line_for(hint: StringName, direction: Vector2i, about := &"", called := &""
 	if hint == HintKind.id_of(HintKind.Kind.TURN_BACK):
 		return Texts.THOUGHT_BLOCKED if direction == Vector2i.ZERO else Texts.THOUGHT_BLOCKED_GO_BACK
 	if hint == HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE):
-		return Texts.THOUGHT_WRONG_WAY if _is_an_arrow(direction) else Texts.THOUGHT_WRONG_WAY_NO_ARROW
+		return _off_the_way(direction, about)
 	if hint == HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT):
 		return _doors.get(called, "")
 	return _plain.get(hint, "")
@@ -61,6 +63,8 @@ func every_line() -> Array[String]:
 			var line := line_for(HintKind.id_of(kind), direction)
 			if line != "" and not lines.has(line):
 				lines.append(line)
+	lines.append(line_for(HintKind.id_of(HintKind.Kind.BACK_TO_ROUTE), Vector2i.LEFT,
+			BackToRouteWatcher.SHUT_WAY))
 	var avoid := HintKind.id_of(HintKind.Kind.WALK_WIDE)
 	for called: StringName in Texts.THING_NAMES.keys():
 		for case_id: StringName in _by_case.keys():
@@ -68,6 +72,13 @@ func every_line() -> Array[String]:
 			if line != "" and not lines.has(line):
 				lines.append(line)
 	return lines
+
+## What the wrong way says: with no arrow what she is after, and with one that this is not the way she
+## planned, or on a shut street that it does not look right.
+func _off_the_way(direction: Vector2i, about: StringName) -> String:
+	if not _is_an_arrow(direction):
+		return Texts.THOUGHT_WRONG_WAY_NO_ARROW
+	return Texts.THOUGHT_WRONG_WAY if about == BackToRouteWatcher.SHUT_WAY else Texts.THOUGHT_OFF_THE_PLAN
 
 ## What a thing of case `about` that she calls `called` says: the case's sentence with the name and the sound, with
 ## its first letter capital; "" where she has no name or no sound for it, or no sentence for the case.

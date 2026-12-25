@@ -394,7 +394,8 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 					at_mouth.shut_the_sidewalk(map, true)
 					at_mouth.shut_the_sidewalk(map, false)
 				elif held != null:
-					held.hold(key, HeldStreets.Why.SEAL)
+					for why in at_mouth.holds_its_street_for():
+						held.hold(key, why)
 			continue
 		if not may_seal(map, spec, route, segment):
 			continue
@@ -439,7 +440,8 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		else:
 			planned.append_array(sited.bodies())
 			if held != null:
-				held.hold(key, HeldStreets.Why.SEAL)
+				for why in sited.holds_its_street_for():
+					held.hold(key, why)
 	map.set_seal_tree_pits(emptied)
 	planned.append_array(_thin_soft_pairs(map, soft_pairs, rng))
 	var beside_the_mouths := doors.duplicate()
@@ -876,11 +878,20 @@ class SitedSeal extends RefCounted:
 	func bodies() -> Array[EventPlan]:
 		return _bodies
 
+	## What a hard seal's street is held for: the seal, and its noise where that is what shuts the street
+	## to her (`EventDef.shuts_a_street_by_its_noise()`).
+	func holds_its_street_for() -> Array[HeldStreets.Why]:
+		var whys: Array[HeldStreets.Why] = [HeldStreets.Why.SEAL]
+		if _bodies.any(func(body: EventPlan) -> bool: return body.row().shuts_a_street_by_its_noise()):
+			whys.append(HeldStreets.Why.NOISE)
+		return whys
+
 	## What follows an authored seal, which `seal_street()` leaves to its caller: a hard seal's
 	## street held on the map, a soft seal's two sidewalks shut.
 	func stand_whole(map: CityMap) -> void:
 		if candidate.strength == Strength.HARD:
-			map.hold_segment(segment.key(), HeldStreets.Why.SEAL)
+			for why in holds_its_street_for():
+				map.hold_segment(segment.key(), why)
 		else:
 			shut_the_sidewalk(map, true)
 			shut_the_sidewalk(map, false)
