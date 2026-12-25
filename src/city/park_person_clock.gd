@@ -15,6 +15,9 @@ extends RefCounted
 ## each draw from a stream of their own, so a person left alone for a minute and then run on to now is
 ## where they would have been had every frame asked (`run_to()`): nothing is owed and nothing jumps.
 ##
+## **Who swings and who pushes are one movement**: both take the time of the swing from one number of their own
+## (`together`), so the hands are at the back when the seat comes to them, while each blinks by themselves.
+##
 ## Pure: no node, no scene and no engine clock.
 
 ## The looks of a head, by the word their pictures carry: ahead, eyes shut, and turned a little to
@@ -105,12 +108,14 @@ var _settled: StringName
 var _settled_before: StringName
 var _pose_changes := 0.0
 var _coming: Array[Held] = []
+## One swing there and back of who swings or who pushes, empty for everybody else.
+var _round: Array[Held] = []
 
 var _next_change := 0.0
 
 ## The clock of somebody of `kind`, at the start of their day. `play` is which of `PLAYS` a child is at,
-## and nobody else's.
-func _init(kind: ParkPeople.Pose, roll: int, play: StringName = PLAYS[0]) -> void:
+## and nobody else's; `together` is what who swings and who pushes share (`ParkPeople.Placed.together()`).
+func _init(kind: ParkPeople.Pose, roll: int, play: StringName = PLAYS[0], together := 0) -> void:
 	_kind = kind
 	_play = play
 	_breath_chance.seed = hash([roll, "breath"])
@@ -130,9 +135,14 @@ func _init(kind: ParkPeople.Pose, roll: int, play: StringName = PLAYS[0]) -> voi
 		ParkPeople.Pose.STANDING:
 			_settled = ON_A_LEG[_pose_chance.randi_range(0, 1)]
 			_pose_changes = _pose_chance.randf_range(0.0, ON_ONE_LEG.y)
-		ParkPeople.Pose.CHILD_ON_FOOT:
-			_settled = ON_BOTH
-			_pose_changes = INF
+		ParkPeople.Pose.CHILD_SWINGING, ParkPeople.Pose.CHILD_PUSHING:
+			_pose_chance.seed = hash([together, "swing"])
+			var pace := _between(_pose_chance, ParkSwing.PACE)
+			_round = ParkSwing.swinging(pace) if kind == ParkPeople.Pose.CHILD_SWINGING else ParkSwing.pushing(pace)
+			_pose_changes = -_pose_chance.randf() * ParkSwing.THERE_AND_BACK * pace
+			while _pose_changes <= 0.0:
+				_pose_on()
+			_settled = _pose
 		_:
 			_settled = RESTS_IN[play]
 			_pose_changes = _pose_chance.randf_range(0.0, CHILD_RESTS.y)
@@ -205,6 +215,8 @@ func _pose_on() -> void:
 			ParkPeople.Pose.STANDING:
 				_coming.append(Held.new(ON_BOTH, ON_BOTH_LEGS))
 				_settle_in(ON_A_LEG[1 - ON_A_LEG.find(_settled)], ON_ONE_LEG)
+			ParkPeople.Pose.CHILD_SWINGING, ParkPeople.Pose.CHILD_PUSHING:
+				_coming.append_array(_round)
 			_:
 				_play_on()
 	var held: Held = _coming.pop_front()

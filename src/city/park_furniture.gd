@@ -231,7 +231,7 @@ func _init(layout: ParkLayout, number: int, lots: float, playground: Playground)
 	for piece in _pieces:
 		_drawn.append(piece.drawn())
 	if playground != null:
-		for spot in playground.children():
+		for spot in playground.children() + playground.at_the_swings():
 			_drawn.append(spot.room())
 	if layout.middle() != &"":
 		_middle = Standing.new(layout.paths().meets(), layout.middle())

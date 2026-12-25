@@ -6,7 +6,8 @@ extends ScenerySprite
 ## `ParkFurniture`'s, asked by the city that dresses the park (`City._furnish_the_park()`).
 ##
 ## **A bench somebody sits on is drawn with them** (`ParkFigure`), since the arm rest nearer the viewer lies over who sits
-## there; until they are taken down the bench itself draws nothing and stays solid (`seat_somebody()`).
+## there; until they are taken down the bench itself draws nothing and stays solid (`seat_somebody()`). **The swings somebody
+## swings on are drawn without that one seat**, which moves with who has it (`ParkSwing`).
 
 ## The page a park's things are drawn from, held by the city while it stands.
 const PARK_ATLAS := &"park"
@@ -15,6 +16,8 @@ const LAMP := &"park_lamp"
 ## The sandbox, which is drawn in two: the box where its far edge is and its front plank where its near one is, so that whoever
 ## plays in it is between them.
 const SANDBOX := &"sandbox"
+## The swings, whose western seat somebody may have.
+const SWINGS := &"swing"
 const _POOL := &"props/street_lamp_light"
 ## What stands on a foot as round as it.
 const _ROUND: Array[StringName] = [&"fountain", &"statue", &"round_bed"]
@@ -31,6 +34,10 @@ var _shadow_at: Vector2
 var _foot := Rect2()
 var _shadow: GroundShadow = null
 var _is_taken := false
+## What is drawn, and what shadow lies, while somebody is on it, on the canvases of its own picture and shadow; nothing for a
+## bench.
+var _taken_picture := &""
+var _taken_shadow := &""
 ## How far from the thing's ground point the place is that it is sorted by among everything that stands.
 var _sorts_at := Vector2.ZERO
 ## Whether the foot is as round as what stands on it, and not a rectangle.
@@ -68,6 +75,9 @@ static func of(atlas: AtlasLibrary, drawer: SceneryDrawer, standing: ParkFurnitu
 		return thing
 	thing._foot = ParkThings.FEET[named]
 	thing._is_round = named in _ROUND
+	if named == SWINGS:
+		thing._taken_picture = ParkSwing.TAKEN
+		thing._taken_shadow = ParkSwing.TAKEN_SHADOW
 	if named == SANDBOX:
 		thing._sort_at(Vector2(0.0, thing._foot.position.y))
 	if named == &"fountain":
@@ -111,7 +121,7 @@ func _sort_at(from: Vector2) -> void:
 	_shadow_at -= from
 	_foot.position -= from
 
-## Whether somebody sits here, whose own figure draws the bench under them.
+## Whether somebody sits here, whose own figure draws the bench, or the seat of the swings, under them.
 func seat_somebody(is_taken: bool) -> void:
 	_is_taken = is_taken
 	_cast()
@@ -168,16 +178,18 @@ func _shape_of_the_foot() -> Shape2D:
 func _cast() -> void:
 	if _shadow == null:
 		return
-	if _is_taken or _shadow_picture == &"":
+	var lies := _taken_shadow if _is_taken else _shadow_picture
+	if lies == &"":
 		var none: Array[Rect2] = []
 		_shadow.cast(none)
 	else:
-		_shadow.cast_picture(_shadow_picture, _shadow_at)
+		_shadow.cast_picture(lies, _shadow_at)
 
 func _draw() -> void:
-	if _is_taken or not residence().is_resident():
+	var stands := _taken_picture if _is_taken else _picture
+	if stands == &"" or not residence().is_resident():
 		return
-	var picture := _atlas.region(ParkThings.picture(&"park_lamp_lit") if _light != null and _light.is_lit() else _picture)
+	var picture := _atlas.region(ParkThings.picture(&"park_lamp_lit") if _light != null and _light.is_lit() else stands)
 	_drawer.draw(self, picture, Rect2(_picture_at, picture.get_size()), Rect2(), Color.WHITE)
 
 ## Everything its picture and its shadow cover.

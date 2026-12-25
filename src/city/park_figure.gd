@@ -23,7 +23,10 @@ extends ScenerySprite
 ##
 ## **It leaves only with what empties its park** (`step_away()`): day 12's cordon walks the people it
 ## can see out through its last gap and takes the rest away out of her sight (`ParkCordon`). A
-## seated person's bench stays where it stood, and so do a child's pail and dug sand.
+## seated person's bench stays where it stood, and so do the seat of a swing and a child's pail and dug sand.
+##
+## **Who swings and who pushes keep their time off the residency too**, since they are one movement of two figures and one of
+## them can be resident without the other.
 
 ## The radius of each pose's shadow round its feet while shadows are drawn as polygons
 ## (`--polygon-shadows`).
@@ -31,7 +34,8 @@ const PERSON_SHADOW := {
 	ParkPeople.Pose.SITTING: 5.0,
 	ParkPeople.Pose.STANDING: 6.5,
 	ParkPeople.Pose.CHILD: 4.5,
-	ParkPeople.Pose.CHILD_ON_FOOT: 4.5,
+	ParkPeople.Pose.CHILD_SWINGING: 4.5,
+	ParkPeople.Pose.CHILD_PUSHING: 4.5,
 }
 ## The city's library (`AtlasLibrary`), whose crowd page the figure draws from and holds a
 ## reference on while it is in the tree.
@@ -59,7 +63,7 @@ func dress(library: AtlasLibrary, placed: ParkPeople.Placed, view := DrawnView.n
 	_atlas = library
 	_look = placed.look()
 	_coat = placed.coat()
-	_clock = _look.clock(placed.roll())
+	_clock = _look.clock(placed.roll(), placed.together())
 	_view = view
 	_drawer = drawer
 	position = placed.at()
@@ -110,15 +114,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_now += delta
-	if _now < _clock.next_change() or not _view.shows(self, ParkPersonLook.REACH):
+	if _now < _clock.next_change() or not residence().is_resident() or not _view.shows(self, ParkPersonLook.REACH):
 		return
 	if _clock.run_to(_now):
 		_cast()
 		queue_redraw()
 
-## Nobody is asked anything while the residency has freed their pictures or once they have gone.
+## Nobody is asked anything while the residency has freed their pictures, but for the time of a swing, or once they have gone.
 func _move_only_while_here() -> void:
-	set_process(residence().is_resident() and not _gone)
+	set_process((residence().is_resident() or _look.keeps_time_with_another()) and not _gone)
 
 ## Overrides ScenerySprite._apply_residence.
 func _apply_residence(resident: bool) -> void:

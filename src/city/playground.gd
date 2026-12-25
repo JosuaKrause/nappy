@@ -22,10 +22,12 @@ const _SETS: Array[Dictionary] = [
 	{"box": Vector2(96.0, 96.0), "pieces": {&"swing": Vector2(48.0, 46.0)},
 		"open": {Vector2i.LEFT: 75.0, Vector2i.RIGHT: 75.0, Vector2i.UP: 48.0, Vector2i.DOWN: 48.0}},
 ]
-## Where the children are, from the middle of the foot of what they are at, the first two always there: kneeling in the sandbox,
-## or on foot before the swings, clear of who swings.
+## Where the children are: kneeling in the sandbox, the first two always there,
+## and at the swings one on the western seat and one behind it, who pushes, each from the middle of the foot of what they are at.
 const _IN_THE_SAND: Array[Array] = [[Vector2(-21.0, 8.0), &"east"], [Vector2(23.0, 10.0), &"west"], [Vector2(1.0, -15.0), &"south"]]
-const _BY_THE_SWINGS: Array[Array] = [[Vector2(-34.0, 36.0), &"east"], [Vector2(36.0, 34.0), &"west"]]
+const _BEHIND_THE_SEAT := Vector2(-15.0, -18.0)
+## See `seat_at()`.
+const _SEAT := Vector2(-15.0, 0.0) + ParkSwing.BEFORE_THE_FRAME
 ## Where the middle of the mat is from the slide's own.
 const _MAT := Vector2(-48.0, 1.0)
 
@@ -55,16 +57,19 @@ const _SWING_REACH := Vector2(60.0, 30.0)
 ## The room a child is given, in px across and up from its feet, as every other of a park's people has it (`ParkPeople.ROOM_FOR`).
 const CHILDS_ROOM := Vector2(14.0, 26.0)
 
-## A place a child is at: where, the way it faces, and whether it is on foot and not kneeling in the sand.
+## What a child does at its place.
+enum Play { IN_THE_SAND, SWINGS, PUSHES }
+
+## A place a child is at: where, the way it faces, and what it does there.
 class Spot extends RefCounted:
 	var _at: Vector2
 	var _way: StringName
-	var _is_on_foot: bool
+	var _play: Play
 
-	func _init(at: Vector2, way: StringName, on_foot: bool) -> void:
+	func _init(at: Vector2, way: StringName, does: Play) -> void:
 		_at = at
 		_way = way
-		_is_on_foot = on_foot
+		_play = does
 
 	func at() -> Vector2:
 		return _at
@@ -72,8 +77,8 @@ class Spot extends RefCounted:
 	func way() -> StringName:
 		return _way
 
-	func is_on_foot() -> bool:
-		return _is_on_foot
+	func play() -> Play:
+		return _play
 
 	## The room kept for the child here.
 	func room() -> Rect2:
@@ -123,12 +128,24 @@ func open_at(side: Vector2i) -> float:
 	var along: float = _open[side]
 	return along + (_corner.x if side.x == 0 else _corner.y)
 
-## Where children may be, those that come first to be filled first: in the sandbox, or by the swings where there is none.
+## Where children may kneel in the sandbox, those that come first to be filled first; none where there is no sandbox.
 func children() -> Array[Spot]:
 	var found: Array[Spot] = []
 	var sandbox := place_of(&"sandbox")
-	for spot in _IN_THE_SAND if sandbox.is_finite() else _BY_THE_SWINGS:
+	if not sandbox.is_finite():
+		return found
+	for spot in _IN_THE_SAND:
 		var off: Vector2 = spot[0]
 		var way: StringName = spot[1]
-		found.append(Spot.new((sandbox if sandbox.is_finite() else place_of(&"swing")) + off, way, not sandbox.is_finite()))
+		found.append(Spot.new(sandbox + off, way, Play.IN_THE_SAND))
 	return found
+
+## Where the two at the swings are, who swings and who pushes, both facing the viewer as the swings do. Neither is there without
+## the other.
+func at_the_swings() -> Array[Spot]:
+	var swings := place_of(&"swing")
+	return [Spot.new(seat_at(swings), &"south", Play.SWINGS), Spot.new(swings + _BEHIND_THE_SEAT, &"south", Play.PUSHES)]
+
+## Where who swings is placed on the swings whose foot has its middle at `swings`: under the western seat.
+static func seat_at(swings: Vector2) -> Vector2:
+	return swings + _SEAT
