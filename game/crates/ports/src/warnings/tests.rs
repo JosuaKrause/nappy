@@ -50,6 +50,8 @@ struct Corners {
     refused: bool,
     begins: Vec2,
     last: Vec2,
+    /// How much longer than 80 px its turns are.
+    longer: f64,
     asked: RefCell<Vec<TurnAsk>>,
 }
 
@@ -70,13 +72,14 @@ impl Turns for Corners {
             exit_heading: Vec2::ZERO,
             exit_lane: LaneKey::of(lane),
             exit_corridor: 0,
-            length: 80.0,
+            length: 80.0 + self.longer,
             covered: 0.0,
             room_behind: 0.0,
         })
     }
     fn along(&self, _turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
-        (self.last + Vec2::new(covered - 80.0, 0.0), Vec2::ZERO)
+        let left = 80.0 + self.longer - covered;
+        (self.last - Vec2::new(left, 0.0), Vec2::ZERO)
     }
     fn places_of_a_long_turn(&self, _turn: &TurnNow) -> Vec<Vec2> {
         vec![self.begins, self.last]
@@ -600,4 +603,90 @@ fn the_last_street_of_the_map_is_a_crossing_though_the_map_is_longer_one_way() {
     }]);
     roads(&map, &today, &stop, &turns);
     assert_eq!(turns.asked.borrow().len(), 2);
+}
+
+/// Where the paving of the city of [`town`] ends on the second street across, coming from the west.
+fn paving_ends(map: &CityMap) -> f64 {
+    let row = map.grid().tile_at(Vec2::new(0.0, street_line())).y;
+    let paved_up_to = (0..100)
+        .rev()
+        .find(|x| !map.is_driveable_at(false, Cell::new(*x, row)))
+        .expect("a paved tile");
+    map.grid().start_of(Cell::new(paved_up_to + 1, row)).x()
+}
+
+#[test]
+fn a_road_round_a_corner_is_cut_short_of_paving_along_all_its_legs() {
+    let (map, today) = town(Some((1, 0, 0)));
+    let paving_ends = paving_ends(&map);
+    let stop = a_stop(lattice().up().start_px(3) + 500.0);
+    // The arc ends on the paving, far from the stop.
+    let turns = Corners {
+        begins: Vec2::new(700.0, 300.0),
+        last: Vec2::new(paving_ends - 200.0, street_line()),
+        ..Corners::default()
+    };
+    let car = VehicleFootprint::of("crowd_car").half_length(false);
+    let found = roads(&map, &today, &stop, &turns);
+    assert_eq!(found.len(), 3);
+    for road in &found {
+        // Cut a quarter tile and the car's reach short of the first place on paving.
+        let end = road[road.len() - 1].x();
+        assert!(
+            end >= paving_ends + car - 1.0 && end <= paving_ends + car + 9.0,
+            "{road:?} ends at {end}, the paving at {paving_ends}"
+        );
+    }
+}
+
+#[test]
+fn each_way_up_to_a_stop_has_its_own_place_and_the_vehicle_its_own_reach() {
+    let (map, today) = town(Some((1, 0, 0)));
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let way = |out: Vec2, x: f64| {
+        let at = Vec2::new(x, street_line());
+        StopOnAWay {
+            out,
+            at,
+            furthest: at,
+        }
+    };
+    let west = way(Vec2::LEFT, paving_ends(&map) + 800.0);
+    let east = way(Vec2::RIGHT, paving_ends(&map) + 900.0);
+    let stop = FrontStop(vec![west, east]);
+    let refused = Corners {
+        refused: true,
+        ..Corners::default()
+    };
+    for name in ["crowd_car", "fire_truck"] {
+        let vehicle = VehicleFootprint::of(name);
+        let found = roads_to_a_stop(now, &stop, false, &vehicle, &refused);
+        let kept = 800.0 - vehicle.half_length(false);
+        let end = west.at - Vec2::new(kept, 0.0);
+        assert_eq!(found[0], [west.at, end], "{name}");
+        assert_eq!(found[1][0], east.at, "{name}");
+    }
+}
+
+#[test]
+fn a_turn_is_gone_round_by_quarters_of_its_own_length() {
+    let (map, today) = town(None);
+    let stop = a_stop(1000.0);
+    let turns = Corners {
+        begins: Vec2::new(700.0, 300.0),
+        last: Vec2::new(900.0, street_line()),
+        longer: 40.0,
+        ..Corners::default()
+    };
+    let found = roads(&map, &today, &stop, &turns);
+    let places: Vec<f64> = found[1][3..6].iter().map(|place| place.x()).collect();
+    assert_eq!(places, [870.0, 840.0, 810.0]);
+    assert_eq!(
+        found[1][2].x(),
+        900.0,
+        "and it lands where the whole of it ends"
+    );
 }

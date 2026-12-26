@@ -72,6 +72,14 @@ fn a_crosswalk_of_hers_reaches_as_far_round_as_she_leans_and_a_car_stands_short(
         her.leans_over(&her.crossings[0]),
         Rect::new(-out, -out, 64.0 + 2.0 * out, 32.0 + 2.0 * out)
     );
+    // With her stroller 30 px off, as far as that reaches.
+    let mut her = her;
+    let pram = Vec2::new(130.0, 100.0);
+    her.ground = HerGround::with_stroller(Vec2::new(100.0, 100.0), pram, 10.0);
+    assert_eq!(
+        her.leans_over(&her.crossings[0]),
+        Rect::new(-46.0, -46.0, 156.0, 124.0)
+    );
 }
 
 #[test]
@@ -291,6 +299,23 @@ fn standing_at_a_curb_she_wants_to_cross_for_the_first_five_seconds_of_every_ele
             assert_eq!(crossing.hers_in, 0.0, "an ordinary street is hers at once");
         }
     }
+}
+
+#[test]
+fn the_five_and_the_six_are_seconds_and_no_steps() {
+    let town = town(true, -1);
+    let her = town.her_at(town.low - 8.0, town.middle_of_the_paint(), STILL);
+    let mut wish = CrosswalkWish::default();
+    let wanted: Vec<bool> = (0..45)
+        .map(|_| {
+            wish.follow(0.25, &her, &town.city, &town.lights);
+            wish.her_on_the_street(&her, &town.city).crossings[0].wants_to_cross
+        })
+        .collect();
+    let mut want = vec![true; 20];
+    want.extend([false; 24]);
+    want.push(true);
+    assert_eq!(wanted, want);
 }
 
 #[test]
@@ -878,6 +903,53 @@ fn a_crosswalk_on_the_main_roads_sidewalk_crosses_the_street_it_lies_over() {
 }
 
 #[test]
+fn at_a_corner_she_has_the_crosswalks_of_both_streets_those_over_the_one_running_up_first() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let (up, across) = (lattice.up(), lattice.across());
+    let size = lattice.box_origin(Cell::ONE * 3) + lattice.box_size();
+    // The roads are painted over the two tiles before the junction, west of it and north of it.
+    let (painted_up, painted_across) = (
+        across.start_of(1) - 2..across.start_of(1),
+        up.start_of(1) - 2..up.start_of(1),
+    );
+    let rows: Vec<String> = (0..size.y)
+        .map(|y| {
+            (0..size.x)
+                .map(|x| {
+                    let (x, y) = (i64::from(x), i64::from(y));
+                    let (column, row) = (up.offset_at(x), across.offset_at(y));
+                    let up_road = column >= 0 && up.is_road(column);
+                    let across_road = row >= 0 && across.is_road(row);
+                    if (up_road && painted_up.contains(&y))
+                        || (across_road && painted_across.contains(&x))
+                    {
+                        'x'
+                    } else if up_road || across_road {
+                        '='
+                    } else if column >= 0 || row >= 0 {
+                        '.'
+                    } else {
+                        '#'
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let draft = CityDraft::drawn(&lattice, &rows).expect("it is well drawn");
+    let lights = TrafficSignals::new(draft.laid());
+    let city = FakeCity::new(draft.laid().clone());
+    // On the corner of the sidewalks north west of the junction.
+    let corner = Vec2::new(up.start_px(1) + 10.0, across.start_px(1) + 10.0);
+    let her = HerNow::standing(corner, Vec2::RIGHT);
+    let mut wish = CrosswalkWish::default();
+    wish.follow(1.0, &her, &city, &lights);
+    let found = wish.her_on_the_street(&her, &city).crossings;
+    let runs_up: Vec<bool> = found.iter().map(|one| one.road_runs_up).collect();
+    assert_eq!(runs_up, [true, false]);
+}
+
+#[test]
 fn a_world_without_streets_has_nobody_at_a_curb() {
     let town = town(true, -1);
     let her = town.her_at(town.low - 8.0, town.middle_of_the_paint(), STILL);
@@ -896,7 +968,9 @@ fn a_world_without_streets_has_nobody_at_a_curb() {
 fn what_a_vehicle_is_told_of_her_is_her_ground_her_pace_and_the_horn_of_the_road_she_is_by() {
     for runs_up in BOTH_WAYS {
         let town = town(runs_up, -1);
-        let her = town.her_at(town.low - 8.0, town.middle_of_the_paint(), (30.0, 40.0));
+        let mut her = town.her_at(town.low - 8.0, town.middle_of_the_paint(), (30.0, 40.0));
+        let pram = her.place + Vec2::new(20.0, 10.0);
+        her.ground = HerGround::with_stroller(her.place, pram, 8.0);
         let mut wish = CrosswalkWish::default();
         wish.follow(1.0, &her, &town.city, &town.lights);
         let told = wish.her_on_the_street(&her, &town.city);
@@ -992,6 +1066,7 @@ fn a_startle_is_whole_as_it_begins_and_gone_at_its_end() {
         (startle_left(-1.0, 1.2), startle_left(2.0, 1.2)),
         (0.0, 1.0)
     );
+    assert_eq!(startle_left(1.0, 4.0), 0.25, "of however long it lasts");
 }
 
 #[test]
@@ -1191,6 +1266,17 @@ fn a_crosswalk_takes_in_all_of_her_along_the_street_only_while_she_steps_out() {
     crossing.road_runs_up = true;
     assert_eq!(crossing.ground_with(&low).position, Vec2::new(100.0, 72.0));
     assert_eq!(crossing.ground_with(&low).end(), ground.end());
+    crossing.road_runs_up = false;
+    // Her own body where it reaches farthest: as wide as she is, past the end.
+    let alone = HerGround::new(Vec2::new(120.0, 135.0));
+    assert_eq!(
+        crossing.ground_with(&alone).end().x(),
+        ground.end().x(),
+        "across the road nothing is added"
+    );
+    crossing.road_runs_up = true;
+    let end = 135.0 + tuning::PLAYER_BODY_RADIUS;
+    assert_eq!(crossing.ground_with(&alone).end().y(), end);
     crossing.road_runs_up = false;
     crossing.steps_out = false;
     assert_eq!(crossing.ground_with(&her), ground);
