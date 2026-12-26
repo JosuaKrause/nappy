@@ -36,7 +36,8 @@ Runs what CI runs, on this machine and on the tree as it stands, goes on after a
 with what passed, what failed (with its log) and what it did not run. Exits 0 only when everything
 it ran passed; a part it could not run is named and does not fail it.
 
-  --jobs N          Godot processes side by side for the suites: default 2. The checks that need no
+  --jobs N          Godot processes side by side for the suites: default 2. Each takes up to about
+                    1 GB of memory, more when --shards cuts fewer parts. The checks that need no
                     Godot run beside them in two more processes.
   --shards N        How many parts the suites are cut into, each one process: default the count CI
                     uses. More parts are shorter ones.
