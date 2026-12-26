@@ -3,19 +3,36 @@
 declare const PAGE_VERSION: string;
 const KEY = "nappy-trial-runs";
 export const WHAT_THIS_IS = "This is a small part of the game: only people walking, with no city being built, no cars, events, sound, text or saves. "
-  + "Godot's own time is not measured here yet, so nothing here says how much faster the whole game would start or run.";
-export const ORDER = ["rust", "typescript"] as const;
+  + "Rust and TypeScript load that part alone. Godot loads the whole game first, so its start is the whole game's and stands in lines of its own. "
+  + "The time of a step compares, since all three move the same people to the same places. It is only the walking: the whole game does a lot more in every step and in every picture.";
+export const ORDER = ["rust", "typescript", "godot"] as const;
 export type Which = (typeof ORDER)[number];
-export const NAMES: Record<Which, string> = { rust: "Rust", typescript: "TypeScript" };
+export const NAMES: Record<Which, string> = { rust: "Rust", typescript: "TypeScript", godot: "Godot, the game now" };
 export const STARTING = "the start";
+/** How all three time a step: after the first steps, in measurements the browser's clock can tell. */
+export const HOW_TO_MEASURE = { counts: [200, 400, 800], warm_steps: 60, most_steps: 6000, longest_ms: 6000, block_ms: 12, most_in_one: 600 };
+export const ASLEEP_MS = 2000;
 export interface Spread { middle: number; most_of_100_95: number; longest: number; mean: number; measured: number }
 export interface Counted {
-  people: number; people_drawn_on_average: number; step_ms: Spread; steps_in_one_measurement: number; steps_measured: number;
-  /** The processor's part alone: what the graphics chip does afterwards is not in it. */
-  draw_ms_processor_only: Spread; frames_in_one_measurement: number; frame_ms: Spread; pictures_a_second: number; seconds_watched: number;
+  people: number; step_ms: Spread; steps_in_one_measurement: number; steps_measured: number;
+  /** Rust and TypeScript alone. The processor's part of the drawing: what the graphics chip does afterwards is not in it. */
+  people_drawn_on_average?: number; draw_ms_processor_only?: Spread; frames_in_one_measurement?: number; frame_ms?: Spread;
+  pictures_a_second?: number; seconds_watched?: number;
+  /** Godot alone, as the other two were compared when they were built: whether everybody stood, at that second, bit for bit where
+   * the editor's Godot has him. */
+  everybody_in_place?: boolean; looked_at_second?: number;
+}
+/** The whole game's start, in ms from the moment its page was asked for. */
+export interface GameStart {
+  /** The page's own first picture, before the engine has one. */
+  page_shows_something?: number; engine_and_game_downloaded?: number;
+  /** The engine runs; it has the graphics; the game's scripts are read and its city is there; the title is on the screen. */
+  engine_began: number; engine_ready?: number; city_there?: number; title_seen: number;
 }
 export interface Loaded { file: string; kind: string; bytes: number; over_the_network: number; from: "network" | "cache" | "not told" }
 export interface PageRecord {
+  /** Godot alone. */
+  whole_game_start_ms?: GameStart;
   first_thing_seen_ms?: number; first_step_ms?: number; all_pictures_there_ms?: number; code_running_ms?: number;
   /** True only when the browser tells of every file that it came over the net. */
   loaded_cold?: boolean | null;
@@ -42,7 +59,7 @@ export function begin(): Run {
   const nav = navigator as Navigator & { deviceMemory?: number }, last = runs().at(-1);
   const run: Run = {
     // Whoever comes first pays for the graphics' own start, so the order turns round from one run to the next.
-    run: Date.now().toString(36), order: last ? [...last.order].reverse() : [...ORDER], started: new Date().toISOString(),
+    run: Date.now().toString(36), order: last?.order.length === ORDER.length ? [...last.order].reverse() : [...ORDER], started: new Date().toISOString(),
     page_version: PAGE_VERSION, browser: navigator.userAgent,
     screen: { width: screen.width, height: screen.height, pixel_ratio: devicePixelRatio, window_width: innerWidth, window_height: innerHeight },
     timer_resolution_ms: resolution(), processor_cores: navigator.hardwareConcurrency, memory_gb: nav.deviceMemory, screen_kept_awake: false,
@@ -71,10 +88,9 @@ export const emptyRecord = (): PageRecord => ({ counts: [], was_hidden: false, h
 /** One page's part of the run: what it saves goes into the run it was opened for, or nowhere if it was opened by hand. */
 export class Recorder {
   readonly record = emptyRecord();
-  private readonly run: string;
   private part = STARTING; private over = false;
-  constructor(private which: Which) {
-    this.run = new URLSearchParams(location.search).get("run") ?? "";
+  /** `page` is the window whose files are told of: the game's own in the frame it runs in, whose part the start page writes down. */
+  constructor(private which: Which, private run = new URLSearchParams(location.search).get("run") ?? "", private page: () => Window = () => window) {
     document.addEventListener("visibilitychange", () => { if (document.hidden) this.wasAway(); });
     if (document.hidden) this.wasAway();
     this.save();
@@ -88,7 +104,7 @@ export class Recorder {
     this.save();
   }
   save() {
-    this.record.files = loaded();
+    this.record.files = loaded(this.page().performance);
     this.record.loaded_cold = this.record.files.some((f) => f.from === "cache") ? false : this.record.files.some((f) => f.from === "not told") ? null : true;
     const run = runs().find((r) => r.run === this.run);
     if (run && !run.finished) { run.pages[this.which] = this.record; write(run); }
@@ -103,12 +119,12 @@ export class Recorder {
   }
   private say(over: boolean) { if (parent !== window) parent.postMessage({ trial: this.run, page: this.which, over }, location.origin); }
 }
-function loaded(): Loaded[] {
+function loaded(performance: Performance): Loaded[] {
   const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")] as PerformanceResourceTiming[];
   return entries.map((e) => {
     const path = new URL(e.name).pathname, end = path.split(".").pop() ?? "", over = e.transferSize ?? 0, bytes = e.encodedBodySize ?? 0;
-    const kind = end === "js" ? "code" : end === "wasm" ? "compiled code" : end === "png" ? "pictures" : end === "bin" ? "data" : "page";
+    const kind = end === "js" ? "code" : end === "wasm" ? "compiled code" : end === "png" ? "pictures" : end === "bin" || end === "pck" ? "data" : "page";
     const told = e.transferSize !== undefined && (over > 0 || bytes > 0);
-    return { file: path.split("/").slice(-2).join("/"), kind, bytes, over_the_network: over, from: !told ? "not told" : over > 0 ? "network" : "cache" };
+    return { file: path.split("/").slice(-2).join("/"), kind, bytes, over_the_network: over, from: !told ? "not told" : over >= bytes ? "network" : "cache" };
   });
 }

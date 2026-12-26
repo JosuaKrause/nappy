@@ -1,7 +1,11 @@
 extends Node2D
-## The slice of the crowd's step the trial runs in Godot: the game's own walkers (`LaneMover` with its `WalkerStrategy`,
-## their plans, their curbs, the separation pass) on the map and from the starts `data/slice.bin` holds. What `Crowd`
-## does around the agents' steps is `step()`, in `Crowd._advance_the_world()`'s order, without cars, events and her.
+## The slice of the crowd's step that the trial of the walking people compares in three languages
+## (`trials/rust-and-typescript/README.md`), here on the game's own walkers (`LaneMover` with its `WalkerStrategy`, their
+## plans, their curbs, the separation pass), on the map and from the starts the trial's `slice.bin` holds. What `Crowd` does
+## around the agents' steps is `step()`, in `Crowd._advance_the_world()`'s order, without cars, events and her.
+##
+## No boot of the game loads this but a page with `?debug=1&trial=walking` (`src/dev/walking_trial.gd`); the trial's own
+## `make_slice.gd` runs it in the editor's build, for the places the two ports are held to.
 
 const HEADER := 8
 const STEP := 1.0 / 30.0
@@ -30,8 +34,6 @@ var _ticks := 0
 var _she_is_at := Vector2.ZERO
 var _data := PackedFloat64Array()
 var _people_from := 0
-var _uses_plans := true
-var _walker_drawer := Callable()
 
 ## Lays the map of the file and the camera's way, with nobody on it.
 func lay(bytes: PackedByteArray) -> void:
@@ -60,27 +62,16 @@ func _spans() -> Array[Vector4i]:
 				int(_data[at + 4 + i * 4])))
 	return spans
 
-func map() -> CityMap:
-	return _map
-
 func walkers() -> Array[Walker]:
 	return _walkers
 
-func figures() -> Array[Figure]:
-	return _figures
-
-func she_is_at() -> Vector2:
-	return _she_is_at
-
+## The steps gone since `people()`.
 func ticks() -> int:
 	return _ticks
 
-func use_plans(now: bool) -> void:
-	_uses_plans = now
-
-## What draws a walker: called with him and nothing else, in his own `_draw()`.
-func use_drawer(drawer: Callable) -> void:
-	_walker_drawer = drawer
+## Somebody to put down: the trial's `make_slice.gd` gives one who also tells how his plan stands.
+func _a_walker() -> Walker:
+	return Walker.new()
 
 ## Puts the first `count` people of the file where they start, and the figures and the camera at theirs.
 func people(count: int) -> void:
@@ -96,10 +87,8 @@ func people(count: int) -> void:
 		_map.unlist_move(figure.move())
 		_map.list_move(figure.move(), figure.place_at(0))
 	for i in count:
-		var walker := Walker.new()
+		var walker := _a_walker()
 		walker.use_crowd_parts(_traffic, _pockets, _view, null, _ground)
-		walker.use_plans(_uses_plans)
-		walker.draw_with(_walker_drawer)
 		walker.start(_map, _field, _data.slice(_people_from + i * PERSON, _people_from + (i + 1) * PERSON))
 		walker.lane().strategy().use_curbs(_curbs, _gap, _people)
 		walker.go_on_from(_data[_people_from + i * PERSON + 2], _data[_people_from + i * PERSON + 3])
@@ -190,12 +179,10 @@ class Walker extends LaneMover:
 	var _last_ground := 0.0
 	var _unseen_step := Vector2.ZERO
 	var _facing := 2
+	## The coat and the way of walking the two ports draw him in, drawn from his own numbers as the game draws them.
 	var _coat := 0
 	var _walk := 0
-	var _drawer := Callable()
 
-	func draw_with(drawer: Callable) -> void:
-		_drawer = drawer
 	func start(map: CityMap, field: CrowdField, row: PackedFloat64Array) -> void:
 		_take_kind(Kind.WALKER)
 		_take_the_shape()
@@ -213,33 +200,8 @@ class Walker extends LaneMover:
 		position = Vector2(row[10], row[11])
 		_move.place(position)
 		_junction = int(row[12])
-		_coat = int(row[16])
-		_walk = int(row[17])
 	func go_on_from(high: float, low: float) -> void:
 		_rng.state = int(high) << 32 | int(low)
-	func as_a_row() -> PackedFloat64Array:
-		var curb := WaitAtTheCurb.new(self, null, null, null, WaitAtTheCurb.heeds_the_light(_rng.seed), _rng.seed)
-		return PackedFloat64Array([float(_rng.seed >> 32 & 0xffffffff), float(_rng.seed & 0xffffffff),
-				float(_rng.state >> 32 & 0xffffffff), float(_rng.state & 0xffffffff), 1.0 if _vertical else 0.0,
-				_corridor, _lane, _direction, _speed, _lane_centre, position.x, position.y, _junction,
-				1.0 if curb._heeds else 0.0, curb._apart, curb._looks, _coat, _walk])
-	func facing() -> int:
-		return _facing
-	func coat() -> int:
-		return _coat
-	func walk() -> int:
-		return _walk
-	## The ground his picture has walked, `into` of the way through the tick, as `DrawnStep` has it.
-	func ground_gone(into: float) -> float:
-		return _ground_gone - _last_ground * (1.0 - into)
-	## How his plan stands: the ticks it still holds, and how many of them pass without a question, as one number.
-	func how_his_plan_stands() -> float:
-		return _plan._ticks_left * 1000.0 + _plan._quiet
-	func is_on_the_screen() -> bool:
-		return not _stale
-	func _draw() -> void:
-		if _drawer.is_valid() and not _stale:
-			_drawer.call(self)
 	## Overrides LaneMover._entry_picture_clearance.
 	func _entry_picture_clearance() -> float:
 		return WalkerLook.HEIGHT if _vertical else WalkerLook.HALF_WIDTH

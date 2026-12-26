@@ -1,7 +1,9 @@
+import { GamePart, type Told } from "./game.ts";
 import { begin, emptyRecord, NAMES, ORDER, runs, STARTING, WHAT_THIS_IS, write, type PageRecord, type Run, type Which } from "./record.ts";
-const NOTHING_HEARD_FOR = 100; // seconds the page is in front without a word of the part that runs
+// Seconds the page is in front without a word of the part that runs. The game says its first when it is loaded whole.
+const NOTHING_HEARD_FOR: Record<Which, number> = { rust: 100, typescript: 100, godot: 300 };
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const go = $<HTMLButtonElement>("go"), save = $<HTMLButtonElement>("save"), table = $("table"), says = $("says"), kept = $("kept"), running = $("running"), awake = $("awake");
+const go = $<HTMLButtonElement>("go"), save = $<HTMLButtonElement>("save"), table = $("table"), whole = $("whole"), says = $("says"), kept = $("kept"), running = $("running"), awake = $("awake");
 $("what").textContent = WHAT_THIS_IS;
 
 /** Keeps the screen on while the test runs. Asked within the tap, which Safari wants; a lock goes when the page is hidden. */
@@ -38,21 +40,26 @@ function runOne(id: string, which: Which): Promise<void> {
   return new Promise((done) => {
     const frame = document.createElement("iframe");
     let quiet = 0;
+    let game: GamePart | undefined;
     const over = (error?: string) => {
+      if (error) game?.stop(error);
       clearInterval(clock); removeEventListener("message", hear); frame.remove();
       const run = runs().find((r) => r.run === id);
       if (error && run) { const page = (run.pages[which] ??= emptyRecord()); page.error ??= error; page.finished = false; write(run); }
       setTimeout(done, 300);
     };
-    const hear = (e: MessageEvent<{ trial?: string; page?: string; over?: boolean; error?: string }>) => {
-      if (e.source !== frame.contentWindow || e.data.trial !== id || e.data.page !== which) return;
+    const hear = (e: MessageEvent<{ trial?: string; page?: string; over?: boolean; error?: string; godot?: Told }>) => {
+      if (e.source !== frame.contentWindow) return;
+      if (game && e.data.godot) { quiet = 0; void game.hear(e.data.godot); return; }
+      if (e.data.trial !== id || e.data.page !== which) return;
       quiet = 0;
       if (e.data.over) over(e.data.error);
     };
-    const clock = setInterval(() => { if (!document.hidden && ++quiet > NOTHING_HEARD_FOR) over(`Nothing was heard of the page for ${NOTHING_HEARD_FOR} seconds`); }, 1000);
+    const clock = setInterval(() => { if (!document.hidden && ++quiet > NOTHING_HEARD_FOR[which]) over(`Nothing was heard of the page for ${NOTHING_HEARD_FOR[which]} seconds`); }, 1000);
     addEventListener("message", hear);
-    frame.src = `${which}/?run=${id}`;
+    if (which === "godot") game = new GamePart(frame, id, over); else frame.src = `${which}/?run=${id}`;
     running.append(frame);
+    void game?.takeTheWindow();
   });
 }
 save.onclick = () => {
@@ -79,25 +86,34 @@ function show() {
     const c = p?.counts.find((c) => c.people === n);
     return !c ? "–" : away(p, `${n} people`) ? "does not count, the page was hidden" : what(c);
   };
+  const alone = (what: (p: PageRecord | undefined) => string, whole = "the whole game, below") => (p: PageRecord | undefined) => p && p === run.pages.godot ? whole : what(p);
   const rows: [string, (p: PageRecord | undefined) => string][] = [
-    ["The ground is seen after", (p) => start(p, p?.first_thing_seen_ms)],
-    ["The people are drawn after", (p) => start(p, p?.all_pictures_there_ms)],
+    ["The ground is seen after", alone((p) => start(p, p?.first_thing_seen_ms))],
+    ["The people are drawn after", alone((p) => start(p, p?.all_pictures_there_ms))],
     ["Loaded for it", (p) => (p?.files ? `${(p.files.reduce((s, f) => s + f.bytes, 0) / 1e6).toFixed(2)} MB` : "–")],
     ...[200, 400, 800].flatMap((n): typeof rows => [
       [`Moving ${n} people one step`, of(n, (c) => ms(c.step_ms.middle))],
-      ["Drawing those in view, the processor's part alone", of(n, (c) => `${ms(c.draw_ms_processor_only.mean)} for ${c.people_drawn_on_average.toFixed(0)} drawn on average`)],
-      ["Pictures a second", of(n, (c) => c.pictures_a_second.toFixed(0))]]),
+      ["Drawing those in view, the processor's part alone", alone(of(n, (c) => `${ms(c.draw_ms_processor_only!.mean)} for ${c.people_drawn_on_average!.toFixed(0)} drawn on average`), "not measured")],
+      ["Pictures a second", alone(of(n, (c) => c.pictures_a_second!.toFixed(0)), "not measured")]]),
   ];
   const cell = (kind: string, text: string) => { const c = document.createElement(kind); c.textContent = text; return c; };
-  const lines = [["", ...ORDER.map((w) => NAMES[w])], ...rows.map(([name, what]) => [name, ...pages.map(what)])];
-  table.replaceChildren(...lines.map((line, l) => { const tr = document.createElement("tr"); tr.append(...line.map((t, i) => cell(l === 0 || i === 0 ? "th" : "td", t))); return tr; }));
+  const fill = (into: HTMLElement, lines: string[][]) =>
+    into.replaceChildren(...lines.map((line, l) => { const tr = document.createElement("tr"); tr.append(...line.map((t, i) => cell(l === 0 || i === 0 ? "th" : "td", t))); return tr; }));
+  fill(table, [["", ...ORDER.map((w) => NAMES[w])], ...rows.map(([name, what]) => [name, ...pages.map(what)])]);
+  const game = run.pages.godot, from = game?.whole_game_start_ms;
+  fill(whole, !from ? [] : [["Godot loads the whole game, counted from the tap", ""], ...([
+    ["Its page shows a first picture after", from.page_shows_something], ["The engine and the game are downloaded after", from.engine_and_game_downloaded],
+    ["The engine is ready after", from.engine_ready], ["The game's scripts are read and its city stands after", from.city_there],
+    ["The title is seen after", from.title_seen]] as [string, number | undefined][]).map(([name, v]) => [name, start(game, v)])]);
   const words: string[] = [];
   ORDER.forEach((w, i) => {
     const p = pages[i], name = NAMES[w];
+    if (!run.order.includes(w)) return;
     if (!p?.finished) words.push(`${name} did not run to its end${p?.error ? `: ${p.error}` : ""}. What it had measured is kept.`);
     if (p?.was_hidden) words.push(`${name} was hidden or the phone slept during ${p.hidden_or_asleep_during.join(" and ")}. Those figures do not count: tap "Run the test again".`);
+    for (const c of p?.counts ?? []) if (c.everybody_in_place === false) words.push(`${name}: of ${c.people} people somebody stood elsewhere than he should. The game's walking has changed since this test was made, so its time does not compare.`);
     for (const problem of p?.problems ?? []) words.push(`${name}: ${problem}. The people of that sheet are not drawn.`);
   });
-  says.replaceChildren(...(words.length ? words : ["Both ran to their end."]).map((w) => cell("p", w)));
+  says.replaceChildren(...(words.length ? words : ["All ran to their end."]).map((w) => cell("p", w)));
 }
 show();
