@@ -83,6 +83,16 @@ impl Turns for Corners {
     }
 }
 
+/// The map of the city the roads are asked of, in px.
+fn map_size() -> Vec2 {
+    let (map, today) = town(None);
+    CityNow {
+        map: &map,
+        today: &today,
+    }
+    .world_size()
+}
+
 fn lattice() -> StreetLattice {
     StreetLattice::new(&CitySizes::of_the_game(), None)
 }
@@ -173,6 +183,10 @@ fn a_road_is_cut_a_step_and_the_cars_reach_short_of_paving_and_dropped_where_non
     );
     let near = a_stop(paving_ends + car);
     assert!(roads(&map, &today, &near, &refused).is_empty());
+    // A quarter tile at a time, so that a place 813 px off is found at 816 and the road kept from 808.
+    let odd = a_stop(paving_ends + 813.0);
+    let found = roads(&map, &today, &odd, &refused);
+    assert_eq!(found[0][1], odd.0[0].at - Vec2::new(808.0 - car, 0.0));
 }
 
 #[test]
@@ -327,4 +341,263 @@ fn a_long_vehicle_goes_through_its_turns_places_and_on_to_the_edge_it_has_not_pa
     let passed = corner_from_below(2900.0);
     assert_eq!(passed[1], Vec2::new(2900.0, street_line()));
     assert_eq!(passed.len(), short.len() - 1);
+}
+
+/// What a road round one corner is asked and laid, to the px, for a stop in a street running either way. The city's
+/// streets running up are 288 px wide and 320 apart, the ones across 240 wide and 384 apart; a lane of the road runs
+/// 112 or 176 px into a street running up, 96 or 144 into one across.
+struct Corner {
+    /// The stop, and the way its road leads from it.
+    at: Vec2,
+    out: Vec2,
+    /// The junction asked about.
+    junction: Cell,
+    /// Where the vehicle is as each of the two turns is asked, from the far end of the crossing street, and the way it
+    /// heads there.
+    far: [(Vec2, Vec2); 2],
+    /// The line of the lane it comes out in, across the stop's street, and the box's edge it leaves by, along it.
+    lane: f64,
+    edge: f64,
+}
+
+/// The four stops: a street running up with its road above the stop and below it, and one across with its road left
+/// of the stop and right of it.
+fn corners() -> [Corner; 4] {
+    let at = Vec2::new;
+    let size = map_size();
+    let (east, south) = (size.x() - 16.0, size.y() - 16.0);
+    let up = at(752.0, 3500.0);
+    let across = at(3000.0, 744.0);
+    [
+        Corner {
+            at: up,
+            out: Vec2::UP,
+            junction: Cell::new(1, 5),
+            far: [
+                (at(east, 3216.0), Vec2::LEFT),
+                (at(16.0, 3264.0), Vec2::RIGHT),
+            ],
+            lane: 720.0,
+            edge: 3360.0,
+        },
+        Corner {
+            at: up,
+            out: Vec2::DOWN,
+            junction: Cell::new(1, 6),
+            far: [
+                (at(16.0, 3888.0), Vec2::RIGHT),
+                (at(east, 3840.0), Vec2::LEFT),
+            ],
+            lane: 784.0,
+            edge: 3744.0,
+        },
+        Corner {
+            at: across,
+            out: Vec2::LEFT,
+            junction: Cell::new(4, 1),
+            far: [
+                (at(2544.0, 16.0), Vec2::DOWN),
+                (at(2608.0, south), Vec2::UP),
+            ],
+            lane: 768.0,
+            edge: 2720.0,
+        },
+        Corner {
+            at: across,
+            out: Vec2::RIGHT,
+            junction: Cell::new(5, 1),
+            far: [
+                (at(3216.0, south), Vec2::UP),
+                (at(3152.0, 16.0), Vec2::DOWN),
+            ],
+            lane: 720.0,
+            edge: 3040.0,
+        },
+    ]
+}
+
+impl Corner {
+    fn runs_up(&self) -> bool {
+        self.out.x() == 0.0
+    }
+
+    /// A place from what it is across the stop's street and along it.
+    fn place(&self, across: f64, along: f64) -> Vec2 {
+        if self.runs_up() {
+            Vec2::new(across, along)
+        } else {
+            Vec2::new(along, across)
+        }
+    }
+
+    fn stop(&self, at: Vec2, furthest: Vec2) -> FrontStop {
+        FrontStop(vec![StopOnAWay {
+            out: self.out,
+            at,
+            furthest,
+        }])
+    }
+
+    /// Where the road straight up the stop's street ends.
+    fn end_of_the_street(&self) -> Vec2 {
+        let size = map_size();
+        let across = if self.runs_up() {
+            self.at.x()
+        } else {
+            self.at.y()
+        };
+        let along = if self.out.x() + self.out.y() < 0.0 {
+            16.0
+        } else if self.runs_up() {
+            size.y() - 16.0
+        } else {
+            size.x() - 16.0
+        };
+        self.place(across, along)
+    }
+}
+
+#[test]
+fn a_corner_is_asked_and_laid_to_the_px_from_either_side_of_any_stop() {
+    let (map, today) = town(None);
+    for corner in corners() {
+        // Its arc's places come to an end a lane's width short of nowhere in particular.
+        let turns = Corners {
+            begins: Vec2::new(700.0, 300.0),
+            last: Vec2::new(900.0, 950.0),
+            ..Corners::default()
+        };
+        let found = roads(&map, &today, &corner.stop(corner.at, corner.at), &turns);
+        let asked = turns.asked.borrow().clone();
+        for (asked, (far, heading)) in asked.iter().zip(corner.far) {
+            assert_eq!((asked.at, asked.heading), (far, heading));
+            assert_eq!(asked.junction, corner.junction);
+            let travel = -corner.out;
+            assert_eq!(asked.out, Cell::new(travel.x() as i32, travel.y() as i32));
+            assert_eq!(asked.vehicle, VehicleFootprint::of("crowd_car"));
+        }
+        assert_eq!(asked.len(), 2);
+        assert_eq!(found.len(), 3);
+        assert_eq!(found[0], [corner.at, corner.end_of_the_street()]);
+        for (road, (far, heading)) in found[1..].iter().zip(corner.far) {
+            let begins = if heading.y() == 0.0 {
+                Vec2::new(700.0, far.y())
+            } else {
+                Vec2::new(far.x(), 300.0)
+            };
+            let lands = corner.place(corner.lane, if corner.runs_up() { 950.0 } else { 900.0 });
+            assert_eq!(
+                road,
+                &[
+                    corner.at,
+                    corner.place(corner.lane, corner.edge),
+                    lands,
+                    Vec2::new(880.0, 950.0),
+                    Vec2::new(860.0, 950.0),
+                    Vec2::new(840.0, 950.0),
+                    begins,
+                    far,
+                ]
+            );
+        }
+    }
+}
+
+#[test]
+fn a_road_round_a_corner_may_come_in_at_the_farthest_stop_and_no_further() {
+    let (map, today) = town(None);
+    for corner in corners() {
+        let turns = Corners::default();
+        let cross = if corner.runs_up() {
+            corner.at.x()
+        } else {
+            corner.at.y()
+        };
+        let comes_out = corner.place(cross, corner.edge);
+        let just_short = comes_out + corner.out * 0.5;
+        let at_it = roads(&map, &today, &corner.stop(corner.at, comes_out), &turns);
+        assert_eq!(at_it.len(), 3);
+        let short_of_it = roads(&map, &today, &corner.stop(corner.at, just_short), &turns);
+        assert_eq!(short_of_it.len(), 1);
+        // A stop just where the road comes in is its own end, and no place is added for it.
+        let there = roads(&map, &today, &corner.stop(comes_out, comes_out), &turns);
+        assert_eq!(there[1].len(), 7);
+        assert_eq!(there[1][0], corner.place(corner.lane, corner.edge));
+        let past = comes_out - corner.out * 0.5;
+        let beyond = roads(&map, &today, &corner.stop(past, past), &turns);
+        assert_eq!(beyond[1].len(), 8);
+        assert_eq!(beyond[1][0], past);
+    }
+}
+
+#[test]
+fn a_long_vehicle_leaves_its_turn_for_the_box_edge_of_any_street() {
+    let (map, today) = town(None);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let engine = VehicleFootprint::of("fire_truck");
+    for corner in corners() {
+        let onward = -corner.out;
+        for (short_by, goes_on) in [(60.0, true), (0.0, false), (-40.0, false)] {
+            let last = corner.place(corner.lane, corner.edge) - onward * short_by;
+            let turns = Corners {
+                begins: Vec2::new(16.0, 300.0),
+                last,
+                ..Corners::default()
+            };
+            let beyond = corner.at - corner.out * 5000.0;
+            let stop = corner.stop(corner.at, beyond);
+            let found = roads_to_a_stop(now, &stop, false, &engine, &turns);
+            let (far, _) = corner.far[0];
+            // From where it stands back to the far end; a stop it has passed is not gone back to.
+            let mut want = Vec::new();
+            let leaves = corner.place(corner.lane, corner.edge);
+            let out = if goes_on { leaves } else { last };
+            if (corner.at - out).dot(onward) > 0.0 {
+                want.push(corner.at);
+            }
+            if goes_on {
+                want.push(leaves);
+            }
+            want.extend([last, Vec2::new(16.0, 300.0), far]);
+            assert_eq!(found[1], want, "{short_by} short");
+        }
+    }
+}
+
+#[test]
+fn no_corner_is_asked_for_a_stop_in_no_street_or_before_the_first_one() {
+    let (map, today) = town(None);
+    let turns = Corners::default();
+    // In a block, and above the map.
+    for at in [Vec2::new(1000.0, 3500.0), Vec2::new(752.0, -100.0)] {
+        let stop = FrontStop(vec![StopOnAWay {
+            out: Vec2::UP,
+            at,
+            furthest: at,
+        }]);
+        roads(&map, &today, &stop, &turns);
+        assert!(turns.asked.borrow().is_empty(), "{at:?}");
+    }
+}
+
+#[test]
+fn the_last_street_of_the_map_is_a_crossing_though_the_map_is_longer_one_way() {
+    let (map, today) = town(None);
+    let size = map_size();
+    assert!(
+        size.y() > size.x(),
+        "the map of the game is longer than wide"
+    );
+    let turns = Corners::default();
+    let at = Vec2::new(752.0, size.y() - 500.0);
+    let stop = FrontStop(vec![StopOnAWay {
+        out: Vec2::DOWN,
+        at,
+        furthest: Vec2::new(752.0, 0.0),
+    }]);
+    roads(&map, &today, &stop, &turns);
+    assert_eq!(turns.asked.borrow().len(), 2);
 }

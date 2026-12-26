@@ -138,7 +138,8 @@ pub struct GuardNow {
     pub is_chatting: bool,
     pub has_chatted: bool,
     pub is_warning: bool,
-    /// He left after her and the barrier stands alone.
+    /// He left after her and the barrier stands alone. True from when he sets off for good, while he still walks away,
+    /// since the mark over her head leaves his barrier alone from then on.
     pub is_gone: bool,
     /// Within this of her he stops her, and for how long.
     pub detain_distance: f64,
