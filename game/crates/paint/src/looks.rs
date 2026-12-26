@@ -1,7 +1,7 @@
 //! What a look is, and the shapes every look shares: a shadow, a halo, a caret, a slice.
 
-use crate::{DrawList, Drawn, Pictures};
-use base::{Color, Rect, Vec2};
+use crate::{DrawList, Drawn, Layer, Pictures, Shape};
+use base::{Color, Rect, Vec2, floats, palette};
 
 /// Draws one kind of thing from a value and nothing else. `Seen` is made once a step by whoever owns the thing
 /// (`EventSeen`, `CrowdSeen` and their like in `ports`); a look holds the numbers of its pictures and no state of the
@@ -53,9 +53,38 @@ pub const SHADOW_WAYS: [&str; 8] = [
 /// Lays the shadows of one thing that stands at `feet`. Replaces `src/visuals/ground_shadow.gd`; the picture of the oval
 /// is the one baked circle.
 pub fn cast(shadows: &[Shadow], feet: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
-    let _ = (shadows, feet, pictures, list);
-    todo!()
+    let mut lay = |what| {
+        list.add(Drawn::new(Layer::Shadows, feet.y(), what).tinted(palette::SHADOW));
+    };
+    // The rendered ones first, as the old game draws them.
+    for shadow in shadows {
+        if let Shadow::Rendered(picture, at) = *shadow {
+            lay(Shape::picture(
+                picture,
+                Rect::at(at, pictures.region(picture).size),
+            ));
+        }
+    }
+    // The circle is looked up by its name for a thing that has an oval alone: it costs more than all else here, and no
+    // body that walks has one.
+    let mut ovals = shadows
+        .iter()
+        .filter_map(|shadow| match *shadow {
+            Shadow::Oval(on) => Some(on),
+            Shadow::Rendered(..) => None,
+        })
+        .peekable();
+    if ovals.peek().is_some()
+        && let Some(circle) = pictures.find(SHADOW_OVAL_PICTURE)
+    {
+        for on in ovals {
+            lay(Shape::picture(circle, on));
+        }
+    }
 }
+
+/// The one baked circle every oval is drawn from.
+pub const SHADOW_OVAL_PICTURE: &str = "shadows/oval";
 
 /// How many times a thing is drawn round itself for its halo, each [`rows::picture_sizes::HALO_MARGIN`] px out.
 pub const HALO_PLACES: usize = 12;
@@ -89,8 +118,59 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
 /// The one caret, over whatever has one: a triangle whose point is half of `width` under `at`. Hollow while the thing
 /// has not started. Nothing else draws a chevron over a thing (**cues**). Replaces `Sprites.draw_caret()`.
 pub fn caret(at: Vec2, width: f64, color: Color, hollow: bool, feet: f64, list: &mut DrawList) {
-    let _ = (at, width, color, hollow, feet, list);
-    todo!()
+    let layer = layer_of_a_mark(carets_rect(at, width, false), list);
+    caret_on(layer, at, width, color, hollow, feet, list);
+}
+
+/// Over what hangs over the street, where any of it lies over the mark.
+fn layer_of_a_mark(room: Rect, list: &DrawList) -> Layer {
+    if list.overhangs().covers(room) {
+        Layer::Warning
+    } else {
+        Layer::Entities
+    }
+}
+
+/// How deep a hollow caret's band of color is, as a share of its `width`: a band of so many px would fill the middle of a
+/// small one, which is what a caret is while its thing has not started.
+const HOLLOW_BAND_SHARE: f64 = 0.3;
+/// How wide the dark line round a caret is, and the one round its hollow middle, in px.
+const CARET_LINE: f64 = 2.0;
+const HOLLOW_LINE: f64 = 1.0;
+
+fn caret_on(
+    layer: Layer,
+    at: Vec2,
+    width: f64,
+    color: Color,
+    hollow: bool,
+    feet: f64,
+    list: &mut DrawList,
+) {
+    let points = [
+        at + Vec2::new(-width, -width * 0.8),
+        at + Vec2::new(width, -width * 0.8),
+        at + Vec2::new(0.0, width * 0.5),
+    ];
+    let mut lay = |what, tint| list.add(Drawn::new(layer, feet, what).tinted(tint));
+    let round = |[a, b, c]: [Vec2; 3], wide| Shape::Line(vec![a, b, c, a], wide);
+    lay(Shape::Outline(points.to_vec()), color);
+    if hollow {
+        let middle = inset(points, width * HOLLOW_BAND_SHARE);
+        lay(Shape::Outline(middle.to_vec()), palette::MARK_HOLLOW_MIDDLE);
+        lay(round(middle, HOLLOW_LINE), palette::OUTLINE);
+    }
+    lay(round(points, CARET_LINE), palette::OUTLINE);
+}
+
+/// The triangle left when every edge moves `band` inward: shrunk about the middle of the circle it holds.
+fn inset([a, b, c]: [Vec2; 3], band: f64) -> [Vec2; 3] {
+    let (across_a, across_b, across_c) = (b.distance_to(c), a.distance_to(c), a.distance_to(b));
+    let perimeter = across_a + across_b + across_c;
+    let middle = (a * across_a + b * across_b + c * across_c) / perimeter;
+    let radius = (b - a).cross(c - a).abs() / perimeter;
+    let shrink = floats::maxf(radius - band, 0.0) / radius;
+    [a, b, c].map(|corner| middle + (corner - middle) * shrink)
 }
 
 /// The carets over a thing of the world: one, or two over each other for what may end the day, so that it is told at a
@@ -111,8 +191,10 @@ pub fn carets(
         (true, true) => vec![upper, at],
         (true, false) => vec![at, upper],
     };
+    // The two stand on one layer, whichever of them is under the bridge.
+    let layer = layer_of_a_mark(carets_rect(at, width, is_doubled), list);
     for tip in tips {
-        caret(tip, width, color, is_hollow, feet, list);
+        caret_on(layer, tip, width, color, is_hollow, feet, list);
     }
 }
 
@@ -121,8 +203,17 @@ pub const CARETS_APART: f64 = 0.85;
 
 /// The ground of the picture that [`carets`] cover, for asking whether something hangs over them ([`Overhangs::covers`]).
 pub fn carets_rect(at: Vec2, width: f64, is_doubled: bool) -> Rect {
-    let _ = (at, width, is_doubled);
-    todo!()
+    let outline = CARET_LINE * 0.5;
+    let mut top = at.y() - width * 0.8;
+    if is_doubled {
+        top -= width * CARETS_APART;
+    }
+    Rect::new(
+        at.x() - width - outline,
+        top - outline,
+        (width + outline) * 2.0,
+        at.y() + width * 0.5 + outline - (top - outline),
+    )
 }
 
 /// The feet of `count` slices of a thing that runs from `from` to `to`, farthest from the camera first. The nearest one
