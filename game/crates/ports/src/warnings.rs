@@ -8,7 +8,7 @@
 //! twice its time, and its owner is told.
 //!
 //! Replaces `src/events/simulation/warning_board.gd` and what lives on in `pending_warning.gd`; the search for a place is
-//! `events-sent-to-her`'s and `resistance`'s own.
+//! the sender's (in `the-event-manager`) and `resistance`'s own.
 
 use crate::{AroundHer, AskedAgain, WarningClock, WarningId};
 use base::Vec2;
@@ -38,7 +38,7 @@ pub struct Warned {
 /// Who answers for a warning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WarnedBy {
-    /// `events-sent-to-her`.
+    /// What sends events to her, in `the-event-manager`.
     Sender,
     Resistance,
     /// The event manager, for what a thing she has seen calls in ([`crate::EventsPart::Summon`]).
@@ -109,7 +109,7 @@ pub fn way_down_a_road(road: &[Vec2], up: f64) -> Vec<Vec2> {
     todo!()
 }
 
-/// Whoever has warnings on the board: `events-sent-to-her`, `resistance` and the manager. The manager is lent the first two
+/// Whoever has warnings on the board: the sender, `resistance` and the manager. The manager is lent the first two
 /// for the warnings' part of its step and asks the one a warning names.
 ///
 /// **How the manager answers for its own**, while it is lent as [`AroundHer::events`]: it is two fields and lends them

@@ -1,6 +1,6 @@
 [package]
 name = "the-event-manager"
-description = "The live events, and the order in which their parts are stepped"
+description = "The live events, the order in which they are stepped, and which is sent to her"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

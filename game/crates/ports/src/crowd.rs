@@ -1,15 +1,15 @@
-//! **The seam "the crowd's seams"**, and what the crowd's three parts ask of each other.
+//! **The seam "the crowd's seams"**, and what walkers, cars and their keeper ask of each other.
 //!
 //! An event reaches the crowd through [`PassersBy`], [`HutLines`] and [`CarsMakeWay`] and through nothing else, and in
-//! each the crowd chooses and moves while the event only asks. Below them stand the traits between `walkers`, `cars`
-//! and `crowd-keeper`; no other part names those. What a body of the crowd is, what sets its kinds apart and what the
-//! keeper does with one is in the traits [`crate::LaneBody`], [`crate::LaneKind`] and [`crate::CrowdBody`].
+//! each the crowd chooses and moves while the event only asks. Below them stand the traits within
+//! the crate `crowd`, which implements every one of them; a few are asked by others too, and say so. What a body of the
+//! crowd is and what the keeper does with one is in the traits [`crate::LaneBody`] and [`crate::CrowdBody`].
 
 use crate::{CarId, CrowdId, HerOnTheStreet, WalkerId};
 use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, Moves, RoadShare, TrafficSignals};
 
-/// Who walks near an event. `crowd-keeper` implements it.
+/// Who walks near an event. `crowd` implements it.
 pub trait PassersBy {
     /// The nearest walker to `at` within `reach` whose picture lies whole inside `inside` and who is on a sidewalk or a
     /// crosswalk by the ground of today: whom a van may stop for. `inside` is her picture of this step, the asker's to
@@ -44,7 +44,7 @@ pub trait PassersBy {
 }
 
 /// The line at a checkpoint's hut, where one body at a time goes in. Walkers of the crowd and a neighbor of an event
-/// stand in the same line. `walkers` implements it. A place in it is given back by [`HutLines::leave`] on every way
+/// stand in the same line. `crowd` implements it. A place in it is given back by [`HutLines::leave`] on every way
 /// out, or the hut is shut for the day.
 pub trait HutLines {
     /// The day's huts, each with where one goes in, all lines empty. The keeper says it as a day begins, from the day's
@@ -75,7 +75,7 @@ pub enum InLine {
     Event(facts::EventId),
 }
 
-/// The road is made free for a body laid on it after dawn, and at a day's beginning. `crowd-keeper` implements it.
+/// The road is made free for a body laid on it after dawn, and at a day's beginning. `crowd` implements it.
 pub trait CarsMakeWay {
     /// Takes every car whose body stands on one of `tiles` off to an edge of the field, where the picture does not show it;
     /// one she sees stays and gives way as to any body. The root calls it at [`crate::StepPart::CarsMakeWay`] with the
@@ -320,7 +320,7 @@ impl BurstLeft {
     }
 }
 
-/// Who is on the road, whose junction is whose, and where a gap is. `cars` implements it; `walkers` and `crowd-keeper`
+/// Who is on the road, whose junction is whose, and where a gap is. `crowd` implements it; its walkers and its keeper
 /// ask. Rebuilt by the keeper once a step, and written to by whoever takes a place in it.
 pub trait Traffic {
     /// The day's order of the lanes, rebuilt from where every car is, once the keeper has moved apart those that stood too
@@ -437,7 +437,7 @@ pub struct CurbPlace {
     pub file: u32,
 }
 
-/// The places at a curb where people wait. `walkers` implements it, the keeper empties it at a day's end.
+/// The places at a curb where people wait. `crowd` implements it, the keeper empties it at a day's end.
 pub trait CurbLines {
     /// The foremost free place he can still stop at, in his own file rather than in the other, taken, for one who is
     /// `within` px of the curb; the same one while he waits. `None` where the curb is full, or its free places lie nearer
@@ -462,7 +462,7 @@ pub trait CurbLines {
     fn empty(&mut self);
 }
 
-/// The arcs a vehicle takes round a corner. `cars` implements it; walkers, the event cars and the legs ask.
+/// The arcs a vehicle takes round a corner. `crowd` implements it; walkers, the event cars and the legs ask.
 pub trait Turns {
     /// The turn from a lane into an arm for this vehicle, `None` where there is no room for it.
     fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
@@ -591,7 +591,7 @@ pub struct BerthAsk {
     pub speed: f64,
 }
 
-/// The field round her the crowd lives in. `walkers` implements it, the keeper moves it.
+/// The field round her the crowd lives in. `crowd` implements it, the keeper moves it.
 pub trait CrowdField {
     /// It lies round `at`, larger where the city ends beside it.
     fn center_on(&mut self, city: CityNow<'_>, at: Vec2);
@@ -635,7 +635,7 @@ pub struct StretchEnd {
     pub inward: f64,
 }
 
-/// Where in the lanes a car may be set down. `walkers` implements it. The rooftop camera of the title asks it too.
+/// Where in the lanes a car may be set down. `crowd` implements it. The rooftop camera of the title asks it too.
 pub trait LanePlaces {
     /// The stretches of `lane` inside `bounds` a body may stand on.
     fn stretches_within(
@@ -693,7 +693,7 @@ impl PannedCar {
     }
 }
 
-/// Lanes no car can get out of today: a car in one stands and is taken off where nobody sees it. `crowd-keeper`
+/// Lanes no car can get out of today: a car in one stands and is taken off where nobody sees it. `crowd`
 /// implements it, the bodies ask.
 pub trait Pockets {
     /// Whether `place` is anywhere near one, which is quick to say.
@@ -701,12 +701,12 @@ pub trait Pockets {
     fn holds(&self, tile: Cell) -> bool;
 }
 
-/// How far a street is free of everything, for the look ahead of a body. `walkers` implements it, the keeper freshens it
+/// How far a street is free of everything, for the look ahead of a body. `crowd` implements it, the keeper freshens it
 /// once a step.
 pub trait ClearRuns {
     fn refresh(&mut self, city: CityNow<'_>);
     /// How many tiles from `from` on, `limit` at most, nothing stands on for this kind of body, by the numbers of
-    /// [`base::crowd_numbers`] ([`crate::LaneKind::clear_ground_kind`]).
+    /// [`base::crowd_numbers`] (a kind's own `clear_ground_kind`).
     fn clear_run(&self, kind: i64, from: Cell, step: Cell, limit: u32) -> u32;
 }
 

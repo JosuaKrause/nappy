@@ -2,8 +2,9 @@
 
 The plan of the entry sandy-bunny, the whole game moves to Rust. Two planners signed it, and the player has answered its
 first question (inbox #2897 in calm-ibis). **What differs here from the text they signed:** what the player has answered
-since, in the section "Your questions" and in what is finished in the old game first (section 14); and one change of the
-filer's, not the player's: a part's pull request is opened against `main` and goes from there into a rollup (section 6),
+since, in the section "Your questions" and in what is finished in the old game first (section 14); the parts that ask
+each other all the time, which are one crate each (section 5), and what ends stage 0 of the calls (section 3), both the
+orchestrator's; and one change of the filer's, not the player's: a part's pull request is opened against `main` and goes from there into a rollup (section 6),
 where the signed text had it opened against the rollup's branch, since the command that makes a rollup (teal-llama) gathers
 pull requests that are open against `main`. The signed text, both plans, the critiques, `contracts-by-part.md` and the scripts named below
 (`design-probes/`, `opus-probes/`, `cut.py`, `discussion/`) are in `docs/evidence/sandy-bunny-plans-2026-12-26/`; the record
@@ -158,7 +159,7 @@ for each contract and each part.
 - **`ports` holds what is told to her as well as what is read of her:** her orders (`shove`, `detain`, `lead`,
   `teleport_to`, `hide_for_inspection`, `focus_camera_on`) are a list a step gives out, and what is solid near her
   is a list `ports` names (section 7).
-- **For each of the 41 parts, the contracts it is handed are listed by name** in `contracts-by-part.md`
+- **For each part, the contracts it is handed are listed by name** in `contracts-by-part.md`
   (from `cut.py`): the classes it names in each contract, and the classes of other parts it still names, 653
   in all, each marked as a trait (389), a making that moves (102) or a function that moves down (162).
 - **The knot, counted** (`cut.py`): 3,023 names cross a border of this cut; 1,977 are met by a contract as it
@@ -166,11 +167,13 @@ for each contract and each part.
   the root and the rigs, which may name everybody. **796 need a contract**: 207 want only a function or a number of
   a class, which moves down; 187 make the other object, and the making moves to the root or its result becomes a
   value; 402 hold the other object and get a trait.
-- **Stage 0 ends when** (1) the contracts' authors' list beside `cut.py` has, for each of the 796 names, the
-  function, value or trait that meets it, no name is without a line, and the script finds each named thing in the
-  crates (the script itself reads GDScript, which stands still); (2) every recording came out the same twice, by the
-  runner and comparer; (3) the order of a step is written into `ports` (section 7); (4) two real parts are written
-  against the contracts: the walkers, which the trial has, and **events-sent-to-her**, the hardest (a reader who
+- **Stage 0 ends when** (1) each of the names that need a contract has a line in `game/contracts.tsv`, and each call
+  one in `game/calls/`; the calls of the parts of steps 1 and 2 have an answer each, the function, value or trait that
+  meets it or the reason nobody asks it, and the script finds each named thing in the crates. **The calls of a later part
+  stay open until its first author, who closes them before writing a body**: `tools/game_contracts.py` names each part
+  with open calls and fails for one that has a body while calls of its own are open (the script itself reads GDScript,
+  which stands still); (2) every recording came out the same twice, by the runner and comparer; (3) the order of a step is written into `ports` (section 7); (4) two real parts are written
+  against the contracts: the walkers, which the trial has, and **what the event manager sends to her**, the hardest (a reader who
   opened it found it could not be written from the first draft of this plan).
 - **Named tasks of stage 0, each with what has to come out of it:**
   1. *The small names that point at a later step are moved down* (`City` names `Navigator` and `StreetLamps`;
@@ -220,7 +223,8 @@ again). Each ring hangs on few scripts: eight taken out of the largest leave non
    walls ask the live events through one trait; the day's planner is handed the resistance's wishes.
 5. The order in which the manager calls its parts (`_tick_the_events()`) is behavior: written down as a list.
 
-**The ring of 20 (crowd)** is cut into walkers, cars and the keeper; they meet in the list of who stands where.
+**The ring of 20 (crowd)** is one part of three modules, walkers, cars and the keeper; they meet in the list of who
+stands where.
 **The ring of 12** is drawing and goes into `paint`. The smaller ones lie inside one part each.
 
 ### 5. The parts
@@ -232,7 +236,11 @@ the old game is the recording named in its row (section 8). **A part waits for t
 once stage 0 has moved the names of task 1 down, but for the root, the replays, the tools, the recipes and the
 rigs, and what lands with the switch.
 
-**The 41 parts with old files** (which file is where: `cut.py`, every script in exactly one; "old" is code lines):
+**Parts that ask each other all the time are one crate**: walkers, cars and their keeper (walkers and cars share one
+body, and cars asked it for 97 things), an event and its abilities, the event manager and what it sends to her, and the
+looks of events; the counts are of `tools/game_contracts.py --count-calls`, which names every such pair that is left.
+
+**The 35 parts with old files** (which file is where: `cut.py`, every script in exactly one; "old" is code lines):
 
 | Step | Part | Old files, the largest named | Old | Answers, and is handed | Proof |
 |---|---|---|---|---|---|
@@ -249,9 +257,7 @@ rigs, and what lands with the switch.
 | 1 | routes | `route_tree.gd`, `tutorial_route.gd` | 1,706 | the day's routes from a map | recorded results |
 | 1 and 3 | closures-and-regions | `closure_planner.gd`, `region_planner.gd`: **the city's regions in step 1; the walls and doors of a day in step 3, with seals** | 860 | closures and regions from a map | recorded results |
 | 1 | the-game (root) | `src/main.gd`, `simulation_builder.gd` | 1,723 | names every part; grows with each step | the whole-day runs |
-| 2 | walkers | `lane_mover.gd`, `walker_strategy.gd`, `wait_at_the_curb.gd` | 2,670 | a walker's step | to the bit, as the trial's 132,000 places |
-| 2 | cars | `car_strategy.gd`, `car_turn.gd` | 1,498 | a car's step | the same |
-| 2 | crowd-keeper | `crowd.gd`, the signals, the pockets | 1,627 | the crowd's step and its seams | the same |
+| 2 | crowd | walkers: `lane_mover.gd`, `walker_strategy.gd`, `wait_at_the_curb.gd`; cars: `car_strategy.gd`, `car_turn.gd`; the keeper: `crowd.gd`, the signals, the pockets | 5,795 | a walker's and a car's step, the crowd's step and its seams; three modules, which two builders can write side by side | to the bit, as the trial's 132,000 places |
 | 2 | finding-the-way | `navigator.gd`, the walk field | 1,154 | ways on a map | recorded questions and answers |
 | 2 | park-people | the parks' people only; trees and things are step 1's | under 896 | who is in a park | recorded steps |
 | 2 | frame-figures | the frame's records and the debug views | 2,025 | readouts | rules; much falls away |
@@ -259,14 +265,10 @@ rigs, and what lands with the switch.
 | 3 | street-judge | `src/events/model/street_rules/`, `walk_ground.gd`, `plan_builder.gd` | 2,255 | a verdict on a place | recorded questions and verdicts |
 | 3 | dawn-draws | the units, bags and locations | 1,650 | what is drawn at dawn | recorded results |
 | 3 | dawn-phases | `event_scheduler.gd`, the 16 phases | 1,847 | the day's plan | the plan of each day, to the bit |
-| 3 | an-event | `event_instance.gd`, its body and excitement | 2,144 | the core, and what is to be seen | recorded steps |
-| 3 | events-that-chase | pursuit, grab, officer, flock | 974 | abilities; handed the core | recorded steps |
-| 3 | events-that-drive-or-leave | `event_car_driving.gd`, `event_departure.gd`, `way_on.gd` | 1,162 | abilities | recorded steps |
-| 0 and 3 | events-sent-to-her | `event_director.gd`, `events_ahead.gd`, `walk_siting.gd`; **tried in stage 0** | 2,658 | what is sent, where; handed dawn's draw as it goes on, a place judged and taken, may it go on this way, the day's routes | recorded steps |
-| 3 | the-event-manager | `event_manager.gd`, spawner, streaming, `checkpoint_controller.gd`, poster walls | 2,290 | the live events; its order list | recorded steps |
+| 3 | an-event | the core: `event_instance.gd`, its body and excitement; what chases: pursuit, grab, officer, flock; what drives or leaves: `event_car_driving.gd`, `event_departure.gd`, `way_on.gd` | 4,280 | the core, its abilities, each handed the core, and what is to be seen | recorded steps |
+| 3 (what is sent: 0 and 3) | the-event-manager | the manager: `event_manager.gd`, spawner, streaming, `checkpoint_controller.gd`, poster walls; what is sent to her: `event_director.gd`, `events_ahead.gd`, `walk_siting.gd`, **tried in stage 0** | 4,948 | the live events and its order list; what is sent, where; handed dawn's draw as it goes on, a place judged and taken, may it go on this way, the day's routes | recorded steps |
 | 3 | picture-tables | `event_pictures.gd`, `event_footprints.gd` | 1,136 | tables | tables compared |
-| 3 | looks-of-people-and-animals | the views of figures, dogs, flocks | 1,609 | a look from a value | lists of pictures; pictures |
-| 3 | looks-of-vehicles-and-barriers | vehicles, roadblock, checkpoint, crash, fire | 1,345 | the same | the same |
+| 3 | event-looks | the views of figures, dogs, flocks; of vehicles, roadblock, checkpoint, crash, fire | 2,954 | a look from a value | lists of pictures; pictures |
 | 3 | hints | `src/player/hints/` | 2,118 | hints from what is live | recorded steps |
 | 3 | screens | `src/ui/`: HUD, title, pause, summary | 2,041 | the screens as a list to draw | pictures; recorded presses |
 | 3 | day-flow | `src/day/`, `src/run/` | 1,522 | a day begun and ended | recorded days |
@@ -298,7 +300,7 @@ rigs, and what lands with the switch.
 | docs | the 163 files under `docs/` that name a `.gd` file (section 11) | 620 lines of `docs/ARCHITECTURE.md` alone | `tools/lint.sh` | written from step 4 on, **lands with the switch** |
 | scaffold out | the recordings leave the tests, part by part (section 8) | deletions | each rule has a test | **the switch** |
 
-**61 pieces in all:** 5 contracts, 41 parts, 15 without an old file. Waiting for another part: the root, the
+**55 pieces in all:** 5 contracts, 35 parts, 15 without an old file. Waiting for another part: the root, the
 replays, the tools, the recipes and the rigs, which need a game that runs; and the last two rows, which need the
 switch.
 
@@ -312,7 +314,7 @@ switch.
    +-- workspace, rules, suites' table, captures, bake -------+ ............ about 14 builders
                                           v
  STEP 1: 12 parts and 4 of the dawn (16) --> first look --> the game makes its city --> GATE 1
- beside it: the crowd's 3 parts ................................ about 23 with stage 0's rest
+ beside it: the crowd, by module .............................. about 23 with stage 0's rest
                                           |
                       gate 1 by machine, and the player's look on the phone
                                           v

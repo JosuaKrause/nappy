@@ -1,6 +1,6 @@
 [package]
 name = "an-event"
-description = "The core of a live event, and what is to be seen of it"
+description = "A live event: its core, its abilities, and what is to be seen of it"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

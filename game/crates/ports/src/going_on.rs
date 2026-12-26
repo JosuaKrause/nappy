@@ -10,7 +10,7 @@ use std::rc::Rc;
 ///
 /// In the old game the director gave a `WayOn` its rule as a call, and each event kept that `WayOn` and asked it when it
 /// came to a corner. Here an event keeps nothing but [`GoesOnBy`], and asks through this trait, which the root hands to
-/// the events' step. `events-sent-to-her` implements it: the leg keeps clear of the day's doors, which it knows from the
+/// the events' step. `the-event-manager` implements it: the leg keeps clear of the day's doors, which it knows from the
 /// day's beginning, and of every placed plan, not spent, that keeps its field clear and lies near the leg. Replaces the kept rule of `src/events/simulation/way_on.gd`; the laying of a leg is
 /// [`LaysLegs`].
 pub trait MayGoOn {
@@ -43,7 +43,7 @@ pub enum GoesOnBy {
     TheDaysRule,
 }
 
-/// The next leg of a thing that goes on through the city, laid on the lanes by `events-that-drive-or-leave`. The
+/// The next leg of a thing that goes on through the city, laid on the lanes by `an-event`. The
 /// director asks it as well, to know a whole way before it sends the thing.
 pub trait LaysLegs {
     /// The next leg from `at`, headed `heading`, away from her where two are as good; empty where none may be taken.

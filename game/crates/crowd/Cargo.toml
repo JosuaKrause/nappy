@@ -1,6 +1,6 @@
 [package]
-name = "looks-of-vehicles-and-barriers"
-description = "The look of an event's vehicles and barriers, from a value"
+name = "crowd"
+description = "The crowd: a walker's step, a car's step, and who is kept where"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

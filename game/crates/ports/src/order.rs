@@ -60,11 +60,12 @@ pub enum StepPart {
     /// What the events told her is carried out, and [`crate::HerNow`] is made again: a door that lets her out has put
     /// her on its far side before the crowd reads her.
     HerOrders,
-    /// The first day's start without cars, which `cars` answers for and the root steps, since the crowd's keeper cannot
-    /// name it: from her place of now, after what a door did to her, it has new cars held in its first step and let in once
-    /// she is past the lesson at the crossing or a block off her way ([`crate::CarsMakeWay`]). Right before the crowd, so
-    /// that cars let in come in this same step. **A day with no title before it is held before its crowd is made**, so
-    /// that its cars never were on the street; one behind a title in its first step played.
+    /// The first day's start without cars, which the crowd steps itself, within its own step: after the lights and the
+    /// lanes are of now and before any car moves (`Crowd._advance_the_world()`). From her place of now, after what a
+    /// door did to her, it has new cars held in its first step and let in once she is past the lesson at the crossing or a
+    /// block off her way ([`crate::CarsMakeWay`]), and cars let in come in this same step. **A day with no title before it
+    /// is held before its crowd is made**, so that its cars never were on the street; one behind a title in its first step
+    /// played.
     CarFreeStart,
     /// The crowd: the lights and the lanes, the field round her, her and those she touches, then every body's own step.
     Crowd,

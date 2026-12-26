@@ -1,5 +1,6 @@
-//! How `events-sent-to-her` gets everything it asks: the hardest askers of its three files (`walk_siting.gd`,
-//! `event_director.gd`, `events_ahead.gd`) as calls against [`AroundHer`], and a street of fakes they run on.
+//! How what sends events to her, in `the-event-manager`, gets everything it asks: the hardest askers of its three files
+//! (`walk_siting.gd`, `event_director.gd`, `events_ahead.gd`) as calls against [`AroundHer`], and a street of fakes they
+//! run on.
 //!
 //! This is the contract's own proof and no beginning of the part: each asker goes only as deep as its calls need.
 

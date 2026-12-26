@@ -1,5 +1,5 @@
 //! What is sent to her while she walks, as the manager, the resistance and the day ask for it. Implemented by
-//! `events-sent-to-her`.
+//! `the-event-manager`.
 
 use crate::{
     BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,

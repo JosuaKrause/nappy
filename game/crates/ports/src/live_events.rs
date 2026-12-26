@@ -270,7 +270,7 @@ pub struct GroundAndPlans<'a> {
     pub plans: &'a mut dyn DaysPlans,
     /// Who stands where and means to step where. An event joins the list as it is made and leaves it as it is taken out.
     pub moves: &'a mut Moves,
-    /// The booms of the day's checkpoints, up or down. `crowd-keeper` moves them, for the cars and for her; the event
+    /// The booms of the day's checkpoints, up or down. `crowd` moves them, for the cars and for her; the event
     /// that draws one reads it.
     pub gates: &'a Gates,
     pub told: &'a mut Vec<crate::Told>,
@@ -824,7 +824,7 @@ pub fn bodies_on(events: &dyn LiveEvents, stretch: Rect) -> Vec<EventId> {
     events.ids().iter().filter(on).copied().collect()
 }
 
-/// The day's plans while she walks: dawn's, and what her walk adds to them. One list, kept by `events-sent-to-her` and
+/// The day's plans while she walks: dawn's, and what her walk adds to them. One list, kept by `the-event-manager` and
 /// read by the manager (which streams them), the resistance and the cordon. Replaces what others ask of
 /// `src/events/simulation/walk_events.gd` and `plans_within_reach.gd`.
 ///
