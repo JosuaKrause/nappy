@@ -210,6 +210,9 @@ var _span := Span.NONE
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
 ## made, since `EventLook._draw_body_shadow()` asks on every draw of every visible event.
 var _laid: Array[BodyPiece] = []
+## What `solid_reach()` answers, worked out once when the value is made, as `_laid` is: every event's box is asked on
+## every tick.
+var _solid_reach := 0.0
 
 # ------------------------------------------------------------ making one ---
 
@@ -520,14 +523,7 @@ func obstructs_within() -> float:
 ## where her centre comes to rest (`EventDef.validate()`'s lethal-radius check) asks this; anything
 ## clearing or spacing ground asks `obstructs_within()`.
 func solid_reach() -> float:
-	if _shape == null or obstructs_within() <= 0.0:
-		return 0.0
-	if _loops_as != &"":
-		return obstructs_within()
-	var furthest := 0.0
-	for piece in _laid:
-		furthest = maxf(furthest, piece.reach())
-	return furthest
+	return _solid_reach
 
 ## **How near its middle her own middle can come, less her body**: `solid_reach()` for every body but a parked vehicle's,
 ## which she can stand beside at half its width, on the street where that is least.
@@ -640,7 +636,20 @@ func _made() -> BodySpec:
 		_laid = [BodyPiece.at(0.0, 0.0, _shape)] as Array[BodyPiece]
 	else:
 		_laid = []
+	_solid_reach = _furthest_reach()
 	return self
+
+## What `solid_reach()` keeps: the furthest of its laid pieces, all it closes for what shuts its street from house to
+## house, and 0 for a body that stops nothing.
+func _furthest_reach() -> float:
+	if _shape == null or obstructs_within() <= 0.0:
+		return 0.0
+	if _loops_as != &"":
+		return obstructs_within()
+	var furthest := 0.0
+	for piece in _laid:
+		furthest = maxf(furthest, piece.reach())
+	return furthest
 
 func _copy() -> BodySpec:
 	var spec := BodySpec.new()

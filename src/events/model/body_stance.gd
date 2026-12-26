@@ -39,6 +39,9 @@ var _street_spine := Vector2.RIGHT
 ## The pieces it is made of laid round the origin along its street's spine, made the first time
 ## they are asked for and kept: a body that does not drive never turns.
 var _round_the_origin: Array[StandingPiece] = []
+## What `parked_ground()` answers for a body that stands on its ground, worked out the first time it is asked for and
+## kept: a stance never changes, and every event's box is asked on every tick. No area until then.
+var _parked_ground := Rect2()
 ## Where the tiles lie on the map the stance was made on, `null` for a stance made with no map, whose pieces
 ## then name no tiles.
 var _grid: TileGrid
@@ -232,11 +235,13 @@ func runs_up() -> bool:
 func parked_ground() -> Rect2:
 	if not _row.body().stands_on_its_ground():
 		return Rect2()
-	var piece := pieces()[0]
-	var half := piece.ground_shape().rect_half_extents()
-	if absf(piece.axis().y) > absf(piece.axis().x):
-		half = Vector2(half.y, half.x)
-	return Rect2(piece.center() - half, half * 2.0)
+	if not _parked_ground.has_area():
+		var piece := pieces()[0]
+		var half := piece.ground_shape().rect_half_extents()
+		if absf(piece.axis().y) > absf(piece.axis().x):
+			half = Vector2(half.y, half.x)
+		_parked_ground = Rect2(piece.center() - half, half * 2.0)
+	return _parked_ground
 
 ## **The ground a parked vehicle covers**, round its own middle in world space, without the strip hidden behind it: its
 ## footprint as seen on its street. No area for any other body.

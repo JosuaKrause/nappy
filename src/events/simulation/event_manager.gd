@@ -569,8 +569,8 @@ signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 ## stretch (`EventInstance.solid_box()`), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
 ## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
 ##
-## **The box is asked first**: it says no for every body that is not near the stretch, and costs less than the other two
-## questions, which only the few that lie on it are then asked. The bubble asks on every tick.
+## **The bubble asks on every tick**, so the size a box is made of is kept by the body's stance and its row, and the box
+## is asked first since it leaves few to ask the rest of.
 func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
 	for instance in world.instances():

@@ -60,7 +60,8 @@ func run(t: TestRunner) -> void:
 		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
 		_test_a_recipes_walk_sites_over_the_tree_and_locations_it_is_handed,
 		_test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight,
-		_test_a_body_is_answered_as_far_as_any_row_of_the_catalogue_reaches,
+		_test_every_rows_body_is_answered_over_the_box_its_row_and_stance_give,
+		_test_a_barrier_is_answered_where_it_stands_once_its_guard_has_left,
 		_test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it,
 		_test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers,
 	]
@@ -607,11 +608,15 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	events.use_player(null)
 	rig.free()
 
-## **The box `bodies_on()` asks first of every body is never smaller than its row and the way it stands say**, for every
-## row of the catalogue, hot or not: the disc of `solid_reach()` round where its body stands, or a parked vehicle's own
-## rectangle. Each row is stood on a sidewalk of a street running up the screen and of one running across, then moved
-## to the other (`move_extra()`), and answers for a stretch just inside each side of that ground.
-func _test_a_body_is_answered_as_far_as_any_row_of_the_catalogue_reaches(t: TestRunner) -> void:
+## **The box `bodies_on()` answers from, whose size the row and the stance keep, is the one they give now**, for every
+## row of the catalogue, cold and hot: the disc of `solid_reach()` round where its body stands, or a parked vehicle's
+## own rectangle, both worked out anew here from the row's pieces and the stance's. Each row is stood on a sidewalk of a
+## street running up the screen and of one running across, then moved to the other (`move_extra()`), and answers for a
+## stretch just inside each side of that box.
+##
+## **It does not say the box covers a body**: the burnt-out car, the reversing lorry and the repair van have solid parts
+## outside it, on which nothing is asked (docs/decisions/2026-12-25-sunny-ibis-spotted-bunny.md).
+func _test_every_rows_body_is_answered_over_the_box_its_row_and_stance_give(t: TestRunner) -> void:
 	var events := _stage.events()
 	var map := _stage.map()
 	var up := CrowdLanes.arterial_pavement(map)
@@ -632,7 +637,7 @@ func _test_a_body_is_answered_as_far_as_any_row_of_the_catalogue_reaches(t: Test
 			for moved: bool in [false, true]:
 				if moved:
 					events.move_extra(body, to)
-				var ground := _ground_its_row_says(body)
+				var ground := _the_box_worked_out_anew(body)
 				if not body.is_solid() or not ground.has_area():
 					continue
 				var middle := ground.get_center()
@@ -643,14 +648,58 @@ func _test_a_body_is_answered_as_far_as_any_row_of_the_catalogue_reaches(t: Test
 					if not events.bodies_on(here).has(body):
 						missed.append("%s on the %s side" % [def.id(), side])
 			events.retire(body)
-	t.check(asked > rows.size(), "there were sides of bodies to ask (%d of %d rows)" % [asked, rows.size()])
-	t.check(missed.is_empty(), "every row's whole ground is answered for: %s" % [", ".join(missed)])
+	t.check(asked > rows.size(), "there were sides of boxes to ask (%d of %d rows)" % [asked, rows.size()])
+	t.check(missed.is_empty(), "every row is answered for over the box its row and stance give: %s" % [
+			", ".join(missed)])
 
-## The ground `instance`'s row and the way it stands say its body keeps her off.
-static func _ground_its_row_says(instance: EventInstance) -> Rect2:
-	if instance.row().body().stands_on_its_ground():
-		return instance.stance().parked_ground()
-	return Rect2(instance.body_position(), Vector2.ZERO).grow(instance.row().solid_reach())
+## The box `instance`'s row and the way it stands give its body, worked out from their pieces rather than read off what
+## either keeps: a parked vehicle's first piece as a rectangle on the screen, and for any other body the furthest of its
+## row's pieces each way from where it stands (all it closes, for what shuts its street from house to house).
+static func _the_box_worked_out_anew(instance: EventInstance) -> Rect2:
+	var body := instance.row().body()
+	if body.stands_on_its_ground():
+		var piece := instance.stance().pieces()[0]
+		var half := piece.ground_shape().rect_half_extents()
+		if absf(piece.axis().y) > absf(piece.axis().x):
+			half = Vector2(half.y, half.x)
+		return Rect2(piece.center() - half, half * 2.0)
+	var reach := 0.0
+	if body.obstructs_within() > 0.0:
+		if body.loops_as() != &"":
+			reach = body.obstructs_within()
+		else:
+			for piece: BodyPiece in body.pieces():
+				reach = maxf(reach, piece.reach())
+	return Rect2(instance.body_position(), Vector2.ZERO).grow(reach)
+
+## **A roadblock whose guard has gone after her is answered where its barrier stands, not where he is**: the event's own
+## place goes with him (`EventBarrierPost`) and the body stays, so the box is asked round where the body is.
+func _test_a_barrier_is_answered_where_it_stands_once_its_guard_has_left(t: TestRunner) -> void:
+	var events := _stage.events()
+	var at := CrowdLanes.arterial_pavement(_stage.map())
+	var hot := Shipped.rows().heated(Shipped.rows().by_id("roadblock"), Tuning.RESISTANCE_GOAL).on_the_street_at(at)
+	var her := at + Vector2(0.0, hot.notice_within() - 10.0)
+	var rig := Rig.walker(t, _stage, her)
+	var guard := events.spawn_extra(hot, at)
+	var post := guard.body_position()
+	var box := guard.solid_box()
+	# She walks away up the street as he comes, until he is well outside the barrier's box.
+	for step in 900:
+		if guard.global_position.distance_to(post) > box.size.y * 0.5 + 16.0:
+			break
+		if not guard.is_telegraphing() and not guard.is_waiting():
+			rig.global_position += Vector2(0.0, Tuning.WALK_SPEED * STEP)
+		events.step_the_encounters(STEP)
+	var away := guard.global_position.distance_to(post)
+	t.check(away > box.size.y * 0.5 + 16.0 and guard.body_position().is_equal_approx(post),
+			"he has left the barrier, which stands where it was built (%.0fpx away)" % away)
+	var small := Vector2(4.0, 4.0)
+	t.check(events.bodies_on(Rect2(post - small * 0.5, small)).has(guard), "the barrier is answered where it stands")
+	t.check(not events.bodies_on(Rect2(guard.global_position - small * 0.5, small)).has(guard),
+			"and nothing is answered where its guard has got to")
+	events.retire(guard)
+	events.use_player(null)
+	rig.free()
 
 ## The middle of a sidewalk tile of a street running across the screen, near the middle of `map`.
 static func _a_sidewalk_across(map: CityMap) -> Vector2:
@@ -663,7 +712,7 @@ static func _a_sidewalk_across(map: CityMap) -> Vector2:
 
 ## **The bubble's question has one answer however it is reached**: along a walk of day 9, with what streams in and
 ## goes, `bodies_on()` answers for stretches round her and at every body what asking each event in turn whether it is
-## there, solid and on the stretch answers, its ground worked out anew from its row and the way it stands.
+## there, solid and on the stretch answers, its box worked out anew from its row and the way it stands.
 func _test_the_bodies_on_a_stretch_are_those_a_walked_day_has_there(t: TestRunner) -> void:
 	var events := _stage.events()
 	var day := 9
@@ -691,7 +740,7 @@ func _test_the_bodies_on_a_stretch_are_those_a_walked_day_has_there(t: TestRunne
 			for instance in events.instances():
 				if instance.is_gone() or not instance.is_solid():
 					continue
-				if stretch.intersects(_ground_its_row_says(instance)):
+				if stretch.intersects(_the_box_worked_out_anew(instance)):
 					there.append(instance)
 			asked += 1
 			found += there.size()
