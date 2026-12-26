@@ -12,6 +12,8 @@ mod coming_in;
 mod excitement;
 mod pockets;
 mod sources;
+#[cfg(test)]
+mod tests;
 
 use crate::cars::{CarFreeStart, Road, SaysOfCars};
 use crate::walkers::{ClearGround, Curbs, Field, Places};
