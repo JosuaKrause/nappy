@@ -497,6 +497,18 @@ static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX
 		made.with_bare_wall(14.0, 14.0).with_places([Vector2(HALF_BAY, 0.0)])
 	return made if burnt else made.behind_the_ledge()
 
+## Whether `picture` is a window's with its lamp on, and whether it is one's with its lamp off (`window()`).
+static func is_a_lit_window(picture: StringName) -> bool:
+	return picture.contains("window_lit_") or picture.contains("window_tall_lit_")
+
+static func is_a_dark_window(picture: StringName) -> bool:
+	return picture.contains("window_dark_") or picture.contains("window_tall_dark_")
+
+## The picture of the same window with its lamp off, for one with it on.
+static func dark_window_of(lit: StringName) -> StringName:
+	assert(is_a_lit_window(lit), "only a lit window has a dark one")
+	return StringName(String(lit).replace("_lit_", "_dark_"))
+
 ## Whether a window shows the bars of a ground floor: every one that stands there but a boarded one, whose boards
 ## hide them.
 static func has_bars(look: WindowLook) -> bool:

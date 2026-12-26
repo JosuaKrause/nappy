@@ -71,6 +71,7 @@ var _day_override := 1
 ## `-1.0` for "not given"; see `day_length_for()`.
 var _day_length_override := -1.0
 var _daylight := 1.0
+var _window_shine := 0.0
 var _parent_override := ""
 var _hard_mode_requested := false
 var _nerves_override := 0
@@ -200,6 +201,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._day_override = flags.day_override()
 	config._day_length_override = flags.day_length_override()
 	config._daylight = flags.daylight()
+	config._window_shine = flags.window_shine()
 	config._parent_override = flags.parent_override()
 	config._hard_mode_requested = flags.hard_mode_requested()
 	config._nerves_override = flags.nerves_override()
@@ -338,6 +340,10 @@ func tasks_override() -> int:
 ## The share of its light a day starts with, `1.0` but for `--daylight`.
 func daylight() -> float:
 	return _daylight
+
+## How strongly lit windows shine where the day's light dims them (`--window-shine`), `0.0` for not at all.
+func window_shine() -> float:
+	return _window_shine
 
 ## Whether `--invincible` was given.
 func is_invincible() -> bool:

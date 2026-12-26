@@ -102,15 +102,17 @@ func _test_a_release_build_reads_no_command_line_flag(t: TestRunner) -> void:
 
 func _test_a_debug_build_reads_them(t: TestRunner) -> void:
 	var debug := RunConfig.parse(_words(["--day", "99", "--seed", "7", "--invincible",
-			"--layers", "1,3", "--ground-mode", "3", "--day-length", "40", "--escape-bag", "B", "--daylight", "0.25"]),
+			"--layers", "1,3", "--ground-mode", "3", "--day-length", "40", "--escape-bag", "B", "--daylight", "0.25",
+			"--window-shine", "0.5"]),
 			"", true)
 	t.check(debug.day_override() == Tuning.RUN_LENGTH_DAYS, "--day is clamped into the run")
 	t.check(debug.seed_override() == 7 and debug.is_invincible()
 			and debug.layers_override() == [1, 3]
 			and debug.ground_mode() == 3 and is_equal_approx(debug.day_length_for(3), 40.0)
-			and debug.escape_bag() == "B" and is_equal_approx(debug.daylight(), 0.25),
+			and debug.escape_bag() == "B" and is_equal_approx(debug.daylight(), 0.25)
+				and is_equal_approx(debug.window_shine(), 0.5),
 			"and every other flag given is read")
-	t.check(debug.dev_flag_words().size() == 15, "the words themselves are kept, all of them")
+	t.check(debug.dev_flag_words().size() == 17, "the words themselves are kept, all of them")
 
 ## `--tasks N` reaches the run's configuration on a debug build and not on a release one, `0` is a
 ## count of its own, and a value that is not a whole number from 0 to 8 is refused with the flag's

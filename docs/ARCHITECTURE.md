@@ -214,6 +214,9 @@ src/
 	room_mover.gd         one room of a house in which something moves (`RoomMover`), dealt by `WindowDeal`
 	light_turns.gd        when a room's light goes on or off by itself (`LightTurns`)
 	room_runner.gd        runs what moves in view (`RoomRunner`): a node for each such window, over its front
+	window_glass.gd       the lit glass of a front's windows and of what moves behind one (`WindowGlass`), for
+	                      a shine the day's light does not dim; only with `--window-shine`
+	window_shine.gd       lays that glass, unshaded, over its front or moving window (`WindowShine`)
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
 	                      house has round them (`CoolingMachines`); no house has a machine through the wall yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on

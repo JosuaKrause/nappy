@@ -918,6 +918,16 @@ var _roof_shade := ShadeArea.new()
 ## building enters the tree and handed on to its roof objects; a building nobody handed one (a
 ## suite's) makes its own when it first enters the tree.
 var _atlas: AtlasLibrary = null
+## The lit glass of the windows and the node that shines it (`--window-shine`), or null where no window shines.
+var _glass: WindowGlass = null
+var _shine: WindowShine = null
+
+## Lets the lit windows shine where the day's light would dim them, `glass` saying what of them and how strongly, before
+## the city adds the building. No light falls on the ground from them.
+func let_its_windows_shine(glass: WindowGlass) -> void:
+	_glass = glass
+	_shine = WindowShine.new(glass.strength())
+	add_child(_shine)
 
 ## Acquires the `buildings` atlas group rather than `_ready()`, so a building added and removed
 ## from the tree more than once stays paired with `_exit_tree()` — `_ready()` only ever runs the
@@ -1003,6 +1013,8 @@ func _apply_residence(resident: bool) -> void:
 		set_process(false)
 		RenderingServer.canvas_item_clear(get_canvas_item())
 		queue_redraw()
+		if _shine != null:
+			_shine.lay([] as Array[WindowGlass.Pane])
 
 func _scenery_bounds() -> Rect2:
 	var extension := 0
@@ -1155,6 +1167,10 @@ func seen_moving_in(cell: Vector2i, seconds: float) -> RoomMoves.Piece:
 	if _window_look(cell.x, cell.y) != _deal.look_at(cell, lit):
 		return null
 	return _deal.mover_at(cell).piece(cell, lit, seconds)
+
+## The picture of the window at `cell` with its lamp on, as the front would draw it.
+func lit_window_at(cell: Vector2i) -> StringName:
+	return CityKit.window(_deal.look_at(cell, true), cell.y == 0, _deal.cage()).picture()
 
 ## Every window this front draws, by its bay and floor, and what may stand in it: over an alley nothing that stands out
 ## before it, and nothing in the way of whoever steps out on a fire escape's landing.
@@ -1720,8 +1736,11 @@ func _draw() -> void:
 	if _power_station:
 		_draw_the_station(wall_rows, hall)
 	else:
-		for laid in front().laid():
+		var parts := front().laid()
+		for laid in parts:
 			_front_drawer.lay(self, laid, Vector2(_west(), 0.0))
+		if _shine != null:
+			_shine.lay(_glass.of_front(parts), Vector2(_west(), 0.0))
 
 	if _station_layer != null:
 		_station_layer.queue_redraw()

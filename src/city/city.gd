@@ -163,6 +163,8 @@ var _ground_mode := SceneryGround.Mode.ONE
 ## A scripted recipe's frame-locked playback, handed on to the residency
 ## (`SceneryResidency.lock_to_frames()`).
 var _frame_locked := false
+## How strongly lit windows shine (`let_windows_shine()`).
+var _window_shine := 0.0
 ## `--skip shadows`: what a frame reading leaves out of the city's own drawing. See
 ## `DevFlags.skip_words()`.
 var _skip_shadows := false
@@ -385,6 +387,11 @@ func use_the_drawn_view(view: DrawnView) -> void:
 func schedule_scenery(mode: SceneryGround.Mode, frame_locked: bool) -> void:
 	_ground_mode = mode
 	_frame_locked = frame_locked
+
+## How strongly lit windows shine where the day's light would dim them, 0 to 1 (`--window-shine`), 0 for not at all;
+## before `build()`.
+func let_windows_shine(strength: float) -> void:
+	_window_shine = strength
 
 ## Whether the city's own shadow drawing is left out (`--skip shadows`), named as
 ## `SimulationBuilder.leave_out()` is.
@@ -925,6 +932,7 @@ func _spawn_buildings() -> void:
 	# through.
 	var roof_drawer := RoofDrawer.new(_atlas, _scenery_drawer)
 	var front_drawer := FrontDrawer.new(_atlas)
+	var glass: WindowGlass = WindowGlass.reading(_atlas, _window_shine) if _window_shine > 0.0 else null
 	if not _skip_shadows:
 		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE), _map.grid())
 	var buildings: Array[Building] = []
@@ -933,6 +941,8 @@ func _spawn_buildings() -> void:
 		var world := _map.tile_rect_to_world(rect)
 		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
+		if glass != null:
+			building.let_its_windows_shine(glass)
 		building.use_scenery_clock(scenery_ground)
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)
@@ -999,7 +1009,7 @@ func _spawn_buildings() -> void:
 			scenery.register(stack.residence())
 	if not _buildings.is_empty():
 		_atlas.acquire(RoomMoves.ATLAS_GROUP)
-		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()))
+		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()), glass)
 		add_child(_room_runner)
 
 ## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.

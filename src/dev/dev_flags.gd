@@ -52,6 +52,7 @@ extends RefCounted
 ##   --pelican       0
 ##   --overview      0
 ##   --zoom          1
+##   --window-shine  1
 ##   --start-escape  0w?
 ##   --blackout      0
 ##   --escape-bag    1
@@ -774,6 +775,20 @@ func daylight() -> float:
 		return float(share)
 	push_warning("--daylight: '%s' is not over 0 and up to 1, ignoring" % share)
 	return 1.0
+
+## `--window-shine STRENGTH` lets the houses' lit windows shine where the day's light dims them, `0` to `1` of the way
+## to the picture's own color; `0` is "not given" and the game as it is. A value that is no number from 0 to 1 is
+## refused with a warning and read as that.
+func window_shine() -> float:
+	var args := active_args()
+	var index := args.find("--window-shine")
+	if index == -1 or index + 1 >= args.size():
+		return 0.0
+	var strength := args[index + 1]
+	if strength.is_valid_float() and float(strength) >= 0.0 and float(strength) <= 1.0:
+		return float(strength)
+	push_warning("--window-shine: '%s' is not from 0 to 1, ignoring" % strength)
+	return 0.0
 
 ## The bare parsing of `?daylength=`: anything that is not a positive number refuses the whole value
 ## with `push_warning`.
