@@ -432,7 +432,7 @@ src/
 	                        them shows when, by the place's own clock
 	  site_crew.gd          the two who may work at a dug-up sidewalk
 	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
-	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
+	  street_loop.gd        what shuts a street from house to house, moving or still, one row a thing: how
 	                        long its ground is and the parts it is drawn in on each of the four kinds of street,
 	                        what stands still a picture each, or a piece of one a trestle, and what moves a loop of them
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
