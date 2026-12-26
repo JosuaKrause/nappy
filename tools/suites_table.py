@@ -52,9 +52,10 @@ USED_OFTEN = 5
 # (tools/layer_map.py) that no part names goes to `rows`.
 PART_CLASSES: dict[str, str] = {
     "base": "Field GameEnums GroundRule GroundShape HerGround Offscreen Palette SeededOrder TileAxis TileGrid "
-    "UnshortenedGround VehicleFootprint VehicleThere VehicleTouch Tuning SixteenDirection PursuitSpec StreetLattice StreetSection "
-    "CitySizes StreetSide StreetLane ShutLanes EightDirection MarbleBag RectBuckets RunTrace FrameTiming BuildInfo "
-    "CityExit Stride WheelBob RollingWheels DrawnStep FrontGrid FrontPlaces",
+    "UnshortenedGround VehicleFootprint VehicleThere VehicleTouch Tuning SixteenDirection PursuitSpec "
+    "StreetLattice StreetSection CitySizes StreetSide StreetLane ShutLanes EightDirection MarbleBag "
+    "RectBuckets RunTrace FrameTiming BuildInfo CityExit Stride WheelBob RollingWheels DrawnStep FrontGrid "
+    "FrontPlaces",
     "rows": "SeenCase RunConfig DevFlags DaySpec ResistanceSteps Texts Fixture FixtureKinds",
     "facts": "WorldMap CityMap StreetNetwork Tile BlockLayout BlockPlan CityState RouteCells Mover MoveProposal "
     "ProposedMoves SeparationPass RoadShare BlockedLayer DrivenWay GateState CityFixtures CalmEdge ParkLayout "
