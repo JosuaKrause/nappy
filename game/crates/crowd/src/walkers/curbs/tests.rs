@@ -154,3 +154,117 @@ fn red_is_only_where_a_light_decides() {
     curbs.a_step_goes_by(city, &lights);
     assert!(!curbs.is_red(junction, true), "with the power out");
 }
+
+#[test]
+fn two_rows_stand_on_the_corner_and_three_behind_it_and_no_more() {
+    let map = bare_streets();
+    let grounds = Rc::new(CurbGrounds::new(&map));
+    for runs_up in [false, true] {
+        let mut curbs = Curbs::new(&map, &grounds);
+        let at = curb(&map, runs_up);
+        let corner = grounds.along(runs_up).corner_px();
+        let stops = |row| curbs.stops_before(at, CurbPlace { row, file: 0 });
+        assert!(stops(0) < stops(1) && stops(1) <= corner);
+        assert_eq!(
+            [stops(2), stops(3), stops(4)],
+            [corner + 14.0, corner + 36.0, corner + 58.0]
+        );
+        assert_eq!(curbs.reach(at), corner + 80.0);
+        // The first four come up to the corner, the others stop behind it.
+        let taken = |who: u32| {
+            let within = if who <= 4 { corner } else { corner + 80.0 };
+            curbs.take(WalkerId(who), at, 0, within)
+        };
+        let rows: Vec<Option<u32>> = (1..=11).map(taken).map(|p| p.map(|p| p.row)).collect();
+        let mut two_each: Vec<Option<u32>> = (0..5).flat_map(|row| [Some(row); 2]).collect();
+        two_each.push(None);
+        assert_eq!(rows, two_each);
+    }
+}
+
+#[test]
+fn nobody_lines_up_behind_a_corner_with_room_or_from_farther_than_his_row() {
+    let map = bare_streets();
+    let grounds = Rc::new(CurbGrounds::new(&map));
+    let mut curbs = Curbs::new(&map, &grounds);
+    let at = curb(&map, false);
+    let corner = grounds.along(false).corner_px();
+    assert_eq!(curbs.take(WalkerId(1), at, 0, corner + 50.0), None);
+    let second_row = curbs.stops_before(at, CurbPlace { row: 1, file: 0 });
+    let places = taken(&mut curbs, at, 2, 1.0);
+    assert_eq!(
+        (places[0].row, places[1].row),
+        (0, 0),
+        "the first row always"
+    );
+    assert_eq!(curbs.take(WalkerId(3), at, 0, second_row - 0.5), None);
+    let third = curbs.take(WalkerId(3), at, 0, second_row);
+    assert_eq!(third.map(|place| place.row), Some(1), "right at it");
+}
+
+#[test]
+fn who_stands_before_behind_and_on_the_corner() {
+    let map = bare_streets();
+    let grounds = Rc::new(CurbGrounds::new(&map));
+    let mut curbs = Curbs::new(&map, &grounds);
+    let at = curb(&map, false);
+    let corner = grounds.along(false).corner_px();
+    let six = |curbs: &mut Curbs| -> Vec<CurbPlace> {
+        (1..=6)
+            .map(|who: u32| {
+                let within = if who <= 4 { corner } else { corner + 80.0 };
+                curbs.take(WalkerId(who), at, 0, within).expect("room")
+            })
+            .collect()
+    };
+    let places = six(&mut curbs);
+    let (front, second, third) = (places[0], places[2], places[4]);
+    assert_eq!((front.row, second.row, third.row), (0, 1, 2));
+    assert!(curbs.has_somebody_behind(at, front));
+    assert!(
+        !curbs.has_somebody_behind(at, second),
+        "behind the corner is nobody he steps round"
+    );
+    for who in 1..=4 {
+        curbs.give_back(WalkerId(who));
+    }
+    assert!(
+        !curbs.has_somebody_in(at, 0),
+        "one behind the corner is not on it"
+    );
+    assert!(curbs.has_somebody_before(at, CurbPlace { row: 3, file: 0 }));
+    curbs.empty();
+    assert_eq!(six(&mut curbs), places);
+    assert!(
+        curbs.has_somebody_in(at, 0),
+        "after the day he is placed anew"
+    );
+}
+
+#[test]
+fn no_light_is_red_before_the_first_step_or_off_the_main_road() {
+    let map = bare_streets();
+    let grounds = Rc::new(CurbGrounds::new(&map));
+    let curbs = Curbs::new(&map, &grounds);
+    let main = i32::try_from(map.main_road_corridor()).expect("a few streets");
+    for street in -1..15 {
+        assert!(!curbs.is_red(Cell::new(main, street), true), "{street}");
+    }
+}
+
+#[test]
+fn the_ground_of_each_direction_is_that_of_its_own_streets() {
+    let map = bare_streets();
+    let grounds = CurbGrounds::new(&map);
+    for runs_up in [false, true] {
+        let walked = map.lattice().streets(runs_up);
+        let lanes = walked.sidewalk_lanes();
+        for (sidewalk, first) in [(0, lanes[0]), (1, lanes[2])] {
+            for file in 0..2 {
+                let line =
+                    CrowdLanes::walker_lane_center(walked, STREET, first + i64::from(file), lanes);
+                assert_eq!(grounds.along(runs_up).line(STREET, sidewalk, file), line);
+            }
+        }
+    }
+}
