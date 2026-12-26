@@ -93,6 +93,7 @@ func run(t: TestRunner) -> void:
 		_test_a_mirrored_gait_takes_the_step_of_the_way_it_goes(t, man)
 		_test_a_gait_goes_by_the_ground_covered(t, man)
 		_test_a_still_pose_is_one_picture_whatever_ground_he_covered(t, man)
+		_test_standing_he_moves_and_mirrored_his_left_is_the_pictures_right(t, man)
 		_test_he_passes_twice_a_cycle(t, man)
 		_test_walking_he_is_drawn_where_the_picture_belongs(t, man)
 		_test_his_shadow_is_of_the_step_drawn_and_falls_south_west(t, man)
@@ -146,10 +147,11 @@ func _test_every_way_he_faces_is_his_own_or_the_east_mirrored(t: TestRunner, man
 		var strangers: Array[String] = []
 		for sector: int in MIRROR_OF:
 			var his := ModelledPictures.of(man.figure, pose, sector)
-			if his.size() != man.pictures_of(pose):
+			var eastern := ModelledPictures.of(man.figure, pose, MIRROR_OF[sector])
+			if his.size() != (eastern.size() if pose == ModelledFigure.Pose.STANDING else man.pictures_of(pose)):
 				strangers.append("%d pictures %s" % [his.size(), GroundShadow.WAYS[sector]])
 			for picture: String in his:
-				if not ModelledPictures.of(man.figure, pose, MIRROR_OF[sector]).has(picture):
+				if not eastern.has(picture):
 					strangers.append(picture)
 		t.check(strangers.is_empty(), "%s: each western way shows its eastern one's pictures (%s)"
 				% [name, strangers])
@@ -355,6 +357,40 @@ func _test_a_still_pose_is_one_picture_whatever_ground_he_covered(t: TestRunner,
 					% [man.word, ModelledFigure.WORDS[pose], shown.size()])
 		steps[man.figure.step(pose, 0.0)] = true
 	t.check(steps.size() == man.still.size(), "and each is another step for whoever redraws him")
+
+## **Who stands has a small motion** (inbox #2880: "it's a general rule that living entities should have some form of movement
+## or animation"), whichever way he faces, and the number a look compares is another one for every other picture and for no
+## other reason. Going west in the eastern picture mirrored, the leg and the side his head turns to are the other ones there.
+func _test_standing_he_moves_and_mirrored_his_left_is_the_pictures_right(t: TestRunner, man: Man) -> void:
+	var standing := ModelledFigure.Pose.STANDING
+	if standing not in man.still:
+		return
+	var other := {"left": "right", "right": "left"}
+	var stands := StandingMotion.new()
+	var by_step: Array[Dictionary] = [{}, {}, {}, {}, {}, {}, {}, {}]
+	var wrong: Array[String] = []
+	for n in 4000:
+		stands.run_on(0.25)
+		for sector in 8:
+			var picture := man.figure.picture(standing, sector, 0.0, stands)
+			var step := man.figure.standing_step(sector, stands)
+			if by_step[sector].get_or_add(step, picture) != picture or step < 0 or step >= ModelledFigure.STANDS_STEP:
+				wrong.append("%s is not the picture of step %d" % [picture, step])
+			if not man.figure.is_mirrored(standing, sector):
+				continue
+			var words := man.figure.picture(standing, MIRROR_OF[sector], 0.0, stands).split("_")
+			for at in words.size():
+				words[at] = other.get(words[at], words[at])
+			if "_".join(words) != picture:
+				wrong.append("%s is not the mirror of %s" % [picture, "_".join(words)])
+	for sector in 8:
+		var pictures := by_step[sector].values()
+		var different := {}
+		for picture: String in pictures:
+			different[picture] = true
+		if different.size() != pictures.size() or different.size() < 2:
+			wrong.append("facing %s, %d steps have %d pictures" % [GroundShadow.WAYS[sector], pictures.size(), different.size()])
+	t.check(wrong.is_empty(), "the %s moves while he stands, a picture a step (%s)" % [man.word, wrong.slice(0, 3)])
 
 func _test_he_passes_twice_a_cycle(t: TestRunner, man: Man) -> void:
 	var figure := man.figure

@@ -18,6 +18,8 @@ func run(t: TestRunner) -> void:
 	_test_the_room_is_under_her_and_its_rails_beside_her(t)
 	_test_the_fire_lights_her_near_it_and_nowhere_else(t)
 	_test_what_shines_keeps_its_own_color(t)
+	_test_the_basement_lies_under_her(t)
+	_test_every_vent_stands_on_a_grate_of_the_picture(t)
 	await _test_the_fire_on_the_stairs(t)
 
 func _rooms_in(world: WorldContext, burning: bool) -> BuildingRooms:
@@ -62,6 +64,52 @@ func _test_the_fire_lights_her_near_it_and_nowhere_else(t: TestRunner) -> void:
 func _test_what_shines_keeps_its_own_color(t: TestRunner) -> void:
 	var seen := BuildingRooms.own_light(_RED) * _RED
 	t.check(seen.is_equal_approx(Color(1.0, 1.0, 1.0)), "under the red light it shows its own color (%s)" % seen)
+
+## All of the basement is under her, what lies on its floor among it, and the rat that sits there moves.
+func _test_the_basement_lies_under_her(t: TestRunner) -> void:
+	var world := WorldContext.new()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BuildingRooms.GROUP)
+	var rooms := BuildingRooms.new(world, atlas)
+	rooms.lay_basement(Vector2.ZERO)
+	var under := _on(world, DrawLayer.Layer.BUILDINGS)
+	t.check(under.size() == 2 and _on(world, DrawLayer.Layer.ENTITIES).is_empty(),
+			"the basement is its room and its rat, and nothing of it sorts with her (%d)" % under.size())
+	var before := under.map(func(sprite: Sprite2D) -> Rect2: return (sprite.texture as AtlasTexture).region)
+	rooms.go_on(0.5, Color.WHITE)
+	var after := under.map(func(sprite: Sprite2D) -> Rect2: return (sprite.texture as AtlasTexture).region)
+	t.check(before[0] == after[0] and before[1] != after[1], "the room stands still and the rat does not")
+	rooms.take_down()
+	rooms.go_on(0.5, Color.WHITE)
+	t.check(under.all(func(sprite: Sprite2D) -> bool: return sprite.is_queued_for_deletion()), "and both go with the rooms")
+	world.free()
+
+## **Every vent the building places stands on a grate one sees**, and nowhere else on the walk lies one: the map says where a vent is
+## and the room's picture where a grate is, so nothing but this holds the two together. A grate is known by its
+## bars: from one pixel to the next it is light and dark in turn, as no other ground here is.
+func _test_every_vent_stands_on_a_grate_of_the_picture(t: TestRunner) -> void:
+	var map := InteriorMap.build()
+	var picture := BakedRegions.picture(AtlasLibrary.new().page_image(BuildingRooms.GROUP), &"illustrated/escape-basement/basement")
+	var world := WorldContext.new()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BuildingRooms.GROUP)
+	BuildingRooms.new(world, atlas).lay_basement(map.tile_to_world(map.waypoint("basement") - InteriorMap.BASEMENT_ENTRY_LOCAL)
+			- Vector2.ONE * Tuning.TILE_SIZE * 0.5)
+	var room := _on(world, DrawLayer.Layer.BUILDINGS)[0]
+	var corner := room.position + room.offset
+	var vents := map.vent_sites()
+	for tile in map.basement_walk():
+		var at := map.tile_to_world(tile)
+		var middle := Vector2i(at - corner)
+		var steps := 0.0
+		for y in range(-9, 9):
+			for x in range(-11, 10):
+				var pixel := middle + Vector2i(x, y)
+				steps += absf(picture.get_pixelv(pixel).get_luminance() - picture.get_pixelv(pixel + Vector2i.RIGHT).get_luminance())
+		var step := steps / (18.0 * 21.0)
+		t.check((step > 0.06) == vents.has(at),
+				"a grate lies where a vent blows and nowhere else on the way out (%s: %.3f from pixel to pixel)" % [tile, step])
+	world.free()
 
 ## **The fire as the building stands it**, the real event and its look over real frames in the building's own scene,
 ## seen by the engine's order: at the same height, in one y-sorted parent, by the feet.

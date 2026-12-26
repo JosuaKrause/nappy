@@ -2,9 +2,10 @@ class_name ParentFigure
 extends RefCounted
 ## The run's parent as rendered from their model, in one way of going about: which picture the ground they have
 ## covered comes to, and where it is drawn. `PushingFigure` is them with the stroller, `CarryingFigure` with the baby
-## in their arms.
+## in their arms, and each says how many ways it is drawn in (`way_facing()`, `way_after()`, `way_name()`): a way is a
+## number that only the figure it came from can read.
 ##
-## **Each of the eight ways they can face is a picture of its own and none is mirrored**: the mother's
+## **Each way they can face is a picture of its own and none is mirrored**: the mother's
 ## hair is parted on one side, the father's is swept to one side, and the baby lies in the left arm.
 ##
 ## **A picture is the ground covered, never the time**, as it is for the crowd's walkers
@@ -115,9 +116,22 @@ func off_their_ground(speed: float, runs: bool) -> Vector2:
 func foot(speed: float, runs: bool) -> Vector2:
 	return off_their_ground(speed, runs) + Vector2(0.0, _below_the_ground)
 
+## The way drawn for a parent put down facing `heading`, with no way drawn before it.
+func way_facing(_heading: Vector2) -> int:
+	return 0
+
+## The way drawn for a parent who faces `heading` and was drawn the way `current`: held at the boundary between two, so
+## that nothing flickers there.
+func way_after(current: int, _heading: Vector2) -> int:
+	return current
+
+## The name the pictures of a way carry.
+func way_name(_way: int) -> String:
+	return ""
+
 ## The region of the parent facing `sector` at `speed`, a share of her walking speed.
 func parent_picture(sector: int, speed: float, runs: bool) -> String:
-	var way := GroundShadow.WAYS[sector]
+	var way := way_name(sector)
 	if speed <= STANDS_UP_TO:
 		return "illustrated/%s/stand_%s" % [_folder, way]
 	return "illustrated/%s/%s_%s_%d" % [_folder, "run" if runs else "walk", way, frame(runs)]
