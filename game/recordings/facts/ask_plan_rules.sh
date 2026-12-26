@@ -10,7 +10,7 @@
 #   PLAN_RULES=FOLDER cargo test --release -p facts --features base/old-game-angles --test old_game_plans
 #
 # Godot is started once, without a window; GODOT names it, `godot` by default. The project has to have been imported
-# and its atlases baked (tools/check.sh does both).
+# and its atlases baked (tools/check.sh does both); an unbaked checkout is refused.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,6 +28,7 @@ if [[ $# -gt 2 || ! "$seeds" =~ ^[1-9][0-9]*$ ]]; then
     usage >&2
     exit 2
 fi
+"$root/tools/bake-atlases.sh" --check
 if [[ $# -eq 0 ]]; then
     folder="$(mktemp -d)"
     trap 'rm -rf "$folder"' EXIT

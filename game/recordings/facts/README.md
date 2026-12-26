@@ -9,3 +9,7 @@
   and walls change them. `game/recordings/facts/ask_plan_rules.sh --help` says how it is run; `facts`'s test
   `old_game_plans` reads it, and `plan-rules.sha256` is the checksum of the large set's answers, 24 cities. The old
   game's script errors in such a run are its own: it gives no narrow target where it has no region plan.
+- `ask_plans.sh` (with `ask_plans.gd` and `plans.gd`) records what a plan of an event, the ground of its body and the
+  rules of placing answer, on plans put down over generated cities. `game/recordings/facts/ask_plans.sh --help` says
+  how it is run; `facts`'s test `old_game_plans` reads it, and `plans.sha256` is the checksum of the large set's
+  answers, 30,000 plans over 20 cities.

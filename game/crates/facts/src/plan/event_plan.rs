@@ -283,8 +283,8 @@ impl EventPlan {
     }
 
     /// The role the day placed this for (`give_role()`; `GameEnums.BlockerRole.NONE` until one is given): the
-    /// telemetry map colours a plan by it, `keeps_its_field_clear()` asks it, and
-    /// `EventScheduler.owed_to_her_walk()` copies it onto the plan it makes.
+    /// telemetry map colours a plan by it, `keeps_its_field_clear()` asks it, and `owed_to_her_walk()` copies it
+    /// onto the plan it makes.
     pub fn role(&self) -> BlockerRole {
         self.role
     }

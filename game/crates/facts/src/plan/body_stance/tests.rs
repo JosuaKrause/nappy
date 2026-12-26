@@ -800,6 +800,23 @@ fn a_stationary_vehicle_faces_its_street() {
     )));
 }
 
+/// Halfway, a vehicle shows its side: one faced on the diagonal and one faced nowhere, where no one street says
+/// which way it lies.
+#[test]
+fn off_one_street_a_vehicle_shows_its_side_unless_it_faces_more_down_than_across() {
+    let junction = a_map(Answers::Every(Cell::new(3, 3)));
+    let van = row("moving_van");
+    let side = |x: f64, y: f64| {
+        let facing = Vec2::new(x, y);
+        shows_its_side(&BodyStance::of(&junction, &van, AT, facing))
+    };
+    assert!(side(1.0, 1.0));
+    assert!(side(-1.0, 1.0));
+    assert!(side(0.0, 0.0));
+    assert!(side(4.0, 3.0));
+    assert!(!side(3.0, 4.0));
+}
+
 /// How far a piece lies across the street from the scene's middle, and how far it reaches either way.
 fn across_and_half(stance: &BodyStance, piece: &StandingPiece) -> (f64, f64) {
     let offset = piece.center() - stance.center();
@@ -1021,4 +1038,76 @@ fn nothing_that_spans_a_street_reaches_past_its_frontages() {
         // Three rows at least, on two lanes of each of the two directions.
         assert!(spanning >= 12, "{spanning}");
     }
+}
+
+#[test]
+fn a_body_lies_down_the_screen_on_a_street_across_it_and_along_the_longer_side_of_an_alley() {
+    let lies = |map: &dyn WorldMap| BodyStance::lies_vertically_at(map, AT);
+    assert!(!lies(&north_south()));
+    assert!(lies(&east_west()));
+    assert!(!lies(&a_map(Answers::Every(Cell::new(3, 3)))), "a junction");
+    assert!(!lies(&open_ground()));
+}
+
+#[test]
+fn a_body_stood_without_a_map_goes_to_its_kerb_its_street_or_its_side_of_the_sidewalk() {
+    let lane = a_road_lane();
+    let stood = |id: &str, at: Vec2| BodyStance::stands_without_a_map(&row(id), at);
+    assert_eq!(stood("roadblock", lane), in_from_the_kerb());
+    // The middle of the game's street running up the screen, 288 px wide.
+    assert_eq!(stood("closing_roadblock", lane), Vec2::new(144.0, lane.y()));
+    assert_eq!(stood("market_stall", lane), lane);
+    // A parked vehicle is moved across the sidewalk it is put on, and not along it.
+    let walked = px_at(0.5, 10.5);
+    let parked = stood("delivery_van", walked);
+    assert_eq!(parked.y(), walked.y());
+    assert_ne!(parked.x(), walked.x());
+}
+
+#[test]
+fn a_stance_by_the_lattice_is_the_one_on_a_sidewalk_beside_a_road() {
+    let lattice = the_lattice();
+    let map = one_way(&lattice, true);
+    let at = px_at(0.5, 10.5);
+    for id in ["delivery_van", "roadblock", "market_stall"] {
+        let row = row(id);
+        let without = BodyStance::by_the_lattice(&row, at, Vec2::UP);
+        let with = BodyStance::of(&map, &row, at, Vec2::UP);
+        assert_eq!(without.center(), with.center(), "{id}");
+        assert_eq!(without.lies_vertically(), with.lies_vertically(), "{id}");
+        assert_eq!(without.parked_ground(), with.parked_ground(), "{id}");
+        assert_eq!(without.pieces().len(), with.pieces().len(), "{id}");
+        for (one, other) in without.pieces().iter().zip(with.pieces()) {
+            assert_eq!((one.center(), one.axis()), (other.center(), other.axis()));
+        }
+    }
+}
+
+/// The discs under `shape` round (100, 200), lying along `axis`, each as how far it is from there and its radius.
+fn discs_of(shape: GroundShape, axis: Vec2) -> Vec<(Vec2, f32)> {
+    let center = Vec2::new(100.0, 200.0);
+    discs_under(center, &shape, axis)
+        .iter()
+        .map(|disc| (disc.middle - center, disc.radius))
+        .collect()
+}
+
+#[test]
+fn a_disc_is_itself_and_a_longer_shape_a_row_of_discs_nobody_fits_between() {
+    assert_eq!(
+        discs_of(GroundShape::point(9.0), Vec2::RIGHT),
+        [(Vec2::ZERO, 9.0_f32)]
+    );
+    // A spine of 24 px takes four discs 8 px apart, each grown to cover half of that way.
+    let grown = Vec2::new(3.0, 4.0).length() as f32;
+    assert_eq!(
+        discs_of(GroundShape::segment(12.0, 3.0), Vec2::DOWN),
+        [-12.0, -4.0, 4.0, 12.0].map(|down| (Vec2::new(0.0, down), grown))
+    );
+    // A rectangle of 32 by 6 px takes four along its longer side.
+    let each = Vec2::new(3.0, 4.0).length() as f32;
+    assert_eq!(
+        discs_of(GroundShape::rect(Vec2::new(16.0, 3.0)), Vec2::RIGHT),
+        [-12.0, -4.0, 4.0, 12.0].map(|along| (Vec2::new(along, 0.0), each))
+    );
 }
