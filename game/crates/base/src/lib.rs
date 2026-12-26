@@ -10,6 +10,10 @@
 //! The types stand at the root of the crate (`base::Vec2`, `base::TileType`), the numbers and the plain functions in
 //! their modules (`base::tuning::WALK_SPEED`, `base::floats::maxf`).
 //!
+//! **"The engine"** in a doc is Godot 4.7-stable, and a body is laid beside its source: `core/math/math_funcs.h`,
+//! `vector2.cpp`, `rect2.h`, `geometry_2d.h` and `random_pcg.h`, `core/templates/sort_array.h` and `hashfuncs.h`,
+//! `core/string/ustring.cpp`, `core/io/json.cpp`.
+//!
 //! **What the docs name.** A class that no crate has yet is the old game's under `src/`, and a `tests/*.gd` is the old
 //! suite that holds the sentence, until its rule is carried over.
 
@@ -26,6 +30,7 @@ mod build_info;
 mod city_exit;
 pub mod city_sizes;
 mod color;
+pub mod compass;
 pub mod crowd_numbers;
 mod disc;
 mod drawn_step;
@@ -35,6 +40,7 @@ pub mod floats;
 mod frame_timing;
 pub mod front_grid;
 mod front_places;
+pub mod frontage;
 mod game_enums;
 pub mod ground_rule;
 pub mod ground_shape;
@@ -53,6 +59,7 @@ mod rect;
 mod rect_buckets;
 pub mod rolling_wheels;
 pub mod run_trace;
+pub mod scenery_regions;
 pub mod screen;
 pub mod seeded_order;
 mod shut_lanes;
@@ -75,6 +82,7 @@ pub mod vehicle_touch;
 pub mod wheel_bob;
 pub mod whole;
 pub mod words;
+pub mod work_budgets;
 
 pub use build_info::BuildInfo;
 pub use city_exit::CityExit;

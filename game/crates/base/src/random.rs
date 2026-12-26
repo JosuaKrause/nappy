@@ -22,6 +22,12 @@ impl Random {
         self.seed
     }
 
+    /// Where in its row it stands: `rng.state`, its 64 bits read as a script reads them, so it may be negative. The crowd
+    /// dresses everybody by it. A generator set to go on from another's state is that one's `clone()`.
+    pub fn state(&self) -> i64 {
+        self.state as i64
+    }
+
     /// The next number, from 0 to 4,294,967,295.
     pub fn randi(&mut self) -> i64 {
         todo!()

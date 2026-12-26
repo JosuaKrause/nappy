@@ -2,6 +2,7 @@
 
 use crate::{EventCatalogue, EventDef};
 use base::{CityExit, OrderedMap, Vec2, tuning};
+use std::rc::Rc;
 
 /// What the event director may send her while she walks (`director_sends()`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -554,7 +555,7 @@ impl DaySpec {
     /// The rows the walk bag's marbles stand, a marble -> its row in `rows`, the run's catalogue;
     /// `EMPTY_MARBLE` has none (`_bag_rows`). The roadblock is the escape's own
     /// (`EventCatalogue::escape_roadblock()`), the row at full heat, and the van the escape's own too.
-    pub fn walk_bag_rows(&self, rows: &EventCatalogue) -> OrderedMap<&'static str, i64> {
+    pub fn walk_bag_rows(&self, rows: &EventCatalogue) -> OrderedMap<&'static str, Rc<EventDef>> {
         todo!()
     }
 

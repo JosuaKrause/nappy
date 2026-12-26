@@ -2,7 +2,7 @@
 
 /// The least and the most a run may draw the notice radii at against their written ones (`DevFlags` refuses a
 /// factor outside them). Near the least, the waiting dog's radius comes down to its own stand-off, which the
-/// catalogue's pursuit contract refuses (`tuning::validate_pursuit()`). The most is the edge of the grid
+/// catalogue's pursuit contract refuses (`tuning::unfair_in_pursuit()`). The most is the edge of the grid
 /// `tests/probes/charger_warning.gd` walks: every waiting charger stays fair to it at every warning the flag
 /// accepts, and nothing past it has been walked (the alley robber then notices her within 252px, his field
 /// 272px).
@@ -54,7 +54,7 @@ impl ChargerTiming {
     /// **How far a charger's field reaches**, in px, for a field written to reach `written_outer` around a
     /// notice written at `written_notice`: it grows or shrinks by as much as the notice does, so she feels him
     /// as far before he notices her as the row is written for, and he never notices her from outside his own
-    /// field (`tuning::validate_pursuit()`).
+    /// field (`tuning::unfair_in_pursuit()`).
     pub fn field_reach(&self, written_outer: f64, written_notice: f64) -> f64 {
         todo!()
     }

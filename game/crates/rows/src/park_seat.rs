@@ -38,11 +38,11 @@ const DRAWN: &[(&str, Rect)] = &[
 ];
 
 /// The ground the foot of the bench facing `way` stands on: what she walks round.
-pub fn foot(way: &'static str) -> Rect {
+pub fn foot(way: &str) -> Rect {
     todo!()
 }
 
 /// What the bench facing `way` is drawn over, with somebody on it.
-pub fn drawn(way: &'static str) -> Rect {
+pub fn drawn(way: &str) -> Rect {
     todo!()
 }

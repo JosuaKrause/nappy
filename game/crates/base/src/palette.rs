@@ -286,7 +286,7 @@ pub fn burnt(color: Color) -> Color {
 }
 
 /// A burnt building's front wall: drained to ash rather than blackened outright, so the soot over its burnt-out
-/// windows and door (`CityKit::WindowLook::BURNT`, `CityKit::Door::BURNT`) is black against it. A wall as dark
+/// windows and door (`CityKit::WindowLook::Burnt`, `CityKit::Door::Burnt`) is black against it. A wall as dark
 /// as the soot hides the one mark that says the building burned, and reads as a building merely left dark. The
 /// roof above it keeps `burnt()`.
 pub fn burnt_wall(color: Color) -> Color {

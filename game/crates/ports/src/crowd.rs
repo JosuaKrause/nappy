@@ -201,15 +201,6 @@ pub trait Traffic {
     fn is_held(&self, at: Vec2) -> bool;
 }
 
-/// The place `along` a lane and `cross` over it, in a street that runs up the picture or across it.
-pub fn place_in_a_street(runs_up: bool, along: f64, cross: f64) -> Vec2 {
-    if runs_up {
-        Vec2::new(cross, along)
-    } else {
-        Vec2::new(along, cross)
-    }
-}
-
 /// Somebody on foot and the road they go over: what the walkers and the cars both reckon with, so that never both go or
 /// both stand. A value, since a second reckoning of either sum would let the two disagree.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -253,8 +244,6 @@ pub trait CurbLines {
 pub trait Turns {
     /// The turn from a lane into an arm for this vehicle, `None` where there is no room for it.
     fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
-    /// Whether this vehicle is longer than a road is wide, so that its turn swings over every lane of the junction.
-    fn swings_wide(&self, vehicle: &VehicleFootprint) -> bool;
     /// Where the body is after this many px of the turn, and its heading.
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2);
 }
@@ -604,9 +593,6 @@ impl PastHer for FakePastHer {
 impl Turns for FakePastHer {
     fn turn_into_an_arm(&self, _asked: &TurnAsk) -> Option<TurnNow> {
         None
-    }
-    fn swings_wide(&self, _vehicle: &VehicleFootprint) -> bool {
-        false
     }
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
         let share = if turn.length > 0.0 {

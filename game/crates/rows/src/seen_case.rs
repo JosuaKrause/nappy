@@ -14,6 +14,6 @@ pub enum Kind {
 }
 
 /// The case's id, as the run log names it and `EventBus::thought_put_up` carries it; empty for none.
-pub fn id_of(kind: Kind) -> String {
+pub fn id_of(kind: Kind) -> &'static str {
     todo!()
 }

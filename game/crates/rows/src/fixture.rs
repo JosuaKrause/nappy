@@ -126,7 +126,7 @@ impl Fixture {
 
     /// **Its body, or `None` for a thing she walks through**: its foot as drawn, rounded at its two ends so
     /// that she slides off it, lying along `lies_along()` with its middle at `place()`.
-    pub fn body(&self) -> GroundShape {
+    pub fn body(&self) -> Option<GroundShape> {
         todo!()
     }
 
@@ -142,7 +142,7 @@ impl Fixture {
     }
 
     /// The side of the street it stands on, `None` for a street tree and for a thing in a crossing.
-    pub fn side(&self) -> &StreetSide {
+    pub fn side(&self) -> Option<&StreetSide> {
         todo!()
     }
 }

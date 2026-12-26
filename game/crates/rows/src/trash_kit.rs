@@ -13,26 +13,26 @@ pub fn is_out_on(day: i64) -> bool {
 }
 
 /// The region of the picture `thing`, a sack, a heap or a piece of litter.
-pub fn picture(thing: &'static str) -> String {
+pub fn picture(thing: &str) -> String {
     todo!()
 }
 
 /// The region of the long shadow of the sack or heap `thing`.
-pub fn shadow(thing: &'static str) -> String {
+pub fn shadow(thing: &str) -> String {
     todo!()
 }
 
 /// Where the ground point lies on the picture of the sack or heap `thing`, in px from its top left corner.
-pub fn ground_point(thing: &'static str) -> Vec2 {
+pub fn ground_point(thing: &str) -> Vec2 {
     todo!()
 }
 
 /// The same on its shadow.
-pub fn shadow_ground_point(thing: &'static str) -> Vec2 {
+pub fn shadow_ground_point(thing: &str) -> Vec2 {
     todo!()
 }
 
 /// The ground the sack or heap `thing` covers, from its ground point.
-pub fn covers(thing: &'static str) -> Rect {
+pub fn covers(thing: &str) -> Rect {
     todo!()
 }

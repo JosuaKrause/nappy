@@ -8,6 +8,10 @@
 //!
 //! **What the docs name.** A class that no crate has yet is the old game's under `src/`, and a `tests/*.gd` is the old
 //! suite that holds the sentence, until its rule is carried over.
+//!
+//! **Text.** A question takes `&str`, since what is asked may come out of a save. What only hands a constant of a row back
+//! (its id, its scar's, the word its losses are counted under) answers `&'static str`. A name that is put together, a
+//! picture's with its number, is a `String`: in the field, where it is made and in the answer.
 
 // Heads whose bodies are still to be written neither read their fields nor their arguments. The two expectations fail
 // the build once the last body stands, and then go.
@@ -32,6 +36,7 @@ pub mod crane_load;
 pub mod day_spec;
 pub mod day_switch;
 pub mod dev_flags;
+pub mod distant_flash;
 pub mod event_boxes;
 pub mod event_catalogue;
 pub mod event_def;
@@ -59,6 +64,7 @@ pub mod park_seat;
 pub mod park_things;
 pub mod passer_by;
 pub mod picture_names;
+pub mod picture_sizes;
 pub mod place_person;
 pub mod placement_density;
 pub mod placement_ground;
@@ -95,7 +101,6 @@ pub use city_kit::GraffitiSign;
 pub use day_spec::DaySpec;
 pub use day_switch::DaySwitch;
 pub use dev_flags::DevFlags;
-pub use event_boxes::PictureSizes;
 pub use event_catalogue::EventCatalogue;
 pub use event_def::EventDef;
 pub use event_draft::EventDraft;
@@ -109,6 +114,7 @@ pub use look_spec::LookSpec;
 pub use notice_spec::NoticeSpec;
 pub use on_her_way::OnHerWay;
 pub use passer_by::PasserBy;
+pub use picture_sizes::PictureSizes;
 pub use place_person::PlacePerson;
 pub use placement_density::PlacementView;
 pub use pursuit_spec::PursuitSpec;

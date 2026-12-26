@@ -156,12 +156,6 @@ pub enum Told {
     Asked(ScreenAsk),
 }
 
-/// The word the log has for a way: the nearest of the four. Replaces `CheckpointController.heading_name()`.
-pub fn heading_name(way: Vec2) -> &'static str {
-    let _ = way;
-    todo!()
-}
-
 /// A thought in the cloud over her, and its words.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Thought {

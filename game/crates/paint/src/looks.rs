@@ -44,7 +44,7 @@ pub fn cast(shadows: &[Shadow], feet: Vec2, pictures: &dyn Pictures, list: &mut 
     todo!()
 }
 
-/// How many times a thing is drawn round itself for its halo.
+/// How many times a thing is drawn round itself for its halo, each [`rows::picture_sizes::HALO_MARGIN`] px out.
 pub const HALO_PLACES: usize = 12;
 
 /// The glow round a thing that is charging her meter now, as it is shown: the color and how strong, both eased toward

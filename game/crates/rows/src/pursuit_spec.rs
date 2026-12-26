@@ -23,7 +23,7 @@ pub enum Start {
 }
 
 /// **How a row comes after her**: faster than her walk and slower than her run, so walking away loses and
-/// running away wins. `tuning::validate_pursuit()` is its fairness contract, stated over the numbers here and
+/// running away wins. `tuning::unfair_in_pursuit()` is its fairness contract, stated over the numbers here and
 /// the row's notice (`NoticeSpec`); `standoff()` is that contract in distance.
 ///
 /// A row has a `PursuitSpec` only when it pursues; one that only pursues once it hunts (the roadblock) keeps
@@ -200,7 +200,7 @@ impl PursuitSpec {
     }
 
     /// How he takes a passer-by, or `None` for a man who comes for her.
-    pub fn take(&self) -> &TakeSpec {
+    pub fn take(&self) -> Option<&TakeSpec> {
         todo!()
     }
 

@@ -1003,7 +1003,7 @@ pub fn small_sprout(pair: i64) -> Part {
 #[derive(Clone, Debug)]
 pub struct Part {
     /// Starts as `""`.
-    picture: &'static str,
+    picture: String,
     /// Starts as `Vec2::ZERO`.
     ground_point: Vec2,
     /// Starts as `1`.
@@ -1032,7 +1032,7 @@ pub struct Part {
 
 impl Part {
     /// Where a caller has none of its own: `bays_wide` is `1`.
-    pub fn new(name: &'static str, ground_at: Vec2, bays_wide: i64) -> Self {
+    pub fn new(name: String, ground_at: Vec2, bays_wide: i64) -> Self {
         todo!()
     }
 
@@ -1079,7 +1079,7 @@ impl Part {
     }
 
     /// The region it is drawn as.
-    pub fn picture(&self) -> &'static str {
+    pub fn picture(&self) -> &str {
         todo!()
     }
 

@@ -59,7 +59,7 @@ pub(crate) fn charging_dog(writing: Writing) -> Rc<EventDef> {
     row.switching_after(
         tuning::RUN_TAUGHT_DAY,
         SpawnMode::Map,
-        &NoticeSpec::at(writing.chargers.notice(130.0)),
+        Some(NoticeSpec::at(writing.chargers.notice(130.0))),
     );
     row.field = FieldSpec::of(12.0, 26.0, writing.chargers.field_reach(150.0, 130.0));
     row.duration = tuning::PURSUIT_TIME;

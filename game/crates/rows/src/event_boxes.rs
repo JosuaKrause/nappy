@@ -2,26 +2,8 @@
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/events/simulation/event_footprints.gd`.
 
-use crate::{EventDef, LookSpec, sidewalk_filling};
-use base::{Cell, OrderedMap, Rect, Vec2};
-
-/// The size in px of every picture of an event, by its name: what the bake of the sheets writes and the page loads with
-/// them. Whoever asks a box is handed it, so that no plan waits for a picture.
-#[derive(Clone, Debug, Default)]
-pub struct PictureSizes {
-    sizes: OrderedMap<String, Cell>,
-}
-
-impl PictureSizes {
-    pub fn new(sizes: OrderedMap<String, Cell>) -> Self {
-        Self { sizes }
-    }
-
-    /// The size of the picture `name`, or `None` for one no sheet has.
-    pub fn of(&self, name: &str) -> Option<Cell> {
-        self.sizes.get(&name.to_owned()).copied()
-    }
-}
+use crate::{EventDef, LookSpec, PictureSizes, sidewalk_filling};
+use base::{Cell, Rect, Vec2};
 
 /// The box a row's own picture fills standing on its feet at the origin — `drawn_box_of()` before an instance
 /// exists, and without the run a spread covers, which only an instance's own street decides. Empty for a row
@@ -76,6 +58,9 @@ pub fn footprint_of(sizes: &PictureSizes, row: &EventDef) -> Rect {
 /// **No more than that**: somebody walking away from a pursuer is gained on by 51 px a second, so every pixel
 /// here is a fiftieth of a second more between the badge and the day-3 dog, whose half second the player
 /// approved.
+///
+/// One step of the game is `1.0 / tuning::STEPS_PER_SECOND` seconds. The engine's time scale, which the old sum also
+/// holds, is 1: a world that slows takes fewer steps, never shorter ones.
 pub fn arriving_footprint_of(sizes: &PictureSizes, row: &EventDef) -> Rect {
     todo!()
 }
@@ -90,7 +75,7 @@ pub fn wherever_he_stands(sizes: &PictureSizes, row: &EventDef, covers: Rect) ->
 
 /// `+1` or `-1`: which side of a band laid along `vertical`'s axis the offset `toward` falls on, across it.
 /// Level with the band's own line counts as `+1`.
-pub fn guard_side_toward(sizes: &PictureSizes, vertical: bool, toward: Vec2) -> i64 {
+pub fn guard_side_toward(vertical: bool, toward: Vec2) -> i64 {
     todo!()
 }
 
@@ -98,13 +83,13 @@ pub fn guard_side_toward(sizes: &PictureSizes, vertical: bool, toward: Vec2) -> 
 /// (PLAYTEST-135 2), on `side`: level with its middle to the east or west where the row lies down the screen
 /// (`vertical`), and behind or before its middle where it lies across. The signs stand further along the row.
 /// The same for the police's and the army's.
-pub fn guard_post_offset(sizes: &PictureSizes, vertical: bool, side: i64) -> Vec2 {
+pub fn guard_post_offset(vertical: bool, side: i64) -> Vec2 {
     todo!()
 }
 
 /// Which way a posted guard faces: straight out from the barrier on his own side, towards where she would come
 /// from — so the turn to face her the frame the near one notices her is still a turn.
-pub fn guard_post_heading(sizes: &PictureSizes, vertical: bool, side: i64) -> Vec2 {
+pub fn guard_post_heading(vertical: bool, side: i64) -> Vec2 {
     todo!()
 }
 
@@ -131,7 +116,7 @@ pub fn raised_hand_rect(sizes: &PictureSizes, feet: Vec2) -> Rect {
 
 /// The sidewalk a hut with `doorway` stands on (`hut_doorway()`), which says which of the kit's booths it is
 /// (`BarrierKit::booth()`).
-pub fn hut_place(sizes: &PictureSizes, doorway: Cell) -> sidewalk_filling::Place {
+pub fn hut_place(doorway: Cell) -> sidewalk_filling::Place {
     todo!()
 }
 
@@ -139,6 +124,6 @@ pub fn hut_place(sizes: &PictureSizes, doorway: Cell) -> sidewalk_filling::Place
 /// (`hut_doorway()`): on the boards laid for him, before its front on a street running up and beside it on one
 /// running across, where the boom's cabinet stands before the upper one's front. Where `CheckpointLook` draws
 /// him and where his raised hand stands (`EventInstance::its_guards_feet()`).
-pub fn hut_guard_beside(sizes: &PictureSizes, doorway: Cell) -> Vec2 {
+pub fn hut_guard_beside(doorway: Cell) -> Vec2 {
     todo!()
 }

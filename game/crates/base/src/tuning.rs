@@ -6,6 +6,10 @@
 
 use crate::{Cell, Vec2};
 
+/// Steps of the game in a second, each `1.0 / STEPS_PER_SECOND` long whatever the pictures do: the old project's physics
+/// ticks. A phone that falls behind takes fewer steps, never longer or shorter ones.
+pub const STEPS_PER_SECOND: i64 = 30;
+
 /// How fast she walks, in px of ground a second, whichever way she goes: a block and the street beside it in
 /// 4.9 s across the screen and 5.0 up it. *(inbox #2566 in fluffy-koala, the player, after playing it: "I do
 /// like the overall horizontal speed though"; and "the horizontal and vertical block walking time should be the
@@ -444,9 +448,7 @@ pub const CAR_INNER_RADIUS: f64 = 38.0;
 
 pub const CAR_OUTER_RADIUS: f64 = 104.0;
 
-/// The pram's own collision circle, in px. Authored in `scenes/player/stroller.tscn`; this is the copy the
-/// rules that reason *about* it can read, and `tests/test_stroller.gd` asserts the two agree, because a
-/// duplicated number that nothing checks is a lie waiting to happen.
+/// Her own body's circle, in px, the pram not in it (`her_numbers::PRAM_BODY_RADIUS`).
 ///
 /// It is the same 14 as `Crowd::BUMP_RADIUS` and they are not the same quantity: that one is a tuning of when a
 /// *crowd contact* fires and is stated against the lane spacing, this one is how much room she physically takes
@@ -802,7 +804,7 @@ pub const WARNING_ALONE_MAX: f64 = 1.0;
 /// lets out) is the badge's kind too: it exists only to charge her, and what she is owed is the indicator that
 /// it is about to, for at least the off-screen charger's `OFFSCREEN_WARNING_MIN` (inbox #764 in minty-lemur). A
 /// checkpoint's guard owes none of his own: his warning came before he was set on her, a hut's guard's raised
-/// hand from her crossing for `ChargerTiming::warning()` (`PursuitSpec::Start::CHARGES_AT_ONCE`). A pursuer
+/// hand from her crossing for `ChargerTiming::warning()` (`PursuitSpec::Start::ChargesAtOnce`). A pursuer
 /// that waited for her warns on its own clock inside its one radius (`PursuitSpec::warns_for()`), so this floor
 /// bounds nothing it does.
 pub const PURSUIT_MIN_NOTICE: f64 = 1.5;
@@ -951,9 +953,9 @@ pub fn pursuit_speed_ceiling() -> f64 {
 /// - **Running has to open more than the radius that ends the day**, over the whole chase. Otherwise running is
 ///   the correct answer and still not enough.
 /// - **An ordinary pursuer's notice is the sight of it coming**, at least `PURSUIT_MIN_NOTICE`. A sent pursuer
-///   (`PursuitSpec::Start::ARRIVES_CHASING`) has its badge alone, checked by `EventDef::validate()`, and
+///   (`PursuitSpec::Start::ArrivesChasing`) has its badge alone, checked by `EventDef::validate()`, and
 ///   running may shake it off while it is still offscreen. One that sets off beside her
-///   (`PursuitSpec::Start::SETS_OFF_BESIDE_HER`) stands with its warning up for its notice and is owed the
+///   (`PursuitSpec::Start::SetsOffBesideHer`) stands with its warning up for its notice and is owed the
 ///   badge's heads-up, `OFFSCREEN_WARNING_MIN`, rather than an approach she never sees.
 /// - **A pursuer that waited for her warns inside its one radius for its `PursuitSpec::warns_for()` and charges
 ///   if she is still inside once that has run** (`EventInstance::warns_by_radius()`; inbox #788 in

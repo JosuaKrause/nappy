@@ -79,7 +79,7 @@ pub fn all() -> Vec<Step> {
 
 /// **The row of `day`'s guarded-band task** (`Step::is_a_guarded_band`: day 13's roadblock), whose copies dawn
 /// stands beside her routes (`DawnRoadblocks`), or `""` on a day with none.
-pub fn guarded_row_on(day: i64) -> String {
+pub fn guarded_row_on(day: i64) -> &'static str {
     todo!()
 }
 

@@ -111,7 +111,7 @@ pub struct EventDraft {
     /// Starts as `false`.
     pub spans_the_street: bool,
     /// Whether the row's band covers its whole street from the middle of it
-    /// (`EventDraft::closing_its_street()`): the closing roadblock, beside the open one that stands on its kerb
+    /// (`EventDraft::closes_its_street`): the closing roadblock, beside the open one that stands on its kerb
     /// and leaves the far sidewalk whole ("there are two kinds of roadblocks. one that is open and one that is
     /// closing the street", inbox #1491 in silky-lemur). Read through `stands_mid_street()`.
     /// Starts as `false`.
@@ -307,7 +307,12 @@ impl EventDraft {
 
     /// From the day after `day` the row is sited as `mode` says and notices her as `how` says (`None` for no
     /// wait).
-    pub fn switching_after(&mut self, day: i64, mode: event_def::SpawnMode, how: &NoticeSpec) {
+    pub fn switching_after(
+        &mut self,
+        day: i64,
+        mode: event_def::SpawnMode,
+        how: Option<NoticeSpec>,
+    ) {
         todo!()
     }
 

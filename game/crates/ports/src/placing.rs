@@ -122,10 +122,7 @@ pub trait DayReach {
     fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool;
 }
 
-/// The microseconds of one step that work done ahead may take, over all of it together.
-pub const WORK_AHEAD_BUDGET: u64 = 2000;
-
-/// How much of a step's time work done ahead may take. The shell's clock stands behind it in the game, a fixed one in
+/// What work done ahead is timed by; how much of a step it may take is in [`base::work_budgets`]. The shell's clock stands behind it in the game, a fixed one in
 /// a test and in the proof runs, where how far the work came must be the same each run.
 pub trait WorkClock {
     /// Microseconds since some fixed moment.

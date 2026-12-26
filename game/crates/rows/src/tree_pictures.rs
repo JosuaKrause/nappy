@@ -9,6 +9,7 @@
 //!
 //! Replaces `src/city/tree_pictures.gd`.
 
+use crate::PictureSizes;
 use base::{GroundShape, Vec2};
 
 /// Region names of the trees, in the order a prop's variant picks them (`region()`).
@@ -23,25 +24,25 @@ const TRUNKS: &[Vec2] = &[Vec2::new(4.0, 11.0), Vec2::new(4.0, 18.0)];
 const REACH_FRACTION: f64 = 0.28;
 
 /// The picture a tree of `variant` is drawn as.
-pub fn region(variant: i64) -> String {
+pub fn region(variant: i64) -> &'static str {
     todo!()
 }
 
 /// A tree's ground shape: a point reaching `REACH_FRACTION` of its picture's width, drawn `scaled` times its
 /// picture's own size.
-pub fn shape(variant: i64, scaled: f64) -> GroundShape {
+pub fn shape(sizes: &PictureSizes, variant: i64, scaled: f64) -> GroundShape {
     todo!()
 }
 
 /// The size a tree of `variant` is drawn at when it is `scaled` times its picture's own size, in px: the one
 /// place that multiplies the two, which the prop's drawing and `shape()` both ask.
-pub fn drawn_size(variant: i64, scaled: f64) -> Vec2 {
+pub fn drawn_size(sizes: &PictureSizes, variant: i64, scaled: f64) -> Vec2 {
     todo!()
 }
 
 /// The size a street tree of `variant` is drawn at: its picture's own, the one place that says so, which `Prop`
 /// draws `Kind::StreetTree` at and `street_tree_shape()` grounds it by.
-pub fn street_tree_size(variant: i64, native: Vec2) -> Vec2 {
+pub fn street_tree_size(sizes: &PictureSizes, variant: i64) -> Vec2 {
     todo!()
 }
 
@@ -53,13 +54,13 @@ pub fn trunk_size(variant: i64, scaled: f64) -> Vec2 {
 
 /// A street tree's ground shape, at `street_tree_size()`, which `Prop` takes for `Kind::StreetTree` and
 /// `widest_reach()` keeps clear.
-pub fn street_tree_shape(variant: i64) -> GroundShape {
+pub fn street_tree_shape(sizes: &PictureSizes, variant: i64) -> GroundShape {
     todo!()
 }
 
 /// The widest tree picture's width at its own size, in px: what a park tree's spacing is worked out from
 /// (`ParkTrees::_min_tree_spacing()`), at the largest scale a park tree is rolled.
-pub fn widest_canopy() -> f64 {
+pub fn widest_canopy(sizes: &PictureSizes) -> f64 {
     todo!()
 }
 
@@ -68,6 +69,6 @@ pub fn widest_canopy() -> f64 {
 /// The planners' determinism rests on this number, and the region table's size is the source picture's own:
 /// `tests/test_atlas_library.gd`'s `_test_baked_pixels_are_todays_pictures` compares every baked region, the
 /// trees included, against the imported picture pixel for pixel, size included.
-pub fn widest_reach() -> f64 {
+pub fn widest_reach(sizes: &PictureSizes) -> f64 {
     todo!()
 }

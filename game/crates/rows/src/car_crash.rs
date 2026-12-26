@@ -179,7 +179,7 @@ impl Scene {
     }
 
     /// Every picture of the scene, shadows apart.
-    pub fn pictures(&self) -> Vec<&'static str> {
+    pub fn pictures(&self) -> Vec<String> {
         todo!()
     }
 }

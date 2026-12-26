@@ -157,13 +157,13 @@ pub fn roof() -> Loop {
 #[derive(Clone, Debug)]
 pub struct Loop {
     /// Starts as `""`.
-    name: &'static str,
+    name: String,
     /// Starts as `Vec2::ZERO`.
     point: Vec2,
 }
 
 impl Loop {
-    pub fn new(name: &'static str, point: Vec2) -> Self {
+    pub fn new(name: String, point: Vec2) -> Self {
         todo!()
     }
 

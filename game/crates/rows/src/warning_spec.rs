@@ -11,7 +11,7 @@ pub const DEFAULT_SECONDS: f64 = 2.5;
 ///
 /// **The warning time is the row's own number** (PLAYTEST-145 1): nothing about where a thing is created is
 /// derived from its telegraph. The fairness contract that holds it against the row's geometry
-/// (`tuning::validate_event()`) is asked of the row, which spans the field and the speed.
+/// (`tuning::unfair_warning_for()`) is asked of the row, which spans the field and the speed.
 #[derive(Clone, Debug)]
 pub struct WarningSpec {
     /// Seconds of visible warning before full intensity. Starts as `DEFAULT_SECONDS`.

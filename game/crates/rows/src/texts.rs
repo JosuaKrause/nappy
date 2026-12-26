@@ -578,7 +578,7 @@ pub const LAST_NIGHT_HEADER: &str = "the power station's front door";
 
 /// What a crying day's reason says for the cause `LossCause` named: the group's own sentence, else the general
 /// one.
-pub fn crying_reason(cause: &'static str) -> String {
+pub fn crying_reason(cause: &str) -> String {
     todo!()
 }
 
