@@ -189,16 +189,15 @@ impl ProposedMoves {
         todo!()
     }
 
-    /// Every mover's move standing in this world, in the order they joined of the list, so a pass over
-    /// it is safe against the list changing under its own loop: a mover freed or streamed out mid-pass leaves the
-    /// list and not the copy, whose move then says it is not on the list (`is_on_the_list()`), and a mover that
-    /// joins mid-pass waits for the next pass.
+    /// Every move on the list with its number, in the order they joined. It is the list itself, borrowed, so nobody
+    /// joins or leaves while it is read. A pass that changes moves as it goes keeps the numbers and asks `the_move()`
+    /// for each: one that left on the way finds nothing, and one that joined waits for the next pass.
     pub fn all(&self) -> &[(MoveId, MoveProposal)] {
         todo!()
     }
 
-    /// The moves on the list that keep their course (`MoveProposal.gives_way()` false), in the order they joined,
-    /// under the same rule as `all()`: the event figures and the cordon's officers, a handful against the
+    /// The moves on the list that keep their course (`MoveProposal.gives_way()` false), in the order they joined:
+    /// the event figures and the cordon's officers, a handful against the
     /// crowd's hundreds.
     pub fn keeping_their_course(&self) -> &[MoveId] {
         todo!()
