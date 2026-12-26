@@ -13,7 +13,7 @@ enum Kind {
 	                        ## the view.
 	STAIRWELL_FLOOR,        ## The mechanical floor a `DOOR` tile's own threshold stands on.
 	STAIR_DOWN,             ## The basement entry's own stair: one level walkable cell seen from
-	                        ## the front, its treads narrowing away from her. No slope, so a
+	                        ## the front. No slope, so a
 	                        ## sideways press on it is a sideways step — see `flight_direction()`.
 	STAIR_TOP_E,            ## `t`: the reviewed upper stair-side role, walkable toward east.
 	STAIR_MIDDLE_E,         ## `m`: the reviewed lower stair-side role, walkable toward east.
@@ -22,21 +22,13 @@ enum Kind {
 	STAIR_CORNER_E,         ## `c`: the east continuation triangle. Drawn, but not walkable.
 	STAIR_CORNER_W,         ## `C`: its west mirror. Drawn, but not walkable.
 	STAIR_BLOCK,            ## `b`: the 16px-deep top-edge side block. Drawn, but not walkable.
-	BASEMENT_FLOOR,         ## The short jogs connecting one basement stretch to the next — see
+	BASEMENT_FLOOR,         ## The basement's three stretches and the jogs between them: see
 	                         ## `InteriorMap._build_basement()`.
-	BASEMENT_FLOOR_EDGE_N,
-	BASEMENT_FLOOR_EDGE_S,
-	PUDDLE,                 ## A decal over basement floor. Never placed as a floor tile of its
-	                         ## own — see `InteriorMapPlan.decal_tiles()` — since it changes nothing about
-	                         ## what is beneath it.
-	DEBRIS,                 ## The same, for `basement_debris.svg`.
-	RAT,                    ## The same, for `rat.svg`.
 	WALL,                   ## Elevation, along a stretch's north edge. Never a floor tile.
 	WINDOW,                 ## Elevation, a wall column with a window. Never a floor tile.
 	WALL_LAMP,               ## Elevation, a wall sconce. Never a floor tile.
 	LIFT_DOOR,               ## Elevation, the dead lift. Never a floor tile.
 	ENTRANCE_DOOR,           ## Elevation, the lobby's own barricaded main entrance.
-	BRICK_WALL,              ## Elevation, the basement's own wall material.
 	DOOR,                    ## Walkable. The threshold between two maps — a hallway's end and its
 	                         ## stairwell's landing, a stairwell's lowest landing and the lobby, or
 	                         ## the lobby and the basement. One generic kind rather than one per
@@ -47,8 +39,7 @@ enum Kind {
 }
 
 ## Every kind that ever appears in a map's floor tiles is one she can stand on; a kind that
-## only ever appears as a wall (or is drawn as a decal, like PUDDLE, DEBRIS and RAT) is elevation
-## or decoration and never walkable. Written as a lookup rather than a `match` over two dozen arms,
+## only ever appears as a wall is elevation and never walkable. Written as a lookup rather than a `match` over two dozen arms,
 ## so a kind newly added as a floor tile cannot be silently left off an arm nobody remembered to extend.
 const _WALKABLE := {
 	Kind.HALLWAY_FLOOR_EDGE_N: true,
@@ -60,9 +51,6 @@ const _WALKABLE := {
 	Kind.STAIR_TOP_W: true,
 	Kind.STAIR_MIDDLE_W: true,
 	Kind.BASEMENT_FLOOR: true,
-	Kind.BASEMENT_FLOOR_EDGE_N: true,
-	Kind.BASEMENT_FLOOR_EDGE_S: true,
-	Kind.PUDDLE: true,
 	Kind.DOOR: true,
 	Kind.EMERGENCY_EXIT: true,
 }

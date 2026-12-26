@@ -52,9 +52,9 @@ const CROSSWALK_BAND_STACKED := &"ui/hint_crosswalk_band_stacked"
 ## upright band, from the front on the stacked one, as she pushes it across each.
 const PRAM_FOOT_UPRIGHT := 39.0
 const PRAM_FOOT_STACKED := 40.0
-## The ways the pram faces on the two bands, `EightDirection`'s sectors east and south.
+## The ways the pram faces on the two bands, `SixteenDirection`'s sectors east and south.
 const PRAM_FACES_UPRIGHT := 0
-const PRAM_FACES_STACKED := 2
+const PRAM_FACES_STACKED := 4
 ## Where the sleeping mark stands beside the pram in the picture of the walk home: its canvas's corner from
 ## the pram's, over the pram's front and climbing away from it, the two z's a little into the pram's canvas.
 const SLEEPING_MARK_AT := Vector2(30.0, -4.0)

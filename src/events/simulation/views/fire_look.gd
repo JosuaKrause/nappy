@@ -93,9 +93,7 @@ func move_nodes(redraw := false) -> void:
 
 ## Overrides EventLook.release_nodes.
 func release_nodes() -> void:
-	if _holds_the_flames:
-		_holds_the_flames = false
-		_drawer.let_go(BuildingRooms.GROUP)
+	super()
 	if _at_the_wall != null and is_instance_valid(_at_the_wall):
 		_at_the_wall.queue_free()
 	_at_the_wall = null
@@ -130,14 +128,9 @@ func _draw_fire_on_a_front(canvas: CanvasItem, fire: BuildingFire, foot: Vector2
 static func _moved(rect: Rect2, foot: Vector2) -> Rect2:
 	return Rect2(rect.position + foot, rect.size)
 
-## Whether this look holds the page its flames on the stairs are on: from their first drawing until its nodes go.
-var _holds_the_flames := false
-
 ## The flames on the stairs, in the picture of their loop the fire is at and in their own colors under the building's light.
 func _draw_fire_on_the_stairs(canvas: CanvasItem) -> void:
-	if not _holds_the_flames:
-		_holds_the_flames = true
-		_drawer.hold(BuildingRooms.GROUP)
+	_hold_the_page(BuildingRooms.GROUP)
 	_drawer.paint(canvas, _ON_THE_STAIRS % posmod(BuildingFire.step_at(event.age()), _ON_THE_STAIRS_PICTURES),
 			_ON_THE_STAIRS_BOX, BuildingRooms.own_light(event.light_over_it()))
 

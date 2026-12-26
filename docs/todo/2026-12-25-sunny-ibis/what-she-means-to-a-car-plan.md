@@ -1,5 +1,7 @@
 # What she means to a car's way, asked for less: the joint plan
 
+**Sections 1 and 2 are as things stood before step 1**, which is built; what stands now is the record sunny-ibis-amber-hare.
+
 For the builder. It stands alone: neither older plan is needed. Read against main at 3a72a0cf1. Drafted by the Opus planner from both
 plans, both critiques and both answers of round 1, and changed as round 2 asked; both signed it. **Page**: headless Chrome on the desktop, the evidence of 2026-12-25
 (`docs/evidence/sunny-ibis-phone-time-2026-12-25/`, and `sunny-ibis-the-same-code-faster-2026-12-25/` on the branch
