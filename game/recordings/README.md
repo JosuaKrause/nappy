@@ -28,6 +28,9 @@ classes, and change nothing of it.
 - **`city-dressing/`** makes three cities and asks what is laid on them on four days, and asks for houses' windows
   and rooms' lights. `city-dressing/ask.sh --help` says how it is run; its answers stand in
   `crates/city-dressing/tests/old_game/`, and the crate's tests write the same lines.
+- **`houses/`** has every house of three made cities drawn into a list on four days, and asks for the rooms that run, the
+  shade on roofs and ground, and the outlines of what stands on a roof. Its small set stands in
+  `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
 beside the module that answers it, under one name. Where

@@ -2,15 +2,17 @@
 //! lots a test puts on them.
 
 use crate::Houses;
+use crate::house::{House, Light, Plot};
+use crate::roof_units::TILE;
 use base::{
-    BlockPurpose, Cell, CellRect, CitySizes, GroundRule, Json, OrderedMap, Random, StreetLattice,
-    TileType,
+    BlockPurpose, Cell, CellRect, CitySizes, FrontGrid, GroundRule, Json, OrderedMap, Random, Rect,
+    StreetLattice, TileType, Vec2,
 };
 use facts::map::city_draft::{AuthoredScene, CityDraft, Stretch};
 use facts::map::city_map::CityFacts;
 use facts::{BlockPlan, CityMap};
 use paint::{PictureId, Pictures, Region};
-use ports::{WindowPlace, Windows, WindowsAsk};
+use ports::{Windows, WindowsAsk};
 use rows::PictureSizes;
 use rows::city_kit::{Cage, WindowLook};
 use rows::room_moves::{Kind, Piece};
@@ -151,18 +153,17 @@ pub(crate) struct DealtWindows {
     pub(crate) asked: Vec<(u32, WindowsAsk)>,
     /// What moves in every house with a window there.
     pub(crate) moves: Vec<(Cell, Kind)>,
+    /// The windows that show a look of their own, and the one whose room lights with another.
+    pub(crate) tall: Vec<Cell>,
+    pub(crate) lit_with: Vec<(Cell, Cell)>,
+    /// Whether what moves behind a window is seen.
+    pub(crate) is_seen_moving: bool,
+    /// The piece that is lent then.
+    pub(crate) mover: std::cell::OnceCell<Piece>,
 }
 
 impl Windows for DealtWindows {
     fn deal(&mut self, house: u32, asked: &WindowsAsk, _draws: &mut Random) {
-        assert!(
-            !asked
-                .windows
-                .iter()
-                .any(|(_, at)| *at == WindowPlace::Plain)
-                || !asked.may_move,
-            "no test here has a wall at an alley with rooms behind it"
-        );
         self.asked.push((house, asked.clone()));
     }
     fn cage(&self, _house: u32) -> Cage {
@@ -193,13 +194,44 @@ impl Windows for DealtWindows {
             WindowLook::DarkLivingDoorway
         })
     }
-    fn is_tall(&self, _house: u32, _window: Cell) -> bool {
-        false
+    fn is_tall(&self, _house: u32, window: Cell) -> bool {
+        self.tall.contains(&window)
     }
     fn lights_with(&self, _house: u32, window: Cell) -> Cell {
-        window
+        let room = self.lit_with.iter().find(|(there, _)| *there == window);
+        room.map_or(window, |(_, other)| *other)
     }
     fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, _seconds: f64) -> Option<&Piece> {
-        None
+        let piece = || Piece::new("a_mover".to_owned(), Rect::default(), Vec2::new(3.0, 5.0));
+        self.is_seen_moving.then(|| self.mover.get_or_init(piece))
     }
 }
+
+/// A house on its own, `columns` wide and `rows` deep, with a wall of so many floors, nothing yet rolled for it.
+pub(crate) fn a_house(
+    (columns, rows): (i32, i32),
+    floors: i64,
+    district: BlockPurpose,
+    variant: i64,
+) -> House {
+    let size = Vec2::new(f64::from(columns), f64::from(rows)) * TILE;
+    let plot = Plot {
+        lot: CellRect::new(10, 10, columns, rows),
+        world: Rect::at(Vec2::new(320.0, 320.0), size),
+        variant,
+        district,
+        height: floors as f64 * 2.0 * TILE,
+    };
+    House::on(plot, FrontGrid::new(2, 2))
+}
+
+/// The house with its front rolled and its windows dealt.
+pub(crate) fn settled(mut house: House, windows: &mut DealtWindows) -> House {
+    house.settle(0, Vec::new(), windows, &no_sizes());
+    house
+}
+
+pub(crate) const DAY_LIGHT: Light = Light {
+    has_power: true,
+    share: 0.12,
+};

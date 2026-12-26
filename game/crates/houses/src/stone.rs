@@ -560,3 +560,6 @@ impl Stone {
 pub(crate) fn window_at(bay: i64, level: i64) -> Cell {
     Cell::new(bay as i32, level as i32)
 }
+
+#[cfg(test)]
+mod tests;
