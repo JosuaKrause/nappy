@@ -124,7 +124,7 @@ impl Fixture {
     }
 
     pub fn kind(&self) -> Kind {
-        self.kind.clone()
+        self.kind
     }
 
     /// The world point it stands at, where its feet are drawn.
@@ -173,13 +173,13 @@ impl Fixture {
     /// The ground its foot covers, in px: an empty rect for a street tree, whose whole ground is refused by
     /// tiles (`refused_extent()`).
     pub fn foot(&self) -> Rect {
-        self.foot.clone()
+        self.foot
     }
 
     /// **Its body, or `None` for a thing she walks through**: its foot as drawn, rounded at its two ends so
     /// that she slides off it, lying along `lies_along()` with its middle at `place()`.
     pub fn body(&self) -> Option<GroundShape> {
-        self.body.clone()
+        self.body
     }
 
     /// The way its foot is longer, along which its body lies.
@@ -194,7 +194,7 @@ impl Fixture {
     /// The ground its picture covers behind it, up the screen from its foot, where nothing that stands still is
     /// put: an empty rect for a thing low or thin enough to hide nobody.
     pub fn hides(&self) -> Rect {
-        self.hides.clone()
+        self.hides
     }
 
     /// The side of the street it stands on, `None` for a street tree and for a thing in a crossing.
