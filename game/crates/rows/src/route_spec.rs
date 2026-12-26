@@ -73,15 +73,31 @@ pub struct RouteSpec {
 impl RouteSpec {
     /// A row that stays where it is placed.
     pub fn none() -> Self {
-        Self { moves: false, speed: 0.0, kind: Kind::None, tiles: DEFAULT_TILES, tiles_up: DEFAULT_TILES, paces: false, parks: false }
+        Self {
+            moves: false,
+            speed: 0.0,
+            kind: Kind::None,
+            tiles: DEFAULT_TILES,
+            tiles_up: DEFAULT_TILES,
+            paces: false,
+            parks: false,
+        }
     }
 
     /// A route walked at `speed` px/s, built as `kind` says (no kind: the instance's own path).
     ///
     /// Where a caller has none of its own: `kind` is `Kind::None`.
     pub fn at(speed: f64, kind: Kind) -> Self {
-        debug_assert!(speed > 0.0, "a route is walked at a speed; a row that stays put is none()");
-        Self { moves: true, speed, kind, ..Self::none() }
+        debug_assert!(
+            speed > 0.0,
+            "a route is walked at a speed; a row that stays put is none()"
+        );
+        Self {
+            moves: true,
+            speed,
+            kind,
+            ..Self::none()
+        }
     }
 
     /// The same route at most `count` tiles long (`ALONG_STREET`), whichever way its street runs.
@@ -108,7 +124,10 @@ impl RouteSpec {
 
     /// The same route, stopping where it ends and standing there.
     pub fn parking_where_it_arrives(&self) -> Self {
-        debug_assert!(self.moves, "a row that never moves has no end of a route to stop at");
+        debug_assert!(
+            self.moves,
+            "a row that never moves has no end of a route to stop at"
+        );
         let mut next = self.clone();
         next.parks = true;
         next
@@ -131,7 +150,11 @@ impl RouteSpec {
 
     /// The most tiles a route runs along its street, one running up the screen or one across it.
     pub fn tiles(&self, running_up: bool) -> i64 {
-        if running_up { self.tiles_up } else { self.tiles }
+        if running_up {
+            self.tiles_up
+        } else {
+            self.tiles
+        }
     }
 
     /// Whether it walks its route to and fro rather than once.

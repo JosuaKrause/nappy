@@ -42,23 +42,42 @@ impl BodyPiece {
     /// A piece solid on the rectangle `up` on a street running up the screen and `across` on one running across
     /// it, both as seen, from the scene's middle.
     pub fn covering(up: Rect, across: Rect) -> Self {
-        Self::made(up.center(), GroundShape::rect(up.size * 0.5), across.center(), GroundShape::rect(across.size * 0.5))
+        Self::made(
+            up.center(),
+            GroundShape::rect(up.size * 0.5),
+            across.center(),
+            GroundShape::rect(across.size * 0.5),
+        )
     }
 
     /// Somebody who stands at `up` on a street running up the screen and at `across` on one running across it,
     /// solid `radius` round his feet.
     pub fn somebody_at(up: Vec2, across: Vec2, radius: f64) -> Self {
-        Self::made(up, GroundShape::point(radius), across, GroundShape::point(radius))
+        Self::made(
+            up,
+            GroundShape::point(radius),
+            across,
+            GroundShape::point(radius),
+        )
     }
 
     /// Where its middle is from the scene's, on a street running up the screen where `runs_up`.
     pub fn middle_on(&self, runs_up: bool) -> Vec2 {
-        if runs_up { self.middle_up } else { self.middle_across }
+        if runs_up {
+            self.middle_up
+        } else {
+            self.middle_across
+        }
     }
 
     /// The `GroundShape` it collides and casts its shadow as there.
     pub fn shape_on(&self, runs_up: bool) -> GroundShape {
-        if runs_up { self.shape_up } else { self.shape_across }.expect("a piece is made with its shapes")
+        if runs_up {
+            self.shape_up
+        } else {
+            self.shape_across
+        }
+        .expect("a piece is made with its shapes")
     }
 
     /// Whether its spine is the row's own on its street (`whole()`). Any other lies as it is seen.

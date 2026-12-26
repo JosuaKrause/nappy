@@ -59,7 +59,20 @@ impl FieldSpec {
     /// A field peaking at `peak` per second at its centre, holding out to `inner` and fallen to nothing at
     /// `outer`, on the catalogue's own curve.
     pub fn of(peak: f64, inner: f64, outer: f64) -> Self {
-        Self { peak, inner, outer, core_rate: 0.0, core_reach: 0.0, pulse: 0.0, swell: 1.0, passes_walls: false, one_barrier: false, from_its_centre: false, silent: 0.0 }.made()
+        Self {
+            peak,
+            inner,
+            outer,
+            core_rate: 0.0,
+            core_reach: 0.0,
+            pulse: 0.0,
+            swell: 1.0,
+            passes_walls: false,
+            one_barrier: false,
+            from_its_centre: false,
+            silent: 0.0,
+        }
+        .made()
     }
 
     /// The same field with a louder core: `rate` per second out to its inner radius, fallen to nothing at
@@ -169,7 +182,11 @@ impl FieldSpec {
     /// How far into a beat of its pulse it is at `age`, 0 to 1: quietest at 0 and loudest at 0.5. 0 for a field
     /// that does not pulse.
     pub fn into_a_beat(&self, age: f64) -> f64 {
-        if self.pulse > 0.0 { base::floats::fposmod(age / self.pulse, 1.0) } else { 0.0 }
+        if self.pulse > 0.0 {
+            base::floats::fposmod(age / self.pulse, 1.0)
+        } else {
+            0.0
+        }
     }
 
     /// Whether what it lands on her ignores every wall between, where every other field stops at one.
@@ -226,7 +243,11 @@ impl FieldSpec {
     ///
     /// Where a caller has none of its own: `at_intensity` is `-1.0`.
     pub fn emission_at_distance(&self, at_distance: f64, at_intensity: f64) -> f64 {
-        let peak = if at_intensity < 0.0 { self.peak } else { at_intensity };
+        let peak = if at_intensity < 0.0 {
+            self.peak
+        } else {
+            at_intensity
+        };
         let field = base::field::falloff(at_distance, peak, self.inner, self.outer);
         if self.core_rate <= 0.0 {
             return field;
@@ -235,7 +256,10 @@ impl FieldSpec {
         if at_intensity >= 0.0 && self.peak > 0.0 {
             core *= at_intensity / self.peak;
         }
-        base::floats::maxf(field, base::field::falloff(at_distance, core, self.inner, self.core_reach))
+        base::floats::maxf(
+            field,
+            base::field::falloff(at_distance, core, self.inner, self.core_reach),
+        )
     }
 
     /// What one of a flock's birds emits at `at_distance` from the bird, carrying `share` of the peak over a
@@ -248,7 +272,10 @@ impl FieldSpec {
     /// How far from the centre the field still emits more than `rate`, over both parts of it: the field itself,
     /// and the core where it has one (a cored row's loud part can outlive its quiet one).
     pub fn reach_above(&self, rate: f64) -> f64 {
-        base::floats::maxf(Self::band_crossing(self.peak, self.inner, self.outer, rate), Self::band_crossing(self.core_rate, self.inner, self.core_reach, rate))
+        base::floats::maxf(
+            Self::band_crossing(self.peak, self.inner, self.outer, rate),
+            Self::band_crossing(self.core_rate, self.inner, self.core_reach, rate),
+        )
     }
 
     /// A straight-line distance from the centre beyond which the field is exactly zero, whatever its rate,

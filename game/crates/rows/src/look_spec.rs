@@ -94,7 +94,18 @@ pub struct LookSpec {
 impl LookSpec {
     /// A row with no picture of its own: nothing is drawn for it.
     pub fn none() -> Self {
-        Self { picture: event_def::Look::None, warning_picture: WarningPicture::GuardAlert, casts_a_shadow: true, trails_behind: 0.0, may_be_a_pelican: false, guard_sides: Vec::new(), flashes: false, only_in_its_badge: false, variants: 1, along_its_street: false }
+        Self {
+            picture: event_def::Look::None,
+            warning_picture: WarningPicture::GuardAlert,
+            casts_a_shadow: true,
+            trails_behind: 0.0,
+            may_be_a_pelican: false,
+            guard_sides: Vec::new(),
+            flashes: false,
+            only_in_its_badge: false,
+            variants: 1,
+            along_its_street: false,
+        }
     }
 
     /// A row drawn as `picture`, casting a shadow, standing in the guard's raised hand while it warns, trailing
@@ -221,7 +232,9 @@ impl LookSpec {
         if self.variants <= 1 {
             return 0;
         }
-        let mut mixed = (i64::from(tile.x).wrapping_mul(73_856_093) ^ i64::from(tile.y).wrapping_mul(19_349_663)) & 0xFFFF_FFFF;
+        let mut mixed = (i64::from(tile.x).wrapping_mul(73_856_093)
+            ^ i64::from(tile.y).wrapping_mul(19_349_663))
+            & 0xFFFF_FFFF;
         for _ in 0..2 {
             mixed = (mixed ^ (mixed >> 16)).wrapping_mul(0x045d_9f3b) & 0xFFFF_FFFF;
         }

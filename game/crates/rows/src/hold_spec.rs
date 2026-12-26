@@ -26,12 +26,19 @@ pub struct HoldSpec {
 impl HoldSpec {
     /// A row that holds nobody.
     pub fn none() -> Self {
-        Self { seconds: 0.0, past_its_edge: 0.0, again: false }
+        Self {
+            seconds: 0.0,
+            past_its_edge: 0.0,
+            again: false,
+        }
     }
 
     /// A hold of `seconds`, from no distance past the row's edge yet (`from()` sets it).
     pub fn for_seconds(seconds: f64) -> Self {
-        debug_assert!(seconds > 0.0, "a hold lasts; a row that holds nobody is none()");
+        debug_assert!(
+            seconds > 0.0,
+            "a hold lasts; a row that holds nobody is none()"
+        );
         let mut next = Self::none();
         next.seconds = seconds;
         next

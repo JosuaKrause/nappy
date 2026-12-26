@@ -43,22 +43,35 @@ pub struct ThoughtSpec {
 impl ThoughtSpec {
     /// A row that has not said which thought it raises; it raises none.
     pub fn undeclared() -> Self {
-        Self { kind: Kind::Undeclared, crossed_for: false, called: "" }
+        Self {
+            kind: Kind::Undeclared,
+            crossed_for: false,
+            called: "",
+        }
     }
 
     /// A row offered in no case.
     pub fn none() -> Self {
-        Self { kind: Kind::None, ..Self::undeclared() }
+        Self {
+            kind: Kind::None,
+            ..Self::undeclared()
+        }
     }
 
     /// A thing to avoid, with no further answer: *keep away* only.
     pub fn to_avoid() -> Self {
-        Self { kind: Kind::ToAvoid, ..Self::undeclared() }
+        Self {
+            kind: Kind::ToAvoid,
+            ..Self::undeclared()
+        }
     }
 
     /// The same thing to avoid, with crossing the street an answer to it.
     pub fn crossed_for(self) -> Self {
-        debug_assert!(self.kind == Kind::ToAvoid, "only a thing to avoid has an answer to refine");
+        debug_assert!(
+            self.kind == Kind::ToAvoid,
+            "only a thing to avoid has an answer to refine"
+        );
         let mut next = self.clone();
         next.crossed_for = true;
         next
@@ -68,7 +81,10 @@ impl ThoughtSpec {
     /// thing is loud, under the same key in `Texts::THING_SOUNDS`). A district door's row is called too
     /// (`&"hut"`, the key `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
     pub fn called(self, key: &'static str) -> Self {
-        debug_assert!(self.is_declared(), "a name goes on a thought the row has declared");
+        debug_assert!(
+            self.is_declared(),
+            "a name goes on a thought the row has declared"
+        );
         let mut next = self.clone();
         next.called = key;
         next

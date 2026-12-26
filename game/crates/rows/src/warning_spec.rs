@@ -54,7 +54,15 @@ impl WarningSpec {
     /// A warning that lasts `seconds`: announced, moving through it, not warned of first, with the default
     /// notice.
     pub fn lasting(seconds: f64) -> Self {
-        Self { seconds, holds_still: false, announced: true, warned_first: false, badge_notice: base::tuning::OFFSCREEN_NOTICE, by_the_raised_hand_alone: false, seen_until_within: -1.0 }
+        Self {
+            seconds,
+            holds_still: false,
+            announced: true,
+            warned_first: false,
+            badge_notice: base::tuning::OFFSCREEN_NOTICE,
+            by_the_raised_hand_alone: false,
+            seen_until_within: -1.0,
+        }
     }
 
     /// The same warning, holding still through its telegraph.

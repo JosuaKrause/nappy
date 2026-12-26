@@ -46,7 +46,10 @@ pub struct VehicleSpec {
 impl VehicleSpec {
     /// A car that drives.
     pub fn driving() -> Self {
-        Self { call: Call::Nothing, named: "" }
+        Self {
+            call: Call::Nothing,
+            named: "",
+        }
     }
 
     /// The same car as the vehicle `vehicle` of `VehicleFootprint`'s table, at its real size.
@@ -59,7 +62,11 @@ impl VehicleSpec {
     /// The ground it drives on: its vehicle's, or the `shape` its row declares for one drawn at a size of its
     /// own.
     pub fn ground(&self, shape: GroundShape) -> VehicleFootprint {
-        if self.has_its_real_size() { VehicleFootprint::of(self.named) } else { VehicleFootprint::drawn_at(&shape) }
+        if self.has_its_real_size() {
+            VehicleFootprint::of(self.named)
+        } else {
+            VehicleFootprint::drawn_at(&shape)
+        }
     }
 
     /// Whether it stands on the ground of its model (`on_the_ground_of()`).

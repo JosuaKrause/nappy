@@ -369,7 +369,11 @@ impl EventDraft {
 
     /// Her walk sites the row (`OnHerWay`): on a tile of its own ground, or at a building's front it pastes.
     pub fn sited_from_her_walk(&mut self, at_a_front: bool) {
-        self.on_her_way = Some(if at_a_front { OnHerWay::at_a_front() } else { OnHerWay::on_its_ground() });
+        self.on_her_way = Some(if at_a_front {
+            OnHerWay::at_a_front()
+        } else {
+            OnHerWay::on_its_ground()
+        });
     }
 
     /// The dawn or a unit's draw places the row, not her walk: what a copy of a row her walk sites says when

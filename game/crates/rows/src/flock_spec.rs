@@ -25,13 +25,24 @@ pub struct FlockSpec {
 impl FlockSpec {
     /// A row that is one body.
     pub fn none() -> Self {
-        Self { count: 0, spread: 0.0, on_the_ground: false }
+        Self {
+            count: 0,
+            spread: 0.0,
+            on_the_ground: false,
+        }
     }
 
     /// `count` creatures wheeling inside `spread` px of the row's middle.
     pub fn of(count: i64, spread: f64) -> Self {
-        debug_assert!(count > 0 && spread > 0.0, "a flock is bodies and a spread; one body is none()");
-        Self { count, spread, on_the_ground: false }
+        debug_assert!(
+            count > 0 && spread > 0.0,
+            "a flock is bodies and a spread; one body is none()"
+        );
+        Self {
+            count,
+            spread,
+            on_the_ground: false,
+        }
     }
 
     /// **The same flock kept to the ground**: animals that run rather than fly (the squirrels). A new value;

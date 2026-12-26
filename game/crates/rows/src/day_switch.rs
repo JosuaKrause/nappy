@@ -24,7 +24,11 @@ impl DaySwitch {
     /// The switch past `day`: the row is sited as `mode` says and notices her as `how` says (`None` for no
     /// wait).
     pub fn after(day: i64, mode: event_def::SpawnMode, how: Option<NoticeSpec>) -> Self {
-        Self { after_day: day, spawn_mode: mode, notice: how }
+        Self {
+            after_day: day,
+            spawn_mode: mode,
+            notice: how,
+        }
     }
 
     /// The last day the row's own `spawn_mode` and `notice` answer for.

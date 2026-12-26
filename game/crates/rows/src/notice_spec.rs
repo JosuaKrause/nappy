@@ -24,7 +24,10 @@ pub struct NoticeSpec {
 impl NoticeSpec {
     /// A notice at `radius`, the shape most rows carry.
     pub fn at(radius: f64) -> Self {
-        Self { within: radius, quiet: false }
+        Self {
+            within: radius,
+            quiet: false,
+        }
     }
 
     /// The same notice whose wait and notice emit only a telegraph's share of the row's intensity.

@@ -111,7 +111,10 @@ pub(crate) fn neighbor(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("neighbor");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::Neighbor);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on().walked_into();
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on()
+        .walked_into();
     row.ground(&[TileType::Sidewalk]);
     row.field = FieldSpec::of(0.0, 20.0, 40.0);
     row.warning = WarningSpec::lasting(0.5);
@@ -125,7 +128,9 @@ pub(crate) fn squirrels(writing: Writing) -> Rc<EventDef> {
     row.ambient(AmbientSource::ParkLawn);
     row.last_day = 11;
     row.look = LookSpec::of(Look::Squirrels).casting_no_shadow();
-    row.body = BodySpec::footprint(GroundShape::point(3.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(3.0))
+        .walked_through()
+        .going_on();
     row.field = FieldSpec::of(0.0, 12.0, 60.0);
     row.flock = FlockSpec::of(3, 36.0).on_the_ground();
     row.notice = Some(NoticeSpec::at(SQUIRRELS_NOTICE_SECONDS * tuning::WALK_SPEED).quietly());
@@ -139,7 +144,9 @@ pub(crate) fn squirrels(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn cat_dash(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("cat_dash");
     row.look = LookSpec::of(Look::Cat);
-    row.body = BodySpec::footprint(GroundShape::point(7.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(7.0))
+        .walked_through()
+        .going_on();
     row.ground(&[TileType::Road, TileType::Crossing]);
     row.sited(SpawnMode::AheadOfPlayer);
     row.warning = WarningSpec::lasting(2.81).holding_still().unannounced();
@@ -153,9 +160,13 @@ pub(crate) fn cat_dash(writing: Writing) -> Rc<EventDef> {
 
 pub(crate) fn alley_mouse(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("alley_mouse");
-    row.warning = WarningSpec::lasting(MOUSE_HOLDS_FOR_GROUND / tuning::WALK_SPEED).holding_still().unannounced();
+    row.warning = WarningSpec::lasting(MOUSE_HOLDS_FOR_GROUND / tuning::WALK_SPEED)
+        .holding_still()
+        .unannounced();
     row.look = LookSpec::of(Look::Mouse);
-    row.body = BodySpec::footprint(GroundShape::point(4.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(4.0))
+        .walked_through()
+        .going_on();
     row.ground(&[TileType::Alley]);
     row.field = FieldSpec::of(21.0, 15.0, 60.0);
     row.duration = 1.0;
@@ -170,11 +181,16 @@ pub(crate) fn alley_mouse(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn homeless_yeller(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("homeless_yeller");
     row.look = LookSpec::of(Look::Yeller);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on().walked_into();
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on()
+        .walked_into();
     row.ground(&[TileType::Sidewalk, TileType::Square]);
     row.field = FieldSpec::of(20.0, 45.0, 210.0).pulsing_every(5.0);
     row.warning = WarningSpec::lasting(2.6);
-    row.route = RouteSpec::at(30.0, crate::route_spec::Kind::AlongStreet).up_to_a_side_of(writing.lattice.block_size()).pacing();
+    row.route = RouteSpec::at(30.0, crate::route_spec::Kind::AlongStreet)
+        .up_to_a_side_of(writing.lattice.block_size())
+        .pacing();
     row.departs_at = 60.0;
     row.drawn(2.0, 18);
     row.weighed_on(Ground::Open, 0.0042);
@@ -185,7 +201,10 @@ pub(crate) fn homeless_yeller(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn dog_walker(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("dog_walker");
     row.look = LookSpec::of(Look::DogWalker);
-    row.body = BodySpec::footprint(GroundShape::point(8.0)).walked_through().going_on().walked_into();
+    row.body = BodySpec::footprint(GroundShape::point(8.0))
+        .walked_through()
+        .going_on()
+        .walked_into();
     row.ground(&[TileType::Sidewalk]);
     row.field = FieldSpec::of(33.0, 26.0, 105.0).pulsing_every(3.5);
     row.warning = WarningSpec::lasting(1.4);
@@ -212,7 +231,10 @@ pub(crate) fn cafe_tables(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn delivery_van(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("delivery_van");
     row.look = LookSpec::of(Look::DeliveryVan).in_variants(3);
-    row.body = BodySpec::vehicle(&["delivery_van", "boxy_truck", "mail_truck"]).walked_round().parked() .parked_along_its_street();
+    row.body = BodySpec::vehicle(&["delivery_van", "boxy_truck", "mail_truck"])
+        .walked_round()
+        .parked()
+        .parked_along_its_street();
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::Parked;
     row.field = FieldSpec::of(0.0, 40.0, 150.0);
@@ -226,7 +248,9 @@ pub(crate) fn delivery_van(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn busker(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("busker");
     row.look = LookSpec::of(Look::Busker);
-    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY)).walked_through().parked();
+    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY))
+        .walked_through()
+        .parked();
     row.first_day = 2;
     row.ground(&[TileType::Park, TileType::Square]);
     row.field = FieldSpec::of(19.3, 45.0, 190.0).pulsing_every(7.0);
@@ -252,8 +276,14 @@ pub(crate) fn construction(writing: Writing) -> Rc<EventDef> {
 
 pub(crate) fn repair_van(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("repair_van");
-    row.look = LookSpec::of(Look::RepairVan).casting_no_shadow().in_variants(3);
-    row.body = BodySpec::vehicle(&["repair_van", "repair_van_cable", "repair_van_power"]) .with_a_row_on_the_road("repair_van_cones").walked_round().parked().parked_along_its_street();
+    row.look = LookSpec::of(Look::RepairVan)
+        .casting_no_shadow()
+        .in_variants(3);
+    row.body = BodySpec::vehicle(&["repair_van", "repair_van_cable", "repair_van_power"])
+        .with_a_row_on_the_road("repair_van_cones")
+        .walked_round()
+        .parked()
+        .parked_along_its_street();
     row.first_day = 2;
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::Parked;
@@ -269,8 +299,14 @@ pub(crate) fn fire_truck(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("fire_truck");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::FireEngine);
-    row.body = BodySpec::footprint(VehicleFootprint::of("fire_truck").shape(false)).walked_round().parked();
-    row.vehicle = Some(VehicleSpec::driving().on_the_ground_of("fire_truck").called_to_a_scene());
+    row.body = BodySpec::footprint(VehicleFootprint::of("fire_truck").shape(false))
+        .walked_round()
+        .parked();
+    row.vehicle = Some(
+        VehicleSpec::driving()
+            .on_the_ground_of("fire_truck")
+            .called_to_a_scene(),
+    );
     row.field = FieldSpec::of(26.0, 70.0, 340.0).from_its_centre();
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).warned_first();
     row.route = RouteSpec::at(190.0, crate::route_spec::Kind::None).parking_where_it_arrives();
@@ -282,7 +318,9 @@ pub(crate) fn burning_building(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("burning_building");
     row.one_shot();
     row.look = LookSpec::of(Look::BurningBuilding).casting_no_shadow();
-    row.body = BodySpec::footprint(GroundShape::point(30.0)).unmet().parked();
+    row.body = BodySpec::footprint(GroundShape::point(30.0))
+        .unmet()
+        .parked();
     row.first_day = 3;
     row.last_day = 3;
     row.ground(&[TileType::Sidewalk]);
@@ -290,7 +328,9 @@ pub(crate) fn burning_building(writing: Writing) -> Rc<EventDef> {
     row.sited_from_her_walk(false);
     row.field = FieldSpec::of(0.0, 60.0, 260.0);
     row.warning = WarningSpec::lasting(2.2);
-    row.aftermath = Aftermath::none().scarring(BURNT_SHELL_ID).calling_in("fire_truck");
+    row.aftermath = Aftermath::none()
+        .scarring(BURNT_SHELL_ID)
+        .calling_in("fire_truck");
     row.thought = ThoughtSpec::none();
     row.build()
 }
@@ -299,7 +339,10 @@ pub(crate) fn burnt_shell(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row(BURNT_SHELL_ID);
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::BurntShell).casting_no_shadow();
-    row.body = BodySpec::footprint(GroundShape::band(36.0)).unmet().parked().as_a_spread();
+    row.body = BodySpec::footprint(GroundShape::band(36.0))
+        .unmet()
+        .parked()
+        .as_a_spread();
     row.field = FieldSpec::of(2.5, 24.0, 78.0);
     row.warning = WarningSpec::lasting(0.7);
     row.thought = ThoughtSpec::none();
@@ -309,7 +352,9 @@ pub(crate) fn burnt_shell(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn loose_dog(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("loose_dog");
     row.look = LookSpec::of(Look::LooseDog).trailing(LOOSE_LEAD_REACH);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on();
     row.ground(&[TileType::Sidewalk, TileType::Square]);
     row.sited(SpawnMode::TowardPlayer);
     row.field = FieldSpec::of(39.0, 30.0, 140.0).pulsing_every(2.2);
@@ -322,8 +367,13 @@ pub(crate) fn loose_dog(writing: Writing) -> Rc<EventDef> {
 
 pub(crate) fn schoolchildren(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("schoolchildren");
-    row.look = LookSpec::of(Look::Schoolchildren).trailing(SCHOOLCHILDREN_TRAIL) .casting_no_shadow();
-    row.body = BodySpec::footprint(GroundShape::point(8.0)).walked_through().going_on().walked_into();
+    row.look = LookSpec::of(Look::Schoolchildren)
+        .trailing(SCHOOLCHILDREN_TRAIL)
+        .casting_no_shadow();
+    row.body = BodySpec::footprint(GroundShape::point(8.0))
+        .walked_through()
+        .going_on()
+        .walked_into();
     row.first_day = 2;
     row.last_day = 7;
     row.ground(&[TileType::Sidewalk, TileType::Square]);
@@ -339,7 +389,10 @@ pub(crate) fn schoolchildren(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn street_chase(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("street_chase");
     row.look = LookSpec::of(Look::StreetChase).trailing(CHASE_TRAIL);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on().walked_into();
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on()
+        .walked_into();
     row.first_day = 3;
     row.last_day = 3;
     row.ground(&[TileType::Sidewalk, TileType::Square]);
@@ -369,9 +422,13 @@ pub(crate) fn market_stall(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn leaf_blower(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("leaf_blower");
     row.look = LookSpec::of(Look::LeafBlower).facing_along_its_street();
-    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY)).walked_through().parked();
+    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY))
+        .walked_through()
+        .parked();
     row.ground(&[TileType::Sidewalk, TileType::Park, TileType::Square]);
-    row.field = FieldSpec::of(19.3, 45.0, 190.0) .with_a_core(35.0, writing.lattice.widest_sidewalk_px()) .pulsing_every(4.0);
+    row.field = FieldSpec::of(19.3, 45.0, 190.0)
+        .with_a_core(35.0, writing.lattice.widest_sidewalk_px())
+        .pulsing_every(4.0);
     row.warning = WarningSpec::lasting(1.8);
     row.drawn(3.0, 24);
     row.weighed_on(Ground::Open, 0.0006);
@@ -384,7 +441,9 @@ pub(crate) fn pigeon_flock(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("pigeon_flock");
     row.warning = WarningSpec::lasting(1.7).unannounced();
     row.look = LookSpec::of(Look::Birds);
-    row.body = BodySpec::footprint(GroundShape::point(5.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(5.0))
+        .walked_through()
+        .going_on();
     row.ground(&[TileType::Sidewalk, TileType::Square, TileType::Park]);
     row.sited(SpawnMode::Map);
     row.notice = Some(NoticeSpec::at(150.0).quietly());
@@ -402,7 +461,9 @@ pub(crate) fn pigeon_flock(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn cyclist(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("cyclist");
     row.look = LookSpec::of(Look::Cyclist).maybe_a_pelican();
-    row.body = BodySpec::footprint(GroundShape::point(12.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(12.0))
+        .walked_through()
+        .going_on();
     row.first_day = 2;
     row.ground(&[TileType::Sidewalk, TileType::Square]);
     row.sited(SpawnMode::TowardPlayer);
@@ -418,7 +479,10 @@ pub(crate) fn cyclist(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn ice_cream_van(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("ice_cream_van");
     row.look = LookSpec::of(Look::IceCreamVan);
-    row.body = BodySpec::vehicle(&["ice_cream_truck"]).walked_round().parked() .parked_along_its_street();
+    row.body = BodySpec::vehicle(&["ice_cream_truck"])
+        .walked_round()
+        .parked()
+        .parked_along_its_street();
     row.first_day = 2;
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::Parked;
@@ -426,14 +490,18 @@ pub(crate) fn ice_cream_van(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(2.2);
     row.drawn(1.5, 5);
     row.weighed_on(Ground::Junction, 0.0);
-    row.thought = ThoughtSpec::to_avoid().crossed_for().called("ice_cream_van");
+    row.thought = ThoughtSpec::to_avoid()
+        .crossed_for()
+        .called("ice_cream_van");
     row.build()
 }
 
 pub(crate) fn food_cart(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("food_cart");
     row.look = LookSpec::of(Look::FoodCart);
-    row.body = BodySpec::solid(GroundShape::point(14.0)).walked_round().parked();
+    row.body = BodySpec::solid(GroundShape::point(14.0))
+        .walked_round()
+        .parked();
     row.first_day = 2;
     row.last_day = 7;
     row.ground(&[TileType::Sidewalk]);
@@ -450,7 +518,10 @@ pub(crate) fn food_cart(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn reversing_lorry(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("reversing_lorry");
     row.look = LookSpec::of(Look::Lorry);
-    row.body = BodySpec::solid(GroundShape::point(28.0)).drawn_as(&["backing_truck"]).walked_round().parked();
+    row.body = BodySpec::solid(GroundShape::point(28.0))
+        .drawn_as(&["backing_truck"])
+        .walked_round()
+        .parked();
     row.first_day = 3;
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::AgainstTheBuilding;
@@ -466,12 +537,17 @@ pub(crate) fn reversing_lorry(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn chatting_mother(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("chatting_mother");
     row.look = LookSpec::of(Look::ChattingMother);
-    row.body = BodySpec::footprint(GroundShape::point(14.0)).walked_through().going_on().walked_into();
+    row.body = BodySpec::footprint(GroundShape::point(14.0))
+        .walked_through()
+        .going_on()
+        .walked_into();
     row.first_day = 1;
     row.ground(&[TileType::Sidewalk]);
     row.field = FieldSpec::of(4.5, 56.0, 70.0);
     row.warning = WarningSpec::lasting(1.0);
-    row.route = RouteSpec::at(26.0, crate::route_spec::Kind::AlongStreet).up_to_a_side_of(writing.lattice.block_size()).pacing();
+    row.route = RouteSpec::at(26.0, crate::route_spec::Kind::AlongStreet)
+        .up_to_a_side_of(writing.lattice.block_size())
+        .pacing();
     row.drawn(2.0, 2);
     row.hold = HoldSpec::for_seconds(5.0).from(48.0);
     row.thought = ThoughtSpec::none();
@@ -484,8 +560,14 @@ pub(crate) fn police_patrol(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("police_patrol");
     row.warning = WarningSpec::lasting(1.97).unannounced();
     row.look = LookSpec::of(Look::PoliceCar);
-    row.body = BodySpec::footprint(VehicleFootprint::of("police_car").shape(false)).walked_round().going_on();
-    row.vehicle = Some(VehicleSpec::driving().on_the_ground_of("police_car").called_by_her());
+    row.body = BodySpec::footprint(VehicleFootprint::of("police_car").shape(false))
+        .walked_round()
+        .going_on();
+    row.vehicle = Some(
+        VehicleSpec::driving()
+            .on_the_ground_of("police_car")
+            .called_by_her(),
+    );
     row.first_day = 4;
     row.ground(&[TileType::Road, TileType::Crossing]);
     row.field = FieldSpec::of(10.0, 44.0, 185.0).from_its_centre();
@@ -500,7 +582,9 @@ pub(crate) fn police_patrol(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn poster_crew(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("poster_crew");
     row.look = LookSpec::of(Look::PosterCrew);
-    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY)).walked_through().parked();
+    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY))
+        .walked_through()
+        .parked();
     row.first_day = 4;
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::AgainstTheBuilding;
@@ -517,7 +601,9 @@ pub(crate) fn poster_crew(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn poster_crew_square(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("poster_crew_square");
     row.look = LookSpec::of(Look::PosterCrewSquare);
-    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY)).walked_through().parked();
+    row.body = BodySpec::solid(GroundShape::point(PERSON_BODY))
+        .walked_through()
+        .parked();
     row.first_day = 4;
     row.ground(&[TileType::Square]);
     row.field = FieldSpec::of(5.0, 30.0, 110.0);
@@ -533,7 +619,9 @@ pub(crate) fn loudspeaker(writing: Writing) -> Rc<EventDef> {
     row.role = Role::Mast;
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::LoudspeakerMast);
-    row.body = BodySpec::solid(GroundShape::point(MAST_BODY)).walked_round().parked();
+    row.body = BodySpec::solid(GroundShape::point(MAST_BODY))
+        .walked_round()
+        .parked();
     row.field = FieldSpec::of(20.0, 45.0, 210.0).pulsing_every(22.0);
     row.warning = WarningSpec::lasting(3.0);
     row.drawn(1.0, tuning::MAST_COUNT);
@@ -561,7 +649,12 @@ pub(crate) fn roadblock(writing: Writing) -> Rc<EventDef> {
 }
 
 pub(crate) fn closing_roadblock(writing: Writing) -> Rc<EventDef> {
-    let mut row = roadblock_draft(writing, "closing_roadblock", Span::WholeStreet, Look::ClosingRoadblock);
+    let mut row = roadblock_draft(
+        writing,
+        "closing_roadblock",
+        Span::WholeStreet,
+        Look::ClosingRoadblock,
+    );
     row.closes_its_street = true;
     row.drawn(1.0, 4);
     row.build()
@@ -571,34 +664,58 @@ pub(crate) fn abduction(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("abduction");
     row.vehicle = Some(VehicleSpec::driving());
     row.look = LookSpec::of(Look::UnmarkedVan);
-    row.body = BodySpec::footprint(GroundShape::segment(VAN_BODY_HALF_LENGTH, VAN_BODY_RADIUS)) .walked_round().going_on();
+    row.body = BodySpec::footprint(GroundShape::segment(VAN_BODY_HALF_LENGTH, VAN_BODY_RADIUS))
+        .walked_round()
+        .going_on();
     row.first_day = 8;
     row.ground(&[TileType::Road, TileType::Crossing]);
     row.field = FieldSpec::of(VAN_PEAK, 54.0, 250.0);
-    row.route = RouteSpec::at(tuning::PURSUER_SPEED, crate::route_spec::Kind::AlongStreet).up_to_tiles(50);
+    row.route =
+        RouteSpec::at(tuning::PURSUER_SPEED, crate::route_spec::Kind::AlongStreet).up_to_tiles(50);
     row.warning = WarningSpec::lasting(VAN_TELEGRAPH);
     row.sent_ahead(&SentAhead::warned_first());
     row.drawn(2.0, 2);
     row.catch_named_as = "unmarked_van";
-    let its_man = HuntSpec::letting_out(1).keeping_his_least_gap().warning_by_his_raised_hand_alone();
-    row.hunts = Some(its_man.counting_its_men_as("van_hunter").naming_its_mens_catch().one_in(2));
-    row.hunting = Some(its_man.counting_its_men_as("van_taker").taking_a_passer_by(&TakeSpec::a_passer_by()));
-    row.notice = Some(NoticeSpec::at(base::floats::minf(writing.chargers.notice(crate::event_def::HEAT_HUNTS_WITHIN), 250.0)));
+    let its_man = HuntSpec::letting_out(1)
+        .keeping_his_least_gap()
+        .warning_by_his_raised_hand_alone();
+    row.hunts = Some(
+        its_man
+            .counting_its_men_as("van_hunter")
+            .naming_its_mens_catch()
+            .one_in(2),
+    );
+    row.hunting = Some(
+        its_man
+            .counting_its_men_as("van_taker")
+            .taking_a_passer_by(&TakeSpec::a_passer_by()),
+    );
+    row.notice = Some(NoticeSpec::at(base::floats::minf(
+        writing.chargers.notice(crate::event_def::HEAT_HUNTS_WITHIN),
+        250.0,
+    )));
     row.thought = ThoughtSpec::none();
     row.build()
 }
 
 pub(crate) fn alley_robbery(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("alley_robbery");
-    row.look = LookSpec::of(Look::Robber) .warning_as(WarningPicture::RobberAlert);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on();
+    row.look = LookSpec::of(Look::Robber).warning_as(WarningPicture::RobberAlert);
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on();
     row.first_day = 8;
     row.ground(&[TileType::Alley]);
     let written = robber_field();
     row.field = written.reaching(writing.chargers.field_reach(written.heard_within(), 180.0));
     row.warning = WarningSpec::lasting(1.8);
     row.duration = tuning::PURSUIT_TIME;
-    row.pursuit = Some(PursuitSpec::at(tuning::PURSUER_SPEED).lunging_from(38.0) .walking_at(40.0) .warning_for(writing.chargers.warning()));
+    row.pursuit = Some(
+        PursuitSpec::at(tuning::PURSUER_SPEED)
+            .lunging_from(38.0)
+            .walking_at(40.0)
+            .warning_for(writing.chargers.warning()),
+    );
     row.notice = Some(NoticeSpec::at(writing.chargers.notice(180.0)));
     row.departs_at = 100.0;
     row.lethal = LethalSpec::at_its_core();
@@ -612,12 +729,20 @@ pub(crate) fn robber_giving_chase(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("robber_giving_chase");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::RobberGivingChase);
-    row.body = BodySpec::footprint(alley.ground_shape().expect("the row has a footprint")).walked_through().going_on();
+    row.body = BodySpec::footprint(alley.ground_shape().expect("the row has a footprint"))
+        .walked_through()
+        .going_on();
     row.field = robber_field();
     let dog = charging_dog(writing);
-    row.warning = WarningSpec::lasting(0.0) .warned_first() .badged_for(dog.warning().badge_notice());
+    row.warning = WarningSpec::lasting(0.0)
+        .warned_first()
+        .badged_for(dog.warning().badge_notice());
     row.duration = dog.lasts_for();
-    row.pursuit = Some(PursuitSpec::at(alley.pursuit().expect("the row pursues").speed()).starting_by(Start::ArrivesChasing) .lunging_from(alley.pursuit().expect("the row pursues").lunge_reach()));
+    row.pursuit = Some(
+        PursuitSpec::at(alley.pursuit().expect("the row pursues").speed())
+            .starting_by(Start::ArrivesChasing)
+            .lunging_from(alley.pursuit().expect("the row pursues").lunge_reach()),
+    );
     row.departs_at = alley.departure_speed();
     row.lethal = alley.lethal().clone();
     row.thought = ThoughtSpec::none();
@@ -630,12 +755,19 @@ pub(crate) fn van_guard_giving_chase(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("van_guard_giving_chase");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::VanGuardGivingChase);
-    row.body = BodySpec::footprint(guard.ground_shape().expect("the row has a footprint")).walked_through().going_on();
+    row.body = BodySpec::footprint(guard.ground_shape().expect("the row has a footprint"))
+        .walked_through()
+        .going_on();
     row.field = guard.field().clone();
     let dog = charging_dog(writing);
-    row.warning = WarningSpec::lasting(0.0) .warned_first() .badged_for(dog.warning().badge_notice());
+    row.warning = WarningSpec::lasting(0.0)
+        .warned_first()
+        .badged_for(dog.warning().badge_notice());
     row.duration = dog.lasts_for();
-    row.pursuit = Some(PursuitSpec::at(guard.pursuit().expect("the row pursues").speed()).starting_by(Start::ArrivesChasing));
+    row.pursuit = Some(
+        PursuitSpec::at(guard.pursuit().expect("the row pursues").speed())
+            .starting_by(Start::ArrivesChasing),
+    );
     row.departs_at = alley.departure_speed();
     row.lethal = guard.lethal().clone();
     row.thought = ThoughtSpec::none();
@@ -666,7 +798,10 @@ pub(crate) fn night_raid(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("night_raid");
     row.scripted_on(10, 3);
     row.look = LookSpec::of(Look::RiotVan);
-    row.body = BodySpec::vehicle(&["riot_van"]).walked_round().parked() .parked_along_its_street();
+    row.body = BodySpec::vehicle(&["riot_van"])
+        .walked_round()
+        .parked()
+        .parked_along_its_street();
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::Parked;
     row.field = FieldSpec::of(24.0, 70.0, 330.0).pulsing_every(6.0);
@@ -679,12 +814,18 @@ pub(crate) fn night_raid(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn military_convoy(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("military_convoy");
     row.look = LookSpec::of(Look::ArmyTruck);
-    row.body = BodySpec::footprint(GroundShape::point(26.0)).walked_round().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(26.0))
+        .walked_round()
+        .going_on();
     row.first_day = 13;
     row.ground(&[TileType::Road]);
     row.field = FieldSpec::of(22.0, 76.0, 300.0);
     row.warning = WarningSpec::lasting(4.43);
-    row.route = RouteSpec::at(tuning::WALK_SPEED + 28.0, crate::route_spec::Kind::AlongStreet).up_to_tiles(50);
+    row.route = RouteSpec::at(
+        tuning::WALK_SPEED + 28.0,
+        crate::route_spec::Kind::AlongStreet,
+    )
+    .up_to_tiles(50);
     row.sent_ahead(&SentAhead::warned_first());
     row.drawn(2.0, 1);
     row.thought = ThoughtSpec::none();
@@ -694,10 +835,15 @@ pub(crate) fn military_convoy(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn protest(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("protest");
     row.look = LookSpec::of(Look::Protest);
-    row.body = BodySpec::solid(GroundShape::band(55.0)) .walked_through() .parked() .along_its_street();
+    row.body = BodySpec::solid(GroundShape::band(55.0))
+        .walked_through()
+        .parked()
+        .along_its_street();
     row.first_day = 12;
     row.ground(&[TileType::Square, TileType::Crossing]);
-    row.field = FieldSpec::of(19.5, 39.0, 269.0).pulsing_every(8.0).swelling_by(1.9);
+    row.field = FieldSpec::of(19.5, 39.0, 269.0)
+        .pulsing_every(8.0)
+        .swelling_by(1.9);
     row.duration = 150.0;
     row.warning = WarningSpec::lasting(2.6);
     row.drawn(2.5, 12);
@@ -711,7 +857,10 @@ pub(crate) fn firefight(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("firefight");
     row.scripted_on(13, 4);
     row.look = LookSpec::of(Look::Firefight);
-    row.body = BodySpec::solid(GroundShape::band(30.0)) .walked_through() .parked() .along_its_street();
+    row.body = BodySpec::solid(GroundShape::band(30.0))
+        .walked_through()
+        .parked()
+        .along_its_street();
     row.ground(&[TileType::Crossing, TileType::Square]);
     row.field = FieldSpec::of(30.0, 84.0, 374.0).pulsing_every(2.5);
     row.warning = WarningSpec::lasting(6.5);
@@ -724,7 +873,14 @@ pub(crate) fn fallen_tree(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("fallen_tree");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::FallenTree);
-    row.body = spanning_the_widest_street(writing, BodySpec::solid(GroundShape::band(0.0)) .walked_round().parked().as_a_spread(), Span::WholeStreet);
+    row.body = spanning_the_widest_street(
+        writing,
+        BodySpec::solid(GroundShape::band(0.0))
+            .walked_round()
+            .parked()
+            .as_a_spread(),
+        Span::WholeStreet,
+    );
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();
@@ -735,8 +891,21 @@ pub(crate) fn car_accident(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("car_accident");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::CarAccident);
-    row.body = spanning_the_widest_street(writing, BodySpec::solid(GroundShape::band(0.0)) .in_pieces(&car_crash::cars()) .with_people_beside(&car_crash::people()) .walked_round() .parked() .as_a_spread(), Span::WholeStreet);
-    let gaps = FieldSpec::of(CAR_ACCIDENT_INTENSITY, base::ground_shape::BAND_RADIUS, 96.0);
+    row.body = spanning_the_widest_street(
+        writing,
+        BodySpec::solid(GroundShape::band(0.0))
+            .in_pieces(&car_crash::cars())
+            .with_people_beside(&car_crash::people())
+            .walked_round()
+            .parked()
+            .as_a_spread(),
+        Span::WholeStreet,
+    );
+    let gaps = FieldSpec::of(
+        CAR_ACCIDENT_INTENSITY,
+        base::ground_shape::BAND_RADIUS,
+        96.0,
+    );
     row.field = gaps.clone();
     row.warning = WarningSpec::lasting(0.9);
     if CAR_ACCIDENT_GAPS_ARE_LETHAL {
@@ -774,7 +943,13 @@ pub(crate) fn burst_water_main(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("burst_water_main");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::BurstMain).casting_no_shadow();
-    row.body = BodySpec::filling_a_street("burst_water_main", writing.lattice.across().width_px(), writing.lattice.up().width_px()) .walked_round().parked();
+    row.body = BodySpec::filling_a_street(
+        "burst_water_main",
+        writing.lattice.across().width_px(),
+        writing.lattice.up().width_px(),
+    )
+    .walked_round()
+    .parked();
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();
@@ -785,7 +960,13 @@ pub(crate) fn works_fence(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("works_fence");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::WorksFence);
-    row.body = BodySpec::filling_a_street("works_fence", writing.lattice.across().width_px(), writing.lattice.up().width_px()) .walked_round().parked();
+    row.body = BodySpec::filling_a_street(
+        "works_fence",
+        writing.lattice.across().width_px(),
+        writing.lattice.up().width_px(),
+    )
+    .walked_round()
+    .parked();
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();
@@ -796,7 +977,10 @@ pub(crate) fn moving_van(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("moving_van");
     row.scripted_on(0, 1);
     row.look = LookSpec::of(Look::MovingVan);
-    row.body = BodySpec::vehicle(&["moving_van"]).walked_round().parked() .parked_along_its_street();
+    row.body = BodySpec::vehicle(&["moving_van"])
+        .walked_round()
+        .parked()
+        .parked_along_its_street();
     row.ground(&[TileType::Sidewalk]);
     row.pavement_side = Pavement::Parked;
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
@@ -809,7 +993,16 @@ pub(crate) fn burnt_out_car(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("burnt_out_car");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::BurntOutCar).in_variants(4);
-    row.body = BodySpec::solid(GroundShape::band(24.0)) .drawn_as(&["burnt_out_car_shut", "burnt_out_car_hood", "burnt_out_car_trunk", "burnt_out_car_rusted"]) .walked_round() .parked() .across_its_street();
+    row.body = BodySpec::solid(GroundShape::band(24.0))
+        .drawn_as(&[
+            "burnt_out_car_shut",
+            "burnt_out_car_hood",
+            "burnt_out_car_trunk",
+            "burnt_out_car_rusted",
+        ])
+        .walked_round()
+        .parked()
+        .across_its_street();
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();
@@ -820,7 +1013,14 @@ pub(crate) fn collapsed_frontage(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("collapsed_frontage");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::CollapsedFrontage);
-    row.body = spanning_the_widest_street(writing, BodySpec::solid(GroundShape::band(0.0)) .walked_round().parked().as_a_spread(), Span::WholeStreet);
+    row.body = spanning_the_widest_street(
+        writing,
+        BodySpec::solid(GroundShape::band(0.0))
+            .walked_round()
+            .parked()
+            .as_a_spread(),
+        Span::WholeStreet,
+    );
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();
@@ -831,10 +1031,14 @@ pub(crate) fn checkpoint_hut(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("checkpoint_hut");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::CheckpointHut);
-    row.body = BodySpec::solid(GroundShape::point(32.0)).walked_round().parked();
+    row.body = BodySpec::solid(GroundShape::point(32.0))
+        .walked_round()
+        .parked();
     row.field = FieldSpec::of(4.0, 84.0, 98.0).as_one_barrier();
     row.warning = WarningSpec::lasting(1.0);
-    row.hold = HoldSpec::for_seconds(CHECKPOINT_DETAIN_SECONDS) .from(CHECKPOINT_DETAIN_REACH) .again();
+    row.hold = HoldSpec::for_seconds(CHECKPOINT_DETAIN_SECONDS)
+        .from(CHECKPOINT_DETAIN_REACH)
+        .again();
     row.thought = ThoughtSpec::none().called("hut");
     row.build()
 }
@@ -843,7 +1047,15 @@ pub(crate) fn checkpoint_gate(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("checkpoint_gate");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::CheckpointGate);
-    row.body = spanning_the_widest_street(writing, BodySpec::solid( GroundShape::segment(0.0, CHECKPOINT_BOOM_RADIUS)) .across_its_street() .while_lowered() .walked_round() .parked(), Span::Road);
+    row.body = spanning_the_widest_street(
+        writing,
+        BodySpec::solid(GroundShape::segment(0.0, CHECKPOINT_BOOM_RADIUS))
+            .across_its_street()
+            .while_lowered()
+            .walked_round()
+            .parked(),
+        Span::Road,
+    );
     row.field = FieldSpec::of(0.0, 84.0, 120.0).as_one_barrier();
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();
@@ -854,7 +1066,9 @@ pub(crate) fn door_guard(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("door_guard");
     row.scripted_on(0, 3);
     row.look = LookSpec::of(Look::DoorGuard);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on();
     row.field = FieldSpec::of(18.0, MASKED_MAN_REACH, 120.0);
     row.warning = WarningSpec::lasting(0.0);
     row.duration = tuning::PURSUIT_TIME;
@@ -867,7 +1081,10 @@ pub(crate) fn door_guard(writing: Writing) -> Rc<EventDef> {
 pub(crate) fn finale_explosion(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("finale_explosion");
     row.scripted_on(0, 4);
-    row.look = LookSpec::of(Look::Explosion).drawn_only_in_its_badge().casting_no_shadow() .flashing_as_it_goes_off();
+    row.look = LookSpec::of(Look::Explosion)
+        .drawn_only_in_its_badge()
+        .casting_no_shadow()
+        .flashing_as_it_goes_off();
     row.body = BodySpec::none().unmet().parked();
     row.ground(&[TileType::Road]);
     row.field = FieldSpec::of(24.0, 300.0, FINALE_EXPLOSION_HEARD_WITHIN);
@@ -878,7 +1095,6 @@ pub(crate) fn finale_explosion(writing: Writing) -> Rc<EventDef> {
     row.thought = ThoughtSpec::none();
     row.build()
 }
-
 
 pub(crate) fn build_lane_crater(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("lane_crater");
@@ -906,7 +1122,9 @@ pub(crate) fn masked_pursuer(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("masked_pursuer");
     row.scripted_on(0, 4);
     row.look = LookSpec::of(Look::MaskedPursuer);
-    row.body = BodySpec::footprint(GroundShape::point(9.0)).walked_through().going_on();
+    row.body = BodySpec::footprint(GroundShape::point(9.0))
+        .walked_through()
+        .going_on();
     row.field = FieldSpec::of(18.0, MASKED_MAN_REACH, 120.0);
     row.warning = WarningSpec::lasting(MASKED_PURSUER_BADGE_ALONE).warned_first();
     row.route = RouteSpec::at(tuning::PURSUER_SPEED, crate::route_spec::Kind::None);
@@ -920,7 +1138,10 @@ pub(crate) fn basement_steam(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("basement_steam");
     row.scripted_on(0, 4);
     row.look = LookSpec::of(Look::Steam);
-    row.body = BodySpec::solid(GroundShape::point(STEAM_VENT_BODY)) .once_it_starts() .unmet() .parked();
+    row.body = BodySpec::solid(GroundShape::point(STEAM_VENT_BODY))
+        .once_it_starts()
+        .unmet()
+        .parked();
     row.field = FieldSpec::of(25.0, 24.0, 90.0).pulsing_every(4.0);
     row.warning = WarningSpec::lasting(1.2);
     row.duration = FINALE_STEAM_BLOWS_FOR;
@@ -970,7 +1191,10 @@ fn roadblock_draft(writing: Writing, id: &'static str, span: Span, picture: Look
         .leaving_its_body()
         .over_the_street()
         .round_buildings();
-    row.hunts = Some(HuntSpec::pursuing(&chase, &LethalSpec::within(MASKED_MAN_REACH)));
+    row.hunts = Some(HuntSpec::pursuing(
+        &chase,
+        &LethalSpec::within(MASKED_MAN_REACH),
+    ));
     row.spans_the_street = true;
     row.weighed_on(Ground::Junction, 0.0);
     row.thought = ThoughtSpec::none();

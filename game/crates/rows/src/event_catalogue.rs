@@ -4,11 +4,11 @@ use crate::{ChargerTiming, DaySpec, EventDef};
 use base::{EventKind, OrderedMap, StreetLattice, tuning};
 use std::rc::Rc;
 
-use base::GroundShape;
 use crate::catalogue_rows::{self, Writing};
 use crate::event_def::Look;
 use crate::pursuit_spec::Start;
 use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, PursuitSpec, TakeSpec, WarningSpec};
+use base::GroundShape;
 
 /// The id of the burnt-shell row, and the `run.attempt_spend().scars()` id day 3's fire leaves
 /// (`_burning_building()`'s own `aftermath.scar_id()`): read by `EventDef::burns_its_front()` and by
@@ -300,9 +300,18 @@ impl EventCatalogue {
     /// It stops the program on a row that `EventDef::validate()` has anything to say of.
     pub fn new(chargers: &ChargerTiming, lattice: &Rc<StreetLattice>) -> Self {
         let lattice = Rc::clone(lattice);
-        let writing = Writing { lattice: &lattice, chargers };
+        let writing = Writing {
+            lattice: &lattice,
+            chargers,
+        };
         let all = catalogue_rows::build(writing);
-        let find = |id: &str| Rc::clone(all.iter().find(|def| def.id() == id).expect("the catalogue has the row"));
+        let find = |id: &str| {
+            Rc::clone(
+                all.iter()
+                    .find(|def| def.id() == id)
+                    .expect("the catalogue has the row"),
+            )
+        };
         let mut hot = OrderedMap::new();
         for def in &all {
             if def.answers_to_heat() {
@@ -313,7 +322,10 @@ impl EventCatalogue {
         }
         let mut fire = Self::without_its_aftermath(&find("burning_building")).redraft();
         fire.body = BodySpec::solid(GroundShape::point(30.0)).unmet().parked();
-        fire.field = find("burning_building").field().at_peak(18.0).pulsing_every(3.0);
+        fire.field = find("burning_building")
+            .field()
+            .at_peak(18.0)
+            .pulsing_every(3.0);
         fire.not_sited_from_her_walk();
         fire.scripted_on(0, 1);
         fire.ground(&[]);
@@ -326,7 +338,10 @@ impl EventCatalogue {
         let mut rat = find("alley_mouse").redraft();
         rat.look = LookSpec::of(Look::Rat);
         let abduction = find("abduction");
-        let hot_van = hot.get(&(abduction.id(), tuning::RESISTANCE_GOAL)).cloned().unwrap_or_else(|| Rc::clone(&abduction));
+        let hot_van = hot
+            .get(&(abduction.id(), tuning::RESISTANCE_GOAL))
+            .cloned()
+            .unwrap_or_else(|| Rc::clone(&abduction));
         let mut van = hot_van.redraft();
         van.hunts = None;
         van.hunting = van.hunting.as_ref().map(|hunt| hunt.one_in(1));
@@ -367,7 +382,9 @@ impl EventCatalogue {
         lattice: &Rc<StreetLattice>,
     ) -> Self {
         match held {
-            Some(held) if held.chargers.same_as(timing) && Rc::ptr_eq(&held.lattice, lattice) => held,
+            Some(held) if held.chargers.same_as(timing) && Rc::ptr_eq(&held.lattice, lattice) => {
+                held
+            }
             _ => Self::new(timing, lattice),
         }
     }
@@ -408,7 +425,10 @@ impl EventCatalogue {
         if !def.answers_to_heat() || level <= 0 {
             return Rc::clone(def);
         }
-        self.hot.get(&(def.id(), level)).cloned().unwrap_or_else(|| def.at_heat(level, &self.chargers))
+        self.hot
+            .get(&(def.id(), level))
+            .cloned()
+            .unwrap_or_else(|| def.at_heat(level, &self.chargers))
     }
 
     /// **The roadblock the escape stands on its streets**: the row at full heat, its guards hunting, exactly as
@@ -416,7 +436,12 @@ impl EventCatalogue {
     /// band costs nothing and, once the guard on her side has left his post for good, the guard at the far post
     /// walks off too, as on every day (`_roadblock()`, `RoadblockFarGuard`).
     pub fn escape_roadblock(&self) -> Rc<EventDef> {
-        self.heated(&self.by_id("roadblock").expect("the catalogue has a roadblock"), tuning::RESISTANCE_GOAL)
+        self.heated(
+            &self
+                .by_id("roadblock")
+                .expect("the catalogue has a roadblock"),
+            tuning::RESISTANCE_GOAL,
+        )
     }
 
     /// **The van the escape sends**: the unmarked van as it comes for her, every one, at every run heat (inbox
@@ -497,13 +522,15 @@ impl EventCatalogue {
     /// **The alley robber who guards a chalk mark**: the alley robbery row itself, standing in the mark's alley
     /// (`ResistanceDirector::_maybe_set_a_trap()`).
     pub fn mark_guard(&self) -> Rc<EventDef> {
-        self.by_id("alley_robbery").expect("the catalogue has the mark's guard")
+        self.by_id("alley_robbery")
+            .expect("the catalogue has the mark's guard")
     }
 
     /// **The guard a door sets on her when she walks under its raised boom**, the row `CheckpointController` is
     /// handed to send (`_door_guard()`).
     pub fn door_guard(&self) -> Rc<EventDef> {
-        self.by_id("door_guard").expect("the catalogue has the door's guard")
+        self.by_id("door_guard")
+            .expect("the catalogue has the door's guard")
     }
 
     /// **Day 13's task guard: the alley robber, waiting in a band round the roadblock**
@@ -522,12 +549,19 @@ impl EventCatalogue {
     ///
     /// Where a caller has none of its own: `heat` is `0`.
     pub fn available_on(&self, day: i64, heat: i64) -> Vec<Rc<EventDef>> {
-        self.all.iter().filter(|def| def.available_on(day)).map(|def| self.heated(def, heat)).collect()
+        self.all
+            .iter()
+            .filter(|def| def.available_on(day))
+            .map(|def| self.heated(def, heat))
+            .collect()
     }
 
     /// Where a caller has none of its own: `heat` is `0`.
     pub fn of_kind(&self, kind: EventKind, day: i64, heat: i64) -> Vec<Rc<EventDef>> {
-        self.available_on(day, heat).into_iter().filter(|def| def.is_of_kind(kind)).collect()
+        self.available_on(day, heat)
+            .into_iter()
+            .filter(|def| def.is_of_kind(kind))
+            .collect()
     }
 
     /// The day-10 neighbor: the same row walking home from out in the city along a path the director gives it,
@@ -536,7 +570,9 @@ impl EventCatalogue {
     /// `EventInstance::leave_for_a_completed_task()` turns away from her. A copy rather than a second row,
     /// since it is the same person in the same picture.
     pub fn neighbor_heading_home(&self) -> Rc<EventDef> {
-        let row = self.by_id("neighbor").expect("the catalogue has the neighbor");
+        let row = self
+            .by_id("neighbor")
+            .expect("the catalogue has the neighbor");
         let mut draft = row.redraft();
         draft.body = row.body().parked();
         draft.route = row.route().parking_where_it_arrives();
@@ -548,7 +584,12 @@ impl EventCatalogue {
     /// guardsman once they do (`DaySpec::guards_walk_the_city()`: from day 9 on a day's, and in the escape's
     /// city).
     pub fn on_foot_on(&self, spec: &DaySpec) -> Rc<EventDef> {
-        self.by_id(if spec.guards_walk_the_city() { "guardsman_giving_chase" } else { "policeman_giving_chase" }).expect("the catalogue has both men on foot")
+        self.by_id(if spec.guards_walk_the_city() {
+            "guardsman_giving_chase"
+        } else {
+            "policeman_giving_chase"
+        })
+        .expect("the catalogue has both men on foot")
     }
 
     /// **The man `vehicle` lets out on the walk `spec` describes** (`EventDef::investigates()`): the patrol
@@ -593,7 +634,11 @@ impl EventCatalogue {
     ///
     /// A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
     pub fn man_out_of(&self, vehicle: &EventDef, spec: &DaySpec) -> Rc<EventDef> {
-        let named = if vehicle.names_its_mens_catch() { vehicle.id() } else { "" };
+        let named = if vehicle.names_its_mens_catch() {
+            vehicle.id()
+        } else {
+            ""
+        };
         Self::out_of(
             &self.on_foot_on(spec),
             vehicle.presses_by_its_men(),

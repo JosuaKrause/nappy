@@ -61,6 +61,7 @@ impl ChargerTiming {
 
     /// Whether `other` plays every charger exactly as this one does.
     pub fn same_as(&self, other: &ChargerTiming) -> bool {
-        base::floats::is_equal_approx(self.warning, other.warning()) && base::floats::is_equal_approx(self.notice(1.0), other.notice(1.0))
+        base::floats::is_equal_approx(self.warning, other.warning())
+            && base::floats::is_equal_approx(self.notice(1.0), other.notice(1.0))
     }
 }

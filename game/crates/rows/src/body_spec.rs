@@ -1,7 +1,7 @@
 //! Replaces `src/events/data/parts/body_spec.gd`.
 
-use crate::{SidewalkFilling, StreetLoop};
 use crate::BodyPiece;
+use crate::{SidewalkFilling, StreetLoop};
 use base::{GroundShape, StreetSection, Vec2};
 
 /// **How a row's body and its picture lie on the street it stands on**, the one choice a body makes between
@@ -231,12 +231,52 @@ impl BodySpec {
     /// A shape drawn and cast as a shadow, with nothing solid under it: a row with a look that stops nobody, a
     /// car that drives.
     pub fn footprint(shape: GroundShape) -> Self {
-        Self { shape: Some(shape), solid: false, shape_up: None, vehicles: Default::default(), fills_as: "", loops_as: "", row_on_the_road: "", pieces: Default::default(), people_beside: Default::default(), solid_when: SolidWhen::Always, stands_as: StandsAs::Undeclared, when_it_stops: WhenItStops::Undeclared, lie: Lie::AsItFaces, is_walked_into: false, keeps_off_tree_pits: false, span: Span::None, laid: Default::default(), solid_reach: 0.0 }.made()
+        Self {
+            shape: Some(shape),
+            solid: false,
+            shape_up: None,
+            vehicles: Default::default(),
+            fills_as: "",
+            loops_as: "",
+            row_on_the_road: "",
+            pieces: Default::default(),
+            people_beside: Default::default(),
+            solid_when: SolidWhen::Always,
+            stands_as: StandsAs::Undeclared,
+            when_it_stops: WhenItStops::Undeclared,
+            lie: Lie::AsItFaces,
+            is_walked_into: false,
+            keeps_off_tree_pits: false,
+            span: Span::None,
+            laid: Default::default(),
+            solid_reach: 0.0,
+        }
+        .made()
     }
 
     /// A solid body of `shape`: she is stopped by it, and its reach is the shape's.
     pub fn solid(shape: GroundShape) -> Self {
-        Self { shape: Some(shape), solid: true, shape_up: None, vehicles: Default::default(), fills_as: "", loops_as: "", row_on_the_road: "", pieces: Default::default(), people_beside: Default::default(), solid_when: SolidWhen::Always, stands_as: StandsAs::Undeclared, when_it_stops: WhenItStops::Undeclared, lie: Lie::AsItFaces, is_walked_into: false, keeps_off_tree_pits: false, span: Span::None, laid: Default::default(), solid_reach: 0.0 }.made()
+        Self {
+            shape: Some(shape),
+            solid: true,
+            shape_up: None,
+            vehicles: Default::default(),
+            fills_as: "",
+            loops_as: "",
+            row_on_the_road: "",
+            pieces: Default::default(),
+            people_beside: Default::default(),
+            solid_when: SolidWhen::Always,
+            stands_as: StandsAs::Undeclared,
+            when_it_stops: WhenItStops::Undeclared,
+            lie: Lie::AsItFaces,
+            is_walked_into: false,
+            keeps_off_tree_pits: false,
+            span: Span::None,
+            laid: Default::default(),
+            solid_reach: 0.0,
+        }
+        .made()
     }
 
     /// **A solid vehicle on the ground its model stands on** (`VehicleFootprint::of()`), a rectangle as seen on
@@ -252,8 +292,12 @@ impl BodySpec {
     pub fn filling_a_sidewalk(thing: &'static str, across_px: f64, up_px: f64) -> Self {
         let mut spec = Self::blank();
         spec.fills_as = thing;
-        spec.shape = Some(GroundShape::rect(SidewalkFilling::of(thing).half_extents(false, across_px)));
-        spec.shape_up = Some(GroundShape::rect(SidewalkFilling::of(thing).half_extents(true, up_px)));
+        spec.shape = Some(GroundShape::rect(
+            SidewalkFilling::of(thing).half_extents(false, across_px),
+        ));
+        spec.shape_up = Some(GroundShape::rect(
+            SidewalkFilling::of(thing).half_extents(true, up_px),
+        ));
         spec.solid = true;
         spec.made()
     }
@@ -264,8 +308,12 @@ impl BodySpec {
     pub fn filling_a_street(thing: &'static str, across_px: f64, up_px: f64) -> Self {
         let mut spec = Self::blank();
         spec.loops_as = thing;
-        spec.shape = Some(GroundShape::rect(StreetLoop::of(thing).half_extents(false, across_px)));
-        spec.shape_up = Some(GroundShape::rect(StreetLoop::of(thing).half_extents(true, up_px)));
+        spec.shape = Some(GroundShape::rect(
+            StreetLoop::of(thing).half_extents(false, across_px),
+        ));
+        spec.shape_up = Some(GroundShape::rect(
+            StreetLoop::of(thing).half_extents(true, up_px),
+        ));
         spec.solid = true;
         spec.made()
     }
@@ -274,8 +322,12 @@ impl BodySpec {
     /// alley, which is narrower than a sidewalk, so that it reaches from house to house and into neither.
     pub fn as_wide_as(&self, px: f64) -> Self {
         let mut next = self.clone();
-        next.shape = Some(GroundShape::rect(SidewalkFilling::of(self.fills_as).half_extents(false, px)));
-        next.shape_up = Some(GroundShape::rect(SidewalkFilling::of(self.fills_as).half_extents(true, px)));
+        next.shape = Some(GroundShape::rect(
+            SidewalkFilling::of(self.fills_as).half_extents(false, px),
+        ));
+        next.shape_up = Some(GroundShape::rect(
+            SidewalkFilling::of(self.fills_as).half_extents(true, px),
+        ));
         next.made()
     }
 
@@ -339,7 +391,9 @@ impl BodySpec {
     /// stay as they are. Itself where it takes its length from no street, and for a street that gives the
     /// length it has, so a street the row was written for hands back the same value.
     pub fn on_a_street_of(&self, street: &StreetSection) -> Self {
-        let Some(own) = self.shape else { return self.clone() };
+        let Some(own) = self.shape else {
+            return self.clone();
+        };
         if self.span == Span::None {
             return self.clone();
         }
@@ -349,7 +403,10 @@ impl BodySpec {
             Span::WholeStreet => GroundShape::band(half_run),
             _ => {
                 let rounding = own.rounding_radius();
-                GroundShape::segment(base::floats::maxf(0.0, 0.5 * street.road_px() - rounding), rounding)
+                GroundShape::segment(
+                    base::floats::maxf(0.0, 0.5 * street.road_px() - rounding),
+                    rounding,
+                )
             }
         };
         if base::floats::is_equal_approx(shape.reach(), own.reach()) {
@@ -549,7 +606,12 @@ impl BodySpec {
     /// half its length as seen for a vehicle, and all it reaches (`obstructs_within()`) for every other body.
     pub fn half_along_its_street(&self, runs_up: bool) -> f64 {
         if self.stands_on_its_ground() {
-            f64::from(self.shape_on(runs_up).expect("it stands on its ground").rect_half_extents().x)
+            f64::from(
+                self.shape_on(runs_up)
+                    .expect("it stands on its ground")
+                    .rect_half_extents()
+                    .x,
+            )
         } else {
             self.obstructs_within()
         }
@@ -600,7 +662,8 @@ impl BodySpec {
         if !self.stands_on_its_ground() {
             return self.solid_reach();
         }
-        self.half_across_its_street(true).min(self.half_across_its_street(false))
+        self.half_across_its_street(true)
+            .min(self.half_across_its_street(false))
     }
 
     /// **How far its body reaches from its middle across its street, in px**: its whole reach where it is laid
@@ -613,7 +676,12 @@ impl BodySpec {
             return 0.0;
         }
         if self.stands_on_its_ground() {
-            return f64::from(self.shape_on(runs_up).expect("it stands on its ground").rect_half_extents().y);
+            return f64::from(
+                self.shape_on(runs_up)
+                    .expect("it stands on its ground")
+                    .rect_half_extents()
+                    .y,
+            );
         }
         let shape = self.shape.expect("what has a body has a shape");
         if self.lie == Lie::ParkedAlong || self.lie == Lie::AsItFaces {
@@ -631,7 +699,11 @@ impl BodySpec {
             return 0.0;
         }
         let ground = base::VehicleFootprint::of(self.vehicles[0]);
-        if runs_up { ground.half_width(true) } else { ground.half_length(true) }
+        if runs_up {
+            ground.half_width(true)
+        } else {
+            ground.half_length(true)
+        }
     }
 
     /// Whether it is one of a row of vehicles left across a street from house to house (the burnt-out cars),
@@ -745,9 +817,9 @@ impl BodySpec {
         if !self.loops_as.is_empty() {
             return self.obstructs_within();
         }
-        self.laid
-            .iter()
-            .fold(0.0, |furthest, piece| base::floats::maxf(furthest, piece.reach()))
+        self.laid.iter().fold(0.0, |furthest, piece| {
+            base::floats::maxf(furthest, piece.reach())
+        })
     }
 
     fn on_the_ground_of(mut self, drawn_as: &[&'static str]) -> Self {

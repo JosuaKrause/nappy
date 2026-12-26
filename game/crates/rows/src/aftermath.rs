@@ -29,7 +29,11 @@ pub struct Aftermath {
 impl Aftermath {
     /// **No aftermath**: no scar, nothing left where it goes off, nothing called in.
     pub fn none() -> Self {
-        Self { scar: "", on_finish: None, on_sight: "" }
+        Self {
+            scar: "",
+            on_finish: None,
+            on_sight: "",
+        }
     }
 
     /// The same aftermath leaving the scar `id` on the run.

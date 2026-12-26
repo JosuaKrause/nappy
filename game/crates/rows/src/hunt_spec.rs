@@ -85,7 +85,18 @@ impl HuntSpec {
     /// **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop and
     /// not the end of the day.
     pub fn pressing() -> Self {
-        Self { rung: Rung::Presses, lets_out: 1, pursuit: None, catch: LethalSpec::none(), keeps_his_least_gap: false, its_man_warns_by_his_hand_alone: false, take: None, counts_its_men_as: "", names_its_mens_catch: false, comes_for_her_one_in: 1 }
+        Self {
+            rung: Rung::Presses,
+            lets_out: 1,
+            pursuit: None,
+            catch: LethalSpec::none(),
+            keeps_his_least_gap: false,
+            its_man_warns_by_his_hand_alone: false,
+            take: None,
+            counts_its_men_as: "",
+            names_its_mens_catch: false,
+            comes_for_her_one_in: 1,
+        }
     }
 
     /// A vehicle's hunt on the lethal rung: it stops for her and lets `men` out, at least one.
@@ -99,8 +110,22 @@ impl HuntSpec {
 
     /// A man's hunt on the lethal rung: he pursues her as `chase` says, and his catch, `catches`, ends the day.
     pub fn pursuing(chase: &PursuitSpec, catches: &LethalSpec) -> Self {
-        debug_assert!(catches.ends_the_day(), "a man's hunt on the lethal rung ends the day");
-        Self { rung: Rung::Hunts, lets_out: 0, pursuit: Some(chase.clone()), catch: catches.clone(), keeps_his_least_gap: false, its_man_warns_by_his_hand_alone: false, take: None, counts_its_men_as: "", names_its_mens_catch: false, comes_for_her_one_in: 1 }
+        debug_assert!(
+            catches.ends_the_day(),
+            "a man's hunt on the lethal rung ends the day"
+        );
+        Self {
+            rung: Rung::Hunts,
+            lets_out: 0,
+            pursuit: Some(chase.clone()),
+            catch: catches.clone(),
+            keeps_his_least_gap: false,
+            its_man_warns_by_his_hand_alone: false,
+            take: None,
+            counts_its_men_as: "",
+            names_its_mens_catch: false,
+            comes_for_her_one_in: 1,
+        }
     }
 
     /// The same hunt whose men get out no nearer her than their least gap.
@@ -126,7 +151,10 @@ impl HuntSpec {
 
     /// The same hunt whose men are counted under `name` (`EventDef::charges_counted_as()`).
     pub fn counting_its_men_as(&self, name: &'static str) -> Self {
-        debug_assert!(!name.is_empty(), "a hunt that counts its men says under what name");
+        debug_assert!(
+            !name.is_empty(),
+            "a hunt that counts its men says under what name"
+        );
         let mut next = self.clone();
         next.counts_its_men_as = name;
         next

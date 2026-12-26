@@ -96,7 +96,20 @@ pub struct PursuitSpec {
 impl PursuitSpec {
     /// A pursuer at `chase_speed` that notices her first, the shape most rows start from.
     pub fn at(chase_speed: f64) -> Self {
-        Self { speed: chase_speed, start: Start::Notices, warns_for: 0.0, stands: false, walk_speed: 0.0, lunge_reach: 0.0, least_gap: 0.0, take: None, stop_excitement: 0.0, leaves_its_body: false, warns_over_the_street: false, paths_round_buildings: false }
+        Self {
+            speed: chase_speed,
+            start: Start::Notices,
+            warns_for: 0.0,
+            stands: false,
+            walk_speed: 0.0,
+            lunge_reach: 0.0,
+            least_gap: 0.0,
+            take: None,
+            stop_excitement: 0.0,
+            leaves_its_body: false,
+            warns_over_the_street: false,
+            paths_round_buildings: false,
+        }
     }
 
     /// The same pursuer at another speed: the heated copy's, at the ladder's own.
