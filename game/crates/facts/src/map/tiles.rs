@@ -10,22 +10,61 @@ pub struct Tile {}
 
 impl Tile {
     pub fn is_walkable(kind: TileType) -> bool {
-        todo!()
+        kind != TileType::Building
     }
 
+    /// Calm ground: sleepiness grows on it.
     pub fn is_calm(kind: TileType) -> bool {
-        todo!()
+        matches!(
+            kind,
+            TileType::Park
+                | TileType::Playground
+                | TileType::Forest
+                | TileType::QuietSquare
+                | TileType::Courtyard
+        )
     }
 
     /// Alleys apply a constant excitement trickle.
     pub fn is_alley(kind: TileType) -> bool {
-        todo!()
+        kind == TileType::Alley
     }
 
     /// Road surface, which is what traffic events path along.
     pub fn is_road(kind: TileType) -> bool {
-        todo!()
+        matches!(kind, TileType::Road | TileType::Crossing)
     }
+
+    /// Street ground: sidewalk, road or crossing.
+    pub fn is_street(kind: TileType) -> bool {
+        Self::is_road(kind) || kind == TileType::Sidewalk
+    }
+
+    /// The type whose number is `byte`, as a map keeps it for each tile; none for a number no type has. The number of a
+    /// type is `kind as u8`, the old enum's.
+    pub fn from_byte(byte: u8) -> Option<TileType> {
+        Self::EVERY.get(usize::from(byte)).copied()
+    }
+
+    /// Every type, by its number.
+    pub const EVERY: [TileType; 13] = [
+        TileType::Building,
+        TileType::Sidewalk,
+        TileType::Road,
+        TileType::Crossing,
+        TileType::Park,
+        TileType::Square,
+        TileType::Alley,
+        TileType::Playground,
+        TileType::Home,
+        TileType::Forest,
+        TileType::QuietSquare,
+        TileType::Courtyard,
+        TileType::Spoiled,
+    ];
+
+    /// 1 at the number of each type that may be walked, 0 at the others: `WorldMap::walkable_lut()` of a city.
+    pub const WALKABLE: [u8; 13] = [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 }
 
 /// The kinds of tile inside the building of the escape.
@@ -85,7 +124,28 @@ pub struct InteriorTile {}
 
 impl InteriorTile {
     pub fn is_walkable(kind: InteriorTileKind) -> bool {
-        todo!()
+        match kind {
+            InteriorTileKind::HallwayFloorEdgeN
+            | InteriorTileKind::HallwayFloorEdgeS
+            | InteriorTileKind::StairwellFloor
+            | InteriorTileKind::StairDown
+            | InteriorTileKind::StairTopE
+            | InteriorTileKind::StairMiddleE
+            | InteriorTileKind::StairTopW
+            | InteriorTileKind::StairMiddleW
+            | InteriorTileKind::BasementFloor
+            | InteriorTileKind::Door
+            | InteriorTileKind::EmergencyExit => true,
+            InteriorTileKind::None
+            | InteriorTileKind::StairCornerE
+            | InteriorTileKind::StairCornerW
+            | InteriorTileKind::StairBlock
+            | InteriorTileKind::Wall
+            | InteriorTileKind::Window
+            | InteriorTileKind::WallLamp
+            | InteriorTileKind::LiftDoor
+            | InteriorTileKind::EntranceDoor => false,
+        }
     }
 
     /// `+1` if `kind` is a flight surface descending toward east, `-1` toward west, `0` for every other kind. The
@@ -93,6 +153,25 @@ impl InteriorTile {
     /// because it is a level cell seen from the front rather than a diagonal tread and a sideways press on it has
     /// no slope to be redirected along.
     pub fn flight_direction(kind: InteriorTileKind) -> i64 {
-        todo!()
+        match kind {
+            InteriorTileKind::StairTopE | InteriorTileKind::StairMiddleE => 1,
+            InteriorTileKind::StairTopW | InteriorTileKind::StairMiddleW => -1,
+            InteriorTileKind::None
+            | InteriorTileKind::HallwayFloorEdgeN
+            | InteriorTileKind::HallwayFloorEdgeS
+            | InteriorTileKind::StairwellFloor
+            | InteriorTileKind::StairDown
+            | InteriorTileKind::StairCornerE
+            | InteriorTileKind::StairCornerW
+            | InteriorTileKind::StairBlock
+            | InteriorTileKind::BasementFloor
+            | InteriorTileKind::Wall
+            | InteriorTileKind::Window
+            | InteriorTileKind::WallLamp
+            | InteriorTileKind::LiftDoor
+            | InteriorTileKind::EntranceDoor
+            | InteriorTileKind::Door
+            | InteriorTileKind::EmergencyExit => 0,
+        }
     }
 }
