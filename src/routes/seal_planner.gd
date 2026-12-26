@@ -989,8 +989,8 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## **The picture a street is sealed with, kept clear of the walk's end cells where one is.** `candidate`
 ## when some site on `segment` has its bodies, with hers beside them, clear of every cell the walk
 ## carries there (`_covers_the_walk()`), which a street with an end cell at each end denies the pictures
-## that reach 3.4 tiles from their middle (the fallen tree, the car crash, the works
-## fence, the collapsed frontage); otherwise the first of the day's other pictures that does have one, a
+## that reach 3.4 tiles from their middle (the fallen tree, the car crash, the
+## collapsed frontage) and the burst water main; otherwise the first of the day's other pictures that does have one, a
 ## picture of the same strength before any other and the narrowest first. What she meets is the
 ## narrowest picture the day offers: a line of burnt-out cars in place of a wider hard seal, and where no
 ## hard picture is narrower (a soft seal's pair reaches less far) a pair of delivery vans, which leaves

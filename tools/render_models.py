@@ -657,6 +657,7 @@ CLOSED_STREET = (
     *(f"roadworks_{way}" for way in ("across", "up")),
 )
 CRANE_AND_FENCE = "curly-walrus-the-crash-the-fence-and-the-crane-2026-12-24"
+WORKS_FENCE = ("up", "across", "icon")
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -1212,6 +1213,23 @@ FAMILIES: tuple[Family, ...] = (
             Take("crane-in-colors/crane_load_shadow_*.png", "crane-load", (("^crane_load_", ""),)),
         ),
         ("street-fillings/crane_*.png", "crane-load/*.png"),
+    ),
+    Family(
+        "works-fence",
+        "the fence round street works on a pedestrian street, and the panel that stands for it in a thought",
+        (
+            Blender(
+                _record(CRANE_AND_FENCE, "render.py"),
+                (*_out("works-fence"), "--samples", "16", "--only", *(f"works_fence_{of}" for of in WORKS_FENCE)),
+                card=True,
+            ),
+        ),
+        # The panel's own shadow, `works_fence_icon_shadow`, stands nowhere.
+        tuple(
+            Take(f"works-fence/works_fence_{of}.png", "works-fence", (("^works_fence_", ""),))
+            for of in ("[ua]*", "icon")
+        ),
+        ("works-fence/*.png",),
     ),
     Family(
         "sidewalk-people",
