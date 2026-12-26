@@ -406,3 +406,203 @@ fn open_ground_stops_nobody_and_has_no_street_and_no_wall() {
     assert_eq!(open.road_px_at(anywhere), 0.0);
     assert_eq!(open.world_size(), Vec2::ZERO);
 }
+
+/// A map that answers nothing but what it must: what the old base class answers holds for the rest.
+struct Bare(OpenGround);
+
+impl WorldMap for Bare {
+    fn blocked(&self) -> &BlockedLayer {
+        self.0.blocked()
+    }
+    fn fixtures(&self) -> &CityFixtures {
+        self.0.fixtures()
+    }
+    fn grid(&self) -> &TileGrid {
+        self.0.grid()
+    }
+    fn ground_rule(&self) -> &GroundRule {
+        self.0.ground_rule()
+    }
+    fn size_in_tiles(&self) -> Cell {
+        Cell::new(3, 2)
+    }
+    fn is_walkable(&self, _: Cell) -> bool {
+        true
+    }
+    fn walk_tiles(&self) -> &[u8] {
+        &[]
+    }
+    fn walkable_lut(&self) -> &[u8] {
+        &[]
+    }
+    fn ground_lets(&self, _: Cell, _: i64) -> bool {
+        false
+    }
+    fn is_open_to_sight(&self, _: i64, _: i64) -> bool {
+        false
+    }
+}
+
+#[test]
+fn a_map_that_says_nothing_of_streets_has_none() {
+    let map = Bare(OpenGround::new(GroundRule::shipped()));
+    let tile = Cell::new(1, 1);
+    let nowhere = Cell::new(-1, -1);
+    let nothing = CellRect::default();
+    assert!(!map.is_street(tile) && !map.is_carriageway(tile) && !map.is_crossing(tile));
+    assert_eq!(map.sidewalk_inward(tile), Cell::ZERO);
+    assert_eq!(map.corridor_offsets(tile), nowhere);
+    assert_eq!(map.junction_box_at(tile), nowhere);
+    assert_eq!(
+        map.street_kind_at(true, tile),
+        StreetKind::Main,
+        "nothing gives way"
+    );
+    assert_eq!(map.street_kind_at(false, tile), StreetKind::Main);
+    assert_eq!(map.alley_at(tile), nothing);
+    assert_eq!(map.lot_at(tile), nothing);
+    assert!(map.lattice().is_none());
+    assert_eq!(map.road_px_at(tile), 0.0);
+    assert_eq!(map.slope_dir_at(Vec2::new(40.0, 40.0)), 0);
+    assert_eq!(map.day_record_version(), 0);
+    assert_eq!(map.goes_along_a_wall_from(), deg_to_rad(15.0));
+    assert!(map.ground_stops(tile, Mover::GROUND, Vec2::ZERO, Vec2::ONE));
+}
+
+/// With no ground of its own a map has no wall and no line to stop, whatever it says of single tiles.
+#[test]
+fn a_map_without_ground_has_no_wall_and_no_line_that_stops() {
+    let map = Bare(OpenGround::new(GroundRule::shipped()));
+    let (from, to) = (Vec2::ZERO, Vec2::new(300.0, 0.0));
+    assert!(!map.has_ground());
+    assert!(!map.wall_between(from, to, 24.0, 16.0));
+    assert!(map.step_is_clear(from, to, Mover::lattice()));
+}
+
+#[test]
+fn open_ground_lets_everybody_stand_everywhere_and_sweeps_nothing() {
+    let open = OpenGround::new(GroundRule::shipped());
+    let anywhere = Cell::new(-40, 900);
+    assert!(open.is_walkable(anywhere));
+    assert!(open.ground_lets(anywhere, Mover::GROUND | Mover::STREETS | Mover::POSTS));
+    assert!(open.is_open_to_sight(-40, 900));
+    assert!(open.walk_tiles().is_empty());
+    assert_eq!(open.walkable_lut(), [1]);
+    assert_eq!(open.size_in_tiles(), Cell::ZERO);
+    assert!(!open.in_bounds(Cell::ZERO));
+}
+
+#[test]
+fn a_map_ends_one_tile_past_its_last() {
+    let ground = CityDraft::drawn(&even_tiles(), &["....."; 3]).expect("it is well drawn");
+    let now = ground.so_far();
+    assert!(now.in_bounds(Cell::new(4, 2)));
+    for (x, y) in [(5, 0), (0, 3), (-1, 0), (0, -1)] {
+        assert!(!now.in_bounds(Cell::new(x, y)), "{x}, {y}");
+    }
+    // Five tiles across and three down.
+    let swept = now.ground_for(Mover::on_foot(0.0));
+    assert_eq!(swept.len(), 15);
+}
+
+/// A sweep's field is laid by rows, as wide as the map.
+#[test]
+fn a_body_shuts_its_own_cell_of_a_sweep_on_a_map_wider_than_deep() {
+    let ground = CityDraft::drawn(&even_tiles(), &["....."; 3]).expect("it is well drawn");
+    let map = ground.laid();
+    let mut today = Today::new(map);
+    today.obstruct_tiles(BodyOwner::Garbage(1), &[Cell::new(4, 1)], false);
+    let now = CityNow { map, today: &today };
+    let swept = now.ground_for(Mover::on_foot(0.0));
+    let shut: Vec<usize> = (0..swept.len())
+        .filter(|at| swept[*at] == BLOCKED)
+        .collect();
+    assert_eq!(shut, [5 + 4]);
+}
+
+/// Through the point where four tiles meet, both tiles beside it are asked: of the ground, and of the day, except where
+/// one of them is the tile the line ends on.
+#[test]
+fn a_line_through_a_corner_asks_the_tile_on_either_side_of_it() {
+    let ground = yard(&even_tiles(), &[]);
+    let map = ground.laid();
+    for beside in [Cell::new(3, 2), Cell::new(2, 3)] {
+        let mut today = Today::new(map);
+        today.obstruct_tiles(BodyOwner::Garbage(1), &[beside], false);
+        let now = CityNow { map, today: &today };
+        let (from, to) = (Vec2::new(80.0, 80.0), Vec2::new(112.0, 112.0));
+        let on_foot = Mover::on_foot(0.0);
+        let none = CellSet::new();
+        assert!(
+            !now.clear_line(from, to, Some(on_foot), &none),
+            "{beside:?}"
+        );
+        // The line that ends on the body itself reaches it.
+        let end = now.tile_to_world(beside);
+        assert!(now.clear_line(from, end, Some(on_foot), &none));
+    }
+}
+
+/// A line that starts inside a body is not held by it, whether or not the body is its owner's.
+#[test]
+fn a_line_to_somebody_leaves_out_his_own_tiles_wherever_they_lie() {
+    let ground = yard(&even_tiles(), &[]);
+    let map = ground.laid();
+    let mut today = Today::new(map);
+    let own = Cell::new(2, 5);
+    let other = Cell::new(3, 5);
+    today.obstruct_tiles(BodyOwner::Garbage(1), &[own, other], false);
+    let now = CityNow { map, today: &today };
+    let his: CellSet = [own].into_iter().collect();
+    let on_foot = Some(Mover::on_foot(0.0));
+    let sees = now.clear_line(along(&now, 2), along(&now, 6), on_foot, &his);
+    assert!(!sees, "the body next to his own is somebody else's");
+}
+
+/// How near a line may pass a corner that the wall meets only across.
+#[test]
+fn a_line_that_only_touches_the_disc_round_a_corner_reaches_the_middle() {
+    let from = Vec2::new(0.0, 10.0);
+    let touching = inside_disc(from, Vec2::new(20.0, 0.0), Vec2::new(10.0, 0.0), 10.0);
+    assert_eq!(
+        touching,
+        Vec2::new(1.0, 0.0),
+        "no stretch of the line is inside"
+    );
+    let through = inside_disc(from, Vec2::new(20.0, 0.0), Vec2::new(10.0, 10.0), 5.0);
+    assert_eq!(through, Vec2::new(0.25, 0.75));
+}
+
+/// A line along one axis lies in the stretch of the other where it starts in it, its edges included.
+#[test]
+fn a_line_along_an_edge_is_in_the_stretch() {
+    let whole = Vec2::new(0.0, 1.0);
+    for (start, inside) in [
+        (2.0, true),
+        (4.0, true),
+        (6.0, true),
+        (1.9, false),
+        (6.1, false),
+    ] {
+        let span = clip_to(start, 0.0, 2.0, 6.0, whole);
+        assert_eq!(span.x <= span.y, inside, "{start}");
+    }
+}
+
+/// A line that passes within a hair of a corner is taken as through it: the tiles on both sides of it are asked, the one
+/// the line ends on excepted.
+#[test]
+fn a_line_within_a_hair_of_a_corner_asks_both_tiles_beside_it() {
+    let ground = yard(&even_tiles(), &[]);
+    let map = ground.laid();
+    let (from, to) = (Vec2::new(80.0, 80.0), Vec2::new(96.00001, 95.99999));
+    let (ends_in, other) = (Cell::new(3, 2), Cell::new(2, 3));
+    assert_eq!(map.grid().tile_at(to), ends_in);
+    for (body, clear) in [(ends_in, true), (other, false)] {
+        let mut today = Today::new(map);
+        today.obstruct_tiles(BodyOwner::Garbage(1), &[body], false);
+        let now = CityNow { map, today: &today };
+        let sees = now.clear_line(from, to, Some(Mover::on_foot(0.0)), &CellSet::new());
+        assert_eq!(sees, clear, "{body:?}");
+    }
+}
