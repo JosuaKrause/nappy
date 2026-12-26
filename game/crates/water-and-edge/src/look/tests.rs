@@ -387,3 +387,19 @@ fn a_picture_the_table_has_not_is_left_out_and_named() {
     assert_eq!(count(list.drawn(), "quay_rail", &table), 0);
     assert!(EdgeLook::new(&pictures()).missing().next().is_none());
 }
+
+/// A lantern stands up over its foot, so it is drawn while the view shows only what is over it.
+#[test]
+fn a_lantern_is_drawn_while_the_view_shows_only_its_head() {
+    let foot = edge().lanterns()[0];
+    let above = Rect::new(foot.x() - 10.0, foot.y() - 80.0, 20.0, 30.0);
+    let (list, pictures) = drawn(0.5, true, above);
+    for name in ["quay_lantern", "quay_lantern_glass"] {
+        assert!(
+            list.iter()
+                .any(|one| name_of(one, &pictures) == name
+                    && on(one).position.x() == foot.x() - 16.0),
+            "{name}"
+        );
+    }
+}
