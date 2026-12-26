@@ -13,17 +13,25 @@
 //! **The map is one box that is only read** (`CityMap`); what a day changes on it is `Today`; the two together, borrowed
 //! for one call, are `CityNow`, which answers everything the old `CityMap` answered.
 //!
-//! **Where what is written**, for the three who fill the bodies:
-//!
 //! | Folder | Holds |
 //! |---|---|
 //! | `map`, `moves` | the city, its ground today, its parks and fixtures; who means to step where |
 //! | `ways` | what can be reached, closures, the regions' walls and doors, the day's routes |
 //! | `plan`, `run`, `record` | an event's plan, where a body stands, the run's state, and the form of each result in a file |
 //!
-//! While the bodies are being written the crate allows what an empty body leaves unused; that line goes with the last
-//! `todo!()`.
-#![allow(dead_code, unused_variables, clippy::ptr_arg)]
+//! **A dawn uses it in this order**, each step reading only what stands above it (`tests/old_game/a_whole_dawn.rs` goes
+//! through it):
+//!
+//! 1. `RunState` begins the day: its number, the calm areas she used, the park that is fenced (`DawnWishes`), and how far
+//!    each block has come (`CityState`).
+//! 2. `Today::repaint()` paints the day's ground on the `CityMap` and shuts the calm that is used up. What follows from
+//!    the painted ground is made of it: `ChalkMarks::of()`, `CalmEdge`.
+//! 3. `ReachabilityGrid::build()` contracts that ground, and the routes grown on it are read through `RouteTree` and its
+//!    `Corridor` (a lesson day's walk through `TutorialRoute`).
+//! 4. The regions' walls and doors go into a `RegionPlan` and the closed streets into `Today` (`close_streets()`,
+//!    `hold_segment()`), both kept off the routes. `DayStreets` is the walk, the walls and the closures together.
+//! 5. `CalmAreas` and `DayEvents` take the day's `EventPlan`s, each put down where the ground of the steps before lets it
+//!    (`is_legal_ground()`, `target_ground()`). `PlanToday` is what the walk then changes of each.
 // A place on a street is told by what the old code tells it by.
 #![allow(clippy::too_many_arguments)]
 

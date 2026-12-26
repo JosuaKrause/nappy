@@ -325,6 +325,14 @@ class SourceTests(unittest.TestCase):
         """
         self.assertEqual(tool.check_source(text), [])
 
+    def test_what_is_lent_for_a_call_may_be_open_and_what_owns_one_thing_beside_may_not(self) -> None:
+        lent = "pub struct Around<'a> { pub her: &'a Her, pub told: &'a mut Vec<Told>, pub on: Ground<'a> }"
+        self.assertEqual(tool.check_source(lent), [])
+        self.assertEqual(len(tool.check_source(lent.replace("pub on: Ground<'a>", "pub steps: u32"))), 1)
+        # A list of words that live for ever is owned all the same.
+        owned = "pub struct Table { pub names: Vec<&'static str> }"
+        self.assertEqual(len(tool.check_source(owned)), 1)
+
     def test_a_file_of_rust_is_reached_by_a_plain_mod(self) -> None:
         for text in (
             '\n#[path = "../../cars/src/lib.rs"] mod cars;',
