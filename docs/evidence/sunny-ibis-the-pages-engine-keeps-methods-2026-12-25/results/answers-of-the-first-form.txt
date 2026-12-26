@@ -1,0 +1,8 @@
+[cases] right no such method, too few arguments, a wrong one: [<null>, 0, 0, "child of parent", <null>, 0, 0, "child of parent"]
+[cases] WRONG a script with a script on it: ["the script on it", "the script on it", "the script on it", "the script on it"], not ["the script on it", "its own static", "the script on it", "its own static"]
+[cases] WRONG a script put on a script: ["the script on it", "the script on it", "the script on it", "the script on it"], not ["the script on it", "its own static", "the script on it", "its own static"]
+[cases] WRONG a script put on a native class: ["the script on it", "the script on it", "the script on it", "the script on it"], not ["the script on it", <null>, "the script on it", <null>]
+[cases] WRONG a script put on an object of the page: ["the script on it", "the script on it", "the script on it", "the script on it"], not ["the script on it", 7, "the script on it", 7]
+[cases] WRONG a script that no longer compiles answers nothing until it does: [43, "second", "second", "mended", "mended"], not [43, <null>, <null>, "mended", "mended"]
+[cases] WRONG free() frees it all the same: true, not false
+[cases] 30 asked, 6 wrong
