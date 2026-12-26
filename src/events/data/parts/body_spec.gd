@@ -212,6 +212,9 @@ var _span := Span.NONE
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
 ## made, since `EventLook._draw_body_shadow()` asks on every draw of every visible event.
 var _laid: Array[BodyPiece] = []
+## What `solid_reach()` answers, worked out once when the value is made, as `_laid` is: every event's box is asked on
+## every tick.
+var _solid_reach := 0.0
 
 # ------------------------------------------------------------ making one ---
 
@@ -480,6 +483,18 @@ func stands_on_its_ground() -> bool:
 func fills_as() -> StringName:
 	return _fills_as
 
+## Whether it fills its sidewalk and keeps to its house (`SidewalkFilling.keeps_to_its_house()`).
+func keeps_to_its_house() -> bool:
+	return _fills_as != &"" and SidewalkFilling.of(_fills_as).keeps_to_its_house()
+
+## **How far from its middle a corner has to be, toward each end of its street, for a thing that keeps to its house**
+## (`keeps_to_its_house()`): as far as it reaches on its ground or in what is drawn of it
+## (`SidewalkFilling.reach_along_its_street()`); nothing either way for every other body.
+func reach_from_a_corner(runs_up: bool) -> Vector2:
+	if not keeps_to_its_house():
+		return Vector2.ZERO
+	return SidewalkFilling.of(_fills_as).reach_along_its_street(runs_up)
+
 ## What it stands as where it shuts its street from house to house, by its name in `StreetLoop`; empty for every other body.
 func loops_as() -> StringName:
 	return _loops_as
@@ -522,14 +537,7 @@ func obstructs_within() -> float:
 ## where her centre comes to rest (`EventDef.validate()`'s lethal-radius check) asks this; anything
 ## clearing or spacing ground asks `obstructs_within()`.
 func solid_reach() -> float:
-	if _shape == null or obstructs_within() <= 0.0:
-		return 0.0
-	if _loops_as != &"":
-		return obstructs_within()
-	var furthest := 0.0
-	for piece in _laid:
-		furthest = maxf(furthest, piece.reach())
-	return furthest
+	return _solid_reach
 
 ## **How near its middle her own middle can come, less her body**: `solid_reach()` for every body but a parked vehicle's,
 ## which she can stand beside at half its width, on the street where that is least.
@@ -646,7 +654,20 @@ func _made() -> BodySpec:
 		_laid = [BodyPiece.whole(_shape)] as Array[BodyPiece]
 	else:
 		_laid = []
+	_solid_reach = _furthest_reach()
 	return self
+
+## What `solid_reach()` keeps: the furthest of its laid pieces, all it closes for what shuts its street from house to
+## house, and 0 for a body that stops nothing.
+func _furthest_reach() -> float:
+	if _shape == null or obstructs_within() <= 0.0:
+		return 0.0
+	if _loops_as != &"":
+		return obstructs_within()
+	var furthest := 0.0
+	for piece in _laid:
+		furthest = maxf(furthest, piece.reach())
+	return furthest
 
 func _copy() -> BodySpec:
 	var spec := BodySpec.new()
