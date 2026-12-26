@@ -27,9 +27,13 @@ again. The order on the command line is the order they go in, so the one that ma
 approval and dismisses it on a push guards `main` alone, and a part that goes into `main` can land by itself,
 go into any rollup and be left out of one, with nothing taken back.
 
-**A branch built on a landed rollup, or on one of its parts, goes in like any other**: the tool takes the
-common base from what the branch really holds (`--help`, "read as if"). `bring-main <branch>` merges `main`
-into such a branch the same way (**merging-main**).
+**A branch built on a landed rollup, on one of its parts or on a pull request that landed alone goes in like
+any other**: the tool takes the common base from what the branch really holds (`--help`, "read as if").
+`bring-main <branch>` merges `main` into such a branch the same way (**merging-main**).
+
+**The tool stops where a change would be lost**: a file that only one part changed, or only `main`, and that
+is not as there in the result. That is no conflict to resolve but a fault of the merge, so nothing is made
+until it is understood. A file two sides changed is listed by `check`, `main` counted as a side.
 
 **A fix that belongs to no part** (two right alone and wrong together, a folder a CI job needs) is
 committed in a checkout of the rollup's head (`tools/agent-setup.sh --detach`) and put in with
@@ -52,6 +56,13 @@ rollup and its parts while they run, and once `test` is green merges at once, sq
 approved head. Otherwise it stops and says why. It leaves nothing on at GitHub, so after a `land` that was
 ended it is simply run again. **One gap is left**, the second or so between the last look and the merge: a
 part taken back in it still goes in, and `finish` names one that was closed then.
+
+**What a rollup is built on must not land after it was made.** GitHub makes the last merge itself, from the
+plain history, and would then drop an undone line with no conflict. `check` and `land` compare GitHub's merge
+into `main` as it is now with the right one, `land` again each time `main` moves, and refuse where they
+differ: the rollup is made anew with `--instead-of`. So of two open rollups with parts built on each other,
+the second is made once the first has landed. `finish` compares the commit `main` got, and a `WRONG` there
+is mended on `main` at once.
 
 ## A red run
 
@@ -96,4 +107,5 @@ file (`Filed from #N`), and retires the branches with `tools/prune-merged.sh --i
 it always refuses: a brief nobody released, unpushed or dirty work. **An open pull request that a part
 holds** (its head is in that part's history) is closed and retired the same way where a description names it
 by number, so a part that carries others says which. A part that fails the proof stays open and is named.
+**A `finish` that failed is run again** once its reason is gone; it hands over every branch once more.
 GitHub shows a part as closed, not as merged, so `tools/inbox.py reopen` is never run for one.

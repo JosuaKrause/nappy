@@ -335,9 +335,9 @@ its review asks one thing: is it the sum of their approved heads and nothing els
    parts may change the check itself. It makes the same merges again and compares the trees, asks GitHub
    whether each part is still open for `main` and approved at the head that went in, holds the description to
    the parts' own, and runs CI's checks of a pull request on each part alone.
-2. Reads the files it lists as changed by more than one part, as they are merged: git joins two changes
-   that make each other wrong without a word. Reviews each commit of the rollup's own that it lists, which
-   no part's review covers.
+2. Reads the files it lists as changed by more than one side, `main` among them, as they are merged: git
+   joins two changes that make each other wrong without a word. Reviews each commit of the rollup's own that
+   it lists, which no part's review covers.
 3. Approves with what the check printed in the review, or asks for changes. The review is posted with
    `commit_id` set to the head the check printed, once that is seen to be the pull request's head still: a
    review without one goes to the newest head, which nobody may have compared.
