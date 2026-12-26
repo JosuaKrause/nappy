@@ -10,5 +10,10 @@ publish.workspace = true
 indexmap.workspace = true
 libm.workspace = true
 
+[features]
+# The angles from this Linux's own library in place of libm: for the runs that prove the new game against the old, and
+# never for the page. What it switches is src/angles.rs.
+old-game-angles = []
+
 [lints]
 workspace = true
