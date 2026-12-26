@@ -1122,16 +1122,6 @@ impl CityMap {
             .get_or_init(|| ChalkMarks::new(self))
     }
 
-    /// The bytes of the tiles as laid, by row: what a day's ground (`Today`) begins from.
-    pub(crate) fn laid_tiles(&self) -> &[u8] {
-        &self.tiles
-    }
-
-    /// The streets a calm zone or a large building took out of the lattice, in the order they were taken.
-    pub(crate) fn absent_streets(&self) -> &StreetSet {
-        &self.absent_streets
-    }
-
     pub fn rect_tiles(&self, rect: CellRect) -> Vec<Cell> {
         rect.cells().collect()
     }

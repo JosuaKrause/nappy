@@ -4,7 +4,6 @@
 //! here a closure is one type that says what it shuts.
 
 use crate::below::*;
-use crate::map::today::tile_as_shown;
 use base::floats;
 use rows::street_filling::crane as crane_picture;
 
@@ -192,9 +191,9 @@ impl RoadClosure {
         if !CellRect::at(Cell::ZERO, map.size_in_tiles()).encloses(ground) {
             return false;
         }
-        map.rect_tiles(ground).into_iter().all(|tile| {
-            tile_as_shown(map, tile) == TileType::Building && map.lot_at(tile).has_area()
-        })
+        map.rect_tiles(ground)
+            .into_iter()
+            .all(|tile| map.laid_tile(tile) == TileType::Building && map.lot_at(tile).has_area())
     }
 
     /// The kinds that can close a street on a given day. `Array[int]` rather than `Array`Kind`` because an enum is

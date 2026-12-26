@@ -3,7 +3,6 @@
 //! Replaces `src/routes/calm_edge.gd`.
 
 use crate::below::*;
-use crate::map::today::tile_as_shown;
 use base::sort;
 
 /// The edge of one calm area: the ground outside it that touches it, its ways in and where a route to it ends.
@@ -58,7 +57,7 @@ impl CalmEdge {
     fn find_the_ground(&mut self, map: &CityMap) {
         let mut seen = CellSet::new();
         for tile in self.rim() {
-            if !Tile::is_walkable(tile_as_shown(map, tile)) {
+            if !Tile::is_walkable(map.laid_tile(tile)) {
                 continue;
             }
             for offset in NEIGHBOR_OFFSETS {
@@ -167,10 +166,7 @@ impl CalmEdge {
         }
         // The walk round starts where one way in ends, so none is cut in two; a way in with no end is the whole
         // edge, and any start will do.
-        let first = goes_on
-            .iter()
-            .position(|goes| !goes)
-            .map_or(0, |at| at + 1);
+        let first = goes_on.iter().position(|goes| !goes).map_or(0, |at| at + 1);
         let mut together = Vec::new();
         for k in 0..count {
             let i = (first + k) % count;
@@ -343,12 +339,7 @@ impl CalmEdge {
     fn is_on_the_side(&self, around: CellRect, out: Cell) -> bool {
         let mut line = self.side(out);
         line.position += out;
-        around.intersects(line.grow_individual(
-            out.y.abs(),
-            out.x.abs(),
-            out.y.abs(),
-            out.x.abs(),
-        ))
+        around.intersects(line.grow_individual(out.y.abs(), out.x.abs(), out.y.abs(), out.x.abs()))
     }
 
     /// The one of `in_front`, never empty, with the shortest walk to it from `around` along the side `out` faces,

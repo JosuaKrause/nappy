@@ -88,12 +88,6 @@ fn in_bounds(size: Cell, tile: Cell) -> bool {
     tile.x >= 0 && tile.y >= 0 && tile.x < size.x && tile.y < size.y
 }
 
-/// What `tile` of `map` is as laid, an authored scene's edges included: the old `CityMap.tile_at()` for a map no day
-/// has painted, which the questions that do not change with a day ask.
-pub(crate) fn tile_as_shown(map: &CityMap, tile: Cell) -> TileType {
-    SceneEdges::of(map).tile_at(map.laid_tiles(), map.size_in_tiles(), tile)
-}
-
 /// Who stands a body on the ground.
 ///
 /// A plan and its live event are two owners on purpose: the plan's body is recorded at dawn and stays while its event
@@ -166,7 +160,8 @@ pub struct Today {
 /// The writers. `repaint()` begins a day; the closures, the seals and the regions write after it, and while she walks
 /// only bodies are stood and released.
 impl Today {
-    /// The ground of `map` as it is laid, with nothing shut: day 0.
+    /// The ground of `map` as it is laid, with nothing shut: day 0. It names no calm block until a repaint or
+    /// `recompute_calm()` reads the blocks' arcs.
     pub fn new(map: &CityMap) -> Self {
         let mut today = Self {
             day: 0,
@@ -189,7 +184,6 @@ impl Today {
         };
         let posts: Vec<Cell> = map.post_tiles().iter().copied().collect();
         today.blocked.lay_posts(&posts);
-        today.recompute_calm(map, &CityState::new());
         today
     }
 
@@ -278,7 +272,7 @@ impl Today {
                     barrier.insert(*tile);
                 }
             }
-            let grid = ReachabilityGrid::build(map, None);
+            let grid = ReachabilityGrid::build(CityNow { map, today: self }, None);
             let doorstep = map.grid().tile_at(map.doorstep_world_position());
             let reached = grid.flood(&[doorstep], &barrier);
             for closure in &streets {
@@ -317,7 +311,10 @@ impl Today {
             // painting it would punch a building-shaped hole in the park next door. Clear all, then paint all.
             for y in 0..tuning::CITY_BLOCKS.y {
                 for x in 0..tuning::CITY_BLOCKS.x {
-                    self.fill_rect(map.lattice().block_rect(Cell::new(x, y)), TileType::Building);
+                    self.fill_rect(
+                        map.lattice().block_rect(Cell::new(x, y)),
+                        TileType::Building,
+                    );
                 }
             }
             let plans = map.plans_by_block();
@@ -397,16 +394,6 @@ impl Today {
 }
 
 impl Today {
-    /// Writes the laid ground of one tile, and nothing off the map: what a city being made follows its writes with
-    /// (`CityDraft`), so that its ground today answers what is laid.
-    pub(crate) fn lay_tile(&mut self, tile: Cell, kind: TileType) {
-        if in_bounds(self.size, tile) {
-            let index = index_of(self.size, tile);
-            self.tiles[index] = kind as u8;
-            self.forget_the_tile_lists();
-        }
-    }
-
     fn forget_the_tile_lists(&mut self) {
         self.tiles_by_type = Default::default();
     }
@@ -732,7 +719,7 @@ impl CityNow<'_> {
     /// top of them. Every `StreetNetwork` call that takes a `closed` set wants this rather than the day's closures
     /// alone.
     pub fn blocked_segments(&self, closed_today: &StreetSet) -> StreetSet {
-        let mut blocked = self.map.absent_streets().clone();
+        let mut blocked = self.map.facts().absent_streets.clone();
         for key in closed_today.iter() {
             blocked.insert(*key);
         }
@@ -844,7 +831,9 @@ impl CityNow<'_> {
     fn access_segments(&self, rect: CellRect, edge: Option<&CalmEdge>) -> Vec<Segment> {
         let mut found: OrderedMap<StreetId, Segment> = OrderedMap::new();
         let mut visited: CellSet = self.map.rect_tiles(rect).into_iter().collect();
-        let mut queue: Vec<Cell> = edge.map(|edge| edge.frontage().to_vec()).unwrap_or_default();
+        let mut queue: Vec<Cell> = edge
+            .map(|edge| edge.frontage().to_vec())
+            .unwrap_or_default();
         for tile in &queue {
             visited.insert(*tile);
         }
@@ -953,7 +942,10 @@ impl CityNow<'_> {
             shut.push(block);
             off.push(block);
             blocked = trial;
-            trace.note("plan", format!("the calm area she used at {said} is shut today"));
+            trace.note(
+                "plan",
+                format!("the calm area she used at {said} is shut today"),
+            );
         }
         shut
     }
@@ -978,9 +970,7 @@ impl CityNow<'_> {
                 self.map
                     .rect_tiles(self.map.calm_area_rect(block))
                     .into_iter()
-                    .any(|tile| {
-                        Tile::is_calm(self.tile_at(tile)) && self.map.reaches(field, tile)
-                    })
+                    .any(|tile| Tile::is_calm(self.tile_at(tile)) && self.map.reaches(field, tile))
             })
             .count() as i64
     }

@@ -32,7 +32,7 @@ fn a_new_day_has_no_wall_and_no_door() {
 
 #[test]
 fn what_is_added_is_kept_in_the_order_it_was_added() {
-    let lattice = StreetLattice::new(&CitySizes::default(), None);
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let first = Segment::new(&lattice, Cell::new(1, 1), true);
     let second = Segment::new(&lattice, Cell::new(2, 1), false);
     let mut plan = RegionPlan::new();
