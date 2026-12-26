@@ -127,6 +127,8 @@ FILES: dict[str, str] = {
     "src/city/kit_fire.gd": "data",
     # which picture each part of a front is and where it stands on the wall: names and sizes alone
     "src/city/city_kit.gd": "data",
+    "src/city/wall_fall.gd": "data",
+    "src/city/fall_places.gd": "model",
     "src/city/window_deal.gd": "model",
     # what moves in a house's room and when: the deal's own objects, with no scene
     "src/city/room_mover.gd": "model",

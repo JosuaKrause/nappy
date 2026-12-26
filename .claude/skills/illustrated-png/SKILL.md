@@ -90,6 +90,9 @@ pairs and is a custom local build, never the release. Approved direct-PNG member
 modes because they have no SVG counterpart. There is no runtime flag for either — a build is
 whichever bake wrote its pages. Both use the same drawing and animation code.
 
+The fallen house fronts, `art/illustrated/house-falls/`, are one of them too, each cut into its bricks and the rest so that one pair serves
+every color of brick.
+
 ## Asset contract
 
 - SVG transfers use `art/illustrated/svg-transfer/<family>/<name>.png`, corresponding to

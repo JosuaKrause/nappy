@@ -82,7 +82,6 @@ const FALLEN_TREE := "events/fallen_tree"
 ## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
-const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
 ## Directional sibling for the whole-street scene, the fallen tree. It is authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
@@ -733,7 +732,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.FIREFIGHT: return GUNMAN
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CarCrash.on(true).picture()
-		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
@@ -878,7 +876,7 @@ const VEHICLE_PAGES: Array[StringName] = [
 	BarrierKit.PAGE, CarCrash.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still", &"street_kit",
+	&"burst_water_main_paved_up", &"burst_water_main_still", StreetLoop.FALLS_PAGE, &"street_kit",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1010,10 +1008,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CAR_ACCIDENT:
 			for runs_up: bool in [false, true]:
 				_collect(sources, CarCrash.on(runs_up).pictures())
-		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
-			_collect(sources, StreetLoop.drawn_as(look).pictures())
-		EventDef.Look.COLLAPSED_FRONTAGE:
-			_collect(sources, [COLLAPSED_FRONTAGE])
+		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE, EventDef.Look.COLLAPSED_FRONTAGE:
+			_collect(sources, StreetLoop.pictures_of(look))
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.IMPACT_CRATER:

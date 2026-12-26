@@ -15,8 +15,8 @@
       {"name":"roadblock","row":"roadblock","at":[3472,2640]}
     ],
     "posters": [
-      {"at":[3376,2514],"kind":"uniform"},
-      {"at":[3600,2514],"kind":"uniform"},
+      {"at":[3408,2514],"kind":"uniform"},
+      {"at":[3568,2514],"kind":"uniform"},
       {"at":[4016,3138],"kind":"leader"}
     ],
     "actors": [
