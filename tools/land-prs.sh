@@ -40,8 +40,9 @@
 # Why every failing check, not just gh pr checks --required: main's ruleset requires a check
 # named exactly "test" (see .github/workflows/ci.yml), which is the last job of a run that was asked
 # for and does not exist before. Any check going red fails "test" too, so looking at every check
-# catches the failure as soon as it happens instead of waiting for "test" to summarise it. A run that
-# was canceled reads as red here: ask for a new one with tools/request-ci.sh --again, then land.
+# catches the failure as soon as it happens instead of waiting for "test" to summarise it. Only the
+# newest run of a workflow counts (tools/lib_pr_tests.sh); one that was canceled and not replaced reads
+# as red: ask for a new one with tools/request-ci.sh --again, then land.
 #
 # This script enables auto-merge, asks for tests and merges pull requests. It never pushes a commit of its own, so
 # there is no push path here to give one.
@@ -204,13 +205,14 @@ read_pr() {
     printf '%s\n' "$out"
 }
 
-# Failing or cancelled checks, one "name  link" line per check -- empty when none are red. See
+# Failing or cancelled checks of each workflow's newest run, one "name  link" line per check -- empty
+# when none are red. See
 # the header comment for why this is every check rather than gh pr checks --required.
 red_checks() {
     local n="$1" checks_json
-    checks_json="$(agent_run gh pr checks "$n" --json name,state,bucket,link 2>/dev/null)"
+    checks_json="$(agent_run gh pr checks "$n" --json name,bucket,link,workflow 2>/dev/null)"
     [[ -z "$checks_json" || "$checks_json" == "null" ]] && return 0
-    jq -r '.[] | select(.bucket == "fail" or .bucket == "cancel") | "\(.name)  \(.link)"' <<<"$checks_json"
+    pr_red_checks "$checks_json"
 }
 
 # ================================================================== --dry-run: report only ===

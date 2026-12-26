@@ -200,10 +200,12 @@ estimate_finish_epoch() {
 
 iso() { jq -rn --argjson e "$1" '$e | todate'; }
 
-# Failing or cancelled checks of PR $1, one name per line.
+# Failing or cancelled checks of PR $1, of each workflow's newest run, one name per line.
 red_checks() {
-    gh pr checks "$1" --json name,bucket 2>/dev/null \
-        | jq -r '.[]? | select(.bucket == "fail" or .bucket == "cancel") | .name'
+    local checks
+    checks="$(gh pr checks "$1" --json name,bucket,link,workflow 2>/dev/null)"
+    [[ -n "$checks" ]] || return 0
+    pr_red_checks "$checks" | sed 's/  [^ ]*$//'
 }
 
 # Why PR $1 cannot merge on its own, from its `gh pr view` JSON $2; nothing when it can.

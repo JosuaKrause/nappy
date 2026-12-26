@@ -216,15 +216,20 @@ text_lane() {
     if wanted hooks; then step hooks "the hooks that name the rules" ./tools/test_rules_hooks.sh; fi
 }
 
+# Takes the piece of work $1 for the lane that asks, once: fails when another has it. A file made with
+# noclobber, which the kernel gives to one asker alone. `mkdir` does not do here: the one of uutils
+# (Ubuntu's since 25.10) looks first and makes it then, and let two lanes run the same shard.
+take() { (set -C; : > "$work/taken-$1") 2>/dev/null; }
+
 # One lane of Godot runs: takes the next piece of work nobody has taken, until none is left.
 godot_lane() {
     local i
-    if [[ "$cost_table" -eq 1 ]] && mkdir "$work/taken-cost-table" 2>/dev/null; then
+    if [[ "$cost_table" -eq 1 ]] && take cost-table; then
         godot_step cost-table "the cost table" ./tools/cost-table.sh --check
     fi
     [[ "$suites" -eq 1 ]] || return 0
     for ((i = 1; i <= shards; i++)); do
-        mkdir "$work/taken-$i" 2>/dev/null || continue
+        take "$i" || continue
         godot_step shards "shard $i of $shards" ./tools/test.sh --shard "$i/$shards" --shuffle "$seed"
     done
 }

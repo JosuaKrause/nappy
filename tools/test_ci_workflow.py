@@ -191,7 +191,7 @@ STUB = """#!/usr/bin/env bash
 case "$1 $2" in
     "pr view")
         if [[ "$*" == *" -q "* ]]; then echo true; else cat "$STUB/view.json"; fi ;;
-    "pr checks") echo "[]" ;;
+    "pr checks") if [[ -e "$STUB/checks.json" ]]; then cat "$STUB/checks.json"; else echo "[]"; fi ;;
     "pr edit")
         echo "$*" >> "$STUB/writes"
         if [[ "$*" == *--add-label* && -e "$STUB/starts" ]]; then echo 200 > "$STUB/run"; fi ;;
@@ -203,19 +203,22 @@ esac
 """
 
 
-def check(name: str, conclusion: str, started: str = "2026-12-26T01:00:00Z") -> dict[str, str]:
+def link(run: int) -> str:
+    return f"https://github.com/o/r/actions/runs/{run}/job/{run}1"
+
+
+def check(name: str, conclusion: str, run: int = 5) -> dict[str, str]:
     return {
         "workflowName": "ci",
         "name": name,
         "status": "COMPLETED" if conclusion else "IN_PROGRESS",
         "conclusion": conclusion,
-        "startedAt": started,
+        "detailsUrl": link(run),
     }
 
 
-LATER = "2026-12-26T01:40:00Z"
-GREEN = [check("classify", "SUCCESS"), check("test", "SUCCESS", LATER)]
-RED = [check("classify", "SUCCESS"), check("test", "FAILURE", LATER)]
+GREEN = [check("classify", "SUCCESS"), check("test", "SUCCESS")]
+RED = [check("classify", "SUCCESS"), check("test", "FAILURE")]
 RUNNING = [check("classify", "SUCCESS"), check("gates", "")]
 OTHER_LABEL = [check("classify", "SKIPPED"), check("no tests asked for", "SUCCESS")]
 
@@ -244,6 +247,11 @@ class ToolCase(unittest.TestCase):
             "statusCheckRollup": checks or [],
         }
         (self.stub / "view.json").write_text(json.dumps({**info, **fields}))
+
+    def checks(self, *rows: tuple[str, str, int]) -> None:
+        """What `gh pr checks` lists: a check's name, its bucket and its run."""
+        listed = [{"workflow": "ci", "name": n, "bucket": b, "link": link(r)} for n, b, r in rows]
+        (self.stub / "checks.json").write_text(json.dumps(listed))
 
     def run_tool(self, tool: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
         environment = {
@@ -304,21 +312,39 @@ class AskingTests(ToolCase):
         self.assertEqual(self.writes(), [])
 
     def test_another_label_after_a_run_leaves_its_answer(self) -> None:
-        later = [check("classify", "SKIPPED", "2026-12-26T02:00:00Z")]
+        later = [check("classify", "SKIPPED", 6), check("no tests asked for", "SUCCESS", 6)]
         self.view(GREEN + later)
         self.assertIn("green", self.ask().stdout)
         self.view(RED + later)
         self.assertIn("red", self.ask().stderr)
 
     def test_a_newer_run_counts_and_not_the_older_answer(self) -> None:
-        self.view([*GREEN, check("classify", "", "2026-12-26T02:00:00Z")])
+        self.view([check("classify", "", 6), *GREEN])
         self.assertIn("under way", self.ask().stdout)
+
+    def test_a_canceled_run_that_was_replaced_does_not_count(self) -> None:
+        # GitHub keeps both runs' checks on the commit, in no order that tells them apart.
+        canceled = [check("shards", "CANCELLED", 4), check("test", "FAILURE", 4)]
+        self.view([*GREEN, *canceled])
+        self.assertIn("green", self.ask().stdout)
+        self.view(canceled)
+        self.assertIn("red", self.ask().stderr)
 
     def test_what_cannot_merge_is_refused(self) -> None:
         for fields in ({"state": "CLOSED"}, {"isDraft": True}, {"mergeable": "CONFLICTING"}):
             self.view(**fields)
             self.assertEqual(self.ask().returncode, 1, fields)
         self.assertEqual(self.writes(), [])
+
+    def test_waiting_looks_at_the_newest_run_alone(self) -> None:
+        wait = ROOT / "tools" / "await-merge.sh"
+        self.view(RUNNING)
+        self.checks(("shards", "cancel", 4), ("shards (1)", "pass", 5), ("test", "pending", 5))
+        done = self.run_tool(wait, "--max-poll", "0", "42")
+        self.assertNotIn("red check", done.stdout)
+        self.checks(("shards", "cancel", 4), ("shards (1)", "fail", 5))
+        done = self.run_tool(wait, "--max-poll", "0", "42")
+        self.assertIn("#42 red check: shards (1)", done.stdout)
 
     def test_waiting_names_a_head_nobody_asked_for(self) -> None:
         wait = ROOT / "tools" / "await-merge.sh"
@@ -358,6 +384,26 @@ class LandingTests(ToolCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.writes()[0], "pr merge 42 --squash --auto")
         self.assertIn("pr edit 42 --add-label run-tests", self.writes())
+
+    def test_a_canceled_run_that_was_replaced_does_not_stop_it(self) -> None:
+        """The case met on #2855: `shards` of the canceled run stays beside `shards (1)` and on."""
+        self.view(GREEN, mergeStateStatus="CLEAN")
+        self.checks(("shards", "cancel", 4), ("shards (1)", "pass", 5), ("test", "pass", 5))
+        done = self.run_tool(self.tool, "42")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.writes(), ["pr merge 42 --squash"])
+
+    def test_a_red_newest_run_stops_it_whatever_another_label_started_since(self) -> None:
+        self.view(RED)
+        self.checks(
+            ("shards (1)", "pass", 4),
+            ("test", "fail", 5),
+            ("classify", "skipping", 6),
+            ("no tests asked for", "pass", 6),
+        )
+        done = self.run_tool(self.tool, "42")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("failing check(s)", done.stderr)
 
     def test_an_unapproved_one_is_not_asked_for(self) -> None:
         self.view(reviewDecision="REVIEW_REQUIRED")
