@@ -38,7 +38,7 @@ func _init(fall: WallFall, origin: Vector2, footprint: Vector2, empty: Array[Vec
 	_atlas = library
 	_empty = empty
 	_color = Palette.building_wall(fall.bricks())
-	_pictures = pictures_of(fall.side(), fall.floors())
+	_pictures = _pictures_of(fall.side(), fall.floors())
 	var middle := fall.middle() - origin
 	var high := fall.floors() * CityKit.FLOOR
 	match fall.side():
@@ -63,7 +63,7 @@ static func _picture_of(wall: WallFall.Wall, floors: int) -> String:
 	return "gap_front_%s%s" % [WallFall.word_for(wall), "_torn" if torn else ""]
 
 ## The two pictures of a house of `floors` floors without its `wall`, the bricks and what lies over them, by their names on the page.
-static func pictures_of(wall: WallFall.Wall, floors: int) -> Array[StringName]:
+static func _pictures_of(wall: WallFall.Wall, floors: int) -> Array[StringName]:
 	var named := _FOLDER + _picture_of(wall, floors)
 	return [StringName(named + "_bricks"), StringName(named + "_rest")]
 

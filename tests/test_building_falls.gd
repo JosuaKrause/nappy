@@ -6,6 +6,7 @@ extends RefCounted
 
 const FrontReads := preload("res://tests/front_reads.gd")
 const UI := preload("res://tests/ui_screens.gd")
+const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 const FLOORS := 2
 const TILES_WIDE := 16
 const VARIANTS := 30
@@ -15,7 +16,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_front_dealt_to_fall_has_no_door_at_its_pier(t)
 	await _test_it_shows_the_break_and_is_whole_again(t)
 	_test_a_side_wall_falls_only_where_gap_and_heap_are_on_the_house(t)
-	_test_a_house_loses_no_wall_there_is_no_picture_for(t)
+	await _test_a_house_loses_no_wall_there_is_no_picture_for(t)
 
 func _house(t: TestRunner, variant: int, dealt := true, floors := FLOORS, purpose := GameEnums.BlockPurpose.RESIDENTIAL) -> Building:
 	var building := FrontReads.new_building()
@@ -113,7 +114,14 @@ func _test_a_house_loses_no_wall_there_is_no_picture_for(t: TestRunner) -> void:
 				if range(64).any(func(step: int) -> bool: return building.can_lose(side, building.position + Vector2((step - 32) * 8.0, -step * 8.0))):
 					lost.append(side)
 			for side in lost:
-				for picture in FallenWall.pictures_of(side, floors):
+				var pages := RecordingAtlas.new()
+				var left := FallenWall.new(WallFall.new(building.lot_rect(), side, Vector2.ZERO, floors, 0), Vector2.ZERO, Vector2(512.0, 512.0), [] as Array[Vector2], pages)
+				t.add_child(left)
+				await UI.frames(t, 2)
+				left.free()
+				var asked := pages.pictures_asked()
+				t.check(asked.size() == 2, "%d floors: what is left of the %s wall is drawn in two pictures (%s)" % [floors, WallFall.word_for(side), asked])
+				for picture in asked:
 					t.check(AtlasTable.baked().has_region(picture), "%d floors may lose the %s wall, and %s is there" % [floors, WallFall.word_for(side), picture])
 			lost.sort()
 			shown[floors] = lost
