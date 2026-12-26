@@ -47,100 +47,101 @@ impl BlockLayout {
 
     /// The same carves as a layout of its own (`CityMap.copy()`).
     pub fn copy(&self) -> Self {
-        todo!()
+        self.clone()
     }
 
     /// The block's open ground (`_open_rect`), empty for a plain built block.
     pub fn open_ground(&self) -> CellRect {
-        todo!()
+        self.open_rect
     }
 
     /// Whether the block has open ground.
     pub fn has_open_ground(&self) -> bool {
-        todo!()
+        has_ground(self.open_rect)
     }
 
     /// Carves the block's open ground out of it at generation.
     pub fn carve_open_ground(&mut self, rect: CellRect) {
-        todo!()
+        self.open_rect = rect;
     }
 
     /// The playground inside a park (`_playground`), empty on any other block.
     pub fn playground_rect(&self) -> CellRect {
-        todo!()
+        self.playground
     }
 
     /// Whether the block has a playground.
     pub fn has_playground(&self) -> bool {
-        todo!()
+        has_ground(self.playground)
     }
 
     /// Carves the playground out of the park at generation.
     pub fn carve_playground(&mut self, rect: CellRect) {
-        todo!()
+        self.playground = rect;
     }
 
     /// The market plaza of a commercial block (`_square`), empty on any other block.
     pub fn square_rect(&self) -> CellRect {
-        todo!()
+        self.square
     }
 
     /// Whether the block has a plaza.
     pub fn has_square(&self) -> bool {
-        todo!()
+        has_ground(self.square)
     }
 
     /// Carves the plaza out of the block at generation.
     pub fn carve_square(&mut self, rect: CellRect) {
-        todo!()
+        self.square = rect;
     }
 
     /// The through-alley (`_alley`), empty on a block with none.
     pub fn alley_rect(&self) -> CellRect {
-        todo!()
+        self.alley
     }
 
     /// Whether the block has a through-alley.
     pub fn has_alley(&self) -> bool {
-        todo!()
+        has_ground(self.alley)
     }
 
     /// Carves the through-alley out of the block at generation.
     pub fn carve_alley(&mut self, rect: CellRect) {
-        todo!()
+        self.alley = rect;
     }
 
     /// The archways from a courtyard to the streets (`_passages`), in the order they were cut: empty on a block
     /// with none, one rect on a court with one way in and two on a court with two. Every reader of a court's ways
     /// in asks this list, never for "the" archway.
     pub fn passage_rects(&self) -> Vec<CellRect> {
-        todo!()
+        self.passages.clone()
     }
 
     /// Carves one more archway out of the block at generation.
     pub fn carve_passage(&mut self, rect: CellRect) {
-        todo!()
+        self.passages.push(rect);
     }
 
     /// The footing of the statue or the fountain at a quiet square's centre (`_monument`), empty on any other
     /// block.
     pub fn monument_rect(&self) -> CellRect {
-        todo!()
+        self.monument
     }
 
     /// Whether the block has a statue or a fountain.
     pub fn has_monument(&self) -> bool {
-        todo!()
+        has_ground(self.monument)
     }
 
     /// Which of the two stands on the footing (`_monument_kind`), `Monument.NONE` where there is none.
     pub fn monument(&self) -> Monument {
-        todo!()
+        self.monument_kind
     }
 
     /// Carves the footing of `kind` out of the quiet square at generation.
     pub fn carve_monument(&mut self, rect: CellRect, kind: Monument) {
-        todo!()
+        self.monument = rect;
+        self.monument_kind = kind;
     }
 }
 
@@ -161,75 +162,96 @@ impl BlockPlan {
     /// The same arc as a plan of its own: its own steps, so a step written on one plan is not written on the other
     /// (`CityMap.copy()`).
     pub fn copy(&self) -> Self {
-        todo!()
+        self.clone()
     }
 
     pub fn of(start: BlockPurpose) -> Self {
-        todo!()
+        Self {
+            steps: vec![PlanStep::new(start, 1, BlockCause::Scheduled)],
+            forced_open_on: 0,
+        }
     }
 
     /// Appends a step. Returns self so a whole arc reads as one expression at the call site. The day is pushed
     /// forward to at least the previous step's, here rather than at the call sites, because "an arc never goes
     /// backwards in time" is a property of arcs and not a rule each caller should have to remember.
     pub fn then(&self, purpose: BlockPurpose, from_day: i64, cause: BlockCause) -> Self {
-        todo!()
+        let earliest = self
+            .steps
+            .last()
+            .map_or(from_day, |last| from_day.max(last.from_day));
+        let mut plan = self.clone();
+        plan.steps.push(PlanStep::new(purpose, earliest, cause));
+        plan
     }
 
     pub fn starting_purpose(&self) -> BlockPurpose {
-        todo!()
+        self.steps[0].purpose
     }
 
     /// How many steps the arc has, the starting purpose's included.
     pub fn step_count(&self) -> i64 {
-        todo!()
+        self.steps.len() as i64
     }
 
     /// The step at `index` of the arc, 0 being what the block starts as.
     pub fn step_at(&self, index: i64) -> PlanStep {
-        todo!()
+        // An index from the end, as the old array reads a negative one.
+        let at = if index < 0 {
+            index + self.step_count()
+        } else {
+            index
+        };
+        self.steps[at as usize].clone()
     }
 
     /// The arc's steps in order, as a list of its own: adding to it adds nothing to the arc.
     pub fn steps_in_order(&self) -> Vec<PlanStep> {
-        todo!()
+        self.steps.clone()
     }
 
     /// Appends a step as it is, with no pushing of its day forward (`then()` does that): what a stored arc is read
     /// back with, whose days were already put in order when it was planned.
     pub fn append_step(&mut self, step: &PlanStep) {
-        todo!()
+        self.steps.push(step.clone());
     }
 
     /// The day this park is the swing park's, or 0 on a block that is not (see `_forced_open_on`).
     pub fn forced_open_day(&self) -> i64 {
-        todo!()
+        self.forced_open_on
     }
 
     /// Makes this park the one the day's task sends her to, on `day`.
     pub fn force_open_on(&mut self, day: i64) {
-        todo!()
+        self.forced_open_on = day;
     }
 
     /// Whether this park is the swing park, whatever day it is forced open on.
     pub fn is_swing_park(&self) -> bool {
-        todo!()
+        self.forced_open_on > 0
     }
 
     /// Whether this park is forced open on `day`.
     pub fn is_forced_open_on(&self, day: i64) -> bool {
-        todo!()
+        self.forced_open_on == day
     }
 
     /// True if this block is calm ground at every step of its arc — a piece of the city that can be relied on for
     /// the whole run.
     pub fn stays_calm(&self) -> bool {
-        todo!()
+        self.steps.iter().all(|step| Self::is_calm(step.purpose))
     }
 
     /// Whether a purpose is ground a day can be won on. The four calm purposes and nothing else — a requisitioned
     /// park is the same grass and is not calm.
     pub fn is_calm(purpose: BlockPurpose) -> bool {
-        todo!()
+        matches!(
+            purpose,
+            BlockPurpose::Park
+                | BlockPurpose::Forest
+                | BlockPurpose::QuietSquare
+                | BlockPurpose::Courtyard
+        )
     }
 }
 
@@ -246,22 +268,26 @@ pub struct PlanStep {
 
 impl PlanStep {
     pub fn new(step_purpose: BlockPurpose, day: i64, step_cause: BlockCause) -> Self {
-        todo!()
+        Self {
+            purpose: step_purpose,
+            from_day: day,
+            cause: step_cause,
+        }
     }
 
     /// What the block becomes (`purpose`).
     pub fn becomes(&self) -> BlockPurpose {
-        todo!()
+        self.purpose
     }
 
     /// The earliest day this step may be taken (`from_day`).
     pub fn earliest_day(&self) -> i64 {
-        todo!()
+        self.from_day
     }
 
     /// What has to happen for the step to be taken (`cause`).
     pub fn needs(&self) -> BlockCause {
-        todo!()
+        self.cause
     }
 }
 
@@ -289,17 +315,55 @@ impl CityState {
     /// How far each block has come, for the save: what the run's history decides and no plan can say. Old name:
     /// `snapshot`, whose keys and texts the save keeps.
     pub fn to_data(&self) -> Json {
-        todo!()
+        let entries = |map: &OrderedMap<Cell, i64>| {
+            Json::List(
+                map.iter()
+                    .map(|(block, value)| {
+                        Json::Record(
+                            [
+                                ("x".to_string(), Json::Whole(i64::from(block.x))),
+                                ("y".to_string(), Json::Whole(i64::from(block.y))),
+                                ("v".to_string(), Json::Whole(*value)),
+                            ]
+                            .into_iter()
+                            .collect(),
+                        )
+                    })
+                    .collect(),
+            )
+        };
+        Json::Record(
+            [
+                ("stage".to_string(), entries(&self.stage)),
+                ("changed_on".to_string(), entries(&self.changed_on)),
+            ]
+            .into_iter()
+            .collect(),
+        )
     }
 
     /// Reads what `to_data()` gives, an old save's as well. A number may come with a point.
     pub fn restore(&mut self, data: &Json) {
-        todo!()
+        let read = |key: &str| {
+            let mut map = OrderedMap::new();
+            for raw in data.get(key).and_then(Json::as_list).unwrap_or_default() {
+                let number = |name: &str| raw.get(name).and_then(Json::as_i64);
+                // An entry without all three is left out; the old script stops on it.
+                if let (Some(x), Some(y), Some(value)) = (number("x"), number("y"), number("v")) {
+                    map.insert(Cell::new(x as i32, y as i32), value);
+                }
+            }
+            map
+        };
+        self.stage = read("stage");
+        self.changed_on = read("changed_on");
     }
 
     /// Back to day 1 with every block at the start of its arc.
     pub fn reset(&mut self) {
-        todo!()
+        self.stage.clear();
+        self.changed_on.clear();
+        self.open_today.clear();
     }
 
     /// What `block` is now: the step of its arc the run has reached. A recorded stage past the end of the arc reads
@@ -307,7 +371,14 @@ impl CityState {
     /// a save written by a build whose generator made a different city is restored onto arcs that are not the ones
     /// it advanced.
     pub fn purpose_of(&self, plans: &BlockPlans, block: Cell) -> BlockPurpose {
-        todo!()
+        let Some(plan) = plans.get(&block) else {
+            return BlockPurpose::Residential;
+        };
+        if self.open_today.has(&block) {
+            return BlockPurpose::Park;
+        }
+        plan.step_at(self.index_of(block).min(plan.step_count() - 1))
+            .purpose
     }
 
     /// Advances every block as far as its scheduled steps allow. Called once at the start of a day, before anything
@@ -315,12 +386,20 @@ impl CityState {
     /// step because a run can be resumed on a later day (`--day 9`), and a block two scheduled steps behind has to
     /// arrive where it would have been rather than lag by however many days were skipped.
     pub fn begin_day(&mut self, plans: &BlockPlans, day: i64, trace: &mut RunTrace) {
-        todo!()
+        self.open_today.clear();
+        for (&block, plan) in plans.iter() {
+            while self.can_advance(plan, block, day, BlockCause::Scheduled) {
+                self.advance(plans, block, day, BlockCause::Scheduled, trace);
+            }
+            if plan.is_forced_open_on(day) {
+                self.open_today.insert(block);
+            }
+        }
     }
 
     /// Whether `block` is the park forced open today, and not yet taken.
     pub fn is_forced_open(&self, block: Cell) -> bool {
-        todo!()
+        self.open_today.has(&block)
     }
 
     /// The park day 12 sent her to is taken, now — she has reached its swing. It stops being forced open, and its
@@ -334,7 +413,18 @@ impl CityState {
         day: i64,
         trace: &mut RunTrace,
     ) -> bool {
-        todo!()
+        if !self.open_today.erase(&block) {
+            return false;
+        }
+        self.advance_now(
+            plans,
+            block,
+            day,
+            BlockPurpose::Requisitioned,
+            BlockCause::Taken,
+            trace,
+        );
+        true
     }
 
     /// A once-only happening takes a step its arc already has, today rather than on the step's own day or cause —
@@ -350,12 +440,22 @@ impl CityState {
         cause: BlockCause,
         trace: &mut RunTrace,
     ) -> bool {
-        todo!()
+        let Some(plan) = plans.get(&block) else {
+            return false;
+        };
+        let next = self.index_of(block) + 1;
+        if next >= plan.step_count() || plan.step_at(next).purpose != purpose {
+            return false;
+        }
+        self.advance(plans, block, day, cause, trace);
+        true
     }
 
     /// The purpose `block`'s arc is waiting to become next, or `-1` at the end of its arc.
     pub fn next_purpose(&self, plans: &BlockPlans, block: Cell) -> Option<BlockPurpose> {
-        todo!()
+        let plan = plans.get(&block)?;
+        let next = self.index_of(block) + 1;
+        (next < plan.step_count()).then(|| plan.step_at(next).purpose)
     }
 
     /// A cause fired at a block. Advances its arc if the next step was waiting for exactly that cause and the day
@@ -369,12 +469,82 @@ impl CityState {
         day: i64,
         trace: &mut RunTrace,
     ) -> bool {
-        todo!()
+        let Some(plan) = plans.get(&block) else {
+            return false;
+        };
+        if !self.can_advance(plan, block, day, cause) {
+            return false;
+        }
+        self.advance(plans, block, day, cause, trace);
+        true
     }
 
     /// Blocks that are calm ground right now. A day can only be won on calm ground, so this is the list the
     /// scheduler and anything drawing the city both care about.
     pub fn calm_blocks(&self, plans: &BlockPlans) -> Vec<Cell> {
-        todo!()
+        let mut calm: Vec<Cell> = plans
+            .keys()
+            .copied()
+            .filter(|&block| BlockPlan::is_calm(self.purpose_of(plans, block)))
+            .collect();
+        // Every block is in the list once, so no order of ties matters.
+        calm.sort_unstable();
+        calm
     }
 }
+
+/// Whether a carve is there: a rect with ground both ways.
+fn has_ground(rect: CellRect) -> bool {
+    rect.size.x > 0 && rect.size.y > 0
+}
+
+/// What the run log calls a cause: the old enum's name in small letters.
+fn cause_name(cause: BlockCause) -> &'static str {
+    match cause {
+        BlockCause::Scheduled => "scheduled",
+        BlockCause::Fire => "fire",
+        BlockCause::Military => "military",
+        BlockCause::Taken => "taken",
+    }
+}
+
+impl CityState {
+    fn index_of(&self, block: Cell) -> i64 {
+        self.stage.get(&block).copied().unwrap_or(0)
+    }
+
+    fn can_advance(&self, plan: &BlockPlan, block: Cell, day: i64, cause: BlockCause) -> bool {
+        let next = self.index_of(block) + 1;
+        if next >= plan.step_count() {
+            return false;
+        }
+        let step = plan.step_at(next);
+        step.cause == cause && day >= step.from_day
+    }
+
+    fn advance(
+        &mut self,
+        plans: &BlockPlans,
+        block: Cell,
+        day: i64,
+        cause: BlockCause,
+        trace: &mut RunTrace,
+    ) {
+        let was = self.purpose_of(plans, block);
+        self.stage.insert(block, self.index_of(block) + 1);
+        self.changed_on.insert(block, day);
+        trace.note(
+            "arc",
+            format!(
+                "block {} {} -> {} ({})",
+                base::run_trace::tile(block),
+                base::run_trace::purpose(was),
+                base::run_trace::purpose(self.purpose_of(plans, block)),
+                cause_name(cause)
+            ),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests;
