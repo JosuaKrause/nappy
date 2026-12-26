@@ -75,6 +75,15 @@ impl WorldMap for AskedMap {
     fn walk_tiles(&self) -> &[u8] {
         unreachable!("no stance asks where she walks")
     }
+    fn walkable_lut(&self) -> &[u8] {
+        unreachable!("no stance asks where she walks")
+    }
+    fn ground_lets(&self, _: Cell, _: i64) -> bool {
+        unreachable!("no stance asks where she walks")
+    }
+    fn is_open_to_sight(&self, _: i64, _: i64) -> bool {
+        unreachable!("no stance looks for a wall")
+    }
     fn world_to_tile(&self, at: Vec2) -> Cell {
         self.grid().tile_at(at)
     }
