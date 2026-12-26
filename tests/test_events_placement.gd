@@ -1541,10 +1541,10 @@ func _test_whatever_stands_in_a_used_park_is_in_sight_and_leaves_her_way(t: Test
 					"day %d: no tree hides '%s' at %s" % [day, plan.row_id(), tile])
 			if not plan.row().has_a_body():
 				continue
-			for bench in park.benches():
+			for thing in park.solids():
 				for piece in BodyStance.of_plan(map, plan).pieces():
-					t.check(not piece.ground_shape().reaches_over(bench.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()),
-							"day %d: she passes the bench at %s beside '%s' at %s" % [day, bench.at(), plan.row_id(), tile])
+					t.check(not piece.ground_shape().reaches_over(thing.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()),
+							"day %d: she passes the %s at %s beside '%s' at %s" % [day, thing.thing(), thing.at(), plan.row_id(), tile])
 	t.check(stood.has("busker") and stood.has("leaf_blower") and stood.has("pigeon_flock"),
 			"the days stand their rows in the used parks (%s)" % [stood.keys()])
 

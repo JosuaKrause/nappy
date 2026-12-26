@@ -2843,12 +2843,19 @@ is loud, and the reason a park is quiet.
   block has one or two (one nearer its edge, 10 px in, where no other place is left) and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
   second bench; a bed 8 px off, one for each block's worth of ground and four at the most. **What stands in the middle, the
   trash cans and the beds stop her as the benches do**, each as wide as its foot, with her way free past every one of them, a
-  can and its bench being one thing to walk round; a lamp and a tree stop nobody. The fountain runs while it is near the view
+  can and its bench being one thing to walk round; a lamp stops nobody. The fountain runs while it is near the view
   (`FountainWater`). **A park's lamps are lit by the street lamps' own switch** (`StreetLamps`, "A street lamp stands at one
   corner" below): from half the day's light on, softly, with the same light on the ground, round the foot, and dark with the
   power off. **Whoever chases her comes round a fountain, a statue and a slide** (`City._record_the_monuments()` puts them on the map's
   record of solid bodies once the day is planned), and one who waits across from her does not see her past it, as past those of a
-  quiet square; over a bench, a can and a bed he runs, and between the legs of the swings.
+  quiet square; over a bench, a can, a bed and a tree's trunk he runs, and between the legs of the swings.
+- **A park's tree stops her at its trunk and nowhere else** (inbox #2846 in gentle-sparrow): its body is an oval as large as
+  its model's trunk and roots where they come out of the ground (`ParkThings.FEET`, 9 by 6 px for a birch and 23 by 14 for an oak), so
+  she walks round the trunk and under the crown. **A tree whose trunk would leave less than her way to another trunk or to anything
+  else solid is not planted there**; to the park's edge it may leave less, since the sidewalk goes on there. Day 12's officers and the
+  people they send out walk round a trunk; whoever chases her runs over it as over a bench, since what keeps a chaser off is kept in
+  whole tiles, and a tile shut for a trunk far smaller than it would hold him off ground that looks open. The trees of squares,
+  courtyards, woods and streets have no body.
 - **Whatever a day stands in a park she used keeps her way free past all of that
   too, and stands where no tree, fountain or statue hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
   make an event harder to spot (PLAYTEST-58); where the trees hide all the ground a spoiler could have, it stands on the tile
@@ -3470,9 +3477,9 @@ Top-down camera with a fake vertical extrusion:
   checkpoint mouth stands — see "What closes a street" above) and never within a tile of the
   home's own door. **On a street running across that her first two walks mark** (`TutorialGround.marks()`) it stands only on
   the first or the last tile a pit may take: the things that shut such a street at its mouth are half a block long, and a
-  pit further in would leave the sidewalk no room for one. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
-  and like a park tree it has no body: she walks through a street tree exactly as she walks
-  through one in a park, so a pavement with trees costs the route nothing a bare one does not.
+  pit further in would leave the sidewalk no room for one. It is a `Prop`, feet-anchored so she passes behind its canopy.
+  **A street tree has no body and she walks through it**, so a pavement with trees costs the route nothing a bare one does
+  not. A park's tree stops her at its trunk.
 - **A tree and an event never share ground.** *(2026-09-12, the player: "events can only be placed
   where no trees are (except for the fallen tree which must empty out one tree lot)".)* The trees
   are the city's and fixed for the run while the events are the day's, so the day is what yields:

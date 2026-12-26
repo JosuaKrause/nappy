@@ -16,7 +16,7 @@ const LAMP := &"park_lamp"
 ## plays in it is between them.
 const SANDBOX := &"sandbox"
 const _POOL := &"props/street_lamp_light"
-## What stands on a foot as round as it.
+## What stands on a foot as round as it, and so does every tree.
 const _ROUND: Array[StringName] = [&"fountain", &"statue", &"round_bed"]
 ## The corners a round foot has.
 const _CORNERS := 16
@@ -67,7 +67,7 @@ static func of(atlas: AtlasLibrary, drawer: SceneryDrawer, standing: ParkFurnitu
 				Rect2(-size * 0.5, size))
 		return thing
 	thing._foot = ParkThings.FEET[named]
-	thing._is_round = named in _ROUND
+	thing._is_round = named in _ROUND or named in ParkThings.TREES
 	if named == SANDBOX:
 		thing._sort_at(Vector2(0.0, thing._foot.position.y))
 	if named == &"fountain":
@@ -81,14 +81,6 @@ static func front_of_the_sandbox(atlas: AtlasLibrary, drawer: SceneryDrawer) -> 
 	var picture := ParkThings.picture(&"sandbox_front")
 	thing._dress(atlas, drawer, picture, -ParkThings.ground(picture), &"", Vector2.ZERO)
 	thing._sort_at(Vector2(0.0, ParkThings.FEET[SANDBOX].end.y))
-	return thing
-
-## The tree `kind` of `ParkThings.TREES`, which stops nobody.
-static func tree(atlas: AtlasLibrary, drawer: SceneryDrawer, kind: StringName) -> ParkThing:
-	var picture := ParkThings.picture(kind)
-	var shadow := ParkThings.shadow(kind)
-	var thing := ParkThing.new()
-	thing._dress(atlas, drawer, picture, -ParkThings.ground(picture), shadow, -ParkThings.shadow_ground(shadow))
 	return thing
 
 func _dress(atlas: AtlasLibrary, drawer: SceneryDrawer, picture: StringName, picture_at: Vector2, shadow: StringName,
