@@ -106,6 +106,25 @@ line the shard's log prints first. An order-dependent failure is fixed in its ow
 by pinning the order. `--repeat 2 --shuffle N` on a few suites is the cheap way to look for a leak
 between passes (a `static var`, an autoload field) before CI does.
 
+## The game in Rust
+
+**`tools/game.sh check` is the whole local check of `game/`**, and none of the commands above says
+anything about it: they start Godot, which does not read that folder. `check <part>` is a part's own,
+takes seconds and is green before the part is handed in; `tools/game.sh --help` lists the rest. GitHub
+runs the same `check` when the pull request lands, so a red one is reproduced here with that command.
+
+- **A comparison with a recording is made on the builders' Linux, not at GitHub**: the old game's
+  sines are those of the system's own library, whose last bits differ from version to version. The
+  report names each comparison and its outcome.
+- **Name in the report what was not compared**: a moment no recording has, a branch no test reaches.
+- **What it cannot see.** Tests run natively and unoptimized: an overflow stops them and passes
+  silently on the page, and a fetch, a key, the store and WebGL are only on the page. Equal to the bit
+  says nothing about how it feels, nor about the speed on a phone, which is measured in a release
+  build on the phone.
+- **Two pictures are compared only when the browser drew both by software**, since a graphics card's
+  pixels differ from the next one's.
+- **A change to a contract is checked over the whole workspace**, `tools/game.sh check` with no name.
+
 ## What `test` means on each kind of pull request
 
 **What a green `test` says depends on the files the pull request changes**, sorted by

@@ -182,6 +182,31 @@ in the situations its test sets, and gives no meaningful answer outside them (in
 **An interface, base class or abstract class is named for what a caller gets out of it, not for how
 it is built, and a concrete implementation is named for what the implementation is** (inbox #1156 in gray-dolphin).
 
+## In Rust
+
+**The principles hold word for word in `game/`**: the layers, telling upward by a list or a value and never by
+a call, handed and never fetched, a mode as a configuration, a fact derived once, an interface judged by its
+callers, code nobody reaches deleted, the architecture questions answered. What differs:
+
+- **The compiler holds what the scripts above hold for GDScript**, so these need no search and no list:
+  - a layer cannot name one above it, since a crate reaches only what its `Cargo.toml` lists. The order is
+    `base`, `rows`, `facts`, `ports` and `paint`, the parts, `the-game`; the crate check keeps the lists
+    honest;
+  - a field is private unless it says `pub`. Open fields stand on plain values alone, a struct with all of
+    them open or none;
+  - a method named without its parentheses does not compile as a condition, so one that replaces a yes-or-no
+    field may keep its name.
+- **There are no subclasses.** What the old code shares through `super` is a value the others hold, or a
+  function they call. A trait says what a caller asks and carries no state for those who implement it.
+- **An ability is a value beside the core, not inside it**: the holder keeps both in separate fields and hands
+  the ability the core (**rust**, "Who owns what", has why).
+- **A `Dictionary` with known keys is a struct with named fields**; one whose keys come from the game is
+  `base`'s ordered map. Two numbers of one kind that travel together get names too, so that nobody swaps them.
+- **A trait in `ports` holds what the parts ask, not the public methods the old class has**: the old shape is
+  no reason for the new one (minty-dolphin #852).
+- **A closed set of kinds is an `enum`, an open one a trait.** A `match` on an `enum` names every kind and has
+  no `_ =>`, so a new kind that is forgotten somewhere does not compile.
+
 ## Overrides say so
 
 An override of a project class's method carries the doc comment line **godot**'s "Code style"
@@ -237,3 +262,4 @@ that proposes it, and says so where the player's words name nothing on the point
   (inbox #1350 in grassy-trout).
 - **A design where a fake has nothing to be handed to is wrong** (inbox #1156 in gray-dolphin).
 - **What no caller would miss goes** (inbox #1156 in gray-dolphin).
+- **The section "In Rust"**: the plan of the move to Rust and the builder's reading of it.
