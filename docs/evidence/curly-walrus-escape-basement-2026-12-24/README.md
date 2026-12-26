@@ -31,7 +31,7 @@ a brick pier. The steel cabinet is the house's electric panel, with no sign on i
 the floor but the walls stops her, so all that lies there lies flat.
 
 **The exit** is up two steps in a recess behind the wall, as the player drew it. She does not climb them: the game's exit is the
-tile before them. Its sign is green and has no word on it.
+tile before them. Its sign is green and says EXIT.
 
 **The animal that crosses** goes the way and at the speed of the alleys' mouse (`BuildingPlan._place_the_basement()`), and is a rat.
 A mouse at its true size beside her is five pixels long and no animal to the eye; the one here is not quite twice that.
@@ -46,7 +46,8 @@ basement (`Palette.ESCAPE_BASEMENT_GLOOM`) is not.
 | `basement` | 1 | 242 x 602 | its corner at -9, -118 from the basement's first tile | under her |
 | `rat_N` | 12, a loop, ten a second | 24 x 22 | 12, 14, at 73, 82 of the plan | under her |
 | `rat_run_WAY_N` | 6 in each of 8 ways | 30 x 25 | 15, 15; 24 pixels of ground to a cycle | by its feet |
-| `steam_rise_N`, `steam_N`, `steam_end_N` | 15, 16 and 15, for 100, 50 and 100 ms each | 24 x 42, drawn twice as large | 24, 74 as drawn, the grate's middle | by the grate's row |
+| `rat_wait_WAY_N` | 2 in each of 8 ways: its nose up, its nose down, in the stance of `rat_run_WAY_0`, which comes between them | 30 x 25 | 15, 15 | by its feet |
+| `steam_rise_N`, `steam_N`, `steam_end_N` | 15, 16 and 15; the first two for 100 and 50 ms each, the last by how long its grate rests (`SteamLook`) | 24 x 42, drawn twice as large | 24, 74 as drawn, the grate's middle | by the grate's row |
 
 The room is one picture, no tiles: its floor, its walls, the stair, the exit's door, the grates, the puddle and the bricks. Nothing of
 it is drawn over her. The shadow of the rat that sits there is in it too, since that rat never leaves its place. What comes up first and

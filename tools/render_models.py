@@ -1088,7 +1088,7 @@ FAMILIES: tuple[Family, ...] = (
                     (*_out("escape-basement-moving"), "--samples", "48", "--only", what),
                     card=True,
                 )
-                for what in ("rat", "run", "steam")
+                for what in ("rat", "run", "wait", "steam")
             ),
             Python(
                 _record(ESCAPE_BASEMENT, "install.py"),

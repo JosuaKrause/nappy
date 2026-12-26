@@ -13,15 +13,20 @@ two**), their periods, their warning, their body and cost, the exit, and the cro
 stops her nowhere, as before.
 
 **A blow of steam says which part of it it is at** (`SteamLook`): wisps through the 1.2 s in which it warns, the full cloud for the 2 s in
-which its body stands, and last puffs that lift off the floor and thin out for 1.5 s over an open passage. The event is gone the moment the blow is over, so
+which its body stands, and last puffs over an open passage: off the grate in 0.15 s, then thinning out, all of it in at most half of what lies between
+two blows, which the vent's own period leaves (`EventPlan.rests_for()`: 0.8, 1.3 and 2.3 s). So the bare grate is seen between two blows of every vent. The event is gone the moment the blow is over, so
 the puffs are a node of their own that the look puts beside it and starts then; a blow taken away before its time leaves none. **Rejected:**
 keeping the event alive for its last puffs, which would have moved the clock the next blow is counted from and left a thing in the world that costs nothing and stops
 nobody.
 
+**Rejected:** the last puffs for 1.5 s at every vent, as the model's clip has them. They were still there at the next blow's first wisp at two of the three, so
+those never looked open, and for half a second an open way could not be told from a shut one.
+
 **The steam's pictures are half the size they are drawn at.** At the game's size no difference is to be seen beside the full-size ones, and they take a quarter of the room.
 
 **The rat is a look of its own, not a row**: `EventCatalogue.building_rat()` is the alleys' `alley_mouse` with `RatLook`, so its numbers cannot drift from
-the mouse's, and the alleys keep their drawn mouse.
+the mouse's, and the alleys keep their drawn mouse. In the second in which it waits before it runs it sniffs, its nose up and down by its own clock, in the stance its
+bound begins in, so that it sets off from any of these pictures.
 
 **What it costs**, measured beside main (7d9a421b9) on one walk from the stair to the exit, three runs of each in turn, windowed at
 1280 x 720: a frame takes **65 to 67 draw calls where the old drawings took 99 to 101**. The time of a frame and of a tick is the same within what
@@ -49,8 +54,9 @@ The doors are always under her, and all lights are out: the item the-whole-escap
 - 2026-09-20: "it can be gloomy in the hallways and basement" (PLAYTEST-119 17). Met: in the game.
 - 2026-09-24: "Let's make it a vent" · "Floor grate" (the record `docs/decisions/2026-09-24-M100-the-basement-vent-is-a-floor-grate-there-between-blows.md`), in place of a pipe she would have walked through. Met: the grates lie flat in the room's picture, blowing or not, and no pipe stands in her way.
 - 2026-09-24: "splashing water (from the main break) or puffs of smoke (from the car crash) or steam (from the escape) should have (at least) a two frame animation to convey what they are better" (PLAYTEST-128 12). Met for the steam: a blow is 46 pictures. The other two are the street's.
-- 2026-10-17: "The steam should have a stronger impact." (inbox #741 in fluffy-kestrel), and 2026-10-18 "Well you gotta time the vents that's the whole point. You shouldn't get through without timing it" (inbox #765 in minty-lemur). Met on main in its numbers: "Also accept it how steam is I will mention it again if I notice anything" (inbox #765 in minty-lemur). The numbers are untouched. One sees when a grate blows and when it rests: `one-blow.clip.webp`; whether it reads at a run is asked in the review item curly-walrus-curly-lemur.
+- 2026-10-17: "The steam should have a stronger impact." (inbox #741 in fluffy-kestrel), and 2026-10-18 "Well you gotta time the vents that's the whole point. You shouldn't get through without timing it" (inbox #765 in minty-lemur). Met on main in its numbers: "Also accept it how steam is I will mention it again if I notice anything" (inbox #765 in minty-lemur). The numbers are untouched. One sees when a grate blows and when it rests, at every one of them (`one-blow.clip.webp`, at the one that rests the shortest); whether it reads at a run is asked in the review item curly-walrus-curly-lemur.
 - 2026-10-17: "steam should be 40 to 50." (inbox #747 in woolly-penguin), and 2026-10-18 "Sure let's not replenish the meter in the basement it's a tense situation." (inbox #765 in minty-lemur). Met on main, and stays: what a blow costs and that the meter does not fall there are untouched.
 - 2026-11-01: "close M100; file the visual defects as individual items." (inbox #931 in tiny-lark), one of which was the stains on the basement's floor drawn over her feet. Met: puddle, bricks, grates and the rat that sits there are under her wherever she stands (`at-the-puddle.webp`, `at-the-bricks.webp`).
 - 2026-12-23: "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). Met: in the game, a real room, and the earlier words on single pixels no longer bind how it looks.
 - 2026-12-24, of the basement as a model: "this looks good" (inbox #2800 in brisk-alpaca). An approval; met: in the game.
+- 2026-12-26: "it's a general rule that living entities should have some form of movement or animation. And also for some non living things" (inbox #2880). Met: the rat that waits sniffs (`the-rat-waits.clip.webp`), the one by the wall gnaws, and the steam never stands.

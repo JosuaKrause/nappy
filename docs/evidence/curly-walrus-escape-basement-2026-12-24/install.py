@@ -5,7 +5,7 @@ game knows them by:
 
 - The room is taken as it is before the building's color is laid over it, with the shadow of the rat that sits in it: that rat never
   leaves its place, so its shadow needs no picture of its own.
-- The rats are taken as they are, the one that runs named by the way it goes.
+- The rats are taken as they are, the one that waits and runs named by the way it goes.
 - The steam is written at half its size, its forms being soft, and the game draws it twice as large. Its first picture coming up and
   its last one thinning out show nothing and are left out.
 """
@@ -20,7 +20,7 @@ from PIL import Image
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from show import RAT, RAT_FRAMES, RUN_FRAMES, STEAM_LOOP, WAY_OF, shade  # noqa: E402
+from show import RAT, RAT_FRAMES, RUN_FRAMES, STEAM_LOOP, WAIT_FRAMES, WAY_OF, shade  # noqa: E402
 
 STEAM = {
     "steam_rise": range(1, STEAM_LOOP),
@@ -44,6 +44,8 @@ def main():
     for view, way in WAY_OF.items():
         for n in range(RUN_FRAMES):
             shutil.copyfile(options.moving / f"run_{view}_{n}.png", options.out / f"rat_run_{way}_{n}.png")
+        for n in range(WAIT_FRAMES):
+            shutil.copyfile(options.moving / f"wait_{view}_{n}.png", options.out / f"rat_wait_{way}_{n}.png")
     for name, numbers in STEAM.items():
         for k, n in enumerate(numbers):
             whole = Image.open(options.moving / f"{name}_{n}.png").convert("RGBa")

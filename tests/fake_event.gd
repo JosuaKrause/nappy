@@ -53,6 +53,8 @@ var last_covered := 0.0
 var stride := 0.0
 var striding := false
 var idle_start := 0.0
+## How long its place rests once it is over (`rests_afterwards_for()`).
+var rest_after := INF
 ## Where its body stands, `body_position()`; the origin until set.
 var body_at := Vector2.ZERO
 ## The route it walks (`walks()`) and how fast it comes along one (`approach_speed()`).
@@ -183,6 +185,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.stride = instance.gait_phase()
 	fake.striding = instance.gait_is_moving()
 	fake.idle_start = instance.idle_offset()
+	fake.rest_after = instance.rests_afterwards_for()
 	fake.body_at = instance.body_position()
 	fake.route = instance.walks()
 	fake.approaching_at = instance.approach_speed()
@@ -335,6 +338,10 @@ func gait_is_moving() -> bool:
 ## Overrides EventInstance.idle_offset.
 func idle_offset() -> float:
 	return idle_start
+
+## Overrides EventInstance.rests_afterwards_for.
+func rests_afterwards_for() -> float:
+	return rest_after
 
 ## Overrides EventInstance.body_position.
 func body_position() -> Vector2:

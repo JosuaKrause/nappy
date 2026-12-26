@@ -18,10 +18,7 @@ extends WorldContext
 ## a floor can ever legitimately stand *behind* a wall, so nothing needs to sort against one. **Every door is drawn under her**, on the doors layer between the
 ## walls and her *(minty-lemur #789: "the escape doors should be in a way that the graphics is
 ## always under her")*, or in its room's picture. Sorted by its foot against hers a threshold, standing at its tile's south edge,
-## would be drawn over her whenever she stood on it. **The ground decals (puddle, debris, rat) lie flat
-## on the floor, so they go in the ground layer after the floor tiles, as the vent's grate does**, and
-## are never sorted against her. **A wall
-## lamp is part of the wall** and stays in its layer under her.
+## would be drawn over her whenever she stood on it. **A wall lamp is part of the wall** and stays in its layer under her.
 ##
 ## **One map, six parts, no loading.** `InteriorMap.build()` lays all six parts at once, `64`
 ## tiles apart from each other — comfortably more than the 20×11.25 tiles a 640×360 view at zoom 2

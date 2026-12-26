@@ -157,6 +157,8 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 			for way in GroundShadow.WAYS:
 				for n in 6:
 					pages["illustrated/escape-basement/rat_run_%s_%d" % [way, n]] = BuildingRooms.GROUP
+				for n in 2:
+					pages["illustrated/escape-basement/rat_wait_%s_%d" % [way, n]] = BuildingRooms.GROUP
 		t.check(not pages.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
 		for picture in pages:

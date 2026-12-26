@@ -55,6 +55,7 @@ func run(t: TestRunner) -> void:
 	_test_one_blow_of_steam_costs_forty_to_fifty_points(t)
 	_test_the_meter_does_not_fall_in_the_basement(t)
 	await _test_the_steam_shows_when_a_vent_is_shut(t)
+	await _test_every_vent_is_seen_open_between_two_blows(t)
 	await _test_an_explosion_flashes_every_hallway_window(t)
 	await _test_the_far_windows_flash_between_the_bangs_and_cost_nothing(t)
 	await _test_a_flash_gap_holds_a_second_flash_back(t)
@@ -1790,7 +1791,8 @@ func _test_the_steam_shows_when_a_vent_is_shut(t: TestRunner) -> void:
 			var shown := drawer.shown_on(instance)
 			var cloud := Vector2.ZERO
 			for entry in shown:
-				cloud = cloud.max(_steam_stands(entry.picture))
+				var stands := _steam_stands(entry.picture)
+				cloud = cloud.max(Vector2(stands.x, stands.y))
 			# A frame is drawn after the tick it shows, so the first tick of a body is not asked.
 			if instance.is_solid() and instance.age() > steam.telegraphs_for() + 2.0 * SCALE / Engine.physics_ticks_per_second:
 				seen["shut"] += 1
@@ -1825,12 +1827,76 @@ func _test_the_steam_shows_when_a_vent_is_shut(t: TestRunner) -> void:
 	events.free()
 	scene.free()
 
+## **Between two blows every vent is seen open**: once its body is up its last puffs are off the grate within a glance, and they
+## are gone, with the bare grate in sight for longer than one, before the next blow's first wisp. Asked of each, since each has a
+## period of its own and the shortest leaves the least between two blows.
+func _test_every_vent_is_seen_open_between_two_blows(t: TestRunner) -> void:
+	# As long as the way may look other than it is, in seconds, and how much oftener than in real time the ticks are taken.
+	const GLANCE := 0.2
+	const FASTER := 8
+	var tick_seconds := 1.0 / Engine.physics_ticks_per_second
+	var scene := InteriorScene.new()
+	t.add_child(scene)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var drawer := RecordingEventDrawer.new(AtlasLibrary.new())
+	var events := BuildingEvents.events_in(t, scene, rng, _rig.fresh_run(), null, drawer)
+	var her := Node2D.new()
+	scene.add_entity(her)
+	her.global_position = Vector2(-10000.0, -10000.0)
+	events.use_player(her)
+	# For each vent the ticks since its last blow, -1 before one is over, those of them on which steam hung over its grate and
+	# those on which nothing did; and what came of each time between two blows, in the same two numbers.
+	var since := {}
+	var between := {}
+	var second_blow_by := 0.0
+	for vent in BuildingEvents.vents(events):
+		since[vent.placed_at()] = Vector3i(-1, 0, 0)
+		between[vent.placed_at()] = [] as Array[Vector2i]
+		second_blow_by = maxf(second_blow_by, vent.first_comes_in() + vent.comes_again_every())
+	var watch := func(_tick: int) -> void:
+		var blowing := {}
+		for instance in events.instances():
+			if instance.row_id() == "basement_steam" and not instance.is_gone():
+				blowing[instance.global_position] = instance
+		var left := {}
+		for puffs in _puffs_in_the_air(scene):
+			left[puffs.global_position] = puffs
+		for at: Vector2 in since:
+			var so_far: Vector3i = since[at]
+			if blowing.has(at):
+				if so_far.x > 0:
+					(between[at] as Array[Vector2i]).append(Vector2i(so_far.y, so_far.z))
+				# A blow has been seen, and the ticks after it count from its end.
+				since[at] = Vector3i(0, 0, 0)
+				continue
+			if so_far.x < 0:
+				continue
+			var hangs := INF
+			if left.has(at):
+				for entry in drawer.shown_on(left[at] as Node2D):
+					hangs = minf(hangs, _steam_stands(entry.picture).z)
+			since[at] = so_far + Vector3i(1, 1 if hangs < _GRATE_REACHES else 0, 0 if left.has(at) else 1)
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(second_blow_by + 0.2), FASTER, watch)
+	t.check(between.size() == BuildingPlan.FINALE_STEAM_PERIODS.size(), "every vent was watched (%d)" % between.size())
+	for at: Vector2 in between:
+		var times: Array[Vector2i] = between[at]
+		t.check(not times.is_empty(), "the vent at %s blew twice" % at)
+		for seen in times:
+			t.check(seen.x * tick_seconds < GLANCE,
+					"the vent at %s looks shut for less than a glance once it is open (%.2fs)" % [at, seen.x * tick_seconds])
+			t.check(seen.y * tick_seconds > GLANCE,
+					"and its bare grate is seen before the next blow (%.2fs)" % (seen.y * tick_seconds))
+	events.free()
+	scene.free()
+
 ## What is left in the air of the blows that are over.
 func _puffs_in_the_air(scene: InteriorScene) -> Array[Node2D]:
 	var found: Array[Node2D] = []
-	for node in scene.find_children("LastPuffs*", "Node2D", true, false):
-		var puffs := node as Node2D
-		if puffs.visible and not puffs.is_queued_for_deletion():
+	# Asked by its class, since the engine gives one that comes beside another a name of its own.
+	for node in scene.find_children("*", "Node2D", true, false):
+		var puffs := node as SteamLook.LastPuffs
+		if puffs != null and puffs.visible and not puffs.is_queued_for_deletion():
 			found.append(puffs)
 	return found
 
@@ -1840,17 +1906,21 @@ var _steam_size := {}
 ## How high the cloud of a vent that is shut stands at least, in px.
 const _FULL_CLOUD := 56.0
 
-## How wide a picture of the steam is at the height of her chest and how high it stands, in px.
-func _steam_stands(picture: String) -> Vector2:
+## How far a grate reaches up from its middle, in px: steam that hangs lower than that stands on it.
+const _GRATE_REACHES := 15.5
+
+## How wide a picture of the steam is at the height of her chest, how high it stands and how low it hangs, in px over the
+## grate's middle.
+func _steam_stands(picture: String) -> Vector3:
 	if picture.is_empty():
-		return Vector2.ZERO
+		return Vector3(0.0, 0.0, INF)
 	if not _steam_size.has(picture):
 		if _steam_page == null:
 			_steam_page = AtlasLibrary.new().page_image(BuildingRooms.GROUP)
 		var image := BakedRegions.picture(_steam_page, StringName(picture))
 		var up := -SteamLook.BOX.position.y
 		var pixel := SteamLook.BOX.size.y / image.get_height()
-		var stands := Vector2.ZERO
+		var stands := Vector3(0.0, 0.0, INF)
 		for y in image.get_height():
 			var wide := 0
 			for x in image.get_width():
@@ -1858,6 +1928,7 @@ func _steam_stands(picture: String) -> Vector2:
 					wide += 1
 			if wide > 0:
 				stands.y = maxf(stands.y, up - y * pixel)
+				stands.z = minf(stands.z, up - (y + 1) * pixel)
 			if y == int((up - 24.0) / pixel):
 				stands.x = wide * pixel
 		_steam_size[picture] = stands

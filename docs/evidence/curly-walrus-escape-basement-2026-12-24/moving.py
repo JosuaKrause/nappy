@@ -6,6 +6,7 @@ DIR gets, at the game's size and in plain light, as the game holds its animals:
 
 - `rat_N.png`: it sits at the foot of the wall and gnaws, one loop;
 - `run_VIEW_N.png`: the rat at a run, in eight directions;
+- `wait_VIEW_N.png`: the same rat as it waits, in the first picture's stance: its nose up, and its nose at the floor;
 - `mouse_VIEW_N.png`: a mouse at a run in eight directions;
 - `steam_rise_N.png`, `steam_N.png`, `steam_end_N.png`: the blow as it comes up, its loop, and its last puffs.
 
@@ -41,6 +42,7 @@ VIEWS = {
     "side_west": 180, "front_diagonal_west": 225, "front": 270, "front_diagonal": 315,
 }  # fmt: skip
 RAT_FRAMES, RUN_FRAMES = 12, 6  # one cycle of a run is `show.RUN_CYCLE` pixels of ground
+SNIFFS = ((1.0, 1.3), (-0.75, -1.3))  # a rat that waits: how far its nose is up and its tail's tip aside, in each picture
 STEAM_LOOP, PUFFS = 16, 8
 PLAIN = inside.Mood({"day": 1.0}, STEPS, {"day": np.ones(3)})
 DAY = {"day": inside.Light(sun=(tuple(LIGHT), 3.0, 4.0), sky=0.28)}
@@ -111,8 +113,9 @@ def rat(scene, frame):
     )
 
 
-def running(scene, heading, frame, size, colors, ears, long_tail):
-    """An animal that runs in bounds: both hind feet land before the forefeet, its back bends and stretches."""
+def running(scene, heading, frame, size, colors, ears, long_tail, nose=0.0, tail=0.0):
+    """An animal that runs in bounds: both hind feet land before the forefeet, its back bends and stretches. `nose` lifts its
+    head or sinks it, `tail` lays the end of its tail aside."""
     t = math.tau * frame / RUN_FRAMES
     bend, lift = math.cos(t), max(0.0, math.sin(t))
     it, (fur, skin, ear) = Animal(scene, heading, size), colors
@@ -129,11 +132,12 @@ def running(scene, heading, frame, size, colors, ears, long_tail):
         4.5,
     )
     x = 2.4 - 0.3 * bend
-    it.tube([(x - 0.4, 0, up + 0.7), (x + 0.9, 0, up + 0.5), (x + 2.2, 0, up - 0.1)], [1.1, 0.95, 0.3], fur, 3.5)
-    it.ball((x + 2.2, 0, up - 0.1), (0.3, 0.3, 0.28), skin)
+    brow, tip = up + 0.5 + 0.9 * nose, up - 0.1 + 1.9 * nose
+    it.tube([(x - 0.4, 0, up + 0.7), (x + 0.9, 0, brow), (x + 2.2, 0, tip)], [1.1, 0.95, 0.3], fur, 3.5)
+    it.ball((x + 2.2, 0, tip), (0.3, 0.3, 0.28), skin)
     for side in (-1, 1):
-        it.ball((x - 0.1, side * 1.0, up + 0.9 + 0.9 * ears), (0.4 * ears, 0.9 * ears, 0.95 * ears), ear, 0.8)
-        it.ball((x + 1.2, side * 0.7, up + 0.75), (0.28, 0.25, 0.28), "15100f")
+        it.ball((x - 0.1, side * 1.0, up + 0.9 + 0.9 * ears + 0.4 * nose), (0.4 * ears, 0.9 * ears, 0.95 * ears), ear, 0.8)
+        it.ball((x + 1.2, side * 0.7, brow + 0.25), (0.28, 0.25, 0.28), "15100f")
         for hip, phase, reach in ((-1.9, 0.0, 1.7), (1.5, 2.4, 1.5)):  # hind feet, then forefeet
             foot = hip + reach * math.cos(t + phase)
             high = 0.25 + 0.9 * max(0.0, -math.sin(t + phase))
@@ -144,7 +148,7 @@ def running(scene, heading, frame, size, colors, ears, long_tail):
                 sides=8,
             )
     sway = 0.5 * math.sin(t)
-    path = [(0.0, 0.0, 0.0), (1.6, sway * 0.5, 0.4), (3.2, sway, 0.2), (4.6, sway * 0.4, -0.2)]
+    path = [(0.0, 0.0, 0.0), (1.6, sway * 0.5, 0.4), (3.2, sway + 0.5 * tail, 0.2), (4.6, sway * 0.4 + tail, -0.2)]
     it.tube([(-3.0 - a * long_tail, b, up + z) for a, b, z in path], [0.4, 0.32, 0.25, 0.14], skin, 2.0, 8)
 
 
@@ -156,6 +160,12 @@ def mouse(scene, heading, frame):
 def rat_run(scene, heading, frame):
     """The rat at a run, as large as it is beside her."""
     running(scene, heading, frame, 1.3, ("8c7867", "d6a296", "c08d80"), 0.62, 1.25)
+
+
+def rat_wait(scene, heading, frame):
+    """The same rat before it runs: it stands as in the first picture of its run and sniffs."""
+    nose, tail = SNIFFS[frame]
+    running(scene, heading, 0, 1.3, ("8c7867", "d6a296", "c08d80"), 0.62, 1.25, nose, tail)
 
 
 def puffs(now, begun=-1e9, ended=1e9):
@@ -277,7 +287,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--only", choices=("rat", "run", "mouse", "steam"), help="render these alone")
+    parser.add_argument("--only", choices=("rat", "run", "wait", "mouse", "steam"), help="render these alone")
     parser.add_argument("--samples", type=int, default=32, help="rays of light to a fine pixel")
     parser.add_argument("--every", type=int, help="of the steam's loop only every so many pictures, to try")
     parser.add_argument("--card", action="store_true", help="render on the graphics card (CUDA)")
@@ -294,6 +304,13 @@ def main():
                 save(
                     shot("run", lambda scene, n=n, h=heading: rat_run(scene, h, n), options),
                     options.out / f"run_{view}_{n}.png",
+                )
+    if options.only in (None, "wait"):
+        for view, heading in VIEWS.items():
+            for n in range(len(SNIFFS)):
+                save(
+                    shot("run", lambda scene, n=n, h=heading: rat_wait(scene, h, n), options),
+                    options.out / f"wait_{view}_{n}.png",
                 )
     if options.only in (None, "mouse"):
         for view, heading in VIEWS.items():
