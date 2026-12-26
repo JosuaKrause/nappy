@@ -172,6 +172,9 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 		if box.has_point(map.world_to_tile(path[i])) and absf((path[i] - path[i - 1]).normalized().dot(in_axis)) < 0.5:
 			crosswalk += in_axis * (path[i] - crosswalk).dot(in_axis)
 			break
+	var traces := OS.get_environment("CARS_TRACE") != ""
+	if traces:
+		print("PATH seed %d from %s: %s" % [seed_value, player.global_position, path if obeyed.is_empty() else path.slice(0, 1)])
 	var at_van_street := [false]
 	var curb := [-1.0]
 	var came := {}
@@ -192,7 +195,6 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	var at_next := {}
 	var next_box := map.lattice().box_rect(route.junctions()[3])
 	var body := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
-	var traces := OS.get_environment("CARS_TRACE") != ""
 	var most := [0.0]
 	var tick := func() -> void:
 		var centre := Stroller.view_centre_of(player)

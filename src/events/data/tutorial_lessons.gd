@@ -11,7 +11,7 @@ extends RefCounted
 ## #2812)*: on its four lesson streets (2) a van that shuts her sidewalk is street 0's, (3) the dog walker's is
 ## street 1's, (4) crossing with cars is street 2's and (6) timing the yeller street 3's, the last before the
 ## park. (5), crossing with cars where no van says to, is the junction at the far end of (4)'s street, not a street.
-## The crossing with no cars is (2)'s: the cars come in on the way to (4)'s (`CarFreeStart`).
+## The crossing with no cars is (2)'s: at (4)'s one car at a time comes, and the others past its street (`CarFreeStart`).
 ## **Each of the four stands on the sidewalk she comes onto its street by, and the route's line crosses
 ## there** (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps to her sidewalk meets every lesson on it,
 ## and one who does what the thoughts ask walks the line (inbox #2578: the obstacle stands on her side, so

@@ -1059,24 +1059,28 @@ driving and is parked when it leaves the box, so nothing vanishes where she is l
 started with no title in front of it (a retry, a checkpoint) populates its morning with the cars
 parked.
 
-The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she is on the third of the dog walker's
-street nearest the delivery van's, or anywhere on the tutorial route past it
-(`TutorialRoute.ground_where_the_cars_come_in()`), or she is a block's shorter side (`CarFreeStart.for_route()`) from the
-tutorial route's streets, wherever she left
+The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she is past the delivery van's street, from the
+junction at its far end on (`TutorialRoute.ground_where_the_cars_come_in()`), or she is a block's shorter side
+(`CarFreeStart.for_route()`) from the tutorial route's streets, wherever she left
 it: on the game's square blocks, the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
 the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
 back to the route holds nothing again. Every other day lets the cars in before its morning is
 populated. Day 2 lets its cars in from the first frame: it has no car-free start.
 
-**The delivery van's crossing is the first with cars, and she sees one come to it before she steps off the curb.** A car that
-re-enters at the box's edge takes any street and is five seconds away, so one of the held cars is put down for it
-(`Crowd.wait_with_a_car_at()`, `CarsComingBy`): from when she comes to the dog walker's street
-(`TutorialRoute.ground_where_a_car_waits_for_her()`) it waits at the line before that crosswalk, on the van's street, out of her
-sight, and drives on when the cars are let in. That is soon enough for it to come into her picture before she is at the curb, and
-late enough that it does so only once the dog walker is behind her. The people of the crowd at that curb let it go at once (`LaneStrategy.has_stood_its_time_already()`): a car that
-waits for whoever steps out next would stand there, below the edge of her picture, until she is over. One more is put down
-behind it in the same lane, just out of her sight (`Crowd.MOST_BROUGHT`), and the others re-enter as above. What each of
-them does for her at the crosswalk is every car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
+**The delivery van's crossing is the first with cars: one at a time comes to it, and she sees it come before she steps off the curb**
+(`CarFreeStart.AtTheCrossing`). A car that re-enters at the box's edge takes any street and is five seconds away, so one of the held
+cars is put down for that crosswalk (`Crowd.wait_with_a_car_at()`, `CarsComingBy`): from when she comes to the dog walker's street it
+waits at the line before the crosswalk, on the van's street, out of her sight. It drives from the third of the dog walker's street nearer that crossing on
+(`TutorialRoute.ground_before_the_crossing_with_cars()`), which is soon enough for it to come into her picture before she is at the
+curb, and late enough that it does so only once the dog walker is behind her. The people of the crowd at that curb let it go at once
+(`LaneStrategy.has_stood_its_time_already()`): a car that waits for whoever steps out next would stand there, below the edge of her
+picture, until she is over. While she has not stepped off the curb another is put down out of her sight once none is on its way there
+(`Crowd.send_cars_by()`), so whoever stands and looks sees cars come again; once she has, none is.
+What a car does for her at the crosswalk is every car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
+
+**No other car drives on the van's street until she is past it.** Half way up it the thought about the man who shouts tells her to
+cross, and its arrow points straight over the road, where no crosswalk is: whoever does as it says there must not walk into
+traffic in the first minute with cars.
 
 ### Her door opens at every day's start
 
