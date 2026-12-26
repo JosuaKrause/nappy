@@ -9,6 +9,7 @@ Run directly, or through `tools/pycheck.sh`:
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -30,7 +31,7 @@ class WorkspaceCase(unittest.TestCase):
     def setUp(self) -> None:
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
-        self.game = Path(self.folder.name)
+        self.game = Path(self.folder.name) / "game"
         for name in (
             "Cargo.toml",
             "clippy.toml",
@@ -129,6 +130,16 @@ class NamesTests(WorkspaceCase):
                 if path.parent.name in (".cargo", "src"):
                     path.parent.rmdir()
         self.assertEqual(tool.check(self.game), [])
+
+    def test_what_a_file_manager_or_an_editor_leaves_is_let_be(self) -> None:
+        subprocess.run(["git", "init", "--quiet", self.folder.name], check=True)
+        shutil.copy(tool.ROOT / ".gitignore", Path(self.folder.name) / ".gitignore")
+        (self.game / "crates" / "her" / "src").mkdir()
+        for name in (".DS_Store", "crates/her/.DS_Store", "crates/her/src/.lib.rs.swp"):
+            (self.game / name).write_text("")
+        self.assertEqual(tool.check(self.game), [])
+        (self.game / "crates" / "her" / ".clippy.toml").write_text("")
+        self.assert_fails("crates/her/.clippy.toml", "sets a tool")
 
     def test_a_link_leads_nowhere(self) -> None:
         (self.game / "crates" / "her" / "src").symlink_to("../cars")
