@@ -17,7 +17,7 @@ robber who waits), and of 27 the policeman who stands with free hands. The entry
 |---|---|---|
 | the policeman | one at each end of a roadblock, the police's concrete, on the street and at an alley's mouth | 7 and 8 |
 | the guard | the same posts, at the police's concrete, and on the region's wall one on each side of each sidewalk | 9 to 12 |
-| the guard | the same posts at the army's fence on its wall | 13 and 14 |
+| the guard | the same posts at the army's fence on its wall | 13, 14 and the escape |
 | the guard | beside each booth of a region's door | from 9 |
 | the policeman | day 12's cordon round a park: the two who put the barrier up carry its poles, the ones who lead people out have free hands | 12 |
 
@@ -52,4 +52,4 @@ The download grows by 207 KB (the men's page, 3,111 to 3,319 KB). The redraws, t
 ## Left open
 
 The officer who carries the barrier's poles stands as he is: his pictures come from another script, with an arm of its own laid over him (the
-item's row 27).
+item's row 27). He comes with the game's rewrite in Rust (inbox #2897).

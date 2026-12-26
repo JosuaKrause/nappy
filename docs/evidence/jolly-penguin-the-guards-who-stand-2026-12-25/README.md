@@ -9,9 +9,10 @@ men at the barriers, who stood still.
 alley breathes and shifts his weight, no two in step, and looking aside is told apart from the raised hand at a phone's size. **Limits.** One
 seed a place, one busy desktop computer, **no phone**.
 
-**Where the numbers and pictures come from:** the clips are of `4fae07a4e6c67a8568384e33a3542239db2a9484`, in `refs/pull/2894/head`; the times are of a
-later commit there, which works a man's picture out only when his motion has changed. "Before" is that tree
-with `ModelledFigure.breathing()` setting its field to false, so that every man keeps his plain standing picture.
+**Where the numbers and pictures come from:** the clips are of `4fae07a4e6c67a8568384e33a3542239db2a9484` and the frame times of
+`dd4434f23d023f4d8d7e8f15d652d19290bd4e44`, which works a man's picture out only when his motion has changed, both in
+`refs/pull/2894/head`. The clips' "before" is the first of the two with `ModelledFigure.breathing()` setting its field to false,
+so that every man keeps his plain standing picture.
 
 ## What is in the folder
 

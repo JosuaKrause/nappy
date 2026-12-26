@@ -4,7 +4,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 ## Who stands still today
 
-"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 17 kinds: **3 move while they stand, 14 do not.** The numbers are the ones the steps below use. 1 to 3, the people of the parks, and 26, whoever of the crowd stands, move (`tools/decisions.sh jolly-penguin`) and are not in it, and neither are 17, 19 and 20, the men who stand at a barrier and the robber who waits (the record jolly-penguin-speckled-moose), 4, the two who look on at the car crash (the record sunny-trout), and 25, the worker at the repair van of each of its three crews (the records silver-alpaca and quiet-bunny-quiet-penguin).
+"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 17 kinds: **5 move while they stand, 12 do not.** The numbers are the ones the steps below use. 1 to 3, the people of the parks, and 26, whoever of the crowd stands, move (`tools/decisions.sh jolly-penguin`) and are not in it, and neither are 17, 19 and 20, the men who stand at a barrier and the robber who waits (the record jolly-penguin-speckled-moose), 4, the two who look on at the car crash (the record sunny-trout), and 25, the worker at the repair van of each of its three crews (the records silver-alpaca and quiet-bunny-quiet-penguin).
 
 | # | Who | Drawn by, from what | What moves today | |
 |---|---|---|---|---|
@@ -13,18 +13,18 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 7 | Poster crew pasting, seen from behind | `FigureLook`, `poster_crew_back_*` split layers | the brush arm, period 0.8 s (`POSTER_CREW_PASTE_PERIOD`) | **moves** |
 | 8 | Poster crew, the other four views | `poster_crew_*`, the second picture names the first | nothing | none |
 | 9 | Poster crew at the advertising column (`poster_crew_square`) | `poster_crew_square_*`, no second picture | nothing | none |
-| 10 | The man who shouts (`homeless_yeller`) | `yeller_*` with a second picture each | he paces at 30 px/s and the pictures swap with the ground he covers; no arm or mouth moves | none at rest |
+| 10 | The man who shouts (`homeless_yeller`) | `FigureLook` and `Rant`, `art/illustrated/shouter/`, from his model | he paces at 30 px/s and his pictures go by the ground he covers; he mutters, and rants over two walks with one hand up beside his head; while he does not walk he is one picture | none at rest |
 | 11 | The neighbor parked at his door (`neighbor_heading_home`) | `neighbor_*`; the row is parked | only the first picture | none |
 | 12 | The man walking his dog, and the dog, when stopped | `DogWalkerLook`, `dog-walker/walk_*` and `walked-dog/walk_*` | the pair walks in 32 pictures and never stops: over whole days walked he stood in no tick. Him standing and holding against the pull, the dog standing, looking round, sniffing and barking, and its turn on the spot are rendered (the record of the dogs' models, `docs/evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/`) and not in the game: they go in when he is given stops | none, he never rests |
 | 13 | The chatting mother talking (`chatting_mother`) | `chatting_mother_talking_*`, one picture a view | nothing (her walk has two pictures) | none |
-| 14 | The leaf blower | `leaf_blower_*`; the `_b` pictures exist but the code never reaches them | nothing | none |
+| 14 | The leaf blower | `LeafBlowerLook`, `art/illustrated/sweeper/`, from his model | he sweeps the tube from side to side, 40 steps of 0.05 s each, a puff of air out of it | **moves** |
 | 15 | Protesters | `RankLook`, `protester_*`, `protester_point_*` | nothing; parked, so the first picture, or a pointing pose when a task's objective exists | none |
 | 16 | The two gunmen of the firefight | `RankLook`, `gunman_*`, one picture | the bodies nothing; the muzzle flash is two circles sized in code, redrawn every frame | none for the bodies |
 | 21 | The charging dog while it waits | `ChargingDogLook`, `charging-dog/sit_*`, then `rise_*` and `alert_*` | it breathes, in 8 pictures | **moves** |
 | 22 | Squirrels sitting up | `FlockLook`, `squirrel_sitting_*`, one picture a view | nothing until they bound off | none |
 | 23 | The cat crouched before it dashes | `cat_crouched_*` | nothing | none |
 | 24 | The food cart's vendor | baked into `food_cart.svg` and `food_cart_end.svg` | nothing | none |
-| 27 | The officer who puts up day 12's barrier round a park, when he stands with its poles | `CordonOfficer`, `CarriedPoles`, `policeman-carrying/{left,right}_{way}_stand.png` | nothing; he has no other picture with the poles, and how long he stands in play was not traced | none |
+| 27 | The officer who puts up day 12's barrier round a park, when he stands with its poles | `CordonOfficer`, `CarriedPoles`, `policeman-carrying/{left,right}_{way}_stand.png` | nothing; he has no other picture with the poles. He stays still until the game's rewrite in Rust draws him (inbox #2897) | none |
 
 **Not a person or an animal, so not in the count:** a playground's swings (`Playground`: nobody sits on them and they do not swing). A child on a swing is the entry pebbly-raven's (inbox #2847 in gentle-sparrow).
 
@@ -36,7 +36,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 Three tools exist, each with a precedent in the game:
 
-1. **A second picture, swapped on a timer**, as the café sitter's lean is (`EventScenery` layers, `SceneryLayer.show_frame_b()`). It redraws only the layer whose picture changed, and not the event's canvas. Every figure of the list that has a second picture already (5 to 7, and 10, 14, 15 if their `_b` is used) takes it at no new art for 14 and 15.
+1. **A second picture, swapped on a timer**, as the café sitter's lean is (`EventScenery` layers, `SceneryLayer.show_frame_b()`). It redraws only the layer whose picture changed, and not the event's canvas. Every figure of the list that has a second picture already (5 to 7, and 15 if its `_b` is used) takes it at no new art for 15.
 2. **A part moved by the code**, as the busker's arm is, which needs the picture split into a static layer and a moving one. The cost is canvas items: the record brisk-koala measured the busker at five more items and a crew from behind at seven, "a little renderer cost per item".
 3. **A render of the model at another pose**, for the figures that are rendered from a model (`art/illustrated/` and the sitters of #2407): a few more pictures from the same scripts, nothing drawn by hand.
 
@@ -73,7 +73,7 @@ First the kinds with no motion at all that she sees most. A kind does not wait f
 
 1. **The animals** (22, 23): sitting squirrels and the crouched cat, a breath only. The waiting dog breathes already (21).
 2. **The one that stands baked into a picture** (24): the food cart's vendor, which needs the picture split and so a new render.
-3. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16, 27): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters, the gunmen's bodies, and the officer who carries poles, whose pictures come from the script that renders him carrying them. `StandingMotion` serves whoever stands, and one drawn as a `ModelledFigure` needs his pictures, named as the guard's are, and `breathing()`, `looking_about()` or `blinking()`.
+3. **The rest of the people** (8, 9, 10, 11, 12, 13, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the protesters and the gunmen's bodies. The officer who carries poles (27) is not among them: he comes with the game's rewrite in Rust (inbox #2897). `StandingMotion` serves whoever stands, and one drawn as a `ModelledFigure` needs his pictures, named as the guard's are, and `breathing()`, `looking_about()` or `blinking()`.
 4. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
 5. **The four people of the parks walk out as themselves: walks rendered from their models.** On day 12 a grown-up who gets up leaves as the crowd's walker, in their own coat but with the walker's dark hair, so a gray-haired person turns dark-haired in her view; the children leave as themselves. It needs a walk of each of the four, eight frames and a stand from the five views the crowd's walker is drawn in (or the eight, unmirrored), rendered from the modelled pedestrian as their poses at rest are: the coat can be one for all four, tinted by the game, and the hands, legs and head are each person's own. `ParkLeaver` (`src/resistance/park_leaver.gd`) then draws them as it draws a child on foot. The walker's long shadows can serve if the bodies stay the walker's. What the pictures add to the crowd's page is measured first, since it is held for the whole run.
 
