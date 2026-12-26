@@ -286,9 +286,11 @@ impl Today {
         self.blocked.replace_closed_tiles(closed);
     }
 
-    /// Begins a day: paints every block's inside for the purpose `state` has it at, lets go of yesterday's closed ground, and
-    /// shuts the calm areas she used where enough others stay (the old `ClosurePlanner.calm_to_shut()`), never one that
-    /// `state` has forced open. The calm it shuts is told to `trace`, as the kind `"plan"`.
+    /// Begins a day: paints every block's inside for the purpose `state` has it at, lets go of yesterday's closed
+    /// ground, and shuts the calm areas she used where enough others stay (the old `ClosurePlanner.calm_to_shut()`),
+    /// never one that `state` has forced open. Of each area she used that it weighs, `trace` is told, as the kind
+    /// `"plan"`, that it is shut, or that it stays open and why: too few would stay open, ground would be cut off from
+    /// the doorstep, or too few would stay reachable.
     pub fn repaint(
         &mut self,
         map: &CityMap,
