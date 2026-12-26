@@ -30,9 +30,29 @@ pub const OVER_OFFSET: Vec2 = Vec2::new(4.0, 0.0);
 /// How many ways a sheet is torn.
 pub const TEARS: i64 = city_kit::TEARS;
 
-/// The sheet of `kind` as `PosterState` holds it: whole for a `tear` of -1
-/// (`PosterState.INTACT`), or torn the `tear`th way. The wanted notice has both
+/// The tear of a sheet that is whole: the old `PosterState.INTACT`.
+pub const INTACT: i64 = -1;
+
+/// The sheet each kind is drawn as, in the order of [`Kind`].
+const SHEETS: &[city_kit::Sheet] = &[
+    city_kit::Sheet::Leader,
+    city_kit::Sheet::Rules,
+    city_kit::Sheet::Curfew,
+    city_kit::Sheet::Uniform,
+    city_kit::Sheet::Wanted,
+];
+
+/// The sheet of `kind` as `PosterState` holds it: whole for a `tear` of [`INTACT`], or torn the `tear`th way. The wanted notice has both
 /// faces crossed out once the neighbor was taken.
 pub fn part_for(kind: i64, tear: i64, neighbor_taken: bool) -> city_kit::Part {
-    todo!()
+    let sheet = if kind == Kind::Wanted as i64 && neighbor_taken {
+        city_kit::Sheet::WantedCrossed
+    } else {
+        SHEETS[usize::try_from(kind).expect("a wall holds one of the five kinds")]
+    };
+    if tear == INTACT {
+        city_kit::sheet(sheet)
+    } else {
+        city_kit::torn_sheet(sheet, tear)
+    }
 }

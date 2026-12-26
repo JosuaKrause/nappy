@@ -194,7 +194,7 @@ pub struct BodySpec {
     row_on_the_road: &'static str,
     /// The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
     /// (`BodyPiece`).
-    pieces: Vec<BodyPiece>,
+    declared: Vec<BodyPiece>,
     /// Who stands beside it (`with_people_beside()`), in the same frame.
     people_beside: Vec<BodyPiece>,
     /// Starts as `SolidWhen::Always`.
@@ -239,7 +239,7 @@ impl BodySpec {
             fills_as: "",
             loops_as: "",
             row_on_the_road: "",
-            pieces: Default::default(),
+            declared: Default::default(),
             people_beside: Default::default(),
             solid_when: SolidWhen::Always,
             stands_as: StandsAs::Undeclared,
@@ -264,7 +264,7 @@ impl BodySpec {
             fills_as: "",
             loops_as: "",
             row_on_the_road: "",
-            pieces: Default::default(),
+            declared: Default::default(),
             people_beside: Default::default(),
             solid_when: SolidWhen::Always,
             stands_as: StandsAs::Undeclared,
@@ -424,7 +424,7 @@ impl BodySpec {
 
     /// Which part of its street it takes its length from.
     pub fn spans(&self) -> Span {
-        self.span.clone()
+        self.span
     }
 
     /// Whether it takes its length from the road alone (`Span::Road`: a door's boom, the road's barrier of a
@@ -437,7 +437,7 @@ impl BodySpec {
     /// The same body solid in `pieces` only, inside its own shape and nowhere else.
     pub fn in_pieces(&self, pieces: &[BodyPiece]) -> Self {
         let mut next = self.clone();
-        next.pieces = pieces.to_vec();
+        next.declared = pieces.to_vec();
         next.made()
     }
 
@@ -554,7 +554,7 @@ impl BodySpec {
     /// Its ground shape: the datum its shadow and its solid body are both derived from, or `None` for a row
     /// with no picture.
     pub fn ground_shape(&self) -> Option<GroundShape> {
-        self.shape.clone()
+        self.shape
     }
 
     /// Whether it is solid on the rectangle its model covers as seen on its street: a parked vehicle
@@ -733,7 +733,7 @@ impl BodySpec {
 
     /// The pieces it declared, none for a body that is one piece at the origin.
     pub fn declared_pieces(&self) -> Vec<BodyPiece> {
-        self.pieces.clone()
+        self.declared.clone()
     }
 
     /// Who stands beside it and stops her, each a piece at his feet; nobody for almost every row.
@@ -743,7 +743,7 @@ impl BodySpec {
 
     /// When its body is solid to her: from its first frame, once it starts, or while a boom's arm is down.
     pub fn solid_from(&self) -> SolidWhen {
-        self.solid_when.clone()
+        self.solid_when
     }
 
     /// Whether it is a door's boom, solid only while lowered.
@@ -786,7 +786,7 @@ impl BodySpec {
     /// How it lies on its street: as a spread across it, along it, across it, parked along it with its lane's
     /// traffic, or as it faces.
     pub fn lies(&self) -> Lie {
-        self.lie.clone()
+        self.lie
     }
 
     /// **How wide its body's picture is drawn along its run, in px**: twice its reach, **floored at**
@@ -799,8 +799,8 @@ impl BodySpec {
 
 impl BodySpec {
     fn made(mut self) -> Self {
-        self.laid = if !self.pieces.is_empty() {
-            self.pieces.clone()
+        self.laid = if !self.declared.is_empty() {
+            self.declared.clone()
         } else if let Some(shape) = self.shape {
             vec![BodyPiece::whole(shape)]
         } else {
@@ -846,7 +846,7 @@ impl BodySpec {
             fills_as: "",
             loops_as: "",
             row_on_the_road: "",
-            pieces: Vec::new(),
+            declared: Vec::new(),
             people_beside: Vec::new(),
             solid_when: SolidWhen::Always,
             stands_as: StandsAs::Undeclared,

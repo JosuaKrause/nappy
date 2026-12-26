@@ -203,7 +203,7 @@ impl PursuitSpec {
 
     /// How its chase begins.
     pub fn start(&self) -> Start {
-        self.start.clone()
+        self.start
     }
 
     /// How long a pursuer that waited for her warns before it charges, in seconds.

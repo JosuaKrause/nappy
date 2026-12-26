@@ -144,8 +144,6 @@ const SHADOW: &str = "- 2 1 2 2 2 1 2 3 2 4 2 5 2 4 2 3 2 1 2 2 2 2 2 1 2 3 2 5 
 const CAT: &str =
     "turning 1 aside 5 tail_1 1 tail_2 2 tail_3 1 tail_2 1 tail_1 1 aside 3 turning 1 - 80";
 
-const BREATH: &str = "- 1 01 1 02 1 03 1 04 1 05 1 06 1 07 1 08 1 09 1 10 1 ";
-
 const DRAFT: &str = concat!(
     "- 1 01 1 02 1 03 1 04 1 05 1 06 1 07 1 08 1 09 1 10 1 ",
     "- 1 01 1 02 1 03 1 04 1 05 1 06 1 07 1 08 1 09 1 10 1 ",
