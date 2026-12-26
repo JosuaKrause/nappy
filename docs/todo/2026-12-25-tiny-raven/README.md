@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # tiny-raven — The crash's rule at the station's door has a test, and day 13's guard asks the cover rule · filed 2026-12-25
 
