@@ -287,3 +287,63 @@ fn one_behind_counts_as_beside_it_within_twelve_px() {
     assert_eq!(back(11.0).room_along(&way, 500.0), f64::INFINITY);
     assert!(back(13.0).room_along(&way, 500.0).is_finite());
 }
+
+/// A turn longer than its vehicle reaches is asked of the whole box round its places: ground beside its first place
+/// finds it, as far off as any of the vehicle's ground is seen and no further.
+#[test]
+fn the_places_of_an_arc_count_as_far_from_every_one_of_them_as_the_vehicle_reaches() {
+    let truck = VehicleFootprint::of("fire_truck");
+    let mut way = DrivenWay::new(&truck);
+    way.goes_straight(Vec2::ZERO, Vec2::RIGHT, 100.0);
+    for place in [at(400.0, 0.0), at(500.0, 40.0), at(600.0, 300.0)] {
+        way.passes(place, Vec2::RIGHT);
+    }
+    let reach = truck.reach();
+    assert!(reach < 200.0, "the last place is out of its reach: {reach}");
+    let pieces = |left: f64, top: f64| {
+        way.pieces_near(Rect {
+            position: at(left, top),
+            size: at(10.0, 10.0),
+        })
+        .len()
+    };
+    assert_eq!(pieces(395.0, -5.0), 4, "on its first place");
+    assert_eq!(
+        pieces(400.0 - reach - 9.0, -5.0),
+        4,
+        "just inside, before it"
+    );
+    assert_eq!(pieces(400.0 - reach - 11.0, -5.0), 1, "just outside");
+    assert_eq!(
+        pieces(595.0, 300.0 + reach - 1.0),
+        4,
+        "just inside, past the last"
+    );
+    assert_eq!(pieces(595.0, 300.0 + reach + 1.0), 1);
+}
+
+#[test]
+fn a_piece_of_a_way_tells_what_it_was_made_of() {
+    let way = straight(100.0);
+    assert_eq!(way.vehicle(), &crowd_car());
+    let piece = WayPiece::new(&crowd_car(), at(5.0, 6.0), Vec2::DOWN, 40.0, 12.0);
+    assert_eq!((piece.begins_after(), piece.length()), (12.0, 40.0));
+    assert_eq!(piece.heading(), Vec2::DOWN);
+    assert_eq!(piece.place(10.0), at(5.0, 16.0));
+    assert_eq!(
+        piece.there(),
+        VehicleThere::new(&crowd_car(), at(5.0, 6.0), Vec2::DOWN)
+    );
+}
+
+/// Two cars' ground overlaps by as much as the least they would have to move apart, and is below nothing with room
+/// between them.
+#[test]
+fn the_overlap_of_two_cars_is_the_least_way_out() {
+    let half = crowd_car().half_extents(Vec2::RIGHT);
+    let one = car(at(3.0, 7.0), Vec2::RIGHT);
+    assert_eq!(one.at(), at(3.0, 7.0));
+    let along = |x: f64| one.overlap(at(3.0 + x, 7.0), Vec2::RIGHT, half);
+    assert!((along(2.0 * half.x() - 5.0) - 5.0).abs() < 0.001);
+    assert!((along(2.0 * half.x() + 3.0) + 3.0).abs() < 0.001);
+}

@@ -147,3 +147,14 @@ fn a_smaller_map_counts_its_own_cells() {
         Cell::new(4, 2)
     );
 }
+
+/// Along one axis: a street's three bands, then its block, and the same again one period on and back.
+#[test]
+fn an_axis_tells_where_each_of_its_cells_begins() {
+    let lattice = square(8, 3, 2);
+    let axis = CellAxis::new(lattice.up());
+    let starts: Vec<i64> = (0..8).map(|index| axis.start_of(index)).collect();
+    assert_eq!(starts, [0, 2, 5, 7, 9, 11, 13, 15]);
+    assert_eq!(axis.start_of(7 + 2), 15 + 5);
+    assert_eq!(axis.start_of(-1), -2);
+}

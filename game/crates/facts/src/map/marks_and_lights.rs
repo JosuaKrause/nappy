@@ -89,7 +89,7 @@ pub struct ChalkMarks {
     tiles: Vec<Cell>,
     /// Mouth -> the tile its mark stands on.
     by_mouth: OrderedMap<Cell, Cell>,
-    /// Every tile of `_tiles`, as a set.
+    /// Every tile of `tiles`, as a set.
     set: CellSet,
     /// The ground each one's picture lies on.
     pictures: Vec<Rect>,
@@ -203,7 +203,7 @@ impl TrafficSignals {
         self.is_signalled(junction) && !self.green_for(junction, vertical)
     }
 
-    /// Whether the lights have power (see `_powered`).
+    /// Whether the lights have power (see `powered`).
     pub fn is_powered(&self) -> bool {
         self.powered
     }

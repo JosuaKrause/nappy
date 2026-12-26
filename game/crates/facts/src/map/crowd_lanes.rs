@@ -52,7 +52,7 @@ impl CrowdLanes {
 
     /// World coordinate of the line of the lane named `offset` in corridor `index` (`StreetLane.line()`). Where a
     /// car drives, and where a sidewalk lane's own tile has its middle. A walker stands `SIDEWALK_LANE_SPREAD` off
-    /// it — see `walker_lane_centre`.
+    /// it — see `walker_lane_center`.
     /// Old name: `lane_centre`.
     pub fn lane_center(street: &StreetSection, index: i64, offset: i64) -> f64 {
         let lane = street
@@ -159,10 +159,10 @@ impl CrowdLanes {
         axis_blocks / 2
     }
 
-    /// How busy a corridor is *for one kind of traffic*. A pedestrianised street is the whole reason this is not
-    /// one number. There is no carriageway on it, so a car's weight there is zero — not low, zero, because a car
-    /// that picks it has nowhere legal to be and diverts out on its first frame, which reads as cars appearing in a
-    /// precinct and immediately leaving.
+    /// How busy a corridor is *for one kind of traffic*. A pedestrianized street is why this is not one number: it
+    /// weighs `PRECINCT_BUSYNESS` for walkers, while for cars it keeps the weight it would have as any other street,
+    /// since a precinct is only a stretch of one. So a car can be set down in such a street, and it diverts at the
+    /// posts.
     pub fn busyness_for(map: &CityMap, vertical: bool, index: i64, cars: bool) -> f64 {
         for span in map.precinct_stretches() {
             if span.runs_up != vertical || span.corridor != index {

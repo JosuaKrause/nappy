@@ -365,3 +365,97 @@ fn a_vehicle_whose_middle_is_behind_the_car_does_not_hold_it() {
         f64::INFINITY
     );
 }
+
+/// A vehicle 120 px long and 40 wide, five circles from nose to tail, standing with its middle at `place`.
+fn a_van(moves: &mut ProposedMoves, place: Vec2, heading: Vec2) -> MoveId {
+    let mut the_move = MoveProposal::new(false);
+    the_move.use_a_long_body(at(60.0, 20.0), heading);
+    moves.join(the_move, place)
+}
+
+fn lay_the_body(moves: &mut ProposedMoves, id: MoveId, half: Vec2, heading: Vec2) {
+    moves
+        .the_move_mut(id)
+        .expect("listed")
+        .use_a_long_body(half, heading);
+}
+
+/// A vehicle that turns is laid out anew, and its middle is where the new layout has it: a car just past that middle
+/// drives out before it, one short of it minds its nose.
+#[test]
+fn a_long_body_that_turns_is_minded_by_where_its_middle_is_now() {
+    let mut moves = ProposedMoves::default();
+    let id = a_van(&mut moves, Vec2::ZERO, Vec2::RIGHT);
+    let mut pass = gathered(&moves);
+    lay_the_body(&mut moves, id, at(60.0, 20.0), Vec2::DOWN);
+    pass.gather(&moves);
+    let room = |from: Vec2| pass.room_ahead(from, Vec2::DOWN, at(30.0, 16.0));
+    let edge = |from: Vec2| pass.edge_ahead(from, Vec2::DOWN, 16.0, 40.0, 300.0, 0.0, false);
+    assert_eq!(room(at(0.0, 10.0)), f64::INFINITY);
+    assert_eq!(edge(at(0.0, 10.0)), f64::INFINITY);
+    // Its tail lies 40 px short of its middle.
+    assert_eq!(room(at(0.0, -100.0)), 10.0);
+    assert_eq!(edge(at(0.0, -100.0)), 40.0);
+}
+
+/// A vehicle of two circles is a vehicle: standing since it came, a car minds it all the same.
+#[test]
+fn a_vehicle_of_two_circles_that_never_moved_is_not_driven_into() {
+    let mut moves = ProposedMoves::default();
+    let id = a_van(&mut moves, Vec2::ZERO, Vec2::RIGHT);
+    lay_the_body(&mut moves, id, at(60.0, 40.0), Vec2::RIGHT);
+    let places = moves.the_move(id).expect("listed").body_places().len();
+    assert_eq!(places, 2);
+    let mut pass = gathered(&moves);
+    pass.gather(&moves);
+    assert!(pass.has_keepers_for_cars());
+    assert_eq!(
+        pass.room_ahead(at(-100.0, 0.0), Vec2::RIGHT, at(30.0, 16.0)),
+        10.0
+    );
+}
+
+/// A body that gets shorter has no more parts than it is made of now.
+#[test]
+fn a_body_that_gets_shorter_keeps_no_part_it_has_no_longer() {
+    let mut moves = ProposedMoves::default();
+    let id = a_van(&mut moves, Vec2::ZERO, Vec2::RIGHT);
+    moves
+        .the_move_mut(id)
+        .expect("listed")
+        .be_walked_round(true);
+    let mut pass = gathered(&moves);
+    assert_eq!(pass.walker_keepers_near(Vec2::ZERO).len(), 5);
+    lay_the_body(&mut moves, id, at(30.0, 20.0), Vec2::RIGHT);
+    pass.gather(&moves);
+    assert_eq!(pass.walker_keepers_near(Vec2::ZERO).len(), 2);
+    assert_eq!(
+        pass.room_ahead(at(-100.0, 0.0), Vec2::RIGHT, at(30.0, 16.0)),
+        40.0
+    );
+}
+
+/// What the pass knew of a figure goes with the gathering that finds no body on it: it comes back as a new one.
+#[test]
+fn a_figure_with_no_body_for_one_gathering_is_new_when_it_has_one_again() {
+    let mut moves = ProposedMoves::default();
+    let id = figure(&mut moves, at(100.0, 0.0), 8.0);
+    let mut pass = gathered(&moves);
+    step_figure(&mut moves, id, at(100.0, 1.0));
+    pass.gather(&moves);
+    assert!(pass.has_keepers_for_cars(), "it has moved");
+    moves.the_move_mut(id).expect("listed").use_body_radius(0.0);
+    pass.gather(&moves);
+    moves.the_move_mut(id).expect("listed").use_body_radius(8.0);
+    pass.gather(&moves);
+    assert!(!pass.has_any(), "and is not known to have");
+}
+
+#[test]
+fn a_keeper_stands_where_its_part_of_the_body_does() {
+    let mut moves = ProposedMoves::default();
+    let id = a_van(&mut moves, at(100.0, 8.0), Vec2::RIGHT);
+    let the_move = moves.the_move(id).expect("listed");
+    let keeper = CourseKeeper::new(id, the_move, 4);
+    assert_eq!((keeper.at(), keeper.step()), (at(140.0, 8.0), Vec2::ZERO));
+}
