@@ -13,8 +13,8 @@ what is on them.
   one for each picture in the order of the names, `<name> <sheet's number> <x> <y> <wide> <high>`.
   Where the picture was drawn larger than what of it is on the sheet, four numbers more say where that
   lies on it and how large it was. Last a line `rest` and under it, as one record, what else
-  `picture_sizes.json` has: the boxes of the modelled figures, and the outlines of what stands on
-  roofs where the bake made them. It says all that `regions.json` and `picture_sizes.json` say, and is
+  `picture_sizes.json` has, the boxes of the modelled figures, and the outlines of what stands on
+  roofs. It says all that `regions.json` and `picture_sizes.json` say, and is
   read in a tenth of the time.
 
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only
@@ -41,6 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BAKED = ROOT / "build" / "bake-without-godot"
 PACKED = ROOT / "build" / "page-sheets"
 SIZES = ROOT / "game" / "crates" / "rows" / "data" / "picture_sizes.json"
+ROOFS = ROOT / "game" / "crates" / "houses" / "tests" / "old_game" / "answers" / "outlines.txt"
 # What of the packing changes a packed file, so that another way of packing finds none of the old ones.
 WAY = "lossless-exact-q100-m6"
 
@@ -60,6 +61,20 @@ def pack(sheet: Path) -> tuple[str, Path]:
     return sheet.stem, packed
 
 
+def roof_outlines() -> dict[str, list[list[int]]]:
+    """The outline of each thing that stands on a roof, whose shade is made of it.
+
+    The bake does not trace them, so they are the engine's own answer, asked by
+    `game/recordings/houses/ask.sh`; a bake that does puts its own beside the pictures' sizes and is
+    taken instead."""
+    outlines = {}
+    for line in ROOFS.read_text().splitlines():
+        if line.startswith("outline "):
+            _, name, _, all_of_it = line.split(" ")
+            outlines[name] = [[int(number) for number in one.split(",")] for one in all_of_it.split(";")]
+    return outlines
+
+
 def table(regions: dict[str, Any], sizes: dict[str, Any]) -> str:
     """The table's text, from the bake's own two files."""
     sheets = list(regions["pages"])
@@ -73,7 +88,7 @@ def table(regions: dict[str, Any], sizes: dict[str, Any]) -> str:
         if " " in name or not all(isinstance(word, int) for word in words[1:]):
             raise ValueError(f"the picture {name} does not fit on a line")
         lines.append(" ".join(map(str, words)))
-    rest = {name: record for name, record in sizes.items() if name != "pictures"}
+    rest = {"roof_outlines": roof_outlines(), **{name: of for name, of in sizes.items() if name != "pictures"}}
     lines += ["rest", json.dumps({"pictures": {}, **rest}, separators=(",", ":"))]
     return "\n".join(lines) + "\n"
 
