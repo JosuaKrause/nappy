@@ -46,32 +46,32 @@ impl RegionPlan {
 
     /// The boundary segments that are wall today.
     pub fn wall_segments(&self) -> &[Segment] {
-        todo!()
+        &self.walls
     }
 
     /// The boundary segments the day's tree crosses, each a door.
     pub fn door_segments(&self) -> &[Segment] {
-        todo!()
+        &self.doors
     }
 
     /// The crossing alleys' rects that are wall today.
     pub fn walled_alleys(&self) -> &[CellRect] {
-        todo!()
+        &self.alley_walls
     }
 
     /// The plans the wall's bodies stand as.
     pub fn wall_plans(&self) -> &[EventPlan] {
-        todo!()
+        &self.wall_bodies
     }
 
     /// The plans the doors' bodies stand as.
     pub fn door_plans(&self) -> &[EventPlan] {
-        todo!()
+        &self.door_bodies
     }
 
     /// Where the traffic lights taken down for the day stand.
     pub fn lights_taken_down(&self) -> &[Vec2] {
-        todo!()
+        &self.lights_down
     }
 
     /// The gates of today's street doors, in the order of `door_segments()`.
@@ -81,37 +81,37 @@ impl RegionPlan {
 
     /// Records `segment` as wall today.
     pub fn add_wall(&mut self, segment: Segment) {
-        todo!()
+        self.walls.push(segment);
     }
 
     /// Records `segment` as a door today.
     pub fn add_door(&mut self, segment: Segment) {
-        todo!()
+        self.doors.push(segment);
     }
 
     /// Records a crossing alley's `rect` as wall today.
     pub fn add_walled_alley(&mut self, rect: CellRect) {
-        todo!()
+        self.alley_walls.push(rect);
     }
 
     /// Takes the traffic lights standing at `places` down for the day.
     pub fn take_down_lights(&mut self, places: &[Vec2]) {
-        todo!()
+        self.lights_down.extend_from_slice(places);
     }
 
     /// Adds the plan one wall body stands as.
     pub fn add_wall_plan(&mut self, body: EventPlan) {
-        todo!()
+        self.wall_bodies.push(body);
     }
 
     /// Adds the plans a wall stands as.
     pub fn add_wall_plans(&mut self, bodies: Vec<EventPlan>) {
-        todo!()
+        self.wall_bodies.extend(bodies);
     }
 
     /// Adds the plan one door body stands as.
     pub fn add_door_plan(&mut self, body: EventPlan) {
-        todo!()
+        self.door_bodies.push(body);
     }
 
     /// Adds the gate of the street door just recorded.
@@ -141,7 +141,12 @@ impl GateState {
     /// The old default of `at`: `Vector2.ZERO`.
     /// The old default of `holds_cars`: `true`.
     pub fn new(at: Vec2, holds_cars: bool) -> Self {
-        todo!()
+        Self {
+            position: at,
+            raised: !holds_cars,
+            stopped_for: 0.0,
+            holds_cars,
+        }
     }
 
     /// Whether the crowd holds a car here until the boom rises: true for every door's gate but the main road's,
@@ -149,37 +154,40 @@ impl GateState {
     /// the planner that stands the door, so the crowd asks the gate rather than working out again which street it
     /// stands on.
     pub fn holds_cars(&self) -> bool {
-        todo!()
+        self.holds_cars
     }
 
     /// Where the gate stands, in world space: what `Crowd` measures a car's and her distance from.
     pub fn ground_point(&self) -> Vec2 {
-        todo!()
+        self.position
     }
 
     /// Whether the boom's arm is up right now.
     pub fn is_boom_up(&self) -> bool {
-        todo!()
+        self.raised
     }
 
     /// Raises or lowers the boom. `Crowd._stop_for_gates()` is the only caller; the instance only asks
     /// `is_boom_up()`, once a frame, to choose which of the four boom textures to draw.
     pub fn set_boom_up(&mut self, up: bool) {
-        todo!()
+        self.raised = up;
     }
 
     /// How long the car at the front of this gate's queue has been held at the stop line, in seconds.
     pub fn held_for(&self) -> f64 {
-        todo!()
+        self.stopped_for
     }
 
     /// Counts `seconds` more of the car at the front being held at the stop line.
     pub fn hold_for(&mut self, seconds: f64) {
-        todo!()
+        self.stopped_for += seconds;
     }
 
     /// Forgets the hold: nobody is held at this gate's stop line.
     pub fn release_hold(&mut self) {
-        todo!()
+        self.stopped_for = 0.0;
     }
 }
+
+#[cfg(test)]
+mod tests;
