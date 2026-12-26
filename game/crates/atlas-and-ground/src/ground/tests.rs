@@ -441,6 +441,40 @@ fn a_floors_repeats_count_from_where_the_paving_says() {
     assert!(off_the_corner);
 }
 
+/// The ground's layer is drawn in the order it is listed, so a floor listed later hides what lies on it.
+#[test]
+fn a_tiles_floor_is_laid_before_the_curb_on_it() {
+    let lattice = game_lattice();
+    let city = streets(&lattice, three_streets(&lattice), |_| None);
+    let floors = Floors::new(|_| tiles::SIDEWALK);
+    let sheet = Sheet::of_the_ground_pictures();
+    let asked = GroundAsk {
+        city: city.so_far(),
+        dressing: &floors,
+        route: None,
+        pictures: &sheet,
+    };
+    let tile = Cell::new(
+        (lattice.up().start_of(1) + lattice.up().curb_lanes()[0]) as i32,
+        lattice.block_rect(Cell::ONE).position.y + 1,
+    );
+    let key = scenery_regions::key_for(tile);
+    let region = lay(&mut Paving::new(asked.city), &asked, key);
+    let rect = asked.city.map.grid().rect_of(CellRect::at(tile, Cell::ONE));
+    let laid: Vec<i64> = region
+        .pieces
+        .iter()
+        .filter(|piece| rect.has_point(piece.on.center()))
+        .map(|piece| sheet.what(piece.picture).0)
+        .collect();
+    let floor = laid.iter().rposition(|&of| of == tiles::SIDEWALK);
+    let curb = laid.iter().position(|&of| of == source_of("curb_e"));
+    assert!(
+        floor.is_some() && curb.is_some() && floor < curb,
+        "{laid:?}"
+    );
+}
+
 #[test]
 fn a_square_has_what_lies_on_its_streets_and_the_yellow_curb_of_the_days_walk() {
     let lattice = game_lattice();

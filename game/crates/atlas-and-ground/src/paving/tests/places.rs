@@ -656,6 +656,19 @@ const ARMS: [(f64, f64, f64, f64); 4] = [
     (816.0, 696.0, 80.0, 96.0),
 ];
 
+/// A lid on a tile narrower than its picture reaches over a curb beside it, which stays on top.
+#[test]
+fn a_junction_lays_its_lid_first() {
+    let city = a_city();
+    let now = city.so_far();
+    let paving = Paving::new(now);
+    let lidded = (0..16)
+        .map(|y| paving.junction(now, Cell::new(1, y)))
+        .find(|found| found.iter().any(|lying| lying.source == source_of("lid")))
+        .expect("every other junction has a lid");
+    assert_eq!(lidded[0].source, source_of("lid"));
+}
+
 #[test]
 fn a_junction_lays_its_arms_north_south_west_east_and_then_its_corners() {
     let city = a_city();
@@ -759,6 +772,32 @@ fn a_street_lays_each_sides_curb_and_gutter_then_its_line_and_the_bars() {
             whole("stop_east", 1208.0, 747.0, ROAD),
         ]
     );
+}
+
+/// A cover reaches over the line and a drain lies over the gutter, so what is listed later is on top.
+#[test]
+fn a_streets_lots_are_laid_over_its_gutters_and_under_its_line_and_stop_bars() {
+    let city = a_city();
+    let now = city.so_far();
+    let paving = Paving::new(now);
+    for runs_up in [true, false] {
+        let mut seen = BTreeSet::new();
+        for block in (0..8).map(|y| Cell::new(1, y)) {
+            let ranks: Vec<u8> = paving
+                .street(now, block, runs_up)
+                .iter()
+                .map(|lying| match name(lying).split('_').next() {
+                    Some("curb" | "gutter") => 0,
+                    Some("line") => 2,
+                    Some("stop") => 3,
+                    _ => 1,
+                })
+                .collect();
+            assert!(ranks.is_sorted(), "{block:?}: {ranks:?}");
+            seen.extend(ranks);
+        }
+        assert_eq!(seen.len(), 4, "{seen:?}");
+    }
 }
 
 #[test]

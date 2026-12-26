@@ -34,6 +34,26 @@ fn an_edge_lies_on_its_line_with_its_floor_beside_it() {
 }
 
 #[test]
+fn a_fences_rail_is_laid_after_the_grass_under_it() {
+    for fence in [tiles::FENCE, tiles::FENCE_EAST] {
+        let sheet = Sheet::new([
+            (tiles::GRASS, 0, Vec2::new(32.0, 32.0)),
+            (fence, 0, Vec2::new(32.0, 320.0)),
+        ]);
+        let mut region = Region::default();
+        let rect = Rect::new(0.0, 0.0, 44.0, 48.0);
+        region.lay(rect, fence, 0, Vec2::ZERO, &sheet);
+        let mut laid: Vec<i64> = region
+            .pieces
+            .iter()
+            .map(|piece| sheet.what(piece.picture).0)
+            .collect();
+        laid.dedup();
+        assert_eq!(laid, [tiles::GRASS, fence]);
+    }
+}
+
+#[test]
 fn a_tile_of_grass_is_one_whole_picture_on_its_middle_over_the_plain_grass() {
     let square = Vec2::new(32.0, 32.0);
     let sheet = Sheet::new([(tiles::GRASS, 0, square), (tiles::GRASS, 3, square)]);
