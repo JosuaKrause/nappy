@@ -743,7 +743,7 @@ The rules, and they are separable:
   main road: what drives along it owes her its horn alone. **Once she is on a road with the right, she keeps it until she
   is at a curb**, through amber and red, so she can stand on the main road and hold it.
 - **It drives no faster than it can stand from in the least time she needs to touch it**, at a run, at whatever
-  angle, her body and her stroller counted (`HerGround`, `VehicleTouch`), until its tail is past her. It goes by at a crawl
+  angle, her body and her stroller counted (`HerGround`, `VehicleThere`), until its tail is past her. It goes by at a crawl
   (`CarStrategy.CRAWLS_AT`, 30 px/s) or not at all. So the lane beside her passes the slower the nearer she stands to the
   road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
   she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
@@ -751,7 +751,7 @@ The rules, and they are separable:
 - **One she runs up on from behind counts her before she is level with it.** She runs faster than any car drives, so she
   is not left behind for its driving on. While any of it is over her crosswalk or still comes to it, it goes no faster than
   it can stand from before she could be in front of its middle, which is where it strikes (`WayPastHer`,
-  `VehicleTouch.seconds_until_in_front()`). At its full speed that begins with her some 70 px behind its middle; who stands
+  `VehicleThere.seconds_until_in_front()`). At its full speed that begins with her some 70 px behind its middle; who stands
   there or walks after it holds back only one she is all but level with. A car that is off the crosswalk drives on.
 - **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
   its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the

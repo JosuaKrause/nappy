@@ -189,7 +189,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 		if car.is_lethal_at(at):
 			found = "struck"
 			break
-		var part := touch.side_touched(car.global_position, car.facing_now(), HerGround.new(at,
+		var part := touch.there(car.global_position, car.facing_now()).side_touched(HerGround.new(at,
 				at + faces * Tuning.PLAYER_BODY_RADIUS, Stroller.PRAM_BODY_RADIUS))
 		if part != VehicleTouch.Touched.NONE:
 			if part == VehicleTouch.Touched.FRONT_OR_SIDE and not car.global_position.is_equal_approx(was):

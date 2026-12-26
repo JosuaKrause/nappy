@@ -571,10 +571,10 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	if near.is_empty() and not sets_off:
 		return WayPastHer.behind_one_that_stands() if queues else WayPastHer.new()
 	var way := its_way()
-	var answer := WayPastHer.of(way, _touch, _brakes, her.ground(), her.going(), near)
+	var answer := WayPastHer.of(way, _brakes, her.ground(), her.going(), near)
 	# One that has no pace at all stands whatever else is asked.
 	if sets_off and answer.pace() > 0.0:
-		answer.ask_to_set_off(way, _touch, her.ground(), her.going(), reach)
+		answer.ask_to_set_off(way, her.ground(), her.going(), reach)
 	return answer
 
 ## **It keeps over for `her` at the curb beside its way** (`LaneBerth.beside()`): in the lane it drives as far as it drives
@@ -682,7 +682,7 @@ var _straight_ahead_by: Dictionary[bool, float] = {}
 ## **The way it will drive from here**: straight on over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT`, or its
 ## run-up, its arc and the lane it lands in as far as it sees her.
 func its_way() -> DrivenWay:
-	var way := DrivenWay.new()
+	var way := DrivenWay.new(_car)
 	var turn := _lane.turn()
 	if _lane.has_just_turned_in():
 		way.turns_onto(_lane.is_vertical())

@@ -2086,9 +2086,10 @@ sidewalk's people by what their pictures show, so where a picture reaches past t
 to be, up to a tenth of him can still be covered. **Not judged, and so what can be covered**: the guards of
 the region wall's roadblocks, whom a seal's vehicle can cover wholly (the wall and the seals are each
 placed by a planner of their own, and these guards are cold: they never notice her, catch her or cost her
-anything); the guard at a checkpoint's hut; the region wall's doors; the truck crane of a shut street, which
-is the closure's and no plan; the crash's two drivers and two onlookers, whom nothing covers since the street a
-crash shuts has no other event in it; and what is put down while she walks by the resistance or a fire's engine.
+anything); the guard at a checkpoint's hut; the region wall's doors; the crash's two drivers and two onlookers,
+whom nothing covers since the street a crash shuts has no other event in it; and what is put down while she
+walks by the resistance or a fire's engine. The truck crane of a shut street is not asked about as a vehicle
+that could cover somebody: it is the closure's and no plan, and stands on closed ground where nobody is put.
 
 **The day's density is the declared table** (`PlacementDensity`; "The density, and why it is a
 declared table", below): for each view, kind of ground and act, how many events a unit's bag holds

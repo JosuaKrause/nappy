@@ -99,7 +99,7 @@ func _test_a_pacing_car_goes_by_both_ways(t: TestRunner, map: CityMap) -> void:
 				var was := car.global_position
 				var faced := car.facing_now()
 				car.step(STEP)
-				nearest = minf(nearest, touch.gap(car.global_position, car.facing_now(), her))
+				nearest = minf(nearest, touch.there(car.global_position, car.facing_now()).gap(her))
 				turns += int(car.facing_now().dot(faced) < -0.99)
 				sideways = maxf(sideways, absf(car.global_position.y - was.y))
 			var here := "a pacing car, her %.0f px along its beat and %.1f px behind the curb" % [on, back]
@@ -166,14 +166,14 @@ func _it_goes_by(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, dir
 		if car.is_gone() or car.is_on_its_way_out():
 			break
 		var here := car.global_position
-		went.nearest = minf(went.nearest, touch.gap(here, car.facing_now(), her))
+		went.nearest = minf(went.nearest, touch.there(here, car.facing_now()).gap(her))
 		var along := (here - was).dot(forward)
 		if along > 0.01:
 			went.slowest = minf(went.slowest, along / STEP)
 			went.ends_at = along / STEP
 		if turning == 0.0 and along > 0.1:
 			went.slants = maxf(went.slants, absf((here - was).dot(forward.orthogonal())) / along)
-		if car.facing_now().dot(forward) > 0.99 and touch.is_past(here, car.facing_now(), her):
+		if car.facing_now().dot(forward) > 0.99 and touch.there(here, car.facing_now()).is_past(her):
 			went.passed = true
 			var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, way))
 			went.ends_off_its_line = absf((here.x if up else here.y) - line)

@@ -11,8 +11,9 @@ import { resolve, join, extname, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { BrowserScratch, cloneRoot } from './browser-scratch.mjs';
 
-const usage = `usage: node tools/web-template/browser-check.mjs --export DIR --output DIR --browser FILE [--help|-h]
+const usage = `usage: node tools/web-template/browser-check.mjs --export DIR --output DIR --browser FILE [--cases] [--help|-h]
 Requires Node 22 and Chrome/Chromium. Exercises title/play, save/reload, later days and escape.
+With --cases the export is patches/cases' and not the game's: its answers are read (tools/check-web-engine.sh).
 The output directory must not exist; logs/screenshots/results go there, never into the game.
 The browser runs in a temporary profile that is removed afterwards; it is closed through CDP
 and waited for. It is launched without Chrome's macOS code-sign clone, and removes only a clone lsof
@@ -23,7 +24,7 @@ let options;
 try {
   options = parseArgs({ options: {
     export: { type: 'string' }, output: { type: 'string' }, browser: { type: 'string' },
-    help: { type: 'boolean', short: 'h' },
+    cases: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   } }).values;
   if (options.help) { process.stdout.write(usage); process.exit(0); }
   assert(options.export && options.output && options.browser);
@@ -115,6 +116,67 @@ const load = async (name, query, expected) => {
   await pause(1500);
   await snapshot(name);
   results.push({ name, expected, boot: logs.slice(start).filter(line => line.includes('[Main]')) });
+};
+const playTheGame = async () => {
+  await load('title', '?debug=1', '[Main] day 1 started');
+  await key(' ', 'Space', 32);
+  const firstSave = await until(saved, 'persisted day save');
+  assert.equal(firstSave.day_under_way, true);
+  await hold('ArrowUp', 'ArrowUp', 38, 2000);
+  await snapshot('walking');
+  await load('resume', '?debug=1', '[Main] day 1 started');
+  const resumedSave = await until(async () => { const value = await saved(); return value && !value.day_under_way ? value : null; }, 'resumed dawn persisted');
+  assert.equal(typeof firstSave.state.run_seed, 'number');
+  assert.equal(resumedSave.state.run_seed, firstSave.state.run_seed);
+  assert.equal(resumedSave.state.nerves, firstSave.state.nerves - 1);
+  results.push({ save: { first: firstSave, resumed: resumedSave } });
+  await load('transition-setup', '?debug=1&seed=4242&meters=99.9,0', '[Main] day 1 started');
+  const transitionStart = logs.length;
+  // A nearly settled baby makes the win and summary bounded. The game still handles movement,
+  // sleep, the win and next-day construction through ordinary input. She walks north into her
+  // own front step and falls asleep on it, which wins the day on the spot. Day 1's first attempt
+  // opens with the opening shot, which a key starts under the morning fade (the title goes to black
+  // over 0.4 s and the shot begins under the black, which the game logs, so no key skips it before then) and a fresh key
+  // press skips (the held key's repeats are echoes, which the shot ignores), so the walk begins once
+  // play has.
+  await key(' ', 'Space', 32);
+  await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] opening shot begun')), 'the opening shot begins');
+  await key(' ', 'Space', 32);
+  // No wait follows the skip: the held key below is itself a fresh press, so it skips the shot if the
+  // Space did not, and the game reads a held key's state once play has begun.
+  // The walk lasts as long as the page's frame rate makes it, so the key is held until the game says
+  // the day ended, never for a fixed time: a slow runner reaches her step later, not never.
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  try {
+    await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] day ended')), 'the walk ends the day');
+  } finally {
+    await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+  }
+  await snapshot('day-summary');
+  const ended = logs.slice(transitionStart).find(line => line.includes('[Main] day ended'));
+  assert(ended.includes('day ended: WON'), `the scripted walk did not win the day: ${ended} (see day-summary.png)`);
+  await key(' ', 'Space', 32);
+  // A second day 1 is the lost day's retry: said at once rather than as a two-minute timeout.
+  await until(() => {
+    const since = logs.slice(transitionStart);
+    assert(!since.some(line => line.includes('[Main] day 1 started')),
+      'day 1 restarted: the scripted walk lost the day (see day-summary.png)');
+    return since.some(line => line.includes('[Main] day 2 started'));
+  }, 'summary to day 2');
+  await snapshot('day-2');
+  results.push({ name: 'summary-to-day-2', boot: logs.slice(transitionStart).filter(line => line.includes('[Main]')) });
+  for (const day of [8, 14]) await load(`day-${day}`, `?debug=1&seed=4242&day=${day}`, `[Main] day ${day} started`);
+  await load('escape', '?debug=1&seed=4242&escape=1', 'atlas pages held from escape');
+  assert.deepEqual(errors, [], 'Engine/browser errors');
+};
+const readTheCases = async () => {
+  await load('cases', '', '[cases] done');
+  const answers = logs.filter(line => line.startsWith('[cases] '));
+  results.push({ cases: answers });
+  assert.deepEqual(answers.filter(line => line.startsWith('[cases] WRONG')), [], 'Wrong answers');
+  assert(answers.some(line => / 0 wrong$/.test(line)), 'The cases say how many were wrong');
+  // One case is a script that no longer compiles, which the engine reports.
+  assert.deepEqual(errors.filter(line => !line.includes('Parse Error')), [], 'Engine/browser errors');
 };
 let success = false;
 let failure = null;
@@ -219,56 +281,7 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   const version = await call('Browser.getVersion');
   results.push({ browser: version.product, userAgent: version.userAgent });
-  await load('title', '?debug=1', '[Main] day 1 started');
-  await key(' ', 'Space', 32);
-  const firstSave = await until(saved, 'persisted day save');
-  assert.equal(firstSave.day_under_way, true);
-  await hold('ArrowUp', 'ArrowUp', 38, 2000);
-  await snapshot('walking');
-  await load('resume', '?debug=1', '[Main] day 1 started');
-  const resumedSave = await until(async () => { const value = await saved(); return value && !value.day_under_way ? value : null; }, 'resumed dawn persisted');
-  assert.equal(typeof firstSave.state.run_seed, 'number');
-  assert.equal(resumedSave.state.run_seed, firstSave.state.run_seed);
-  assert.equal(resumedSave.state.nerves, firstSave.state.nerves - 1);
-  results.push({ save: { first: firstSave, resumed: resumedSave } });
-  await load('transition-setup', '?debug=1&seed=4242&meters=99.9,0', '[Main] day 1 started');
-  const transitionStart = logs.length;
-  // A nearly settled baby makes the win and summary bounded. The game still handles movement,
-  // sleep, the win and next-day construction through ordinary input. She walks north into her
-  // own front step and falls asleep on it, which wins the day on the spot. Day 1's first attempt
-  // opens with the opening shot, which a key starts under the morning fade (the title goes to black
-  // over 0.4 s and the shot begins under the black, which the game logs, so no key skips it before then) and a fresh key
-  // press skips (the held key's repeats are echoes, which the shot ignores), so the walk begins once
-  // play has.
-  await key(' ', 'Space', 32);
-  await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] opening shot begun')), 'the opening shot begins');
-  await key(' ', 'Space', 32);
-  // No wait follows the skip: the held key below is itself a fresh press, so it skips the shot if the
-  // Space did not, and the game reads a held key's state once play has begun.
-  // The walk lasts as long as the page's frame rate makes it, so the key is held until the game says
-  // the day ended, never for a fixed time: a slow runner reaches her step later, not never.
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
-  try {
-    await until(() => logs.slice(transitionStart).some(line => line.includes('[Main] day ended')), 'the walk ends the day');
-  } finally {
-    await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
-  }
-  await snapshot('day-summary');
-  const ended = logs.slice(transitionStart).find(line => line.includes('[Main] day ended'));
-  assert(ended.includes('day ended: WON'), `the scripted walk did not win the day: ${ended} (see day-summary.png)`);
-  await key(' ', 'Space', 32);
-  // A second day 1 is the lost day's retry: said at once rather than as a two-minute timeout.
-  await until(() => {
-    const since = logs.slice(transitionStart);
-    assert(!since.some(line => line.includes('[Main] day 1 started')),
-      'day 1 restarted: the scripted walk lost the day (see day-summary.png)');
-    return since.some(line => line.includes('[Main] day 2 started'));
-  }, 'summary to day 2');
-  await snapshot('day-2');
-  results.push({ name: 'summary-to-day-2', boot: logs.slice(transitionStart).filter(line => line.includes('[Main]')) });
-  for (const day of [8, 14]) await load(`day-${day}`, `?debug=1&seed=4242&day=${day}`, `[Main] day ${day} started`);
-  await load('escape', '?debug=1&seed=4242&escape=1', 'atlas pages held from escape');
-  assert.deepEqual(errors, [], 'Engine/browser errors');
+  await (options.cases ? readTheCases() : playTheGame());
   success = true;
 } catch (error) {
   failure = error.stack || String(error);
