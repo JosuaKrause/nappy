@@ -64,6 +64,8 @@ class FakeShell(rollup.Shell):
         self.writes: list[tuple[str, list[str]]] = []
         self.tools: list[tuple[str, list[str]]] = []
         self.failing: dict[tuple[str, int], str] = {}
+        # What each check of a pull request reads as the files it changes, in the environment it is run in.
+        self.changed: dict[tuple[str, int], list[str]] = {}
         # The checks of each head, and what happens at GitHub in each pause of `land`'s wait, one step a pause.
         self.checks = [check("COMPLETED", "SUCCESS")]
         self.meanwhile: list[Callable[[], object]] = []
@@ -96,7 +98,12 @@ class FakeShell(rollup.Shell):
             return rollup.Done(0, json.dumps({"statusCheckRollup": self.checks}))
         if args[0] in ("git", "bash"):
             return super().run(args, stdin, env)
-        return self.tool(args[1:] if args[0] == sys.executable else args)
+        command = args[1:] if args[0] == sys.executable else args
+        if "--base" in command and "--pr" in command:
+            base, head, number = (command[command.index(word) + 1] for word in ("--base", "--head", "--pr"))
+            said = super().run(["git", "diff", "--name-only", f"{base}...{head}"], env=env)
+            self.changed[Path(command[0]).name, int(number)] = said.out.split()
+        return self.tool(command)
 
     def look(self, query: str) -> rollup.Done:
         found = {}
@@ -173,7 +180,7 @@ class RollupTests(unittest.TestCase):
         git(root, "init", "-q", "--bare", "-b", "main", str(self.origin))
         git(root, "init", "-q", "-b", "main", str(self.repo))
         git(self.repo, "remote", "add", "origin", str(self.origin))
-        self.main = self.commit({"shared.txt": self.shared(-1, ""), "one.txt": "1\n"})
+        self.main = self.commit({"shared.txt": self.shared(-1, ""), "one.txt": "1\n", "f.txt": "zero\n"})
         git(self.repo, "push", "-q", "origin", "main")
         self.shell = FakeShell(self.repo)
         self.part(11, {"src/a.gd": "a\n", "shared.txt": self.shared(0, "eleven")})
@@ -183,16 +190,19 @@ class RollupTests(unittest.TestCase):
         return "".join(f"{text if n == line else n}\n" for n in range(20))
 
     def commit(self, files: dict[str, str]) -> str:
-        for name, text in files.items():
-            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
-            (self.repo / name).write_text(text)
+        self.write(self.repo, files)
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "-m", "work")
         return git(self.repo, "rev-parse", "HEAD")
 
-    def part(self, number: int, files: dict[str, str], *, approved: bool = True, **fields: Any) -> str:
-        """An open pull request from main with these files, approved at its head."""
-        git(self.repo, "checkout", "-q", "-b", f"part-{number}", self.main)
+    def write(self, root: Path, files: dict[str, str]) -> None:
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text)
+
+    def part(self, number: int, files: dict[str, str], *, approved: bool = True, start: str = "", **fields: Any) -> str:
+        """An open pull request with these files on `start`, or on main, approved at its head."""
+        git(self.repo, "checkout", "-q", "-b", f"part-{number}", start or self.main)
         head = self.commit(files)
         git(self.repo, "push", "-q", "origin", f"part-{number}", f"{head}:refs/pull/{number}/head")
         git(self.repo, "checkout", "-q", "main")
@@ -221,10 +231,13 @@ class RollupTests(unittest.TestCase):
         return {command[3]: command[-1] for _role, command in self.shell.writes if command[:3] == ["gh", "pr", "close"]}
 
     def land(self, number: int) -> None:
-        """What GitHub does when a rollup merges: one squashed commit on main."""
+        """What GitHub does when a pull request merges: its own merge into main, as one squashed commit."""
         pull = self.shell.pulls[number]
-        tree = git(self.repo, "rev-parse", f"{pull['head']['sha']}^{{tree}}")
-        squash = git(self.repo, "commit-tree", tree, "-p", self.main, "-m", f"{pull['title']} (#{number})")
+        git(self.repo, "fetch", "-q", "origin", "main")
+        self.main = git(self.repo, "rev-parse", "origin/main")
+        tree = git(self.repo, "merge-tree", "--write-tree", self.main, pull["head"]["sha"])
+        message = ["-m", f"{pull['title']} (#{number})", "-m", pull["body"]]
+        squash = git(self.repo, "commit-tree", tree, "-p", self.main, *message)
         git(self.repo, "push", "-q", "origin", f"{squash}:refs/heads/main")
         pull.update(state="closed", merged=True, merge_commit_sha=squash, closed_at="2026-01-02")
         self.shell.writes.clear()
@@ -361,6 +374,563 @@ class RollupTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("#11 is no open rollup", said)
         self.assertEqual(self.shell.writes, [])
+
+    # ------------------------------------------------------------------------- after a rollup landed ---
+
+    def landed(self) -> str:
+        """#11 and #12 land as rollup #13, one squashed commit, and main moves on. Gives #13's own head."""
+        self.make("11", "12")
+        head = self.head_of(13)
+        self.land(13)
+        self.move_main({"src/b.gd": "b, later on main\n"})
+        return head
+
+    def move_main(self, files: dict[str, str]) -> None:
+        git(self.repo, "fetch", "-q", "origin", "main")
+        git(self.repo, "checkout", "-q", "--detach", "origin/main")
+        self.main = self.commit(files)
+        git(self.repo, "push", "-q", "origin", "HEAD:refs/heads/main")
+        git(self.repo, "checkout", "-q", "main")
+
+    def head_of(self, number: int) -> str:
+        return str(self.shell.pulls[number]["head"]["sha"])
+
+    def file(self, commit: str, name: str) -> str:
+        return git(self.repo, "show", f"{commit}:{name}") + "\n"
+
+    def test_a_branch_on_one_part_of_a_landed_rollup_or_on_the_whole_of_it_goes_in(self) -> None:
+        whole = self.landed()
+        self.part(14, {"src/a.gd": "a, then fourteen\n", "src/c.gd": "c\n"}, start=self.head_of(11))
+        # What a branch on the whole of it takes back stays taken back.
+        self.part(15, {"shared.txt": self.shared(0, "eleven"), "src/d.gd": "d\n"}, start=whole)
+        with self.assertRaises(subprocess.CalledProcessError):
+            git(self.repo, "merge-tree", "--write-tree", self.main, self.head_of(14))
+        code, said = self.make("14", "15")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.rows(16), [14, 15], said)
+        made = self.head_of(16)
+        self.assertEqual(self.file(made, "src/a.gd"), "a, then fourteen\n")
+        self.assertEqual(self.file(made, "src/b.gd"), "b, later on main\n")
+        self.assertEqual(self.file(made, "shared.txt"), self.shared(0, "eleven"))
+        self.assertEqual((self.file(made, "src/c.gd"), self.file(made, "src/d.gd")), ("c\n", "d\n"))
+        message = git(self.repo, "log", "-1", "--format=%B", f"{made}~1")
+        self.assertIn(f"Common base: {self.head_of(11)}. main holds the rollup #13 (head {whole})", message)
+        self.assertEqual(git(self.repo, "for-each-ref", "refs/rollup", "refs/replace"), "")
+        code, said = self.call("check", "16")
+        self.assertEqual(code, 0, said)
+        self.assertIn("main holds the rollup #13", said)
+        self.assertIn("to be read as they are merged: none", said)
+
+    def test_a_real_conflict_stays_one_after_a_landed_rollup(self) -> None:
+        self.landed()
+        self.part(14, {"src/a.gd": "fourteen's\n"}, start=self.head_of(11))
+        self.part(15, {"src/d.gd": "d\n"})
+        self.part(16, {"src/e.gd": "e\n"})
+        self.move_main({"src/a.gd": "main's\n"})
+        code, said = self.make("14", "15", "16")
+        self.assertEqual(code, 0, said)
+        self.assertIn("left out: #14: it conflicts with main in src/a.gd", said)
+
+    def test_a_branch_on_parts_of_two_rollups_one_built_on_the_other_goes_in(self) -> None:
+        self.landed()
+        self.part(14, {"src/a.gd": "a, then fourteen\n"}, start=self.head_of(11))
+        self.part(15, {"src/d.gd": "d\n"})
+        self.make("14", "15")
+        self.land(16)
+        self.part(17, {"src/a.gd": "a, then seventeen\n"}, start=self.head_of(14))
+        self.move_main({"src/d.gd": "d, later on main\n"})
+        self.part(18, {"src/e.gd": "e\n"})
+        code, said = self.make("17", "18")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.rows(19), [17, 18], said)
+        made = self.head_of(19)
+        self.assertEqual(self.file(made, "src/a.gd"), "a, then seventeen\n")
+        self.assertEqual(self.file(made, "src/d.gd"), "d, later on main\n")
+        code, said = self.call("check", "19")
+        self.assertEqual(code, 0, said)
+
+    def push_on(self, number: int, files: dict[str, str]) -> None:
+        """The pull request goes on: a commit with these files, pushed and approved."""
+        git(self.repo, "checkout", "-q", f"part-{number}")
+        self.commit(files)
+        self.pushed(number)
+
+    def pushed(self, number: int) -> None:
+        head = git(self.repo, "rev-parse", f"part-{number}")
+        git(self.repo, "push", "-q", "origin", f"{head}:refs/pull/{number}/head")
+        git(self.repo, "checkout", "-q", "main")
+        self.shell.pulls[number]["head"]["sha"] = head
+        self.shell.review(number)
+
+    def brings_main(self, number: int, files: dict[str, str] | None = None) -> None:
+        """Main comes into the pull request's branch, with these files changed in the merge itself."""
+        git(self.repo, "checkout", "-q", f"part-{number}")
+        with mock.patch.dict(os.environ, identity("t")):
+            code, said = self.call("bring-main", f"part-{number}")
+        self.assertEqual(code, 0, said)
+        self.write(self.repo, files or {})
+        git(self.repo, "commit", "-q", "--no-edit", "-a")
+        self.pushed(number)
+
+    def goes_in(self, *numbers: int) -> str:
+        """All of them go into a rollup that its check calls right; gives the rollup's head."""
+        code, said = self.make(*map(str, numbers))
+        self.assertEqual(code, 0, said)
+        made = max(self.shell.pulls)
+        self.assertEqual(self.rows(made), list(numbers), said)
+        code, said = self.call("check", str(made))
+        self.assertEqual(code, 0, said)
+        return self.head_of(made)
+
+    def test_a_line_set_back_in_one_of_two_branches_of_the_same_part_stays_so(self) -> None:
+        # #14 lands in a rollup. #15, built on it, undoes one line and changes another, and the branches of
+        # #16 and #17 stand on #15 and have taken main. #17 then does its own to both lines.
+        self.part(14, {"f.txt": "one\n", "g.txt": "one\n"})
+        between = self.part(15, {"f.txt": "zero\n", "g.txt": "two\n"}, start=self.head_of(14))
+        self.part(16, {"p.txt": "p\n"}, start=between)
+        self.part(17, {"q.txt": "q\n"}, start=between)
+        self.goes_in(11, 14)
+        self.land(18)
+        for number in (16, 17):
+            self.brings_main(number)
+            self.assertEqual(self.file(self.head_of(number), "f.txt"), "zero\n")
+        self.push_on(17, {"f.txt": "one\n", "g.txt": "three\n"})
+        made = self.goes_in(16, 17)
+        self.assertEqual((self.file(made, "f.txt"), self.file(made, "g.txt")), ("one\n", "three\n"))
+
+    def test_a_line_set_back_after_its_part_landed_in_a_second_rollup_stays_so(self) -> None:
+        self.part(14, {"f.txt": "one\n"})
+        between = self.part(15, {"f.txt": "zero\n"}, start=self.head_of(14))
+        self.part(16, {"q.txt": "q\n"}, start=between)
+        self.goes_in(11, 14)
+        self.land(17)
+        self.brings_main(16)
+        self.push_on(16, {"f.txt": "one\n"})
+        self.goes_in(12, 15)
+        self.land(18)
+        self.part(19, {"r.txt": "r\n"})
+        self.assertEqual(self.file(self.goes_in(19, 16), "f.txt"), "one\n")
+
+    def test_a_branch_on_parts_of_both_of_two_rollups_goes_in_behind_a_fresh_one(self) -> None:
+        self.landed()
+        self.part(14, {"src/c.gd": "c\n"})
+        self.part(15, {"src/d.gd": "d\n"})
+        self.goes_in(14, 15)
+        self.land(16)
+        self.move_main({"src/new.gd": "main goes on\n"})
+        git(self.repo, "checkout", "-q", "-b", "part-17", self.head_of(11))
+        git(self.repo, "merge", "-q", "--no-edit", self.head_of(14))
+        head = self.commit({"src/a.gd": "a, then seventeen\n", "src/c.gd": "c, then seventeen\n"})
+        self.shell.add(17, "part-17", head)
+        self.pushed(17)
+        self.part(18, {"src/e.gd": "e\n"})
+        made = self.goes_in(18, 17)
+        self.assertEqual(self.file(made, "src/a.gd"), "a, then seventeen\n")
+        self.assertEqual(self.file(made, "src/c.gd"), "c, then seventeen\n")
+
+    def test_a_single_pull_request_that_landed_is_read_as_merged_where_a_branch_is_built_on_it(self) -> None:
+        self.part(14, {"f.txt": "one\n"})
+        self.part(15, {"f.txt": "zero\n"}, start=self.head_of(14))
+        self.land(14)
+        self.part(16, {"src/d.gd": "begun after it\n"}, start="origin/main")
+        code, said = self.make("16", "15")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"main holds #14 (head {self.head_of(14)}) as one squashed commit", said)
+        self.assertEqual(self.file(self.head_of(17), "f.txt"), "zero\n")
+
+    def test_one_that_went_on_after_a_branch_was_built_on_it_and_landed_alone_is_read_as_merged_too(self) -> None:
+        self.part(14, {"f.txt": "one\n"})
+        self.part(15, {"f.txt": "zero\n"}, start=self.head_of(14))
+        self.push_on(14, {"src/c.gd": "c\n"})
+        self.make("11", "15")
+        self.assertEqual(self.call("check", "16")[0], 0)
+        self.land(14)
+        code, said = self.call("check", "16")
+        self.assertEqual(code, 1, said)
+        self.assertIn("GitHub's merge would get f.txt wrong with no conflict", said)
+        self.assertEqual(self.file(self.goes_in(12, 15), "f.txt"), "zero\n")
+
+    def test_main_from_before_a_landed_rollup_is_not_forgotten(self) -> None:
+        self.make("11", "12")
+        self.move_main({"one.txt": "2\n"})
+        self.part(14, {"one.txt": "1\n"})
+        self.land(13)
+        self.part(15, {"src/d.gd": "d\n"}, start=self.head_of(11))
+        self.assertEqual(self.file(self.goes_in(14, 15), "one.txt"), "1\n")
+
+    def test_a_commit_that_only_says_it_is_a_squashed_pull_request_is_read_as_it_is(self) -> None:
+        self.main = self.commit({"src/z.gd": "no work of eleven's\n"})
+        git(self.repo, "commit", "-q", "--amend", "-m", "Something else (#11)")
+        git(self.repo, "push", "-q", "origin", "main")
+        self.part(14, {"src/c.gd": "c\n"}, start=self.head_of(11))
+        code, said = self.make("12", "14")
+        self.assertEqual(code, 0, said)
+        self.assertIn("is read as it is: it is not what git makes of its parent and #11's head", said)
+        self.assertEqual(self.file(self.head_of(15), "src/a.gd"), "a\n")
+
+    def test_a_rollup_that_names_a_head_it_does_not_hold_is_read_as_merged_and_named(self) -> None:
+        self.make("11", "12")
+        self.shell.pulls[13]["body"] = self.shell.pulls[13]["body"].replace(self.head_of(12), "e" * 40)
+        self.land(13)
+        self.move_main({"src/a.gd": "a\nlater on main\n"})
+        self.part(14, {"src/a.gd": "fourteen\na\n"}, start=self.head_of(11))
+        self.part(15, {"src/d.gd": "d\n"})
+        code, said = self.make("15", "14")
+        self.assertEqual(code, 0, said)
+        self.assertIn("note: #13 does not hold the head it names for #12", said)
+        self.assertIn("main holds the rollup #13", said)
+
+    def test_a_part_on_a_landed_one_is_checked_for_its_own_files_alone(self) -> None:
+        self.landed()
+        self.part(14, {"src/c.gd": "c\n"}, start=self.head_of(12))
+        self.part(15, {"docs/note.md": "A note.\n"}, start=self.head_of(12))
+        self.goes_in(14, 15)
+        self.assertEqual(self.shell.changed["ci_code_pr_queue.py", 14], ["src/c.gd"])
+        self.assertEqual(self.shell.changed["ci_transcription.py", 15], ["docs/note.md"])
+        # It changes no code, so the check of a pull request with code is not made of it.
+        self.assertNotIn(("ci_code_pr_queue.py", 15), self.shell.changed)
+
+    def test_two_parts_on_a_landed_one_that_conflict_name_each_other_and_not_main(self) -> None:
+        self.landed()
+        self.part(14, {"src/a.gd": "fourteen's\n"}, start=self.head_of(11))
+        self.part(15, {"src/a.gd": "fifteen's\n"}, start=self.head_of(11))
+        self.part(16, {"src/d.gd": "d\n"})
+        code, said = self.make("14", "15", "16")
+        self.assertEqual(code, 0, said)
+        self.assertIn("left out: #15: it conflicts with #14 in src/a.gd", said)
+
+    # ---------------------------------------------------------------- no change is lost without a word ---
+
+    def merging_as(self, tree: Callable[[str, str], str]) -> Any:
+        """The tool's merges, gone wrong: each gives this tree of (onto, head), and no conflict."""
+        return mock.patch.object(rollup, "merge", lambda _shell, onto, head, *_args, **_named: (tree(onto, head), []))
+
+    def tree(self, commit: str) -> str:
+        return git(self.repo, "rev-parse", f"{commit}^{{tree}}")
+
+    def test_a_merge_that_drops_a_side_stops_make_before_anything_is_pushed(self) -> None:
+        self.move_main({"src/new.gd": "main goes on\n"})
+        with self.merging_as(lambda onto, _head: self.tree(onto)):
+            code, said = self.make("11", "12")
+        self.assertEqual(code, 1, said)
+        self.assertIn("nothing but #11 changed src/a.gd, and it is not as there", said)
+        self.assertIn("nothing but #12 changed src/b.gd, and it is not as there", said)
+        with self.merging_as(lambda _onto, head: self.tree(head)):
+            code, said = self.make("11", "12")
+        self.assertEqual(code, 1, said)
+        self.assertIn("nothing but main changed src/new.gd, and it is not as there", said)
+        self.assertNotIn("rollup-", git(self.repo, "ls-remote", "origin"))
+        self.assertNotIn(13, self.shell.pulls)
+
+    def test_check_names_what_a_merge_dropped(self) -> None:
+        self.make("11", "12")
+        head = self.head_of(13)
+        onto, part = (git(self.repo, "rev-parse", f"{head}^{n}") for n in (1, 2))
+        wrong = self.own({"src/b.gd": "neither side's\n"}, start=head)
+        for tree in (onto, wrong):
+            self.rollup_becomes(f"{tree}^{{tree}}", onto, part, subject="an evil merge")
+            said = self.call("check", "13")[1]
+            self.assertIn("nothing but #12 changed src/b.gd, and it is not as there", said)
+
+    def test_what_a_part_changed_in_a_merge_of_its_own_is_no_loss(self) -> None:
+        self.landed()
+        self.part(14, {"src/c.gd": "c\n"}, start=self.head_of(11))
+        self.brings_main(14, {"one.txt": "changed in the merge\n"})
+        self.part(15, {"src/d.gd": "d\n"})
+        self.assertEqual(self.file(self.goes_in(14, 15), "one.txt"), "changed in the merge\n")
+
+    def test_the_merge_github_would_make_is_looked_at_for_losses_too(self) -> None:
+        self.make("11", "12")
+        self.move_main({"src/new.gd": "main goes on\n"})
+        with self.merging_as(lambda onto, _head: self.tree(onto)):
+            said = self.call("check", "13")[1]
+        self.assertIn(f"merged into main at {self.main[:9]}, a change is lost: nothing but #11 changed", said)
+
+    def test_a_file_that_main_renamed_and_a_part_edits_is_no_loss(self) -> None:
+        self.part(14, {"shared.txt": self.shared(5, "fourteen")})
+        git(self.repo, "mv", "shared.txt", "renamed.txt")
+        self.main = self.commit({})
+        git(self.repo, "push", "-q", "origin", "main")
+        self.part(15, {"src/d.gd": "d\n"})
+        self.assertEqual(self.file(self.goes_in(14, 15), "renamed.txt"), self.shared(5, "fourteen"))
+
+    def test_a_file_that_main_and_a_part_both_changed_is_listed(self) -> None:
+        self.move_main({"shared.txt": self.shared(10, "main's")})
+        self.make("11", "12")
+        self.assertIn("shared.txt (main, #11, #12)", self.call("check", "13")[1])
+
+    def in_between(self) -> None:
+        """Rollup #16 brings #14, and rollup #17 #15, which is built on #14 and undoes its line: both open."""
+        self.part(14, {"f.txt": "one\n"})
+        self.part(15, {"f.txt": "zero\n"}, start=self.head_of(14))
+        self.make("11", "14")
+        self.make("12", "15")
+        self.shell.review(17)
+        self.shell.writes.clear()
+
+    def test_a_rollup_is_refused_once_what_it_is_built_on_landed_in_another(self) -> None:
+        self.in_between()
+        self.assertEqual(self.call("check", "17")[0], 0)
+        self.land(16)
+        for command in (["check", "17"], ["land", "--role", ROLE, "17"]):
+            code, said = self.call(*command)
+            self.assertEqual(code, 1, said)
+            self.assertIn("GitHub's merge would get f.txt wrong with no conflict, so make the rollup anew", said)
+        self.assertEqual(self.merges(), [])
+        code, said = self.make("--instead-of", "17", "12", "15")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.file(self.head_of(18), "f.txt"), "zero\n")
+        self.assertEqual(self.call("check", "18")[0], 0)
+
+    def test_landing_looks_at_main_again_when_it_moves_during_the_wait(self) -> None:
+        self.in_between()
+        self.shell.checks = [check("IN_PROGRESS")]
+
+        def another_lands() -> None:
+            here = git(self.repo, "rev-parse", "origin/main")
+            self.land(16)
+            # It lands at GitHub, and nobody has fetched it.
+            git(self.repo, "update-ref", "refs/remotes/origin/main", here)
+            self.shell.checks = [check("COMPLETED", "SUCCESS")]
+
+        self.shell.meanwhile = [lambda: self.move_main({"src/new.gd": "no matter\n"}), another_lands]
+        code, said = self.call("land", "--role", ROLE, "17")
+        self.assertEqual(code, 1, said)
+        self.assertEqual(self.shell.meanwhile, [])
+        self.assertIn("stopped: main has taken something since", said)
+        self.assertEqual(self.merges(), [])
+
+    def test_a_rollup_lands_when_main_moved_elsewhere_and_not_when_it_conflicts_there(self) -> None:
+        self.approved()
+        self.move_main({"src/new.gd": "no matter\n"})
+        code, said = self.landing()
+        self.assertEqual(code, 0, said)
+        self.shell.pulls[13].update(state="open", merged=False)
+        self.move_main({"src/a.gd": "main's own\n"})
+        code, said = self.landing()
+        self.assertEqual(code, 1, said)
+        self.assertIn("GitHub cannot merge it there, for src/a.gd, so make the rollup anew", said)
+        self.assertEqual(len(self.merges()), 1)
+
+    def test_finish_says_when_main_got_another_commit_than_the_right_merge(self) -> None:
+        self.in_between()
+        self.land(16)
+        self.land(17)
+        code, said = self.finish("17")
+        self.assertEqual(code, 1, said)
+        self.assertIn("in main is not the right merge of #17", said)
+        self.assertEqual(set(self.closings()), {"12", "15"})
+
+    # ----------------------------------------------------------------------------------- bring-main ---
+
+    def worktree(self, branch: str, files: dict[str, str], start: str) -> Path:
+        path = self.repo.parent / branch
+        git(self.repo, "worktree", "add", "-q", "-b", branch, str(path), start)
+        self.write(path, files)
+        git(path, "add", "-A")
+        git(path, "commit", "-q", "-m", "work")
+        return path
+
+    def test_bring_main_merges_into_the_branchs_worktree_and_commits_nothing(self) -> None:
+        self.landed()
+        path = self.worktree("own", {"src/a.gd": "a, then own\n"}, self.head_of(11))
+        before = git(path, "rev-parse", "HEAD")
+        with mock.patch.dict(os.environ, identity("t")):
+            code, said = self.call("bring-main", "--dry-run", "own")
+            self.assertEqual(code, 0, said)
+            self.assertIn("without a conflict; dry run: nothing was merged", said)
+            self.assertEqual(git(path, "status", "--porcelain"), "")
+            code, said = self.call("bring-main", "own")
+        self.assertEqual(code, 0, said)
+        self.assertIn("and committed nothing", said)
+        self.assertEqual(git(path, "rev-parse", "HEAD"), before)
+        self.assertEqual(git(path, "rev-parse", "MERGE_HEAD"), self.main)
+        self.assertEqual((path / "src/b.gd").read_text(), "b, later on main\n")
+        self.assertEqual((path / "src/a.gd").read_text(), "a, then own\n")
+        git(path, "commit", "-q", "--no-edit")
+        self.assertIn("main holds the rollup #13", git(path, "log", "-1", "--format=%B"))
+        self.assertIn("has main at", self.call("bring-main", "own")[1])
+        self.assertEqual(git(self.repo, "for-each-ref", "refs/rollup", "refs/replace"), "")
+
+    def test_bring_main_leaves_a_real_conflict_for_a_person(self) -> None:
+        self.landed()
+        path = self.worktree("own", {"src/a.gd": "own's\n"}, self.head_of(11))
+        self.move_main({"src/a.gd": "main's\n"})
+        with mock.patch.dict(os.environ, identity("t")):
+            self.assertIn("with conflicts in src/a.gd", self.call("bring-main", "--dry-run", "own")[1])
+            code, said = self.call("bring-main", "own")
+            self.assertEqual(code, 1, said)
+            self.assertEqual(git(path, "diff", "--name-only", "--diff-filter=U"), "src/a.gd")
+            self.assertIn("<<<<<<<", (path / "src/a.gd").read_text())
+            code, said = self.call("bring-main", "own")
+        self.assertEqual(code, 1, said)
+        self.assertIn("uncommitted changes or a merge under way", said)
+
+    def test_bring_main_leaves_a_worktree_with_uncommitted_changes_as_it_is(self) -> None:
+        self.landed()
+        path = self.worktree("own", {"src/c.gd": "c\n"}, self.head_of(11))
+        self.write(path, {"src/c.gd": "not committed\n"})
+        with mock.patch.dict(os.environ, identity("t")):
+            code, said = self.call("bring-main", "own")
+        self.assertEqual(code, 1, said)
+        self.assertIn("uncommitted changes or a merge under way", said)
+        self.assertEqual(git(path, "status", "--porcelain"), "M src/c.gd")
+
+    def test_bring_main_leaves_a_conflict_that_git_remembers_a_resolution_of(self) -> None:
+        self.landed()
+        git(self.repo, "config", "rerere.enabled", "true")
+        git(self.repo, "config", "rerere.autoUpdate", "true")
+        start = self.head_of(11)
+        path = self.worktree("own", {"src/a.gd": "own's\n"}, start)
+        head = git(path, "rev-parse", "HEAD")
+        # The same conflict resolved once before, with a branch that is not main.
+        other = self.own({"src/a.gd": "main's\n"}, start=start)
+        with self.assertRaises(subprocess.CalledProcessError):
+            git(path, "merge", "-q", "--no-commit", other)
+        self.write(path, {"src/a.gd": "resolved\n"})
+        git(path, "add", "-A")
+        git(path, "commit", "-q", "-m", "resolved")
+        git(path, "reset", "-q", "--hard", head)
+        self.move_main({"src/a.gd": "main's\n"})
+        with mock.patch.dict(os.environ, identity("t")):
+            code, said = self.call("bring-main", "own")
+        self.assertEqual(code, 1, said)
+        self.assertIn("<<<<<<<", (path / "src/a.gd").read_text())
+        self.assertEqual(git(path, "diff", "--name-only", "--diff-filter=U"), "src/a.gd")
+
+    def test_bring_main_stops_before_a_merge_that_drops_a_side(self) -> None:
+        self.landed()
+        path = self.worktree("own", {"src/c.gd": "c\n"}, self.head_of(11))
+        with mock.patch.dict(os.environ, identity("t")), self.merging_as(lambda onto, _head: self.tree(onto)):
+            code, said = self.call("bring-main", "own")
+        self.assertEqual(code, 1, said)
+        self.assertIn("nothing was merged, since the merge is not right: a change is lost: nothing but main", said)
+        self.assertEqual(git(path, "status", "--porcelain"), "")
+
+    def test_bring_main_wants_the_branch_checked_out_somewhere(self) -> None:
+        code, said = self.call("bring-main", "part-11")
+        self.assertEqual(code, 1)
+        self.assertIn("no worktree has part-11 checked out", said)
+
+    # ---------------------------------------------------------------------------- the rollup's own ---
+
+    def own(self, files: dict[str, str], start: str = "") -> str:
+        """A commit on no part's branch, as one made in a checkout of a rollup is."""
+        git(self.repo, "checkout", "-q", "--detach", start or self.main)
+        commit = self.commit(files)
+        git(self.repo, "checkout", "-q", "main")
+        return commit
+
+    def test_a_commit_of_the_rollups_own_is_named_listed_and_lands(self) -> None:
+        fix = self.own({"fix.txt": "a folder a job needs\n"}, start=self.own({"other.txt": "not asked for\n"}))
+        code, said = self.make("--with", fix, "11", "12")
+        self.assertEqual(code, 0, said)
+        made = self.head_of(13)
+        self.assertEqual(self.file(made, "fix.txt"), "a folder a job needs\n")
+        self.assertEqual(git(self.repo, "ls-tree", "--name-only", made, "other.txt"), "")
+        self.assertIn(f"- Rollup's own commit: {made} work", self.shell.pulls[13]["body"])
+        code, said = self.call("check", "13")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"to be read by the reviewer: {made} work\n    fix.txt", said)
+        self.assertIn("The sum of approved heads and 1 of its own", said)
+        self.shell.review(13)
+        code, said = self.call("land", "--role", ROLE, "13")
+        self.assertEqual(code, 0, said)
+        self.land(13)
+        code, said = self.finish("13")
+        self.assertEqual(code, 0, said)
+        self.assertNotIn("note:", said)
+
+    def test_a_commit_that_cannot_be_the_rollups_own_stops_it_with_nothing_written(self) -> None:
+        self.make("--open-only", "11", "12")
+        merged = self.head_of(13)
+        self.shell.writes.clear()
+        for commit, reason in {
+            self.own({"shared.txt": self.shared(0, "not eleven")}): "it conflicts with the rollup in shared.txt",
+            merged: "it has 2 parents",
+            self.head_of(11): "it changes nothing in the rollup",
+            "0" * 40: "there is no such commit here",
+        }.items():
+            with self.subTest(reason=reason):
+                code, said = self.call("make", "--dry-run", "--with", commit, "11", "12")
+                self.assertEqual(code, 1, said)
+                self.assertIn(reason, said)
+        self.assertEqual(self.shell.writes, [])
+
+    # ---------------------------------------------------------------------------- a part in a part ---
+
+    def test_finish_closes_the_named_pull_request_that_a_part_holds(self) -> None:
+        inner = self.part(14, {"src/c.gd": "c\n"})
+        self.part(15, {"src/d.gd": "d\n"}, start=inner, body="It carries #14, which closes with it. Before #16.")
+        self.part(16, {"src/e.gd": "e\n"})
+        self.make("11", "15")
+        self.land(17)
+        code, said = self.call("finish", "--dry-run", "17")
+        self.assertEqual(code, 0, said)
+        self.assertIn("would close #14, held by #15, and retire part-14", said)
+        self.assertEqual(self.shell.writes, [])
+        code, said = self.finish("17")
+        self.assertEqual(code, 0, said)
+        closed = self.closings()
+        self.assertEqual(set(closed), {"11", "14", "15"})
+        self.assertIn(f"inside #15, whose history holds its head {inner[:9]}.", closed["14"])
+        self.assertIn(("prune-merged.sh", ["--in-rollup", "17", "part-11", "part-15", "part-14"]), self.shell.tools)
+
+    def holding(self, says: str = "It carries #14.") -> None:
+        """#15 is built on #14 and goes in with #11 as rollup #16, which lands."""
+        self.part(14, {"src/c.gd": "c\n"})
+        self.part(15, {"src/d.gd": "d\n"}, start=self.head_of(14), body=says)
+        self.make("11", "15")
+        self.land(16)
+
+    def pruned(self) -> list[str]:
+        """The branches last handed to the pruning tool."""
+        return [args for name, args in self.shell.tools if name == "prune-merged.sh"][-1][2:]
+
+    def test_a_second_finish_hands_over_the_branch_of_a_held_one_again(self) -> None:
+        self.holding()
+        self.shell.failing["prune-merged.sh", 0] = "a brief is not released"
+        self.assertEqual(self.finish("16")[0], 1)
+        self.assertEqual(self.shell.pulls[14]["state"], "closed")
+        self.shell.failing.clear()
+        code, said = self.finish("16")
+        self.assertEqual(code, 0, said)
+        self.assertIn("closed already: #14, in main inside #15", said)
+        self.assertEqual(self.pruned(), ["part-11", "part-15", "part-14"])
+
+    def test_finish_leaves_a_held_one_that_no_description_names(self) -> None:
+        self.holding(says="It carries another one, beside #12.")
+        code, said = self.finish("16")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.shell.pulls[14]["state"], "open")
+        self.assertEqual(self.pruned(), ["part-11", "part-15"])
+
+    def test_finish_leaves_one_held_by_a_part_that_failed_the_proof(self) -> None:
+        self.holding()
+        self.shell.review(15, "CHANGES_REQUESTED")
+        self.assertEqual(self.finish("16")[0], 1)
+        self.assertEqual(self.shell.pulls[14]["state"], "open")
+        self.assertEqual(self.pruned(), ["part-11"])
+
+    def test_finish_leaves_a_held_one_that_was_done_with_before(self) -> None:
+        self.holding()
+        self.shell.pulls[14].update(state="closed", closed_at="2026-01-01")
+        code, said = self.finish("16")
+        self.assertEqual(code, 0, said)
+        self.assertIn("left as it is: #14, held by #15: it was closed before #16 merged", said)
+        self.assertEqual(self.pruned(), ["part-11", "part-15"])
+        self.shell.pulls[14].update(merged=True, closed_at="2026-01-03")
+        self.assertNotIn("#14", self.finish("16")[1])
+        self.assertEqual(self.pruned(), ["part-11", "part-15"])
+
+    def test_finish_leaves_a_held_one_whose_head_main_had_before_the_rollup(self) -> None:
+        inner = self.part(14, {"src/c.gd": "c\n"})
+        git(self.repo, "push", "-q", "origin", f"{inner}:refs/heads/main")
+        self.part(15, {"src/d.gd": "d\n"}, start=inner, body="It carries #14.")
+        self.make("11", "15")
+        self.land(16)
+        self.assertEqual(self.finish("16")[0], 0)
+        self.assertEqual(self.shell.pulls[14]["state"], "open")
 
     # ---------------------------------------------------------------------------------------- check ---
 

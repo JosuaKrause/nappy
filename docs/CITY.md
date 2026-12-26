@@ -2203,6 +2203,12 @@ fallen tree where one fits), then the one the day would draw next, so that a cra
 day draws one. Only where none does the main, or the fence, stand before one. **Neither ever stands in a tree's pit, on a fixture or in a body of the
 region's wall**: where its street has no room for it at all, another picture of the day stands there, one that shuts the whole street
 before a pair on its two sidewalks, and where none of them has a place the street carries no seal (`SealPlanner._in_its_place()`).
+**A house front that fell lies before the house that lost it**
+(`SealPlanner._a_fall_on()`): of the walls that can fall into its street (`CityFronts.falls()`) the first with room, off the walk, before no
+house's door and across no mouth, the side of the street that is asked first drawn from the street and the day, so that all four sides of
+a house come up as often as their streets do. No house loses two walls in a day, and none does that is hers, public, the power station or
+burnt. **One house above every street running across is dealt a front that can fall** (`City._deal_the_fronts_that_may_fall()`), its door and
+its fire escapes in other bays, before any front is drawn and for the whole run; no house of shops is.
 **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
@@ -2309,8 +2315,8 @@ route ends beside included, and with R2 every street of every open park (bar tho
 station's door walks) is off the tree, so the seal planner seals each of them, at the site nearest the street's middle whose bodies, with hers beside
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
-middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
-collapsed frontage or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
+middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash
+or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
 leaves the carriageway open, so she loses time there instead of finding it shut.
 
 **Where no picture of the day has such a site, the seal keeps clear of the end cells alone**: the

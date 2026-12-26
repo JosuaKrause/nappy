@@ -3,7 +3,7 @@ use base::{
     BlockPurpose, Cell, CellRect, Color, FrontGrid, FrontPlaces, OrderedMap, Random, Rect, Vec2,
     hash, palette, tuning,
 };
-use facts::{CityMap, CityNow, RunState, WorldMap};
+use facts::{CityMap, CityNow, FallPlaces, RunState, WorldMap};
 use paint::{
     DrawList, Drawn, Layer, Look, PictureId, Pictures, Roof, RoofOutlines, RoofThing, Shade,
     Shades, Shape,
@@ -13,8 +13,10 @@ use ports::{
     SolidThings, WindowPlace, Windows, WindowsAsk,
 };
 use rows::{
+    WallFall,
     city_kit::{self, Door, Ground, Part, Strip, WindowLook},
     room_moves,
+    wall_fall::{HALF_A_GAP, Wall, ground_for_a_heap},
 };
 
 struct Laid {
@@ -62,6 +64,8 @@ struct House {
     laid: Vec<Laid>,
     roof: Roof,
     shade: Shade,
+    /// The wall of it that lies in the street today.
+    fall: Option<WallFall>,
 }
 pub struct Houses {
     houses: Vec<House>,
@@ -169,6 +173,7 @@ pub fn put_up(
             laid: Vec::new(),
             roof,
             shade: Shade::default(),
+            fall: None,
         });
     }
     let roofs = houses.iter().map(|h| h.roof.clone()).collect();
@@ -404,6 +409,17 @@ impl Houses {
                         h.is_open = *is_open && h.is_hers;
                     }
                 }
+                FrontOrder::StandWhole => {
+                    for h in &mut self.houses {
+                        h.fall = None;
+                    }
+                }
+                FrontOrder::LoseAWall(fall) => {
+                    let lot = fall.lot_of_the_house();
+                    if let Some(h) = self.houses.iter_mut().find(|h| h.lot == lot) {
+                        h.fall = Some(*fall);
+                    }
+                }
                 FrontOrder::SealHomeDoor | FrontOrder::BoardNeighborWindow => {}
             }
         }
@@ -456,6 +472,43 @@ impl Fronts for Houses {
     }
     fn house_doors(&self) -> &FrontPlaces {
         &self.doors
+    }
+    // `CityFronts.falls()`: whoever stands on either side of a street says which of its walls can lie in it, here at the
+    // middle of the house alone.
+    fn falls(&self, city: CityNow<'_>) -> FallPlaces {
+        let mut found = FallPlaces::default();
+        for segment in city.map.street_segments() {
+            let runs_up = !segment.is_horizontal();
+            let street = city.grid().rect_of(segment.tile_rect());
+            let inner = ground_for_a_heap(street, runs_up);
+            for h in self.houses.iter().filter(|h| !h.is_hers) {
+                let lot = city.grid().rect_of(h.lot);
+                let (wall, middle) = if runs_up {
+                    let y = lot.end().y() - HALF_A_GAP;
+                    let is_west_of_it = lot.end().x() == street.position.x();
+                    let wall = if is_west_of_it {
+                        Wall::East
+                    } else {
+                        Wall::West
+                    };
+                    (wall, Vec2::new(inner.center().x(), y))
+                } else {
+                    let is_above_it = lot.end().y() == street.position.y();
+                    let wall = if is_above_it {
+                        Wall::South
+                    } else {
+                        Wall::North
+                    };
+                    (wall, Vec2::new(lot.center().x(), inner.center().y()))
+                };
+                if street.grow(1.0).intersects(lot) && inner.has_point(middle) {
+                    let bricks = palette::color_of_brick(h.variant);
+                    let fall = WallFall::new(h.lot, wall, middle, h.floors, bricks);
+                    found.add(segment.key(), fall);
+                }
+            }
+        }
+        found
     }
     fn doorways(&self) -> Vec<Rect> {
         Vec::new()

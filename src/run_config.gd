@@ -63,6 +63,8 @@ var _page_query := ""
 var _active_args := PackedStringArray()
 ## `--no-telemetry`, the player-facing opt-out, read on every build.
 var _no_telemetry := false
+## The page's `?starttimes=1`, read on every build.
+var _start_times_requested := false
 
 # ------------------------------------------------------------------ the run ---
 
@@ -197,6 +199,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._page_query = query
 	config._active_args = flags.active_args()
 	config._no_telemetry = flags.no_telemetry()
+	config._start_times_requested = flags.start_times_requested()
 
 	config._seed_override = flags.seed_override()
 	config._day_override = flags.day_override()
@@ -286,6 +289,10 @@ func is_headless() -> bool:
 ## Whether this is a debug build, the gate on every command-line flag.
 func is_debug_build() -> bool:
 	return _debug_build
+
+## Whether the page's `?starttimes=1` asked for the seconds its start took (`StartTimes`).
+func asks_for_start_times() -> bool:
+	return _start_times_requested
 
 ## Whether `?debug=1` or `--debug` asked for the readout.
 func asks_for_the_readout() -> bool:

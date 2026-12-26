@@ -3,8 +3,8 @@
 A rollup is one pull request that brings several approved ones into main with one run of the tests
 (tools/rollup.py). It reaches main as one squashed commit whose message is the rollup's description,
 so that text is where main's history keeps each part: a table with one row for each, and below it each
-part's own title and description. tools/rollup.py writes and reads the table; tools/release-notes.py
-reads it to give each part a line of its own.
+part's own title and description, and a line for each commit of the rollup's own. tools/rollup.py
+writes and reads them; tools/release-notes.py reads the table to give each part a line of its own.
 """
 
 from __future__ import annotations
@@ -26,6 +26,11 @@ class Row:
     title: str
     head: str
     review: str
+
+
+def own_line(commit: str, subject: str) -> str:
+    """The line of the description that names a commit of the rollup's own, which no part holds."""
+    return f"- Rollup's own commit: {commit} {subject}"
 
 
 def table(rows: Sequence[Row]) -> str:

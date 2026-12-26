@@ -59,7 +59,6 @@ pub fn ask_all(tables: &mut Tables, sizes: &PictureSizes) {
             PIGEON_DOWN,
             FOOD_CART,
             FOOD_CART_END,
-            COLLAPSED_FRONTAGE,
             EIGHT_VIEW_BY_SECTOR,
             NEIGHBOR_BY_VIEW,
             NEIGHBOR_BY_VIEW_B,

@@ -390,18 +390,74 @@ impl TutorialRoute {
         self.remembered.park_junction.cells().collect()
     }
 
-    /// The ground past the crossing with no cars, as tile rects: the sidewalk the line leaves lesson (4)'s junction
-    /// on (`line_sidewalk()` of its street), every lesson street after it, and every junction box past that
-    /// junction, lesson (5)'s at the street's far end first. The sidewalk she arrives toward, which the van shuts
-    /// just past the box, is not on it, nor is the street's carriageway: she has not crossed yet.
-    pub fn ground_past_the_crossing_with_no_cars(&self) -> Vec<CellRect> {
-        let Some(index) = self.street_of_lesson(&Lesson::CrossingWithNoCars) else {
+    /// **The ground she stands on when the cars come in**, as tile rects: everything of the route past lesson (4)'s
+    /// street, from the box at its far end on (the old `CarFreeStart`). Not on that street itself: a thought tells her
+    /// to cross it again half way up, where no crosswalk is, and who does as it says walks onto a road she has not
+    /// looked at. Empty on a route too short for lesson (4).
+    pub fn ground_where_the_cars_come_in(&self) -> Vec<CellRect> {
+        self.street_of_lesson(&Lesson::CrossingWithCars)
+            .map_or_else(Vec::new, |index| self.ground_from(index + 1))
+    }
+
+    /// **The ground from which on a car waits before the crosswalk of lesson (4)'s street**, out of her sight, until
+    /// she is near it: the whole street before it with the box she comes onto that by, and everything of the route from
+    /// there on. So early that whoever of the crowd is on that crosswalk is over it by then. Empty on a route too short
+    /// for lesson (4), or with no street before it.
+    pub fn ground_where_a_car_waits_for_her(&self) -> Vec<CellRect> {
+        self.street_of_lesson(&Lesson::CrossingWithCars)
+            .and_then(|index| index.checked_sub(1))
+            .map_or_else(Vec::new, |before| self.ground_from(before))
+    }
+
+    /// **The ground before that crosswalk, on which she sees cars come to it**: the third of the street before lesson
+    /// (4)'s that is nearer it, and in the box between them the side the van stands on, which she steps off. So far
+    /// before it that the car which waited is in her picture by the time she is at the curb, and so near that none is
+    /// until the dog walker is behind her; any sooner and the car comes to a stand on the crosswalk itself, where she
+    /// walks. Empty where `ground_where_a_car_waits_for_her()` is.
+    pub fn ground_before_the_crossing_with_cars(&self) -> Vec<CellRect> {
+        let Some(index) = self
+            .street_of_lesson(&Lesson::CrossingWithCars)
+            .filter(|&index| index > 0)
+        else {
             return Vec::new();
         };
-        let line = self.streets[index].sidewalks[self.laid.sides[index] as usize];
-        let streets = self.streets[index + 1..].iter().map(|street| street.tiles);
-        let boxes = self.boxes[index + 1..].iter().copied();
-        [line].into_iter().chain(streets).chain(boxes).collect()
+        let before = &self.streets[index - 1];
+        let on = self.laid.junctions[index] - self.laid.junctions[index - 1];
+        let mut last = before.tiles;
+        if before.runs_across {
+            last.size.x /= 3;
+        } else {
+            last.size.y /= 3;
+        }
+        if on.x + on.y > 0 {
+            last.position = before.tiles.end() - last.size;
+        }
+        let crossed = &self.streets[index];
+        let sidewalk = crossed.sidewalks[1 - self.laid.sides[index] as usize];
+        let mut side = self.boxes[index];
+        if crossed.runs_across {
+            side.position.y = sidewalk.position.y;
+            side.size.y = sidewalk.size.y;
+        } else {
+            side.position.x = sidewalk.position.x;
+            side.size.x = sidewalk.size.x;
+        }
+        vec![last, side]
+    }
+
+    /// **The ground she is on once she has stepped off that curb**, asked after
+    /// `ground_before_the_crossing_with_cars()`, which lies in part on it: the box she crosses in, lesson (4)'s street
+    /// and everything after it. Empty on a route too short for lesson (4).
+    pub fn ground_over_the_crossing_with_cars(&self) -> Vec<CellRect> {
+        self.street_of_lesson(&Lesson::CrossingWithCars)
+            .map_or_else(Vec::new, |index| self.ground_from(index))
+    }
+
+    /// **The street she crosses with cars about**, lesson (4)'s, at the junction she comes onto it by
+    /// (`arrives_at()`); none on a route too short for it.
+    pub fn street_crossed_with_cars(&self) -> Option<StreetId> {
+        self.street_of_lesson(&Lesson::CrossingWithCars)
+            .map(|index| self.laid.lesson_streets[index])
     }
 
     /// The ground no row drawn after the lessons may be loud on, as tile rects: the street lesson (3) is met on
@@ -602,6 +658,13 @@ impl TutorialRoute {
     fn street_of_lesson(&self, lesson: &Lesson) -> Option<usize> {
         let index = usize::try_from(*self.laid.lessons.get(lesson)?).ok()?;
         (index < self.streets.len()).then_some(index)
+    }
+
+    /// Every lesson street from the one at `index` on, and then every junction box from the one she comes onto it by;
+    /// only the last box past the last street.
+    fn ground_from(&self, index: usize) -> Vec<CellRect> {
+        let streets = self.streets[index..].iter().map(|street| street.tiles);
+        streets.chain(self.boxes[index..].iter().copied()).collect()
     }
 
     /// Which of the lesson streets `segment` is.

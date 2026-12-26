@@ -223,6 +223,10 @@ pub trait CrowdBody: Gives {
     fn be_told_of_her(&mut self, streets: &Streets<'_>, her: Option<&HerOnTheStreet>) -> bool;
     fn be_told_of_the_people(&mut self, road: RoadBefore);
     fn be_told_of_the_junction(&mut self, is_free_but_for_people: bool, is_red: bool);
+    /// It counts as having stood its time before the junction ahead already, longer than anybody at the curb has waited, so
+    /// they let it go at once: said of a car brought to a crosswalk ([`crate::CarsMakeWay::wait_with_a_car_at`]). Nothing
+    /// to a walker, who waits for no turn.
+    fn has_stood_its_time_already(&mut self);
 
     // ---- she and it
     fn make_way_for(&mut self, streets: &mut Streets<'_>, her: Vec2, going: Vec2);
@@ -590,6 +594,9 @@ impl CrowdBody for FakeLaneBody {
         self.steps += 1;
         self.seen.place_before = self.now.place;
         self.drive_on(self.lane.speed * delta, streets);
+    }
+    fn has_stood_its_time_already(&mut self) {
+        self.asked.push("has_stood_its_time_already");
     }
     fn end_the_plan(&mut self) {
         self.asked.push("end_the_plan");

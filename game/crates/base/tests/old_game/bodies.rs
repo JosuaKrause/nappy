@@ -448,6 +448,8 @@ fn colors(i: &mut Inputs, o: &mut Answers) {
     o.color(palette::act_tint(n));
     o.color(palette::building_roof(n));
     o.color(palette::building_wall(n));
+    o.whole(palette::color_of_brick(n));
+    o.whole(palette::colors_of_brick());
     o.color(palette::her_wall(n));
     let color = a_color(i);
     o.color(palette::burnt(color));

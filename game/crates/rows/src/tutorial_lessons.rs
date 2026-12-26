@@ -7,17 +7,19 @@
 //!
 //! **Day 1's layout** is the progression the player gave *(gentle-owl #1253; what stands first, grassy-pelican
 //! #2812)*: on its four lesson streets (2) a van that shuts her sidewalk is street 0's, (3) the dog walker's is
-//! street 1's, (4) crossing with no cars is street 2's and (6) timing the yeller street 3's, the last before
-//! the park. (5), crossing with cars, is the junction at the far end of (4)'s street, not a street. **Each of
-//! the four stands on the sidewalk she comes onto its street by, and the route's line crosses there**
-//! (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps to her sidewalk meets every lesson on it, and one
-//! who does what the thoughts ask walks the line (inbox #2578: the obstacle stands on her side, so that she has
-//! to act). **Day 2's layout** is on the same four lesson streets and teaches more *(minty-dolphin #834, the
-//! player: "we can teach multiple things in a day if we make things progressively harder")*: a pinch on her own
-//! sidewalk (street 1), the crossing with cars (street 2), the loud car accident in the mouth of the street
-//! straight on at the bend (a seal, not a row), and no row on the street before the park or on the street after
-//! it. *Proposed, not asked for:* the two rows, the streets they take and the bend are the design's picks
-//! (design section 7; the record merry-lark-mossy-plover).
+//! street 1's, (4) crossing with cars is street 2's and (6) timing the yeller street 3's, the last before the
+//! park. (5), crossing where no van says to, as the ordinary traffic comes in, is the junction at the far end
+//! of (4)'s street, not a street. The crossing with no cars is (2)'s: at (4)'s one car at a time comes, and the
+//! others past its street (the old `CarFreeStart`). **Each of the four stands on the sidewalk she comes onto
+//! its street by, and the route's line crosses there** (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps
+//! to her sidewalk meets every lesson on it, and one who does what the thoughts ask walks the line (inbox
+//! #2578: the obstacle stands on her side, so that she has to act). **Day 2's layout** is on the same four
+//! lesson streets and teaches more *(minty-dolphin #834, the player: "we can teach multiple things in a day if
+//! we make things progressively harder")*: a pinch on her own sidewalk (street 1), the crossing with cars
+//! (street 2), the loud car accident in the mouth of the street straight on at the bend (a seal, not a row),
+//! and no row on the street before the park or on the street after it. *Proposed, not asked for:* the two rows,
+//! the streets they take and the bend are the design's picks (design section 7; the record
+//! merry-lark-mossy-plover).
 //!
 //! Replaces `src/events/data/tutorial_lessons.gd`.
 
@@ -28,18 +30,18 @@ use base::OrderedMap;
 mod tests;
 
 /// The lessons along a route, numbered as the progression numbers them: (1) get to the park is the walk itself,
-/// then (2) a shut sidewalk, answered on the other one, (3) a noise source with little room, (4) crossing the
-/// road with no cars about, (5) crossing the road with cars, and (6) timing the yeller. Day 2's own are (7) a
+/// then (2) a shut sidewalk, answered on the other one with no cars about, (3) a noise source with little room,
+/// (4) crossing the road with cars, (5) crossing once more with no van to send her, and (6) timing the yeller. Day 2's own are (7) a
 /// pinch on her sidewalk she squeezes past and (8) crossing where the cars drive, at the start of a street
-/// whose arrival sidewalk a row shuts, as (4) does with no cars. Each stands on a lesson street of its own
+/// whose arrival sidewalk a row shuts, as (4) does. Each stands on a lesson street of its own
 /// (`Layout::street_of()`) but day 1's (5), which is a junction: the far end of (4)'s street, where the line
 /// crosses a carriageway again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Lesson {
     AShutSidewalk = 2,
     NoiseWithLessRoom = 3,
-    CrossingWithNoCars = 4,
-    CrossingWithCars = 5,
+    CrossingWithCars = 4,
+    CrossingWithNoVan = 5,
     TimingTheYeller = 6,
     APinchOnHerSidewalk = 7,
     CrossingInTraffic = 8,
@@ -67,7 +69,7 @@ pub enum From {
 pub const TAKES_THE_SIDEWALK_SHE_COMES_BY: &[Lesson] = &[
     Lesson::AShutSidewalk,
     Lesson::NoiseWithLessRoom,
-    Lesson::CrossingWithNoCars,
+    Lesson::CrossingWithCars,
     Lesson::TimingTheYeller,
     Lesson::CrossingInTraffic,
 ];
@@ -92,7 +94,7 @@ pub const THE_LOUD_CRASH: &str = "car_accident_seal";
 /// *Proposed, not asked for:* that the truck is the moving van.
 pub const SHUTS_HER_FIRST_SIDEWALK: &str = "moving_van";
 
-/// The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about. *Proposed, not
+/// The row that shuts the sidewalk she comes by for (4), so she crosses with cars about. *Proposed, not
 /// asked for:* another vehicle than (2)'s, so that she does not meet the same thing twice.
 pub const SHUTS_HER_SIDEWALK: &str = "delivery_van";
 
@@ -229,7 +231,7 @@ fn first_walks_layout() -> Layout {
     let mut streets = OrderedMap::new();
     streets.insert(Lesson::AShutSidewalk, 0);
     streets.insert(Lesson::NoiseWithLessRoom, 1);
-    streets.insert(Lesson::CrossingWithNoCars, 2);
+    streets.insert(Lesson::CrossingWithCars, 2);
     streets.insert(Lesson::TimingTheYeller, 3);
     let slots = [
         Slot::new(SHUTS_HER_FIRST_SIDEWALK, 0, Sidewalk::Far, From::Middle),
