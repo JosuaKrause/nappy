@@ -31,9 +31,22 @@ class _Reach extends DayReach:
 	func times_shut_more() -> int:
 		return _draws
 
+## Streets shut to her where the case says so, whatever stands on them.
+class _Streets extends ShutStreets:
+	var shut := Rect2i()
+
+	func _init() -> void:
+		super(null)
+
+	## Overrides ShutStreets.is_shut.
+	func is_shut(tile: Vector2i) -> bool:
+		return shut.has_point(tile)
+
 func run(t: TestRunner) -> void:
 	_test_it_leads_along_the_street_and_up_to_the_door(t)
 	_test_a_shut_street_is_walked_round(t)
+	_test_a_body_on_her_sidewalk_turns_no_arrow(t)
+	_test_a_street_with_both_sidewalks_blocked_is_shut_though_its_road_is_open(t)
 	_test_with_no_way_home_or_no_reach_there_is_no_step(t)
 	_test_a_standing_step_is_kept_while_it_is_true(t)
 	_test_the_ground_is_read_again_only_when_the_way_is_shut(t)
@@ -49,8 +62,8 @@ func _city() -> CityMap:
 	map.lay_home(door)
 	return map
 
-func _home(map: CityMap, reach: DayReach) -> WayHome:
-	return WayHome.new(map, func() -> DayReach: return reach)
+func _home(map: CityMap, reach: DayReach, streets := _Streets.new()) -> WayHome:
+	return WayHome.new(map, func() -> DayReach: return reach, streets)
 
 func _test_it_leads_along_the_street_and_up_to_the_door(t: TestRunner) -> void:
 	var map := _city()
@@ -78,6 +91,37 @@ func _test_a_shut_street_is_walked_round(t: TestRunner) -> void:
 	var home := _home(map, reach)
 	t.check(home.toward(west.position, Vector2.RIGHT) == Vector2i.LEFT,
 			"with her street shut ahead of her the way home is back and round")
+
+## A body on her sidewalk, with the road beside it open: from every tile of the sidewalk before it and past it the
+## arrow runs along the street, though the walk itself steps round it.
+func _test_a_body_on_her_sidewalk_turns_no_arrow(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	var street := _street(Vector2i(2, 2))
+	var body := Rect2i(street.position + Vector2i(1, 0), Vector2i(2, 2))
+	reach.shut_rect(body, map)
+	var home := _home(map, reach)
+	var pointed := {}
+	for x: int in [0, 3]:
+		for y in 2:
+			pointed[home.toward(street.position + Vector2i(x, y), Vector2.RIGHT)] = true
+	t.check(body.end.y < street.end.y and pointed.keys() == [Vector2i.RIGHT], "along the street past the body (%s)" % [pointed.keys()])
+
+## A body on each sidewalk of her street leaves the road between them open, and the street is shut to her all the same,
+## as the thought that turns her back there says: on this side of them the way home is back, past them it is on.
+func _test_a_street_with_both_sidewalks_blocked_is_shut_though_its_road_is_open(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	var street := _street(Vector2i(2, 2))
+	reach.shut_rect(Rect2i(street.position + Vector2i(1, 0), Vector2i(1, 2)), map)
+	reach.shut_rect(Rect2i(street.position + Vector2i(1, street.size.y - 2), Vector2i(1, 2)), map)
+	var before := street.position + Vector2i(0, 1)
+	t.check(_home(map, reach).toward(before, Vector2.RIGHT) == Vector2i.RIGHT, "a street open to her is walked on through")
+	var streets := _Streets.new()
+	streets.shut = street
+	var home := _home(map, reach, streets)
+	t.check(home.toward(before, Vector2.RIGHT) == Vector2i.LEFT, "one shut to her is not")
+	t.check(home.toward(street.position + Vector2i(3, 1), Vector2.LEFT) == Vector2i.RIGHT, "and past what shuts it the way is on")
 
 func _test_with_no_way_home_or_no_reach_there_is_no_step(t: TestRunner) -> void:
 	var map := _city()

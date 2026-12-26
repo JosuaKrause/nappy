@@ -2505,7 +2505,7 @@ class _HomeIn extends WayHome:
 	var made_ready := 0
 
 	func _init() -> void:
-		super(null, func() -> DayReach: return null)
+		super(null, func() -> DayReach: return null, null)
 
 	## Overrides WayHome.begin_walk.
 	func begin_walk() -> void:

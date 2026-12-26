@@ -61,47 +61,30 @@ func toward(tile: Vector2i, heading: Vector2) -> Vector2i:
 		return Vector2i.ZERO
 	if _map.distance_at(_field, tile) < 0:
 		return _best_of(_STEPS, tile, distance - 1, heading, false)
-	var step := _along_the_street(tile, distance - 1, heading)
-	return step if step != Vector2i.ZERO else _best_of(_STEPS, tile, distance - 1, heading, true)
-
-## Whether `step` is a true answer at `tile` as well, whichever of several `toward()` picks there: it lands one
-## tile nearer and, on a street that leads there, runs along it. For an arrow that stands while she walks, so
-## that two equally short ways over open ground do not take turns in it.
-func still_leads(tile: Vector2i, step: Vector2i) -> bool:
-	var distance := steps_from(tile)
-	if distance <= 0 or _map.distance_at(_field, tile + step) != distance - 1:
-		return false
 	var along := _map.street_runs_along(tile)
-	return along == Vector2i.ZERO or step == along or step == -along \
-			or _along_the_street(tile, distance - 1, Vector2.ZERO) == Vector2i.ZERO
+	if along != Vector2i.ZERO:
+		var both: Array[Vector2i] = [along, -along]
+		var step := _best_of(both, tile, distance - 1, heading, false)
+		if step != Vector2i.ZERO:
+			return step
+	return _best_of(_STEPS, tile, distance - 1, heading, true)
 
-## Whether a walk of `steps_from(tile)` steps from `tile` to the ground crosses no tile `is_shut` names
-## (`func(tile: Vector2i) -> bool`), for ground that may have been shut since the sweep: shutting ground makes no walk
-## shorter, so where one as short still stands, the way from `tile` is what a new sweep would say. It tries one
-## nearer tile at each step and never turns back, so a false answer says only that it found none.
-func still_stands(tile: Vector2i, is_shut: Callable) -> bool:
+## **One shortest walk from `tile` to the ground**, tile by tile, `tile` itself left out: empty on the ground and
+## where no walk exists. It starts out along `first`, a screen step, where that is on a shortest walk, and goes
+## straight on for as long as it can, so of many equally short walks it is one with few turns.
+func walk_from(tile: Vector2i, first: Vector2i) -> Array[Vector2i]:
+	var walk: Array[Vector2i] = []
 	var at := tile
-	var left := steps_from(tile)
-	while left > 0:
-		left -= 1
-		var next := at
-		for step in _STEPS:
-			if _map.distance_at(_field, at + step) == left and not is_shut.call(at + step):
-				next = at + step
-				break
-		if next == at:
-			return false
-		at = next
-	return left == 0
-
-## The step along the street `tile` is on that lands `lands_at` steps from the ground, zero off a street and where
-## neither does.
-func _along_the_street(tile: Vector2i, lands_at: int, heading: Vector2) -> Vector2i:
-	var along := _map.street_runs_along(tile)
-	if along == Vector2i.ZERO:
-		return Vector2i.ZERO
-	var both: Array[Vector2i] = [along, -along]
-	return _best_of(both, tile, lands_at, heading, false)
+	var ahead := first
+	for left in range(steps_from(tile) - 1, -1, -1):
+		if ahead == Vector2i.ZERO or _map.distance_at(_field, at + ahead) != left:
+			for step in _STEPS:
+				if _map.distance_at(_field, at + step) == left:
+					ahead = step
+					break
+		at += ahead
+		walk.append(at)
+	return walk
 
 ## Of `steps`, those that land on a tile `lands_at` steps from the ground: the one with the longest
 ## run of falling distances when `by_run`, and of two equal the one more against `heading`.
