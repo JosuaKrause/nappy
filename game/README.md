@@ -32,12 +32,18 @@ tools/game.sh check crowd      # the same for one crate
 tools/game.sh test crowd       # its tests alone
 ```
 
-The page in a browser, tried out alone until the root is there:
+The game in a browser, and the shell tried out alone:
 
 ```sh
-tools/game.sh page one_box                                       # into game/target/page/one_box
-node game/crates/shell/page/check.mjs --browser /path/to/chrome  # plays it and says what does not hold
+tools/game.sh page                                                 # into game/target/page/game
+node game/crates/the-game/page/look.mjs --browser /path/to/chrome --slow --picture door.png  # walks, a still, the start's seconds
+tools/game.sh page one_box                                         # into game/target/page/one_box
+node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it and says what does not hold
 ```
+
+`page` bakes the sheets without Godot and lays them beside the program, packed, with the table of the pictures and the
+city the page shows (`tools/page-files.py`). The page takes the old game's flags as words of its address
+(`?daylight=0.1&controls=joystick`), and `at=700,1000` puts her down at that place of the ground.
 
 `check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
 what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with

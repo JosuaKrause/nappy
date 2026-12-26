@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Nappy — walk a baby through a city until she sleeps</title>
+<!-- What the program asks for once it runs, asked for with it. -->
+<link rel="modulepreload" href="page.js">
+<link rel="preload" href="page_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+<!-- the game's own files -->
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }

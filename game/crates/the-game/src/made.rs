@@ -1,6 +1,7 @@
 //! What is there once for the page: the table of the pictures, their sizes, and every look.
 
-use base::Json;
+mod table_file;
+
 use figures::HerLook;
 use houses::RoofSilhouettes;
 use paint::{Pictures, SheetId};
@@ -11,15 +12,6 @@ use water_and_edge::{EdgeLook, FountainWater};
 
 /// The one kind of fountain whose water moves: the park's, by its name in the parks' table.
 pub(crate) const FOUNTAIN: &str = "fountain";
-
-/// The texts the page fetches before there is a game.
-#[derive(Clone, Copy, Debug)]
-pub struct Files<'a> {
-    /// The bake's table of where each picture is.
-    pub regions: &'a str,
-    /// How large each was drawn, and what of it is on its sheet.
-    pub sizes: &'a str,
-}
 
 /// All that is made once and read from then on.
 pub struct Made {
@@ -33,13 +25,11 @@ pub struct Made {
 }
 
 impl Made {
-    /// Reads the tables and looks every picture up. Without them there is no game, so what is wrong with them is the answer.
-    pub fn of(files: &Files<'_>) -> Result<Self, String> {
-        let pictures = Table::read(files.regions).map_err(|fault| fault.0)?;
-        let file = Json::parse(files.sizes).map_err(|_| "the pictures' sizes are no JSON")?;
-        let sizes = PictureSizes::read(&file)?;
+    /// Reads the table and looks every picture up. Without it there is no game, so what is wrong with it is the answer.
+    pub fn of(table: &str) -> Result<Self, String> {
+        let (pictures, sizes, rest) = table_file::read(table)?;
         let mut problems = Vec::new();
-        let outlines = RoofSilhouettes::read(&file, &sizes).unwrap_or_else(|why| {
+        let outlines = RoofSilhouettes::read(&rest, &sizes).unwrap_or_else(|why| {
             problems.push(format!("what stands on the roofs throws no shade: {why}"));
             RoofSilhouettes::default()
         });

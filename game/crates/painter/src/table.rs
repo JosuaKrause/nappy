@@ -91,14 +91,24 @@ impl Table {
             };
             found.insert(name.clone(), region);
         }
+        Ok(Self::of(sheets, found.into_iter().collect()))
+    }
+
+    /// The table of these sheets and these pictures, which are in the order of their names. Which sheets hold numbers in
+    /// place of colors shows by the pictures that are there.
+    pub fn of(sheets: Vec<String>, mut pictures: Vec<(String, Region)>) -> Self {
         let of_numbers: Vec<bool> = sheets
             .iter()
-            .map(|sheet| found.contains_key(&colors_of(sheet)))
+            .map(|sheet| {
+                let colors = colors_of(sheet);
+                let found = pictures.binary_search_by(|(name, _)| name.as_str().cmp(&colors));
+                found.is_ok()
+            })
             .collect();
-        for region in found.values_mut() {
+        for (_, region) in &mut pictures {
             region.is_by_number = of_numbers[usize::from(region.sheet.0)];
         }
-        let (names, regions) = found.into_iter().unzip();
+        let (names, regions) = pictures.into_iter().unzip();
         let mut table = Self {
             sheets,
             names,
@@ -106,7 +116,7 @@ impl Table {
             ground: BTreeMap::new(),
         };
         table.ground = table.ground_pictures();
-        Ok(table)
+        table
     }
 
     /// The name of a sheet, which is its file's without the ending.

@@ -2,7 +2,6 @@
 //! is that they fit, and the order in which the root asks them. What each part answers is its own suite's.
 
 use super::*;
-use crate::Files;
 use paint::{Layer, Pictures, Shape};
 use std::path::Path;
 
@@ -14,38 +13,40 @@ fn read(path: &str) -> String {
     std::fs::read_to_string(&file).unwrap_or_else(|why| panic!("{}: {why}", file.display()))
 }
 
-/// A table of the pictures the bake last measured, each alone on its sheet: a test has no sheets.
-fn regions(sizes: &str) -> String {
-    let file = base::Json::parse(sizes).expect("the bake's own file");
+/// The page's table over the pictures the bake last measured, all on one sheet: a test has no sheets.
+fn table() -> String {
+    let file = read("rows/data/picture_sizes.json");
+    let file = base::Json::parse(&file).expect("the bake's own file");
     let pictures = file.get("pictures").and_then(base::Json::as_record);
-    let mut text = String::from(r#"{"version":1,"pages":{"all":{}},"regions":{"#);
-    for (line, (name, size)) in pictures.expect("pictures").iter().enumerate() {
-        let size = size.as_list().expect("a size");
-        let of = |at: usize| size[at].as_i64().expect("a number");
-        let comma = if line == 0 { "" } else { "," };
-        text += &format!(
-            r#"{comma}"{name}":{{"group":"all","rect":[0,0,{},{}],"size":[{},{}],"at":[0,0]}}"#,
-            of(0),
-            of(1),
-            of(0),
-            of(1)
-        );
-    }
-    text + "}}"
+    let mut lines: Vec<String> = pictures
+        .expect("pictures")
+        .iter()
+        .map(|(name, size)| {
+            let size = size
+                .as_list()
+                .expect("a size")
+                .iter()
+                .map(|part| part.as_i64().expect("a number"));
+            let [wide, high, x, y, drawn_wide, drawn_high] = *size.collect::<Vec<_>>() else {
+                panic!("six numbers");
+            };
+            format!("{name} 0 0 0 {drawn_wide} {drawn_high} {x} {y} {wide} {high}")
+        })
+        .collect();
+    lines.sort();
+    format!(
+        "sheet all\n{}\nrest\n{{\"pictures\":{{}},\"figures\":{{}}}}\n",
+        lines.join("\n")
+    )
 }
 
 fn play(query: &str) -> Play {
-    let sizes = read("rows/data/picture_sizes.json");
-    let regions = regions(&sizes);
-    let files = Files {
-        regions: &regions,
-        sizes: &sizes,
-    };
-    let made = Rc::new(Made::of(&files).expect("the tables are read"));
+    let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config(query);
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
-    Play::begin(config, made, city, query)
+    let run = run_of(city.map.city_seed(), &config);
+    Play::begin(config, made, run, city, query)
 }
 
 fn walk(play: &mut Play, way: Vec2, steps: u32) {

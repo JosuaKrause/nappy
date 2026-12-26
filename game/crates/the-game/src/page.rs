@@ -1,9 +1,10 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::{City, Files, Made, Play, run_config};
+use crate::{City, Made, Play, run_config, run_of};
 use base::screen::DESIGN_SIZE;
 use base::{Rect, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
+use facts::RunState;
 use paint::card::CardWork;
 use paint::{Letter, Letters, SheetId};
 use painter::Painter;
@@ -12,8 +13,22 @@ use rows::RunConfig;
 use shell::{Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 
-/// What the page fetches before there is a game: the bake's table of the pictures, their sizes, and the city.
-pub const FILES: [&str; 3] = ["regions.json", "picture_sizes.json", "city-4242.json"];
+/// What the page fetches before there is a game: the table of the pictures, and the city. `index.html` asks for them ahead.
+pub const FILES: [&str; 2] = ["pictures.txt", "city-4242.json"];
+
+/// The seed of that city's run.
+const SEED: i64 = 4242;
+/// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
+/// come while it is made. The parent's own is asked for with them.
+const FIRST_SHEETS: [&str; 7] = [
+    "ground",
+    "house_fronts",
+    "street_kit",
+    "shadows",
+    "stroller",
+    "moving_rooms",
+    "ui",
+];
 
 /// How many px of the layout one px of the ground is.
 const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.0);
@@ -44,6 +59,7 @@ enum Stage {
 pub struct Page {
     config: RunConfig,
     made: Rc<Made>,
+    run: Option<RunState>,
     city: String,
     stage: Option<Stage>,
     controls: Controls,
@@ -54,17 +70,17 @@ pub struct Page {
 }
 
 impl Page {
-    /// Reads the tables and tells the page where its sheets are.
+    /// Reads the table and tells the page where its sheets are.
     pub fn setup(start: &Start) -> Setup {
-        let [regions, sizes, city] = &start.texts[..] else {
+        let [table, city] = &start.texts[..] else {
             panic!("the page hands over the files it was asked for");
         };
-        let made = Made::of(&Files { regions, sizes }).unwrap_or_else(|why| panic!("{why}"));
+        let made = Made::of(table).unwrap_or_else(|why| panic!("{why}"));
         let config = run_config(&start.query);
         let sheets = (0..).map_while(|line| made.sheet(SheetId(line)));
         let files = sheets
             .map(|name| SheetFile {
-                address: format!("sheets/{name}.png"),
+                address: format!("sheets/{name}.webp"),
             })
             .collect();
         let has_touch = controls::has_touch(&config, start.has_touch);
@@ -73,6 +89,7 @@ impl Page {
         controls.set_mode(controls::from_word(word), controls::side_from_word(word));
         let most_px = controls::dpr_cap(&config);
         let page = Self {
+            run: Some(run_of(SEED, &config)),
             config,
             made: Rc::new(made),
             city: city.clone(),
@@ -95,19 +112,36 @@ impl Page {
         .with_figures(true)
     }
 
+    fn first_sheets(&self) -> Vec<SheetId> {
+        let is_the_father = self
+            .run
+            .as_ref()
+            .is_some_and(|run| run.header().parent_is_father());
+        let parent = if is_the_father { "father" } else { "mother" };
+        let named = |sheet: &SheetId| {
+            let name = self.made.sheet(*sheet);
+            name.is_some_and(|name| name == parent || FIRST_SHEETS.contains(&name))
+        };
+        let all = (0..).map(SheetId);
+        let all = all.take_while(|sheet| self.made.sheet(*sheet).is_some());
+        all.filter(named).collect()
+    }
+
     /// One piece of the start.
     fn go_on(&mut self, stage: Stage, lent: &mut Lent<'_>) -> Stage {
         match stage {
             Stage::Told if *lent.picture == 0 => {
                 lent.loading.say("the city", 0, 1);
+                lent.sheets.need(&self.first_sheets(), *lent.now);
                 Stage::Told
             }
             Stage::Told => {
                 let city = City::of_a_file(&self.city, &self.config, &self.made)
                     .unwrap_or_else(|why| panic!("{why}"));
                 self.city = String::new();
+                let run = self.run.take().expect("a city is made once");
                 let made = Rc::clone(&self.made);
-                let play = Play::begin(self.config.clone(), made, city, lent.query);
+                let play = Play::begin(self.config.clone(), made, run, city, lent.query);
                 self.painter.enter(Some(play.harbor()));
                 Stage::Laying(Box::new(play))
             }
@@ -121,7 +155,14 @@ impl Page {
                 }
                 lent.loading.say("the city", 1, 1);
                 lent.figures.reach("the_city_stands", *lent.now);
-                lent.sheets.need(&play.sheets_in_view(), *lent.now);
+                let sheets = play.sheets_in_view();
+                lent.sheets.need(&sheets, *lent.now);
+                let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
+                let names: Vec<&str> = names.collect();
+                lent.page
+                    .log(&format!("the first picture needs {}", names.join(", ")));
+                let (here, of) = lent.sheets.ready();
+                lent.loading.say("the pictures", here, of);
                 self.controls.match_the_pause(false);
                 Stage::Walked(play)
             }

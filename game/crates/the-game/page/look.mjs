@@ -133,6 +133,11 @@ try {
   }
   for (const { now, at } of told) console.log(`${(at / 1000).toFixed(1)} s  ${now || 'she can walk'}`);
   console.log(`${(downloaded / 1e6).toFixed(2)} MB downloaded until then, ${(sent / 1e6).toFixed(2)} MB in all`);
+  if (asked.slow) {
+    const came = await ask(`[...performance.getEntriesByType('paint'), ...performance.getEntriesByType('resource')]
+      .map((one) => (one.startTime / 1000).toFixed(1) + ' to ' + ((one.startTime + one.duration) / 1000).toFixed(1) + ' s  ' + one.name.split('/').pop()).join('\\n')`);
+    console.log(came);
+  }
   const saved = async (link) => {
     // The page hands a file over by clicking a link of its own: its address is the file.
     const address = await ask(`new Promise((done) => {

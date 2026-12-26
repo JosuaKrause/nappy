@@ -37,16 +37,15 @@ pub struct Play {
 }
 
 impl Play {
-    /// Day 1 of a run in `city`. `at` puts her down at another place than her door, for a look at it.
-    pub fn begin(config: RunConfig, made: Rc<Made>, mut city: City, query: &str) -> Self {
+    /// Day 1 of `run` in its city. The word `at` puts her down at another place than her door, for a look at it.
+    pub fn begin(
+        config: RunConfig,
+        made: Rc<Made>,
+        mut run: RunState,
+        mut city: City,
+        query: &str,
+    ) -> Self {
         let mut trace = RunTrace::new();
-        let mut run = RunState::new();
-        run.start_run(city.map.city_seed());
-        match config.parent_override() {
-            "father" => run.header_mut().set_parent_is_father(true),
-            "mother" => run.header_mut().set_parent_is_father(false),
-            _ => {}
-        }
         let at = words::place(query, "at");
         let day = Day::dawn(&mut city, &mut run, &config, &made, at, &mut trace);
         let mut list = DrawList::default();
@@ -220,6 +219,18 @@ impl Play {
         lines.extend(missing.map(|name| format!("no sheet has the picture {name}")));
         lines
     }
+}
+
+/// A run at its beginning: who walks is known before there is a city.
+pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
+    let mut run = RunState::new();
+    run.start_run(seed);
+    match config.parent_override() {
+        "father" => run.header_mut().set_parent_is_father(true),
+        "mother" => run.header_mut().set_parent_is_father(false),
+        _ => {}
+    }
+    run
 }
 
 #[cfg(test)]

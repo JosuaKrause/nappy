@@ -225,15 +225,14 @@ install_page_tool() {
     mv "$new" "$into"
 }
 
-# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked anew without Godot.
+# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked anew without Godot and packed.
 lay_the_files_beside_it() {
-    local out="$1" baked="$root/build/bake-without-godot"
+    local out="$1"
     "$root/tools/bake-atlases.sh" --without-godot >&2 || return 1
-    mkdir -p "$out/sheets" "$out/assets/shaders" || return 1
+    mkdir -p "$out/assets/shaders" || return 1
     cp "$root/assets/shaders/harbor_noise.png" "$out/assets/shaders/" || return 1
-    cp "$baked"/*.png "$out/sheets/" || return 1
-    cp "$baked/regions.json" "$root/game/crates/rows/data/picture_sizes.json" \
-        "$root/game/crates/facts/tests/old_game/answers/city-4242.json" "$out/"
+    cp "$root/game/crates/facts/tests/old_game/answers/city-4242.json" "$out/" || return 1
+    (cd "$root" && uv run --quiet python tools/page-files.py --into "$out")
 }
 
 make_the_page() {

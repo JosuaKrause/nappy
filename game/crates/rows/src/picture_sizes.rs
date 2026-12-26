@@ -84,6 +84,11 @@ impl PictureSizes {
         Ok(Self { pictures, figures })
     }
 
+    /// The same figures with these pictures, for a page that has the sizes from its table of the sheets.
+    pub fn with_pictures(self, pictures: OrderedMap<String, PictureSize>) -> Self {
+        Self { pictures, ..self }
+    }
+
     /// The same record [`PictureSizes::read`] reads: what the bake writes.
     pub fn to_json(&self) -> Json {
         let pictures = self
