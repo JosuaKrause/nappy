@@ -43,3 +43,133 @@ fn a_car_comes_from_the_first_place_that_allows_it_and_from_none_past_its_road()
     assert_eq!(place_on_its_road(100.0, 400.0, &mut |_| false), None);
     assert_eq!(place_on_its_road(401.0, 400.0, &mut |_| true), None);
 }
+
+// The old `tests/test_mark_reach.gd`: how far round a read mark its task is looked for, in blocks and streets, where the
+// wider street counts.
+
+fn a_lattice(asked: &[(&str, &str)]) -> StreetLattice {
+    let asked: OrderedMap<String, String> = asked
+        .iter()
+        .map(|(name, said)| (name.to_string(), said.to_string()))
+        .collect();
+    StreetLattice::new(&CitySizes::read(&asked), None)
+}
+
+#[test]
+fn the_rings_round_a_mark_are_set_in_blocks_and_the_wider_street() {
+    let game = a_lattice(&[]);
+    assert_eq!(mark_rings(&game), [784.0, 1232.0, 1408.0]);
+    for (block, tiles) in [("8x8", [19.0, 30.0, 34.0]), ("12x12", [25.0, 38.0, 44.0])] {
+        // Streets of seven tiles up the screen and six across it, sidewalks of two.
+        let lattice = a_lattice(&[
+            ("block", block),
+            ("streets-up", "64,96"),
+            ("streets-across", "64,64"),
+        ]);
+        let rings = mark_rings(&lattice);
+        assert_eq!(rings, tiles.map(|tiles| tiles * tuning::TILE_SIZE as f64));
+        assert_eq!(mark_reach(&lattice), rings[0]);
+    }
+}
+
+// The old `tests/test_narrow_target_pool.gd`, and what else a day asks of its narrow target.
+
+const HOME_BLOCK: Cell = Cell::new(2, 2);
+
+fn a_city_with_a_home() -> (CityMap, Today) {
+    let lattice = a_lattice(&[]);
+    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+    draft.record_home_block(HOME_BLOCK);
+    let map = draft.finish();
+    let today = Today::new(&map);
+    (map, today)
+}
+
+fn a_street(map: &CityMap, junction: Cell) -> Segment {
+    let key = StreetId {
+        junction,
+        runs_up: false,
+    };
+    *map.street_network().by_key(key).expect("a street")
+}
+
+#[test]
+fn a_door_beside_the_home_block_is_no_place_to_send_her() {
+    let (map, today) = a_city_with_a_home();
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let far = a_street(&map, Cell::new(6, 6));
+    let mut region = RegionPlan::new();
+    region.add_door(a_street(&map, HOME_BLOCK));
+    region.add_door(far);
+    let day = (1..=14)
+        .find(|&day| {
+            narrow_target_on(day).is_some_and(|step| step.target_kind() == TargetKind::Door)
+        })
+        .expect("a day of the door");
+    let step = narrow_target_on(day).expect("its step");
+    let middle = far.tile_rect().position + far.tile_rect().size / 2;
+    assert_eq!(narrow_target_tiles(&step, now, Some(&region)), [middle]);
+    assert_eq!(
+        places_to_reach_today(now, day, Some(&region)),
+        [vec![middle]]
+    );
+    assert!(narrow_target_tiles(&step, now, None).is_empty());
+    assert!(places_to_reach_today(now, day, None).is_empty());
+    assert!(target_ground(now, day, None).is_empty());
+}
+
+#[test]
+fn a_day_with_no_narrow_target_asks_for_no_place() {
+    let (map, today) = a_city_with_a_home();
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(places_to_reach_today(now, 1, Some(&RegionPlan::new())).is_empty());
+    assert!(target_ground(now, 1, Some(&RegionPlan::new())).is_empty());
+}
+
+// The five reasons to refuse a tile of what is put down for her (`is_legal_ground()`), each alone, on sidewalk.
+
+#[test]
+fn ground_put_down_for_her_is_on_the_map_walked_open_unheld_and_off_her_block() {
+    let lattice = a_lattice(&[]);
+    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+    let size = lattice.map_tiles();
+    let street = draft.laid().street_network().segments()[0];
+    let tile = street.tile_rect().position;
+    let wall = tile + Cell::new(1, 0);
+    let alley = tile + Cell::new(0, 1);
+    let walled = CellRect::at(alley, Cell::new(1, 1));
+    for at in [tile, alley] {
+        draft.fill_rect(CellRect::at(at, Cell::new(1, 1)), TileType::Sidewalk);
+    }
+    let home = lattice.block_rect(HOME_BLOCK).position;
+    draft.fill_rect(CellRect::at(home, Cell::new(1, 1)), TileType::Sidewalk);
+    draft.record_home_block(HOME_BLOCK);
+    let map = draft.finish();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(is_legal_ground(now, tile, &[walled], false));
+    assert!(!is_legal_ground(now, Cell::new(-1, 0), &[], false));
+    assert!(!is_legal_ground(now, Cell::new(size.x, 0), &[], false));
+    assert!(!is_legal_ground(now, wall, &[], false));
+    assert!(!is_legal_ground(now, home, &[], false));
+    assert!(is_legal_ground(now, alley, &[], false));
+    assert!(!is_legal_ground(now, alley, &[walled], false));
+
+    let mut held = Today::new(&map);
+    held.hold_segment(street.key(), HeldFor::Home);
+    let now = CityNow {
+        map: &map,
+        today: &held,
+    };
+    assert!(!is_legal_ground(now, tile, &[], false));
+    assert!(is_legal_ground(now, tile, &[], true));
+}
