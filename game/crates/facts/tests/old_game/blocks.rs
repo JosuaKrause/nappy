@@ -427,13 +427,19 @@ fn playground(out: &mut Vec<String>, ground: Option<&Playground>) {
     ));
     out.push(format!(
         "children {}",
-        list(ground.children().iter().map(|spot| format!(
-            "{}:{}:{}:{}",
-            v(spot.at()),
-            spot.way(),
-            i32::from(spot.is_on_foot()),
-            joined_r(spot.room())
-        )))
+        list(
+            ground
+                .children()
+                .iter()
+                .chain(&ground.at_the_swings())
+                .map(|spot| format!(
+                    "{}:{}:{}:{}",
+                    v(spot.at()),
+                    spot.way(),
+                    spot.play() as i32,
+                    joined_r(spot.room())
+                ))
+        )
     ));
 }
 

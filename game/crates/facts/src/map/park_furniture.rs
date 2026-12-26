@@ -58,10 +58,8 @@ const IN_THE_SAND: [(Vec2, &str); 3] = [
     (Vec2::new(23.0, 10.0), "west"),
     (Vec2::new(1.0, -15.0), "south"),
 ];
-const BY_THE_SWINGS: [(Vec2, &str); 2] = [
-    (Vec2::new(-34.0, 36.0), "east"),
-    (Vec2::new(36.0, 34.0), "west"),
-];
+/// From the swings' foot to who pushes the child on the western seat.
+const BEHIND_THE_SEAT: Vec2 = Vec2::new(-15.0, -18.0);
 /// From the slide's foot to its mat.
 const MAT: Vec2 = Vec2::new(-48.0, 1.0);
 const SWING_REACH: Vec2 = Vec2::new(60.0, 30.0);
@@ -192,21 +190,45 @@ impl Playground {
             }
     }
 
-    /// Where children may be, those that come first to be filled first: in the sandbox, or by the swings where
-    /// there is none.
+    /// Who swings is placed this far south of the ground under the seat, in px, so as to be drawn over the frame;
+    /// the pictures lie that much further up.
+    pub const BEFORE_THE_FRAME: Vec2 = Vec2::new(0.0, 1.0);
+
+    /// Where children may kneel in the sandbox, those that come first to be filled first; none where there is no
+    /// sandbox.
     pub fn children(&self) -> Vec<ChildSpot> {
         let sandbox = self.place_of("sandbox");
-        let in_the_sand = sandbox.is_finite();
-        let (spots, from): (&[(Vec2, &str)], Vec2) = if in_the_sand {
-            (&IN_THE_SAND, sandbox)
-        } else {
-            (&BY_THE_SWINGS, self.place_of("swing"))
-        };
-        spots
+        if !sandbox.is_finite() {
+            return Vec::new();
+        }
+        IN_THE_SAND
             .iter()
-            .map(|&(off, way)| ChildSpot::new(from + off, way, !in_the_sand))
+            .map(|&(off, way)| ChildSpot::new(sandbox + off, way, Play::InTheSand))
             .collect()
     }
+
+    /// Where the two at the swings are, who swings and who pushes, both facing the viewer as the swings do. Neither
+    /// is there without the other.
+    pub fn at_the_swings(&self) -> [ChildSpot; 2] {
+        let swings = self.place_of("swing");
+        [
+            ChildSpot::new(Self::seat_at(swings), "south", Play::Swings),
+            ChildSpot::new(swings + BEHIND_THE_SEAT, "south", Play::Pushes),
+        ]
+    }
+
+    /// Where who swings is placed on the swings whose foot has its middle at `swings`: under the western seat.
+    pub fn seat_at(swings: Vec2) -> Vec2 {
+        swings + (Vec2::new(-15.0, 0.0) + Self::BEFORE_THE_FRAME)
+    }
+}
+
+/// What a child does at its place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Play {
+    InTheSand,
+    Swings,
+    Pushes,
 }
 
 /// One piece: its name in `ParkThings`, and the middle of its foot.
@@ -238,20 +260,20 @@ impl PlayPiece {
     }
 }
 
-/// A place a child is at: where, the way it faces, and whether it is on foot and not kneeling in the sand.
+/// A place a child is at: where, the way it faces, and what it does there.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChildSpot {
     at: Vec2,
     way: String,
-    is_on_foot: bool,
+    play: Play,
 }
 
 impl ChildSpot {
-    pub fn new(at: Vec2, way: &str, on_foot: bool) -> Self {
+    pub fn new(at: Vec2, way: &str, play: Play) -> Self {
         Self {
             at,
             way: way.to_string(),
-            is_on_foot: on_foot,
+            play,
         }
     }
 
@@ -263,8 +285,8 @@ impl ChildSpot {
         &self.way
     }
 
-    pub fn is_on_foot(&self) -> bool {
-        self.is_on_foot
+    pub fn play(&self) -> Play {
+        self.play
     }
 
     /// The room kept for the child here.
@@ -341,9 +363,13 @@ impl ParkFurniture {
             lamps: Vec::new(),
         };
         if let Some(ground) = playground {
-            furniture
-                .drawn
-                .extend(ground.children().iter().map(ChildSpot::room));
+            furniture.drawn.extend(
+                ground
+                    .children()
+                    .iter()
+                    .chain(&ground.at_the_swings())
+                    .map(ChildSpot::room),
+            );
         }
         if !layout.middle().is_empty() {
             let middle = ParkStanding::new(layout.paths().meets(), layout.middle(), None);

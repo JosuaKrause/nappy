@@ -381,8 +381,8 @@ func _tell_playground(out: Lines, ground: Playground) -> void:
 	out.put("opens " + _list([Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].map(
 			func(side: Vector2i) -> String: return _h(ground.open_at(side)))))
 	var children: Array = []
-	for spot in ground.children():
-		children.append("%s:%s:%d:%s" % [_v(spot.at()), spot.way(), int(spot.is_on_foot()),
+	for spot in ground.children() + ground.at_the_swings():
+		children.append("%s:%s:%d:%s" % [_v(spot.at()), spot.way(), spot.play(),
 				_r(spot.room()).replace(" ", "")])
 	out.put("children " + _list(children))
 

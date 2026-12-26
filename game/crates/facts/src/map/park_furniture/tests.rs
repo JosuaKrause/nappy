@@ -694,26 +694,34 @@ fn the_floor_is_open_where_a_way_in_leads() {
     }
 }
 
-/// A child by the swings is on the floor and off the ground they cover. What a kneeling child digs lying on the sand
-/// is read from the child's picture, which a suite of the pictures holds.
+/// What a kneeling child digs lying on the sand is read from the child's picture, which a suite of the pictures holds.
 #[test]
-fn the_children_are_in_the_sand_or_beside_the_swings() {
+fn the_children_kneel_in_the_sand_and_nowhere_else() {
+    let small = playground(Vec2::new(96.0, 96.0));
+    assert!(small.children().is_empty(), "it has no sandbox");
+    let large = playground(Vec2::new(256.0, 192.0));
+    let sandbox = &large.pieces()[large.pieces().len() - 1];
+    assert!(large.children().len() >= 2);
+    for spot in large.children() {
+        assert_eq!(spot.play(), Play::InTheSand);
+        assert!(sandbox.foot().has_point(spot.at()));
+    }
+}
+
+/// Who swings is on the ground the swings cover, and who pushes on the floor right behind the same seat, off it.
+#[test]
+fn at_every_playgrounds_swings_one_swings_and_one_pushes() {
     for size in [Vec2::new(256.0, 192.0), Vec2::new(96.0, 96.0)] {
         let there = playground(size);
-        let last = &there.pieces()[there.pieces().len() - 1];
-        assert!(there.children().len() >= 2);
-        for spot in there.children() {
-            assert_eq!(spot.is_on_foot(), last.thing() == "swing");
-            if spot.is_on_foot() {
-                assert!(
-                    Rect::at(Vec2::new(1000.0, 2000.0), size).has_point(spot.at())
-                        && !last.foot().has_point(spot.at()),
-                    "and stands beside the swings"
-                );
-            } else {
-                assert!(last.foot().has_point(spot.at()), "kneels in the sandbox");
-            }
-        }
+        let foot = there.pieces()[0].foot();
+        let [swings, pushes] = there.at_the_swings();
+        assert_eq!([swings.play(), pushes.play()], [Play::Swings, Play::Pushes]);
+        assert_eq!(swings.at(), Playground::seat_at(there.place_of("swing")));
+        assert!(foot.has_point(swings.at()));
+        assert!(Rect::at(Vec2::new(1000.0, 2000.0), size).has_point(pushes.at()));
+        assert!(!foot.has_point(pushes.at()) && pushes.at().y() < foot.position.y());
+        assert_eq!(pushes.at().x(), swings.at().x());
+        assert_eq!([swings.way(), pushes.way()], ["south", "south"]);
     }
 }
 
@@ -829,8 +837,8 @@ fn the_small_playgrounds_swing_floor_and_children_are_where_the_table_says() {
     ] {
         assert_eq!(there.open_at(side), open, "{side:?}");
     }
-    let children: Vec<Vec2> = there.children().iter().map(ChildSpot::at).collect();
-    assert_eq!(children, [v(1014.0, 2082.0), v(1084.0, 2080.0)]);
+    let children = there.at_the_swings().map(|spot| spot.at());
+    assert_eq!(children, [v(1033.0, 2047.0), v(1033.0, 2028.0)]);
 }
 
 #[test]
@@ -839,7 +847,7 @@ fn a_park_keeps_the_childrens_room_and_counts_no_less_than_one_block() {
     let there = layout.laid_out().expect("a playground");
     let park = ParkFurniture::new(&layout, 3, 0.25, Some(there));
     assert_eq!(park.lots, 1.0);
-    for child in there.children() {
+    for child in there.children().iter().chain(&there.at_the_swings()) {
         assert!(park.pictures().contains(&child.room()));
     }
 }
