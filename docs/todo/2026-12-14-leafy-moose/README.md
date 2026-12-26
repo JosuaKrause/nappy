@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-14-golden-pelican
+after: 2026-12-25-sandy-bunny
 
 # leafy-moose — The camera moves smartly and keeps in view what matters · filed 2026-12-14
 

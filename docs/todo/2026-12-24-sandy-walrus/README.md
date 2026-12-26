@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # sandy-walrus — The tutorial's first obstacle is a truck · filed 2026-12-24
 

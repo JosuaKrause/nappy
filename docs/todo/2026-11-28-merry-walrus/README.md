@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # merry-walrus — The game is laggy again · filed 2026-11-28
 

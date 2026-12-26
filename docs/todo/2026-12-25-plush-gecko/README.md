@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # plush-gecko — Works behind the fence have a crew at some sites and none at others · filed 2026-12-25
 
