@@ -270,6 +270,10 @@ fn what_may_stand_beside_a_body() {
                 may(at_of(&side, &lamp, lamps_half + 15.0, 10.0), 6.0, body),
                 "a lamp's foot is kept 8 px from and no more"
             );
+            assert!(
+                may(at_of(&side, &lamp, lamps_half + 14.5, 10.0), 6.0, body),
+                "8 px and a half is far enough"
+            );
             assert_eq!(
                 may(at_of(&side, &mailbox, 0.0, 50.0), 6.0, body),
                 !body,
@@ -348,7 +352,7 @@ fn the_walkers_go_round_every_tile_a_body_takes() {
             .expect("a hydrant")
             .foot(runs_up);
         let size = if runs_up { long.y() } else { long.x() };
-        for over in [3.0, 5.0] {
+        for over in [3.0, 4.0, 5.0] {
             let hydrant = on(&side, FixtureKind::Hydrant, 128.0 - size + over);
             let owner = CityFixtures::new(&[hydrant], lattice.grid());
             let step = if runs_up {
@@ -358,7 +362,7 @@ fn the_walkers_go_round_every_tile_a_body_takes() {
             };
             let last = side.tile_at(side.curb_lane().position + step);
             let tiles = owner.tiles_walked_round();
-            assert_eq!(tiles.has(&last), over > 4.0, "{over} px of a tile");
+            assert_eq!(tiles.has(&last), over >= 4.0, "{over} px of a tile");
             assert!(
                 !tiles.is_empty()
                     && tiles
@@ -389,5 +393,135 @@ fn a_box_hides_the_ground_behind_it() {
     assert!(
         !owner.hides(Vec2::new(top.x(), mailbox.foot().end().y() + 2.0)),
         "and nothing before it"
+    );
+}
+
+#[test]
+fn what_has_no_foot_is_never_under_anything() {
+    let owner = CityFixtures::new(&[tree(Vec2::new(700.0, 48.0), here())], &TileGrid::even());
+    assert!(!owner.has_a_foot_under(&[piece_at(Vec2::ZERO, 20.0)]));
+}
+
+#[test]
+fn the_fixtures_of_one_kind_under_a_body_are_listed_in_their_order() {
+    let first = lamp_in_a_crossing(Vec2::new(80.0, 48.0), Cell::new(2, 1));
+    let far = lamp_in_a_crossing(Vec2::new(380.0, 48.0), Cell::new(11, 1));
+    let second = lamp_in_a_crossing(Vec2::new(100.0, 48.0), Cell::new(3, 1));
+    let owner = CityFixtures::new(&[first.clone(), far, second.clone()], &TileGrid::even());
+    let body = [piece_at(Vec2::new(90.0, 48.0), 20.0)];
+    assert_eq!(
+        places(&owner.under(LAMP, &body)),
+        [first.place(), second.place()]
+    );
+    assert!(owner.under(TREE, &body).is_empty(), "of that kind alone");
+}
+
+#[test]
+fn ground_stands_on_a_pit_or_on_a_foot() {
+    let grid = TileGrid::even();
+    // A lamp's foot is 12 by 8 px: from 74 to 86 across, 44 to 52 down.
+    let owner = CityFixtures::new(
+        &[
+            tree(Vec2::new(700.0, 48.0), here()),
+            lamp_in_a_crossing(Vec2::new(80.0, 48.0), Cell::new(2, 1)),
+        ],
+        &grid,
+    );
+    assert!(
+        owner.stand_on(Rect::new(710.0, 30.0, 40.0, 30.0), &grid),
+        "a pit"
+    );
+    assert!(
+        owner.stand_on(Rect::new(40.0, 30.0, 35.0, 30.0), &grid),
+        "a foot by 1 px"
+    );
+    assert!(
+        !owner.stand_on(Rect::new(40.0, 30.0, 33.0, 30.0), &grid),
+        "1 px short"
+    );
+}
+
+#[test]
+fn what_hides_and_is_not_first_still_hides() {
+    let lattice = lattice();
+    let side = side_of(&lattice, false, true);
+    let hydrant = on(&side, FixtureKind::Hydrant, 40.0);
+    let mailbox = on(&side, FixtureKind::Mailbox, 80.0);
+    let owner = CityFixtures::new(&[hydrant, mailbox.clone()], lattice.grid());
+    let top = Vec2::new(mailbox.place().x(), mailbox.foot().position.y());
+    assert!(owner.hides(top + Vec2::new(0.0, -19.0)));
+}
+
+#[test]
+fn of_two_bodies_a_figure_steps_round_the_one_that_needs_more() {
+    let lattice = lattice();
+    let side = side_of(&lattice, false, true);
+    let mailbox = on(&side, FixtureKind::Mailbox, 80.0);
+    let radius = 10.0;
+    let at = at_of(&side, &mailbox, 0.0, 16.0);
+    let alone = CityFixtures::new(std::slice::from_ref(&mailbox), lattice.grid());
+    // A second box whose foot begins 12 px past her: half as much aside, and listed after.
+    let along = 80.0 + length_of(&mailbox, false) * 0.5 + radius + 12.0;
+    let next = on(&side, FixtureKind::Mailbox, along);
+    let both = CityFixtures::new(&[mailbox, next], lattice.grid());
+    assert_eq!(both.step_aside(at, radius), alone.step_aside(at, radius));
+}
+
+#[test]
+fn a_foot_just_past_the_ground_asked_of_is_still_found() {
+    // A lamp whose foot starts 4 px past a line of the grid that keeps the fixtures apart (every 512 px).
+    let lamp = lamp_in_a_crossing(Vec2::new(522.0, 100.0), Cell::new(16, 3));
+    let owner = CityFixtures::new(&[lamp], &TileGrid::even());
+    assert!(!owner.may_stand(&[piece_at(Vec2::new(503.0, 100.0), 6.0)], false));
+}
+
+#[test]
+fn a_bodys_cross_section_is_found_past_its_foot() {
+    let lattice = lattice();
+    let side = side_of(&lattice, false, true);
+    let start = side.ground().position.x();
+    let row = fixture_kinds::of(FixtureKind::Mailbox).expect("a mailbox");
+    let half = row.foot(false).x() * 0.5;
+    // The foot starts 2 px past a line of the grid that keeps the fixtures apart (every 512 px).
+    let mailbox = on(&side, FixtureKind::Mailbox, 1024.0 + 2.0 + half - start);
+    let owner = CityFixtures::new(std::slice::from_ref(&mailbox), lattice.grid());
+    let at = at_of(&side, &mailbox, -half - 40.0, 50.0);
+    assert!(at.x() + 14.0 < 1024.0);
+    assert!(!owner.may_stand(&[piece_at(at, 6.0)], true));
+}
+
+/// A mailbox on a foot of the case's own, whose refused ground is that foot.
+fn mailbox_on(foot: Rect) -> Fixture {
+    let side = side_of(&lattice(), false, true);
+    Fixture::on_a_side(FixtureKind::Mailbox, foot, &side, side.toward_the_road())
+}
+
+fn refused(fixture: Fixture) -> Vec<Cell> {
+    let owner = CityFixtures::new(&[fixture], &TileGrid::even());
+    owner.refused_tiles().iter().copied().collect()
+}
+
+#[test]
+fn a_bodys_refused_ground_does_not_take_the_tile_that_starts_where_it_ends() {
+    let tile = |x, y| Cell::new(x, y);
+    assert_eq!(
+        refused(mailbox_on(Rect::new(64.0, 64.0, 32.0, 32.0))),
+        [tile(2, 2)]
+    );
+    assert_eq!(
+        refused(mailbox_on(Rect::new(64.0, 64.0, 40.0, 40.0))),
+        [tile(2, 2), tile(3, 2), tile(2, 3), tile(3, 3)]
+    );
+    // What has no body takes it: this one reaches from 64 to 96.
+    let pole = Fixture::new(
+        TREE,
+        Vec2::new(80.0, 80.0),
+        tile(2, 2),
+        here(),
+        Vec2::new(16.0, 16.0),
+    );
+    assert_eq!(
+        refused(pole),
+        [tile(2, 2), tile(3, 2), tile(2, 3), tile(3, 3)]
     );
 }
