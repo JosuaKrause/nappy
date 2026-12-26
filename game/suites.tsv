@@ -78,7 +78,7 @@ test_city_signal_lights.gd	107	5	street-things	seals	without the tree	A day of t
 test_city_sizes.gd	57	11	base	-	carried over	The city's size settings change only their own size, and a choice no city stands on is refused by name. Carried: `base/src/city_sizes/tests.rs`.
 test_city_state.gd	27	4	facts	day-flow	carried over	A block takes its next step on the day it is scheduled or caused, not a day later. Carried: `facts/src/map/blocks/tests.rs`.
 test_city_world.gd	147	21	her	street-things	without the tree	What stands in the city charges her baby where she is, and calm ground fills her sleepiness faster than the street.
-test_clear_ground.gd	138	31	crowd	-	carried over	A tile is clear for a kind of walker or car until something shuts it, and forgets the answer when the ground changes.
+test_clear_ground.gd	138	31	crowd	-	carried over	A tile is clear for a kind of walker or car until something shuts it, and forgets the answer when the ground changes. Carried: `crowd/src/walkers/clear_ground/tests.rs`.
 test_closed_street_garbage.gd	49	2	city-dressing	street-things	carried over	No garbage lies under the barriers or the dug-up road of a closed street.
 test_closure_draw.gd	104	13	closures-and-regions	-	carried over	A day's number and kinds of street closures are drawn so each act plans its quota.
 test_closure_marker.gd	62	9	street-things	closures-and-regions	carried over	A closure's cause lies across the street it shuts and is centered on it, whichever way the street runs.
@@ -95,27 +95,27 @@ test_crash_look.gd	96	8	event-looks	an-event,picture-tables	without the tree	A c
 test_crosswalk_step_out.gd	49	3	crowd	facts,finding-the-way,the-game	carried over	No step off a crosswalk's curb is into a car that is still driving when she runs to meet it. Owed by `the-game`: the run with the real way past her, which a part has only as a fake.
 test_crosswalk_step_out_past_a_junction.gd	58	4	crowd	facts	carried over	No step off the curb is into a car that drives at a crosswalk past a junction, going straight or turning.
 test_crosswalk_wish.gd	178	35	ports	finding-the-way,crowd	carried over	Cars yield at a crosswalk only while she plainly wants to cross there, not for being near it.
-test_crowd_bodies.gd	540	62	crowd	-	carried over	Walkers and cars go round or turn before every solid thing standing in the street.
+test_crowd_bodies.gd	540	62	crowd	-	carried over	Walkers and cars go round or turn before every solid thing standing in the street. The walkers' cases carried: `crowd/src/walkers/body/tests/on_a_street.rs`, `crowd/src/walkers/body/tests/coming_in.rs`. Owed by `crowd`: a van that narrows a sidewalk turns a walker, a walker passes a crash; the cases of a car are not looked at.
 test_crowd_bodies_on_a_real_day.gd	79	5	the-game	crowd,an-event,the-event-manager	whole-day run	Nobody in a day's crowd is ever inside a body the day's plan stood in the street. Owed by `the-game`, from step 3.
 test_crowd_closures_a.gd	8	0	crowd	seals,closures-and-regions	carried over	The crowd turns round or goes round at seals, pockets, the region wall, a door and an ordinary edge.
 test_crowd_closures_b.gd	6	0	crowd	-	carried over	The crowd leaves and enters rightly at the tunnel, the mountain and a plain map edge.
 test_crowd_closures_c.gd	8	0	crowd	-	carried over	On the main road and at a day's start cars are placed out of sight with room for their pictures.
 test_crowd_contributions.gd	222	16	crowd	her	carried over	What the crowd charges her baby is the same however the sum is gathered, jolts and pushes included.
 test_crowd_coverage.gd	309	24	crowd	scene-recipes	carried over	The whole-city view stands an ordinary day's crowd in every quarter and leaves the player's field as it is.
-test_crowd_field.gd	71	5	crowd	-	carried over	The crowd comes in at the ends of streets around her and unpacks in the morning with its headways.
+test_crowd_field.gd	71	5	crowd	-	carried over	The crowd comes in at the ends of streets around her and unpacks in the morning with its headways. Its own two cases carried: `crowd/src/walkers/field/tests.rs`, `crowd/src/walkers/body/tests/coming_in.rs`. Of the rig's field part the walkers' box is there; the morning's and the cars' cases are not looked at.
 test_crowd_gates.gd	46	1	crowd	her	without the tree	A raised boom stays up for her while she stands under the arm of its own street.
 test_crowd_lanes.gd	41	3	facts	crowd	carried over	The traffic beside a sidewalk goes its lane's way, and a tile with no curb has none. Carried: `facts/src/map/crowd_lanes/tests.rs`.
 test_crowd_on_streets.gd	409	26	crowd	-	without the tree	Cars take junctions in turn, warn and strike only on the road and follow the lights.
 test_crowd_on_the_players_streets.gd	668	48	crowd	-	without the tree	The crowd keeps to its places on streets whose tiles are wider than a block's.
 test_crowd_on_two_widths.gd	319	31	crowd	-	carried over	Lanes, road directions and entries are right where streets of each direction differ in width.
 test_crowd_passers_by.gd	144	27	crowd	an-event	carried over	The man a van lets out is given the nearest walker in view and reach, who then leaves the crowd.
-test_crowd_plans_unchanged.gd	350	4	crowd	-	without the tree	Walkers out of sight that go on by a plan move exactly as the crowd without plans.
+test_crowd_plans_unchanged.gd	350	4	crowd	-	without the tree	Walkers out of sight that go on by a plan move exactly as the crowd without plans. Carried over bare streets: `crowd/src/walkers/tests.rs`; over real days it is the comparison with the old game.
 test_crowd_pockets.gd	92	9	crowd	-	carried over	A day's cut-off pockets of streets are sealed to cars, and a car is asked by where it stands.
 test_crowd_step_unchanged.gd	148	7	crowd	-	without the tree	The remembered clear ground moves every walker and car exactly as asking afresh would.
 test_crowd_streets.gd	5	0	crowd	-	without the tree	The signals, car-free streets, junctions, blockers and dark main road hold in a real city.
 test_crowd_traffic.gd	5	0	crowd	-	without the tree	The crowd's numbers, contact, bodies in the street and cars giving way hold in a real city.
-test_crowd_yields.gd	423	50	crowd	an-event	carried over	Walkers step aside and crowd cars stand for an event's figure, which keeps its course.
-test_curb_places.gd	78	14	crowd	-	carried over	Walkers waiting at a curb stand in places that leave her room to pass, each given to one.
+test_crowd_yields.gd	423	50	crowd	an-event	carried over	Walkers step aside and crowd cars stand for an event's figure, which keeps its course. The walkers' half carried: `crowd/src/walkers/body/tests/on_a_street.rs`; what the separation pass answers is held in `facts/src/moves/separation/tests.rs`.
+test_curb_places.gd	78	14	crowd	-	carried over	Walkers waiting at a curb stand in places that leave her room to pass, each given to one. Carried: `crowd/src/walkers/curbs/tests.rs`.
 test_danger.gd	352	49	her	crowd,screens	without the tree	A warning caret marks a car on course for her and not one passing by, and every screen shows the same slice of the city.
 test_danger_edge.gd	79	6	screens	an-event,picture-tables	without the tree	The edge badge takes down a warned thing's badge in the frame it comes into sight and measures no live thing without a warning.
 test_dawn_ambient.gd	270	29	dawn-phases	park-people,routes,street-judge	carried over	Dawn stands a group of squirrels on the lawn of each calm park she has not used, clear of doors' ground and benches.
@@ -266,9 +266,9 @@ test_kept_road_rule.gd	23	4	street-judge	closures-and-regions	carried over	Nothi
 test_kept_walk_field.gd	116	14	the-cordon	-	carried over	The neighbor's walk field is swept once and only repaired when more ground shuts, equal to a fresh sweep.
 test_kit_fire.gd	282	21	rows	event-looks,houses,bake	carried over	Every loop of a fire has its pictures; the reads of pixels (the fire in its opening, behind the bars) are still to be carried over. Owed by `bake`, whose pictures they read.
 test_lane_berth.gd	103	16	finding-the-way	crowd,her	carried over	A car keeps to the far side of its lane for somebody at the curb and comes back.
-test_lane_mover.gd	440	21	crowd	-	without the tree	A walker or car recycled into a street is never put inside a body and rolls its way anew.
-test_lane_places.gd	106	14	crowd	-	carried over	The places a lane can take a walker or car are worked out once a day around what is shut.
-test_lane_plan.gd	85	20	crowd	-	carried over	A walker or car goes on as it does for a set number of steps, which only shortens when cut.
+test_lane_mover.gd	440	21	crowd	-	without the tree	A walker or car recycled into a street is never put inside a body and rolls its way anew. The walkers' cases carried: `crowd/src/walkers/body/tests/coming_in.rs`, `crowd/src/walkers/body/tests/on_a_street.rs`. Owed by `crowd`: who is placed elsewhere keeps no step of his plan in his picture; the cases of a car are not looked at.
+test_lane_places.gd	106	14	crowd	-	carried over	The places a lane can take a walker or car are worked out once a day around what is shut. Carried: `crowd/src/walkers/places/tests.rs`, and the walker taking every place in `crowd/src/walkers/body/tests/coming_in.rs`. Owed by `crowd`: the two cases of a car (every place taken, a street shut today).
+test_lane_plan.gd	85	20	crowd	-	carried over	A walker or car goes on as it does for a set number of steps, which only shortens when cut. Carried: `crowd/src/walkers/tests.rs`.
 test_lead_growth.gd	56	10	her	-	carried over	The camera's lead grows the longer she walks one way, carries over a turn and is gone once she stands.
 test_leaf_blower_look.gd	71	7	event-looks	an-event	without the tree	The man with the leaf blower is drawn with the air from his machine, by the event's clock alone.
 test_leash.gd	40	2	event-looks	-	carried over	The leash's ends meet the hand and the collar in every picture of every way.
@@ -545,7 +545,7 @@ test_view_shake.gd	53	9	her	-	carried over	A blast nearby shakes her view a litt
 test_visible_view.gd	317	40	ports	controls,an-event,screens	without the tree	One answer says what she can see, which the joystick's covered corners take from, for every visible question.
 test_visit_counter.gd	983	112	saves-and-counts	an-event,routes,day-flow	without the tree	The page counter sends each event name under its gate and changes nothing in the run.
 test_visuals.gd	221	27	bake	figures,her	carried over	The baked pictures of parents, stroller, ground and props stand on their ground points with transparent borders.
-test_wait_at_the_curb.gd	585	66	crowd	-	carried over	Walkers wait for red or a gap before crossing, and cross at an unlit crosswalk when no car would hit them.
+test_wait_at_the_curb.gd	585	66	crowd	-	carried over	Walkers wait for red or a gap before crossing, and cross at an unlit crosswalk when no car would hit them. The walkers' cases carried: `crowd/src/walkers/body/tests/on_a_street.rs`, `crowd/src/walkers/body/tests/coming_in.rs`. Owed by `crowd`: a turn round the corner and an opening shot's walkers giving a place back; the cases of a car are not looked at.
 test_walk_events.gd	166	29	the-event-manager	dawn-draws,dawn-phases,street-judge	carried over	The walk's plans, doors and calm areas are read through one object that keeps up as plans are placed.
 test_walk_field.gd	91	9	finding-the-way	scene-recipes	carried over	The red arrow's sweep in an authored scene stays on the scene's ground.
 test_walk_field_repair.gd	114	10	finding-the-way	-	carried over	A walk map repaired for newly shut ground equals one swept from scratch.
@@ -553,7 +553,7 @@ test_walk_light.gd	143	20	street-things	houses	without the tree	A walk light sho
 test_walk_plan.gd	238	18	rigs	controls,her	without the tree	A smoothed scripted walk turns gradually and ends at the same place as the abrupt one.
 test_walk_siting.gd	563	50	the-event-manager	dawn-draws	carried over	A beat her walk lays takes the nearest free location ahead that the judge accepts, and gives it back only for another.
 test_walk_siting_spec.gd	345	37	the-event-manager	street-judge,an-event,dawn-phases	without the tree	What is placed after dawn keeps the walk's own home-street rule, so the escape may set off from the service exit.
-test_walker_door_hold.gd	35	7	crowd	-	carried over	A checkpoint hut takes one walker at a time, the others waiting in line.
+test_walker_door_hold.gd	35	7	crowd	-	carried over	A checkpoint hut takes one walker at a time, the others waiting in line. Carried: `crowd/src/walkers/tests.rs`.
 test_walker_figure.gd	239	30	figures	-	without the tree	A walker shows the frame the ground covered comes to, in one of two walks, both layers of one view.
 test_walker_views.gd	414	49	figures	crowd,her	without the tree	A walker shows the picture of the way it faces, holding it at a boundary or standing.
 test_walking_trial.gd	102	8	rigs	-	gone	Times the old game's walkers inside Godot's own web page for the speed trial against Rust and TypeScript, a measurement of Godot that has no counterpart once Godot is gone.

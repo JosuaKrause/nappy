@@ -15,6 +15,11 @@ use std::rc::Rc;
 
 /// Sidewalks and roads round blocks of buildings, with no home and no calm ground.
 pub(super) fn bare_streets() -> CityMap {
+    streets_with(|_| {})
+}
+
+/// [`bare_streets`] with something more written on them.
+pub(super) fn streets_with(write: impl FnOnce(&mut CityDraft)) -> CityMap {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -27,6 +32,7 @@ pub(super) fn bare_streets() -> CityMap {
             draft.set_tile(tile, TileType::Sidewalk);
         }
     }
+    write(&mut draft);
     draft.finish()
 }
 

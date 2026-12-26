@@ -236,3 +236,6 @@ impl CrowdField for Field {
         (within(here - self.radius), within(here + self.radius))
     }
 }
+
+#[cfg(test)]
+mod tests;

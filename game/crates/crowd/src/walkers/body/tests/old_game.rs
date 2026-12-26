@@ -150,13 +150,13 @@ impl Written {
 
 /// What somebody hands in who looks for a gap.
 #[derive(Clone, Debug)]
-struct Question {
+pub(super) struct Question {
     junction: Cell,
     road: i64,
     line: f64,
     place: Vec2,
     pace: f64,
-    has_waited: f64,
+    pub(super) has_waited: f64,
     going: Vec2,
 }
 
@@ -201,9 +201,9 @@ impl Question {
 
 /// The cars as the old game had them: whether each who looked for a gap found one, and who stands before a car.
 #[derive(Default)]
-struct TheirCars {
+pub(super) struct TheirCars {
     answers: RefCell<VecDeque<(WalkerId, bool)>>,
-    asked: RefCell<Vec<(WalkerId, Question)>>,
+    pub(super) asked: RefCell<Vec<(WalkerId, Question)>>,
     before_a_car: Vec<WalkerId>,
 }
 

@@ -115,3 +115,6 @@ impl LanePlaces for Places {
         None
     }
 }
+
+#[cfg(test)]
+mod tests;
