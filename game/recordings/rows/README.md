@@ -19,7 +19,7 @@
   `tests/event_rows/answers/` of the crate, checked in, which `tests/event_rows` compares, and `figure_boxes.json`
   here. A number that is not whole is written as the hex digits of its 64 bits.
 - `picture_sizes.py` writes `data/picture_sizes.json` of the crate, how big every picture is, and the outlines of
-  what stands on a roof. **When a picture was added, taken away or changed**: bake the new game's sheets
-  (`tools/bake-atlases.sh --without-godot`); where it is one of a figure rendered from a model, run `ask.sh event_rows`
-  for its boxes; then `python3 game/recordings/rows/picture_sizes.py`. `--check` says whether the file is what it
-  would write, and names the pictures where it is not.
+  what stands on a roof. **When a picture was added, taken away or changed**: where it is one of a figure rendered
+  from a model, run `ask.sh event_rows` for its boxes; then `python3 game/recordings/rows/picture_sizes.py`, which
+  bakes the new game's sheets itself (`tools/bake-atlases.sh --without-godot`) and reads them. `--check` says whether
+  the file is what it would write, and names the pictures where it is not.

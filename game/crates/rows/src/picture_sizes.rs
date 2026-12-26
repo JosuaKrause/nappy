@@ -49,11 +49,14 @@ impl PictureSizes {
         Self { pictures, figures }
     }
 
-    /// Reads the data file, a record of two:
+    /// Reads the data file, a record of three, of which it reads the first two:
     ///
     /// - `pictures`: under each picture's name `[wide, high, x, y, drawn wide, drawn high]`, whole numbers;
     /// - `figures`: under each look's name ([`Look::name`]) a list with `[x, y, wide, high]` of the body and the same
-    ///   four of the shadow for each of its figures, eight numbers in one list, in the order they are drawn.
+    ///   four of the shadow for each of its figures, eight numbers in one list, in the order they are drawn;
+    /// - `roof_outlines`: under the name of each picture whose shadow on a roof follows its outline, its outlines,
+    ///   each a list `x, y, x, y, ...` in px from the picture's upper left corner. No size comes of them, so whoever
+    ///   draws those shadows reads them from the file.
     ///
     /// Answers what is wrong with the file, as a sentence, where it is not that.
     pub fn read(file: &Json) -> Result<Self, String> {

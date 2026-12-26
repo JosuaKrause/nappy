@@ -59,12 +59,16 @@ pub struct TableFault(pub String);
 impl Table {
     /// # Errors
     /// Says which line is not what the bake writes, a table of another version, one that was cut short and
-    /// one whose names are out of order.
+    /// one whose names are out of order. The bake ends every line with a newline, so a text that does not
+    /// end with one was cut inside its last line, where what is left of it may still read as a picture.
     pub fn read(text: &str) -> Result<Self, TableFault> {
         let fault = |what: &str| TableFault(format!("the table of pictures: {what}"));
         let mut lines = text.lines();
         if lines.next() != Some(HEAD) {
             return Err(fault("is of another version"));
+        }
+        if !text.ends_with('\n') {
+            return Err(fault("was cut short"));
         }
         let (sheet_count, count) = lines
             .next()

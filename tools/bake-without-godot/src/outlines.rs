@@ -64,6 +64,11 @@ pub fn record<'a>(
 /// The outlines of a picture's solid px, as flat lists of whole numbers.
 #[must_use]
 pub fn traced(picture: &Picture) -> Vec<Vec<i32>> {
+    traced_with(picture, SLACK)
+}
+
+/// The same, with no corner left that stands less than `slack` px from the line past it.
+fn traced_with(picture: &Picture, slack: f32) -> Vec<Vec<i32>> {
     let solid = Solid {
         wide: picture.width,
         high: picture.height,
@@ -76,7 +81,7 @@ pub fn traced(picture: &Picture) -> Vec<Vec<i32>> {
             .collect(),
     };
     solid
-        .outlines(SLACK)
+        .outlines(slack)
         .iter()
         .map(|outline| {
             outline
@@ -162,7 +167,7 @@ impl Solid {
                 2 | 3 | 7 => Cell::RIGHT,
                 9 if before.x == 1 => Cell::DOWN,
                 9 => Cell::UP,
-                6 if before.y == -1 => Cell::LEFT,
+                6 if before.y == 1 => Cell::LEFT,
                 6 => Cell::RIGHT,
                 _ => return Vec::new(),
             };
@@ -238,3 +243,6 @@ fn distance_to_the_line(place: Vec2, from: Vec2, to: Vec2) -> f32 {
     let far = f64::from((slope * place.x - place.y + meets).abs());
     (far / (f64::from(slope * slope) + 1.0).sqrt()) as f32
 }
+
+#[cfg(test)]
+mod tests;

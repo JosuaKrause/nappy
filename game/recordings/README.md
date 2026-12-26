@@ -13,8 +13,10 @@ classes, and change nothing of it.
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
 - **`bake/`** asks for the pictures the old game puts together as it starts, the grass with its clumps and the curbs
-  in the route's yellow, which the bake without Godot makes. `bake/ask.sh --help` says how it is run; they stand as
-  PNGs in `tools/bake-without-godot/tests/fixtures/composed/`.
+  in the route's yellow, which the bake without Godot makes, and for the engine's outlines of made pictures, which
+  that bake traces itself. `bake/ask.sh --help` says how it is run; the answers stand in
+  `tools/bake-without-godot/tests/fixtures/`, the pictures as PNGs in `composed/`, the outlines in
+  `made_outlines.txt`.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the

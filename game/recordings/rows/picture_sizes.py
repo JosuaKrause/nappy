@@ -5,8 +5,8 @@ and beside the sizes the outlines of what stands on a roof.
     python3 game/recordings/rows/picture_sizes.py           # writes it
     python3 game/recordings/rows/picture_sizes.py --check   # says whether it is what it would write
 
-It is run again whenever a picture was added, taken away or changed, after `tools/bake-atlases.sh
---without-godot` baked the new game's sheets:
+It is run again whenever a picture was added, taken away or changed. It bakes the new game's sheets itself first
+(`tools/bake-atlases.sh --without-godot`, which needs cargo), so that no earlier bake is read in their place:
 
 1. `pictures` comes from that bake's table, build/bake-without-godot/regions.json: for each picture the size it
    was drawn at and the part of that which is on the sheet.
@@ -19,12 +19,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+BAKER = ROOT / "tools/bake-atlases.sh"
 BAKE = ROOT / "build/bake-without-godot"
 SHEETS = BAKE / "regions.json"
 OUTLINES = BAKE / "roof_outlines.json"
@@ -69,8 +71,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="write nothing, and fail where the file is another")
     asked = parser.parse_args()
-    if not SHEETS.exists() or not OUTLINES.exists():
-        print("picture_sizes.py: no baked sheets; run tools/bake-atlases.sh --without-godot first", file=sys.stderr)
+    bake = subprocess.run([str(BAKER), "--without-godot"], capture_output=True, text=True, check=False)
+    if bake.returncode != 0:
+        sys.stderr.write(bake.stdout + bake.stderr)
+        print("picture_sizes.py: the sheets could not be baked", file=sys.stderr)
         return 1
     sheets, figures, outlines = (json.loads(path.read_text()) for path in (SHEETS, FIGURES, OUTLINES))
     text = picture_sizes(sheets, figures, outlines)
