@@ -34,8 +34,9 @@ answer:
 
 `--write-calls` keeps every answer whose head is still there. It fills by itself what has the same name in what
 answers for the class, and gives a line without an answer the head that another part's line for the same member has,
-as a `maybe: `, since the two may ask it for different reasons. What fails: a head its crate does not have, a call
-with no line, a line for no call, and **an open line of a part that has a body**, a function of its crate, its tests
+as a `maybe: `, since the two may ask it for different reasons. What fails: a head its crate does not have, one
+that is another part's own business (`ONLY_FOR`: how the modules of `an-event` speak with each other), a call with no
+line, a line for no call, and **an open line of a part that has a body**, a function of its crate, its tests
 left out, that does more than `todo!()`: the first author of a part closes its lines before writing one. The parts
 whose lines are open are named, with how many.
 
@@ -349,6 +350,11 @@ HEAD = """\
 # - `away: timed from outside`: no part times itself; the root measures round its call.
 """
 BOTH_WAYS = 25
+# Heads that one part alone is ever lent, by its name. As an answer to another part they close a line nobody can ask.
+ONLY_FOR = {
+    f"ports::{name}": "an-event"
+    for name in ("Ability", "AbilityAsk", "AbilityKind", "Aside", "Begin", "EventCore", "EventState")
+}
 
 
 @dataclass(frozen=True, order=True)
@@ -458,11 +464,18 @@ def check_calls(root: Path) -> list[str]:
         else:
             heads = line.answer.split()
             failures += [f"{where}: {fault}" for name in heads if (fault := missing(name, crates, game.scripts))]
+            failures += [f"{where}: {fault}" for name in heads if (fault := not_lent(line.call.part, name))]
     for call in sorted(wanted.keys() - seen):
         failures.append(
             f"calls: no line for {call.part}, which asks {call.owner} for {call.member} at {wanted[call].place}"
         )
     return failures
+
+
+def not_lent(part: str, head: str) -> str:
+    """Whose business a head is that this part is never lent, or nothing."""
+    owner = ONLY_FOR.get("::".join(head.split("::")[:2]), part)
+    return "" if owner == part else f"{head} is lent to {owner} alone"
 
 
 FUNCTION = re.compile(r"\bfn\s+\w+[^;{]*\{")
@@ -647,7 +660,9 @@ def write_calls(root: Path) -> None:
             text += f"\n## {'the class cannot be told' if part == UNTOLD else part}\n"
             for _, call in group:
                 asked = wanted[call]
-                answer = answers.get(call) or by_its_name(met.get((call.owner, call.member)), fills.head(call))
+                found = fills.head(call)
+                found = "" if not_lent(call.part, found.removeprefix(MAYBE)) else found
+                answer = answers.get(call) or by_its_name(met.get((call.owner, call.member)), found)
                 how = " ".join(sorted(asked.how))
                 text += "\t".join(
                     (call.part, call.owner, call.member, how, str(asked.times), asked.place, answer)

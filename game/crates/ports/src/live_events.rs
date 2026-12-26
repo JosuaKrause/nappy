@@ -39,6 +39,7 @@ pub struct EventNow {
     pub solid_box: Option<Rect>,
     /// What it draws, on the ground.
     pub drawn: Rect,
+    /// The places of the way it was given; none, or one, for a thing that stands.
     pub ways: Vec<Vec2>,
     /// The way it still has on its way out, where it was given one ([`EventWord::LeaveAlong`]); empty for none.
     pub way_left: Vec<Vec2>,
@@ -154,7 +155,10 @@ pub struct VehicleNow {
     pub lets_out: Option<Rc<EventDef>>,
     /// Those that are out: it waits until each is gone, and the one that stops her calls the others off.
     pub officers: Vec<EventId>,
-    /// The ways from its door where one may get out clear of her, best first.
+    /// For each man of [`VehicleNow::officers_owed`], in their order, the **places** he may get out at, in the order they are
+    /// tried: the door on her side, the other door, the vehicle's own place, which is taken where none is open. The first
+    /// that is open is his. None is left out for being near her, which was asked before the vehicle stopped, and nobody
+    /// sorts them again. They hold for the row last told by [`EventWord::LetsOutAs`].
     pub doors: Vec<Vec<Vec2>>,
 }
 
@@ -477,6 +481,13 @@ pub struct EventSeen {
     /// The way its long side runs.
     pub axis: Vec2,
     pub phase: EventPhase,
+    /// As the three of [`EventIs`], none of which is a phase by another name: a pose hangs on them. One that holds still
+    /// through its warning does so while it is telegraphing and its row says so ([`EventDef::holds_still`]).
+    pub is_waiting: bool,
+    pub is_telegraphing: bool,
+    pub is_standing_for_its_notice: bool,
+    /// It was given a way of more than one place, so what it draws may bob as it goes.
+    pub has_a_way: bool,
     /// Seconds it has existed, telegraph included.
     pub clock: f64,
     pub age: f64,
@@ -511,8 +522,8 @@ pub struct EventSeen {
     pub pieces: Vec<(&'static str, Vec2)>,
     /// Somebody it holds, where he stood and his coat.
     pub holds: Option<(Vec2, Color)>,
-    /// The birds or beasts it is made of: place round its own, velocity, and how far each is in its stride.
-    pub flock: Vec<(Vec2, Vec2, f64)>,
+    /// The birds or beasts it is made of, in the order they were scattered; empty for a thing that is no flock.
+    pub flock: Vec<BirdSeen>,
     /// The solid part of a body of several slices, along its long side.
     pub footprint: Rect,
     /// How far it stepped into a doorway, 0 to 1.
@@ -520,6 +531,21 @@ pub struct EventSeen {
     /// The way it came, the oldest place first and its own last, for those who go behind it ([`place_back`]); empty for
     /// one nobody follows.
     pub trail: Vec<Vec2>,
+}
+
+/// One bird or beast of a flock.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct BirdSeen {
+    /// On the ground, round the flock's own place.
+    pub place: Vec2,
+    /// How far over the ground it is, in px; 0 for one that stands.
+    pub lift: f64,
+    /// The way it flies or pecks, a unit step.
+    pub heading: Vec2,
+    /// How fast it goes, for the shape of what it gives.
+    pub velocity: Vec2,
+    /// Where in its wingbeat it is, in radians.
+    pub wingbeat: f64,
 }
 
 /// The guards of a roadblock. A side is -1 or 1 along the barrier's long side.
@@ -560,6 +586,10 @@ impl EventSeen {
             facing: event.facing,
             axis: event.facing,
             phase: event.phase,
+            is_waiting: event.is.waiting,
+            is_telegraphing: event.is.telegraphing,
+            is_standing_for_its_notice: event.is.standing_for_its_notice,
+            has_a_way: event.ways.len() > 1,
             clock: event.age,
             age: event.age,
             travelled: 0.0,
@@ -1145,3 +1175,6 @@ impl HoldsGround for FakeCity {
         self.cars_leave.extend_from_slice(tiles);
     }
 }
+
+#[cfg(test)]
+mod tests;
