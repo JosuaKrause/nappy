@@ -180,7 +180,6 @@ pub struct LaneBodyNow {
     pub run_up: f64,
     /// It wants to leave its edge and is held off the street ([`Traffic::hold_entries`]).
     pub is_held_back: bool,
-    pub is_out_of_sight: bool,
     pub is_held_at_a_hut: bool,
 
     // What the keeper and the traffic reckon with, a car's.
@@ -231,7 +230,6 @@ impl LaneBodyNow {
             turn: None,
             run_up: 0.0,
             is_held_back: false,
-            is_out_of_sight: false,
             is_held_at_a_hut: false,
             runs_up,
             cruise: 0.0,

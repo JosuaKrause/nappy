@@ -2,6 +2,7 @@
 
 use super::body::Body;
 use super::curb_ground::CurbGrounds;
+use super::places::Places;
 use super::walker::Walker;
 use crate::cars::{Car, CarSizes};
 use crate::kind::LaneKind;
@@ -33,6 +34,10 @@ impl Kit {
     /// The ground at the curbs, which the keeper's places at them stand on too.
     pub fn curb_grounds(&self) -> &Rc<CurbGrounds> {
         &self.curbs
+    }
+    /// Where a car may be set down along a lane, which an opening shot's cars are laid out by.
+    pub fn places_of_cars(&self) -> Places {
+        Places::new(|| Box::new(Car::new(Rc::clone(&self.cars))))
     }
 }
 

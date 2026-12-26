@@ -371,9 +371,18 @@ fn a_car_kills_only_somebody_on_the_road_before_it_while_it_drives() {
 #[test]
 fn the_whole_citys_hold_takes_the_unseen_cars_aside_and_they_come_in_one_by_one() {
     let mut street = Street::new();
-    for (number, is_unseen) in [true, false, true].into_iter().enumerate() {
-        let mut car = street.car(number as u32, 300.0 * number as f64 + 100.0);
-        car.now.is_out_of_sight = is_unseen;
+    // The field has come to the second car since the three made their last step.
+    let city = CityNow {
+        map: &street.map,
+        today: &street.today,
+    };
+    street
+        .keeper
+        .grounds
+        .field
+        .center_on(city, Vec2::new(1500.0, 1000.0));
+    for (number, along) in [300.0, 1500.0, 2700.0].into_iter().enumerate() {
+        let car = street.car(number as u32, along);
         street.push(car);
     }
     let walker = street.walker(0, Vec2::new(500.0, 500.0));
