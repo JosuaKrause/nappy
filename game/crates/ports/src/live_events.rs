@@ -40,11 +40,16 @@ pub struct EventNow {
     /// What it draws, on the ground.
     pub drawn: Rect,
     pub ways: Vec<Vec2>,
+    /// The way it still has on its way out, where it was given one ([`EventWord::LeaveAlong`]); empty for none.
+    pub way_left: Vec<Vec2>,
+    /// What a loss by it is called in the log and the counts: the row's own word for it, else [`EventNow::logged_name`].
+    pub loss_name: String,
     pub guard: Option<GuardNow>,
     pub vehicle: Option<VehicleNow>,
 }
 
-/// Where an event is in its life. The two kinds of end differ: one on its way out is still drawn and costs nothing.
+/// Where an event is in its life. The two kinds of end differ: one on its way out is still drawn and costs nothing. All
+/// before [`EventPhase::Leaving`] stand in the world as what they are.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EventPhase {
     /// It waits for her to come near.
@@ -52,6 +57,12 @@ pub enum EventPhase {
     /// Its warning is up.
     Telegraphing,
     Running,
+    /// The officer has reached her and stands with her.
+    Stopped,
+    /// It stands where its route ended, for the rest of the day.
+    Parked,
+    /// Its guard is gone for good and it is only its barrier.
+    BarrierAlone,
     /// It is over and goes, where nobody sees it vanish.
     Leaving,
     Gone,
@@ -75,6 +86,29 @@ pub struct EventReach {
 pub struct EventIs {
     pub ending_the_day: bool,
     pub pursuing: bool,
+    /// As [`crate::EventState::is_waiting`], [`crate::EventState::is_telegraphing`],
+    /// [`crate::EventState::is_past_its_warning`] and [`crate::EventState::is_standing_for_its_notice`]: none of the four is
+    /// a phase by another name.
+    pub waiting: bool,
+    pub telegraphing: bool,
+    pub past_its_warning: bool,
+    pub standing_for_its_notice: bool,
+    /// It warns by how near she is ([`crate::EventState::warns_by_radius`]).
+    pub warning_by_radius: bool,
+    /// Its guard's raised hand is all the warning it gives, so nothing is marked over her for it.
+    pub warning_by_his_hand_alone: bool,
+    /// It pursues her and its charge has begun, and it neither waits nor is over or on its way out.
+    pub chasing: bool,
+    /// It stands at her, so near that it need not come nearer, and has not stopped her.
+    pub at_her: bool,
+    /// The officer has stopped her.
+    pub stopping_her: bool,
+    /// It answers a call: its lights are on.
+    pub on_a_call: bool,
+    /// It stands facing her for a moment, since the way to her is shut.
+    pub facing_her_shut_off: bool,
+    /// It is inside a hut and drawn nowhere.
+    pub inside: bool,
     pub driving: bool,
     pub moving: bool,
     pub ambient: bool,
@@ -140,6 +174,28 @@ pub trait LiveEvents {
     fn loudest_at(&self, id: EventId, place: Vec2) -> f64;
     /// What it gives at `place` over its beat on average, a second.
     fn mean_at(&self, id: EventId, place: Vec2) -> f64;
+    /// What it has put on her meter so far, nothing for one that is gone.
+    fn landed(&self, id: EventId) -> crate::Landed;
+    /// The solid pieces of its body, each with its own middle, shape and axis, `None` for a row with no fixed body: for
+    /// whether a barrier holds her off, which [`EventNow::solid_box`] is too wide to say of a turned one.
+    fn stance(&self, id: EventId) -> Option<&BodyStance>;
+    /// Whether it ends her day with her as she stands ([`crate::LiveEvent::ends_her_day_at`]). [`EventReach::core`] is not
+    /// that answer for a car, nor for one that chases her from behind a wall.
+    fn ends_her_day_at(
+        &self,
+        id: EventId,
+        world: &dyn WorldMap,
+        ways: &dyn crate::WayFinder,
+        her: &crate::HerNow,
+    ) -> bool;
+    /// Whether a car of the events comes at her where she stands within its horn's time; no for whatever does not drive.
+    fn closes_on(&self, id: EventId, world: &dyn WorldMap, her: &crate::HerNow) -> bool;
+    /// Whether its noise reaches `at`, in the shape it is priced in: an ellipse stretched ahead of one that moves, a line
+    /// round a long body, each bird by itself. [`EventReach::heard`] is the farthest of it and no circle.
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool;
+    /// The checkpoint that would begin to hold her with her at `at`, `None` where none would: the nearest of those she is
+    /// near enough to. Only the manager knows it, of its doors.
+    fn would_hold_her(&self, at: Vec2) -> Option<EventId>;
     /// Whether something that ends the day and was warned of is still after her: neither gone nor on its way out, and not
     /// so far off that she has left it behind, as a man still running down the stairs she came down. The doors of the
     /// escape's building turn her back while it holds.
@@ -164,7 +220,8 @@ pub trait EventsAtHand: LiveEvents {
     /// is made ([`HoldsGround::make_way_for`]), its body is written after.
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId;
     /// Whether the next one of this row comes as the pelican. It takes a draw from the pelican's own bag, which goes on
-    /// over the days of a run, so it is asked once for each that comes and told ([`crate::Told::PelicanDrawn`]).
+    /// over the days of a run, so it is asked once for each that comes, and every draw is told, whatever came up
+    /// ([`crate::Told::PelicanDrawn`]).
     fn rolls_a_pelican(&mut self, on: &mut GroundAndPlans<'_>, row: &Rc<EventDef>) -> bool;
     /// Tells a live event something, which it does at once. A number that finds nothing is let pass, since the event may
     /// have ended this step.
@@ -187,6 +244,8 @@ pub trait EventsAtHand: LiveEvents {
     /// [`DaysPlans::stand_where`] calls this right after, and writes no ground itself.
     fn move_the_body(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId);
     /// The plans `gone` leave the street for `new` in one step, so that no gap is seen; the new event where it is live.
+    /// `new` is in the day's list with its ground taken ([`GroundAndPlans::lay`]) as this is called; of `gone` the ground
+    /// is given back here.
     fn swap_section(
         &mut self,
         on: &mut GroundAndPlans<'_>,
@@ -203,9 +262,11 @@ pub trait EventsAtHand: LiveEvents {
 
 /// What an event that comes, goes or moves is written on: the ground its body shuts, the plan that keeps its state, the
 /// list of who stands where, and the list of what happened. Handed along with each word to [`EventsAtHand`], since all of
-/// it changes at once and the next question reads it.
+/// it changes at once and the next question reads it. The way-finder stands with it, since a thing that is made or comes
+/// back is set where the ground lets it stand.
 pub struct GroundAndPlans<'a> {
     pub ground: &'a mut dyn HoldsGround,
+    pub ways: &'a dyn crate::WayFinder,
     pub plans: &'a mut dyn DaysPlans,
     /// Who stands where and means to step where. An event joins the list as it is made and leaves it as it is taken out.
     pub moves: &'a mut Moves,
@@ -283,6 +344,10 @@ pub trait HoldsGround: WorldMap {
     /// held before is open again.
     fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: Option<&ShutLanes>);
     fn release(&mut self, owner: BodyOwner);
+    /// The calm ground of the day is worked out anew, at once, since a block's arc has gone on in the middle of the day:
+    /// a park that is taken stops being calm for whatever is placed or asked next. Nothing in the building. The root does
+    /// it by [`facts::Today::recompute_calm`].
+    fn recompute_calm(&mut self, blocks: &facts::CityState);
     /// The heaps of garbage where `plan` will stand are moved aside now, each written anew where it went, since the next
     /// question about the ground reads them ([`crate::Dressing::make_way_for`]). Nothing for a plan that stands on no
     /// ground.
@@ -375,6 +440,8 @@ pub enum EventWord {
     },
     /// It goes in at this door and is gone there.
     GoInAt(DoorIn),
+    /// It stands here from now on. The manager moves its body with it: it gives the ground back, has the heaps at the new
+    /// place give way ([`HoldsGround::make_way_for`]), tells the event, and writes the new ground.
     MoveTo(Vec2),
     /// The guard's own words, from the checkpoint.
     StartTheChat,
@@ -417,8 +484,11 @@ pub struct EventSeen {
     pub travelled: f64,
     pub covered_last_step: f64,
     pub is_walking: bool,
-    /// Since when it stands, on its own clock, for how it shifts about ([`crate::StandingMotion`]); `None` while it walks.
-    pub stood_since: Option<f64>,
+    /// How each figure of it holds itself while it stands: its own, then those of the men at its posts, by side. Empty for
+    /// a thing that is no figure. The event keeps a [`crate::StandingMotion`] for each and takes it on in its step.
+    pub stands: Vec<crate::StandsNow>,
+    /// The way of eight it is drawn in, kept until it has turned well past it.
+    pub way: u8,
     /// The street has power, so its lamp burns.
     pub has_power: bool,
     /// How loud it is now, of its own most.
@@ -433,6 +503,10 @@ pub struct EventSeen {
     /// The caret over it, `None` for none.
     pub caret: Option<Caret>,
     pub guard: Option<GuardNow>,
+    /// Who stands and walks at a barrier whose guard may leave it, `None` for any other row.
+    pub posts: Option<PostsSeen>,
+    /// Where the placards of a protest point ([`crate::AroundAnEvent::placards_point_at`]), `None` for nowhere.
+    pub placards_point_at: Option<Vec2>,
     /// The pieces a barrier of several is made of: each piece's name and where it stands.
     pub pieces: Vec<(&'static str, Vec2)>,
     /// Somebody it holds, where he stood and his coat.
@@ -446,6 +520,26 @@ pub struct EventSeen {
     /// The way it came, the oldest place first and its own last, for those who go behind it ([`place_back`]); empty for
     /// one nobody follows.
     pub trail: Vec<Vec2>,
+}
+
+/// The guards of a roadblock. A side is -1 or 1 along the barrier's long side.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PostsSeen {
+    /// The side the guard who went after her stood on, 0 while nobody has.
+    pub chaser_side: i32,
+    /// The sides somebody still stands on, in the row's order.
+    pub posted: Vec<i32>,
+    /// The guard of the far side as he walks away, `None` while he stands and once he is out of the picture.
+    pub far_guard: Option<FarGuardSeen>,
+}
+
+/// The guard of the far side on his way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FarGuardSeen {
+    pub place: Vec2,
+    pub heading: Vec2,
+    /// px he has walked, which his stride is read from.
+    pub travelled: f64,
 }
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
@@ -471,7 +565,8 @@ impl EventSeen {
             travelled: 0.0,
             covered_last_step: 0.0,
             is_walking: false,
-            stood_since: Some(0.0),
+            stands: Vec::new(),
+            way: 0,
             has_power: true,
             intensity: 0.0,
             variant: 0,
@@ -481,6 +576,8 @@ impl EventSeen {
             looks_at_her: None,
             caret: None,
             guard: event.guard,
+            posts: None,
+            placards_point_at: None,
             pieces: Vec::new(),
             holds: None,
             flock: Vec::new(),
@@ -517,6 +614,11 @@ pub struct FakeEvents {
     pub may_set_off: Vec<PlanId>,
     /// Every one that comes is the pelican.
     pub rolls_the_pelican: bool,
+    pub landed: Vec<(EventId, crate::Landed)>,
+    pub stances: Vec<(EventId, BodyStance)>,
+    /// Those that end her day wherever she is, and the one whose door would hold her.
+    pub deadly: Vec<EventId>,
+    pub would_hold_her: Option<EventId>,
 }
 
 impl FakeEvents {
@@ -560,6 +662,8 @@ impl EventNow {
             solid_box: None,
             drawn: Rect::at(place, Vec2::new(0.0, 0.0)),
             ways: Vec::new(),
+            way_left: Vec::new(),
+            loss_name: row.id().to_owned(),
             guard: None,
             vehicle: None,
         }
@@ -587,6 +691,36 @@ impl LiveEvents for FakeEvents {
     }
     fn mean_at(&self, id: EventId, place: Vec2) -> f64 {
         self.loudest_at(id, place)
+    }
+    fn landed(&self, id: EventId) -> crate::Landed {
+        let mut landed = self.landed.iter();
+        landed
+            .find(|line| line.0 == id)
+            .map_or(crate::Landed::default(), |line| line.1)
+    }
+    fn stance(&self, id: EventId) -> Option<&BodyStance> {
+        let mut stances = self.stances.iter();
+        stances.find(|line| line.0 == id).map(|line| &line.1)
+    }
+    fn ends_her_day_at(
+        &self,
+        id: EventId,
+        _world: &dyn WorldMap,
+        _ways: &dyn crate::WayFinder,
+        _her: &crate::HerNow,
+    ) -> bool {
+        self.deadly.contains(&id)
+    }
+    fn closes_on(&self, id: EventId, _world: &dyn WorldMap, _her: &crate::HerNow) -> bool {
+        self.live.get(id).is_some_and(|event| event.is.driving)
+    }
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool {
+        self.live
+            .get(id)
+            .is_some_and(|event| event.place.distance_to(at) <= event.reach.heard)
+    }
+    fn would_hold_her(&self, _at: Vec2) -> Option<EventId> {
+        self.would_hold_her
     }
 }
 
@@ -781,6 +915,8 @@ pub struct FakeGround<W> {
     /// Where each plan was placed that heaps gave way to, and the tiles the cars have to leave, in the order asked.
     pub made_way: Vec<Vec2>,
     pub cars_leave: Vec<Cell>,
+    /// How often the day's calm was worked out anew.
+    pub calm_again: u32,
 }
 
 impl<W: WorldMap> WorldMap for FakeGround<W> {
@@ -820,6 +956,9 @@ impl<W: WorldMap> HoldsGround for FakeGround<W> {
     }
     fn release(&mut self, owner: BodyOwner) {
         self.held.retain(|(here, _)| *here != owner);
+    }
+    fn recompute_calm(&mut self, _blocks: &facts::CityState) {
+        self.calm_again += 1;
     }
     fn make_way_for(&mut self, plan: &EventPlan) {
         self.made_way.push(plan.placed_at());
@@ -902,6 +1041,9 @@ impl HoldsGround for FakeCity {
     }
     fn release(&mut self, owner: BodyOwner) {
         self.today.release_obstruction(owner);
+    }
+    fn recompute_calm(&mut self, blocks: &facts::CityState) {
+        self.today.recompute_calm(&self.map, blocks);
     }
     fn make_way_for(&mut self, plan: &EventPlan) {
         self.made_way.push(plan.placed_at());

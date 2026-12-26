@@ -1,7 +1,7 @@
 //! The smaller seams: house fronts, the lamps, the cordon and the hands that carry it, a part's day, and the page.
 
-use base::{Cell, CellRect, Rect, Vec2};
-use rows::DaySpec;
+use base::{Cell, CellRect, FrontPlaces, Random, Rect, Vec2};
+use rows::{DaySpec, city_kit::Cage, room_moves};
 
 /// A part that lives a day. The root begins and ends each in the order it lists them, where the old day's flow named
 /// every one of them. The lent things of a day's beginning are the part's own business and handed to its maker.
@@ -19,6 +19,12 @@ pub trait Fronts {
     fn front_at(&self, tile: Cell) -> Option<FrontNow>;
     /// The front's parts, for a fire that is drawn on it.
     fn parts(&self, front: &FrontNow) -> FrontParts;
+    /// The feet of every window above a ground floor, and of every door of a house: where a thing that falls out of a
+    /// window or a neighbor who comes home may be.
+    fn upper_windows(&self) -> &FrontPlaces;
+    fn house_doors(&self) -> &FrontPlaces;
+    /// The opening of her own door, without the light over it: she comes out of it and is seen in it alone until then.
+    fn home_doorway(&self) -> Rect;
 }
 
 /// The parts of one front.
@@ -43,6 +49,9 @@ pub struct FrontParts {
 pub trait Dressing {
     /// Which piece of ground this tile is laid with on this day, by its number in [`rows::ground_tiles`].
     fn ground_of(&self, city: facts::CityNow<'_>, tile: Cell, day: u32) -> i64;
+    /// The alley tiles where a pile of sacks lies on this day, which some rows are drawn to: the root hands them to the
+    /// judge of a dawn ([`crate::JudgeAsk::sack_piles`]).
+    fn alley_piles(&self, city: facts::CityNow<'_>, day: u32) -> Vec<Cell>;
     /// Everything laid out: sacks, litter, fixtures. The picture's name and where it stands.
     fn laid(&self) -> &[(&'static str, Vec2)];
     /// The heaps where a plan will stand are moved aside, and from now on nothing is laid there. A heap that is solid is
@@ -68,11 +77,15 @@ pub struct FakeDressing {
     pub ground: i64,
     pub laid: Vec<(&'static str, Vec2)>,
     pub tags: Vec<(Cell, TagNow)>,
+    pub piles: Vec<Cell>,
     /// Where each plan was placed that heaps gave way to.
     pub gave_way: Vec<Vec2>,
 }
 
 impl Dressing for FakeDressing {
+    fn alley_piles(&self, _city: facts::CityNow<'_>, _day: u32) -> Vec<Cell> {
+        self.piles.clone()
+    }
     fn ground_of(&self, _city: facts::CityNow<'_>, _tile: Cell, _day: u32) -> i64 {
         self.ground
     }
@@ -96,6 +109,15 @@ impl Dressing for FakeDressing {
 /// The windows of a house as they were dealt, and who moves behind them. Implemented by `city-dressing`, asked by
 /// `houses`.
 pub trait Windows {
+    /// Deals this house its rooms, as it is put up: what every other question here answers from. `draws` is the house's own
+    /// stream, taken from here on.
+    fn deal(&mut self, house: u32, asked: &WindowsAsk, draws: &mut Random);
+    /// The one kind of bars its lowest windows have.
+    fn cage(&self, house: u32) -> Cage;
+    /// The windows somebody moves behind, in the order they were dealt; and what moves in this column, floor by floor, so
+    /// that the house beside it, which is dealt next, shows something else.
+    fn moving_windows(&self, house: u32) -> Vec<Cell>;
+    fn moving_in_column(&self, house: u32, column: i32) -> Vec<(i32, room_moves::Kind)>;
     /// The picture of the window in this column and floor, by day or lit; `None` for a wall.
     fn look_at(&self, house: u32, window: Cell, is_lit: bool) -> Option<&'static str>;
     fn is_tall(&self, house: u32, window: Cell) -> bool;
@@ -105,12 +127,116 @@ pub trait Windows {
     fn mover_at(&self, house: u32, window: Cell, clock: f64) -> Option<(&'static str, f64)>;
 }
 
-/// How somebody who stands shifts about: a picture's number that changes with the clock, told apart by a seed.
-/// Implemented by `figures`; whoever draws a guard, an officer or one who waits asks.
-pub trait StandingMotion {
-    /// Which frame of a figure that has stood since `stood_since` it shows now; `keeps_its_head` for one that looks at
-    /// her.
-    fn frame(&self, seed: u32, now: f64, stood_since: f64, keeps_its_head: bool) -> u32;
+/// What a house has windows dealt for.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct WindowsAsk {
+    pub columns: u32,
+    pub floors: u32,
+    /// Each window by its column and floor, and what may stand in it.
+    pub windows: Vec<(Cell, WindowPlace)>,
+    /// What moves in the nearest column of the house to the west ([`Windows::moving_in_column`]).
+    pub to_the_west: Vec<(i32, room_moves::Kind)>,
+}
+
+/// What a window may show.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WindowPlace {
+    /// Anything; nothing that stands out of the wall; and nothing at all, for one behind the landing of a fire escape.
+    #[default]
+    Open,
+    Plain,
+    BehindALanding,
+}
+
+/// How somebody who stands holds himself at this moment, for his picture: a value of what is seen of a thing, from which
+/// its look picks the frame.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StandsNow {
+    pub breathes_out: bool,
+    pub weight: StandsOn,
+    pub looks: LooksTo,
+    pub has_its_eyes_shut: bool,
+}
+
+/// Which leg carries him.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StandsOn {
+    #[default]
+    Both,
+    Left,
+    Right,
+}
+
+/// Where his head is turned.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LooksTo {
+    #[default]
+    Ahead,
+    Left,
+    Right,
+}
+
+/// How somebody who stands shifts about: he breathes, takes his weight from leg to leg, turns his head and blinks.
+///
+/// **Whoever owns the figure keeps one of these and takes it on each step**, and puts [`StandingMotion::now`] into what is
+/// seen of it: a walker, an event, an officer of the cordon. It cannot be worked out from the clock and since when he
+/// stands, since its draws go on from one stand to the next: how the second begins hangs on how long the first was. The
+/// park's people move by a clock of their own. Replaces `src/world/standing_motion.gd`.
+#[derive(Clone, Debug)]
+pub struct StandingMotion {
+    chance: Random,
+    /// The blinks are drawn apart, so that they move nothing else.
+    eyes_chance: Random,
+    breath: f64,
+    now: StandsNow,
+    next_leg: StandsOn,
+    next_side: LooksTo,
+    /// Seconds until the next change of the breath, the weight, the head and the eyes.
+    breath_in: f64,
+    weight_in: f64,
+    look_in: f64,
+    eyes_in: f64,
+    /// Whether he stood when he was last followed, and when that was.
+    stood: bool,
+    followed_to: f64,
+    keeps_the_head_still: bool,
+}
+
+impl StandingMotion {
+    /// Somebody told apart from the others by this number, at the beginning of a stand.
+    pub fn of(number: i64) -> Self {
+        let _ = number;
+        todo!()
+    }
+    /// He stops here and stands from now on; the draws go on where the last stand left them.
+    pub fn begin(&mut self) {
+        let _ = (&mut self.chance, &mut self.eyes_chance, self.breath);
+        let _ = (self.next_leg, self.next_side, self.breath_in, self.look_in);
+        todo!()
+    }
+    /// So many seconds of a stand go by. Whether anything of it changed.
+    pub fn run_on(&mut self, seconds: f64) -> bool {
+        let _ = (seconds, self.weight_in, self.eyes_in);
+        todo!()
+    }
+    /// It is `now` on his owner's clock and he stands or does not: he begins a stand, or the time since he was last
+    /// followed goes by. Whether anything of it changed.
+    pub fn follow(&mut self, stands: bool, now: f64) -> bool {
+        let _ = (stands, now, self.stood, self.followed_to);
+        todo!()
+    }
+    /// He looks at her and not about.
+    pub fn keep_the_head_still(&mut self, is_kept: bool) {
+        self.keeps_the_head_still = is_kept;
+    }
+    pub fn now(&self) -> StandsNow {
+        let looks = if self.keeps_the_head_still {
+            LooksTo::Ahead
+        } else {
+            self.now.looks
+        };
+        StandsNow { looks, ..self.now }
+    }
 }
 
 /// The lessons' routes of the first days, by the walk a day has. Implemented by `routes`; asked where a day is dressed
@@ -169,13 +295,23 @@ pub struct FrontNow {
     pub floors: u32,
 }
 
-/// What is asked of a front from outside, put on a list and carried out by `houses`.
+/// What is asked of the house fronts from outside, put on a list and carried out by `houses`
+/// ([`crate::StepPart::FrontOrders`]). A fire that burns is no order: the event draws its flames over the front
+/// ([`Fronts::parts`]), and what is left of it is a scar of the run.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FrontOrder {
-    /// The door stands this far open, 0 to 1.
-    Door { house: u32, side: Cell, open: f64 },
-    /// It burns, from here on.
-    Burns { house: u32, side: Cell },
+    /// Every house of this block shows what the run makes of the block now: lived in, boarded up or burnt out. The
+    /// resistance gives it where a market is shut.
+    PresentBlock(Cell),
+    /// The front behind each scar a fire left is burnt from now on. The day gives it as it begins, the resistance after a
+    /// fire of its own.
+    ShowTheBurnt,
+    /// Her own door is sealed from now on, open or shut: the raid.
+    SealHomeDoor,
+    /// Her own door stands open or shut. The scene that leads her out of it and in again gives it.
+    HomeDoor { is_open: bool },
+    /// The neighbor's window nearest her door is boarded up, once. The resistance gives it as a day of the last ones begins.
+    BoardNeighborWindow,
 }
 
 /// The street lamps' one switch, read by whatever draws a lamp.
@@ -238,10 +374,10 @@ pub struct CordonOfficerSeen {
     pub place: Vec2,
     pub heading: Vec2,
     pub travelled: f64,
-    /// Seconds he has stood, 0 for one who walks.
-    pub stood: f64,
-    /// Tells his standing about from the others'.
-    pub seed: u32,
+    /// What the last step covered of it.
+    pub covered_last_step: f64,
+    /// How he holds himself where he stands, `None` while he walks.
+    pub stands: Option<StandsNow>,
     pub has_a_pole: bool,
 }
 
@@ -333,18 +469,31 @@ pub trait Page {
     fn keep_the_picture(&mut self, name: &str);
 }
 
-/// Fronts that are given.
+/// Fronts that are given, with one list of places for doors and windows.
 #[derive(Clone, Debug, Default)]
-pub struct FakeFronts(pub Vec<(FrontNow, FrontParts)>);
+pub struct FakeFronts {
+    pub fronts: Vec<(FrontNow, FrontParts)>,
+    pub places: Option<FrontPlaces>,
+    pub home: Rect,
+}
 
 impl Fronts for FakeFronts {
+    fn upper_windows(&self) -> &FrontPlaces {
+        self.places.as_ref().expect("given to this fake")
+    }
+    fn house_doors(&self) -> &FrontPlaces {
+        self.places.as_ref().expect("given to this fake")
+    }
+    fn home_doorway(&self) -> Rect {
+        self.home
+    }
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
-        let mut fronts = self.0.iter().map(|(front, _)| *front);
+        let mut fronts = self.fronts.iter().map(|(front, _)| *front);
         fronts.find(|front| front.door.distance_to(at) <= within)
     }
     fn front_at(&self, tile: Cell) -> Option<FrontNow> {
         const TILE: f64 = base::tuning::TILE_SIZE as f64;
-        let mut fronts = self.0.iter().map(|(front, _)| *front);
+        let mut fronts = self.fronts.iter().map(|(front, _)| *front);
         fronts.find(|front| {
             let before = front.door - front.inward * (TILE / 2.0);
             Vec2::new(before.x() / TILE, before.y() / TILE)
@@ -354,16 +503,26 @@ impl Fronts for FakeFronts {
         })
     }
     fn parts(&self, front: &FrontNow) -> FrontParts {
-        let its = self.0.iter().find(|(here, _)| here == front);
+        let its = self.fronts.iter().find(|(here, _)| here == front);
         its.map(|(_, parts)| parts.clone()).unwrap_or_default()
     }
 }
 
-/// A first day, windows and a motion with nothing to them.
+/// A first day and windows with nothing to them.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FakeStill;
 
 impl Windows for FakeStill {
+    fn deal(&mut self, _house: u32, _asked: &WindowsAsk, _draws: &mut Random) {}
+    fn cage(&self, _house: u32) -> Cage {
+        Cage::Box
+    }
+    fn moving_windows(&self, _house: u32) -> Vec<Cell> {
+        Vec::new()
+    }
+    fn moving_in_column(&self, _house: u32, _column: i32) -> Vec<(i32, room_moves::Kind)> {
+        Vec::new()
+    }
     fn look_at(&self, _house: u32, _window: Cell, _is_lit: bool) -> Option<&'static str> {
         None
     }
@@ -375,12 +534,6 @@ impl Windows for FakeStill {
     }
     fn mover_at(&self, _house: u32, _window: Cell, _clock: f64) -> Option<(&'static str, f64)> {
         None
-    }
-}
-
-impl StandingMotion for FakeStill {
-    fn frame(&self, _seed: u32, _now: f64, _stood_since: f64, _keeps_its_head: bool) -> u32 {
-        0
     }
 }
 

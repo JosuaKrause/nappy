@@ -28,6 +28,34 @@ pub trait GroundForRows {
     fn posters_go_up_at(&self) -> &[Cell];
     /// Whether the row costs so much that she takes it for a wall.
     fn is_a_wall_by_cost(&self, row: &Rc<EventDef>) -> bool;
+    /// How many times likelier each kind of ground is than any other. The places' scale and the bags' fill
+    /// ([`crate::MakesBags`]) are worked out from the same four.
+    fn weights(&self) -> GroundWeights;
+}
+
+/// The weights of the ground, whole numbers as they are declared.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GroundWeights {
+    /// A street with no cars.
+    pub precinct: i64,
+    /// Beside a route, where a row is met and may be left.
+    pub rim: i64,
+    /// Between two routes, for a row that costs as much as a wall.
+    pub gap: i64,
+    /// Off the routes, for a row that belongs there.
+    pub deep: i64,
+}
+
+impl Default for GroundWeights {
+    /// All ground alike.
+    fn default() -> Self {
+        Self {
+            precinct: 1,
+            rim: 1,
+            gap: 1,
+            deep: 1,
+        }
+    }
 }
 
 /// A place a vehicle stops at before a front, for each way it may leave the road again by.
@@ -183,9 +211,13 @@ pub struct FakeStreet {
     pub walls: Vec<&'static str>,
     pub plan: Option<EventPlan>,
     pub room: crate::Answers<Cell, RoomLeft>,
+    pub weights: GroundWeights,
 }
 
 impl GroundForRows for FakeStreet {
+    fn weights(&self) -> GroundWeights {
+        self.weights
+    }
     fn offers_for(&self, _row: &Rc<EventDef>, _side: Option<StreetSide>) -> &[(Cell, f64)] {
         &self.offers
     }

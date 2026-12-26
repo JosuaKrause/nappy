@@ -20,7 +20,7 @@ use crate::{
     BuildsPlans, DawnsDraw, DayReach, FakeBag, FakeDawn, FakePlaces, FakeReach, FakeRule,
     FakeStreet, GroundForRows, PlaceBook, PlaceJudge, RoomOnTheStreet, StreetRule, ViewBag,
 };
-use base::{CellRect, Rect, Vec2};
+use base::{Cell, CellRect, Rect, Vec2};
 use facts::{CityNow, Corridor, DayWalk, EventPlan, FireStreets, PlanId};
 use rows::{DaySpec, EventDef};
 use std::rc::Rc;
@@ -103,12 +103,19 @@ pub struct DrawAsk<'a> {
     pub rows: &'a [Rc<EventDef>],
     /// The plans of dawn a unit is judged among.
     pub placed: &'a [PlanId],
+    /// The day's routes, `None` for a walk with no route tree.
+    pub corridor: Option<&'a Corridor>,
 }
 
 /// What a judge judges by, beside the rules.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JudgeAsk<'a> {
     pub day: i64,
+    /// The day's routes, for whether a place lies in a gap between two; `None` for a walk with no route tree.
+    pub corridor: Option<&'a Corridor>,
+    /// The alley tiles where a pile of sacks lies today, which some rows are drawn to ([`PlaceJudge::scale`]). Who makes
+    /// the judge has them of `city-dressing`, whose sites they are, as a finished list.
+    pub sack_piles: &'a [Cell],
     /// Each pair of a row and a place has its own stream of draws, told apart by this.
     pub seed: i64,
     /// Bodies that stand whatever is drawn, beside those it is asked among.

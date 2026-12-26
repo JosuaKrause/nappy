@@ -106,7 +106,8 @@ pub enum Told {
 
     // What the events tell the run and the building, by no signal of the old game: its spawner and its streaming wrote it
     // there themselves. The root carries each out as it reads it.
-    /// The day's pelican is drawn, so no other row rolls for it any more.
+    /// A marble was drawn from the pelican's bag for one that came, whatever came up. The root counts it in the run, so
+    /// that the bag goes on where it was after a save; every later rider goes on drawing.
     PelicanDrawn,
     /// Something is left standing here for the days that come ([`facts::RunState`]).
     ScarLeft(&'static str, Vec2),

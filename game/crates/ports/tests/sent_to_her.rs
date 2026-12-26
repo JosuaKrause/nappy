@@ -425,6 +425,7 @@ struct Street {
     dawn: FakeStreet,
     legs: FakeLegs,
     fronts: FakeFronts,
+    lights: facts::TrafficSignals,
     clock: FakeClock,
     ground: FakeCity,
     plans: FakePlans,
@@ -434,6 +435,7 @@ struct Street {
     reach: FakeReach,
     events: FakeEvents,
     warnings: WarningBoard,
+    fronts_do: Vec<ports::FrontOrder>,
     moves: Moves,
     gates: Gates,
     told: Vec<Told>,
@@ -497,6 +499,7 @@ impl Street {
         let routes = RouteTree::grown(grown, grid, corridor, &map);
         let her = at(Cell::new(2, 2));
         Self {
+            lights: facts::TrafficSignals::new(&map),
             her: HerNow::standing(her, Vec2::new(1.0, 0.0)),
             rows: EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice),
             sizes: PictureSizes::default(),
@@ -521,6 +524,7 @@ impl Street {
             reach: FakeReach::default(),
             events: FakeEvents::default(),
             warnings: WarningBoard::default(),
+            fronts_do: Vec::new(),
             moves: Moves::default(),
             gates: Gates::default(),
             told: Vec::new(),
@@ -530,13 +534,14 @@ impl Street {
 
     fn around(&mut self) -> AroundHer<'_> {
         AroundHer {
+            lands: None,
             her: &self.her,
             rows: &self.rows,
             sizes: &self.sizes,
             routes: &self.routes,
             first_days_route: None,
             fires: &self.fires,
-            run: &self.run,
+            run: &mut self.run,
             view: &self.view,
             ways: &self.ways,
             starts: &self.ways,
@@ -544,9 +549,11 @@ impl Street {
             builds: &self.dawn,
             legs: &self.legs,
             fronts: &self.fronts,
+            lights: &self.lights,
             clock: &self.clock,
             on: GroundAndPlans {
                 ground: &mut self.ground,
+                ways: &self.ways,
                 plans: &mut self.plans,
                 moves: &mut self.moves,
                 gates: &self.gates,
@@ -558,6 +565,7 @@ impl Street {
             reach: &mut self.reach,
             events: &mut self.events,
             warnings: &mut self.warnings,
+            fronts_do: &mut self.fronts_do,
             trace: &mut self.trace,
         }
     }

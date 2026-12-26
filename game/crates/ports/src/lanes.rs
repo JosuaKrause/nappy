@@ -14,12 +14,14 @@
 //! has returned; a kind that asks for one is through with its call.
 
 use crate::{
-    ClearRuns, CrowdField, CrowdId, CrowdSeen, CrowdView, CurbLines, Gives, HerOnTheStreet,
-    HutLines, Landed, LaneBodyNow, PastHer, PastHerAnswer, Pockets, RoadBefore, Traffic, TurnNow,
-    Turns, WayFinder,
+    AllThatLands, BurstLeft, ClearRuns, CrowdField, CrowdId, CrowdSeen, CrowdView, CurbLines,
+    Gives, HerOnTheStreet, HutLines, Landed, LaneBodyNow, PastHer, PastHerAnswer, Pockets,
+    RoadBefore, StandsNow, Traffic, TurnNow, Turns, WayFinder,
 };
-use base::{Cell, Color, GroundShape, Random, Rect, Vec2};
-use facts::{CityNow, GateId, HeldFor, MoveId, MoveProposal, Mover, Moves, WorldMap};
+use base::{Cell, Color, GroundShape, HerGround, Random, Rect, Vec2};
+use facts::{
+    CityNow, GateId, HeldFor, MoveId, MoveProposal, Mover, Moves, TrafficSignals, WorldMap,
+};
 
 /// Where a body is in its lane at this moment, and what is ahead of it. Unlike [`LaneBodyNow`], which is made at the end
 /// of a step for others, this changes with every call that changes the body.
@@ -113,6 +115,17 @@ pub trait LaneKind {
     fn scans_from_its_lane(&self) -> bool {
         false
     }
+
+    // ---- its picture
+    /// It is dressed anew from this roll, as it is set down: what its picture goes on from ([`CrowdSeen::dress`],
+    /// [`CrowdSeen::way`], where its stride begins). Whatever moves in its picture it draws of generators of its own.
+    fn dress(&mut self, seen: &mut CrowdSeen, roll: i64) {
+        seen.dress = roll;
+    }
+    /// Its picture goes on by a step that covered so much: its stride, the way it is drawn in, whether it stands and how
+    /// it holds itself then, whether it is shown. The body calls it at the end of every step, also of one nobody saw
+    /// (`is_seen` false), whose way is made up for when it is seen again.
+    fn go_on_in_its_picture(&mut self, _seen: &mut CrowdSeen, _covered: Vec2, _is_seen: bool) {}
 
     // ---- where it may be
     /// Where across a street its lanes lie at this tile along it, in tiles.
@@ -362,6 +375,9 @@ pub trait LaneBody {
     fn drive_the_run_up(&mut self, travel: f64, delta: f64, streets: &mut Streets<'_>) -> f64;
     /// The body rolled or walked on by so much, for its stride alone.
     fn picture_goes_on(&mut self, covered: Vec2);
+    /// It is drawn where it stands from now on and slides there from nowhere: a walker comes out of a hut past it.
+    /// [`LaneBody::stand_at`] does not say it by itself, since it moves the body in ordinary steps too.
+    fn is_drawn_from_here(&mut self);
 
     // ---- its lane
     /// It is in this lane from now on, wherever it stands: its street, its lane, its direction and its speed.
@@ -420,6 +436,8 @@ pub struct Streets<'a> {
     pub view: &'a CrowdView,
     /// The city as it is now: whether a tile may be stood on, whether a street is held.
     pub city: CityNow<'a>,
+    /// The traffic lights of this step.
+    pub lights: &'a TrafficSignals,
     /// Who stands where and means to step where, the events' figures among them, and what a long car tells the crowd's.
     pub moves: &'a mut Moves,
 }
@@ -446,8 +464,15 @@ pub trait CrowdBody: Gives {
     fn step(&mut self, streets: &mut Streets<'_>, delta: f64);
     /// It is no longer sure of any step ahead.
     fn end_the_plan(&mut self);
+    /// The caret over it is worked out ([`CrowdSeen::caret`]), for a car: from whether its way strikes her and from
+    /// [`crate::expected_impact`], both for where she stood in the last picture ([`AllThatLands::her`]). The keeper calls
+    /// it after its step; a body no picture has met yet is handed `None` and has no caret.
+    fn mark(&mut self, city: CityNow<'_>, lands: Option<&AllThatLands>);
 
     // ---- its place in the street, before the step
+    /// As [`LaneBody::is_drawn_from_here`]. The keeper pulls the cars apart as a day begins and says it of every body after,
+    /// or the day's first picture would show them slide.
+    fn is_drawn_from_here(&mut self);
     /// It is moved back in its lane by so much, as far as the ground lets it.
     fn nudge_back(&mut self, streets: &mut Streets<'_>, by: f64);
     /// The one ahead of it in its lane, `None` for nobody.
@@ -611,11 +636,16 @@ impl FakeLaneBody {
             place,
             place_before: place,
             heading,
+            velocity: Vec2::default(),
+            way: 0,
+            is_shown: true,
             dress: 0,
             coat: Color::WHITE,
             travelled: 0.0,
+            covered_last_step: 0.0,
             is_standing: true,
-            swell: 0.0,
+            stands: StandsNow::default(),
+            burst: BurstLeft::default(),
             caret: None,
         };
         Self {
@@ -638,6 +668,7 @@ impl FakeLaneBody {
         self.now.speed = speed;
         self.now.cruise = speed;
         self.now.velocity = self.now.heading * speed;
+        self.seen.velocity = self.now.velocity;
         self
     }
 
@@ -713,6 +744,11 @@ impl LaneBody for FakeLaneBody {
     }
     fn picture_goes_on(&mut self, covered: Vec2) {
         self.seen.travelled += covered.length();
+        self.seen.covered_last_step = covered.length();
+    }
+    fn is_drawn_from_here(&mut self) {
+        self.seen.place_before = self.seen.place;
+        self.seen.covered_last_step = 0.0;
     }
     fn start_in_a_lane(&mut self, lane: InALane) {
         self.lane.runs_up = lane.runs_up;
@@ -781,7 +817,7 @@ impl Gives for FakeLaneBody {
     fn horizon(&self) -> f64 {
         0.0
     }
-    fn strikes(&self, _at: Vec2) -> bool {
+    fn strikes(&self, _world: &dyn WorldMap, _her: &HerGround) -> bool {
         false
     }
 }
@@ -819,7 +855,16 @@ impl CrowdBody for FakeLaneBody {
         self.seen.place_before = self.now.place;
         self.drive_on(self.lane.speed * delta, streets);
     }
-    fn end_the_plan(&mut self) {}
+    fn end_the_plan(&mut self) {
+        self.asked.push("end_the_plan");
+    }
+    fn mark(&mut self, _city: CityNow<'_>, lands: Option<&AllThatLands>) {
+        self.asked
+            .push(if lands.is_some() { "mark" } else { "unmark" });
+    }
+    fn is_drawn_from_here(&mut self) {
+        LaneBody::is_drawn_from_here(self);
+    }
     fn nudge_back(&mut self, streets: &mut Streets<'_>, by: f64) {
         self.drive_on(-by, streets);
     }
@@ -831,9 +876,11 @@ impl CrowdBody for FakeLaneBody {
     }
     fn hold_at_a_junction(&mut self, after: f64) {
         self.lane.junction_hold = after;
+        self.now.junction_hold = after;
     }
     fn hold_at_a_gate(&mut self, after: f64) {
         self.lane.gate_hold = after;
+        self.now.gate_hold = after;
     }
     fn see_a_hut_ahead(&mut self, hut: Option<(GateId, f64)>) {
         self.lane.hut_ahead = hut;

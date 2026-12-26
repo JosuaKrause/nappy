@@ -1,7 +1,7 @@
 //! How the event manager makes, steps and lets go of live events without naming the part that is one: the contract's own
 //! proof of [`LiveEvent`] and [`MakesEvents`], no deeper than its calls need.
 
-use base::{CitySizes, StreetLattice, Vec2};
+use base::{CitySizes, RunTrace, StreetLattice, Vec2};
 use facts::{CityDraft, EventId, Gates, Moves};
 use ports::{
     AroundAnEvent, ChargeEnd, EventPhase, EventWord, FakeCity, FakeCrowd, FakeFronts, FakeLegs,
@@ -72,7 +72,8 @@ impl Manager {
             push += met.unwrap_or_default();
         }
         if push != Vec2::default() {
-            lent.orders.push(HerOrder::Shove(push));
+            let shove = push.normalized() * base::crowd_numbers::BUMP_SHOVE_SPEED;
+            lent.orders.push(HerOrder::Shove(shove));
         }
     }
 
@@ -81,9 +82,7 @@ impl Manager {
         let ids = LiveEvents::ids(&self.live).to_vec();
         let ends = |id: &EventId| {
             let event = self.live.get(*id);
-            event.is_some_and(|event| {
-                event.ends_her_day_at(&lent.ground, &lent.ways, lent.her.place)
-            })
+            event.is_some_and(|event| event.ends_her_day_at(&lent.ground, &lent.ways, &lent.her))
         };
         let id = ids.into_iter().find(ends)?;
         let event = self.live.get_mut(id)?;
@@ -111,9 +110,11 @@ struct Lent {
     past_her: FakePastHer,
     fronts: FakeFronts,
     lamps: LampsNow,
+    lights: facts::TrafficSignals,
     crowd: FakeCrowd,
     huts: FakeCrowd,
     orders: Vec<HerOrder>,
+    trace: RunTrace,
 }
 
 impl Lent {
@@ -131,6 +132,7 @@ impl Lent {
                 horn_seconds: 0.0,
             },
             her,
+            lights: facts::TrafficSignals::new(&map),
             baby: ports::BabyNow::awake(),
             rows: EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice),
             ground: FakeCity::new(map),
@@ -153,12 +155,14 @@ impl Lent {
             crowd: FakeCrowd::default(),
             huts: FakeCrowd::default(),
             orders: Vec::new(),
+            trace: RunTrace::new(),
         }
     }
 
     fn on(&mut self) -> GroundAndPlans<'_> {
         GroundAndPlans {
             ground: &mut self.ground,
+            ways: &self.ways,
             plans: &mut self.plans,
             moves: &mut self.moves,
             gates: &self.gates,
@@ -172,12 +176,14 @@ impl Lent {
         to_others: &'a mut Vec<(EventId, EventWord)>,
     ) -> AroundAnEvent<'a> {
         AroundAnEvent {
+            lands: None,
             her: Some(&self.her),
             on_the_street: &self.on_the_street,
             baby: &self.baby,
             rows: &self.rows,
             on: GroundAndPlans {
                 ground: &mut self.ground,
+                ways: &self.ways,
                 plans: &mut self.plans,
                 moves: &mut self.moves,
                 gates: &self.gates,
@@ -194,9 +200,12 @@ impl Lent {
             past_her: &self.past_her,
             fronts: &self.fronts,
             lamps: &self.lamps,
+            placards_point_at: None,
+            lights: &self.lights,
             passers_by: &mut self.crowd,
             huts: &mut self.huts,
             orders: &mut self.orders,
+            trace: &mut self.trace,
         }
     }
 }
@@ -253,7 +262,7 @@ fn an_event_is_made_stepped_met_and_let_go_of_by_its_number_alone() {
     );
 
     manager.meet_her(&mut lent);
-    assert_eq!(lent.orders, [HerOrder::Shove(Vec2::new(6.0, 0.0))]);
+    assert_eq!(lent.orders, [HerOrder::Shove(Vec2::new(55.0, 0.0))]);
     assert_eq!(manager.hard_fails(&mut lent), Some(first));
 
     // It is taken away: its place in the line is given back, and what it leaves behind joins behind the second, by a

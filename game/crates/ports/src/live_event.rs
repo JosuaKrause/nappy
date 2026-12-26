@@ -10,7 +10,7 @@
 //! | [`crate::EventsPart::Repeats`] | [`LiveEvent::leaves_behind`] of each in the list's order; what is left is made at once and joins at the end of the list; of what is gone, [`LiveEvent::leave_the_world`] |
 //! | [`crate::EventsPart::Stream`] | in: [`MakesEvents::make`], [`LiveEvent::restore`]; out: [`LiveEvent::save`], [`LiveEvent::leave_the_world`] |
 //! | [`crate::EventsPart::EveryEvent`] | [`LiveEvent::be_outranked`] of each, then [`LiveEvent::step`] of each, over the list as it was when the part began |
-//! | [`crate::EventsPart::MeetHer`] | [`LiveEvent::meet_her`] of each, the pushes added up to one [`crate::HerOrder::Shove`]; not while a door holds her |
+//! | [`crate::EventsPart::MeetHer`] | [`LiveEvent::meet_her`] of each, and one [`crate::HerOrder::Shove`]: the pushes added up, but only the way of that sum, times the one speed of a bump (`push.normalized() * base::crowd_numbers::BUMP_SHOVE_SPEED`), so two who push shove her no harder than one; none for a sum of zero, and not while a door holds her |
 //! | [`crate::EventsPart::HardFails`] | [`LiveEvent::ends_her_day_at`] of each until one does; that one is told [`ChargeEnd::Caught`] |
 //!
 //! Replaces what `EventManager`, `EventSpawner`, `EventStreaming` and `ShotEvents` call of `EventInstance`.
@@ -39,9 +39,18 @@ pub trait LiveEvent: Gives {
     fn mean_at(&self, place: Vec2) -> f64;
     /// What it has put on her meter.
     fn landed(&self) -> Landed;
-    /// Whether it ends her day with her standing at `her`: a car that strikes, or its deadly reach with nothing in
-    /// between for one that chases.
-    fn ends_her_day_at(&self, world: &dyn WorldMap, ways: &dyn WayFinder, her: Vec2) -> bool;
+    /// Whether it ends her day with her as she stands: a car that strikes ([`crate::Ability::strikes`]), or its deadly
+    /// reach with nothing in between for one that chases. She is lent whole, since a car strikes her stroller as well.
+    fn ends_her_day_at(&self, world: &dyn WorldMap, ways: &dyn WayFinder, her: &HerNow) -> bool;
+    /// Whether its own way brings its deadly reach over her where she stands ([`crate::Ability::will_strike`]).
+    fn will_strike(&self, world: &dyn WorldMap, her: &HerNow) -> bool;
+    /// As [`LiveEvents::closes_on`] and [`LiveEvents::field_reaches`].
+    fn closes_on(&self, world: &dyn WorldMap, her: &HerNow) -> bool;
+    fn field_reaches(&self, at: Vec2) -> bool;
+    /// She has stepped, and what it gives may hang on that: a warning she walks past is silent, a chat costs nothing
+    /// while the baby sleeps. The manager tells each event right after her step and before the baby's meter asks
+    /// ([`crate::StepPart::Baby`]), `None` while she is nobody's.
+    fn mind_her(&mut self, her: Option<&HerNow>);
 
     /// Its step: it proposes its move in the list ([`GroundAndPlans::moves`]), its abilities take their turns, and what is
     /// left of the move is where it stands. Never called for one that is gone or held by a hand.
@@ -61,7 +70,9 @@ pub trait LiveEvent: Gives {
 
     /// What it is in the middle of, for its plan to keep while it is out of the world.
     fn save(&self) -> EventSave;
-    fn restore(&mut self, from: &EventSave);
+    /// It is what it was. A thing that moves is set on its route by the way-finder where it had come to
+    /// ([`crate::Ability::stand_on_its_route`]), then each ability is given what it wrote.
+    fn restore(&mut self, from: &EventSave, on: &mut GroundAndPlans<'_>);
     /// It is taken out: it leaves the list of moves. The manager gives back its ground and drops the box. Where it stood in
     /// a hut's line, that hut is the answer, and the manager gives its place back ([`crate::HutLines::leave`]) at the
     /// beginning of its next step: until then the hut is held, as in the old game, which freed it at the end of the
@@ -96,7 +107,8 @@ pub enum ChargeEnd {
 pub trait MakesEvents {
     /// The event, in the world: its warning is told, it stands in the list of moves, and its body is ready to be written.
     /// One that was warned of comes with its telegraph spent and as old as the [`Spawn`] says. The manager writes its
-    /// ground, then its scar, and restores what its plan kept. `her` is where she is, `None` for an opening shot's.
+    /// ground, then its scar, and restores what its plan kept. The way of a row that crosses its alley is cut to where it
+    /// can walk as it is made, by the way-finder in `on`. `her` is where she is, `None` for an opening shot's.
     fn make(
         &self,
         id: EventId,
@@ -110,7 +122,8 @@ pub trait MakesEvents {
 /// it reads of the others ([`AroundAnEvent::others`]).
 ///
 /// The manager answers [`LiveEvents`] over the same boxes and leaves out the figures of an opening shot, which sit among
-/// them for their numbers' sake and are nobody's to meet.
+/// them for their numbers' sake and are nobody's to meet. Which door would hold her is its checkpoints' to say, so the
+/// boxes by themselves answer with none.
 impl LiveEvents for Seats<Box<dyn LiveEvent>> {
     fn ids(&self) -> &[EventId] {
         Seats::ids(self)
@@ -129,6 +142,33 @@ impl LiveEvents for Seats<Box<dyn LiveEvent>> {
     }
     fn mean_at(&self, id: EventId, place: Vec2) -> f64 {
         self.get(id).map_or(0.0, |event| event.mean_at(place))
+    }
+    fn landed(&self, id: EventId) -> Landed {
+        self.get(id)
+            .map_or(Landed::default(), |event| event.landed())
+    }
+    fn stance(&self, id: EventId) -> Option<&BodyStance> {
+        self.get(id)?.stance()
+    }
+    fn ends_her_day_at(
+        &self,
+        id: EventId,
+        world: &dyn WorldMap,
+        ways: &dyn WayFinder,
+        her: &HerNow,
+    ) -> bool {
+        self.get(id)
+            .is_some_and(|event| event.ends_her_day_at(world, ways, her))
+    }
+    fn closes_on(&self, id: EventId, world: &dyn WorldMap, her: &HerNow) -> bool {
+        self.get(id)
+            .is_some_and(|event| event.closes_on(world, her))
+    }
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool {
+        self.get(id).is_some_and(|event| event.field_reaches(at))
+    }
+    fn would_hold_her(&self, _at: Vec2) -> Option<EventId> {
+        None
     }
 }
 
@@ -155,6 +195,8 @@ pub struct FakeLiveEvent {
     pub is_outranked: bool,
     pub landed: Landed,
     pub restored: Option<EventSave>,
+    /// How often it was told that she has stepped.
+    pub minded_her: u32,
 }
 
 impl FakeLiveEvent {
@@ -172,8 +214,8 @@ impl Gives for FakeLiveEvent {
     fn horizon(&self) -> f64 {
         0.0
     }
-    fn strikes(&self, at: Vec2) -> bool {
-        self.now.place.distance_to(at) <= self.ends_her_day_within
+    fn strikes(&self, _world: &dyn WorldMap, her: &base::HerGround) -> bool {
+        self.now.place.distance_to(her.middle()) <= self.ends_her_day_within
     }
 }
 
@@ -196,8 +238,20 @@ impl LiveEvent for FakeLiveEvent {
     fn landed(&self) -> Landed {
         self.landed
     }
-    fn ends_her_day_at(&self, _world: &dyn WorldMap, _ways: &dyn WayFinder, her: Vec2) -> bool {
-        self.now.phase == EventPhase::Running && self.strikes(her)
+    fn ends_her_day_at(&self, world: &dyn WorldMap, _ways: &dyn WayFinder, her: &HerNow) -> bool {
+        self.now.phase == EventPhase::Running && self.strikes(world, &her.ground)
+    }
+    fn will_strike(&self, world: &dyn WorldMap, her: &HerNow) -> bool {
+        self.strikes(world, &her.ground)
+    }
+    fn closes_on(&self, _world: &dyn WorldMap, _her: &HerNow) -> bool {
+        self.now.is.driving
+    }
+    fn field_reaches(&self, at: Vec2) -> bool {
+        self.now.place.distance_to(at) <= self.now.reach.heard
+    }
+    fn mind_her(&mut self, _her: Option<&HerNow>) {
+        self.minded_her += 1;
     }
     fn step(&mut self, around: &mut AroundAnEvent<'_>, delta: f64) {
         self.others_seen = around
@@ -243,7 +297,7 @@ impl LiveEvent for FakeLiveEvent {
     fn save(&self) -> EventSave {
         EventSave::aged(self.now.age)
     }
-    fn restore(&mut self, from: &EventSave) {
+    fn restore(&mut self, from: &EventSave, _on: &mut GroundAndPlans<'_>) {
         self.now.age = from.age();
         self.restored = Some(from.clone());
     }
@@ -306,6 +360,7 @@ impl MakesEvents for FakeMakesEvents {
             is_outranked: false,
             landed: Landed::default(),
             restored: None,
+            minded_her: 0,
         };
         (self.dressed)(&mut event);
         Box::new(event)

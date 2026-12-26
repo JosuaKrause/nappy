@@ -271,7 +271,7 @@ CarryingFigure	figures
 PanTimetable	figures
 ParentFigure	figures
 PushingFigure	figures
-StandingMotion	figures
+StandingMotion	ports
 ThoughtBubble	figures
 WalkerFigure	figures
 WalkerLook	figures

@@ -1,6 +1,6 @@
 //! The list of what is drawn.
 
-use crate::{Layer, PictureId, Pictures, SheetId, Shine};
+use crate::{Layer, Overhangs, PictureId, Pictures, SheetId, Shine};
 use base::{Color, Rect, Vec2};
 
 /// One thing to draw.
@@ -76,9 +76,20 @@ pub struct Turn {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DrawList {
     drawn: Vec<Drawn>,
+    overhangs: Overhangs,
 }
 
 impl DrawList {
+    /// What hangs over the street from now on; it stays through [`DrawList::clear`], since it changes with the day alone.
+    pub fn lie_under(&mut self, overhangs: &Overhangs) {
+        self.overhangs.clone_from(overhangs);
+    }
+
+    /// What hangs over the street, for a look that draws a mark.
+    pub fn overhangs(&self) -> &Overhangs {
+        &self.overhangs
+    }
+
     /// Adds one thing.
     pub fn add(&mut self, drawn: Drawn) {
         self.drawn.push(drawn);
