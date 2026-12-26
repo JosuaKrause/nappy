@@ -171,6 +171,8 @@ var _bag_seed := 0
 ## The resistance's tags the walls wear, handed in by `wear()`; none until then. Kept here because
 ## the city's signal that counts it holds only a callable, which keeps no `RefCounted` alive.
 var _graffiti := Graffiti.none()
+## The front tiles a large garbage heap comes to stand on in the run, as a set (`leave_bare()`).
+var _behind_heaps := {}
 ## The cells a crew pasted since the day was dressed, front tile -> true: a tag lies beneath a
 ## sheet pasted today (see the class's rule of paint and paper). Emptied each dawn.
 var _pasted_today: Dictionary = {}
@@ -181,6 +183,13 @@ var _pasted_today: Dictionary = {}
 ## comes before the first `dress_for()`.
 func wear(graffiti: Graffiti) -> void:
 	_graffiti = graffiti
+
+## Has no dawn hang a first sheet before `tiles`, where a large garbage heap comes to lean on the wall
+## (`CityDressing.before_a_large_heap()`): she could not get to the sheet behind it. Before the first `dress_for()`, as `wear()`.
+func leave_bare(tiles: Array[Vector2i]) -> void:
+	_behind_heaps.clear()
+	for tile in tiles:
+		_behind_heaps[tile] = true
 
 ## The events the crews are read from and a tear's pursuer is sent through.
 func watch_events(events: EventManager) -> void:
@@ -237,9 +246,9 @@ func _read_the_places() -> void:
 		var glass: Array[bool] = []
 		for place in building.sheet_places():
 			var col := place.column()
-			var front := _map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
+			var front := CityFronts.front_tile(_map, building, place)
 			# Over a street a park took in, a tile is wider than a column, and two places can lie before one tile.
-			if not _is_a_front(_map, front) or tiles.has(front):
+			if not CityFronts.is_a_front(_map, front) or tiles.has(front):
 				continue
 			cols.append(col)
 			tiles.append(front)
@@ -250,13 +259,6 @@ func _read_the_places() -> void:
 		for i in tiles.size():
 			_by_tile[tiles[i]] = Vector2i(_walls.size(), i)
 		_walls.append({"building": building, "cols": cols, "tiles": tiles, "signs": signs, "glass": glass})
-
-## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
-## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
-## can face an alley, a park or a courtyard instead, and nobody pastes or tears from there.
-static func _is_a_front(map: CityMap, tile: Vector2i) -> bool:
-	return map.pavement_inward(tile) == Vector2i.UP \
-			and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING
 
 ## Every front tile a crew may stand on to paste, as a set — what `SitedGround`
 ## narrows `poster_crew`'s ground to.
@@ -381,7 +383,8 @@ func _paste_the_dawn(day: int, corridor: Corridor) -> void:
 		var count := _sheets_for(kind, act, tiles.size(), rng)
 		var start := rng.randi_range(0, tiles.size() - count)
 		for c in range(start, start + count):
-			_paste_one(tiles[c], kind, rng, wall["glass"][c] or not _graffiti.keeps_bare(tiles[c]))
+			_paste_one(tiles[c], kind, rng, not _behind_heaps.has(tiles[c]) \
+					and (wall["glass"][c] or not _graffiti.keeps_bare(tiles[c])))
 		# A wall worked again is worked whole: its torn sheets go under the new paste as well.
 		for tile: Vector2i in tiles:
 			if posters.is_torn(tile):
@@ -426,7 +429,7 @@ static func _sheets_for(kind: int, act: int, cells: int, rng: RandomNumberGenera
 ## poster drawn twice. Always consumes two values.
 ##
 ## `may_hang_the_first` is false for the dawn's pasting of a wall place of the resistance's tags
-## (`Graffiti.keeps_bare()`): the two values are still taken, so no later roll moves, and the cell
+## (`Graffiti.keeps_bare()`) and of a wall a garbage heap comes to lean on (`leave_bare()`): the two values are still taken, so no later roll moves, and the cell
 ## is left alone where no sheet hangs on it. A sheet already there is pasted over as on any cell,
 ## and a crew's call is never refused.
 func _paste_one(tile: Vector2i, kind: int, rng: RandomNumberGenerator,
@@ -492,7 +495,8 @@ func _work_the_crews(delta: float) -> void:
 			trace.note("scar", "the poster crew at %s has pasted its wall: %d %s sheets"
 					% [RunTrace.tile(tile), int(job["pasted"]), what])
 
-## A crew's work: which kind it carries and which cells, in the order it pastes them.
+## A crew's work: which kind it carries and which cells, in the order it pastes them: none but its own that a solid body
+## stands before, since she could not get to the sheet.
 func _job_for(tile: Vector2i) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d:%d:%d:poster-crew" % [_run.header().run_seed(), _day, tile.x, tile.y])
@@ -503,12 +507,12 @@ func _job_for(tile: Vector2i) -> Dictionary:
 	var queue: Array[Vector2i] = []
 	for step in tiles.size() * 2:
 		var index := at.y + ((step + 1) >> 1) * (1 if step % 2 == 1 else -1)
-		if index < 0 or index >= tiles.size() or queue.has(tiles[index]):
+		if index < 0 or index >= tiles.size() or queue.has(tiles[index]) or (index != at.y and _map.is_obstructed(tiles[index])):
 			continue
 		if queue.size() < count:
 			queue.append(tiles[index])
 	for other: Vector2i in tiles:
-		if posters.is_torn(other) and not queue.has(other):
+		if posters.is_torn(other) and not queue.has(other) and not _map.is_obstructed(other):
 			queue.append(other)
 	return {"queue": queue, "kind": kind, "next_in": FIRST_PASTE_AFTER, "pasted": 0,
 			"total": queue.size(), "rng": rng}
@@ -536,7 +540,7 @@ func _push_to_tear(delta: float, at: Vector2, steering: Vector2) -> void:
 		# A door, a portico or a fire escape's column is part of the building's front but carries
 		# no sheet: a push held across it goes on (crossing one takes under 0.4s, and starting the
 		# count again there would let the next sheet escape). Only leaving the front ends it.
-		if _is_a_front(_map, tile) and _presses_into_the_front(tile, at, steering):
+		if CityFronts.is_a_front(_map, tile) and _presses_into_the_front(tile, at, steering):
 			return
 		_pressed_for = 0.0
 		_sliding = false

@@ -16,6 +16,8 @@ func run(t: TestRunner) -> void:
 		t.check(TrashKit.picture_box(thing) == picture, "%s's picture is as large as the table says" % thing)
 		var shadow := Rect2(-TrashKit.shadow_ground_point(thing), table.native_size(TrashKit.shadow(thing)))
 		t.check(shadow.has_point(Vector2.ZERO), "%s stands in its shadow (%s)" % [thing, shadow])
+		for rect in TrashKit.solid(thing):
+			t.check(covered.encloses(rect), "%s stops her nowhere but on the ground it covers (%s, %s)" % [thing, covered, rect])
 		var deep := covered.position.x if String(thing).ends_with("_up") else covered.position.y
 		t.check(deep >= -TrashKit.from_the_wall(thing), "%s has its back out of the wall it leans on" % thing)
 	for texture in Litter.TEXTURES:

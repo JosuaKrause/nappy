@@ -55,6 +55,7 @@ func run(t: TestRunner) -> void:
 		_test_a_row_warned_down_her_line_arrives_at_its_own_intensity,
 		_test_the_first_dog_of_the_run_day_is_the_lesson,
 		_test_a_moved_guard_keeps_what_he_is_in_the_middle_of,
+		_test_what_stands_outside_the_plan_is_told,
 		_test_a_recipes_bodies_are_in_its_way_on,
 		_test_a_recipes_walk_sites_on_the_ground_it_is_handed,
 		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
@@ -1552,3 +1553,18 @@ func _test_every_pursuer_sent_from_off_screen_is_warned_first(t: TestRunner) -> 
 				"'%s' is warned first, its badge alone %.2fs, at most %.2fs"
 				% [def.id(), warned.warned_for(), Tuning.WARNING_ALONE_MAX])
 	t.check(sent >= 3, "the dog and the resistance's two are among them (%d)" % sent)
+
+## Who is told where a row comes to stand is told of one outside the day's plan too, as it is made and as it is moved, and
+## of none that walks: the robber beside a chalk mark has his ground, and a dog walker sent ahead of her takes none.
+func _test_what_stands_outside_the_plan_is_told(t: TestRunner) -> void:
+	var events := _stage.events()
+	var told: Array[EventPlan] = []
+	events.use_row_listener(func(plan: EventPlan) -> void: told.append(plan))
+	var at := CrowdLanes.arterial_pavement(_stage.map())
+	var robber := events.spawn_extra(Shipped.rows().mark_guard(), at)
+	t.check(told.size() == 1 and told[0].standing_ground().is_within(at, 0.0), "the robber beside a mark has his ground")
+	events.move_extra(robber, at + Vector2(0.0, 32.0))
+	t.check(told.size() == 2 and told[1].standing_ground().is_within(at + Vector2(0.0, 32.0), 0.0), "and has it where he is moved to")
+	events.spawn_extra(Shipped.rows().by_id("dog_walker"), at, PackedVector2Array([at, at + Vector2(0.0, 64.0)]))
+	t.check(told.size() == 2, "who walks takes none")
+	events.retire(robber)
