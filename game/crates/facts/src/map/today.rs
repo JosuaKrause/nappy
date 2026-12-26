@@ -109,8 +109,9 @@ pub enum BodyOwner {
     Doorstep,
 }
 
-/// What a dawn asks of the ground beyond what the blocks' arcs say, handed to `Today::repaint()`. It takes the place of
-/// the old map's fields "for the next repaint" (`set_spent_calm()`, `set_fenced_park_state()`).
+/// What a day's dawn asks of the ground beyond what the blocks' arcs say, handed to `Today::repaint()`. It takes the
+/// place of the old map's fields "for the next repaint" (`set_spent_calm()`, `set_fenced_park_state()`). The escape's
+/// dawn is handed none: `Today::repaint_for_the_escape()`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DawnWishes {
     /// The calm areas she has slept in this act (`RunState::settled_this_act()`), to be shut where enough others stay.
@@ -124,6 +125,31 @@ pub struct DawnWishes {
 }
 
 /// The city's ground today.
+///
+/// **One value lives as long as its city**: it is made with the city and dawned again each day, never made anew for a
+/// day. A new one would count `record_version()` from 0 again, so that a reader comparing versions might keep an old
+/// answer, would hold nothing for the escape to take over, and would fill the pit of the last day's fallen tree.
+///
+/// **A dawn is written in this order**, and nothing but `repaint()` lets go of what the one before left:
+///
+/// 1. `repaint()`: the ground, no street closed, the calm, the used areas shut and the fence.
+/// 2. The routes, the walls and doors, the fires and the closures are planned on this ground, yesterday's holds, seals
+///    and bodies still on it as in the old game; `set_closure_tree_pits()` takes the pits of today's closures, none
+///    included.
+/// 3. `close_streets()`, with those closures and the roads dug up.
+/// 4. `clear_day_obstructions()`, before the day's plan is made, which reads the ground without yesterday's bodies.
+/// 5. `clear_day_holds()`, then `hold_segment()` for the streets of the closures, the walls, the doors and the home.
+/// 6. `clear_day_soft_seals()`, then the seals: `seal_soft_tile()`, `hold_segment()` and `set_seal_tree_pits()`.
+/// 7. The bodies of the day are stood: `obstruct_body()` and `obstruct_tiles()`.
+///
+/// While she walks, bodies are stood and released, and `recompute_calm()` follows a block whose purpose changes.
+///
+/// **The escape** dawns with `repaint_for_the_escape()` and closes no street, so steps 2 and 3 are left out and the
+/// closures' pits of the last day stay empty; its holds are cleared and none held, and its seals and bodies follow.
+///
+/// An authored scene's edges are always on here and in the map. The old map can switch them off for a moment
+/// (`witness_only()`, `restore_edges()`), where a scene's day grows its route tree and region plan over the whole
+/// city; whoever plans a scene's day here needs a second map without the scene, or a way to ask past the edges.
 ///
 /// Its form in a file is `FORM_OF_TODAY`: what a dawn leaves in it, before anything is stood on it by the walk.
 #[derive(Clone, Debug)]
@@ -147,6 +173,9 @@ pub struct Today {
     shut_tiles: CellSet,
     fenced_park: Option<(Cell, i64)>,
     fenced_tiles: CellSet,
+    /// The fence and the act the last day's dawn was handed, which the escape's dawn takes over.
+    handed_fence: Option<(Cell, i64)>,
+    handed_act: i64,
     held: HeldStreets,
     /// Tree pits a closure or a seal has emptied.
     closure_tree_pits: CellSet,
@@ -157,8 +186,7 @@ pub struct Today {
     record_version: i64,
 }
 
-/// The writers. `repaint()` begins a day; the closures, the seals and the regions write after it, and while she walks
-/// only bodies are stood and released.
+/// The writers, in the order of a dawn as `Today` has it.
 impl Today {
     /// The ground of `map` as it is laid, with nothing shut: day 0. It names no calm block until a repaint or
     /// `recompute_calm()` reads the blocks' arcs.
@@ -176,6 +204,8 @@ impl Today {
             shut_tiles: CellSet::new(),
             fenced_park: None,
             fenced_tiles: CellSet::new(),
+            handed_fence: None,
+            handed_act: 0,
             held: HeldStreets::default(),
             closure_tree_pits: CellSet::new(),
             seal_tree_pits: CellSet::new(),
@@ -185,31 +215,6 @@ impl Today {
         let posts: Vec<Cell> = map.post_tiles().iter().copied().collect();
         today.blocked.lay_posts(&posts);
         today
-    }
-
-    /// Shuts the park at `block` to her as the day's park closure does, its fence's tiles with it, and records it as the
-    /// park fenced in `act`.
-    pub fn fence_the_park(&mut self, map: &CityMap, block: Cell, act: i64) {
-        self.fenced_park = Some((block, act));
-        if !self.shut_calm.contains(&block) {
-            self.shut_calm.push(block);
-        }
-        let area = map.calm_area_rect(block);
-        for tile in map.rect_tiles(area) {
-            if map.is_walkable(tile) {
-                self.shut_tiles.insert(tile);
-                self.fenced_tiles.insert(tile);
-            }
-        }
-        self.calm_blocks.retain(|calm| *calm != block);
-        if let Some(layout) = map.layout_of(block)
-            && layout.has_playground()
-        {
-            let playground = layout.playground_rect();
-            self.playgrounds.retain(|rect| *rect != playground);
-        }
-        self.close_the_fenced_tiles();
-        self.record_version += 1;
     }
 
     /// Clears today's held segments. Called once per day, before anything is added — see `held_streets()`.
@@ -289,6 +294,9 @@ impl Today {
     /// Begins a day: paints every block's inside for the purpose `state` has it at, lets go of yesterday's closed ground, and
     /// shuts the calm areas she used where enough others stay (the old `ClosurePlanner.calm_to_shut()`), never one that
     /// `state` has forced open. The calm it shuts is told to `trace`, as the kind `"plan"`.
+    ///
+    /// **It leaves standing** the held streets, the soft seals, the emptied tree pits of the closures and of the
+    /// seals, and the bodies of the day before: each is let go by whoever lays it, in the order `Today` has.
     pub fn repaint(
         &mut self,
         map: &CityMap,
@@ -300,6 +308,8 @@ impl Today {
         // whether or not today closes a street.
         self.record_version += 1;
         self.day = wishes.day;
+        self.handed_fence = wishes.fenced;
+        self.handed_act = wishes.act;
         let dawn_tiles = map
             .scene()
             .map(|scene| &scene.dawn_tiles)
@@ -336,6 +346,24 @@ impl Today {
         self.fenced_park = None;
         self.recompute_calm(map, state);
         self.shut_the_spent_calm(map, state, wishes, trace);
+    }
+
+    /// Begins the escape's day, the run's last: a `repaint()` that shuts no used area and keeps the fence and the act
+    /// the last day's dawn was handed, as the old map kept them. So a fence carried from an earlier day of the act
+    /// stands, and one the last day chose does not.
+    pub fn repaint_for_the_escape(
+        &mut self,
+        map: &CityMap,
+        state: &CityState,
+        trace: &mut RunTrace,
+    ) {
+        let wishes = DawnWishes {
+            spent_calm: Vec::new(),
+            fenced: self.handed_fence,
+            act: self.handed_act,
+            day: tuning::RUN_LENGTH_DAYS,
+        };
+        self.repaint(map, state, &wishes, trace);
     }
 
     /// Re-reads which blocks are calm and which playgrounds are open from `state`, after a block's purpose changed

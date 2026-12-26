@@ -16,7 +16,7 @@ classes, and change nothing of it.
   It is run from the repository's root as
   `godot --headless --path . --script res://game/recordings/facts/cities.gd -- <folder> <first seed> <seeds> <cases>`;
   the folder has to be there. The small set, seed 4242 with 40 cases, stands beside the other answers of `facts`; the
-  tests (`crates/facts/tests/the_city/`) read another folder's with `OLD_GAME_ANSWERS`. `facts/large-cities.sha256`
+  tests (`crates/facts/tests/old_game/the_city.rs`) read another folder's with `OLD_GAME_ANSWERS`. `facts/large-cities.sha256`
   holds the checksums of seeds 1 to 24 with 5000 cases.
 - **`facts/days.gd`** asks what `facts` answers for what a day changes in the city: the ground a dawn paints and shuts,
   the calm areas' edges and fences, closed streets, roads dug up and the flood round them, over cities it generates. Run

@@ -109,6 +109,9 @@ fn places(closure: &RoadClosure, map: &CityMap) -> Vec<Vec2> {
     let mut found: Vec<Vec2> = (0..count)
         .map(|n| Vec2::new(floats::minf(from + n as f64 * STEP, to), middle.y()))
         .collect();
+    // On a street of the game's own length no two places are as near the middle without being one. Streets of other
+    // lengths have such pairs, and which of the two comes first is then the old sort's, which `sort_custom()` is and
+    // the list's order is not.
     sort::sort_custom(&mut found, |one, other| {
         (one.x() - middle.x()).abs() < (other.x() - middle.x()).abs()
     });
