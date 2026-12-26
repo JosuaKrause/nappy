@@ -97,3 +97,6 @@ pub fn time_to_run_from_a_walk() -> f64 {
         + tuning::WALK_SPEED / tuning::FRICTION
         + tuning::RUN_SPEED / tuning::ACCELERATION
 }
+
+#[cfg(test)]
+mod tests;

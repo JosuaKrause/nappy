@@ -7,6 +7,7 @@
 //! were made on: the last digit of a sine is that machine's own ([`base::angles`]).
 
 mod asking;
+mod bodies;
 mod grounds;
 mod numbers;
 
@@ -23,5 +24,12 @@ fn the_engines_own_answers() {
 fn the_streets_and_the_shapes_on_them() {
     let mut asking = Asking::of("grounds");
     grounds::ask_all(&mut asking);
+    asking.finish();
+}
+
+#[test]
+fn the_vehicles_her_ground_and_the_numbers_derived() {
+    let mut asking = Asking::of("bodies");
+    bodies::ask_all(&mut asking);
     asking.finish();
 }
