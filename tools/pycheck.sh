@@ -89,6 +89,7 @@ run uv run python tools/test_migrate_queue.py
 run uv run python tools/test_convert_queue_edits.py
 run uv run python tools/test_release_notes.py
 run uv run python tools/test_release_tags.py
+run uv run python tools/test_rollup.py
 run uv run python tools/test_assemble_site.py
 run uv run python tools/test_inbox.py
 run uv run python tools/test_reddit.py

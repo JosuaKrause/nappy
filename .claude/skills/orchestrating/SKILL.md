@@ -104,7 +104,7 @@ design cites, a patch script.
 | Capture named moments for a PR | Haiku, the pictures judged by the measurer or the reviewer |
 | Review fixes | the builder, while warm |
 | Review of a play-changing or design PR, of one that carries a drawing, or of a change to what a rule says | Opus |
-| Review of queue, docs, a skill's wording alone or a small delta | Sonnet |
+| Review of queue, docs, a skill's wording alone or a small delta; the check of a rollup | Sonnet |
 
 **A design is always detailed, and a build takes the lowest model that can do it** (inbox #1432 in
 minty-rabbit): designing, and reviewing in general, is where a stronger model goes. The detailed
@@ -434,7 +434,8 @@ before spawning:
   are the repo's convergence points; two agents adding rows or checks to the same file will not
   auto-merge.
 - **Merging follows committing** ("Merging": the gates, the auto-merge flow and the wait that
-  confirms it). As each agent lands, its PR is reviewed and merged in turn, without waiting for
+  confirms it). As each agent lands, its PR is reviewed and merged in turn, or with the others that are
+  ready then as one rollup (`tools/rollup.py`; inbox #2893 in plush-hedgehog), without waiting for
   `main`'s CI between merges; `main`'s CI run on the last merge commit of the batch is the
   orchestrator's to watch.
 - **An agent branches from `main`, never from an open docs branch.** When a milestone's entry

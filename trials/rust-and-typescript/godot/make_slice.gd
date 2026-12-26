@@ -6,7 +6,7 @@ extends Node2D
 ##
 ##     godot --headless --path . res://trials/rust-and-typescript/godot/make_slice.tscn
 
-const Slice := preload("res://trials/rust-and-typescript/godot/slice.gd")
+const Slice := preload("res://src/dev/walking_slice.gd")
 const HERE := "res://trials/rust-and-typescript/data/"
 const CITY := 4242
 const BUSY_CITY := 1977
@@ -56,7 +56,7 @@ func _the_file(city: int, figures: Callable) -> PackedByteArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = city
 	for i in PEOPLE:
-		var walker := Slice.Walker.new()
+		var walker := ToldWalker.new()
 		walker.use_crowd_parts(TrafficIndex.new(), CrowdPockets.new(), view, null, null)
 		walker.setup(LaneMover.Kind.WALKER, map, field, rng.randi(), 0.0 if i % 2 == 0 else 1.0)
 		numbers.append_array(walker.as_a_row())
@@ -96,9 +96,9 @@ func _figures_at_every_corner(map: CityMap) -> Array[PackedFloat64Array]:
 	return rows
 
 func _run(file: String, truth: String, count: int) -> void:
-	var slice: Slice = Slice.new()
+	var slice := ToldSlice.new()
 	add_child(slice)
-	slice.lay(FileAccess.get_file_as_bytes(HERE + file))
+	slice.lay(FileAccess.get_file_as_bytes(HERE + file), StreetLattice.new(CitySizes.of_the_game()))
 	slice.people(count)
 	var places := PackedFloat32Array()
 	var taken := 0
@@ -117,7 +117,8 @@ func _run(file: String, truth: String, count: int) -> void:
 		for walker in slice.walkers():
 			places.append(walker.position.x)
 			places.append(walker.position.y)
-			places.append(walker.how_his_plan_stands())
+			var told: ToldWalker = walker
+			places.append(told.how_his_plan_stands())
 			aside += int(walker.lane().detour() != 0.0)
 	_write(HERE + truth, places.to_byte_array())
 	print("[slice] %s, %d people: %.3f ms a step, %d put down anew, %d of %d seen off their line" % [file, count,
@@ -128,3 +129,21 @@ func _write(path: String, bytes: PackedByteArray) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_buffer(bytes)
 	file.close()
+
+## The slice with walkers who also tell what only the proof and the start's file ask.
+class ToldSlice extends Slice:
+	## Overrides walking_slice._a_walker.
+	func _a_walker() -> Slice.Walker:
+		return ToldWalker.new()
+
+class ToldWalker extends Slice.Walker:
+	## His row of the file, `Slice.PERSON` numbers.
+	func as_a_row() -> PackedFloat64Array:
+		var curb := WaitAtTheCurb.new(self, null, null, null, WaitAtTheCurb.heeds_the_light(_rng.seed), _rng.seed)
+		return PackedFloat64Array([float(_rng.seed >> 32 & 0xffffffff), float(_rng.seed & 0xffffffff),
+				float(_rng.state >> 32 & 0xffffffff), float(_rng.state & 0xffffffff), 1.0 if _vertical else 0.0,
+				_corridor, _lane, _direction, _speed, _lane_centre, position.x, position.y, _junction,
+				1.0 if curb._heeds else 0.0, curb._apart, curb._looks, _coat, _walk])
+	## The ticks his plan still holds, and how many of them pass without a question, as one number.
+	func how_his_plan_stands() -> float:
+		return _plan._ticks_left * 1000.0 + _plan._quiet

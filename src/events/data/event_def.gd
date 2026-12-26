@@ -2322,8 +2322,8 @@ func pursues() -> bool:
 	return _pursuit != null
 
 ## **Whether it is a man who comes after a passer-by and not after her** (`PursuitSpec.after_a_passer_by()`):
-## the man a van that takes lets out, who runs at the nearest passer-by once his notice is over
-## (`EventGrab`) and never ends her day.
+## the man a van that takes lets out, who once his notice is over runs at the passer-by he chose as
+## he got out (`EventGrab`) and never ends her day.
 func is_after_a_passer_by() -> bool:
 	return _pursuit != null and _pursuit.is_after_a_passer_by()
 

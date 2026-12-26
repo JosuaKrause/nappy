@@ -28,7 +28,8 @@ func run(t: TestRunner) -> void:
 	t.check(take.gives_up_after() >= (take.grabs_within() - Tuning.CROWD_YIELD_DISTANCE) / gain
 			+ (Tuning.CROWD_YIELD_DISTANCE - take.contact()) / gain_on_one_making_way,
 			"he tries long enough to cover his reach after a walker walking away and then making way")
-	# A passer-by in reach when the van stops is still in reach when his second ends, though a walker
+	# A passer-by in reach when the van stops, whom he chooses as he gets out, is still in reach when his second
+	# ends and he runs, though a walker
 	# walks on at the crowd's fastest in that second.
 	t.check(take.grabs_within() >= take.stops_within() + Tuning.PEDESTRIAN_SPEED.y * Tuning.WARNING_ALONE_MAX,
 			"a passer-by in reach at the stop is still in reach when his raised-hand second ends")

@@ -158,7 +158,9 @@ func _chase(delta: float) -> void:
 	# visits"); a warning she can walk out of is not a chase. Said once, however often it is told.
 	if not (warning and _figure.is_telegraphing()):
 		_figure.charge_began()
-	_figure.turn_to(toward.normalized())
+	# He looks at the one he is after: a man who takes a passer-by is turned to them by his grab.
+	if _grab == null:
+		_figure.turn_to(toward.normalized())
 	if _shaken_off(delta, range_to_her):
 		_figure.give_up()
 		return
@@ -244,6 +246,16 @@ func _she_sees(way_round: ChaseWay) -> bool:
 		if not view.sees(at):
 			return false
 	return true
+
+## **He faces the one he is after from the frame he is put down** (`EventInstance.walk_back_to()`), before his
+## first tick: her, or the passer-by his grab chooses. Nothing where nobody has said where she is.
+func face_the_one_he_is_after() -> void:
+	if _grab != null:
+		_grab.look_at_the_one_he_is_after()
+		return
+	var her: Vector2 = _where.at()
+	if her != Vector2.INF and her != _figure.place():
+		_figure.turn_to((her - _figure.place()).normalized())
 
 ## **It stops warning and waits again, where it stands**: she has gone back out of its warning
 ## radius. Its notice is forgotten, so the next time she comes inside the radius it notices her and

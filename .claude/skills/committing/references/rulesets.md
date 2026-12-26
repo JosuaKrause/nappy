@@ -14,6 +14,10 @@ request gets). A run on a pull request starts only when it is asked for (`tools/
 name. And GitHub does not count a run started by `workflow_dispatch` toward a required check, so that is
 no way to ask.
 
+**The repository allows squash merges alone**, though both rulesets would let a merge or a rebase through:
+"Allow merge commits" and "Allow rebase merging" are off in its settings. A squash's message is the pull
+request's title and description, wrapped by GitHub at 72 characters.
+
 **The `main approvals` ruleset requires one approving review, from a reviewer bot or the player,
 and dismisses it when a commit is pushed afterwards** (inbox #1068 in gentle-walrus; `gh api
 repos/JosuaKrause/nappy/rules/branches/main` shows it as `dismiss_stale_reviews_on_push`). A

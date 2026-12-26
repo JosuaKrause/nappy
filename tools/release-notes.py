@@ -38,6 +38,11 @@ stays in the text. The path rule: **Game** for a commit that touched `src/`, `ar
 section is omitted entirely, and so is the compare link when there is no previous tag to compare
 against.
 
+**A rollup is a bullet for each of its parts.** One commit whose title says `Rollup:` brought several
+pull requests into main (tools/rollup.py), and the table in its message names them
+(tools/lib_rollup.py): each gets its own bullet, `(#its number, with #the rollup's)`, filed by its own
+title's prefix, or by the rollup's where it has none.
+
 **Why these paths are "Game".** `export_presets.cfg`'s Web preset packs `export_filter=
 "all_resources"` -- everything Godot's own import pass sees -- into the `.pck`, except a directory
 carrying its own `.gdignore` (`art/.gdignore`, `tools/.gdignore`, `docs/.gdignore` exclude those
@@ -68,6 +73,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import lib_release_tags as tags
+import lib_rollup
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -78,6 +84,7 @@ GAME_PREFIXES = ("src/", "art/", "assets/", "scenes/")
 GAME_FILES = ("project.godot", "icon.png")
 
 CATEGORY_RE = re.compile(r"^\[(game|tooling)\]\s+", re.IGNORECASE)
+ROLLUP_RE = re.compile(r"^Rollup: .*\(#(\d+)\)$")
 
 
 class ReleaseNotesError(RuntimeError):
@@ -177,6 +184,21 @@ def split_category(subject: str) -> tuple[str | None, str]:
     return match.group(1).lower(), subject[match.end() :]
 
 
+def entries(commit_hash: str, subject: str, *, cwd: Path) -> list[tuple[str, str]]:
+    """The bullets of one commit as `(category, text)`: one, or for a rollup one for each of its parts."""
+    category, text = split_category(subject)
+    if category is None:
+        category = "game" if is_game_change(changed_paths(commit_hash, cwd=cwd)) else "tooling"
+    rollup = ROLLUP_RE.match(text)
+    if rollup is None:
+        return [(category, text)]
+    found = []
+    for row in lib_rollup.read_rows(run_git(["log", "-1", "--format=%b", commit_hash], cwd=cwd)):
+        own, title = split_category(row.title)
+        found.append((own or category, f"{title} (#{row.number}, with #{rollup.group(1)})"))
+    return found or [(category, text)]
+
+
 def default_repo_slug(*, cwd: Path) -> str | None:
     try:
         url = run_git(["remote", "get-url", "origin"], cwd=cwd).strip()
@@ -197,10 +219,8 @@ def render_notes(
     game_lines: list[str] = []
     tooling_lines: list[str] = []
     for commit_hash, subject in commits:
-        category, text = split_category(subject)
-        if category is None:
-            category = "game" if is_game_change(changed_paths(commit_hash, cwd=cwd)) else "tooling"
-        (game_lines if category == "game" else tooling_lines).append(f"- {text}")
+        for category, text in entries(commit_hash, subject, cwd=cwd):
+            (game_lines if category == "game" else tooling_lines).append(f"- {text}")
 
     sections = []
     if game_lines:
@@ -234,7 +254,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
             "Prints TAG's release notes as Markdown: one bullet per commit's subject line since the"
             " previous tag (folding in every patch since the previous .0 tag for a minor or major"
             " tag), grouped into a Game and a Tooling and docs section by the title's [game] or [tooling]"
-            " prefix (the paths the commit changed when there is none), with a compare link. Computed"
+            " prefix (the paths the commit changed when there is none), with a compare link. A rollup"
+            " (tools/rollup.py) gets one bullet for each pull request it brought in. Computed"
             " from the local git history alone -- no model, no network call."
         ),
         epilog="  tools/release-notes.py v0.20.0\n  tools/release-notes.py v0.20.1 --commit HEAD\n",
