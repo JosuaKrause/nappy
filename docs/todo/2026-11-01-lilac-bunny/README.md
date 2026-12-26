@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # lilac-bunny — Could the meter bars be turned off for a face on the baby? · filed 2026-11-01
 

@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # freckled-chipmunk — The last lag steps' suites miss a forgotten write and a short distance · filed 2026-12-25
 

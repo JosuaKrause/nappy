@@ -6,6 +6,8 @@
 
 **Modelled, and putting it into the game is what is left** (pull request #2781).
 
+**Putting it into the game waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2781 stays open and is brought up to date after the switch.
+
 ## What the player said of it
 
 - 2026-12-24, of the fallen house front in the city: "why would there be bricks on the roof?" (inbox #2763 in spry-hedgehog). It holds here: what lies on or before a house has to have a reason. Look at it before the model goes in.
