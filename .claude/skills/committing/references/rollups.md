@@ -41,6 +41,8 @@ pushes to it. So auto-merge is on only while `land` runs. It checks the rollup o
 on, and looks at the parts every 20 seconds until the merge; when one is no longer fit, or the wait ends
 without a merge, it turns auto-merge off and says why. **Two gaps are left**: GitHub can merge in the up to
 20 seconds between two looks, and a `land` that is killed outright leaves auto-merge on with nobody looking.
+**After a `land` that was killed** (a session that ended, a machine that went to sleep) run `land` again: it
+takes the watch over, or turns auto-merge off when it refuses. `check` says when auto-merge is on.
 `finish` names a part that was closed before the merge and is in `main` all the same.
 
 ## A red run

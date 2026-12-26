@@ -32,7 +32,7 @@
 | no auto-merge; a tool waits for the tests, looks once more and merges | the shortest gap, and against the player's words that no wait is held just to trigger a merge (inbox #1068 in gentle-walrus) |
 | **auto-merge, on only while `land` waits for the merge and looks at every part** | the wait is the one that confirms a merge anyway. One read of GitHub every 20 seconds covers all the parts; when one is no longer fit, or the wait ends without a merge, auto-merge is turned off |
 
-Two gaps are left: the up to 20 seconds between two looks, where `finish` names a part that was closed before the merge, and a `land` that is killed outright, which cannot turn anything off.
+Two gaps are left: the up to 20 seconds between two looks, where `finish` names a part that was closed before the merge, and a `land` that is killed outright, which cannot turn anything off; the next `land` takes the watch over or, where it refuses, turns auto-merge off.
 
 **A part cannot be reverted alone** by `git revert` on `main`, the other price of one commit. It is taken out through its merge on the rollup's branch, applied in reverse.
 

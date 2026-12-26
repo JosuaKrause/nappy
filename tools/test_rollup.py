@@ -559,6 +559,29 @@ class RollupTests(unittest.TestCase):
         self.assertIn("stopped: this was told to end", said)
         self.assertIsNone(self.shell.pulls[13]["auto_merge"])
 
+    def test_a_refusal_turns_off_what_a_killed_landing_left_on(self) -> None:
+        self.approved()
+        left_on = {"merge_method": "squash"}
+        self.assertNotIn("AUTO-MERGE IS ON", self.call("check", "13")[1])
+        self.shell.pulls[13]["auto_merge"] = left_on
+        code, said = self.call("check", "13")
+        self.assertEqual(code, 0, said)
+        self.assertIn("AUTO-MERGE IS ON", said)
+        self.assertEqual(self.shell.pulls[13]["auto_merge"], left_on, "the check writes nothing")
+        self.shell.pulls[11]["state"] = "closed"
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("- #11: it is closed", said)
+        self.assertIn("auto-merge is off", said)
+        self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+        self.shell.pulls[11]["state"] = "open"
+        self.shell.pulls[13]["auto_merge"] = left_on
+        self.shell.review(13, "CHANGES_REQUESTED")
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("#13 cannot land", said)
+        self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+
     def test_looks_that_cannot_be_read_stop_it_too(self) -> None:
         self.approved()
         self.shell.meanwhile = [lambda: None] * 5

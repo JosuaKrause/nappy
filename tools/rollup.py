@@ -23,7 +23,8 @@ tests, and in that time a part can be closed, made a draft, pointed at another b
 turned down. So auto-merge is never on without `land` looking: when a part is no longer fit it turns
 auto-merge off, stops and says which part and why. Two gaps are left. GitHub can merge in the up to 20
 seconds between two looks, which `finish` names afterwards; and a `land` that is killed outright leaves
-auto-merge on with nobody looking (one that is only ended turns it off first).
+auto-merge on with nobody looking (one that is only ended turns it off first). After that run `land`
+again: it takes the watch over, or turns auto-merge off when it refuses.
 
 **Nothing is checked out.** The merges are made as objects (`git merge-tree`) and pushed by their hash,
 so no worktree and no local branch is touched or made.
@@ -671,6 +672,8 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
 
     print(f"#{number} at {rollup.head}: {rollup.title}")
     print(f"- starts at {BASE} {way.main}")
+    if rollup.auto_merge and not rollup.merged:
+        print("- AUTO-MERGE IS ON: unless a `land` is running nobody watches the parts; run `land` to watch or stop it")
     if rollup.base != BASE:
         wrong.append(f"it goes into {rollup.base} and not into {BASE}")
     if rollup.author in APPROVERS:
@@ -788,16 +791,19 @@ def cmd_land(shell: Shell, github: GitHub, number: int, *, role: str | None) -> 
     rollup = github.pull(number)
     if rollup.state != "open":
         raise RollupError(f"#{number} is not open")
-    reason = approval(rollup.head, rollup.author, github.reviews(number))[1]
-    if reason:
-        raise RollupError(f"#{number} cannot land: {reason}")
-    if cmd_check(shell, github, number, None) != 0:
-        return 1
     heads = {row.number: row.head for row in lib_rollup.read_rows(rollup.body)}
     merged = False
+    # On already when a `land` before this one was killed: then a refusal turns it off too.
+    on = rollup.auto_merge
     with ended_in_order():
         try:
+            reason = approval(rollup.head, rollup.author, github.reviews(number))[1]
+            if reason:
+                raise RollupError(f"#{number} cannot land: {reason}")
+            if cmd_check(shell, github, number, None) != 0:
+                return 1
             reason = unfit(github, rollup, heads)
+            on = on or not reason
             if not reason and show(shell.run(shell.as_role(role, str(TOOLS / "land-prs.sh"), str(number)))):
                 reason = "it could not be landed"
             if not reason:
@@ -805,7 +811,7 @@ def cmd_land(shell: Shell, github: GitHub, number: int, *, role: str | None) -> 
         except KeyboardInterrupt:
             reason = "this was told to end"
         finally:
-            if not merged:
+            if on and not merged:
                 merged = not turned_off(shell, github, role, number)
     if reason:
         print(f"stopped: {reason}")
