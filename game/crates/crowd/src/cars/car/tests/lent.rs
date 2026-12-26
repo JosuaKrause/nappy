@@ -16,8 +16,9 @@ pub struct Lent {
     pub lane: LaneNow,
     pub now: LaneBodyNow,
     pub draws: Random,
-    /// The speed it was last told to ease toward.
+    /// The speed it was last told to ease toward, and by how much in the step.
     pub wanted: Option<f64>,
+    pub by: Option<f64>,
     pub stood_at: Vec<Vec2>,
     pub stood_along: Vec<f64>,
     pub drove_on: Vec<f64>,
@@ -31,6 +32,7 @@ impl Lent {
             now,
             draws: Random::new(1),
             wanted: None,
+            by: None,
             stood_at: Vec::new(),
             stood_along: Vec::new(),
             drove_on: Vec::new(),
@@ -100,8 +102,9 @@ impl LaneBody for Lent {
     fn be_in_junction(&mut self, _corridor: Option<i64>) {}
     fn keep_off_its_line(&mut self, _by: f64) {}
     fn look_ahead_afresh(&mut self) {}
-    fn ease_speed_toward(&mut self, wanted: f64, _by: f64) {
+    fn ease_speed_toward(&mut self, wanted: f64, by: f64) {
         self.wanted = Some(wanted);
+        self.by = Some(by);
     }
     fn limit_speed_to(&mut self, limit: f64) {
         self.lane.speed = limit;
