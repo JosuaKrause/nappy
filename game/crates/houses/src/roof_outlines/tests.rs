@@ -211,3 +211,16 @@ fn each_thing_on_a_roof_throws_the_old_games_shadow() {
         assert_eq!(words[4], mine.join(";"), "{} {}", words[1], words[3]);
     }
 }
+
+#[test]
+fn a_thing_shown_at_half_its_size_throws_half_the_shadow() {
+    let (file, sizes) = table("[2,4,8,4,8,20,2,20]");
+    let silhouettes = RoofSilhouettes::read(&file, &sizes).expect("a table");
+    let name = traced_pictures().next().expect("a picture");
+    let [whole, half] = [1.0, 0.5].map(|scale| bounds(&silhouettes.shadow_of(name, scale, None)));
+    assert!(
+        (half.size.x() - whole.size.x() * 0.5).abs() < 0.01,
+        "{half:?} {whole:?}"
+    );
+    assert!((half.size.y() - whole.size.y() * 0.5).abs() < 0.01);
+}

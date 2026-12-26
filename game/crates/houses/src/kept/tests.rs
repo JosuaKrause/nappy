@@ -184,3 +184,23 @@ fn the_stations_yard_lies_with_the_ground() {
     assert_eq!(layer_of("station_yard"), Some(paint::Layer::Buildings));
     assert_eq!(layer_of("station_base"), Some(paint::Layer::Entities));
 }
+
+/// Whoever walks past a house is sorted against it by the south edge of its lot: all of it that stands is written there.
+#[test]
+fn all_of_a_house_that_stands_is_sorted_at_its_south_edge() {
+    let house = a_works();
+    let pictures = AllPictures::default();
+    let mut dark = Shade::default();
+    dark.lay(shade::corners(base::Rect::new(0.0, 0.0, 9.0, 9.0)));
+    let mut kept = Kept::of(&house, &no_sizes());
+    kept.bring_up_to_date(&house, DAY, &FakeShades(dark), &pictures);
+    let south = house.place.y();
+    assert!(kept.drawn.len() > 20);
+    for one in &kept.drawn {
+        assert_eq!(
+            (one.layer, one.feet),
+            (paint::Layer::Entities, south),
+            "{one:?}"
+        );
+    }
+}
