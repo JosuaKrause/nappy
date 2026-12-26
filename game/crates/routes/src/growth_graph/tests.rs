@@ -100,3 +100,27 @@ fn no_step_leads_onto_ground_the_day_has_shut() {
         assert_eq!(reached > 0, is_open, "{spent:?}");
     }
 }
+
+/// A precinct is paved from front to front, so its middle is no carriageway and a route may walk it, as it may not walk
+/// the middle of a road between two junctions.
+#[test]
+fn a_paved_street_is_no_carriageway() {
+    for (is_paved, is_open) in [(false, false), (true, true)] {
+        let mut draft = streets(4, Cell::new(5, 5));
+        let street = draft.laid().street_network().by_key(key(7, 7, false));
+        let rect = street.expect("a street").tile_rect();
+        if is_paved {
+            draft.fill_rect(rect, TileType::Sidewalk);
+        }
+        let map = draft.finish();
+        let today = painted(&map, 3, &[]);
+        let grid = Rc::new(ReachabilityGrid::build(
+            on(&map, &today),
+            Some(Mover::ground()),
+        ));
+        let count = grid.node_count() as usize;
+        let mut graph = GrowthGraph::new(on(&map, &today), grid, vec![false; count], false);
+        let middle = graph.node_at(rect.center()).expect("open ground");
+        assert_eq!(!graph.ways().onto(middle).is_empty(), is_open);
+    }
+}
