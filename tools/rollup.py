@@ -6,8 +6,8 @@
                   (tools/request-ci.sh)
     check R       makes the same merges again and compares, for the reviewer who approves the rollup:
                   it says whether the rollup is the sum of approved heads and nothing else
-    land R        once it is approved: checks again, turns auto-merge on (tools/land-prs.sh), waits for the
-                  merge (tools/await-merge.sh) and meanwhile looks at the parts every 20 seconds
+    land R        once it is approved: checks again, asks for the tests if its head has none, waits for
+                  them while it looks at the parts, and merges it
     finish R      once the rollup has merged: closes each part with a line that says where it went,
                   closes the inbox notes the parts file, and retires their branches and worktrees
                   (tools/prune-merged.sh --in-rollup)
@@ -20,11 +20,10 @@ fewer than two left nothing is made: a single one lands with tools/land-prs.sh.
 
 **A part that is taken back stays out of main.** Between the opening and the merge lies a whole run of the
 tests, and in that time a part can be closed, made a draft, pointed at another branch, pushed to or
-turned down. So auto-merge is never on without `land` looking: when a part is no longer fit it turns
-auto-merge off, stops and says which part and why. Two gaps are left. GitHub can merge in the up to 20
-seconds between two looks, which `finish` names afterwards; and a `land` that is killed outright leaves
-auto-merge on with nobody looking (one that is only ended turns it off first). After that run `land`
-again: it takes the watch over, or turns auto-merge off when it refuses.
+turned down. So a rollup never has auto-merge. `land` looks at it and every part each 20 seconds while
+the tests run, once more when `test` is green, and merges at once, squashed and tied to the approved head;
+else it stops and says which part and why. It leaves nothing on at GitHub, so it can be ended and run
+again. A rollup that has auto-merge on is refused.
 
 **Nothing is checked out.** The merges are made as objects (`git merge-tree`) and pushed by their hash,
 so no worktree and no local branch is touched or made.
@@ -57,14 +56,12 @@ import argparse
 import json
 import os
 import re
-import signal
 import subprocess
 import sys
-from collections.abc import Callable, Generator, Iterator, Sequence
-from contextlib import closing, contextmanager
+import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import FrameType
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -89,9 +86,11 @@ CATEGORY = re.compile(r"^\[(game|tooling)\][ \t]+", re.IGNORECASE)
 # The lines of a description that a check of the pull request reads, kept when a description is cut.
 READ_LINE = re.compile(lib_ci.LIST_MARKER + r"(?:Filed from #\d|Dropped:|No queue item:)")
 SHOWN_FILES = 6
-# How often `land` looks at the parts while auto-merge is on, and how many looks in a row may fail to be read.
+# How often `land` looks while it waits, how many looks in a row may fail to be read, and how many in a row
+# may show no run that counts, since GitHub lists an asked run's checks late.
 LOOK_SECONDS = 20.0
 BLIND_LOOKS = 3
+NO_RUN_LOOKS = 9
 
 
 @dataclass(frozen=True)
@@ -150,31 +149,8 @@ class Shell:
             raise RollupError(f"`{shown}` failed: {done.err.strip() or done.out.strip()}")
         return done.out
 
-    def beside(self, args: Sequence[str], every: float) -> Generator[Done | None]:
-        """Runs a command and yields None every so many seconds while it runs, first at once, then how it
-        ended. The command is ended when the caller stops asking."""
-        with subprocess.Popen(
-            list(args),
-            cwd=self.root,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            start_new_session=True,
-        ) as process:
-            try:
-                yield None
-                while True:
-                    try:
-                        said, _nothing = process.communicate(timeout=every)
-                    except subprocess.TimeoutExpired:
-                        yield None
-                        continue
-                    yield Done(process.returncode, said)
-                    return
-            finally:
-                if process.poll() is None:
-                    # The whole group: a shell that sleeps ends only with its sleep.
-                    os.killpg(process.pid, signal.SIGTERM)
+    def pause(self, seconds: float) -> None:
+        time.sleep(seconds)
 
     def git(self, *args: str) -> str:
         return self.out(["git", *args]).strip()
@@ -301,6 +277,12 @@ class GitHub:
             }
         except (ValueError, KeyError, TypeError) as error:
             raise RollupError(f"GitHub's answer about the parts could not be read: {said[:200]}") from error
+
+    def tests(self, number: int) -> str:
+        """How the head's tests stand, in tools/lib_pr_tests.sh's word: none, replaced, running, green or red."""
+        seen = self.shell.out(["gh", "pr", "view", str(number), "-R", self.repo, "--json", "statusCheckRollup"])
+        script = '. "$1" && pr_tests_state "$2"'
+        return self.shell.out(["bash", "-c", script, "bash", str(TOOLS / "lib_pr_tests.sh"), seen]).strip()
 
     def reviews(self, number: int) -> list[Review]:
         """Every review of the pull request, oldest first."""
@@ -673,7 +655,7 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
     print(f"#{number} at {rollup.head}: {rollup.title}")
     print(f"- starts at {BASE} {way.main}")
     if rollup.auto_merge and not rollup.merged:
-        print("- AUTO-MERGE IS ON: unless a `land` is running nobody watches the parts; run `land` to watch or stop it")
+        wrong.append(auto_merging(number))
     if rollup.base != BASE:
         wrong.append(f"it goes into {rollup.base} and not into {BASE}")
     if rollup.author in APPROVERS:
@@ -730,112 +712,86 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
 # ---------------------------------------------------------------------------------------------- land ---
 
 
+def auto_merging(number: int) -> str:
+    return (
+        f"#{number} has auto-merge on, which merges it with nobody looking at its parts: turn it off"
+        f" (`gh pr merge {number} --disable-auto`, as the identity that opened it), then run `land`"
+    )
+
+
 def unfit(github: GitHub, rollup: Pull, heads: dict[int, str]) -> str:
-    """What has changed since the check so that the rollup must not merge; "" when nothing has."""
+    """Why the rollup must not merge, as it and its parts stand at GitHub now; "" when nothing speaks against it."""
     seen = github.look([rollup.number, *heads])
-    if seen[rollup.number].state == "MERGED":
-        return ""
-    if seen[rollup.number].head != rollup.head:
-        return f"#{rollup.number} has another head than the one that was checked"
-    for number, head in heads.items():
-        part = seen[number]
-        if part.state != "OPEN":
-            return f"#{number} was {part.state.lower()}"
-        if part.draft:
+    if seen[rollup.number].auto_merge:
+        return auto_merging(rollup.number)
+    for number, head in {rollup.number: rollup.head, **heads}.items():
+        pull = seen[number]
+        if pull.state != "OPEN":
+            return f"#{number} was {pull.state.lower()}"
+        if pull.draft:
             return f"#{number} is a draft"
-        if part.base != BASE:
-            return f"#{number} goes into {part.base} and not into {BASE}"
-        if part.head != head:
-            return f"#{number}'s head is now {part.head[:9]}, not the {head[:9]} that went in"
-        if not part.approved:
+        if pull.base != BASE:
+            return f"#{number} goes into {pull.base} and not into {BASE}"
+        if pull.head != head:
+            return f"#{number}'s head is now {pull.head[:9]}, not the {head[:9]} that was checked"
+        if not pull.approved:
             return f"#{number} is no longer approved"
     return ""
 
 
-def turned_off(shell: Shell, github: GitHub, role: str, number: int) -> bool:
-    """Turns the rollup's auto-merge off and says how it stands; False when GitHub had merged it by then."""
-    shell.run(shell.as_role(role, "gh", "pr", "merge", str(number), "-R", github.repo, "--disable-auto"))
-    try:
-        now = github.look([number])[number]
-    except RollupError:
-        now = None
-    if now is not None and now.state == "MERGED":
-        print(f"#{number} had MERGED by then")
-        return False
-    if now is not None and not now.auto_merge:
-        print(f"#{number}'s auto-merge is off: land it again, or make it anew (--instead-of {number})")
-    else:
-        print(f"#{number}'s auto-merge could NOT be confirmed off: turn it off by hand, or it merges unwatched")
-    return True
-
-
-@contextmanager
-def ended_in_order() -> Iterator[None]:
-    """Being told to end is an exception while this holds, so that what has to be done at the end is done."""
-
-    def end(_signal: int, _frame: FrameType | None) -> None:
-        raise KeyboardInterrupt
-
-    kinds = (signal.SIGTERM, signal.SIGHUP)
-    before = [signal.signal(kind, end) for kind in kinds]
-    try:
-        yield
-    finally:
-        for kind, handler in zip(kinds, before, strict=True):
-            signal.signal(kind, handler)
+def wait(shell: Shell, github: GitHub, rollup: Pull, heads: dict[int, str]) -> str:
+    """Waits until `test` is green and the look made right after still finds nothing against the rollup: ""
+    then, for the merge to follow at once, else why it must not merge."""
+    blind = absent = 0
+    while True:
+        try:
+            tests = github.tests(rollup.number)
+            # Read last: the merge follows this look.
+            reason = unfit(github, rollup, heads)
+        except RollupError as error:
+            blind += 1
+            if blind >= BLIND_LOOKS:
+                return f"GitHub could not be read: {error}"
+        else:
+            blind = 0
+            absent = absent + 1 if tests in ("none", "replaced") else 0
+            if reason or tests == "green":
+                return reason
+            if tests == "red":
+                return "its `test` check is red"
+            if absent >= NO_RUN_LOOKS:
+                return f"no run of its tests counts on its head ({tests}); `land`, run again, asks for one"
+        shell.pause(LOOK_SECONDS)
 
 
 def cmd_land(shell: Shell, github: GitHub, number: int, *, role: str | None) -> int:
     if role is None:
         raise RollupError("this writes to GitHub: pass --role, the one the rollup was made with")
     rollup = github.pull(number)
+    heads = {row.number: row.head for row in lib_rollup.read_rows(rollup.body)}
+    # Before anything else: any other number is left as it is.
+    if not heads:
+        raise RollupError(f"#{number}'s description has no table of parts, so it is no rollup")
     if rollup.state != "open":
         raise RollupError(f"#{number} is not open")
-    heads = {row.number: row.head for row in lib_rollup.read_rows(rollup.body)}
-    merged = False
-    # On already when a `land` before this one was killed: then a refusal turns it off too.
-    on = rollup.auto_merge
-    with ended_in_order():
-        try:
-            reason = approval(rollup.head, rollup.author, github.reviews(number))[1]
-            if reason:
-                raise RollupError(f"#{number} cannot land: {reason}")
-            if cmd_check(shell, github, number, None) != 0:
-                return 1
-            reason = unfit(github, rollup, heads)
-            on = on or not reason
-            if not reason and show(shell.run(shell.as_role(role, str(TOOLS / "land-prs.sh"), str(number)))):
-                reason = "it could not be landed"
-            if not reason:
-                merged, reason = watch(shell, github, rollup, heads)
-        except KeyboardInterrupt:
-            reason = "this was told to end"
-        finally:
-            if on and not merged:
-                merged = not turned_off(shell, github, role, number)
+    reason = approval(rollup.head, rollup.author, github.reviews(number))[1]
+    if reason:
+        raise RollupError(f"#{number} cannot land: {reason}")
+    if cmd_check(shell, github, number, None) != 0:
+        return 1
+    # It leaves a run under way and a green `test` as they are, and refuses a red one.
+    if show(shell.run(shell.as_role(role, str(TOOLS / "request-ci.sh"), str(number)))):
+        reason = "its tests could not be asked for"
+    else:
+        reason = wait(shell, github, rollup, heads)
     if reason:
         print(f"stopped: {reason}")
-    return 0 if merged and not reason else 1
-
-
-def watch(shell: Shell, github: GitHub, rollup: Pull, heads: dict[int, str]) -> tuple[bool, str]:
-    """Waits for the merge and looks at the parts meanwhile: whether it merged, and why it must not."""
-    blind = 0
-    waiting = shell.beside([str(TOOLS / "await-merge.sh"), str(rollup.number)], LOOK_SECONDS)
-    with closing(waiting):
-        for done in waiting:
-            if done is not None:
-                failed = show(done)
-                return not failed, "the wait ended without a merge" if failed else ""
-            try:
-                reason = unfit(github, rollup, heads)
-                blind = 0
-            except RollupError as error:
-                blind += 1
-                reason = f"the parts could not be looked at: {error}" if blind >= BLIND_LOOKS else ""
-            if reason:
-                return False, reason
-    return False, "the wait ended without a result"
+        return 1
+    merging = ["gh", "pr", "merge", str(number), "-R", github.repo, "--squash", "--match-head-commit", rollup.head]
+    shell.out(shell.as_role(role, *merging))
+    # Merged by now, so this waits for nothing: it names `finish` and main's run.
+    show(shell.run([str(TOOLS / "await-merge.sh"), str(number)]))
+    return 0
 
 
 # -------------------------------------------------------------------------------------------- finish ---

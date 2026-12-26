@@ -37,13 +37,12 @@ approved again, `check --text <file>` writes the one its parts give now, and `gh
 rollup made anew with `--instead-of`; the run that was asked for is lost.
 
 **A part can be taken back until the merge**: the player closes it, a reviewer asks for changes, somebody
-pushes to it. So auto-merge is on only while `land` runs. It checks the rollup once more, turns auto-merge
-on, and looks at the parts every 20 seconds until the merge; when one is no longer fit, or the wait ends
-without a merge, it turns auto-merge off and says why. **Two gaps are left**: GitHub can merge in the up to
-20 seconds between two looks, and a `land` that is killed outright leaves auto-merge on with nobody looking.
-**After a `land` that was killed** (a session that ended, a machine that went to sleep) run `land` again: it
-takes the watch over, or turns auto-merge off when it refuses. `check` says when auto-merge is on.
-`finish` names a part that was closed before the merge and is in `main` all the same.
+pushes to it. So **a rollup never has auto-merge**, and `tools/land-prs.sh` is never run on one: `land`
+merges it itself. It checks the rollup once more, asks for the tests if the head has none, and looks at the
+rollup and its parts every 20 seconds while they run. When `test` is green it looks once more and merges at
+once, squashed and tied to the approved head, which GitHub's own rules still gate. Otherwise it stops and
+says why. It leaves nothing on at GitHub, so after a `land` that was ended it is simply run again. `check`
+and `land` refuse a rollup that has auto-merge on and say how it is turned off.
 
 ## A red run
 

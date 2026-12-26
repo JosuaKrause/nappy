@@ -22,7 +22,8 @@ sections below hold the detail and the reasons.
   `tools/request-ci.sh`): not a push, not opening it. Merging is the orchestrating session's: squashed, by auto-merge, confirmed
   at no cost in tokens, by a timer or by `tools/await-merge.sh` in the background.
 - **Two or more that are ready at the same time land together, as one rollup** (`tools/rollup.py`;
-  `references/rollups.md`), with one run of the tests for all.
+  `references/rollups.md`), with one run of the tests for all; a rollup is merged by the tool's `land` and
+  never has auto-merge.
 - **A merged branch is retired at once** with the wrapped `tools/prune-merged.sh` line.
 - **A picture in a description is linked by commit hash and embedded as an image.**
 - **A release needs the player's own go-ahead in the current session.**
@@ -229,10 +230,14 @@ run is dealt with and what `main` keeps; read it before the first rollup. The fo
 2. A reviewer runs `uv run python tools/rollup.py check <rollup>` and approves it (**pr-review**, "A rollup is
    checked, not reviewed again").
 3. `uv run python tools/rollup.py land --role <the same> <rollup>`, in the background, once the approval is
-   in: it turns auto-merge on, waits, and turns it off again when a part is taken back meanwhile.
+   in: it waits for the tests, looks at the parts meanwhile and merges by itself, or says why not.
 4. `uv run python tools/rollup.py finish --role <the same> <rollup>` closes the parts and retires them.
 
-**How a merge goes**, once the review is ready:
+**A rollup never has auto-merge**, the one exception to the steps below: a part can be taken back until the
+merge, and auto-merge would not look. The wait is a script in the background that wakes the session once, so
+waiting to merge still costs no tokens (inbox #1068 in gentle-walrus, inbox #1072 in gentle-walrus).
+
+**How a merge of a single pull request goes**, once the review is ready:
 
 1. Check mergeability. A conflict is resolved on the PR's branch under **merging-main**, and the
    resolution is reviewed under **pr-review** before anything merges.
@@ -600,7 +605,8 @@ to the player's correction:
   pull requests are merged into each other, get one run and go into `main` (inbox #2893 in plush-hedgehog).
   The rest is the orchestrator's and the builder's: from two on, no wait past the run under way, a conflict
   left out, the tests asked for before the approval, the reviewer's check, and one commit that holds each
-  part's title and text.
+  part's title and text. That `land` merges it itself, and a rollup never has auto-merge, is the orchestrator's
+  too: auto-merge is a switch that stays on while nobody looks.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two
