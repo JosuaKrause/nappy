@@ -225,6 +225,12 @@ jobs:
       - name: Check the Python tools
         run: ./tools/pycheck.sh
 
+      # The trial's pages are committed as built, so that no deploy needs Rust: they have to be of the
+      # sources beside them (trials/rust-and-typescript/README.md, which says how the trial is removed).
+      - name: The trial's built pages belong to their sources
+        if: ${{ !cancelled() }}
+        run: python3 trials/rust-and-typescript/check_built.py
+
       # designing-classes's layers held mechanically: nothing under src/ names a higher layer, and the
       # world and simulation fetch nothing through a group, an autoload or a stateful static,
       # except the breaks tools/layer_map.py lists by name, a list that only shrinks. It reads the
