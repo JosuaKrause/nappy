@@ -295,10 +295,10 @@ func _break_the_houses_open(seals: Array[EventPlan], falls: FallPlaces) -> void:
 	var fallen: Array[WallFall] = []
 	for seal in seals:
 		if seal.row().look().picture() == EventDef.Look.COLLAPSED_FRONTAGE:
-			var fall := falls.whose_heap_is_at(seal.placed_at())
+			var fall := falls.whose_heap_is_at(seal.placed_at(), seal.row().body().loops_as())
 			if fall != null:
 				fallen.append(fall)
-	world.surroundings().fronts().show_the_fallen(fallen, FallenWall.Kind.FRONT)
+	world.surroundings().fronts().show_the_fallen(fallen)
 
 ## The escape city's plan: its walk (`FinalePlanner.route()`) and what stands on and off it
 ## (`plan_the_escape_city()`), on `rng`. **Nothing is held**: a hold keeps the catalogue's own roll

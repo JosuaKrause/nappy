@@ -1017,9 +1017,8 @@ func _scenery_bounds() -> Rect2:
 			_footprint.y + extension * TILE + TILE * 2),
 			_footprint + Vector2(TILE * 2, extension * TILE + TILE * 3))
 
-## The wall of this house that lies in the street today, or null; and the kind it is of, whether people lived behind it.
+## The wall of this house that lies in the street today, or null.
 var _fall: WallFall = null
-var _fall_kind := FallenWall.Kind.FRONT
 var _fallen_wall: FallenWall = null
 ## The pier, by the bay east of it, about which its front may fall one day, or -1: the two bays at it hold windows alone and the two
 ## beside those no door (`deal_for_a_fall()`).
@@ -1106,15 +1105,10 @@ func bricks() -> int:
 func floors() -> int:
 	return _floors()
 
-## Shows the house without the wall of `fall`, one of the kind `kind`: broken open where it stood. Its body stays as it is.
-func lose_a_wall(fall: WallFall, kind: FallenWall.Kind) -> void:
+## Shows the house without the wall of `fall`: broken open where it stood. Its body stays as it is.
+func lose_a_wall(fall: WallFall) -> void:
 	_fall = fall
-	_fall_kind = kind
 	_show_the_fall()
-
-## Whether a wall of the kind `kind` lies in the street before it today.
-func has_lost(kind: FallenWall.Kind) -> bool:
-	return _fall != null and _fall_kind == kind
 
 ## Shows the house whole again; nothing on one that is.
 func stand_whole() -> void:
@@ -1140,7 +1134,7 @@ func _lay_the_fallen_wall() -> void:
 		for bay: int in [_falls_at - 2, _falls_at + 1]:
 			if _is_beside_the_break(bay) and _draws_window_at(level, bay):
 				empty.append(_ground_point_in(bay, level) + Vector2(_west(), -CityKit.FLOOR))
-	_fallen_wall = FallenWall.new(_fall, _fall_kind, global_position, _footprint, empty, _atlas)
+	_fallen_wall = FallenWall.new(_fall, global_position, _footprint, empty, _atlas)
 	add_child(_fallen_wall)
 	if _fall.side() != WallFall.Wall.SOUTH:
 		move_child(_fallen_wall, 0)

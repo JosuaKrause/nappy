@@ -366,6 +366,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 	# today's fallen-tree seals take, handed to the map whole at the end so `City` knows which
 	# trees are missing.
 	var trees := map.fixtures().refused_tiles()
+	var broken: Dictionary[Rect2i, bool] = {}
 	# A copy: the streets no tree may fall on today are taken out of it below.
 	var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE).duplicate()
 	if not spec.seals_off_the_main_road():
@@ -426,10 +427,12 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		if not candidate:
 			continue
 		if falls != null and _is_a_fall(rows, candidate):
-			var fallen := _a_fall_on(rows, map, segment, candidate, day, falls, trees, route, region, house_doors)
+			var fallen := _a_fall_on(rows, map, segment, candidate, day, falls, trees, route, region, house_doors, broken)
 			if fallen != null:
 				if not _is_closed(map, key):
 					planned.append_array(fallen.bodies())
+					var heap := fallen.bodies()[0]
+					broken[falls.whose_heap_is_at(heap.placed_at(), heap.row().body().loops_as()).lot_of_the_house()] = true
 					if held != null:
 						for why in fallen.holds_its_street_for():
 							held.hold(key, why)
@@ -848,12 +851,16 @@ static func _is_a_fall(rows: EventCatalogue, candidate: Candidate) -> bool:
 		return rows.by_id(id) != null and rows.by_id(id).look().picture() == EventDef.Look.COLLAPSED_FRONTAGE)
 
 ## **The first wall of `falls` that can lie in `segment` today**, or null: with room for its heap, off the walk's ground, before no
-## house's door and across no alley's mouth. Which side of the street is asked first is drawn from the street and the day, so that every side
+## house's door and across no alley's mouth, and off no house of `broken`, the lots of those that lost a wall already: no house loses two
+## in one day. Which side of the street is asked first is drawn from the street and the day, so that every side
 ## comes up as often as its streets do, and takes no number of the day's own draw.
 static func _a_fall_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, candidate: Candidate, day: int,
-		falls: FallPlaces, trees: Dictionary, route: RouteSource, standing: Array[EventPlan], house_doors: FrontPlaces) -> SitedSeal:
+		falls: FallPlaces, trees: Dictionary, route: RouteSource, standing: Array[EventPlan], house_doors: FrontPlaces,
+		broken: Dictionary[Rect2i, bool]) -> SitedSeal:
 	var mouths := _mouths_onto(map, segment)
 	for fall in falls.on(segment.key(), absi(hash("fall:%d:%d:%s" % [map.city_seed(), day, segment.key()]))):
+		if broken.has(fall.lot_of_the_house()):
+			continue
 		var body := EventPlan.new(_row_of_a_fall(rows.by_id(candidate.def_ids[0]), fall), fall.middle())
 		if not route.walks_the_street(segment, _tile_along(map, segment, body)) \
 				and _may_stand_moved(map, segment, body, trees, route, standing, []) \

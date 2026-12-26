@@ -29,10 +29,11 @@ func on(key: Vector3i, pick: int) -> Array[WallFall]:
 			found.append(here[posmod(pick / 2 + at, here.size())])
 	return found
 
-## The wall whose heap has its middle at `at`, or null.
-func whose_heap_is_at(at: Vector2) -> WallFall:
+## The wall whose heap is `heap` (`WallFall.heap()`) and has its middle at `at`, or null: the houses on the two sides of a street may
+## both have a wall that would lie at the same middle.
+func whose_heap_is_at(at: Vector2, heap: StringName) -> WallFall:
 	for falls: Array in _by_street.values():
 		for fall: WallFall in falls:
-			if fall.middle().is_equal_approx(at):
+			if fall.heap() == heap and fall.middle().is_equal_approx(at):
 				return fall
 	return null

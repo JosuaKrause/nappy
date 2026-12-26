@@ -8,17 +8,10 @@ extends Node2D
 ##
 ## Each picture is two, cut from one: the bricks, laid in the color of the house's wall, and everything else over them.
 
-enum Kind {
-	FRONT,  ## A wall with windows, and rooms people lived in behind it.
-	WALL,   ## A lower one with no window in it, and bare rooms.
-}
-
 const _FOLDER := "illustrated/house-falls/"
-const _KINDS: Array[String] = ["front", "wall"]
-## Where on each gap's picture the roof's edge in the middle of the gap lies, by the kind of wall and the side of the house.
-const _FEET := {
-	Kind.FRONT: {WallFall.Wall.NORTH: Vector2(74.0, 8.0), WallFall.Wall.WEST: Vector2(4.0, 70.0), WallFall.Wall.EAST: Vector2(58.0, 70.0)},
-	Kind.WALL: {WallFall.Wall.NORTH: Vector2(67.0, 8.0), WallFall.Wall.WEST: Vector2(4.0, 62.0), WallFall.Wall.EAST: Vector2(58.0, 62.0)},
+## Where on each gap's picture the roof's edge in the middle of the gap lies, by the side of the house.
+const _FEET: Dictionary[WallFall.Wall, Vector2] = {
+	WallFall.Wall.NORTH: Vector2(74.0, 8.0), WallFall.Wall.WEST: Vector2(4.0, 70.0), WallFall.Wall.EAST: Vector2(58.0, 70.0),
 }
 ## The middle of an open front on its picture, and how far over the head of the wall the picture begins, where the roof is torn back.
 const _OPEN_MIDDLE := 100.0
@@ -35,31 +28,31 @@ var _color: Color
 ## The top left corners of the windows with nothing left in them, in the house's own space.
 var _empty: Array[Vector2] = []
 
-## What the house on `footprint`, standing on its own origin at `origin`, shows of `fall`, a wall of the kind `kind`. `empty` are the
-## corners of the windows beside an open front.
-func _init(fall: WallFall, kind: Kind, origin: Vector2, footprint: Vector2, empty: Array[Vector2], library: AtlasLibrary) -> void:
+## What the house on `footprint`, standing on its own origin at `origin`, shows of `fall`. `empty` are the corners of the windows beside an
+## open front.
+func _init(fall: WallFall, origin: Vector2, footprint: Vector2, empty: Array[Vector2], library: AtlasLibrary) -> void:
 	name = "FallenWall"
 	_atlas = library
 	_empty = empty
 	_color = Palette.building_wall(fall.bricks())
-	_picture = _FOLDER + picture_of(fall.side(), kind, fall.floors())
+	_picture = _FOLDER + _picture_of(fall.side(), fall.floors())
 	var middle := fall.middle() - origin
 	var high := fall.floors() * CityKit.FLOOR
 	match fall.side():
 		WallFall.Wall.SOUTH:
 			_at = Vector2(middle.x - _OPEN_MIDDLE, -high - _OVER_THE_WALL)
 		WallFall.Wall.NORTH:
-			_at = Vector2(middle.x, -footprint.y - _PAST_THE_LOT) - (_FEET[kind][fall.side()] as Vector2)
+			_at = Vector2(middle.x, -footprint.y - _PAST_THE_LOT) - _FEET[fall.side()]
 		_:
 			var edge := footprint.x * (0.5 if fall.side() == WallFall.Wall.EAST else -0.5)
-			_at = Vector2(edge, middle.y - high) - (_FEET[kind][fall.side()] as Vector2)
+			_at = Vector2(edge, middle.y - high) - _FEET[fall.side()]
 
 ## The name of the picture of the `wall` of a house of `floors` floors, less its folder and which of the two it is.
-static func picture_of(wall: WallFall.Wall, kind: Kind, floors: int) -> String:
+static func _picture_of(wall: WallFall.Wall, floors: int) -> String:
 	if wall == WallFall.Wall.SOUTH:
-		return "open_%s_%d" % [_KINDS[kind], floors]
+		return "open_front_%d" % floors
 	var torn := wall != WallFall.Wall.NORTH and floors >= _TORN_AT
-	return "gap_%s_%s%s" % [_KINDS[kind], WallFall.word_for(wall), "_torn" if torn else ""]
+	return "gap_front_%s%s" % [WallFall.word_for(wall), "_torn" if torn else ""]
 
 func _enter_tree() -> void:
 	_atlas.acquire(StreetLoop.FALLS_PAGE)

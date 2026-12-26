@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 		var streets := Vector2i.ZERO
 		var drawn := 0
 		var no_house := 0
+		var twice := 0
 		var shut_otherwise := 0
 		var slowest := 0.0
 		for i in int(OS.get_environment("CITIES")):
@@ -31,14 +32,17 @@ func run(t: TestRunner) -> void:
 				for side in sides:
 					could[side] += 1
 			var with_houses := _shut(map, the_day.seals())
+			var houses: Dictionary[Rect2i, bool] = {}
 			for seal in the_day.seals():
 				if seal.row().look().picture() == EventDef.Look.COLLAPSED_FRONTAGE:
 					drawn += 1
-					var fall := falls.whose_heap_is_at(seal.placed_at())
+					var fall := falls.whose_heap_is_at(seal.placed_at(), seal.row().body().loops_as())
 					if fall == null:
 						no_house += 1
 					else:
 						fell[fall.side()] += 1
+						twice += 1 if houses.has(fall.lot_of_the_house()) else 0
+						houses[fall.lot_of_the_house()] = true
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("%s seals:%d:%d" % ["fallen_fronts", i, day])
 			var without := _shut(map, SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), the_day.tree(), rng, the_day.boundary(), null,
@@ -51,8 +55,8 @@ func run(t: TestRunner) -> void:
 					shut_otherwise += 1
 			the_day.city.queue_free()
 			await t.get_tree().process_frame
-		print("FALLS day %d: streets across %d, up %d; streets with a wall that could fall n/s/w/e %s; fell %s; heaps %d, %d before no house; %d streets shut in one plan alone; slowest %.1f ms"
-				% [day, streets.x, streets.y, could, fell, drawn, no_house, shut_otherwise, slowest])
+		print("FALLS day %d: streets across %d, up %d; streets with a wall that could fall n/s/w/e %s; fell %s; heaps %d, %d before no house, %d a second wall of one house; %d streets shut in one plan alone; slowest %.1f ms"
+				% [day, streets.x, streets.y, could, fell, drawn, no_house, twice, shut_otherwise, slowest])
 	t.check(true, "ran")
 
 ## The streets a seal that takes the whole street stands in.

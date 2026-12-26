@@ -116,8 +116,7 @@ func house_doors() -> FrontPlaces:
 const _FROM_A_CROSSING := 80.0
 const _STEP_ALONG_A_WALL := 16.0
 
-## **Every wall that could fall into a street today** (`WallFall`), over every house that stands, by the street it would lie in: none
-## of a house whose wall already lies in a street that is closed for it.
+## **Every wall that could fall into a street today** (`WallFall`), over every house that stands, by the street it would lie in.
 func falls() -> FallPlaces:
 	var found := FallPlaces.new()
 	if _map == null:
@@ -125,8 +124,6 @@ func falls() -> FallPlaces:
 	var by_row: Dictionary[int, Array] = {}
 	var by_column: Dictionary[int, Array] = {}
 	for building in _buildings:
-		if building.has_lost(FallenWall.Kind.WALL):
-			continue
 		var lot := _map.tile_rect_to_world(building.lot_rect())
 		for line: float in [lot.position.y, lot.end.y]:
 			var on_the_row: Array = by_row.get_or_add(roundi(line), [])
@@ -173,16 +170,15 @@ func _add_the_falls_of(building: Building, side: WallFall.Wall, inner: Rect2, ke
 		if inner.has_point(place) and (side == WallFall.Wall.SOUTH or building.can_lose(side, place)):
 			found.add(key, WallFall.new(building.lot_rect(), side, place, building.floors(), building.bricks()))
 
-## **Shows the houses whose walls of the kind `kind` lie in the streets today, broken open**, and every house that lost one before
+## **Shows the houses whose walls lie in the streets today, broken open**, and every house that lost one before
 ## whole again: `fallen` are those walls (`falls()`). Asked at every dawn, with none on a day that has none.
-func show_the_fallen(fallen: Array[WallFall], kind: FallenWall.Kind) -> void:
+func show_the_fallen(fallen: Array[WallFall]) -> void:
 	for building in _buildings:
-		if building.has_lost(kind):
-			building.stand_whole()
+		building.stand_whole()
 	for fall in fallen:
 		for building in _buildings:
 			if building.lot_rect() == fall.lot_of_the_house():
-				building.lose_a_wall(fall, kind)
+				building.lose_a_wall(fall)
 
 ## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put
 ## down for looks stands on (`TakenGround`).
