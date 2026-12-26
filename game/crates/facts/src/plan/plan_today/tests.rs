@@ -73,3 +73,32 @@ fn streaming_looks_at_no_plan_that_is_spent_or_waits_for_a_place() {
     let today = PlanToday::of(&waits);
     assert_eq!(today.streaming_distance_from(&waits, HERE), f64::INFINITY);
 }
+
+#[test]
+fn a_mast_speaks_until_it_is_silenced_and_no_other_plan_is_a_mast() {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let mut mast = EventPlan::new(&rows.mast().expect("a mast"), HERE, &[]);
+    let today = PlanToday::of(&mast);
+    assert!(!today.is_a_live_mast(&mast), "it stands at no mast's place");
+    mast.stand_as_a_mast("mast_0");
+    let mut today = PlanToday::of(&mast);
+    assert!(today.is_a_live_mast(&mast));
+    today.silence();
+    assert!(!today.is_a_live_mast(&mast));
+}
+
+#[test]
+fn a_beat_is_asked_for_its_noise_every_half_tile() {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("busker").expect("a row");
+    let beat = [Vec2::ZERO, Vec2::new(39.0, 0.0)];
+    let plan = EventPlan::new(&row, Vec2::ZERO, &beat);
+    // A leg of 39 px is asked at its ends and at 13 and 26 px, so a px of ground at the edge of the noise
+    // beside the second point is loud, and one beside the middle of the leg's halves is not.
+    let reach = plan.row().loud_within();
+    let beside = |x: f64| Rect::new(x, reach, 0.0, 0.0);
+    assert!(plan.is_loud_on(beside(13.0)));
+    assert!(!plan.is_loud_on(beside(19.5)));
+}

@@ -9,3 +9,8 @@
   and the list of moves with what passes over it. `game/recordings/facts/ask_streets.sh --help` says how it is run;
   `facts`'s test `the_streets` reads it beside the tests, on the city of `the_city`, and `large-streets.sha256` has the
   checksums of the large set of 24 cities.
+- `ask_plan_rules.sh` (with `ask_plan_rules.gd` and `plan_rules.gd`) records what the day's plan asks of the city's
+  map (the calm areas, the day's targets, legal ground, masts, what blocks her) and plans of rows changed as seals
+  and walls change them. `game/recordings/facts/ask_plan_rules.sh --help` says how it is run; `facts`'s test
+  `old_game_plans` reads it, and `plan-rules.sha256` is the checksum of the large set's answers, 24 cities. The old
+  game's script errors in such a run are its own: it gives no narrow target where it has no region plan.
