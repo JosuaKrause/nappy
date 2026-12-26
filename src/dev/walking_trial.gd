@@ -116,9 +116,10 @@ func _places() -> PackedByteArray:
 
 ## The window the game runs in, and the start page round it.
 class Page extends RefCounted:
-	## The browser's clock, from the moment this page was asked for.
+	## The browser's clock, from the moment this page was asked for. A run off the web has no such page, and stays the game.
 	func now() -> float:
-		return JavaScriptBridge.eval("performance.now()")
+		var now: Variant = JavaScriptBridge.eval("performance.now()")
+		return now if now is float else 0.0
 
 	func tell(what: Dictionary) -> void:
 		JavaScriptBridge.eval("parent.postMessage({godot: %s}, location.origin)" % JSON.stringify(what))

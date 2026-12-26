@@ -55,11 +55,12 @@ export function write(run: Run) {
   if (at >= 0) kept[at] = run; else kept.push(run);
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* the table then shows less */ }
 }
-export function begin(): Run {
-  const nav = navigator as Navigator & { deviceMemory?: number }, last = runs().at(-1);
+/** Begins a run of these parts, which are in the order of `ORDER`. */
+export function begin(parts: Which[]): Run {
+  const nav = navigator as Navigator & { deviceMemory?: number }, last = runs().filter((r) => [...r.order].sort().join() === [...parts].sort().join()).at(-1);
   const run: Run = {
     // Whoever comes first pays for the graphics' own start, so the order turns round from one run to the next.
-    run: Date.now().toString(36), order: last?.order.length === ORDER.length ? [...last.order].reverse() : [...ORDER], started: new Date().toISOString(),
+    run: Date.now().toString(36), order: last ? [...last.order].reverse() : parts, started: new Date().toISOString(),
     page_version: PAGE_VERSION, browser: navigator.userAgent,
     screen: { width: screen.width, height: screen.height, pixel_ratio: devicePixelRatio, window_width: innerWidth, window_height: innerHeight },
     timer_resolution_ms: resolution(), processor_cores: navigator.hardwareConcurrency, memory_gb: nav.deviceMemory, screen_kept_awake: false,
@@ -104,8 +105,9 @@ export class Recorder {
     this.save();
   }
   save() {
-    this.record.files = loaded(this.page().performance);
-    this.record.loaded_cold = this.record.files.some((f) => f.from === "cache") ? false : this.record.files.some((f) => f.from === "not told") ? null : true;
+    // A frame in which the browser tells of a page that did not load lets nobody read it. What was read before stays.
+    try { this.record.files = loaded(this.page().performance); } catch { this.record.files ??= []; }
+    this.record.loaded_cold = this.record.files.some((f) => f.from === "cache") ? false : !this.record.files.length || this.record.files.some((f) => f.from === "not told") ? null : true;
     const run = runs().find((r) => r.run === this.run);
     if (run && !run.finished) { run.pages[this.which] = this.record; write(run); }
     this.say(false);

@@ -50,9 +50,16 @@ Then the data and both ports have to follow the game.
 - A figure of a part during which the page was hidden, or the phone slept, does not count and the table says so.
 - A file that does not load is asked for once more. Without the ground or the code the part ends and says why; without a sheet of
   pictures it goes on without the people of that sheet. The game's page asks for its own files as it always does.
+- **A game's page that does not come ends Godot's part with the reason, gives the screen back and leaves the other two figures**: at once
+  where the browser or the game's page says that something did not load, after 60 seconds where no page comes, after 300 without a sign while it loads
+  and after 100 once it steps.
+- **Godot's part fetches 29.5 MB anew with every run**, which the page says before the tap; a tick leaves it out. The order then turns among the runs with
+  the same parts.
 - The step is timed in measurements of about 12 ms (600 steps at the most), since a phone's clock may tell only whole milliseconds. Its
   "longest" is the longest measurement, not a single step. All three take it by the same numbers (`HOW_TO_MEASURE`), each count from its start,
-  after 60 steps that are not counted, with nothing drawn.
+  after 60 steps that are not counted, with nothing drawn. The limits are the same and so the steps are not: six seconds held 480 to 2100 of
+  Godot's here (80 to 388 slowed) and the ports always came to their 6000, and a measurement is 1 to 5 steps long in Godot and 10 to 520 in the ports, so Godot's middle is nearer to that
+  of a single step. In the editor's build no stretch of the slice's first 6060 steps stood out from what two runs differ by anyhow.
 - The canvas is the window in the screen's own px, as the game's is (1008 by 1824 on the player's phone), with the game's view of 640 by 360
   as large as fits it, turned a quarter on a phone held upright as the game turns its own. The record holds the size.
 - The time of the drawing is the processor's part alone, for the people in view. Godot's is not measured: the game draws its crowd

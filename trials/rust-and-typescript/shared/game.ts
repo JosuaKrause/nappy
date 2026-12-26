@@ -5,6 +5,9 @@ export interface Told {
   title_seen_ms?: number; engine_age_ms?: number; comes_to?: number; over?: boolean;
   people?: number; steps_ms?: number[]; steps_in_one?: number; steps_measured?: number; second?: number; places?: string; two_frames_after_ms?: number;
 }
+/** For how many seconds in front the start page waits for the game's page, for a sign of it while it loads (its two large files are one
+ * sign each, on a slow line minutes apart), and for the next count once it steps. */
+const PAGE_AWAITED_FOR = 60, QUIET_AT_THE_START = 300, QUIET_AT_THE_STEPS = 100;
 type GameWindow = Window & typeof globalThis & { nappyTrial?: { ground: Uint8Array; how: typeof HOW_TO_MEASURE } };
 
 export class GamePart {
@@ -19,12 +22,30 @@ export class GamePart {
    * what. Without it (a browser quicker than this) the record says what came from the cache. */
   async takeTheWindow() {
     const turn = new MessageChannel();
-    while (this.frame.isConnected && this.window().location.href === "about:blank")
-      await new Promise((next) => { turn.port1.onmessage = next; turn.port2.postMessage(0); });
-    if (!this.frame.isConnected) return;
+    while (this.isAwaited()) await new Promise((next) => { turn.port1.onmessage = next; turn.port2.postMessage(0); });
+    if (!this.frame.isConnected || this.trouble(0)) return;
     const game = this.window(), fetched = game.fetch.bind(game), log = game.console.log.bind(game.console);
     game.fetch = (what, how) => typeof what === "string" && /\.(wasm|pck)$/.test(what) ? fetched(`${what}?fresh=${this.run}-godot`, { ...how, cache: "no-store" }) : fetched(what, how);
     game.console.log = (...words: unknown[]) => { this.printed.push({ at: game.performance.now(), line: String(words[0]) }); log(...words); };
+  }
+  private isAwaited() {
+    try { return this.frame.isConnected && this.window().location.href === "about:blank"; } catch { return false; }
+  }
+  /** Why nothing more will come of the game's page, or nothing where it still may. `quiet` is for how many seconds it gave no sign. */
+  trouble(quiet: number): string | undefined {
+    const nowhere = "The game's page did not load";
+    try {
+      const page = this.window().document, notice = page.getElementById("status-notice");
+      if (this.isAwaited()) return quiet >= PAGE_AWAITED_FOR ? nowhere : undefined;
+      if (page.readyState === "complete" && !("Engine" in this.window())) return nowhere;
+      if (notice?.style.display === "block") return `The game did not start: ${notice.textContent}`;
+      const silence = this.recorder.record.whole_game_start_ms ? QUIET_AT_THE_STEPS : QUIET_AT_THE_START;
+      return quiet >= silence ? `Nothing was heard of the game for ${silence} seconds` : undefined;
+    } catch { return nowhere; } // the browser's own page about it, which lets nobody read it
+  }
+  /** Grows with every file that is there and every line the game prints. */
+  signs(): number {
+    try { return this.printed.length + this.window().performance.getEntriesByType("resource").length; } catch { return 0; }
   }
   async hear(told: Told) {
     const { recorder } = this, { record } = recorder;
