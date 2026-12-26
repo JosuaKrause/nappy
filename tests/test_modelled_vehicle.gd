@@ -17,6 +17,7 @@ const STEP := 1.0 / 60.0
 ## The pages of the rows drawn from a model as they drive.
 const PAGES: Dictionary[EventDef.Look, StringName] = {
 	EventDef.Look.POLICE_CAR: &"vehicle_police_car", EventDef.Look.FIRE_ENGINE: &"vehicle_fire_truck",
+	EventDef.Look.ARMY_TRUCK: &"vehicle_army_truck",
 }
 
 func run(t: TestRunner) -> void:

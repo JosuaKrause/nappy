@@ -106,6 +106,8 @@ func _test_a_slow_frame_draws_the_wheels_that_moved_on_under_a_level_bob(t: Test
 		var to := RollingWheels.STEP * (1.5 if stops else 5.5)
 		while event.path_travelled() < to:
 			_drive(event)
+		# Where a tick of a fast row ends is up to 3 px on.
+		event.travelled = to
 		if stops:
 			_stand(event)
 		var what := "'%s' in a slow frame that ends %s" \

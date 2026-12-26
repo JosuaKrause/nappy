@@ -1,0 +1,126 @@
+extends RefCounted
+## golden-pelican: day 13's three army trucks down the main road past her, over generated cities: whether they strike her,
+## and what they land on her, by what she does.
+##
+## The column is made as `ResistanceHappenings` makes it, in its lane just out of her view, with its badge up for a second
+## before (`BADGE`), at `PLACES` along the main road and from both ends, with no crowd and no lights. She is one of `Does`:
+## on the sidewalk at the curb beside its lane; in the lane and off it to that curb, half a second after the badge goes up,
+## or half a second after the first truck is made; in the lane and staying there; or on the sidewalk until the last has
+## passed her and then after it on the road for as long as it is near. Printed for each, over all cities: how many columns,
+## how many struck her, the points landed on her (least, middle, most) before any walk gives some back, and how many had
+## all three trucks past her within `FOR`.
+## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines)
+
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const SEEDS: Array[int] = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
+const PLACES: Array[float] = [0.3, 0.42, 0.55, 0.68]
+const STEP := 1.0 / 60.0
+const BADGE := 1.0
+const REACTS := 0.5
+const FOR := 24.0
+enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, FOLLOWS }
+
+func run(t: TestRunner) -> void:
+	var columns := {}
+	for seed_value in SEEDS:
+		var map := CityGenerator.generate(seed_value, Lattices.game())
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), 13)
+		map.repaint(state)
+		var rig := _city_with_her(t, 13, seed_value, map)
+		var city: City = rig[0]
+		var her: Stroller = rig[1]
+		for does: Does in Does.values():
+			for place in PLACES:
+				for going: float in [1.0, -1.0]:
+					var played := await _the_column(t, city, her, map, place, going, does)
+					if not columns.has(does):
+						columns[does] = []
+					(columns[does] as Array).append(played)
+		her.free()
+		city.free()
+	for does: Does in Does.values():
+		var played: Array = columns[does]
+		var landed: Array[float] = []
+		var struck := 0
+		var passed := 0
+		for one: Dictionary in played:
+			landed.append(float(one["landed"]))
+			struck += 1 if one["struck"] else 0
+			passed += 1 if one["passed"] else 0
+		landed.sort()
+		print("THE_COLUMN %s: %d columns, struck her in %d, all past her in %d, landed %.1f / %.1f / %.1f" % [Does.keys()[does],
+				played.size(), struck, passed, landed[0], landed[landed.size() / 2], landed[-1]])
+
+func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: float, going: float, does: Does) -> Dictionary:
+	var events := RunCity.events(city)
+	events.world.surroundings().stopping_at(null)
+	var street := map.lattice().up()
+	var spine := map.main_road_corridor()
+	var lane_x := CrowdLanes.lane_centre(street, spine, CrowdLanes.road_lane(street, going))
+	var curb_side := signf(lane_x - street.middle_px(spine))
+	var curb := street.middle_px(spine) + curb_side * street.road_px() * 0.5
+	var beside := curb + curb_side * 16.0
+	var in_the_lane := does in [Does.STEPS_OFF_AT_THE_BADGE, Does.STEPS_OFF_AT_THE_TRUCK, Does.STAYS_IN_THE_LANE]
+	her.global_position = Vector2(lane_x if in_the_lane else beside, map.world_size().y * place)
+	(her.get_node("CameraTickPlace") as CameraTickPlace).hold_at(Stroller.view_centre_of(her))
+	events.use_player(her)
+	var def := Shipped.rows().by_id("military_convoy")
+	var trucks: Array[EventInstance] = []
+	var landed := 0.0
+	var struck := false
+	var passed := false
+	var elapsed := 0.0
+	while elapsed < BADGE + FOR and not struck:
+		if trucks.is_empty() and elapsed >= BADGE:
+			var front := PendingWarning.in_its_lane(def, her.global_position, Vector2(lane_x, 0.0), Vector2(0.0, going), 24.0,
+					map.world_size().y - 24.0, events.visible_view())
+			for i in Tuning.COLUMN_TRUCKS:
+				trucks.append(events.spawn_warned(def, PackedVector2Array([front - Vector2(0.0, going * Tuning.COLUMN_SPACING * i),
+						Vector2(lane_x, map.world_size().y - 24.0 if going > 0.0 else 24.0)])))
+		var walks := Vector2.ZERO
+		var from := REACTS + (BADGE if does == Does.STEPS_OFF_AT_THE_TRUCK else 0.0)
+		if does in [Does.STEPS_OFF_AT_THE_BADGE, Does.STEPS_OFF_AT_THE_TRUCK] and elapsed >= from:
+			walks = Vector2(clampf(beside - her.global_position.x, -1.0, 1.0), 0.0)
+		elif does == Does.FOLLOWS and passed:
+			walks = Vector2(clampf(lane_x - her.global_position.x, -1.0, 1.0), going).normalized()
+		her.velocity = walks * Tuning.WALK_SPEED
+		her.global_position += her.velocity * STEP
+		events.step_what_is_ahead(STEP)
+		events.step_the_encounters(STEP)
+		elapsed += STEP
+		landed += events.excitement_sources().total_at(her.global_position) * STEP
+		var here := trucks.filter(func(truck: Variant) -> bool: return is_instance_valid(truck))
+		for truck: EventInstance in here:
+			struck = struck or truck.is_lethal_at(her.global_position)
+		passed = not trucks.is_empty() and here.all(func(truck: EventInstance) -> bool:
+				return (truck.global_position.y - her.global_position.y) * going > 40.0)
+	her.velocity = Vector2.ZERO
+	for instance: EventInstance in events.instances().duplicate():
+		events.retire(instance)
+	await PhysicsTicks.pass_ticks(t, 1)
+	return {"landed": landed, "struck": struck, "passed": passed}
+
+## A real city on `map` (the generated map of `seed_value`) in the tree, over a run of its own, its events told
+## it is `day`, and a stand-in for her at a sidewalk beside a building, returned as `[city, her]`.
+func _city_with_her(t: TestRunner, day: int, seed_value: int, map: CityMap) -> Array:
+	var run := RunCity.started_run(seed_value)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run, map)
+	var no_plans: Array[EventPlan] = []
+	RunCity.events(city).start_recipe(no_plans, DaySpec.for_day(day), day, Vector2.ZERO)
+	# A `Stroller` with the camera the game gives her (not the current one, as the rigs build it), so that the
+	# view the events ask "can she see it" of is the game's: `StrollerViewFocus`, her camera's place on the tick.
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	her.add_to_group("player")
+	RunCity.events(city).use_player(her)
+	RunCity.events(city).use_view_focus(StrollerViewFocus.new(her))
+	return [city, her]

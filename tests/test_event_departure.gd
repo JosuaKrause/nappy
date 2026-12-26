@@ -133,7 +133,10 @@ func _test_a_wall_it_still_makes_ground_along_leaves_it_its_way(t: TestRunner) -
 ## The convoy the director sends (152px/s, faster than her walk), on a two-tile route east, live past
 ## its telegraph.
 static func _convoy(where: WhereSheIs, way_on: WayOn) -> EventInstance:
-	var def := Shipped.rows().by_id("military_convoy").as_sent_ahead()
+	return _down_the_street(Shipped.rows().by_id("military_convoy").as_sent_ahead(), where, way_on)
+
+## `def` on that route.
+static func _down_the_street(def: EventDef, where: WhereSheIs, way_on: WayOn) -> EventInstance:
 	var instance := EventInstance.new()
 	var path := PackedVector2Array([Vector2.ZERO, Vector2(2.0 * TILE, 0.0)])
 	instance.setup(def, path[0], path, Vector2.RIGHT,
@@ -152,8 +155,9 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 	var left := -1.0
 	var clock := 0.0
 	var gone_near_her := false
-	var her := Vector2(2.0 * TILE, 0.0)
-	# She walks along behind it, keeping it within her sight.
+	# Beside its road, or it would stand for her.
+	var her := Vector2(2.0 * TILE, TILE)
+	# She walks along beside it, keeping it within her sight.
 	for _i in int((EventDeparture.LEAVING_GIVES_UP * 2.0 + 2.0) / STEP):
 		where.tell(her)
 		instance.step(STEP)
@@ -163,7 +167,7 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 		if instance.is_gone():
 			gone_near_her = instance.position.distance_to(her) <= Tuning.OUT_OF_SIGHT
 			break
-		her = her.move_toward(instance.position, Tuning.WALK_SPEED * 1.5 * STEP)
+		her = her.move_toward(instance.position + Vector2(0.0, TILE), Tuning.WALK_SPEED * 1.5 * STEP)
 	t.check(left >= 0.0, "it leaves at the end of its route")
 	t.check(not gone_near_her and not instance.is_gone(),
 			"and %.0fs after, with her in sight of it all the while, it is still there"
@@ -243,12 +247,12 @@ func _test_it_walks_the_legs_it_is_given(t: TestRunner) -> void:
 			"the next from the first leg's end, the way it then faces: %s" % [second])
 	instance.free()
 
-## Told none, with her beside it as it leaves: the backstop ends it, as it ends every departure not
+## A cyclist told none, with her beside him as he leaves: the backstop ends it, as it ends every departure not
 ## held to her sight, and it is gone within `EventDeparture.LEAVING_GIVES_UP` and a second of leaving
 ## though she could still see it.
 func _test_told_none_the_backstop_ends_it_beside_her(t: TestRunner) -> void:
 	var where := WhereSheIs.new()
-	var instance := _convoy(where, null)
+	var instance := _down_the_street(Shipped.rows().by_id("cyclist"), where, null)
 	var her := Vector2(2.0 * TILE, TILE)
 	var left := -1.0
 	var gone := -1.0

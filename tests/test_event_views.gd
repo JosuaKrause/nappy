@@ -1489,7 +1489,7 @@ func _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t: TestRunner
 ## ground (not striding, as a real one answers a tick it stood), the body is back down on its
 ## wheels.
 func _test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("military_convoy")
+	var def := Shipped.rows().by_id("abduction")
 	var instance := FakeEvent.new()
 	instance.travels = true
 	instance.approaching_at = def.approach_speed()
