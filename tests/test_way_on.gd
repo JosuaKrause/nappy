@@ -311,6 +311,10 @@ func _test_a_long_one_goes_round_nothing(t: TestRunner) -> void:
 	hole.call(map, Vector2(north, middle.y - 400.0))
 	t.check(_way_on(map).driven(_convoy, leg) == leg, "one in the other lane is no matter")
 	map = fresh.call()
+	hole.call(map, leg[1] + Vector2(0.0, 40.0))
+	t.check(_way_on(map).driven(_convoy, leg).is_empty() and _way_on(map).driven(_patrol, leg) == leg,
+			"one just past the end of the way is under the truck's nose there")
+	map = fresh.call()
 	hole.call(map, Vector2(south, middle.y + 400.0))
 	var on := _way_on(map).next_leg(_convoy, leg[0], Vector2.DOWN, Vector2.INF)
 	t.check(on.size() > 2 and absf(on[-1].x - south) > 60.0, "with one past the next box it turns there (%s)" % [on.slice(-2)])

@@ -585,7 +585,7 @@ func short_of_its_stop(seconds: float, left: float) -> float:
 	return minf(seconds, left / _course.speed())
 
 ## Whether its body lies over what reaches `reach` round `at`, or will on what is left of its route, or of the `way_out` it
-## leaves by. In a turn it is counted as wide as it is long, since it swings.
+## leaves by, its nose at the end of it. In a turn it is counted as wide as it is long, since it swings.
 func comes_over(at: Vector2, reach: float, way_out: PackedVector2Array) -> bool:
 	var ground := _row.vehicle_ground()
 	if ground == null:
@@ -603,7 +603,8 @@ func comes_over(at: Vector2, reach: float, way_out: PackedVector2Array) -> bool:
 		var is_straight := piece.x == 0.0 or piece.y == 0.0
 		var begins := way[i].move_toward(way[i - 1], -driven)
 		var by := ground.half_extents(piece.normalized())
-		if Geometry2D.get_closest_point_to_segment(at, begins, way[i]).distance_to(at) < reach + (by.y if is_straight else by.x):
+		var ends := way[i] + (piece.normalized() * by.x if i == way.size() - 1 else Vector2.ZERO)
+		if Geometry2D.get_closest_point_to_segment(at, begins, ends).distance_to(at) < reach + (by.y if is_straight else by.x):
 			return true
 	return false
 

@@ -3342,7 +3342,7 @@ func _finale_explosion() -> EventDef:
 ## middle of one lane of its street's two, and `impact_crater_1x1.svg` is 32px across, so
 ## `point(16)` covers the middle of that lane's tile and of no other
 ## (`GroundShape.tiles_under()`): the other lane stays a car's, and a truck sent down her street
-## drives round the hole in it (`WayOn.driven()`) where a crater across the whole road would
+## drives past the hole in it, though never round one in its own lane (`WayOn.driven()`), where a crater across the whole road would
 ## refuse every truck for the streets either side of it. She walks round it as round any body.
 ## The 2x2 crater stays where no truck drives: across the streets the escape seals
 ## (`SealPlanner`'s `finale_craters`, `impact_crater`).

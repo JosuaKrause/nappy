@@ -149,7 +149,11 @@ func driven(row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
 	if path.size() < 2:
 		return PackedVector2Array()
 	if LongTurn.is_for(row.turns_on()):
-		return path if _drives_clear(row, path) and _turns_clear(row, path) else PackedVector2Array()
+		# To where its nose is as its middle comes to the end.
+		var goes := _nearest_axis(path[-1] - path[-2])
+		var to_its_nose := path.duplicate()
+		to_its_nose.append(path[-1] + goes * row.turns_on().half_extents(goes).x)
+		return path if _drives_clear(row, to_its_nose) and _turns_clear(row, path) else PackedVector2Array()
 	var swerved := _round_the_holes(row, path)
 	return swerved if _drives_clear(row, swerved) else PackedVector2Array()
 

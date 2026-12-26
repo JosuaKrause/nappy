@@ -580,8 +580,8 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 				bottom - (_behind_the_front() if going < 0.0 else 0.0), _events.visible_view())
 		# None of the three is made on a truck that is there already.
 		var middle := front - Vector2(0.0, going * _behind_the_front() * 0.5)
-		return Vector2.INF if front == Vector2.INF or _map.road_share().has_one_near(middle,
-				_behind_the_front() * 0.5 + RoadShare.KEEPS_FROM_ANOTHER) else front
+		var half := def.vehicle_ground().half_extents(Vector2.DOWN) + Vector2(_behind_the_front() * 0.5, 0.0)
+		return Vector2.INF if front == Vector2.INF or _map.road_share().has_one_near(middle, Vector2.DOWN, half) else front
 	var arrive := func(place: Vector2, _at: Vector2) -> bool:
 		_bring_the_column(def, place, lane_x, going, top, bottom)
 		return true

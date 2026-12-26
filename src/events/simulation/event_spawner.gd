@@ -141,15 +141,16 @@ var _body_listener := Callable()
 func use_body_listener(listener: Callable) -> void:
 	_body_listener = listener
 
-## The tiles are those whose middle it covers, a tile further before and behind it as well: a car it would lie in by less than a
-## tile shares none with it otherwise.
+## The tiles are those whose middle it covers, half a car of the crowd further before and behind it as well: one it would lie in
+## by less than a tile shares none with it otherwise.
 func _tell_the_ground_it_drives_from(instance: EventInstance, path: PackedVector2Array) -> void:
 	if _body_listener.is_valid() and instance.row().drives_at_its_real_size() and path.size() > 1:
-		var faces := path[0].direction_to(path[1])
+		var faces := (path[1] - path[0]).normalized()
+		var further := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(faces).x
 		var shape := instance.vehicle_ground().shape_along(faces)
 		var tiles: Array[Vector2i] = []
-		for further: float in [0.0, 1.0, -1.0]:
-			for tile in shape.tiles_under(world.map().grid(), instance.position + faces * further * Tuning.TILE_SIZE, faces):
+		for on: float in [0.0, further, -further]:
+			for tile in shape.tiles_under(world.map().grid(), instance.position + faces * on, faces):
 				if not tile in tiles:
 					tiles.append(tile)
 		_body_listener.call(tiles)

@@ -172,16 +172,17 @@ func comes_the_other_way(at: Vector2, heading: Vector2, within: float, who: int)
 		var off := car.at() - at
 		if car.heading().dot(heading) < -_THE_SAME_WAY and off.dot(heading) < within \
 				and off.dot(heading) > -2.0 * car.reach_along(heading) and absf(off.dot(heading.orthogonal())) < 2.0 * _OVER_A_ROAD \
-				and (nearest == null or off.length() < nearest.at().distance_to(at)):
+				and (nearest == null or off.dot(heading) < (nearest.at() - at).dot(heading)):
 			nearest = car
 	return nearest
 
-## How near to one of them no other is made, middle to middle, in px: two lengths of the longest.
-const KEEPS_FROM_ANOTHER := 400.0
+## How much room, in px before and behind it, one of them is made with to the others.
+const KEEPS_FROM_ANOTHER := 200.0
 
-## Whether one of the event's long cars is within `within` px of `at`.
-func has_one_near(at: Vector2, within: float) -> bool:
-	return _long.values().any(func(it: LongCar) -> bool: return it.car().at().distance_to(at) < within)
+## Whether one of the event's long cars stands where another facing `heading` and reaching `half` is to be made at `at`, or within
+## `KEEPS_FROM_ANOTHER` before or behind it.
+func has_one_near(at: Vector2, heading: Vector2, half: Vector2) -> bool:
+	return deep_in_another(at, heading, half + Vector2(KEEPS_FROM_ANOTHER, 0.0), 0) > 0.0
 
 ## Whether no other of the event's long cars has taken the junction `box`, but one that drove into it along `heading` as `who`
 ## would, which it comes in behind.

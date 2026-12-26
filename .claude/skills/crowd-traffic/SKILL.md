@@ -154,7 +154,9 @@ the other lane leaves of it (`LaneBerth.beside()`). One whose picture is not at 
 for good for her within about a px of the edge.
 
 **A car longer than a road is wide (`LongTurn.is_for()`, the fire engine and the army truck) and the crowd's cars tell each other where they are**
-(`WorldMap.road_share()`, a `RoadShare`, written by both once a tick). Several long ones at once stand behind each other the same way. It stands behind the crowd's car before it and at a box's line
+(`WorldMap.road_share()`, a `RoadShare`, written by both once a tick). Several long ones at once stand behind each other the same way, and **of two that meet one waits, before they are in each other's way**: a box one has is no
+other's until its tail is out, first come first served, but his who comes in behind it by the same street (`RoadShare.is_free_for()`); one that has to go over the
+middle for her at the curb first lets the one coming the other way by (`EventCarDriving._lets_another_by_first()`). No step takes one into another, whatever it is about (`tests/test_long_cars_meet.gd`). It stands behind the crowd's car before it and at a box's line
 while one is in its way there, and takes the box it comes to for itself, on both arms, until its tail is out of it: its turn swings
 over every lane of the junction, and a car that waits at its ordinary line is clear of it (`tests/test_long_turn.gd`). **It takes no box
 with a car of the crowd before it in its lane**, or that one stands at the line for good and the engine behind it. **Until then the crowd makes way** (`RoadShare.clears()`): only the cars before it in its lane may drive

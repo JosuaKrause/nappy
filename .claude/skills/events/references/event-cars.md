@@ -32,7 +32,7 @@ branch by street, corner or distance belongs here**: a car asked about every cro
 her, and one asked about the first corner alone stands in the box of the second. One that is leaving (`EventDeparture`) asks nothing: it
 cannot end the day.
 
-## Seven traps
+## Eight traps
 
 - **A strike stated over the touch alone never fires**, because the body stops her first — the
   same switched-off kill as a lethal radius inside a body. The lead past the touch is what keeps it
@@ -68,7 +68,10 @@ cannot end the day.
   it was going instead, a car that has stood, so it waits while she is in its way. Any car leaving
   is gone only once she could not be watching, and a sent car leaves on through roads from box to
   box (`EventDeparture`, `WayOn.leg_to_leave_by()`); it turns round only where a body put down on its
-  road since its leg was built leaves it no leg, and falls to the way out every event has.
+  road since its leg was built leaves it no leg, and falls to the way out every event has; one longer than a road is wide stands there instead.
+- **A long car is sent only where the whole of it fits.** It is taken round no hole (`WayOn.driven()`): no street has the room for it to change its
+  lane and back. So whatever opens a hole in the road waits while a car has yet to drive over the place, and counts as there from its
+  badge on (`SetOffWatch`).
 - **A car that stops where it noticed her stops in junction boxes**, standing in the crossing
   traffic's way for a whole chase. One that notices her with any of its body on a junction drives on
   until it is clear of the box (`EventInvestigation._stands_in_a_junction()`). A test on a hand-made

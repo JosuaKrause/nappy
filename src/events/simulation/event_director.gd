@@ -109,9 +109,8 @@ static func _crossing_reach(lattice: StreetLattice) -> float:
 	return lattice.widest_street_px()
 
 ## **How many tiles further up its lane the convoy may set off than just out of sight**, where its
-## leg from there cannot be driven (`_past_her_through_the_next_box()`): an explosion's crater a lane
-## wide at the place, or within a tile of it, leaves the truck no room to pull out round it
-## (`WayOn.SWERVE`), and from a tile or two further up it has. It is still out of sight, and still
+## leg from there cannot be driven (`_past_her_through_the_next_box()`): right before a junction its turn there
+## may begin behind the place, and from a tile or two further up it does not. It is still out of sight, and still
 ## in her street ahead of her, driving at her.
 const SETS_OFF_BACK := 2
 
@@ -1731,8 +1730,10 @@ func _end_the_sweep() -> void:
 func clear_to_send(path: PackedVector2Array, def: EventDef) -> bool:
 	if not DoorClearanceRule.clear_of_the_doors(path[0], path, _doors, def.field_reach()):
 		return false
-	if def.is_warned_in_its_lane() and _map.road_share().has_one_near(path[0], RoadShare.KEEPS_FROM_ANOTHER):
-		return false
+	if def.is_warned_in_its_lane() and def.drives():
+		var faces := (path[1] - path[0]).normalized()
+		if _map.road_share().has_one_near(path[0], faces, def.vehicle_ground().half_extents(faces)):
+			return false
 	return not def.is_sent_ahead() or _clear_of_the_plans(path, def)
 
 ## **Whether a row sent ahead of her may take a further leg on `path`** (`WayOn.next_leg()`): it stays
@@ -1972,7 +1973,7 @@ func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 ##
 ## **Nothing is sent on a leg it could not go on from.** The leg is sent only where the day's
 ## `WayOn` says a car may drive it (`WayOn.driven()`: round a crater in its lane by the street's other
-## lane, then carriageway every half tile, no precinct's paving and no street a calm zone absorbed,
+## lane, for one short enough, then carriageway every half tile, no precinct's paving and no street a calm zone absorbed,
 ## and nothing on it that stops the row) and
 ## gives it a next leg from its end (`WayOn.next_leg()`). Once it exists its route is worked out as it
 ## goes and it leaves by legs of the same (`EventInstance.go_on_by()`), so it keeps to carriageway for
@@ -2053,9 +2054,8 @@ func _round_the_corner_toward(def: EventDef, place: Vector2, going: Vector2, sit
 ## turns there (a walk that came round that corner has nothing straight on but the street it left).
 ## Where `level` lies in or past the box her street meets behind her, `sited_at` being where she was
 ## when it was sited, it crosses that box instead (`_short_of_her_box()`). **Where that cannot be
-## driven from `place`, it sets off a tile further up its lane, or two** (`SETS_OFF_BACK`): an
-## explosion's crater at the place or within a tile of it leaves a truck no room to pull out round
-## it there. Empty where it could not drive that from any of them, or go on from where it leaves the
+## driven from `place`, it sets off a tile further up its lane, or two** (`SETS_OFF_BACK`): something
+## at the place, or a turn that begins before it, may leave it no way from there. Empty where it could not drive that from any of them, or go on from where it leaves the
 ## box.
 func _past_her_through_the_next_box(def: EventDef, place: Vector2, level: Vector2,
 		going: Vector2, her: Vector2, sited_at: Vector2) -> PackedVector2Array:
