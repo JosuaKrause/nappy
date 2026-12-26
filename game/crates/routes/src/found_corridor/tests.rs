@@ -114,3 +114,19 @@ fn a_street_straight_on_from_the_tree_at_both_ends_is_no_gap() {
     let found = round_strands(streets(9, HOME), [(3, 2, 4), (3, 5, 7)], &[]);
     assert!(found.gaps.is_empty());
 }
+
+/// A route that comes over ground on no street crosses a junction none of the tree's streets names, and may still cross it
+/// there.
+#[test]
+fn a_junction_the_tree_only_passes_is_one_she_might_cross() {
+    let map = streets(9, Cell::new(5, 5)).finish();
+    let today = painted(&map, 3, &[]);
+    let grid = ReachabilityGrid::build(on(&map, &today), Some(Mover::ground()));
+    let junction = Cell::new(3, 3);
+    let node = grid.node_at(map.lattice().box_rect(junction).position) as Node;
+    let mut tree = TreeSoFar::new(grid.node_count() as usize, &[]);
+    tree.adopt(&grid, &[node], 0, false);
+    let along = streets_run_along(&map, &grid, &tree);
+    assert!(along.is_empty());
+    assert_eq!(junctions_of(&map, &grid, &tree, &along), [junction]);
+}

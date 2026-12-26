@@ -4,7 +4,8 @@
 use super::*;
 use crate::drawn::{lay_a_park, on, painted, streets, wall_off};
 use crate::{LaidWalks, routes_for_day};
-use facts::{CityDraft, Today, TutorialGround};
+use base::BlockPurpose;
+use facts::{BlockLayout, BlockPlan, CityDraft, Today, TutorialGround};
 use ports::LessonRoutes;
 use rows::{
     day_spec::TutorialWalk,
@@ -601,5 +602,51 @@ fn a_second_area_is_reached_only_where_one_stands_past_the_walk() {
             assert!(reaches(TutorialWalk::First));
             assert_eq!(reaches(TutorialWalk::Second), second_reaches);
         }
+    }
+}
+
+/// An alley that opens onto a walk is listed with the mouth that does. One whose ground the day does not paint as an
+/// alley, as a block that changed its purpose can leave it, is none.
+#[test]
+fn the_alleys_opening_onto_a_walk_are_those_still_alleys() {
+    for is_still_one in [true, false] {
+        let mut draft = drawn(true, true);
+        let walk = &walks_of(draft.laid())[0];
+        let network = draft.laid().street_network();
+        let street = *network
+            .by_key(walk.lesson_street_keys()[0])
+            .expect("a street");
+        // Across the block above or left of the street, so that the alley's far mouth, at its lower or right end, is the one
+        // on this street.
+        let step = if street.is_horizontal() {
+            Cell::UP
+        } else {
+            Cell::LEFT
+        };
+        let block = street.a() + step;
+        let lot = draft.laid().lattice().block_rect(block);
+        let alley = if street.is_horizontal() {
+            CellRect::new(lot.position.x + 4, lot.position.y, 2, lot.size.y)
+        } else {
+            CellRect::new(lot.position.x, lot.position.y + 4, lot.size.x, 2)
+        };
+        draft.fill_rect(alley, TileType::Alley);
+        draft.add_alley(alley);
+        // A dawn paints a block over and then what its own layout holds.
+        if is_still_one {
+            let mut layout = BlockLayout::new();
+            layout.carve_passage(alley);
+            draft.plan_block(block, BlockPlan::of(BlockPurpose::Residential));
+            draft.carve_block(block, layout);
+        }
+        let map = draft.finish();
+        let today = painted(&map, 1, &[]);
+        let laid = LaidWalks::on(on(&map, &today));
+        let first = laid.route_for(TutorialWalk::First).expect("a walk");
+        let mouth = AlleyMouth {
+            alley,
+            at_start: false,
+        };
+        assert_eq!(first.found().alley_mouths.contains(&mouth), is_still_one);
     }
 }

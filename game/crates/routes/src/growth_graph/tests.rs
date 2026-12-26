@@ -71,3 +71,32 @@ fn a_parks_street_is_let_in_before_the_main_road_and_its_ground_never() {
 fn the_street_a_destination_stands_on_is_open_to_it_from_the_start() {
     assert_eq!(steps_onto(LetIn::Nothing, true), [true, false, false, true]);
 }
+
+/// A calm area she used up is shut for the day, and no search steps onto its ground, though it is nobody's park to keep
+/// off any more.
+#[test]
+fn no_step_leads_onto_ground_the_day_has_shut() {
+    let park = Cell::new(7, 7);
+    // Three parks, since a dawn shuts none that would leave her fewer than two.
+    let mut draft = streets(4, Cell::new(5, 5));
+    for of in [park, Cell::new(1, 1), Cell::new(8, 1)] {
+        lay_a_park(&mut draft, CellRect::at(of, Cell::new(1, 1)));
+    }
+    let map = draft.finish();
+    let ground = map.lattice().block_rect(park);
+    for (spent, is_open) in [(&[][..], true), (&[park][..], false)] {
+        let today = painted(&map, 3, spent);
+        let grid = Rc::new(ReachabilityGrid::build(
+            on(&map, &today),
+            Some(Mover::ground()),
+        ));
+        let count = grid.node_count() as usize;
+        let mut graph = GrowthGraph::new(on(&map, &today), grid, vec![false; count], false);
+        let ways = graph.ways();
+        let reached = graph
+            .nodes_in(ground)
+            .filter(|node| !ways.onto(*node).is_empty())
+            .count();
+        assert_eq!(reached > 0, is_open, "{spent:?}");
+    }
+}
