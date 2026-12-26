@@ -77,12 +77,17 @@ func short_of_road(def: EventDef) -> Dictionary:
 ## work on the frame she reads day 11's mark. Each tile's answer is kept, and the door points it
 ## measures against are worked out once (`MastSites.possible_door_points()`).
 ##
+## **A front a solid body stands before is no crew's**, a garbage heap that is no plan of the day's included: she could not
+## get to a sheet pasted behind it.
+##
 ## **And a fire on a front its engine can only come near** (`short_of_road()`), where a road ends in reach of it
 ## (`RoadsToAFront.stops_for()`: near enough that the engine's field, the cost of standing by the fire, still covers
 ## the fire's front). A front further than that from every road's end is refused, so the fire stands nearer to one.
 func takes(def: EventDef, tile: Vector2i) -> bool:
 	if not tiles_of(def).has(tile):
 		return short_of_road(def).has(tile) and _an_engine_comes_near(def, tile)
+	if def.stands_at_a_front() and _map.is_obstructed(tile):
+		return false
 	return not def.is_a_mast() or _a_mast_may_stand(tile)
 
 ## Whether the day keeps streets open for the engine `def` calls (`FireStreets`), so that `def` stands on one of them.

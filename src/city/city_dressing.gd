@@ -76,6 +76,11 @@ func people_the_parks(_spoiled: Array[Rect2i], _kept_clear: Array[Rect2] = []) -
 func put_out_the_garbage(_plans: Array[EventPlan]) -> void:
 	pass
 
+## The sidewalk tiles before the walls a large garbage heap comes to lean on in the run (`City.before_a_large_heap()`), none
+## in this base: what the poster walls leave bare.
+func before_a_large_heap() -> Array[Vector2i]:
+	return []
+
 ## The garbage that stands on the ground of `_plan`, put down after it, put elsewhere (`City.make_way_for()`).
 func make_way_for(_plan: EventPlan) -> void:
 	pass
