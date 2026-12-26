@@ -1082,7 +1082,10 @@ src/
 	                       then every TileSetAtlasSource packed into one texture through margins
 	ground_recipe.gd      the composition recipe `ground_layers.json`, read from disk by the first
 	                       ask and held by the object; one per process, held by the `Sitting`
-	eight_direction.gd    the eight-sector heading selector the stroller and the crowd both draw by
+	eight_direction.gd    the eight-sector heading selector the crowd and the parent carrying the baby
+	                       draw by
+	sixteen_direction.gd  the sixteen-sector one of the parent who pushes the stroller, and of the
+	                       stroller: a way between each two of the eight
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
