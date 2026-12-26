@@ -1,5 +1,7 @@
 //! Replaces `src/city/fixture.gd`.
 
+use crate::fixture_kinds;
+use base::floats::{maxf, minf};
 use base::{Cell, GroundShape, Rect, StreetId, StreetSide, Vec2};
 
 /// What a fixture is. `STREET_TREE` is a tree standing in a pit at the curb (`StreetTrees`); a park's own trees
@@ -60,23 +62,69 @@ impl Fixture {
         on_street: StreetId,
         refusing: Vec2,
     ) -> Self {
-        todo!()
+        Self {
+            kind: of_kind,
+            place: at,
+            tile: on_tile,
+            street: on_street,
+            is_on_a_street: true,
+            refused_extent: refusing,
+            faces: Cell::ZERO,
+            foot: Rect::default(),
+            hides: Rect::default(),
+            body: None,
+            side: None,
+        }
     }
 
     /// **A fixture in a junction's box, which belongs to no street**, turned toward `facing` (`faces()`) and
     /// refusing the day the one tile it stands on.
     pub fn in_a_crossing(of_kind: Kind, at: Vec2, on_tile: Cell, facing: Cell) -> Self {
-        todo!()
+        let nowhere = StreetId {
+            junction: Cell::ZERO,
+            runs_up: false,
+        };
+        let mut made = Self::new(of_kind, at, on_tile, nowhere, Vec2::ZERO);
+        made.is_on_a_street = false;
+        made.faces = facing;
+        let size = row_of(of_kind).foot(false);
+        made.foot = Rect::at(at - size * 0.5, size);
+        made
     }
 
     /// **A fixture on one side of a street**, its foot covering `foot`, turned toward `facing`. One with a body
     /// refuses the day every tile its foot touches, and any other the tile it stands on.
     pub fn on_a_side(of_kind: Kind, foot_ground: Rect, side: &StreetSide, facing: Cell) -> Self {
-        todo!()
+        let row = row_of(of_kind);
+        let at = foot_ground.center();
+        let refusing = if row.has_a_body() {
+            foot_ground.size * 0.5
+        } else {
+            Vec2::ZERO
+        };
+        let mut made = Self::new(of_kind, at, side.tile_at(at), side.street(), refusing);
+        made.foot = foot_ground;
+        made.side = Some(side.clone());
+        made.faces = facing;
+        if row.hides() > 0.0 {
+            made.hides = Rect::at(
+                foot_ground.position - Vec2::new(0.0, row.hides()),
+                Vec2::new(foot_ground.size.x(), row.hides()),
+            );
+        }
+        if row.has_a_body() {
+            let half = foot_ground.size * 0.5;
+            let round_by = minf(half.x(), half.y());
+            made.body = Some(GroundShape::segment(
+                maxf(half.x(), half.y()) - round_by,
+                round_by,
+            ));
+        }
+        made
     }
 
     pub fn kind(&self) -> Kind {
-        self.kind.clone()
+        self.kind
     }
 
     /// The world point it stands at, where its feet are drawn.
@@ -96,13 +144,17 @@ impl Fixture {
 
     /// Whether it stands on the street `key`; false for every street where it stands in a junction's box.
     pub fn is_on(&self, key: StreetId) -> bool {
-        todo!()
+        self.is_on_a_street && self.street == key
     }
 
     /// The key of the street it stands on (`StreetNetwork::Segment::key()`). Asked only of one that stands on a
     /// street (`is_on_a_street()`): a thing in a junction's box has no key to give.
     pub fn street(&self) -> StreetId {
-        todo!()
+        assert!(
+            self.is_on_a_street,
+            "a fixture in a junction's box stands on no street"
+        );
+        self.street
     }
 
     /// Which way it is turned, as a step on the grid: the side of its foot a lamp's arm reaches out to. Zero
@@ -121,28 +173,37 @@ impl Fixture {
     /// The ground its foot covers, in px: an empty rect for a street tree, whose whole ground is refused by
     /// tiles (`refused_extent()`).
     pub fn foot(&self) -> Rect {
-        self.foot.clone()
+        self.foot
     }
 
     /// **Its body, or `None` for a thing she walks through**: its foot as drawn, rounded at its two ends so
     /// that she slides off it, lying along `lies_along()` with its middle at `place()`.
     pub fn body(&self) -> Option<GroundShape> {
-        self.body.clone()
+        self.body
     }
 
     /// The way its foot is longer, along which its body lies.
     pub fn lies_along(&self) -> Vec2 {
-        todo!()
+        if self.foot.size.x >= self.foot.size.y {
+            Vec2::RIGHT
+        } else {
+            Vec2::DOWN
+        }
     }
 
     /// The ground its picture covers behind it, up the screen from its foot, where nothing that stands still is
     /// put: an empty rect for a thing low or thin enough to hide nobody.
     pub fn hides(&self) -> Rect {
-        self.hides.clone()
+        self.hides
     }
 
     /// The side of the street it stands on, `None` for a street tree and for a thing in a crossing.
     pub fn side(&self) -> Option<&StreetSide> {
         self.side.as_ref()
     }
+}
+
+/// The row of a kind that is placed by its foot.
+fn row_of(kind: Kind) -> fixture_kinds::Row {
+    fixture_kinds::of(kind).expect("a street tree is planted and never placed by a foot")
 }

@@ -156,26 +156,38 @@ const TINTED: &[(&str, CellRect)] = &[
 
 /// The names of the pictures, in the order of their sources.
 pub fn names() -> Vec<&'static str> {
-    todo!()
+    SIZES.iter().map(|&(name, _)| name).collect()
 }
 
 /// The source of picture `picture`.
 pub fn source_of(picture: &str) -> i64 {
-    todo!()
+    let at = SIZES.iter().position(|&(name, _)| name == picture);
+    FIRST_SOURCE + at.map_or(-1, |at| at as i64)
 }
 
 /// How big picture `picture` is, in px.
 pub fn size_of(picture: &str) -> Vec2 {
-    todo!()
+    let (_, size) = SIZES
+        .iter()
+        .find(|(name, _)| *name == picture)
+        .expect("a picture of the ground's family");
+    Vec2::new(f64::from(size.x), f64::from(size.y))
 }
 
 /// The part of curb `picture` that takes the route's yellow.
 pub fn tinted_part(picture: &str) -> CellRect {
-    todo!()
+    TINTED
+        .iter()
+        .find(|(name, _)| *name == picture)
+        .expect("a curb a route tints")
+        .1
 }
 
 /// The source of `picture` with the route's yellow on it: a source of its own for a curb, and the picture's
 /// plain one for everything a route does not tint.
 pub fn tinted_source_of(picture: &str) -> i64 {
-    todo!()
+    match TINTED.iter().position(|&(name, _)| name == picture) {
+        Some(at) => FIRST_SOURCE + SIZES.len() as i64 + at as i64,
+        None => source_of(picture),
+    }
 }
