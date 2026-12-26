@@ -594,3 +594,38 @@ fn the_horn_is_timed_by_the_road_she_is_by() {
         assert_eq!(said(&car, "horn"), [horn]);
     }
 }
+
+/// Somebody a car cannot stop for, and who is still short of its way, is told to stand: he ends his plan, and nobody
+/// else does.
+#[test]
+fn who_is_told_to_stand_before_a_car_ends_his_plan() {
+    let mut street = Street::new();
+    let at = street.in_a_lane(true);
+    let line = street.map.lattice().up().middle_px(4) - 60.0;
+    street.stands(true, Vec2::new(line - 60.0, at.y()), Vec2::RIGHT, 150.0);
+    let place = Vec2::new(line, at.y() - 21.0);
+    let logs = [0, 1].map(|number| {
+        let id = CrowdId::Walker(WalkerId(number));
+        let him = street.spy(id, place, Vec2::DOWN);
+        street.add(him)
+    });
+    street.keeper.grounds.road.sets_out(&ports::WalkOver {
+        who: WalkerId(0),
+        junction: Cell::new(4, 4),
+        road: 4,
+        road_runs_up: false,
+        line,
+        place,
+        going: Vec2::DOWN,
+        pace: 60.0,
+        goes: 60.0,
+        has_waited: 0.0,
+    });
+    street.keeper.resolve_the_queues(&mut around!(street));
+    street.keeper.index_the_queues();
+    for _ in 0..Keeper::PEOPLE_ASKED_EVERY {
+        street.keeper.tell_the_cars_of_the_people();
+    }
+    assert!(!said(&logs[0], "end_the_plan").is_empty());
+    assert_eq!(said(&logs[1], "end_the_plan"), [""; 0]);
+}
