@@ -224,3 +224,24 @@ fn it_leaves_by_fading_goes_dark_with_her_and_is_not_over_who_is_not_shown() {
     seen.is_shown = false;
     assert!(laid(&seen, &faded).is_empty());
 }
+
+#[test]
+fn between_two_steps_the_bubble_is_over_where_she_is_drawn() {
+    let pictures = table();
+    let mut her = her();
+    (her.place_before, her.place) = (Vec2::new(0.0, 100.0), Vec2::new(10.0, 120.0));
+    let thought = thought(20.0, 10.0, None);
+    let mut list = DrawList::default();
+    let over = ThoughtOverHer {
+        her: &her,
+        thought: &thought,
+    };
+    ThoughtLook::new(&pictures).draw(&over, 0.5, &pictures, &mut list);
+    let Shape::Picture { on, .. } = list.drawn()[0].what else {
+        panic!("the frame");
+    };
+    // The frame's lower edge has its middle 50 px over her, who is halfway, at (5, 110).
+    let foot = on.position + Vec2::new(on.size.x() / 2.0, on.size.y());
+    assert_eq!(foot, Vec2::new(5.0, 60.0));
+    assert!(list.drawn().iter().all(|drawn| drawn.feet == 110.0));
+}

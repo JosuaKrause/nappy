@@ -502,3 +502,62 @@ fn drawn_she_lays_her_shadows_under_her_figures_and_her_marks_over_them() {
     rig.look.draw(&seen, 1.0, &rig.pictures, &mut hidden);
     assert!(hidden.drawn().is_empty());
 }
+
+/// What the whole of `draw()` lays over her house or her head, a share `between` of the way from one step to the next.
+fn hung(rig: &Rig, her: &HerSeen, between: f64) -> Vec<(String, Vec2, Color)> {
+    let mut list = DrawList::default();
+    rig.look.draw(her, between, &rig.pictures, &mut list);
+    list.drawn()
+        .iter()
+        .filter(|drawn| drawn.layer == Layer::Warning)
+        .map(|drawn| {
+            let paint::Shape::Picture { picture, on, .. } = drawn.what else {
+                panic!("a picture");
+            };
+            let foot = on.position + Vec2::new(on.size.x() / 2.0, on.size.y());
+            (rig.pictures.name(picture).to_owned(), foot, drawn.tint)
+        })
+        .collect()
+}
+
+#[test]
+fn between_two_steps_the_mark_and_the_babys_cue_are_over_where_she_is_drawn() {
+    let rig = Rig::new();
+    let mut her = her();
+    (her.alert, her.cue) = (Alert::Soon, BabyCue::Asleep);
+    (her.place_before, her.place) = (Vec2::new(0.0, 100.0), Vec2::new(10.0, 120.0));
+    // Halfway she is at (5, 110): the cue 27 px ahead over the stroller, the mark 54 px over her.
+    let feet: Vec<(String, Vec2)> = hung(&rig, &her, 0.5)
+        .into_iter()
+        .map(|mark| (mark.0, mark.1))
+        .collect();
+    assert_eq!(
+        feet,
+        [
+            ("props/baby_zzz".to_owned(), Vec2::new(32.0, 74.0)),
+            ("props/alert".to_owned(), Vec2::new(5.0, 56.0)),
+        ]
+    );
+}
+
+#[test]
+fn between_two_steps_a_door_lights_her_as_of_the_step() {
+    let rig = Rig::new();
+    let mut her = her();
+    her.doorway = Some(Rect::new(90.0, 150.0, 20.0, 50.0));
+    // The step has her at the door's lower edge, in full daylight, and halfway she is drawn halfway up it.
+    (her.place_before, her.place) = (Vec2::new(100.0, 150.0), Vec2::new(100.0, 200.0));
+    let drawn = hung(&rig, &her, 0.5);
+    assert!(!drawn.is_empty());
+    assert!(drawn.iter().all(|one| one.2 == Color::WHITE), "{drawn:?}");
+}
+
+#[test]
+fn facing_straight_down_or_up_the_screen_the_cue_steps_to_one_and_the_same_side() {
+    // She is put down facing exactly (0, 1), with nothing across at all to tell a side by.
+    for (way, facing) in [(4, Vec2::DOWN), (12, Vec2::UP)] {
+        let mut her = her();
+        (her.way, her.facing, her.alert) = (way, facing, Alert::Soon);
+        assert_eq!(cue_aside(&her), BABY_CUE_ASIDE, "way {way}");
+    }
+}

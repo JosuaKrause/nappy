@@ -82,6 +82,27 @@ fn no_two_who_stopped_at_one_moment_move_in_step() {
 }
 
 #[test]
+fn a_stop_of_a_moment_is_only_a_stop() {
+    // A second of the crowd's steps less one.
+    let a_moment = (1.0 / STEP) as u32 - 1;
+    let mut shifted_soon_after = 0;
+    for number in 0..PEOPLE * 16 {
+        let mut motion = somebody(number);
+        for stop in 0..3 {
+            motion.begin();
+            for _ in 0..a_moment {
+                motion.run_on(STEP);
+                assert_eq!(motion.now().weight, StandsOn::Both, "{number}, stop {stop}");
+            }
+            motion.run_on(0.5);
+            shifted_soon_after += u32::from(motion.now().weight != StandsOn::Both);
+        }
+    }
+    // And a stand that goes on is soon more than a stop.
+    assert!(shifted_soon_after > 0);
+}
+
+#[test]
 fn the_weight_goes_over_both_legs_to_either_side() {
     for number in 0..PEOPLE {
         let mut motion = somebody(number);
