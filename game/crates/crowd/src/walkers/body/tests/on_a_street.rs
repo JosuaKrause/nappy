@@ -151,10 +151,11 @@ impl Street {
         heeds: bool,
     ) -> Body {
         let seed = (1..)
-            .find(|seed| {
+            .filter(|seed| {
                 let share = (base::hash::hash_whole(*seed) % 1000) as f64 / 1000.0;
                 (share < base::tuning::CROWD_WAITS_AT_RED) == heeds
             })
+            .nth(number as usize - 1)
             .expect("some seed");
         let who = WalkerId(number);
         let kind = Box::new(Walker::new(who, self.kit.curb_grounds(), seed));
