@@ -3,6 +3,13 @@
 //! `an-event` owns the core and implements [`EventCore`], and its abilities, which implement [`Ability`]; the root's kit reads a row and puts the abilities in, in the old order. An
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
 //!
+//! **Most of this file is the business of `an-event` alone, and its author changes it without asking the keeper**: the
+//! abilities are modules of that crate, so [`Ability`], [`EventCore`], [`EventState`], [`Begin`], [`Aside`],
+//! [`AbilityAsk`], [`AbilityKind`] and the two fakes are how its modules speak with each other, and may move into it when
+//! it is begun. No other part is lent any of them, and `tools/game_contracts.py` takes none as an answer to another part.
+//! **[`AroundAnEvent`] alone is shared**: the event manager puts it together and lends it, so a change of it is the
+//! keeper's.
+//!
 //! **What an event asks of its abilities in its step**, in this order (`EventInstance.step()` and `_tick()`):
 //!
 //! | When | It calls |
