@@ -57,7 +57,7 @@ impl Slide for BodySlide {
                 break;
             }
             let along = lay_along(went.remainder, hit.normal);
-            left = if along_from != 0.0 && hit.normal.dot(against) > f64::from(straight_in) {
+            left = if along_from != 0.0 && hit.normal.dot(against) >= f64::from(straight_in) {
                 Vec2::ZERO
             } else if turn == 0 {
                 along.normalized() * (left.length() - went.travel.length())
@@ -103,7 +103,7 @@ fn on_its_line(went: &Motion, by: Vec2) -> Vec2 {
             return went.travel;
         }
     }
-    let way = if long > body::EPSILON {
+    let way = if f64::from(long) > body::EPSILON {
         by / f64::from(long)
     } else {
         Vec2::ZERO

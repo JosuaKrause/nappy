@@ -11,8 +11,8 @@ use ports::SolidOf;
 /// How far off a wall she is kept, in px (`CharacterBody2D.safe_margin`).
 pub const MARGIN: f32 = 0.08;
 
-/// How deep in that margin she may stand before she is moved out of it.
-const RESTS_AT: f32 = MARGIN * 0.05;
+/// How deep in that margin she may stand before she is moved out of it: a twentieth, by a number of 64 bits.
+const RESTS_AT: f32 = (MARGIN as f64 * 0.05) as f32;
 
 /// How often she is moved out of what she stands in, how much of the depth each time, and how many contacts are looked
 /// at.
@@ -109,7 +109,7 @@ fn move_out(from: Vec2, circles: Circles, near: &Near<'_>) -> (Vec2, bool) {
         for contact in contacts.into_iter().flatten() {
             let into = (contact.inside - contact.edge).normalized();
             let depth = (into.dot(contact.inside + out) - into.dot(contact.edge)) as f32;
-            if depth > RESTS_AT + EPSILON {
+            if f64::from(depth) > f64::from(RESTS_AT) + EPSILON {
                 out -= into * f64::from(depth - RESTS_AT) * SHARE_OUT;
             }
         }
@@ -125,6 +125,8 @@ fn move_out(from: Vec2, circles: Circles, near: &Near<'_>) -> (Vec2, bool) {
 /// stands in something already goes nowhere.
 fn how_far(at: Vec2, circles: Circles, by: Vec2, near: &Near<'_>) -> (f32, f32, Option<usize>) {
     let mut answer = (1.0, 1.0, None);
+    // Of each shorter way the engine asks the direction of the whole one first.
+    let way = by.normalized();
     for (index, circle) in circles.into_iter().enumerate() {
         let Some((off, radius)) = circle else {
             continue;
@@ -132,13 +134,14 @@ fn how_far(at: Vec2, circles: Circles, by: Vec2, near: &Near<'_>) -> (f32, f32, 
         let place = at + off;
         let (mut safe, mut over) = (1.0, 1.0);
         for body in near.bodies() {
-            if !body.is_touched(place, radius, by) {
+            if !body.is_touched(place, radius, by, None) {
                 continue;
             }
-            if body.is_touched(place, radius, Vec2::ZERO) {
+            if body.is_touched(place, radius, Vec2::ZERO, None) {
                 return (0.0, 0.0, Some(index));
             }
-            let (low, high) = halve(|share| body.is_touched(place, radius, by * f64::from(share)));
+            let (low, high) =
+                halve(|share| body.is_touched(place, radius, by * f64::from(share), Some(way)));
             if low < safe {
                 (safe, over) = (low, high);
             }

@@ -3,12 +3,17 @@
 //! The solver looks for a line between the two (a separating axis): where one of a few directions shows a gap, they do not
 //! touch; where none does, the direction of the least overlap says which way out is and how deep they are in each other.
 //! From Godot's `godot_collision_solver_2d_sat.cpp` and `godot_shape_2d.h` (MIT, `LICENSE-godot.txt`).
+//!
+//! **Every sum here is written in the engine's order, and each step of it is rounded to 32 bits**, since a last digit
+//! decides whether a way counts as straight into a wall, and with it whether she stands or goes on. So a point of a body is
+//! turned first and moved then, a direction is made one long again before a round shape is asked how far it reaches, and
+//! the margin is added after the radius.
 
 use base::Vec2;
 use ports::{Solid, SolidOf, SolidShape};
 
-/// The engine's own smallest difference.
-pub const EPSILON: f32 = 0.00001;
+/// The engine's own smallest difference (`CMP_EPSILON`), a number of 64 bits there too.
+pub const EPSILON: f64 = 0.00001;
 
 /// From this cosine on a direction counts as straight out of a side, and the whole side touches rather than a corner.
 const A_WHOLE_SIDE: f64 = 0.99998;
@@ -20,17 +25,19 @@ pub struct Body<'a> {
     of: SolidOf,
     /// How far any of it is from `at`.
     reach: f32,
-    /// The way its long side runs, and the way across it.
-    along: Vec2,
-    across: Vec2,
+    /// Where the engine's own two ways of the shape point, its `x` and its `y`. The long side runs along `x`, but for a
+    /// pole, which stands along `y`.
+    x: Vec2,
+    y: Vec2,
     form: Form<'a>,
 }
 
 #[derive(Clone, Copy, Debug)]
 enum Form<'a> {
     Rectangle(Vec2),
-    /// Half the length between its two round ends, 0 for a disc, and the radius.
-    Round(f64, f64),
+    Disc(f64),
+    /// Half the length between its two round ends, and the radius.
+    Pole(f64, f64),
     Outline(&'a [Vec2]),
 }
 
@@ -46,8 +53,8 @@ impl<'a> Body<'a> {
     pub fn of(solid: &'a Solid) -> Self {
         let (form, reach) = match &solid.shape {
             SolidShape::Rectangle(half) => (Form::Rectangle(*half), half.length()),
-            SolidShape::Disc(radius) => (Form::Round(0.0, *radius), *radius),
-            SolidShape::Capsule(half, radius) => (Form::Round(*half, *radius), half + radius),
+            SolidShape::Disc(radius) => round(0.0, *radius),
+            SolidShape::Capsule(half, radius) => round(*half, *radius),
             SolidShape::Outline(corners) => (
                 Form::Outline(corners),
                 corners.iter().fold(0.0, |far, at| at.length().max(far)),
@@ -56,17 +63,20 @@ impl<'a> Body<'a> {
                 let half = shape.rect_half_extents();
                 (Form::Rectangle(half), half.length())
             }
-            SolidShape::Ground(shape) => {
-                let (half, radius) = (shape.spine_half_length(), shape.rounding_radius());
-                (Form::Round(half, radius), half + radius)
+            SolidShape::Ground(shape) => round(shape.spine_half_length(), shape.rounding_radius()),
+        };
+        let (x, y) = match form {
+            Form::Pole(..) => (solid.axis.orthogonal(), solid.axis),
+            Form::Rectangle(_) | Form::Disc(_) | Form::Outline(_) => {
+                (solid.axis, Vec2::new(-solid.axis.y(), solid.axis.x()))
             }
         };
         Self {
             at: solid.at,
             of: solid.of,
             reach: reach as f32,
-            along: solid.axis,
-            across: Vec2::new(-solid.axis.y(), solid.axis.x()),
+            x,
+            y,
             form,
         }
     }
@@ -80,15 +90,17 @@ impl<'a> Body<'a> {
         self.at.distance_to(place) <= far + f64::from(self.reach)
     }
 
-    /// Whether the circle of `radius` round `at` touches it, or would on some place of the way `by`.
-    pub fn is_touched(&self, at: Vec2, radius: f64, by: Vec2) -> bool {
-        self.solve(at, radius, by).is_some()
+    /// Whether the circle of `radius` round `at` touches it, or would on some place of the way `by`. `first` is a direction
+    /// asked before all others.
+    pub fn is_touched(&self, at: Vec2, radius: f64, by: Vec2, first: Option<Vec2>) -> bool {
+        self.solve(at, radius, 0.0, by, first).is_some()
     }
 
     /// How the circle of `radius` round `at`, `margin` px wider, stands in it, `None` where it does not.
     pub fn contact(&self, at: Vec2, radius: f64, margin: f32) -> Option<Contact> {
-        let out = self.solve(at, radius + f64::from(margin), Vec2::ZERO)?;
-        let inside = at - out * (radius + f64::from(margin));
+        let out = self.solve(at, radius, margin, Vec2::ZERO, None)?;
+        let into = -out;
+        let inside = into.normalized() * radius + at + into * f64::from(margin);
         let edge = match self.farthest(out) {
             Farthest::Corner(corner) => corner,
             Farthest::Side(from, to) => nearest_on_the_line(inside, from, to),
@@ -97,15 +109,26 @@ impl<'a> Body<'a> {
     }
 
     /// The way out of the body for the circle by the least overlap, `None` where a direction shows a gap.
-    fn solve(&self, at: Vec2, radius: f64, by: Vec2) -> Option<Vec2> {
+    fn solve(
+        &self,
+        at: Vec2,
+        radius: f64,
+        margin: f32,
+        by: Vec2,
+        first: Option<Vec2>,
+    ) -> Option<Vec2> {
         let mut test = Test {
             body: self,
             at,
             radius,
+            margin,
             by,
             least: 1e15,
             out: Vec2::ZERO,
         };
+        if let Some(way) = first {
+            test.axis(way)?;
+        }
         let goes = by != Vec2::ZERO;
         if goes {
             let way = by.normalized();
@@ -114,24 +137,23 @@ impl<'a> Body<'a> {
         }
         match self.form {
             Form::Rectangle(half) => {
-                test.axis(self.along)?;
-                test.axis(self.across)?;
+                test.axis(self.x.normalized())?;
+                test.axis(self.y.normalized())?;
                 test.axis(self.off_the_nearest_corner(half, at))?;
                 if goes {
                     test.axis(self.off_the_nearest_corner(half, at + by))?;
                 }
             }
-            Form::Round(half, _) if half > 0.0 => {
-                test.axis(self.across)?;
-                test.point(self.at - self.along * half)?;
-                test.point(self.at + self.along * half)?;
+            Form::Disc(_) => test.point(self.at)?,
+            Form::Pole(half, _) => {
+                test.axis(self.x.normalized())?;
+                test.point(self.at + self.y * half)?;
+                test.point(self.at - self.y * half)?;
             }
-            Form::Round(..) => test.point(self.at)?,
             Form::Outline(corners) => {
-                for (index, corner) in corners.iter().enumerate() {
-                    let here = self.placed(*corner);
+                for (here, next) in sides(corners) {
+                    let (here, next) = (self.placed(here), self.placed(next));
                     test.point(here)?;
-                    let next = self.placed(corners[(index + 1) % corners.len()]);
                     test.axis((next - here).normalized().orthogonal())?;
                 }
             }
@@ -139,16 +161,21 @@ impl<'a> Body<'a> {
         Some(test.out)
     }
 
-    /// `local`, along and across the body, as a place.
+    /// `local`, in the body's own two ways, as a place.
     fn placed(&self, local: Vec2) -> Vec2 {
-        self.at + self.along * local.x() + self.across * local.y()
+        self.at + (self.x * local.x() + self.y * local.y())
+    }
+
+    /// `way` in the body's own two ways, one long.
+    fn turned_in(&self, way: Vec2) -> Vec2 {
+        Vec2::new(self.x.dot(way), self.y.dot(way)).normalized()
     }
 
     fn off_the_nearest_corner(&self, half: Vec2, at: Vec2) -> Vec2 {
         let off = at - self.at;
         let corner = Vec2::new(
-            with_the_sign_of(half.x(), off.dot(self.along)),
-            with_the_sign_of(half.y(), off.dot(self.across)),
+            with_the_sign_of(half.x(), off.dot(self.x)),
+            with_the_sign_of(half.y(), off.dot(self.y)),
         );
         (self.placed(corner) - at).normalized()
     }
@@ -166,11 +193,14 @@ impl<'a> Body<'a> {
                     take(self.placed(Vec2::new(half.x() * x, half.y() * y)));
                 }
             }
-            Form::Round(half, radius) => {
-                let end = with_the_sign_of(half, axis.dot(self.along));
-                let far = axis.normalized() * radius + self.along * end;
-                take(self.at + far);
-                take(self.at - far);
+            Form::Disc(radius) => {
+                let (mark, far) = (axis.dot(self.at) as f32, (radius * axis.length()) as f32);
+                range = (mark - far, mark + far);
+            }
+            Form::Pole(half, radius) => {
+                let far = round_end(self.turned_in(axis), half, radius);
+                take(self.placed(far));
+                take(self.placed(-far));
             }
             Form::Outline(corners) => corners.iter().for_each(|at| take(self.placed(*at))),
         }
@@ -179,57 +209,68 @@ impl<'a> Body<'a> {
 
     /// What of it lies farthest along `way`.
     fn farthest(&self, way: Vec2) -> Farthest {
+        let way = self.turned_in(way);
+        let side = |from: Vec2, to: Vec2| Farthest::Side(self.placed(from), self.placed(to));
         match self.form {
             Form::Rectangle(half) => {
-                let (along, across) = (way.dot(self.along), way.dot(self.across));
                 let (x, y) = (
-                    with_the_sign_of(half.x(), along),
-                    with_the_sign_of(half.y(), across),
+                    with_the_sign_of(half.x(), way.x()),
+                    with_the_sign_of(half.y(), way.y()),
                 );
-                let side =
-                    |from: Vec2, to: Vec2| Farthest::Side(self.placed(from), self.placed(to));
-                if along.abs() > A_WHOLE_SIDE {
+                if way.x().abs() > A_WHOLE_SIDE {
                     side(Vec2::new(x, half.y()), Vec2::new(x, -half.y()))
-                } else if across.abs() > A_WHOLE_SIDE {
+                } else if way.y().abs() > A_WHOLE_SIDE {
                     side(Vec2::new(half.x(), y), Vec2::new(-half.x(), y))
                 } else {
                     Farthest::Corner(self.placed(Vec2::new(x, y)))
                 }
             }
-            Form::Round(half, radius) => {
-                let across = way.dot(self.across);
-                if half > 0.0 && across.abs() > A_WHOLE_SIDE {
-                    let side = self.at + self.across * with_the_sign_of(radius, across);
-                    Farthest::Side(side + self.along * half, side - self.along * half)
-                } else {
-                    let end = with_the_sign_of(half, way.dot(self.along));
-                    Farthest::Corner(self.at + way * radius + self.along * end)
-                }
+            Form::Disc(radius) => Farthest::Corner(self.placed(way * radius)),
+            Form::Pole(half, radius) if way.x().abs() > A_WHOLE_SIDE => {
+                let x = with_the_sign_of(radius, way.x());
+                side(Vec2::new(x, half), Vec2::new(x, -half))
             }
+            Form::Pole(half, radius) => Farthest::Corner(self.placed(round_end(way, half, radius))),
             Form::Outline(corners) => {
-                let (mut best, mut far) = (self.at, f64::NEG_INFINITY);
-                for corner in corners {
-                    let here = self.placed(*corner);
-                    let reaches = way.dot(here - self.at);
+                let (mut best, mut far) = (Vec2::ZERO, f64::NEG_INFINITY);
+                for (here, next) in sides(corners) {
+                    let reaches = way.dot(here);
                     if reaches > far {
                         (best, far) = (here, reaches);
                     }
-                }
-                // Whichever way round the corners are listed, a side straight across the way is the one that touches.
-                for (index, corner) in corners.iter().enumerate() {
-                    let (here, next) = (
-                        self.placed(*corner),
-                        self.placed(corners[(index + 1) % corners.len()]),
-                    );
-                    let straight = (next - here).normalized().orthogonal().dot(way).abs();
-                    if straight > A_WHOLE_SIDE && (here == best || next == best) {
-                        return Farthest::Side(here, next);
+                    if (next - here).orthogonal().normalized().dot(way) > A_WHOLE_SIDE {
+                        return side(here, next);
                     }
                 }
-                Farthest::Corner(best)
+                Farthest::Corner(self.placed(best))
             }
         }
     }
+}
+
+/// A disc, or a pole with its two ends, and how far it reaches. The old game's shape held its whole height and its radius,
+/// and the length between the ends is what the engine works out of the two.
+fn round(half: f64, radius: f64) -> (Form<'static>, f64) {
+    let reach = half + radius;
+    if half <= 0.0 {
+        return (Form::Disc(radius), reach);
+    }
+    let height = f64::from((reach * 2.0) as f32);
+    let between = (height * 0.5 - f64::from(radius as f32)) as f32;
+    (Form::Pole(f64::from(between), radius), reach)
+}
+
+/// Where a pole reaches farthest along `way`, both in its own two ways.
+fn round_end(way: Vec2, half: f64, radius: f64) -> Vec2 {
+    let far = way * radius;
+    let end = if far.y() > 0.0 { half } else { -half };
+    Vec2::new(far.x(), far.y() + end)
+}
+
+/// The sides of an outline, each from its corner to the next.
+fn sides(corners: &[Vec2]) -> impl Iterator<Item = (Vec2, Vec2)> {
+    let next = corners.iter().cycle().skip(1);
+    corners.iter().copied().zip(next.copied())
 }
 
 enum Farthest {
@@ -242,6 +283,7 @@ struct Test<'a> {
     body: &'a Body<'a>,
     at: Vec2,
     radius: f64,
+    margin: f32,
     by: Vec2,
     least: f32,
     out: Vec2,
@@ -257,7 +299,10 @@ impl Test<'_> {
         };
         let (from, to) = (axis.dot(self.at) as f32, axis.dot(self.at + self.by) as f32);
         let radius = (self.radius * axis.length()) as f32;
-        let (low, high) = (from.min(to) - radius, from.max(to) + radius);
+        let (low, high) = (
+            from.min(to) - radius - self.margin,
+            from.max(to) + radius + self.margin,
+        );
         let (body_low, body_high) = self.body.range(axis);
         let (half, middle) = ((high - low) * 0.5, (low + high) * 0.5);
         let (under, over) = (body_low - half - middle, body_high + half - middle);

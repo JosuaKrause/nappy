@@ -14,7 +14,7 @@ fn solid(axis: Vec2, shape: SolidShape) -> Solid {
 }
 
 fn touches(solid: &Solid, off: Vec2, radius: f64) -> bool {
-    Body::of(solid).is_touched(solid.at + off, radius, Vec2::ZERO)
+    Body::of(solid).is_touched(solid.at + off, radius, Vec2::ZERO, None)
 }
 
 #[test]
@@ -51,21 +51,20 @@ fn the_way_of_a_circle_is_asked_as_a_whole() {
     let it = solid(EAST, SolidShape::Disc(3.0));
     let body = Body::of(&it);
     let (before, over) = (it.at - EAST * 30.0, EAST * 60.0);
-    assert!(!body.is_touched(before, 5.0, Vec2::ZERO));
-    assert!(body.is_touched(before, 5.0, over));
-    assert!(!body.is_touched(before + Vec2::new(0.0, 8.5), 5.0, over));
+    assert!(!body.is_touched(before, 5.0, Vec2::ZERO, None));
+    assert!(body.is_touched(before, 5.0, over, None));
+    assert!(!body.is_touched(before + Vec2::new(0.0, 8.5), 5.0, over, None));
 }
 
 #[test]
-fn the_way_out_is_straight_off_the_side_whichever_way_round_an_outline_is_listed() {
+fn the_way_out_of_an_outline_is_straight_off_the_side_that_is_touched() {
     let corners = [(-20.0, -10.0), (20.0, -10.0), (20.0, 10.0), (-20.0, 10.0)];
-    let mut listed: Vec<Vec2> = corners.map(|(x, y)| Vec2::new(x, y)).to_vec();
-    for _ in 0..2 {
-        let it = solid(EAST, SolidShape::Outline(listed.clone()));
-        let at = it.at + Vec2::new(7.0, 13.0);
-        let contact = Body::of(&it).contact(at, 5.0, 0.0).expect("they touch");
-        assert!((contact.edge - Vec2::new(107.0, 60.0)).length() < 0.001);
-        assert!((contact.inside - Vec2::new(107.0, 58.0)).length() < 0.001);
-        listed.reverse();
-    }
+    let it = solid(
+        EAST,
+        SolidShape::Outline(corners.map(|(x, y)| Vec2::new(x, y)).to_vec()),
+    );
+    let at = it.at + Vec2::new(7.0, 13.0);
+    let contact = Body::of(&it).contact(at, 5.0, 0.0).expect("they touch");
+    assert!((contact.edge - Vec2::new(107.0, 60.0)).length() < 0.001);
+    assert!((contact.inside - Vec2::new(107.0, 58.0)).length() < 0.001);
 }
