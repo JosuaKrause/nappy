@@ -1,0 +1,50 @@
+# The new game in Rust
+
+The game written again without Godot, beside the one that ships. Nothing here is on the page players open, and
+the Godot game reads none of it: `.gdignore` keeps Godot out.
+
+## How it is laid out
+
+- **The contracts** are five crates, each naming only those before it: `base`, `rows`, `facts`, `ports`, `paint`
+  (`paint` does not name `ports`).
+- **Every other crate is a part.** It names contracts and no other part, in its code and in its tests, so that it is
+  written and tested alone. `the-game`, the root, puts the parts together, and what plays the whole game
+  (`rigs`, `scene-recipes`, `runner-and-comparer`) names it.
+- What a crate holds is the first line of its `src/lib.rs`. All of them list all five contracts, so that nobody has
+  to edit a manifest to use one.
+- A crate from outside stands in `Cargo.toml` in one version, and one crate alone may name it: `libm` and `indexmap`
+  are `base`'s, `wasm-bindgen`, `js-sys` and `web-sys` the `shell`'s.
+
+## How it is checked
+
+```sh
+tools/game.sh check            # format, names, clippy, all tests
+tools/game.sh check walkers    # the same for one crate
+tools/game.sh test walkers     # its tests alone
+```
+
+It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the
+machine's own Rust or Cargo takes part. What it holds a crate to:
+
+| Not allowed | But in | Caught by |
+|---|---|---|
+| naming another part, a later contract, a crate from outside | see above | `tools/lib_game_crates.py` |
+| a key or table of a `Cargo.toml` the check does not know; a file that sets a tool, or a link | nowhere | `tools/lib_game_crates.py` |
+| `#[path]`, `include!`, and `include_str!` or `include_bytes!` of what is not the crate's own | nowhere | `tools/lib_game_crates.py` |
+| `HashMap`, `HashSet`, `RandomState`: they differ from run to run | nowhere | clippy, `clippy.toml` |
+| a float function whose last digit differs between machines (`sin`, `powi`, `to_radians`, ...) | `base` | clippy, `clippy.toml` |
+| a machine's clock | `shell` | clippy, `clippy.toml` |
+| unsafe code | nowhere | the compiler |
+| a `pub` field beside a closed one | nowhere | clippy |
+| a `pub` field on a struct that does not derive `Clone` | nowhere | `tools/lib_game_crates.py` |
+| an `allow` of one of clippy's rules above | nowhere | the compiler; in `shell` `tools/lib_game_crates.py` |
+
+A lint, a table of a manifest or a file that a crate needs and the check does not know is added to the lists at the top
+of `tools/lib_game_crates.py`, in the pull request that needs it.
+
+**Not held**, since the checks are there against a slip and not against somebody who wants to get past them: a `pub`
+that a macro is handed (`$v:vis`), a file read while a test runs, and which zero comes back from `max`, `min` and
+`clamp` for `0.0` and `-0.0`, which Rust does not promise and a comparison to the bit may meet.
+
+`tools/test_game.sh` puts in one break of each kind and has the check name it. GitHub runs both on every commit of
+`main` and on every pull request whose tests are asked for.

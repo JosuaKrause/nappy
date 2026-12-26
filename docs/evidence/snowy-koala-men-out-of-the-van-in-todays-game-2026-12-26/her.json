@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "name": "The unmarked van's man comes for her",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "van": {
+   "tile": [
+    65,
+    57
+   ]
+  },
+  "start": {
+   "tile": [
+    83,
+    58
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 11,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "van",
+    "row": "abduction",
+    "at": "van",
+    "heat": 4
+   }
+  ]
+ },
+ "playback": {
+  "walk": "1w20p",
+  "duration": 14.0,
+  "capture_at": 4,
+  "observations": []
+ }
+}

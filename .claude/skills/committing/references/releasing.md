@@ -9,9 +9,9 @@ serves the release `tools/root-release.txt` names, which a pull request moves, a
 `https://nappy.josuakrause.com/rc/` serves the build of `main`, rebuilt at every push to it, no tag
 needed (inbox #1811 in speckled-elk; below). `.github/workflows/ci.yml` runs lint, check, the full
 suite, sharded, and the browser check — the release Web export, built and played in Chrome exactly as
-the deploy builds and plays it — on every push to `main`, and on a pull request when its tests are asked for. A docs-only pull request
-gets the consistency checks alone (**verify**). A push to a pull request starts nothing and cancels
-nothing; asking again cancels its older run, and a run on `main` is never canceled. A push to `main` is never docs-only, so every commit the deploy builds has had every
+the deploy builds and plays it — on every push to `main`, and on a pull request when its tests are asked for. A pull request of
+documents and the game in Rust alone gets the consistency checks and that game's own check (**verify**). A push to a pull request starts nothing and cancels
+nothing; asking again cancels its older run, and a run on `main` is never canceled. A push to `main` never skips the Godot game's tests, so every commit the deploy builds has had every
 check. `.github/workflows/deploy.yml` fires on a push to `main` and on a release tag (`vX.Y.Z`). On
 `main`: verify, plan, the export and browser check of the root's release and of `main`, assembly,
 publish. On a tag: verify, then the GitHub Release, and nothing published to Pages. **The deploy
@@ -28,7 +28,8 @@ Markdown as the tag's GitHub Release (`gh release create --notes-file`, or `gh r
 release for that tag already exists, so a re-run of the deploy is idempotent). One bullet per
 commit's own subject line on `main`'s first-parent history, grouped into a Game and a Tooling and
 docs section by the `[game]` or `[tooling]` prefix of its title, dropped from the bullet (a title
-without one is sorted by the paths the commit changed). A patch tag (`vX.Y.Z`, `Z>0`) covers everything since the
+without one is sorted by the paths the commit changed). A rollup's commit gets one bullet for each pull
+request it brought in, read from the table in its message (`rollups.md`). A patch tag (`vX.Y.Z`, `Z>0`) covers everything since the
 previous tag; a minor tag (`vX.Y.0`) covers everything since the previous `.0` tag, folding in every
 patch between them, and a major tag is treated the same way. `tools/release.sh`'s dry run previews
 the same notes before anything is tagged.

@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "name": "The unmarked van's man comes for her and has her",
+ "seed": 4,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "van": {
+   "world": [
+    1200,
+    2800
+   ]
+  },
+  "start": {
+   "world": [
+    1776,
+    2864
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 11,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "van",
+    "row": "abduction",
+    "at": "van",
+    "heat": 4
+   }
+  ]
+ },
+ "playback": {
+  "walk": "1w4p10e",
+  "duration": 12.0,
+  "capture_at": 1,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    -100,
+    -20
+   ]
+  },
+  "observations": []
+ }
+}

@@ -229,7 +229,7 @@ Nothing in `tests/test_danger.gd` can see a moment, which is why the `cue` telem
 Every other cue says *a thing exists*. That one says **the fairness contract is now about you and
 the clock has started**, which is the difference between information and instruction.
 
-**Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise it, and not the man an unmarked van lets out (the escape van's included) while his hand is up**: the man who comes for her and the man who takes a passer-by look alike until the dangerous one charges, and he raises it from his first charging frame. His warning in that second is still two channels with the sound off, the raised hand (a picture) and the van stopping to let him out (a motion), after the van's badge, so the two-channel rule holds and only the mark is withheld. Raised for every telegraph it would mean "a
+**Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise it, and not the man an unmarked van lets out (the escape van's included) while his hand is up**: the man who comes for her and the man who takes a passer-by give the same raised hand, told apart once he is out by the one each looks at (inbox #2329 in pebbly-otter), and he raises it from his first charging frame. His warning in that second is still two channels with the sound off, the raised hand (a picture) and the van stopping to let him out (a motion), after the van's badge, so the two-channel rule holds and only the mark is withheld. Raised for every telegraph it would mean "a
 number is about to move faster" for most of the catalogue — which the meter already says, and the
 player's verdict on that (PLAYTEST-05 3) was that she can just keep doing what she was doing.
 
@@ -493,7 +493,8 @@ picture and layout runs, and the engine's own data before any drawing — is
   cannot be told apart); neither says how to make them look alike. The alternatives are the mark for
   both men, which says something false on every day below the hunting rung and rebuilds the
   PLAYTEST-05 3 complaint, and the mark for the dangerous man only, which is honest and is the tell a
-  second before the lunge. The setting is the vehicle's own (`HuntSpec.warning_by_his_raised_hand_alone()`),
+  second before the lunge. Once he is out, the way he looks tells the two men apart, which the player
+  asked for (inbox #2329 in pebbly-otter); the pick here is only that no mark says it too. The setting is the vehicle's own (`HuntSpec.warning_by_his_raised_hand_alone()`),
   the alternative being every man a vehicle lets out, the raid's included.
 
 - **A thought bubble's hint is also said as a short line of words on the HUD, every time the bubble

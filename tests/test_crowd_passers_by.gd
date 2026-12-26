@@ -1,6 +1,6 @@
 extends "res://tests/crowd_street_rig.gd"
 ## What the crowd answers the man a van lets out when he asks for a passer-by (`Crowd.walker_near()` to choose
-## one, `Crowd.walker_still_near()` for the one he already runs at) and what it does when he takes one
+## one, `Crowd.walker_still_near()` for the one he is already after) and what it does when he takes one
 ## (`Crowd.give_up_the_walker_at()`, `LaneMover.be_given_up()`): the crowd chooses and moves, and the event reads
 ## nothing of it but through these answers.
 ## A crowd on a real generated map with no day planned on it, as `test_crowd_bodies.gd` has, since the
@@ -66,7 +66,7 @@ static func _a_tile_of(map: CityMap, kind: GameEnums.TileType) -> Vector2i:
 				return Vector2i(x, y)
 	return Vector2i(-1, -1)
 
-## A walker is chosen on a sidewalk or a crossing and nowhere else; the one he already runs at, and the one the crowd
+## A walker is chosen on a sidewalk or a crossing and nowhere else; the one he is already after, and the one the crowd
 ## gives up, may also stand on the road a walker crosses between a crossing's tiles; nobody is anybody's passer-by
 ## on a park, a square, a courtyard or any other ground, whatever the walker's own lane.
 func _test_each_question_answers_the_ground_it_is_asked_on(t: TestRunner, crowd: Crowd, map: CityMap,
@@ -93,7 +93,7 @@ func _test_each_question_answers_the_ground_it_is_asked_on(t: TestRunner, crowd:
 		var given := crowd.give_up_the_walker_at(there, 10.0)
 		t.check((given != null) == may_be_kept.has(kind),
 				"and is given up only there too (%d)" % kind)
-	# The one he already runs at is asked for in her view or out of it, wherever it stands.
+	# The one he is already after is asked for in her view or out of it, wherever it stands.
 	crowd.clear()
 	var walker := _place(crowd, map, street, 3.0)
 	var there := walker.position

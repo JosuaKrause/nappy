@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sorts a pull request by the files it changes: queue-only, docs-only, or touching code.
+"""Sorts a pull request by the files it changes: queue-only, docs-only, touching code, or leaving the Godot game be.
 
-CI's first job runs this and every later job reads the three flags it sets, so which checks a pull
+CI's first job runs this and every later job reads the four flags it sets, so which checks a pull
 request gets is decided once, from its files, never from its title:
 
 - **queue-only**: every file is under `docs/todo/`, `docs/review/` or `docs/playtests/`. It gets
@@ -17,9 +17,13 @@ request gets is decided once, from its files, never from its title:
 - **touches-code**: some file is under `src/` or `tests/`. It is never docs-only, so a pull request
   that changes the game can never skip the game's tests, and it owes the queue its item
   (`tools/ci_code_pr_queue.py`).
+- **skips-old-game**: every file is a doc in the sense above or belongs to the new game in Rust
+  (`game/` and the scripts of `tools/game.sh`), which nothing of the Godot game reads. Its tests are skipped,
+  as on a docs-only pull request, which is always one of these. `game/.gdignore` is what keeps Godot
+  out of `game/`, so a change to it runs everything, as any `.gdignore` does.
 
-An empty diff is none of the three, so it runs everything. In CI the flags go to `GITHUB_OUTPUT` as
-`queue_only`, `docs_only` and `touches_code`, each `true` or `false`; anywhere else they print.
+An empty diff is none of the four, so it runs everything. In CI the flags go to `GITHUB_OUTPUT` as
+`queue_only`, `docs_only`, `touches_code` and `skips_old_game`, each `true` or `false`; anywhere else they print.
 """
 
 from __future__ import annotations
@@ -36,6 +40,14 @@ import lib_ci
 
 QUEUE_FOLDERS = ("docs/todo", "docs/review", "docs/playtests")
 CODE_FOLDERS = ("src", "tests")
+# The new game in Rust: its folder, and the one command that checks it.
+NEW_GAME_FOLDER = "game"
+NEW_GAME_TOOLS = (
+    "tools/game.sh",
+    "tools/lib_game_crates.py",
+    "tools/test_game.sh",
+    "tools/test_lib_game_crates.py",
+)
 # Files under docs/ that the game or a check of it reads, so a change to one runs everything.
 GAME_READS = ("docs/TELEMETRY.md", "docs/COSTS.md", "docs/.gdignore")
 # Godot's own marker for a folder it does not import, read wherever it stands.
@@ -53,6 +65,7 @@ class Flags:
     queue_only: bool
     docs_only: bool
     touches_code: bool
+    skips_old_game: bool
 
 
 def is_doc(path: str) -> bool:
@@ -61,11 +74,18 @@ def is_doc(path: str) -> bool:
     return path.lower().endswith(".md") or lib_ci.under(path, "docs")
 
 
+def is_new_game(path: str) -> bool:
+    if path.split("/")[-1] == GODOT_IGNORE:
+        return False
+    return path in NEW_GAME_TOOLS or lib_ci.under(path, NEW_GAME_FOLDER)
+
+
 def classify(paths: list[str]) -> Flags:
     touches_code = any(lib_ci.under(path, *CODE_FOLDERS) for path in paths)
     docs_only = bool(paths) and not touches_code and all(is_doc(path) for path in paths)
     queue_only = docs_only and all(lib_ci.under(path, *QUEUE_FOLDERS) for path in paths)
-    return Flags(queue_only=queue_only, docs_only=docs_only, touches_code=touches_code)
+    skips_old_game = bool(paths) and not touches_code and all(is_doc(path) or is_new_game(path) for path in paths)
+    return Flags(queue_only=queue_only, docs_only=docs_only, touches_code=touches_code, skips_old_game=skips_old_game)
 
 
 def kind(path: str) -> str:
@@ -75,6 +95,8 @@ def kind(path: str) -> str:
         return "queue"
     if path in GAME_READS or path.split("/")[-1] == GODOT_IGNORE:
         return "read by the game"
+    if is_new_game(path):
+        return "new game"
     if is_doc(path):
         return "docs"
     return "other"
@@ -87,10 +109,11 @@ def parse(argv: list[str]) -> argparse.Namespace:
             "Lists the files a branch changes since it left BASE and sorts it: queue-only (every file under"
             " docs/todo/, docs/review/ or docs/playtests/), docs-only (every file Markdown or under docs/,"
             " none under src/ or tests/, none of docs/TELEMETRY.md, docs/COSTS.md, and no"
-            " .gdignore)"
-            " and touches-code (a file under src/ or tests/). Writes queue_only, docs_only and touches_code"
-            " to GITHUB_OUTPUT when CI sets it, and prints them. A rename counts as a deletion and an addition, and"
-            " an empty diff is none of the three."
+            " .gdignore), touches-code (a file under src/ or tests/)"
+            " and skips-old-game (docs and the new game in Rust alone: game/, tools/game.sh and its scripts)."
+            " Writes queue_only, docs_only, touches_code and skips_old_game to GITHUB_OUTPUT"
+            " when CI sets it, and prints them. A rename counts as a deletion and an addition, and"
+            " an empty diff is none of the four."
         ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -112,6 +135,7 @@ def main(argv: list[str]) -> int:
         "queue_only": flags.queue_only,
         "docs_only": flags.docs_only,
         "touches_code": flags.touches_code,
+        "skips_old_game": flags.skips_old_game,
     }
     for path in paths:
         print(f"{kind(path):<26} {path}")
@@ -126,6 +150,8 @@ def main(argv: list[str]) -> int:
         if flags.queue_only
         else "docs-only: the game's tests are skipped"
         if flags.docs_only
+        else "the new game alone: the Godot game's tests are skipped"
+        if flags.skips_old_game
         else "every check runs"
     )
     lib_ci.write_summary(f"### What this pull request changes\n\n{len(paths)} file(s); {verdict}.\n")

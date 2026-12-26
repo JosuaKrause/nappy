@@ -91,7 +91,7 @@ func _observe_boot(main: Node, ready_member: StringName, filename: String) -> Di
 	}
 
 static func _every_probe_stands(main: Node) -> bool:
-	for probe: String in ["HaloWarm", "WaterWarm", "SeaWallWarm", "GreyWarm", "LampWarm0", "LampWarm1"]:
+	for probe: String in ["HaloWarm", "WaterWarm", "GreyWarm", "LampWarm0", "LampWarm1"]:
 		if main.get_node_or_null(probe) == null:
 			return false
 	return true

@@ -10,6 +10,7 @@ extends RefCounted
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")
+const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 const SEED := 4242
 
 ## How much of the game a case that waits for motions plays, in seconds, and how much faster than the clock on
@@ -40,6 +41,8 @@ var _none: Array[Rect2i] = []
 func run(t: TestRunner) -> void:
 	_run = RunCity.started_run(SEED)
 	_city = RunCity.new_city(CITY_SCENE)
+	var drawer := RecordingSceneryDrawer.new()
+	_city.draw_scenery_through(drawer)
 	t.add_child(_city)
 	var builder := RunCity.new_builder()
 	builder.leave_out(true, true, false)
@@ -56,6 +59,8 @@ func run(t: TestRunner) -> void:
 	_test_someone_who_stepped_away_is_no_longer_in_the_park(t)
 	_test_the_park_people_are_neither_crowd_nor_noise(t)
 	await _test_the_park_people_move_only_where_the_handed_view_shows_them(t)
+	await _test_the_city_takes_the_seat_somebody_has(t, drawer)
+	await _test_the_city_hands_who_pushes_who_swings(t, drawer)
 	_city.free()
 
 ## Day `day` dressed (`City.start_day()`), and its parks peopled clear of `spoiled` unless
@@ -346,6 +351,7 @@ func _test_the_park_people_move_only_where_the_handed_view_shows_them(t: TestRun
 	var ground := _city.map().tile_rect_to_world(_city.map().layout_of(parks[0]).open_ground())
 	# The scenery is kept prepared round the camera, here as in play.
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.position = ground.get_center()
 	t.add_child(camera)
 	camera.make_current()
@@ -372,3 +378,152 @@ func _play(t: TestRunner) -> void:
 		await t.get_tree().process_frame
 		played += t.get_process_delta_time()
 	Engine.time_scale = clock
+
+## The map's swings in the parks `parks`, by park block.
+func _swings_of(parks: Array[Vector2i]) -> Dictionary[Vector2i, ParkFurniture.Standing]:
+	var found: Dictionary[Vector2i, ParkFurniture.Standing] = {}
+	for block in parks:
+		for standing in _city.map().park_furniture(block).others():
+			if standing.thing() == ParkThing.SWINGS:
+				found[block] = standing
+	return found
+
+## Keeps the scenery round `block`'s park prepared, as round her, and lets it be drawn.
+func _look_at_the_park(t: TestRunner, camera: Camera2D, block: Vector2i) -> void:
+	var ground := _city.map().tile_rect_to_world(_city.map().layout_of(block).open_ground())
+	camera.position = ground.get_center()
+	camera.reset_smoothing()
+	_city.prepare_scenery_in(ground)
+	for _frame in 3:
+		await t.get_tree().process_frame
+
+## What the city's swings standing as `standing` show: &"taken" without the western seat, &"whole" with it, &"" for neither.
+func _swings_show(standing: ParkFurniture.Standing, drawer: RecordingSceneryDrawer) -> StringName:
+	for node in _city.props():
+		var thing := node as ParkThing
+		if thing == null or thing.is_queued_for_deletion() or thing.position - thing.sorts_at() != standing.at():
+			continue
+		for shown in drawer.shown_on(thing):
+			if shown.texture == _city.atlas().region(ParkSwing.taken()):
+				return &"taken"
+			if shown.texture == _city.atlas().region(ParkThings.picture(ParkThing.SWINGS)):
+				return &"whole"
+	return &""
+
+## Who is at the swings of `block`'s park, by their pose.
+func _at_the_swings_of(block: Vector2i) -> Array[ParkPeople.Pose]:
+	var found: Array[ParkPeople.Pose] = []
+	for figure in _in(block):
+		if figure.look().kind() in [ParkPeople.Pose.CHILD_SWINGING, ParkPeople.Pose.CHILD_PUSHING]:
+			found.append(figure.look().kind())
+	found.sort()
+	return found
+
+## **The city draws the swings without the seat somebody has**, or the seat is drawn twice, once hanging empty: in every park
+## with swings one child swings, one pushes and the swings are drawn without that seat. The whole swings are back once the park's
+## people are taken down, and are what stands where the day's animals keep the ground at the swings, where neither child stands.
+func _test_the_city_takes_the_seat_somebody_has(t: TestRunner, drawer: RecordingSceneryDrawer) -> void:
+	var parks := _dress(1)
+	var swings := _swings_of(parks)
+	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	t.add_child(camera)
+	camera.make_current()
+	var pair: Array[ParkPeople.Pose] = [ParkPeople.Pose.CHILD_SWINGING, ParkPeople.Pose.CHILD_PUSHING]
+	var wrong: Array[String] = []
+	for block in swings:
+		await _look_at_the_park(t, camera, block)
+		if _at_the_swings_of(block) != pair or _swings_show(swings[block], drawer) != &"taken":
+			wrong.append("%s: %s, %s" % [block, _at_the_swings_of(block), _swings_show(swings[block], drawer)])
+	t.check(not swings.is_empty() and wrong.is_empty(),
+			"one swings and one pushes at all %d swings, drawn without that seat (not %s)" % [swings.size(), wrong])
+	var everywhere: Array[Rect2i] = []
+	for block in parks:
+		everywhere.append(_city.map().layout_of(block).open_ground())
+	_city.people_the_parks(everywhere)
+	wrong = []
+	for block in swings:
+		await _look_at_the_park(t, camera, block)
+		if _swings_show(swings[block], drawer) != &"whole":
+			wrong.append("%s: %s" % [block, _swings_show(swings[block], drawer)])
+	t.check(wrong.is_empty(), "with the people taken down the swings are whole again (not %s)" % [wrong])
+	var kept: Array[Rect2] = []
+	for block in swings:
+		kept.append(Rect2(Playground.seat_at(swings[block].at()) - Vector2(2.0, 2.0), Vector2(4.0, 4.0)))
+	_city.people_the_parks(_none, kept)
+	wrong = []
+	for block in swings:
+		await _look_at_the_park(t, camera, block)
+		if not _at_the_swings_of(block).is_empty() or _swings_show(swings[block], drawer) != &"whole":
+			wrong.append("%s: %s, %s" % [block, _at_the_swings_of(block), _swings_show(swings[block], drawer)])
+	t.check(wrong.is_empty(), "and whole where the animals keep the ground, with nobody at them (not %s)" % [wrong])
+	camera.free()
+
+## **The city hands who pushes who swings**, so that the two are one movement although the residency may prepare one of them
+## some while before the other: with the pusher's pictures prepared half a swing late, the hands are at the back whenever the
+## seat is there, and hang when it is the farthest ahead.
+func _test_the_city_hands_who_pushes_who_swings(t: TestRunner, drawer: RecordingSceneryDrawer) -> void:
+	var parks := _dress(1)
+	var swings := _swings_of(parks)
+	if swings.is_empty():
+		t.check(false, "the day has swings")
+		return
+	var block: Vector2i = swings.keys()[0]
+	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	t.add_child(camera)
+	camera.make_current()
+	await _look_at_the_park(t, camera, block)
+	var swinger: ParkFigure = null
+	var pusher: ParkFigure = null
+	for figure in _in(block):
+		if figure.look().kind() == ParkPeople.Pose.CHILD_SWINGING:
+			swinger = figure
+		elif figure.look().kind() == ParkPeople.Pose.CHILD_PUSHING:
+			pusher = figure
+	if swinger == null or pusher == null:
+		t.check(false, "%s stands the two at its swings" % block)
+		camera.free()
+		return
+	var seats := {}
+	for number in ParkSwing.PICTURES:
+		seats[_city.atlas().region(ParkSwing.coat(StringName("swings_%d" % number)))] = "swings_%d" % number
+	var hands := {}
+	for number in 7:
+		hands[_city.atlas().region(ParkSwing.coat(StringName("pushes_%d" % number)))] = "pushes_%d" % number
+	var clock := Engine.time_scale
+	pusher.residence().set_resident(false)
+	Engine.time_scale = 4.0
+	var played := 0.0
+	while played < ParkSwing.THERE_AND_BACK / 2.0:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+	pusher.residence().set_resident(true)
+	var read := drawer.draws.size()
+	Engine.time_scale = 2.0
+	var ahead := "swings_%d" % (ParkSwing.PICTURES / 2)
+	var at_the := {"swings_0": [], ahead: []}
+	var seat := ""
+	var pushing := ""
+	played = 0.0
+	while played < ParkSwing.THERE_AND_BACK * 2.0:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+		for index in range(read, drawer.draws.size()):
+			var entry := drawer.draws[index]
+			var texture: Object = (entry.texture as WeakRef).get_ref()
+			if texture == null or not is_instance_valid(entry.canvas):
+				continue
+			if entry.canvas == swinger:
+				seat = seats.get(texture, seat)
+			elif entry.canvas == pusher:
+				pushing = hands.get(texture, pushing)
+		read = drawer.draws.size()
+		if at_the.has(seat) and pushing != "" and not (at_the[seat] as Array).has(pushing):
+			(at_the[seat] as Array).append(pushing)
+	Engine.time_scale = clock
+	var at_the_back: Array = at_the["swings_0"]
+	t.check(not at_the_back.is_empty() and at_the_back.all(func(pose: String) -> bool:
+			return pose in ["pushes_3", "pushes_4"]) and at_the[ahead] == ["pushes_0"],
+			"the hands are at the back when the seat is there, and hang when it is ahead (%s)" % [at_the])
+	camera.free()

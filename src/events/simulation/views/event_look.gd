@@ -764,8 +764,11 @@ func _long_shadow_box(trail: float) -> Rect2:
 	return box
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
-## ring offset to trace the silhouette.
+## ring offset to trace the silhouette. Nothing once it is gone, so that a man who is in at his vehicle's door leaves no
+## rim standing for the frame before he is freed.
 func draw_body(canvas: CanvasItem) -> void:
+	if event.is_gone():
+		return
 	_draw_figure(canvas)
 
 ## What this family draws for its row, on `canvas`. Nothing here: a row with no picture of its own

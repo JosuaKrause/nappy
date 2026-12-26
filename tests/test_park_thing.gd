@@ -17,6 +17,7 @@ const OVAL: Array[StringName] = [&"fountain", &"statue", &"round_bed"]
 func run(t: TestRunner) -> void:
 	for named in SOLID + ParkThings.TREES:
 		await _test_it_stands_on_its_foot_and_is_solid_there(t, named)
+	await _test_the_swings_are_drawn_without_the_seat_somebody_has(t)
 	await _test_who_plays_in_the_sandbox_is_between_its_planks(t)
 	await _test_a_lamp_stops_nobody_and_shines_as_it_is_told(t)
 
@@ -62,6 +63,27 @@ func _test_it_stands_on_its_foot_and_is_solid_there(t: TestRunner, named: String
 	t.check(thing.find_children("*", "LampShine", true, false).is_empty(), "and has no light")
 	var water := thing.get_children().filter(func(child: Node) -> bool: return child is FountainWater)
 	t.check(water.size() == (1 if named == &"fountain" else 0), "a fountain has water and a %s %d" % [named, water.size()])
+	thing.free()
+	library.release(ParkThing.PARK_ATLAS)
+
+## While somebody swings, the swings are drawn without that seat and cast their shadow without it, where they stood and as solid
+## as before; and whole again once the seat is free.
+func _test_the_swings_are_drawn_without_the_seat_somebody_has(t: TestRunner) -> void:
+	var library := ShadowChildren.library()
+	library.acquire(ParkThing.PARK_ATLAS)
+	var drawer := RecordingSceneryDrawer.new()
+	var thing := _stood(t, ParkThing.SWINGS, library, drawer)
+	await UI.frames(t, 2)
+	var whole: Rect2 = drawer.shown_on(thing)[0].rect
+	for is_taken: bool in [true, false]:
+		thing.seat_somebody(is_taken)
+		await UI.frames(t, 2)
+		var shown := drawer.shown_on(thing)
+		var picture := ParkSwing.taken() if is_taken else ParkThings.picture(ParkThing.SWINGS)
+		t.check(shown.size() == 1 and shown[0].texture == library.region(picture) and shown[0].rect == whole,
+				"the swings show %s where they stand" % picture)
+		t.check(ShadowChildren.of(thing).size() == 1 and thing.find_children("*", "CollisionShape2D", true, false).size() == 1,
+				"with their shadow, and as solid")
 	thing.free()
 	library.release(ParkThing.PARK_ATLAS)
 

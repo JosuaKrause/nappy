@@ -2,7 +2,7 @@ class_name ParkPeople
 extends RefCounted
 ## **Where a park's people are, and who they are**: about half of the grown-ups sit on its benches and the others stand where
 ## there is a reason to, a parent at the playground, two talking beside a path, somebody alone at the open place, and children play
-## in the sandbox or by the swings, so a park has people in it as everywhere else in the city does (inbox #2077 in dappled-otter: "when starting the
+## in the sandbox and on the swings, so a park has people in it as everywhere else in the city does (inbox #2077 in dappled-otter: "when starting the
 ## park should have people around as anywhere else"). Placed from the *city* seed, as the park's benches and trees are, so a
 ## retried day stands the same people where they stood, and so does every morning on which the same things stand in the park.
 ## Where a day's animals keep some ground, somebody is placed elsewhere, or a bench there stays empty.
@@ -13,14 +13,15 @@ extends RefCounted
 ##
 ## **Checked before it is accepted, never thinned out afterwards**: somebody stands only where the room
 ## they keep (`ROOM_FOR`) is clear of every picture already standing in the park (`ParkFurniture.pictures()`) and of everybody
-## else's room, on the park's grass off its paths; a child is where the playground has a place for one (`Playground.children()`). A spot that fails is rolled again,
+## else's room, on the park's grass off its paths; a child is where the playground has a place for one (`Playground.children()`, `at_the_swings()`). A spot that fails is rolled again,
 ## a bounded number of times, and a park with too few reasons to stand holds fewer.
 ##
 ## Pure: handed the map and the block, it answers where each figure is, with no node and no scene, so a suite asks it of a
 ## generated map.
 
-## The ways one of the park's people is drawn: seated on a bench, standing, a child kneeling in the sand, a child on foot.
-enum Pose { SITTING, STANDING, CHILD, CHILD_ON_FOOT }
+## The ways one of the park's people is drawn: seated on a bench, standing, a child kneeling in the sand, a child on the
+## swing and the one who pushes it.
+enum Pose { SITTING, STANDING, CHILD, CHILD_SWINGING, CHILD_PUSHING }
 
 ## **Grown-ups per block's worth of a park's open ground**: three for every block's area of tiles
 ## (10 by 12), the unit the park's trees are counted in (`ParkTrees`). A four-block calm zone's
@@ -30,7 +31,7 @@ enum Pose { SITTING, STANDING, CHILD, CHILD_ON_FOOT }
 const ADULTS_PER_BLOCK := 3
 ## Of the grown-ups, the share seated on a bench; the rest stand.
 const SITTING_SHARE := 0.5
-## Children at a playground: this many, and one more on half of those with room for a third.
+## Children in a sandbox: this many, and one more on half of them. Two more are at every playground's swings.
 const CHILDREN := 2
 ## The most who stand alone, and the parents at the playground of a larger park; a park of one block has one.
 const ALONE := 2
@@ -53,7 +54,8 @@ const TRIES_BESIDE := 300
 const ROOM_FOR := {
 	Pose.STANDING: Vector2(18.0, 38.0),
 	Pose.CHILD: Playground.CHILDS_ROOM,
-	Pose.CHILD_ON_FOOT: Playground.CHILDS_ROOM,
+	Pose.CHILD_SWINGING: Playground.CHILDS_ROOM,
+	Pose.CHILD_PUSHING: Playground.CHILDS_ROOM,
 }
 
 ## One figure: where they are placed, their coat, who they are and the way they face, and the number their
@@ -63,12 +65,14 @@ class Placed extends RefCounted:
 	var _coat: Color
 	var _look: ParkPersonLook
 	var _roll: int
+	var _together: int
 
-	func _init(at: Vector2, coat: Color, look: ParkPersonLook, roll: int) -> void:
+	func _init(at: Vector2, coat: Color, look: ParkPersonLook, roll: int, together := 0) -> void:
 		_at = at
 		_coat = coat
 		_look = look
 		_roll = roll
+		_together = together
 
 	## Whether they sit, stand or play.
 	func pose() -> ParkPeople.Pose:
@@ -90,6 +94,10 @@ class Placed extends RefCounted:
 	## share one and each is the same every morning.
 	func roll() -> int:
 		return _roll
+
+	## What their clock takes the time of the swing from, one number for who swings and who pushes; 0 for everybody else.
+	func together() -> int:
+		return _together
 
 ## The room somebody of `pose` at `at` is given (`ROOM_FOR`), as world ground.
 static func _room_at(pose: Pose, at: Vector2) -> Rect2:
@@ -213,6 +221,12 @@ static func _may_stand(park: ParkLayout, at: Vector2, taken: Array[Rect2]) -> bo
 	return park.lawn().encloses(room.merge(feet)) and park.is_clear(feet) \
 			and not _crowds(room, taken)
 
+const _POSE_AT := {
+	Playground.Play.IN_THE_SAND: Pose.CHILD,
+	Playground.Play.SWINGS: Pose.CHILD_SWINGING,
+	Playground.Play.PUSHES: Pose.CHILD_PUSHING,
+}
+
 ## The children at `playground`, each at a place of its own but those where the day's animals are (`kept_clear`).
 static func _at_play(rng: RandomNumberGenerator, map: CityMap, block: Vector2i, playground: Playground,
 		kept_clear: Array[Rect2]) -> Array[Placed]:
@@ -224,12 +238,18 @@ static func _at_play(rng: RandomNumberGenerator, map: CityMap, block: Vector2i, 
 		if there.size() < children and not _crowds(spot.room(), kept_clear):
 			there.append(spot)
 			spots.append(spot.at())
+	var swings := playground.at_the_swings()
+	if not swings.any(func(spot: Playground.Spot) -> bool: return _crowds(spot.room(), kept_clear)):
+		for spot in swings:
+			there.append(spot)
+			spots.append(spot.at())
 	var dealt := _dealt(spots, ParkPersonLook.CHILDREN, _first_dealt(map, block))
 	for number in there.size():
 		var roll := _roll_of(map, spots[number])
 		found.append(Placed.new(spots[number], _coat(rng), ParkPersonLook.new(
-				Pose.CHILD_ON_FOOT if there[number].is_on_foot() else Pose.CHILD, dealt[number], there[number].way(),
-				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll))
+				_POSE_AT[there[number].play()], dealt[number], there[number].way(),
+				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll,
+				0 if there[number].play() == Playground.Play.IN_THE_SAND else _roll_of(map, swings[0].at())))
 	return found
 
 ## Which of `models` each of the people at `spots` is, in the order of `spots`, so that nobody is the double
