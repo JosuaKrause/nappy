@@ -2,64 +2,82 @@
 //! crosswalks that are hers, what a source will have netted her, the mark over her head, a warning's clock. Each stands
 //! here once, since two copies that differ in a last digit would let two parts disagree about one moment.
 
-use crate::{Alert, BabyNow, Brakes, ExcitementSources, HerNow, LiveEvents, SourceId};
+use crate::{
+    Alert, BabyNow, Brakes, EventNow, EventPhase, ExcitementSources, HerNow, LiveEvents, SourceId,
+    decay_taken_over,
+};
 use base::crowd_numbers::{CAR_ZEBRA_WAIT_RADIUS, junction_at};
 use base::floats::{clampf, fposmod, maxf, minf, signf};
-use base::{Cell, HerGround, Rect, StreetKind, StreetLattice, Vec2, tuning, vehicle_touch};
-use facts::{CityNow, EventPlan, TrafficSignals, WorldMap};
+use base::{
+    Cell, HerGround, Rect, StreetKind, StreetLattice, Vec2, VehicleFootprint, tuning, vehicle_touch,
+};
+use facts::{BodyStance, CityNow, EventPlan, TrafficSignals, WorldMap};
 use rows::EventDef;
+use std::rc::Rc;
 
 /// The junction boxes along a street, by their number from its beginning. Replaces `src/crowd/junction_boxes.gd`:
 /// positions in px along the street, `forward` for one that goes the way they grow.
 pub mod junction_boxes {
     use base::StreetSection;
+    use facts::CrowdLanes;
 
     /// The middle of box `index`.
     pub fn center(crossing: &StreetSection, index: i32) -> f64 {
-        let _ = (crossing, index);
-        todo!()
+        crossing.middle_px(i64::from(index))
     }
 
     /// The box `along` lies in, `None` between two.
     pub fn holding(crossing: &StreetSection, along: f64) -> Option<i32> {
-        let _ = (crossing, along);
-        todo!()
+        let index = CrowdLanes::corridor_at(crossing, along);
+        (index >= 0).then_some(index as i32)
     }
 
     /// The next box whose near edge is not passed yet.
     pub fn ahead(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
-        let _ = (crossing, along, forward);
-        todo!()
+        holding(crossing, along).unwrap_or_else(|| below(crossing, along) + i32::from(forward))
     }
 
     /// The next box that lies wholly past `along`, the one it stands in left out.
     pub fn past(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
-        let _ = (crossing, along, forward);
-        todo!()
+        match holding(crossing, along) {
+            Some(inside) => inside + if forward { 1 } else { -1 },
+            None => ahead(crossing, along, forward),
+        }
     }
 
     /// The last box left behind.
     pub fn behind(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
-        let _ = (crossing, along, forward);
-        todo!()
+        holding(crossing, along).unwrap_or_else(|| below(crossing, along) + i32::from(!forward))
     }
 
     /// Where one that goes so comes into box `index`.
     pub fn entry(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
-        let _ = (crossing, index, forward);
-        todo!()
+        let index = i64::from(index);
+        if forward {
+            crossing.start_px(index)
+        } else {
+            crossing.end_px(index)
+        }
     }
 
     /// Where it leaves it.
     pub fn exit(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
-        let _ = (crossing, index, forward);
-        todo!()
+        let index = i64::from(index);
+        if forward {
+            crossing.end_px(index)
+        } else {
+            crossing.start_px(index)
+        }
     }
 
     /// The last place short of box `index` that keeps its crosswalk free.
     pub fn short_of(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
-        let _ = (crossing, index, forward);
-        todo!()
+        entry(crossing, index, forward) + if forward { -1.0 } else { 1.0 }
+    }
+
+    /// The box at or below `along`: the one it lies in, or the last one toward the low end.
+    fn below(crossing: &StreetSection, along: f64) -> i32 {
+        crossing.index_at_px(along) as i32
     }
 }
 
@@ -123,13 +141,26 @@ impl HerCrossing {
     /// Its ground with all of her on it as far along the street as she is, while she steps out: her stroller past its end is
     /// in the way of a vehicle that has only just left it.
     pub fn ground_with(&self, her: &HerGround) -> Rect {
-        let _ = her;
-        todo!()
+        if !self.steps_out {
+            return self.ground;
+        }
+        let along = if self.road_runs_up {
+            Vec2::DOWN
+        } else {
+            Vec2::RIGHT
+        };
+        let mut whole = self.ground;
+        for circle in her.circles() {
+            let middle =
+                self.nearest_to(circle.middle) * (Vec2::ONE - along) + circle.middle * along;
+            let reach = along * circle.radius();
+            whole = whole.expand(middle - reach).expand(middle + reach);
+        }
+        whole
     }
     /// The place on it nearest to `from`.
     pub fn nearest_to(&self, from: Vec2) -> Vec2 {
-        let _ = from;
-        todo!()
+        from.clamp(self.ground.position, self.ground.end())
     }
 }
 
@@ -564,26 +595,76 @@ pub fn ground_round(way: &[base::Cell], world: &dyn WorldMap) -> Vec<Vec2> {
         .collect()
 }
 
+/// Slack on each reach in px, so that a rounding of a plan's own distances never leaves out one it would count.
+const PLAN_SLACK: f64 = 0.5;
+
 /// Those of `among` whose box comes within `spacing` of `ground`, or within their own field where that is wider, by
 /// their place in the list. The first look every rule takes. Replaces `src/events/model/plan_boxes.gd`; what it kept to
 /// be quick is an implementer's own matter.
 pub fn plans_near(ground: Rect, spacing: f64, among: &[&EventPlan]) -> Vec<usize> {
-    let _ = (ground, spacing, among);
-    todo!()
+    let (from, to) = (ground.position, ground.end());
+    let is_near = |plan: &EventPlan| {
+        if !plan.is_placed() {
+            return false;
+        }
+        let held = plan.bounds();
+        let reach = maxf(spacing, plan.field_reach()) + PLAN_SLACK;
+        let across = maxf(
+            maxf(held.position.x() - to.x(), from.x() - held.end().x()),
+            0.0,
+        );
+        let down = maxf(
+            maxf(held.position.y() - to.y(), from.y() - held.end().y()),
+            0.0,
+        );
+        across * across + down * down < reach * reach
+    };
+    let near = among.iter().enumerate().filter(|(_, plan)| is_near(plan));
+    near.map(|(line, _)| line).collect()
 }
 
 /// Whether a body of `row` here stands over the foot of a tree or a lamp, or in a tree's pit where it keeps off those.
 /// Replaces `src/events/model/street_rules/fixture_ground_rule.gd`, whose verdict over a plan is this one for a plan that
 /// stands still.
 pub fn stands_over_a_foot(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2) -> bool {
-    let _ = (city, row, at, facing);
-    todo!()
+    if !row.has_a_body() || row.stands_in_ranks() {
+        return false;
+    }
+    let (row, stance) = stance_of(city, row, at, facing);
+    is_in_a_pit(city, &row, &stance) || city.map.fixtures().has_a_foot_under(&stance.pieces())
+}
+
+/// How `row` stands at `at`. The stance holds its row by a counted reference, so the row is copied for it.
+fn stance_of(
+    city: CityNow<'_>,
+    row: &EventDef,
+    at: Vec2,
+    facing: Vec2,
+) -> (Rc<EventDef>, BodyStance) {
+    let row = Rc::new(row.clone());
+    let stance = BodyStance::of(&city, &row, at, facing);
+    (row, stance)
+}
+
+fn is_in_a_pit(city: CityNow<'_>, row: &EventDef, stance: &BodyStance) -> bool {
+    if !row.body().keeps_off_tree_pits() {
+        return false;
+    }
+    let ground = if row.body().stands_on_its_ground() {
+        stance.parked_ground()
+    } else {
+        stance.ground_it_covers().bounds(0.0)
+    };
+    city.map.fixtures().has_a_pit_under(ground)
 }
 
 /// The pit alone, for a wall that may stand over a foot.
 pub fn stands_in_a_pit(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2) -> bool {
-    let _ = (city, row, at, facing);
-    todo!()
+    if !row.has_a_body() || row.stands_in_ranks() || !row.body().keeps_off_tree_pits() {
+        return false;
+    }
+    let (row, stance) = stance_of(city, row, at, facing);
+    is_in_a_pit(city, &row, &stance)
 }
 
 /// The middle of what burns of a house front that is on fire, in px along the front from its western edge, `None` where
@@ -594,11 +675,76 @@ pub fn middle_of_the_fire(parts: &crate::FrontParts) -> Option<f64> {
     todo!()
 }
 
+/// The car that is called to a front, whose ground the road has to hold.
+const ENGINE: &str = "fire_truck";
+
+/// How much unbroken road a front's street needs on one side, but for the length of the engine, in px. The engine is
+/// created out of her sight, level with her or further up: the width of the view, what its shadow reaches past it, the
+/// road its warning wants open beyond for as far as her view can come in the badge's second, with the longest lead a run
+/// may ask to grow, and the steps it is looked for in.
+const ROOM_BUT_FOR_ITS_LENGTH: f64 =
+    835.0 + tuning::RUN_SPEED * tuning::WARNING_ALONE_MAX + tuning::CAMERA_LEAD_GROWS_ACROSS_MOST;
+
+/// Road a car drives on at `tile`: asphalt or a crosswalk, and no pedestrian street's paving.
+fn is_open_road(city: CityNow<'_>, tile: Cell) -> bool {
+    let map = city.map;
+    city.in_bounds(tile)
+        && (map.is_carriageway(tile) || map.is_crossing(tile))
+        && map.is_driveable_at(false, tile)
+}
+
+fn is_paved(city: CityNow<'_>, tile: Cell) -> bool {
+    city.in_bounds(tile) && !city.map.is_driveable_at(false, tile)
+}
+
+/// Whether the street across the screen whose road's first row is `row` meets a pedestrian street anywhere, asked of the
+/// middle of each of its blocks and boxes: a precinct paves the whole of either.
+fn meets_paving(city: CityNow<'_>, row: i32) -> bool {
+    let up = city.map.lattice().up();
+    let last = up.index_at(i64::from(city.map.size_in_tiles().x - 1));
+    (0..=last).any(|index| {
+        let tiles = [up.start_of(index) + up.road_start(), up.block_middle(index)];
+        tiles
+            .iter()
+            .any(|x| is_paved(city, Cell::new(*x as i32, row)))
+    })
+}
+
 /// Whether the road before a house front is too short for the engine that comes to it, on both sides. The stops
 /// themselves are [`crate::GroundForRows::stops_for`]. Replaces `src/events/model/roads_to_a_front.gd`.
 pub fn is_short_of_road(city: CityNow<'_>, front: base::Cell) -> bool {
-    let _ = (city, front);
-    todo!()
+    let map = city.map;
+    let across = map.lattice().across();
+    let offset = i64::from(map.corridor_offsets(front).y);
+    if offset < 0 {
+        return false;
+    }
+    let road = Cell::new(front.x, front.y + (across.road_start() - offset) as i32);
+    if !meets_paving(city, road.y) {
+        return false;
+    }
+    // The first tile of the row each way from the road tile that is no road, itself where it is none.
+    let wide = map.size_in_tiles().x;
+    let is_road = |x: i32| is_open_road(city, Cell::new(x, road.y));
+    let west = (0..=road.x).rev().find(|x| !is_road(*x)).unwrap_or(-1);
+    let east = (road.x..wide).find(|x| !is_road(*x)).unwrap_or(wide);
+    // The road each way of the road tile's middle, kept in the 32 bits of a place as the old game keeps it.
+    let left = if west == road.x {
+        Vec2::ZERO
+    } else {
+        let grid = map.grid();
+        let middle = grid.middle_of(road).x();
+        Vec2::new(
+            middle - grid.start_of(Cell::new(west + 1, road.y)).x(),
+            grid.start_of(Cell::new(east, road.y)).x() - middle,
+        )
+    };
+    let engine = VehicleFootprint::of(ENGINE);
+    let room = ROOM_BUT_FOR_ITS_LENGTH + 2.0 * engine.half_length(false);
+    if left.x() >= room || left.y() >= room {
+        return false;
+    }
+    is_paved(city, Cell::new(west, road.y)) || is_paved(city, Cell::new(east, road.y))
 }
 
 /// Whether a thing at `at` that goes along `path` keeps `reach` px clear of every door of the day. Asked of a place
@@ -663,9 +809,29 @@ pub fn all_that_lands(
     her: &HerNow,
     baby: &BabyNow,
 ) -> AllThatLands {
-    let _ = (owners, world, her, baby);
-    todo!()
+    let mut series = [0.0; AHEAD_MOMENTS];
+    for owner in owners {
+        for source in owner.sources() {
+            owner.add_what_it_will_give(source, world, her, &mut series);
+        }
+    }
+    let mut total = 0.0;
+    for moment in &mut series {
+        *moment *= baby.sensitivity;
+        total += *moment;
+    }
+    AllThatLands {
+        her: her.ground,
+        her_velocity: her.velocity,
+        decay_rate: baby.decay_rate,
+        sensitivity: baby.sensitivity,
+        total: total * AHEAD_IN_STEPS_OF,
+        decay_taken: decay_taken_over(baby, &series, AHEAD_IN_STEPS_OF),
+    }
 }
+
+/// The moments of a series, as [`ahead_steps`] counts them, for an array made where one is needed.
+const AHEAD_MOMENTS: usize = (tuning::EXPECTED_IMPACT_HORIZON / AHEAD_IN_STEPS_OF + 0.5) as usize;
 
 /// Adds what one source will give her in each moment ahead to `series`: the body of
 /// [`ExcitementSources::add_what_it_will_give`], which the owner calls for one that is not outranked.
@@ -675,8 +841,18 @@ pub fn add_what_it_will_give(
     world: &dyn WorldMap,
     series: &mut [f64],
 ) {
-    let _ = (source, her, world, series);
-    todo!()
+    if stays_as_it_is(source, her.velocity) {
+        // What it gives now, held for every moment: a named approximation, as its gain of 0 is.
+        let rate = source.gives_at(world, her.place, 0.0);
+        if rate > 0.0 {
+            series.iter_mut().for_each(|moment| *moment += rate);
+        }
+        return;
+    }
+    for (step, moment) in (1_u32..).zip(series.iter_mut()) {
+        let after = f64::from(step) * AHEAD_IN_STEPS_OF;
+        *moment += source.gives_at(world, her.place + her.velocity * after, after);
+    }
 }
 
 /// What the source will net her in the next seconds more than it gives now, if both go on as they do, with its share of
@@ -741,8 +917,66 @@ pub fn mark_over_her(
     world: &dyn WorldMap,
     her: &HerNow,
 ) -> (Alert, Option<SourceId>) {
-    let _ = (events, world, her);
-    todo!()
+    let mut found = (Alert::None, None);
+    for &id in events.ids() {
+        let Some(event) = events.now(id) else {
+            continue;
+        };
+        let level = if event.row.drives() {
+            // A car that drives warns as a crowd car's horn does.
+            if events.closes_on(id, world, her) {
+                Alert::Soon
+            } else {
+                Alert::None
+            }
+        } else {
+            mark_of(event, her)
+        };
+        if level > found.0 {
+            found = (level, Some(SourceId::Event(id)));
+        }
+    }
+    found
+}
+
+/// How long before the radius that ends the day the mark says now, in seconds.
+const LETHAL_MARK_LEAD: f64 = 0.7;
+
+/// The mark one event that does not drive raises.
+fn mark_of(event: &EventNow, her: &HerNow) -> Alert {
+    // Only what ends the day is marked: a mark for every number about to move would be one she may ignore.
+    if event.phase == EventPhase::Gone || !event.row.ends_the_day() {
+        return Alert::None;
+    }
+    // His raised hand and the van stopping are the warning, and a barrier whose guard has left it waits for nobody.
+    if event.is.warning_by_his_hand_alone
+        || event.phase == EventPhase::BarrierAlone
+        || event.guard.is_some_and(|guard| guard.is_gone)
+    {
+        return Alert::None;
+    }
+    let core = event.row.core_within();
+    let gap = event.place.distance_to(her.place) - core;
+    // Soon is what cannot kill her yet, a telegraph running or a pursuer that has not noticed her, over its whole outer
+    // radius, which is what it promises her time to walk out of. Now is about this moment.
+    if event.is.telegraphing || event.is.waiting {
+        return if gap + core <= event.row.heard_within() {
+            Alert::Soon
+        } else {
+            Alert::None
+        };
+    }
+    let to_her = her.place - event.place;
+    if to_her.length_squared() < 1.0 {
+        return Alert::Now;
+    }
+    // Both speeds are in it: it is down as soon as she opens the gap, and up for a thing that stands as she walks into it.
+    let closing = (event.velocity - her.velocity).dot(to_her.normalized());
+    if closing > 0.0 && gap <= closing * LETHAL_MARK_LEAD {
+        Alert::Now
+    } else {
+        Alert::None
+    }
 }
 
 /// How far somebody of the crowd whose middle is `distance` from hers has to be moved to stand clear of her, in px: 0
