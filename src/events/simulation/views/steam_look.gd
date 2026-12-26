@@ -41,7 +41,11 @@ class LastPuffs extends Node2D:
 		_drawer = drawer
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		visible = false
-		set_physics_process(false)
+
+	## They tick only once they are begun. Asked here and not in `_init()`, since the engine turns a node's physics tick on as
+	## it becomes ready.
+	func _ready() -> void:
+		set_physics_process(visible)
 
 	## Plays them over a grate that rests for `rest` seconds before it blows again.
 	func begin(rest: float) -> void:

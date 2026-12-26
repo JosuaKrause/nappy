@@ -1883,6 +1883,8 @@ func _test_every_vent_is_seen_open_between_two_blows(t: TestRunner) -> void:
 		var times: Array[Vector2i] = between[at]
 		t.check(not times.is_empty(), "the vent at %s blew twice" % at)
 		for seen in times:
+			# Without this the two checks below pass when there are no last puffs at all.
+			t.check(seen.x > 0, "the vent at %s has its last puffs over the grate once it is open (%d ticks)" % [at, seen.x])
 			t.check(seen.x * tick_seconds < GLANCE,
 					"the vent at %s looks shut for less than a glance once it is open (%.2fs)" % [at, seen.x * tick_seconds])
 			t.check(seen.y * tick_seconds > GLANCE,
