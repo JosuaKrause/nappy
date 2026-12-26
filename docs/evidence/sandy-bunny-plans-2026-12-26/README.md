@@ -1,7 +1,7 @@
 # The plans for the move to Rust, and how they came to one
 
 The working behind `docs/todo/2026-12-25-sandy-bunny/plan.md`, the plan the entry sandy-bunny (the whole game moves to Rust) is
-built from, and behind the record busy-llama. Two planners wrote a plan each without seeing the other's, criticized each
+built from, and behind the record sandy-bunny. Two planners wrote a plan each without seeing the other's, criticized each
 other's, answered in two rounds and signed one; a reader of neither side read the draft before the player did.
 
 Everything was counted in the game at commit d408e086c7f88f551bd371ac1310d6eec22d54ea of `main`, on 2026-12-26 (UTC), and the
@@ -16,6 +16,7 @@ times were taken on a PC with 24 threads while other work held it, so they are u
 | `discussion/r2-opus.md` | round 2: what had to change before the second signature |
 | `review-by-a-fresh-reader.md` | the review of the draft by a reader of neither side |
 | `contracts-by-part.md` | for each of the 41 parts, the contracts it is handed and the classes of other parts it still names |
+| `the-trial-on-the-phone.json` | the player's own four runs of the trial's page on their phone, 2026-12-26 (UTC), Rust and TypeScript: each step's times and the start, taken from the file the page saved, without what it says of the phone |
 | `design-probes/` | the first planner's scripts with their outputs |
 | `opus-probes/` | the second planner's, `cut.py` among them: which script goes into which part |
 

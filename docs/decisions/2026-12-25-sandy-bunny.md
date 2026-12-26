@@ -1,16 +1,16 @@
-# busy-llama — The whole game moves from Godot to Rust, beside the old one · 2026-12-26 · not from an entry
+# sandy-bunny — The whole game moves from Godot to Rust, beside the old one · 2026-12-26
 
 **Asked in October: whether the game leaves Godot, and it stayed (the record jolly-lynx, the game stays on Godot rather than three.js) · overturned on 2026-12-26 to the whole game in Rust, without Godot, by the player.** Their words (inbox #2897 in calm-ibis): "rust has a better ceiling if we decide to add more features later. does it make it harder to write the code?" · "I thought our architecture overhaul fixed the ownership issue already" · "you can always fall back to boxing" · "okay let's migrate to rust. can we do it progressively? or does it have to go in one go. in that case let's wrap up the current PRs and then start rewriting mostly in parallel and with isolated unit tests so there are no cross dependencies". With the plan in hand they were asked whether the old game may stand still for three weeks to two months so that the rewrite can start, and said "yes".
 
-This record replaces jolly-lynx. Its two reasons against, a rewrite of the whole code and months with no new gameplay, are what the player now accepts. Its advice for the load time, to shrink the Godot web export first, no longer holds: the wait has two halves, Godot with the game's code and the download of nearly all pictures before anything is seen, and only a page without Godot can show something early.
+This record replaces jolly-lynx. Of its reasons against, two still hold and are what the player now accepts: a rewrite of the whole code, and weeks to months with no new gameplay. A third holds too and is work of the plan: the test rigs, the recipes and the way clips are made are Godot's. That three.js only renders and is for 3D is about three.js, which is not what the game moves to; what Godot does beside rendering is written anew (plan.md, section 2). Its advice for the load time, to shrink the Godot web export first, no longer holds: the wait has two halves, Godot with the game's code and the download of nearly all pictures before anything is seen, and only a page without Godot can show something early.
 
-The entry is sandy-bunny (`docs/todo/2026-12-25-sandy-bunny/`), with the signed plan. The record is not named after it, since the entry stays open to the switch. This filing finishes two of its items: the trial, which is measured and decided on here, and the pictures loaded on demand, which are steps 1 and 3 of the plan.
+The entry is sandy-bunny (`docs/todo/2026-12-25-sandy-bunny/`), with the signed plan, and it stays open to the switch. This filing finishes two of its items: the trial, which is measured and decided on here, and the pictures loaded on demand, which are steps 1 and 3 of the plan.
 
 ## What was weighed
 
 - **Godot kept,** and its lag worked at piece by piece. The start stays as long as it is.
 - **Rust inside Godot, part by part.** godot-rust calls its web export experimental and needs a nightly compiler, Godot's extensions need headers that GitHub Pages does not send, and the start stays as it is until Godot is gone.
-- **TypeScript.** The player: "Typescript would also be an option", "C++ I would avoid" (inbox #2866 in gentle-lynx). In the trial it took about twice Rust's time for a step. They chose Rust, for its ceiling.
+- **TypeScript.** The player: "Typescript would also be an option", "C++ I would avoid" (inbox #2866 in gentle-lynx). In the trial's table below a step in TypeScript takes 1.6 to 2.1 times Rust's with 200 people, 0.9 to 1.7 times with 400, where the runs of the two overlap, and 1.1 to 1.8 times with 800; on the player's phone 1.5 to 1.9 times. They chose Rust. **Read as** (the assistant's reading, not the player's words): for the room it leaves for more features, since they said "rust has a better ceiling if we decide to add more features later" and asked in the same message whether it makes the code harder to write.
 - **The whole game in one cut.** Nothing to open until the end, and every fault at once.
 - **A Rust game beside the old one, which grows until it takes its place.** This one.
 
@@ -24,7 +24,7 @@ The walking people of the crowd, the same step on the same ground, in Chrome on 
 | 400 people | 0.044 to 0.076 ms | 0.069 to 0.073 ms | 5.43 to 6.00 ms |
 | 800 people | 0.084 to 0.132 ms | 0.139 to 0.148 ms | 11.1 to 11.5 ms |
 
-**Godot takes about 120 times Rust's time for this step. It is no ratio of the whole game:** the slice is 43 to 50 in 100 of what the crowd costs in a step without cars, and 27 to 29 with 34 cars; events, the baby's meter, shadows and the drawing are not in it. On the player's phone Rust took 0.035, 0.066 and 0.131 ms for 200, 400 and 800 people. The player decided before Godot's column was in. The start of the whole game, one run in a slowed Chrome: 53.7 s (sandy-bunny's `README.md`).
+**Godot takes about 120 times Rust's time for this step. It is no ratio of the whole game:** the slice is 43 to 50 in 100 of what the crowd costs in a step without cars, and 27 to 29 with 34 cars; events, the baby's meter, shadows and the drawing are not in it. On the player's phone Rust took 0.035, 0.066 and 0.131 ms for 200, 400 and 800 people and TypeScript 0.067, 0.103 and 0.196, the middle of their four runs (`docs/evidence/sandy-bunny-plans-2026-12-26/the-trial-on-the-phone.json`). The player decided before Godot's column was in. The start of the whole game, one run in a slowed Chrome: 53.7 s (sandy-bunny's `README.md`).
 
 ## How the plan came about
 

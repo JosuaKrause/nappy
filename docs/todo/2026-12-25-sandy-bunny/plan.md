@@ -1,11 +1,13 @@
 # The whole game moves to Rust: the joint plan
 
 The plan of the entry sandy-bunny, the whole game moves to Rust. Two planners signed it, and the player has answered its
-first question (inbox #2897 in calm-ibis). **What differs here from the text they signed** is what the player has answered
-since: the section "Your questions", what is finished in the old game first (section 14), and how a part's pull request goes
-into a rollup (section 6). The signed text, both plans, the critiques, `contracts-by-part.md` and the scripts named below
+first question (inbox #2897 in calm-ibis). **What differs here from the text they signed:** what the player has answered
+since, in the section "Your questions" and in what is finished in the old game first (section 14); and one change of the
+filer's, not the player's: a part's pull request is opened against `main` and goes from there into a rollup (section 6),
+where the signed text had it opened against the rollup's branch, since the command that makes a rollup (teal-llama) gathers
+pull requests that are open against `main`. The signed text, both plans, the critiques, `contracts-by-part.md` and the scripts named below
 (`design-probes/`, `opus-probes/`, `cut.py`, `discussion/`) are in `docs/evidence/sandy-bunny-plans-2026-12-26/`; the record
-of the decision is busy-llama.
+of the decision is sandy-bunny.
 
 ## For the player
 
@@ -499,7 +501,7 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 - **Safari and the iPhone.** Step 1 and every step after it is opened in Safari on the Mac as well as in Chrome on
   the phone; the page is built for Safari 16 and later, as the trial was (`trials/rust-and-typescript/build.sh`).
   An iPhone is opened where one is at hand; we do not know that one is.
-- **Memory on the phone.** A day holds only the sheets it draws, fetched when it needs them (sandy-bunny's item and
+- **Memory on the phone.** A day holds only the sheets it draws, fetched when it needs them (steps 1 and 3, and the entry
   spotted-hare, "a day holds only the picture sheets it can use"). The page counts the sheets it holds, decoded, and
   writes the figure down; it is read at both gates. A browser that takes the drawing surface away gets everything
   loaded again, which is tested by forcing it.

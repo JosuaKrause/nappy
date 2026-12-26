@@ -420,8 +420,7 @@ so the number comes from four limits, measured where I could:
 - **Godot**: one at a time through the machine's gate, and a run of many suites grows to 2.5 GB. Only the recorder
   (K4, A17 to A20) needs it, so it limits those five parts and nothing after wave A.
 - **Disk**: a builder's checkout is 2.4 GB of which `docs/` is 2.1 GB; a checkout without `docs/evidence`, with a
-  target folder (181 MB for the 7,000-line part), is about half a gigabyte, so 36 builders need about 18 GB of the
-  156 GB free.
+  target folder (181 MB for the 7,000-line part), is about half a gigabyte, so 36 builders need about 18 GB.
 - **Review and merging**: every part is one pull request with one adversarial review. `main` took between 5 and 82
   commits a day in the last three weeks, about 30 on a middling day (`git log`), so 36 pull requests in a wave are
   within what the process already carries, as long as a reviewer is started for each as it is handed in. What I
@@ -676,8 +675,7 @@ built from nothing with 24 to 36 builders compiling at the same moment; under a 
 **One target folder for each builder, never a shared one.** Cargo locks a target folder for the length of a build, so
 builders sharing one would wait on each other; finer locks are being worked on (the Rust blog's call for testing of
 2026-03-13, "Build Dir Layout v2"), and I could not confirm they are in 1.101. A part names no crate from outside, so
-a shared folder would save nothing anyway. The folder is under the builder's work folder in the home directory, never
-in a small temporary folder held in memory, and never on the slow disk. A builder's checkout leaves out `docs/evidence`, which is 2.1
+a shared folder would save nothing anyway. The folder is the builder's own. A builder's checkout leaves out `docs/evidence`, which is 2.1
 of the checkout's 2.4 GB. **What I have not measured** is the whole game built at once with full optimization, which
 wave C's builders do: in a straight line from the trial it is about a minute and a half and some gigabytes of memory,
 so those builds take turns at the machine's gate as Godot runs do today.

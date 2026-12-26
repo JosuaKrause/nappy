@@ -2,7 +2,7 @@ priority: now
 
 # sandy-bunny — The whole game moves from Godot to Rust · filed 2026-12-25
 
-**What is decided** (the record is `docs/decisions/2026-12-26-busy-llama.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/rust/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
+**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/rust/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
 
 **How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6, and each is an item below; from step 1 on each is something the player opens on the phone.
 
@@ -25,7 +25,7 @@ priority: now
 **Read as** (the assistant's reading, not the player's words):
 
 - The rewrite does not wait for every open pull request. What is nearly ready goes into the old game; what is not stays open and is brought up to date for the new one after the switch.
-- "Pictures can be loaded on demand" is why the start can get short without Godot: the page starts with what the title and the first day draw, and each further picture sheet is downloaded before the day that needs it. It is part of steps 1 and 3 below.
+- "Pictures can be loaded on demand" is why the start can get short without Godot: the page starts with what the title and the first day draw, and each further picture sheet is downloaded before the day that needs it. That way of doing it was the orchestrating session's proposal and not an order of the player's; it came into scope with the signed plan and is part of steps 1 and 3 below.
 - The escape is held to its rules, not to its numbers.
 
 ## What waits for the new game
@@ -35,9 +35,11 @@ priority: now
 **What goes on meanwhile:** models, renders and pictures, sounds to listen to, texts, designs and plans, the tools for them, the inbox and the queue. A design, a model or a picture that is a part of a waiting entry may be made; putting it into the game waits. A fault that keeps somebody from playing is mended in the old game all the same.
 
 **Entries without the line, of which a part waits:**
-- curly-walrus (everything in the game gets a model), brisk-toad (further models), sandy-penguin (the city at people's scale), mossy-toad (what the fronts still only paint), crisp-chipmunk (the people still drawn by hand), downy-puffin and bouncy-lark (the parents' pictures), quiet-gecko (the water towers), golden-magpie (the parents' long shadows) pebbly-squirrel (the graffiti's signs) and velvet-magpie (what a thing blocks is taken from its model): the models and pictures go on. A picture under a name the game has reaches it by itself; one that needs a change of the code waits.
+- curly-walrus (everything in the game gets a model), brisk-toad (further models), sandy-penguin (the city at people's scale), mossy-toad (what the fronts still only paint), crisp-chipmunk (the people still drawn by hand), downy-puffin and bouncy-lark (the parents' pictures), quiet-gecko (the water towers), golden-magpie (the parents' long shadows), pebbly-squirrel (the graffiti's signs) and velvet-magpie (what a thing blocks is taken from its model): the models and pictures go on. A picture under a name the game has reaches it by itself; one that needs a change of the code waits.
 - fluffy-bison (loose ends the last reviews named) and minty-walrus (tools that leave stale pictures or classes): what is about the game's code waits, what is about a skill or a tool does not.
-- golden-pelican (real-size vehicles), sandy-walrus (the tutorial's cars), curly-egret (day 13's army trucks), pebbly-raven (the children at the playground) and snowy-chipmunk (the harbor's water) are in pull requests that still go into the old game; what those leave open waits.
+- curly-egret (day 13's army trucks), pebbly-raven (the children at the playground) and snowy-chipmunk (the harbor's water) are each finished by a pull request that still goes into the old game: #2899, #2888 and #2838.
+
+**Two entries with the line have one pull request that still goes into the old game:** golden-pelican (real-size vehicles) #2899, the army truck, and sandy-walrus (the tutorial's cars) #2891, the cars at the second crossing. What those leave open waits.
 
 **What falls away with Godot's slowness** closes only once the new game shows the fault gone: merry-walrus (the game is laggy again), brisk-egret (the sheets' upload to the graphics card) and downy-hare (the web build's frame). plaid-lemur (the lock of the build of Godot's web template) goes with Godot.
 
