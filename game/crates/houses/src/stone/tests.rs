@@ -450,3 +450,41 @@ fn the_sides_of_the_notched_edge_end_at_its_corners() {
     let sides = edge.iter().filter(|one| name(one).ends_with("side_west"));
     assert_eq!(sides.count(), 4);
 }
+
+/// Of the fronts with an entrance one in five is brick from the ground, and of the taller rest one in five has stone on two
+/// floors. Three in five of those with stone have it at the corners, three in five heavy windows, and half of these a
+/// balustrade. One in six has a big relief, and of the rest three in five a winged figure and three in five horns, where
+/// there is room.
+#[test]
+fn the_rolls_of_a_public_front_keep_their_shares() {
+    let fronts: Vec<Stone> = (0..6000)
+        .map(|roll| stone(Look::Framed, roll, 6, 3))
+        .collect();
+    let share = |of: &dyn Fn(&Stone) -> bool, among: &dyn Fn(&Stone) -> bool| {
+        let among: Vec<&Stone> = fronts.iter().filter(|one| among(one)).collect();
+        among.iter().filter(|one| of(one)).count() as f64 / among.len() as f64
+    };
+    let all = |_: &Stone| true;
+    let has_stone = |one: &Stone| one.stone_floors() > 0;
+    let found = [
+        share(&|one| one.stone_floors() == 0, &all),
+        share(&|one| one.stone_floors() == 2, &has_stone),
+        share(&|one| one.has_corner_stones(), &has_stone),
+        share(
+            &|one| one.line_over_the_stone() == super::StoneStrip::Balustrade,
+            &has_stone,
+        ),
+        share(&|one| one.big_relief.is_some(), &all),
+        share(&|one| one.figure_east_of.is_some(), &|one| {
+            one.big_relief.is_none()
+        }),
+        share(&|one| one.horns_over.is_some(), &|one| {
+            one.big_relief.is_none()
+        }),
+    ];
+    // Horns have less often room than a figure.
+    let wanted = [0.2, 0.2, 0.6, 0.3, 0.17, 0.6, 0.207];
+    for (found, wanted) in found.iter().zip(wanted) {
+        assert!((found - wanted).abs() < 0.025, "{found} {wanted}");
+    }
+}

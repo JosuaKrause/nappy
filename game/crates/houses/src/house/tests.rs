@@ -503,6 +503,48 @@ fn a_column_in_the_open_has_no_row_under_a_roof() {
     assert_eq!((house.first_whole_row(0), house.first_whole_row(2)), (2, 0));
 }
 
+/// By the run's last day about one window in eight is boarded up or broken, seven in ten of those boarded, and half as
+/// many half way there.
+#[test]
+fn one_window_in_eight_has_gone_by_the_last_day() {
+    let count = |day| {
+        let (mut boarded, mut broken, mut all) = (0, 0, 0);
+        for variant in 0..300 {
+            let mut house = dealt(a_house((48, 10), 3, BlockPurpose::Residential, variant));
+            house.today.day = day;
+            for look in every_window(&house, DAY_LIGHT) {
+                boarded += usize::from(look == WindowLook::Boarded);
+                broken += usize::from(look == WindowLook::Broken);
+                all += 1;
+            }
+        }
+        let gone = (boarded + broken) as f64;
+        (gone / f64::from(all), boarded as f64 / gone)
+    };
+    let (gone, of_them_boarded) = count(14);
+    assert!((0.11..0.13).contains(&gone), "{gone}");
+    assert!((0.66..0.74).contains(&of_them_boarded), "{of_them_boarded}");
+    let (gone, _) = count(9);
+    assert!((0.053..0.067).contains(&gone), "{gone}");
+}
+
+/// Seven variants in a row share a door's color, and three in a row the ends a rain pipe runs down: the west, the east,
+/// then both.
+#[test]
+fn the_variant_picks_the_doors_color_and_the_pipes_ends() {
+    for variant in 0..42 {
+        let house = dealt(a_house((8, 6), 1, BlockPurpose::Residential, variant));
+        let color = [Door::Green, Door::Black, Door::Blue][(variant / 7 % 3) as usize];
+        assert_eq!(
+            house.door(true).picture(),
+            city_kit::door(color, false, false).picture(),
+            "{variant}"
+        );
+        let ends: &[bool] = [&[false][..], &[true], &[false, true]][(variant / 3 % 3) as usize];
+        assert_eq!(house.pipe_ends(), ends, "{variant}");
+    }
+}
+
 /// Half the shops have an awning. By the run's last day three in ten have shut for good, half as many half way there.
 #[test]
 fn three_shops_in_ten_have_shut_by_the_last_day() {
