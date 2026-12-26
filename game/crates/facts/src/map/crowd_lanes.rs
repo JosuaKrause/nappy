@@ -37,17 +37,12 @@ impl CrowdLanes {
     /// A precinct has no carriageway between its two footways, so every tile across it is somewhere a person may
     /// be; handed the street's own list, the middle of a pedestrianised street would stay empty, since those tiles
     /// are the carriageway on every other street.
-    pub fn walkable_offsets(
-        map: &CityMap,
-        vertical: bool,
-        index: i64,
-        along_tile: i64,
-    ) -> Vec<i64> {
+    pub fn walkable_offsets(map: &CityMap, vertical: bool, index: i64, along_tile: i64) -> &[i64] {
         let street = map.lattice().streets(vertical);
         if map.street_kind(vertical, index, along_tile) == StreetKind::Pedestrian {
-            return street.every_lane().to_vec();
+            return street.every_lane();
         }
-        street.sidewalk_lanes().to_vec()
+        street.sidewalk_lanes()
     }
 
     /// Corridors per axis: one on each side of every block, so one more than there are blocks.

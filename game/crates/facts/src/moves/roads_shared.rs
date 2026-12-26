@@ -342,16 +342,12 @@ impl DrivenWay {
 
     /// The pieces of it the vehicle can be over `ground` on: the straight ones, and the places along its arcs where
     /// any of those comes near.
-    pub fn pieces_near(&self, ground: Rect) -> Vec<WayPiece> {
-        if self.arcs.position == Vec2::ZERO
-            || self.arcs.grow(self.vehicle.reach()).intersects(ground)
-        {
-            return self.pieces.clone();
-        }
+    pub fn pieces_near(&self, ground: Rect) -> Vec<&WayPiece> {
+        let every_one = self.arcs.position == Vec2::ZERO
+            || self.arcs.grow(self.vehicle.reach()).intersects(ground);
         self.pieces
             .iter()
-            .filter(|piece| piece.length() > 0.0)
-            .cloned()
+            .filter(|piece| every_one || piece.length() > 0.0)
             .collect()
     }
 
