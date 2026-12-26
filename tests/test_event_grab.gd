@@ -1,6 +1,6 @@
 extends RefCounted
 ## **The man a van lets out who takes a passer-by** (`EventGrab`), through the event he is: his notice
-## through, he runs at the nearest passer-by the crowd names, takes the one he reaches and walks back
+## through, he runs at the passer-by he chose as he got out, takes the one he reaches and walks back
 ## with them, or gives up and walks back with nobody, each with one `taken` line. The crowd is a
 ## `PassersBy` whose three answers are this suite's own, as the composition root hands the real ones in
 ## (`PassersBy.use()`); the man is a real event over open ground, stepped by hand, where she stands
@@ -10,7 +10,10 @@ extends RefCounted
 ## `EventBehaviours.compose()` for the `EventInstance` that is the man, and asks that event's own narrow view of
 ## itself for where he stands, his heading and his stride, so a fake figure would assert the fake. The man, his
 ## map and his mover are therefore real, over open ground; what is faked is the one thing that is not his:
-## the crowd (`PassersBy`, whose answers are this suite's own) and where she stands.
+## the crowd (`PassersBy`, whose answers are this suite's own) and where she stands. Where a test asks which
+## way he looks on the frame he is out, a real unmarked van puts him down (`_van_beside()`): the game puts a man
+## down only through the van's `EventInstance.let_out()`, which hands him the van he looks away from, and a fake
+## event would stand in for the one call that test is about.
 
 const STEP := 1.0 / 60.0
 
@@ -26,6 +29,9 @@ class _CountingReports extends EventReports:
 const HER_PLACE := Vector2(900.0, 0.0)
 
 func run(t: TestRunner) -> void:
+	_test_he_looks_at_the_one_he_is_after_while_his_hand_is_up(t)
+	_test_he_keeps_to_the_one_he_looked_at_though_another_comes_nearer(t)
+	_test_he_looks_away_from_the_van_with_nobody_in_reach(t)
 	_test_he_takes_the_one_he_reaches(t)
 	_test_he_walks_back_with_nobody_when_none_is_near(t)
 	_test_he_gives_up_after_a_walker_he_cannot_catch(t)
@@ -80,6 +86,85 @@ static func _takes(lines: Array[String]) -> Array[String]:
 		if line.begins_with("taken "):
 			takes.append(line)
 	return takes
+
+## **He looks at the one he is after from the frame he is out** (inbox #2329 in pebbly-otter): a walker who walks past him
+## on the far side from her is followed with his eyes on every tick of his raised hand, and he runs the way
+## he looked. She stands where she would be looked at by the man who comes for her.
+func _test_he_looks_at_the_one_he_is_after_while_his_hand_is_up(t: TestRunner) -> void:
+	var walker := [Vector2(-40.0, -50.0)]
+	var crowd := PassersBy.new()
+	crowd.use(func(_to: Vector2, _within: float, _inside: Rect2) -> Vector2: return walker[0],
+			func(_at: Vector2, _within: float) -> Vector2: return walker[0],
+			func(at: Vector2, _within: float) -> PasserBy: return PasserBy.standing_at(at, Color.RED))
+	var instance := _man_with(crowd, [], WhereSheIs.nowhere())
+	var van := _van_beside(instance)
+	t.check(_looks_at(instance, walker[0]), "he looks at the walker on the frame he is put down (%s)" % instance.facing_now())
+	var followed := true
+	var ticks := 0
+	var looked := Vector2.ZERO
+	while ticks < 600:
+		walker[0] += Vector2(0.0, Tuning.WALK_SPEED * STEP)
+		instance.step(STEP)
+		if not instance.is_telegraphing():
+			break
+		looked = instance.facing_now()
+		followed = followed and _looks_at(instance, walker[0]) and instance.global_position == Vector2.ZERO
+		ticks += 1
+	t.check(followed and ticks > 30,
+			"and goes on looking at them as they walk, where he stands, through his raised hand (%d ticks)" % ticks)
+	instance.step(STEP)
+	t.check(instance.global_position.normalized().dot(looked) > 0.99,
+			"then he runs the way he looked (%s, %s)" % [instance.global_position, looked])
+	instance.free()
+	van.free()
+
+## A second walker comes nearer him than the one he looks at while his hand is up: he keeps to the first.
+func _test_he_keeps_to_the_one_he_looked_at_though_another_comes_nearer(t: TestRunner) -> void:
+	var a_at := Vector2(-60.0, 0.0)
+	var b_at := Vector2(0.0, 30.0)
+	var b_there := [false]
+	var taken_at: Array[Vector2] = []
+	var walkers := func() -> Array[Vector2]:
+		var there: Array[Vector2] = [a_at]
+		if b_there[0]:
+			there.append(b_at)
+		return there
+	var crowd := PassersBy.new()
+	crowd.use(func(to: Vector2, within: float, _inside: Rect2) -> Vector2: return _nearest_of(walkers.call(), to, within),
+			func(at: Vector2, within: float) -> Vector2: return _nearest_of(walkers.call(), at, within),
+			func(at: Vector2, _within: float) -> PasserBy:
+				taken_at.append(at)
+				return PasserBy.standing_at(at, Color.RED))
+	var instance := _man_with(crowd, [], WhereSheIs.nowhere())
+	_advance(instance, _man().telegraphs_for() * 0.5)
+	b_there[0] = true
+	_advance(instance, _man().telegraphs_for() * 0.4)
+	t.check(instance.is_telegraphing() and _looks_at(instance, a_at), "he looks at the one he looked at first")
+	_advance(instance, 2.0)
+	t.check(taken_at == [a_at], "and takes that one (%s)" % str(taken_at))
+	instance.free()
+
+## With nobody in reach he looks out from the van's door, not at her: he is not after her.
+func _test_he_looks_away_from_the_van_with_nobody_in_reach(t: TestRunner) -> void:
+	var instance := _man_with(PassersBy.new(), [], WhereSheIs.nowhere())
+	var van := _van_beside(instance)
+	_advance(instance, _man().telegraphs_for() * 0.5)
+	t.check(instance.is_telegraphing() and instance.facing_now().is_equal_approx(Vector2.DOWN),
+			"with nobody to look at he looks out from the van he got out of (%s)" % instance.facing_now())
+	instance.free()
+	van.free()
+
+## An unmarked van standing just up the screen of `man`, who has got out of it (`EventInstance.let_out()`).
+func _van_beside(man: EventInstance) -> EventInstance:
+	var van := EventInstance.new()
+	van.setup(Shipped.rows().by_id("abduction"), man.global_position + Vector2(0.0, -24.0), PackedVector2Array(),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()))
+	van.let_out(man)
+	return van
+
+## Whether `man` faces `place` from where he stands.
+static func _looks_at(man: EventInstance, place: Vector2) -> bool:
+	return man.facing_now().normalized().dot(man.global_position.direction_to(place)) > 0.9999
 
 func _test_he_takes_the_one_he_reaches(t: TestRunner) -> void:
 	var lines: Array[String] = []
