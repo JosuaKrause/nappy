@@ -2,11 +2,12 @@
 //!
 //! An event reaches the crowd through [`PassersBy`], [`HutLines`] and [`CarsMakeWay`] and through nothing else, and in
 //! each the crowd chooses and moves while the event only asks. Below them stand the traits between `walkers`, `cars`
-//! and `crowd-keeper`; no other part names those.
+//! and `crowd-keeper`; no other part names those. What a body of the crowd is, what sets its kinds apart and what the
+//! keeper does with one is in the traits [`crate::LaneBody`], [`crate::LaneKind`] and [`crate::CrowdBody`].
 
 use crate::{CarId, CrowdId, HerOnTheStreet, WalkerId};
 use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
-use facts::{CityNow, DrivenWay, GateId, Mover, Moves};
+use facts::{CityNow, DrivenWay, GateId, Moves};
 
 /// Who walks near an event. `crowd-keeper` implements it.
 pub trait PassersBy {
@@ -15,15 +16,24 @@ pub trait PassersBy {
     fn walker_near(&self, at: Vec2, reach: f64) -> Option<(WalkerId, Vec2)>;
     /// Where this walker is now, seen or not, `None` once it was set down anew or is farther from `at` than `reach`.
     fn walker_still_near(&self, walker: WalkerId, at: Vec2, reach: f64) -> Option<Vec2>;
-    /// The crowd gives this walker up to whoever reached it, and sets it down at the field's edge in a new coat, so that
-    /// the crowd's number is the day's. Answers where it was and its coat, `None` where it is no longer there to take.
-    fn give_up_the_walker(&mut self, walker: WalkerId) -> Option<(Vec2, Color)>;
+    /// The crowd gives this walker up to whoever reached it. Answers where it was and its coat, `None` where it is no
+    /// longer there to take. Its place in a hut's line is given back now, and from now on nobody finds it here; the keeper
+    /// sets it down at the field's edge in a new coat before anything else of the crowd's own step, so that the crowd's
+    /// number is the day's ([`crate::CrowdBody::be_given_up`]).
+    fn give_up_the_walker(
+        &mut self,
+        walker: WalkerId,
+        huts: &mut dyn HutLines,
+    ) -> Option<(Vec2, Color)>;
 }
 
 /// The line at a checkpoint's hut, where one body at a time goes in. Walkers of the crowd and a neighbor of an event
 /// stand in the same line. `walkers` implements it. A place in it is given back by [`HutLines::leave`] on every way
 /// out, or the hut is shut for the day.
 pub trait HutLines {
+    /// The day's huts, each with where one goes in, all lines empty. The keeper says it as a day begins, from the day's
+    /// doors; a day with none is told an empty list.
+    fn open_for_the_day(&mut self, huts: &[(GateId, Vec2)]);
     fn huts(&self) -> &[GateId];
     /// Where one goes in at.
     fn stands_at(&self, hut: GateId) -> Vec2;
@@ -48,11 +58,29 @@ pub enum InLine {
 
 /// The road is made free for a body laid on it after dawn, and at a day's beginning. `crowd-keeper` implements it.
 pub trait CarsMakeWay {
-    /// Takes every car on `ground` off to an edge of the field.
-    fn recycle_cars_on(&mut self, ground: Rect);
-    /// No new car comes in until [`CarsMakeWay::let_cars_in`]; with a patch, none comes in on it.
-    fn hold_new_cars(&mut self, on: Option<Vec<Rect>>);
+    /// Takes every car whose body stands on one of `tiles` off to an edge of the field, where the picture does not show it;
+    /// one she sees stays and gives way as to any body. The root calls it at [`crate::StepPart::CarsMakeWay`] with the
+    /// tiles bodies were laid on, already written on the map.
+    fn recycle_cars_on(&mut self, around: &mut AroundTheCrowd<'_>, tiles: &[Cell]);
+    /// No new car comes in until [`CarsMakeWay::let_cars_in`], and those nobody sees are taken aside now; with patches,
+    /// that is so on those alone.
+    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>);
+    /// The cars taken aside come in again one after the other.
     fn let_cars_in(&mut self);
+}
+
+/// What the root lends the keeper for its step and for every other call that moves a body. With the parts the keeper holds
+/// itself (the traffic, the curbs, the field, the clear runs, its pockets) it puts a [`crate::Streets`] together out of
+/// it.
+pub struct AroundTheCrowd<'a> {
+    pub city: CityNow<'a>,
+    pub moves: &'a mut Moves,
+    pub huts: &'a mut dyn HutLines,
+    pub ways: &'a dyn crate::WayFinder,
+    pub turns: &'a dyn Turns,
+    pub past_her: &'a dyn PastHer,
+    pub view: &'a crate::CrowdView,
+    pub makes: &'a dyn crate::MakesBodies,
 }
 
 /// The crowd as those who are not of it read it.
@@ -61,6 +89,8 @@ pub trait Crowd: PassersBy + CarsMakeWay {
     fn bodies(&self) -> &[LaneBodyNow];
     /// The car that hit her today.
     fn car_that_struck_her(&self) -> Option<CarId>;
+    /// What the bodies' looks draw from, in the same order. The root hands it to the looks.
+    fn seen(&self) -> Vec<&CrowdSeen>;
 }
 
 /// One body of the crowd as the others read it: made at the end of its own step.
@@ -85,9 +115,60 @@ pub struct LaneBodyNow {
     pub box_held: Option<(Cell, u8)>,
     /// The turn it has taken or is committed to.
     pub turn: Option<TurnNow>,
+    /// It wants to leave its edge and is held off the street ([`Traffic::hold_entries`]).
     pub is_held_back: bool,
     pub is_out_of_sight: bool,
     pub is_held_at_a_hut: bool,
+
+    // What the keeper and the traffic reckon with, a car's.
+    /// The way it goes runs up the picture; in the arc of a turn, the way it is turned.
+    pub runs_up: bool,
+    /// The speed it goes at with nothing before it.
+    pub cruise: f64,
+    /// How far the one ahead in its lane is, and how fast; infinite for nobody.
+    pub gap_ahead: f64,
+    pub leader_speed: f64,
+    /// It is past the straight before its turn.
+    pub is_in_the_arc: bool,
+    /// Her place lets it into no junction.
+    pub holds_for_her: bool,
+    pub waits_for_people: bool,
+    /// It has the turn over the people at the curb, and how long it stood before the junction, in seconds.
+    pub has_its_turn: bool,
+    pub has_stood: f64,
+}
+
+impl LaneBodyNow {
+    /// A body that stands at `place` turned to `heading`, in the first lane, with nothing before it: what a test changes
+    /// from.
+    pub fn standing(id: CrowdId, place: Vec2, heading: Vec2) -> Self {
+        let runs_up = heading.y().abs() > heading.x().abs();
+        Self {
+            id,
+            place,
+            heading,
+            velocity: Vec2::default(),
+            speed: 0.0,
+            lane: LaneKey(0),
+            along: place.dot(heading),
+            nose: 0.0,
+            junction_ahead: None,
+            box_held: None,
+            turn: None,
+            is_held_back: false,
+            is_out_of_sight: false,
+            is_held_at_a_hut: false,
+            runs_up,
+            cruise: 0.0,
+            gap_ahead: f64::INFINITY,
+            leader_speed: 0.0,
+            is_in_the_arc: false,
+            holds_for_her: false,
+            waits_for_people: false,
+            has_its_turn: false,
+            has_stood: 0.0,
+        }
+    }
 }
 
 /// A lane's number.
@@ -107,106 +188,60 @@ pub struct CrowdSeen {
     /// px it covered since it was set down, which its stride is read from.
     pub travelled: f64,
     pub is_standing: bool,
+    /// How far the caret over it swells with a horn or a bump, 0 to 1.
+    pub swell: f64,
     /// The caret over a car that comes for her.
     pub caret: Option<crate::Caret>,
-}
-
-/// What sets a walker and a car apart. `walkers` steps every body and asks this at the points where the two differ;
-/// `walkers` implements it for people and `cars` for cars. The body is lent for the call, so a kind keeps its own state
-/// and never the body.
-pub trait LaneKind {
-    fn mover(&self) -> Mover;
-    /// The speeds it is given one of, px a second.
-    fn speeds(&self) -> (f64, f64);
-    /// Where across a corridor its lanes lie, in tiles.
-    fn lane_offsets(&self, along: i32) -> Vec<i32>;
-    fn may_be_placed_on(&self, city: CityNow<'_>, tile: Cell) -> bool;
-    fn may_stand_on(&self, city: CityNow<'_>, tile: Cell) -> bool;
-    /// Before its step: whether it moves at all in this one.
-    fn begin_step(
-        &mut self,
-        body: &mut dyn LaneBody,
-        streets: &mut Streets<'_>,
-        delta: f64,
-    ) -> bool;
-    /// How it goes in this step, of the way it wants.
-    fn paced(&mut self, body: &dyn LaneBody, streets: &mut Streets<'_>, wanted: Vec2) -> Vec2;
-    /// Its step is kept clear of the figures of the events, or held short of them.
-    fn give_way_on_the_step(
-        &mut self,
-        body: &mut dyn LaneBody,
-        streets: &mut Streets<'_>,
-        delta: f64,
-    );
-    /// What it does where it cannot go on: turns, turns round, goes round.
-    fn divert(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>, delta: f64);
-    /// It was set down anew.
-    fn on_recycled(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>);
-    /// The ground its body takes along its lane, front and back.
-    fn stride_length(&self) -> f64;
-    /// Told by the keeper before the step what she means to it; a walker does nothing with it.
-    fn be_told_of_her(&mut self, body: &dyn LaneBody, her: PastHerAnswer);
-    /// Told who is on the road before it, and whether the junction is free but for them.
-    fn be_told_of_the_road(&mut self, body: &dyn LaneBody, road: RoadBefore);
-    /// Whether it has the turn over the people at the curb.
-    fn has_its_turn(&self) -> bool;
-    /// Whether the box ahead of its nose covers `her`, at this many times its own width: 1 strikes, 2 sounds the horn.
-    /// The box behind its middle is nobody's danger. A walker's covers nobody.
-    fn covers_ahead(&self, body: &dyn LaneBody, her: Vec2, widths: f64) -> bool;
-    /// Whether it sounds its horn for somebody it reaches in this many seconds.
-    fn sounds_its_horn_at(&mut self, body: &dyn LaneBody, her: Vec2, seconds: f64) -> bool;
-}
-
-/// A body as its kind may read and change it.
-pub trait LaneBody {
-    fn now(&self) -> &LaneBodyNow;
-    /// Its place in the list of who means to step where.
-    fn its_move(&self) -> facts::MoveId;
-    /// It comes to stand here in this step.
-    fn move_to(&mut self, at: Vec2);
-    fn take_the_turn(&mut self, turn: TurnNow, run_up: f64);
-    fn drop_the_turn(&mut self);
-    /// Moved sideways inside its lane, or back in the queue.
-    fn nudge(&mut self, by: Vec2);
-    /// It stands on the map anew at an edge, as if it had left.
-    fn re_enter(&mut self);
-}
-
-/// What a kind is lent of the street round it.
-pub struct Streets<'a> {
-    pub traffic: &'a mut dyn Traffic,
-    pub curbs: &'a mut dyn CurbLines,
-    pub huts: &'a mut dyn HutLines,
-    pub past_her: &'a dyn PastHer,
-    pub turns: &'a dyn Turns,
-    pub ways: &'a dyn crate::WayFinder,
-    /// The city as it is now: whether a tile may be stood on, whether a street is held.
-    pub city: CityNow<'a>,
-    /// Who stands where and means to step where, the events' figures among them, and what a long car tells the crowd's.
-    pub moves: &'a mut Moves,
-    pub draws: &'a mut Random,
 }
 
 /// Who is on the road, whose junction is whose, and where a gap is. `cars` implements it; `walkers` and `crowd-keeper`
 /// ask. Rebuilt by the keeper once a step, and written to by whoever takes a place in it.
 pub trait Traffic {
-    /// The day's order of a lane, rebuilt from where every body is.
-    fn rebuild(&mut self, bodies: &[LaneBodyNow]);
+    /// The day's order of the lanes, rebuilt from where every car is, once the keeper has moved apart those that stood too
+    /// near.
+    fn rebuild(&mut self, cars: &[LaneBodyNow]);
+    /// A car as it is now. The keeper says it whenever it told a car something or the car stepped, so that a walker who
+    /// looks for a gap later in the same step reads the car of now.
+    fn sees(&mut self, car: &LaneBodyNow);
+    /// One step goes by for who is on the road and for what was gathered of it.
+    fn a_step_goes_by(&mut self);
+    /// Everybody is off the road.
+    fn empty(&mut self);
+
     /// How far the next one ahead of `along` in the lane is.
     fn room_ahead(&self, lane: LaneKey, along: f64) -> Option<f64>;
+    /// Whether nobody in the lane is nearer to `along` than `clear`, either way.
+    fn has_room_at(&self, lane: LaneKey, along: f64, clear: f64) -> bool;
+    /// Where the last one of the lane is.
+    fn rearmost(&self, lane: LaneKey) -> Option<f64>;
+    /// Takes a place in a lane for this step, so that nobody else is set down there; and gives the nearest back.
+    fn claim(&mut self, lane: LaneKey, along: f64);
+    fn give_back(&mut self, lane: LaneKey, along: f64);
+
+    /// The junctions' boxes that are held, each with its arms, in place of those of the step before.
+    fn rebuild_boxes(&mut self, held: &[(Cell, u8)]);
     /// Takes the junction's box for these arms; one that holds it gives it back when its tail is out.
     fn hold_box(&mut self, junction: Cell, arms: u8);
-    /// Takes a place in a lane for this step, so that nobody else is set down there.
-    fn claim(&mut self, lane: LaneKey, along: f64);
+    /// Whether somebody holds the box for an arm that is not among `arms`.
+    fn is_held_across(&self, junction: Cell, arms: u8) -> bool;
+
     /// Whether somebody who goes `over` a road finds a gap to go now.
     fn has_a_gap(&self, over: &WalkOver) -> bool;
-    /// Somebody sets out over the road; every car that comes reckons with them until they leave it.
+    /// Somebody sets out over the road; every car that comes reckons with them until they leave it. Said again each step
+    /// of the walk with where they are.
     fn sets_out(&mut self, over: &WalkOver);
     fn leaves(&mut self, who: WalkerId);
+    /// The crosswalks somebody is on: the junction, and whether the road under it runs up.
+    fn walked_over(&self) -> Vec<(Cell, bool)>;
     /// What the road before this car is, of the people on it.
     fn road_before(&self, car: CarId) -> RoadBefore;
-    /// Whether nobody new may be set down at `at`, since the day began or a road was cut.
-    fn is_held(&self, at: Vec2) -> bool;
+
+    /// No car comes in at an edge any more; with patches, none on those. Said by the keeper ([`CarsMakeWay::hold_new_cars`]).
+    fn hold_entries(&mut self, on: Option<Vec<Rect>>);
+    fn let_entries_in(&mut self);
+    /// Whether no car may come in at all, and whether none may at `at`.
+    fn holds_every_entry(&self) -> bool;
+    fn holds_the_entry_at(&self, at: Vec2) -> bool;
 }
 
 /// Somebody on foot and the road they go over: what the walkers and the cars both reckon with, so that never both go or
@@ -233,9 +268,14 @@ pub struct RoadBefore {
     /// px to where it has to stand for them, infinite for nobody.
     pub room: f64,
     pub waits_before_the_junction: bool,
-    /// The junction is free but for people, and whether the light is red.
-    pub is_free_but_for_people: bool,
-    pub is_red: bool,
+}
+
+impl RoadBefore {
+    /// Nobody is on it.
+    pub const EMPTY: Self = Self {
+        room: f64::INFINITY,
+        waits_before_the_junction: false,
+    };
 }
 
 /// The places at a curb where people wait. `walkers` implements it, the keeper empties it at a day's end.
@@ -245,6 +285,8 @@ pub trait CurbLines {
     /// Every way out gives it back through this.
     fn give_back(&mut self, who: WalkerId);
     fn is_red(&self, junction: Cell, road_runs_up: bool) -> bool;
+    /// One step goes by, with the lights as they are now.
+    fn a_step_goes_by(&mut self, city: CityNow<'_>);
     fn empty(&mut self);
 }
 
@@ -300,6 +342,36 @@ pub trait PastHer {
     fn berth_beside(&self, asked: &BerthAsk) -> f64;
 }
 
+/// How far over in its lane a vehicle is while it keeps clear of her, and how it gets there: a car of the crowd and one of
+/// the events each hold one. [`PastHer::berth_beside`] says how far over it is to be. Replaces the state of
+/// `src/crowd/lane_berth.gd`.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Berth {
+    /// px off the lane's line toward the middle of the road, how it slants as it goes, and where it is to be.
+    pub over: f64,
+    pub slant: f64,
+    pub keeps: f64,
+}
+
+impl Berth {
+    /// It goes `travel` px on.
+    pub fn drives(&mut self, travel: f64) {
+        let _ = travel;
+        todo!()
+    }
+    /// How far over it is `travel` px further on, by the four parts the way is laid in.
+    pub fn over_after(&self, travel: f64) -> f64 {
+        let _ = travel;
+        todo!()
+    }
+    /// The way of the next `length` px from `from`, straight but for this, for a car on the right side of the road
+    /// (`side` 1) or the wrong one (-1).
+    pub fn lay(&self, way: &mut DrivenWay, from: Vec2, heading: Vec2, length: f64, side: f64) {
+        let _ = (way, from, heading, length, side);
+        todo!()
+    }
+}
+
 /// How a car can brake.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Brakes {
@@ -318,6 +390,9 @@ pub struct PastHerAnswer {
     pub pace: f64,
     pub holds_before_the_junction: bool,
     pub may_set_off: bool,
+    /// She was near enough to be reckoned with, which takes time: the keeper asks for so many of the cars that stand a
+    /// step and for the others in their turn.
+    pub is_worked_out: bool,
 }
 
 impl PastHerAnswer {
@@ -327,6 +402,7 @@ impl PastHerAnswer {
         pace: f64::INFINITY,
         holds_before_the_junction: false,
         may_set_off: true,
+        is_worked_out: false,
     };
 }
 
@@ -343,143 +419,159 @@ pub struct BerthAsk {
 
 /// The field round her the crowd lives in. `walkers` implements it, the keeper moves it.
 pub trait CrowdField {
-    fn center_on(&mut self, at: Vec2);
+    /// It lies round `at`, larger where the city ends beside it.
+    fn center_on(&mut self, city: CityNow<'_>, at: Vec2);
     /// The whole city is the field, behind the title.
     fn use_city_view(&mut self, is_on: bool);
+    /// Every sidewalk has as many walkers as any other, for a still of the whole city.
+    fn use_uniform_walkers(&mut self, is_on: bool);
+    /// A walker the field leaves behind stays where it is, for an opening shot whose camera goes faster than they do.
+    fn outrun_the_walkers(&mut self, is_on: bool);
+    /// The field is the cut-out piece of the city there is, and bodies come and go at its open ends.
+    fn use_stretch(&mut self, city: CityNow<'_>);
+
+    fn is_city_view(&self) -> bool;
+    fn weighs_walkers_uniformly(&self) -> bool;
+    fn outruns_its_walkers(&self) -> bool;
+    fn has_stretch(&self) -> bool;
+    /// The open ends of the cut-out piece, in the city's order.
+    fn ends_of_the_stretch(&self) -> &[StretchEnd];
+    /// Its middle, how far it reaches to each side, and the place it was laid round, which differs from the middle only
+    /// for a cut-out piece.
+    fn center(&self) -> Vec2;
+    fn half_extent(&self) -> f64;
+    fn looks_at(&self) -> Vec2;
     fn has_left(&self, at: Vec2) -> bool;
     /// Where nobody is set down in sight of an edge.
     fn well_inside(&self) -> Rect;
     /// From where to where along the corridors that run up, or across.
     fn along_bounds(&self, runs_up: bool) -> (f64, f64);
     /// The first and the last corridor of the field that runs so, round `here` where one is given.
-    fn corridors(&self, runs_up: bool, here: Option<f64>) -> (i32, i32);
+    fn corridors(&self, runs_up: bool, here: Option<f64>) -> (i64, i64);
 }
 
-/// Where in the lanes a body may be set down. `walkers` implements it. The rooftop camera of the title asks it too.
+/// An open end of a cut-out piece of the city, where a street goes on that is not there.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StretchEnd {
+    pub runs_up: bool,
+    pub corridor: i64,
+    /// The last tile along the street.
+    pub along: i64,
+    /// The way in: 1 where the street's places grow, else -1.
+    pub inward: f64,
+}
+
+/// Where in the lanes a car may be set down. `walkers` implements it. The rooftop camera of the title asks it too.
 pub trait LanePlaces {
     /// The stretches of `lane` inside `bounds` a body may stand on.
-    fn stretches_within(&self, lane: LaneKey, bounds: (f64, f64)) -> Vec<(f64, f64)>;
+    fn stretches_within(
+        &self,
+        city: CityNow<'_>,
+        lane: LaneKey,
+        bounds: (f64, f64),
+    ) -> Vec<(f64, f64)>;
     /// The place at `roll` (0 to 1) of all of them together, `None` where there is none.
-    fn place_within(&self, lane: LaneKey, bounds: (f64, f64), roll: f64) -> Option<f64>;
+    fn place_within(
+        &self,
+        city: CityNow<'_>,
+        lane: LaneKey,
+        bounds: (f64, f64),
+        roll: f64,
+    ) -> Option<f64>;
 }
 
-/// The city seen from above behind the title: where the camera goes. `figures` implements it, the keeper asks, so that
-/// nobody comes into its picture from nowhere.
+/// The cars of an opening shot, worked out before it runs so that its picture is never empty of them. `figures`
+/// implements it, the keeper asks, so that nobody comes into its picture from nowhere.
 pub trait PanOverTheCity {
+    /// Works the whole shot out: who drives where and when while the camera goes this way, no two of a lane nearer than
+    /// `room_in_a_lane`. All draws of the shot are taken here.
+    fn plan(
+        &mut self,
+        city: CityNow<'_>,
+        way: &dyn crate::CameraWay,
+        places: &dyn LanePlaces,
+        room_in_a_lane: f64,
+        draws: &mut Random,
+    );
     fn picture_at(&self, moment: f64) -> Rect;
     fn is_unseen(&self, at: Vec2, moment: f64) -> bool;
-    /// The next body that comes in after `now`: its lane, where along it, and when.
-    fn next(&mut self, now: f64) -> Option<(LaneKey, f64, f64)>;
+    /// The next car that is on its way by `now`, each given out once.
+    fn next(&mut self, now: f64) -> Option<PannedCar>;
 }
 
-/// A body that does what its kind tells it, each thing written down.
-#[derive(Clone, Debug)]
-pub struct FakeLaneBody {
-    pub now: LaneBodyNow,
-    pub its_move: facts::MoveId,
-    pub nudged: Vec<Vec2>,
-    pub entered_anew: u32,
-}
-
-impl LaneBody for FakeLaneBody {
-    fn now(&self) -> &LaneBodyNow {
-        &self.now
-    }
-    fn its_move(&self) -> facts::MoveId {
-        self.its_move
-    }
-    fn move_to(&mut self, at: Vec2) {
-        self.now.place = at;
-    }
-    fn take_the_turn(&mut self, turn: TurnNow, _run_up: f64) {
-        self.now.turn = Some(turn);
-    }
-    fn drop_the_turn(&mut self) {
-        self.now.turn = None;
-    }
-    fn nudge(&mut self, by: Vec2) {
-        self.nudged.push(by);
-        self.now.place += by;
-    }
-    fn re_enter(&mut self) {
-        self.entered_anew += 1;
-    }
-}
-
-/// A kind with one speed that goes the way it wants and gives way to nobody, for whoever steps bodies.
-#[derive(Clone, Debug)]
-pub struct FakeLaneKind {
-    pub mover: Mover,
+/// A car of an opening shot.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PannedCar {
+    pub lane: LaneKey,
+    pub heading: Vec2,
     pub speed: f64,
-    pub told_of_her: Vec<PastHerAnswer>,
-    pub diverted: u32,
+    /// Where it is at the moment `since`, and when it is in the picture, in seconds of the shot.
+    pub from: Vec2,
+    pub since: f64,
+    pub enters: f64,
+    pub leaves: f64,
 }
 
-impl LaneKind for FakeLaneKind {
-    fn mover(&self) -> Mover {
-        self.mover
-    }
-    fn speeds(&self) -> (f64, f64) {
-        (self.speed, self.speed)
-    }
-    fn lane_offsets(&self, _along: i32) -> Vec<i32> {
-        vec![0]
-    }
-    fn may_be_placed_on(&self, _city: CityNow<'_>, _tile: Cell) -> bool {
-        true
-    }
-    fn may_stand_on(&self, _city: CityNow<'_>, _tile: Cell) -> bool {
-        true
-    }
-    fn begin_step(
-        &mut self,
-        _body: &mut dyn LaneBody,
-        _streets: &mut Streets<'_>,
-        _delta: f64,
-    ) -> bool {
-        true
-    }
-    fn paced(&mut self, _body: &dyn LaneBody, _streets: &mut Streets<'_>, wanted: Vec2) -> Vec2 {
-        wanted
-    }
-    fn give_way_on_the_step(
-        &mut self,
-        _body: &mut dyn LaneBody,
-        _streets: &mut Streets<'_>,
-        _delta: f64,
-    ) {
-    }
-    fn divert(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) {
-        self.diverted += 1;
-    }
-    fn on_recycled(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>) {}
-    fn stride_length(&self) -> f64 {
-        0.0
-    }
-    fn be_told_of_her(&mut self, _body: &dyn LaneBody, her: PastHerAnswer) {
-        self.told_of_her.push(her);
-    }
-    fn be_told_of_the_road(&mut self, _body: &dyn LaneBody, _road: RoadBefore) {}
-    fn has_its_turn(&self) -> bool {
-        false
-    }
-    fn covers_ahead(&self, _body: &dyn LaneBody, _her: Vec2, _widths: f64) -> bool {
-        false
-    }
-    fn sounds_its_horn_at(&mut self, _body: &dyn LaneBody, _her: Vec2, _seconds: f64) -> bool {
-        false
+impl PannedCar {
+    /// Where it is at `moment`.
+    pub fn at(&self, moment: f64) -> Vec2 {
+        self.from + self.heading * (self.speed * (moment - self.since))
     }
 }
 
-/// A field, places and a pan over a still square.
+/// Lanes no car can get out of today: a car in one stands and is taken off where nobody sees it. `crowd-keeper`
+/// implements it, the bodies ask.
+pub trait Pockets {
+    /// Whether `place` is anywhere near one, which is quick to say.
+    fn may_hold(&self, place: Vec2) -> bool;
+    fn holds(&self, tile: Cell) -> bool;
+}
+
+/// How far a street is free of everything, for the look ahead of a body. `walkers` implements it, the keeper freshens it
+/// once a step.
+pub trait ClearRuns {
+    fn refresh(&mut self, city: CityNow<'_>);
+    /// How many tiles from `from` on, `limit` at most, nothing stands on for this kind of body, by the numbers of
+    /// [`base::crowd_numbers`] ([`crate::LaneKind::clear_ground_kind`]).
+    fn clear_run(&self, kind: i64, from: Cell, step: Cell, limit: u32) -> u32;
+}
+
+/// A field, places, no pockets and a clear street over a still square.
 #[derive(Clone, Copy, Debug)]
 pub struct FakeField(pub Rect);
 
 impl CrowdField for FakeField {
-    fn center_on(&mut self, at: Vec2) {
+    fn center_on(&mut self, _city: CityNow<'_>, at: Vec2) {
         self.0 = Rect::at(at - self.0.size / 2.0, self.0.size);
     }
     fn use_city_view(&mut self, _is_on: bool) {}
+    fn use_uniform_walkers(&mut self, _is_on: bool) {}
+    fn outrun_the_walkers(&mut self, _is_on: bool) {}
+    fn use_stretch(&mut self, _city: CityNow<'_>) {}
+    fn is_city_view(&self) -> bool {
+        false
+    }
+    fn weighs_walkers_uniformly(&self) -> bool {
+        false
+    }
+    fn outruns_its_walkers(&self) -> bool {
+        false
+    }
+    fn has_stretch(&self) -> bool {
+        false
+    }
+    fn ends_of_the_stretch(&self) -> &[StretchEnd] {
+        &[]
+    }
+    fn center(&self) -> Vec2 {
+        self.0.position + self.0.size / 2.0
+    }
+    fn half_extent(&self) -> f64 {
+        self.0.size.x() / 2.0
+    }
+    fn looks_at(&self) -> Vec2 {
+        self.center()
+    }
     fn has_left(&self, at: Vec2) -> bool {
         !self.0.has_point(at)
     }
@@ -494,29 +586,65 @@ impl CrowdField for FakeField {
             (from.x(), to.x())
         }
     }
-    fn corridors(&self, _runs_up: bool, _here: Option<f64>) -> (i32, i32) {
+    fn corridors(&self, _runs_up: bool, _here: Option<f64>) -> (i64, i64) {
         (0, 0)
     }
 }
 
 impl LanePlaces for FakeField {
-    fn stretches_within(&self, _lane: LaneKey, bounds: (f64, f64)) -> Vec<(f64, f64)> {
+    fn stretches_within(
+        &self,
+        _city: CityNow<'_>,
+        _lane: LaneKey,
+        bounds: (f64, f64),
+    ) -> Vec<(f64, f64)> {
         vec![bounds]
     }
-    fn place_within(&self, _lane: LaneKey, bounds: (f64, f64), roll: f64) -> Option<f64> {
+    fn place_within(
+        &self,
+        _city: CityNow<'_>,
+        _lane: LaneKey,
+        bounds: (f64, f64),
+        roll: f64,
+    ) -> Option<f64> {
         Some(bounds.0 + (bounds.1 - bounds.0) * roll)
     }
 }
 
 impl PanOverTheCity for FakeField {
+    fn plan(
+        &mut self,
+        _city: CityNow<'_>,
+        _way: &dyn crate::CameraWay,
+        _places: &dyn LanePlaces,
+        _room_in_a_lane: f64,
+        _draws: &mut Random,
+    ) {
+    }
     fn picture_at(&self, _moment: f64) -> Rect {
         self.0
     }
     fn is_unseen(&self, at: Vec2, _moment: f64) -> bool {
         !self.0.has_point(at)
     }
-    fn next(&mut self, _now: f64) -> Option<(LaneKey, f64, f64)> {
+    fn next(&mut self, _now: f64) -> Option<PannedCar> {
         None
+    }
+}
+
+impl Pockets for FakeField {
+    fn may_hold(&self, _place: Vec2) -> bool {
+        false
+    }
+    fn holds(&self, _tile: Cell) -> bool {
+        false
+    }
+}
+
+impl ClearRuns for FakeField {
+    fn refresh(&mut self, _city: CityNow<'_>) {}
+    fn clear_run(&self, _kind: i64, _from: Cell, _step: Cell, limit: u32) -> u32 {
+        limit
     }
 }
 
@@ -524,6 +652,7 @@ impl PanOverTheCity for FakeField {
 #[derive(Clone, Debug, Default)]
 pub struct FakeCrowd {
     pub bodies: Vec<LaneBodyNow>,
+    pub seen: Vec<CrowdSeen>,
     /// Those an event may choose: number, place, coat.
     pub walkers: Vec<(WalkerId, Vec2, Color)>,
     pub huts: Vec<GateId>,
@@ -532,7 +661,7 @@ pub struct FakeCrowd {
     pub huts_seen_from: f64,
     pub lines: Vec<(GateId, InLine)>,
     pub inside: Vec<(GateId, InLine)>,
-    pub freed: Vec<Rect>,
+    pub freed: Vec<Cell>,
     pub cars_are_held: bool,
 }
 
@@ -547,18 +676,25 @@ impl PassersBy for FakeCrowd {
         let place = self.walkers.iter().find(|here| here.0 == walker)?.1;
         (place.distance_to(at) <= reach).then_some(place)
     }
-    fn give_up_the_walker(&mut self, walker: WalkerId) -> Option<(Vec2, Color)> {
+    fn give_up_the_walker(
+        &mut self,
+        walker: WalkerId,
+        huts: &mut dyn HutLines,
+    ) -> Option<(Vec2, Color)> {
         let line = self.walkers.iter().position(|here| here.0 == walker)?;
+        for hut in huts.huts().to_vec() {
+            huts.leave(hut, InLine::Walker(walker));
+        }
         let (_, place, coat) = self.walkers.remove(line);
         Some((place, coat))
     }
 }
 
 impl CarsMakeWay for FakeCrowd {
-    fn recycle_cars_on(&mut self, ground: Rect) {
-        self.freed.push(ground);
+    fn recycle_cars_on(&mut self, _around: &mut AroundTheCrowd<'_>, tiles: &[Cell]) {
+        self.freed.extend_from_slice(tiles);
     }
-    fn hold_new_cars(&mut self, _on: Option<Vec<Rect>>) {
+    fn hold_new_cars(&mut self, _around: &mut AroundTheCrowd<'_>, _on: Option<Vec<Rect>>) {
         self.cars_are_held = true;
     }
     fn let_cars_in(&mut self) {
@@ -573,9 +709,17 @@ impl Crowd for FakeCrowd {
     fn car_that_struck_her(&self) -> Option<CarId> {
         None
     }
+    fn seen(&self) -> Vec<&CrowdSeen> {
+        self.seen.iter().collect()
+    }
 }
 
 impl HutLines for FakeCrowd {
+    fn open_for_the_day(&mut self, huts: &[(GateId, Vec2)]) {
+        (self.huts, self.huts_stand_at) = huts.iter().copied().unzip();
+        self.lines.clear();
+        self.inside.clear();
+    }
     fn huts(&self) -> &[GateId] {
         &self.huts
     }
@@ -621,6 +765,7 @@ impl HutLines for FakeCrowd {
 /// An empty road with every light green: what is taken is written down, and held as long as it is not given back.
 #[derive(Clone, Debug, Default)]
 pub struct FakeTraffic {
+    pub cars: Vec<LaneBodyNow>,
     pub boxes: Vec<(Cell, u8)>,
     pub claimed: Vec<(LaneKey, f64)>,
     pub on_the_road: Vec<WalkOver>,
@@ -628,12 +773,23 @@ pub struct FakeTraffic {
     /// No walker finds a gap.
     pub is_full: bool,
     pub is_red: bool,
+    /// The patches no car comes in on; the whole city with `None`.
+    pub held: Option<Option<Vec<Rect>>>,
 }
 
 impl Traffic for FakeTraffic {
-    fn rebuild(&mut self, _bodies: &[LaneBodyNow]) {
-        self.boxes.clear();
-        self.claimed.clear();
+    fn rebuild(&mut self, cars: &[LaneBodyNow]) {
+        self.cars = cars.to_vec();
+        self.claimed = cars.iter().map(|car| (car.lane, car.along)).collect();
+    }
+    fn sees(&mut self, car: &LaneBodyNow) {
+        if let Some(kept) = self.cars.iter_mut().find(|kept| kept.id == car.id) {
+            kept.clone_from(car);
+        }
+    }
+    fn a_step_goes_by(&mut self) {}
+    fn empty(&mut self) {
+        self.on_the_road.clear();
     }
     fn room_ahead(&self, lane: LaneKey, along: f64) -> Option<f64> {
         let ahead = self
@@ -642,31 +798,66 @@ impl Traffic for FakeTraffic {
             .filter(|(at, place)| *at == lane && *place > along);
         ahead.map(|(_, place)| place - along).min_by(f64::total_cmp)
     }
-    fn hold_box(&mut self, junction: Cell, arms: u8) {
-        self.boxes.push((junction, arms));
+    fn has_room_at(&self, lane: LaneKey, along: f64, clear: f64) -> bool {
+        let is_near = |(at, place): &(LaneKey, f64)| *at == lane && (place - along).abs() < clear;
+        !self.claimed.iter().any(is_near)
+    }
+    fn rearmost(&self, lane: LaneKey) -> Option<f64> {
+        let its = self.claimed.iter().filter(|(at, _)| *at == lane);
+        its.map(|(_, place)| *place).min_by(f64::total_cmp)
     }
     fn claim(&mut self, lane: LaneKey, along: f64) {
         self.claimed.push((lane, along));
+    }
+    fn give_back(&mut self, lane: LaneKey, along: f64) {
+        let far = |line: &usize| (self.claimed[*line].1 - along).abs();
+        let its = (0..self.claimed.len()).filter(|line| self.claimed[*line].0 == lane);
+        if let Some(nearest) = its.min_by(|one, two| far(one).total_cmp(&far(two))) {
+            self.claimed.remove(nearest);
+        }
+    }
+    fn rebuild_boxes(&mut self, held: &[(Cell, u8)]) {
+        self.boxes = held.to_vec();
+    }
+    fn hold_box(&mut self, junction: Cell, arms: u8) {
+        self.boxes.push((junction, arms));
+    }
+    fn is_held_across(&self, junction: Cell, arms: u8) -> bool {
+        let is_across = |(at, held): &(Cell, u8)| *at == junction && held & !arms != 0;
+        self.boxes.iter().any(is_across)
     }
     fn has_a_gap(&self, _over: &WalkOver) -> bool {
         !self.is_full
     }
     fn sets_out(&mut self, over: &WalkOver) {
+        self.leaves(over.who);
         self.on_the_road.push(*over);
     }
     fn leaves(&mut self, who: WalkerId) {
         self.on_the_road.retain(|over| over.who != who);
     }
-    fn road_before(&self, _car: CarId) -> RoadBefore {
-        RoadBefore {
-            room: f64::INFINITY,
-            waits_before_the_junction: false,
-            is_free_but_for_people: true,
-            is_red: self.is_red,
-        }
+    fn walked_over(&self) -> Vec<(Cell, bool)> {
+        let over = self.on_the_road.iter();
+        over.map(|over| (over.junction, over.road_runs_up))
+            .collect()
     }
-    fn is_held(&self, _at: Vec2) -> bool {
-        false
+    fn road_before(&self, _car: CarId) -> RoadBefore {
+        RoadBefore::EMPTY
+    }
+    fn hold_entries(&mut self, on: Option<Vec<Rect>>) {
+        self.held = Some(on);
+    }
+    fn let_entries_in(&mut self) {
+        self.held = None;
+    }
+    fn holds_every_entry(&self) -> bool {
+        self.held == Some(None)
+    }
+    fn holds_the_entry_at(&self, at: Vec2) -> bool {
+        self.held.as_ref().is_some_and(|on| {
+            on.as_ref()
+                .is_none_or(|patches| patches.iter().any(|patch| patch.has_point(at)))
+        })
     }
 }
 
@@ -683,6 +874,7 @@ impl CurbLines for FakeTraffic {
     fn is_red(&self, _junction: Cell, _road_runs_up: bool) -> bool {
         self.is_red
     }
+    fn a_step_goes_by(&mut self, _city: CityNow<'_>) {}
     fn empty(&mut self) {
         self.waiting.clear();
     }

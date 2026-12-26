@@ -189,18 +189,18 @@ SitingMaker	events-sent-to-her
 WalkEvents	events-sent-to-her
 WalkSiting	events-sent-to-her
 EventBarrierPost	events-that-chase
-EventDoorQueue	events-that-chase
 EventFlock	events-that-chase
 EventGrab	events-that-chase
 EventInvestigation	events-that-chase
 EventOfficer	events-that-chase
 EventPursuit	events-that-chase
 RoadblockFarGuard	events-that-chase
-TrailingBack	events-that-chase
 EventCarBerth	events-that-drive-or-leave
 EventCarDriving	events-that-drive-or-leave
 EventDeparture	events-that-drive-or-leave
+EventDoorQueue	events-that-drive-or-leave
 EventRouteWalk	events-that-drive-or-leave
+TrailingBack	events-that-drive-or-leave
 WayOn	events-that-drive-or-leave
 AttemptSpendState	facts
 BlockLayout	facts
@@ -360,6 +360,7 @@ Leash	looks-of-people-and-animals
 LooseDogLook	looks-of-people-and-animals
 PursuerLook	looks-of-people-and-animals
 RankLook	looks-of-people-and-animals
+Rant	looks-of-people-and-animals
 RatLook	looks-of-people-and-animals
 SpreadLook	looks-of-people-and-animals
 SteamLook	looks-of-people-and-animals
@@ -408,9 +409,9 @@ EventDrawer	picture-tables
 EventFootprints	picture-tables
 EventLooks	picture-tables
 EventPictures	picture-tables
+EventScenery	picture-tables
 PlacementPictures	picture-tables
 PursuerPose	picture-tables
-Rant	picture-tables
 Bump	ports
 CameraFocus	ports
 CameraView	ports
@@ -444,7 +445,6 @@ WarningBoard	ports
 WayIn	ports
 WhereSheIs	ports
 ContactPoint	resistance
-DroppingArm	resistance
 HandPlaces	resistance
 NeighborStarts	resistance
 RaidVans	resistance
@@ -605,6 +605,7 @@ CordonRibbon	the-cordon
 CordonStringer	the-cordon
 CordonTape	the-cordon
 CordonTrail	the-cordon
+DroppingArm	the-cordon
 KeptWalkField	the-cordon
 ParkCordon	the-cordon
 ParkCordonGround	the-cordon
@@ -613,7 +614,6 @@ Blackout	the-event-manager
 CheckpointController	the-event-manager
 DayPlanner	the-event-manager
 EventManager	the-event-manager
-EventScenery	the-event-manager
 EventSources	the-event-manager
 EventSpawner	the-event-manager
 EventStreaming	the-event-manager

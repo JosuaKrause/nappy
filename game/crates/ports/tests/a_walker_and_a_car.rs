@@ -1,11 +1,10 @@
 //! How a walker and a car of the crowd take a step: the list of who means to step where and the city, both lent in
 //! [`Streets`]. The contract's own proof, no deeper than its calls need.
 
-use base::{Cell, CitySizes, Random, StreetLattice, Vec2};
+use base::{Cell, CitySizes, Rect, StreetLattice, Vec2};
 use facts::{CityDraft, CityNow, MoveProposal, Mover, Moves, Today, WorldMap};
 use ports::{
-    CrowdId, FakeLaneBody, FakePastHer, FakeTraffic, FakeWays, LaneBody, LaneBodyNow, LaneKey,
-    Streets, WalkerId,
+    CrowdId, FakeLaneBody, FakePastHer, FakeTraffic, FakeWays, LaneBody, Streets, WalkerId,
 };
 use std::rc::Rc;
 
@@ -56,37 +55,15 @@ fn a_car_gives_way(body: &mut dyn LaneBody, half: Vec2, streets: &mut Streets<'_
 
 /// `lane_mover.gd`, the end of a step: what was proposed and cleared is where the body stands.
 fn end_the_step(body: &mut dyn LaneBody, streets: &mut Streets<'_>) {
-    if let Some(proposal) = streets.moves.proposed.the_move_mut(body.its_move()) {
-        let stands = proposal.commit();
-        body.move_to(stands);
+    let proposal = streets.moves.proposed.the_move_mut(body.its_move());
+    if let Some(stands) = proposal.map(MoveProposal::commit) {
+        body.stand_at(stands, streets);
     }
 }
 
 fn a_body_at(place: Vec2, moves: &mut Moves) -> FakeLaneBody {
-    let its_move = moves.proposed.join(MoveProposal::new(true), place);
-    let heading = Vec2::new(1.0, 0.0);
-    let now = LaneBodyNow {
-        id: CrowdId::Walker(WalkerId(0)),
-        place,
-        heading,
-        velocity: heading * 60.0,
-        speed: 60.0,
-        lane: LaneKey(0),
-        along: place.x(),
-        nose: 0.0,
-        junction_ahead: None,
-        box_held: None,
-        turn: None,
-        is_held_back: false,
-        is_out_of_sight: false,
-        is_held_at_a_hut: false,
-    };
-    FakeLaneBody {
-        now,
-        its_move,
-        nudged: Vec::new(),
-        entered_anew: 0,
-    }
+    let id = CrowdId::Walker(WalkerId(0));
+    FakeLaneBody::standing(id, place, Vec2::new(1.0, 0.0), moves).going_at(60.0)
 }
 
 #[test]
@@ -130,7 +107,9 @@ fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
         FakeTraffic::default(),
         ports::FakeCrowd::default(),
     );
-    let (past_her, ways, mut draws) = (FakePastHer::default(), FakeWays::default(), Random::new(1));
+    let (past_her, ways) = (FakePastHer::default(), FakeWays::default());
+    let view = ports::CrowdView::default();
+    let field = ports::FakeField(Rect::at(Vec2::default(), Vec2::new(640.0, 128.0)));
     let mut streets = Streets {
         traffic: &mut traffic,
         curbs: &mut curbs,
@@ -140,7 +119,10 @@ fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
         ways: &ways,
         city,
         moves: &mut moves,
-        draws: &mut draws,
+        field: &field,
+        pockets: &field,
+        clear: &field,
+        view: &view,
     };
     let walked_from = walker.now.place;
     assert!(a_walker_gives_way(&mut walker, &mut streets));

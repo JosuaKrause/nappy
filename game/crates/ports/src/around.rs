@@ -45,8 +45,10 @@ pub trait Dressing {
     fn ground_of(&self, city: facts::CityNow<'_>, tile: Cell, day: u32) -> i64;
     /// Everything laid out: sacks, litter, fixtures. The picture's name and where it stands.
     fn laid(&self) -> &[(&'static str, Vec2)];
-    /// The heaps on ground a plan needs are moved aside.
-    fn make_way_for(&mut self, tiles: &[Cell]);
+    /// The heaps where a plan will stand are moved aside, and from now on nothing is laid there. A heap that is solid is
+    /// written on `today` where it went and off it where it was, at once. The root calls it from
+    /// [`crate::HoldsGround::make_way_for`], for every plan laid after dawn and every event that comes without one.
+    fn make_way_for(&mut self, plan: &facts::EventPlan, today: &mut facts::Today);
     /// The tag on the front before this tile, and whether that front keeps bare.
     fn tag_at(&self, tile: Cell) -> Option<TagNow>;
     fn keeps_bare(&self, tile: Cell) -> bool;
@@ -66,7 +68,8 @@ pub struct FakeDressing {
     pub ground: i64,
     pub laid: Vec<(&'static str, Vec2)>,
     pub tags: Vec<(Cell, TagNow)>,
-    pub moved_from: Vec<Cell>,
+    /// Where each plan was placed that heaps gave way to.
+    pub gave_way: Vec<Vec2>,
 }
 
 impl Dressing for FakeDressing {
@@ -76,8 +79,8 @@ impl Dressing for FakeDressing {
     fn laid(&self) -> &[(&'static str, Vec2)] {
         &self.laid
     }
-    fn make_way_for(&mut self, tiles: &[Cell]) {
-        self.moved_from.extend_from_slice(tiles);
+    fn make_way_for(&mut self, plan: &facts::EventPlan, _today: &mut facts::Today) {
+        self.gave_way.push(plan.placed_at());
     }
     fn tag_at(&self, tile: Cell) -> Option<TagNow> {
         self.tags
@@ -194,15 +197,85 @@ pub trait KeptWalk {
     fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32];
 }
 
-/// The cordon as the resistance commands it. Implemented by `the-cordon`.
+/// The cordon as the resistance commands it. Implemented by `the-cordon`; the root holds it and lends it to the
+/// resistance for its step.
 pub trait Cordon {
-    /// It goes up round this ground with this many officers.
-    fn go_up(&mut self, round: CellRect, officers: u32);
-    fn come_down(&mut self);
+    /// It is to go up round the park of this block, in place of whatever stood; its officers set out in the next step, from
+    /// out of her sight. `day_shut` is what the day keeps shut.
+    fn go_up(&mut self, city: facts::CityNow<'_>, park: Cell, day_shut: &[Cell]);
+    /// Its step, taken inside the resistance's: the officers walk, lay their tape, bring people out and leave, and once
+    /// everybody she could be caught by is out the last gap is closed. Tape is written on the ground at once, each stretch
+    /// as its own body. Where she is shut in, the day's loss is told ([`crate::Told::HardFail`]).
+    fn step(&mut self, delta: f64, around: &mut crate::AroundHer<'_>, folk: &mut dyn ParkFolk);
+    /// It is gone, its tape off the ground.
+    fn come_down(&mut self, today: &mut facts::Today);
+    /// Whether every stretch is taped.
+    fn is_closed(&self) -> bool;
+    /// What its look draws from.
+    fn seen(&self) -> &CordonSeen;
     /// Whether it lets nobody through at `at`.
     fn shuts(&self, at: Vec2) -> bool;
     /// Whether everybody it wanted out of the park is out.
     fn is_empty_of_people(&self) -> bool;
+}
+
+/// What the cordon is drawn from: its tapes, its officers, and the people who walk out.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CordonSeen {
+    /// Each stretch that is taped, from where to where, and the ribbon an officer pulls behind him.
+    pub tapes: Vec<(Vec2, Vec2)>,
+    pub ribbons: Vec<(Vec2, Vec2)>,
+    /// The poles that are planted.
+    pub poles: Vec<Vec2>,
+    pub officers: Vec<CordonOfficerSeen>,
+    pub leavers: Vec<ParkPersonSeen>,
+}
+
+/// One officer of the cordon.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CordonOfficerSeen {
+    pub place_before: Vec2,
+    pub place: Vec2,
+    pub heading: Vec2,
+    pub travelled: f64,
+    /// Seconds he has stood, 0 for one who walks.
+    pub stood: f64,
+    /// Tells his standing about from the others'.
+    pub seed: u32,
+    pub has_a_pole: bool,
+}
+
+/// A cordon that is closed as soon as it steps, and counts its steps.
+#[derive(Clone, Debug, Default)]
+pub struct FakeCordon {
+    pub round: Option<Cell>,
+    pub steps: u32,
+    pub seen: CordonSeen,
+}
+
+impl Cordon for FakeCordon {
+    fn go_up(&mut self, _city: facts::CityNow<'_>, park: Cell, _day_shut: &[Cell]) {
+        self.round = Some(park);
+        self.steps = 0;
+    }
+    fn step(&mut self, _: f64, _around: &mut crate::AroundHer<'_>, _folk: &mut dyn ParkFolk) {
+        self.steps += 1;
+    }
+    fn come_down(&mut self, _today: &mut facts::Today) {
+        self.round = None;
+    }
+    fn is_closed(&self) -> bool {
+        self.round.is_some() && self.steps > 0
+    }
+    fn seen(&self) -> &CordonSeen {
+        &self.seen
+    }
+    fn shuts(&self, _at: Vec2) -> bool {
+        false
+    }
+    fn is_empty_of_people(&self) -> bool {
+        self.is_closed()
+    }
 }
 
 /// Who is in a park. Implemented by `park-people`, asked by `the-cordon`, which sends them home.
@@ -366,12 +439,10 @@ impl Page for FakePage {
     }
 }
 
-/// A cordon, a park and a kept way that are what they are told to be.
+/// A park and a kept way that are what they are told to be.
 #[derive(Clone, Debug, Default)]
 pub struct FakePark {
     pub people: Vec<(u32, ParkPersonSeen)>,
-    pub up: Option<(CellRect, u32)>,
-    pub shut: Vec<Rect>,
     pub lengths: Vec<i32>,
     pub laid: Vec<(Cell, Vec<Cell>)>,
 }
@@ -392,21 +463,6 @@ impl ParkFolk for FakePark {
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen> {
         let line = self.people.iter().position(|(here, _)| *here == person)?;
         Some(self.people.remove(line).1)
-    }
-}
-
-impl Cordon for FakePark {
-    fn go_up(&mut self, round: CellRect, officers: u32) {
-        self.up = Some((round, officers));
-    }
-    fn come_down(&mut self) {
-        self.up = None;
-    }
-    fn shuts(&self, at: Vec2) -> bool {
-        self.up.is_some() && self.shut.iter().any(|ground| ground.has_point(at))
-    }
-    fn is_empty_of_people(&self) -> bool {
-        self.people.is_empty()
     }
 }
 

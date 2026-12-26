@@ -1,8 +1,8 @@
 //! What dawn's parts ask of each other while a day is planned: the ground for a row, the plan a row gets at a tile, and
 //! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `seals`, `resistance` and
-//! the manager are handed them.
+//! the manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
 
-use base::{BlockerRole, Cell, Random, StreetSide, Vec2};
+use base::{BlockerRole, Cell, CellRect, Random, Rect, StreetSide, Vec2};
 use facts::{CityNow, EventPlan};
 use rows::EventDef;
 use std::rc::Rc;
@@ -17,14 +17,9 @@ pub trait GroundForRows {
     /// The house fronts whose road is too short for the vehicle that comes to them. They are offered too, after the
     /// others: the engine still comes near.
     fn fronts_short_of_road(&self, row: &Rc<EventDef>) -> &[Cell];
-    /// Where such a vehicle stops for a front at `at`, nearest first; the second place is the way it drives in.
-    fn stops_for(
-        &self,
-        city: CityNow<'_>,
-        at: Vec2,
-        within: f64,
-        burning: Vec2,
-    ) -> Vec<(Vec2, Vec2)>;
+    /// Where such a vehicle stops for a front at `at`, nearest first; `burning` is the middle of what burns there
+    /// ([`crate::middle_of_the_fire`]). The roads to a stop are [`crate::roads_to_a_stop`].
+    fn stops_for(&self, city: CityNow<'_>, at: Vec2, within: f64, burning: Vec2) -> Vec<FrontStop>;
     /// Where a loudspeaker mast stands today: its name and its foot.
     fn mast_sites(&self) -> &[(String, Vec2)];
     /// Whether one could stand here: on a sidewalk, clear of every door.
@@ -35,21 +30,39 @@ pub trait GroundForRows {
     fn is_a_wall_by_cost(&self, row: &Rc<EventDef>) -> bool;
 }
 
+/// A place a vehicle stops at before a front, for each way it may leave the road again by.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FrontStop(pub Vec<StopOnAWay>);
+
+/// A stop for one that has the road behind it in the direction `out`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StopOnAWay {
+    pub out: Vec2,
+    pub at: Vec2,
+    /// The place farthest on in its block it could still stop at, which a road round a corner may not come in beyond.
+    pub furthest: Vec2,
+}
+
 /// Makes a row's plan at a tile. How a thing nobody planned faces and how a plan is parked along its curb are
 /// [`facts::plan::placing`]'s. Replaces what is asked of `src/events/model/plan_builder.gd`.
 pub trait BuildsPlans {
-    /// The plan: turned, given its route and its boxes. It draws from `draws`, whose place in its stream the caller
-    /// answers for.
-    fn build(
-        &self,
-        city: CityNow<'_>,
-        row: &Rc<EventDef>,
-        tile: Cell,
-        draws: &mut Random,
-        facing: Option<Vec2>,
-    ) -> EventPlan;
+    /// The plan: turned, given its route and its boxes; `None` where the row's route has no room from there. It draws from
+    /// `draws`, whose place in its stream the caller answers for, and at most once, for a route that could go either way.
+    fn build(&self, city: CityNow<'_>, asked: &BuildAsk, draws: &mut Random) -> Option<EventPlan>;
     /// How many tiles are free from `tile` on this way.
     fn room_along(&self, city: CityNow<'_>, tile: Cell, way: Cell) -> u32;
+}
+
+/// What a plan is asked for.
+#[derive(Clone, Debug)]
+pub struct BuildAsk {
+    pub row: Rc<EventDef>,
+    pub tile: Cell,
+    /// Its route stays inside this ground; with no size, anywhere.
+    pub within: CellRect,
+    /// Its route goes through the bodies that stand there today: dawn's draw, whose units come out the same whatever was
+    /// laid before.
+    pub passes_todays_bodies: bool,
 }
 
 /// Whether a plan leaves everybody the room the street's rules owe them. Replaces
@@ -82,6 +95,8 @@ pub trait RoomOnTheStreet {
         candidate: &EventPlan,
         among: &[&EventPlan],
     ) -> bool;
+    /// This ground is kept quiet for the rest of the day. Said once, by the first day's lessons; it only adds a refusal.
+    fn keep_quiet(&mut self, ground: &[Rect]);
     /// The plans round `candidate` a rule could look at.
     fn round(&self, candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize>;
 }
@@ -164,7 +179,7 @@ impl ViewBag for FakeBag {
 #[derive(Clone, Debug, Default)]
 pub struct FakeStreet {
     pub offers: Vec<(Cell, f64)>,
-    pub stops: Vec<(Vec2, Vec2)>,
+    pub stops: Vec<FrontStop>,
     pub walls: Vec<&'static str>,
     pub plan: Option<EventPlan>,
     pub room: crate::Answers<Cell, RoomLeft>,
@@ -186,7 +201,7 @@ impl GroundForRows for FakeStreet {
         _at: Vec2,
         _within: f64,
         _burning: Vec2,
-    ) -> Vec<(Vec2, Vec2)> {
+    ) -> Vec<FrontStop> {
         self.stops.clone()
     }
     fn mast_sites(&self) -> &[(String, Vec2)] {
@@ -207,12 +222,10 @@ impl BuildsPlans for FakeStreet {
     fn build(
         &self,
         _city: CityNow<'_>,
-        _row: &Rc<EventDef>,
-        _tile: Cell,
+        _asked: &BuildAsk,
         _draws: &mut Random,
-        _facing: Option<Vec2>,
-    ) -> EventPlan {
-        self.plan.clone().expect("a plan for this fake to build")
+    ) -> Option<EventPlan> {
+        self.plan.clone()
     }
     fn room_along(&self, _city: CityNow<'_>, _tile: Cell, _way: Cell) -> u32 {
         u32::MAX
@@ -248,6 +261,7 @@ impl RoomOnTheStreet for FakeStreet {
     ) -> bool {
         true
     }
+    fn keep_quiet(&mut self, _ground: &[Rect]) {}
     fn round(&self, _candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize> {
         (0..among.len()).collect()
     }

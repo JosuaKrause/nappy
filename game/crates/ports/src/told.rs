@@ -104,6 +104,17 @@ pub enum Told {
         inspected: bool,
     },
 
+    // What the events tell the run and the building, by no signal of the old game: its spawner and its streaming wrote it
+    // there themselves. The root carries each out as it reads it.
+    /// The day's pelican is drawn, so no other row rolls for it any more.
+    PelicanDrawn,
+    /// Something is left standing here for the days that come ([`facts::RunState`]).
+    ScarLeft(&'static str, Vec2),
+    /// A row that comes once in a run is spent.
+    OneShotSpent(&'static str),
+    /// A bang outside of the building: its windows flash.
+    BangOutside,
+
     // The crowd and where she is.
     RunBoutBegan {
         day: u32,
@@ -157,7 +168,7 @@ pub enum Told {
 
 impl Told {
     /// The old signal's name, for the recordings and for nothing else. What the old game told on no bus has the name of
-    /// the class's own signal.
+    /// the class's own signal; what it told by no signal at all has an empty one and is in no recording.
     pub fn signal(&self) -> &'static str {
         match self {
             Self::RunBegun { .. } => "run_begun",
@@ -199,6 +210,9 @@ impl Told {
             Self::PosterTorn => "poster_torn",
             Self::PosterPursuitSent => "poster_pursuit_sent",
             Self::DoorCrossed { .. } => "door_crossed",
+            Self::PelicanDrawn | Self::ScarLeft(..) | Self::OneShotSpent(_) | Self::BangOutside => {
+                ""
+            }
             Self::RunBoutBegan { .. } => "run_bout_began",
             Self::CrowdBumped(_) => "crowd_bumped",
             Self::CarNearMiss(_) => "car_near_miss",

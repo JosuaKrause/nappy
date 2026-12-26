@@ -1,6 +1,8 @@
 //! Her: what the others read of her, and what is told to her.
 
-use base::{GroundShape, HerGround, Vec2};
+use crate::Told;
+use base::{GroundShape, HerGround, Rect, Vec2};
+use facts::WorldMap;
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -95,6 +97,12 @@ pub enum HerOrder {
     TeleportTo(Vec2),
     /// She stands at a place as a day begins, turned this way, and the camera is there at once.
     ResetAt(Vec2, Vec2),
+    /// She stands behind the wall of this doorway, at this place, and is seen in it alone until her feet are past the
+    /// wall's foot. She is not in the world yet; [`HerOrder::ResetAt`] puts her there.
+    ComeFromBehind {
+        doorway: Rect,
+        inside: Vec2,
+    },
     /// She goes out of the picture, into a hut.
     HideForInspection,
     ShowAfterInspection,
@@ -170,10 +178,99 @@ pub struct BabyNow {
     pub decay_rate: f64,
     /// How much of a source's cost reaches the meter now.
     pub sensitivity: f64,
-    /// What she put on the meter herself today, by running.
+    /// What she put on the meter herself by running and by standing in an alley: in the window the halo is colored by,
+    /// and on the last step, a second, as it reached the meter.
     pub from_herself: f64,
+    pub incoming_from_herself: f64,
+    /// What went out in that same window, for the share of it each source is credited with.
+    pub decay_lately: f64,
     /// Why the baby does not get sleepier, a key of the texts; empty where it does.
     pub stall: &'static str,
+}
+
+impl BabyNow {
+    /// A baby that is awake with both meters empty and nothing coming in: what a test changes from.
+    pub fn awake() -> Self {
+        Self {
+            excitement: 0.0,
+            sleepiness: 0.0,
+            state: base::BabyState::Awake,
+            is_asleep: false,
+            incoming: 0.0,
+            decay: 0.0,
+            decay_rate: 0.0,
+            sensitivity: 1.0,
+            from_herself: 0.0,
+            incoming_from_herself: 0.0,
+            decay_lately: 0.0,
+            stall: "",
+        }
+    }
+}
+
+/// What would go out of the meter if `income` came in, a second, one entry for each `step` seconds. It keeps the old
+/// order of adding, since a caret's height is compared. The old `Baby.decay_taken_over()`.
+pub fn decay_taken_over(baby: &BabyNow, income: &[f64], step: f64) -> f64 {
+    let _ = (baby, income, step);
+    todo!()
+}
+
+/// She as her look draws her, beside [`HerNow`]. `her` makes it once a step; `figures` draws from it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HerSeen {
+    /// A tick's two places; a picture is drawn between them.
+    pub place_before: Vec2,
+    pub place: Vec2,
+    /// The way of sixteen she and the stroller are drawn in, kept until she has turned well past it.
+    pub way: u8,
+    /// How fast she is of a walk, 0 to 1.6, and whether that is a run.
+    pub gait: f64,
+    pub is_running: bool,
+    /// Ground covered since she began to walk, unshortened, which her stride is read from, and what the wheels rolled.
+    pub travelled: f64,
+    pub rolled: f64,
+    pub is_the_father: bool,
+    pub is_carrying: bool,
+    /// Whether her body, and the stroller's, are drawn at all.
+    pub is_shown: bool,
+    /// What stands over the stroller of the baby, and over her, and the clock both flash by.
+    pub cue: BabyCue,
+    pub alert: Alert,
+    pub alert_phase: f64,
+    /// How far what hangs over her is gone into the dark, 0 to 1.
+    pub in_the_dark: f64,
+    /// She comes out through this doorway: she is seen in it alone.
+    pub doorway: Option<Rect>,
+}
+
+/// The mark over the stroller.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BabyCue {
+    #[default]
+    None,
+    Unsettled,
+    NearlyCrying,
+    Asleep,
+    Stirring,
+}
+
+/// Whether her picture lies over a place. Implemented by `figures`, which knows it; `day-flow` asks, whose door stands
+/// open until nothing of her or the stroller is in it.
+pub trait HerPicture {
+    /// `between` is how far the picture is into the step, 0 to 1.
+    fn covers(&self, her: &HerSeen, between: f64, area: Rect) -> bool;
+}
+
+/// She covers a square of this many px round her feet.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FakeHerPicture(pub f64);
+
+impl HerPicture for FakeHerPicture {
+    fn covers(&self, her: &HerSeen, between: f64, area: Rect) -> bool {
+        let at = her.place_before + (her.place - her.place_before) * between;
+        let size = Vec2::new(self.0, self.0);
+        Rect::at(at - size / 2.0, size).intersects(area)
+    }
 }
 
 /// What costs her, asked by the baby once a step and by the halo and the carets. The crowd's cars and walkers, the
@@ -182,15 +279,44 @@ pub struct BabyNow {
 pub trait ExcitementSources {
     /// Every source that is on, in its owner's order.
     fn sources(&self) -> Vec<SourceId>;
-    /// What the source gives at `at` now, a second, walls counted.
-    fn contribution_at(&self, source: SourceId, at: Vec2) -> f64;
+    /// Every source that gives anything at `at` now, with what it gives, a second, walls counted, in its owner's order. Of
+    /// several barriers that count as one the strongest alone is among them, and stands last.
+    fn sources_at(&self, world: &dyn WorldMap, at: Vec2) -> Vec<(SourceId, f64)>;
+    /// She is inside something at `at`, a hut that is looking her over, and nothing outside its owner's list reaches her.
+    fn holds_her_alone(&self, at: Vec2) -> bool {
+        let _ = at;
+        false
+    }
+    /// These points of the source reached her meter in this step. The baby says it of each source it charged, right after
+    /// it did, so that the halo reads the cost the meter took. The owner tells it where that is the first of a pelican.
+    fn take_what_landed(&mut self, source: SourceId, points: f64, told: &mut Vec<Told>);
     /// What it will have netted her by the time it is past, if both go on as they do now. A caret and a halo are this
     /// number, so no second table of costs stands anywhere.
-    fn expected_impact(&self, source: SourceId, her: &HerNow) -> f64;
+    fn expected_impact(
+        &self,
+        source: SourceId,
+        world: &dyn WorldMap,
+        her: &HerNow,
+        baby: &BabyNow,
+    ) -> f64;
     /// Whether its own way ends her day with her standing still.
     fn will_be_lethal(&self, source: SourceId, her: &HerNow) -> bool;
     /// Its row, `None` for one of the crowd.
     fn row_of(&self, source: SourceId) -> Option<Rc<EventDef>>;
+}
+
+/// What charges her at `at`: of all owners in the order they are listed, or of the first alone that holds her for itself.
+/// The order is the one the sum is taken in. Replaces `ExcitementSources.all_at()`.
+pub fn everything_at(
+    owners: &[&dyn ExcitementSources],
+    world: &dyn WorldMap,
+    at: Vec2,
+) -> Vec<(SourceId, f64)> {
+    if let Some(alone) = owners.iter().find(|owner| owner.holds_her_alone(at)) {
+        return alone.sources_at(world, at);
+    }
+    let all = owners.iter().map(|owner| owner.sources_at(world, at));
+    all.flatten().collect()
 }
 
 /// One thing that costs her.
@@ -220,10 +346,18 @@ impl ExcitementSources for FakeSources {
     fn sources(&self) -> Vec<SourceId> {
         self.0.iter().map(|line| line.0).collect()
     }
-    fn contribution_at(&self, source: SourceId, _at: Vec2) -> f64 {
-        self.line(source).1
+    fn sources_at(&self, _world: &dyn WorldMap, _at: Vec2) -> Vec<(SourceId, f64)> {
+        let gives = self.0.iter().map(|line| (line.0, line.1));
+        gives.filter(|(_, gives)| *gives > 0.0).collect()
     }
-    fn expected_impact(&self, source: SourceId, _her: &HerNow) -> f64 {
+    fn take_what_landed(&mut self, _source: SourceId, _points: f64, _told: &mut Vec<Told>) {}
+    fn expected_impact(
+        &self,
+        source: SourceId,
+        _world: &dyn WorldMap,
+        _her: &HerNow,
+        _baby: &BabyNow,
+    ) -> f64 {
         self.line(source).2
     }
     fn will_be_lethal(&self, source: SourceId, _her: &HerNow) -> bool {

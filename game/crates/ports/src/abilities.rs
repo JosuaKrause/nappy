@@ -3,13 +3,17 @@
 //! `an-event` owns the core and implements [`EventCore`]; `events-that-chase` and `events-that-drive-or-leave` own the
 //! abilities and implement [`Ability`]; the root's kit reads a row and puts the abilities in, in the old order. An
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
+//!
+//! What the manager does with the whole of it is [`crate::LiveEvent`], which `an-event` implements as well; what the kit
+//! puts together it hands over as [`crate::MakesEvents`].
 
 use crate::{
-    BabyNow, ChaseWays, EventPhase, Fronts, GroundAndPlans, HerNow, HerOnTheStreet, HerOrder,
-    HutLines, InView, LaysLegs, MayGoOn, PassersBy, PastHer, Told, Turns, WayFinder,
+    BabyNow, ChaseWays, EventPhase, EventWord, Fronts, GroundAndPlans, HerNow, HerOnTheStreet,
+    HerOrder, HutLines, InView, LaysLegs, LiveEvents, MayGoOn, PassersBy, PastHer, Turns,
+    WayFinder,
 };
-use base::{GroundShape, Random, Vec2};
-use facts::{EventSave, Moves};
+use base::{GroundShape, Vec2};
+use facts::{EventId, EventSave};
 use rows::{EventCatalogue, EventDef};
 use std::rc::Rc;
 
@@ -30,14 +34,37 @@ pub trait Ability {
         _delta: f64,
     ) {
     }
-    /// Another ability or a word from outside asks it to begin. False where it cannot.
+    /// Another ability or a word from outside asks it to begin. False where it cannot. It begins at once and goes on in
+    /// its own next turn, so it is lent where she is and what an event is written on, and no ways.
     fn begin(
         &mut self,
         _what: &Begin,
         _core: &mut dyn EventCore,
-        _around: &mut AroundAnEvent<'_>,
+        _her: Option<&HerNow>,
+        _on: &mut GroundAndPlans<'_>,
     ) -> bool {
         false
+    }
+    /// What another ability of the same event asks of it.
+    fn says(&self, _ask: AbilityAsk) -> bool {
+        false
+    }
+    /// The barrier's tiles under its band, which whoever leaves it goes round.
+    fn tiles_under_the_band(&self) -> Vec<base::Cell> {
+        Vec::new()
+    }
+    /// The one that steps out of her way is asked by the one that walks. See [`Aside`] for each answer.
+    fn step_aside(
+        &mut self,
+        _aside: Aside,
+        _core: &mut dyn EventCore,
+        _around: &mut AroundAnEvent<'_>,
+    ) -> Option<Vec2> {
+        None
+    }
+    /// The event leaves the world: the hut in whose line it stands, whose place the manager gives back.
+    fn leave_the_world(&mut self) -> Option<facts::GateId> {
+        None
     }
     /// What it keeps while its plan is out of the world. An ability that keeps state and does not write it comes back
     /// fresh, and nothing says so.
@@ -62,8 +89,32 @@ pub enum AbilityKind {
     Flock,
     BarrierPost,
     CarDriving,
+    /// It keeps the place in a hut's line of a figure that goes in at a door as well.
     RouteWalk,
     Departure,
+}
+
+/// What one ability asks another. An event without one that can say it says no.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AbilityAsk {
+    /// The barrier's guard has walked away from it.
+    HasLeftItsBody,
+    /// The officer goes back the way he came.
+    WalksBack,
+    /// The car that looks for her drives its own route and not at her.
+    RunsItsRoute,
+}
+
+/// What a walk has the bump of the same event do, while she pushed it off its way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Aside {
+    /// It comes nearer its way in these seconds: where it stands beside this place of the way; `None` where it cannot
+    /// stand there, and then it goes back.
+    Beside { on_its_way: Vec2, delta: f64 },
+    /// It goes back to this place of its way; the place, `None` where it stands on it.
+    GoesBackTo(Vec2),
+    /// It takes its next step back: where that brought it, `None` where it is not on its way back or cannot go on.
+    StepsBack { delta: f64 },
 }
 
 /// What one ability has another begin.
@@ -89,6 +140,13 @@ pub enum Begin {
     GoingIn(crate::DoorIn),
     /// The thing it holds is let go.
     LettingGo,
+    /// The far guard of a roadblock goes; and the barrier stands on without anybody.
+    TheFarGuardGoes,
+    StandingAsTheBarrier,
+    /// The officer goes back along the way he came.
+    WalkingBack,
+    /// The car stops where she is within this many px of it.
+    StandingForHer(f64),
 }
 
 /// The core of an event as its abilities see it.
@@ -130,9 +188,15 @@ pub trait EventCore {
     fn wait_for_her_again(&mut self);
     /// Another ability of the same event begins something. False where the event has none that can.
     fn begin(&mut self, what: Begin) -> bool;
+    /// Another ability of the same event says something, is asked for its band's tiles, or steps out of her way: the
+    /// calls of the same names on [`Ability`].
+    fn says(&self, ask: AbilityAsk) -> bool;
+    fn tiles_under_the_band(&self) -> Vec<base::Cell>;
+    fn step_aside(&mut self, aside: Aside, around: &mut AroundAnEvent<'_>) -> Option<Vec2>;
 }
 
-/// What an event's step is lent: her, the ground, the crowd it may ask, and two lists to tell by.
+/// What an event's step is lent: her, the ground, the other events, the crowd it may ask, and the lists to tell by. There
+/// are no draws among it: an event takes none that anybody else shares ([`crate::MakesEvents`]).
 pub struct AroundAnEvent<'a> {
     /// `None` while she is nobody's: behind the title and until she has stepped out of her door. Then nobody notices her.
     pub her: Option<&'a HerNow>,
@@ -140,11 +204,16 @@ pub struct AroundAnEvent<'a> {
     pub on_the_street: &'a HerOnTheStreet,
     pub baby: &'a BabyNow,
     pub rows: &'a EventCatalogue,
-    /// The ground and the plans of now: the event's body is written on the one, a leg is judged by both.
+    /// What the event is written on. Its body is written on the ground, a leg is judged by ground and plans, it proposes
+    /// its step in the list of moves before it takes it, an event's car asks there for its road, and what happens to it is
+    /// told there.
     pub on: GroundAndPlans<'a>,
-    /// Who stands where and means to step where: an event proposes its step here before it takes it, and an event's car
-    /// asks for its road.
-    pub moves: &'a mut Moves,
+    /// Every other live event as it stands at this moment: one that stepped before this one is where it came to. Its own
+    /// number finds nothing here.
+    pub others: &'a dyn LiveEvents,
+    /// What this event says to others: the officer who stopped her calls the vehicle's other men off. The manager has
+    /// each of them hear it right after this event's step and before the next one's, in this order.
+    pub to_others: &'a mut Vec<(EventId, EventWord)>,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,
     pub chase: &'a mut dyn ChaseWays,
@@ -153,11 +222,11 @@ pub struct AroundAnEvent<'a> {
     pub turns: &'a dyn Turns,
     pub past_her: &'a dyn PastHer,
     pub fronts: &'a dyn Fronts,
+    /// The street's lamps, for whether its own burns.
+    pub lamps: &'a crate::LampsNow,
     pub passers_by: &'a mut dyn PassersBy,
     pub huts: &'a mut dyn HutLines,
-    pub draws: &'a mut Random,
     pub orders: &'a mut Vec<HerOrder>,
-    pub told: &'a mut Vec<Told>,
 }
 
 /// An ability that writes down when it was stepped and what it was asked to begin.
@@ -190,7 +259,8 @@ impl Ability for FakeAbility {
         &mut self,
         what: &Begin,
         _core: &mut dyn EventCore,
-        _around: &mut AroundAnEvent<'_>,
+        _her: Option<&HerNow>,
+        _on: &mut GroundAndPlans<'_>,
     ) -> bool {
         self.asked.push(what.clone());
         self.can_begin
@@ -218,6 +288,8 @@ pub struct FakeCore {
     pub begun: Vec<Begin>,
     /// Whether [`EventCore::begin`] finds an ability that can.
     pub can_begin: bool,
+    /// What its other abilities say yes to.
+    pub says: Vec<AbilityAsk>,
 }
 
 impl FakeCore {
@@ -245,11 +317,24 @@ impl FakeCore {
             body_at: None,
             begun: Vec::new(),
             can_begin: true,
+            says: Vec::new(),
         }
     }
 }
 
 impl EventCore for FakeCore {
+    fn says(&self, ask: AbilityAsk) -> bool {
+        self.says.contains(&ask)
+    }
+    fn tiles_under_the_band(&self) -> Vec<base::Cell> {
+        Vec::new()
+    }
+    fn step_aside(&mut self, aside: Aside, _around: &mut AroundAnEvent<'_>) -> Option<Vec2> {
+        match aside {
+            Aside::Beside { on_its_way, .. } => Some(on_its_way),
+            Aside::GoesBackTo(_) | Aside::StepsBack { .. } => None,
+        }
+    }
     fn id(&self) -> facts::EventId {
         self.id
     }

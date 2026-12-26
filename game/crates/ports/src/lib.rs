@@ -21,6 +21,15 @@
 //! step is lent ([`AroundHer`], [`AroundAnEvent`], [`Streets`]) is put together by the root out of separate fields and
 //! is gone when the call returns.
 //!
+//! **Who makes a thing.** The root makes each part once and hands it what it keeps. What a part needs several of while the
+//! game runs, or anew for a day, it asks a maker for that the root hands in, and holds it in a box behind its trait:
+//!
+//! | Maker | Makes | Held and stepped by |
+//! |---|---|---|
+//! | [`MakesEvents`] | a [`LiveEvent`], of a core and its [`Ability`]s | the event manager |
+//! | [`MakesBodies`] | a [`CrowdBody`], of a body and its [`LaneKind`] | the crowd's keeper |
+//! | [`MakesTheRules`], [`MakesTheDraw`], [`MakesBags`] | the judging and the drawing of a day | the root, who lends them |
+//!
 //! The order in which all of it happens is [`CITY_STEP`]; what of it is compared with the old game is
 //! [`fingerprint`].
 
@@ -35,7 +44,10 @@ mod going_on;
 mod her;
 mod ids;
 mod in_view;
+mod lanes;
+mod live_event;
 mod live_events;
+mod making;
 mod order;
 mod placing;
 mod sent;
@@ -55,7 +67,10 @@ pub use going_on::*;
 pub use her::*;
 pub use ids::*;
 pub use in_view::*;
+pub use lanes::*;
+pub use live_event::*;
 pub use live_events::*;
+pub use making::*;
 pub use order::*;
 pub use placing::*;
 pub use sent::*;

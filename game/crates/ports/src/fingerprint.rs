@@ -194,7 +194,8 @@ pub const SECTIONS: [Section; 12] = [
         name: "ground written",
         quantities: &[("tile.x", I32), ("tile.y", I32), ("shut for", I32)],
     },
-    // What happened: [`crate::Told::signal`] and [`crate::Told::about`], the one table of the old names.
+    // What happened: [`crate::Told::signal`] and [`crate::Told::about`], the one table of the old names. What has no
+    // signal is left out.
     Section {
         name: "told",
         quantities: &[("signal", Word), ("about", Word)],

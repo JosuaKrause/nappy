@@ -54,6 +54,11 @@ impl<T> Default for Seats<T> {
 impl<T> Seats<T> {
     /// Seats `thing` and gives its number.
     pub fn seat(&mut self, thing: T) -> EventId {
+        self.seat_made(|_| thing)
+    }
+
+    /// Seats what `make` makes, which is told the number it will have. It joins the walk at the end.
+    pub fn seat_made(&mut self, make: impl FnOnce(EventId) -> T) -> EventId {
         let free = self.seats.iter().position(|(_, held)| held.is_none());
         let seat = free.unwrap_or_else(|| {
             self.seats.push((0, None));
@@ -61,11 +66,11 @@ impl<T> Seats<T> {
         });
         let (filling, held) = &mut self.seats[seat];
         *filling += 1;
-        *held = Some(thing);
         let id = EventId {
             seat: u32::try_from(seat).expect("fewer events than numbers"),
             filling: *filling,
         };
+        *held = Some(make(id));
         self.came.push(id);
         id
     }
@@ -98,6 +103,20 @@ impl<T> Seats<T> {
             .as_mut()
     }
 
+    /// Lends the thing out together with all the others, for a step in which it reads them. While it is out its own number
+    /// finds nothing. `None` for one that is gone.
+    pub fn lend<R>(&mut self, id: EventId, with: impl FnOnce(&mut T, &Self) -> R) -> Option<R> {
+        let seat = id.seat as usize;
+        let (filling, held) = self.seats.get_mut(seat)?;
+        if *filling != id.filling {
+            return None;
+        }
+        let mut thing = held.take()?;
+        let answer = with(&mut thing, self);
+        self.seats[seat].1 = Some(thing);
+        Some(answer)
+    }
+
     /// Every number that finds something, in the order they came in.
     pub fn ids(&self) -> &[EventId] {
         &self.came
@@ -123,6 +142,18 @@ mod tests {
             ),
             (None, None, Some("dog"))
         );
+    }
+
+    #[test]
+    fn what_is_lent_sees_the_others_and_not_itself_and_is_back_after() {
+        let mut live = Seats::default();
+        let [cat, dog] = [live.seat(1), live.seat(2)];
+        let sees = live.lend(cat, |here, others| {
+            *here += 10;
+            (others.get(cat).copied(), others.get(dog).copied())
+        });
+        assert_eq!(sees, Some((None, Some(2))));
+        assert_eq!((live.get(cat), live.ids()), (Some(&11), &[cat, dog][..]));
     }
 
     #[test]

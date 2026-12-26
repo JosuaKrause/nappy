@@ -5,8 +5,8 @@
 
 use base::{Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetLattice, Vec2, tuning};
 use facts::{
-    BodyOwner, CityDraft, Corridor, EventId, EventPlan, FireStreets, FoundCorridor, GrownRoutes,
-    Location, LocationKind, PlanId, ReachabilityGrid, RouteTree, RunState, Today,
+    BodyOwner, CityDraft, Corridor, EventId, EventPlan, FireStreets, FoundCorridor, Gates,
+    GrownRoutes, Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteTree, RunState,
 };
 use ports::{
     AroundHer, AskedAgain, Comes, ComesBy, DaysPlans, DrawnStreet, EventNow, EventWord, FakeCity,
@@ -29,7 +29,7 @@ struct Sender {
     owed_again: Vec<String>,
 }
 
-/// A place is free to her walk where dawn is through with it and nobody holds it.
+/// A place is free to her walk while nobody holds it: one no unit has drawn yet, or one that was drawn and left empty.
 fn is_free(around: &AroundHer<'_>, place: LocationId) -> bool {
     around
         .book
@@ -83,11 +83,12 @@ fn on_a_fire_street_if_as_near(
     }
 }
 
-/// `walk_siting.gd`: the ground on her branch, its tiles grouped by the place that holds them.
+/// `walk_siting.gd`: the ground on her branch, its tiles grouped by the place that holds them, the places no unit has
+/// drawn yet before those that were drawn and left empty.
 fn on_her_branch(around: &AroundHer<'_>, row: &Rc<EventDef>) -> OrderedMap<LocationId, Vec<Cell>> {
-    let mut places = OrderedMap::new();
+    let (mut undrawn, mut left_empty) = (OrderedMap::new(), OrderedMap::new());
     let Some(city) = around.on.ground.city() else {
-        return places;
+        return undrawn;
     };
     let her = around.her;
     let ahead = around
@@ -103,10 +104,18 @@ fn on_her_branch(around: &AroundHer<'_>, row: &Rc<EventDef>) -> OrderedMap<Locat
             continue;
         };
         if is_free(around, place) && !around.routes.branches_on(*tile).is_empty() {
+            let places = if around.book.get(place).is_some_and(Location::is_drawn) {
+                &mut left_empty
+            } else {
+                &mut undrawn
+            };
             places.get_or_insert_with(place, Vec::new).push(*tile);
         }
     }
-    places
+    for (place, tiles) in left_empty.iter() {
+        undrawn.insert(*place, tiles.clone());
+    }
+    undrawn
 }
 
 impl Sender {
@@ -205,7 +214,7 @@ impl Sender {
         row: &Rc<EventDef>,
         around: &mut AroundHer<'_>,
     ) -> Option<WarningId> {
-        let is_the_pelican = around.events.rolls_a_pelican(row);
+        let is_the_pelican = around.events.rolls_a_pelican(&mut around.on, row);
         let (her, direction) = (around.her.place, around.her.facing);
         let sight = Sight {
             world: &*around.on.ground,
@@ -265,6 +274,7 @@ impl Sender {
         around.on.plans.today_mut(id).spend();
         around.on.ground.release(BodyOwner::Plan(id));
         around
+            .on
             .told
             .push(Told::EventLitUnmet(around.on.plans.plan(id).row().id()));
         Some(id)
@@ -287,18 +297,14 @@ impl Sender {
             let ways = vehicle.doors.iter().take(vehicle.officers_owed as usize);
             for at in ways.filter_map(|way| way.last()) {
                 let out = Spawn {
-                    row: man.clone(),
-                    at: *at,
-                    facing: (around.her.place - *at).normalized(),
-                    route: Vec::new(),
-                    goes_on_by: GoesOnBy::AnyWay,
-                    is_the_pelican: false,
                     was_warned: true,
-                    aged: 0.0,
+                    ..Spawn::at(&man, *at, (around.her.place - *at).normalized())
                 };
                 let officer = around.events.spawn(&mut around.on, &out);
                 let word = ports::EventWord::LetOut(officer);
-                around.events.tell(&mut around.on, id, word);
+                around
+                    .events
+                    .tell(&mut around.on, Some(around.her), id, word);
             }
         }
     }
@@ -334,7 +340,8 @@ impl MayGoOn for Sender {
 
 impl OwnsWarnings for Sender {
     /// `events_ahead.gd`, the end of `_warn_down_her_line()`: it comes further along the line that was fixed, never along
-    /// where she faces now.
+    /// where she faces now. A way that is blocked there, or that would touch what stands, is no matter of waiting: the
+    /// warning is withdrawn at once. Only a thing with no place to begin at is asked again.
     fn comes(&mut self, warned: &Warned, _: WarningId, around: &mut AroundHer<'_>) -> Comes {
         let her = around.her.place;
         let at = match &warned.way {
@@ -381,17 +388,14 @@ impl OwnsWarnings for Sender {
             plans: &*around.on.plans,
         };
         if path.len() < 2 || !self.is_clear_to_send(on, &warned.row, &path) {
-            return Comes::NotYet;
+            return Comes::Never;
         }
         let asked = Spawn {
-            row: warned.row.clone(),
-            at,
-            facing: (her - at).normalized(),
             route: path,
             goes_on_by: GoesOnBy::ItsRouteAlone,
             is_the_pelican: warned.is_the_pelican,
             was_warned: true,
-            aged: 0.0,
+            ..Spawn::at(&warned.row, at, (her - at).normalized())
         };
         let id = around.events.spawn(&mut around.on, &asked);
         self.sent.push(id);
@@ -430,6 +434,8 @@ struct Street {
     reach: FakeReach,
     events: FakeEvents,
     warnings: WarningBoard,
+    moves: Moves,
+    gates: Gates,
     told: Vec<Told>,
     trace: RunTrace,
 }
@@ -476,7 +482,6 @@ impl Street {
         let map = CityDraft::drawn(&lattice, &rows)
             .expect("letters it knows")
             .finish();
-        let today = Today::new(&map);
         let grid = Rc::new(ReachabilityGrid::build(&map, None));
         let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), &map);
         let grown = GrownRoutes {
@@ -508,7 +513,7 @@ impl Street {
             legs: FakeLegs::default(),
             fronts: FakeFronts::default(),
             clock: FakeClock::default(),
-            ground: FakeCity { map, today },
+            ground: FakeCity::new(map),
             plans: FakePlans::default(),
             judge: FakePlaces::default(),
             book: FakePlaces::default(),
@@ -516,6 +521,8 @@ impl Street {
             reach: FakeReach::default(),
             events: FakeEvents::default(),
             warnings: WarningBoard::default(),
+            moves: Moves::default(),
+            gates: Gates::default(),
             told: Vec::new(),
             trace: RunTrace::new(),
         }
@@ -541,6 +548,9 @@ impl Street {
             on: GroundAndPlans {
                 ground: &mut self.ground,
                 plans: &mut self.plans,
+                moves: &mut self.moves,
+                gates: &self.gates,
+                told: &mut self.told,
             },
             judge: &mut self.judge,
             book: &mut self.book,
@@ -548,7 +558,6 @@ impl Street {
             reach: &mut self.reach,
             events: &mut self.events,
             warnings: &mut self.warnings,
-            told: &mut self.told,
             trace: &mut self.trace,
         }
     }
@@ -610,19 +619,109 @@ fn a_warned_rider_comes_down_the_line_fixed_as_his_badge_went_up() {
 
 #[test]
 #[ignore = "runs once the bodies of base, rows and facts are in"]
-fn a_warning_nobody_can_place_is_withdrawn_after_twice_its_time_and_owed_again() {
+fn a_warning_with_no_place_to_begin_is_withdrawn_after_twice_its_time_and_owed_again() {
     let mut street = Street::new();
     let rider = street.row(RIDES_AT_HER).as_warned_first();
     let mut sender = Sender::default();
-    sender.warn_down_her_line(&rider, &mut street.around());
-    // A door he would pass too near.
-    sender.doors.push(street.her.place);
+    // A waiting event that has nowhere to set off from.
+    let place = at(Cell::new(20, 2));
+    let id = street.plans.add(EventPlan::new(&rider, place, &[]));
+    street.warnings.put_up(Warned {
+        row: rider.clone(),
+        logged_name: RIDES_AT_HER.to_owned(),
+        is_the_pelican: false,
+        by: WarnedBy::Sender,
+        way: ComesBy::SetsOff(id),
+        place,
+        her: street.her.place,
+        along: None,
+    });
     street.run_the_board(&mut sender, rider.warned_for() * 1.5);
     assert_eq!(street.warnings.badges().len(), 1);
     assert!(sender.owed_again.is_empty());
     street.run_the_board(&mut sender, rider.warned_for());
     assert!(street.warnings.badges().is_empty() && street.events.spawned.is_empty());
     assert_eq!(sender.owed_again, [RIDES_AT_HER]);
+}
+
+#[test]
+#[ignore = "runs once the bodies of base, rows and facts are in"]
+fn a_warning_whose_way_is_not_clear_is_withdrawn_the_moment_its_time_is_over() {
+    let mut street = Street::new();
+    let rider = street.row(RIDES_AT_HER).as_warned_first();
+    let mut sender = Sender::default();
+    sender.warn_down_her_line(&rider, &mut street.around());
+    // A door he would pass too near.
+    sender.doors.push(street.her.place);
+    street.run_the_board(&mut sender, rider.warned_for() / 2.0);
+    assert_eq!(street.warnings.badges().len(), 1);
+    street.run_the_board(&mut sender, rider.warned_for() * 0.6);
+    assert!(street.warnings.badges().is_empty() && street.events.spawned.is_empty());
+    assert_eq!(sender.owed_again, [RIDES_AT_HER]);
+}
+
+/// The manager's own warnings: which fire called which engine.
+#[derive(Default)]
+struct Called {
+    by: OrderedMap<WarningId, PlanId>,
+    /// The fires that have an engine on its way or here.
+    answered: Vec<PlanId>,
+}
+
+impl OwnsWarnings for Called {
+    fn comes(&mut self, warned: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes {
+        let ComesBy::ToAStop(road) = &warned.way else {
+            return Comes::Never;
+        };
+        // No room up the road that is out of her sight.
+        let Some(at) = road.last().filter(|at| !around.view.sees(**at)) else {
+            return Comes::NotYet;
+        };
+        self.by.erase(&id);
+        let spawn = Spawn::at(&warned.row, *at, Vec2::new(-1.0, 0.0));
+        Comes::Came(vec![around.events.spawn(&mut around.on, &spawn)])
+    }
+    fn search_again(&mut self, _: Owed, _: &mut AroundHer<'_>) {}
+    fn was_withdrawn(&mut self, _: &Warned, id: WarningId, _: &mut AroundHer<'_>) {
+        let fire = self.by.get(&id).copied();
+        self.answered.retain(|here| Some(*here) != fire);
+    }
+}
+
+#[test]
+#[ignore = "runs once the bodies of base, rows and facts are in"]
+fn a_fire_whose_engine_was_withdrawn_is_free_to_call_again() {
+    let mut street = Street::new();
+    let engine = street.row(RIDES_AT_HER).as_warned_first();
+    let (stop, in_sight) = (at(Cell::new(30, 3)), at(Cell::new(6, 3)));
+    let fire = street.plans.add(EventPlan::new(&engine, stop, &[]));
+    let mut manager = Called::default();
+    let mut sender = Sender::default();
+    for (far, comes) in [(in_sight, false), (at(Cell::new(60, 3)), true)] {
+        let id = street.warnings.put_up(Warned {
+            row: engine.clone(),
+            logged_name: RIDES_AT_HER.to_owned(),
+            is_the_pelican: false,
+            by: WarnedBy::Manager,
+            way: ComesBy::ToAStop(vec![stop, far]),
+            place: far,
+            her: street.her.place,
+            along: None,
+        });
+        manager.by.insert(id, fire);
+        manager.answered.push(fire);
+        for _ in 0..(engine.warned_for() * 2.5 * 60.0).ceil() as u32 {
+            let mut around = street.around();
+            ports::run_the_warnings(1.0 / 60.0, &mut around, &mut |by, ask| match by {
+                WarnedBy::Manager => ask(&mut manager),
+                _ => ask(&mut sender),
+            });
+        }
+        assert!(street.warnings.badges().is_empty());
+        assert_eq!(street.events.spawned.len(), usize::from(comes));
+        assert_eq!(manager.answered.contains(&fire), comes);
+    }
+    assert!(sender.owed_again.is_empty());
 }
 
 #[test]
@@ -657,6 +756,22 @@ fn a_plan_left_behind_is_laid_again_with_the_route_and_the_role_of_its_new_place
     street.her.place = at(Cell::new(60, 2));
     sender.site_what_is_on_her_way(&mut street.around());
     assert!(sender.on_her_way.is_empty());
+}
+
+#[test]
+#[ignore = "runs once the bodies of base, rows and facts are in"]
+fn a_place_no_unit_has_drawn_is_offered_her_walk_before_one_that_was_left_empty() {
+    let mut street = Street::new();
+    let walker = street.row(WALKS_A_BEAT);
+    let [_, farther] = street.two_places_for(&walker);
+    // The nearer one was drawn, and nothing stands there.
+    street.book.places[0].0.record(None);
+    let mut sender = Sender::default();
+    let id = street
+        .plans
+        .add(EventPlan::new(&walker, Vec2::new(f64::INFINITY, 0.0), &[]));
+    assert!(sender.lay_ahead(id, &mut street.around()));
+    assert_eq!(street.plans.plan(id).placed_at(), farther.placed_at());
 }
 
 #[test]
@@ -750,6 +865,7 @@ fn men_get_out_by_the_doors_of_a_vehicle_that_has_stopped() {
         officers_owed: 1,
         lets_out: Some(man),
         doors: vec![vec![door], vec![at(Cell::new(7, 2))]],
+        officers: Vec::new(),
     });
     let vehicle = street.events.stand(stopped);
     Sender::default().let_the_officers_out(&mut street.around());

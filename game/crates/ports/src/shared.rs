@@ -187,6 +187,14 @@ pub fn stands_in_a_pit(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2
     todo!()
 }
 
+/// The middle of what burns of a house front that is on fire, in px along the front from its western edge, `None` where
+/// nothing does: a fire on any one tile of a front burns its whole width. The engine stops before it, and the flames are
+/// drawn round it. Replaces `BuildingFire.middle()`.
+pub fn middle_of_the_fire(parts: &crate::FrontParts) -> Option<f64> {
+    let _ = parts;
+    todo!()
+}
+
 /// Whether the road before a house front is too short for the engine that comes to it, on both sides. The stops
 /// themselves are [`crate::GroundForRows::stops_for`]. Replaces `src/events/model/roads_to_a_front.gd`.
 pub fn is_short_of_road(city: CityNow<'_>, front: base::Cell) -> bool {
@@ -354,11 +362,27 @@ impl WarningClock {
 /// What the crowd takes for seen. The picture between two steps, the one on the screen and the square round the
 /// camera differ, and each has its question. Made by the root from the camera and the screen. Replaces
 /// `src/crowd/crowd_view.gd`.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct CrowdView {
+    /// The ground every drawing is asked against, larger than the screen by its margin.
     pub drawn: Rect,
+    /// The ground on the screen.
     pub shown: Rect,
+    /// The square round the camera that holds the picture both upright and turned; with no size while there is no camera.
     pub square: Rect,
+}
+
+impl CrowdView {
+    /// Whether `at` is out of the picture however the screen is turned, by `room` px. Without a camera, whether it is out
+    /// of sight of `otherwise`.
+    pub fn is_beyond(&self, at: Vec2, room: f64, otherwise: Vec2) -> bool {
+        if !self.square.has_area() {
+            return at.distance_to(otherwise) > base::tuning::OUT_OF_SIGHT;
+        }
+        let half = self.square.size / 2.0;
+        let off = at - (self.square.position + half);
+        off.x().abs() > half.x() + room || off.y().abs() > half.y() + room
+    }
 }
 
 /// The way a camera takes that is not hers, as an opening picture's. Whoever sets a car down asks whether it would

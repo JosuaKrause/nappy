@@ -20,6 +20,11 @@ pub enum StepPart {
     Header,
     /// The resistance, its cordon included. It reads her as she was after the step before.
     Resistance,
+    /// The cars on ground where the part before this one laid a body are taken off: what was noted with
+    /// [`crate::HoldsGround::clear_of_cars`] goes to [`crate::CarsMakeWay::recycle_cars_on`]. It stands behind each part
+    /// that lays plans, so that a car is judged unseen by the picture that part saw, the body is there already when the
+    /// car's new place is rolled, and the crowd steps only after.
+    CarsMakeWay,
     /// The day's clock; a day that ends here ends before she moves.
     Day,
     /// The scenes that lead her: into the building at the day's end, out of her door at its beginning. They stand before
@@ -64,9 +69,10 @@ pub enum StepPart {
 }
 
 /// A step of a day in the city.
-pub const CITY_STEP: [StepPart; 19] = [
+pub const CITY_STEP: [StepPart; 21] = [
     StepPart::Header,
     StepPart::Resistance,
+    StepPart::CarsMakeWay,
     StepPart::Day,
     StepPart::LedByAScene,
     StepPart::SolidNearHer,
@@ -76,6 +82,7 @@ pub const CITY_STEP: [StepPart; 19] = [
     StepPart::Contact,
     StepPart::Posters,
     StepPart::Events,
+    StepPart::CarsMakeWay,
     StepPart::HerOrders,
     StepPart::Crowd,
     StepPart::CrowdsOrders,
@@ -169,7 +176,8 @@ pub enum EventsPart {
     Stream,
     /// [`crate::SendsToHer::place_what_is_owed`].
     PlaceWhatIsOwed,
-    /// A thing she has seen calls in the one it announces.
+    /// A thing she has seen calls in the one it announces: a burning house the fire engine. The manager does it itself and
+    /// puts the warning up as its own ([`crate::WarnedBy::Manager`]).
     Summon,
     PelicansInView,
     /// Which encounters she sees and passes, for the counts.
@@ -178,9 +186,10 @@ pub enum EventsPart {
     SetOff,
     /// The warnings at the edge run down, and what they warned of comes ([`crate::run_the_warnings`]).
     Warnings,
-    /// Every live event is told where she is and steps, in the order they came into the world.
+    /// Every live event steps ([`crate::LiveEvent::step`]), in the order they came into the world, over the list as it was
+    /// when this part began. What one says to others they hear before the next one steps.
     EveryEvent,
-    /// They meet her: bumps and shoves.
+    /// They meet her ([`crate::LiveEvent::meet_her`]): bumps, and one shove of all their pushes together.
     MeetHer,
     /// [`crate::SendsToHer::let_the_officers_out`].
     LetTheOfficersOut,
@@ -241,6 +250,16 @@ mod tests {
         for list in [&CITY_STEP[..], &BUILDING_STEP[..]] {
             assert!(place(list, StepPart::Her) < place(list, StepPart::CameraPlace));
             assert!(place(list, StepPart::CameraPlace) < place(list, StepPart::Events));
+        }
+    }
+
+    #[test]
+    fn the_cars_are_off_new_ground_before_her_picture_moves_and_before_the_crowd_steps() {
+        let lays = [StepPart::Resistance, StepPart::Events];
+        for part in lays {
+            let next = CITY_STEP[place(&CITY_STEP, part) + 1];
+            assert_eq!(next, StepPart::CarsMakeWay);
+            assert!(place(&CITY_STEP, part) < place(&CITY_STEP, StepPart::Crowd));
         }
     }
 

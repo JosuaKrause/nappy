@@ -41,9 +41,9 @@ events-sent-to-her	SitingMaker	DawnDraw	moved	rows::event_rules::ROUTES_STAY_ON_
 events-sent-to-her	WalkSiting	Stroller	moved	base::her_numbers::longest_lead_for	
 events-sent-to-her	WalkSiting	EventFootprints	moved	rows::event_boxes::footprint_of	
 events-that-chase	EventBarrierPost	EventFootprints	moved	rows::event_boxes::guard_post_offset rows::event_boxes::guard_side_toward	
-events-that-chase	EventDoorQueue	WalkerStrategy	moved	base::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS base::crowd_numbers::WALKER_DOOR_HOLD_SECONDS base::crowd_numbers::WALKER_DOOR_QUEUE_SPACING base::crowd_numbers::WALKER_DOOR_STOP_DISTANCE	
+events-that-drive-or-leave	EventDoorQueue	WalkerStrategy	moved	base::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS base::crowd_numbers::WALKER_DOOR_HOLD_SECONDS base::crowd_numbers::WALKER_DOOR_QUEUE_SPACING base::crowd_numbers::WALKER_DOOR_STOP_DISTANCE	
 events-that-chase	RoadblockFarGuard	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
-events-that-chase	TrailingBack	LongTurn	moved	base::crowd_numbers::BACK	
+events-that-drive-or-leave	TrailingBack	LongTurn	moved	base::crowd_numbers::BACK	
 events-that-drive-or-leave	EventCarBerth	CarStrategy	moved	base::crowd_numbers::CAR_ACCELERATE	
 events-that-drive-or-leave	EventCarDriving	CarStrategy	moved	base::crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE base::crowd_numbers::CRAWLS_AT base::crowd_numbers::FIGURE_SETBACK	
 events-that-drive-or-leave	EventCarDriving	LongTurn	moved	base::crowd_numbers::is_for	
@@ -97,7 +97,6 @@ picture-tables	EventPictures	LeafBlowerLook	moved	rows::look_boxes::leaf_blower_
 picture-tables	EventPictures	LooseDogLook	moved	rows::look_boxes::loose_dog_look_box	
 picture-tables	EventPictures	RatLook	moved	rows::look_boxes::BOX	
 picture-tables	EventPictures	SteamLook	moved	rows::look_boxes::STEAM_LOOK_BOX	
-resistance	DroppingArm	CarriedPoles	moved	rows::picture_names::EMPTY rows::picture_names::HOLDING	
 resistance	ResistanceDirector	DawnMasts	moved	rows::event_rules::SILENCED_MAST rows::event_rules::added_mast_id	
 resistance	ResistanceDirector	EventScheduler	moved	rows::event_rules::clearance_around_her ports::BuildsPlans ports::GroundForRows	
 resistance	ResistanceDirector	Building	moved	base::frontage::door_over_frontage base::frontage::door_reach	
@@ -164,7 +163,7 @@ an-event	EventSurroundings	Navigator	made	the-game::Navigator
 atlas-and-ground	SceneryGround	SeaWallSplash	made	the-game::SeaWallSplash	
 atlas-and-ground	SceneryGround	SouthWaterTile	made	the-game::SouthWaterTile	
 cars	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
-cars	CarStrategy	LaneBerth	made	the-game::LaneBerth	
+cars	CarStrategy	LaneBerth	trait	ports::Berth ports::PastHer::berth_beside	
 cars	CarStrategy	LaneMover	moved	facts::map::crowd_lanes::lane_key	
 cars	CarStrategy	WayPastHer	made	the-game::WayPastHer	
 city-dressing	StreetFixturePlan	TutorialWalks	made	facts::ways::tutorial_route::TutorialWalks	
@@ -176,46 +175,46 @@ closures-and-regions	ClosurePlanner	RouteTree	trait	facts::ways::route_tree::Rou
 closures-and-regions	FireStreets	TutorialRoute	moved	facts::map::city_map::CityMap::is_a_precinct	
 closures-and-regions	NarrowTargetPool	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
 closures-and-regions	RegionPlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
-crowd-keeper	Crowd	CarEntryHold	made	the-game::CarEntryHold	
-crowd-keeper	Crowd	ClearGround	made	the-game::ClearGround	
-crowd-keeper	Crowd	CrowdField	made	the-game::CrowdField	
-crowd-keeper	Crowd	CurbPlaces	made	the-game::CurbPlaces	
-crowd-keeper	Crowd	GapInTheTraffic	made	the-game::GapInTheTraffic	
-crowd-keeper	Crowd	LanePlaces	made	the-game::LanePlaces	
+crowd-keeper	Crowd	CarEntryHold	trait	ports::Traffic::hold_entries ports::Traffic::let_entries_in	
+crowd-keeper	Crowd	ClearGround	trait	ports::ClearRuns	
+crowd-keeper	Crowd	CrowdField	trait	ports::CrowdField	
+crowd-keeper	Crowd	CurbPlaces	trait	ports::CurbLines	
+crowd-keeper	Crowd	GapInTheTraffic	trait	ports::Traffic	
+crowd-keeper	Crowd	LanePlaces	trait	ports::LanePlaces	
 crowd-keeper	Crowd	Navigator	made	the-game::Navigator	
-crowd-keeper	Crowd	PanTimetable	made	the-game::PanTimetable	
-crowd-keeper	Crowd	PeopleOnTheRoad	made	the-game::PeopleOnTheRoad	
-crowd-keeper	Crowd	TrafficIndex	made	the-game::TrafficIndex	
-crowd-keeper	Crowd	WalkerDoorHold	made	the-game::WalkerDoorHold	
-crowd-keeper	Crowd	WayPastHer	made	the-game::WayPastHer	
-crowd-keeper	CrowdAgent	CarLook	made	the-game::CarLook	
-crowd-keeper	CrowdAgent	WalkerLook	made	the-game::WalkerLook	
+crowd-keeper	Crowd	PanTimetable	trait	ports::PanOverTheCity ports::PannedCar	
+crowd-keeper	Crowd	PeopleOnTheRoad	trait	ports::Traffic	
+crowd-keeper	Crowd	TrafficIndex	trait	ports::Traffic	
+crowd-keeper	Crowd	WalkerDoorHold	trait	ports::HutLines ports::HutLines::open_for_the_day	
+crowd-keeper	Crowd	WayPastHer	trait	ports::PastHer	
+crowd-keeper	CrowdAgent	CarLook	trait	ports::CrowdSeen paint::Look	
+crowd-keeper	CrowdAgent	WalkerLook	trait	ports::CrowdSeen paint::Look	
 dawn-draws	DayReach	EventScheduler	moved	facts::plan::placing::blocked_by facts::plan::placing::owed_to_her_walk	
 dawn-draws	MarbleDrawJob	EventScheduler	moved	facts::plan::placing::blocked_by facts::plan::placing::owed_to_her_walk	
-dawn-draws	UnitFills	ViewBag	made	the-game::ViewBag	
-dawn-draws	WholeWalkBag	ViewBag	made	the-game::ViewBag	
+dawn-draws	UnitFills	ViewBag	trait	ports::MakesBags::bag ports::ViewBag	
+dawn-draws	WholeWalkBag	ViewBag	trait	ports::MakesBags::bag ports::ViewBag	
 dawn-phases	CalmAreas	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
 dawn-phases	CalmAreas	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
 dawn-phases	DawnContext	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
 dawn-phases	DawnContext	FireStreets	trait	facts::ways::day_streets::FireStreets	
-dawn-phases	DawnContext	RouteGroundRule	made	the-game::RouteGroundRule	
-dawn-phases	DawnContext	RouteLineGround	made	the-game::RouteLineGround	
-dawn-phases	DawnContext	StreetInvalidation	made	the-game::StreetInvalidation	
+dawn-phases	DawnContext	RouteGroundRule	trait	ports::MakesTheRules::off_the_routes	
+dawn-phases	DawnContext	RouteLineGround	trait	ports::MakesTheRules::room	
+dawn-phases	DawnContext	StreetInvalidation	trait	ports::MakesTheRules::room	
 dawn-phases	DawnContext	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
-dawn-phases	DawnContext	WalkGround	made	the-game::WalkGround	
-dawn-phases	DawnDraw	DayUnits	made	the-game::DayUnits	
-dawn-phases	DawnDraw	MarbleDraw	made	the-game::MarbleDraw	
-dawn-phases	DawnDraw	RuledLocationGround	made	the-game::RuledLocationGround	
-dawn-phases	DawnDraw	UnitDraw	made	the-game::UnitDraw	
-dawn-phases	DawnDraw	UnitFills	made	the-game::UnitFills	
-dawn-phases	DawnDraw	WholeWalkBag	made	the-game::WholeWalkBag	
-dawn-phases	DawnScripted	RuledLocationGround	made	the-game::RuledLocationGround	
-dawn-phases	DawnSpoilers	ParkGroundRule	made	the-game::ParkGroundRule	
-dawn-phases	DawnTutorial	RuledLocationGround	made	the-game::RuledLocationGround	
+dawn-phases	DawnContext	WalkGround	trait	ports::MakesTheRules::ground	
+dawn-phases	DawnDraw	DayUnits	trait	ports::MakesTheDraw::draw	
+dawn-phases	DawnDraw	MarbleDraw	trait	ports::MakesTheDraw::draw	
+dawn-phases	DawnDraw	RuledLocationGround	trait	ports::MakesTheDraw::judge	
+dawn-phases	DawnDraw	UnitDraw	trait	ports::MakesTheDraw::draw	
+dawn-phases	DawnDraw	UnitFills	trait	ports::MakesTheDraw::draw	
+dawn-phases	DawnDraw	WholeWalkBag	trait	ports::MakesTheDraw::draw	
+dawn-phases	DawnScripted	RuledLocationGround	trait	ports::MakesTheDraw::judge	
+dawn-phases	DawnSpoilers	ParkGroundRule	trait	ports::MakesTheRules::park_ground	
+dawn-phases	DawnTutorial	RuledLocationGround	trait	ports::MakesTheDraw::judge	
 dawn-phases	DawnTutorial	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
 dawn-phases	EventScheduler	FixtureGroundRule	moved	ports::stands_over_a_foot ports::stands_in_a_pit	
-dawn-phases	EventScheduler	RowGround	made	the-game::RowGround	
-dawn-phases	EventScheduler	StreetInvalidation	made	the-game::StreetInvalidation	
+dawn-phases	EventScheduler	RowGround	trait	ports::MakesTheRules::ground	
+dawn-phases	EventScheduler	StreetInvalidation	trait	ports::MakesTheRules::room	
 dawn-phases	MastSites	RegionPlanner	moved	facts::map::city_map::CityMap::boundary_segments facts::map::city_map::CityMap::door_positions	
 day-flow	DayController	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::WalkPlace	
 day-flow	DayDirector	CarFreeStart	made	the-game::CarFreeStart	
@@ -241,17 +240,15 @@ events-sent-to-her	SitedGround	MastSites	moved	facts::plan::placing::a_mast_may_
 events-sent-to-her	SitingMaker	FireStreets	trait	facts::ways::day_streets::FireStreets	
 events-sent-to-her	SitingMaker	PlanBoxes	moved	ports::plans_near	
 events-sent-to-her	SitingMaker	RouteTree	trait	facts::ways::route_tree::RouteTree	
-events-sent-to-her	SitingMaker	RuledLocationGround	made	the-game::RuledLocationGround	
-events-sent-to-her	SitingMaker	StreetInvalidation	made	the-game::StreetInvalidation	
+events-sent-to-her	SitingMaker	RuledLocationGround	trait	ports::MakesTheDraw::judge ports::PlaceJudge	
+events-sent-to-her	SitingMaker	StreetInvalidation	trait	ports::MakesTheRules::room ports::RoomOnTheStreet	
 events-sent-to-her	WalkEvents	CalmAreas	trait	facts::plan::day_events::CalmAreas	
 events-sent-to-her	WalkSiting	PlanBoxes	moved	ports::plans_near	
 events-sent-to-her	WalkSiting	RouteTree	trait	facts::ways::route_tree::RouteTree	
 events-that-chase	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground	
-events-that-drive-or-leave	EventCarBerth	LaneBerth	made	the-game::LaneBerth	
-events-that-drive-or-leave	EventCarDriving	TrailingBack	made	the-game::TrailingBack	
+events-that-drive-or-leave	EventCarBerth	LaneBerth	trait	ports::Berth	
 events-that-drive-or-leave	EventCarDriving	WayPastHer	made	the-game::WayPastHer	
 events-that-drive-or-leave	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
-events-that-drive-or-leave	EventRouteWalk	EventDoorQueue	made	the-game::EventDoorQueue	
 events-that-drive-or-leave	WayOn	LongTurn	made	the-game::LongTurn	
 figures	PanTimetable	LaneRun	moved	facts::map::crowd_lanes::lanes_of_the_cars facts::map::crowd_lanes::LaneRun	
 finding-the-way	SpawnSiting	EventScheduler	moved	facts::plan::placing::ground_of	
@@ -284,7 +281,6 @@ houses	Building	WindowDeal	made	the-game::WindowDeal
 houses	CityDressing	StreetLamps	made	the-game::StreetLamps	
 houses	RoofSilhouettes	ShadeArea	made	the-game::ShadeArea	
 looks-of-people-and-animals	EventLook	StandingMotion	made	the-game::StandingMotion	
-looks-of-people-and-animals	FigureLook	Rant	made	the-game::Rant	
 looks-of-people-and-animals	PursuerLook	PursuerPose	made	the-game::PursuerPose	
 looks-of-vehicles-and-barriers	EventVehicleLook	VehicleLamps	made	the-game::VehicleLamps	
 looks-of-vehicles-and-barriers	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
@@ -292,7 +288,6 @@ looks-of-vehicles-and-barriers	RoadblockLook	RoadblockPieces	made	the-game::Road
 park-people	ParkThing	FountainWater	made	the-game::FountainWater	
 park-people	ParkThing	LampLight	made	the-game::LampLight	
 park-people	ParkTrees	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
-picture-tables	EventDrawer	EventScenery	made	the-game::EventScenery	
 picture-tables	EventLooks	BoomLook	made	the-game::BoomLook	
 picture-tables	EventLooks	ChargingDogLook	made	the-game::ChargingDogLook	
 picture-tables	EventLooks	CheckpointLook	made	the-game::CheckpointLook	
@@ -333,7 +328,7 @@ resistance	ResistanceDirector	WayConfirmation	trait	ports::ConfirmsAWay::a_way_s
 resistance	ResistanceHappenings	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
 resistance	ResistanceHappenings	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
 resistance	ResistanceHappenings	Navigator	made	the-game::Navigator	
-resistance	ResistanceHappenings	ParkCordon	made	the-game::ParkCordon	
+resistance	ResistanceHappenings	ParkCordon	trait	ports::Cordon ports::CordonSeen	
 resistance	ResistanceHappenings	ParkCordonGround	made	the-game::ParkCordonGround	
 resistance	ResistanceHappenings	PlanBuilder	trait	facts::plan::placing::unplanned_heading facts::plan::placing::park_along	
 resistance	ResistanceHappenings	SpawnSiting	made	the-game::SpawnSiting	
@@ -376,11 +371,10 @@ street-things	City	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRout
 street-things	City	TutorialWalks	trait	facts::ways::tutorial_route::TutorialWalks	
 street-things	LampLight	LampShine	made	the-game::LampShine	
 street-things	WalkLight	LampShine	made	the-game::LampShine	
-the-cordon	CordonOfficer	DroppingArm	made	the-game::DroppingArm	
-the-cordon	CordonOfficer	StandingMotion	made	the-game::StandingMotion	
+the-cordon	CordonOfficer	StandingMotion	trait	ports::StandingMotion ports::CordonOfficerSeen	
 the-cordon	ParkCordon	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
-the-cordon	ParkCordon	HandPlaces	made	the-game::HandPlaces	
-the-cordon	ParkLeaver	WalkerFigure	made	the-game::WalkerFigure	
+the-cordon	ParkCordon	HandPlaces	trait	ports::HandPlaces	
+the-cordon	ParkLeaver	WalkerFigure	trait	ports::CordonSeen paint::Look	
 the-event-manager	DayPlanner	CalmAreas	made	facts::plan::day_events::CalmAreas	
 the-event-manager	DayPlanner	DawnContext	made	the-game::DawnContext	
 the-event-manager	DayPlanner	EventScheduler	made	facts::plan::day_plan::DayPlan	
@@ -403,17 +397,17 @@ the-event-manager	EventManager	StreetInvalidation	moved	facts::plan::placing::ro
 the-event-manager	EventManager	WalkEvents	made	the-game::WalkEvents	
 the-event-manager	EventManager	WayOn	made	the-game::WayOn	
 the-event-manager	EventSpawner	AskedAgain	moved	ports::AskedAgain	
-the-event-manager	EventSpawner	BuildingFire	made	the-game::BuildingFire	
-the-event-manager	EventSpawner	EventInstance	made	the-game::EventInstance	
+the-event-manager	EventSpawner	BuildingFire	moved	ports::middle_of_the_fire	
+the-event-manager	EventSpawner	EventInstance	trait	ports::MakesEvents ports::LiveEvent	
 the-event-manager	EventSpawner	PendingWarning	moved	facts::plan::placing::place_on_its_road facts::plan::placing::reach_with_the_growth	
 the-event-manager	EventSpawner	PlanBuilder	moved	facts::plan::placing::unplanned_heading	
-the-event-manager	EventSpawner	RoadsToAFront	trait	ports::GroundForRows::stops_for	
-the-event-manager	EventStreaming	PlansWithinReach	made	the-game::PlansWithinReach	
-the-event-manager	EventWorld	EventSurroundings	made	the-game::EventSurroundings	
+the-event-manager	EventSpawner	RoadsToAFront	trait	ports::GroundForRows::stops_for ports::FrontStop	
+the-event-manager	EventStreaming	PlansWithinReach	trait	ports::DaysPlans::within	
+the-event-manager	EventWorld	EventSurroundings	trait	ports::AroundAnEvent	
 the-event-manager	EventWorld	MastSites	trait	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
 the-event-manager	EventWorld	PlanBuilder	trait	facts::plan::placing::unplanned_heading	
 the-event-manager	PosterWalls	RouteTree	trait	facts::ways::route_tree::RouteTree	
-the-event-manager	ShotEvents	EventInstance	made	the-game::EventInstance	
+the-event-manager	ShotEvents	EventInstance	trait	ports::MakesEvents ports::LiveEvent	
 the-run-log	Telemetry	BurstRecorder	made	the-game::BurstRecorder	
 the-run-log	Telemetry	RouteTree	trait	facts::ways::route_tree::RouteTree	
 the-run-log	Telemetry	TelemetryPictureWriter	made	the-game::TelemetryPictureWriter	
@@ -422,8 +416,8 @@ the-run-log	Telemetry	TelemetryViewportScreen	made	the-game::TelemetryViewportSc
 the-run-log	TelemetryMap	RouteTree	trait	facts::ways::route_tree::RouteTree	
 the-run-log	TelemetryObserver	FrameWatch	made	the-game::FrameWatch	
 the-run-log	TelemetryObserver	RouteTree	trait	facts::ways::route_tree::RouteTree	
-walkers	LaneMover	CarStrategy	made	the-game::CarStrategy	
-walkers	LaneStrategy	WayPastHer	made	the-game::WayPastHer	
+walkers	LaneMover	CarStrategy	trait	ports::LaneKind ports::MakesBodies	
+walkers	LaneStrategy	WayPastHer	trait	ports::PastHer	
 water-and-edge	CityEdge	LampLight	made	the-game::LampLight	
 water-and-edge	CityEdge	LampShine	made	the-game::LampShine	
 water-and-edge	QuayLantern	LampLight	made	the-game::LampLight	
@@ -448,19 +442,19 @@ atlas-and-ground	GroundPaving	GroundTiles	trait	ports::Dressing ports::TagNow
 atlas-and-ground	SceneryResidency	BuildingShadows	trait	paint::Shades paint::Shade	
 atlas-and-ground	SceneryResidency	CityDecals	trait	paint::Look paint::DrawList	
 atlas-and-ground	SceneryWater	SouthWaterTile	trait	paint::Look paint::DrawList	
-cars	CarEntryHold	HeldGround	trait	ports::Traffic::is_held ports::CarsMakeWay::hold_new_cars	
-cars	CarOverALine	CrowdAgent	trait	ports::LaneBodyNow ports::LaneBody	
+cars	CarEntryHold	HeldGround	trait	ports::Traffic::hold_entries ports::CarsMakeWay::hold_new_cars	
+cars	CarOverALine	CrowdAgent	trait	ports::LaneBodyNow ports::Traffic	
 cars	CarOverALine	WalkOver	trait	ports::WalkOver	
-cars	CarStrategy	LaneStrategy	trait	ports::LaneKind	
-cars	GapInTheTraffic	CrowdAgent	trait	ports::LaneBodyNow ports::LaneBody	
+cars	CarStrategy	LaneStrategy	trait	ports::LaneKind ports::LaneBody ports::LaneNow	
+cars	GapInTheTraffic	CrowdAgent	trait	ports::LaneBodyNow ports::Traffic	
 cars	GapInTheTraffic	WalkOver	trait	ports::WalkOver	
-cars	PeopleOnTheRoad	CrowdAgent	trait	ports::LaneBodyNow ports::LaneBody	
+cars	PeopleOnTheRoad	CrowdAgent	trait	ports::LaneBodyNow ports::Traffic	
 cars	PeopleOnTheRoad	WalkOver	trait	ports::WalkOver	
 crowd-keeper	Crowd	CarFreeStart	trait	ports::CarsMakeWay	
-crowd-keeper	Crowd	HeldGround	trait	ports::Traffic::is_held ports::CarsMakeWay::hold_new_cars	
+crowd-keeper	Crowd	HeldGround	trait	ports::Traffic::hold_entries ports::CarsMakeWay::hold_new_cars	
 crowd-keeper	Crowd	Stroller	trait	ports::HerNow ports::HerOrder	
 crowd-keeper	CrowdAgent	AgentLook	trait	ports::CrowdSeen paint::Look	
-crowd-keeper	CrowdAgent	LaneMover	trait	ports::LaneBodyNow ports::LaneBody	
+crowd-keeper	CrowdAgent	LaneMover	trait	ports::CrowdBody ports::MakesBodies	
 crowd-keeper	StreetsComingIn	CrowdField	trait	ports::CrowdField	
 crowd-keeper	StrollerFocus	Stroller	trait	ports::HerNow ports::HerOrder	
 dawn-draws	MarbleDraw	ViewBag	trait	ports::ViewBag	
@@ -493,7 +487,7 @@ dawn-phases	RuledRoadblockGround	RowGround	trait	ports::GroundForRows
 dawn-phases	RuledRoadblockGround	StreetInvalidation	trait	ports::RoomOnTheStreet	
 dawn-phases	ScriptedPhase	DayLocations	trait	ports::PlaceBook	
 dawn-phases	ScriptedPhase	LocationGround	trait	ports::PlaceJudge	
-dawn-phases	WayConfirmation	DayReach	trait	ports::DayReach	
+dawn-phases	WayConfirmation	DayReach	trait	ports::DayReach::path_reaches_within	
 dawn-phases	WayConfirmation	UnitDraw	moved	ports::DawnsDraw::draw_ahead	
 day-flow	AuthoredScene	ResistanceDirector	trait	ports::ResistanceNow	
 day-flow	DayDirector	Baby	trait	ports::BabyNow	
@@ -513,8 +507,8 @@ day-flow	DayWorld	HintWatch	trait	ports::LivesADay ports::Told
 day-flow	DayWorld	PosterWalls	trait	ports::Told::PosterTorn ports::LivesADay	
 day-flow	DayWorld	Stroller	trait	ports::HerNow ports::HerOrder	
 day-flow	DoorOpening	City	trait	paint::Look paint::DrawList	
-day-flow	DoorOpening	Stroller	trait	ports::HerNow ports::HerOrder	
-day-flow	DoorStepOut	Stroller	trait	ports::HerNow ports::HerOrder	
+day-flow	DoorOpening	Stroller	trait	ports::HerPicture ports::HerSeen	
+day-flow	DoorStepOut	Stroller	trait	ports::HerOrder::ComeFromBehind	
 day-flow	EscapeWalkIn	Stroller	trait	ports::HerNow ports::HerOrder	
 day-flow	LossFocus	Stroller	trait	ports::HerNow ports::HerOrder	
 day-flow	LossHold	CameraHandover	trait	ports::HerOrder::FocusCameraOn	
@@ -557,15 +551,15 @@ events-that-chase	EventBarrierPost	EventBehaviour	trait	ports::Ability ports::Ev
 events-that-chase	EventBarrierPost	EventDeparture	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-chase	EventBarrierPost	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-chase	EventBarrierPost	Navigator	trait	ports::WayFinder	
-events-that-chase	EventDoorQueue	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventDoorQueue	WalkerDoorHold	trait	ports::HutLines	
+events-that-drive-or-leave	EventDoorQueue	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+events-that-drive-or-leave	EventDoorQueue	WalkerDoorHold	trait	ports::HutLines	
 events-that-chase	EventFlock	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-chase	EventFlock	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-chase	EventGrab	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-chase	EventGrab	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-chase	EventGrab	Navigator	trait	ports::WayFinder	
 events-that-chase	EventInvestigation	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventInvestigation	EventCarDriving	trait	ports::Ability ports::EventCore::begin ports::Begin	
+events-that-chase	EventInvestigation	EventCarDriving	trait	ports::Begin::StandingForHer	
 events-that-chase	EventInvestigation	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-chase	EventInvestigation	EventRouteWalk	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-chase	EventOfficer	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
@@ -581,17 +575,16 @@ events-that-chase	RoadblockFarGuard	EventInstance	trait	ports::EventNow ports::L
 events-that-chase	RoadblockFarGuard	Navigator	trait	ports::WayFinder	
 events-that-drive-or-leave	EventCarDriving	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-drive-or-leave	EventCarDriving	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-drive-or-leave	EventCarDriving	EventInvestigation	trait	ports::Ability ports::EventCore::begin ports::Begin	
+events-that-drive-or-leave	EventCarDriving	EventInvestigation	trait	ports::AbilityAsk::RunsItsRoute	
 events-that-drive-or-leave	EventCarDriving	LaneBerth	moved	ports::PastHer::berth_beside	
-events-that-drive-or-leave	EventDeparture	EventBarrierPost	trait	ports::Ability ports::EventCore::begin ports::Begin	
+events-that-drive-or-leave	EventDeparture	EventBarrierPost	trait	ports::EventCore::says ports::AbilityAsk::HasLeftItsBody ports::EventCore::tiles_under_the_band ports::Begin::TheFarGuardGoes ports::Begin::StandingAsTheBarrier	
 events-that-drive-or-leave	EventDeparture	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-drive-or-leave	EventDeparture	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-drive-or-leave	EventDeparture	EventOfficer	trait	ports::Ability ports::EventCore::begin ports::Begin	
+events-that-drive-or-leave	EventDeparture	EventOfficer	trait	ports::AbilityAsk::WalksBack ports::Begin::WalkingBack	
 events-that-drive-or-leave	EventRouteWalk	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-drive-or-leave	EventRouteWalk	EventBump	trait	ports::Ability ports::EventCore::begin ports::Begin	
+events-that-drive-or-leave	EventRouteWalk	EventBump	trait	ports::EventCore::step_aside ports::Ability::step_aside ports::Aside	
 events-that-drive-or-leave	EventRouteWalk	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-drive-or-leave	EventRouteWalk	Navigator	trait	ports::WayFinder	
-events-that-drive-or-leave	EventRouteWalk	TrailingBack	trait	ports::TurnNow ports::Turns::along	
 events-that-drive-or-leave	WayOn	CarTurn	moved	ports::Turns::turn_into_an_arm	
 events-that-drive-or-leave	WayOn	EventInstance	moved	ports::mover_for ports::EventNow::logged_name	
 events-that-drive-or-leave	WayOn	Navigator	trait	ports::WayFinder	
@@ -635,7 +628,7 @@ frame-figures	FrameTrace	Crowd	trait	ports::Crowd ports::CarsMakeWay ports::Live
 frame-figures	FrameTrace	DayController	trait	ports::DayNow	
 frame-figures	FrameTrace	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 frame-figures	FrameTrace	Stroller	trait	ports::HerNow ports::HerOrder	
-her	Stroller	ParentFigure	trait	ports::HerNow paint::Look	
+her	Stroller	ParentFigure	trait	ports::HerSeen ports::HerPicture paint::Look	
 hints	CrossStreetWatcher	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 hints	FarSidewalk	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 hints	FarSidewalk	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
@@ -662,13 +655,13 @@ looks-of-people-and-animals	EventLook	EventInstance	trait	ports::EventNow ports:
 looks-of-people-and-animals	FigureLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-people-and-animals	FigureLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 looks-of-people-and-animals	FigureLook	EventScenery	trait	paint::Look ports::EventSeen	
-looks-of-people-and-animals	FigureLook	EventTrail	trait	ports::Ability ports::EventCore::begin ports::Begin	
-looks-of-people-and-animals	FlockLook	EventFlock	trait	ports::Ability ports::EventCore::begin ports::Begin	
+looks-of-people-and-animals	FigureLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
+looks-of-people-and-animals	FlockLook	EventFlock	trait	ports::EventSeen::flock	
 looks-of-people-and-animals	HeldPasserByLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-people-and-animals	HeldPasserByLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 looks-of-people-and-animals	LooseDogLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-people-and-animals	LooseDogLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	LooseDogLook	EventTrail	trait	ports::Ability ports::EventCore::begin ports::Begin	
+looks-of-people-and-animals	LooseDogLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
 looks-of-people-and-animals	PursuerLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-people-and-animals	PursuerLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 looks-of-people-and-animals	PursuerLook	StandingMotion	trait	ports::StandingMotion	
@@ -687,7 +680,7 @@ looks-of-vehicles-and-barriers	EventVehicleLook	EventLook	trait	paint::Look port
 looks-of-vehicles-and-barriers	EventVehicleLook	LampShine	moved	paint::Shine::Light	
 looks-of-vehicles-and-barriers	FireLook	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 looks-of-vehicles-and-barriers	FireLook	EventLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	RoadblockLook	EventBarrierPost	trait	ports::Ability ports::EventCore::begin ports::Begin	
+looks-of-vehicles-and-barriers	RoadblockLook	EventBarrierPost	trait	ports::EventSeen::guard ports::EventSeen::pieces	
 looks-of-vehicles-and-barriers	RoadblockLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-vehicles-and-barriers	RoadblockLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 looks-of-vehicles-and-barriers	RoadblockLook	SpreadLook	trait	paint::Look ports::EventSeen	
@@ -698,7 +691,7 @@ looks-of-vehicles-and-barriers	StreetLoopLook	EventLook	trait	paint::Look ports:
 picture-tables	EventDrawer	HouseFront	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 picture-tables	EventLooks	EventBarrierPost	trait	ports::Ability ports::EventCore::begin ports::Begin	
 picture-tables	EventLooks	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-picture-tables	EventLooks	EventTrail	trait	ports::Ability ports::EventCore::begin ports::Begin	
+picture-tables	EventLooks	EventTrail	trait	ports::EventSeen::trail	
 picture-tables	PlacementPictures	EventVehicleLook	moved	ports::EventSeen::variant	
 picture-tables	PursuerPose	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 resistance	ContactPoint	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
@@ -711,7 +704,7 @@ resistance	ResistanceDirector	Stroller	trait	ports::HerNow ports::HerOrder
 resistance	ResistanceDirector	UnitDraw	moved	ports::DawnsDraw::draw_ahead	
 resistance	ResistanceDirector	WalkField	trait	ports::SweptWalks	
 resistance	ResistanceHappenings	CityFronts	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
-resistance	ResistanceHappenings	DayReach	trait	ports::DayReach	
+resistance	ResistanceHappenings	DayReach	trait	ports::DayReach ports::DayReach::times_shut_more	
 resistance	ResistanceHappenings	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 resistance	ResistanceHappenings	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 resistance	ResistanceHappenings	PendingWarning	trait	ports::WarningBoard ports::Warned ports::ComesBy ports::OwnsWarnings	
@@ -723,7 +716,7 @@ screens	BlastLight	Stroller	trait	ports::HerNow ports::HerOrder
 screens	DangerEdge	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 screens	DangerEdge	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 screens	DangerEdge	PendingWarning	trait	ports::WarningBoard::badges ports::Badge	
-screens	ExcitementHalo	Baby	trait	ports::BabyNow	
+screens	ExcitementHalo	Baby	trait	ports::BabyNow ports::decay_taken_over	
 screens	ExcitementHalo	CrowdExcitement	trait	ports::ExcitementSources	
 screens	HelpText	TouchControls	trait	ports::ControlsNow ports::ScreenFit	
 screens	HintWords	HintKind	trait	ports::Thought ports::ThoughtSeen ports::SignSeen	
@@ -780,7 +773,7 @@ the-event-manager	EventManager	RowGround	trait	ports::GroundForRows
 the-event-manager	EventManager	Stroller	trait	ports::HerNow ports::HerOrder	
 the-event-manager	EventSources	EventExcitement	trait	ports::ExcitementSources	
 the-event-manager	EventSources	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-the-event-manager	EventSpawner	RoadToAStop	trait	ports::OwnsWarnings::comes ports::ComesBy	
+the-event-manager	EventSpawner	RoadToAStop	trait	ports::ComesBy::ToAStop ports::WarnedBy::Manager ports::roads_to_a_stop ports::level_with_her ports::way_down_a_road	
 the-event-manager	EventStreaming	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 the-event-manager	EventStreaming	WalkEvents	trait	ports::DaysPlans::within ports::DaysPlans::today_mut	
 the-event-manager	EventWorld	CityFronts	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
@@ -807,11 +800,11 @@ the-run-log	TelemetryObserver	EventManager	trait	ports::LiveEvents ports::Events
 the-run-log	TelemetryObserver	EventSources	trait	ports::ExcitementSources	
 the-run-log	TelemetryObserver	ResistanceDirector	trait	ports::ResistanceNow	
 the-run-log	TelemetryObserver	Stroller	trait	ports::HerNow ports::HerOrder	
-walkers	LaneMover	CarEntryHold	trait	ports::Traffic::is_held ports::CarsMakeWay::hold_new_cars	
+walkers	LaneMover	CarEntryHold	trait	ports::Traffic::holds_the_entry_at	
 walkers	LaneMover	CarTurn	trait	ports::Turns ports::TurnNow	
-walkers	LaneMover	CrowdPockets	trait	ports::Traffic::is_held ports::CarsMakeWay::hold_new_cars	
+walkers	LaneMover	CrowdPockets	trait	ports::Pockets	
 walkers	LaneMover	TrafficIndex	trait	ports::Traffic ports::RoadBefore	
-walkers	LaneStrategy	CrowdPockets	trait	ports::Traffic::is_held ports::CarsMakeWay::hold_new_cars	
+walkers	LaneStrategy	CrowdPockets	trait	ports::Pockets	
 walkers	LaneStrategy	GapInTheTraffic	trait	ports::Traffic ports::RoadBefore	
 walkers	LaneStrategy	PeopleOnTheRoad	trait	ports::Traffic ports::RoadBefore	
 walkers	LaneStrategy	TrafficIndex	trait	ports::Traffic ports::RoadBefore	

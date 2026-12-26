@@ -3,7 +3,7 @@
 
 use crate::{
     BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, Fronts, GroundAndPlans, GroundForRows,
-    HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, PlaceJudge, Told,
+    HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, PlaceJudge,
     Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
@@ -36,7 +36,7 @@ pub struct AroundHer<'a> {
     pub legs: &'a dyn LaysLegs,
     pub fronts: &'a dyn Fronts,
     pub clock: &'a dyn WorkClock,
-    /// The ground of now and the day's plans: what she stands among, and what is changed.
+    /// The ground of now and the day's plans: what she stands among, and what is changed. What happened is told there.
     pub on: GroundAndPlans<'a>,
     pub judge: &'a mut dyn PlaceJudge,
     pub book: &'a mut dyn PlaceBook,
@@ -45,7 +45,6 @@ pub struct AroundHer<'a> {
     pub events: &'a mut dyn EventsAtHand,
     /// The warnings that are up.
     pub warnings: &'a mut WarningBoard,
-    pub told: &'a mut Vec<Told>,
     pub trace: &'a mut RunTrace,
 }
 

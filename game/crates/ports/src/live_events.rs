@@ -2,11 +2,13 @@
 //!
 //! Others hold an [`facts::EventId`] and never an event. What they read is one value, [`EventNow`], which `an-event` makes at
 //! the end of each event's own step and the manager keeps; what they want done they ask of [`EventsAtHand`]. What a look
-//! draws is another value, [`EventSeen`]. Replaces what the 45 scripts that name `EventInstance` read of it, and what
+//! draws is another value, [`EventSeen`]. What the manager itself does with an event is [`crate::LiveEvent`]. Replaces what the 45 scripts that name `EventInstance` read of it, and what
 //! `EventManager` gave out.
 
 use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
-use facts::{BodyOwner, CityNow, EventId, EventPlan, PlanId, PlanToday, WorldMap};
+use facts::{
+    BodyOwner, BodyStance, CityNow, EventId, EventPlan, Gates, Moves, PlanId, PlanToday, WorldMap,
+};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -92,6 +94,8 @@ pub struct EventIs {
 pub struct GuardNow {
     pub is_a_boom: bool,
     pub is_raised: bool,
+    /// When the boom last went up or down, on the event's own clock; as long ago as can be for one that has not moved.
+    pub moved_at: f64,
     /// He stops her, and whether he would again after he did once.
     pub detains_her: bool,
     pub detains_again: bool,
@@ -114,6 +118,8 @@ pub struct VehicleNow {
     /// How many still have to get out, and as which row.
     pub officers_owed: u32,
     pub lets_out: Option<Rc<EventDef>>,
+    /// Those that are out: it waits until each is gone, and the one that stops her calls the others off.
+    pub officers: Vec<EventId>,
     /// The ways from its door where one may get out clear of her, best first.
     pub doors: Vec<Vec<Vec2>>,
 }
@@ -126,6 +132,8 @@ pub trait LiveEvents {
     fn ids(&self) -> &[EventId];
     /// What it is now, `None` for one that is gone.
     fn now(&self, id: EventId) -> Option<&EventNow>;
+    /// What its look draws it from, `None` for one that is gone. The root hands it to the look.
+    fn seen(&self, id: EventId) -> Option<&EventSeen>;
     /// Those whose solid box touches `stretch`, in the order they came.
     fn bodies_on(&self, stretch: Rect) -> Vec<EventId>;
     /// The most it gives at `place` over its whole beat, a second.
@@ -152,12 +160,21 @@ pub trait LiveEvents {
 /// resistance before the events' step, and to the cordon. Every call takes effect at once, since the asker goes on with
 /// the number it is given in the same step.
 pub trait EventsAtHand: LiveEvents {
-    /// Sets an event down.
+    /// Makes an event and puts it into the world at the end of the list. The heaps where it will stand give way before it
+    /// is made ([`HoldsGround::make_way_for`]), its body is written after.
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId;
-    /// Whether the next one of this row comes as the pelican. It takes a draw, so it is asked once for each that comes.
-    fn rolls_a_pelican(&mut self, row: &Rc<EventDef>) -> bool;
-    /// Tells a live event something. A number that finds nothing is let pass, since the event may have ended this step.
-    fn tell(&mut self, on: &mut GroundAndPlans<'_>, id: EventId, word: EventWord);
+    /// Whether the next one of this row comes as the pelican. It takes a draw from the pelican's own bag, which goes on
+    /// over the days of a run, so it is asked once for each that comes and told ([`crate::Told::PelicanDrawn`]).
+    fn rolls_a_pelican(&mut self, on: &mut GroundAndPlans<'_>, row: &Rc<EventDef>) -> bool;
+    /// Tells a live event something, which it does at once. A number that finds nothing is let pass, since the event may
+    /// have ended this step.
+    fn tell(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&crate::HerNow>,
+        id: EventId,
+        word: EventWord,
+    );
     /// Brings the plan's event into the world now, or takes it out and keeps its state in the plan.
     fn stream(
         &mut self,
@@ -165,7 +182,9 @@ pub trait EventsAtHand: LiveEvents {
         plan: PlanId,
         into_the_world: bool,
     ) -> Option<EventId>;
-    /// The plan's event stands at its plan's new place.
+    /// The plan stands at a new place, and so does its event where it is in the world. The ground the plan's body held is
+    /// given back, then the new one is taken ([`GroundAndPlans::take_the_ground_of`]). Whoever calls
+    /// [`DaysPlans::stand_where`] calls this right after, and writes no ground itself.
     fn move_the_body(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId);
     /// The plans `gone` leave the street for `new` in one step, so that no gap is seen; the new event where it is live.
     fn swap_section(
@@ -182,22 +201,96 @@ pub trait EventsAtHand: LiveEvents {
     fn let_go_of_the_last(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId, her: Vec2);
 }
 
-/// What an event that comes, goes or moves is written on: the ground its body shuts, and the plan that keeps its state.
-/// Handed along with each word to [`EventsAtHand`], since both change at once and the next question reads them.
+/// What an event that comes, goes or moves is written on: the ground its body shuts, the plan that keeps its state, the
+/// list of who stands where, and the list of what happened. Handed along with each word to [`EventsAtHand`], since all of
+/// it changes at once and the next question reads it.
 pub struct GroundAndPlans<'a> {
     pub ground: &'a mut dyn HoldsGround,
     pub plans: &'a mut dyn DaysPlans,
+    /// Who stands where and means to step where. An event joins the list as it is made and leaves it as it is taken out.
+    pub moves: &'a mut Moves,
+    /// The booms of the day's checkpoints, up or down. `crowd-keeper` moves them, for the cars and for her; the event
+    /// that draws one reads it.
+    pub gates: &'a Gates,
+    pub told: &'a mut Vec<crate::Told>,
 }
 
-/// The ground of now, to read and to hold: the city with its day, or the building. The root implements it over the map and
-/// [`facts::Today`], which it owns in separate fields.
+impl GroundAndPlans<'_> {
+    /// Lays a plan down after dawn, at the end of the day's list, with its ground taken: the one way to do it, for a unit
+    /// drawn as she comes near, for what is sent to her and for the resistance. A plan with no place yet takes no ground
+    /// until it is given one ([`EventsAtHand::move_the_body`]).
+    ///
+    /// Dawn's own plans are in the list as the day begins. The manager writes the ground of each then, in the list's
+    /// order; there is no car and no heap yet that could be in the way.
+    pub fn lay(&mut self, plan: EventPlan) -> PlanId {
+        let id = self.plans.add(plan);
+        self.take_the_ground_of(id);
+        id
+    }
+
+    /// The body of a plan laid after dawn takes its ground, in this order: the heaps on it give way, the body's tiles are
+    /// written on the map, and the cars on those tiles are to be taken off. A car so taken off is set down again with the
+    /// body already there.
+    pub fn take_the_ground_of(&mut self, id: PlanId) {
+        let plan = self.plans.plan(id);
+        if !plan.is_placed() {
+            return;
+        }
+        self.ground.make_way_for(plan);
+        if !plan.row().stands_as_a_fixed_body() {
+            return;
+        }
+        let stance = BodyStance::of_plan(&*self.ground, plan);
+        let tiles = obstruct_with(self.ground, BodyOwner::Plan(id), &stance);
+        self.ground.clear_of_cars(&tiles);
+    }
+}
+
+/// Writes the tiles and the lanes a body shuts on the ground, and answers with the tiles, each once, in the order of the
+/// body's pieces; nothing for a row with no fixed body. Replaces `EventSpawner.record_the_stance()`.
+pub fn obstruct_with(
+    ground: &mut dyn HoldsGround,
+    owner: BodyOwner,
+    stance: &BodyStance,
+) -> Vec<Cell> {
+    let mut shut = ground.lattice().map(ShutLanes::new);
+    let mut tiles = Vec::new();
+    if stance.row().stands_as_a_fixed_body() {
+        for piece in stance.pieces() {
+            if let Some(lanes) = &mut shut {
+                piece.shut_lanes(ground.grid(), lanes);
+            }
+            for tile in piece.tiles(ground.grid()) {
+                if !tiles.contains(&tile) {
+                    tiles.push(tile);
+                }
+            }
+        }
+        if let Some(lanes) = &mut shut {
+            lanes.shut_to_walkers(&stance.lanes_beside_it_she_cannot_pass());
+        }
+    }
+    ground.obstruct(owner, &tiles, shut.as_ref());
+    tiles
+}
+
+/// The ground of now, to read and to hold: the city with its day, or the building. The root implements it over the map,
+/// [`facts::Today`] and the day's heaps ([`crate::Dressing`]), which it owns in separate fields.
 pub trait HoldsGround: WorldMap {
     /// The city, `None` in the building.
     fn city(&self) -> Option<CityNow<'_>>;
-    /// A body shuts these tiles, and these lanes of theirs where it leaves some open. Whatever the same one held before
-    /// is open again.
-    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: &ShutLanes);
+    /// A body shuts these tiles, and of the streets' lanes these; `None` on ground with no streets. Whatever the same one
+    /// held before is open again.
+    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: Option<&ShutLanes>);
     fn release(&mut self, owner: BodyOwner);
+    /// The heaps of garbage where `plan` will stand are moved aside now, each written anew where it went, since the next
+    /// question about the ground reads them ([`crate::Dressing::make_way_for`]). Nothing for a plan that stands on no
+    /// ground.
+    fn make_way_for(&mut self, plan: &EventPlan);
+    /// Notes tiles a body was laid on after dawn, for the cars on them. The root hands them to
+    /// [`crate::CarsMakeWay::recycle_cars_on`] when the part that laid the body has stepped
+    /// ([`crate::StepPart::CarsMakeWay`]), always before the crowd steps.
+    fn clear_of_cars(&mut self, tiles: &[Cell]);
 }
 
 /// An event to set down.
@@ -214,22 +307,57 @@ pub struct Spawn {
     pub was_warned: bool,
     /// How old it is, for one sent into the middle of its beat.
     pub aged: f64,
+    /// How long it rests after its men are back, in seconds, where its plan says one.
+    pub rests_for: f64,
+    /// The boom it draws, for the barrier of a street door.
+    pub gate: Option<facts::GateId>,
 }
 
-/// What a live event may be told. The old game's calls of an `EventInstance` from another part are these, one each.
+impl Spawn {
+    /// A row that comes to stand at `at` and faces `facing`, new, with no route and nothing said of it.
+    pub fn at(row: &Rc<EventDef>, at: Vec2, facing: Vec2) -> Self {
+        Self {
+            row: Rc::clone(row),
+            at,
+            facing,
+            route: Vec::new(),
+            goes_on_by: crate::GoesOnBy::ItsRouteAlone,
+            is_the_pelican: false,
+            was_warned: false,
+            aged: 0.0,
+            rests_for: 0.0,
+            gate: None,
+        }
+    }
+
+    /// What the manager streams in for `plan`; its save is restored after.
+    pub fn of_plan(plan: &EventPlan) -> Self {
+        Self {
+            route: plan.walks().to_vec(),
+            rests_for: plan.rests_for(),
+            gate: plan.gate(),
+            ..Self::at(plan.row(), plan.placed_at(), plan.faces())
+        }
+    }
+}
+
+/// What a live event may be told. The old game's calls of an `EventInstance` from another part, and from another event,
+/// are these, one each.
 #[derive(Clone, Debug)]
 pub enum EventWord {
-    /// It ends and goes out of sight.
+    /// It is over: it goes its own way out of her sight, or parks where its row parks.
     Retire,
-    /// It is taken out of the world at once, seen or not.
+    /// It is gone at once, seen or not, and leaves the list at the next [`crate::EventsPart::Repeats`].
     TakeAway,
     /// It makes no noise from here on.
     Silence,
     GoOnBy(crate::GoesOnBy),
     /// It stands this many seconds more before it moves.
     HoldStill(f64),
-    /// One of its men is out, as this event.
+    /// One of its men is out, as this event. The manager tells that one in turn whose man he is
+    /// ([`EventWord::GotOutOf`]).
     LetOut(EventId),
+    GotOutOf(EventId),
     LetsOutAs(Rc<EventDef>),
     /// It notices her here, with this notice in place of its own, and stands for it or not.
     NoticeHer {
@@ -253,6 +381,11 @@ pub enum EventWord {
     GiveUpTheChase,
     RaiseTheGuardsHand(bool),
     LetAGuardOut,
+    /// A scene recipe takes it into its hand: from here on it steps only as it is walked on by so many seconds.
+    HoldByHand,
+    WalkOnByHand(f64),
+    /// How she ran past it so far is forgotten, for a recipe that begins anew.
+    ForgetHerRun,
 }
 
 /// A door a figure goes in at.
@@ -284,6 +417,10 @@ pub struct EventSeen {
     pub travelled: f64,
     pub covered_last_step: f64,
     pub is_walking: bool,
+    /// Since when it stands, on its own clock, for how it shifts about ([`crate::StandingMotion`]); `None` while it walks.
+    pub stood_since: Option<f64>,
+    /// The street has power, so its lamp burns.
+    pub has_power: bool,
     /// How loud it is now, of its own most.
     pub intensity: f64,
     /// Which of several pictures of its row.
@@ -306,6 +443,52 @@ pub struct EventSeen {
     pub footprint: Rect,
     /// How far it stepped into a doorway, 0 to 1.
     pub into_the_door: f64,
+    /// The way it came, the oldest place first and its own last, for those who go behind it ([`place_back`]); empty for
+    /// one nobody follows.
+    pub trail: Vec<Vec2>,
+}
+
+/// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
+/// `EventTrail.place_back()`.
+pub fn place_back(trail: &[Vec2], back: f64) -> Vec2 {
+    let _ = (trail, back);
+    todo!()
+}
+
+impl EventSeen {
+    /// What a look sees of `event` as it stands, standing still and alone: what a test changes from.
+    pub fn of(event: &EventNow) -> Self {
+        Self {
+            id: event.id,
+            row: Rc::clone(&event.row),
+            place: event.place,
+            place_before: event.place,
+            facing: event.facing,
+            axis: event.facing,
+            phase: event.phase,
+            clock: event.age,
+            age: event.age,
+            travelled: 0.0,
+            covered_last_step: 0.0,
+            is_walking: false,
+            stood_since: Some(0.0),
+            has_power: true,
+            intensity: 0.0,
+            variant: 0,
+            is_the_pelican: event.is.drawn_as_the_pelican,
+            is_silenced: event.is.silenced,
+            is_on_a_call: false,
+            looks_at_her: None,
+            caret: None,
+            guard: event.guard,
+            pieces: Vec::new(),
+            holds: None,
+            flock: Vec::new(),
+            footprint: Rect::default(),
+            into_the_door: 0.0,
+            trail: Vec::new(),
+        }
+    }
 }
 
 /// A caret over a thing.
@@ -325,6 +508,7 @@ pub struct Caret {
 pub struct FakeEvents {
     pub live: crate::Seats<EventNow>,
     pub loudest: Vec<(EventId, f64)>,
+    pub seen: Vec<EventSeen>,
     pub spawned: Vec<(EventId, Spawn)>,
     pub told: Vec<(EventId, EventWord)>,
     pub streamed: Vec<(PlanId, bool)>,
@@ -389,15 +573,11 @@ impl LiveEvents for FakeEvents {
     fn now(&self, id: EventId) -> Option<&EventNow> {
         self.live.get(id)
     }
+    fn seen(&self, id: EventId) -> Option<&EventSeen> {
+        self.seen.iter().find(|seen| seen.id == id)
+    }
     fn bodies_on(&self, stretch: Rect) -> Vec<EventId> {
-        let on = |id: &&EventId| {
-            self.now(**id).is_some_and(|event| {
-                event
-                    .solid_box
-                    .is_some_and(|solid| solid.intersects(stretch))
-            })
-        };
-        self.ids().iter().filter(on).copied().collect()
+        bodies_on(self, stretch)
     }
     fn loudest_at(&self, id: EventId, _place: Vec2) -> f64 {
         self.loudest
@@ -411,7 +591,7 @@ impl LiveEvents for FakeEvents {
 }
 
 impl EventsAtHand for FakeEvents {
-    fn rolls_a_pelican(&mut self, _row: &Rc<EventDef>) -> bool {
+    fn rolls_a_pelican(&mut self, _on: &mut GroundAndPlans<'_>, _row: &Rc<EventDef>) -> bool {
         self.rolls_the_pelican
     }
     fn spawn(&mut self, _on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
@@ -425,7 +605,13 @@ impl EventsAtHand for FakeEvents {
         self.spawned.push((id, asked.clone()));
         id
     }
-    fn tell(&mut self, _on: &mut GroundAndPlans<'_>, id: EventId, word: EventWord) {
+    fn tell(
+        &mut self,
+        _on: &mut GroundAndPlans<'_>,
+        _her: Option<&crate::HerNow>,
+        id: EventId,
+        word: EventWord,
+    ) {
         match word {
             EventWord::TakeAway => drop(self.live.take(id)),
             EventWord::Retire => {
@@ -458,6 +644,8 @@ impl EventsAtHand for FakeEvents {
         })
     }
     fn move_the_body(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) {
+        on.ground.release(BodyOwner::Plan(plan));
+        on.take_the_ground_of(plan);
         let at = on.plans.plan(plan).placed_at();
         if let Some(event) = self.of_plan(plan).and_then(|id| self.live.get_mut(id)) {
             event.place = at;
@@ -490,6 +678,18 @@ impl EventsAtHand for FakeEvents {
     }
 }
 
+/// Those of `events` whose solid box touches `stretch`: the one answer of [`LiveEvents::bodies_on`].
+pub fn bodies_on(events: &dyn LiveEvents, stretch: Rect) -> Vec<EventId> {
+    let on = |id: &&EventId| {
+        events.now(**id).is_some_and(|event| {
+            event
+                .solid_box
+                .is_some_and(|solid| solid.intersects(stretch))
+        })
+    };
+    events.ids().iter().filter(on).copied().collect()
+}
+
 /// The day's plans while she walks: dawn's, and what her walk adds to them. One list, kept by `events-sent-to-her` and
 /// read by the manager (which streams them), the resistance and the cordon. Replaces what others ask of
 /// `src/events/simulation/walk_events.gd` and `plans_within_reach.gd`.
@@ -506,11 +706,13 @@ pub trait DaysPlans {
     fn today(&self, id: PlanId) -> &PlanToday;
     /// Those that stand within `reach` of `at` by where they were placed, in the list's order.
     fn within(&self, at: Vec2, reach: f64) -> Vec<PlanId>;
-    /// Lays a new plan down at the end of the list.
+    /// Puts a new plan at the end of the list and does nothing else. After dawn a plan is laid by [`GroundAndPlans::lay`],
+    /// which calls this and takes the plan's ground.
     fn add(&mut self, plan: EventPlan) -> PlanId;
     /// The plan stands where `sited` does: its place, its route, its facing and its role are taken over
     /// ([`EventPlan::stand_where`]), and nothing else of it changes. This is how her walk lays what is already owed, and
-    /// lays it again where she turned away. [`DaysPlans::within`] finds it at its new place from then on.
+    /// lays it again where she turned away. [`DaysPlans::within`] finds it at its new place from then on. Its ground is
+    /// moved by [`EventsAtHand::move_the_body`], which is called right after.
     fn stand_where(&mut self, id: PlanId, sited: &EventPlan);
     /// To change what its place does not hang on: its facing, its role, its mast.
     fn plan_mut(&mut self, id: PlanId) -> &mut EventPlan;
@@ -576,6 +778,9 @@ impl DaysPlans for FakePlans {
 pub struct FakeGround<W> {
     pub world: W,
     pub held: Vec<(BodyOwner, Vec<Cell>)>,
+    /// Where each plan was placed that heaps gave way to, and the tiles the cars have to leave, in the order asked.
+    pub made_way: Vec<Vec2>,
+    pub cars_leave: Vec<Cell>,
 }
 
 impl<W: WorldMap> WorldMap for FakeGround<W> {
@@ -609,12 +814,18 @@ impl<W: WorldMap> HoldsGround for FakeGround<W> {
     fn city(&self) -> Option<CityNow<'_>> {
         None
     }
-    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], _lanes_shut: &ShutLanes) {
+    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], _lanes_shut: Option<&ShutLanes>) {
         self.release(owner);
         self.held.push((owner, tiles.to_vec()));
     }
     fn release(&mut self, owner: BodyOwner) {
         self.held.retain(|(here, _)| *here != owner);
+    }
+    fn make_way_for(&mut self, plan: &EventPlan) {
+        self.made_way.push(plan.placed_at());
+    }
+    fn clear_of_cars(&mut self, tiles: &[Cell]) {
+        self.cars_leave.extend_from_slice(tiles);
     }
 }
 
@@ -623,9 +834,23 @@ impl<W: WorldMap> HoldsGround for FakeGround<W> {
 pub struct FakeCity {
     pub map: facts::CityMap,
     pub today: facts::Today,
+    /// As in [`FakeGround`].
+    pub made_way: Vec<Vec2>,
+    pub cars_leave: Vec<Cell>,
 }
 
 impl FakeCity {
+    /// The city as a day begins, with nobody on it.
+    pub fn new(map: facts::CityMap) -> Self {
+        let today = facts::Today::new(&map);
+        Self {
+            map,
+            today,
+            made_way: Vec::new(),
+            cars_leave: Vec::new(),
+        }
+    }
+
     fn now(&self) -> CityNow<'_> {
         CityNow {
             map: &self.map,
@@ -671,10 +896,17 @@ impl HoldsGround for FakeCity {
     fn city(&self) -> Option<CityNow<'_>> {
         Some(self.now())
     }
-    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: &ShutLanes) {
-        self.today.obstruct_body(owner, tiles, lanes_shut);
+    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: Option<&ShutLanes>) {
+        let lanes = lanes_shut.expect("a city has streets");
+        self.today.obstruct_body(owner, tiles, lanes);
     }
     fn release(&mut self, owner: BodyOwner) {
         self.today.release_obstruction(owner);
+    }
+    fn make_way_for(&mut self, plan: &EventPlan) {
+        self.made_way.push(plan.placed_at());
+    }
+    fn clear_of_cars(&mut self, tiles: &[Cell]) {
+        self.cars_leave.extend_from_slice(tiles);
     }
 }

@@ -38,8 +38,11 @@ pub struct Warned {
 /// Who answers for a warning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WarnedBy {
+    /// `events-sent-to-her`.
     Sender,
     Resistance,
+    /// The event manager, for what a thing she has seen calls in ([`crate::EventsPart::Summon`]).
+    Manager,
 }
 
 /// How a warned thing comes, with what was fixed as its badge went up. The place chosen and where she stood stand in
@@ -79,8 +82,41 @@ pub enum Comes {
     Never,
 }
 
-/// Whoever has warnings on the board: `events-sent-to-her` and `resistance`. The manager is lent both for the warnings'
-/// part of its step and asks the one a warning names.
+/// The roads a vehicle may come to `stop` by, in the order they are tried, each from the stop back as in
+/// [`ComesBy::ToAStop`]: up its street each way, then round the next crossing's corner from either side, and each only as
+/// far as it stays a road for `vehicle`. The day's coin says which way is first. The old `EventSpawner._roads_to()` and
+/// `src/events/simulation/road_to_a_stop.gd`.
+pub fn roads_to_a_stop(
+    city: facts::CityNow<'_>,
+    stop: &crate::FrontStop,
+    the_other_way: bool,
+    vehicle: &base::VehicleFootprint,
+) -> Vec<Vec<Vec2>> {
+    let _ = (city, stop, the_other_way, vehicle);
+    todo!()
+}
+
+/// How far up `road` from its stop the place level with `her` is; what [`facts::plan::placing::place_on_its_road`] is
+/// asked with.
+pub fn level_with_her(road: &[Vec2], her: Vec2) -> f64 {
+    let _ = (road, her);
+    todo!()
+}
+
+/// The way from `up` px up `road` down to its stop, which whoever comes by it is spawned with.
+pub fn way_down_a_road(road: &[Vec2], up: f64) -> Vec<Vec2> {
+    let _ = (road, up);
+    todo!()
+}
+
+/// Whoever has warnings on the board: `events-sent-to-her`, `resistance` and the manager. The manager is lent the first two
+/// for the warnings' part of its step and asks the one a warning names.
+///
+/// **How the manager answers for its own**, while it is lent as [`AroundHer::events`]: it is two fields and lends them
+/// apart. The live events and their making are the one, and that one is what implements [`crate::EventsAtHand`] and goes
+/// into the lent things. What she has seen and what each of it called in is the other, and that one implements this trait.
+/// It knows by the warning's number which thing called: a warning withdrawn frees that thing to call again, one that came
+/// does not.
 pub trait OwnsWarnings {
     /// The time is over. It looks for the place of now, and spawns.
     fn comes(&mut self, warning: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes;
