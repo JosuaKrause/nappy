@@ -721,3 +721,6 @@ impl EventCatalogue {
         draft.build()
     }
 }
+
+#[cfg(test)]
+mod tests;
