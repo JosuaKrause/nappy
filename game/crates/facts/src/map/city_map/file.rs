@@ -113,8 +113,19 @@ impl Recorded for CityMap {
         )
     }
 
-    /// A city whose tutorial's ground is made again from its main road and its seed, as the generator makes it.
     fn from_json(value: &Json, over: &Reading<'_>) -> Result<Self, NotRead> {
+        Self::of_a_file(value, over.lattice, over.ground_rule)
+    }
+}
+
+impl CityMap {
+    /// The finished city a file's `value` holds, over the lattice its sizes lay out. The tutorial's ground is made again
+    /// from the main road and the seed, as the generator makes it.
+    pub fn of_a_file(
+        value: &Json,
+        lattice: &StreetLattice,
+        rule: &GroundRule,
+    ) -> Result<Self, NotRead> {
         let read = Field {
             value,
             at: "value".to_owned(),
@@ -173,13 +184,11 @@ impl Recorded for CityMap {
             facts.main_road,
             facts.seed,
             facts.home_block,
-            over.lattice,
+            lattice,
         ));
-        let fixtures = read
-            .field("fixtures")?
-            .list(|one| one.fixture(over.lattice))?;
-        let grid = over.lattice.grid();
-        let mut draft = CityDraft::of_facts(facts, over.lattice, over.ground_rule.clone());
+        let fixtures = read.field("fixtures")?.list(|one| one.fixture(lattice))?;
+        let grid = lattice.grid();
+        let mut draft = CityDraft::of_facts(facts, lattice, rule.clone());
         draft.lay_fixtures(CityFixtures::new(&fixtures, grid));
         let posts = read.field("posts")?;
         let laid: Vec<Cell> = draft.laid().post_tiles().iter().copied().collect();
