@@ -10,8 +10,8 @@ Three things are read:
 - `game/parts-of-the-old-game.tsv`, for the part that answers for each script;
 - `game/contracts.tsv`, one line a name: the part, its old class, the class it names, the kind (moved, made, trait),
   what meets it, and what of that class is still to be met elsewhere. What meets it is one or more names with a space
-  between, each `crate::name`, `crate::module::name` or `crate::Type::name`. A name after a type is looked up in that type's
-own body and its `impl`s, one after a module in that module's file.
+  between, each `crate::name`, `crate::module::name` or `crate::Type::name`. A name after a type is looked up in that
+  type's own body and its `impl`s, one after a module in that module's file.
 
 What fails: a script in no part or in two, a name with no line, a line for no name (the script no longer takes it), a
 line twice, a line that says something is still to be met, and a name of the last-but-one column that its crate does not
@@ -159,9 +159,7 @@ def names_of(crate: Path) -> Crate:
                 members[named] |= members_in(kind, inside(text, block.end()))
         module = path.parent.name if path.stem in ("mod", "lib") else path.stem
         shared_here = {word for shared in RE_EXPORT.findall(text) for word in WORD.findall(shared)}
-        modules[module] = (
-            modules.get(module, frozenset()) | set(DEFINES.findall(outside(text, "{", "}"))) | shared_here
-        )
+        modules[module] = modules.get(module, frozenset()) | set(DEFINES.findall(outside(text, "{", "}"))) | shared_here
         names |= here
     return Crate(frozenset(names), modules, {named: frozenset(those) for named, those in members.items()})
 
