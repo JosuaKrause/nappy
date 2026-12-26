@@ -1,11 +1,14 @@
 //! What stands in for the routes and the regions, the sizes a city is made on, and the cities of a sweep.
 
+use crate::hard_blockers::Kept;
+use crate::{Pieces, Purposes};
 use base::{
-    Cell, CellRect, CitySizes, OrderedMap, Random, RunTrace, StreetId, StreetLattice, StreetSizes,
+    BlockPurpose, Cell, CellRect, CitySizes, OrderedMap, Random, RunTrace, StreetId, StreetLattice,
+    StreetSizes,
 };
 use facts::{
-    CityDraft, CityNow, Corridor, FoundCorridor, GrownRoutes, LaidLessonWalk, LessonWalk, Mover,
-    ReachabilityGrid, RouteTree, StreetNetwork, TutorialRoute,
+    BlockLayout, BlockPlan, BlockSide, CityDraft, CityNow, Corridor, FoundCorridor, GrownRoutes,
+    LaidLessonWalk, LessonWalk, Mover, ReachabilityGrid, RouteTree, StreetNetwork, TutorialRoute,
 };
 use ports::CityChecks;
 use std::rc::Rc;
@@ -89,6 +92,47 @@ impl CityChecks for NothingRefused {
         city.record_junction_regions(&regions);
         city.record_calm_regions(&[true, true]);
     }
+}
+
+/// Regions that are all one, so that no station's door is ever out of hers.
+pub(crate) struct OneRegion;
+
+impl CityChecks for OneRegion {
+    fn runs_routes(&self, city: CityNow<'_>) -> RouteTree {
+        NothingRefused.runs_routes(city)
+    }
+    fn lesson_route(&self, city: CityNow<'_>, walk: &LessonWalk) -> Option<TutorialRoute> {
+        NothingRefused.lesson_route(city, walk)
+    }
+    fn assign_regions(&self, city: &mut CityDraft, _: &mut base::Random) {
+        city.record_junction_regions(&[0; 144]);
+    }
+}
+
+/// A city of nothing but streets and homes, and what is kept of it.
+pub(crate) fn bare(witness: &[StreetId], calm: &[Cell]) -> (CityDraft, Purposes, Pieces, Kept) {
+    let lattice = sizes_named("even");
+    let mut city = CityDraft::new(&lattice, lattice.ground_rule());
+    crate::street_layout::lay(&mut city);
+    let mut purposes = Purposes::new();
+    let mut pieces = Pieces::new();
+    for block in CellRect::new(0, 0, 11, 11).cells() {
+        purposes.insert(block, BlockPurpose::Residential);
+        city.plan_block(block, BlockPlan::of(BlockPurpose::Residential));
+        city.carve_block(block, BlockLayout::new());
+        pieces.insert(block, Vec::new());
+    }
+    let home = city
+        .laid()
+        .street_network()
+        .beside_block(Cell::new(5, 5), BlockSide::South);
+    let kept = Kept {
+        home: *home.unwrap(),
+        areas: Vec::new(),
+        witness: a_tree_on(city.so_far(), witness),
+        calm: calm.iter().copied().collect(),
+    };
+    (city, purposes, pieces, kept)
 }
 
 /// The sweep's cities, `(what it is called, the city)`: every one the search gives for a row of seeds on each of the sizes.

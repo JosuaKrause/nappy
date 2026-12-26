@@ -65,3 +65,66 @@ fn a_court_is_left_the_rows_there_are_and_no_more_than_the_least() {
     assert_eq!(rows_beside_a_court(4, 8, 4), 2);
     assert_eq!(rows_beside_a_court(4, 14, 4), 4);
 }
+
+/// A piece of just the least rows is deep enough and is left as it is.
+#[test]
+fn a_piece_of_the_least_rows_is_not_joined() {
+    let pieces = [CellRect::new(0, 0, 3, 5), CellRect::new(0, 5, 3, 4)];
+    assert_eq!(without_shallow_pieces(&pieces, 4), pieces);
+}
+
+/// One that cannot be joined is passed over for the next.
+#[test]
+fn every_shallow_piece_is_tried() {
+    let alone = CellRect::new(20, 0, 3, 1);
+    let (shallow, above) = (CellRect::new(0, 4, 3, 1), CellRect::new(0, 0, 3, 4));
+    let joined = without_shallow_pieces(&[alone, above, shallow], 4);
+    assert_eq!(joined, [alone, CellRect::new(0, 0, 3, 5)]);
+}
+
+/// Of two that would take it, the one listed first does.
+#[test]
+fn the_first_piece_of_its_columns_takes_a_shallow_one() {
+    let below = CellRect::new(0, 5, 3, 4);
+    let (above, shallow) = (CellRect::new(0, 0, 3, 4), CellRect::new(0, 4, 3, 1));
+    let joined = without_shallow_pieces(&[below, above, shallow], 4);
+    assert_eq!(joined, [CellRect::new(0, 4, 3, 5), above]);
+}
+
+/// Half a row is no row, and an apartment complex, a lot of four blocks, keeps the city's number, as a building that
+/// reaches out of its block does.
+#[test]
+fn only_a_court_inside_one_block_lowers_what_a_building_needs() {
+    assert_eq!(rows_beside_a_court(4, 9, 4), 2);
+    let lattice = roads_of_eight();
+    let mut city = facts::CityDraft::new(&lattice, lattice.ground_rule());
+    let (one, zone) = (Cell::new(1, 1), Cell::new(3, 3));
+    for block in [one, zone] {
+        city.plan_block(block, facts::BlockPlan::of(BlockPurpose::Courtyard));
+    }
+    city.record_zone(zone, CellRect::at(zone, Cell::new(2, 2)));
+    let map = city.laid();
+    let least = map.least_building_rows();
+    assert_eq!(least_rows_in(map, one), rows_beside_a_court(least, 8, 4));
+    assert_eq!(least_rows_in(map, zone), least);
+    let lot = lattice.block_rect(one);
+    assert_eq!(least_rows_of(map, lot), least_rows_in(map, one));
+    let reaches_out = CellRect::new(lot.position.x, lot.position.y, lot.size.x + 1, 2);
+    assert_eq!(least_rows_of(map, reaches_out), least);
+}
+
+/// Blocks of eight and four rows to a building, so that a court leaves fewer.
+fn roads_of_eight() -> base::StreetLattice {
+    let game = base::CitySizes::of_the_game();
+    let street = base::StreetSizes::new(64, 64, 2, 2);
+    let sizes = base::CitySizes::new(
+        Cell::new(8, 8),
+        Cell::new(32, 32),
+        &street,
+        &street,
+        4,
+        1,
+        game.roof_reach(),
+    );
+    base::StreetLattice::new(&sizes, None)
+}

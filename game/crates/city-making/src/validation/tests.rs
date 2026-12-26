@@ -1,6 +1,8 @@
 use super::*;
+use crate::calm_ground::least_walk_to_calm;
 use crate::generate;
-use crate::tests::stand_ins::{NothingRefused, a_tree_on, a_walk, sizes_named};
+use crate::tests::stand_ins::{NothingRefused, a_tree_on, a_walk, bare, sizes_named};
+use base::words::cell;
 use base::{Random, RunTrace, TileType};
 use facts::{CityDraft, PrecinctSpan, RouteTree, TutorialRoute};
 
@@ -249,4 +251,221 @@ fn a_walk_with_no_route_and_one_with_no_way_on_are_told() {
         first_problem(city.so_far(), &Walks(None)).as_deref(),
         Some(none)
     );
+}
+
+/// Each of the eight blocks round a calm one, with no other calm in the city, and the blocks one farther off.
+#[test]
+fn calm_in_any_block_of_the_ring_is_told() {
+    let middle = Cell::new(2, 2);
+    let problems = |step: Cell| {
+        let (mut city, ..) = bare(&[], &[]);
+        for block in [middle, middle + step] {
+            city.plan_block(block, BlockPlan::of(BlockPurpose::Park));
+        }
+        city.repaint();
+        no_two_calm_areas_touch(city.so_far(), &NothingRefused).len()
+    };
+    for (x, y) in [
+        (1, 0),
+        (1, 1),
+        (0, 1),
+        (-1, 1),
+        (-1, 0),
+        (-1, -1),
+        (0, -1),
+        (1, -1),
+    ] {
+        assert_eq!(problems(Cell::new(x, y)), 1, "{x}, {y}");
+    }
+    for (x, y) in [(2, 0), (2, 2), (0, 2), (2, -1)] {
+        assert_eq!(problems(Cell::new(x, y)), 0, "{x}, {y}");
+    }
+}
+
+/// The paving of a precinct over a junction of a walk would stand its posts in the way of the lessons. Every street round
+/// the far junction of a park's street is one the tutorial marks, so a city's problems name the street first and the
+/// junction is told by the walk's own question alone.
+#[test]
+fn a_walk_over_a_paved_junction_is_told() {
+    let good = a_good_city();
+    for walk in good.laid().tutorial_ground().unwrap().walks() {
+        let far = walk.park_street_far_junction();
+        for junction in [walk.junctions()[0], far] {
+            let mut city = good.clone();
+            city.add_precinct(PrecinctSpan {
+                runs_up: true,
+                corridor: junction.x.into(),
+                from_block: junction.y.into(),
+                to_block: junction.y.into(),
+            });
+            let told = whats_wrong_with_a_walk(city.so_far(), &walk, &NothingRefused);
+            let named = format!("its junction {} is paved at", cell(junction));
+            assert!(told.is_some_and(|told| told.starts_with(&named)), "{named}");
+        }
+    }
+}
+
+/// The first problem is the one the log gives for a city that is taken as it is, so they are asked in one order.
+#[test]
+fn the_problems_of_a_city_are_told_in_one_order() {
+    let mut city = a_good_city();
+    city.add_building_lot(CellRect::new(0, 0, 3, 1));
+    city.add_front_yard(CellRect::new(0, 0, 2, 2));
+    let calm = calm_blocks(&city);
+    for block in &calm {
+        city.plan_block(*block, BlockPlan::of(BlockPurpose::Residential));
+    }
+    // Two calm areas, the tutorial's own park and one beside it.
+    let first = city.laid().tutorial_ground().unwrap().park_blocks()[0];
+    for block in [first, first + Cell::RIGHT] {
+        city.plan_block(block, BlockPlan::of(BlockPurpose::Park));
+    }
+    city.repaint();
+    let mass = city.laid().power_station_blocks();
+    city.set_tile(
+        city.laid().lattice().blocks_rect(mass).center(),
+        TileType::Sidewalk,
+    );
+    let step = city.laid().home_tile_rect().position + Cell::DOWN * 2;
+    city.set_tile(step, TileType::Park);
+    let home = *city.laid().home_street();
+    let network = city.laid().street_network().clone();
+    for street in [home.a(), home.b()]
+        .map(|end| network.at_junction(end))
+        .concat()
+    {
+        if street.key() != home.key() {
+            city.mark_street_absent(street.key());
+        }
+    }
+    city.record_junction_regions(&[0; 144]);
+    let told = validation_problems(city.so_far(), &NothingRefused);
+    let expected = [
+        "building lot",
+        "front yard",
+        "only 2 calm blocks",
+        "calm areas",
+        "only 0 open multi-block calm zones",
+        "no open calm zone",
+        "no park with a playground",
+        "1 of",
+        "home is only",
+        "calm area",
+        "the power station's door",
+        "the tutorial's street",
+    ];
+    assert_eq!(told.len(), expected.len(), "{told:#?}");
+    for (problem, start) in told.iter().zip(expected) {
+        assert!(problem.starts_with(start), "{start}: {told:#?}");
+    }
+}
+
+/// A yard that a building covers a part of is built over like one it covers whole.
+#[test]
+fn a_yard_partly_built_over_is_told() {
+    let half = after(|city| {
+        let lot = city.laid().building_lots()[0];
+        let beside = CellRect::new(lot.position.x, lot.position.y, lot.size.x + 1, lot.size.y);
+        city.fill_rect(beside, TileType::Building);
+        city.add_front_yard(beside);
+    });
+    assert_told(&half, "is built over");
+}
+
+/// The far block of a zone is calm ground too.
+#[test]
+fn calm_beside_any_block_of_a_zone_is_told() {
+    let (mut city, ..) = bare(&[], &[]);
+    let (anchor, other) = (Cell::new(2, 2), Cell::new(4, 2));
+    city.record_zone(anchor, CellRect::new(2, 2, 2, 1));
+    for block in [anchor, other] {
+        city.plan_block(block, BlockPlan::of(BlockPurpose::Park));
+    }
+    city.repaint();
+    assert_eq!(
+        no_two_calm_areas_touch(city.so_far(), &NothingRefused).len(),
+        1
+    );
+}
+
+/// The least walk itself is enough.
+#[test]
+fn calm_at_just_the_least_walk_is_far_enough() {
+    let mut city = a_good_city();
+    for block in calm_blocks(&city) {
+        city.plan_block(block, BlockPlan::of(BlockPurpose::Residential));
+    }
+    city.repaint();
+    let now = city.so_far();
+    let home = city.laid().home_tile_rect();
+    let fields: Vec<Vec<i32>> = home
+        .cells()
+        .map(|tile| now.walk_field(tile, &CellSet::new()))
+        .collect();
+    let from_home = |tile: Cell| {
+        fields
+            .iter()
+            .map(|field| city.laid().distance_at(field, tile))
+            .min()
+            .unwrap()
+    };
+    let least = least_walk_to_calm(city.laid().lattice());
+    let whole = CellRect::at(Cell::ZERO, city.laid().size_in_tiles());
+    for (steps, is_enough) in [(least, true), (least - 1, false)] {
+        let tile = whole.cells().find(|tile| from_home(*tile) == steps);
+        let mut near = city.clone();
+        near.set_tile(tile.expect("a tile that far"), TileType::Park);
+        let problems = the_calm_is_a_walk_away(near.so_far(), &NothingRefused);
+        assert_eq!(problems.is_empty(), is_enough, "{steps}: {problems:?}");
+    }
+}
+
+#[test]
+fn a_landmark_two_blocks_deep_is_no_station() {
+    let deep = after(|city| {
+        let blocks = CellRect::new(1, 1, 1, 2);
+        city.add_big_building(blocks);
+        let map = city.laid();
+        let street = map.power_station_door_street().unwrap().key();
+        let door = map.power_station_door_tiles();
+        city.record_power_station(blocks, street, door);
+    });
+    assert_told(&deep, "is not a two-block-wide landmark");
+}
+
+/// A walk's park is one block of its own and was a park from the start, and a block beside a walk is one block of homes.
+#[test]
+fn a_park_or_a_plain_block_that_is_part_of_more_is_told() {
+    let city = a_good_city();
+    let ground = city.laid().tutorial_ground().unwrap().clone();
+    let walk = &ground.walks()[0];
+    let park = walk.park_block();
+    let not_one = "is not a one-block park with a playground";
+    let spoiled = |spoil: &dyn Fn(&mut CityDraft)| {
+        let mut city = city.clone();
+        spoil(&mut city);
+        whats_wrong_with_the_tutorial(city.so_far(), &NothingRefused).unwrap()
+    };
+    let wide = spoiled(&|city| city.record_zone(park, CellRect::at(park, Cell::new(2, 1))));
+    assert!(wide.contains(not_one), "{wide}");
+    let forest = spoiled(&|city| city.plan_block(park, BlockPlan::of(BlockPurpose::Forest)));
+    assert!(forest.contains(not_one), "{forest}");
+    let plain = ground.plain_blocks()[0];
+    let zone = spoiled(&|city| city.record_zone(plain, CellRect::at(plain, Cell::new(2, 1))));
+    assert!(zone.contains("is not plain residential"), "{zone}");
+}
+
+/// Three blocks are too near, and with no regions at all the door's and hers are one.
+#[test]
+fn a_door_a_block_too_near_and_a_city_with_no_regions_are_told() {
+    let near = after(|city| {
+        let door = city.laid().power_station_door_tiles();
+        let blocks = city.laid().power_station_blocks();
+        let mut street = city.laid().power_station_door_street().unwrap().key();
+        street.junction = Cell::new(2, 6);
+        city.record_power_station(blocks, street, door);
+    });
+    assert_told(&near, "door is 3 blocks from the home, need 4");
+    let none = after(|city| city.record_junction_regions(&[-1; 144]));
+    assert_eq!(none, ["the power station's door is in the home's region"]);
 }

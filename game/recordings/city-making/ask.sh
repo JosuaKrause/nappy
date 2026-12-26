@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Makes cities in the old game and writes every try down for crates/city-making/tests/old_game.rs (making.gd beside this
-# says what a line holds).
+# Makes cities in the old game and writes every try down for crates/city-making/src/tests/old_game.rs (making.gd beside
+# this says what a line holds).
 #
 #   game/recordings/city-making/ask.sh             # the small set, which stands beside the test
 #   game/recordings/city-making/ask.sh FILE        # the large one, into FILE, which must not be there
@@ -9,7 +9,7 @@
 # large.sha256 beside this script. The large set is the 200 seeds of tests/test_generator.gd on the game's sizes, 24 on each
 # of five others, and the pinned city of every authored scene. Then the test is held to it, in game/:
 #
-#   OLD_GAME_ANSWERS=FILE cargo test --release -p city-making --test old_game
+#   OLD_GAME_ANSWERS=FILE cargo test --release -p city-making old_game
 #
 # Godot is started twice without a window; GODOT names it, `godot` by default. The project has to have been imported and its
 # sheets baked (tools/check.sh does both): ask.gd refuses to ask otherwise.
