@@ -141,6 +141,15 @@ fn a_covered_portico_gives_way_to_a_door() {
     assert!(!shown(&house).iter().any(|name| name.starts_with("portico")));
 }
 
+/// An escape needs its two bays of front.
+#[test]
+fn a_front_of_one_bay_has_no_fire_escape() {
+    for variant in 0..80 {
+        let house = dealt(a_house((2, 10), 3, BlockPurpose::Residential, variant));
+        assert!(house.escapes.is_empty(), "{variant}");
+    }
+}
+
 #[test]
 fn a_fire_escape_hangs_on_houses_of_flats_and_never_on_her_block() {
     let (mut one, mut two, mut pots) = (0, 0, 0);
@@ -309,6 +318,7 @@ fn a_front_without_power_or_boarded_or_burnt_shows_no_light() {
     assert_eq!(lit(&house, dark), 0);
     for condition in [Condition::Boarded, Condition::Burnt] {
         house.today.condition = condition;
+        assert!(!house.is_lit(Cell::new(0, 1), night));
         assert_eq!(lit(&house, night), 0);
     }
 }
@@ -984,10 +994,11 @@ fn escapes_hang_anywhere_in_the_open_and_a_third_of_their_landings_have_pots() {
     let (mut pots, mut landings, mut at_the_last, mut second) = (0, 0, 0, 0);
     for variant in 0..900 {
         let wide = || a_house((16, 10), 3, BlockPurpose::Residential, variant);
-        for escape in &dealt(wide()).escapes {
+        let open = dealt(wide());
+        at_the_last += usize::from(open.escapes.first().is_some_and(|it| it.bay == 6));
+        for escape in &open.escapes {
             pots += escape.pots.iter().filter(|pot| **pot).count();
             landings += escape.pots.len();
-            at_the_last += usize::from(escape.bay == 6);
         }
         let mut house = wide();
         cover(
@@ -1022,16 +1033,16 @@ fn shops_are_dealt_in_a_shuffled_order_two_bays_each() {
 /// A part of a front that a roof cuts into has no window on the floors it cuts, and nothing that needs a whole bay.
 #[test]
 fn a_column_covered_in_part_has_windows_over_the_roof_that_cuts_it() {
-    for variant in 0..20 {
+    for variant in 0..40 {
         let mut house = four_bays(BlockPurpose::Residential, variant);
         house.covers.covered = vec![false; 8];
-        house.covers.partly = vec![(1, 16.0)];
+        house.covers.partly = vec![(3, 16.0)];
         house.covers.rows = vec![(0, 0); 8];
-        house.covers.rows[1] = (0, 2);
+        house.covers.rows[3] = (0, 4);
         let house = dealt(house);
-        assert!(!house.has_a_window_at(0, 0) && house.has_a_window_at(1, 0));
-        assert!(house.has_a_window_at(0, 1) || house.drawn_door_bay() == Some(1));
-        assert_ne!(house.drawn_door_bay(), Some(0));
+        assert!(!house.has_a_window_at(1, 1) && house.has_a_window_at(2, 1));
+        assert!(house.has_a_window_at(1, 0) && !house.has_a_window_at(1, 4));
+        assert_ne!(house.drawn_door_bay(), Some(1));
     }
 }
 
@@ -1081,7 +1092,7 @@ fn a_public_buildings_way_in_takes_two_bays() {
     assert_eq!(house.way_in(0.0).x(), third + BAY * 0.5);
     assert!(house.ways_in().contains(&third) && house.ways_in().contains(&fourth));
     let mut covered = public();
-    cover(&mut covered, &[0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0]);
+    cover(&mut covered, &[0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0]);
     let covered = dealt(covered);
     assert!(!covered.portico_is_drawn());
     let from = covered.windows_to_hang_from();
