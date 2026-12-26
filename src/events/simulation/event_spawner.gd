@@ -125,10 +125,27 @@ static func footprint_of(stance: BodyStance) -> Array[Vector2i]:
 ## (`PlanBuilder.parked_heading()`).
 func spawn(def: EventDef, at: Vector2,
 		path := PackedVector2Array()) -> EventInstance:
-	var instance := create(def, at, path, true,
-			PlanBuilder.unplanned_heading(world.map(), def, at))
+	var facing := PlanBuilder.unplanned_heading(world.map(), def, at)
+	_tell_where_it_stands(def, at, facing)
+	var instance := create(def, at, path, true, facing)
 	world.take_in(instance)
 	return instance
+
+## Who is told where a thing outside the day's plan comes to stand (`use_row_listener()`).
+var _row_listener := Callable()
+
+## **Tells `listener` everything outside the day's plan that comes to stand somewhere**, `func(plan: EventPlan)`, as
+## `EventStreaming.use_row_listener()` tells it the plan's own rows: the robber who waits beside a chalk mark, the pigeons a
+## task sends, a raid's van. What walks or runs is not told: its way is laid over the map's record of bodies already.
+func use_row_listener(listener: Callable) -> void:
+	_row_listener = listener
+
+func _tell_where_it_stands(def: EventDef, at: Vector2, facing: Vector2) -> void:
+	if not _row_listener.is_valid():
+		return
+	var plan := EventPlan.as_it_stands(def, at, facing)
+	if not plan.standing_ground().is_empty():
+		_row_listener.call(plan)
 
 # ------------------------------------------------------------------------ the pelican ---
 # *(minty-hedgehog, statement 8: "One in ~400 bikers should be a pelican riding a bicycle instead.
@@ -309,6 +326,7 @@ func move_extra(instance: EventInstance, at: Vector2) -> void:
 		return
 	world.map().release_obstruction(instance.get_instance_id())
 	instance.move_to(at)
+	_tell_where_it_stands(instance.row(), at, PlanBuilder.unplanned_heading(world.map(), instance.row(), at))
 	record_the_stance(instance.get_instance_id(), instance.stance())
 
 ## Creates `def` on `path`, for a row whose warning ran before it existed, placed where the warning
