@@ -1462,3 +1462,6 @@ fn is_tall(look: WindowLook) -> bool {
 fn pair_of(pair: i64) -> i64 {
     posmod(pair, GRAFFITI_PAIRS.len() as i64)
 }
+
+#[cfg(test)]
+mod tests;
