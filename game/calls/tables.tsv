@@ -1625,7 +1625,7 @@ closures-and-regions	CityMap	region_has_calm	calls	1	src/routes/region_planner.g
 closures-and-regions	CityMap	region_of_node	calls	1	src/routes/region_planner.gd:508	facts::CityMap::region_of_node
 city-making	CityMap	repaint	calls	1	src/city/city_generator.gd:256	facts::CityDraft::repaint
 street-things	CityMap	repaint	calls	1	src/city/city.gd:1405	facts::CityDraft::repaint
-street-things	CityMap	restore_edges	calls	2	src/city/city.gd:979	away: the city that is made is only read, so nothing on it is put back
+street-things	CityMap	restore_edges	calls	2	src/city/city.gd:979	facts::CityMap::whole_city
 city-making	CityMap	restore_street	calls	4	src/city/city_generator.gd:1496	facts::CityDraft::restore_street
 city-making	CityMap	restore_tiles	calls	1	src/city/city_generator.gd:1792	facts::CityDraft::restore_tiles
 escape-building	CityMap	route_cells	calls	5	src/finale/finale_planner.gd:160	facts::CityMap::route_cells
@@ -1703,11 +1703,11 @@ day-flow	CityMap	tile_type_at_world	calls	3	src/day/day_controller.gd:228	facts:
 hints	CityMap	tile_type_at_world	calls	1	src/player/hints/head_home_watcher.gd:61	facts::CityNow::tile_type_at_world
 street-things	CityMap	tile_type_at_world	calls	4	src/city/city.gd:545	facts::CityNow::tile_type_at_world
 the-run-log	CityMap	tile_type_at_world	calls	5	src/telemetry/telemetry_observer.gd:339	facts::CityNow::tile_type_at_world
-city-dressing	CityMap	tile_types	calls	1	src/city/garbage_sacks.gd:349	facts::Today::tile_types
-the-run-log	CityMap	tile_types	calls	1	src/telemetry/telemetry_map.gd:195	facts::Today::tile_types
-dawn-draws	CityMap	tiles_of_type	calls	2	src/events/model/day_locations.gd:187	facts::Today::tiles_of_type
-resistance	CityMap	tiles_of_type	calls	5	src/resistance/neighbor_starts.gd:54	facts::Today::tiles_of_type
-street-judge	CityMap	tiles_of_type	calls	1	src/events/model/row_ground.gd:331	facts::Today::tiles_of_type
+city-dressing	CityMap	tile_types	calls	1	src/city/garbage_sacks.gd:349	facts::CityNow::tile_types
+the-run-log	CityMap	tile_types	calls	1	src/telemetry/telemetry_map.gd:195	facts::CityNow::tile_types
+dawn-draws	CityMap	tiles_of_type	calls	2	src/events/model/day_locations.gd:187	facts::CityNow::tiles_of_type
+resistance	CityMap	tiles_of_type	calls	5	src/resistance/neighbor_starts.gd:54	facts::CityNow::tiles_of_type
+street-judge	CityMap	tiles_of_type	calls	1	src/events/model/row_ground.gd:331	facts::CityNow::tiles_of_type
 city-making	CityMap	tiles_snapshot	calls	1	src/city/city_generator.gd:1783	facts::CityDraft::tiles_snapshot
 city-dressing	CityMap	tree_move_from	calls	1	src/city/street_trees.gd:187	facts::AuthoredScene::tree_moves
 city-dressing	CityMap	tutorial_ground	calls	3	src/city/street_fixture_plan.gd:103	facts::CityMap::tutorial_ground
@@ -1718,7 +1718,7 @@ closures-and-regions	CityMap	walk_field	calls	2	src/routes/closure_planner.gd:34
 the-cordon	CityMap	walk_field	calls	1	src/resistance/kept_walk_field.gd:62	facts::CityNow::walk_field
 hints	CityMap	walk_field_from	calls	1	src/player/hints/way_to_route.gd:124	facts::CityNow::walk_field_from
 closures-and-regions	CityMap	wall_stands_at_a	calls	3	src/routes/region_planner.gd:539	facts::CityMap::wall_stands_at_a
-street-things	CityMap	witness_only	calls	2	src/city/city.gd:922	away: the city that is made is only read, so nothing on it is put back
+street-things	CityMap	witness_only	calls	2	src/city/city.gd:922	facts::CityMap::whole_city
 city-making	CityMap	zone_anchors	calls	1	src/city/city_generator.gd:2062	facts::CityMap::zone_anchors
 city-making	CityMap	zone_footprint	calls	1	src/city/city_generator.gd:2066	facts::CityMap::zone_footprint
 resistance	CityState	advance_now	calls	1	src/resistance/happenings.gd:459	facts::CityState::advance_now

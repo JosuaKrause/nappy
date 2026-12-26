@@ -13,7 +13,7 @@ fn a_walker_gives_way(body: &mut dyn LaneBody, streets: &mut Streets<'_>) -> boo
     let (at, its_move) = (body.now().place, body.its_move());
     let near = streets.moves.keepers.walker_keepers_near(at);
     let moves = &streets.moves.proposed;
-    if near.is_empty() || !streets.moves.keepers.touches_one_of(moves, &near, its_move) {
+    if near.is_empty() || !streets.moves.keepers.touches_one_of(moves, near, its_move) {
         return false;
     }
     let heading = body.now().heading;
@@ -67,7 +67,6 @@ fn a_body_at(place: Vec2, moves: &mut Moves) -> FakeLaneBody {
 }
 
 #[test]
-#[ignore = "runs once the bodies of facts are in"]
 fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let rows = [
