@@ -1,0 +1,27 @@
+//! How much of the street the pictures of a few rows cover.
+//!
+//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/events/simulation/views/dog_walker_look.gd`, `src/events/simulation/views/leaf_blower_look.gd`, `src/events/simulation/views/loose_dog_look.gd`, `src/events/simulation/views/rat_look.gd`, `src/events/simulation/views/steam_look.gd`.
+
+use base::Rect;
+
+/// The dog_walker_look_box about his feet that his dog, its long shadow and the leash are drawn in, whichever way he goes and
+/// while the dog comes round.
+pub fn dog_walker_look_box() -> Rect {
+    todo!()
+}
+
+/// The leaf_blower_look_box about his feet that he, his shadow and the air are drawn in, whichever way he faces.
+pub fn leaf_blower_look_box() -> Rect {
+    todo!()
+}
+
+/// The loose_dog_look_box about its feet the leash is drawn in, whichever way the dog came: `trails` px all round.
+pub fn loose_dog_look_box(trails: f64) -> Rect {
+    todo!()
+}
+
+/// The box one picture fills about its feet, in px.
+pub const BOX: Rect = Rect::new(-15.0, -15.0, 30.0, 25.0);
+
+/// The box one picture fills about the grate's middle, in px.
+pub const STEAM_LOOK_BOX: Rect = Rect::new(-24.0, -74.0, 48.0, 84.0);
