@@ -1,5 +1,8 @@
 //! What a car decides of itself, from its lane as it is lent it; how it drives by that is held in `cars/tests/driving.rs`.
 
+mod lent;
+mod rules;
+
 use super::her::travel_speeding_up;
 use super::*;
 use crate::cars::tests::a_crosswalk::{across, line, streets};

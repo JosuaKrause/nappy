@@ -179,3 +179,71 @@ fn a_long_vehicles_turn_goes_through_its_places_and_a_cars_has_none() {
         assert!((covered - turn.length).abs() < 0.01);
     }
 }
+
+/// `test_turns.gd`: a half turn takes the road before it that it says, and keeps as much of its lane free behind the
+/// landing as it sweeps back over past the gap a queue keeps.
+#[test]
+fn a_half_turn_takes_the_road_it_says() {
+    let streets = streets();
+    for turn in every_turn(&streets) {
+        if !turn.is_about_face() {
+            continue;
+        }
+        let entry = turn.entry();
+        let forward = world(entry.runs_up, entry.direction, 0.0);
+        let begins = turn.point_at(0.0);
+        let mut furthest = 0.0_f64;
+        for step in 0..=192 {
+            let at = turn.length() * f64::from(step) / 192.0;
+            for corner in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
+                let share = Vec2::new(corner.0, corner.1);
+                let place = turn.point_at(at) + streets.car.place_in_it(turn.heading_at(at), share);
+                furthest = furthest.max((place - begins).dot(forward));
+            }
+        }
+        let says = streets
+            .lays()
+            .about_face_reach(entry.runs_up, turn.is_in_the_street());
+        assert!((furthest - says).abs() < 0.1, "{furthest}, it says {says}");
+        let exit = turn.exit().runs_up;
+        let nose_gap = streets.car.least_gap(exit) - streets.car.half_length(exit);
+        let keeps = turn.room_behind_landing();
+        assert!(furthest <= nose_gap + keeps + 0.1, "{furthest}, {keeps}");
+        assert!(keeps <= (furthest - nose_gap).max(0.0) + 0.1, "{keeps}");
+    }
+}
+
+/// `test_turns.gd`: from the middle of the road there is no half turn to drive.
+#[test]
+fn a_half_turn_from_the_middle_of_the_road_is_none() {
+    let streets = streets();
+    for runs_up in [false, true] {
+        let entry = lane(&streets, runs_up, 1.0);
+        let street = streets.lattice.streets(runs_up);
+        let middle = street.middle_px(entry.corridor);
+        for (off, is_one) in [(0.0, false), (1.0, true)] {
+            let turn = streets.lays().about_face(entry, middle + off, 300.0, None);
+            assert_eq!(turn.has_a_circle(), is_one, "{off} px off the middle");
+        }
+    }
+}
+
+/// `test_turns.gd`: the numbers of a turn keep to each other. Its pace is one a car can take and can still strike at,
+/// and the tightest circle it may be is wider than half the car and asks no more grip of it than its brake does.
+#[test]
+fn the_pace_of_a_turn_is_one_a_car_can_take() {
+    use base::tuning::{CAR_BRAKE, CAR_SPEED, CAR_STRIKE_MIN_SPEED, CAR_TURN_SPEED};
+    const { assert!(CAR_TURN_SPEED > CAR_STRIKE_MIN_SPEED) };
+    assert!(CAR_TURN_SPEED < CAR_SPEED.x());
+    let streets = streets();
+    let tightest = every_turn(&streets)
+        .iter()
+        .filter(|turn| turn.is_about_face() && !turn.is_in_the_street())
+        .map(|turn| turn.length() / std::f64::consts::PI)
+        .fold(f64::INFINITY, f64::min);
+    assert!(tightest > streets.car.half_width(true), "{tightest}");
+    assert!(
+        CAR_TURN_SPEED * CAR_TURN_SPEED / tightest <= CAR_BRAKE,
+        "{tightest}"
+    );
+}

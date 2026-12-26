@@ -123,3 +123,31 @@ fn a_car_that_turns_back_takes_both_lanes_of_the_line() {
     };
     assert_eq!(look(&turns, &beyond).map(|_| ()), None);
 }
+
+/// A half turn comes back over a line it goes round or clips with its tail at its furthest, and over no other: not one
+/// half its length past that, and not one behind where it begins.
+#[test]
+fn a_half_turn_takes_the_line_up_to_where_its_body_reaches() {
+    let streets = streets();
+    let at = line(&streets) - 10.0;
+    let turn = streets
+        .lays()
+        .about_face(its_lane(&streets), across(&streets), at, None);
+    let mut turns = car(&streets, 200.0, 60.0);
+    turns.turn = Some(turn.now());
+    turns.run_up = turn.entry_along() - turns.place.y();
+    let half = streets.car.half_length(true);
+    let furthest = turn.point_at(turn.length() * 0.5).y();
+    let at_line = |y: f64| {
+        let over = WalkOver {
+            line: y,
+            ..walker(&streets, 60.0, 40.0)
+        };
+        look(&turns, &over).map_or(0.0, |found| found.until_past)
+    };
+    let until_past = turns.run_up + turn.length() - (furthest - turns.place.y());
+    assert!(at_line(furthest) > 0.0);
+    assert!((at_line(furthest + half - 1.0) - (until_past - half + 1.0)).abs() < 0.01);
+    assert_eq!(at_line(furthest + half + 1.0), 0.0);
+    assert_eq!(at_line(turn.entry_along() - 1.0), 0.0);
+}

@@ -1,6 +1,9 @@
 //! Cars that drive on drawn streets, a few at a time, through the keeper's whole step: who is ahead in a lane, whose a
 //! junction is and what a barrier leaves of the road is decided there, and none of it by a car alone.
 
+mod figures;
+mod turning;
+
 use super::bare_streets;
 use crate::cars::Arcs;
 use crate::cars::on_the_street::coordinate;
@@ -49,7 +52,9 @@ struct Street {
 
 impl Street {
     fn new() -> Self {
-        let map = bare_streets();
+        Self::on(bare_streets())
+    }
+    fn on(map: CityMap) -> Self {
         let kit = Kit::new(&map, &PictureSizes::default());
         let lattice = Rc::new(map.lattice().clone());
         let catalogue = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
@@ -164,8 +169,9 @@ impl Street {
             .map(|lane| CrowdLanes::lane_center(&street, corridor, *lane))
             .map(|across| city.world_to_tile(world(runs_up, along, across)))
             .collect();
+        // One owner to a row: tiles obstructed again for an owner replace what it had.
         self.today
-            .obstruct_tiles(BodyOwner::Garbage(0), &tiles, false);
+            .obstruct_tiles(BodyOwner::Garbage(along as _), &tiles, false);
     }
 }
 

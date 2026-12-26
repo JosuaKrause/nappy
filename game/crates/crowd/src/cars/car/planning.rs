@@ -141,7 +141,7 @@ impl Car {
         refusal == TurnRefusal::Fits
     }
     /// The arc into one arm, and where no road takes its body, the same ending as far over as its lane has room for.
-    fn try_an_arm(
+    pub(super) fn try_an_arm(
         &mut self,
         body: &mut dyn LaneBody,
         streets: &mut Streets<'_>,
@@ -187,7 +187,13 @@ impl Car {
     }
     /// Where a half turn in the junction of corridor `band` that takes `reach` begins for the car to stay before the far curb
     /// of the road there.
-    fn before_the_far_curb(&self, up: bool, direction: f64, band: i64, reach: f64) -> f64 {
+    pub(super) fn before_the_far_curb(
+        &self,
+        up: bool,
+        direction: f64,
+        band: i64,
+        reach: f64,
+    ) -> f64 {
         let crossing = self.sizes.crossing(up);
         crossing.middle_px(band) + direction * (crossing.road_px() * 0.5 - INSIDE_THE_CURB - reach)
     }
@@ -347,7 +353,7 @@ impl Car {
     }
     /// Whether there is as much road past the arc's end as a half turn takes: a car that can still turn round is never stuck,
     /// whatever it finds later.
-    fn the_exit_has_room_to_leave(
+    pub(super) fn the_exit_has_room_to_leave(
         &self,
         turn: &CarTurn,
         lane: &LaneNow,
@@ -366,7 +372,7 @@ impl Car {
         })
     }
     /// The whole stretch it needs, with the gap kept at both ends: where it lands, and further back where a half turn sweeps.
-    fn has_room_to_land(&self, turn: &CarTurn, streets: &Streets<'_>) -> bool {
+    pub(super) fn has_room_to_land(&self, turn: &CarTurn, streets: &Streets<'_>) -> bool {
         let exit = turn.exit();
         let clear = self.sizes.least_gap.at(exit.runs_up);
         let lands = turn.landing();

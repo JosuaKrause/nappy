@@ -19,7 +19,7 @@ pub fn streets_with_a_main_road(corridor: i64) -> CityMap {
     draft.finish()
 }
 
-fn drawn_streets() -> CityDraft {
+pub fn drawn_streets() -> CityDraft {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
