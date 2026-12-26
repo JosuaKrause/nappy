@@ -89,7 +89,7 @@ pub struct Walker {
 }
 
 const D: f32 = FRAC_1_SQRT_2 as f32;
-const WAYS: [V; 8] = [V(1.0, 0.0), V(D, D), V(0.0, 1.0), V(-D, D), V(-1.0, 0.0), V(-D, -D), V(0.0, -1.0), V(D, -D)];
+pub const WAYS: [V; 8] = [V(1.0, 0.0), V(D, D), V(0.0, 1.0), V(-D, D), V(-1.0, 0.0), V(-D, -D), V(0.0, -1.0), V(D, -D)];
 fn facing_after(current: u8, way: V) -> u8 {
     if way.length() <= 5.0 {
         return current;

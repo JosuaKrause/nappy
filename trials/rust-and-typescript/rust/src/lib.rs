@@ -13,6 +13,7 @@ pub struct Slice {
     pub walkers: Vec<Walker>,
     pub figures: Vec<Figure>,
     pub her: V,
+    pub old_her: V,
     pub ticks: u32,
     way: Vec<V>,
     pace: f64,
@@ -32,6 +33,7 @@ impl Slice {
             walkers: vec![],
             figures: (0..d[figures_at] as usize).map(|i| Figure::new(&d[figures_at + 1 + i * 7..])).collect(),
             her: V(0.0, 0.0),
+            old_her: V(0.0, 0.0),
             ticks: 0,
             pace: d[way_at + 1],
             round: 0.0,
@@ -41,6 +43,7 @@ impl Slice {
         slice.round = (0..slice.way.len()).map(|i| slice.leg(i)).sum();
         slice.move_the_others();
         slice.world.centre_on(slice.her.0, slice.her.1);
+        slice.old_her = slice.her;
         slice.walkers = (0..count).map(|i| Walker::new(&d[people_at + i * 18..], i as u32 + 1)).collect();
         slice
     }
@@ -66,6 +69,7 @@ impl Slice {
     }
     pub fn step(&mut self) {
         self.ticks += 1;
+        self.old_her = self.her;
         self.move_the_others();
         self.world.keepers.gather(&self.figures);
         self.world.centre_on(self.her.0, self.her.1);

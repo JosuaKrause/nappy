@@ -268,7 +268,7 @@ export class World {
   readonly worldW: number; readonly worldH: number; readonly walkers: Walker[] = []; readonly figures: Figure[] = [];
   readonly curbs = new CurbPlaces(); readonly grounds: CurbGround[]; readonly keepers: Separation;
   readonly lookTiles: number; readonly lookPx: number;
-  herX = 0; herY = 0; ticks = 0; private way: number[] = []; private pace: number; private round = 0;
+  herX = 0; herY = 0; oldHerX = 0; oldHerY = 0; ticks = 0; private way: number[] = []; private pace: number; private round = 0;
   centreX = 0; centreY = 0; radius = FIELD_RADIUS; private in0x = 0; private in0y = 0; private in1x = 0; private in1y = 0;
   private boxX = 0; private boxY = 0; private boxW = 0; private boxH = 0; private shownW = 640; private shownH = 360;
   readonly onTheRoad = new Map<number, Walker[]>();
@@ -291,6 +291,7 @@ export class World {
     this.grounds = [new CurbGround(this, false, this.across, this.up), new CurbGround(this, true, this.up, this.across)];
     this.keepers = new Separation(this.figures);
     this.moveTheOthers(); this.centreOn(this.herX, this.herY);
+    this.oldHerX = this.herX; this.oldHerY = this.herY;
     for (let i = 0; i < count; i++) this.walkers.push(new Walker(this, d.subarray(d[7] + i * 18, d[7] + i * 18 + 18), i + 1));
   }
   private leg(i: number) {
@@ -319,6 +320,7 @@ export class World {
   }
   step() {
     this.ticks++;
+    this.oldHerX = this.herX; this.oldHerY = this.herY;
     this.moveTheOthers();
     this.keepers.gather();
     this.centreOn(this.herX, this.herY);
