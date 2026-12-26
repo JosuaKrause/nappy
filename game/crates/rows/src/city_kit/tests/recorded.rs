@@ -11,7 +11,10 @@ use crate::{
     Fixture, PictureSizes, PlacePerson, cooling_machines, fixture, fixture_kinds, ground_kit,
     ground_tiles, park_bin, park_seat, park_things, room_moves, tree_pictures, window_rooms,
 };
-use base::{Cell, CellRect, OrderedMap, Rect, StreetId};
+use base::{
+    Cell, CellRect, GroundShape, OrderedMap, Rect, StreetId, StreetLattice, StreetSide,
+    city_sizes::CitySizes,
+};
 
 const RECORDED: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../recordings/rows/");
 
@@ -305,11 +308,76 @@ fn fixtures(out: &mut Lines) {
         v(plain.lies_along()),
     ];
     out.put("plain", fields.join(" "));
+    fixtures_on_a_side(out);
     for i in 0..101 {
         let roll = f64::from(i) / 100.0;
         let cage = cooling_machines::cage(roll) as i64;
         let kind = cooling_machines::kind(roll) as i64;
         out.put(format!("cool {i}"), format!("{cage} {kind}"));
+    }
+}
+
+/// A fixture of every placed kind on both sides of a street each way, turned each way.
+fn fixtures_on_a_side(out: &mut Lines) {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    for up in [false, true] {
+        let section = if up { lattice.up() } else { lattice.across() };
+        for &curb in section.curb_lanes() {
+            let key = StreetId {
+                junction: Cell::new(2, 3),
+                runs_up: up,
+            };
+            let side = StreetSide::new(&lattice, key, curb);
+            for kind in KINDS {
+                let Some(row) = fixture_kinds::of(kind) else {
+                    continue;
+                };
+                let start = side.ground().position;
+                let along = if up { start.y() } else { start.x() } + 41.3;
+                let foot = side.foot_at(along, row.foot(up), row.behind_the_road(up));
+                for facing in [Cell::DOWN, Cell::LEFT] {
+                    let made = Fixture::on_a_side(kind, foot, &side, facing);
+                    let body = made.body().map_or("none".to_owned(), |body| {
+                        format!(
+                            "{} {} {}",
+                            b(body.is_segment()),
+                            n(body.spine_half_length()),
+                            n(body.rounding_radius())
+                        )
+                    });
+                    let street = made.street();
+                    let fields = [
+                        (made.kind() as i64).to_string(),
+                        v(made.place()),
+                        c(made.tile()),
+                        format!(
+                            "({}, {}, {})",
+                            street.junction.x,
+                            street.junction.y,
+                            i32::from(street.runs_up)
+                        ),
+                        b(made.is_on_a_street()),
+                        c(made.faces()),
+                        v(made.refused_extent()),
+                        r(made.foot()),
+                        r(made.hides()),
+                        v(made.lies_along()),
+                        body,
+                        b(made
+                            .side()
+                            .is_some_and(|of| of.identity() == side.identity())),
+                    ];
+                    let line = format!(
+                        "on_a_side {} {} {curb} {},{}",
+                        kind as i64,
+                        b(up),
+                        facing.x,
+                        facing.y
+                    );
+                    out.put(line, fields.join(" "));
+                }
+            }
+        }
     }
 }
 
@@ -432,6 +500,17 @@ fn rooms(out: &mut Lines) {
     }
 }
 
+fn shape(shape: GroundShape) -> String {
+    format!(
+        "{} {} {} {} {}",
+        b(shape.is_rect()),
+        b(shape.is_segment()),
+        n(shape.spine_half_length()),
+        n(shape.rounding_radius()),
+        n(shape.reach())
+    )
+}
+
 /// The trees' picture sizes as the old game's atlas has them, from the checked-in sums.
 fn sizes(sums: &str) -> PictureSizes {
     let mut pictures = OrderedMap::new();
@@ -454,17 +533,23 @@ fn trees_and_park(out: &mut Lines, sizes: &PictureSizes) {
         let native = sizes.picture(region).expect("a recorded size").native;
         out.put(format!("native {region}"), c(native));
     }
-    // The trees' shapes and their widest reach are not asked: `base`'s `GroundShape` has no bodies yet.
     for variant in -3..5 {
         let fields = [
             tree_pictures::region(variant).to_owned(),
             v(tree_pictures::drawn_size(sizes, variant, 1.37)),
             v(tree_pictures::street_tree_size(sizes, variant)),
             v(tree_pictures::trunk_size(variant, 0.83)),
+            shape(tree_pictures::shape(sizes, variant, 1.37)),
+            shape(tree_pictures::street_tree_shape(sizes, variant)),
         ];
         out.put(format!("tree {variant}"), fields.join(" "));
     }
-    out.put("canopy", n(tree_pictures::widest_canopy(sizes)));
+    let widest = format!(
+        "{} {}",
+        n(tree_pictures::widest_canopy(sizes)),
+        n(tree_pictures::widest_reach(sizes))
+    );
+    out.put("canopy", widest);
     for links in [1, 2, 4, 8, 3, 12, 10, 9, 6, 5] {
         for low in [false, true] {
             for long in [32.0, 30.0, 40.0] {

@@ -103,6 +103,10 @@ func _constants() -> void:
 			ParkThings.NORTH, ParkThings.SOUTH, ",".join(PackedStringArray(ParkThings.BREATHS)),
 			",".join(PackedStringArray(ParkThings.TREES))])
 
+func _shape(shape: GroundShape) -> String:
+	return "%s %s %s %s %s" % [_b(shape.is_rect()), _b(shape.is_segment()), _n(shape.spine_half_length()),
+			_n(shape.rounding_radius()), _n(shape.reach())]
+
 func _fixtures() -> void:
 	var ways: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]
 	var laid := ""
@@ -130,9 +134,33 @@ func _fixtures() -> void:
 	var plain := Fixture.new(Fixture.Kind.STREET_TREE, Vector2(3.0, 4.0), Vector2i(1, 2), Vector3i(5, 6, 1), Vector2(7.0, 8.0))
 	_put("plain", " ".join(PackedStringArray([_v(plain.place()), str(plain.street()), _b(plain.is_on(Vector3i(5, 6, 1))),
 			_b(plain.is_on(Vector3i(5, 6, 0))), _v(plain.refused_extent()), _v(plain.lies_along())])))
+	_fixtures_on_a_side()
 	for i: int in 101:
 		var roll := i / 100.0
 		_put("cool %d" % i, "%d %d" % [CoolingMachines.cage(roll), CoolingMachines.kind(roll)])
+
+## A fixture of every placed kind on both sides of a street each way, turned each way.
+func _fixtures_on_a_side() -> void:
+	var lattice := StreetLattice.new(CitySizes.of_the_game())
+	for up: bool in [false, true]:
+		var section := lattice.up() if up else lattice.across()
+		for curb: int in section.curb_lanes():
+			var side := StreetSide.new(lattice, Vector3i(2, 3, 1 if up else 0), curb)
+			for k: int in Fixture.Kind.values():
+				var row := FixtureKinds.of(k)
+				if row == null:
+					continue
+				var along := (side.ground().position.y if up else side.ground().position.x) + 41.3
+				var foot := side.foot_at(along, row.foot(up), row.behind_the_road(up))
+				for facing: Vector2i in [Vector2i.DOWN, Vector2i.LEFT]:
+					var made := Fixture.on_a_side(k, foot, side, facing)
+					var body := made.body()
+					var body_of := "none" if body == null else "%s %s %s" % [_b(body.is_segment()),
+							_n(body.spine_half_length()), _n(body.rounding_radius())]
+					_put("on_a_side %d %s %d %d,%d" % [k, _b(up), curb, facing.x, facing.y], " ".join(PackedStringArray([
+							str(made.kind()), _v(made.place()), str(made.tile()), str(made.street()), _b(made.is_on_a_street()),
+							str(made.faces()), _v(made.refused_extent()), _r(made.foot()), _r(made.hides()),
+							_v(made.lies_along()), body_of, _b(made.side() == side)])))
 
 func _kits() -> void:
 	for name: StringName in GroundKit.names():
@@ -185,8 +213,9 @@ func _trees_and_park() -> void:
 	for variant: int in range(-3, 5):
 		_put("tree %d" % variant, " ".join(PackedStringArray([String(TreePictures.region(variant)),
 				_v(TreePictures.drawn_size(variant, 1.37)), _v(TreePictures.street_tree_size(variant)),
-				_v(TreePictures.trunk_size(variant, 0.83))])))
-	_put("canopy", _n(TreePictures.widest_canopy()))
+				_v(TreePictures.trunk_size(variant, 0.83)), _shape(TreePictures.shape(variant, 1.37)),
+				_shape(TreePictures.street_tree_shape(variant))])))
+	_put("canopy", _n(TreePictures.widest_canopy()) + " " + _n(TreePictures.widest_reach()))
 	for links: int in [1, 2, 4, 8, 3, 12, 10, 9, 6, 5]:
 		for low: bool in [false, true]:
 			for long: int in [32, 30, 40]:

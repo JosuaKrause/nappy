@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use base::{Json, Rect, Vec2, tuning};
+use base::{Json, Rect, StreetLattice, Vec2, city_sizes::CitySizes, tuning};
 
 use super::*;
 use crate::city_kit::drawn_art;
@@ -27,35 +27,32 @@ const ALONE: &[&str] = &[
     "sandbox",
     "pond",
 ];
-/// Every tile a hedge can stand on in the game's city: the sides it goes on, and how long the tile is along it. A
-/// corner is a block's own tile; a straight piece or an end lies on that or on any tile of the street it runs
-/// across. Read off the old game's lattice (`Lattices.game()`).
-const RIM_TILES: &[(i64, i64)] = &[
-    (10, 32),
-    (9, 32),
-    (6, 32),
-    (5, 32),
-    (3, 40),
-    (3, 44),
-    (3, 32),
-    (2, 40),
-    (2, 44),
-    (2, 32),
-    (1, 40),
-    (1, 44),
-    (1, 32),
-    (12, 36),
-    (12, 48),
-    (12, 32),
-    (8, 36),
-    (8, 48),
-    (8, 32),
-    (4, 36),
-    (4, 48),
-    (4, 32),
-];
 const PARTS: &[&str] = &["first", "middle", "last", "path"];
 const SIDES: &[&str] = &["n", "s", "w", "e"];
+
+/// Every tile a hedge can stand on in the game's city: the sides it goes on, and how long the tile is along it.
+/// A corner is a block's own tile; a straight piece or an end lies on that or on any tile of the street it runs
+/// across.
+fn rim_tiles() -> Vec<(i64, i64)> {
+    let corners = [EAST | SOUTH, WEST | SOUTH, EAST | NORTH, WEST | NORTH];
+    let mut tiles: Vec<(i64, i64)> = corners.map(|links| (links, tuning::TILE_SIZE)).to_vec();
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let ways = [
+        ([WEST | EAST, EAST, WEST], lattice.up()),
+        ([NORTH | SOUTH, SOUTH, NORTH], lattice.across()),
+    ];
+    for (of_way, street) in ways {
+        for links in of_way {
+            for coordinate in 0..street.period() {
+                let tile = (links, street.axis().size_of(coordinate) as i64);
+                if !tiles.contains(&tile) {
+                    tiles.push(tile);
+                }
+            }
+        }
+    }
+    tiles
+}
 
 fn pictures() -> BTreeSet<String> {
     let mut named = BTreeSet::new();
@@ -69,7 +66,7 @@ fn pictures() -> BTreeSet<String> {
     for thing in ALONE.iter().chain(TREES).chain(&more) {
         named.insert(picture(thing));
     }
-    for &(links, long) in RIM_TILES {
+    for (links, long) in rim_tiles() {
         for low in [false, true] {
             for turn in 0..3 {
                 named.insert(hedge(links, low, long as f64, turn));
@@ -108,7 +105,7 @@ fn shadows() -> BTreeSet<String> {
         named.insert(shadow(&format!("pond_reeds_{clump}")));
     }
     for low in [false, true] {
-        for &(links, long) in RIM_TILES {
+        for (links, long) in rim_tiles() {
             named.insert(hedge_shadow(links, low, long as f64, false));
         }
         let under = hedge_shadow(NORTH | SOUTH, low, tuning::TILE_SIZE as f64, true);

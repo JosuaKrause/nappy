@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use base::floats::{ceili, floori, fposmod, roundi, signf};
-use base::front_grid::{BAY_TILES, FLOOR_TILES, SHOP_BAYS, TILE};
+use base::front_grid::{BAY_TILES, FLOOR_TILES, FrontGrid};
 use base::palette::GRAFFITI_PAIRS;
 use base::tuning::TILE_SIZE;
 use base::{Json, Rect, Vec2};
@@ -450,8 +450,9 @@ fn every_picture_stands_where_its_ground_point_says() {
 
 #[test]
 fn what_fills_the_wall_fits_the_grid() {
+    let grid = FrontGrid::new(BAY_TILES, FLOOR_TILES);
     assert!(
-        BAY_TILES as f64 * TILE == BAY && FLOOR_TILES as f64 * TILE == FLOOR,
+        grid.bay_width() == BAY && grid.floor_height() == FLOOR,
         "the kit is modelled for a bay and a floor of two tiles"
     );
     let mut outside = Vec::new();
@@ -459,7 +460,7 @@ fn what_fills_the_wall_fits_the_grid() {
     for part in every_part() {
         for &hole in part.openings() {
             open += 1;
-            let cell = Rect::new(0.0, -FLOOR, part.bays() as f64 * BAY, FLOOR);
+            let cell = Rect::new(0.0, -FLOOR, grid.width_of(part.bays()), FLOOR);
             if !cell.encloses(hole) || !drawn(&part).encloses(hole) {
                 outside.push(name_of(&part));
             }
@@ -473,7 +474,7 @@ fn what_fills_the_wall_fits_the_grid() {
     for goods in keys(GOODS) {
         assert_eq!(
             shop(goods, Trade::Awning, false).bays(),
-            SHOP_BAYS,
+            grid.shop_bays(),
             "a shop takes the bays the grid gives a shop"
         );
     }
