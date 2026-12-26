@@ -62,6 +62,10 @@ func look(view: Rect2) -> void:
 	if _water != null:
 		_water.look(view)
 
+## How many of the harbor's pictures this frame has the renderer draw, which the frame record writes down.
+func water_pictures() -> int:
+	return _water.pictures_drawn() if _water != null else 0
+
 func configure(map: CityMap, source_of: Callable, composed: TileSet) -> void:
 	clear()
 	_map = map

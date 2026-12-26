@@ -14,7 +14,7 @@ func run(t: TestRunner) -> void:
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(4242))
 	var arguments := ["--seed", "4242", "--day", "1", "--player-view", "--no-focus-pause", "--invincible"]
 	if place == "dusk":
-		arguments.append_array(["--time-of-day", "0.9"])
+		arguments.append_array(["--daylight", "0.1"])
 	var booted: Boot.Booted = await seat.boot(t, "user://harbor_water.json", arguments)
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)

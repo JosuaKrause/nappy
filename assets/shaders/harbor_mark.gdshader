@@ -19,11 +19,11 @@ void fragment() {
 	float ago = 0.0;
 	if (texelFetch(picture, at, 0).a < 0.4) {
 		float up = UP - float(at.y);
-		float line = 9.0 + 14.0 * (texture(noise, vec2(float(at.x) / 256.0, 0.3)).r - 0.5);
+		float line = 6.0 + 10.0 * (texture(noise, vec2(float(at.x) / 256.0, 0.3)).r - 0.5);
 		if (mod(FRAGCOORD.x - known_from, around) < known_wide || up > line) {
 			discard;
 		}
-		ago = 9.0 * up / line;
+		ago = 4.0 + 8.0 * up / line;
 	}
 	COLOR = kept_moment(max(elapsed - ago, 0.0));
 }

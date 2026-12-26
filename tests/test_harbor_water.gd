@@ -54,6 +54,7 @@ func _test_a_part_is_drawn_a_frame(t: TestRunner) -> void:
 	for tick in 60:
 		water.set_clock(5.0 + (tick + 1) * TICK)
 		var drawn := _drawn(water)
+		t.check(water.pictures_drawn() == drawn.size(), "it says how many it had drawn")
 		most = maxi(most, drawn.size())
 		for picture in drawn:
 			times[picture] = times.get(picture, 0) + 1

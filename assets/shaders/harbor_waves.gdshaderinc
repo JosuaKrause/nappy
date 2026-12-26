@@ -1,11 +1,4 @@
-// The harbor's waves: one sum, asked for by every picture of the harbor's water (`HarborWater`), so that all of them show the same water.
-
-const int WAVES = 27;
-// Each wave's lengths: how fast its phase grows along the wall and out from it, both together, and how high it is.
-uniform vec4 wave[27];
-// Where each stands now, and how fast that grows, in one swing's parts a second. The first is told by the caller, who keeps it small.
-uniform float phase[27];
-uniform float turn[27];
+// What the pictures of the harbor's water (`HarborWater`) have in common, so that all of them show the same water.
 
 // How much of a wave the wall throws back, and how far from the wall that is lost.
 const float BACK = 0.5;

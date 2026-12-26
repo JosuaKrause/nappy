@@ -276,11 +276,19 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 		if child is HarborWater:
 			waters.append(child)
 	t.check(waters.size() == 1, "the ground stands one water for every chunk (%d)" % waters.size())
-	t.check(waters[0].is_seen(), "the water is drawn while the view is at the shore")
+	t.check(await _water_drawn(t, scene) > 0, "the water is drawn while the view is at the shore")
 	# Far to the north the shore is released, and the water is drawn no more.
 	scene.scenery.update(_view(Vector2(map.world_size().x * 0.5, 0.0)), true)
-	t.check(GroundCells.used_cells(scene.ground).size() > 0 and not waters[0].is_seen(), "far from the shore no water is drawn")
+	t.check(GroundCells.used_cells(scene.ground).size() > 0 and await _water_drawn(t, scene) == 0, "far from the shore no water is drawn")
 	_free(scene)
+
+## How many pictures of the water a few frames draw.
+func _water_drawn(t: TestRunner, scene: Scene) -> int:
+	var drawn := 0
+	for frame in 6:
+		await t.get_tree().process_frame
+		drawn += scene.ground.water_pictures()
+	return drawn
 
 func _test_roof_phase(t: TestRunner, seed_value: int) -> void:
 	var scene := _scene_for(t, seed_value)

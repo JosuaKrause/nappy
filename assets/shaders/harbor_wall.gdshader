@@ -4,6 +4,14 @@ render_mode blend_disabled;
 // every `back_step` seconds back from now. All of it is worked out from the waves, so nothing has to be remembered.
 #include "harbor_waves.gdshaderinc"
 
+// The waves, one sum: how fast the phase of each grows along the wall and out from it, both together, and how high it is.
+const int WAVES = 27;
+uniform vec4 wave[27];
+// Where each stands now, kept small by the caller.
+uniform float phase[27];
+// How fast that grows, a second.
+uniform float turn[27];
+
 uniform float around;
 uniform float back_step;
 

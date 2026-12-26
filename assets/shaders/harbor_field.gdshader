@@ -4,6 +4,12 @@ render_mode blend_disabled;
 // tilts toward the viewer (blue) and how sharply its crests are drawn together (alpha). The first row is the wall's foot.
 #include "harbor_waves.gdshaderinc"
 
+// The waves, one sum: how fast the phase of each grows along the wall and out from it, both together, and how high it is.
+const int WAVES = 27;
+uniform vec4 wave[27];
+// Where each stands now, kept small by the caller.
+uniform float phase[27];
+
 uniform float around;
 
 void fragment() {

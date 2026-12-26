@@ -65,12 +65,16 @@ var _laying := CanvasItemMaterial.new()
 var _from := 0.0
 var _wide := 0.0
 var _deep := 0.0
+## The stretch the pictures are drawn over now.
+var _stretched := Vector3.ZERO
 ## The stretch the mark was last drawn over: no width where nothing is known of the stone any more.
 var _marked_from := 0.0
 var _marked_wide := 0.0
 ## The moment being drawn, and which of the `PARTS` is next. Below 0 the water has not been drawn since the view came to it.
 var _moment := 0.0
 var _part := -1
+## How many pictures the last frame was told to draw.
+var _told := 0
 
 func _init(foot: float) -> void:
 	name = "HarborWater"
@@ -88,8 +92,9 @@ func _init(foot: float) -> void:
 		drawing.set_shader_parameter("around", float(AROUND))
 		drawing.set_shader_parameter("back_step", BACK_STEP)
 		drawing.set_shader_parameter("noise", NOISE)
-		drawing.set_shader_parameter("wave", PackedVector4Array(HarborWaves.SHAPES))
-		drawing.set_shader_parameter("turn", PackedFloat32Array(HarborWaves.TURNS))
+	for title: String in ["wall", "field"]:
+		_drawings[title].set_shader_parameter("wave", PackedVector4Array(HarborWaves.SHAPES))
+	_drawings["wall"].set_shader_parameter("turn", PackedFloat32Array(HarborWaves.TURNS))
 
 ## Adds the picture called `title`.
 func _add(title: String) -> void:
@@ -154,13 +159,14 @@ func look(view: Rect2) -> void:
 	_deep = clampf(near.end.y - _foot, 0.0, DEEP)
 
 ## Whether the view reaches the water, so that it is drawn.
-func is_seen() -> bool:
+func _is_seen() -> bool:
 	return _wide > 0.0
 
 ## Moves the water to `seconds`, once a frame: the next of its parts is drawn, and all of them where the view has just come to it, so that
 ## it is never laid before it has been drawn.
 func set_clock(seconds: float) -> void:
-	if not is_seen():
+	_told = 0
+	if not _is_seen():
 		_part = -1
 	elif _part < 0:
 		_marked_wide = 0.0
@@ -174,18 +180,27 @@ func set_clock(seconds: float) -> void:
 		_draw_part(_part)
 		_part = (_part + 1) % PARTS.size()
 
+## How many pictures the last `set_clock()` had drawn.
+func pictures_drawn() -> int:
+	return _told
+
 ## Starts the moment `seconds`: every part of it shows the same water over the same stretch.
 func _begin(seconds: float) -> void:
 	_moment = seconds
 	var phases := PackedFloat32Array()
 	for n in HarborWaves.PHASES.size():
 		phases.append(fposmod(HarborWaves.PHASES[n] + HarborWaves.TURNS[n] * seconds, TAU))
-	for title: String in _drawings:
-		var drawing := _drawings[title]
-		drawing.set_shader_parameter("phase", phases)
-		drawing.set_shader_parameter("now", fposmod(seconds, NOW_ROUND))
-		drawing.set_shader_parameter("elapsed", seconds)
-		_stretch(title)
+	for title: String in ["wall", "field"]:
+		_drawings[title].set_shader_parameter("phase", phases)
+	for title: String in ["foam", "picture"]:
+		_drawings[title].set_shader_parameter("now", fposmod(seconds, NOW_ROUND))
+	for title: String in ["mark", "stone"]:
+		_drawings[title].set_shader_parameter("elapsed", seconds)
+	var stretch := Vector3(_from, _wide, _deep)
+	if stretch != _stretched:
+		_stretched = stretch
+		for title: String in _views:
+			_stretch(title)
 	_drawings["mark"].set_shader_parameter("known_from", _marked_from)
 	_drawings["mark"].set_shader_parameter("known_wide", _marked_wide)
 	_marked_from = fposmod(_from, AROUND)
@@ -209,3 +224,4 @@ func _stretch(title: String) -> void:
 func _draw_part(part: int) -> void:
 	for title: String in PARTS[part]:
 		_views[title].render_target_update_mode = SubViewport.UPDATE_ONCE
+		_told += 1

@@ -684,7 +684,7 @@ func _test_a_sittings_recorders_write_one_file(t: TestRunner) -> void:
 	rig.recorder.free()
 	rig.recorder = FrameRecorder.new()
 	t.add_child(rig.recorder)
-	rig.recorder.setup(_no, _no, null, null, SceneryGround.Mode.ONE, null, null,
+	rig.recorder.setup(_no, _no, null, null, SceneryGround.Mode.ONE, _no, null, null,
 			RunState.new(), rig.sitting, _SCRATCH_RECORDERS)
 	t.remove_child(rig.recorder)
 	t.check(rig.sitting.frame_record_file() == kept
@@ -705,7 +705,7 @@ func _rig(t: TestRunner, record: FrameRecord) -> _Rig:
 	rig.sitting.use_frame_timing(record)
 	rig.recorder = FrameRecorder.new()
 	t.add_child(rig.recorder)
-	rig.recorder.setup(_no, _no, null, null, SceneryGround.Mode.ONE, null, null,
+	rig.recorder.setup(_no, _no, null, null, SceneryGround.Mode.ONE, _no, null, null,
 			RunState.new(), rig.sitting, _SCRATCH_RECORDERS)
 	return rig
 
