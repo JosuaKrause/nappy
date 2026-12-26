@@ -3,6 +3,7 @@
 
 use super::*;
 use paint::{Layer, Pictures, Shape};
+use ports::Dressing;
 use std::path::Path;
 
 const STEP: f64 = 1.0 / 30.0;
@@ -165,6 +166,8 @@ fn the_day_grows_dark_and_stays_so() {
     walk(&mut play, Vec2::ZERO, 90);
     let later = picture(&mut play, 1.0).now();
     assert!(later.lamps > 0.0 && later.daylight <= dusk.daylight);
+    let noon = picture(&mut self::play(""), 1.0).now();
+    assert!(noon.lamps == 0.0 && noon.light != later.light);
     assert!(play.day().left() >= 0.0);
 }
 
@@ -228,5 +231,344 @@ fn from_picture_to_picture_she_and_the_camera_go_on_evenly() {
         assert!(went.iter().all(|px| *px > 1.0), "{went:?}");
         let uneven = went.windows(2).map(|two| (two[1] - two[0]).abs());
         assert!(uneven.fold(0.0, f64::max) < 0.25, "{went:?}");
+    }
+}
+
+// **Who is handed to whom.** Each part holds what it does with what it is handed; that it is handed it at all is held here, by
+// what she meets.
+
+/// Day `day` of the recorded city's run, once `settled` were settled in on the days before it.
+fn play_on_day(day: i64, settled: &[(i64, Cell)]) -> Play {
+    let made = Rc::new(Made::of(&table()).expect("the table is read"));
+    let config = words::run_config("");
+    let text = read("facts/tests/old_game/answers/city-4242.json");
+    let city = City::of_a_file(&text, &config, &made).expect("the city is read");
+    let mut run = run_of(city.map.city_seed(), &config);
+    run.header_mut().set_day(day);
+    for (on_day, block) in settled {
+        run.settled_mut().remember(*on_day, *block);
+    }
+    Play::begin(config, made, run, city, "")
+}
+
+fn put(play: &mut Play, at: Vec2) {
+    let orders = [ports::HerOrder::ResetAt(at, Vec2::DOWN)];
+    play.day.her.carry_out(&orders);
+}
+
+/// The names of the pictures on the list that begin so, however much of each is drawn.
+fn names(play: &Play, list: &DrawList, begins: &str) -> Vec<String> {
+    let pictures = &play.made.pictures;
+    let of = |drawn: &paint::Drawn| match drawn.what {
+        Shape::Picture { picture, .. } | Shape::Part { picture, .. } => {
+            Some(pictures.name(picture))
+        }
+        Shape::Tiled { .. }
+        | Shape::Slanted { .. }
+        | Shape::Harbor { .. }
+        | Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Text { .. } => None,
+    };
+    let named = list.drawn().iter().filter_map(of);
+    named
+        .filter(|name| name.starts_with(begins))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Where the first `thing` of what is a park today stands, if there is one.
+fn found_in_a_park(play: &Play, thing: &str) -> Option<Vec2> {
+    let map = &play.city.map;
+    let arcs = play.run.attempt_spend().block_arcs();
+    let is_park =
+        |block: &Cell| arcs.purpose_of(map.plans_by_block(), *block) == base::BlockPurpose::Park;
+    let blocks = map.blocks_with_plans().into_iter();
+    let mut things = blocks
+        .filter(is_park)
+        .filter_map(|block| map.park_furniture(block))
+        .flat_map(|park| park.others());
+    let found = things.find(|here| here.thing() == thing)?;
+    Some(found.at())
+}
+
+/// The recorded city with a fountain in a park, and where it stands. Its own parks have none on day 1; what stands in a park
+/// is drawn by the city's number, so the same streets under other numbers have one soon.
+fn play_with_a_fountain() -> (Play, Vec2) {
+    let made = Rc::new(Made::of(&table()).expect("the table is read"));
+    let config = words::run_config("");
+    let text = read("facts/tests/old_game/answers/city-4242.json");
+    let numbered = |number: i64| {
+        let text = text.replace("\"seed\":4242", &format!("\"seed\":{number}"));
+        let city = City::of_a_file(&text, &config, &made).expect("the city is read");
+        let run = run_of(city.map.city_seed(), &config);
+        Play::begin(config.clone(), Rc::clone(&made), run, city, "")
+    };
+    let mut plays = (1..40).map(numbered);
+    let found = plays.find_map(|play| {
+        let at = found_in_a_park(&play, crate::made::FOUNTAIN)?;
+        Some((play, at))
+    });
+    found.expect("two of five parks have one")
+}
+
+#[test]
+fn a_parks_lamp_stops_her() {
+    let mut play = play("");
+    let lamp = found_in_a_park(&play, "park_lamp").expect("its parks are lit");
+    put(&mut play, lamp - Vec2::RIGHT * 60.0);
+    let mut nearest = f64::INFINITY;
+    for _ in 0..60 {
+        walk(&mut play, Vec2::RIGHT, 1);
+        nearest = nearest.min(play.day().her().now().place.distance_to(lamp));
+    }
+    let body = tuning::PLAYER_BODY_RADIUS;
+    assert!((body..50.0).contains(&nearest), "she came to {nearest} px");
+}
+
+/// The fountain, the statue and the slide are in the way of whoever chases her, who asks the ground and not her list.
+#[test]
+fn a_parks_fountain_is_in_the_way_of_whoever_chases_her() {
+    use facts::WorldMap;
+    let (play, fountain) = play_with_a_fountain();
+    let tile = play.city.map.grid().tile_at(fountain);
+    assert!(play.city.now().is_obstructed(tile));
+}
+
+#[test]
+fn the_first_day_begins_on_the_sidewalk_before_her_door_looking_the_way_the_lesson_goes() {
+    let play = play("");
+    let (map, her) = (&play.city.map, play.day().her().now());
+    let door = map.stepping_out_position();
+    let sidewalk = map.doorstep_world_position();
+    assert!(sidewalk.y() > door.y(), "the door is up a step");
+    assert_eq!(her.place, Vec2::new(door.x(), sidewalk.y()));
+    let lesson = play.day().streets.tutorial().expect("day 1 walks one");
+    assert_eq!(her.facing, lesson.facing_from(sidewalk));
+    assert_ne!(her.facing, Vec2::DOWN, "the street runs across");
+}
+
+#[test]
+fn the_curbs_of_the_days_way_are_yellow() {
+    let mut play = play("");
+    let list = picture(&mut play, 1.0);
+    let curbs = names(&play, &list, "illustrated/ground/curb");
+    let is_yellow = |name: &&String| name.ends_with("_on_the_route");
+    let yellow = curbs.iter().filter(is_yellow).count();
+    assert!(yellow > 0 && yellow < curbs.len(), "{curbs:?}");
+}
+
+/// Its pictures go round by the scenery's clock, and it lies on the stone.
+#[test]
+fn a_fountain_has_water_that_moves() {
+    let (mut play, fountain) = play_with_a_fountain();
+    put(&mut play, fountain + Vec2::DOWN * 90.0);
+    let mut seen = Vec::new();
+    for _ in 0..3 {
+        walk(&mut play, Vec2::ZERO, 4);
+        let list = picture(&mut play, 1.0);
+        let here = names(&play, &list, "illustrated/park-things/fountain");
+        let [stone, water] = &here[..] else {
+            panic!("{here:?}");
+        };
+        assert!(stone.ends_with("fountain") && water.contains("fountain_water_"));
+        seen.push(water.clone());
+    }
+    assert!(seen[0] != seen[1] && seen[1] != seen[2], "{seen:?}");
+}
+
+#[test]
+fn the_traffic_lights_change() {
+    let mut play = play("");
+    let light = play.city.signals.heads()[0].place();
+    put(&mut play, light + Vec2::DOWN * 60.0);
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..40 {
+        walk(&mut play, Vec2::ZERO, 30);
+        let list = picture(&mut play, 1.0);
+        seen.insert(names(&play, &list, "illustrated/street-fixtures/signal_"));
+    }
+    assert!(seen.len() >= 3, "{seen:?}");
+}
+
+/// What the baby's step made of the baby reaches her, who shows it and is told by it whether she may be hinted at; and a
+/// baby that cries is quiet again at once while no part ends the day for it.
+#[test]
+fn she_hears_of_the_baby_and_no_cry_lasts() {
+    let mut play = play("");
+    let (mut cues, mut awake, mut most) = (Vec::new(), Vec::new(), 0.0_f64);
+    for step in 0..7200 {
+        let way = WAYS[step / 90 % 4];
+        play.step(STEP, HerKeys { way, runs: true });
+        let (her, baby) = (&play.day.her, &play.day.baby);
+        assert_ne!(baby.now().state, base::BabyState::Crying, "step {step}");
+        assert_eq!(her.seen().cue, baby.cue());
+        let is_awake = baby.now().state == base::BabyState::Awake;
+        assert_eq!(her.now().baby_is_awake, is_awake);
+        cues.push(baby.cue());
+        awake.push(is_awake);
+        most = most.max(baby.now().excitement);
+    }
+    cues.dedup();
+    assert!(cues.len() > 1, "the baby showed something: {cues:?}");
+    assert!(most > 90.0, "it was near crying: {most}");
+}
+
+/// An order to the camera begins from the picture that was drawn last, which the camera is told to note in every step.
+#[test]
+fn the_camera_leaves_for_another_place_from_the_picture_she_was_in() {
+    let mut play = play("?at=700,1000");
+    walk(&mut play, Vec2::RIGHT, 60);
+    let before = play.day.her.camera().drawn_from(1.0);
+    let far = before + Vec2::RIGHT * 2000.0;
+    play.orders.push(ports::HerOrder::FocusCameraOn(far));
+    walk(&mut play, Vec2::ZERO, 1);
+    let after = play.day.her.camera().drawn_from(0.0);
+    assert!(before.distance_to(after) < 8.0, "{before:?} to {after:?}");
+    // Carried out once: an order given anew in each step would begin its ease anew and never come there.
+    walk(&mut play, Vec2::ZERO, 120);
+    let there = play.day.her.camera().drawn_from(1.0);
+    assert!(there.distance_to(far) < 1.0, "{there:?} for {far:?}");
+}
+
+/// Garbage is laid where the houses say it may lie.
+#[test]
+fn no_garbage_lies_in_a_way_into_a_house() {
+    use ports::Fronts;
+    let play = play_on_day(13, &[]);
+    let laid = play.city.dressing.laid();
+    let doors = play.city.houses.doorways();
+    assert!(laid.len() > 50 && doors.len() > 50);
+    // Litter blows anywhere; what is put down is not.
+    let put_down = |what: &str| !what.contains("litter");
+    let mut heaps = laid.iter().filter(|(what, _)| put_down(what)).peekable();
+    assert!(heaps.peek().is_some());
+    for (what, at) in heaps {
+        assert!(
+            !doors.iter().any(|door| door.has_point(*at)),
+            "{what} {at:?}"
+        );
+    }
+}
+
+/// What the day laid is handed to who draws it.
+#[test]
+fn the_garbage_of_the_day_is_drawn() {
+    let mut play = play_on_day(13, &[]);
+    let (what, at) = play.city.dressing.laid()[0];
+    put(&mut play, at + Vec2::DOWN * 40.0);
+    let list = picture(&mut play, 1.0);
+    let drawn = names(&play, &list, "");
+    assert!(drawn.iter().any(|name| name == what), "{what} in {drawn:?}");
+}
+
+/// Day 2's lesson leads to a park of its own. One she has settled in this act is spoiled, so that day walks none.
+#[test]
+fn no_lesson_leads_to_a_park_she_has_settled_in() {
+    let fresh = play_on_day(2, &[]);
+    let park = fresh.day.streets.tutorial().expect("a lesson").park_block();
+    let used = play_on_day(2, &[(1, park)]);
+    assert!(used.day.streets.tutorial().is_none());
+    let elsewhere = play_on_day(2, &[(1, park + Cell::DOWN * 3)]);
+    assert!(elsewhere.day.streets.tutorial().is_some());
+}
+
+/// Every owner of something that stands in a street is asked for it.
+#[test]
+fn a_street_shows_the_houses_their_shade_and_the_way_out_of_the_city() {
+    let mut play = play("?at=700,1000");
+    let list = picture(&mut play, 1.0);
+    assert!(!names(&play, &list, "illustrated/house-fronts/").is_empty());
+    let is_shade = |drawn: &&paint::Drawn| {
+        drawn.layer == Layer::Ground && matches!(drawn.what, Shape::Outline(_))
+    };
+    assert!(list.drawn().iter().filter(is_shade).count() > 0);
+    assert_eq!(list.overhangs(), &play.city.overhangs);
+    // Under what hangs over the street the way out of the city begins.
+    let (over, _) = play.city.overhangs.areas[0];
+    put(&mut play, over.center());
+    let list = picture(&mut play, 1.0);
+    let edge = [
+        names(&play, &list, "illustrated/city-edge/tunnel"),
+        names(&play, &list, "illustrated/city-edge/bridge"),
+    ];
+    assert!(edge.iter().any(|edge| !edge.is_empty()));
+}
+
+#[test]
+fn the_curbs_of_the_streets_the_lesson_leads_through_are_yellow() {
+    let play = play("");
+    let streets = &play.day.streets;
+    let lesson = streets.tutorial().expect("day 1 walks one");
+    let on_the_walk = streets.walk().streets_on_the_walk();
+    let led = lesson.lesson_streets();
+    assert!(!led.is_empty() && led.iter().all(|street| on_the_walk.contains(street)));
+}
+
+#[test]
+fn who_walks_is_who_is_drawn() {
+    for who in ["mother", "father"] {
+        let mut play = play(&format!("?parent={who}"));
+        let list = picture(&mut play, 1.0);
+        let is_the_father = play.day.her.seen().is_the_father;
+        assert_eq!(is_the_father, who == "father");
+        assert!(!places_of(&play, &list, "illustrated/stroller/").is_empty());
+    }
+}
+
+/// All that is drawn but the rooms behind windows in which something moves: those go on from day to day by themselves.
+fn still(play: &mut Play) -> Vec<paint::Drawn> {
+    let list = picture(play, 1.0);
+    let pictures = &play.made.pictures;
+    let moves = |drawn: &paint::Drawn| match drawn.what {
+        Shape::Picture { picture, .. } | Shape::Part { picture, .. } => pictures
+            .name(picture)
+            .starts_with("illustrated/moving-rooms/"),
+        Shape::Tiled { .. }
+        | Shape::Slanted { .. }
+        | Shape::Harbor { .. }
+        | Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Text { .. } => false,
+    };
+    let mut drawn = list.drawn().to_vec();
+    drawn.retain(|one| !moves(one));
+    drawn
+}
+
+/// A later day in the same city is as that day in a city just made: its lights begin anew, its ground is its own, and nothing
+/// of the first day lies there.
+#[test]
+fn nothing_of_yesterday_stays() {
+    let mut run = play("");
+    let mut fresh = play_on_day(13, &[]);
+    // A place whose ground is another one than on day 1, and it was in the picture then.
+    let grid = run.city.map.grid().clone();
+    let size = run.city.map.size_in_tiles();
+    let tiles = (0..size.x).flat_map(|x| (0..size.y).map(move |y| Cell::new(x, y)));
+    let mut places = tiles.map(|tile| grid.middle_of(tile));
+    let kind = |play: &Play, at: Vec2| play.city.now().tile_type_at_world(at);
+    let changed = places.find(|at| kind(&run, *at) != kind(&fresh, *at));
+    let changed = changed.expect("some block changes in 13 days");
+    put(&mut run, changed);
+    picture(&mut run, 1.0);
+    walk(&mut run, Vec2::RIGHT, 700);
+
+    run.run.header_mut().set_day(13);
+    let made = Rc::clone(&run.made);
+    let mut trace = RunTrace::new();
+    let (config, state) = (&run.config, &mut run.run);
+    run.day = Day::dawn(&mut run.city, state, config, &made, None, &mut trace);
+    run.seconds = 0.0;
+    assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());
+    let lights = run.city.signals.heads()[0].place();
+    let garbage = fresh.city.dressing.laid()[0].1;
+    for at in [lights, garbage, changed] {
+        put(&mut run, at);
+        put(&mut fresh, at);
+        let (here, there) = (still(&mut run), still(&mut fresh));
+        assert!(here == there, "{at:?}: {} and {}", here.len(), there.len());
     }
 }

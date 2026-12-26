@@ -80,7 +80,7 @@ impl City {
     pub fn on(map: CityMap, made: &Made) -> Self {
         let map = Rc::new(map);
         let mut windows = WindowDeals::new();
-        let whole = map.whole_city();
+        let whole = Rc::new(map.whole_city());
         let houses = Houses::put_up(&map, &whole, Rc::clone(&made.sizes), &mut windows);
         let has_ground = |tile: Cell| !map.is_void(tile);
         let shades = HousesShade::of(
@@ -102,7 +102,7 @@ impl City {
             overhangs: Overhangs {
                 areas: made.edge.overhangs(&edge, &made.pictures),
             },
-            dressing: Dressing::new(Rc::clone(&map)),
+            dressing: Dressing::new(Rc::clone(&map), whole),
             walls: EdgeWalls::round(&map),
             today,
             signals,

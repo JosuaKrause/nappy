@@ -138,6 +138,51 @@ pub(super) fn fetch_ahead(document: &Document, address: &str) {
     }
 }
 
+/// Fetches a file and hands over the whole of it, or why it did not come: a fetch nothing comes of for a while is ended.
+fn fetch_whole(
+    window: &Window,
+    address: &str,
+    came: impl FnOnce(Blob) + 'static,
+    failed: impl Fn(String) + Clone + 'static,
+) {
+    let silence = match Silence::begin(window) {
+        Ok(silence) => silence,
+        Err(why) => return failed(said(&why)),
+    };
+    let how = RequestInit::new();
+    how.set_signal(Some(&silence.controller.signal()));
+    let asked = Ok(window.fetch_with_str_and_init(address, &how));
+    // However the fetch ends, the wait for it ends with it.
+    let gave_up = {
+        let silence = Rc::clone(&silence);
+        move |why: String| {
+            let why = if silence.controller.signal().aborted() {
+                format!("nothing came of it for {} s", SILENT_AFTER_MS / 1000)
+            } else {
+                why
+            };
+            silence.over();
+            failed(why);
+        }
+    };
+    let (no_answer, no_file) = (gave_up.clone(), gave_up.clone());
+    let arrived = Rc::clone(&silence);
+    let whole = move |blob: JsValue| {
+        arrived.over();
+        came(blob.unchecked_into());
+    };
+    let read = move |answer: JsValue| {
+        let answer: Response = answer.unchecked_into();
+        if answer.ok() {
+            silence.anew();
+            when(silence.whole(&answer), whole, no_file);
+        } else {
+            gave_up(format!("the server answered {}", answer.status()));
+        }
+    };
+    when(asked, read, no_answer);
+}
+
 /// Fetches a sheet and has the browser decode it beside the game's own work. Its colors come as they stand in the file.
 pub(super) fn fetch_a_picture(
     window: &Window,
@@ -149,50 +194,17 @@ pub(super) fn fetch_a_picture(
         let heard = Rc::clone(heard);
         move |answer: Result<ImageBitmap, String>| heard.borrow_mut().sheets.push((sheet, answer))
     };
-    let silence = match Silence::begin(window) {
-        Ok(silence) => silence,
-        Err(why) => return tell(Err(said(&why))),
-    };
-    let how = RequestInit::new();
-    how.set_signal(Some(&silence.controller.signal()));
-    let asked = Ok(window.fetch_with_str_and_init(address, &how));
-    let window = window.clone();
-    // However the fetch ends, the wait for it ends with it.
-    let gave_up = {
-        let (silence, tell) = (Rc::clone(&silence), tell.clone());
-        move |why: String| {
-            let why = if silence.controller.signal().aborted() {
-                format!("nothing came of it for {} s", SILENT_AFTER_MS / 1000)
-            } else {
-                why
-            };
-            silence.over();
-            tell(Err(why));
-        }
-    };
-    let (no_answer, no_file) = (gave_up.clone(), gave_up.clone());
-    let no_picture = tell.clone();
-    let arrived = Rc::clone(&silence);
-    let decode = move |blob: JsValue| {
-        arrived.over();
+    let (no_file, no_picture) = (tell.clone(), tell.clone());
+    let on = window.clone();
+    let decode = move |blob: Blob| {
         let how = ImageBitmapOptions::new();
         how.set_premultiply_alpha(PremultiplyAlpha::None);
         how.set_color_space_conversion(ColorSpaceConversion::None);
-        let blob: Blob = blob.unchecked_into();
-        let picture = window.create_image_bitmap_with_blob_and_image_bitmap_options(&blob, &how);
+        let picture = on.create_image_bitmap_with_blob_and_image_bitmap_options(&blob, &how);
         let came = move |picture: JsValue| tell(Ok(picture.unchecked_into()));
         when(picture, came, move |why| no_picture(Err(why)));
     };
-    let read = move |answer: JsValue| {
-        let answer: Response = answer.unchecked_into();
-        if answer.ok() {
-            silence.anew();
-            when(silence.whole(&answer), decode, no_file);
-        } else {
-            gave_up(format!("the server answered {}", answer.status()));
-        }
-    };
-    when(asked, read, no_answer);
+    fetch_whole(window, address, decode, move |why| no_file(Err(why)));
 }
 
 /// What waits for the texts, and the texts that came so far.
@@ -202,20 +214,22 @@ struct Waiting<Then> {
 }
 
 /// Fetches texts side by side and hands all of them to `then` at once, in the order they were asked for. One that does not
-/// come stops the page, which says so: there is no game without it.
+/// come, or falls silent, stops the page, which says so: there is no game without it. `files` are their plain names, and
+/// they `lie` under these.
 pub(super) fn fetch_texts(
     window: &Window,
-    addresses: &[&'static str],
+    files: &[&'static str],
+    lie: &[String],
     then: impl FnOnce(Vec<String>) + 'static,
 ) {
-    if addresses.is_empty() {
+    if files.is_empty() {
         return then(Vec::new());
     }
     let waiting = Rc::new(RefCell::new(Waiting {
-        texts: vec![None; addresses.len()],
+        texts: vec![None; files.len()],
         then: Some(then),
     }));
-    for (line, address) in addresses.iter().copied().enumerate() {
+    for (line, (file, address)) in files.iter().copied().zip(lie).enumerate() {
         let waiting = Rc::clone(&waiting);
         let came = move |text: JsValue| {
             let mut now = waiting.borrow_mut();
@@ -229,15 +243,8 @@ pub(super) fn fetch_texts(
                 }
             }
         };
-        let did_not_come = move |why: String| panic!("{address} did not load: {why}");
-        let read = move |answer: JsValue| {
-            let answer: Response = answer.unchecked_into();
-            if answer.ok() {
-                when(answer.text(), came, did_not_come);
-            } else {
-                did_not_come(format!("the server answered {}", answer.status()));
-            }
-        };
-        when(Ok(window.fetch_with_str(address)), read, did_not_come);
+        let did_not_come = move |why: String| panic!("{file} did not load: {why}");
+        let read = move |blob: Blob| when(Ok(blob.text()), came, did_not_come);
+        fetch_whole(window, address, read, did_not_come);
     }
 }

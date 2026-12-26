@@ -109,3 +109,9 @@ The record of why is `tools/decisions.sh M73`.
 names each file's ten minutes would run independently, pairing a fresh `index.html` with the
 previous release's `index.pck` (`tools/decisions.sh M80`). So a report of a stale build is worth
 believing rather than explaining away.
+
+**The page of the new game does the same file by file**: every file but its `index.html` has a name that carries what
+is in it (`tools/page-files.py`), so what a build did not change is not fetched again. Its `index.html` asks the server
+for itself past the browser's ten minutes at each start, and where a newer one is there it takes its place while the game
+is still loading. A page that was open over a deploy says that there is a newer version, once it is looked at again
+or was refused a file, since the site keeps the files of one build alone.

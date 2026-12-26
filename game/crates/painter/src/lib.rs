@@ -129,6 +129,8 @@ impl Painter {
         work: &mut CardWork,
     ) {
         work.clear();
+        let (at, size) = (glass.area.position, glass.area.size);
+        work.area = [at.x, at.y, size.x, size.y].map(|px| px.round() as i32);
         let now = list.now();
         self.show_the_water(list, work);
         let world = Onto::of(glass, now.view);
@@ -314,7 +316,8 @@ impl Page<'_> {
         ]
     }
 
-    /// What is seen where nothing is drawn; round the game's part of the canvas it stays black.
+    /// What is seen where nothing is drawn; round the game's part of the canvas it stays black, since every call is cut to
+    /// that part ([`CardWork::area`]).
     fn floor(&mut self, glass: &Glass) {
         let (at, size) = (glass.area.position, glass.area.size);
         let quad = Quad {

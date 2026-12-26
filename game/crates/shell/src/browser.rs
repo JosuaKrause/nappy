@@ -8,6 +8,7 @@ mod promise;
 mod storage;
 
 use crate::away::{AWAY_SENTENCE, Away};
+use crate::names::Names;
 use crate::sheets::SheetOrder;
 use crate::trouble::FAULT_NAME;
 use crate::{
@@ -58,6 +59,7 @@ struct Page {
     store: KeptStore<Storage>,
     fault: Option<Fault>,
     sheets: Sheets,
+    names: Names,
     old_files: OldFiles,
     sent_home: SentHome,
     loading: Loading,
@@ -67,7 +69,7 @@ struct Page {
 }
 
 /// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
-/// from its `main`. `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
+/// from its `main`. Every address is a file's plain name, and `index.html` says where it lies ([`Names`]). `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
 /// noise's address relative to the page; the browser begins with it while the files come. `ahead` are the addresses of
 /// sheets the game is sure to ask for, which the browser begins to fetch before all else.
 pub fn run(
@@ -82,9 +84,12 @@ pub fn run(
     figures.reach("the_program_runs", clock(&window));
     let document = window.document().expect("a page has a document");
     let setup = card(&window.location().search().unwrap_or_default());
+    let names = document.get_element_by_id("names");
+    let names = names.and_then(|record| record.text_content());
+    let names = Names::read(&names.unwrap_or_default());
     // The first thing of all: asking for the card can stand still until the browser's part for it is up.
     for address in ahead.iter().map(String::as_str).chain([setup.noise]) {
-        promise::fetch_ahead(&document, address);
+        promise::fetch_ahead(&document, names.of(address));
     }
     let canvas: HtmlCanvasElement = by_id(&document, "picture");
     let gl = context(&canvas);
@@ -96,10 +101,13 @@ pub fn run(
         gl,
         card,
         noise,
+        names,
     };
     figures.reach("the_card_is_asked_for", clock(&window));
     let on = window.clone();
-    promise::fetch_texts(&window, files, move |texts| {
+    let lie = files.iter().map(|file| drawn.names.of(file).to_owned());
+    let lie: Vec<String> = lie.collect();
+    promise::fetch_texts(&window, files, &lie, move |texts| {
         begin(&on, texts, drawn, figures, make)
     });
 }
@@ -111,6 +119,7 @@ struct Drawn {
     card: Card,
     /// The address of the card's noise, empty where it has none.
     noise: &'static str,
+    names: Names,
 }
 
 fn begin(
@@ -126,6 +135,7 @@ fn begin(
         gl,
         card,
         noise,
+        names,
     } = drawn;
     let document = window.document().expect("a page has a document");
     let start = Start {
@@ -168,6 +178,7 @@ fn begin(
         store: KeptStore::new(storage),
         fault: fault.as_deref().map(Fault::read),
         sheets,
+        names,
         old_files: OldFiles::default(),
         sent_home: SentHome::default(),
         loading: Loading::default(),
@@ -362,7 +373,10 @@ impl Page {
             for (sheet, whole) in handed {
                 match whole {
                     Ok((width, height)) => self.sheets.came(sheet, width, height),
-                    Err(why) => self.sheets.did_not_come(sheet, &why, now),
+                    Err(why) if self.sheets.did_not_come(sheet, &why, now) => {
+                        look_for_a_newer_page(&self.window);
+                    }
+                    Err(_) => {}
                 }
             }
         }
@@ -382,7 +396,8 @@ impl Page {
         for order in self.sheets.take_orders() {
             match order {
                 SheetOrder::Fetch(sheet, address) => {
-                    promise::fetch_a_picture(&self.window, &address, sheet, &self.heard);
+                    let lies = self.names.of(&address);
+                    promise::fetch_a_picture(&self.window, lies, sheet, &self.heard);
                 }
                 SheetOrder::LetGo(sheet) => self.card.let_go(sheet),
             }
@@ -443,6 +458,17 @@ fn count(window: &Window, name: &str) {
         Ok(())
     };
     let _ = counted();
+}
+
+/// A file that is gone from the server may be gone because a newer page took this one's place. The page's own script asks and
+/// says so, since it does the same before there is a game.
+fn look_for_a_newer_page(window: &Window) {
+    let look = Reflect::get(window, &"nappyLooksForANewerPage".into());
+    let look: Result<js_sys::Function, _> = look.and_then(JsCast::dyn_into);
+    if let Ok(look) = look {
+        // It answers by what it writes on the page.
+        let _ = look.call0(window);
+    }
 }
 
 /// The clock since the page was opened, in milliseconds.

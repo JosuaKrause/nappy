@@ -337,6 +337,7 @@ impl Surface for Card {
             }
             draw(gl, made, loaded, call, work, canvas, &mut held);
         }
+        gl.disable(Gl::SCISSOR_TEST);
         if !is_clear {
             clear_the_canvas(gl);
         }
@@ -348,7 +349,9 @@ impl Surface for Card {
     }
 }
 
+/// The whole of it, what lies beside the game's part too.
 fn clear_the_canvas(gl: &Gl) {
+    gl.disable(Gl::SCISSOR_TEST);
     gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
     gl.clear_color(0.0, 0.0, 0.0, 1.0);
     gl.clear(Gl::COLOR_BUFFER_BIT);
@@ -395,6 +398,13 @@ fn draw(
     };
     gl.bind_framebuffer(Gl::FRAMEBUFFER, frame);
     gl.viewport(0, 0, width, height);
+    if call.on == CardTarget::Glass {
+        let [left, top, wide, high] = work.area;
+        gl.enable(Gl::SCISSOR_TEST);
+        gl.scissor(left, canvas.1 - top - high, wide, high);
+    } else {
+        gl.disable(Gl::SCISSOR_TEST);
+    }
     if call.is_laid_over {
         gl.enable(Gl::BLEND);
     } else {

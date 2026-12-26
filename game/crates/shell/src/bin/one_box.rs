@@ -7,7 +7,8 @@
 //!
 //! Words of its address, for `shell/page/check.mjs`: `sheet=<address>` fetches a sheet and lays it in the upper right
 //! corner, `noise=<address>` is the card's noise and lies left of it, `old=<name>` reads a file of the old game's,
-//! `save=<text>` writes one text, and `break=<step>` breaks the game at that step. What came of each stands in the log.
+//! `save=<text>` writes one text, `cut=yes` cuts the picture to a part of the canvas, and `break=<step>` breaks the game at
+//! that step. What came of each stands in the log.
 
 use base::{Color, Rect, Vec2};
 use paint::SheetId;
@@ -117,6 +118,10 @@ fn lay(
     });
 }
 
+/// The part of the canvas the picture is cut to where the address asks for it: nowhere in the middle, so that one counted
+/// from the wrong side shows.
+const CUT: [i32; 4] = [40, 100, 200, 100];
+
 struct OneBox {
     at: Vec2,
     before: Vec2,
@@ -124,6 +129,7 @@ struct OneBox {
     finger: Option<Vec2>,
     steps: u32,
     has_noise: bool,
+    is_cut: bool,
     /// Filled anew for each picture.
     work: CardWork,
 }
@@ -159,6 +165,12 @@ impl OneBox {
         let middle = lies.position + seen * by;
         let work = &mut self.work;
         work.clear();
+        work.area = if self.is_cut {
+            CUT
+        } else {
+            let window = lent.fit.window;
+            [0, 0, window.x() as i32, window.y() as i32]
+        };
         let whole = Rect::new(0.0, 0.0, f64::from(KEPT), f64::from(KEPT));
         let none = [0.0; 4];
         lay(work, PLAIN, CardTarget::Kept(0), whole, none, BOX, None);
@@ -280,6 +292,7 @@ fn main() {
             finger: None,
             steps: 0,
             has_noise: word(&start.query, "noise").is_some(),
+            is_cut: word(&start.query, "cut").is_some(),
             work: CardWork::default(),
         };
         let address = word(&start.query, "sheet").unwrap_or("none").to_owned();

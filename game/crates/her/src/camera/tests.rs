@@ -424,6 +424,12 @@ fn a_huts_ease_begins_where_the_picture_is_both_ways() {
         (camera.drawn_from(0.0), camera.drawn_from(1.0)),
         (before, before)
     );
+    // The order comes after her step and before the step's end, which draws what the camera wants by then.
+    camera.end_the_step(STEP);
+    assert_eq!(
+        (camera.drawn_from(0.0), camera.drawn_from(1.0)),
+        (before, before)
+    );
     camera.follow(&standing(at), 0.0);
     camera.ease(0.0);
     camera.note();

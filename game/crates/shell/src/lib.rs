@@ -12,6 +12,7 @@ mod game;
 mod kept;
 mod keys;
 mod loading;
+mod names;
 mod old_files;
 mod pace;
 mod sent_home;

@@ -8,8 +8,11 @@ const STAYS_MS: f64 = 30_000.0;
 /// A fetch of which nothing comes for this long is given up and counts as one that failed, so that it is asked for again.
 /// The wait begins anew with each piece: a sheet on a slow line, which the day's others share, is left to arrive.
 pub(crate) const SILENT_AFTER_MS: i32 = 30_000;
-/// How soon one that did not come is asked for again, once two tries right after each other failed.
+/// How soon one that did not come is asked for again, once two tries right after each other failed. Each further time it
+/// is twice as long, up to the most: a line that is gone for a moment is not waited out, and a server without the file is
+/// not asked all day.
 const AGAIN_AFTER_MS: f64 = 5_000.0;
+const AT_MOST_AGAIN_AFTER_MS: f64 = 40_000.0;
 /// Bytes of one px once it is decoded, the one figure that says what a phone's memory has to bear.
 const PX_BYTES: u64 = 4;
 
@@ -62,8 +65,8 @@ pub struct Sheets {
     files: Vec<SheetFile>,
     is: Vec<Is>,
     named_at: Vec<f64>,
-    /// It did not come and has not since, asked for again or not.
-    is_missing: Vec<bool>,
+    /// How often it was refused since it was here last: above nothing it is missing, asked for again or not.
+    refused: Vec<u32>,
     /// Held whether or not they are named: a day that is being made ready.
     needed: Vec<SheetId>,
     /// Held from the start to the end: the noise the card reads beside the sheets.
@@ -79,7 +82,7 @@ impl Sheets {
         Self {
             is: vec![Is::Away; files.len()],
             named_at: vec![f64::NEG_INFINITY; files.len()],
-            is_missing: vec![false; files.len()],
+            refused: vec![0; files.len()],
             files,
             ..Self::default()
         }
@@ -117,10 +120,17 @@ impl Sheets {
         }
     }
 
-    /// Lets go of what nobody named for a while. Called once a picture.
+    /// Lets go of what nobody named for a while, and asks again for what the day needs and did not come: nobody else would
+    /// before she stands where it is drawn. Called once a picture.
     pub fn tidy(&mut self, now: f64) {
         if let Some(sheet) = self.always {
             self.name(&[sheet], now);
+        }
+        for at in 0..self.needed.len() {
+            let sheet = self.needed[at];
+            if self.is_missing(sheet) {
+                self.name(&[sheet], now);
+            }
         }
         for (line, is) in self.is.iter_mut().enumerate() {
             let sheet = SheetId(line as u16);
@@ -137,28 +147,31 @@ impl Sheets {
         let bytes = u64::from(width) * u64::from(height) * PX_BYTES;
         if let Some(is) = self.is.get_mut(usize::from(sheet.0)) {
             *is = Is::Here { bytes };
-            self.is_missing[usize::from(sheet.0)] = false;
+            self.refused[usize::from(sheet.0)] = 0;
         }
         self.most_bytes = self.most_bytes.max(self.now().bytes);
     }
 
-    /// It did not come: asked for once more at once, then only after a while.
-    pub(crate) fn did_not_come(&mut self, sheet: SheetId, why: &str, now: f64) {
+    /// It did not come: asked for once more at once, then after a while that grows. Whether this was no slip any more.
+    pub(crate) fn did_not_come(&mut self, sheet: SheetId, why: &str, now: f64) -> bool {
         let line = usize::from(sheet.0);
         let (Some(is), Some(file)) = (self.is.get_mut(line), self.files.get(line)) else {
-            return;
+            return false;
         };
         if *is == (Is::Coming { is_second: false }) {
             *is = Is::Coming { is_second: true };
             let address = file.address.clone();
             self.orders.push(SheetOrder::Fetch(sheet, address));
+            false
         } else {
+            let longer = f64::from(1_u32 << self.refused[line].min(5));
             *is = Is::Refused {
-                until: now + AGAIN_AFTER_MS,
+                until: now + (AGAIN_AFTER_MS * longer).min(AT_MOST_AGAIN_AFTER_MS),
             };
-            self.is_missing[line] = true;
+            self.refused[line] += 1;
             let address = &file.address;
             self.problems.push(format!("{address} did not load: {why}"));
+            true
         }
     }
 
@@ -191,9 +204,12 @@ impl Sheets {
     /// stands on one is only not drawn until it is there.
     pub fn missing(&self) -> usize {
         let needed = self.needed.iter().chain(&self.always);
-        needed
-            .filter(|sheet| self.is_missing.get(usize::from(sheet.0)) == Some(&true))
-            .count()
+        needed.filter(|sheet| self.is_missing(**sheet)).count()
+    }
+
+    fn is_missing(&self, sheet: SheetId) -> bool {
+        let refused = self.refused.get(usize::from(sheet.0));
+        refused.is_some_and(|times| *times > 0)
     }
 
     pub fn now(&self) -> SheetsNow {

@@ -42,7 +42,9 @@ node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it an
 ```
 
 `page` bakes the sheets without Godot and lays them beside the program, packed, with the table of the pictures
-(`tools/page-files.py`). The page takes the old game's flags as words of its address
+(`tools/page-files.py`). There every file but `index.html` lies under a name that carries what is in it, which
+`index.html` says and the shell looks up, so that a browser never lays the files of two versions beside each other; the
+game asks by the plain names. The page takes the old game's flags as words of its address
 (`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
 the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place.
 

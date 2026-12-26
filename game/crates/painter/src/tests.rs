@@ -567,3 +567,26 @@ fn no_program_lays_its_quads_by_sign() {
         assert!(!code.any(|line| line.contains("sign(")), "{}", program.name);
     }
 }
+
+/// A window of another shape than the game's leaves black beside it, and what stands at the picture's edge reaches into that:
+/// the card is told where to cut.
+#[test]
+fn what_reaches_past_the_games_part_of_the_canvas_is_cut_to_it() {
+    let past = Rect::new(1620.0, 1330.0, 40.0, 60.0);
+    let work = work_of(now(), &[picture(PLAIN, past, Turn::default())]);
+    let over = &quads(&work)[1];
+    assert!(over.at[1] < 400.0 && over.down[1] > 400.0, "{over:?}");
+    assert_eq!(work.area, [0, 40, 640, 360]);
+    let upright = Glass {
+        width: 400,
+        height: 900,
+        area: Rect::new(5.0, 100.0, 390.0, 693.0),
+        is_turned: true,
+    };
+    let mut list = DrawList::default();
+    list.begin(now());
+    let mut work = CardWork::default();
+    let letters = FakeLetters(SheetId(9));
+    Painter::default().paint(&list, &upright, &Trimmed, &letters, &mut work);
+    assert_eq!(work.area, [5, 100, 390, 693]);
+}

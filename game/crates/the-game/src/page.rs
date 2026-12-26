@@ -305,3 +305,6 @@ impl shell::Game for Page {
         self.painter.lost_the_surface();
     }
 }
+
+#[cfg(test)]
+mod tests;

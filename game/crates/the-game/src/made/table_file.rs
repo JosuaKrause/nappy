@@ -6,14 +6,15 @@ use painter::Table;
 use rows::PictureSizes;
 use rows::picture_sizes::PictureSize;
 
-/// What parts the table from the record.
-const REST: &str = "\nrest\n";
+/// The line that parts the table from the record. The table keeps the newline before it, by which its reader knows that it
+/// is whole.
+const REST: &str = "rest\n";
 
 /// Reads it into the table of the sheets, the pictures' sizes, and the record of what else stands in it.
 pub fn read(text: &str) -> Result<(Table, PictureSizes, Json), String> {
-    let (table, rest) = text
-        .split_once(REST)
-        .ok_or("the file of the pictures ends too soon")?;
+    let parts = text.find(&format!("\n{REST}"));
+    let (table, rest) = text.split_at(parts.ok_or("the file of the pictures ends too soon")? + 1);
+    let rest = &rest[REST.len()..];
     let table = Table::read(table).map_err(|why| why.0)?;
     let rest =
         Json::parse(rest).map_err(|_| "the record under the table of pictures is no JSON")?;

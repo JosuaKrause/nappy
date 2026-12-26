@@ -78,6 +78,51 @@ fn one_that_does_not_come_is_asked_for_twice_and_then_after_a_while() {
     assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
 }
 
+/// She may be far from what is drawn from it, and nobody names it there.
+#[test]
+fn what_the_day_needs_is_asked_for_again_though_nobody_draws_from_it() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    sheets.came(HOUSE, 10, 10);
+    let mut now = 0.0;
+    let mut waits = Vec::new();
+    for _ in 0..6 {
+        sheets.did_not_come(HER, "no net", now);
+        sheets.take_orders();
+        assert!(sheets.did_not_come(HER, "no net", now));
+        let from = now;
+        while sheets.take_orders().is_empty() {
+            now += 500.0;
+            sheets.tidy(now);
+        }
+        waits.push(now - from);
+    }
+    assert_eq!(
+        waits,
+        [5_000.0, 10_000.0, 20_000.0, 40_000.0, 40_000.0, 40_000.0]
+    );
+    sheets.came(HER, 10, 10);
+    sheets.tidy(now + STAYS_MS);
+    assert!(sheets.take_orders().is_empty() && sheets.missing() == 0);
+}
+
+/// One that was here and went is as one that never failed.
+#[test]
+fn a_sheet_that_came_starts_its_waits_anew() {
+    let mut sheets = sheets();
+    for from in [0.0, 100_000.0] {
+        sheets.name(&[HER], from);
+        assert!(!sheets.did_not_come(HER, "no net", from), "one slip");
+        assert!(sheets.did_not_come(HER, "no net", from));
+        sheets.take_orders();
+        sheets.name(&[HER], from + AGAIN_AFTER_MS);
+        assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+        sheets.came(HER, 10, 10);
+        sheets.tidy(from + 60_000.0);
+        sheets.take_orders();
+    }
+}
+
 #[test]
 fn a_lost_surface_asks_for_what_was_there_and_nothing_else() {
     let mut sheets = sheets();

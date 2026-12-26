@@ -15,7 +15,9 @@ what is on them.
   since the table has them.
 
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only
-when it runs.
+when it runs. Then every file but `index.html` gets a name that carries what is in it, the program's
+too, and `index.html` is told which: a browser never lays a file of one version beside those of another
+(`game/crates/shell/src/names.rs`), and what a new version did not change is not fetched again.
 
 A sheet that was packed once is taken from `build/page-sheets/` the next time, by its own checksum.
 """
@@ -44,6 +46,8 @@ WAY = "lossless-exact-q100-m6"
 # Where index.html (game/crates/shell/page/) has the files that are asked for ahead, and what the root's `FILES` are.
 MARK = "<!-- the game's own files -->"
 ASKED_AHEAD = ("pictures.txt",)
+# Where it has the names the files lie under.
+NAMES = '<script type="application/json" id="names">{}</script>'
 
 
 def pack(sheet: Path) -> tuple[str, Path]:
@@ -72,6 +76,30 @@ def ask_ahead(index: Path) -> None:
     index.write_text(text.replace(MARK, "\n".join(line.format(name) for name in ASKED_AHEAD)))
 
 
+def name_by_content(into: Path) -> dict[str, str]:
+    """Renames every file but `index.html` after what is in it; answers with the new name under each old one."""
+    names = {}
+    for path in sorted(into.rglob("*")):
+        plain = path.relative_to(into).as_posix()
+        if path.is_file() and plain != "index.html":
+            named = path.with_suffix(f".{hashlib.sha256(path.read_bytes()).hexdigest()[:16]}{path.suffix}")
+            path.rename(named)
+            names[plain] = named.relative_to(into).as_posix()
+    return names
+
+
+def tell_the_names(index: Path, names: dict[str, str]) -> None:
+    """Has `index.html` ask for each file under its new name, and tells the program the names."""
+    text = index.read_text()
+    if text.count(NAMES) != 1:
+        raise ValueError(f"{index} has no place for the names of the files")
+    # The page itself is in it too: a version that changed nothing else is one all the same.
+    told = {"index.html": hashlib.sha256(text.encode()).hexdigest()[:16], **names}
+    for plain, named in names.items():
+        text = text.replace(f'href="{plain}"', f'href="{named}"')
+    index.write_text(text.replace(NAMES, NAMES.replace("{}", json.dumps(told, separators=(",", ":")))))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
@@ -92,6 +120,7 @@ def main() -> int:
     with ProcessPoolExecutor() as workers:
         for name, packed in workers.map(pack, [BAKED / f"{name}.png" for name in regions["pages"]]):
             shutil.copyfile(packed, into / "sheets" / f"{name}.webp")
+    tell_the_names(into / "index.html", name_by_content(into))
     return 0
 
 

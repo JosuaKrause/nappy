@@ -60,7 +60,9 @@ impl Day {
         let length = config.day_length_for(day);
         let spec = DaySpec::for_day(day, length);
         let walks = LaidWalks::on(city.now());
+        // A park she has settled in this act is spoiled, and no lesson leads to one.
         let lesson = walks.route_for(spec.tutorial_walk());
+        let lesson = lesson.filter(|walk| !walk.has_its_park_among(&wishes.spent_calm));
         let tree = routes_for_day(city.now(), day, lesson);
         let streets = DayStreets::new(
             city.now(),
@@ -72,6 +74,7 @@ impl Day {
         );
         city.today.set_closure_tree_pits(&[]);
         city.today.close_streets(&city.map, &[], &[]);
+        city.dressing.begin_the_day(&mut city.today);
         city.today.clear_day_obstructions();
         city.today.clear_day_holds();
         city.today.clear_day_soft_seals();

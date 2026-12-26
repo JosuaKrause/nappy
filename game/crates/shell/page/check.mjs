@@ -48,10 +48,18 @@ const wide = (() => {
 })();
 const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm' };
 const fetched = {};
+// What the server takes and never answers, and another version of the page it has instead of the one the browser holds:
+// for the page's own question alone, or for a visit as well.
+let isSilentOn = '', newer = null;
+const NAMES = '<script type="application/json" id="names">';
 const server = createServer(async (request, answer) => {
   const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
   fetched[name] = (fetched[name] ?? 0) + 1;
-  if (name === 'never.png') return;
+  if (name === 'never.png' || name === isSilentOn) return;
+  if (name === 'index.html' && newer && (newer.isVisited || request.headers['sec-fetch-dest'] !== 'document')) {
+    const text = await readFile(join(page, name), 'utf8');
+    return answer.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(text.replace(`${NAMES}{}`, `${NAMES}{"index.html":"newer"}`));
+  }
   // A line that falls silent in the middle of a sheet, and a slow one on which it keeps coming.
   if (name === 'half.png' || name === 'slow.png') {
     answer.writeHead(200, { 'content-type': 'image/png', 'content-length': sheet.length, 'cache-control': 'no-store' });
@@ -340,6 +348,51 @@ const cases = [
     await key('keyUp', 'ArrowRight');
     const log = await saved('log');
     holds('the next start knows of it, once', /fault at .*one_box\.rs:\d+:\d+ in one box: broken on purpose/.test(log) && !(await ask('localStorage.getItem("nappy-rust-fault")')), log);
+  },
+  async function a_picture_cut_to_a_part_of_the_canvas() {
+    await send('Emulation.setDeviceMetricsOverride', { width: 800, height: 450, deviceScaleFactor: 1, mobile: false });
+    await open('cut=yes');
+    // 40 px from the left and 100 from the top, 200 wide and 100 high.
+    const within = [await pixel(41, 101), await pixel(238, 198)], beside = [await pixel(38, 150), await pixel(150, 98), await pixel(241, 150), await pixel(150, 201)];
+    holds('what is drawn is cut to the part the picture names, counted from the upper left', within.every((seen) => near(seen, GROUND)) && beside.every((seen) => near(seen, [0, 0, 0])), [within, beside]);
+    await send('Emulation.clearDeviceMetricsOverride');
+  },
+  async function a_newer_page_on_the_server() {
+    const link = '!document.getElementById("newer").hidden';
+    await open();
+    holds('a page that is the newest says nothing', !(await ask(link)));
+    newer = { isVisited: true };
+    await ask('window.sameVisit = true; document.dispatchEvent(new Event("visibilitychange"))');
+    await until(link, 'the line about a newer page');
+    holds('a page that was left open says that there is a newer one, and goes on', (await ask('window.sameVisit')) && (await box()) !== null);
+    await ask('document.querySelector("#newer a").click()');
+    await until(`!window.sameVisit && ${says} === ""`, 'the newer page');
+    holds('which a tap on the line loads', (await ask('document.getElementById("names").textContent')).includes('newer') && !(await ask(link)));
+    // The browser goes on being handed the old page: it is asked for once more, and not for ever.
+    newer = { isVisited: false };
+    await ask('sessionStorage.clear()');
+    const before = fetched['index.html'];
+    await send('Page.navigate', { url: `${at}?sheet=never.png` });
+    await until(link, 'the line about a newer page');
+    await wait(1000);
+    // The first visit and its question, and the second's.
+    holds('a page that is still loading is loaded anew by itself, once', fetched['index.html'] - before === 4, fetched['index.html'] - before);
+    newer = null;
+  },
+  async function a_program_nobody_answers_for() {
+    for (const file of ['page_bg.wasm', 'page.js']) {
+      isSilentOn = file;
+      await send('Page.navigate', { url: at });
+      await wait(5000);
+      holds(`${file} is waited for`, (await ask(says)) === 'Loading the game' && !(await ask(over)), await ask(says));
+      await until(over, 'the sentence', 40000);
+      holds('and after a while the page says that a press tries again', (await ask(says)) === 'The game did not load: tap to try again.', await ask(says));
+      isSilentOn = '';
+      await wait(1100);
+      await press();
+      await until(`${says} === ""`, 'the new start');
+      holds('which it does', (await box()) !== null);
+    }
   },
   async function a_page_without_its_code() {
     await send('Network.enable');
