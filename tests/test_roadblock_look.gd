@@ -34,6 +34,8 @@ func run(t: TestRunner) -> void:
 	await _test_each_posted_guard_stands_over_the_shadow_of_the_way_he_faces(t)
 	await _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t)
 	await _test_a_guard_runs_reaches_and_leaves_at_the_jog_with_his_partner(t)
+	await _test_two_posted_guards_move_and_never_in_step(t)
+	await _test_nobody_looks_aside_once_one_of_them_has_set_off(t)
 
 func _atlas() -> AtlasLibrary:
 	var atlas := AtlasLibrary.new()
@@ -226,3 +228,100 @@ func _pose_drawn(t: TestRunner, instance: EventInstance, canvas: Node2D, man: Mo
 		if ModelledPictures.of(man, pose).has(drawn[0]["picture"]):
 			return pose
 	return -1
+
+## **The men at a barrier are no statues** (inbox #2880, said of them), **and two who stand at one barrier are not in step**:
+## neither is seen in one picture for longer than a breath, and most changes of the one fall where the other has none. Where
+## they stand is where they stood.
+func _test_two_posted_guards_move_and_never_in_step(t: TestRunner) -> void:
+	for day in DAYS:
+		var atlas := _atlas()
+		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("roadblock"), true, atlas, null, DrawnEvent.AT,
+				Vector2.RIGHT, null, null, day)
+		var posted := _posted_guards(instance)
+		var stood := {}
+		var shows := {}
+		var changed_at := {-1: [], 1: []}
+		var moved := 0
+		for side: int in posted:
+			stood[side] = posted[side].global_position
+		# Six ticks to a frame drawn: a tenth of a second, 30 seconds of it.
+		for frame in 300:
+			for tick in 6:
+				instance.step(STEP)
+			await t.get_tree().process_frame
+			for entry in DrawnEvent.shown(instance):
+				for side: int in posted:
+					if entry["canvas"] == posted[side] and entry["picture"] != shows.get(side, ""):
+						shows[side] = entry["picture"]
+						(changed_at[side] as Array).append(frame)
+			for side: int in posted:
+				moved += int(posted[side].global_position != stood[side])
+		var together := 0
+		for frame: int in changed_at[-1]:
+			together += int((changed_at[1] as Array).has(frame))
+		var fewest := mini((changed_at[-1] as Array).size(), (changed_at[1] as Array).size())
+		t.check(fewest > 10, "day %d: each of the two moves while he stands (%s)" % [day, changed_at])
+		t.check(2 * together < fewest, "day %d: and they are not in step (%d of %d changes together)" % [day, together, fewest])
+		t.check(moved == 0, "day %d: and neither leaves his place" % day)
+		instance.free()
+		_let_go_of(atlas)
+
+## The one picture of a man that `canvas` shows of `instance`, or "" where it shows none or several.
+func _man_drawn_on(instance: EventInstance, canvas: Node2D) -> String:
+	var drawn := DrawnEvent.shown(instance).filter(func(entry: Dictionary) -> bool:
+			return entry["canvas"] == canvas and entry["kind"] == &"stand")
+	return drawn[0]["picture"] if drawn.size() == 1 else ""
+
+## **A head turned aside beside somebody who is after her would say something**, so once one of the two has set off the one
+## who stays at his post looks nowhere but ahead: a head he had turned is brought back in the frame his partner sets off,
+## and stays there for as long as the partner is after her, while he still breathes and shifts his weight.
+func _test_nobody_looks_aside_once_one_of_them_has_set_off(t: TestRunner) -> void:
+	for day in DAYS:
+		await _heads_stay_ahead_on(t, day)
+
+func _heads_stay_ahead_on(t: TestRunner, day: int) -> void:
+	var atlas := _atlas()
+	var where := WhereSheIs.nowhere()
+	var row := Shipped.rows().heated(Shipped.rows().by_id("roadblock"), EventDef.HEAT_HUNTS_LEVEL)
+	var instance := DrawnEvent.build(t, row, false, atlas, null, DrawnEvent.AT, Vector2.RIGHT, where, null, day)
+	await DrawnEvent.frames(t)
+	var her := DrawnEvent.AT + Vector2(0.0, row.notice_within() - 10.0)
+	var side := EventFootprints.guard_side_toward(false, her - instance.body_position())
+	var partner: Node2D = _posted_guards(instance).get(-side)
+	t.check(partner != null, "day %d: a guard is posted at the far side of her" % day)
+	if partner == null:
+		instance.free()
+		_let_go_of(atlas)
+		return
+	# Watched until the one who is going to stay is seen with his head turned.
+	var turned := false
+	for frame in 600:
+		turned = _man_drawn_on(instance, partner).contains("_looks_")
+		if turned:
+			break
+		for tick in 6:
+			instance.step(STEP)
+		await t.get_tree().process_frame
+	t.check(turned, "day %d: with nobody set off, the man at the far post looks aside now and then" % day)
+	where.tell(her)
+	instance.step(STEP)
+	await t.get_tree().process_frame
+	var after := _man_drawn_on(instance, partner)
+	t.check(instance.is_telegraphing() and after != "" and not after.contains("_looks_"),
+			"day %d: and looks ahead in the frame his partner sets off (%s)" % [day, after])
+	# Where she is through his warning, and then led round ahead of him, so that he stays after her for twenty seconds.
+	for tick in int((row.pursuit().warns_for() + 0.1) / STEP):
+		instance.step(STEP)
+	var seen := {}
+	for frame in 200:
+		for tick in 6:
+			where.tell(instance.global_position + Vector2.from_angle((frame * 6 + tick) * STEP) * 150.0)
+			instance.step(STEP)
+		await t.get_tree().process_frame
+		seen[_man_drawn_on(instance, partner)] = true
+	var aside := seen.keys().filter(func(picture: String) -> bool: return picture.contains("_looks_"))
+	t.check(not instance.is_waiting() and not instance.is_on_its_way_out() and seen.size() > 1 and not seen.has(""),
+			"day %d: while his partner is after her the one who stays stands, and moves (%s)" % [day, seen.keys()])
+	t.check(aside.is_empty(), "day %d: and never looks aside (%s)" % [day, aside])
+	instance.free()
+	_let_go_of(atlas)

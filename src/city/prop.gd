@@ -7,7 +7,9 @@ enum Kind { TREE, BOLLARD, STREET_TREE, SACK, SACK_PILE, STATUE, FOUNTAIN }
 
 ## Region names in the "decoration" atlas group (`CityDecals.DECORATION_ATLAS`), whose lifetime
 ## is the city's: `City.build()` acquires the group on its library before any prop is spawned and
-## `City._exit_tree()` releases it, so every region asked for below is always available. A tree's
+## `City._exit_tree()` releases it, so every region asked for below is always available. **A bollard is on the
+## street's kit instead** (`FixtureSprite.GROUP`, held the same way): a row of them stands down the screen beside the
+## lamps, the lights and the fence round street works, and what is sorted between them is one draw call from one page. A tree's
 ## pictures and its ground shape are `TreePictures`', which the street trees' planner reads too.
 const BOLLARD := &"props/bollard"
 const STATUE := &"props/statue"

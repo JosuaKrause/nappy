@@ -22,9 +22,13 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 				EventDef.Look.CYCLIST, \
 				EventDef.Look.CHATTING_MOTHER, EventDef.Look.POSTER_CREW, \
 				EventDef.Look.POSTER_CREW_SQUARE, EventDef.Look.IMPACT_CRATER, \
-				EventDef.Look.LANE_CRATER, EventDef.Look.STEAM, EventDef.Look.LOUDSPEAKER_MAST, \
+				EventDef.Look.LANE_CRATER, EventDef.Look.LOUDSPEAKER_MAST, \
 				EventDef.Look.SCHOOLCHILDREN, EventDef.Look.STREET_CHASE, EventDef.Look.FOOD_CART:
 			return FigureLook.new(event, look, body, drawer, skip_draw, drawn_view, trail)
+		EventDef.Look.RAT:
+			return RatLook.new(event, look, body, drawer, skip_draw, drawn_view)
+		EventDef.Look.STEAM:
+			return SteamLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.DOG_WALKER:
 			return DogWalkerLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.LOOSE_DOG:
@@ -46,14 +50,14 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 			return FlockLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.BARRICADE, \
 				EventDef.Look.COLLAPSED_FRONTAGE, \
-				EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+				EventDef.Look.FALLEN_TREE:
 			return SpreadLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.CAR_ACCIDENT:
 			return CrashLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.CAFE, EventDef.Look.SKIP, EventDef.Look.SCAFFOLDING, EventDef.Look.ROADWORKS, \
 				EventDef.Look.STALL:
 			return SidewalkFillingLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.BURST_MAIN:
+		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
 			return StreetLoopLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT:
 			return RankLook.new(event, look, body, drawer, skip_draw, drawn_view)

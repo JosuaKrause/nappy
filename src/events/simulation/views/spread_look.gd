@@ -1,7 +1,7 @@
 class_name SpreadLook
 extends EventLook
 ## A row drawn as a run across its street — a barricade, a collapsed
-## frontage, and two whole-street scenes (a fallen tree, a works fence) —
+## frontage, and the one whole-street scene (a fallen tree) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`), the roadblock (`RoadblockLook`) and the car crash (`CrashLook`) are drawn in slices too.
 
@@ -10,7 +10,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
 		EventDef.Look.BARRICADE:
 			_draw_the_spread(canvas)
-		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas)
 		EventDef.Look.COLLAPSED_FRONTAGE:
@@ -194,7 +194,7 @@ func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
 ## a look drawn on the event's node alone.
 func _slice_plan() -> PackedVector2Array:
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
 	var picture := _spread_picture()
@@ -293,7 +293,7 @@ func _move_the_slices(redraw := false) -> void:
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var origin := -_slice_feet[index]
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas, index,
 					origin)
@@ -318,7 +318,7 @@ func _release_the_slices() -> void:
 ## A whole-scene picture is one body, including on an east-west street. Its vertical asset is
 ## fitted to the obstruction's diameter, so its standing point moves to the far end of the
 ## obstruction: `Sprites.draw_standing` anchors the bottom edge, while this scene must span both
-## sides of the ground point. Only the two wide scenes use this path; segmented looks keep the
+## sides of the ground point. Only the wide scene uses this path; segmented looks keep the
 ## repeated standing anchors above unchanged.
 ##
 ## **On the screen it is cut into slices** along its run (`_wide_scene_band()`): slice `only` draws
@@ -365,6 +365,7 @@ func move_nodes(redraw := false) -> void:
 
 ## Overrides EventLook.release_nodes.
 func release_nodes() -> void:
+	super()
 	_release_the_slices()
 
 ## The first slice, which every other part of a long picture is drawn after, so a rim behind it

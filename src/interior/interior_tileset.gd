@@ -7,12 +7,8 @@ extends RefCounted
 ## the smaller artifact for a set this size, and unlike a `.tres` it can use the enum's own
 ## values as its source ids instead of a second build-order numbering — see `source_id_for()`.
 
-## **Only the parts that are drawn in tiles have a source here**: a stairwell is one picture (`BuildingRooms`).
-##
-## A door threshold's own tread sits on a mechanical floor beneath it, and the
-## basement's exit sits on the same edge tile as the wall around it — the door itself is drawn as
-## a standing sprite over this ground. See
-## `InteriorScene._rebuild_overlays()`.
+## **Only the lobby is drawn in tiles**: every other part is one picture (`BuildingRooms`). A door threshold's own tread
+## sits on a mechanical floor beneath it (`InteriorScene._rebuild_overlays()`).
 ##
 ## Every value here is a region name on the `interior` atlas group's page rather than a source
 ## path. **Every source shares the one page texture** — `build()` never loads or composes a
@@ -38,12 +34,7 @@ extends RefCounted
 const _SOURCES := {
 	InteriorTile.Kind.HALLWAY_FLOOR_EDGE_N: &"interior/hallway_floor_edge_n",
 	InteriorTile.Kind.HALLWAY_FLOOR_EDGE_S: &"interior/hallway_floor_edge_s",
-	InteriorTile.Kind.STAIR_DOWN: &"interior/stair_down",
-	InteriorTile.Kind.BASEMENT_FLOOR: &"interior/basement_floor",
-	InteriorTile.Kind.BASEMENT_FLOOR_EDGE_N: &"interior/basement_floor_edge_n",
-	InteriorTile.Kind.BASEMENT_FLOOR_EDGE_S: &"interior/basement_floor_edge_s",
 	InteriorTile.Kind.DOOR: &"interior/stairwell_floor",
-	InteriorTile.Kind.EMERGENCY_EXIT: &"interior/basement_floor_edge_n",
 }
 
 ## The atlas source id a ground cell of `kind` uses, or `-1` for a kind this TileSet does not

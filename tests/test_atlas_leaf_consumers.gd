@@ -296,10 +296,7 @@ func _test_every_interior_region_is_baked_on_its_group(t: TestRunner) -> void:
 		InteriorScene.HALLWAY_WINDOW_FLASH, InteriorScene.WALL_LAMP_TEXTURE,
 		InteriorScene.LIFT_DOOR_TEXTURE, InteriorScene.ENTRANCE_DOOR_TEXTURE,
 		InteriorScene.ENTRANCE_BARRICADE_TEXTURE,
-		InteriorScene.BRICK_WALL,
 		InteriorScene.OPEN_THRESHOLD_TEXTURE,
-		InteriorScene.EMERGENCY_EXIT_TEXTURE, InteriorScene.PUDDLE_TEXTURE,
-		InteriorScene.DEBRIS_TEXTURE, InteriorScene.RAT_TEXTURE,
 	]
 	_check_regions(t, names, &"interior", "InteriorScene")
 
@@ -314,7 +311,7 @@ func _test_interior_tileset_regions_are_baked_on_the_interior_group(t: TestRunne
 	var rects: Dictionary = {}
 	for name in BakedRegions.on(&"interior"):
 		rects[AtlasTable.baked().region_rect(name)] = name
-	var page: Texture2D = atlas.region(InteriorScene.BRICK_WALL).atlas
+	var page: Texture2D = atlas.region(InteriorScene.HALLWAY_WALL).atlas
 	var kinds := 0
 	var strays: Array[String] = []
 	for kind: InteriorTile.Kind in InteriorTile.Kind.values():

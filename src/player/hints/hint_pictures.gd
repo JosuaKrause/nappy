@@ -53,9 +53,9 @@ const CROSSWALK_BAND_STACKED := &"ui/hint_crosswalk_band_stacked"
 ## upright band, from the front on the stacked one, as she pushes it across each.
 const PRAM_FOOT_UPRIGHT := 39.0
 const PRAM_FOOT_STACKED := 40.0
-## The ways the pram faces on the two bands, `EightDirection`'s sectors east and south.
+## The ways the pram faces on the two bands, `SixteenDirection`'s sectors east and south.
 const PRAM_FACES_UPRIGHT := 0
-const PRAM_FACES_STACKED := 2
+const PRAM_FACES_STACKED := 4
 ## The symbol for home, a region of the `ui` page drawn at twice the bubble's scale, as the crosswalk glyphs are.
 const HOME := &"ui/hint_home"
 

@@ -188,16 +188,6 @@ const SWELL_STEPS := 128.0
 func _picture_never_settles() -> bool:
 	return not event.birds().is_empty()
 
-## Which of its two idle frames the event's own picture shows right now, for the key: false for a
-## look whose own canvas draws no idle frame. **Only the looks that actually read an idle timer
-## carry one.** `idle_is_stepping()` is a function of the clock alone and knows nothing about the
-## row asking, so handing it to every instance would flip every seal's key twice a second for an
-## animation it does not have — the gate would then be paying its whole cost and buying nothing. And
-## a frame its own moving layers show (`EventScenery`: the busker's strum, a poster crew's brush) is left out too, since swapping
-## it redraws those layers and nothing of the owner's.
-func _idle_frame_in_key() -> bool:
-	return false
-
 ## Whether the stride is in its stepping half, for the key (`gait_is_stepping()`). A look that draws
 ## one picture through the whole stride leaves it out.
 func _stride_in_key() -> bool:
@@ -242,7 +232,6 @@ func _picture_key() -> Vector4i:
 	if caret > 0:
 		swell = _share_of_its_peak_now()
 		flashed_off = _mark_is_flashed_off(event.is_telegraphing())
-	var idle := _idle_frame_in_key()
 	var flags := 0
 	flags = flags * 2 + (1 if event.is_gone() else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
@@ -253,7 +242,6 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_chatting() else 0)
 	flags = flags * 2 + (1 if event.has_stopped_her() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_inside() else 0)
-	flags = flags * 2 + (1 if idle else 0)
 	flags = flags * 2 + (1 if event.is_raised() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
 	flags = flags * 2 + (1 if EventPictures.gate_runs_north_south(event.facing_now()) else 0)
@@ -494,12 +482,20 @@ func _ground_drawn(figure: ModelledFigure, pose: ModelledFigure.Pose) -> float:
 ## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with him at `at`, drawn from there
 ## where his picture belongs (`ModelledFigure.off_his_ground()`). **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
 ## are in his pictures.
+##
+## Where he stands, `stands` says how (`StandingMotion`); his long shadow is the plain stand's, whose feet are his.
 func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
-		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	_drawer.stand(canvas, figure.picture(pose, sector, ground),
+		sector: int, ground: float, at := Vector2.ZERO, stands: StandingMotion = null) -> void:
+	_drawer.stand(canvas, figure.picture(pose, sector, ground, stands),
 			at + figure.off_his_ground(pose, sector, ground) - Vector2(0.0, current_bob()) + figure.foot(),
 			Vector2.ZERO,
 			figure.is_mirrored(pose, sector))
+
+## The motion of one who stands in this event, with waits of his own: `which` tells apart the men of one event.
+func _motion_of(which: int) -> StandingMotion:
+	var motion := StandingMotion.new()
+	motion.take_seed(hash([event.idle_offset(), which]))
+	return motion
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
 ## cast to the event's shadow node from the event's own canvas. Where the event has no node
@@ -945,10 +941,22 @@ func enter_tree() -> void:
 func move_nodes(_redraw := false) -> void:
 	pass
 
-## Lets go of the drawing nodes that stand beside the event in the world, for an event leaving the tree. A child of the
-## event goes out and comes back with it, the caret's node (`MarkNode`) among them.
+## Lets go of the drawing nodes that stand beside the event in the world, for an event leaving the tree, and of a page it
+## holds. A child of the event goes out and comes back with it, the caret's node (`MarkNode`) among them.
 func release_nodes() -> void:
-	pass
+	if _page != &"":
+		_drawer.let_go(_page)
+	_page = &""
+
+## The page this look holds for itself, none for one whose pictures are on what the events' manager holds.
+var _page := &""
+
+## Holds `group`'s page from its first drawing until `release_nodes()`: what a look draws from a page the events' manager
+## does not hold.
+func _hold_the_page(group: StringName) -> void:
+	if _page == &"":
+		_page = group
+		_drawer.hold(group)
 
 ## The band a roadblock's barrier stands as, or null.
 func band_node() -> Node2D:
