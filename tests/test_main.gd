@@ -32,6 +32,7 @@ const Seat := preload("res://tests/seat.gd")
 ## Her street door, read off the city's nodes.
 const HomeDoorReads := preload("res://tests/home_door_reads.gd")
 const RecordingLog := preload("res://tests/recording_log.gd")
+const StartTimesFake := preload("res://tests/start_times_page_fake.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const DAY_SUMMARY_SCENE := preload("res://scenes/ui/day_summary.tscn")
 const PAUSE_SCREEN_SCENE := preload("res://scenes/ui/pause_screen.tscn")
@@ -99,6 +100,34 @@ func _test_an_authored_scenes_map_wins_over_the_map_source(t: TestRunner) -> voi
 			"the city of an authored scene stands on the scene's own map")
 	booted.free_all()
 	seat.end()
+
+## **A boot tells the start's figures their two moments**, under the page's `?starttimes=1`: the city's
+## once it is built and no day is planned yet, and hers at the first picture after the title is up.
+## Without the word the page is asked nothing at all. The page is a fake, since a headless run draws
+## no picture.
+func _test_a_boot_tells_the_start_times_its_two_moments(t: TestRunner) -> void:
+	for query: String in ["", "?starttimes=1"]:
+		var page := StartTimesFake.new()
+		page.step = 1.0
+		var main := _instance([], Calls.new(), query)
+		main.use_start_times_page(page)
+		var days_planned: Array[bool] = []
+		page.on_reading = func() -> void: days_planned.append(main.get_node_or_null("Day") != null)
+		await _enter(t, main)
+		page.draw()
+		if query == "":
+			t.check(page.asked.is_empty(),
+					"a boot without the word asks the page nothing (asked: %s)" % [page.asked])
+		else:
+			var title := _one(main, "TitleScreen") as TitleScreen
+			t.check(title != null and title.is_open(), "the boot stands on its title")
+			t.check(page.asked == ["showing", "clock", "picture", "clock", "facts", "show"],
+					"the city's moment, then hers at the next picture: %s" % [page.asked])
+			t.check(days_planned == [false, true],
+					"the city stands before a day is planned, and she walks after (%s)" % [days_planned])
+			t.check(page.shown.size() == 1, "one line is put up (%d)" % page.shown.size())
+		page.on_reading = Callable()
+		_shut(t, main)
 
 ## `--day-length` reaches the day a boot starts: the real `main` booted with `--day-length 77` walks
 ## a day whose clock is 77 seconds long, read off the day's own spec.
@@ -544,6 +573,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_boot_builds_its_city_on_the_map_it_is_handed(t)
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
+	await _test_a_boot_tells_the_start_times_its_two_moments(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
 	await _test_a_boot_lays_its_city_out_on_the_runs_settings(t)
 	await _test_a_refused_setting_ends_the_game_before_anything_is_built(t)
@@ -869,12 +899,12 @@ class Calls:
 
 ## The real `main.tscn`, configured on a debug build (so the flags in `words` answer), with the
 ## reload and the quit handed to `calls`, the suite's scratch save and the cache's city of `SEED`,
-## not yet in the tree.
-func _instance(words: Array, calls: Calls) -> Boot.MainScript:
+## not yet in the tree. `query` is the page's address, "" for none.
+func _instance(words: Array, calls: Calls, query := "") -> Boot.MainScript:
 	var all := PackedStringArray(["--no-save", "--no-telemetry", "--seed", str(SEED)])
 	all.append_array(PackedStringArray(words))
 	var main := MAIN_SCENE.instantiate() as Boot.MainScript
-	main.configure(RunConfig.parse(all, "", true))
+	main.configure(RunConfig.parse(all, query, true))
 	main.use_save(_save)
 	main.use_reload(calls.reload)
 	main.use_quit(calls.quit)

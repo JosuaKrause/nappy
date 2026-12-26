@@ -1103,6 +1103,33 @@ once.
 
 ---
 
+## The page's start, in seconds
+
+A page opened with `?starttimes=1` shows one line at its top with the seconds its start took, and a
+button that saves them as a file. It is a player's reading of their own phone: nothing is sent or
+counted, and nothing is kept. It needs no `?debug=1`, which would draw the readout and change what
+is measured. Without the word nothing is shown and the page is not asked for any of it (`StartTimes`,
+`src/ui/start_times.gd`; `StartTimesPage` beside it is the browser).
+
+Both figures are seconds of the browser's own clock since it began to open the page
+(`performance.now()`, counted from `performance.timeOrigin`), not from the game's first line, since
+most of the wait comes before it. The new game of the move to Rust shows the same two:
+
+- **The city stands**: the run's city is generated and its scene built, and the day is not yet
+  planned. The city need not be in a picture yet.
+- **She could walk**: the first picture drawn once the start's work is done and what opens play is on
+  the screen (the title; after an escape, its title or brief). The player's time on that screen is not
+  counted, nor day 1's opening shot, which starts at their press.
+
+A start that builds no city (an escape resumed in its building) shows the second figure alone. The
+figures are the first start's of a page: a reload of the game's scene reads no clock.
+
+The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
+the download (the bytes the page, the engine and the game's file came as, the seconds until the last
+of them had arrived, and whether any came from its cache; each null where the browser does not say),
+the screen's and the window's size, and the browser's own name (its user agent). Nothing about the
+player or their run.
+
 ## Three constraints on the implementation
 
 All three are non-negotiable, and the first is an invariant in the **telemetry** skill.

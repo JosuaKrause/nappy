@@ -178,6 +178,11 @@ var _halo: ExcitementHalo
 ## carries its line, the last slow frame's three largest costs, so a stutter caught on a phone shows
 ## as caught.
 var _frame_recorder: FrameRecorder
+## What asks the page for the seconds its start takes (`use_start_times_page()` hands in another).
+var _start_times_page := StartTimesPage.new()
+## This start's seconds, or null where the page's address did not ask. Held for the life of the boot:
+## the picture it waits for is drawn after `_ready()` has returned.
+var _start_times: StartTimes
 ## The pointer controls, on their own layer for the same reason the danger edge is: they have to
 ## sit above the world they are drawn over. Built in `_ready()`, alongside `_touch_layer`.
 var _touch_controls: TouchControls
@@ -378,6 +383,11 @@ func use_run_log(run_log: Telemetry) -> void:
 func use_sitting_home(home: Node) -> void:
 	_sitting_home = home
 
+## Hands this boot the page its start's seconds are read from and shown on (`StartTimes`), in place
+## of the browser. Set before the boot runs.
+func use_start_times_page(page: StartTimesPage) -> void:
+	_start_times_page = page
+
 ## Hands this boot the folder its frame recorder writes a desktop record in, in place of the
 ## player's own (`FRAME_RECORDS_DIR`): a suite's scratch folder, so a boot that records reaches
 ## nothing real. Set before the boot runs.
@@ -400,6 +410,8 @@ func _ready() -> void:
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
 	_take_the_sitting()
+	# Null unless the page's address asked: the two moments below are then read off no clock.
+	_start_times = StartTimes.for_this_start(config, _start_times_page)
 	if config.asks_for_a_frame_record() and not _sitting.kept_frame_timing() is FrameRecord:
 		_sitting.use_frame_timing(FrameRecord.new())
 	# Before anything can end the run, so every boot (the escape's and a recipe's too) deletes the
@@ -520,6 +532,8 @@ func _ready() -> void:
 	if walks_a_day:
 		var elapsed := Time.get_ticks_msec()
 		_build_the_city()
+		if _start_times:
+			_start_times.city_stands()
 		print("[Main] city generated in %d ms (seed %d)" % [
 			Time.get_ticks_msec() - elapsed, _city.map().city_seed()])
 		ground = _city.map().stepping_out_position()
@@ -627,6 +641,10 @@ func _ready() -> void:
 	# standing in for it, so retiring it now hands the viewport's current camera straight to hers —
 	# see `_new_boot_camera()`'s own doc.
 	_retire_the_boot_camera()
+	# No step below waits for a frame, so the next picture drawn is the first with the whole start
+	# done and the title, or the escape's first screen, up.
+	if _start_times:
+		_start_times.she_can_walk_from_the_next_picture()
 
 	if config.asks_for_the_overview() and _city:
 		DevRig.make_overview_camera(self, _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD), get_viewport_rect().size)

@@ -264,6 +264,10 @@ demand when the window cannot be drawn, and says so on the `[AutoScreenshot] wro
 | `--caption text` | Draw one line of on-screen text over the shot, in the title screen's own body font, fading in after a beat and holding |
 | `--title-card text` | Draw the game's name, large and centred over a scrim, the same way the title screen sets its own |
 
+A web page opened with `?starttimes=1` shows the seconds from the page's opening until its city
+stood and until she could walk, with a button that saves them; it needs no `?debug=1` and has no
+command-line form. See `docs/TELEMETRY.md`, "The page's start, in seconds".
+
 ## Run logs
 
 Every run writes a plain-text trace of what happened, in order — what was shut, where the
