@@ -158,3 +158,6 @@ fn side_at(street: &Segment, corner: Cell) -> i64 {
         corner.x
     })
 }
+
+#[cfg(test)]
+mod tests;

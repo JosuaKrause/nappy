@@ -557,3 +557,20 @@ fn the_spur_keeps_off_the_street_of_her_door() {
         }
     }
 }
+
+/// An area with two ways home that share no ground has both, short ones too: the second is what gives her a choice.
+#[test]
+fn a_park_next_to_her_street_has_two_short_routes() {
+    for seed in 0..6 {
+        let mut draft = streets(1, HOME);
+        draft.generated_from(seed);
+        lay_a_park(&mut draft, one(Cell::new(5, 3)));
+        let map = draft.finish();
+        let today = painted(&map, 3, &[]);
+        let tree = routes_for_day(on(&map, &today), 3, None);
+        let [branch] = tree.branches() else {
+            panic!("one park, one branch");
+        };
+        assert_eq!(branch.routes.len(), 2, "seed {seed}");
+    }
+}
