@@ -19,6 +19,7 @@ pub use card::Card;
 use js_sys::Reflect;
 use listen::{Heard, Raw};
 use paint::SheetId;
+use paint::card::CardSetup;
 use ports::{ScreenFit, ScreenInput};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -59,15 +60,60 @@ struct Page {
 }
 
 /// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
-/// from its `main`.
-pub fn run(files: &[&'static str], make: impl FnOnce(&Start) -> Setup + 'static) {
+/// from its `main`. `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
+/// noise's address relative to the page; the browser begins with it before anything is fetched.
+pub fn run(
+    files: &[&'static str],
+    card: impl FnOnce(&str) -> CardSetup,
+    make: impl FnOnce(&Start) -> Setup + 'static,
+) {
     let window = web_sys::window().expect("the game runs in a page");
     say_a_fault_when_one_comes();
+    let mut figures = Figures::default();
+    figures.reach("the_program_runs", clock(&window));
+    let document = window.document().expect("a page has a document");
+    let canvas: HtmlCanvasElement = by_id(&document, "picture");
+    let gl = context(&canvas);
+    let setup = card(&window.location().search().unwrap_or_default());
+    let noise = setup.noise;
+    let card = Card::new(gl.clone(), setup)
+        .unwrap_or_else(|why| panic!("the card could not be made: {why}"));
+    let drawn = Drawn {
+        canvas,
+        gl,
+        card,
+        noise,
+    };
+    figures.reach("the_card_is_asked_for", clock(&window));
     let on = window.clone();
-    promise::fetch_texts(&window, files, move |texts| begin(&on, texts, make));
+    promise::fetch_texts(&window, files, move |texts| {
+        begin(&on, texts, drawn, figures, make)
+    });
 }
 
-fn begin(window: &Window, texts: Vec<String>, make: impl FnOnce(&Start) -> Setup) {
+/// What a picture is drawn on, there before the game is.
+struct Drawn {
+    canvas: HtmlCanvasElement,
+    gl: WebGl2RenderingContext,
+    card: Card,
+    /// The address of the card's noise, empty where it has none.
+    noise: &'static str,
+}
+
+fn begin(
+    window: &Window,
+    texts: Vec<String>,
+    drawn: Drawn,
+    mut figures: Figures,
+    make: impl FnOnce(&Start) -> Setup,
+) {
+    figures.reach("the_files_are_here", clock(window));
+    let Drawn {
+        canvas,
+        gl,
+        card,
+        noise,
+    } = drawn;
     let document = window.document().expect("a page has a document");
     let start = Start {
         query: window.location().search().unwrap_or_default(),
@@ -76,7 +122,6 @@ fn begin(window: &Window, texts: Vec<String>, make: impl FnOnce(&Start) -> Setup
     };
     let setup = make(&start);
     BUILD.with(|name| name.replace(setup.build.clone()));
-    let canvas: HtmlCanvasElement = by_id(&document, "picture");
     let heard = listen::listen(window, &document, &canvas);
     let mut storage = Storage::new(window);
     let fault = storage.get(FAULT_NAME).ok().flatten();
@@ -85,16 +130,13 @@ fn begin(window: &Window, texts: Vec<String>, make: impl FnOnce(&Start) -> Setup
         let _ = storage.remove(FAULT_NAME);
     }
     let mut files = setup.files.clone();
-    let noise = (!setup.card.noise.is_empty()).then(|| {
+    let noise = (!noise.is_empty()).then(|| {
         let number = SheetId(u16::try_from(files.len()).expect("a table has few sheets"));
-        let address = setup.card.noise.to_owned();
+        let address = noise.to_owned();
         files.push(SheetFile { address });
         number
     });
     let sheets = Sheets::new(files).holding(noise);
-    let gl = context(&canvas);
-    let card = Card::new(gl.clone(), setup.card.clone())
-        .unwrap_or_else(|why| panic!("the card could not be made: {why}"));
     if setup.shows_figures {
         show_the_links(&document, &heard);
     }
@@ -116,7 +158,7 @@ fn begin(window: &Window, texts: Vec<String>, make: impl FnOnce(&Start) -> Setup
         old_files: OldFiles::default(),
         sent_home: SentHome::default(),
         loading: Loading::default(),
-        figures: Figures::default(),
+        figures,
         input: Vec::new(),
         window: window.clone(),
         canvas,
@@ -216,7 +258,7 @@ impl Page {
 
     /// The clock since the page was opened, in milliseconds.
     fn now(&self) -> f64 {
-        self.window.performance().map_or(0.0, |clock| clock.now())
+        clock(&self.window)
     }
 
     /// Px of the picture for each px of the page.
@@ -376,6 +418,11 @@ fn count(window: &Window, name: &str) {
         Ok(())
     };
     let _ = counted();
+}
+
+/// The clock since the page was opened, in milliseconds.
+fn clock(window: &Window) -> f64 {
+    window.performance().map_or(0.0, |clock| clock.now())
 }
 
 fn by_id<Kind: JsCast>(document: &Document, id: &str) -> Kind {

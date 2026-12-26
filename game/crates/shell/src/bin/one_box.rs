@@ -255,6 +255,9 @@ impl Game for OneBox {
             self.step(breaks_at);
         }
         self.draw(lent, word(query, "sheet").is_some());
+        if !lent.surface.is_ready() {
+            return;
+        }
         lent.surface.carry_out(&self.work);
         lent.figures.reach("she_can_walk", *lent.now);
     }
@@ -263,24 +266,26 @@ impl Game for OneBox {
 }
 
 fn main() {
-    shell::run(&[], |start: &Start| {
+    // Kept for as long as the page lives, as the setup asks.
+    let noise = |query: &str| -> &'static str {
+        word(query, "noise").map_or("", |address| Box::leak(address.to_owned().into_boxed_str()))
+    };
+    let card = move |query: &str| setup(noise(query));
+    shell::run(&[], card, |start: &Start| {
         let middle = Vec2::new(360.0, 360.0);
-        // Kept for as long as the page lives, as the setup asks.
-        let noise: &'static str = word(&start.query, "noise")
-            .map_or("", |address| Box::leak(address.to_owned().into_boxed_str()));
         let game = OneBox {
             at: middle,
             before: middle,
             held: [false; 4],
             finger: None,
             steps: 0,
-            has_noise: !noise.is_empty(),
+            has_noise: word(&start.query, "noise").is_some(),
             work: CardWork::default(),
         };
         let address = word(&start.query, "sheet").unwrap_or("none").to_owned();
         let files = vec![SheetFile { address }];
         let build = "one box".to_owned();
-        let setup = Setup::new(Box::new(game), setup(noise), files, build, start.has_touch);
+        let setup = Setup::new(Box::new(game), files, build, start.has_touch);
         setup.with_figures(true)
     });
 }

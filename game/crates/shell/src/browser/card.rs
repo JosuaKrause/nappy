@@ -23,6 +23,11 @@ use web_sys::{
     WebGlShader, WebGlTexture, WebGlUniformLocation,
 };
 
+/// The browser's offer to compile beside the page and to say how far it is, and the question it adds to
+/// `getProgramParameter`: the Khronos registry's KHR_parallel_shader_compile.
+const COMPILES_BESIDE: &str = "KHR_parallel_shader_compile";
+const IS_COMPLETE: u32 = 0x91B1;
+
 struct Program {
     program: WebGlProgram,
     surface: Option<WebGlUniformLocation>,
@@ -36,9 +41,16 @@ struct Kept {
     height: i32,
 }
 
+/// The programs of a surface. A browser compiles and links them beside the page's own work, which on a Windows card takes
+/// about a second, so they are asked for first and asked about last.
+enum Programs {
+    Coming(Vec<(WebGlProgram, [WebGlShader; 2])>),
+    Here(Vec<Program>),
+}
+
 /// What is made once for a surface.
 struct Made {
-    programs: Vec<Program>,
+    programs: Programs,
     kept: Vec<Kept>,
     /// Read where a call reads nothing, or a picture that is not there: clear.
     clear: WebGlTexture,
@@ -69,7 +81,8 @@ pub struct Card {
 }
 
 impl Card {
-    /// Makes what `setup` names on `gl`. An error says what the browser would not make.
+    /// Has the browser begin with what `setup` names on `gl`: [`Card::is_ready`] says when all of it is there. An error says
+    /// what the browser would not make.
     pub fn new(gl: Gl, setup: CardSetup) -> Result<Self, String> {
         let mut card = Self {
             gl,
@@ -77,8 +90,54 @@ impl Card {
             made: None,
             loaded: Loaded::default(),
         };
-        card.make_again()?;
+        card.begin()?;
         Ok(card)
+    }
+
+    fn begin(&mut self) -> Result<(), String> {
+        self.lose();
+        // Asking for it is what switches it on; a browser without it has none to give.
+        let _ = self.gl.get_extension(COMPILES_BESIDE);
+        self.made = Some(make(&self.gl, &self.setup)?);
+        Ok(())
+    }
+
+    /// Whether the programs are there. Asked once a picture it waits for nothing where the browser can say how far it is, and
+    /// else the first question waits for them. An error is what a program was refused for.
+    pub fn is_ready(&mut self) -> Result<bool, String> {
+        let gl = &self.gl;
+        let Some(Made {
+            programs: Programs::Coming(coming),
+            ..
+        }) = &self.made
+        else {
+            return Ok(self.made.is_some());
+        };
+        let says_how_far = gl.get_extension(COMPILES_BESIDE);
+        if says_how_far.is_ok_and(|found| found.is_some()) {
+            let is_done = |program| gl.get_program_parameter(program, IS_COMPLETE).as_bool();
+            // Only a plain no is one: whatever else it answers, asking for the program itself settles it.
+            if coming
+                .iter()
+                .any(|(program, _)| is_done(program) == Some(false))
+            {
+                return Ok(false);
+            }
+        }
+        self.wait_for_the_programs()?;
+        Ok(true)
+    }
+
+    /// Stands still until the programs are there.
+    pub fn wait_for_the_programs(&mut self) -> Result<(), String> {
+        let Some(made) = &mut self.made else {
+            return Ok(());
+        };
+        if let Programs::Coming(coming) = &mut made.programs {
+            let coming = std::mem::take(coming);
+            made.programs = Programs::Here(programs(&self.gl, coming, &self.setup.programs)?);
+        }
+        Ok(())
     }
 
     pub fn is_lost(&self) -> bool {
@@ -92,11 +151,13 @@ impl Card {
     }
 
     /// Makes what the setup names, at the start and when the browser gave the surface back. The kept pictures come clear.
-    /// Where it fails the card stays without a surface.
+    /// The programs are waited for: whoever drew before goes on drawing. Where it fails the card stays without a surface.
     pub fn make_again(&mut self) -> Result<(), String> {
-        self.lose();
-        self.made = Some(make(&self.gl, &self.setup)?);
-        Ok(())
+        let again = self.begin().and_then(|()| self.wait_for_the_programs());
+        if again.is_err() {
+            self.lose();
+        }
+        again
     }
 
     /// Puts a sheet on the card, answers with its size and closes the decoded picture, which would be a second one of
@@ -161,22 +222,41 @@ impl Surface for Card {
         };
         // Asked each time, so that a window that changed its size is followed with nothing to tell.
         let canvas = (gl.drawing_buffer_width(), gl.drawing_buffer_height());
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
-        gl.clear_color(0.0, 0.0, 0.0, 1.0);
-        gl.clear(Gl::COLOR_BUFFER_BIT);
         gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&made.quads));
         gl.buffer_data_with_u8_array(Gl::ARRAY_BUFFER, &work.quads, Gl::STREAM_DRAW);
         // Sheets came and went since the last picture, so what a unit holds is not known.
         let mut held: Held = [None; READS];
+        // The kept pictures come before anything on the canvas, and it is cleared after them: the card of a phone draws a
+        // picture in tiles, and one that is cleared and left for another is written out to the memory and read in again.
+        let mut is_clear = false;
         for call in &work.calls {
-            if call.reads.contains(&Some(CardTexture::Copied)) {
+            let is_copied = call.reads.contains(&Some(CardTexture::Copied));
+            if !is_clear && (is_copied || call.on == CardTarget::Glass) {
+                clear_the_canvas(gl);
+                is_clear = true;
+            }
+            if is_copied {
                 copy_the_canvas(gl, &mut loaded.copied, canvas);
                 // Both ways of the copy leave the copied picture on the first unit.
                 held[0] = Some(Some(CardTexture::Copied));
             }
             draw(gl, made, loaded, call, work, canvas, &mut held);
         }
+        if !is_clear {
+            clear_the_canvas(gl);
+        }
     }
+
+    fn is_ready(&mut self) -> bool {
+        // A program that was refused is no surface to come: the page says that the game did not load.
+        Card::is_ready(self).unwrap_or_else(|why| panic!("the card could not be made: {why}"))
+    }
+}
+
+fn clear_the_canvas(gl: &Gl) {
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+    gl.clear_color(0.0, 0.0, 0.0, 1.0);
+    gl.clear(Gl::COLOR_BUFFER_BIT);
 }
 
 fn copy_the_canvas(gl: &Gl, copied: &mut Option<(WebGlTexture, (i32, i32))>, canvas: (i32, i32)) {
@@ -207,6 +287,9 @@ fn draw(
     canvas: (i32, i32),
     held: &mut Held,
 ) {
+    let Programs::Here(programs) = &made.programs else {
+        return;
+    };
     // The canvas counts its rows from the foot, a kept picture from its head.
     let (frame, (width, height), foot) = match call.on {
         CardTarget::Glass => (None, canvas, -1.0),
@@ -222,7 +305,7 @@ fn draw(
     } else {
         gl.disable(Gl::BLEND);
     }
-    let program = &made.programs[call.program];
+    let program = &programs[call.program];
     gl.use_program(Some(&program.program));
     gl.uniform2f(program.surface.as_ref(), width as f32, height as f32 * foot);
     let numbers = work.numbers[call.numbers.clone()].as_flattened();
@@ -264,7 +347,10 @@ fn draw(
 }
 
 fn make(gl: &Gl, setup: &CardSetup) -> Result<Made, String> {
-    let programs = programs(gl, &setup.programs)?;
+    // Asked before the programs are begun: an answer waits for all that was asked for before it.
+    let most_side = gl.get_parameter(Gl::MAX_TEXTURE_SIZE);
+    let most_side = most_side.ok().and_then(|side| side.as_f64());
+    let programs = Programs::Coming(ask_for_programs(gl, &setup.programs)?);
     let mut kept = Vec::with_capacity(setup.kept.len());
     for picture in &setup.kept {
         let texture = texture(gl, true)?;
@@ -294,8 +380,6 @@ fn make(gl: &Gl, setup: &CardSetup) -> Result<Made, String> {
         gl.vertex_attrib_divisor(line, 1);
     }
     gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
-    let most_side = gl.get_parameter(Gl::MAX_TEXTURE_SIZE);
-    let most_side = most_side.ok().and_then(|side| side.as_f64());
     Ok(Made {
         programs,
         kept,
@@ -305,9 +389,11 @@ fn make(gl: &Gl, setup: &CardSetup) -> Result<Made, String> {
     })
 }
 
-/// Has every program compiled and linked before the first is asked how it went: a browser does that beside itself, and a
-/// question waits for the one it is about.
-fn programs(gl: &Gl, told: &[CardProgram]) -> Result<Vec<Program>, String> {
+/// Has every program compiled and linked, and asks about none: a question waits for the one it is about.
+fn ask_for_programs(
+    gl: &Gl,
+    told: &[CardProgram],
+) -> Result<Vec<(WebGlProgram, [WebGlShader; 2])>, String> {
     let mut begun = Vec::with_capacity(told.len());
     for told in told {
         let program = gl.create_program().ok_or_else(|| none("program"))?;
@@ -325,6 +411,15 @@ fn programs(gl: &Gl, told: &[CardProgram]) -> Result<Vec<Program>, String> {
         gl.link_program(&program);
         begun.push((program, shaders));
     }
+    Ok(begun)
+}
+
+/// The programs that were asked for, each with where its numbers go.
+fn programs(
+    gl: &Gl,
+    begun: Vec<(WebGlProgram, [WebGlShader; 2])>,
+    told: &[CardProgram],
+) -> Result<Vec<Program>, String> {
     let mut programs = Vec::with_capacity(told.len());
     for ((program, shaders), told) in begun.into_iter().zip(told) {
         let linked = gl.get_program_parameter(&program, Gl::LINK_STATUS);

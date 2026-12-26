@@ -18,7 +18,8 @@ pub const FILES: [&str; 1] = ["pictures.txt"];
 /// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it.
 const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
-/// come while it is made. The parent's own is asked for with them.
+/// come while it is made. The parent's own is asked for with them. `tools/page-files.py` reads the names here and has
+/// `index.html` ask for these before the program runs.
 const FIRST_SHEETS: [&str; 7] = [
     "ground",
     "house_fronts",
@@ -117,15 +118,9 @@ impl Page {
             work: CardWork::default(),
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
-        Setup::new(
-            Box::new(page),
-            painter::setup(),
-            files,
-            build.to_owned(),
-            has_touch,
-        )
-        .with_at_most_px(most_px)
-        .with_figures(true)
+        Setup::new(Box::new(page), files, build.to_owned(), has_touch)
+            .with_at_most_px(most_px)
+            .with_figures(true)
     }
 
     /// Whether a street needs this sheet, whoever walks it.
@@ -186,7 +181,7 @@ impl Page {
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
                 self.play_on(&mut play, false, lent);
-                if here < of {
+                if here < of || !lent.surface.is_ready() {
                     return Stage::Waiting(play);
                 }
                 lent.figures.reach("she_can_walk", *lent.now);
@@ -221,6 +216,11 @@ impl Page {
         list.sort();
         let sheets = list.sheets(self.made.pictures());
         lent.sheets.name(&sheets, *lent.now);
+        // What is painted while nothing can be drawn is lost, the water's kept picture with it.
+        if !lent.surface.is_ready() {
+            return;
+        }
+        lent.figures.reach("the_card_is_ready", *lent.now);
         let glass = glass_of(lent.fit);
         self.painter.paint(
             list,

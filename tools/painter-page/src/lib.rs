@@ -87,9 +87,11 @@ impl Page {
             .ok_or_else(|| fault("no WebGL 2"))?
             .dyn_into::<WebGl2RenderingContext>()?;
         let (width, height) = (canvas.width() as i32, canvas.height() as i32);
+        let mut card = Card::new(gl, setup()).map_err(|told| fault(&told))?;
+        card.wait_for_the_programs().map_err(|told| fault(&told))?;
         Ok(Self {
             table: Table::read(table).map_err(|told| fault(&told.0))?,
-            card: Card::new(gl, setup()).map_err(|told| fault(&told))?,
+            card,
             painter: Painter::default(),
             work: CardWork::default(),
             list: DrawList::default(),

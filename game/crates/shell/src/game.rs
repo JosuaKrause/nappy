@@ -1,7 +1,7 @@
 //! What the page and the game say to each other.
 
 use crate::{Fault, Figures, Loading, OldFiles, Settled, SheetFile, Sheets, Turn};
-use paint::card::{CardSetup, CardWork};
+use paint::card::CardWork;
 use ports::{Page, ScreenFit, ScreenInput, Store};
 
 /// What the page knows before there is a game.
@@ -18,7 +18,6 @@ pub struct Start {
 /// What the root makes of it.
 pub struct Setup {
     pub(crate) game: Box<dyn Game>,
-    pub(crate) card: CardSetup,
     pub(crate) files: Vec<SheetFile>,
     pub(crate) build: String,
     pub(crate) has_touch: bool,
@@ -27,18 +26,10 @@ pub struct Setup {
 }
 
 impl Setup {
-    /// `card` is what the card is made with ([`paint::card`]), its noise's address relative to the page; `files` in the
-    /// order of [`paint::SheetId`]; `build` as a fault and the figures name it.
-    pub fn new(
-        game: Box<dyn Game>,
-        card: CardSetup,
-        files: Vec<SheetFile>,
-        build: String,
-        has_touch: bool,
-    ) -> Self {
+    /// `files` in the order of [`paint::SheetId`]; `build` as a fault and the figures name it.
+    pub fn new(game: Box<dyn Game>, files: Vec<SheetFile>, build: String, has_touch: bool) -> Self {
         Self {
             game,
-            card,
             files,
             build,
             has_touch,
@@ -100,6 +91,9 @@ pub struct Lent<'a> {
 
 /// The canvas, as far as what the painter wrote says what stands on it.
 pub trait Surface {
+    /// Whether anything can be drawn: the card's programs are made beside the start, and until they are there what is carried
+    /// out is lost. The game waits for it as it waits for its sheets.
+    fn is_ready(&mut self) -> bool;
     /// One picture: the canvas is cleared to black and the calls are carried out in their order ([`paint::card`]).
     fn carry_out(&mut self, work: &CardWork);
 }

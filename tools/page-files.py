@@ -15,7 +15,8 @@ what is on them.
   since the table has them.
 
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only
-when it runs.
+when it runs; and for the sheets every street needs (`FIRST_SHEETS` of the root's `page.rs`) and the
+noise beside them, so that they come while the program starts and the graphics card is made ready.
 
 A sheet that was packed once is taken from `build/page-sheets/` the next time, by its own checksum.
 """
@@ -26,6 +27,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -44,6 +46,9 @@ WAY = "lossless-exact-q100-m6"
 # Where index.html (game/crates/shell/page/) has the files that are asked for ahead, and what the root's `FILES` are.
 MARK = "<!-- the game's own files -->"
 ASKED_AHEAD = ("pictures.txt",)
+# Asked for ahead too, but the program and its table go first.
+NOISE = "assets/shaders/harbor_noise.png"
+ROOT_PAGE = ROOT / "game" / "crates" / "the-game" / "src" / "page.rs"
 
 
 def pack(sheet: Path) -> tuple[str, Path]:
@@ -63,13 +68,25 @@ def with_the_rest(table: str, sizes: dict[str, Any]) -> str:
     return f"{table}rest\n{json.dumps(rest, separators=(',', ':'))}\n"
 
 
+def first_sheets() -> list[str]:
+    """The names in the root's `FIRST_SHEETS`, the one place that says which they are."""
+    found = re.search(r"const FIRST_SHEETS: [^=]*= \[([^\]]*)\];", ROOT_PAGE.read_text())
+    names = re.findall(r'"(\w+)"', found.group(1)) if found else []
+    if not names:
+        raise ValueError(f"{ROOT_PAGE} has no FIRST_SHEETS")
+    return names
+
+
 def ask_ahead(index: Path) -> None:
     """Puts a line for each of the game's own files where `index.html` has its mark for them."""
     line = '<link rel="preload" href="{}" as="fetch" crossorigin>'
+    later = line.replace(" crossorigin", ' crossorigin fetchpriority="low"')
+    lines = [line.format(name) for name in ASKED_AHEAD]
+    lines += [later.format(name) for name in (*(f"sheets/{name}.webp" for name in first_sheets()), NOISE)]
     text = index.read_text()
     if text.count(MARK) != 1:
         raise ValueError(f"{index} has no place for the files that are asked for ahead")
-    index.write_text(text.replace(MARK, "\n".join(line.format(name) for name in ASKED_AHEAD)))
+    index.write_text(text.replace(MARK, "\n".join(lines)))
 
 
 def main() -> int:
