@@ -174,6 +174,7 @@ class PreflightTests(HeadroomFixture):
             "worktree-sparse",
             "import",
             "atlas-bake",
+            "bake-without-godot",
             "web-export",
             "web-template-build",
             "scene-recipe",

@@ -332,6 +332,8 @@ assert_exit "request-ci.sh --help" zero ./tools/request-ci.sh --help
 assert_exit "request-ci.sh -h"     zero ./tools/request-ci.sh -h
 assert_exit "ci-local.sh --help" zero ./tools/ci-local.sh --help
 assert_exit "ci-local.sh -h"     zero ./tools/ci-local.sh -h
+assert_exit "game.sh --help" zero ./tools/game.sh --help
+assert_exit "game.sh -h"     zero ./tools/game.sh -h
 assert_exit "test_runner_fixtures.sh --help" zero ./tools/test_runner_fixtures.sh --help
 assert_exit "land-prs.sh --help" zero ./tools/land-prs.sh --help
 assert_exit "land-prs.sh -h"     zero ./tools/land-prs.sh -h
@@ -476,6 +478,11 @@ assert_exit "bake-atlases.sh --bogus" nonzero ./tools/bake-atlases.sh --bogus
 # --check and --force mean opposite things about whether anything may be written, so asking for
 # both is a typo rather than a preference, and it is rejected before either happens.
 assert_exit "bake-atlases.sh --check --force" nonzero ./tools/bake-atlases.sh --check --force
+# --without-godot asks cargo and not the engine, and both refusals come before either is started.
+assert_exit "bake-atlases.sh --without-godot --check" nonzero ./tools/bake-atlases.sh --without-godot --check
+assert_exit "bake-atlases.sh --without-godot --bogus" nonzero ./tools/bake-atlases.sh --without-godot --bogus
+assert_exit "bake-atlases.sh --without-godot --help" zero ./tools/bake-atlases.sh --without-godot --help
+assert_exit "bake-atlases.sh --test-without-godot --svg" nonzero ./tools/bake-atlases.sh --test-without-godot --svg
 assert_exit "audit-pck.sh --bogus"    nonzero ./tools/audit-pck.sh --bogus
 assert_exit "svg-preview.sh --bogus"  nonzero ./tools/svg-preview.sh --bogus
 assert_exit "svg-preview.sh (no files)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev"
@@ -514,6 +521,13 @@ assert_exit "await-merge.sh --max-poll (not a number)" nonzero ./tools/await-mer
 assert_exit "request-ci.sh --bogus"  nonzero ./tools/request-ci.sh --bogus 1
 assert_exit "request-ci.sh (no PR)"  nonzero ./tools/request-ci.sh
 assert_exit "request-ci.sh (bad PR)" nonzero ./tools/request-ci.sh abc
+assert_exit "game.sh (no command)"      nonzero ./tools/game.sh
+assert_exit "game.sh --bogus"            nonzero ./tools/game.sh --bogus
+assert_exit "game.sh check --bogus"      nonzero ./tools/game.sh check --bogus
+assert_exit "game.sh check (no such crate)" nonzero ./tools/game.sh check nobody
+assert_exit "game.sh check (stray word)" nonzero ./tools/game.sh check her cars
+assert_exit "game.sh test (no crate)"    nonzero ./tools/game.sh test
+assert_exit "game.sh page (stray word)"  nonzero ./tools/game.sh page her
 assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
 assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
 assert_exit "ci-local.sh --jobs (no value)" nonzero ./tools/ci-local.sh --jobs
