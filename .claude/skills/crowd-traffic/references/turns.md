@@ -57,7 +57,7 @@ The shape of it is easy to get wrong:
   for good, wherever in the block the road is shut.
 - **A half turn in the street asks where she stands before it begins** (`CarStrategy._would_turn_into_her()`), and on every
   tick of its arc: no crosswalk is near, so `WayPastHer` has no ground of hers to ask about there. A body between two
-  straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `gap()` takes
+  straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `VehicleThere.gap()` takes
   misses its corners by up to 7px. `tests/test_car_turns_round_beside_her.gd` holds it.
 - **Refusing outright is not available.** Cars that cannot turn round stop, one nose-to-wall car
   holds the junction it is standing in, and the street behind it queues. Whatever replaces a
