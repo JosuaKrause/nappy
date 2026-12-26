@@ -23,7 +23,8 @@ tests, and in that time a part can be closed, made a draft, pointed at another b
 turned down. So a rollup never has auto-merge. `land` looks at it and every part each 20 seconds while
 the tests run, once more when `test` is green, and merges at once, squashed and tied to the approved head;
 else it stops and says which part and why. It leaves nothing on at GitHub, so it can be ended and run
-again. A rollup that has auto-merge on is refused.
+again. A rollup that has auto-merge on is refused. One gap is left, the second or so between that look and
+the merge: a part taken back in it still goes in, and `finish` names one that was closed then.
 
 **Nothing is checked out.** The merges are made as objects (`git merge-tree`) and pushed by their hash,
 so no worktree and no local branch is touched or made.
@@ -772,6 +773,8 @@ def cmd_land(shell: Shell, github: GitHub, number: int, *, role: str | None) -> 
     # Before anything else: any other number is left as it is.
     if not heads:
         raise RollupError(f"#{number}'s description has no table of parts, so it is no rollup")
+    if rollup.merged:
+        raise RollupError(f"#{number} has merged: `finish` is next")
     if rollup.state != "open":
         raise RollupError(f"#{number} is not open")
     reason = approval(rollup.head, rollup.author, github.reviews(number))[1]

@@ -529,6 +529,18 @@ class RollupTests(unittest.TestCase):
         self.assertEqual(self.landing()[0], 1)
         self.assertEqual(self.shell.writes, [])
 
+    def test_landing_again_tells_a_merged_rollup_from_a_closed_one(self) -> None:
+        self.approved()
+        self.assertEqual(self.landing()[0], 0)
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("#13 has merged: `finish` is next", said)
+        self.assertEqual(len(self.merges()), 1)
+        self.shell.pulls[13]["merged"] = False
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("#13 is not open", said)
+
     def test_a_pull_request_that_is_no_rollup_is_refused_and_keeps_its_auto_merge(self) -> None:
         self.shell.pulls[12]["auto_merge"] = {"merge_method": "squash"}
         for reviews in (self.shell.reviews[12], []):

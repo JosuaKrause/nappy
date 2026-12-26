@@ -41,8 +41,10 @@ pushes to it. So **a rollup never has auto-merge**, and `tools/land-prs.sh` is n
 merges it itself. It checks the rollup once more, asks for the tests if the head has none, and looks at the
 rollup and its parts every 20 seconds while they run. When `test` is green it looks once more and merges at
 once, squashed and tied to the approved head, which GitHub's own rules still gate. Otherwise it stops and
-says why. It leaves nothing on at GitHub, so after a `land` that was ended it is simply run again. `check`
-and `land` refuse a rollup that has auto-merge on and say how it is turned off.
+says why. It leaves nothing on at GitHub, so after a `land` that was ended it is simply run again, and says
+so when the rollup has merged by then. `check` and `land` refuse a rollup that has auto-merge on and say how
+it is turned off. **One gap is left**, the second or so between that look and the merge: a part taken back in
+it still goes in, and `finish` names one that was closed then.
 
 ## A red run
 
