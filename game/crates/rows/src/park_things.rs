@@ -35,6 +35,12 @@ pub const RIPPLE_FRAMES: i64 = 8;
 
 pub const BREATHS: &[&str] = &["a", "b", "c", "d", "e", "f", "g"];
 
+/// The swings while somebody has the western seat, whose own figure moves it: the frame and the other seat, on the canvas of
+/// the whole, and their shadow. The old `ParkSwing.taken()` and `taken_shadow()`.
+pub const SWINGS_TAKEN: &str = "illustrated/park-swings/swings_taken";
+
+pub const SWINGS_TAKEN_SHADOW: &str = "illustrated/long-shadows/swings_taken";
+
 /// The sides on which a hedge goes on from a tile, added up.
 pub const WEST: i64 = 1;
 
