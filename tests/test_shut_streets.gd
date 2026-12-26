@@ -17,6 +17,8 @@ func run(t: TestRunner) -> void:
 	_test_barriers_shut_a_street_that_an_alley_opens_on(t)
 	_test_a_doors_street_is_open(t)
 	_test_only_a_street_is_shut(t)
+	_test_an_answer_is_the_grounds_as_it_stands_now(t)
+	_test_the_rows_of_the_barriers(t)
 
 func _street(horizontal := true) -> Rect2i:
 	return Lattices.game().street_rect(JUNCTION, horizontal)
@@ -133,3 +135,39 @@ func _test_only_a_street_is_shut(t: TestRunner) -> void:
 	var streets := ShutStreets.new(map)
 	t.check(not streets.is_shut(Lattices.game().box_rect(JUNCTION).position), "a junction box beside a shut street is no shut street")
 	t.check(not streets.is_shut(_street().position - Vector2i(0, 1)), "nor is the block beside it")
+
+## **An answer once given follows what comes to the street and goes from it**: a seal thinned to one body leaves the
+## street open, a body that comes to stand on the other sidewalk shuts it, and it opens when that body goes. A street
+## nothing comes to keeps its answer.
+func _test_an_answer_is_the_grounds_as_it_stands_now(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	_soft_seal(map, _row(_band(0), 3))
+	var streets := ShutStreets.new(map)
+	var at := _street().position
+	t.check(not streets.is_shut(at) and not streets.is_shut(_street(false).position), "both streets are open")
+	map.obstruct_tiles(7, _row(_band(1), 6))
+	t.check(streets.is_shut(at) and streets.shuts_its_street(_row(_band(0), 3)[0]), "a body come to the other sidewalk shuts the one")
+	t.check(not streets.is_shut(_street(false).position), "and not the other")
+	map.release_obstruction(7)
+	t.check(not streets.is_shut(at), "gone, it is open")
+	map.obstruct_tiles(8, _row(_band(1), 2))
+	map.clear_day_obstructions()
+	t.check(not streets.is_shut(at), "and so it is with every body cleared")
+	_soft_seal(map, _row(_band(1), 3))
+	t.check(streets.is_shut(at), "a seal laid later shuts it")
+
+## **The rows where a barrier stands**, the street's whole width: a seal's, and not those of another body that only makes
+## the street shut; every body's on a street held for a wall; none while the street is open.
+func _test_the_rows_of_the_barriers(t: TestRunner) -> void:
+	for horizontal: bool in [true, false]:
+		var map := StreetMap.full()
+		var street := _street(horizontal)
+		_soft_seal(map, _row(_band(0, horizontal), 3, horizontal))
+		var streets := ShutStreets.new(map)
+		t.check(streets.barred_rows(street.position).is_empty(), "an open street has none")
+		map.obstruct_tiles(7, _row(_band(1, horizontal), 6, horizontal))
+		var rows := streets.barred_rows(street.end - Vector2i.ONE)
+		t.check(rows.size() == 1 and map.rect_tiles(rows[0]) == _row(street, 3, horizontal),
+				"a seal's row, right across the street (%s)" % [rows])
+		map.hold_segment(map.street_network().segment_containing(street.position).key(), HeldStreets.Why.WALL)
+		t.check(streets.barred_rows(street.position).size() == 2, "and every body's on a street a wall holds")

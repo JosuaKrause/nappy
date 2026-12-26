@@ -1,8 +1,8 @@
 extends RefCounted
 ## `HintPictures`: which in-game picture each hint shows, over the real region table (the pages the
 ## pictures are regions of are acquired here). A subject wins over a hint's fixed picture, each hint
-## with none answers its fixed picture's layers where the street, or for the crosswalk its own
-## glyph, takes them from, and a hint with neither answers null.
+## with none answers its fixed picture's layers where the street, or for the crosswalk and her home their own
+## glyphs, takes them from, and a hint with neither answers null.
 
 const BakedRegions := preload("res://tests/baked_regions.gd")
 
@@ -18,7 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_subjects_parts_are_laid_where_it_places_them(t, atlas)
 	_test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t, atlas)
 	_test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t, atlas)
-	_test_the_walk_home_is_the_pram_with_its_sleeping_mark(t, atlas)
+	_test_the_walk_home_is_the_symbol_for_home(t, atlas)
 	_test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t, atlas)
 	_test_a_shut_parks_fence_is_the_parks_own(t, atlas)
 	_test_the_chalk_mark_stands_alone_in_the_outlines_ink(t, atlas)
@@ -130,26 +130,20 @@ func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector
 			and Rect2(0.0, -2.0, ground.get_size().x, ground.get_size().y + 2.0).encloses(stands),
 			what + ": centred, its foot on the band's line, inside the picture (%s)" % [stands])
 
-## **The walk home shows what the street shows**: the pram's own region in profile and the mark that floats
-## over it while the baby sleeps, each at its own size, the mark above the pram's front and the picture
-## holding both.
-func _test_the_walk_home_is_the_pram_with_its_sleeping_mark(t: TestRunner, atlas: AtlasLibrary) -> void:
+## **The walk home shows the symbol for home alone**, and it stands at one size whatever sign is beside it, the arrow
+## lying sideways (the widest seat) included: fitted whole into each of the bubble's boxes, no smaller in one.
+func _test_the_walk_home_is_the_symbol_for_home(t: TestRunner, atlas: AtlasLibrary) -> void:
+	var home := atlas.region(HintPictures.HOME)
 	var picture := _pictures(atlas).of(HintKind.Kind.HEAD_HOME, _no_subject)
-	var body := atlas.region(&"illustrated/stroller/east")
-	var mark := atlas.region(StringName(Stroller.BABY_ZZZ))
-	t.check(picture != null and body != null and mark != null and picture.layer_count() == 2,
-			"the pram and the mark")
-	if picture == null or picture.layer_count() != 2:
+	t.check(picture != null and home != null and picture.layer_count() == 1 and picture.texture(0) == home
+			and picture.rect(0) == Rect2(Vector2.ZERO, home.get_size()) and picture.size() == home.get_size(),
+			"the symbol for home, alone and whole")
+	if home == null:
 		return
-	t.check(picture.texture(0) == body and picture.rect(0).size == body.get_size()
-			and picture.texture(1) == mark and picture.rect(1).size == mark.get_size(),
-			"each the game's own region at its own size")
-	var pram := picture.rect(0)
-	var zzz := picture.rect(1)
-	t.check(zzz.position.y < pram.position.y and zzz.end.x > pram.end.x,
-			"the mark stands above the pram and beyond its front (%s over %s)" % [zzz, pram])
-	var whole := Rect2(Vector2.ZERO, picture.size())
-	t.check(whole.encloses(pram) and whole.encloses(zzz), "and the picture holds both")
+	var by_its_height := ThoughtBubble.PAPER.y / home.get_size().y
+	var beside_the_widest := ThoughtBubble.PAPER.x - ThoughtBubble.SIGN_GAP - atlas.region(HintSign.MOVE).get_size().x
+	t.check(home.get_size().x * by_its_height <= beside_the_widest,
+			"as high as the paper it leaves the sideways arrow its seat, so no arrow shrinks it")
 
 ## The part of the closed street's own barriers that stands across the road, sign and all, and nothing beside it.
 func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner, atlas: AtlasLibrary) -> void:

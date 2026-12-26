@@ -307,7 +307,7 @@ The bubble over her (`ThoughtBubble`, the "Thought bubble over the player" row o
 shape and colour, holding the picture of the thing as the street draws it (the crosswalk's
 stripes excepted: they are a glyph of their own, since the street's own tiles did not read at the
 bubble's size, and the pram standing on them is the pram's own picture; inbox #1952 in
-woolly-plover, brisk-squirrel) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
+woolly-plover, brisk-squirrel; and the walk home excepted: its picture is a symbol for home, a small gabled house, azure-owl) and at most one **sign** beside or on it. The picture answers *what*; the sign is the verb and answers *what about it* (inbox
 #1830 in jolly-llama): a question mark in the outline's near-black says *go and look*, three amber
 sound lines beside a thing she has seen that is to be kept away from say *this is noise, keep off* (a thing to cross for carries an arrow in their place, below), a U-turn blue arrow, its head large and its hook small so that the head is what reads, says *go back that way*, beside a
 barrier that shuts the way and beside the park tree when she has gone the wrong way on day 1, the slim blue arrow beside the park tree on day 1 for the way to the park (the route's next step, at both its moments; day 2's tree stands alone, so the player is weaned gradually, inbox #2417 in golden-raven), and a how-to (the crosswalk, the hut) has
@@ -320,12 +320,14 @@ jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in joll
 noise is told by her words, the picture of the thing that makes it and the rim, and the sound lines come back for the
 cloud's last second if its arrow comes off. Two blue arrows, then, each beside a picture or on one: the U-turn for a way back
 and the slim one for a way walked on, which lies on the crosswalk's stripes for crossing the street and beside the picture
-for a thing to cross for and for the turn (beside the barrier ahead of her, pointing down the street the route takes); using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
+for a thing to cross for, for the turn (beside the barrier ahead of her, pointing down the street the route takes) and for the walk home (beside the symbol for home, the U-turn in its place while the step lies behind the way she faces
+and the slim one once she has turned to it, holding the few degrees at the line between them that her own picture's
+turn holds, `ThoughtWay.going()`); using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
 which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, read from the world (the
 street and the side of the barrier she is on, the first step of the shortest walk back to the route,
-`WayToRoute.toward()`, or the route's own way on, `TutorialRoute.way_on()` and `TutorialRoute.Bend.way_on()`) and never from the way she
+`WayToRoute.toward()`, the first step of the shortest walk home by sidewalks and crosswalks that she fits along with the stroller, and none where walking on that way is not right, `WayHome.toward()`, or the route's own way on, `TutorialRoute.way_on()` and `TutorialRoute.Bend.way_on()`) and never from the way she
 faces, bar one tie: of two equally good steps the wrong-way arrow takes the one more against her
 heading (`WayToRoute.toward()`), which happens off a street (a junction box, an alley, open ground), on
 a street where both of its ends lead to the route, and on a tile a seal or a closure holds that she
@@ -333,7 +335,9 @@ stands on. The turn-back arrow is a way she can walk from where she stands; the 
 first step of a walk back that knows the day's closures and soft seals and no other body, so **its first
 step can land on a tile a stall or another body stands on**, a pick open to the player's overturn (the
 alternative is every standing body shut and the field swept again as bodies are drawn). Her heading
-otherwise says only whether the wrong-way bubble speaks: not on a tick she already walks the arrow's way. A bubble whose whole message is its arrow (the wrong way) does not go up
+otherwise says only whether the wrong-way bubble speaks, not on a tick she already walks the arrow's way, and which of
+the two blue arrows a thing to cross for and the walk home draw, never where it points. **A turn-around arrow does not
+stand on once she has turned round**: an arrow that stands says what to do from where she faces now. A bubble whose whole message is its arrow (the wrong way) does not go up
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
@@ -341,7 +345,7 @@ blocked, curly-moose #819). The cross arrow's direction is the street's own fact
 the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the same street abreast of where the thing stands
 now, unless she follows it (crossing that street toward the far sidewalk, or across it). An arrow that stops being true comes
 off the cloud that tick
-(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, and the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns) and the bubble becomes obsolete, an arrow she is following being true
+(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns, and the walk home's, which carries the next step home the same way and stands as the symbol alone wherever walking on that way would be wrong, for a second at the least) and the bubble becomes obsolete, an arrow she is following being true
 and staying to the end; **the turn's arrow** is over once she stands where the way on cannot be walked (`TurnHereWatcher.is_over()`), and the thought belongs to the way out alone, never put up once she has been past the turn or in the park; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
@@ -352,7 +356,7 @@ time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
 dappled-hawk). **The walk home is the one exception to the second**: it says what has just happened, so it comes
-although she may already be walking home, and turning home does not end it (inbox #2853 in spotted-squirrel; the
+although she may already be walking home, its arrow then pointing ahead of her, and turning home does not end it (inbox #2853 in spotted-squirrel; the
 filer's reading, open to the player's overturn, "Proposed, not asked for"). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
 stripes, on the sidewalk beyond them or on the road headed onto them, the turn's heading the way the route takes, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
 sidewalk band (the corner square, a side street's stripes) only headed across (`HerPlace`), or stepping toward the
@@ -450,10 +454,20 @@ picture and layout runs, and the engine's own data before any drawing — is
 - **The walk home comes although she may already be walking home** ("A bubble does not go abruptly"): the
   player asked for the thought the first time the baby falls asleep and set no condition (inbox #2853 in
   spotted-squirrel); that this outweighs their older word against a bubble for a move she is already making
-  (inbox #2043 in dappled-hawk), since it names where she is going and carries no arrow, is the filer's reading,
+  (inbox #2043 in dappled-hawk), since it names where she is going and its arrow is true whichever way she walks, is the filer's reading,
   open to the player's overturn. The alternative is no thought while she heads home, which needs a test of
   walking home, and then the thought comes at her first step away, as the correction that word warns of, or not
   that day.
+
+- **Which way the walk home's arrow points**: the player asked for a symbol for home and an arrow in place of the pram
+  with its sleeping mark (azure-owl) and did not say where the arrow points. That it is the next step of her way home on foot
+  from where she stands, taken anew each tick the cloud stands, the U-turn while that step lies behind the way she faces, the
+  slim one once she has turned to it, is the orchestrating session's reading, open to the player's overturn. **So is it that the arrow
+  is there only where following it is right** (never onto a road away from a crosswalk, into a street the turn-back thought turns her back
+  from or against what stands in her lane) and that the symbol stands alone anywhere else, behind barriers on every side too, though
+  the player asked for a symbol and an arrow. The alternatives are the home arrow's own
+  direction, straight at the door over the roofs, which is no way she can walk, and one fixed arrow that says only *go*, which
+  the rule that an arrow is true rules out.
 
 - **The glow of a light for people on foot** ("A light for people on foot glows"). The player asked for no glow: the
   question whether the lights should get one, so that they can be seen, was put to them with yes as the pick and their

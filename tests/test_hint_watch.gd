@@ -28,6 +28,7 @@ class _Cue extends HintWatcher:
 	var _walks: Array[TutorialRoute] = []
 	var _subject := ThoughtPicture.new()
 	var _direction := Vector2i.ZERO
+	var _walks_on := false
 	var _across := Vector2i.ZERO
 	var _over := false
 	var _obsolete := false
@@ -84,9 +85,13 @@ class _Cue extends HintWatcher:
 	func point(direction: Vector2i) -> void:
 		_direction = direction
 
+	## Makes the hint's way one she walks on, where it is a way back, or a way back again.
+	func walk_on(walks := true) -> void:
+		_walks_on = walks
+
 	## Overrides HintWatcher.way.
 	func way() -> ThoughtWay:
-		if _kind == HintKind.Kind.CROSS_STREET:
+		if _walks_on or _kind == HintKind.Kind.CROSS_STREET:
 			return ThoughtWay.walk(_direction)
 		return ThoughtWay.back(_direction)
 
@@ -235,13 +240,18 @@ class _Pictures extends HintPictures:
 			return null
 		return picture_of(kind)
 
-## The signs of the hints: one sign of its own per kind and direction, the same every time.
+## The signs of the hints: one sign of its own per kind, direction and manner, the same every time.
 class _Signs extends HintSigns:
 	var _made := {}
 
-	## The sign the kind and direction are answered, the same one every time.
-	func sign_of(kind: HintKind.Kind, direction := Vector2i.ZERO) -> HintSign:
-		var key := [kind, direction]
+	## The sign the kind, direction and manner are answered, the same one every time. With no manner said it is
+	## the one `_Cue` points that kind's arrow in: walked on for the crosswalk's, back for any other.
+	func sign_of(kind: HintKind.Kind, direction := Vector2i.ZERO, manner := -1) -> HintSign:
+		if manner < 0:
+			manner = ThoughtWay.Manner.WALK if kind == HintKind.Kind.CROSS_STREET else ThoughtWay.Manner.BACK
+			if direction == Vector2i.ZERO:
+				manner = ThoughtWay.Manner.NONE
+		var key := [kind, direction, manner]
 		if not _made.has(key):
 			_made[key] = HintSign.new(&"ui/hint_sign_noise", direction)
 		var made: HintSign = _made[key]
@@ -249,7 +259,7 @@ class _Signs extends HintSigns:
 
 	## Overrides HintSigns.of.
 	func of(kind: HintKind.Kind, way: ThoughtWay) -> HintSign:
-		return sign_of(kind, way.direction())
+		return sign_of(kind, way.direction(), way.manner())
 
 ## A bubble that records what it is told to show and draws nothing.
 class _Bubble extends ThoughtBubble:
@@ -332,6 +342,7 @@ func run(t: TestRunner) -> void:
 	await _test_an_arrow_she_follows_stays_when_the_watcher_no_longer_points(t)
 	await _test_a_watcher_that_asks_again_under_its_cloud_re_points_it(t)
 	await _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t)
+	await _test_an_arrow_that_changes_its_manner_alone_is_drawn_anew(t)
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
@@ -1020,6 +1031,34 @@ func _test_a_watcher_that_asks_again_with_a_cloud_that_stays_leaves_it_its_way(t
 	var left := _up(HintKind.Kind.BACK_TO_ROUTE, Vector2i.LEFT)
 	t.check(told == [left, _up(HintKind.Kind.BACK_TO_ROUTE), left],
 			"it asks again stating another way and is told, and the cloud keeps its own, off and back on (%s)" % [told])
+	_finish(her, watch)
+	bus.free()
+
+## **A way that changes its manner and keeps its direction is another arrow**: the walk home's thought says the way back
+## while home lies behind her and the way on once she has turned toward it, the step the same all along.
+func _test_an_arrow_that_changes_its_manner_alone_is_drawn_anew(t: TestRunner) -> void:
+	var told: Array[String] = []
+	var bus := _BUS.new()
+	_listened_to(bus, told)
+	var cue := _Cue.new(HintKind.Kind.HEAD_HOME)
+	cue.move_its_way()
+	cue.point(Vector2i.LEFT)
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [cue] as Array[HintWatcher], [], bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, HintLedger.new(), bus)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	cue.walk_on()
+	await _frames(t, 3)
+	cue.walk_on(false)
+	await _frames(t, 3)
+	var back: HintSign = _signs.sign_of(HintKind.Kind.HEAD_HOME, Vector2i.LEFT, ThoughtWay.Manner.BACK)
+	var walked: HintSign = _signs.sign_of(HintKind.Kind.HEAD_HOME, Vector2i.LEFT, ThoughtWay.Manner.WALK)
+	t.check(bubble.told_signs() == ([back, walked, back] as Array[HintSign]),
+			"turned round, walked on and turned round again, each drawn (%d signs told)" % bubble.told_signs().size())
+	t.check(told == [_up(HintKind.Kind.HEAD_HOME, Vector2i.LEFT)],
+			"and her words, which name no manner, are said once (%s)" % [told])
 	_finish(her, watch)
 	bus.free()
 

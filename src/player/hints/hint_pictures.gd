@@ -8,8 +8,9 @@ extends RefCounted
 ## the `ui` page in the crosswalk tile's colours, since the street's own tiles did not read at the
 ## bubble's size (inbox #1952 in woolly-plover: "the zebra crossing does not make a good glyph. is
 ## there a better way?"), and the pram standing on them is the pram's own region, as the bake draws
-## it, so nothing in the picture is a copy of a thing in the street. The walk home's picture is that pram
-## with the sleeping mark beside it, both the regions the street draws while the baby sleeps.
+## it, so nothing in the picture is a copy of a thing in the street. **The walk home's picture is a symbol for
+## home**, a small gabled house as a sign or a map has it, a glyph on the `ui` page as well (inbox #2871: "put a
+## home symbol and an arrow"): home is no thing the street shows, and her own front door reads as a door.
 ##
 ## **A subject wins**: the very thing a hint is about, handed as a `ThoughtPicture` (regions, back to
 ## front, each laid where it says), when the watcher has one: the barrier she is against and the door in
@@ -55,9 +56,8 @@ const PRAM_FOOT_STACKED := 40.0
 ## The ways the pram faces on the two bands, `SixteenDirection`'s sectors east and south.
 const PRAM_FACES_UPRIGHT := 0
 const PRAM_FACES_STACKED := 4
-## Where the sleeping mark stands beside the pram in the picture of the walk home: its canvas's corner from
-## the pram's, over the pram's front and climbing away from it, the two z's a little into the pram's canvas.
-const SLEEPING_MARK_AT := Vector2(30.0, -4.0)
+## The symbol for home, a region of the `ui` page drawn at twice the bubble's scale, as the crosswalk glyphs are.
+const HOME := &"ui/hint_home"
 
 var _atlas: AtlasLibrary
 
@@ -87,7 +87,7 @@ func of(kind: HintKind.Kind, subject: ThoughtPicture, across := Vector2i.ZERO) -
 		HintKind.Kind.CHALK_MARK:
 			return _chalk_mark()
 		HintKind.Kind.HEAD_HOME:
-			return _sleeping_pram()
+			return _alone(HOME)
 	return null
 
 ## The parts of `subject`, back to front, each the region the atlas draws laid where the subject says;
@@ -121,20 +121,6 @@ func _pram_on(band: StringName, sector: int, foot: float) -> HintPicture:
 	return HintPicture.new(ground.get_size()) \
 			.with_layer(ground, Rect2(Vector2.ZERO, ground.get_size())) \
 			.with_layer(body, Rect2(at, body.get_size()))
-
-## The pram in profile with the sleeping mark beside it, as the street shows the baby asleep: the pram's own
-## region and the mark that floats over it (`Stroller.BABY_ZZZ`), each at its own size.
-func _sleeping_pram() -> HintPicture:
-	var body := _atlas.region(StringName(PushingFigure.stroller_region(PRAM_FACES_UPRIGHT)))
-	var mark := _atlas.region(StringName(Stroller.BABY_ZZZ))
-	if body == null or mark == null:
-		return null
-	var pram := Rect2(Vector2(0.0, -minf(SLEEPING_MARK_AT.y, 0.0)), body.get_size())
-	var zzz := Rect2(pram.position + SLEEPING_MARK_AT, mark.get_size())
-	var whole := pram.merge(zzz)
-	return HintPicture.new(whole.size) \
-			.with_layer(body, pram) \
-			.with_layer(mark, zzz)
 
 ## A closed street's barriers across the road with the sign behind them (`CLOSED_ROAD`).
 func _closure() -> HintPicture:

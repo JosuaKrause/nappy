@@ -16,6 +16,7 @@ func run(t: TestRunner) -> void:
 	_test_a_soft_seal_band_and_a_closure_are_shut(t)
 	_test_her_paths_stop_at_the_circle_and_at_what_is_shut(t)
 	_test_a_body_drawn_later_shuts_the_way_once_told(t)
+	_test_what_leaves_her_no_room_is_wider_than_what_is_shut(t)
 	_test_the_way_from_home_walks_the_open_ground(t)
 	_test_the_way_from_home_goes_round_by_the_shortest(t)
 	_test_a_tile_found_by_a_longer_walk_is_walked_to_by_the_shorter(t)
@@ -139,6 +140,28 @@ func _test_a_body_drawn_later_shuts_the_way_once_told(t: TestRunner) -> void:
 	t.check(not reach.reaches(BEYOND) and reach.is_shut(Vector2i(ACROSS, 5)),
 			"told of a barricade drawn across the street, the ground beyond it is cut off")
 	t.check(reach.reaches(Vector2i(10, 5)), "and home's side of it is still reached")
+
+## **What is shut leaves her no room on more than it stands on** (`leaves_room()`): every tile whose middle her own circle
+## cannot stand on beside it, here worked out from the body's reach. A later draw's are told apart from what was tight.
+func _test_what_leaves_her_no_room_is_wider_than_what_is_shut(t: TestRunner) -> void:
+	var map := _street()
+	# Its middle off the tiles' own, so that one of them lies between its edge and hers.
+	var body := EventPlan.new(Shipped.rows().by_id("barricade"), map.tile_to_world(Vector2i(ACROSS, 5)) + Vector2(10.0, Tuning.TILE_SIZE * 0.5))
+	var reach := DayReach.of(map, [body] as Array[EventPlan])
+	var agree := true
+	var only_tight := 0
+	for x in range(ACROSS - 6, ACROSS + 7):
+		var tile := Vector2i(x, 5)
+		var gap := map.tile_to_world(tile).distance_to(body.body_at()) - body.blocking_radius()
+		agree = agree and reach.leaves_room(tile) == (gap > Tuning.PLAYER_BODY_RADIUS) and reach.is_shut(tile) == (gap <= 0.0)
+		only_tight += 1 if not reach.is_shut(tile) and not reach.leaves_room(tile) else 0
+	t.check(agree and only_tight > 0, "a tile leaves room where her circle clears the body (%d beside it do not)" % only_tight)
+	var before := reach.tight_count()
+	reach.shut_more([body, _across(map, ACROSS - 8)] as Array[EventPlan])
+	var after := reach.tight_after(before, 1000)
+	t.check(after.size() == reach.tight_count() - before and after.has(Vector2i(ACROSS - 8, 5))
+			and not after.has(Vector2i(ACROSS, 5)), "what a later draw takes is told apart from what was taken (%s)" % [after])
+	t.check(reach.tight_after(before, 2) == after.slice(0, 2), "a share of it at a time")
 
 ## **A shortest way from home** (`way_from_home()`): home first and the tile last, a tile a step,
 ## over open ground only, as short as the street allows; none where a body cuts the tile off.

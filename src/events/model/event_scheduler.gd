@@ -499,11 +499,12 @@ static func _takes_a_whole_sidewalk(def: EventDef) -> bool:
 ## vehicle's rectangle, or a body that spans the road as its own shape), each where its body stands
 ## (`EventPlan.body_at()`: a roadblock's band on the kerb beside its lane), as the `blocked` set
 ## `ReachabilityGrid.flood()` takes. Public because the probes that measure what a day closes paint
-## the same set, and a second copy of this loop would be a second answer to the same question.
-static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
+## the same set, and a second copy of this loop would be a second answer to the same question. With a `reach`, every tile
+## whose middle lies that near to it as well (`DayReach.leaves_room()`).
+static func blocked_by(map: CityMap, blockers: Array[EventPlan], reach := 0.0) -> Dictionary:
 	var blocked := map.closed_tile_set().duplicate()
 	for plan in blockers:
-		for tile in ground_of(map, plan, plan.body_at(), plan.blocking_radius()).tiles_within(map.grid()):
+		for tile in ground_of(map, plan, plan.body_at(), plan.blocking_radius()).tiles_within(map.grid(), reach):
 			blocked[tile] = true
 	return blocked
 

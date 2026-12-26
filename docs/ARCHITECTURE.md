@@ -95,10 +95,20 @@ src/
 	                        the arrow of its way's manner turned to the way's direction, or none);
 	                        hint_sign.gd is the value, a region of the ui page, the direction it points
 	                        and whether it is laid on the picture
-	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
-	                        city's walk field from the route's ground), the one way the wrong-way arrow points
-	  shut_streets.gd       which streets are shut to her today, both sidewalks blocked or a seal's noise over
-	                        it: what the wrong way's words and the turn-back thought both ask
+	  way_on_foot.gd        which way some ground lies from a tile on foot and how far (one sweep of the
+	                        city's walk field from that ground, at once or a slice a tick, WalkField),
+	                        and which of the four steps leads there
+	  way_to_route.gd       that way to day 1's route, the one way the wrong-way arrow points
+	  way_home.gd           that way to her front door where following it is right, and none anywhere else: the
+	                        one way the walk home's arrow points
+	  ground_home.gd        the ground it is worked out over, laid out and kept up a share a tick: no road off a
+	                        crosswalk, nothing that leaves her no room (DayReach, a park's things), no row a
+	                        barrier stands in (ShutStreets)
+	  her_room.gd           whether she and the pram get along a straight line past everything solid there,
+	                        asked of the world's physics
+	  shut_streets.gd       which streets are shut to her now, both sidewalks blocked or a seal's noise over
+	                        it, and the rows their barriers stand in: what the wrong way's words, the
+	                        turn-back thought and the walk home all ask
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
 	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
@@ -938,8 +948,8 @@ src/
 	                      one over it (`City.build()`, `InteriorScene.build()`) and hands it
 	                      to every mover
 	walk_field.gd         the walking-distance sweep over a map's ground, out from the places it is
-	                      begun from, a slice a frame: the red arrow's "closest by walking" and
-	                      the chase way's walk to her
+	                      begun from, a slice a frame: the red arrow's "closest by walking", the
+	                      chase way's walk to her, and the walk home's way round newly shut ground
 	walk_field_repair.gd  a city's walk field made over for ground that has shut since it was swept
 	                      (the tiles that walked through it lengthened or lost), exactly the
 	                      field a second sweep gives, without sweeping the city again

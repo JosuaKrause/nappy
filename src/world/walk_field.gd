@@ -2,8 +2,10 @@ class_name WalkField
 extends RefCounted
 ## **How far a figure on foot walks to the places a sweep is begun from, from every tile at once**:
 ## the red arrow's measure of "closest" for a task several places answer
-## (`ResistanceDirector._retarget_the_arrow()`), and the walk a chaser follows to her round the
-## buildings (`ChaseWay`). World ground: the one sweep both are handed, over the map they walk. *(Inbox #561 in coral-bunny, the player:
+## (`ResistanceDirector._retarget_the_arrow()`), the walk a chaser follows to her round the
+## buildings (`ChaseWay`), and the walk home's arrow where a way round newly shut ground is worked out
+## while she walks (`WayOnFoot`, which begins it from tiles rather than targets, `start_on()`). World
+## ground: the one sweep all are handed, over the map they walk. *(Inbox #561 in coral-bunny, the player:
 ## "closest here always means path closeness not crow closeness".)*
 ##
 ## **Built out from the targets, not out from her.** The places that answer a task stand still
@@ -40,6 +42,8 @@ var versions := Vector2i(-1, -1)
 var _done := false
 
 var _targets: Array[Dictionary] = []
+## The tiles seeded as they are, beside the targets (`start_on()`).
+var _from_tiles: Array = []
 var _begun := false
 var _width := 0
 var _cells := 0
@@ -68,6 +72,15 @@ static func start(map: WorldMap, targets: Array[Dictionary],
 	for target in targets:
 		field._keys.append(target["key"])
 		field.anchors[target["key"]] = _anchor_of(map, target)
+	return field
+
+## A sweep out from the tiles of `tiles` themselves, those the ground walks, for a caller that wants the
+## walking distance to that ground from every tile (`distances()`): what `CityMap.walk_field_from()` lays,
+## a slice at a time. It names no target, so `nearest_at()` answers null.
+static func start_on(tiles: Array) -> WalkField:
+	var field := WalkField.new()
+	field._from_tiles = tiles.duplicate()
+	field._keys.append(null)
 	return field
 
 ## The ground a sweep runs over: each tile `UNREACHED`, or `BLOCKED` where she cannot walk right
@@ -109,6 +122,9 @@ func _begin(map: WorldMap, ground: PackedInt32Array) -> void:
 		for point in points:
 			_seed_around(map, point, within, label)
 	_targets = []
+	for tile: Vector2i in _from_tiles:
+		_seed(map, tile, 0)
+	_from_tiles = []
 
 ## Seeds every open tile whose centre is within `within` of `at` as at the target `label`.
 func _seed_around(map: WorldMap, at: Vector2, within: float, label: int) -> void:
@@ -117,15 +133,20 @@ func _seed_around(map: WorldMap, at: Vector2, within: float, label: int) -> void
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var tile := centre + Vector2i(dx, dy)
-			if not map.in_bounds(tile) or map.tile_to_world(tile).distance_to(at) > within:
-				continue
-			var index := tile.y * _width + tile.x
-			if _distance[index] != UNREACHED or _walkable[_tiles[index]] == 0:
-				continue
-			_distance[index] = 0
-			_label[index] = label
-			_queue[_tail] = index
-			_tail += 1
+			if map.tile_to_world(tile).distance_to(at) <= within:
+				_seed(map, tile, label)
+
+## Seeds `tile` as at the target `label`, where the ground walks it and nothing has seeded it.
+func _seed(map: WorldMap, tile: Vector2i, label: int) -> void:
+	if not map.in_bounds(tile):
+		return
+	var index := tile.y * _width + tile.x
+	if _distance[index] != UNREACHED or _walkable[_tiles[index]] == 0:
+		return
+	_distance[index] = 0
+	_label[index] = label
+	_queue[_tail] = index
+	_tail += 1
 
 ## Sweeps up to `budget` more tiles over `ground` (read on the first call only) and answers how
 ## much of `budget` it used; done (`is_done()`) once nothing is left. The first call only lays the
@@ -200,6 +221,11 @@ func advance(map: WorldMap, ground: PackedInt32Array, budget: int) -> int:
 ## Whether the sweep is finished: nothing is left to measure.
 func is_done() -> bool:
 	return _done
+
+## Every tile's walking distance, by flat index `y * width + x`, `UNREACHED` or `BLOCKED` where there is
+## none: read only once `is_done()`.
+func distances() -> PackedInt32Array:
+	return _distance
 
 ## The two versions of what blocks her that this field was started under.
 func started_under() -> Vector2i:
