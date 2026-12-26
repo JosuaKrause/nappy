@@ -32,7 +32,7 @@ use ports::{
     Alert, AlertSource, AroundTheCrowd, Burst, CameraWay, CarId, CarsMakeWay, ClearRuns,
     CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CurbLines, HeldGround, HerNow,
     HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, Leader, PanOverTheCity, PannedCar, PassersBy,
-    Seat, SetDown, Streets, Told, Traffic, TurnNow, WalkerId,
+    Seat, SetDown, Streets, Told, Traffic, WalkerId,
 };
 use rows::EventDef;
 use std::collections::VecDeque;
@@ -658,7 +658,7 @@ impl Keeper {
             if turn.junction.x >= 0 && !holds_its_box {
                 continue;
             }
-            let landing = landing_of(&turn) - turn.room_behind;
+            let landing = turn.landing() - turn.room_behind;
             let mut follower = None;
             let mut closest = f64::INFINITY;
             for &other in self.queues.get(&turn.exit_lane).into_iter().flatten() {
@@ -691,7 +691,7 @@ impl Keeper {
         for &line in &self.cars {
             if let Some(turn) = &self.bodies[line].now().turn {
                 let road = &mut self.grounds.road;
-                road.claim(turn.exit_lane, landing_of(turn));
+                road.claim(turn.exit_lane, turn.landing());
             }
         }
     }
@@ -1484,11 +1484,6 @@ impl Keeper {
 /// Godot's `roundi()` of a number of bodies.
 fn whole_number(count: f64) -> i64 {
     count.round() as i64
-}
-
-/// How far along its new lane a turning car lands.
-fn landing_of(turn: &TurnNow) -> f64 {
-    turn.exit.dot(turn.exit_heading)
 }
 
 fn along_at(car: &PannedCar, moment: f64) -> f64 {
