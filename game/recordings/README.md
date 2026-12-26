@@ -26,7 +26,8 @@ classes, and change nothing of it.
   The small set is `crates/facts/tests/old_game_dawn/answers/`, three days of each of two seeds, one of them on streets
   of other sizes; the tests read another folder's with `DAWN_ANSWERS`. The large set is the cities of the 200 seeds of
   `tests/test_generator.gd` and all fourteen days of 20 runs, 14 on seeds of those and 6 on other sizes, outside the
-  repository, with its checksums in `dawn/large.sha256`; `came.list` in it counts what its days hold.
+  repository, with its checksums in `dawn/large.sha256`; `came.list` in it counts what its days hold. Both recordings of the large set
+  took 101 minutes where several Godot runs shared the machine, those of the small set 12.
 
 **What the files of `dawn/` hold that their names do not say:**
 
