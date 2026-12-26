@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # jolly-penguin — Every person and animal who stands in one place has some motion · filed 2026-12-19
 

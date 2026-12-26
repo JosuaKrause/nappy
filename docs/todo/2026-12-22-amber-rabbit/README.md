@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # amber-rabbit — The load check of a deadly thing counts the stroller · filed 2026-12-22
 

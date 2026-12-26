@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # velvet-tapir — Named test runs in parallel checkouts share one user data directory · filed 2026-11-23
 

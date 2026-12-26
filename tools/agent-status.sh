@@ -499,34 +499,11 @@ worktree_activity_epoch() {
     printf '%s' "$newest"
 }
 
-# gh's own jq engine rolls a PR's checks up to one word: "fail" if any check completed anything
-# but a success-shaped conclusion, "pending" if any has not completed, "no checks" if the array
-# is empty, "pass" otherwise. Handles both current check runs (status/conclusion) and legacy
-# commit statuses (state) -- gh's statusCheckRollup can return either shape per entry.
-PR_JQ='
-def rollup:
-  if (.statusCheckRollup | length) == 0 then "no checks"
-  else
-    ( .statusCheckRollup | map(
-        if has("conclusion") then
-          if .status != "COMPLETED" then "pending"
-          elif (.conclusion == "SUCCESS" or .conclusion == "NEUTRAL" or .conclusion == "SKIPPED") then "pass"
-          else "fail"
-          end
-        else
-          if .state == "SUCCESS" then "pass"
-          elif .state == "PENDING" or .state == "EXPECTED" then "pending"
-          else "fail"
-          end
-        end
-      ) ) as $r
-    | if ($r | any(. == "fail")) then "fail"
-      elif ($r | any(. == "pending")) then "pending"
-      else "pass"
-      end
-  end;
-[ (.number|tostring), .state, (.isDraft|tostring), rollup ] | @tsv
-'
+# A PR's checks in one word are pr_checks_word's: the newest run of each workflow alone, as GitHub reads
+# them, "no checks" where nobody asked for its tests.
+# shellcheck source=tools/lib_pr_tests.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_pr_tests.sh"
+PR_JQ='[ (.number|tostring), .state, (.isDraft|tostring) ] | @tsv'
 
 # -------------------------------------------------------------------------- clone host labels ---
 # The `clone:` line's host label is evidence, never which clone the script happens to run from --
@@ -654,7 +631,8 @@ for entry in "${all_entries[@]}"; do
     if [[ "$branch" == "(detached)" ]]; then
         echo "PR:          no PR"
     elif [[ -s "$cache_dir/pr/${branch//\//__}" ]] && pr_json="$(cat "$cache_dir/pr/${branch//\//__}")"; then
-        IFS=$'\t' read -r pr_number pr_state pr_draft pr_ci < <(printf '%s' "$pr_json" | jq -r "$PR_JQ")
+        IFS=$'\t' read -r pr_number pr_state pr_draft < <(printf '%s' "$pr_json" | jq -r "$PR_JQ")
+        pr_ci="$(pr_checks_word "$pr_json")"
         draft_note=""
         [[ "$pr_draft" == "true" ]] && draft_note=", draft"
         echo "PR:          #$pr_number $pr_state$draft_note — CI $pr_ci"

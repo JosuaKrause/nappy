@@ -51,8 +51,8 @@ concurrency:
 
 jobs:
   # **The suite is not run again here; the pushed commit's own `test` check is what gates the
-  # deploy.** `ci.yml` runs the full suite and the browser check on every push to `main` and every
-  # pull request and registers a check named `test` on the commit. Actions has no `needs` across workflows, so
+  # deploy.** `ci.yml` runs the full suite and the browser check on every push to `main` and
+  # registers a check named `test` on the commit. Actions has no `needs` across workflows, so
   # this job is that dependency: it asks the API for every check run named `test` on the pushed
   # commit, waits while one is still running, and fails the deploy unless all of them completed
   # well -- nothing is built or published without it, so a red main leaves the live site as it
