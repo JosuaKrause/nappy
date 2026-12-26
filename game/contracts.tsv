@@ -52,7 +52,6 @@ events-that-drive-or-leave	EventCarDriving	Stroller	moved	base::her_numbers::PRA
 figures	PanTimetable	CarStrategy	moved	base::crowd_numbers::braking_distance	
 figures	PanTimetable	GiveWay	moved	base::crowd_numbers::distance_to_box	
 figures	PushingFigure	SixteenDirection	moved	base::sixteen_direction::WAYS base::sixteen_direction::nearest base::sixteen_direction::update	
-figures	StandingMotion	ParkPersonClock	moved	rows::park_person_clock::BETWEEN_BLINKS rows::park_person_clock::BETWEEN_TURNS rows::park_person_clock::BLINK rows::park_person_clock::BREATH rows::park_person_clock::BREATH_IN_SHARE rows::park_person_clock::HELD_TURN rows::park_person_clock::ON_BOTH_LEGS rows::park_person_clock::ON_ONE_LEG	
 frame-figures	FrameRecorder	SceneryResidency	moved	base::work_budgets::BUDGET_USEC paint::DrawList::sheets	
 frame-figures	FrameRecorder	EventsAhead	moved	base::work_budgets::WORK_AHEAD_BUDGET_USEC	
 frame-figures	RouteLines	TelemetryMap	moved	rows::picture_names::CORRIDOR_MARK	
@@ -280,7 +279,6 @@ houses	Building	ShadeArea	made	the-game::ShadeArea
 houses	Building	WindowDeal	made	the-game::WindowDeal	
 houses	CityDressing	StreetLamps	made	the-game::StreetLamps	
 houses	RoofSilhouettes	ShadeArea	made	the-game::ShadeArea	
-looks-of-people-and-animals	EventLook	StandingMotion	made	the-game::StandingMotion	
 looks-of-people-and-animals	PursuerLook	PursuerPose	made	the-game::PursuerPose	
 looks-of-vehicles-and-barriers	EventVehicleLook	VehicleLamps	made	the-game::VehicleLamps	
 looks-of-vehicles-and-barriers	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
@@ -371,7 +369,6 @@ street-things	City	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRout
 street-things	City	TutorialWalks	trait	facts::ways::tutorial_route::TutorialWalks	
 street-things	LampLight	LampShine	made	the-game::LampShine	
 street-things	WalkLight	LampShine	made	the-game::LampShine	
-the-cordon	CordonOfficer	StandingMotion	trait	ports::StandingMotion ports::CordonOfficerSeen	
 the-cordon	ParkCordon	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
 the-cordon	ParkCordon	HandPlaces	trait	ports::HandPlaces	
 the-cordon	ParkLeaver	WalkerFigure	trait	ports::CordonSeen paint::Look	
@@ -664,14 +661,12 @@ looks-of-people-and-animals	LooseDogLook	EventInstance	trait	ports::EventNow por
 looks-of-people-and-animals	LooseDogLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
 looks-of-people-and-animals	PursuerLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-people-and-animals	PursuerLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	PursuerLook	StandingMotion	trait	ports::StandingMotion	
 looks-of-people-and-animals	SpreadLook	EventFootprints	moved	rows::event_boxes::footprint_of ports::EventSeen::footprint	
 looks-of-people-and-animals	SteamLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-vehicles-and-barriers	BoomLook	SpreadLook	trait	paint::Look ports::EventSeen	
 looks-of-vehicles-and-barriers	BuildingFire	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 looks-of-vehicles-and-barriers	BuildingFire	HouseFront	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 looks-of-vehicles-and-barriers	CheckpointLook	EventLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	CheckpointLook	StandingMotion	trait	ports::StandingMotion	
 looks-of-vehicles-and-barriers	CrashLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-vehicles-and-barriers	CrashLook	SpreadLook	trait	paint::Look ports::EventSeen	
 looks-of-vehicles-and-barriers	EventVehicleLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
@@ -684,7 +679,6 @@ looks-of-vehicles-and-barriers	RoadblockLook	EventBarrierPost	trait	ports::Event
 looks-of-vehicles-and-barriers	RoadblockLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-vehicles-and-barriers	RoadblockLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 looks-of-vehicles-and-barriers	RoadblockLook	SpreadLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	RoadblockLook	StandingMotion	trait	ports::StandingMotion	
 looks-of-vehicles-and-barriers	SidewalkFillingLook	EventLook	trait	paint::Look ports::EventSeen	
 looks-of-vehicles-and-barriers	StreetLoopLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 looks-of-vehicles-and-barriers	StreetLoopLook	EventLook	trait	paint::Look ports::EventSeen	

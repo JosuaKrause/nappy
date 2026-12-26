@@ -2,7 +2,7 @@
 //! crosswalks that are hers, what a source will have netted her, the mark over her head, a warning's clock. Each stands
 //! here once, since two copies that differ in a last digit would let two parts disagree about one moment.
 
-use crate::{Alert, BabyNow, HerNow, LiveEvents, SourceId};
+use crate::{Alert, BabyNow, ExcitementSources, HerNow, LiveEvents, SourceId};
 use base::{HerGround, Rect, Vec2};
 use facts::{CityNow, EventPlan, TrafficSignals, WorldMap};
 use rows::EventDef;
@@ -140,6 +140,21 @@ pub trait Gives {
     fn horizon(&self) -> f64;
     /// Whether its own way brings its deadly reach over somebody who stands still at `at`.
     fn strikes(&self, at: Vec2) -> bool;
+    /// px a second it goes on at while the next seconds are reckoned, zero for one that stands. **One that moves has to
+    /// answer it**: where neither it nor she moves nothing changes and it has no cost ahead ([`expected_impact`]).
+    fn goes_at(&self) -> Vec2 {
+        Vec2::default()
+    }
+    /// Whether the next seconds are reckoned at all; one that is taken as it is now has no cost ahead.
+    fn is_reckoned_ahead(&self) -> bool {
+        true
+    }
+    /// The points a chase costs somebody at `at` if it catches her, 0 for one that chases nobody: its cost ahead is never
+    /// less than that.
+    fn costs_if_it_catches(&self, at: Vec2) -> f64 {
+        let _ = at;
+        0.0
+    }
 }
 
 /// A source that gives the same everywhere for as long as it lasts.
@@ -232,17 +247,67 @@ pub struct Landed {
     pub ever: f64,
 }
 
-/// What the source will have netted her when it is over, if both go on as they do. Every caret and every halo is this
-/// number. Replaces `ExcitementSource.expected_impact_at()`; the steps of its sum are part of what is compared, so its
-/// body keeps the old order of adding.
-pub fn expected_impact(
-    source: &dyn Gives,
-    landed: Landed,
+/// What all sources together will put on her meter in the next seconds, and she as she was when that was found: made once
+/// a picture ([`crate::PicturePart::Glows`]) by [`all_that_lands`], and read by every caret until the next one is made.
+/// The root keeps it and lends it.
+///
+/// **A caret goes by the last picture.** She may have moved a step since; the old game's carets do the same, since a source
+/// heard of her from the halo alone. A body of the crowd takes her place from here too ([`crate::CrowdBody::mark`]), an
+/// event is told her place of now.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AllThatLands {
+    pub her: Vec2,
+    /// px a second on the picture.
+    pub her_velocity: Vec2,
+    /// What goes out of the meter where she stood if nothing comes in, a second, and how much of a cost reaches it.
+    pub decay_rate: f64,
+    pub sensitivity: f64,
+    /// Points that land from all sources together, and those that go out meanwhile.
+    pub total: f64,
+    pub decay_taken: f64,
+}
+
+/// The seconds from one moment ahead to the next, as the series of a source is laid out over
+/// [`base::tuning::EXPECTED_IMPACT_HORIZON`]: the first stands this long after now.
+pub const AHEAD_IN_STEPS_OF: f64 = 0.25;
+
+/// Finds it for this picture: every source of every owner in the order they are listed, each one's series added up
+/// moment by moment, then the baby's own part taken ([`crate::decay_taken_over`]). Replaces the sums of
+/// `ExcitementHalo._pick_and_predict()`, whose order of adding it keeps.
+pub fn all_that_lands(
+    owners: &[&dyn ExcitementSources],
+    world: &dyn WorldMap,
     her: &HerNow,
     baby: &BabyNow,
+) -> AllThatLands {
+    let _ = (owners, world, her, baby);
+    todo!()
+}
+
+/// Adds what one source will give her in each moment ahead to `series`: the body of
+/// [`ExcitementSources::add_what_it_will_give`], which the owner calls for one that is not outranked.
+pub fn add_what_it_will_give(
+    source: &dyn Gives,
+    her: &HerNow,
+    world: &dyn WorldMap,
+    series: &mut [f64],
+) {
+    let _ = (source, her, world, series);
+    todo!()
+}
+
+/// What the source will net her in the next seconds more than it gives now, if both go on as they do, with its share of
+/// what goes out taken off; never less than a chase costs that catches her. Every caret is this number. `lands` is `None`
+/// for a source no picture has met yet: then she stands, and nothing goes out. Replaces
+/// `ExcitementSource.expected_impact_at()`; the steps of its sum are part of what is compared, so its body keeps the old
+/// order of adding.
+pub fn expected_impact(
+    source: &dyn Gives,
+    at: Vec2,
+    lands: Option<&AllThatLands>,
     world: &dyn WorldMap,
 ) -> f64 {
-    let _ = (source, landed, her, baby, world);
+    let _ = (source, at, lands, world);
     todo!()
 }
 
@@ -276,6 +341,11 @@ pub fn bump_overlap(distance: f64, touched: bool, reach: f64) -> f64 {
 pub fn bump_direction(away: Vec2, heading: Vec2) -> Vec2 {
     let _ = (away, heading);
     todo!()
+}
+
+/// The share of a burst that is left, 0 to 1, with so many seconds of it to go. Replaces `Bump.startle_left()`.
+pub fn startle_left(seconds: f64, lasts: f64) -> f64 {
+    base::floats::clampf(seconds / lasts, 0.0, 1.0)
 }
 
 /// A tile, as the walk is measured.

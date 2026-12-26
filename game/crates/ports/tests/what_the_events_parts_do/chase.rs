@@ -208,13 +208,20 @@ impl Ability for Grab {
         AbilityKind::Grab
     }
     fn step(&mut self, core: &mut dyn EventCore, around: &mut AroundAnEvent<'_>, _delta: f64) {
-        let Some((who, at)) = around.passers_by.walker_near(core.place(), 100.0) else {
+        let Some(city) = around.on.ground.city() else {
+            return;
+        };
+        let picture = around.view.picture();
+        let Some((who, at)) = around
+            .passers_by
+            .walker_near(city, core.place(), 100.0, picture)
+        else {
             around
                 .trace
                 .note("taken", format!("'{}' takes nobody", self.vehicle));
             return;
         };
-        self.held = around.passers_by.give_up_the_walker(who, around.huts);
+        self.held = around.passers_by.give_up_the_walker(city, who, around.huts);
         around.on.told.push(Told::PasserByTaken);
         core.go_to(EventPhase::Leaving);
     }

@@ -1,8 +1,8 @@
 //! Her: what the others read of her, and what is told to her.
 
-use crate::Told;
+use crate::{AllThatLands, Landed, Told};
 use base::{GroundShape, HerGround, Rect, Vec2};
-use facts::WorldMap;
+use facts::{CityNow, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -31,7 +31,7 @@ pub struct HerNow {
     pub body: GroundShape,
     /// The stroller's body, `None` while the baby is on her arm.
     pub stroller: Option<GroundShape>,
-    /// What moves her now.
+    /// What holds, leads and hides her now.
     pub hold: HerHold,
     /// A door holds her, on her way in or before the boom: a man who would stop her waits outside.
     pub is_held_at_a_door: bool,
@@ -47,18 +47,31 @@ pub struct HerNow {
     pub has_stepped: bool,
 }
 
-/// Who moves her.
+/// What the keys and the touch buttons ask of her in this step. `controls` makes it, the root hands it to her step.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum HerHold {
-    /// Her own keys.
-    #[default]
-    Free,
-    /// She stands for as long as this many seconds more.
-    Detained(f64),
-    /// She walks this way at this many px a second and the keys are not asked.
-    Led(Vec2, f64),
+pub struct HerKeys {
+    /// The way on the picture, no longer than 1, zero for none.
+    pub way: Vec2,
+    pub runs: bool,
+}
+
+/// What keeps her from her own keys. Each comes and goes by itself, so more than one can hold at once: in a hut she is
+/// detained and out of the picture, and one who is led is led on though she is detained.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct HerHold {
+    /// Seconds she still stands and the keys are not asked, 0 for none.
+    pub detained_for: f64,
+    /// The way she is led and how fast, in px a second; `None` for nobody. Nothing solid stops her then.
+    pub led: Option<(Vec2, f64)>,
     /// She is inside a hut and not drawn.
-    Hidden,
+    pub is_hidden: bool,
+}
+
+impl HerHold {
+    /// Her own keys move her.
+    pub fn is_free(self) -> bool {
+        self.detained_for <= 0.0 && self.led.is_none()
+    }
 }
 
 /// The mark over her head.
@@ -91,7 +104,7 @@ pub enum HerOrder {
     Detain(f64),
     /// She is led this way at this speed until [`HerOrder::Release`].
     Lead(Vec2, f64),
-    /// Whoever led or held her lets go.
+    /// Whoever led her lets go, and her speed is gone. One who is detained stands out her time.
     Release,
     /// She is at this place at once and her speed is gone; the camera goes with her by its own ease.
     TeleportTo(Vec2),
@@ -150,10 +163,14 @@ impl TakesOrders for FakeHer {
             match order {
                 HerOrder::TeleportTo(at) => self.now.place = *at,
                 HerOrder::ResetAt(at, facing) => (self.now.place, self.now.facing) = (*at, *facing),
-                HerOrder::Detain(seconds) => self.now.hold = HerHold::Detained(*seconds),
-                HerOrder::Lead(way, speed) => self.now.hold = HerHold::Led(*way, *speed),
-                HerOrder::Release => self.now.hold = HerHold::Free,
-                HerOrder::HideForInspection => self.now.hold = HerHold::Hidden,
+                HerOrder::Detain(seconds) => {
+                    let hold = &mut self.now.hold;
+                    hold.detained_for = hold.detained_for.max(*seconds);
+                }
+                HerOrder::Lead(way, speed) => self.now.hold.led = Some((*way, *speed)),
+                HerOrder::Release => self.now.hold.led = None,
+                HerOrder::HideForInspection => self.now.hold.is_hidden = true,
+                HerOrder::ShowAfterInspection => self.now.hold.is_hidden = false,
                 _ => {}
             }
             self.taken.push(order.clone());
@@ -223,11 +240,20 @@ pub struct HerSeen {
     pub place: Vec2,
     /// The way of sixteen she and the stroller are drawn in, kept until she has turned well past it.
     pub way: u8,
+    /// The way she is turned itself, of length 1: to which side the mark over the stroller moves, and whether up.
+    pub facing: Vec2,
     /// How fast she is of a walk, 0 to 1.6, and whether that is a run.
     pub gait: f64,
     pub is_running: bool,
-    /// Ground covered since she began to walk, unshortened, which her stride is read from, and what the wheels rolled.
-    pub travelled: f64,
+    /// How far she is in her steps, in shares of a cycle, since a walk and a run have cycles of different length and she
+    /// goes from one into the other in mid-step; and what the last step took of it, for a picture between two steps
+    /// ([`base::DrawnStep::between_ticks`]).
+    pub stride: f64,
+    pub covered_last_step: f64,
+    /// How far her body goes on the ground while one cycle runs, in px, by which the picture is moved to keep her planted
+    /// foot on its place.
+    pub goes_in_a_cycle: Vec2,
+    /// What the wheels rolled, in px.
     pub rolled: f64,
     pub is_the_father: bool,
     pub is_carrying: bool,
@@ -241,6 +267,55 @@ pub struct HerSeen {
     pub in_the_dark: f64,
     /// She comes out through this doorway: she is seen in it alone.
     pub doorway: Option<Rect>,
+}
+
+/// What the ground she stands on does to the baby. The root makes it right before the baby's step for her place of now: in
+/// the city by [`GroundForTheBaby::of_the_city`], in the escape's building by asking `escape-building`, which knows whose floor a tile is
+/// and answers with one of the values below. Replaces what the baby asked `WorldContext`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GroundForTheBaby {
+    /// How many times as fast as on an ordinary street the excitement goes out of the meter.
+    pub quiets: f64,
+    /// How many times as fast it gets sleepy.
+    pub lulls: f64,
+    /// An alley puts a little on the meter all the time.
+    pub is_an_alley: bool,
+}
+
+impl GroundForTheBaby {
+    /// An ordinary street, and the building's floors and stairs.
+    pub const ORDINARY: Self = Self {
+        quiets: 1.0,
+        lulls: 1.0,
+        is_an_alley: false,
+    };
+    /// The building's lobby, where the baby quiets before the street, and its basement, where nothing goes out.
+    pub const LOBBY: Self = Self {
+        quiets: 3.8,
+        ..Self::ORDINARY
+    };
+    pub const BASEMENT: Self = Self {
+        quiets: 0.0,
+        ..Self::ORDINARY
+    };
+
+    /// How many times as fast the excitement goes out on calm ground, in a pedestrian street, in an alley and by the main
+    /// road, its sidewalks included.
+    pub const QUIETS_ON_CALM_GROUND: f64 = 2.0;
+    pub const QUIETS_IN_A_PRECINCT: f64 = 1.5;
+    pub const QUIETS_IN_AN_ALLEY: f64 = 0.58;
+    pub const QUIETS_BY_THE_MAIN_ROAD: f64 = 0.02;
+    /// Taken on top while the resistance's package lies in the stroller, on every ground.
+    pub const QUIETS_WITH_THE_PACKAGE: f64 = 0.5;
+
+    /// What a place of the city does. Calm ground is asked first, then an alley, then the streets, of which a pedestrian one
+    /// is stronger than the main road where the two cross. How fast it lulls goes by how many blocks the calm ground she is
+    /// on has ([`base::tuning::sleepiness_calm_multiplier`]). Replaces `City.decay_multiplier()` and
+    /// `City.sleepiness_multiplier()`.
+    pub fn of_the_city(city: CityNow<'_>, at: Vec2, carries_the_package: bool) -> Self {
+        let _ = (city, at, carries_the_package);
+        todo!()
+    }
 }
 
 /// The mark over the stroller.
@@ -290,15 +365,33 @@ pub trait ExcitementSources {
     /// These points of the source reached her meter in this step. The baby says it of each source it charged, right after
     /// it did, so that the halo reads the cost the meter took. The owner tells it where that is the first of a pelican.
     fn take_what_landed(&mut self, source: SourceId, points: f64, told: &mut Vec<Told>);
-    /// What it will have netted her by the time it is past, if both go on as they do now. A caret and a halo are this
-    /// number, so no second table of costs stands anywhere.
+    /// What it will net her by the time the next seconds are over, if both go on as they do now ([`crate::expected_impact`],
+    /// which the owner calls with what it keeps of the source). A caret is this number, so no second table of costs stands
+    /// anywhere. `at` is where she stands.
     fn expected_impact(
         &self,
         source: SourceId,
         world: &dyn WorldMap,
-        her: &HerNow,
-        baby: &BabyNow,
+        at: Vec2,
+        lands: Option<&AllThatLands>,
     ) -> f64;
+    /// What it has put on her meter ([`ExcitementSources::take_what_landed`]), by which its halo is colored.
+    fn landed(&self, source: SourceId) -> Landed;
+    /// Another barrier that counts as one with it is stronger here: it gives nothing, has no halo and no cost ahead.
+    fn is_outranked(&self, source: SourceId) -> bool {
+        let _ = source;
+        false
+    }
+    /// Adds what it will give her in each moment ahead to `series`, a second, one entry for each
+    /// [`crate::AHEAD_IN_STEPS_OF`] seconds, before what the baby makes of it ([`crate::add_what_it_will_give`], which the
+    /// owner calls). Nothing for one that is outranked.
+    fn add_what_it_will_give(
+        &self,
+        source: SourceId,
+        world: &dyn WorldMap,
+        her: &HerNow,
+        series: &mut [f64],
+    );
     /// Whether its own way ends her day with her standing still.
     fn will_be_lethal(&self, source: SourceId, her: &HerNow) -> bool;
     /// Its row, `None` for one of the crowd.
@@ -355,10 +448,24 @@ impl ExcitementSources for FakeSources {
         &self,
         source: SourceId,
         _world: &dyn WorldMap,
-        _her: &HerNow,
-        _baby: &BabyNow,
+        _at: Vec2,
+        _lands: Option<&AllThatLands>,
     ) -> f64 {
         self.line(source).2
+    }
+    fn landed(&self, _source: SourceId) -> Landed {
+        Landed::default()
+    }
+    fn add_what_it_will_give(
+        &self,
+        source: SourceId,
+        _world: &dyn WorldMap,
+        _her: &HerNow,
+        series: &mut [f64],
+    ) {
+        for moment in series {
+            *moment += self.line(source).1;
+        }
     }
     fn will_be_lethal(&self, source: SourceId, _her: &HerNow) -> bool {
         self.line(source).3
@@ -383,7 +490,7 @@ impl HerNow {
             ground: HerGround::new(place),
             body: GroundShape::point(base::tuning::PLAYER_BODY_RADIUS),
             stroller: None,
-            hold: HerHold::Free,
+            hold: HerHold::default(),
             is_held_at_a_door: false,
             is_carrying: false,
             times_put_down: 0,

@@ -1,6 +1,6 @@
 //! The smaller seams: house fronts, the lamps, the cordon and the hands that carry it, a part's day, and the page.
 
-use base::{Cell, CellRect, Rect, Vec2};
+use base::{Cell, CellRect, Random, Rect, Vec2};
 use rows::DaySpec;
 
 /// A part that lives a day. The root begins and ends each in the order it lists them, where the old day's flow named
@@ -105,12 +105,95 @@ pub trait Windows {
     fn mover_at(&self, house: u32, window: Cell, clock: f64) -> Option<(&'static str, f64)>;
 }
 
-/// How somebody who stands shifts about: a picture's number that changes with the clock, told apart by a seed.
-/// Implemented by `figures`; whoever draws a guard, an officer or one who waits asks.
-pub trait StandingMotion {
-    /// Which frame of a figure that has stood since `stood_since` it shows now; `keeps_its_head` for one that looks at
-    /// her.
-    fn frame(&self, seed: u32, now: f64, stood_since: f64, keeps_its_head: bool) -> u32;
+/// How somebody who stands holds himself at this moment, for his picture: a value of what is seen of a thing, from which
+/// its look picks the frame.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StandsNow {
+    pub breathes_out: bool,
+    pub weight: StandsOn,
+    pub looks: LooksTo,
+    pub has_its_eyes_shut: bool,
+}
+
+/// Which leg carries him.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StandsOn {
+    #[default]
+    Both,
+    Left,
+    Right,
+}
+
+/// Where his head is turned.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LooksTo {
+    #[default]
+    Ahead,
+    Left,
+    Right,
+}
+
+/// How somebody who stands shifts about: he breathes, takes his weight from leg to leg, turns his head and blinks.
+///
+/// **Whoever owns the figure keeps one of these and takes it on each step**, and puts [`StandingMotion::now`] into what is
+/// seen of it: a walker, an event, an officer of the cordon. It cannot be worked out from the clock and since when he
+/// stands, since its draws go on from one stand to the next: how the second begins hangs on how long the first was. The
+/// park's people move by a clock of their own. Replaces `src/world/standing_motion.gd`.
+#[derive(Clone, Debug)]
+pub struct StandingMotion {
+    chance: Random,
+    /// The blinks are drawn apart, so that they move nothing else.
+    eyes_chance: Random,
+    breath: f64,
+    now: StandsNow,
+    next_leg: StandsOn,
+    next_side: LooksTo,
+    /// Seconds until the next change of the breath, the weight, the head and the eyes.
+    breath_in: f64,
+    weight_in: f64,
+    look_in: f64,
+    eyes_in: f64,
+    /// Whether he stood when he was last followed, and when that was.
+    stood: bool,
+    followed_to: f64,
+    keeps_the_head_still: bool,
+}
+
+impl StandingMotion {
+    /// Somebody told apart from the others by this number, at the beginning of a stand.
+    pub fn of(number: i64) -> Self {
+        let _ = number;
+        todo!()
+    }
+    /// He stops here and stands from now on; the draws go on where the last stand left them.
+    pub fn begin(&mut self) {
+        let _ = (&mut self.chance, &mut self.eyes_chance, self.breath);
+        let _ = (self.next_leg, self.next_side, self.breath_in, self.look_in);
+        todo!()
+    }
+    /// So many seconds of a stand go by. Whether anything of it changed.
+    pub fn run_on(&mut self, seconds: f64) -> bool {
+        let _ = (seconds, self.weight_in, self.eyes_in);
+        todo!()
+    }
+    /// It is `now` on his owner's clock and he stands or does not: he begins a stand, or the time since he was last
+    /// followed goes by. Whether anything of it changed.
+    pub fn follow(&mut self, stands: bool, now: f64) -> bool {
+        let _ = (stands, now, self.stood, self.followed_to);
+        todo!()
+    }
+    /// He looks at her and not about.
+    pub fn keep_the_head_still(&mut self, is_kept: bool) {
+        self.keeps_the_head_still = is_kept;
+    }
+    pub fn now(&self) -> StandsNow {
+        let looks = if self.keeps_the_head_still {
+            LooksTo::Ahead
+        } else {
+            self.now.looks
+        };
+        StandsNow { looks, ..self.now }
+    }
 }
 
 /// The lessons' routes of the first days, by the walk a day has. Implemented by `routes`; asked where a day is dressed
@@ -238,10 +321,10 @@ pub struct CordonOfficerSeen {
     pub place: Vec2,
     pub heading: Vec2,
     pub travelled: f64,
-    /// Seconds he has stood, 0 for one who walks.
-    pub stood: f64,
-    /// Tells his standing about from the others'.
-    pub seed: u32,
+    /// What the last step covered of it.
+    pub covered_last_step: f64,
+    /// How he holds himself where he stands, `None` while he walks.
+    pub stands: Option<StandsNow>,
     pub has_a_pole: bool,
 }
 
@@ -359,7 +442,7 @@ impl Fronts for FakeFronts {
     }
 }
 
-/// A first day, windows and a motion with nothing to them.
+/// A first day and windows with nothing to them.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FakeStill;
 
@@ -375,12 +458,6 @@ impl Windows for FakeStill {
     }
     fn mover_at(&self, _house: u32, _window: Cell, _clock: f64) -> Option<(&'static str, f64)> {
         None
-    }
-}
-
-impl StandingMotion for FakeStill {
-    fn frame(&self, _seed: u32, _now: f64, _stood_since: f64, _keeps_its_head: bool) -> u32 {
-        0
     }
 }
 

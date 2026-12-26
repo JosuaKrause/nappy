@@ -83,10 +83,11 @@ pub const SECTIONS: [Section; 12] = [
             ("velocity.x", F32),
             ("velocity.y", F32),
             ("run excess", F64),
-            // 0 free, 1 detained, 2 led, 3 hidden.
+            // The bits, from the lowest: detained, led, hidden in a hut.
             ("hold", U8),
             // 0 none, 1 soon, 2 now.
             ("alert", U8),
+            // In shares of a cycle.
             ("stride", F64),
         ],
     },

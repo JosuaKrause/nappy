@@ -16,7 +16,8 @@
 /// One part of a step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum StepPart {
-    /// The run's count of played steps, and the doorstep's hold on the cars, which reads where she is.
+    /// The run's count of played steps, and the hold on the sidewalk before her door: it keeps people off there, not cars,
+    /// and is given back in the first step in which she stands off it, from her place after the step before.
     Header,
     /// The resistance, its cordon included. It reads her as she was after the step before.
     Resistance,
@@ -58,6 +59,12 @@ pub enum StepPart {
     /// What the events told her is carried out, and [`crate::HerNow`] is made again: a door that lets her out has put
     /// her on its far side before the crowd reads her.
     HerOrders,
+    /// The first day's start without cars, which `cars` answers for and the root steps, since the crowd's keeper cannot
+    /// name it: from her place of now, after what a door did to her, it has new cars held in its first step and let in once
+    /// she is past the lesson at the crossing or a block off her way ([`crate::CarsMakeWay`]). Right before the crowd, so
+    /// that cars let in come in this same step. **A day with no title before it is held before its crowd is made**, so
+    /// that its cars never were on the street; one behind a title in its first step played.
+    CarFreeStart,
     /// The crowd: the lights and the lanes, the field round her, her and those she touches, then every body's own step.
     Crowd,
     /// What the crowd told her is carried out: the mark over her stands in this step's picture, a shove moves her in her
@@ -76,7 +83,7 @@ pub enum StepPart {
 }
 
 /// A step of a day in the city.
-pub const CITY_STEP: [StepPart; 26] = [
+pub const CITY_STEP: [StepPart; 27] = [
     StepPart::Header,
     StepPart::Resistance,
     StepPart::CarsMakeWay,
@@ -96,6 +103,7 @@ pub const CITY_STEP: [StepPart; 26] = [
     StepPart::CarsMakeWay,
     StepPart::FrontOrders,
     StepPart::HerOrders,
+    StepPart::CarFreeStart,
     StepPart::Crowd,
     StepPart::CrowdsOrders,
     StepPart::Blackout,
@@ -147,6 +155,12 @@ pub enum PicturePart {
     BuildingsDoors,
     /// The city's daylight, by what is left of the day.
     Daylight,
+    /// What glows, before any look draws: [`crate::all_that_lands`] is made anew and kept for the carets of the next steps,
+    /// and `screens` chooses from what charges her now which few things glow, how strongly and in which color, easing each
+    /// from the picture before. It answers with a list of [`crate::SourceId`]s, each with its halo, in the order they were
+    /// chosen; the root holds it for this one picture and traces the halo of each round what that thing's look has drawn.
+    /// Something that is on its way out of the world is let go of first, so that its halo is free for another.
+    Glows,
     /// Every look draws, between the last two steps, and the list is sorted.
     Drawing,
 }
@@ -162,6 +176,7 @@ impl StepPart {
                 | Self::Baby
                 | Self::Contact
                 | Self::TaskDone
+                | Self::CarFreeStart
         );
         let is_hers = matches!(
             self,
@@ -285,6 +300,14 @@ mod tests {
         assert!(place(&CITY_STEP, StepPart::Contact) < place(&CITY_STEP, StepPart::TaskDone));
         assert!(place(&CITY_STEP, StepPart::TaskDone) < place(&CITY_STEP, StepPart::Posters));
         assert!(place(&CITY_STEP, StepPart::TaskDone) < place(&CITY_STEP, StepPart::Events));
+    }
+
+    #[test]
+    fn the_first_days_cars_are_held_or_let_in_from_her_place_of_now_and_before_the_crowd_steps() {
+        let start = place(&CITY_STEP, StepPart::CarFreeStart);
+        assert_eq!(start, place(&CITY_STEP, StepPart::HerOrders) + 1);
+        assert_eq!(start + 1, place(&CITY_STEP, StepPart::Crowd));
+        assert!(!StepPart::CarFreeStart.steps_under(Pause::CityAlone));
     }
 
     #[test]
