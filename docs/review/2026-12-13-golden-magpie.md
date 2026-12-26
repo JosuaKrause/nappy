@@ -16,7 +16,7 @@ Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, wh
 
 - **Her nod.** Her head is 12 degrees down, which was A of the three you were shown. Does she look at the baby, or should it be B (17) or C (22)?
 - **Her ponytail hangs still** as she walks. The other choice is that it swings by about a pixel to either side, which shows from behind and hardly from the side.
-- **Her run** is posed from scratch, at 2.2 cycles a second, and you have not judged it yet. Does she run as she should?
+- **Her run** is posed from scratch, at 2.97 cycles a second, and you have not judged it yet. Does she run as she should?
 - **Her arms** are a fifth shorter than when you called them a little too long. They are bent more since her back is upright, because her shoulders are nearer the bar: at the elbow 71 degrees for 59 as she walks, and 85 for 73 as she runs. Are they right?
 - **The stroller's wheels turn** as it rolls. You can hardly see it: the spokes are muted and a wheel is eight pixels wide, and going north and south nothing inside a wheel shows at all. They could as well stand still.
 - **Going south-east and south-west the near wheel covers the tip of her front shoe**, since the camera looks down a little and the wheel is nearer to it.

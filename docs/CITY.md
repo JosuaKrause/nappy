@@ -2014,7 +2014,7 @@ table above are silent, `CRASH` included — the two cars it leaves in the road 
 crash right now has a full bounding box even though there are gaps in the sprite. the bounding box
 should only be the crashed cars but it should emanate an excitement field that prevents the player
 from walking past it".)* That row is a `SealPlanner` scene rather than a `RoadClosure` — see
-"Sealing the tree" — and it is now solid only where its two cars are, so the debris and the
+"Sealing the tree" — and it is solid only where its two cars are and under whoever stands there, so the
 pavements either side of them are ground she can walk. What closes them is
 `EventCatalogue.CAR_ACCIDENT_INTENSITY`, a field over the scene's own band that costs more than half the
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
@@ -2189,11 +2189,16 @@ tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; 
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
-van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **The burst water main, the longest thing that shuts a
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **Whoever looks on at a crash keeps out of
+the ways she has to go in or out by**: before the mouth of an alley or an archway, behind which are every chalk mark and the
+calm of a courtyard, and before the power station's door, he leaves her own width free in one piece, or the crash is laid on
+the nearest tile where he does, and where its street has none another picture seals it
+(`SealPlanner._has_somebody_in_a_way_in()`). He may stand before a house's door, since nobody goes in there. **The burst water main, the longest thing that shuts a
 street in one piece, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
 no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
-another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
+another of the day's hard pictures that leaves them open, moved along the street to where it does as the main would be, but for
+the fallen tree, which lies at its pit: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
 day draws one. Only where none does the main stands before one. **It never stands in a tree's pit, on a fixture or in a body of the
 region's wall**: where its street has no room for it at all, another picture of the day stands there, one that shuts the whole street
