@@ -83,11 +83,9 @@ const FALLEN_TREE := "events/fallen_tree"
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
-const WORKS_FENCE := "events/works_fence"
-## Directional siblings for the two whole-street scenes. Upright props are authored
+## Directional sibling for the whole-street scene, the fallen tree. It is authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
-const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
 
 # ---------------------------------------------------------- eight-view families ---
 # Every family below shares the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd
@@ -736,7 +734,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CarCrash.on(true).picture()
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
@@ -822,7 +819,7 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		children.beside(StringName(child), native_size(child))
 	return children
 
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `WORKS_FENCE`) draws,
+## Which texture the one "whole scene" seal picture (`FALLEN_TREE`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
@@ -833,11 +830,10 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 ## segments are close enough to square for the dimension swap itself. `EventDef.look()` and
 ## `EventInstance.runs_vertically()` together pick the texture, with no field on the def.
 ##
-## Neither scene has anything that moves.
+## Nothing in the scene moves.
 static func wide_scene_texture(look: EventDef.Look, vertical: bool) -> String:
 	match look:
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE_VERTICAL if vertical else FALLEN_TREE
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
 
 ## The bob a moving event rides on: a stride's worth of lift, once per stride's worth of ground.
@@ -875,14 +871,14 @@ static func largest_mark_rect() -> Rect2:
 ## The one baked page everything in this file draws from.
 const ATLAS_GROUP := &"events"
 ## The pages of the vehicles that stand and may come on any day (`VehicleKit`), held as long as the two above; the raid's
-## van has its page on its own day alone (`ResistanceHappenings.pages_of()`).
+## van has its page on its own day alone (`ResistanceHappenings.pages_of()`). The street's kit is the fence round street works'.
 const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
 	&"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	BarrierKit.PAGE, CarCrash.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still",
+	&"burst_water_main_paved_up", &"burst_water_main_still", &"street_kit",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1014,12 +1010,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CAR_ACCIDENT:
 			for runs_up: bool in [false, true]:
 				_collect(sources, CarCrash.on(runs_up).pictures())
-		EventDef.Look.BURST_MAIN:
+		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
 			_collect(sources, StreetLoop.drawn_as(look).pictures())
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
-		EventDef.Look.WORKS_FENCE:
-			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.IMPACT_CRATER:
