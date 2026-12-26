@@ -16,7 +16,7 @@ pub trait CityChecks {
 
 /// Checks that say yes, but for the cities refused by their place in the order they are asked about, as a maker that
 /// has to draw again meets them.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeChecks {
     /// How many cities are refused before one is taken.
     pub refuses: std::cell::Cell<u32>,

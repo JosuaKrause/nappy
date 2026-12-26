@@ -119,7 +119,7 @@ pub enum Sent {
 }
 
 /// Sends nothing, writes down what it was asked, and lets everything go on.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeSender {
     pub asked: Vec<SendAsk>,
     pub answer: Option<Sent>,

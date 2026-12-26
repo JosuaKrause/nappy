@@ -150,6 +150,9 @@ pub trait LaneKind {
     fn be_told_of_the_road(&mut self, body: &dyn LaneBody, road: RoadBefore);
     /// Whether it has the turn over the people at the curb.
     fn has_its_turn(&self) -> bool;
+    /// Whether the box ahead of its nose covers `her`, at this many times its own width: 1 strikes, 2 sounds the horn.
+    /// The box behind its middle is nobody's danger. A walker's covers nobody.
+    fn covers_ahead(&self, body: &dyn LaneBody, her: Vec2, widths: f64) -> bool;
     /// Whether it sounds its horn for somebody it reaches in this many seconds.
     fn sounds_its_horn_at(&mut self, body: &dyn LaneBody, her: Vec2, seconds: f64) -> bool;
 }
@@ -198,6 +201,15 @@ pub trait Traffic {
     fn is_held(&self, at: Vec2) -> bool;
 }
 
+/// The place `along` a lane and `cross` over it, in a street that runs up the picture or across it.
+pub fn place_in_a_street(runs_up: bool, along: f64, cross: f64) -> Vec2 {
+    if runs_up {
+        Vec2::new(cross, along)
+    } else {
+        Vec2::new(along, cross)
+    }
+}
+
 /// Somebody on foot and the road they go over: what the walkers and the cars both reckon with, so that never both go or
 /// both stand. A value, since a second reckoning of either sum would let the two disagree.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -241,6 +253,8 @@ pub trait CurbLines {
 pub trait Turns {
     /// The turn from a lane into an arm for this vehicle, `None` where there is no room for it.
     fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
+    /// Whether this vehicle is longer than a road is wide, so that its turn swings over every lane of the junction.
+    fn swings_wide(&self, vehicle: &VehicleFootprint) -> bool;
     /// Where the body is after this many px of the turn, and its heading.
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2);
 }
@@ -412,7 +426,7 @@ impl PanOverTheCity for FakeField {
 }
 
 /// A crowd of a test: its bodies, its walkers to take, and a line at each hut that really is one.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeCrowd {
     pub bodies: Vec<LaneBodyNow>,
     /// Those an event may choose: number, place, coat.
@@ -503,7 +517,7 @@ impl HutLines for FakeCrowd {
 }
 
 /// An empty road with every light green: what is taken is written down, and held as long as it is not given back.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeTraffic {
     pub boxes: Vec<(Cell, u8)>,
     pub claimed: Vec<(LaneKey, f64)>,
@@ -591,6 +605,9 @@ impl PastHer for FakePastHer {
 impl Turns for FakePastHer {
     fn turn_into_an_arm(&self, _asked: &TurnAsk) -> Option<TurnNow> {
         None
+    }
+    fn swings_wide(&self, _vehicle: &VehicleFootprint) -> bool {
+        false
     }
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
         let share = if turn.length > 0.0 {

@@ -124,6 +124,13 @@ pub trait PlansTheEscape {
     fn plans_of_the_building(&self, rows: &rows::EventCatalogue) -> Vec<facts::EventPlan>;
 }
 
+/// The seconds until the building's windows flash again from far off, from one draw `u` of 0 to 1. The numbers of its
+/// curve are in the escape's numbers of [`base::tuning`]. Replaces `InteriorScene.distant_flash_wait()`.
+pub fn distant_flash_wait(u: f64) -> f64 {
+    let _ = u;
+    todo!()
+}
+
 /// The day as the screens, the log and the counts read it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DayNow {

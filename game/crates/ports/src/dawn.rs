@@ -172,7 +172,7 @@ pub trait SteppedWork {
 }
 
 /// Ground, plans and room as a test gives them.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeStreet {
     pub offers: Vec<(Cell, f64)>,
     pub stops: Vec<(Vec2, Vec2)>,

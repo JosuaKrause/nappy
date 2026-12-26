@@ -69,7 +69,6 @@ pub struct EventReach {
 
 /// What an event is, each asked of the event's row and its state together.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[allow(clippy::struct_excessive_bools)]
 pub struct EventIs {
     pub ending_the_day: bool,
     pub pursuing: bool,
@@ -89,7 +88,6 @@ pub struct EventIs {
 
 /// What a barrier with a guard is, for the checkpoint that takes her through it.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[allow(clippy::struct_excessive_bools)]
 pub struct GuardNow {
     pub is_a_boom: bool,
     pub is_raised: bool,
@@ -359,7 +357,7 @@ pub struct Caret {
 }
 
 /// The live events of a test: what is given is live, and what is asked for is written down.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeEvents {
     pub ids: Vec<EventId>,
     pub live: Vec<EventNow>,
@@ -495,7 +493,7 @@ pub enum PlanChange {
 }
 
 /// The plans of a test, all within reach that a circle holds.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakePlans {
     pub ids: Vec<PlanId>,
     pub plans: Vec<(EventPlan, Vec2)>,
@@ -537,7 +535,7 @@ impl DaysPlans for FakePlans {
 
 /// Any world of a test, with what was laid on its ground written down. The world itself does not change: a test that needs
 /// ground shut by a body draws it shut.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct FakeGround<W> {
     pub world: W,
     pub held: Vec<(BodyOwner, Vec<Cell>)>,

@@ -13,6 +13,8 @@ pub enum Shine {
     /// `excitement_halo`: the picture's outline alone, in the tint; drawn at each place of [`crate::HALO_PLACES`], and
     /// where two of one halo lie on each other no brighter. Two things with one number are one halo.
     Halo(u32),
+    /// Added to what lies under it and never darker: a lamp's light, and the lamps of a vehicle on a call.
+    Light,
     /// `doorway`: only what lies inside this opening of the world is drawn.
     Doorway(Rect),
     /// `loss_drain`: the colors of everything under it are gone by this share.

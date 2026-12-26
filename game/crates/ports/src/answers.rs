@@ -12,7 +12,7 @@ use std::fmt::Debug;
 ///
 /// A question holds places of 32-bit floats, which have no order and no hash, so the table is a list that is searched.
 /// It is for tests and recordings alone.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Answers<Q, A> {
     said: Vec<(Option<u32>, Q, A)>,
     rest: Option<A>,

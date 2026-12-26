@@ -16,7 +16,8 @@ What a crate may use is clippy's to catch, by the lints game/Cargo.toml switches
 - `base` and `shell` each have a clippy.toml of their own, without the floats and without the clock, which is
   otherwise the workspace's;
 - a field is `pub` only on a plain value, which is a struct that derives `Clone`: what can be copied has nothing
-  to guard. (That such a struct has no closed field beside the open one is clippy's `partial_pub_fields`.)
+  to guard; or on what is lent for one call, a struct whose every field is a borrow and so owns nothing.
+  (That such a struct has no closed field beside the open one is clippy's `partial_pub_fields`.)
 """
 
 from __future__ import annotations
@@ -262,6 +263,7 @@ ATTRIBUTE = re.compile(r"#!?\s*\[")
 LETS_PASS = re.compile(r"\b(?:allow|expect|warn)\s*\(([^)]*)\)")
 DERIVES_CLONE = re.compile(r"\bderive\s*\([^)]*\bClone\b")
 OPEN_FIELD = re.compile(r"pub\s+\w")
+LENT = re.compile(r"'[a-z]\w*\b(?!')")
 
 
 def check_source(text: str) -> list[tuple[int, str]]:
@@ -274,7 +276,8 @@ def check_source(text: str) -> list[tuple[int, str]]:
             if guarded := GUARDED.search(passed.group(1)):
                 found.append((match.start(), f"{guarded.group()} may not be let pass: the rule has no exception here"))
     for at, name, attributes, body in structs(code):
-        if any(OPEN_FIELD.match(field) for field in fields(body)) and not DERIVES_CLONE.search(attributes):
+        lent = all(LENT.search(field) for field in fields(body))
+        if any(OPEN_FIELD.match(field) for field in fields(body)) and not (lent or DERIVES_CLONE.search(attributes)):
             found.append((at, f"{name} has an open field and is no plain value: close its fields, or derive Clone"))
     return [(code.count("\n", 0, at) + 1, message) for at, message in sorted(found)]
 

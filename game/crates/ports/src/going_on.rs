@@ -63,7 +63,7 @@ pub struct LegAsk {
 }
 
 /// Answers what a test or a recording says, by the row's id and the leg.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeMayGoOn(pub crate::Answers<(&'static str, Vec<Vec2>), bool>);
 
 impl MayGoOn for FakeMayGoOn {
@@ -79,7 +79,7 @@ impl MayGoOn for FakeMayGoOn {
 }
 
 /// Lays the legs it is given, by where the asker stands, and drives a path as it is.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeLegs(pub crate::Answers<Vec2, Vec<Vec2>>);
 
 impl LaysLegs for FakeLegs {

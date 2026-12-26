@@ -68,6 +68,13 @@ pub trait WayFinder {
     }
 }
 
+/// How a thing of this row moves over the ground: a vehicle of its size, or on foot where its row lets it.
+/// Replaces `EventInstance.mover_for()`.
+pub fn mover_for(row: &rows::EventDef) -> Mover {
+    let _ = row;
+    todo!()
+}
+
 /// How far a walk came.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Walked {

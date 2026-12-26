@@ -122,6 +122,9 @@ pub trait DayReach {
     fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool;
 }
 
+/// The microseconds of one step that work done ahead may take, over all of it together.
+pub const WORK_AHEAD_BUDGET: u64 = 2000;
+
 /// How much of a step's time work done ahead may take. The shell's clock stands behind it in the game, a fixed one in
 /// a test and in the proof runs, where how far the work came must be the same each run.
 pub trait WorkClock {
@@ -130,7 +133,7 @@ pub trait WorkClock {
 }
 
 /// A clock that goes on by the same amount each time it is read.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakeClock {
     pub now: std::cell::Cell<u64>,
     pub a_look_takes: u64,
@@ -144,7 +147,7 @@ impl WorkClock for FakeClock {
 
 /// A judge with a verdict for each row and place, and a book over the places it is given, which it really keeps: a place
 /// taken is held until it is given back.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct FakePlaces {
     /// What the judge offers, by the row's id and the place's own tiles; `None` for a refusal.
     pub offers: crate::Answers<(&'static str, base::CellRect), Option<EventPlan>>,
