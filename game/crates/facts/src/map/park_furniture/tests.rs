@@ -1332,3 +1332,352 @@ fn a_walk_is_led_round_only_as_deep_as_it_is_asked() {
     assert_eq!(park.led_round(from, to, 0), [to]);
     assert_eq!(park.led_round(from, to, 1).len(), 3, "by two corners");
 }
+
+// ------------------------------------------------------------------- the picking of benches, on a strip ---
+
+/// Benches that face south in a row on a strip, their feet `gaps` px apart one after the next; a foot is 48 wide.
+fn row(gaps: &[f64]) -> Vec<ParkStanding> {
+    let mut x = 100.0;
+    let mut found = vec![bench("south", x, 50.0)];
+    for gap in gaps {
+        x += 48.0 + gap;
+        found.push(bench("south", x, 50.0));
+    }
+    found
+}
+
+/// Which of the offered benches a park of `lots` blocks takes, drawn from `number`: their numbers in the rows, the
+/// place's after the path's `100`.
+fn picked(lots: f64, number: i64, place: &[ParkStanding], path: &[ParkStanding]) -> Vec<usize> {
+    let mut park = strip(120);
+    park.lots = lots;
+    let offered = Offered {
+        by_the_playground: Vec::new(),
+        by_the_place: place.to_vec(),
+        by_a_path: path.to_vec(),
+    };
+    park.pick_benches(&mut base::Random::new(number), &offered);
+    park.benches
+        .iter()
+        .map(|taken| {
+            let in_the_path = path.iter().position(|bench| bench == taken);
+            in_the_path.unwrap_or_else(|| {
+                100 + place
+                    .iter()
+                    .position(|bench| bench == taken)
+                    .expect("offered")
+            })
+        })
+        .collect()
+}
+
+/// In how many of 40 draws both of the first two benches of a row are taken.
+fn both_first(lots: f64, gap: f64, of_the_place: bool) -> usize {
+    // The other two stand far off, so that three benches are there to be had without the second.
+    let pair = row(&[gap, 400.0, 400.0]);
+    let others = row_from(2000.0, 3, 300.0);
+    let base = if of_the_place { 100 } else { 0 };
+    (0..40)
+        .filter(|&number| {
+            let taken = if of_the_place {
+                picked(lots, number, &pair[..2], &others)
+            } else {
+                picked(lots, number, &[], &pair)
+            };
+            taken.contains(&base) && taken.contains(&(base + 1))
+        })
+        .count()
+}
+
+/// `many` benches that face south, `apart` px from one middle to the next, the first at `x`.
+fn row_from(x: f64, many: usize, apart: f64) -> Vec<ParkStanding> {
+    (0..many)
+        .map(|at| bench("south", x + apart * at as f64, 50.0))
+        .collect()
+}
+
+/// A block and a half is still a small park: 90 px are kept between benches along a path, 150 in a large one.
+#[test]
+fn along_a_path_benches_stand_90_px_apart_and_150_in_a_large_park() {
+    for lots in [1.0, 1.5] {
+        assert_eq!(both_first(lots, 89.0, false), 0, "{lots}");
+        assert!(both_first(lots, 91.0, false) > 0, "{lots}");
+    }
+    assert_eq!(both_first(1.6, 149.0, false), 0);
+    assert!(both_first(1.6, 151.0, false) > 0);
+}
+
+#[test]
+fn between_any_two_benches_40_px_stay_free() {
+    assert_eq!(both_first(1.6, 39.0, true), 0);
+    assert_eq!(both_first(1.6, 41.0, true), 40);
+}
+
+#[test]
+fn one_bench_stands_round_an_empty_open_place_and_four_round_a_large_parks() {
+    let place = row_from(100.0, 6, 220.0);
+    let path = row_from(1900.0, 6, 220.0);
+    let of_the_place = |lots: f64, number: i64| {
+        picked(lots, number, &place, &path)
+            .iter()
+            .filter(|&&taken| taken >= 100)
+            .count()
+    };
+    for number in 0..6 {
+        assert_eq!(of_the_place(1.0, number), 1, "{number}");
+        assert_eq!(of_the_place(1.5, number), 1, "not large yet");
+        assert_eq!(of_the_place(4.0, number), 4, "{number}");
+    }
+}
+
+#[test]
+fn a_park_has_12_benches_at_most_and_owes_one_for_every_block_begun() {
+    let path = row_from(100.0, 16, 220.0);
+    assert_eq!(picked(10.0, 1, &[], &path).len(), 12);
+    // 4.1 blocks: six are wanted and five owed, and of the place four are taken before the fifth is looked for.
+    let place = row_from(100.0, 8, 220.0);
+    assert_eq!(picked(4.0, 1, &place, &[]).len(), 4);
+    assert_eq!(picked(4.1, 1, &place, &[]).len(), 5);
+}
+
+/// 40 orders are tried for a park that is left short, and the first of those that take most is kept.
+#[test]
+fn of_equally_full_orders_of_picking_benches_the_first_is_kept() {
+    let path = row(&[10.0]);
+    let mut kept = [0, 0];
+    for number in 0..20 {
+        let first = base::Random::new(number).randi_range(0, 1) as usize;
+        assert_eq!(picked(1.0, number, &[], &path), [first], "{number}");
+        kept[first] += 1;
+    }
+    assert!(kept[0] > 0 && kept[1] > 0);
+}
+
+#[test]
+fn a_bench_still_owed_is_looked_for_by_the_place_then_the_playground_then_a_path() {
+    let benches = row(&[50.0, 50.0]);
+    let offered = Offered {
+        by_the_playground: vec![benches[0].clone()],
+        by_the_place: vec![benches[1].clone()],
+        by_a_path: vec![benches[2].clone()],
+    };
+    let order = [1, 0, 2].map(|at| benches[at].clone());
+    assert_eq!(offered.anywhere(), order);
+}
+
+#[test]
+fn of_two_benches_that_have_the_middle_alike_a_draw_says_which_comes_first() {
+    let offered = [bench("east", 400.0, 50.0), bench("west", 600.0, 50.0)];
+    let mut taken = [0, 0];
+    for number in 0..20 {
+        let mut park = strip(30);
+        park.middle = Some(standing("statue", 500.0, 50.0));
+        park.take_the_straightest(&mut base::Random::new(number), &offered, 1);
+        let mut twin = base::Random::new(number);
+        let draws = [twin.randf(), twin.randf()];
+        let first = usize::from(draws[1] < draws[0]);
+        assert_eq!(park.benches, offered[first..=first], "{number}");
+        taken[first] += 1;
+    }
+    assert!(taken[0] > 0 && taken[1] > 0);
+}
+
+// ------------------------------------------------------------------------------------ the lamps, on a strip ---
+
+/// A lamp a place, at these across a strip.
+fn lamps_at(across: &[f64]) -> Vec<ParkStanding> {
+    across.iter().map(|&x| standing(LAMP, x, 60.0)).collect()
+}
+
+/// The lamps of one way from the west to `end`, with places at `across`, in a park of `lots` blocks whose ways meet
+/// at `meets`: where across they stand.
+fn lit(lots: f64, end: f64, meets: f64, across: &[f64]) -> Vec<f64> {
+    let mut park = strip(60);
+    park.lots = lots;
+    let way = ParkWay::new(&[v(0.0, 48.0), v(end, 48.0)]);
+    let ways = [(way, lamps_at(across))];
+    park.light_the_ways(&mut base::Random::new(3), &ways, v(meets, 60.0));
+    park.lamps.iter().map(|lamp| lamp.at().x()).collect()
+}
+
+#[test]
+fn a_lamp_stands_nearest_each_ways_end_and_one_nearest_where_they_meet() {
+    let across = [100.0, 500.0, 880.0];
+    assert_eq!(lit(1.0, 900.0, 120.0, &across), [880.0, 100.0]);
+    assert_eq!(lit(1.0, 900.0, 520.0, &across), [880.0, 500.0]);
+}
+
+#[test]
+fn only_a_large_park_has_more_lamps_all_along() {
+    let across = [100.0, 400.0, 700.0, 1000.0, 1300.0, 1600.0];
+    assert_eq!(lit(1.5, 1700.0, 100.0, &across), [1600.0, 100.0]);
+    let mut all = lit(1.6, 1700.0, 100.0, &across);
+    all.sort_by(f64::total_cmp);
+    assert_eq!(all, across);
+}
+
+#[test]
+fn a_park_with_no_lamp_is_tried_6_14_22_and_30_px_off_its_ways_until_one_stands() {
+    let tried = |lamps: Vec<ParkStanding>, found_at: f64| {
+        let mut park = strip(30);
+        park.lamps = lamps;
+        let mut offs = Vec::new();
+        park.light_by_the_edge(v(0.0, 0.0), |_, off| {
+            offs.push(off);
+            lamps_at(if off == found_at { &[300.0] } else { &[] })
+        });
+        (offs, park.lamps.len())
+    };
+    assert_eq!(tried(Vec::new(), 0.0), (vec![6.0, 14.0, 22.0, 30.0], 0));
+    assert_eq!(tried(Vec::new(), 22.0), (vec![6.0, 14.0, 22.0], 1));
+    assert_eq!(tried(lamps_at(&[900.0]), 6.0), (vec![], 1));
+}
+
+/// A lamp's foot reaches 4 px nearer the viewer than its place, and the strip is 96 px deep.
+#[test]
+fn the_last_resorts_lamp_may_stand_10_px_in_from_the_edge() {
+    let stands = |y: f64| {
+        let mut park = strip(30);
+        park.light_by_the_edge(v(0.0, 0.0), |_, _| vec![standing(LAMP, 300.0, y)]);
+        !park.lamps.is_empty()
+    };
+    assert!(stands(81.5));
+    assert!(!stands(82.5));
+}
+
+// --------------------------------------------------------------------------------------------- the trees ---
+
+/// The places the search for groups hands on, and the kinds it hands with each, on a lawn `side` px each way whose
+/// corner is at (1000, 2000). A group stands at a place where `stands` says so of its number; the park is never
+/// full.
+fn places_tried(
+    lots: f64,
+    side: f64,
+    stands: impl Fn(usize) -> bool,
+) -> Vec<(Vec2, Vec<&'static str>)> {
+    let mut found = Vec::new();
+    let lawn = Rect::new(1000.0, 2000.0, side, side);
+    seek_places_for_groups(&mut base::Random::new(7), lawn, lots, |_, at, kinds| {
+        found.push((at, kinds.to_vec()));
+        (stands(found.len() - 1), false)
+    });
+    found
+}
+
+#[test]
+fn a_park_is_searched_80_places_a_block_and_no_more_once_it_is_full() {
+    // All of a lawn this small is by its edge, so no place is passed over.
+    assert_eq!(places_tried(1.0, 100.0, |_| false).len(), 80);
+    assert_eq!(places_tried(2.5, 100.0, |_| false).len(), 200);
+    let mut asked = 0;
+    let lawn = Rect::new(0.0, 0.0, 100.0, 100.0);
+    seek_places_for_groups(&mut base::Random::new(7), lawn, 1.0, |_, _, _| {
+        asked += 1;
+        (false, asked == 3)
+    });
+    assert_eq!(asked, 3);
+}
+
+/// A place is drawn across and then down. Within 80 px of the edge it is tried, and farther in one time in four, by
+/// a draw made only there; each band has its own kinds, one as often as it is named.
+#[test]
+fn places_by_the_edge_are_all_tried_and_one_in_four_farther_in_with_their_own_kinds() {
+    let by_the_edge = vec![
+        "wood_pine",
+        "park_oak",
+        "wood_beech",
+        "park_maple",
+        "park_birch",
+    ];
+    let within = vec!["park_maple", "park_birch", "park_oak", "park_birch"];
+    let tried = places_tried(30.0, 400.0, |_| false);
+    let mut twin = base::Random::new(7);
+    let mut expected = Vec::new();
+    for _ in 0..2400 {
+        let x = twin.randf_range(1000.0, 1400.0);
+        let y = twin.randf_range(2000.0, 2400.0);
+        let at = Vec2::new(x, y);
+        let is_inland = Rect::new(1080.0, 2080.0, 240.0, 240.0).has_point(at);
+        if is_inland && twin.randf() < 0.75 {
+            continue;
+        }
+        let kinds = if is_inland { &within } else { &by_the_edge };
+        expected.push((at, kinds.clone()));
+    }
+    assert_eq!(tried, expected);
+}
+
+/// The places drawn for a lawn whose every place is by its edge, but for those nearer than 96 px to one where a
+/// group stands.
+fn apart_from_the_groups(stands: impl Fn(usize) -> bool) -> Vec<Vec2> {
+    let mut twin = base::Random::new(7);
+    let mut found: Vec<Vec2> = Vec::new();
+    let mut groups: Vec<Vec2> = Vec::new();
+    for _ in 0..2400 {
+        let x = twin.randf_range(1000.0, 1150.0);
+        let y = twin.randf_range(2000.0, 2150.0);
+        let at = Vec2::new(x, y);
+        if groups.iter().all(|group| group.distance_to(at) >= 96.0) {
+            if stands(found.len()) {
+                groups.push(at);
+            }
+            found.push(at);
+        }
+    }
+    found
+}
+
+#[test]
+fn no_place_is_tried_within_96_px_of_a_group_that_stands() {
+    let places = |stands: fn(usize) -> bool| -> Vec<Vec2> {
+        places_tried(30.0, 150.0, stands)
+            .into_iter()
+            .map(|(at, _)| at)
+            .collect()
+    };
+    for stands in [|_| false, |number| number == 0, |_| true] {
+        assert_eq!(places(stands), apart_from_the_groups(stands));
+    }
+    assert!(places(|_| true).len() < places(|_| false).len());
+}
+
+#[test]
+fn thirty_two_places_are_tried_for_each_tree_of_a_group() {
+    for number in 0..8 {
+        let mut park = deep_strip();
+        park.open_lawn_at = v(500.0, 90.0);
+        park.open_lawn_reach = 1.0e9;
+        let mut rng = base::Random::new(number);
+        let kinds = ["park_maple", "park_birch"];
+        assert!(!park.plant_a_group(&mut rng, v(500.0, 90.0), &kinds, 100, &mut Vec::new()));
+        let mut twin = base::Random::new(number);
+        twin.randi_range(0, 1);
+        let many = twin.randi_range(2, 5);
+        twin.randf();
+        // An angle and a distance each.
+        for _ in 0..many * 32 * 2 {
+            twin.randf();
+        }
+        assert_eq!(rng.randf(), twin.randf(), "{number}");
+    }
+}
+
+// ----------------------------------------------------------------------------------------------- the walk ---
+
+/// Five things, each in the way of the walk to a corner of the one before it, so that how deep a walk is led shows.
+#[test]
+fn a_walk_is_led_round_four_things_deep() {
+    let mut park = strip(30);
+    park.solids = vec![
+        standing("statue", 2000.0, 1000.0),
+        standing("statue", 1142.0, 972.0),
+        standing("statue", 1143.0, 1007.0),
+        standing("statue", 939.0, 957.0),
+        standing("park_oak", 733.0, 965.0),
+    ];
+    let (from, to) = (v(0.0, 1000.0), v(3000.0, 1000.0));
+    let way = park.way_round_what_stands(from, to);
+    assert_eq!(way, park.led_round(from, to, 4));
+    assert_ne!(way, park.led_round(from, to, 3));
+    assert_ne!(way, park.led_round(from, to, 5));
+}
