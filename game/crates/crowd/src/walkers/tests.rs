@@ -338,3 +338,27 @@ fn what_the_steps_of_the_walkers_cost() {
     let walks = walked(walkers, steps, are_seen);
     assert_eq!(walks.len(), steps as usize + 1);
 }
+
+#[test]
+fn a_hut_is_asked_of_the_street_that_runs_his_way_and_only_its_own_leaves_it() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let mut huts = Huts::new(&lattice);
+    let hut = GateId(0);
+    // On the second street up at its far edge, a px count no street across has.
+    let at = Vec2::new(
+        lattice.up().end_px(1) - 10.0,
+        lattice.across().start_px(1) - 100.0,
+    );
+    huts.open_for_the_day(&[(hut, at)]);
+    let way = Vec2::DOWN;
+    assert_eq!(
+        huts.in_front_of(hut, at - way * 50.0, way, 100.0),
+        Some(50.0)
+    );
+    huts.join(hut, walker(1));
+    huts.join(hut, walker(2));
+    assert!(huts.admit(hut, walker(1)));
+    huts.leave(hut, walker(2));
+    huts.join(hut, walker(3));
+    assert!(!huts.admit(hut, walker(3)), "the one inside is still there");
+}
