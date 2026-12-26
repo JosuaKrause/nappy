@@ -1853,9 +1853,11 @@ A walk's margin is about 13 px, a run's about 18 and an ease's several times tha
 frame, with the camera moved inside the tick as the game's events move it, of a walk, a run, a reversal, dodges
 every nine and every three ticks, the ease onto a hut and its release with her standing and running, a
 checkpoint's moves at its own distances, and a day's start (`tests/test_camera_view_gap.gd`,
-which fails a margin the camera outruns). The events run before her in the tick, so the decisions read the
-place the camera held on the tick before. Two runs of a day compare equal on every tick with their
-drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
+which fails a margin the camera outruns). The events run after her in the tick, once her camera's place
+is held, so what they decide reads the place of that tick; the day's own step (`main`, with the
+resistance), which runs before her, reads the view the events were told on the tick before. Two runs of a
+day compare equal on every tick with their drawn frames put out of step on purpose
+(`tests/test_repeatable_day.gd`).
 
 ## A device that falls behind
 

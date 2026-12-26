@@ -72,6 +72,7 @@ navy walls and a gray hipped roof of ribbed metal were noted and nothing of them
 - "Boom beside its photographs -- how is the anchor and counterweight in front of the sand bags? that doesn't look right." (inbox #2830 in bouncy-bunny): no sandbag lies where the cabinet and the counterweight stand and sink to. `test_barrier_kit`, picture `boom-beside-its-photographs.webp`.
 - "also the counter weight is bigger" · "needs to be bigger" (inbox #2830 in bouncy-bunny): a block 15 px wide and 10 long, where it was 11 and 9, and nearly twice as thick. Picture `boom-beside-its-photographs.webp`.
 - "New boom goes up and down (clip -- here the counterweight is behind the building" (inbox #2830 in bouncy-bunny): it is drawn before the booth in all six positions, on both kinds of street. `test_boom_look`, clip `boom-goes-up-and-down.webp`.
+- "Boom looks correct now" (inbox #2882 in plush-hedgehog): an approval, asked whether the counterweight is big enough now and whether, on a street running across, it is still clear at once that the way is shut. The counterweight, the sandbags and the arm on both kinds of street stay as they are.
 - "think about purposes of different parts when modeling" (inbox #2816 in grassy-egret): the list of parts and what each does is in the evidence's README, and the model follows it.
 
 **The booths**
