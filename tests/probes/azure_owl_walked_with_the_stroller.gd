@@ -15,7 +15,8 @@ extends RefCounted
 ## walk is begun again where she stands, so that she is led on for `SECONDS`.
 ##
 ## **How she walks**: the way the arrow says, `AZURE_OWL_LAG` after it says it; with the house alone or another thought
-## up, on as she went.
+## up, on as she went. Passers-by shove her aside as they brush past: more than `SHOVED` px off the line she goes along
+## she steers back to it.
 ##
 ## **What is counted.** Each is a failing of the arrow but *home*:
 ## - *crosswalk*: "I shouldn't walk in the road" goes up while the arrow stands or within `JUST_NOW` of it.
@@ -38,6 +39,7 @@ const JUST_NOW := 0.6
 const HELD := 0.6
 ## How long she is held before she lines herself up.
 const HELD_AT_FIRST := 0.1
+const SHOVED := 6.0
 const READ := 0.95
 const BEFORE := 6
 const WAYS := {"l": Vector2i.LEFT, "r": Vector2i.RIGHT, "u": Vector2i.UP, "d": Vector2i.DOWN}
@@ -211,7 +213,8 @@ func _a_walk(start: _Start) -> void:
 	_arrow_last = -10.0
 	_said = []
 	_found = {"house": 0.0, "arrow": 0.0}
-	var walk := {"goes": start.way, "to_go": start.way, "due": 0.0, "held": 0.0, "lines_up": false, "at": _her.global_position}
+	var walk := {"goes": start.way, "to_go": start.way, "due": 0.0, "held": 0.0, "lines_up": false,
+			"line": _her.global_position, "at": _her.global_position}
 	await PhysicsTicks.pass_ticks_faster(_t, PhysicsTicks.ticks_for(SECONDS), PhysicsTicks.FASTER,
 			func(_ran: int) -> bool: return _a_tick(walk))
 	_let_go()
@@ -255,17 +258,25 @@ func _a_tick(walk: Dictionary) -> bool:
 			walk["due"] = _clock + _lag
 	if walk["goes"] != walk["to_go"] and _clock >= float(walk["due"]):
 		walk["goes"] = walk["to_go"]
+		walk["line"] = _her.global_position
 		_steer(walk["goes"] as Vector2i)
 	var is_held: bool = _up == &"head_home" and _arrow != Vector2i.ZERO and _arrow == walk["goes"] and moved < 1.0 \
 			and not _her.is_detained()
 	walk["held"] = float(walk["held"]) + delta if is_held else 0.0
 	if float(walk["held"]) >= HELD:
 		_fail("held")
+	var way := walk["goes"] as Vector2i
 	if float(walk["held"]) >= HELD_AT_FIRST:
-		_line_her_up(tile, walk["goes"] as Vector2i)
+		walk["line"] = _map.tile_to_world(tile)
+	var off := (walk["line"] as Vector2) - _her.global_position
+	off -= Vector2(way) * off.dot(way)
+	var goes_back := off.length() > (1.0 if walk["lines_up"] else SHOVED)
+	if goes_back:
+		_steer(way)
+		_step_aside(off)
 	elif walk["lines_up"]:
-		_steer(walk["goes"] as Vector2i)
-	walk["lines_up"] = float(walk["held"]) >= HELD_AT_FIRST
+		_steer(way)
+	walk["lines_up"] = goes_back
 	return false
 
 func _on_up(id: StringName, direction: Vector2i, _about: StringName, _thing: int, _called: StringName) -> void:
@@ -301,10 +312,9 @@ func _steer(way: Vector2i) -> void:
 	if KEYS.has(way):
 		Input.action_press(KEYS[way] as String)
 
-## A step to the side, toward the middle of the lane she goes along.
-func _line_her_up(tile: Vector2i, way: Vector2i) -> void:
-	var off := _map.tile_to_world(tile) - _her.global_position
-	var aside := Vector2i(Vector2(signf(off.x), 0.0) if way.x == 0 else Vector2(0.0, signf(off.y)))
+## A step to the side, back to the line she goes along, `off` from where she is.
+func _step_aside(off: Vector2) -> void:
+	var aside := Vector2i(off.sign()) if absf(off.x) < 0.01 or absf(off.y) < 0.01 else Vector2i.ZERO
 	if KEYS.has(aside):
 		Input.action_press(KEYS[aside] as String)
 
