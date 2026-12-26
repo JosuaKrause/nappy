@@ -1,7 +1,15 @@
 # What one part of the old game asks of another, one line a member. A line: the asking part, the class, the member, how
 # it is asked, how often, one place, and the head that meets it (crate::module::Name::function) or `away: ` and why.
 # A line with no answer or with `maybe: ` is open. tools/game_contracts.py writes, fills and checks it,
-# and its header says how.
+# and its header says how. Some answers are given in groups, by one rule each:
+# - `new`: a value is made by naming its type or by the function that makes it; `the-game::Class` is made by the root.
+# - `away: a node`: the engine's own members of what is drawn (its place, its name, whether it is shown, its freeing).
+#   Nothing that is drawn is kept: each picture has a list of its own, and what no look puts on it is not there.
+# - `away: by the look`: what a thing asks of its own picture. In the new game it knows none: it makes a value of what
+#   is to be seen (ports::HerSeen, ports::CrowdSeen), and its look (paint::Look) picks and places the picture from that.
+# - `away: the sheets`: nobody holds a sheet; the shell keeps those that the list of a picture names.
+# - `away: nothing is put away`: no thing is dropped while it is far off and built again as she comes near.
+# - `away: timed from outside`: no part times itself; the root measures round its call.
 
 ## an-event
 the-event-manager	AskedAgain	is_due	calls	2	src/events/simulation/event_spawner.gd:408	ports::AskedAgain::is_due
@@ -334,7 +342,7 @@ the-event-manager	FireStreets	new	makes	1	src/events/simulation/sited_ground.gd:
 street-things	FireStreets	plan_day	calls	1	src/city/city.gd:1496
 street-things	FireStreets	summary_words	calls	1	src/city/city.gd:1498	facts::FireStreets::summary_words
 resistance	NarrowTargetPool	tiles	calls	5	src/resistance/resistance_director.gd:499
-city-making	RegionPlanner	assign	calls	1	src/city/city_generator.gd:285
+city-making	RegionPlanner	assign	calls	1	src/city/city_generator.gd:285	ports::CityChecks::assign_regions
 dawn-phases	RegionPlanner	boundary_segments	calls	1	src/events/model/mast_sites.gd:267	facts::map::city_map::CityMap::boundary_segments
 dawn-phases	RegionPlanner	door_positions	calls	1	src/events/model/mast_sites.gd:268	facts::map::city_map::CityMap::door_positions
 city-making	RegionPlanner	ground_region_of	calls	2	src/city/city_generator.gd:1685	facts::map::city_map::CityMap::ground_region_of
@@ -509,25 +517,25 @@ an-event	GiveWay	junction_at	calls	2	src/events/simulation/behaviours/event_car_
 crowd	GiveWay	junction_at	calls	3	src/crowd/car_over_a_line.gd:119	base::crowd_numbers::junction_at
 an-event	GiveWay	stop_line	calls	1	src/events/simulation/behaviours/event_car_driving.gd:331	base::crowd_numbers::stop_line
 crowd	GiveWay	stop_line	calls	2	src/crowd/car_strategy.gd:1534	base::crowd_numbers::stop_line
-crowd	LaneBerth	KEEPS_CLEAR	reads	3	src/crowd/car_strategy.gd:627
-an-event	LaneBerth	as_it_is	calls	2	src/events/simulation/behaviours/event_car_berth.gd:24
-crowd	LaneBerth	begin_at	calls	2	src/crowd/car_strategy.gd:293
-an-event	LaneBerth	beside	calls	1	src/events/simulation/behaviours/event_car_driving.gd:452
-crowd	LaneBerth	beside	calls	2	src/crowd/car_strategy.gd:586
+crowd	LaneBerth	KEEPS_CLEAR	reads	3	src/crowd/car_strategy.gd:627	ports::Berth::KEEPS_CLEAR
+an-event	LaneBerth	as_it_is	calls	2	src/events/simulation/behaviours/event_car_berth.gd:24	ports::Berth
+crowd	LaneBerth	begin_at	calls	2	src/crowd/car_strategy.gd:293	ports::Berth::begin_at
+an-event	LaneBerth	beside	calls	1	src/events/simulation/behaviours/event_car_driving.gd:452	ports::PastHer::berth_beside
+crowd	LaneBerth	beside	calls	2	src/crowd/car_strategy.gd:586	ports::PastHer::berth_beside
 an-event	LaneBerth	drives	calls	1	src/events/simulation/behaviours/event_car_berth.gd:61	ports::Berth::drives
 crowd	LaneBerth	drives	calls	1	src/crowd/car_strategy.gd:269	ports::Berth::drives
-an-event	LaneBerth	keep	calls	1	src/events/simulation/behaviours/event_car_berth.gd:38
-crowd	LaneBerth	keep	calls	2	src/crowd/car_strategy.gd:268
+an-event	LaneBerth	keep	calls	1	src/events/simulation/behaviours/event_car_berth.gd:38	ports::Berth::keeps
+crowd	LaneBerth	keep	calls	2	src/crowd/car_strategy.gd:268	ports::Berth::keeps
 an-event	LaneBerth	lay	calls	1	src/events/simulation/behaviours/event_car_berth.gd:77	ports::Berth::lay
 crowd	LaneBerth	lay	calls	1	src/crowd/car_strategy.gd:707	ports::Berth::lay
-an-event	LaneBerth	new	makes	2	src/events/simulation/behaviours/event_car_berth.gd:9
-crowd	LaneBerth	new	makes	1	src/crowd/car_strategy.gd:118
+an-event	LaneBerth	new	makes	2	src/events/simulation/behaviours/event_car_berth.gd:9	ports::Berth
+crowd	LaneBerth	new	makes	1	src/crowd/car_strategy.gd:118	ports::Berth
 an-event	LaneBerth	over	calls	2	src/events/simulation/behaviours/event_car_berth.gd:43	ports::Berth::over
 crowd	LaneBerth	over	calls	2	src/crowd/car_strategy.gd:270	ports::Berth::over
 crowd	LaneBerth	over_after	calls	1	src/crowd/car_strategy.gd:697	ports::Berth::over_after
-crowd	LaneBerth	spare_in	calls	1	src/crowd/car_strategy.gd:1102
-an-event	LaneBerth	toward_the_middle	calls	1	src/events/simulation/behaviours/event_car_berth.gd:73
-crowd	LaneBerth	toward_the_middle	calls	1	src/crowd/car_strategy.gd:707
+crowd	LaneBerth	spare_in	calls	1	src/crowd/car_strategy.gd:1102	ports::Berth::spare_in
+an-event	LaneBerth	toward_the_middle	calls	1	src/events/simulation/behaviours/event_car_berth.gd:73	ports::Berth::toward_the_middle
+crowd	LaneBerth	toward_the_middle	calls	1	src/crowd/car_strategy.gd:707	ports::Berth::toward_the_middle
 an-event	Navigator	LOOKS_ROUND_AFTER	reads	2	src/events/simulation/behaviours/event_departure.gd:227
 event-looks	Navigator	MAKES_GROUND	reads	1	src/events/simulation/views/charging_dog_look.gd:95	base::crowd_numbers::MAKES_GROUND
 an-event	Navigator	clear_line	calls	2	src/events/simulation/event_instance.gd:1955	ports::WayFinder::clear_line
@@ -621,27 +629,27 @@ resistance	WalkField	nearest_at	calls	1	src/resistance/resistance_director.gd:39
 resistance	WalkField	start	calls	2	src/resistance/resistance_director.gd:3954
 resistance	WalkField	swept_for	calls	1	src/resistance/resistance_director.gd:4011
 the-cordon	WalkFieldRepair	shut_more	calls	1	src/resistance/kept_walk_field.gd:52	maybe: ports::DayReach::shut_more
-crowd	WayPastHer	Brakes	reads	1	src/crowd/car_strategy.gd:131
-an-event	WayPastHer	NOTICES_WITHIN	reads	1	src/events/simulation/behaviours/event_car_driving.gd:415
-an-event	WayPastHer	StandsAtOnce	reads	2	src/events/simulation/behaviours/event_car_driving.gd:416
-an-event	WayPastHer	ask_to_set_off	calls	1	src/events/simulation/behaviours/event_car_driving.gd:421
-crowd	WayPastHer	ask_to_set_off	calls	1	src/crowd/car_strategy.gd:577
-crowd	WayPastHer	behind_one_that_stands	calls	1	src/crowd/car_strategy.gd:572
-an-event	WayPastHer	holds_before_the_junction	calls	3	src/events/simulation/behaviours/event_car_driving.gd:330	maybe: ports::PastHerAnswer::holds_before_the_junction
-crowd	WayPastHer	holds_before_the_junction	calls	1	src/crowd/crowd.gd:1149	maybe: ports::PastHerAnswer::holds_before_the_junction
-crowd	WayPastHer	is_worked_out	calls	1	src/crowd/crowd.gd:894	maybe: ports::PastHerAnswer::is_worked_out
-an-event	WayPastHer	may_set_off	calls	1	src/events/simulation/behaviours/event_car_driving.gd:253	ports::PastHer::may_set_off
-crowd	WayPastHer	may_set_off	calls	1	src/crowd/car_strategy.gd:499	ports::PastHer::may_set_off
-an-event	WayPastHer	new	makes	3	src/events/simulation/behaviours/event_car_driving.gd:104	the-game::WayPastHer
-crowd	WayPastHer	new	makes	8	src/crowd/car_strategy.gd:108	the-game::WayPastHer
+crowd	WayPastHer	Brakes	reads	1	src/crowd/car_strategy.gd:131	ports::Brakes
+an-event	WayPastHer	NOTICES_WITHIN	reads	1	src/events/simulation/behaviours/event_car_driving.gd:415	ports::Brakes::NOTICES_WITHIN
+an-event	WayPastHer	StandsAtOnce	reads	2	src/events/simulation/behaviours/event_car_driving.gd:416	ports::Brakes::StandsAtOnce
+an-event	WayPastHer	ask_to_set_off	calls	1	src/events/simulation/behaviours/event_car_driving.gd:421	ports::PastHer::may_set_off
+crowd	WayPastHer	ask_to_set_off	calls	1	src/crowd/car_strategy.gd:577	ports::PastHer::may_set_off
+crowd	WayPastHer	behind_one_that_stands	calls	1	src/crowd/car_strategy.gd:572	ports::PastHerAnswer::BEHIND_ONE_THAT_STANDS
+an-event	WayPastHer	holds_before_the_junction	calls	3	src/events/simulation/behaviours/event_car_driving.gd:330	ports::PastHerAnswer::holds_before_the_junction
+crowd	WayPastHer	holds_before_the_junction	calls	1	src/crowd/crowd.gd:1149	ports::PastHerAnswer::holds_before_the_junction
+crowd	WayPastHer	is_worked_out	calls	1	src/crowd/crowd.gd:894	ports::PastHerAnswer::is_worked_out
+an-event	WayPastHer	may_set_off	calls	1	src/events/simulation/behaviours/event_car_driving.gd:253	ports::PastHerAnswer::may_set_off
+crowd	WayPastHer	may_set_off	calls	1	src/crowd/car_strategy.gd:499	ports::PastHerAnswer::may_set_off
+an-event	WayPastHer	new	makes	3	src/events/simulation/behaviours/event_car_driving.gd:104	ports::PastHerAnswer::NOTHING
+crowd	WayPastHer	new	makes	8	src/crowd/car_strategy.gd:108	ports::PastHerAnswer::NOTHING
 an-event	WayPastHer	of	calls	1	src/events/simulation/behaviours/event_car_driving.gd:418	ports::PastHer::of
 crowd	WayPastHer	of	calls	1	src/crowd/car_strategy.gd:574	ports::PastHer::of
-an-event	WayPastHer	pace	calls	3	src/events/simulation/behaviours/event_car_driving.gd:200
-crowd	WayPastHer	pace	calls	2	src/crowd/car_strategy.gd:487
-an-event	WayPastHer	room	calls	1	src/events/simulation/behaviours/event_car_driving.gd:317
-crowd	WayPastHer	room	calls	1	src/crowd/car_strategy.gd:488
-crowd	WayPastHer.Brakes	new	makes	1	src/crowd/car_strategy.gd:131	ports::Brakes
-an-event	WayPastHer.StandsAtOnce	new	makes	2	src/events/simulation/behaviours/event_car_driving.gd:416
+an-event	WayPastHer	pace	calls	3	src/events/simulation/behaviours/event_car_driving.gd:200	ports::PastHerAnswer::pace
+crowd	WayPastHer	pace	calls	2	src/crowd/car_strategy.gd:487	ports::PastHerAnswer::pace
+an-event	WayPastHer	room	calls	1	src/events/simulation/behaviours/event_car_driving.gd:317	ports::PastHerAnswer::room
+crowd	WayPastHer	room	calls	1	src/crowd/car_strategy.gd:488	ports::PastHerAnswer::room
+crowd	WayPastHer.Brakes	new	makes	1	src/crowd/car_strategy.gd:131	ports::Brakes::Braking
+an-event	WayPastHer.StandsAtOnce	new	makes	2	src/events/simulation/behaviours/event_car_driving.gd:416	ports::Brakes::StandsAtOnce
 
 ## hints
 screens	BackToRouteWatcher	SHUT_WAY	reads	2	src/ui/hint_words.gd:68	rows::picture_names::SHUT_WAY
@@ -678,14 +686,14 @@ screens	WalkThroughHutWatcher	HUT	reads	1	src/ui/hint_words.gd:34	rows::picture_
 ## ports
 an-event	DoorHolds	huts	calls	1	src/events/simulation/behaviours/event_door_queue.gd:110
 the-event-manager	DoorHolds	new	makes	1	src/events/simulation/event_manager.gd:52
-day-flow	EventBus	baby_state_changed	listens	1	src/day/day_controller.gd:73
-her	EventBus	baby_state_changed	tells	1	src/player/baby.gd:579
-screens	EventBus	baby_state_changed	listens	1	src/ui/hud.gd:117
-the-run-log	EventBus	baby_state_changed	listens	1	src/telemetry/telemetry_observer.gd:286
+day-flow	EventBus	baby_state_changed	listens	1	src/day/day_controller.gd:73	ports::Told::BabyStateChanged
+her	EventBus	baby_state_changed	tells	1	src/player/baby.gd:579	ports::Told::BabyStateChanged
+screens	EventBus	baby_state_changed	listens	1	src/ui/hud.gd:117	ports::Told::BabyStateChanged
+the-run-log	EventBus	baby_state_changed	listens	1	src/telemetry/telemetry_observer.gd:286	ports::Told::BabyStateChanged
 day-flow	EventBus	calm_ground_entered	tells	1	src/day/day_controller.gd:219
 saves-and-counts	EventBus	calm_ground_entered	reads	1	src/autoload/visit_counter.gd:160
-crowd	EventBus	car_near_miss	tells	1	src/crowd/crowd.gd:1665
-the-run-log	EventBus	car_near_miss	listens	1	src/telemetry/telemetry_observer.gd:289
+crowd	EventBus	car_near_miss	tells	1	src/crowd/crowd.gd:1665	ports::Told::CarNearMiss
+the-run-log	EventBus	car_near_miss	listens	1	src/telemetry/telemetry_observer.gd:289	ports::Told::CarNearMiss
 saves-and-counts	EventBus	city_gone_dark	reads	1	src/autoload/visit_counter.gd:136
 the-event-manager	EventBus	city_gone_dark	tells	1	src/city/blackout.gd:131
 screens	EventBus	city_went_quiet	listens	1	src/ui/hud.gd:127
@@ -693,8 +701,8 @@ the-event-manager	EventBus	city_went_quiet	tells	1	src/city/blackout.gd:137
 the-run-log	EventBus	city_went_quiet	listens	1	src/telemetry/telemetry_observer.gd:287
 saves-and-counts	EventBus	controls_chosen	reads	1	src/autoload/visit_counter.gd:157
 screens	EventBus	controls_chosen	listens	1	src/ui/hud.gd:129
-crowd	EventBus	crowd_bumped	tells	1	src/crowd/crowd.gd:1618
-the-run-log	EventBus	crowd_bumped	listens	1	src/telemetry/telemetry_observer.gd:288
+crowd	EventBus	crowd_bumped	tells	1	src/crowd/crowd.gd:1618	ports::Told::CrowdBumped
+the-run-log	EventBus	crowd_bumped	listens	1	src/telemetry/telemetry_observer.gd:288	ports::Told::CrowdBumped
 day-flow	EventBus	day_ended	tells	1	src/run/day_director.gd:464
 saves-and-counts	EventBus	day_ended	reads	1	src/autoload/visit_counter.gd:127
 the-run-log	EventBus	day_ended	listens	1	src/telemetry/run_session.gd:64
@@ -710,11 +718,11 @@ saves-and-counts	EventBus	escape_out	reads	1	src/autoload/visit_counter.gd:156
 saves-and-counts	EventBus	event_lit_unmet	reads	1	src/autoload/visit_counter.gd:135
 saves-and-counts	EventBus	event_sighted	reads	1	src/autoload/visit_counter.gd:134
 screens	EventBus	event_telegraphed	listens	1	src/ui/hud.gd:128
-her	EventBus	excitement_changed	tells	1	src/player/baby.gd:592
-screens	EventBus	excitement_changed	listens	1	src/ui/hud.gd:116
-crowd	EventBus	hard_fail_triggered	tells	1	src/crowd/crowd.gd:1638
-day-flow	EventBus	hard_fail_triggered	listens	1	src/day/day_controller.gd:74
-the-cordon	EventBus	hard_fail_triggered	tells	1	src/resistance/park_cordon.gd:1681
+her	EventBus	excitement_changed	tells	1	src/player/baby.gd:592	ports::BabyNow::excitement
+screens	EventBus	excitement_changed	listens	1	src/ui/hud.gd:116	ports::BabyNow::excitement
+crowd	EventBus	hard_fail_triggered	tells	1	src/crowd/crowd.gd:1638	ports::Told::HardFail
+day-flow	EventBus	hard_fail_triggered	listens	1	src/day/day_controller.gd:74	ports::Told::HardFail
+the-cordon	EventBus	hard_fail_triggered	tells	1	src/resistance/park_cordon.gd:1681	ports::Told::HardFail
 screens	EventBus	nerves_changed	listens	1	src/ui/hud.gd:118
 saves-and-counts	EventBus	passer_by_taken	reads	1	src/autoload/visit_counter.gd:151
 saves-and-counts	EventBus	pelican_excited_her	reads	1	src/autoload/visit_counter.gd:147
@@ -741,11 +749,11 @@ screens	EventBus	resistance_progress_changed	listens	1	src/ui/hud.gd:120
 saves-and-counts	EventBus	resistance_step_completed	reads	1	src/autoload/visit_counter.gd:131
 screens	EventBus	resistance_step_completed	listens	1	src/ui/hud.gd:125
 saves-and-counts	EventBus	resistance_step_failed	reads	1	src/autoload/visit_counter.gd:132
-day-flow	EventBus	return_phase_started	listens	1	src/day/day_controller.gd:72
-her	EventBus	return_phase_started	tells	1	src/player/baby.gd:597
-saves-and-counts	EventBus	return_phase_started	reads	1	src/autoload/visit_counter.gd:162
-the-event-manager	EventBus	return_phase_started	listens	2	src/events/simulation/event_manager.gd:243
-the-run-log	EventBus	return_phase_started	listens	1	src/telemetry/telemetry_observer.gd:285
+day-flow	EventBus	return_phase_started	listens	1	src/day/day_controller.gd:72	ports::Told::ReturnBegan
+her	EventBus	return_phase_started	tells	1	src/player/baby.gd:597	ports::Told::ReturnBegan
+saves-and-counts	EventBus	return_phase_started	reads	1	src/autoload/visit_counter.gd:162	ports::Told::ReturnBegan
+the-event-manager	EventBus	return_phase_started	listens	2	src/events/simulation/event_manager.gd:243	ports::Told::ReturnBegan
+the-run-log	EventBus	return_phase_started	listens	1	src/telemetry/telemetry_observer.gd:285	ports::Told::ReturnBegan
 day-flow	EventBus	road_entered	tells	1	src/day/day_controller.gd:215
 saves-and-counts	EventBus	road_entered	reads	1	src/autoload/visit_counter.gd:159
 saves-and-counts	EventBus	run_begun	reads	1	src/autoload/visit_counter.gd:126
@@ -761,8 +769,8 @@ saves-and-counts	EventBus	save_write_settled	tells	2	src/autoload/game_save.gd:3
 screens	EventBus	save_write_settled	listens	1	src/ui/save_indicator.gd:238
 saves-and-counts	EventBus	save_written	tells	1	src/autoload/game_save.gd:361
 screens	EventBus	save_written	listens	1	src/ui/save_indicator.gd:237
-her	EventBus	sleepiness_changed	tells	1	src/player/baby.gd:587
-screens	EventBus	sleepiness_changed	listens	1	src/ui/hud.gd:115
+her	EventBus	sleepiness_changed	tells	1	src/player/baby.gd:587	ports::BabyNow::sleepiness
+screens	EventBus	sleepiness_changed	listens	1	src/ui/hud.gd:115	ports::BabyNow::sleepiness
 hints	EventBus	thought_leaving	tells	1	src/player/hints/hint_watch.gd:369
 screens	EventBus	thought_leaving	listens	1	src/ui/hud.gd:132
 hints	EventBus	thought_put_up	tells	1	src/player/hints/hint_watch.gd:427
@@ -862,7 +870,7 @@ resistance	RouteTree	cells_ahead	calls	1	src/resistance/happenings.gd:430	facts:
 the-event-manager	RouteTree	cells_ahead	calls	1	src/events/simulation/walk_siting.gd:486	facts::RouteTree::cells_ahead
 the-event-manager	RouteTree	corridor	calls	1	src/events/simulation/siting_maker.gd:53	facts::RouteTree::corridor
 street-things	RouteTree	for_day	calls	2	src/city/city.gd:1435
-city-making	RouteTree	for_the_run	calls	1	src/city/city_generator.gd:1449
+city-making	RouteTree	for_the_run	calls	1	src/city/city_generator.gd:1449	ports::CityChecks::runs_routes
 closures-and-regions	RouteTree	gaps	calls	1	src/routes/closure_planner.gd:572	facts::RouteTree::gaps
 the-event-manager	RouteTree	is	asks	2	src/events/simulation/event_manager.gd:352
 the-event-manager	RouteTree	is_ahead	calls	1	src/events/simulation/walk_siting.gd:327	facts::RouteTree::is_ahead
@@ -905,7 +913,7 @@ the-event-manager	TutorialRoute	lies_toward_the_park	calls	1	src/events/simulati
 dawn-phases	TutorialRoute	line_sidewalk	calls	1	src/events/model/dawn_phases/dawn_tutorial.gd:96	facts::TutorialRoute::line_sidewalk
 seals	TutorialRoute	mouth_key	calls	1	src/routes/seal_planner.gd:398	facts::ways::tutorial_route::TutorialRoute::mouth_key
 seals	TutorialRoute	named_mouths	calls	2	src/routes/seal_planner.gd:380	facts::TutorialRoute::named_mouths
-city-making	TutorialRoute	on	calls	1	src/city/city_generator.gd:2205
+city-making	TutorialRoute	on	calls	1	src/city/city_generator.gd:2205	ports::CityChecks::lesson_route
 dawn-phases	TutorialRoute	park_block	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:88	facts::TutorialRoute::park_block
 day-flow	TutorialRoute	park_block	calls	2	src/day/opening_shot.gd:101	facts::TutorialRoute::park_block
 hints	TutorialRoute	park_block	calls	1	src/player/hints/way_to_park_watcher.gd:76	facts::TutorialRoute::park_block
@@ -929,9 +937,9 @@ hints	TutorialRoute.Bend	has_the_way_on_from	calls	1	src/player/hints/turn_here_
 hints	TutorialRoute.Bend	is_past	calls	1	src/player/hints/turn_here_watcher.gd:59	facts::Bend::is_past
 hints	TutorialRoute.Bend	sidewalks_ahead	calls	1	src/player/hints/turn_here_watcher.gd:92	facts::Bend::sidewalks_ahead
 hints	TutorialRoute.Bend	way_on	calls	2	src/player/hints/turn_here_watcher.gd:55	facts::Bend::way_on
-city-dressing	TutorialWalks	on	calls	1	src/city/street_fixture_plan.gd:222
-city-dressing	TutorialWalks	route_for	calls	1	src/city/street_fixture_plan.gd:224	maybe: ports::LessonRoutes::route_for
-street-things	TutorialWalks	route_for	calls	1	src/city/city.gd:1458	maybe: ports::LessonRoutes::route_for
+city-dressing	TutorialWalks	on	calls	1	src/city/street_fixture_plan.gd:222	ports::LessonRoutes
+city-dressing	TutorialWalks	route_for	calls	1	src/city/street_fixture_plan.gd:224	ports::LessonRoutes::route_for
+street-things	TutorialWalks	route_for	calls	1	src/city/city.gd:1458	ports::LessonRoutes::route_for
 
 ## seals
 closures-and-regions	SealPlanner	alley_mouth_body_reach	calls	1	src/routes/region_planner.gd:661	base::frontage::alley_mouth_body_reach

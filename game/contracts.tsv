@@ -147,12 +147,12 @@ atlas-and-ground	SceneryGround	SeaWallSplash	made	the-game::SeaWallSplash
 atlas-and-ground	SceneryGround	SouthWaterTile	made	the-game::SouthWaterTile	
 crowd	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
 crowd	CarStrategy	LaneBerth	trait	ports::Berth ports::PastHer::berth_beside	
-crowd	CarStrategy	WayPastHer	made	the-game::WayPastHer	
-city-dressing	StreetFixturePlan	TutorialWalks	made	facts::ways::tutorial_route::TutorialWalks	
+crowd	CarStrategy	WayPastHer	trait	ports::PastHer ports::PastHerAnswer ports::Brakes	
+city-dressing	StreetFixturePlan	TutorialWalks	made	ports::LessonRoutes facts::ways::tutorial_route::TutorialWalks	
 city-making	CityGenerator	ClosurePlanner	trait	facts::map::city_map::CityMap::home_street facts::map::today::CityNow::calm_areas facts::ways::calm_edge::CalmArea	
-city-making	CityGenerator	RegionPlanner	moved	facts::map::city_map::CityMap::ground_region_of facts::map::city_map::CityMap::home_region facts::map::city_draft::CityDraft::record_junction_regions	
-city-making	CityGenerator	RouteTree	made	facts::ways::route_tree::RouteTree	
-city-making	CityGenerator	TutorialRoute	made	facts::ways::tutorial_route::TutorialRoute	
+city-making	CityGenerator	RegionPlanner	moved	facts::map::city_map::CityMap::ground_region_of facts::map::city_map::CityMap::home_region ports::CityChecks::assign_regions facts::map::city_draft::CityDraft::record_junction_regions	
+city-making	CityGenerator	RouteTree	made	ports::CityChecks::runs_routes facts::ways::route_tree::RouteTree	
+city-making	CityGenerator	TutorialRoute	made	ports::CityChecks::lesson_route facts::ways::tutorial_route::TutorialRoute	
 closures-and-regions	ClosurePlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
 closures-and-regions	FireStreets	TutorialRoute	moved	facts::map::city_map::CityMap::is_a_precinct	
 closures-and-regions	NarrowTargetPool	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
@@ -220,7 +220,7 @@ the-event-manager	WalkSiting	PlanBoxes	moved	ports::plans_near
 the-event-manager	WalkSiting	RouteTree	trait	facts::ways::route_tree::RouteTree	
 an-event	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground	
 an-event	EventCarBerth	LaneBerth	trait	ports::Berth	
-an-event	EventCarDriving	WayPastHer	made	the-game::WayPastHer	
+an-event	EventCarDriving	WayPastHer	trait	ports::PastHer ports::PastHerAnswer ports::Brakes	
 an-event	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
 an-event	WayOn	LongTurn	made	the-game::LongTurn	
 figures	PanTimetable	LaneRun	moved	facts::map::crowd_lanes::lanes_of_the_cars facts::map::crowd_lanes::LaneRun	

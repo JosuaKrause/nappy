@@ -73,7 +73,20 @@ pub struct HerOnTheStreet {
 }
 
 impl HerOnTheStreet {
-    /// Whether she could come onto `way` before a horn is over: what lets a car far from her ask nothing more.
+    /// How far short of the ground she walks over a vehicle stands, in px.
+    pub const STANDS_SHORT: f64 = 6.0;
+
+    /// How far from her middle any of her can be soon, touching included.
+    pub fn comes_to(&self) -> f64 {
+        todo!()
+    }
+    /// The ground of `crossing` with what she leans over its edge, and how far short of it a vehicle stands for her.
+    pub fn leans_over(&self, crossing: &HerCrossing) -> Rect {
+        let _ = crossing;
+        todo!()
+    }
+    /// Whether anything of hers, where she can be soon or one of her crosswalks, is on `way`, ground that holds all a
+    /// vehicle will drive over: what lets a car far from her ask nothing more.
     pub fn is_near(&self, way: Rect) -> bool {
         let _ = way;
         todo!()
@@ -87,13 +100,31 @@ pub struct HerCrossing {
     pub ground: Rect,
     /// The road it lies over runs up the picture.
     pub road_runs_up: bool,
-    /// Seconds until it is hers for a car that drives over it, and for one that turns onto it; 0 for now, infinite for
-    /// never.
+    /// Seconds until it is hers for a car that drives over it; 0 for now, infinite for never. Asked by
+    /// [`HerCrossing::seconds_until_hers`], since it is not all of the answer.
     pub hers_in: f64,
-    pub hers_in_for_a_turn: f64,
-    /// She walks at it or stands at its curb turned to it, and she is on her way onto it.
+    /// She wants to cross here; and she is on its road or walks to it, as against standing at the curb.
     pub wants_to_cross: bool,
     pub steps_out: bool,
+}
+
+impl HerCrossing {
+    /// In how many seconds she has the right to it against a vehicle: at once against one that turns onto it out of another
+    /// street, which has no light of its own there and gives no whole horn.
+    pub fn seconds_until_hers(&self, turns_onto_it: bool) -> f64 {
+        if turns_onto_it { 0.0 } else { self.hers_in }
+    }
+    /// Its ground with all of her on it as far along the street as she is, while she steps out: her stroller past its end is
+    /// in the way of a vehicle that has only just left it.
+    pub fn ground_with(&self, her: &HerGround) -> Rect {
+        let _ = her;
+        todo!()
+    }
+    /// The place on it nearest to `from`.
+    pub fn nearest_to(&self, from: Vec2) -> Vec2 {
+        let _ = from;
+        todo!()
+    }
 }
 
 /// Follows her along the curbs, once a step, and says which crosswalks are hers: the one answer for the crowd's cars and
@@ -239,6 +270,11 @@ pub fn is_clear_of_the_doors(at: Vec2, path: &[Vec2], doors: &[Vec2], reach: f64
     };
     doors.iter().all(|door| distance(*door) >= limit)
 }
+
+/// How long a point stays in the window the halo is colored by, in seconds: a source's ([`Landed::lately`]), her own and
+/// what went out ([`crate::BabyNow::from_herself`], [`crate::BabyNow::decay_lately`]) alike. As long as the cost ahead is
+/// reckoned.
+pub const LANDED_WINDOW: f64 = base::tuning::EXPECTED_IMPACT_HORIZON;
 
 /// What one source has put on her meter, kept beside the source by its owner.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -469,6 +505,8 @@ impl CrowdView {
 /// The way a camera takes that is not hers, as an opening picture's. Whoever sets a car down asks whether it would
 /// drive into the picture. Implemented by `day-flow`. Replaces `src/world/camera_way.gd`.
 pub trait CameraWay {
+    /// How far the camera is on its way, in seconds.
+    fn now(&self) -> f64;
     fn point_at(&self, moment: f64) -> Vec2;
     fn ends_at(&self) -> f64;
     fn lets_a_car_drive(&self, from: Vec2, velocity: Vec2, since: f64, until: f64) -> bool;
@@ -479,6 +517,9 @@ pub trait CameraWay {
 pub struct FakeCameraWay(pub Vec2);
 
 impl CameraWay for FakeCameraWay {
+    fn now(&self) -> f64 {
+        0.0
+    }
     fn point_at(&self, _moment: f64) -> Vec2 {
         self.0
     }

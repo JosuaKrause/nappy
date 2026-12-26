@@ -1,7 +1,15 @@
 # What one part of the old game asks of another, one line a member. A line: the asking part, the class, the member, how
 # it is asked, how often, one place, and the head that meets it (crate::module::Name::function) or `away: ` and why.
 # A line with no answer or with `maybe: ` is open. tools/game_contracts.py writes, fills and checks it,
-# and its header says how.
+# and its header says how. Some answers are given in groups, by one rule each:
+# - `new`: a value is made by naming its type or by the function that makes it; `the-game::Class` is made by the root.
+# - `away: a node`: the engine's own members of what is drawn (its place, its name, whether it is shown, its freeing).
+#   Nothing that is drawn is kept: each picture has a list of its own, and what no look puts on it is not there.
+# - `away: by the look`: what a thing asks of its own picture. In the new game it knows none: it makes a value of what
+#   is to be seen (ports::HerSeen, ports::CrowdSeen), and its look (paint::Look) picks and places the picture from that.
+# - `away: the sheets`: nobody holds a sheet; the shell keeps those that the list of a picture names.
+# - `away: nothing is put away`: no thing is dropped while it is far off and built again as she comes near.
+# - `away: timed from outside`: no part times itself; the root measures round its call.
 
 ## the class cannot be told
 atlas-and-ground	?	region	unknown	1	src/city/scenery_ground.gd:269	away: a region of its own, kept in its own list of what waits
@@ -191,7 +199,7 @@ figures	CarStrategy	braking_distance	calls	1	src/crowd/pan_timetable.gd:192	base
 an-event	CarTurn	entry_point_along	calls	1	src/events/simulation/way_on.gd:508
 an-event	CarTurn	into_an_arm	calls	1	src/events/simulation/way_on.gd:506
 an-event	CarTurn	length	calls	2	src/events/simulation/way_on.gd:515	ports::TurnNow::length
-an-event	CarTurn	point_at	calls	2	src/events/simulation/way_on.gd:515	maybe: ports::CameraWay::point_at
+an-event	CarTurn	point_at	calls	2	src/events/simulation/way_on.gd:515	maybe: ports::CameraWay::point_at ports::PannedCar::point_at
 an-event	Crowd	BUMP_DURATION	reads	2	src/events/simulation/behaviours/event_bump.gd:158	base::crowd_numbers::BUMP_DURATION
 an-event	Crowd	BUMP_INNER_RADIUS	reads	1	src/events/simulation/behaviours/event_bump.gd:162	base::crowd_numbers::BUMP_INNER_RADIUS
 an-event	Crowd	BUMP_INTENSITY	reads	1	src/events/simulation/behaviours/event_bump.gd:162	base::crowd_numbers::BUMP_INTENSITY
@@ -242,12 +250,12 @@ figures	LanePlaces	place_within	calls	1	src/crowd/pan_timetable.gd:140	ports::La
 figures	LanePlaces	stretches_within	calls	1	src/crowd/pan_timetable.gd:200	ports::LanePlaces::stretches_within
 figures	LaneRun	corridor	calls	1	src/crowd/pan_timetable.gd:161	facts::LaneRun::corridor
 figures	LaneRun	direction	calls	4	src/crowd/pan_timetable.gd:162	facts::LaneRun::direction
-figures	LaneRun	heading	calls	1	src/crowd/pan_timetable.gd:73	ports::LaneRun::heading
-figures	LaneRun	is_vertical	calls	3	src/crowd/pan_timetable.gd:161
-figures	LaneRun	key	calls	2	src/crowd/pan_timetable.gd:208	ports::LaneRun::key
-figures	LaneRun	of_the_cars	calls	1	src/crowd/pan_timetable.gd:137	ports::LaneRun::of_the_cars
+figures	LaneRun	heading	calls	1	src/crowd/pan_timetable.gd:73	facts::LaneRun::heading
+figures	LaneRun	is_vertical	calls	3	src/crowd/pan_timetable.gd:161	facts::LaneRun::vertical
+figures	LaneRun	key	calls	2	src/crowd/pan_timetable.gd:208	ports::LaneKey::of
+figures	LaneRun	of_the_cars	calls	1	src/crowd/pan_timetable.gd:137	facts::lanes_of_the_cars
 figures	LaneRun	offset	calls	1	src/crowd/pan_timetable.gd:161	facts::LaneRun::offset
-figures	LaneRun	point	calls	4	src/crowd/pan_timetable.gd:164	ports::LaneRun::point
+figures	LaneRun	point	calls	4	src/crowd/pan_timetable.gd:164	facts::LaneRun::point
 an-event	LongTurn	BACK	reads	1	src/events/simulation/behaviours/trailing_back.gd:45	base::crowd_numbers::BACK
 an-event	LongTurn	is_for	calls	2	src/events/simulation/behaviours/event_car_driving.gd:166	base::crowd_numbers::is_for
 an-event	LongTurn	new	makes	1	src/events/simulation/way_on.gd:503	the-game::LongTurn
@@ -369,55 +377,55 @@ hints	ThoughtPicture	rect	calls	1	src/player/hints/hint_pictures.gd:102
 hints	ThoughtPicture	size	calls	1	src/player/hints/hint_pictures.gd:96	ports::ThoughtSeen::size
 
 ## figures
-crowd	AgentLook	advance	calls	1	src/crowd/crowd_agent.gd:317
-crowd	AgentLook	advance_unseen	calls	1	src/crowd/crowd_agent.gd:315
-crowd	AgentLook	bob	calls	2	src/crowd/crowd_agent.gd:240
-crowd	AgentLook	caret_height	calls	3	src/crowd/crowd_agent.gd:421
-crowd	AgentLook	carets	calls	1	src/crowd/crowd_agent.gd:302
-crowd	AgentLook	cast_on	calls	1	src/crowd/crowd_agent.gd:358
-crowd	AgentLook	changes_between_ticks	calls	1	src/crowd/crowd_agent.gd:178
-crowd	AgentLook	come_in_anew	calls	1	src/crowd/crowd_agent.gd:336
-crowd	AgentLook	draw_body	calls	3	src/crowd/crowd_agent.gd:240
+crowd	AgentLook	advance	calls	1	src/crowd/crowd_agent.gd:317	ports::CrowdSeen::travelled ports::StandingMotion::run_on
+crowd	AgentLook	advance_unseen	calls	1	src/crowd/crowd_agent.gd:315	ports::CrowdSeen::covered_last_step ports::CrowdView::drawn
+crowd	AgentLook	bob	calls	2	src/crowd/crowd_agent.gd:240	away: by the look
+crowd	AgentLook	caret_height	calls	3	src/crowd/crowd_agent.gd:421	away: by the look
+crowd	AgentLook	carets	calls	1	src/crowd/crowd_agent.gd:302	ports::CrowdSeen::caret
+crowd	AgentLook	cast_on	calls	1	src/crowd/crowd_agent.gd:358	away: by the look
+crowd	AgentLook	changes_between_ticks	calls	1	src/crowd/crowd_agent.gd:178	away: by the look
+crowd	AgentLook	come_in_anew	calls	1	src/crowd/crowd_agent.gd:336	ports::CrowdSeen::dress ports::CrowdSeen::coat
+crowd	AgentLook	draw_body	calls	3	src/crowd/crowd_agent.gd:240	away: by the look
 crowd	AgentLook	dress	calls	1	src/crowd/crowd_agent.gd:329	ports::CrowdSeen::dress
-crowd	AgentLook	entry_clearance	calls	3	src/crowd/crowd_agent.gd:34
-crowd	AgentLook	goes_unseen	calls	1	src/crowd/crowd_agent.gd:166
-crowd	AgentLook	heading_key	calls	1	src/crowd/crowd_agent.gd:173
-crowd	AgentLook	paint	calls	2	src/crowd/crowd_agent.gd:330
-crowd	AgentLook	palette	calls	1	src/crowd/crowd_agent.gd:324
-crowd	AgentLook	picture	calls	2	src/crowd/crowd_agent.gd:172
-crowd	AgentLook	restart	calls	1	src/crowd/crowd_agent.gd:307
-crowd	AgentLook	shadow_outlines	calls	2	src/crowd/crowd_agent.gd:364
-crowd	AgentLook	show_between_ticks	calls	1	src/crowd/crowd_agent.gd:229	maybe: base::DrawnStep::show_between_ticks
-crowd	CarLook	new	makes	1	src/crowd/crowd_agent.gd:301
+crowd	AgentLook	entry_clearance	calls	3	src/crowd/crowd_agent.gd:34	rows::look_boxes::crowd_picture_clearance
+crowd	AgentLook	goes_unseen	calls	1	src/crowd/crowd_agent.gd:166	ports::CrowdSeen::way
+crowd	AgentLook	heading_key	calls	1	src/crowd/crowd_agent.gd:173	away: by the look
+crowd	AgentLook	paint	calls	2	src/crowd/crowd_agent.gd:330	base::palette::TAXI_PAINT ports::CrowdSeen::coat
+crowd	AgentLook	palette	calls	1	src/crowd/crowd_agent.gd:324	base::palette::COATS base::palette::CAR_PAINT
+crowd	AgentLook	picture	calls	2	src/crowd/crowd_agent.gd:172	ports::CrowdSeen::way
+crowd	AgentLook	restart	calls	1	src/crowd/crowd_agent.gd:307	ports::CrowdSeen::travelled ports::StandingMotion::begin
+crowd	AgentLook	shadow_outlines	calls	2	src/crowd/crowd_agent.gd:364	away: by the look
+crowd	AgentLook	show_between_ticks	calls	1	src/crowd/crowd_agent.gd:229	away: by the look
+crowd	CarLook	new	makes	1	src/crowd/crowd_agent.gd:301	away: by the look
 her	CarryingFigure	new	makes	1	src/player/stroller.gd:181	the-game::CarryingFigure
-crowd	PanTimetable	CARS_IN_VIEW	reads	1	src/crowd/crowd.gd:1950
+crowd	PanTimetable	CARS_IN_VIEW	reads	1	src/crowd/crowd.gd:1950	ports::CARS_IN_VIEW
 crowd	PanTimetable	is_unseen	calls	1	src/crowd/crowd.gd:1931	ports::PanOverTheCity::is_unseen
-crowd	PanTimetable	new	makes	1	src/crowd/crowd.gd:1822
+crowd	PanTimetable	new	makes	1	src/crowd/crowd.gd:1822	ports::PanOverTheCity::plan
 crowd	PanTimetable	next	calls	3	src/crowd/crowd.gd:1824	ports::PanOverTheCity::next
 crowd	PanTimetable	picture_at	calls	1	src/crowd/crowd.gd:1946	ports::PanOverTheCity::picture_at
-crowd	PanTimetable.Entry	along_at	calls	1	src/crowd/crowd.gd:1957
+crowd	PanTimetable.Entry	along_at	calls	1	src/crowd/crowd.gd:1957	ports::PannedCar::along_at
 crowd	PanTimetable.Entry	enters	calls	1	src/crowd/crowd.gd:1943	ports::PannedCar::enters
 crowd	PanTimetable.Entry	lane	calls	1	src/crowd/crowd.gd:1956	ports::PannedCar::lane
 crowd	PanTimetable.Entry	leaves	calls	2	src/crowd/crowd.gd:1944	ports::PannedCar::leaves
-crowd	PanTimetable.Entry	point_at	calls	2	src/crowd/crowd.gd:1931	maybe: ports::CameraWay::point_at
+crowd	PanTimetable.Entry	point_at	calls	2	src/crowd/crowd.gd:1931	ports::PannedCar::point_at
 crowd	PanTimetable.Entry	speed	calls	1	src/crowd/crowd.gd:1961	ports::PannedCar::speed
-her	ParentFigure	cover	calls	1	src/player/stroller.gd:601
-her	ParentFigure	foot	calls	1	src/player/stroller.gd:1404
-her	ParentFigure	frame	calls	1	src/player/stroller.gd:1392
-her	ParentFigure	is_planted	calls	1	src/player/stroller.gd:626
-her	ParentFigure	off_their_ground	calls	2	src/player/stroller.gd:646
-her	ParentFigure	parent_picture	calls	1	src/player/stroller.gd:1403
-her	ParentFigure	restart	calls	1	src/player/stroller.gd:1277
-her	ParentFigure	show_between_ticks	calls	1	src/player/stroller.gd:628	maybe: base::DrawnStep::show_between_ticks
-her	ParentFigure	step_at	calls	2	src/player/stroller.gd:182	maybe: rows::PlacePerson::step_at facts::BlockPlan::step_at
-her	ParentFigure	way_after	calls	1	src/player/stroller.gd:1439	maybe: ports::HerFigure::way_after
-her	ParentFigure	way_facing	calls	2	src/player/stroller.gd:1056
-her	PushingFigure	is	asks	1	src/player/stroller.gd:1405
-her	PushingFigure	is_stroller_farther	calls	1	src/player/stroller.gd:1368
+her	ParentFigure	cover	calls	1	src/player/stroller.gd:601	ports::HerFigure::cycle ports::HerSeen::stride ports::HerSeen::covered_last_step ports::HerSeen::goes_in_a_cycle
+her	ParentFigure	foot	calls	1	src/player/stroller.gd:1404	away: by the look
+her	ParentFigure	frame	calls	1	src/player/stroller.gd:1392	away: by the look
+her	ParentFigure	is_planted	calls	1	src/player/stroller.gd:626	away: by the look
+her	ParentFigure	off_their_ground	calls	2	src/player/stroller.gd:646	away: by the look
+her	ParentFigure	parent_picture	calls	1	src/player/stroller.gd:1403	away: by the look
+her	ParentFigure	restart	calls	1	src/player/stroller.gd:1277	ports::HerSeen::stride
+her	ParentFigure	show_between_ticks	calls	1	src/player/stroller.gd:628	away: by the look
+her	ParentFigure	step_at	calls	2	src/player/stroller.gd:182	rows::RunConfig::step_rate
+her	ParentFigure	way_after	calls	1	src/player/stroller.gd:1439	ports::HerFigure::way_after
+her	ParentFigure	way_facing	calls	2	src/player/stroller.gd:1056	ports::HerFigure::way_after
+her	PushingFigure	is	asks	1	src/player/stroller.gd:1405	ports::HerSeen::is_carrying
+her	PushingFigure	is_stroller_farther	calls	1	src/player/stroller.gd:1368	away: by the look
 her	PushingFigure	new	makes	2	src/player/stroller.gd:171	the-game::PushingFigure
-her	PushingFigure	stroller_foot	calls	1	src/player/stroller.gd:1408
-her	PushingFigure	stroller_picture	calls	1	src/player/stroller.gd:1407
-her	PushingFigure	stroller_place	calls	2	src/player/stroller.gd:1056
+her	PushingFigure	stroller_foot	calls	1	src/player/stroller.gd:1408	away: by the look
+her	PushingFigure	stroller_picture	calls	1	src/player/stroller.gd:1407	away: by the look
+her	PushingFigure	stroller_place	calls	2	src/player/stroller.gd:1056	away: by the look
 hints	PushingFigure	stroller_region	calls	2	src/player/hints/hint_pictures.gd:117	rows::picture_names::stroller_region
 day-flow	ThoughtBubble	CLOUD	reads	1	src/day/loss_hold.gd:227	rows::picture_names::CLOUD
 hints	ThoughtBubble	fade_to	calls	1	src/player/hints/hint_watch.gd:364
@@ -435,7 +443,7 @@ the-cordon	WalkerFigure	new	makes	1	src/resistance/park_leaver.gd:27
 the-cordon	WalkerFigure	show_between_ticks	calls	1	src/resistance/park_leaver.gd:76	maybe: base::DrawnStep::show_between_ticks
 the-cordon	WalkerFigure	take_walk	calls	1	src/resistance/park_leaver.gd:51
 the-cordon	WalkerFigure	walking_frame	calls	1	src/resistance/park_leaver.gd:96
-crowd	WalkerLook	new	makes	2	src/crowd/crowd_agent.gd:293
+crowd	WalkerLook	new	makes	2	src/crowd/crowd_agent.gd:293	away: by the look
 
 ## frame-figures
 the-run-log	BurstRecorder	Clock	reads	1	src/autoload/telemetry.gd:353
@@ -514,14 +522,14 @@ day-flow	Stroller	focus_camera_on	calls	1	src/day/door_step_out.gd:75
 the-event-manager	Stroller	focus_camera_on	calls	1	src/events/simulation/event_manager.gd:884
 day-flow	Stroller	get_node	calls	1	src/run/day_director.gd:559
 day-flow	Stroller	get_viewport_rect	calls	1	src/run/day_director.gd:560
-crowd	Stroller	global_position	reads	5	src/crowd/crowd.gd:382
-day-flow	Stroller	global_position	reads writes	9	src/day/door_step_out.gd:90
-frame-figures	Stroller	global_position	reads	7	src/dev/debug_layers.gd:429
-hints	Stroller	global_position	reads	1	src/player/hints/hint_watch.gd:210
-resistance	Stroller	global_position	reads	5	src/resistance/contact_point.gd:142
-screens	Stroller	global_position	reads	1	src/ui/blast_light.gd:43
-the-event-manager	Stroller	global_position	reads	8	src/city/poster_walls.gd:455
-the-run-log	Stroller	global_position	reads	17	src/telemetry/telemetry_observer.gd:326
+crowd	Stroller	global_position	reads	5	src/crowd/crowd.gd:382	ports::HerNow::place
+day-flow	Stroller	global_position	reads writes	9	src/day/door_step_out.gd:90	ports::HerNow::place
+frame-figures	Stroller	global_position	reads	7	src/dev/debug_layers.gd:429	ports::HerNow::place
+hints	Stroller	global_position	reads	1	src/player/hints/hint_watch.gd:210	ports::HerNow::place
+resistance	Stroller	global_position	reads	5	src/resistance/contact_point.gd:142	ports::HerNow::place
+screens	Stroller	global_position	reads	1	src/ui/blast_light.gd:43	ports::HerNow::place
+the-event-manager	Stroller	global_position	reads	8	src/city/poster_walls.gd:455	ports::HerNow::place
+the-run-log	Stroller	global_position	reads	17	src/telemetry/telemetry_observer.gd:326	ports::HerNow::place
 day-flow	Stroller	go_into_the_dark	calls	1	src/day/escape_walk_in.gd:66
 crowd	Stroller	ground	calls	1	src/crowd/crowd.gd:853	ports::HerNow::ground
 the-event-manager	Stroller	hide_for_inspection	calls	1	src/events/simulation/event_manager.gd:883
@@ -553,10 +561,10 @@ the-event-manager	Stroller	run_excess_ratio	calls	2	src/events/simulation/event_
 the-run-log	Stroller	run_excess_ratio	calls	3	src/telemetry/telemetry_observer.gd:862
 screens	Stroller	shake_the_view	calls	1	src/ui/blast_light.gd:44
 frame-figures	Stroller	shape	calls	1	src/dev/debug_layers.gd:429
-crowd	Stroller	shove	calls	1	src/crowd/crowd.gd:1553
-the-event-manager	Stroller	shove	calls	1	src/events/simulation/event_manager.gd:798
+crowd	Stroller	shove	calls	1	src/crowd/crowd.gd:1553	ports::HerOrder::Shove
+the-event-manager	Stroller	shove	calls	1	src/events/simulation/event_manager.gd:798	ports::HerOrder::Shove
 the-event-manager	Stroller	show_after_inspection	calls	1	src/events/simulation/event_manager.gd:900
-crowd	Stroller	stand_down	calls	1	src/crowd/crowd.gd:1571
+crowd	Stroller	stand_down	calls	1	src/crowd/crowd.gd:1571	ports::HerOrder::StandDown
 hints	Stroller	steering_direction	calls	1	src/player/hints/hint_watch.gd:211
 the-event-manager	Stroller	steering_direction	calls	1	src/city/poster_walls.gd:455
 the-event-manager	Stroller	teleport_to	calls	1	src/events/simulation/event_manager.gd:899
@@ -566,7 +574,7 @@ resistance	Stroller	velocity	reads	1	src/resistance/resistance_director.gd:3716	
 the-event-manager	Stroller	velocity	reads	1	src/events/simulation/event_manager.gd:837	ports::HerNow::velocity
 the-run-log	Stroller	velocity	reads	1	src/telemetry/telemetry_observer.gd:884	ports::HerNow::velocity
 the-event-manager	Stroller	view_centre_of	calls	1	src/events/simulation/event_manager.gd:509
-crowd	Stroller	warn	calls	1	src/crowd/crowd.gd:1569
+crowd	Stroller	warn	calls	1	src/crowd/crowd.gd:1569	ports::HerOrder::Warn
 screens	ViewShake	share_at	calls	1	src/ui/blast_light.gd:45	base::her_numbers::share_at
 
 ## houses
@@ -702,13 +710,13 @@ street-things	RoomRunner	new	makes	1	src/city/city.gd:1002	the-game::RoomRunner
 
 ## paint
 atlas-and-ground	AtlasLibrary	MAX_ATLAS_SIDE	reads	1	src/visuals/ground_layers.gd:161
-controls	AtlasLibrary	acquire	calls	1	src/ui/touch_controls.gd:327
-crowd	AtlasLibrary	acquire	calls	1	src/crowd/crowd.gd:460
+controls	AtlasLibrary	acquire	calls	1	src/ui/touch_controls.gd:327	away: the sheets
+crowd	AtlasLibrary	acquire	calls	1	src/crowd/crowd.gd:460	away: the sheets
 escape-building	AtlasLibrary	acquire	calls	2	src/interior/interior_scene.gd:205
 figures	AtlasLibrary	acquire	calls	1	src/player/hints/thought_bubble.gd:91
-her	AtlasLibrary	acquire	calls	3	src/player/stroller.gd:369
+her	AtlasLibrary	acquire	calls	3	src/player/stroller.gd:369	away: the sheets
 houses	AtlasLibrary	acquire	calls	4	src/city/building.gd:933
-park-people	AtlasLibrary	acquire	calls	2	src/city/park_figure.gd:100
+park-people	AtlasLibrary	acquire	calls	2	src/city/park_figure.gd:100	away: the sheets
 picture-tables	AtlasLibrary	acquire	calls	1	src/events/simulation/views/event_drawer.gd:38
 resistance	AtlasLibrary	acquire	calls	1	src/resistance/contact_point.gd:79
 screens	AtlasLibrary	acquire	calls	3	src/ui/help_text.gd:42
@@ -716,18 +724,18 @@ street-things	AtlasLibrary	acquire	calls	11	src/city/city.gd:434
 the-cordon	AtlasLibrary	acquire	calls	6	src/resistance/cordon_officer.gd:67
 the-event-manager	AtlasLibrary	acquire	calls	6	src/events/simulation/event_manager.gd:144
 water-and-edge	AtlasLibrary	acquire	calls	5	src/city/city_edge.gd:155
-crowd	AtlasLibrary	draws_shadows_as_polygons	calls	1	src/crowd/crowd_agent.gd:386	maybe: rows::RunConfig::draws_shadows_as_polygons
-her	AtlasLibrary	draws_shadows_as_polygons	calls	1	src/player/stroller.gd:380	maybe: rows::RunConfig::draws_shadows_as_polygons
-street-things	AtlasLibrary	draws_shadows_as_polygons	calls	1	src/city/city.gd:1641	maybe: rows::RunConfig::draws_shadows_as_polygons
+crowd	AtlasLibrary	draws_shadows_as_polygons	calls	1	src/crowd/crowd_agent.gd:386	rows::RunConfig::draws_shadows_as_polygons
+her	AtlasLibrary	draws_shadows_as_polygons	calls	1	src/player/stroller.gd:380	rows::RunConfig::draws_shadows_as_polygons
+street-things	AtlasLibrary	draws_shadows_as_polygons	calls	1	src/city/city.gd:1641	rows::RunConfig::draws_shadows_as_polygons
 picture-tables	AtlasLibrary	is_by_number	calls	1	src/events/simulation/views/event_drawer.gd:69	maybe: paint::Region::is_by_number
 picture-tables	AtlasLibrary	material_of	calls	1	src/events/simulation/views/event_drawer.gd:62
 street-things	AtlasLibrary	material_of	calls	1	src/city/crane_load_sprite.gd:33
 an-event	AtlasLibrary	new	makes	1	src/events/simulation/event_surroundings.gd:218
-controls	AtlasLibrary	new	makes	1	src/ui/touch_controls.gd:326
-crowd	AtlasLibrary	new	makes	1	src/crowd/crowd.gd:459
+controls	AtlasLibrary	new	makes	1	src/ui/touch_controls.gd:326	away: the sheets
+crowd	AtlasLibrary	new	makes	1	src/crowd/crowd.gd:459	away: the sheets
 escape-building	AtlasLibrary	new	makes	1	src/interior/interior_scene.gd:204
 figures	AtlasLibrary	new	makes	1	src/player/hints/thought_bubble.gd:87
-her	AtlasLibrary	new	makes	1	src/player/stroller.gd:367
+her	AtlasLibrary	new	makes	1	src/player/stroller.gd:367	away: the sheets
 houses	AtlasLibrary	new	makes	1	src/city/building.gd:928
 resistance	AtlasLibrary	new	makes	1	src/resistance/contact_point.gd:76
 screens	AtlasLibrary	new	makes	3	src/ui/help_text.gd:41
@@ -738,29 +746,29 @@ atlas-and-ground	AtlasLibrary	note	calls	1	src/visuals/ground_layers.gd:182
 atlas-and-ground	AtlasLibrary	page_image	calls	1	src/visuals/ground_layers.gd:48
 houses	AtlasLibrary	page_image	calls	1	src/city/roof_silhouettes.gd:95
 atlas-and-ground	AtlasLibrary	plan	calls	1	src/visuals/ground_layers.gd:157
-controls	AtlasLibrary	region	calls	2	src/ui/touch_controls.gd:1000
-crowd	AtlasLibrary	region	calls	1	src/crowd/crowd_agent.gd:282
-escape-building	AtlasLibrary	region	calls	7	src/interior/building_rooms.gd:186
-figures	AtlasLibrary	region	calls	3	src/player/hints/thought_bubble.gd:127
-her	AtlasLibrary	region	calls	4	src/player/stroller.gd:1476
-hints	AtlasLibrary	region	calls	8	src/player/hints/hint_pictures.gd:99
-houses	AtlasLibrary	region	calls	5	src/city/building.gd:2522
-park-people	AtlasLibrary	region	calls	3	src/city/park_figure.gd:142
-picture-tables	AtlasLibrary	region	calls	5	src/events/simulation/event_scenery.gd:49
-resistance	AtlasLibrary	region	calls	1	src/resistance/contact_point.gd:253
-screens	AtlasLibrary	region	calls	5	src/ui/danger_edge.gd:264
-street-things	AtlasLibrary	region	calls	20	src/city/city.gd:631
-the-cordon	AtlasLibrary	region	calls	9	src/resistance/cordon_officer.gd:182
-water-and-edge	AtlasLibrary	region	calls	7	src/city/city_edge.gd:242
+controls	AtlasLibrary	region	calls	2	src/ui/touch_controls.gd:1000	paint::Pictures::find paint::Pictures::region
+crowd	AtlasLibrary	region	calls	1	src/crowd/crowd_agent.gd:282	paint::Pictures::find paint::Pictures::region
+escape-building	AtlasLibrary	region	calls	7	src/interior/building_rooms.gd:186	paint::Pictures::find paint::Pictures::region
+figures	AtlasLibrary	region	calls	3	src/player/hints/thought_bubble.gd:127	paint::Pictures::find paint::Pictures::region
+her	AtlasLibrary	region	calls	4	src/player/stroller.gd:1476	paint::Pictures::find paint::Pictures::region
+hints	AtlasLibrary	region	calls	8	src/player/hints/hint_pictures.gd:99	paint::Pictures::find paint::Pictures::region
+houses	AtlasLibrary	region	calls	5	src/city/building.gd:2522	paint::Pictures::find paint::Pictures::region
+park-people	AtlasLibrary	region	calls	3	src/city/park_figure.gd:142	paint::Pictures::find paint::Pictures::region
+picture-tables	AtlasLibrary	region	calls	5	src/events/simulation/event_scenery.gd:49	paint::Pictures::find paint::Pictures::region
+resistance	AtlasLibrary	region	calls	1	src/resistance/contact_point.gd:253	paint::Pictures::find paint::Pictures::region
+screens	AtlasLibrary	region	calls	5	src/ui/danger_edge.gd:264	paint::Pictures::find paint::Pictures::region
+street-things	AtlasLibrary	region	calls	20	src/city/city.gd:631	paint::Pictures::find paint::Pictures::region
+the-cordon	AtlasLibrary	region	calls	9	src/resistance/cordon_officer.gd:182	paint::Pictures::find paint::Pictures::region
+water-and-edge	AtlasLibrary	region	calls	7	src/city/city_edge.gd:242	paint::Pictures::find paint::Pictures::region
 picture-tables	AtlasLibrary	region_by_number	calls	1	src/events/simulation/views/event_drawer.gd:69
 street-things	AtlasLibrary	region_by_number	calls	1	src/city/crane_load_sprite.gd:55
-controls	AtlasLibrary	release	calls	1	src/ui/touch_controls.gd:330
-crowd	AtlasLibrary	release	calls	1	src/crowd/crowd.gd:674
+controls	AtlasLibrary	release	calls	1	src/ui/touch_controls.gd:330	away: the sheets
+crowd	AtlasLibrary	release	calls	1	src/crowd/crowd.gd:674	away: the sheets
 escape-building	AtlasLibrary	release	calls	2	src/interior/interior_scene.gd:210
 figures	AtlasLibrary	release	calls	1	src/player/hints/thought_bubble.gd:96
-her	AtlasLibrary	release	calls	3	src/player/stroller.gd:445
+her	AtlasLibrary	release	calls	3	src/player/stroller.gd:445	away: the sheets
 houses	AtlasLibrary	release	calls	4	src/city/building.gd:939
-park-people	AtlasLibrary	release	calls	2	src/city/park_figure.gd:104
+park-people	AtlasLibrary	release	calls	2	src/city/park_figure.gd:104	away: the sheets
 picture-tables	AtlasLibrary	release	calls	1	src/events/simulation/views/event_drawer.gd:42
 resistance	AtlasLibrary	release	calls	1	src/resistance/contact_point.gd:82
 screens	AtlasLibrary	release	calls	3	src/ui/help_text.gd:45
@@ -769,26 +777,26 @@ the-cordon	AtlasLibrary	release	calls	6	src/resistance/cordon_officer.gd:76
 the-event-manager	AtlasLibrary	release	calls	6	src/events/simulation/event_manager.gd:154
 water-and-edge	AtlasLibrary	release	calls	5	src/city/city_edge.gd:159
 atlas-and-ground	AtlasTable	bake_mode	calls	2	src/visuals/ground_layers.gd:54
-atlas-and-ground	AtlasTable	baked	calls	4	src/visuals/ground_layers.gd:54
-escape-building	AtlasTable	baked	calls	1	src/interior/interior_tileset.gd:59
-event-looks	AtlasTable	baked	calls	3	src/events/simulation/views/event_vehicle_look.gd:228
-figures	AtlasTable	baked	calls	2	src/crowd/car_look.gd:210
-houses	AtlasTable	baked	calls	3	src/city/building.gd:2292
-park-people	AtlasTable	baked	calls	2	src/city/park_thing.gd:65
-picture-tables	AtlasTable	baked	calls	2	src/events/simulation/placement_pictures.gd:85
-screens	AtlasTable	baked	calls	1	src/ui/danger_edge.gd:257
-street-things	AtlasTable	baked	calls	11	src/city/city.gd:1724
-the-cordon	AtlasTable	baked	calls	2	src/resistance/cordon_tape.gd:65
-water-and-edge	AtlasTable	baked	calls	6	src/city/city_edge.gd:141
+atlas-and-ground	AtlasTable	baked	calls	4	src/visuals/ground_layers.gd:54	paint::Pictures
+escape-building	AtlasTable	baked	calls	1	src/interior/interior_tileset.gd:59	paint::Pictures
+event-looks	AtlasTable	baked	calls	3	src/events/simulation/views/event_vehicle_look.gd:228	paint::Pictures
+figures	AtlasTable	baked	calls	2	src/crowd/car_look.gd:210	paint::Pictures
+houses	AtlasTable	baked	calls	3	src/city/building.gd:2292	paint::Pictures
+park-people	AtlasTable	baked	calls	2	src/city/park_thing.gd:65	paint::Pictures
+picture-tables	AtlasTable	baked	calls	2	src/events/simulation/placement_pictures.gd:85	paint::Pictures
+screens	AtlasTable	baked	calls	1	src/ui/danger_edge.gd:257	paint::Pictures
+street-things	AtlasTable	baked	calls	11	src/city/city.gd:1724	paint::Pictures
+the-cordon	AtlasTable	baked	calls	2	src/resistance/cordon_tape.gd:65	paint::Pictures
+water-and-edge	AtlasTable	baked	calls	6	src/city/city_edge.gd:141	paint::Pictures
 atlas-and-ground	AtlasTable	has_region	calls	1	src/visuals/ground_layers.gd:275
-figures	AtlasTable	native_size	calls	2	src/crowd/car_look.gd:210	maybe: rows::event_pictures::native_size
-houses	AtlasTable	native_size	calls	2	src/city/building.gd:2292	maybe: rows::event_pictures::native_size
-park-people	AtlasTable	native_size	calls	4	src/city/park_thing.gd:65	maybe: rows::event_pictures::native_size
-picture-tables	AtlasTable	native_size	calls	1	src/events/simulation/views/event_pictures.gd:899	maybe: rows::event_pictures::native_size
-screens	AtlasTable	native_size	calls	1	src/ui/danger_edge.gd:257	maybe: rows::event_pictures::native_size
-street-things	AtlasTable	native_size	calls	12	src/city/city.gd:1724	maybe: rows::event_pictures::native_size
-the-cordon	AtlasTable	native_size	calls	2	src/resistance/cordon_tape.gd:65	maybe: rows::event_pictures::native_size
-water-and-edge	AtlasTable	native_size	calls	6	src/city/city_edge.gd:141	maybe: rows::event_pictures::native_size
+figures	AtlasTable	native_size	calls	2	src/crowd/car_look.gd:210	paint::Region::size
+houses	AtlasTable	native_size	calls	2	src/city/building.gd:2292	paint::Region::size
+park-people	AtlasTable	native_size	calls	4	src/city/park_thing.gd:65	paint::Region::size
+picture-tables	AtlasTable	native_size	calls	1	src/events/simulation/views/event_pictures.gd:899	paint::Region::size
+screens	AtlasTable	native_size	calls	1	src/ui/danger_edge.gd:257	paint::Region::size
+street-things	AtlasTable	native_size	calls	12	src/city/city.gd:1724	paint::Region::size
+the-cordon	AtlasTable	native_size	calls	2	src/resistance/cordon_tape.gd:65	paint::Region::size
+water-and-edge	AtlasTable	native_size	calls	6	src/city/city_edge.gd:141	paint::Region::size
 event-looks	AtlasTable	part_at	calls	2	src/events/simulation/views/event_vehicle_look.gd:231
 picture-tables	AtlasTable	part_at	calls	1	src/events/simulation/placement_pictures.gd:88
 atlas-and-ground	AtlasTable	region_rect	calls	1	src/visuals/ground_layers.gd:277
@@ -821,14 +829,14 @@ an-event	DrawLayer	add_slices	calls	1	src/events/simulation/event_instance.gd:21
 street-things	DrawLayer	add_slices	calls	2	src/city/city.gd:1657
 the-cordon	DrawLayer	add_slices	calls	1	src/resistance/park_cordon.gd:1562
 an-event	DrawLayer	add_slices_beside	calls	1	src/events/simulation/event_instance.gd:2182
-an-event	DrawLayer	draw_on	calls	1	src/events/simulation/event_instance.gd:921
-event-looks	DrawLayer	draw_on	calls	1	src/events/simulation/views/crash_look.gd:170
-figures	DrawLayer	draw_on	calls	1	src/player/hints/thought_bubble.gd:75
-frame-figures	DrawLayer	draw_on	calls	3	src/dev/debug_readout.gd:171
-her	DrawLayer	draw_on	calls	3	src/player/stroller.gd:377
-houses	DrawLayer	draw_on	calls	1	src/city/building.gd:2442
-street-things	DrawLayer	draw_on	calls	2	src/city/city.gd:1645
-her	DrawLayer	is_drawn_on	calls	1	src/player/stroller.gd:736
+an-event	DrawLayer	draw_on	calls	1	src/events/simulation/event_instance.gd:921	paint::Drawn::layer
+event-looks	DrawLayer	draw_on	calls	1	src/events/simulation/views/crash_look.gd:170	paint::Drawn::layer
+figures	DrawLayer	draw_on	calls	1	src/player/hints/thought_bubble.gd:75	paint::Drawn::layer
+frame-figures	DrawLayer	draw_on	calls	3	src/dev/debug_readout.gd:171	paint::Drawn::layer
+her	DrawLayer	draw_on	calls	3	src/player/stroller.gd:377	paint::Drawn::layer
+houses	DrawLayer	draw_on	calls	1	src/city/building.gd:2442	paint::Drawn::layer
+street-things	DrawLayer	draw_on	calls	2	src/city/city.gd:1645	paint::Drawn::layer
+her	DrawLayer	is_drawn_on	calls	1	src/player/stroller.gd:736	ports::HerSeen::in_the_dark
 event-looks	DrawLayer	run_of	calls	2	src/events/simulation/views/spread_look.gd:77
 event-looks	DrawLayer	slice_feet	calls	6	src/events/simulation/views/rank_look.gd:79	maybe: paint::src::slice_feet paint::looks::slice_feet
 street-things	DrawLayer	slice_feet	calls	1	src/city/city.gd:1734	maybe: paint::src::slice_feet paint::looks::slice_feet
@@ -843,8 +851,8 @@ day-flow	EntityHalo	draw_owner_on	calls	1	src/day/loss_cause_copy.gd:18
 an-event	EntityHalo	get_parent	calls	2	src/events/simulation/event_instance.gd:2096
 day-flow	EntityHalo	global_position	reads	1	src/day/loss_focus.gd:89
 event-looks	EntityHalo	is	asks	1	src/events/simulation/views/event_vehicle_look.gd:146
-an-event	EntityHalo	new	makes	2	src/events/simulation/event_instance.gd:641
-crowd	EntityHalo	new	makes	1	src/crowd/crowd_agent.gd:240
+an-event	EntityHalo	new	makes	2	src/events/simulation/event_instance.gd:641	paint::trace_halo
+crowd	EntityHalo	new	makes	1	src/crowd/crowd_agent.gd:240	paint::trace_halo
 day-flow	EntityHalo	pin_full	calls	1	src/day/loss_focus.gd:88
 an-event	EntityHalo	position	writes	2	src/events/simulation/event_instance.gd:644
 day-flow	EntityHalo	unpin	calls	1	src/day/loss_focus.gd:76
@@ -872,39 +880,39 @@ picture-tables	GroundShadow	WAYS	reads	2	src/events/simulation/event_footprints.
 the-cordon	GroundShadow	WAYS	reads	2	src/resistance/carried_poles.gd:38
 event-looks	GroundShadow	begin_cast	calls	3	src/events/simulation/views/event_look.gd:308
 the-cordon	GroundShadow	begin_cast	calls	1	src/resistance/cordon_officer.gd:170
-event-looks	GroundShadow	cast	calls	1	src/events/simulation/views/event_look.gd:305
-her	GroundShadow	cast	calls	2	src/player/stroller.gd:655
-park-people	GroundShadow	cast	calls	2	src/city/park_person_look.gd:212
-street-things	GroundShadow	cast	calls	2	src/city/prop.gd:110
+event-looks	GroundShadow	cast	calls	1	src/events/simulation/views/event_look.gd:305	paint::cast
+her	GroundShadow	cast	calls	2	src/player/stroller.gd:655	paint::cast
+park-people	GroundShadow	cast	calls	2	src/city/park_person_look.gd:212	paint::cast
+street-things	GroundShadow	cast	calls	2	src/city/prop.gd:110	paint::cast
 event-looks	GroundShadow	cast_more	calls	1	src/events/simulation/views/event_look.gd:466
-event-looks	GroundShadow	cast_picture	calls	1	src/events/simulation/views/leaf_blower_look.gd:59
-figures	GroundShadow	cast_picture	calls	2	src/crowd/car_look.gd:262
-park-people	GroundShadow	cast_picture	calls	5	src/city/park_person_look.gd:197
-street-things	GroundShadow	cast_picture	calls	4	src/city/crossing_light.gd:50
+event-looks	GroundShadow	cast_picture	calls	1	src/events/simulation/views/leaf_blower_look.gd:59	paint::Shadow::Rendered
+figures	GroundShadow	cast_picture	calls	2	src/crowd/car_look.gd:262	paint::Shadow::Rendered
+park-people	GroundShadow	cast_picture	calls	5	src/city/park_person_look.gd:197	paint::Shadow::Rendered
+street-things	GroundShadow	cast_picture	calls	4	src/city/crossing_light.gd:50	paint::Shadow::Rendered
 event-looks	GroundShadow	cast_picture_more	calls	11	src/events/simulation/views/boom_look.gd:27
 event-looks	GroundShadow	end_cast	calls	3	src/events/simulation/views/event_look.gd:321
 the-cordon	GroundShadow	end_cast	calls	1	src/resistance/cordon_officer.gd:172
-her	GroundShadow	name	writes	1	src/player/stroller.gd:385
-her	GroundShadow	new	makes	2	src/player/stroller.gd:382
-crowd	GroundShadow	outlines	calls	1	src/crowd/crowd_agent.gd:371
-event-looks	GroundShadow	outlines	calls	10	src/events/simulation/views/boom_look.gd:106
-her	GroundShadow	physics_interpolation_mode	writes	2	src/player/stroller.gd:388
-her	GroundShadow	position	writes	2	src/player/stroller.gd:647
-crowd	GroundShadow	under	calls	1	src/crowd/crowd_agent.gd:214
-park-people	GroundShadow	under	calls	2	src/city/park_figure.gd:107
-picture-tables	GroundShadow	under	calls	1	src/events/simulation/views/event_drawer.gd:126
-street-things	GroundShadow	under	calls	5	src/city/crossing_light.gd:48
-the-cordon	GroundShadow	under	calls	2	src/resistance/cordon_officer.gd:53
-crowd	GroundShadow	visible	writes	2	src/crowd/crowd_agent.gd:55
-her	GroundShadow	visible	writes	1	src/player/stroller.gd:656
-crowd	MarkNode	lift	calls	1	src/crowd/crowd_agent.gd:412
-event-looks	MarkNode	lift	calls	1	src/events/simulation/views/event_look.gd:369
-crowd	MarkNode	new	makes	1	src/crowd/crowd_agent.gd:410
-event-looks	MarkNode	new	makes	1	src/events/simulation/views/event_look.gd:366
+her	GroundShadow	name	writes	1	src/player/stroller.gd:385	away: a node
+her	GroundShadow	new	makes	2	src/player/stroller.gd:382	paint::cast
+crowd	GroundShadow	outlines	calls	1	src/crowd/crowd_agent.gd:371	paint::DrawList::drawn
+event-looks	GroundShadow	outlines	calls	10	src/events/simulation/views/boom_look.gd:106	paint::DrawList::drawn
+her	GroundShadow	physics_interpolation_mode	writes	2	src/player/stroller.gd:388	away: a node
+her	GroundShadow	position	writes	2	src/player/stroller.gd:647	away: a node
+crowd	GroundShadow	under	calls	1	src/crowd/crowd_agent.gd:214	paint::cast
+park-people	GroundShadow	under	calls	2	src/city/park_figure.gd:107	paint::cast
+picture-tables	GroundShadow	under	calls	1	src/events/simulation/views/event_drawer.gd:126	paint::cast
+street-things	GroundShadow	under	calls	5	src/city/crossing_light.gd:48	paint::cast
+the-cordon	GroundShadow	under	calls	2	src/resistance/cordon_officer.gd:53	paint::cast
+crowd	GroundShadow	visible	writes	2	src/crowd/crowd_agent.gd:55	away: a node
+her	GroundShadow	visible	writes	1	src/player/stroller.gd:656	away: a node
+crowd	MarkNode	lift	calls	1	src/crowd/crowd_agent.gd:412	paint::Layer::Warning
+event-looks	MarkNode	lift	calls	1	src/events/simulation/views/event_look.gd:369	paint::Layer::Warning
+crowd	MarkNode	new	makes	1	src/crowd/crowd_agent.gd:410	paint::Layer::Warning
+event-looks	MarkNode	new	makes	1	src/events/simulation/views/event_look.gd:366	paint::Layer::Warning
 event-looks	MarkNode	queue_free	calls	1	src/events/simulation/views/event_look.gd:362
-crowd	MarkNode	queue_redraw	calls	1	src/crowd/crowd_agent.gd:415
+crowd	MarkNode	queue_redraw	calls	1	src/crowd/crowd_agent.gd:415	away: a node
 event-looks	MarkNode	queue_redraw	calls	3	src/events/simulation/views/event_look.gd:126
-crowd	MarkNode	visible	writes	1	src/crowd/crowd_agent.gd:414
+crowd	MarkNode	visible	writes	1	src/crowd/crowd_agent.gd:414	away: a node
 event-looks	MarkNode	visible	writes	2	src/events/simulation/views/figure_look.gd:451
 the-cordon	ModelledFigure	ATLAS_GROUP	reads	2	src/resistance/cordon_officer.gd:67
 the-event-manager	ModelledFigure	ATLAS_GROUP	reads	2	src/events/simulation/event_manager.gd:145
@@ -984,8 +992,8 @@ crowd	Overhangs	covers	calls	1	src/crowd/crowd_agent.gd:408	paint::Overhangs::co
 event-looks	Overhangs	covers	calls	1	src/events/simulation/views/event_look.gd:377	paint::Overhangs::covers
 crowd	Overhangs	hides	calls	1	src/crowd/crowd_agent.gd:406	paint::Overhangs::hides
 event-looks	Overhangs	hides	calls	1	src/events/simulation/views/event_look.gd:358	paint::Overhangs::hides
-crowd	Overhangs	near	calls	1	src/crowd/crowd_agent.gd:407
-event-looks	Overhangs	near	calls	1	src/events/simulation/views/event_look.gd:373
+crowd	Overhangs	near	calls	1	src/crowd/crowd_agent.gd:407	paint::Overhangs::covers
+event-looks	Overhangs	near	calls	1	src/events/simulation/views/event_look.gd:373	paint::Overhangs::covers
 atlas-and-ground	RectCut	offset_of	calls	2	src/city/scenery_region.gd:78
 water-and-edge	RectCut	offset_of	calls	1	src/city/south_water_tile.gd:114
 atlas-and-ground	RectCut	parts	calls	1	src/city/scenery_region.gd:82
@@ -993,23 +1001,23 @@ water-and-edge	RectCut	parts	calls	1	src/city/south_water_tile.gd:119
 houses	RoofDrawer	draw	calls	1	src/city/building.gd:2431
 houses	RoofDrawer	new	makes	1	src/city/building.gd:930
 street-things	RoofDrawer	new	makes	1	src/city/city.gd:926
-atlas-and-ground	SceneryDrawer	draw	calls	1	src/city/scenery_region.gd:136
-figures	SceneryDrawer	draw	calls	3	src/player/hints/thought_bubble.gd:129
-houses	SceneryDrawer	draw	calls	1	src/city/lamp_shine.gd:66
-park-people	SceneryDrawer	draw	calls	2	src/city/park_person_look.gd:261
-resistance	SceneryDrawer	draw	calls	1	src/resistance/contact_point.gd:257
-street-things	SceneryDrawer	draw	calls	8	src/city/city_decals.gd:128
-water-and-edge	SceneryDrawer	draw	calls	7	src/city/city_edge.gd:245
+atlas-and-ground	SceneryDrawer	draw	calls	1	src/city/scenery_region.gd:136	paint::DrawList::add
+figures	SceneryDrawer	draw	calls	3	src/player/hints/thought_bubble.gd:129	paint::DrawList::add
+houses	SceneryDrawer	draw	calls	1	src/city/lamp_shine.gd:66	paint::DrawList::add
+park-people	SceneryDrawer	draw	calls	2	src/city/park_person_look.gd:261	paint::DrawList::add
+resistance	SceneryDrawer	draw	calls	1	src/resistance/contact_point.gd:257	paint::DrawList::add
+street-things	SceneryDrawer	draw	calls	8	src/city/city_decals.gd:128	paint::DrawList::add
+water-and-edge	SceneryDrawer	draw	calls	7	src/city/city_edge.gd:245	paint::DrawList::add
 water-and-edge	SceneryDrawer	fill	calls	1	src/city/sea_wall_splash.gd:85
-atlas-and-ground	SceneryDrawer	new	makes	1	src/city/scenery_ground.gd:29
-figures	SceneryDrawer	new	makes	1	src/player/hints/thought_bubble.gd:89
-houses	SceneryDrawer	new	makes	1	src/city/building.gd:2557
-park-people	SceneryDrawer	new	makes	1	src/city/park_figure.gd:58
-picture-tables	SceneryDrawer	new	makes	1	src/events/simulation/views/event_drawer.gd:31
-resistance	SceneryDrawer	new	makes	2	src/resistance/contact_point.gd:78
-street-things	SceneryDrawer	new	makes	3	src/city/city.gd:241
-the-cordon	SceneryDrawer	new	makes	1	src/resistance/park_leaver.gd:22
-water-and-edge	SceneryDrawer	new	makes	1	src/city/city_edge.gd:154
+atlas-and-ground	SceneryDrawer	new	makes	1	src/city/scenery_ground.gd:29	paint::DrawList
+figures	SceneryDrawer	new	makes	1	src/player/hints/thought_bubble.gd:89	paint::DrawList
+houses	SceneryDrawer	new	makes	1	src/city/building.gd:2557	paint::DrawList
+park-people	SceneryDrawer	new	makes	1	src/city/park_figure.gd:58	paint::DrawList
+picture-tables	SceneryDrawer	new	makes	1	src/events/simulation/views/event_drawer.gd:31	paint::DrawList
+resistance	SceneryDrawer	new	makes	2	src/resistance/contact_point.gd:78	paint::DrawList
+street-things	SceneryDrawer	new	makes	3	src/city/city.gd:241	paint::DrawList
+the-cordon	SceneryDrawer	new	makes	1	src/resistance/park_leaver.gd:22	paint::DrawList
+water-and-edge	SceneryDrawer	new	makes	1	src/city/city_edge.gd:154	paint::DrawList
 houses	SceneryLayer	append	calls	1	src/city/building.gd:2561
 picture-tables	SceneryLayer	append	calls	1	src/events/simulation/event_scenery.gd:58
 street-things	SceneryLayer	append	calls	2	src/city/city_decals.gd:117
@@ -1031,19 +1039,19 @@ atlas-and-ground	SceneryResidence	counted_as	calls	1	src/city/scenery_residency.
 atlas-and-ground	SceneryResidence	is_gone	calls	1	src/city/scenery_residency.gd:156	maybe: ports::GuardNow::is_gone
 atlas-and-ground	SceneryResidence	is_resident	calls	1	src/city/scenery_residency.gd:160
 houses	SceneryResidence	is_resident	calls	6	src/city/building.gd:680
-park-people	SceneryResidence	is_resident	calls	4	src/city/park_figure.gd:121
+park-people	SceneryResidence	is_resident	calls	4	src/city/park_figure.gd:121	away: nothing is put away
 street-things	SceneryResidence	is_resident	calls	12	src/city/city.gd:296
 water-and-edge	SceneryResidence	is_resident	calls	5	src/city/city_edge.gd:147
 houses	SceneryResidence	new	makes	1	src/city/building.gd:989
 street-things	SceneryResidence	new	makes	1	src/city/city.gd:290
 atlas-and-ground	SceneryResidence	set_resident	calls	4	src/city/scenery_residency.gd:89
-park-people	ScenerySprite	_apply_residence	calls	2	src/city/park_figure.gd:125
+park-people	ScenerySprite	_apply_residence	calls	2	src/city/park_figure.gd:125	away: nothing is put away
 street-things	ScenerySprite	_apply_residence	calls	3	src/city/crane_load_sprite.gd:49
 water-and-edge	ScenerySprite	_apply_residence	calls	2	src/city/city_edge.gd:207
 water-and-edge	ScenerySprite	_scenery_bounds	calls	1	src/city/city_edge.gd:298
 street-things	ScenerySprite	is	asks	4	src/city/city.gd:1773
 houses	ScenerySprite	residence	calls	1	src/city/building.gd:2587
-park-people	ScenerySprite	residence	calls	4	src/city/park_figure.gd:121
+park-people	ScenerySprite	residence	calls	4	src/city/park_figure.gd:121	away: nothing is put away
 street-things	ScenerySprite	residence	calls	21	src/city/city.gd:687
 water-and-edge	ScenerySprite	residence	calls	5	src/city/city_edge.gd:147
 shadows	ShadowDrawer	draw	calls	1	src/city/building_shadows.gd:281
@@ -1056,46 +1064,46 @@ an-event	SourceRim	forget	calls	1	src/events/simulation/event_instance.gd:2162
 an-event	SourceRim	held_halo	calls	2	src/events/simulation/event_instance.gd:2085
 day-flow	SourceRim	held_halo	calls	1	src/day/loss_focus.gd:98
 an-event	SourceRim	is_held	calls	3	src/events/simulation/event_instance.gd:2073	maybe: facts::RoadShare::is_held
-crowd	SourceRim	is_held	calls	1	src/crowd/crowd_excitement.gd:144	maybe: facts::RoadShare::is_held
+crowd	SourceRim	is_held	calls	1	src/crowd/crowd_excitement.gd:144	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
 screens	SourceRim	is_held	calls	5	src/ui/excitement_halo.gd:279	maybe: facts::RoadShare::is_held
-an-event	SourceRim	new	makes	1	src/events/simulation/event_instance.gd:2065
-crowd	SourceRim	new	makes	1	src/crowd/crowd_agent.gd:100
+an-event	SourceRim	new	makes	1	src/events/simulation/event_instance.gd:2065	paint::trace_halo
+crowd	SourceRim	new	makes	1	src/crowd/crowd_agent.gd:100	paint::trace_halo
 an-event	SourceRim	release	calls	3	src/events/simulation/event_instance.gd:2074
 screens	SourceRim	release	calls	1	src/ui/excitement_halo.gd:271
 an-event	SourceRim	set_strength	calls	3	src/events/simulation/event_instance.gd:2071
 day-flow	SourceRim	set_strength	calls	2	src/day/loss_focus.gd:78
 screens	SourceRim	set_strength	calls	4	src/ui/excitement_halo.gd:281
-crowd	Sprites	draw_caret	calls	2	src/crowd/crowd_agent.gd:462
-picture-tables	Sprites	draw_caret	calls	1	src/events/simulation/views/event_drawer.gd:132
-figures	Sprites	draw_standing	calls	5	src/crowd/car_look.gd:287
-her	Sprites	draw_standing	calls	4	src/player/stroller.gd:1384
-houses	Sprites	draw_standing	calls	2	src/city/building.gd:2526
-picture-tables	Sprites	draw_standing	calls	1	src/events/simulation/views/event_drawer.gd:49
-street-things	Sprites	draw_standing	calls	4	src/city/prop.gd:172
-the-cordon	Sprites	draw_standing	calls	3	src/resistance/cordon_officer.gd:182
-crowd	Sprites	set_base_transform	calls	2	src/crowd/crowd_agent.gd:393
+crowd	Sprites	draw_caret	calls	2	src/crowd/crowd_agent.gd:462	paint::caret
+picture-tables	Sprites	draw_caret	calls	1	src/events/simulation/views/event_drawer.gd:132	paint::caret
+figures	Sprites	draw_standing	calls	5	src/crowd/car_look.gd:287	paint::DrawList::stand
+her	Sprites	draw_standing	calls	4	src/player/stroller.gd:1384	paint::DrawList::stand
+houses	Sprites	draw_standing	calls	2	src/city/building.gd:2526	paint::DrawList::stand
+picture-tables	Sprites	draw_standing	calls	1	src/events/simulation/views/event_drawer.gd:49	paint::DrawList::stand
+street-things	Sprites	draw_standing	calls	4	src/city/prop.gd:172	paint::DrawList::stand
+the-cordon	Sprites	draw_standing	calls	3	src/resistance/cordon_officer.gd:182	paint::DrawList::stand
+crowd	Sprites	set_base_transform	calls	2	src/crowd/crowd_agent.gd:393	away: by the look
 event-looks	Sprites	set_base_transform	calls	4	src/events/simulation/views/event_look.gd:315
-her	Sprites	standing_rect	calls	1	src/player/stroller.gd:553
-park-people	Sprites	standing_rect	calls	1	src/city/park_people.gd:97
+her	Sprites	standing_rect	calls	1	src/player/stroller.gd:553	ports::HerPicture::covers
+park-people	Sprites	standing_rect	calls	1	src/city/park_people.gd:97	base::Rect::standing_on
 an-event	WorldContext	add_entity	calls	1	src/events/simulation/event_instance.gd:2171
-crowd	WorldContext	add_entity	calls	6	src/crowd/crowd.gd:587
+crowd	WorldContext	add_entity	calls	6	src/crowd/crowd.gd:587	away: a node
 escape-building	WorldContext	add_entity	calls	4	src/interior/building_rooms.gd:203
 resistance	WorldContext	add_entity	calls	1	src/resistance/resistance_director.gd:720
 street-things	WorldContext	add_entity	calls	13	src/city/city.gd:618
 the-cordon	WorldContext	add_entity	calls	4	src/resistance/cordon_stringer.gd:99
 the-event-manager	WorldContext	add_entity	calls	2	src/events/simulation/event_spawner.gd:274
 the-event-manager	WorldContext	bang_outside	calls	1	src/events/simulation/event_spawner.gd:519
-her	WorldContext	decay_multiplier	calls	1	src/player/baby.gd:478
-her	WorldContext	excitement_sources_at	calls	1	src/player/baby.gd:291
-her	WorldContext	is_alley	calls	1	src/player/baby.gd:266	maybe: facts::Tile::is_alley facts::CityNow::is_alley
+her	WorldContext	decay_multiplier	calls	1	src/player/baby.gd:478	ports::GroundForTheBaby::quiets
+her	WorldContext	excitement_sources_at	calls	1	src/player/baby.gd:291	ports::everything_at
+her	WorldContext	is_alley	calls	1	src/player/baby.gd:266	ports::GroundForTheBaby::is_an_alley
 escape-building	WorldContext	layers	calls	2	src/interior/interior_scene.gd:611
 street-things	WorldContext	layers	calls	2	src/city/city.gd:346
 an-event	WorldContext	light_over_everything	calls	1	src/events/simulation/event_instance.gd:2191
-an-event	WorldContext	overhangs	calls	1	src/events/simulation/event_instance.gd:2187
-crowd	WorldContext	overhangs	calls	1	src/crowd/crowd.gd:560
-street-things	WorldContext	overhangs	calls	1	src/city/city.gd:854
+an-event	WorldContext	overhangs	calls	1	src/events/simulation/event_instance.gd:2187	paint::DrawList::overhangs
+crowd	WorldContext	overhangs	calls	1	src/crowd/crowd.gd:560	paint::DrawList::overhangs
+street-things	WorldContext	overhangs	calls	1	src/city/city.gd:854	paint::DrawList::overhangs
 the-cordon	WorldContext	park_people_within	calls	1	src/resistance/park_cordon.gd:1103
-her	WorldContext	sleepiness_multiplier	calls	1	src/player/baby.gd:265
+her	WorldContext	sleepiness_multiplier	calls	1	src/player/baby.gd:265	ports::GroundForTheBaby::lulls
 escape-building	WorldLayers	hold	calls	1	src/interior/interior_scene.gd:611
 street-things	WorldLayers	hold	calls	2	src/city/city.gd:346
 escape-building	WorldLayers	nodes	calls	1	src/interior/interior_scene.gd:749
@@ -1272,32 +1280,32 @@ the-event-manager	PlacementPictures	new	makes	1	src/events/simulation/event_mana
 event-looks	PursuerPose	of	calls	2	src/events/simulation/views/pursuer_look.gd:56
 
 ## ports
-an-event	Bump	direction	calls	1	src/events/simulation/behaviours/event_bump.gd:117
-crowd	Bump	direction	calls	1	src/crowd/crowd.gd:1607
-an-event	Bump	overlap	calls	1	src/events/simulation/behaviours/event_bump.gd:112
-crowd	Bump	overlap	calls	1	src/crowd/crowd.gd:1603
-an-event	Bump	startle_left	calls	1	src/events/simulation/behaviours/event_bump.gd:158	maybe: ports::shared::startle_left
-crowd	Bump	startle_left	calls	2	src/crowd/crowd_excitement.gd:214	maybe: ports::shared::startle_left
+an-event	Bump	direction	calls	1	src/events/simulation/behaviours/event_bump.gd:117	ports::bump_direction
+crowd	Bump	direction	calls	1	src/crowd/crowd.gd:1607	ports::bump_direction
+an-event	Bump	overlap	calls	1	src/events/simulation/behaviours/event_bump.gd:112	ports::bump_overlap
+crowd	Bump	overlap	calls	1	src/crowd/crowd.gd:1603	ports::bump_overlap
+an-event	Bump	startle_left	calls	1	src/events/simulation/behaviours/event_bump.gd:158	ports::startle_left
+crowd	Bump	startle_left	calls	2	src/crowd/crowd_excitement.gd:214	ports::startle_left
 day-flow	CameraFocus	new	makes	1	src/day/opening_shot.gd:164
 day-flow	CameraFocus	where	calls	1	src/day/opening_shot.gd:337
 day-flow	CameraView	shown_by	calls	1	src/run/day_director.gd:560
 figures	CameraWay	ends_at	calls	1	src/crowd/pan_timetable.gd:95	ports::CameraWay::ends_at
 figures	CameraWay	lets_a_car_drive	calls	1	src/crowd/pan_timetable.gd:181	ports::CameraWay::lets_a_car_drive
-crowd	CameraWay	now	calls	2	src/crowd/crowd.gd:1823
+crowd	CameraWay	now	calls	2	src/crowd/crowd.gd:1823	ports::CameraWay::now
 figures	CameraWay	point_at	calls	1	src/crowd/pan_timetable.gd:119	ports::CameraWay::point_at
-crowd	CrosswalkWish	crossings	calls	1	src/crowd/crowd.gd:853
+crowd	CrosswalkWish	crossings	calls	1	src/crowd/crowd.gd:853	ports::CrosswalkWish::her_on_the_street
 crowd	CrosswalkWish	follow	calls	1	src/crowd/crowd.gd:851	ports::CrosswalkWish::follow
 crowd	CrosswalkWish	forget	calls	1	src/crowd/crowd.gd:413	ports::CrosswalkWish::forget
-crowd	CrosswalkWish	new	makes	1	src/crowd/crowd.gd:396
-crowd	CrowdFocus	where	calls	1	src/crowd/crowd.gd:546
-crowd	CrowdTiming	drew	calls	1	src/crowd/crowd_agent.gd:375
-crowd	CrowdTiming	enter	calls	1	src/crowd/crowd.gd:1488
-crowd	CrowdTiming	leave	calls	1	src/crowd/crowd.gd:1490
-crowd	CrowdTiming	new	makes	1	src/crowd/crowd.gd:289
-crowd	CrowdTiming	running	calls	2	src/crowd/crowd.gd:1487
-crowd	CrowdView	beyond_every_view	calls	1	src/crowd/lane_mover.gd:972
-crowd	CrowdView	drawn_box	calls	2	src/crowd/crowd.gd:769
-crowd	CrowdView	shown_box	calls	1	src/crowd/crowd_agent.gd:179
+crowd	CrosswalkWish	new	makes	1	src/crowd/crowd.gd:396	ports::CrosswalkWish
+crowd	CrowdFocus	where	calls	1	src/crowd/crowd.gd:546	ports::AroundTheCrowd::focus
+crowd	CrowdTiming	drew	calls	1	src/crowd/crowd_agent.gd:375	away: timed from outside
+crowd	CrowdTiming	enter	calls	1	src/crowd/crowd.gd:1488	away: timed from outside
+crowd	CrowdTiming	leave	calls	1	src/crowd/crowd.gd:1490	away: timed from outside
+crowd	CrowdTiming	new	makes	1	src/crowd/crowd.gd:289	away: timed from outside
+crowd	CrowdTiming	running	calls	2	src/crowd/crowd.gd:1487	away: timed from outside
+crowd	CrowdView	beyond_every_view	calls	1	src/crowd/lane_mover.gd:972	ports::CrowdView::is_beyond
+crowd	CrowdView	drawn_box	calls	2	src/crowd/crowd.gd:769	ports::CrowdView::drawn
+crowd	CrowdView	shown_box	calls	1	src/crowd/crowd_agent.gd:179	ports::CrowdView::shown
 street-things	DayStreets	begin_day	calls	2	src/city/city.gd:1439
 day-flow	DayStreets	closure_summary	calls	1	src/run/day_director.gd:363	facts::DayStreets::closure_summary
 the-run-log	DayStreets	closure_summary	calls	1	src/telemetry/run_session.gd:187	facts::DayStreets::closure_summary
@@ -1319,10 +1327,10 @@ day-flow	DayStreets	tutorial_route	calls	2	src/run/day_director.gd:388	maybe: fa
 the-event-manager	DayStreets	tutorial_route	calls	4	src/events/simulation/day_planner.gd:205	maybe: facts::src::tutorial_route
 screens	DrawnView	box	calls	1	src/ui/screen_crowd_view.gd:28
 an-event	DrawnView	new	makes	1	src/events/simulation/event_surroundings.gd:33
-park-people	DrawnView	new	makes	1	src/city/park_figure.gd:57
+park-people	DrawnView	new	makes	1	src/city/park_figure.gd:57	away: nothing is put away
 street-things	DrawnView	new	makes	1	src/city/city.gd:237
 event-looks	DrawnView	shows	calls	2	src/events/simulation/views/event_look.gd:146
-park-people	DrawnView	shows	calls	1	src/city/park_figure.gd:113
+park-people	DrawnView	shows	calls	1	src/city/park_figure.gd:113	away: nothing is put away
 street-things	DrawnView	shows	calls	1	src/city/crane_load_sprite.gd:42
 the-run-log	EdgeBadges	announcing	calls	1	src/telemetry/telemetry_observer.gd:703
 the-run-log	EdgeBadges	new	makes	1	src/telemetry/telemetry_observer.gd:155
@@ -1331,23 +1339,23 @@ screens	EdgeBadges.Badge	distance	calls	1	src/ui/danger_edge.gd:221
 the-run-log	EdgeBadges.Badge	distance	calls	1	src/telemetry/telemetry_observer.gd:710
 the-run-log	EdgeBadges.Badge	logged_name	calls	1	src/telemetry/telemetry_observer.gd:704	ports::Badge::logged_name
 screens	ExcitementSource	SAMPLE_STEP	reads	2	src/ui/excitement_halo.gd:263
-her	ExcitementSource	WINDOW	reads	2	src/player/baby.gd:379
+her	ExcitementSource	WINDOW	reads	2	src/player/baby.gd:379	ports::LANDED_WINDOW
 an-event	ExcitementSource	_caches_contribution	writes	1	src/events/simulation/event_excitement.gd:51
-crowd	ExcitementSource	_landed_history	reads	1	src/crowd/crowd_excitement.gd:144
-crowd	ExcitementSource	_never_closes_within	calls	1	src/crowd/crowd_excitement.gd:152
+crowd	ExcitementSource	_landed_history	reads	1	src/crowd/crowd_excitement.gd:144	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
+crowd	ExcitementSource	_never_closes_within	calls	1	src/crowd/crowd_excitement.gd:152	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
 an-event	ExcitementSource	_player_sensitivity	reads	1	src/events/simulation/event_excitement.gd:253
-an-event	ExcitementSource	_player_velocity	reads	2	src/events/simulation/event_excitement.gd:162
-crowd	ExcitementSource	_player_velocity	reads	1	src/crowd/crowd_excitement.gd:282
-crowd	ExcitementSource	_rim	reads	2	src/crowd/crowd_excitement.gd:144
-crowd	ExcitementSource	_sample_window	calls	1	src/crowd/crowd_excitement.gd:127
-her	ExcitementSource	accumulate_landed	calls	1	src/player/baby.gd:315
+an-event	ExcitementSource	_player_velocity	reads	2	src/events/simulation/event_excitement.gd:162	ports::AllThatLands::her_velocity
+crowd	ExcitementSource	_player_velocity	reads	1	src/crowd/crowd_excitement.gd:282	ports::AllThatLands::her_velocity
+crowd	ExcitementSource	_rim	reads	2	src/crowd/crowd_excitement.gd:144	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
+crowd	ExcitementSource	_sample_window	calls	1	src/crowd/crowd_excitement.gd:127	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
+her	ExcitementSource	accumulate_landed	calls	1	src/player/baby.gd:315	ports::ExcitementSources::take_what_landed
 day-flow	ExcitementSource	body	calls	2	src/day/loss_focus.gd:49
 screens	ExcitementSource	body	calls	5	src/ui/excitement_halo.gd:268
-crowd	ExcitementSource	caret_strength	calls	5	src/crowd/crowd_agent.gd:188
-event-looks	ExcitementSource	caret_strength	calls	5	src/events/simulation/views/event_look.gd:228
-crowd	ExcitementSource	contribution_at	calls	1	src/crowd/crowd_sources.gd:44
-screens	ExcitementSource	contribution_at	calls	1	src/ui/excitement_halo.gd:79
-the-event-manager	ExcitementSource	contribution_at	calls	3	src/events/simulation/event_sources.gd:35
+crowd	ExcitementSource	caret_strength	calls	5	src/crowd/crowd_agent.gd:188	ports::CrowdBody::mark ports::Caret
+event-looks	ExcitementSource	caret_strength	calls	5	src/events/simulation/views/event_look.gd:228	ports::CrowdBody::mark ports::Caret
+crowd	ExcitementSource	contribution_at	calls	1	src/crowd/crowd_sources.gd:44	ports::Gives::gives_at
+screens	ExcitementSource	contribution_at	calls	1	src/ui/excitement_halo.gd:79	ports::Gives::gives_at
+the-event-manager	ExcitementSource	contribution_at	calls	3	src/events/simulation/event_sources.gd:35	ports::Gives::gives_at
 screens	ExcitementSource	expected_gross_at	calls	1	src/ui/excitement_halo.gd:254
 an-event	ExcitementSource	invalidate_contribution	calls	4	src/events/simulation/event_instance.gd:132
 an-event	ExcitementSource	is_outranked	calls	1	src/events/simulation/event_excitement.gd:242	maybe: ports::ExcitementSources::is_outranked
@@ -1365,27 +1373,27 @@ screens	ExcitementSource	sample_count	calls	1	src/ui/excitement_halo.gd:242
 screens	ExcitementSource	set_expected_horizon	calls	1	src/ui/excitement_halo.gd:274
 screens	ExcitementSource	set_her_motion	calls	1	src/ui/excitement_halo.gd:249
 the-event-manager	ExcitementSource	set_outranked	calls	1	src/events/simulation/event_manager.gd:839
-an-event	ExcitementSource	use_rim	calls	1	src/events/simulation/event_instance.gd:332
-crowd	ExcitementSource	use_rim	calls	1	src/crowd/crowd_agent.gd:294
+an-event	ExcitementSource	use_rim	calls	1	src/events/simulation/event_instance.gd:332	paint::trace_halo
+crowd	ExcitementSource	use_rim	calls	1	src/crowd/crowd_agent.gd:294	paint::trace_halo
 the-event-manager	ExcitementSource	when_it_first_lands	calls	1	src/events/simulation/event_spawner.gd:236
 screens	ExcitementSources	every_source_with_anything_for	calls	1	src/ui/excitement_halo.gd:230
 the-run-log	ExcitementSources	total_at	calls	2	src/telemetry/telemetry_observer.gd:1230
 finding-the-way	HerCrossing	ground	calls	1	src/world/way_past_her.gd:190	ports::HerCrossing::ground
-finding-the-way	HerCrossing	ground_with	calls	1	src/world/way_past_her.gd:187
-finding-the-way	HerCrossing	nearest_to	calls	1	src/world/way_past_her.gd:251	maybe: base::GroundShape::nearest_to
-finding-the-way	HerCrossing	runs_up	calls	1	src/world/way_past_her.gd:199
-crowd	HerCrossing	seconds_until_hers	calls	1	src/crowd/car_strategy.gd:569
-finding-the-way	HerCrossing	seconds_until_hers	calls	1	src/world/way_past_her.gd:199
+finding-the-way	HerCrossing	ground_with	calls	1	src/world/way_past_her.gd:187	ports::HerCrossing::ground_with
+finding-the-way	HerCrossing	nearest_to	calls	1	src/world/way_past_her.gd:251	ports::HerCrossing::nearest_to
+finding-the-way	HerCrossing	runs_up	calls	1	src/world/way_past_her.gd:199	ports::HerCrossing::road_runs_up
+crowd	HerCrossing	seconds_until_hers	calls	1	src/crowd/car_strategy.gd:569	ports::HerCrossing::seconds_until_hers
+finding-the-way	HerCrossing	seconds_until_hers	calls	1	src/world/way_past_her.gd:199	ports::HerCrossing::seconds_until_hers
 finding-the-way	HerCrossing	steps_out	calls	2	src/world/way_past_her.gd:176	ports::HerCrossing::steps_out
 finding-the-way	HerCrossing	wants_to_cross	calls	1	src/world/way_past_her.gd:244	ports::HerCrossing::wants_to_cross
-crowd	HerOnTheStreet	comes_to	calls	1	src/crowd/car_strategy.gd:563
+crowd	HerOnTheStreet	comes_to	calls	1	src/crowd/car_strategy.gd:563	ports::HerOnTheStreet::comes_to
 crowd	HerOnTheStreet	crossings	calls	1	src/crowd/car_strategy.gd:568	ports::HerOnTheStreet::crossings
 crowd	HerOnTheStreet	going	calls	6	src/crowd/car_strategy.gd:557	ports::HerOnTheStreet::going
 crowd	HerOnTheStreet	ground	calls	7	src/crowd/car_strategy.gd:557	ports::HerOnTheStreet::ground
 crowd	HerOnTheStreet	horn_seconds	calls	1	src/crowd/car_strategy.gd:562	ports::HerOnTheStreet::horn_seconds
 crowd	HerOnTheStreet	is_near	calls	1	src/crowd/car_strategy.gd:554	ports::HerOnTheStreet::is_near
-crowd	HerOnTheStreet	leans_over	calls	1	src/crowd/car_strategy.gd:569
-crowd	HerOnTheStreet	new	makes	1	src/crowd/crowd.gd:853	ports::HerOnTheStreet
+crowd	HerOnTheStreet	leans_over	calls	1	src/crowd/car_strategy.gd:569	ports::HerOnTheStreet::leans_over
+crowd	HerOnTheStreet	new	makes	1	src/crowd/crowd.gd:853	ports::CrosswalkWish::her_on_the_street
 an-event	PassersBy	nearest	calls	2	src/events/simulation/behaviours/event_grab.gd:112
 an-event	PassersBy	new	makes	2	src/events/simulation/behaviours/event_behaviours.gd:110
 an-event	PassersBy	take	calls	1	src/events/simulation/behaviours/event_grab.gd:154
@@ -1398,8 +1406,8 @@ escape-building	ReleaseLatch	new	makes	1	src/interior/interior_scene.gd:169
 the-event-manager	ReleaseLatch	new	makes	1	src/events/simulation/checkpoint_controller.gd:353
 escape-building	ReleaseLatch	update	calls	1	src/interior/interior_scene.gd:647	ports::ReleaseLatch::update
 the-event-manager	ReleaseLatch	update	calls	1	src/events/simulation/checkpoint_controller.gd:368	ports::ReleaseLatch::update
-controls	ScreenCover	new	makes	1	src/ui/touch_controls.gd:219
-controls	ScreenCover	put_in_force	calls	2	src/ui/touch_controls.gd:220
+controls	ScreenCover	new	makes	1	src/ui/touch_controls.gd:219	ports::ControlsNow::covered
+controls	ScreenCover	put_in_force	calls	2	src/ui/touch_controls.gd:220	ports::ControlsNow::covered
 frame-figures	Sitting	frame_record_file	calls	2	src/telemetry/frame_recorder.gd:356
 screens	Sitting	get_node_or_null	calls	1	src/ui/save_indicator.gd:304
 frame-figures	Sitting	keep_frame_record_file	calls	1	src/telemetry/frame_recorder.gd:357
@@ -1431,19 +1439,19 @@ screens	SummaryModel	title_is_a_sentence	calls	1	src/ui/day_summary.gd:184
 screens	SummaryModel	title_text	calls	2	src/ui/day_summary.gd:183
 the-event-manager	ViewFocus	margin	calls	1	src/events/simulation/event_manager.gd:507
 the-event-manager	ViewFocus	where	calls	1	src/events/simulation/event_manager.gd:507
-finding-the-way	VisibleView	around	calls	1	src/world/spawn_siting.gd:481
-an-event	VisibleView	camera_view	calls	5	src/events/simulation/behaviours/event_grab.gd:142
-finding-the-way	VisibleView	camera_view	calls	1	src/world/spawn_siting.gd:477
-the-event-manager	VisibleView	camera_view	calls	5	src/events/simulation/checkpoint_controller.gd:605
+finding-the-way	VisibleView	around	calls	1	src/world/spawn_siting.gd:481	ports::SeenGround::around
+an-event	VisibleView	camera_view	calls	5	src/events/simulation/behaviours/event_grab.gd:142	ports::InView::picture
+finding-the-way	VisibleView	camera_view	calls	1	src/world/spawn_siting.gd:477	ports::InView::picture
+the-event-manager	VisibleView	camera_view	calls	5	src/events/simulation/checkpoint_controller.gd:605	ports::InView::picture
 finding-the-way	VisibleView	clear_of_sight	calls	1	src/world/spawn_siting.gd:463	ports::InView::clear_of_sight
 the-event-manager	VisibleView	clear_of_sight	calls	2	src/events/simulation/pending_warning.gd:388	ports::InView::clear_of_sight
 finding-the-way	VisibleView	comes_into_view_after	calls	1	src/world/spawn_siting.gd:275	ports::InView::comes_into_view_after
-finding-the-way	VisibleView	look	calls	1	src/world/spawn_siting.gd:479
+finding-the-way	VisibleView	look	calls	1	src/world/spawn_siting.gd:479	ports::InView::to_place_out_of
 the-event-manager	VisibleView	look_from	calls	2	src/events/simulation/event_manager.gd:507
-her	VisibleView	margin_after	calls	1	src/player/camera_tick_place.gd:61
-finding-the-way	VisibleView	new	makes	1	src/world/spawn_siting.gd:478
-the-event-manager	VisibleView	new	makes	1	src/events/simulation/event_world.gd:50
-finding-the-way	VisibleView	placement_view	calls	2	src/world/spawn_siting.gd:306
+her	VisibleView	margin_after	calls	1	src/player/camera_tick_place.gd:61	ports::InView::margin
+finding-the-way	VisibleView	new	makes	1	src/world/spawn_siting.gd:478	ports::SeenGround
+the-event-manager	VisibleView	new	makes	1	src/events/simulation/event_world.gd:50	ports::SeenGround
+finding-the-way	VisibleView	placement_view	calls	2	src/world/spawn_siting.gd:306	ports::InView::picture_to_place_out_of
 an-event	VisibleView	sees	calls	2	src/events/simulation/behaviours/event_pursuit.gd:241	ports::InView::sees
 hints	VisibleView	sees	calls	1	src/player/hints/chalk_mark_watcher.gd:33	ports::InView::sees
 resistance	VisibleView	sees	calls	1	src/resistance/resistance_director.gd:3427	ports::InView::sees
@@ -1518,13 +1526,13 @@ hints	ClosureMarker	FENCE_ACROSS	reads	2	src/player/hints/hint_pictures.gd:151	r
 frame-figures	ClosureMarker	is	asks	1	src/telemetry/frame_recorder.gd:217
 park-people	FixtureSprite	GROUP	reads	1	src/city/park_thing.gd:64	rows::GROUP
 frame-figures	FixtureSprite	is	asks	1	src/telemetry/frame_recorder.gd:211
-park-people	LampLight	draw_near	calls	2	src/city/park_thing.gd:129
+park-people	LampLight	draw_near	calls	2	src/city/park_thing.gd:129	away: nothing is put away
 water-and-edge	LampLight	draw_near	calls	3	src/city/city_edge.gd:212
-park-people	LampLight	is_lit	calls	1	src/city/park_thing.gd:172
+park-people	LampLight	is_lit	calls	1	src/city/park_thing.gd:172	ports::LampsNow::strength
 park-people	LampLight	new	makes	1	src/city/park_thing.gd:66	the-game::LampLight
 water-and-edge	LampLight	new	makes	2	src/city/city_edge.gd:144	the-game::LampLight
-park-people	LampLight	shine	calls	1	src/city/park_thing.gd:114
-water-and-edge	LampLight	shine	calls	2	src/city/city_edge.gd:196
+park-people	LampLight	shine	calls	1	src/city/park_thing.gd:114	ports::LampsNow::strength
+water-and-edge	LampLight	shine	calls	2	src/city/city_edge.gd:196	ports::LampsNow::strength
 hints	ParkFenceMarker	MOUNTED_SIGN	reads	2	src/player/hints/hint_pictures.gd:152	rows::picture_names::MOUNTED_SIGN
 frame-figures	ParkFenceMarker	is	asks	1	src/telemetry/frame_recorder.gd:217
 the-event-manager	PosterArt	Kind	reads	2	src/city/poster_walls.gd:490	rows::poster_art::Kind
@@ -1588,7 +1596,7 @@ street-things	CityEdge	position	writes	1	src/city/city.gd:860
 street-things	CityEdge	shine	calls	2	src/city/city.gd:865
 street-things	CityEdge	use_power	calls	1	src/city/city.gd:867	maybe: facts::TrafficSignals::use_power
 park-people	FountainWater	new	makes	1	src/city/park_thing.gd:74	the-game::FountainWater
-park-people	FountainWater	run_near	calls	1	src/city/park_thing.gd:131
+park-people	FountainWater	run_near	calls	1	src/city/park_thing.gd:131	away: nothing is put away
 street-things	QuayLantern	ANCHOR_BELOW_EDGE	reads	1	src/city/city.gd:813
 street-things	QuayLantern	covered_area	calls	1	src/city/city.gd:815
 street-things	QuayLantern	dress	calls	1	src/city/city.gd:812

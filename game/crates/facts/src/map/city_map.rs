@@ -676,4 +676,14 @@ impl CityMap {
     pub fn rect_tiles(&self, rect: CellRect) -> Vec<Cell> {
         todo!()
     }
+
+    /// Whether an authored scene lays a stretch of street by hand here, outside of which there is nothing.
+    pub fn has_stretch(&self) -> bool {
+        todo!()
+    }
+
+    /// Whether `tile` lies on the stretch of street an authored scene lays by hand.
+    pub fn in_stretch(&self, tile: Cell) -> bool {
+        todo!()
+    }
 }

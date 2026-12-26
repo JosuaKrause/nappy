@@ -155,6 +155,19 @@ pub struct SeenGround {
     pub covered: Option<[Rect; 2]>,
 }
 
+impl SeenGround {
+    /// The picture of a camera that stands over `her`, with no margin and nothing covered: what is asked where there is no
+    /// camera, as in a rig.
+    pub fn around(her: Vec2) -> Self {
+        let half = base::tuning::VIEW_HALF_EXTENT;
+        Self {
+            picture: Rect::at(her - half, half * 2.0),
+            margin: 0.0,
+            covered: None,
+        }
+    }
+}
+
 impl InView for SeenGround {
     fn picture(&self) -> Rect {
         self.picture

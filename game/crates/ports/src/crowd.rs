@@ -5,9 +5,9 @@
 //! the crate `crowd`, which implements every one of them; a few are asked by others too, and say so. What a body of the
 //! crowd is and what the keeper does with one is in the traits [`crate::LaneBody`] and [`crate::CrowdBody`].
 
-use crate::{CarId, CrowdId, HerOnTheStreet, WalkerId};
+use crate::{CarId, CrowdId, HerCrossing, HerOnTheStreet, WalkerId};
 use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
-use facts::{CityNow, DrivenWay, GateId, Gates, Moves, RoadShare, TrafficSignals};
+use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
 /// Who walks near an event. `crowd` implements it.
 pub trait PassersBy {
@@ -104,6 +104,12 @@ pub struct AroundTheCrowd<'a> {
     pub turns: &'a dyn Turns,
     pub past_her: &'a dyn PastHer,
     pub view: &'a crate::CrowdView,
+    /// Where the field is to lie round now: she, or the camera of an opening shot. `None` leaves it where it is, as in a rig
+    /// with neither. Replaces `CrowdFocus.where()`.
+    pub focus: Option<&'a Vec2>,
+    /// The way of the camera while an opening shot runs, whose cars the keeper sets down as their moments come
+    /// ([`PanOverTheCity`]); `None` in every other step.
+    pub shot: Option<&'a dyn crate::CameraWay>,
     /// What the last picture found of everything that charges her, `None` before the first of the day: the caret over a car
     /// goes by it ([`crate::CrowdBody::mark`]).
     pub lands: Option<&'a crate::AllThatLands>,
@@ -222,51 +228,12 @@ impl LaneBodyNow {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LaneKey(pub i32);
 
-/// A lane of a street, and one way to go in it. A car's lanes go one way each, a sidewalk's both. Replaces
-/// `src/crowd/lane_run.gd`.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct LaneRun {
-    pub runs_up: bool,
-    /// The street's number among those that run so, and the lane's tile across it.
-    pub corridor: i64,
-    pub lane: i64,
-    /// 1 for the way the places along the street grow, else -1.
-    pub direction: f64,
-}
-
-impl LaneRun {
-    /// Its number. Whoever needs the number of a lane makes it here, a car for the lane it turns into too.
-    pub fn key(self) -> LaneKey {
-        /// More lanes than any street has.
-        const SLOTS: i64 = 64;
-        let lane = ((self.corridor + 1) * SLOTS + self.lane + 1) * 2 + i64::from(self.runs_up);
-        let way = if self.direction > 0.0 {
-            2
-        } else {
-            i64::from(self.direction == 0.0)
-        };
-        LaneKey(i32::try_from(lane * 4 + way).expect("a city's lanes are few"))
-    }
-    /// The place so far along and across it, and the way it goes, of length 1.
-    pub fn point(self, along: f64, across: f64) -> Vec2 {
-        if self.runs_up {
-            Vec2::new(across, along)
-        } else {
-            Vec2::new(along, across)
-        }
-    }
-    pub fn heading(self) -> Vec2 {
-        self.point(self.direction, 0.0)
-    }
-    /// The lanes for cars of the streets that run so whose line lies from `from` to `to`, street by street.
-    pub fn of_the_cars(
-        lattice: &base::StreetLattice,
-        runs_up: bool,
-        from: f64,
-        to: f64,
-    ) -> Vec<Self> {
-        let _ = (lattice, runs_up, from, to);
-        todo!()
+impl LaneKey {
+    /// The number of a lane gone one way ([`facts::lane_key`]). Whoever needs it makes it here, a car for the lane it turns
+    /// into too.
+    pub fn of(run: LaneRun) -> Self {
+        let number = facts::lane_key(run.vertical, run.corridor, run.offset, run.direction);
+        Self(i32::try_from(number).expect("a city's lanes are few"))
     }
 }
 
@@ -499,20 +466,28 @@ pub struct TurnNow {
     pub room_behind: f64,
 }
 
-/// What she means to a car, worked out in one place for the crowd's cars and the events'. `finding-the-way` implements
-/// it. Replaces `src/world/way_past_her.gd`.
+/// What she means to a vehicle, worked out in one place for the crowd's cars and the events'. `finding-the-way`
+/// implements it. Replaces `src/world/way_past_her.gd`.
+///
+/// **Two questions, and the asker decides which it has.** One that drives asks [`PastHer::of`] with those of her crosswalks
+/// its way comes near; one that stands, or has only begun to move, asks [`PastHer::may_set_off`] as well and writes the
+/// answer into the first one's [`PastHerAnswer::may_set_off`]. One she is far from asks neither and has
+/// [`PastHerAnswer::NOTHING`].
 pub trait PastHer {
-    /// How a car that drives goes on, on a road this many px wide.
+    /// How a vehicle goes on that drives `way` and comes down by `brakes`, with her on the ground she is on, going as she
+    /// does. `near` are the crosswalks it counts, some or all of [`HerOnTheStreet::crossings`]: a car of the crowd leaves
+    /// out those its way comes nowhere near, one of the events hands all.
     fn of(
         &self,
         way: &DrivenWay,
         brakes: Brakes,
         her: &HerOnTheStreet,
-        road_px: f64,
+        near: &[HerCrossing],
     ) -> PastHerAnswer;
-    /// Whether one that stands may set off: neither where she is nor where she walks does its way touch her.
-    fn may_set_off(&self, way: &DrivenWay, her: &HerOnTheStreet, road_px: f64) -> bool;
-    /// How far over toward the middle a vehicle keeps for her inside its lane, in px.
+    /// Whether one that stands may set off: within the first `road` px of its way it touches her neither where she is nor
+    /// where she walks to next. No right and no light is in that.
+    fn may_set_off(&self, way: &DrivenWay, her: &HerOnTheStreet, road: f64) -> bool;
+    /// How far over toward the middle a vehicle is to keep for her inside its lane, in px, 0 for nobody beside its way.
     fn berth_beside(&self, asked: &BerthAsk) -> f64;
 }
 
@@ -528,6 +503,17 @@ pub struct Berth {
 }
 
 impl Berth {
+    /// The px it leaves between its side and her, where its lane has them.
+    pub const KEEPS_CLEAR: f64 = 3.0;
+
+    /// It is `over` px over from one step to the next: on its lane's line again, put somewhere else, or as far over as its
+    /// turn has brought it. What it is to keep from now on is told it by [`Berth::keeps`].
+    pub fn begin_at(over: f64) -> Self {
+        Self {
+            over,
+            ..Self::default()
+        }
+    }
     /// It goes `travel` px on.
     pub fn drives(&mut self, travel: f64) {
         let _ = travel;
@@ -544,15 +530,38 @@ impl Berth {
         let _ = (way, from, heading, length, side);
         todo!()
     }
+    /// How far over from its line a vehicle that is `half_wide` px from its line to its side may be in `lane` and still be in
+    /// that lane.
+    pub fn spare_in(lane: &StreetLane, half_wide: f64) -> f64 {
+        let _ = (lane, half_wide);
+        todo!()
+    }
+    /// Which way the middle of the road is from the lane of a car that goes `heading`: it drives on the right.
+    pub fn toward_the_middle(heading: Vec2) -> Vec2 {
+        heading.orthogonal()
+    }
 }
 
-/// How a car can brake.
+/// How a vehicle comes down from its speed for her, noticing her included.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Brakes {
-    pub speed: f64,
-    /// px a second a second, calmly and at its hardest.
-    pub calm: f64,
-    pub hard: f64,
+pub enum Brakes {
+    /// It brakes: `hard` px a second a second at the most, `gently` as it means to, and from `crawl` px a second it stands
+    /// at once. A car of the crowd.
+    Braking { hard: f64, gently: f64, crawl: f64 },
+    /// It stands from any speed in the step it needs to and drives `drives_on` px until it notices her. Its pace is all or
+    /// nothing, but past somebody at the curb it may come down `gently` to a `crawl`; 0 and 0 for one that does not. A
+    /// vehicle of the events.
+    StandsAtOnce {
+        drives_on: f64,
+        gently: f64,
+        crawl: f64,
+    },
+}
+
+impl Brakes {
+    /// How long a vehicle takes to notice that she has stepped off the curb, in seconds: the step between hers and its
+    /// brake, and one more that steps round the two ways up by.
+    pub const NOTICES_WITHIN: f64 = 2.0 / 30.0;
 }
 
 /// What a car does for her.
@@ -578,17 +587,28 @@ impl PastHerAnswer {
         may_set_off: true,
         is_worked_out: false,
     };
+    /// It stands behind another that stands, short of anywhere she could be: it stays out of the junction, and nothing of
+    /// her holds it yet.
+    pub const BEHIND_ONE_THAT_STANDS: Self = Self {
+        holds_before_the_junction: true,
+        ..Self::NOTHING
+    };
 }
 
-/// Who keeps over for her, and where.
+/// Who keeps over for her, and where: a vehicle that drives `runs` px straight on from `at` along `heading`, in a lane
+/// whose line is at `line` across a street that runs up the picture or not. She counts from where she is and from where she
+/// comes to, `going` as she does.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BerthAsk {
     pub her: HerGround,
+    pub going: Vec2,
     pub vehicle: VehicleFootprint,
     pub lane: StreetLane,
+    pub runs_up: bool,
+    pub line: f64,
     pub at: Vec2,
     pub heading: Vec2,
-    pub speed: f64,
+    pub runs: f64,
 }
 
 /// The field round her the crowd lives in. `crowd` implements it, the keeper moves it.
@@ -641,14 +661,14 @@ pub trait LanePlaces {
     fn stretches_within(
         &self,
         city: CityNow<'_>,
-        lane: LaneKey,
+        lane: LaneRun,
         bounds: (f64, f64),
     ) -> Vec<(f64, f64)>;
     /// The place at `roll` (0 to 1) of all of them together, `None` where there is none.
     fn place_within(
         &self,
         city: CityNow<'_>,
-        lane: LaneKey,
+        lane: LaneRun,
         bounds: (f64, f64),
         roll: f64,
     ) -> Option<f64>;
@@ -673,23 +693,34 @@ pub trait PanOverTheCity {
     fn next(&mut self, now: f64) -> Option<PannedCar>;
 }
 
-/// A car of an opening shot.
+/// How many of the shot's own cars are to be in its picture at every moment: the keeper leaves out a car that would be one
+/// more.
+pub const CARS_IN_VIEW: u32 = 2;
+
+/// A car of an opening shot: a lane, a pace, and where it is when. Along its lane it is reckoned in 64 bits, since the
+/// keeper asks whether the lane has room there.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PannedCar {
-    pub lane: LaneKey,
-    pub heading: Vec2,
+    pub lane: LaneRun,
+    /// The lane's line across its street.
+    pub across: f64,
     pub speed: f64,
-    /// Where it is at the moment `since`, and when it is in the picture, in seconds of the shot.
-    pub from: Vec2,
+    /// How far along the street it is at the moment `since`, when it is set down; and when it comes into the picture and
+    /// leaves it, in seconds of the shot.
+    pub along: f64,
     pub since: f64,
     pub enters: f64,
     pub leaves: f64,
 }
 
 impl PannedCar {
-    /// Where it is at `moment`.
-    pub fn at(&self, moment: f64) -> Vec2 {
-        self.from + self.heading * (self.speed * (moment - self.since))
+    /// How far along its street it is at `moment`, driving on as it does.
+    pub fn along_at(&self, moment: f64) -> f64 {
+        self.along + self.lane.direction * self.speed * (moment - self.since)
+    }
+    /// Where that is.
+    pub fn point_at(&self, moment: f64) -> Vec2 {
+        self.lane.point(self.along_at(moment), self.across)
     }
 }
 
@@ -769,7 +800,7 @@ impl LanePlaces for FakeField {
     fn stretches_within(
         &self,
         _city: CityNow<'_>,
-        _lane: LaneKey,
+        _lane: LaneRun,
         bounds: (f64, f64),
     ) -> Vec<(f64, f64)> {
         vec![bounds]
@@ -777,7 +808,7 @@ impl LanePlaces for FakeField {
     fn place_within(
         &self,
         _city: CityNow<'_>,
-        _lane: LaneKey,
+        _lane: LaneRun,
         bounds: (f64, f64),
         roll: f64,
     ) -> Option<f64> {
@@ -1140,7 +1171,7 @@ impl Default for FakePastHer {
 }
 
 impl PastHer for FakePastHer {
-    fn of(&self, _: &DrivenWay, _: Brakes, _: &HerOnTheStreet, _: f64) -> PastHerAnswer {
+    fn of(&self, _: &DrivenWay, _: Brakes, _: &HerOnTheStreet, _: &[HerCrossing]) -> PastHerAnswer {
         self.0
     }
     fn may_set_off(&self, _: &DrivenWay, _: &HerOnTheStreet, _: f64) -> bool {
@@ -1174,9 +1205,9 @@ impl Turns for FakePastHer {
 
 #[cfg(test)]
 mod tests {
-    use super::{Curb, CurbLines, CurbPlace, FakeCrowd, FakeTraffic, HutLines, InLine, LaneRun};
+    use super::{Curb, CurbLines, CurbPlace, FakeCrowd, FakeTraffic, HutLines, InLine, LaneKey};
     use crate::WalkerId;
-    use facts::GateId;
+    use facts::{GateId, LaneRun};
 
     #[test]
     fn the_hut_of_a_test_takes_one_at_a_time_and_frees_only_when_they_leave() {
@@ -1201,19 +1232,20 @@ mod tests {
     fn no_two_lanes_or_ways_of_one_share_a_number() {
         let mut met = Vec::new();
         for (corridor, lane) in [(0, 0), (0, 1), (1, 0), (11, 7)] {
-            for (runs_up, direction) in [(false, 1.0), (false, -1.0), (true, 1.0), (true, -1.0)] {
+            for (vertical, direction) in [(false, 1.0), (false, -1.0), (true, 1.0), (true, -1.0)] {
                 let run = LaneRun {
-                    runs_up,
+                    vertical,
                     corridor,
-                    lane,
+                    offset: lane,
                     direction,
                 };
-                assert!(!met.contains(&run.key()), "{run:?}");
-                met.push(run.key());
+                let key = LaneKey::of(run);
+                assert!(!met.contains(&key), "{run:?}");
+                met.push(key);
             }
         }
         // ((0 + 1) * 64 + 0 + 1) * 2 + 1, by four, and 2 for the way that grows: the old game's number.
-        assert_eq!(met[2], super::LaneKey(131 * 4 + 2));
+        assert_eq!(met[2], LaneKey(131 * 4 + 2));
     }
 
     #[test]

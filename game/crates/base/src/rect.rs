@@ -34,6 +34,13 @@ impl Rect {
         }
     }
 
+    /// The ground a picture of `size` is drawn over that stands on `at`: `at` is the middle of its lower edge. The one place
+    /// where that is worked out, so what keeps clear of a standing picture measures it as it is drawn. The old
+    /// `Sprites.standing_rect()`.
+    pub fn standing_on(at: Vec2, size: Vec2) -> Self {
+        Self::at(at - Vec2::new(size.x() * 0.5, size.y()), size)
+    }
+
     /// `position + size * 0.5`.
     pub fn center(self) -> Vec2 {
         self.position + self.size * 0.5

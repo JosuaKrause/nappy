@@ -135,6 +135,22 @@ pub struct LaneRun {
     pub direction: f64,
 }
 
+impl LaneRun {
+    /// The world point `along` px along its street and `across` px across it.
+    pub fn point(self, along: f64, across: f64) -> Vec2 {
+        if self.vertical {
+            Vec2::new(across, along)
+        } else {
+            Vec2::new(along, across)
+        }
+    }
+
+    /// The way it goes, a unit step.
+    pub fn heading(self) -> Vec2 {
+        self.point(self.direction, 0.0)
+    }
+}
+
 /// Every lane the cars drive in along one axis whose line lies between two places across it, both ways of each street,
 /// in the order of the streets. The old `LaneRun.of_the_cars()`.
 pub fn lanes_of_the_cars(
@@ -146,11 +162,21 @@ pub fn lanes_of_the_cars(
     todo!()
 }
 
+/// More lanes than any street has.
+const LANE_KEY_SLOTS: i64 = 64;
+
 /// A lane as one number, for a lane nobody is in yet as well: two lanes have the same only if they are the same. The old
 /// `LaneMover.make_lane_key()`, `((corridor + 1) * 64 + lane + 1) * 2 + (1 where vertical)`, that times 4, and the sign
 /// of the direction plus 1.
 pub fn lane_key(vertical: bool, corridor: i64, lane: i64, direction: f64) -> i64 {
-    todo!()
+    let sign = if (direction as i64) > 0 {
+        1
+    } else if (direction as i64) < 0 {
+        -1
+    } else {
+        0
+    };
+    (((corridor + 1) * LANE_KEY_SLOTS + lane + 1) * 2 + i64::from(vertical)) * 4 + sign + 1
 }
 
 /// Whether what `moved` in a step of `step_length` px is making ground: `base::crowd_numbers::MAKES_GROUND` of it at the

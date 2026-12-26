@@ -3,7 +3,7 @@
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/events/simulation/views/dog_walker_look.gd`, `src/events/simulation/views/leaf_blower_look.gd`, `src/events/simulation/views/loose_dog_look.gd`, `src/events/simulation/views/rat_look.gd`, `src/events/simulation/views/steam_look.gd`,
 //! `src/events/simulation/views/figure_look.gd`.
 
-use crate::event_def;
+use crate::{event_def, picture_sizes::PictureSizes};
 use base::{Rect, Vec2};
 
 /// The dog_walker_look_box about his feet that his dog, its long shadow and the leash are drawn in, whichever way he goes and
@@ -19,6 +19,15 @@ pub fn leaf_blower_look_box() -> Rect {
 
 /// The loose_dog_look_box about its feet the leash is drawn in, whichever way the dog came: `trails` px all round.
 pub fn loose_dog_look_box(trails: f64) -> Rect {
+    todo!()
+}
+
+/// How far the picture of somebody of the crowd, or of a car, reaches past its place along the street it goes on, in px:
+/// sideways, or up the picture on one that runs up. Whoever is set down leaves so much inside the map, so the draws of a
+/// morning go by it, and what is seen whole of a walker is measured by it. The crowd is handed `sizes` when it is made. The
+/// old `AgentLook.entry_clearance()` of the two looks of the crowd.
+pub fn crowd_picture_clearance(sizes: &PictureSizes, is_a_car: bool, runs_up: bool) -> f64 {
+    let _ = (sizes, is_a_car, runs_up);
     todo!()
 }
 

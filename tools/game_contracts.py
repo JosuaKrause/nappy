@@ -4,7 +4,6 @@
     tools/game_contracts.py            # every failure, and exit code 1 where there is one
     tools/game_contracts.py --count    # how many names each part takes, and how many of them are met
     tools/game_contracts.py --count-calls    # how many calls are met and open, and which parts ask each other for much
-    tools/game_contracts.py --open-calls-pass    # the check, with the open calls counted and not failed
     tools/game_contracts.py --write-calls    # the lists of calls anew, every answer in them kept
 
 A part stops at a call and not at a class, so there are two lists, of the names and of the calls.
@@ -35,7 +34,9 @@ answer:
 
 `--write-calls` keeps every answer whose head is still there. It fills by itself what has the same name in what answers
 for the class, and gives a line without an answer the head that another part's line for the same member has. What fails:
-an open line, a head its crate does not have, a call with no line and a line for no call.
+a head its crate does not have, a call with no line, a line for no call, and **an open line of a part that has a body**,
+a function of its crate, its tests left out, that does more than `todo!()`: the first author of a part closes its lines
+before writing one. The parts whose lines are open are named, with how many.
 
 **The part that names everybody is left out** (`the-game`, `rigs`, `scene-recipes`), and so is a contract that names a
 part: that is turned round in the contract and is no name a part waits for.
@@ -336,7 +337,15 @@ HEAD = """\
 # What one part of the old game asks of another, one line a member. A line: the asking part, the class, the member, how
 # it is asked, how often, one place, and the head that meets it (crate::module::Name::function) or `away: ` and why.
 # A line with no answer or with `maybe: ` is open. tools/game_contracts.py writes, fills and checks it,
-# and its header says how.
+# and its header says how. Some answers are given in groups, by one rule each:
+# - `new`: a value is made by naming its type or by the function that makes it; `the-game::Class` is made by the root.
+# - `away: a node`: the engine's own members of what is drawn (its place, its name, whether it is shown, its freeing).
+#   Nothing that is drawn is kept: each picture has a list of its own, and what no look puts on it is not there.
+# - `away: by the look`: what a thing asks of its own picture. In the new game it knows none: it makes a value of what
+#   is to be seen (ports::HerSeen, ports::CrowdSeen), and its look (paint::Look) picks and places the picture from that.
+# - `away: the sheets`: nobody holds a sheet; the shell keeps those that the list of a picture names.
+# - `away: nothing is put away`: no thing is dropped while it is far off and built again as she comes near.
+# - `away: timed from outside`: no part times itself; the root measures round its call.
 """
 BOTH_WAYS = 25
 
@@ -420,13 +429,14 @@ def call_lines(root: Path) -> list[CallLine]:
     ]
 
 
-def check_calls(root: Path, open_pass: bool) -> list[str]:
+def check_calls(root: Path) -> list[str]:
     """Every failure of the lists of calls."""
     part_of = parts(root)
     game = old_game.OldGame(root / "src")
     wanted = calls(game, part_of)
     crates = {crate: names_of(root / "game" / "crates" / crate) for crate in CONTRACTS}
     failures = []
+    begun = {part for part in set(part_of.values()) if asks(part) and has_a_body(root / "game" / "crates" / part)}
     seen: set[Call] = set()
     for line in call_lines(root):
         where = f"{line.where}: {line.call.part} asks {line.call.owner} for {line.call.member}"
@@ -436,7 +446,9 @@ def check_calls(root: Path, open_pass: bool) -> list[str]:
         if line.call not in wanted:
             failures.append(f"{where}: the old game does not, or not across this border")
         if line.open:
-            failures += [] if open_pass else [f"{where}: nothing meets it"]
+            failures += (
+                [f"{where}: nothing meets it, and {line.call.part} has a body"] if line.call.part in begun else []
+            )
         elif line.answer.startswith(AWAY.strip()):
             failures += [] if line.answer.removeprefix(AWAY.strip()).strip() else [f"{where}: away, and no reason"]
         else:
@@ -447,6 +459,26 @@ def check_calls(root: Path, open_pass: bool) -> list[str]:
             f"calls: no line for {call.part}, which asks {call.owner} for {call.member} at {wanted[call].place}"
         )
     return failures
+
+
+FUNCTION = re.compile(r"\bfn\s+\w+[^;{]*\{")
+SAYS_NOTHING = re.compile(r"(?:let _ = [^;]*;|\s)*(?:todo!\([^)]*\);?)?\s*")
+
+
+def has_a_body(crate: Path) -> bool:
+    """Whether a function of a part's crate does more than `todo!()`; its tests do not count."""
+    for path in sorted((crate / "src").glob("**/*.rs")):
+        if path.stem == "tests" or "tests" in path.relative_to(crate).parts:
+            continue
+        code = RUST_TEXT.sub('""', re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8")))
+        if any(not SAYS_NOTHING.fullmatch(inside(code, found.end())) for found in FUNCTION.finditer(code)):
+            return True
+    return False
+
+
+def waiting(root: Path) -> list[tuple[str, int]]:
+    """The parts with open lines, and how many each has."""
+    return sorted(collections.Counter(line.call.part for line in call_lines(root) if line.open).items())
 
 
 def parts(root: Path) -> dict[str, str]:
@@ -645,7 +677,6 @@ def main() -> int:
     doing.add_argument("--count", action="store_true", help="the names each part takes, and how many are met")
     doing.add_argument("--count-calls", action="store_true", help="the calls met and open, and who asks whom for much")
     doing.add_argument("--write-calls", action="store_true", help="write the lists of calls anew, answers kept")
-    doing.add_argument("--open-calls-pass", action="store_true", help="count the open calls and do not fail for them")
     asked = parser.parse_args()
     if asked.count_calls:
         count_calls(ROOT)
@@ -661,12 +692,14 @@ def main() -> int:
             print(f"{part:34}{count:5}{sum(name.part == part for name in wanted & met):5}")
         print(f"{'in all':34}{len(wanted):5}{len(wanted & met):5}")
         return 0
-    failures = check(ROOT) + check_calls(ROOT, asked.open_calls_pass)
+    failures = check(ROOT) + check_calls(ROOT)
     for failure in failures:
         print(failure, file=sys.stderr)
     if not failures:
-        waiting = sum(line.open for line in call_lines(ROOT))
-        print(f"every name is met, and {waiting} calls are open" if waiting else "every name and every call is met")
+        still = waiting(ROOT)
+        print(f"every name is met, and {sum(count for _, count in still)} calls are open" if still else "all are met")
+        for part, count in still:
+            print(f"    {part}: {count}, to be closed before its first body")
     return 1 if failures else 0
 
 

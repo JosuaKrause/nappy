@@ -124,6 +124,10 @@ pub struct RoadClosure {
 }
 
 impl RoadClosure {
+    /// How often a street that takes a crane is said to be closed by one, once the planner has accepted it and its kind is not
+    /// a fallen tree.
+    pub const CRANE_OFFER: f64 = 0.8;
+
     /// The furthest a crane stands from the building it works on, in tiles, is `Tuning`'s; which streets offer it is
     /// `takes_a_crane()`.
     pub fn of_a_street(kind: ClosureKind, street: Segment) -> Self {

@@ -123,28 +123,33 @@ class CallsTest(unittest.TestCase):
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8")
 
-    def failures(self, seen: str, tables: str = WIDE, open_pass: bool = False) -> list[str]:
+    def failures(self, seen: str, tables: str = WIDE) -> list[str]:
         self.put("game/calls/her-crowd-and-seen.tsv", seen)
         self.put("game/calls/tables.tsv", tables)
-        return tool.check_calls(self.root, open_pass)
+        return tool.check_calls(self.root)
 
     def test_a_list_with_an_answer_for_every_call_passes(self) -> None:
         self.assertEqual(self.failures(ROOM + SLOW), [])
 
-    def test_a_call_with_no_line_fails_even_where_open_ones_pass(self) -> None:
-        for open_pass in (False, True):
-            said = self.failures(ROOM, open_pass=open_pass)
-            self.assertEqual(
-                said, ["calls: no line for walkers, which asks Car for slow_down at src/walker.gd:7"], open_pass
-            )
+    def test_a_call_with_no_line_fails(self) -> None:
+        said = self.failures(ROOM)
+        self.assertEqual(said, ["calls: no line for walkers, which asks Car for slow_down at src/walker.gd:7"])
 
-    def test_an_open_line_fails_unless_open_ones_pass(self) -> None:
+    def test_an_open_line_names_its_part_and_fails_once_the_part_has_a_body(self) -> None:
+        head = "pub fn stride(at: f64) -> f64 {\n    let _ = at;\n    todo!()\n}\n"
         for answer in ("", "maybe: ports::Traffic::room_ahead"):
             line = SLOW.replace("away: a car slows down by itself", answer)
+            self.put("game/crates/walkers/src/lib.rs", head)
+            self.put("game/crates/walkers/src/stride/tests.rs", "fn holds() {\n    assert!(true);\n}\n")
+            self.assertEqual(self.failures(ROOM + line), [], answer)
+            self.assertEqual(tool.waiting(self.root), [("walkers", 1)], answer)
+            # Another part's body is no matter of this one's lines.
+            self.put("game/crates/cars/src/lib.rs", "pub fn nose() -> f64 {\n    2.0\n}\n")
+            self.assertEqual(self.failures(ROOM + line), [], answer)
+            self.put("game/crates/walkers/src/lib.rs", head + "fn legs() -> u32 {\n    2\n}\n")
             self.assertEqual(len(self.failures(ROOM + line)), 1, answer)
-            self.assertEqual(self.failures(ROOM + line, open_pass=True), [], answer)
 
-    def test_a_head_no_other_crate_can_name_fails_even_where_open_ones_pass(self) -> None:
+    def test_a_head_no_other_crate_can_name_fails(self) -> None:
         self.put(
             "game/crates/ports/src/road.rs",
             "pub struct Traffic {\n    room: f64,\n    pub lanes: u32,\n}\n"
@@ -153,7 +158,7 @@ class CallsTest(unittest.TestCase):
         )
         for name, fails in (("room", 1), ("closed", 1), ("within", 1), ("gone", 1), ("lanes", 0), ("open", 0)):
             line = ROOM.replace("::room_ahead", f"::{name}")
-            self.assertEqual(len(self.failures(line + SLOW, open_pass=True)), fails, name)
+            self.assertEqual(len(self.failures(line + SLOW)), fails, name)
 
     def test_a_line_for_no_call_a_second_line_and_a_bare_away_fail(self) -> None:
         extra = ROOM.replace("room_ahead", "length", 1)
@@ -162,7 +167,7 @@ class CallsTest(unittest.TestCase):
             (ROOM + SLOW + SLOW, "a second line"),
             (ROOM + SLOW.replace(" a car slows down by itself", ""), "no reason"),
         ):
-            said = self.failures(lines, open_pass=True)
+            said = self.failures(lines)
             self.assertEqual(len(said), 1, says)
             self.assertIn(says, said[0])
 
