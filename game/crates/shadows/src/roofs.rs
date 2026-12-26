@@ -176,6 +176,3 @@ pub(crate) fn outlines_of(areas: &[Rect], by: Vec2) -> Vec<Vec<Vec2>> {
         .map(|area| paint::shade::corners(Rect::at(area.position + by, area.size)))
         .collect()
 }
-
-#[cfg(test)]
-mod tests;

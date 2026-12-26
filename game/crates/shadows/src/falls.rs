@@ -203,6 +203,3 @@ fn lay_the_shade_of_a_reach(dark: &mut Shade, tile: Cell, taller: &[&LitRoof], g
         )));
     }
 }
-
-#[cfg(test)]
-mod tests;

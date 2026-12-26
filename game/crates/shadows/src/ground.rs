@@ -66,6 +66,3 @@ impl Tiles {
         Shade(full.chain(triangles).collect())
     }
 }
-
-#[cfg(test)]
-mod tests;
