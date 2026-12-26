@@ -16,7 +16,7 @@ extends RefCounted
 ## the pieces beside her doorstep, of cities on other sizes, generated here since the cache holds the game's only.
 ##
 ## The fire's own flames are asked of the same buildings: they burn along the whole facade of the one
-## a street fire stands before, and the dawn after it shows that building burnt.
+## a street fire stands before, and the dawn after it shows that building burnt. So are the walls that can fall into a street.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -55,6 +55,7 @@ func run(t: TestRunner) -> void:
 	_test_the_city_stands_a_lamp_and_a_light_for_each_the_map_holds(t)
 	_test_she_walks_through_no_solid_tile_beside_her_door(t)
 	await _test_the_scarred_building_shows_burnt(t)
+	_test_a_wall_falls_off_a_house_at_its_street(t)
 
 ## A dawn re-dresses the city's ground and closures and rebuilds no building: every building the
 ## city holds after `start_day()` is the same node with the same physics shape it had before, the
@@ -1017,6 +1018,40 @@ func _test_the_scarred_building_shows_burnt(t: TestRunner) -> void:
 	t.check(scarred.condition() == Building.Condition.BURNT,
 			"its block shown anew during the day leaves the burnt building burnt")
 
+	city.free()
+
+## **Which walls can fall into a street** (`CityFronts.falls()`): each is one of a house that stands on that street, on its side of it and
+## with the heap before the house, all four sides come up, and only the houses told that theirs lie in a street
+## (`show_the_fallen()`) show what is left of one, each until the next dawn says otherwise.
+func _test_a_wall_falls_off_a_house_at_its_street(t: TestRunner) -> void:
+	var run := RunCity.started_run(FIRE_SEED)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run, MapCache.of(FIRE_SEED))
+	var falls := city.fronts().falls()
+	var one_a_side: Dictionary[WallFall.Wall, WallFall] = {}
+	for segment in city.map().street_network().segments():
+		var street := city.map().tile_rect_to_world(segment.tile_rect())
+		for fall in falls.on(segment.key(), 0):
+			one_a_side[fall.side()] = fall
+			var lot := city.map().tile_rect_to_world(fall.lot_of_the_house())
+			var stands_there := false
+			match fall.side():
+				WallFall.Wall.NORTH: stands_there = is_equal_approx(lot.position.y, street.end.y)
+				WallFall.Wall.SOUTH: stands_there = is_equal_approx(lot.end.y, street.position.y)
+				WallFall.Wall.WEST: stands_there = is_equal_approx(lot.position.x, street.end.x)
+				WallFall.Wall.EAST: stands_there = is_equal_approx(lot.end.x, street.position.x)
+			var along := Vector2(fall.middle().x, lot.get_center().y) if segment.horizontal else Vector2(lot.get_center().x, fall.middle().y)
+			t.check(stands_there and lot.has_point(along) and street.has_point(fall.middle()),
+					"the %s wall of %s falls into %s before its house" % [WallFall.word_for(fall.side()), fall.lot_of_the_house(), segment.key()])
+	t.check(one_a_side.size() == 4, "walls of all four sides can fall (%s)" % [one_a_side.keys()])
+	for fall: WallFall in one_a_side.values():
+		_building_at(city, fall.lot_of_the_house().position).residence().set_resident(true)
+		city.fronts().show_the_fallen([fall] as Array[WallFall])
+		var broken := city.buildings().filter(func(house: Building) -> bool:
+			return house.get_children().any(func(child: Node) -> bool: return child is FallenWall))
+		t.check(broken.size() == 1 and (broken[0] as Building).lot_rect() == fall.lot_of_the_house(),
+				"of a fallen %s wall its own house alone shows what is left (%d)" % [WallFall.word_for(fall.side()), broken.size()])
 	city.free()
 
 ## The one `Building` whose lot holds `tile`, or null.

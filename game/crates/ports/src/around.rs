@@ -36,6 +36,10 @@ pub trait Fronts {
     fn ways_in_along(&self, wall: f64, near: f64) -> Vec<f64>;
     /// The opening of her own door, without the light over it: she comes out of it and is seen in it alone until then.
     fn home_doorway(&self) -> Rect;
+    /// Every wall that could fall into a street today, over every house that stands, by the street it would lie in: what
+    /// shuts a street of the day is handed them, and lets some fall. Asked at the dawn of a day that may have one and of
+    /// the escape.
+    fn falls(&self, city: facts::CityNow<'_>) -> facts::FallPlaces;
 }
 
 /// The parts of one front.
@@ -337,6 +341,12 @@ pub enum FrontOrder {
     HomeDoor { is_open: bool },
     /// The neighbor's window nearest her door is boarded up, once. The resistance gives it as a day of the last ones begins.
     BoardNeighborWindow,
+    /// Every house that lost a wall is whole again. Each dawn gives it before the walls that lie in the streets of its day,
+    /// on a day that has none, too.
+    StandWhole,
+    /// The house of this wall shows itself without it from now on, broken open where it stood; what is solid of it stays.
+    /// A dawn gives it for each of [`facts::FallPlaces::fallen`].
+    LoseAWall(rows::WallFall),
 }
 
 /// The street lamps' one switch, read by whatever draws a lamp.
@@ -502,6 +512,25 @@ pub trait Page {
     fn log(&mut self, line: &str);
     /// Asks for the picture on the screen under this name, for the log.
     fn keep_the_picture(&mut self, name: &str);
+    /// The page's start has come this far. Where the page's address asked for the seconds of its start
+    /// ([`rows::RunConfig::asks_for_start_times`]), the shell reads its clock, shows the line and takes it away; else it
+    /// reads none. The root says it, in the order of [`StartMoment`].
+    fn start_comes_to(&mut self, moment: StartMoment);
+}
+
+/// The moments of a page's start by which the old game's and the new one's are compared (docs/TELEMETRY.md, "The page's
+/// start, in seconds"). Those of the page's first start alone count.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StartMoment {
+    /// The run's city is made and its scene built, and the day is not yet planned. A start that makes no city, the escape
+    /// gone on with in its building, never says it.
+    CityStands,
+    /// The start's work is done and what opens play is up: she could walk from the next picture drawn.
+    SheCanWalkFromTheNextPicture,
+    /// The first start is over, however it was left: play is asked for, her walk begins, or the scene is made again. The
+    /// line goes and never comes again, and none comes up if the picture it waits for is still to be drawn. Said again, it
+    /// does nothing.
+    IsOver,
 }
 
 /// Fronts that are given, with one list of places for doors and windows.
@@ -510,6 +539,7 @@ pub struct FakeFronts {
     pub fronts: Vec<(FrontNow, FrontParts)>,
     pub places: Option<FrontPlaces>,
     pub home: Rect,
+    pub falls: facts::FallPlaces,
 }
 
 impl Fronts for FakeFronts {
@@ -518,6 +548,9 @@ impl Fronts for FakeFronts {
     }
     fn house_doors(&self) -> &FrontPlaces {
         self.places.as_ref().expect("given to this fake")
+    }
+    fn falls(&self, _city: facts::CityNow<'_>) -> facts::FallPlaces {
+        self.falls.clone()
     }
     fn doorways(&self) -> Vec<Rect> {
         vec![self.home]
@@ -630,6 +663,7 @@ pub struct FakePage {
     pub counts: Vec<String>,
     pub lines: Vec<String>,
     pub pictures: Vec<String>,
+    pub start: Vec<StartMoment>,
 }
 
 impl Page for FakePage {
@@ -641,6 +675,9 @@ impl Page for FakePage {
     }
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
+    }
+    fn start_comes_to(&mut self, moment: StartMoment) {
+        self.start.push(moment);
     }
 }
 

@@ -397,6 +397,7 @@ func _flags_of(number: int, flags: DevFlags) -> void:
 		"live_debug_requested": flags.live_debug_requested(),
 		"web_debug_flag_used": flags.web_debug_flag_used(),
 		"no_telemetry": flags.no_telemetry(),
+		"start_times_requested": flags.start_times_requested(),
 		"skip_words": Array(flags.skip_words()),
 		"seed_override": flags.seed_override(),
 		"day_override": flags.day_override(),
@@ -473,6 +474,7 @@ func _config_of(number: int, config: RunConfig) -> void:
 		"page_query_string": config.page_query_string(),
 		"dev_flag_words": Array(config.dev_flag_words()),
 		"refuses_telemetry": config.refuses_telemetry(),
+		"asks_for_start_times": config.asks_for_start_times(),
 		"seed_override": config.seed_override(),
 		"day_override": config.day_override(),
 		"parent_override": config.parent_override(),
@@ -591,7 +593,9 @@ func _cases() -> void:
 			parts.append("%s=%s" % [_QUERY_KEYS[_rng.randi_range(0, _QUERY_KEYS.size() - 1)], _pick(_QUERY_VALUES)])
 		_case([], "?" + "&".join(parts), _rng.randf() < 0.4, false, {}, _rng.randf() < 0.5)
 	for query: String in ["", "?", "debug=1", "?&&", "?debug=1&debug=0", "?debug=0&debug=1", "?debug=1=1", "?=1",
-			"?debug=1&day=3&day=9", "?debug=1&seed=5&seed=6", "?debug=1&seed=0", "?seed=7"]:
+			"?debug=1&day=3&day=9", "?debug=1&seed=5&seed=6", "?debug=1&seed=0", "?seed=7", "?starttimes=1", "starttimes=1",
+			"??starttimes=1", "?day=2&starttimes=1", "?debug=1&starttimes=1", "?starttimes", "?starttimes=", "?starttimes=0",
+			"?starttimes=11", "?starttimes=1=1", "?starttimes=0&starttimes=1", "?starttimes=%31", "?Starttimes=1"]:
 		_case([], query, false)
 		_case(["--debug"], query, false)
 	# A loaded recipe on top, on a debug build and, ignored, on a release one.

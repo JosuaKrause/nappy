@@ -13,7 +13,7 @@
     "background": {"crowd":true,"uniform_walkers":true,"walker_multiplier":2},
     "actors": [
       {"name":"left_walk_1","kind":"walker","at":[1892,3120],"direction":"south"},
-      {"name":"left_walk_2","kind":"walker","at":[2044,3324],"direction":"north"},
+      {"name":"left_walk_2","kind":"walker","at":[2044,3290],"direction":"north"},
       {"name":"left_walk_3","kind":"walker","at":[1892,3288],"direction":"north"},
       {"name":"left_walk_4","kind":"walker","at":[1892,3056],"direction":"south"},
       {"name":"left_walk_5","kind":"walker","at":[2044,3192],"direction":"south"},

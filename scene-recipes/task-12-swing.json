@@ -12,8 +12,8 @@
     "player": {"at":"start","facing":"west"},
     "task": {"mark":"mark"},
     "posters": [
-      {"at":[1584,5010],"kind":"leader"},
-      {"at":[1616,5010],"kind":"leader"},
+      {"at":[1648,5010],"kind":"leader"},
+      {"at":[1712,5010],"kind":"leader"},
       {"at":[1776,5010],"kind":"rules"},
       {"at":[2192,5010],"kind":"uniform"},
       {"at":[2416,5010],"kind":"rules"}

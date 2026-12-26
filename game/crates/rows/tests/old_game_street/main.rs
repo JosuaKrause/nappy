@@ -31,6 +31,13 @@ fn street_loop() {
 }
 
 #[test]
+fn wall_fall() {
+    let mut told = Answers::default();
+    asking::wall_fall(&mut told);
+    told.hold("fall", |_| true);
+}
+
+#[test]
 fn barrier_kit() {
     let mut told = Answers::default();
     asking::barrier_kit(&mut told);
