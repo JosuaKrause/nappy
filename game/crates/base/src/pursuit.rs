@@ -4,6 +4,8 @@
 //! Replaces the numbers of `src/events/data/parts/pursuit_spec.gd` that need no row; the row's part itself,
 //! `PursuitSpec`, is in `rows`.
 
+use crate::tuning;
+
 /// How long she is allowed to take to answer the lunge, at the speed the gap is actually closing.
 ///
 /// **A notice stated as a duration is not a notice**, because it says nothing about where the pursuer spends
@@ -48,7 +50,7 @@ pub const PURSUIT_REACTION: f64 = 0.6;
 /// a player has said was already right. What the answer costs is priced by `tuning::PURSUIT_SHAKEN_OFF`
 /// instead.
 pub fn standoff(pursue_speed: f64, inner: f64) -> f64 {
-    todo!()
+    inner + pursue_speed * PURSUIT_REACTION
 }
 
 /// **The least gap a man may be put down from her**, in px, for a pursuer whose lunge is measured from
@@ -68,24 +70,33 @@ pub fn standoff(pursue_speed: f64, inner: f64) -> f64 {
 /// **What it does not price: her running at him.** Like `standoff()`, it is priced for a walk; answering a
 /// raised hand is never done by running at it.
 pub fn least_gap_beside_her(standoff_reach: f64) -> f64 {
-    todo!()
+    (standoff_reach
+        + tuning::PURSUIT_MIN_MARGIN
+        + tuning::WALK_SPEED * PURSUIT_REACTION
+        + tuning::WALK_SPEED * tuning::WALK_SPEED / (2.0 * tuning::FRICTION))
+        .ceil()
 }
 
 /// Whether a man put down `gap` from her leaves her room to answer his raised hand, for a pursuer whose
 /// lunge is measured from `standoff_reach`: the gap is no less than `least_gap_beside_her()`.
 pub fn leaves_her_room_to_answer(gap: f64, standoff_reach: f64) -> bool {
-    todo!()
+    gap >= least_gap_beside_her(standoff_reach)
 }
 
 /// Whether a notice of `notice` seconds lasts until she can be running away at full speed from a walk
 /// toward him (`time_to_run_from_a_walk()`): the least gap is sound only then.
 pub fn lasts_until_she_can_run(notice: f64) -> bool {
-    todo!()
+    notice >= time_to_run_from_a_walk()
 }
 
 /// **How long she needs, from the frame his hand goes up, to be running away from him at full speed**, in
 /// seconds: her reaction, then the about-turn from a walk toward him into a run. The least gap is sound
 /// only while this is no more than his notice (`tuning::unfair_in_pursuit()`).
 pub fn time_to_run_from_a_walk() -> f64 {
-    todo!()
+    PURSUIT_REACTION
+        + tuning::WALK_SPEED / tuning::FRICTION
+        + tuning::RUN_SPEED / tuning::ACCELERATION
 }
+
+#[cfg(test)]
+mod tests;
