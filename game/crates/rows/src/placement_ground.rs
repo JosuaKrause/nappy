@@ -24,5 +24,13 @@ pub enum Kind {
 /// carriageway, a junction box those and its crossings, an alley its alley, a park or a square its own. What
 /// gives a row a marble in that ground's bags (`EventDef::weight_on()`).
 pub fn holds(kind: Kind, tile: TileType) -> bool {
-    todo!()
+    match kind {
+        Kind::Street => matches!(tile, TileType::Sidewalk | TileType::Road),
+        Kind::Junction => matches!(
+            tile,
+            TileType::Sidewalk | TileType::Road | TileType::Crossing
+        ),
+        Kind::Alley => tile == TileType::Alley,
+        Kind::Open => matches!(tile, TileType::Park | TileType::Square),
+    }
 }

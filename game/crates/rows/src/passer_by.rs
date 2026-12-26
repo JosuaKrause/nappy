@@ -16,16 +16,16 @@ pub struct PasserBy {
 impl PasserBy {
     /// The passer-by who stood at `place` in `coat`.
     pub fn standing_at(place: Vec2, coat: Color) -> Self {
-        todo!()
+        Self { place, coat }
     }
 
     /// Where they stood when they were taken.
     pub fn place(&self) -> Vec2 {
-        todo!()
+        self.place
     }
 
     /// The color of their coat.
     pub fn coat(&self) -> Color {
-        todo!()
+        self.coat
     }
 }

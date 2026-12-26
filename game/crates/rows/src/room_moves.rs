@@ -12,6 +12,8 @@
 //! Replaces `src/city/room_moves.gd`.
 
 use crate::{city_kit, window_rooms};
+use base::floats::floori;
+use base::whole::posmod;
 use base::{Rect, Vec2};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -142,8 +144,6 @@ const SHADOW: &str = "- 2 1 2 2 2 1 2 3 2 4 2 5 2 4 2 3 2 1 2 2 2 2 2 1 2 3 2 5 
 const CAT: &str =
     "turning 1 aside 5 tail_1 1 tail_2 2 tail_3 1 tail_2 1 tail_1 1 aside 3 turning 1 - 80";
 
-const BREATH: &str = "- 1 01 1 02 1 03 1 04 1 05 1 06 1 07 1 08 1 09 1 10 1 ";
-
 const DRAFT: &str = concat!(
     "- 1 01 1 02 1 03 1 04 1 05 1 06 1 07 1 08 1 09 1 10 1 ",
     "- 1 01 1 02 1 03 1 04 1 05 1 06 1 07 1 08 1 09 1 10 1 ",
@@ -199,36 +199,93 @@ const LOOPS: &[(city_kit::WindowLook, (&str, &str, Vec2))] = &[
     ),
 ];
 
+fn kind_seen_in(look: city_kit::WindowLook) -> Option<Kind> {
+    SEEN_IN
+        .iter()
+        .find(|(of, _)| *of == look)
+        .map(|&(_, kind)| kind)
+}
+
+/// The pictures' name, the turn and the corner of what loops in the window `look`.
+fn turn(look: city_kit::WindowLook) -> Option<(&'static str, &'static str, Vec2)> {
+    LOOPS
+        .iter()
+        .find(|(of, _)| *of == look)
+        .map(|&(_, parts)| parts)
+}
+
+/// Each picture of a turn with how many steps it stands.
+fn steps_of(turn: &str) -> impl Iterator<Item = (&str, i64)> {
+    let mut words = turn.split(' ').filter(|word| !word.is_empty());
+    std::iter::from_fn(move || {
+        let word = words.next()?;
+        let stands = words.next()?.parse().expect("a count after each picture");
+        Some((word, stands))
+    })
+}
+
+/// How many steps a turn has.
+fn length_of(turn: &str) -> i64 {
+    steps_of(turn).map(|(_, stands)| stands).sum()
+}
+
 /// The kind that loops in a room whose windows show `looks`, or -1.
 pub fn loop_in(looks: &[window_rooms::Look]) -> i64 {
-    todo!()
+    looks
+        .iter()
+        .find_map(|look| kind_seen_in(look.lit()))
+        .map_or(-1, |kind| kind as i64)
 }
 
 /// Whether the light of a room whose windows show `looks` may go on and off by itself.
 pub fn has_a_light(looks: &[window_rooms::Look]) -> bool {
-    todo!()
+    looks.iter().all(|look| LIGHTS.contains(&look.lit()))
 }
 
 /// The window that stands in the place of `look` where its kind moves: `look` itself for most.
 pub fn stands_as(look: window_rooms::Look) -> window_rooms::Look {
-    todo!()
+    STANDS_AS
+        .iter()
+        .find(|(of, _)| *of == look.lit())
+        .map_or(look, |(_, both)| window_rooms::Look::new(both[0], both[1]))
 }
 
 /// How long one turn of what moves in the window with the lit picture `look` is, in seconds; 0 where nothing
 /// loops.
 pub fn turn_of(look: city_kit::WindowLook) -> f64 {
-    todo!()
+    turn(look).map_or(0, |(_, turn, _)| length_of(turn)) as f64 * STEP
 }
 
 /// What lies over the window with the lit picture `look` so many `seconds` into its loop, or `None` where it is
 /// as the front has it; `barred` behind the bars of a ground floor.
 pub fn piece_at(look: city_kit::WindowLook, barred: bool, seconds: f64) -> Option<Piece> {
-    todo!()
+    let (name, turn, corner) = turn(look)?;
+    let at = posmod(floori(seconds / STEP), length_of(turn));
+    let mut past = 0;
+    let word = steps_of(turn).find(|&(_, stands)| {
+        past += stands;
+        at < past
+    });
+    let (word, _) = word.expect("a step inside the turn has its picture");
+    let prefix = if barred { "barred_" } else { "" };
+    (word != "-").then(|| {
+        Piece::new(
+            format!("{FOLDER}{prefix}{name}{word}"),
+            Rect::default(),
+            corner,
+        )
+    })
 }
 
 /// The glass of the window picture `look`, which lies over the same window with its light the other way.
 pub fn glass_of(look: city_kit::WindowLook, barred: bool) -> Piece {
-    todo!()
+    Piece::new(
+        city_kit::window(look, barred, city_kit::Cage::Box)
+            .picture()
+            .to_owned(),
+        THE_GLASS,
+        THE_GLASS.position,
+    )
 }
 
 /// What is seen now of something that moves: a picture, the part of it, and where that part lies on the
@@ -242,19 +299,23 @@ pub struct Piece {
 
 impl Piece {
     pub fn new(picture_of_it: String, part_of_it: Rect, corner_on_the_window: Vec2) -> Self {
-        todo!()
+        Self {
+            picture: picture_of_it,
+            part: part_of_it,
+            corner: corner_on_the_window,
+        }
     }
 
     pub fn picture(&self) -> &str {
-        todo!()
+        &self.picture
     }
 
     /// The part of the picture that is laid, an empty one for all of it.
     pub fn part(&self) -> Rect {
-        todo!()
+        self.part
     }
 
     pub fn corner(&self) -> Vec2 {
-        todo!()
+        self.corner
     }
 }
