@@ -128,7 +128,7 @@ whichever bake wrote its pages. Both use the same drawing and animation code.
 This is the one statement of it, for a model and for any other drawing; **events**, **pr-review**,
 **svg-art** and **orchestrating**'s `references/writing-a-brief.md` point here.
 
-- **Whoever lives has some movement or animation, and so do some things that do not live** (inbox #2880),
+- **Whoever lives has some movement or animation, and so do some things that do not live** (inbox #2880 in plush-hedgehog),
   standing or sitting in one place too: a figure with no motion at all looks wrong, and even a blink counts
   (inbox #2418 in speckled-marmot).
 - **A figure ships with a motion of its own in every pose it can stand, sit or wait in, and no two of a
@@ -138,6 +138,8 @@ This is the one statement of it, for a model and for any other drawing; **events
   breathe (**cues**).
 - **The brief for a figure names its motion, and a figure made new or modelled again without one is *not
   ready* at review.**
+- **An idle motion is that of somebody who only waits.** Whoever is doing something that takes their hands,
+  a guest who eats or the seller at a stall, moves them as that takes.
 
 ## Rendered from a model
 
@@ -246,7 +248,7 @@ that every generated image is correct.
   player's correction: every pose, no two of a kind in step, that "lives" means people and animals, the
   examples of things, what an idle motion may not do, and that a brief names the motion and a review
   refuses a figure made new or modelled again without one. The player's are that living things move in
-  some way, some things that do not live too (inbox #2880), and that a figure with no motion looks wrong
+  some way, some things that do not live too (inbox #2880 in plush-hedgehog), and that a figure with no motion looks wrong
   (inbox #2418 in speckled-marmot).
 - **That the parts and what each does are written as a list in the model's record, that the sheet
   beside the photo is checked against that list, and that the finished model is asked whether it would
