@@ -105,6 +105,7 @@ func move_nodes(_redraw := false) -> void:
 
 ## Overrides EventLook.release_nodes.
 func release_nodes() -> void:
+	super()
 	for node in _laid:
 		if is_instance_valid(node):
 			node.queue_free()

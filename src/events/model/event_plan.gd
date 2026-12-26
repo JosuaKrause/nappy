@@ -972,6 +972,13 @@ func come_again_every(seconds: float) -> void:
 func comes_again_every() -> float:
 	return _repeat_every
 
+## Seconds in which nothing of it is there between one of its instances and the next: what its clock leaves
+## (`comes_again_every()`) when the warning and the time it lasts are over. `INF` for a plan that does not come again on a clock.
+func rests_for() -> float:
+	if _repeat_every <= 0.0:
+		return INF
+	return maxf(_repeat_every - _def.telegraphs_for() - _def.lasts_for(), 0.0)
+
 ## Makes its first instance come `seconds` from the start (`first_comes_in()`), so plans that come
 ## again on clocks of their own start out of step: the building's vents, its explosions.
 func come_first_in(seconds: float) -> void:

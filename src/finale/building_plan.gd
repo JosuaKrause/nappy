@@ -9,7 +9,7 @@ extends RefCounted
 ## building's map under them (`InteriorMapPlan`).
 ##
 ## *"We can keep the events inside the house relatively minimal"*, so at most one of each: the fire
-## on one stairwell, the masked man coming down the other after her, the mouse and the steam in
+## on one stairwell, the masked man coming down the other after her, the rat and the steam in
 ## the basement, and the explosions outside. **Deterministic from the stream handed in**, so a retry
 ## handed the same seed is the same building rather than an easier one.
 
@@ -156,7 +156,7 @@ static func _from_further_on(path: PackedVector2Array, on: float, ground: Unshor
 		path.remove_at(0)
 	return path
 
-## The mouse a third of the way along the basement's own corridor, and the vents on its narrows.
+## The rat a third of the way along the basement's own corridor, and the vents on its narrows.
 ##
 ## Measured as a walk from the entry rather than written as tile offsets, so nothing here depends on
 ## the basement's bands staying where they are: the corridor is one route with no branches, so "a
@@ -166,17 +166,16 @@ static func _from_further_on(path: PackedVector2Array, on: float, ground: Unshor
 ## again: each on its own narrow (`InteriorMapPlan.vent_sites()`), each coming again on its own period
 ## out of `FINALE_STEAM_PERIODS`, and staggered so the three do not open the whole corridor at
 ## once (`FINALE_CLOCKS_AHEAD` into it as she sets out); after that their own periods do it. Between blows there is no instance at
-## all, so a vent that is off costs nothing and stops nobody; its grate stays on the floor
-## (`grates()`).
+## all, so a vent that is off costs nothing and stops nobody; its grate stays on the floor, in the
+## room's picture (`BuildingRooms`), so she sees each gate from the corner and times it, blowing or not.
 static func _place_the_basement(rows: EventCatalogue, map: InteriorMapPlan,
 		rng: RandomNumberGenerator, plans: Array[EventPlan]) -> void:
 	var walk := map.basement_walk()
 	if walk.size() < 4:
 		return
-	var mouse_at: Vector2i = walk[walk.size() / 3]
-	plans.append(EventPlan.new(rows.by_id("alley_mouse"),
-			map.tile_to_world(mouse_at)))
-	# Spent to keep the stream where it has always been: the mouse's dash is its own short
+	var rat_at: Vector2i = walk[walk.size() / 3]
+	plans.append(EventPlan.new(rows.building_rat(), map.tile_to_world(rat_at)))
+	# Spent to keep the stream where it has always been: the rat's dash is its own short
 	# crossing indoors (`EventInstance._alley_crossing_path()`), with no alley to roll one from.
 	rng.randf()
 	var sites := map.vent_sites()
@@ -219,12 +218,3 @@ static func _place_the_explosions_outside(rows: EventCatalogue, map: InteriorMap
 		bang.stay_off(map.tile_rect_to_world(Rect2i(top - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL,
 				InteriorMap.STAIRWELL_SIZE)), EXPLOSION_AFTER_THE_STAIRS)
 	plans.append(bang)
-
-## **Where each vent's floor grate lies, for the whole escape**: on each vent's own point
-## (`InteriorMapPlan.vent_sites()`). A gate she can see only while it is shut is one she finds by
-## walking into its notice; a grate lying in the corridor, blowing or not, is one she sees from the
-## corner and times. So the grate is floor owned by the vent's place rather than by any blow's
-## picture, and each blow's cloud rises out of it. Where it lies is the building's; drawing it is a
-## view's (`SteamGrates.lay()`).
-static func grates(map: InteriorMapPlan) -> Array[Vector2]:
-	return map.vent_sites()

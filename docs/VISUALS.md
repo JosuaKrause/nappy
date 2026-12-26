@@ -20,7 +20,7 @@ tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted 
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
 from models in Blender, in the drawn street's line and colors ([GRAPHICS.md](GRAPHICS.md), "The modelled
 car", "The modelled police car", "The modelled pedestrian", "The park's people", "The modelled policeman", "The modelled robber" and "The modelled guard"), and so are the
-parents, pushing the stroller and carrying the baby, and the stroller, in all eight directions with no mirroring ("The modelled
+parents, pushing the stroller in sixteen directions and carrying the baby in eight, and the stroller in sixteen, with no mirroring ("The modelled
 parents and the stroller" and "The modelled parents carrying the baby" there). Other families use SVGs unless their catalogue row says otherwise.
 The logo, social card and exported stroller icon sizes use the comic identity mark, documented
 with their SVG source mappings in the

@@ -151,11 +151,13 @@ CRASH_PEOPLE = (
 CRASH_CARS = ((r"^crash_", ""), (r"_steam_(\d\d)\.png$", r"_steam_0\1.png"))
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
+BETWEEN = "polite-raven-sixteen-ways-2026-12-26"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
 # The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
 # families runs all of these. That script makes a walk of 8 pictures; the last three steps render the game's, of 32,
 # and put it over them: the only pictures of the parents that the later record replaces.
 WALK_IN_32 = ("--gait", "walk", "--frames", "32")
+STANDS_AND_RUNS = ("--gait", "stand", "--gait", "run")
 PARENTS_STEPS: tuple[Step, ...] = (
     Blender(_record("amber-tapir-her-torso-upright-2026-12-15", "upright.py"), _out("her")),
     Blender(_record(HEADS, "his.py"), _out("him")),
@@ -169,6 +171,20 @@ PARENTS_STEPS: tuple[Step, ...] = (
     Python(
         _record("leafy-stork-parents-walk-in-32-2026-12-21", "walk_pictures.py"),
         ("--her", "{work}/her-walk", "--him", "{work}/him-walk", *_out("parents")),
+    ),
+    # The eight ways between those eight: the parent who pushes and the stroller are drawn in sixteen.
+    Blender(_record(BETWEEN, "between.py"), ("--of", "stroller", *_out("between/strollers"))),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "her", *_out("between/her"), *STANDS_AND_RUNS)),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "him", *_out("between/him"), *STANDS_AND_RUNS)),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "her", *_out("between/her-walk"), *WALK_IN_32)),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "him", *_out("between/him-walk"), *WALK_IN_32)),
+    Python(
+        _record(BETWEEN, "pictures.py"),
+        (
+            *("--her", "{work}/between/her", "--him", "{work}/between/him"),
+            *("--her-walk", "{work}/between/her-walk", "--him-walk", "{work}/between/him-walk"),
+            *("--strollers", "{work}/between/strollers", *_out("parents")),
+        ),
     ),
 )
 
@@ -199,8 +215,8 @@ def _parent_carrying(name: str) -> Family:
 
 def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
-    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
-    `takes` are what a further record adds to him."""
+    walks in 8 pictures, the later record's puts the game's walks, of 32 with 16 shadows, over those, and the last
+    stands him with a small motion. `also` and `takes` are what a further record adds to him."""
     return Family(
         name,
         holds,
@@ -209,6 +225,10 @@ def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), tak
             Blender(
                 _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
                 ("--man", name, "--only", "pictures", *_out(name)),
+            ),
+            Blender(
+                _record("jolly-penguin-the-guards-who-stand-2026-12-25", "stands.py"),
+                ("--man", name, *_out(name)),
             ),
             *also,
         ),
@@ -245,6 +265,7 @@ POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
 ESCAPE_ROOMS = "curly-walrus-escape-hallways-and-stairwell-2026-12-24"
+ESCAPE_BASEMENT = "curly-walrus-escape-basement-2026-12-24"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 # The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
@@ -1085,6 +1106,32 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("escape-rooms/*.png", "escape-rooms"),),
         ("escape-rooms/*.png",),
+    ),
+    Family(
+        "escape-basement",
+        "the escape's basement: its room, the steam of its three grates, the rat that sits there and the one that runs",
+        (
+            Blender(_record(ESCAPE_BASEMENT, "shoot.py"), _out("escape-basement-room"), card=True),
+            *(
+                Blender(
+                    _record(ESCAPE_BASEMENT, "moving.py"),
+                    (*_out("escape-basement-moving"), "--samples", "48", "--only", what),
+                    card=True,
+                )
+                for what in ("rat", "run", "wait", "steam")
+            ),
+            Python(
+                _record(ESCAPE_BASEMENT, "install.py"),
+                (
+                    *("--room", "{work}/escape-basement-room"),
+                    *("--moving", "{work}/escape-basement-moving"),
+                    *_out("escape-basement"),
+                ),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (Take("escape-basement/*.png", "escape-basement"),),
+        ("escape-basement/*.png",),
     ),
     Family(
         "front-fire",

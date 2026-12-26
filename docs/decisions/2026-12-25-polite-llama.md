@@ -6,7 +6,7 @@ Entry: "A restaurant's tables end at most flush with their house's corner", its 
 
 The item's section, whole, with how each sentence is met, and first what they said of the built thing.
 
-- "New: restaurants end at their house's corner -- good" (inbox #2874): said of two pictures of the two places, before and now, under the question "right like this, or closer to the corner?". The place on both kinds of street stays as built, the tables a little below the corner on a street running up included.
+- "New: restaurants end at their house's corner -- good" (inbox #2874 in plush-hedgehog): said of two pictures of the two places, before and now, under the question "right like this, or closer to the corner?". The place on both kinds of street stays as built, the tables a little below the corner on a street running up included.
 - "restaurants shouldn't stick out into the orthogonal road. they should at most be flush. neither direction currently." (inbox #2847 in gentle-sparrow): a tile is refused where the tables' ground or their drawing would pass the house's corner, on a street running across and on one running up, and so is a seal's site. Counted over cities and days below; the player's two places are pictured in `docs/evidence/polite-llama-tables-at-the-corner-2026-12-25/`.
 - "so for new things to convert almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with the van and construction" (inbox #2736 in amber-marten): met before this work, the tables are a model as wide as the sidewalk, and nothing of it is resized here.
 - "restaurant looks good" (inbox #2752 in calm-gecko): the model is unchanged.

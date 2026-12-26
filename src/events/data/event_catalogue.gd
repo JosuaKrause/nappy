@@ -140,7 +140,7 @@ const OFFICER_STOP_EXCITEMENT := 40.0
 
 ## `person.svg` is 18px across. A man you edge past on a sidewalk rather than walk through.
 const PERSON_BODY := 11.0
-## `steam.svg` is 32px across. Half the silhouette, as every other body here; what makes a vent a
+## Half of the one tile a blow shuts, which its cloud is drawn wider than. What makes a vent a
 ## **gate** rather than a lane to thread is where it stands: on a cell where the basement corridor
 ## is one tile (32px) wide, her centre is held 30px out and the walls leave it 16px either side of
 ## the middle, so there is no line past a vent that is blowing, which is the whole of the timing
@@ -194,8 +194,9 @@ var _lattice: StreetLattice
 var _all: Array[EventDef] = []
 ## Derived rows, keyed `"<id>|<level>"`. See `heated()`.
 var _hot: Dictionary[String, EventDef] = {}
-## The building's two derived rows, built once. See `building_fire()` and `explosion_outside()`.
+## The building's three derived rows, built once. See `building_fire()`, `explosion_outside()` and `building_rat()`.
 var _building_fire: EventDef = null
+var _building_rat: EventDef = null
 var _explosion_outside: EventDef = null
 
 ## **A catalogue whose every row is built from `chargers`**, each row built and validated on the
@@ -288,6 +289,7 @@ func all() -> Array[EventDef]:
 		task_guard_sent().validate()
 		building_fire().validate()
 		explosion_outside().validate()
+		building_rat().validate()
 	return _all
 
 ## This row at a resistance level, derived once per run and kept: the cache in front of
@@ -380,6 +382,15 @@ func explosion_outside() -> EventDef:
 		draft.comes_again(FINALE_EXPLOSION_INTERVAL)
 		_explosion_outside = draft.build()
 	return _explosion_outside
+
+## **What crosses the basement before her**: `alley_mouse` in every number, drawn as a rat from its model, since a mouse of
+## its true size is five pixels long beside her and no animal to the eye. Its id stays the row's.
+func building_rat() -> EventDef:
+	if _building_rat == null:
+		var draft := by_id("alley_mouse").redraft()
+		draft.look(LookSpec.of(EventDef.Look.RAT))
+		_building_rat = draft.build()
+	return _building_rat
 
 func by_id(id: String) -> EventDef:
 	for def in all():
@@ -3424,9 +3435,8 @@ func _masked_pursuer() -> EventDef:
 ## **It stands still and it closes the corridor, and both halves are the point.** Steam does not
 ## move, so this row is a place rather than a beat: several fixed locations that fully block the
 ## path and turn off and on at different intervals, so it becomes a timing puzzle. *Anything that
-## stands still is solid at the width it is drawn* applies like anything else: `STEAM_VENT_BODY` is
-## half of `steam.svg`, and standing in the middle of a two-tile corridor it is already a gate with
-## no lane beside it.
+## stands still is solid at the width it is drawn* gives way here to the passage: the cloud is drawn half as wide again as the
+## tile it shuts, over the walls beside it, and `STEAM_VENT_BODY` is half of that tile, which leaves no lane beside it.
 ##
 ## **What makes that fair is the notice, and `BodySpec.SolidWhen.ONCE_IT_STARTS` is what makes the
 ## notice worth anything.** A body from the instance's first frame would close ground she might be
@@ -3437,8 +3447,7 @@ func _masked_pursuer() -> EventDef:
 ## periods and how long a blow lasts are `BuildingPlan.FINALE_STEAM_PERIODS` and
 ## `FINALE_STEAM_BLOWS_FOR`; the building sites them on the basement's narrows (`BuildingPlan`),
 ## each plan coming again on its own period (`EventPlan.comes_again_every()`). What this row
-## owns is one blow: notice, body, field, over. Its plume billows over two frames
-## (`EventPictures.STEAM_B`) for the whole blow.
+## owns is one blow: notice, body, field, over. Its picture says which of them it is at (`SteamLook`).
 func _basement_steam() -> EventDef:
 	var row := _draft("basement_steam")
 	row.scripted_on(0, 4)

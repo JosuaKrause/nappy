@@ -109,6 +109,8 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		# badge picture is checked with every badge's below.
 		if def.look().is_drawn_in_the_world():
 			looks[def.picture()] = def.id()
+	# The basement's rat is no row of a day's own (`EventCatalogue.building_rat()`).
+	looks[EventDef.Look.RAT] = "the basement's rat"
 	var checked := 0
 	for look: EventDef.Look in looks.keys():
 		if look == EventDef.Look.NONE:
@@ -153,6 +155,16 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 				for n in LeafBlowerLook.SWEEP:
 					pages["illustrated/sweeper/stand_%s_%d" % [way, n / 2]] = ModelledFigure.ATLAS_GROUP
 					pages["illustrated/sweeper/air_%s_%d" % [way, n]] = ModelledFigure.ATLAS_GROUP
+		if look == EventDef.Look.STEAM:
+			for part: Array in [["steam_rise_%d", 15], ["steam_%d", 16], ["steam_end_%d", 15]]:
+				for n: int in part[1]:
+					pages["illustrated/escape-basement/" + str(part[0]) % n] = BuildingRooms.GROUP
+		if look == EventDef.Look.RAT:
+			for way in GroundShadow.WAYS:
+				for n in 6:
+					pages["illustrated/escape-basement/rat_run_%s_%d" % [way, n]] = BuildingRooms.GROUP
+				for n in 2:
+					pages["illustrated/escape-basement/rat_wait_%s_%d" % [way, n]] = BuildingRooms.GROUP
 		t.check(not pages.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
 		for picture in pages:
@@ -186,6 +198,9 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(CarCrash.PAGE)
 		if not BarrierKit.drawn_as(def.picture()).is_empty():
 			pages.append(BarrierKit.PAGE)
+		# Steam is met in the escape's building alone, which holds its rooms' page.
+		if def.picture() == EventDef.Look.STEAM:
+			pages.append(BuildingRooms.GROUP)
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
 		var small := EventPictures.silhouette_of(def.picture())

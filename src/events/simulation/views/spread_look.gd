@@ -360,6 +360,7 @@ func move_nodes(redraw := false) -> void:
 
 ## Overrides EventLook.release_nodes.
 func release_nodes() -> void:
+	super()
 	_release_the_slices()
 
 ## The first slice, which every other part of a long picture is drawn after, so a rim behind it
