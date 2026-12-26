@@ -13,7 +13,8 @@ to both SVG authoring and PNG transfer; it does not call for deleting human reje
 candidate rejected during its family's review stays beside that family's evidence with its verdict;
 artwork removed from `art/` after it shipped or was wired in moves to
 `docs/evidence/archive/rejected-graphics/`. An in-review rejection stays with the family that
-produced it, and an out-of-service removal moves to this archive.
+produced it, and an out-of-service removal moves to this archive. A drawing that a model replaces in the
+game is such a removal: it moves here and is not only deleted.
 
 Everything under `docs/evidence/archive/rejected-graphics/` is preserved for posterity only. These
 are rejected experiments, not visual guidance, style references, prompt inputs, or implementation

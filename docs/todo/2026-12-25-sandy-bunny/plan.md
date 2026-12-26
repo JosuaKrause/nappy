@@ -104,8 +104,9 @@ for each contract and each part.
 
 ### 2. What is carried over, written anew, dropped
 
-- **Carried over as it is:** `art/`, the 26 baked sheets and `regions.json` (10.7 MB, none wider than 1,838 px), the
-  models, the review of looks, the sound auditions, `docs/`, the queue, the inbox, the board, the records.
+- **Carried over as it is:** `art/`, the 26 baked sheets and `regions.json` (10.7 MB, none wider than 1,838 px; baked
+  from `art/` and not in the repository, section 11), the models, the review of looks, the sound auditions, `docs/`,
+  the queue, the inbox, the board, the records.
 - **Carried over by comparing:** every row of the catalogue, every number of `Tuning`, every text. A script reads
   them out of the running old game and compares them field by field with the Rust tables.
 - **Written anew:** the 85,549 code lines of the 648 scripts under `src/`, of which 109 are engine nodes and the rest
@@ -189,8 +190,11 @@ for each contract and each part.
   6. *What a part costs, by model* (section 13). Out of it: how much work a part takes each model tried.
   7. *The rest of the order of a step:* the escape's building, a paused step, the camera at the moment its place is
      noted. Out of it: the order list complete.
-- **Afterwards** only the keeper changes a contract, in a pull request of its own that compiles the whole workspace
-  (6 s to check 85,000 lines here). A question added breaks nobody; one taken away waits for a stage's end.
+- **Afterwards** a builder who finds a head missing adds it in their own part's pull request, with its row in the list
+  of calls, and the keeper sees every such change before it lands. Only changing or taking away a head is the keeper's
+  alone, in a pull request of its own that compiles the whole workspace (6 s to check 85,000 lines here), and a
+  question is taken away only at a stage's end. A question added breaks nobody, so nobody stops to ask for one (the
+  orchestrating session's, after the reviews of the contracts).
 
 ### 4. How the rings are cut
 
@@ -332,23 +336,27 @@ other's load, so upper bounds). Each builder has a build folder of its own, sinc
 build, and a checkout without `docs/evidence` (2.1 of 2.4 GB). Godot is started by the recorder's one runner and by
 nobody else. Beyond 25 the wave goes only while no report is left lying.
 
+**A builder's first commit is the part's skeleton:** every function with its head, every call to another part written
+out, the bodies empty. It compiles, or it shows on the first day where a contract has a hole (the orchestrating
+session's, after the reviews of the contracts).
+
 **Landing in rollups** (the player: "use roll ups to merge rust rewrite prs together to avoid ci delays", inbox
 #2893 in plush-hedgehog):
 - A part's own check is run by its builder, here: format, lints, its tests, the check that it names no other part,
   its recordings. Seconds. A part is handed in only with that check green.
 - A branch's tests at GitHub run only when they are asked for (the record snowy-elk), so a part's pull request starts
   none. **Rollups are the general way to land** ("also use roll ups in general", inbox #2893 in plush-hedgehog): the entry
-  teal-llama builds the command, and **committing** gets the rule with it.
+  `tools/rollup.py` makes and lands one, and **committing** holds the rule.
 - Its pull request is opened against `main`, asks for no tests at GitHub, and is reviewed there, adversarially, against its
-  head. Ready, it is squashed into the rollup's branch: one commit a part.
+  head. Ready and approved, it goes into a rollup, whose branch is `main` and one merge for each approved head
+  (`.claude/skills/committing/references/rollups.md`).
 - The rollup is one pull request to `main`. GitHub's tests run once, on it. It is squashed, as the repository
   allows nothing else, into one commit whose message names its parts.
 - **Size and rhythm:** four parts in the first rollups, up to eight after three green ones; one is closed at least
   every two hours while parts are being handed in.
 - **Red:** a failing test or lint names its crate, and a crate is a part; where only the whole fails, the parts'
-  commits are tried one after another here. That part's commit is taken off the rollup's branch, the rest merges,
-  and the part comes back in the next rollup. After a merge, a part is taken back by a commit that restores its
-  crate's folder.
+  merges are halved here. The rollup is made anew without that part, the rest merges, and the part comes back in
+  the next rollup. After a merge, a part is taken back by a commit that restores its crate's folder.
 
 ### 7. Ownership, and the order of a step
 
@@ -357,9 +365,12 @@ nobody else. Beyond 25 the wave goes only while no report is left lying.
 place, the posters, the events, the crowd, the blackout, the hints.** On step 241 she went from x 3707.717 to
 3711.856; `main` read the first, and the baby, the events and the crowd read the second. `docs/ARCHITECTURE.md`
 says it so; the comments of `src/player/camera_tick_place.gd`, `tests/test_camera_tick_place.gd` and
-`tests/test_camera_view_gap.gd`, which say that the events run before her, are wrong and go with the old game. Not yet seen in a run: the escape's
-building, a paused step, and whether the camera has followed her when its place is noted; the recorder's first
-output settles them.
+`tests/test_camera_view_gap.gd`, which say that the events run before her, are wrong and go with the old game. Runs
+also settle that the camera has followed her when its place is noted; that in the escape's building the building's own
+clock, its flashes, steps before her and there are no posters, crowd, blackout or hints; and that a paused step does
+nothing, but for the scenes that play over a stopped world. Read in the code and not run: after the camera's place is
+noted, whether she touches the mark or the person she goes to is judged from her place of now, and what that completes
+is done in the same step. The whole list, part by part, is written into `ports` (section 3).
 
 - **`Game`** owns the unchanging rows (one shared box that is only read), the `Run`, and at most one `Day`.
 - **`Day`** owns, as separate fields, the `City`, `Her`, the `Baby`, the `Events`, the `Crowd`, the `Resistance`
@@ -371,10 +382,11 @@ output settles them.
   between steps, and no type of a part carries a lifetime past a call.**
 - **Her:** what the others read of her (`HerNow`: place, way, pace, what she carries) is made after her step. The
   resistance and the day are handed the one of the step before. **Orders to her are a list**, and are carried out
-  at fixed places in the order: right after the events' step, after which `HerNow` is made again (when a door lets
-  her out, `EventManager._let_her_out()` moves her at the end of the events' step, before the crowd reads her; with
-  one copy the crowd would see her on the wrong side), and what the crowd does to her (a shove, a warning) in her
-  next step.
+  at fixed places in the order: right after the events' step, after which `HerNow` is made again. **A door that lets
+  her out is carried out on the spot**, inside the events' step (`EventManager._let_her_out()`), so that what ends the
+  day, and then the crowd, read her on the far side; with one copy they would see her on the wrong side. What the
+  crowd tells her is carried out after its step: the mark over her head stands in this step's picture, and a shove
+  moves her in her next step.
 - **Numbers in place of references:** `EventId`, `PlanId`, `CarId`, `WalkerId`, `StreetId`, `GateId`. An `EventId`
   carries a counter, so the number of an event that is gone finds nothing; this replaces `is_instance_valid` (114
   uses in 43 files).
@@ -465,6 +477,9 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
   holds 1.3 s for the city and 4.2 s for planning the day). The new page shows the same line and, as the trial
   does, saves its figures as a file (the player: "Make it also record stats that I can download", inbox #2866 in
   gentle-lynx).
+- **The old wait is the line's second figure**, until she could walk, and gate 1's 10 seconds and its quarter are read
+  against it. The 53.7 s ends when the loading screen goes, which is before the day is planned: under the same limits
+  she could walk about 30 s later (two runs on a busy desktop computer).
 - **Gate 1, by machine:** under the limits that gave 53.7 s (10 Mbit/s, the processor four times slower, nothing
   cached): something seen within 2 s, walking within 10 s, and the seconds until the city stands beside the old
   game's own.
@@ -511,10 +526,13 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 ### 11. The bake of the drawn pictures, and the docs
 
 - **The bake.** `tools/bake-atlases.sh` starts Godot to run `tools/bake_atlases.gd` over 382 SVG files. A part
-  writes the bake without Godot (`resvg`, a crate used on our machines only and never on the page). Godot's last
-  bake stays as the sheets in the repository; only what is changed afterwards is baked by the new tool, and before
-  Godot goes each sheet the new tool makes is laid beside Godot's, by the same measure as rung 7. **Godot leaves
-  the repository only when the bake, the tools and the docs are done.**
+  writes the bake without Godot (`resvg`, a crate used on our machines only and never on the page). **The baked
+  sheets are not in the repository** (git ignores `assets/atlases/baked/`, and each tool that needs them bakes them
+  first), so before Godot goes either its last bake is kept on a release or a tag and only what is changed
+  afterwards is baked by the new tool, or the new tool makes every sheet from its sources at each build; which of
+  the two is not picked yet. Either way each sheet the new tool makes is laid beside Godot's, by the same measure as
+  rung 7, while Godot is still there. **Godot leaves the repository only when the bake, the tools and the docs
+  are done.**
 - **The docs.** 163 files under `docs/` (records, playtests and evidence left out) name a `.gd` file, 620 lines of
   `docs/ARCHITECTURE.md` alone. Until the switch they describe the game `main` ships and stay true. They are
   rewritten on a branch and land with the switch, so that no day has a doc that is false.
@@ -539,7 +557,7 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
   content, never identifiers, and new names are American English). **writing-tests**,
   **verify**, **designing-classes** and **telemetry** get their Rust sections before the first builder starts.
   **events**, **city**, **crowd-traffic**, **cues** and **balance** keep their rules and change file names at the
-  switch. **committing** gets the rollup, since the player asked for it in general (inbox #2893 in plush-hedgehog). The hook's table
+  switch. **committing** holds the rollup, which the player asked for in general (inbox #2893 in plush-hedgehog). The hook's table
   gets rows for `game/crates/**` naming the same skills as the old paths.
 
 ### 13. What stage 0 measures, and how long it takes
@@ -566,10 +584,8 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 
 ### 14. The old game meanwhile, and the switch
 
-- **Finished first:** the pull requests that are nearly ready: #2888 (a child swings at every playground), #2901 (the
-  trial's walking people in Godot), #2838 (the harbor's water), #2891 (day 1's cars at the second crossing), #2892 (the
-  thought of home), #2898 (the fallen house front), #2899 (the army truck) and #2341 (the man out of the van). Then the
-  tag `last-godot`.
+- **Finished first:** the pull requests that are nearly ready: #2891 (day 1's cars at the second crossing), #2892 (the
+  thought of home), #2898 (the fallen house front) and #2899 (the army truck). Then the tag `last-godot`.
 - **Wait for the switch, open as they are:** #2640 (touching any moving car ends the day, but at its back), #2781 (the
   escape's street), #2762 (what shuts a whole street, as models) and #2748 (lit windows shine at dusk). They are brought up
   to date for the new game right after it ("need to update the PRs later for after the migration", inbox #2897 in
