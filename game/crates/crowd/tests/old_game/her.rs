@@ -2,23 +2,26 @@
 //! and what is held is what the crowd told her and said had happened, every body, the booms and the huts' lines, and
 //! what she gets from each body. What asked the old game is `game/recordings/crowd/her.gd`.
 //!
-//! A mismatch names the first step that differs. To find the body, ask the old game again with `HER_FULL` naming that
-//! step, which writes every line of it.
+//! All of it is one hash that runs on from step to step and is written at each tenth; the lines themselves stand at the
+//! steps at which something happened to her. A mismatch names the first written step that differs. To find the body, ask
+//! the old game again with `HER_FULL` naming the steps up to it, which writes every line of them.
 
 use super::{PICTURES, SMALL, all_bits, bits, city, from_bits, number, written};
 use base::hash::hash_text;
 use base::{
-    Cell, CellRect, HerGround, OrderedMap, OrderedSet, Random, StreetId, Vec2, her_numbers, tuning,
+    Cell, CellRect, HerGround, OrderedMap, OrderedSet, Random, Rect, StreetId, Vec2, her_numbers,
+    tuning,
 };
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{
-    CityMap, CityNow, DrivenWay, GateId, GateState, Gates, LaidLessonWalk, Moves, Today,
-    TrafficSignals, TutorialRoute,
+    CityMap, CityNow, DrivenWay, GateId, GateState, Gates, LaidLessonWalk, LaneRun, MoveId,
+    MoveProposal, Mover, Moves, Today, TrafficSignals, TutorialRoute, WorldMap,
 };
 use ports::{
-    Alert, AlertSource, AroundTheCrowd, BerthAsk, Brakes, Crowd, CrowdId, CrowdView,
-    ExcitementSources, FakeWays, HerCrossing, HerNow, HerOnTheStreet, HerOrder, HutLines, PastHer,
-    PastHerAnswer, SourceId, Told,
+    Alert, AlertSource, AroundTheCrowd, BerthAsk, Brakes, CameraWay, CarsMakeWay, Crowd, CrowdId,
+    CrowdView, ExcitementSources, HeldGround, HerCrossing, HerNow, HerOnTheStreet, HerOrder,
+    HutLines, LanePlaces, PanOverTheCity, PannedCar, PastHer, PastHerAnswer, PathAsk, SourceId,
+    Told, Walked, WayFinder,
 };
 use rows::tutorial_lessons::Lesson;
 use rows::{EventCatalogue, PictureSizes};
@@ -40,7 +43,120 @@ struct Case {
     route: Option<[i32; 6]>,
     huts: Vec<Vec2>,
     gates: Vec<(Vec2, bool)>,
+    shot: Option<Shot>,
     walked: Vec<Step>,
+}
+
+/// An opening shot: where its camera sets out, the two streams it draws from, and the cars of its way with how many
+/// numbers of the second stream they took.
+#[derive(Clone)]
+struct Shot {
+    from: Vec2,
+    walkers: i64,
+    cars: i64,
+    drawn: usize,
+    timetable: Vec<PannedCar>,
+}
+
+/// The camera's straight way to her door, as `her.gd`'s `ShotWay`.
+#[derive(Clone, Copy)]
+struct ShotWay {
+    from: Vec2,
+    to: Vec2,
+    elapsed: f64,
+}
+
+impl ShotWay {
+    const SPEED: f64 = 300.0;
+    fn picture_round(at: Vec2) -> Rect {
+        Rect::at(
+            at - tuning::VIEW_HALF_EXTENT,
+            tuning::VIEW_HALF_EXTENT * 2.0,
+        )
+    }
+    fn patch(&self) -> HeldGround {
+        let to_go = (self.ends_at() - self.elapsed).max(0.0);
+        HeldGround {
+            area: Self::picture_round(self.to),
+            drive: tuning::CAR_SPEED.y() * to_go + 100.0,
+        }
+    }
+}
+
+impl CameraWay for ShotWay {
+    fn now(&self) -> f64 {
+        self.elapsed
+    }
+    fn point_at(&self, moment: f64) -> Vec2 {
+        self.from.lerp(self.to, (moment / self.ends_at()).min(1.0))
+    }
+    fn ends_at(&self) -> f64 {
+        self.from.distance_to(self.to) / Self::SPEED
+    }
+    fn lets_a_car_drive(&self, _: Vec2, _: Vec2, _: f64, _: f64) -> bool {
+        true
+    }
+    fn kept(&self) -> Box<dyn CameraWay> {
+        Box::new(*self)
+    }
+}
+
+/// The old game's own timetable of a shot's cars, which `figures` will lay out.
+struct Timetable {
+    way: ShotWay,
+    drawn: usize,
+    cars: std::vec::IntoIter<PannedCar>,
+}
+
+impl PanOverTheCity for Timetable {
+    fn plan(
+        &mut self,
+        _: CityNow<'_>,
+        _: &dyn CameraWay,
+        _: &dyn LanePlaces,
+        _: f64,
+        draws: &mut Random,
+    ) {
+        for _ in 0..self.drawn {
+            draws.randi();
+        }
+    }
+    fn picture_at(&self, moment: f64) -> Rect {
+        ShotWay::picture_round(self.way.point_at(moment))
+    }
+    fn is_unseen(&self, at: Vec2, moment: f64) -> bool {
+        !self.picture_at(moment).grow(80.0).has_point(at)
+    }
+    fn next(&mut self, now: f64) -> Option<PannedCar> {
+        while self.cars.as_slice().first()?.since <= now {
+            let car = self.cars.next()?;
+            if car.leaves > now {
+                return Some(car);
+            }
+        }
+        None
+    }
+}
+
+/// A figure of an event as it stands from a step on: which, where, how wide, whether one goes round it, and for a long
+/// one its half and the way it drives.
+#[derive(Clone, Copy)]
+struct Figure {
+    number: usize,
+    place: Vec2,
+    radius: f64,
+    is_walked_round: bool,
+    half: Vec2,
+    drives: Vec2,
+}
+
+/// What is done to the crowd between two steps.
+#[derive(Clone, Copy, PartialEq)]
+enum Between {
+    /// The view is hers and she is there, before the step.
+    Hers,
+    /// The cars are let in again, before the step.
+    LetIn,
 }
 
 /// What a car was told of her, as the old game's car holds it.
@@ -104,19 +220,101 @@ impl PastHer for Replayed {
     }
 }
 
+/// Where the old game's ground stopped a walker whom she pushed, which `finding-the-way` will answer: every push it says
+/// nothing of was taken whole.
+#[derive(Default)]
+struct Slides {
+    now: RefCell<Vec<[Vec2; 3]>>,
+}
+
+const ONLY_A_STEP: &str = "the crowd asks the way-finder for a step and for nothing else";
+
+impl WayFinder for Slides {
+    fn step(&self, _: &dyn WorldMap, from: Vec2, by: Vec2, _: Mover) -> Vec2 {
+        let slides = self.now.borrow();
+        let slide = slides.iter().find(|slide| slide[..2] == [from, by]);
+        from + slide.map_or(by, |slide| slide[2])
+    }
+    fn passable_at(&self, _: &dyn WorldMap, _: Vec2, _: Mover) -> bool {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn move_to(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover) -> Vec2 {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn walk(&self, _: &dyn WorldMap, _: Vec2, _: &[Vec2], _: f64, _: Mover) -> Walked {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn clear_line(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover, _: &[Cell]) -> bool {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn is_open_way(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover) -> bool {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn path(&self, _: &dyn WorldMap, _: &PathAsk) -> Vec<Vec2> {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn reaches(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: Mover, _: f64, _: &[Cell]) -> bool {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn way_out(
+        &self,
+        _: &dyn WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: f64,
+        _: Mover,
+        _: CellRect,
+    ) -> Vec<Vec2> {
+        unreachable!("{ONLY_A_STEP}")
+    }
+    fn trim(&self, _: &dyn WorldMap, _: &[Vec2], _: Mover) -> Vec<Vec2> {
+        unreachable!("{ONLY_A_STEP}")
+    }
+}
+
 #[derive(Default)]
 struct Step {
+    /// The pushes the ground did not let a walker take whole: from where, by how much, and how much he took.
+    slides: Vec<[Vec2; 3]>,
     place: Vec2,
     velocity: Vec2,
     facing: Vec2,
-    bodies: i64,
-    given: i64,
+    before: Vec<Between>,
+    is_cut_after: bool,
+    /// The running hash, where it is written.
+    sum: Option<i64>,
+    figures: Vec<Figure>,
     orders: Vec<String>,
     told: Vec<String>,
-    body_lines: Vec<String>,
+    /// Bodies written whole, each with its place in the list.
+    body_lines: Vec<(usize, String)>,
     given_lines: Vec<String>,
     /// What cars hold of her from this step on, by the car's number.
     answers: Vec<(u32, CarTold)>,
+}
+
+impl Step {
+    /// The step that follows from the last one, but for the words that say otherwise.
+    fn after(last: &Step, words: &[&str]) -> Self {
+        let told = |sign: char| words.iter().find_map(|word| word.strip_prefix(sign));
+        let velocity = told('v').map_or(last.velocity, long_place);
+        let goes_on = if velocity == Vec2::ZERO {
+            last.facing
+        } else {
+            velocity.normalized()
+        };
+        Self {
+            place: told('p').map_or(last.place + velocity * (1.0 / 60.0), long_place),
+            velocity,
+            facing: told('f').map_or(goes_on, long_place),
+            sum: told('h').map(number),
+            ..Self::default()
+        }
+    }
+}
+
+fn long_place(word: &str) -> Vec2 {
+    place(&word[..8], &word[8..])
 }
 
 fn place(x: &str, y: &str) -> Vec2 {
@@ -125,9 +323,12 @@ fn place(x: &str, y: &str) -> Vec2 {
 
 fn cases(text: &str) -> Vec<Case> {
     let mut found: Vec<Case> = Vec::new();
+    let mut before: Vec<Between> = Vec::new();
+    let mut told_of_her: OrderedMap<u32, CarTold> = OrderedMap::new();
     for line in text.lines() {
         let words: Vec<&str> = line.split(' ').collect();
         if words[0] == "case" {
+            told_of_her.clear();
             found.push(Case {
                 seed: number(words[1]),
                 day: number(words[2]),
@@ -146,25 +347,77 @@ fn cases(text: &str) -> Vec<Case> {
             "gate" => case
                 .gates
                 .push((place(words[1], words[2]), words[3] == "1")),
-            "s" => case.walked.push(Step {
-                place: place(words[2], words[3]),
-                velocity: place(words[4], words[5]),
-                facing: place(words[6], words[7]),
-                bodies: number(words[8]),
-                given: number(words[9]),
-                ..Step::default()
-            }),
+            "shot" => {
+                case.shot = Some(Shot {
+                    from: place(words[1], words[2]),
+                    walkers: number(words[3]),
+                    cars: number(words[4]),
+                    drawn: number(words[5]),
+                    timetable: Vec::new(),
+                });
+            }
+            "car" => {
+                let of_it: [f64; 6] =
+                    std::array::from_fn(|which| long_bits(&words[5][which * 16..][..16]));
+                let [across, speed, along, since, enters, leaves] = of_it;
+                let shot = case.shot.as_mut().expect("a shot before its cars");
+                shot.timetable.push(PannedCar {
+                    lane: LaneRun {
+                        vertical: words[1] == "1",
+                        corridor: number(words[2]),
+                        offset: number(words[3]),
+                        direction: number(words[4]),
+                    },
+                    across,
+                    speed,
+                    along,
+                    since,
+                    enters,
+                    leaves,
+                });
+            }
+            "hers" => before.push(Between::Hers),
+            "let" => before.push(Between::LetIn),
+            "s" => {
+                let first = Step {
+                    place: case.start,
+                    facing: Vec2::RIGHT,
+                    ..Step::default()
+                };
+                let mut step = Step::after(case.walked.last().unwrap_or(&first), &words[1..]);
+                step.before = std::mem::take(&mut before);
+                case.walked.push(step);
+            }
             what => {
                 let step = case.walked.last_mut().expect("a step first");
-                let rest = line[2..].to_owned();
+                let rest = line.get(2..).unwrap_or_default().to_owned();
                 match what {
+                    "cut" => step.is_cut_after = true,
                     "o" => step.orders.push(rest),
+                    "n" => step.slides.push(std::array::from_fn(|which| {
+                        long_place(&rest[which * 16..][..16])
+                    })),
                     "t" => step.told.push(rest),
-                    "b" => step.body_lines.push(rest),
+                    "b" => {
+                        let (index, body) = rest.split_once(' ').expect("a body behind its place");
+                        step.body_lines.push((number(index), body.to_owned()));
+                    }
                     "x" => step.given_lines.push(rest),
-                    "a" => step
-                        .answers
-                        .push((number(words[1]), answer_of(&words[2..]))),
+                    "m" => step.figures.push(Figure {
+                        number: number(words[1]),
+                        place: long_place(words[2]),
+                        radius: long_bits(words[3]),
+                        is_walked_round: words[4] == "1",
+                        half: long_place(words[5]),
+                        drives: long_place(words[6]),
+                    }),
+                    "a" => {
+                        let car = number(words[1]);
+                        let mut told = told_of_her.get(&car).copied().unwrap_or(CarTold::NOTHING);
+                        told.change(&words[2..]);
+                        told_of_her.insert(car, told);
+                        step.answers.push((car, told));
+                    }
                     _ => panic!("a line of an unknown kind: {line}"),
                 }
             }
@@ -178,19 +431,33 @@ fn long_bits(word: &str) -> f64 {
     f64::from_bits(bits.swap_bytes())
 }
 
-fn answer_of(words: &[&str]) -> CarTold {
-    let flags: u8 = number(words[2]);
-    CarTold {
-        answer: PastHerAnswer {
-            pace: long_bits(words[0]),
-            room: long_bits(words[1]),
-            is_worked_out: flags & 1 != 0,
-            holds_before_the_junction: flags & 2 != 0,
-            may_set_off: flags & 4 != 0,
-        },
-        over: long_bits(words[3]),
-        off: long_bits(words[4]),
-        lands: place(words[5], words[6]),
+impl CarTold {
+    const NOTHING: Self = Self {
+        answer: PastHerAnswer::NOTHING,
+        over: 0.0,
+        off: 0.0,
+        lands: Vec2::ZERO,
+    };
+
+    /// Takes over what a line says is another now.
+    fn change(&mut self, words: &[&str]) {
+        for word in words {
+            let (what, now) = word.split_at(1);
+            match what {
+                "p" => self.answer.pace = long_bits(now),
+                "r" => self.answer.room = long_bits(now),
+                "f" => {
+                    let flags: u8 = number(now);
+                    self.answer.is_worked_out = flags & 1 != 0;
+                    self.answer.holds_before_the_junction = flags & 2 != 0;
+                    self.answer.may_set_off = flags & 4 != 0;
+                }
+                "o" => self.over = long_bits(now),
+                "t" => self.off = long_bits(now),
+                "l" => self.lands = long_place(now),
+                _ => panic!("what of a car's answer is this: {word}"),
+            }
+        }
     }
 }
 
@@ -304,6 +571,40 @@ struct Met {
     near_misses: usize,
     strikes: usize,
     warnings: usize,
+    slides: usize,
+    /// The most bodies beyond the day's that were there at once in a shot.
+    over_the_day: usize,
+}
+
+/// The view that goes with her or with the shot's camera, as `walks.gd`'s `MovingView`.
+fn view_at(at: Vec2) -> CrowdView {
+    let shown = Vec2::new(640.0, 360.0);
+    let shown = Rect::at(at - shown * 0.5, shown);
+    let square = Vec2::new(640.0, 640.0);
+    CrowdView {
+        drawn: shown.grow(64.0),
+        shown,
+        square: Rect::at(at - square * 0.5, square),
+    }
+}
+
+/// The figures of events where they are from this step on.
+fn move_the_figures(figures: &[Figure], moves: &mut Moves, there: &mut OrderedMap<usize, MoveId>) {
+    for figure in figures {
+        let id = there.get(&figure.number).copied().unwrap_or_else(|| {
+            let id = moves.proposed.join(MoveProposal::new(false), figure.place);
+            there.insert(figure.number, id);
+            id
+        });
+        let there = moves.proposed.the_move_mut(id).expect("it is listed");
+        if figure.half == Vec2::ZERO {
+            there.use_body_radius(figure.radius);
+        } else {
+            there.use_a_long_body(figure.half, figure.drives);
+        }
+        there.be_walked_round(figure.is_walked_round);
+        there.place(figure.place);
+    }
 }
 
 /// The first difference of a case, `None` where it is the same to the last step.
@@ -319,12 +620,17 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
     let mut gates = Gates::default();
     let mut moves = Moves::default();
     let mut huts = Huts::new(&lattice);
-    let ways = FakeWays::default();
+    let ways = Slides::default();
     let turns = Arcs::new(&lattice);
     let past_her = Replayed::default();
     let mut told_of_her: OrderedMap<u32, CarTold> = OrderedMap::new();
-    let view = CrowdView::default();
     let mut focus = case.start;
+    let mut view = view_at(focus);
+    let mut way = case.shot.as_ref().map(|shot| ShotWay {
+        from: shot.from,
+        to: case.start,
+        elapsed: 0.0,
+    });
     macro_rules! around {
         () => {
             AroundTheCrowd {
@@ -341,7 +647,7 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
                 past_her: &past_her,
                 view: &view,
                 focus: Some(&focus),
-                shot: None,
+                shot: way.as_ref().map(|way| way as &dyn CameraWay),
                 lands: None,
                 makes: &kit,
             }
@@ -376,16 +682,63 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
         .filter(|gate| gate.1)
         .map(|&(at, holds_cars)| gates.add(GateState::new(at, holds_cars)))
         .collect();
+    let of_the_day = keeper.bodies().len();
+    if let (Some(shot), Some(way)) = (&case.shot, way) {
+        focus = way.from;
+        view = view_at(focus);
+        keeper.seat_walkers_for_the_shot(&mut around!(), Random::new(shot.walkers));
+        let timetable = Timetable {
+            way,
+            drawn: shot.drawn,
+            cars: shot.timetable.clone().into_iter(),
+        };
+        keeper.seat_cars_for_the_shot(
+            &mut around!(),
+            &way,
+            Box::new(timetable),
+            &kit.places_of_cars(),
+            Random::new(shot.cars),
+        );
+        keeper.hold_new_cars(&mut around!(), Some(way.patch()));
+    }
+    let mut figures = OrderedMap::new();
+    let mut sum = 0_i64;
     let (mut orders, mut told) = (Vec::new(), Vec::new());
     for (before, step) in case.walked.iter().enumerate() {
         let number_of = before + 1;
         let her = her_of(step);
+        for between in &step.before {
+            match between {
+                Between::Hers => {
+                    keeper.let_go_of_the_shot_cars(&mut around!());
+                    keeper.hold_new_cars(&mut around!(), None);
+                    keeper.let_go_of_the_shot_walkers(&mut around!());
+                    way = None;
+                }
+                Between::LetIn => keeper.let_cars_in(),
+            }
+        }
         focus = her.place;
+        if let Some(way) = &mut way {
+            let is_cut = step.is_cut_after;
+            way.elapsed = if is_cut {
+                way.ends_at()
+            } else {
+                way.elapsed + 1.0 / 60.0
+            };
+            focus = way.point_at(way.elapsed);
+        }
+        view = view_at(focus);
+        if let Some(way) = way {
+            keeper.hold_new_cars(&mut around!(), Some(way.patch()));
+        }
+        move_the_figures(&step.figures, &mut moves, &mut figures);
         orders.clear();
         told.clear();
         for &(car, answer) in &step.answers {
             told_of_her.insert(car, answer);
         }
+        ways.now.borrow_mut().clone_from(&step.slides);
         *past_her.cars.borrow_mut() = keeper
             .bodies()
             .iter()
@@ -396,7 +749,7 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             .collect();
         keeper.step(
             &mut around!(),
-            Some(&her),
+            way.is_none().then_some(&her),
             1.0 / 60.0,
             &mut orders,
             &mut told,
@@ -406,12 +759,13 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             format!("city {seed} day {day} {kind} step {number_of}")
         };
         let ours: Vec<String> = orders.iter().map(order_line).collect();
-        if let Some(how) = apart("what she is told", &step.orders, &ours) {
-            return Some(format!("{}: {how}", at()));
-        }
         let happened: Vec<String> = told.iter().map(told_line).collect();
-        if let Some(how) = apart("what happened", &step.told, &happened) {
-            return Some(format!("{}: {how}", at()));
+        if !step.told.is_empty() || !step.body_lines.is_empty() {
+            let how = apart("what she is told", &step.orders, &ours)
+                .or_else(|| apart("what happened", &step.told, &happened));
+            if let Some(how) = how {
+                return Some(format!("{}: {how}", at()));
+            }
         }
         let of = |lines: &[String], kind: &str| {
             lines.iter().filter(|line| line.starts_with(kind)).count()
@@ -435,25 +789,45 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             today: &today,
         };
         let gets = given(&keeper, world, &her, number_of);
-        if !step.body_lines.is_empty()
-            && let Some(how) = apart("the bodies", &step.body_lines, &bodies)
-                .or_else(|| apart("what she gets", &step.given_lines, &gets))
+        for (index, old) in &step.body_lines {
+            let new = bodies.get(*index);
+            if new != Some(old) {
+                return Some(format!(
+                    "{}: body {index}\n  old {old}\n  new {new:?}",
+                    at()
+                ));
+            }
+        }
+        if step.body_lines.len() == bodies.len()
+            && let Some(how) = apart("what she gets", &step.given_lines, &gets)
         {
             return Some(format!("{}: {how}", at()));
         }
-        if hash_text(&bodies.join("\n")) != step.bodies {
-            let count = bodies.len();
-            return Some(format!("{}: the bodies differ ({count} of them)", at()));
+        let count = bodies.len();
+        met.slides += step.slides.len();
+        if way.is_some() {
+            met.over_the_day = met.over_the_day.max(count.saturating_sub(of_the_day));
         }
-        if hash_text(&gets.join("\n")) != step.given {
-            return Some(format!("{}: what she gets differs: {gets:?}", at()));
+        let mut lines = vec![sum.to_string()];
+        lines.extend(ours.iter().map(|line| format!("o {line}")));
+        lines.extend(happened.iter().map(|line| format!("t {line}")));
+        lines.append(&mut bodies);
+        lines.extend(gets);
+        sum = hash_text(&lines.join("\n"));
+        if step.sum.is_some_and(|old| old != sum) {
+            return Some(format!("{}: something differs since the last sum", at()));
+        }
+        if step.is_cut_after
+            && let Some(way) = way
+        {
+            keeper.park_cars_in(&mut around!(), ShotWay::picture_round(way.to));
+            keeper.place_the_walkers_anew(&mut around!());
         }
     }
     None
 }
 
 #[test]
-#[ignore = "her walk is not yet the old game's to the last step, and its answers are not checked in"]
 fn a_walk_through_the_crowd_is_the_old_game_to_the_bit() {
     let folder = std::env::var("OLD_GAME_DAYS").unwrap_or_else(|_| SMALL.to_owned());
     let text = std::fs::read_to_string(PathBuf::from(folder).join("her.answers"))
@@ -462,7 +836,10 @@ fn a_walk_through_the_crowd_is_the_old_game_to_the_bit() {
     let file = base::Json::parse(&file).expect("the data file is JSON");
     let sizes = PictureSizes::read(&file).expect("the table of the pictures' sizes");
     let cases = cases(&text);
-    assert!(cases.len() >= 3, "a walk, a car-free start, a day of doors");
+    assert!(
+        cases.len() >= 5,
+        "a walk, a car-free start, doors, a shot, figures"
+    );
     let mut met = Met::default();
     let found: Vec<String> = cases
         .iter()
@@ -479,6 +856,8 @@ fn a_walk_through_the_crowd_is_the_old_game_to_the_bit() {
         met.near_misses,
         met.strikes,
         met.warnings,
+        met.slides,
+        met.over_the_day,
     ];
     assert!(
         each.iter().all(|&count| count > 0),
