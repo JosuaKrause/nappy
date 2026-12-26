@@ -7,7 +7,7 @@
 # baked and the project imported (tools/check.sh does both). Then, on the same machine:
 #
 #   tools/game.sh test rows                                                  # all but the last digit of a power
-#   cargo test -p rows --features old-game-angles --test event_rows          # in game/, to the last digit
+#   cargo test -p rows --features old-game-angles,base/old-game-angles --test event_rows   # in game/, to the last digit
 #
 # Godot is started once, without a window; GODOT names it, `godot` by default.
 set -euo pipefail
