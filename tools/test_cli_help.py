@@ -96,6 +96,7 @@ ENTRY_POINTS = (
     "machine-quiet.py",
     "lib_machine_setup.py",
     "music_theory.py",
+    "suites_table.py",
 )
 
 SOUND_FILES = (
