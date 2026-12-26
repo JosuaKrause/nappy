@@ -2,10 +2,62 @@
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/events/simulation/views/event_pictures.gd`.
 
+use crate::event_def::{self, Look};
+use crate::vehicle_kit::EIGHT_WAYS;
 use crate::{
-    PictureSizes, barrier_kit, car_crash, event_def, sidewalk_filling, sidewalk_people, site_crew,
+    PictureSizes, SidewalkFilling, StreetLoop, VehicleKit, barrier_kit, car_crash, look_boxes,
+    sidewalk_filling, sidewalk_people, site_crew,
 };
-use base::{OrderedMap, Rect, Vec2};
+use base::floats::{maxf, rad_to_deg, roundi};
+use base::{OrderedMap, Rect, Vec2, angles, rolling_wheels};
+
+const YELLER: &str = "illustrated/shouter/rant_south-east_5";
+
+const DOG_WALKER: &str = "illustrated/dog-walker/walk_south-east_8";
+
+const BUSKER: &str = "events/busker";
+
+const RUBBLE: &str = "events/rubble";
+
+const LOOSE_DOG: &str = "illustrated/loose-dog/badge";
+
+const LEAF_BLOWER: &str = "illustrated/sweeper/stand_east_10";
+
+const ROBBER_RUNNING_AWAY: &str = "illustrated/robber/flee_east_3";
+
+const CHARGING_DOG: &str = "illustrated/charging-dog/badge";
+
+const CHATTING_MOTHER_WALKING: &str = "events/chatting_mother_walking";
+
+const POSTER_CREW: &str = "events/poster_crew";
+
+const POSTER_CREW_SQUARE: &str = "events/poster_crew_square";
+
+const ROBBER_AT_HER: &str = "illustrated/robber/lunge_south-east";
+
+const FALLEN_TREE: &str = "events/fallen_tree";
+
+const EXPLOSION: &str = "events/explosion";
+
+const MASKED_MAN_AT_HER: &str = "illustrated/guard/lunge_south";
+
+const STEAM: &str = "illustrated/escape-basement/steam_0";
+
+const RAT: &str = "illustrated/escape-basement/rat_run_east_0";
+
+const NEIGHBOR: &str = "events/neighbor_front";
+
+const DOOR_GUARD_AT_HER: &str = "illustrated/guard/lunge_east";
+
+const SENT_ROBBER_AT_HER: &str = "illustrated/robber/lunge_east";
+
+const SENT_GUARD_AT_HER: &str = "illustrated/guard/lunge_north";
+
+const POLICEMAN_AT_HER: &str = "illustrated/policeman/lunge_east";
+
+const GUARDSMAN_AT_HER: &str = "illustrated/guard/lunge_south-east";
+
+const FALLEN_TREE_VERTICAL: &str = "events/fallen_tree_vertical";
 
 pub const CAT_CROUCHED: &str = "events/cat_crouched";
 
@@ -640,7 +692,7 @@ pub const POINTING_POSES: &[&str] = &[
 /// Whether `look` is a vehicle that rolls: its body rides `WheelBob::lift()` over wheels of their own that stay
 /// on the ground (`EventLook::current_bob()`), and those of one rendered from a model turn (`RollingWheels`).
 pub fn rolls_on_its_wheels(look: event_def::Look) -> bool {
-    todo!()
+    VehicleKit::driving_as(look).is_some() || WHEELS_BY_LOOK.iter().any(|(rolls, _)| *rolls == look)
 }
 
 /// **The pictures of `look`'s silhouette, back to front, as the badge lays them**: `icon_for()`'s body, then
@@ -650,7 +702,10 @@ pub fn rolls_on_its_wheels(look: event_def::Look) -> bool {
 ///
 /// Where a caller has none of its own: `force` is `barrier_kit::Force::Police`.
 pub fn silhouette_of(look: event_def::Look, force: barrier_kit::Force) -> Vec<String> {
-    todo!()
+    [icon_for(look, force), icon_wheels_for(look)]
+        .into_iter()
+        .filter(|name| !name.is_empty())
+        .collect()
 }
 
 /// Which texture the one "whole scene" seal picture (`FALLEN_TREE`) draws, given whether the street it stands
@@ -664,26 +719,43 @@ pub fn silhouette_of(look: event_def::Look, force: barrier_kit::Force) -> Vec<St
 ///
 /// Nothing in the scene moves.
 pub fn wide_scene_texture(look: event_def::Look, vertical: bool) -> String {
-    todo!()
+    if look != Look::FallenTree {
+        ""
+    } else if vertical {
+        FALLEN_TREE_VERTICAL
+    } else {
+        FALLEN_TREE
+    }
+    .to_owned()
 }
 
 /// The largest rectangle `EventLook::mark_rect()` can ever be, in a row's own space: the doubled caret at full
 /// swell, outline included — what `footprint_of()` keeps off screen for a row that can be marked.
 pub fn largest_mark_rect() -> Rect {
-    todo!()
+    let top = -(MARK_HEIGHT + 10.0) - MARK_WIDTH * 0.8 - MARK_WIDTH * 0.85 - 1.0;
+    let bottom = -(MARK_HEIGHT + 10.0) + MARK_WIDTH * 0.5 + 1.0;
+    Rect::new(
+        -MARK_WIDTH - 1.0,
+        top,
+        (MARK_WIDTH + 1.0) * 2.0,
+        bottom - top,
+    )
 }
 
 /// A picture's own size, answered from the region table with nothing acquired and no texture loaded — what the
 /// layout arithmetic around a spread, a café rank, a protest rank or a badge needs, as a `Vec2` like a
 /// texture's `get_size()`.
 pub fn native_size(sizes: &PictureSizes, picture: &str) -> Vec2 {
-    todo!()
+    sizes
+        .picture(picture)
+        .map_or(Vec2::ZERO, |size| size.native.to_vec2())
 }
 
 /// Where the held passer-by's feet stand from the man's when the view `view` is drawn `mirrored` (a west sector
 /// mirrors its east-authored partner about the man's feet, so the x of the offset turns).
 pub fn held_feet(view: &str, mirrored: bool) -> Vec2 {
-    todo!()
+    let at = held_at(view);
+    Vec2::new(if mirrored { -at.x() } else { at.x() }, at.y())
 }
 
 /// Every picture drawn by hand that a row with this look can draw, as repository paths. A figure in it that is
@@ -696,20 +768,53 @@ pub fn held_feet(view: &str, mirrored: bool) -> Vec2 {
 /// is enumerable, which is what a completeness check against `assets/atlases/membership.json` wants
 /// (`tests/test_atlas_events.gd`).
 pub fn family_sources(look: event_def::Look) -> Vec<String> {
-    todo!()
+    let mut found = Vec::new();
+    if let Some(vehicle) = VehicleKit::driving_as(look) {
+        found.extend(driving_pictures(&vehicle));
+    }
+    for standing in VehicleKit::standing_as(look) {
+        found.extend(standing.standing_pictures());
+    }
+    if let Some(filling) = SidewalkFilling::drawn_as(look) {
+        found.extend(filling.pictures());
+        for one in filling.people() {
+            found.extend(one.pictures());
+        }
+    }
+    for picture in barrier_kit::drawn_as(look) {
+        found.push(picture.picture());
+    }
+    if look == Look::CarAccident {
+        for runs_up in [false, true] {
+            found.extend(car_crash::on(runs_up).pictures());
+        }
+    }
+    if let Some(street_loop) = StreetLoop::drawn_as(look) {
+        found.extend(street_loop.pictures());
+    }
+    found.extend(own_pictures(look).into_iter().map(str::to_owned));
+    found.sort();
+    found.dedup();
+    found
 }
 
 /// How many empty rows each view of the car family `look` belongs to leaves below what it draws, by view: a
 /// vehicle's rendered from a model (`ModelledVehicle::canvas_margins()`), or the unmarked van's. None for any
 /// other look, whose pictures stand on their canvas's bottom row.
 pub fn canvas_margins(look: event_def::Look) -> OrderedMap<&'static str, f64> {
-    todo!()
+    if let Some(vehicle) = VehicleKit::driving_as(look) {
+        return vehicle.canvas_margins().clone();
+    }
+    if look == Look::UnmarkedVan {
+        return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN.iter().copied().collect();
+    }
+    OrderedMap::new()
 }
 
 /// Whether `look` is a body whose picture is anchored over it by `EventLook::body_anchor()`: the patrol car's,
 /// the fire engine's and the unmarked van's, the looks of a car that drives (`EventDef::drives()`).
 pub fn is_anchored_over_its_body(look: event_def::Look) -> bool {
-    todo!()
+    matches!(look, Look::PoliceCar | Look::FireEngine | Look::UnmarkedVan)
 }
 
 /// **Whether what a look trails (`LookSpec::trailing()`) is strung out behind it along whichever way it
@@ -721,13 +826,13 @@ pub fn is_anchored_over_its_body(look: event_def::Look) -> bool {
 /// (`drawn_round_its_feet()`). The picture table's own fact, as the two above are, since the look the picture
 /// picks is what draws it.
 pub fn trails_along_its_heading(look: event_def::Look) -> bool {
-    todo!()
+    matches!(look, Look::Schoolchildren | Look::StreetChase)
 }
 
 /// Whether `look` draws something along the ground its event covered, and so keeps that ground (`EventTrail`):
 /// those who are strung out along it, and the loose dog's leash.
 pub fn lies_where_it_ran(look: event_def::Look) -> bool {
-    todo!()
+    trails_along_its_heading(look) || look == Look::LooseDog
 }
 
 /// The plain rank, or whichever of the eight `protester_point_*` poses points closest to `objective` from
@@ -738,12 +843,397 @@ pub fn lies_where_it_ran(look: event_def::Look) -> bool {
 /// The bearing is `run_trace::compass()`'s own arithmetic — clockwise from north (`-y`), through east (`+x`) at
 /// 90° — rounded to the nearest of the eight 45° sectors the poses were drawn for.
 pub fn protester_texture(from: Vec2, objective: Vec2) -> String {
-    todo!()
+    if objective == Vec2::INF {
+        return PROTESTER.to_owned();
+    }
+    let toward = objective - from;
+    if toward.length_squared() < 0.0001 {
+        return PROTESTER.to_owned();
+    }
+    let bearing = rad_to_deg(angles::atan2(toward.x(), -toward.y()));
+    let sector = roundi(bearing / 45.0).rem_euclid(8);
+    POINTING_POSES[sector as usize].to_owned()
 }
 
 /// Whether a gate sited with `along_axis` bars a road running north-south, and so draws the boom whose arm
 /// spans east-west. `along_axis` is the street's own along-axis, which `RegionPlanner::_along_axis` sets to
 /// `DOWN` for a north-south street and `RIGHT` for an east-west one.
 pub fn gate_runs_north_south(along_axis: Vec2) -> bool {
-    todo!()
+    along_axis.y().abs() > along_axis.x().abs()
+}
+
+/// The size a warning robber's picture is taken to be: his arms up, on the canvas he stands on.
+pub(crate) const ROBBER_WARNS_AS: Vec2 = Vec2::new(26.0, 44.0);
+
+/// The size a guard's is, his hand up.
+pub(crate) const GUARD_WARNS_AS: Vec2 = Vec2::new(26.0, 44.0);
+
+/// The size a guard's at his post is.
+pub(crate) const GUARD_STANDS_POSTED_AS: Vec2 = Vec2::new(22.0, 44.0);
+
+/// The size the charging dog's is as it warns.
+pub(crate) const CHARGING_DOG_WARNS_AS: Vec2 = Vec2::new(40.0, 28.0);
+
+/// The size the charging dog's is as it comes at her from out of her sight.
+const CHARGING_DOG_ARRIVES_AS: Vec2 = Vec2::new(40.0, 28.0);
+
+/// The size what is drawn as a look is taken to be where it stands, which is not its badge's: a figure rendered from a
+/// model, a barrier's guard, a booth, a boom, a blow of steam and a rat. A look that is not here is as big as its
+/// badge ([`stands_as`]).
+const STANDS_AS: &[(&[Look], Vec2)] = &[
+    (
+        &[
+            Look::PolicemanGivingChase,
+            Look::Robber,
+            Look::RobberGivingChase,
+            Look::StreetChase,
+        ],
+        Vec2::new(34.0, 44.0),
+    ),
+    (
+        &[
+            Look::MaskedPursuer,
+            Look::DoorGuard,
+            Look::VanGuardGivingChase,
+            Look::GuardsmanGivingChase,
+        ],
+        Vec2::new(36.0, 44.0),
+    ),
+    (&[Look::Yeller], Vec2::new(26.0, 44.0)),
+    (&[Look::LeafBlower], Vec2::new(34.0, 42.0)),
+    (
+        &[Look::Roadblock, Look::ClosingRoadblock],
+        Vec2::new(22.0, 30.0),
+    ),
+    (&[Look::CheckpointHut], Vec2::new(56.0, 56.0)),
+    (&[Look::CheckpointGate], Vec2::new(92.0, 62.0)),
+    (&[Look::DogWalker], Vec2::new(18.0, 42.0)),
+    (&[Look::LooseDog], Vec2::new(26.0, 20.0)),
+    (&[Look::ChargingDog], Vec2::new(40.0, 22.0)),
+    (&[Look::Steam], Vec2::new(32.0, 48.0)),
+    (&[Look::Rat], Vec2::new(24.0, 14.0)),
+];
+
+/// Where the feet of a passer-by held by a man stand from the man's own, by the view the man is drawn in.
+const HELD_AT_BY_VIEW: &[(&str, Vec2)] = &[
+    ("front", Vec2::new(-10.0, -6.6)),
+    ("back", Vec2::new(0.0, 12.0)),
+    ("side", Vec2::new(-12.0, 0.0)),
+    ("front_diagonal", Vec2::new(-8.5, -8.5)),
+    ("back_diagonal", Vec2::new(-8.5, 8.5)),
+];
+
+/// How many rows of the unmarked van's canvas stay empty below its wheels, by view.
+const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN: &[(&str, f64)] = &[
+    ("front", 5.0),
+    ("back", 5.0),
+    ("side", 0.0),
+    ("front_diagonal", 4.0),
+    ("back_diagonal", 4.0),
+];
+
+/// The picture a table has for `view`; every table has the five views.
+fn seen(table: &[(&'static str, &'static str)], view: &str) -> &'static str {
+    table
+        .iter()
+        .find(|(named, _)| *named == view)
+        .expect("a table has every view")
+        .1
+}
+
+/// Where a held passer-by stands from the man who holds them, for `view`.
+fn held_at(view: &str) -> Vec2 {
+    HELD_AT_BY_VIEW
+        .iter()
+        .find(|(named, _)| *named == view)
+        .expect("a man is drawn in one of the five views")
+        .1
+}
+
+/// The one picture `look` is known by, drawn small in a badge; empty for a look with none.
+pub(crate) fn icon_for(look: Look, force: barrier_kit::Force) -> String {
+    if let Some(vehicle) = VehicleKit::driving_as(look) {
+        return vehicle.body(EIGHT_WAYS[0]);
+    }
+    if let Some(standing) = VehicleKit::standing_as(look).first() {
+        return standing.icon();
+    }
+    if let Some(filling) = SidewalkFilling::drawn_as(look) {
+        return filling.icon();
+    }
+    let kit = barrier_kit::icon(look, force);
+    if !kit.is_empty() {
+        return kit;
+    }
+    if let Some(street_loop) = StreetLoop::drawn_as(look) {
+        return street_loop.icon().to_owned();
+    }
+    match look {
+        Look::CarAccident => return car_crash::on(true).picture(),
+        Look::Cat => CAT_RUNNING,
+        Look::Mouse => MOUSE,
+        Look::Yeller => YELLER,
+        Look::DogWalker => DOG_WALKER,
+        Look::Busker => BUSKER,
+        Look::BurningBuilding => FLAME,
+        Look::BurntShell => RUBBLE,
+        Look::LooseDog => LOOSE_DOG,
+        Look::LeafBlower => LEAF_BLOWER,
+        Look::Birds => PIGEON,
+        Look::Cyclist => CYCLIST,
+        Look::ChargingDog => CHARGING_DOG,
+        Look::ChattingMother => CHATTING_MOTHER_WALKING,
+        Look::PosterCrew => POSTER_CREW,
+        Look::PosterCrewSquare => POSTER_CREW_SQUARE,
+        Look::UnmarkedVan => UNMARKED_VAN,
+        Look::Robber => ROBBER_AT_HER,
+        Look::ArmyTruck => ARMY_TRUCK,
+        Look::Barricade => BARRICADE_PILE,
+        Look::Protest => PROTESTER,
+        Look::Firefight => GUNMAN,
+        Look::FallenTree => FALLEN_TREE,
+        Look::CollapsedFrontage => COLLAPSED_FRONTAGE,
+        Look::ImpactCrater => IMPACT_CRATER,
+        Look::MaskedPursuer => MASKED_MAN_AT_HER,
+        Look::Steam => STEAM,
+        Look::LoudspeakerMast => MAST,
+        Look::Neighbor => NEIGHBOR,
+        Look::DoorGuard => DOOR_GUARD_AT_HER,
+        Look::RobberGivingChase => SENT_ROBBER_AT_HER,
+        Look::VanGuardGivingChase => SENT_GUARD_AT_HER,
+        Look::PolicemanGivingChase => POLICEMAN_AT_HER,
+        Look::GuardsmanGivingChase => GUARDSMAN_AT_HER,
+        Look::Explosion => EXPLOSION,
+        Look::LaneCrater => LANE_CRATER,
+        Look::Squirrels => SQUIRREL_SITTING,
+        Look::Schoolchildren => SCHOOLCHILD_A,
+        Look::StreetChase => ROBBER_RUNNING_AWAY,
+        Look::FoodCart => FOOD_CART,
+        Look::Rat => RAT,
+        Look::None
+        | Look::Cafe
+        | Look::DeliveryVan
+        | Look::Roadworks
+        | Look::FireEngine
+        | Look::Stall
+        | Look::IceCreamVan
+        | Look::Lorry
+        | Look::PoliceCar
+        | Look::Roadblock
+        | Look::RiotVan
+        | Look::Skip
+        | Look::Scaffolding
+        | Look::BurstMain
+        | Look::MovingVan
+        | Look::BurntOutCar
+        | Look::WorksFence
+        | Look::CheckpointHut
+        | Look::CheckpointGate
+        | Look::ClosingRoadblock
+        | Look::RepairVan => "",
+    }
+    .to_owned()
+}
+
+/// The wheels laid over the badge's picture of a vehicle that rolls; empty for any other look.
+fn icon_wheels_for(look: Look) -> String {
+    if let Some(vehicle) = VehicleKit::driving_as(look) {
+        return vehicle.wheels(EIGHT_WAYS[0], 0.0);
+    }
+    WHEELS_BY_LOOK
+        .iter()
+        .find(|(rolls, _)| *rolls == look)
+        .map_or("", |(_, by_view)| seen(by_view, "side"))
+        .to_owned()
+}
+
+/// Whether `look`'s picture is a hole in the road, laid on its middle, and does not stand on its base.
+pub(crate) fn is_registered_on_its_middle(look: Look) -> bool {
+    matches!(look, Look::ImpactCrater | Look::LaneCrater)
+}
+
+/// The size a figure of `look` is taken to be as it comes at her from out of her sight, for the one whose coming has
+/// a size of its own.
+pub(crate) fn arrives_as(look: Look) -> Option<Vec2> {
+    (look == Look::ChargingDog).then_some(CHARGING_DOG_ARRIVES_AS)
+}
+
+/// The box about its feet of a look that is laid there in parts and not on one canvas; empty for any other. `trails`
+/// is how far behind it what it trails reaches.
+pub(crate) fn drawn_round_its_feet(sizes: &PictureSizes, look: Look, trails: f64) -> Rect {
+    if look == Look::LeafBlower {
+        look_boxes::leaf_blower_look_box(sizes)
+    } else if look == Look::DogWalker {
+        look_boxes::dog_walker_look_box(sizes)
+    } else if look == Look::LooseDog {
+        look_boxes::loose_dog_look_box(trails)
+    } else if look == Look::Steam {
+        look_boxes::STEAM_LOOK_BOX
+    } else if look == Look::Rat {
+        look_boxes::BOX
+    } else {
+        Rect::default()
+    }
+}
+
+/// How big what is drawn as `look` is taken to be where it stands: its size in [`STANDS_AS`], or its badge's.
+pub(crate) fn stands_as(sizes: &PictureSizes, look: Look) -> Vec2 {
+    if let Some((_, size)) = STANDS_AS.iter().find(|(looks, _)| looks.contains(&look)) {
+        return *size;
+    }
+    native_size(sizes, &icon_for(look, barrier_kit::Force::Police))
+}
+
+/// The box about a man's feet that a passer-by he holds is drawn in, whichever way he goes, held no nearer than
+/// `reach`.
+pub(crate) fn held_passer_by_box(sizes: &PictureSizes, reach: f64) -> Rect {
+    let mut covers = Rect::default();
+    for &(view, at) in HELD_AT_BY_VIEW {
+        let size = native_size(sizes, seen(HELD_PASSER_BY_BODY_BY_VIEW, view));
+        let canvas = Rect::new(-size.x() * 0.5, -size.y(), size.x(), size.y());
+        let most = maxf(reach, maxf(at.x().abs(), at.y().abs()));
+        covers = if covers.has_area() {
+            covers.merge(canvas.grow(most))
+        } else {
+            canvas.grow(most)
+        };
+    }
+    covers
+}
+
+/// Every picture a driving vehicle is drawn with: for each way its body, its wheels at each step they turn, the people
+/// seen in it and the lamps it shows.
+fn driving_pictures(vehicle: &VehicleKit) -> Vec<String> {
+    let mut all = Vec::new();
+    for way in EIGHT_WAYS {
+        all.push(vehicle.body(way));
+        for step in 0..rolling_wheels::PICTURES {
+            all.push(vehicle.wheels(way, step as f64 * rolling_wheels::STEP));
+        }
+        for person in vehicle.people(way) {
+            all.push(person.picture().to_owned());
+        }
+        for named in vehicle.lamps() {
+            if vehicle.shows_lamp(way, named) {
+                all.push(vehicle.lamp(way, named));
+            }
+        }
+    }
+    all
+}
+
+/// The pictures `look` is drawn with that no kit holds; none for one rendered from a model or drawn by a kit alone.
+fn own_pictures(look: Look) -> Vec<&'static str> {
+    let mut views: &[&[(&str, &'static str)]] = &[];
+    let mut pictures: Vec<&'static str> = Vec::new();
+    match look {
+        Look::Cat => {
+            views = &[
+                CAT_CROUCHED_BY_VIEW,
+                CAT_RUNNING_BY_VIEW,
+                CAT_RUNNING_BY_VIEW_B,
+            ]
+        }
+        Look::Mouse => views = &[MOUSE_BY_VIEW, MOUSE_BY_VIEW_B],
+        Look::Neighbor => views = &[NEIGHBOR_BY_VIEW, NEIGHBOR_BY_VIEW_B],
+        Look::Busker => views = &[BUSKER_BY_VIEW, BUSKER_BY_VIEW_B],
+        Look::BurningBuilding => pictures.extend([FLAME]),
+        Look::BurntShell => pictures.extend([RUBBLE]),
+        Look::Birds => views = &[PIGEON_BY_VIEW, PIGEON_DOWN_BY_VIEW],
+        Look::Squirrels => {
+            views = &[
+                SQUIRREL_SITTING_BY_VIEW,
+                SQUIRREL_RUNNING_BY_VIEW,
+                SQUIRREL_RUNNING_BY_VIEW_B,
+            ]
+        }
+        Look::Schoolchildren => {
+            views = &[
+                SCHOOLCHILD_A_BY_VIEW,
+                SCHOOLCHILD_A_BY_VIEW_B,
+                SCHOOLCHILD_B_BY_VIEW,
+                SCHOOLCHILD_B_BY_VIEW_B,
+            ]
+        }
+        Look::Cyclist => {
+            views = &[
+                CYCLIST_BY_VIEW,
+                CYCLIST_BY_VIEW_B,
+                PELICAN_BY_VIEW,
+                PELICAN_BY_VIEW_B,
+            ]
+        }
+        Look::ChattingMother => {
+            views = &[
+                CHATTING_MOTHER_WALKING_BY_VIEW,
+                CHATTING_MOTHER_WALKING_BY_VIEW_B,
+                CHATTING_MOTHER_TALKING_BY_VIEW,
+            ]
+        }
+        Look::PosterCrew => views = &[POSTER_CREW_BY_VIEW, POSTER_CREW_BY_VIEW_B],
+        Look::PosterCrewSquare => views = &[POSTER_CREW_SQUARE_BY_VIEW],
+        Look::UnmarkedVan => views = &[UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW],
+        Look::ArmyTruck => views = &[ARMY_TRUCK_BY_VIEW, ARMY_TRUCK_WHEELS_BY_VIEW],
+        Look::Barricade => pictures.extend([BARRICADE_PILE]),
+        Look::Protest => {
+            views = &[PROTESTER_BY_VIEW, PROTESTER_BY_VIEW_B];
+            pictures.push(PROTESTER);
+            pictures.extend(POINTING_POSES);
+        }
+        Look::Firefight => pictures.extend([GUNMAN]),
+        Look::FallenTree => pictures.extend([FALLEN_TREE, FALLEN_TREE_VERTICAL]),
+        Look::CollapsedFrontage => pictures.extend([COLLAPSED_FRONTAGE]),
+        Look::FoodCart => pictures.extend([FOOD_CART, FOOD_CART_END]),
+        Look::ImpactCrater => pictures.extend([IMPACT_CRATER]),
+        Look::LaneCrater => pictures.extend([LANE_CRATER]),
+        Look::PolicemanGivingChase | Look::GuardsmanGivingChase => {
+            views = &[
+                HELD_PASSER_BY_BODY_BY_VIEW,
+                HELD_PASSER_BY_BODY_BY_VIEW_B,
+                HELD_PASSER_BY_TRIM_BY_VIEW,
+                HELD_PASSER_BY_TRIM_BY_VIEW_B,
+            ]
+        }
+        Look::LoudspeakerMast => pictures.extend([MAST, MAST_LAMP, SOUND_PULSE]),
+        Look::None
+        | Look::Yeller
+        | Look::DogWalker
+        | Look::Cafe
+        | Look::DeliveryVan
+        | Look::Roadworks
+        | Look::FireEngine
+        | Look::LooseDog
+        | Look::Stall
+        | Look::LeafBlower
+        | Look::IceCreamVan
+        | Look::Lorry
+        | Look::ChargingDog
+        | Look::PoliceCar
+        | Look::Roadblock
+        | Look::Robber
+        | Look::RiotVan
+        | Look::CarAccident
+        | Look::Skip
+        | Look::Scaffolding
+        | Look::BurstMain
+        | Look::MovingVan
+        | Look::BurntOutCar
+        | Look::WorksFence
+        | Look::CheckpointHut
+        | Look::CheckpointGate
+        | Look::MaskedPursuer
+        | Look::Steam
+        | Look::DoorGuard
+        | Look::RobberGivingChase
+        | Look::VanGuardGivingChase
+        | Look::Explosion
+        | Look::ClosingRoadblock
+        | Look::StreetChase
+        | Look::RepairVan
+        | Look::Rat => {}
+    }
+    for table in views {
+        pictures.extend(table.iter().map(|(_, picture)| *picture));
+    }
+    pictures
 }

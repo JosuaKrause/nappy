@@ -1,7 +1,10 @@
 //! Replaces `src/run_config.gd`.
 
-use crate::ChargerTiming;
-use base::{CitySizes, GroundRule, Json, Vec2};
+#[cfg(test)]
+mod tests;
+
+use crate::{ChargerTiming, DevFlags, EventCatalogue};
+use base::{CitySizes, GroundRule, Json, OrderedMap, Vec2, tuning};
 
 /// How long one section of the escape runs, on top of a real `DayController`'s own clock — each section is its
 /// own day with a brief and a restart checkpoint of its own, and the player's answer was *"180s per section"*.
@@ -38,7 +41,7 @@ pub const FINALE_LENGTH_SECONDS: f64 = 180.0;
 pub struct RunConfig {
     /// The words and the query this was parsed from, kept so `with_recipe()` can parse the same run again with
     /// a recipe on top, without asking the process or the page a second time. Starts as `PackedStringArray()`.
-    given: f64,
+    given: Vec<String>,
     /// Starts as `false`.
     movie: bool,
     /// The `None` display server a headless run boots against: no window, so no player, and the run never
@@ -59,7 +62,7 @@ pub struct RunConfig {
     /// The command line on a debug build, or nothing: every dev flag given, as words. Every read is a copy,
     /// since a packed array is shared by reference and a reader's edit would otherwise reach every other
     /// reader. Starts as `PackedStringArray()`.
-    active_args: f64,
+    active_args: Vec<String>,
     /// `--no-telemetry`, the player-facing opt-out, read on every build. Starts as `false`.
     no_telemetry: bool,
     /// Starts as `0`.
@@ -116,8 +119,8 @@ pub struct RunConfig {
     charger_timing_override: Vec2,
     /// The sizes the run's city is laid out by and how a length up the screen counts beside one across it, and
     /// why the ones asked for are not the run's (`""` where they are, or none were).
-    city_sizes: Option<CitySizes>,
-    ground_rule: Option<GroundRule>,
+    city_sizes: CitySizes,
+    ground_rule: GroundRule,
     /// Starts as `""`.
     settings_refusal: String,
     /// Starts as `""`.
@@ -147,7 +150,7 @@ pub struct RunConfig {
     /// Starts as `false`.
     skip_motion: bool,
     /// Starts as `dev_flags::GROUND_MODE_DEFAULT`.
-    ground_mode: f64,
+    ground_mode: i64,
     /// `--step-rate`: how much quicker the parent steps, sideways and up and down the screen. Starts as
     /// `Vec2::ONE`.
     step_rate: Vec2,
@@ -200,6 +203,8 @@ pub struct RunConfig {
     recipe_manifest_path: String,
     /// Starts as `""`.
     recipe_draft_path: String,
+    /// One line for each flag whose value was refused while this was parsed, as the old game warned on the console.
+    refused_flags: Vec<String>,
 }
 
 impl RunConfig {
@@ -218,13 +223,121 @@ impl RunConfig {
         recipe_data: Option<&Json>,
         headless_display: bool,
     ) -> Self {
-        todo!()
+        let flags = DevFlags::new(args, query, debug_build, recording_movie, recipe_data);
+        let mut refused = Vec::new();
+        let skip = flags.skip_words_reporting(&mut refused);
+        let skipped = |word: &str| skip.iter().any(|known| known == word);
+        let seed_override = flags.seed_override_reporting(&mut refused);
+        let day_override = flags.day_override();
+        let day_length_override = flags.day_length_override_reporting(&mut refused);
+        let daylight = flags.daylight_reporting(&mut refused);
+        let parent_override = flags.parent_override_reporting(&mut refused);
+        let nerves_override = flags.nerves_override_reporting(&mut refused);
+        let tasks_override = flags.tasks_override_reporting(&mut refused);
+        let lead_growth = flags.lead_growth_reporting(&mut refused);
+        let meters_override = flags.meters_override_reporting(&mut refused);
+        let charger_timing_override = flags.charger_timing_override_reporting(&mut refused);
+        let step_rate = flags.step_rate_reporting(&mut refused);
+        let escape_bag = flags.escape_bag_reporting(&mut refused);
+        let building_flash_gap = flags.building_flash_gap_reporting(&mut refused);
+        let ground_mode = flags.ground_mode_reporting(&mut refused);
+        let layers_override = flags.layers_override_reporting(&mut refused);
+        let zoom_override = flags.zoom_override_reporting(&mut refused);
+        let zoom_out_seconds = flags.zoom_out_seconds_reporting(&mut refused);
+        let recipe_path = flags.recipe_path();
+        let settings = Settings::take(&flags.settings_asked(), &recipe_path);
+        Self {
+            given: args.to_vec(),
+            movie: recording_movie,
+            headless: headless_display,
+            debug_build,
+            readout_requested: flags.readout_requested(),
+            live_debug: flags.live_debug_requested(),
+            web_debug_flag_used: flags.web_debug_flag_used(),
+            page_query: query.to_string(),
+            active_args: flags.active_args(),
+            no_telemetry: flags.no_telemetry(),
+            seed_override,
+            day_override,
+            day_length_override,
+            daylight,
+            parent_override,
+            hard_mode_requested: flags.hard_mode_requested(),
+            nerves_override,
+            tasks_override,
+            invincible: flags.invincible(),
+            start_escape: flags.start_escape(),
+            start_escape_at: flags.start_escape_at(),
+            ending_override: flags.ending_override(),
+            controls_word: flags.controls_word(),
+            no_save: flags.no_save(),
+            no_focus_pause: flags.no_focus_pause(),
+            title_requested: flags.title_requested(),
+            no_title_requested: flags.no_title_requested(),
+            touch_forced: flags.touch_forced(),
+            steady_camera_forced: flags.steady_camera_forced(),
+            web_preview: flags.web_preview(),
+            lead_growth,
+            spawn_target: flags.spawn_target(),
+            meters_override,
+            charger_timing_override,
+            city_sizes: settings.city_sizes,
+            ground_rule: settings.ground_rule,
+            settings_refusal: settings.refusal,
+            forced_row: flags.forced_row(),
+            forced_interval: flags.forced_interval(),
+            pelican: flags.pelican(),
+            blackout_requested: flags.blackout_requested(),
+            reloaded_requested: flags.reloaded_requested(),
+            escape_bag,
+            building_flash_gap,
+            skip_events: skipped("events"),
+            skip_crowd: skipped("crowd"),
+            skip_shadows: skipped("shadows"),
+            skip_motion: skipped("motion"),
+            skip_words: skip,
+            ground_mode,
+            step_rate,
+            layers_override,
+            player_view_requested: flags.player_view_requested(),
+            overview_requested: flags.overview_requested(),
+            zoom_override,
+            follow_target: flags.follow_target(),
+            spikes_requested: flags.spikes_requested(),
+            frame_trace_requested: flags.frame_trace_requested(),
+            frame_record_requested: flags.frame_record_requested(),
+            polygon_shadows_requested: flags.polygon_shadows_requested(),
+            is_rig: flags.is_rig(),
+            recording: flags.recording(),
+            route_targets: flags.route_targets(),
+            screenshot_path: flags.screenshot_path(),
+            rig_after: flags.rig_after(),
+            quit_when_still_requested: flags.quit_when_still_requested(),
+            quit_when_still_seconds: flags.quit_when_still_seconds(),
+            zoom_out_seconds,
+            zoom_out_delay: flags.zoom_out_delay(),
+            caption_text: flags.caption_text(),
+            title_card_text: flags.title_card_text(),
+            recipe_path,
+            recipe_scripted: flags.recipe_scripted(),
+            recipe_validate: flags.recipe_validate(),
+            recipe_manifest_path: flags.recipe_manifest_path(),
+            recipe_draft_path: flags.recipe_draft_path(),
+            refused_flags: refused,
+        }
     }
 
     /// This run with a loaded recipe's data on top: the recipe's seed, day, escape part and parent in place of
     /// the flags' own. Parsed again from the same words and query, never from the process.
     pub fn with_recipe(&self, recipe_data: Option<&Json>) -> Self {
-        todo!()
+        Self::parse(
+            &self.given,
+            &self.page_query,
+            self.debug_build,
+            self.movie,
+            recipe_data,
+            self.headless,
+        )
     }
 
     /// Whether this is a headless run: the `None` display server, so no player and no save.
@@ -260,7 +373,7 @@ impl RunConfig {
     /// Every dev flag given on a debug build, as words (a copy, so a reader's edit reaches no other reader), or
     /// nothing.
     pub fn dev_flag_words(&self) -> Vec<String> {
-        todo!()
+        self.active_args.clone()
     }
 
     /// Whether `--no-telemetry` was given: the player's own opt-out of the run log, on every build.
@@ -375,21 +488,33 @@ impl RunConfig {
     /// shipped timing (`EventCatalogue::shipped_charger_timing()`). `main` builds the run's catalogue from it
     /// at boot (`EventCatalogue::of_run()`) and hands that down.
     pub fn charger_timing(&self) -> ChargerTiming {
-        todo!()
+        if self.charger_timing_override.x < 0.0 {
+            return EventCatalogue::shipped_charger_timing();
+        }
+        ChargerTiming::of(
+            f64::from(self.charger_timing_override.x),
+            f64::from(self.charger_timing_override.y),
+        )
     }
 
     /// **The sizes this run's city is laid out by** (`--block`, `--tile`, `--streets-up`, `--streets-across`,
     /// `--house-rows`, `--archways`, `--roof-reach`), each one not given the game's own. `main` builds the
     /// run's lattice of them, which everything else is handed.
     pub fn city_sizes(&self) -> &CitySizes {
-        todo!()
+        &self.city_sizes
     }
 
     /// **How a length up the screen counts beside one across it in this run** (`--up-the-screen`), or the
     /// shipped rule. `main` builds the run's lattice with it and hands it to the building's map, and whoever
     /// moves asks the map it is on.
     pub fn ground_rule(&self) -> &GroundRule {
-        todo!()
+        &self.ground_rule
+    }
+
+    /// One line for each flag whose value was refused, for the shell to print: a run that says nothing about a typo
+    /// would be judged as the one asked for.
+    pub fn refused_flags(&self) -> &[String] {
+        &self.refused_flags
     }
 
     /// Why the settings asked for are not the run's, in one line, or `""` where they are.
@@ -400,7 +525,7 @@ impl RunConfig {
     /// Each setting the run is not on the game's own of, in the words its flag takes, for the readout and the
     /// run log: none where it is on the game's own altogether.
     pub fn settings_in_words(&self) -> Vec<String> {
-        todo!()
+        settings_in_words(&self.city_sizes, &self.ground_rule)
     }
 
     /// The row `--force` sends, or `""`.
@@ -468,7 +593,7 @@ impl RunConfig {
     /// The city's ground mode `--ground-mode` names (`DevFlags::GROUND_MODE_DEFAULT` when none is given), as
     /// the number `SceneryGround::Mode` takes.
     pub fn ground_mode(&self) -> i64 {
-        todo!()
+        self.ground_mode
     }
 
     /// How many times as quickly the parent steps as their own legs ask, walking with the stroller: sideways
@@ -607,24 +732,34 @@ impl RunConfig {
     /// How long day `day` runs: `--day-length` when given, else the day's own (`tuning::day_length()`). The one
     /// place a day's length is decided, handed to the day as a plain number.
     pub fn day_length_for(&self, day: i64) -> f64 {
-        todo!()
+        if self.day_length_override > 0.0 {
+            self.day_length_override
+        } else {
+            tuning::day_length(day)
+        }
     }
 
     /// How long one escape section runs: a day's own clock, compressed by `--day-length` exactly as a day is,
     /// since each section is a day.
     pub fn escape_section_length(&self) -> f64 {
-        todo!()
+        if self.day_length_override > 0.0 {
+            self.day_length_override
+        } else {
+            FINALE_LENGTH_SECONDS
+        }
     }
 
     /// Seconds until a rig quits itself: `--after` when given, else the length of the day it plays.
     pub fn rig_quit_seconds(&self) -> f64 {
-        todo!()
+        DevFlags::rig_quit_seconds_from(self.rig_after, self.day_length_for(self.day_override))
     }
 
     /// Whether `AutoScreenshot` has a capture or a timed run to drive: a `--screenshot` path, or a frame trace,
     /// a frame record or a movie recording bounded by `--after`.
     pub fn screenshot_rig(&self) -> bool {
-        todo!()
+        !self.screenshot_path.is_empty()
+            || ((self.frame_trace_requested || self.frame_record_requested || self.recording)
+                && self.active_args.iter().any(|word| word == "--after"))
     }
 
     /// Whether the boot goes straight into the day rather than opening the title: a recipe, which is one
@@ -632,12 +767,75 @@ impl RunConfig {
     /// `--route` walk is one: the rig steers only while the day is running, and a title in front of it would
     /// leave the run standing there until its wall-clock limit.
     pub fn skips_the_title(&self) -> bool {
-        todo!()
+        if !self.recipe_path.is_empty() {
+            return true;
+        }
+        (self.screenshot_rig() || self.no_title_requested || !self.route_targets.is_empty())
+            && !self.title_requested
     }
 
     /// Whether the boot warms the canvas shaders before the first frame. A recipe does not: its scene is
     /// installed and begun in the boot's own frame, with no awaited frame before it.
     pub fn warms_the_canvas_shaders(&self) -> bool {
-        todo!()
+        self.recipe_path.is_empty()
     }
+}
+
+/// **The settings a run is started on in place of the game's own**, refused in one place: where any of them is, all
+/// of them are the game's.
+struct Settings {
+    city_sizes: CitySizes,
+    ground_rule: GroundRule,
+    refusal: String,
+}
+
+impl Settings {
+    /// A scene recipe is played on the game's own settings alone: its places are written for the game's sizes and its
+    /// walk in seconds and headings (`WalkPlan`), which end elsewhere where she goes up the screen at another speed.
+    fn take(asked: &OrderedMap<String, String>, recipe: &str) -> Self {
+        let city_sizes = CitySizes::read(asked);
+        let ground_rule = GroundRule::read(asked);
+        let mut refusal = city_sizes.refusal();
+        if refusal.is_empty() {
+            refusal = ground_rule.refusal().to_string();
+        }
+        if refusal.is_empty() && !recipe.is_empty() {
+            let words = settings_in_words(&city_sizes, &ground_rule);
+            if !words.is_empty() {
+                refusal = format!(
+                    "a scene recipe is written for the game's own settings, not for {}",
+                    words.join("  ")
+                );
+            }
+        }
+        if refusal.is_empty() {
+            return Self {
+                city_sizes,
+                ground_rule,
+                refusal,
+            };
+        }
+        Self {
+            city_sizes: CitySizes::of_the_game(),
+            ground_rule: GroundRule::shipped(),
+            refusal,
+        }
+    }
+}
+
+/// Each setting that is not on the game's own, in the words its flag takes: none where the run is on the game's own
+/// altogether.
+fn settings_in_words(city_sizes: &CitySizes, ground_rule: &GroundRule) -> Vec<String> {
+    let games = CitySizes::of_the_game().words();
+    let games: Vec<&str> = games.split("  ").collect();
+    let asked = city_sizes.words();
+    let mut words: Vec<String> = asked
+        .split("  ")
+        .filter(|size| !games.contains(size))
+        .map(str::to_string)
+        .collect();
+    if !ground_rule.same_as(&GroundRule::shipped()) {
+        words.push(format!("up-the-screen {}", ground_rule.words()));
+    }
+    words
 }

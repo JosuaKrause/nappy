@@ -3,7 +3,10 @@
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/player/hints/thought_bubble.gd`, `src/ui/help_text.gd`, `src/interior/building_rooms.gd`, `src/city/fixture_sprite.gd`, `src/city/park_figure.gd`, `src/resistance/carried_poles.gd`, `src/routes/closure_marker.gd`, `src/routes/park_fence_marker.gd`, `src/city/prop.gd`, `src/city/city.gd`, `src/city/poster_walls.gd`, `src/resistance/contact_point.gd`, `src/telemetry/telemetry_map.gd`, `src/player/hints/back_to_route_watcher.gd`, `src/player/hints/walk_through_hut_watcher.gd`, `src/events/model/way_confirmation.gd`,
 //! `src/city/graffiti_places.gd`, `src/events/simulation/event_instance.gd`, `src/player/pushing_figure.gd`.
 
-use base::{Color, Rect, her_numbers, tuning};
+use base::{Color, Rect, her_numbers, sixteen_direction, tuning};
+
+/// What the cyclist is called in the log on the days the pelican rides in his place.
+pub const PELICAN_NAME: &str = "pelican";
 
 /// From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 pub const FOOT_HEIGHT: f64 = 50.0;
@@ -21,7 +24,11 @@ pub const GROUP: &str = "escape_rooms";
 
 /// The color something wears to show its own under `light`, the color the building lays over everything.
 pub fn own_light(light: Color) -> Color {
-    todo!()
+    Color::new(
+        1.0 / f64::from(light.r),
+        1.0 / f64::from(light.g),
+        1.0 / f64::from(light.b),
+    )
 }
 
 /// The atlas group its pictures are baked in.
@@ -100,10 +107,11 @@ pub const MOST_SHIFT: i64 = 2;
 /// `logged_name()` for a row id and a pelican choice that may not have an instance yet — a warning still up
 /// (`PendingWarning::logged_name()`).
 pub fn named_for_the_log(id: &str, pelican: bool) -> String {
-    todo!()
+    if pelican { PELICAN_NAME } else { id }.to_owned()
 }
 
 /// The region of the stroller facing `sector` with its wheels as they start.
 pub fn stroller_region(sector: i64) -> String {
-    todo!()
+    let way = usize::try_from(sector).expect("a sector is counted from 0");
+    format!("illustrated/stroller/{}", sixteen_direction::WAYS[way])
 }

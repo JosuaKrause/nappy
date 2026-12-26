@@ -38,7 +38,7 @@ impl DaySwitch {
 
     /// How the row is sited past `after_day()`.
     pub fn spawn_mode(&self) -> event_def::SpawnMode {
-        self.spawn_mode.clone()
+        self.spawn_mode
     }
 
     /// How the row notices her past `after_day()`, or `None` for no wait.
