@@ -132,7 +132,7 @@ pub struct RunConfig {
     reloaded_requested: bool,
     /// `--escape-bag`: the bag the escape's city is drawn from (`DaySpec::ESCAPE_BAGS`). Starts as
     /// `day_spec::DEFAULT_ESCAPE_BAG`.
-    escape_bag: f64,
+    escape_bag: String,
     /// `--building-flash-gap`: the least seconds between two flashes of the escape building's windows. Starts
     /// as `0.0`.
     building_flash_gap: f64,
@@ -229,32 +229,32 @@ impl RunConfig {
 
     /// Whether this is a headless run: the `None` display server, so no player and no save.
     pub fn is_headless(&self) -> bool {
-        todo!()
+        self.headless
     }
 
     /// Whether this is a debug build, the gate on every command-line flag.
     pub fn is_debug_build(&self) -> bool {
-        todo!()
+        self.debug_build
     }
 
     /// Whether `?debug=1` or `--debug` asked for the readout.
     pub fn asks_for_the_readout(&self) -> bool {
-        todo!()
+        self.readout_requested
     }
 
     /// Whether the release-safe bundle of query flags is open.
     pub fn is_live_debug(&self) -> bool {
-        todo!()
+        self.live_debug
     }
 
     /// Whether the page's query named one of the open bundle's parameters.
     pub fn used_a_web_debug_flag(&self) -> bool {
-        todo!()
+        self.web_debug_flag_used
     }
 
     /// The page's query string as the browser gave it at boot, `""` off the web.
     pub fn page_query_string(&self) -> String {
-        todo!()
+        self.page_query.clone()
     }
 
     /// Every dev flag given on a debug build, as words (a copy, so a reader's edit reaches no other reader), or
@@ -265,110 +265,110 @@ impl RunConfig {
 
     /// Whether `--no-telemetry` was given: the player's own opt-out of the run log, on every build.
     pub fn refuses_telemetry(&self) -> bool {
-        todo!()
+        self.no_telemetry
     }
 
     /// `--seed`'s value, or `0` for the run's own seed.
     pub fn seed_override(&self) -> i64 {
-        todo!()
+        self.seed_override
     }
 
     /// The day `--day` starts on, clamped into the run, or `1`.
     pub fn day_override(&self) -> i64 {
-        todo!()
+        self.day_override
     }
 
     /// `--parent`'s word, or `""`.
     pub fn parent_override(&self) -> &str {
-        todo!()
+        &self.parent_override
     }
 
     /// Whether `--hard` begins the fresh run in hard mode.
     pub fn asks_for_hard_mode(&self) -> bool {
-        todo!()
+        self.hard_mode_requested
     }
 
     /// The nerves `--nerves` starts the run with, or `0` for the run's own.
     pub fn nerves_override(&self) -> i64 {
-        todo!()
+        self.nerves_override
     }
 
     /// The tasks of the resistance `--tasks` starts the run with (0 to 8), or `-1` for the run's own.
     pub fn tasks_override(&self) -> i64 {
-        todo!()
+        self.tasks_override
     }
 
     /// The share of its light a day starts with, `1.0` but for `--daylight`.
     pub fn daylight(&self) -> f64 {
-        todo!()
+        self.daylight
     }
 
     /// Whether `--invincible` was given.
     pub fn is_invincible(&self) -> bool {
-        todo!()
+        self.invincible
     }
 
     /// Whether `--start-escape` (or a recipe of kind `escape`) starts the boot in the escape.
     pub fn starts_in_the_escape(&self) -> bool {
-        todo!()
+        self.start_escape
     }
 
     /// `--start-escape`'s raw word, the building part it starts at, or `""`.
     pub fn start_escape_at(&self) -> &str {
-        todo!()
+        &self.start_escape_at
     }
 
     /// `--ending`'s raw word, or `""`.
     pub fn ending_override(&self) -> &str {
-        todo!()
+        &self.ending_override
     }
 
     /// `--controls`'s raw word, or `""`.
     pub fn controls_word(&self) -> &str {
-        todo!()
+        &self.controls_word
     }
 
     /// Whether `--no-save` was given.
     pub fn refuses_saving(&self) -> bool {
-        todo!()
+        self.no_save
     }
 
     /// Whether `--no-focus-pause` (or `--screenshot`, which implies it) turns off the pause the window losing
     /// focus opens.
     pub fn skips_the_focus_pause(&self) -> bool {
-        todo!()
+        self.no_focus_pause
     }
 
     /// Whether `--touch` forces the touch controls.
     pub fn forces_touch(&self) -> bool {
-        todo!()
+        self.touch_forced
     }
 
     /// How much further her camera leads the longer she keeps going one way, in px: across the screen, and down
     /// it (`--lead-grows`; none where both are 0).
     pub fn lead_growth(&self) -> Vec2 {
-        todo!()
+        self.lead_growth
     }
 
     /// Whether `--steady-camera` asks for her camera to look from the tick's own place on a screen too; `main`
     /// answers the question with the platform (no screen drawn) and this.
     pub fn forces_steady_camera(&self) -> bool {
-        todo!()
+        self.steady_camera_forced
     }
 
     /// Whether `--web` previews the web shape from a desktop debug build.
     pub fn previews_the_web(&self) -> bool {
-        todo!()
+        self.web_preview
     }
 
     /// `--spawn`'s raw target word, where she starts on the boot's first walk from her doorstep, or `""`.
     pub fn spawn_target(&self) -> &str {
-        todo!()
+        &self.spawn_target
     }
 
     /// The baby's bars `--meters` sets once the day runs (sleepiness, excitement), or `(-1, -1)`.
     pub fn meters_override(&self) -> Vec2 {
-        todo!()
+        self.meters_override
     }
 
     /// **How this run plays every charger's warning and notice**: `--chargers`' (or `?chargers=`'s), or the
@@ -394,7 +394,7 @@ impl RunConfig {
 
     /// Why the settings asked for are not the run's, in one line, or `""` where they are.
     pub fn settings_refusal(&self) -> &str {
-        todo!()
+        &self.settings_refusal
     }
 
     /// Each setting the run is not on the game's own of, in the words its flag takes, for the readout and the
@@ -405,64 +405,64 @@ impl RunConfig {
 
     /// The row `--force` sends, or `""`.
     pub fn forced_row(&self) -> &str {
-        todo!()
+        &self.forced_row
     }
 
     /// The seconds `--force` waits between two forced rows.
     pub fn forced_interval(&self) -> f64 {
-        todo!()
+        self.forced_interval
     }
 
     /// Whether `--pelican` draws every cyclist the day sends as the pelican.
     pub fn draws_cyclists_as_the_pelican(&self) -> bool {
-        todo!()
+        self.pelican
     }
 
     /// Whether `--blackout` stands in for the last night's sabotage, for the blackout alone.
     pub fn asks_for_the_blackout(&self) -> bool {
-        todo!()
+        self.blackout_requested
     }
 
     /// Whether `--reloaded` marks the run as resumed from a save written mid-walk.
     pub fn asks_for_a_reloaded_run(&self) -> bool {
-        todo!()
+        self.reloaded_requested
     }
 
     /// The validated `--skip` words, read-only.
     pub fn skip_words(&self) -> &[String] {
-        todo!()
+        &self.skip_words
     }
 
     /// Whether `--skip events` leaves the events out.
     pub fn leaves_out_the_events(&self) -> bool {
-        todo!()
+        self.skip_events
     }
 
     /// Whether `--skip crowd` leaves the crowd out.
     pub fn leaves_out_the_crowd(&self) -> bool {
-        todo!()
+        self.skip_crowd
     }
 
     /// Whether `--skip shadows` leaves the buildings' shadows out.
     pub fn leaves_out_the_shadows(&self) -> bool {
-        todo!()
+        self.skip_shadows
     }
 
     /// Whether `--skip motion` leaves the crowd standing still.
     pub fn leaves_out_the_motion(&self) -> bool {
-        todo!()
+        self.skip_motion
     }
 
     /// The bag `--escape-bag` names for the escape's city, `DaySpec::DEFAULT_ESCAPE_BAG` when none is given: a
     /// name `DaySpec::for_section()` takes.
     pub fn escape_bag(&self) -> &str {
-        todo!()
+        &self.escape_bag
     }
 
     /// The least gap `--building-flash-gap` asks between two flashes of the escape building's windows, in
     /// seconds, `0` for none when it is not given.
     pub fn building_flash_gap(&self) -> f64 {
-        todo!()
+        self.building_flash_gap
     }
 
     /// The city's ground mode `--ground-mode` names (`DevFlags::GROUND_MODE_DEFAULT` when none is given), as
@@ -474,134 +474,134 @@ impl RunConfig {
     /// How many times as quickly the parent steps as their own legs ask, walking with the stroller: sideways
     /// (x) and up and down the screen (y), as `--step-rate` or `?steprate=` says, or once for both.
     pub fn step_rate(&self) -> Vec2 {
-        todo!()
+        self.step_rate
     }
 
     /// The overlays `--layers` starts on, read-only; empty when none was given.
     pub fn layers_override(&self) -> &[i64] {
-        todo!()
+        &self.layers_override
     }
 
     /// Whether `--player-view` asked for the frame a player sees.
     pub fn asks_for_the_player_view(&self) -> bool {
-        todo!()
+        self.player_view_requested
     }
 
     /// Whether `--overview` frames the whole city at once.
     pub fn asks_for_the_overview(&self) -> bool {
-        todo!()
+        self.overview_requested
     }
 
     /// The camera's zoom `--zoom` asks for, or `1.0`.
     pub fn zoom_override(&self) -> f64 {
-        todo!()
+        self.zoom_override
     }
 
     /// The event id `--follow` has the camera follow, or `""`.
     pub fn follow_target(&self) -> &str {
-        todo!()
+        &self.follow_target
     }
 
     /// Whether `--spikes` asked for the run log's `spike` line and the frame graph.
     pub fn asks_for_spikes(&self) -> bool {
-        todo!()
+        self.spikes_requested
     }
 
     /// Whether `--frame-trace` asked for the frame trace.
     pub fn asks_for_a_frame_trace(&self) -> bool {
-        todo!()
+        self.frame_trace_requested
     }
 
     /// Whether `--frame-record` asked for the per-system frame record.
     pub fn asks_for_a_frame_record(&self) -> bool {
-        todo!()
+        self.frame_record_requested
     }
 
     /// Whether `--polygon-shadows` asked for every shadow the shadow page draws to be drawn as a polygon inside
     /// its object's own drawing.
     pub fn draws_shadows_as_polygons(&self) -> bool {
-        todo!()
+        self.polygon_shadows_requested
     }
 
     /// Whether this run is a rig rather than a person at the keyboard: a rig flag, a movie recording or a
     /// scripted recipe.
     pub fn runs_as_a_rig(&self) -> bool {
-        todo!()
+        self.is_rig
     }
 
     /// Whether Godot's own movie writer is recording this run.
     pub fn records_a_movie(&self) -> bool {
-        todo!()
+        self.recording
     }
 
     /// The `--route` targets the route rig walks, read-only; empty when none was given.
     pub fn route_targets(&self) -> &[String] {
-        todo!()
+        &self.route_targets
     }
 
     /// Where `--screenshot` saves its picture, or `""`.
     pub fn screenshot_path(&self) -> &str {
-        todo!()
+        &self.screenshot_path
     }
 
     /// `--after`'s value in seconds, or `-1.0` when not given.
     pub fn rig_after(&self) -> f64 {
-        todo!()
+        self.rig_after
     }
 
     /// Whether `--quit-when-still` is given at all, which is whether the still watch is built.
     pub fn quits_when_still(&self) -> bool {
-        todo!()
+        self.quit_when_still_requested
     }
 
     /// How long she stands still before `--quit-when-still` quits, in seconds.
     pub fn quit_when_still_seconds(&self) -> f64 {
-        todo!()
+        self.quit_when_still_seconds
     }
 
     /// How long `--zoom-out` takes to pull the camera out, in seconds, or `-1.0` for no zoom-out.
     pub fn zoom_out_seconds(&self) -> f64 {
-        todo!()
+        self.zoom_out_seconds
     }
 
     /// How long the zoom-out waits before it starts, in seconds.
     pub fn zoom_out_delay(&self) -> f64 {
-        todo!()
+        self.zoom_out_delay
     }
 
     /// `--caption`'s text, or `""`.
     pub fn caption_text(&self) -> &str {
-        todo!()
+        &self.caption_text
     }
 
     /// `--title-card`'s text, or `""`.
     pub fn title_card_text(&self) -> &str {
-        todo!()
+        &self.title_card_text
     }
 
     /// `--recipe`'s path, or `""` for none.
     pub fn recipe_path(&self) -> &str {
-        todo!()
+        &self.recipe_path
     }
 
     /// Whether `--recipe-mode scripted` has the recipe play itself, as a rig.
     pub fn plays_the_recipe_scripted(&self) -> bool {
-        todo!()
+        self.recipe_scripted
     }
 
     /// Whether `--recipe-validate` quits once the recipe is installed and its manifest written.
     pub fn validates_the_recipe(&self) -> bool {
-        todo!()
+        self.recipe_validate
     }
 
     /// Where `--recipe-manifest` writes the recipe's manifest, or `""`.
     pub fn recipe_manifest_path(&self) -> &str {
-        todo!()
+        &self.recipe_manifest_path
     }
 
     /// Where `--recipe-draft` writes a drafted recipe, or `""` for none.
     pub fn recipe_draft_path(&self) -> &str {
-        todo!()
+        &self.recipe_draft_path
     }
 
     /// How long day `day` runs: `--day-length` when given, else the day's own (`tuning::day_length()`). The one

@@ -50,12 +50,12 @@ impl PlacePerson {
 
     /// The point of the pictures' canvas, from the top left, that lies on the middle of the place's ground.
     pub fn middle(&self) -> Vec2 {
-        todo!()
+        self.middle
     }
 
     /// The same point of the shadows' canvas.
     pub fn middle_of_the_shadow(&self) -> Vec2 {
-        todo!()
+        self.middle_of_the_shadow
     }
 
     /// Their picture `now` seconds into the place's day.

@@ -107,7 +107,7 @@ impl SidewalkFilling {
     /// Whether a place where it would pass its house's corner is refused it: every one but the market stall,
     /// which only keeps off the corner itself.
     pub fn keeps_to_its_house(&self) -> bool {
-        todo!()
+        self.keeps_to_its_house
     }
 
     /// **How far from the middle of its ground it reaches toward each end of its street**, on its ground or in

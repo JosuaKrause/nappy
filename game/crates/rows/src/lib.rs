@@ -42,6 +42,7 @@ pub mod event_catalogue;
 pub mod event_def;
 pub mod event_draft;
 pub mod event_pictures;
+mod event_refusal;
 pub mod event_rules;
 pub mod event_scenery_parts;
 pub mod field_spec;

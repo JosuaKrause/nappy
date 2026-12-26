@@ -26,27 +26,39 @@ pub struct LethalSpec {
 impl LethalSpec {
     /// A catch that is nothing: the row cannot end her day, and its catch is measured from its core.
     pub fn none() -> Self {
-        todo!()
+        Self {
+            ends_the_day: false,
+            reach: 0.0,
+        }
     }
 
     /// A place that ends her day at the core of its own field.
     pub fn at_its_core() -> Self {
-        todo!()
+        Self {
+            ends_the_day: true,
+            reach: 0.0,
+        }
     }
 
     /// A place that ends her day within `reach`, in px, where that is not its field's own core.
     pub fn within(reach: f64) -> Self {
-        todo!()
+        debug_assert!(
+            reach > 0.0,
+            "a catch that has a reach of its own has a distance"
+        );
+        let mut next = Self::at_its_core();
+        next.reach = reach;
+        next
     }
 
     /// Whether walking into its reach ends her day.
     pub fn ends_the_day(&self) -> bool {
-        todo!()
+        self.ends_the_day
     }
 
     /// The distance its catch is measured from, given the `core` of the field it stands in: its own reach where
     /// it sets one, the core otherwise.
     pub fn reach_from(&self, core: f64) -> f64 {
-        todo!()
+        if self.reach > 0.0 { self.reach } else { core }
     }
 }
