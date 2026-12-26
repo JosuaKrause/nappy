@@ -7,10 +7,12 @@ extends RefCounted
 ## `COLUMN_WITH_TRAFFIC=1` among day 13's cars and people, under the lights. She is one of `Does`:
 ## on the sidewalk at the curb beside its lane; in the lane and off it to that curb, half a second after the badge goes up,
 ## or half a second after the first truck is made; in the lane and staying there; in the lane for `STANDS_FOR` and off it then;
-## or on the sidewalk until the last has
-## passed her and then after it on the road for as long as it is near. Printed for each, over all cities: how many columns,
+## on the sidewalk until the last has
+## passed her and then after it on the road for as long as it is near; or on the sidewalk, and down it the way they come from,
+## past them, from half a second after the first is made. Printed for each, over all cities: how many columns,
 ## how many struck her, the points landed on her (least, middle, most) before any walk gives some back, and how many had
 ## all three trucks past her within `FOR`; the seconds from the badge until the front of the first was level with her (middle);
+## for how long trucks stood in her view, and whether before a red light, behind however many cars (THE_COLUMN_STOOD);
 ## and with the traffic, how many cars stood in that lane behind the column as she had stood `STANDS_FOR` in it, and at the end.
 ## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines);
 ## with the traffic only `WITH_TRAFFIC` in the first `CITIES_WITH_TRAFFIC` cities, since a crowd's tick is dear.
@@ -27,8 +29,8 @@ const STANDS_FOR := 10.0
 const FOR_WHO_STEPS_OFF_LATE := 60.0
 const COUNTS_BACK := 1400.0
 const CITIES_WITH_TRAFFIC := 3
-enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, STANDS_THEN_STEPS_OFF, FOLLOWS }
-const WITH_TRAFFIC: Array[Does] = [Does.AT_THE_CURB, Does.STANDS_THEN_STEPS_OFF]
+enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, STANDS_THEN_STEPS_OFF, FOLLOWS, WALKS_AWAY }
+const WITH_TRAFFIC: Array[Does] = [Does.AT_THE_CURB, Does.STANDS_THEN_STEPS_OFF, Does.WALKS_AWAY]
 
 func run(t: TestRunner) -> void:
 	var columns := {}
@@ -76,7 +78,8 @@ func run(t: TestRunner) -> void:
 
 func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: float, going: float, does: Does) -> Dictionary:
 	var events := RunCity.events(city)
-	events.world.surroundings().stopping_at(null)
+	if OS.get_environment("COLUMN_WITH_TRAFFIC") != "1":
+		events.world.surroundings().stopping_at(null)
 	var street := map.lattice().up()
 	var spine := map.main_road_corridor()
 	var lane_x := CrowdLanes.lane_centre(street, spine, CrowdLanes.road_lane(street, going))
@@ -96,7 +99,7 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	var elapsed := 0.0
 	var level := -1.0
 	var queued := 0
-	# Where a truck within the view's height of her stood, in truck-seconds, and where each was on the tick before.
+	# For how many truck-seconds a truck within the view's height of her stood, by why, and where each was on the tick before.
 	var stood := {}
 	var were_at: Dictionary[EventInstance, float] = {}
 	var for_all := BADGE + (FOR_WHO_STEPS_OFF_LATE if does == Does.STANDS_THEN_STEPS_OFF else FOR)
@@ -121,6 +124,8 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 			walks = Vector2(clampf(beside - her.global_position.x, -1.0, 1.0), 0.0)
 		elif does == Does.FOLLOWS and passed:
 			walks = Vector2(clampf(lane_x - her.global_position.x, -1.0, 1.0), going).normalized()
+		elif does == Does.WALKS_AWAY and elapsed >= BADGE + REACTS:
+			walks = Vector2(0.0, -going)
 		her.velocity = walks * Tuning.WALK_SPEED
 		her.global_position += her.velocity * STEP
 		events.step_what_is_ahead(STEP)
@@ -139,16 +144,15 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 			var was: float = were_at.get(truck, INF)
 			were_at[truck] = at
 			if absf(at - her.global_position.y) < Tuning.VIEW_HALF_EXTENT.y and absf(at - was) < 0.01:
-				var before := map.world_to_tile(Vector2(lane_x, at + going * (def.vehicle_ground().half_length(true) + 20.0)))
-				var where := "at a junction's line" if map.lattice().junction_at(before).x >= 0 else "elsewhere"
-				stood[where] = float(stood.get(where, 0.0)) + STEP
+				var why := "before a red light" if _is_before_a_red_light(map, events.world.surroundings().lights(),
+						Vector2(lane_x, at), going) else "otherwise"
+				stood[why] = float(stood.get(why, 0.0)) + STEP
 		if level < 0.0 and not trucks.is_empty() and is_instance_valid(trucks[0]) \
 				and (trucks[0].global_position.y - her.global_position.y) * going > -def.vehicle_ground().half_length(true):
 			level = elapsed
 		passed = not trucks.is_empty() and here.all(func(truck: EventInstance) -> bool:
 				return (truck.global_position.y - her.global_position.y) * going > 40.0)
-	if landed > 400.0:
-		print("THE_COLUMN_STOOD %s going %.0f: %s" % [Does.keys()[does], going, stood])
+	print("THE_COLUMN_STOOD %s at %.2f going %.0f: %s, landed %.0f" % [Does.keys()[does], place, going, stood, landed])
 	var queued_at_the_end := _cars_that_stand(crowd, lane_x, her.global_position.y, going)
 	if crowd:
 		crowd.clear()
@@ -158,6 +162,16 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	await PhysicsTicks.pass_ticks(t, 1)
 	return {"landed": landed, "struck": struck, "passed": passed, "level": level, "queued": queued,
 			"queued_at_the_end": queued_at_the_end}
+
+## Whether the light at the next junction box from `at` on that way is not green for it, however many cars stand before it there.
+func _is_before_a_red_light(map: CityMap, lights: TrafficSignals, at: Vector2, going: float) -> bool:
+	if lights == null:
+		return false
+	for ahead in range(0, int(map.lattice().across().period_px()), 8):
+		var box := map.lattice().junction_at(map.world_to_tile(at + Vector2(0.0, going * float(ahead))))
+		if box.x >= 0:
+			return GiveWay.is_red(lights, box, true)
+	return false
 
 ## How many of the crowd's cars stand in that lane before her as it is driven, `COUNTS_BACK` px back.
 func _cars_that_stand(crowd: Crowd, lane_x: float, her_y: float, going: float) -> int:
