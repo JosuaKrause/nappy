@@ -27,7 +27,7 @@ fn a_house(moves: &[Kind]) -> (Vec<Standing>, Rect) {
         moves: cells.collect(),
         ..DealtWindows::default()
     };
-    let houses = put_up(&map, &map, &no_sizes(), &mut windows);
+    let houses = put_up(&map, &map, &no_sizes(), &mut windows).expect("a city");
     (houses, map.grid().rect_of(lot))
 }
 
@@ -102,7 +102,7 @@ fn a_room_runs_in_all_its_windows_or_in_none() {
             lit_with: vec![(Cell::new(4, 1), Cell::new(3, 1))],
             ..DealtWindows::default()
         };
-        put_up(&map, &map, &no_sizes(), &mut windows)
+        put_up(&map, &map, &no_sizes(), &mut windows).expect("a city")
     };
     let mut rooms = Rooms::of(7);
     rooms.follow(&one_room, DAY, 0.0, lot.grow(2000.0));
@@ -157,7 +157,7 @@ fn rooms_on_the_screen_run_before_those_beside_it() {
         lit_with: vec![(Cell::new(bays - 1, 1), Cell::new(bays - 6, 1))],
         ..DealtWindows::default()
     };
-    let houses = put_up(&map, &map, &no_sizes(), &mut windows);
+    let houses = put_up(&map, &map, &no_sizes(), &mut windows).expect("a city");
     let ground = map.grid().rect_of(lot);
     // Five bays on the screen, and more rooms with those beside it than run at once.
     let from = ground.end().x() - 5.0 * 64.0 + 1.0;

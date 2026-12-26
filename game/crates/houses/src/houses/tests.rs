@@ -383,7 +383,8 @@ fn a_roof_is_furnished_on_a_lot_that_has_a_house() {
         &map,
         Rc::new(no_sizes()),
         &mut DealtWindows::default(),
-    );
+    )
+    .expect("a city");
     let nowhere = CellRect::new(0, 0, 1, 1);
     let refused = houses.furnish_a_roof(nowhere, &[]).expect_err("no house");
     assert!(refused[0].starts_with("roof_fixtures.lot"));
@@ -447,7 +448,7 @@ fn what_moves_is_drawn_over_its_window_and_all_goes_dark_with_the_city() {
         is_seen_moving: true,
         ..DealtWindows::default()
     };
-    let mut houses = Houses::put_up(&map, &map, Rc::new(no_sizes()), &mut windows);
+    let mut houses = Houses::put_up(&map, &map, Rc::new(no_sizes()), &mut windows).expect("a city");
     let movers = |names: &[String]| names.iter().filter(|name| *name == "a_mover").count();
     let lit = drawn_with(&mut houses, &windows, true, 0.0);
     assert!(movers(&lit) > 0);
@@ -484,6 +485,27 @@ fn a_long_front() -> CityMap {
     let size = city.block(BLOCK).size;
     city.lot(BLOCK, (0, 0), (size.x, size.y));
     city.map()
+}
+
+/// The light goes on in twelve steps a day, from the share of the windows lit at dawn to the share lit at dusk, the old
+/// game's 12 and 62 in a hundred (`Building.LIT_BY_DAY`, `LIT_AT_DUSK`): each step lays the fronts in view anew.
+#[test]
+fn the_light_goes_on_in_twelve_even_steps() {
+    let share = |daylight| {
+        light_of(&PictureNow {
+            daylight,
+            ..PictureNow::default()
+        })
+        .share
+    };
+    let mut steps: Vec<f64> = (0..=1200)
+        .map(|left| share(f64::from(left) / 1200.0))
+        .collect();
+    steps.dedup();
+    assert_eq!(steps.len(), 13, "{steps:?}");
+    assert_eq!((steps[0], steps[12]), (0.62, 0.12));
+    let each = steps.windows(2).map(|pair| pair[0] - pair[1]);
+    assert!(each.clone().all(|step| (step - 0.5 / 12.0).abs() < 1.0e-12));
 }
 
 /// About one window in eight is lit at full day and three in five at dusk, the light going on in steps.
@@ -528,21 +550,26 @@ fn a_roof_furnished_anew_is_drawn_anew() {
 }
 
 #[test]
-fn a_scenes_listed_condition_is_its_houses() {
-    for (listed, condition) in [
-        (r#"{"condition": 1}"#, Condition::Boarded),
-        (r#"{"condition": 2}"#, Condition::Burnt),
-        (r#"{"condition": 0}"#, Condition::LivedIn),
+fn a_scenes_listed_condition_is_its_houses_whatever_its_block_has_come_to() {
+    for (word, block, condition) in [
+        ("boarded", BlockPurpose::Commercial, Condition::Boarded),
+        ("burnt", BlockPurpose::Residential, Condition::Burnt),
+        ("lived_in", BlockPurpose::BurntOut, Condition::LivedIn),
     ] {
         let mut city = ACity::new(7);
+        city.is_a(BLOCK, block);
         let lot = city.lot(BLOCK, (0, 0), (6, 6));
-        city.show_alone(lot.grow(2), lot, listed);
+        // The burnt house of `scene-recipes/task-08-burnt-shell.json`, under each word of a condition.
+        let listed = format!(
+            r#"{{"district": "residential", "variant": 2595083162, "height": 6, "condition": "{word}"}}"#
+        );
+        city.show_alone(lot.grow(2), lot, &listed);
         let map = city.map();
         let mut houses = houses_on(&map);
         houses.begin_the_day(&map, &run_on_day(&map, 1), 1);
         assert_eq!(
             houses.standing[0].house.today.condition, condition,
-            "{listed}"
+            "{word}"
         );
     }
 }

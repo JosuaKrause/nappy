@@ -429,6 +429,53 @@ fn a_houses_door_is_what_the_day_has_made_of_it() {
     );
 }
 
+/// Of the houses of flats three in ten have a fire escape, of the wide ones that have one two in five a second, and one
+/// landing in three has a pot. Each share is told over so many houses that it is the number's own.
+#[test]
+fn three_houses_of_flats_in_ten_have_a_fire_escape() {
+    let (mut one, mut two, mut landings, mut pots) = (0, 0, 0, 0);
+    for variant in 0..3000 {
+        let house = dealt(a_house((16, 10), 3, BlockPurpose::Residential, variant));
+        one += usize::from(!house.escapes.is_empty());
+        two += usize::from(house.escapes.len() == 2);
+        for escape in &house.escapes {
+            landings += escape.pots.len();
+            pots += escape.pots.iter().filter(|pot| **pot).count();
+        }
+    }
+    let share = |of: usize, in_all: usize| of as f64 / in_all as f64;
+    let found = [share(one, 3000), share(two, one), share(pots, landings)];
+    assert!((0.28..0.32).contains(&found[0]), "{found:?}");
+    assert!((0.36..0.44).contains(&found[1]), "{found:?}");
+    assert!((0.31..0.36).contains(&found[2]), "{found:?}");
+}
+
+/// Half the shops have an awning. By the run's last day three in ten have shut for good, half as many half way there.
+#[test]
+fn three_shops_in_ten_have_shut_by_the_last_day() {
+    let mut shops = 0;
+    let (mut awnings, mut at_nine, mut at_last) = (0, 0, 0);
+    for variant in 0..500 {
+        let mut house = dealt(a_house((24, 10), 3, BlockPurpose::Commercial, variant));
+        shops += house.drawn_shops().count();
+        let have = |house: &House, trade| {
+            let drawn = house.drawn_shops();
+            drawn
+                .filter(|first| house.trade_at(*first) == trade)
+                .count()
+        };
+        awnings += have(&house, Trade::Awning);
+        house.today.day = 9;
+        at_nine += have(&house, Trade::Shut);
+        house.today.day = 14;
+        at_last += have(&house, Trade::Shut);
+    }
+    let found = [awnings, at_nine, at_last].map(|of| of as f64 / shops as f64);
+    assert!((0.47..0.53).contains(&found[0]), "{found:?}");
+    assert!((0.135..0.165).contains(&found[1]), "{found:?}");
+    assert!((0.28..0.32).contains(&found[2]), "{found:?}");
+}
+
 /// A shop has its awning or its board out until it shuts for good, which more of them do as the run goes on; a boarded
 /// house's are all boarded.
 #[test]

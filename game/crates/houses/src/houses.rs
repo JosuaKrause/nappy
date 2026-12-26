@@ -12,7 +12,7 @@ use crate::kept::Kept;
 use crate::put_up::{self, Standing};
 use crate::rooms::Rooms;
 use base::{
-    BlockPurpose, Cell, CellRect, FrontPlaces, Json, Rect, RunTrace, TileGrid, Vec2, floats,
+    BlockPurpose, Cell, CellRect, FrontPlaces, Rect, RunTrace, TileGrid, Vec2, floats,
     front_grid::TILE,
 };
 use facts::{CityMap, PosterState, RunState};
@@ -55,13 +55,16 @@ pub struct Houses {
 impl Houses {
     /// Puts up every house of `shown` and deals each its windows. `whole` is the same city with the edges of its authored
     /// scene off ([`CityMap::whole_city`]), against which houses are measured; in a run the same map again.
+    ///
+    /// Only an authored scene can fail: one whose file says of a house what the old game's recipe reader does not know is
+    /// refused, with a line for each such house.
     pub fn put_up(
         shown: &CityMap,
         whole: &CityMap,
         sizes: Rc<PictureSizes>,
         windows: &mut dyn Windows,
-    ) -> Self {
-        let standing = put_up::put_up(shown, whole, &sizes, windows);
+    ) -> Result<Self, Vec<&'static str>> {
+        let standing = put_up::put_up(shown, whole, &sizes, windows)?;
         let mut houses = Self {
             kept: standing
                 .iter()
@@ -87,7 +90,7 @@ impl Houses {
                 houses.house_doors.add(Vec2::new(x, foot));
             }
         }
-        houses
+        Ok(houses)
     }
 
     /// The roofs as the light meets them, for the city's [`Shades`]; a front yard has none.
@@ -134,14 +137,9 @@ impl Houses {
     /// her door. The day calls it once its blocks are what they are today and the run has photographed its dawn.
     pub fn begin_the_day(&mut self, map: &CityMap, run: &RunState, day: i64) {
         for (one, kept) in self.standing.iter_mut().zip(&mut self.kept) {
-            let listed = put_up::listed_on(map, one.house.lot);
-            let listed = listed.and_then(|it| it.get("condition")).map(Json::as_i64);
-            let condition = match listed {
-                Some(Some(1)) => Condition::Boarded,
-                Some(Some(2)) => Condition::Burnt,
-                Some(_) => Condition::LivedIn,
-                None => Condition::of(purpose_now(map, run, one.block)),
-            };
+            let condition = one
+                .listed_condition
+                .unwrap_or_else(|| Condition::of(purpose_now(map, run, one.block)));
             change(&mut one.house.today.condition, condition, kept);
             change(&mut one.house.today.day, day, kept);
         }

@@ -113,6 +113,7 @@ pub(crate) fn no_sizes() -> PictureSizes {
 pub(crate) fn houses_on(map: &CityMap) -> Houses {
     let mut windows = DealtWindows::default();
     Houses::put_up(map, map, Rc::new(no_sizes()), &mut windows)
+        .expect("houses the old game would stand")
 }
 
 /// Every picture there is asked for, 32 px square, and how often one was looked for.

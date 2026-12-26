@@ -7,7 +7,7 @@ use crate::house::{Condition, Dressed, House};
 use crate::old_answers::{self as old, Beside};
 use crate::put_up::Standing;
 use crate::rooms::Rooms;
-use base::{Cell, OrderedMap, Random, Rect, RunTrace, Vec2};
+use base::{Cell, CellRect, Json, OrderedMap, Random, Rect, RunTrace, Vec2};
 use facts::{CityMap, PosterCell, RunState};
 use paint::{DrawList, PictureId, PictureNow, Pictures, Region, Shape};
 use ports::{
@@ -181,6 +181,7 @@ fn windows_of(name: &str) -> OldWindows {
 
 fn standing_in(map: &CityMap, windows: &mut OldWindows) -> Houses {
     Houses::put_up(map, map, Rc::new(old::sizes()), windows)
+        .expect("houses the old game would stand")
 }
 
 // ---------------------------------------------------------------------------------------------------- what the words say
@@ -418,6 +419,9 @@ fn her_door(
     power: bool,
 ) -> String {
     let mut words = Vec::new();
+    if houses.door.is_none() {
+        return "-".to_owned();
+    }
     for is_open in [false, true] {
         let order = [FrontOrder::HomeDoor { is_open }];
         houses.carry_out(&order, map, run, &mut RunTrace::new());
@@ -534,6 +538,75 @@ fn every_house_of_three_cities_is_laid_as_the_old_game_lays_it() {
         }
         file.all_the_same();
     }
+}
+
+/// Every house of the authored scenes, on each scene's own day: the district, the number, the height and the condition
+/// its recipe lists, and the roofs it furnishes.
+#[test]
+fn every_house_of_the_authored_scenes_is_laid_as_the_old_game_lays_it() {
+    for name in old::scenes() {
+        let recipe = old::recipe(&name);
+        let map = old::scene_city(&name);
+        let file_name = format!("scene-{name}.txt");
+        let mut windows = windows_of(&file_name);
+        let sizes = Rc::new(old::sizes());
+        let mut houses = Houses::put_up(&map, &map.whole_city(), sizes, &mut windows)
+            .unwrap_or_else(|why| panic!("{name}: {why:?}"));
+        assert_eq!(houses.standing.len(), windows.houses.len(), "{name}");
+        let setup = recipe.get("setup").expect("every recipe sets a day up");
+        let day = setup.get("day").and_then(Json::as_i64).expect("its day");
+        let mut run = RunState::new();
+        let arcs = run.attempt_spend_mut().block_arcs_mut();
+        arcs.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
+        houses.begin_the_day(&map, &run, day);
+        furnish_as(&mut houses, setup);
+        let mut file = Beside::of(&file_name).expect("every scene asked has its houses");
+        for (line, one) in houses.standing.iter().enumerate() {
+            let asked = windows.asked.iter().find(|(of, _)| *of as usize == line);
+            let (_, asked) = asked.expect("each house is dealt its windows");
+            what_stays(&mut file, line, one, asked);
+        }
+        assert_eq!(file.line("day"), ["scene"]);
+        houses.light = light_of(&PictureNow {
+            daylight: 0.4,
+            is_powered: true,
+            ..PictureNow::default()
+        });
+        let pictures = Sized::of(old::sizes());
+        a_day(&mut file, &mut houses, &map, &run, &pictures, true, true);
+        file.all_the_same();
+    }
+}
+
+/// Sets on the roofs what a recipe's setup furnishes them with.
+fn furnish_as(houses: &mut Houses, setup: &Json) {
+    let roofs = setup.get("roof_fixtures").and_then(Json::as_list);
+    for roof in roofs.unwrap_or_default() {
+        let numbers = |of: Option<&Json>| -> Vec<i32> {
+            let of = of.and_then(Json::as_list).expect("a list of numbers");
+            of.iter()
+                .map(|one| one.as_i64().expect("a whole number") as i32)
+                .collect()
+        };
+        let lot = numbers(roof.get("lot"));
+        let fixtures = roof.get("fixtures").and_then(Json::as_list);
+        let fixtures: Vec<(String, Cell)> = fixtures
+            .expect("its fixtures")
+            .iter()
+            .map(|one| {
+                let kind = one.get("kind").and_then(Json::as_str).expect("a kind");
+                (kind.to_owned(), cell_of_numbers(&numbers(one.get("cell"))))
+            })
+            .collect();
+        let lot = CellRect::new(lot[0], lot[1], lot[2], lot[3]);
+        houses
+            .furnish_a_roof(lot, &fixtures)
+            .unwrap_or_else(|why| panic!("{why:?}"));
+    }
+}
+
+fn cell_of_numbers(of: &[i32]) -> Cell {
+    Cell::new(of[0], of[1])
 }
 
 fn a_dawn(houses: &mut Houses, map: &CityMap, run: &mut RunState, day: i64) {

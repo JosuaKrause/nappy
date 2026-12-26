@@ -1,14 +1,16 @@
 //! Where the houses of a map stand and how each meets the ones round it, on a city laid by hand.
 
-use super::{Standing, put_up};
+use super::{Listed, Standing, listed_in, put_up};
 use crate::a_city::{ACity, BLOCK, DealtWindows, HOME, no_sizes};
+use crate::house::Condition;
 use crate::roof_units::TILE;
-use base::{BlockPurpose, Cell, CellRect, TileType};
+use base::{BlockPurpose, Cell, CellRect, Json, TileType};
 use facts::CityMap;
 use facts::map::city_map::PowerStation;
 
 fn standing_on(map: &CityMap) -> Vec<Standing> {
-    put_up(map, map, &no_sizes(), &mut DealtWindows::default())
+    let mut windows = DealtWindows::default();
+    put_up(map, map, &no_sizes(), &mut windows).expect("houses the old game would stand")
 }
 
 /// A house with its front on the street and one right behind it, whose front the first one's roof runs up.
@@ -172,7 +174,7 @@ fn a_house_is_dealt_its_windows_after_the_one_wall_to_wall_on_its_west() {
         moves: vec![(Cell::new(2, 1), kind)],
         ..DealtWindows::default()
     };
-    put_up(&map, &map, &no_sizes(), &mut windows);
+    put_up(&map, &map, &no_sizes(), &mut windows).expect("houses the old game would stand");
     let order: Vec<u32> = windows.asked.iter().map(|(house, _)| *house).collect();
     assert_eq!(order, vec![1, 0]);
     // The western one has three bays, and the window that moves is in its last.
@@ -189,7 +191,7 @@ fn a_scene_stands_its_own_house_as_its_file_lists_it() {
     city.show_alone(
         ground,
         lot,
-        r#"{"district": 5, "variant": 41, "height": 2}"#,
+        r#"{"district": "commercial", "variant": 41, "height": 2, "condition": "burnt"}"#,
     );
     let map = city.map();
     let houses = put_up(
@@ -197,9 +199,11 @@ fn a_scene_stands_its_own_house_as_its_file_lists_it() {
         &map.whole_city(),
         &no_sizes(),
         &mut DealtWindows::default(),
-    );
+    )
+    .expect("words of a recipe");
     assert_eq!(houses.len(), 1);
     assert_eq!(houses[0].house.lot, lot);
+    assert_eq!(houses[0].listed_condition, Some(Condition::Burnt));
     assert_eq!(houses[0].house.variant(), 41);
     assert_eq!(houses[0].house.wall_rows(), 2);
     // Its roof still runs up the wall of the house behind, which the scene does not show.
@@ -305,4 +309,101 @@ fn each_district_builds_its_own_heights() {
     assert_eq!(heights(BlockPurpose::BoardedUp, 14), [1]);
     assert_eq!(heights(BlockPurpose::Civic, 6), [1]);
     assert_eq!(heights(BlockPurpose::Civic, 7), [2]);
+}
+
+fn read(entry: &str) -> Result<Listed, &'static str> {
+    Listed::read(&Json::parse(entry).expect("the test's own words"))
+}
+
+/// An entry as `scene-recipes/task-10-neighbor.json` has it, under every word a district has.
+#[test]
+fn a_scene_names_a_district_by_the_old_enums_word_in_small_letters() {
+    for (word, purpose) in [
+        ("park", BlockPurpose::Park),
+        ("forest", BlockPurpose::Forest),
+        ("quiet_square", BlockPurpose::QuietSquare),
+        ("courtyard", BlockPurpose::Courtyard),
+        ("residential", BlockPurpose::Residential),
+        ("commercial", BlockPurpose::Commercial),
+        ("industrial", BlockPurpose::Industrial),
+        ("civic", BlockPurpose::Civic),
+        ("requisitioned", BlockPurpose::Requisitioned),
+        ("boarded_up", BlockPurpose::BoardedUp),
+        ("burnt_out", BlockPurpose::BurntOut),
+        ("big_building", BlockPurpose::BigBuilding),
+    ] {
+        let entry = format!(
+            r#"{{"district": "{word}", "variant": 3989483203, "height": 4, "condition": "lived_in"}}"#
+        );
+        let listed = Listed {
+            district: purpose,
+            variant: 3_989_483_203,
+            rows: 4,
+            condition: Condition::LivedIn,
+        };
+        assert_eq!(read(&entry), Ok(listed), "{word}");
+    }
+}
+
+#[test]
+fn a_scene_that_lists_a_house_the_old_reader_would_refuse_is_refused() {
+    let entry = |district: &str, variant: &str, height: &str, condition: &str| {
+        format!(
+            r#"{{"district": {district}, "variant": {variant}, "height": {height}, "condition": {condition}}}"#
+        )
+    };
+    let (house, burnt) = (r#""residential""#, r#""burnt""#);
+    // Her front yards are one tile high.
+    assert!(read(&entry(house, "7", "1", burnt)).is_ok());
+    for unread in [
+        entry(r#""Residential""#, "7", "4", burnt),
+        entry("4", "7", "4", burnt),
+        entry(house, "7", "4", r#""gutted""#),
+        entry(house, "7", "4", "2"),
+        entry(house, "7.5", "4", burnt),
+        entry(house, r#""7""#, "4", burnt),
+        entry(house, "7", "4.5", burnt),
+        entry(house, "7", "0", burnt),
+        r#"{"variant": 7, "height": 4, "condition": "burnt"}"#.to_owned(),
+        r#"{"district": "civic", "height": 4, "condition": "burnt"}"#.to_owned(),
+        r#"{"district": "civic", "variant": 7, "condition": "burnt"}"#.to_owned(),
+        r#"{"district": "civic", "variant": 7, "height": 4}"#.to_owned(),
+    ] {
+        let why = read(&unread).expect_err(&unread);
+        assert!(why.contains("requires lot [x,y,w,h], a district"), "{why}");
+    }
+    let why = read(&entry(house, "7", "3", burnt)).expect_err("a floor and a half");
+    assert!(why.contains("a height is whole floors of 2 tiles"), "{why}");
+}
+
+/// The whole scene is refused, with a line for each house that cannot be read, and a city lists nothing.
+#[test]
+fn one_house_that_cannot_be_read_refuses_the_scene() {
+    let mut city = ACity::new(7);
+    let lot = city.lot(BLOCK, (0, 0), (6, 6));
+    city.show_alone(
+        lot.grow(2),
+        lot,
+        r#"{"district": "residential", "variant": 1, "height": 4, "condition": "gutted"}"#,
+    );
+    let map = city.map();
+    let refused = put_up(&map, &map, &no_sizes(), &mut DealtWindows::default());
+    assert_eq!(refused.map(|_| ()), Err(vec![super::NO_SUCH_HOUSE]));
+    assert_eq!(listed_in(&ACity::new(7).map()), Ok(Vec::new()));
+}
+
+/// A shop's door is a way in of its own, beside the door to the homes over it, so a house shows which district it was
+/// stood in: the scene's, whatever its block is.
+#[test]
+fn a_scenes_listed_district_shapes_the_front() {
+    let ways_in = |district: &str| {
+        let mut city = ACity::new(7);
+        let lot = city.lot(BLOCK, (0, 0), (6, 6));
+        let listed = format!(
+            r#"{{"district": "{district}", "variant": 41, "height": 4, "condition": "lived_in"}}"#
+        );
+        city.show_alone(lot.grow(2), lot, &listed);
+        standing_on(&city.map())[0].house.ways_in().len()
+    };
+    assert_eq!((ways_in("residential"), ways_in("commercial")), (1, 2));
 }

@@ -54,6 +54,16 @@ pub(crate) enum Condition {
 }
 
 impl Condition {
+    /// The condition a scene's file calls by this word: the old enum's name in small letters.
+    pub(crate) fn called(word: &str) -> Option<Self> {
+        match word {
+            "lived_in" => Some(Self::LivedIn),
+            "boarded" => Some(Self::Boarded),
+            "burnt" => Some(Self::Burnt),
+            _ => None,
+        }
+    }
+
     /// What a block's houses look like while the block is this.
     pub(crate) fn of(purpose: BlockPurpose) -> Self {
         match purpose {

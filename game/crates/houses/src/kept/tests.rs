@@ -17,7 +17,8 @@ fn a_works() -> House {
     city.is_a(BLOCK, BlockPurpose::Industrial);
     city.lot(BLOCK, (0, 0), (8, 8));
     let map = city.map();
-    let mut standing = put_up(&map, &map, &no_sizes(), &mut DealtWindows::default());
+    let mut windows = DealtWindows::default();
+    let mut standing = put_up(&map, &map, &no_sizes(), &mut windows).expect("a city");
     let mut house = standing.remove(0).house;
     let vent = [("VENT".to_owned(), Cell::new(3, 1))];
     house
