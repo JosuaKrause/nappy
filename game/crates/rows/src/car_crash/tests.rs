@@ -1,6 +1,5 @@
-//! Carried over from `tests/test_car_crash.gd`. What it asks of the ground under somebody (nobody stands in a car,
-//! the sidewalks keep a way past) waits for `base`'s ground shapes; `tests/old_game_street.rs` holds the places and
-//! sizes to the old game's.
+//! Carried over from `tests/test_car_crash.gd`. That the crash's closed disc holds everybody is asked of the row of
+//! the catalogue, which is not this module's.
 
 use super::*;
 use crate::test_art;

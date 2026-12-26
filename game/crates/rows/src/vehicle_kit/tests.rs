@@ -1,7 +1,7 @@
 //! Carried over from `tests/test_vehicle_kit.gd`: the table against the pictures it names, the membership of the
 //! pages and the numbers the renders wrote beside them. A ground point, a margin and a corner are held twice, so
-//! that neither a number nor a picture moves alone. What asks a turning wheel waits for
-//! `base::rolling_wheels`'s body; the box in her view and the doors' places are other crates'.
+//! that neither a number nor a picture moves alone. The box in her view and the doors'
+//! places are other crates'.
 
 use super::*;
 use crate::test_art;
@@ -181,7 +181,6 @@ fn a_vehicle_that_stands_has_no_wheels_apart() {
 }
 
 #[test]
-#[ignore = "needs the picture of a turning wheel, base::rolling_wheels's body"]
 fn a_driving_one_heads_every_way_and_rolls_but_where_it_is_seen_from_an_end() {
     for vehicle in VehicleKit::all().iter().filter(|vehicle| vehicle.drives()) {
         assert_eq!(vehicle.headings(), EIGHT_WAYS);

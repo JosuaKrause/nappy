@@ -12,7 +12,6 @@ mod asking;
 use answers::Answers;
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn sidewalk_filling() {
     let mut told = Answers::default();
     asking::sidewalk_filling(&mut told);
@@ -48,7 +47,6 @@ fn vehicle_kit() {
 }
 
 #[test]
-#[ignore = "needs the picture of a turning wheel, base::rolling_wheels's body"]
 fn vehicle_wheels() {
     let mut told = Answers::default();
     asking::vehicle_wheels(&mut told);
@@ -63,7 +61,6 @@ fn car_crash() {
 }
 
 #[test]
-#[ignore = "needs the ground a piece covers, base::ground_shape's bodies"]
 fn car_crash_pieces() {
     let mut told = Answers::default();
     asking::car_crash_pieces(&mut told);

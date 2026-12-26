@@ -1,5 +1,4 @@
-//! Carried over from `tests/test_sidewalk_filling.gd`. Every row is made with its people, which are
-//! `sidewalk_people`'s, so these wait for that body; what it reads off the pictures' pixels (how far each is
+//! Carried over from `tests/test_sidewalk_filling.gd`. What it reads off the pictures' pixels (how far each is
 //! drawn past its ground) waits for a part that reads pictures.
 
 use super::*;
@@ -15,7 +14,6 @@ const THINGS: [&str; 5] = [
 ];
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn every_picture_is_there_and_holds_its_own_middle() {
     for thing in THINGS {
         let filling = SidewalkFilling::of(thing);
@@ -34,7 +32,6 @@ fn every_picture_is_there_and_holds_its_own_middle() {
 }
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn it_is_as_wide_as_whatever_sidewalk_it_stands_on() {
     for thing in THINGS {
         for wide in [64.0, 72.0, 80.0] {
@@ -50,7 +47,6 @@ fn it_is_as_wide_as_whatever_sidewalk_it_stands_on() {
 }
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn a_dumpster_moved_to_a_window_is_clear_of_the_corner() {
     let filling = SidewalkFilling::of("dumpster");
     let reach = filling.reach_along_its_street(false);
@@ -59,7 +55,6 @@ fn a_dumpster_moved_to_a_window_is_clear_of_the_corner() {
 }
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn a_scaffold_has_no_picture_for_the_sidewalk_that_shows_no_front() {
     let scaffolding = SidewalkFilling::of("scaffolding");
     assert!(!scaffolding.stands_at(Place::Lower));
@@ -69,7 +64,6 @@ fn a_scaffold_has_no_picture_for_the_sidewalk_that_shows_no_front() {
 }
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn only_the_stall_has_a_front_and_shows_it_the_way_it_faces() {
     for thing in THINGS {
         let filling = SidewalkFilling::of(thing);
@@ -90,7 +84,6 @@ fn only_the_stall_has_a_front_and_shows_it_the_way_it_faces() {
 }
 
 #[test]
-#[ignore = "needs the people of the sidewalk, sidewalk_people's body"]
 fn the_dumpster_has_its_chute_only_turned_to_a_house() {
     let dumpster = SidewalkFilling::of("dumpster");
     assert!(dumpster.at(Place::Upper, Vec2::UP).hangs_from_a_window());
