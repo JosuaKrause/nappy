@@ -1792,3 +1792,13 @@ fn a_shop_has_room_for_a_sign_and_nothing_lies_under_a_single_sheet() {
     }
     assert!(signs > 0);
 }
+
+#[test]
+fn a_service_bulkhead_is_drawn_a_third_larger_than_its_picture() {
+    let size = |_: &str| Vec2::new(60.0, 30.0);
+    let mut house = dealt(a_house((8, 10), 1, BlockPurpose::Civic, 1));
+    let entry = [("service_bulkhead".to_owned(), Cell::new(1, 1))];
+    house.furnish(&entry, &no_sizes()).expect("a bulkhead");
+    let drawn = house.dressed(DAY_LIGHT, &size).units;
+    assert_eq!(drawn[0].on.size, Vec2::new(80.0, 40.0));
+}
