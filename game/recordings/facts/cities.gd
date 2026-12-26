@@ -21,6 +21,9 @@ func _initialize() -> void:
 	# Loaded here and not above: the game's own classes name its autoloads, which are not there before.
 	var writer_script: GDScript = load("res://game/recordings/facts/city_file.gd")
 	var questions_script: GDScript = load("res://game/recordings/facts/city_questions.gd")
+	if not writer_script.can_instantiate() or not questions_script.can_instantiate():
+		quit(1)
+		return
 	var writer: RefCounted = writer_script.new()
 	var questions: RefCounted = questions_script.new()
 	var list := FileAccess.open(folder.path_join("cities.list"), FileAccess.WRITE)

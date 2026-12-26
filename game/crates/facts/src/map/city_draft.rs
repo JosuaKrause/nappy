@@ -419,3 +419,6 @@ pub struct Stretch {
     /// Litter on it, as the recipe's file says it.
     pub litter: Vec<Json>,
 }
+
+#[cfg(test)]
+mod tests;

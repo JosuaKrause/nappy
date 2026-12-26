@@ -1279,3 +1279,6 @@ fn the_one_holding(rects: &[CellRect], tile: Cell) -> CellRect {
         .copied()
         .unwrap_or_default()
 }
+
+#[cfg(test)]
+mod tests;

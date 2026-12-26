@@ -88,8 +88,8 @@ func _whole(_i: Inputs, o: Answers, map: CityMap) -> void:
 		_key(o, segment)
 	for node in range(-1, StreetNetwork.node_total() + 1):
 		o.whole(map.region_of_node(node))
-	for type in [GameEnums.TileType.ALLEY, GameEnums.TileType.CROSSING, GameEnums.TileType.HOME]:
-		_cells(o, map.tiles_of_type(type as GameEnums.TileType))
+	for type: GameEnums.TileType in [GameEnums.TileType.ALLEY, GameEnums.TileType.CROSSING, GameEnums.TileType.HOME]:
+		_cells(o, map.tiles_of_type(type))
 
 
 func _any_tile(i: Inputs, map: CityMap) -> Vector2i:
