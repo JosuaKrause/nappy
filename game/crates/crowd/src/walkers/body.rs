@@ -11,7 +11,7 @@ use base::{
     tuning,
 };
 use facts::{
-    CityNow, CrowdLanes, GateId, LaneRun, MoveId, MoveProposal, Moves, RoadShare, WorldMap,
+    CityNow, CrowdLanes, GateId, LaneRun, MoveId, MoveProposal, Mover, Moves, RoadShare, WorldMap,
 };
 use ports::{
     AllThatLands, Burst, BurstLeft, CrowdBody, CrowdId, CrowdSeen, Gives, HerOnTheStreet, InALane,
@@ -37,6 +37,8 @@ const STRETCH_ROLLS: u32 = 8;
 const ENTRY_PICTURE_ROOM: f64 = 2.0 * tuning::TILE_SIZE as f64;
 /// All that is ever drawn of one round its place: its picture, its shadow and the caret over it.
 const DRAWN_ABOVE: f64 = 58.0 + 10.0 + 15.0 * 1.65 + 4.0;
+/// What stops a walker whom she pushes: all that stops his own step, but no post.
+const PUSHED: i64 = Mover::GROUND | Mover::CLOSED | Mover::SOFT_SEALS | Mover::WALKER_GROUND;
 /// More tiles, and more steps, than any look or plan reaches.
 const NOTHING_AHEAD: u32 = 1 << 20;
 
@@ -1632,7 +1634,11 @@ impl CrowdBody for Body {
     }
     fn be_pushed(&mut self, streets: &mut Streets<'_>, by: Vec2) {
         self.stop_the_plan();
-        let to = self.core.lane.place + by;
+        // Against a wall, a barrier or a body he slides along it or stays.
+        let from = self.core.lane.place;
+        let to = streets
+            .ways
+            .step(&streets.city, from, by, Mover::of(PUSHED));
         self.core.put(to, streets.moves);
         self.made_anew(streets);
     }
