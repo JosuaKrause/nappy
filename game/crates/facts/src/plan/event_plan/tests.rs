@@ -766,3 +766,15 @@ fn a_plan_turned_after_its_ground_was_asked_shuts_and_covers_the_ground_it_turne
     van.face(Vec2::DOWN);
     assert_eq!((van.shut_ground(), van.body_ground()), (&down.0, &down.1));
 }
+
+/// The crash is solid in pieces: a siting keeps clear of all the ground from one car's far end to the other's, and no
+/// one of its bodies reaches as far from its own middle.
+#[test]
+fn a_crash_in_pieces_obstructs_further_than_any_of_its_bodies_reaches() {
+    let crash = row("car_accident");
+    assert!(crash.body().declared_pieces().len() > 1, "it is in pieces");
+    let plan = EventPlan::new(&crash, Vec2::new(4000.0, 4000.0), &[]);
+    assert_eq!(plan.obstructs_within(), crash.obstructs_within());
+    assert_eq!(plan.solid_reach(), crash.body().solid_reach());
+    assert!(plan.obstructs_within() > plan.solid_reach());
+}
