@@ -383,7 +383,7 @@ fn a_plan_answers_as_the_old_game_did() {
                 &words[10..]
             }
         };
-        // Whether it ends at its house's corners is asked of the whole map, whose own proof asks it.
+        // Whether it ends at its house's corners needs the whole map: `rules.rs` asks it, on cities.
         let asked: Vec<&&str> = asked
             .iter()
             .filter(|word| !word.starts_with("corners="))

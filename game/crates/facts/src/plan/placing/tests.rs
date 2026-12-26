@@ -173,3 +173,85 @@ fn ground_put_down_for_her_is_on_the_map_walked_open_unheld_and_off_her_block() 
     assert!(!is_legal_ground(now, tile, &[], false));
     assert!(is_legal_ground(now, tile, &[], true));
 }
+
+#[test]
+fn a_hard_seal_or_a_wall_is_dearer_than_a_third_of_the_meter() {
+    assert_eq!(WALL_WORTH_OF_COST, 36.0);
+}
+
+// Where a mast may stand (`a_mast_may_stand()`), each refusal alone on a city with one park, far from her home.
+
+fn the_mast() -> Rc<EventDef> {
+    let lattice = Rc::new(a_lattice(&[]));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    rows.mast().expect("a mast")
+}
+
+#[test]
+fn a_mast_keeps_its_field_out_of_a_calm_inside_and_away_from_home_and_a_door() {
+    let lattice = a_lattice(&[]);
+    let park = Cell::new(5, 5);
+    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+    draft.plan_block(park, BlockPlan::of(BlockPurpose::Park));
+    let map = draft.finish();
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &CityState::new());
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let mast = the_mast();
+    let lot = now.tile_rect_to_world(map.lot_rect(park));
+    let west_of_it = |px: f64| Vec2::new(lot.position.x() - px, lot.position.y() + 100.0);
+    // The inside begins 32 px into the lot, and the field may not reach it.
+    let edge = mast.heard_within() - 32.0;
+    let far_door = [Vec2::new(1.0e6, 1.0e6)];
+    assert!(a_mast_may_stand(
+        &mast,
+        west_of_it(edge + 1.0),
+        now,
+        &far_door
+    ));
+    assert!(!a_mast_may_stand(&mast, west_of_it(edge), now, &far_door));
+
+    let at = west_of_it(edge + 1.0);
+    let limit = tuning::CHECKPOINT_EVENT_GAP + mast.field_reach();
+    let a_door = |px: f64| [Vec2::new(at.x() - px, at.y())];
+    assert!(a_mast_may_stand(&mast, at, now, &a_door(limit)));
+    assert!(!a_mast_may_stand(&mast, at, now, &a_door(limit - 1.0)));
+
+    let margin = lattice.longest_period_px();
+    let home = map.doorstep_world_position();
+    let from_home = |px: f64| Vec2::new(home.x() + px, home.y());
+    assert!(!a_mast_may_stand(
+        &mast,
+        from_home(margin - 1.0),
+        now,
+        &far_door
+    ));
+}
+
+// Whether what fills a sidewalk ends at its house's corners (`ends_at_its_corners()`), at both ends to the px.
+
+#[test]
+fn what_fills_a_sidewalk_stands_as_far_from_each_corner_as_it_reaches() {
+    let lattice = Rc::new(a_lattice(&[]));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let map = CityDraft::new(&lattice, lattice.ground_rule()).finish();
+    let row = rows
+        .all()
+        .iter()
+        .find(|row| !row.body().fills_as().is_empty())
+        .expect("a row that fills its sidewalk");
+    let body = row.body();
+    let crossing = lattice.cross_streets(true);
+    let reach = body.reach_from_a_corner(true);
+    let block = crossing.period_px() * 3.0;
+    let at = |into: f64| Vec2::new(16.0, block + into);
+    let top = crossing.width_px() + reach.x();
+    let bottom = crossing.period_px() - reach.y();
+    assert!(ends_at_its_corners(&map, body, at(top + 0.25)));
+    assert!(!ends_at_its_corners(&map, body, at(top - 0.75)));
+    assert!(ends_at_its_corners(&map, body, at(bottom - 0.25)));
+    assert!(!ends_at_its_corners(&map, body, at(bottom + 0.75)));
+}
