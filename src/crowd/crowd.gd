@@ -1725,7 +1725,7 @@ func recycle_cars_on(tiles: Array[Vector2i]) -> void:
 ## that is not a road (`WalkerStrategy.may_be_placed_on()`), so the tiles a take may be made on are named here
 ## and not left to where walkers happen to stand.
 const CHOSEN_ON: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING]
-## The ground the walker he already runs at, and the one the crowd gives up, may stand on: the chosen tiles and
+## The ground the walker he is already after, and the one the crowd gives up, may stand on: the chosen tiles and
 ## the road, which a walker crossing the street walks over between a crossing's own tiles. Nobody is chosen on a
 ## road tile.
 const KEPT_ON: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnums.TileType.CROSSING,
@@ -1736,12 +1736,12 @@ const KEPT_ON: Array[GameEnums.TileType] = [GameEnums.TileType.SIDEWALK, GameEnu
 ## whose whole picture (`CrowdAgent.picture_box()`) is inside the world rect `inside` (her view). Nobody where the
 ## crowd is on a stretch (`CrowdField.has_stretch()`: a recycle in view there turns the walker round instead of
 ## removing it) and nobody before the day's crowd stands. It is the question of the van's stop and of the man's
-## choice; `walker_still_near()` is the one about the walker he already runs at.
+## choice; `walker_still_near()` is the one about the walker he is already after.
 func walker_near(to: Vector2, within: float, inside: Rect2) -> Vector2:
 	var found := _passer_by_near(to, within, CHOSEN_ON, inside)
 	return found.position if found != null else Vector2.INF
 
-## **Where the walker a man already runs at stands now**, found within `within` of where it stood a tick ago:
+## **Where the walker a man is already after stands now**, found within `within` of where it stood a tick ago:
 ## `Vector2.INF` for nobody. Any walker on foot on a sidewalk, a crossing or a road tile (`KEPT_ON`: a walker
 ## crossing the street passes over road tiles between the crossing's own and must not stop being his in the middle
 ## of it), in her view or out of it, and not held at a hut. It is asked about the one he chose, never to choose.

@@ -192,7 +192,8 @@ have no sidecars at all: the bake reads the files and writes atlas pages into th
 live"). So a picture under `art/` is committed on its own, an obsolete sidecar is removed when an
 asset moves into such a folder, and `docs/.gdignore` is never deleted, since it is what keeps the
 engine out of the evidence and the reference photos. The one picture the engine imports itself is
-the application icon, root `icon.png`, a raster outside `art/` that keeps its sidecar.
+the application icon, root `icon.png`, a raster outside `art/` that keeps its sidecar; `assets/shaders/harbor_noise.png`, numbers the harbor's shaders
+read and no picture, is imported the same way.
 
 What a worktree's import cache does and does not carry, and what a failed texture preload looks
 like, are `references/rare-traps.md`, "Imports".

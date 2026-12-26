@@ -20,6 +20,7 @@ SOURCES = (
     "package-lock.json",
     "build.sh",
     "make_pictures.py",
+    "make_places.py",
 )
 LEFT_OUT = {"target", "node_modules", ".out"}
 

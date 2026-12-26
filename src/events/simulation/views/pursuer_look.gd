@@ -23,8 +23,9 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 	_held = HeldPasserByLook.new(owner, drawer)
 	_man = EventPictures.modelled(look.picture())[0]
 
-## **Whoever comes after her, drawn from his model** (`ModelledFigure`). He faces her while
-## he is after her (`EventPursuit` keeps `EventInstance.facing_now()` on her), his vehicle's door as he walks
+## **Whoever comes after her, drawn from his model** (`ModelledFigure`). He faces the
+## one he is after (`EventPursuit` keeps `EventInstance.facing_now()` on her, `EventGrab` on the passer-by he
+## takes), his vehicle's door as he walks
 ## back (`EventOfficer.walk_back()`), and where he waits for her, her (`_drawn_heading()`); what he is doing is
 ## `_pose_now()`, and each picture of a gait is the ground he has covered (`EventLook._ground_drawn()`). His long
 ## shadow is the same pose's.

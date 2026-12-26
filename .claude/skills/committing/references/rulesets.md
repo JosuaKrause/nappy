@@ -4,8 +4,8 @@ What stands behind the gates **committing**'s "Merging" lists. Read it when a me
 the reason is not plain, or before changing how pull requests are landed.
 
 **The `main` ruleset requires a pull request and the `test` check, run on the merge result** — every
-consistency check and every test of the game, except on a docs-only pull request, where the game's
-tests are skipped and every consistency check still runs (**verify** says what each kind of pull
+consistency check, the check of the game in Rust and every test of the Godot game, except on a pull
+request of documents and the game in Rust alone, where the Godot game's tests are skipped and the rest still runs (**verify** says what each kind of pull
 request gets). A run on a pull request starts only when it is asked for (`tools/land-prs.sh`,
 `tools/request-ci.sh`), so until then there is no `test` check and the merge is blocked.
 
@@ -13,6 +13,10 @@ request gets). A run on a pull request starts only when it is asked for (`tools/
 `test`: a label other than `run-tests` starts the workflow too, and there the job runs under another
 name. And GitHub does not count a run started by `workflow_dispatch` toward a required check, so that is
 no way to ask.
+
+**The repository allows squash merges alone**, though both rulesets would let a merge or a rebase through:
+"Allow merge commits" and "Allow rebase merging" are off in its settings. A squash's message is the pull
+request's title and description, wrapped by GitHub at 72 characters.
 
 **The `main approvals` ruleset requires one approving review, from a reviewer bot or the player,
 and dismisses it when a commit is pushed afterwards** (inbox #1068 in gentle-walrus; `gh api

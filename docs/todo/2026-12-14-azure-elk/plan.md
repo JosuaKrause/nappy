@@ -57,7 +57,7 @@ No new cue. The glow and the caret read the same distance as the meter. A noise 
 
 ## 6. The steps
 
-One mechanism a pull request, one fresh builder each. Each brief reads its file list again from `origin/main`. **Pull request #2341 (men pop out of a vehicle) is parked until step J of the golden-pelican plan and no step here waits for it.** It writes `event_excitement.gd`, `event_instance.gd`, `warning_board.gd`, `test_excitement_source.gd`, `test_events_catalogue.gd` and `event_catalogue.gd`, which T3 changes too, and it takes them in with its own merge of `main` when it is picked up.
+One mechanism a pull request, one fresh builder each. Each brief reads its file list again from `origin/main`.
 
 **N0 (the cost table prints the pass from the far sidewalk) and N1 (the caret asks its field at both projected places) are built. N2 to N7 are not built**: they carry a distance object whose answer is now a multiplication. The contracts N5 would have changed (`furthest()`, `bound()`) read the row's own radii and so hold the scaled ones as they are.
 
