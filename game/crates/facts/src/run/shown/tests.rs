@@ -241,3 +241,85 @@ fn walls_never_photographed_are_bare_when_given_back() {
     walls.give_back();
     assert!(!walls.has_sheet(at(1, 1)));
 }
+
+#[test]
+fn a_reset_forgets_the_dawn_with_the_rest() {
+    let mut hints = ledger();
+    hints.record_show("way_to_park", false);
+    hints.photograph();
+    hints.reset();
+    hints.give_back();
+    assert_eq!(hints, ledger());
+    let mut bag = PelicanState::new();
+    bag.count_a_draw();
+    bag.photograph();
+    bag.reset();
+    bag.give_back();
+    assert_eq!(bag, PelicanState::new());
+    let mut walls = PosterState::new();
+    walls.paste(at(1, 1), RULES, false, 1);
+    walls.mark_pasted_through(4);
+    walls.count_a_tear();
+    walls.photograph();
+    walls.reset();
+    assert_eq!(walls, PosterState::new());
+    walls.give_back();
+    assert_eq!(walls, PosterState::new());
+}
+
+#[test]
+fn a_day_lost_puts_the_walls_back_to_the_dawns_day_and_tears() {
+    let mut walls = PosterState::new();
+    walls.mark_pasted_through(2);
+    walls.count_a_tear();
+    walls.photograph();
+    walls.mark_pasted_through(3);
+    walls.count_a_tear();
+    walls.give_back();
+    assert_eq!((walls.pasted_through(), walls.tears_made()), (2, 1));
+}
+
+#[test]
+fn a_tile_with_no_sheet_is_neither_whole_nor_torn() {
+    let walls = PosterState::new();
+    assert!(!walls.has_intact_sheet(at(2, 2)));
+    assert!(!walls.is_torn(at(2, 2)));
+    assert!(!walls.has_sheet(at(2, 2)));
+}
+
+#[test]
+fn a_sheet_beneath_keeps_its_tear() {
+    let mut walls = PosterState::new();
+    walls.paste(at(1, 2), RULES, false, 1);
+    walls.tear(at(1, 2), 3);
+    walls.paste(at(1, 2), LEADER, true, 1);
+    let sheet = walls.sheet_at(at(1, 2)).expect("a sheet");
+    assert_eq!((sheet.under, sheet.under_tear), (RULES, 3));
+    assert_eq!(sheet.tear, PosterState::INTACT, "the sheet on top is new");
+}
+
+/// The save writes -1 for no tear and for no sheet beneath.
+#[test]
+fn the_save_writes_no_tear_and_nothing_beneath_as_minus_one() {
+    let mut walls = PosterState::new();
+    walls.paste(at(1, 2), RULES, false, 1);
+    let rows = walls.to_data();
+    assert_eq!(
+        rows.get("cells").map(|cells| cells.write("", false)),
+        Some(r#"[{"x":1,"y":2,"k":0,"t":-1,"u":-1,"ut":-1,"s":1}]"#.to_owned())
+    );
+}
+
+#[test]
+fn a_row_of_a_save_that_lacks_a_field_is_left_out_and_an_empty_dawn_is_none() {
+    let data = Json::parse(
+        r#"{"cells":[{"x":1,"y":1,"k":0,"t":-1,"u":-1,"ut":-1},{"x":2,"y":1,"k":0,"t":-1,"u":-1,"ut":-1,"s":1}],"dawn":{}}"#,
+    )
+    .expect("the text is JSON");
+    let mut walls = PosterState::new();
+    walls.restore(&data);
+    assert_eq!(walls.cells().len(), 1);
+    assert!(walls.has_sheet(at(2, 1)));
+    walls.give_back();
+    assert_eq!(walls, PosterState::new(), "no dawn was photographed");
+}

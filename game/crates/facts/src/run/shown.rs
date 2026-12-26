@@ -56,28 +56,34 @@ impl HintLedger {
     }
 
     pub fn reset(&mut self) {
-        self.shown.clear();
-        self.dawn_shown.clear();
+        // Each walk takes the ledger apart with no `..`: a field added later does not compile until it is in each.
+        let Self { shown, dawn_shown } = self;
+        shown.clear();
+        dawn_shown.clear();
     }
 
     pub fn photograph(&mut self) {
-        self.dawn_shown = self.shown.clone();
+        let Self { shown, dawn_shown } = self;
+        dawn_shown.clone_from(shown);
     }
 
     pub fn give_back(&mut self) {
-        self.shown = self.dawn_shown.clone();
+        let Self { shown, dawn_shown } = self;
+        shown.clone_from(dawn_shown);
     }
 
     pub fn to_data(&self) -> Json {
+        let Self { shown, dawn_shown } = self;
         record([
-            ("shown", counts_as_data(&self.shown)),
-            ("dawn_shown", counts_as_data(&self.dawn_shown)),
+            ("shown", counts_as_data(shown)),
+            ("dawn_shown", counts_as_data(dawn_shown)),
         ])
     }
 
     pub fn restore(&mut self, data: &Json) {
-        self.shown = counts_from_data(data.get("shown"));
-        self.dawn_shown = counts_from_data(data.get("dawn_shown"));
+        let Self { shown, dawn_shown } = self;
+        *shown = counts_from_data(data.get("shown"));
+        *dawn_shown = counts_from_data(data.get("dawn_shown"));
     }
 }
 
@@ -104,32 +110,34 @@ impl PelicanState {
     }
 
     pub fn reset(&mut self) {
-        self.draws = 0;
-        self.dawn = 0;
+        let Self { draws, dawn } = self;
+        *draws = 0;
+        *dawn = 0;
     }
 
     /// Photographs the count as the attempt about to be played found it.
     pub fn photograph(&mut self) {
-        self.dawn = self.draws;
+        let Self { draws, dawn } = self;
+        *dawn = *draws;
     }
 
     /// Puts the count back where the photograph found it.
     pub fn give_back(&mut self) {
-        self.draws = self.dawn;
+        let Self { draws, dawn } = self;
+        *draws = *dawn;
     }
 
     /// Everything a save carries, the photograph included, as plain JSON-safe values.
     pub fn to_data(&self) -> Json {
-        record([
-            ("draws", Json::Whole(self.draws)),
-            ("dawn", Json::Whole(self.dawn)),
-        ])
+        let Self { draws, dawn } = self;
+        record([("draws", Json::Whole(*draws)), ("dawn", Json::Whole(*dawn))])
     }
 
     /// The other half of `to_data()`. JSON has no integer type, so every number is cast.
     pub fn restore(&mut self, data: &Json) {
-        self.draws = whole(data.get("draws")).unwrap_or(0);
-        self.dawn = whole(data.get("dawn")).unwrap_or(0);
+        let Self { draws, dawn } = self;
+        *draws = whole(data.get("draws")).unwrap_or(0);
+        *dawn = whole(data.get("dawn")).unwrap_or(0);
     }
 }
 
@@ -157,10 +165,17 @@ impl PosterState {
     pub const NONE: i64 = -1;
 
     pub fn reset(&mut self) {
-        self.cells.clear();
-        self.pasted_through = 0;
-        self.tears = 0;
-        self.dawn = None;
+        // Each walk takes the walls apart with no `..`: a field added later does not compile until it is in each.
+        let Self {
+            cells,
+            pasted_through,
+            tears,
+            dawn,
+        } = self;
+        cells.clear();
+        *pasted_through = 0;
+        *tears = 0;
+        *dawn = None;
     }
 
     /// Every cell with a sheet, `Vector2i` front tile -> its cell (`_cells`): the record itself, which a reader
@@ -246,42 +261,80 @@ impl PosterState {
 
     /// Photographs the walls as the attempt about to be played found them. See the class note.
     pub fn photograph(&mut self) {
-        self.dawn = Some(PosterDawn {
-            cells: self.cells.clone(),
-            pasted_through: self.pasted_through,
-            tears: self.tears,
+        let Self {
+            cells,
+            pasted_through,
+            tears,
+            dawn,
+        } = self;
+        *dawn = Some(PosterDawn {
+            cells: cells.clone(),
+            pasted_through: *pasted_through,
+            tears: *tears,
         });
     }
 
     /// Puts the walls back where the photograph found them.
     pub fn give_back(&mut self) {
-        let Some(dawn) = self.dawn.clone() else {
+        let Some(photographed) = self.dawn.clone() else {
             self.reset();
             return;
         };
-        self.cells = dawn.cells;
-        self.pasted_through = dawn.pasted_through;
-        self.tears = dawn.tears;
+        let PosterDawn {
+            cells: dawn_cells,
+            pasted_through: dawn_pasted_through,
+            tears: dawn_tears,
+        } = photographed;
+        let Self {
+            cells,
+            pasted_through,
+            tears,
+            // The photograph stays for another attempt.
+            dawn: _,
+        } = self;
+        *cells = dawn_cells;
+        *pasted_through = dawn_pasted_through;
+        *tears = dawn_tears;
     }
 
     /// Everything a save carries, the photograph included, as plain JSON-safe values.
     pub fn to_data(&self) -> Json {
-        let dawn = match &self.dawn {
-            Some(dawn) => walls_as_data(&dawn.cells, dawn.pasted_through, dawn.tears),
+        let Self {
+            cells,
+            pasted_through,
+            tears,
+            dawn,
+        } = self;
+        let dawn = match dawn {
+            Some(PosterDawn {
+                cells,
+                pasted_through,
+                tears,
+            }) => walls_as_data(cells, *pasted_through, *tears),
             None => record([]),
         };
-        let mut data = walls_entries(&self.cells, self.pasted_through, self.tears);
+        let mut data = walls_entries(cells, *pasted_through, *tears);
         data.insert("dawn".to_owned(), dawn);
         Json::Record(data)
     }
 
     /// The other half of `to_data()`. JSON has no integer type, so every number is cast.
     pub fn restore(&mut self, data: &Json) {
-        let walls = walls_from_data(data);
-        self.cells = walls.cells;
-        self.pasted_through = walls.pasted_through;
-        self.tears = walls.tears;
-        self.dawn = match data.get("dawn") {
+        let PosterDawn {
+            cells: saved_cells,
+            pasted_through: saved_pasted_through,
+            tears: saved_tears,
+        } = walls_from_data(data);
+        let Self {
+            cells,
+            pasted_through,
+            tears,
+            dawn,
+        } = self;
+        *cells = saved_cells;
+        *pasted_through = saved_pasted_through;
+        *tears = saved_tears;
+        *dawn = match data.get("dawn") {
             Some(dawn @ Json::Record(entries)) if !entries.is_empty() => {
                 Some(walls_from_data(dawn))
             }
@@ -350,14 +403,21 @@ fn walls_entries(
     let rows = cells
         .iter()
         .map(|(tile, cell)| {
+            let PosterCell {
+                kind,
+                tear,
+                under,
+                under_tear,
+                side,
+            } = *cell;
             record([
                 ("x", Json::Whole(i64::from(tile.x))),
                 ("y", Json::Whole(i64::from(tile.y))),
-                ("k", Json::Whole(cell.kind)),
-                ("t", Json::Whole(cell.tear)),
-                ("u", Json::Whole(cell.under)),
-                ("ut", Json::Whole(cell.under_tear)),
-                ("s", Json::Whole(cell.side)),
+                ("k", Json::Whole(kind)),
+                ("t", Json::Whole(tear)),
+                ("u", Json::Whole(under)),
+                ("ut", Json::Whole(under_tear)),
+                ("s", Json::Whole(side)),
             ])
         })
         .collect();

@@ -242,3 +242,166 @@ fn a_run_written_as_a_result_reads_back_as_its_data() {
         &record([("data", Json::Text(text.to_owned()))])
     ));
 }
+
+/// A run with something in every part that the save holds, the dawn's photograph and what came after it both.
+fn spent() -> RunState {
+    let mut run = RunState::new();
+    run.start_run(4242, &mut Vec::new());
+    run.header_mut().set_day(9);
+    run.header_mut().set_nerves(2);
+    run.header_mut().set_ending(Ending::Neutral);
+    run.header_mut().set_play_ticks(900);
+    run.resistance_mut().complete(1, true);
+    run.attempt_spend_mut().consume_one_shot("street_fire");
+    run.add_scar("fire", Vec2 { x: 16.0, y: 32.0 });
+    run.settled_mut().remember(8, Cell { x: 3, y: 4 });
+    run.facts_mut().set_escape_section(1);
+    run.facts_mut()
+        .record_completed_alley_tile(Cell { x: 5, y: 6 });
+    run.facts_mut().remember_fenced_park(Cell { x: 7, y: 8 }, 2);
+    run.facts_mut().set_last_day_seconds(61.5);
+    run.facts_mut().note_a_reload_mid_day();
+    run.posters_mut().paste(Cell { x: 9, y: 10 }, 1, false, 1);
+    run.posters_mut().mark_pasted_through(9);
+    run.posters_mut().count_a_tear();
+    run.pelican_mut().count_a_draw();
+    run.hints_mut().record_show("walk_wide", false);
+    run.photograph();
+    run.resistance_mut().fail(2);
+    run.resistance_mut().record_the_sabotage();
+    run.resistance_mut().pick_up_package();
+    run.attempt_spend_mut().consume_one_shot("later");
+    run.add_scar("crash", Vec2 { x: 48.0, y: 0.0 });
+    run.posters_mut().paste(Cell { x: 11, y: 12 }, 2, false, -1);
+    run.pelican_mut().count_a_draw();
+    run.hints_mut().record_show("use_zebra", false);
+    run
+}
+
+/// With its keys as they stand, since a run keeps the order its dictionaries came in.
+fn through_a_file(data: &Json) -> Json {
+    Json::parse(&data.write("", false)).expect("what was written is JSON")
+}
+
+#[test]
+fn every_part_comes_back_from_a_save_as_it_was_written_over_any_run() {
+    let run = spent();
+    let data = through_a_file(&run.run_data());
+    for mut onto in [RunState::new(), spent()] {
+        onto.restore_run_data(&data);
+        assert_eq!(onto, run);
+    }
+    let mut onto = spent();
+    onto.restore_run_data(&record([]));
+    let mut bare = RunState::new();
+    bare.restore_run_data(&record([]));
+    assert_eq!(onto, bare, "nothing of the run before stays");
+}
+
+#[test]
+fn a_run_begun_over_a_spent_one_is_the_run_begun_new() {
+    let mut over = spent();
+    over.restore_mode(true);
+    over.restore_checkpoint(Some(&record([("state", Json::Null)])));
+    over.start_run(7, &mut Vec::new());
+    let mut new = RunState::new();
+    new.start_run(7, &mut Vec::new());
+    assert_eq!(over, new);
+}
+
+/// A rider whose key holds something other than a record is left as a new run has it.
+#[test]
+fn a_rider_that_holds_no_record_is_left_bare() {
+    let mut data = spent().run_data().as_record().expect("a record").clone();
+    for key in ["posters", "pelican", "hints"] {
+        data.insert(key.to_owned(), Json::Whole(5));
+    }
+    let mut run = spent();
+    run.restore_run_data(&Json::Record(data));
+    let new = RunState::new();
+    assert_eq!(run.posters(), new.posters());
+    assert_eq!(run.pelican(), new.pelican());
+    assert_eq!(run.hints(), new.hints());
+}
+
+/// The old registry writes the facts, then each rider under its own key, then the state.
+#[test]
+fn the_parts_stand_in_the_order_the_old_game_writes_them() {
+    let data = spent().run_data();
+    let keys: Vec<&str> = data
+        .as_record()
+        .expect("a record")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys[keys.len() - 4..],
+        ["posters", "pelican", "hints", "state"]
+    );
+    assert_eq!(keys[0], "escape_section");
+}
+
+#[test]
+fn the_parent_is_the_father_when_the_runs_own_stream_draws_one() {
+    let mut seen = [false, false];
+    for seed in 0..40 {
+        let mut run = RunState::new();
+        run.start_run(seed, &mut Vec::new());
+        let drawn = run.run_rng("player-presentation").randi_range(0, 1);
+        assert_eq!(run.header().parent_is_father(), drawn == 1, "seed {seed}");
+        seen[usize::from(run.header().parent_is_father())] = true;
+    }
+    assert_eq!(seen, [true, true]);
+}
+
+#[test]
+fn a_stream_of_the_run_is_drawn_from_its_seed_and_name() {
+    let mut run = RunState::new();
+    run.header_mut().use_seed(4242);
+    run.header_mut().set_day(3);
+    assert_eq!(
+        run.run_rng("bag"),
+        Random::new(base::hash::hash_text("4242:run:bag"))
+    );
+}
+
+#[test]
+fn the_goal_reached_offers_the_sabotage_and_a_scar_keeps_its_day() {
+    let mut run = RunState::new();
+    run.resistance_mut()
+        .set_progress(tuning::RESISTANCE_GOAL - 1);
+    assert!(!run.sabotage_available());
+    run.resistance_mut().set_progress(tuning::RESISTANCE_GOAL);
+    assert!(run.sabotage_available());
+    run.header_mut().set_day(5);
+    run.add_scar("fire", Vec2 { x: 1.0, y: 1.0 });
+    assert_eq!(run.attempt_spend().scars()[0].since_day, 5);
+}
+
+/// A time already run is rounded to the millisecond, and a countdown's hundredth that a float holds just short of
+/// is not lost.
+#[test]
+fn the_clocks_round_as_the_old_ones_do() {
+    assert_eq!(RunState::format_clock(1.9996), "0:02.000");
+    assert_eq!(RunState::format_clock_hundredths(0.29), "0:00.29");
+    assert_eq!(RunState::format_clock_seconds(125.0), "2:05");
+}
+
+#[test]
+fn a_run_written_as_a_result_is_read_back_and_a_fault_is_named() {
+    let run = loaded("written");
+    let back = RunState::read_result(&run.to_json()).expect("the run is read");
+    assert!(same(&back.run_data(), &run.run_data()));
+    for (value, why) in [
+        (record([]), "no text"),
+        (record([("data", Json::Whole(1))]), "no text"),
+    ] {
+        let fault = RunState::read_result(&value).expect_err("a fault");
+        assert_eq!((fault.at.as_str(), fault.why.as_str()), ("value.data", why));
+    }
+    let broken = record([("data", Json::Text("{".to_owned()))]);
+    assert_eq!(
+        RunState::read_result(&broken).expect_err("a fault").at,
+        "value.data"
+    );
+}

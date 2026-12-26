@@ -3,6 +3,7 @@
 //! log's lines, which the old log's comparison reads word for word.
 
 use super::*;
+use crate::record::record;
 
 fn run_of(seed: i64) -> RunState {
     let mut run = RunState::new();
@@ -347,5 +348,237 @@ fn a_won_building_settles_nothing_and_the_city_ends_the_run_with_no_nerve_back()
     assert_eq!(
         (run.header().nerves(), run.facts().escape_section()),
         (3, 0)
+    );
+}
+
+#[test]
+fn an_empty_record_or_none_is_no_checkpoint() {
+    let mut run = run_of(SEED);
+    for kept in [record([]), Json::Null, Json::Whole(3)] {
+        run.restore_checkpoint(Some(&record([("state", Json::Null)])));
+        assert!(run.checkpoint().is_some());
+        run.restore_checkpoint(Some(&kept));
+        assert!(run.checkpoint().is_none(), "{kept:?}");
+    }
+}
+
+#[test]
+fn a_block_is_listed_once_and_one_at_no_place_not_at_all() {
+    let mut run = run_of(SEED);
+    for (day, x) in [(1, 7), (2, 7), (3, -1)] {
+        run.header_mut().set_day(day);
+        run.remember_where_she_settled(Cell { x, y: 0 }, &mut RunTrace::new());
+    }
+    run.header_mut().set_day(4);
+    assert!(run.settled_this_act().is_empty(), "day 4 is a new act");
+    for (day, x) in [(4, 7), (5, 7), (6, -1)] {
+        run.header_mut().set_day(day);
+        run.remember_where_she_settled(Cell { x, y: 0 }, &mut RunTrace::new());
+    }
+    run.header_mut().set_day(7);
+    assert_eq!(run.settled_this_act(), [Cell { x: 7, y: 0 }]);
+}
+
+#[test]
+fn the_package_is_put_down_before_the_dawn_is_kept() {
+    let mut run = run_of(SEED);
+    run.resistance_mut().pick_up_package();
+    begin(&mut run);
+    run.resistance_mut().pick_up_package();
+    finish(&mut run, DayResult::LostCrying);
+    assert!(
+        !run.resistance().is_carrying_package(),
+        "the dawn has an empty pram"
+    );
+}
+
+#[test]
+fn a_won_day_keeps_what_it_did_through_a_loss_on_the_next() {
+    let mut run = run_of(SEED);
+    begin(&mut run);
+    run.complete_resistance_step(1, true, &mut Vec::new());
+    finish(&mut run, DayResult::Won);
+    finish(&mut run, DayResult::LostTimeout);
+    assert!(run.resistance().has_completed(1));
+}
+
+/// A save can hold a day past the run's length, which is the last day all the same.
+#[test]
+fn a_day_past_the_last_is_still_the_last() {
+    let mut run = run_of(SEED);
+    run.header_mut().set_day(LAST_DAY - 1);
+    assert!(!run.is_final_day());
+    run.header_mut().set_day(LAST_DAY + 1);
+    assert!(run.is_final_day());
+}
+
+/// Only a day below zero means today: the old game's days are drawn from the text `seed:day:stream`, which day 0
+/// is a row of like any other.
+#[test]
+fn a_days_row_is_drawn_from_its_seed_day_and_stream() {
+    let mut run = run_of(SEED);
+    run.header_mut().set_day(5);
+    let drawn = |text: &str| Random::new(base::hash::hash_text(text));
+    assert_eq!(run.day_rng(0, "events"), drawn("4242:0:events"));
+    assert_eq!(run.day_rng(9, "crowd"), drawn("4242:9:crowd"));
+    assert_eq!(run.day_rng(-1, "crowd"), drawn("4242:5:crowd"));
+}
+
+/// Finishes the day and answers what was told and what the run log holds.
+fn told(run: &mut RunState, result: DayResult) -> (Vec<RunNews>, Vec<(&'static str, String)>) {
+    let mut news = Vec::new();
+    let mut trace = RunTrace::new();
+    run.finish_day(result, None, &mut news, &mut trace);
+    (news, lines(&mut trace))
+}
+
+fn lines(trace: &mut RunTrace) -> Vec<(&'static str, String)> {
+    trace
+        .take()
+        .into_iter()
+        .map(|note| (note.kind, note.text))
+        .collect()
+}
+
+#[test]
+fn a_loss_and_a_win_tell_the_nerves_and_progress_only_where_they_changed() {
+    let mut run = run_of(SEED);
+    begin(&mut run);
+    assert_eq!(
+        told(&mut run, DayResult::LostTimeout).0,
+        [RunNews::NervesChanged(tuning::STARTING_NERVES - 1)],
+        "a day that took nothing with it tells no progress"
+    );
+    assert_eq!(
+        told(&mut run, DayResult::Won).0,
+        [RunNews::NervesChanged(tuning::STARTING_NERVES)]
+    );
+    assert!(
+        told(&mut run, DayResult::Won).0.is_empty(),
+        "nothing to regain"
+    );
+}
+
+#[test]
+fn going_back_tells_the_nerves_then_the_progress() {
+    let mut run = run_of(SEED);
+    run.header_mut().set_nerves(1);
+    assert_eq!(
+        told(&mut run, DayResult::LostTimeout).0,
+        [
+            RunNews::NervesChanged(0),
+            RunNews::NervesChanged(tuning::STARTING_NERVES),
+            RunNews::ResistanceProgressChanged(0),
+            RunNews::WentBackToACheckpoint {
+                to_day: 1,
+                lost_on: 1
+            },
+        ]
+    );
+}
+
+/// The old log's lines, which are compared word for word.
+#[test]
+fn every_line_of_the_log_is_the_old_logs() {
+    let mut run = run_of(SEED);
+    let mut trace = RunTrace::new();
+    run.remember_where_she_settled(Cell { x: 3, y: 4 }, &mut trace);
+    run.remember_where_she_settled(Cell { x: 5, y: 6 }, &mut trace);
+    assert_eq!(
+        lines(&mut trace),
+        [(
+            "calm",
+            format!(
+                "settled in the calm block {}; tomorrow will know",
+                base::run_trace::tile(Cell { x: 3, y: 4 })
+            )
+        )],
+        "a day is written once"
+    );
+    run.choose_mode(false, &mut trace);
+    run.choose_mode(true, &mut trace);
+    assert_eq!(
+        lines(&mut trace),
+        [
+            (
+                "nerve",
+                "normal mode: the last nerve goes back to the latest checkpoint".to_owned()
+            ),
+            ("nerve", "hard mode: the last nerve ends the run".to_owned()),
+        ]
+    );
+    run.choose_mode(false, &mut trace);
+    lines(&mut trace);
+    run.header_mut().set_day(4);
+    run.begin_day(&mut Vec::new(), &mut trace);
+    assert_eq!(
+        lines(&mut trace),
+        [(
+            "nerve",
+            "day 4's dawn is the checkpoint a run out of nerves goes back to".to_owned()
+        )]
+    );
+    run.header_mut().set_nerves(1);
+    assert_eq!(
+        told(&mut run, DayResult::LostCrying).1,
+        [
+            ("nerve", "spent a nerve on day 4 (act 2); 0 left".to_owned()),
+            (
+                "nerve",
+                "out of nerves on day 4 — back to day 4's dawn, with every nerve".to_owned()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_hard_runs_last_nerve_is_told_as_the_bad_ending() {
+    let mut run = run_of(SEED);
+    run.restore_mode(true);
+    run.header_mut().set_nerves(1);
+    assert_eq!(
+        told(&mut run, DayResult::LostTimeout).1,
+        [
+            ("nerve", "spent a nerve on day 1 (act 1); 0 left".to_owned()),
+            (
+                "ending",
+                format!(
+                    "bad on day 1 — resistance 0/{}, sabotage not done, played 0:00.000",
+                    tuning::RESISTANCE_GOAL
+                )
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_good_end_and_a_loss_in_the_escape_are_told() {
+    let mut run = run_of(SEED);
+    run.restore_mode(true);
+    run.header_mut().set_nerves(3);
+    let building = section(rows::day_spec::Section::Building);
+    let mut trace = RunTrace::new();
+    run.finish_day(
+        DayResult::LostHardFail,
+        Some(&building),
+        &mut Vec::new(),
+        &mut trace,
+    );
+    assert_eq!(
+        lines(&mut trace),
+        [("nerve", "spent a nerve in the escape; 2 left".to_owned())]
+    );
+    run.header_mut().set_day(LAST_DAY);
+    run.resistance_mut().set_progress(tuning::RESISTANCE_GOAL);
+    run.resistance_mut().record_the_sabotage();
+    assert_eq!(
+        told(&mut run, DayResult::Won).1,
+        [(
+            "ending",
+            format!(
+                "good on day {LAST_DAY} — resistance {goal}/{goal}, sabotage done, played 0:00.000",
+                goal = tuning::RESISTANCE_GOAL
+            )
+        )]
     );
 }

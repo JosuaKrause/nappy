@@ -50,57 +50,110 @@ impl RunState {
     /// pelican and hints beside it, each under a key of its own). The save
     /// of the old game and of this one are the same text. Old name: `RunStateRegistry.run_data()`.
     pub fn run_data(&self) -> Json {
+        // Every walk over the parts takes the run apart with no `..`, so that a part added later does not compile until
+        // each walk has said what it does with it.
+        let Self {
+            // These four are under "state" (`state_data()`).
+            header: _,
+            resistance: _,
+            attempt_spend: _,
+            settled: _,
+            facts,
+            posters,
+            pelican,
+            hints,
+            // The mode and the checkpoint stand in the save's file beside the run, not in the run's data.
+            calendar: _,
+        } = self;
         let mut data = OrderedMap::new();
-        merge(&mut data, self.facts.to_data());
-        data.insert("posters".to_owned(), self.posters.to_data());
-        data.insert("pelican".to_owned(), self.pelican.to_data());
-        data.insert("hints".to_owned(), self.hints.to_data());
+        merge(&mut data, facts.to_data());
+        data.insert("posters".to_owned(), posters.to_data());
+        data.insert("pelican".to_owned(), pelican.to_data());
+        data.insert("hints".to_owned(), hints.to_data());
         data.insert("state".to_owned(), Json::Record(self.state_data()));
         Json::Record(data)
     }
 
     /// Reads what `run_data()` gives, an old save's as well. A key that is missing leaves its part as a new run has it.
     pub fn restore_run_data(&mut self, data: &Json) {
+        let Self {
+            header,
+            resistance,
+            attempt_spend,
+            settled,
+            facts,
+            posters,
+            pelican,
+            hints,
+            // The save's file holds the mode and the checkpoint; its reader puts them back (`restore_mode()`,
+            // `restore_checkpoint()`).
+            calendar: _,
+        } = self;
         let nothing = record([]);
         let state = data.get("state").unwrap_or(&nothing);
-        self.header.restore(state);
-        self.resistance.restore(state);
-        self.attempt_spend.restore(state);
-        self.settled.restore(state);
-        // Each rider is reset first, so a save that never wrote its key leaves it where a new run holds it.
-        self.facts.reset();
-        self.facts.restore(data);
-        self.posters.reset();
-        if let Some(posters) = nested(data, "posters", &nothing) {
-            self.posters.restore(posters);
+        header.restore(state);
+        resistance.restore(state);
+        attempt_spend.restore(state);
+        settled.restore(state);
+        // Each rider is reset first, so a save that holds no record under its key leaves it where a new run holds it.
+        facts.reset();
+        facts.restore(data);
+        posters.reset();
+        if let Some(found) = nested(data, "posters", &nothing) {
+            posters.restore(found);
         }
-        self.pelican.reset();
-        if let Some(pelican) = nested(data, "pelican", &nothing) {
-            self.pelican.restore(pelican);
+        pelican.reset();
+        if let Some(found) = nested(data, "pelican", &nothing) {
+            pelican.restore(found);
         }
-        self.hints.reset();
-        if let Some(hints) = nested(data, "hints", &nothing) {
-            self.hints.restore(hints);
+        hints.reset();
+        if let Some(found) = nested(data, "hints", &nothing) {
+            hints.restore(found);
         }
     }
 
     /// Keeps the run as it stands at this dawn, for an attempt that is begun again (`give_back()`). Each part keeps what
     /// an attempt spends and nothing else. Old name: `RunStateRegistry.photograph()`.
     pub fn photograph(&mut self) {
-        self.resistance.photograph();
-        self.attempt_spend.photograph();
-        self.posters.photograph();
-        self.pelican.photograph();
-        self.hints.photograph();
+        let Self {
+            // Who and where the run is, where she settled and the facts beside the snapshot are not an attempt's to
+            // spend, and the calendar holds the dawn of the checkpoint itself.
+            header: _,
+            resistance,
+            attempt_spend,
+            settled: _,
+            facts: _,
+            posters,
+            pelican,
+            hints,
+            calendar: _,
+        } = self;
+        resistance.photograph();
+        attempt_spend.photograph();
+        posters.photograph();
+        pelican.photograph();
+        hints.photograph();
     }
 
     /// Puts back what `photograph()` kept.
     pub fn give_back(&mut self) {
-        self.resistance.give_back();
-        self.attempt_spend.give_back();
-        self.posters.give_back();
-        self.pelican.give_back();
-        self.hints.give_back();
+        let Self {
+            // The same parts as `photograph()`.
+            header: _,
+            resistance,
+            attempt_spend,
+            settled: _,
+            facts: _,
+            posters,
+            pelican,
+            hints,
+            calendar: _,
+        } = self;
+        resistance.give_back();
+        attempt_spend.give_back();
+        posters.give_back();
+        pelican.give_back();
+        hints.give_back();
     }
 
     pub fn header_mut(&mut self) -> &mut RunHeader {
@@ -310,14 +363,27 @@ impl Default for RunState {
 impl RunState {
     /// Puts every part where a run that has just begun holds it, the seed and the parent apart.
     pub(super) fn reset_the_parts(&mut self) {
-        self.header.reset();
-        self.resistance.reset();
-        self.attempt_spend.reset();
-        self.settled.reset();
-        self.facts.reset();
-        self.posters.reset();
-        self.pelican.reset();
-        self.hints.reset();
+        let Self {
+            header,
+            resistance,
+            attempt_spend,
+            settled,
+            facts,
+            posters,
+            pelican,
+            hints,
+            // Its mode and checkpoint are put back by whoever begins a run (`start_run()`), and a run sent back keeps
+            // them.
+            calendar: _,
+        } = self;
+        header.reset();
+        resistance.reset();
+        attempt_spend.reset();
+        settled.reset();
+        facts.reset();
+        posters.reset();
+        pelican.reset();
+        hints.reset();
     }
 
     /// Where she settled each day, which the calendar asks.
@@ -327,11 +393,23 @@ impl RunState {
 
     /// The flat `"state"` of the save: the header, the resistance, what an attempt spends and where she settled.
     fn state_data(&self) -> OrderedMap<String, Json> {
+        let Self {
+            header,
+            resistance,
+            attempt_spend,
+            settled,
+            // These stand beside "state", under keys of their own (`run_data()`), and the calendar nowhere.
+            facts: _,
+            posters: _,
+            pelican: _,
+            hints: _,
+            calendar: _,
+        } = self;
         let mut state = OrderedMap::new();
-        merge(&mut state, self.header.to_data());
-        merge(&mut state, self.resistance.to_data());
-        merge(&mut state, self.attempt_spend.to_data());
-        merge(&mut state, self.settled.to_data());
+        merge(&mut state, header.to_data());
+        merge(&mut state, resistance.to_data());
+        merge(&mut state, attempt_spend.to_data());
+        merge(&mut state, settled.to_data());
         state
     }
 }
@@ -355,6 +433,13 @@ impl Recorded for RunState {
     }
 
     fn from_json(value: &Json, _over: &Reading<'_>) -> Result<Self, NotRead> {
+        Self::read_result(value)
+    }
+}
+
+impl RunState {
+    /// The run a file's value holds. It needs nothing that is read before it.
+    fn read_result(value: &Json) -> Result<Self, NotRead> {
         let fault = |why: &str| NotRead {
             at: "value.data".to_owned(),
             why: why.to_owned(),

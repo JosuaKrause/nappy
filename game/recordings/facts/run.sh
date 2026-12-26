@@ -37,6 +37,12 @@ fi
 mkdir -p "$folder"
 folder="$(cd "$folder" && pwd)"
 
+# A checkout whose sheets are not baked answers without saying that things have no body, so it is not asked.
+if ! "$root/tools/bake-atlases.sh" --check >/dev/null; then
+    echo "run.sh: the sheets are not baked here; run tools/bake-atlases.sh first" >&2
+    exit 1
+fi
+
 "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/facts/run.gd -- \
     "$folder/run.json" "$seeds" "$steps"
 (cd "$folder" && sha256sum run.json)

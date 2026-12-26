@@ -298,11 +298,12 @@ pub(crate) fn record<const N: usize>(entries: [(&str, Json); N]) -> Json {
     )
 }
 
-/// Adds the entries of the record `from` to `into`, as `Dictionary.merge()` does.
+/// Adds the entries of the record `from` to `into`, as `Dictionary.merge()` does: a key that is there keeps what it
+/// holds.
 pub(crate) fn merge(into: &mut OrderedMap<String, Json>, from: Json) {
     if let Json::Record(entries) = from {
         for (key, value) in entries.iter() {
-            into.insert(key.clone(), value.clone());
+            into.get_or_insert_with(key.clone(), || value.clone());
         }
     }
 }

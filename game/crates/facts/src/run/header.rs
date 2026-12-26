@@ -97,34 +97,60 @@ impl RunHeader {
     /// Back to day 1 with every nerve and no ending. The seed and the presentation are the run's identity and are
     /// set by `RunState.start_run()`, not here.
     pub fn reset(&mut self) {
-        self.day = 1;
-        self.nerves = tuning::STARTING_NERVES;
-        self.ending = Ending::None;
-        self.play_ticks = 0;
+        let Self {
+            run_seed: _,
+            player_is_male: _,
+            day,
+            nerves,
+            ending,
+            play_ticks,
+        } = self;
+        *day = 1;
+        *nerves = tuning::STARTING_NERVES;
+        *ending = Ending::None;
+        *play_ticks = 0;
     }
 
     pub fn to_data(&self) -> Json {
+        // Taken apart with no `..`, so that a field added later does not compile until it is saved and read.
+        let Self {
+            run_seed,
+            player_is_male,
+            day,
+            nerves,
+            ending,
+            // Saved as seconds.
+            play_ticks: _,
+        } = self;
         record([
-            ("run_seed", Json::Whole(self.run_seed)),
-            ("player_is_male", Json::Bool(self.player_is_male)),
-            ("day", Json::Whole(self.day)),
-            ("nerves", Json::Whole(self.nerves)),
-            ("ending", Json::Whole(ending_number(self.ending))),
+            ("run_seed", Json::Whole(*run_seed)),
+            ("player_is_male", Json::Bool(*player_is_male)),
+            ("day", Json::Whole(*day)),
+            ("nerves", Json::Whole(*nerves)),
+            ("ending", Json::Whole(ending_number(*ending))),
             ("play_seconds", Json::Number(self.play_seconds())),
         ])
     }
 
     pub fn restore(&mut self, data: &Json) {
         let fresh = Self::new();
-        self.run_seed = whole(data.get("run_seed")).unwrap_or(fresh.run_seed);
-        self.player_is_male = truth(data.get("player_is_male")).unwrap_or(fresh.player_is_male);
-        self.day = whole(data.get("day")).unwrap_or(fresh.day);
-        self.nerves = whole(data.get("nerves")).unwrap_or(fresh.nerves);
-        self.ending = whole(data.get("ending"))
+        let Self {
+            run_seed,
+            player_is_male,
+            day,
+            nerves,
+            ending,
+            play_ticks,
+        } = self;
+        *run_seed = whole(data.get("run_seed")).unwrap_or(fresh.run_seed);
+        *player_is_male = truth(data.get("player_is_male")).unwrap_or(fresh.player_is_male);
+        *day = whole(data.get("day")).unwrap_or(fresh.day);
+        *nerves = whole(data.get("nerves")).unwrap_or(fresh.nerves);
+        *ending = whole(data.get("ending"))
             .and_then(ending_of)
             .unwrap_or(fresh.ending);
         // Saved as seconds, so any save's seconds load back to the nearest tick.
-        self.play_ticks = number(data.get("play_seconds")).map_or(fresh.play_ticks, |seconds| {
+        *play_ticks = number(data.get("play_seconds")).map_or(fresh.play_ticks, |seconds| {
             (seconds * tuning::STEPS_PER_SECOND as f64).round() as i64
         });
     }
@@ -223,40 +249,53 @@ impl RunFacts {
     }
 
     pub fn to_data(&self) -> Json {
-        let alley_tiles = self
-            .completed_resistance_alley_tiles
+        let Self {
+            escape_section,
+            completed_resistance_alley_tiles,
+            fenced_park,
+            fenced_park_act,
+            last_day_seconds,
+            reloaded_mid_day,
+        } = self;
+        let alley_tiles = completed_resistance_alley_tiles
             .iter()
             .map(|&tile| cell_record(tile))
             .collect();
         record([
-            ("escape_section", Json::Whole(self.escape_section)),
+            ("escape_section", Json::Whole(*escape_section)),
             ("completed_resistance_alley_tiles", Json::List(alley_tiles)),
-            ("fenced_park", cell_record(self.fenced_park)),
-            ("fenced_park_act", Json::Whole(self.fenced_park_act)),
-            ("last_day_seconds", Json::Number(self.last_day_seconds)),
-            ("reloaded_mid_day", Json::Bool(self.reloaded_mid_day)),
+            ("fenced_park", cell_record(*fenced_park)),
+            ("fenced_park_act", Json::Whole(*fenced_park_act)),
+            ("last_day_seconds", Json::Number(*last_day_seconds)),
+            ("reloaded_mid_day", Json::Bool(*reloaded_mid_day)),
         ])
     }
 
     pub fn restore(&mut self, data: &Json) {
         let fresh = Self::new();
-        self.escape_section = whole(data.get("escape_section")).unwrap_or(fresh.escape_section);
-        self.completed_resistance_alley_tiles = list(data.get("completed_resistance_alley_tiles"))
+        let Self {
+            escape_section,
+            completed_resistance_alley_tiles,
+            fenced_park,
+            fenced_park_act,
+            last_day_seconds,
+            reloaded_mid_day,
+        } = self;
+        *escape_section = whole(data.get("escape_section")).unwrap_or(fresh.escape_section);
+        *completed_resistance_alley_tiles = list(data.get("completed_resistance_alley_tiles"))
             .iter()
             .filter_map(cell_of)
             .collect();
-        self.fenced_park = match data.get("fenced_park") {
+        *fenced_park = match data.get("fenced_park") {
             Some(at @ Json::Record(_)) => Cell {
                 x: whole(at.get("x")).unwrap_or(-1) as i32,
                 y: whole(at.get("y")).unwrap_or(-1) as i32,
             },
             _ => fresh.fenced_park,
         };
-        self.fenced_park_act = whole(data.get("fenced_park_act")).unwrap_or(fresh.fenced_park_act);
-        self.last_day_seconds =
-            number(data.get("last_day_seconds")).unwrap_or(fresh.last_day_seconds);
-        self.reloaded_mid_day =
-            truth(data.get("reloaded_mid_day")).unwrap_or(fresh.reloaded_mid_day);
+        *fenced_park_act = whole(data.get("fenced_park_act")).unwrap_or(fresh.fenced_park_act);
+        *last_day_seconds = number(data.get("last_day_seconds")).unwrap_or(fresh.last_day_seconds);
+        *reloaded_mid_day = truth(data.get("reloaded_mid_day")).unwrap_or(fresh.reloaded_mid_day);
     }
 }
 
@@ -290,12 +329,13 @@ impl SettledState {
     }
 
     pub fn reset(&mut self) {
-        self.settled_in.clear();
+        let Self { settled_in } = self;
+        settled_in.clear();
     }
 
     pub fn to_data(&self) -> Json {
-        let settled = self
-            .settled_in
+        let Self { settled_in } = self;
+        let settled = settled_in
             .iter()
             .map(|(&day, &block)| {
                 record([
@@ -309,10 +349,11 @@ impl SettledState {
     }
 
     pub fn restore(&mut self, data: &Json) {
-        self.settled_in.clear();
+        let Self { settled_in } = self;
+        settled_in.clear();
         for raw in list(data.get("settled_in")) {
             if let (Some(day), Some(block)) = (whole(raw.get("day")), cell_of(raw)) {
-                self.settled_in.insert(day, block);
+                settled_in.insert(day, block);
             }
         }
     }

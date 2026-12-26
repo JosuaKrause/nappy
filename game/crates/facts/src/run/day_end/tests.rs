@@ -74,3 +74,69 @@ fn only_a_car_or_a_row_is_one_thing_to_show() {
         assert!(!LossCause::names_one_thing(named), "'{named}'");
     }
 }
+
+/// What a `DayEnd` can be asked beside what it began with, each a yes or no, in the order: shows its cause, a cause
+/// in view, a section, the escape, the run sent back, the run over.
+fn marked(end: &DayEnd) -> [bool; 6] {
+    [
+        end.shows_its_cause(),
+        end.has_a_cause_in_view(),
+        end.ends_a_section(),
+        end.continues_into_the_escape(),
+        end.sends_the_run_back(),
+        end.ends_the_run(),
+    ]
+}
+
+#[test]
+fn a_days_end_holds_what_it_ended_with_and_has_nothing_marked() {
+    let end = DayEnd::new(DayResult::LostCrying, "too loud", 71.5, 2);
+    assert_eq!(end.outcome(), DayResult::LostCrying);
+    assert_eq!(end.loss_reason(), "too loud");
+    assert_eq!(end.lasted_seconds(), 71.5);
+    assert_eq!(end.exit_taken(), 2);
+    assert_eq!(marked(&end), [false; 6]);
+    assert_eq!(end.cause_body(), None);
+}
+
+#[test]
+fn each_mark_sets_its_own_question_and_no_other() {
+    type Mark = fn(&mut DayEnd);
+    let marks: [(Mark, usize); 5] = [
+        (DayEnd::mark_to_show_its_cause, 0),
+        (DayEnd::mark_a_section, 2),
+        (DayEnd::mark_continuing_into_the_escape, 3),
+        (DayEnd::mark_sending_the_run_back, 4),
+        (DayEnd::mark_ending_the_run, 5),
+    ];
+    for (mark, asked) in marks {
+        let mut end = DayEnd::new(DayResult::Won, "", 0.0, -1);
+        mark(&mut end);
+        let mut expected = [false; 6];
+        expected[asked] = true;
+        assert_eq!(marked(&end), expected, "mark {asked}");
+    }
+}
+
+#[test]
+fn a_cause_stands_where_it_was_marked_with_its_body_where_it_has_one() {
+    let mut end = DayEnd::new(DayResult::LostHardFail, "", 3.0, -1);
+    let at = Vec2 { x: 40.0, y: 8.0 };
+    end.mark_caused_at(at, Some(&CauseBody::Car(12)));
+    assert_eq!(marked(&end), [false, true, false, false, false, false]);
+    assert_eq!(end.cause_stands_at(), at);
+    assert_eq!(end.cause_body(), Some(CauseBody::Car(12)));
+    end.mark_caused_at(at, None);
+    assert_eq!(end.cause_body(), None);
+}
+
+#[test]
+fn a_group_that_landed_nothing_is_still_the_one_named() {
+    assert_eq!(crying(&[("crowd", 0.0)]), "crowd");
+}
+
+#[test]
+fn a_name_of_two_words_is_hyphenated_whichever_way_it_came() {
+    assert_eq!(hard_fail("cyclist", "snow_plow"), "snow-plow");
+    assert_eq!(hard_fail("snow_plow", ""), "snow-plow");
+}

@@ -185,3 +185,119 @@ fn a_file_of_another_form_or_result_is_turned_away() {
     }
     assert!(read_file("not JSON", "pair", &PAIR).is_err());
 }
+
+/// Where the reader stops on a lone value written as `written`, for the ways of writing `KINDS` has no field for.
+fn stops(written: Written, text: &str) -> Option<String> {
+    check_written(&value(text), written, "v")
+        .err()
+        .map(|fault| fault.at)
+}
+
+#[test]
+fn bits_are_sixteen_small_digits_and_bytes_are_hex_pairs() {
+    let bits = |text: &str| stops(Written::Bits, &format!(r#""{text}""#));
+    assert_eq!(bits("3ff0000000000000"), None);
+    for wrong in ["3ff", "3FF0000000000000", "3ff00000000000000"] {
+        assert!(bits(wrong).is_some(), "{wrong}");
+    }
+    assert!(stops(Written::Bytes, r#""zz""#).is_some());
+    assert!(from_bits(&Json::Text("3ff".into())).is_none());
+    assert!(from_bits(&Json::Text("3ff00000000000000".into())).is_none());
+}
+
+#[test]
+fn a_list_or_a_dictionary_that_is_none_is_turned_away() {
+    assert!(stops(Written::List(&Written::Whole), "1").is_some());
+    assert!(stops(Written::Pairs(&Written::Whole, &Written::Whole), "1").is_some());
+    assert!(stops(Written::Whole, "-3.0").is_none());
+    assert_eq!(check_written(&Json::Whole(-3), Written::Whole, "v"), Ok(()));
+}
+
+/// A fault names where it is: a record inside a value by its own place, a file that is no record by none.
+#[test]
+fn a_fault_names_the_place_it_was_found() {
+    assert_eq!(
+        stops_at(r#""record":{"tile":[3,4]}"#, r#""record":1"#),
+        "value.record"
+    );
+    assert_eq!(read_file("[1]", "pair", &PAIR).expect_err("a fault").at, "");
+}
+
+/// A number or a yes-or-no of a save is read as the old `int()`, `float()` and `bool()` read it.
+#[test]
+fn a_saved_value_is_read_as_the_old_game_casts_it() {
+    assert_eq!(whole(Some(&Json::Bool(true))), Some(1));
+    assert_eq!(whole(Some(&Json::Number(-2.7))), Some(-2));
+    assert_eq!(number(Some(&Json::Bool(true))), Some(1.0));
+    assert_eq!(truth(Some(&Json::Number(-0.5))), Some(true));
+    assert_eq!(truth(Some(&Json::Whole(0))), Some(false));
+    assert_eq!(truth(Some(&Json::Null)), None);
+    assert_eq!((whole(None), number(None), truth(None)), (None, None, None));
+    assert!(list(None).is_empty());
+    assert!(list(Some(&Json::Null)).is_empty());
+}
+
+#[test]
+fn what_is_merged_over_a_key_already_there_is_not_taken() {
+    let mut into = OrderedMap::new();
+    merge(&mut into, record([("a", Json::Whole(1))]));
+    merge(
+        &mut into,
+        record([("a", Json::Whole(2)), ("b", Json::Whole(3))]),
+    );
+    assert_eq!(
+        Json::Record(into),
+        record([("a", Json::Whole(1)), ("b", Json::Whole(3))])
+    );
+}
+
+#[test]
+fn a_tile_of_a_save_keeps_its_two_numbers_apart() {
+    let tile = Cell { x: 3, y: -4 };
+    assert_eq!(
+        cell_record(tile),
+        record([("x", Json::Whole(3)), ("y", Json::Whole(-4))])
+    );
+    assert_eq!(cell_of(&cell_record(tile)), Some(tile));
+    assert_eq!(cell_of(&record([("x", Json::Whole(3))])), None);
+}
+
+/// Every way of writing that is a list of a fixed length takes that length and no other.
+#[test]
+fn a_fixed_list_is_of_its_own_length() {
+    let bits = r#""3ff0000000000000""#;
+    for (written, item, length) in [
+        (Written::Place, bits, 2),
+        (Written::Tile, "1", 2),
+        (Written::Area, bits, 4),
+        (Written::Tiles, "1", 4),
+        (Written::Disc, bits, 3),
+        (Written::Street, "1", 3),
+    ] {
+        let list = |count: usize| format!("[{}]", vec![item; count].join(","));
+        assert_eq!(stops(written, &list(length)), None, "{written:?}");
+        for wrong in [length - 1, length + 1] {
+            assert!(
+                stops(written, &list(wrong)).is_some(),
+                "{written:?} of {wrong}"
+            );
+        }
+    }
+    assert!(stops(Written::Text, "1").is_some());
+}
+
+#[test]
+fn a_file_without_a_value_is_turned_away() {
+    let without = r#"{"form":1,"result":"pair","seed":1,"day":0}"#;
+    assert_eq!(
+        read_file(without, "pair", &PAIR).expect_err("a fault").at,
+        "value"
+    );
+}
+
+#[test]
+fn the_texts_and_numbers_of_a_saved_list_come_back_as_they_are() {
+    let saved = Json::parse(r#"[" a b ",1,null,"c"]"#).expect("the text is JSON");
+    assert_eq!(texts_of(Some(&saved)), [" a b ", "c"]);
+    assert_eq!(wholes_of(Some(&saved)), [1]);
+}

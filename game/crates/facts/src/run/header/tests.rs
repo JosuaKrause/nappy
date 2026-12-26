@@ -78,3 +78,90 @@ fn where_she_settled_is_written_once_a_day_and_survives_the_save() {
     assert_eq!(loaded.block_on(5), None);
     assert_eq!(loaded.block_on(2), Some(Cell { x: 3, y: 3 }));
 }
+
+#[test]
+fn a_reset_head_is_a_new_day_one_with_the_same_seed_and_parent() {
+    let mut header = RunHeader::new();
+    header.use_seed(77);
+    header.set_parent_is_father(true);
+    header.set_day(9);
+    header.set_nerves(1);
+    header.set_ending(Ending::Good);
+    header.set_play_ticks(500);
+    header.reset();
+    let mut expected = RunHeader::new();
+    expected.use_seed(77);
+    expected.set_parent_is_father(true);
+    assert_eq!(header, expected);
+}
+
+#[test]
+fn a_save_without_the_heads_keys_reads_as_a_new_run() {
+    let mut header = RunHeader::new();
+    header.use_seed(77);
+    header.set_parent_is_father(true);
+    header.set_day(9);
+    header.set_nerves(1);
+    header.set_ending(Ending::Good);
+    header.set_play_ticks(500);
+    header.restore(&record([]));
+    assert_eq!(header, RunHeader::new());
+}
+
+#[test]
+fn every_ending_keeps_its_number_in_the_save() {
+    for (ending, number) in [
+        (Ending::None, 0),
+        (Ending::Bad, 1),
+        (Ending::Neutral, 2),
+        (Ending::Good, 3),
+    ] {
+        let mut header = RunHeader::new();
+        header.set_ending(ending);
+        assert_eq!(header.to_data().get("ending"), Some(&Json::Whole(number)));
+        let mut loaded = RunHeader::new();
+        loaded.restore(&through_a_file(&header.to_data()));
+        assert_eq!(loaded.ending(), ending);
+    }
+    let mut header = RunHeader::new();
+    header.set_ending(Ending::Good);
+    header.restore(&record([("ending", Json::Whole(4))]));
+    assert_eq!(header.ending(), Ending::None, "a number no ending has");
+}
+
+#[test]
+fn a_time_between_two_steps_loads_to_the_nearer() {
+    let mut header = RunHeader::new();
+    // 0.06 s is 1.8 steps of thirty a second.
+    header.restore(&record([("play_seconds", Json::Number(0.06))]));
+    assert_eq!(header.play_ticks(), 2);
+}
+
+#[test]
+fn a_park_is_only_kept_where_it_is_one() {
+    let mut facts = RunFacts::new();
+    facts.remember_fenced_park(Cell { x: -1, y: 4 }, 3);
+    assert_eq!(facts.fenced_park_act(), 0, "no park, no act");
+    facts.restore(&record([("fenced_park", record([("x", Json::Whole(5))]))]));
+    assert_eq!(facts.fenced_park(), Cell { x: 5, y: -1 });
+    facts.restore(&record([("fenced_park", record([("y", Json::Whole(5))]))]));
+    assert_eq!(facts.fenced_park(), Cell { x: -1, y: 5 });
+}
+
+#[test]
+fn a_new_runs_facts_have_no_day_ended_and_a_reset_one_is_new() {
+    assert!(RunFacts::new().last_day_seconds() < 0.0);
+    let mut facts = RunFacts::new();
+    facts.set_last_day_seconds(10.0);
+    facts.note_a_reload_mid_day();
+    facts.reset();
+    assert_eq!(facts, RunFacts::new());
+}
+
+#[test]
+fn a_reset_forgets_where_she_settled() {
+    let mut settled = SettledState::new();
+    settled.remember(1, Cell { x: 2, y: 2 });
+    settled.reset();
+    assert_eq!(settled, SettledState::new());
+}

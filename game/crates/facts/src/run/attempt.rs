@@ -94,48 +94,85 @@ impl AttemptSpendState {
     }
 
     pub fn reset(&mut self) {
-        self.consumed_one_shots.clear();
-        self.scars.clear();
-        self.city_state.reset();
-        self.dawn_consumed_one_shots.clear();
-        self.dawn_scars.clear();
-        self.dawn_city_state = record([]);
+        // Each walk takes the state apart with no `..`: a field added later does not compile until it is in each.
+        let Self {
+            consumed_one_shots,
+            scars,
+            city_state,
+            dawn_consumed_one_shots,
+            dawn_scars,
+            dawn_city_state,
+        } = self;
+        consumed_one_shots.clear();
+        scars.clear();
+        city_state.reset();
+        dawn_consumed_one_shots.clear();
+        dawn_scars.clear();
+        *dawn_city_state = record([]);
     }
 
     pub fn photograph(&mut self) {
-        self.dawn_consumed_one_shots = self.consumed_one_shots.clone();
-        self.dawn_scars = self.scars.clone();
-        self.dawn_city_state = self.city_state.to_data();
+        let Self {
+            consumed_one_shots,
+            scars,
+            city_state,
+            dawn_consumed_one_shots,
+            dawn_scars,
+            dawn_city_state,
+        } = self;
+        dawn_consumed_one_shots.clone_from(consumed_one_shots);
+        dawn_scars.clone_from(scars);
+        *dawn_city_state = city_state.to_data();
     }
 
     pub fn give_back(&mut self) {
-        self.consumed_one_shots = self.dawn_consumed_one_shots.clone();
-        self.scars = self.dawn_scars.clone();
-        self.city_state.restore(&self.dawn_city_state);
+        let Self {
+            consumed_one_shots,
+            scars,
+            city_state,
+            dawn_consumed_one_shots,
+            dawn_scars,
+            dawn_city_state,
+        } = self;
+        consumed_one_shots.clone_from(dawn_consumed_one_shots);
+        scars.clone_from(dawn_scars);
+        city_state.restore(dawn_city_state);
     }
 
     pub fn to_data(&self) -> Json {
+        let Self {
+            consumed_one_shots,
+            scars,
+            city_state,
+            dawn_consumed_one_shots,
+            dawn_scars,
+            dawn_city_state,
+        } = self;
         record([
-            ("consumed_one_shots", texts(&self.consumed_one_shots)),
-            ("scars", scars_as_data(&self.scars)),
-            ("city_state", self.city_state.to_data()),
-            (
-                "_dawn_consumed_one_shots",
-                texts(&self.dawn_consumed_one_shots),
-            ),
-            ("_dawn_scars", scars_as_data(&self.dawn_scars)),
-            ("_dawn_city_state", self.dawn_city_state.clone()),
+            ("consumed_one_shots", texts(consumed_one_shots)),
+            ("scars", scars_as_data(scars)),
+            ("city_state", city_state.to_data()),
+            ("_dawn_consumed_one_shots", texts(dawn_consumed_one_shots)),
+            ("_dawn_scars", scars_as_data(dawn_scars)),
+            ("_dawn_city_state", dawn_city_state.clone()),
         ])
     }
 
     pub fn restore(&mut self, data: &Json) {
-        self.consumed_one_shots = texts_of(data.get("consumed_one_shots"));
-        self.scars = scars_from_data(data.get("scars"));
-        self.city_state
-            .restore(data.get("city_state").unwrap_or(&record([])));
-        self.dawn_consumed_one_shots = texts_of(data.get("_dawn_consumed_one_shots"));
-        self.dawn_scars = scars_from_data(data.get("_dawn_scars"));
-        self.dawn_city_state = cast_dawn_city_state(data.get("_dawn_city_state"));
+        let Self {
+            consumed_one_shots,
+            scars,
+            city_state,
+            dawn_consumed_one_shots,
+            dawn_scars,
+            dawn_city_state,
+        } = self;
+        *consumed_one_shots = texts_of(data.get("consumed_one_shots"));
+        *scars = scars_from_data(data.get("scars"));
+        city_state.restore(data.get("city_state").unwrap_or(&record([])));
+        *dawn_consumed_one_shots = texts_of(data.get("_dawn_consumed_one_shots"));
+        *dawn_scars = scars_from_data(data.get("_dawn_scars"));
+        *dawn_city_state = cast_dawn_city_state(data.get("_dawn_city_state"));
     }
 }
 
@@ -234,71 +271,138 @@ impl ResistanceRunState {
 
     /// A fresh run's dawn is its start: nothing done, and nothing to give back but nothing.
     pub fn reset(&mut self) {
-        self.completed_steps.clear();
-        self.failed_steps.clear();
-        self.progress = 0;
-        self.sabotage_done = false;
-        self.carrying_package = false;
+        let Self {
+            completed_steps,
+            failed_steps,
+            progress,
+            sabotage_done,
+            carrying_package,
+            // The dawn is the photograph of what is left, taken below.
+            dawn_completed_steps: _,
+            dawn_failed_steps: _,
+            dawn_progress: _,
+            dawn_sabotage_done: _,
+            dawn_carrying_package: _,
+        } = self;
+        completed_steps.clear();
+        failed_steps.clear();
+        *progress = 0;
+        *sabotage_done = false;
+        *carrying_package = false;
         self.photograph();
     }
 
     pub fn photograph(&mut self) {
-        self.dawn_completed_steps = self.completed_steps.clone();
-        self.dawn_failed_steps = self.failed_steps.clone();
-        self.dawn_progress = self.progress;
-        self.dawn_sabotage_done = self.sabotage_done;
-        self.dawn_carrying_package = self.carrying_package;
+        let Self {
+            completed_steps,
+            failed_steps,
+            progress,
+            sabotage_done,
+            carrying_package,
+            dawn_completed_steps,
+            dawn_failed_steps,
+            dawn_progress,
+            dawn_sabotage_done,
+            dawn_carrying_package,
+        } = self;
+        dawn_completed_steps.clone_from(completed_steps);
+        dawn_failed_steps.clone_from(failed_steps);
+        *dawn_progress = *progress;
+        *dawn_sabotage_done = *sabotage_done;
+        *dawn_carrying_package = *carrying_package;
     }
 
     pub fn give_back(&mut self) {
-        self.completed_steps = self.dawn_completed_steps.clone();
-        self.failed_steps = self.dawn_failed_steps.clone();
-        self.progress = self.dawn_progress;
-        self.sabotage_done = self.dawn_sabotage_done;
-        self.carrying_package = self.dawn_carrying_package;
+        let Self {
+            completed_steps,
+            failed_steps,
+            progress,
+            sabotage_done,
+            carrying_package,
+            dawn_completed_steps,
+            dawn_failed_steps,
+            dawn_progress,
+            dawn_sabotage_done,
+            dawn_carrying_package,
+        } = self;
+        completed_steps.clone_from(dawn_completed_steps);
+        failed_steps.clone_from(dawn_failed_steps);
+        *progress = *dawn_progress;
+        *sabotage_done = *dawn_sabotage_done;
+        *carrying_package = *dawn_carrying_package;
     }
 
     /// Whether `give_back()` would change anything.
     pub fn differs_from_dawn(&self) -> bool {
-        self.completed_steps != self.dawn_completed_steps
-            || self.failed_steps != self.dawn_failed_steps
-            || self.progress != self.dawn_progress
-            || self.sabotage_done != self.dawn_sabotage_done
-            || self.carrying_package != self.dawn_carrying_package
+        let Self {
+            completed_steps,
+            failed_steps,
+            progress,
+            sabotage_done,
+            carrying_package,
+            dawn_completed_steps,
+            dawn_failed_steps,
+            dawn_progress,
+            dawn_sabotage_done,
+            dawn_carrying_package,
+        } = self;
+        completed_steps != dawn_completed_steps
+            || failed_steps != dawn_failed_steps
+            || progress != dawn_progress
+            || sabotage_done != dawn_sabotage_done
+            || carrying_package != dawn_carrying_package
     }
 
     pub fn to_data(&self) -> Json {
+        let Self {
+            completed_steps,
+            failed_steps,
+            progress,
+            sabotage_done,
+            carrying_package,
+            dawn_completed_steps,
+            dawn_failed_steps,
+            dawn_progress,
+            dawn_sabotage_done,
+            dawn_carrying_package,
+        } = self;
         record([
-            ("resistance_progress", Json::Whole(self.progress)),
-            ("completed_resistance_steps", wholes(&self.completed_steps)),
-            ("failed_resistance_steps", wholes(&self.failed_steps)),
-            ("sabotage_done", Json::Bool(self.sabotage_done)),
-            (
-                "resistance_carrying_package",
-                Json::Bool(self.carrying_package),
-            ),
-            ("_dawn_completed_steps", wholes(&self.dawn_completed_steps)),
-            ("_dawn_failed_steps", wholes(&self.dawn_failed_steps)),
-            ("_dawn_progress", Json::Whole(self.dawn_progress)),
-            ("_dawn_sabotage_done", Json::Bool(self.dawn_sabotage_done)),
-            (
-                "_dawn_carrying_package",
-                Json::Bool(self.dawn_carrying_package),
-            ),
+            ("resistance_progress", Json::Whole(*progress)),
+            ("completed_resistance_steps", wholes(completed_steps)),
+            ("failed_resistance_steps", wholes(failed_steps)),
+            ("sabotage_done", Json::Bool(*sabotage_done)),
+            ("resistance_carrying_package", Json::Bool(*carrying_package)),
+            ("_dawn_completed_steps", wholes(dawn_completed_steps)),
+            ("_dawn_failed_steps", wholes(dawn_failed_steps)),
+            ("_dawn_progress", Json::Whole(*dawn_progress)),
+            ("_dawn_sabotage_done", Json::Bool(*dawn_sabotage_done)),
+            ("_dawn_carrying_package", Json::Bool(*dawn_carrying_package)),
         ])
     }
 
     pub fn restore(&mut self, data: &Json) {
-        self.progress = whole(data.get("resistance_progress")).unwrap_or(0);
-        self.completed_steps = wholes_of(data.get("completed_resistance_steps"));
-        self.failed_steps = wholes_of(data.get("failed_resistance_steps"));
-        self.sabotage_done = truth(data.get("sabotage_done")).unwrap_or(false);
-        self.carrying_package = truth(data.get("resistance_carrying_package")).unwrap_or(false);
-        self.dawn_completed_steps = wholes_of(data.get("_dawn_completed_steps"));
-        self.dawn_failed_steps = wholes_of(data.get("_dawn_failed_steps"));
-        self.dawn_progress = whole(data.get("_dawn_progress")).unwrap_or(0);
-        self.dawn_sabotage_done = truth(data.get("_dawn_sabotage_done")).unwrap_or(false);
-        self.dawn_carrying_package = truth(data.get("_dawn_carrying_package")).unwrap_or(false);
+        let Self {
+            completed_steps,
+            failed_steps,
+            progress,
+            sabotage_done,
+            carrying_package,
+            dawn_completed_steps,
+            dawn_failed_steps,
+            dawn_progress,
+            dawn_sabotage_done,
+            dawn_carrying_package,
+        } = self;
+        *progress = whole(data.get("resistance_progress")).unwrap_or(0);
+        *completed_steps = wholes_of(data.get("completed_resistance_steps"));
+        *failed_steps = wholes_of(data.get("failed_resistance_steps"));
+        *sabotage_done = truth(data.get("sabotage_done")).unwrap_or(false);
+        *carrying_package = truth(data.get("resistance_carrying_package")).unwrap_or(false);
+        *dawn_completed_steps = wholes_of(data.get("_dawn_completed_steps"));
+        *dawn_failed_steps = wholes_of(data.get("_dawn_failed_steps"));
+        *dawn_progress = whole(data.get("_dawn_progress")).unwrap_or(0);
+        *dawn_sabotage_done = truth(data.get("_dawn_sabotage_done")).unwrap_or(false);
+        *dawn_carrying_package = truth(data.get("_dawn_carrying_package")).unwrap_or(false);
     }
 }
 
@@ -339,11 +443,16 @@ fn scars_as_data(scars: &[Scar]) -> Json {
         scars
             .iter()
             .map(|scar| {
+                let Scar {
+                    id,
+                    position,
+                    since_day,
+                } = scar;
                 record([
-                    ("id", Json::Text(scar.id.clone())),
-                    ("x", Json::Number(scar.position.x())),
-                    ("y", Json::Number(scar.position.y())),
-                    ("since_day", Json::Whole(scar.since_day)),
+                    ("id", Json::Text(id.clone())),
+                    ("x", Json::Number(position.x())),
+                    ("y", Json::Number(position.y())),
+                    ("since_day", Json::Whole(*since_day)),
                 ])
             })
             .collect(),
