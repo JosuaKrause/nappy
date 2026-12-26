@@ -10,17 +10,26 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
 - **Every other crate is a part.** It names contracts and no other part, in its code and in its tests, so that it is
   written and tested alone. `the-game`, the root, puts the parts together, and what plays the whole game
   (`rigs`, `scene-recipes`, `runner-and-comparer`) names it.
+- **`the-callers`** is no part: in its `tests/` stand the calls of the old scripts against the contracts, written before
+  the parts were. A change of a contract may give a line of it another name and takes none out.
 - What a crate holds is the first line of its `src/lib.rs`. All of them list all five contracts, so that nobody has
   to edit a manifest to use one.
 - A crate from outside stands in `Cargo.toml` in one version, and one crate alone may name it: `libm` and `indexmap`
   are `base`'s, `wasm-bindgen`, `js-sys` and `web-sys` the `shell`'s.
+- **What meets each name** one part of the old game takes from another is a line of `contracts.tsv`, and which part
+  answers for which old script a line of `parts-of-the-old-game.tsv`. **What meets each call**, every function, field
+  and signal one part asks of another, is a line of the three lists in `calls/`: a head, or why nobody asks it any
+  more. `tools/game_contracts.py` holds all of them to the old scripts and to the contracts' source. **A part that
+  needs one more head adds it to the contract with its line here**; changing or taking away one is the keeper's.
+- **The order of a step** is one list, `ports::CITY_STEP`, and what of a step is compared with the old game another,
+  `ports::fingerprint`.
 
 ## How it is checked
 
 ```sh
 tools/game.sh check            # format, names, clippy, all tests
-tools/game.sh check walkers    # the same for one crate
-tools/game.sh test walkers     # its tests alone
+tools/game.sh check crowd      # the same for one crate
+tools/game.sh test crowd       # its tests alone
 ```
 
 It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the
@@ -36,7 +45,7 @@ machine's own Rust or Cargo takes part. What it holds a crate to:
 | a machine's clock | `shell` | clippy, `clippy.toml` |
 | unsafe code | nowhere | the compiler |
 | a `pub` field beside a closed one | nowhere | clippy |
-| a `pub` field on a struct that does not derive `Clone` | nowhere | `tools/lib_game_crates.py` |
+| a `pub` field on a struct that does not derive `Clone` | one whose every field is a borrow | `tools/lib_game_crates.py` |
 | an `allow` of one of clippy's rules above | nowhere | the compiler; in `shell` `tools/lib_game_crates.py` |
 
 A lint, a table of a manifest or a file that a crate needs and the check does not know is added to the lists at the top
