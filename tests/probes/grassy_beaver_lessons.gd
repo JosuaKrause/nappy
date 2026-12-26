@@ -4,7 +4,7 @@ extends RefCounted
 ## streets held, the seals standing, the tree grown with the tutorial route), and for each lesson
 ## whether its row stands on the route's units (`DawnTutorial`). It also counts what the dawn
 ## draw left on the route's units past the first block, which should be nothing but the lessons,
-## and how near the yeller's beat comes to lesson (5)'s junction, the box she crosses at with cars
+## and how near the yeller's beat comes to lesson (5)'s junction, the box she crosses at
 ## before his street, in tiles from the box's edge (YELLER lines).
 ##
 ## Not a suite: it prints rather than asserts. Run by name:

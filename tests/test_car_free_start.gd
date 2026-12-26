@@ -72,8 +72,8 @@ func run(t: TestRunner) -> void:
 	_test_it_holds_by_the_px_of_the_players_streets(t)
 
 ## **One car is to wait from the ground named for it, once; before the crossing it drives and another is to follow it, and once she
-## has stepped off the curb none is**, though the ground she is over it on lies in part before it. The others stay held all the
-## while, and once they are let in nothing more is asked for that crossing.
+## has stepped off the curb or turned back none is**, though the ground she is over it on lies in part before it; back before it,
+## one is again. The others stay held all the while, and once they are let in nothing more is asked for that crossing.
 func _test_one_waits_before_the_cars_are_let_in(t: TestRunner) -> void:
 	var route: Array[Rect2] = [Rect2(0, 0, 1000, 100)]
 	var waits: Array[Rect2] = [Rect2(300, 0, 700, 100)]
@@ -101,6 +101,19 @@ func _test_one_waits_before_the_cars_are_let_in(t: TestRunner) -> void:
 	start = _start(route, come_in, waits, before, over)
 	start.watch_her(Vector2(520, 50))
 	t.check(_waits == 1 and _another == true, "she who comes there from elsewhere has one come at once")
+
+	# Before the crossing, then back the way she came: the ground there is neither before it nor over it.
+	start = _start(route, come_in, waits, before, over)
+	start.watch_her(Vector2(350, 50))
+	start.watch_her(Vector2(520, 50))
+	start.watch_her(Vector2(350, 50))
+	t.check(_another == false, "turned back, none follows")
+	_another = null
+	start.watch_her(Vector2(200, 50))
+	t.check(_another == false, "nor off the ground the car waited from, further back")
+	start.watch_her(Vector2(520, 50))
+	t.check(_another == true, "and coming again it begins anew")
+	t.check(_waits == 1 and _let_in == 0, "with no second car asked to wait, and the others held")
 
 ## A route whose ground the cars come in on is the one rect it is handed, as
 ## `TutorialRoute.ground_where_the_cars_come_in()` answers it, and so is each ground of the crossing before it.

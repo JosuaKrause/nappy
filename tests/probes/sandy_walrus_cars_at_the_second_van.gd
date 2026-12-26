@@ -12,6 +12,7 @@ extends RefCounted
 ## rather than along the line, `CARS_WALK=CROSSWALK` as one who does it at the street's nearer crosswalk, `CARS_NONE_WAITS=1` lets the cars in at the same moment with none waiting before the crosswalk, and `CARS_TRACE=1` prints the
 ## cars of that street from when the waiting one drives, five times a second.
 ##
+## `CARS_LIST=1000,1037` walks those seeds instead of that list.
 ## `CARS_SEEDS` is a range of places in the list of seeds (the first in, the last out), `CARS_PACE` her pace as a
 ## share of her walk, and `CARS_WAITS` the seconds she stands at the curb of the delivery van's crosswalk. Per seed it prints
 ## one `CARS` line:
@@ -92,6 +93,10 @@ func _on_struck(_reason: String) -> void:
 
 func run(t: TestRunner) -> void:
 	var seeds := Lessons._seeds()
+	if OS.get_environment("CARS_LIST") != "":
+		seeds.clear()
+		for one in OS.get_environment("CARS_LIST").split(","):
+			seeds.append(int(one))
 	var ends := OS.get_environment("CARS_SEEDS").split(":")
 	if ends.size() == 2:
 		seeds = seeds.slice(int(ends[0]), int(ends[1]))

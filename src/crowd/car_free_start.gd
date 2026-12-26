@@ -17,8 +17,9 @@ extends RefCounted
 ## The route is handed as rectangles in world pixels, so a test needs no city.
 
 ## **The crossing she learns to look for cars at**, while the others are held: one waits before it out of her sight from when she
-## comes onto the street before it (`Crowd.wait_with_a_car_at()`), drives once she is near, and while she has not stepped off the curb
-## another comes when it is over (`Crowd.send_cars_by()`). Handed the ground of each and what to call, so it knows no crowd.
+## comes onto the street before it (`Crowd.wait_with_a_car_at()`), drives once she is near, and while she is before the crossing
+## another comes when it is over (`Crowd.send_cars_by()`). Once she steps off the curb or turns back none does, and coming again
+## begins it anew. Handed the ground of each and what to call, so it knows no crowd.
 class AtTheCrossing extends RefCounted:
 	var _where_one_waits: Array[Rect2]
 	var _before_it: Array[Rect2]
@@ -26,6 +27,7 @@ class AtTheCrossing extends RefCounted:
 	var _wait_with_one: Callable
 	var _send_them_by: Callable
 	var _one_waits := false
+	var _has_sent := false
 
 	## `wait_with_one` takes nothing, `send_them_by` whether another comes after the one on its way. `over_it` may lie in part
 	## on `before_it`, which is asked first.
@@ -44,8 +46,9 @@ class AtTheCrossing extends RefCounted:
 			_one_waits = true
 			_wait_with_one.call()
 		if CarFreeStart._on_any(_before_it, at):
+			_has_sent = true
 			_send_them_by.call(true)
-		elif CarFreeStart._on_any(_over_it, at):
+		elif _has_sent or CarFreeStart._on_any(_over_it, at):
 			_send_them_by.call(false)
 
 var _route: Array[Rect2]

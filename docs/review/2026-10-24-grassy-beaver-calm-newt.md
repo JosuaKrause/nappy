@@ -15,8 +15,8 @@ her on that same street, after which the day runs at its ordinary pace.
 
 The question a run answers: does each lesson read as one thing after another, does the yeller still read as the last lesson
 one street short of the park, and does the empty route with nothing sent along it feel authored or
-merely empty. On every day the yeller stands, he paces onto the zebra of the fifth lesson, the
-crossing with cars, so she meets him on the crossing rather than after it (the bursts in
+merely empty. On every day the yeller stands, he paces onto the zebra at the far end of the
+delivery van's street, where no van sends her over, so she meets him on the crossing rather than after it (the bursts in
 `docs/evidence/grassy-beaver-lessons-on-the-route-2026-11-26/` show it on seed 4431); kept off that
 crossing he stands on almost no day, and which to give up is the player's choice, put to them on the
 board with the record's counts. The run shows what the build does now, the yeller on the crossing.

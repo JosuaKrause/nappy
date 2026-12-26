@@ -202,6 +202,9 @@ var _brought_by := 0
 var _brings_more := false
 var _they_wait := false
 var _waits_before_it: CrowdAgent = null
+## Seconds until a place for such a car is looked for again, after there was none, and how long that is.
+var _ask_again_in := 0.0
+const ASK_AGAIN_FOR_A_PLACE := 0.25
 ## What says when new cars are held and let in (`CarFreeStart`), ticked with her position; null for
 ## a day that has none.
 var _car_free_start: CarFreeStart = null
@@ -2042,6 +2045,7 @@ func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> vo
 	_brought_by = 0
 	_brings_more = true
 	_they_wait = true
+	_ask_again_in = 0.0
 
 ## **The car that waits before the crosswalk drives**, and with `another_follows` one more is put down out of her sight once none is
 ## on its way there: one at a time, so that whoever stands at that curb sees a car come again. Without it the one on its way is the
@@ -2051,13 +2055,18 @@ func send_cars_by(another_follows: bool) -> void:
 	_they_wait = false
 	_brings_more = another_follows
 
-## Puts a parked car down on its way to that crosswalk when none is.
+## Puts a parked car down on its way to that crosswalk when none is. Where there is no place for one, none is looked for again
+## until `ASK_AGAIN_FOR_A_PLACE` is over: a refusal lasts for many ticks, and each look would cost its tick.
 ##
 ## **The people at the curb let it go at once** (`LaneStrategy.has_stood_its_time_already()`): held for whoever steps out
 ## next, it would stand there until she is over the road, out of her sight.
-func _bring_a_car() -> void:
+func _bring_a_car(delta: float) -> void:
 	if _coming_by == null or not _brings_more or _parked.is_empty() or _coming_by.lane() == null or _is_one_on_its_way():
 		return
+	_ask_again_in -= delta
+	if _ask_again_in > 0.0:
+		return
+	_ask_again_in = ASK_AGAIN_FOR_A_PLACE
 	var lane := _coming_by.lane()
 	var at := _coming_by.place_for_one(_field.looking_at(), Tuning.OUT_OF_SIGHT + _car.half_length(lane.is_vertical()),
 			_field.half_extent())
@@ -2079,6 +2088,8 @@ func _bring_a_car() -> void:
 	_agents.append(agent)
 	agent.reset_physics_interpolation()
 	_brought_by += 1
+	# A car was put down, so nothing was refused: the next one is looked for as soon as it is wanted.
+	_ask_again_in = 0.0
 	# It is one of the day's own cars: a parked one goes for it.
 	var parked: CrowdAgent = _parked.pop_back()
 	parked.free()
@@ -2124,7 +2135,7 @@ func _park(agent: CrowdAgent) -> void:
 	_parked.append(agent)
 
 func _let_the_parked_in(delta: float) -> void:
-	_bring_a_car()
+	_bring_a_car(delta)
 	if _entry_hold.holds() or _parked.is_empty():
 		return
 	_let_in_clock -= delta

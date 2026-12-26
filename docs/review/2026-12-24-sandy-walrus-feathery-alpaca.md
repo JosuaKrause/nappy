@@ -8,6 +8,10 @@ Do you see that car before you step off the curb, and does it make you look befo
 no car yet while the man with his dog comes toward you on the street before, as you wanted it? Try it once walking and once running,
 and once standing at the curb for a while.
 
+Try it also with a stop of a second or two, on the way up to the curb or at it, and then go. A car then often comes to a stand on the
+crosswalk's paint, and you walk through where it stands: nothing happens to you, and it is what every car does on every crosswalk.
+Does that read as the car letting you over?
+
 Then walk on up the van's street, where no other car drives until you are past it, since the thought about the man who shouts sends you
 over the road there with no crosswalk near. Is the street too empty for that, now that you have just learned to look for cars? The
 ordinary traffic comes in as you reach its far end.
