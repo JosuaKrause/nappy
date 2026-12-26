@@ -293,6 +293,17 @@ fn a_front_is_found_from_the_sidewalk_before_it() {
         map.grid().rect_of(map.building_lots()[1]).end().y()
     );
     assert!(houses.front_behind(at, 9.0).is_none());
+    // Exactly as far as asked is near enough.
+    let far = at.y() - front.wall.end().y();
+    assert!(houses.front_behind(at, far).is_some());
+    assert!(houses.front_behind(at, far - 0.5).is_none());
+    // The wall is as high as its floors, two rows of 32 px each.
+    assert_eq!(front.wall.size.y(), f64::from(front.floors) * 64.0);
+    let lot = map.grid().rect_of(map.building_lots()[1]);
+    assert_eq!(
+        (front.wall.position.x(), front.wall.size.x()),
+        (lot.position.x(), lot.size.x())
+    );
     assert!(
         houses
             .front_behind(at + Vec2::new(0.0, TILE), 90.0)
@@ -612,6 +623,69 @@ fn the_neighbors_window_is_the_nearest_to_her_door() {
     let order = [FrontOrder::BoardNeighborWindow];
     houses.carry_out(&order, &map, &RunState::new(), &mut trace);
     assert_eq!(houses.standing[0].house.today.neighbor_window, Some(1));
+    // With her door in the house's western bay, that bay's window is the nearest.
+    let mut city = ACity::new(7);
+    let off = notch.position - corner;
+    city.lot(HOME, (off.x, 0), (8, off.y));
+    let map = city.map();
+    let mut houses = houses_on(&map);
+    houses.carry_out(&order, &map, &RunState::new(), &mut trace);
+    assert_eq!(houses.standing[0].house.today.neighbor_window, Some(0));
+}
+
+/// A house is solid where its body is and no farther, on each of its four sides.
+#[test]
+fn a_house_is_solid_as_far_as_its_body_on_every_side() {
+    let map = a_street();
+    let houses = houses_on(&map);
+    let (shape, at) = houses.standing[1].house.body();
+    let half = shape.rect_half_extents();
+    let met = |from: Vec2| {
+        let mut out = Vec::new();
+        houses.solid_within(Rect::at(from, Vec2::new(1.0, 1.0)), &mut out);
+        !out.is_empty()
+    };
+    // The body is the whole lot but a strip of its north edge.
+    let lot = map.grid().rect_of(map.building_lots()[1]);
+    assert_eq!(at.x(), lot.center().x());
+    assert_eq!(half.x(), lot.size.x() * 0.5);
+    let (west, east) = (at.x() - half.x(), at.x() + half.x());
+    let (north, south) = (at.y() - half.y(), at.y() + half.y());
+    assert!(met(Vec2::new(west - 0.5, at.y())) && !met(Vec2::new(west - 1.5, at.y())));
+    assert!(met(Vec2::new(east - 0.5, at.y())) && !met(Vec2::new(east + 0.5, at.y())));
+    assert!(met(Vec2::new(at.x(), north - 0.5)) && !met(Vec2::new(at.x(), north - 1.5)));
+    assert!(met(Vec2::new(at.x(), south - 0.5)) && !met(Vec2::new(at.x(), south + 0.5)));
+}
+
+/// What moves in a house's windows is drawn over that house, also where another house stands before it on the list.
+#[test]
+fn what_moves_in_a_house_is_drawn_on_that_house() {
+    let map = a_street();
+    let mut windows = DealtWindows {
+        moves: vec![(Cell::new(1, 1), rows::room_moves::Kind::Pot)],
+        is_seen_moving: true,
+        ..DealtWindows::default()
+    };
+    let mut houses = Houses::put_up(&map, &map, Rc::new(no_sizes()), &mut windows).expect("a city");
+    let lot = map.grid().rect_of(map.building_lots()[1]);
+    let pictures = AllPictures::default();
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: lot,
+        daylight: 1.0,
+        is_powered: true,
+        ..PictureNow::default()
+    });
+    houses.draw(&windows, &FakeShades::default(), &pictures, &mut list);
+    let moving: Vec<&Drawn> = list
+        .drawn()
+        .iter()
+        .filter(|drawn| {
+            matches!(drawn.what, Shape::Part { picture, .. } if pictures.name_of(picture) == "a_mover")
+        })
+        .collect();
+    assert_eq!(moving.len(), 1);
+    assert_eq!(moving[0].feet, lot.end().y());
 }
 
 /// A front is told from the sidewalk before it: it faces down the screen, has the house's floors, is gone into at its

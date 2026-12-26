@@ -450,6 +450,59 @@ fn three_houses_of_flats_in_ten_have_a_fire_escape() {
     assert!((0.31..0.36).contains(&found[2]), "{found:?}");
 }
 
+/// Two floors are enough for a fire escape, its one landing over the ground floor.
+#[test]
+fn a_house_of_two_floors_can_have_a_fire_escape() {
+    let landings: Vec<usize> = (0..100)
+        .map(|variant| dealt(a_house((16, 8), 2, BlockPurpose::Residential, variant)))
+        .flat_map(|house| house.escapes.clone())
+        .map(|escape| escape.pots.len())
+        .collect();
+    assert!(!landings.is_empty() && landings.iter().all(|count| *count == 1));
+}
+
+/// A lot of one cell has one column, whole.
+#[test]
+fn a_lot_of_one_cell_has_one_column() {
+    let house = a_house((1, 6), 1, BlockPurpose::Residential, 1);
+    assert_eq!((house.columns(), house.bays()), (1, 0));
+}
+
+/// Rows of 32 px are counted over a lot's depth, the last one there for what is left: a lot of a part of a row more has its
+/// roof drawn to its north edge and no farther. A front yard is one row of wall with no roof, and a lot of two rows one of
+/// each.
+#[test]
+fn a_roof_ends_at_the_lots_north_edge_and_a_shallow_lot_keeps_a_row_of_wall() {
+    let plot = Plot {
+        lot: CellRect::new(10, 10, 8, 10),
+        world: Rect::new(320.0, 320.0, 256.0, 300.0),
+        variant: 1,
+        district: BlockPurpose::Residential,
+        height: 128.0,
+    };
+    let house = dealt(House::on(plot, FrontGrid::new(2, 2)));
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let roof = house.dressed(DAY_LIGHT, &size).roof;
+    let north = roof.iter().map(|piece| piece.on.position.y());
+    assert_eq!(north.fold(f64::INFINITY, f64::min), -300.0);
+    for (rows, roof_rows) in [(1, 0), (2, 1)] {
+        let house = a_house((8, rows), 1, BlockPurpose::Residential, 1);
+        assert_eq!((house.wall_rows(), house.roof_rows()), (1, roof_rows));
+    }
+}
+
+/// A column nothing covers has none of its rows under a roof.
+#[test]
+fn a_column_in_the_open_has_no_row_under_a_roof() {
+    let mut house = four_bays(BlockPurpose::Residential, 1);
+    cover(&mut house, &[2, 2, 0, 0, 0, 0, 0, 0]);
+    assert_eq!(
+        (house.rows_under_a_roof(0), house.rows_under_a_roof(2)),
+        (2, 0)
+    );
+    assert_eq!((house.first_whole_row(0), house.first_whole_row(2)), (2, 0));
+}
+
 /// Half the shops have an awning. By the run's last day three in ten have shut for good, half as many half way there.
 #[test]
 fn three_shops_in_ten_have_shut_by_the_last_day() {
@@ -1370,11 +1423,12 @@ fn a_taller_column_steps_up_on_either_hand() {
 #[test]
 fn a_roof_tells_the_light_where_each_thing_stands() {
     let (mut wide, mut ducts) = (0, 0);
+    let sizes = baked_sizes();
     for variant in 0..40 {
         for district in [BlockPurpose::Residential, BlockPurpose::Industrial] {
             let mut house = a_house((12, 12), 3, district, variant);
             let mut windows = DealtWindows::default();
-            house.settle(0, Vec::new(), &mut windows, &baked_sizes());
+            house.settle(0, Vec::new(), &mut windows, &sizes);
             for (unit, thing) in house.units.iter().zip(house.as_a_roof(None).things) {
                 let from_the_west = thing.foot.x() - house.place.x() - house.west();
                 let middle = f64::from(unit.cell.x) * TILE + unit.cells.len() as f64 * TILE * 0.5;

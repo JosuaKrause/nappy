@@ -5,7 +5,7 @@ use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, no_sizes};
 use crate::house::Light;
 use crate::put_up::{Standing, put_up};
 use base::{Cell, Rect, TileType, Vec2};
-use paint::{DrawList, PictureNow};
+use paint::{DrawList, PictureNow, Shape};
 use rows::room_moves::Kind;
 
 const DAY: Light = Light {
@@ -137,6 +137,9 @@ fn the_clock_going_back_is_a_time_to_look_and_an_hour_holds_every_citys_start() 
     assert_eq!(rooms.running.len(), 1);
     let late = (0..60).filter(|seed| Rooms::of(*seed).began > 1800.0);
     assert!((15..45).contains(&late.count()));
+    let all = (0..600).map(|seed| Rooms::of(seed).began);
+    let latest = all.fold(0.0, f64::max);
+    assert!((3550.0..3600.0).contains(&latest), "{latest}");
 }
 
 /// Of more rooms than run, those on the screen run before those beside it, and a room with a window on the screen counts
@@ -185,6 +188,122 @@ fn what_is_seen_in_a_room_is_asked_at_the_citys_own_second() {
         ..PictureNow::default()
     });
     let pictures = AllPictures::default();
-    rooms.draw(0, &houses[0].house, DAY, &windows, &pictures, &mut list);
+    let house = &houses[0].house;
+    rooms.draw(0, house, DAY, &windows, &pictures, &mut list);
     assert_eq!(windows.asked_at.get(), rooms.began + 5.0);
+    // What is seen lies by its own corner in its window, as large as its picture, at the house's feet.
+    let [drawn] = list.drawn() else {
+        panic!("one window moves");
+    };
+    let window = house.place_of_a_window(Cell::new(0, 1), DAY);
+    let on = house.place + window + Vec2::new(3.0, 5.0);
+    let Shape::Part { on: laid, .. } = drawn.what else {
+        panic!("a part of a picture");
+    };
+    assert_eq!(laid, Rect::at(on, Vec2::new(32.0, 32.0)));
+    assert_eq!(drawn.feet, house.place.y());
+}
+
+/// One house of twelve bays over the block's own edge, with a pot moving behind these windows, listed in this order.
+fn a_long_house(moves: &[Cell], lit_with: Vec<(Cell, Cell)>) -> (Vec<Standing>, Rect) {
+    let mut city = ACity::new(7);
+    let deep = city.block(BLOCK).size.y;
+    let lot = city.lot(BLOCK, (0, 0), (24, deep));
+    city.lay(lot, TileType::Building);
+    let map = city.map();
+    let mut windows = DealtWindows {
+        moves: moves.iter().map(|cell| (*cell, Kind::Pot)).collect(),
+        lit_with,
+        ..DealtWindows::default()
+    };
+    let houses = put_up(&map, &map, &no_sizes(), &mut windows).expect("a city");
+    (houses, map.grid().rect_of(lot))
+}
+
+/// The bays of the windows that run after one look at the house from a screen over its bays from `first` on.
+fn running_from(houses: &[Standing], ground: Rect, first: f64) -> Vec<i32> {
+    let left = ground.position.x() + first * 64.0 + 1.0;
+    let screen = Rect::new(
+        left,
+        ground.position.y(),
+        ground.end().x() - left,
+        ground.size.y(),
+    );
+    let mut rooms = Rooms::of(7);
+    rooms.follow(houses, DAY, 0.0, screen);
+    let mut bays: Vec<i32> = rooms.running.iter().map(|(_, cell)| cell.x).collect();
+    bays.sort_unstable();
+    bays
+}
+
+fn row(bays: impl IntoIterator<Item = i32>) -> Vec<Cell> {
+    bays.into_iter().map(|bay| Cell::new(bay, 1)).collect()
+}
+
+/// Of rooms that matter alike the first found run.
+#[test]
+fn of_rooms_that_matter_alike_the_first_ones_run() {
+    let (houses, ground) = a_long_house(&row(0..12), Vec::new());
+    assert_eq!(running_from(&houses, ground, -1.0), [0, 1, 2, 3, 4, 5]);
+}
+
+/// The two rooms just west of the screen are near enough to run, and give way to the six on it.
+#[test]
+fn a_room_beside_the_screen_gives_way_to_every_room_on_it() {
+    let (houses, ground) = a_long_house(&row(4..12), Vec::new());
+    assert_eq!(running_from(&houses, ground, 6.0), [6, 7, 8, 9, 10, 11]);
+}
+
+/// A room with one window on the screen and one beside it counts as on it, whichever of the two is found first: it runs
+/// in both, and the second of the rooms beside the screen is the one left out.
+#[test]
+fn a_room_with_a_window_on_the_screen_counts_as_on_it() {
+    let shared = vec![(Cell::new(6, 1), Cell::new(7, 1))];
+    for pair in [[6, 7], [7, 6]] {
+        let moves = row([4, 5, 8, 9, 10, 11].into_iter().chain(pair));
+        let (houses, ground) = a_long_house(&moves, shared.clone());
+        assert_eq!(running_from(&houses, ground, 7.0), [4, 6, 7, 8, 9, 10, 11]);
+    }
+}
+
+/// A window is near while any of its own 64 px square lies within 160 px of the view, on each of the four sides.
+#[test]
+fn a_window_is_near_from_160_px_past_the_view() {
+    let (houses, _) = a_house(&[Kind::Pot]);
+    let house = &houses[0].house;
+    let at = house.place + house.place_of_a_window(Cell::new(0, 1), DAY);
+    let runs = |left: f64, top: f64| {
+        let mut rooms = Rooms::of(7);
+        rooms.follow(&houses[..1], DAY, 0.0, Rect::new(left, top, 10.0, 10.0));
+        !rooms.running.is_empty()
+    };
+    let (x, y) = (at.x(), at.y());
+    let (west, east) = (x - 160.0 - 10.0, x + 64.0 + 160.0);
+    let (north, south) = (y - 160.0 - 10.0, y + 64.0 + 160.0);
+    for (left, top, beyond) in [
+        (west, y, (-2.0, 0.0)),
+        (east, y, (2.0, 0.0)),
+        (x, north, (0.0, -2.0)),
+        (x, south, (0.0, 2.0)),
+    ] {
+        let near = (left - beyond.0 / 2.0, top - beyond.1 / 2.0);
+        assert!(runs(near.0, near.1), "{left} {top}");
+        assert!(
+            !runs(left + beyond.0 / 2.0, top + beyond.1 / 2.0),
+            "{left} {top}"
+        );
+    }
+}
+
+/// It is looked again 0.4 s after the last look, not sooner, and a second look at the same second is none.
+#[test]
+fn it_is_looked_again_after_exactly_that_long() {
+    let (houses, lot) = a_house(&[Kind::Pot]);
+    let mut rooms = Rooms::of(7);
+    let far = Rect::new(-9000.0, -9000.0, 10.0, 10.0);
+    rooms.follow(&houses, DAY, 0.0, far);
+    rooms.follow(&houses, DAY, 0.0, lot.grow(20.0));
+    assert!(rooms.running.is_empty());
+    rooms.follow(&houses, DAY, 0.4, lot.grow(20.0));
+    assert_eq!(rooms.running.len(), 1);
 }

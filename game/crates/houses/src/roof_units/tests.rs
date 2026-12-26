@@ -333,3 +333,87 @@ fn a_duct_network_has_no_ring_and_a_bulkhead_two_cells() {
     }
     assert!(bulkheads > 0);
 }
+
+fn row(wide: i32) -> Vec<Cell> {
+    interior(wide, 1)
+}
+
+fn ducts_of(units: &[Unit]) -> usize {
+    units.iter().filter(|unit| unit.links.is_some()).count()
+}
+
+/// A duct takes three cells at least and leaves one of the roof's count to an ordinary thing, so a roof that has room for
+/// three things has none: of six, a duct of three, four or five.
+#[test]
+fn a_duct_is_three_cells_at_least_and_leaves_one_thing_to_roll() {
+    for seed in 0..100 {
+        for wide in [7, 8] {
+            assert_eq!(ducts_of(&on(BlockPurpose::Industrial, &row(wide), seed)), 0);
+        }
+    }
+    let lengths = |wide| {
+        let all = (0..300).map(|seed| ducts_of(&on(BlockPurpose::Industrial, &row(wide), seed)));
+        let mut met: Vec<usize> = all.collect();
+        met.sort_unstable();
+        met.dedup();
+        met
+    };
+    assert_eq!(lengths(10), [3]);
+    assert_eq!(lengths(15), [3, 4, 5]);
+}
+
+/// Cells in a row and as many single ones as make ten, so that the roof's count is four and a duct's three.
+fn a_row_and_single_cells(long: i32) -> Vec<Cell> {
+    let singles = (0..10 - long).map(|at| Cell::new(1 + 2 * at, 3));
+    row(long).into_iter().chain(singles).collect()
+}
+
+/// A duct that can grow to two cells only is dropped, and the roof keeps its count of things; one of three cells stands.
+#[test]
+fn a_duct_of_two_cells_is_dropped_and_one_of_three_stands() {
+    let mut met = 0;
+    for seed in 0..100 {
+        let none = on(BlockPurpose::Industrial, &a_row_and_single_cells(2), seed);
+        assert_eq!((ducts_of(&none), none.len()), (0, 4), "{seed}");
+        let some = on(BlockPurpose::Industrial, &a_row_and_single_cells(3), seed);
+        if ducts_of(&some) > 0 {
+            assert_eq!((ducts_of(&some), some.len()), (3, 4), "{seed}");
+            met += 1;
+        }
+    }
+    assert!(met > 0);
+}
+
+/// Where one cell is all there is, a broad thing gives way to a narrow one of its district: an industrial roof's to a
+/// condenser or an exhaust fan, a public one's to the pyramid skylight, a lived-on one's to an exhaust fan. So those stand
+/// there more often than the rest of what the district rolls.
+#[test]
+fn a_narrow_roof_fills_a_broad_things_place_with_a_narrow_one() {
+    let shares = |district| {
+        let kinds: Vec<Furniture> = (0..3000)
+            .map(|seed| on(district, &interior(1, 1), seed))
+            .map(|units| units.first().expect("one cell, one thing").kind)
+            .collect();
+        move |kind| kinds.iter().filter(|one| **one == kind).count() as f64 / 3000.0
+    };
+    // Two of the six things an industrial roof rolls are broad, two of the three a public one does, and three of the four
+    // a lived-on one does, the water tank three times in its seven.
+    let industrial = shares(BlockPurpose::Industrial);
+    for kind in [Furniture::HvacB, Furniture::ExhaustFan] {
+        let found = industrial(kind);
+        assert!((0.30..0.36).contains(&found), "{kind:?} {found}");
+    }
+    for kind in [Furniture::Vent, Furniture::VentStack] {
+        let found = industrial(kind);
+        assert!((0.14..0.19).contains(&found), "{kind:?} {found}");
+    }
+    assert_eq!(industrial(Furniture::HvacA), 0.0);
+    assert_eq!(industrial(Furniture::PipeManifold), 0.0);
+    assert_eq!(shares(BlockPurpose::Civic)(Furniture::SkylightB), 1.0);
+    let lived = shares(BlockPurpose::Residential);
+    let found = lived(Furniture::ExhaustFan);
+    assert!((0.83..0.89).contains(&found), "{found}");
+    let found = lived(Furniture::Vent);
+    assert!((0.12..0.17).contains(&found), "{found}");
+    assert_eq!(lived(Furniture::WaterTank), 0.0);
+}

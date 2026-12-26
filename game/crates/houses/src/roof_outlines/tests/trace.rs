@@ -81,7 +81,7 @@ impl Solid {
                 2 | 3 | 7 => Cell::RIGHT,
                 9 if before.x == 1 => Cell::DOWN,
                 9 => Cell::UP,
-                6 if before.y == -1 => Cell::LEFT,
+                6 if before.y == 1 => Cell::LEFT,
                 6 => Cell::RIGHT,
                 _ => return Vec::new(),
             };

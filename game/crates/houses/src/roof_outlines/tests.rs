@@ -128,6 +128,16 @@ fn two_patches_have_an_outline_each_and_a_slant_is_straightened() {
     assert!(found[0].len() <= 5, "{found:?}");
 }
 
+/// Two px that touch by a corner alone are one patch, walked round through the corner as the engine walks it: which way
+/// it turns there goes by where it came from. The answers are the engine's own.
+#[test]
+fn px_that_touch_by_a_corner_are_walked_as_the_engine_walks_them() {
+    let found = drawn(&[".#", "#."]).outlines(SLACK);
+    let first = places(&[(1.0, 1.0), (2.0, 1.0), (2.0, 0.0), (1.0, 0.0)]);
+    let second = places(&[(0.0, 1.0), (0.0, 2.0), (1.0, 2.0), (1.0, 1.0)]);
+    assert_eq!(found, vec![first, second]);
+}
+
 #[test]
 fn every_picture_of_a_roofs_equipment_throws_a_shadow_to_its_south_west() {
     let mut outlines = OrderedMap::new();
