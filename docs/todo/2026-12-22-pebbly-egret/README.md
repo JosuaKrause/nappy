@@ -71,8 +71,8 @@ their overturn.
   on the side of the truck toward the viewer comes through a door that opens, and the men who get
   out behind it need none.
 - The player's earlier word on getting out in front of a car, "let's try popping them in and out"
-  (inbox #2329 in pebbly-otter): pull request #2341 (the men in and out of vehicles) builds the
-  appearing and vanishing whole, and this entry adds the door.
+  (inbox #2329 in pebbly-otter): in the game they appear and
+  vanish whole (the record snowy-koala), and this entry adds the door.
 - Their later question, "can we transition somehow when people come out of or go in to a car?"
   (inbox #2350 in woolly-elk). Read as (the assistant's reading): on the side in view the opening
   and shutting door is that transition, and the person has none of his own. The entry olive-raven

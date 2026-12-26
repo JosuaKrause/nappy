@@ -6,7 +6,7 @@ front of it, and said that the man should look at his victim (inbox #2329 in peb
 **Claim.** With the modelled van and its sliding door, a man is beside the open door whole from one frame to the next and
 gone the same way, a passer-by he brings back with him; and he looks at the one he is after from that first frame, and
 runs the way he looked.
-**Limits.** The new van, its door and the modelled guard are not in the game: they are exchanged for the recording, as in
+**Limits.** The new van, its door and the modelled guard are not in the game at these revisions: they are exchanged for the recording, as in
 `brisk-toad-unmarked-van-sequence-2026-12-14`, whose README says what else of a scene is set up. One street, the van
 heading east, its door toward the viewer. The far side is not shown. Her walk is a script.
 
