@@ -141,7 +141,8 @@ impl LiveEvents for Seats<Box<dyn LiveEvent>> {
         self.get(id).map_or(0.0, |event| event.mean_at(place))
     }
     fn landed(&self, id: EventId) -> Landed {
-        self.get(id).map_or(Landed::default(), |event| event.landed())
+        self.get(id)
+            .map_or(Landed::default(), |event| event.landed())
     }
     fn stance(&self, id: EventId) -> Option<&BodyStance> {
         self.get(id)?.stance()
@@ -227,12 +228,7 @@ impl LiveEvent for FakeLiveEvent {
     fn landed(&self) -> Landed {
         self.landed
     }
-    fn ends_her_day_at(
-        &self,
-        _world: &dyn WorldMap,
-        _ways: &dyn WayFinder,
-        her: &HerNow,
-    ) -> bool {
+    fn ends_her_day_at(&self, _world: &dyn WorldMap, _ways: &dyn WayFinder, her: &HerNow) -> bool {
         self.now.phase == EventPhase::Running && self.strikes(her.place)
     }
     fn will_strike(&self, _world: &dyn WorldMap, her: &HerNow) -> bool {

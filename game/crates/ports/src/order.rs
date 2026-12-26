@@ -272,11 +272,7 @@ mod tests {
 
     #[test]
     fn the_cars_are_off_new_ground_before_her_picture_moves_and_before_the_crowd_steps() {
-        let lays = [
-            StepPart::Resistance,
-            StepPart::TaskDone,
-            StepPart::Events,
-        ];
+        let lays = [StepPart::Resistance, StepPart::TaskDone, StepPart::Events];
         for part in lays {
             let next = CITY_STEP[place(&CITY_STEP, part) + 1];
             assert_eq!(next, StepPart::CarsMakeWay);

@@ -19,7 +19,9 @@ use crate::{
     Turns, WayFinder,
 };
 use base::{Cell, Color, GroundShape, Random, Rect, Vec2};
-use facts::{CityNow, GateId, HeldFor, MoveId, MoveProposal, Mover, Moves, WorldMap};
+use facts::{
+    CityNow, GateId, HeldFor, MoveId, MoveProposal, Mover, Moves, TrafficSignals, WorldMap,
+};
 
 /// Where a body is in its lane at this moment, and what is ahead of it. Unlike [`LaneBodyNow`], which is made at the end
 /// of a step for others, this changes with every call that changes the body.
@@ -420,6 +422,8 @@ pub struct Streets<'a> {
     pub view: &'a CrowdView,
     /// The city as it is now: whether a tile may be stood on, whether a street is held.
     pub city: CityNow<'a>,
+    /// The traffic lights of this step.
+    pub lights: &'a TrafficSignals,
     /// Who stands where and means to step where, the events' figures among them, and what a long car tells the crowd's.
     pub moves: &'a mut Moves,
 }

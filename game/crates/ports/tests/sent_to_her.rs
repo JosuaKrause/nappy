@@ -425,6 +425,7 @@ struct Street {
     dawn: FakeStreet,
     legs: FakeLegs,
     fronts: FakeFronts,
+    lights: facts::TrafficSignals,
     clock: FakeClock,
     ground: FakeCity,
     plans: FakePlans,
@@ -498,6 +499,7 @@ impl Street {
         let routes = RouteTree::grown(grown, grid, corridor, &map);
         let her = at(Cell::new(2, 2));
         Self {
+            lights: facts::TrafficSignals::new(&map),
             her: HerNow::standing(her, Vec2::new(1.0, 0.0)),
             rows: EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice),
             sizes: PictureSizes::default(),
@@ -546,6 +548,7 @@ impl Street {
             builds: &self.dawn,
             legs: &self.legs,
             fronts: &self.fronts,
+            lights: &self.lights,
             clock: &self.clock,
             on: GroundAndPlans {
                 ground: &mut self.ground,

@@ -2,9 +2,9 @@
 //! `events-sent-to-her`.
 
 use crate::{
-    BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans, GroundForRows,
-    HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, PlaceJudge,
-    Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
+    BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,
+    GroundForRows, HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook,
+    PlaceJudge, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
 use facts::{EventId, EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};
@@ -40,6 +40,8 @@ pub struct AroundHer<'a> {
     pub builds: &'a dyn BuildsPlans,
     pub legs: &'a dyn LaysLegs,
     pub fronts: &'a dyn Fronts,
+    /// As in [`crate::AroundAnEvent::lights`], which the manager lends on out of this.
+    pub lights: &'a facts::TrafficSignals,
     pub clock: &'a dyn WorkClock,
     /// The ground of now and the day's plans: what she stands among, and what is changed. What happened is told there.
     pub on: GroundAndPlans<'a>,

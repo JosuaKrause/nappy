@@ -110,7 +110,9 @@ fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
     let (past_her, ways) = (FakePastHer::default(), FakeWays::default());
     let view = ports::CrowdView::default();
     let field = ports::FakeField(Rect::at(Vec2::default(), Vec2::new(640.0, 128.0)));
+    let lights = facts::TrafficSignals::new(&map);
     let mut streets = Streets {
+        lights: &lights,
         traffic: &mut traffic,
         curbs: &mut curbs,
         huts: &mut huts,

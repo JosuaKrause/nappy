@@ -82,9 +82,7 @@ impl Manager {
         let ids = LiveEvents::ids(&self.live).to_vec();
         let ends = |id: &EventId| {
             let event = self.live.get(*id);
-            event.is_some_and(|event| {
-                event.ends_her_day_at(&lent.ground, &lent.ways, &lent.her)
-            })
+            event.is_some_and(|event| event.ends_her_day_at(&lent.ground, &lent.ways, &lent.her))
         };
         let id = ids.into_iter().find(ends)?;
         let event = self.live.get_mut(id)?;
@@ -112,6 +110,7 @@ struct Lent {
     past_her: FakePastHer,
     fronts: FakeFronts,
     lamps: LampsNow,
+    lights: facts::TrafficSignals,
     crowd: FakeCrowd,
     huts: FakeCrowd,
     orders: Vec<HerOrder>,
@@ -133,6 +132,7 @@ impl Lent {
                 horn_seconds: 0.0,
             },
             her,
+            lights: facts::TrafficSignals::new(&map),
             baby: ports::BabyNow::awake(),
             rows: EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice),
             ground: FakeCity::new(map),
@@ -200,6 +200,7 @@ impl Lent {
             fronts: &self.fronts,
             lamps: &self.lamps,
             placards_point_at: None,
+            lights: &self.lights,
             passers_by: &mut self.crowd,
             huts: &mut self.huts,
             orders: &mut self.orders,

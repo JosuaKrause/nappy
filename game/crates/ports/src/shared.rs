@@ -4,7 +4,7 @@
 
 use crate::{Alert, BabyNow, HerNow, LiveEvents, SourceId};
 use base::{HerGround, Rect, Vec2};
-use facts::{CityNow, EventPlan, WorldMap};
+use facts::{CityNow, EventPlan, TrafficSignals, WorldMap};
 use rows::EventDef;
 
 /// The junction boxes along a street, by their number from its beginning. Replaces `src/crowd/junction_boxes.gd`:
@@ -108,9 +108,15 @@ pub struct CrosswalkWish {
 }
 
 impl CrosswalkWish {
-    /// One step of `delta` seconds.
-    pub fn follow(&mut self, delta: f64, her: &HerNow, world: &dyn WorldMap) {
-        let _ = (delta, her, world, self.at_the_curb, self.still);
+    /// One step of `delta` seconds. The lights say from when a crosswalk of the main road is hers.
+    pub fn follow(
+        &mut self,
+        delta: f64,
+        her: &HerNow,
+        world: &dyn WorldMap,
+        lights: &TrafficSignals,
+    ) {
+        let _ = (delta, her, world, lights, self.at_the_curb, self.still);
         todo!()
     }
 

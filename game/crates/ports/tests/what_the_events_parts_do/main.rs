@@ -10,7 +10,7 @@
 )]
 
 pub mod chase;
-pub mod event;
 pub mod dawn;
-pub mod manager;
+pub mod event;
 pub mod happenings;
+pub mod manager;

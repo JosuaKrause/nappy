@@ -92,7 +92,9 @@ fn walkers_and_then_cars_are_made_each_with_a_seed_of_its_own_and_stepped_in_tha
     let (past_her, ways) = (FakePastHer::default(), FakeWays::default());
     let view = CrowdView::default();
     let field = FakeField(Rect::at(Vec2::default(), Vec2::new(640.0, 64.0)));
+    let lights = facts::TrafficSignals::new(&map);
     let mut streets = Streets {
+        lights: &lights,
         traffic: &mut traffic,
         curbs: &mut curbs,
         huts: &mut huts,

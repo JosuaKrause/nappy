@@ -7,7 +7,7 @@
 
 use crate::{CarId, CrowdId, HerOnTheStreet, WalkerId};
 use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
-use facts::{CityNow, DrivenWay, GateId, Moves};
+use facts::{CityNow, DrivenWay, GateId, Gates, Moves, RoadShare, TrafficSignals};
 
 /// Who walks near an event. `crowd-keeper` implements it.
 pub trait PassersBy {
@@ -74,6 +74,11 @@ pub trait CarsMakeWay {
 /// it.
 pub struct AroundTheCrowd<'a> {
     pub city: CityNow<'a>,
+    /// The traffic lights. The keeper advances them at the start of its step and begins their cycle anew with the day
+    /// ([`TrafficSignals::advance`], [`TrafficSignals::restart_cycle`]); everybody else only reads them.
+    pub lights: &'a mut TrafficSignals,
+    /// The day's doors. The keeper lifts and lowers the booms for its cars.
+    pub gates: &'a mut Gates,
     pub moves: &'a mut Moves,
     pub huts: &'a mut dyn HutLines,
     pub ways: &'a dyn crate::WayFinder,
@@ -225,8 +230,9 @@ pub trait Traffic {
     /// Whether somebody holds the box for an arm that is not among `arms`.
     fn is_held_across(&self, junction: Cell, arms: u8) -> bool;
 
-    /// Whether somebody who goes `over` a road finds a gap to go now.
-    fn has_a_gap(&self, over: &WalkOver) -> bool;
+    /// Whether somebody who goes `over` a road finds a gap to go now: by whose turn the lights make it, and never before
+    /// an event's long car that comes there (`road`, [`Moves::road`]).
+    fn has_a_gap(&self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool;
     /// Somebody sets out over the road; every car that comes reckons with them until they leave it. Said again each step
     /// of the walk with where they are.
     fn sets_out(&mut self, over: &WalkOver);
@@ -285,8 +291,8 @@ pub trait CurbLines {
     /// Every way out gives it back through this.
     fn give_back(&mut self, who: WalkerId);
     fn is_red(&self, junction: Cell, road_runs_up: bool) -> bool;
-    /// One step goes by, with the lights as they are now.
-    fn a_step_goes_by(&mut self, city: CityNow<'_>);
+    /// One step goes by, with the lights as they are now: which curbs have red is noted for all who ask in this step.
+    fn a_step_goes_by(&mut self, city: CityNow<'_>, lights: &TrafficSignals);
     fn empty(&mut self);
 }
 
@@ -826,7 +832,7 @@ impl Traffic for FakeTraffic {
         let is_across = |(at, held): &(Cell, u8)| *at == junction && held & !arms != 0;
         self.boxes.iter().any(is_across)
     }
-    fn has_a_gap(&self, _over: &WalkOver) -> bool {
+    fn has_a_gap(&self, _over: &WalkOver, _lights: &TrafficSignals, _road: &RoadShare) -> bool {
         !self.is_full
     }
     fn sets_out(&mut self, over: &WalkOver) {
@@ -874,7 +880,7 @@ impl CurbLines for FakeTraffic {
     fn is_red(&self, _junction: Cell, _road_runs_up: bool) -> bool {
         self.is_red
     }
-    fn a_step_goes_by(&mut self, _city: CityNow<'_>) {}
+    fn a_step_goes_by(&mut self, _city: CityNow<'_>, _lights: &TrafficSignals) {}
     fn empty(&mut self) {
         self.waiting.clear();
     }

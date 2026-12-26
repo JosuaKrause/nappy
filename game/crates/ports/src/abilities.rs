@@ -28,7 +28,7 @@ use crate::{
     MayGoOn, PassersBy, PastHer, Turns, WayFinder, mover_for,
 };
 use base::{GroundShape, Json, RunTrace, Vec2, VehicleFootprint};
-use facts::{EventId, MoveId, TrafficSignals, WorldMap};
+use facts::{EventId, MoveId, WorldMap};
 use rows::{EventCatalogue, EventDef};
 use std::rc::Rc;
 
@@ -211,13 +211,7 @@ pub trait Ability {
     fn stand_on_its_route(&mut self, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {}
     /// It is given what it wrote, and is not called where it wrote nothing. The barrier whose guard had gone makes the
     /// event only its barrier again here.
-    fn restore(
-        &mut self,
-        _state: &Json,
-        _core: &mut dyn EventCore,
-        _on: &mut GroundAndPlans<'_>,
-    ) {
-    }
+    fn restore(&mut self, _state: &Json, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {}
 }
 
 /// The sixteen abilities, each one old behaviour script.
@@ -515,6 +509,8 @@ pub struct AroundAnEvent<'a> {
     /// Where the resistance's arrow points in this step, for the placards of a protest; the resistance steps before the
     /// events. `None` where it points nowhere.
     pub placards_point_at: Option<&'a Vec2>,
+    /// The traffic lights as the crowd left them in the step before: its keeper advances them, and the events step first.
+    pub lights: &'a facts::TrafficSignals,
     pub passers_by: &'a mut dyn PassersBy,
     pub huts: &'a mut dyn HutLines,
     pub orders: &'a mut Vec<HerOrder>,
