@@ -4,7 +4,7 @@ use super::{MOST_ROOMS, Rooms};
 use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, no_sizes};
 use crate::house::Light;
 use crate::put_up::{Standing, put_up};
-use base::{Cell, Rect, Vec2};
+use base::{Cell, Rect, TileType, Vec2};
 use paint::{DrawList, PictureNow};
 use rows::room_moves::Kind;
 
@@ -145,24 +145,27 @@ fn the_clock_going_back_is_a_time_to_look_and_an_hour_holds_every_citys_start() 
 fn rooms_on_the_screen_run_before_those_beside_it() {
     let mut city = ACity::new(7);
     let size = city.block(BLOCK).size;
-    let lot = city.lot(BLOCK, (0, 0), (size.x, size.y));
+    // A front of twelve bays, over the block's own edge.
+    let lot = city.lot(BLOCK, (0, 0), (24, size.y));
+    city.lay(lot, TileType::Building);
     let map = city.map();
-    let bays = size.x / 2;
+    let bays = 12;
     let mut windows = DealtWindows {
         moves: (0..bays)
             .map(|bay| (Cell::new(bay, 1), Kind::Pot))
             .collect(),
-        lit_with: vec![(Cell::new(bays - 1, 1), Cell::new(0, 1))],
+        lit_with: vec![(Cell::new(bays - 1, 1), Cell::new(bays - 6, 1))],
         ..DealtWindows::default()
     };
     let houses = put_up(&map, &map, &no_sizes(), &mut windows);
     let ground = map.grid().rect_of(lot);
-    let from = ground.end().x() - 3.0 * 64.0 + 1.0;
-    let east = Rect::new(from, ground.position.y(), 3.0 * 64.0, ground.size.y());
+    // Five bays on the screen, and more rooms with those beside it than run at once.
+    let from = ground.end().x() - 5.0 * 64.0 + 1.0;
+    let east = Rect::new(from, ground.position.y(), 5.0 * 64.0, ground.size.y());
     let mut rooms = Rooms::of(7);
     rooms.follow(&houses, DAY, 0.0, east);
     let running: Vec<i32> = rooms.running.iter().map(|(_, cell)| cell.x).collect();
-    for on_screen in [bays - 3, bays - 2, bays - 1, 0] {
+    for on_screen in [bays - 5, bays - 4, bays - 3, bays - 2, bays - 1, bays - 6] {
         assert!(running.contains(&on_screen), "{running:?}");
     }
 }

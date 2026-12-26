@@ -569,3 +569,80 @@ fn work_ahead_does_what_it_is_told_and_what_is_near() {
     let one_tile = Rect::new(9.0 * TILE + 2.0, 11.0 * TILE + 2.0, 10.0, 10.0);
     assert_eq!(over(&roofs).on_the_ground(one_tile).0.len(), 1);
 }
+
+/// A yard's columns catch nothing, not on their tiles and not on what a roof beside them reaches over.
+#[test]
+fn a_yard_column_of_a_roof_catches_nothing() {
+    let mut low = roof((10, 10, 8, 10), 1, &[]);
+    low.hall = (0, 7);
+    low.reaches_out = vec![12.0; 8];
+    let feet = [(546.0, 300.0), (574.0, 300.0)];
+    let there = on(&[low, roof((18, 9, 6, 11), 1, &feet)], 0);
+    assert!(
+        there.bounds().end().x() <= 17.0 * TILE + 0.1,
+        "{:?}",
+        there.bounds()
+    );
+    assert_eq!(times(&there, 532.0, 314.0), 1, "on the kept column's reach");
+    assert_eq!(times(&there, 558.0, 314.0), 0, "on the yard's");
+}
+
+/// A column that runs up the wall behind it keeps all its own rows too.
+#[test]
+fn a_roof_that_runs_up_keeps_its_south_rows() {
+    let mut roof_of = roof((10, 10, 8, 10), 1, &[(450.0, 18.0 * TILE)]);
+    roof_of.goes_on = vec![3; 8];
+    let there = on(&[roof_of], 0);
+    assert_eq!(times(&there, 425.3, 18.0 * TILE + 20.0), 1);
+}
+
+/// The shade a higher roof's reach casts is as deep as the reach, on the lot's first row alone.
+#[test]
+fn a_reach_shades_as_deep_as_it_is_on_the_first_row_alone() {
+    let mut low = roof((10, 10, 8, 10), 1, &[]);
+    let mut tall = roof((18, 10, 6, 10), 4, &[]);
+    let inside = area(&on(&[low.clone(), tall.clone()], 0));
+    low.reaches_out = vec![12.0; 8];
+    tall.reaches_out = vec![12.0; 6];
+    assert!(close(area(&on(&[low, tall], 0)), inside + 12.0 * TILE));
+}
+
+/// A front covered only in its lower rows is fallen down, not run over; and where a lower roof takes a shadow both over
+/// the front it covers and down beside it, both lie on it.
+#[test]
+fn a_shadow_runs_over_a_front_only_where_it_is_covered_to_its_head() {
+    let edge = 17.0 * TILE;
+    // What the thing on the northern roof lays on the southern one, apart from the step between them.
+    let laid = |north: &Roof, south: &Roof| {
+        let shades = over(&[north.clone(), south.clone()]);
+        let mut all = Shade::default();
+        for (on, dark) in &shades.fall(0).onto {
+            assert_eq!(*on, 1);
+            all.lay_all(dark);
+        }
+        all
+    };
+    let north = roof((10, 10, 8, 10), 3, &[(450.0, edge - 20.0)]);
+    let mut south = roof((10, 20, 8, 10), 2, &[]);
+    south.goes_on = vec![2; 8];
+    assert_eq!(times(&laid(&north, &south), 395.3, edge + 35.2), 0);
+    let north = roof((10, 10, 8, 10), 3, &[(350.0, edge - 20.0)]);
+    let mut wide = roof((4, 20, 14, 10), 2, &[]);
+    wide.goes_on = vec![1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3];
+    let there = laid(&north, &wide);
+    assert_eq!(
+        times(&there, 325.3, edge + 5.2),
+        1,
+        "over the covered front"
+    );
+    assert_eq!(times(&there, 294.3, edge + 68.2), 1, "down beside it");
+}
+
+/// The roofs are held to what `work_ahead` is told too.
+#[test]
+fn work_ahead_stops_among_the_roofs_too() {
+    let roofs = [roof((10, 10, 4, 4), 1, &[]), roof((20, 10, 4, 4), 1, &[])];
+    let all = Rect::new(-1e4, -1e4, 2e4, 2e4);
+    let total = over(&roofs).work_ahead(all, usize::MAX);
+    assert_eq!(over(&roofs).work_ahead(all, total - 1), total - 1);
+}

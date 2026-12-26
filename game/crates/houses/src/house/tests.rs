@@ -1770,3 +1770,25 @@ fn a_sheet_keeps_off_the_corner_stones() {
     }
     assert!(met > 50 && at_the_end > 0, "{met} {at_the_end}");
 }
+
+/// Some open shops have wall enough before them for a sign, and a sheet pasted in a row with none under it hangs alone.
+#[test]
+fn a_shop_has_room_for_a_sign_and_nothing_lies_under_a_single_sheet() {
+    let mut signs = 0;
+    for variant in 0..40 {
+        let mut house = dealt(a_house((24, 10), 3, BlockPurpose::Commercial, variant));
+        signs += house
+            .sheet_places()
+            .iter()
+            .filter(|place| place.ground == Ground::Glass && place.takes_a_sign())
+            .count();
+        house.today.condition = Condition::Boarded;
+        let places = house.sheet_places();
+        house.today.hung = HungNow {
+            posters: vec![(places[2].column(), sheet(PosterState::NONE, 1))],
+            ..HungNow::default()
+        };
+        assert_eq!(house.on_the_wall().len(), 1, "{variant}");
+    }
+    assert!(signs > 0);
+}

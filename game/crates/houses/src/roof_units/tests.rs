@@ -310,3 +310,26 @@ fn a_column_takes_the_narrow_things_alone() {
     let wide = on(BlockPurpose::Civic, &interior(6, 1), 3);
     assert!(wide.iter().any(|unit| unit.cells.len() == 2));
 }
+
+/// A network of ducts is a tree, with no ring in it, and a service bulkhead takes two cells.
+#[test]
+fn a_duct_network_has_no_ring_and_a_bulkhead_two_cells() {
+    let mut bulkheads = 0;
+    for seed in 0..200 {
+        let units = on(BlockPurpose::Industrial, &interior(9, 6), seed);
+        let ducts = units.iter().filter_map(|unit| unit.links);
+        let (count, ends) =
+            ducts.fold((0, 0), |all, links| (all.0 + 1, all.1 + links.count_ones()));
+        assert!(
+            count == 0 || ends == 2 * (count - 1),
+            "{seed}: {count} {ends}"
+        );
+        for unit in on(BlockPurpose::Civic, &interior(9, 6), seed) {
+            if unit.kind == Furniture::ServiceBulkhead {
+                assert_eq!(unit.cells.len(), 2, "{seed}");
+                bulkheads += 1;
+            }
+        }
+    }
+    assert!(bulkheads > 0);
+}
