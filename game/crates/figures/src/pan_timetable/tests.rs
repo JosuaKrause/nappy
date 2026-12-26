@@ -84,6 +84,15 @@ fn there_is_a_car_in_the_picture_the_whole_way_and_each_comes_in_from_outside() 
 }
 
 #[test]
+fn a_place_is_unseen_only_from_80_px_outside_the_picture() {
+    let timetable = laid_out(&way(), 1);
+    let picture = timetable.picture_at(1.0);
+    let beside = |out: f64| Vec2::new(picture.end().x() + out, picture.position.y() + 1.0);
+    assert!(!timetable.is_unseen(beside(79.0), 1.0));
+    assert!(timetable.is_unseen(beside(81.0), 1.0));
+}
+
+#[test]
 fn each_entry_is_handed_out_once_and_at_its_moment() {
     let mut timetable = laid_out(&way(), 1);
     let given = all_of(&mut timetable);

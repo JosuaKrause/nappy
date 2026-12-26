@@ -218,7 +218,8 @@ fn a_person_keeps_the_walk_of_their_roll_and_neither_walk_is_rare() {
     let rig = Rig::new();
     let mut seen = walker();
     let mut counts = [0, 0];
-    for roll in 0..300 {
+    // Even rolls alone: the walk is the roll's hash and not its parity.
+    for roll in (0..600).step_by(2) {
         seen.dress = roll;
         let walk = usize::from(rig.body(&seen).contains("_library_"));
         counts[walk] += 1;
@@ -248,6 +249,8 @@ fn coat_and_what_is_over_it_are_of_one_view_walk_and_frame_and_only_the_coat_is_
             assert_eq!(body.1, trim.1);
             assert_eq!((body.3, trim.3), (Layer::Entities, Layer::Entities));
             assert_eq!(shadow.3, Layer::Shadows);
+            // Sorted by where the person stands, not by the lower edge of the canvas.
+            assert_eq!((body.4, trim.4), (seen.place.y(), seen.place.y()));
         }
     }
 }

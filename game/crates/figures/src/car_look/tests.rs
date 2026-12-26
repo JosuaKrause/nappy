@@ -156,7 +156,7 @@ fn a_taxi_draws_its_own_body_and_trim_on_the_crowds_wheels_and_about_one_in_ten_
             is_taxi(row.state())
         })
         .count();
-    assert!((320..480).contains(&taxis), "{taxis}");
+    assert!((370..430).contains(&taxis), "{taxis}");
 }
 
 #[test]
@@ -284,9 +284,13 @@ fn a_car_whose_way_reaches_her_wears_two_red_carets_and_a_costly_one_one_amber_c
     let one = rig.carets(&seen, 1.0);
     assert_eq!(one.len(), 1);
     assert_eq!(one[0].1, palette::MARK_COSTLY);
-    // Its point is over the roof.
-    let point = one[0].0[2].y();
-    assert!(point < seen.place.y() - rig.look.footprint.high_as_seen());
+    // At rest the mark is at its full width, its tip 24 px over how high the car is seen and half of how far south
+    // its ground reaches, and its point half a width under the tip.
+    let tip = one[0].0[2].y() - 0.5 * MARK_WIDTH;
+    let roof = rig.look.footprint.high_as_seen();
+    let south = rig.look.footprint.southern_reach(seen.heading);
+    let expected = seen.place.y() - (roof + 0.5 * south + 24.0);
+    assert!((tip - expected).abs() < 0.001, "{tip} for {expected}");
     seen.caret = Some(Caret {
         is_lethal: true,
         is_hollow: false,
