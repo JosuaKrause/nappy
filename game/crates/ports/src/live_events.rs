@@ -1175,3 +1175,6 @@ impl HoldsGround for FakeCity {
         self.cars_leave.extend_from_slice(tiles);
     }
 }
+
+#[cfg(test)]
+mod tests;
