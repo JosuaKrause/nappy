@@ -1,6 +1,11 @@
 //! The ground's pictures by what lies there.
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/city/ground_tiles.gd`.
+//!
+//! Which picture a tile of a day's map gets is not here, since it asks the map, and is `city-dressing`'s:
+//! `source_for()`, `play_floor_of()` with the floors a playground may draw, `crack_at()`, the three tables of
+//! cracks, and the three factors a day's damage is multiplied by (1.0 for a sidewalk and an alley, 0.6 for a
+//! road).
 
 pub const ROAD: i64 = 0;
 
