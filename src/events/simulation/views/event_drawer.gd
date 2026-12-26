@@ -33,6 +33,14 @@ var _scenery := SceneryDrawer.new()
 func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
+## Holds `group`'s page for a look whose pictures are on none the events' manager holds, until `let_go()`.
+func hold(group: StringName) -> void:
+	_atlas.acquire(group)
+
+## Gives back a page `hold()` took.
+func let_go(group: StringName) -> void:
+	_atlas.release(group)
+
 ## Stands `picture` on `canvas` with the middle of its bottom edge at `foot`, in `canvas`'s own
 ## space, at `size` (its own size for zero), mirrored left to right when `mirrored`, tinted by
 ## `colour` (`Sprites.draw_standing()`).
@@ -92,16 +100,13 @@ func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: Pac
 		colours.append(Color(1.0, 1.0, 1.0, shares[i]))
 	canvas.draw_polygon(outline, colours, on_the_page, texture.atlas)
 
-## The retained layers of a partly animated `picture` (`EventScenery`): the part of every span of
-## it inside `band` (no area for all of it) when the whole picture is `extent` standing on
-## `anchor`, mirrored about `anchor` when `mirrored`, and `shadow`, the contact shadow, whole (`""`
-## for none). One slice of a crash, or a figure on its feet. Not yet in the tree;
-## the look puts it where it stands.
-func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
-		band: Rect2, mirrored := false) -> EventScenery:
+## The retained layers of a partly animated `picture` of a figure (`EventScenery`), standing on its feet at the layers'
+## own origin at its own size, turned left to right about them when `mirrored`. Not yet in the tree; the look puts it
+## where it stands.
+func scenery(picture: String, mirrored := false) -> EventScenery:
 	var built := EventScenery.new()
 	built.draw_through(_atlas, _scenery_drawer())
-	built.configure(picture, extent, anchor, shadow, band, mirrored)
+	built.configure(picture, mirrored)
 	return built
 
 ## What the scenery `scenery()` builds is handed to lay its pictures through: this drawer's own, or

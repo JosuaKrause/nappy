@@ -2,7 +2,7 @@
 
 **Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
 
-**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The fire on the stairs is modelled with the stairwell. The gunmen of day 13 are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**In the escape:** the hallways, the stairwells and the fire on the stairs (the record curly-walrus-sunny-ferret). **Modelled, and not in the escape yet:** the basement (pull request #2780), the lobby (seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The gunmen of day 13 are not modelled. The building they go into has two hallways above the lobby (the record azure-bison).
 
 **What the player said of the whole of it, which every part keeps:**
 - 2026-10-18: "the escape doors should be in a way that the graphics is always under her right now the door can be drawn on top of her." (inbox #789 in minty-lemur). Met on main: the doors have a layer of their own under her (`src/interior/interior_scene.gd`). **A modelled door has height and can undo it: no part of a door is drawn over her, in any of the rooms.**
@@ -21,11 +21,16 @@
 
 **What the player gets:** everything the escape shows is modelled.
 
-- **The rooms and the street outside**, an item each: [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-hallways.md](the-escapes-hallways.md), [the-escapes-stairwell.md](the-escapes-stairwell.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-fire.md](the-escapes-fire.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
+- **The rooms and the street outside**, an item each: [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
 - **The tunnel and the bridge**, which this item holds: the tunnel's front casts no long shadow onto the sidewalk before it, and nothing shows either of them come down (above).
 
-**Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
+**Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the record azure-bison) is not touched by these words and stays.
 
 **Planned in part:** the sixteen ways of turning of the parent carrying the baby are the entry bouncy-lark's, built there. The fallen house front comes with step 4.
+
+**What the hallways and the stairwells leave for the rooms still to go in** (`BuildingRooms`, `src/interior/building_rooms.gd`, holds the pictures of a modelled room):
+- **The lobby** takes the same height of doors, windows and wall as the hallways, or its elevator is smaller than the one upstairs, and the hallways' light (`Palette.ESCAPE_HALLWAY_GLOOM`): until then it is darker than they are.
+- **What is drawn over her** is a picture of its own on the canvas of its room. Everything else is under her.
+- **She** carries the baby here, as the entry golden-magpie has her in the game (`art/illustrated/mother-carrying/`).
 
 **In no other entry:** everything else. It needs one kit for the house from inside and one for outside, so it is three pull requests or more.

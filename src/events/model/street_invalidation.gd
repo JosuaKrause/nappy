@@ -8,9 +8,11 @@ extends RefCounted
 ## junction box she crosses (`WayAcrossRule`), her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
-## that closes ground (`MainRoadOpenRule`); no standing body over the foot of one of the city's fixtures
-## (`FixtureGroundRule`); no row whose leaves would lie on the road or round a tree (`GroundAheadRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
-## take (`SharedGroundRule`); on a day's walk, one sidewalk of every street of her routes kept
+## that closes ground (`MainRoadOpenRule`), and so is the road of a street kept open for the fire's engine
+## (`KeptRoadRule`); no standing body over the foot of one of the city's fixtures
+## (`FixtureGroundRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
+## take (`SharedGroundRule`); nobody standing where a parked vehicle is drawn over him, and no vehicle drawn over
+## somebody standing (`InViewRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
@@ -32,7 +34,6 @@ var _rules: Array[StreetRule] = []
 var _ground: RouteLineGround
 var _line_rule: RouteLineRule
 var _way_rule: WayAcrossRule
-var _ground_ahead: GroundAheadRule
 ## The box round each plan the room is weighed among (`room_around()`).
 var _boxes: PlanBoxes
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
@@ -42,7 +43,7 @@ var _refusals := {}
 ## asks none of the route rules): `leave_alone` the calm ground she
 ## has not used, `doors` where the region doors' bodies stand, `one_notice` the plan builder where
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
-## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question;
+## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked after every other question about the ground, since it is the expensive one;
 ## it belongs to the escape alone (`DaySpec.keeps_her_walk_open()`), which walks no tutorial route, so
 ## the quiet ground (`keep_quiet()`) and the walk's rule never meet.
 ## `boxes` is the day's one reading of the plans' boxes where a caller keeps one for the same plans
@@ -51,11 +52,13 @@ var _refusals := {}
 ## judges share one, `DawnContext`), else this derives its own.
 ## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
-## which seals the main road itself.
+## which seals the main road itself. `fires` is the day's streets kept open for the fire's engine, null for a walk that
+## keeps none. `in_view` answers the boxes of the pictures on the screen, so nobody stands where a parked vehicle
+## covers him (`InViewRule`), null for a judge that asks only her lines.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
 		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null,
-		line_ground: RouteLineGround = null) -> void:
+		line_ground: RouteLineGround = null, fires: FireStreets = null, in_view: DrawnBoxes = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_corridor = corridor
@@ -63,9 +66,9 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
+	if fires and not fires.is_empty():
+		_rules.append(KeptRoadRule.new(map, fires))
 	_rules.append(FixtureGroundRule.new(map))
-	_ground_ahead = GroundAheadRule.new(map)
-	_rules.append(_ground_ahead)
 	_rules.append(ParkGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
@@ -82,17 +85,9 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
-
-## **Turns `candidate`, just built and not judged yet, right about where what lies ahead of it would lie on somebody or on no
-## ground of its own and has room the other way** (`GroundAheadRule`), so that the man with the leaf blower stands where he
-## was put with his leaves on his other side. Leaves every other row, and one with room neither way, as it was built.
-func turn_to_its_ground(candidate: EventPlan, around: Array[EventPlan]) -> void:
-	if not candidate.row().look().has_ground_ahead() or _ground_ahead.has_room_ahead(candidate, around):
-		return
-	var way := candidate.faces()
-	candidate.face(-way)
-	if not _ground_ahead.has_room_ahead(candidate, around):
-		candidate.face(way)
+	# After the rules about the ground, so the pictures are read only of a candidate they all allow.
+	if in_view:
+		_rules.append(InViewRule.new(map, in_view))
 
 ## **From here on no row may be loud on `ground`** (world rects, `QuietGroundRule`). Said by the
 ## dawn phase that has stood what the ground is kept for, so those rows were judged without it.

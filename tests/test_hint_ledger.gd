@@ -8,6 +8,7 @@ func run(t: TestRunner) -> void:
 	_test_the_shows_left_count_down_to_none(t)
 	_test_a_refunded_show_is_not_counted(t)
 	_test_a_lost_attempt_gives_its_shows_back(t)
+	_test_a_show_that_stays_is_not_given_back(t)
 	_test_the_ledger_survives_the_save(t)
 	_test_a_save_holding_the_ids_of_the_removed_glow_line_loads(t)
 
@@ -52,6 +53,21 @@ func _test_a_lost_attempt_gives_its_shows_back(t: TestRunner) -> void:
 			"the shows since the dawn are given back, the ones before it kept")
 	t.check(not run.hints().has_shows_left(&"way_to_park", 1), "the one before the dawn stays counted")
 	t.check(run.hints().has_shows_left(&"walk_wide", 1), "a hint first shown in the attempt is unshown")
+
+func _test_a_show_that_stays_is_not_given_back(t: TestRunner) -> void:
+	var run := RunState.new()
+	run.run_parts().photograph()
+	run.hints().record_show(&"head_home", true)
+	run.hints().record_show(&"way_to_park")
+	run.run_parts().give_back()
+	t.check(not run.hints().has_shows_left(&"head_home", 1), "a show that stays through a lost day is still counted")
+	t.check(run.hints().has_shows_left(&"way_to_park", 1), "the same attempt's other show is given back")
+	var json := JSON.new()
+	t.check(json.parse(JSON.stringify(run.hints().to_data())) == OK, "its data is JSON-safe")
+	var restored := HintLedger.new()
+	restored.restore(json.data as Dictionary)
+	restored.give_back()
+	t.check(not restored.has_shows_left(&"head_home", 1), "and it is still counted after the save and another lost day")
 
 func _test_the_ledger_survives_the_save(t: TestRunner) -> void:
 	var ledger := HintLedger.new()

@@ -92,12 +92,16 @@ func _test_building_acquires_and_releases_buildings(t: TestRunner) -> void:
 
 func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = [
-		ClosureMarker.FENCE_ACROSS, ClosureMarker.FENCE_ALONG, ClosureMarker.SIGN,
+		ClosureMarker.FENCE_ACROSS,
 		ParkFenceMarker.RAIL_ALONG, ParkFenceMarker.JOINT, ParkFenceMarker.MOUNTED_SIGN,
 	]
+	for runs_up: bool in [false, true]:
+		for filling: StreetFilling.Picture in [StreetFilling.barrier(runs_up, true), StreetFilling.barrier(runs_up, false),
+				StreetFilling.roadworks(runs_up)]:
+			names.append(filling.picture())
+			names.append(filling.shadow())
 	names.append_array(ClosureMarker.CAUSES.values())
 	names.append_array(ClosureMarker.CAUSES_VERTICAL.values())
-	names.append_array(ClosureMarker.TOWERS.values())
 	for way: String in ["south", "east", "west"]:
 		for state: String in ["dark", "red", "amber", "green"]:
 			names.append(StringName(TrafficLight.PICTURES % [way, state]))
@@ -291,12 +295,11 @@ func _test_every_interior_region_is_baked_on_its_group(t: TestRunner) -> void:
 		InteriorScene.HALLWAY_WALL, InteriorScene.HALLWAY_WINDOW,
 		InteriorScene.HALLWAY_WINDOW_FLASH, InteriorScene.WALL_LAMP_TEXTURE,
 		InteriorScene.LIFT_DOOR_TEXTURE, InteriorScene.ENTRANCE_DOOR_TEXTURE,
-		InteriorScene.ENTRANCE_BARRICADE_TEXTURE, InteriorScene.HALLWAY_RUBBLE_TEXTURE,
-		InteriorScene.BRICK_WALL, InteriorScene.DOOR_TEXTURE,
-		InteriorScene.APARTMENT_THRESHOLD_TEXTURE, InteriorScene.OPEN_THRESHOLD_TEXTURE,
+		InteriorScene.ENTRANCE_BARRICADE_TEXTURE,
+		InteriorScene.BRICK_WALL,
+		InteriorScene.OPEN_THRESHOLD_TEXTURE,
 		InteriorScene.EMERGENCY_EXIT_TEXTURE, InteriorScene.PUDDLE_TEXTURE,
-		InteriorScene.DEBRIS_TEXTURE, InteriorScene.RAT_TEXTURE, InteriorScene.CHANDELIER_TEXTURE,
-		InteriorScene.STAIRWELL_SEGMENT_BACKDROP, InteriorScene.STAIRWELL_SHAFT_CAP_TOP,
+		InteriorScene.DEBRIS_TEXTURE, InteriorScene.RAT_TEXTURE,
 	]
 	_check_regions(t, names, &"interior", "InteriorScene")
 

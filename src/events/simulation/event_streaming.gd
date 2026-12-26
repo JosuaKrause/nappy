@@ -28,6 +28,8 @@ var world: EventWorld
 var _spawner: EventSpawner
 ## The walk's plans, sited and unsited, spent and unspent. See `EventPlan`.
 var _walk: WalkEvents
+## Which of the walk's plans `stream_around()` has to ask where she is.
+var _within_reach: PlansWithinReach
 
 ## **What streaming keeps of one plan**, made when the plan is first streamed in or when the walk's
 ## repeating plans are found (`find_what_repeats()`) and read by this class alone: the live event
@@ -39,9 +41,10 @@ class StreamedPlan:
 	## Seconds until the plan's instance next comes; nothing streams it in before then. 0 for a
 	## plan whose instance may be in the world now, which is every plan that does not come again.
 	var comes_in := 0.0
-	## Set the frame a wait on the plan's last instance begins, so that frame is not counted off
-	## the wait.
-	var waits_from_now := false
+	## Seconds the first one, fallen due on ground its plan stays off (`EventPlan.stay_off()`), still
+	## waits: set for as long as she is on that ground and run down once she has left it. 0 for none
+	## waiting.
+	var waits_off_it := 0.0
 
 ## What streaming keeps of each plan it has streamed in or that comes again. A plan without an entry
 ## is not in the world and waits for nothing.
@@ -66,6 +69,7 @@ func _init(the_world: EventWorld, spawner: EventSpawner, walk: WalkEvents) -> vo
 	world = the_world
 	_spawner = spawner
 	_walk = walk
+	_within_reach = PlansWithinReach.new(walk)
 
 ## Who is told the ground a body placed after dawn stands on (`use_body_listener()`), a
 ## `func(tiles: Array[Vector2i]) -> void`. Invalid for none: a rig with no crowd.
@@ -108,6 +112,7 @@ func add(plan: EventPlan) -> void:
 ## sites on her way, the first time or again (day 3's fire, a poster crew, a route's mast before it
 ## is in the world; `EventsAhead.site_what_is_on_her_way()`).
 func move_the_body(plan: EventPlan) -> void:
+	_within_reach.pick_again()
 	world.map().release_obstruction(plan.get_instance_id())
 	_record_and_tell(plan)
 
@@ -147,6 +152,7 @@ func clear() -> void:
 		plan.leave_the_world(plan.saved())
 	_state.clear()
 	_walk.clear()
+	_within_reach.pick_again()
 	_repeating.clear()
 	_broadcast_clock = 0.0
 
@@ -190,20 +196,21 @@ func stream_radius() -> float:
 	return _stream_radius
 
 ## Brings into the world everything within reach of a point, and takes away what has gone out
-## of it. Idempotent, and cheap: one distance check per planned event.
+## of it. Idempotent.
 ##
 ## The hysteresis is not a nicety. Without it a player pacing on the boundary of an event's
 ## reach rebuilds it every other frame, and since a rebuilt instance starts its telegraph again
 ## that is an event permanently crouching at her and never arriving.
 ##
-## **Asked of every plan on every physics tick**, several hundred of them, most of which stand at
-## one point: so each plan is asked one question (`EventPlan.streaming_distance_from()`, which answers
-## a point plan's distance by one expression and only a route through `distance_from()`) and one
-## table lookup answers the rest; `EventPlan.is_kept_in_the_world()` is asked only of a plan in the
-## world that she has walked beyond the hysteresis from.
+## **Asked on every physics tick, of the plans near enough to matter and no others**
+## (`PlansWithinReach`), a day holding several hundred: each is asked one question
+## (`EventPlan.streaming_distance_from()`, which answers a point plan's distance by one expression
+## and only a route through `distance_from()`) and one table lookup answers the rest;
+## `EventPlan.is_kept_in_the_world()` is asked only of a plan in the world that she has walked beyond
+## the hysteresis from.
 func stream_around(at: Vector2) -> void:
 	var stream_out_beyond := _stream_radius + Tuning.EVENT_STREAM_HYSTERESIS
-	for plan in _walk.plans():
+	for plan in _within_reach.around(at, _stream_radius):
 		# One question to the plan: its distance, infinite for a spent or an unplaced one.
 		var distance := plan.streaming_distance_from(at)
 		if distance == INF:
@@ -250,6 +257,7 @@ func stream_in(plan: EventPlan) -> void:
 			plan.gate())
 	_entry_of(plan).live = live
 	plan.enter_the_world(live.standing())
+	_within_reach.hold(plan)
 	# **A set piece the day owed her walk is spent here rather than at dawn**, because here is where it
 	# becomes something that happened — see `DawnOneShots`. The list is the one
 	# `start_day` was handed, which in a played game is `world.run().attempt_spend().consumed_one_shots()`
@@ -457,12 +465,12 @@ func _mark_plan_spent(instance: EventInstance) -> void:
 # ------------------------------------------------------------- what comes again ---
 # A plan that repeats (`EventPlan.repeats()`) is not spent when its instance is done:
 # it waits and comes again, a fresh instance every time, so each comes, warns and runs exactly as
-# the first did. The building's vents blow on their own periods, the masked man comes up the shaft
-# again once the last has run out of the top, and the explosions outside come on theirs.
+# the first did. The building's vents blow on their own periods, the masked man comes down his stairs
+# each time she opens their middle door, and the explosions outside come on theirs, but not while she is
+# on ground their plan stays off (`EventPlan.stay_off()`).
 
 ## Counts every repeating plan's clock down and brings back each whose time has come: a vent its
-## period after its last blow began (`comes_again_every()`), the masked man his wait after the last one
-## started leaving (`comes_again_after()`), and one sited at her (`comes_where_she_stands()`) where
+## period after its last blow began (`comes_again_every()`), and one sited at her (`comes_where_she_stands()`) where
 ## she stands now. A row
 ## from outside the walls (`FieldSpec.through_walls()`) is shown by the world as it comes
 ## (`WorldContext.bang_outside()`), whether or not there is anybody for its charge to stand on.
@@ -476,16 +484,23 @@ func bring_back_what_repeats(delta: float) -> void:
 		# counted from its deletion would be the stated one plus however long that took.
 		if entry.live != null and (entry.live.is_on_its_way_out() or entry.live.is_gone()):
 			_done_for_now(plan)
-		if entry.waits_from_now:
-			entry.waits_from_now = false
-			continue
-		# A plan a place sets off is set off by her reaching its place (`SetOffWatch`), not by its
-		# clock: the clock only says when it may come (`may_set_off()`).
+		# A plan a place sets off comes by what she does (`SetOffWatch`) and has no clock.
 		if plan.is_set_off_by_a_place():
-			entry.comes_in = maxf(entry.comes_in - delta, 0.0)
 			continue
 		entry.comes_in -= delta
 		if entry.live != null or entry.comes_in > 0.0:
+			continue
+		# The first one waits, its own clock running on, so the one after it comes when it would have; a
+		# later one is left out.
+		if plan.comes_where_she_stands() and world.has_player() \
+				and plan.stays_off(world.player().global_position):
+			if plan.has_been_in_the_world():
+				entry.comes_in += plan.comes_again_every()
+			else:
+				entry.waits_off_it = plan.comes_after_it()
+			continue
+		if entry.waits_off_it > 0.0:
+			entry.waits_off_it -= delta
 			continue
 		entry.comes_in += plan.comes_again_every()
 		if plan.comes_where_she_stands():
@@ -497,13 +512,12 @@ func bring_back_what_repeats(delta: float) -> void:
 		stream_in(plan)
 
 ## **Whether a plan a place sets off may come now** (`EventPlan.is_set_off_by_a_place()`,
-## `SetOffWatch`): placed and not spent, its instance not in the world, and, for one that comes again,
-## its wait since the last one run.
+## `SetOffWatch`): placed and not spent, and its instance not in the world.
 func may_set_off(plan: EventPlan) -> bool:
 	if plan.is_spent() or not plan.is_placed():
 		return false
 	var entry: StreamedPlan = _state.get(plan)
-	return entry == null or (entry.live == null and entry.comes_in <= 0.0)
+	return entry == null or entry.live == null
 
 ## **Brings a plan a place set off into the world**, where its warning pointed, once the warning has
 ## run (`SetOffWatch`): created where it starts, told it came under a warning, its telegraph spent
@@ -521,11 +535,27 @@ func set_off(plan: EventPlan) -> bool:
 	live.restore(EventSave.aged(EventSpawner.age_when_warned(plan.row())))
 	_entry_of(plan).live = live
 	plan.enter_the_world(live.standing())
+	_within_reach.hold(plan)
 	world.take_in(live)
 	var left := _spawner.successor_of(live)
 	if left:
 		world.take_in(left)
 	return true
+
+## **Takes the last one of a plan she sets off by stepping onto its ground out of the world**
+## (`EventPlan.comes_whenever_she_steps_on_it()`), so that a fresh one may come from its start: she
+## has left the stairs the masked man was running down and is opening their door again. Only one she
+## could not be watching goes (`_could_be_watched()`), her standing at `her`; with none in the world
+## there is nothing to do.
+func let_go_of_the_last(plan: EventPlan, her: Vector2) -> void:
+	var live := event_of(plan)
+	if live == null or _could_be_watched(live, her):
+		return
+	live.report_the_charge_outlasted()
+	_done_for_now(plan)
+	world.map().release_obstruction(live.get_instance_id())
+	world.let_go(live)
+	live.take_out()
 
 ## Finds the plans of the walk just started that come again (`_repeating`) and starts each one's clock
 ## from the seconds its first instance comes in (`EventPlan.first_comes_in()`). A day's own plan has
@@ -539,13 +569,9 @@ func find_what_repeats() -> void:
 
 ## A repeating plan whose instance is done, made ready to come again: the instance is let go — a
 ## leaving one walks on out of sight on its own, retired when it is finished — the plan's own body
-## is given back, it will start over from where every instance of it starts, and a wait on its last
-## one (`comes_again_after()`) begins now.
+## is given back, and it will start over from where every instance of it starts.
 func _done_for_now(plan: EventPlan) -> void:
 	var entry := _entry_of(plan)
 	entry.live = null
 	world.map().release_obstruction(plan.get_instance_id())
 	plan.leave_the_world(EventSave.aged(plan.arrives_aged()))
-	if plan.comes_again_after() > 0.0:
-		entry.comes_in = maxf(entry.comes_in, plan.comes_again_after())
-		entry.waits_from_now = true

@@ -43,7 +43,10 @@ it was told at spawn time.
   file, are refused with what it could not find. Until a model's item is written, the line may name a local file that holds the
   player's words on it, by its absolute path with no space in it. `Items: none, <reason>`, which holds while no line names an item, is the line of a brief that
   edits `art/`, `assets/atlases/` or a Blender script and works on no model. A brief for docs or
-  tooling needs no line.
+  tooling needs no line. The reason after `Items: none` names no folder under `docs/todo/`, which the
+  hook reads as an item it cannot place.
+- **The motion of each figure it makes new or models again**, named (**illustrated-png**, "Whoever lives
+  moves"), so that no figure is built still.
 - **The GitHub role the agent acts as**, always: an agent with no role named has nothing to check
   `status` against. Which role follows what the pull request will contain, and is **committing**'s
   to say ("Who a commit and a pull request are from").
@@ -65,7 +68,8 @@ it was told at spawn time.
 - **Whether the evidence is a still or a burst.** Anything about motion — a turn, a gait, a wing
   beat, a shadow rotating — is a burst (`--press snapshot_burst <seconds>` on the same `shot.sh`
   call, see **verify** and **session-captures**), and an agent told to take a screenshot of motion
-  will spend its budget on stills that land beside the moment.
+  will spend its budget on stills that land beside the moment. The format and size of either, and
+  whether it goes on the page of pictures' branch, are **session-captures**', not the brief's.
 - **Whether the capture may be invincible.** `--invincible` keeps the day running while a rig waits
   for a junction, a chase or a crossing to happen in front of it, where a rig left to itself dies
   to the meter or the clock before the moment arrives; an agent not told about it will burn runs

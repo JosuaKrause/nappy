@@ -32,18 +32,30 @@ A fourth check is about the evidence added from SIZE_RULE_DATE on, and has no ex
 
 - **its size**: a file is at most MAX_FILE_BYTES (a million bytes) *as stored*, so a `.gz` counts at
   its compressed size, and a folder has no cap. The player asked for small evidence, a `.gz` as an
-  option, and only what is relevant to the item kept, and said the files already in the repository
-  are left as they are, since a rewritten file is a new blob beside the old one in history and even
-  zipping them would use more space (inbox #2137 in azure-kestrel). The million bytes and the absence
-  of a folder cap are the orchestrating session's choices (golden-owl-olive-bison). What is judged: every
-  file in a folder directly under `docs/evidence/` whose name is dated SIZE_RULE_DATE or later, and, in a
-  pull request, every file the branch added or changed (a rewritten old file is a new blob, so it is
-  held to the cap). `archive/`, the loose files and the folders dated before are not swept.
+  option, and only what is relevant to the item kept (inbox #2137 in azure-kestrel). The million bytes
+  and the absence of a folder cap are the orchestrating session's choices (golden-owl-olive-bison). What is
+  judged: every file in a folder directly under `docs/evidence/` whose name is dated SIZE_RULE_DATE or
+  later, and, in a pull request, every file the branch added or changed (a rewritten old file is a new
+  blob, so it is held to the cap). `archive/`, the loose files and the folders dated before are not swept.
+
+A fifth check is about the pictures of a folder dated FORMAT_RULE_DATE or later, and reads names and
+sizes, never a picture:
+
+- **its pictures**: the player asked for evidence pictures that are smaller and in better formats
+  (inbox #2834 in bouncy-bunny), and the orchestrating session picked WebP, the caps and the date
+  (session-captures, "Proposed, not asked for"). A still of STILL_SUFFIXES (PNG, JPEG, AVIF, BMP,
+  TIFF) or a clip of MOVING_SUFFIXES (GIF, APNG, MP4, MOV, WEBM) fails unless the folder's README (or
+  GENERATION.md or a manifest) names it in a paragraph, list item or table row that says `because`,
+  which is how the check tells a reason from a mere list of files. The name is the file's name or its
+  path inside the folder, bare or in backticks (a name with a space needs them), or a pattern with `*`
+  in backticks. A still (a `.webp`, or a named one of the others) is at most STILL_MAX_BYTES; a clip (a
+  name ending CLIP_SUFFIX, or a named one of the others) is at most CLIP_MAX_BYTES. A `.webp` is a still
+  or a clip by its name alone, since telling them apart from the bytes would read the picture.
 
 What can be sized depends on the clone. A file on the disk, or in the index of a clone that holds its
 blob, is sized from there. CI's `gates` job is a blobless sparse clone that must not download the
-evidence (decision M201), so it sizes the files a pull request changed (`--base`, whose blobs are
-fetched) and, on a push to `main`, the swept files from GitHub's tree of the pushed commit
+evidence (decision M201), so it sizes the files a pull request changed or moved into a swept folder
+(`--base`, whose blobs are fetched) and, on a push to `main`, the swept files from GitHub's tree of the pushed commit
 (`--github`), which lists each blob's size and downloads none. A base or a tree that cannot be read
 is a failure.
 """
@@ -51,6 +63,7 @@ is a failure.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
 import re
@@ -65,6 +78,20 @@ RULE_DATE = "2026-10-03"
 MAX_FILE_BYTES = 1_000_000
 SIZE_RULE_DATE = "2026-12-12"  # the day the size cap landed; older evidence is not swept
 COMMIT_RULE_DATE = "2026-12-12"  # the day the full-commit rule landed; older folders are not read for it
+# The picture rules (WebP, the caps by kind) hold for folders dated from this day on. The rules landed on
+# 2026-12-25, and the date stands two days later so that the pull requests open then, whose pictures were made
+# under the old rules and are not converted, land under them. The date is the orchestrating session's pick.
+FORMAT_RULE_DATE = "2026-12-27"
+STILL_MAX_BYTES = 300_000
+CLIP_MAX_BYTES = 1_000_000
+CLIP_SUFFIX = ".clip.webp"  # an animated WebP says so in its name, since the check never reads a picture
+STILL_SUFFIXES = (".png", ".jpg", ".jpeg", ".avif", ".bmp", ".tif", ".tiff")  # stills that need a reason
+MOVING_SUFFIXES = (".gif", ".apng", ".mp4", ".mov", ".webm")  # clips that need a reason in the README
+# a line that starts a unit of its own in a README: a list item, a table row or a heading
+UNIT_START = re.compile(r"^\s*(?:[-*+]\s|\d+\.\s|\||#)")
+FILE_NAME = re.compile(r"[\w./@+~=-]+")
+QUOTED = re.compile(r"`([^`]+)`")
+REASON = re.compile(r"\bbecause\b", re.IGNORECASE)
 # a run of exactly 40 hex digits, in either case, standing alone (a 64-digit digest is one run too long to match);
 # the same pattern, as an extended regex, is what the lines are pre-filtered by
 HEX_COMMIT = "[0-9a-f]{40}"
@@ -163,10 +190,13 @@ def object_sizes(root: Path, shas: list[str], fetch: bool) -> dict[str, int]:
 
 
 def changed_since(root: Path, base: str) -> set[str] | None:
-    """The files under docs/evidence/ that HEAD added or changed since `base` and whose blob `base` does not hold.
+    """The files under docs/evidence/ whose size a pull request since `base` has to be judged by.
 
-    A move, a copy or a change of mode alone writes no new blob, so the file is not listed: only a blob that
-    is new beside the old ones in history counts as evidence added. None when it cannot be told.
+    Those HEAD added or changed with a blob `base` does not hold, and those at a path `base` does not have
+    in a swept folder, moved or copied there: a push to `main` sizes every file of such a folder, so the
+    pull request judges it too. Elsewhere a move, a copy or a change of mode alone writes no new blob, so
+    the file is not listed: only a blob that is new beside the old ones in history counts as evidence
+    added. None when it cannot be told.
     """
     try:
         diffed = subprocess.run(
@@ -196,8 +226,8 @@ def changed_since(root: Path, base: str) -> set[str] | None:
         fields = meta.lstrip(":").split()
         if len(fields) < 5 or not paths:
             continue
-        old_sha, new_sha = fields[2], fields[3]
-        if new_sha != old_sha:
+        old_sha, new_sha, status = fields[2], fields[3], fields[4]
+        if new_sha != old_sha or status[0] in "RC":
             candidates[paths.split("\t")[-1]] = new_sha
     if not candidates:
         return set()
@@ -212,8 +242,10 @@ def changed_since(root: Path, base: str) -> set[str] | None:
         return None
     if listed.returncode != 0:
         return None
-    held = {line.partition("\t")[0].split()[2] for line in listed.stdout.splitlines() if line.count(" ") >= 2}
-    return {path for path, sha in candidates.items() if sha not in held}
+    entries = [line.partition("\t") for line in listed.stdout.splitlines() if line.count(" ") >= 2]
+    held = {meta.split()[2] for meta, _, _ in entries}
+    had = {path for _, _, path in entries}
+    return {path for path, sha in candidates.items() if sha not in held or (path not in had and swept(path))}
 
 
 def gh_api(path: str) -> dict[str, Any]:
@@ -296,6 +328,11 @@ def hash_lines(root: Path, files: list[str]) -> dict[str, list[tuple[int, str]]]
     return matching_lines(root, files, HEX_COMMIT)
 
 
+def text_lines(root: Path, files: list[str]) -> dict[str, list[tuple[int, str]]]:
+    """Every line of each file (relative to the root), numbered from 1."""
+    return matching_lines(root, files, "^")
+
+
 def matching_lines(root: Path, readmes: list[str], pattern: str) -> dict[str, list[tuple[int, str]]]:
     """The lines matching the extended regex `pattern`, ignoring case, of each file (relative to the root).
 
@@ -374,11 +411,97 @@ def commit_failures(name: str, top: list[str], hashes: dict[str, list[tuple[int,
     return []
 
 
+def picture_rules(name: str) -> bool:
+    """Whether the folder `name` is dated FORMAT_RULE_DATE or later, so that its pictures are held to the rules."""
+    dated = DATE.search(name)
+    return dated is not None and dated.group(1) >= FORMAT_RULE_DATE
+
+
+def is_clip(rel: str) -> bool:
+    """Whether a picture is a clip by its name: one of MOVING_SUFFIXES or a WebP named as a clip."""
+    lower = rel.lower()
+    return lower.endswith(CLIP_SUFFIX) or lower.endswith(MOVING_SUFFIXES)
+
+
+def size_cap(rel: str) -> int | None:
+    """The byte cap of the picture `rel` by its kind, or None for a file that is no picture or clip."""
+    if is_clip(rel):
+        return CLIP_MAX_BYTES
+    if rel.lower().endswith((".webp", *STILL_SUFFIXES)):
+        return STILL_MAX_BYTES
+    return None
+
+
+def needs_reason(rel: str) -> bool:
+    """Whether the picture `rel` is in a format that only a reason in the README lets through."""
+    return rel.lower().endswith((*STILL_SUFFIXES, *MOVING_SUFFIXES))
+
+
+def units(lines: list[str]) -> list[str]:
+    """The paragraphs, list items, table rows and headings of a README's lines, each as one string."""
+    found: list[list[str]] = [[]]
+    for line in lines:
+        if not line.strip():
+            found.append([])
+            continue
+        if UNIT_START.match(line):
+            found.append([])
+        found[-1].append(line.strip())
+    return [" ".join(unit) for unit in found if unit]
+
+
+def named_with_reason(folder: str, inside: str, texts: list[str]) -> bool:
+    """Whether one of the units `texts` names the file `inside` (its path in the folder `folder`) and says why.
+
+    A name is the file's own name or its path inside the folder (with the folder's path in front or not), bare
+    or whole between backticks, which a name with a space needs, or a pattern in backticks that holds a `*` and
+    ends in the file's extension.
+    """
+    base = f"{EVIDENCE}/{folder}/"
+    filename = inside.rsplit("/", 1)[-1]
+    suffix = Path(filename).suffix.lower()
+    for text in texts:
+        if not REASON.search(text):
+            continue
+        for token in FILE_NAME.findall(text):
+            token = token.rstrip(".").removeprefix("./").removeprefix(base)
+            if token in (inside, filename):
+                return True
+        for quoted in QUOTED.findall(text):
+            pattern = quoted.strip().removeprefix("./").removeprefix(base)
+            if pattern in (inside, filename):
+                return True
+            if "*" not in pattern or not pattern.lower().endswith(suffix):
+                continue
+            if fnmatch.fnmatchcase(inside, pattern) or fnmatch.fnmatchcase(filename, pattern):
+                return True
+    return False
+
+
+def format_failures(name: str, files: list[str], papers: dict[str, list[tuple[int, str]]]) -> list[str]:
+    """Every picture or clip of the folder `name` in a format other than WebP that no README reason names."""
+    base = f"{EVIDENCE}/{name}/"
+    texts = [
+        unit
+        for rel, lines in sorted(papers.items())
+        if rel.startswith(base) and "/" not in rel[len(base) :]
+        for unit in units([line for _, line in lines])
+    ]
+    return [
+        f"{rel}: a {Path(rel).suffix.lower()} file in a folder dated {FORMAT_RULE_DATE} or later: write it as WebP"
+        f" (a clip's name ends {CLIP_SUFFIX}), or name it (in backticks) in the folder's README in one paragraph,"
+        " list item or table row that says `because` and why"
+        for rel in sorted(files)
+        if needs_reason(rel) and not named_with_reason(name, rel[len(base) :], texts)
+    ]
+
+
 def check_folder(
     name: str,
     files: list[str],
     footprints: dict[str, list[tuple[int, str]]],
     hashes: dict[str, list[tuple[int, str]]] | None = None,
+    papers: dict[str, list[tuple[int, str]]] | None = None,
 ) -> list[str]:
     """Every failure of the folder `name`, whose files (relative to the root) are `files`."""
     base = f"{EVIDENCE}/{name}/"
@@ -399,6 +522,8 @@ def check_folder(
             )
     if committed(name) and hashes is not None:
         failures += commit_failures(name, top, hashes)
+    if picture_rules(name) and papers is not None:
+        failures += format_failures(name, files, papers)
     return failures
 
 
@@ -416,7 +541,8 @@ def swept(rel: str) -> bool:
 
 
 def check_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str, int] | None = None) -> list[str]:
-    """Every file of `files` that is over MAX_FILE_BYTES as stored, by path.
+    """Every file of `files` that is over MAX_FILE_BYTES as stored, by path, and, in a folder dated
+    FORMAT_RULE_DATE or later, every picture over the cap of its kind.
 
     With `remote`, a file the checkout lacks that the remote sizes do not list is a failure too.
     """
@@ -431,6 +557,15 @@ def check_sizes(root: Path, files: list[str], fetch: set[str], remote: dict[str,
             failures.append(
                 f"{rel}: {size:,} bytes as stored, over the {MAX_FILE_BYTES:,}-byte cap of a file under {EVIDENCE}/"
                 " (gzip text, crop or shrink a picture, or drop a file the README does not rely on)"
+            )
+            continue
+        cap = size_cap(rel)
+        parts = rel.split("/")
+        if cap is not None and size > cap and len(parts) > 3 and picture_rules(parts[2]):
+            kind = "a clip" if is_clip(rel) else "a still"
+            failures.append(
+                f"{rel}: {size:,} bytes, over the {cap:,}-byte cap of {kind} in a folder dated {FORMAT_RULE_DATE}"
+                f" or later (crop it to what is to be seen; a clip's name ends {CLIP_SUFFIX})"
             )
     return failures
 
@@ -474,9 +609,20 @@ def check(root: Path, only: list[str] | None = None, base: str | None = None, gi
         if rel.count("/") == 3 and ACCEPTED.match(rel.rsplit("/", 1)[1])
     ]
     hashes = hash_lines(root, papers)
+    # The whole text of the READMEs that may have to give a reason: only those of a folder holding such a file.
+    reasons = text_lines(
+        root,
+        [
+            rel
+            for name in names
+            if picture_rules(name) and any(needs_reason(rel) for rel in folders[name])
+            for rel in folders[name]
+            if rel.count("/") == 3 and ACCEPTED.match(rel.rsplit("/", 1)[1])
+        ],
+    )
     failures: list[str] = []
     for name in names:
-        failures += check_folder(name, folders[name], footprints, hashes)
+        failures += check_folder(name, folders[name], footprints, hashes, reasons)
     wanted_names = set(only) if only is not None else None
     sized = [
         rel
@@ -500,7 +646,11 @@ def main(argv: list[str] | None = None) -> int:
         description="Fails an evidence folder directly under docs/evidence/ (not archive/) that is dated on or "
         "after " + RULE_DATE + " and has no README.md, GENERATION.md or manifest, a README footprint line "
         "whose 'N files' is not the folder's file count, a README of a folder dated " + COMMIT_RULE_DATE + " or later "
-        "that names no commit in full (40 hex digits), and any file over "
+        "that names no commit in full (40 hex digits), in a folder dated " + FORMAT_RULE_DATE + " or later a "
+        f"picture or clip in another format than WebP ({', '.join(STILL_SUFFIXES + MOVING_SUFFIXES)}) the README "
+        "does not name with a reason (a paragraph, list item or table row naming it and saying 'because'), a still "
+        f"over {STILL_MAX_BYTES:,} bytes or a clip (name ending {CLIP_SUFFIX}, or {', '.join(MOVING_SUFFIXES)}) "
+        f"over {CLIP_MAX_BYTES:,}, and any file over "
         + f"{MAX_FILE_BYTES:,}"
         + " bytes as stored in a folder dated "
         + SIZE_RULE_DATE

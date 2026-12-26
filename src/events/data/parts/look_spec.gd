@@ -92,15 +92,8 @@ var _only_in_its_badge := false
 ## the row keeps one look and one badge silhouette whatever it is drawn in.
 var _variants := 1
 
-## How far ahead of its feet what lies on the ground before it reaches, in px: `x` where it faces along a
-## street running across, `y` along one running up, which the camera shortens. Zero for nothing.
-var _ahead := Vector2.ZERO
-## How far to either side of that line it reaches: `y` for one running across, `x` for one running up.
-var _ahead_beside := Vector2.ZERO
-## Where the heap itself begins and how far to either side it reaches, both read as the two above: what flies over it lands
-## nearer and further out (`heap_ahead()`).
-var _heap_from := Vector2.ZERO
-var _heap_beside := Vector2.ZERO
+## Whether somebody who stands still faces along his street rather than east (`facing_along_its_street()`).
+var _along_its_street := false
 
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
@@ -123,13 +116,6 @@ func warning_as(picture: WarningPicture) -> LookSpec:
 func casting_no_shadow() -> LookSpec:
 	var spec := _copy()
 	spec._casts_a_shadow = false
-	return spec
-
-## The same look with a shadow put down under its body: a copy of a row that casts none, drawn where
-## its shadow is wanted.
-func casting_a_shadow() -> LookSpec:
-	var spec := _copy()
-	spec._casts_a_shadow = true
 	return spec
 
 ## The same look drawing something it trails up to `reach` px behind its body.
@@ -169,16 +155,11 @@ func guarded_on(sides: Array[int]) -> LookSpec:
 	spec._guard_sides = sides.duplicate()
 	return spec
 
-## With something lying on the ground ahead of it, the leaves a man has blown together: `ahead` px from its feet
-## at most and `beside` px to either side (`ground_ahead()`), the heap of it from `heap_from` on and `heap_beside` px to
-## either side (`heap_ahead()`). **The row then faces along its street**, the way
-## that has ground of its own kind for it (`PlanBuilder.parked_heading()`).
-func with_ground_ahead(ahead: Vector2, beside: Vector2, heap_from: Vector2, heap_beside: Vector2) -> LookSpec:
+## Standing so that it faces along its street, the way the traffic of the lane beside it goes (`PlanBuilder.parked_heading()`):
+## the man with the leaf blower, who sweeps the tube over the sidewalk ahead of him and not over the road.
+func facing_along_its_street() -> LookSpec:
 	var made := _copy()
-	made._ahead = ahead
-	made._ahead_beside = beside
-	made._heap_from = heap_from
-	made._heap_beside = heap_beside
+	made._along_its_street = true
 	return made
 
 ## The picture it is drawn as, which is the silhouette its badge carries
@@ -226,21 +207,9 @@ func variant_at(tile: Vector2i) -> int:
 		return 0
 	return _tile_hash(tile) % _variants
 
-## Whether something lies on the ground ahead of it.
-func has_ground_ahead() -> bool:
-	return _ahead != Vector2.ZERO
-
-## The ground from its feet to the far edge of what lies ahead of it, about its feet, where it faces `way`, one of
-## the four ways a street runs.
-func ground_ahead(way: Vector2) -> Rect2:
-	var far := way * _ahead
-	var beside := Vector2(absf(way.y), absf(way.x)) * _ahead_beside
-	return Rect2(-beside, beside * 2.0).merge(Rect2(far - beside, beside * 2.0))
-
-## The part of `ground_ahead()` the heap itself lies on, without what flies over it.
-func heap_ahead(way: Vector2) -> Rect2:
-	var beside := Vector2(absf(way.y), absf(way.x)) * _heap_beside
-	return Rect2(way * _heap_from - beside, beside * 2.0).merge(Rect2(way * _ahead - beside, beside * 2.0))
+## Whether it stands facing along its street.
+func faces_along_its_street() -> bool:
+	return _along_its_street
 
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
@@ -268,8 +237,5 @@ func _copy() -> LookSpec:
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
 	spec._variants = _variants
-	spec._ahead = _ahead
-	spec._ahead_beside = _ahead_beside
-	spec._heap_from = _heap_from
-	spec._heap_beside = _heap_beside
+	spec._along_its_street = _along_its_street
 	return spec

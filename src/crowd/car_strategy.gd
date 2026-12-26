@@ -348,7 +348,7 @@ func stride_length() -> float:
 func choose_lane(_roll: float) -> void:
 	var vertical := _pick_axis_by_weight()
 	var corridor := CrowdLanes.pick_corridor_in_range(_rng, _map, vertical,
-			_field.placement_corridors(vertical), true)
+			_field.corridor_range(vertical), true)
 	var street := _map.lattice().streets(vertical)
 	var lane: int = street.road_lanes()[_rng.randi_range(0, 1)]
 	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(street, lane),
@@ -389,7 +389,8 @@ func enter_at_an_end(_along_tile: int) -> bool:
 ##
 ## Overrides LaneStrategy.is_in_a_pocket.
 func is_in_a_pocket() -> bool:
-	if _pockets == null:
+	# No tile is worked out for a car that is nowhere near a pocket.
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return false
 	return _pockets.holds(_map.world_to_tile(_mover.position))
 
@@ -403,7 +404,7 @@ func is_in_a_pocket() -> bool:
 ## so a car whose step simply stopped advancing would still be drawn and predicted as travelling.
 ## Reading `velocity()` down to zero here is the same trick a door hold already relies on.
 func _pocket_factor() -> float:
-	if _pockets == null:
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return 1.0
 	return 0.0 if _pockets.holds(_map.world_to_tile(_mover.position)) else 1.0
 
@@ -1332,7 +1333,13 @@ func _has_room_to_land(turn: CarTurn) -> bool:
 	# body sweeps (`CarTurn.room_behind_landing()`).
 	var clear := _car.least_gap(turn.exits_vertically())
 	return _traffic.room_at(key, turn.landing(), clear) \
-			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear)
+			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear) \
+			and _is_clear_of_a_long_car(turn.lands_at(), turn.landing_heading())
+
+## Whether the lane at `at`, driven along `heading`, has room there beside the event's car that is as long as a queue
+## (`RoadShare`).
+func _is_clear_of_a_long_car(at: Vector2, heading: Vector2) -> bool:
+	return _map.road_share().is_clear_of_it(at, heading, _car.half_extents(heading), Tuning.CAR_STOP_LINE_SPARE)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.
@@ -1606,7 +1613,7 @@ func has_room_here() -> bool:
 	if not _traffic:
 		return true
 	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), _least_gap) \
-			and _can_leave_the_box_it_holds()
+			and _is_clear_of_a_long_car(_mover.global_position, _mover.heading()) and _can_leave_the_box_it_holds()
 
 ## Whether the car next ahead of where this one is put leaves it room past the box it holds
 ## (`LaneMover.box_held()`: it stands in it, or is too close to stop short of it). True where it holds none.

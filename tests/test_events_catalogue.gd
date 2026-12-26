@@ -618,7 +618,7 @@ func _test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t: TestRunner) -> voi
 ## (`burnt_shell`, the other row with no placement, has no body to fit.)
 ##
 ## **The same blind spot covers every seal-only row** (`fallen_tree`, `car_accident`,
-## `skip`, `scaffolding`, `burst_water_main`, `works_fence`, `moving_van`, `burnt_out_car`,
+## `skip`, `scaffolding`, `burst_water_main`, `works_fence`, `burnt_out_car`,
 ## `collapsed_frontage`) — none lists a `ground_kinds()` either, since `SealPlanner` sites them
 ## directly from the street lattice rather than through `EventScheduler`'s tile pool. Their
 ## clearance is checked in `tests/test_seals.gd` instead, against the street's own width
@@ -888,27 +888,12 @@ func _test_a_wide_scene_faces_its_street(t: TestRunner) -> void:
 			"an east-west street draws its directional picture, not the same one relabelled")
 	t.check(horizontal != vertical, "and the two are not the same asset")
 
-	# The other two whole-scene rows carry the same guarantee — checked once each rather than
-	# re-running the segment arithmetic, since `wide_scene_texture`'s own match is what could
-	# regress silently if a future picture forgot its vertical sibling.
-	for look: EventDef.Look in [EventDef.Look.CAR_ACCIDENT,
-			EventDef.Look.WORKS_FENCE]:
-		var wide := EventPictures.wide_scene_texture(look, false)
-		var tall := EventPictures.wide_scene_texture(look, true)
-		t.check(not wide.is_empty() and not tall.is_empty() and wide != tall,
-				"look %d has two distinct assets, one per street orientation" % look)
-
-	# `""`, not `null`: a picture is a repository path here, and "no authored contact art" is an
-	# empty one. Asked as `is_empty()` rather than against `null`, which a `String` is never equal
-	# to — the shape that made the fallen tree's check below fail and the crash's pass vacuously.
-	var crash_wide := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, false)
-	var crash_tall := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, true)
-	t.check(not EventPictures.wide_scene_shadow(crash_wide).is_empty()
-			and not EventPictures.wide_scene_shadow(crash_tall).is_empty(),
-			"both crash directions carry contact shadows instead of a street-wide slab")
-	t.check(EventPictures.wide_scene_shadow(
-			EventPictures.wide_scene_texture(EventDef.Look.FALLEN_TREE, false)).is_empty(),
-			"a continuous fallen tree keeps the generic wide-scene shadow")
+	# The other whole-scene row carries the same guarantee, since `wide_scene_texture`'s own match is
+	# what could regress silently if a picture forgot its vertical sibling.
+	var wide := EventPictures.wide_scene_texture(EventDef.Look.WORKS_FENCE, false)
+	var tall := EventPictures.wide_scene_texture(EventDef.Look.WORKS_FENCE, true)
+	t.check(not wide.is_empty() and not tall.is_empty() and wide != tall,
+			"the works fence has two distinct assets, one per street orientation")
 
 ## **A crash is two cars, solid to less than the street it closes.** *(2026-09-12: "a car crash
 ## right now has a full bounding box even though there are gaps in the sprite. the bounding box
@@ -1182,19 +1167,18 @@ func _every_row_and_copy() -> Array[EventDef]:
 	return found
 
 ## **A row that is none of a thing to avoid raises no noise thought, and the rows a lesson is taught on declare what
-## the lesson needs**: the dog walker is crossed for, the market stall is crossed for, the man
-## shouting is crossed for, the food cart she squeezes past and the van that shuts her sidewalk raise none (no thought
+## the lesson needs**: the dog walker is crossed for, the man
+## shouting is crossed for, the food cart she squeezes past and the vans that shut her sidewalk raise none (no thought
 ## says that a thing is harmless), the crash seal is a thing to avoid and nothing more.
 func _test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	t.check(rows.by_id("dog_walker").thought().may_be_crossed_for(), "the dog walker may be crossed for")
-	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_crossed_for(),
-			"the market stall may be crossed for: it stands on the sidewalk she comes by (inbox #2578)")
 	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_crossed_for(),
 			"the man shouting may be crossed for: his own thought is to cross (inbox #2080 in dappled-otter)")
 	t.check(not rows.by_id(TutorialLessons.A_PINCH).thought().raises(), "the food cart raises no thought")
-	t.check(not rows.by_id(TutorialLessons.SHUTS_HER_SIDEWALK).thought().raises(),
-			"nor does the delivery van that shuts her sidewalk: cross the street speaks for it")
+	for van: String in [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]:
+		t.check(not rows.by_id(van).thought().raises(),
+				"nor does '%s', which shuts her sidewalk: cross the street speaks for it" % van)
 	var crash := rows.by_id("car_accident").thought()
 	t.check(crash.raises() and not crash.may_be_crossed_for() ,
 			"the crash seal is a thing to avoid and never crossed for")

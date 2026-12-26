@@ -34,7 +34,7 @@ const PageLog := preload("res://tests/atlas_page_log.gd")
 
 ## The pages an event is drawn from.
 const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP,
-		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car"]
+		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car", &"vehicle_fire_truck"]
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)
@@ -117,6 +117,8 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		for picture in EventPictures.family_sources(look):
 			var driving := VehicleKit.driving_as(look)
 			pages[picture] = driving.page() if driving != null else EventPictures.ATLAS_GROUP
+			if look == EventDef.Look.CAR_ACCIDENT:
+				pages[picture] = CarCrash.PAGE
 		for standing in VehicleKit.standing_as(look):
 			for picture in standing.standing_pictures():
 				pages[picture] = standing.page()
@@ -130,18 +132,21 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		for its in BarrierKit.drawn_as(look):
 			pages[its.picture()] = BarrierKit.PAGE
 		if StreetLoop.drawn_as(look) != null:
-			# Each of its loops is a page of its own, named for it.
-			for picture in StreetLoop.drawn_as(look).pictures():
-				pages[picture] = StringName("%s_%s" % [looks[look], picture.get_file().left(-3)])
+			# The water of each street is a page of its own, named for it, and what stands still is one page.
+			for runs_up: bool in [false, true]:
+				for is_paved: bool in [false, true]:
+					for part in StreetLoop.drawn_as(look).on_a_street(runs_up, is_paved).parts():
+						for picture in part.pictures():
+							pages[picture] = StringName("%s_%s" % [looks[look],
+									picture.get_file().left(-3) if part.pictures().size() > 1 else "still"])
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.DOGS_ATLAS_GROUP if "-dog/" in picture else ModelledFigure.ATLAS_GROUP
 		if look == EventDef.Look.LEAF_BLOWER:
 			for way: String in ["east", "south", "west", "north"]:
-				pages["illustrated/leaves/heap_%s" % way] = ModelledFigure.ATLAS_GROUP
 				for n in LeafBlowerLook.SWEEP:
-					pages["illustrated/leaves/air_%s_%d" % [way, n]] = ModelledFigure.ATLAS_GROUP
 					pages["illustrated/sweeper/stand_%s_%d" % [way, n / 2]] = ModelledFigure.ATLAS_GROUP
+					pages["illustrated/sweeper/air_%s_%d" % [way, n]] = ModelledFigure.ATLAS_GROUP
 		t.check(not pages.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
 		for picture in pages:
@@ -171,6 +176,8 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:
 			pages.append(SidewalkFilling.PAGE)
+		if def.picture() == EventDef.Look.CAR_ACCIDENT:
+			pages.append(CarCrash.PAGE)
 		if not BarrierKit.drawn_as(def.picture()).is_empty():
 			pages.append(BarrierKit.PAGE)
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"

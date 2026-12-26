@@ -630,11 +630,9 @@ func _build_halo() -> EntityHalo:
 	holder.add_child(halo)
 	halo.position = global_position - holder.global_position
 	# **First child, so first of the behind-parent drawers.** The rim opts into
-	# `show_behind_parent`, and so does the scenery a crash's slice holds
-	# (`SpreadLook`); siblings that do are painted in tree order, so a rim after that scenery, which
-	# `_ready()` builds long before any pick, would paint over the pictures it is meant to outline.
-	# A figure's layers and a café sitter's stand in front of their holder, so the rim is behind them
-	# in any order.
+	# `show_behind_parent`; siblings that do are painted in tree order, so a rim after one that is
+	# built before any pick would paint over the picture it is meant to outline. A figure's layers
+	# stand in front of their holder, so the rim is behind them in any order.
 	holder.move_child(halo, 0)
 	return halo
 
@@ -1000,6 +998,13 @@ func report_the_catch() -> void:
 func report_the_charge_cut_short() -> void:
 	if counts_a_charge() and not is_gone():
 		_charge.cut_short()
+
+## **Its charge ran out without catching her** because it is taken out of the world still running
+## (`EventStreaming.let_go_of_the_last()`): counted as outlasted, as one that ran its line to the end is.
+## Telemetry only.
+func report_the_charge_outlasted() -> void:
+	if counts_a_charge():
+		_charge.end(false)
 
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
 ## that charges at once (the checkpoint guard): his warning was the hut guard's
@@ -1419,8 +1424,8 @@ static var _NO_BIRDS: Array[EventFlock.Bird] = []
 ## event with an `aftermath.leaves_behind()` stops **where the thing it leaves belongs** — the escape's
 ## explosion left its crater where it went off, and goes no further. Anything with no departure
 ## speed has no way to go anywhere; a café that closes is simply over. And a row with
-## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the near kerb
-## across from the building (`CityMap.kerb_across_from()`) and stays there for the
+## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the road
+## before the burning building (`RoadsToAFront.stops_for()`) and stays there for the
 ## rest of the day, because a standing field beside a fire she was led to is the cost that makes the
 ## pair a street to turn round on rather than one to hurry past.
 ##
@@ -1858,6 +1863,11 @@ func peak() -> float:
 func pulses_every() -> float:
 	return _def.pulses_every()
 
+## How far into a beat of its field's pulse it is now, 0 to 1, loudest at 0.5 (`FieldSpec.into_a_beat()`). 0, where a beat
+## is quietest, for one on its way out, which makes no noise any more.
+func into_its_beat() -> float:
+	return 0.0 if is_on_its_way_out() else _def.field().into_a_beat(_age)
+
 ## **The rate its field lands at `point` at the top of its beat**, in points a second: its peak
 ## through the same kernel the meter prices it in (`field_at()`, the body's own shape and the way it
 ## travels), the swell and the telegraph left out. What a thought about a thing in sight asks of it,
@@ -2162,6 +2172,10 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 ## for one no world draws.
 func overhangs() -> Overhangs:
 	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
+## The light laid over everything the world this instance is drawn in draws, white where no world draws it.
+func light_over_it() -> Color:
+	return _drawn_in.light_over_everything() if _is_drawn_in_a_world() else Color.WHITE
 
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:

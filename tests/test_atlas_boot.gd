@@ -43,11 +43,23 @@ const SEED := 4242
 ## A save of the suite's own, handed to every boot, so nothing here reaches `user://save.json`.
 const _SCRATCH_SAVE := "user://test_atlas_boot_scratch.json"
 
+## A run log that keeps the loading moment `atlas` is in as each line of a day's plan is written, while the day is built.
+class _MomentsOfThePlan extends RecordingLog:
+	var atlas: AtlasLibrary
+	var moments: Array[StringName] = []
+
+	## Overrides recording_log.note.
+	func note(kind: String, text: String) -> void:
+		if kind == "plan":
+			moments.append(atlas.moment_for_a_load())
+		super(kind, text)
+
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_a_boot_holds_one_parent_and_never_the_other(t)
 	await _test_two_days_never_reload_a_page(t)
 	await _test_a_played_on_day_takes_its_pages_and_gives_them_back(t)
+	await _test_a_days_streets_are_shut_in_a_loading_window(t)
 	await _test_a_boot_hands_its_one_library_to_everything_it_draws(t)
 	await _test_no_boot_loads_a_page_on_a_library_of_its_own(t)
 
@@ -169,6 +181,29 @@ func _test_a_played_on_day_takes_its_pages_and_gives_them_back(t: TestRunner) ->
 	pages.stop()
 	seat.end()
 
+## **A day is built with a loading window open**, at the boot and at a day's continue, so what only today's streets draw, the
+## three pages of the crane that shuts one, is read there and never in a walked frame. Asked of the moment in force as the
+## lines of the day's plan are written, which every city's day writes, with a crane in it or without.
+func _test_a_days_streets_are_shut_in_a_loading_window(t: TestRunner) -> void:
+	var seat := Seat.new(t)
+	var log := _MomentsOfThePlan.new()
+	log.atlas = seat.sitting.atlas()
+	log.begin_run(0)
+	var booted := await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED), "--day", "1", "--no-title"], log, false,
+			MapCache.source())
+	var at_the_boot := log.moments.duplicate()
+	log.moments.clear()
+	await _win_the_day(t, booted.main)
+	for asked: Array in [[at_the_boot, AtlasLibrary.MOMENT_STARTUP, "the boot"],
+			[log.moments, AtlasLibrary.MOMENT_DAY_BRIEF, "a day's continue"]]:
+		var moments: Array = asked[0]
+		t.check(not moments.is_empty() and moments.count(asked[1]) == moments.size(),
+				"%s plans its day in the '%s' moment (%s)" % [asked[2], asked[1], moments])
+	booted.free_all()
+	seat.sitting.atlas().use_trace_note(Callable())
+	log.free()
+	seat.end()
+
 ## Ends the day under way as won and presses its summary's continue, the next day under way when this returns.
 func _win_the_day(t: TestRunner, main: Node) -> void:
 	Boot.day(main).day_finished.emit(GameEnums.DayResult.WON)
@@ -227,7 +262,7 @@ func _test_a_boot_hands_its_one_library_to_everything_it_draws(t: TestRunner) ->
 			stack.append_array(node.get_children())
 			help_texts += 1 if node is HelpText else 0
 			mode_buttons += 1 if node is ModeButton else 0
-			closure_pieces += 1 if node is ClosureMarker else 0
+			closure_pieces += 1 if node is ClosureMarker or node is StreetFillingSprite else 0
 			controls += 1 if node is TouchControls else 0
 			save_symbols += 1 if node is SaveIndicator else 0
 			buildings += 1 if node is InteriorScene else 0
@@ -266,8 +301,9 @@ func _test_a_boot_hands_its_one_library_to_everything_it_draws(t: TestRunner) ->
 				"%s: every mode button asked the sitting's library for its page (%d of %d)"
 				% [where, recording.acquired_from("res://src/ui/mode_button.gd"), mode_buttons])
 		# A closure's barrier panels, posts and cause, the park's fence among them, take their page in
-		# `ClosureMarker._enter_tree()`; the building stands none.
-		var closure_asks := recording.acquired_from("res://src/routes/closure_marker.gd")
+		# `ClosureMarker._enter_tree()`, a closed street's in `StreetFillingSprite`'s; the building stands none.
+		var closure_asks := recording.acquired_from("res://src/routes/closure_marker.gd") \
+				+ recording.acquired_from("res://src/city/street_filling_sprite.gd")
 		t.check(section != DaySpec.Section.NONE or closure_pieces > 0,
 				"%s: the day stands closure pieces to ask about (%d)" % [where, closure_pieces])
 		t.check(closure_asks >= closure_pieces,

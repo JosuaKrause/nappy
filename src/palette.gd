@@ -36,7 +36,10 @@ static func act_tint(act: int) -> Color:
 ## basement and maybe emergency (red?) lighting in the stairs".)* Multiplied over the whole part she
 ## is standing in, her included, since she is standing in the same dark. See `InteriorScene._lighting_at()`.
 ##
-## The hallways and the lobby: what comes in through the windows from a dark city, cold and dim.
+## The hallways: what comes in through the windows from a dark city, cold and dim. Their pictures are dark
+## themselves (`BuildingRooms`), so it is lighter than the lobby's, or she is hard to see on a phone.
+const ESCAPE_HALLWAY_GLOOM := Color(0.70, 0.72, 0.86)
+## The lobby, whose drawings are not dark themselves: the same light, laid on harder.
 const ESCAPE_GLOOM := Color(0.46, 0.48, 0.62)
 ## The basement has no windows at all, so it is darker again.
 const ESCAPE_BASEMENT_GLOOM := Color(0.33, 0.34, 0.44)

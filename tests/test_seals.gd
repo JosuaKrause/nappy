@@ -45,10 +45,15 @@ const SEEDS := 6
 const ONE_PIT_MAIN_ROAD := 8
 const ONE_PIT_STREET := Vector3i(8, 1, 0)
 const ONE_PIT_DAY := 11
+## A second pit on that street, into it from its first tile: with both, no place on it has room for a burst water main, and the
+## fallen tree of either reaches the main road, so day 1 has no other picture that shuts the street whole.
+const SECOND_PIT := Vector2i(2, 4)
 const BASE_SEED := 71717
 ## The day the power station's street is sealed on, which offers every vehicle a seal stands, and by how many draws.
 const DOOR_DAY := 5
 const DOOR_DRAWS := 60
+## A day whose one other picture that shuts a street without a tree is the crash.
+const CRASH_DAY := 2
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
 const NO_TILE := Vector2i(-1, -1)
 
@@ -91,6 +96,7 @@ func run(t: TestRunner) -> void:
 	_test_squeezing_past_a_crash_costs_more_than_half_the_meter(t)
 	_test_no_seal_body_stands_in_a_street_tree(t)
 	_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door(t)
+	_test_nobody_who_looks_on_at_a_crash_narrows_a_way_in(t)
 	_test_no_seal_reaches_over_a_building(t)
 	_test_a_fallen_tree_seal_only_seals_a_tree_lined_street(t)
 	_test_the_catalogue_sees_a_seal_at_a_route_junction(t)
@@ -102,6 +108,8 @@ func run(t: TestRunner) -> void:
 	_test_a_chute_hangs_from_a_window_or_not_at_all(t)
 	_test_what_leans_on_a_house_has_one_behind_it(t)
 	_test_the_burst_main_stands_before_no_door_where_its_street_has_room(t)
+	_test_what_takes_a_mains_place_is_moved_off_the_doors(t)
+	_test_a_burst_main_with_no_room_gives_way(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
@@ -111,10 +119,22 @@ func run(t: TestRunner) -> void:
 	_test_no_seal_covers_an_end_cell_on_a_real_day(t)
 	_test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t)
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
+	_test_a_street_kept_open_for_the_engine_keeps_its_road(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
+	_test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t)
+	_test_a_region_wall_stands_over_no_light_and_in_no_pit(t)
+	_test_a_region_wall_keeps_to_its_reach_and_the_doors_open(t)
 
 # ------------------------------------------------------------------------ setup ---
+
+## The streets a case has the day keep open for the fire's engine.
+class _Kept extends FireStreets:
+	var keys := {}
+
+	## Overrides FireStreets.keeps_open.
+	func keeps_open(key: Vector3i) -> bool:
+		return keys.has(key)
 
 ## A walk that ends at a park on the tiles it is handed: the end cell of a route to the park, on a
 ## street the walk does not run along (`RouteSource.end_tiles()`), carried like any cell of it.
@@ -171,14 +191,15 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 ## (`_EndCells`) that ends at a park at both ends of each of a city's streets standing apart leaves no site
 ## on an eight-tile street to a body reaching 3.4 tiles (the works fence, the car crash, the
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
-## that has one, on a pedestrian street before the burnt-out car is offered the burst water main, and a street where no
+## that has one, and a street where no
 ## picture of the day has one carries no seal: one whose standing trees stand on every site a narrow picture would clear
-## both end cells from. Each
+## both end cells from, and a pedestrian street before the burnt-out car is offered, whose two pictures, the works fence and the
+## burst water main, are both too long. Each
 ## of the suite's cities is planned on one day of each set of pictures the run offers from day 2
 ## (`_days_of_each_offer()`), twice off the same random stream, which the picture swap draws nothing
 ## from: with a walk that ends nowhere and with this one. No seal covers an end cell; every street that
 ## was handed a fallen tree, which has pits and none that clears both end cells, takes another picture; a
-## street left unsealed is one lined with trees. The street the power station's door faces is left
+## street left unsealed is one lined with trees or a pedestrian one. The street the power station's door faces is left
 ## out: nothing may stand across its middle either, which leaves no pair room between two end cells, and that door has a case
 ## of its own (`_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door()`). The case is real in the first
 ## plan: some street was handed a fallen tree and some seal covered an end cell.
@@ -186,6 +207,7 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	var fallen_streets := 0
 	var covered_without := 0
 	var sealed := 0
+	var before_the_wrecks := Shipped.rows().by_id("burnt_out_car").own_first_day()
 	for map in _maps:
 		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in _days_of_each_offer():
@@ -207,8 +229,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 				if _covers(map, before, both.tiles):
 					covered_without += 1
 				if after.is_empty():
-					t.check(lined.has(segment.key()),
-							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites" % where)
+					t.check(lined.has(segment.key()) or day < before_the_wrecks and TutorialRoute.is_a_precinct(map, segment),
+							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites, or a precinct before the burnt-out cars" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])
@@ -405,6 +427,48 @@ func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment, ends: Dict
 static func _one_pit_tile() -> Vector2i:
 	return Vector2i(Lattices.up().end_of(ONE_PIT_MAIN_ROAD) + 1, Lattices.across().start_of(ONE_PIT_STREET.y) + 1)
 
+## **A burst water main never stands where it has no room**, in a street tree or in a body that stands already, and its street takes
+## another picture. Two streets of day 1, where nothing else shuts a street whole: one with a pit at two places
+## (`SECOND_PIT`), and one with a row of wrecks in its middle in the place of the region's wall. Of the draws that stand a main on
+## the first with one pit alone, each stands a pair of the day on its sidewalks with both (or the body the thinning leaves of one),
+## clear of the pits.
+func _test_a_burst_main_with_no_room_gives_way(t: TestRunner) -> void:
+	var one: Array[Vector2i] = [_one_pit_tile()]
+	var both: Array[Vector2i] = [_one_pit_tile(), _one_pit_tile() - Vector2i.ONE + SECOND_PIT]
+	var with_room := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, one)
+	var map := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, both)
+	var street := map.street_network().by_key(ONE_PIT_STREET)
+	var beside := map.street_network().by_key(ONE_PIT_STREET + Vector3i(2, 2, 0))
+	var wall := SealPlanner.seal_street(Shipped.rows(), map, beside, _candidate_of("burnt_out_car"), RouteSource.new(),
+			map.fixtures().refused_tiles(), [] as Array[Vector2i], true).bodies()
+	var none: Array[EventPlan] = []
+	var gave_way := 0
+	var at_the_wall := 0
+	for i in 40:
+		var plain := _day_one(with_room, i, none)
+		var seals := _day_one(map, i, wall)
+		var here := _standing_on(map, street, seals)
+		var name := "draw %d" % i
+		for body in here:
+			t.check(not map.fixtures().has_a_pit_under(body.body_ground().box()), "%s: '%s' stands in no tree" % [name, body.row_id()])
+		if _has_row(_standing_on(with_room, street, plain), "burst_water_main"):
+			gave_way += 1
+			t.check(not here.is_empty() and not _has_row(here, "burst_water_main"),
+					"%s: a street with no room for the main has a pair in its place (%s)" % [name, _ids_of(here)])
+		var by_the_wall := _standing_on(map, beside, seals)
+		at_the_wall += int(_has_row(_standing_on(with_room, beside, plain), "burst_water_main"))
+		for body in by_the_wall:
+			t.check(not wall.any(func(other: EventPlan) -> bool: return body.shares_ground_with(other)),
+					"%s: '%s' shares no ground with what stands already" % [name, body.row_id()])
+	t.check(gave_way > 0 and at_the_wall > 0, "the cases are real: mains stand there where they have room (%d, %d)" % [gave_way, at_the_wall])
+
+## Day 1's seals on `map` by the `i`th draw, `wall` standing already.
+func _day_one(map: CityMap, i: int, wall: Array[EventPlan]) -> Array[EventPlan]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("no-room:%d" % i)
+	var none: Array[EventPlan] = []
+	return SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(1), FakeRouteTree.new(map), rng, {}, null, null, none, wall)
+
 ## The hard picture whose one row is `row_id`.
 func _candidate_of(row_id: String) -> SealPlanner.Candidate:
 	for candidate in SealPlanner.candidates():
@@ -417,10 +481,12 @@ func _candidate_of(row_id: String) -> SealPlanner.Candidate:
 func _hard_positions(map: CityMap, segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
 	return StreetSpread.of_a_row(map.tile_rect_to_world(segment.tile_rect()), segment.horizontal, def.body())
 
+## A fresh morning on `map`: day `day`'s ground, with nothing held from the day a check before planned.
 func _repaint_for(map: CityMap, day: int) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)
+	map.clear_day_holds()
 
 func _seal_rng(map: CityMap, day: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -1359,7 +1425,11 @@ func _blocked_at(instance: EventInstance, offset: float) -> bool:
 	for piece in instance.standing_pieces():
 		var delta := piece.center() - instance.global_position
 		var along: float = delta.y if vertical else delta.x
-		if absf(offset - along) < piece.ground_shape().reach() + Tuning.PLAYER_BODY_RADIUS:
+		var shape := piece.ground_shape()
+		var half := shape.reach()
+		if shape.is_rect():
+			half = shape.rect_half_extents().y if vertical else shape.rect_half_extents().x
+		if absf(offset - along) < half + Tuning.PLAYER_BODY_RADIUS:
 			return true
 	return false
 
@@ -1759,6 +1829,39 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 			return false
 	return true
 
+## **Nothing but its barriers shuts a closed street, and closing it changes no other street's seal** (PLAYTEST-49, "inside fully
+## blocked streets (eg tree) restaurants etc can still spawn which is silly"). Every tenth street the day seals is closed, on a day
+## with the region wall, on one without and on a day she walks a tutorial route, whose mouths are sealed by a rule of their own.
+func _test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t: TestRunner) -> void:
+	for map: CityMap in _maps:
+		for day: int in [1, 3, 9]:
+			_repaint_for(map, day)
+			var spec := DaySpec.for_day(day)
+			var walk := _tutorial_for(map, day)
+			var tree := RouteTree.for_day(map, day, walk)
+			var plain := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day), {}, null, walk)
+			var streets := {}
+			for n in range(0, plain.size(), 10):
+				var segment := map.street_network().segment_containing(map.world_to_tile(plain[n].placed_at()))
+				if segment != null:
+					streets[segment.key()] = true
+			for key: Vector3i in streets:
+				map.hold_segment(key, HeldStreets.Why.CLOSURE)
+			var left := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day), {}, null, walk)
+			map.clear_day_holds()
+			t.check(not streets.is_empty() and _off(map, left, streets) == _off(map, left, {}),
+					"day %d: nothing stands on any of the %d closed streets" % [day, streets.size()])
+			t.check(_off(map, left, streets) == _off(map, plain, streets), "day %d: every other street has the seal it had" % day)
+
+## Which bodies of `seals` stand where, leaving out those on `streets`.
+func _off(map: CityMap, seals: Array[EventPlan], streets: Dictionary) -> Array[String]:
+	var said: Array[String] = []
+	for body in seals:
+		var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+		if segment == null or not streets.has(segment.key()):
+			said.append("%s %s" % [body.row_id(), body.placed_at()])
+	return said
+
 # ------------------------------------------------------------- the tutorial route ---
 
 ## The seals of a tutorial day (`day` 1 or 2, `tutorial` the route it walks) and every plan they need,
@@ -1804,7 +1907,7 @@ func _bodies_at_mouth(map: CityMap, seals: Array[EventPlan], segment: StreetNetw
 ## both its sidewalks blocked and the street open *(gentle-owl #1253, the player: "doesn't have to
 ## be a full hard seal -- street can be open -- just both sidewalks need to be blocked")*. Each
 ## side street's mouth on the route carries a whole soft pair (never thinned, never the delivery
-## van, lesson (4)'s row, nor a pair reaching past one sidewalk lane across her line, such as the
+## van or the moving van, the rows of lessons (2) and (4), nor a pair reaching past one sidewalk lane across her line, such as the
 ## café tables, which can refuse a lesson's tiles), or across a precinct the burst water main,
 ## standing far enough in that no body, with her own beside it, reaches the route's junction box.
 func _test_day_one_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
@@ -1818,6 +1921,7 @@ func _test_day_two_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
 
 func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 	var mouths := 0
+	var lesson_vans: Array[String] = [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]
 	for map in _maps:
 		var tutorial := _tutorial_for(map, day)
 		t.check(tutorial != null, "seed %d: day %d has a tutorial route" % [map.city_seed(), day])
@@ -1845,9 +1949,9 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 					"seed %d: side street %s has a thing on either sidewalk at its mouth (%d bodies)"
 					% [map.city_seed(), segment.key(), bodies.size()])
 			for plan in bodies:
-				t.check(plan.row_id() != "delivery_van",
-						"seed %d: no side street of the route is sealed with the delivery van (%s)"
-						% [map.city_seed(), segment.key()])
+				t.check(not plan.row_id() in lesson_vans,
+						"seed %d: no side street of the route is sealed with a lesson's own van (%s, %s)"
+						% [map.city_seed(), plan.row_id(), segment.key()])
 				t.check(plan.line_reach() <= Lattices.game().nearest_far_lane_px(),
 						"seed %d: the %s at %s's mouth reaches %.0fpx across her line, no more "
 						% [map.city_seed(), plan.row_id(), segment.key(), plan.line_reach()]
@@ -2135,12 +2239,92 @@ func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: Tes
 				t.check(not map.fixtures().has_a_pit_under(ground), "%s: and reaches no tree's pit" % name)
 				if segment.horizontal and not _doors_before(doors, street, ground).is_empty():
 					elsewhere += 1
-					t.check(not _has_a_place_before_no_door(map, segment, doors, ground.size.x),
+					t.check(not _has_a_place_before_no_door(map, segment, doors, body, tree),
 							"%s: the main at %s stands before a door for want of another place" % [name, body.placed_at()])
 	t.check(stood > 20 and moved > 0 and gave_way > 0 and elsewhere * 4 < stood,
 			"mains stood, some were moved, some gave way and few stand before a door (%d, %d, %d, %d)"
 			% [stood, moved, gave_way, elsewhere])
 	t.check(loud * 2 < gave_way, "and most of what took a main's place is quiet (%d of %d are not)" % [loud, gave_way])
+
+## **Whoever looks on at a crash leaves her own width free, in one piece, at every alley's mouth**: on drawn streets beside an
+## alley at each place along its block in turn, the crash is sited where he does, at the middle of its street wherever he
+## does so there. The middle is read off the same streets with no alley, so that he would narrow some of the mouths shows
+## that the crash was moved for him.
+func _test_nobody_who_looks_on_at_a_crash_narrows_a_way_in(t: TestRunner) -> void:
+	var crash := SealPlanner.candidate_named("car_accident_seal")
+	var block := Vector2i(3, 5)
+	var plain := StreetMap.full(StreetMap.MAIN_ROAD)
+	var her_width := Tuning.PLAYER_BODY_RADIUS * 2.0
+	var moved := 0
+	var left := 0
+	for row in range(0, plain.lattice().block_rect(block).size.y - 1):
+		var map := DrawnStreetMap.with_an_alley_across(StreetMap.MAIN_ROAD, block, row)
+		var alley := map.alley_lots()[0]
+		for side: StreetNetwork.Side in [StreetNetwork.Side.WEST, StreetNetwork.Side.EAST]:
+			var segment := map.street_network().beside_block(block, side)
+			var beside := alley.position.x - 1 if side == StreetNetwork.Side.WEST else alley.end.x
+			var mouth := map.tile_rect_to_world(Rect2i(beside, alley.position.y, 1, alley.size.y))
+			var at: Array[Vector2] = []
+			var free: Array[float] = []
+			for on: CityMap in [plain, map]:
+				var sited := SealPlanner.seal_street(Shipped.rows(), on, segment, crash, RouteSource.new(), {},
+						[] as Array[Vector2i], true)
+				at.append(sited.bodies()[0].placed_at())
+				free.append(_left_free_by_who_looks_on(map, sited.bodies()[0], mouth))
+			var name := "an alley at row %d, the street on side %d" % [row, side]
+			t.check(free[1] >= her_width, "%s: whoever looks on leaves her %.0f px of the mouth" % [name, free[1]])
+			if free[0] < her_width:
+				moved += 1
+				t.check(absf(at[1].y - at[0].y) <= mouth.size.y, "%s: and the crash is moved no further than it must" % name)
+			else:
+				left += 1
+				t.check(at[1] == at[0], "%s: he is in nobody's way, and the crash stands where it would" % name)
+	t.check(moved > 0 and left > 0, "some crashes are moved and some are not (%d, %d)" % [moved, left])
+
+## The widest stretch of `mouth`, the tiles of a street that runs up before an alley, that nobody round the crash `body`
+## stands on.
+func _left_free_by_who_looks_on(map: CityMap, body: EventPlan, mouth: Rect2) -> float:
+	var free := mouth.size.y
+	for somebody: StandingPiece in BodyStance.of_plan(map, body).pieces().slice(CarCrash.cars().size()):
+		var radius := somebody.ground_shape().reach()
+		var feet := somebody.center()
+		if feet.distance_to(feet.clamp(mouth.position, mouth.end)) < radius:
+			free = minf(free, maxf(feet.y - radius - mouth.position.y, mouth.end.y - feet.y - radius))
+	return free
+
+## **A picture that takes a burst main's place is moved along its street until it stands before no door**, as the main itself
+## is: on drawn streets whose doors leave no main a place, one of them where somebody looks on at a crash in the middle of its
+## street, every crash that takes a main's place stands before no door, and none in the middle.
+func _test_what_takes_a_mains_place_is_moved_off_the_doors(t: TestRunner) -> void:
+	var map := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, [] as Array[Vector2i])
+	var by_the_houses := CarCrash.on(false).feet().reduce(func(a: Vector2, b: Vector2) -> Vector2: return a if a.y < b.y else b) as Vector2
+	var doors := FrontPlaces.new()
+	for segment in map.street_network().segments():
+		var street := map.tile_rect_to_world(segment.tile_rect())
+		if segment.horizontal:
+			for n in range(-1, 2):
+				doors.add(Vector2(street.get_center().x + by_the_houses.x + n * 100.0, street.position.y))
+	var tree := FakeRouteTree.new(map)
+	var none: Array[EventPlan] = []
+	var in_its_place := 0
+	for i in 5:
+		var plans: Array[Array] = []
+		for handed: FrontPlaces in [null, doors]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash("doors:%d" % i)
+			plans.append(SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(CRASH_DAY), tree, rng, {}, null, null, none, none,
+					null, handed))
+		var was := _pictures_by_street(map, plans[0])
+		for body: EventPlan in plans[1]:
+			var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+			if body.row_id() != "car_accident" or not segment.horizontal or was.get(segment.key(), "") != "burst_water_main":
+				continue
+			in_its_place += 1
+			var street := map.tile_rect_to_world(segment.tile_rect())
+			t.check(_doors_before(doors, street, Rect2(body.placed_at() + by_the_houses - Vector2(8.0, 8.0), Vector2(16.0, 16.0))).is_empty(),
+					"draw %d: whoever looks on at the crash at %s stands before no door" % [i, body.placed_at()])
+			t.check(absf(body.placed_at().x - street.get_center().x) > 8.0, "and the crash is moved off the middle of its street")
+	t.check(in_its_place > 0, "crashes took a main's place (%d)" % in_its_place)
 
 static func _opens_onto_an_alley(map: CityMap, segment: StreetNetwork.Segment) -> bool:
 	return map.rect_tiles(segment.tile_rect().grow(1)).any(func(tile: Vector2i) -> bool: return Tile.is_alley(map.tile_at(tile)))
@@ -2159,16 +2343,23 @@ static func _doors_before(doors: FrontPlaces, street: Rect2, ground: Rect2) -> A
 	return doors.near(Vector2(ground.get_center().x, street.position.y),
 			ground.size.x * 0.5 + Tuning.PLAYER_BODY_RADIUS - 0.5)
 
-## Whether a thing `long` px long has a place on `segment`, clear of both ends, before none of `doors`: asked of a street with
-## no pit and no alley, and answered false for any other, whose places are fewer.
-static func _has_a_place_before_no_door(map: CityMap, segment: StreetNetwork.Segment, doors: FrontPlaces, long: float) -> bool:
+## Whether `body` has another place on `segment`, clear of both ends, of every cell `route` carries and of what stands on the
+## sidewalks (a mailbox, a hydrant), before none of `doors`: asked of a street with no pit and no alley, and answered false for
+## any other, whose places are fewer.
+static func _has_a_place_before_no_door(map: CityMap, segment: StreetNetwork.Segment, doors: FrontPlaces, body: EventPlan,
+		route: RouteSource) -> bool:
 	var street := map.tile_rect_to_world(segment.tile_rect())
+	var long := body.body_ground().box().size.x
 	if map.fixtures().has_a_pit_under(street) or _opens_onto_an_alley(map, segment):
 		return false
 	var at := street.position.x + Tuning.PLAYER_BODY_RADIUS + 8.0
 	while at + long < street.end.x - Tuning.PLAYER_BODY_RADIUS - 8.0:
 		# A place is looked for in steps of 8 px, so a gap has to be that much longer than the thing.
-		if _doors_before(doors, street, Rect2(at - 4.0, street.position.y, long + 8.0, street.size.y)).is_empty():
+		var there := EventPlan.new(body.row(), Vector2(at + long * 0.5, body.placed_at().y))
+		if _doors_before(doors, street, Rect2(at - 4.0, street.position.y, long + 8.0, street.size.y)).is_empty() \
+				and not map.fixtures().has_a_foot_under(BodyStance.of_plan(map, there).pieces()) \
+				and not there.shut_ground().tiles_within(map.grid(), Tuning.PLAYER_BODY_RADIUS).any(
+						func(tile: Vector2i) -> bool: return route.carries_a_route(tile)):
 			return true
 		at += 4.0
 	return false
@@ -2575,6 +2766,40 @@ func _seals_on_precincts(map: CityMap, planned: Array[EventPlan]) -> Array[Array
 		bodies.append(plan)
 	return found
 
+## **A street kept open for the fire's engine is sealed on its sidewalks alone** (`FireStreets.keeps_open()`): with every
+## street the day seals whole kept open, none is held for a seal, each still carries one but where no pair has a site on it,
+## and no body of the day's seals shuts a tile of its road.
+func _test_a_street_kept_open_for_the_engine_keeps_its_road(t: TestRunner) -> void:
+	var day := 3
+	for map in _maps:
+		var tree := _tree_for(map, day)
+		_repaint_for(map, day)
+		var before := HeldStreets.new()
+		SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day), {}, before)
+		var kept := _Kept.new()
+		for key: Vector3i in before.keys():
+			if not TutorialRoute.is_a_precinct(map, map.street_network().by_key(key)):
+				kept.keys[key] = true
+		var after := HeldStreets.new()
+		var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day), {}, after,
+				null, [] as Array[EventPlan], [] as Array[EventPlan], null, null, kept)
+		var whole := 0
+		for key: Vector3i in after.keys():
+			whole += int(kept.keys.has(key))
+		var sealed := {}
+		var on_the_road := 0
+		for body in seals:
+			var street := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+			if street == null or not kept.keys.has(street.key()):
+				continue
+			sealed[street.key()] = true
+			for tile in body.shut_ground().tiles_within(map.grid()):
+				on_the_road += int(map.is_carriageway(tile))
+		t.check(kept.keys.size() > 10 and whole == 0 and on_the_road == 0,
+				"seed %d: of %d streets kept open none is sealed whole (%d) and no road is shut (%d tiles)"
+				% [map.city_seed(), kept.keys.size(), whole, on_the_road])
+		t.check(sealed.size() >= kept.keys.size() - 2, "and %d of them carry a pair on their sidewalks" % sealed.size())
+
 ## **No soft seal stands on a pedestrian street** *(tiny-lark #931, the player's "(c)")*: a
 ## precinct has no traffic, so a soft pair's open middle lanes would be risked for nothing. Asked
 ## of every seal body on a precinct, on every day of the suite's cities.
@@ -2712,3 +2937,108 @@ func _test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t: TestRun
 					t.check(not SealPlanner.offers(Shipped.rows(), candidate, day, has_trees, false),
 							"day %d: %s, made for pedestrian streets, seals no other street"
 							% [day, candidate.id])
+
+# ------------------------------------------------------------------- the wall ---
+
+## **A region wall stands over no traffic light and in no tree's pit, and keeps to its mouth where nothing is there**
+## (`SealPlanner.place_hard_on()`), on a drawn city's street that runs across from the main road, with its lights laid:
+## the light on the sidewalk against that junction moves the whole wall in from it, the fewest tiles that clear it, the
+## far end's wall stands on the mouth tile, a door at every tile past the light is kept open at the light's cost, and an
+## alley opening onto the street holds it short of the alley, where the light it then stands over is the one taken down
+## (`SealPlanner.lights_in_a_wall()`). A tree where the wall would stand moves it further in, asked with a tree and no
+## light: a drawn map is laid with trees or with lights, never both.
+func _test_a_region_wall_stands_over_no_light_and_in_no_pit(t: TestRunner) -> void:
+	var map := StreetMap.full(_CRASH_MAIN_ROAD)
+	map.lay_fixtures([Fixture.Kind.TRAFFIC_LIGHT] as Array[Fixture.Kind])
+	var segment := map.street_network().by_key(Vector3i(_CRASH_MAIN_ROAD, 2, 0))
+	var rect := segment.tile_rect()
+	var lit := _wall_tiles_in(t, map, segment, true)
+	t.check(lit > 0 and map.fixtures().of_kind(Fixture.Kind.TRAFFIC_LIGHT).any(func(light: Fixture) -> bool:
+			return rect.has_point(light.tile())),
+			"a wall at the main road's end stands in from the light on its first tile (%d tiles in)" % lit)
+	var rule := FixtureGroundRule.new(map)
+	var wall := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", true)
+	var back := Vector2(Lattices.game().sizes().tile().x, 0.0)
+	t.check(wall.any(func(body: EventPlan) -> bool:
+			return rule.stands_over_a_foot(body.row(), body.placed_at() - back, body.faces())),
+			"and one tile nearer the junction it would not")
+	t.check(SealPlanner.lights_in_a_wall(map, segment, wall).is_empty(), "so no light is taken down")
+	t.check(_wall_tiles_in(t, map, segment, false) == rect.size.x - 1,
+			"a wall at the end with nothing there stands on its mouth")
+	var doors := FrontPlaces.new()
+	for tiles_in in range(lit, SealPlanner.WALL_MOST_TILES_IN + 1):
+		doors.add(Vector2(map.tile_to_world(rect.position + Vector2i(tiles_in, 0)).x,
+				map.tile_rect_to_world(rect).position.y))
+	var before_the_doors := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", true, doors)
+	t.check(before_the_doors.all(func(body: EventPlan) -> bool: return _doors_before(doors,
+			map.tile_rect_to_world(rect), body.body_ground().box()).is_empty())
+			and not SealPlanner.lights_in_a_wall(map, segment, before_the_doors).is_empty(),
+			"with a door at every tile past the light, the wall keeps them open and the light is taken down")
+
+	var curb := rect.position.y + segment.section().curb_lanes()[0]
+	var tree: Array[Vector2i] = [Vector2i(rect.position.x + 1, curb)]
+	var past_the_tree := _wall_tiles_in(t, DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, tree), segment, true)
+	t.check(past_the_tree > 0, "a tree where it would stand moves it in (%d tiles)" % past_the_tree)
+
+	var opening := Vector2i(rect.position.x + lit, rect.position.y - 1)
+	map.fill_rect(Rect2i(opening, Vector2i.ONE), GameEnums.TileType.ALLEY)
+	var held := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", true)
+	t.check(held.all(func(body: EventPlan) -> bool: return map.world_to_tile(body.placed_at()).x == rect.position.x),
+			"an alley %d tiles from the junction holds the wall on its mouth" % lit)
+	var down := SealPlanner.lights_in_a_wall(map, segment, held)
+	t.check(down.size() == 1 and rect.has_point(map.world_to_tile(down[0])),
+			"and the one light it then stands over is taken down (%s)" % [down])
+
+## **A region wall moves at most `SealPlanner.WALL_MOST_TILES_IN` tiles in, and keeps a house's door open before it
+## keeps off a tree's pit** (`SealPlanner.place_hard_on()`), on a drawn city's street that runs across from the main road.
+## With a tree on every tile it may move to it stays on its mouth, though a clear tile lies farther in. A door at the
+## mouth moves it in; and with a tree on every tile past the mouth it goes into a pit rather than stand before the door.
+func _test_a_region_wall_keeps_to_its_reach_and_the_doors_open(t: TestRunner) -> void:
+	var bare := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD)
+	var segment := bare.street_network().by_key(Vector3i(_CRASH_MAIN_ROAD, 2, 0))
+	var rect := segment.tile_rect()
+	var curb := rect.position.y + segment.section().curb_lanes()[0]
+	var rows := Shipped.rows()
+
+	var trees: Array[Vector2i] = []
+	for along in SealPlanner.WALL_MOST_TILES_IN + 1:
+		trees.append(Vector2i(rect.position.x + along, curb))
+	var lined := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, trees)
+	var rule := FixtureGroundRule.new(lined)
+	var held := SealPlanner.place_hard_on(rows, lined, segment, "roadblock", true)
+	t.check(held.all(func(body: EventPlan) -> bool: return lined.world_to_tile(body.placed_at()).x == rect.position.x),
+			"with a tree on every tile it may move to, the wall stays on its mouth")
+	var farther := Vector2(Lattices.game().sizes().tile().x * (SealPlanner.WALL_MOST_TILES_IN + 3), 0.0)
+	t.check(held.all(func(body: EventPlan) -> bool:
+			return not rule.stands_over_a_foot(body.row(), body.placed_at() + farther, body.faces())),
+			"though a clear tile lies farther in")
+
+	var front := bare.tile_rect_to_world(rect).position.y
+	var doors := FrontPlaces.new()
+	doors.add(Vector2(bare.tile_to_world(rect.position).x, front))
+	var past_the_door := SealPlanner.place_hard_on(rows, bare, segment, "roadblock", true, doors)
+	t.check(past_the_door.all(func(body: EventPlan) -> bool: return _doors_before(doors, bare.tile_rect_to_world(rect),
+			body.body_ground().box()).is_empty()), "a door at the mouth is left open")
+	t.check(bare.world_to_tile(past_the_door[StreetSpread.ROAD].placed_at()).x > rect.position.x,
+			"by a wall standing in from it")
+
+	var past_the_mouth: Array[Vector2i] = trees.slice(1)
+	var pitted := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, past_the_mouth)
+	var pits := FixtureGroundRule.new(pitted)
+	var in_a_pit := SealPlanner.place_hard_on(rows, pitted, segment, "roadblock", true, doors)
+	t.check(in_a_pit.all(func(body: EventPlan) -> bool: return _doors_before(doors, pitted.tile_rect_to_world(rect),
+			body.body_ground().box()).is_empty()), "with trees past the mouth the door is still left open")
+	t.check(in_a_pit.any(func(body: EventPlan) -> bool:
+			return pits.stands_in_a_pit(body.row(), body.placed_at(), body.faces())), "by a wall standing in a pit")
+
+## How many tiles in from its street's `a` end the wall at `at_a` stands, checked to be one straight row over no
+## fixture's foot and in no tree's pit.
+func _wall_tiles_in(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, at_a: bool) -> int:
+	var rule := FixtureGroundRule.new(map)
+	var wall := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", at_a)
+	var along := map.world_to_tile(wall[StreetSpread.ROAD].placed_at()).x
+	for body in wall:
+		t.check(map.world_to_tile(body.placed_at()).x == along, "the wall is one row across its street")
+		t.check(not rule.stands_over_a_foot(body.row(), body.placed_at(), body.faces()),
+				"and its body at %s stands over nothing" % body.placed_at())
+	return along - segment.tile_rect().position.x

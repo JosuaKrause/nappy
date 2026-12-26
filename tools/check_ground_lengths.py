@@ -69,6 +69,7 @@ FAR = "asks whether something is far enough, and a length by any share is never 
 DAWN = "a rule of the dawn, which stays as seen, so a seed is the same day at every pair of shares"
 STREAM = "held to the radius the events stream in at, which is about the screen"
 PICTURE = "a place or a size within a picture"
+DRAWN_GROUND = "measured on the ground the vehicles' pictures show already (`GroundRule.drawn()`)"
 ORDER = "it only orders places, says whether two are one or counts tiles"
 HEADING = "whether there is a heading, or how long a held one is"
 NO_LENGTH = "not a length of the world: a string's, an array's, or a turn's or a walked line's own answer"
@@ -86,6 +87,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/crowd/car_over_a_line.gd", "_turns_round_over_it"): NO_LENGTH,
     ("src/city/blackout.gd", "_distance_from_station"): FAR,
     ("src/city/building.gd", "door_reach"): BODY,
+    ("src/events/data/parts/body_piece.gd", "_reach_on"): BODY,
     ("src/city/park_trees.gd", "planted"): PICTURE,
     ("src/city/park_trees.gd", "_too_close_to_a_tree"): PICTURE,
     ("src/city/park_layout.gd", "_places"): ORDER,
@@ -110,7 +112,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/day/loss_hold.gd", "_zoom_for"): SCREEN,
     ("src/day/opening_shot.gd", "_rounded"): SCREEN,
     ("src/day/opening_shot.gd", "begin"): SCREEN,
-    ("src/day/opening_shot.gd", "suits_a_car"): SCREEN,
+    ("src/day/opening_shot.gd", "lets_a_car_drive"): SCREEN,
     ("src/dev/auto_screenshot.gd", "parse_script"): NO_LENGTH,
     ("src/dev/building_walker.gd", "_has_reached"): RIG,
     ("src/dev/building_walker.gd", "_physics_process"): RIG,
@@ -188,8 +190,10 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/events/simulation/behaviours/event_flock.gd", "_run"): PICTURE,
     ("src/events/simulation/event_body.gd", "come_down_clear_of_her"): BODY,
     ("src/events/simulation/event_manager.gd", "_draw_the_ground_over"): ORDER,
+    ("src/events/simulation/event_manager.gd", "is_chased"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "_could_be_watched"): SCREEN,
     ("src/events/simulation/event_streaming.gd", "keep_live"): ORDER,
+    ("src/events/simulation/plans_within_reach.gd", "around"): STREAM,
     ("src/events/simulation/shot_events.gd", "_is_left_behind"): STREAM,
     ("src/events/simulation/shot_events.gd", "_undrawn_along"): SCREEN,
     ("src/events/simulation/walk_siting.gd", "_just_ahead_on_her_path"): STREAM,
@@ -199,6 +203,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/her_ground.gd", "reach"): BODY,
     ("src/her_ground.gd", "seconds_to_reach"): HEADING,
     ("src/interior/interior_map.gd", "_build_stairwell"): NO_LENGTH,
+    ("src/interior/building_rooms.gd", "firelight_on"): PICTURE,
     ("src/main.gd", "_stands_at_her_door"): ORDER,
     ("src/player/camera_tick_place.gd", "_hold_now"): SCREEN,
     ("src/player/hints/cross_street_watcher.gd", "_shut_ahead_and_open_across"): NO_LENGTH,
@@ -229,6 +234,8 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/vehicle_touch.gd", "is_out_of_reach"): BODY,
     ("src/vehicle_touch.gd", "_seconds_until_against"): BODY,
     ("src/vehicle_touch.gd", "where_she_walks"): HEADING,
+    ("src/events/simulation/behaviours/trailing_back.gd", "_off_after"): DRAWN_GROUND,
+    ("src/events/simulation/behaviours/trailing_back.gd", "_work_out"): DRAWN_GROUND,
     ("src/world/driven_way.gd", "pieces_near"): BODY,
     ("src/world/driven_way.gd", "touches"): BODY,
     ("src/world/lane_berth.gd", "lay"): BODY,
@@ -241,11 +248,16 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/visuals/eight_direction.gd", "update"): HEADING,
     ("src/world/modelled_figure.gd", "ground_seen"): PICTURE,
     ("src/world/release_latch.gd", "update"): HOLD,
+    ("src/world/road_share.gd", "room_along"): BODY,
+    ("src/world/road_share.gd", "_reaches"): BODY,
+    ("src/world/road_share.gd", "_drives_into"): BODY,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
+    ("src/world/separation_pass.gd", "has_a_changed_one_near"): FAR,
     ("src/world/separation_pass.gd", "look"): BODY,
     ("src/world/separation_pass.gd", "overlaps_one_standing"): BODY,
     ("src/world/separation_pass.gd", "room_ahead"): BODY,
+    ("src/world/separation_pass.gd", "steps_before_a_touch"): BODY,
     ("src/world/separation_pass.gd", "touches_one_of"): BODY,
 }
 

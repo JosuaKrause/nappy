@@ -157,6 +157,22 @@ func turns_to_the_road() -> bool:
 func look_at_once() -> void:
 	_asks_in = 0
 
+## For how many ticks `advance()` does nothing but count them and nothing said here changes his pace, for a walker who goes on
+## along his lane in the same tile: none for one who stands, or has a place to stand at and may be asked to make room. One on
+## the road before whom a car comes to stand is told of it (`WalkOver.stand_before_a_car()`). One whose lane leads over no road
+## here has nothing to ask until the box ahead of him is another, which is not in this tile.
+func is_quiet_for() -> int:
+	if _asks_in > 0:
+		return 0 if holds() or _place != CurbPlaces.NONE else _asks_in
+	if _is_at_it:
+		return 0
+	var where := Vector4i(_lane.box_ahead(), _lane.corridor_index(), _lane.lane_index(), int(_lane.is_vertical()))
+	return LaneMover.NOTHING_AHEAD if not _is_a_road and where == _asked_at else 0
+
+## `ticks` ticks have gone by that `advance()` was not called for (`is_quiet_for()`).
+func let_ticks_pass(ticks: int) -> void:
+	_asks_in = maxi(0, _asks_in - ticks)
+
 ## Gives up the place and whatever they had in mind: on every way out.
 func let_go() -> void:
 	_asks_in = 0

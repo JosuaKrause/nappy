@@ -1,6 +1,6 @@
 class_name LaneBerth
 extends RefCounted
-## **How far over toward the middle of its road a car keeps, inside its own lane, for somebody who stands at the curb**:
+## **How far over toward the middle of its road a car keeps for somebody who stands at the curb**, inside its own lane:
 ## none, for a car with nobody beside its way, which drives on its lane's line. What it is to keep is told it
 ## (`keep()`), and it comes to that as a car does, by steering: only while it drives, a little further with every px it
 ## goes, easing in and out (`drives()`), so a car that stands never slides sideways.
@@ -27,7 +27,7 @@ const LAID_EVERY := 8.0
 ## **How far over a car on `vehicle`'s ground keeps for `her` while it drives `runs` px straight on from `at` along
 ## `heading`**, in the lane `of_a_lane` whose line is at `line` across a street that runs `up` the screen or across it: as
 ## much as leaves `KEEPS_CLEAR` between its side and her ground however she turns her stroller, and no more than the lane
-## has. A lane is half its road and wider than a car, so a car goes by somebody at the curb's very edge whom it would touch
+## has (`_spare_for()`). A lane is half its road and wider than a car, so a car goes by somebody at the curb's very edge whom it would touch
 ## on its lane's line; only for somebody it would touch even there does it wait (`WayPastHer`). Nothing for her on the road
 ## past its line or behind its tail. **She counts from where she is and from where she comes to** within
 ## `VehicleTouch.SEES_HER_COME`, `going` as she does, along the street and across it: it slows for somebody who runs up on it
@@ -44,7 +44,14 @@ static func beside(her: HerGround, vehicle: VehicleFootprint, of_a_lane: StreetL
 		return 0.0
 	off_the_line = maxf(0.0, off_the_line + minf(0.0, (comes.x if up else comes.y) * of_a_lane.curb_side()))
 	var wide := vehicle.half_width(up)
-	return clampf(KEEPS_CLEAR + VehicleTouch.TOUCHES_WITHIN + her.reach() + wide - off_the_line, 0.0, spare_in(of_a_lane, wide))
+	return clampf(KEEPS_CLEAR + VehicleTouch.TOUCHES_WITHIN + her.reach() + wide - off_the_line, 0.0, _spare_for(vehicle, of_a_lane, up))
+
+## How far over a car on `vehicle`'s ground may be: as far as its lane has room, and **one wider than the crowd's cars over
+## the middle too, by what one of theirs leaves of the other lane**, `OFF_THE_MIDDLE` between the two. A fire truck nearly fills its lane and would have none.
+static func _spare_for(vehicle: VehicleFootprint, of_a_lane: StreetLane, up: bool) -> float:
+	var in_its_lane := spare_in(of_a_lane, vehicle.half_width(up))
+	var theirs := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_width(up)
+	return in_its_lane if vehicle.half_width(up) <= theirs else in_its_lane + spare_in(of_a_lane, theirs) + OFF_THE_MIDDLE
 
 ## How far over from its line toward the middle a car that is `half_wide` px from its line to its side may be in `of_a_lane`
 ## and still be in that lane.

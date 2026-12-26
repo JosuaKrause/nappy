@@ -13,6 +13,7 @@ class _Ground extends CityMap:
 	var _ground := {}
 	var _closed := {}
 	var _barred := {}
+	var _fenced := {}
 
 	func _init() -> void:
 		super(Lattices.game())
@@ -26,6 +27,11 @@ class _Ground extends CityMap:
 	func bar(tile: Vector2i) -> void:
 		_barred[tile] = true
 
+	## Closes `tile` as ground of the day's fenced park.
+	func fence(tile: Vector2i) -> void:
+		close(tile)
+		_fenced[tile] = true
+
 	## Overrides CityMap.tile_at.
 	func tile_at(tile: Vector2i) -> GameEnums.TileType:
 		return _ground.get(tile, GameEnums.TileType.BUILDING)
@@ -33,6 +39,10 @@ class _Ground extends CityMap:
 	## Overrides CityMap.is_closed.
 	func is_closed(tile: Vector2i) -> bool:
 		return _closed.has(tile)
+
+	## Overrides CityMap.is_in_the_fenced_park.
+	func is_in_the_fenced_park(tile: Vector2i) -> bool:
+		return _fenced.has(tile)
 
 	## Overrides CityMap.is_barred_at.
 	func is_barred_at(tile: Vector2i) -> bool:
@@ -393,6 +403,8 @@ func run(t: TestRunner) -> void:
 	_test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t)
 	_test_the_crosswalk_is_laid_the_way_the_street_she_stands_on_runs(t)
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
+	_test_head_home_asks_while_the_baby_sleeps(t)
+	_test_head_home_asks_nothing_on_a_walk_begun_asleep(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_thought_is_held_to_a_door_on_her_way(t)
 	_test_the_hut_watcher_calls_a_hut_a_hut(t)
@@ -1929,13 +1941,14 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 func _test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
-	map.close(Vector2i(6, 3))
+	map.fence(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var way := _Way.new(Vector2i.ZERO, Vector2i.LEFT)
 	var watcher := _day_one_turn_back(map, events, way)
 	watcher.asks(_frame_at(Vector2i(5, 3), 0.2))
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)) and watcher.way().direction() == Vector2i.ZERO,
 			"pressed against a closed tile on no street, the bubble asks with no arrow")
+	t.check(watcher.subject().names() == HintPictures.the_parks_fence().names(), "and shows the park's own fence")
 	t.check(not watcher.is_obsolete(_frame_at(Vector2i(5, 3), 0.2)), "and stands its time")
 	events.free()
 
@@ -2469,3 +2482,58 @@ func _test_the_arrow_stays_on_a_day_with_no_route_as_she_turns_toward_the_far_si
 		t.check(not watcher.is_over(HintFrame.new(_her_at(5), heading, 0.1, true)),
 				"turned to %s on her sidewalk, the arrow is not over" % [heading])
 	seen.free_all()
+
+## A baby as far as the walk home's watcher asks of one: asleep or not, as the case sets it.
+class _Sleeper extends RefCounted:
+	var _asleep := false
+
+	func set_asleep(asleep: bool) -> void:
+		_asleep = asleep
+
+	func is_asleep() -> bool:
+		return _asleep
+
+## Her own doorstep, a tile of the map laid as home, and a sidewalk tile away from it.
+func _a_home_and_a_walk() -> _Ground:
+	var map := _Ground.new()
+	map.lay(Vector2i(2, 2), GameEnums.TileType.HOME)
+	map.lay(Vector2i(2, 8), GameEnums.TileType.SIDEWALK)
+	return map
+
+## **The walk home's thought asks while the baby sleeps**, on every tick, one show a run that stays counted
+## through a lost day, obsolete once she wakes, and never on the doorstep, where the day is won.
+func _test_head_home_asks_while_the_baby_sleeps(t: TestRunner) -> void:
+	var baby := _Sleeper.new()
+	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep)
+	watcher.begin_walk(null)
+	var away := _frame_at(Vector2i(2, 8))
+	t.check(watcher.shows_a_run() == 1 and watcher.stays_through_a_lost_day(),
+			"once in a run, and a lost day does not give it back")
+	t.check(not watcher.asks(away), "nothing while she is awake")
+	baby.set_asleep(true)
+	t.check(watcher.asks(away), "asked as she falls asleep")
+	watcher.shown()
+	t.check(watcher.asks(away), "and on every tick she sleeps: only the watch knows whether it was seen")
+	t.check(not watcher.asks(_frame_at(Vector2i(2, 2))), "nothing on her own doorstep")
+	t.check(not watcher.is_obsolete(away), "true while the baby sleeps")
+	baby.set_asleep(false)
+	t.check(watcher.is_obsolete(away) and not watcher.asks(away), "obsolete and silent once she wakes")
+
+## **A walk that begins with the baby asleep asks nothing**, the escape's sections and retries, even where she
+## wakes and falls asleep on it; the next walk that begins awake is asked about again.
+func _test_head_home_asks_nothing_on_a_walk_begun_asleep(t: TestRunner) -> void:
+	var baby := _Sleeper.new()
+	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep)
+	var away := _frame_at(Vector2i(2, 8))
+	baby.set_asleep(true)
+	watcher.begin_walk(null)
+	t.check(not watcher.asks(away) and not watcher.asks(away), "asleep from the start: nothing")
+	baby.set_asleep(false)
+	t.check(not watcher.asks(away), "awake again: nothing")
+	baby.set_asleep(true)
+	t.check(not watcher.asks(away), "and nothing when she falls asleep again on that walk")
+	baby.set_asleep(false)
+	watcher.begin_walk(null)
+	t.check(not watcher.asks(away), "a walk begun awake")
+	baby.set_asleep(true)
+	t.check(watcher.asks(away), "asks when she falls asleep")

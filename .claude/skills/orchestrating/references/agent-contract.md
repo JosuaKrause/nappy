@@ -23,7 +23,9 @@ of the brief's `Items:` line, and stands at every attempt until each is read who
 the Read tool, or a plain `cat` with no pipe, redirection or option, and again after your context was compacted.
 Where it says that an item is no file, or that it cannot read the line, correct that line in your brief yourself, to the
 files that hold the player's words now, and read those: the one edit of a brief that is yours. One that says the brief has
-no such line is a stop, reported to the orchestrator, whose line it is.
+no such line is a stop, reported to the orchestrator, whose line it is. **Where your brief has you finish
+an item it names**, write its record first, name the record on the `Items:` line in the item's place,
+read it whole, and only then delete the item, so that no edit meets a line that names no file.
 This file carries what a builder needs of **verify** and **committing**, so neither is read for an
 ordinary task, and a tool the brief names explains itself: run `tools/<name> --help`.
 
@@ -200,8 +202,9 @@ player's save. **No agent opens the Godot editor** (inbox #1203 in gentle-owl, i
 that launches it included; the game's own windows follow the rules here, and each one opens on the
 player's own screen. At most one or two `tools/shot.sh` captures at the end for evidence; the brief
 says whether a still or a burst, and whether `--invincible` may be used. The player's CLI cannot
-show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named as
-**session-captures** says, push, and embed them in the PR description as images with commit-pinned
+show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named and in a
+format and size as **session-captures** says (a picture made for the page of pictures alone goes on
+the page's branch, by that skill), push, and embed them in the PR description as images with commit-pinned
 `https://github.com/JosuaKrause/nappy/raw/<sha>/…` URLs. A visible change with no pictures fails
 review.
 
@@ -251,6 +254,8 @@ that did not happen.
   **designing-classes** (plush-kestrel) and open to the player's correction.
 - **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
   are the filer's proposal (amber-swan), open to the player's correction.
+- **The order for finishing an item the brief names** ("Read first": record, `Items:` line, read, delete) is
+  the orchestrator's way past the hook's refusal of a line that names no file, open to the player's overturn.
 - **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,
   the one Godot run, the helper's own files and the report) is the orchestrator's pick on the player's go-ahead to
   allow helpers in a structured manner (inbox #2128 in coral-beaver; the record misty-pelican), open to the player's overturn. That the structure is the

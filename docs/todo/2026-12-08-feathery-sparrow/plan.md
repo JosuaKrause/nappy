@@ -367,10 +367,11 @@ On day 1 over 450 seeds (1 to 150, 1000 to 1299), `tests/probes/walk_thoughts_by
 line follower** (walks the route's line 1.5 s after his thought, then crosses) and **the standing reader**
 (stands 2 s where his thought finds her, then crosses) each have his noise on her over the walking decay
 (6.0 a second) on at most 5 walks; he is **sent on time** on every walk (no more than 0.3 s after the mark
-of the way he comes); and **gate 3a**, the stall's thought stands 3.7 s or more on as many walks as on
-main. Step D runs all four over the 450 seeds, bare and with the touch controls' covered corners, and
-prints his loudest noise on her beside her nearest distance. Step C runs them to show a picture moves no
-number. The probe's both readers run on seeds 1 to 30, both days.
+of the way he comes). Step D runs all three over the 450 seeds, bare and with the touch controls' covered
+corners, and prints his loudest noise on her beside her nearest distance. Step C runs them to show a
+picture moves no number. The probe's both readers run on seeds 1 to 30, both days. **Gate 3a**, on how
+long the market stall's thought stands, which the runs below count, is no gate: the stall is no lesson's
+row (the record sandy-walrus).
 
 ### 6.2 What was run for this plan
 

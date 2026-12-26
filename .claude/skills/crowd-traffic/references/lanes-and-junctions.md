@@ -32,6 +32,11 @@ choosing an arm of a junction has to look before it commits:
 - **A place in a box is asked for room past it too** (`CarStrategy.has_room_here()`): a car put into a box
   behind a queue stands there as long as one that drove in, and no brake can help it. It is the box rule's own
   sum, `CarStrategy.has_room_past_a_box()`, never a second one.
+- **What the ground answers is not rolled for again and again**: `LanePlaces` holds, for a lane and a kind, where one
+  may be put down today, by the mover's own rules (`LaneMover.may_be_put_down_on()`), and hands out a place between two
+  bounds for one roll. What moves (the lane's next car, a junction's box) is asked at the moment. The opening shot's
+  cars are drawn from it (`PanTimetable`); the morning, a recycle and a walker's seat roll and check still. **A
+  refused place is never asked for again on the next tick**, or a tick's cost lasts as long as the refusal does.
 - **A recycle is only ever moved back from its roll** (`CarStrategy._go_back_to()`). It is rolled at
   the field's edge, out of her view, and the last car of the lane can be ahead of that, on her screen.
 - **A retry is not a guarantee.** Re-rolls into a busy lane still all miss now and then.
@@ -128,6 +133,29 @@ placement into a permanent one.
 the next tile is held at its edge by the guard above, comes to no other tile, and would stand there for as
 long as the body does. Only the held one: everybody else meets the change in the next tile, and the whole
 crowd looking again on one tick is a hitch (`tests/probes/pebbly_ferret_bodies_change.gd`, `PART=cost`).
+
+## A walker nobody sees goes on by a plan, and what happens to him has to end it
+
+**`LanePlan` says for how many ticks no question of the whole step can get another answer**, and until then he is moved on
+and asked almost nothing (`LaneMover.step()`, `goes_on_quietly()`). So a change here can be right in the whole step and never
+reach him: he walks on as if it had not happened, with no error, off the screen, and comes into view somewhere else.
+
+- **A new write to him from outside his step calls `LaneMover.end_the_plan()`**: his place, line, lane, way, pace, a
+  sidestep, what he saw ahead. The mover's own setters do already; a field written past them does not. Ending is always
+  safe, at any time and twice, so every doubt ends it.
+- **A new question in the whole step has to be answered for the plan too**: counted when it is laid
+  (`WalkerStrategy.lay_a_plan()`: the edge of his tile, a figure on his way), asked on every planned tick, or told by whoever
+  knows. The curb is asked by its own count (`WaitAtTheCurb.is_quiet_for()`), so **a new way for the curb to change his pace
+  between two looks ends the plan**, as a car that stands before him does (`WalkOver.stand_before_a_car()`).
+- **A placement ends the plan before it starts the picture or the curb afresh**, since ending tells both of the ticks gone.
+- **`tests/test_crowd_plans_unchanged.gd` is what catches it**: it steps one crowd with plans and one without, on real days,
+  and names the first walker and tick that differ. It is never loosened.
+- **It catches only what its runs meet**, so a case that is rare off the screen passes it: with the ender for a car that comes
+  to stand before somebody on the road taken out (`WalkOver.stand_before_a_car()`), it stays green. **So each new writer gets
+  a row in `tests/test_lane_mover.gd`** ("Whatever is written to a walker"), seen red with its ender out, whether or not this
+  suite goes red without it. No player walks in it, so what she does to a walker is held by such rows and by
+  `tests/probes/lag_steps.gd`, whose digests are the same with plans, without (`STEPS_PLANS=0`) and on `main`.
+- **A rig with no `CrowdView` lays no plan**, so no other suite says anything about them.
 
 ## A lane decision is stated over the lane, not over where the body happens to be
 

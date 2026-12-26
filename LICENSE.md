@@ -2,7 +2,9 @@
 
 The [MIT license](LICENSE) covers this repository's **code**: everything under `src/`, `tests/`,
 `tools/`, `.claude/`, and the project configuration files (`project.godot`, export presets, and the
-like). Use it, fork it, learn from it, ship things built with it.
+like). Use it, fork it, learn from it, ship things built with it. The patch under
+`tools/web-template/patches/` changes the Godot engine and holds lines of it; Godot's own MIT notice
+([LICENSE.txt](tools/web-template/patches/LICENSE.txt)) stands beside it.
 
 **Everything that makes this repository a game rather than a codebase is licensed under Creative
 Commons Attribution-NonCommercial-NoDerivatives 4.0 International**, the full text of which is in

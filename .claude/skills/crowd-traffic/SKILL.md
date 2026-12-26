@@ -15,10 +15,12 @@ description: Rules for the crowd and the traffic — separation, lanes and junct
 - **On the main road the light is the contract**: the side street's green is long enough to cross.
 - **Anything else that becomes lethal outside the catalogue needs its own stated contract.**
 - **Separation between bodies is positional, never a force**: move them apart.
-- **Between the crowd and an event figure only the crowd moves** (plaid-raven #884); an event reaches the crowd only through the seams the composition root wires.
+- **Between the crowd and an event figure only the crowd moves** (plaid-raven #884), but for the long car, which waits behind the crowd's cars (`RoadShare`); an event reaches the crowd only through the seams the composition root wires.
 - **Nothing enters a junction box it cannot leave.**
 - **A slot a body holds is given back on every way out**, through one function.
 - **A rig that steps the crowd calls `Crowd.step()`**, the whole tick, never the agents alone.
+- **Whatever writes to a walker outside his own step, or adds a question to it, ends or cuts his plan**: one nobody sees
+  goes on by a plan and is asked almost nothing until it ends (`references/lanes-and-junctions.md`, "A walker nobody sees").
 - **A number that moves regenerates `docs/COSTS.md` in the same commit** (the **balance** skill).
 
 The detail of one area each is in three reference files beside this one, to be read whole before the
@@ -44,8 +46,9 @@ crowd body's proposed step is cleared of, or held short of, the event figures, e
 cordon officers at its own step, before its check (`LaneStrategy.give_way_on_the_step()`, through
 the map's `SeparationPass`), and an event reaches the crowd only through the seams the composition root wires (`SimulationBuilder`), three, the crowd choosing and moving in each and the event only asking: `PassersBy` (the nearest walker on a sidewalk or a crossing, whole in her view, that a van's stop and the man it lets out may choose, `Crowd.walker_near()`; the walker he already runs at, in her view or out of it and over a road tile on its way across the street, `Crowd.walker_still_near()`; and the one walker the crowd gives up when he reaches them, `Crowd.give_up_the_walker_at()`, which re-enters that walker at the field's edge in a new coat, so the crowd's count is the day's); `DoorHolds` (today's checkpoint huts as the crowd holds them, where the morning neighbor queues in the walkers' line); and the body listener (`Crowd.recycle_cars_on()`, which has the crowd recycle a car standing on the ground a body is placed on after dawn). **A move's body radius
 (`MoveProposal.body_radius()`) is the circle round the whole body**, which for a vehicle is its
-length: a car's lane test counts at most its own half width of it across the lane (`CarStrategy.road_before_a_figure()`), or a
-long event car in the next lane stops the traffic in this one.
+length, but for a vehicle at its real size, which is a row of circles as wide as it is, nose to tail (`MoveProposal.use_a_long_body()`): one
+circle round the fire engine pushes the walkers of the whole sidewalk aside. A car's lane test counts at most its own half width of it
+across the lane (`CarStrategy.road_before_a_figure()`), or a long event car in the next lane stops the traffic in this one.
 
 ## The traffic fairness contract
 
@@ -146,8 +149,22 @@ and for no walker of the crowd. That it passes her there at all, and keeps over 
 pick, open to the player's overturn (the record golden-pelican-tiny-llama). **An event's car at its real size does the same**
 (`EventCarBerth`, `EventCarDriving._berth_for_her()`), and comes to the crawl and back to its speed as the crowd's do, though it
 stands at once from any speed; `tests/test_event_car_past_the_curb.gd` holds it to that and `tests/test_car_past_the_curb.gd` the
-crowd's. One whose picture is not at its real size yet (the fire engine, the unmarked van) has one speed and no berth, so it waits
+crowd's. **One wider than the crowd's cars** (the fire truck) nearly fills its lane, so it goes over the middle too, by what a car in
+the other lane leaves of it (`LaneBerth.beside()`). One whose picture is not at its real size yet (the unmarked van) has one speed and no berth, so it waits
 for good for her within about a px of the edge.
+
+**A car longer than a road is wide (`LongTurn.is_for()`, the fire engine) and the crowd's cars tell each other where they are**
+(`WorldMap.road_share()`, a `RoadShare`, written by both once a tick). It stands behind the crowd's car before it and at a box's line
+while one is in its way there, and takes the box it comes to for itself, on both arms, until its tail is out of it: its turn swings
+over every lane of the junction, and a car that waits at its ordinary line is clear of it (`tests/test_long_turn.gd`). **It takes no box
+with a car of the crowd before it in its lane**, or that one stands at the line for good and the engine behind it. **Until then the crowd makes way** (`RoadShare.clears()`): only the cars before it in its lane may drive
+into the boxes it comes to, so its queue clears; the other arms wait, no car is set down or turned into the road before it
+(`is_clear_of_it()`), and nobody on foot sets out over that road (`comes_over()`). **One she stands still claims no junction**
+(`EventCarDriving._asks_for_room()`): it takes no box, clears none and comes over nobody's road for as long as she is there, or the
+crossing streets would stand on green. A red light, she, and somebody already on the road
+stand above that, and the lights keep their times, since her crossing rests on them. The patrol car
+and the unmarked van keep their course and drive through a crowd car they catch up with. `tests/test_long_car_in_traffic.gd` holds the
+event's half and `tests/test_crowd_yields.gd` the crowd's.
 
 **Two halves that know nothing of each other, and one question that joins them.** She has **ground she may go over**
 (`HerCrossing`): each crosswalk near her, from when it is hers, kept until she is at a curb. A car has **a way**

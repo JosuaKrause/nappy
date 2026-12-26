@@ -60,7 +60,7 @@ class Python:
 
 @dataclass(frozen=True)
 class Shell:
-    """One of the repository's own tools. An argument with a `*` is expanded."""
+    """One of the repository's own tools, or a record's shell script. An argument with a `*` is expanded."""
 
     script: str
     args: tuple[str, ...] = ()
@@ -119,8 +119,9 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+LEAF_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 ROADBLOCKS = "curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24"
-SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
+ARMY_AND_BOOM = "curly-walrus-the-army-barriers-and-the-boom-2026-12-24"
 GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
@@ -130,6 +131,15 @@ PLAY_FLOORS = (
     *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
     *(f"play_edge_{side}" for side in "nsew"),
 )
+CAR_CRASH = "sunny-trout-the-crash-in-the-game-2026-12-24"
+# `blue_driver_north-south_0.png` is `up_blue_000.png` in the game: the kind of street, who, and which picture.
+CRASH_PEOPLE = (
+    ("_driver", ""),
+    (r"^(\w+)_north-south_(\d)\.png$", r"up_\1_00\2.png"),
+    (r"^(\w+)_east-west_(\d)\.png$", r"across_\1_00\2.png"),
+)
+# What lies on the road is flat and casts nothing, so its shadow is not taken.
+CRASH_CARS = ((r"^crash_", ""), (r"_steam_(\d\d)\.png$", r"_steam_0\1.png"))
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -225,6 +235,7 @@ FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
+ESCAPE_ROOMS = "curly-walrus-escape-hallways-and-stairwell-2026-12-24"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 # The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
@@ -448,6 +459,9 @@ STANDING = "art-real-size-standing-scenes-2026-12-15"
 MOVING_VEHICLES = "art-real-size-moving-vehicles-2026-12-15"
 AT_REAL_SIZE = ("--size", "1.9")
 DOORS = "brisk-toad-the-doors-open-2026-12-22"
+FIRE_TRUCK = "brisk-toad-a-larger-fire-truck-2026-12-21"
+FIRE_TRUCK_LAMPS = "lilac-lemur-the-larger-trucks-lamps-2026-12-23"
+FIRE_TRUCK_INSTALL = "golden-pelican-the-fire-truck-at-real-size-2026-12-24"
 # The ways a wheel is seen turning, which are rendered again at its two later steps.
 TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
 
@@ -467,6 +481,22 @@ def _doors(vehicle: str) -> tuple[Step, ...]:
             ("--renders", renders, *_out(f"patches-{vehicle}")),
             ("numpy==2.3.5",),
         ),
+    )
+
+
+def _fire_truck_doors() -> tuple[Step, ...]:
+    """The fire truck's front doors open, its seats empty and with two men in them: a door opens on a street that runs
+    along or up, and who sits in front is seen aslant as well."""
+    script, renders = _record(DOORS, "doors.py"), "{work}/doors-fire_truck"
+    aslant = ("--step", "0", *(word for way in TURNING if "-" in way for word in ("--view", way)))
+    looks = (("fire_truck", ()), ("fire_truck_manned", ("--seated",)))
+    return (
+        *(
+            Blender(script, ("--vehicle", "fire_truck", *seated, "--out", f"{renders}/{look}", *views))
+            for look, seated in looks
+            for views in ((), aslant)
+        ),
+        Python(_record(DOORS, "patches.py"), ("--renders", renders, *_out("patches-fire_truck")), ("numpy==2.3.5",)),
     )
 
 
@@ -616,11 +646,17 @@ REAL_SIZE_FAMILIES = (
 BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
 PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
 TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
-WATER_MAIN = "curly-walrus-the-burst-water-main-2026-12-23"
+WATER_MAIN = "curly-walrus-the-main-washes-out-the-street-2026-12-24"
 FILLED_PLACES = (
     *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
     *(f"stall_{way}" for way in ("east", "west", "north", "south")),
 )
+WHOLE_STREET = "curly-walrus-what-shuts-a-whole-street-2026-12-23"
+CLOSED_STREET = (
+    *(f"barrier_{way}_{end}" for way in ("across", "up") for end in ("far", "near")),
+    *(f"roadworks_{way}" for way in ("across", "up")),
+)
+CRANE_AND_FENCE = "curly-walrus-the-crash-the-fence-and-the-crane-2026-12-24"
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -686,7 +722,7 @@ FAMILIES: tuple[Family, ...] = (
     Family(
         "barrier-kit",
         "what the police and the army put across a street, and a checkpoint's booths and boom",
-        (Blender(_record(ROADBLOCKS, "render.py"), _out("barrier-kit"), card=True),),
+        (Blender(_record(ARMY_AND_BOOM, "render_kit.py"), _out("barrier-kit"), card=True),),
         (Take("barrier-kit/*.png", "barrier-kit"),),
         ("barrier-kit/*.png",),
     ),
@@ -743,28 +779,29 @@ FAMILIES: tuple[Family, ...] = (
     ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
-    # One script and one step make both men.
     Family(
         "shouter",
-        "the man who walks up and down shouting, and his long shadows",
-        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        "the old man who walks up and down ranting, and his long shadows",
+        (Blender(_record("curly-walrus-the-old-man-who-rants-2026-12-24", "render.py"), _out("shouter")),),
         (
-            Take("shouter-and-blower/shouter/*.png", "shouter"),
-            Take("shouter-and-blower/long-shadows/shouter_*.png", "long-shadows"),
+            Take("shouter/shouter/*.png", "shouter"),
+            Take("shouter/long-shadows/shouter_*.png", "long-shadows"),
         ),
         ("shouter/*.png", "long-shadows/shouter_*.png"),
     ),
     Family(
         "leaf-blower",
-        "the man with the leaf blower, his leaves, what flies over them, and their long shadows",
-        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        "the man with the leaf blower, the air out of it, and his long shadows",
         (
-            Take("shouter-and-blower/sweeper/*.png", "sweeper"),
-            Take("shouter-and-blower/leaves/*.png", "leaves"),
-            Take("shouter-and-blower/long-shadows/sweeper_*.png", "long-shadows"),
-            Take("shouter-and-blower/long-shadows/leaves_*.png", "long-shadows"),
+            Blender(_record(LEAF_BLOWER, "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),
+            Blender(_record("jolly-wombat-the-air-out-of-the-blower-2026-12-25", "air.py"), _out("leaf-blower-air")),
         ),
-        ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
+        (
+            Take("leaf-blower/sweeper/*.png", "sweeper"),
+            Take("leaf-blower-air/sweeper/*.png", "sweeper"),
+            Take("leaf-blower/long-shadows/sweeper_*.png", "long-shadows"),
+        ),
+        ("sweeper/*.png", "long-shadows/sweeper_*.png"),
     ),
     # One script makes all four.
     _dog("dog-walker", "the man who walks his dog, and the long shadows"),
@@ -819,6 +856,26 @@ FAMILIES: tuple[Family, ...] = (
                 (
                     *("--models", "{work}/police", "--lamps", "{work}/police-lamps-cut"),
                     *("--doors", "{work}/patches-police_car", *_out("real-police_car")),
+                ),
+            ),
+        ),
+    ),
+    _real_size(
+        "fire-truck",
+        "the fire truck at real size, its wheels, lamps while they shine, front doors, seated men and long shadows",
+        "fire_truck",
+        (
+            *_turning("fire_truck", FIRE_TRUCK),
+            # It finds Blender on the PATH alone, and also renders the truck with half as many lamps, which the game
+            # does not use.
+            Shell(_record(FIRE_TRUCK_LAMPS, "render.sh"), ("{work}/fire-truck-lamps",)),
+            *_fire_truck_doors(),
+            Python(
+                _record(FIRE_TRUCK_INSTALL, "collect_fire_truck.py"),
+                (
+                    *("--models", "{work}/fire_truck", *_later_steps("fire_truck")),
+                    *("--lamps", "{work}/fire-truck-lamps/cuts/4"),
+                    *("--doors", "{work}/patches-fire_truck", *_out("real-fire_truck")),
                 ),
             ),
         ),
@@ -982,6 +1039,44 @@ FAMILIES: tuple[Family, ...] = (
         ("moving-rooms/*.png",),
     ),
     Family(
+        "escape-rooms",
+        "the escape's two hallways and two stairwells, the fire on its stairs and what it lights",
+        (
+            # The rooms the fire lights were rendered with more rays of light than the others.
+            *(
+                Blender(
+                    _record(ESCAPE_ROOMS, "render.py"),
+                    (*_out("escape-rooms-rendered"), "--room", room, "--samples", samples),
+                    card=True,
+                )
+                for room, samples in (
+                    ("hallway", "24"),
+                    ("hallway-top", "24"),
+                    ("stairwell", "24"),
+                    ("hallway-burning", "32"),
+                    ("stairwell-burning", "32"),
+                )
+            ),
+            *(_burn(scene) for scene in ("big", "small", "smoke")),
+            Python(
+                _record(ESCAPE_ROOMS, "burning.py"),
+                ("--seen", "{work}/fire-seen", "--rooms", "{work}/escape-rooms-rendered", *_out("escape-rooms-fire")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+            Python(
+                _record(ESCAPE_ROOMS, "install.py"),
+                (
+                    *("--rooms", "{work}/escape-rooms-rendered"),
+                    *("--fire", "{work}/escape-rooms-fire"),
+                    *_out("escape-rooms"),
+                ),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (Take("escape-rooms/*.png", "escape-rooms"),),
+        ("escape-rooms/*.png",),
+    ),
+    Family(
         "front-fire",
         "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
         (
@@ -1082,6 +1177,43 @@ FAMILIES: tuple[Family, ...] = (
         ),
     ),
     Family(
+        "street-fillings",
+        "what stands and lies across a closed street: its barriers with the sign, and the road dug up",
+        (
+            Blender(
+                _record(WHOLE_STREET, "render.py"),
+                (*_out("whole-street"), "--samples", "16", "--only", *CLOSED_STREET),
+                card=True,
+            ),
+        ),
+        _named(
+            "whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"
+        ),
+        ("street-fillings/barrier_*.png", "street-fillings/roadworks_*.png"),
+    ),
+    Family(
+        "crane",
+        "the crane that shuts a street, and the water tank that swings on its hook, 84 pictures in 255 colors",
+        (
+            Blender(
+                _record(CRANE_AND_FENCE, "render.py"),
+                (*_out("crane"), "--samples", "16", "--only", "crane_across", "crane_load"),
+                card=True,
+            ),
+            Python(
+                _record(CRANE_AND_FENCE, "colors.py"),
+                ("--pictures", "{work}/crane", *_out("crane-in-colors")),
+                ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
+            ),
+        ),
+        (
+            *_named("crane", ("crane_across", "crane_across_shadow"), "street-fillings"),
+            Take("crane-in-colors/crane_load_[0-9]*.png", "crane-load", (("^crane_", ""),)),
+            Take("crane-in-colors/crane_load_shadow_*.png", "crane-load", (("^crane_load_", ""),)),
+        ),
+        ("street-fillings/crane_*.png", "crane-load/*.png"),
+    ),
+    Family(
         "sidewalk-people",
         "the guests and the waiter at the restaurant's tables and the market stall's seller, a picture a step",
         (Blender(_record(PLACE_PEOPLE, "moves.py"), _out("sidewalk-people")),),
@@ -1110,16 +1242,34 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("sidewalk-fillings/crew/*.png",),
     ),
+    # Two scripts: the cars with what lies on the road and the steam, and the four people round them.
+    Family(
+        "car-crash",
+        "the car crash: its two cars, the road round them, their steam, and the four people beside them",
+        (
+            Blender(_record(CAR_CRASH, "render.py"), (*_out("crash"), "--samples", "16"), card=True),
+            Blender(_record(CAR_CRASH, "people.py"), (*_out("crash-people"), "--at", "real")),
+        ),
+        (
+            *(
+                Take(f"crash/crash_{which}.png", "car-crash", CRASH_CARS)
+                for which in ("up", "across", "*_road", "up_shadow", "across_shadow", "*_steam_??")
+            ),
+            Take("crash-people/*.png", "car-crash/people", CRASH_PEOPLE),
+            Take("crash-people/shadow/*.png", "car-crash/people", (*CRASH_PEOPLE, (r"\.png$", "_shadow.png"))),
+        ),
+        ("car-crash/*.png", "car-crash/people/*.png"),
+    ),
     # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
-    # pixels by a step or two. The installed pictures of the street running across are the ones the player saw, and a
-    # render of them made again differs in its grain.
+    # pixels by a step or two.
     Family(
         "burst-water-main",
-        "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",
+        "the burst water main: its water, 48 pictures in 255 colors for each of the four kinds of street, the holes "
+        "and the rows of barricades; about an hour",
         (
-            Blender(_record(WATER_MAIN, "render.py"), _out("water-main"), card=True),
+            Blender(_record(WATER_MAIN, "render.py"), (*_out("water-main"), "--samples", "8"), card=True),
             Python(
-                _record("curly-walrus-the-burst-water-main-in-the-game-2026-12-24", "colors.py"),
+                _record(WATER_MAIN, "colors.py"),
                 ("--pictures", "{work}/water-main", *_out("water-main-in-colors")),
                 ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
             ),

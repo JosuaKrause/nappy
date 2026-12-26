@@ -137,6 +137,10 @@ const NO_DOOR := Vector3i(-9999, -9999, -9999)
 var _refused_hut: WalkerDoorHold = null
 var _refused_door_key := NO_DOOR
 
+## For how many ticks one who stands lays a plan before he takes a whole step again: of no weight, since what sets him going
+## ends the plan.
+const STANDS_BY_A_PLAN_FOR := 90
+
 ## The answer of `_precinct_way_is_shut_cached()` and what it was asked for; dropped when a new
 ## look-ahead scan starts, since the bodies on the map can change under a walker that stands still.
 var _way_shut_known := false
@@ -257,6 +261,34 @@ func begin_frame(delta: float) -> bool:
 		_lane.be_recycled()
 	return true
 
+## **He goes on, or stands, until the edge of his tile or of the corridor or block he is in**, where he looks ahead and may
+## turn, or until he would touch a figure that stands on his way.
+## His curb goes on being asked on every tick (`begin_frame()`), and his pace with it. None is laid while he makes way for
+## somebody or hurries, while he steers to his line, or while a checkpoint's hut is on his mind.
+##
+## Overrides LaneStrategy.lay_a_plan.
+func lay_a_plan(plan: LanePlan, delta: float) -> void:
+	if _detour_left > 0.0 or _yield_left > 0.0 or _door_state != DoorState.WALKING or _door_hold != null \
+			or _refused_hut != null or _lane.door_ahead() != null or _lane.corridor_crossed() != _lane.junction_index() \
+			or _mover.steering_added_to(Vector2.ZERO) != Vector2.ZERO:
+		return
+	var pace := paced(_mover.speed())
+	if pace < 0.0:
+		return
+	var covered := pace * delta
+	var ticks := STANDS_BY_A_PLAN_FOR if covered == 0.0 else _lane.ticks_on_this_ground(covered)
+	if ticks > 0:
+		ticks = _map.course_keepers().steps_before_a_touch(_mover.position, _mover.heading() * covered, _move.body_radius(), ticks)
+	plan.lay(covered, _mover.heading(), ticks)
+
+## Overrides LaneStrategy.is_quiet_for.
+func is_quiet_for() -> int:
+	return _at_the_curb.is_quiet_for() if _at_the_curb != null else 0
+
+## Overrides LaneStrategy.let_ticks_pass.
+func let_ticks_pass(ticks: int) -> void:
+	_at_the_curb.let_ticks_pass(ticks)
+
 ## The two factors are asked only when they can be anything but one, since every walker's frame and
 ## every reading of its velocity pays for this: a walker not yielding and not at a door walks at
 ## its own pace.
@@ -312,7 +344,7 @@ func stride_length() -> float:
 ## Overrides LaneStrategy.choose_lane.
 func choose_lane(roll: float) -> void:
 	var vertical := roll < 0.5
-	var corridors := _field.placement_corridors(vertical)
+	var corridors := _field.corridor_range(vertical)
 	var corridor: int
 	if _field.weighs_walkers_uniformly():
 		corridor = _rng.randi_range(corridors.x, corridors.y)
@@ -602,6 +634,7 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 		var band := _band_to_step_aside_in()
 		_lane.detour_to_within(_lane.lane_centre() + _lane.detour() + signf(across) * distance, band)
 		_detour_left = maxf(_detour_left, seconds)
+		_mover.end_the_plan()
 		if _at_the_curb != null:
 			_at_the_curb.look_at_once()
 		return
@@ -620,6 +653,7 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 	# where it was going.
 	_yield_hurry = signf(along) == signf(_lane.direction())
 	_yield_left = maxf(_yield_left, seconds)
+	_mover.end_the_plan()
 
 ## **Somebody coming at `here`, going `velocity`, finds this walker moved over**: her, from the
 ## crowd's tick (`Crowd._meet_the_player()`), and an event figure, from this walker's own step
@@ -710,12 +744,14 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 func give_way_on_the_step(delta: float) -> void:
 	var separation := _map.course_keepers()
 	var move := _move
-	var candidates := separation.walker_keepers_near(move.stands_at())
+	# Where its step was proposed from, which is where it still stands.
+	var at := _mover.position
+	var candidates := separation.walker_keepers_near(at)
 	if candidates.is_empty():
 		return
 	var near := false
 	for keeper: SeparationPass.Keeper in candidates:
-		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:
+		if keeper.at.distance_squared_to(at) > _FIGURE_NOTICE_SQUARED:
 			continue
 		near = true
 		make_way_for(keeper.at, keeper.step / delta)
@@ -742,6 +778,7 @@ func give_way_on_the_step(delta: float) -> void:
 		if away.dot(forward) <= 0.0 and not separation.overlaps_one_standing(move):
 			return
 	move.step_to(cleared)
+	_mover.end_the_plan()
 	if away != Vector2.ZERO:
 		step_aside(away, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
 
