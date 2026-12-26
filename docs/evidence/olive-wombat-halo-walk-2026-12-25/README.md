@@ -12,7 +12,8 @@ the record's figures are of the frames before it. Day 9 is played to tick 2100.
 ## Files
 
 - `way.json`: `[tick, x, y]`, where she is at each tick. Made from the player's phone frame record of day 1
-  (build `v0.29.3-664-gfd21758`, seed 1362152294), which is kept outside the repository: one entry for each
+  (build `v0.29.3-664-gfd21758`, seed 1362152294), which is
+  `docs/evidence/sunny-ibis-phone-time-2026-12-25/nappy-frames-seed1362152294-2026-12-24T23-14-25.json.gz`: one entry for each
   recorded frame, `tick` the running sum of the record's `physics_steps`, `x` and `y` its `player_x` and
   `player_y`.
 - `compare.py`: reads the runs' files, says whether what was drawn is alike and prints the played frames
