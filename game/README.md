@@ -1,0 +1,40 @@
+# The new game in Rust
+
+The game written again without Godot, beside the one that ships. Nothing here is on the page players open, and
+the Godot game reads none of it: `.gdignore` keeps Godot out.
+
+## How it is laid out
+
+- **The contracts** are five crates, each naming only those before it: `base`, `rows`, `facts`, `ports`, `paint`
+  (`paint` does not name `ports`).
+- **Every other crate is a part.** It names contracts and no other part, in its code and in its tests, so that it is
+  written and tested alone. `the-game`, the root, puts the parts together, and what plays the whole game
+  (`rigs`, `scene-recipes`, `runner-and-comparer`) names it.
+- What a crate holds is the first line of its `src/lib.rs`. All of them list all five contracts, so that nobody has
+  to edit a manifest to use one.
+- A crate from outside stands in `Cargo.toml` in one version, and one crate alone may name it: `libm` and `indexmap`
+  are `base`'s, `wasm-bindgen`, `js-sys` and `web-sys` the `shell`'s.
+
+## How it is checked
+
+```sh
+tools/game.sh check            # format, names, clippy, all tests
+tools/game.sh check walkers    # the same for one crate
+tools/game.sh test walkers     # its tests alone
+```
+
+It installs the pinned Rust on first use, outside the repository. What it holds a crate to:
+
+| Not allowed | But in | Caught by |
+|---|---|---|
+| naming another part, a later contract, a crate from outside | see above | `tools/lib_game_crates.py` |
+| `HashMap`, `HashSet`: their order differs from run to run | nowhere | clippy, `clippy.toml` |
+| a float function whose last digit differs between machines (`sin`, `powi`, ...) | `base` | clippy, `clippy.toml` |
+| a machine's clock | `shell` | clippy, `clippy.toml` |
+| unsafe code | nowhere | the compiler, `Cargo.toml` |
+| a `pub` field beside a closed one | nowhere | clippy, `Cargo.toml` |
+| a `pub` field on a struct that does not derive `Clone` | nowhere | `tools/lib_game_crates.py` |
+| an `allow` of one of these | nowhere | `tools/lib_game_crates.py`, the compiler |
+
+`tools/test_game.sh` puts in one break of each kind and has the check name it. GitHub runs both on every commit of
+`main` and on every pull request whose tests are asked for.
