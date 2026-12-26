@@ -18,23 +18,12 @@ mod sizes;
 mod strike;
 mod turn;
 
-#[expect(unused_imports, reason = "the kit makes it once it has a body")]
 pub use car::Car;
-#[expect(
-    unused_imports,
-    reason = "the keeper and the kit ask for it once they have bodies"
-)]
+#[expect(unused_imports, reason = "the keeper asks for it once it has bodies")]
 pub use free_start::{CarFreeStart, SaysOfCars};
-#[expect(
-    unused_imports,
-    reason = "the keeper and the kit ask for it once they have bodies"
-)]
+#[expect(unused_imports, reason = "the keeper asks for it once it has bodies")]
 pub use people::PeopleOnTheRoad;
 pub use road::Road;
-#[expect(
-    unused_imports,
-    reason = "the keeper and the kit ask for it once they have bodies"
-)]
 pub use sizes::CarSizes;
 #[expect(
     unused_imports,

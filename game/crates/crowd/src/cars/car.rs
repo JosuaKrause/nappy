@@ -76,7 +76,8 @@ pub struct Car {
     runs_up: bool,
     // Its turn.
     turn: Option<CarTurn>,
-    /// How much longer its straight before the arc has become since the body was told, and whether it is to be told.
+    /// While it looks how it goes past her: how much longer its straight before the arc has become, and whether the body is
+    /// to be told of the turn.
     run_up_grew: f64,
     turn_is_news: bool,
     refusals: [TurnRefusal; 4],
@@ -399,11 +400,17 @@ impl LaneKind for Car {
     fn scans_from_its_lane(&self) -> bool {
         true
     }
+    /// A car that comes in anew may be a taxi where it was none.
+    fn come_in_anew(&mut self, seen: &mut CrowdSeen, roll: i64) {
+        self.dress(seen, roll);
+    }
     /// A stride is the wheels' own round, which is all a picture of them reads.
     fn go_on_in_its_picture(&mut self, seen: &mut CrowdSeen, covered: Vec2, _is_seen: bool) {
         let covered = covered.length();
         seen.travelled = wrapf(seen.travelled + covered, 0.0, rolling_wheels::CYCLE);
         seen.covered_last_step = covered;
+    }
+    fn face_in_its_picture(&mut self, seen: &mut CrowdSeen, _lane: &LaneNow, _is_seen: bool) {
         let way = eight_direction::update(i64::from(seen.way), seen.velocity, IDLE_SPEED);
         seen.way = u8::try_from(way).expect("one of eight ways");
     }
@@ -461,9 +468,9 @@ impl LaneKind for Car {
         }
         self.main_road_room(city, at_the_foot)
     }
-    fn hide_its_entry(&mut self, body: &mut dyn LaneBody, city: CityNow<'_>) {
-        if self.hidden_entry(city, body.lane()).is_some() {
-            todo!("the head is to lend the streets, without which a body is not moved")
+    fn hide_its_entry(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>) {
+        if let Some(along) = self.hidden_entry(streets.city, body.lane()) {
+            body.stand_along(along, streets);
         }
     }
     fn has_left_the_map(&self, city: CityNow<'_>, lane: &LaneNow, limit: f64) -> bool {
@@ -519,7 +526,6 @@ impl LaneKind for Car {
         streets: &mut Streets<'_>,
         delta: f64,
     ) -> bool {
-        self.tell_of_the_turn(body);
         let rolled = self.velocity(body.lane(), streets) * delta;
         body.picture_goes_on(rolled);
         self.give_way(body, streets, delta);
@@ -615,11 +621,13 @@ impl LaneKind for Car {
     }
     fn go_past_her(
         &mut self,
-        body: &dyn LaneBody,
+        body: &mut dyn LaneBody,
         streets: &Streets<'_>,
         her: &HerOnTheStreet,
     ) -> PastHerAnswer {
-        self.way_past(body.lane(), streets, her)
+        let answer = self.way_past(body.lane(), streets, her);
+        self.tell_of_the_turn(body);
+        answer
     }
     fn be_told_of_her(&mut self, answer: PastHerAnswer) {
         self.past_her = answer;

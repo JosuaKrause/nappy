@@ -33,13 +33,18 @@ impl Curbs {
             holds: OrderedMap::new(),
         }
     }
-    fn row_stops_before(ground: &CurbGround, row: u32) -> f64 {
+    /// How many px before the curb this row stops, and from how many somebody has to think of it. A walker, who holds the
+    /// ground himself, asks these; everybody else the trait.
+    pub fn row_stops_before(ground: &CurbGround, row: u32) -> f64 {
         if row < CurbGround::CORNER_ROWS {
             return ground.row_px(row);
         }
         ground.corner_px()
             + Self::BEHIND_THE_CORNER
             + Self::ROW * f64::from(row - CurbGround::CORNER_ROWS)
+    }
+    pub fn reach_of(ground: &CurbGround) -> f64 {
+        Self::row_stops_before(ground, Self::ROWS - 1) + Self::ROW
     }
     /// Whether anybody stands in `file` in one of these rows.
     fn is_taken_in(&self, at: Curb, file: u32, rows: std::ops::Range<u32>) -> bool {
@@ -109,7 +114,7 @@ impl CurbLines for Curbs {
         Self::row_stops_before(self.grounds.along(at.runs_up), place.row)
     }
     fn reach(&self, at: Curb) -> f64 {
-        Self::row_stops_before(self.grounds.along(at.runs_up), Self::ROWS - 1) + Self::ROW
+        Self::reach_of(self.grounds.along(at.runs_up))
     }
     fn is_red(&self, junction: Cell, road_runs_up: bool) -> bool {
         road_runs_up

@@ -17,8 +17,12 @@ mod lane_plan;
 mod places;
 mod walker;
 
+#[cfg(test)]
+mod tests;
+
 pub use body::Body;
 pub use clear_ground::ClearGround;
+pub use curb_ground::CurbGrounds;
 pub use curbs::Curbs;
 pub use field::Field;
 pub use huts::Huts;
