@@ -29,8 +29,12 @@ which the record does not give); the crowd 6.9 and 7.0 ms a step before, 5.9, 5.
 
 **The limits.** The engine's own drawing work, which the change does not touch, is faster after too, so part of the gain is the
 phone running faster. The crowd set against the renderer is 3.0 before and 2.6, 2.2 and 2.7 after: about 18 in 100 cheaper of
-itself. Two runs of one build differ by about 8 in 100 with cars and much more without. No record tells the engine's change
-apart from the other changes between the two builds.
+itself.
+
+**The spread between runs of one build is wide.** The first record after loading is the slow one: it and the second record of
+the build before differ by about 8 in 100 with cars and much more without, while the second and third agree within 3 in 100. The
+three "after" records read 30.3, 32.7 and 22.1 pictures a second with cars, the third well below the other two, so "after" is no
+single number. No record tells the engine's change apart from the other changes between the two builds.
 
 `python3 read.py` prints the pictures a second, the speed, the crowd and the renderer from the records themselves; with the cars
 they agree with the table within 0.5. The notes do not say how "other work" and "a picture" are summed, and the script does not print them.
@@ -43,7 +47,7 @@ page's own, in the order the runs were made; `read.py` prints them.
 
 | | Rust | TypeScript |
 |---|---|---|
-| one step of 200 / 400 / 800 people, ms | 0.035 / 0.066 / 0.131 | 0.067 / 0.103 / 0.196 |
+| one step of 200 / 400 / 800 people, ms | 0.035 / 0.066 / 0.132 | 0.067 / 0.103 / 0.196 |
 | first thing seen after, ms | 458, 464, 556, 315 | 328, 406, 344, 351 |
 | the people there after, ms | 658, 679, 737, 416 | 443, 589, 445, 484 |
 
