@@ -1,11 +1,22 @@
 use super::{
-    CrosswalkWish, Gives, HerCrossing, HerOnTheStreet, WarningClock, bump_direction, bump_overlap,
-    expected_impact, net_landed,
+    CrosswalkWish, Gives, HerCrossing, HerOnTheStreet, WarningClock, add_what_it_will_give,
+    all_that_lands, bump_direction, bump_overlap, expected_impact, is_short_of_road,
+    junction_boxes, mark_over_her, net_landed, plans_near, stands_in_a_pit, stands_over_a_foot,
 };
-use crate::{AllThatLands, FakeCity, HerNow};
-use base::{Cell, CitySizes, GroundRule, HerGround, Rect, StreetLattice, Vec2, tuning};
-use facts::{CityDraft, OpenGround, TrafficSignals, WorldMap};
+use crate::{
+    Alert, AllThatLands, BabyNow, EventNow, EventPhase, FakeCity, FakeEvents, FakeSources,
+    GuardNow, HerNow, SourceId,
+};
+use base::{
+    Cell, CitySizes, GroundRule, HerGround, Rect, StreetId, StreetLattice, TileType, Vec2, tuning,
+};
+use facts::{
+    BodyStance, CityDraft, CityFixtures, CityNow, EventPlan, OpenGround, PrecinctSpan, Today,
+    TrafficSignals, WorldMap,
+};
+use rows::{EventCatalogue, EventDef, Fixture, fixture::Kind as FixtureKind};
 use std::cell::RefCell;
+use std::rc::Rc;
 
 #[test]
 fn a_warning_that_is_held_is_over_as_much_later() {
@@ -491,4 +502,517 @@ fn where_neither_moves_or_it_is_not_reckoned_ahead_only_a_catch_costs() {
         0.0,
         "never below nothing"
     );
+}
+
+#[test]
+fn a_junction_box_holds_its_span_and_nothing_a_px_outside_it() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let streets = lattice.up();
+    for index in [1, 3] {
+        let low = junction_boxes::entry(streets, index, true);
+        let high = junction_boxes::exit(streets, index, true);
+        assert_eq!(
+            (low, high),
+            (streets.start_px(index.into()), streets.end_px(index.into()))
+        );
+        assert_eq!(junction_boxes::entry(streets, index, false), high);
+        assert_eq!(junction_boxes::exit(streets, index, false), low);
+        for inside in [low, high - 1.0, junction_boxes::center(streets, index)] {
+            assert_eq!(junction_boxes::holding(streets, inside), Some(index));
+        }
+        assert_eq!(junction_boxes::holding(streets, low - 1.0), None);
+        assert_eq!(junction_boxes::holding(streets, high), None);
+    }
+}
+
+#[test]
+fn short_of_inside_and_leaving_a_box_the_boxes_about_are_counted_by_the_way_one_goes() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let streets = lattice.up();
+    for (forward, step) in [(true, 1), (false, -1)] {
+        let short = junction_boxes::short_of(streets, 2, forward);
+        assert_eq!(junction_boxes::ahead(streets, short, forward), 2);
+        assert_eq!(junction_boxes::behind(streets, short, forward), 2 - step);
+        assert_eq!(junction_boxes::past(streets, short, forward), 2);
+        let inside = junction_boxes::center(streets, 2);
+        assert_eq!(junction_boxes::ahead(streets, inside, forward), 2);
+        assert_eq!(junction_boxes::behind(streets, inside, forward), 2);
+        assert_eq!(junction_boxes::past(streets, inside, forward), 2 + step);
+        let out = junction_boxes::exit(streets, 2, forward);
+        assert_eq!(junction_boxes::behind(streets, out, forward), 2);
+    }
+}
+
+#[test]
+fn a_crosswalk_takes_in_all_of_her_along_the_street_only_while_she_steps_out() {
+    let ground = Rect::at(Vec2::new(100.0, 100.0), Vec2::new(64.0, 40.0));
+    let mut crossing = HerCrossing {
+        ground,
+        road_runs_up: true,
+        hers_in: 0.0,
+        wants_to_cross: true,
+        steps_out: true,
+    };
+    // She stands on it, her stroller below its end and off to the east of it.
+    let her = HerGround::with_stroller(Vec2::new(120.0, 135.0), Vec2::new(200.0, 160.0), 8.0);
+    let whole = crossing.ground_with(&her);
+    assert_eq!(whole.position, ground.position);
+    assert_eq!(whole.end(), Vec2::new(ground.end().x(), 168.0));
+    crossing.road_runs_up = false;
+    assert_eq!(
+        crossing.ground_with(&her).end(),
+        Vec2::new(208.0, ground.end().y())
+    );
+    crossing.steps_out = false;
+    assert_eq!(crossing.ground_with(&her), ground);
+    assert_eq!(
+        crossing.nearest_to(Vec2::new(0.0, 120.0)),
+        Vec2::new(100.0, 120.0)
+    );
+    assert_eq!(crossing.nearest_to(Vec2::new(400.0, 400.0)), ground.end());
+}
+
+#[test]
+fn a_plan_is_near_where_its_box_comes_within_the_spacing_or_its_own_field_and_half_a_px() {
+    let rows = catalogue();
+    let narrow = rows
+        .all()
+        .iter()
+        .find(|row| row.field_reach() < 50.0 && row.has_a_body());
+    let row = narrow.expect("a row that is heard near by");
+    let plan = EventPlan::new(row, Vec2::new(500.0, 500.0), &[]);
+    let unplaced = EventPlan::new(row, Vec2::INF, &[]);
+    let held = plan.bounds();
+    let reach = 200.0;
+    let among = [&unplaced, &plan];
+    let near = |corner: Vec2| plans_near(Rect::at(corner, Vec2::new(10.0, 10.0)), reach, &among);
+    let level = held.position.y();
+    // West, east, north and south of its box: just within the spacing and the half px, and just past it.
+    {
+        let (within, past) = (reach + 0.25, reach + 0.75);
+        assert_eq!(
+            near(Vec2::new(held.position.x() - 10.0 - within, level)),
+            [1]
+        );
+        assert!(near(Vec2::new(held.position.x() - 10.0 - past, level)).is_empty());
+        assert_eq!(near(Vec2::new(held.end().x() + within, level)), [1]);
+        assert!(near(Vec2::new(held.end().x() + past, level)).is_empty());
+        assert_eq!(
+            near(Vec2::new(
+                held.position.x(),
+                held.position.y() - 10.0 - within
+            )),
+            [1]
+        );
+        assert!(
+            near(Vec2::new(
+                held.position.x(),
+                held.position.y() - 10.0 - past
+            ))
+            .is_empty()
+        );
+        assert_eq!(
+            near(Vec2::new(held.position.x(), held.end().y() + within)),
+            [1]
+        );
+        assert!(near(Vec2::new(held.position.x(), held.end().y() + past)).is_empty());
+    }
+    // Its own field counts where it is wider than the spacing asked about.
+    let wide = rows.all().iter().find(|row| row.field_reach() > 100.0);
+    let loud = EventPlan::new(wide.expect("a loud row"), Vec2::new(500.0, 500.0), &[]);
+    let beyond = Rect::at(
+        Vec2::new(loud.bounds().end().x() + 90.0, loud.bounds().position.y()),
+        Vec2::new(10.0, 10.0),
+    );
+    assert_eq!(plans_near(beyond, 0.0, &[&loud]), [0]);
+}
+
+fn catalogue() -> EventCatalogue {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice)
+}
+
+/// Whether a body of `row` at `at` stands over a foot, and in a pit, of a city that holds `standing` alone.
+fn stands(row: &EventDef, at: Vec2, standing: &[Fixture]) -> (bool, bool) {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let mut draft = CityDraft::new(&lattice, GroundRule::shipped());
+    let grid = draft.laid().grid().clone();
+    draft.lay_fixtures(CityFixtures::new(standing, &grid));
+    let map = draft.laid().clone();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    (
+        stands_over_a_foot(now, row, at, Vec2::DOWN),
+        stands_in_a_pit(now, row, at, Vec2::DOWN),
+    )
+}
+
+/// Where the first piece of a body of `row` built at `at` stands, in a city with nothing on it.
+fn stands_at(row: &Rc<EventDef>, at: Vec2) -> Vec2 {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let map = CityDraft::new(&lattice, GroundRule::shipped())
+        .laid()
+        .clone();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    BodyStance::of(&now, row, at, Vec2::DOWN).pieces()[0].center()
+}
+
+#[test]
+fn a_body_that_stands_over_a_lamps_foot_is_refused_and_one_that_parks_over_a_trees_pit() {
+    let rows = catalogue();
+    let pick = |parks: bool, ranks: bool| {
+        let found = rows.all().iter().find(|row| {
+            row.has_a_body()
+                && row.stands_in_ranks() == ranks
+                && row.body().keeps_off_tree_pits() == parks
+        });
+        Rc::clone(found.expect("such a row"))
+    };
+    let (stall, van) = (pick(false, false), pick(true, false));
+    let at = Vec2::new(1500.0, 1500.0);
+    let fixture = |kind, row: &Rc<EventDef>| {
+        let place = stands_at(row, at);
+        let street = StreetId {
+            junction: Cell::new(1, 1),
+            runs_up: true,
+        };
+        Fixture::new(
+            kind,
+            place,
+            (place / 32.0).floor().to_cell(),
+            street,
+            Vec2::ZERO,
+        )
+    };
+    let lamp = |row: &Rc<EventDef>| {
+        let place = stands_at(row, at);
+        let tile = (place / 32.0).floor().to_cell();
+        [Fixture::in_a_crossing(
+            FixtureKind::StreetLamp,
+            place,
+            tile,
+            Cell::LEFT,
+        )]
+    };
+    let tree = |row: &Rc<EventDef>| [fixture(FixtureKind::StreetTree, row)];
+    assert_eq!(stands(&stall, at, &[]), (false, false));
+    assert_eq!(stands(&stall, at, &lamp(&stall)), (true, false));
+    assert_eq!(
+        stands(&stall, at, &tree(&stall)),
+        (false, false),
+        "a stall may stand on a pit"
+    );
+    assert_eq!(stands(&van, at, &tree(&van)), (true, true));
+    assert_eq!(stands(&van, at, &lamp(&van)), (true, false));
+    let ranks = rows
+        .all()
+        .iter()
+        .find(|row| row.stands_in_ranks() && row.has_a_body());
+    let ranks = ranks.expect("a row in ranks");
+    assert_eq!(stands(ranks, at, &lamp(ranks)), (false, false));
+    assert_eq!(stands(ranks, at, &tree(ranks)), (false, false));
+}
+
+/// A city whose second street across has its road all the way, paved over the blocks of `paved`, and whether the road
+/// before the front at `column` there is too short for the engine.
+fn is_short(column: i32, paved: &[(i64, i64)]) -> bool {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let across = lattice.across();
+    let row = across.start_of(1) as i32;
+    let road = row + across.road_start() as i32;
+    let mut draft = CityDraft::new(&lattice, GroundRule::shipped());
+    let wide = draft.laid().size_in_tiles().x;
+    for x in 0..wide {
+        draft.set_tile(Cell::new(x, road), TileType::Road);
+    }
+    for &(from_block, to_block) in paved {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: false,
+            corridor: 1,
+            from_block,
+            to_block,
+        });
+    }
+    let map = draft.laid().clone();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    is_short_of_road(now, Cell::new(column, row))
+}
+
+#[test]
+fn a_street_is_short_of_road_only_where_paving_leaves_neither_side_room_for_the_engine() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let up = lattice.up();
+    let block = |index: i64| up.block_middle(index) as i32;
+    let front = block(5);
+    assert!(
+        !is_short(front, &[]),
+        "no paving, however near the map ends"
+    );
+    assert!(is_short(front, &[(4, 4), (6, 6)]), "paving to either side");
+    assert!(is_short(front, &[(5, 5)]), "its own stretch paved");
+    assert!(
+        !is_short(front, &[(4, 4)]),
+        "one side is enough, and the other has room"
+    );
+    assert!(!is_short(front, &[(6, 6)]));
+    assert!(
+        !is_short(front, &[(0, 0), (10, 10)]),
+        "far enough off on both sides"
+    );
+    // Off the street, where the tile is on none across the screen.
+    let lattice_row = lattice.across().start_of(1) as i32 - 2;
+    let mut draft = CityDraft::new(&lattice, GroundRule::shipped());
+    draft.add_precinct(PrecinctSpan {
+        runs_up: false,
+        corridor: 1,
+        from_block: 0,
+        to_block: 10,
+    });
+    let map = draft.laid().clone();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(!is_short_of_road(now, Cell::new(front, lattice_row)));
+}
+
+#[test]
+fn all_that_lands_is_every_owners_series_damped_and_added_with_what_goes_out_meanwhile() {
+    let open = OpenGround::new(GroundRule::shipped());
+    let first = FakeSources(vec![(SourceId::Bump(1), 2.0, 0.0, false)]);
+    let second = FakeSources(vec![(SourceId::Bump(2), 4.0, 0.0, false)]);
+    let mut her = HerNow::standing(Vec2::new(10.0, 20.0), Vec2::RIGHT);
+    her.velocity = Vec2::new(30.0, 0.0);
+    let mut baby = BabyNow::awake();
+    (baby.decay_rate, baby.sensitivity) = (2.0, 0.5);
+    let lands = all_that_lands(&[&first, &second], &open, &her, &baby);
+    // Twenty moments a quarter second apart of 3 a second, of which 2 go out again from an empty bar.
+    assert_eq!(lands.total, 15.0);
+    assert_eq!(lands.decay_taken, 10.0);
+    assert_eq!(
+        (lands.her_velocity, lands.decay_rate, lands.sensitivity),
+        (her.velocity, 2.0, 0.5)
+    );
+    assert_eq!(lands.her, her.ground);
+}
+
+/// Gives its place's x and how long after now it is asked, and writes down nothing: enough to see where and when.
+struct Tells {
+    goes: Vec2,
+    reckoned: bool,
+}
+
+impl Gives for Tells {
+    fn gives_at(&self, _world: &dyn WorldMap, at: Vec2, after: f64) -> f64 {
+        at.x() + after
+    }
+    fn horizon(&self) -> f64 {
+        5.0
+    }
+    fn strikes(&self, _world: &dyn WorldMap, _her: &HerGround) -> bool {
+        false
+    }
+    fn goes_at(&self) -> Vec2 {
+        self.goes
+    }
+    fn is_reckoned_ahead(&self) -> bool {
+        self.reckoned
+    }
+}
+
+#[test]
+fn a_series_is_asked_where_she_will_be_and_holds_what_is_given_now_where_nothing_moves() {
+    let open = OpenGround::new(GroundRule::shipped());
+    let mut her = HerNow::standing(Vec2::new(8.0, 0.0), Vec2::RIGHT);
+    let series = |source: &Tells, her: &HerNow| {
+        let mut series = [1.0; 3];
+        add_what_it_will_give(source, her, &open, &mut series);
+        series
+    };
+    let still = Tells {
+        goes: Vec2::ZERO,
+        reckoned: true,
+    };
+    assert_eq!(
+        series(&still, &her),
+        [9.0; 3],
+        "what it gives now, added to what is there"
+    );
+    let goes = Tells {
+        goes: Vec2::RIGHT,
+        reckoned: true,
+    };
+    assert_eq!(series(&goes, &her), [9.25, 9.5, 9.75]);
+    her.velocity = Vec2::new(4.0, 0.0);
+    assert_eq!(series(&still, &her), [10.25, 11.5, 12.75]);
+    let taken_as_it_is = Tells {
+        goes: Vec2::RIGHT,
+        reckoned: false,
+    };
+    assert_eq!(series(&taken_as_it_is, &her), [9.0; 3]);
+    let nothing = Tells {
+        goes: Vec2::ZERO,
+        reckoned: true,
+    };
+    let away = HerNow::standing(Vec2::new(-8.0, 0.0), Vec2::RIGHT);
+    assert_eq!(
+        series(&nothing, &away),
+        [1.0; 3],
+        "nothing that is not above zero is held"
+    );
+}
+
+/// The mark for one event of `row`, `gap` px outside its core to the east of her, changed by `with`.
+fn mark(row: &Rc<EventDef>, gap: f64, with: impl FnOnce(&mut EventNow)) -> Alert {
+    let her = HerNow::standing(Vec2::ZERO, Vec2::RIGHT);
+    let mut event = EventNow::standing(row, Vec2::new(row.core_within() + gap, 0.0));
+    with(&mut event);
+    let mut events = FakeEvents::default();
+    events.live.seat_made(|id| EventNow { id, ..event });
+    mark_over_her(&events, &OpenGround::new(GroundRule::shipped()), &her).0
+}
+
+fn a_deadly_row() -> Rc<EventDef> {
+    let rows = catalogue();
+    let found = rows
+        .all()
+        .iter()
+        .find(|row| row.ends_the_day() && !row.drives());
+    Rc::clone(found.expect("a row that ends the day"))
+}
+
+#[test]
+fn what_ends_the_day_is_marked_now_within_seven_tenths_of_a_second_of_closing() {
+    let row = a_deadly_row();
+    let west = |event: &mut EventNow| event.velocity = Vec2::new(-100.0, 0.0);
+    assert_eq!(mark(&row, 69.0, west), Alert::Now);
+    assert_eq!(mark(&row, 71.0, west), Alert::None);
+    assert_eq!(
+        mark(&row, 10.0, |_| {}),
+        Alert::None,
+        "it stands and so does she"
+    );
+    let away = |event: &mut EventNow| event.velocity = Vec2::new(100.0, 0.0);
+    assert_eq!(mark(&row, -1.0, away), Alert::None);
+    let on_her = |event: &mut EventNow| event.place = Vec2::new(0.5, 0.0);
+    assert_eq!(mark(&row, 0.0, on_her), Alert::Now);
+}
+
+#[test]
+fn a_telegraph_or_a_wait_is_marked_soon_over_the_rows_whole_reach() {
+    let row = a_deadly_row();
+    let whole = row.heard_within() - row.core_within();
+    for waits in [false, true] {
+        let warns = |event: &mut EventNow| {
+            event.is.waiting = waits;
+            event.is.telegraphing = !waits;
+        };
+        assert_eq!(mark(&row, whole - 1.0, warns), Alert::Soon);
+        assert_eq!(mark(&row, whole + 1.0, warns), Alert::None);
+    }
+}
+
+#[test]
+fn a_gone_a_silent_or_a_harmless_thing_raises_nothing() {
+    let row = a_deadly_row();
+    let near = |event: &mut EventNow| event.velocity = Vec2::new(-100.0, 0.0);
+    let with = |change: fn(&mut EventNow)| {
+        mark(&row, 10.0, |event| {
+            near(event);
+            change(event);
+        })
+    };
+    assert_eq!(with(|_| {}), Alert::Now);
+    assert_eq!(with(|event| event.phase = EventPhase::Gone), Alert::None);
+    assert_eq!(with(|event| event.phase = EventPhase::Leaving), Alert::Now);
+    assert_eq!(
+        with(|event| event.phase = EventPhase::BarrierAlone),
+        Alert::None
+    );
+    assert_eq!(
+        with(|event| event.is.warning_by_his_hand_alone = true),
+        Alert::None
+    );
+    assert_eq!(with(|event| event.guard = Some(guard(true))), Alert::None);
+    assert_eq!(with(|event| event.guard = Some(guard(false))), Alert::Now);
+    let rows = catalogue();
+    let harmless = rows
+        .all()
+        .iter()
+        .find(|row| !row.ends_the_day() && !row.drives());
+    assert_eq!(
+        mark(harmless.expect("a harmless row"), 1.0, near),
+        Alert::None
+    );
+}
+
+fn guard(is_gone: bool) -> GuardNow {
+    GuardNow {
+        is_a_boom: false,
+        is_raised: false,
+        moved_at: 0.0,
+        detains_her: true,
+        detains_again: false,
+        inspects_her: false,
+        is_chatting: false,
+        has_chatted: false,
+        is_warning: false,
+        is_gone,
+        detain_distance: 40.0,
+        detains_for: 1.0,
+        feet: Vec2::ZERO,
+    }
+}
+
+#[test]
+fn a_car_of_the_events_marks_soon_where_it_closes_and_the_loudest_mark_names_the_first_that_raised_it()
+ {
+    let rows = catalogue();
+    let car = rows.all().iter().find(|row| row.drives()).expect("a car");
+    let deadly = a_deadly_row();
+    let her = HerNow::standing(Vec2::ZERO, Vec2::RIGHT);
+    let mut events = FakeEvents::default();
+    let open = OpenGround::new(GroundRule::shipped());
+    let mut add = |row: &Rc<EventDef>, place: Vec2, closes: bool| {
+        let mut event = EventNow::standing(row, place);
+        event.is.driving = closes;
+        events.live.seat_made(|id| EventNow { id, ..event })
+    };
+    add(car, Vec2::new(10.0, 0.0), false);
+    let closing = add(car, Vec2::new(20.0, 0.0), true);
+    let first = add(&deadly, Vec2::new(0.5, 0.0), false);
+    add(&deadly, Vec2::new(0.5, 0.0), false);
+    let soon = add(car, Vec2::new(30.0, 0.0), true);
+    let found = mark_over_her(&events, &open, &her);
+    assert_eq!(found, (Alert::Now, Some(SourceId::Event(first))));
+    events.live.take(first);
+    let second = events.live.ids()[2];
+    assert_eq!(
+        mark_over_her(&events, &open, &her),
+        (Alert::Now, Some(SourceId::Event(second)))
+    );
+    events.live.take(second);
+    assert_eq!(
+        mark_over_her(&events, &open, &her),
+        (Alert::Soon, Some(SourceId::Event(closing)))
+    );
+    events.live.take(closing);
+    assert_eq!(
+        mark_over_her(&events, &open, &her),
+        (Alert::Soon, Some(SourceId::Event(soon)))
+    );
+    events.live.take(soon);
+    assert_eq!(mark_over_her(&events, &open, &her), (Alert::None, None));
 }
