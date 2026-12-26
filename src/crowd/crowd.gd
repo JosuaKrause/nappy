@@ -195,6 +195,16 @@ const WALKER_SEATS_PER_TICK := 6
 ## Seconds until the next parked car re-enters, and the gap between two of them.
 var _let_in_clock := 0.0
 var _let_in_gap := 0.0
+## The crosswalk cars are brought to one at a time while the others are held (`wait_with_a_car_at()`), null for none; how many
+## were; whether another comes once none is on its way there (`send_cars_by()`), and the one that waits before it until then.
+var _coming_by: CarsComingBy = null
+var _brought_by := 0
+var _brings_more := false
+var _they_wait := false
+var _waits_before_it: CrowdAgent = null
+## Seconds until a place for such a car is looked for again, after there was none, and how long that is.
+var _ask_again_in := 0.0
+const ASK_AGAIN_FOR_A_PLACE := 0.25
 ## What says when new cars are held and let in (`CarFreeStart`), ticked with her position; null for
 ## a day that has none.
 var _car_free_start: CarFreeStart = null
@@ -637,6 +647,8 @@ func clear() -> void:
 	_shot_cars.clear()
 	_shot_car_leaves.clear()
 	_end_the_shots_seating()
+	_coming_by = null
+	_waits_before_it = null
 	_streets_coming_in = null
 	_seats_owed.clear()
 	if _field:
@@ -1150,6 +1162,7 @@ func _give_way_at_junctions() -> void:
 					and _can_clear_the_box(queue[i], distance_of[i])
 			strategy.be_told_of_the_junction(is_free, is_red)
 			is_free = is_free and not strategy.waits_for_people()
+			is_free = is_free and queue[i] != _waits_before_it
 			can_go.append(is_free and not crossing_is_in_the_box)
 			# One that has its turn at last, with only a crossing car in the box still, is let in next: nobody else drives in there.
 			has_a_turn.append(is_free and strategy.has_its_turn())
@@ -1992,6 +2005,8 @@ func _take_out_of_the_lists(agent: CrowdAgent) -> void:
 ## no hindrance to anybody from here on, and it may be freed.
 func _take_off_the_streets(car: CrowdAgent) -> void:
 	_take_out_of_the_lists(car)
+	if car == _waits_before_it:
+		_waits_before_it = null
 	if _gap:
 		_gap.empty()
 
@@ -2017,6 +2032,75 @@ func let_cars_in() -> void:
 	_entry_hold.release()
 	_let_in_gap = LET_IN_OVER / maxf(1.0, float(_parked.size()))
 	_let_in_clock = 0.0
+	_coming_by = null
+	_waits_before_it = null
+
+## **One of the held cars waits before a crosswalk** while the others stay held, the one over `street` at `junction`, an end of
+## it: at the line of that junction, in the lane that comes down that street to it, out of her sight (`CarsComingBy`), until
+## `send_cars_by()` or `let_cars_in()`.
+func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> void:
+	var surveyor := _make_an_agent(CrowdAgent.Kind.CAR)
+	surveyor.take_a_survey(CrowdAgent.Kind.CAR, _map, _field)
+	_coming_by = CarsComingBy.new(_map.lattice(), street, junction, LanePlaces.new(_map, surveyor))
+	_brought_by = 0
+	_brings_more = true
+	_they_wait = true
+	_ask_again_in = 0.0
+
+## **The car that waits before the crosswalk drives**, and with `another_follows` one more is put down out of her sight once none is
+## on its way there: one at a time, so that whoever stands at that curb sees a car come again. Without it the one on its way is the
+## last. Asked on every tick.
+func send_cars_by(another_follows: bool) -> void:
+	_waits_before_it = null
+	_they_wait = false
+	_brings_more = another_follows
+
+## Puts a parked car down on its way to that crosswalk when none is. Where there is no place for one, none is looked for again
+## until `ASK_AGAIN_FOR_A_PLACE` is over: a refusal lasts for many ticks, and each look would cost its tick.
+##
+## **The people at the curb let it go at once** (`LaneStrategy.has_stood_its_time_already()`): held for whoever steps out
+## next, it would stand there until she is over the road, out of her sight.
+func _bring_a_car(delta: float) -> void:
+	if _coming_by == null or not _brings_more or _parked.is_empty() or _coming_by.lane() == null or _is_one_on_its_way():
+		return
+	_ask_again_in -= delta
+	if _ask_again_in > 0.0:
+		return
+	_ask_again_in = ASK_AGAIN_FOR_A_PLACE
+	var lane := _coming_by.lane()
+	var at := _coming_by.place_for_one(_field.looking_at(), Tuning.OUT_OF_SIGHT + _car.half_length(lane.is_vertical()),
+			_field.half_extent())
+	if at == Vector2.INF or not _has_room_in_a_lane(lane.key(), at.dot(lane.heading())):
+		return
+	var agent := _make_an_agent(CrowdAgent.Kind.CAR)
+	# The slowest a car drives, so that she sees it come.
+	var problem := agent.setup_at(CrowdAgent.Kind.CAR, _map, _field, hash(Vector2i(lane.key(), _brought_by)), at,
+			lane.heading(), Tuning.CAR_SPEED.x)
+	var rules := agent.lane().strategy()
+	if not problem.is_empty() or not rules.is_clear_of_crossing_traffic():
+		agent.free()
+		return
+	rules.hold_the_box_here()
+	rules.has_stood_its_time_already()
+	if _they_wait:
+		_waits_before_it = agent
+	_world.add_entity(agent)
+	_agents.append(agent)
+	agent.reset_physics_interpolation()
+	_brought_by += 1
+	# A car was put down, so nothing was refused: the next one is looked for as soon as it is wanted.
+	_ask_again_in = 0.0
+	# It is one of the day's own cars: a parked one goes for it.
+	var parked: CrowdAgent = _parked.pop_back()
+	parked.free()
+
+## Whether a car is in the lane that comes to that crosswalk, before it.
+func _is_one_on_its_way() -> bool:
+	for other in _agents:
+		if other.is_car() and other.lane_key() == _coming_by.lane().key() and _field.is_well_inside(other.position) \
+				and _coming_by.before_the_crosswalk(other.position) > 0.0:
+			return true
+	return false
 
 func _park_every_car() -> void:
 	for agent: CrowdAgent in _agents.duplicate():
@@ -2051,6 +2135,7 @@ func _park(agent: CrowdAgent) -> void:
 	_parked.append(agent)
 
 func _let_the_parked_in(delta: float) -> void:
+	_bring_a_car(delta)
 	if _entry_hold.holds() or _parked.is_empty():
 		return
 	_let_in_clock -= delta

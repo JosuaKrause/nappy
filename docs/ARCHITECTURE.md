@@ -402,7 +402,8 @@ src/
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
 	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
-	car_free_start.gd     day 1's car-free start: holds the cars, lets them in past lesson (4)'s zebra
+	car_free_start.gd     day 1's car-free start: holds the cars, sends one at a time by the delivery van's crossing, lets them in past it
+	cars_coming_by.gd     where a car is put down, out of her sight, to come to one crosswalk
   events/
 	data/                 what a row is written in: the catalogue, the row, the draft, the declared density
 	                      table and the settings of a row's parts

@@ -404,6 +404,11 @@ func be_told_of_the_junction(_is_free_but_for_people: bool, _is_red: bool) -> vo
 func has_its_turn() -> bool:
 	return false
 
+## It counts as having stood its time before the junction ahead already, longer than anybody at the curb has waited: they let
+## it go at once. Nothing to a kind that waits for no turn.
+func has_stood_its_time_already() -> void:
+	pass
+
 ## Whether it waits before the junction for somebody of the crowd.
 func waits_for_people() -> bool:
 	return false
