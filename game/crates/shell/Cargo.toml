@@ -16,5 +16,15 @@ js-sys.workspace = true
 wasm-bindgen.workspace = true
 web-sys.workspace = true
 
-[lints]
-workspace = true
+# The workspace's lints, but for clippy's at "deny": the code wasm-bindgen writes allows whole groups, which does not
+# compile under "forbid". tools/lib_game_crates.py holds the rest to the workspace's, and says what may be allowed.
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+disallowed_methods = "deny"
+disallowed_types = "deny"
+partial_pub_fields = "deny"
+
+[lints.cargo]
+unused_dependencies = "allow"

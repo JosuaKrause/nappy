@@ -658,5 +658,4 @@ fn inside_disc(from: Vec2, delta: Vec2, center: Vec2, radius: f64) -> Vec2 {
 }
 
 #[cfg(test)]
-#[path = "world_map/tests.rs"]
 mod tests;
