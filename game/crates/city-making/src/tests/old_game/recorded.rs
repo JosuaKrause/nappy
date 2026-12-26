@@ -9,6 +9,7 @@ use ports::CityChecks;
 use std::cell::Cell as Counter;
 
 /// One line.
+#[derive(Clone)]
 pub struct Try {
     pub seed: i64,
     pub sizes: String,
@@ -45,6 +46,7 @@ impl Try {
 }
 
 /// The old game's answers at one try.
+#[derive(Clone)]
 pub struct Answers {
     witness: Vec<StreetId>,
     regions: Vec<Regions>,
@@ -53,6 +55,7 @@ pub struct Answers {
     walks_asked: Counter<usize>,
 }
 
+#[derive(Clone)]
 struct Regions {
     of_junction: Vec<i32>,
     has_calm: Vec<bool>,
