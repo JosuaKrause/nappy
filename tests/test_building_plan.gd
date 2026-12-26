@@ -1,5 +1,5 @@
 extends RefCounted
-## `BuildingPlan`, what the escape's building places and where: the mouse on the basement's walk,
+## `BuildingPlan`, what the escape's building places and where: the rat on the basement's walk,
 ## early on it, the three steam vents each coming first before their own period is out, the masked man, how
 ## far from her door his start is, and the explosions outside, which stay off his stairs.
 ##
@@ -46,7 +46,7 @@ class Map:
 		return found
 
 func run(t: TestRunner) -> void:
-	_test_the_mouse_stands_on_the_basement_walk_short_of_its_middle(t)
+	_test_the_rat_stands_on_the_basement_walk_short_of_its_middle(t)
 	_test_the_vents_come_first_before_their_own_periods_are_out(t)
 	_test_the_masked_mans_warning_is_counted_from_where_he_starts(t)
 	_test_no_explosion_comes_on_the_masked_mans_stairs(t)
@@ -64,19 +64,19 @@ func _plans(map: InteriorMapPlan) -> Array[EventPlan]:
 	rng.seed = 1
 	return BuildingPlan.plan(Shipped.rows(), map, rng)
 
-## The mouse stands on the corridor she has to pass, so she meets it: on a tile of the basement's walk,
+## The rat, the row `alley_mouse`, stands on the corridor she has to pass, so she meets it: on a tile of the basement's walk,
 ## past its entry and short of its middle, never at either end or in the half she reaches last.
-func _test_the_mouse_stands_on_the_basement_walk_short_of_its_middle(t: TestRunner) -> void:
+func _test_the_rat_stands_on_the_basement_walk_short_of_its_middle(t: TestRunner) -> void:
 	var map := _map()
-	var mice: Array[EventPlan] = []
+	var rats: Array[EventPlan] = []
 	for plan in _plans(map):
 		if plan.row_id() == "alley_mouse":
-			mice.append(plan)
-	t.check(mice.size() == 1, "the basement has one mouse")
-	if mice.size() == 1:
+			rats.append(plan)
+	t.check(rats.size() == 1, "the basement has one rat")
+	if rats.size() == 1:
 		var along := -1
 		for index in map.walk.size():
-			if mice[0].placed_at() == map.tile_to_world(map.walk[index]):
+			if rats[0].placed_at() == map.tile_to_world(map.walk[index]):
 				along = index
 		t.check(along > 0 and along * 2 < map.walk.size() - 1,
 				"it stands on the walk, past its entry and short of its middle (tile %d of %d)"

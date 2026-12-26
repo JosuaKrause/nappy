@@ -53,6 +53,7 @@ func run(t: TestRunner) -> void:
 	_test_the_marks_flash_is_in_the_key(t)
 	_test_the_caret_strength_is_in_the_key(t)
 	_test_separated_details_keep_the_owner_key_stable(t)
+	_test_the_steam_is_drawn_again_for_each_of_its_pictures(t)
 	_test_a_waiting_robber_turning_to_face_her_moves_the_key(t)
 	_test_a_chatting_mother_moves_her_key_while_frozen(t)
 	_test_a_raised_boom_moves_the_gates_key(t)
@@ -245,16 +246,12 @@ func _test_the_caret_strength_is_in_the_key(t: TestRunner) -> void:
 
 # ---------------------------------------------------------- the idle animations ---
 
-## The busker's strum, a poster crew's brush
-## and the basement vent's steam alternate two frames off `idle_is_stepping()` while
-## standing perfectly still: none of them moves an inch or covers any ground, so a distance-driven
-## key would have silenced every one. The cloud-only steam moves its owner's key; the others keep
-## theirs stable because their small moving layers (`EventScenery`) own each swap.
+## The busker's strum and a poster crew's brush alternate two frames off `idle_is_stepping()` while standing perfectly still.
+## They keep their owner's key stable because their small moving layers (`EventScenery`) own each swap.
 func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 	var periods := {
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 		"poster_crew": EventPictures.POSTER_CREW_PASTE_PERIOD,
-		"basement_steam": EventPictures.STEAM_BILLOW_PERIOD,
 	}
 	for id: String in periods:
 		var period: float = periods[id]
@@ -275,11 +272,30 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 					silent_swaps += 1
 			was = now
 		t.check(swaps >= 2, "%s swapped frames at least twice while live (%d)" % [id, swaps])
-		if id == "basement_steam":
-			t.check(silent_swaps == 0, "every cloud-only steam swap moves its owner's key")
-		else:
-			t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
+		t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
 		event.free()
+
+## A blow of steam stands still and is another picture ten times a second as it comes up and twenty while it blows: it is drawn
+## again as often, and not on the ticks between.
+func _test_the_steam_is_drawn_again_for_each_of_its_pictures(t: TestRunner) -> void:
+	var event := FakeEvent.new()
+	var row := Shipped.rows().by_id("basement_steam")
+	var look := event.look_for(row)
+	_asks(look)
+	var ticks := roundi((row.telegraphs_for() + EventCatalogue.FINALE_STEAM_BLOWS_FOR) / STEP)
+	var drawn := 0
+	var still := 0
+	var longest := 0
+	for i in ticks:
+		event.tick(STEP, 0.0)
+		still += 1
+		if _asks(look):
+			drawn += 1
+			still = 0
+		longest = maxi(longest, still)
+	t.check(longest * STEP <= 0.21, "no picture of the steam stands longer than its first wisp (%d ticks)" % longest)
+	t.check(drawn < ticks / 2.0, "and it is not drawn on every tick (%d of %d)" % [drawn, ticks])
+	event.free()
 
 # ------------------------------------------------------- what turns without moving ---
 
