@@ -67,6 +67,7 @@ CarOverALine	crowd	cars
 CarStrategy	crowd	cars
 CarStrike	crowd	cars
 CarTurn	crowd	cars
+CarsComingBy	crowd	cars
 GapInTheTraffic	crowd	cars
 LongTurn	crowd	cars
 PeopleOnTheRoad	crowd	cars
@@ -221,6 +222,7 @@ DrawnBoxes	facts
 DrivenWay	facts
 EventPlan	facts
 EventSave	facts
+FallPlaces	facts
 GateState	facts
 HeldStreets	facts
 HintLedger	facts
@@ -344,6 +346,7 @@ Building	houses
 BuildingFacade	houses
 CityDressing	houses
 CityFronts	houses
+FallenWall	houses
 HouseFront	houses
 LampShine	houses
 PublicFront	houses
@@ -524,6 +527,7 @@ TreePictures	rows
 TutorialLessons	rows
 VehicleKit	rows
 VehicleSpec	rows
+WallFall	rows
 WarningSpec	rows
 WindowRooms	rows
 GameSave	saves-and-counts
@@ -562,6 +566,8 @@ SealPlanner	seals
 BuildingShadows	shadows
 RoofShadows	shadows
 ShadeArea	shadows
+StartTimes	shell
+StartTimesPage	shell
 DoorClearanceRule	street-judge
 FixtureGroundRule	street-judge
 InViewRule	street-judge

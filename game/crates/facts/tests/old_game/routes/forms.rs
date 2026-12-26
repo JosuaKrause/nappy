@@ -15,8 +15,8 @@ use std::hash::Hash;
 const LESSONS: [(&str, Lesson); 7] = [
     ("A_SHUT_SIDEWALK", Lesson::AShutSidewalk),
     ("NOISE_WITH_LESS_ROOM", Lesson::NoiseWithLessRoom),
-    ("CROSSING_WITH_NO_CARS", Lesson::CrossingWithNoCars),
     ("CROSSING_WITH_CARS", Lesson::CrossingWithCars),
+    ("CROSSING_WITH_NO_VAN", Lesson::CrossingWithNoVan),
     ("TIMING_THE_YELLER", Lesson::TimingTheYeller),
     ("A_PINCH_ON_HER_SIDEWALK", Lesson::APinchOnHerSidewalk),
     ("CROSSING_IN_TRAFFIC", Lesson::CrossingInTraffic),

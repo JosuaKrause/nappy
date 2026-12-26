@@ -71,8 +71,9 @@ pub enum StepPart {
     HerOrders,
     /// The first day's start without cars, which the crowd steps itself, within its own step: after the lights and the
     /// lanes are of now and before any car moves (`Crowd._advance_the_world()`). From her place of now, after what a
-    /// door did to her, it has new cars held in its first step and let in once she is past the lesson at the crossing or a
-    /// block off her way ([`crate::CarsMakeWay`]), and cars let in come in this same step. **A day with no title before it
+    /// door did to her, it has new cars held in its first step and let in once she is past the street she crosses with cars
+    /// about or a block off her way ([`crate::CarsMakeWay`]), and cars let in come in this same step. At that crossing one
+    /// held car at a time waits for her or comes by, which it asks for in this step too. **A day with no title before it
     /// is held before its crowd is made**, so that its cars never were on the street; one behind a title in its first step
     /// played.
     CarFreeStart,

@@ -85,6 +85,7 @@ pub mod tree_pictures;
 pub mod tutorial_lessons;
 pub mod vehicle_kit;
 pub mod vehicle_spec;
+pub mod wall_fall;
 pub mod warning_spec;
 pub mod window_rooms;
 
@@ -123,4 +124,5 @@ pub use take_spec::TakeSpec;
 pub use thought_spec::ThoughtSpec;
 pub use vehicle_kit::VehicleKit;
 pub use vehicle_spec::VehicleSpec;
+pub use wall_fall::WallFall;
 pub use warning_spec::WarningSpec;

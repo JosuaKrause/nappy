@@ -6,7 +6,7 @@
 //! crowd is and what the keeper does with one is in the traits [`crate::LaneBody`] and [`crate::CrowdBody`].
 
 use crate::{CarId, CrowdId, HerCrossing, HerOnTheStreet, WalkerId};
-use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
+use base::{Cell, Color, HerGround, Random, Rect, StreetId, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
 /// Who walks near an event. `crowd` implements it.
@@ -84,8 +84,21 @@ pub trait CarsMakeWay {
     /// No new car comes in until [`CarsMakeWay::let_cars_in`], and those nobody sees are taken aside now; with patches,
     /// that is so on those alone.
     fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>);
-    /// The cars taken aside come in again one after the other.
+    /// The cars taken aside come in again one after the other, and none waits before a crosswalk any more.
     fn let_cars_in(&mut self);
+    /// One of the held cars waits before the crosswalk over `street` at `junction`, an end of it, while the others stay
+    /// held: at the line of that junction, in the lane that comes down that street to it, out of her sight, until
+    /// [`CarsMakeWay::send_cars_by`] or [`CarsMakeWay::let_cars_in`].
+    fn wait_with_a_car_at(
+        &mut self,
+        around: &mut AroundTheCrowd<'_>,
+        street: StreetId,
+        junction: Cell,
+    );
+    /// The car that waits before the crosswalk drives, and with `another_follows` one more is put down out of her sight
+    /// once none is on its way there: one at a time, so that whoever stands at that curb sees a car come again. Without it
+    /// the one on its way is the last. Said on every step.
+    fn send_cars_by(&mut self, another_follows: bool);
 }
 
 /// What the root lends the keeper for its step and for every other call that moves a body. With the parts the keeper holds
@@ -868,6 +881,9 @@ pub struct FakeCrowd {
     pub inside: Vec<(GateId, InLine)>,
     pub freed: Vec<Cell>,
     pub cars_are_held: bool,
+    /// The crosswalk a held car was asked to wait at, and what was last said to those that come by there.
+    pub waits_at: Option<(StreetId, Cell)>,
+    pub another_follows: Option<bool>,
 }
 
 impl PassersBy for FakeCrowd {
@@ -922,6 +938,19 @@ impl CarsMakeWay for FakeCrowd {
     }
     fn let_cars_in(&mut self) {
         self.cars_are_held = false;
+        self.waits_at = None;
+    }
+    fn wait_with_a_car_at(
+        &mut self,
+        _around: &mut AroundTheCrowd<'_>,
+        street: StreetId,
+        junction: Cell,
+    ) {
+        self.waits_at = Some((street, junction));
+    }
+    fn send_cars_by(&mut self, another_follows: bool) {
+        self.waits_at = None;
+        self.another_follows = Some(another_follows);
     }
 }
 

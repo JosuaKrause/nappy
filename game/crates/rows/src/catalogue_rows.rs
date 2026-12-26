@@ -16,6 +16,7 @@ use crate::car_crash;
 use crate::event_catalogue::*;
 use crate::event_def::{Pavement, Role};
 use crate::pursuit_spec::Start;
+use crate::wall_fall::{self, Wall};
 use crate::{FlockSpec, HoldSpec, HuntSpec, RouteSpec, SentAhead, TakeSpec, VehicleSpec};
 
 use base::{GroundShape, StreetLattice, TileType, tuning};
@@ -1014,14 +1015,14 @@ pub(crate) fn collapsed_frontage(writing: Writing) -> Rc<EventDef> {
     let mut row = writing.row("collapsed_frontage");
     row.scripted_on(0, 2);
     row.look = LookSpec::of(Look::CollapsedFrontage);
-    row.body = spanning_the_widest_street(
-        writing,
-        BodySpec::solid(GroundShape::band(0.0))
-            .walked_round()
-            .parked()
-            .as_a_spread(),
-        Span::WholeStreet,
-    );
+    // A heap with no house: which wall fell, and with it the color of the bricks, is the seals'.
+    row.body = BodySpec::filling_a_street(
+        wall_fall::heap_of(Wall::North, 1),
+        writing.lattice.across().width_px(),
+        writing.lattice.up().width_px(),
+    )
+    .walked_round()
+    .parked();
     row.field = FieldSpec::of(0.0, 40.0, 120.0);
     row.warning = WarningSpec::lasting(0.9);
     row.thought = ThoughtSpec::none();

@@ -69,7 +69,7 @@ PART_CLASSES: dict[str, str] = {
     "StreetLattice StreetSection CitySizes StreetSide StreetLane ShutLanes EightDirection MarbleBag "
     "RectBuckets RunTrace FrameTiming BuildInfo CityExit Stride WheelBob RollingWheels DrawnStep FrontGrid "
     "FrontPlaces",
-    "rows": "SeenCase RunConfig DevFlags DaySpec ResistanceSteps Texts Fixture FixtureKinds",
+    "rows": "WallFall SeenCase RunConfig DevFlags DaySpec ResistanceSteps Texts Fixture FixtureKinds",
     "facts": "WorldMap CityMap StreetNetwork Tile BlockLayout BlockPlan CityState RouteCells Mover MoveProposal "
     "ProposedMoves SeparationPass RoadShare BlockedLayer DrivenWay GateState CityFixtures CalmEdge ParkLayout "
     "ParkPaths ParkFurniture Playground HeldStreets TutorialGround CrowdLanes ReachabilityGrid ReachabilityFlood "
@@ -77,7 +77,7 @@ PART_CLASSES: dict[str, str] = {
     "BodyStance ShutGround EventSave WhereItStands StandingPiece DrawnBoxes Location LossCause DayEnd RunState "
     "RunCalendar RunFacts RunHeader RunStateRegistry RunSubState SettledState HintLedger AttemptSpendState "
     "PelicanState PosterState ResistanceRunState LocationOffer LocationFit StreetSpread ThroughRoads DayEvents "
-    "InteriorTile MarkReach",
+    "InteriorTile MarkReach FallPlaces",
     "paint": "AtlasLibrary SceneryDrawer ScenerySprite SceneryLayer SceneryResidence GroundShadow EntityHalo "
     "SourceRim MarkNode Sprites DrawLayer WorldLayers WorldContext Overhangs Footprint RectCut AtlasTable "
     "ShadowDrawer FrontDrawer RoofDrawer ModelledFigure",
@@ -110,7 +110,7 @@ PART_CLASSES: dict[str, str] = {
     "SceneryRegion SceneryResidency SceneryWater",
     "water-and-edge": "SeaWallSplash CityEdge QuayLantern QuayRail FountainWater HarborWater HarborWaves",
     "houses": "Building BuildingFacade HouseFront PublicFront RoofSilhouettes RoomRunner CityFronts CityDressing "
-    "LampShine",
+    "LampShine FallenWall",
     "shadows": "BuildingShadows RoofShadows ShadeArea",
     "street-things": "City CityDecals CraneLoadSprite CrossingLight FixtureSprite LampLight Prop StreetFillingSprite "
     "TrafficLight TrafficLightDrawer WalkLight PosterArt ClosureMarker ParkFenceMarker ParkThing ParkTrees",
@@ -123,9 +123,10 @@ PART_CLASSES: dict[str, str] = {
     "controls": "TouchControls TouchInput ScreenOrientation ButtonGeometry WebDisplay ReturnWindow ControlsMode "
     "SoftArrival",
     "the-game": "SimulationBuilder",
+    "shell": "StartTimes StartTimesPage",
     "crowd": "WalkerStrategy LaneMover LaneStrategy LanePlan LaneRun WaitAtTheCurb CurbPlaces CurbGround ClearGround "
     "CrowdField HeldGround LanePlaces WalkOver WalkerDoorHold CarStrategy CarTurn CarOverALine CarEntryHold CarStrike "
-    "GapInTheTraffic LongTurn PeopleOnTheRoad TrafficIndex CarFreeStart",
+    "GapInTheTraffic LongTurn PeopleOnTheRoad TrafficIndex CarFreeStart CarsComingBy",
     "an-event": "EventInstance EventBody EventExcitement EventSurroundings ChargeRecord AskedAgain EventBehaviour "
     "EventBehaviours EventSeenWarning EventHold EventNoticeRun EventBump EventTrail EventUnreachable EventSetOffRun "
     "EventPursuit EventInvestigation EventGrab EventOfficer EventFlock EventBarrierPost EventDoorQueue "

@@ -65,6 +65,8 @@ pub struct RunConfig {
     active_args: Vec<String>,
     /// `--no-telemetry`, the player-facing opt-out, read on every build. Starts as `false`.
     no_telemetry: bool,
+    /// The page's `?starttimes=1`, read on every build. Starts as `false`.
+    start_times_requested: bool,
     /// Starts as `0`.
     seed_override: i64,
     /// Starts as `1`.
@@ -257,6 +259,7 @@ impl RunConfig {
             page_query: query.to_string(),
             active_args: flags.active_args(),
             no_telemetry: flags.no_telemetry(),
+            start_times_requested: flags.start_times_requested(),
             seed_override,
             day_override,
             day_length_override,
@@ -374,6 +377,11 @@ impl RunConfig {
     /// nothing.
     pub fn dev_flag_words(&self) -> Vec<String> {
         self.active_args.clone()
+    }
+
+    /// Whether the page's `?starttimes=1` asked for the seconds its start took.
+    pub fn asks_for_start_times(&self) -> bool {
+        self.start_times_requested
     }
 
     /// Whether `--no-telemetry` was given: the player's own opt-out of the run log, on every build.

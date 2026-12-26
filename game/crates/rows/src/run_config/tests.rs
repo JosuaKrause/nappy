@@ -48,6 +48,28 @@ fn a_release_build_reads_no_command_line_flag_but_the_telemetry_opt_out() {
     assert!(release.refuses_telemetry());
 }
 
+/// A player on the shipped page opens it with the one word, and no readout comes with it to change what is measured.
+#[test]
+fn the_page_alone_asks_for_its_starts_seconds_on_every_build() {
+    for query in ["?starttimes=1", "?x=1&starttimes=1"] {
+        for is_debug in [false, true] {
+            let run = parse(&[], query, is_debug);
+            assert!(run.asks_for_start_times(), "{query}");
+            assert!(!run.asks_for_the_readout() && !run.used_a_web_debug_flag());
+        }
+    }
+    for query in [
+        "",
+        "?debug=1",
+        "?starttimes=0",
+        "?starttimes",
+        "?starttimes=11",
+    ] {
+        assert!(!page(query).asks_for_start_times(), "{query}");
+    }
+    assert!(!debug(&["--starttimes", "1"]).asks_for_start_times());
+}
+
 #[test]
 fn a_debug_build_reads_them() {
     let run = debug(&[

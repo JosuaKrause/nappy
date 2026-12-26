@@ -31,7 +31,6 @@ PIGEON	'events/pigeon'
 PIGEON_DOWN	'events/pigeon_down'
 FOOD_CART	'events/food_cart'
 FOOD_CART_END	'events/food_cart_end'
-COLLAPSED_FRONTAGE	'events/collapsed_frontage'
 EIGHT_VIEW_BY_SECTOR	['side', 'front_diagonal', 'front', 'front_diagonal', 'side', 'back_diagonal', 'back', 'back_diagonal']
 NEIGHBOR_BY_VIEW	[('front', 'events/neighbor_front'), ('back', 'events/neighbor_back'), ('side', 'events/neighbor_side'), ('front_diagonal', 'events/neighbor_front_diagonal'), ('back_diagonal', 'events/neighbor_back_diagonal')]
 NEIGHBOR_BY_VIEW_B	[('front', 'events/neighbor_front_b'), ('back', 'events/neighbor_back_b'), ('side', 'events/neighbor_side_b'), ('front_diagonal', 'events/neighbor_front_diagonal_b'), ('back_diagonal', 'events/neighbor_back_diagonal_b')]
@@ -93,7 +92,7 @@ MARK_HEIGHT	44
 MARK_WIDTH	15
 MARK_FLASHES_PER_SECOND	3
 ATLAS_GROUP	'events'
-VEHICLE_PAGES	['vehicle_delivery_and_moving', 'vehicle_ice_cream_truck', 'vehicle_repair_van', 'vehicle_backing_truck', 'vehicle_burnt_out_cars', 'vehicle_police_car', 'vehicle_fire_truck', 'sidewalk_fillings', 'dug_up_crew', 'barrier_kit', 'car_crash', 'sidewalk_people', 'burst_water_main_across', 'burst_water_main_up', 'burst_water_main_paved_across', 'burst_water_main_paved_up', 'burst_water_main_still', 'street_kit']
+VEHICLE_PAGES	['vehicle_delivery_and_moving', 'vehicle_ice_cream_truck', 'vehicle_repair_van', 'vehicle_backing_truck', 'vehicle_burnt_out_cars', 'vehicle_police_car', 'vehicle_fire_truck', 'sidewalk_fillings', 'dug_up_crew', 'barrier_kit', 'car_crash', 'sidewalk_people', 'burst_water_main_across', 'burst_water_main_up', 'burst_water_main_paved_across', 'burst_water_main_paved_up', 'burst_water_main_still', 'house_falls', 'street_kit']
 POINTING_POSES	['events/protester_point_n', 'events/protester_point_ne', 'events/protester_point_e', 'events/protester_point_se', 'events/protester_point_s', 'events/protester_point_sw', 'events/protester_point_w', 'events/protester_point_nw']
 # the looks	answer
 silhouette_of(NONE, 0)	[]
@@ -486,11 +485,11 @@ is_anchored_over_its_body(BURNT_OUT_CAR)	no
 trails_along_its_heading(BURNT_OUT_CAR)	no
 lies_where_it_ran(BURNT_OUT_CAR)	no
 followers(BURNT_OUT_CAR)	[]
-silhouette_of(COLLAPSED_FRONTAGE, 0)	['events/collapsed_frontage']
-silhouette_of(COLLAPSED_FRONTAGE, 1)	['events/collapsed_frontage']
+silhouette_of(COLLAPSED_FRONTAGE, 0)	['illustrated/house-falls/icon']
+silhouette_of(COLLAPSED_FRONTAGE, 1)	['illustrated/house-falls/icon']
 rolls_on_its_wheels(COLLAPSED_FRONTAGE)	no
 wide_scene_texture(COLLAPSED_FRONTAGE)	['', '']
-family_sources(COLLAPSED_FRONTAGE)	['events/collapsed_frontage']
+family_sources(COLLAPSED_FRONTAGE)	['illustrated/house-falls/heap_front_east_bricks', 'illustrated/house-falls/heap_front_east_rest', 'illustrated/house-falls/heap_front_north_bricks', 'illustrated/house-falls/heap_front_north_rest', 'illustrated/house-falls/heap_front_south_bricks', 'illustrated/house-falls/heap_front_south_rest', 'illustrated/house-falls/heap_front_west_bricks', 'illustrated/house-falls/heap_front_west_rest']
 canvas_margins(COLLAPSED_FRONTAGE)	[]
 is_anchored_over_its_body(COLLAPSED_FRONTAGE)	no
 trails_along_its_heading(COLLAPSED_FRONTAGE)	no

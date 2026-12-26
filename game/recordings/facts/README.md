@@ -15,7 +15,7 @@ the same name in `crates/facts/tests/old_game/` (`cities.gd` has `the_city.rs`, 
 
 | Script | What the old game is asked | Small set | Large set |
 |---|---|---|---|
-| `places.gd` | the ground a body shuts; a picture's box beside a vehicle's | 40 cases | 20,000 |
+| `places.gd` | the ground a body shuts; a picture's box beside a vehicle's; the walls that can fall into a street | 40 cases | 20,000 |
 | `cities.gd`, `city_questions.gd` | all the game asks of a city's map, on its first day, with seals and bodies on the ground, and on day 13 | city 4242, 40 cases | cities 1 to 24, 5,000 |
 | `scenes.gd`, `scene_file.gd` | the same of the city of an authored scene, built from its recipe (`scene-recipes/`), with what the scene shows: as it is built, painted and on the scene's day, its edges on and off | one stretch (`task-12-swing`) and one window (`trailer-park-circle`), 20 cases | every recipe that shows less than its city, 1,500 |
 | `streets.gd`, `street_questions.gd` | the street net, route cells, the crowd's lanes, who may stand where, chalk marks on days 1 to 13, lights, through roads, who means to step where | city 4242, 12 cases | cities 1 to 24, 200 |

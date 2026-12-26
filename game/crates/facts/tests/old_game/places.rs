@@ -1,9 +1,10 @@
-//! Ground a body shuts and a picture's box beside a vehicle's, beside the old game's own answers, to the bit: the
+//! Ground a body shuts, a picture's box beside a vehicle's and the walls that can fall into a street, beside the old game's own answers, to the bit: the
 //! questions of `game/recordings/facts/places.gd` in the same order.
 
 use crate::asking::{Answers, Asking, Inputs};
-use base::{Disc, Rect, TileGrid, Vec2};
-use facts::{DrawnBox, ShutGround};
+use base::{Cell, CellRect, Disc, Rect, StreetId, TileGrid, Vec2};
+use facts::{DrawnBox, FallPlaces, ShutGround};
+use rows::{WallFall, wall_fall::Wall};
 
 #[test]
 fn the_ground_a_body_shuts() {
@@ -26,7 +27,53 @@ fn the_ground_a_body_shuts() {
         let vehicle = DrawnBox::new(vehicle, low, 0.0);
         o.yes(DrawnBox::new(person, at, share).is_hidden_by(&vehicle));
     });
+    asking.ask("walls that can fall", falls);
     asking.finish();
+}
+
+fn falls(i: &mut Inputs, o: &mut Answers) {
+    let streets = [false, true].map(|runs_up| StreetId {
+        junction: Cell::new(3, 4),
+        runs_up,
+    });
+    let mut places = FallPlaces::default();
+    for _ in 0..i.whole(0, 20) {
+        let street = i.whole(0, 1) as usize;
+        let lot = CellRect::new(10 * i.whole(0, 5) as i32, 7, 8, 9);
+        let wall = Wall::ALL[i.whole(0, 3) as usize];
+        let x = i.between(3000.0, 4000.0);
+        let y = i.between(3000.0, 4000.0);
+        let floors = i.whole(1, 7);
+        let fall = WallFall::new(lot, wall, Vec2::new(x, y), floors, i.whole(0, 5));
+        places.add(streets[street], fall);
+    }
+    for _ in 0..4 {
+        let pick = i.whole(0, 4_294_967_295);
+        let mut offered = Vec::new();
+        for street in streets {
+            let here = places.on(street, pick);
+            o.whole(here.len() as i64);
+            for one in &here {
+                fall(o, one);
+            }
+            offered.extend(here);
+        }
+        if let Some(first) = offered.first() {
+            places.let_fall(*first);
+        }
+    }
+    o.whole(places.fallen().len() as i64);
+    for one in places.fallen() {
+        fall(o, one);
+    }
+}
+
+fn fall(o: &mut Answers, fall: &WallFall) {
+    o.cell(fall.lot_of_the_house().position);
+    o.whole(fall.side() as i64);
+    o.place(fall.middle());
+    o.whole(fall.floors());
+    o.text(fall.heap());
 }
 
 fn ground(i: &mut Inputs) -> ShutGround {

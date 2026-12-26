@@ -13,7 +13,7 @@
     "task": {"mark":"mark"},
     "gates": [{"segment":[8,4,1]}],
     "posters": [
-      {"at":[5200,1890],"kind":"curfew"},
+      {"at":[5296,1890],"kind":"curfew"},
       {"at":[5360,1890],"kind":"curfew"},
       {"at":[5424,1890],"kind":"leader"}
     ],

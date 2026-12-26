@@ -525,6 +525,11 @@ func be_told_of_the_junction(is_free_but_for_people: bool, is_red: bool) -> void
 func has_its_turn() -> bool:
 	return _is_free_but_for_people and _has_stood >= STANDS_FOR_PEOPLE
 
+## Overrides LaneStrategy.has_stood_its_time_already.
+func has_stood_its_time_already() -> void:
+	_stood_at = _mover.junction_ahead()
+	_has_stood = INF
+
 ## Overrides LaneStrategy.waits_for_people.
 func waits_for_people() -> bool:
 	return _waits_for_people
