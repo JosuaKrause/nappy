@@ -157,6 +157,17 @@ pub struct ProposedMoves {
 }
 
 impl ProposedMoves {
+    /// The move numbered `the_move`; none once its mover has left.
+    pub fn the_move(&self, the_move: MoveId) -> Option<&MoveProposal> {
+        todo!()
+    }
+
+    /// The same, to be changed: every mover proposes, steps and settles here, on the list's own record, since that is
+    /// the one the others read.
+    pub fn the_move_mut(&mut self, the_move: MoveId) -> Option<&mut MoveProposal> {
+        todo!()
+    }
+
     /// Puts a mover's own move on the list at `at`, the pose it stands at: it stands in this world from now, until
     /// it `leave()`s. A move already on it is not put on twice, and is placed at `at` all the same.
     pub fn join(&mut self, the_move: MoveProposal, at: Vec2) -> MoveId {
@@ -178,7 +189,7 @@ impl ProposedMoves {
         todo!()
     }
 
-    /// Every mover's move standing in this world, in the order they joined, as a copy of the list, so a pass over
+    /// Every mover's move standing in this world, in the order they joined of the list, so a pass over
     /// it is safe against the list changing under its own loop: a mover freed or streamed out mid-pass leaves the
     /// list and not the copy, whose move then says it is not on the list (`is_on_the_list()`), and a mover that
     /// joins mid-pass waits for the next pass.

@@ -22,14 +22,23 @@ pub struct AttemptSpendState {
 }
 
 impl AttemptSpendState {
+    /// The same, to be advanced: by the dawn, by what happens to a block during the day, by the resistance.
+    pub fn block_arcs_mut(&mut self) -> &mut CityState {
+        todo!()
+    }
+
+    /// Notes that the one-shot event `id` has fired, once however often it is said.
+    pub fn consume_one_shot(&mut self, id: &str) {
+        todo!()
+    }
+
     /// The city's block arcs as far as the run has got: what the dawn, the day's events and the resistance advance,
     /// and what a block's purpose is read from.
     pub fn block_arcs(&self) -> &CityState {
         todo!()
     }
 
-    /// The one-shot events this run has used: the live list, which the day's events are handed and add to as one
-    /// fires (`EventManager.start_day()`), so the run keeps what the day spent.
+    /// The one-shot events this run has used, in the order they fired; `consume_one_shot()` adds to them.
     pub fn consumed_one_shots(&self) -> &[String] {
         todo!()
     }

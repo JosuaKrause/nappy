@@ -17,11 +17,14 @@ pub struct Standing {
     pub facing: Vec2,
 }
 
-/// The state of one plan while its day is walked. A plan nothing has touched is `PlanToday::default()`.
-#[derive(Clone, Debug, Default, PartialEq)]
+/// The state of one plan while its day is walked. It begins as the plan has it (`PlanToday::of()`), never empty: dawn
+/// itself silences a mast and gives an event its age.
+#[derive(Clone, Debug, PartialEq)]
 pub struct PlanToday {
     /// Where its live event stands; none while it is not in the world.
     stands: Option<Standing>,
+    /// Its live event is over and still in the world.
+    event_is_over: bool,
     /// It ran its course, so coming back does not start it again.
     spent: bool,
     /// It stays in the world for the rest of the day wherever she walks.
@@ -34,6 +37,18 @@ pub struct PlanToday {
 }
 
 impl PlanToday {
+    /// The state `plan` begins its day in: silent where dawn silenced it, and its first instance as old as the plan says
+    /// (`EventPlan::arrives_aged()`), which is what the old `arrive_aged()` puts into the save.
+    pub fn of(plan: &EventPlan) -> Self {
+        todo!()
+    }
+
+    /// Notes that its live event is over. The live events say it in the step it happens; `leave_the_world()` and
+    /// `enter_the_world()` forget it.
+    pub fn its_event_ended(&mut self) {
+        todo!()
+    }
+
     /// Notes where its live event stands after a step of its own.
     pub fn moved_to(&mut self, stands: Standing) {
         todo!()

@@ -4,17 +4,16 @@ pub use std::rc::Rc;
 
 pub use base::tuning;
 pub use base::{
-    BlockCause, BlockPurpose, BlockerRole, Cell, CellRect, DayResult, Disc, Ending, GroundRule,
-    GroundShape, HerGround, Json, OrderedMap, OrderedSet, Random, Rect, RectBuckets, ShutLanes,
-    StreetId, StreetKind, StreetLattice, StreetSection, TileGrid, TileType, Vec2, VehicleFootprint,
-    VehicleThere,
+    BlockCause, BlockPurpose, BlockerRole, Cell, CellRect, CitySizes, DayResult, Disc, Ending,
+    FrontPlaces, GroundRule, GroundShape, HerGround, Json, OrderedMap, OrderedSet, Random, Rect,
+    RectBuckets, RunTrace, ShutLanes, StreetId, StreetKind, StreetLattice, StreetSection, TileGrid,
+    TileType, Vec2, VehicleFootprint, VehicleThere,
 };
 
 pub use rows::{
-    BodySpec, DaySpec, EventDef, Fixture, PlacementView as View,
+    BodySpec, DaySpec, EventCatalogue, EventDef, EventDraft, Fixture, PlacementView as View,
     event_def::SpawnMode,
     fixture::Kind as FixtureKind,
-    placement_ground::Kind as PlacementKind,
     resistance_steps::Step,
     sidewalk_filling::{Picture as SidewalkFillingPicture, Place as SidewalkFillingPlace},
     street_filling::Picture as StreetFillingPicture,

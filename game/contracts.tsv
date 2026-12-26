@@ -144,7 +144,9 @@ walkers	LaneMover	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbe
 
 ## facts
 # `the-game::X` in a line of the kind `made` says that the root builds X's successor and hands it in: the part
-# names no maker. What the part then asks of it is met by the line `trait` of the same pair, where there is one.
+# names no maker. Where the old part makes one anew while the game runs (a view bag for each unit, an event's
+# behaviors, a warning's siting) the root hands in a maker and not a thing. What the part then asks of it is met by the
+# line `trait` of the same pair, where there is one.
 an-event	EventBehaviours	EventBarrierPost	made	the-game::EventBarrierPost	
 an-event	EventBehaviours	EventCarDriving	made	the-game::EventCarDriving	
 an-event	EventBehaviours	EventDeparture	made	the-game::EventDeparture	
@@ -163,7 +165,7 @@ atlas-and-ground	SceneryGround	SeaWallSplash	made	the-game::SeaWallSplash
 atlas-and-ground	SceneryGround	SouthWaterTile	made	the-game::SouthWaterTile	
 cars	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
 cars	CarStrategy	LaneBerth	made	the-game::LaneBerth	
-cars	CarStrategy	LaneMover	made	the-game::LaneMover	
+cars	CarStrategy	LaneMover	moved	facts::map::crowd_lanes::lane_key	
 cars	CarStrategy	WayPastHer	made	the-game::WayPastHer	
 city-dressing	StreetFixturePlan	TutorialWalks	made	facts::ways::tutorial_route::TutorialWalks	
 city-making	CityGenerator	ClosurePlanner	trait	facts::map::city_map::CityMap::home_street facts::map::today::CityNow::calm_areas facts::ways::calm_edge::CalmArea	
@@ -174,7 +176,7 @@ closures-and-regions	ClosurePlanner	RouteTree	trait	facts::ways::route_tree::Rou
 closures-and-regions	FireStreets	TutorialRoute	moved	facts::map::city_map::CityMap::is_a_precinct	
 closures-and-regions	NarrowTargetPool	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
 closures-and-regions	RegionPlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
-closures-and-regions	RegionPlanner	SealPlanner	moved	facts::ways::region_plan::RegionPlan facts::plan::placing::alley_mouth_body_reach	
+closures-and-regions	RegionPlanner	SealPlanner	moved	facts::plan::barriers::place_hard_on facts::plan::barriers::lights_in_a_wall facts::plan::barriers::alley_mouth_wall facts::plan::barriers::sealed_draft facts::plan::barriers::sealed_variant	
 crowd-keeper	Crowd	CarEntryHold	made	the-game::CarEntryHold	
 crowd-keeper	Crowd	ClearGround	made	the-game::ClearGround	
 crowd-keeper	Crowd	CrowdField	made	the-game::CrowdField	
@@ -245,14 +247,14 @@ events-sent-to-her	SitingMaker	StreetInvalidation	made	the-game::StreetInvalidat
 events-sent-to-her	WalkEvents	CalmAreas	trait	facts::plan::day_events::CalmAreas	
 events-sent-to-her	WalkSiting	PlanBoxes	made	the-game::PlanBoxes	
 events-sent-to-her	WalkSiting	RouteTree	trait	facts::ways::route_tree::RouteTree	
-events-that-chase	EventPursuit	Navigator	made	the-game::Navigator	
+events-that-chase	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground	
 events-that-drive-or-leave	EventCarBerth	LaneBerth	made	the-game::LaneBerth	
 events-that-drive-or-leave	EventCarDriving	TrailingBack	made	the-game::TrailingBack	
 events-that-drive-or-leave	EventCarDriving	WayPastHer	made	the-game::WayPastHer	
-events-that-drive-or-leave	EventDeparture	Navigator	made	the-game::Navigator	
+events-that-drive-or-leave	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
 events-that-drive-or-leave	EventRouteWalk	EventDoorQueue	made	the-game::EventDoorQueue	
 events-that-drive-or-leave	WayOn	LongTurn	made	the-game::LongTurn	
-figures	PanTimetable	LaneRun	made	the-game::LaneRun	
+figures	PanTimetable	LaneRun	moved	facts::map::crowd_lanes::lanes_of_the_cars facts::map::crowd_lanes::LaneRun	
 finding-the-way	SpawnSiting	EventScheduler	moved	facts::plan::day_events::ground_of	
 frame-figures	RouteLines	RouteTree	trait	facts::ways::route_tree::RouteTree	
 her	Stroller	CarryingFigure	made	the-game::CarryingFigure	
@@ -404,7 +406,7 @@ the-event-manager	EventManager	WayOn	made	the-game::WayOn
 the-event-manager	EventSpawner	AskedAgain	made	the-game::AskedAgain	
 the-event-manager	EventSpawner	BuildingFire	made	the-game::BuildingFire	
 the-event-manager	EventSpawner	EventInstance	made	the-game::EventInstance	
-the-event-manager	EventSpawner	PendingWarning	made	the-game::PendingWarning	
+the-event-manager	EventSpawner	PendingWarning	moved	facts::plan::placing::place_on_its_road facts::plan::placing::reach_with_the_growth	
 the-event-manager	EventSpawner	PlanBuilder	moved	facts::plan::placing::unplanned_heading	
 the-event-manager	EventSpawner	RoadsToAFront	made	the-game::RoadsToAFront	
 the-event-manager	EventStreaming	PlansWithinReach	made	the-game::PlansWithinReach	

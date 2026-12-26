@@ -28,20 +28,21 @@ impl Tile {
     }
 }
 
+/// The kinds of tile inside the building of the escape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Kind {
+pub enum InteriorTileKind {
     /// No floor and no wall: absent from a map's own floor and wall tiles.
     None,
     /// Against the north wall.
     HallwayFloorEdgeN,
-    /// The south edge; its own picture implies the apartment doors below
+    /// The south edge; its own picture implies the apartment doors below the view.
     HallwayFloorEdgeS,
-    /// the view. The mechanical floor a `DOOR` tile's own threshold stands on.
+    /// The mechanical floor a `DOOR` tile's own threshold stands on.
     StairwellFloor,
-    /// The basement entry's own stair: one level walkable cell seen from
+    /// The basement entry's own stair: one level walkable cell seen from the front. No slope, so a sideways press
+    /// on it is a sideways step — see `flight_direction()`.
     StairDown,
-    /// the front. No slope, so a sideways press on it is a sideways step — see `flight_direction()`. `t`: the
-    /// reviewed upper stair-side role, walkable toward east.
+    /// `t`: the reviewed upper stair-side role, walkable toward east.
     StairTopE,
     /// `m`: the reviewed lower stair-side role, walkable toward east.
     StairMiddleE,
@@ -55,9 +56,9 @@ pub enum Kind {
     StairCornerW,
     /// `b`: the 16px-deep top-edge side block. Drawn, but not walkable.
     StairBlock,
-    /// The basement's three stretches and the jogs between them: see
+    /// The basement's three stretches and the jogs between them: see `InteriorMap._build_basement()`.
     BasementFloor,
-    /// `InteriorMap._build_basement()`. Elevation, along a stretch's north edge. Never a floor tile.
+    /// Elevation, along a stretch's north edge. Never a floor tile.
     Wall,
     /// Elevation, a wall column with a window. Never a floor tile.
     Window,
@@ -67,11 +68,11 @@ pub enum Kind {
     LiftDoor,
     /// Elevation, the lobby's own barricaded main entrance.
     EntranceDoor,
-    /// Walkable. The threshold between two maps — a hallway's end and its
+    /// Walkable. The threshold between two maps — a hallway's end and its stairwell's landing, a stairwell's lowest
+    /// landing and the lobby, or the lobby and the basement. One generic kind rather than one per pair, since every
+    /// instance is the same picture and the same behavior: see `InteriorMapPlan.Door`.
     Door,
-    /// stairwell's landing, a stairwell's lowest landing and the lobby, or the lobby and the basement. One generic
-    /// kind rather than one per pair, since every instance is the same picture and the same behaviour: see
-    /// `InteriorMapPlan.Door`. The basement's own way out. Walkable, and ends the scene rather than
+    /// The basement's own way out. Walkable, and ends the scene rather than leading to another map.
     EmergencyExit,
 }
 
@@ -83,7 +84,7 @@ pub enum Kind {
 pub struct InteriorTile {}
 
 impl InteriorTile {
-    pub fn is_walkable(kind: Kind) -> bool {
+    pub fn is_walkable(kind: InteriorTileKind) -> bool {
         todo!()
     }
 
@@ -91,7 +92,7 @@ impl InteriorTile {
     /// main shafts use both reviewed walkable roles in each direction; the basement's own entry stair answers `0`,
     /// because it is a level cell seen from the front rather than a diagonal tread and a sideways press on it has
     /// no slope to be redirected along.
-    pub fn flight_direction(kind: Kind) -> i64 {
+    pub fn flight_direction(kind: InteriorTileKind) -> i64 {
         todo!()
     }
 }

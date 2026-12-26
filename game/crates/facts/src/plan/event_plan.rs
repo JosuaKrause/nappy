@@ -30,6 +30,10 @@ pub struct EventPlan {
     /// its curfew announcement too), `""` for everything else — the question `EventManager.silence_mast()` and the
     /// broadcast clock's own sync ask before touching a plan.
     mast_id: String,
+    /// Dawn silenced it: a mast silenced on an earlier day, or an announcement of one.
+    silent_from_dawn: bool,
+    /// Counts the changes of its place or its body (`version()`).
+    version: i64,
     /// A plan that comes again (`repeats()`): seconds from one of its instances coming to the next
     /// (`EventDef.comes_again_every()`, the row's unless a placement gives this plan its own, as each of the
     /// building's vents has its own period).
@@ -71,6 +75,23 @@ pub struct EventPlan {
 }
 
 impl EventPlan {
+    /// Goes up whenever what a reading of the plan's ground asks of it changes: where it stands, its route, its facing,
+    /// its body, whether it is a door's or a mast's. Whoever keeps such a reading keeps this beside it and reads again
+    /// when it differs. The old `line_version()`.
+    pub fn version(&self) -> i64 {
+        todo!()
+    }
+
+    /// Dawn's silence: the day begins with it silent (`PlanToday::of()`). What silences it while she walks is
+    /// `PlanToday::silence()`.
+    pub fn silence_from_dawn(&mut self) {
+        todo!()
+    }
+
+    pub fn is_silent_from_dawn(&self) -> bool {
+        todo!()
+    }
+
     /// How far past a group's spread its animals' pictures reach, in px: a squirrel sitting up is under thirty px
     /// tall and wide, so half of that and some air. What a flock's ground is asked with (`flock_ground()`).
     pub const AMBIENT_ROOM: f64 = 16.0;
@@ -453,7 +474,7 @@ impl EventPlan {
     }
 
     /// Its row's ground shape (`EventDef.ground_shape()`), or none for a row with no picture.
-    pub fn ground_shape(&self) -> GroundShape {
+    pub fn ground_shape(&self) -> Option<GroundShape> {
         todo!()
     }
 

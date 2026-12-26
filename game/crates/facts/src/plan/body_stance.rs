@@ -11,7 +11,7 @@ use crate::below::*;
 #[derive(Clone, Debug)]
 pub struct BodyStance {
     /// The row this stance is of: whether its body drives, how it lies, the pieces it is made of.
-    row: EventDef,
+    row: Rc<EventDef>,
     /// Where its center stands, the build point moved to where the row stands a body.
     center: Vec2,
     /// Whether it lies down the screen rather than across it, the street's own direction.
@@ -49,7 +49,7 @@ impl BodyStance {
     /// The old default of `tile_grid`: `null`.
     /// The old default of `street_lattice`: `null`.
     pub fn new(
-        row: &EventDef,
+        row: &Rc<EventDef>,
         center: Vec2,
         vertical: bool,
         side_on: bool,
@@ -63,14 +63,14 @@ impl BodyStance {
     /// How a body of `row` built at `at` and sited facing `facing` stands: its center where the row stands it
     /// (`_stood_at()`), and, read at that point, the way its street runs (`lies_vertically_at()`) and the side a
     /// vehicle standing still shows.
-    pub fn of(map: &dyn WorldMap, row: &EventDef, at: Vec2, facing: Vec2) -> Self {
+    pub fn of(map: &dyn WorldMap, row: &Rc<EventDef>, at: Vec2, facing: Vec2) -> Self {
         todo!()
     }
 
     /// How a body of `row` built at `at` stands, as far as the lattice says without a map: the stance `of()` gives
     /// it on a sidewalk beside a road, where every parked vehicle stands. What a plan, holding no map, reads the
     /// ground of its body from (`EventPlan.shut_ground()`, `EventPlan.body_ground()`).
-    pub fn by_the_lattice(row: &EventDef, at: Vec2, facing: Vec2) -> Self {
+    pub fn by_the_lattice(row: &Rc<EventDef>, at: Vec2, facing: Vec2) -> Self {
         todo!()
     }
 
@@ -88,12 +88,12 @@ impl BodyStance {
     /// (`EventDef.stands_mid_street()`, the closing roadblock, `StreetLattice.street_middle_beside()`), across its
     /// sidewalk as the row is parked or backs into a building (`EventDef.stands_by_its_lane()`, `SidewalkStance`),
     /// otherwise `at`.
-    pub fn stands_without_a_map(row: &EventDef, at: Vec2) -> Vec2 {
+    pub fn stands_without_a_map(row: &Rc<EventDef>, at: Vec2) -> Vec2 {
         todo!()
     }
 
     /// The row it is the stance of.
-    pub fn row(&self) -> &EventDef {
+    pub fn row(&self) -> &Rc<EventDef> {
         todo!()
     }
 

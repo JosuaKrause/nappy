@@ -93,6 +93,8 @@ pub const CLOSURE_KINDS: [ClosureKindRow; 7] = [
 pub struct ParkFence {
     /// The block that anchors the park.
     pub anchor: Cell,
+    /// The park's whole ground, in tiles: the old `_area`.
+    pub area: CellRect,
     /// The strip of tiles inside the park the fence runs along.
     pub strip: CellRect,
     /// Which way is out of the park from here.
@@ -197,9 +199,9 @@ impl RoadClosure {
         todo!()
     }
 
-    /// The lattice key of the street this closure closes (`StreetNetwork.Segment.key()`), which tells it apart from
-    /// the day's other closures. A park's fence answers a key no street has (`ParkClosure.Edge.key()`).
-    pub fn street_key(&self) -> StreetId {
+    /// The street it closes, for whoever holds or counts closed streets; none for a park's fence, which closes no street. The
+    /// old game gives a fence a key no street has, so that nothing it is held under is ever found; here nothing is held.
+    pub fn street_key(&self) -> Option<StreetId> {
         todo!()
     }
 
@@ -255,7 +257,7 @@ impl RoadClosure {
     /// construction. `City._spawn_barrier()` reads this rather than the street's width directly, so a closure whose
     /// line is not a street's width (`ParkClosure`, one line the length of a whole edge) can say so without this
     /// class knowing anything drew it that way.
-    pub fn barrier_width(&self) -> f64 {
+    pub fn barrier_width(&self, map: &CityMap) -> f64 {
         todo!()
     }
 
@@ -297,17 +299,7 @@ impl ParkFence {
     /// `POST_HALF` in from an open end, the start first. One pair of points for the posts (`posts()`) and the
     /// rails' slices (`City._spawn_barrier()`), so the rail's last slice and the post it ends on stand on the same
     /// point and not on two sums of one length.
-    pub fn rail_ends(&self) -> Vec<Vec2> {
+    pub fn rail_ends(&self, map: &CityMap) -> Vec<Vec2> {
         todo!()
     }
-}
-
-/// The strip of edge a fence stands on, dressed as the street a `RoadClosure` closes — so everything that asks a
-/// closure about its street (the day's holds, the run log's `street_key()` and `street_words()`, the telemetry
-/// map's `mouth_rects()`) asks this one without learning a second kind of closure. Its key is never a real
-/// street's.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Edge {
-    /// The one-tile strip of the area's edge this fence stands on.
-    run: CellRect,
 }

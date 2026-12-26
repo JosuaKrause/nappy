@@ -6,6 +6,10 @@
 //! writer that stands beside it. What is *asked while the game runs of something that runs* (the live events, the
 //! way-finder, a place judged and taken) is a trait in `ports`.
 //!
+//! **A few values here are changed by the steps of the walk** and are no finished result: `Moves`, `TrafficSignals`,
+//! `GateState`, `PlanToday`, the bodies on `Today` and the `RunState`. They are plain records that many read and one
+//! changes, so they stand beside the results they are read with.
+//!
 //! **The map is one box that is only read** (`CityMap`); what a day changes on it is `Today`; the two together, borrowed
 //! for one call, are `CityNow`, which answers everything the old `CityMap` answered.
 //!
@@ -69,6 +73,7 @@ pub mod ways {
 
 /// The day's events as they were decided.
 pub mod plan {
+    pub mod barriers;
     pub mod body_stance;
     pub mod day_events;
     pub mod day_plan;
@@ -101,8 +106,8 @@ pub use map::{
 };
 pub use moves::{all_moves::*, proposed_moves::*, roads_shared::*, separation::*};
 pub use plan::{
-    body_stance::*, day_events::*, day_plan::*, event_plan::*, location::*, placing::*,
-    plan_today::*, shut_ground::*, standing::*,
+    barriers::*, body_stance::*, day_events::*, day_plan::*, event_plan::*, location::*,
+    placing::*, plan_today::*, shut_ground::*, standing::*,
 };
 pub use run::calendar::*;
 pub use run::{attempt::*, day_end::*, header::*, news::*, run_state::*, shown::*};

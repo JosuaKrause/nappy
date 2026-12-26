@@ -188,7 +188,7 @@ impl RouteTree {
     /// Every cell of the tree ahead of `at` along the branch through it, as `cell -> how far she walks down the
     /// route to reach it`, out to `limit` pixels: every route through the cell holding `at`, walked the way that
     /// agrees with `heading`. Empty where `at` is off the tree.
-    pub fn cells_ahead(&self, at: Vec2, heading: Vec2, limit: f64) -> CellSet {
+    pub fn cells_ahead(&self, at: Vec2, heading: Vec2, limit: f64) -> OrderedMap<Cell, f64> {
         todo!()
     }
 
@@ -205,35 +205,4 @@ impl RouteTree {
     pub fn cell_center(&self, cell: Cell) -> Vec2 {
         todo!()
     }
-}
-
-/// One calm area's way home: the branch that reaches it, as one or two routes. A route is an ordered `Array` of
-/// cell coordinates running from the area to the doorstep, which is the direction it was grown in and the direction
-/// the shared stretch is at the end of.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Branch {
-    /// The block that anchors the calm area, matching `CityMap.calm_blocks_now()`.
-    area: Cell,
-    /// One or two routes.
-    routes: Vec<Vec<Json>>,
-}
-
-/// What a probe to one calm area may not step on (`_is_barred()`), as grid nodes: the area's own ground, the cells
-/// of its streets (both sidewalks and the carriageway) and of its edge, and each of its junctions' boxes (node ->
-/// the box's index), with the keys of its streets.
-#[derive(Clone, Debug, PartialEq)]
-pub struct AreaBars {
-    ground: CellSet,
-    streets: CellSet,
-    boxes: CellSet,
-    street_keys: CellSet,
-    /// Node id -> 1 for the nodes a probe to the area can still get home from without breaking the bars, worked out
-    /// the first time a probe is grown (`_reach_home()`): where a probe may start and step.
-    reach: Vec<u8>,
-    /// Node id -> `_open_ways()` of the node for a step that is not the probe's first, made the first time it is
-    /// asked and dropped with `reach`, which it is made of.
-    steps_from: CellSet,
-    reach_is_known: bool,
-    /// True for the witness (`for_the_run()`): nothing is barred.
-    is_open: bool,
 }

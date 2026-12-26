@@ -1,7 +1,7 @@
 //! The form of each finished result in a file, which the old game writes and the parts' proofs read.
 //!
 //! **A file is one JSON record**, `{"form": 1, "result": ..., "seed": ..., "day": ..., "value": {...}}`, in UTF-8 with no
-//! spaces, one file for each result: `<result>-<seed>.json` for what a run has once and `<result>-<seed>-<day>.json` for
+//! spaces, one file for each result and, for the ground today, for each moment it is read at: `<result>-<seed>.json` for what a run has once and `<result>-<seed>-<day>.json` for
 //! what a day has. `day` is 0 in the first kind. `value` holds the fields of the result's `Form`, in the form's order,
 //! every one of them, and no other: a reader fails on one that is missing or unknown, so that a form that changed is
 //! noticed at the first file.
@@ -92,6 +92,23 @@ pub struct NotRead {
     pub why: String,
 }
 
+/// What a file is read over, beside the results that come before it: what a run is started with.
+///
+/// Two results cannot be made from their own fields. A city needs its lattice, which follows from the sizes; a plan needs
+/// its row, which follows from the catalogue and what the file says of the row (`ROW_FORM`).
+#[derive(Clone, Copy, Debug)]
+pub struct Reading<'a> {
+    /// The results made so far. The file's own is not there yet.
+    pub made: &'a Dawn,
+    pub rows: &'a EventCatalogue,
+    pub sizes: &'a CitySizes,
+    pub lattice: &'a Rc<StreetLattice>,
+    pub ground_rule: &'a GroundRule,
+    /// The seed and the day the file names.
+    pub seed: i64,
+    pub day: i64,
+}
+
 /// A finished result that a file holds.
 pub trait Recorded: Sized {
     const FORM: &'static Form;
@@ -99,19 +116,26 @@ pub trait Recorded: Sized {
     /// The record under `value`.
     fn to_json(&self) -> Json;
 
-    /// Reads what `to_json()` writes and what the old game's recorder writes, which are the same. `made` is what the
-    /// result is read over: the results that come before it in the chain.
-    fn from_json(value: &Json, made: &Dawn) -> Result<Self, NotRead>;
+    /// Reads what `to_json()` writes and what the old game's recorder writes, which are the same.
+    fn from_json(value: &Json, over: &Reading<'_>) -> Result<Self, NotRead>;
 }
 
-/// Reads a whole file: checks the form's number, the result's name and every field against its form, and gives the
-/// seed, the day and the value.
-pub fn read_file(text: &str, form: &Form) -> Result<(i64, i64, Json), NotRead> {
+/// What stands in a file beside the value.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FileHead {
+    /// The result's name: its form's, or a moment's where the result is recorded at several (`TODAY_MOMENTS`).
+    pub result: String,
+    pub seed: i64,
+    pub day: i64,
+}
+
+/// Reads a whole file: checks the form's number, that it holds `result`, and every field against `form`.
+pub fn read_file(text: &str, result: &str, form: &Form) -> Result<(FileHead, Json), NotRead> {
     todo!()
 }
 
 /// Writes a whole file, to the letter as the old game's recorder does.
-pub fn write_file<R: Recorded>(result: &R, seed: i64, day: i64) -> String {
+pub fn write_file<R: Recorded>(value: &R, head: &FileHead) -> String {
     todo!()
 }
 

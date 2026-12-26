@@ -22,7 +22,8 @@ pub enum LocationKind {
 /// sidewalk band of one section) or a section (the street's whole width over the section's length);
 #[derive(Clone, Debug)]
 pub struct Location {
-    segment: Segment,
+    /// None for an alley, an open lot and a junction's box, which are on no street.
+    segment: Option<Segment>,
     /// Which of its street's three sections the location is in, 0 to 2 along the street from its first junction.
     section: i64,
     tiles: CellRect,
@@ -48,7 +49,7 @@ impl Location {
     /// The old default of `kind`: `Kind.SECTION`.
     /// The old default of `whole`: `Rect2i()`.
     pub fn new(
-        segment: &Segment,
+        segment: Option<Segment>,
         section: i64,
         tiles: CellRect,
         center: Vec2,
@@ -61,7 +62,7 @@ impl Location {
     }
 
     /// The street the location is part of.
-    pub fn segment(&self) -> &Segment {
+    pub fn segment(&self) -> Option<&Segment> {
         todo!()
     }
 
@@ -132,7 +133,7 @@ impl Location {
     /// Whether a row may stand on a tile of `type` in this location: a sidewalk location takes anything but the
     /// carriageway and the crossings, a section its carriageway (`ROAD`), an alley its alley, an open lot its park
     /// or square, a junction box its street ground (its sidewalk corners, its carriageway and its crossings).
-    pub fn takes(&self, kind: PlacementKind) -> bool {
+    pub fn takes(&self, kind: TileType) -> bool {
         todo!()
     }
 

@@ -5,18 +5,25 @@
 
 use crate::below::*;
 
-/// A body that stands on the ground, by the one who put it there: a day's plan, a closure, the cordon.
+/// Who stands a body on the ground.
 ///
-/// The old game hands an object's instance number; here each kind of owner has its own numbers, so that two owners
-/// never meet by chance.
+/// A plan and its live event are two owners on purpose: the plan's body is recorded at dawn and stays while its event
+/// streams out, and what the event gives back is its own record alone, so neither opens ground the other still stands on.
+/// Each kind of owner is a variant of its own, so that two parts never give out the same number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum BodyOwner {
-    /// The body of an event of the day.
-    Event(PlanId),
-    /// A thing of the cordon round the fenced park.
+    /// The body of a plan, for the whole day.
+    Plan(PlanId),
+    /// The body of a live event while it is in the world, one with no plan behind it included.
+    Live(EventId),
+    /// A heap of the day's garbage, by its place in the city's list.
+    Garbage(u32),
+    /// A thing that stands in a park, by its place in the city's list.
+    ParkThing(u32),
+    /// A stretch of the cordon round the fenced park, by its place in the cordon's list.
     Cordon(u32),
-    /// Anything else, by a number its part gives out.
-    Other(u32),
+    /// The ground kept free at her doorstep while the day begins.
+    Doorstep,
 }
 
 /// What a dawn asks of the ground beyond what the blocks' arcs say, handed to `Today::repaint()`. It takes the place of
@@ -25,8 +32,6 @@ pub enum BodyOwner {
 pub struct DawnWishes {
     /// The calm areas she has slept in this act (`RunState::settled_this_act()`), to be shut where enough others stay.
     pub spent_calm: Vec<Cell>,
-    /// Calm areas that must stay open whatever she used: the day's target.
-    pub kept_open: Vec<Cell>,
     /// The park that is already fenced, with the act it was fenced in.
     pub fenced: Option<(Cell, i64)>,
     /// The act today is in.
@@ -112,9 +117,16 @@ impl Today {
         todo!()
     }
 
-    /// Repaints every block interior for the purposes `state` currently holds, and re-derives the things that
-    /// follow from them. The one thing about a `CityMap` that is not fixed for the run.
-    pub fn repaint(&mut self, map: &CityMap, state: &CityState, wishes: &DawnWishes) -> Vec<Cell> {
+    /// Begins a day: paints every block's inside for the purpose `state` has it at, lets go of yesterday's closed ground, and
+    /// shuts the calm areas she used where enough others stay (the old `ClosurePlanner.calm_to_shut()`), never one that
+    /// `state` has forced open. The calm it shuts is told to `trace`, as the kind `"calm"`.
+    pub fn repaint(
+        &mut self,
+        map: &CityMap,
+        state: &CityState,
+        wishes: &DawnWishes,
+        trace: &mut RunTrace,
+    ) {
         todo!()
     }
 
@@ -263,6 +275,12 @@ pub struct CityNow<'a> {
 }
 
 impl CityNow<'_> {
+    /// Whether `tile` is ground an authored stretch cut off: walkable in the city, void in the scene, which is the end of
+    /// one of its streets rather than a wall. False where no scene lays a stretch.
+    pub fn is_cut_off(&self, tile: Cell) -> bool {
+        todo!()
+    }
+
     /// Today's calm ground as areas, each with its ground and the streets it is entered from, in the order of
     /// `Today::calm_blocks_now()`. The old game's `ClosurePlanner.calm_areas()`.
     pub fn calm_areas(&self) -> Vec<CalmArea> {

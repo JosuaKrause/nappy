@@ -93,7 +93,7 @@ impl LessonWalk {
         junctions: &[Cell],
         park_block: Cell,
         park_street_far: Cell,
-        before: &LessonWalk,
+        before: Option<&LessonWalk>,
     ) -> Self {
         todo!()
     }

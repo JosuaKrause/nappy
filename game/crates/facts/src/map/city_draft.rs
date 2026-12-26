@@ -18,6 +18,12 @@ pub struct CityDraft {
 }
 
 impl CityDraft {
+    /// Paints every block as its plan begins, which the generator does once the arcs are laid and before it asks which
+    /// ground is walkable and which is calm. The old `map.repaint(CityState.new())`, with nothing shut and nothing told.
+    pub fn repaint(&mut self) {
+        todo!()
+    }
+
     /// An empty city over `lattice`: every tile a building, no street taken out. `rule` is how long its ways are.
     pub fn new(lattice: &StreetLattice, rule: GroundRule) -> Self {
         todo!()
