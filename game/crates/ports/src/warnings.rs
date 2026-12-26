@@ -1,0 +1,277 @@
+//! The life of a warning, from going up at the picture's edge to its thing coming or being withdrawn.
+//!
+//! **Who does what.** The asker finds the first place itself and hands the warning over with everything frozen that a
+//! later question needs ([`ComesBy`]). The [`WarningBoard`] moves the badge by itself, along with her or along one line.
+//! When the time is over, the owner named in the warning is asked once a step at a fixed place
+//! ([`crate::EventsPart::Warnings`]), and answers with what came ([`Comes`]); it does the spawning itself, so that one
+//! warning may end in one event, in several, or in a plan that sets off. A warning nobody can place is withdrawn after
+//! twice its time, and its owner is told.
+//!
+//! Replaces `src/events/simulation/warning_board.gd` and what lives on in `pending_warning.gd`; the search for a place is
+//! `events-sent-to-her`'s and `resistance`'s own.
+
+use crate::{AroundHer, AskedAgain, EventId, WarningClock, WarningId};
+use base::Vec2;
+use facts::PlanId;
+use rows::EventDef;
+use std::rc::Rc;
+
+/// A warning as it is handed to the board.
+#[derive(Clone, Debug)]
+pub struct Warned {
+    /// As a warned row, which makes no second telegraph of its own when it comes.
+    pub row: Rc<EventDef>,
+    /// Its name in the log, the pelican's where it comes as one.
+    pub logged_name: String,
+    pub is_the_pelican: bool,
+    /// Who is asked when the time is over.
+    pub by: WarnedBy,
+    pub way: ComesBy,
+    /// Where it would come from as the badge goes up, and where she stood then.
+    pub place: Vec2,
+    pub her: Vec2,
+    /// The badge goes along with her on this line alone, of length 1; with none it goes along with her every way, as a
+    /// thing in its lane that keeps level with her.
+    pub along: Option<Vec2>,
+}
+
+/// Who answers for a warning.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WarnedBy {
+    Sender,
+    Resistance,
+}
+
+/// How a warned thing comes, with what was fixed as its badge went up. The place chosen and where she stood stand in
+/// the [`Warned`].
+#[derive(Clone, Debug, PartialEq)]
+pub enum ComesBy {
+    /// Down her own line, against her, along `direction` as it was then: she may turn, the line does not.
+    HerLine { direction: Vec2 },
+    /// Down her heading of then, to wait there: the first charging dog.
+    HerHeading { direction: Vec2 },
+    /// In its lane of her street, going this way, between two bounds along it. The corner it turns at is chosen by where
+    /// she stood.
+    ItsLane { lane: Vec2, going: Vec2, low: f64, high: f64 },
+    /// From out of her sight on foot, from this start as long as it still stands, else searched again on this bearing.
+    OutOfSight { start: crate::Start, bearing: Vec2 },
+    /// The plan's waiting event sets off.
+    SetsOff(PlanId),
+    /// By a road to where it stops, its points from the stop back.
+    ToAStop(Vec<Vec2>),
+    /// Something of the owner's own, by its own number: the thirteenth day's column, a robber drawn again.
+    ItsOwners(u32),
+}
+
+/// What an owner answers for a warning whose time is over.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Comes {
+    /// These are in the world now; for a plan that set off, its event.
+    Came(Vec<EventId>),
+    /// No place just now: asked again once she has gone a tile, until twice its time.
+    NotYet,
+    /// It may not come at all where it would be; it is withdrawn at once.
+    Never,
+}
+
+/// Whoever has warnings on the board: `events-sent-to-her` and `resistance`. The manager is lent both for the warnings'
+/// part of its step and asks the one a warning names.
+pub trait OwnsWarnings {
+    /// The time is over. It looks for the place of now, and spawns.
+    fn comes(&mut self, warning: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes;
+    /// What it owes is due to be searched for again: it puts a warning up, or owes it once more ([`WarningBoard::owe`]).
+    fn search_again(&mut self, owed: Owed, around: &mut AroundHer<'_>);
+    /// It was withdrawn, so what it stood for is owed again, or free to be warned of again. Never called for one that came.
+    fn was_withdrawn(&mut self, warning: &Warned, id: WarningId, around: &mut AroundHer<'_>);
+}
+
+/// The warnings that are up. The root owns it and lends it in [`AroundHer`].
+#[derive(Clone, Debug, Default)]
+pub struct WarningBoard {
+    up: Vec<Up>,
+    owed: Vec<Owed>,
+    given: u32,
+}
+
+/// Something that has no open way at her from out of her sight just now and is searched for again as she walks on. All
+/// owners' stand in one list, asked in the order they were first refused.
+#[derive(Clone, Debug)]
+pub struct Owed {
+    pub row: Rc<EventDef>,
+    pub by: WarnedBy,
+    /// Which of its owner's things it is, by the owner's own number.
+    pub which: u32,
+    pub again: AskedAgain,
+}
+
+#[derive(Clone, Debug)]
+struct Up {
+    id: WarningId,
+    warned: Warned,
+    offset: Vec2,
+    points_at: Vec2,
+    shown: f64,
+    clock: WarningClock,
+    again: AskedAgain,
+    is_over: bool,
+}
+
+/// What a warning needs in this step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ticked {
+    /// Nothing: it stays up.
+    Up,
+    /// Its owner is asked ([`OwnsWarnings::comes`]) and the answer handed to [`WarningBoard::answer`].
+    IsDue(WarningId),
+    /// Its twice the time is over; its owner is told ([`OwnsWarnings::was_withdrawn`]).
+    IsWithdrawn(WarningId),
+}
+
+impl WarningBoard {
+    /// Puts a warning up. The asker knows its place, so this never refuses. One put up while the board is walked is
+    /// walked in the same step.
+    pub fn put_up(&mut self, warned: Warned) -> WarningId {
+        self.given += 1;
+        let id = WarningId(self.given);
+        let mut clock = WarningClock::default();
+        clock.start(0.0, warned.row.warned_for());
+        let (offset, points_at) = (warned.place - warned.her, warned.place);
+        let again = AskedAgain::after(0.0);
+        self.up.push(Up { id, warned, offset, points_at, shown: 0.0, clock, again, is_over: false });
+        id
+    }
+
+    /// One step of the warning on `line`, `None` past the last. The manager walks the lines from 0, asks what is asked,
+    /// and calls [`WarningBoard::sweep`] when it is through.
+    pub fn tick(&mut self, line: usize, delta: f64, her: Vec2) -> Option<Ticked> {
+        let up = self.up.get_mut(line)?;
+        let gone = her - up.warned.her;
+        let along = up.warned.along.map_or(gone, |line| gone.project(line));
+        up.points_at = up.warned.her + up.offset + along;
+        up.shown += delta;
+        Some(if !up.clock.has_run(up.shown) {
+            Ticked::Up
+        } else if up.again.is_due(delta, her) {
+            Ticked::IsDue(up.id)
+        } else {
+            up.withdraw_after_twice_its_time()
+        })
+    }
+
+    /// The owner's answer. What it says is whether the warning is withdrawn, and then its owner is told.
+    pub fn answer(&mut self, line: usize, comes: &Comes, her: Vec2) -> Ticked {
+        let up = &mut self.up[line];
+        match comes {
+            Comes::Came(_) => {
+                up.is_over = true;
+                Ticked::Up
+            }
+            Comes::Never => {
+                up.is_over = true;
+                Ticked::IsWithdrawn(up.id)
+            }
+            Comes::NotYet => {
+                up.again.refuse(her);
+                up.withdraw_after_twice_its_time()
+            }
+        }
+    }
+
+    /// Takes down what is over.
+    pub fn sweep(&mut self) {
+        self.up.retain(|up| !up.is_over);
+    }
+
+    /// The warning, `None` once it was swept.
+    pub fn get(&self, id: WarningId) -> Option<&Warned> {
+        self.up.iter().find(|up| up.id == id).map(|up| &up.warned)
+    }
+
+    /// Keeps something to be searched for again. One searched for in vain is handed back with its [`AskedAgain`] as it was
+    /// given out, and refused once more at `her`.
+    pub fn owe(&mut self, mut owed: Owed, her: Vec2) {
+        owed.again.refuse(her);
+        self.owed.push(owed);
+    }
+
+    /// Takes what is due out of the list, before the warnings of a step are walked.
+    pub fn owed_now(&mut self, delta: f64, her: Vec2) -> Vec<Owed> {
+        let mut due = Vec::new();
+        self.owed.retain_mut(|owed| {
+            let is_due = owed.again.is_due(delta, her);
+            if is_due {
+                due.push(owed.clone());
+            }
+            !is_due
+        });
+        due
+    }
+
+    /// What the badges show, oldest first.
+    pub fn badges(&self) -> Vec<Badge> {
+        let badge = |up: &Up| Badge {
+            id: up.id,
+            row: up.warned.row.clone(),
+            logged_name: up.warned.logged_name.clone(),
+            points_at: up.points_at,
+            seconds_left: up.clock.left(up.shown),
+            shown_for: up.shown,
+        };
+        self.up.iter().filter(|up| !up.is_over).map(badge).collect()
+    }
+
+    /// A day ends.
+    pub fn clear(&mut self) {
+        self.up.clear();
+        self.owed.clear();
+    }
+}
+
+impl Up {
+    fn withdraw_after_twice_its_time(&mut self) -> Ticked {
+        self.is_over = self.shown >= self.warned.row.warned_for() * 2.0;
+        if self.is_over { Ticked::IsWithdrawn(self.id) } else { Ticked::Up }
+    }
+}
+
+/// A warning at the picture's edge, as it is drawn and logged.
+#[derive(Clone, Debug)]
+pub struct Badge {
+    pub id: WarningId,
+    pub row: Rc<EventDef>,
+    pub logged_name: String,
+    pub points_at: Vec2,
+    /// Until its time is over, 0 for one that waits for a place.
+    pub seconds_left: f64,
+    pub shown_for: f64,
+}
+
+/// Walks the board for one step: the manager's [`crate::EventsPart::Warnings`]. `owner` gives who answers for a warning.
+/// It stands here and not in the manager, so that a part that owns warnings tests them with the board as it is.
+pub fn run_the_warnings(
+    delta: f64,
+    around: &mut AroundHer<'_>,
+    owner: &mut dyn FnMut(WarnedBy, &mut dyn FnMut(&mut dyn OwnsWarnings)),
+) {
+    let her = around.her.place;
+    for owed in around.warnings.owed_now(delta, her) {
+        let by = owed.by;
+        owner(by, &mut |owns| owns.search_again(owed.clone(), around));
+    }
+    let mut line = 0;
+    while let Some(ticked) = around.warnings.tick(line, delta, her) {
+        let mut ticked = ticked;
+        if let Ticked::IsDue(id) = ticked {
+            let warned = around.warnings.get(id).expect("a warning that is up").clone();
+            let mut comes = Comes::NotYet;
+            owner(warned.by, &mut |owns| comes = owns.comes(&warned, id, around));
+            ticked = around.warnings.answer(line, &comes, her);
+        }
+        if let Ticked::IsWithdrawn(id) = ticked {
+            let warned = around.warnings.get(id).expect("a warning that is up").clone();
+            owner(warned.by, &mut |owns| owns.was_withdrawn(&warned, id, around));
+        }
+        line += 1;
+    }
+    around.warnings.sweep();
+}

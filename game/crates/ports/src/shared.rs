@@ -185,34 +185,81 @@ pub fn bump_direction(away: Vec2, heading: Vec2) -> Vec2 {
     todo!()
 }
 
-/// A warning's own clock, stated on the clock of what it warns of, so that nothing has to count it. Replaces
-/// `src/events/simulation/warning.gd`.
+/// A tile, as the walk is measured.
+const TILE: f64 = base::tuning::TILE_SIZE as f64;
+
+/// A question that had no answer, asked again only once she has gone a tile from where it was refused and a while has
+/// passed. Replaces `src/events/simulation/asked_again.gd`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AskedAgain {
+    after: f64,
+    refused_at: Option<Vec2>,
+    left: f64,
+}
+
+impl Default for AskedAgain {
+    /// A second.
+    fn default() -> Self {
+        Self::after(1.0)
+    }
+}
+
+impl AskedAgain {
+    /// Asked again no sooner than this many seconds after a refusal.
+    pub fn after(seconds: f64) -> Self {
+        Self { after: seconds, refused_at: None, left: 0.0 }
+    }
+    pub fn refuse(&mut self, her: Vec2) {
+        self.refused_at = Some(her);
+        self.left = self.after;
+    }
+    pub fn was_refused(&self) -> bool {
+        self.refused_at.is_some()
+    }
+    /// Whether it may be asked now; asked once a step, since it counts the time.
+    pub fn is_due(&mut self, delta: f64, her: Vec2) -> bool {
+        let Some(refused_at) = self.refused_at else { return true };
+        self.left -= delta;
+        self.left <= 0.0 && refused_at.distance_to(her) >= TILE
+    }
+}
+
+/// A warning's own clock, stated on the clock of what it warns of, so that nothing has to count it. What it was held is
+/// kept apart and taken off last, as in the old game, since the two orders of one sum differ in the last digit.
+/// Replaces `src/events/simulation/warning.gd`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct WarningClock {
-    /// When it began, `None` for one that does not run, and how long it lasts.
-    pub began: Option<f64>,
-    pub lasts: f64,
+    /// When it began, `None` for one that does not run, how long it lasts, and how long it was held.
+    began: Option<f64>,
+    lasts: f64,
+    held: f64,
 }
 
 impl WarningClock {
     pub fn start(&mut self, now: f64, lasts: f64) {
-        *self = Self {
-            began: Some(now),
-            lasts,
-        };
+        *self = Self { began: Some(now), lasts, held: 0.0 };
     }
-    /// Seconds left at `now`, 0 for one that is over or never ran.
+    pub fn stop(&mut self) {
+        *self = Self { lasts: self.lasts, ..Self::default() };
+    }
+    pub fn is_running(&self) -> bool {
+        self.began.is_some()
+    }
+    /// Seconds it has run at `now`, 0 for one that does not.
+    pub fn elapsed(&self, now: f64) -> f64 {
+        self.began.map_or(0.0, |began| now - began - self.held)
+    }
+    /// Seconds left at `now`; all of them for one that does not run.
     pub fn left(&self, now: f64) -> f64 {
-        self.began
-            .map_or(0.0, |began| (self.lasts - (now - began)).max(0.0))
+        (self.lasts - self.elapsed(now)).max(0.0)
     }
     /// Whether it ran and is over.
     pub fn has_run(&self, now: f64) -> bool {
-        self.began.is_some_and(|began| now - began >= self.lasts)
+        self.is_running() && self.elapsed(now) >= self.lasts
     }
     /// It stands still for this long.
     pub fn hold(&mut self, seconds: f64) {
-        self.began = self.began.map(|began| began + seconds);
+        self.held += seconds;
     }
 }
 

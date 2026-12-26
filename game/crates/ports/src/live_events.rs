@@ -5,9 +5,9 @@
 //! draws is another value, [`EventSeen`]. Replaces what the 45 scripts that name `EventInstance` read of it, and what
 //! `EventManager` gave out.
 
-use crate::{EventId, WarningId};
+use crate::EventId;
 use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
-use facts::{BodyOwner, CityNow, EventPlan, EventSave, PlanId, WorldMap};
+use facts::{BodyOwner, CityNow, EventPlan, PlanId, PlanToday, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -34,6 +34,8 @@ pub struct EventNow {
     pub is: EventIs,
     /// What it stands on, `None` for one with no solid part.
     pub solid: Option<(GroundShape, Vec2)>,
+    /// The box round that, turned as it is.
+    pub solid_box: Option<Rect>,
     /// What it draws, on the ground.
     pub drawn: Rect,
     pub ways: Vec<Vec2>,
@@ -119,42 +121,29 @@ pub struct VehicleNow {
 
 /// What stands in the world, to read.
 pub trait LiveEvents {
-    /// Every live event, in the order they came in. An asker that wants a few filters by [`EventNow`].
+    /// Every live event, in the order they came in. An asker that wants a few filters by [`EventNow`]: what shows at all
+    /// is what `drawn` and [`crate::InView::sees_any`] say, half of it [`crate::InView::share_seen`], all of it
+    /// [`crate::InView::sees_all`], each of an event that is neither gone nor leaving.
     fn ids(&self) -> &[EventId];
     /// What it is now, `None` for one that is gone.
     fn now(&self, id: EventId) -> Option<&EventNow>;
-    /// Those whose solid part stands on `stretch`, in the order they came.
+    /// Those whose solid box touches `stretch`, in the order they came.
     fn bodies_on(&self, stretch: Rect) -> Vec<EventId>;
-    /// Those the picture shows at least half of ([`crate::InView::share_seen`]).
-    fn in_sight(&self) -> Vec<EventId>;
     /// The most it gives at `place` over its whole beat, a second.
     fn loudest_at(&self, id: EventId, place: Vec2) -> f64;
     /// What it gives at `place` over its beat on average, a second.
     fn mean_at(&self, id: EventId, place: Vec2) -> f64;
-    /// The warnings that are up before their thing exists.
-    fn warnings(&self) -> &[WarningNow];
-    /// Whether somebody who comes for her is after her now.
-    fn is_chased(&self) -> bool {
-        self.ids()
-            .iter()
-            .filter_map(|id| self.now(*id))
-            .any(|event| {
-                event.is.pursuing
-                    && event.is.sent_at_her
-                    && !event.is.given_up
-                    && event.phase == EventPhase::Running
-            })
+    /// Whether something that ends the day and was warned of is still after her: neither gone nor on its way out, and not
+    /// so far off that she has left it behind, as a man still running down the stairs she came down. The doors of the
+    /// escape's building turn her back while it holds.
+    fn is_chased(&self, her: &crate::HerNow) -> bool {
+        self.ids().iter().filter_map(|id| self.now(*id)).any(|event| {
+            event.is.ending_the_day
+                && event.is.warned_of
+                && event.phase < EventPhase::Leaving
+                && event.place.distance_to(her.place) <= event.reach.out_of_sight
+        })
     }
-}
-
-/// A warning at the picture's edge.
-#[derive(Clone, Debug)]
-pub struct WarningNow {
-    pub id: WarningId,
-    pub row: Rc<EventDef>,
-    pub logged_name: String,
-    pub points_at: Vec2,
-    pub seconds_left: f64,
 }
 
 /// What stands in the world, to change. The manager implements it, and hands it to who sends things to her, to the
@@ -165,8 +154,6 @@ pub trait EventsAtHand: LiveEvents {
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId;
     /// Whether the next one of this row comes as the pelican. It takes a draw, so it is asked once for each that comes.
     fn rolls_a_pelican(&mut self, row: &Rc<EventDef>) -> bool;
-    /// Puts a warning up; its event is spawned when the time is over. `None` where no place is found.
-    fn warn_first(&mut self, on: &mut GroundAndPlans<'_>, asked: &WarnFirst) -> Option<WarningId>;
     /// Tells a live event something. A number that finds nothing is let pass, since the event may have ended this step.
     fn tell(&mut self, on: &mut GroundAndPlans<'_>, id: EventId, word: EventWord);
     /// Brings the plan's event into the world now, or takes it out and keeps its state in the plan.
@@ -187,8 +174,10 @@ pub trait EventsAtHand: LiveEvents {
     ) -> Option<EventId>;
     /// Whether the plan's waiting event may set off unseen.
     fn may_set_off(&self, plan: PlanId) -> bool;
-    /// Lets it set off.
-    fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> bool;
+    /// Lets it set off, `None` where it may not after all.
+    fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId>;
+    /// A plan that comes whenever she steps on its ground lets go of the event it sent last, so that it can send again.
+    fn let_go_of_the_last(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId, her: Vec2);
 }
 
 /// What an event that comes, goes or moves is written on: the ground its body shuts, and the plan that keeps its state.
@@ -223,36 +212,6 @@ pub struct Spawn {
     pub was_warned: bool,
     /// How old it is, for one sent into the middle of its beat.
     pub aged: f64,
-}
-
-/// A warning to put up, and what comes after it.
-#[derive(Clone, Debug)]
-pub struct WarnFirst {
-    pub row: Rc<EventDef>,
-    pub way: ComesBy,
-    pub is_the_pelican: bool,
-    /// Whether it is tried again where its place is no longer good when the time is over.
-    pub is_asked_again: bool,
-}
-
-/// How a warned thing comes; its place is worked out from her as it is when the time is over.
-#[derive(Clone, Debug, PartialEq)]
-pub enum ComesBy {
-    /// Down her own line, against her.
-    HerLine,
-    /// In its lane of her street, between these two bounds along it, going this way.
-    ItsLane {
-        lane: Vec2,
-        going: Vec2,
-        low: f64,
-        high: f64,
-    },
-    /// To this stop by its road.
-    ToAStop(Vec2),
-    /// Out of sight along one of these bearings.
-    OutOfSight(Vec<Vec2>),
-    /// All at once, here.
-    Here(Vec2),
 }
 
 /// What a live event may be told. The old game's calls of an `EventInstance` from another part are these, one each.
@@ -358,183 +317,224 @@ pub struct Caret {
     pub strength: f64,
 }
 
-/// The live events of a test: what is given is live, and what is asked for is written down.
+/// The live events of a test: what is given or spawned is live, what is told to them is written down, and a plan streamed
+/// in stands where it was placed.
 #[derive(Clone, Debug, Default)]
 pub struct FakeEvents {
-    pub ids: Vec<EventId>,
-    pub live: Vec<EventNow>,
-    pub sight: Vec<EventId>,
+    pub live: crate::Seats<EventNow>,
     pub loudest: Vec<(EventId, f64)>,
-    pub warnings: Vec<WarningNow>,
-    pub spawned: Vec<Spawn>,
-    pub warned: Vec<WarnFirst>,
+    pub spawned: Vec<(EventId, Spawn)>,
     pub told: Vec<(EventId, EventWord)>,
     pub streamed: Vec<(PlanId, bool)>,
-    pub moved: Vec<PlanId>,
     pub swapped: Vec<(Vec<PlanId>, PlanId)>,
     /// The plans whose event may set off.
     pub may_set_off: Vec<PlanId>,
+    /// Every one that comes is the pelican.
+    pub rolls_the_pelican: bool,
 }
 
 impl FakeEvents {
-    /// Makes `event` live.
-    pub fn stand(&mut self, event: EventNow) {
-        self.ids.push(event.id);
-        self.live.push(event);
+    /// Makes an event live, `event` with the number it gets.
+    pub fn stand(&mut self, event: EventNow) -> EventId {
+        let id = self.live.seat(event);
+        self.live.get_mut(id).expect("it just sat down").id = id;
+        id
+    }
+
+    fn of_plan(&self, plan: PlanId) -> Option<EventId> {
+        let is_its = |id: &&EventId| self.live.get(**id).is_some_and(|event| event.plan == Some(plan));
+        self.live.ids().iter().find(is_its).copied()
+    }
+}
+
+impl EventNow {
+    /// An event of `row` that runs at `place`, does nothing and is solid nowhere: what a test changes from.
+    pub fn standing(row: &Rc<EventDef>, place: Vec2) -> Self {
+        Self {
+            id: EventId { seat: 0, filling: 0 },
+            plan: None,
+            row: Rc::clone(row),
+            logged_name: row.id().to_owned(),
+            place,
+            body_place: place,
+            facing: Vec2::new(0.0, 1.0),
+            velocity: Vec2::new(0.0, 0.0),
+            phase: EventPhase::Running,
+            age: 0.0,
+            reach: EventReach::default(),
+            is: EventIs::default(),
+            solid: None,
+            solid_box: None,
+            drawn: Rect::at(place, Vec2::new(0.0, 0.0)),
+            ways: Vec::new(),
+            guard: None,
+            vehicle: None,
+        }
     }
 }
 
 impl LiveEvents for FakeEvents {
     fn ids(&self) -> &[EventId] {
-        &self.ids
+        self.live.ids()
     }
     fn now(&self, id: EventId) -> Option<&EventNow> {
-        self.live.iter().find(|event| event.id == id)
+        self.live.get(id)
     }
     fn bodies_on(&self, stretch: Rect) -> Vec<EventId> {
-        let on = |event: &&EventNow| event.solid.is_some() && stretch.has_point(event.body_place);
-        self.live.iter().filter(on).map(|event| event.id).collect()
-    }
-    fn in_sight(&self) -> Vec<EventId> {
-        self.sight.clone()
+        let on = |id: &&EventId| {
+            self.now(**id).is_some_and(|event| event.solid_box.is_some_and(|solid| solid.intersects(stretch)))
+        };
+        self.ids().iter().filter(on).copied().collect()
     }
     fn loudest_at(&self, id: EventId, _place: Vec2) -> f64 {
-        self.loudest
-            .iter()
-            .find(|line| line.0 == id)
-            .map_or(0.0, |line| line.1)
+        self.loudest.iter().find(|line| line.0 == id).map_or(0.0, |line| line.1)
     }
     fn mean_at(&self, id: EventId, place: Vec2) -> f64 {
         self.loudest_at(id, place)
-    }
-    fn warnings(&self) -> &[WarningNow] {
-        &self.warnings
     }
 }
 
 impl EventsAtHand for FakeEvents {
     fn rolls_a_pelican(&mut self, _row: &Rc<EventDef>) -> bool {
-        false
+        self.rolls_the_pelican
     }
     fn spawn(&mut self, _on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
-        self.spawned.push(asked.clone());
-        let id = EventId {
-            seat: u32::try_from(self.spawned.len()).expect("few"),
-            filling: u32::MAX,
-        };
-        self.ids.push(id);
+        let mut event = EventNow::standing(&asked.row, asked.at);
+        event.facing = asked.facing;
+        event.ways.clone_from(&asked.route);
+        event.age = asked.aged;
+        event.is.warned_of = asked.was_warned;
+        event.is.drawn_as_the_pelican = asked.is_the_pelican;
+        let id = self.stand(event);
+        self.spawned.push((id, asked.clone()));
         id
     }
-    fn warn_first(&mut self, _on: &mut GroundAndPlans<'_>, asked: &WarnFirst) -> Option<WarningId> {
-        self.warned.push(asked.clone());
-        u32::try_from(self.warned.len()).ok().map(WarningId)
-    }
     fn tell(&mut self, _on: &mut GroundAndPlans<'_>, id: EventId, word: EventWord) {
+        match word {
+            EventWord::TakeAway => drop(self.live.take(id)),
+            EventWord::Retire => {
+                if let Some(event) = self.live.get_mut(id) {
+                    event.phase = EventPhase::Leaving;
+                }
+            }
+            _ => {}
+        }
         self.told.push((id, word));
     }
-    fn stream(
-        &mut self,
-        _on: &mut GroundAndPlans<'_>,
-        plan: PlanId,
-        into_the_world: bool,
-    ) -> Option<EventId> {
+    fn stream(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId, into_the_world: bool) -> Option<EventId> {
         self.streamed.push((plan, into_the_world));
-        None
+        if let Some(here) = self.of_plan(plan) {
+            if !into_the_world {
+                self.live.take(here);
+            }
+            return into_the_world.then_some(here);
+        }
+        into_the_world.then(|| {
+            let what = on.plans.plan(plan);
+            let mut event = EventNow::standing(what.row(), what.placed_at());
+            event.plan = Some(plan);
+            self.stand(event)
+        })
     }
-    fn move_the_body(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId) {
-        self.moved.push(plan);
+    fn move_the_body(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) {
+        let at = on.plans.plan(plan).placed_at();
+        if let Some(event) = self.of_plan(plan).and_then(|id| self.live.get_mut(id)) {
+            event.place = at;
+        }
     }
-    fn swap_section(
-        &mut self,
-        _on: &mut GroundAndPlans<'_>,
-        gone: &[PlanId],
-        new: PlanId,
-    ) -> Option<EventId> {
+    fn swap_section(&mut self, on: &mut GroundAndPlans<'_>, gone: &[PlanId], new: PlanId) -> Option<EventId> {
         self.swapped.push((gone.to_vec(), new));
-        None
+        for plan in gone {
+            self.stream(on, *plan, false);
+        }
+        self.stream(on, new, true)
     }
     fn may_set_off(&self, plan: PlanId) -> bool {
         self.may_set_off.contains(&plan)
     }
-    fn set_off(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId) -> bool {
-        self.may_set_off(plan)
+    fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
+        self.may_set_off(plan).then(|| self.stream(on, plan, true)).flatten()
+    }
+    fn let_go_of_the_last(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId, _her: Vec2) {
+        if let Some(event) = self.of_plan(plan).and_then(|id| self.live.get_mut(id)) {
+            event.plan = None;
+        }
     }
 }
 
 /// The day's plans while she walks: dawn's, and what her walk adds to them. One list, kept by `events-sent-to-her` and
 /// read by the manager (which streams them), the resistance and the cordon. Replaces what others ask of
 /// `src/events/simulation/walk_events.gd` and `plans_within_reach.gd`.
+///
+/// **A plan and its day stand apart**: what was decided ([`EventPlan`]), and what the walk made of it ([`PlanToday`]:
+/// spent, has been in the world, silenced, where its event stands now, what it was in the middle of). Both are found by
+/// the plan's number.
 pub trait DaysPlans {
-    /// Every plan's number, dawn's first, in the order they were laid.
+    /// Every plan's number, dawn's first, in the order they were laid. The order decides who is streamed in first, so a
+    /// plan that is laid again keeps its number and its place.
     fn ids(&self) -> &[PlanId];
-    /// The plan, `None` for one taken off the day.
-    fn plan(&self, id: PlanId) -> Option<&EventPlan>;
-    /// Those placed within `reach` of `at`, in the list's order.
+    /// The plan. A number is never taken off the day's list.
+    fn plan(&self, id: PlanId) -> &EventPlan;
+    fn today(&self, id: PlanId) -> &PlanToday;
+    /// Those that stand within `reach` of `at` by where they were placed, in the list's order.
     fn within(&self, at: Vec2, reach: f64) -> Vec<PlanId>;
-    /// Lays a plan down.
+    /// Lays a new plan down at the end of the list.
     fn add(&mut self, plan: EventPlan) -> PlanId;
-    /// Changes what a plan holds of its own state.
-    fn change(&mut self, id: PlanId, change: PlanChange);
-    /// Ground no event may be drawn on any more, as the resistance's own.
-    fn keep_free(&mut self, ground: base::CellRect);
+    /// The plan stands where `sited` does: its place, its route, its facing and its role are taken over
+    /// ([`EventPlan::stand_where`]), and nothing else of it changes. This is how her walk lays what is already owed, and
+    /// lays it again where she turned away. [`DaysPlans::within`] finds it at its new place from then on.
+    fn stand_where(&mut self, id: PlanId, sited: &EventPlan);
+    /// To change what its place does not hang on: its facing, its role, its mast.
+    fn plan_mut(&mut self, id: PlanId) -> &mut EventPlan;
+    fn today_mut(&mut self, id: PlanId) -> &mut PlanToday;
 }
 
-/// What changes of a plan after it was laid.
-#[derive(Clone, Debug)]
-pub enum PlanChange {
-    /// It never comes again.
-    Spend,
-    Silence,
-    /// It stands here, turned this way.
-    StandAt(Vec2, Vec2),
-    /// The state its event left with, for the next time it streams in.
-    Keep(Box<EventSave>),
-    /// It became the loudspeaker mast of this name.
-    BeTheMast(String),
-    /// It holds this location, or gave it back.
-    Hold(Option<crate::LocationId>),
-    /// Its tiles, where they are laid anew.
-    Cover(Vec<Cell>),
-}
-
-/// The plans of a test, all within reach that a circle holds.
+/// Plans in a list, as the real ones are but for the speed of [`DaysPlans::within`].
 #[derive(Clone, Debug, Default)]
 pub struct FakePlans {
-    pub ids: Vec<PlanId>,
-    pub plans: Vec<(EventPlan, Vec2)>,
-    pub changes: Vec<(PlanId, PlanChange)>,
-    pub kept_free: Vec<base::CellRect>,
+    ids: Vec<PlanId>,
+    plans: Vec<(EventPlan, PlanToday)>,
+}
+
+impl FakePlans {
+    fn line(&self, id: PlanId) -> usize {
+        self.ids.iter().position(|here| *here == id).expect("a plan of this day")
+    }
 }
 
 impl DaysPlans for FakePlans {
     fn ids(&self) -> &[PlanId] {
         &self.ids
     }
-    fn plan(&self, id: PlanId) -> Option<&EventPlan> {
-        let line = self.ids.iter().position(|here| *here == id)?;
-        self.plans.get(line).map(|(plan, _)| plan)
+    fn plan(&self, id: PlanId) -> &EventPlan {
+        &self.plans[self.line(id)].0
+    }
+    fn today(&self, id: PlanId) -> &PlanToday {
+        &self.plans[self.line(id)].1
     }
     fn within(&self, at: Vec2, reach: f64) -> Vec<PlanId> {
-        let near =
-            |(_, (_, stands)): &(&PlanId, &(EventPlan, Vec2))| stands.distance_to(at) <= reach;
-        self.ids
-            .iter()
-            .zip(&self.plans)
-            .filter(near)
-            .map(|(id, _)| *id)
-            .collect()
+        let near = |id: &&PlanId| {
+            let plan = self.plan(**id);
+            plan.is_placed() && plan.placed_at().distance_to(at) <= reach
+        };
+        self.ids.iter().filter(near).copied().collect()
     }
     fn add(&mut self, plan: EventPlan) -> PlanId {
         let id = PlanId(u32::try_from(self.ids.len()).expect("few"));
         self.ids.push(id);
-        self.plans.push((plan, Vec2::default()));
+        self.plans.push((plan, PlanToday::default()));
         id
     }
-    fn change(&mut self, id: PlanId, change: PlanChange) {
-        self.changes.push((id, change));
+    fn stand_where(&mut self, id: PlanId, sited: &EventPlan) {
+        self.plan_mut(id).stand_where(sited);
     }
-    fn keep_free(&mut self, ground: base::CellRect) {
-        self.kept_free.push(ground);
+    fn plan_mut(&mut self, id: PlanId) -> &mut EventPlan {
+        let line = self.line(id);
+        &mut self.plans[line].0
+    }
+    fn today_mut(&mut self, id: PlanId) -> &mut PlanToday {
+        let line = self.line(id);
+        &mut self.plans[line].1
     }
 }
 

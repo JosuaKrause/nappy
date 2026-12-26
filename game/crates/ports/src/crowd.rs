@@ -5,8 +5,8 @@
 //! and `crowd-keeper`; no other part names those.
 
 use crate::{CarId, CrowdId, HerOnTheStreet, WalkerId};
-use base::{Cell, Color, HerGround, Rect, StreetLane, Vec2, VehicleFootprint};
-use facts::{DrivenWay, GateId, Mover, WorldMap};
+use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
+use facts::{CityNow, DrivenWay, GateId, Mover, Moves};
 
 /// Who walks near an event. `crowd-keeper` implements it.
 pub trait PassersBy {
@@ -120,8 +120,8 @@ pub trait LaneKind {
     fn speeds(&self) -> (f64, f64);
     /// Where across a corridor its lanes lie, in tiles.
     fn lane_offsets(&self, along: i32) -> Vec<i32>;
-    fn may_be_placed_on(&self, tile: Cell) -> bool;
-    fn may_stand_on(&self, tile: Cell) -> bool;
+    fn may_be_placed_on(&self, city: CityNow<'_>, tile: Cell) -> bool;
+    fn may_stand_on(&self, city: CityNow<'_>, tile: Cell) -> bool;
     /// Before its step: whether it moves at all in this one.
     fn begin_step(
         &mut self,
@@ -160,6 +160,10 @@ pub trait LaneKind {
 /// A body as its kind may read and change it.
 pub trait LaneBody {
     fn now(&self) -> &LaneBodyNow;
+    /// Its place in the list of who means to step where.
+    fn its_move(&self) -> facts::MoveId;
+    /// It comes to stand here in this step.
+    fn move_to(&mut self, at: Vec2);
     fn take_the_turn(&mut self, turn: TurnNow, run_up: f64);
     fn drop_the_turn(&mut self);
     /// Moved sideways inside its lane, or back in the queue.
@@ -176,7 +180,11 @@ pub struct Streets<'a> {
     pub past_her: &'a dyn PastHer,
     pub turns: &'a dyn Turns,
     pub ways: &'a dyn crate::WayFinder,
-    pub world: &'a dyn WorldMap,
+    /// The city as it is now: whether a tile may be stood on, whether a street is held.
+    pub city: CityNow<'a>,
+    /// Who stands where and means to step where, the events' figures among them, and what a long car tells the crowd's.
+    pub moves: &'a mut Moves,
+    pub draws: &'a mut Random,
 }
 
 /// Who is on the road, whose junction is whose, and where a gap is. `cars` implements it; `walkers` and `crowd-keeper`
@@ -362,6 +370,94 @@ pub trait PanOverTheCity {
     fn is_unseen(&self, at: Vec2, moment: f64) -> bool;
     /// The next body that comes in after `now`: its lane, where along it, and when.
     fn next(&mut self, now: f64) -> Option<(LaneKey, f64, f64)>;
+}
+
+/// A body that does what its kind tells it, each thing written down.
+#[derive(Clone, Debug)]
+pub struct FakeLaneBody {
+    pub now: LaneBodyNow,
+    pub its_move: facts::MoveId,
+    pub nudged: Vec<Vec2>,
+    pub entered_anew: u32,
+}
+
+impl LaneBody for FakeLaneBody {
+    fn now(&self) -> &LaneBodyNow {
+        &self.now
+    }
+    fn its_move(&self) -> facts::MoveId {
+        self.its_move
+    }
+    fn move_to(&mut self, at: Vec2) {
+        self.now.place = at;
+    }
+    fn take_the_turn(&mut self, turn: TurnNow, _run_up: f64) {
+        self.now.turn = Some(turn);
+    }
+    fn drop_the_turn(&mut self) {
+        self.now.turn = None;
+    }
+    fn nudge(&mut self, by: Vec2) {
+        self.nudged.push(by);
+        self.now.place = self.now.place + by;
+    }
+    fn re_enter(&mut self) {
+        self.entered_anew += 1;
+    }
+}
+
+/// A kind with one speed that goes the way it wants and gives way to nobody, for whoever steps bodies.
+#[derive(Clone, Debug)]
+pub struct FakeLaneKind {
+    pub mover: Mover,
+    pub speed: f64,
+    pub told_of_her: Vec<PastHerAnswer>,
+    pub diverted: u32,
+}
+
+impl LaneKind for FakeLaneKind {
+    fn mover(&self) -> Mover {
+        self.mover
+    }
+    fn speeds(&self) -> (f64, f64) {
+        (self.speed, self.speed)
+    }
+    fn lane_offsets(&self, _along: i32) -> Vec<i32> {
+        vec![0]
+    }
+    fn may_be_placed_on(&self, _city: CityNow<'_>, _tile: Cell) -> bool {
+        true
+    }
+    fn may_stand_on(&self, _city: CityNow<'_>, _tile: Cell) -> bool {
+        true
+    }
+    fn begin_step(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) -> bool {
+        true
+    }
+    fn paced(&mut self, _body: &dyn LaneBody, _streets: &mut Streets<'_>, wanted: Vec2) -> Vec2 {
+        wanted
+    }
+    fn give_way_on_the_step(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) {}
+    fn divert(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) {
+        self.diverted += 1;
+    }
+    fn on_recycled(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>) {}
+    fn stride_length(&self) -> f64 {
+        0.0
+    }
+    fn be_told_of_her(&mut self, _body: &dyn LaneBody, her: PastHerAnswer) {
+        self.told_of_her.push(her);
+    }
+    fn be_told_of_the_road(&mut self, _body: &dyn LaneBody, _road: RoadBefore) {}
+    fn has_its_turn(&self) -> bool {
+        false
+    }
+    fn covers_ahead(&self, _body: &dyn LaneBody, _her: Vec2, _widths: f64) -> bool {
+        false
+    }
+    fn sounds_its_horn_at(&mut self, _body: &dyn LaneBody, _her: Vec2, _seconds: f64) -> bool {
+        false
+    }
 }
 
 /// A field, places and a pan over a still square.

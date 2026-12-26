@@ -31,6 +31,8 @@ pub struct HerNow {
     pub stroller: Option<GroundShape>,
     /// What moves her now.
     pub hold: HerHold,
+    /// A door holds her, on her way in or before the boom: a man who would stop her waits outside.
+    pub is_held_at_a_door: bool,
     /// The baby is on her arm and not in the stroller, as in the escape.
     pub is_carrying: bool,
     /// How often she was put down again since the day began; a checkpoint counts these.
@@ -80,7 +82,8 @@ pub enum AlertSource {
 /// her. The old game's calls of `Stroller` from outside are these, one each.
 #[derive(Clone, Debug, PartialEq)]
 pub enum HerOrder {
-    /// A push in px a second that runs out by itself; the greater of two pushes in one step does not win, the later does.
+    /// A push in px a second that runs out by itself. **The strongest wins**: a push takes the place of what is left of the
+    /// last one only where it is longer, so a walker's nudge never undoes the shove of something larger.
     Shove(Vec2),
     /// She stands for this many seconds. A longer one under way is not cut short.
     Detain(f64),
@@ -110,13 +113,46 @@ pub enum HerOrder {
     GoIntoTheDark(f64),
 }
 
-/// The orders of one step, in the order they were given. They are carried out at two fixed places: what the events told
-/// her right after the events' step, before the crowd reads her, and what the crowd told her at the beginning of her
-/// next step ([`crate::STEP`]).
+/// The orders of one step, in the order they were given. They are carried out at fixed places ([`crate::CITY_STEP`]): what
+/// the events told her right after the events' step, before the crowd reads her, but where a door lets her out, which is
+/// carried out on the spot ([`crate::EventsPart::Doors`]); and what the crowd told her right after the crowd's, so that
+/// its mark stands over her in this step's picture. She reads a shove in her next step either way.
 ///
 /// Every order is compared with the old game's ([`crate::fingerprint`]), since her place is given in those runs and a
 /// wrong shove would be written over by the next given place.
 pub type HerOrders = Vec<HerOrder>;
+
+/// Carries orders out. Implemented by `her`; the root calls it at the places named above, and lends it to the manager's
+/// doors, which need her new place at once.
+pub trait TakesOrders {
+    /// Every order in its turn; then what she is now.
+    fn carry_out(&mut self, orders: &[HerOrder]) -> HerNow;
+}
+
+/// She as she is given, moved by the orders that move her at once; every order is written down.
+#[derive(Clone, Debug)]
+pub struct FakeHer {
+    pub now: HerNow,
+    pub taken: Vec<HerOrder>,
+}
+
+impl TakesOrders for FakeHer {
+    fn carry_out(&mut self, orders: &[HerOrder]) -> HerNow {
+        for order in orders {
+            match order {
+                HerOrder::TeleportTo(at) => self.now.place = *at,
+                HerOrder::ResetAt(at, facing) => (self.now.place, self.now.facing) = (*at, *facing),
+                HerOrder::Detain(seconds) => self.now.hold = HerHold::Detained(*seconds),
+                HerOrder::Lead(way, speed) => self.now.hold = HerHold::Led(*way, *speed),
+                HerOrder::Release => self.now.hold = HerHold::Free,
+                HerOrder::HideForInspection => self.now.hold = HerHold::Hidden,
+                _ => {}
+            }
+            self.taken.push(order.clone());
+        }
+        self.now.clone()
+    }
+}
 
 /// What the baby's meter answers after its step.
 #[derive(Clone, Debug, PartialEq)]

@@ -14,7 +14,8 @@ pub trait GroundForRows {
     fn offers_for(&self, row: &Rc<EventDef>, side: Option<StreetSide>) -> &[(Cell, f64)];
     /// As above for a row that takes this role in the day's plan.
     fn offers_for_role(&self, row: &Rc<EventDef>, role: BlockerRole) -> &[(Cell, f64)];
-    /// The house fronts whose road is too short for the vehicle that comes to them.
+    /// The house fronts whose road is too short for the vehicle that comes to them. They are offered too, after the
+    /// others: the engine still comes near.
     fn fronts_short_of_road(&self, row: &Rc<EventDef>) -> &[Cell];
     /// Where such a vehicle stops for a front at `at`, nearest first; the second place is the way it drives in.
     fn stops_for(
@@ -28,11 +29,14 @@ pub trait GroundForRows {
     fn mast_sites(&self) -> &[(String, Vec2)];
     /// Whether one could stand here: on a sidewalk, clear of every door.
     fn may_hold_a_mast(&self, city: CityNow<'_>, at: Vec2) -> bool;
+    /// The tiles before a wall somebody may paste a poster on today.
+    fn posters_go_up_at(&self) -> &[Cell];
     /// Whether the row costs so much that she takes it for a wall.
     fn is_a_wall_by_cost(&self, row: &Rc<EventDef>) -> bool;
 }
 
-/// Makes a row's plan at a tile. Replaces what is asked of `src/events/model/plan_builder.gd`.
+/// Makes a row's plan at a tile. How a thing nobody planned faces and how a plan is parked along its curb are
+/// [`facts::plan::placing`]'s. Replaces what is asked of `src/events/model/plan_builder.gd`.
 pub trait BuildsPlans {
     /// The plan: turned, given its route and its boxes. It draws from `draws`, whose place in its stream the caller
     /// answers for.
@@ -44,10 +48,6 @@ pub trait BuildsPlans {
         draws: &mut Random,
         facing: Option<Vec2>,
     ) -> EventPlan;
-    /// The way a thing nobody planned faces at `at`.
-    fn unplanned_heading(&self, city: CityNow<'_>, row: &Rc<EventDef>, at: Vec2) -> Vec2;
-    /// The plan turned along its street and moved to the curb, for a parked vehicle.
-    fn park_along(&self, city: CityNow<'_>, plan: &mut EventPlan);
     /// How many tiles are free from `tile` on this way.
     fn room_along(&self, city: CityNow<'_>, tile: Cell, way: Cell) -> u32;
 }
@@ -64,10 +64,17 @@ pub trait RoomOnTheStreet {
         tile: Cell,
         among: &[&EventPlan],
     ) -> RoomLeft;
-    /// The same question a piece at a time, for work done ahead: the rules are asked one after another as
-    /// [`SteppedWork`] goes on.
-    fn begin_room<'a>(&'a mut self, ask: RoomAsk<'a>)
-    -> Box<dyn SteppedWork<Done = RoomLeft> + 'a>;
+    /// The same question a piece at a time, for work done ahead: the next rule is asked, and the answer given once the last
+    /// one was. The question under way is kept by the answerer from one step to the next, by the candidate, the role and
+    /// the tile, and begun anew where another is asked or the plans in `among` are others than before.
+    fn go_on_with_room(
+        &mut self,
+        city: CityNow<'_>,
+        candidate: &EventPlan,
+        role: BlockerRole,
+        tile: Cell,
+        among: &[&EventPlan],
+    ) -> Option<RoomLeft>;
     /// Whether the lines she can walk past `candidate` stay open.
     fn keeps_her_lines(
         &mut self,
@@ -153,24 +160,6 @@ impl ViewBag for FakeBag {
     }
 }
 
-/// What [`RoomOnTheStreet::begin_room`] is asked. It is lent for the length of the work, which ends in the same step or
-/// is begun anew in the next: nothing lent lives longer than a call.
-#[derive(Clone, Debug)]
-pub struct RoomAsk<'a> {
-    pub city: CityNow<'a>,
-    pub candidate: &'a EventPlan,
-    pub role: BlockerRole,
-    pub tile: Cell,
-    pub among: &'a [&'a EventPlan],
-}
-
-/// Work that can stop after each piece. Replaces `src/events/model/stepped_work.gd`.
-pub trait SteppedWork {
-    type Done;
-    /// Does the next piece; the outcome once it was the last.
-    fn step(&mut self) -> Option<Self::Done>;
-}
-
 /// Ground, plans and room as a test gives them.
 #[derive(Clone, Debug, Default)]
 pub struct FakeStreet {
@@ -206,6 +195,9 @@ impl GroundForRows for FakeStreet {
     fn may_hold_a_mast(&self, _city: CityNow<'_>, _at: Vec2) -> bool {
         false
     }
+    fn posters_go_up_at(&self) -> &[Cell] {
+        &[]
+    }
     fn is_a_wall_by_cost(&self, row: &Rc<EventDef>) -> bool {
         self.walls.contains(&row.id())
     }
@@ -222,23 +214,8 @@ impl BuildsPlans for FakeStreet {
     ) -> EventPlan {
         self.plan.clone().expect("a plan for this fake to build")
     }
-    fn unplanned_heading(&self, _city: CityNow<'_>, _row: &Rc<EventDef>, _at: Vec2) -> Vec2 {
-        Vec2::new(0.0, 1.0)
-    }
-    fn park_along(&self, _city: CityNow<'_>, _plan: &mut EventPlan) {}
     fn room_along(&self, _city: CityNow<'_>, _tile: Cell, _way: Cell) -> u32 {
         u32::MAX
-    }
-}
-
-/// An answer that is there at the first step.
-#[derive(Clone, Copy, Debug)]
-pub struct DoneAtOnce<T>(pub T);
-
-impl<T: Clone> SteppedWork for DoneAtOnce<T> {
-    type Done = T;
-    fn step(&mut self) -> Option<T> {
-        Some(self.0.clone())
     }
 }
 
