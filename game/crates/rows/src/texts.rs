@@ -579,6 +579,16 @@ pub const LAST_NIGHT_TITLE: &str = "The last night";
 
 pub const LAST_NIGHT_HEADER: &str = "the power station's front door";
 
+/// Shown on a page opened with `?starttimes=1`: the seconds from the page's opening until the city stood and
+/// until she could walk.
+pub const START_TIMES: &str = "Since the page opened: city %.1f s, walking %.1f s";
+
+/// The same for a start that built no city.
+pub const START_TIMES_NO_CITY: &str = "Since the page opened: walking %.1f s";
+
+/// The button beside it, which saves the figures as a file.
+pub const START_TIMES_SAVE: &str = "Save figures";
+
 /// What a crying day's reason says for the cause `LossCause` named: the group's own sentence, else the general
 /// one.
 pub fn crying_reason(cause: &str) -> String {

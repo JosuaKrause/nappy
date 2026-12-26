@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::test_art;
-use base::tuning;
+use base::{CitySizes, StreetLattice, tuning};
 
 const THINGS: [&str; 2] = ["burst_water_main", "works_fence"];
 
@@ -135,7 +135,10 @@ fn it_stands_for_itself_by_a_small_picture_of_its_own() {
     for thing in THINGS {
         let row = StreetLoop::of(thing);
         assert!(test_art::exists(row.icon()));
-        assert!(!row.pictures().contains(&row.icon().to_owned()), "{thing}");
+        let is_in_the_street = loops_of(thing)
+            .iter()
+            .any(|a_loop| a_loop.pictures().contains(&row.icon().to_owned()));
+        assert!(!is_in_the_street, "{thing}");
     }
 }
 
@@ -150,17 +153,111 @@ fn each_kind_of_street_has_a_hole_of_its_own() {
 }
 
 #[test]
-fn the_fence_alone_has_a_shadow() {
+fn the_fence_and_a_heap_have_a_shadow() {
     for a_loop in loops_of("burst_water_main") {
         assert!(a_loop.shadow().is_empty(), "ground torn open casts none");
     }
+    let has_its_shadow = |thing: &str, runs_up: bool| {
+        let a_loop = StreetLoop::of(thing).on_a_street(runs_up, true);
+        let on_it = test_art::lies_on(a_loop.middle_of_the_shadow(), a_loop.shadow());
+        assert!(on_it, "{thing}: {}", a_loop.shadow());
+    };
     for runs_up in [false, true] {
-        let a_loop = StreetLoop::of("works_fence").on_a_street(runs_up, true);
-        assert!(test_art::lies_on(
-            a_loop.middle_of_the_shadow(),
-            a_loop.shadow()
-        ));
+        has_its_shadow("works_fence", runs_up);
     }
+    // A wall's heap lies on the street before it: north and south on one running across, west and east on one running up.
+    for wall in Wall::ALL {
+        has_its_shadow(
+            wall_fall::heap_of(wall, 0),
+            matches!(wall, Wall::West | Wall::East),
+        );
+    }
+}
+
+/// What is no brick (plaster, glass, a curtain) keeps its own colors over the bricks.
+#[test]
+fn a_heap_is_its_bricks_in_the_color_of_its_house_and_the_rest_over_them() {
+    for wall in Wall::ALL {
+        for bricks in 0..palette::colors_of_brick() {
+            for a_loop in loops_of(wall_fall::heap_of(wall, bricks)) {
+                let parts = a_loop.parts();
+                assert_eq!(parts.len(), 2);
+                assert!(parts[0].pictures()[0].ends_with("_bricks"));
+                assert_eq!(parts[0].color(), palette::building_wall(bricks));
+                assert!(parts[1].pictures()[0].ends_with("_rest"));
+                assert_eq!(parts[1].color(), Color::WHITE);
+                assert_eq!(parts[0].middle(), parts[1].middle());
+                assert_eq!(parts[0].piece().foot(), parts[1].piece().foot());
+                assert!(parts.iter().all(|part| !part.moves()));
+            }
+        }
+    }
+    for a_loop in THINGS.into_iter().flat_map(loops_of) {
+        assert!(
+            a_loop
+                .parts()
+                .iter()
+                .all(|part| part.color() == Color::WHITE)
+        );
+    }
+}
+
+/// She comes to a heap from below and stands before it, so it is sorted below its middle and never lower than the ground
+/// it shuts.
+#[test]
+fn a_heap_is_sorted_on_the_ground_it_shuts() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    for wall in Wall::ALL {
+        let row = StreetLoop::of(wall_fall::heap_of(wall, 0));
+        for runs_up in [false, true] {
+            let street = lattice.streets(runs_up).width_px();
+            let half = row.half_extents(runs_up, street);
+            let down = if runs_up { half.x() } else { half.y() };
+            for part in row.on_a_street(runs_up, false).parts() {
+                let foot = part.piece().foot();
+                assert!(foot > 0.0 && foot <= down, "{wall:?}: {foot} of {down}");
+            }
+        }
+    }
+}
+
+/// A street runs before the wall that fell; the row nobody has a house for still shuts a street of the other kind.
+#[test]
+fn a_heap_is_the_fallen_walls_own_on_its_street_and_shuts_the_other_kind_too() {
+    for wall in Wall::ALL {
+        let runs_up = matches!(wall, Wall::West | Wall::East);
+        let row = StreetLoop::of(wall_fall::heap_of(wall, 3));
+        for is_paved in [false, true] {
+            let shown = row.on_a_street(runs_up, is_paved).pictures();
+            assert!(
+                shown[0].contains(&format!("_{}_", wall.word())),
+                "{shown:?}"
+            );
+            let on_the_other = row.on_a_street(!runs_up, is_paved).pictures();
+            let facing = if runs_up { "_north_" } else { "_west_" };
+            assert!(on_the_other[0].contains(facing), "{on_the_other:?}");
+        }
+        for named in StreetLoop::pictures_of(event_def::Look::CollapsedFrontage) {
+            assert!(test_art::exists(&named), "{named}");
+        }
+        assert!(test_art::exists(row.icon()));
+    }
+}
+
+/// A page holds every heap that may lie in a street, whichever wall of whichever house fell.
+#[test]
+fn a_look_of_several_rows_has_the_pictures_of_them_all_once() {
+    let all = StreetLoop::pictures_of(event_def::Look::CollapsedFrontage);
+    for wall in Wall::ALL {
+        for named in loops_of(wall_fall::heap_of(wall, 0))
+            .iter()
+            .flat_map(Loop::pictures)
+        {
+            let times = all.iter().filter(|one| **one == named).count();
+            assert_eq!(times, 1, "{named}");
+        }
+    }
+    assert!(StreetLoop::pictures_of(event_def::Look::Cat).is_empty());
 }
 
 #[test]

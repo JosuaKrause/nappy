@@ -95,6 +95,9 @@ pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
 ///
 /// **`--no-telemetry` answers on every build.** It is a documented player-facing opt-out (see
 /// docs/TELEMETRY.md), not developer furniture, so `no_telemetry()` reads the ungated command line.
+/// **So does the page's `?starttimes=1`**, with no `?debug=1` (`start_times_requested()`): it changes nothing of
+/// how the game plays, only shows how long the page's start took, and `?debug=1` beside it would draw the readout
+/// and change what is measured. It has no command-line form.
 /// `AutoScreenshot::from_config()` parses `--screenshot`, `--after`, `--walk`, `--smooth-walk`, `--flee`,
 /// `--press` and `--tap` itself, from the gated words this hands it.
 ///
@@ -241,6 +244,12 @@ impl DevFlags {
     pub fn web_debug_flag_used(&self) -> bool {
         self.live_debug_requested()
             && pairs(&self.query).any(|(name, _)| is_a_live_debug_name(name))
+    }
+
+    /// `?starttimes=1`: the page shows the seconds its start took. Read on every build, from the page's address
+    /// alone.
+    pub fn start_times_requested(&self) -> bool {
+        pairs(&self.query).any(|pair| pair == ("starttimes", Some("1")))
     }
 
     /// `--no-telemetry`, the player-facing opt-out: read on every build. See the class doc.

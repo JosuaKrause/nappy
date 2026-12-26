@@ -109,7 +109,7 @@ pub enum Look {
     MovingVan,
     /// A car burnt to the shell, `BURNT_SHELL`'s charred palette at vehicle scale.
     BurntOutCar,
-    /// A frontage spilled into the street, brick and a fallen beam.
+    /// The heap of a wall that fell off its house, from house to house (`StreetLoop`, `WallFall`).
     CollapsedFrontage,
     /// Two rows of mesh fence wall to wall, the paving relaid between them (`StreetLoop`).
     WorksFence,

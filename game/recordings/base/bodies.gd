@@ -376,6 +376,8 @@ func _colors(i: Inputs, o: Answers) -> void:
 	o.color(Palette.act_tint(n))
 	o.color(Palette.building_roof(n))
 	o.color(Palette.building_wall(n))
+	o.whole(Palette.color_of_brick(n))
+	o.whole(Palette.colors_of_brick())
 	o.color(Palette.her_wall(n))
 	var color := _color(i)
 	o.color(Palette.burnt(color))

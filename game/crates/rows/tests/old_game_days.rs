@@ -452,6 +452,13 @@ fn the_texts(told: &mut Told) {
     told.say("text", "ROADBLOCK_HEADER", text(texts::ROADBLOCK_HEADER));
     told.say("text", "LAST_NIGHT_TITLE", text(texts::LAST_NIGHT_TITLE));
     told.say("text", "LAST_NIGHT_HEADER", text(texts::LAST_NIGHT_HEADER));
+    told.say("text", "START_TIMES", text(texts::START_TIMES));
+    told.say(
+        "text",
+        "START_TIMES_NO_CITY",
+        text(texts::START_TIMES_NO_CITY),
+    );
+    told.say("text", "START_TIMES_SAVE", text(texts::START_TIMES_SAVE));
     for cause in [
         "crowd",
         "traffic",
@@ -758,8 +765,8 @@ fn layout_answers(told: &mut Told, about: &str, layout: &Layout) {
     for lesson in [
         Lesson::AShutSidewalk,
         Lesson::NoiseWithLessRoom,
-        Lesson::CrossingWithNoCars,
         Lesson::CrossingWithCars,
+        Lesson::CrossingWithNoVan,
         Lesson::TimingTheYeller,
         Lesson::APinchOnHerSidewalk,
         Lesson::CrossingInTraffic,
@@ -1012,6 +1019,7 @@ fn flag_answers(flags: &DevFlags) -> Vec<(&'static str, String)> {
         ("live_debug_requested", flag(flags.live_debug_requested())),
         ("web_debug_flag_used", flag(flags.web_debug_flag_used())),
         ("no_telemetry", flag(flags.no_telemetry())),
+        ("start_times_requested", flag(flags.start_times_requested())),
         ("skip_words", texts_list(&flags.skip_words())),
         ("seed_override", whole(flags.seed_override())),
         ("day_override", whole(flags.day_override())),
@@ -1130,6 +1138,7 @@ fn config_answers(config: &RunConfig) -> Vec<(&'static str, String)> {
         ("page_query_string", text(&config.page_query_string())),
         ("dev_flag_words", texts_list(&config.dev_flag_words())),
         ("refuses_telemetry", flag(config.refuses_telemetry())),
+        ("asks_for_start_times", flag(config.asks_for_start_times())),
         ("seed_override", whole(config.seed_override())),
         ("day_override", whole(config.day_override())),
         ("parent_override", text(config.parent_override())),

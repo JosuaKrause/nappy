@@ -270,6 +270,16 @@ pub fn building_roof(variant: i64) -> Color {
     ROOFS[posmod(variant, ROOFS.len() as i64) as usize]
 }
 
+/// Which of the colors of brick (`building_wall()`) a building variant index has, from 0.
+pub fn color_of_brick(variant: i64) -> i64 {
+    posmod(variant, WALLS.len() as i64)
+}
+
+/// How many colors of brick there are.
+pub fn colors_of_brick() -> i64 {
+    WALLS.len() as i64
+}
+
 /// The colour of a house's bricks for a building variant index.
 pub fn building_wall(variant: i64) -> Color {
     WALLS[posmod(variant, WALLS.len() as i64) as usize]

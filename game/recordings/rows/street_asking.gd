@@ -14,6 +14,7 @@ func write(out: String) -> void:
 	_sidewalk_filling()
 	_street_filling()
 	_street_loop()
+	_wall_fall()
 	_barrier_kit()
 	_vehicle_kit()
 	_car_crash()
@@ -66,6 +67,9 @@ func _text(value: Variant) -> String:
 		TYPE_RECT2:
 			var r: Rect2 = value
 			return "[%s,%s]" % [_text(r.position), _text(r.size)]
+		TYPE_COLOR:
+			var c: Color = value
+			return "<%s%s%s%s>" % [_part(c.r), _part(c.g), _part(c.b), _part(c.a)]
 		_:
 			var parts: PackedStringArray = []
 			for one: Variant in value:
@@ -165,11 +169,13 @@ func _street_filling() -> void:
 
 func _street_loop() -> void:
 	var names: Array[StringName] = [&"works_fence", &"burst_water_main"]
+	# In one color; what the color changes is asked of every one in `_wall_fall()`.
+	for wall: WallFall.Wall in WallFall.Wall.values():
+		names.append(WallFall.heap_of(wall, 0))
 	for named: StringName in names:
 		var row := StreetLoop.of(named)
 		var at := "loop %s" % named
 		_put(at + " icon", row.icon())
-		_put(at + " pictures", _ends(row.pictures()))
 		for runs_up: bool in [false, true]:
 			for wide: float in [240.0, 288.0, 100.5]:
 				_put(at + " half_extents %s %s" % [runs_up, _number(wide)], row.half_extents(runs_up, wide))
@@ -189,14 +195,37 @@ func _street_loop() -> void:
 					_put(here + " middle", part.middle())
 					_put(here + " piece parts", part.piece().parts())
 					_put(here + " piece foot", part.piece().foot())
+					_put(here + " color", part.color())
 					for t: float in (_TIMES if part.moves() else _A_FEW_TIMES):
 						_put(here + " at %s" % _number(t), part.picture_at(t))
 	for look_name: String in EventDef.Look.keys():
+		_put("loop pictures_of %s" % look_name, _ends(StreetLoop.pictures_of(EventDef.Look[look_name])))
 		var found := StreetLoop.drawn_as(EventDef.Look[look_name])
 		if found != null:
 			for named: StringName in names:
 				if StreetLoop.of(named) == found:
 					_put("loop drawn_as %s" % look_name, named)
+
+
+func _wall_fall() -> void:
+	_put("fall constants", [WallFall.HALF_A_GAP, StreetLoop.FALLS_PAGE])
+	for wall: WallFall.Wall in WallFall.Wall.values():
+		_put("fall word %d" % wall, WallFall.word_for(wall))
+		for bricks: int in Palette.colors_of_brick():
+			var fall := WallFall.new(Rect2i(3, 4, 8, 9), wall, Vector2(812.3, 96.7), 2, bricks)
+			var at := "fall %d %d" % [wall, bricks]
+			_put(at + " heap", fall.heap())
+			_put(at + " says", [fall.lot_of_the_house().position.x, fall.lot_of_the_house().size.y, int(fall.side()), fall.floors(),
+					fall.bricks()])
+			_put(at + " middle", fall.middle())
+			var row := StreetLoop.of(fall.heap())
+			for runs_up: bool in [false, true]:
+				for paved: bool in [false, true]:
+					for part in row.on_a_street(runs_up, paved).parts():
+						_put(at + " on %s %s %s" % [runs_up, paved, part.pictures()[0]], part.color())
+	for street: Rect2 in [Rect2(100.0, 40.0, 400.0, 240.0), Rect2(0.1, 0.7, 150.3, 288.2), Rect2(-31.3, 7.9, 1024.6, 1024.6)]:
+		for runs_up: bool in [false, true]:
+			_put("fall ground %s %s" % [_text(street), runs_up], WallFall.ground_for_a_heap(street, runs_up))
 
 
 func _barrier_picture(at: String, picture: BarrierKit.Picture) -> void:

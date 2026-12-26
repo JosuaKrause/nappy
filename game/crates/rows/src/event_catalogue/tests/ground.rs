@@ -15,7 +15,7 @@ use base::{Cell, GroundShape, StreetLattice, StreetSection, TileGrid, TileType, 
 use std::rc::Rc;
 
 /// The rows whose picture is a spread across a street; the protest and the firefight stand along theirs instead.
-const SPREAD_LOOKS: [Look; 9] = [
+const SPREAD_LOOKS: [Look; 8] = [
     Look::Roadblock,
     Look::ClosingRoadblock,
     Look::Barricade,
@@ -24,7 +24,6 @@ const SPREAD_LOOKS: [Look; 9] = [
     Look::Firefight,
     Look::FallenTree,
     Look::CarAccident,
-    Look::CollapsedFrontage,
 ];
 
 /// The middle of a tile on the road of a street of `lattice` running up the screen where `up`, between two crossings.

@@ -1,6 +1,6 @@
 //! What the new game answers, in the words and numbers of `game/recordings/rows/street_asking.gd`.
 
-use base::{Rect, Vec2};
+use base::{Color, Rect, Vec2};
 use std::collections::BTreeMap;
 
 /// The old game's answers, as recorded.
@@ -71,6 +71,14 @@ impl Said for Vec2 {
 impl Said for Rect {
     fn said(&self) -> String {
         format!("[{},{}]", self.position.said(), self.size.said())
+    }
+}
+
+impl Said for Color {
+    fn said(&self) -> String {
+        let parts = [self.r, self.g, self.b, self.a];
+        let parts: String = parts.iter().map(|part| hex(&part.to_le_bytes())).collect();
+        format!("<{parts}>")
     }
 }
 
