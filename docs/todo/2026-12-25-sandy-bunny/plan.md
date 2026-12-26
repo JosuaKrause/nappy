@@ -11,7 +11,10 @@ of the decision is sandy-bunny.
 
 **Also the orchestrating session's, and not in the signed text:** a builder adds a missing head of a contract in their
 own part's pull request (section 3), a builder's first commit is the part's skeleton, a rollup holds and drops a part
-as `tools/rollup.py` does (section 6), and gate 1's old wait is read on the old page's second figure (section 9).
+as `tools/rollup.py` does (section 6), and gate 1's old wait is read on the old page's second figure (section 9). Two
+are proposals, not asked for: the page reads the pictures' sizes from the sheets' table (section 11), and a check
+fails a sentence for the screen outside `rows`' `texts.rs` (section 12). And two things the signed text had wrong are
+put right: the order of a step (section 7), and that the baked sheets are in the repository (section 11).
 
 ## For the player
 
