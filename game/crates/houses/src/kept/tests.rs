@@ -123,7 +123,6 @@ fn a_yard_lies_on_the_ground_without_a_roofs_shade() {
             .any(|one| matches!(one.what, Shape::Outline(_)))
     );
     assert!(!drawn.is_empty());
-    assert!(drawn.iter().all(|one| one.layer == paint::Layer::Buildings));
 }
 
 /// What is looked at to tell whether a house is in view holds all of it: a tile round its lot, the walls its roof runs up
@@ -160,4 +159,28 @@ fn a_house_is_looked_for_as_far_as_it_is_drawn() {
     });
     let lot = base::Rect::new(320.0, 320.0, 448.0, 192.0);
     assert!(Kept::of(&stack, &sizes).bounds().position.y() < lot.position.y() - 64.0);
+}
+
+/// The power station's fenced yard lies with the ground, under whoever stands, and its hall sorts with them.
+#[test]
+fn the_stations_yard_lies_with_the_ground() {
+    let mut station = a_house((14, 6), 1, BlockPurpose::BigBuilding, 1);
+    station.dress_as_the_power_station(Station {
+        door: 1,
+        yard: (12, 2),
+    });
+    let pictures = AllPictures::default();
+    let mut kept = Kept::of(&station, &no_sizes());
+    kept.bring_up_to_date(&station, DAY, &FakeShades::default(), &pictures);
+    let layer_of = |word: &str| {
+        let found = kept.drawn.iter().find(|one| match one.what {
+            Shape::Picture { picture, .. } | Shape::Part { picture, .. } => {
+                pictures.name_of(picture).ends_with(word)
+            }
+            _ => false,
+        });
+        found.map(|one| one.layer)
+    };
+    assert_eq!(layer_of("station_yard"), Some(paint::Layer::Buildings));
+    assert_eq!(layer_of("station_base"), Some(paint::Layer::Entities));
 }
