@@ -29,23 +29,15 @@ impl Said for usize {
     }
 }
 
-/// A whole number under a billion as it is, and any other as the eight bytes of its bits, low byte first.
+/// The eight bytes of its bits, low byte first.
 impl Said for f64 {
     fn said(&self) -> String {
-        if self.is_finite()
-            && self.floor() == *self
-            && self.abs() < 1e9
-            && self.to_bits() != (-0.0_f64).to_bits()
-        {
-            return (*self as i64).to_string();
-        }
-        let bytes: String = self
-            .to_le_bytes()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect();
-        format!("0x{bytes}")
+        hex(&self.to_le_bytes())
     }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 impl Said for str {
@@ -68,7 +60,11 @@ impl<T: Said + ?Sized> Said for &T {
 
 impl Said for Vec2 {
     fn said(&self) -> String {
-        format!("({},{})", self.x().said(), self.y().said())
+        format!(
+            "({},{})",
+            hex(&self.x.to_le_bytes()),
+            hex(&self.y.to_le_bytes())
+        )
     }
 }
 

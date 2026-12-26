@@ -250,7 +250,7 @@ fn the_fence_across() -> Loop {
     for &sign_of_it in THE_SIGNS {
         pieces.push(street_filling::Piece::new(
             &[sign_of_it],
-            f64::from(sign_of_it.end().y) - MIDDLE_OF_THE_FENCE,
+            sign_of_it.end().y() - MIDDLE_OF_THE_FENCE,
         ));
     }
     let parts: Vec<Part> = pieces

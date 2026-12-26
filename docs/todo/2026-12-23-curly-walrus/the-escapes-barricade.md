@@ -6,6 +6,8 @@
 
 **Modelled** (pull request #2781), and they approve its look (below); **left is putting it into the game.** The model is what people carried out of their homes, with no sandbags and no wire, so that it is not taken for the army's or the police's roadblock (the builder's pick, open to the player's overturn).
 
+**Putting it into the game waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2781 stays open and is brought up to date after the switch.
+
 ## What the player said of it
 
 - 2026-10-17: "roadblocks currently are impossible to get past. one sidewalk must be open if they're en-route. the escape's street should not have fully blocking events like in the normal game." (inbox #747 in woolly-penguin). Met on main (the record grassy-dolphin-2), and **it limits the model**: the pile that shuts a street from wall to wall stands only on a street the escape seals, never on one a way out runs along, and it must not grow past its street into the next.

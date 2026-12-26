@@ -1,4 +1,5 @@
 priority: parked
+after: 2026-12-25-sandy-bunny
 
 # snowy-ferret — How fast things go up and down the screen is a setting, and it stays at 1 · filed 2026-12-21
 

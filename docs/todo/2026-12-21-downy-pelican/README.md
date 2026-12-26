@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # downy-pelican — A day that follows a lost one repeats exactly · filed 2026-12-21
 

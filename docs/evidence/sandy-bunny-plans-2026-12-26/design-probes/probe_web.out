@@ -1,0 +1,7 @@
+A page of a few lines against the browser's binding crates (probe-web/: one WebGL 2 context, a shader, a buffer, a draw),
+Rust 1.101.0, release, opt-level "s", lto, one codegen unit, panic = abort; measured 2026-12-26 on this machine at load 14:
+  crates resolved: wasm-bindgen 0.2.131, js-sys 0.3.108, web-sys 0.3.108; 20 packages in Cargo.lock (most of them build-time only)
+  clean release build, crates downloaded and compiled: 26.2 s
+  cargo install wasm-bindgen-cli 0.2.131 (the tool that writes the page's glue), -j 6: 71 s, once per machine
+  after wasm-bindgen --target web: probe_web_bg.wasm 29,014 bytes (12,433 gzip -9), probe_web.js 10,942 bytes (2,940 gzip -9)
+The trial's crate for comparison (no crate from outside, 1,770 code lines): walk.wasm 96,807 bytes (37,961 gzip -9).

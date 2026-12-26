@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # sunny-lark — Checks, rigs and scenes that fail on their own, or check nothing · filed 2026-12-23
 
