@@ -108,6 +108,43 @@ pub fn slice_feet(from: Vec2, to: Vec2, count: u32) -> Vec<Vec2> {
         .collect()
 }
 
+/// The dark a roof, a chimney or a house throws: outlines on the ground or on a roof, each bent outward.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Shade(pub Vec<Vec<Vec2>>);
+
+/// The shade of the houses, worked out once for a city. Implemented by `shadows` over the outlines `houses` gives.
+pub trait Shades {
+    /// What falls on the roof of the house that stands on this lot.
+    fn on_roof(&self, lot: base::CellRect) -> &Shade;
+    /// What falls on the ground inside `area`.
+    fn on_the_ground(&self, area: Rect) -> Shade;
+}
+
+/// The outline of a picture's shadow on a roof, a table made with the sheets. Implemented by `houses`.
+pub trait RoofOutlines {
+    /// Of the picture of this name, this many times its size, a duct with so many links.
+    fn shadow_of(&self, picture: &str, scale: f64, links: Option<u32>) -> Shade;
+}
+
+/// No shade anywhere.
+#[derive(Clone, Debug, Default)]
+pub struct FakeShades(pub Shade);
+
+impl Shades for FakeShades {
+    fn on_roof(&self, _lot: base::CellRect) -> &Shade {
+        &self.0
+    }
+    fn on_the_ground(&self, _area: Rect) -> Shade {
+        self.0.clone()
+    }
+}
+
+impl RoofOutlines for FakeShades {
+    fn shadow_of(&self, _picture: &str, _scale: f64, _links: Option<u32>) -> Shade {
+        self.0.clone()
+    }
+}
+
 /// What hangs over the street: a mark under it is raised to [`crate::Layer::Warning`], and one over a thing it hides
 /// whole is not drawn. Replaces `src/world/overhangs.gd`.
 #[derive(Clone, Debug, Default, PartialEq)]

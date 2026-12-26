@@ -9,7 +9,6 @@
 use crate::EventId;
 use base::{BabyState, Cell, DayResult, Ending, Vec2};
 use facts::WalkPlace;
-use rows::RowId;
 
 /// One thing that happened. Each variant says which signal it stands for by its name; where an event is meant, the row
 /// stands beside the number, since the event may be gone when the line is read.
@@ -65,17 +64,17 @@ pub enum Told {
     BabyStateChanged(BabyState),
 
     // The events.
-    EventTelegraphed(EventId, RowId),
-    EventActivated(EventId, RowId),
-    EventSighted(RowId),
-    EventLitUnmet(RowId),
+    EventTelegraphed(EventId, &'static str),
+    EventActivated(EventId, &'static str),
+    EventSighted(&'static str),
+    EventLitUnmet(&'static str),
     HardFail(String),
-    PursuitWarned(RowId),
-    PursuitBegan(RowId),
-    PursuitCaught(RowId),
-    PursuitCutShort(RowId),
+    PursuitWarned(&'static str),
+    PursuitBegan(&'static str),
+    PursuitCaught(&'static str),
+    PursuitCutShort(&'static str),
     PursuitEnded {
-        row: RowId,
+        row: &'static str,
         shaken_off: bool,
     },
     EncounterSeen {
@@ -95,7 +94,7 @@ pub enum Told {
     PelicanSighted(EventId),
     PelicanExcitedHer(EventId),
     PelicanStruckHer(EventId),
-    PlayerDetained(RowId),
+    PlayerDetained(&'static str),
     PasserByTaken,
     PosterTorn,
     PosterPursuitSent,
@@ -168,6 +167,26 @@ pub struct Thought {
     pub about: &'static str,
     pub thing: Option<EventId>,
     pub called: &'static str,
+}
+
+/// The bubble as it is drawn while a thought stands. Made by `hints`, drawn by `figures`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ThoughtSeen {
+    /// The pictures laid over each other, back to front: name, place in the bubble, tint.
+    pub layers: Vec<(&'static str, base::Rect, base::Color)>,
+    pub size: Vec2,
+    pub sign: Option<SignSeen>,
+    /// 1 while it stands, less as it fades.
+    pub strength: f64,
+}
+
+/// The one sign beside or on the picture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SignSeen {
+    pub picture: &'static str,
+    pub quarter_turns: u8,
+    pub sits_left: bool,
+    pub is_on_the_picture: bool,
 }
 
 /// What a screen or a scene asks for once it is done.

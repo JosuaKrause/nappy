@@ -2,19 +2,20 @@
 //! `events-sent-to-her`.
 
 use crate::{
-    BuildsPlans, DawnsDraw, DayReach, DaysPlans, EventsAtHand, Fronts, GroundForRows, HerNow,
-    InView, LaysLegs, MayGoOn, PlaceBook, PlaceJudge, Told, WayFinder, WhereToStart, WorkClock,
+    BuildsPlans, DawnsDraw, DayReach, EventsAtHand, Fronts, GroundAndPlans, GroundForRows, HerNow,
+    InView, LaysLegs, LocationId, MayGoOn, PlaceBook, PlaceJudge, Spawn, Told, WarnFirst,
+    WayFinder, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
-use facts::{CityMap, EventPlan, Location, PlanId, RouteTree, RunState, TutorialRoute};
-use rows::{Catalogue, DaySpec, RowId};
+use facts::{EventPlan, PlanId, RouteTree, RunState, TutorialRoute, WorldMap};
+use rows::{DaySpec, EventCatalogue, EventDef};
+use std::rc::Rc;
 
 /// Everything who sends things to her asks, lent for one call. The root puts it together from the parts it owns in
 /// separate fields; nothing of it is kept.
 pub struct AroundHer<'a> {
     pub her: &'a HerNow,
-    pub rows: &'a Catalogue,
-    pub map: &'a CityMap,
+    pub rows: &'a EventCatalogue,
     /// The day's routes, as questions: what lies ahead of her on them.
     pub routes: &'a RouteTree,
     /// The first day's way with its lessons; `None` on every other day.
@@ -28,7 +29,8 @@ pub struct AroundHer<'a> {
     pub legs: &'a dyn LaysLegs,
     pub fronts: &'a dyn Fronts,
     pub clock: &'a dyn WorkClock,
-    pub plans: &'a mut dyn DaysPlans,
+    /// The ground of now and the day's plans: what she stands among, and what is changed.
+    pub on: GroundAndPlans<'a>,
     pub judge: &'a mut dyn PlaceJudge,
     pub book: &'a mut dyn PlaceBook,
     pub draw: &'a mut dyn DawnsDraw,
@@ -54,6 +56,17 @@ pub trait SendsToHer: MayGoOn {
     /// The men of a vehicle that has stopped get out.
     fn let_the_officers_out(&mut self, around: &mut AroundHer<'_>);
 
+    /// Which encounters she sees, is touched by and passes, for the counts.
+    fn watch_the_encounters(&mut self, delta: f64, around: &mut AroundHer<'_>);
+    /// Where a warned thing would come now, this long before it does; `None` where its place is no longer good. The
+    /// manager asks each step a warning is up, points the badge there and spawns by the last answer.
+    fn where_it_comes(
+        &self,
+        asked: &WarnFirst,
+        seconds_left: f64,
+        around: &AroundHer<'_>,
+    ) -> Option<WarnedNow>;
+
     /// A day begins with her at the door.
     fn begin_day(&mut self, spec: &DaySpec, around: &mut AroundHer<'_>);
     fn end_day(&mut self);
@@ -63,8 +76,15 @@ pub trait SendsToHer: MayGoOn {
     fn ask(&mut self, ask: SendAsk, around: &mut AroundHer<'_>) -> Sent;
 }
 
+/// Where a warned thing comes.
+#[derive(Clone, Debug)]
+pub struct WarnedNow {
+    pub points_at: Vec2,
+    pub spawn: Spawn,
+}
+
 /// What may be asked of who sends things to her.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub enum SendAsk {
     /// The walk home is owed its things.
     OweTheReturn,
@@ -76,16 +96,16 @@ pub enum SendAsk {
     TheGroundRound(Vec2, f64),
     /// One of these rows waits on her route, `just_ahead` or anywhere on it.
     OnHerRoute {
-        rows: Vec<RowId>,
+        rows: Vec<Rc<EventDef>>,
         size: u32,
         just_ahead: bool,
     },
     /// This plan takes a section of a street over.
-    InASection(Location, EventPlan),
+    InASection(LocationId, Box<EventPlan>),
     /// What she never met is lit once as she comes home.
     WhatSheNeverMet(Vec2),
     /// This row, every so many seconds: the flag `--force`.
-    Force(RowId, f64),
+    Force(Rc<EventDef>, f64),
 }
 
 /// What came of it.
@@ -107,7 +127,13 @@ pub struct FakeSender {
 }
 
 impl MayGoOn for FakeSender {
-    fn may_take(&self, _rule: crate::GoesOnBy, _row: RowId, _leg: &[Vec2]) -> bool {
+    fn may_take(
+        &self,
+        _world: &dyn WorldMap,
+        _rule: crate::GoesOnBy,
+        _row: &Rc<EventDef>,
+        _leg: &[Vec2],
+    ) -> bool {
         true
     }
 }
@@ -120,6 +146,15 @@ impl SendsToHer for FakeSender {
     fn place_what_is_owed(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
     fn watch_what_sets_off(&mut self, _around: &mut AroundHer<'_>) {}
     fn let_the_officers_out(&mut self, _around: &mut AroundHer<'_>) {}
+    fn watch_the_encounters(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
+    fn where_it_comes(
+        &self,
+        _asked: &WarnFirst,
+        _left: f64,
+        _around: &AroundHer<'_>,
+    ) -> Option<WarnedNow> {
+        None
+    }
     fn begin_day(&mut self, _spec: &DaySpec, _around: &mut AroundHer<'_>) {}
     fn end_day(&mut self) {}
     fn owed(&self) -> u32 {

@@ -1,7 +1,8 @@
 //! Her: what the others read of her, and what is told to her.
 
 use base::{GroundShape, HerGround, Vec2};
-use rows::RowId;
+use rows::EventDef;
+use std::rc::Rc;
 
 /// Her as every other part reads her: a value made right after her own step and made again after orders were carried
 /// out ([`crate::StepPart::HerOrders`]). Before her step the resistance and the day are handed the one of the step
@@ -153,7 +154,7 @@ pub trait ExcitementSources {
     /// Whether its own way ends her day with her standing still.
     fn will_be_lethal(&self, source: SourceId, her: &HerNow) -> bool;
     /// Its row, `None` for one of the crowd.
-    fn row_of(&self, source: SourceId) -> Option<RowId>;
+    fn row_of(&self, source: SourceId) -> Option<Rc<EventDef>>;
 }
 
 /// One thing that costs her.
@@ -192,7 +193,7 @@ impl ExcitementSources for FakeSources {
     fn will_be_lethal(&self, source: SourceId, _her: &HerNow) -> bool {
         self.line(source).3
     }
-    fn row_of(&self, _source: SourceId) -> Option<RowId> {
+    fn row_of(&self, _source: SourceId) -> Option<Rc<EventDef>> {
         None
     }
 }

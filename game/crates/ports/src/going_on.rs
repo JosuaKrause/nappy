@@ -1,7 +1,9 @@
 //! **The seam "may it go on this way".**
 
 use base::Vec2;
-use rows::RowId;
+use facts::WorldMap;
+use rows::EventDef;
+use std::rc::Rc;
 
 /// Whether a thing that walks or drives through may take this way next.
 ///
@@ -12,7 +14,13 @@ use rows::RowId;
 /// [`LaysLegs`].
 pub trait MayGoOn {
     /// Whether `row` may take `leg`, whose first point is where it stands.
-    fn may_take(&self, rule: GoesOnBy, row: RowId, leg: &[Vec2]) -> bool;
+    fn may_take(
+        &self,
+        world: &dyn WorldMap,
+        rule: GoesOnBy,
+        row: &Rc<EventDef>,
+        leg: &[Vec2],
+    ) -> bool;
 }
 
 /// The rule an event goes on by, kept in the event and written into its save.
@@ -31,30 +39,42 @@ pub enum GoesOnBy {
 /// director asks it as well, to know a whole way before it sends the thing.
 pub trait LaysLegs {
     /// The next leg from `at`, headed `heading`, away from her where two are as good; empty where none may be taken.
-    fn next_leg(&self, may: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2>;
+    fn next_leg(&self, world: &dyn WorldMap, may: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2>;
     /// The leg that leaves the picture by the way `out`; empty where there is none.
-    fn leg_out_by(&self, may: &dyn MayGoOn, asked: &LegAsk, out: Vec2) -> Vec<Vec2>;
+    fn leg_out_by(
+        &self,
+        world: &dyn WorldMap,
+        may: &dyn MayGoOn,
+        asked: &LegAsk,
+        out: Vec2,
+    ) -> Vec<Vec2>;
     /// `path` as this row drives it, its corners as the arcs its vehicle takes.
-    fn driven(&self, row: RowId, path: &[Vec2]) -> Vec<Vec2>;
+    fn driven(&self, world: &dyn WorldMap, row: &Rc<EventDef>, path: &[Vec2]) -> Vec<Vec2>;
 }
 
 /// Who asks for a leg, and from where.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct LegAsk {
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     pub rule: GoesOnBy,
     pub at: Vec2,
     pub heading: Vec2,
     pub her: Vec2,
 }
 
-/// Answers what a test or a recording says.
+/// Answers what a test or a recording says, by the row's id and the leg.
 #[derive(Debug, Default)]
-pub struct FakeMayGoOn(pub crate::Answers<(RowId, Vec<Vec2>), bool>);
+pub struct FakeMayGoOn(pub crate::Answers<(&'static str, Vec<Vec2>), bool>);
 
 impl MayGoOn for FakeMayGoOn {
-    fn may_take(&self, rule: GoesOnBy, row: RowId, leg: &[Vec2]) -> bool {
-        rule == GoesOnBy::AnyWay || self.0.of((row, leg.to_vec()))
+    fn may_take(
+        &self,
+        _world: &dyn WorldMap,
+        rule: GoesOnBy,
+        row: &Rc<EventDef>,
+        leg: &[Vec2],
+    ) -> bool {
+        rule == GoesOnBy::AnyWay || self.0.of((row.id(), leg.to_vec()))
     }
 }
 
@@ -63,18 +83,24 @@ impl MayGoOn for FakeMayGoOn {
 pub struct FakeLegs(pub crate::Answers<Vec2, Vec<Vec2>>);
 
 impl LaysLegs for FakeLegs {
-    fn next_leg(&self, may: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2> {
+    fn next_leg(&self, world: &dyn WorldMap, may: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2> {
         let leg = self.0.of(asked.at);
-        if may.may_take(asked.rule, asked.row, &leg) {
+        if may.may_take(world, asked.rule, &asked.row, &leg) {
             leg
         } else {
             Vec::new()
         }
     }
-    fn leg_out_by(&self, may: &dyn MayGoOn, asked: &LegAsk, _out: Vec2) -> Vec<Vec2> {
-        self.next_leg(may, asked)
+    fn leg_out_by(
+        &self,
+        world: &dyn WorldMap,
+        may: &dyn MayGoOn,
+        asked: &LegAsk,
+        _out: Vec2,
+    ) -> Vec<Vec2> {
+        self.next_leg(world, may, asked)
     }
-    fn driven(&self, _row: RowId, path: &[Vec2]) -> Vec<Vec2> {
+    fn driven(&self, _world: &dyn WorldMap, _row: &Rc<EventDef>, path: &[Vec2]) -> Vec<Vec2> {
         path.to_vec()
     }
 }

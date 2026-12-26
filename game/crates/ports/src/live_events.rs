@@ -6,18 +6,19 @@
 //! `EventManager` gave out.
 
 use crate::{EventId, WarningId};
-use base::{Cell, Color, GroundShape, Rect, Vec2};
-use facts::{EventPlan, EventSave, Location, PlanId};
-use rows::RowId;
+use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
+use facts::{BodyOwner, CityNow, EventPlan, EventSave, PlanId, WorldMap};
+use rows::EventDef;
+use std::rc::Rc;
 
 /// What others read of one live event. Nothing here is worked out by a reader again: a flag says what the event answers
 /// for itself, a reach how far.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct EventNow {
     pub id: EventId,
     /// The plan it came from, `None` for one a scene or a task sent.
     pub plan: Option<PlanId>,
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     /// Its name in the log, which tells two of a row apart.
     pub logged_name: String,
     pub place: Vec2,
@@ -108,12 +109,12 @@ pub struct GuardNow {
 }
 
 /// What a vehicle that lets men out is, for the director that sends them.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct VehicleNow {
     pub has_parked: bool,
     /// How many still have to get out, and as which row.
     pub officers_owed: u32,
-    pub lets_out: Option<RowId>,
+    pub lets_out: Option<Rc<EventDef>>,
     /// The ways from its door where one may get out clear of her, best first.
     pub doors: Vec<Vec<Vec2>>,
 }
@@ -149,10 +150,10 @@ pub trait LiveEvents {
 }
 
 /// A warning at the picture's edge.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct WarningNow {
     pub id: WarningId,
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     pub logged_name: String,
     pub points_at: Vec2,
     pub seconds_left: f64,
@@ -163,27 +164,55 @@ pub struct WarningNow {
 /// the number it is given in the same step.
 pub trait EventsAtHand: LiveEvents {
     /// Sets an event down.
-    fn spawn(&mut self, asked: &Spawn) -> EventId;
+    fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId;
     /// Puts a warning up; its event is spawned when the time is over. `None` where no place is found.
-    fn warn_first(&mut self, asked: &WarnFirst) -> Option<WarningId>;
+    fn warn_first(&mut self, on: &mut GroundAndPlans<'_>, asked: &WarnFirst) -> Option<WarningId>;
     /// Tells a live event something. A number that finds nothing is let pass, since the event may have ended this step.
-    fn tell(&mut self, id: EventId, word: EventWord);
+    fn tell(&mut self, on: &mut GroundAndPlans<'_>, id: EventId, word: EventWord);
     /// Brings the plan's event into the world now, or takes it out and keeps its state in the plan.
-    fn stream(&mut self, plan: PlanId, into_the_world: bool) -> Option<EventId>;
+    fn stream(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        plan: PlanId,
+        into_the_world: bool,
+    ) -> Option<EventId>;
     /// The plan's event stands at its plan's new place.
-    fn move_the_body(&mut self, plan: PlanId);
+    fn move_the_body(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId);
     /// The plans `gone` leave the street for `new` in one step, so that no gap is seen; the new event where it is live.
-    fn swap_section(&mut self, gone: &[PlanId], new: PlanId) -> Option<EventId>;
+    fn swap_section(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        gone: &[PlanId],
+        new: PlanId,
+    ) -> Option<EventId>;
     /// Whether the plan's waiting event may set off unseen.
     fn may_set_off(&self, plan: PlanId) -> bool;
     /// Lets it set off.
-    fn set_off(&mut self, plan: PlanId) -> bool;
+    fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> bool;
+}
+
+/// What an event that comes, goes or moves is written on: the ground its body shuts, and the plan that keeps its state.
+/// Handed along with each word to [`EventsAtHand`], since both change at once and the next question reads them.
+pub struct GroundAndPlans<'a> {
+    pub ground: &'a mut dyn HoldsGround,
+    pub plans: &'a mut dyn DaysPlans,
+}
+
+/// The ground of now, to read and to hold: the city with its day, or the building. The root implements it over the map and
+/// [`facts::Today`], which it owns in separate fields.
+pub trait HoldsGround: WorldMap {
+    /// The city, `None` in the building.
+    fn city(&self) -> Option<CityNow<'_>>;
+    /// A body shuts these tiles, and these lanes of theirs where it leaves some open. Whatever the same one held before
+    /// is open again.
+    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: &ShutLanes);
+    fn release(&mut self, owner: BodyOwner);
 }
 
 /// An event to set down.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Spawn {
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     pub at: Vec2,
     pub facing: Vec2,
     /// Its route, empty for one that stands.
@@ -197,9 +226,9 @@ pub struct Spawn {
 }
 
 /// A warning to put up, and what comes after it.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct WarnFirst {
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     pub way: ComesBy,
     pub is_the_pelican: bool,
     /// Whether it is tried again where its place is no longer good when the time is over.
@@ -227,7 +256,7 @@ pub enum ComesBy {
 }
 
 /// What a live event may be told. The old game's calls of an `EventInstance` from another part are these, one each.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub enum EventWord {
     /// It ends and goes out of sight.
     Retire,
@@ -240,7 +269,7 @@ pub enum EventWord {
     HoldStill(f64),
     /// One of its men is out, as this event.
     LetOut(EventId),
-    LetsOutAs(RowId),
+    LetsOutAs(Rc<EventDef>),
     /// It notices her here, with this notice in place of its own, and stands for it or not.
     NoticeHer {
         her: Vec2,
@@ -276,10 +305,10 @@ pub struct DoorIn {
 
 /// What a look draws an event from. It is made for every event the picture may show, once a step, and holds nothing a
 /// look could decide anything by.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct EventSeen {
     pub id: EventId,
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     pub place: Vec2,
     /// The place of the step before; a picture is drawn between the two.
     pub place_before: Vec2,
@@ -306,6 +335,8 @@ pub struct EventSeen {
     /// The caret over it, `None` for none.
     pub caret: Option<Caret>,
     pub guard: Option<GuardNow>,
+    /// The pieces a barrier of several is made of: each piece's name and where it stands.
+    pub pieces: Vec<(&'static str, Vec2)>,
     /// Somebody it holds, where he stood and his coat.
     pub holds: Option<(Vec2, Color)>,
     /// The birds or beasts it is made of: place round its own, velocity, and how far each is in its stride.
@@ -382,7 +413,7 @@ impl LiveEvents for FakeEvents {
 }
 
 impl EventsAtHand for FakeEvents {
-    fn spawn(&mut self, asked: &Spawn) -> EventId {
+    fn spawn(&mut self, _on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
         self.spawned.push(asked.clone());
         let id = EventId {
             seat: u32::try_from(self.spawned.len()).expect("few"),
@@ -391,28 +422,38 @@ impl EventsAtHand for FakeEvents {
         self.ids.push(id);
         id
     }
-    fn warn_first(&mut self, asked: &WarnFirst) -> Option<WarningId> {
+    fn warn_first(&mut self, _on: &mut GroundAndPlans<'_>, asked: &WarnFirst) -> Option<WarningId> {
         self.warned.push(asked.clone());
         u32::try_from(self.warned.len()).ok().map(WarningId)
     }
-    fn tell(&mut self, id: EventId, word: EventWord) {
+    fn tell(&mut self, _on: &mut GroundAndPlans<'_>, id: EventId, word: EventWord) {
         self.told.push((id, word));
     }
-    fn stream(&mut self, plan: PlanId, into_the_world: bool) -> Option<EventId> {
+    fn stream(
+        &mut self,
+        _on: &mut GroundAndPlans<'_>,
+        plan: PlanId,
+        into_the_world: bool,
+    ) -> Option<EventId> {
         self.streamed.push((plan, into_the_world));
         None
     }
-    fn move_the_body(&mut self, plan: PlanId) {
+    fn move_the_body(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId) {
         self.moved.push(plan);
     }
-    fn swap_section(&mut self, gone: &[PlanId], new: PlanId) -> Option<EventId> {
+    fn swap_section(
+        &mut self,
+        _on: &mut GroundAndPlans<'_>,
+        gone: &[PlanId],
+        new: PlanId,
+    ) -> Option<EventId> {
         self.swapped.push((gone.to_vec(), new));
         None
     }
     fn may_set_off(&self, plan: PlanId) -> bool {
         self.may_set_off.contains(&plan)
     }
-    fn set_off(&mut self, plan: PlanId) -> bool {
+    fn set_off(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId) -> bool {
         self.may_set_off(plan)
     }
 }
@@ -436,7 +477,7 @@ pub trait DaysPlans {
 }
 
 /// What changes of a plan after it was laid.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub enum PlanChange {
     /// It never comes again.
     Spend,
@@ -444,11 +485,11 @@ pub enum PlanChange {
     /// It stands here, turned this way.
     StandAt(Vec2, Vec2),
     /// The state its event left with, for the next time it streams in.
-    Keep(EventSave),
+    Keep(Box<EventSave>),
     /// It became the loudspeaker mast of this name.
     BeTheMast(String),
     /// It holds this location, or gave it back.
-    Hold(Option<Location>),
+    Hold(Option<crate::LocationId>),
     /// Its tiles, where they are laid anew.
     Cover(Vec<Cell>),
 }
@@ -491,5 +532,53 @@ impl DaysPlans for FakePlans {
     }
     fn keep_free(&mut self, ground: base::CellRect) {
         self.kept_free.push(ground);
+    }
+}
+
+/// Any world of a test, with what was laid on its ground written down. The world itself does not change: a test that needs
+/// ground shut by a body draws it shut.
+#[derive(Debug)]
+pub struct FakeGround<W> {
+    pub world: W,
+    pub held: Vec<(BodyOwner, Vec<Cell>)>,
+}
+
+impl<W: WorldMap> WorldMap for FakeGround<W> {
+    fn blocked(&self) -> &facts::BlockedLayer {
+        self.world.blocked()
+    }
+    fn day_record_version(&self) -> i64 {
+        self.world.day_record_version()
+    }
+    fn fixtures(&self) -> &facts::CityFixtures {
+        self.world.fixtures()
+    }
+    fn grid(&self) -> &base::TileGrid {
+        self.world.grid()
+    }
+    fn ground_rule(&self) -> &base::GroundRule {
+        self.world.ground_rule()
+    }
+    fn size_in_tiles(&self) -> Cell {
+        self.world.size_in_tiles()
+    }
+    fn is_walkable(&self, tile: Cell) -> bool {
+        self.world.is_walkable(tile)
+    }
+    fn walk_tiles(&self) -> &[u8] {
+        self.world.walk_tiles()
+    }
+}
+
+impl<W: WorldMap> HoldsGround for FakeGround<W> {
+    fn city(&self) -> Option<CityNow<'_>> {
+        None
+    }
+    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], _lanes_shut: &ShutLanes) {
+        self.release(owner);
+        self.held.push((owner, tiles.to_vec()));
+    }
+    fn release(&mut self, owner: BodyOwner) {
+        self.held.retain(|(here, _)| *here != owner);
     }
 }

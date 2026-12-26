@@ -17,6 +17,140 @@ pub trait Fronts {
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow>;
     /// The front whose door is on this tile's sidewalk.
     fn front_at(&self, tile: Cell) -> Option<FrontNow>;
+    /// The front's parts, for a fire that is drawn on it.
+    fn parts(&self, front: &FrontNow) -> FrontParts;
+}
+
+/// The parts of one front.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FrontParts {
+    /// Each window: its column and floor, and its middle.
+    pub windows: Vec<(Cell, Vec2)>,
+    /// Those that are two floors high, and those no flame comes out of.
+    pub tall: Vec<Cell>,
+    pub kept_from_fire: Vec<Cell>,
+    /// The stretches of wall with nothing on them, each from where to where.
+    pub open_wall: Vec<(f64, f64)>,
+    /// The px of the wall's upper edge, and the rows of roof over it.
+    pub head: f64,
+    pub roof_rows: u32,
+    /// What stands out of the wall: the picture's name and where it lies.
+    pub standing_out: Vec<(&'static str, Rect)>,
+}
+
+/// What is laid on the made city and what lies under it, as others ask for it. Implemented by `city-dressing`; the
+/// street, the ground, the houses and the posters ask.
+pub trait Dressing {
+    /// Which piece of ground this tile is laid with on this day, by its number in [`rows::ground_tiles`].
+    fn ground_of(&self, city: facts::CityNow<'_>, tile: Cell, day: u32) -> i64;
+    /// Everything laid out: sacks, litter, fixtures. The picture's name and where it stands.
+    fn laid(&self) -> &[(&'static str, Vec2)];
+    /// The heaps on ground a plan needs are moved aside.
+    fn make_way_for(&mut self, tiles: &[Cell]);
+    /// The tag on the front before this tile, and whether that front keeps bare.
+    fn tag_at(&self, tile: Cell) -> Option<TagNow>;
+    fn keeps_bare(&self, tile: Cell) -> bool;
+}
+
+/// A tag on a wall: its sign, which of its pictures, and how far along the wall it is moved.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TagNow {
+    pub sign: rows::GraffitiSign,
+    pub picture: u32,
+    pub shift: f64,
+}
+
+/// A city with one kind of ground and what a test lays on it.
+#[derive(Clone, Debug, Default)]
+pub struct FakeDressing {
+    pub ground: i64,
+    pub laid: Vec<(&'static str, Vec2)>,
+    pub tags: Vec<(Cell, TagNow)>,
+    pub moved_from: Vec<Cell>,
+}
+
+impl Dressing for FakeDressing {
+    fn ground_of(&self, _city: facts::CityNow<'_>, _tile: Cell, _day: u32) -> i64 {
+        self.ground
+    }
+    fn laid(&self) -> &[(&'static str, Vec2)] {
+        &self.laid
+    }
+    fn make_way_for(&mut self, tiles: &[Cell]) {
+        self.moved_from.extend_from_slice(tiles);
+    }
+    fn tag_at(&self, tile: Cell) -> Option<TagNow> {
+        self.tags
+            .iter()
+            .find(|(at, _)| *at == tile)
+            .map(|(_, tag)| *tag)
+    }
+    fn keeps_bare(&self, _tile: Cell) -> bool {
+        false
+    }
+}
+
+/// The windows of a house as they were dealt, and who moves behind them. Implemented by `city-dressing`, asked by
+/// `houses`.
+pub trait Windows {
+    /// The picture of the window in this column and floor, by day or lit; `None` for a wall.
+    fn look_at(&self, house: u32, window: Cell, is_lit: bool) -> Option<&'static str>;
+    fn is_tall(&self, house: u32, window: Cell) -> bool;
+    /// The window whose lamp this one shares.
+    fn lights_with(&self, house: u32, window: Cell) -> Cell;
+    /// Who moves in the room now: the picture's name and how far along the room, 0 to 1.
+    fn mover_at(&self, house: u32, window: Cell, clock: f64) -> Option<(&'static str, f64)>;
+}
+
+/// How somebody who stands shifts about: a picture's number that changes with the clock, told apart by a seed.
+/// Implemented by `figures`; whoever draws a guard, an officer or one who waits asks.
+pub trait StandingMotion {
+    /// Which frame of a figure that has stood since `stood_since` it shows now; `keeps_its_head` for one that looks at
+    /// her.
+    fn frame(&self, seed: u32, now: f64, stood_since: f64, keeps_its_head: bool) -> u32;
+}
+
+/// The lessons' routes of the first days, by the walk a day has. Implemented by `routes`; asked where a day is dressed
+/// before its own route is chosen.
+pub trait LessonRoutes {
+    fn route_for(&self, walk: rows::day_spec::TutorialWalk) -> Option<&facts::TutorialRoute>;
+}
+
+/// The way of the escape, and the building's plan. Implemented by `escape-building`, asked by the planner of a day.
+pub trait PlansTheEscape {
+    /// Where the city's stretch begins and which exits it may end at, each with its way.
+    fn ways_out(&self, city: facts::CityNow<'_>) -> Vec<(base::CityExit, Vec<Vec2>)>;
+    /// What stands in the building.
+    fn plans_of_the_building(&self, rows: &rows::EventCatalogue) -> Vec<facts::EventPlan>;
+}
+
+/// The day as the screens, the log and the counts read it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DayNow {
+    pub day: u32,
+    pub phase: base::DayPhase,
+    pub is_running: bool,
+    pub seconds_left: f64,
+    pub seconds_total: f64,
+    pub exit_taken: Option<base::CityExit>,
+}
+
+/// The day's task as others read it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ResistanceNow {
+    pub step: Option<u32>,
+    /// Where she has to go for it, and how far she is in what she does there, 0 to 1.
+    pub contact: Option<Vec2>,
+    pub share_done: f64,
+}
+
+/// The keys and the touch buttons as the screens read them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ControlsNow {
+    pub is_a_joystick: bool,
+    pub is_left_handed: bool,
+    /// The ground of the screen the buttons cover.
+    pub covered: Vec<Rect>,
 }
 
 /// One front as others need it.
@@ -56,6 +190,8 @@ pub trait KeptWalk {
     fn forget(&mut self);
     /// Tiles from the door, by the map's own numbering of tiles; -1 where none lead.
     fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32];
+    /// As above from every tile round `ground`.
+    fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32];
 }
 
 /// The cordon as the resistance commands it. Implemented by `the-cordon`.
@@ -137,6 +273,49 @@ impl Fronts for FakeFronts {
     }
     fn front_at(&self, _tile: Cell) -> Option<FrontNow> {
         self.0.first().copied()
+    }
+    fn parts(&self, _front: &FrontNow) -> FrontParts {
+        FrontParts::default()
+    }
+}
+
+/// A first day, windows and a motion with nothing to them.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FakeStill;
+
+impl Windows for FakeStill {
+    fn look_at(&self, _house: u32, _window: Cell, _is_lit: bool) -> Option<&'static str> {
+        None
+    }
+    fn is_tall(&self, _house: u32, _window: Cell) -> bool {
+        false
+    }
+    fn lights_with(&self, _house: u32, window: Cell) -> Cell {
+        window
+    }
+    fn mover_at(&self, _house: u32, _window: Cell, _clock: f64) -> Option<(&'static str, f64)> {
+        None
+    }
+}
+
+impl StandingMotion for FakeStill {
+    fn frame(&self, _seed: u32, _now: f64, _stood_since: f64, _keeps_its_head: bool) -> u32 {
+        0
+    }
+}
+
+impl LessonRoutes for FakeStill {
+    fn route_for(&self, _walk: rows::day_spec::TutorialWalk) -> Option<&facts::TutorialRoute> {
+        None
+    }
+}
+
+impl PlansTheEscape for FakeStill {
+    fn ways_out(&self, _city: facts::CityNow<'_>) -> Vec<(base::CityExit, Vec<Vec2>)> {
+        Vec::new()
+    }
+    fn plans_of_the_building(&self, _rows: &rows::EventCatalogue) -> Vec<facts::EventPlan> {
+        Vec::new()
     }
 }
 
@@ -225,6 +404,9 @@ impl KeptWalk for FakePark {
     fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32] {
         self.laid.push((door, shut.to_vec()));
         &self.lengths
+    }
+    fn outside(&mut self, ground: CellRect, shut: &[Cell]) -> &[i32] {
+        self.lay(ground.position, shut)
     }
 }
 

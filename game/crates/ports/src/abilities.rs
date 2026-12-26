@@ -5,12 +5,13 @@
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
 
 use crate::{
-    ChaseWays, EventPhase, Fronts, HerNow, HerOrder, HutLines, InView, LaysLegs, MayGoOn,
-    PassersBy, PastHer, Told, Turns, WayFinder,
+    ChaseWays, EventPhase, Fronts, HerNow, HerOrder, HoldsGround, HutLines, InView, LaysLegs,
+    MayGoOn, PassersBy, PastHer, Told, Turns, WayFinder,
 };
 use base::{GroundShape, Random, Vec2};
-use facts::{CityMap, EventSave};
-use rows::{Catalogue, RowId};
+use facts::EventSave;
+use rows::{EventCatalogue, EventDef};
+use std::rc::Rc;
 
 /// One thing an event can do. Replaces `src/events/simulation/behaviours/event_behaviour.gd`.
 pub trait Ability {
@@ -93,7 +94,7 @@ pub enum Begin {
 /// The core of an event as its abilities see it.
 pub trait EventCore {
     fn id(&self) -> crate::EventId;
-    fn row(&self) -> RowId;
+    fn row(&self) -> &Rc<EventDef>;
     fn place(&self) -> Vec2;
     fn heading(&self) -> Vec2;
     /// px covered since it began.
@@ -134,8 +135,8 @@ pub trait EventCore {
 /// What an event's step is lent: her, the ground, the crowd it may ask, and two lists to tell by.
 pub struct AroundAnEvent<'a> {
     pub her: &'a HerNow,
-    pub rows: &'a Catalogue,
-    pub map: &'a CityMap,
+    pub rows: &'a EventCatalogue,
+    pub ground: &'a mut dyn HoldsGround,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,
     pub chase: &'a mut dyn ChaseWays,
@@ -155,7 +156,7 @@ pub struct AroundAnEvent<'a> {
 #[derive(Clone, Debug)]
 pub struct FakeCore {
     pub id: crate::EventId,
-    pub row: RowId,
+    pub row: Rc<EventDef>,
     pub place: Vec2,
     pub heading: Vec2,
     pub travelled: f64,
@@ -176,14 +177,14 @@ pub struct FakeCore {
 
 impl FakeCore {
     /// A running event of `row` at `place`, headed down the picture.
-    pub fn of(row: RowId, place: Vec2) -> Self {
+    pub fn of(row: &Rc<EventDef>, place: Vec2) -> Self {
         let down = Vec2::new(0.0, 1.0);
         Self {
             id: crate::EventId {
                 seat: 0,
                 filling: 1,
             },
-            row,
+            row: Rc::clone(row),
             place,
             heading: down,
             travelled: 0.0,
@@ -207,8 +208,8 @@ impl EventCore for FakeCore {
     fn id(&self) -> crate::EventId {
         self.id
     }
-    fn row(&self) -> RowId {
-        self.row
+    fn row(&self) -> &Rc<EventDef> {
+        &self.row
     }
     fn place(&self) -> Vec2 {
         self.place

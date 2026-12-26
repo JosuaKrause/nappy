@@ -6,7 +6,7 @@
 
 use crate::{CarId, CrowdId, WalkerId};
 use base::{Cell, Color, HerGround, Rect, StreetLane, Vec2, VehicleFootprint};
-use facts::{DrivenWay, GateId, Mover};
+use facts::{DrivenWay, GateId, Mover, WorldMap};
 
 /// Who walks near an event. `crowd-keeper` implements it.
 pub trait PassersBy {
@@ -173,6 +173,7 @@ pub struct Streets<'a> {
     pub past_her: &'a dyn PastHer,
     pub turns: &'a dyn Turns,
     pub ways: &'a dyn crate::WayFinder,
+    pub world: &'a dyn WorldMap,
 }
 
 /// Who is on the road, whose junction is whose, and where a gap is. `cars` implements it; `walkers` and `crowd-keeper`
@@ -328,6 +329,86 @@ pub struct BerthAsk {
     pub at: Vec2,
     pub heading: Vec2,
     pub speed: f64,
+}
+
+/// The field round her the crowd lives in. `walkers` implements it, the keeper moves it.
+pub trait CrowdField {
+    fn center_on(&mut self, at: Vec2);
+    /// The whole city is the field, behind the title.
+    fn use_city_view(&mut self, is_on: bool);
+    fn has_left(&self, at: Vec2) -> bool;
+    /// Where nobody is set down in sight of an edge.
+    fn well_inside(&self) -> Rect;
+    /// From where to where along the corridors that run up, or across.
+    fn along_bounds(&self, runs_up: bool) -> (f64, f64);
+    /// The first and the last corridor of the field that runs so, round `here` where one is given.
+    fn corridors(&self, runs_up: bool, here: Option<f64>) -> (i32, i32);
+}
+
+/// Where in the lanes a body may be set down. `walkers` implements it. The rooftop camera of the title asks it too.
+pub trait LanePlaces {
+    /// The stretches of `lane` inside `bounds` a body may stand on.
+    fn stretches_within(&self, lane: LaneKey, bounds: (f64, f64)) -> Vec<(f64, f64)>;
+    /// The place at `roll` (0 to 1) of all of them together, `None` where there is none.
+    fn place_within(&self, lane: LaneKey, bounds: (f64, f64), roll: f64) -> Option<f64>;
+}
+
+/// The city seen from above behind the title: where the camera goes. `figures` implements it, the keeper asks, so that
+/// nobody comes into its picture from nowhere.
+pub trait PanOverTheCity {
+    fn picture_at(&self, moment: f64) -> Rect;
+    fn is_unseen(&self, at: Vec2, moment: f64) -> bool;
+    /// The next body that comes in after `now`: its lane, where along it, and when.
+    fn next(&mut self, now: f64) -> Option<(LaneKey, f64, f64)>;
+}
+
+/// A field, places and a pan over a still square.
+#[derive(Clone, Copy, Debug)]
+pub struct FakeField(pub Rect);
+
+impl CrowdField for FakeField {
+    fn center_on(&mut self, at: Vec2) {
+        self.0 = Rect::at(at - self.0.size / 2.0, self.0.size);
+    }
+    fn use_city_view(&mut self, _is_on: bool) {}
+    fn has_left(&self, at: Vec2) -> bool {
+        !self.0.has_point(at)
+    }
+    fn well_inside(&self) -> Rect {
+        self.0
+    }
+    fn along_bounds(&self, runs_up: bool) -> (f64, f64) {
+        let (from, to) = (self.0.position, self.0.end());
+        if runs_up {
+            (from.y(), to.y())
+        } else {
+            (from.x(), to.x())
+        }
+    }
+    fn corridors(&self, _runs_up: bool, _here: Option<f64>) -> (i32, i32) {
+        (0, 0)
+    }
+}
+
+impl LanePlaces for FakeField {
+    fn stretches_within(&self, _lane: LaneKey, bounds: (f64, f64)) -> Vec<(f64, f64)> {
+        vec![bounds]
+    }
+    fn place_within(&self, _lane: LaneKey, bounds: (f64, f64), roll: f64) -> Option<f64> {
+        Some(bounds.0 + (bounds.1 - bounds.0) * roll)
+    }
+}
+
+impl PanOverTheCity for FakeField {
+    fn picture_at(&self, _moment: f64) -> Rect {
+        self.0
+    }
+    fn is_unseen(&self, at: Vec2, _moment: f64) -> bool {
+        !self.0.has_point(at)
+    }
+    fn next(&mut self, _now: f64) -> Option<(LaneKey, f64, f64)> {
+        None
+    }
 }
 
 /// A crowd of a test: its bodies, its walkers to take, and a line at each hut that really is one.
@@ -525,5 +606,30 @@ impl Turns for FakePastHer {
                 turn.exit_heading
             },
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FakeCrowd, HutLines, InLine};
+    use crate::WalkerId;
+    use facts::GateId;
+
+    #[test]
+    fn the_hut_of_a_test_takes_one_at_a_time_and_frees_only_when_they_leave() {
+        let (hut, first, second) = (
+            GateId(0),
+            InLine::Walker(WalkerId(1)),
+            InLine::Walker(WalkerId(2)),
+        );
+        let mut street = FakeCrowd::default();
+        street.join(hut, first);
+        street.join(hut, second);
+        assert!(!street.admit(hut, second), "the second in the line waits");
+        assert!(street.admit(hut, first));
+        assert_eq!(street.place_of(hut, second), Some(0));
+        assert!(!street.admit(hut, second), "somebody is inside");
+        street.leave(hut, first);
+        assert!(street.admit(hut, second));
     }
 }

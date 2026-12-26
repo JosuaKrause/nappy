@@ -6,8 +6,9 @@
 
 use crate::{LocationId, UnitId};
 use base::{Cell, Rect, Vec2};
-use facts::{EventPlan, Location, PlanId};
-use rows::RowId;
+use facts::{CityNow, EventPlan, Location, PlanId};
+use rows::EventDef;
+use std::rc::Rc;
 
 /// Judges a place for a row by every rule of the street. Implemented by `dawn-draws` over the rules of `street-judge`;
 /// dawn's phases ask it too. Replaces `src/events/model/location_ground.gd` and its one real answerer.
@@ -23,17 +24,23 @@ pub trait PlaceJudge {
     /// tiles are asked in the order given, which decides the place and so belongs to how the game plays.
     fn offer_on(
         &mut self,
-        row: RowId,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
         location: &Location,
         tiles: &[Cell],
         among: &[&EventPlan],
     ) -> Option<EventPlan>;
     /// As [`PlaceJudge::offer_on`] over every tile of the location that suits the row.
-    fn offer(&mut self, row: RowId, location: &Location, among: &[&EventPlan])
-    -> Option<EventPlan>;
+    fn offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<EventPlan>;
     /// The tiles of `tiles` her walk may use for this row: none short of a road its vehicle needs, and for a fire only on
     /// a street that may burn.
-    fn suited(&mut self, row: RowId, tiles: &[Cell]) -> Vec<Cell>;
+    fn suited(&mut self, city: CityNow<'_>, row: &Rc<EventDef>, tiles: &[Cell]) -> Vec<Cell>;
     /// Whether some streets of the day may burn, and this tile is on one.
     fn is_on_a_fire_street(&self, tile: Cell) -> Option<bool>;
 }
@@ -75,14 +82,15 @@ pub trait DawnsDraw {
     /// Works on toward `unit` until `spent` says that this step's time is over; true once it is worked out.
     fn work_towards(
         &mut self,
+        city: CityNow<'_>,
         unit: UnitId,
         among: &[&EventPlan],
         spent: &mut dyn FnMut() -> bool,
     ) -> bool;
     /// Looks again at one worked-out unit whose surroundings may have changed; true where it has to be worked anew.
-    fn read_one_again(&mut self, among: &[&EventPlan]) -> bool;
+    fn read_one_again(&mut self, city: CityNow<'_>, among: &[&EventPlan]) -> bool;
     /// Draws the unit, worked out before or not, and gives its plans in their order.
-    fn draw(&mut self, unit: UnitId, among: &[&EventPlan]) -> Vec<EventPlan>;
+    fn draw(&mut self, city: CityNow<'_>, unit: UnitId, among: &[&EventPlan]) -> Vec<EventPlan>;
 }
 
 /// How far a unit is worked out ahead.
@@ -105,13 +113,13 @@ pub trait DayReach {
     /// The walk from home, empty for none.
     fn way_from_home(&self, tile: Cell) -> Vec<Cell>;
     /// Shuts more ground.
-    fn shut_more(&mut self, placed: &[&EventPlan]);
+    fn shut_more(&mut self, city: CityNow<'_>, placed: &[&EventPlan]);
     /// A place whose way from home is kept known from now on.
     fn keep_a_way_to(&mut self, tile: Option<Cell>);
     /// Works on what is kept until `spent`; true once it stands.
-    fn work_ahead(&mut self, spent: &mut dyn FnMut() -> bool) -> bool;
+    fn work_ahead(&mut self, city: CityNow<'_>, spent: &mut dyn FnMut() -> bool) -> bool;
     /// The day's reach if `more` were shut as well, asked about one tile. For a target that may not lose its way.
-    fn would_reach(&self, tile: Cell, more: &[&EventPlan]) -> bool;
+    fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool;
 }
 
 /// How much of a step's time work done ahead may take. The shell's clock stands behind it in the game, a fixed one in
@@ -138,8 +146,8 @@ impl WorkClock for FakeClock {
 /// taken is held until it is given back.
 #[derive(Debug, Default)]
 pub struct FakePlaces {
-    /// What the judge offers, by the row and the place's own tiles; `None` for a refusal.
-    pub offers: crate::Answers<(RowId, base::CellRect), Option<EventPlan>>,
+    /// What the judge offers, by the row's id and the place's own tiles; `None` for a refusal.
+    pub offers: crate::Answers<(&'static str, base::CellRect), Option<EventPlan>>,
     /// The places by their number, and who holds each.
     pub places: Vec<(Location, Option<PlanId>)>,
     /// The tiles that lie on a street that may burn; `None` on a day without a fire.
@@ -151,7 +159,8 @@ impl PlaceJudge for FakePlaces {
     fn read_ahead(&mut self, _among: &[&EventPlan]) {}
     fn offer_on(
         &mut self,
-        row: RowId,
+        _city: CityNow<'_>,
+        row: &Rc<EventDef>,
         location: &Location,
         tiles: &[Cell],
         _: &[&EventPlan],
@@ -159,18 +168,19 @@ impl PlaceJudge for FakePlaces {
         if tiles.is_empty() {
             None
         } else {
-            self.offers.of((row, location.tiles()))
+            self.offers.of((row.id(), location.tiles()))
         }
     }
     fn offer(
         &mut self,
-        row: RowId,
+        _city: CityNow<'_>,
+        row: &Rc<EventDef>,
         location: &Location,
         _among: &[&EventPlan],
     ) -> Option<EventPlan> {
-        self.offers.of((row, location.tiles()))
+        self.offers.of((row.id(), location.tiles()))
     }
-    fn suited(&mut self, _row: RowId, tiles: &[Cell]) -> Vec<Cell> {
+    fn suited(&mut self, _city: CityNow<'_>, _row: &Rc<EventDef>, tiles: &[Cell]) -> Vec<Cell> {
         tiles.to_vec()
     }
     fn is_on_a_fire_street(&self, tile: Cell) -> Option<bool> {
@@ -263,6 +273,7 @@ impl DawnsDraw for FakeDawn {
     }
     fn work_towards(
         &mut self,
+        _city: CityNow<'_>,
         unit: UnitId,
         _among: &[&EventPlan],
         spent: &mut dyn FnMut() -> bool,
@@ -277,10 +288,10 @@ impl DawnsDraw for FakeDawn {
         }
         line.2 == 0
     }
-    fn read_one_again(&mut self, _among: &[&EventPlan]) -> bool {
+    fn read_one_again(&mut self, _city: CityNow<'_>, _among: &[&EventPlan]) -> bool {
         false
     }
-    fn draw(&mut self, unit: UnitId, _among: &[&EventPlan]) -> Vec<EventPlan> {
+    fn draw(&mut self, _city: CityNow<'_>, unit: UnitId, _among: &[&EventPlan]) -> Vec<EventPlan> {
         let line = self
             .units
             .iter_mut()
@@ -315,14 +326,14 @@ impl DayReach for FakeReach {
             Vec::new()
         }
     }
-    fn shut_more(&mut self, placed: &[&EventPlan]) {
+    fn shut_more(&mut self, _city: CityNow<'_>, placed: &[&EventPlan]) {
         self.laid.extend(placed.iter().map(|plan| (*plan).clone()));
     }
     fn keep_a_way_to(&mut self, _tile: Option<Cell>) {}
-    fn work_ahead(&mut self, _spent: &mut dyn FnMut() -> bool) -> bool {
+    fn work_ahead(&mut self, _city: CityNow<'_>, _spent: &mut dyn FnMut() -> bool) -> bool {
         true
     }
-    fn would_reach(&self, tile: Cell, _more: &[&EventPlan]) -> bool {
+    fn would_reach(&self, _city: CityNow<'_>, tile: Cell, _more: &[&EventPlan]) -> bool {
         self.reaches(tile)
     }
 }

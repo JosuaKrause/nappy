@@ -16,7 +16,8 @@ mod shine;
 pub use layer::Layer;
 pub use list::{DrawList, Drawn, Shape, Turn};
 pub use looks::{
-    FakeLook, HALO_PLACES, HaloNow, Look, Overhangs, Shadow, caret, cast, slice_feet, trace_halo,
+    FakeLook, FakeShades, HALO_PLACES, HaloNow, Look, Overhangs, RoofOutlines, Shade, Shades,
+    Shadow, caret, cast, slice_feet, trace_halo,
 };
 pub use sheets::{FakePictures, PictureId, Pictures, Region, SheetId};
 pub use shine::{Shine, Water};
