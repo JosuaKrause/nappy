@@ -42,7 +42,7 @@ func _initialize() -> void:
 		file.store_string(str(writer.call("written", map, seed_value)))
 		file.close()
 		list.store_line("%d %s" % [seed_value, "uneven" if uneven else "even"])
-		questions.call("ask_all", asking, map, seed_value)
+		questions.call("ask_all", asking, map, str(seed_value))
 		questions.call("ask_of_a_later_day", later, map, seed_value)
 	list.close()
 	asking.close()

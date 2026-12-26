@@ -381,7 +381,7 @@ fn a_scene_shows_its_window_as_alley_outside_and_its_stretch_as_void() {
     assert_eq!(now.tile_at(outside), TileType::Alley);
     assert_eq!(now.tile_at(Cell::new(0, 2)), TileType::Sidewalk);
     assert_eq!(
-        now.today.tiles_of_type(TileType::Alley).first(),
+        now.tiles_of_type(TileType::Alley).first(),
         Some(&Cell::new(10, 0))
     );
     let mut stretch = Stretch::default();
@@ -395,6 +395,6 @@ fn a_scene_shows_its_window_as_alley_outside_and_its_stretch_as_void() {
     assert!(now.is_cut_off(outside));
     assert!(!now.is_cut_off(Cell::new(0, 2)) && !now.is_cut_off(Cell::new(1, 5)));
     let size = now.map.size_in_tiles();
-    let types = now.today.tile_types();
+    let types = now.tile_types();
     assert_eq!(types[(2 * size.x + 20) as usize], TileType::Building as u8);
 }

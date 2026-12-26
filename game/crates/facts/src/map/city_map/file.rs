@@ -119,8 +119,23 @@ impl Recorded for CityMap {
 }
 
 impl CityMap {
-    /// The finished city a file's `value` holds, over the lattice its sizes lay out. The tutorial's ground is made again
-    /// from the main road and the seed, as the generator makes it.
+    /// The finished city a file's `value` holds (`CityDraft::of_a_file()`).
+    pub fn of_a_file(
+        value: &Json,
+        lattice: &StreetLattice,
+        rule: &GroundRule,
+    ) -> Result<Self, NotRead> {
+        CityDraft::of_a_file(value, lattice, rule).map(CityDraft::finish)
+    }
+}
+
+impl CityDraft {
+    /// The city a file's `value` holds, for whoever lays something on it first, an authored scene say. The tutorial's
+    /// ground is made again from the main road, the seed and the home, as the generator makes it.
+    ///
+    /// **The file does not hold the sizes the city was made on**, so the caller has to know them and hands the `lattice`
+    /// they lay out. A city of another number of tiles is refused; one whose tiles are only longer or shorter than the
+    /// lattice's is read without a word, and lies in other places than it was made in.
     pub fn of_a_file(
         value: &Json,
         lattice: &StreetLattice,
@@ -130,7 +145,11 @@ impl CityMap {
             value,
             at: "value".to_owned(),
         };
-        let mut facts = CityFacts::nothing_laid(read.field("size")?.cell()?);
+        let size = read.field("size")?;
+        if size.cell()? != lattice.map_tiles() {
+            return size.fault("the lattice handed is of a city of another size");
+        }
+        let mut facts = CityFacts::nothing_laid(lattice.map_tiles());
         facts.seed = read.field("seed")?.whole()?;
         facts.tiles = read.field("tiles")?.tile_bytes(facts.tiles.len())?;
         facts.main_road = read.field("main_road")?.whole()?;
@@ -195,7 +214,7 @@ impl CityMap {
         if posts.list(Field::cell)? != laid {
             return posts.fault("the posts are not those of the precincts and the squares");
         }
-        Ok(draft.finish())
+        Ok(draft)
     }
 }
 

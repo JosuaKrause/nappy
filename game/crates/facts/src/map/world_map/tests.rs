@@ -606,3 +606,103 @@ fn a_line_within_a_hair_of_a_corner_asks_both_tiles_beside_it() {
         assert_eq!(sees, clear, "{body:?}");
     }
 }
+
+/// Out of a body he started in, somebody goes through the very point where four of its tiles meet: the two beside it hold
+/// him no more than the one he stands on.
+#[test]
+fn a_line_out_of_a_body_goes_through_the_point_where_its_tiles_meet() {
+    let ground = yard(&even_tiles(), &[]);
+    let map = ground.laid();
+    let mut today = Today::new(map);
+    let body: Vec<Cell> = CellRect::new(4, 4, 2, 2).cells().collect();
+    today.obstruct_tiles(BodyOwner::Garbage(1), &body, false);
+    let now = CityNow { map, today: &today };
+    let (from, to) = (Vec2::new(144.0, 144.0), Vec2::new(240.0, 240.0));
+    let on_foot = Mover::on_foot(0.0);
+    assert!(now.clear_line(from, to, Some(on_foot), &CellSet::new()));
+    assert!(now.step_is_clear(from, to, on_foot));
+    assert!(!now.step_is_clear(to, from, on_foot), "nobody goes into it");
+}
+
+/// With no mover named a line is that of somebody who walks: a post stops it, though the ground there may be walked.
+#[test]
+fn a_line_nobody_is_named_for_stops_at_a_post() {
+    let mut ground = yard(&even_tiles(), &[]);
+    let post = Cell::new(5, 5);
+    let mut layout = BlockLayout::new();
+    layout.carve_monument(CellRect::at(post, Cell::ONE), Monument::Statue);
+    ground.carve_block(Cell::ZERO, layout);
+    ground.index_posts();
+    let now = ground.so_far();
+    let (from, to, none) = (along(&now, 3), along(&now, 8), CellSet::new());
+    assert!(!now.clear_line(from, to, None, &none));
+    assert!(now.clear_line(from, to, Some(Mover::ground()), &none));
+}
+
+/// The shallow ground round one corner may begin where that round another ends, whichever of them is asked first: a line
+/// all of which is in one or the other meets no wall, from either end.
+#[test]
+fn a_line_through_the_shallow_ground_of_two_corners_meets_no_wall() {
+    let walls = [CellRect::new(3, 0, 1, 2), CellRect::new(1, 2, 5, 2)];
+    let ground = yard(&even_tiles(), &walls);
+    let (left, right, y) = (3.0 * 32.0 + 1.0, 3.0 * 32.0 + 31.0, 2.0 * 32.0 + 10.0);
+    assert!(!blocked(&ground, (right, y), (left, y)));
+}
+
+/// Somebody who stands where the source is: a line of no length is in the disc all the way or not at all.
+#[test]
+fn a_line_of_no_length_is_in_a_disc_where_its_place_is() {
+    let center = Vec2::new(10.0, 0.0);
+    let is_in = |x: f64| {
+        let span = inside_disc(Vec2::new(x, 0.0), Vec2::ZERO, center, 5.0);
+        span.x < 0.0 && span.y > 1.0
+    };
+    assert!(is_in(10.0) && is_in(14.0));
+    assert!(!is_in(15.0), "on the rim");
+    assert!(!is_in(16.0) && !is_in(0.0));
+}
+
+/// A sweep reads the raw bytes of the ground, where the city goes on past a scene's stretch, so the void is shut in what it
+/// runs on: for whoever the ground stops, and for nobody else.
+#[test]
+fn a_sweep_does_not_walk_out_of_a_scenes_stretch() {
+    let mut ground = CityDraft::drawn(&even_tiles(), &["....."; 2]).expect("it is well drawn");
+    let stretch = Stretch {
+        tiles: [1, 2]
+            .map(|x| (Cell::new(x, 1), TileType::Sidewalk))
+            .into_iter()
+            .collect(),
+        ..Stretch::default()
+    };
+    ground.lay_a_scene(AuthoredScene {
+        stretch: Some(stretch),
+        ..AuthoredScene::default()
+    });
+    let map = ground.finish();
+    let mut today = Today::new(&map);
+    today.obstruct_tiles(BodyOwner::Garbage(1), &[Cell::new(2, 1)], false);
+    let open = |map: &CityMap, mover: Mover| -> Vec<usize> {
+        let field = CityNow { map, today: &today }.ground_for(mover);
+        (0..field.len())
+            .filter(|at| field[*at] == UNREACHED)
+            .collect()
+    };
+    let all: Vec<usize> = (0..10).collect();
+    assert_eq!(open(&map, Mover::lattice()), [6, 7]);
+    assert_eq!(open(&map, Mover::on_foot(0.0)), [6]);
+    assert_eq!(open(&map, Mover::of(Mover::POSTS)), all);
+    assert_eq!(open(&map.whole_city(), Mover::lattice()), all);
+}
+
+/// Outside a recipe's window the ground is an alley, which may be walked: nothing is shut there.
+#[test]
+fn a_sweep_walks_out_of_a_scenes_window() {
+    let mut ground = CityDraft::drawn(&even_tiles(), &["....."]).expect("it is well drawn");
+    ground.lay_a_scene(AuthoredScene {
+        window: CellRect::new(1, 0, 2, 1),
+        has_exterior: true,
+        ..AuthoredScene::default()
+    });
+    let swept = ground.so_far().ground_for(Mover::lattice());
+    assert!(swept.iter().all(|cell| *cell == UNREACHED));
+}

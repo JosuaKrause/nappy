@@ -146,6 +146,8 @@ pub struct CityMap {
     facts: CityFacts,
     lattice: StreetLattice,
     derived: DerivedFromTheCity,
+    /// Whether an authored scene's edges stand: false on the map `whole_city()` makes alone.
+    shows_the_scene: bool,
 }
 
 /// What follows from a city's facts and is asked too often to work out each time.
@@ -194,6 +196,7 @@ impl CityMap {
             },
             facts,
             lattice: lattice.clone(),
+            shows_the_scene: true,
         };
         for (anchor, blocks) in map.facts.zones.iter() {
             for block in blocks.cells() {
@@ -435,9 +438,30 @@ impl CityMap {
             .collect()
     }
 
-    /// What an authored scene lays over this city; none in a run.
+    /// What an authored scene lays over this city, whether or not its edges stand (`whole_city()`); none in a run.
     pub fn scene(&self) -> Option<&AuthoredScene> {
         self.facts.scene.as_ref()
+    }
+
+    /// The same city with the edges of its authored scene off: no window and no void, and everything the scene laid in its
+    /// place. **It is what a scene's dawn plans on**, where the old game switches the edges off for a while
+    /// (`witness_only()`, `restore_edges()`): the routes, the regions, where the scene's events and its task may stand, and
+    /// what the scene's houses are measured against are questions about the city, and the void round a stretch would answer
+    /// most of them no.
+    ///
+    /// The map that is handed says which ground is read, and the day is the same for both: `CityNow { map: &whole, today }`
+    /// reads the whole city and `CityNow { map: &shown, today }` the scene, so what is stood on the day through one stands
+    /// in the other. Whoever boots a scene makes the second map once and hands it to whatever plans; a planner reads the
+    /// `CityNow` it is handed and knows of no scene. What she walks in reads the map with the scene.
+    ///
+    /// In a run there is no scene, and nobody needs a second map.
+    pub fn whole_city(&self) -> Self {
+        let mut whole = self.clone();
+        whole.shows_the_scene = false;
+        whole.forget_the_ground();
+        whole.look_for_walkable_tiles();
+        whole.work_out_the_blocks();
+        whole
     }
 
     /// What the generator could not do, in words. The old `recipe_diagnostics()`.
@@ -1117,8 +1141,9 @@ impl CityMap {
     }
 
     /// Where a chalk mark may stand (`ChalkMarks`) in the city as it is laid, before the first day, worked out the
-    /// first time it is asked and the same object until a tile changes. A day that paints a block anew has marks of
-    /// its own, which these are not: a reader that asks of a day makes them from that day's ground.
+    /// first time it is asked and the same object until a tile changes. **These are not a day's marks**: a day that
+    /// paints a block anew may have more of them, and which one the day draws goes by its place in the list. Who asks on
+    /// a day asks `ChalkMarks::of()` with that day's `CityNow`.
     pub fn chalk_marks(&self) -> &ChalkMarks {
         self.derived
             .chalk_marks
@@ -1150,18 +1175,14 @@ impl CityMap {
             .collect()
     }
 
-    /// What `tile` is on the ground `tiles`, the city as some day painted it: a building past the city's edge. In an
-    /// authored scene the ground outside its window is an alley, and outside its stretch a building.
+    /// What `tile` is on the ground `tiles`, the city as some day painted it: a building past the city's edge. Where an
+    /// authored scene's edges stand, the ground outside its window is an alley, and outside its stretch a building.
     pub fn tile_shown(&self, tiles: &[u8], tile: Cell) -> TileType {
-        if let Some(scene) = &self.facts.scene {
-            if let Some(stretch) = &scene.stretch
-                && !stretch.tiles.has(&tile)
-            {
-                return TileType::Building;
-            }
-            if scene.has_exterior && !scene.window.has_cell(tile) {
-                return TileType::Alley;
-            }
+        if self.is_void(tile) {
+            return TileType::Building;
+        }
+        if self.window().is_some_and(|window| !window.has_cell(tile)) {
+            return TileType::Alley;
         }
         self.facts
             .index_of(tile)
@@ -1170,12 +1191,35 @@ impl CityMap {
             })
     }
 
-    /// Whether an authored scene lays a stretch of street by hand here, outside of which there is nothing.
+    /// Whether this map answers for less than its city: an authored scene's window or stretch is what it shows.
+    pub fn shows_a_part(&self) -> bool {
+        self.window().is_some() || self.shows_a_stretch()
+    }
+
+    /// Whether an authored scene lays a stretch of street by hand here, whether or not its edges stand.
     pub fn has_stretch(&self) -> bool {
         self.stretch().is_some()
     }
 
-    /// Whether `tile` lies on the stretch of street an authored scene lays by hand.
+    /// Whether `tile` is the void round an authored scene's stretch: outside it, while the scene is what is shown.
+    pub fn is_void(&self, tile: Cell) -> bool {
+        self.shows_a_stretch() && !self.in_stretch(tile)
+    }
+
+    /// Shuts the void round an authored scene's stretch in the field of a sweep. **A sweep reads the raw bytes of
+    /// `walk_tiles()`**, which hold the whole city, so where the scene ends has to be in the ground it runs on.
+    pub(super) fn shut_the_void(&self, ground: &mut [i32]) {
+        if !self.shows_a_stretch() {
+            return;
+        }
+        for (index, cell) in ground.iter_mut().enumerate() {
+            if self.is_void(self.facts.tile_of(index)) {
+                *cell = BLOCKED;
+            }
+        }
+    }
+
+    /// Whether `tile` lies on the stretch of street an authored scene lays by hand, whether or not its edges stand.
     pub fn in_stretch(&self, tile: Cell) -> bool {
         self.stretch()
             .is_some_and(|stretch| stretch.tiles.has(&tile))
@@ -1211,6 +1255,16 @@ impl CityMap {
 
     fn stretch(&self) -> Option<&Stretch> {
         self.facts.scene.as_ref()?.stretch.as_ref()
+    }
+
+    fn shows_a_stretch(&self) -> bool {
+        self.shows_the_scene && self.has_stretch()
+    }
+
+    /// The window an authored scene shows of its city, none where it shows no less than the whole.
+    fn window(&self) -> Option<CellRect> {
+        let scene = self.scene().filter(|scene| scene.has_exterior)?;
+        self.shows_the_scene.then_some(scene.window)
     }
 
     /// The street the doorstep is on, none on a map that has none there.

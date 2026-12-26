@@ -202,6 +202,47 @@ fn a_zone_is_one_lot_by_each_of_its_blocks() {
     let rim = map.grid().middle_of(last.end() - Cell::ONE);
     assert_eq!(map.lot_holding(rim), anchor);
     assert_eq!(map.block_at(rim), beside);
+    // The middle of the zone's last block is a block away from the one across the street, and half of that from the lot's
+    // own middle, though the anchor's block is as far off as any.
+    let inside = map.grid().rect_of(last).center();
+    assert_eq!(map.block_at(inside), anchor);
+}
+
+/// A city read from a file holds its zones and nothing of which block belongs to which.
+#[test]
+fn a_zone_that_was_only_recorded_is_known_by_each_of_its_blocks() {
+    let lattice = odd_streets(8);
+    let mut facts = CityFacts::nothing_laid(lattice.map_tiles());
+    let blocks = CellRect::new(2, 1, 2, 2);
+    facts.zones.insert(blocks.position, blocks);
+    let city = CityDraft::of_facts(facts, &lattice, lattice.ground_rule());
+    for block in blocks.cells() {
+        assert_eq!(city.laid().anchor_of(block), blocks.position);
+        assert_eq!(city.laid().lot_blocks(block), blocks);
+    }
+    let beside = Cell::new(4, 1);
+    assert_eq!(city.laid().anchor_of(beside), beside);
+}
+
+/// While she walks nothing of a block is made that could have been made before.
+#[test]
+fn a_finished_city_has_its_edges_and_its_parks_ready() {
+    let (city, _) = a_park(Cell::new(8, 8));
+    let ready = |map: &CityMap| {
+        let made = &map.derived;
+        [
+            made.calm_edges.values().all(|edge| edge.get().is_some()),
+            made.park_layouts.values().all(|park| park.get().is_some()),
+            made.park_furniture
+                .values()
+                .all(|things| things.get().is_some()),
+        ]
+    };
+    assert_eq!(city.laid().derived.calm_edges.len(), 1);
+    assert_eq!(ready(city.laid()), [false; 3]);
+    let map = city.finish();
+    assert_eq!(ready(&map), [true; 3]);
+    assert_eq!(ready(&map.whole_city()), [true; 3]);
 }
 
 #[test]
@@ -732,6 +773,22 @@ fn a_calm_edge_is_made_anew_after_a_write() {
     assert!(edge(&city).streets().contains(&gone));
 }
 
+/// She does not come into a park over the footing of a statue.
+#[test]
+fn a_calm_edge_is_made_anew_once_a_post_stands_on_it() {
+    let (mut city, ground) = a_park(Cell::new(8, 8));
+    let beside = ground.position - Cell::RIGHT;
+    city.set_tile(beside, TileType::Sidewalk);
+    city.set_tile(ground.position, TileType::Park);
+    let mut layout = city.laid().layout_of(Cell::ONE).expect("a park").copy();
+    layout.carve_monument(CellRect::at(beside, Cell::ONE), Monument::Statue);
+    city.carve_block(Cell::ONE, layout);
+    let edge = |city: &CityDraft| city.laid().calm_edge(Cell::ONE).expect("a park").clone();
+    assert!(edge(&city).frontage().contains(&beside));
+    city.index_posts();
+    assert!(!edge(&city).frontage().contains(&beside));
+}
+
 #[test]
 fn the_chalk_marks_are_made_anew_after_a_write() {
     let rows = ["######", ".aaaa#", "######"];
@@ -751,4 +808,105 @@ fn a_door_of_a_street_inside_one_region_stands_at_its_far_end() {
     let unrecorded = city.laid().door_positions(&street);
     city.record_wall_ends(&[(street.key(), false)].into_iter().collect());
     assert_eq!(city.laid().door_positions(&street), unrecorded);
+}
+
+/// Two rows of sidewalk, an alley and a park behind them, of which a scene shows three tiles of the first row.
+fn a_stretch_of_a_city() -> CityMap {
+    let mut city = CityDraft::drawn(&odd_streets(8), &["......", "......", "aa,,##"])
+        .expect("it is well drawn");
+    let stretch = crate::Stretch {
+        tiles: [1, 2, 3]
+            .map(|x| (Cell::new(x, 0), TileType::Sidewalk))
+            .into_iter()
+            .collect(),
+        ..crate::Stretch::default()
+    };
+    city.lay_a_scene(crate::AuthoredScene {
+        stretch: Some(stretch),
+        ..crate::AuthoredScene::default()
+    });
+    city.finish()
+}
+
+/// What a scene cuts off is there for whoever plans on the whole city, and the day is one for both.
+#[test]
+fn the_whole_city_is_read_past_a_scenes_edges_on_the_same_day() {
+    let shown = a_stretch_of_a_city();
+    let whole = shown.whole_city();
+    let (inside, outside, alley) = (Cell::new(2, 0), Cell::new(2, 1), Cell::new(1, 2));
+    let mut today = Today::new(&shown);
+    let through_the_scene = CityNow {
+        map: &shown,
+        today: &today,
+    };
+    let through_the_city = CityNow {
+        map: &whole,
+        today: &today,
+    };
+    assert_eq!(through_the_scene.tile_at(outside), TileType::Building);
+    assert_eq!(through_the_city.tile_at(outside), TileType::Sidewalk);
+    assert!(through_the_scene.tiles_of_type(TileType::Alley).is_empty());
+    assert_eq!(through_the_city.tiles_of_type(TileType::Alley).len(), 2);
+    assert_eq!(through_the_scene.tiles_of_type(TileType::Sidewalk).len(), 3);
+    assert_eq!(through_the_city.tile_types(), whole.laid_tiles());
+    assert!(through_the_scene.is_cut_off(outside) && !through_the_city.is_cut_off(outside));
+    assert!(shown.is_void(outside) && !whole.is_void(outside) && !shown.is_void(inside));
+    assert!(!shown.is_walkable(outside) && whole.is_walkable(outside));
+    assert!(!shown.is_open_to_sight(2, 1) && whole.is_open_to_sight(2, 1));
+    assert!(!shown.is_street(outside) && whole.is_street(outside));
+    assert!(shown.is_walkable(inside) && whole.is_walkable(inside));
+    assert!(!shown.is_in_a_through_alley(alley) && whole.laid_tile(alley) == TileType::Alley);
+    // It is still the scene's city: only its edges are off.
+    assert!(whole.has_stretch() && whole.in_stretch(inside) && whole.scene().is_some());
+    // What is stood on the day while the whole city is read stands in the scene.
+    today.obstruct_tiles(crate::BodyOwner::Garbage(1), &[inside], false);
+    let through_the_scene = CityNow {
+        map: &shown,
+        today: &today,
+    };
+    assert!(through_the_scene.is_obstructed(inside));
+}
+
+/// A recipe's window is taken off as a stretch is.
+#[test]
+fn the_whole_city_has_no_window() {
+    let mut city = CityDraft::drawn(&odd_streets(8), &["===="; 2]).expect("it is well drawn");
+    city.lay_a_scene(crate::AuthoredScene {
+        window: CellRect::new(0, 0, 2, 2),
+        has_exterior: true,
+        ..crate::AuthoredScene::default()
+    });
+    let shown = city.finish();
+    let outside = Cell::new(3, 1);
+    assert_eq!(shown.laid_tile(outside), TileType::Alley);
+    assert!(shown.shows_a_part() && !shown.is_void(outside));
+    let whole = shown.whole_city();
+    assert_eq!(whole.laid_tile(outside), TileType::Road);
+    assert!(whole.is_carriageway(outside) && !whole.shows_a_part());
+}
+
+/// A calm edge is read off the ground that is shown: a park nobody reaches in the scene is entered in the city.
+#[test]
+fn a_calm_edge_of_the_whole_city_is_not_the_scenes() {
+    let (mut city, ground) = a_park(Cell::new(8, 8));
+    let beside = ground.position - Cell::RIGHT;
+    city.set_tile(beside, TileType::Sidewalk);
+    city.set_tile(ground.position, TileType::Park);
+    let stretch = crate::Stretch {
+        tiles: [(Cell::ZERO, TileType::Sidewalk)].into_iter().collect(),
+        ..crate::Stretch::default()
+    };
+    city.lay_a_scene(crate::AuthoredScene {
+        stretch: Some(stretch),
+        ..crate::AuthoredScene::default()
+    });
+    let shown = city.finish();
+    let frontage = |map: &CityMap| {
+        map.calm_edge(Cell::ONE)
+            .expect("a park")
+            .frontage()
+            .to_vec()
+    };
+    assert!(!frontage(&shown).contains(&beside));
+    assert!(frontage(&shown.whole_city()).contains(&beside));
 }

@@ -327,3 +327,64 @@ fn a_new_alley_chooses_the_chalk_marks_again() {
     assert_eq!(marks(&asked), marks(&fresh));
     assert_ne!(marks(&fresh), before);
 }
+
+/// Painting writes the ground, not what a scene shows of it: under a window and under a stretch it is there as before.
+#[test]
+fn painting_a_city_keeps_the_ground_a_scene_does_not_show() {
+    let window = AuthoredScene {
+        window: CellRect::new(1, 1, 1, 1),
+        has_exterior: true,
+        ..AuthoredScene::default()
+    };
+    let stretch = AuthoredScene {
+        stretch: Some(Stretch {
+            tiles: [(Cell::ONE, TileType::Road)].into_iter().collect(),
+            ..Stretch::default()
+        }),
+        ..AuthoredScene::default()
+    };
+    for scene in [window, stretch] {
+        let mut city = paved();
+        city.lay_a_scene(scene);
+        let before = city.laid().laid_tiles().to_vec();
+        assert!(
+            before
+                .iter()
+                .filter(|byte| **byte == TileType::Sidewalk as u8)
+                .count()
+                >= 23
+        );
+        city.repaint();
+        assert_eq!(city.laid().laid_tiles(), before);
+        let whole = city.finish().whole_city();
+        assert_eq!(whole.laid_tile(Cell::new(4, 3)), TileType::Sidewalk);
+    }
+}
+
+/// The ground a scene's dawn painted is put back at each repaint, with the stretch that was laid over it.
+#[test]
+fn a_repaint_puts_a_scenes_own_ground_back() {
+    let mut city = paved();
+    let on_the_stretch = Cell::new(2, 1);
+    city.lay_a_scene(AuthoredScene {
+        dawn_tiles: vec![TileType::Road as u8; 24],
+        stretch: Some(Stretch {
+            tiles: [(on_the_stretch, TileType::Crossing)].into_iter().collect(),
+            ..Stretch::default()
+        }),
+        ..AuthoredScene::default()
+    });
+    city.set_tile(Cell::ZERO, TileType::Park);
+    city.repaint();
+    let whole = city.finish().whole_city();
+    assert_eq!(whole.laid_tile(Cell::ZERO), TileType::Road);
+    assert_eq!(whole.laid_tile(on_the_stretch), TileType::Crossing);
+}
+
+#[test]
+fn a_scene_walks_no_tutorial() {
+    let mut city = paved();
+    city.lay_tutorial(TutorialGround::for_city(1, 31, Cell::new(2, 3), &lattice()));
+    city.lay_a_scene(AuthoredScene::default());
+    assert!(city.laid().tutorial_ground().is_none());
+}

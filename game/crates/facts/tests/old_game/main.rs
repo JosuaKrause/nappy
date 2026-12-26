@@ -7,6 +7,7 @@
 )]
 mod asking;
 mod the_city;
+mod the_scenes;
 
 use asking::{Answers, Asking, Inputs};
 use base::{Disc, Rect, TileGrid, Vec2};
