@@ -7,6 +7,7 @@ use base::{BlockPurpose, Cell, CellRect, Rect, RunTrace, Vec2};
 use facts::{BlockPlan, CityMap, PosterCell, PosterState, RunState};
 use paint::{DrawList, Drawn, FakeShades, Layer, PictureNow, Shape};
 use ports::{FrontOrder, Fronts, HungNow, Pasting, SolidShape, SolidThings};
+use rows::city_kit;
 use std::rc::Rc;
 
 /// A front on the street in a block that is boarded up from day 5 on, one beside it, and her own house with its yards.
@@ -413,4 +414,63 @@ fn what_lies_on_the_ground_lies_under_what_stands() {
     // Her door stands on the line of her house's foot and is added after it.
     let her_house = map.grid().rect_of(map.building_lots()[2]).end().y();
     assert_eq!(drawn.last().map(|door| door.feet), Some(her_house));
+}
+
+/// Draws the street with these windows, `seconds` into the run.
+fn drawn_with(
+    houses: &mut Houses,
+    windows: &DealtWindows,
+    power: bool,
+    seconds: f64,
+) -> Vec<String> {
+    let pictures = AllPictures::default();
+    let mut list = DrawList::default();
+    let now = PictureNow {
+        is_powered: power,
+        seconds,
+        ..PictureNow::default()
+    };
+    list.begin(now);
+    houses.draw(windows, &FakeShades::default(), &pictures, &mut list);
+    names(list.drawn(), &pictures)
+}
+
+/// What moves behind a window is laid over it while its house has power, and her door goes dark with the city's.
+#[test]
+fn what_moves_is_drawn_over_its_window_and_all_goes_dark_with_the_city() {
+    let map = a_street();
+    let mut windows = DealtWindows {
+        moves: vec![(Cell::new(1, 1), rows::room_moves::Kind::Pot)],
+        is_seen_moving: true,
+        ..DealtWindows::default()
+    };
+    let mut houses = Houses::put_up(&map, &map, Rc::new(no_sizes()), &mut windows);
+    let movers = |names: &[String]| names.iter().filter(|name| *name == "a_mover").count();
+    let lit = drawn_with(&mut houses, &windows, true, 0.0);
+    assert!(movers(&lit) > 0);
+    let door = |dark| city_kit::her_door(false, false, dark).picture().to_owned();
+    assert!(lit.contains(&door(false)) && !lit.contains(&door(true)));
+    let dark = drawn_with(&mut houses, &windows, false, 0.0);
+    assert_eq!(movers(&dark), 0);
+    assert!(dark.contains(&door(true)) && !dark.contains(&door(false)));
+    assert_ne!(lit, dark);
+    assert_eq!(drawn_with(&mut houses, &windows, true, 0.0), lit);
+}
+
+/// A dawn dresses the houses anew and moves none: what she walks into stays, and every lot has its body.
+#[test]
+fn a_dawn_replaces_no_body_and_leaves_no_lot_without_one() {
+    let map = a_street();
+    let mut houses = houses_on(&map);
+    let all = Rect::new(-1e5, -1e5, 2e5, 2e5);
+    let solid = |houses: &Houses| {
+        let mut found = Vec::new();
+        houses.solid_within(all, &mut found);
+        found
+    };
+    let before = solid(&houses);
+    let lots = map.building_lots().len() + map.front_yard_lots().len();
+    assert_eq!(before.len(), lots);
+    houses.begin_the_day(&map, &run_on_day(&map, 5), 5);
+    assert_eq!(solid(&houses), before);
 }

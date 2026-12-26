@@ -31,3 +31,23 @@ fn a_scene_that_does_not_reach_her_steps_has_no_door() {
     city.show_alone(ground, lot, "{}");
     assert!(HomeDoor::of(&city.map()).is_some());
 }
+
+/// The door is a picture of its own: dark without power, and sealed for as long as the run has the seal, so a lost day
+/// gives the ordinary one back.
+#[test]
+fn her_door_shows_what_the_run_and_the_city_have_made_of_it() {
+    let map = ACity::new(1).map();
+    let mut door = HomeDoor::of(&map).expect("a door");
+    let shows = |door: &HomeDoor, powered| door.part(powered).picture().to_owned();
+    let part = |open, sealed, dark| city_kit::her_door(open, sealed, dark).picture().to_owned();
+    assert_eq!(shows(&door, false), part(false, false, true));
+    let mut run = facts::RunState::new();
+    run.add_scar("sealed_door", base::Vec2::default());
+    door.swing(true);
+    door.begin_the_day(&run);
+    assert_eq!(shows(&door, true), part(false, true, false));
+    door.swing(true);
+    assert_eq!(shows(&door, true), part(true, true, false));
+    door.begin_the_day(&facts::RunState::new());
+    assert_eq!(shows(&door, true), part(false, false, false));
+}

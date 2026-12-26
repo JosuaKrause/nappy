@@ -233,3 +233,49 @@ fn the_power_stations_yard_is_the_block_its_door_is_not_on() {
     let door_middle = map.grid().rect_of(door).center().x();
     assert!((houses[0].house.ways_in()[0] - door_middle).abs() < TILE);
 }
+
+/// A wall right behind the power station is covered over its hall and keeps its front over its yard, where no roof
+/// stands to run up it.
+#[test]
+fn the_stations_hall_alone_covers_the_wall_behind_it() {
+    let mut city = ACity::new(7);
+    let blocks = CellRect::new(1, 2, 2, 1);
+    let mass = city.lattice.blocks_rect(blocks);
+    city.lay(mass, TileType::Building);
+    let under = Cell::new(1, 2);
+    city.is_a(under, BlockPurpose::BigBuilding);
+    let block = city.block(under).size.x;
+    let door = CellRect::new(mass.end().x - block + 2, mass.end().y, 2, 1);
+    city.facts.building_lots.push(mass);
+    city.facts.power_station = Some(PowerStation {
+        blocks,
+        door_street: base::StreetId {
+            junction: Cell::ZERO,
+            runs_up: false,
+        },
+        door,
+    });
+    // Two walls right north of it, one over the yard and one over the hall.
+    let north = mass.position.y - 6;
+    for x in [mass.position.x, mass.end().x - 4] {
+        city.facts.building_lots.push(CellRect::new(x, north, 4, 6));
+    }
+    let houses = standing_on(&city.map());
+    let (station, yard, hall) = (&houses[0].house, &houses[1].house, &houses[2].house);
+    assert_eq!(yard.covers.covered, vec![false; 4]);
+    assert_eq!(hall.covers.covered, vec![true; 4]);
+    let up = station.rows_up_the_wall_of(hall, false);
+    let goes_on = |column: i64| station.covers.goes_on[column as usize];
+    assert!(station.hall().contains(&(station.columns() - 1)));
+    assert_eq!(goes_on(station.columns() - 1), up);
+    assert!((0..station.hall().start).all(|column| goes_on(column) == 0));
+    // A house south of the yard ends with its lot: no wall of the station stands behind it.
+    assert!(
+        station
+            .covers
+            .covered
+            .iter()
+            .take(4)
+            .all(|covered| !covered)
+    );
+}

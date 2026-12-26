@@ -85,3 +85,42 @@ fn a_citys_time_begins_by_its_seed() {
     assert!(one != other && one == Rooms::of(1).began);
     assert!((0.0..3600.0).contains(&one) && (0.0..3600.0).contains(&other));
 }
+
+#[test]
+fn a_room_runs_in_all_its_windows_or_in_none() {
+    let (houses_of_pots, lot) = a_house(&[Kind::Pot; 5]);
+    let one_room = {
+        let mut city = ACity::new(7);
+        let deep = city.block(BLOCK).size.y;
+        city.lot(BLOCK, (0, 0), (10, deep));
+        let map = city.map();
+        let cells = (0..5).map(|bay| (Cell::new(bay, 1), Kind::Pot));
+        let mut windows = DealtWindows {
+            moves: cells.collect(),
+            lit_with: vec![(Cell::new(4, 1), Cell::new(3, 1))],
+            ..DealtWindows::default()
+        };
+        put_up(&map, &map, &no_sizes(), &mut windows)
+    };
+    let mut rooms = Rooms::of(7);
+    rooms.follow(&one_room, DAY, 0.0, lot.grow(2000.0));
+    assert_eq!(rooms.running.len(), 5, "four rooms in five windows");
+    rooms.follow(&houses_of_pots, DAY, 1.0, lot.grow(2000.0));
+    assert_eq!(rooms.running.len(), MOST_ROOMS);
+}
+
+#[test]
+fn a_room_that_left_the_view_is_dropped_and_none_beside_the_screen_runs_before_one_on_it() {
+    let (houses, lot) = a_house(&[Kind::Pot; 5]);
+    let second = houses[1].house.place;
+    let mut rooms = Rooms::of(7);
+    let at_the_second = Rect::at(second, Vec2::ZERO).grow(150.0);
+    rooms.follow(&houses, DAY, 0.0, lot.grow(20.0));
+    assert!(rooms.running.iter().filter(|(of, _)| *of == 0).count() == 5);
+    // The first house lies beside the screen now, the second on it.
+    rooms.follow(&houses, DAY, 1.0, at_the_second);
+    assert_eq!(rooms.running.iter().filter(|(of, _)| *of == 1).count(), 5);
+    let far = Rect::new(-9000.0, -9000.0, 10.0, 10.0);
+    rooms.follow(&houses, DAY, 2.0, far);
+    assert!(rooms.running.is_empty());
+}
