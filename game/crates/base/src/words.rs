@@ -1,7 +1,7 @@
 //! Numbers written as Godot writes them: names that are hashed into a seed, log lines and what is on the screen.
 
-use crate::angles;
 use crate::{Cell, CellRect, SideId, StreetId, Vec2};
+use crate::{angles, json};
 
 /// `"%.1f" % value` for `decimals` 1: that many digits after the point, none and no point for 0.
 ///
@@ -118,6 +118,30 @@ pub(crate) fn digits(value: f64, decimals: i32) -> String {
         }
     }
     text
+}
+
+/// The whole number `text` is, or `None` where it is anything else: `is_valid_int()`, then `int()`.
+pub(crate) fn whole_in(text: &str) -> Option<i64> {
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    let is_whole = !digits.is_empty() && digits.bytes().all(|digit| digit.is_ascii_digit());
+    let most = if text.starts_with('-') {
+        i64::MIN
+    } else {
+        i64::MAX
+    };
+    is_whole.then(|| text.parse().unwrap_or(most))
+}
+
+/// The number `text` is, or `None` where it is none: `is_valid_float()`, then `float()`.
+pub(crate) fn float_in(text: &str) -> Option<f64> {
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    let (front, exponent) = digits.split_once(['e', 'E']).unwrap_or((digits, ""));
+    let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+    let only_digits = |part: &str| part.bytes().all(|digit| digit.is_ascii_digit());
+    let is_number = front.bytes().any(|digit| digit.is_ascii_digit())
+        && only_digits(&front.replacen('.', "", 1))
+        && only_digits(exponent);
+    is_number.then(|| json::float_in(text))
 }
 
 #[cfg(test)]
