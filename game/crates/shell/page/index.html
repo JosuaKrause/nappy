@@ -38,9 +38,27 @@
     says.textContent = runs ? "Something in the game broke: tap to begin this day again, at no cost of a nerve."
       : "The game did not load: tap to try again.";
   };
-  // The error of a panic comes after its own sentence, which stands then.
-  addEventListener("error", (event) => over(event.error || event.message));
-  for (const kind of ["pointerup", "keydown"]) addEventListener(kind, () => { if (says.dataset.over) location.reload(); });
+  // An error may be another script's: a counter's, an extension's. The game's own stops its pictures, which it counts in
+  // window.nappyPictures, so it is said only where none came for a second after. Before the game runs, a fault of its own
+  // ends its start below.
+  const look = (error) => {
+    const before = window.nappyPictures;
+    setTimeout(() => {
+      if (window.nappyPictures !== before) return;
+      if (document.hidden) look(error);
+      else over(error);
+    }, 1000);
+  };
+  addEventListener("error", (event) => { if (runs) look(event.error || event.message); });
+  // The sentence is read before the page starts again: a new press, a second or more after it came, and not the finger
+  // that was steering nor a key still held.
+  let overSince = Infinity;
+  new MutationObserver(() => { overSince = Math.min(overSince, performance.now()); }).observe(says, { attributeFilter: ["data-over"] });
+  const isRead = () => performance.now() - overSince >= 1000;
+  let pressed = false;
+  addEventListener("pointerdown", () => { pressed = isRead(); });
+  addEventListener("pointerup", () => { if (pressed) location.reload(); });
+  addEventListener("keydown", (event) => { if (!event.repeat && isRead()) location.reload(); });
   try {
     const { default: start } = await import("./page.js");
     await start();

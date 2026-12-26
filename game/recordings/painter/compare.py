@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Lays the painter's pictures beside the old game's and says how far apart they are.
 
-usage: compare.py OLD NEW SHEET
+usage: compare.py OLD NEW SHEET [LISTS]
 
-OLD and NEW are folders with 0.png, 1.png, ... of the lists in scenes.json; SHEET is the picture to write: for each list
-the old game's, the painter's, and what differs, eight times as strong. compare.sh calls it.
+OLD and NEW are folders with 0.png, 1.png, ... of the lists in LISTS (scenes.json where none is
+named); SHEET is the picture to write: for each list the old game's, the painter's, and what
+differs, eight times as strong. compare.sh calls it.
 """
 
 from __future__ import annotations
@@ -24,11 +25,12 @@ def main() -> int:
     if {"--help", "-h"} & set(sys.argv[1:]):
         print(__doc__)
         return 0
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5) or any(word.startswith("-") for word in sys.argv[1:]):
         print(__doc__, file=sys.stderr)
         return 2
-    old, new, sheet = map(Path, sys.argv[1:])
-    scenes = json.loads((Path(__file__).parent / "scenes.json").read_text())
+    old, new, sheet = map(Path, sys.argv[1:4])
+    lists = Path(sys.argv[4]) if len(sys.argv) == 5 else Path(__file__).parent / "scenes.json"
+    scenes = json.loads(lists.read_text())
     page = Image.new("RGB", (WIDTH * 3, (HEIGHT + TITLE) * len(scenes)), "white")
     for line, scene in enumerate(scenes):
         pair = [Image.open(folder / f"{line}.png").convert("RGB") for folder in (old, new)]

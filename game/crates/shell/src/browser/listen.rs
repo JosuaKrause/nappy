@@ -86,15 +86,23 @@ fn fingers(canvas: &HtmlCanvasElement, heard: &Shared) {
             let touches = event.changed_touches();
             for touch in (0..touches.length()).filter_map(|line| touches.item(line)) {
                 let who = Pointer::Finger(touch.identifier());
-                let (x, y) = (f64::from(touch.client_x()), f64::from(touch.client_y()));
+                let (x, y) = place(&touch);
                 heard.borrow_mut().input.push(told(who, x, y));
             }
         });
     }
 }
 
+/// Where a finger or the mouse is, in px of the page, with the fraction a phone reports: web-sys gives whole ones.
+fn place(of: &JsValue) -> (f64, f64) {
+    let part = |name: &str| {
+        let part = js_sys::Reflect::get(of, &name.into()).ok();
+        part.and_then(|part| part.as_f64()).unwrap_or_default()
+    };
+    (part("clientX"), part("clientY"))
+}
+
 fn mouse(window: &Window, canvas: &HtmlCanvasElement, heard: &Shared) {
-    let place = |event: &MouseEvent| (f64::from(event.client_x()), f64::from(event.client_y()));
     let down = Rc::clone(heard);
     hear(canvas, "mousedown", move |event: &MouseEvent| {
         if event.button() == LEFT {

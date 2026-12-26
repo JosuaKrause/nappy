@@ -112,3 +112,13 @@ fn a_text_that_could_not_be_deleted_is_gone_for_this_visit() {
     store.place.is_closed = false;
     assert_eq!(store.read("save.json"), None);
 }
+
+/// The name a save of this game lies under in the browser, written out as text: the browser holds it, and another name
+/// would lose every save there is.
+#[test]
+fn a_save_lies_in_the_browser_under_a_name_of_this_games_own() {
+    let mut store = store(100);
+    store.write("save.json", "{}");
+    let names: Vec<&str> = store.place.texts.keys().map(String::as_str).collect();
+    assert_eq!(names, ["nappy-rust/save.json"]);
+}

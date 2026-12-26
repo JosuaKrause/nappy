@@ -5,6 +5,7 @@
 //! ([`Lent`]). What decides anything here is plain code with a test; what only a browser can do stands in `browser`,
 //! which the tests of this machine never call.
 
+mod away;
 mod browser;
 mod figures;
 mod game;

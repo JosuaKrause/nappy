@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Has a headless Chrome draw the lists of scenes.json with the built page, by software, and keeps the pictures.
+// Has a headless Chrome draw the lists of scenes.json and the buttons of ../../game/recordings/controls/buttons.json with
+// the built page, by software, and keeps the pictures.
 import { createServer } from 'node:http';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
 const USAGE = `usage: draw.mjs [--card] BUILT ROOT OUT CHROME [PROFILE]
-BUILT holds what wasm-bindgen wrote, ROOT is the checkout, OUT gets N.png and told.txt. PROFILE is a folder of Chrome's own.
+BUILT holds what wasm-bindgen wrote, ROOT is the checkout, OUT gets N.png, buttons/N.png and told.txt. PROFILE is a folder of Chrome's own.
 The pictures are drawn by software, or with --card by the graphics card. compare.sh calls it.`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); process.exit(0); }
@@ -27,7 +28,7 @@ try {
   read_table(table);
   await tell('the table read: ' + (performance.now() - before).toFixed(0) + ' ms');
   const begun = performance.now();
-  const page = new Page(canvas, table, await text('/root/game/recordings/painter/scenes.json'));
+  const page = new Page(canvas, table, await text('/root/game/recordings/painter/scenes.json'), await text('/root/game/recordings/controls/buttons.json'));
   await tell('the table read again and the programs made: ' + (performance.now() - begun).toFixed(0) + ' ms');
   for (let n = 0, name; (name = page.sheet(n)) !== undefined; n++) page.add_sheet(n, await bitmap('/root/assets/atlases/baked/' + name + '.png'));
   page.add_noise(await bitmap('/root/assets/shaders/harbor_noise.png'));
@@ -38,6 +39,12 @@ try {
     const fault = gl.getError();
     await tell('scene ' + n + ': ' + told + (fault ? ', WebGL fault ' + fault : ''));
     await fetch('/picture/' + n, { method: 'POST', body: await picture });
+  }
+  for (let n = 0, told; (told = page.buttons(n)) !== undefined; n++) {
+    const picture = new Promise(done => canvas.toBlob(done));
+    const fault = gl.getError();
+    await tell('buttons ' + n + ': ' + told + (fault ? ', WebGL fault ' + fault : ''));
+    await fetch('/picture/buttons/' + n, { method: 'POST', body: await picture });
   }
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   await tell('drawn by ' + gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
@@ -65,6 +72,11 @@ const server = createServer(async (request, answer) => {
     if (path === '/until-done') { held = answer; return; }
     if (path === '/told') { told.push(body.toString()); console.log(body.toString()); return answer.end(); }
     if (path === '/done') { answer.end(); held?.end(); return; }
+    if (path.startsWith('/picture/buttons/')) {
+      await mkdir(join(out, 'buttons'), { recursive: true });
+      await writeFile(join(out, 'buttons', `${Number(path.slice(17))}.png`), body);
+      return answer.end();
+    }
     if (path.startsWith('/picture/')) { await writeFile(join(out, `${Number(path.slice(9))}.png`), body); return answer.end(); }
     if (path.includes('..')) throw new Error('outside');
     const [folder, rest] = path.startsWith('/built/') ? [built, path.slice(7)] : [root, path.slice(6)];

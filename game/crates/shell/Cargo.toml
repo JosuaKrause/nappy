@@ -18,10 +18,11 @@ wasm-bindgen.workspace = true
 [dependencies.web-sys]
 workspace = true
 features = [
-    "AddEventListenerOptions", "Blob", "Document", "Element", "Event", "EventTarget",
+    "AbortController", "AbortSignal", "AddEventListenerOptions", "Blob", "Document", "Element", "Event", "EventTarget",
     "HtmlAnchorElement", "HtmlCanvasElement", "HtmlElement", "IdbDatabase", "IdbFactory", "IdbObjectStore", "IdbOpenDbRequest",
     "IdbRequest", "IdbTransaction", "ImageBitmap", "ImageBitmapOptions", "KeyboardEvent", "Location", "MouseEvent", "Navigator",
-    "Performance", "PremultiplyAlpha", "ColorSpaceConversion", "Response", "Storage", "Touch", "TouchEvent", "TouchList", "Url",
+    "Performance", "PremultiplyAlpha", "ColorSpaceConversion", "ReadableStream", "ReadableWritablePair", "RequestInit",
+    "Response", "Storage", "TransformStream", "TransformStreamDefaultController", "Transformer", "WritableStream", "Touch", "TouchEvent", "TouchList", "Url",
     "VisibilityState", "WebGl2RenderingContext", "WebGlBuffer", "WebGlFramebuffer", "WebGlProgram", "WebGlShader",
     "WebGlTexture", "WebGlUniformLocation", "Window",
 ]

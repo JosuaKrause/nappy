@@ -116,3 +116,30 @@ fn what_is_held_from_the_start_is_fetched_by_itself_waited_for_and_never_let_go(
     sheets.tidy(STAYS_MS * 10.0);
     assert!(sheets.take_orders().is_empty() && sheets.is_here(HOUSE));
 }
+
+#[test]
+fn a_sheet_drawn_from_in_every_picture_is_never_let_go() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.take_orders();
+    let mut now = 0.0;
+    while now <= STAYS_MS * 3.0 {
+        sheets.name(&[HER], now);
+        sheets.tidy(now);
+        now += 1000.0;
+    }
+    assert!(sheets.take_orders().is_empty() && sheets.is_here(HER));
+}
+
+/// She turns a corner and comes back: a sheet fetched twice in that time costs more than one held.
+#[test]
+fn a_sheet_left_for_ten_seconds_is_still_there() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.take_orders();
+    sheets.tidy(10_000.0);
+    sheets.name(&[HER], 10_000.0);
+    assert!(sheets.take_orders().is_empty() && sheets.is_here(HER));
+}

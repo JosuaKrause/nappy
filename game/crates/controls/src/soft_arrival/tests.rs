@@ -34,3 +34,17 @@ fn a_second_day_waits_as_long_as_the_first() {
         assert!((arrival.share() - 0.5).abs() < 1.0e-9);
     }
 }
+
+/// The old game's times, written out, since this game is held to them: 0.35 s unseen, then 0.6 s to come in.
+#[test]
+fn they_are_half_there_after_the_old_games_times_and_whole_a_little_later() {
+    let mut arrival = SoftArrival::default();
+    arrival.hold_back();
+    arrival.come_in();
+    arrival.pass(0.65);
+    assert!((arrival.share() - 0.5).abs() < 1.0e-9);
+    arrival.pass(0.29);
+    assert!(arrival.share() < 1.0);
+    arrival.pass(0.02);
+    assert_eq!(arrival.share(), 1.0);
+}

@@ -10,8 +10,11 @@ crate-type = ["cdylib"]
 
 [dependencies]
 base = { path = "../../game/crates/base" }
+controls = { path = "../../game/crates/controls" }
 paint = { path = "../../game/crates/paint" }
 painter = { path = "../../game/crates/painter" }
+ports = { path = "../../game/crates/ports" }
+rows = { path = "../../game/crates/rows" }
 shell = { path = "../../game/crates/shell" }
 js-sys = "=0.3.108"
 wasm-bindgen = "=0.2.131"
