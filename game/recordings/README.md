@@ -31,6 +31,8 @@ classes, and change nothing of it.
 - **`houses/`** has every house of three made cities drawn into a list on four days, and asks for the rooms that run, the
   shade on roofs and ground, and the outlines of what stands on a roof. Its small set stands in
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
+- **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
+  was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
 beside the module that answers it, under one name. Where
