@@ -114,6 +114,10 @@ func is_open(walk: Array[Vector2i]) -> bool:
 		_found_open[tile] = true
 	return true
 
+## Whether `tile` is in a row where a barrier shuts its street now.
+func is_barred(tile: Vector2i) -> bool:
+	return _streets.barred_rows(tile).any(func(row: Rect2i) -> bool: return row.has_point(tile))
+
 ## Whether the reach has shut more than is laid, or a street is known to need laying.
 func is_behind() -> bool:
 	return _laid < _reach.tight_count() or not _to_lay.is_empty()

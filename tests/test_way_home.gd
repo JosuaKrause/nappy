@@ -45,6 +45,11 @@ class _Streets extends ShutStreets:
 		_barred.append(Rect2i(street.position + Vector2i(along, 0), Vector2i(1, street.size.y)))
 		_times += 1
 
+	## Stands a barrier along the curb of `street`, over all of its lane there.
+	func bar_below(street: Rect2i) -> void:
+		_barred.append(Rect2i(street.position + Vector2i(0, 1), Vector2i(street.size.x, 1)))
+		_times += 1
+
 	func take_the_last_away() -> void:
 		_barred.pop_back()
 		_times += 1
@@ -91,6 +96,8 @@ func run(t: TestRunner) -> void:
 	_test_it_never_leads_onto_a_road_but_by_a_crosswalk(t)
 	_test_no_step_past_which_the_road_is_a_tile_away(t)
 	_test_it_turns_onto_a_crosswalk_at_its_near_edge(t)
+	_test_it_turns_off_a_box_where_being_late_does_no_harm(t)
+	_test_none_leads_up_to_a_turn_right_before_a_barrier(t)
 	_test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t)
 	_test_none_goes_up_that_she_could_not_follow_as_she_walks(t)
 	_test_what_is_asked_of_her_lane_is_the_same_before_and_after_an_arrow_goes_up(t)
@@ -189,6 +196,29 @@ func _test_it_turns_onto_a_crosswalk_at_its_near_edge(t: TestRunner) -> void:
 		steps.append(_step(home, map, at, Vector2.LEFT, Vector2i.LEFT))
 	t.check(steps == ([Vector2i.LEFT, Vector2i.UP] as Array[Vector2i]) and map.is_crossing(at + Vector2i.UP)
 			and map.is_crossing(at + Vector2i(-1, -1)), "on along the street, and up as soon as the crosswalk is beside her (%s)" % [steps])
+
+## On the corner of a box across from her door, a tile before the walk's last turn: both ways are equally short, and
+## the step is the turn even where one straight on stands, since a tile past the next one she would be out of the box.
+func _test_it_turns_off_a_box_where_being_late_does_no_harm(t: TestRunner) -> void:
+	var map := _city()
+	var home := _home(map, _Reach.new())
+	var box := Lattices.game().box_rect(Vector2i(2, 2))
+	var at := box.position + Vector2i(1, 0)
+	t.check(_step(home, map, at, Vector2.UP, Vector2i.UP) == Vector2i.RIGHT, "in the last row it is right")
+	at.y += 1
+	t.check(_step(home, map, at, Vector2.UP, Vector2i.UP) == Vector2i.RIGHT, "and so in the row before it, with an arrow up standing")
+
+## Up her street's sidewalk and round into the next, with a barrier right past the turn: she who is late to turn runs
+## into it, and her next thought is to turn back.
+func _test_none_leads_up_to_a_turn_right_before_a_barrier(t: TestRunner) -> void:
+	var map := _city()
+	var street := _street(Vector2i(2, 2))
+	var mouth := street.position + Vector2i(2, -1)
+	map.fill_rect(Rect2i(mouth - Vector2i(0, 1), Vector2i(1, 2)), GameEnums.TileType.ALLEY)
+	var streets := _Streets.new()
+	t.check(_step(_home(map, _Reach.new(), streets), map, mouth, Vector2.DOWN) == Vector2i.DOWN, "out of the alley and along")
+	streets.bar_below(street)
+	t.check(_step(_home(map, _Reach.new(), streets), map, mouth, Vector2.DOWN) == Vector2i.ZERO, "but not with a barrier past the turn")
 
 ## Down an alley and along the sidewalk, which a body in the lane beside the houses shuts a few tiles past the turn:
 ## the arrow that stands goes on standing, and none goes up that would be gone again at the turn.

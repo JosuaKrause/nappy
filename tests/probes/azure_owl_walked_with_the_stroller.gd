@@ -6,8 +6,9 @@ extends RefCounted
 ##     AZURE_OWL_DAYS="101:1,2:4" tools/test.sh probes/azure_owl_walked_with_the_stroller.gd     (prints WALKED lines)
 ##
 ## `AZURE_OWL_PLACES` are places to start from in place of the ones the probe picks, each `seed:day:x:y:way` with a way
-## of `l`, `r`, `u` or `d`; `AZURE_OWL_WALKS` how many before a barrier it picks on a day (20) and `AZURE_OWL_OTHERS` how many of
-## each other kind (20); `AZURE_OWL_LAG` how long she takes to answer an arrow, in seconds (0.3).
+## of `l`, `r`, `u` or `d`; `AZURE_OWL_WALKS` how many before a barrier it picks on a day (20) and
+## `AZURE_OWL_OTHERS` how many of each other kind (20); `AZURE_OWL_LAG` how long she takes to answer an arrow, in
+## seconds (0.3).
 ##
 ## **The kinds of start.** *before a barrier*: a sidewalk tile six tiles before a barrier that shuts its street, walking
 ## toward it. *calm*: any calm ground. *street*: any sidewalk. The baby falls asleep at once, and as a thought ends the
@@ -19,8 +20,8 @@ extends RefCounted
 ## **What is counted.** Each is a failing of the arrow but *home*:
 ## - *crosswalk*: "I shouldn't walk in the road" goes up while the arrow stands or within `JUST_NOW` of it.
 ## - *turn back*: the same of "I'd better turn back".
-## - *held*: the arrow says a way she goes and cannot, for `HELD` or longer, though she lines herself up with the
-##   middle of her lane.
+## - *held*: the arrow says a way she goes and cannot, for `HELD` or longer, though she lines herself up with the middle
+##   of her lane. A checkpoint that holds her for her papers is none.
 ## - *on the road*: walks on which the arrow stood while she was on the carriageway off a crosswalk.
 ## - *flicker*: the house alone gives way to an arrow, or an arrow to the house alone, in under a second, but for
 ## - *shut*: an arrow that stood for less than that and went because the walk it went up for has been shut since, by a
@@ -198,7 +199,9 @@ func _a_walk(start: _Start) -> void:
 	_sleeps = false
 	_her.global_position = _map.tile_to_world(start.tile)
 	_events.draw_the_ground_round(_her.global_position, 900.0)
-	await PhysicsTicks.pass_ticks(_t, 6)
+	# She already walks the way she goes as the baby falls asleep.
+	_steer(start.way)
+	await PhysicsTicks.pass_ticks(_t, 8)
 	_her.global_position = _map.tile_to_world(start.tile)
 	_watch.begin_walk(null)
 	_clock = 0.0
@@ -209,7 +212,6 @@ func _a_walk(start: _Start) -> void:
 	_said = []
 	_found = {"house": 0.0, "arrow": 0.0}
 	var walk := {"goes": start.way, "to_go": start.way, "due": 0.0, "held": 0.0, "lines_up": false, "at": _her.global_position}
-	_steer(start.way)
 	await PhysicsTicks.pass_ticks_faster(_t, PhysicsTicks.ticks_for(SECONDS), PhysicsTicks.FASTER,
 			func(_ran: int) -> bool: return _a_tick(walk))
 	_let_go()
@@ -254,7 +256,8 @@ func _a_tick(walk: Dictionary) -> bool:
 	if walk["goes"] != walk["to_go"] and _clock >= float(walk["due"]):
 		walk["goes"] = walk["to_go"]
 		_steer(walk["goes"] as Vector2i)
-	var is_held: bool = _up == &"head_home" and _arrow != Vector2i.ZERO and _arrow == walk["goes"] and moved < 1.0
+	var is_held: bool = _up == &"head_home" and _arrow != Vector2i.ZERO and _arrow == walk["goes"] and moved < 1.0 \
+			and not _her.is_detained()
 	walk["held"] = float(walk["held"]) + delta if is_held else 0.0
 	if float(walk["held"]) >= HELD:
 		_fail("held")

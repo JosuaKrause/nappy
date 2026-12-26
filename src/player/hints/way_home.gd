@@ -45,6 +45,8 @@ const _A_STREET := 20
 ## How far short of the middle of the tile where the walk turns, in px, the line she walks ends: she is on that tile by
 ## then, and the pram before her not past it.
 const _SHORT_OF_A_TURN := 10.0
+## How many tiles further on she is at the most by the time she has answered an arrow that goes up.
+const _ANSWERED_WITHIN := 2
 ## How far from the middle of a tile to that of the last one she is as she comes onto it.
 const _AS_SHE_COMES_ON := 0.45
 ## How near before her or the pram something holds her, in px.
@@ -117,7 +119,7 @@ func toward(at: Vector2, heading: Vector2, standing := Vector2i.ZERO, walks := f
 	if asked != _asked:
 		_asked = asked
 		_leg = _right_leg_from(tile, heading, standing, GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR)
-		if _leg != Vector2i.ZERO and goes != Vector2i.ZERO and not _has_one_further_on(tile, goes, heading):
+		if _leg != Vector2i.ZERO and goes != Vector2i.ZERO and not _has_one_as_she_goes_on(tile, goes, heading):
 			_leg = Vector2i.ZERO
 	var tiles := GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR
 	if _leg == Vector2i.ZERO or not _has_room(at, tile, _leg, tiles) \
@@ -144,34 +146,49 @@ func _right_leg_from(tile: Vector2i, heading: Vector2, standing: Vector2i, tiles
 		return Vector2i.ZERO
 	return leg if tiles == STAYS_RIGHT_FOR or _is_right_past(tile, leg, tiles) else Vector2i.ZERO
 
-## Whether an arrow that went up on `from` would stand on a tile further the way she `goes` for as long as it had to be
-## right, pointing one way or another, or she does not come there. She takes about a tile to answer an arrow.
-func _has_one_further_on(from: Vector2i, goes: Vector2i, heading: Vector2) -> bool:
-	var tile := from + goes
-	if not _map.is_walkable(tile) or _way.steps_from(tile) == 0:
-		return true
-	var leg := _right_leg_from(tile, heading, _leg.sign(), GOES_UP_RIGHT_FOR - 1)
-	return leg != Vector2i.ZERO and _has_room_coming_from(tile - goes, tile, leg, GOES_UP_RIGHT_FOR - 1)
+## Whether an arrow that went up on `from` would stand on every tile the way she `goes` that she may come to before she
+## has answered it, for as long as it had to be right, pointing one way or another.
+func _has_one_as_she_goes_on(from: Vector2i, goes: Vector2i, heading: Vector2) -> bool:
+	for i in range(1, _ANSWERED_WITHIN + 1):
+		var tile := from + goes * i
+		if not _map.is_walkable(tile) or _way.steps_from(tile) == 0:
+			return true
+		var leg := _right_leg_from(tile, heading, _leg.sign(), GOES_UP_RIGHT_FOR - i)
+		if leg == Vector2i.ZERO or not _has_room_coming_from(tile - goes, tile, leg, GOES_UP_RIGHT_FOR - i):
+			return false
+	return true
 
 ## The next step of the walk home from `tile`: of those on a shortest one the step onto a crosswalk that lies beside it,
-## else `first`, else any; but not one with a road or a crosswalk right behind the tile it leads to where another will do.
-## Zero at her door.
+## else the one she can be late to answer with the least harm (`_harm_of()`), `first` where that is level. Zero at her
+## door.
 func _next_step(tile: Vector2i, first: Vector2i) -> Vector2i:
 	if _way.steps_from(tile) <= 0:
 		return Vector2i.ZERO
-	var is_on_a_crosswalk := _map.is_crossing(tile)
 	var step := _way.walk_from(tile, first, 1)[0] - tile
-	var leads_to_the_curb := _map.is_carriageway(tile + step * 2) and not _map.is_crossing(tile + step)
-	if is_on_a_crosswalk or not _way.reaches(tile):
+	if _map.is_crossing(tile) or not _way.reaches(tile):
 		return step
+	var least := _harm_of(tile, step)
 	for other in _STEPS:
-		if not _way.reaches(tile + other) or _way.steps_from(tile + other) >= _way.steps_from(tile):
+		if not _is_nearer(tile + other, tile):
 			continue
 		if _map.is_crossing(tile + other):
 			return other
-		if leads_to_the_curb and not _map.is_carriageway(tile + other * 2):
+		if _harm_of(tile, other) < least:
 			step = other
+			least = _harm_of(tile, other)
 	return step
+
+## What comes of answering the next arrow a tile late after `step` from `tile`: 2 where the walk turns on the tile it
+## leads to, past which she is off it, 1 where a road or a crosswalk lies behind that tile, else 0.
+func _harm_of(tile: Vector2i, step: Vector2i) -> int:
+	if _map.is_crossing(tile + step) or _way.steps_from(tile + step) == 0:
+		return 0
+	if not _is_nearer(tile + step * 2, tile + step):
+		return 2
+	return 1 if _map.is_carriageway(tile + step * 2) else 0
+
+func _is_nearer(tile: Vector2i, than: Vector2i) -> bool:
+	return _way.reaches(tile) and _way.steps_from(tile) < _way.steps_from(than)
 
 ## Whether the walk goes on being right after `leg` from `tile`, each turn of it taken where it comes, until `tiles` tiles
 ## are walked or she is home.
@@ -225,7 +242,8 @@ func _is_open_ahead(tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
 		if not _map.is_walkable(tile + step * i):
 			return false
 		lane.append(tile + step * i)
-	if tiles > lane.size() and _map.tile_at(tile + leg + step) == GameEnums.TileType.ROAD:
+	var past := tile + leg + step
+	if tiles > lane.size() and (_map.tile_at(past) == GameEnums.TileType.ROAD or _ground.is_barred(past)):
 		return false
 	return _ground.is_open(lane)
 
