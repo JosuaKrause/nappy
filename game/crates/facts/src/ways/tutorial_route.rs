@@ -638,11 +638,11 @@ impl TutorialRoute {
         for (index, junction) in self.laid.junctions.iter().enumerate() {
             let side_of = |street: usize| {
                 let segment = street_of(map, self.laid.lesson_streets[street]);
-                corner(segment, self.laid.sides[street] as i32, *junction)
+                segment.corner_at(self.laid.sides[street], *junction)
             };
             let mut corners = Vec::new();
             if index == 0 {
-                corners.push(corner(home, side_of_the_door(map, home), *junction));
+                corners.push(home.corner_at(map.side_of_the_door(), *junction));
             } else {
                 corners.push(side_of(index - 1));
             }
@@ -795,28 +795,6 @@ fn street_of(map: &CityMap, key: StreetId) -> &Segment {
     map.street_network()
         .by_key(key)
         .expect("a walk is laid on streets of its own map")
-}
-
-/// The side of `home`, the doorstep's street, her front door is on: 0 for the upper or the left sidewalk.
-fn side_of_the_door(map: &CityMap, home: &Segment) -> i32 {
-    let door = map.home_tile_rect().center();
-    let street = home.tile_rect().center();
-    let is_on_the_first = if home.is_horizontal() {
-        door.y < street.y
-    } else {
-        door.x < street.x
-    };
-    i32::from(!is_on_the_first)
-}
-
-/// The corner of `junction`'s box where side `side` of `segment` meets it: 0 west or 1 east, 0 north or 1 south.
-fn corner(segment: &Segment, side: i32, junction: Cell) -> Cell {
-    let other = segment.other_end(junction);
-    if segment.is_horizontal() {
-        Cell::new(i32::from(other.x >= junction.x), side)
-    } else {
-        Cell::new(side, i32::from(other.y >= junction.y))
-    }
 }
 
 /// The screen step from `from` to the rect `to` where the two share an edge, else none.
