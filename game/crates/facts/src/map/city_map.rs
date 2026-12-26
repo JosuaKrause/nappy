@@ -1116,8 +1116,9 @@ impl CityMap {
             .collect()
     }
 
-    /// Where a chalk mark may stand (`ChalkMarks`), worked out the first time it is asked and the same object until
-    /// a tile changes.
+    /// Where a chalk mark may stand (`ChalkMarks`) in the city as it is laid, before the first day, worked out the
+    /// first time it is asked and the same object until a tile changes. A day that paints a block anew has marks of
+    /// its own, which these are not: a reader that asks of a day makes them from that day's ground.
     pub fn chalk_marks(&self) -> &ChalkMarks {
         self.derived
             .chalk_marks

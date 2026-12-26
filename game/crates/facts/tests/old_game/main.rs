@@ -5,8 +5,8 @@
     dead_code,
     reason = "the reader is written for `base`, which asks more kinds of answers"
 )]
-#[path = "../../../base/tests/old_game/asking.rs"]
 mod asking;
+mod the_city;
 
 use asking::{Answers, Asking, Inputs};
 use base::{Disc, Rect, TileGrid, Vec2};

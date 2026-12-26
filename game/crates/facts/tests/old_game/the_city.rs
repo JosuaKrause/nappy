@@ -1,14 +1,7 @@
 //! The city's map beside the old game's: cities it made and wrote, read here, and asked what it was asked, to the bit. The
 //! questions are those of `game/recordings/facts/city_questions.gd`, in the same order.
 
-#[allow(
-    dead_code,
-    reason = "the reader is written for `base`, which asks more kinds of answers"
-)]
-#[path = "../../../base/tests/old_game/asking.rs"]
-mod asking;
-
-use asking::{Answers, Asking, Inputs};
+use crate::asking::{Answers, Asking, Inputs};
 use base::{
     Cell, CellRect, CitySizes, Json, OrderedMap, OrderedSet, StreetId, StreetLattice, TileType,
     Vec2, tuning,

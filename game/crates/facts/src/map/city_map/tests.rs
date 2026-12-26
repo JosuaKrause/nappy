@@ -317,3 +317,438 @@ fn a_city_goes_through_a_file() {
     let refused = CityMap::of_a_file(&changed, &lattice, &lattice.ground_rule());
     assert_eq!(refused.expect_err("the posts are gone").at, "value.posts");
 }
+
+#[test]
+fn a_precinct_crosses_the_main_road_between_its_first_and_last_block() {
+    let across = PrecinctSpan {
+        runs_up: false,
+        corridor: 4,
+        from_block: 1,
+        to_block: 3,
+    };
+    let up = PrecinctSpan {
+        runs_up: true,
+        ..across
+    };
+    for (main_road, lies) in [(1, false), (2, true), (3, true), (4, false)] {
+        assert_eq!(across.lies_across(main_road), lies, "{main_road}");
+        assert!(!up.lies_across(main_road), "one beside it crosses nothing");
+    }
+}
+
+#[test]
+fn past_each_edge_of_the_city_is_a_building() {
+    let city = CityDraft::drawn(&odd_streets(8), &["...", "..."]).expect("it is well drawn");
+    let map = city.laid();
+    assert_eq!(map.laid_tile(Cell::new(2, 1)), TileType::Sidewalk);
+    for (x, y) in [(3, 0), (0, 2), (-1, 0), (0, -1)] {
+        let outside = Cell::new(x, y);
+        assert_eq!(map.laid_tile(outside), TileType::Building, "{x}, {y}");
+        assert!(!map.is_walkable(outside), "{x}, {y}");
+    }
+}
+
+/// A block's open ground is its calm area; a block that has none, carved or not, is taken whole.
+#[test]
+fn a_calm_area_is_the_open_ground_or_else_the_block() {
+    let lattice = odd_streets(8);
+    let mut city = empty(&lattice);
+    let (open, shut, bare) = (Cell::ONE, Cell::new(2, 1), Cell::new(3, 1));
+    let ground = CellRect::at(lattice.block_rect(open).position, Cell::new(3, 2));
+    let mut layout = BlockLayout::new();
+    layout.carve_open_ground(ground);
+    city.carve_block(open, layout);
+    let mut layout = BlockLayout::new();
+    layout.carve_alley(CellRect::at(lattice.block_rect(shut).position, Cell::ONE));
+    city.carve_block(shut, layout);
+    let map = city.laid();
+    assert_eq!(map.calm_area_rect(open), ground);
+    assert_eq!(map.calm_area_rect(shut), lattice.block_rect(shut));
+    assert_eq!(map.calm_area_rect(bare), lattice.block_rect(bare));
+    assert!(map.park_layout(shut).is_none() && map.park_furniture(shut).is_none());
+    assert_eq!(map.swing_position(bare), Vec2::INF, "no park, no swings");
+}
+
+/// A block whose open ground is taken back has no park any more.
+#[test]
+fn a_block_carved_anew_without_open_ground_loses_its_park() {
+    let (mut city, _) = a_park(Cell::new(8, 8));
+    assert!(city.laid().park_furniture(Cell::ONE).is_some());
+    city.carve_block(Cell::ONE, BlockLayout::new());
+    assert!(city.laid().park_layout(Cell::ONE).is_none());
+    assert!(city.laid().park_furniture(Cell::ONE).is_none());
+    assert!(city.laid().calm_edge(Cell::ONE).is_none());
+}
+
+/// A city with one block, (1, 1), whose open ground is the whole of it, on blocks of `size`.
+fn a_park(size: Cell) -> (CityDraft, CellRect) {
+    let street = StreetSizes::new(64, 64, 2, 2);
+    let game = CitySizes::of_the_game();
+    let sizes = CitySizes::new(
+        size,
+        Cell::new(32, 32),
+        &street,
+        &street,
+        2,
+        game.archways(),
+        game.roof_reach(),
+    );
+    let lattice = StreetLattice::new(&sizes, None);
+    let mut city = empty(&lattice);
+    let ground = lattice.block_rect(Cell::ONE);
+    let mut layout = BlockLayout::new();
+    layout.carve_open_ground(ground);
+    city.carve_block(Cell::ONE, layout);
+    (city, ground)
+}
+
+#[test]
+fn a_precinct_is_told_of_the_streets_it_paves_and_of_no_other() {
+    let lattice = odd_streets(8);
+    let up = Segment::new(&lattice, Cell::ONE, false);
+    let across = Segment::new(&lattice, Cell::ONE, true);
+    let beside = Segment::new(&lattice, Cell::new(2, 1), false);
+    for runs_up in [true, false] {
+        let mut city = odd_city();
+        city.add_precinct(precinct(runs_up));
+        let map = city.laid();
+        assert_eq!(map.is_a_precinct(&up), runs_up);
+        assert_eq!(map.is_a_precinct(&across), !runs_up);
+        assert!(!map.is_a_precinct(&beside));
+    }
+}
+
+/// The first corridor is a street like any other.
+#[test]
+fn a_precinct_on_the_first_corridor_paves_it() {
+    let mut city = odd_city();
+    city.add_precinct(PrecinctSpan {
+        corridor: 0,
+        ..precinct(true)
+    });
+    assert_eq!(
+        city.laid().street_kind_at(true, Cell::new(2, 30)),
+        StreetKind::Pedestrian
+    );
+}
+
+/// A car drives on no tile that either of its two streets paves, the box where they meet included.
+#[test]
+fn a_box_that_a_precinct_runs_through_is_driven_by_neither_street() {
+    let mut city = odd_city();
+    city.add_precinct(precinct(true));
+    let map = city.laid();
+    let in_the_box = Cell::new(17, 30);
+    for up in [true, false] {
+        assert!(!map.is_driveable_at(up, in_the_box), "{up}");
+        assert!(map.is_driveable_at(up, Cell::new(25, 30)), "{up}");
+    }
+}
+
+#[test]
+fn only_a_sidewalk_has_a_side_away_from_the_road() {
+    let map = odd_city().finish();
+    assert_eq!(map.sidewalk_inward(Cell::new(15, 8)), Cell::LEFT);
+    assert_eq!(map.sidewalk_inward(Cell::new(21, 8)), Cell::RIGHT);
+    // The road, a building where the lattice has a sidewalk, and a block.
+    for bare in [Cell::new(18, 8), Cell::new(15, 13), Cell::new(10, 10)] {
+        assert_eq!(map.sidewalk_inward(bare), Cell::ZERO, "{bare:?}");
+    }
+}
+
+#[test]
+fn a_street_runs_the_way_its_corridor_does() {
+    let map = odd_city().finish();
+    for (x, y, way) in [
+        (15, 8, Cell::DOWN),
+        (18, 8, Cell::DOWN),
+        (25, 14, Cell::RIGHT),
+        (17, 15, Cell::ZERO),
+        (10, 10, Cell::ZERO),
+    ] {
+        assert_eq!(map.street_runs_along(Cell::new(x, y)), way, "{x}, {y}");
+    }
+}
+
+/// A courtyard is one block of calm however many blocks its building takes; a park is all of them.
+#[test]
+fn a_courtyard_counts_as_one_block_of_calm() {
+    for (purpose, blocks) in [(BlockPurpose::Courtyard, 1), (BlockPurpose::Park, 2)] {
+        let mut city = empty(&odd_streets(8));
+        city.record_zone(Cell::ONE, CellRect::new(1, 1, 2, 1));
+        city.record_zone_member(Cell::new(2, 1), Cell::ONE);
+        city.plan_block(Cell::ONE, BlockPlan::of(purpose));
+        assert_eq!(city.laid().calm_lot_blocks(Cell::new(2, 1)), blocks);
+    }
+}
+
+#[test]
+fn a_block_nothing_is_planned_for_began_as_housing() {
+    let city = empty(&odd_streets(8));
+    let start = city.laid().starting_purpose(Cell::ONE);
+    assert_eq!(start, BlockPurpose::Residential);
+}
+
+#[test]
+fn each_purpose_lays_its_own_ground_and_every_other_lays_spoiled() {
+    use BlockPurpose as P;
+    for (purpose, ground) in [
+        (P::Park, TileType::Park),
+        (P::Forest, TileType::Forest),
+        (P::QuietSquare, TileType::QuietSquare),
+        (P::Courtyard, TileType::Courtyard),
+        (P::Residential, TileType::Spoiled),
+        (P::Commercial, TileType::Spoiled),
+        (P::Industrial, TileType::Spoiled),
+        (P::Civic, TileType::Spoiled),
+        (P::Requisitioned, TileType::Spoiled),
+        (P::BoardedUp, TileType::Spoiled),
+        (P::BurntOut, TileType::Spoiled),
+        (P::BigBuilding, TileType::Spoiled),
+    ] {
+        assert_eq!(CityMap::open_tile_for(purpose), ground, "{purpose:?}");
+    }
+}
+
+/// Her swings are in the park that is forced open, whatever else is planned before it.
+#[test]
+fn the_swing_park_is_the_block_whose_plan_is_forced_open() {
+    let mut city = empty(&odd_streets(8));
+    city.plan_block(Cell::ONE, BlockPlan::of(BlockPurpose::Park));
+    assert_eq!(city.laid().swing_park(), None);
+    let mut forced = BlockPlan::of(BlockPurpose::Park);
+    forced.force_open_on(12);
+    city.plan_block(Cell::new(2, 1), forced);
+    assert_eq!(city.laid().swing_park(), Some(Cell::new(2, 1)));
+}
+
+/// Her home under a door on the street that runs across from junction (1, 1).
+fn a_home_on_a_street() -> (CityDraft, Segment) {
+    let (mut city, street) = between_two_regions(None);
+    city.lay_home(CellRect::new(24, 12, 2, 2));
+    (city, street)
+}
+
+#[test]
+fn the_street_outside_her_door_is_in_her_region_unless_it_divides_two() {
+    let (mut city, street) = a_home_on_a_street();
+    assert_eq!(city.laid().home_street().key(), street.key());
+    assert_eq!(city.laid().home_region(), -1, "two regions meet at it");
+    let all_one = vec![0; StreetNetwork::node_total() as usize];
+    city.record_junction_regions(&all_one);
+    assert_eq!(city.laid().home_region(), 0);
+    city.mark_street_absent(street.key());
+    assert_eq!(city.laid().home_region(), -1);
+}
+
+#[test]
+fn a_junction_that_no_region_has_answers_none() {
+    let mut city = empty(&odd_streets(8));
+    city.record_junction_regions(&[2]);
+    let map = city.laid();
+    assert_eq!(map.region_of_node(0), 2);
+    assert_eq!(map.region_of_node(1), -1);
+    assert_eq!(map.region_of_node(-1), -1);
+}
+
+#[test]
+fn a_walls_end_is_the_one_recorded_or_the_one_asked_for_otherwise() {
+    let lattice = odd_streets(8);
+    let mut city = empty(&lattice);
+    let recorded = Segment::new(&lattice, Cell::ONE, true).key();
+    let other = Segment::new(&lattice, Cell::ONE, false).key();
+    city.record_wall_ends(&[(recorded, false)].into_iter().collect());
+    let map = city.laid();
+    assert!(!map.wall_stands_at_a(recorded, true));
+    assert!(!map.wall_stands_at_a(other, false));
+    assert!(map.wall_stands_at_a(other, true));
+}
+
+#[test]
+fn only_a_street_that_runs_up_the_main_roads_corridor_is_the_main_road() {
+    let lattice = odd_streets(8);
+    let mut city = odd_city();
+    city.lay_main_road(1);
+    let map = city.laid();
+    assert!(map.is_main_road_segment(&Segment::new(&lattice, Cell::ONE, false)));
+    assert!(!map.is_main_road_segment(&Segment::new(&lattice, Cell::ONE, true)));
+    assert!(!map.is_main_road_segment(&Segment::new(&lattice, Cell::new(2, 1), false)));
+}
+
+/// An arrow aims at the middle of the sidewalk in front of the door; a city with no station has none to aim at.
+#[test]
+fn the_power_stations_door_is_the_middle_of_its_tiles() {
+    let lattice = odd_streets(8);
+    let mut city = odd_city();
+    let map = city.laid();
+    assert!(!map.has_power_station() && map.power_station_door_street().is_none());
+    assert_eq!(map.power_station_blocks(), CellRect::default());
+    assert_eq!(map.power_station_door_tiles(), CellRect::default());
+    let street = Segment::new(&lattice, Cell::ONE, true);
+    let across = CityMap::POWER_STATION_DOOR_TILES;
+    let (blocks, door) = (CellRect::new(1, 1, 2, 1), CellRect::new(22, 20, across, 1));
+    city.record_power_station(blocks, street.key(), door);
+    let map = city.laid();
+    assert!(map.has_power_station());
+    assert_eq!(map.power_station_blocks(), blocks);
+    assert_eq!(map.power_station_door_tiles(), door);
+    let faced = map.power_station_door_street().map(Segment::key);
+    assert_eq!(faced, Some(street.key()));
+    assert_eq!(map.power_station_door_position(), Vec2::new(736.0, 656.0));
+}
+
+/// A block and the street beside it are fifteen tiles up the screen's streets and fourteen across them, 32 px each.
+#[test]
+fn a_tile_of_walk_is_the_mean_over_a_block_and_a_street_each_way() {
+    let lattice = odd_streets(8);
+    let city = CityDraft::new(&lattice, GroundRule::new(1.0, 1.0));
+    assert_eq!(city.laid().mean_tile_of_walk(), 32.0);
+}
+
+#[test]
+fn the_border_is_as_deep_as_a_blocks_longer_side() {
+    for size in [Cell::new(8, 12), Cell::new(12, 8)] {
+        let (city, _) = a_park(size);
+        assert_eq!(city.laid().outside_depth(), 12);
+    }
+}
+
+/// The number a lot's furniture is drawn from is the city's seed and its block's, the same on every day; one block of
+/// open ground is one block's worth, whatever the block's shape; and a park with no playground has no piece of one.
+#[test]
+fn a_parks_furniture_is_one_blocks_worth_for_one_block() {
+    let (mut city, ground) = a_park(Cell::new(8, 24));
+    city.generated_from(7);
+    let map = city.laid();
+    let park = map.park_layout(Cell::ONE).expect("a park");
+    let number = base::hash::hash_text("park_furniture:7:1:1");
+    let one = ParkFurniture::new(park, number, 1.0, None);
+    let furniture = map.park_furniture(Cell::ONE).expect("a park");
+    assert_eq!(ground.area(), 192);
+    assert_eq!(furniture.playground().map(|_| ()), None);
+    assert_eq!(furniture.trees().len(), one.trees().len());
+    assert_eq!(furniture.pictures(), one.pictures());
+}
+
+/// A fountain is twice as likely as a statue, a round bed or nothing.
+#[test]
+fn what_stands_in_the_middle_of_a_park_is_drawn_by_the_citys_seed() {
+    let (mut city, _) = a_park(Cell::new(8, 8));
+    let mut drawn: OrderedMap<String, i64> = OrderedMap::new();
+    for seed in 0..500 {
+        city.generated_from(seed);
+        let park = city.laid().park_layout(Cell::ONE).expect("a park");
+        let middle = park.middle().to_owned();
+        let count = drawn.get(&middle).copied().unwrap_or(0);
+        drawn.insert(middle, count + 1);
+    }
+    let of = |name: &str| drawn.get(&name.to_owned()).copied().unwrap_or(0);
+    assert_eq!(drawn.len(), 4);
+    assert!((170..230).contains(&of("fountain")), "{drawn:?}");
+    for other in ["statue", "round_bed", ""] {
+        assert!((70..130).contains(&of(other)), "{drawn:?}");
+    }
+}
+
+/// Where two lots are as near, the one planned first is taken.
+#[test]
+fn of_two_lots_as_near_the_first_planned_is_named() {
+    let mut city = empty(&odd_streets(8));
+    let (left, right) = (Cell::ONE, Cell::new(2, 1));
+    city.plan_block(right, BlockPlan::of(BlockPurpose::Park));
+    city.plan_block(left, BlockPlan::of(BlockPurpose::Park));
+    // The middles of the two blocks are at x = 832 and 1312, y = 768.
+    let map = city.laid();
+    assert_eq!(map.block_at(Vec2::new(1072.0, 768.0)), right);
+    assert_eq!(map.block_at(Vec2::new(1071.0, 768.0)), left);
+}
+
+/// A courtyard's archway is paved as an alley and is none.
+#[test]
+fn a_through_alley_is_alley_ground_inside_an_alleys_lot() {
+    let mut city = CityDraft::drawn(&odd_streets(8), &["a#a"]).expect("it is well drawn");
+    city.add_alley(CellRect::new(0, 0, 2, 1));
+    let map = city.laid();
+    assert!(map.is_in_a_through_alley(Cell::new(0, 0)));
+    assert!(!map.is_in_a_through_alley(Cell::new(1, 0)), "built over");
+    assert!(!map.is_in_a_through_alley(Cell::new(2, 0)), "an archway");
+    assert_eq!(map.alley_at(Cell::new(1, 0)), CellRect::new(0, 0, 2, 1));
+    assert_eq!(map.alley_at(Cell::new(2, 0)), CellRect::default());
+}
+
+/// A field of a walk holds the steps to each tile, -1 where the walk never came and -2 where nobody may.
+#[test]
+fn a_tile_is_reached_where_the_walk_counted_it() {
+    let city = CityDraft::drawn(&odd_streets(8), &["..."]).expect("it is well drawn");
+    let map = city.laid();
+    let field = [0, -1, -2];
+    for (x, reached, distance) in [(0, true, 0), (1, false, -1), (2, false, -1), (3, false, -1)] {
+        let tile = Cell::new(x, 0);
+        assert_eq!(map.reaches(&field, tile), reached, "{x}");
+        assert_eq!(map.distance_at(&field, tile), distance, "{x}");
+    }
+}
+
+/// A car keeps to the street, a walker to anything that is no building.
+#[test]
+fn the_ground_lets_each_mover_by_what_stops_it() {
+    let city = CityDraft::drawn(&odd_streets(8), &["=.,#"]).expect("it is well drawn");
+    let map = city.laid();
+    let lets = |layers: i64| [0, 1, 2, 3].map(|x| map.ground_lets(Cell::new(x, 0), layers));
+    assert_eq!(lets(Mover::STREETS), [true, true, false, false]);
+    assert_eq!(lets(Mover::GROUND), [true, true, true, false]);
+    assert_eq!(lets(0), [true; 4]);
+}
+
+/// A scene that is a window on no city of its own shows the whole city as it is laid.
+#[test]
+fn a_scene_without_an_exterior_hides_nothing() {
+    let mut city = CityDraft::drawn(&odd_streets(8), &["...."]).expect("it is well drawn");
+    city.lay_a_scene(crate::AuthoredScene {
+        window: CellRect::new(0, 0, 1, 1),
+        ..crate::AuthoredScene::default()
+    });
+    assert_eq!(city.laid().laid_tile(Cell::new(3, 0)), TileType::Sidewalk);
+    assert!(!city.laid().has_stretch() && !city.laid().in_stretch(Cell::ZERO));
+}
+
+/// What is read off the ground is read again once a tile or a street of it changes.
+#[test]
+fn a_calm_edge_is_made_anew_after_a_write() {
+    let (mut city, ground) = a_park(Cell::new(8, 8));
+    city.plan_block(Cell::ONE, BlockPlan::of(BlockPurpose::Park));
+    city.repaint();
+    let beside = ground.position - Cell::RIGHT;
+    let edge = |city: &CityDraft| city.laid().calm_edge(Cell::ONE).expect("a park").clone();
+    assert!(!edge(&city).frontage().contains(&beside));
+    city.set_tile(beside, TileType::Sidewalk);
+    assert!(edge(&city).frontage().contains(&beside));
+    let streets = edge(&city).streets().to_vec();
+    let gone = *streets.first().expect("a block has streets round it");
+    city.mark_street_absent(gone);
+    assert!(!edge(&city).streets().contains(&gone));
+    city.restore_street(gone);
+    assert!(city.laid().has_street(gone));
+    assert!(edge(&city).streets().contains(&gone));
+}
+
+#[test]
+fn the_chalk_marks_are_made_anew_after_a_write() {
+    let rows = ["######", ".aaaa#", "######"];
+    let mut city = CityDraft::drawn(&odd_streets(8), &rows).expect("it is well drawn");
+    assert!(!city.laid().chalk_marks().tiles().is_empty());
+    city.fill_rect(CellRect::new(1, 1, 4, 1), TileType::Building);
+    assert!(city.laid().chalk_marks().tiles().is_empty());
+}
+
+/// With no wall recorded, the door of a street is at its far end unless that end is in the higher region.
+#[test]
+fn a_door_of_a_street_inside_one_region_stands_at_its_far_end() {
+    let mut city = odd_city();
+    let street = Segment::new(&odd_streets(8), Cell::ONE, true);
+    let all_one = vec![0; StreetNetwork::node_total() as usize];
+    city.record_junction_regions(&all_one);
+    let unrecorded = city.laid().door_positions(&street);
+    city.record_wall_ends(&[(street.key(), false)].into_iter().collect());
+    assert_eq!(city.laid().door_positions(&street), unrecorded);
+}

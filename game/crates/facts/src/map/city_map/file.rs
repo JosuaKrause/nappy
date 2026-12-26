@@ -531,3 +531,6 @@ impl<'a> Field<'a> {
         ))
     }
 }
+
+#[cfg(test)]
+mod tests;
