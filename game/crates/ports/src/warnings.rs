@@ -10,10 +10,15 @@
 //! Replaces `src/events/simulation/warning_board.gd` and what lives on in `pending_warning.gd`; the search for a place is
 //! the sender's (in `the-event-manager`) and `resistance`'s own.
 
-use crate::{AroundHer, AskedAgain, WarningClock, WarningId};
-use base::Vec2;
+use crate::{
+    AroundHer, AskedAgain, FrontStop, StopOnAWay, TurnAsk, Turns, WarningClock, WarningId,
+    junction_boxes,
+};
+use base::crowd_numbers::{box_index, is_for};
+use base::floats::minf;
 use base::polygons::closest_on_segment;
-use facts::{EventId, PlanId};
+use base::{Cell, Vec2, VehicleFootprint, tuning};
+use facts::{CityNow, CrowdLanes, EventId, PlanId, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -85,17 +90,215 @@ pub enum Comes {
 
 /// The roads a vehicle may come to `stop` by, in the order they are tried, each from the stop back as in
 /// [`ComesBy::ToAStop`]: up its street each way, then round the next crossing's corner from either side, and each only as
-/// far as it stays a road for `vehicle`. The day's coin says which way is first. The old `EventSpawner._roads_to()` and
-/// `src/events/simulation/road_to_a_stop.gd`.
+/// far as it stays a road for `vehicle`. The day's coin says which way is first. The corners are the ones `turns` lays
+/// for this vehicle. The old `EventSpawner._roads_to()` and `src/events/simulation/road_to_a_stop.gd`.
 pub fn roads_to_a_stop(
-    city: facts::CityNow<'_>,
-    stop: &crate::FrontStop,
+    city: CityNow<'_>,
+    stop: &FrontStop,
     the_other_way: bool,
-    vehicle: &base::VehicleFootprint,
+    vehicle: &VehicleFootprint,
+    turns: &dyn Turns,
 ) -> Vec<Vec<Vec2>> {
-    let _ = (city, stop, the_other_way, vehicle);
-    todo!()
+    let mut ways: Vec<&StopOnAWay> = stop.0.iter().collect();
+    if the_other_way {
+        ways.reverse();
+    }
+    // A stop's `out` is the way up its road, so a car drives `-out` on the way to it.
+    let straight = ways.iter().map(|way| {
+        let reach = room_to_the_edge(city, way.at, way.out);
+        vec![way.at, way.at - -way.out * reach]
+    });
+    let round_a_corner = ways.iter().flat_map(|way| {
+        let sides = [way.out.orthogonal(), -way.out.orthogonal()];
+        sides.into_iter().filter_map(move |along_it| {
+            round_the_next_crossing(city, way, along_it, vehicle, turns)
+        })
+    });
+    let half_length = vehicle.half_length(false);
+    straight
+        .chain(round_a_corner)
+        .filter_map(|road| short_of_paving(city, road, half_length))
+        .collect()
 }
+
+/// How far the road runs from `from` along the way `out`, which lies along an axis, before the map's edge, less half a
+/// tile: as far up its street as a called vehicle may wait.
+fn room_to_the_edge(city: CityNow<'_>, from: Vec2, out: Vec2) -> f64 {
+    let size = city.world_size();
+    let room = if out.x() > 0.0 {
+        size.x() - from.x()
+    } else if out.x() < 0.0 {
+        from.x()
+    } else if out.y() > 0.0 {
+        size.y() - from.y()
+    } else if out.y() < 0.0 {
+        from.y()
+    } else {
+        f64::INFINITY
+    };
+    room - HALF_A_TILE
+}
+
+/// The road up from the stop to the next crossing, and there round the corner from the street that crosses, driven
+/// `along_it`: down that street's own lane from the map's edge, through the box as a car turns there, and on down the
+/// stop's lane, which is the one it comes out in. `None` where the vehicle is not round before the farthest it may stop,
+/// or where there is no crossing that way.
+fn round_the_next_crossing(
+    city: CityNow<'_>,
+    way: &StopOnAWay,
+    along_it: Vec2,
+    vehicle: &VehicleFootprint,
+    turns: &dyn Turns,
+) -> Option<Vec<Vec2>> {
+    let (stop, travel) = (way.at, -way.out);
+    let lattice = city.map.lattice();
+    let vertical = travel.y() != 0.0;
+    let (street, crossing) = (lattice.streets(vertical), lattice.cross_streets(vertical));
+    let (along, across) = if vertical {
+        (stop.y(), stop.x())
+    } else {
+        (stop.x(), stop.y())
+    };
+    let up = box_index(crossing, along, -(travel.x() + travel.y()));
+    let corridor = CrowdLanes::corridor_at(street, across);
+    let size = city.world_size();
+    let edge_of_the_map = if vertical { size.y() } else { size.x() };
+    if corridor < 0 || up < 0 || crossing.end_px(up) > edge_of_the_map + 1.0 {
+        return None;
+    }
+    let lane = CrowdLanes::road_lane(crossing, along_it.x() + along_it.y());
+    let line = CrowdLanes::lane_center(crossing, up, lane);
+    let (far, junction) = if vertical {
+        let from = if along_it.x() > 0.0 {
+            HALF_A_TILE
+        } else {
+            size.x() - HALF_A_TILE
+        };
+        (Vec2::new(from, line), Cell::new(corridor as i32, up as i32))
+    } else {
+        let from = if along_it.y() > 0.0 {
+            HALF_A_TILE
+        } else {
+            size.y() - HALF_A_TILE
+        };
+        (Vec2::new(line, from), Cell::new(up as i32, corridor as i32))
+    };
+    let asked = TurnAsk {
+        vehicle: *vehicle,
+        at: far,
+        heading: along_it,
+        junction,
+        out: Cell::new(travel.x() as i32, travel.y() as i32),
+    };
+    let mut road = round_the_box(city, &asked, travel, turns)?;
+    let out = road.last().copied()?;
+    if (way.furthest - out).dot(travel) < 0.0 {
+        return None;
+    }
+    if (stop - out).dot(travel) > 0.0 {
+        road.push(stop);
+    }
+    road.reverse();
+    Some(road)
+}
+
+/// The places from where the car is to where it leaves the box it turns in: down its lane to where the turn begins,
+/// round it, and on in the new lane to the box's edge on that side. `None` where the turn would begin behind it. The
+/// turning half of the old `WayOn.through()`.
+fn round_the_box(
+    city: CityNow<'_>,
+    asked: &TurnAsk,
+    out: Vec2,
+    turns: &dyn Turns,
+) -> Option<Vec<Vec2>> {
+    let turn = turns.turn_into_an_arm(asked)?;
+    let lattice = city.map.lattice();
+    let (at, vertical) = (asked.at, asked.heading.y() != 0.0);
+    let out_vertical = out.y() != 0.0;
+    let turning = out.x() + out.y();
+    // The box by its number along the street it leaves by, and that street by its own.
+    let (box_on_it, its_street) = if out_vertical {
+        (asked.junction.y, asked.junction.x)
+    } else {
+        (asked.junction.x, asked.junction.y)
+    };
+    let edge = junction_boxes::exit(
+        lattice.cross_streets(out_vertical),
+        box_on_it,
+        turning > 0.0,
+    );
+    if is_for(&asked.vehicle) {
+        let places = turns.places_of_a_long_turn(&turn);
+        let last = places.last().copied()?;
+        let leaves = if out_vertical {
+            Vec2::new(last.x(), edge)
+        } else {
+            Vec2::new(edge, last.y())
+        };
+        let mut leg = vec![at];
+        leg.extend(places);
+        // A long one may have driven past the box's edge before it is straight in its new lane.
+        if (leaves - last).dot(out) > 0.0 {
+            leg.push(leaves);
+        }
+        return Some(leg);
+    }
+    let begins = if vertical {
+        Vec2::new(at.x(), turn.entry.y())
+    } else {
+        Vec2::new(turn.entry.x(), at.y())
+    };
+    let mut leg = vec![at, begins];
+    for i in 1..TURN_PIECES {
+        let covered = turn.length * f64::from(i) / f64::from(TURN_PIECES);
+        leg.push(turns.along(&turn, covered).0);
+    }
+    let ends = turns.along(&turn, turn.length).0;
+    let out_street = lattice.streets(out_vertical);
+    let joins = CrowdLanes::road_lane(out_street, turning);
+    let lane = CrowdLanes::lane_center(out_street, i64::from(its_street), joins);
+    // The arc's two ends are written on the lanes' own lines, so that the straight on either side of it is straight to
+    // the last digit.
+    let (lands, leaves) = if out_vertical {
+        (Vec2::new(lane, ends.y()), Vec2::new(lane, edge))
+    } else {
+        (Vec2::new(ends.x(), lane), Vec2::new(edge, lane))
+    };
+    leg.push(lands);
+    leg.push(leaves);
+    Some(leg)
+}
+
+/// `road` as far as a car stays off a pedestrian street's paving on it: itself where it meets none, else cut
+/// `half_length`, the car's reach about the point it is at, short of the first paved point up from its stop. `None`
+/// where nothing of it is left.
+fn short_of_paving(city: CityNow<'_>, road: Vec<Vec2>, half_length: f64) -> Option<Vec<Vec2>> {
+    let reach = road
+        .windows(2)
+        .fold(0.0, |sum, leg| sum + leg[0].distance_to(leg[1]));
+    let mut up = 0.0;
+    while up < reach + PAVING_STEP {
+        let tile = city.world_to_tile(point_up_a_road(&road, minf(up, reach)));
+        if !city.map.is_driveable_at(false, tile) {
+            let left = up - PAVING_STEP - half_length;
+            if left <= 0.0 {
+                return None;
+            }
+            let mut kept = way_down_a_road(&road, left);
+            kept.reverse();
+            return Some(kept);
+        }
+        up += PAVING_STEP;
+    }
+    Some(road)
+}
+
+/// Half a tile, how far inside the map's edge a road ends.
+const HALF_A_TILE: f64 = tuning::TILE_SIZE as f64 * 0.5;
+/// How finely a road is walked for paving, in px: a quarter of a tile, so that a paved tile is met.
+const PAVING_STEP: f64 = tuning::TILE_SIZE as f64 * 0.25;
+/// In how many straight pieces a corner's arc is laid.
+const TURN_PIECES: u32 = 4;
 
 /// How far up `road` from its stop the place level with `her` is; what [`facts::plan::placing::place_on_its_road`] is
 /// asked with.

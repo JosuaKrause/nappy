@@ -436,6 +436,10 @@ pub trait Turns {
     fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
     /// Where the body is after this many px of the turn, and its heading.
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2);
+    /// The places a vehicle longer than a road is wide ([`base::crowd_numbers::is_for`]) goes through on this turn, from
+    /// where it begins to where it ends, both included: its way is a row of short straight pieces and not a circle, so a
+    /// leg is laid through these and not through places so many px apart. Empty for any other vehicle's turn.
+    fn places_of_a_long_turn(&self, turn: &TurnNow) -> Vec<Vec2>;
 }
 
 /// A turn to lay.
@@ -1267,6 +1271,9 @@ impl Turns for FakePastHer {
                 turn.exit_heading
             },
         )
+    }
+    fn places_of_a_long_turn(&self, _turn: &TurnNow) -> Vec<Vec2> {
+        Vec::new()
     }
 }
 
