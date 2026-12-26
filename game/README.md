@@ -23,18 +23,28 @@ tools/game.sh check walkers    # the same for one crate
 tools/game.sh test walkers     # its tests alone
 ```
 
-It installs the pinned Rust on first use, outside the repository. What it holds a crate to:
+It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the
+machine's own Rust or Cargo takes part. What it holds a crate to:
 
 | Not allowed | But in | Caught by |
 |---|---|---|
 | naming another part, a later contract, a crate from outside | see above | `tools/lib_game_crates.py` |
-| `HashMap`, `HashSet`: their order differs from run to run | nowhere | clippy, `clippy.toml` |
-| a float function whose last digit differs between machines (`sin`, `powi`, ...) | `base` | clippy, `clippy.toml` |
+| a key or table of a `Cargo.toml` the check does not know; a file that sets a tool, or a link | nowhere | `tools/lib_game_crates.py` |
+| `#[path]`, `include!`, and `include_str!` or `include_bytes!` of what is not the crate's own | nowhere | `tools/lib_game_crates.py` |
+| `HashMap`, `HashSet`, `RandomState`: they differ from run to run | nowhere | clippy, `clippy.toml` |
+| a float function whose last digit differs between machines (`sin`, `powi`, `to_radians`, ...) | `base` | clippy, `clippy.toml` |
 | a machine's clock | `shell` | clippy, `clippy.toml` |
-| unsafe code | nowhere | the compiler, `Cargo.toml` |
-| a `pub` field beside a closed one | nowhere | clippy, `Cargo.toml` |
+| unsafe code | nowhere | the compiler |
+| a `pub` field beside a closed one | nowhere | clippy |
 | a `pub` field on a struct that does not derive `Clone` | nowhere | `tools/lib_game_crates.py` |
-| an `allow` of one of these | nowhere | `tools/lib_game_crates.py`, the compiler |
+| an `allow` of one of clippy's rules above | nowhere | the compiler; in `shell` `tools/lib_game_crates.py` |
+
+A lint, a table of a manifest or a file that a crate needs and the check does not know is added to the lists at the top
+of `tools/lib_game_crates.py`, in the pull request that needs it.
+
+**Not held**, since the checks are there against a slip and not against somebody who wants to get past them: a `pub`
+that a macro is handed (`$v:vis`), a file read while a test runs, and which zero comes back from `max`, `min` and
+`clamp` for `0.0` and `-0.0`, which Rust does not promise and a comparison to the bit may meet.
 
 `tools/test_game.sh` puts in one break of each kind and has the check name it. GitHub runs both on every commit of
 `main` and on every pull request whose tests are asked for.
