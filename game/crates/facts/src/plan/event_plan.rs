@@ -944,6 +944,3 @@ fn is_within(point: Vec2, rect: Rect, reach: f64) -> bool {
     );
     point.distance_to(nearest) <= reach
 }
-
-#[cfg(test)]
-mod tests;

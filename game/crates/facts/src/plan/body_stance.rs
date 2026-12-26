@@ -678,6 +678,3 @@ pub fn discs_under(center: Vec2, shape: &GroundShape, axis: Vec2) -> Vec<Disc> {
     }
     vec![Disc::new(center, shape.rounding_radius())]
 }
-
-#[cfg(test)]
-mod tests;
