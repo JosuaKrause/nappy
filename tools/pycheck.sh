@@ -117,6 +117,7 @@ run uv run python tools/test_dead_code.py
 run uv run python tools/test_music_theory.py
 run uv run python tools/test_swap_street_picks.py
 run uv run python tools/test_render_models.py
+run uv run python tools/test_suites_table.py
 run uv run python tools/test_lib_game_crates.py
 run uv run python tools/test_game_contracts.py
 run uv run python tools/test_lib_old_game_calls.py
