@@ -72,6 +72,8 @@ Each "no" is a finding:
   (`tools/decisions.sh --in all <noun>`). A sentence that the work does not meet, one said to be met that the
   picture does not show, and one missing from the item's `## What the player said of it` are each a
   finding on the work.
+- **Does whoever lives move?** A pull request that draws a figure, or a thing that moves in life, is held to
+  **illustrated-png**, "Whoever lives moves": a figure without a motion makes the verdict *not ready*.
 - **Does it keep what is already decided?** No record under `docs/decisions/` and no doc rule is
   overturned, narrowed or rewritten in passing. A doc sentence the PR changed says what the player decided, not
   what the PR happened to build.

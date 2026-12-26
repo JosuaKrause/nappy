@@ -19,6 +19,7 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   (inbox #2334 in pebbly-otter).
 - **Before a thing is modelled, its parts are listed with what each does in the real thing**, and
   their shapes follow from that ("Rendered from a model").
+- **Whoever lives and is drawn moves, and some things that do not live** ("Whoever lives moves").
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
@@ -121,6 +122,19 @@ whichever bake wrote its pages. Both use the same drawing and animation code.
   with its extraction commands, tool versions, source dimensions and registration measurements
   recorded. And alpha is checked as real alpha, wheel and handle gaps included: a checkerboard
   painted into an RGBA image is not transparency.
+
+## Whoever lives moves
+
+This is the one statement of it, for a model and for any other drawing; **events**, **pr-review** and
+**orchestrating**'s `references/writing-a-brief.md` point here.
+
+- **Whoever lives has some movement or animation, and so do some things that do not live** (inbox #2880),
+  standing or sitting in one place too: a figure with no motion at all looks wrong, and even a blink counts
+  (inbox #2418 in speckled-marmot).
+- **A figure ships with a motion of its own in every pose it can stand, sit or wait in, and no two of a
+  kind move in step.** A thing gets one where it has one in life: water, smoke, a flag, a lamp that
+  flickers, a loose tarp. None of these motions reads as a danger mark (**cues**).
+- **The brief for a figure names its motion, and a figure without one is *not ready* at review.**
 
 ## Rendered from a model
 
@@ -225,6 +239,12 @@ that every generated image is correct.
 
 ## Proposed, not asked for
 
+- **How far "Whoever lives moves" reaches** past the player's words is the orchestrator's, open to the
+  player's correction: every pose, no two of a kind in step, that "lives" means people and animals, the
+  examples of things, that no such motion reads as a danger mark, and that a brief names the motion and a
+  review refuses a figure without one. The player's are that living things move in some way, some things
+  that do not live too (inbox #2880), and that a figure with no motion looks wrong (inbox #2418 in
+  speckled-marmot).
 - **That the parts and what each does are written as a list in the model's record, that the sheet
   beside the photo is checked against that list, and that the finished model is asked whether it would
   work** ("Rendered from a model") are the orchestrator's way of doing it, open to the player's

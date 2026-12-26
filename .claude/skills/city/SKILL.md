@@ -37,6 +37,8 @@ description: Rules for the city — the lattice and what may change about it, ti
   stays free past it, is asked of `CityMap.park_furniture()`** (`ParkFurniture`: `solids()`, `leaves_her_way()`, `share_hidden()`), its one owner.
 - **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
   a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
+- **Whatever stands on a sidewalk is measured on the whole sidewalk**, under the roof too ("The sidewalk is
+  measured whole").
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.
 - **Closures and events are checked before they are accepted, never repaired afterwards.**
 - **Anything new that closes a street goes through `ClosurePlanner`.** `tools/check_closure_writers.py` holds it.
@@ -115,6 +117,14 @@ reading of the rule, not the player's, and open to overturn** (a one-wide, four-
   exactly once, and `tests/probes/no_one_tile_buildings.gd` prints how many pieces a sweep leaves
   one row deep, with a fingerprint per seed of its tiles and its lots, to tell a change that moves
   tiles from one that only recuts pieces.
+
+## The sidewalk is measured whole
+
+**Whatever stands on a sidewalk is measured on the whole sidewalk, the strip a building's roof hides
+included** (inbox #2752 in calm-gecko). On the lower sidewalk of a street running across, a thing is as deep
+as on the upper one and goes on under the roof, which covers its near part: it is never made shorter, or
+pushed toward the curb, to end at the roof's edge. That the curb is no way out either is the orchestrating
+session's reading, open to the player's overturn.
 
 ## Every day stays winnable, and always has somewhere else to go
 
