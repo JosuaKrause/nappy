@@ -14,6 +14,9 @@ var _held: HeldPasserByLook
 ## Him, drawn from a model (`EventPictures.modelled()`).
 var _man: ModelledFigure
 
+## What he does while he stands, made when he is first found standing.
+var _motion: StandingMotion
+
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
@@ -32,7 +35,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	var pose := _pose_now()
 	var ground := _ground_drawn(_man, pose)
 	_cast_modelled(canvas, _man, pose, _view_sector, ground)
-	var draw_him := func() -> void: _draw_modelled(canvas, _man, pose, _view_sector, ground)
+	var draw_him := func() -> void: _draw_modelled(canvas, _man, pose, _view_sector, ground, Vector2.ZERO, _motion)
 	if event.is_holding_someone():
 		_draw_beside_the_held(canvas, view, _man.is_passing(pose, ground), draw_him)
 	else:
@@ -63,7 +66,19 @@ func current_bob() -> float:
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
 	var pose := _pose_now()
-	return 2 * _man.step(pose, _ground_drawn(_man, pose)) + (1 if _walks_between_ticks(pose) else 0)
+	var step := 2 * _man.step(pose, _ground_drawn(_man, pose)) + (1 if _walks_between_ticks(pose) else 0)
+	return step * ModelledFigure.STANDS_STEP + _standing_step(pose)
+
+## **While he stands he breathes and shifts his weight** (`StandingMotion`), by a clock that is told the time and never where
+## she is; whatever he does next cuts in from any of it. His head turns aside only while he waits and has not noticed her.
+func _standing_step(pose: ModelledFigure.Pose) -> int:
+	var stands := pose == ModelledFigure.Pose.STANDING
+	if stands and _motion == null:
+		_motion = _motion_of(0)
+	if _motion != null:
+		_motion.follow(stands, event.clock())
+		_motion.keep_the_head_still(not event.is_waiting())
+	return _man.standing_step(_view_sector, _motion) if stands else 0
 
 ## **A man who walks is drawn anew in every drawn frame**, in the picture of the step that belongs where the
 ## engine draws him now, as the crowd's walkers are (`CrowdAgent._process()`).

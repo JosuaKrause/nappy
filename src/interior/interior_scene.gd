@@ -11,18 +11,14 @@ extends WorldContext
 ## she is in and fades her through a door.
 ##
 ## **A modelled room is one picture and has no tiles** (`BuildingRooms`, `_is_modelled()`): the hallways,
-## with their windows, lamps, doors and the fallen ceiling, and the stairwells, with the fire's light, its smoke and
-## the rails that stand over her. The other parts' ground is a
-## `TileMapLayer` built from `InteriorTileSet`, on the ground layer; their walls, the lift door, the entrance, the barricade
-## and the brick stand in elevation on the buildings layer, not y-sorted, since nothing on
+## with their windows, lamps, doors and the fallen ceiling, the stairwells, with the fire's light, its smoke and
+## the rails that stand over her, and the basement, with its stair, its exit and all that lies on its floor. The lobby's ground is a
+## `TileMapLayer` built from `InteriorTileSet`, on the ground layer; its walls, the lift door, the entrance and the barricade
+## stand in elevation on the buildings layer, not y-sorted, since nothing on
 ## a floor can ever legitimately stand *behind* a wall, so nothing needs to sort against one. **Every door is drawn under her**, on the doors layer between the
 ## walls and her *(minty-lemur #789: "the escape doors should be in a way that the graphics is
-## always under her")*: the open thresholds and the
-## emergency exit. Sorted by its foot against hers a threshold, standing at its tile's south edge,
-## would be drawn over her whenever she stood on it. **The ground decals (puddle, debris, rat) lie flat
-## on the floor, so they go in the ground layer after the floor tiles, as the vent's grate does**, and
-## are never sorted against her. **A wall
-## lamp is part of the wall** and stays in its layer under her.
+## always under her")*, or in its room's picture. Sorted by its foot against hers a threshold, standing at its tile's south edge,
+## would be drawn over her whenever she stood on it. **A wall lamp is part of the wall** and stays in its layer under her.
 ##
 ## **One map, six parts, no loading.** `InteriorMap.build()` lays all six parts at once, `64`
 ## tiles apart from each other — comfortably more than the 20×11.25 tiles a 640×360 view at zoom 2
@@ -124,12 +120,7 @@ const WALL_LAMP_TEXTURE := &"interior/wall_lamp"
 const LIFT_DOOR_TEXTURE := &"interior/lift_door_dead"
 const ENTRANCE_DOOR_TEXTURE := &"interior/entrance_door"
 const ENTRANCE_BARRICADE_TEXTURE := &"interior/entrance_barricade"
-const BRICK_WALL := &"interior/basement_wall_brick"
 const OPEN_THRESHOLD_TEXTURE := &"interior/open_threshold"
-const EMERGENCY_EXIT_TEXTURE := &"interior/emergency_exit_door"
-const PUDDLE_TEXTURE := &"interior/puddle"
-const DEBRIS_TEXTURE := &"interior/basement_debris"
-const RAT_TEXTURE := &"interior/rat"
 
 const TILE := float(Tuning.TILE_SIZE)
 ## How long the fade to black takes, each way — brisk, since it stands in for a flight of stairs
@@ -374,7 +365,7 @@ func _add_wall_sprite(at: Vector2i, name: StringName) -> Sprite2D:
 ## section, and a canvas takes one of those at a time.
 ##
 ## **The building has no power, since the escape is the night of the blackout.** The hallways, the
-## lobby and the basement are in the gloom, the basement darkest; the stairwells are on the red
+## lobby and the basement are each in a gloom of their own; the stairwells are on the red
 ## emergency lighting. One colour per part is enough because no part is ever in view from another
 ## (the 64-tile stride — see `InteriorMap`), and the colour changes only when she does, which is
 ## under a door's fade to black. A hallway and the lobby lift to `Palette.ESCAPE_FLASH_LIGHT` for as
@@ -519,7 +510,7 @@ static func distant_flash_wait(u: float) -> float:
 
 func _process(delta: float) -> void:
 	if _rooms != null:
-		_rooms.burn(delta, modulate)
+		_rooms.go_on(delta, modulate)
 	if _window_flash_left <= 0.0:
 		return
 	_window_flash_left = maxf(0.0, _window_flash_left - delta)
@@ -545,53 +536,19 @@ func _wall_texture(kind: InteriorTile.Kind) -> StringName:
 			return ENTRANCE_DOOR_TEXTURE
 		InteriorTile.Kind.WALL:
 			return HALLWAY_WALL
-		InteriorTile.Kind.BRICK_WALL:
-			return BRICK_WALL
 		_:
 			return &""
 
-## Doors and every ground decal, but for what a modelled room's picture has in it. The
-## doors go in their own `Doors` layer under her, from here and from `_add_standing()` and `_add_threshold()`; the decals lie flat on the floor, so
-## they go in the ground layer after the floor tiles and are never sorted against her.
+## The doors no modelled room's picture has in it, the lobby's, in their own `Doors` layer under her.
 func _rebuild_overlays() -> void:
 	for id: String in _map.door_ids():
 		var door: InteriorMapPlan.Door = _map.door(id)
 		if not _is_modelled(door.tile):
 			_add_threshold(door.tile, OPEN_THRESHOLD_TEXTURE)
-	if _map.exit_position().x >= 0:
-		_add_standing(_map.exit_position(), EMERGENCY_EXIT_TEXTURE)
-	for tile: Vector2i in _map.decal_tiles():
-		var kind: InteriorTile.Kind = _map.decal_kind_at(tile)
-		var name := _decal_texture(kind)
-		var sprite := Sprite2D.new()
-		sprite.texture = _atlas.region(name)
-		sprite.position = _map.tile_to_world(tile)
-		# Lying flat, like the vent's grate: so she is never drawn under one on its northern half.
-		add_entity(sprite, DrawLayer.Layer.GROUND)
 
 func _is_edge_threshold(door_id: String) -> bool:
 	return door_id.begins_with("hallway_") or door_id.begins_with("lobby:") \
 			or door_id == "basement:entry"
-
-func _decal_texture(kind: InteriorTile.Kind) -> StringName:
-	match kind:
-		InteriorTile.Kind.DEBRIS:
-			return DEBRIS_TEXTURE
-		InteriorTile.Kind.RAT:
-			return RAT_TEXTURE
-		_:
-			return PUDDLE_TEXTURE
-
-## A bottom-centre-anchored standing sprite at a tile's own centre — the emergency exit, drawn the same way `Sprites.draw_standing()` draws every other feet-anchored
-## actor, in the door layer under her.
-func _add_standing(tile: Vector2i, name: StringName) -> void:
-	var sprite := Sprite2D.new()
-	var texture := _atlas.region(name)
-	sprite.texture = texture
-	sprite.centered = false
-	sprite.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
-	sprite.position = _map.tile_to_world(tile)
-	add_entity(sprite, DrawLayer.Layer.DOORS)
 
 ## A threshold sits at a floor tile's south boundary. Its origin is intentionally lower than an
 ## upright door's: the opening belongs to the wall beyond the corridor, not the floor.
@@ -607,7 +564,7 @@ func _add_threshold(tile: Vector2i, name: StringName) -> void:
 ## Whether `tile` is in a part whose room is modelled, so that one picture is the whole of it.
 static func _is_modelled(tile: Vector2i) -> bool:
 	var part := InteriorMap.part_at(tile)
-	return part.begins_with("stairwell") or part.begins_with("hallway")
+	return part.begins_with("stairwell") or part.begins_with("hallway") or part == "basement"
 
 ## Lays the modelled rooms, the stairwell the fire closes (`BuildingPlan.BURNING_SIDE`) as the burning one.
 func _lay_the_rooms() -> void:
@@ -619,6 +576,7 @@ func _lay_the_rooms() -> void:
 	for side: String in ["left", "right"]:
 		var origin: Vector2i = _map.waypoint("stairwell_%s" % side) - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
 		_rooms.lay_stairwell(Vector2(origin) * TILE, side == BuildingPlan.BURNING_SIDE)
+	_rooms.lay_basement(Vector2(_map.waypoint("basement") - InteriorMap.BASEMENT_ENTRY_LOCAL) * TILE)
 
 # ------------------------------------------------------------------ placement and queries ---
 

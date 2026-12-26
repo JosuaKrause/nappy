@@ -4,6 +4,9 @@ extends Node2D
 const RecordingRoofDrawer := preload("res://tests/recording_roof_drawer.gd")
 const EastWestStreet := preload("res://tests/east_west_street.gd")
 
+## The seconds after the start from which drawings are counted: past the street musicians' warning, at whose end each draws itself once more.
+const COUNTED_FROM := 4.0
+
 var _started := 0
 var _frames: Array = []
 var _counts := {}
@@ -200,19 +203,19 @@ func _process(_delta: float) -> void:
 		push_error("runtime capture exceeded its deadline")
 		get_tree().quit(1)
 		return
-	if elapsed < 2.0 or _capturing:
+	if elapsed < COUNTED_FROM or _capturing:
 		return
 	_recording = true
 	if _frames.size() >= 36:
 		_finishing = true
-		_finish(elapsed - 2.0)
-	elif elapsed - 2.0 >= float(_frames.size()) / 12.0:
+		_finish(elapsed - COUNTED_FROM)
+	elif elapsed - COUNTED_FROM >= float(_frames.size()) / 12.0:
 		_capture()
 
 func _capture() -> void:
 	_capturing = true
 	await DrawnFrame.wait(get_tree())
-	var elapsed := float(Time.get_ticks_usec() - _started) / 1000000.0 - 2.0
+	var elapsed := float(Time.get_ticks_usec() - _started) / 1000000.0 - COUNTED_FROM
 	var filename := "frame-%03d.png" % _frames.size()
 	assert(get_viewport().get_texture().get_image().save_png(_output.path_join(filename)) == OK)
 	_frames.append({"file": filename, "elapsed_seconds": elapsed})

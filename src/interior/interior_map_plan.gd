@@ -51,9 +51,6 @@ var _exit_tile := Vector2i(-1, -1)
 ## than held as a single field, the same reasoning `_walls` already follows now that everything
 ## shares one coordinate space.
 var _entrance_tiles: Array[Vector2i] = []
-## Ground decals — `PUDDLE`, `DEBRIS` or `RAT` — that change nothing about what is walkable
-## beneath them. `tile -> InteriorTile.Kind`.
-var _decals: Dictionary = {}
 ## Cells that are not floor (absent from `_tiles`) but must not get a collision blocker either.
 ## Only a diagonal step with no walkable orthogonal neighbor needs the two flanks cleared: the
 ## basement's one-cell entry can otherwise pinch a circular body between two blockers. The main
@@ -104,14 +101,6 @@ func paint_floor(tile: Vector2i, kind: InteriorTile.Kind) -> void:
 ## Stands wall piece `kind` on `tile`.
 func paint_wall(tile: Vector2i, kind: InteriorTile.Kind) -> void:
 	_walls[tile] = kind
-
-## Takes the wall off `tile`, leaving a gap.
-func open_wall(tile: Vector2i) -> void:
-	_walls.erase(tile)
-
-## Lays decal `kind` on `tile`.
-func paint_decal(tile: Vector2i, kind: InteriorTile.Kind) -> void:
-	_decals[tile] = kind
 
 ## Names `tile` as waypoint `id`.
 func add_waypoint(id: String, tile: Vector2i) -> void:
@@ -170,14 +159,6 @@ func wall_kind_at(tile: Vector2i) -> InteriorTile.Kind:
 ## Whether collision reaches past the floor's edge at `tile`.
 func has_collision_clearance_at(tile: Vector2i) -> bool:
 	return _collision_clearance.has(tile)
-
-## Every tile a decal lies on.
-func decal_tiles() -> Array:
-	return _decals.keys()
-
-## The decal kind on `tile`, `NONE` for none.
-func decal_kind_at(tile: Vector2i) -> InteriorTile.Kind:
-	return _decals.get(tile, InteriorTile.Kind.NONE)
 
 ## The tile she starts on.
 func start_position() -> Vector2i:

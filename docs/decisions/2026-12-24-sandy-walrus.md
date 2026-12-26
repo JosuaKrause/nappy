@@ -29,3 +29,9 @@ The first street always runs across the screen, where the picture reaches furthe
 **Proposed, not asked for,** each open to the player's overturn: that the truck is the moving van; that the third street has another vehicle, so that she does not meet the same thing twice; that the moving van shuts no side street of the tutorial's two days.
 
 **Rejected.** Letting the thought about a shut sidewalk come at less than half of a body in the picture: it would change every street of every day, and a thought about a thing hardly seen is what the player objected to (grassy-kestrel).
+
+## What the player said of it
+
+- "tutorial's first obstacle is a truck, new -- yes that's good" (inbox #2881 in plush-hedgehog): said of the picture of day 1's first street, under the question "is it clear at once that she has to cross there?". A yes: the van stays as built.
+
+The review item sandy-walrus keeps its other questions, which those words do not answer: whether there is time to cross at the crosswalk, whether the delivery van two streets on reads as the same lesson once more or as too much of it, and whether a thing that is loud and stands still is missed.
