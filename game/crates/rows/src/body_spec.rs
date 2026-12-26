@@ -424,7 +424,7 @@ impl BodySpec {
 
     /// Which part of its street it takes its length from.
     pub fn spans(&self) -> Span {
-        self.span.clone()
+        self.span
     }
 
     /// Whether it takes its length from the road alone (`Span::Road`: a door's boom, the road's barrier of a
@@ -554,7 +554,7 @@ impl BodySpec {
     /// Its ground shape: the datum its shadow and its solid body are both derived from, or `None` for a row
     /// with no picture.
     pub fn ground_shape(&self) -> Option<GroundShape> {
-        self.shape.clone()
+        self.shape
     }
 
     /// Whether it is solid on the rectangle its model covers as seen on its street: a parked vehicle
@@ -743,7 +743,7 @@ impl BodySpec {
 
     /// When its body is solid to her: from its first frame, once it starts, or while a boom's arm is down.
     pub fn solid_from(&self) -> SolidWhen {
-        self.solid_when.clone()
+        self.solid_when
     }
 
     /// Whether it is a door's boom, solid only while lowered.
@@ -786,7 +786,7 @@ impl BodySpec {
     /// How it lies on its street: as a spread across it, along it, across it, parked along it with its lane's
     /// traffic, or as it faces.
     pub fn lies(&self) -> Lie {
-        self.lie.clone()
+        self.lie
     }
 
     /// **How wide its body's picture is drawn along its run, in px**: twice its reach, **floored at**

@@ -184,7 +184,7 @@ impl LookSpec {
 
     /// The picture it is drawn as, which is the silhouette its badge carries (`EventPictures::icon_for()`).
     pub fn picture(&self) -> event_def::Look {
-        self.picture.clone()
+        self.picture
     }
 
     /// **Whether anything of it is drawn in the world**: not for a row with no picture
@@ -199,7 +199,7 @@ impl LookSpec {
     /// The picture it stands in while it warns, whose largest decides whether its warning would stand in her
     /// view.
     pub fn warning_picture(&self) -> WarningPicture {
-        self.warning_picture.clone()
+        self.warning_picture
     }
 
     /// Whether a shadow is put down under its body.

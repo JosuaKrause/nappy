@@ -320,3 +320,14 @@ fn the_man_who_takes_a_passer_by_can_catch_one() {
     // His own body and a walker's, 9 and 7 px, and 4 between them.
     assert!(take.contact() < take.grabs_within() && take.contact() >= 9.0 + 7.0 + 4.0);
 }
+
+/// Whoever holds an explosion's crater holds the catalogue's own, so the two are told apart by nobody.
+#[test]
+fn an_explosion_leaves_the_catalogues_own_crater() {
+    let rows = catalogue();
+    let left = row(&rows, "finale_explosion").left_behind();
+    assert!(Rc::ptr_eq(
+        &left.expect("it leaves one"),
+        &row(&rows, "lane_crater")
+    ));
+}

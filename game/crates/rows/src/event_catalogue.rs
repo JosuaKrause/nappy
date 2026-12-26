@@ -7,7 +7,7 @@ use std::rc::Rc;
 use crate::catalogue_rows::{self, Writing};
 use crate::event_def::Look;
 use crate::pursuit_spec::Start;
-use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, PursuitSpec, TakeSpec, WarningSpec};
+use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, TakeSpec, WarningSpec};
 use base::GroundShape;
 
 /// The id of the burnt-shell row, and the `run.attempt_spend().scars()` id day 3's fire leaves
@@ -268,24 +268,6 @@ pub struct EventCatalogue {
     /// catch is a stop, whether he keeps his least gap and whether he warns by his raised hand alone. See
     /// `man_out_of()`.
     task_guard_sent: Rc<EventDef>,
-    /// **What an explosion leaves in the road, one lane wide**, and it stays there for the rest of the sequence
-    /// like `impact_crater`: `duration` 0, silent, solid, and its radii `barricade`'s for the same reason as
-    /// that row's.
-    ///
-    /// **One lane, so the trucks come past it** *(minty-lemur #785: what she meets in the escape is trucks
-    /// first, then explosions; craters already there when she walks towards them; PLAYTEST-50: impact craters
-    /// of various sizes, 1x1, 2x2 and 3x3 tiles)*. A burst goes off on a road tile, the middle of one lane of
-    /// its street's two, and `impact_crater_1x1.svg` is 32px across, so `point(16)` covers the middle of that
-    /// lane's tile and of no other (`GroundShape::tiles_under()`): the other lane stays a car's, and a truck
-    /// sent down her street drives round the hole in it (`WayOn::driven()`) where a crater across the whole
-    /// road would refuse every truck for the streets either side of it. She walks round it as round any body.
-    /// The 2x2 crater stays where no truck drives: across the streets the escape seals (`SealPlanner`'s
-    /// `finale_craters`, `impact_crater`).
-    ///
-    /// **The body is the picture**, as `impact_crater`'s: `point(16)` is half the picture's width, so the
-    /// ground she cannot walk on is the hole she can see. Built once, so the row the explosion leaves
-    /// (`Aftermath::then()`) is this catalogue's own `lane_crater`, the very row `by_id()` answers.
-    the_lane_crater: Rc<EventDef>,
 }
 
 impl EventCatalogue {
@@ -300,7 +282,9 @@ impl EventCatalogue {
     /// It stops the program on a row that `EventDef::validate()` has anything to say of.
     pub fn new(chargers: &ChargerTiming, lattice: &Rc<StreetLattice>) -> Self {
         let lattice = Rc::clone(lattice);
+        let lane_crater = catalogue_rows::build_lane_crater(&lattice);
         let writing = Writing {
+            lane_crater: &lane_crater,
             lattice: &lattice,
             chargers,
         };
@@ -355,7 +339,6 @@ impl EventCatalogue {
         sent_draft.id = "task_guard_sent";
         sent_draft.warning = sent.warning().badged_for(tuning::WARNING_ALONE_MAX);
         sent_draft.counts_charges_as = "task_guard";
-        let the_lane_crater = catalogue_rows::build_lane_crater(writing);
         Self {
             chargers: chargers.clone(),
             building_fire: fire.build(),
@@ -365,7 +348,6 @@ impl EventCatalogue {
             lesson_dog: lesson.build(),
             task_guard: guard.build(),
             task_guard_sent: sent_draft.build(),
-            the_lane_crater,
             all,
             hot,
             lattice,
@@ -664,13 +646,6 @@ impl EventCatalogue {
 }
 
 impl EventCatalogue {
-    fn writing(&self) -> Writing<'_> {
-        Writing {
-            lattice: &self.lattice,
-            chargers: &self.chargers,
-        }
-    }
-
     /// The man a vehicle lets out, made from the man on foot with what the vehicle's row says of him.
     #[allow(clippy::too_many_arguments)] // one line each of what a vehicle says of its man
     fn out_of(

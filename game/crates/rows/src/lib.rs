@@ -13,14 +13,6 @@
 //! (its id, its scar's, the word its losses are counted under) answers `&'static str`. A name that is put together, a
 //! picture's with its number, is a `String`: in the field, where it is made and in the answer.
 
-// Heads whose bodies are still to be written neither read their fields nor their arguments. The two expectations fail
-// the build once the last body stands, and then go.
-#![expect(
-    dead_code,
-    unused_variables,
-    reason = "the bodies are still to be written"
-)]
-
 pub mod aftermath;
 pub mod barrier_kit;
 pub mod body_piece;
