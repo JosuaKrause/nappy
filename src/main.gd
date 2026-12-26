@@ -1600,6 +1600,9 @@ func _on_the_title_has_faded(fade: MorningFade) -> void:
 ## so the shot is never a section's, nor day 2's; the next day after a day's end goes on through
 ## `RunFlow.Step.NEXT_DAY`, which opens her door the same way, and a checkpoint's boot opens it itself.
 func _begin_the_day() -> void:
+	# The start's line lies over what the walk shows, so it goes here.
+	if _start_times:
+		_start_times.play_begins()
 	var shot_route := _the_opening_shot_route()
 	if shot_route != null:
 		_play_the_opening_shot(shot_route)

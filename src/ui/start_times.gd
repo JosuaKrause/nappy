@@ -15,8 +15,11 @@ extends RefCounted
 ##   brief). The player's time on that screen is not counted, nor day 1's opening shot, which starts
 ##   at their press.
 ##
+## The line stands on the screen that opens play and goes when play begins (`play_begins()`), since no
+## place on the picture is free of the day's buttons and meters at every window shape.
+##
 ## Counted once a page: a reload of the scene reads no clock. View layer: the root tells it the two
-## moments and it listens to nothing else.
+## moments and the start of play, and it listens to nothing else.
 
 ## What the page's clock answered for each moment, or -1 for one that did not happen.
 var _city_seconds := -1.0
@@ -27,9 +30,9 @@ func _init(page: StartTimesPage) -> void:
 	_page = page
 
 ## The figures of this start, or null where there are none to take: the page's address did not ask,
-## in which case `page` is not asked anything, or the page already shows those of its first start.
+## in which case `page` is not asked anything, or the page has already put up those of its first start.
 static func for_this_start(config: RunConfig, page: StartTimesPage) -> StartTimes:
-	if not config.asks_for_start_times() or page.is_showing_figures():
+	if not config.asks_for_start_times() or page.has_put_up_figures():
 		return null
 	return StartTimes.new(page)
 
@@ -41,6 +44,10 @@ func city_stands() -> void:
 ## put up as it is drawn.
 func she_can_walk_from_the_next_picture() -> void:
 	_page.after_the_next_picture(_she_can_walk)
+
+## Play begins: the line is put away. The figures were read and saved on the screen before it.
+func play_begins() -> void:
+	_page.put_figures_away()
 
 func _she_can_walk() -> void:
 	_walk_seconds = _page.seconds_since_the_page_opened()

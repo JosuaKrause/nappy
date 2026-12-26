@@ -128,6 +128,7 @@ const playTheGame = async () => {
   await key(' ', 'Space', 32);
   const firstSave = await until(saved, 'persisted day save');
   assert.equal(firstSave.day_under_way, true);
+  assert.equal(await evaluate(`document.getElementById('nappy-start-times').style.display`), 'none', 'the line of start seconds is gone once play began');
   await hold('ArrowUp', 'ArrowUp', 38, 2000);
   await snapshot('walking');
   await load('resume', '?debug=1', '[Main] day 1 started');

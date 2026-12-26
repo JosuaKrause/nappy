@@ -6,7 +6,11 @@ extends RefCounted
 ##
 ## The line is an element of the page's own over the canvas, not a game control: it is read at the
 ## phone's own text size, whatever the game's picture is scaled to, and a tap on its button neither
-## steers her nor loses the tap the browser requires for a download.
+## steers her nor loses the tap the browser requires for a download. A touch anywhere else on it
+## reaches the game under it.
+##
+## It is small enough to stand clear of the title's buttons on a phone held upright, where the
+## picture is turned and one of them comes within about 70 px of the top of the page.
 
 ## The id of the element, by which a later start of the same page knows the figures are up.
 const _ID := "nappy-start-times"
@@ -54,8 +58,8 @@ func facts() -> Dictionary:
 		return parser.data
 	return {}
 
-## Whether the page already shows the figures of a start.
-func is_showing_figures() -> bool:
+## Whether the page has already put up the figures of a start, shown or put away.
+func has_put_up_figures() -> bool:
 	var answer: Variant = _ask("document.getElementById('%s') ? 'yes' : 'no'" % _ID)
 	return answer is String and answer == "yes"
 
@@ -71,25 +75,28 @@ func show_figures(line: String, button: String, file_name: String, text: String)
 		style.left = '50%%';
 		style.transform = 'translateX(-50%%)';
 		style.zIndex = '10';
+		style.pointerEvents = 'none';
 		style.display = 'flex';
 		style.flexWrap = 'wrap';
 		style.alignItems = 'center';
 		style.justifyContent = 'center';
-		style.gap = '8px';
+		style.gap = '2px 10px';
 		style.width = 'max-content';
 		style.maxWidth = '100vw';
 		style.boxSizing = 'border-box';
-		style.padding = '6px 10px';
+		style.padding = '2px 8px';
 		style.background = 'rgba(0,0,0,0.85)';
 		style.color = '#fff';
 		style.fontFamily = 'sans-serif';
-		style.fontSize = '18px';
+		style.fontSize = '16px';
+		style.lineHeight = '20px';
 		var words = document.createElement('span');
 		words.textContent = line;
 		var save = document.createElement('button');
 		save.textContent = label;
-		save.style.fontSize = '18px';
-		save.style.padding = '8px 14px';
+		save.style.fontSize = '16px';
+		save.style.padding = '2px 10px';
+		save.style.pointerEvents = 'auto';
 		save.onclick = function () {
 			var link = document.createElement('a');
 			link.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
@@ -104,6 +111,13 @@ func show_figures(line: String, button: String, file_name: String, text: String)
 		document.body.appendChild(box);
 	})(%s, %s, %s, %s, %s)""" % [JSON.stringify(_ID), JSON.stringify(line), JSON.stringify(button),
 			JSON.stringify(file_name), JSON.stringify(text)])
+
+## Takes the line off the screen. The element stays, so that the page knows it has put it up.
+func put_figures_away() -> void:
+	_ask("""(function (id) {
+		var box = document.getElementById(id);
+		if (box) box.style.display = 'none';
+	})(%s)""" % JSON.stringify(_ID))
 
 ## Runs `script` on the page and answers its value, or null off the web.
 func _ask(script: String) -> Variant:

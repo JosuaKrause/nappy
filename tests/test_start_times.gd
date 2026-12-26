@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_a_reload_counts_nothing(t)
 	_test_the_two_moments_make_the_line_and_the_file(t)
 	_test_a_start_with_no_city_says_the_second_figure(t)
+	_test_play_puts_the_line_away(t)
 
 ## A release page's configuration under `query`.
 static func _page_config(query: String) -> RunConfig:
@@ -33,9 +34,9 @@ func _test_without_the_word_nothing_is_asked_of_the_page(t: TestRunner) -> void:
 
 func _test_a_reload_counts_nothing(t: TestRunner) -> void:
 	var page := Page.new()
-	page.showing = true
+	page.put_up = true
 	t.check(StartTimes.for_this_start(_page_config("?starttimes=1"), page) == null,
-			"a page that already shows its first start's figures takes no others")
+			"a page that has put up its first start's figures takes no others")
 
 func _test_the_two_moments_make_the_line_and_the_file(t: TestRunner) -> void:
 	var page := Page.new()
@@ -79,3 +80,11 @@ func _test_a_start_with_no_city_says_the_second_figure(t: TestRunner) -> void:
 	t.check(line == Texts.START_TIMES_NO_CITY % 12.0, "the line says the walk alone: '%s'" % line)
 	var figures: Dictionary = JSON.parse_string(page.shown[0][3] as String)
 	t.check(figures["city_stands_seconds"] == null, "the file says no city stood")
+
+func _test_play_puts_the_line_away(t: TestRunner) -> void:
+	var page := Page.new()
+	var times := StartTimes.for_this_start(_page_config("?starttimes=1"), page)
+	times.she_can_walk_from_the_next_picture()
+	page.draw()
+	times.play_begins()
+	t.check(page.asked.back() == "away", "play takes the line off the screen: %s" % [page.asked])

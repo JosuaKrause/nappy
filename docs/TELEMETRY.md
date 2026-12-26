@@ -1106,9 +1106,11 @@ once.
 ## The page's start, in seconds
 
 A page opened with `?starttimes=1` shows one line at its top with the seconds its start took, and a
-button that saves them as a file. It is a player's reading of their own phone: nothing is sent or
-counted, and nothing is kept. It needs no `?debug=1`, which would draw the readout and change what
-is measured. Without the word nothing is shown and the page is not asked for any of it (`StartTimes`,
+button that saves them as a file. The line goes when play begins, so that it lies over no button and
+no meter of the day, and a touch on it anywhere but the button reaches the game under it. It is a
+player's reading of their own phone: the figures are not sent or counted anywhere (the visit is
+counted as any other), and nothing is kept. It needs no `?debug=1`, which would draw the readout and
+change what is measured. Without the word nothing is shown and the page is not asked for any of it (`StartTimes`,
 `src/ui/start_times.gd`; `StartTimesPage` beside it is the browser).
 
 Both figures are seconds of the browser's own clock since it began to open the page
@@ -1116,10 +1118,18 @@ Both figures are seconds of the browser's own clock since it began to open the p
 most of the wait comes before it. The new game of the move to Rust shows the same two:
 
 - **The city stands**: the run's city is generated and its scene built, and the day is not yet
-  planned. The city need not be in a picture yet.
-- **She could walk**: the first picture drawn once the start's work is done and what opens play is on
-  the screen (the title; after an escape, its title or brief). The player's time on that screen is not
-  counted, nor day 1's opening shot, which starts at their press.
+  planned. It need not be in a picture yet. The old game's figure holds the download of its whole
+  file, pictures included, and the loading of every picture a day can draw, which `main` does before
+  it builds the city. A page that fetches pictures on demand counts this moment no earlier than the
+  pictures its first view of the city needs are loaded, and says in its file what was still to come.
+- **She could walk**: the first picture drawn after which a press starts her walk with no more
+  loading. In the old game that is the first picture of the title (after an escape, of its title or
+  brief), the day planned behind it; on a page with no title it is the first picture in which a press
+  moves her. The player's time on the title is not counted, nor day 1's opening shot, which starts at
+  their press.
+
+Old and new are measured in a private tab each, so that both start at day 1: a page that finds a save
+plans the saved day, and the file does not say so.
 
 A start that builds no city (an escape resumed in its building) shows the second figure alone. The
 figures are the first start's of a page: a reload of the game's scene reads no clock.

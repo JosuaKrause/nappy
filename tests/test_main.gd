@@ -103,7 +103,7 @@ func _test_an_authored_scenes_map_wins_over_the_map_source(t: TestRunner) -> voi
 
 ## **A boot tells the start's figures their two moments**, under the page's `?starttimes=1`: the city's
 ## once it is built and no day is planned yet, and hers at the first picture after the title is up.
-## Without the word the page is asked nothing at all. The page is a fake, since a headless run draws
+## The title's press begins play, which puts the line away. Without the word the page is asked nothing at all. The page is a fake, since a headless run draws
 ## no picture.
 func _test_a_boot_tells_the_start_times_its_two_moments(t: TestRunner) -> void:
 	for query: String in ["", "?starttimes=1"]:
@@ -121,11 +121,14 @@ func _test_a_boot_tells_the_start_times_its_two_moments(t: TestRunner) -> void:
 		else:
 			var title := _one(main, "TitleScreen") as TitleScreen
 			t.check(title != null and title.is_open(), "the boot stands on its title")
-			t.check(page.asked == ["showing", "clock", "picture", "clock", "facts", "show"],
+			t.check(page.asked == ["put up?", "clock", "picture", "clock", "facts", "show"],
 					"the city's moment, then hers at the next picture: %s" % [page.asked])
 			t.check(days_planned == [false, true],
 					"the city stands before a day is planned, and she walks after (%s)" % [days_planned])
 			t.check(page.shown.size() == 1, "one line is put up (%d)" % page.shown.size())
+			await _press_on_the_title(t, main, "Tap")
+			t.check(page.asked.back() == "away" and page.asked.count("away") == 1,
+					"play puts the line away: %s" % [page.asked])
 		page.on_reading = Callable()
 		_shut(t, main)
 
