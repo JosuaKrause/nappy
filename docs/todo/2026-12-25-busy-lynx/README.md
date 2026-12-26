@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-24-plaid-swan
+after: 2026-12-25-sandy-bunny
 
 # busy-lynx — A seal that shuts a whole street takes a place with room · filed 2026-12-25
 

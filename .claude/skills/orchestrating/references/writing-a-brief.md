@@ -59,9 +59,9 @@ it was told at spawn time.
 - **The layer its work belongs to**, and for a pull request that changes `src/`, `tests/` or
   `tools/` the ask for the architecture questions' answers (**pr-review**'s
   `references/architecture-questions.md`) in the report and the description.
-- **Whether this is one of verify's two local-full-run cases.** An agent left to judge it will run
-  the whole thing to be safe. Only those two count: a change that is large or touches many files is
-  not one by its size, since CI runs the same suite on a better tree, and a local full run is a
+- **Whether the change owes the whole local run** (**verify**, "What runs where": it reaches what every
+  suite loads). An agent left to judge it will run the whole thing to be safe. A change that is large
+  or touches many files does not owe it by its size, and a local full run is a
   wait long enough to go to the background, which notifies the orchestrating session and the player
   (inbox #870 in minty-dolphin). A brief copied from an earlier one is checked for this line, not
   inherited.

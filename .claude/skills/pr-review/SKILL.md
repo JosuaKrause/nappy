@@ -20,8 +20,14 @@ description: How every pull request is reviewed before it may merge — adversar
 size or kind: a one-line fix, a docs PR filing a playtest, a hook, the orchestrator's own queue
 moves, though a queue update's review has a shape of its own (see "A queue update is reviewed for
 faithfulness and merged first"). **Ready to merge** means a review by a reviewer that did not write
-the change has posted the verdict *ready* on the PR, against the PR's current head. Green CI and an
-author's report of "done and verified" are inputs to the review, never a substitute for it.
+the change has posted the verdict *ready* on the PR, against the PR's current head. An
+author's report of "done and verified" is an input to the review, never a substitute for it.
+
+**The tests at GitHub come after the approval** (snowy-elk): nothing runs there until the PR is landed,
+so a reviewer finds no check on it and waits for none. What there is to read is the local run the
+description names, with what it left out (**verify**, "What runs where"). A description that names none,
+or less than that skill asks of the change, is a finding, and a claim that matters is checked by running
+the part it is about (`tools/ci-local.sh --only <part> --pr <n>`, or the suite).
 
 **A push after the review is reviewed too.** Whatever lands on the branch after the verdict (a
 fix for a finding, a merge of `main` that needed resolving) gets a review of the delta since the
@@ -263,14 +269,14 @@ itself: a queue update's review is Sonnet's (bouncy-heron 8; "A queue update is 
 faithfulness and merged first"). The review of anything Fable designed is Opus's, labelled
 `fable-only` or not, since Fable never reviews (inbox #1501 in silky-lemur, inbox #1504 in
 silky-lemur). Haiku, named under "Three verdicts of *not ready* mean the approach is rethought", is
-the player's example of a builder and not of a reviewer. A reviewer that waits for CI reads it as **committing** says ("CI's state is read through
-GraphQL").
+the player's example of a builder and not of a reviewer.
 
 ## A queue update is reviewed for faithfulness and merged first
 
 **A queue update is a PR whose every changed file is under `docs/todo/`, `docs/review/` or
 `docs/playtests/`**: filing a playtest, filing or rewording an entry or an item, moving a band. CI
-calls it queue-only (`tools/ci_classify.py`) and runs its mechanical checks before the review does.
+calls it queue-only (`tools/ci_classify.py`); its mechanical checks run on the filer's machine before the
+review (`tools/ci-local.sh --only gates --pr <n>`) and at GitHub when it is landed.
 It is merged ahead of other work (woolly-finch 35), work on how the project is worked on included
 (**orchestrating**), since every brief is written from the queue on
 `origin/main` (**orchestrating**) and a filing left open is a brief written from the older text. A
@@ -299,20 +305,20 @@ A "yes" to the first, second, third or fifth, and a "no" to the fourth or sixth,
 finding. **A reviewer flags; it does not resolve**: it says what does not match and where, and the
 filer takes it back to the player or to the words.
 
-**It also verifies what CI checked, since a script sees that a thing exists, not what it says**
-(bouncy-heron 9). The `gates` job's queue update step (`tools/ci_queue_update.py`) fails on an
+**It runs the mechanical check itself, `uv run python tools/ci_queue_update.py --pr <n>`, since CI's
+comes after the approval, and also verifies what that checked, since a script sees that a thing exists, not what it says**
+(bouncy-heron 9). The check fails on an
 existing playtest changed, on a deleted queue file with neither a record on `main` for its entry nor
 a `Dropped: <path> — "<the player's words>"` line in the description quoting a playtest verbatim,
 and on a deleted review item no playtest names; it puts `tools/queue.sh`'s line for every entry
-touched in the job's summary. The reviewer checks that the step ran (CI called the PR queue-only),
-and then what it could not:
+touched in its output. The reviewer then checks what it could not:
 
 - **A record that exists covers the item deleted**: it says the item's work was built, not only
   that the entry has a record.
 - **A drop's quote says what the drop claims**: the player's words let the item go, rather than
   only mentioning it.
 - **A review item's playtest answers it**, rather than only naming it.
-- **Each entry sits in the band the description says**, from the job summary's lines.
+- **Each entry sits in the band the description says**, from those lines.
 
 **It is still a review.** Merging needs one approving review (**committing**), and a bot's approval
 is the only one the orchestrator can get without the player. A push after the approval gets the

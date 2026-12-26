@@ -155,8 +155,8 @@ PR description too. Preserve `.import` sidecars and source assets.
 
 Run `./tools/check.sh` in the actual merged checkout, focused tests for the affected interactions,
 `./tools/lint.sh` and `git diff --check`. Add a focused regression test when a resolved semantic
-conflict exposes an uncovered behavior. Follow `verify` for visual gates; the full suite is CI's
-unless one of verify's two local-run cases applies. A clean merge or green CI is evidence,
+conflict exposes an uncovered behavior. Follow `verify` for visual gates; how much of the
+suite runs here is **verify**'s "What runs where". A clean merge or green CI is evidence,
 not a substitute for the semantic review.
 
 Commit the reviewed merge and update the authorized PR. Report the three-way resolutions, any

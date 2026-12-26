@@ -1,0 +1,13 @@
+code lines:
+1770
+cargo check: .622819819 s
+cargo build: .866529513 s
+cargo build --release: 6.253000929 s
+cargo build --release --lib --target wasm32-unknown-unknown: 1.905573591 s
+cargo test --no-run: .753724848 s
+touch one file, debug rebuild:
+  .435177010 s
+-rwxrwxr-x 2 user user 96807 Dec 26 00:32 target-trial/wasm32-unknown-unknown/release/walk.wasm
+37961
+57M	target-trial
+ 00:32:44   some users,  load average: 14.72, 13.08, 11.83
