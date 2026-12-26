@@ -176,6 +176,10 @@ const GATEHOUSE_DAY_SEAL_SHARE := 0.5
 ## move this against a played day rather than an argument.
 const SEAL_THINNING_FRACTION := 0.08
 
+## The most tiles in from its mouth a region wall stands (`place_hard_on()`): farther in, she does not see it from the far
+## side of the junction.
+const WALL_MOST_TILES_IN := 3
+
 enum Strength { HARD, SOFT }
 
 ## One thing the day may place as a seal. `def_ids` is one entry for `HARD` — spans the whole
@@ -1007,7 +1011,8 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ##
 ## **The street the power station's door faces is asked too**, end cell or none: a vehicle too long to stand beside the
 ## door (`_shuts_the_station_door()`), the moving van, has no site there, and the narrowest of the day's other pictures
-## stands in its place. Where `keeps_the_road`, only a picture that leaves the road free is asked
+## stands in its place. **So is every street a crash is drawn for**, whose onlookers keep out of the ways in
+## (`_has_somebody_in_a_way_in()`). Where `keeps_the_road`, only a picture that leaves the road free is asked
 ## (`_leaves_the_road_free()`).
 static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
@@ -1015,7 +1020,8 @@ static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		route: RouteSource, region: Array[EventPlan], keeps_the_road := false) -> Candidate:
 	# A pair's bodies are as long as their models, so trees on both curbs can leave one no place on any street.
 	var may_have_no_site := route != null and not route.end_tiles().is_empty() \
-			or _is_the_station_doors_street(map, segment) or candidate.strength == Strength.SOFT
+			or _is_the_station_doors_street(map, segment) or candidate.strength == Strength.SOFT \
+			or _has_people_beside(rows, candidate)
 	if not may_have_no_site or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
 			keeps_the_main_road_open, route, region):
 		return candidate
@@ -1191,7 +1197,8 @@ static func _covers_the_main_road(rows: EventCatalogue, map: CityMap,
 ## of tiles across the street. Or whether a thing of a pair there would pass its house's corner
 ## (`_would_pass_a_corner()`). Or whether a parked vehicle of the seal, which lies over the tiles either side of it too,
 ## reaches a tree's pit, a fixture's foot or a body of the wall and the doors of the `region`. Or whether a vehicle of it, a
-## burnt-out car included, stands across the power station's door (`_shuts_the_station_door()`).
+## burnt-out car included, stands across the power station's door (`_shuts_the_station_door()`), or somebody who looks on
+## at it in a way in (`_has_somebody_in_a_way_in()`).
 static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int, trees: Dictionary,
 		region: Array[EventPlan] = []) -> bool:
@@ -1201,9 +1208,11 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 	if candidate.strength == Strength.SOFT and _would_pass_a_corner(rows, map, segment, candidate, along):
 		return true
 	var is_at_the_station := _is_the_station_doors_street(map, segment)
-	if candidate.strength == Strength.HARD and not is_at_the_station:
+	if candidate.strength == Strength.HARD and not is_at_the_station and not _has_people_beside(rows, candidate):
 		return false
 	for body in _place(rows, map, segment, candidate, along):
+		if _has_somebody_in_a_way_in(map, segment, body):
+			return true
 		if is_at_the_station and _shuts_the_station_door(map, segment, body):
 			return true
 		if body.stands_on_its_ground() and _has_no_room_for(map, body, trees, region):
@@ -1220,6 +1229,29 @@ static func _has_no_room_for(map: CityMap, body: EventPlan, trees: Dictionary, s
 			or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces()):
 		return true
 	return standing.any(func(other: EventPlan) -> bool: return body.shares_ground_with(other))
+
+## Whether somebody stands beside a body of `candidate` (`BodySpec.with_people_beside()`), as those who look on at a crash do.
+static func _has_people_beside(rows: EventCatalogue, candidate: Candidate) -> bool:
+	return candidate.def_ids.any(func(id: String) -> bool:
+		return not rows.by_id(id).body().people_beside().is_empty())
+
+## **Whether somebody who stands beside `body` on `segment` is in a way she may have to go in or out by**: before the mouth
+## of an alley or an archway (`_mouths_onto()`), behind which are every chalk mark and the calm of a courtyard, or before the
+## power station's door, with less than her own width left free there in one piece. A house's door is no such way: nobody
+## goes in at one, so he may stand there. False for a body with nobody beside it.
+static func _has_somebody_in_a_way_in(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> bool:
+	if body.row().body().people_beside().is_empty():
+		return false
+	var ways: Array[Rect2i] = []
+	for mouth: Array[Vector2i] in _mouths_onto(map, segment):
+		ways.append(Rect2i(mouth[0], mouth[-1] - mouth[0] + Vector2i.ONE))
+	if _is_the_station_doors_street(map, segment):
+		ways.append(map.power_station_door_tiles())
+	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var ground := body.body_ground()
+	return ways.any(func(way: Rect2i) -> bool:
+		var strip := map.tile_rect_to_world(way)
+		return ground.widest_way_through(strip, axis) < minf(Tuning.PLAYER_BODY_RADIUS * 2.0, axis.dot(strip.size)))
 
 ## Whether `segment` is the street the power station's front door faces, which always runs across the screen.
 static func _is_the_station_doors_street(map: CityMap, segment: StreetNetwork.Segment) -> bool:
@@ -1271,11 +1303,14 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## **One tile deep, at `at_a`'s end, not the segment's midpoint** — the region wall's own geometry,
 ## different from `_place_hard`'s: a region boundary is not met the way an ordinary seal is, it
 ## bounds two regions from one end, and the whole of the segment's ground on the far side of the
-## wall stays walkable right up to the one-tile band the wall itself occupies. The row's own shape
-## is overridden to a point of `Tuning.TILE_SIZE` (32px) for the same reason — the catalogue row's
-## own band, 84px either way on a street running across and 104 on one running up, would reach clean over a through-
-## alley's mouth at the next street along if the wall's body sits at the row's own width. The bodies
-## stand by the street's bands (`StreetSpread.by_bands()`): one on each sidewalk and one on the road,
+## wall stays walkable right up to the one-tile band the wall itself occupies. Where the wall stands
+## in from its mouth (below), the strip before it is walked from the near end.
+##
+## **The row's own shape is overridden to a point** of `Tuning.TILE_SIZE` (32px), so that the row's full
+## band (84px either way on a street running across, 104 on one running up) does not reach over a through-alley's
+## mouth at the next street along, which it would at the row's own width.
+##
+## **The bodies stand by the street's bands** (`StreetSpread.by_bands()`): one on each sidewalk and one on the road,
 ## the same three positions the checkpoint's own door structure stands its hut/gate/hut on, see
 ## `RegionPlanner`, on a street of any width.
 ##
@@ -1293,21 +1328,89 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## is left open across the street is the seam between a sidewalk's body and the edges of its own
 ## sidewalk: half of what the sidewalk is wider than the body, 4px on a sidewalk of 72px and 8px
 ## on one of 80.
+##
+## **Where along its street it stands.** Its bodies stand before no way in, over no fixture's foot and in no tree's pit
+## where they can: at the mouth, or else the fewest tiles in from the junction at which all three hold, at most
+## `WALL_MOST_TILES_IN`, the light or the tree left standing before it. A way in is a house's door (one of
+## `house_doors`) or an alley's or archway's mouth (`_shuts_a_way_in()`); the power station's door, in the middle of a
+## street at least ten tiles long, is out of a wall's reach. Where no tile it may stand on (`_farthest_in_of_a_wall()`)
+## has all three, it takes the fewest tiles in among those that give up the least: a way in is kept open before a
+## light's foot is kept clear of, and a light before a tree's pit (`_what_a_wall_spoils()`). A traffic light it then
+## stands over is taken down for the day (`lights_in_a_wall()`): the light of the road the wall shuts. A tree stays, in
+## the wall.
 static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
-		def_id: String, at_a: bool) -> Array[EventPlan]:
+		def_id: String, at_a: bool, house_doors: FrontPlaces = null) -> Array[EventPlan]:
 	var candidate := rows.by_id(def_id)
 	var sealed := sealed_draft(candidate, true)
 	# A solid body of a point of `Tuning.TILE_SIZE` is what a body this narrow actually is here,
 	# whatever shape the row carries as a catalogue candidate; the rest of what its body says is kept.
 	sealed.body(candidate.body().reshaped(GroundShape.point(Tuning.TILE_SIZE)))
 	var def := sealed.build()
-	var positions := StreetSpread.by_bands(map.tile_rect_to_world(segment.mouth_rect(at_a)),
-			segment.horizontal, segment.section())
 	var road_def := _the_walls_road_body(def)
+	var rule := FixtureGroundRule.new(map)
+	var mouths := _mouths_onto(map, segment)
+	var best: Array[EventPlan] = []
+	var best_spoils := 0
+	for tiles_in in _farthest_in_of_a_wall(map, segment, at_a) + 1:
+		var planned := _a_wall_in_from_its_mouth(map, segment, at_a, tiles_in, def, road_def)
+		var spoils := _what_a_wall_spoils(map, segment, planned, rule, house_doors, mouths)
+		if best.is_empty() or spoils < best_spoils:
+			best = planned
+			best_spoils = spoils
+		if spoils == 0:
+			break
+	return best
+
+## **What `wall`, standing across `segment`, is in the way of**, as one number that is greater for what matters more: 4
+## where a body of it leaves her no place before a way in (`_shuts_a_way_in()`), 2 more where one is over a fixture's
+## foot, 1 more where one is in a tree's pit. 0 where it is in the way of nothing.
+static func _what_a_wall_spoils(map: CityMap, segment: StreetNetwork.Segment, wall: Array[EventPlan],
+		rule: FixtureGroundRule, house_doors: FrontPlaces, mouths: Array[Array]) -> int:
+	var at_a_way_in := false
+	var over_a_foot := false
+	var in_a_pit := false
+	for body in wall:
+		at_a_way_in = at_a_way_in or _shuts_a_way_in(map, segment, body, house_doors, mouths)
+		over_a_foot = over_a_foot or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces())
+		in_a_pit = in_a_pit or rule.stands_in_a_pit(body.row(), body.placed_at(), body.faces())
+	return 4 * int(at_a_way_in) + 2 * int(over_a_foot) + int(in_a_pit)
+
+## **Where the traffic lights of `segment` stand that a body of `wall`, the region wall across it, stands over**: what a
+## wall that had no tile clear of them takes down for the day (`RegionPlan.take_down_lights()`). The signals keep their
+## times; the street's cars never come, since it is held.
+static func lights_in_a_wall(map: CityMap, segment: StreetNetwork.Segment, wall: Array[EventPlan]) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for body in wall:
+		for light in map.fixtures().under(Fixture.Kind.TRAFFIC_LIGHT, BodyStance.of_plan(map, body).pieces()):
+			if segment.tile_rect().has_point(light.tile()) and not found.has(light.place()):
+				found.append(light.place())
+	return found
+
+## The region wall's three bodies across `segment`, `tiles_in` tiles in from the mouth at `at_a`'s end.
+static func _a_wall_in_from_its_mouth(map: CityMap, segment: StreetNetwork.Segment, at_a: bool, tiles_in: int,
+		def: EventDef, road_def: EventDef) -> Array[EventPlan]:
+	var row := segment.mouth_rect(at_a)
+	var inward := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+	row.position += inward * (tiles_in if at_a else -tiles_in)
+	var positions := StreetSpread.by_bands(map.tile_rect_to_world(row), segment.horizontal, segment.section())
 	var planned: Array[EventPlan] = []
 	for i in positions.size():
 		planned.append(EventPlan.new(road_def if i == StreetSpread.ROAD else def, positions[i]))
 	return planned
+
+## **The most tiles in from its mouth a region wall on `segment` may stand**, the mouth being the end it bounds:
+## `WALL_MOST_TILES_IN`, short of the street's other end by two tiles, and short of the first alley or archway that opens
+## onto the street from that end by a tile more, since its bodies reach into the tiles beside their own and an opening
+## before the wall would let her round the region's boundary (`_mouths_onto()`).
+static func _farthest_in_of_a_wall(map: CityMap, segment: StreetNetwork.Segment, at_a: bool) -> int:
+	var rect := segment.tile_rect()
+	var long := rect.size.x if segment.horizontal else rect.size.y
+	var farthest := mini(long - 3, WALL_MOST_TILES_IN)
+	for mouth: Array[Vector2i] in _mouths_onto(map, segment):
+		for tile in mouth:
+			var along := tile.x - rect.position.x if segment.horizontal else tile.y - rect.position.y
+			farthest = mini(farthest, (along if at_a else long - 1 - along) - 2)
+	return maxi(farthest, 0)
 
 ## The region wall's own road body: `def` with its posted guards removed on both sides and its body
 ## as long as the road it stands on is wide, its depth kept (`BodySpec.Span.ROAD`, which the plan
@@ -1389,32 +1492,42 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlace
 ## row are as short along it as a door is wide, and a soft seal's bodies leave the road open.
 static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan]) -> bool:
+	return not sited.bodies().any(func(body: EventPlan) -> bool: return body.row().body().loops_as() != &"") \
+			or _is_moved_off_the_ways_in(map, sited, house_doors, trees, route, standing)
+
+## **Moves the hard seal `sited` along its street, all its bodies together, to the nearest place where it leaves the ways in
+## open**, and answers whether there is one: room for each body (`_may_stand_moved()`), before no house's door and across no
+## alley's mouth (`_shuts_a_way_in()`). Where there is none it is moved to the nearest place with room, if there is one.
+## What shuts a street from house to house is asked it, and so is every picture that would take its place, which may reach a
+## door as well: one of those who look on at a crash stands by the houses. Not the fallen tree, which lies where its pit is.
+static func _is_moved_off_the_ways_in(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
+		route: RouteSource, standing: Array[EventPlan]) -> bool:
 	var bodies := sited.bodies()
-	var all_open := true
 	var mouths := _mouths_onto(map, sited.segment)
-	for i in bodies.size():
-		if bodies[i].row().body().loops_as() == &"":
+	var with_room: Array[EventPlan] = []
+	var is_open := false
+	for by in _steps_along(map, sited.segment, bodies[0]):
+		var moved := bodies.duplicate()
+		if by != Vector2.ZERO:
+			for i in bodies.size():
+				moved[i] = EventPlan.new(bodies[i].row(), bodies[i].placed_at() + by)
+		if moved.any(func(body: EventPlan) -> bool:
+				return route.walks_the_street(sited.segment, _tile_along(map, sited.segment, body)) \
+						or not _may_stand_moved(map, sited.segment, body, trees, route, standing, [])):
 			continue
-		var with_room: EventPlan = null
-		var is_open := false
-		for by in _steps_along(map, sited.segment, bodies[i]):
-			var moved := bodies[i] if by == Vector2.ZERO else EventPlan.new(bodies[i].row(), bodies[i].placed_at() + by)
-			if route.walks_the_street(sited.segment, _tile_along(map, sited.segment, moved)) \
-					or not _may_stand_moved(map, sited.segment, moved, trees, route, standing, []):
-				continue
-			if with_room == null:
-				with_room = moved
-			if not _shuts_a_way_in(map, sited.segment, moved, house_doors, mouths):
-				with_room = moved
-				is_open = true
-				break
-		if with_room != null:
-			bodies[i] = with_room
-		all_open = all_open and is_open
-	return all_open
+		is_open = not moved.any(func(body: EventPlan) -> bool:
+				return _shuts_a_way_in(map, sited.segment, body, house_doors, mouths))
+		if is_open or with_room.is_empty():
+			with_room = moved
+		if is_open:
+			break
+	for i in with_room.size():
+		bodies[i] = with_room[i]
+	return is_open
 
 ## **What seals the street of `sited`, a picture that would shut a way in there** (`_leaves_the_ways_in_open()`): the first of
-## `in_turn` that shuts the whole street and leaves them all open. `plan_day()` hands the quiet ones first, the narrowest
+## `in_turn` that shuts the whole street and leaves them all open, moved along it if need be
+## (`_is_moved_off_the_ways_in()`). `plan_day()` hands the quiet ones first, the narrowest
 ## before the others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the
 ## one loud picture that shuts a street, stands there no more often than the day draws one. Where none does, `sited` stays before
 ## the door or the mouth.
@@ -1440,7 +1553,9 @@ static func _in_its_place(rows: EventCatalogue, map: CityMap, sited: SitedSeal, 
 			var emptied_by_it: Array[Vector2i] = []
 			var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it, keeps_the_main_road_open, region)
 			if strength == Strength.SOFT or not instead.bodies().any(func(body: EventPlan) -> bool:
-					return _shuts_a_way_in(map, segment, body, house_doors, mouths)):
+					return _shuts_a_way_in(map, segment, body, house_doors, mouths)) \
+					or other.id != FALLEN_TREE_SEAL_ID \
+					and _is_moved_off_the_ways_in(map, instead, house_doors, trees, route, region):
 				emptied.append_array(emptied_by_it)
 				return instead
 			if before_a_way_in == null:
@@ -1513,7 +1628,8 @@ static func _turned_to_the_house(body: EventPlan, at: Vector2) -> EventPlan:
 	return turned
 
 ## Whether `body` of a seal on `segment` may stand moved along it: room there (`_has_no_room_for()`), clear of both
-## junctions, of the power station's door and of every cell the walk carries, and, at a mouth of the tutorial's walk (each of
+## junctions, of the power station's door and of every cell the walk carries, nobody beside it in a way in
+## (`_has_somebody_in_a_way_in()`), and, at a mouth of the tutorial's walk (each of
 ## `mouths` whether it is the street's `a` end), still met within the half of the street nearest it. A dumpster moved to a
 ## window keeps to its house by the clearance from the junctions, which is more than it draws past its ground.
 static func _may_stand_moved(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan, trees: Dictionary,
@@ -1528,7 +1644,7 @@ static func _may_stand_moved(map: CityMap, segment: StreetNetwork.Segment, body:
 	for at_a: bool in mouths:
 		if (from_a if at_a else from_b) > axis.dot(street.size) * 0.5 + Tuning.PLAYER_BODY_RADIUS:
 			return false
-	if _has_no_room_for(map, body, trees, standing) \
+	if _has_no_room_for(map, body, trees, standing) or _has_somebody_in_a_way_in(map, segment, body) \
 			or _is_the_station_doors_street(map, segment) and _shuts_the_station_door(map, segment, body):
 		return false
 	return not _reaches_a_tile(map, [body], func(tile: Vector2i) -> bool:

@@ -54,7 +54,8 @@ src/
 	attempt_spend_state.gd   one-shots, scars, block arcs; given back by a lost day
 	settled_state.gd      the calm block she settled in each day
 	run_facts.gd          escape section, used alleys, fenced park: riders beside the snapshot
-	hint_ledger.gd        how many times each thought-bubble hint has shown; given back by a lost day
+	hint_ledger.gd        how many times each thought-bubble hint has shown; given back by a lost day,
+	                      but for a show that stays counted (the walk home's)
 	day_director.gd       the one start every walk goes through, a day, an authored scene's day or
 	                      a section of the escape, in its one order, and the one end; handed where
 	                      each walk's world comes from and the run's calendar
@@ -104,6 +105,7 @@ src/
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
 	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
+	  head_home_watcher.gd (the walk home, the first time the baby sleeps),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
 	  seen_things.gd        what she has seen ahead and the case each thing is to her way (the one place a
@@ -128,9 +130,10 @@ src/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	trash_kit.gd          the garbage's pictures: where each stands on its own and what it covers (TrashKit)
-	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, and what makes way for
-	                      a row put down later (GarbageSacks)
+	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, which of them stop her, and
+	                      what makes way for a row put down later (GarbageSacks)
 	taken_ground.gd       whether a piece of ground is free of what the day, the street and the houses have there,
+	                      whether something that stops her may stand on it,
 	                      and whether a picture would hide a chalk mark (TakenGround)
 	chalk_marks.gd        the tiles a chalk mark may stand on, one in from each alley's mouth, read off the map,
 	                      which hands them out (ChalkMarks)
@@ -404,7 +407,7 @@ src/
 	                      table and the settings of a row's parts
 	  event_def.gd          authored event data
 	  event_draft.gd        the one way a row is written: one statement per setting and part, then build()
-	  event_scenery_parts.gd registered bounds and atlas names for the source-art spans of pipe and crash scenery
+	  event_scenery_parts.gd registered bounds and atlas names for the source-art spans of the street musician's and the poster crew's moving parts
 	  event_catalogue.gd    every event, defined in code
 	  tutorial_lessons.gd   the lessons of each tutorial walk as data: the lesson numbers, the street and
 	                        sidewalk each row stands on, where its offers start and the mouth of the
@@ -422,6 +425,8 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  car_crash.gd          the car crash on each kind of street: its pictures, what it is solid on, where the
+	                        drivers and those looking on stand, and which picture of each shows when
 	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
 	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
 	                        and its ground
@@ -639,7 +644,7 @@ src/
 	                        spine, the roadblock guard's post, a warning's picture
 	  placement_pictures.gd the boxes of the pictures the day's placement asks about (`DrawnBoxes`): a
 	                        standing vehicle's, a person's, a filled sidewalk's people's
-	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
+	  event_scenery.gd      the street musician's and the poster crew's still spans, their moving parts laid between
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped
 	                         in order on its manager's physics tick (`step()`: proposed, checked, then
@@ -690,7 +695,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, the car crash, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -999,6 +1004,8 @@ src/
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
 	                      page's own baked regions
+	building_rooms.gd     the modelled hallways and stairwells, each one picture under her with what
+	                      hangs or stands toward the eye over her, their flash and the fire's light
 	interior_scene.gd     the WorldContext node that draws the building's map: paints it once,
 	                      every door's fade-teleport-fade transition, the service exit, and the
 	                      hallway windows that flash for a bang outside and for the far ones between
@@ -1195,8 +1202,8 @@ tools/
   pycheck.sh              ruff, mypy and the unit tests for the Python here
   check_layers.py         holds src/ to its layers; layer_map.py is the map, as data, and the
                           place a break that has to stand is listed
-  split-scenes.py         regenerate or check the static and moving SVG spans of the pipe and
-                          crash scenes and the busker and poster-crew figures,
+  split-scenes.py         regenerate or check the static and moving SVG spans of the
+                          busker and poster-crew figures, their
                           runtime registration and atlas membership; evidence metadata is an
                           explicit output rather than an ordinary regeneration side effect
   run.sh                  play; rebuilds the import cache first when a pull left it stale
@@ -1861,7 +1868,7 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
-  bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
+  bottom: the ground, the building's walls and the city's bridge, the building's
   doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, what of
   the city's edge hangs over the street (the tunnel's front and dark, the bridge's towers), a figure warning and every
   mark over the street, the building's chandeliers, and the debug view. It is the only place a `z_index` is written

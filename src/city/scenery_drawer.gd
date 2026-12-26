@@ -6,13 +6,13 @@ extends RefCounted
 ## one and hands it to its decals (`CityDecals.drawer`), to every closure piece
 ## (`ClosureMarker.draw_through()`), to each of the park's people (`ParkFigure.dress()`), and through
 ## its roof drawer (`RoofDrawer`) to every vent's turning rotor; an event's drawer (`EventDrawer`) holds one of its
-## own and hands it to the scenery of every crash it builds (`EventScenery.draw_through()`).
+## own and hands it to the layers of every figure it builds them for (`EventScenery.draw_through()`).
 ## Each owner hands it on to the layers it makes (`SceneryLayer.drawer`).
 ##
 ## The splash at the sea wall's foot is filled through it as well (`SeaWallSplash`, `fill()`).
 ##
 ## The layer decides which texture stands where and when (the alternate frame of a rotor or a
-## splash, a slice's part of a wide scene, a chunk's litter and tree beds); this decides how a
+## splash, a chunk's litter and tree beds); this decides how a
 ## texture is laid on the canvas. Kept apart so each is tested apart: a test hands an owner a drawer
 ## that records what it is told to lay instead of laying it, and checks the textures a layer stood,
 ## without reading what the layer holds. It holds nothing, so one serves every layer, and a draw

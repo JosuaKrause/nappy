@@ -250,6 +250,10 @@ var _street_trees: Array[Prop] = []
 ## the planners hand back, and a float position is not a key.
 var _street_tree_pits := {}
 
+## The main road's traffic lights' heads, keyed by where each stands: a day's region wall may take one down
+## (`_show_the_signal_heads()`).
+var _signal_heads: Dictionary[Vector2, TrafficLight] = {}
+
 ## Her street door, shut.
 const DOOR_TEXTURE := &"illustrated/house-fronts/her_door_shut"
 ## The same door sealed after the raid, on the same canvas (`CityKit.her_door()`).
@@ -888,6 +892,7 @@ func _spawn_signal_heads() -> void:
 		light.mount(_atlas, drawer, head.junction(), _signals)
 		light.faces(head.heading())
 		light.position = head.place()
+		_signal_heads[head.place()] = light
 		add_entity(light)
 		scenery.register(light.residence())
 	for standing in _map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
@@ -1379,6 +1384,8 @@ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
 		# Last, and after the repaint: which blocks are calm is what the closure invariant is
 		# stated over, and a requisitioned park is not one of them.
 		_close_streets(spec, rng)
+	else:
+		_show_the_signal_heads(null)
 	# And after the closures, since a `FALLEN_TREE` closure is what empties a pit. The day's start
 	# runs it once more after the day's seals are planned — see `refresh_street_trees()`.
 	refresh_street_trees()
@@ -1423,10 +1430,11 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	var edges := _map.witness_only()
 	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
+	_show_the_signal_heads(plan)
 	var dug_up := _roads_dug_up(closures)
 	_map.close_streets(closures, dug_up)
 	_stand_what_shuts_the_streets(closures, dug_up)
@@ -1449,6 +1457,15 @@ func _tutorial_route_for(spec: DaySpec) -> TutorialRoute:
 		return route
 	return null if route.has_its_park_among(_run.calendar().settled_this_act()) else route
 
+## Shows every traffic light's head but those `plan` takes down for the day (`RegionPlan.lights_taken_down()`); every
+## head on a day with no region plan.
+func _show_the_signal_heads(plan: RegionPlan) -> void:
+	var down: Array[Vector2] = []
+	if plan != null:
+		down = plan.lights_taken_down()
+	for place: Vector2 in _signal_heads:
+		_signal_heads[place].visible = not down.has(place)
+
 ## The closed streets of the day `spec` describes. The whole street comes out of the network; the
 ## barriers stand at its two mouths, where they can be seen from the junction rather than found half
 ## way down.
@@ -1467,7 +1484,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	tint_the_route(tree)
 	# Before the closures too: a closure may not land on a region boundary (wall or door), which
 	# `ClosurePlanner.plan_day` needs handed to it rather than recomputing — see its own doc.
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
@@ -1478,6 +1495,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 		_trace.note("plan", fires.summary_words())
 	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace, fires)
 	_streets.begin_day(tree, plan, closures, walk, fires)
+	_show_the_signal_heads(plan)
 	var dug_up := _roads_dug_up(closures)
 	_map.close_streets(closures, dug_up)
 	_stand_what_shuts_the_streets(closures, dug_up)
@@ -1800,12 +1818,24 @@ func _dress_the_stretch() -> void:
 ##
 ## Overrides CityDressing.put_out_the_garbage.
 func put_out_the_garbage(plans: Array[EventPlan]) -> void:
-	for prop: Prop in _garbage.values():
-		_take_away(prop)
+	for placed: GarbageSacks.Placed in _garbage:
+		_take_away(placed)
 	_garbage.clear()
-	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off))
+	var kept_open: Array[Rect2] = []
+	if _day >= GarbageSacks.LARGE_DAY:
+		kept_open = _fronts.sheet_ground()
+	_sacks = GarbageSacks.new(_map, _day,
+			TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off, kept_open))
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
+
+## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
+##
+## Overrides CityDressing.before_a_large_heap.
+func before_a_large_heap() -> Array[Vector2i]:
+	if _map.has_stretch():
+		return []
+	return GarbageSacks.before_a_large_heap(_map, TakenGround.new(_map, [] as Array[EventPlan], _fronts.doorways()))
 
 ## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
 ## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
@@ -1818,7 +1848,7 @@ func make_way_for(plan: EventPlan) -> void:
 	var moved := _sacks.make_way_for(plan)
 	for placed: GarbageSacks.Placed in moved:
 		if _garbage.has(placed):
-			_take_away(_garbage[placed])
+			_take_away(placed)
 			_garbage.erase(placed)
 		if moved[placed] != null:
 			_add_garbage(moved[placed])
@@ -1839,8 +1869,14 @@ func _add_garbage(placed: GarbageSacks.Placed) -> void:
 	sack.dress_as_garbage(_atlas, placed)
 	_garbage[placed] = sack
 	_add_prop(sack)
+	if placed.stops_her():
+		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()), true)
 
-func _take_away(prop: Prop) -> void:
+## Takes `placed` out of the city, and a large heap off the map's record of solid bodies, where `_add_garbage()` put it so
+## that the crowd, whoever chases her, the red arrow and a task's place all go by it.
+func _take_away(placed: GarbageSacks.Placed) -> void:
+	_map.release_obstruction(placed.get_instance_id())
+	var prop := _garbage[placed]
 	_props.erase(prop)
 	prop.queue_free()
 

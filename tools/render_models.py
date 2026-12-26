@@ -131,6 +131,15 @@ PLAY_FLOORS = (
     *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
     *(f"play_edge_{side}" for side in "nsew"),
 )
+CAR_CRASH = "sunny-trout-the-crash-in-the-game-2026-12-24"
+# `blue_driver_north-south_0.png` is `up_blue_000.png` in the game: the kind of street, who, and which picture.
+CRASH_PEOPLE = (
+    ("_driver", ""),
+    (r"^(\w+)_north-south_(\d)\.png$", r"up_\1_00\2.png"),
+    (r"^(\w+)_east-west_(\d)\.png$", r"across_\1_00\2.png"),
+)
+# What lies on the road is flat and casts nothing, so its shadow is not taken.
+CRASH_CARS = ((r"^crash_", ""), (r"_steam_(\d\d)\.png$", r"_steam_0\1.png"))
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -226,6 +235,7 @@ FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
+ESCAPE_ROOMS = "curly-walrus-escape-hallways-and-stairwell-2026-12-24"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 # The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
@@ -1029,6 +1039,44 @@ FAMILIES: tuple[Family, ...] = (
         ("moving-rooms/*.png",),
     ),
     Family(
+        "escape-rooms",
+        "the escape's two hallways and two stairwells, the fire on its stairs and what it lights",
+        (
+            # The rooms the fire lights were rendered with more rays of light than the others.
+            *(
+                Blender(
+                    _record(ESCAPE_ROOMS, "render.py"),
+                    (*_out("escape-rooms-rendered"), "--room", room, "--samples", samples),
+                    card=True,
+                )
+                for room, samples in (
+                    ("hallway", "24"),
+                    ("hallway-top", "24"),
+                    ("stairwell", "24"),
+                    ("hallway-burning", "32"),
+                    ("stairwell-burning", "32"),
+                )
+            ),
+            *(_burn(scene) for scene in ("big", "small", "smoke")),
+            Python(
+                _record(ESCAPE_ROOMS, "burning.py"),
+                ("--seen", "{work}/fire-seen", "--rooms", "{work}/escape-rooms-rendered", *_out("escape-rooms-fire")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+            Python(
+                _record(ESCAPE_ROOMS, "install.py"),
+                (
+                    *("--rooms", "{work}/escape-rooms-rendered"),
+                    *("--fire", "{work}/escape-rooms-fire"),
+                    *_out("escape-rooms"),
+                ),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (Take("escape-rooms/*.png", "escape-rooms"),),
+        ("escape-rooms/*.png",),
+    ),
+    Family(
         "front-fire",
         "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
         (
@@ -1193,6 +1241,24 @@ FAMILIES: tuple[Family, ...] = (
             ),
         ),
         ("sidewalk-fillings/crew/*.png",),
+    ),
+    # Two scripts: the cars with what lies on the road and the steam, and the four people round them.
+    Family(
+        "car-crash",
+        "the car crash: its two cars, the road round them, their steam, and the four people beside them",
+        (
+            Blender(_record(CAR_CRASH, "render.py"), (*_out("crash"), "--samples", "16"), card=True),
+            Blender(_record(CAR_CRASH, "people.py"), (*_out("crash-people"), "--at", "real")),
+        ),
+        (
+            *(
+                Take(f"crash/crash_{which}.png", "car-crash", CRASH_CARS)
+                for which in ("up", "across", "*_road", "up_shadow", "across_shadow", "*_steam_??")
+            ),
+            Take("crash-people/*.png", "car-crash/people", CRASH_PEOPLE),
+            Take("crash-people/shadow/*.png", "car-crash/people", (*CRASH_PEOPLE, (r"\.png$", "_shadow.png"))),
+        ),
+        ("car-crash/*.png", "car-crash/people/*.png"),
     ),
     # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
     # pixels by a step or two.

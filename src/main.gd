@@ -57,7 +57,7 @@ const RESIDENT_GROUPS: Array[StringName] = [
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck",
-	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, SidewalkPeople.PAGE,
+	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, CarCrash.PAGE, SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
 	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
@@ -69,6 +69,8 @@ const NO_FURTHER_GROUPS: Array[StringName] = []
 ## And what a boot into the escape holds on top of them: the building's pictures, which no day
 ## enters a building to draw.
 const ESCAPE_ONLY_GROUPS: Array[StringName] = [&"interior"]
+## And what one that opens in the building holds until she has walked out of it: the modelled rooms.
+const BUILDING_ONLY_GROUPS: Array[StringName] = [&"interior", BuildingRooms.GROUP]
 
 @onready var _status: Label = $CanvasLayer/Status
 @onready var _status_layer: CanvasLayer = $CanvasLayer
@@ -489,7 +491,8 @@ func _ready() -> void:
 	if first.section_kind() == DaySpec.Section.NONE:
 		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS, false)
 	else:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, ESCAPE_ONLY_GROUPS, true)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, BUILDING_ONLY_GROUPS
+				if first.section_kind() == DaySpec.Section.BUILDING else ESCAPE_ONLY_GROUPS, true)
 	# A save whose day was under way when it was written loses that day, through the same code
 	# path an ordinary lost day takes — one nerve, the resistance given back, the same day again,
 	# and the last nerve doing exactly what it does there: a hard run ends, a normal one goes back
@@ -981,6 +984,10 @@ func _build_the_city(dark_from_the_start := false) -> void:
 func _todays_mark() -> Vector2:
 	return _resistance.mark_on_offer() if _resistance else Vector2.INF
 
+## Whether the baby she carries is asleep, false before there is one.
+func _the_babys_sleep() -> bool:
+	return is_instance_valid(_baby) and _baby.is_asleep()
+
 ## **The boot's simulation builder**, made the first time a world needs one: equipped with this
 ## boot's trace, atlas and frame timing, the bus, the torn posters' textures, the drawn view of
 ## the screen (one object, handed to the builder for the events and to the crowd's view), the
@@ -994,6 +1001,8 @@ func _simulation_builder() -> SimulationBuilder:
 	# The thought bubble that hints at the chalk mark asks the resistance where today's mark is, and
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
+	# The thought about the walk home asks whether the baby sleeps, of whichever one she carries then.
+	_simulations.use_the_babys_sleep(_the_babys_sleep)
 	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),
@@ -1091,6 +1100,7 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 		_build_the_escape_city(spec)
 		if _interior:
 			_interior.put_the_pictures_away()
+			_sitting.atlas().stop_holding(BuildingRooms.GROUP)
 		_add_the_route_rig_in_the_city()
 	if _building_simulation:
 		_building_simulation.events().stand_down()

@@ -120,6 +120,14 @@ func has_a_foot_under(body: Array[StandingPiece]) -> bool:
 				return true
 	return false
 
+## **The fixtures of `kind` whose foot a piece of `body` reaches over**, in the order their placer laid them.
+func under(kind: Fixture.Kind, body: Array[StandingPiece]) -> Array[Fixture]:
+	var found: Array[Fixture] = []
+	for fixture in of_kind(kind):
+		if _reach_over(body, fixture.foot()):
+			found.append(fixture)
+	return found
+
 ## **Whether `ground` lies over a street tree's pit**: what a parked vehicle is asked, which is several tiles long and
 ## would stand round the trunk of a tree beside the tile it was put on.
 func has_a_pit_under(ground: Rect2) -> bool:
