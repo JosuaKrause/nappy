@@ -6,11 +6,12 @@ extends HintWatcher
 ## "instead of repeating the stroller with zzz in the bubble put a home symbol and an arrow").
 ##
 ## **The arrow points the next step of her way home on foot from where she stands** (`WayHome`), the slim one, or
-## the U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`). An arrow is true or it is not
-## there (inbox #1830 in jolly-llama): the standing cloud takes the step anew each tick, so the arrow turns with the
-## way. The symbol stands alone only where no way home exists, and for the moment a way that has just
-## been shut takes to be worked out anew. A step that is still true is kept, so the arrow of an
-## open park does not flicker between two ways equally short. **The arrow says what to do from where she faces now**:
+## the U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`), and **it is there only where
+## following it is right**: anywhere else the symbol stands alone, since an arrow that sends her into the road or against
+## a barrier is undone by her next thought. The standing cloud takes the step anew each tick, so the arrow turns with the
+## way, goes the tick it would be wrong and comes back once it is right again, but never before the symbol has stood
+## alone for `HintWatch.STAND_SECONDS`, so that neither flickers. A step that is still true is kept, so the arrow of an
+## open park does not go back and forth between two ways equally short. **The arrow says what to do from where she faces now**:
 ## the U-turn while the step lies behind her, the slim one once she has turned to it, each with the hold of
 ## `ThoughtWay.going()`.
 ##
@@ -38,12 +39,14 @@ var _home: WayHome
 ## Whether this walk's first question is still to come, and whether that question found her asleep.
 var _is_the_first_question := true
 var _is_silent := false
-## Her tile and her heading as of the last tick this watcher was asked.
-var _tile := Vector2i.ZERO
+## Where she stood and her heading as of the last tick this watcher was asked.
+var _at := Vector2.ZERO
 var _heading := Vector2.ZERO
 ## Whether this watcher's cloud stands, and the way its arrow says, none for no arrow.
 var _stands := false
 var _standing := ThoughtWay.none()
+## How long the standing cloud's symbol has stood alone, in seconds.
+var _alone_for := 0.0
 
 func _init(map: CityMap, sleeps: Callable, home: WayHome) -> void:
 	_map = map
@@ -73,23 +76,32 @@ func begin_walk(_route: TutorialRoute) -> void:
 func get_ready() -> void:
 	_home.get_ready()
 
-## The next step of her way home from where she stood when last asked; none where no way home exists or it is being
-## worked out anew.
+## The next step of her way home from where she stood when last asked; none where walking on that way is not right, and
+## while the symbol has not yet stood alone for its second.
 ##
 ## Overrides HintWatcher.way.
 func way() -> ThoughtWay:
 	var now := _way_now()
 	if _stands:
-		_standing = now
+		_stand(now)
 	return now
+
+func _stand(now: ThoughtWay) -> void:
+	if now.is_none() and not _standing.is_none():
+		_alone_for = 0.0
+	_standing = now
 
 ## The way home from where she stands and faces as last asked, holding to what a standing arrow says.
 func _way_now() -> ThoughtWay:
-	return ThoughtWay.going(_home.toward(_tile, _heading, _standing.direction()), _heading, _standing)
+	var step := _home.toward(_at, _heading, _standing.direction())
+	if _stands and _standing.is_none() and _alone_for < HintWatch.STAND_SECONDS:
+		return ThoughtWay.none()
+	return ThoughtWay.going(step, _heading, _standing)
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
-	_tile = _map.world_to_tile(frame.position())
+	_at = frame.position()
+	_alone_for += frame.delta()
 	_heading = frame.heading()
 	_home.carry_on()
 	if _is_silent:
@@ -103,8 +115,9 @@ func asks(frame: HintFrame) -> bool:
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:
-	_stands = true
 	_standing = _way_now()
+	_stands = true
+	_alone_for = 0.0
 
 ## Overrides HintWatcher.cloud_down.
 func cloud_down() -> void:

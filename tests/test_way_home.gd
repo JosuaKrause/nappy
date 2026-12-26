@@ -1,34 +1,35 @@
 extends RefCounted
-## `WayHome`: the step of her way home on foot, over the ground the walk's reach says is shut today. Alone, with no
-## watcher.
+## `WayHome`: the step of her way home on foot where following it is right, over the ground the walk's reach leaves her
+## room on today. Alone, with no watcher.
 ##
-## **The field is swept over the map's own tile grid** (`CityMap.walk_field_from()`), so the ground is a real
+## **The walk is swept over the map's own tile grid**, so the ground is a real
 ## `CityMap` of streets (`StreetMap.full()`) with her door laid on it (`CityMap.lay_home()`), above the middle of the
-## street from junction (2, 2) to (3, 2). The day's reach is a fake that answers the shut tiles the case sets.
+## street from junction (2, 2) to (3, 2). The day's reach is a fake that answers the tight tiles the case sets, and what
+## stops her and the pram (`HerRoom`) one that answers yes unless the case says otherwise.
 
 ## A reach that answers the tiles set on it, and counts how often it is asked for some of them.
 class _Reach extends DayReach:
-	var _closed: Dictionary[Vector2i, bool] = {}
+	var _taken: Dictionary[Vector2i, bool] = {}
 	var asked := 0
 
-	## Shuts the tiles of `rect` as well, as a unit's draw does.
+	## Leaves no room on the tiles of `rect` as well, as a unit's draw does.
 	func shut_rect(rect: Rect2i, map: CityMap) -> void:
 		for tile in map.rect_tiles(rect):
-			_closed[tile] = true
+			_taken[tile] = true
 
-	## Overrides DayReach.is_shut.
-	func is_shut(tile: Vector2i) -> bool:
-		return _closed.has(tile)
+	## Overrides DayReach.leaves_room.
+	func leaves_room(tile: Vector2i) -> bool:
+		return not _taken.has(tile)
 
-	## Overrides DayReach.shut_count.
-	func shut_count() -> int:
-		return _closed.size()
+	## Overrides DayReach.tight_count.
+	func tight_count() -> int:
+		return _taken.size()
 
-	## Overrides DayReach.shut_after.
-	func shut_after(count: int, most: int) -> Array[Vector2i]:
+	## Overrides DayReach.tight_after.
+	func tight_after(count: int, most: int) -> Array[Vector2i]:
 		asked += 1
 		var after: Array[Vector2i] = []
-		after.assign(_closed.keys().slice(count, count + most))
+		after.assign(_taken.keys().slice(count, count + most))
 		return after
 
 ## Streets with the barriers the case stands on them, and shut while there is one, whatever else stands there.
@@ -61,18 +62,34 @@ class _Streets extends ShutStreets:
 				rows.append(row)
 		return rows
 
+## Room for her everywhere, or nowhere, and the last line it was asked about.
+class _Room extends HerRoom:
+	var is_free := true
+	var from := Vector2.ZERO
+	var px := 0.0
+
+	func _init() -> void:
+		super(Callable())
+
+	## Overrides HerRoom.is_clear.
+	func is_clear(at: Vector2, _step: Vector2i, how_far: float) -> bool:
+		from = at
+		px = how_far
+		return is_free
+
 func run(t: TestRunner) -> void:
 	_test_it_leads_along_the_street_and_up_to_the_door(t)
+	_test_it_never_leads_onto_a_road_but_by_a_crosswalk(t)
+	_test_no_step_past_which_the_road_is_a_tile_away(t)
 	_test_a_shut_street_is_walked_round(t)
-	_test_a_body_on_her_sidewalk_turns_no_arrow(t)
-	_test_a_street_with_both_sidewalks_blocked_is_shut_though_its_road_is_open(t)
+	_test_a_body_in_her_lane_takes_the_step_away_before_she_is_at_it(t)
+	_test_a_body_that_stops_her_where_she_stands_in_her_lane_takes_it_away(t)
 	_test_with_no_way_home_or_no_reach_there_is_no_step(t)
 	_test_a_standing_step_is_kept_while_it_is_true(t)
 	_test_the_ground_is_read_again_only_when_the_way_is_shut(t)
-	_test_a_sweep_made_anew_keeps_what_was_shut_to_her(t)
 	_test_a_street_shut_after_dawn_is_walked_round_and_open_again_walked_through(t)
-	_test_behind_the_barriers_the_way_out_is_by_the_road(t)
-	_test_on_a_bodys_ground_the_way_is_off_it(t)
+	_test_behind_the_barriers_there_is_no_step(t)
+	_test_on_a_bodys_ground_there_is_a_step_only_off_its_edge(t)
 
 func _street(junction: Vector2i, across := true) -> Rect2i:
 	return Lattices.game().street_rect(junction, across)
@@ -85,74 +102,129 @@ func _city() -> CityMap:
 	map.lay_home(door)
 	return map
 
-func _home(map: CityMap, reach: DayReach, streets := _Streets.new()) -> WayHome:
-	return WayHome.new(map, func() -> DayReach: return reach, streets)
+func _home(map: CityMap, reach: DayReach, streets := _Streets.new(), room := _Room.new()) -> WayHome:
+	return WayHome.new(map, func() -> DayReach: return reach, streets, room)
+
+## The step from the middle of `tile`.
+func _step(home: WayHome, map: CityMap, tile: Vector2i, heading := Vector2.LEFT, standing := Vector2i.ZERO) -> Vector2i:
+	return home.toward(map.tile_to_world(tile), heading, standing)
 
 func _test_it_leads_along_the_street_and_up_to_the_door(t: TestRunner) -> void:
 	var map := _city()
 	var home := _home(map, _Reach.new())
 	var street := _street(Vector2i(2, 2))
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.RIGHT
-			and home.toward(street.end - Vector2i.ONE, Vector2.LEFT) == Vector2i.LEFT,
-			"from either end of her street it runs along it toward her door")
+	t.check(_step(home, map, street.position) == Vector2i.RIGHT
+			and _step(home, map, Vector2i(street.end.x - 1, street.position.y)) == Vector2i.LEFT,
+			"from either end of the sidewalk before it it runs along it toward her door")
 	var door := map.home_tile_rect()
-	t.check(home.toward(Vector2i(door.position.x, door.end.y), Vector2.DOWN) == Vector2i.UP
-			and home.toward(Vector2i(door.end.x - 1, door.end.y), Vector2.DOWN) == Vector2i.UP,
+	t.check(_step(home, map, Vector2i(door.position.x, door.end.y), Vector2.DOWN) == Vector2i.UP
+			and _step(home, map, Vector2i(door.end.x - 1, door.end.y), Vector2.DOWN) == Vector2i.UP,
 			"on the doorstep it is the step up to the door")
-	t.check(home.toward(door.position, Vector2.DOWN) == Vector2i.ZERO, "and at the door there is none")
+	t.check(_step(home, map, door.position, Vector2.DOWN) == Vector2i.ZERO, "and at the door there is none")
 	# The street below is parallel: the door is straight up over the houses between.
 	var below := _street(Vector2i(2, 3))
-	var step := home.toward(below.position + Vector2i(1, 1), Vector2.DOWN)
+	var step := _step(home, map, below.position + Vector2i(1, 1), Vector2.DOWN)
 	t.check(step == Vector2i.LEFT, "from the street behind the houses it goes round them, never through (%s)" % step)
 
+## Followed tile by tile from the sidewalk across from her door and from the far corner of the next block, it comes to the
+## door over crosswalks alone; on a road itself there is none.
+func _test_it_never_leads_onto_a_road_but_by_a_crosswalk(t: TestRunner) -> void:
+	var map := _city()
+	var home := _home(map, _Reach.new())
+	var street := _street(Vector2i(2, 2))
+	for from: Vector2i in [street.end - Vector2i(street.size.x / 2, 1), _street(Vector2i(3, 3)).end - Vector2i.ONE]:
+		var at := from
+		var step := Vector2i.ZERO
+		var crosswalks := 0
+		var roads := 0
+		for i in 200:
+			step = _step(home, map, at, Vector2.DOWN, step)
+			at += step
+			crosswalks += 1 if map.is_crossing(at) else 0
+			roads += 1 if map.tile_at(at) == GameEnums.TileType.ROAD else 0
+			if step == Vector2i.ZERO:
+				break
+		t.check(map.home_tile_rect().has_point(at) and crosswalks > 0 and roads == 0,
+				"from %s to %s over %d tiles of crosswalk and %d of road" % [from, at, crosswalks, roads])
+	var road := street.position + Vector2i(3, street.size.y / 2)
+	t.check(map.tile_at(road) == GameEnums.TileType.ROAD and _step(home, map, road) == Vector2i.ZERO,
+			"on the road there is none")
+
+## Out of an alley the walk turns along the sidewalk. Where it turns in the lane beside the houses the step is out of the
+## alley; where that lane is shut and it turns only at the curb, she would be on the road before she had turned.
+func _test_no_step_past_which_the_road_is_a_tile_away(t: TestRunner) -> void:
+	var map := _city()
+	var street := _street(Vector2i(2, 2))
+	var mouth := street.position + Vector2i(1, -1)
+	map.fill_rect(Rect2i(mouth - Vector2i(0, 1), Vector2i(1, 2)), GameEnums.TileType.ALLEY)
+	t.check(_step(_home(map, _Reach.new()), map, mouth, Vector2.DOWN) == Vector2i.DOWN, "out of the alley")
+	var reach := _Reach.new()
+	for x: int in [0, 2]:
+		reach.shut_rect(Rect2i(street.position + Vector2i(x, 0), Vector2i.ONE), map)
+	t.check(_step(_home(map, reach), map, mouth, Vector2.DOWN) == Vector2i.ZERO, "but not where that is out to the curb")
+
+## Her street shut ahead of her: across its whole width, on each of its sidewalks with the road open between, and by a
+## barrier's row with nothing on the sidewalks at all (a seal that shuts it by its noise).
 func _test_a_shut_street_is_walked_round(t: TestRunner) -> void:
 	var map := _city()
-	var reach := _Reach.new()
-	var west := _street(Vector2i(2, 2))
-	# The stretch of her street between its left end and her door.
-	reach.shut_rect(Rect2i(west.position + Vector2i(2, 0), Vector2i(2, west.size.y)), map)
-	var home := _home(map, reach)
-	t.check(home.toward(west.position, Vector2.RIGHT) == Vector2i.LEFT,
-			"with her street shut ahead of her the way home is back and round")
-
-## A body on her sidewalk, with the road beside it open: from every tile of the sidewalk before it and past it the
-## arrow runs along the street, though the walk itself steps round it.
-func _test_a_body_on_her_sidewalk_turns_no_arrow(t: TestRunner) -> void:
-	var map := _city()
-	var reach := _Reach.new()
 	var street := _street(Vector2i(2, 2))
-	var body := Rect2i(street.position + Vector2i(1, 0), Vector2i(2, 2))
-	reach.shut_rect(body, map)
-	var home := _home(map, reach)
-	var pointed := {}
-	for x: int in [0, 3]:
-		for y in 2:
-			pointed[home.toward(street.position + Vector2i(x, y), Vector2.RIGHT)] = true
-	t.check(body.end.y < street.end.y and pointed.keys() == [Vector2i.RIGHT], "along the street past the body (%s)" % [pointed.keys()])
-
-## A body on each sidewalk of her street leaves the road between them open, and the street is shut to her all the same,
-## as the thought that turns her back there says: on this side of them the way home is back, past them it is on.
-func _test_a_street_with_both_sidewalks_blocked_is_shut_though_its_road_is_open(t: TestRunner) -> void:
-	var map := _city()
-	var reach := _Reach.new()
-	var street := _street(Vector2i(2, 2))
-	reach.shut_rect(Rect2i(street.position + Vector2i(1, 0), Vector2i(1, 2)), map)
-	reach.shut_rect(Rect2i(street.position + Vector2i(1, street.size.y - 2), Vector2i(1, 2)), map)
 	var before := street.position + Vector2i(0, 1)
-	t.check(_home(map, reach).toward(before, Vector2.RIGHT) == Vector2i.RIGHT, "a street open to her is walked on through")
+	var whole := _Reach.new()
+	whole.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(2, street.size.y)), map)
+	t.check(_step(_home(map, whole), map, before, Vector2.RIGHT) == Vector2i.LEFT, "shut from house to house the way is back and round")
+	var sidewalks := _Reach.new()
+	sidewalks.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(1, 2)), map)
+	sidewalks.shut_rect(Rect2i(street.position + Vector2i(2, street.size.y - 2), Vector2i(1, 2)), map)
+	t.check(_step(_home(map, sidewalks), map, before, Vector2.RIGHT) == Vector2i.LEFT, "and so with a body on each sidewalk")
 	var streets := _Streets.new()
 	streets.bar(street, 1)
-	var home := _home(map, reach, streets)
-	t.check(home.toward(before, Vector2.RIGHT) == Vector2i.LEFT, "one shut to her is not")
-	t.check(home.toward(street.position + Vector2i(3, 1), Vector2.LEFT) == Vector2i.RIGHT, "and past what shuts it the way is on")
+	var home := _home(map, _Reach.new(), streets)
+	t.check(_step(home, map, before, Vector2.RIGHT) == Vector2i.LEFT, "and before a barred row")
+	t.check(_step(home, map, street.position + Vector2i(3, 1), Vector2.LEFT) == Vector2i.RIGHT, "past which the way is on")
+
+## A body that leaves her the other lane of her sidewalk: in that lane the step is on past it all the way; in the body's
+## own it goes `STAYS_RIGHT_FOR` tiles before it, and none goes up `GOES_UP_RIGHT_FOR` before it.
+func _test_a_body_in_her_lane_takes_the_step_away_before_she_is_at_it(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	# On the way from the crosswalk to her door's sidewalk, a street with room to see it from.
+	var street := _street(Vector2i(2, 3))
+	var body := street.position + Vector2i(street.size.x - 1, 0)
+	reach.shut_rect(Rect2i(body, Vector2i.ONE), map)
+	reach.shut_rect(Rect2i(street.position + Vector2i(-1, 0), Vector2i(1, street.size.y)), map)
+	var home := _home(map, reach)
+	var up_before := 0
+	var stands_before := 0
+	for x in range(1, street.size.x - 1):
+		var tile := Vector2i(body.x - x, body.y)
+		t.check(_step(home, map, tile + Vector2i.DOWN, Vector2.RIGHT, Vector2i.RIGHT) == Vector2i.RIGHT, "in the free lane on past it, %d before it" % x)
+		if up_before == 0 and _step(home, map, tile, Vector2.RIGHT) != Vector2i.ZERO:
+			up_before = x
+		if stands_before == 0 and _step(home, map, tile, Vector2.RIGHT, Vector2i.RIGHT) != Vector2i.ZERO:
+			stands_before = x
+	t.check(stands_before == WayHome.STAYS_RIGHT_FOR + 1 and up_before == WayHome.GOES_UP_RIGHT_FOR + 1,
+			"in the body's lane it stands until %d tiles before it and goes up until %d" % [stands_before, up_before])
+
+## What stops her or the pram is asked from where she stands, to a tile past where the walk turns.
+func _test_a_body_that_stops_her_where_she_stands_in_her_lane_takes_it_away(t: TestRunner) -> void:
+	var map := _city()
+	var room := _Room.new()
+	var home := _home(map, _Reach.new(), _Streets.new(), room)
+	var door := map.home_tile_rect()
+	var at := map.tile_to_world(Vector2i(door.position.x, door.end.y)) + Vector2(-5.0, 3.0)
+	t.check(home.toward(at, Vector2.UP) == Vector2i.UP and room.from == at, "with room for her the step is up")
+	t.check(is_equal_approx(room.px, at.y - map.tile_to_world(Vector2i(door.position.x, door.end.y - 2)).y),
+			"asked to a tile past the door's first (%.0f px)" % room.px)
+	room.is_free = false
+	t.check(home.toward(at, Vector2.UP) == Vector2i.ZERO, "and with none there is no step")
 
 func _test_with_no_way_home_or_no_reach_there_is_no_step(t: TestRunner) -> void:
 	var map := _city()
 	var reach := _Reach.new()
 	reach.shut_rect(map.home_tile_rect(), map)
 	var at := _street(Vector2i(2, 2)).position
-	t.check(_home(map, reach).toward(at, Vector2.RIGHT) == Vector2i.ZERO, "a shut home has no way to it")
-	t.check(_home(map, null).toward(at, Vector2.RIGHT) == Vector2i.ZERO, "nor has a walk with no reach")
+	t.check(_step(_home(map, reach), map, at, Vector2.RIGHT) == Vector2i.ZERO, "a shut home has no way to it")
+	t.check(_step(_home(map, null), map, at, Vector2.RIGHT) == Vector2i.ZERO, "nor has a walk with no reach")
 
 ## On the box at the end of her street, both along and across it lead home from its far corner: the step an arrow
 ## already points stays, and one that leads away does not.
@@ -160,15 +232,15 @@ func _test_a_standing_step_is_kept_while_it_is_true(t: TestRunner) -> void:
 	var map := _city()
 	var home := _home(map, _Reach.new())
 	var corner := Lattices.game().box_rect(Vector2i(2, 2)).position + Vector2i(0, Lattices.across().width() - 1)
-	t.check(home.toward(corner, Vector2.ZERO, Vector2i.UP) == Vector2i.UP
-			and home.toward(corner, Vector2.ZERO, Vector2i.RIGHT) == Vector2i.RIGHT, "either true step stays")
-	t.check(home.toward(corner, Vector2.ZERO, Vector2i.DOWN) == home.toward(corner, Vector2.ZERO),
-			"one that leads away gives way to the true one")
+	t.check(_step(home, map, corner, Vector2.ZERO, Vector2i.UP) == Vector2i.UP
+			and _step(home, map, corner, Vector2.ZERO, Vector2i.RIGHT) == Vector2i.RIGHT, "either true step stays")
+	t.check(_step(home, map, corner, Vector2.ZERO, Vector2i.DOWN) == _step(home, map, corner, Vector2.ZERO)
+			and _step(home, map, corner, Vector2.ZERO) != Vector2i.ZERO, "one that leads away gives way to the true one")
 
 ## The shares of the sweep under way, taken until there is a step from `tile`; how many it took.
-func _carried_on(home: WayHome, tile: Vector2i) -> int:
+func _carried_on(home: WayHome, map: CityMap, tile: Vector2i) -> int:
 	var shares := 0
-	while home.toward(tile, Vector2.LEFT) == Vector2i.ZERO and shares < 1000:
+	while _step(home, map, tile) == Vector2i.ZERO and shares < 1000:
 		home.carry_on()
 		shares += 1
 	return shares
@@ -182,106 +254,79 @@ func _test_the_ground_is_read_again_only_when_the_way_is_shut(t: TestRunner) -> 
 	var street := _street(Vector2i(2, 2))
 	home.begin_walk()
 	home.get_ready()
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.RIGHT, "swept as the day is ready")
+	t.check(_step(home, map, street.position) == Vector2i.RIGHT, "swept as the day is ready")
 	for i in 5:
-		home.toward(street.position + Vector2i(i, 0), Vector2.LEFT)
+		_step(home, map, street.position + Vector2i(i, 0))
 	t.check(reach.asked == 0, "and the ground is read no more as she walks (%d)" % reach.asked)
 	reach.shut_rect(_street(Vector2i(5, 5)), map)
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.RIGHT,
+	t.check(_step(home, map, street.position) == Vector2i.RIGHT,
 			"nor is her way another where a unit shuts a street that is not on her way")
 	reach.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(2, street.size.y)), map)
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.ZERO,
+	t.check(_step(home, map, street.position) == Vector2i.ZERO,
 			"but where one shuts her way there is no step while it is swept again")
-	var shares := _carried_on(home, street.position)
-	t.check(shares > 1 and home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT,
+	var shares := _carried_on(home, map, street.position)
+	t.check(shares > 1 and _step(home, map, street.position) == Vector2i.LEFT,
 			"over several ticks, and the way is another (%d shares)" % shares)
 	var asked := reach.asked
 	home.carry_on()
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT and reach.asked == asked, "which then stands")
+	t.check(_step(home, map, street.position) == Vector2i.LEFT and reach.asked == asked, "which then stands")
 	home.begin_walk()
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT and reach.asked > asked,
+	t.check(_step(home, map, street.position) == Vector2i.LEFT and reach.asked > asked,
 			"and a new walk that was not made ready is swept by its first question")
 
-## Only the newly shut ground is worked out for a sweep made anew, and what was shut to her before stays shut: a
-## street with both sidewalks blocked and its road open is not walked through again because a later draw shut another
-## stretch.
-func _test_a_sweep_made_anew_keeps_what_was_shut_to_her(t: TestRunner) -> void:
-	var map := _city()
-	var reach := _Reach.new()
-	var street := _street(Vector2i(2, 2))
-	reach.shut_rect(Rect2i(street.position + Vector2i(1, 0), Vector2i(1, 2)), map)
-	reach.shut_rect(Rect2i(street.position + Vector2i(1, street.size.y - 2), Vector2i(1, 2)), map)
-	var streets := _Streets.new()
-	streets.bar(street, 1)
-	var home := _home(map, reach, streets)
-	var before := street.position + Vector2i(0, 1)
-	t.check(home.toward(before, Vector2.LEFT) == Vector2i.LEFT, "back and round from the shut street")
-	# The box behind her is shut on the walk's first row, so that walk is gone round.
-	var junction := Lattices.game().box_rect(Vector2i(2, 2))
-	reach.shut_rect(Rect2i(junction.position.x, before.y, junction.size.x, 1), map)
-	home.toward(before, Vector2.LEFT)
-	var shares := _carried_on(home, before)
-	t.check(shares > 0 and home.toward(before, Vector2.LEFT) != Vector2i.RIGHT,
-			"and still not through it once swept again (%d shares)" % shares)
-
-## **Her street is open as the day is made ready and shut by what comes to stand on its other sidewalk as she walks**:
-## no answer after that leads into it, and once swept again the way is round it; what came goes, and the way is through
-## it again, the way round standing until then. On the road beside the barrier nothing new is shut, which is what a
-## walk that looked at its own tiles alone would go by.
+## **Her street is open as the day is made ready and shut by what comes to stand on it as she walks**, which the reach
+## does not know of: no answer after that leads into it, and once swept again the way is round it, a further draw
+## elsewhere or not; what came goes, and the way is through it again, the way round standing until then.
 func _test_a_street_shut_after_dawn_is_walked_round_and_open_again_walked_through(t: TestRunner) -> void:
 	var map := _city()
 	var reach := _Reach.new()
 	var street := _street(Vector2i(2, 2))
-	reach.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(1, 2)), map)
 	var streets := _Streets.new()
 	var home := _home(map, reach, streets)
 	home.begin_walk()
 	home.get_ready()
 	var before := street.position + Vector2i(0, 1)
-	t.check(home.toward(before, Vector2.RIGHT) == Vector2i.RIGHT, "with one sidewalk blocked she walks on through")
+	t.check(_step(home, map, before, Vector2.RIGHT) == Vector2i.RIGHT, "open, she walks on through")
 	streets.bar(street, 2)
-	t.check(home.toward(before, Vector2.RIGHT) == Vector2i.ZERO, "shut, the very next answer does not lead into it")
-	var shares := _carried_on(home, before)
-	t.check(shares > 1 and home.toward(before, Vector2.RIGHT) == Vector2i.LEFT, "and then the way is round it (%d shares)" % shares)
+	t.check(_step(home, map, before, Vector2.RIGHT) == Vector2i.ZERO, "shut, the very next answer does not lead into it")
+	var shares := _carried_on(home, map, before)
+	t.check(shares > 1 and _step(home, map, before, Vector2.RIGHT) == Vector2i.LEFT, "and then the way is round it (%d shares)" % shares)
+	reach.shut_rect(_street(Vector2i(2, 1), false), map)
+	for i in 200:
+		_step(home, map, before, Vector2.RIGHT)
+		home.carry_on()
+	t.check(_step(home, map, before, Vector2.RIGHT) == Vector2i.LEFT, "as it stays with more shut behind her")
 	streets.take_the_last_away()
 	var answers := {}
 	for i in 200:
-		answers[home.toward(before, Vector2.RIGHT)] = true
+		answers[_step(home, map, before, Vector2.RIGHT)] = true
 		home.carry_on()
-	t.check(home.toward(before, Vector2.RIGHT) == Vector2i.RIGHT, "open again, she walks on through")
+	t.check(_step(home, map, before, Vector2.RIGHT) == Vector2i.RIGHT, "open again, she walks on through")
 	t.check(not answers.has(Vector2i.ZERO), "with an arrow all the while (%s)" % [answers.keys()])
 
-## **Between two barriers across one street every way out is past one of them, by the road**: from there too there is a
-## step. In a sidewalk lane the barrier stands in it is across, to the road, and on the road along it, so that she who
-## follows it is not led against the barrier; past it the way is the one round every barrier.
-func _test_behind_the_barriers_the_way_out_is_by_the_road(t: TestRunner) -> void:
+## **Between two barriers across one street every way out is by the road**, so there is no step from any tile of it; from
+## the first past them there is.
+func _test_behind_the_barriers_there_is_no_step(t: TestRunner) -> void:
 	var map := _city()
 	var reach := _Reach.new()
 	var street := _street(Vector2i(2, 3))
-	var streets := _Streets.new()
 	for along: int in [1, street.size.x - 2]:
-		streets.bar(street, along)
 		reach.shut_rect(Rect2i(street.position + Vector2i(along, 0), Vector2i(1, 2)), map)
 		reach.shut_rect(Rect2i(street.position + Vector2i(along, street.size.y - 2), Vector2i(1, 2)), map)
-	var home := _home(map, reach, streets)
-	var at := street.position + Vector2i(3, 0)
-	var went: Array[Vector2i] = []
-	for i in 6:
-		var step := home.toward(at, Vector2.LEFT)
-		went.append(step)
-		at += step
-		t.check(not reach.is_shut(at), "step %d is not against a barrier (%s)" % [i, went])
-	t.check(went.slice(0, 5) == ([Vector2i.DOWN, Vector2i.DOWN, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT] as Array[Vector2i]),
-			"across to the road, and along it past the barrier (%s)" % [went])
-	t.check(home.toward(street.position + Vector2i(street.size.x - 4, street.size.y - 1), Vector2.LEFT) == Vector2i.UP,
-			"from the other sidewalk across it the other way")
+	var home := _home(map, reach)
+	var with_one := 0
+	for tile in map.rect_tiles(Rect2i(street.position + Vector2i(2, 0), street.size - Vector2i(4, 0))):
+		with_one += 1 if _step(home, map, tile) != Vector2i.ZERO else 0
+	t.check(with_one == 0, "between them there is none (%d)" % with_one)
+	t.check(_step(home, map, street.position) == Vector2i.LEFT, "and outside there is")
 
-## **On ground a body shuts further than it stands**, more than a tile from its edge, the way is the nearest off it.
-func _test_on_a_bodys_ground_the_way_is_off_it(t: TestRunner) -> void:
+## On ground that leaves her no room, more than a tile from its edge, there is no step, and at its edge the one off it.
+func _test_on_a_bodys_ground_there_is_a_step_only_off_its_edge(t: TestRunner) -> void:
 	var map := _city()
 	var reach := _Reach.new()
 	var street := _street(Vector2i(2, 3))
 	reach.shut_rect(Rect2i(street.position + Vector2i(1, 0), Vector2i(5, street.size.y)), map)
 	var home := _home(map, reach)
-	t.check(home.toward(street.position + Vector2i(4, 0), Vector2.RIGHT) == Vector2i.RIGHT, "off it at the near side")
-	t.check(home.toward(street.position + Vector2i(2, 0), Vector2.RIGHT) == Vector2i.LEFT, "and at the other from there")
+	t.check(_step(home, map, street.position + Vector2i(5, 0), Vector2.RIGHT) == Vector2i.RIGHT
+			and _step(home, map, street.position + Vector2i(1, 0), Vector2.RIGHT) == Vector2i.LEFT, "off it at either edge")
+	t.check(_step(home, map, street.position + Vector2i(3, 0), Vector2.RIGHT) == Vector2i.ZERO, "and none in its middle")

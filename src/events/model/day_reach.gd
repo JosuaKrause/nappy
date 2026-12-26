@@ -48,8 +48,10 @@ const _KEPT_CIRCLES := 4
 var _map: CityMap
 var _grid: ReachabilityGrid
 var _shut := {}
-## The tiles of `_shut` in the order they were shut (`shut_after()`).
-var _in_order: Array[Vector2i] = []
+## Tile -> true where what is shut leaves her no room (`leaves_room()`), and those tiles in the order they became so
+## (`tight_after()`).
+var _tight := {}
+var _tight_in_order: Array[Vector2i] = []
 ## How many draws have shut more ground since the walk started (`shut_more()`).
 var _times_shut_more := 0
 var _reached := {}
@@ -84,7 +86,8 @@ static func of(map: CityMap, plans: Array[EventPlan], grid: ReachabilityGrid = n
 	reach._map = map
 	reach._grid = grid if grid else ReachabilityGrid.build(map)
 	reach._shut = shut_by(map, plans)
-	reach._in_order.assign(reach._shut.keys())
+	reach._leave_no_room_on(EventScheduler.blocked_by(map, _blockers_of(plans), Tuning.PLAYER_BODY_RADIUS))
+	reach._leave_no_room_on(map.tiles_shut_to(Mover.SOFT_SEALS))
 	reach._flood()
 	return reach
 
@@ -93,13 +96,23 @@ static func of(map: CityMap, plans: Array[EventPlan], grid: ReachabilityGrid = n
 ## a caller that needs only the ground: dawn, placing day 13's roadblocks before the walk is planned
 ## (`DawnRoadblocks`).
 static func shut_by(map: CityMap, plans: Array[EventPlan]) -> Dictionary:
+	var shut := EventScheduler.blocked_by(map, _blockers_of(plans))
+	shut.merge(map.tiles_shut_to(Mover.SOFT_SEALS))
+	return shut
+
+## Those of `plans` that block the way.
+static func _blockers_of(plans: Array[EventPlan]) -> Array[EventPlan]:
 	var blockers: Array[EventPlan] = []
 	for plan in plans:
 		if plan.obstructs():
 			blockers.append(plan)
-	var shut := EventScheduler.blocked_by(map, blockers)
-	shut.merge(map.tiles_shut_to(Mover.SOFT_SEALS))
-	return shut
+	return blockers
+
+func _leave_no_room_on(tiles: Dictionary) -> void:
+	for tile: Vector2i in tiles:
+		if not _tight.has(tile):
+			_tight[tile] = true
+			_tight_in_order.append(tile)
 
 ## Whether `tile` is reached from home over the ground left open.
 func reaches(tile: Vector2i) -> bool:
@@ -233,19 +246,13 @@ func _search_from_home(tile: Vector2i, home: Vector2i) -> int:
 ## as she walks (`EventsAhead`), which follows from the day's seed as the dawn's plan does. What is
 ## sited from her walk is never added.
 func shut_more(plans: Array[EventPlan]) -> void:
-	var blockers: Array[EventPlan] = []
-	for plan in plans:
-		if plan.obstructs():
-			blockers.append(plan)
+	var blockers := _blockers_of(plans)
 	if blockers.is_empty():
 		return
 	_flooding = null
 	_times_shut_more += 1
-	var more := EventScheduler.blocked_by(_map, blockers)
-	for tile: Vector2i in more:
-		if not _shut.has(tile):
-			_shut[tile] = true
-			_in_order.append(tile)
+	_shut.merge(EventScheduler.blocked_by(_map, blockers))
+	_leave_no_room_on(EventScheduler.blocked_by(_map, blockers, Tuning.PLAYER_BODY_RADIUS))
 	if not _stale:
 		_stale = true
 		_search_left = _reached.size()
@@ -336,16 +343,22 @@ func times_shut_more() -> int:
 func shut() -> Dictionary:
 	return _shut.duplicate()
 
-## The tiles shut after the first `count` of them, in the order they were shut, `most` at most: for a caller that keeps
-## something laid over the shut ground up with it, a share at a time.
-func shut_after(count: int, most: int) -> Array[Vector2i]:
+## **Whether what is shut leaves her room on `tile`**: standing in its middle, her own width (`Tuning.PLAYER_BODY_RADIUS`)
+## is clear of every body and catch. No shut tile does, nor a sidewalk's lane beside a body that takes some of it. For a
+## way she is told to walk, which has to be one she fits through (`GroundHome`).
+func leaves_room(tile: Vector2i) -> bool:
+	return not _tight.has(tile)
+
+## The tiles that leave her no room after the first `count` of them, in the order they became so, `most` at most: for a
+## caller that keeps something laid over them up with the draws, a share at a time.
+func tight_after(count: int, most: int) -> Array[Vector2i]:
 	var after: Array[Vector2i] = []
-	after.assign(_in_order.slice(count, count + most))
+	after.assign(_tight_in_order.slice(count, count + most))
 	return after
 
-## How many tiles are shut.
-func shut_count() -> int:
-	return _in_order.size()
+## How many tiles leave her no room.
+func tight_count() -> int:
+	return _tight_in_order.size()
 
 ## **The ground her paths reach from `seeds` without leaving the circle of `radius` round `centre`**,
 ## walked tile by tile over walkable ground the reach leaves open, going on only from a tile inside

@@ -406,6 +406,7 @@ func run(t: TestRunner) -> void:
 	_test_head_home_asks_while_the_baby_sleeps(t)
 	_test_head_home_asks_nothing_on_a_walk_begun_asleep(t)
 	_test_head_homes_arrow_is_the_next_step_from_where_she_stands(t)
+	_test_head_homes_symbol_stands_alone_for_a_second_at_least(t)
 	_test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t)
 	_test_head_homes_standing_arrow_follows_the_way_she_faces(t)
 	_test_head_homes_arrow_goes_untrue_once_she_woke_and_walks_elsewhere(t)
@@ -2507,7 +2508,7 @@ class _HomeIn extends WayHome:
 	var carried_on := 0
 
 	func _init() -> void:
-		super(null, func() -> DayReach: return null, null)
+		super(null, func() -> DayReach: return null, null, null)
 
 	## Overrides WayHome.begin_walk.
 	func begin_walk() -> void:
@@ -2522,7 +2523,8 @@ class _HomeIn extends WayHome:
 		carried_on += 1
 
 	## Overrides WayHome.toward.
-	func toward(tile: Vector2i, _heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
+	func toward(at: Vector2, _heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
+		var tile := Lattices.game().grid().tile_at(at)
 		if standing != Vector2i.ZERO and still_true.has(tile):
 			return standing
 		return steps.get(tile, Vector2i.ZERO)
@@ -2597,16 +2599,44 @@ func _test_head_homes_arrow_is_the_next_step_from_where_she_stands(t: TestRunner
 	watcher.shown()
 	t.check(watcher.stands_again(), "the standing cloud takes each tick's way")
 	var pointed: Array[Vector2i] = []
-	for tile: Vector2i in [Vector2i(2, 8), Vector2i(3, 8), Vector2i(4, 8), Vector2i(5, 8), Vector2i(4, 8)]:
+	for tile: Vector2i in [Vector2i(2, 8), Vector2i(3, 8), Vector2i(4, 8), Vector2i(5, 8)]:
 		var frame := _frame_at(tile, 0.1, Vector2.LEFT)
 		t.check(watcher.asks(frame), "asked while it stands, at %s" % tile)
 		pointed.append(watcher.way().direction())
 		t.check(not watcher.is_over(frame) and not watcher.is_obsolete(frame), "and never untrue while she sleeps")
-	t.check(pointed == ([Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.ZERO, Vector2i.UP] as Array[Vector2i]),
-			"kept while true, turned with the way, off where none is, back where one is (%s)" % [pointed])
+	t.check(pointed == ([Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.ZERO] as Array[Vector2i]),
+			"kept while true, turned with the way, off where none is right (%s)" % [pointed])
 	watcher.cloud_down()
 	watcher.asks(_frame_at(Vector2i(3, 8)))
 	t.check(watcher.way().direction() == Vector2i.UP, "a cloud that came down leaves no step to keep")
+
+## **The symbol and the arrow do not flicker**: an arrow goes the tick there is none, whether it has stood long or not, and
+## the symbol then stands alone for a second before another comes, however often one was right in between; as it does
+## where the cloud went up without one.
+func _test_head_homes_symbol_stands_alone_for_a_second_at_least(t: TestRunner) -> void:
+	var home := _HomeIn.new()
+	var here := Vector2i(2, 8)
+	var baby := _Sleeper.new()
+	var watcher := _heading_home(baby, home)
+	watcher.asks(_frame_at(here))
+	watcher.shown()
+	var stood: Array[float] = []
+	for time in 2:
+		home.steps = {here: Vector2i.LEFT}
+		var seconds := 0.0
+		while seconds < 5.0:
+			watcher.asks(_frame_at(here, 0.1))
+			seconds += 0.1
+			if not watcher.way().is_none():
+				break
+			# Right and not right by turns, which is what would flicker.
+			home.steps = {} if home.steps.has(here) and seconds < HintWatch.STAND_SECONDS * 0.8 else {here: Vector2i.LEFT}
+		stood.append(seconds)
+		home.steps = {}
+		watcher.asks(_frame_at(here, 0.1))
+		t.check(watcher.way().is_none(), "an arrow that is no longer right goes at once")
+	t.check(stood.all(func(seconds: float) -> bool: return absf(seconds - HintWatch.STAND_SECONDS) < 0.15),
+			"and comes back when the symbol has stood alone for %.1f s (%s)" % [HintWatch.STAND_SECONDS, stood])
 
 func _test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t: TestRunner) -> void:
 	var home := _HomeIn.new()

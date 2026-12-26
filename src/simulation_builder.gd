@@ -245,7 +245,9 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 			seen,
 			CrossStreetWatcher.new(map, events, crossings, things),
 			HeadHomeWatcher.new(map, _the_baby_sleeps,
-					WayHome.new(map, func() -> DayReach: return events.walk_events().reach(), shut)),
+					WayHome.new(map, func() -> DayReach: return events.walk_events().reach(), shut,
+							HerRoom.new(func() -> PhysicsDirectSpaceState2D:
+								return events.get_viewport().find_world_2d().direct_space_state))),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
 			WalkThroughHutWatcher.new(events, things)]

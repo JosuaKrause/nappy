@@ -1,11 +1,17 @@
 class_name GroundHome
 extends RefCounted
-## **The ground the walk home is worked out over** (`WayHome`), laid out for a sweep and kept up with the day: what the
-## walk's reach says is shut (`DayReach`: closures, soft seals and every planned body that blocks the way) and the
-## posts, and on top of it, for a walk that keeps out of them, **every row across a street where a barrier shuts it to
-## her** (`ShutStreets.barred_rows()`), the road beside the barrier included. Those rows are the ones the turn-back
-## thought sends her back from, asked of the same object, so that a walk round them never leads where that thought
-## says to turn round.
+## **The ground the walk home is worked out over** (`WayHome`), laid out for a sweep and kept up with the day. Shut to it
+## is wherever an arrow that says "walk this way" would be wrong:
+##
+## - **every road tile off a crosswalk**, a junction's middle included, where her next thought would be that she
+##   should not walk in the road (`UseZebraWatcher`);
+## - what stands on the map as the walk begins, and **every tile where something leaves her no room**, her own width
+##   counted: what the walk's reach shuts (`DayReach.leaves_room()`: closures, soft seals and every planned body that
+##   blocks the way) and what stands in a park (`ParkFurniture.solids()`);
+## - **every row across a street where a barrier shuts it to her** (`ShutStreets.barred_rows()`): the rows the turn-back
+##   thought sends her back from, asked of the same object. With the road shut a street with something on each sidewalk
+##   has no way through as it is; the rows are what keeps a walk out of one shut by its noise, whose sidewalks are free,
+##   and out of one that a body the reach does not know of has shut.
 ##
 ## **It is kept up a share at a time** (`catch_up()`, `look_again()`): the reach is told more as the walk's units draw,
 ## and a street is shut or opened by what comes and goes on it. Whether a walk is still open is asked of the day itself
@@ -19,11 +25,12 @@ var _map: CityMap
 var _streets: ShutStreets
 var _reach: DayReach = null
 var _width := 0
-## How many of the reach's shut tiles are laid.
+## How many of the tiles where the reach leaves her no room are laid.
 var _laid := 0
-## Every tile `WalkField.UNREACHED`, or `WalkField.BLOCKED` where it is shut; and the same with the barred rows shut too.
-var _open := PackedInt32Array()
-var _round := PackedInt32Array()
+## Every tile `WalkField.UNREACHED`, or `WalkField.BLOCKED` where it is shut; and the same without the barred rows, which
+## a row's tiles are given back from when its barrier goes.
+var _ground := PackedInt32Array()
+var _without_rows := PackedInt32Array()
 ## The rows laid as shut, by their street's key, for the streets that have any.
 var _rows := {}
 ## The streets still to be laid, and those with rows to look at again, each by a tile of it, by key.
@@ -31,9 +38,9 @@ var _to_lay := {}
 var _to_look_at := {}
 ## What the streets' answers were for when the last look was begun.
 var _looked_at := Vector2i(-1, -1)
-## The tiles found open by `is_open()`, to a walk that keeps out of the barred rows and to one that does not, and the
-## day's state they were found in: a walk asked again a tile further on is read only where it is another.
-var _found_open: Array[Dictionary] = [{}, {}]
+## The tiles found open by `is_open()` and the day's state they were found in: a walk asked again a tile further on is
+## read only where it is another.
+var _found_open := {}
 var _found_at := []
 
 func _init(map: CityMap, streets: ShutStreets) -> void:
@@ -46,8 +53,12 @@ func begin(reach: DayReach) -> void:
 	_reach = reach
 	_width = _map.size_in_tiles().x
 	_laid = 0
-	_open = _map.ground_for(Mover.of(Mover.POSTS))
-	_round = _open.duplicate()
+	_without_rows = _map.ground_for(Mover.on_foot())
+	for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
+		_without_rows[tile.y * _width + tile.x] = WalkField.BLOCKED
+	for block in _map.calm_blocks_now():
+		_shut_what_stands_in_the_park(block)
+	_ground = _without_rows.duplicate()
 	_rows = {}
 	_to_lay = {}
 	for street in _map.street_segments():
@@ -56,73 +67,65 @@ func begin(reach: DayReach) -> void:
 	_looked_at = _streets.version()
 	_found_at = []
 
+func _shut_what_stands_in_the_park(block: Vector2i) -> void:
+	var layout := _map.layout_of(block)
+	if layout == null or not layout.has_open_ground() \
+			or _map.tile_at(layout.open_ground().position) != GameEnums.TileType.PARK:
+		return
+	for thing in _map.park_furniture(block).solids():
+		for tile in ShutGround.rect(thing.foot()).tiles_within(_map.grid(), Tuning.PLAYER_BODY_RADIUS):
+			if _map.in_bounds(tile):
+				_without_rows[tile.y * _width + tile.x] = WalkField.BLOCKED
+
 ## Which state of the day the answers of this ground are for: they are what they were while this is.
 func version() -> Array:
-	return [_reach, _reach.shut_count(), _streets.version()]
+	return [_reach, _reach.tight_count(), _streets.version()]
 
-## The ground open over what the day shuts.
-func over_what_is_open() -> PackedInt32Array:
-	return _open
+## The ground as it is laid, for a sweep to run over.
+func laid_out() -> PackedInt32Array:
+	return _ground
 
-## The same less every barred row.
-func round_the_barriers() -> PackedInt32Array:
-	return _round
-
-## The barred rows as they are laid, all streets' together.
-func rows() -> Array[Rect2i]:
-	var all: Array[Rect2i] = []
-	for key: Vector3i in _rows:
-		all.append_array(_rows[key] as Array[Rect2i])
-	return all
-
-## Whether `tile` is shut as laid, the barred rows left out of it.
-func is_shut(tile: Vector2i) -> bool:
-	return not _map.in_bounds(tile) or _open[tile.y * _width + tile.x] == WalkField.BLOCKED
-
-## Whether `walk` is open as the day stands now, the barred rows shut to it where `keeps_out`. A row it crosses that is
-## not laid yet is laid by the next `catch_up()`.
-func is_open(walk: Array[Vector2i], keeps_out: bool) -> bool:
+## Whether every tile of `walk` is open as the day stands now. A row it crosses that is not laid yet is laid by the next
+## `catch_up()`.
+func is_open(walk: Array[Vector2i]) -> bool:
 	var now := version()
 	if now != _found_at:
 		_found_at = now
-		_found_open = [{}, {}]
-	var found := _found_open[1 if keeps_out else 0]
-	var ground := Rect2i()
+		_found_open = {}
+	var street_ground := Rect2i()
 	var barred: Array[Rect2i] = []
 	for tile in walk:
-		if found.has(tile):
+		if _found_open.has(tile):
 			continue
-		if _reach.is_shut(tile):
+		if not _map.in_bounds(tile) or _without_rows[tile.y * _width + tile.x] == WalkField.BLOCKED \
+				or not _reach.leaves_room(tile):
 			return false
-		if not keeps_out:
-			found[tile] = true
-			continue
-		if not ground.has_point(tile):
+		if not street_ground.has_point(tile):
 			var street := _map.street_network().segment_containing(tile)
-			ground = street.tile_rect() if street != null else Rect2i(tile, Vector2i.ONE)
+			street_ground = street.tile_rect() if street != null else Rect2i(tile, Vector2i.ONE)
 			barred = _streets.barred_rows(tile)
 		for row in barred:
 			if row.has_point(tile):
 				_note(tile)
 				return false
-		found[tile] = true
+		_found_open[tile] = true
 	return true
 
-## Whether the reach has been shut more than is laid, or a street is known to need laying.
+## Whether the reach has shut more than is laid, or a street is known to need laying.
 func is_behind() -> bool:
-	return _laid < _reach.shut_count() or not _to_lay.is_empty()
+	return _laid < _reach.tight_count() or not _to_lay.is_empty()
 
 ## Lays a share of what is shut and not laid yet, the streets it stands on after it.
 func catch_up() -> void:
-	if _laid < _reach.shut_count():
-		var more := _reach.shut_after(_laid, _TILES_A_SHARE)
+	if _laid < _reach.tight_count():
+		var more := _reach.tight_after(_laid, _TILES_A_SHARE)
 		_laid += more.size()
 		var noted := Rect2i()
 		for tile in more:
 			if not _map.in_bounds(tile):
 				continue
-			_open[tile.y * _width + tile.x] = WalkField.BLOCKED
-			_round[tile.y * _width + tile.x] = WalkField.BLOCKED
+			_without_rows[tile.y * _width + tile.x] = WalkField.BLOCKED
+			_ground[tile.y * _width + tile.x] = WalkField.BLOCKED
 			if not noted.has_point(tile):
 				noted = _note(tile)
 		return
@@ -161,10 +164,10 @@ func _lay_a_share_of(streets: Dictionary) -> bool:
 			if not now.has(row):
 				has_opened = true
 			for tile in _map.rect_tiles(row):
-				_round[tile.y * _width + tile.x] = _open[tile.y * _width + tile.x]
+				_ground[tile.y * _width + tile.x] = _without_rows[tile.y * _width + tile.x]
 		for row in now:
 			for tile in _map.rect_tiles(row):
-				_round[tile.y * _width + tile.x] = WalkField.BLOCKED
+				_ground[tile.y * _width + tile.x] = WalkField.BLOCKED
 		if now.is_empty():
 			_rows.erase(key)
 		else:
