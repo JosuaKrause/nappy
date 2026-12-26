@@ -1,6 +1,8 @@
 //! Replaces `src/vehicle_footprint.gd`.
 
-use crate::{GroundShape, UnshortenedGround, Vec2};
+use crate::floats::{is_zero_approx, minf};
+use crate::polygons::{closest_on_segment, is_inside};
+use crate::{GroundShape, UnshortenedGround, Vec2, tuning};
 
 /// The crowd's car, and the taxi among them, which is the same car in another coat.
 pub const CROWD_CAR: &str = "crowd_car";
@@ -103,97 +105,151 @@ pub struct VehicleFootprint {
 
 impl VehicleFootprint {
     pub fn new(core: Vec2, rounding: f64, high: f64, ground: &UnshortenedGround) -> Self {
-        todo!()
+        let mut made = Self {
+            core,
+            rounding,
+            high,
+            ground: *ground,
+            lies_across: GroundShape::point(0.0),
+            lies_up: GroundShape::point(0.0),
+        };
+        made.lies_across = made.shape(false);
+        made.lies_up = made.shape(true);
+        made
     }
 
     /// The footprint of the vehicle named `vehicle`, a name of the table.
     pub fn of(vehicle: &str) -> Self {
-        todo!()
+        if vehicle == EVENTS_VEHICLE_TURNING {
+            return Self::drawn_at(&GroundShape::segment(AT_A_CORNER.x(), AT_A_CORNER.y()));
+        }
+        let (_, size) = SIZES
+            .iter()
+            .find(|(name, _)| *name == vehicle)
+            .expect("a vehicle is asked for by a name of the table");
+        Self::new(
+            Vec2::new(f64::from(size.long), f64::from(size.wide)) * 0.5,
+            0.0,
+            f64::from(size.high),
+            &UnshortenedGround::new(tuning::PICTURES_UP_THE_SCREEN),
+        )
     }
 
     /// The footprint of a vehicle that is still drawn at a size of its own, `shape` at every heading.
     pub fn drawn_at(shape: &GroundShape) -> Self {
-        todo!()
+        Self::new(
+            Vec2::new(shape.spine_half_length(), 0.0),
+            shape.rounding_radius(),
+            0.0,
+            &UnshortenedGround::new(1.0),
+        )
     }
 
     /// The ground it covers in px before the camera shortens it, long by wide.
     pub fn on_the_ground(&self) -> Vec2 {
-        todo!()
+        (self.core + self.round()) * 2.0
     }
 
     /// How high it stands, in px of the ground's measure; 0 where its height is not measured.
     pub fn high(&self) -> f64 {
-        todo!()
+        self.high
     }
 
     /// How far up the screen its roof is seen over the ground under it.
     pub fn high_as_seen(&self) -> f64 {
-        todo!()
+        self.high * HEIGHTS_SHOWN
     }
 
     /// The box the vehicle named `vehicle` is in her view by, seen from the side: its length, and its body no
     /// higher than its roof is seen over the ground, the roof itself left out.
     pub fn seen_from_the_side(vehicle: &str) -> Vec2 {
-        todo!()
+        let footprint = Self::of(vehicle);
+        Vec2::new(footprint.on_the_ground().x(), footprint.high_as_seen())
     }
 
     /// How much of its way on the ground goes up or down the screen, heading along `heading`: 0 across it, 1 up
     /// it, a half with as much of the one as of the other.
     pub fn heading_up(&self, heading: Vec2) -> f64 {
-        todo!()
+        let on_the_ground = self.ground.of_seen(heading).normalized();
+        on_the_ground.y() * on_the_ground.y()
     }
 
     /// From its middle to its bumper along `heading`, and from its line to its side across it, as seen: what a
     /// vehicle driving along `heading` sweeps, exactly, at any heading.
     pub fn half_extents(&self, heading: Vec2) -> Vec2 {
-        todo!()
+        self.core_extents(heading) + self.round()
     }
 
     /// The part of `half_extents()` inside its rounding, which `rounding()` goes round.
     pub fn core_extents(&self, heading: Vec2) -> Vec2 {
-        todo!()
+        let pace = self.ground.pace(heading);
+        Vec2::new(
+            self.core.x() * pace,
+            self.core.y() * self.ground.seen_length(true, 1.0) / pace,
+        )
     }
 
     pub fn rounding(&self) -> f64 {
-        todo!()
+        self.rounding
     }
 
     /// From its middle to its bumper as seen, running up the screen where `vertical` and across it otherwise.
     pub fn half_length(&self, vertical: bool) -> f64 {
-        todo!()
+        self.ground.seen_length(vertical, self.core.x()) + self.rounding
     }
 
     /// And from its line to its side.
     pub fn half_width(&self, vertical: bool) -> f64 {
-        todo!()
+        self.ground.seen_length(!vertical, self.core.y()) + self.rounding
     }
 
     /// The furthest any of its ground is seen from its middle, at whichever heading.
     pub fn reach(&self) -> f64 {
-        todo!()
+        self.core.length() + self.rounding
     }
 
     /// How far below its middle its ground is seen to reach, heading along `heading`: the line its nearest
     /// wheel stands on.
     pub fn southern_reach(&self, heading: Vec2) -> f64 {
-        todo!()
+        let on_the_ground = self.ground.of_seen(heading).normalized();
+        let down =
+            self.core.x() * on_the_ground.y().abs() + self.core.y() * on_the_ground.x().abs();
+        self.ground.seen_length(true, down) + self.rounding
     }
 
     /// Its ground as a shape as seen, for what is asked of shapes, running up the screen where `vertical`.
     pub fn shape(&self, vertical: bool) -> GroundShape {
-        todo!()
+        if self.rounding > 0.0 {
+            return GroundShape::segment(self.core.x(), self.rounding);
+        }
+        GroundShape::rect(Vec2::new(
+            self.half_length(vertical),
+            self.half_width(vertical),
+        ))
     }
 
     /// Its ground as a shape as seen heading along `heading`, a rectangle lying along it: the same one shape
     /// each time it is asked across the screen, and up it, and one of its own in a turn between.
     pub fn shape_along(&self, heading: Vec2) -> GroundShape {
-        todo!()
+        if self.rounding > 0.0 {
+            return self.shape(false);
+        }
+        if is_zero_approx(heading.y()) {
+            return self.lies_across;
+        }
+        if is_zero_approx(heading.x()) {
+            return self.lies_up;
+        }
+        GroundShape::rect(self.half_extents(heading))
     }
 
     /// Where a place of its ground is seen from its middle, heading along `heading`: `share` of the way to its
     /// bumper and to its side, each from -1 to 1.
     pub fn place_in_it(&self, heading: Vec2, share: Vec2) -> Vec2 {
-        todo!()
+        let forward = self.ground.of_seen(heading).normalized();
+        let to_it = (self.core + self.round()) * share;
+        self.ground
+            .seen(forward * to_it.x() + forward.orthogonal() * to_it.y())
     }
 
     /// **How far `here` is from its ground, exactly as seen at any heading**, with its middle at `at`, heading
@@ -201,31 +257,66 @@ impl VehicleFootprint {
     /// across it that ground is a parallelogram, whose corners come up to 7 px further than the rectangle of
     /// `half_extents()` and elsewhere stay as much inside it: what a turn between two curbs has to be asked by.
     pub fn distance_to(&self, at: Vec2, heading: Vec2, here: Vec2) -> f64 {
-        todo!()
+        let forward = self.ground.of_seen(heading).normalized();
+        let long = self.ground.seen(forward * self.core.x());
+        let wide = self.ground.seen(forward.orthogonal() * self.core.y());
+        let corners = [long + wide, long - wide, -long - wide, -long + wide];
+        let offset = here - at;
+        let mut nearest = f64::INFINITY;
+        for (corner, next) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+            let on_the_side = closest_on_segment(offset, *corner, *next);
+            nearest = minf(nearest, offset.distance_to(on_the_side));
+        }
+        let signed = if is_inside(offset, &corners) {
+            -nearest
+        } else {
+            nearest
+        };
+        signed - self.rounding
     }
 
     /// **The least gap between two of them in a queue, middle to middle**: its own length and a nose
     /// (`tuning::CAR_QUEUE_NOSE`).
     pub fn least_gap(&self, vertical: bool) -> f64 {
-        todo!()
+        2.0 * self.half_length(vertical) + tuning::CAR_QUEUE_NOSE
     }
 
     /// How far before a line its middle comes to rest, so that its nose stands a little short of it
     /// (`tuning::CAR_STOP_LINE_SPARE`).
     pub fn stop_line_setback(&self, vertical: bool) -> f64 {
-        todo!()
+        self.half_length(vertical) + tuning::CAR_STOP_LINE_SPARE
     }
 
     /// **Whether the front half of its ground, `widths` times as wide, covers `here`** with its middle at `at`,
     /// heading along `heading`: exact at every heading, since both are asked on the ground. Behind its middle
     /// it drives away from whoever stands there.
     pub fn front_covers(&self, at: Vec2, heading: Vec2, here: Vec2, widths: f64) -> bool {
-        todo!()
+        let offset = self.ground.of_seen(here - at);
+        let forward = self.ground.of_seen(heading).normalized();
+        let along = offset.dot(forward);
+        if along < 0.0 || along > self.core.x() + self.rounding {
+            return false;
+        }
+        offset.dot(forward.orthogonal()).abs() <= (self.core.y() + self.rounding) * widths
     }
 
     /// Whether that front half comes over `here` within `drives` px of its way straight on along `heading`,
     /// covering it already included: never for somebody behind its middle, whom it drives away from.
     pub fn front_comes_over(&self, at: Vec2, heading: Vec2, here: Vec2, drives: f64) -> bool {
-        todo!()
+        let offset = self.ground.of_seen(here - at);
+        let forward = self.ground.of_seen(heading).normalized();
+        let along = offset.dot(forward);
+        if along < 0.0 || offset.dot(forward.orthogonal()).abs() > self.core.y() + self.rounding {
+            return false;
+        }
+        along - self.core.x() - self.rounding <= drives / self.ground.pace(heading)
+    }
+
+    /// The rounding as a way, along it and across it alike.
+    fn round(&self) -> Vec2 {
+        Vec2::new(self.rounding, self.rounding)
     }
 }
+
+#[cfg(test)]
+mod tests;

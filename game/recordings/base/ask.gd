@@ -5,7 +5,7 @@ const Asking := preload("asking.gd")
 const CutLog := preload("cut_log.gd")
 
 ## Each writes a file of its own name.
-const SUBJECTS: Array[String] = ["numbers", "grounds", "cuts"]
+const SUBJECTS: Array[String] = ["numbers", "grounds", "bodies", "cuts"]
 
 
 ## The subjects are loaded only here, since the old game's classes name `Tuning`, which is not there before.
