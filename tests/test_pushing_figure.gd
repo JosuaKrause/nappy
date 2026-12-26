@@ -169,12 +169,12 @@ func _test_by_a_share_they_step_and_roll_by_the_ground_and_are_drawn_as_seen(t: 
 func _test_going_over_to_a_run_keeps_the_step(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
 	_go(figure, Vector2.DOWN * PushingFigure.MOTHERS_WALK_CYCLE * 3.0 / 8.0, false, _as_seen)
-	t.check(figure.parent_picture(2, WALKING, false) == "illustrated/mother/walk_south_12",
+	t.check(figure.parent_picture(4, WALKING, false) == "illustrated/mother/walk_south_12",
 			"three eighths of a walk")
-	t.check(figure.parent_picture(2, RUNNING, true) == "illustrated/mother/run_south_3",
+	t.check(figure.parent_picture(4, RUNNING, true) == "illustrated/mother/run_south_3",
 			"and going over to a run is on the same step")
 	_go(figure, Vector2.DOWN * PushingFigure.RUN_CYCLE / 8.0, true, _as_seen)
-	t.check(figure.parent_picture(2, RUNNING, true) == "illustrated/mother/run_south_4",
+	t.check(figure.parent_picture(4, RUNNING, true) == "illustrated/mother/run_south_4",
 			"from where the run goes on by its own longer stride")
 
 ## **From one tick to the next the wheels stay or take the next picture**, at every speed the two go at:

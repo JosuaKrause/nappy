@@ -5,7 +5,7 @@ extends Node
 
 const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 const LEGS: Array[Array] = [[0.7, Vector2.RIGHT], [0.7, Vector2.UP], [0.9, Vector2.DOWN], [0.7, Vector2.LEFT], [0.9, Vector2.RIGHT]]
-const CIRCLE_SECONDS := 6.0
+const CIRCLE_SECONDS := 4.0
 const STARTS_AFTER := 2.0
 
 var _gone := 0.0
