@@ -20,6 +20,6 @@ models in the running game.
   - **What you had said:** "a mechanical looking floor for the staircase shaft". The old drawing had metal plate; the model has stone tile on its landings, and you have liked the pictures and clips of the stairwell with that stone since.
   - **My pick:** keep the stone; metal plate means a new render of both stairwells.
   - **You:** 
-  - **Me:**
+  - **Me:** 
 
 Whether running down the right stairs may be the only way out there is asked by the review item azure-bison.
