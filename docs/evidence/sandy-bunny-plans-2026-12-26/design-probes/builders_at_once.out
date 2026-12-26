@@ -1,0 +1,15 @@
+1 at once (cargo -j 24 each): all done after 3.096707357 s; memory in use at most 9361 MB; load now 14.10
+   cold debug build with tests: mean 1.3 s, slowest 1.3 s; release build and proof run: mean 1.6 s, slowest 1.6 s
+   one target folder: 181M
+6 at once (cargo -j 4 each): all done after 9.201340842 s; memory in use at most 10282 MB; load now 16.42
+   cold debug build with tests: mean 6.5 s, slowest 6.5 s; release build and proof run: mean 2.2 s, slowest 2.3 s
+   one target folder: 181M
+12 at once (cargo -j 2 each): all done after 17.398185406 s; memory in use at most 10844 MB; load now 21.35
+   cold debug build with tests: mean 13.8 s, slowest 14.4 s; release build and proof run: mean 3.3 s, slowest 3.8 s
+   one target folder: 181M
+24 at once (cargo -j 1 each): all done after 59.070052823 s; memory in use at most 10272 MB; load now 38.45
+   cold debug build with tests: mean 49.8 s, slowest 55.0 s; release build and proof run: mean 7.2 s, slowest 9.6 s
+   one target folder: 181M
+36 at once (cargo -j 1 each): all done after 65.875032134 s; memory in use at most 11310 MB; load now 49.81
+   cold debug build with tests: mean 55.3 s, slowest 60.5 s; release build and proof run: mean 4.9 s, slowest 10.6 s
+   one target folder: 181M

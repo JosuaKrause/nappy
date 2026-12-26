@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # spry-alpaca — The hint to turn back misses parts of three bodies · filed 2026-12-25
 

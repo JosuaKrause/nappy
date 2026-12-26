@@ -35,6 +35,8 @@ priority: now
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
+**While the game moves to Rust** (the entry sandy-bunny) the models and their pictures go on. Putting one into the game goes on only where it needs no change of the code; the rest waits for the new game, and with it pull requests #2781 (the escape's street) and #2762 (what shuts a whole street), which stay open and are brought up to date after the switch.
+
 **Items.** One for each model, in its step's order; each carries every sentence the player said of that model, under "What the player said of it", and is read whole before work on the model starts or goes on (inbox #2788 in olive-lemur). In that section only what stands in quotation marks is the player's; the state after it, and what it asks of the model, are the filer's reading. A sentence of theirs that a later one replaced is there only where it explains the later one. Step 1, what shuts a sidewalk, step 3, the parked vans and trucks at real size with the repair van's three crews, step 7, the shouting man, the man with the leaf blower, the dog walker and all the dogs, step 8, the garbage sacks and the litter, and of step 6 the army truck are in the game, so no item holds them.
 
 - **Step 2:** [the-fountain-in-paved-squares.md](the-fountain-in-paved-squares.md), [the-statue-in-paved-squares.md](the-statue-in-paved-squares.md).

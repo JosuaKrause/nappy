@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # merry-hedgehog — Somebody coming at her in her own lane steps aside · filed 2026-12-23
 

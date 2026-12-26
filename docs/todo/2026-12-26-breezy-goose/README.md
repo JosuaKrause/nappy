@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # breezy-goose — Whether a sealed street beside an open square is shut · filed 2026-12-26
 

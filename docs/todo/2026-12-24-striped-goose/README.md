@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # striped-goose — The night raid's car stands inside a car of the crowd · filed 2026-12-24
 
