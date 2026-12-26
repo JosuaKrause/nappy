@@ -11,18 +11,21 @@ use crate::sheets::SheetOrder;
 use crate::trouble::FAULT_NAME;
 use crate::{
     FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE, OldFiles,
-    Pace, SentHome, Setup, Sheets, Start,
+    Pace, SentHome, Setup, SheetFile, Sheets, Start,
 };
 use base::Vec2;
-use card::Card;
+pub use card::Card;
 use js_sys::Reflect;
 use listen::{Heard, Raw};
+use paint::SheetId;
 use ports::{ScreenFit, ScreenInput};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use storage::Storage;
 use wasm_bindgen::prelude::*;
-use web_sys::{Document, HtmlAnchorElement, HtmlCanvasElement, HtmlElement, Window};
+use web_sys::{
+    Document, HtmlAnchorElement, HtmlCanvasElement, HtmlElement, WebGl2RenderingContext, Window,
+};
 
 /// What the browser calls for the next picture; it holds itself, as long as the page lives.
 type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
@@ -35,6 +38,10 @@ struct Page {
     query: String,
     setup: Setup,
     card: Card,
+    /// The canvas's context, to ask it whether the browser has it.
+    gl: WebGl2RenderingContext,
+    /// The number under which the card's noise is fetched and held, one past the sheets'.
+    noise: Option<SheetId>,
     heard: Rc<RefCell<Heard>>,
     pace: Pace,
     picture: u64,
@@ -68,12 +75,24 @@ pub fn run(make: impl FnOnce(&Start) -> Setup) {
         // One that cannot be taken away would be told again at the next start; nothing worse.
         let _ = storage.remove(FAULT_NAME);
     }
-    let sheets = Sheets::new(setup.files.clone());
+    let mut files = setup.files.clone();
+    let noise = (!setup.card.noise.is_empty()).then(|| {
+        let number = SheetId(u16::try_from(files.len()).expect("a table has few sheets"));
+        let address = setup.card.noise.to_owned();
+        files.push(SheetFile { address });
+        number
+    });
+    let sheets = Sheets::new(files).holding(noise);
+    let gl = context(&canvas);
+    let card = Card::new(gl.clone(), setup.card.clone())
+        .unwrap_or_else(|why| panic!("the card could not be made: {why}"));
     if setup.shows_figures {
         show_the_links(&document, &heard);
     }
     let page = Page {
-        card: Card::new(&canvas),
+        card,
+        gl,
+        noise,
         says: by_id(&document, "says"),
         said: None,
         query: start.query,
@@ -93,6 +112,17 @@ pub fn run(make: impl FnOnce(&Start) -> Setup) {
         canvas,
     };
     go_round(&window, page);
+}
+
+/// The canvas's WebGL 2. A browser without it stops here, and the page says so: the fault's words name it.
+fn context(canvas: &HtmlCanvasElement) -> WebGl2RenderingContext {
+    let how = js_sys::Object::new();
+    for name in ["alpha", "antialias", "depth", "stencil"] {
+        Reflect::set(&how, &name.into(), &false.into()).expect("an empty object");
+    }
+    let gl = canvas.get_context_with_context_options("webgl2", &how);
+    let gl = gl.ok().flatten().expect("this browser has no WebGL 2");
+    gl.unchecked_into()
 }
 
 fn go_round(window: &Window, mut page: Page) {
@@ -216,14 +246,30 @@ impl Page {
             self.figures.lost_the_surface();
         }
         if std::mem::take(&mut heard.surface_is_back) {
-            self.card.make();
-            self.sheets.all_are_lost();
-            self.setup.game.surface_is_new();
+            match self.card.make_again() {
+                Ok(()) => {
+                    self.sheets.all_are_lost();
+                    self.setup.game.surface_is_new();
+                }
+                // Taken away again while it was made: it comes back once more.
+                Err(_) if self.gl.is_context_lost() => {}
+                Err(why) => panic!("the card could not be made again: {why}"),
+            }
         }
-        for (sheet, answer) in heard.sheets.drain(..) {
-            match answer.and_then(|bitmap| self.card.take(sheet, &bitmap)) {
-                Ok((width, height)) => self.sheets.came(sheet, width, height),
-                Err(why) => self.sheets.did_not_come(sheet, &why, now),
+        // What came while there is no surface waits for it.
+        if !self.card.is_lost() {
+            for (sheet, answer) in heard.sheets.drain(..) {
+                let taken = answer.and_then(|bitmap| {
+                    if self.noise == Some(sheet) {
+                        self.card.take_noise(&bitmap)
+                    } else {
+                        self.card.take(sheet, &bitmap)
+                    }
+                });
+                match taken {
+                    Ok((width, height)) => self.sheets.came(sheet, width, height),
+                    Err(why) => self.sheets.did_not_come(sheet, &why, now),
+                }
             }
         }
         for (name, bytes) in heard.old_files.drain(..) {

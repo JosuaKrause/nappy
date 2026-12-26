@@ -98,3 +98,21 @@ fn a_number_no_file_answers_to_stops_nothing() {
     sheets.did_not_come(nobody, "no net", 0.0);
     assert!(sheets.take_orders().is_empty() && !sheets.is_here(nobody));
 }
+
+#[test]
+fn what_is_held_from_the_start_is_fetched_by_itself_waited_for_and_never_let_go() {
+    let mut sheets = sheets().holding(Some(HOUSE));
+    sheets.tidy(0.0);
+    assert_eq!(sheets.take_orders(), [fetch(HOUSE, "house.png")]);
+    sheets.need(&[HER], 0.0);
+    assert_eq!(sheets.ready(), (0, 2));
+    sheets.did_not_come(HOUSE, "no net", 1.0);
+    sheets.did_not_come(HOUSE, "no net", 2.0);
+    sheets.take_orders();
+    sheets.tidy(2.0 + AGAIN_AFTER_MS);
+    assert_eq!(sheets.take_orders(), [fetch(HOUSE, "house.png")]);
+    sheets.came(HOUSE, 8, 8);
+    assert_eq!(sheets.ready(), (1, 2));
+    sheets.tidy(STAYS_MS * 10.0);
+    assert!(sheets.take_orders().is_empty() && sheets.is_here(HOUSE));
+}

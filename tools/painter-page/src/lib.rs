@@ -1,15 +1,14 @@
-//! Draws the fixed lists of `scenes.json` with the painter, and times it on a long list.
-
-mod card;
+//! Draws the fixed lists of `scenes.json` with the painter, and times it on a long list. What it draws is carried out by the
+//! card of the game's own page (`shell::Card`).
 
 use base::{Color, Json, Rect, Vec2};
-use card::Card;
 use paint::card::CardWork;
 use paint::{
     DrawList, Drawn, FakeLetters, HaloNow, Harbor, Layer, PictureId, PictureNow, Pictures, Shadow,
     Shape, SheetId, Shine, Turn, carets, cast, trace_halo,
 };
 use painter::{Glass, Painter, Table, setup};
+use shell::{Card, Surface};
 use wasm_bindgen::prelude::*;
 use web_sys::{HtmlCanvasElement, ImageBitmap, WebGl2RenderingContext, WebGlContextAttributes};
 
@@ -81,7 +80,7 @@ impl Page {
         let (width, height) = (canvas.width() as i32, canvas.height() as i32);
         Ok(Self {
             table: Table::read(table).map_err(|told| fault(&told.0))?,
-            card: Card::new(gl, &setup(), width, height)?,
+            card: Card::new(gl, setup()).map_err(|told| fault(&told))?,
             painter: Painter::default(),
             work: CardWork::default(),
             list: DrawList::default(),
@@ -100,10 +99,12 @@ impl Page {
         self.table.sheet(SheetId(number)).map(str::to_owned)
     }
     pub fn add_sheet(&mut self, number: u16, picture: &ImageBitmap) -> Result<(), JsValue> {
-        self.card.add_sheet(SheetId(number), picture)
+        let taken = self.card.take(SheetId(number), picture);
+        taken.map(drop).map_err(|told| fault(&told))
     }
     pub fn add_noise(&mut self, picture: &ImageBitmap) -> Result<(), JsValue> {
-        self.card.add_noise(picture)
+        let taken = self.card.take_noise(picture);
+        taken.map(drop).map_err(|told| fault(&told))
     }
 
     /// Draws one scene and says how many quads and calls it took; nothing past the last.

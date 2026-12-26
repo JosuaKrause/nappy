@@ -17,7 +17,7 @@ mod sent_home;
 mod sheets;
 mod trouble;
 
-pub use browser::run;
+pub use browser::{Card, run};
 pub use figures::Figures;
 pub use game::{Game, Lent, Setup, Start, Surface};
 pub use kept::{Kept, KeptStore, Settled};

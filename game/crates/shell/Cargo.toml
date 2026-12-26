@@ -22,7 +22,8 @@ features = [
     "HtmlAnchorElement", "HtmlCanvasElement", "HtmlElement", "IdbDatabase", "IdbFactory", "IdbObjectStore", "IdbOpenDbRequest",
     "IdbRequest", "IdbTransaction", "ImageBitmap", "ImageBitmapOptions", "KeyboardEvent", "Location", "MouseEvent", "Navigator",
     "Performance", "PremultiplyAlpha", "ColorSpaceConversion", "Response", "Storage", "Touch", "TouchEvent", "TouchList", "Url",
-    "VisibilityState", "WebGl2RenderingContext", "WebGlTexture", "Window",
+    "VisibilityState", "WebGl2RenderingContext", "WebGlBuffer", "WebGlFramebuffer", "WebGlProgram", "WebGlShader",
+    "WebGlTexture", "WebGlUniformLocation", "Window",
 ]
 
 # The workspace's lints, but for clippy's at "deny": the code wasm-bindgen writes allows whole groups, which does not

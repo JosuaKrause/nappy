@@ -1,115 +1,378 @@
-//! The drawing surface: WebGL 2 on the page's canvas, and the sheets that lie on the card.
+//! The drawing surface: WebGL 2, and what the painter wrote (`paint::card`) carried out on it.
+//!
+//! **It decides nothing.** What it makes at the start is what [`CardSetup`] names, and a picture is the calls of a
+//! [`CardWork`] in their order. **Nothing is worked out or made anew for a picture**: the quads and numbers go to the card as
+//! they lie in the program's memory, and a unit that already holds what a call reads is left as it is.
+//!
+//! **The browser may take the surface away at any moment**, and all that was made on it is gone then. [`Card::lose`] lets go
+//! of the names of it and [`Card::make_again`] makes what the setup says once more; the sheets and the noise are fetched
+//! again by who holds them.
+//!
+//! The painter's test page (`tools/painter-page/`) draws with it too, so there is one such module.
 
 use super::storage::said;
 use crate::Surface;
-use base::{Color, Rect};
 use paint::SheetId;
+use paint::card::{
+    CardCall, CardProgram, CardSetup, CardTarget, CardTexture, CardWork, QUAD_BYTES, QUAD_PARTS,
+    READS,
+};
 use std::collections::BTreeMap;
-use wasm_bindgen::JsCast;
-use web_sys::{HtmlCanvasElement, ImageBitmap, WebGl2RenderingContext as Gl, WebGlTexture};
+use web_sys::{
+    ImageBitmap, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlFramebuffer, WebGlProgram,
+    WebGlShader, WebGlTexture, WebGlUniformLocation,
+};
 
-pub(super) struct Card {
-    gl: Gl,
-    is_lost: bool,
+struct Program {
+    program: WebGlProgram,
+    surface: Option<WebGlUniformLocation>,
+    numbers: Option<WebGlUniformLocation>,
+}
+
+struct Kept {
+    texture: WebGlTexture,
+    frame: WebGlFramebuffer,
+    width: i32,
+    height: i32,
+}
+
+/// What is made once for a surface.
+struct Made {
+    programs: Vec<Program>,
+    kept: Vec<Kept>,
+    /// Read where a call reads nothing, or a picture that is not there: clear.
+    clear: WebGlTexture,
+    quads: WebGlBuffer,
+    /// The longest side the card takes a picture of.
+    most_side: u32,
+}
+
+/// The pictures that come and go beside what is made once.
+#[derive(Default)]
+struct Loaded {
     sheets: BTreeMap<SheetId, WebGlTexture>,
+    noise: Option<WebGlTexture>,
+    /// The canvas as a call that reads it found it, as large as the canvas was then.
+    copied: Option<(WebGlTexture, (i32, i32))>,
+}
+
+/// What each unit of the card holds while one picture is drawn: unknown at first, then clear or a picture.
+type Held = [Option<Option<CardTexture>>; READS];
+
+/// The card of one canvas.
+pub struct Card {
+    gl: Gl,
+    setup: CardSetup,
+    /// `None` while the browser has the surface.
+    made: Option<Made>,
+    loaded: Loaded,
 }
 
 impl Card {
-    /// A browser without WebGL 2 stops here, and the page says so: the fault's words name it.
-    pub fn new(canvas: &HtmlCanvasElement) -> Self {
-        let how = js_sys::Object::new();
-        for name in ["alpha", "antialias", "depth", "stencil"] {
-            js_sys::Reflect::set(&how, &name.into(), &false.into()).expect("an empty object");
-        }
-        let gl = canvas.get_context_with_context_options("webgl2", &how);
-        let gl = gl.ok().flatten().expect("this browser has no WebGL 2");
+    /// Makes what `setup` names on `gl`. An error says what the browser would not make.
+    pub fn new(gl: Gl, setup: CardSetup) -> Result<Self, String> {
         let mut card = Self {
-            gl: gl.unchecked_into(),
-            is_lost: false,
-            sheets: BTreeMap::new(),
+            gl,
+            setup,
+            made: None,
+            loaded: Loaded::default(),
         };
-        card.make();
-        card
+        card.make_again()?;
+        Ok(card)
     }
 
     pub fn is_lost(&self) -> bool {
-        self.is_lost
+        self.made.is_none()
     }
 
-    /// The browser took it away. What lay on it is gone and is not freed.
+    /// The browser took the surface away. What was on it is gone and is not freed.
     pub fn lose(&mut self) {
-        self.is_lost = true;
-        self.sheets.clear();
+        self.made = None;
+        self.loaded = Loaded::default();
     }
 
-    /// Sets what stays set, at the start and when the browser gave it back.
-    pub fn make(&mut self) {
-        self.is_lost = false;
-        self.gl.enable(Gl::BLEND);
-        self.gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
+    /// Makes what the setup names, at the start and when the browser gave the surface back. The kept pictures come clear.
+    /// Where it fails the card stays without a surface.
+    pub fn make_again(&mut self) -> Result<(), String> {
+        self.lose();
+        self.made = Some(make(&self.gl, &self.setup)?);
+        Ok(())
     }
 
-    /// Puts a sheet on the card and answers with its size.
+    /// Puts a sheet on the card, answers with its size and closes the decoded picture, which would be a second one of
+    /// the same size.
     pub fn take(&mut self, sheet: SheetId, picture: &ImageBitmap) -> Result<(u32, u32), String> {
-        if self.is_lost {
-            return Err("the drawing surface is gone".to_owned());
-        }
         self.let_go(sheet);
-        let gl = &self.gl;
         let size = (picture.width(), picture.height());
-        let texture = gl.create_texture().ok_or("the card gives no texture")?;
-        gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
-        for (what, how) in [
-            (Gl::TEXTURE_MIN_FILTER, Gl::LINEAR),
-            (Gl::TEXTURE_MAG_FILTER, Gl::LINEAR),
-            (Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE),
-            (Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE),
-        ] {
-            gl.tex_parameteri(Gl::TEXTURE_2D, what, how as i32);
+        let texture = self.put(picture, false);
+        picture.close();
+        self.loaded.sheets.insert(sheet, texture?);
+        Ok(size)
+    }
+
+    /// The same for the picture [`CardTexture::Noise`] is, which goes round to all sides.
+    pub fn take_noise(&mut self, picture: &ImageBitmap) -> Result<(u32, u32), String> {
+        if let Some(old) = self.loaded.noise.take() {
+            self.gl.delete_texture(Some(&old));
         }
+        let size = (picture.width(), picture.height());
+        let texture = self.put(picture, true);
+        picture.close();
+        self.loaded.noise = Some(texture?);
+        Ok(size)
+    }
+
+    fn put(&self, picture: &ImageBitmap, goes_round: bool) -> Result<WebGlTexture, String> {
+        let Some(made) = &self.made else {
+            return Err("the drawing surface is gone".to_owned());
+        };
+        let most = made.most_side;
+        if picture.width() > most || picture.height() > most {
+            return Err(format!("it is larger than the {most} px this card takes"));
+        }
+        let gl = &self.gl;
+        let texture = texture(gl, goes_round)?;
         let put = gl.tex_image_2d_with_u32_and_u32_and_image_bitmap(
             Gl::TEXTURE_2D,
             0,
-            Gl::RGBA as i32,
+            Gl::RGBA8 as i32,
             Gl::RGBA,
             Gl::UNSIGNED_BYTE,
             picture,
         );
-        // The decoded picture is a second one of the same size, and goes at once.
-        picture.close();
         put.map_err(|why| said(&why))?;
-        self.sheets.insert(sheet, texture);
-        Ok(size)
+        Ok(texture)
     }
 
     pub fn let_go(&mut self, sheet: SheetId) {
-        if let Some(texture) = self.sheets.remove(&sheet) {
+        if let Some(texture) = self.loaded.sheets.remove(&sheet) {
             self.gl.delete_texture(Some(&texture));
         }
     }
 }
 
 impl Surface for Card {
-    fn clear(&mut self, color: Color) {
-        let gl = &self.gl;
-        gl.viewport(0, 0, gl.drawing_buffer_width(), gl.drawing_buffer_height());
-        gl.clear_color(color.r, color.g, color.b, color.a);
+    fn carry_out(&mut self, work: &CardWork) {
+        let Self {
+            gl, made, loaded, ..
+        } = self;
+        let Some(made) = made else {
+            return;
+        };
+        // Asked each time, so that a window that changed its size is followed with nothing to tell.
+        let canvas = (gl.drawing_buffer_width(), gl.drawing_buffer_height());
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+        gl.clear_color(0.0, 0.0, 0.0, 1.0);
         gl.clear(Gl::COLOR_BUFFER_BIT);
+        gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&made.quads));
+        gl.buffer_data_with_u8_array(Gl::ARRAY_BUFFER, &work.quads, Gl::STREAM_DRAW);
+        // Sheets came and went since the last picture, so what a unit holds is not known.
+        let mut held: Held = [None; READS];
+        for call in &work.calls {
+            if call.reads.contains(&Some(CardTexture::Copied)) {
+                copy_the_canvas(gl, &mut loaded.copied, canvas);
+                // Both ways of the copy leave the copied picture on the first unit.
+                held[0] = Some(Some(CardTexture::Copied));
+            }
+            draw(gl, made, loaded, call, work, canvas, &mut held);
+        }
     }
+}
 
-    fn fill(&mut self, on: Rect, color: Color) {
-        let gl = &self.gl;
-        gl.enable(Gl::SCISSOR_TEST);
-        // The card counts from the lower edge.
-        let up = f64::from(gl.drawing_buffer_height()) - on.end().y();
-        let px = |place: f64| place.round() as i32;
-        gl.scissor(
-            px(on.position.x()),
-            px(up),
-            px(on.size.x()),
-            px(on.size.y()),
-        );
-        self.clear(color);
-        self.gl.disable(Gl::SCISSOR_TEST);
+fn copy_the_canvas(gl: &Gl, copied: &mut Option<(WebGlTexture, (i32, i32))>, canvas: (i32, i32)) {
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+    gl.active_texture(Gl::TEXTURE0);
+    if copied.as_ref().is_none_or(|(_, size)| *size != canvas) {
+        if let Some((old, _)) = copied.take() {
+            gl.delete_texture(Some(&old));
+        }
+        let Ok(texture) = texture(gl, false) else {
+            return;
+        };
+        gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::RGB8, canvas.0, canvas.1);
+        *copied = Some((texture, canvas));
     }
+    if let Some((texture, _)) = copied {
+        gl.bind_texture(Gl::TEXTURE_2D, Some(texture));
+        gl.copy_tex_sub_image_2d(Gl::TEXTURE_2D, 0, 0, 0, 0, 0, canvas.0, canvas.1);
+    }
+}
+
+fn draw(
+    gl: &Gl,
+    made: &Made,
+    loaded: &Loaded,
+    call: &CardCall,
+    work: &CardWork,
+    canvas: (i32, i32),
+    held: &mut Held,
+) {
+    // The canvas counts its rows from the foot, a kept picture from its head.
+    let (frame, (width, height), foot) = match call.on {
+        CardTarget::Glass => (None, canvas, -1.0),
+        CardTarget::Kept(line) => {
+            let kept = &made.kept[line];
+            (Some(&kept.frame), (kept.width, kept.height), 1.0)
+        }
+    };
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, frame);
+    gl.viewport(0, 0, width, height);
+    if call.is_laid_over {
+        gl.enable(Gl::BLEND);
+    } else {
+        gl.disable(Gl::BLEND);
+    }
+    let program = &made.programs[call.program];
+    gl.use_program(Some(&program.program));
+    gl.uniform2f(program.surface.as_ref(), width as f32, height as f32 * foot);
+    let numbers = work.numbers[call.numbers.clone()].as_flattened();
+    if !numbers.is_empty() {
+        gl.uniform4fv_with_f32_array(program.numbers.as_ref(), numbers);
+    }
+    // Every unit is given what the call reads, or clear: one that still held what is drawn on would be a loop.
+    for ((unit, read), held) in (0..).zip(call.reads).zip(held) {
+        if *held == Some(read) {
+            continue;
+        }
+        *held = Some(read);
+        let texture = match read {
+            None => None,
+            Some(CardTexture::Sheet(sheet)) => loaded.sheets.get(&sheet),
+            Some(CardTexture::Kept(line)) => Some(&made.kept[line].texture),
+            Some(CardTexture::Noise) => loaded.noise.as_ref(),
+            Some(CardTexture::Copied) => loaded.copied.as_ref().map(|(texture, _)| texture),
+        };
+        gl.active_texture(Gl::TEXTURE0 + unit);
+        gl.bind_texture(Gl::TEXTURE_2D, Some(texture.unwrap_or(&made.clear)));
+    }
+    let from = call.quads.start as i32 * QUAD_BYTES;
+    for (line, part) in (0..).zip(QUAD_PARTS) {
+        let at = from + part.from;
+        if part.is_bytes {
+            gl.vertex_attrib_i_pointer_with_i32(
+                line,
+                part.count,
+                Gl::UNSIGNED_BYTE,
+                QUAD_BYTES,
+                at,
+            );
+        } else {
+            gl.vertex_attrib_pointer_with_i32(line, part.count, Gl::FLOAT, false, QUAD_BYTES, at);
+        }
+    }
+    gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, call.quads.len() as i32);
+}
+
+fn make(gl: &Gl, setup: &CardSetup) -> Result<Made, String> {
+    let programs = programs(gl, &setup.programs)?;
+    let mut kept = Vec::with_capacity(setup.kept.len());
+    for picture in &setup.kept {
+        let texture = texture(gl, true)?;
+        gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::RGBA8, picture.width, picture.height);
+        let frame = gl.create_framebuffer().ok_or_else(|| none("framebuffer"))?;
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&frame));
+        gl.framebuffer_texture_2d(
+            Gl::FRAMEBUFFER,
+            Gl::COLOR_ATTACHMENT0,
+            Gl::TEXTURE_2D,
+            Some(&texture),
+            0,
+        );
+        kept.push(Kept {
+            texture,
+            frame,
+            width: picture.width,
+            height: picture.height,
+        });
+    }
+    let clear = texture(gl, false)?;
+    gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::RGBA8, 1, 1);
+    let quads = gl.create_buffer().ok_or_else(|| none("buffer"))?;
+    gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&quads));
+    for line in 0..QUAD_PARTS.len() as u32 {
+        gl.enable_vertex_attrib_array(line);
+        gl.vertex_attrib_divisor(line, 1);
+    }
+    gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
+    let most_side = gl.get_parameter(Gl::MAX_TEXTURE_SIZE);
+    let most_side = most_side.ok().and_then(|side| side.as_f64());
+    Ok(Made {
+        programs,
+        kept,
+        clear,
+        quads,
+        most_side: most_side.ok_or_else(|| none("size of texture"))? as u32,
+    })
+}
+
+/// Has every program compiled and linked before the first is asked how it went: a browser does that beside itself, and a
+/// question waits for the one it is about.
+fn programs(gl: &Gl, told: &[CardProgram]) -> Result<Vec<Program>, String> {
+    let mut begun = Vec::with_capacity(told.len());
+    for told in told {
+        let program = gl.create_program().ok_or_else(|| none("program"))?;
+        let shader = |kind, text: &str| -> Result<WebGlShader, String> {
+            let shader = gl.create_shader(kind).ok_or_else(|| none("shader"))?;
+            gl.shader_source(&shader, text);
+            gl.compile_shader(&shader);
+            gl.attach_shader(&program, &shader);
+            Ok(shader)
+        };
+        let shaders = [
+            shader(Gl::VERTEX_SHADER, &told.vertex)?,
+            shader(Gl::FRAGMENT_SHADER, &told.fragment)?,
+        ];
+        gl.link_program(&program);
+        begun.push((program, shaders));
+    }
+    let mut programs = Vec::with_capacity(told.len());
+    for ((program, shaders), told) in begun.into_iter().zip(told) {
+        let linked = gl.get_program_parameter(&program, Gl::LINK_STATUS);
+        if linked.as_bool() != Some(true) {
+            let mut log = gl.get_program_info_log(&program).unwrap_or_default();
+            for shader in &shaders {
+                log.push_str(&gl.get_shader_info_log(shader).unwrap_or_default());
+            }
+            return Err(format!("the program {}: {log}", told.name));
+        }
+        for shader in &shaders {
+            gl.delete_shader(Some(shader));
+        }
+        gl.use_program(Some(&program));
+        for unit in 0..READS {
+            let read = gl.get_uniform_location(&program, &format!("read{unit}"));
+            gl.uniform1i(read.as_ref(), unit as i32);
+        }
+        programs.push(Program {
+            surface: gl.get_uniform_location(&program, "surface"),
+            numbers: gl.get_uniform_location(&program, "numbers"),
+            program,
+        });
+    }
+    Ok(programs)
+}
+
+fn none(what: &str) -> String {
+    format!("the browser gives no {what}")
+}
+
+/// A smooth texture, bound on the first unit for what is to be put into it.
+fn texture(gl: &Gl, goes_round: bool) -> Result<WebGlTexture, String> {
+    let texture = gl.create_texture().ok_or_else(|| none("texture"))?;
+    gl.active_texture(Gl::TEXTURE0);
+    gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+    let wrap = if goes_round {
+        Gl::REPEAT
+    } else {
+        Gl::CLAMP_TO_EDGE
+    };
+    for (what, how) in [
+        (Gl::TEXTURE_MIN_FILTER, Gl::LINEAR),
+        (Gl::TEXTURE_MAG_FILTER, Gl::LINEAR),
+        (Gl::TEXTURE_WRAP_S, wrap),
+        (Gl::TEXTURE_WRAP_T, wrap),
+    ] {
+        gl.tex_parameteri(Gl::TEXTURE_2D, what, how as i32);
+    }
+    Ok(texture)
 }
