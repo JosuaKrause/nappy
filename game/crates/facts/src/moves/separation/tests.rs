@@ -193,7 +193,7 @@ fn a_walker_is_moved_clear_of_the_bodies_he_would_be_in() {
     let through = walker(&mut moves, Vec2::ZERO, at(4.0, 0.0), 6.0);
     let pass = gathered(&moves);
     let near = pass.walker_keepers_near(Vec2::ZERO);
-    assert!(pass.touches_one_of(&moves, &near, through));
+    assert!(pass.touches_one_of(&moves, near, through));
     assert_eq!(
         pass.clear_of_the_keepers(&moves, through, Vec2::UP),
         at(-4.0, 0.0)
@@ -213,7 +213,7 @@ fn a_walker_is_moved_clear_of_the_bodies_he_would_be_in() {
     assert_eq!(found.y(), 6.0);
     assert!(found.x() > 12.0);
     let clear = walker(&mut moves, Vec2::ZERO, at(-20.0, 0.0), 6.0);
-    assert!(!pass.touches_one_of(&moves, &near, clear));
+    assert!(!pass.touches_one_of(&moves, near, clear));
     assert_eq!(
         pass.clear_of_the_keepers(&moves, clear, Vec2::UP),
         at(-20.0, 0.0)
@@ -227,7 +227,7 @@ fn bodies_that_only_touch_are_not_moved() {
     thing(&mut moves, at(14.0, 0.0), 8.0);
     let touching = walker(&mut moves, Vec2::ZERO, Vec2::ZERO, 6.0);
     let pass = gathered(&moves);
-    assert!(!pass.touches_one_of(&moves, &pass.walker_keepers_near(Vec2::ZERO), touching));
+    assert!(!pass.touches_one_of(&moves, pass.walker_keepers_near(Vec2::ZERO), touching));
     assert_eq!(
         pass.clear_of_the_keepers(&moves, touching, Vec2::UP),
         Vec2::ZERO

@@ -24,11 +24,11 @@ pub struct SeparationPass {
     parked: Vec<CourseKeeper>,
     /// The walkers' keepers by the cell of the grid they may be noticed from (`walker_keepers_near()`), each cell's
     /// list in the order the keepers joined: built by `gather()`, so a walker asks the one cell it stands in and
-    /// never every keeper there is.
-    walker_cells: OrderedMap<Cell, Vec<usize>>,
+    /// never every keeper there is. Each cell holds its own copies, so that asking one copies nothing.
+    walker_cells: OrderedMap<Cell, Vec<CourseKeeper>>,
     /// Those of them that changed since the last gathering (`Keeper.has_changed`), in the same cells: empty for
     /// nearly every walker, who then need not ask about any (`has_a_changed_one_near()`).
-    changed_cells: OrderedMap<Cell, Vec<usize>>,
+    changed_cells: OrderedMap<Cell, Vec<CourseKeeper>>,
     /// The same rectangle round every keeper a crowd car gives way to (`edge_ahead()`, `room_ahead()`).
     car_bounds: Rect,
 }
@@ -71,11 +71,10 @@ impl SeparationPass {
             for keeper in &mut parts {
                 keeper.look(mover);
                 if keeper.ticks_still <= UNDER_WAY_TICKS || keeper.stood_round {
-                    let index = self.for_walkers.len();
                     self.for_walkers.push(keeper.clone());
-                    file_in_the_grid(index, keeper.at, &mut self.walker_cells);
+                    file_in_the_grid(keeper, &mut self.walker_cells);
                     if keeper.has_changed {
-                        file_in_the_grid(index, keeper.at, &mut self.changed_cells);
+                        file_in_the_grid(keeper, &mut self.changed_cells);
                     }
                 }
                 // A vehicle comes into the world standing, and may stand from its first tick on: no queue drives into
@@ -103,16 +102,10 @@ impl SeparationPass {
     /// Every keeper a walker standing at `at` may notice, and more: the keepers this tick that a walker gives way
     /// to and that lie within `NOTICE_REACH` of `at`, with the others of the same cell, in the order their moves
     /// joined the list.
-    pub fn walker_keepers_near(&self, at: Vec2) -> Vec<CourseKeeper> {
+    pub fn walker_keepers_near(&self, at: Vec2) -> &[CourseKeeper] {
         self.walker_cells
             .get(&cell_of(at))
-            .map(|filed| {
-                filed
-                    .iter()
-                    .map(|&index| self.for_walkers[index].clone())
-                    .collect()
-            })
-            .unwrap_or_default()
+            .map_or(&[], Vec::as_slice)
     }
 
     /// Whether a keeper within a walker's notice of `at` changed since the last gathering: it is new, stands
@@ -121,9 +114,8 @@ impl SeparationPass {
     /// though it did not walk there.
     pub fn has_a_changed_one_near(&self, at: Vec2) -> bool {
         self.changed_cells.get(&cell_of(at)).is_some_and(|changed| {
-            changed.iter().any(|&index| {
-                self.for_walkers[index].at.distance_squared_to(at)
-                    <= Self::NOTICE_REACH * Self::NOTICE_REACH
+            changed.iter().any(|keeper| {
+                keeper.at.distance_squared_to(at) <= Self::NOTICE_REACH * Self::NOTICE_REACH
             })
         })
     }
@@ -140,8 +132,7 @@ impl SeparationPass {
                 (Self::NOTICE_REACH - WIDEST_REACH - radius) / pace_squared.sqrt(),
             ));
         }
-        for &index in self.walker_cells.get(&cell_of(at)).into_iter().flatten() {
-            let keeper = &self.for_walkers[index];
+        for keeper in self.walker_keepers_near(at) {
             let reach = radius + keeper.radius + Self::A_HAIR;
             let offset = at - keeper.at;
             let room = offset.length_squared() - reach * reach;
@@ -477,17 +468,17 @@ fn cell_of(at: Vec2) -> Cell {
     )
 }
 
-/// Puts the keeper numbered `index` on the list of every cell of `cells` its notice square (`NOTICE_REACH` each way
-/// from its centre `at`) touches, after the keepers that joined before it.
-fn file_in_the_grid(index: usize, at: Vec2, cells: &mut OrderedMap<Cell, Vec<usize>>) {
+/// Puts `keeper` on the list of every cell of `cells` its notice square (`NOTICE_REACH` each way from its centre)
+/// touches, after the keepers that joined before it.
+fn file_in_the_grid(keeper: &CourseKeeper, cells: &mut OrderedMap<Cell, Vec<CourseKeeper>>) {
     let reach = Vec2::new(SeparationPass::NOTICE_REACH, SeparationPass::NOTICE_REACH);
-    let low = cell_of(at - reach);
-    let high = cell_of(at + reach);
+    let low = cell_of(keeper.at - reach);
+    let high = cell_of(keeper.at + reach);
     for x in low.x..=high.x {
         for y in low.y..=high.y {
             cells
                 .get_or_insert_with(Cell::new(x, y), Vec::new)
-                .push(index);
+                .push(keeper.clone());
         }
     }
 }

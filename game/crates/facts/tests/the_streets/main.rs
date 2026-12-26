@@ -252,7 +252,7 @@ fn walkable(i: &mut Inputs, o: &mut Answers, map: &CityMap) {
     let along = i.whole(-3, 220);
     let offsets = CrowdLanes::walkable_offsets(map, vertical, index, along);
     o.whole(offsets.len() as i64);
-    for offset in offsets {
+    for &offset in offsets {
         o.whole(offset);
     }
 }
@@ -863,7 +863,7 @@ fn separation(i: &mut Inputs, o: &mut Answers) {
         }
         let near = pass.walker_keepers_near(at);
         o.whole(near.len() as i64);
-        for keeper in &near {
+        for keeper in near {
             o.place(keeper.at());
             o.place(keeper.step());
         }
@@ -875,7 +875,7 @@ fn separation(i: &mut Inputs, o: &mut Answers) {
         let changed = list.the_move_mut(walker).expect("on the list");
         changed.place(at);
         changed.step_to(at + small(i) * 4.0);
-        o.yes(pass.touches_one_of(&list, &near, walker));
+        o.yes(pass.touches_one_of(&list, near, walker));
         let side = facing(i);
         o.place(pass.clear_of_the_keepers(&list, walker, side));
         let axis = cardinal(i);
