@@ -1,6 +1,8 @@
 //! Replaces `src/events/model/rect_buckets.gd`.
 
-use crate::{Cell, OrderedMap, Rect};
+use crate::floats::floori;
+use crate::{Cell, CellRect, OrderedMap, Rect, Vec2};
+use std::collections::BTreeSet;
 
 /// The side of a cell, in pixels: a few tiles' worth of street, so a rect overlaps a handful of cells and a
 /// plan's box a handful too.
@@ -20,12 +22,29 @@ pub struct RectBuckets {
 impl RectBuckets {
     /// Made over `rects`, which it does not keep: `near()` answers by their place in the list.
     pub fn new(rects: &[Rect]) -> Self {
-        todo!()
+        let mut cells = OrderedMap::new();
+        for (index, rect) in rects.iter().enumerate() {
+            for cell in cells_under(*rect) {
+                cells.get_or_insert_with(cell, Vec::new).push(index);
+            }
+        }
+        Self { cells }
     }
 
     /// **The indices, ascending, of the rects that may meet `area`**: every rect that does, a rect more where it
     /// shares a cell with the box and no more.
     pub fn near(&self, area: Rect) -> Vec<usize> {
-        todo!()
+        let held = cells_under(area).filter_map(|cell| self.cells.get(&cell));
+        let found: BTreeSet<usize> = held.flatten().copied().collect();
+        found.into_iter().collect()
     }
+}
+
+fn cells_under(rect: Rect) -> impl Iterator<Item = Cell> {
+    let cell_of = |at: Vec2| {
+        let (x, y) = (floori(at.x() / CELL), floori(at.y() / CELL));
+        Cell::new(x as i32, y as i32)
+    };
+    let from = cell_of(rect.position);
+    CellRect::at(from, cell_of(rect.end()) + Cell::ONE - from).cells()
 }

@@ -72,7 +72,22 @@ pub enum Bucket {
 impl Bucket {
     /// The name the record and the tools that read it write: `physics_rest`.
     pub fn name(self) -> &'static str {
-        todo!()
+        match self {
+            Self::PhysicsRest => "physics_rest",
+            Self::ProcessRest => "process_rest",
+            Self::Scenery => "scenery",
+            Self::Crowd => "crowd",
+            Self::Influence => "influence",
+            Self::Events => "events",
+            Self::Cues => "cues",
+            Self::Draw => "draw",
+            Self::Render => "render",
+            Self::Wait => "wait",
+            Self::PhysicsTail => "physics_tail",
+            Self::Rig => "rig",
+            Self::Resistance => "resistance",
+            Self::UnitDraw => "unit_draw",
+        }
     }
 }
 
