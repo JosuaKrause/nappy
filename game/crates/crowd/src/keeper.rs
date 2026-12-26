@@ -19,8 +19,8 @@ use coming_in::{StreetsComingIn, Stretch};
 use facts::{CityMap, CityNow, DayStreets, GateId, TutorialRoute};
 use ports::{
     AroundTheCrowd, CameraWay, CarId, CarsMakeWay, CrosswalkWish, Crowd, CrowdBody, CrowdSeen,
-    HerNow, HerOrder, HutLines, LaneBodyNow, PanOverTheCity, PannedCar, PassersBy, Streets, Told,
-    WalkerId,
+    HeldGround, HerNow, HerOrder, HutLines, LaneBodyNow, PanOverTheCity, PannedCar, PassersBy,
+    Streets, Told, WalkerId,
 };
 
 pub use excitement::Excitement;
@@ -355,7 +355,7 @@ impl CarsMakeWay for Keeper {
     fn recycle_cars_on(&mut self, around: &mut AroundTheCrowd<'_>, tiles: &[Cell]) {
         todo!()
     }
-    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>) {
+    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<HeldGround>) {
         todo!()
     }
     fn let_cars_in(&mut self) {

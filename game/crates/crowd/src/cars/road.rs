@@ -6,9 +6,11 @@ use super::gap::GapInTheTraffic;
 use super::index::TrafficIndex;
 use super::on_the_street::{CarOnTheStreet, TheStreets};
 use super::people::PeopleOnTheRoad;
-use base::{Cell, Rect, StreetLattice, Vec2};
+use base::{Cell, StreetLattice, Vec2};
 use facts::{RoadShare, TrafficSignals};
-use ports::{CarId, CrowdId, LaneBodyNow, LaneKey, RoadBefore, Traffic, WalkOver, WalkerId};
+use ports::{
+    CarId, CrowdId, HeldGround, LaneBodyNow, LaneKey, RoadBefore, Traffic, WalkOver, WalkerId,
+};
 
 #[derive(Clone, Debug)]
 pub struct Road {
@@ -109,7 +111,7 @@ impl Traffic for Road {
     fn is_held_across(&self, junction: Cell, arms: u8) -> bool {
         self.index.is_held_across(junction, arms)
     }
-    fn has_a_gap(&self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool {
+    fn has_a_gap(&mut self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool {
         self.gap
             .is_there(over, &self.cars, &self.streets, lights, road)
     }
@@ -134,7 +136,7 @@ impl Traffic for Road {
     fn told_to_stand(&mut self) -> Vec<WalkerId> {
         self.people.told_to_stand()
     }
-    fn hold_entries(&mut self, on: Option<Vec<Rect>>) {
+    fn hold_entries(&mut self, on: Option<HeldGround>) {
         // A hold on the whole city stays one until the cars are let in, whatever patch is named meanwhile.
         if !self.entries.holds_every_entry() {
             self.entries = on.map_or(CarEntryHold::Everywhere, CarEntryHold::On);

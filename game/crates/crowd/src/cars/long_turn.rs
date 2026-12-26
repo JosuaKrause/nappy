@@ -81,8 +81,8 @@ impl LongTurn {
         }
         Self { points }
     }
-    pub fn points(&self) -> &[Vec2] {
-        &self.points
+    pub fn into_points(self) -> Vec<Vec2> {
+        self.points
     }
     /// How long the way through its places is, as seen.
     pub fn length(&self) -> f64 {
