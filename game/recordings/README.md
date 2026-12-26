@@ -1,0 +1,18 @@
+# What the old game answers
+
+The scripts that ask the old game, so that the new one can be held to it. They run in Godot, on the old game's own
+classes, and change nothing of it.
+
+- **`base/`** asks the functions the crate `base` answers for. `base/ask.sh --help` says how it is run. Its small set of
+  answers stands in `crates/base/tests/old_game/answers/` and is part of that crate's tests; a large one goes to a folder
+  outside the repository, and `base/large.sha256` holds its checksums.
+
+**A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
+sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
+again and never edited.
+
+**An input is drawn in a line of its own where a call hangs on another call.** A script works out what a call is handed
+before what it is called on: in `i.rect().grow(i.number())` the number is drawn first.
+
+**What goes through a sine or its siblings** is compared only in a build with `old-game-angles`, on the machine that
+answered: another machine's library may give another last digit.

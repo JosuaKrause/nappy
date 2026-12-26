@@ -1,0 +1,29 @@
+//! Replaces `src/build_info.gd`: which build of the game this is.
+
+/// The build, as three words written into the program when it is built. The game never asks a machine for them: the
+/// build puts them in, and the shell hands the value to whoever shows or sends it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BuildInfo {
+    /// What `git describe --tags --always` says, `-dirty` behind it for changes not committed, or `unknown`.
+    pub version: &'static str,
+    /// The short commit, or `unknown`.
+    pub commit: &'static str,
+    /// Where it is published: [`BuildInfo::RELEASE`], [`BuildInfo::RELEASE_CANDIDATE`] or a name of its own.
+    pub channel: &'static str,
+}
+
+impl BuildInfo {
+    /// The channel of the page at the root address.
+    pub const RELEASE: &'static str = "release";
+    /// The channel of the page at `/rc/`, which keeps a save of its own and sends no visit counts.
+    pub const RELEASE_CANDIDATE: &'static str = "rc";
+
+    pub fn is_the_release_candidate(&self) -> bool {
+        self.channel == Self::RELEASE_CANDIDATE
+    }
+
+    /// The line the title screen and the run log show: `v0.29.3 (a7972ae)`.
+    pub fn text(&self) -> String {
+        format!("{} ({})", self.version, self.commit)
+    }
+}
