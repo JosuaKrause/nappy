@@ -11,7 +11,7 @@
 //! With the page's angles, as the check runs, the way she faces is a last digit off now and then, and the stroller before
 //! her stands by it. In these walks her place is the same bits even so and the camera is within [`BY_OTHER_ANGLES`]. **That
 //! is measured over these walks and no promise for others**: at a corner one digit decides whether she stands or slips
-//! past, and one of the twenty long walks is 8 px off for a moment and the same again at its end.
+//! past, and two of the twenty long walks are 8 px off for a moment, the camera 33 px, and the same again at the end.
 
 mod recorded;
 
