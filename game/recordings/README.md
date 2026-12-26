@@ -3,7 +3,7 @@
 The scripts that ask the old game, so that the new one can be held to it. They run in Godot, on the old game's own
 classes, and change nothing of it.
 
-- **`base/`** asks the functions the crate `base` answers for. `base/ask.sh --help` says how it is run. Its small set of
+- **`base/`** asks the functions the crate `base` answers for, and every constant of it by name. `base/ask.sh --help` says how it is run. Its small set of
   answers stands in `crates/base/tests/old_game/answers/` and is part of that crate's tests; a large one goes to a folder
   outside the repository, and `base/large.sha256` holds its checksums.
 

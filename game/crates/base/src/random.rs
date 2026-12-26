@@ -1,4 +1,6 @@
 //! Random draws that come out as Godot's `RandomNumberGenerator` gives them.
+//!
+//! Follows the engine's `core/math/random_pcg.cpp` and `thirdparty/misc/pcg.cpp`; their notices stand in the crate's `LICENSE-godot.txt` and `LICENSE-pcg.txt`.
 
 const MULTIPLIER: u64 = 6_364_136_223_846_793_005;
 /// Which of the many rows of PCG32 it is: the engine gives every generator the same.

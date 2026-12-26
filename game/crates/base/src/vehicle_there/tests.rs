@@ -159,3 +159,16 @@ fn she_walks_along_its_side_and_not_through_it() {
     );
     assert!(car.where_she_walks(&her, Vec2::ZERO).is_empty());
 }
+
+/// A heading is taken to run along an axis only within a thousandth: one a little more aslant still comes to ground
+/// beside it.
+#[test]
+fn a_heading_a_little_aslant_drifts_onto_ground_beside_it() {
+    let heading = Vec2::new(0.005, 1.0).normalized();
+    let car = VehicleTouch::new(&a_car()).there(Vec2::ZERO, heading);
+    let half = car.half_extents();
+    let reaches = heading.x() * half.x() + heading.y() * half.y();
+    let beside = Rect::at(Vec2::new(reaches + 1.0, -100.0), Vec2::new(20.0, 2000.0));
+    let enters = car.over(beside, 1000.0).x();
+    assert!((enters - 200.0).abs() < 1.0, "{enters}");
+}

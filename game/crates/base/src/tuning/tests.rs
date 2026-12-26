@@ -180,32 +180,137 @@ fn a_pursuit_is_refused_for_its_first_broken_clause_alone() {
         unfair_in_pursuit(&slow),
         ["Unfair pursuit 'man': 100px/s is not enough faster than a walk (124)"]
     );
-    for broken in [
-        Chase {
-            speed: 220.0,
-            ..fair
-        },
-        Chase {
-            chase_time: 0.0,
-            ..fair
-        },
-        Chase {
-            inner: 5000.0,
-            ..fair
-        },
-        Chase {
-            telegraph: 1.0,
-            ..fair
-        },
-        Chase {
-            least_gap: 50.0,
-            ..fair
-        },
-        Chase {
-            notice_within: 50.0,
-            ..fair
-        },
-    ] {
-        assert_eq!(unfair_in_pursuit(&broken).len(), 1, "{broken:?}");
+}
+
+/// A pursuer that breaks nothing, for each refusal to break one rule of.
+fn a_fair_chase() -> Chase<'static> {
+    Chase {
+        id: "man",
+        speed: PURSUER_SPEED,
+        chase_time: PURSUIT_TIME,
+        inner: 20.0,
+        telegraph: 2.0,
+        notice_within: 0.0,
+        outer: 0.0,
+        standoff_from: 0.0,
+        arrives_chasing: false,
+        sets_off_beside_her: false,
+        least_gap: 0.0,
     }
+}
+
+#[test]
+fn each_way_a_pursuit_can_be_unfair_is_refused_in_its_own_words() {
+    let fair = a_fair_chase();
+    let cases = [
+        (
+            Chase {
+                speed: 100.0,
+                ..fair
+            },
+            "not enough faster than a walk",
+        ),
+        (
+            Chase {
+                speed: 220.0,
+                ..fair
+            },
+            "cannot be outrun",
+        ),
+        (
+            Chase {
+                chase_time: 0.0,
+                ..fair
+            },
+            "is not something a run can end",
+        ),
+        (
+            Chase {
+                chase_time: 61.0,
+                ..fair
+            },
+            "is not something a run can end",
+        ),
+        (
+            Chase {
+                inner: 2000.0,
+                ..fair
+            },
+            "less than the 2000px that ends the day",
+        ),
+        (
+            Chase {
+                telegraph: 1.4,
+                ..fair
+            },
+            "of notice is not enough (1.5s)",
+        ),
+        (
+            Chase {
+                telegraph: 0.9,
+                sets_off_beside_her: true,
+                ..fair
+            },
+            "of notice is not enough (1.0s)",
+        ),
+        (
+            Chase {
+                chase_time: 0.3,
+                inner: 10.0,
+                ..fair
+            },
+            "of being outrun that ends it",
+        ),
+        (
+            Chase {
+                outer: 40.0,
+                ..fair
+            },
+            "is spent outside its own field",
+        ),
+        (
+            Chase {
+                least_gap: 50.0,
+                ..fair
+            },
+            "leaves her room to answer his raised hand",
+        ),
+        (
+            Chase {
+                least_gap: 400.0,
+                telegraph: 0.5,
+                arrives_chasing: true,
+                ..fair
+            },
+            "running away from a walk toward him",
+        ),
+        (
+            Chase {
+                notice_within: 100.0,
+                ..fair
+            },
+            "is spent standing still",
+        ),
+        (
+            Chase {
+                notice_within: 2000.0,
+                outer: 400.0,
+                ..fair
+            },
+            "before she can feel it at all",
+        ),
+    ];
+    for (chase, words) in cases {
+        let said = unfair_in_pursuit(&chase);
+        assert!(
+            said.len() == 1 && said[0].contains(words),
+            "{words}: {said:?}"
+        );
+    }
+    let sets_off = Chase {
+        telegraph: 1.2,
+        sets_off_beside_her: true,
+        ..fair
+    };
+    assert!(unfair_in_pursuit(&sets_off).is_empty());
 }

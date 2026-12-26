@@ -66,27 +66,34 @@ fn words_that_are_no_size_are_refused_by_name_in_one_line() {
 }
 
 #[test]
-fn a_choice_no_city_stands_on_is_refused() {
-    for asked in [
-        ("block", "9x13"),
-        ("block", "10x15"),
-        ("block", "-10x10"),
-        ("tile", "26x32"),
-        ("tile", "32x50"),
-        ("tile", "33x32"),
-        ("streets-up", "60,128"),
-        ("streets-up", "80,210"),
-        ("streets-across", "72,97"),
-        ("streets-across", "98,96"),
-        ("house-rows", "3"),
-        ("house-rows", "0"),
-        ("house-rows", "6"),
-        ("archways", "3"),
-        ("archways", "0"),
-        ("roof-reach", "33"),
-        ("roof-reach", "-1"),
+fn a_choice_no_city_stands_on_is_refused_by_the_rule_it_breaks() {
+    for (asked, words) in [
+        (("block", "9x13"), "a block of 9x13 tiles"),
+        (("block", "10x15"), "a block of 10x15 tiles"),
+        (("block", "-10x10"), "a block of -10x10 tiles"),
+        (("tile", "26x32"), "a tile of 26x32 px"),
+        (("tile", "32x50"), "a tile of 32x50 px"),
+        (("tile", "33x32"), "a tile of 33x32 px"),
+        (
+            ("streets-up", "60,128"),
+            "streets running up: a sidewalk is",
+        ),
+        (("streets-up", "80,210"), "streets running up: a road is"),
+        (("streets-across", "72,97"), "streets running across: "),
+        (
+            ("streets-across", "98,96"),
+            "streets running across: a sidewalk is",
+        ),
+        (("house-rows", "3"), "buildings of 3 rows"),
+        (("house-rows", "0"), "buildings of 0 rows"),
+        (("house-rows", "6"), "holds no two buildings of 6 rows"),
+        (("archways", "3"), "3 archways"),
+        (("archways", "0"), "0 archways"),
+        (("roof-reach", "33"), "a roof 33 px"),
+        (("roof-reach", "-1"), "a roof -1 px"),
     ] {
-        assert_ne!(read(&[asked]).refusal(), "", "{asked:?}");
+        let why = read(&[asked]).refusal();
+        assert!(why.contains(words), "{asked:?}: {why}");
     }
     let deep_enough = read(&[("house-rows", "6"), ("block", "10x14")]);
     assert_eq!(

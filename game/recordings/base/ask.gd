@@ -4,7 +4,7 @@ extends SceneTree
 const Asking := preload("asking.gd")
 
 ## Each writes a file of its own name.
-const SUBJECTS: Array[String] = ["numbers", "grounds", "bodies"]
+const SUBJECTS: Array[String] = ["numbers", "grounds", "bodies", "constants"]
 
 
 ## The subjects are loaded only here, since the old game's classes name `Tuning`, which is not there before.

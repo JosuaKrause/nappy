@@ -130,6 +130,8 @@ impl Inputs {
 #[derive(Default)]
 pub struct Answers {
     bytes: Vec<u8>,
+    /// Where each float stands in the bytes, and whether it has 64 bits.
+    floats: Vec<(usize, bool)>,
 }
 
 impl Answers {
@@ -147,11 +149,13 @@ impl Answers {
 
     pub fn number(&mut self, value: f64) {
         let value = if value.is_nan() { f64::NAN } else { value };
+        self.floats.push((self.bytes.len(), true));
         self.bytes.extend(value.to_le_bytes());
     }
 
     fn part(&mut self, value: f32) {
         let value = if value.is_nan() { f32::NAN } else { value };
+        self.floats.push((self.bytes.len(), false));
         self.bytes.extend(value.to_le_bytes());
     }
 
@@ -191,6 +195,45 @@ impl Answers {
             self.place(*value);
         }
     }
+}
+
+impl Answers {
+    /// Whether the old game's bytes begin with these: to the bit, or with `loose` to a last digit in each float.
+    fn are_in(&self, old: &[u8], loose: bool) -> bool {
+        if old.starts_with(&self.bytes) {
+            return true;
+        }
+        if !loose || old.len() < self.bytes.len() {
+            return false;
+        }
+        let mut at = 0;
+        for &(from, wide) in &self.floats {
+            let to = from + if wide { 8 } else { 4 };
+            if old[at..from] != self.bytes[at..from]
+                || !a_last_digit_apart(&old[from..to], &self.bytes[from..to])
+            {
+                return false;
+            }
+            at = to;
+        }
+        old[at..self.bytes.len()] == self.bytes[at..]
+    }
+}
+
+/// Whether two floats are the same, or so near that the last digit of a sine is all that can lie between them. That
+/// digit is one of 32 bits, since places, turns and what is reckoned from them pass through 32 bits on the way, in a
+/// number written with 64 too.
+fn a_last_digit_apart(old: &[u8], ours: &[u8]) -> bool {
+    if old == ours {
+        return true;
+    }
+    let read = |bytes: &[u8]| match *bytes {
+        [a, b, c, d] => f64::from(f32::from_le_bytes([a, b, c, d])),
+        [a, b, c, d, e, f, g, h] => f64::from_le_bytes([a, b, c, d, e, f, g, h]),
+        _ => unreachable!("a float has 4 bytes or 8"),
+    };
+    let (old, ours) = (read(old), read(ours));
+    (old - ours).abs() <= 4e-7 * old.abs().max(1.0)
 }
 
 struct Told {
@@ -233,7 +276,23 @@ impl Asking {
     }
 
     /// Puts the question `name` to `base` as often as the old game was asked, and notes the first case that differs.
-    pub fn ask(&mut self, name: &str, mut question: impl FnMut(&mut Inputs, &mut Answers)) {
+    pub fn ask(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
+        self.put(name, false, question);
+    }
+
+    /// The same for what goes through an angle. A build with the old game's angles is held to its answers bit for bit.
+    /// Any other has another library's sine, so there each float may be a last digit off, and every other byte of the
+    /// answer is the same all the same.
+    pub fn ask_by_angles(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
+        self.put(name, !cfg!(feature = "old-game-angles"), question);
+    }
+
+    fn put(
+        &mut self,
+        name: &str,
+        by_another_library: bool,
+        mut question: impl FnMut(&mut Inputs, &mut Answers),
+    ) {
         let told = self
             .told
             .remove(name)
@@ -243,7 +302,7 @@ impl Asking {
         for case in 0..told.cases {
             let mut answers = Answers::default();
             question(&mut inputs, &mut answers);
-            if !rest.starts_with(&answers.bytes) {
+            if !answers.are_in(rest, by_another_library) {
                 let same = rest.iter().zip(&answers.bytes);
                 let at = same.take_while(|(old, new)| old == new).count();
                 let near = |bytes: &[u8]| {
@@ -266,15 +325,6 @@ impl Asking {
         }
         if !rest.is_empty() {
             self.faults.push(format!("{name}: the old game said more"));
-        }
-    }
-
-    /// The same for what goes through an angle, which only a build with the old game's angles can answer.
-    pub fn ask_by_angles(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
-        if cfg!(feature = "old-game-angles") {
-            self.ask(name, question);
-        } else {
-            self.told.remove(name);
         }
     }
 

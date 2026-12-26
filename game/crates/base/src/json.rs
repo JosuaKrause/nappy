@@ -1,4 +1,6 @@
 //! A small reader and writer of JSON, for the saves, the sheets' tables and the recipes.
+//!
+//! Follows the engine's `core/io/json.cpp`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::{OrderedMap, angles, words};
 
@@ -324,7 +326,11 @@ impl Reader {
                     0xDC00..=0xDFFF => return Err(unpaired("trail")),
                     _ => code,
                 };
-                char::from_u32(code).unwrap_or(char::REPLACEMENT_CHARACTER)
+                // The engine keeps no character zero in a text: it stands as the replacement character, as a number
+                // that is none does.
+                char::from_u32(code)
+                    .filter(|letter| *letter != '\0')
+                    .unwrap_or(char::REPLACEMENT_CHARACTER)
             }
             _ => return Err("Invalid escape sequence".into()),
         })

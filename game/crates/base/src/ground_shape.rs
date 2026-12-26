@@ -30,7 +30,7 @@ pub const BAND_RADIUS: f64 = 24.0;
 /// wide and `radius * SHADOW_SQUASH` tall.
 pub const SHADOW_SQUASH: f64 = 0.4;
 
-const ELLIPSE_SAMPLES: i64 = 28;
+pub(crate) const ELLIPSE_SAMPLES: i64 = 28;
 
 /// Half a pixel: below this every sample of the outline rounds onto the same point.
 pub const MIN_DRAWN_SHADOW_RADIUS: f64 = 0.5;
@@ -57,7 +57,11 @@ pub const WHEEL_DEPTH: f64 = 0.6;
 
 /// How many samples a side each pixel of the baked picture is covered by: 16 samples a pixel, so the edge's
 /// coverage steps are finer than the alpha `palette::SHADOW` draws them at.
-const PICTURE_SUPERSAMPLES: i64 = 4;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "who draws the shadows' picture is another part")
+)]
+pub(crate) const PICTURE_SUPERSAMPLES: i64 = 4;
 
 /// One ground-plane shape for an object, independent of its picture — the datum the shadow and the collision
 /// body are both derived from. See docs/TODO.md, M61, "one shape per object", and docs/EVENTS.md, "Solid things

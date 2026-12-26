@@ -415,7 +415,7 @@ fn ten_to(power: i64) -> f64 {
     read.expect("a number").as_f64().expect("a number")
 }
 
-const PIECES: [&str; 24] = [
+const PIECES: [&str; 25] = [
     "{",
     "}",
     "[",
@@ -440,6 +440,7 @@ const PIECES: [&str; 24] = [
     "\"\\/\\b\\f\\r\\t\\n\"",
     "1.5e",
     "\"",
+    "\"\\u0000x\"",
 ];
 
 fn read(text: &str, o: &mut Answers) {
