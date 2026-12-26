@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # frosty-raven — The crowd tick costs more than before the refactor · filed 2026-11-25
 

@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # coral-hare — A faster car overtakes a slower one where the opposite lane is clear · filed 2026-12-24
 

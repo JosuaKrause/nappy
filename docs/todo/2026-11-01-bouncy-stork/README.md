@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # bouncy-stork — Does the escape grow with the ordinary day? · filed 2026-11-01
 

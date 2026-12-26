@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # lilac-heron — Accessibility: colorblind-safe meters, a telegraph-time multiplier, reduced motion · filed 2026-11-01
 

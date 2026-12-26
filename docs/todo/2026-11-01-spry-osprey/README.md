@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # spry-osprey — Sound lines: concentric arcs off a source on a pulse · filed 2026-11-01
 
