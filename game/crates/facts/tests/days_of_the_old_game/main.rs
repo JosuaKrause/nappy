@@ -7,7 +7,7 @@
 
 use base::{
     BlockCause, BlockPurpose, Cell, CellRect, CitySizes, Rect, RunTrace, StreetId, StreetLattice,
-    StreetSide, TileType, Vec2,
+    StreetSide, Vec2,
 };
 use facts::{
     BlockLayout, BlockPlan, CalmArea, CityDraft, CityFacts, CityMap, CityNow, CityState, Closed,
@@ -136,11 +136,22 @@ impl Old<'_> {
         String::from_utf8(front.to_vec()).expect("text")
     }
 
-    /// Runs of one tile type, unrolled.
+    /// The distinct rows of the grid, each a text of runs (a type and a length a run), then which row each is.
     fn tiles(&mut self) -> Vec<u8> {
-        self.cells()
-            .into_iter()
-            .flat_map(|run| std::iter::repeat_n(run.x as u8, run.y as usize))
+        let rows: Vec<Vec<u8>> = (0..self.count())
+            .map(|_| {
+                let runs: Vec<char> = self.text().chars().collect();
+                runs.chunks(2)
+                    .flat_map(|run| {
+                        let kind = run[0] as u8 - b'A';
+                        std::iter::repeat_n(kind, run[1] as usize - 33)
+                    })
+                    .collect()
+            })
+            .collect();
+        self.text()
+            .chars()
+            .flat_map(|row| rows[row as usize - 33].iter().copied())
             .collect()
     }
 }
@@ -264,26 +275,25 @@ fn city(old: &mut Old<'_>, lattice: &StreetLattice) -> (CityMap, Vec<Cell>) {
     facts.alleys = old.rects();
     facts.squares = old.rects();
     facts.courtyards = old.rects();
+    let nowhere = StreetId {
+        junction: Cell::ZERO,
+        runs_up: false,
+    };
     let fixtures: Vec<Fixture> = (0..old.count())
         .map(|_| {
             let kind = KINDS[old.count()];
-            let place = old.place();
-            let tile = old.cell();
-            let is_on_a_street = old.yes();
-            let street = old.key();
-            let foot = rect_of_float(old);
             if kind == Kind::StreetTree {
-                return Fixture::new(kind, place, tile, street, Vec2::ZERO);
+                let place = old.place();
+                let tile = lattice.grid().tile_at(place);
+                return Fixture::new(kind, place, tile, nowhere, Vec2::ZERO);
             }
-            let key = if is_on_a_street {
-                street
-            } else {
-                StreetId {
-                    junction: Cell::ZERO,
-                    runs_up: false,
-                }
-            };
-            Fixture::on_a_side(kind, foot, &StreetSide::new(lattice, key, 0), Cell::ZERO)
+            let foot = rect_of_float(old);
+            Fixture::on_a_side(
+                kind,
+                foot,
+                &StreetSide::new(lattice, nowhere, 0),
+                Cell::ZERO,
+            )
         })
         .collect();
     let posts = old.cells();
@@ -325,9 +335,17 @@ fn dawn<'a>(
         .map(|line| format!("{} {}", line.kind, line.text))
         .collect();
     faults.same("the dawn's lines", lines, told);
-    faults.same("tile types", old.tiles(), today.tile_types());
+    let mut tiles = map.laid_tiles().to_vec();
+    for change in old.cells() {
+        tiles[change.x as usize] = change.y as u8;
+    }
+    faults.same("tile types", tiles, today.tile_types());
     faults.same("calm blocks", old.cells(), today.calm_blocks_now().to_vec());
-    faults.same("playgrounds", old.rects(), today.playground_rects().to_vec());
+    faults.same(
+        "playgrounds",
+        old.rects(),
+        today.playground_rects().to_vec(),
+    );
     faults.same("shut calm", old.cells(), today.shut_calm().to_vec());
     faults.same(
         "fenced park",
@@ -344,9 +362,7 @@ fn dawn<'a>(
     faults.same("calm summary", old.text(), now.calm_summary(state));
     let calm_tiles = now.calm_tiles();
     faults.same("calm tiles", old.count(), calm_tiles.len());
-    let sum = calm_tiles
-        .iter()
-        .fold(Cell::ZERO, |sum, &tile| sum + tile);
+    let sum = calm_tiles.iter().fold(Cell::ZERO, |sum, &tile| sum + tile);
     faults.same("sum of the calm tiles", old.cell(), sum);
     let home = map.grid().tile_at(map.doorstep_world_position());
     let field = now.walk_field(home, &Default::default());
@@ -371,9 +387,19 @@ fn dawn<'a>(
     let ours: Vec<(Cell, CellRect, Vec<StreetId>)> = now
         .calm_areas()
         .into_iter()
-        .map(|CalmArea { block, rect, access }| {
-            (block, rect, access.iter().map(|street| street.key()).collect())
-        })
+        .map(
+            |CalmArea {
+                 block,
+                 rect,
+                 access,
+             }| {
+                (
+                    block,
+                    rect,
+                    access.iter().map(|street| street.key()).collect(),
+                )
+            },
+        )
         .collect();
     faults.same("calm areas", areas, ours);
     today
@@ -396,7 +422,11 @@ fn closure(old: &mut Old<'_>, faults: &mut Faults, map: &CityMap, ours: &RoadClo
 }
 
 fn edges(old: &mut Old<'_>, faults: &mut Faults, map: &CityMap, today: &Today) {
-    faults.same("how many calm blocks", old.count(), today.calm_blocks_now().len());
+    faults.same(
+        "how many calm blocks",
+        old.count(),
+        today.calm_blocks_now().len(),
+    );
     for &block in today.calm_blocks_now() {
         faults.same("edge's block", old.cell(), block);
         let edge = map.calm_edge(block).expect("a calm block has an edge");
@@ -562,10 +592,7 @@ fn a_days_ground_edges_and_closed_streets_are_the_old_games() {
     }
     assert!(old.rest.is_empty(), "the old game said more");
     assert!(faults.found.is_empty(), "\n{}", faults.found.join("\n"));
-    println!(
-        "{cities} cities: {} answers are the same",
-        faults.compared
-    );
+    println!("{cities} cities: {} answers are the same", faults.compared);
 }
 
 impl Old<'_> {

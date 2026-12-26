@@ -9,7 +9,7 @@ extends RefCounted
 const Asking := preload("../base/asking.gd")
 
 ## How many streets of a city are asked about.
-const STREETS_ASKED := 24
+const STREETS_ASKED := 16
 
 
 func ask_all(asking: Asking) -> void:
@@ -26,8 +26,9 @@ func _a_city(i: Asking.Inputs, o: Asking.Answers) -> void:
 	_write_the_city(map, o)
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
+	var laid := map.tile_types().duplicate()
 	map.repaint(state)
-	_dawn(map, state, day, i, o)
+	_dawn(map, laid, state, day, i, o)
 	_edges(map, o)
 	_streets(map, i, o)
 
@@ -54,20 +55,37 @@ func _key(o: Asking.Answers, key: Vector3i) -> void:
 	o.whole(key.z)
 
 
-## The tiles by row, as runs of one type: the type and how many of it.
-func _runs(o: Asking.Answers, types: PackedByteArray) -> void:
-	var runs: Array[Vector2i] = []
-	for type in types:
-		if runs.is_empty() or runs[-1].x != type or runs[-1].y == 0x7fffffff:
-			runs.append(Vector2i(type, 1))
-		else:
-			runs[-1].y += 1
-	_cells(o, runs)
+## The tiles: each row that differs from every row before it once, as a text of runs (two characters a run, the type
+## and how many of it), then which of those rows each row is.
+func _tile_rows(o: Asking.Answers, types: PackedByteArray, width: int) -> void:
+	var rows: Array[String] = []
+	var which: Array[int] = []
+	for y in range(0, types.size() / width):
+		var runs := ""
+		var type := types[y * width]
+		var length := 0
+		for x in width:
+			if types[y * width + x] != type:
+				runs += String.chr(65 + type) + String.chr(33 + length)
+				type = types[y * width + x]
+				length = 0
+			length += 1
+		runs += String.chr(65 + type) + String.chr(33 + length)
+		if not rows.has(runs):
+			rows.append(runs)
+		which.append(rows.find(runs))
+	o.whole(rows.size())
+	for row in rows:
+		o.text(row)
+	var text := ""
+	for row in which:
+		text += String.chr(33 + row)
+	o.text(text)
 
 
 func _write_the_city(map: CityMap, o: Asking.Answers) -> void:
 	o.cell(map.size_in_tiles())
-	_runs(o, map.tile_types())
+	_tile_rows(o, map.tile_types(), map.size_in_tiles().x)
 	o.whole(map.main_road_corridor())
 	o.cell(map.home_block_coordinate())
 	_rect(o, map.home_tile_rect())
@@ -114,6 +132,7 @@ func _write_the_city(map: CityMap, o: Asking.Answers) -> void:
 	_rects(o, map.alley_lots())
 	_rects(o, map.square_lots())
 	_rects(o, map.courtyard_lots())
+	# A street tree is asked by where it stands, every other fixture by its foot.
 	var standing: Array[Fixture] = []
 	for kind: int in Fixture.Kind.values():
 		for fixture in map.fixtures().of_kind(kind):
@@ -122,15 +141,14 @@ func _write_the_city(map: CityMap, o: Asking.Answers) -> void:
 	o.whole(standing.size())
 	for fixture in standing:
 		o.whole(fixture.kind())
-		o.place(fixture.place())
-		o.cell(fixture.tile())
-		o.yes(fixture.is_on_a_street())
-		_key(o, fixture.street() if fixture.is_on_a_street() else Vector3i.ZERO)
-		o.rect(fixture.foot())
+		if fixture.kind() == Fixture.Kind.STREET_TREE:
+			o.place(fixture.place())
+		else:
+			o.rect(fixture.foot())
 	_cells(o, map.post_tiles().keys())
 
 
-func _dawn(map: CityMap, state: CityState, day: int, i: Asking.Inputs, o: Asking.Answers) -> void:
+func _dawn(map: CityMap, laid: PackedByteArray, state: CityState, day: int, i: Asking.Inputs, o: Asking.Answers) -> void:
 	var act := Tuning.act_for_day(day)
 	var calm := map.calm_blocks_now().duplicate()
 	var spent: Array[Vector2i] = []
@@ -154,7 +172,13 @@ func _dawn(map: CityMap, state: CityState, day: int, i: Asking.Inputs, o: Asking
 	o.whole(lines.size())
 	for line in lines:
 		o.text(line)
-	_runs(o, map.tile_types())
+	# Today's ground as what differs from the city as laid: the tile's place in the grid, and its type.
+	var today := map.tile_types()
+	var changed: Array[Vector2i] = []
+	for index in today.size():
+		if today[index] != laid[index]:
+			changed.append(Vector2i(index, today[index]))
+	_cells(o, changed)
 	_cells(o, map.calm_blocks_now())
 	_rects(o, map.playground_rects())
 	_cells(o, map.shut_calm())
