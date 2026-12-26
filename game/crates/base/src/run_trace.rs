@@ -1,7 +1,8 @@
 //! Replaces `src/run_trace.gd`: the lines the generation and the day's plan leave for the run log, and the words they
 //! say a place in.
 
-use crate::{BlockPurpose, Cell, TileType, Vec2};
+use crate::floats::{rad_to_deg, roundi};
+use crate::{BlockPurpose, Cell, TileType, Vec2, angles};
 
 /// What is told to the run log while a city or a day is made: a list the maker fills and its caller hands on.
 ///
@@ -43,15 +44,50 @@ pub fn tile(at: Cell) -> String {
 /// A way in whole degrees clockwise from up the screen (`90°` is right), or `nowhere` for one that is too short to be
 /// one (its length squared under 0.0001).
 pub fn compass(way: Vec2) -> String {
-    todo!()
+    if way.length_squared() < 0.0001 {
+        return "nowhere".to_string();
+    }
+    let turned = rad_to_deg(angles::atan2(way.x(), -way.y()));
+    let mut degrees = roundi(turned) % 360;
+    if degrees < 0 {
+        degrees += 360;
+    }
+    format!("{degrees}°")
 }
 
 /// A block's purpose as the log writes it: the old enum's name in small letters, `quiet_square`.
 pub fn purpose(which: BlockPurpose) -> &'static str {
-    todo!()
+    match which {
+        BlockPurpose::Park => "park",
+        BlockPurpose::Forest => "forest",
+        BlockPurpose::QuietSquare => "quiet_square",
+        BlockPurpose::Courtyard => "courtyard",
+        BlockPurpose::Residential => "residential",
+        BlockPurpose::Commercial => "commercial",
+        BlockPurpose::Industrial => "industrial",
+        BlockPurpose::Civic => "civic",
+        BlockPurpose::Requisitioned => "requisitioned",
+        BlockPurpose::BoardedUp => "boarded_up",
+        BlockPurpose::BurntOut => "burnt_out",
+        BlockPurpose::BigBuilding => "big_building",
+    }
 }
 
 /// A tile's kind as the log writes it, the same way.
 pub fn tile_type(which: TileType) -> &'static str {
-    todo!()
+    match which {
+        TileType::Building => "building",
+        TileType::Sidewalk => "sidewalk",
+        TileType::Road => "road",
+        TileType::Crossing => "crossing",
+        TileType::Park => "park",
+        TileType::Square => "square",
+        TileType::Alley => "alley",
+        TileType::Playground => "playground",
+        TileType::Home => "home",
+        TileType::Forest => "forest",
+        TileType::QuietSquare => "quiet_square",
+        TileType::Courtyard => "courtyard",
+        TileType::Spoiled => "spoiled",
+    }
 }
