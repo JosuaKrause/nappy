@@ -12,7 +12,7 @@ use crate::sheets::SheetOrder;
 use crate::trouble::FAULT_NAME;
 use crate::{
     FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE, OldFiles,
-    Pace, SentHome, Setup, SheetFile, Sheets, Start,
+    Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
 };
 use base::Vec2;
 pub use card::Card;
@@ -31,6 +31,10 @@ use web_sys::{
 
 /// What the browser calls for the next picture; it holds itself, as long as the page lives.
 type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
+
+/// How many px of the sheets go to the card with one picture while the game is played: 2 MB, which a desktop computer hands
+/// over in about 2 ms, and a phone is four to eight times slower.
+const HANDED_A_PICTURE: u32 = 512 * 1024;
 
 struct Page {
     window: Window,
@@ -61,9 +65,11 @@ struct Page {
 
 /// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
 /// from its `main`. `card` is what the card is made with ([`paint::card`]), told what stands behind `?` in the address, its
-/// noise's address relative to the page; the browser begins with it before anything is fetched.
+/// noise's address relative to the page; the browser begins with it while the files come. `ahead` are the addresses of
+/// sheets the game is sure to ask for, which the browser begins to fetch before all else.
 pub fn run(
     files: &[&'static str],
+    ahead: &[String],
     card: impl FnOnce(&str) -> CardSetup,
     make: impl FnOnce(&Start) -> Setup + 'static,
 ) {
@@ -72,9 +78,13 @@ pub fn run(
     let mut figures = Figures::default();
     figures.reach("the_program_runs", clock(&window));
     let document = window.document().expect("a page has a document");
+    let setup = card(&window.location().search().unwrap_or_default());
+    // The first thing of all: asking for the card can stand still until the browser's part for it is up.
+    for address in ahead.iter().map(String::as_str).chain([setup.noise]) {
+        promise::fetch_ahead(&document, address);
+    }
     let canvas: HtmlCanvasElement = by_id(&document, "picture");
     let gl = context(&canvas);
-    let setup = card(&window.location().search().unwrap_or_default());
     let noise = setup.noise;
     let card = Card::new(gl.clone(), setup)
         .unwrap_or_else(|why| panic!("the card could not be made: {why}"));
@@ -224,6 +234,8 @@ impl Page {
             return;
         }
         self.away.is_back();
+        // Asked from the first picture on, so that the programs are finished while the game still makes its city.
+        let _ = Surface::is_ready(&mut self.card);
         let fit = self.fit();
         let settled = self.store.take_settled();
         let mut lent = Lent {
@@ -327,15 +339,23 @@ impl Page {
         }
         // What came while there is no surface waits for it.
         if !self.card.is_lost() {
+            let mut handed = Vec::new();
             for (sheet, answer) in heard.sheets.drain(..) {
-                let taken = answer.and_then(|bitmap| {
-                    if self.noise == Some(sheet) {
-                        self.card.take_noise(&bitmap)
-                    } else {
-                        self.card.take(sheet, &bitmap)
+                let whole = match answer {
+                    Ok(bitmap) if self.noise == Some(sheet) => self.card.take_noise(&bitmap),
+                    Ok(bitmap) => {
+                        self.card.take(sheet, bitmap);
+                        continue;
                     }
-                });
-                match taken {
+                    Err(why) => Err(why),
+                };
+                handed.push((sheet, whole));
+            }
+            // While the page says that something is still made or fetched nobody walks, and nothing can jerk.
+            let is_walked = self.loading.sentence().is_none();
+            handed.extend(self.card.hand_over(is_walked.then_some(HANDED_A_PICTURE)));
+            for (sheet, whole) in handed {
+                match whole {
                     Ok((width, height)) => self.sheets.came(sheet, width, height),
                     Err(why) => self.sheets.did_not_come(sheet, &why, now),
                 }

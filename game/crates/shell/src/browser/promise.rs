@@ -8,8 +8,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use web_sys::{
-    AbortController, Blob, ColorSpaceConversion, ImageBitmap, ImageBitmapOptions, PremultiplyAlpha,
-    ReadableStream, ReadableWritablePair, RequestInit, Response, TransformStream,
+    AbortController, Blob, ColorSpaceConversion, Document, ImageBitmap, ImageBitmapOptions,
+    PremultiplyAlpha, ReadableStream, ReadableWritablePair, RequestInit, Response, TransformStream,
     TransformStreamDefaultController, Transformer, Window,
 };
 
@@ -112,6 +112,29 @@ impl Silence {
             return answer.blob();
         };
         Response::new_with_opt_readable_stream(Some(&self.through(&body)?))?.blob()
+    }
+}
+
+/// Has the browser begin to fetch a file that is asked for in earnest later, which then takes what has come. A browser that
+/// does not know how fetches it later, as if this had not been asked.
+pub(super) fn fetch_ahead(document: &Document, address: &str) {
+    if address.is_empty() {
+        return;
+    }
+    let (Ok(link), Some(head)) = (document.create_element("link"), document.head()) else {
+        return;
+    };
+    let how = [
+        ("rel", "preload"),
+        ("as", "fetch"),
+        ("crossorigin", "anonymous"),
+        ("href", address),
+    ];
+    if how
+        .iter()
+        .all(|(name, value)| link.set_attribute(name, value).is_ok())
+    {
+        let _ = head.append_child(&link);
     }
 }
 

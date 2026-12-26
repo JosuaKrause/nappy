@@ -18,8 +18,8 @@ pub const FILES: [&str; 1] = ["pictures.txt"];
 /// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it.
 const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
-/// come while it is made. The parent's own is asked for with them. `tools/page-files.py` reads the names here and has
-/// `index.html` ask for these before the program runs.
+/// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
+/// does ([`Page::ahead`]).
 const FIRST_SHEETS: [&str; 7] = [
     "ground",
     "house_fronts",
@@ -76,7 +76,17 @@ pub struct Page {
     work: CardWork,
 }
 
+/// Where a sheet is, relative to the page.
+fn address_of(sheet: &str) -> String {
+    format!("sheets/{sheet}.webp")
+}
+
 impl Page {
+    /// The files the browser begins to fetch before there is a table to say where they are.
+    pub fn ahead() -> Vec<String> {
+        FIRST_SHEETS.map(address_of).to_vec()
+    }
+
     /// Reads the table and tells the page where its sheets are.
     pub fn setup(start: &Start) -> Setup {
         let [table] = &start.texts[..] else {
@@ -87,7 +97,7 @@ impl Page {
         let sheets = (0..).map_while(|line| made.sheet(SheetId(line)));
         let files = sheets
             .map(|name| SheetFile {
-                address: format!("sheets/{name}.webp"),
+                address: address_of(name),
             })
             .collect();
         let has_touch = controls::has_touch(&config, start.has_touch);

@@ -111,8 +111,12 @@ impl Page {
         self.table.sheet(SheetId(number)).map(str::to_owned)
     }
     pub fn add_sheet(&mut self, number: u16, picture: &ImageBitmap) -> Result<(), JsValue> {
-        let taken = self.card.take(SheetId(number), picture);
-        taken.map(drop).map_err(|told| fault(&told))
+        self.card.take(SheetId(number), picture.clone());
+        let taken = self.card.hand_over(None).into_iter();
+        taken
+            .map(|(_, whole)| whole.map(drop))
+            .collect::<Result<(), String>>()
+            .map_err(|told| fault(&told))
     }
     pub fn add_noise(&mut self, picture: &ImageBitmap) -> Result<(), JsValue> {
         let taken = self.card.take_noise(picture);

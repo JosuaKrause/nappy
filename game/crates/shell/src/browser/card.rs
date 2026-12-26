@@ -59,6 +59,19 @@ struct Made {
     most_side: u32,
 }
 
+/// The size of a picture that is on the card now, or why it is not.
+pub type Taken = Result<(u32, u32), String>;
+
+/// A sheet on its way to the card, a strip of rows at a time: a large one handed over whole holds the page's own thread for
+/// longer than a picture may take.
+struct Handing {
+    sheet: SheetId,
+    picture: ImageBitmap,
+    /// Made with the first strip.
+    texture: Option<WebGlTexture>,
+    rows: u32,
+}
+
 /// The pictures that come and go beside what is made once.
 #[derive(Default)]
 struct Loaded {
@@ -78,6 +91,8 @@ pub struct Card {
     /// `None` while the browser has the surface.
     made: Option<Made>,
     loaded: Loaded,
+    /// In the order they came.
+    handing: Vec<Handing>,
 }
 
 impl Card {
@@ -89,6 +104,7 @@ impl Card {
             setup,
             made: None,
             loaded: Loaded::default(),
+            handing: Vec::new(),
         };
         card.begin()?;
         Ok(card)
@@ -135,7 +151,9 @@ impl Card {
         };
         if let Programs::Coming(coming) = &mut made.programs {
             let coming = std::mem::take(coming);
-            made.programs = Programs::Here(programs(&self.gl, coming, &self.setup.programs)?);
+            let programs = programs(&self.gl, coming, &self.setup.programs)?;
+            draw_each_once(&self.gl, &programs, made);
+            made.programs = Programs::Here(programs);
         }
         Ok(())
     }
@@ -148,6 +166,10 @@ impl Card {
     pub fn lose(&mut self) {
         self.made = None;
         self.loaded = Loaded::default();
+        // The decoded pictures are the page's and still here: they are handed over from their first row again.
+        for handing in &mut self.handing {
+            (handing.texture, handing.rows) = (None, 0);
+        }
     }
 
     /// Makes what the setup names, at the start and when the browser gave the surface back. The kept pictures come clear.
@@ -160,39 +182,104 @@ impl Card {
         again
     }
 
-    /// Puts a sheet on the card, answers with its size and closes the decoded picture, which would be a second one of
-    /// the same size.
-    pub fn take(&mut self, sheet: SheetId, picture: &ImageBitmap) -> Result<(u32, u32), String> {
+    /// Takes a decoded sheet, which [`Card::hand_over`] puts on the card.
+    pub fn take(&mut self, sheet: SheetId, picture: ImageBitmap) {
         self.let_go(sheet);
-        let size = (picture.width(), picture.height());
-        let texture = self.put(picture, false);
-        picture.close();
-        self.loaded.sheets.insert(sheet, texture?);
-        Ok(size)
+        self.handing.push(Handing {
+            sheet,
+            picture,
+            texture: None,
+            rows: 0,
+        });
     }
 
-    /// The same for the picture [`CardTexture::Noise`] is, which goes round to all sides.
-    pub fn take_noise(&mut self, picture: &ImageBitmap) -> Result<(u32, u32), String> {
+    /// Puts what was taken on the card, in all no more than `most_px` where that is said, but always a row. The answer is each
+    /// sheet that is there with its size, or why it is not; its decoded picture, a second one of the same size, is closed.
+    pub fn hand_over(&mut self, most_px: Option<u32>) -> Vec<(SheetId, Taken)> {
+        let mut told = Vec::new();
+        let mut left = most_px.unwrap_or(u32::MAX);
+        while left > 0 && !self.is_lost() && !self.handing.is_empty() {
+            let mut handing = self.handing.remove(0);
+            let (width, height) = (handing.picture.width(), handing.picture.height());
+            let rows = (left / width.max(1)).clamp(1, height.max(1));
+            let done = self.hand_a_strip(&mut handing, rows);
+            left = left.saturating_sub(rows.saturating_mul(width));
+            match done {
+                Ok(()) if handing.rows < height => {
+                    self.handing.insert(0, handing);
+                    continue;
+                }
+                Ok(()) => {
+                    if let Some(texture) = handing.texture {
+                        self.loaded.sheets.insert(handing.sheet, texture);
+                    }
+                    told.push((handing.sheet, Ok((width, height))));
+                }
+                Err(why) => {
+                    self.gl.delete_texture(handing.texture.as_ref());
+                    told.push((handing.sheet, Err(why)));
+                }
+            }
+            handing.picture.close();
+        }
+        told
+    }
+
+    fn hand_a_strip(&self, handing: &mut Handing, rows: u32) -> Result<(), String> {
+        let (gl, picture) = (&self.gl, &handing.picture);
+        let (width, height) = (picture.width() as i32, picture.height() as i32);
+        if let Some(texture) = &handing.texture {
+            gl.active_texture(Gl::TEXTURE0);
+            gl.bind_texture(Gl::TEXTURE_2D, Some(texture));
+        } else {
+            self.see_that_it_fits(picture)?;
+            handing.texture = Some(texture(gl, false)?);
+            gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::RGBA8, width, height);
+        }
+        let from = handing.rows as i32;
+        let rows = rows.min(picture.height() - handing.rows);
+        gl.pixel_storei(Gl::UNPACK_SKIP_ROWS, from);
+        let put = gl.tex_sub_image_2d_with_i32_and_i32_and_u32_and_type_and_image_bitmap(
+            Gl::TEXTURE_2D,
+            0,
+            0,
+            from,
+            width,
+            rows as i32,
+            Gl::RGBA,
+            Gl::UNSIGNED_BYTE,
+            picture,
+        );
+        gl.pixel_storei(Gl::UNPACK_SKIP_ROWS, 0);
+        handing.rows += rows;
+        put.map_err(|why| said(&why))
+    }
+
+    fn see_that_it_fits(&self, picture: &ImageBitmap) -> Result<(), String> {
+        let made = self.made.as_ref();
+        let most = made.ok_or("the drawing surface is gone")?.most_side;
+        if picture.width() > most || picture.height() > most {
+            return Err(format!("it is larger than the {most} px this card takes"));
+        }
+        Ok(())
+    }
+
+    /// Takes the picture [`CardTexture::Noise`] is, which goes round to all sides, whole.
+    pub fn take_noise(&mut self, picture: &ImageBitmap) -> Taken {
         if let Some(old) = self.loaded.noise.take() {
             self.gl.delete_texture(Some(&old));
         }
         let size = (picture.width(), picture.height());
-        let texture = self.put(picture, true);
+        let texture = self.put_whole(picture);
         picture.close();
         self.loaded.noise = Some(texture?);
         Ok(size)
     }
 
-    fn put(&self, picture: &ImageBitmap, goes_round: bool) -> Result<WebGlTexture, String> {
-        let Some(made) = &self.made else {
-            return Err("the drawing surface is gone".to_owned());
-        };
-        let most = made.most_side;
-        if picture.width() > most || picture.height() > most {
-            return Err(format!("it is larger than the {most} px this card takes"));
-        }
+    fn put_whole(&self, picture: &ImageBitmap) -> Result<WebGlTexture, String> {
+        self.see_that_it_fits(picture)?;
         let gl = &self.gl;
-        let texture = texture(gl, goes_round)?;
+        let texture = texture(gl, true)?;
         let put = gl.tex_image_2d_with_u32_and_u32_and_image_bitmap(
             Gl::TEXTURE_2D,
             0,
@@ -206,6 +293,14 @@ impl Card {
     }
 
     pub fn let_go(&mut self, sheet: SheetId) {
+        self.handing.retain(|handing| {
+            let stays = handing.sheet != sheet;
+            if !stays {
+                handing.picture.close();
+                self.gl.delete_texture(handing.texture.as_ref());
+            }
+            stays
+        });
         if let Some(texture) = self.loaded.sheets.remove(&sheet) {
             self.gl.delete_texture(Some(&texture));
         }
@@ -328,7 +423,37 @@ fn draw(
         gl.active_texture(Gl::TEXTURE0 + unit);
         gl.bind_texture(Gl::TEXTURE_2D, Some(texture.unwrap_or(&made.clear)));
     }
-    let from = call.quads.start as i32 * QUAD_BYTES;
+    point_at_the_quads(gl, call.quads.start as i32 * QUAD_BYTES);
+    gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, call.quads.len() as i32);
+}
+
+/// Draws one quad of no size with every program, laid over the canvas and put on a kept picture: many a driver finishes a
+/// program only at its first draw, for what it is drawn on. Left to the game that is the moment she first comes to the
+/// harbor or the park, and the picture stands still for half a second and more.
+fn draw_each_once(gl: &Gl, programs: &[Program], made: &Made) {
+    gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&made.quads));
+    gl.buffer_data_with_u8_array(Gl::ARRAY_BUFFER, &[0; QUAD_BYTES as usize], Gl::STREAM_DRAW);
+    point_at_the_quads(gl, 0);
+    for unit in 0..READS as u32 {
+        gl.active_texture(Gl::TEXTURE0 + unit);
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&made.clear));
+    }
+    for program in programs {
+        gl.use_program(Some(&program.program));
+        gl.enable(Gl::BLEND);
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+        gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, 1);
+        if let Some(kept) = made.kept.first() {
+            gl.disable(Gl::BLEND);
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&kept.frame));
+            gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, 1);
+        }
+    }
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+}
+
+/// Where in the buffer each part of a quad is, the first quad at `from` bytes.
+fn point_at_the_quads(gl: &Gl, from: i32) {
     for (line, part) in (0..).zip(QUAD_PARTS) {
         let at = from + part.from;
         if part.is_bytes {
@@ -343,7 +468,6 @@ fn draw(
             gl.vertex_attrib_pointer_with_i32(line, part.count, Gl::FLOAT, false, QUAD_BYTES, at);
         }
     }
-    gl.draw_arrays_instanced(Gl::TRIANGLE_STRIP, 0, 4, call.quads.len() as i32);
 }
 
 fn make(gl: &Gl, setup: &CardSetup) -> Result<Made, String> {

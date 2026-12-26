@@ -19,13 +19,18 @@ const USAGE = `usage: node look.mjs --browser CHROME [options]
   --size WIDTHxHEIGHT  the window in px of the page; 1280x720 where it is left out
   --ratio NUMBER       px of the picture for each px of the page; 1 where it is left out
   --touch              a phone: the page is told of a touchscreen
-  --walk KEYS          keys held one after another, each with its milliseconds: "ArrowLeft:800,ArrowUp:400"
+  --walk KEYS          keys held one after another, each with its milliseconds, two at once with a + between them:
+                       "ArrowLeft:800,ArrowUp+ArrowRight:400"; aslant she slides along houses and gets far
+  --long FILE.json     what each picture of the walk that took over 50 ms was busy with, and the browser's whole trace of
+                       it in FILE.json, which chrome://tracing shows
   --picture FILE.png   the picture after the walk
   --slow               10 Mbit/s and a processor four times slower, as the old page's start was measured
-  --card               drawn by this machine's graphics card where the browser has one, and else by the processor
+  --card               drawn by this machine's graphics card where the browser has one, and else by the processor. Under
+                       WSL Mesa's d3d12 driver (seen in 26.2.4) waits for a lock of its own and stands still in
+                       some runs, whatever the page is
   --log                prints the page's log as well`;
 const refuse = (what) => { console.error(`look.mjs: ${what}\n${USAGE}`); process.exit(2); };
-const TAKE_A_VALUE = ['--browser', '--query', '--size', '--ratio', '--walk', '--picture'];
+const TAKE_A_VALUE = ['--browser', '--query', '--size', '--ratio', '--walk', '--picture', '--long'];
 const TAKE_NONE = ['--touch', '--slow', '--card', '--log'];
 const words = process.argv.slice(2), asked = {};
 if (words.includes('--help') || words.includes('-h')) { console.log(USAGE); process.exit(0); }
@@ -41,8 +46,8 @@ const [width, height] = [Number(size[1]), Number(size[2])];
 const ratio = Number(asked.ratio ?? 1);
 if (!(ratio > 0)) refuse(`no ratio: ${asked.ratio}`);
 const walk = (asked.walk ?? '').split(',').filter(Boolean).map((one) => {
-  const [key, ms] = one.split(':');
-  return /^Arrow(Left|Right|Up|Down)$/.test(key) && Number(ms) > 0 ? { key, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
+  const [named, ms] = one.split(':'), keys = named.split('+');
+  return keys.every((key) => /^Arrow(Left|Right|Up|Down)$/.test(key)) && Number(ms) > 0 ? { keys, ms: Number(ms) } : refuse(`no key with its time: ${one}`);
 });
 
 const page = join(dirname(fileURLToPath(import.meta.url)), '../../../target/page/game');
@@ -61,6 +66,22 @@ const server = createServer(async (request, answer) => {
   } catch { answer.writeHead(404).end(); }
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
+
+// Two pictures more than 50 ms apart, and what the page's own thread did between them: how long it was at work, and the
+// three longest things of it. Where it did little, the picture waited for another program of the browser or of the machine.
+const tellTheLong = (trace) => {
+  const fires = trace.filter((one) => one.name === 'FireAnimationFrame').sort((a, b) => a.ts - b.ts);
+  const main = fires[0] && trace.filter((one) => one.pid === fires[0].pid && one.tid === fires[0].tid && one.ph === 'X' && one.dur > 2000);
+  const long = fires.map((one, line) => [one.ts, fires[line + 1]?.ts]).filter(([from, to]) => to - from > 50000);
+  console.log(`${fires.length} pictures walked, ${long.length} of them over 50 ms`);
+  for (const [from, to] of long) {
+    const within = main.filter((one) => one.ts >= from - 100 && one.ts < to);
+    const tasks = within.filter((one) => /RunTask/.test(one.name));
+    const sum = (key) => (tasks.reduce((all, one) => all + (one[key] ?? 0), 0) / 1000).toFixed(0);
+    const things = within.filter((one) => !/RunTask/.test(one.name)).sort((a, b) => b.dur - a.dur).slice(0, 3);
+    console.log(`  after ${((from - fires[0].ts) / 1e6).toFixed(1)} s ${((to - from) / 1000).toFixed(0)} ms: the page at work ${sum('dur')} ms, ${sum('tdur')} of them on a processor; ${things.map((one) => `${one.name} ${(one.dur / 1000).toFixed(0)}`).join(', ')}`);
+  }
+};
 
 const profile = await mkdtemp(join(tmpdir(), 'nappy-look-'));
 const drawn = asked.card ? ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'];
@@ -81,10 +102,13 @@ try {
   const [target] = (await (await fetch(`${debug}/json/list`)).json()).filter((one) => one.type === 'page');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((done) => socket.addEventListener('open', done, { once: true }));
-  const waiting = new Map();
+  const waiting = new Map(), trace = [];
+  let traced;
   socket.addEventListener('message', ({ data }) => {
     const { id, result, error, method, params } = JSON.parse(data);
     if (method === 'Runtime.exceptionThrown') console.error(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
+    if (method === 'Tracing.dataCollected') trace.push(...params.value);
+    if (method === 'Tracing.tracingComplete') traced();
     if (method === 'Runtime.consoleAPICalled') console.error(params.args.map((one) => one.value ?? one.description).join(' '));
     if (!id) return;
     const { done, broke } = waiting.get(id);
@@ -124,11 +148,19 @@ try {
   }
   const downloaded = sent;
   await wait(400);
-  for (const { key, ms } of walk) {
-    const press = (type) => send('Input.dispatchKeyEvent', { type, key, code: key });
+  if (asked.long) await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'toplevel', 'blink.user_timing', 'v8', 'disabled-by-default-v8.gc', 'gpu'] } });
+  for (const { keys, ms } of walk) {
+    const press = (type) => Promise.all(keys.map((key) => send('Input.dispatchKeyEvent', { type, key, code: key })));
     await press('keyDown');
     await wait(ms);
     await press('keyUp');
+  }
+  if (asked.long) {
+    const all = new Promise((done) => { traced = done; });
+    await send('Tracing.end');
+    await all;
+    await writeFile(asked.long, JSON.stringify({ traceEvents: trace }));
+    tellTheLong(trace);
   }
   if (asked.picture) {
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
