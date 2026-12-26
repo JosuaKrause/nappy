@@ -2,7 +2,7 @@
 
 **Step 18 of the plan** (sections 1.2 and 1.4). **She sees:** linden, acacia and birch on the streets at about 5 m, one kind to a run, in place of today's trees; no more of them than today.
 
-**The player's words:** the trees "look mostly good now" and "the big versions of the trees generally look better than the small versions" (inbox #2451 in bouncy-finch); trees stay rare because they hide events (PLAYTEST-58). A tree has no body and is walked through today; whether these get a small body at the foot is measured in the entry striped-kestrel (inbox #2846 in gentle-sparrow).
+**The player's words:** the trees "look mostly good now" and "the big versions of the trees generally look better than the small versions" (inbox #2451 in bouncy-finch); trees stay rare because they hide events (PLAYTEST-58). A street tree has no body and is walked through; the parks' trees stop her at the trunk. These get a small body at the foot too, with this step: the entry striped-kestrel holds what it needs and the room it leaves (inbox #2846 in gentle-sparrow).
 
 **What it is:** the three larger trees keep the rule of the entry freckled-magpie (on the upper sidewalk of a street running across the foot 38 px or more beside a door, an alley's mouth or a way in; on the lower one only the pit kept off a door's front; on a street running up 102 px or more south of an opening's south edge or 14 px north of its north edge). Rules 5 and 6 (8 px kept from every foot, nothing that stands still in a crown's `hides` box) begin for trees here. A row that walks is let through, hidden for a step at most.
 
@@ -15,7 +15,7 @@ Beside these three kinds, now and then a big old tree stands on an upper sidewal
 ## What the player said of it
 
 - 2026-09-11: "can we make only some streets have trees? it should be continuous segments of 3/4/5 blocks randomly placed on the map in both directions." (PLAYTEST-57). Met on main, and stays.
-- 2026-09-12: "trees shouldn't have a hitbox at all. trees in parks don't why should the ones in the street be treated differently?" (PLAYTEST-58). Met on main. The words of 2026-12-25 below replace it for the new trees; whether these trunks get a body is the entry striped-kestrel's to measure.
+- 2026-09-12: "trees shouldn't have a hitbox at all. trees in parks don't why should the ones in the street be treated differently?" (PLAYTEST-58). Met on main. The words of 2026-12-25 below replace it for the new trees; the entry striped-kestrel has measured that every trunk leaves her room.
 - 2026-12-25: "also the new trees maybe we should add a small collision" · "at the base" (inbox #2846 in gentle-sparrow). Open: the entry striped-kestrel.
 - 2026-09-12: "and we should place trees in the streets more sparingly as per my earlier comment. trees read like obstacles (they add noise) so it makes detecting actual obstacles harder." · "trees make it harder to spot events like yeller, dog walker, etc. so we need to be careful about how many we are placing" (PLAYTEST-58). Met on main; as many as today, and a larger crown hides more.
 - 2026-09-12: "events can only be placed where no trees are" (PLAYTEST-58). Met on main, and stays.
