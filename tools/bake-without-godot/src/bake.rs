@@ -1,0 +1,381 @@
+//! One whole bake: every page of the membership file, and the table of where each picture lies.
+//!
+//! Replaces `tools/bake_atlases.gd`: the same pictures read in the same order, cut, packed and laid
+//! the same way, and `regions.json` written to the letter as Godot writes it (compact, keys in name
+//! order, a newline at the end). The pages are the same pixels for a picture that is a PNG; a picture
+//! drawn from an SVG differs as far as `resvg` and `ThorVG` differ (`svg.rs`). Godot's `.import`
+//! sidecars and its `bake_manifest.json` are Godot's own and are not written.
+
+use std::collections::{BTreeMap, HashMap};
+use std::fs;
+use std::path::Path;
+
+use serde_json::{Map, Value, json};
+
+use crate::membership::{self, Group};
+use crate::pack::{self, MAX_ATLAS_SIDE, Rect, Size};
+use crate::picture::{Picture, write_png};
+use crate::{shadow, svg};
+
+/// The empty border a cut picture keeps, where its canvas has one.
+const CUT_BORDER: i32 = 1;
+/// The most colors a page by number holds, number 0 being what is quite clear.
+const MOST_COLORS: usize = 255;
+/// The rows under a page by number that hold its colors: red, green, blue and alpha.
+const COLOR_ROWS: i32 = 4;
+
+/// What a bake did, for the one line the program prints.
+pub struct Done {
+    pub regions: usize,
+    pub pages: usize,
+}
+
+/// A page as it is put together: its pixels, one byte or four to the pixel.
+struct Page {
+    width: i32,
+    height: i32,
+    color: png::ColorType,
+    data: Vec<u8>,
+}
+
+/// Bakes every page of `root`'s membership file into `into`.
+///
+/// # Errors
+/// Names the member or group that cannot be baked; no `regions.json` is written then.
+pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
+    let list = root.join("assets/atlases/membership.json");
+    let text = fs::read_to_string(&list)
+        .map_err(|e| format!("no membership file at {}: {e}", list.display()))?;
+    let groups = membership::read(&text, svg_mode)?;
+    fs::create_dir_all(into).map_err(|e| format!("cannot create {}: {e}", into.display()))?;
+    let earlier = earlier_pages(into);
+
+    let mut regions = Map::new();
+    let mut pages = BTreeMap::new();
+    for (name, group) in &groups {
+        let (page, count) = bake_group(root, name, group, svg_mode, &mut regions)?;
+        write_png(
+            &into.join(format!("{name}.png")),
+            page.width,
+            page.height,
+            page.color,
+            &page.data,
+        )?;
+        pages.insert(
+            name.clone(),
+            json!({
+                "size": [page.width, page.height],
+                "padding": if group.extrude { "extrude" } else { "transparent" },
+                "members": count,
+            }),
+        );
+    }
+    // Only a page that an earlier bake of this folder listed is removed, never a file it did not
+    // write.
+    for gone in earlier.iter().filter(|name| !groups.contains_key(*name)) {
+        let path = into.join(format!("{gone}.png"));
+        if path.exists() {
+            fs::remove_file(&path).map_err(|e| format!("cannot remove {}: {e}", path.display()))?;
+        }
+    }
+    let done = Done {
+        regions: regions.len(),
+        pages: pages.len(),
+    };
+    let table = into.join("regions.json");
+    fs::write(&table, regions_json(svg_mode, pages, regions))
+        .map_err(|e| format!("could not write {}: {e}", table.display()))?;
+    Ok(done)
+}
+
+/// The region table as Godot's `JSON.stringify(data, "", true)` writes it, and a newline.
+#[must_use]
+pub fn regions_json(
+    svg_mode: bool,
+    pages: BTreeMap<String, Value>,
+    regions: Map<String, Value>,
+) -> String {
+    // serde_json's map keeps its keys in name order, which is what Godot's sort does.
+    let table = json!({
+        "version": 1,
+        "mode": if svg_mode { "svg" } else { "png" },
+        "pages": pages,
+        "regions": regions,
+    });
+    format!("{table}\n")
+}
+
+/// The page names the region table already in `folder` lists.
+fn earlier_pages(folder: &Path) -> Vec<String> {
+    let Ok(text) = fs::read_to_string(folder.join("regions.json")) else {
+        return Vec::new();
+    };
+    let table: Value = serde_json::from_str(&text).unwrap_or_default();
+    table
+        .get("pages")
+        .and_then(Value::as_object)
+        .map(|pages| {
+            pages
+                .keys()
+                .filter(|name| !name.contains(['/', '\\', '.']))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The part of a picture's canvas its page holds: everything not empty, and a border round it.
+#[must_use]
+pub fn cut_of(picture: &Picture) -> Rect {
+    let Some(used) = picture.used_rect() else {
+        return Rect {
+            x: 0,
+            y: 0,
+            w: picture.width,
+            h: picture.height,
+        };
+    };
+    let x = (used.x - CUT_BORDER).max(0);
+    let y = (used.y - CUT_BORDER).max(0);
+    Rect {
+        x,
+        y,
+        w: (used.x + used.w + CUT_BORDER).min(picture.width) - x,
+        h: (used.y + used.h + CUT_BORDER).min(picture.height) - y,
+    }
+}
+
+/// One picture as Godot's import reads it: an SVG rendered or a PNG as it is, and the colors of its
+/// clear edges filled in, but for a page by number, whose colors are counted and never mixed.
+fn read_picture(root: &Path, path: &str, fixes_the_edges: bool) -> Result<Picture, String> {
+    let bytes = fs::read(root.join(path)).map_err(|e| format!("unreadable: {path}: {e}"))?;
+    let extension = Path::new(path).extension().and_then(|e| e.to_str());
+    let mut picture = match extension {
+        Some("svg") => std::str::from_utf8(&bytes)
+            .map_err(|e| e.to_string())
+            .and_then(svg::rasterize),
+        Some("png") => Picture::from_png(&bytes),
+        _ => Err("not an svg or a png".to_owned()),
+    }
+    .map_err(|e| format!("could not decode {path}: {e}"))?;
+    if fixes_the_edges {
+        picture.fix_alpha_edges();
+    }
+    Ok(picture)
+}
+
+/// A member's picture: its illustrated PNG in the default mode where one exists and has the size
+/// of its SVG, its own picture otherwise.
+fn member_picture(
+    root: &Path,
+    member: &str,
+    by_number: bool,
+    svg_mode: bool,
+) -> Result<Picture, String> {
+    let authored = read_picture(root, member, !by_number)?;
+    if svg_mode {
+        return Ok(authored);
+    }
+    let Some(illustrated) = membership::illustrated_path(member).filter(|p| root.join(p).is_file())
+    else {
+        return Ok(authored);
+    };
+    let transfer = read_picture(root, &illustrated, true)?;
+    if transfer.size() != authored.size() {
+        return Err(format!(
+            "illustrated transfer is {}x{} and its source {member} is {}x{}: {illustrated}",
+            transfer.width, transfer.height, authored.width, authored.height
+        ));
+    }
+    Ok(transfer)
+}
+
+/// The members' pictures, read side by side on the machine's cores and given back in their order.
+fn member_pictures(root: &Path, group: &Group, svg_mode: bool) -> Result<Vec<Picture>, String> {
+    let workers = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let share = group.members.len().div_ceil(workers).max(1);
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = group
+            .members
+            .chunks(share)
+            .map(|part| {
+                scope.spawn(move || {
+                    part.iter()
+                        .map(|member| member_picture(root, member, group.by_number, svg_mode))
+                        .collect::<Result<Vec<_>, _>>()
+                })
+            })
+            .collect();
+        let mut pictures = Vec::with_capacity(group.members.len());
+        for handle in handles {
+            let part = handle
+                .join()
+                .unwrap_or_else(|e| std::panic::resume_unwind(e));
+            pictures.extend(part?);
+        }
+        Ok(pictures)
+    })
+}
+
+/// One group's page, its regions added to `regions`, and how many pictures it holds.
+fn bake_group(
+    root: &Path,
+    name: &str,
+    group: &Group,
+    svg_mode: bool,
+    regions: &mut Map<String, Value>,
+) -> Result<(Page, usize), String> {
+    let mut names = Vec::new();
+    let mut labels = Vec::new();
+    let mut pictures = Vec::new();
+    if group.drawn {
+        names.push(shadow::NAME.to_owned());
+        labels.push("the shadow oval".to_owned());
+        pictures.push(shadow::oval());
+    }
+    names.extend(group.members.iter().map(|m| membership::region_name(m)));
+    labels.extend(group.members.iter().cloned());
+    pictures.extend(member_pictures(root, group, svg_mode)?);
+
+    let cuts: Vec<Rect> = pictures
+        .iter()
+        .zip(&labels)
+        .map(|(picture, label)| {
+            if group.extrude || group.whole.contains(label) {
+                Rect {
+                    x: 0,
+                    y: 0,
+                    w: picture.width,
+                    h: picture.height,
+                }
+            } else {
+                cut_of(picture)
+            }
+        })
+        .collect();
+    let sizes: Vec<Size> = cuts.iter().map(|c| Size { w: c.w, h: c.h }).collect();
+    let layout = pack::plan(&sizes);
+    if !layout.fits {
+        return Err(layout.overflow.map_or_else(
+            || {
+                format!(
+                    "group {name} packs to {}x{}, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
+                    layout.size.w, layout.size.h
+                )
+            },
+            |index| {
+                format!(
+                    "member {} is {}x{} including its own border, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
+                    labels[index], sizes[index].w, sizes[index].h
+                )
+            },
+        ));
+    }
+
+    let mut page = Picture::new(layout.size.w, layout.size.h);
+    for (index, picture) in pictures.iter().enumerate() {
+        let region = &names[index];
+        if regions.contains_key(region) {
+            return Err(format!(
+                "two members share the region name '{region}': {}",
+                labels[index]
+            ));
+        }
+        let (cut, rect) = (cuts[index], layout.regions[index]);
+        page.blit(picture, cut, rect.x, rect.y);
+        if group.extrude {
+            extrude(&mut page, picture, rect);
+        }
+        let mut record = json!({
+            "group": name,
+            "rect": [rect.x, rect.y, rect.w, rect.h],
+            "size": [picture.width, picture.height],
+        });
+        // Left out where it is the canvas's own corner, which is where the table takes it to be.
+        if (cut.x, cut.y) != (0, 0) {
+            record["at"] = json!([cut.x, cut.y]);
+        }
+        regions.insert(region.clone(), record);
+    }
+    let count = pictures.len();
+    let page = if group.by_number {
+        by_number(name, &page, regions)?
+    } else {
+        Page {
+            width: page.width,
+            height: page.height,
+            color: png::ColorType::Rgba,
+            data: page.data,
+        }
+    };
+    Ok((page, count))
+}
+
+/// Repeats a picture's edge pixels into the border round its region, the corners too.
+fn extrude(page: &mut Picture, picture: &Picture, rect: Rect) {
+    let (w, h) = (picture.width, picture.height);
+    let strip = |x, y, w, h| Rect { x, y, w, h };
+    page.blit(picture, strip(0, 0, w, 1), rect.x, rect.y - 1);
+    page.blit(picture, strip(0, h - 1, w, 1), rect.x, rect.y + h);
+    page.blit(picture, strip(0, 0, 1, h), rect.x - 1, rect.y);
+    page.blit(picture, strip(w - 1, 0, 1, h), rect.x + w, rect.y);
+    page.blit(picture, strip(0, 0, 1, 1), rect.x - 1, rect.y - 1);
+    page.blit(picture, strip(w - 1, 0, 1, 1), rect.x + w, rect.y - 1);
+    page.blit(picture, strip(0, h - 1, 1, 1), rect.x - 1, rect.y + h);
+    page.blit(picture, strip(w - 1, h - 1, 1, 1), rect.x + w, rect.y + h);
+}
+
+/// The page as a gray one that holds a number for each pixel, 0 where it is quite clear, and under
+/// the pictures the colors those numbers stand for, one a column; their place goes into `regions`.
+/// Colors are numbered as the pixels meet them, row by row.
+fn by_number(name: &str, page: &Picture, regions: &mut Map<String, Value>) -> Result<Page, String> {
+    let palette = i32::try_from(MOST_COLORS + 1).unwrap_or(i32::MAX);
+    let (wide, high) = (page.width.max(palette), page.height);
+    if high + COLOR_ROWS > MAX_ATLAS_SIDE {
+        return Err(format!(
+            "group {name} has no room for its colors under its pictures"
+        ));
+    }
+    let width = usize::try_from(wide).unwrap_or(0);
+    let mut numbers = vec![0_u8; width * usize::try_from(high + COLOR_ROWS).unwrap_or(0)];
+    // Only looked up in, never walked, so its order shows nowhere.
+    let mut number_of: HashMap<[u8; 4], u8> = HashMap::new();
+    for y in 0..high {
+        for x in 0..page.width {
+            let here = page.at(x, y);
+            if page.data[here + 3] == 0 {
+                continue;
+            }
+            let mut color = [0; 4];
+            color.copy_from_slice(&page.data[here..here + 4]);
+            let number = if let Some(&number) = number_of.get(&color) {
+                number
+            } else {
+                let next = number_of.len() + 1;
+                let Some(number) = u8::try_from(next).ok().filter(|_| next <= MOST_COLORS) else {
+                    return Err(format!(
+                        "group {name} is by number and its pictures have more than {MOST_COLORS} colors together"
+                    ));
+                };
+                number_of.insert(color, number);
+                for (part, value) in color.iter().enumerate() {
+                    let row = usize::try_from(high).unwrap_or(0) + part;
+                    numbers[width * row + usize::from(number)] = *value;
+                }
+                number
+            };
+            numbers[width * usize::try_from(y).unwrap_or(0) + usize::try_from(x).unwrap_or(0)] =
+                number;
+        }
+    }
+    regions.insert(
+        format!("{name}_colors"),
+        json!({ "group": name, "rect": [0, high, palette, COLOR_ROWS], "size": [palette, COLOR_ROWS] }),
+    );
+    Ok(Page {
+        width: wide,
+        height: high + COLOR_ROWS,
+        color: png::ColorType::Grayscale,
+        data: numbers,
+    })
+}

@@ -476,6 +476,10 @@ assert_exit "bake-atlases.sh --bogus" nonzero ./tools/bake-atlases.sh --bogus
 # --check and --force mean opposite things about whether anything may be written, so asking for
 # both is a typo rather than a preference, and it is rejected before either happens.
 assert_exit "bake-atlases.sh --check --force" nonzero ./tools/bake-atlases.sh --check --force
+# --without-godot asks cargo and not the engine, and both refusals come before either is started.
+assert_exit "bake-atlases.sh --without-godot --check" nonzero ./tools/bake-atlases.sh --without-godot --check
+assert_exit "bake-atlases.sh --without-godot --bogus" nonzero ./tools/bake-atlases.sh --without-godot --bogus
+assert_exit "bake-atlases.sh --without-godot --help" zero ./tools/bake-atlases.sh --without-godot --help
 assert_exit "audit-pck.sh --bogus"    nonzero ./tools/audit-pck.sh --bogus
 assert_exit "svg-preview.sh --bogus"  nonzero ./tools/svg-preview.sh --bogus
 assert_exit "svg-preview.sh (no files)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev"

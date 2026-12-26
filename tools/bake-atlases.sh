@@ -5,6 +5,14 @@
 #   tools/bake-atlases.sh --check    # say whether a bake is needed; bake nothing; exit 1 if it is
 #   tools/bake-atlases.sh --force    # bake regardless
 #   tools/bake-atlases.sh --svg      # the custom local SVG bake -- never the release
+#   tools/bake-atlases.sh --without-godot   # the same pages by the Rust program, into build/
+#
+# **--without-godot starts no engine** and leaves assets/atlases/baked/ alone: the program in
+# tools/bake-without-godot/ (a Cargo workspace of its own, run on our machines only) reads the same
+# membership file and writes the pages and regions.json into build/bake-without-godot/, every time.
+# It writes no bake manifest and no .import sidecar. tools/compare-bakes.py lays its pictures beside
+# Godot's. It is built with the pinned Rust tools/game.sh installs, and with the machine's `cargo`
+# where that is not there.
 #
 # tools/check.sh, tools/test.sh, tools/run.sh and tools/export-web.sh all call this before they
 # import, so a checkout whose art has changed bakes on the way into whatever was actually asked
@@ -65,7 +73,7 @@ source "$PROJECT_DIR/tools/lib_disk_headroom.sh"
 
 usage() {
     cat <<'EOF'
-usage: tools/bake-atlases.sh [--help|-h] [--svg] [--check|--force]
+usage: tools/bake-atlases.sh [--help|-h] [--svg] [--check|--force|--without-godot]
 
 Bakes assets/atlases/baked/ -- one PNG page per group in assets/atlases/membership.json, plus
 regions.json and bake_manifest.json -- when the tree has moved since the last bake. With no
@@ -81,16 +89,23 @@ flags it compares the recorded source hashes and prints one line saying whether 
             left behind by a group that no longer exists counts as needing one, and the bake
             is what removes it.
   --force   bake whether or not anything changed.
+  --without-godot
+            bake with the Rust program in tools/bake-without-godot/ instead of Godot, into
+            build/bake-without-godot/ (assets/atlases/baked/ is not touched), every time it is
+            asked. It takes --svg, not --check. It needs cargo: the pinned one in
+            NAPPY_RUST_TOOLS (default ~/.cache/nappy-rust), else the one on PATH.
 
   tools/bake-atlases.sh
   tools/bake-atlases.sh --check
   GODOT=/path/to/Godot tools/bake-atlases.sh --svg
+  tools/bake-atlases.sh --without-godot
 EOF
 }
 
 mode="png"
 check_only=0
 force=0
+without_godot=0
 
 for arg in "$@"; do
     case "$arg" in
@@ -103,6 +118,7 @@ for arg in "$@"; do
         --svg)   mode="svg" ;;
         --check) check_only=1 ;;
         --force) force=1 ;;
+        --without-godot) without_godot=1 ;;
         *)
             echo "tools/bake-atlases.sh: unknown argument '$arg'" >&2
             echo >&2
@@ -117,6 +133,42 @@ if [[ $check_only -eq 1 && $force -eq 1 ]]; then
     echo >&2
     usage >&2
     exit 2
+fi
+
+if [[ $without_godot -eq 1 && $check_only -eq 1 ]]; then
+    echo "tools/bake-atlases.sh: --check asks about Godot's bake, not about --without-godot's" >&2
+    echo >&2
+    usage >&2
+    exit 2
+fi
+
+# The other baker. It has no staleness question: it takes seconds and always bakes.
+if [[ $without_godot -eq 1 ]]; then
+    crate="$PROJECT_DIR/tools/bake-without-godot"
+    into="$PROJECT_DIR/build/bake-without-godot"
+    # The version tools/game.sh pins, installed by it into a folder every checkout shares.
+    tools="${NAPPY_RUST_TOOLS:-${XDG_CACHE_HOME:-$HOME/.cache}/nappy-rust}"
+    pinned="$tools/rust-1.101.0/rust/bin"
+    if [[ -x "$pinned/cargo" ]]; then
+        export PATH="$pinned:$PATH" CARGO_HOME="$tools/cargo"
+        unset RUSTC RUSTC_WRAPPER RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTUP_TOOLCHAIN
+    elif ! command -v cargo >/dev/null 2>&1; then
+        echo "tools/bake-atlases.sh: --without-godot needs cargo (Rust 1.101 or later), and there is none" >&2
+        echo "  in $pinned nor on PATH; tools/game.sh installs the pinned one" >&2
+        exit 127
+    fi
+    headroom_preflight tools/bake-atlases.sh "$crate/target" "" bake-without-godot || exit 1
+    # Godot scans every folder of the project that does not say otherwise, and these pages are not its.
+    mkdir -p "$PROJECT_DIR/build" && : >"$PROJECT_DIR/build/.gdignore" || exit 1
+    cargo build --quiet --release --locked --manifest-path "$crate/Cargo.toml" || exit 1
+    bake_args=(--root "$PROJECT_DIR" --into "$into")
+    if [[ "$mode" == "svg" ]]; then
+        bake_args+=(--svg)
+    fi
+    "${CARGO_TARGET_DIR:-$crate/target}/release/bake-without-godot" "${bake_args[@]}" || exit 1
+    # No edit hook sees a picture being written, so the tool that writes one names its rules.
+    echo "The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md" >&2
+    exit 0
 fi
 
 # Prints one line of reason and exits 1 when a bake is needed, exits 0 when the outputs are
