@@ -10,9 +10,19 @@
 //!
 //! Ported from Clipper2 1.5.4 (`clipper.engine.cpp`), copyright Angus Johnson 2010-2025, as Godot 4.7 calls it
 //! (`core/math/geometry_2d.cpp`), under the Boost Software License 1.0, which stands in `clipper/LICENSE-CLIPPER2.txt`.
+//!
+//! **Which name here is which there**, for who lays the two side by side or brings a fix over: `Edge` is `Active`,
+//! `Low` `LocalMinima`, `Spot` `Point64`, the chain (`left`, `right`) the AEL, `sorted_*` and `next_run` the SEL and
+//! `jump`, `in_the_other` `wind_cnt2`, `Ring` `OutRec`, `Corner` `OutPt`. `x_at` is `TopX`, `stands_right_of`
+//! `IsValidAelOrder`, `meet` `IntersectEdges`, `part_if_joined` `Split`, `join_to_the_left` `CheckJoinLeft`, `go_on`
+//! `UpdateEdgeIntoAEL`, `end_at_the_top` `DoMaxima`, `walk_level` `DoHorizontal`, `find_crossings`
+//! `BuildIntersectList`, `begin_ring` and `end_rings` `AddLocalMinPoly` and `AddLocalMaxPoly`, `lay_levels_together`
+//! and `sew` `ConvertHorzSegsToJoins` and `ProcessHorzJoins`, `tidy` and `cut_off` `CleanCollinear` and `DoSplitOp`.
 
 mod rings;
 mod spot;
+#[cfg(test)]
+mod tests;
 
 use crate::Vec2;
 use rings::{CornerId, RingId, Rings};
@@ -139,8 +149,16 @@ impl Edge {
         } else if y == self.bottom.y {
             self.bottom.x
         } else {
-            let along = self.slope * (y - self.bottom.y) as f64;
-            self.bottom.x + along.round_ties_even() as i64
+            let along = (self.slope * (y - self.bottom.y) as f64).round_ties_even();
+            // Far above its top, a side that is nearly level lies beyond every `i64`: only the walk of a level side
+            // asks there, of outlines far wider than a city. Clipper2's cast then gives the least one on the machine
+            // the recordings are made on, whichever way the side leans, and its sum wraps.
+            let along = if along.abs() < i64::MAX as f64 {
+                along as i64
+            } else {
+                i64::MIN
+            };
+            self.bottom.x.wrapping_add(along)
         }
     }
 }
