@@ -42,8 +42,15 @@ else
     fi
 fi
 
+# An error of a script leaves its function where it stands and the walk goes on, so it is no answer.
 ask() {
-    "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/crowd/ask.gd -- --no-save "$1" "$size"
+    "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/crowd/ask.gd -- --no-save "$1" "$size" 2>&1 \
+        | tee "$1/told"
+    if grep -q 'SCRIPT ERROR' "$1/told"; then
+        echo "ask.sh: a script stopped on an error; nothing is to be used" >&2
+        exit 1
+    fi
+    rm "$1/told"
 }
 
 if [[ -n "${ONLY:-}" ]]; then

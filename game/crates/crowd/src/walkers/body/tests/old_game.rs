@@ -14,8 +14,8 @@ use facts::{
 };
 use ports::{
     ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, CurbLines, FakeField, FakePastHer,
-    FakeWays, HutLines, LaneBodyNow, LaneKey, RoadBefore, SetDown, Streets, Traffic, WalkOver,
-    WalkerId,
+    FakeWays, HutLines, LaneBodyNow, LaneKey, RoadBefore, Seat, SetDown, Streets, Traffic,
+    WalkOver, WalkerId,
 };
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -138,12 +138,13 @@ impl Written {
         while self.0.len() % 8 != 0 {
             self.0.push(0);
         }
-        let words = self.0.chunks_exact(8);
-        words.fold(1_469_598_103_934_665_603, |made: i64, word| {
-            let word = i64::from_le_bytes(word.try_into().expect("eight bytes"));
-            let made = (made ^ word).wrapping_mul(1_099_511_628_211);
-            made ^ ((made >> 29) & 0x7_ffff_ffff)
-        })
+        let (words, _) = self.0.as_chunks::<8>();
+        words
+            .iter()
+            .fold(1_469_598_103_934_665_603, |made: i64, word| {
+                let made = (made ^ i64::from_le_bytes(*word)).wrapping_mul(1_099_511_628_211);
+                made ^ ((made >> 29) & 0x7_ffff_ffff)
+            })
     }
 }
 
@@ -297,7 +298,7 @@ fn ground(read: &mut Read, map: &CityMap, day: i64) -> Today {
         let kind = KINDS[read.count()];
         if kind != ClosureKind::Park {
             let street = map.street_network().by_key(read.street());
-            let street = street.expect("a street").clone();
+            let street = *street.expect("a street");
             closures.push(RoadClosure::of_a_street(kind, street));
         }
     }
@@ -329,11 +330,10 @@ fn ground(read: &mut Read, map: &CityMap, day: i64) -> Today {
         let owner = BodyOwner::Garbage(owner);
         let gives_way = read.yes();
         let tiles = read.cells();
-        let (up, across, walkers) = (read.cells(), read.cells(), read.cells());
-        // A walker asks for no lane of the cars: those the body shuts to him and its tiles are what he meets.
+        // The lanes it shuts to the cars, up and across, which no walker asks for, and those to walkers.
+        let (_, _, walkers) = (read.cells(), read.cells(), read.cells());
         let mut lanes = base::ShutLanes::new(map.lattice());
         lanes.shut_to_walkers(&walkers);
-        let _ = (up, across);
         if gives_way {
             today.obstruct_tiles(owner, &tiles, true);
         } else {
@@ -370,12 +370,42 @@ fn move_the_figures(read: &mut Read, moves: &mut Moves, figures: &mut Vec<(i64, 
     }
 }
 
+/// How often what the walks are for came up in them, in walkers and steps: a walk in which nobody ever waits says nothing
+/// of waiting.
+#[derive(Debug, Default)]
+struct Met {
+    seen: usize,
+    on_a_plan: usize,
+    found_a_gap: usize,
+    found_none: usize,
+    stood_before_a_car: usize,
+    inside_a_hut: usize,
+    off_his_line: usize,
+    near_a_figure: usize,
+    set_down_anew: usize,
+    told: usize,
+}
+
+impl Met {
+    fn look_at(&mut self, body: &Body, is_seen: bool, moves: &Moves) {
+        let core = &body.core;
+        self.seen += usize::from(is_seen);
+        self.on_a_plan += usize::from(core.plan.is_laid());
+        self.inside_a_hut += usize::from(core.now.is_held_at_a_hut);
+        self.off_his_line += usize::from(core.lane.off_its_line != 0.0);
+        let near = moves.keepers.walker_keepers_near(core.lane.place);
+        self.near_a_figure += usize::from(!near.is_empty());
+        let step = core.lane.place.distance_to(core.seen.place_before);
+        self.set_down_anew += usize::from(step == 0.0 && core.seen.travelled == 0.0);
+    }
+}
+
 /// One walk of the old game beside ours. What differs first is said, by the step and the walker.
 #[expect(
     clippy::too_many_lines,
     reason = "one step of the crowd in the keeper's order"
 )]
-fn holds_to(name: &str) -> Result<(), String> {
+fn holds_to(name: &str, met: &mut Met) -> Result<(), String> {
     let mut read = walk(name).ok_or_else(|| format!("no file {name}"))?;
     let read = &mut read;
     let (seed, day) = (read.whole(), read.whole());
@@ -423,6 +453,7 @@ fn holds_to(name: &str) -> Result<(), String> {
             for _ in 0..read.count() {
                 let who = WalkerId(read.small());
                 cars.before_a_car.push(who);
+                met.stood_before_a_car += 1;
                 if read.whole() == 3 {
                     told.push(who);
                 }
@@ -430,7 +461,10 @@ fn holds_to(name: &str) -> Result<(), String> {
             let mut answers = VecDeque::new();
             for _ in 0..read.count() {
                 let who = WalkerId(u32::from(u16::from_le_bytes(read.take())));
-                answers.push_back((who, read.yes()));
+                let found = read.yes();
+                met.found_a_gap += usize::from(found);
+                met.found_none += usize::from(!found);
+                answers.push_back((who, found));
                 who_asked.push(who);
                 if has_all {
                     their_questions.push(Question::read(read));
@@ -500,7 +534,9 @@ fn holds_to(name: &str) -> Result<(), String> {
                     see_the_huts(body, &mut streets);
                 }
             }
-            if !is_the_walk {
+            if is_the_walk {
+                met.told += tell(read, &mut bodies, &mut streets)?;
+            } else {
                 for who in &told {
                     bodies[who.0 as usize].end_the_plan();
                 }
@@ -528,7 +564,9 @@ fn holds_to(name: &str) -> Result<(), String> {
         let mut all = Written::default();
         for (number, body) in bodies.iter().enumerate() {
             let around = super::super::drawn_round(body.core.lane.place);
-            let ours = Walked::of(body, step > 0 && view.drawn.intersects(around));
+            let is_seen = step > 0 && view.drawn.intersects(around);
+            met.look_at(body, is_seen, &moves);
+            let ours = Walked::of(body, is_seen);
             if has_all {
                 let theirs = Walked::read(read);
                 if ours.bytes() != theirs.bytes() {
@@ -545,6 +583,45 @@ fn holds_to(name: &str) -> Result<(), String> {
     }
     assert_eq!(read.at, read.bytes.len(), "{name} is read to its end");
     Ok(())
+}
+
+/// What the walkers are told once they have stepped, as `_told()` of `walks.gd` says it.
+fn tell(read: &mut Read, bodies: &mut [Body], streets: &mut Streets<'_>) -> Result<usize, String> {
+    let count = read.count();
+    for _ in 0..count {
+        let who = read.count();
+        let body = &mut bodies[who];
+        match read.whole() {
+            0 => {
+                let her = read.place();
+                body.make_way_for(streets, her, read.place());
+            }
+            1 => {
+                let side = read.place();
+                body.be_pushed(streets, side * 3.0);
+                let (far, long) = (tuning::BUMP_STEP_ASIDE, tuning::BUMP_STEP_ASIDE_TIME);
+                body.step_aside(streets, side, far, long);
+            }
+            2 => {
+                let (runs_up, corridor, along) = (read.yes(), read.whole(), read.place());
+                let on = Seat {
+                    runs_up,
+                    corridor,
+                    along: (along.x(), along.y()),
+                    is_under_a_cut: read.yes(),
+                };
+                let theirs = read.yes();
+                if body.be_seated_on(streets, on) != theirs {
+                    return Err(format!("walker {who} is seated, in the old game {theirs}"));
+                }
+            }
+            3 => body.leave_if_unseen(streets),
+            4 => body.be_placed_anew(streets, f64::from(u8::from(read.yes()))),
+            5 => body.be_given_up(streets),
+            other => return Err(format!("nobody is told {other}")),
+        }
+    }
+    Ok(count)
 }
 
 fn view_at(at: Vec2) -> CrowdView {
@@ -655,9 +732,23 @@ fn walkers_walk_as_in_the_old_game() {
         .collect();
     names.sort();
     assert!(!names.is_empty(), "no walk in {}", folder.display());
+    let mut met = Met::default();
     let apart: Vec<String> = names
         .iter()
-        .filter_map(|name| holds_to(name).err())
+        .filter_map(|name| holds_to(name, &mut met).err())
         .collect();
     assert!(apart.is_empty(), "{}", apart.join("\n"));
+    println!("{met:?}");
+    let came_up = [
+        met.seen,
+        met.on_a_plan,
+        met.found_a_gap,
+        met.found_none,
+        met.inside_a_hut,
+        met.off_his_line,
+        met.near_a_figure,
+        met.set_down_anew,
+        met.told,
+    ];
+    assert!(came_up.iter().all(|times| *times > 0), "{met:?}");
 }

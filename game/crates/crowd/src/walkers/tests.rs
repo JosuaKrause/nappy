@@ -14,7 +14,7 @@ use ports::{
 use std::rc::Rc;
 
 /// Sidewalks and roads round blocks of buildings, with no home and no calm ground.
-fn bare_streets() -> CityMap {
+pub(super) fn bare_streets() -> CityMap {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
