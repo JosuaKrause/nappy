@@ -1,0 +1,18 @@
+[package]
+name = "facts"
+description = "Finished results: the map and its questions, the street network, closures, the day's routes, an event's plan, where a body stands, the run's state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base.workspace = true
+rows.workspace = true
+
+[features]
+# The sines of the machine the old game's answers were made on, for the comparison with them.
+old-game-angles = ["base/old-game-angles"]
+
+[lints]
+workspace = true

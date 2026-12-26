@@ -159,6 +159,22 @@ class ClassifyTests(unittest.TestCase):
 
     def test_an_empty_diff_runs_everything(self) -> None:
         self.assertEqual(self.flags(), (False, False, False))
+        self.assertFalse(ci_classify.classify([]).skips_old_game)
+
+    def test_docs_and_the_new_game_alone_leave_the_old_game_be(self) -> None:
+        for paths in (
+            ("game/crates/her/src/lib.rs",),
+            ("game/Cargo.lock", "tools/game.sh", "tools/lib_game_crates.py", "docs/CITY.md"),
+            ("docs/CITY.md",),
+        ):
+            with self.subTest(paths=paths):
+                self.assertTrue(ci_classify.classify(list(paths)).skips_old_game)
+        self.assertEqual(self.flags("game/crates/her/src/lib.rs"), (False, False, False))
+
+    def test_anything_the_old_game_may_read_beside_the_new_one_runs_everything(self) -> None:
+        for path in ("src/main.gd", "tests/x.md", "tools/test.sh", "game/.gdignore", "docs/COSTS.md", "games/x.rs"):
+            with self.subTest(path=path):
+                self.assertFalse(ci_classify.classify(["game/Cargo.toml", path]).skips_old_game)
 
     def test_a_folder_named_like_a_prefix_is_not_inside_it(self) -> None:
         self.assertEqual(self.flags("docs/todo-notes/x.txt"), (False, True, False))
@@ -724,13 +740,13 @@ class PrQuestionsTests(unittest.TestCase):
         with self.assertRaises(lib_ci.CiError):
             ci_pr_questions.questions("## Something else\n\n1. one\n")
 
-    def test_a_pr_outside_src_tests_and_tools_answers_nothing(self) -> None:
+    def test_a_pr_outside_the_code_answers_nothing(self) -> None:
         failures, passed = self.run_check("", [modified("docs/CITY.md"), modified(".github/workflows/ci.yml")])
         self.assertEqual(failures, [])
-        self.assertIn("nothing under src/, tests/ or tools/", passed)
+        self.assertIn("nothing under src/, tests/, tools/ or game/", passed)
 
-    def test_tools_and_tests_are_in_scope_as_well_as_src(self) -> None:
-        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd"):
+    def test_tools_tests_and_the_new_game_are_in_scope_as_well_as_src(self) -> None:
+        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd", "game/crates/her/src/lib.rs"):
             with self.subTest(path=path):
                 self.assertNotEqual(self.run_check("", [modified(path)])[0], [])
 
