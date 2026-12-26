@@ -1,7 +1,7 @@
 //! What a look is, and the shapes every look shares: a shadow, a halo, a caret, a slice.
 
-use crate::{DrawList, Drawn, Pictures};
-use base::{Color, Rect, Vec2};
+use crate::{DrawList, Drawn, Layer, Pictures, Shape};
+use base::{Color, Rect, Vec2, palette};
 
 /// Draws one kind of thing from a value and nothing else. `Seen` is made once a step by whoever owns the thing
 /// (`EventSeen`, `CrowdSeen` and their like in `ports`); a look holds the numbers of its pictures and no state of the
@@ -53,9 +53,29 @@ pub const SHADOW_WAYS: [&str; 8] = [
 /// Lays the shadows of one thing that stands at `feet`. Replaces `src/visuals/ground_shadow.gd`; the picture of the oval
 /// is the one baked circle.
 pub fn cast(shadows: &[Shadow], feet: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
-    let _ = (shadows, feet, pictures, list);
-    todo!()
+    let mut lay = |what| {
+        list.add(Drawn::new(Layer::Shadows, feet.y(), what).tinted(palette::SHADOW));
+    };
+    // The rendered ones first, as the old game draws them.
+    for shadow in shadows {
+        if let Shadow::Rendered(picture, at) = *shadow {
+            lay(Shape::picture(
+                picture,
+                Rect::at(at, pictures.region(picture).size),
+            ));
+        }
+    }
+    if let Some(circle) = pictures.find(SHADOW_OVAL_PICTURE) {
+        for shadow in shadows {
+            if let Shadow::Oval(on) = *shadow {
+                lay(Shape::picture(circle, on));
+            }
+        }
+    }
 }
+
+/// The one baked circle every oval is drawn from.
+pub const SHADOW_OVAL_PICTURE: &str = "shadows/oval";
 
 /// How many times a thing is drawn round itself for its halo, each [`rows::picture_sizes::HALO_MARGIN`] px out.
 pub const HALO_PLACES: usize = 12;
