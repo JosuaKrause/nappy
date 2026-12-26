@@ -91,6 +91,7 @@ ENTRY_POINTS = (
     "field_answers.py",
     "field_to_method.py",
     "compare-placement-rows.py",
+    "compare-bakes.py",
     "dead_code.py",
     "machine-quiet.py",
     "lib_machine_setup.py",

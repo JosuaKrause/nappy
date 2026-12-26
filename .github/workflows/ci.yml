@@ -481,7 +481,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           filter: blob:none
+          # art is what the bake without Godot paints every drawing of.
           sparse-checkout: |
+            art
             game
             tools
 
@@ -494,13 +496,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/nappy-rust
-          key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock') }}
+          key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
 
       - name: Check the new game
         run: ./tools/game.sh check
 
       - name: What the check has to catch, and how Rust is installed
         run: ./tools/test_game.sh
+
+      - name: The bake without Godot, its tests
+        run: ./tools/bake-atlases.sh --test-without-godot
 
   # The Godot game's own gates. Skipped only on a pull request classify called skips-old-game, which by
   # construction changes nothing under src/ or tests/.
