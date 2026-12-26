@@ -419,6 +419,11 @@ impl Reader {
     }
 }
 
+/// The number at the front of `text`, as the engine reads one out of any text.
+pub(crate) fn float_in(text: &str) -> f64 {
+    float_at(&text.chars().collect::<Vec<_>>()).0
+}
+
 /// Ten to the power of 1, 2, 4 and so on, of which every power up to 511 is multiplied together.
 const POWERS_OF_TEN: [f64; 9] = [
     10.0, 100.0, 1.0e4, 1.0e8, 1.0e16, 1.0e32, 1.0e64, 1.0e128, 1.0e256,
