@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # sandy-walrus — The tutorial's cars come in from its second crossing · filed 2026-12-24
 
