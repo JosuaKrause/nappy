@@ -244,6 +244,8 @@ fn coat_and_what_is_over_it_are_of_one_view_walk_and_frame_and_only_the_coat_is_
                 panic!("three layers");
             };
             assert_eq!(body.0.replace("_body_", "_trim_"), trim.0);
+            let walks = ["_by_hand_", "_library_"];
+            assert!(body.0.contains(walks[walk as usize]), "{}", body.0);
             assert_eq!(body.2, seen.coat);
             assert_eq!(trim.2, Color::WHITE);
             assert_eq!(body.1, trim.1);
@@ -316,4 +318,41 @@ fn somebody_who_stands_shows_how_they_stand_and_the_side_view_no_weight() {
         rig.drawn(&seen)[1].0,
         "illustrated/crowd-walkers/walker_side_body_stand_out"
     );
+}
+
+#[test]
+fn a_cycle_is_the_ground_the_models_legs_cover_so_no_foot_slides_over_many() {
+    let rig = Rig::new();
+    let mut seen = walker();
+    // Ten cycles of 34.907 px each.
+    seen.travelled = 349.07;
+    assert_eq!(rig.frame(&seen), Some(0));
+    seen.travelled = 349.07 + 34.907 / 2.0;
+    assert_eq!(rig.frame(&seen), Some(16));
+}
+
+#[test]
+fn the_canvas_ends_7_px_under_the_person_and_the_shadow_is_registered_at_its_ground_point() {
+    let rig = Rig::new();
+    let mut seen = walker();
+    (seen.place, seen.is_standing) = (Vec2::new(100.0, 200.0), true);
+    let drawn = rig.drawn(&seen);
+    assert_eq!(drawn[1].1.end().y(), 207.0);
+    assert_eq!(drawn[0].1.position, seen.place - Vec2::new(26.0, 7.0));
+}
+
+#[test]
+fn walking_the_shadow_goes_with_the_planted_foot() {
+    let rig = Rig::new();
+    let mut seen = walker();
+    for step in 0..40 {
+        seen.travelled = 0.37 * f64::from(step);
+        let drawn = rig.drawn(&seen);
+        let apart = drawn[0].1.position - drawn[1].1.position;
+        // The body's canvas begins 13 px left of the ground under it and 35 px over it, the shadow's 26 and 7.
+        assert!(
+            apart.distance_to(Vec2::new(-13.0, 28.0)) < 0.001,
+            "{apart:?}"
+        );
+    }
 }

@@ -351,3 +351,148 @@ fn a_car_still_whole_in_the_dark_of_a_tunnel_has_no_caret() {
     assert_eq!(outlines(&dark_to(seen.place.y() + 30.0)), 0);
     assert_eq!(outlines(&dark_to(seen.place.y() + 10.0)), 2);
 }
+
+#[test]
+fn the_ground_line_is_the_tires_foot_of_each_view_the_render_shows() {
+    let footprint = VehicleFootprint::of(vehicle_footprint::CROWD_CAR);
+    // Across the screen, up it, and halfway between on the ground, where the slanted view is rendered from.
+    assert!((ground_line(&footprint, Vec2::RIGHT) - 13.93).abs() < 1e-9);
+    assert!((ground_line(&footprint, Vec2::UP) - 22.54).abs() < 1e-9);
+    let halfway = (1..900)
+        .map(|tenth| Vec2::from_angle(f64::from(tenth).to_radians_by_hand()))
+        .min_by(|&one, &other| {
+            let off = |heading| (footprint.heading_up(heading) - 0.5).abs();
+            off(one).total_cmp(&off(other))
+        })
+        .expect("a heading");
+    let line = ground_line(&footprint, halfway);
+    assert!((line - 22.67).abs() < 0.02, "{line}");
+}
+
+#[test]
+fn each_way_has_its_view_and_its_empty_rows_and_its_shadow_is_registered_at_one_point() {
+    let rig = Rig::new();
+    let mut seen = car();
+    seen.velocity = Vec2::ZERO;
+    let views = [
+        ("side", 0.0),
+        ("front_diagonal", 2.0),
+        ("front", 2.0),
+        ("front_diagonal", 2.0),
+        ("side", 0.0),
+        ("back_diagonal", 2.0),
+        ("back", 2.0),
+        ("back_diagonal", 2.0),
+    ];
+    for (way, (view, margin)) in views.into_iter().enumerate() {
+        seen.way = way as u8;
+        seen.heading = base::eight_direction::way(way as i64);
+        let line = ground_line(&rig.look.footprint, seen.heading);
+        let drawn = rig.pictures(&seen);
+        assert_eq!(drawn[1].0, format!("illustrated/crowd-car/car_{view}_body"));
+        let bottom = drawn[1].1.end().y() - seen.place.y();
+        assert!((bottom - line - margin).abs() < 0.001, "way {way}");
+        let corner = drawn[0].1.position - seen.place;
+        assert!((corner.x() + 53.0).abs() < 0.001, "way {way}");
+        assert!((corner.y() - (line - 48.0)).abs() < 0.001, "way {way}");
+    }
+}
+
+#[test]
+fn slower_than_a_turn_the_body_rises_less() {
+    let rig = Rig::new();
+    let mut seen = car();
+    let highest = |seen: &mut CrowdSeen, speed: f64| {
+        seen.velocity = Vec2::new(speed, 0.0);
+        let tops: Vec<f64> = (0..200)
+            .map(|px| {
+                seen.travelled = f64::from(px);
+                rig.pictures(seen)[1].1.position.y()
+            })
+            .collect();
+        let least = tops.iter().copied().fold(f64::INFINITY, f64::min);
+        tops.iter().copied().fold(0.0, f64::max) - least
+    };
+    let at_a_turn = highest(&mut seen, tuning::CAR_TURN_SPEED);
+    let at_half = highest(&mut seen, tuning::CAR_TURN_SPEED * 0.5);
+    assert!(at_a_turn > 0.99, "{at_a_turn}");
+    assert!((at_half - at_a_turn * 0.5).abs() < 0.01, "{at_half}");
+}
+
+#[test]
+fn whether_a_car_is_a_taxi_is_read_off_its_roll_mixed_and_not_as_it_stands() {
+    // Rolls whose high bits are all tens: read as they stand, every one of them would be a taxi.
+    let taxis = (0..4000).filter(|tens| is_taxi((tens * 10) << 16)).count();
+    assert!((300..500).contains(&taxis), "{taxis}");
+}
+
+#[test]
+fn the_whole_car_and_its_caret_sort_at_where_it_stands() {
+    let rig = Rig::new();
+    let mut seen = car();
+    seen.caret = Some(Caret {
+        is_lethal: true,
+        is_hollow: false,
+        strength: 1.0,
+    });
+    for drawn in rig.list(&seen, 1.0, &Overhangs::default()).drawn() {
+        assert_eq!(drawn.feet, seen.place.y(), "{drawn:?}");
+    }
+}
+
+#[test]
+fn a_hollow_caret_is_a_band_round_a_pale_middle() {
+    let rig = Rig::new();
+    let mut seen = car();
+    let tints = |seen: &CrowdSeen| {
+        rig.carets(seen, 1.0)
+            .into_iter()
+            .map(|caret| caret.1)
+            .collect::<Vec<_>>()
+    };
+    seen.caret = Some(Caret {
+        is_lethal: false,
+        is_hollow: true,
+        strength: 1.0,
+    });
+    assert_eq!(
+        tints(&seen),
+        [palette::MARK_COSTLY, palette::MARK_HOLLOW_MIDDLE]
+    );
+}
+
+#[test]
+fn what_comes_out_of_the_dark_first_is_the_southmost_of_the_car_however_it_heads() {
+    let rig = Rig::new();
+    let mut seen = car();
+    seen.caret = Some(Caret {
+        is_lethal: false,
+        is_hollow: false,
+        strength: 1.0,
+    });
+    for heading in [Vec2::RIGHT, Vec2::LEFT, Vec2::UP, Vec2::DOWN] {
+        seen.heading = heading;
+        let south = seen.place.y() + rig.look.footprint.southern_reach(heading);
+        let shown = |dark_to: f64| {
+            let area = Rect::new(0.0, 0.0, 1000.0, dark_to);
+            let over = Overhangs {
+                areas: vec![(area, area)],
+            };
+            rig.list(&seen, 1.0, &over)
+                .drawn()
+                .iter()
+                .any(|drawn| matches!(drawn.what, Shape::Outline(_)))
+        };
+        assert!(!shown(south + 1.0), "{heading:?}");
+        assert!(shown(south - 1.0), "{heading:?}");
+    }
+}
+
+#[test]
+fn a_taxis_body_is_yellow_whatever_paint_it_rolled() {
+    let rig = Rig::new();
+    let mut seen = car();
+    seen.dress = dress(true);
+    let tints: Vec<Color> = rig.pictures(&seen)[1..].iter().map(|one| one.2).collect();
+    assert_eq!(tints, [palette::TAXI_PAINT, Color::WHITE, Color::WHITE]);
+}

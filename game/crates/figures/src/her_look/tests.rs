@@ -5,6 +5,7 @@
 //! `draw()` itself lays her shadows through `paint::cast`, so these ask the three steps of it one by one.
 
 use super::*;
+use base::GroundShape;
 use paint::FakePictures;
 
 /// A table with every picture her look asks for, each 20 by 40.
@@ -501,4 +502,172 @@ fn drawn_she_lays_her_shadows_under_her_figures_and_her_marks_over_them() {
     let mut hidden = DrawList::default();
     rig.look.draw(&seen, 1.0, &rig.pictures, &mut hidden);
     assert!(hidden.drawn().is_empty());
+}
+
+/// What the whole of `draw()` lays over her house or her head, a share `between` of the way from one step to the next.
+fn hung(rig: &Rig, her: &HerSeen, between: f64) -> Vec<(String, Vec2, Color)> {
+    let mut list = DrawList::default();
+    rig.look.draw(her, between, &rig.pictures, &mut list);
+    list.drawn()
+        .iter()
+        .filter(|drawn| drawn.layer == Layer::Warning)
+        .map(|drawn| {
+            let paint::Shape::Picture { picture, on, .. } = drawn.what else {
+                panic!("a picture");
+            };
+            let foot = on.position + Vec2::new(on.size.x() / 2.0, on.size.y());
+            (rig.pictures.name(picture).to_owned(), foot, drawn.tint)
+        })
+        .collect()
+}
+
+#[test]
+fn between_two_steps_the_mark_and_the_babys_cue_are_over_where_she_is_drawn() {
+    let rig = Rig::new();
+    let mut her = her();
+    (her.alert, her.cue) = (Alert::Soon, BabyCue::Asleep);
+    (her.place_before, her.place) = (Vec2::new(0.0, 100.0), Vec2::new(10.0, 120.0));
+    // Halfway she is at (5, 110): the cue 27 px ahead over the stroller, the mark 54 px over her.
+    let feet: Vec<(String, Vec2)> = hung(&rig, &her, 0.5)
+        .into_iter()
+        .map(|mark| (mark.0, mark.1))
+        .collect();
+    assert_eq!(
+        feet,
+        [
+            ("props/baby_zzz".to_owned(), Vec2::new(32.0, 74.0)),
+            ("props/alert".to_owned(), Vec2::new(5.0, 56.0)),
+        ]
+    );
+}
+
+#[test]
+fn between_two_steps_a_door_lights_her_as_of_the_step() {
+    let rig = Rig::new();
+    let mut her = her();
+    her.doorway = Some(Rect::new(90.0, 150.0, 20.0, 50.0));
+    // The step has her at the door's lower edge, in full daylight, and halfway she is drawn halfway up it.
+    (her.place_before, her.place) = (Vec2::new(100.0, 150.0), Vec2::new(100.0, 200.0));
+    let drawn = hung(&rig, &her, 0.5);
+    assert!(!drawn.is_empty());
+    assert!(drawn.iter().all(|one| one.2 == Color::WHITE), "{drawn:?}");
+}
+
+#[test]
+fn facing_straight_down_or_up_the_screen_the_cue_steps_to_one_and_the_same_side() {
+    // She is put down facing exactly (0, 1), with nothing across at all to tell a side by.
+    for (way, facing) in [(4, Vec2::DOWN), (12, Vec2::UP)] {
+        let mut her = her();
+        (her.way, her.facing, her.alert) = (way, facing, Alert::Soon);
+        assert_eq!(cue_aside(&her), BABY_CUE_ASIDE, "way {way}");
+    }
+}
+
+fn drawn_at_the_step(rig: &Rig, her: &HerSeen) -> Vec<Drawn> {
+    let mut list = DrawList::default();
+    rig.look.draw(her, 1.0, &rig.pictures, &mut list);
+    list.drawn().to_vec()
+}
+
+fn with_an_oval() -> Rig {
+    let mut rig = Rig::new();
+    let oval = (paint::SHADOW_OVAL_PICTURE.to_owned(), Vec2::new(32.0, 32.0));
+    rig.pictures.0.push(oval);
+    rig.look = HerLook::new(&rig.pictures);
+    rig
+}
+
+/// The ground of each shadow she lays.
+fn shadow_grounds(rig: &Rig, her: &HerSeen) -> Vec<Rect> {
+    drawn_at_the_step(rig, her)
+        .iter()
+        .filter(|drawn| drawn.layer == Layer::Shadows)
+        .map(|drawn| match drawn.what {
+            paint::Shape::Picture { on, .. } => on,
+            _ => panic!("a picture"),
+        })
+        .collect()
+}
+
+#[test]
+fn her_shadow_is_of_a_9_px_round_and_the_strollers_of_a_12_px_one_and_both_go_with_her_feet() {
+    let rig = with_an_oval();
+    let mut her = her();
+    let round = |radius| GroundShape::point(radius).shadow_ovals(Vec2::ZERO)[0].size;
+    let still = shadow_grounds(&rig, &her);
+    assert_eq!(still.len(), 2);
+    assert_eq!((still[0].size, still[1].size), (round(9.0), round(12.0)));
+    // Planted, both lie where the picture that shows stands.
+    (her.goes_in_a_cycle, her.stride) = (Vec2::new(48.0, 0.0), 0.3);
+    let moved = shadow_grounds(&rig, &her);
+    for (one, other) in still.iter().zip(&moved) {
+        assert!((other.position.x() - one.position.x() - 0.6).abs() < 1e-4);
+    }
+    her.is_carrying = true;
+    assert_eq!(shadow_grounds(&rig, &her).len(), 1);
+}
+
+#[test]
+fn deep_in_a_house_she_is_dim_and_bluish() {
+    let rig = Rig::new();
+    let mut her = her();
+    her.doorway = Some(Rect::new(-10.0, 0.0, 20.0, 50.0));
+    let tint = rig.figures(&her)[0].tint;
+    assert_eq!(tint, Color::new(0.3, 0.3, 0.38));
+}
+
+#[test]
+fn a_doorway_of_no_ground_is_none() {
+    let rig = Rig::new();
+    let mut her = her();
+    (her.doorway, her.alert) = (Some(Rect::default()), Alert::Soon);
+    let drawn = rig.figures(&her);
+    assert!(drawn.iter().all(|one| one.layer == Layer::Entities));
+    assert!(drawn.iter().all(|one| one.shine == Shine::Plain));
+    assert_eq!(rig.marks(&her).len(), 1);
+}
+
+#[test]
+fn past_full_dark_what_hangs_over_her_is_gone_and_no_darker() {
+    let rig = Rig::new();
+    let mut her = her();
+    (her.in_the_dark, her.alert) = (1.5, Alert::Soon);
+    assert_eq!(
+        rig.marks(&her)[0].2,
+        Color::new(0.0, 0.0, 0.0).faded_to(0.0)
+    );
+}
+
+#[test]
+fn the_marks_sort_where_she_stands_however_high_they_hang() {
+    let rig = Rig::new();
+    let mut her = her();
+    (her.place, her.place_before) = (Vec2::new(0.0, 90.0), Vec2::new(0.0, 90.0));
+    (her.alert, her.cue) = (Alert::Soon, BabyCue::Asleep);
+    let mut list = DrawList::default();
+    rig.look
+        .draw_marks(&her, her.place, &rig.pictures, &mut list);
+    assert_eq!(list.drawn().len(), 2);
+    assert!(list.drawn().iter().all(|drawn| drawn.feet == 90.0));
+}
+
+#[test]
+fn a_flash_shows_for_a_little_over_half_of_its_time_four_times_a_second() {
+    let rig = Rig::new();
+    let mut her = her();
+    her.alert = Alert::Soon;
+    for (phase, is_shown) in [(0.135, true), (0.14, false), (0.245, false), (0.26, true)] {
+        her.alert_phase = phase;
+        assert_eq!(!rig.marks(&her).is_empty(), is_shown, "{phase}");
+    }
+}
+
+#[test]
+fn carrying_the_cue_hangs_over_her_own_place_34_px_to_the_side_of_a_mark() {
+    let rig = Rig::new();
+    let mut her = her();
+    (her.is_carrying, her.cue) = (true, BabyCue::Asleep);
+    assert_eq!(rig.marks(&her)[0].1, Vec2::new(0.0, -50.0));
+    her.alert = Alert::Soon;
+    assert_eq!(rig.marks(&her)[0].1, Vec2::new(34.0, -50.0));
 }

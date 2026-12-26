@@ -83,8 +83,23 @@ fn the_old_game_draws_the_crowd_the_same() {
                 strength: 1.0,
             });
             expected.push(shadow(&sheets, read.picture(&sheets), at));
-            for tint in [coat, Color::WHITE, Color::WHITE] {
-                expected.push(stand(&sheets, read.picture(&sheets), at, mirrored, tint));
+            // The old look paints a taxi its yellow whatever it rolled (`car_look.gd`'s `paint()`), and the poses
+            // asked one by one roll white.
+            let body = read.picture(&sheets);
+            let paint = if body.0.contains("/crowd-taxi/") {
+                palette::TAXI_PAINT
+            } else {
+                coat
+            };
+            expected.push(stand(&sheets, body, at, mirrored, paint));
+            for _ in ["trim", "wheels"] {
+                expected.push(stand(
+                    &sheets,
+                    read.picture(&sheets),
+                    at,
+                    mirrored,
+                    Color::WHITE,
+                ));
             }
             if read.byte() == 1 {
                 let (tip, width) = (read.place(), read.number());

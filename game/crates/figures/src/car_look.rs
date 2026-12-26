@@ -1,5 +1,6 @@
 //! One of the crowd's cars as it is drawn: a body tinted in its paint, the trim, glass and lamps over it, and the wheels
-//! on the road, which the body bobs over; a taxi's in its own pictures. Under it its long shadow, over it its caret.
+//! on the road, which the body bobs over; a taxi's in its own pictures and its own yellow. Under it its long shadow, over
+//! it its caret.
 //!
 //! Replaces `src/crowd/car_look.gd` and the caret `src/crowd/crowd_agent.gd` draws over a car.
 
@@ -140,9 +141,15 @@ impl CarLook {
             ) as usize
         };
         let lifted = at + (anchor + Vec2::new(0.0, bob));
+        // A taxi is yellow whatever paint it rolled. That it is one is known here alone, so here it takes the color.
+        let coat = if is_taxi(seen.dress) {
+            palette::TAXI_PAINT
+        } else {
+            seen.coat
+        };
         // The wheels last and on the road: each tyre is drawn over the paint, and only the body rides the bob.
         let layers = [
-            (self.bodies[taxi][way], lifted, Some(seen.coat)),
+            (self.bodies[taxi][way], lifted, Some(coat)),
             (self.trims[taxi][way], lifted, None),
             (self.wheels[way][rolled], at + anchor, None),
         ];

@@ -31,3 +31,13 @@ fn a_name_the_table_has_not_is_kept_to_be_said() {
     assert!(finder.find("gone").is_none());
     assert_eq!(finder.missing(), ["gone"]);
 }
+
+#[test]
+fn the_names_it_has_not_are_said_once_each_and_in_order() {
+    let pictures = FakePictures::default();
+    let mut finder = Finder::new(&pictures);
+    for name in ["trim", "body", "trim", "body"] {
+        assert!(finder.find(name).is_none());
+    }
+    assert_eq!(finder.missing(), ["body", "trim"]);
+}
