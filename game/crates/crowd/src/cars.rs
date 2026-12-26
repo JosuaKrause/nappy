@@ -30,3 +30,6 @@ pub use sizes::CarSizes;
 )]
 pub use strike::CarStrike;
 pub use turn::Arcs;
+
+#[cfg(test)]
+mod tests;

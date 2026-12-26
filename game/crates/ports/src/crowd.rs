@@ -6,7 +6,7 @@
 //! crowd is and what the keeper does with one is in the traits [`crate::LaneBody`] and [`crate::CrowdBody`].
 
 use crate::{CarId, CrowdId, HerCrossing, HerOnTheStreet, WalkerId};
-use base::floats::maxf;
+use base::floats::{maxf, signf};
 use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
@@ -494,6 +494,19 @@ pub struct TurnNow {
     pub covered: f64,
     /// The room it needs behind where it lands.
     pub room_behind: f64,
+}
+
+impl TurnNow {
+    /// How far along its new lane it lands, growing the way it goes. Read off the place, since the heading an arc ends at
+    /// is a last digit off its lane's.
+    pub fn landing(&self) -> f64 {
+        let (at, way) = (self.exit, self.exit_heading);
+        if way.y().abs() > way.x().abs() {
+            at.y() * signf(way.y())
+        } else {
+            at.x() * signf(way.x())
+        }
+    }
 }
 
 /// What she means to a vehicle, worked out in one place for the crowd's cars and the events'. `finding-the-way`
