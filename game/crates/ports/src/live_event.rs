@@ -44,6 +44,9 @@ pub trait LiveEvent: Gives {
     fn ends_her_day_at(&self, world: &dyn WorldMap, ways: &dyn WayFinder, her: &HerNow) -> bool;
     /// Whether its own way brings its deadly reach over her where she stands ([`crate::Ability::will_strike`]).
     fn will_strike(&self, world: &dyn WorldMap, her: &HerNow) -> bool;
+    /// As [`LiveEvents::closes_on`] and [`LiveEvents::field_reaches`].
+    fn closes_on(&self, world: &dyn WorldMap, her: &HerNow) -> bool;
+    fn field_reaches(&self, at: Vec2) -> bool;
     /// She has stepped, and what it gives may hang on that: a warning she walks past is silent, a chat costs nothing
     /// while the baby sleeps. The manager tells each event right after her step and before the baby's meter asks
     /// ([`crate::StepPart::Baby`]), `None` while she is nobody's.
@@ -157,6 +160,13 @@ impl LiveEvents for Seats<Box<dyn LiveEvent>> {
         self.get(id)
             .is_some_and(|event| event.ends_her_day_at(world, ways, her))
     }
+    fn closes_on(&self, id: EventId, world: &dyn WorldMap, her: &HerNow) -> bool {
+        self.get(id)
+            .is_some_and(|event| event.closes_on(world, her))
+    }
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool {
+        self.get(id).is_some_and(|event| event.field_reaches(at))
+    }
     fn would_hold_her(&self, _at: Vec2) -> Option<EventId> {
         None
     }
@@ -233,6 +243,12 @@ impl LiveEvent for FakeLiveEvent {
     }
     fn will_strike(&self, _world: &dyn WorldMap, her: &HerNow) -> bool {
         self.strikes(her.place)
+    }
+    fn closes_on(&self, _world: &dyn WorldMap, _her: &HerNow) -> bool {
+        self.now.is.driving
+    }
+    fn field_reaches(&self, at: Vec2) -> bool {
+        self.now.place.distance_to(at) <= self.now.reach.heard
     }
     fn mind_her(&mut self, _her: Option<&HerNow>) {
         self.minded_her += 1;

@@ -141,6 +141,10 @@ pub trait Ability {
     fn will_strike(&self, _core: &dyn EventState, _world: &dyn WorldMap, _her: &HerNow) -> bool {
         false
     }
+    /// Whether the car that drives comes at her where she stands within its horn's time: what raises the mark over her head.
+    fn closes_on(&self, _core: &dyn EventState, _world: &dyn WorldMap, _her: &HerNow) -> bool {
+        false
+    }
     /// How loud the event is now in place of what its row says, a second; `None` leaves it to the row. The first that
     /// answers decides, in the order of the list: a car that waits for its man and a warning she has not seen are
     /// silent, an officer who stopped her fades, a guard's chat has its own. Where she is stands in the core.

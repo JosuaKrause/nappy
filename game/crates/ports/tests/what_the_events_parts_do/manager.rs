@@ -59,6 +59,12 @@ impl LiveEvents for Hands {
     ) -> bool {
         LiveEvents::ends_her_day_at(&self.live, id, world, ways, her)
     }
+    fn closes_on(&self, id: EventId, world: &dyn WorldMap, her: &HerNow) -> bool {
+        LiveEvents::closes_on(&self.live, id, world, her)
+    }
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool {
+        LiveEvents::field_reaches(&self.live, id, at)
+    }
     fn would_hold_her(&self, _: Vec2) -> Option<EventId> {
         None
     }

@@ -40,6 +40,10 @@ pub struct EventNow {
     /// What it draws, on the ground.
     pub drawn: Rect,
     pub ways: Vec<Vec2>,
+    /// The way it still has on its way out, where it was given one ([`EventWord::LeaveAlong`]); empty for none.
+    pub way_left: Vec<Vec2>,
+    /// What a loss by it is called in the log and the counts: the row's own word for it, else [`EventNow::logged_name`].
+    pub loss_name: String,
     pub guard: Option<GuardNow>,
     pub vehicle: Option<VehicleNow>,
 }
@@ -89,6 +93,12 @@ pub struct EventIs {
     pub telegraphing: bool,
     pub past_its_warning: bool,
     pub standing_for_its_notice: bool,
+    /// It warns by how near she is ([`crate::EventState::warns_by_radius`]).
+    pub warning_by_radius: bool,
+    /// Its guard's raised hand is all the warning it gives, so nothing is marked over her for it.
+    pub warning_by_his_hand_alone: bool,
+    /// It pursues her and its charge has begun, and it neither waits nor is over or on its way out.
+    pub chasing: bool,
     /// It stands at her, so near that it need not come nearer, and has not stopped her.
     pub at_her: bool,
     /// The officer has stopped her.
@@ -178,6 +188,11 @@ pub trait LiveEvents {
         ways: &dyn crate::WayFinder,
         her: &crate::HerNow,
     ) -> bool;
+    /// Whether a car of the events comes at her where she stands within its horn's time; no for whatever does not drive.
+    fn closes_on(&self, id: EventId, world: &dyn WorldMap, her: &crate::HerNow) -> bool;
+    /// Whether its noise reaches `at`, in the shape it is priced in: an ellipse stretched ahead of one that moves, a line
+    /// round a long body, each bird by itself. [`EventReach::heard`] is the farthest of it and no circle.
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool;
     /// The checkpoint that would begin to hold her with her at `at`, `None` where none would: the nearest of those she is
     /// near enough to. Only the manager knows it, of its doors.
     fn would_hold_her(&self, at: Vec2) -> Option<EventId>;
@@ -643,6 +658,8 @@ impl EventNow {
             solid_box: None,
             drawn: Rect::at(place, Vec2::new(0.0, 0.0)),
             ways: Vec::new(),
+            way_left: Vec::new(),
+            loss_name: row.id().to_owned(),
             guard: None,
             vehicle: None,
         }
@@ -689,6 +706,14 @@ impl LiveEvents for FakeEvents {
         _her: &crate::HerNow,
     ) -> bool {
         self.deadly.contains(&id)
+    }
+    fn closes_on(&self, id: EventId, _world: &dyn WorldMap, _her: &crate::HerNow) -> bool {
+        self.live.get(id).is_some_and(|event| event.is.driving)
+    }
+    fn field_reaches(&self, id: EventId, at: Vec2) -> bool {
+        self.live
+            .get(id)
+            .is_some_and(|event| event.place.distance_to(at) <= event.reach.heard)
     }
     fn would_hold_her(&self, _at: Vec2) -> Option<EventId> {
         self.would_hold_her

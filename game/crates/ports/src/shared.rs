@@ -253,10 +253,14 @@ pub fn net_landed(landed: f64, total_landed: f64, decay: f64) -> f64 {
 }
 
 /// The mark over her head that the events raise for the ground she stands on: only for what ends the day, and
-/// [`Alert::Now`] only where it comes nearer. The crowd's cars raise their own. Replaces
+/// [`Alert::Now`] only where it comes nearer; for a car of the events what [`LiveEvents::closes_on`] says. The crowd's cars raise their own. Replaces
 /// `WarningBoard.warn_about_the_ground_she_is_on()`.
-pub fn mark_over_her(events: &dyn LiveEvents, her: &HerNow) -> (Alert, Option<SourceId>) {
-    let _ = (events, her);
+pub fn mark_over_her(
+    events: &dyn LiveEvents,
+    world: &dyn WorldMap,
+    her: &HerNow,
+) -> (Alert, Option<SourceId>) {
+    let _ = (events, world, her);
     todo!()
 }
 
