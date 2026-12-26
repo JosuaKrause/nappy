@@ -1,5 +1,5 @@
 extends RefCounted
-## What the game asks of a made city's map (`CityMap`, `WorldMap`), for `game/crates/facts/tests/the_city`. Asked by
+## What the game asks of a made city's map (`CityMap`, `WorldMap`), for `game/crates/facts/tests/old_game/the_city.rs`. Asked by
 ## `cities.gd`; every question's name ends with the city's seed.
 ##
 ## The day's record of the ground is filled by hand before the last questions: tiles that a soft seal, a closure and bodies
