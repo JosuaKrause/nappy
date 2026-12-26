@@ -23,6 +23,9 @@ extends RefCounted
 ##   under 28px of it is refused the tile beside the junction and offered the next one, on the game's
 ##   streets and on the player's, where each street's tiles and sidewalks are another width. No row of
 ##   the catalogue is that long, so the vehicle is drafted here.
+## - **What fills its sidewalk ends at its house's corner at the latest**: the restaurant's tables and the dug-up
+##   sidewalk, on both kinds of street and at both ends; the market stall, which keeps off the corner tile alone, takes
+##   the first tile.
 ## - **A front that burns keeps to a street with road for the engine** (`RoadsToAFront.is_short_of_road()`,
 ##   whose own suite says when a street has): one on a pedestrian street, or cut off by paving at both ends,
 ##   is refused and kept apart as the fire's second choice, and a row that burns nothing is offered it.
@@ -82,7 +85,7 @@ func run(t: TestRunner) -> void:
 	_test_friction_is_drawn_onto_the_routes_streets(t)
 	_test_a_wall_never_stands_on_a_route(t)
 	_test_a_long_vehicle_keeps_a_corner_open(t)
-	_test_what_fills_a_sidewalk_keeps_a_corner_open(t)
+	_test_what_fills_a_sidewalk_ends_at_its_houses_corner(t)
 	_test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t)
 	_test_a_front_that_burns_has_road_for_its_engine(t)
 
@@ -252,29 +255,47 @@ func _test_a_long_vehicle_keeps_a_corner_open(t: TestRunner) -> void:
 							% ["offered" if from_the_end > 0 else "refused", name, left + 32 * from_the_end])
 					t.check(short.has(tile), "a vehicle reaching 22px is offered %s" % name)
 
-## **What fills its sidewalk leaves her the crossing street's as well** (`SidewalkFilling`): beside a junction of a street
-## running across, the restaurant's tables would leave her 17px of it and the dug-up sidewalk 27, so neither is offered the
-## first tile, and both are the next. Up the screen both are short enough for the first. The two are of two lengths and
-## neither is given the other's answer.
-func _test_what_fills_a_sidewalk_keeps_a_corner_open(t: TestRunner) -> void:
+## **What fills its sidewalk ends at its house's corner at the latest** (inbox #2847 in gentle-sparrow: "they should at most
+## be flush"), on its ground and as it is drawn, on a street of either kind and at both its ends. The tiles' middles lie 16,
+## 48, 80 and 112px from the junction box. The restaurant's tables reach 80px either way on a street running across, so the
+## third tile from either box is the first that takes them. Up the screen their planter is drawn 65px up from their middle
+## and their ground 44px down it: the third tile is the first below a crossing, the second above one. The dug-up sidewalk,
+## 69px either way across and 77px and 52px up, takes the third everywhere. The two are of two lengths and neither is given
+## the other's answer.
+func _test_what_fills_a_sidewalk_ends_at_its_houses_corner(t: TestRunner) -> void:
 	var lattice := Lattices.the_players_streets()
 	var ground := RowGround.new(SpanningStreets.map_of(lattice), null, false, RowGround.Weights.new(), Callable())
-	for id: String in ["cafe_tables", "construction"]:
+	# The row, whether its street runs across the screen, and the first tile from the box at the street's low end (the left
+	# one, or the top one) and from the box at its high end that takes it, counted from 0.
+	for case: Array in [
+		["cafe_tables", true, 2, 2], ["cafe_tables", false, 2, 1],
+		["construction", true, 2, 2], ["construction", false, 2, 2],
+	]:
+		var id: String = case[0]
+		var across: bool = case[1]
 		var offers := ground.offers_for(Shipped.rows().by_id(id))
-		for across: bool in [true, false]:
-			var segment := SpanningStreets.street_of(lattice, across)
-			var rect := segment.tile_rect()
-			var length := rect.size.x if across else rect.size.y
-			for curb in segment.section().curb_lanes():
-				for from_the_end in 2:
-					for end: int in [from_the_end, length - 1 - from_the_end]:
-						var tile := rect.position + (Vector2i(end, curb) if across else Vector2i(curb, end))
-						var stands := from_the_end > 0 or not across
-						t.check(offers.has(tile) == stands, "%s is %s %d tiles from a junction on a street running %s"
-								% [id, "offered" if stands else "refused", from_the_end, "across" if across else "up"])
-	var longer := Shipped.rows().by_id("cafe_tables")
-	var shorter := Shipped.rows().by_id("construction")
-	t.check(not is_same(ground.offers_for(longer), ground.offers_for(shorter)), "each is answered by its own length")
+		var segment := SpanningStreets.street_of(lattice, across)
+		var rect := segment.tile_rect()
+		var length := rect.size.x if across else rect.size.y
+		for curb in segment.section().curb_lanes():
+			for end in 2:
+				var first: int = case[2 + end]
+				for from_the_box in 4:
+					var along := from_the_box if end == 0 else length - 1 - from_the_box
+					var tile := rect.position + (Vector2i(along, curb) if across else Vector2i(curb, along))
+					t.check(offers.has(tile) == (from_the_box >= first), "%s is %s %d tiles from the %s box on a street running %s"
+							% [id, "offered" if from_the_box >= first else "refused", from_the_box,
+							"low" if end == 0 else "high", "across" if across else "up"])
+	t.check(not is_same(ground.offers_for(Shipped.rows().by_id("cafe_tables")),
+			ground.offers_for(Shipped.rows().by_id("construction"))), "each is answered by its own length")
+	var stalls := ground.offers_for(Shipped.rows().by_id("market_stall"))
+	for across: bool in [true, false]:
+		var segment := SpanningStreets.street_of(lattice, across)
+		var rect := segment.tile_rect()
+		var curb: int = segment.section().curb_lanes()[0]
+		var first := rect.position + (Vector2i(0, curb) if across else Vector2i(curb, 0))
+		t.check(stalls.has(first), "the market stall is offered the first tile on a street running %s"
+				% ("across" if across else "up"))
 
 ## **A tile asked alone is answered as the whole map is**: `offers_for_role_at()` says of every tile
 ## of the map, and of a few off it, what `offers_for_role().has()` does, for every lane of the
