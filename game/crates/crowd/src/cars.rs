@@ -19,7 +19,6 @@ mod strike;
 mod turn;
 
 pub use car::Car;
-#[expect(unused_imports, reason = "the keeper asks for it once it has bodies")]
 pub use free_start::{CarFreeStart, SaysOfCars};
 #[expect(unused_imports, reason = "the keeper asks for it once it has bodies")]
 pub use people::PeopleOnTheRoad;
