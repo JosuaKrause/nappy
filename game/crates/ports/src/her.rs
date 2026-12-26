@@ -157,7 +157,7 @@ impl TakesOrders for FakeHer {
 /// What the baby's meter answers after its step.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BabyNow {
-    /// 0 to [`base::Tuning`]'s most.
+    /// 0 to [`base::tuning`]'s most.
     pub excitement: f64,
     pub sleepiness: f64,
     pub state: base::BabyState,
