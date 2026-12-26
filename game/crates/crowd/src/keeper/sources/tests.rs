@@ -30,6 +30,12 @@ fn every_body_is_a_source_and_keeps_what_landed_of_it() {
     keeper.take_what_landed(of(2), 3.0, &mut Vec::new());
     assert_eq!(keeper.landed(of(2)).ever, 3.0);
     assert_eq!(keeper.landed(of(4)).ever, 0.0);
+    // Asked in the list's order, out of it and from its end back to its start: always the body with that number.
+    keeper.take_what_landed(of(4), 1.0, &mut Vec::new());
+    for number in [4, 2, 2, 4, 2, 4] {
+        let ever = if number == 4 { 1.0 } else { 3.0 };
+        assert_eq!(keeper.landed(of(number)).ever, ever, "{number}");
+    }
     assert_eq!(
         keeper.landed(of(9)),
         Landed::default(),

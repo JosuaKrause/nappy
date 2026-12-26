@@ -17,7 +17,16 @@ impl Keeper {
         let SourceId::Crowd(id) = source else {
             return None;
         };
-        self.find(id).map(|line| &*self.bodies[line])
+        // The sums ask body after body in the list's order, and a walk through the list for each would cost the
+        // square of the crowd every picture.
+        let next = self.last_asked.get() + 1;
+        let is_next = self
+            .bodies
+            .get(next)
+            .is_some_and(|body| body.now().id == id);
+        let line = if is_next { next } else { self.find(id)? };
+        self.last_asked.set(line);
+        Some(&*self.bodies[line])
     }
 }
 

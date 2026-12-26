@@ -117,6 +117,8 @@ pub struct Keeper {
     /// Which car that stands is asked first in the next step, and which third of the cars is asked of the people.
     asks_from: usize,
     asks_of_the_people: u32,
+    /// The line of the body the sums asked for last: they go through the list in its order, so the next line is tried first.
+    last_asked: std::cell::Cell<usize>,
     car_that_struck_her: Option<CarId>,
     /// Walkers given up since the last step, each set down anew before anything else of it.
     given_up: Vec<WalkerId>,
@@ -199,6 +201,7 @@ impl Keeper {
             asks_from: 0,
             asks_of_the_people: 0,
             car_that_struck_her: None,
+            last_asked: std::cell::Cell::new(0),
             given_up: Vec::new(),
             shot_timetable: None,
             shot_draws: None,
