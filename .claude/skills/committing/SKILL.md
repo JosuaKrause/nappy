@@ -21,6 +21,9 @@ sections below hold the detail and the reasons.
   and a green `test`. **Nothing starts a pull request's tests at GitHub but landing it** (or
   `tools/request-ci.sh`): not a push, not opening it. Merging is the orchestrating session's: squashed, by auto-merge, confirmed
   at no cost in tokens, by a timer or by `tools/await-merge.sh` in the background.
+- **Two or more that are ready at the same time land together, as one rollup** (`tools/rollup.py`;
+  `references/rollups.md`), with one run of the tests for all; a rollup is merged by the tool's `land` and
+  never has auto-merge.
 - **A merged branch is retired at once** with the wrapped `tools/prune-merged.sh` line.
 - **A picture in a description is linked by commit hash and embedded as an image.**
 - **A release needs the player's own go-ahead in the current session.**
@@ -67,9 +70,9 @@ its reviews `codex-reviewer`'s.
 usable; every command that **writes** to GitHub for that piece of work — a commit, a push, a `gh`
 post — then runs as `uv run python tools/agent-identity.py run <role> -- <command>`, so the commit,
 the push and the pull request all show as `<role>[bot]` and not as the player talking to themself.
-Two tools are run unwrapped, since an agent passes them `--role` and they wrap each of their own
-writes: `tools/inbox.py`, which makes every issue write, and `tools/page-branch.py`, which commits
-and pushes to the page of pictures' branch (**session-captures**). A read (`git status`, `gh pr
+Three tools are run unwrapped, since an agent passes them `--role` and they wrap each of their own
+writes: `tools/inbox.py`, which makes every issue write, `tools/page-branch.py`, which commits
+and pushes to the page of pictures' branch (**session-captures**), and `tools/rollup.py` ("Merging"). A read (`git status`, `gh pr
 view`, ...) runs unwrapped; minting a token for one is wasted work.
 **A command that writes to GitHub has no shell variable in it** (inbox #2590 in tiny-pelican), the
 path of a body file included, and no alias, function or loop: the guard reads the command's text, so
@@ -217,7 +220,24 @@ needs a new ask, and the old green counts for nothing. **Every label a pull requ
 the ask**: the `fable-only` check reads it then, and one put on later starts a run without tests that takes
 the asked one's place, so the tests are asked for again. Only a pull request into `main` is tested.
 
-**How a merge goes**, once the review is ready:
+**Pull requests that are ready at the same time go into `main` together, as one rollup** (inbox #2893
+in plush-hedgehog): one run of the tests for all of them and one of `main`. A single one lands as below, and
+what is ready waits no longer than the run under way. `references/rollups.md` says what may go in, how a red
+run is dealt with and what `main` keeps; read it before the first rollup. The four steps:
+
+1. `uv run python tools/rollup.py make --role claude-coder <n> <n>...` (`claude-orchestrator` where every
+   part is docs-only) opens it and asks for its tests. It names whom it leaves out.
+2. A reviewer runs `uv run python tools/rollup.py check <rollup>` and approves it (**pr-review**, "A rollup is
+   checked, not reviewed again").
+3. `uv run python tools/rollup.py land --role <the same> <rollup>`, in the background, once the approval is
+   in: it waits for the tests, looks at the parts meanwhile and merges by itself, or says why not.
+4. `uv run python tools/rollup.py finish --role <the same> <rollup>` closes the parts and retires them.
+
+**A rollup never has auto-merge**, the one exception to the steps below: a part can be taken back until the
+merge, and auto-merge would not look. The wait is a script in the background that wakes the session once, so
+waiting to merge still costs no tokens (inbox #1068 in gentle-walrus, inbox #1072 in gentle-walrus).
+
+**How a merge of a single pull request goes**, once the review is ready:
 
 1. Check mergeability. A conflict is resolved on the PR's branch under **merging-main**, and the
    resolution is reviewed under **pr-review** before anything merges.
@@ -284,7 +304,8 @@ before cutting a release or answering whether a commit is live.
 **Every pull request reaches `main` as one squashed commit whose message is the PR's title and
 description**; the repository's squash defaults (pull-requests-are-squash-merged) are set to exactly
 that. So `git log` and `git blame` on `main` show one reviewed text per work item, and a branch's
-own commits — the WIP ones and the merges of `main` among them — are scratch that never lands.
+own commits — the WIP ones and the merges of `main` among them — are scratch that never lands. **A
+rollup is one commit for all its parts**, and its message holds each one's title and description.
 
 **A pull request's title starts with its category, `[game]` or `[tooling]`**, because the title is the
 squash commit's subject and the release notes sort each bullet into their Game or Tooling and docs
@@ -460,7 +481,8 @@ does not prove unpushed work; a stale ancestor contains no work outside that PR)
 the remote with an exact-tip lease, removes the clean worktree without force, deletes the local ref
 and the agent's released brief, and a failed stage keeps what is left and reports it. Its `--help`
 lists what keeps a branch (an open PR, unpushed or dirty work, a lock, an unreleased brief) and its
-read-only modes. A brief is released by its owner, with `cleanup: ready` in its header, only after
+read-only modes. A rollup's part is closed and not MERGED, so it goes with `--in-rollup <rollup>`, which
+asks git for the proof; `tools/rollup.py finish` runs it. A brief is released by its owner, with `cleanup: ready` in its header, only after
 the agent has stopped and its useful ignored artifacts are kept (**orchestrating**).
 
 **Run it from the main checkout, as the pull request's own identity**: `uv run python
@@ -492,7 +514,9 @@ only.
 decided separately and are each true or false on their own, so each one gets a commit a reviewer
 can read by itself on the pull request. The commits are for the review and for the branch while it
 is open: `main` receives the squash, so nothing on `main` is reverted or bisected finer than a pull
-request, and an item that must be revertible alone is a pull request of its own.
+request, and nothing in a rollup finer than the rollup. An item that must be revertible alone is a pull
+request of its own that lands alone (`references/rollups.md`, "What `main` keeps", says how a part is taken
+back out all the same).
 
 **But a branch is yours, and a messy commit inside one is fine** (woolly-finch 2). `main`'s ruleset
 means nothing lands except through a pull request with the `test` check green on the merge result,
@@ -577,6 +601,12 @@ to the player's correction:
   it on by itself, and at most six shards at once for a pull request beside twelve for `main` are the
   orchestrator's and the builder's picks (snowy-elk). The player's words are that branches run on
   demand, once ready for merge, and `main` always.
+- **How a rollup is made and when** ("Merging", `references/rollups.md`): the player's words are that ready
+  pull requests are merged into each other, get one run and go into `main` (inbox #2893 in plush-hedgehog).
+  The rest is the orchestrator's and the builder's: from two on, no wait past the run under way, a conflict
+  left out, the tests asked for before the approval, the reviewer's check, and one commit that holds each
+  part's title and text. That `land` merges it itself, and a rollup never has auto-merge, is the orchestrator's
+  too: auto-merge is a switch that stays on while nobody looks.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two

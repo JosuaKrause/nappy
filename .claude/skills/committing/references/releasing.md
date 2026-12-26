@@ -28,7 +28,8 @@ Markdown as the tag's GitHub Release (`gh release create --notes-file`, or `gh r
 release for that tag already exists, so a re-run of the deploy is idempotent). One bullet per
 commit's own subject line on `main`'s first-parent history, grouped into a Game and a Tooling and
 docs section by the `[game]` or `[tooling]` prefix of its title, dropped from the bullet (a title
-without one is sorted by the paths the commit changed). A patch tag (`vX.Y.Z`, `Z>0`) covers everything since the
+without one is sorted by the paths the commit changed). A rollup's commit gets one bullet for each pull
+request it brought in, read from the table in its message (`rollups.md`). A patch tag (`vX.Y.Z`, `Z>0`) covers everything since the
 previous tag; a minor tag (`vX.Y.0`) covers everything since the previous `.0` tag, folding in every
 patch between them, and a major tag is treated the same way. `tools/release.sh`'s dry run previews
 the same notes before anything is tagged.

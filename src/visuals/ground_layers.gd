@@ -37,7 +37,7 @@ const GRASS_VARIANTS := 8
 # ------------------------------------------------------------------ the build ---
 
 ## Duplicates `authored` and gives every static source its picture from the baked page, then adds the sources of the
-## modelled family. Water is not in this composed static sheet: SceneryWater draws it from the south water's tile.
+## modelled family. Water is not in this composed static sheet: SceneryWater draws it from the harbor's live pictures.
 ##
 ## A picture the page does not carry is a `push_error` naming the source and what was missing, and that source keeps no
 ## tiles: the test gate is red for an engine error.

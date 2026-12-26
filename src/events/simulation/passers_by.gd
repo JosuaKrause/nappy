@@ -12,7 +12,7 @@ extends RefCounted
 ## - `nearest()`: where the nearest walker stands who may be chosen (on a sidewalk or a crossing, not held at a
 ##   checkpoint hut) and whose picture is wholly inside the rect asked, within a radius of a point;
 ##   `Vector2.INF` for none;
-## - `the_one_at()`: where the walker he already runs at stands now, found by where it stood a tick ago, in her
+## - `the_one_at()`: where the walker he is already after stands now, found by where it stood a tick ago, in her
 ##   view or out of it and on the ground a walker crossing the street walks over; `Vector2.INF` for none;
 ## - `take()`: the crowd gives that walker up and answers it, or null.
 ##
@@ -40,8 +40,8 @@ func nearest(to: Vector2, within: float, inside: Rect2) -> Vector2:
 	return found
 
 ## Where the passer-by nearest `at` within `within` stands now, in her view or out of it, on any ground a walker
-## he already chose can cross; `Vector2.INF` for nobody. It is the question about the walker he runs at, which
-## he found on an earlier tick by `nearest()`.
+## he already chose can cross; `Vector2.INF` for nobody. It is the question about the walker he is already after,
+## which he found on an earlier tick by `nearest()`.
 func the_one_at(at: Vector2, within: float) -> Vector2:
 	if not _the_one_at.is_valid():
 		return Vector2.INF
