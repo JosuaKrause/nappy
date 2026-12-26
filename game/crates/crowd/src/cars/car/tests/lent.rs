@@ -27,6 +27,7 @@ pub struct Lent {
     pub box_held: Option<(Cell, u8, bool)>,
     pub entered: Option<(i64, f64)>,
     pub stepped_over: Option<(i64, f64)>,
+    pub started: Option<InALane>,
 }
 
 impl Lent {
@@ -44,6 +45,7 @@ impl Lent {
             box_held: None,
             entered: None,
             stepped_over: None,
+            started: None,
         }
     }
 }
@@ -96,7 +98,9 @@ impl LaneBody for Lent {
     }
     fn picture_goes_on(&mut self, _covered: Vec2) {}
     fn is_drawn_from_here(&mut self) {}
-    fn start_in_a_lane(&mut self, _lane: InALane) {}
+    fn start_in_a_lane(&mut self, lane: InALane) {
+        self.started = Some(lane);
+    }
     fn enter_a_lane(&mut self, lane: i64, speed: f64) {
         self.entered = Some((lane, speed));
     }

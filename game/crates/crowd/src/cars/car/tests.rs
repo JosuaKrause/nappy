@@ -2,6 +2,7 @@
 
 mod as_a_kind;
 mod beside_her;
+mod entering;
 mod gives_way;
 mod lent;
 mod rules;
