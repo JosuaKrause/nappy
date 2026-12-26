@@ -3,7 +3,7 @@
 //! here once, since two copies that differ in a last digit would let two parts disagree about one moment.
 
 use crate::{Alert, BabyNow, ExcitementSources, HerNow, LiveEvents, SourceId};
-use base::{HerGround, Rect, Vec2};
+use base::{HerGround, Rect, Vec2, vehicle_touch};
 use facts::{CityNow, EventPlan, TrafficSignals, WorldMap};
 use rows::EventDef;
 
@@ -78,18 +78,22 @@ impl HerOnTheStreet {
 
     /// How far from her middle any of her can be soon, touching included.
     pub fn comes_to(&self) -> f64 {
-        todo!()
+        self.ground.reach()
+            + vehicle_touch::TOUCHES_WITHIN
+            + self.going.length() * vehicle_touch::SEES_HER_COME
     }
     /// The ground of `crossing` with what she leans over its edge, and how far short of it a vehicle stands for her.
     pub fn leans_over(&self, crossing: &HerCrossing) -> Rect {
-        let _ = crossing;
-        todo!()
+        crossing
+            .ground
+            .grow(self.ground.reach() + Self::STANDS_SHORT)
     }
     /// Whether anything of hers, where she can be soon or one of her crosswalks, is on `way`, ground that holds all a
     /// vehicle will drive over: what lets a car far from her ask nothing more.
     pub fn is_near(&self, way: Rect) -> bool {
-        let _ = way;
-        todo!()
+        let soon = Rect::at(self.ground.middle(), Vec2::ZERO).grow(self.comes_to());
+        let leans = self.crossings.iter().map(|one| self.leans_over(one));
+        leans.fold(soon, Rect::merge).intersects(way)
     }
 }
 
