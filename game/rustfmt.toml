@@ -1,0 +1,2 @@
+# Rustfmt takes the nearest of these files, so that this one stands keeps out any above the repository. It changes
+# nothing of Rust's own format.

@@ -396,7 +396,7 @@ jobs:
         run: uv run python tools/ci_model_items.py --base "origin/${GITHUB_BASE_REF}"
 
       # pr-review's architecture questions, made a check of presence: a pull request touching src/,
-      # tests/ or tools/ answers each question under `## Architecture questions`, or says
+      # tests/, tools/ or game/ answers each question under `## Architecture questions`, or says
       # `No new piece or dependency: <what>` there. Its scope is wider than touches_code (tools/ is
       # in it), so it runs on every pull request and decides for itself; the reviewer still checks
       # that the answers are true.
@@ -494,7 +494,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/nappy-rust
-          key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/Cargo.lock') }}
+          key: nappy-rust-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/Cargo.lock') }}
 
       - name: Check the new game
         run: ./tools/game.sh check
