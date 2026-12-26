@@ -778,3 +778,94 @@ fn a_body_is_out_of_view_once_its_nose_is() {
     };
     assert!(!is_out(43.0) && is_out(45.0));
 }
+
+/// A walker who goes right on the upper sidewalk's first lane, and the tile `ahead` tiles before him on a lane so far
+/// beside his.
+fn tiles_ahead(street: &Street, body: &Body, ahead: i32, beside: i32) -> Cell {
+    let city = CityNow {
+        map: &street.map,
+        today: &street.today,
+    };
+    city.world_to_tile(body.now().place) + Cell::new(ahead, beside)
+}
+
+#[test]
+fn a_van_that_narrows_a_sidewalk_across_the_picture_turns_him_rather_than_letting_him_by() {
+    let mut street = Street::new();
+    let mut body = street.walker(400.0, false);
+    let (his, other) = (
+        tiles_ahead(&street, &body, 5, 0),
+        tiles_ahead(&street, &body, 5, 1),
+    );
+    let mut lanes = base::ShutLanes::new(street.map.lattice());
+    lanes.shut_to_walkers(&[his]);
+    street
+        .today
+        .obstruct_body(BodyOwner::Garbage(0), &[other], &lanes);
+    let near_end = street.map.lattice().up().px_of(i64::from(his.x));
+    for _ in 0..240 {
+        street.goes_for(&mut body, STEP);
+        assert!(body.now().place.x() < near_end);
+    }
+    assert_eq!(body.now().heading, Vec2::LEFT);
+}
+
+/// A crash takes the road and the lanes along the houses, and the lanes along the curbs stay open.
+#[test]
+fn he_passes_a_crash_on_the_lane_along_the_curb() {
+    let mut street = Street::new();
+    let mut body = street.walker(400.0, false);
+    let house_lane = [
+        tiles_ahead(&street, &body, 4, 0),
+        tiles_ahead(&street, &body, 5, 0),
+    ];
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &house_lane, false);
+    let past = street
+        .map
+        .lattice()
+        .up()
+        .px_of(i64::from(house_lane[1].x) + 1);
+    for _ in 0..240 {
+        street.goes_for(&mut body, STEP);
+        let tile = tiles_ahead(&street, &body, 0, 0);
+        assert!(!house_lane.contains(&tile), "walks into it at {tile:?}");
+    }
+    assert!(body.now().place.x() > past, "he gets past");
+}
+
+#[test]
+fn a_turn_round_the_corner_gives_the_place_at_the_curb_back() {
+    let mut street = Street::new();
+    street.cars.is_full = true;
+    let mut body = street.walker(60.0, true);
+    while street.curbs.waiting.is_empty() {
+        street.goes_for(&mut body, STEP);
+    }
+    let lane = ports::InALane {
+        runs_up: true,
+        corridor: ROAD,
+        lane: 0,
+        direction: 1.0,
+        speed: PACE,
+    };
+    let center = body.lane().place.x();
+    ports::LaneBody::turn_into(&mut body.core, lane, center, STREET);
+    street.goes_for(&mut body, 0.5);
+    let old = |(_, curb, _): &(WalkerId, ports::Curb, ports::CurbPlace)| !curb.runs_up;
+    assert!(!street.curbs.waiting.iter().any(old));
+}
+
+#[test]
+fn who_is_placed_elsewhere_keeps_no_step_of_his_plan_in_his_picture() {
+    let mut street = Street::new();
+    let mut body = street.on_a_plan(400.0);
+    street.goes_for(&mut body, 1.0);
+    street.with(|streets| body.be_placed_anew(streets, 1.0));
+    assert_eq!(body.seen().place_before, body.seen().place);
+    street.is_seen = true;
+    street.goes_for(&mut body, STEP);
+    let travelled = body.seen().travelled;
+    assert!(travelled.abs() < 1.5 * PACE * STEP, "{travelled}");
+}

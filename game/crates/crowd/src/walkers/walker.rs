@@ -1264,3 +1264,6 @@ impl Look {
         self.walks = !stands;
     }
 }
+
+#[cfg(test)]
+mod tests;
