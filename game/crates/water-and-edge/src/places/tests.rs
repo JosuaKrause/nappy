@@ -3,6 +3,7 @@
 
 use super::{Edge, RailRun};
 use base::{Cell, CitySizes, StreetLattice, StreetSizes, Vec2};
+use facts::CityDraft;
 
 fn lattice() -> StreetLattice {
     let street = StreetSizes::new(64, 64, 2, 2);
@@ -63,6 +64,34 @@ fn a_lantern_stands_opposite_every_street_and_every_block_but_the_bridges() {
     assert!(
         lanterns.iter().all(|foot| foot.y() == 1005.0),
         "{lanterns:?}"
+    );
+}
+
+/// A city drawn 64 tiles across and 48 down, whose streets running across are wider than those running up, and whose
+/// main road is the third street running up: its middle is at 2 periods of 512 and half a width of 192.
+#[test]
+fn the_edge_of_a_city_is_where_its_main_road_leaves_its_ground() {
+    let up = StreetSizes::new(64, 64, 2, 2);
+    let across = StreetSizes::new(96, 128, 3, 4);
+    let sizes = CitySizes::new(Cell::new(10, 10), Cell::new(32, 32), &up, &across, 2, 1, 0);
+    let rows = vec!["#".repeat(64); 48];
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let mut draft =
+        CityDraft::drawn(&StreetLattice::new(&sizes, None), &rows).expect("a drawn city");
+    draft.lay_main_road(2);
+    let edge = Edge::of(draft.laid());
+    assert_eq!(edge.tunnel(), Vec2::new(1120.0, 0.0));
+    assert_eq!(edge.bridge(), Vec2::new(1120.0, 1536.0));
+    let [_, east] = edge.rails() else {
+        panic!("two runs: {:?}", edge.rails());
+    };
+    assert_eq!(east.foot, Vec2::new(1239.0, 1540.5));
+    assert_eq!(east.foot.x() + east.length, 2048.0 + 553.0);
+    // Every half period of the streets running up, but for the main road's own.
+    let xs: Vec<f64> = edge.lanterns().iter().map(|foot| foot.x()).collect();
+    assert!(
+        xs.contains(&864.0) && !xs.contains(&1120.0) && xs.contains(&1376.0),
+        "{xs:?}"
     );
 }
 

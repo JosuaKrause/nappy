@@ -158,6 +158,12 @@ fn the_bridge_goes_on_past_the_last_picture_she_has_of_it() {
             .fold(0.0, f64::max);
         assert!(end >= last_seen, "{layer:?} ends at {end}, not {last_seen}");
     }
+    // Nor is it let go of while its far end is all the view shows.
+    let far_end = Rect::new(SPINE - 50.0, last_seen - 100.0, 100.0, 100.0);
+    let (list, pictures) = drawn(0.0, true, far_end);
+    for name in ["bridge_deck", "bridge_tower", "bridge_cables"] {
+        assert!(count(&list, name, &pictures) > 0, "{name}");
+    }
 }
 
 /// The towers and the cables follow one another down with no gap, and the plate hangs whole on the first tower.
@@ -388,18 +394,180 @@ fn a_picture_the_table_has_not_is_left_out_and_named() {
     assert!(EdgeLook::new(&pictures()).missing().next().is_none());
 }
 
-/// A lantern stands up over its foot, so it is drawn while the view shows only what is over it.
+/// The four views beside one side of `reach` each: one that only touches the side, and one that reaches half a px in.
+fn beside(reach: Rect) -> [(&'static str, Rect, Rect); 4] {
+    let (x, y) = (reach.position.x(), reach.position.y());
+    let (wide, high) = (reach.size.x(), reach.size.y());
+    let (right, bottom) = (x + wide, y + high);
+    [
+        (
+            "left",
+            Rect::new(x - 10.0, y, 10.0, high),
+            Rect::new(x - 10.0, y, 10.5, high),
+        ),
+        (
+            "right",
+            Rect::new(right, y, 10.0, high),
+            Rect::new(right - 0.5, y, 10.5, high),
+        ),
+        (
+            "top",
+            Rect::new(x, y - 10.0, wide, 10.0),
+            Rect::new(x, y - 10.0, wide, 10.5),
+        ),
+        (
+            "bottom",
+            Rect::new(x, bottom, wide, 10.0),
+            Rect::new(x, bottom - 0.5, wide, 10.5),
+        ),
+    ]
+}
+
+/// The piece whose pictures `is_its` picks reaches exactly over `reach`: it is drawn whole while the view reaches into
+/// that box from any side, and not at all while the view only touches it.
+fn holds_the_bound(reach: Rect, is_its: impl Fn(&Drawn, &str) -> bool) {
+    let piece = |view: Rect| -> Vec<Drawn> {
+        let (list, pictures) = drawn(0.5, true, view);
+        list.into_iter()
+            .filter(|one| is_its(one, &name_of(one, &pictures)))
+            .collect()
+    };
+    let whole = piece(EVERYWHERE);
+    assert!(!whole.is_empty());
+    let round = whole.iter().map(on).reduce(Rect::merge);
+    assert_eq!(round, Some(reach), "the box round all of the piece");
+    for (side, out, into) in beside(reach) {
+        assert_eq!(piece(out), [], "just out at the {side}");
+        assert_eq!(piece(into), whole, "just in at the {side}");
+    }
+}
+
+/// The front and the mountain are 640 px wide and reach 384 up; the two pools of light reach 44 px below the edge,
+/// further than any picture of the arch.
 #[test]
-fn a_lantern_is_drawn_while_the_view_shows_only_its_head() {
-    let foot = edge().lanterns()[0];
-    let above = Rect::new(foot.x() - 10.0, foot.y() - 80.0, 20.0, 30.0);
-    let (list, pictures) = drawn(0.5, true, above);
-    for name in ["quay_lantern", "quay_lantern_glass"] {
-        assert!(
-            list.iter()
-                .any(|one| name_of(one, &pictures) == name
-                    && on(one).position.x() == foot.x() - 16.0),
-            "{name}"
+fn the_tunnel_is_left_out_only_when_none_of_it_can_be_seen() {
+    holds_the_bound(Rect::new(SPINE - 320.0, -384.0, 640.0, 428.0), |one, _| {
+        one.feet == 0.0
+    });
+}
+
+fn is_ashore(name: &str) -> bool {
+    name.starts_with("bridge_landing")
+        || name.starts_with("bridge_glow")
+        || name == "street_lamp_light"
+}
+
+/// The deck, its shadow, which lies furthest west, and the towers and cables over them, from the shore to the deck's end.
+#[test]
+fn the_length_of_the_bridge_is_left_out_only_when_none_of_it_can_be_seen() {
+    holds_the_bound(
+        Rect::new(SPINE - 290.0, WORLD.y(), 418.0, 1792.0),
+        |one, name| one.feet == WORLD.y() && !is_ashore(name),
+    );
+}
+
+/// The stone ashore reaches 52 px north of the edge and 108 south of it, and the pools 145 px either side.
+#[test]
+fn the_bridges_stone_ashore_is_left_out_only_when_none_of_it_can_be_seen() {
+    holds_the_bound(
+        Rect::new(SPINE - 145.0, WORLD.y() - 52.0, 290.0, 160.0),
+        |one, name| one.feet == WORLD.y() && is_ashore(name),
+    );
+}
+
+/// A run reaches from its first post to its cut end and is as high as its picture.
+#[test]
+fn a_run_of_the_rail_is_left_out_only_when_none_of_it_can_be_seen() {
+    for run in edge().rails() {
+        holds_the_bound(
+            Rect::new(run.foot.x(), 979.5, run.length, 28.0),
+            |one, name| {
+                name == "quay_rail" && (on(one).position.x() < SPINE) == (run.foot.x() < SPINE)
+            },
         );
+    }
+}
+
+/// A lantern stands 82 px over its foot, and the pool round the foot is wider than it and reaches further down.
+#[test]
+fn a_lantern_is_left_out_only_when_none_of_it_can_be_seen() {
+    let foot = edge().lanterns()[0];
+    holds_the_bound(
+        Rect::new(foot.x() - 48.0, foot.y() - 82.0, 96.0, 114.0),
+        |one, name| {
+            name != "quay_rail"
+                && one.feet == foot.y()
+                && (on(one).center().x() - foot.x()).abs() < 1.0
+        },
+    );
+}
+
+/// The rule all the bounds keep: whatever of the whole edge the view meets is on the list drawn for that view. Views all
+/// round both ways out and along the shore, by day and by night, with the power on and off.
+#[test]
+fn no_picture_the_view_meets_is_left_out() {
+    let pictures = pictures();
+    let look = EdgeLook::new(&pictures);
+    let edge = edge();
+    let mut list = DrawList::default();
+    let mut drawn_in = |view: Rect, lamps: f64, is_powered: bool| {
+        list.begin(PictureNow {
+            view,
+            lamps,
+            is_powered,
+            ..PictureNow::default()
+        });
+        look.draw(&edge, 1.0, &pictures, &mut list);
+        list.drawn().to_vec()
+    };
+    for (lamps, is_powered) in [(0.0, true), (0.5, true), (0.0, false)] {
+        let whole = drawn_in(EVERYWHERE, lamps, is_powered);
+        for column in 0..100 {
+            for row in 0..100 {
+                let corner = Vec2::new(
+                    -650.0 + 34.0 * f64::from(column),
+                    -450.0 + 34.0 * f64::from(row),
+                );
+                let view = Rect::at(corner, Vec2::new(20.0, 20.0));
+                let seen = drawn_in(view, lamps, is_powered);
+                for one in whole.iter().filter(|one| on(one).intersects(view)) {
+                    assert!(seen.contains(one), "{view:?} leaves out {one:?}");
+                }
+            }
+        }
+    }
+}
+
+/// What a piece is left out by is read off the pictures: one the table holds wider is kept as far as it reaches, the
+/// dark of a city without power too.
+#[test]
+fn a_wider_picture_is_kept_as_far_as_it_reaches() {
+    let mut table = pictures();
+    for (name, size) in &mut table.0 {
+        if name.ends_with("bridge_tower") || name.ends_with("tunnel_dark_off") {
+            *size = Vec2::new(800.0, size.y());
+        }
+    }
+    let look = EdgeLook::new(&table);
+    for (name, is_powered, view) in [
+        (
+            "bridge_tower",
+            true,
+            Rect::new(SPINE + 660.0, WORLD.y() + 100.0, 10.0, 10.0),
+        ),
+        (
+            "tunnel_dark_off",
+            false,
+            Rect::new(SPINE + 700.0, -50.0, 10.0, 10.0),
+        ),
+    ] {
+        let mut list = DrawList::default();
+        list.begin(PictureNow {
+            view,
+            is_powered,
+            ..PictureNow::default()
+        });
+        look.draw(&edge(), 1.0, &table, &mut list);
+        assert!(count(list.drawn(), name, &table) > 0, "{name}");
     }
 }

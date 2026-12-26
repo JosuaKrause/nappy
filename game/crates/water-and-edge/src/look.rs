@@ -9,12 +9,15 @@
 //! their beams and the cables lie over it. Every mark over her or over a thing is drawn over all of it, and what hangs
 //! over the street says so ([`EdgeLook::overhangs`]).
 //!
+//! **A piece out of view is left out whole, and only once none of it can be seen.** What a piece is left out by is the
+//! box round all that it lays, measured once from the pictures' own sizes, so no picture of it reaches further.
+//!
 //! **The lamps go by the city's own switch.** The lanterns burn when the street lamps do and lay the same light; the
 //! lamps inside the tunnel burn by day too, and all of them are out while the city has no power.
 
 use crate::{Edge, RailRun};
-use base::{Rect, Vec2, floats, palette, tuning};
-use paint::{DrawList, Drawn, LampLight, Layer, Look, PictureId, Pictures, Shape};
+use base::{Rect, Vec2, floats, palette};
+use paint::{DrawList, Drawn, LampLight, Layer, Look, PictureId, PictureNow, Pictures, Shape};
 use rows::city_edge_sizes::{BRIDGE_DECK_PX, DARK_FROM_PX, ROOF_PX};
 
 /// How much further than a car drives the bridge is drawn: she is walked to its end in the escape, and there the view
@@ -23,9 +26,8 @@ const DECK_DRAWN_ON: f64 = 512.0;
 /// How far down the deck and what hangs over it are drawn.
 const DRAWN_LONG: f64 = BRIDGE_DECK_PX + DECK_DRAWN_ON;
 
-/// How wide the front with its mountain is, and how far south of the map's edge it reaches.
+/// How wide the front with its mountain is.
 const FRONT_WIDE: f64 = 640.0;
-const FRONT_BELOW_EDGE: f64 = 10.0;
 
 /// Where the first tower stands, south of the map's edge, and how far it is from one to the next.
 const FIRST_TOWER: f64 = 330.0;
@@ -51,9 +53,6 @@ const LANTERN_FOOT: Vec2 = Vec2::new(16.0, 82.0);
 /// side.
 const TUNNEL_POOL: Vec2 = Vec2::new(-123.0, 12.0);
 const BRIDGE_POOL: Vec2 = Vec2::new(-97.0, -10.0);
-
-/// Half of the side of the square a piece without bounds of its own is near the view by.
-const NEAR_HALF: Vec2 = Vec2::new(256.0, 256.0);
 
 /// The pictures, each with the point of its ground on it, in the picture's own px: the middle of the road at the map's
 /// edge, or for the tower and the plate the middle of the road at the tower. Zero where the picture is laid by another
@@ -147,13 +146,38 @@ const PICTURES: [(&str, Vec2); 24] = [
 #[derive(Clone, Debug)]
 pub struct EdgeLook {
     found: [Option<PictureId>; PICTURES.len()],
+    reach: Reach,
+}
+
+/// How far each piece reaches from the place it stands at: the box round all it lays, or none where the table has no
+/// picture of it. The rail's runs go by their own length and are not here.
+#[derive(Clone, Copy, Debug, Default)]
+struct Reach {
+    tunnel: Option<Rect>,
+    /// The bridge's deck and shadow and what hangs over them, the whole length of it.
+    span: Option<Rect>,
+    /// The stone the bridge comes ashore on, with its lanterns.
+    ashore: Option<Rect>,
+    lantern: Option<Rect>,
 }
 
 impl EdgeLook {
     pub fn new(pictures: &dyn Pictures) -> Self {
-        Self {
+        let mut look = Self {
             found: PICTURES.map(|(name, _)| pictures.find(name)),
-        }
+            reach: Reach::default(),
+        };
+        let at = Vec2::default();
+        look.reach = Reach {
+            tunnel: reach_of(|list| look.tunnel(at, pictures, list)),
+            span: reach_of(|list| {
+                look.deck_and_shadow(at, pictures, list);
+                look.hang(at, pictures, list);
+            }),
+            ashore: reach_of(|list| look.ashore(at, pictures, list)),
+            lantern: reach_of(|list| look.lantern(at, pictures, list)),
+        };
+        look
     }
 
     /// The names of the pictures the table has not: what is not drawn, for the log.
@@ -263,15 +287,6 @@ impl EdgeLook {
     }
 
     fn tunnel(&self, anchor: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
-        let front = Rect::new(
-            -FRONT_WIDE * 0.5,
-            -ROOF_PX,
-            FRONT_WIDE,
-            ROOF_PX + FRONT_BELOW_EDGE,
-        );
-        if !list.shows(Rect::at(anchor + front.position, front.size)) {
-            return;
-        }
         let is_powered = list.now().is_powered;
         // The foot of the front, and the mountain beside it.
         let foot = Piece::new(anchor, Layer::Entities);
@@ -313,34 +328,25 @@ impl EdgeLook {
         }
     }
 
-    fn bridge(&self, anchor: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
-        // The deck and its shadow, and what hangs over them, have one stretch, the whole bridge.
-        let long = Rect::at(
-            anchor + Vec2::new(SHADOWS_AT[0], -256.0),
-            Vec2::new(-SHADOWS_AT[0] * 2.0, DRAWN_LONG + 512.0),
+    fn deck_and_shadow(&self, anchor: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
+        let ground = Piece::new(anchor, Layer::Buildings);
+        self.shadow(ground, pictures, list);
+        self.deck(ground, pictures, list);
+    }
+
+    /// The stone the bridge comes ashore on, among the walkers, and the two lanterns on it.
+    fn ashore(&self, anchor: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
+        let ends = Piece::new(anchor, Layer::Entities);
+        for part in [Named::BridgeLandingWest, Named::BridgeLandingEast] {
+            self.lay(part, Vec2::default(), ends, pictures, list);
+        }
+        self.light(
+            [Named::BridgeGlowWest, Named::BridgeGlowEast],
+            BRIDGE_POOL,
+            ends,
+            pictures,
+            list,
         );
-        let is_near = list.shows(long);
-        if is_near {
-            let deck = Piece::new(anchor, Layer::Buildings);
-            self.shadow(deck, pictures, list);
-            self.deck(deck, pictures, list);
-        }
-        if list.shows(Rect::at(anchor - NEAR_HALF, NEAR_HALF * 2.0)) {
-            let ends = Piece::new(anchor, Layer::Entities);
-            for part in [Named::BridgeLandingWest, Named::BridgeLandingEast] {
-                self.lay(part, Vec2::default(), ends, pictures, list);
-            }
-            self.light(
-                [Named::BridgeGlowWest, Named::BridgeGlowEast],
-                BRIDGE_POOL,
-                ends,
-                pictures,
-                list,
-            );
-        }
-        if is_near {
-            self.hang(Piece::new(anchor, Layer::Overhangs), pictures, list);
-        }
     }
 
     /// The deck, laid end to end, so that it never stops short of the last picture of the escape.
@@ -393,7 +399,8 @@ impl EdgeLook {
     }
 
     /// The towers, the plate with the bridge's name on the first one, and the cables between.
-    fn hang(&self, piece: Piece, pictures: &dyn Pictures, list: &mut DrawList) {
+    fn hang(&self, anchor: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
+        let piece = Piece::new(anchor, Layer::Overhangs);
         let Some((_, tower)) = self.sized(Named::BridgeTower, pictures) else {
             return;
         };
@@ -449,13 +456,13 @@ impl EdgeLook {
     /// One run of the rail: its segments laid end to end eastward, the last cut where the run ends. Drawn as a whole or
     /// not at all, so the rail is never partly there.
     fn rail(&self, run: RailRun, pictures: &dyn Pictures, list: &mut DrawList) {
-        let stretch = Rect::at(
-            run.foot - Vec2::new(0.0, RAIL_FOOT_IN_PICTURE),
-            Vec2::new(run.length, tuning::TILE_SIZE as f64),
-        );
         let Some((picture, size)) = self.sized(Named::Rail, pictures) else {
             return;
         };
+        let stretch = Rect::at(
+            run.foot - Vec2::new(0.0, RAIL_FOOT_IN_PICTURE),
+            Vec2::new(run.length, size.y()),
+        );
         if !list.shows(stretch) {
             return;
         }
@@ -473,9 +480,6 @@ impl EdgeLook {
 
     /// A lantern, and its glass and light where the street lamps burn.
     fn lantern(&self, foot: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
-        if !list.shows(Rect::at(foot - NEAR_HALF, NEAR_HALF * 2.0)) {
-            return;
-        }
         let piece = Piece::new(foot, Layer::Entities);
         self.lay(Named::Lantern, Vec2::default(), piece, pictures, list);
         let (Some(glass), Some(rect)) = (
@@ -505,15 +509,56 @@ impl Piece {
     }
 }
 
+/// The box round every picture `lay` puts on a list, with every lamp burning and both with the power on and off, so that
+/// nothing it can ever show is outside.
+fn reach_of(lay: impl Fn(&mut DrawList)) -> Option<Rect> {
+    let mut list = DrawList::default();
+    let mut reach: Option<Rect> = None;
+    for is_powered in [true, false] {
+        list.begin(PictureNow {
+            lamps: 1.0,
+            is_powered,
+            ..PictureNow::default()
+        });
+        lay(&mut list);
+        for drawn in list.drawn() {
+            if let Shape::Picture { on, .. } | Shape::Part { on, .. } = drawn.what {
+                reach = Some(reach.map_or(on, |so_far| so_far.merge(on)));
+            }
+        }
+    }
+    reach
+}
+
+/// Whether the view meets the reach of a piece that stands at `at`.
+fn is_near(reach: Option<Rect>, at: Vec2, list: &DrawList) -> bool {
+    reach.is_some_and(|reach| list.shows(Rect::at(at + reach.position, reach.size)))
+}
+
 impl Look<Edge> for EdgeLook {
     fn draw(&self, seen: &Edge, _between: f64, pictures: &dyn Pictures, list: &mut DrawList) {
-        self.tunnel(seen.tunnel(), pictures, list);
-        self.bridge(seen.bridge(), pictures, list);
+        let tunnel = seen.tunnel();
+        if is_near(self.reach.tunnel, tunnel, list) {
+            self.tunnel(tunnel, pictures, list);
+        }
+        let bridge = seen.bridge();
+        let has_span = is_near(self.reach.span, bridge, list);
+        if has_span {
+            self.deck_and_shadow(bridge, pictures, list);
+        }
+        if is_near(self.reach.ashore, bridge, list) {
+            self.ashore(bridge, pictures, list);
+        }
+        if has_span {
+            self.hang(bridge, pictures, list);
+        }
         for run in seen.rails() {
             self.rail(*run, pictures, list);
         }
         for foot in seen.lanterns() {
-            self.lantern(*foot, pictures, list);
+            if is_near(self.reach.lantern, *foot, list) {
+                self.lantern(*foot, pictures, list);
+            }
         }
     }
 }

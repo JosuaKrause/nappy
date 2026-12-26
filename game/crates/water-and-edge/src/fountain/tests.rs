@@ -73,10 +73,35 @@ fn the_water_lies_on_the_stone_at_its_ground_point_and_sorts_with_it() {
     );
 }
 
+/// The water is drawn while the view reaches into its picture from any side, and not while the view only touches it.
 #[test]
-fn far_from_the_view_nothing_is_drawn() {
-    let away = Rect::new(2000.0, 2000.0, 100.0, 100.0);
-    assert!(drawn(0.0, Vec2::new(0.0, 0.0), away).is_empty());
+fn the_water_is_left_out_only_when_none_of_it_can_be_seen() {
+    let foot = Vec2::new(300.0, 200.0);
+    let ground = park_things::ground(&park_things::water("fountain", 0));
+    let (x, y) = (foot.x() - ground.x(), foot.y() - ground.y());
+    let (right, bottom) = (x + 50.0, y + 40.0);
+    let sides = [
+        (
+            Rect::new(x - 10.0, y, 10.0, 40.0),
+            Rect::new(x - 10.0, y, 10.5, 40.0),
+        ),
+        (
+            Rect::new(right, y, 10.0, 40.0),
+            Rect::new(right - 0.5, y, 10.5, 40.0),
+        ),
+        (
+            Rect::new(x, y - 10.0, 50.0, 10.0),
+            Rect::new(x, y - 10.0, 50.0, 10.5),
+        ),
+        (
+            Rect::new(x, bottom, 50.0, 10.0),
+            Rect::new(x, bottom - 0.5, 50.0, 10.5),
+        ),
+    ];
+    for (out, into) in sides {
+        assert!(drawn(0.0, foot, out).is_empty(), "{out:?}");
+        assert_eq!(drawn(0.0, foot, into).len(), 1, "{into:?}");
+    }
 }
 
 #[test]
