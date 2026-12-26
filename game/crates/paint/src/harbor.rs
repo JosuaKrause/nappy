@@ -46,8 +46,41 @@ impl Harbor {
 
     /// Lays the water of one tile, cut where the picture turns over.
     pub fn lay_water(self, tile: Rect, list: &mut DrawList) {
-        let _ = (self, tile, list);
-        todo!()
+        let mut band = floats::floori((tile.position.y() - self.foot) / Self::DEEP);
+        let mut left = tile;
+        while left.has_area() {
+            let top = self.foot + band as f64 * Self::DEEP;
+            let foot = floats::minf(left.end().y(), top + Self::DEEP);
+            let piece = Rect::at(
+                left.position,
+                Vec2::new(left.size.x(), foot - left.position.y()),
+            );
+            let is_upside_down = band % 2 == 1;
+            let from = if is_upside_down {
+                self.foot + top + Self::DEEP - piece.end().y()
+            } else {
+                self.foot + piece.position.y() - top
+            };
+            let on_picture = Rect::at(Vec2::new(piece.position.x(), from), piece.size);
+            list.add(Drawn::new(
+                Layer::Ground,
+                tile.end().y(),
+                Shape::Harbor {
+                    picture: HarborPicture::Water,
+                    part: self.region_for(on_picture),
+                    on: piece,
+                    is_upside_down,
+                },
+            ));
+            let next = piece.end().y();
+            left = Rect::new(
+                left.position.x(),
+                next,
+                left.size.x(),
+                left.end().y() - next,
+            );
+            band += 1;
+        }
     }
 
     /// Lays the wet stone and the splash on the wall over this tile, over what is laid of the wall itself.
@@ -72,3 +105,6 @@ impl Harbor {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

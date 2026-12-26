@@ -229,7 +229,7 @@ impl Traffic for TheirCars {
         unreachable!("a walker holds no box")
     }
     /// The next answer of the old game, whoever asks: who asked is compared after the step.
-    fn has_a_gap(&self, over: &WalkOver, _: &TrafficSignals, _: &RoadShare) -> bool {
+    fn has_a_gap(&mut self, over: &WalkOver, _: &TrafficSignals, _: &RoadShare) -> bool {
         self.asked.borrow_mut().push((over.who, Question::of(over)));
         let next = self.answers.borrow_mut().pop_front();
         next.is_some_and(|(_, found)| found)
@@ -248,7 +248,7 @@ impl Traffic for TheirCars {
     fn told_to_stand(&mut self) -> Vec<WalkerId> {
         Vec::new()
     }
-    fn hold_entries(&mut self, _: Option<Vec<Rect>>) {}
+    fn hold_entries(&mut self, _: Option<ports::HeldGround>) {}
     fn let_entries_in(&mut self) {}
     fn holds_every_entry(&self) -> bool {
         false
@@ -413,7 +413,7 @@ fn holds_to(name: &str, met: &mut Met) -> Result<(), String> {
     let has_all = read.yes();
     let map = city(seed);
     let mut today = ground(read, &map, day);
-    let kit = Kit::new(&map);
+    let kit = Kit::new(&map, &rows::PictureSizes::default());
     let mut curbs = Curbs::new(&map, kit.curb_grounds());
     let mut huts = Huts::new(map.lattice());
     let doors: Vec<(GateId, Vec2)> = (0..read.small())

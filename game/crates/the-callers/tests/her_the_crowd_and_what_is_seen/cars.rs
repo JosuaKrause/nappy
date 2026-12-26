@@ -1,5 +1,5 @@
 //! `gap_in_the_traffic.gd`, `people_on_the_road.gd`, `car_over_a_line.gd` over [`Traffic`]'s own arguments.
-use base::{Cell, OrderedMap, Rect, Vec2, crowd_numbers as numbers, tuning};
+use base::{Cell, OrderedMap, Vec2, crowd_numbers as numbers, tuning};
 use facts::{RoadShare, TrafficSignals};
 use ports::*;
 
@@ -124,7 +124,7 @@ impl Traffic for Road {
     fn is_held_across(&self, junction: Cell, arms: u8) -> bool {
         false
     }
-    fn has_a_gap(&self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool {
+    fn has_a_gap(&mut self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool {
         self.is_there(over, lights, road)
     }
     fn sets_out(&mut self, over: &WalkOver) {
@@ -175,7 +175,7 @@ impl Traffic for Road {
         }
         answer
     }
-    fn hold_entries(&mut self, on: Option<Vec<Rect>>) {}
+    fn hold_entries(&mut self, on: Option<HeldGround>) {}
     fn let_entries_in(&mut self) {}
     fn holds_every_entry(&self) -> bool {
         false

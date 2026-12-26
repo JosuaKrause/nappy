@@ -4,15 +4,19 @@
 use super::entry_hold::CarEntryHold;
 use super::gap::GapInTheTraffic;
 use super::index::TrafficIndex;
+use super::on_the_street::{CarOnTheStreet, TheStreets};
 use super::people::PeopleOnTheRoad;
-use base::{Cell, Rect, Vec2};
+use base::{Cell, StreetLattice, Vec2};
 use facts::{RoadShare, TrafficSignals};
-use ports::{CarId, CrowdId, LaneBodyNow, LaneKey, RoadBefore, Traffic, WalkOver, WalkerId};
+use ports::{
+    CarId, CrowdId, HeldGround, LaneBodyNow, LaneKey, RoadBefore, Traffic, WalkOver, WalkerId,
+};
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct Road {
+    streets: TheStreets,
     /// Every car as it is now, in the crowd's order.
-    cars: Vec<LaneBodyNow>,
+    cars: Vec<CarOnTheStreet>,
     index: TrafficIndex,
     people: PeopleOnTheRoad,
     gap: GapInTheTraffic,
@@ -20,20 +24,60 @@ pub struct Road {
 }
 
 impl Road {
-    /// The line of `car` in [`Road::cars`].
-    fn line_of(&self, car: CarId) -> Option<usize> {
-        self.cars
-            .iter()
-            .position(|kept| kept.id == CrowdId::Car(car))
+    /// The road of a city, with nobody on it yet.
+    pub fn new(lattice: &StreetLattice) -> Self {
+        Self {
+            streets: TheStreets::new(lattice),
+            cars: Vec::new(),
+            index: TrafficIndex::default(),
+            people: PeopleOnTheRoad::default(),
+            gap: GapInTheTraffic::default(),
+            entries: CarEntryHold::default(),
+        }
+    }
+    /// The line of `car` in [`Road::cars`]. The crowd's order is that of the numbers, whoever comes later at its end, so it
+    /// is found by halves; a list in another order is looked through.
+    fn line_of(&self, car: CrowdId) -> Option<usize> {
+        let line = self.cars.partition_point(|kept| kept.id() < car);
+        if self.cars.get(line).is_some_and(|kept| kept.id() == car) {
+            return Some(line);
+        }
+        self.cars.iter().position(|kept| kept.id() == car)
     }
 }
 
 impl Traffic for Road {
     fn rebuild(&mut self, cars: &[LaneBodyNow]) {
-        todo!()
+        let is_the_same_list = self.cars.len() == cars.len()
+            && self
+                .cars
+                .iter()
+                .zip(cars)
+                .all(|(kept, car)| kept.id() == car.id);
+        if is_the_same_list {
+            for (kept, car) in self.cars.iter_mut().zip(cars) {
+                kept.is_now(car, &self.streets);
+            }
+        } else {
+            // What was gathered names the cars by their lines in this list.
+            self.gap.empty();
+            let streets = &self.streets;
+            self.cars.clear();
+            self.cars
+                .extend(cars.iter().map(|car| CarOnTheStreet::new(car, streets)));
+        }
+        self.index
+            .rebuild(cars.iter().map(|car| (car.lane, car.along)));
     }
     fn sees(&mut self, body: &LaneBodyNow) {
-        todo!()
+        match body.id {
+            CrowdId::Walker(who) => self.people.sees(who, body),
+            CrowdId::Car(_) => {
+                if let Some(line) = self.line_of(body.id) {
+                    self.cars[line].is_now(body, &self.streets);
+                }
+            }
+        }
     }
     fn a_step_goes_by(&mut self) {
         self.people.a_step_goes_by();
@@ -67,8 +111,9 @@ impl Traffic for Road {
     fn is_held_across(&self, junction: Cell, arms: u8) -> bool {
         self.index.is_held_across(junction, arms)
     }
-    fn has_a_gap(&self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool {
-        self.gap.is_there(over, &self.cars, lights, road)
+    fn has_a_gap(&mut self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool {
+        self.gap
+            .is_there(over, &self.cars, &self.streets, lights, road)
     }
     fn sets_out(&mut self, over: &WalkOver) {
         self.people.sets_out(over);
@@ -80,8 +125,8 @@ impl Traffic for Road {
         self.people.where_they_are()
     }
     fn road_before(&mut self, car: CarId) -> RoadBefore {
-        match self.line_of(car) {
-            Some(line) => self.people.before(&self.cars[line]),
+        match self.line_of(CrowdId::Car(car)) {
+            Some(line) => self.people.before(&self.cars[line], &self.streets),
             None => RoadBefore::EMPTY,
         }
     }
@@ -91,8 +136,11 @@ impl Traffic for Road {
     fn told_to_stand(&mut self) -> Vec<WalkerId> {
         self.people.told_to_stand()
     }
-    fn hold_entries(&mut self, on: Option<Vec<Rect>>) {
-        self.entries = on.map_or(CarEntryHold::Everywhere, CarEntryHold::On);
+    fn hold_entries(&mut self, on: Option<HeldGround>) {
+        // A hold on the whole city stays one until the cars are let in, whatever patch is named meanwhile.
+        if !self.entries.holds_every_entry() {
+            self.entries = on.map_or(CarEntryHold::Everywhere, CarEntryHold::On);
+        }
     }
     fn let_entries_in(&mut self) {
         self.entries = CarEntryHold::Free;
@@ -104,3 +152,6 @@ impl Traffic for Road {
         self.entries.holds_the_entry_at(at)
     }
 }
+
+#[cfg(test)]
+mod tests;

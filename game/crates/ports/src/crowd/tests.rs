@@ -1,7 +1,10 @@
-use super::{Berth, Curb, CurbLines, CurbPlace, FakeCrowd, FakeTraffic, HutLines, InLine, LaneKey};
+use super::{
+    Berth, Curb, CurbLines, CurbPlace, FakeCrowd, FakeTraffic, HeldGround, HutLines, InLine,
+    LaneKey,
+};
 use crate::WalkerId;
 use base::vehicle_footprint::CROWD_CAR;
-use base::{StreetLane, Vec2, VehicleFootprint};
+use base::{Rect, StreetLane, Vec2, VehicleFootprint};
 use facts::{DrivenWay, GateId, LaneRun};
 
 #[test]
@@ -243,4 +246,35 @@ fn a_lane_has_room_for_a_car_up_to_a_px_from_the_middle_of_the_road() {
     assert!(near(Berth::spare_in(&lane, 23.2), 7.8));
     assert_eq!(Berth::spare_in(&lane, 31.0), 0.0);
     assert_eq!(Berth::spare_in(&lane, 40.0), 0.0, "one too wide has none");
+}
+
+/// Across and along are added up, as a car drives them: a corner of the area grown on every side is not on it.
+#[test]
+fn held_ground_reaches_as_far_as_a_car_drives_to_it_by_road() {
+    let held = HeldGround {
+        area: Rect::new(100.0, 200.0, 50.0, 80.0),
+        drive: 40.0,
+    };
+    for (x, y) in [
+        (120.0, 220.0),
+        (60.0, 200.0),
+        (190.0, 280.0),
+        (150.0, 160.0),
+        (100.0, 320.0),
+        (80.0, 180.0),
+        (170.0, 300.0),
+    ] {
+        assert!(held.covers(Vec2::new(x, y)), "{x} {y}");
+    }
+    for (x, y) in [
+        (59.0, 200.0),
+        (191.0, 280.0),
+        (150.0, 159.0),
+        (100.0, 321.0),
+        (79.0, 180.0),
+        (171.0, 300.0),
+        (65.0, 165.0),
+    ] {
+        assert!(!held.covers(Vec2::new(x, y)), "{x} {y}");
+    }
 }

@@ -44,7 +44,7 @@ impl Street {
         };
         field.center_on(city, Self::at(&map, 0.0));
         Self {
-            kit: Kit::new(&map),
+            kit: Kit::new(&map, &rows::PictureSizes::default()),
             huts: Huts::new(map.lattice()),
             lights: TrafficSignals::new(&map),
             map,

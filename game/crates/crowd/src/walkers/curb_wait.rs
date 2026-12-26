@@ -466,7 +466,7 @@ impl WaitAtTheCurb {
             self.keep_the_line(body);
         }
     }
-    fn is_there_a_gap(&self, lane: &LaneNow, streets: &Streets<'_>) -> bool {
+    fn is_there_a_gap(&self, lane: &LaneNow, streets: &mut Streets<'_>) -> bool {
         let over = self.walks_over(lane, self.has_waited.unwrap_or(0.0));
         streets
             .traffic
