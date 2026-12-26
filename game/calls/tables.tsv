@@ -1703,11 +1703,11 @@ day-flow	CityMap	tile_type_at_world	calls	3	src/day/day_controller.gd:228	facts:
 hints	CityMap	tile_type_at_world	calls	1	src/player/hints/head_home_watcher.gd:61	facts::CityNow::tile_type_at_world
 street-things	CityMap	tile_type_at_world	calls	4	src/city/city.gd:545	facts::CityNow::tile_type_at_world
 the-run-log	CityMap	tile_type_at_world	calls	5	src/telemetry/telemetry_observer.gd:339	facts::CityNow::tile_type_at_world
-city-dressing	CityMap	tile_types	calls	1	src/city/garbage_sacks.gd:349	facts::Today::tile_types
-the-run-log	CityMap	tile_types	calls	1	src/telemetry/telemetry_map.gd:195	facts::Today::tile_types
-dawn-draws	CityMap	tiles_of_type	calls	2	src/events/model/day_locations.gd:187	facts::Today::tiles_of_type
-resistance	CityMap	tiles_of_type	calls	5	src/resistance/neighbor_starts.gd:54	facts::Today::tiles_of_type
-street-judge	CityMap	tiles_of_type	calls	1	src/events/model/row_ground.gd:331	facts::Today::tiles_of_type
+city-dressing	CityMap	tile_types	calls	1	src/city/garbage_sacks.gd:349	facts::CityNow::tile_types
+the-run-log	CityMap	tile_types	calls	1	src/telemetry/telemetry_map.gd:195	facts::CityNow::tile_types
+dawn-draws	CityMap	tiles_of_type	calls	2	src/events/model/day_locations.gd:187	facts::CityNow::tiles_of_type
+resistance	CityMap	tiles_of_type	calls	5	src/resistance/neighbor_starts.gd:54	facts::CityNow::tiles_of_type
+street-judge	CityMap	tiles_of_type	calls	1	src/events/model/row_ground.gd:331	facts::CityNow::tiles_of_type
 city-making	CityMap	tiles_snapshot	calls	1	src/city/city_generator.gd:1783	facts::CityDraft::tiles_snapshot
 city-dressing	CityMap	tree_move_from	calls	1	src/city/street_trees.gd:187	facts::AuthoredScene::tree_moves
 city-dressing	CityMap	tutorial_ground	calls	3	src/city/street_fixture_plan.gd:103	facts::CityMap::tutorial_ground

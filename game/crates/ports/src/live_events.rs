@@ -319,7 +319,7 @@ pub fn obstruct_with(
     if stance.row().stands_as_a_fixed_body() {
         for piece in stance.pieces() {
             if let Some(lanes) = &mut shut {
-                piece.shut_lanes(ground.grid(), lanes);
+                piece.shut_lanes(lanes);
             }
             for tile in piece.tiles(ground.grid()) {
                 if !tiles.contains(&tile) {
@@ -328,7 +328,7 @@ pub fn obstruct_with(
             }
         }
         if let Some(lanes) = &mut shut {
-            lanes.shut_to_walkers(&stance.lanes_beside_it_she_cannot_pass());
+            lanes.shut_to_walkers(&stance.lanes_beside_it_she_cannot_pass(&*ground));
         }
     }
     ground.obstruct(owner, &tiles, shut.as_ref());
@@ -944,6 +944,60 @@ impl<W: WorldMap> WorldMap for FakeGround<W> {
     fn walk_tiles(&self) -> &[u8] {
         self.world.walk_tiles()
     }
+    fn has_ground(&self) -> bool {
+        self.world.has_ground()
+    }
+    fn walkable_lut(&self) -> &[u8] {
+        self.world.walkable_lut()
+    }
+    fn ground_lets(&self, tile: Cell, layers: i64) -> bool {
+        self.world.ground_lets(tile, layers)
+    }
+    fn ground_stops(&self, tile: Cell, layers: i64, from: Vec2, to: Vec2) -> bool {
+        self.world.ground_stops(tile, layers, from, to)
+    }
+    fn is_open_to_sight(&self, x: i64, y: i64) -> bool {
+        self.world.is_open_to_sight(x, y)
+    }
+    fn ground_for(&self, mover: facts::Mover) -> Vec<i32> {
+        self.world.ground_for(mover)
+    }
+    fn lattice(&self) -> Option<&base::StreetLattice> {
+        self.world.lattice()
+    }
+    fn is_street(&self, tile: Cell) -> bool {
+        self.world.is_street(tile)
+    }
+    fn is_carriageway(&self, tile: Cell) -> bool {
+        self.world.is_carriageway(tile)
+    }
+    fn is_crossing(&self, tile: Cell) -> bool {
+        self.world.is_crossing(tile)
+    }
+    fn sidewalk_inward(&self, tile: Cell) -> Cell {
+        self.world.sidewalk_inward(tile)
+    }
+    fn corridor_offsets(&self, tile: Cell) -> Cell {
+        self.world.corridor_offsets(tile)
+    }
+    fn junction_box_at(&self, tile: Cell) -> Cell {
+        self.world.junction_box_at(tile)
+    }
+    fn street_kind_at(&self, vertical: bool, tile: Cell) -> base::StreetKind {
+        self.world.street_kind_at(vertical, tile)
+    }
+    fn alley_at(&self, tile: Cell) -> base::CellRect {
+        self.world.alley_at(tile)
+    }
+    fn lot_at(&self, tile: Cell) -> base::CellRect {
+        self.world.lot_at(tile)
+    }
+    fn slope_dir_at(&self, world_position: Vec2) -> i64 {
+        self.world.slope_dir_at(world_position)
+    }
+    fn goes_along_a_wall_from(&self) -> f64 {
+        self.world.goes_along_a_wall_from()
+    }
 }
 
 impl<W: WorldMap> HoldsGround for FakeGround<W> {
@@ -1028,6 +1082,45 @@ impl WorldMap for FakeCity {
     }
     fn walk_tiles(&self) -> &[u8] {
         self.today.walk_tiles()
+    }
+    fn walkable_lut(&self) -> &[u8] {
+        &facts::Tile::WALKABLE
+    }
+    fn ground_lets(&self, tile: Cell, layers: i64) -> bool {
+        self.now().ground_lets(tile, layers)
+    }
+    fn is_open_to_sight(&self, x: i64, y: i64) -> bool {
+        self.now().is_open_to_sight(x, y)
+    }
+    fn ground_for(&self, mover: facts::Mover) -> Vec<i32> {
+        self.now().ground_for(mover)
+    }
+    fn is_street(&self, tile: Cell) -> bool {
+        self.now().is_street(tile)
+    }
+    fn is_carriageway(&self, tile: Cell) -> bool {
+        self.now().is_carriageway(tile)
+    }
+    fn is_crossing(&self, tile: Cell) -> bool {
+        self.now().is_crossing(tile)
+    }
+    fn sidewalk_inward(&self, tile: Cell) -> Cell {
+        self.now().sidewalk_inward(tile)
+    }
+    fn corridor_offsets(&self, tile: Cell) -> Cell {
+        self.now().corridor_offsets(tile)
+    }
+    fn junction_box_at(&self, tile: Cell) -> Cell {
+        self.now().junction_box_at(tile)
+    }
+    fn street_kind_at(&self, vertical: bool, tile: Cell) -> base::StreetKind {
+        self.now().street_kind_at(vertical, tile)
+    }
+    fn alley_at(&self, tile: Cell) -> base::CellRect {
+        self.now().alley_at(tile)
+    }
+    fn lot_at(&self, tile: Cell) -> base::CellRect {
+        self.now().lot_at(tile)
     }
 }
 
