@@ -54,33 +54,51 @@ impl WarningSpec {
     /// A warning that lasts `seconds`: announced, moving through it, not warned of first, with the default
     /// notice.
     pub fn lasting(seconds: f64) -> Self {
-        todo!()
+        Self {
+            seconds,
+            holds_still: false,
+            announced: true,
+            warned_first: false,
+            badge_notice: base::tuning::OFFSCREEN_NOTICE,
+            by_the_raised_hand_alone: false,
+            seen_until_within: -1.0,
+        }
     }
 
     /// The same warning, holding still through its telegraph.
     pub fn holding_still(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.holds_still = true;
+        next
     }
 
     /// The same warning with its coming not announced at the screen edge.
     pub fn unannounced(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.announced = false;
+        next
     }
 
     /// The same warning for a row warned of before it exists.
     pub fn warned_first(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.warned_first = true;
+        next
     }
 
     /// The same warning with its badge up alone for `seconds`. The day-3 dog's half second is the timing the
     /// other pursuers are fitted to (PLAYTEST-145 9); `_badge_notice` says which rows read it.
     pub fn badged_for(&self, seconds: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.badge_notice = seconds;
+        next
     }
 
     /// The same warning given by the raised hand alone (see `_by_the_raised_hand_alone`).
     pub fn by_the_raised_hand_alone(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.by_the_raised_hand_alone = true;
+        next
     }
 
     /// **The same warning, run from the tick she sees the whole of the thing, for `seconds`, or until it is
@@ -88,52 +106,59 @@ impl WarningSpec {
     /// is loud a moment later. The two numbers are one setting. The dog the director sends her on day 1's
     /// tutorial street is the one that asks for it.
     pub fn from_the_moment_she_sees_it(&self, seconds: f64, near: f64) -> Self {
-        todo!()
+        debug_assert!(seconds > 0.0, "a warning is a stretch of time");
+        debug_assert!(near >= 0.0, "how near is a distance");
+        let mut next = self.clone();
+        next.seconds = seconds;
+        next.seen_until_within = near;
+        next
     }
 
     /// The same warning, no longer than `seconds`: the copy warned first has its badge cut to
     /// `tuning::WARNING_ALONE_MAX`.
     pub fn cut_to(&self, seconds: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.seconds = self.seconds.min(seconds);
+        next
     }
 
     /// How long its telegraph lasts, in seconds.
     pub fn telegraphs_for(&self) -> f64 {
-        todo!()
+        self.seconds
     }
 
     /// Whether it holds still through its telegraph.
     pub fn holds_still(&self) -> bool {
-        todo!()
+        self.holds_still
     }
 
     /// Whether its warning begins when she sees the whole of it rather than when it exists.
     pub fn begins_when_she_sees_it(&self) -> bool {
-        todo!()
+        self.seen_until_within >= 0.0
     }
 
     /// How near her it may come, in px, before a warning that begins when she sees it is over.
     pub fn over_within(&self) -> f64 {
-        todo!()
+        self.seen_until_within
     }
 
     /// Whether its coming is announced at the screen edge.
     pub fn telegraphs_its_coming(&self) -> bool {
-        todo!()
+        self.announced
     }
 
     /// Whether it only enters the world under a warning that runs before it exists.
     pub fn is_warned_first(&self) -> bool {
-        todo!()
+        self.warned_first
     }
 
     /// Whether the man warns by his raised hand alone while he stands for his notice.
     pub fn warns_by_the_raised_hand_alone(&self) -> bool {
-        todo!()
+        self.by_the_raised_hand_alone
     }
 
     /// How many seconds of notice it gives from off screen: its badge alone, for a row warned of first.
     pub fn badge_notice(&self) -> f64 {
-        todo!()
+        self.badge_notice
     }
 }
