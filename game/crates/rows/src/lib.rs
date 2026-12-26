@@ -84,6 +84,8 @@ pub mod site_crew;
 pub mod street_filling;
 pub mod street_loop;
 pub mod take_spec;
+#[cfg(test)]
+mod test_art;
 pub mod texts;
 pub mod thought_spec;
 pub mod trash_kit;

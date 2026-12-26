@@ -1,8 +1,9 @@
 extends RefCounted
 ## The questions `street.gd` puts to the old game, and the answers as it writes them down.
 ##
-## One line an answer: the question, a tab, the answer. A number is written as it is where it is a whole one under a
-## billion, and as the eight bytes of its 64 bits, low byte first, where not, so that no digit is lost.
+## One line an answer: the question, a tab, the answer. A number is written as its bits, never its decimals: the
+## eight bytes of a `float` and the four of each part of a place, low byte first. A whole number (`int`) is written
+## as it is.
 
 var _lines: PackedStringArray = []
 
@@ -39,10 +40,14 @@ func _ends(names: Array) -> Array:
 func _number(value: float) -> String:
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_double(value)
-	var bytes := buffer.data_array.hex_encode()
-	if is_finite(value) and value == floorf(value) and absf(value) < 1e9 and bytes != "0000000000000080":
-		return str(int(value))
-	return "0x" + bytes
+	return buffer.data_array.hex_encode()
+
+
+## One part of a place, in the 32 bits it has.
+func _part(value: float) -> String:
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_float(value)
+	return buffer.data_array.hex_encode()
 
 
 func _text(value: Variant) -> String:
@@ -57,7 +62,7 @@ func _text(value: Variant) -> String:
 			return str(value)
 		TYPE_VECTOR2:
 			var v: Vector2 = value
-			return "(%s,%s)" % [_number(v.x), _number(v.y)]
+			return "(%s,%s)" % [_part(v.x), _part(v.y)]
 		TYPE_RECT2:
 			var r: Rect2 = value
 			return "[%s,%s]" % [_text(r.position), _text(r.size)]

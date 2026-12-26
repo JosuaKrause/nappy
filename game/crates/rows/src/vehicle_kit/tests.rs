@@ -1,1 +1,199 @@
+//! Carried over from `tests/test_vehicle_kit.gd`: the table against the pictures it names, the membership of the
+//! pages and the numbers the renders wrote beside them. A ground point, a margin and a corner are held twice, so
+//! that neither a number nor a picture moves alone. What asks a turning wheel waits for
+//! `base::rolling_wheels`'s body; the box in her view and the doors' places are other crates'.
 
+use super::*;
+use crate::test_art;
+use base::Json;
+use std::collections::BTreeSet;
+
+/// The view a heading is seen in, as `canvas_margins()` is keyed.
+fn view(way: &str) -> &'static str {
+    match way {
+        "east" | "west" => "side",
+        "south" => "front",
+        "north" => "back",
+        "south-east" | "south-west" => "front_diagonal",
+        _ => "back_diagonal",
+    }
+}
+
+/// Every picture a vehicle names, but its wheels.
+fn named_by(vehicle: &VehicleKit) -> Vec<String> {
+    let mut names = Vec::new();
+    for way in vehicle.headings() {
+        names.push(vehicle.body(way));
+        names.push(vehicle.shadow(way));
+        for overlay in vehicle.doors(way).iter().chain(vehicle.people(way)) {
+            names.push(overlay.picture().to_owned());
+        }
+        for lamp in vehicle.lamps() {
+            if vehicle.shows_lamp(way, lamp) {
+                names.push(vehicle.lamp(way, lamp));
+            }
+        }
+    }
+    names
+}
+
+/// The pictures of the page `page`, by the names a row would use.
+fn members_of(page: &str) -> BTreeSet<String> {
+    test_art::json("assets/atlases/membership.json")
+        .get("groups")
+        .and_then(|groups| groups.get(page))
+        .and_then(|group| group.get("members"))
+        .and_then(Json::as_list)
+        .expect("the page's members")
+        .iter()
+        .filter_map(Json::as_str)
+        .filter_map(|member| {
+            member
+                .strip_prefix("art/")
+                .and_then(|path| path.rsplit_once('.'))
+                .map(|(name, _)| name.to_owned())
+        })
+        .collect()
+}
+
+#[test]
+fn every_row_has_a_name_of_its_own() {
+    let all = VehicleKit::all();
+    let names: BTreeSet<&str> = all.iter().map(VehicleKit::name).collect();
+    assert!(!all.is_empty());
+    assert_eq!(names.len(), all.len());
+}
+
+#[test]
+fn every_picture_is_there_and_on_the_vehicles_page() {
+    for vehicle in VehicleKit::all() {
+        let members = members_of(vehicle.page());
+        for name in named_by(&vehicle) {
+            assert!(test_art::exists(&name), "{name}");
+            assert!(
+                members.contains(&name),
+                "{name} is not on {}",
+                vehicle.page()
+            );
+        }
+    }
+}
+
+/// A picture on a vehicle's page that no row names would be loaded with the page and never drawn. A driving one's
+/// wheels are named by the roll, so they are left out.
+#[test]
+fn the_pages_hold_nothing_but_what_rows_name_and_their_wheels() {
+    let all = VehicleKit::all();
+    let named: BTreeSet<String> = all.iter().flat_map(named_by).collect();
+    let pages: BTreeSet<&str> = all.iter().map(VehicleKit::page).collect();
+    for page in pages {
+        let members = members_of(page);
+        assert!(!members.is_empty());
+        for name in members {
+            assert!(
+                named.contains(&name) || name.contains("_wheels"),
+                "{name} is on {page} and no row names it"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_canvases_margins_and_corners_are_the_renders() {
+    for vehicle in VehicleKit::all() {
+        let written = test_art::json(&format!(
+            "art/illustrated/event-vehicles/{}_places.json",
+            vehicle.name()
+        ));
+        let canvases = written.get("canvas").expect("the canvases");
+        assert_eq!(
+            canvases.as_record().map(|record| record.len()),
+            Some(vehicle.headings().len()),
+            "{}",
+            vehicle.name()
+        );
+        let empty_rows = written.get("empty rows").expect("the empty rows");
+        let corners = written.get("overlays").expect("the corners");
+        let mut overlays = 0;
+        for way in vehicle.headings() {
+            let size = test_art::size(&vehicle.body(way));
+            assert_eq!(test_art::pair(canvases.get(way)), Some(size), "{way}");
+            assert_eq!(
+                vehicle.canvas_margins().get(&view(way)).copied(),
+                empty_rows.get(way).and_then(Json::as_f64),
+                "{} {way}",
+                vehicle.name()
+            );
+            let body = format!("{}_", vehicle.body(way));
+            for overlay in vehicle.doors(way).iter().chain(vehicle.people(way)) {
+                overlays += 1;
+                let name = overlay
+                    .picture()
+                    .strip_prefix(&body)
+                    .expect("named by its body");
+                let what = format!("{way}_{name}");
+                assert_eq!(
+                    test_art::pair(corners.get(&what)),
+                    Some(overlay.at()),
+                    "{} {what}",
+                    vehicle.name()
+                );
+            }
+        }
+        assert_eq!(
+            corners.as_record().map(|record| record.len()),
+            Some(overlays),
+            "{}",
+            vehicle.name()
+        );
+    }
+}
+
+#[test]
+fn the_shadow_is_laid_by_the_renders_point() {
+    let written = test_art::json("art/illustrated/long-shadows/shadows.json");
+    for vehicle in VehicleKit::all() {
+        let kind = written.get(vehicle.name()).expect("the vehicle's shadows");
+        assert_eq!(
+            test_art::pair(kind.get("anchor")),
+            Some(vehicle.ground_point_on_the_shadow()),
+            "{}",
+            vehicle.name()
+        );
+        for way in vehicle.headings() {
+            assert_eq!(
+                test_art::pair(kind.get("canvas")),
+                Some(test_art::size(&vehicle.shadow(way))),
+                "{} {way}",
+                vehicle.name()
+            );
+        }
+    }
+}
+
+#[test]
+fn a_vehicle_that_stands_has_no_wheels_apart() {
+    for vehicle in VehicleKit::all().iter().filter(|vehicle| !vehicle.drives()) {
+        for way in vehicle.headings() {
+            assert!(vehicle.wheels(way, 0.0).is_empty(), "{}", vehicle.name());
+        }
+    }
+}
+
+#[test]
+#[ignore = "needs the picture of a turning wheel, base::rolling_wheels's body"]
+fn a_driving_one_heads_every_way_and_rolls_but_where_it_is_seen_from_an_end() {
+    for vehicle in VehicleKit::all().iter().filter(|vehicle| vehicle.drives()) {
+        assert_eq!(vehicle.headings(), EIGHT_WAYS);
+        for (sector, way) in vehicle.headings().into_iter().enumerate() {
+            let shown: BTreeSet<String> = (0..3)
+                .map(|step| vehicle.wheels(way, step as f64 * 8.0))
+                .collect();
+            let from_an_end = sector == 2 || sector == 6;
+            assert_eq!(shown.len(), if from_an_end { 1 } else { 3 }, "{way}");
+            for wheels in shown {
+                assert_eq!(test_art::size(&wheels), test_art::size(&vehicle.body(way)));
+            }
+        }
+    }
+}
