@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use bake_without_godot::bake::bake;
 use bake_without_godot::composed::{self, Composed};
 use bake_without_godot::picture::Picture;
+use base::CellRect;
 
 /// The old game's pictures, as `game/recordings/bake/ask.sh` writes them.
 const ASKED: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/composed");
@@ -121,6 +122,23 @@ fn a_source_that_is_missing_is_named() {
         let refused = made(&members).unwrap_err();
         assert!(refused.contains(lacking), "{refused}");
     }
+}
+
+/// A curb's soft edge is tinted as its solid px are, however faint it is, and keeps how solid it is;
+/// what is quite clear keeps its bytes, and so does what lies outside the tinted part.
+#[test]
+fn every_px_with_anything_drawn_in_it_takes_the_yellow() {
+    let mut curb = Picture::new(4, 1);
+    curb.data
+        .copy_from_slice(&[9, 9, 9, 0, 80, 80, 80, 1, 80, 80, 80, 255, 80, 80, 80, 255]);
+    let part = CellRect::new(0, 0, 3, 1);
+    let tinted = composed::tinted(&curb, part).data;
+    let solid = &tinted[8..11];
+    assert_ne!(solid, [80, 80, 80], "the solid px took no color");
+    assert_eq!(tinted[..4], [9, 9, 9, 0]);
+    assert_eq!(&tinted[4..7], solid);
+    assert_eq!([tinted[7], tinted[11]], [1, 255]);
+    assert_eq!(tinted[12..], [80, 80, 80, 255]);
 }
 
 /// The whole ground of this tree: each new name stands in the table, and the two numbers of the grass share

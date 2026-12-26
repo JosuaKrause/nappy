@@ -163,6 +163,54 @@ fn a_failed_bake_leaves_the_last_one_as_it_was() {
     assert_eq!(folder(), before);
 }
 
+/// A page that cannot take its name stops the bake with some pages new and some old. No table is left
+/// to read them by, neither the old one nor the new, and nothing written beside them stays.
+#[test]
+fn a_bake_that_fails_as_the_pages_take_their_names_leaves_no_table() {
+    let root = scratch("failed-rename");
+    fs::write(root.join("art/ui/red.svg"), drawing("#ff0000")).unwrap();
+    fs::write(root.join("art/ui/blue.svg"), drawing("#0000ff")).unwrap();
+    fs::write(
+        root.join("assets/atlases/membership.json"),
+        r#"{"version":1,"groups":{
+            "a":{"members":["art/ui/red.svg"]},
+            "b":{"members":["art/ui/blue.svg"]}
+        }}"#,
+    )
+    .unwrap();
+    let into = root.join("out");
+    bake(&root, &into, false).unwrap();
+    let tables = ["regions.json", "pictures.txt", "roof_outlines.json"];
+    for table in tables {
+        assert!(into.join(table).exists(), "{table}");
+    }
+    let old = fs::read(into.join("a.png")).unwrap();
+    // A folder with something in it, where the second page is to go.
+    fs::remove_file(into.join("b.png")).unwrap();
+    fs::create_dir_all(into.join("b.png/in-the-way")).unwrap();
+    fs::write(root.join("art/ui/red.svg"), drawing("#00ff00")).unwrap();
+
+    let refused = bake(&root, &into, false).err().unwrap();
+    assert!(refused.contains("b.png"), "{refused}");
+    assert_ne!(
+        fs::read(into.join("a.png")).unwrap(),
+        old,
+        "the first page took its name"
+    );
+    for table in tables {
+        assert!(
+            !into.join(table).exists(),
+            "{table} beside pages of another bake"
+        );
+    }
+    let beside: Vec<_> = fs::read_dir(&into)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.starts_with(".new-"))
+        .collect();
+    assert_eq!(beside, Vec::<String>::new());
+}
+
 /// The whole table against Godot's bake of this very tree, where there is one:
 /// `NAPPY_GODOT_BAKE=<folder> cargo test -- --ignored`. What the old game puts together as it starts is
 /// on no page of Godot's (`composed.rs`): those names are left out, and the page that holds them is

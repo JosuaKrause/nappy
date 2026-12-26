@@ -15,8 +15,9 @@
 # Godot's. Past Godot's pictures it puts on the ground's page those the old game puts together as it
 # starts: the grass with its clumps, the curbs in the route's yellow, the mountain above its foot.
 # Beside regions.json it writes pictures.txt, the compact table the new game reads, and
-# roof_outlines.json, which game/recordings/rows/picture_sizes.py puts into the new game's sizes file. It is built and tested with the pinned Rust tools/game.sh installs (its version is read
-# from there), and with the machine's `cargo` where that is not there.
+# roof_outlines.json, which game/recordings/rows/picture_sizes.py puts into the new game's sizes file.
+# It is built and tested with the pinned Rust tools/game.sh installs (its version is read from there),
+# and with the machine's `cargo` where that is not there.
 #
 # tools/check.sh, tools/test.sh, tools/run.sh and tools/export-web.sh all call this before they
 # import, so a checkout whose art has changed bakes on the way into whatever was actually asked
@@ -98,7 +99,11 @@ flags it compares the recorded source hashes and prints one line saying whether 
             bake with the Rust program in tools/bake-without-godot/ instead of Godot, into
             build/bake-without-godot/ (assets/atlases/baked/ is not touched), every time it is
             asked. It takes --svg, not --check. It needs cargo: the pinned one in
-            NAPPY_RUST_TOOLS (default ~/.cache/nappy-rust), else the one on PATH.
+            NAPPY_RUST_TOOLS (default ~/.cache/nappy-rust), else the one on PATH. There the
+            ground's page also holds the pictures the old game puts together as it starts (the
+            grass with its clumps, the curbs in the route's yellow, the mountain above its foot),
+            and beside regions.json stand pictures.txt, the compact table the new game reads, and
+            roof_outlines.json, the outlines of what stands on a roof.
   --test-without-godot
             run that program's tests, one of which paints every drawing under art/; bake nothing.
             It takes no other flag, and needs cargo as --without-godot does.

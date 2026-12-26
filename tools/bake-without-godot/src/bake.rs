@@ -37,6 +37,9 @@ const TABLE: &str = "regions.json";
 const OUTLINES: &str = "roof_outlines.json";
 /// What the new game reads of the table.
 const PICTURES: &str = "pictures.txt";
+/// The files that say where things lie on the pages, or what was read off their pictures: they stand
+/// beside the pages of their own bake or not at all.
+const TABLES: [&str; 3] = [OUTLINES, PICTURES, TABLE];
 
 /// What a bake did, for the one line the program prints.
 pub struct Done {
@@ -54,8 +57,9 @@ struct Page {
 
 /// Bakes every page of `root`'s membership file into `into`.
 ///
-/// Every page and the table are written beside their names first and take them when all are made,
-/// so that a bake that fails leaves the folder's last one as it was.
+/// Every page and table is written beside its name first and takes it when all are made, so that a
+/// bake that fails while it makes them leaves the folder's last one as it was. One that fails while
+/// they take their names leaves no table: a table never stands beside pages of another bake.
 ///
 /// # Errors
 /// Names the member or group that cannot be baked, or the file that cannot be written.
@@ -69,13 +73,15 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
     let files: Vec<String> = groups
         .keys()
         .map(|name| format!("{name}.png"))
-        .chain([OUTLINES, PICTURES, TABLE].map(str::to_owned))
+        .chain(TABLES.map(str::to_owned))
         .collect();
 
     let done = make(root, &groups, into, svg_mode).and_then(|done| {
-        // The old table goes before the first page does, and the new one comes last: a table
-        // never stands beside pages of another bake.
-        remove(&into.join(TABLE))?;
+        // The old tables go before the first page takes its name, and the new ones take theirs
+        // after the last page.
+        for table in TABLES {
+            remove(&into.join(table))?;
+        }
         for file in &files {
             let path = into.join(file);
             fs::rename(beside(into, file), &path)
