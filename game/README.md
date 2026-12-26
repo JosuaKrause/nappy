@@ -43,8 +43,8 @@ node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it an
 
 `page` bakes the sheets without Godot and lays them beside the program, packed, with the table of the pictures
 (`tools/page-files.py`). The page takes the old game's flags as words of its address
-(`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), and `at=700,1000` puts her down at that place of
-the ground.
+(`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
+the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place.
 
 `check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
 what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with

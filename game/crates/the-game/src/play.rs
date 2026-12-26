@@ -2,7 +2,7 @@
 
 use crate::{City, Day, Made, words};
 use atlas_and_ground::GroundAsk;
-use base::{DrawKind, Rect, RunTrace, Vec2, tuning};
+use base::{Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
 use facts::{CityNow, RunState};
 use paint::{DrawList, Harbor, Look, PictureNow, SheetId, light_of_the_day, street_lamps_strength};
 use ports::{
@@ -37,7 +37,8 @@ pub struct Play {
 }
 
 impl Play {
-    /// Day 1 of `run` in its city. The word `at` puts her down at another place than her door, for a look at it.
+    /// Day 1 of `run` in its city. The word `at` puts her down at another place than her door for a
+    /// look at it, and `tile` in the middle of a tile, which is how the old game's log names a place.
     pub fn begin(
         config: RunConfig,
         made: Rc<Made>,
@@ -46,7 +47,8 @@ impl Play {
         query: &str,
     ) -> Self {
         let mut trace = RunTrace::new();
-        let at = words::place(query, "at");
+        let tile = words::place(query, "tile").map(|tile| Cell::new(tile.x as i32, tile.y as i32));
+        let at = words::place(query, "at").or(tile.map(|tile| city.map.grid().middle_of(tile)));
         let day = Day::dawn(&mut city, &mut run, &config, &made, at, &mut trace);
         let mut list = DrawList::default();
         list.lie_under(&city.overhangs);
