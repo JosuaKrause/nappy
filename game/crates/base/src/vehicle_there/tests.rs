@@ -118,6 +118,17 @@ fn the_back_is_the_rear_end_alone() {
     assert_eq!(touches(200.0, 0.0), Touched::None);
 }
 
+/// Somebody standing against its rear end is never somebody it is about to drive over.
+#[test]
+fn at_its_back_alone_she_is_never_touched_by_its_front() {
+    let car = heading_east();
+    let her = HerGround::new(Vec2::new(-55.0, 0.0));
+    assert_eq!(
+        car.seconds_until_touched(&her, Vec2::ZERO, 0.0),
+        f64::INFINITY
+    );
+}
+
 #[test]
 fn it_drives_on_up_to_her_and_never_back() {
     let car = heading_east();

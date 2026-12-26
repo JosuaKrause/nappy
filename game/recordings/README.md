@@ -14,5 +14,7 @@ again and never edited.
 **An input is drawn in a line of its own where a call hangs on another call.** A script works out what a call is handed
 before what it is called on: in `i.rect().grow(i.number())` the number is drawn first.
 
-**What goes through a sine or its siblings** is compared only in a build with `old-game-angles`, on the machine that
-answered: another machine's library may give another last digit.
+**What goes through a sine or its siblings** is compared in every build, in two ways, since another library may give
+another last digit. With `old-game-angles`, on the machine that answered, it is held to every bit. Without it, as the
+check runs, each question in which `libm` differs says how many cases of the small set may have floats a last digit of
+32 bits off; every other case and every byte that is no float is the same. A large set passes only with the feature.

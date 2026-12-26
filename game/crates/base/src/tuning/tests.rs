@@ -314,3 +314,24 @@ fn each_way_a_pursuit_can_be_unfair_is_refused_in_its_own_words() {
     };
     assert!(unfair_in_pursuit(&sets_off).is_empty());
 }
+
+/// A pursuer may hold its stand-off at the very end of its own field's reach ahead, and not past it.
+#[test]
+fn a_stand_off_is_refused_just_past_the_fields_reach_ahead() {
+    let fair = a_fair_chase();
+    let standoff = pursuit::standoff(fair.speed, fair.inner);
+    let outer = standoff / field::scale(field::eccentricity(fair.speed));
+    let short = unfair_in_pursuit(&Chase {
+        outer: outer * 0.999,
+        ..fair
+    });
+    assert!(
+        short.len() == 1 && short[0].contains("is spent outside its own field"),
+        "{short:?}"
+    );
+    let reaches = unfair_in_pursuit(&Chase {
+        outer: outer * 1.001,
+        ..fair
+    });
+    assert!(reaches.is_empty(), "{reaches:?}");
+}

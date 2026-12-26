@@ -16,11 +16,11 @@ pub fn ask_all(a: &mut Asking) {
     });
     a.ask("streets", streets);
     a.ask("a sidewalk", a_sidewalk);
-    a.ask_by_angles("shut lanes", shut_lanes);
-    a.ask_by_angles("shapes", shapes);
-    a.ask_by_angles("shapes' outlines", outlines);
+    a.ask("shut lanes", shut_lanes);
+    a.ask("shapes", shapes);
+    a.ask_by_angles("shapes' outlines", 1, outlines);
     a.ask("lines and outlines", lines);
-    a.ask_by_angles("moving things", moving);
+    a.ask_by_angles("moving things", 2, moving);
     a.ask("ground rules", ground_rules);
     a.ask("boxes", |i, o| {
         let rects: Vec<Rect> = (0..i.whole(0, 30)).map(|_| i.rect()).collect();

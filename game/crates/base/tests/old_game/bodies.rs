@@ -41,18 +41,18 @@ pub fn ask_all(a: &mut Asking) {
     a.ask("fair pursuits", pursuits);
     a.ask("vehicles", vehicles);
     a.ask("vehicles' headings", headed);
-    a.ask_by_angles("vehicles and her", there);
-    a.ask_by_angles("vehicles and her walking", walking);
+    a.ask_by_angles("vehicles and her", 1, there);
+    a.ask_by_angles("vehicles and her walking", 1, walking);
     a.ask("her ground", her_ground);
-    a.ask_by_angles("her seconds", her_seconds);
+    a.ask("her seconds", her_seconds);
     a.ask("her numbers", her_numbers_asked);
     a.ask("the crowd's numbers", crowd);
     a.ask("colors", colors);
-    a.ask_by_angles("the screen", screen_asked);
-    a.ask_by_angles("the screen turned", turned);
+    a.ask("the screen", screen_asked);
+    a.ask("the screen turned", turned);
     a.ask("off screen", off_screen);
-    a.ask_by_angles("the trace's words", trace);
-    a.ask_by_angles("ways and squares", ways);
+    a.ask("the trace's words", trace);
+    a.ask("ways and squares", ways);
     a.ask("the bag", bag);
     a.ask("kinds in proportion, and the order drawn", proportion);
 }

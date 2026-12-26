@@ -198,12 +198,9 @@ impl Answers {
 }
 
 impl Answers {
-    /// Whether the old game's bytes begin with these: to the bit, or with `loose` to a last digit in each float.
-    fn are_in(&self, old: &[u8], loose: bool) -> bool {
-        if old.starts_with(&self.bytes) {
-            return true;
-        }
-        if !loose || old.len() < self.bytes.len() {
+    /// Whether the old game's bytes begin with these but for floats that are each a last digit off.
+    fn are_near(&self, old: &[u8]) -> bool {
+        if old.len() < self.bytes.len() {
             return false;
         }
         let mut at = 0;
@@ -220,9 +217,11 @@ impl Answers {
     }
 }
 
-/// Whether two floats are the same, or so near that the last digit of a sine is all that can lie between them. That
+/// Whether two floats are the same, or so near that the last digit of a sine can be all that lies between them. That
 /// digit is one of 32 bits, since places, turns and what is reckoned from them pass through 32 bits on the way, in a
-/// number written with 64 too.
+/// number written with 64 too. The width alone would hide a number reckoned in 32 bits where the old game reckons in
+/// 64, so each question also says how many of its cases may need it ([`Asking::ask_by_angles`]). An endless number or
+/// none is only ever the same as itself.
 fn a_last_digit_apart(old: &[u8], ours: &[u8]) -> bool {
     if old == ours {
         return true;
@@ -233,7 +232,7 @@ fn a_last_digit_apart(old: &[u8], ours: &[u8]) -> bool {
         _ => unreachable!("a float has 4 bytes or 8"),
     };
     let (old, ours) = (read(old), read(ours));
-    (old - ours).abs() <= 4e-7 * old.abs().max(1.0)
+    old.is_finite() && (old - ours).abs() <= 4e-7 * old.abs().max(1.0)
 }
 
 struct Told {
@@ -275,22 +274,34 @@ impl Asking {
         }
     }
 
-    /// Puts the question `name` to `base` as often as the old game was asked, and notes the first case that differs.
+    /// Puts the question `name` to `base` as often as the old game was asked, and notes the first case that differs in
+    /// any bit. What goes through an angle is asked so too where `libm` gives the recording's answer in every case.
     pub fn ask(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
-        self.put(name, false, question);
+        self.put(name, 0, question);
     }
 
-    /// The same for what goes through an angle. A build with the old game's angles is held to its answers bit for bit.
-    /// Any other has another library's sine, so there each float may be a last digit off, and every other byte of the
-    /// answer is the same all the same.
-    pub fn ask_by_angles(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
-        self.put(name, !cfg!(feature = "old-game-angles"), question);
+    /// The same for what goes through an angle where the two libraries differ. A build with the old game's angles is
+    /// held to its answers bit for bit. Any other has another library's sine, so there `may_differ` cases, the number
+    /// that do with `libm` on the small set, may have floats a last digit off, with every other byte of them the same.
+    /// One case more is a fault.
+    pub fn ask_by_angles(
+        &mut self,
+        name: &str,
+        may_differ: usize,
+        question: impl FnMut(&mut Inputs, &mut Answers),
+    ) {
+        let may_differ = if cfg!(feature = "old-game-angles") {
+            0
+        } else {
+            may_differ
+        };
+        self.put(name, may_differ, question);
     }
 
     fn put(
         &mut self,
         name: &str,
-        by_another_library: bool,
+        may_differ: usize,
         mut question: impl FnMut(&mut Inputs, &mut Answers),
     ) {
         let told = self
@@ -299,13 +310,17 @@ impl Asking {
             .unwrap_or_else(|| panic!("the old game was not asked about {name:?}"));
         let mut inputs = Inputs::of(name);
         let mut rest = told.bytes.as_slice();
+        let mut differed = 0;
         for case in 0..told.cases {
             let mut answers = Answers::default();
             question(&mut inputs, &mut answers);
-            if !answers.are_in(rest, by_another_library) {
-                let same = rest.iter().zip(&answers.bytes);
-                let at = same.take_while(|(old, new)| old == new).count();
-                let near = |bytes: &[u8]| {
+            let same = rest.starts_with(&answers.bytes);
+            let near = !same && may_differ > 0 && answers.are_near(rest);
+            differed += usize::from(near);
+            if !same && !near {
+                let pairs = rest.iter().zip(&answers.bytes);
+                let at = pairs.take_while(|(old, new)| old == new).count();
+                let shown = |bytes: &[u8]| {
                     let from = at / 8 * 8;
                     let end = bytes.len().min(from + 40);
                     String::from_utf8_lossy(&bytes[from..end]).into_owned()
@@ -315,8 +330,8 @@ impl Asking {
                     "{name}, case {case} of {}, from byte {at} of {}:\n  the old game {}\n  base         {}",
                     told.cases,
                     answers.bytes.len(),
-                    near(rest),
-                    near(&answers.bytes)
+                    shown(rest),
+                    shown(&answers.bytes)
                 ));
                 return;
             }
@@ -325,6 +340,11 @@ impl Asking {
         }
         if !rest.is_empty() {
             self.faults.push(format!("{name}: the old game said more"));
+        }
+        if differed > may_differ {
+            self.faults.push(format!(
+                "{name}: {differed} cases are a last digit off, where {may_differ} may be"
+            ));
         }
     }
 

@@ -72,7 +72,7 @@ fn the_floats(a: &mut Asking) {
 }
 
 fn the_angles(a: &mut Asking) {
-    a.ask_by_angles("angles", |i, o| {
+    a.ask_by_angles("angles", 16, |i, o| {
         let (x, y) = (i.finite(), i.finite());
         o.number(angles::sin(x));
         o.number(angles::cos(x));
@@ -84,14 +84,14 @@ fn the_angles(a: &mut Asking) {
         o.number(angles::ln(z));
         o.number(angles::pow(z, i.between(-3.0, 3.0)));
     });
-    a.ask_by_angles("angles of places", |i, o| {
+    a.ask_by_angles("angles of places", 10, |i, o| {
         let (p, q, x) = (i.place(), i.place(), i.finite());
         o.number(p.angle());
         o.number(p.angle_to(q));
         o.place(p.rotated(x));
         o.place(Vec2::from_angle(x));
     });
-    a.ask_by_angles("a body's turn", |i, o| {
+    a.ask("a body's turn", |i, o| {
         let x = i.between(-200.0, 200.0);
         let place = Vec2::new(x, i.between(-200.0, 200.0));
         o.place(place.rotated(i.between(-7.0, 7.0)));
