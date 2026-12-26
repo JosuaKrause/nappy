@@ -300,9 +300,10 @@ invoke table in `CLAUDE.md`).
 plays until the new one takes its place** (inbox #2897 in calm-ibis): the new game is checked
 against the old one, and a change to the old one starts that check again and is built twice.
 
-- **What may still change in `src/`, `tests/` and `scenes/`**: a pull request that was nearly ready
-  when the player decided, and the mending of a fault that keeps people from playing, which goes
-  into both games and is followed by the recordings it moves.
+- **What is still changed there**, in `src/`, `tests/` and `scenes/`: a pull request that was nearly
+  ready when the player decided; a bad fault, mended in both games and followed by the recordings it
+  moves; and what the move itself needs and that changes nothing in how it plays, such as the line
+  with the seconds of the start and the recorder. No path is locked: what counts is how it plays.
 - **Every other pull request open then stays open** and is brought up to date for the game in Rust
   after the switch (inbox #2897 in calm-ibis). None is closed for the move, and none is worked on
   for the old game.
@@ -770,7 +771,8 @@ to the player's correction:
   the orchestrator keeps"): the orchestrator's answer to the player's question whether it is
   relevant at all (inbox #1303 in grassy-trout). A resume cannot change an agent's model, so the words decide only
   that the new model's agent is briefed afresh and is not handed the old one's context.
-- **What "The move to Rust" adds to the player's words** (inbox #2897 in calm-ibis): theirs are the move, that the old
-  game stands still but for bad faults, that models and pictures go on, and that open pull requests may wait
-  until after it. The planners': what a wave is measured by, what happens near the weekly limit, and that a
-  fault found on the way is carried over.
+- **What "The move to Rust" adds to the player's words** (inbox #2897 in calm-ibis): theirs are the move,
+  that the old game stands still but for bad faults, that models and pictures go on, and that open pull
+  requests may wait until after it. The planners': that what the move itself needs still goes into the old
+  game, what a wave is measured by, what happens near the weekly limit, and that a fault found on the way is
+  carried over.

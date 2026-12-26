@@ -330,9 +330,9 @@ the kind is, what it holds, what to write instead and one example in the tree.
 a mock in two steps, no setting restated, nothing the game cannot reach. The checks named above read
 GDScript and see none of it. What differs:
 
-- **A module's tests stand in a file of their own**, `tests.rs` beside the module's file or in
-  its folder, declared `#[cfg(test)] mod tests;`; a test that uses a crate from outside only stands in the
-  crate's `tests/`. There is no runner header, and a suite's reason for combining modules is its
+- **A module's tests stand in a file of their own**, declared `#[cfg(test)] mod tests;`: `foo/tests.rs`
+  for `foo.rs`, and `tests.rs` beside `lib.rs`. A test that uses only what a crate makes public stands
+  in the crate's `tests/`. There is no runner header, and a suite's reason for combining modules is its
   file's `//!` comment.
 - **A part's tests name no other part.** What it asks of another is a fake of the trait in `ports`,
   and its map is hand-drawn, so they pass while every other part is empty (inbox #2897 in calm-ibis).

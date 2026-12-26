@@ -192,8 +192,8 @@ callers, code nobody reaches deleted, the architecture questions answered. What 
   - a layer cannot name one above it, since a crate reaches only what its `Cargo.toml` lists. The order is
     `base`, `rows`, `facts`, `ports` and `paint`, the parts, `the-game`; the crate check keeps the lists
     honest;
-  - a field is private unless it says `pub`. Open fields stand on plain values alone, a struct with all of
-    them open or none;
+  - a field is private unless it says `pub`. Open fields stand on plain values, a struct with all of
+    them open or none, and on a struct made only of borrows, which is lent for one call and never kept;
   - a method named without its parentheses does not compile as a condition, so one that replaces a yes-or-no
     field may keep its name.
 - **There are no subclasses.** What the old code shares through `super` is a value the others hold, or a

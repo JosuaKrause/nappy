@@ -143,7 +143,7 @@ rows=(
 	"*.svg => svg-art"
 	"game/**/*.rs game/**/*.toml => rust"
 	"game/crates/an-event/** game/crates/events-that-chase/** game/crates/events-that-drive-or-leave/** game/crates/events-sent-to-her/** game/crates/the-event-manager/** game/crates/dawn-draws/** game/crates/dawn-phases/** game/crates/street-judge/** game/crates/picture-tables/** game/crates/looks-of-people-and-animals/** game/crates/looks-of-vehicles-and-barriers/** game/crates/rows/** game/crates/facts/** game/crates/ports/** => events"
-	"game/crates/city-making/** game/crates/city-dressing/** game/crates/routes/** game/crates/closures-and-regions/** game/crates/seals/** game/crates/houses/** game/crates/shadows/** game/crates/street-things/** game/crates/water-and-edge/** game/crates/atlas-and-ground/** game/crates/park-people/** game/crates/the-event-manager/** game/crates/scene-recipes/** game/crates/base/** game/crates/facts/** => city"
+	"game/crates/city-making/** game/crates/city-dressing/** game/crates/routes/** game/crates/closures-and-regions/** game/crates/seals/** game/crates/houses/** game/crates/shadows/** game/crates/street-things/** game/crates/water-and-edge/** game/crates/atlas-and-ground/** game/crates/park-people/** game/crates/the-event-manager/** game/crates/scene-recipes/** game/crates/base/** game/crates/rows/** game/crates/facts/** game/crates/paint/** => city"
 	"game/crates/walkers/** game/crates/cars/** game/crates/crowd-keeper/** game/crates/figures/** game/crates/street-things/** game/crates/facts/** game/crates/ports/** => crowd-traffic"
 	"game/crates/screens/** game/crates/hints/** game/crates/controls/** game/crates/text-and-menus/** game/crates/her/** game/crates/figures/** game/crates/crowd-keeper/** game/crates/looks-of-people-and-animals/** game/crates/picture-tables/** game/crates/paint/** => cues"
 	"game/crates/the-run-log/** game/crates/saves-and-counts/** game/crates/frame-figures/** => telemetry"
@@ -185,10 +185,10 @@ rows=(
 #   CLAUDE.md's), and a row that names a skill which does not cover its path costs a read and
 #   delivers no rule.
 # - A crate of game/, the game in Rust, brings the skills that the old files it answers for bring, by the
-#   whole crate, since its files have names of their own. Two things are left out,
-#   where a read costs more than it tells: cues for frame-figures, and for the contracts what few
-#   of their old files brought (cues for base, rows and ports; events and crowd-traffic for base;
-#   city for rows, ports and paint).
+#   whole crate, since its files have names of their own. Left out, where a read costs more than it
+#   tells: cues for frame-figures, and for the contracts what three of their old files or fewer brought
+#   (cues for base, rows and ports; events and crowd-traffic for base; city for ports). A Rust
+#   module's tests bring writing-tests and not verify, since the rust skill has their one command.
 #   tools/test_rules_hooks.sh fails a row that names a crate which is not there.
 # - A Rust module's tests stand in a tests.rs of their own (the rust skill), so that a path tells
 #   them from the code.

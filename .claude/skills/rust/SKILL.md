@@ -10,9 +10,10 @@ calm-ibis). What the old code computes stays the same to the bit; how it is shap
 miss:**
 
 - **A part names the five contracts and no other part**, in its code and in its tests.
-- **Nobody keeps a reference between steps**: a number stands for the thing, and what is told goes on a list.
-- **A `float` of GDScript is 64 bits, a number inside a `Vector2` is 32.** Narrow where the old code narrows,
-  nowhere else.
+- **Nobody keeps a reference between steps**: a number stands for the thing. What is told goes on a list where
+  nothing later in the step reads what it changes.
+- **The old `v.x` is `v.x()` here, never the field**: GDScript reckons in 64 bits and keeps a place in 32. The
+  field compiles too and gives another number.
 - **Order is behavior**: of a dictionary, of a sort's ties, of random draws, of the parts of a step.
 - **Rust's `clamp`, `signum`, `max_by_key`, `sort` and `len()` of a text answer otherwise than the GDScript
   they look like.**
@@ -38,9 +39,9 @@ of a crate's `lib.rs` says what it holds.
   changes a contract; a copy in the part is a second place that decides the same thing.
 - **A crate from outside belongs to one crate**: `libm` and `indexmap` to `base`, the browser's to `shell`. A
   part reaches them through that one, and no other crate from outside comes in.
-- **A field is `pub` only on a plain value**: a struct that derives `Clone` and has every field open, since
-  what can be copied has nothing to guard. Every other struct has all its fields closed and is asked through
-  its functions.
+- **A field is `pub` only on a plain value**, a struct that derives `Clone` and has every field open, since
+  what can be copied has nothing to guard; **or on what is lent for one call**, a struct whose every field is
+  a borrow. Every other struct has all its fields closed and is asked through its functions.
 - **Names say what a thing is, in American English**, never the mother's or the baby's name ("Names are
   content" in `CLAUDE.md`).
 - **A doc comment says what the thing is and why it is so, in the present tense.** A module that answers for
@@ -52,12 +53,20 @@ of a crate's `lib.rs` says what it holds.
 list for what it wants to tell. That is what lets the compiler accept a game in which everybody reads
 everybody.
 
-- **No type of a part holds a reference**, so none carries a lifetime. Where the old code keeps an object,
-  keep its number (`EventId`, `CarId`) and ask for it at each step. The number of a thing that is gone finds
-  nothing, which takes the place of `is_instance_valid()`.
-- **What happened is a value pushed onto the list that was handed in**, in the order the old code emits its
-  signals. An order to her (a shove, a hold, a move) is such a value too, and the root carries it out at its
-  fixed place in the step.
+- **Nothing that is kept between steps holds a reference.** What is lent for one call may be a struct made
+  only of borrows, with its fields open, as `ports` lends `AroundHer<'a>`, and a part may write a small one of
+  its own. Where the old code keeps an object, keep its number (`EventId`, `CarId`) and ask for it at each
+  step.
+- **`emit()` runs its listeners before the next line, and a list is read later.** Look at what the listener
+  changes. Where nothing after it in the step reads that, what happened is a value on the list that was handed
+  in, in the order the old code emits. Where the rest of the function or a later part of the step reads it
+  (she is let out of a door, and the next lines are written for a mother who has moved), it is a returned
+  value or an order that the root carries out at that place, before what reads it. If none fits, ask the
+  keeper.
+- **`queue_free()` frees at the end of the tick.** Until then `is_instance_valid()` is true, and a walk over a
+  copy of the list still gives the thing its step. So its number finds it until the end of the step, unless
+  the old code takes it off the list at once or asks `is_queued_for_deletion()`; from then on the number finds
+  nothing. `set_deferred()` and `call_deferred()` wait for the end of the tick in the same way.
 - **A thing with abilities keeps its core and its abilities in separate fields.** Then an ability is handed
   the core while it runs; one that is handed the whole thing that holds it does not compile (E0499).
 - **A box is right where one list holds several kinds behind one trait** (abilities, street rules, dawn
@@ -67,9 +76,9 @@ everybody.
   compiler's check to the moment of play, where a second borrow stops the page. The player allows boxes as the
   way out where ownership is awkward (inbox #2897 in calm-ibis), so one that is needed in the simulation is
   asked of the keeper, and no design is bent for days to avoid it.
-- **An `Array`, a `Dictionary` or an object given to a second holder is shared in GDScript and moved or copied
-  here.** Before writing `.clone()`, look whether the old code changes it afterwards: then the other holder
-  sees the change, and one owner with a question is the port.
+- **An `Array`, a packed one too, a `Dictionary` or an object given to a second holder is shared in GDScript
+  and moved or copied here.** Before writing `.clone()`, look whether the old code changes it afterwards: then
+  the other holder sees the change, and one owner with a question is the port.
 
 ## Carrying the old code over to the bit
 
@@ -79,10 +88,15 @@ Places are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, 
 
 **Numbers**
 
-- **`float` is `f64`; a place, a `Rect2`, a `Color` and a `PackedFloat32Array` hold `f32`.** `v.x * 0.1` is
-  worked out in 64 bits and narrowed when it is stored in a place; `v * 0.1` narrows the 0.1 first and works
-  in 32. The two differ in the last bit for many values, so write the one the old line has. `length()`,
-  `distance_to()`, `angle()` and `lerp()` of a place work in 32 bits.
+- **`float` is `f64`; a place, a `Rect2`, a `Color` and a `PackedFloat32Array` hold `f32`.** GDScript widens a
+  part before it reckons, a bare number beside an `f32` field becomes `f32` here, and nothing warns. **Write
+  `v.x()`, the 64-bit number, in every expression and comparison, and narrow only by putting the result into a
+  place**, never with `as f32` on a constant:
+  - right: `Vec2::new(v.x() * 0.1, v.y())` and `a.x() * b.y()`;
+  - wrong: `v.x * 0.1` and `a.x * b.y`, whose last bits differ.
+- **A place as a whole reckons in 32 bits**: `v * 0.1` narrows the 0.1 first, so it is not the same as its two
+  parts by 0.1. `length()`, `distance_to()`, `angle()` and `lerp()` work in 32 bits too. Write the one the old
+  line has.
 - **A generator's `randf()` and `randf_range()` give 32 bits**, widened afterwards.
 - **`int` is `i64`, and a `Vector2i` holds `i32`.** Divide whole numbers where the old code does: `7 / 2` is 3
   there too, whatever it is multiplied by next. `/` and `%` cut toward zero in both languages (`-7 / 3` is -2,
@@ -93,9 +107,12 @@ Places are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, 
 - **`as` never fails**: -1 as `usize` is an enormous index, and a float past the end becomes the largest
   number. An index of -1 is the last element in GDScript and must be written out here.
 - **`round()` goes away from zero at a half in both**; `round_ties_even()` does not.
-- **`f64::clamp` panics when the ends are the wrong way round**, and `clampf()` does not mind. **`signum()` of
+- **`clamp` panics when the ends are the wrong way round, of floats and of whole numbers**, and GDScript's
+  does not: `clampi(i, 0, list.size() - 1)` on an empty list is such a case, -1 for an `i` of 0 and 0 for one
+  below. Use `base`'s; where it has none, it is an `if` for the least, then one for the most. **`signum()` of
   0.0 is 1.0**, and `signf()` gives 0. `is_equal_approx()` and `is_zero_approx()` have a tolerance: `==` is
   not the port.
+- **The `sum()` of no floats is -0.0**, and a log shows it. Start a `fold` from 0.0, or write the loop.
 - **Sine, cosine, `atan2`, `exp` and `pow` come from `base`'s module of angles, never from `f64`.** Their last
   bits differ between Linux and a page, and the way a body is turned decides how near it is. The module has
   two sources: `libm`, the same on every device, for the page and the tests; and those of the Linux the
@@ -112,8 +129,10 @@ Places are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, 
   use `base`'s sort: Rust's own puts nearly all tied entries of a long list elsewhere.
 - **`max_by_key()` gives the last of equals and `min_by_key()` the first**; a loop with `>` keeps the first.
   Write the loop where a tie can happen.
-- **`Vec::remove` keeps the order, `swap_remove` does not.** `erase()` takes out the first equal one only. A
-  loop that takes entries out of the list it walks skips the one after, in GDScript: carry that over by index.
+- **`Vec::remove` keeps the order, `swap_remove` does not.** `erase()` takes out the first equal one only.
+- **A loop over a list sees what happens to it**: in GDScript one that takes an entry out skips the one after,
+  and one that puts an entry on visits that too. Carry both over by index, with the length asked anew at each
+  turn; `range(n)` asks once.
 - **The same draws, in the same order, from the same generator.** A chain of `filter` and `map` draws entry by
   entry where the old code draws for all of them first; `any()` stops early; a condition whose halves change
   places draws at other times. Which asks draw nothing or twice (`randi_range(3, 3)`, `randf()`) is `base`'s
@@ -128,8 +147,9 @@ Places are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, 
   held to the old text.
 
 **A missing value.** A typed variable starts at 0, `""` or an empty list, and an object at null. `get()` of a
-missing key gives null, or the default the call names. Make it an `Option` where the old code asks, and the
-same default where it does not.
+missing key gives null, or the default the call names: an `Option` where the old code asks, the same default
+where it does not. **`d[key]` with no such key, and an index past the end, end the function there**: its later
+lines do not run, and the caller goes on with 0, `false`, `""` or null.
 
 ## Where a part may panic
 
@@ -138,7 +158,8 @@ same default where it does not.
 - **Only what cannot be may panic**, with `expect("why it cannot be")`. No bare `unwrap()`, and `todo!()` only
   in a head whose body is somebody else's work.
 - **What the old code reports with `push_error()` and survives is a line in the log here**, and the step goes
-  on with the value the old code went on with.
+  on with the value the old code went on with. After an error of the engine's own that is the empty value
+  above, and the rest of that function did not run.
 - **An index, a division by a whole number and a subtraction of `usize` can each panic.** Ask with `get()`, or
   see that the line above rules it out.
 - **Nothing from outside may stop the page**: a save, the browser's store, a fetched sheet and a word in the
@@ -150,9 +171,9 @@ same default where it does not.
 
 **writing-tests** holds; "In Rust" there says what differs.
 
-- **The tests of a module stand in a file of their own**, `tests.rs` beside the module's file or in its
-  folder, declared with `#[cfg(test)] mod tests;`. They reach private functions there, and the hook that names
-  **writing-tests** sees a file and not a module inside one.
+- **The tests of a module stand in a file of their own**, declared with `#[cfg(test)] mod tests;`:
+  `foo/tests.rs` for `foo.rs`, and `tests.rs` beside `lib.rs`. They reach private functions there, and the
+  hook that names **writing-tests** sees a file and not a module inside one.
 - **A part's tests use the fakes of `ports`, plain values and a hand-drawn map**, and pass while every other
   part is empty.
 - **A recording is what the old game did**, written down by the recorder on the tag `last-godot`: twice, and
@@ -161,8 +182,8 @@ same default where it does not.
 - **The answers of another part in a recording are looked up by step and question, never by their order**, so
   that a port may ask once where the old code asks twice.
 - **A step is compared by named quantities** (place, pace, phase, who is there, what is drawn where), never by
-  a class's fields. The first step and the first thing that differ are where to look: all after them follows
-  from that.
+  a class's fields, and **to the bit**: a recording holds a number's bits, never its decimals. The first step
+  and the first thing that differ are where to look: all after them follows from that.
 - **Her place is given from the recording** in every comparison but her own: one digit in her slide would make
   each later step differ for no fault.
 - **A recording does not see a moment it does not hold.** A gap of 14 px carried over as 15 passed a proof of
@@ -181,8 +202,9 @@ the part's tests; without a name it checks the whole workspace.
 
 - **What the compiler and the check hold is not worked round**: no `HashMap` or `HashSet`, no float function
   of `f64` or `f32` whose last digit the machine decides outside `base`, no clock outside the shell, no
-  `unsafe` code anywhere, no `pub` field but on a plain value. An `allow` of one of these fails the check too;
-  one of any other lint carries its reason on its line. `game/README.md` has the table.
+  `unsafe` code anywhere, no `pub` field but on a plain value or on what is made only of borrows. An `allow`
+  of one of these fails the check too; one of any other lint carries its reason on its line. `game/README.md`
+  has the table.
 - **Time is handed in.** A part that reads a clock plays differently on every machine and has no test.
 - **Each checkout has a build folder of its own** (`game/target`, ignored by git), since Cargo locks it for a
   whole build. A conflict in `Cargo.lock` is solved by letting Cargo write it again.
