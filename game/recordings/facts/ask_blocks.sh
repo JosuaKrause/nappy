@@ -41,6 +41,12 @@ else
     folder="$(cd "$1" && pwd)"
 fi
 
+# In an unbaked checkout trees and other things have no body, silently, and what is written down is wrong.
+if [[ ! -f "$root/assets/atlases/baked/bake_manifest.json" ]]; then
+    echo "ask_blocks.sh: the atlases are not baked; run tools/bake-atlases.sh first" >&2
+    exit 1
+fi
+
 "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/facts/ask_blocks.gd -- \
     "$folder" "$seeds" "$invented" "$size"
 (cd "$folder" && sha256sum -- *.answers)
