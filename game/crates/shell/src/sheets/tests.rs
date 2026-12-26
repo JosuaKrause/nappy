@@ -117,6 +117,24 @@ fn what_is_held_from_the_start_is_fetched_by_itself_waited_for_and_never_let_go(
     assert!(sheets.take_orders().is_empty() && sheets.is_here(HOUSE));
 }
 
+/// The start waits for no sheet that failed twice, and the page says so until it is there, however often it is asked for.
+#[test]
+fn a_sheet_the_day_needs_is_missing_from_its_second_failure_until_it_comes() {
+    let mut sheets = sheets();
+    sheets.need(&[HER], 0.0);
+    sheets.name(&[HOUSE], 0.0);
+    sheets.did_not_come(HER, "no net", 1.0);
+    assert_eq!(sheets.missing(), 0);
+    sheets.did_not_come(HER, "no net", 2.0);
+    sheets.did_not_come(HOUSE, "no net", 2.0);
+    sheets.did_not_come(HOUSE, "no net", 2.0);
+    assert_eq!(sheets.missing(), 1);
+    sheets.name(&[HER], 2.0 + AGAIN_AFTER_MS);
+    assert_eq!(sheets.missing(), 1);
+    sheets.came(HER, 8, 8);
+    assert_eq!(sheets.missing(), 0);
+}
+
 #[test]
 fn a_sheet_drawn_from_in_every_picture_is_never_let_go() {
     let mut sheets = sheets();

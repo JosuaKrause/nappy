@@ -36,6 +36,9 @@ type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
 /// over in about 2 ms, and a phone is four to eight times slower.
 const HANDED_A_PICTURE: u32 = 512 * 1024;
 
+/// What the page says while a sheet of the day did not come.
+const MISSING_SENTENCE: &str = "A picture did not load: what is on it is missing until it comes.";
+
 struct Page {
     window: Window,
     canvas: HtmlCanvasElement,
@@ -262,7 +265,9 @@ impl Page {
         self.picture += 1;
         self.send_home();
         self.fetch_and_let_go(now);
-        self.say(self.loading.sentence());
+        let is_missing = self.sheets.missing() > 0;
+        let missing = || is_missing.then(|| MISSING_SENTENCE.to_owned());
+        self.say(self.loading.sentence().or_else(missing));
         self.figures.reach("first_picture", from);
         let work = self.now() - from;
         self.figures.picture(now, &turn, work, self.sheets.now());
@@ -352,7 +357,7 @@ impl Page {
                 handed.push((sheet, whole));
             }
             // While the page says that something is still made or fetched nobody walks, and nothing can jerk.
-            let is_walked = self.loading.sentence().is_none();
+            let is_walked = self.loading.is_done();
             handed.extend(self.card.hand_over(is_walked.then_some(HANDED_A_PICTURE)));
             for (sheet, whole) in handed {
                 match whole {

@@ -62,6 +62,8 @@ pub struct Sheets {
     files: Vec<SheetFile>,
     is: Vec<Is>,
     named_at: Vec<f64>,
+    /// It did not come and has not since, asked for again or not.
+    is_missing: Vec<bool>,
     /// Held whether or not they are named: a day that is being made ready.
     needed: Vec<SheetId>,
     /// Held from the start to the end: the noise the card reads beside the sheets.
@@ -77,6 +79,7 @@ impl Sheets {
         Self {
             is: vec![Is::Away; files.len()],
             named_at: vec![f64::NEG_INFINITY; files.len()],
+            is_missing: vec![false; files.len()],
             files,
             ..Self::default()
         }
@@ -134,6 +137,7 @@ impl Sheets {
         let bytes = u64::from(width) * u64::from(height) * PX_BYTES;
         if let Some(is) = self.is.get_mut(usize::from(sheet.0)) {
             *is = Is::Here { bytes };
+            self.is_missing[usize::from(sheet.0)] = false;
         }
         self.most_bytes = self.most_bytes.max(self.now().bytes);
     }
@@ -152,6 +156,7 @@ impl Sheets {
             *is = Is::Refused {
                 until: now + AGAIN_AFTER_MS,
             };
+            self.is_missing[line] = true;
             let address = &file.address;
             self.problems.push(format!("{address} did not load: {why}"));
         }
@@ -180,6 +185,15 @@ impl Sheets {
         let needed = self.needed.iter().chain(&self.always);
         let of = needed.clone().count();
         (needed.filter(|sheet| self.is_here(**sheet)).count(), of)
+    }
+
+    /// How many of those the day needs did not come, of which it says so: the start waits for none of these, since what
+    /// stands on one is only not drawn until it is there.
+    pub fn missing(&self) -> usize {
+        let needed = self.needed.iter().chain(&self.always);
+        needed
+            .filter(|sheet| self.is_missing.get(usize::from(sheet.0)) == Some(&true))
+            .count()
     }
 
     pub fn now(&self) -> SheetsNow {

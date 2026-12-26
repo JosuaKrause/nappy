@@ -191,9 +191,10 @@ impl Page {
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
                 self.play_on(&mut play, false, lent);
-                if here < of || !lent.surface.is_ready() {
+                if here + lent.sheets.missing() < of || !lent.surface.is_ready() {
                     return Stage::Waiting(play);
                 }
+                lent.loading.say("the pictures", of, of);
                 lent.figures.reach("she_can_walk", *lent.now);
                 let sheets =
                     self.sheets_named(|name| self.is_first(name) || LATER_SHEETS.contains(&name));
