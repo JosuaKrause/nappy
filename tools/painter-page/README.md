@@ -6,3 +6,5 @@ times a list of 2,000. `game/recordings/painter/compare.sh` builds and runs it; 
 It stands outside `game/`, since it names two parts, the painter and the `shell`, which no part may. What the painter
 writes (`paint::card`) is carried out here by the card of the game's own page, `shell::Card`, so that what is compared is
 what the page draws.
+
+`draw.mjs --card` draws by the graphics card instead of by software, which is how a fault that only a card shows is seen.

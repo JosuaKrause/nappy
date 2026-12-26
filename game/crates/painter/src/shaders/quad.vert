@@ -34,5 +34,8 @@ void main() {
 	within = (how.y & CUT) != 0u ? vec4(floor(least) + 0.5, ceil(most) - 0.5) : vec4(least + 0.5, most - 0.5);
 	tint = dye;
 	way = how;
-	gl_Position = vec4(place / surface * 2.0 - vec2(1.0, sign(surface.y)), 0.0, 1.0);
+	// Not by `sign()`: ANGLE on Direct3D 11 (a browser under Windows) answers 1 for a negative height, and the picture lies
+	// wholly below the canvas.
+	float foot = surface.y < 0.0 ? -1.0 : 1.0;
+	gl_Position = vec4(place / surface * 2.0 - vec2(1.0, foot), 0.0, 1.0);
 }

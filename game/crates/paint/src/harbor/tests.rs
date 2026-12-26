@@ -57,3 +57,33 @@ fn two_pictures_out_it_lies_as_at_the_wall() {
         [(Rect::new(0.0, Harbor::UP, 32.0, 32.0), tile, false)]
     );
 }
+
+#[test]
+fn west_of_the_maps_edge_the_picture_comes_round() {
+    let tile = Rect::new(-40.0, 1036.0, 40.0, 36.0);
+    let part = Rect::new(Harbor::AROUND - 40.0, Harbor::UP + 36.0, 40.0, 36.0);
+    assert_eq!(laid(tile), [(part, tile, false)]);
+}
+
+/// The wetted stone and over it the water, each a strip as wide as the tile that ends at the wall's foot.
+#[test]
+fn a_tile_of_the_wall_has_its_stone_and_over_it_its_water() {
+    let mut list = DrawList::default();
+    HARBOR.lay_on_the_wall(Rect::new(40.0, 952.0, 44.0, 48.0), &mut list);
+    let strip = Rect::new(40.0, 1000.0 - Harbor::UP, 44.0, Harbor::UP);
+    let laid: Vec<Shape> = list
+        .drawn()
+        .iter()
+        .map(|drawn| drawn.what.clone())
+        .collect();
+    let of = |picture| Shape::Harbor {
+        picture,
+        part: Rect::new(40.0, 0.0, 44.0, Harbor::UP),
+        on: strip,
+        is_upside_down: false,
+    };
+    assert_eq!(
+        laid,
+        [of(HarborPicture::WetStone), of(HarborPicture::Water)]
+    );
+}

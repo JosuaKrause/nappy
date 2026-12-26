@@ -79,6 +79,7 @@ fn the_least_program_that_can_do_it_does_it() {
         (5, Way::ByNumber, 1),
         (4, Way::Smooth, 2),
         (5, Way::Water, 3),
+        (4, Way::SmoothOutline, 2),
     ] {
         let mut work = CardWork::default();
         let mut pen = Pen::after(&work);

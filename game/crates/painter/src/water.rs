@@ -236,22 +236,14 @@ impl Water {
             ]),
         ]);
         work.numbers.extend(SHAPES.map(four));
-        let by_four = |of: &dyn Fn(usize) -> f64, work: &mut CardWork| {
-            for line in 0..SHAPES.len().div_ceil(4) {
-                let number = |at: usize| if at < SHAPES.len() { of(at) } else { 0.0 };
-                let from = line * 4;
-                let line = [from, from + 1, from + 2, from + 3];
-                work.numbers.push(four(line.map(number)));
-            }
-        };
         let phase = |wave: usize| {
             floats::fposmod(
                 PHASES[wave] + TURNS[wave] * self.moment,
                 std::f64::consts::TAU,
             )
         };
-        by_four(&phase, work);
-        by_four(&|wave| TURNS[wave], work);
+        work.numbers
+            .extend((0..SHAPES.len()).map(|wave| four([phase(wave), TURNS[wave], 0.0, 0.0])));
         first..work.numbers.len()
     }
 }

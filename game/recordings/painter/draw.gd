@@ -106,7 +106,7 @@ func _node(item: Dictionary) -> CanvasItem:
 			var opening := _rect(item.opening)
 			door.set_shader_parameter("opening", Vector4(opening.position.x, opening.position.y, opening.end.x, opening.end.y))
 			node.material = door
-	if String(item.get("p", "")).contains("smoke_"):
+	if item.get("smooth", false):
 		node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	match String(item.do):
 		"picture":

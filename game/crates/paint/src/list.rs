@@ -14,6 +14,10 @@ pub struct Drawn {
     /// Laid over the picture's own colors, white for none; its alpha is the whole thing's.
     pub tint: Color,
     pub shine: Shine,
+    /// Its pictures' px are mixed with those beside them where they are laid between two of the canvas's, not taken one by
+    /// one. The old game draws so: a steam vent's whole drawing and its last puffs, the burning stairwell's smoke, and all of
+    /// a thought bubble; the harbor's water is smooth by itself. Whoever draws one of those says so on each line.
+    pub is_smooth: bool,
 }
 
 impl Drawn {
@@ -25,6 +29,7 @@ impl Drawn {
             what,
             tint: Color::WHITE,
             shine: Shine::Plain,
+            is_smooth: false,
         }
     }
 
@@ -54,6 +59,14 @@ impl Drawn {
 
     pub fn shining(self, shine: Shine) -> Self {
         Self { shine, ..self }
+    }
+
+    /// The same drawn smooth ([`Drawn::is_smooth`]).
+    pub fn smooth(self) -> Self {
+        Self {
+            is_smooth: true,
+            ..self
+        }
     }
 }
 

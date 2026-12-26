@@ -3,7 +3,7 @@
 //! [`Painter::paint`] goes through a sorted [`DrawList`] once and fills a [`CardWork`], which the shell carries out. **It
 //! decides nothing but how few calls that takes**: what is told apart by a program in the old game (a coat by number, a
 //! halo, light that is added, a glass that shines by itself) is a number of each quad here, so a call ends only where a
-//! ninth sheet has to be read. Nothing is made for a picture that is drawn: every buffer is filled anew and keeps its room.
+//! seventeenth picture has to be read, or the colors under it are drained. Nothing is made for a picture that is drawn: every buffer is filled anew and keeps its room.
 
 mod glass;
 mod lines;
@@ -34,14 +34,6 @@ const FOAM: usize = 7;
 const PICTURE: usize = 8;
 const STONE: usize = 9;
 const MARK: usize = 10;
-
-/// The names of the pictures that are drawn smooth, by how they begin: steam, smoke and the pictures of the thought. All
-/// others are drawn by the px.
-const SMOOTH: [&str; 3] = [
-    "illustrated/escape-basement/steam_",
-    "illustrated/escape-rooms/smoke_",
-    "ui/hint_",
-];
 
 /// What the shell makes before the first picture, and again after the drawing surface was lost
 /// ([`Painter::lost_the_surface`]).
@@ -102,8 +94,6 @@ pub struct Painter {
     harbor: Option<Harbor>,
     water: Water,
     cut: lines::Cut,
-    /// By the picture's number, whether it is drawn smooth; empty before the first list.
-    is_smooth: Vec<Option<bool>>,
 }
 
 /// What one list is drawn with.
@@ -192,11 +182,11 @@ impl Painter {
         match &drawn.what {
             Shape::Picture { picture, on, turn } => {
                 let whole = Rect::at(Vec2::ZERO, page.pictures.region(*picture).size);
-                let ink = self.ink(*picture, drawn.shine, tint, page.pictures);
+                let ink = ink(drawn, *picture, tint, page.pictures);
                 page.piece(ink, whole, *on, *turn, drawn.shine);
             }
             Shape::Part { picture, part, on } => {
-                let ink = self.ink(*picture, drawn.shine, tint, page.pictures);
+                let ink = ink(drawn, *picture, tint, page.pictures);
                 page.piece(ink, *part, *on, Turn::default(), drawn.shine);
             }
             Shape::Tiled {
@@ -204,7 +194,7 @@ impl Painter {
                 on,
                 anchor,
             } => {
-                let ink = self.ink(*picture, drawn.shine, tint, page.pictures);
+                let ink = ink(drawn, *picture, tint, page.pictures);
                 page.tiles(ink, *on, *anchor, drawn.shine);
             }
             Shape::Slanted {
@@ -214,7 +204,7 @@ impl Painter {
                 right,
                 down,
             } => {
-                let ink = self.ink(*picture, drawn.shine, tint, page.pictures);
+                let ink = ink(drawn, *picture, tint, page.pictures);
                 page.slanted(ink, *part, [*at, *right, *down]);
             }
             Shape::Filled(on) => {
@@ -246,43 +236,30 @@ impl Painter {
             } => page.text(words, *at, *size, *outline, drawn.tint),
         }
     }
+}
 
-    /// What the px of a picture are made of.
-    fn ink(
-        &mut self,
-        picture: PictureId,
-        shine: Shine,
-        tint: Color,
-        pictures: &dyn Pictures,
-    ) -> Ink {
-        let region = pictures.region(picture);
-        let (way, also, row) = match shine {
-            Shine::ByNumber(row) => (Way::ByNumber, 0, row),
-            Shine::Halo(_) => (Way::Outline, 0, 0),
-            Shine::Light => (self.way_of(picture, pictures), LIGHT, 0),
-            Shine::Plain | Shine::InItsOwnColor | Shine::Doorway(_) | Shine::LossDrain { .. } => {
-                (self.way_of(picture, pictures), 0, 0)
-            }
-        };
-        Ink {
-            region,
-            tint,
-            way,
-            also,
-            row,
+/// What the px of a picture on this line are made of.
+fn ink(drawn: &Drawn, picture: PictureId, tint: Color, pictures: &dyn Pictures) -> Ink {
+    let plain = if drawn.is_smooth {
+        Way::Smooth
+    } else {
+        Way::ByThePx
+    };
+    let (way, also, row) = match drawn.shine {
+        Shine::ByNumber(row) => (Way::ByNumber, 0, row),
+        Shine::Halo(_) if drawn.is_smooth => (Way::SmoothOutline, 0, 0),
+        Shine::Halo(_) => (Way::Outline, 0, 0),
+        Shine::Light => (plain, LIGHT, 0),
+        Shine::Plain | Shine::InItsOwnColor | Shine::Doorway(_) | Shine::LossDrain { .. } => {
+            (plain, 0, 0)
         }
-    }
-
-    fn way_of(&mut self, picture: PictureId, pictures: &dyn Pictures) -> Way {
-        let line = picture.0 as usize;
-        if self.is_smooth.len() <= line {
-            self.is_smooth.resize(line + 1, None);
-        }
-        let is_smooth = *self.is_smooth[line].get_or_insert_with(|| {
-            let name = pictures.name(picture);
-            SMOOTH.iter().any(|begin| name.starts_with(begin))
-        });
-        if is_smooth { Way::Smooth } else { Way::ByThePx }
+    };
+    Ink {
+        region: pictures.region(picture),
+        tint,
+        way,
+        also,
+        row,
     }
 }
 
@@ -299,7 +276,7 @@ struct Ink {
 impl Ink {
     /// A coat of numbers has no rim: its outline is not in the numbers, and the old game draws none.
     fn draws_nothing(&self) -> bool {
-        self.way == Way::Outline && self.region.is_by_number
+        matches!(self.way, Way::Outline | Way::SmoothOutline) && self.region.is_by_number
     }
 
     fn quad(&self, corners: [[f32; 2]; 3], part: [f32; 4]) -> Quad {

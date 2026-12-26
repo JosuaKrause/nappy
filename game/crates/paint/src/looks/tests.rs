@@ -1,6 +1,6 @@
 use super::{
-    HALO_MOST, HALO_PLACES, HaloNow, Overhangs, SHADOW_OVAL_PICTURE, Shadow, caret, carets,
-    carets_rect, cast, slice_feet, trace_halo,
+    HALO_MOST, HALO_PLACES, HaloNow, Overhangs, SHADOW_OVAL_PICTURE, SHADOW_WAYS, Shadow, caret,
+    carets, carets_rect, cast, slice_feet, trace_halo,
 };
 use crate::{DrawList, Drawn, FakePictures, Layer, Pictures, Shape, Shine};
 use base::{Color, Rect, Vec2, palette};
@@ -158,4 +158,113 @@ fn which_of_two_carets_lies_over_the_other_hangs_on_their_middle() {
     };
     assert_eq!(tips(true), [-3.5, 5.0]);
     assert_eq!(tips(false), [5.0, -3.5]);
+}
+
+#[test]
+fn the_rim_of_a_thing_drawn_smooth_is_smooth_too() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let on = Rect::new(0.0, 0.0, 16.0, 32.0);
+    let mut list = DrawList::default();
+    list.add(Drawn::new(Layer::Entities, 1.0, Shape::picture(man, on)));
+    list.add(Drawn::new(Layer::Entities, 1.0, Shape::picture(man, on)).smooth());
+    let glow = HaloNow {
+        color: Color::WHITE,
+        strength: 1.0,
+    };
+    trace_halo(glow, 0, 0, &mut list);
+    let smooth: Vec<bool> = list.drawn().iter().map(|drawn| drawn.is_smooth).collect();
+    assert_eq!(smooth[..2], [false, true]);
+    assert_eq!(smooth.len(), 2 + 2 * HALO_PLACES);
+    assert!(smooth[2..].chunks(2).all(|pair| pair == [false, true]));
+}
+
+/// The table of pictures, which says when it is asked for one by name.
+struct Asked(FakePictures, std::cell::Cell<u32>);
+impl Pictures for Asked {
+    fn find(&self, name: &str) -> Option<crate::PictureId> {
+        self.1.set(self.1.get() + 1);
+        self.0.find(name)
+    }
+    fn region(&self, picture: crate::PictureId) -> crate::Region {
+        self.0.region(picture)
+    }
+    fn name(&self, picture: crate::PictureId) -> &str {
+        self.0.name(picture)
+    }
+    fn of_the_ground(&self, source: i64, which: u32) -> Option<crate::PictureId> {
+        self.0.of_the_ground(source, which)
+    }
+}
+
+/// A walker casts a rendered shadow alone, many times a picture: nothing is looked up by name for it.
+#[test]
+fn a_thing_with_no_oval_asks_for_no_picture_by_name() {
+    let asked = Asked(pictures(), 0.into());
+    let man = asked.0.find("man").expect("in the table");
+    let mut list = DrawList::default();
+    let rendered = Shadow::Rendered(man, Vec2::ZERO);
+    cast(&[rendered], Vec2::ZERO, &asked, &mut list);
+    assert_eq!((asked.1.get(), list.drawn().len()), (0, 1));
+    let oval = Shadow::Oval(Rect::new(0.0, 0.0, 30.0, 10.0));
+    cast(&[oval, rendered, oval], Vec2::ZERO, &asked, &mut list);
+    assert_eq!((asked.1.get(), list.drawn().len()), (1, 4));
+}
+
+#[test]
+fn a_slice_stands_at_the_middle_of_its_share_and_end_on_at_the_near_end() {
+    let at = Vec2::new;
+    let across = slice_feet(at(-30.0, 5.0), at(30.0, 5.0), 3);
+    assert_eq!(across, [at(-20.0, 5.0), at(0.0, 5.0), at(20.0, 5.0)]);
+    let down = slice_feet(at(4.0, 30.0), at(4.0, -30.0), 3);
+    assert_eq!(down, [at(4.0, -10.0), at(4.0, 10.0), at(4.0, 30.0)]);
+    // A length whose shares do not come back to it: the last feet are the end itself.
+    let near = at(0.0, 0.1 + 0.2 + 1234.567);
+    assert_eq!(slice_feet(at(0.0, 0.3), near, 7)[6], near);
+}
+
+#[test]
+fn where_something_hangs_with_no_dark_under_it_nothing_is_hidden() {
+    let beams = Overhangs {
+        areas: vec![(Rect::new(-320.0, -384.0, 640.0, 384.0), Rect::default())],
+    };
+    assert!(!beams.hides(Vec2::new(0.0, -200.0)));
+}
+
+/// Two words swapped would give somebody walking east the shadow of one walking west.
+#[test]
+fn each_way_of_a_shadow_is_named_as_it_faces() {
+    for (sector, word) in (0..).zip(SHADOW_WAYS) {
+        let way = base::eight_direction::way(sector);
+        assert_eq!(base::eight_direction::nearest(way), sector);
+        let side = |at: f64| {
+            if at.abs() < 0.5 {
+                0
+            } else {
+                at.signum() as i32
+            }
+        };
+        let named = |plus, minus| i32::from(word.contains(plus)) - i32::from(word.contains(minus));
+        assert_eq!(
+            (side(way.x()), side(way.y())),
+            (named("east", "west"), named("south", "north")),
+            "{word}"
+        );
+    }
+}
+
+/// `FADE_IN_SECONDS`, `FADE_OUT_SECONDS` and `MAX_ALPHA` of the old `entity_halo.gd`.
+#[test]
+fn a_halo_takes_three_tenths_to_come_and_eight_tenths_to_go_and_is_never_solid() {
+    let at = |strength| HaloNow {
+        color: Color::WHITE,
+        strength,
+    };
+    let mut halo = at(0.0);
+    halo.ease_toward(at(1.0), 0.15);
+    assert!((halo.strength - 0.5).abs() < 1e-9, "{}", halo.strength);
+    halo = at(1.0);
+    halo.ease_toward(at(0.0), 0.4);
+    assert!((halo.strength - 0.5).abs() < 1e-9, "{}", halo.strength);
+    assert_eq!(HALO_MOST, 0.75);
 }

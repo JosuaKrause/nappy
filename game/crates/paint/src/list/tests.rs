@@ -81,3 +81,13 @@ fn a_sheet_is_asked_for_once_however_often_it_is_drawn_from() {
         [table.region(man).sheet, table.region(tree).sheet]
     );
 }
+
+#[test]
+fn a_picture_that_stands_has_the_middle_of_its_lower_edge_at_its_feet() {
+    let (table, [tree, ..]) = street();
+    let mut list = DrawList::default();
+    list.stand(tree, Vec2::new(100.0, 50.0), &table);
+    let on = base::Rect::new(92.0, 18.0, 16.0, 32.0);
+    assert_eq!(list.drawn()[0].what, Shape::picture(tree, on));
+    assert_eq!(list.drawn()[0].feet, 50.0);
+}
