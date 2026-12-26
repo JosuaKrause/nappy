@@ -49,12 +49,16 @@ const TREES: Array[StringName] = [&"park_oak", &"park_maple", &"park_birch", &"w
 
 ## **The ground the foot of a thing covers**, from its ground point: what stops her, and for a lamp what nothing else stands
 ## on. The render's (`covers` in `places.json`), but for the seesaw all that its plank hangs over at the height of her knees, and for
-## the slide its chute to the end.
+## the slide its chute to the end. A tree's is its trunk where it comes out of the ground, its roots with it, and nothing of its
+## crown.
 const FEET: Dictionary[StringName, Rect2] = {
 	&"fountain": Rect2(-32.0, -20.6, 64.0, 41.2), &"statue": Rect2(-26.9, -17.3, 53.8, 34.6),
 	&"round_bed": Rect2(-29.1, -18.6, 58.2, 37.2), &"long_bed": Rect2(-32.9, -9.8, 65.8, 19.6),
 	&"park_lamp": Rect2(-6.2, -4.0, 12.4, 8.0), &"swing": Rect2(-40.0, -12.8, 80.0, 25.6),
 	&"slide": Rect2(-34.0, -4.9, 70.4, 9.8), &"seesaw": Rect2(-36.0, -3.9, 72.0, 7.8), &"sandbox": Rect2(-40.0, -32.1, 80.0, 64.2),
+	&"park_oak": Rect2(-10.9, -7.2, 22.7, 14.4), &"park_maple": Rect2(-9.3, -6.2, 19.3, 12.3),
+	&"park_birch": Rect2(-4.2, -2.7, 8.7, 5.5), &"wood_pine": Rect2(-7.1, -4.7, 14.8, 9.4),
+	&"wood_beech": Rect2(-9.7, -6.4, 20.1, 12.8), &"bush": Rect2(-8.4, -2.2, 19.2, 7.2),
 }
 
 ## The size of the canvas of each of those, a fountain's with its water.
@@ -183,7 +187,7 @@ static func way_in(side: StringName, part: StringName) -> StringName:
 static func reeds(clump: StringName) -> StringName:
 	return picture(StringName("pond_reeds_%s" % clump))
 
-## What the thing `thing` of `FEET` is drawn over, from its ground point.
+## What the thing `thing` of `FEET` is drawn over, from its ground point; a tree's is `tree_drawn()`.
 static func drawn(thing: StringName) -> Rect2:
 	return Rect2(-GROUND[thing], _CANVASES[thing])
 

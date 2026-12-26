@@ -1539,9 +1539,16 @@ is drawn from the one picture its model has for the sidewalk it stands on, one o
   escape. The standing houses say which those are (`Building.windows_to_hang_from()`, `FrontPlaces`), and the dumpster is
   moved along its street to the nearest one, 96px at most (`SealPlanner._hang_the_chutes()`). Where none is near, on a
   house of one floor among others, the dumpster stands without a chute.
-- **No thing that long stands on the tile beside a junction** where it would leave her less than her 28px of the crossing
-  street's sidewalk (`RowGround._keeps_the_corner_open()`), as no parked vehicle does: on a street running across the
-  restaurant's tables and the dug-up sidewalk, whose ends reach over the corner from there.
+- **None of them but the market stall passes its house's corner** (inbox #2847 in gentle-sparrow): neither its ground nor
+  what is drawn of it goes into the sidewalk of the crossing street, the strip the roof hides included; flush is the most.
+  The stall keeps off the corner tile alone (`SidewalkFilling.keeps_to_its_house()`). A tile that would
+  take it past is never offered (`RowGround.ends_at_its_corners()`), and a soft seal's body steps along its street to a
+  site where it ends at the corner or before. How far a thing reaches each way is `SidewalkFilling.reach_along_its_street()`:
+  on a street running across, the picture's own ends, 80px to either side of the restaurant's middle; on one running up,
+  what stands high is drawn up the screen past its ground, so it reaches further toward the top (the restaurant's planter
+  65px above its middle, its ground 44px below it) and stands further from a corner below a crossing than above one. The
+  soft edge of a picture, half opaque or less, and its long shadow are not counted. A parked vehicle keeps a rule of its
+  own, which only leaves her the crossing street's sidewalk to walk (`RowGround._keeps_the_corner_open()`).
 - **How long a thing is carries its noise no further.** The restaurant's and the stall's noise is priced from the middle of
   the thing (`EventDef.datum()`), so it reaches 64px along the street from there and no more: she hears them passing on the
   road beside them, and not from before their ends.
