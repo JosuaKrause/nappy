@@ -33,12 +33,22 @@ for path in sorted(glob.glob(os.path.join(HERE, "nappy-frames-*.json.gz"))):
             f"{statistics.median(r['render_usec'] for r in part) / 1000:.1f} ms"
         )
 
-trial = load(os.path.join(HERE, "nappy-trial-4-runs-2026-12-26-05-06-25.json.gz"))
+# The six runs, of which the first four are those of the file with four.
+trial = load(os.path.join(HERE, "nappy-trial-6-runs-2026-12-26-15-07-41.json.gz"))
 for run in trial["runs"]:
     print("trial run", run["run"], run["started"], "page", run["page_version"])
     for language, page in run["pages"].items():
-        steps = ", ".join(f"{c['people']} people {c['step_ms']['middle']} ms" for c in page["counts"])
-        print(
-            f"  {language}: step {steps}; first thing seen {page['first_thing_seen_ms']} ms, "
-            f"people there {page['all_pictures_there_ms']} ms"
-        )
+        steps = ", ".join(f"{c['people']} people {c['step_ms']['middle']:.4g} ms" for c in page["counts"])
+        print(f"  {language}: step {steps}")
+        if "whole_game_start_ms" in page:
+            # Godot loads the whole game, so its start is the whole game's and has lines of its own.
+            builds = sorted({f["file"].split("/")[0] for f in page["files"]} - {"rc"})
+            start = ", ".join(f"{name} {ms / 1000:.1f} s" for name, ms in page["whole_game_start_ms"].items())
+            sources = ", ".join(f"{f['file'].split('/')[-1] or 'page'} {f['from']}" for f in page["files"])
+            print(f"    build {', '.join(builds)}: {start}")
+            print(f"    from: {sources}")
+        else:
+            print(
+                f"    first thing seen {page['first_thing_seen_ms']} ms, "
+                f"people there {page['all_pictures_there_ms']} ms"
+            )

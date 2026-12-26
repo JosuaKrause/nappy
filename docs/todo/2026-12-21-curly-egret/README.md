@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # curly-egret — Day 13's army trucks can be created on one spot · filed 2026-12-21
 
@@ -9,6 +10,8 @@ priority: next
 `_send_the_column()` picks the end the column comes from by whether there is room for the front truck alone. The other way of bringing it, the one a scene recipe uses, does ask that all three fit (`column_fits_at()`).
 
 **A larger gap widens the stretch.** 160 px is proposed for the longer army truck (pull request #2542, the army truck at the mail truck's scale), and then the same happens within 160 px of the end for two on one spot and within 320 px for the column's spacing.
+
+**It waits for the game in Rust** (sandy-bunny, the whole game moves to Rust): pull request #2899, the army truck at real size, carries its mend and stays open as the source (golden-pelican says why).
 
 **Items.**
 1. [the-column-has-room-for-all-its-trucks.md](the-column-has-room-for-all-its-trucks.md)
