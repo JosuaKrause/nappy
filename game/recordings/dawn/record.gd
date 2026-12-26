@@ -1,13 +1,13 @@
 extends SceneTree
 ## Records the old game's dawns as files in the forms of `facts`. `record.sh` beside it says how it is run.
 ##
-## The words after `--`: the set, `large` or `small`, the folder the files go to, which has to be there, and
+## The words after `--`: the set, `large`, `small` or `again`, the folder the files go to, which has to be there, and
 ## `--no-save`, so that no save of the player's is read or written.
 ##
 ## **The large set** is the cities of the 200 seeds `tests/test_generator.gd` checks, and every day of the runs of
 ## `_large_runs()`: seeds of the game's streets and seeds of other sizes a run may be started on, under each of three
 ## ways with the resistance. **The small set** is three days of each of two of them, checked in beside the tests of
-## `facts`.
+## `facts`. **`again`** is ten dawns of the large set, which are recorded a second time and held to the first.
 
 ## The seeds `tests/test_generator.gd` checks: `_seed(index)` there.
 const FIRST_SEED := 1000
@@ -32,9 +32,9 @@ const RUN_LENGTH := 14
 
 func _initialize() -> void:
 	var words := OS.get_cmdline_user_args()
-	if words.size() != 3 or not (words[0] in ["large", "small"]) or not DirAccess.dir_exists_absolute(words[1]) \
+	if words.size() != 3 or not (words[0] in ["large", "small", "again"]) or not DirAccess.dir_exists_absolute(words[1]) \
 			or words[2] != "--no-save":
-		printerr("record.gd: takes a set, large or small, a folder that is there and --no-save")
+		printerr("record.gd: takes a set, large, small or again, a folder that is there and --no-save")
 		quit(2)
 		return
 	_record.call_deferred(words[0], words[1])
@@ -61,6 +61,22 @@ func _small_runs() -> Array[Array]:
 	]
 
 
+## The runs of `again`: two days of each of five of the large set's runs, on other sizes and on the game's streets and
+## under every way with the resistance. Each plays from day 1 as it does there.
+func _runs_again() -> Array[Array]:
+	var large := _large_runs()
+	var picked: Array[Array] = []
+	var days_of := {0: [4, 11], 3: [9, 14], 6: [6, 13], 8: [8, 12], 9: [2, 10]}
+	for index: int in days_of:
+		var days: Array[int] = []
+		var named: Array = days_of[index]
+		days.assign(named)
+		var run := large[index].duplicate()
+		run[2] = days
+		picked.append(run)
+	return picked
+
+
 func _record(set_name: String, folder: String) -> void:
 	# Loaded here and not above: the game's own classes name its autoloads, which are not there before.
 	var run_script: GDScript = load("res://game/recordings/dawn/played_run.gd")
@@ -71,7 +87,11 @@ func _record(set_name: String, folder: String) -> void:
 	var sizes: Array[String] = []
 	var came := {}
 	var faults: Array[String] = []
-	var runs := _large_runs() if set_name == "large" else _small_runs()
+	var runs := _small_runs()
+	if set_name == "large":
+		runs = _large_runs()
+	elif set_name == "again":
+		runs = _runs_again()
 	var played := {}
 	for spec in runs:
 		var seed_value: int = spec[0]

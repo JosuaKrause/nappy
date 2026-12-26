@@ -16,7 +16,8 @@ classes, and change nothing of it.
   as `main` makes them and writes what each dawn gives, a file a result, in the forms of `facts/src/record/`:
   `<result>-<seed>.json` for what a run has once (the city, by `facts/city_file.gd`, and the places of its tags) and
   `<result>-<seed>-<day>.json` for the rest.
-  `dawn/record.sh --help` says how it is run. Each set is recorded twice and kept only where both are the same bytes.
+  `dawn/record.sh --help` says how it is run. The small set is recorded twice; the large one once, and then ten of its
+  dawns again. What is recorded twice has to be the same bytes, or no set is written.
   The small set is `crates/facts/tests/old_game/dawns/`, three days of each of two seeds, one of them on streets
   of other sizes; the tests (`tests/old_game/dawns.rs` of `facts`) read another folder's with `DAWN_ANSWERS`. They
   hold that every day has every file, that each file is the one recorded under its name (`files.list`) and that its

@@ -6,7 +6,8 @@
 #   game/recordings/dawn/record.sh small             # the small set, checked in beside the tests of `facts`
 #   game/recordings/dawn/record.sh large <folder>    # the large set into a folder outside the repository
 #
-# Each set is recorded twice and has to come out the same twice, byte for byte, or nothing is kept. `small` writes
+# The small set is recorded twice. The large one takes hours and is recorded once, and then ten of its dawns again.
+# What is recorded twice has to be the same bytes, or no set is written. `small` writes
 # game/crates/facts/tests/old_game/dawns/; `large` writes <folder>, which has to be empty or not there, and
 # large.sha256 beside this script: a line for each city no run is played on, and one for each run, the checksum of the
 # checksums of its files (<folder>/files.sha256 has them one by one). The sheets have to be baked and the project
@@ -16,7 +17,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 
-usage() { sed -n '2,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
@@ -41,12 +42,12 @@ fi
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/record-dawn.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 
-# Records the set into $1, failing on any error the engine prints, since it goes on after one.
+# Records the set $2 into $1, failing on any error the engine prints, since it goes on after one.
 record() {
     local into="$1" log="$scratch/godot.log"
     mkdir -p "$into"
     if ! "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/dawn/record.gd -- \
-            "$set_name" "$into" --no-save >"$log" 2>&1 || grep -qE '^(SCRIPT )?ERROR' "$log"; then
+            "$2" "$into" --no-save >"$log" 2>&1 || grep -qE '^(SCRIPT )?ERROR' "$log"; then
         # `head` closing the pipe early fails the line under `pipefail`, which must not end the script here.
         grep -E -A4 'ERROR|FAULT' "$log" | head -60 >&2 || true
         echo "record.sh: the recording failed" >&2
@@ -55,10 +56,25 @@ record() {
 }
 
 started=$SECONDS
-record "$scratch/first"
-record "$scratch/again"
-if ! diff -rq "$scratch/first" "$scratch/again"; then
-    echo "record.sh: two recordings of the same set differ" >&2
+record "$scratch/first" "$set_name"
+same=1
+if [[ "$set_name" == "small" ]]; then
+    record "$scratch/again" small
+    diff -rq "$scratch/first" "$scratch/again" || same=0
+    compared="twice the same"
+else
+    record "$scratch/again" again
+    # The lists count the whole of a set, so the dawns' own files alone are held to each other.
+    count=0
+    for file in "$scratch/again"/*.json; do
+        cmp "$file" "$scratch/first/$(basename "$file")" || same=0
+        count=$((count + 1))
+    done
+    compared="$count files of ten dawns the same again"
+fi
+if [[ $same -eq 0 ]]; then
+    trap - EXIT
+    echo "record.sh: two recordings of the same dawn differ; both are kept in $scratch" >&2
     exit 1
 fi
 
@@ -84,4 +100,4 @@ fi
 
 echo "came: $(tr '\n' ';' <"$folder/came.list")"
 echo "record.sh: $set_name, $(find "$folder" -type f | wc -l) files, $(du -sh "$folder" | cut -f1)," \
-    "twice the same, $(((SECONDS - started + 30) / 60)) minutes"
+    "$compared, $(((SECONDS - started + 30) / 60)) minutes"
