@@ -34,8 +34,16 @@ impl Shade {
                 return;
             }
         }
-        for piece in &fresh {
-            self.keep(piece);
+        for piece in fresh {
+            self.keep(&piece);
+        }
+    }
+    /// Adds a piece that lies on none already here, without the corners that stand on the one before them; none that is
+    /// less than [`Shade::LEAST_PIECE`], which is what rounding leaves between two pieces with one edge.
+    fn keep(&mut self, piece: &[Vec2]) {
+        let tidy = tidied(piece);
+        if tidy.len() >= 3 && size_of(&tidy) >= Self::LEAST_PIECE {
+            self.0.push(tidy);
         }
     }
     /// Adds what of `other` is not dark yet.
@@ -65,13 +73,12 @@ impl Shade {
     }
     /// What is left of it beside these outlines.
     pub fn without(&self, outlines: &[Vec<Vec2>]) -> Self {
-        let mut left = self.0.clone();
-        for outline in outlines {
-            left = cut_all(left, outline);
-        }
+        let left = outlines
+            .iter()
+            .fold(self.0.clone(), |left, outline| cut_all(left, outline));
         let mut outside = Self::default();
-        for piece in &left {
-            outside.keep(piece);
+        for piece in left {
+            outside.keep(&piece);
         }
         outside
     }
@@ -94,14 +101,6 @@ impl Shade {
                     .map(|corners| corners.map(|corner| piece[corner]))
             })
             .collect()
-    }
-    /// Adds a piece that lies on none already here, without the corners that stand on the one before them; none that is
-    /// less than [`Shade::LEAST_PIECE`], which is what rounding leaves between two pieces with one edge.
-    fn keep(&mut self, piece: &[Vec2]) {
-        let tidy = tidied(piece);
-        if tidy.len() >= 3 && size_of(&tidy) >= Self::LEAST_PIECE {
-            self.0.push(tidy);
-        }
     }
     /// Draws it dark. On a roof it is drawn on the house's own layer and feet, after the roof and before what stands on it.
     pub fn draw(&self, layer: Layer, feet: f64, list: &mut DrawList) {
@@ -148,22 +147,23 @@ pub fn full_tile(tile: base::Cell, grid: &TileGrid) -> Vec<Vec2> {
 
 /// How large an outline is, in square px.
 pub fn size_of(outline: &[Vec2]) -> f64 {
-    let mut twice = 0.0;
-    let mut before = outline.last().copied().unwrap_or_default();
-    for corner in outline {
-        twice += before.cross(*corner);
-        before = *corner;
-    }
+    let last = outline.last().into_iter();
+    let twice = last
+        .chain(outline)
+        .zip(outline)
+        .fold(0.0, |twice, (before, corner)| twice + before.cross(*corner));
     twice.abs() * 0.5
 }
 
-/// The box round an outline, of no size for one with no corner.
+/// The box round one outline.
 fn box_of(outline: &[Vec2]) -> Rect {
-    let first = outline.first().copied().unwrap_or_default();
+    let Some(first) = outline.first() else {
+        return Rect::default();
+    };
     outline
         .iter()
-        .fold(Rect::at(first, Vec2::default()), |all, corner| {
-            all.expand(*corner)
+        .fold(Rect::at(*first, Vec2::ZERO), |around, corner| {
+            around.expand(*corner)
         })
 }
 
@@ -180,34 +180,38 @@ fn cut_all(from: Vec<Vec<Vec2>>, by: &[Vec2]) -> Vec<Vec<Vec2>> {
     left
 }
 
-/// `piece` less `by`, in pieces with no hole, since a filled outline cannot show one. Where `by` lies wholly inside
-/// `piece` the cut is a ring, so `piece` is halved through the hole first and each half is left with a notch.
+/// `piece` less `by`, in pieces with no hole. Where `by` lies wholly inside, the cut is a ring, so the piece is halved
+/// through the hole first and each half is left with a notch.
 fn cut(piece: &[Vec2], by: &[Vec2]) -> Vec<Vec<Vec2>> {
-    let mut left = polygons::clip(piece, by);
-    // A hole is answered as an outline that goes round the other way.
+    let left = polygons::clip(piece, by);
+    // A hole comes as an outline that runs the other way.
     let hole = left
         .iter()
         .find(|part| polygons::is_clockwise(part) && size_of(part) >= Shade::LEAST_PIECE);
     let Some(hole) = hole else {
-        left.retain(|part| !polygons::is_clockwise(part));
-        return left;
+        return left
+            .into_iter()
+            .filter(|part| !polygons::is_clockwise(part))
+            .collect();
     };
     let around = box_of(piece).grow(1.0);
+    let (corner, size) = (around.position, around.size);
     let middle = box_of(hole).center().x();
-    let (start, end) = (around.position, around.end());
-    let west = Rect::at(start, Vec2::new(middle - start.x(), around.size.y()));
-    let east = Rect::at(
-        Vec2::new(middle, start.y()),
-        Vec2::new(end.x() - middle, around.size.y()),
-    );
-    [west, east]
-        .into_iter()
-        .flat_map(|half| polygons::intersect(piece, &corners(half)))
-        .flat_map(|half| cut(&half, by))
+    let halves = [
+        Rect::at(corner, Vec2::new(middle - corner.x(), size.y())),
+        Rect::at(
+            Vec2::new(middle, corner.y()),
+            Vec2::new(around.end().x() - middle, size.y()),
+        ),
+    ];
+    halves
+        .iter()
+        .flat_map(|half| polygons::intersect(piece, &corners(*half)))
+        .flat_map(|part| cut(&part, by))
         .collect()
 }
 
-/// `piece` without the corners that stand on the one before them, which no triangle can be cut from.
+/// The outline without the corners that stand on the one before them, which no triangle can be cut from.
 fn tidied(piece: &[Vec2]) -> Vec<Vec2> {
     let mut kept: Vec<Vec2> = Vec::with_capacity(piece.len());
     for corner in piece {
@@ -218,9 +222,7 @@ fn tidied(piece: &[Vec2]) -> Vec<Vec2> {
             kept.push(*corner);
         }
     }
-    while let [first, .., last] = kept[..]
-        && first.distance_to(last) <= Shade::ONE_CORNER
-    {
+    while kept.len() > 1 && kept[0].distance_to(kept[kept.len() - 1]) <= Shade::ONE_CORNER {
         kept.pop();
     }
     kept

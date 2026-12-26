@@ -1,7 +1,7 @@
 //! The list of what is drawn.
 
 use crate::{HarborPicture, Layer, Overhangs, PictureId, PictureNow, Pictures, SheetId, Shine};
-use base::{Color, DrawKind, Rect, Vec2};
+use base::{Color, DrawKind, Rect, Vec2, sort};
 
 /// One thing to draw.
 #[derive(Clone, Debug, PartialEq)]
@@ -14,6 +14,10 @@ pub struct Drawn {
     /// Laid over the picture's own colors, white for none; its alpha is the whole thing's.
     pub tint: Color,
     pub shine: Shine,
+    /// Its pictures' px are mixed with those beside them where they are laid between two of the canvas's, not taken one by
+    /// one. The old game draws so: a steam vent's whole drawing and its last puffs, the burning stairwell's smoke, and all of
+    /// a thought bubble; the harbor's water is smooth by itself. Whoever draws one of those says so on each line.
+    pub is_smooth: bool,
 }
 
 impl Drawn {
@@ -25,6 +29,7 @@ impl Drawn {
             what,
             tint: Color::WHITE,
             shine: Shine::Plain,
+            is_smooth: false,
         }
     }
 
@@ -54,6 +59,14 @@ impl Drawn {
 
     pub fn shining(self, shine: Shine) -> Self {
         Self { shine, ..self }
+    }
+
+    /// The same drawn smooth ([`Drawn::is_smooth`]).
+    pub fn smooth(self) -> Self {
+        Self {
+            is_smooth: true,
+            ..self
+        }
     }
 }
 
@@ -162,6 +175,32 @@ pub struct DrawList {
     overhangs: Overhangs,
     /// From which line on what is drawn counts as what.
     kinds: Vec<(usize, DrawKind)>,
+    /// What [`DrawList::sort`] orders in the place of the lines themselves, empty at any other time and kept for its room.
+    order: Vec<Place>,
+}
+
+/// What a line is put in order by.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Place {
+    layer: Layer,
+    /// The feet as the old game's engine holds them, in the y of a place of 32 bits; nothing where the layer does not go
+    /// by them.
+    feet: Vec2,
+    /// Where the line was added.
+    line: usize,
+}
+
+/// **Two feet are level where the old game's engine takes them for level** (`ItemYSort` in its `renderer_canvas_cull.h`):
+/// in 32 bits, nearer than a hundred thousandth of the first, which is 0.04 px at y 4,000. Level, the one added first
+/// is drawn first, though it stand a hair farther down.
+fn comes_first(one: &Place, two: &Place) -> bool {
+    if one.layer != two.layer {
+        one.layer < two.layer
+    } else if one.feet.is_equal_approx(two.feet) {
+        one.line < two.line
+    } else {
+        one.feet.y < two.feet.y
+    }
 }
 
 impl DrawList {
@@ -229,18 +268,38 @@ impl DrawList {
         self.add(Drawn::standing(picture, feet, None, false, pictures));
     }
 
-    /// Puts the list in the order it is drawn in: by layer, in a layer that stands on the ground by feet, and what stands level in the
-    /// order it was added. Called once, by the root, when every look has written.
+    /// Puts the list in the order it is drawn in: by layer, in a layer that stands on the ground by feet, and what stands
+    /// level, or as near as the old game's engine takes for level, in the order it was added. Sorted by the engine's own
+    /// steps (`base::sort`): three feet of which only the neighbors are level have no one order, and Rust's sort may stop
+    /// on that. Called once, by the root, when every look has written.
     pub fn sort(&mut self) {
-        self.drawn.sort_by(|one, two| {
-            one.layer.cmp(&two.layer).then_with(|| {
-                if one.layer.is_sorted_by_feet() {
-                    one.feet.total_cmp(&two.feet)
-                } else {
-                    std::cmp::Ordering::Equal
-                }
-            })
+        let places = self.drawn.iter().enumerate().map(|(line, drawn)| {
+            let feet = if drawn.layer.is_sorted_by_feet() {
+                Vec2::new(0.0, drawn.feet)
+            } else {
+                Vec2::ZERO
+            };
+            Place {
+                layer: drawn.layer,
+                feet,
+                line,
+            }
         });
+        self.order.extend(places);
+        sort::sort_custom(&mut self.order, comes_first);
+        // Each line is moved to its place along the ring of those that take each other's, so that none is copied.
+        for start in 0..self.order.len() {
+            let mut to = start;
+            loop {
+                let from = std::mem::replace(&mut self.order[to].line, to);
+                if from == start {
+                    break;
+                }
+                self.drawn.swap(to, from);
+                to = from;
+            }
+        }
+        self.order.clear();
     }
 
     /// What is on it.
