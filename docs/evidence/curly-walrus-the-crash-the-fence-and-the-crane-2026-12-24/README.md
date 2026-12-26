@@ -1,8 +1,7 @@
 # The works fence and the crane, modelled
 
 For the queue entry curly-walrus, step 4. The player: "in the end nothing in the game should be flat -- everything should have a blender
-model for it" (inbox #2736 in amber-marten). **The crane is in the game; the works fence is not**, and the queue's item for it holds
-the design. The pictures laid into the game by `shots.gd` are followed by those of the crane as the game itself stands it.
+model for it" (inbox #2736 in amber-marten). **Both are in the game.** The pictures laid into the game by `shots.gd` are followed by those of the crane as the game itself stands it.
 
 **Claim.** Each thing stands on the streets as wide as the game has them, at 25 pixels a meter, and shuts what the game's own shuts.
 **Limits.** The streets, the houses, she and the light are the running game's; the pictures laid into it by `shots.gd` collide with
