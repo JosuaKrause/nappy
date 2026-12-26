@@ -2,7 +2,7 @@
 
 use base::hash::hash_text;
 use base::tuning::degradation_for;
-use base::{Cell, Random, Rect, TileType, Vec2};
+use base::{Cell, Json, Random, Rect, TileType, Vec2};
 use facts::{CityNow, WorldMap};
 
 /// The pictures of litter, the two drifts last.
@@ -84,4 +84,26 @@ fn edge_beside(city: CityNow<'_>, tile: Cell) -> Cell {
     } else {
         Cell::ZERO
     }
+}
+
+/// Where a thing of a scene's list stands: its `at`, `[x, y]` in world px.
+pub(crate) fn place_of(listed: &Json) -> Option<Vec2> {
+    let at = listed.get("at")?.as_list()?;
+    Some(Vec2::new(at.first()?.as_f64()?, at.get(1)?.as_f64()?))
+}
+
+/// The litter a scene lists, in place of the day's own rolls: each piece named by the end of its picture's name
+/// (`cup` for `illustrated/garbage/litter_cup`).
+pub(crate) fn scene_litter(listed: &[Json]) -> Vec<(&'static str, Vec2)> {
+    listed
+        .iter()
+        .filter_map(|piece| {
+            let kind = piece.get("kind").and_then(Json::as_str)?;
+            let picture = PICTURES
+                .iter()
+                .copied()
+                .find(|name| name.strip_prefix("illustrated/garbage/litter_") == Some(kind))?;
+            Some((picture, place_of(piece)?))
+        })
+        .collect()
 }

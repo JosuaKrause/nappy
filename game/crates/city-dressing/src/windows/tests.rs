@@ -9,6 +9,7 @@ fn ask(columns: u32, floors: u32) -> WindowsAsk {
         floors,
         windows,
         to_the_west: Vec::new(),
+        has_rooms: true,
     }
 }
 

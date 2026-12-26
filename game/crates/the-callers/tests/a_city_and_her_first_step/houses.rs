@@ -114,10 +114,10 @@ pub fn put_up(
                 .cells()
                 .map(|c| (c, WindowPlace::Open))
                 .collect(),
-            // `_rooms_move and _has_rooms()`: neither the power station nor a yard.
-            may_move: map.starting_purpose(block) != BlockPurpose::BigBuilding
-                && !map.front_yard_lots().contains(lot),
             to_the_west,
+            // `_rooms_move and _has_rooms()`: neither the power station nor a yard.
+            has_rooms: map.starting_purpose(block) != BlockPurpose::BigBuilding
+                && !map.front_yard_lots().contains(lot),
         };
         windows.deal(number, &asked, &mut draws);
         let share = |cell: Cell| cell.y as usize * bays as usize + cell.x as usize;
@@ -336,7 +336,7 @@ impl Look<HouseSeen<'_>> for HouseLook {
         // `seen_moving_in(cell, seconds)`, then `room_runner.gd` lays the piece over the window.
         for cell in seen.windows.moving_windows(house.number) {
             let lit = house.is_lit(i64::from(cell.x), i64::from(cell.y), list.now().daylight);
-            let piece: Option<room_moves::Piece> =
+            let piece: Option<&room_moves::Piece> =
                 seen.windows
                     .mover_at(house.number, cell, lit, list.now().seconds);
             let Some(piece) = piece else { continue };

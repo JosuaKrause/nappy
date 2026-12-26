@@ -3,11 +3,11 @@
 
 use crate::graffiti::{Graffiti, GraffitiPlaces};
 use crate::sacks::{self, Sacks};
-use crate::taken::TakenGround;
+use crate::taken::{AsWalked, AtDawn, TakenGround};
 use crate::{ground, litter};
 use base::{Cell, Rect, Vec2};
 use facts::{BodyOwner, CityMap, CityNow, EventPlan, Today, WorldMap};
-use ports::TagNow;
+use ports::{DaysPlans, TagNow, WhatComesToStand};
 use std::rc::Rc;
 
 /// The day's sacks and litter, and the run's tags.
@@ -72,12 +72,19 @@ impl Dressing {
             map: &self.map,
             today,
         };
-        let sites = sacks::sites_on(city, day);
-        let out = sacks.put_out(city, &sites);
-        self.litter = litter::placed(city, day)
-            .into_iter()
-            .filter(|&(_, at)| !city.map.is_void(city.world_to_tile(at)))
-            .collect();
+        let stretch = city.map.stretch();
+        let sites = match stretch {
+            Some(stretch) => sacks::scene_sites(city, &stretch.props),
+            None => sacks::sites_on(city, day),
+        };
+        let out = sacks.put_out(city, &AtDawn(plans), &sites);
+        self.litter = match stretch {
+            Some(stretch) => litter::scene_litter(&stretch.litter),
+            None => litter::placed(city, day)
+                .into_iter()
+                .filter(|&(_, at)| !city.map.is_void(city.world_to_tile(at)))
+                .collect(),
+        };
         for at in out {
             write_on(today, &self.map, &sacks, at);
         }
@@ -109,7 +116,7 @@ impl Dressing {
             .filter(|site| site.pile && site.wall == Cell::UP)
             .collect();
         let mut heaps = Sacks::new(last, TakenGround::new(&[], kept_free, &[]));
-        heaps.put_out(city, &piles);
+        heaps.put_out(city, &AtDawn(&[]), &piles);
         heaps
             .placed()
             .filter(|(_, placed)| placed.stops_her())
@@ -158,7 +165,12 @@ impl ports::Dressing for Dressing {
         &self.laid
     }
 
-    fn make_way_for(&mut self, plan: &EventPlan, today: &mut Today) {
+    fn make_way_for(
+        &mut self,
+        what: WhatComesToStand<'_>,
+        plans: &dyn DaysPlans,
+        today: &mut Today,
+    ) {
         let Some(sacks) = &mut self.sacks else {
             return;
         };
@@ -166,7 +178,7 @@ impl ports::Dressing for Dressing {
             map: &self.map,
             today,
         };
-        let (gone, new) = sacks.make_way_for(city, plan);
+        let (gone, new) = sacks.make_way_for(city, &AsWalked(plans), what, what.plan(plans));
         for &at in &gone {
             today.release_obstruction(BodyOwner::Garbage(at as u32));
         }

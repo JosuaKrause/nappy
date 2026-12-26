@@ -65,13 +65,39 @@ pub trait Dressing {
     fn alley_piles(&self, city: facts::CityNow<'_>, day: u32) -> Vec<Cell>;
     /// Everything laid out: sacks, litter, fixtures. The picture's name and where it stands.
     fn laid(&self) -> &[(&'static str, Vec2)];
-    /// The heaps where a plan will stand are moved aside, and from now on nothing is laid there. A heap that is solid is
-    /// written on `today` where it went and off it where it was, at once. The root calls it from
-    /// [`crate::HoldsGround::make_way_for`], for every plan laid after dawn and every event that comes without one.
-    fn make_way_for(&mut self, plan: &facts::EventPlan, today: &mut facts::Today);
+    /// The heaps where `what` will stand are moved aside, and from now on nothing is laid there. A heap that is solid
+    /// is written on `today` where it went and off it where it was, at once. The root calls it from
+    /// [`crate::HoldsGround::make_way_for`], for every plan laid after dawn or moved and every thing that comes without
+    /// one. `plans` is the day's list as it stands: a plan that is spent keeps no ground any more, and dawn's plans are
+    /// the first of the list, in the order the day was laid with.
+    fn make_way_for(
+        &mut self,
+        what: WhatComesToStand<'_>,
+        plans: &dyn crate::DaysPlans,
+        today: &mut facts::Today,
+    );
     /// The tag on the front before this tile, and whether that front keeps bare.
     fn tag_at(&self, tile: Cell) -> Option<TagNow>;
     fn keeps_bare(&self, tile: Cell) -> bool;
+}
+
+/// What comes to stand on ground where heaps may lie.
+#[derive(Clone, Copy, Debug)]
+pub enum WhatComesToStand<'a> {
+    /// A plan of the day, by its number, so that whoever keeps it can ask later whether it is spent.
+    Plan(facts::PlanId),
+    /// A thing outside the day's plan, as it stands ([`facts::EventPlan::as_it_stands`]): it is never spent.
+    WithNoPlan(&'a facts::EventPlan),
+}
+
+impl<'a> WhatComesToStand<'a> {
+    /// The plan that says where it stands.
+    pub fn plan(self, plans: &'a dyn crate::DaysPlans) -> &'a facts::EventPlan {
+        match self {
+            Self::Plan(id) => plans.plan(id),
+            Self::WithNoPlan(plan) => plan,
+        }
+    }
 }
 
 /// A tag on a wall: its sign, which of its pictures, and how far along the wall it is moved.
@@ -103,8 +129,13 @@ impl Dressing for FakeDressing {
     fn laid(&self) -> &[(&'static str, Vec2)] {
         &self.laid
     }
-    fn make_way_for(&mut self, plan: &facts::EventPlan, _today: &mut facts::Today) {
-        self.gave_way.push(plan.placed_at());
+    fn make_way_for(
+        &mut self,
+        what: WhatComesToStand<'_>,
+        plans: &dyn crate::DaysPlans,
+        _today: &mut facts::Today,
+    ) {
+        self.gave_way.push(what.plan(plans).placed_at());
     }
     fn tag_at(&self, tile: Cell) -> Option<TagNow> {
         self.tags
@@ -139,14 +170,15 @@ pub trait Windows {
     /// What lies over this window now, `seconds` into the city's own time, by what moves in its room; `None` where the
     /// window is as the front has it. A loop is seen in a lit window alone. Where only the light goes on and off, the piece
     /// is the glass of the window's other look, so it hangs on `is_lit` too. Which kind moves there is
-    /// [`Windows::moving_in_column`].
+    /// [`Windows::moving_in_column`]. The piece is lent: a loop's pictures stand in the rows' own table and a light's
+    /// glass is made with the deal, so nothing is made for a picture.
     fn mover_at(
         &self,
         house: u32,
         window: Cell,
         is_lit: bool,
         seconds: f64,
-    ) -> Option<room_moves::Piece>;
+    ) -> Option<&room_moves::Piece>;
 }
 
 /// What a house has windows dealt for.
@@ -156,11 +188,10 @@ pub struct WindowsAsk {
     pub floors: u32,
     /// Each window by its column and floor, and what may stand in it.
     pub windows: Vec<(Cell, WindowPlace)>,
-    /// Whether anything may move in its rooms, which is dealt last. Not in the power station nor in the low house on a front
-    /// yard, which have no rooms behind their front: nothing is drawn for it there.
-    pub may_move: bool,
     /// What moves in the nearest column of the house to the west ([`Windows::moving_in_column`]).
     pub to_the_west: Vec<(i32, room_moves::Kind)>,
+    /// Whether anything may move behind them: not in the power station and in a yard, which have no rooms.
+    pub has_rooms: bool,
 }
 
 /// What a window may show.
@@ -584,7 +615,7 @@ impl Windows for FakeStill {
         _window: Cell,
         _is_lit: bool,
         _seconds: f64,
-    ) -> Option<room_moves::Piece> {
+    ) -> Option<&room_moves::Piece> {
         None
     }
 }

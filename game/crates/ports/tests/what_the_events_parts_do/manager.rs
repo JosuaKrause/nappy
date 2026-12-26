@@ -111,8 +111,9 @@ impl Hands {
 }
 impl EventsAtHand for Hands {
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
+        let stands = EventPlan::as_it_stands(&asked.row, asked.at, asked.facing);
         on.ground
-            .make_way_for(&EventPlan::as_it_stands(&asked.row, asked.at, asked.facing));
+            .make_way_for(WhatComesToStand::WithNoPlan(&stands), &*on.plans);
         self.make(on, asked, true)
     }
     fn rolls_a_pelican(&mut self, on: &mut GroundAndPlans<'_>, _: &Rc<EventDef>) -> bool {

@@ -40,6 +40,9 @@ struct Mover {
     looks: Vec<Look>,
     began: f64,
     light: LightTurns,
+    /// Where only the light moves: the glass laid over each of its windows, the one for a lit window and the one for a
+    /// dark one. Made with the deal and lent to each picture.
+    glass: Vec<[room_moves::Piece; 2]>,
 }
 
 /// One house's rooms. A window is its column and its floor, the ground floor 0.
@@ -113,7 +116,7 @@ impl Windows for WindowDeals {
         window: Cell,
         is_lit: bool,
         seconds: f64,
-    ) -> Option<room_moves::Piece> {
+    ) -> Option<&room_moves::Piece> {
         let deal = self.house(house);
         let mover = &deal.moving[*deal.movers.get(&window)?];
         let at = mover.cells.iter().position(|&cell| cell == window)?;
@@ -123,13 +126,13 @@ impl Windows for WindowDeals {
             if !mover.light.is_changed(is_lit, seconds) {
                 return None;
             }
-            let other = if is_lit { look.dark() } else { look.lit() };
-            return Some(room_moves::glass_of(other, barred));
+            let [over_lit, over_dark] = &mover.glass[at];
+            return Some(if is_lit { over_lit } else { over_dark });
         }
         if !is_lit {
             return None;
         }
-        room_moves::piece_at(look.lit(), barred, seconds + mover.began).cloned()
+        room_moves::piece_at(look.lit(), barred, seconds + mover.began)
     }
 }
 
@@ -234,7 +237,9 @@ impl Deal {
                 );
             }
         }
-        deal.let_rooms_move(floors, draws);
+        if asked.has_rooms {
+            deal.let_rooms_move(floors, draws);
+        }
         deal
     }
 
@@ -453,6 +458,17 @@ impl Deal {
         }
         let began = draws.randf() * turn;
         let light = LightTurns::new(draws.randi());
+        let glass = if kind == room_moves::Kind::Light {
+            there
+                .iter()
+                .zip(&standing)
+                .map(|(cell, look)| {
+                    [look.dark(), look.lit()].map(|other| room_moves::glass_of(other, cell.y == 0))
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         let at = self.moving.len();
         for &cell in &there {
             self.movers.insert(cell, at);
@@ -463,6 +479,7 @@ impl Deal {
             looks: standing,
             began,
             light,
+            glass,
         });
     }
 

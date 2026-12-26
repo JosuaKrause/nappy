@@ -1,11 +1,13 @@
 //! The garbage of a day: single sacks and piles along the walls, more on later days, and the large heaps that are
 //! solid. Replaces `src/city/garbage_sacks.gd`, with the sizes of `src/city/trash_kit.gd` that only this asks.
 
-use crate::taken::{CLEAR, TakenGround, keeps_a_body_off};
+use crate::litter::place_of;
+use crate::taken::{CLEAR, PlansNow, TakenGround, keeps_a_body_off};
 use base::hash::hash_text;
 use base::tuning::{DEGRADATION_FIRST_DAY, degradation_for};
-use base::{Cell, GroundShape, OrderedMap, Random, Rect, TileGrid, TileType, Vec2};
+use base::{Cell, GroundShape, Json, OrderedMap, Random, Rect, TileGrid, TileType, Vec2};
 use facts::{CityNow, EventPlan, Mover, ShutGround, WorldMap};
+use ports::WhatComesToStand;
 use rows::trash_kit;
 
 const FRONT_DAY: i64 = DEGRADATION_FIRST_DAY + 1;
@@ -221,24 +223,35 @@ impl Sacks {
     }
 
     /// Puts out the piles first, then the single sacks, each where there is room; the numbers of what now stands.
-    pub(crate) fn put_out(&mut self, city: CityNow<'_>, sites: &[Site]) -> Vec<usize> {
+    pub(crate) fn put_out(
+        &mut self,
+        city: CityNow<'_>,
+        plans: &dyn PlansNow,
+        sites: &[Site],
+    ) -> Vec<usize> {
         let mut found = Vec::new();
         for piles in [true, false] {
             for site in sites.iter().filter(|site| site.pile == piles) {
-                found.extend(self.stand(city, *site, true));
+                found.extend(self.stand(city, plans, *site, true));
             }
         }
         found
     }
 
-    /// Moves aside every thing where `plan` will stand, and lays nothing there from now on. The numbers of those taken
+    /// Moves aside every thing where `plan`, told as `what`, will stand, and lays nothing there from now on. The numbers of those taken
     /// away and of those that stand anew.
     pub(crate) fn make_way_for(
         &mut self,
         city: CityNow<'_>,
+        plans: &dyn PlansNow,
+        what: WhatComesToStand<'_>,
         plan: &EventPlan,
     ) -> (Vec<usize>, Vec<usize>) {
-        self.taken.add(plan);
+        self.taken.add(what, plan);
+        let unspent = match what {
+            WhatComesToStand::Plan(id) => plans.unspent(id),
+            WhatComesToStand::WithNoPlan(plan) => Some(plan),
+        };
         let mut moved: Vec<usize> = Vec::new();
         if !plan.is_placed() {
             return (moved, Vec::new());
@@ -250,7 +263,7 @@ impl Sacks {
         }
         for (&at, &way_past) in self.large.iter() {
             let placed = self.out[at].expect("a large heap is out");
-            if way_past.intersects(reach) && keeps_a_body_off(plan, &placed.body(), way_past) {
+            if way_past.intersects(reach) && keeps_a_body_off(unspent, &placed.body(), way_past) {
                 moved.push(at);
             }
         }
@@ -275,12 +288,18 @@ impl Sacks {
         }
         let new: Vec<usize> = was
             .into_iter()
-            .filter_map(|site| self.stand(city, site, false))
+            .filter_map(|site| self.stand(city, plans, site, false))
             .collect();
         (moved, new)
     }
 
-    fn stand(&mut self, city: CityNow<'_>, site: Site, may_stop_her: bool) -> Option<usize> {
+    fn stand(
+        &mut self,
+        city: CityNow<'_>,
+        plans: &dyn PlansNow,
+        site: Site,
+        may_stop_her: bool,
+    ) -> Option<usize> {
         for name in site.pictures(self.day, may_stop_her) {
             let shifts: &[i32] = if thing(name).solid.is_empty() {
                 &SHIFTS
@@ -302,7 +321,7 @@ impl Sacks {
                     name,
                     at: leant_on(city, site.wall, tile, name),
                 };
-                if self.has_room(city, &placed) {
+                if self.has_room(city, plans, &placed) {
                     let at = self.out.len();
                     self.out.push(Some(placed));
                     let cell = cell_of(placed.at);
@@ -320,7 +339,7 @@ impl Sacks {
         None
     }
 
-    fn has_room(&self, city: CityNow<'_>, placed: &Placed) -> bool {
+    fn has_room(&self, city: CityNow<'_>, plans: &dyn PlansNow, placed: &Placed) -> bool {
         let ground = placed.ground();
         let wall = placed.site.wall;
         if wall != Cell::ZERO {
@@ -353,12 +372,15 @@ impl Sacks {
                 return false;
             }
         }
-        self.taken.is_free(city, ground)
+        self.taken.is_free(city, plans, ground)
             && !self.taken.hides_a_mark(city, placed.seen())
             && (!placed.stops_her()
-                || self
-                    .taken
-                    .lets_a_body_stand(city, &placed.body(), way_past(city, placed)))
+                || self.taken.lets_a_body_stand(
+                    city,
+                    plans,
+                    &placed.body(),
+                    way_past(city, placed),
+                ))
     }
 
     fn near_ground(&self, area: Rect) -> Vec<usize> {
@@ -521,4 +543,20 @@ pub(crate) fn alley_pile_tiles(city: CityNow<'_>, day: i64) -> Vec<Cell> {
         }
     }
     tiles
+}
+
+/// The places a scene lists garbage at, in place of the day's own rolls.
+pub(crate) fn scene_sites(city: CityNow<'_>, listed: &[Json]) -> Vec<Site> {
+    listed
+        .iter()
+        .filter_map(|thing| {
+            let pile = match thing.get("kind").and_then(Json::as_str) {
+                Some("sack") => false,
+                Some("sack_pile") => true,
+                _ => return None,
+            };
+            let at = place_of(thing)?;
+            Some(site_of(city, city.world_to_tile(at), pile))
+        })
+        .collect()
 }
