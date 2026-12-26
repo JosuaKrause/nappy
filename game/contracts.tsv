@@ -1,0 +1,143 @@
+# What meets each name one part of the old game takes from another. A line: the part, its old class, the class it names,
+# the kind (moved, made, trait), what meets it (crate::module::name), and what of that class is still to be met elsewhere.
+# Each contract's author keeps the lines under their own heading.
+
+## base and rows
+an-event	EventBehaviours	FigureLook	moved	rows::look_boxes::followers	
+an-event	EventBehaviours	EventPictures	moved	rows::event_pictures::lies_where_it_ran	
+an-event	EventBump	Crowd	moved	base::crowd_numbers::BUMP_DURATION base::crowd_numbers::BUMP_INNER_RADIUS base::crowd_numbers::BUMP_INTENSITY base::crowd_numbers::BUMP_OUTER_RADIUS base::crowd_numbers::BUMP_PLAYER_SHARE base::crowd_numbers::BUMP_RADIUS	
+an-event	EventBump	LaneMover	moved	base::crowd_numbers::STEER_SPEED	
+an-event	EventInstance	EventFootprints	moved	rows::event_boxes::drawn_box_of rows::event_boxes::footprint_of rows::event_boxes::hut_guard_beside rows::event_boxes::raised_hand_rect rows::event_boxes::warning_guard_rect rows::event_boxes::warning_picture_size	hut_doorway parked_box_of
+an-event	EventInstance	EventPictures	moved	rows::event_pictures::silhouette_of	thought_picture_of
+atlas-and-ground	GroundPieces	GroundTiles	moved	rows::ground_tiles::ALLEY rows::ground_tiles::ALLEY_CRACKED_BROKEN_A rows::ground_tiles::ALLEY_CRACKED_BROKEN_B rows::ground_tiles::ALLEY_CRACKED_CRACKED_A rows::ground_tiles::ALLEY_CRACKED_CRACKED_B rows::ground_tiles::ALLEY_CRACKED_HAIRLINE_A rows::ground_tiles::ALLEY_CRACKED_HAIRLINE_B rows::ground_tiles::BULKHEAD rows::ground_tiles::COURTYARD rows::ground_tiles::FENCE rows::ground_tiles::FENCE_EAST rows::ground_tiles::FOREST rows::ground_tiles::GRASS rows::ground_tiles::MOUNTAIN rows::ground_tiles::MOUNTAIN_FOOT rows::ground_tiles::PLAY_POURED rows::ground_tiles::PLAY_TILES rows::ground_tiles::PLAZA rows::ground_tiles::PRECINCT rows::ground_tiles::QUIET_SQUARE rows::ground_tiles::ROAD rows::ground_tiles::ROAD_CRACKED_BROKEN_A rows::ground_tiles::ROAD_CRACKED_BROKEN_B rows::ground_tiles::ROAD_CRACKED_CRACKED_A rows::ground_tiles::ROAD_CRACKED_CRACKED_B rows::ground_tiles::ROAD_CRACKED_HAIRLINE_A rows::ground_tiles::ROAD_CRACKED_HAIRLINE_B rows::ground_tiles::ROUTE_KERB_TWIN rows::ground_tiles::SIDEWALK rows::ground_tiles::SIDEWALK_CRACKED_BROKEN_A rows::ground_tiles::SIDEWALK_CRACKED_BROKEN_B rows::ground_tiles::SIDEWALK_CRACKED_CRACKED_A rows::ground_tiles::SIDEWALK_CRACKED_CRACKED_B rows::ground_tiles::SIDEWALK_CRACKED_HAIRLINE_A rows::ground_tiles::SIDEWALK_CRACKED_HAIRLINE_B rows::ground_tiles::SIDEWALK_KERB_E rows::ground_tiles::SIDEWALK_KERB_MAIN_E rows::ground_tiles::SIDEWALK_KERB_MAIN_N rows::ground_tiles::SIDEWALK_KERB_MAIN_S rows::ground_tiles::SIDEWALK_KERB_MAIN_W rows::ground_tiles::SIDEWALK_KERB_N rows::ground_tiles::SIDEWALK_KERB_S rows::ground_tiles::SIDEWALK_KERB_W rows::ground_tiles::SPOILED rows::ground_tiles::STOOP	
+atlas-and-ground	SceneryGround	GroundTiles	moved	rows::ground_tiles::BULKHEAD rows::ground_tiles::WATER	
+cars	CarOverALine	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
+cars	CarStrategy	GiveWay	moved	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::stop_line	
+cars	CarStrategy	ClearGround	moved	base::crowd_numbers::CAR_HORIZONTAL base::crowd_numbers::CAR_VERTICAL	
+cars	CarStrategy	CityEdge	moved	rows::city_edge_sizes::BRIDGE_DECK_PX rows::city_edge_sizes::DARK_FROM_PX rows::city_edge_sizes::ROOF_PX	
+closures-and-regions	RegionPlanner	SealPlanner	moved	base::frontage::alley_mouth_body_reach	alley_mouth_wall lights_in_a_wall place_hard_on sealed_draft sealed_variant
+controls	TouchControls	Stroller	moved	base::her_numbers::FIGURE_HEIGHT	
+controls	TouchControls	HelpText	moved	rows::picture_names::CONTROLS_GROUP	
+crowd-keeper	Crowd	CarStrategy	moved	base::crowd_numbers::STANDS_FOR_PEOPLE base::crowd_numbers::braking_distance base::crowd_numbers::has_room_past_a_box	
+crowd-keeper	Crowd	CarStrike	moved	base::crowd_numbers::hits	
+crowd-keeper	Crowd	GiveWay	moved	base::crowd_numbers::stop_line	is_red
+crowd-keeper	Crowd	LaneMover	moved	base::crowd_numbers::STANDS_IN_THE_BOX	
+crowd-keeper	CrowdExcitement	WalkerStrategy	moved	base::crowd_numbers::YIELD_HURRY	
+dawn-draws	RuledLocationGround	EventScheduler	moved	rows::event_rules::role_for	
+dawn-draws	UnitFills	EventScheduler	moved	rows::event_rules::role_for	
+day-flow	EscapeWalkIn	CityEdge	moved	rows::city_edge_sizes::BRIDGE_DECK_PX rows::city_edge_sizes::DARK_FROM_PX	
+day-flow	LossHold	ThoughtBubble	moved	rows::picture_names::CLOUD	
+events-sent-to-her	EventDirector	EventScheduler	moved	rows::event_rules::EVENT_SPACING_ANY	
+events-sent-to-her	EventsAhead	DawnMasts	moved	rows::event_rules::added_mast_id	
+events-sent-to-her	EventsAhead	EventFootprints	moved	rows::event_boxes::arriving_footprint_of	
+events-sent-to-her	EventsAhead	CheckpointController	moved	base::compass::heading_name	
+events-sent-to-her	PendingWarning	EventInstance	moved	rows::picture_names::named_for_the_log	mover_for
+events-sent-to-her	PendingWarning	LeadGrowth	moved	base::her_numbers::furthest_for	
+events-sent-to-her	PendingWarning	Stroller	moved	base::her_numbers::lead_for base::her_numbers::longest_lead_for	
+events-sent-to-her	PendingWarning	EventFootprints	moved	rows::event_boxes::arriving_footprint_of	
+events-sent-to-her	RoadToAStop	GiveWay	moved	base::crowd_numbers::box_index	
+events-sent-to-her	SetOffWatch	EventFootprints	moved	rows::event_boxes::arriving_footprint_of rows::event_boxes::footprint_of	
+events-sent-to-her	SitingMaker	DawnDraw	moved	rows::event_rules::ROUTES_STAY_ON_THE_RUN	
+events-sent-to-her	WalkSiting	Stroller	moved	base::her_numbers::longest_lead_for	
+events-sent-to-her	WalkSiting	EventFootprints	moved	rows::event_boxes::footprint_of	
+events-that-chase	EventBarrierPost	EventFootprints	moved	rows::event_boxes::guard_post_offset rows::event_boxes::guard_side_toward	
+events-that-chase	EventDoorQueue	WalkerStrategy	moved	base::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS base::crowd_numbers::WALKER_DOOR_HOLD_SECONDS base::crowd_numbers::WALKER_DOOR_QUEUE_SPACING base::crowd_numbers::WALKER_DOOR_STOP_DISTANCE	
+events-that-chase	RoadblockFarGuard	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
+events-that-chase	TrailingBack	LongTurn	moved	base::crowd_numbers::BACK	
+events-that-drive-or-leave	EventCarBerth	CarStrategy	moved	base::crowd_numbers::CAR_ACCELERATE	
+events-that-drive-or-leave	EventCarDriving	CarStrategy	moved	base::crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE base::crowd_numbers::CRAWLS_AT base::crowd_numbers::FIGURE_SETBACK	
+events-that-drive-or-leave	EventCarDriving	LongTurn	moved	base::crowd_numbers::is_for	
+events-that-drive-or-leave	EventCarDriving	GiveWay	moved	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS base::crowd_numbers::box_index base::crowd_numbers::distance_to_box base::crowd_numbers::junction_at base::crowd_numbers::stop_line	is_red
+events-that-drive-or-leave	EventCarDriving	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS	
+figures	PanTimetable	CarStrategy	moved	base::crowd_numbers::braking_distance	
+figures	PanTimetable	GiveWay	moved	base::crowd_numbers::distance_to_box	
+figures	PushingFigure	SixteenDirection	moved	base::sixteen_direction::WAYS base::sixteen_direction::nearest base::sixteen_direction::update	
+figures	StandingMotion	ParkPersonClock	moved	rows::park_person_clock::BETWEEN_BLINKS rows::park_person_clock::BETWEEN_TURNS rows::park_person_clock::BLINK rows::park_person_clock::BREATH rows::park_person_clock::BREATH_IN_SHARE rows::park_person_clock::HELD_TURN rows::park_person_clock::ON_BOTH_LEGS rows::park_person_clock::ON_ONE_LEG	
+frame-figures	FrameRecorder	SceneryResidency	moved	base::work_budgets::BUDGET_USEC	update
+frame-figures	FrameRecorder	EventsAhead	moved	base::work_budgets::WORK_AHEAD_BUDGET_USEC	draw_what_comes_near
+frame-figures	RouteLines	TelemetryMap	moved	rows::picture_names::CORRIDOR_MARK	
+hints	HintPictures	PushingFigure	moved	rows::picture_names::stroller_region	
+hints	HintPictures	Stroller	moved	base::her_numbers::BABY_ZZZ	
+hints	HintPictures	EventPictures	moved	rows::event_pictures::native_size	
+hints	HintPictures	ContactPoint	moved	rows::picture_names::MARK	
+hints	HintPictures	ClosureMarker	moved	rows::picture_names::FENCE_ACROSS	
+hints	HintPictures	ParkFenceMarker	moved	rows::picture_names::MOUNTED_SIGN	
+hints	TurnBackWatcher	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS	
+hints	TurnBackWatcher	PosterWalls	moved	rows::picture_names::PRESS_REACH rows::picture_names::PRESS_TO_TEAR	
+houses	Building	GraffitiPlaces	moved	rows::picture_names::MOST_SHIFT	
+houses	Building	PosterArt	moved	rows::poster_art::OVER_OFFSET rows::poster_art::UNDER_OFFSET rows::poster_art::part_for	
+looks-of-people-and-animals	ChargingDogLook	Navigator	moved	base::crowd_numbers::MAKES_GROUND	
+looks-of-people-and-animals	EventLook	EventFootprints	moved	rows::event_boxes::wherever_he_stands	
+looks-of-people-and-animals	EventLook	EventPictures	moved	rows::event_pictures::BOB_HEIGHT rows::event_pictures::BOB_PER_PX rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::MARK_FLASHES_PER_SECOND rows::event_pictures::MARK_HEIGHT rows::event_pictures::MARK_WIDTH rows::event_pictures::POINTING_POSES rows::event_pictures::WHEELS_BEHIND_THE_BODY rows::event_pictures::WHEELS_BY_LOOK rows::event_pictures::canvas_margins rows::event_pictures::family_sources rows::event_pictures::gate_runs_north_south rows::event_pictures::is_anchored_over_its_body rows::event_pictures::largest_mark_rect rows::event_pictures::native_size rows::event_pictures::protester_texture rows::event_pictures::rolls_on_its_wheels rows::event_pictures::trails_along_its_heading	modelled
+looks-of-people-and-animals	FigureLook	EventPictures	moved	rows::event_pictures::BUSKER_BY_VIEW rows::event_pictures::BUSKER_BY_VIEW_B rows::event_pictures::BUSKER_STRUM_PERIOD rows::event_pictures::CAT_CROUCHED_BY_VIEW rows::event_pictures::CAT_RUNNING_BY_VIEW rows::event_pictures::CAT_RUNNING_BY_VIEW_B rows::event_pictures::CHATTING_MOTHER_TALKING_BY_VIEW rows::event_pictures::CHATTING_MOTHER_WALKING_BY_VIEW rows::event_pictures::CHATTING_MOTHER_WALKING_BY_VIEW_B rows::event_pictures::CRATER_ANCHOR rows::event_pictures::CYCLIST_BY_VIEW rows::event_pictures::CYCLIST_BY_VIEW_B rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::FOOD_CART rows::event_pictures::FOOD_CART_END rows::event_pictures::IMPACT_CRATER rows::event_pictures::LANE_CRATER rows::event_pictures::LANE_CRATER_ANCHOR rows::event_pictures::MAST rows::event_pictures::MAST_LAMP rows::event_pictures::MAST_LAMP_AT rows::event_pictures::MAST_PULSE_AT rows::event_pictures::MOUSE_BY_VIEW rows::event_pictures::MOUSE_BY_VIEW_B rows::event_pictures::NEIGHBOR_BY_VIEW rows::event_pictures::NEIGHBOR_BY_VIEW_B rows::event_pictures::PELICAN_BY_VIEW rows::event_pictures::PELICAN_BY_VIEW_B rows::event_pictures::POSTER_CREW_BY_VIEW rows::event_pictures::POSTER_CREW_BY_VIEW_B rows::event_pictures::POSTER_CREW_PASTE_PERIOD rows::event_pictures::POSTER_CREW_SQUARE_BY_VIEW rows::event_pictures::SCHOOLCHILD_A_BY_VIEW rows::event_pictures::SCHOOLCHILD_A_BY_VIEW_B rows::event_pictures::SCHOOLCHILD_B_BY_VIEW rows::event_pictures::SCHOOLCHILD_B_BY_VIEW_B rows::event_pictures::SOUND_PULSE rows::event_pictures::trails_along_its_heading	
+looks-of-people-and-animals	FlockLook	EventPictures	moved	rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::PIGEON_BY_VIEW rows::event_pictures::PIGEON_DOWN_BY_VIEW rows::event_pictures::SQUIRREL_RUNNING_BY_VIEW rows::event_pictures::SQUIRREL_RUNNING_BY_VIEW_B rows::event_pictures::SQUIRREL_SITTING_BY_VIEW	
+looks-of-people-and-animals	HeldPasserByLook	EventPictures	moved	rows::event_pictures::HELD_PASSER_BY_BODY_BY_VIEW rows::event_pictures::HELD_PASSER_BY_BODY_BY_VIEW_B rows::event_pictures::HELD_PASSER_BY_TRIM_BY_VIEW rows::event_pictures::HELD_PASSER_BY_TRIM_BY_VIEW_B rows::event_pictures::held_feet	
+looks-of-people-and-animals	LeafBlowerLook	EventPictures	moved	rows::event_pictures::native_size	
+looks-of-people-and-animals	PursuerLook	EventPictures	moved	rows::event_pictures::HELD_SHADOW_RADIUS	modelled
+looks-of-people-and-animals	RankLook	EventPictures	moved	rows::event_pictures::GUNMAN rows::event_pictures::PROTESTER rows::event_pictures::PROTESTER_BY_VIEW rows::event_pictures::PROTESTER_BY_VIEW_B rows::event_pictures::native_size rows::event_pictures::protester_texture	
+looks-of-people-and-animals	RatLook	BuildingRooms	moved	rows::picture_names::GROUP	
+looks-of-people-and-animals	SpreadLook	EventPictures	moved	rows::event_pictures::BARRICADE_PILE rows::event_pictures::COLLAPSED_FRONTAGE rows::event_pictures::native_size rows::event_pictures::wide_scene_texture	
+looks-of-people-and-animals	SteamLook	BuildingRooms	moved	rows::picture_names::GROUP	
+looks-of-vehicles-and-barriers	BoomLook	EventPictures	moved	rows::event_pictures::gate_runs_north_south rows::event_pictures::native_size	
+looks-of-vehicles-and-barriers	BuildingFire	EventPictures	moved	rows::event_pictures::native_size	
+looks-of-vehicles-and-barriers	CheckpointLook	EventFootprints	moved	rows::event_boxes::hut_place	hut_doorway
+looks-of-vehicles-and-barriers	CheckpointLook	EventPictures	moved	rows::event_pictures::native_size	
+looks-of-vehicles-and-barriers	CrashLook	EventPictures	moved	rows::event_pictures::native_size	
+looks-of-vehicles-and-barriers	EventVehicleLook	EventPictures	moved	rows::event_pictures::ARMY_TRUCK_BY_VIEW rows::event_pictures::UNMARKED_VAN_BY_VIEW rows::event_pictures::native_size	modelled_vehicle
+looks-of-vehicles-and-barriers	FireLook	BuildingRooms	moved	rows::picture_names::GROUP rows::picture_names::own_light	
+looks-of-vehicles-and-barriers	FireLook	EventPictures	moved	rows::event_pictures::FLAME	
+looks-of-vehicles-and-barriers	RoadblockLook	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
+looks-of-vehicles-and-barriers	RoadblockLook	EventPictures	moved	rows::event_pictures::GUARD_SHADOW_RADIUS rows::event_pictures::native_size	
+looks-of-vehicles-and-barriers	SidewalkFillingLook	EventPictures	moved	rows::event_pictures::native_size	
+looks-of-vehicles-and-barriers	StreetLoopLook	EventPictures	moved	rows::event_pictures::native_size	
+park-people	ParkThing	FixtureSprite	moved	rows::picture_names::FIXTURE_SPRITE_GROUP	
+park-people	ParkTrees	Prop	moved	rows::picture_names::MONUMENT_FOOTING_RADIUS	
+picture-tables	EventPictures	DogWalkerLook	moved	rows::look_boxes::dog_walker_look_box	
+picture-tables	EventPictures	LeafBlowerLook	moved	rows::look_boxes::leaf_blower_look_box	
+picture-tables	EventPictures	LooseDogLook	moved	rows::look_boxes::loose_dog_look_box	
+picture-tables	EventPictures	RatLook	moved	rows::look_boxes::BOX	
+picture-tables	EventPictures	SteamLook	moved	rows::look_boxes::STEAM_LOOK_BOX	
+resistance	DroppingArm	CarriedPoles	moved	rows::picture_names::EMPTY rows::picture_names::HOLDING	
+resistance	ResistanceDirector	DawnMasts	moved	rows::event_rules::SILENCED_MAST rows::event_rules::added_mast_id	
+resistance	ResistanceDirector	EventScheduler	moved	rows::event_rules::clearance_around_her	across_the_section row_ground
+resistance	ResistanceDirector	Building	moved	base::frontage::door_over_frontage base::frontage::door_reach	
+resistance	ResistanceDirector	EventFootprints	moved	rows::event_boxes::arriving_footprint_of rows::event_boxes::footprint_of	
+resistance	ResistanceHappenings	WayConfirmation	moved	rows::picture_names::STEP	
+resistance	ResistanceHappenings	EventDirector	moved	rows::event_rules::ON_HER_WAY_AFTER rows::event_rules::ON_HER_WAY_LOOK	is_under_way
+resistance	ResistanceHappenings	EventFootprints	moved	rows::event_boxes::box_of rows::event_boxes::footprint_of	
+resistance	ResistanceHappenings	City	moved	rows::picture_names::SEALED_DOOR_SCAR	
+resistance	ResistanceHappenings	CarriedPoles	moved	rows::picture_names::ATLAS_GROUP	
+screens	BlastLight	ViewShake	moved	base::her_numbers::share_at	
+screens	DangerEdge	ScreenOrientation	moved	base::screen::to_design_space	
+screens	DangerEdge	EventPictures	moved	rows::event_pictures::silhouette_of	
+screens	FlashRhythm	InteriorScene	moved	rows::distant_flash::distant_flash_wait	
+screens	HelpText	ControlsMode	moved	rows::controls_mode::Mode	
+screens	HintWords	BackToRouteWatcher	moved	rows::picture_names::SHUT_WAY	
+screens	HintWords	SeenCase	moved	rows::seen_case::Kind rows::seen_case::id_of	
+screens	HintWords	WalkThroughHutWatcher	moved	rows::picture_names::HUT	
+screens	HomeArrow	ScreenOrientation	moved	base::screen::to_design_space	
+screens	ModeButton	ButtonGeometry	moved	base::screen::contains	
+screens	PauseScreen	ScreenOrientation	moved	base::screen::to_design_space base::screen::wants_rotation	pin_to_design_box
+screens	ScreenCrowdView	ScreenOrientation	moved	base::screen::DESIGN_SIZE base::screen::ROTATED_SIZE	
+screens	TitleScreen	ButtonGeometry	moved	base::screen::margin_rect	
+screens	TitleScreen	ScreenOrientation	moved	base::screen::DESIGN_SIZE base::screen::to_design_space base::screen::wants_rotation	pin_to_design_box
+screens	TitleScreen	TouchControls	moved	base::screen::DOUBLE_TAP_SECONDS base::screen::FOCUS_LEFT base::screen::FOCUS_RIGHT	
+screens	day_summary	ScreenOrientation	moved	base::screen::DESIGN_SIZE base::screen::to_design_space base::screen::wants_rotation	pin_to_design_box
+street-judge	SharedGroundRule	EventScheduler	moved	rows::event_rules::EVENT_SPACING_ANY	
+street-judge	StreetInvalidation	EventScheduler	moved	rows::event_rules::EVENT_SPACING_ANY rows::event_rules::EVENT_SPACING_SAME rows::event_rules::leaves_no_line_along_a_sidewalk	
+street-things	City	GroundPaving	moved	rows::city_edge_sizes::MOUNTAIN_HIGH_PX	
+street-things	City	GroundTiles	moved	rows::ground_tiles::ALLEY rows::ground_tiles::BULKHEAD rows::ground_tiles::FENCE rows::ground_tiles::FENCE_EAST rows::ground_tiles::FOREST rows::ground_tiles::GRASS rows::ground_tiles::MOUNTAIN rows::ground_tiles::MOUNTAIN_FOOT rows::ground_tiles::ROUTE_KERB_SOURCES rows::ground_tiles::WATER rows::ground_tiles::route_twin_of	source_for
+street-things	City	TrashKit	moved	rows::trash_kit::ATLAS_GROUP rows::trash_kit::is_out_on	
+street-things	City	ParkPeople	moved	rows::park_person_clock::Pose	placed
+street-things	CityDecals	SceneryGround	moved	base::scenery_regions::bounds base::scenery_regions::key_for	
+street-things	Prop	TrashKit	moved	rows::trash_kit::covers rows::trash_kit::ground_point rows::trash_kit::picture rows::trash_kit::shadow rows::trash_kit::shadow_ground_point	
+the-cordon	ParkCordon	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS	
+the-cordon	ParkCordon	EventFootprints	moved	rows::event_boxes::footprint_of	
+the-cordon	ParkLeaver	ParkFigure	moved	rows::picture_names::CROWD_ATLAS	
+the-cordon	ParkLeaver	ParkPeople	moved	rows::park_person_clock::Pose	
+the-event-manager	CheckpointController	EventFootprints	moved	rows::event_boxes::raised_hand_rect	
+the-event-manager	EventManager	Crowd	moved	base::crowd_numbers::BUMP_SHOVE_SPEED	
+the-event-manager	EventManager	EventPictures	moved	rows::event_pictures::ATLAS_GROUP rows::event_pictures::VEHICLE_PAGES	
+the-event-manager	PosterWalls	PosterArt	moved	rows::poster_art::Kind rows::poster_art::TEARS	
+walkers	CurbGround	CarTurn	moved	base::crowd_numbers::world	
+walkers	LaneMover	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
