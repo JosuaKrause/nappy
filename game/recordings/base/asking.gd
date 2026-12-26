@@ -144,11 +144,12 @@ func _init(path: String, cases: int) -> void:
 	_file = FileAccess.open(path, FileAccess.WRITE)
 
 
-## `question` is called once a case with the inputs and the answers. A dear one is asked `rarer` times less often.
-func ask(name: String, question: Callable, rarer := 1) -> void:
+## `question` is called once a case with the inputs and the answers. A dear one is asked `rarer` times less often, and
+## never less than `least` times.
+func ask(name: String, question: Callable, rarer := 1, least := 8) -> void:
 	var inputs := Inputs.new(name)
 	var answers := Answers.new()
-	var cases := maxi(8, _cases / rarer)
+	var cases := maxi(least, _cases / rarer)
 	for _case in cases:
 		question.call(inputs, answers)
 	_file.store_pascal_string(name)
