@@ -12,6 +12,9 @@
 //!
 //! Replaces `src/visuals/wheel_bob.gd`.
 
+use crate::angles::{TAU, cos};
+use crate::floats::clampf;
+
 /// How far the body rises at the top of the bob, in world px — about a pixel, which the camera's own zoom draws
 /// as two.
 pub const HEIGHT: f64 = 1.0;
@@ -27,5 +30,6 @@ pub const WAVELENGTH: f64 = 64.0;
 ///
 /// Where a caller has none of its own: `amplitude` is `1.0`.
 pub fn lift(travelled: f64, amplitude: f64) -> f64 {
-    todo!()
+    let phase = TAU * travelled / WAVELENGTH;
+    -HEIGHT * clampf(amplitude, 0.0, 1.0) * 0.5 * (1.0 - cos(phase))
 }

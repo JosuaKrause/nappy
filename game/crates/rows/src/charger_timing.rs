@@ -36,19 +36,19 @@ pub struct ChargerTiming {
 impl ChargerTiming {
     /// A timing warning for `warning` seconds with every notice radius at `reach` times its written one.
     pub fn of(warning: f64, reach: f64) -> Self {
-        todo!()
+        Self { warning, reach }
     }
 
     /// **How long a charger warns before it charges**, in seconds: a charger that waits for her, from the frame
     /// it notices her inside its one radius, and a door's guard, from the frame she crosses its line. Back out
     /// first, nothing comes; still in when it has run, he charges.
     pub fn warning(&self) -> f64 {
-        todo!()
+        self.warning
     }
 
     /// **The radius a charger written to notice her within `written` px notices her within**, in px.
     pub fn notice(&self, written: f64) -> f64 {
-        todo!()
+        written * self.reach
     }
 
     /// **How far a charger's field reaches**, in px, for a field written to reach `written_outer` around a
@@ -56,11 +56,12 @@ impl ChargerTiming {
     /// as far before he notices her as the row is written for, and he never notices her from outside his own
     /// field (`tuning::unfair_in_pursuit()`).
     pub fn field_reach(&self, written_outer: f64, written_notice: f64) -> f64 {
-        todo!()
+        written_outer + self.notice(written_notice) - written_notice
     }
 
     /// Whether `other` plays every charger exactly as this one does.
     pub fn same_as(&self, other: &ChargerTiming) -> bool {
-        todo!()
+        base::floats::is_equal_approx(self.warning, other.warning())
+            && base::floats::is_equal_approx(self.notice(1.0), other.notice(1.0))
     }
 }

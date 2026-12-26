@@ -13,6 +13,7 @@
 //! Replaces `src/events/data/placement_density.gd`.
 
 use crate::placement_ground;
+use base::tuning;
 
 /// How a place lies to the day's routes when the density asks: the three views of `docs/EVENTS.md`, "The three views and
 /// the placement order", in the table's order.
@@ -56,10 +57,18 @@ pub const MOMENTS_PER_ACT: &[i64] = &[26, 27, 29, 32];
 /// **The events a bag holds for every hundred draw locations**, for a unit in `view` on `ground` on `day`
 /// (`UnitFills`).
 pub fn events_per_hundred(view: &PlacementView, ground: placement_ground::Kind, day: i64) -> f64 {
-    todo!()
+    EVENTS_PER_HUNDRED[*view as usize][ground as usize][act_of(day)]
 }
 
 /// **The moments the day owes her on `day`** (`DawnMoments`).
 pub fn moments_on(day: i64) -> i64 {
-    todo!()
+    MOMENTS_PER_ACT[act_of(day)]
 }
+
+/// Which column of the two tables `day` reads: its act, counted from 0.
+fn act_of(day: i64) -> usize {
+    usize::try_from(tuning::act_for_day(day) - 1).expect("the acts are counted from 1")
+}
+
+#[cfg(test)]
+mod tests;

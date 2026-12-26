@@ -43,48 +43,70 @@ pub struct ThoughtSpec {
 impl ThoughtSpec {
     /// A row that has not said which thought it raises; it raises none.
     pub fn undeclared() -> Self {
-        todo!()
+        Self {
+            kind: Kind::Undeclared,
+            crossed_for: false,
+            called: "",
+        }
     }
 
     /// A row offered in no case.
     pub fn none() -> Self {
-        todo!()
+        Self {
+            kind: Kind::None,
+            ..Self::undeclared()
+        }
     }
 
     /// A thing to avoid, with no further answer: *keep away* only.
     pub fn to_avoid() -> Self {
-        todo!()
+        Self {
+            kind: Kind::ToAvoid,
+            ..Self::undeclared()
+        }
     }
 
     /// The same thing to avoid, with crossing the street an answer to it.
     pub fn crossed_for(self) -> Self {
-        todo!()
+        debug_assert!(
+            self.kind == Kind::ToAvoid,
+            "only a thing to avoid has an answer to refine"
+        );
+        let mut next = self.clone();
+        next.crossed_for = true;
+        next
     }
 
     /// The same thought, with her name for the thing under `key` (`Texts::THING_NAMES`; its sound, where the
     /// thing is loud, under the same key in `Texts::THING_SOUNDS`). A district door's row is called too
     /// (`&"hut"`, the key `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
     pub fn called(self, key: &'static str) -> Self {
-        todo!()
+        debug_assert!(
+            self.is_declared(),
+            "a name goes on a thought the row has declared"
+        );
+        let mut next = self.clone();
+        next.called = key;
+        next
     }
 
     /// Whether the row said which thought it raises, none included.
     pub fn is_declared(&self) -> bool {
-        todo!()
+        self.kind != Kind::Undeclared
     }
 
     /// Whether the row may be the subject of a thought about a thing seen at all: a thing to avoid.
     pub fn raises(&self) -> bool {
-        todo!()
+        self.kind == Kind::ToAvoid
     }
 
     /// The key of what she calls the thing, empty where the row has not said (`called()`).
     pub fn called_as(&self) -> &'static str {
-        todo!()
+        self.called
     }
 
     /// Whether crossing the street may be the answer to it: a thing to avoid declared `crossed_for()`.
     pub fn may_be_crossed_for(&self) -> bool {
-        todo!()
+        self.kind == Kind::ToAvoid && self.crossed_for
     }
 }

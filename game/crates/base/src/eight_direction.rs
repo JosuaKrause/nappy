@@ -18,14 +18,16 @@
 //! Replaces `src/visuals/eight_direction.gd`.
 
 use crate::Vec2;
+use crate::floats::{fposmod, rad_to_deg};
+use crate::whole::posmod;
 
 pub const SECTOR_DEGREES: f64 = 22.5;
 
 pub const HYSTERESIS_DEGREES: f64 = 5.0;
 
-const DIAGONAL: f64 = std::f64::consts::FRAC_1_SQRT_2;
+pub(crate) const DIAGONAL: f64 = std::f64::consts::FRAC_1_SQRT_2;
 
-const WAYS: &[Vec2] = &[
+pub(crate) const WAYS: &[Vec2] = &[
     Vec2::new(1.0, 0.0),
     Vec2::new(DIAGONAL, DIAGONAL),
     Vec2::new(0.0, 1.0),
@@ -40,7 +42,7 @@ const WAYS: &[Vec2] = &[
 /// spawn, a recycle — there is no previous facing worth preserving, so the caller wants the exact nearest view
 /// rather than whatever a hold would carry in from before.
 pub fn nearest(heading: Vec2) -> i64 {
-    todo!()
+    ((degrees(heading) + SECTOR_DEGREES) / 45.0).floor() as i64 % 8
 }
 
 /// The sector to show this frame, given the one shown last frame and this frame's heading.
@@ -54,21 +56,39 @@ pub fn nearest(heading: Vec2) -> i64 {
 ///
 /// Where a caller has none of its own: `idle_threshold` is `0.0`.
 pub fn update(current: i64, heading: Vec2, idle_threshold: f64) -> i64 {
-    todo!()
+    if heading.length() <= idle_threshold {
+        return current;
+    }
+    let candidate = nearest(heading);
+    if candidate == current {
+        return current;
+    }
+    let current_angle = current as f64 * 45.0;
+    let turned = fposmod(degrees(heading) - current_angle + 180.0, 360.0) - 180.0;
+    if turned.abs() > SECTOR_DEGREES + HYSTERESIS_DEGREES {
+        candidate
+    } else {
+        current
+    }
 }
 
 /// The way somebody drawn at `sector` faces, a unit vector: the middle of the sector.
 pub fn way(sector: i64) -> Vec2 {
-    todo!()
+    WAYS[sector as usize]
 }
 
 /// Whether `sector` mirrors its east-authored partner about the feet anchor.
 pub fn is_mirrored(sector: i64) -> bool {
-    todo!()
+    matches!(sector, 3..=5)
 }
 
 /// The sector whose picture `sector` is the mirror of, about the feet anchor: east for west, and north and
 /// south for themselves.
 pub fn mirror_of(sector: i64) -> i64 {
-    todo!()
+    posmod(4 - sector, 8)
+}
+
+/// The heading's angle to the right-hand way, clockwise, from 0 to 360.
+fn degrees(heading: Vec2) -> f64 {
+    fposmod(rad_to_deg(heading.angle()), 360.0)
 }

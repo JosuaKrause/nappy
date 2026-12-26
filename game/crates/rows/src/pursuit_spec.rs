@@ -96,132 +96,169 @@ pub struct PursuitSpec {
 impl PursuitSpec {
     /// A pursuer at `chase_speed` that notices her first, the shape most rows start from.
     pub fn at(chase_speed: f64) -> Self {
-        todo!()
+        Self {
+            speed: chase_speed,
+            start: Start::Notices,
+            warns_for: 0.0,
+            stands: false,
+            walk_speed: 0.0,
+            lunge_reach: 0.0,
+            least_gap: 0.0,
+            take: None,
+            stop_excitement: 0.0,
+            leaves_its_body: false,
+            warns_over_the_street: false,
+            paths_round_buildings: false,
+        }
     }
 
     /// The same pursuer at another speed: the heated copy's, at the ladder's own.
     pub fn at_speed(&self, chase_speed: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.speed = chase_speed;
+        next
     }
 
     /// The same pursuer whose chase begins as `how` says.
     pub fn starting_by(&self, how: Start) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.start = how;
+        next
     }
 
     /// The same pursuer warning for `seconds` before it charges.
     pub fn warning_for(&self, seconds: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.warns_for = seconds;
+        next
     }
 
     /// The same pursuer standing still in its alert pose for its notice rather than closing on her.
     pub fn standing(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.stands = true;
+        next
     }
 
     /// The same pursuer walking at her through its notice at `pace`, in px/s.
     pub fn walking_at(&self, pace: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.walk_speed = pace;
+        next
     }
 
     /// The same pursuer lunging from `reach`, in px, where that is not its catch.
     pub fn lunging_from(&self, reach: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.lunge_reach = reach;
+        next
     }
 
     /// The same pursuer, put down no nearer her than `px` (`least_gap()`).
     pub fn let_out_no_nearer_than(&self, px: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.least_gap = px;
+        next
     }
 
     /// The same pursuer, coming after a passer-by as `take` says instead of after her.
     pub fn after_a_passer_by(&self, take: &TakeSpec) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.take = Some(take.clone());
+        next
     }
 
     /// The same pursuer whose catch is a stop costing her `points` of the excitement meter.
     pub fn stopping_her_for(&self, points: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.stop_excitement = points;
+        next
     }
 
     /// The same pursuer leaving its body standing as a fixture of the street when it sets off.
     pub fn leaving_its_body(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.leaves_its_body = true;
+        next
     }
 
     /// The same pursuer drawn over the street's other figures while it stands for its notice.
     pub fn over_the_street(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.warns_over_the_street = true;
+        next
     }
 
     /// The same pursuer walking round buildings toward her once it is after her.
     pub fn round_buildings(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.paths_round_buildings = true;
+        next
     }
 
     /// How fast it comes, in px/s: strictly between `tuning::WALK_SPEED` and `tuning::RUN_SPEED`.
     pub fn speed(&self) -> f64 {
-        todo!()
+        self.speed
     }
 
     /// How its chase begins.
     pub fn start(&self) -> Start {
-        todo!()
+        self.start
     }
 
     /// How long a pursuer that waited for her warns before it charges, in seconds.
     pub fn warns_for(&self) -> f64 {
-        todo!()
+        self.warns_for
     }
 
     /// Whether it stands still in its alert pose for its notice rather than closing on her.
     pub fn stands_for_its_notice(&self) -> bool {
-        todo!()
+        self.stands
     }
 
     /// How fast it walks at her through its notice, in px/s, or 0 to close at `speed()`.
     pub fn walk_speed(&self) -> f64 {
-        todo!()
+        self.walk_speed
     }
 
     /// Where its lunge is measured from when that is not its catch, in px, or 0 for its catch.
     pub fn lunge_reach(&self) -> f64 {
-        todo!()
+        self.lunge_reach
     }
 
     /// How near her it may be put down, in px, or 0 for anywhere.
     pub fn least_gap(&self) -> f64 {
-        todo!()
+        self.least_gap
     }
 
     /// Whether he comes after a passer-by and not after her.
     pub fn is_after_a_passer_by(&self) -> bool {
-        todo!()
+        self.take.is_some()
     }
 
     /// How he takes a passer-by, or `None` for a man who comes for her.
     pub fn take(&self) -> Option<&TakeSpec> {
-        todo!()
+        self.take.as_ref()
     }
 
     /// What its catch costs her when it is a stop rather than the end of the day, in points of the excitement
     /// meter, or 0 for a catch that is what the row's `LethalSpec` says.
     pub fn stop_excitement(&self) -> f64 {
-        todo!()
+        self.stop_excitement
     }
 
     /// Whether the row's body is a fixture of the street the man leaves standing when he sets off.
     pub fn leaves_its_body_standing(&self) -> bool {
-        todo!()
+        self.leaves_its_body
     }
 
     /// Whether the man is drawn over the street's other figures while he stands for his notice.
     pub fn is_drawn_over_the_street(&self) -> bool {
-        todo!()
+        self.warns_over_the_street
     }
 
     /// Whether the man walks round buildings toward her once he is after her.
     pub fn walks_round_buildings(&self) -> bool {
-        todo!()
+        self.paths_round_buildings
     }
 }

@@ -22,7 +22,9 @@
 //!
 //! Replaces `src/visuals/rolling_wheels.gd`.
 
+use crate::floats::{floori, roundi};
 use crate::wheel_bob;
+use crate::whole::posmod;
 
 /// How much road lies between two drawings of a vehicle that drives on, in world px: eight of them to one bob
 /// (`wheel_bob::WAVELENGTH`).
@@ -46,12 +48,19 @@ pub const SEEN_FROM_AN_END: &[i64] = &[2, 6];
 /// The name of the wheels' picture for a vehicle that has covered `travelled` px and is seen in `sector`:
 /// `name` as the wheels start, `name` with `_1` or `_2` behind it once they have rolled on.
 pub fn picture(name: &str, sector: i64, travelled: f64) -> String {
-    todo!()
+    if SEEN_FROM_AN_END.contains(&sector) {
+        name.to_owned()
+    } else {
+        rolled(name, travelled)
+    }
 }
 
 /// The same for a vehicle seen from a way that shows its wheels' inside, however many ways it is drawn in.
 pub fn rolled(name: &str, travelled: f64) -> String {
-    todo!()
+    match posmod(stretch(travelled), PICTURES) {
+        0 => name.to_owned(),
+        rolled_on => format!("{name}_{rolled_on}"),
+    }
 }
 
 /// The body's vertical offset, `wheel_bob::lift()` where the stretch of road under it began, so it changes only
@@ -59,7 +68,7 @@ pub fn rolled(name: &str, travelled: f64) -> String {
 ///
 /// Where a caller has none of its own: `amplitude` is `1.0`.
 pub fn lift(travelled: f64, amplitude: f64) -> f64 {
-    todo!()
+    wheel_bob::lift(stretch(travelled) as f64 * STEP, amplitude)
 }
 
 /// The drawing a vehicle owes, for a redraw key: a number that changes when its wheels take a step and, between
@@ -69,5 +78,15 @@ pub fn lift(travelled: f64, amplitude: f64) -> f64 {
 ///
 /// Where a caller has none of its own: `amplitude` is `1.0`.
 pub fn drawing(travelled: f64, amplitude: f64) -> i64 {
-    todo!()
+    let heights = roundi(wheel_bob::HEIGHT * SETTLING_STEPS_PER_PX) + 1;
+    let risen = roundi(-lift(travelled, amplitude) * SETTLING_STEPS_PER_PX);
+    posmod(stretch(travelled), roundi(CYCLE / STEP)) * heights + risen
 }
+
+/// How many whole steps of the wheels are behind it.
+fn stretch(travelled: f64) -> i64 {
+    floori(travelled / STEP)
+}
+
+#[cfg(test)]
+mod tests;

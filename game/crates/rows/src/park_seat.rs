@@ -39,10 +39,22 @@ const DRAWN: &[(&str, Rect)] = &[
 
 /// The ground the foot of the bench facing `way` stands on: what she walks round.
 pub fn foot(way: &str) -> Rect {
-    todo!()
+    of(FEET, way)
 }
 
 /// What the bench facing `way` is drawn over, with somebody on it.
 pub fn drawn(way: &str) -> Rect {
-    todo!()
+    of(DRAWN, way)
 }
+
+/// The rect of `table` for `way`, one of `FACES`.
+fn of(table: &[(&str, Rect)], way: &str) -> Rect {
+    table
+        .iter()
+        .find(|(name, _)| *name == way)
+        .expect("a bench faces one of the four ways")
+        .1
+}
+
+#[cfg(test)]
+mod tests;

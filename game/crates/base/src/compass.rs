@@ -8,5 +8,15 @@ use crate::Vec2;
 /// mostly going, named the same way. Most headings are diagonal — a press sets an arbitrary unit vector — so
 /// the dominant component is the only honest one-word answer.
 pub fn heading_name(heading: Vec2) -> String {
-    todo!()
+    let name = if heading.x().abs() > heading.y().abs() {
+        if heading.x() > 0.0 { "east" } else { "west" }
+    } else if heading.y() > 0.0 {
+        "south"
+    } else {
+        "north"
+    };
+    name.to_string()
 }
+
+#[cfg(test)]
+mod tests;

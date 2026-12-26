@@ -4,7 +4,9 @@
 //!
 //! Replaces `src/autoload/tuning.gd`.
 
-use crate::{Cell, Vec2};
+use crate::floats::{clampf, lerpf, maxf};
+use crate::words::fixed;
+use crate::{Cell, Vec2, VehicleFootprint, field, pursuit, vehicle_footprint};
 
 /// Steps of the game in a second, each `1.0 / STEPS_PER_SECOND` long whatever the pictures do: the old project's physics
 /// ticks. A phone that falls behind takes fewer steps, never longer or shorter ones.
@@ -887,7 +889,14 @@ pub const MAST_FIRST_DAY: i64 = 5;
 /// with nothing pressed or steered straight across it or back, and between the two for a turn between, so a
 /// step aside takes no more ground than a stop.
 pub fn quickness(going: Vec2, steered: Vec2) -> f64 {
-    todo!()
+    if going == Vec2::ZERO {
+        return ACCELERATION;
+    }
+    lerpf(
+        FRICTION,
+        ACCELERATION,
+        maxf(going.normalized().dot(steered.normalized()), 0.0),
+    )
 }
 
 /// How much faster again a **small** calm area fills it, as a curve over the lot's size.
@@ -906,7 +915,8 @@ pub fn quickness(going: Vec2, steered: Vec2) -> f64 {
 /// block *four* times a four-block zone rather than twice it, because a factor of two in width is a factor of
 /// four in area.
 pub fn sleepiness_calm_multiplier(blocks: i64) -> f64 {
-    todo!()
+    let side = (blocks.max(1) as f64).sqrt();
+    SLEEPINESS_CALM_ZONE_MULTIPLIER * CALM_ZONE_BLOCKS as f64 / side
 }
 
 /// Sleepiness per second on calm ground, for a lot of `blocks` blocks. The default is the
@@ -914,25 +924,25 @@ pub fn sleepiness_calm_multiplier(blocks: i64) -> f64 {
 ///
 /// Where a caller has none of its own: `blocks` is `CALM_ZONE_BLOCKS * CALM_ZONE_BLOCKS`.
 pub fn sleepiness_gain_calm(blocks: f64) -> f64 {
-    todo!()
+    SLEEPINESS_GAIN_WALKING * sleepiness_calm_multiplier(blocks as i64)
 }
 
 /// Streets closed on a given day.
 pub fn closures_for_day(day: i64) -> i64 {
-    todo!()
+    of_act(CLOSURES_PER_ACT, act_for_day(day))
 }
 
 /// **The slowest a pursuer on foot may go**, in px/s: `PURSUIT_MIN_MARGIN` faster than a walk, so walking away
 /// cannot end a chase. The band's one statement: `unfair_in_pursuit()` and the pace of the man who takes a
 /// passer-by (`EventDef::runs_at_a_passer_by_outside_the_band()`) read it here.
 pub fn pursuit_speed_floor() -> f64 {
-    todo!()
+    WALK_SPEED + PURSUIT_MIN_MARGIN
 }
 
 /// **The fastest a pursuer on foot may go**, in px/s: `PURSUIT_MIN_MARGIN` slower than a run, so running away
 /// always ends a chase.
 pub fn pursuit_speed_ceiling() -> f64 {
-    todo!()
+    RUN_SPEED - PURSUIT_MIN_MARGIN
 }
 
 /// The pursuit fairness contract, and the one place it is stated.
@@ -957,17 +967,19 @@ pub fn pursuit_speed_ceiling() -> f64 {
 ///   running may shake it off while it is still offscreen. One that sets off beside her
 ///   (`PursuitSpec::Start::SetsOffBesideHer`) stands with its warning up for its notice and is owed the
 ///   badge's heads-up, `OFFSCREEN_WARNING_MIN`, rather than an approach she never sees.
+/// - **The chase outlasts being outrun**: one no longer than `PURSUIT_SHAKEN_OFF` ends before anything she does
+///   can end it.
 /// - **A pursuer that waited for her warns inside its one radius for its `PursuitSpec::warns_for()` and charges
 ///   if she is still inside once that has run** (`EventInstance::warns_by_radius()`; inbox #788 in
 ///   minty-lemur). Leaving the radius first is never charged, and once charged walking loses and running wins
 ///   by the speed clauses above. `tests/test_events_pursuit.gd` walks it.
-/// - **A pursuer put down beside her keeps a least gap** (`pursuit::least_gap_beside_her()`) when its
-///   vehicle says so, and her answer to his raised hand is possible inside his notice: she can be running away
-///   at full speed by the time it is over.
 /// - **It stands off inside its own field.** A pursuer holding a stand-off outside `outer_radius` emits nothing
 ///   at her for the whole of the phase that is supposed to *be* the warning: no meter, no `!` over her head,
 ///   and a telemetry entry that cannot say what raised the mark. This one was found by walking a rig rather
 ///   than by reading it.
+/// - **A pursuer put down beside her keeps a least gap** (`pursuit::least_gap_beside_her()`) when its
+///   vehicle says so, and her answer to his raised hand is possible inside his notice: she can be running away
+///   at full speed by the time it is over.
 /// - **It notices her from outside its own stand-off**, or the notice is spent somewhere it was never going to
 ///   move from and the telegraph is a formality. (Only a row that waits for her, `EventDef::waits_for_her()`.)
 /// - **It cannot notice her from outside its own field.** What she is owed before a lethal thing starts making
@@ -988,9 +1000,10 @@ pub fn pursuit_speed_ceiling() -> f64 {
 /// two-tenths-of-a-second window. See `pursuit::standoff()`. The rig in `tests/test_events_pursuit.gd` that
 /// has to accelerate is what checks the half this cannot.
 ///
-/// Answers every clause `chase` breaks, each as the sentence the log is told, and nothing for a fair one.
+/// Answers the first clause `chase` breaks, in the order above, as the one sentence the log is told, and nothing
+/// for a fair one.
 pub fn unfair_in_pursuit(chase: &Chase) -> Vec<String> {
-    todo!()
+    first_unfair_clause(chase).into_iter().collect()
 }
 
 /// What [`unfair_in_pursuit`] weighs of one pursuer.
@@ -1024,19 +1037,19 @@ pub struct Chase<'a> {
 /// cycle is built out of; see `SIGNAL_PROGRESSION_BLOCKS`. `apart` is the distance in px from one junction of
 /// the main road to the next (`TrafficSignals`).
 pub fn signal_travel_seconds(apart: f64) -> f64 {
-    todo!()
+    apart / ((CAR_SPEED.x() + CAR_SPEED.y()) * 0.5)
 }
 
 /// One full cycle of a signalled junction, both arms and both ambers.
 pub fn signal_cycle_seconds(apart: f64) -> f64 {
-    todo!()
+    2.0 * SIGNAL_PROGRESSION_BLOCKS as f64 * signal_travel_seconds(apart)
 }
 
 /// What is left of the cycle for the main road, which is most of it — the spine carries five times an ordinary
 /// street's traffic, so an even split starves it and backs the queue through the junction behind. `box` is the
 /// junction box's length along the main road, in px, which the amber clears.
 pub fn signal_main_green_seconds(apart: f64, box_px: f64) -> f64 {
-    todo!()
+    signal_cycle_seconds(apart) - SIGNAL_SIDE_GREEN_SECONDS - signal_amber_seconds(box_px) * 2.0
 }
 
 /// **The amber between the two arms of a junction whose box is `box` px long along the main road**: 2.4 s on a
@@ -1048,7 +1061,9 @@ pub fn signal_main_green_seconds(apart: f64, box_px: f64) -> f64 {
 /// the box, and the front half of its body heading up the screen, as the main road runs, which is the half that
 /// kills.
 pub fn signal_amber_seconds(box_px: f64) -> f64 {
-    todo!()
+    let commits_at = CAR_SPEED.x() * CAR_SPEED.x() / (2.0 * CAR_BRAKE);
+    let front_half = VehicleFootprint::of(vehicle_footprint::CROWD_CAR).half_length(true);
+    fair_with_a_spare((commits_at + box_px + front_half) / CAR_SPEED.x())
 }
 
 /// **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in its
@@ -1057,7 +1072,7 @@ pub fn signal_amber_seconds(box_px: f64) -> f64 {
 /// of the events (`EventCarDriving`) alike, each asked for the road she stands on (`WorldMap::road_px_at()`).
 /// This is the traffic fairness contract, and `tests/test_tuning_fairness.gd` holds the warning she gets to it.
 pub fn car_horn_time(road_width: f64) -> f64 {
-    todo!()
+    fair_with_a_spare(road_width * CAR_HORN_CROSSINGS / WALK_SPEED)
 }
 
 /// Shortest horn a lethal car may fairly give on a road `road_width` px across, which is what she has to clear
@@ -1065,7 +1080,7 @@ pub fn car_horn_time(road_width: f64) -> f64 {
 /// margin every other hard fail gets. What `tests/test_tuning_fairness.gd` and the lethal vehicles' tests hold
 /// their warning to.
 pub fn required_horn_time(road_width: f64) -> f64 {
-    todo!()
+    road_width * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
 }
 
 /// **How far from her the crowd asks a car whether it sounds its horn**, on streets whose widest road is
@@ -1073,45 +1088,65 @@ pub fn required_horn_time(road_width: f64) -> f64 {
 /// longest, heading across the screen, since the horn is timed from the nose and the distance is to the car's
 /// middle. Any nearer and the watch, not the car's speed, would say when she is warned.
 pub fn car_horn_watch(widest_road: f64) -> f64 {
-    todo!()
+    let half_car = VehicleFootprint::of(vehicle_footprint::CROWD_CAR).half_length(false);
+    CAR_SPEED.y() * car_horn_time(widest_road) + half_car
 }
 
 /// People on the streets in a given act.
 pub fn crowd_pedestrians(act: i64) -> i64 {
-    todo!()
+    of_act(CROWD_PEDESTRIANS_PER_ACT, act)
 }
 
 /// Cars on the roads in a given act.
 pub fn crowd_cars(act: i64) -> i64 {
-    todo!()
+    of_act(CROWD_CARS_PER_ACT, act)
 }
 
 /// The longest act, in days. What the calm-area floor is stated over.
 pub fn longest_act_days() -> i64 {
-    todo!()
+    let mut longest = 0;
+    for act in 0..ACT_START_DAYS.len() as i64 {
+        let span = act_days(act + 1);
+        longest = longest.max(i64::from(span.y - span.x + 1));
+    }
+    longest
 }
 
 /// How many calm areas a city has to have: one per day of the longest act, plus one in reserve.
 /// `tests/test_tuning_fairness.gd` holds `CityGenerator::MIN_CALM_BLOCKS` to at least this.
 pub fn calm_areas_needed() -> i64 {
-    todo!()
+    longest_act_days() + 1
 }
 
 /// The first and last day of the act `act` (1-based, inclusive), as `Cell(first, last)`: the last act runs to
 /// the end of the run.
 pub fn act_days(act: i64) -> Cell {
-    todo!()
+    let index = act_index(act, ACT_START_DAYS.len());
+    let first = ACT_START_DAYS[index];
+    let last = ACT_START_DAYS
+        .get(index + 1)
+        .map_or(RUN_LENGTH_DAYS, |next| next - 1);
+    Cell::new(first as i32, last as i32)
 }
 
 /// Returns the 1-based act number for a given 1-based day.
 pub fn act_for_day(day: i64) -> i64 {
-    todo!()
+    let mut act = 1;
+    for (nth, first) in (1..).zip(ACT_START_DAYS) {
+        if day >= *first {
+            act = nth;
+        }
+    }
+    act
 }
 
 /// Length of a given day in seconds: an ordinary day (1 to 5) or, once curfew is announced (day 6 on), the
 /// shorter curfew day.
 pub fn day_length(day: i64) -> f64 {
-    todo!()
+    if day >= 6 {
+        return CURFEW_DAY_LENGTH_SECONDS;
+    }
+    DAY_LENGTH_SECONDS
 }
 
 /// The one density every visible sign of decline reads — cracked ground, litter, sacks, shuttered fronts — so
@@ -1120,7 +1155,15 @@ pub fn day_length(day: i64) -> f64 {
 /// further gone than a `RESIDENTIAL` one) can multiply this later; nothing below reads anything but this one
 /// number today.
 pub fn degradation_for(day: i64) -> f64 {
-    todo!()
+    if day < DEGRADATION_FIRST_DAY {
+        return 0.0;
+    }
+    clampf(
+        (day - DEGRADATION_FIRST_DAY + 1) as f64
+            / (RUN_LENGTH_DAYS - DEGRADATION_FIRST_DAY + 1) as f64,
+        0.0,
+        1.0,
+    )
 }
 
 /// The fairness contract from docs/EVENTS.md: a player who starts walking away the instant an event becomes
@@ -1141,7 +1184,18 @@ pub fn unfair_warning_for(
     hard_fail: bool,
     speed: f64,
 ) -> Option<String> {
-    todo!()
+    let required = required_telegraph_time(inner_radius, outer_radius, hard_fail, speed);
+    if warning + 0.001 < required {
+        return Some(format!(
+            "Unfair event '{id}': warned {}s before it can reach her < required {}s \
+             (inner {}, outer {}, hard_fail {hard_fail})",
+            fixed(warning, 2),
+            fixed(required, 2),
+            fixed(inner_radius, 0),
+            fixed(outer_radius, 0),
+        ));
+    }
+    None
 }
 
 /// The same contract for a row warned of before it exists, whose minimum is not its geometry's: `warning`
@@ -1149,7 +1203,14 @@ pub fn unfair_warning_for(
 /// (`EventDef::minimum_telegraph()`: `OFFSCREEN_WARNING_MIN`). Answers
 /// why it is short, or `None`.
 pub fn unfair_warning_before_it_is_there(id: &str, warning: f64, minimum: f64) -> Option<String> {
-    todo!()
+    if warning + 0.001 < minimum {
+        return Some(format!(
+            "Unfair event '{id}': warned {}s before it can reach her < required {}s",
+            fixed(warning, 2),
+            fixed(minimum, 2),
+        ));
+    }
+    None
 }
 
 /// Shortest telegraph an event with this geometry may have and still be fair. Kept separate from
@@ -1175,23 +1236,155 @@ pub fn required_telegraph_time(
     hard_fail: bool,
     speed: f64,
 ) -> f64 {
-    todo!()
+    let margin = if hard_fail {
+        TELEGRAPH_HARD_FAIL_MARGIN
+    } else {
+        1.0
+    };
+    let scale = field::scale(field::eccentricity(speed));
+    let escape = if speed > WALK_SPEED {
+        outer_radius * scale
+    } else {
+        (outer_radius - inner_radius) * scale
+    };
+    escape * margin / WALK_SPEED
+}
+
+/// The entry of a table by act for the act `act`, its first or last for an act the table does not have.
+fn of_act(table: &[i64], act: i64) -> i64 {
+    table[act_index(act, table.len())]
+}
+
+/// `clampi(act - 1, 0, size - 1)`.
+fn act_index(act: i64, size: usize) -> usize {
+    (act - 1).clamp(0, size as i64 - 1) as usize
+}
+
+/// A warning with its spare, rounded up to a tenth of a second.
+fn fair_with_a_spare(shortest: f64) -> f64 {
+    ((shortest + FAIR_TIME_SPARE) * 10.0).ceil() / 10.0
+}
+
+/// The clause [`unfair_in_pursuit`] answers with.
+fn first_unfair_clause(chase: &Chase) -> Option<String> {
+    let Chase {
+        id,
+        speed,
+        chase_time,
+        inner,
+        telegraph,
+        notice_within,
+        outer,
+        standoff_from,
+        arrives_chasing,
+        sets_off_beside_her,
+        least_gap,
+    } = *chase;
+    let px = |value: f64| fixed(value, 0);
+    let seconds = |value: f64| fixed(value, 1);
+    if speed < pursuit_speed_floor() {
+        return Some(format!(
+            "Unfair pursuit '{id}': {}px/s is not enough faster than a walk ({})",
+            px(speed),
+            px(WALK_SPEED)
+        ));
+    }
+    if speed > pursuit_speed_ceiling() {
+        return Some(format!(
+            "Unfair pursuit '{id}': {}px/s cannot be outrun ({})",
+            px(speed),
+            px(RUN_SPEED)
+        ));
+    }
+    if chase_time <= 0.0 || chase_time > PURSUIT_TIME * 2.0 {
+        return Some(format!(
+            "Unfair pursuit '{id}': a {}s chase is not something a run can end",
+            seconds(chase_time)
+        ));
+    }
+    let opened = (RUN_SPEED - speed) * chase_time;
+    if opened < inner {
+        return Some(format!(
+            "Unfair pursuit '{id}': running opens {}px over {}s, less than the {}px that ends the day",
+            px(opened),
+            seconds(chase_time),
+            px(inner)
+        ));
+    }
+    let least_notice = if sets_off_beside_her {
+        OFFSCREEN_WARNING_MIN
+    } else {
+        PURSUIT_MIN_NOTICE
+    };
+    if !arrives_chasing && telegraph < least_notice {
+        return Some(format!(
+            "Unfair pursuit '{id}': {}s of notice is not enough ({}s)",
+            seconds(telegraph),
+            seconds(least_notice)
+        ));
+    }
+    if chase_time <= PURSUIT_SHAKEN_OFF {
+        return Some(format!(
+            "Unfair pursuit '{id}': a {}s chase is shorter than the {}s of being outrun that ends it, \
+             so nothing she does matters",
+            seconds(chase_time),
+            seconds(PURSUIT_SHAKEN_OFF)
+        ));
+    }
+    let forward_reach = outer * field::scale(field::eccentricity(speed));
+    let measured_from = if standoff_from > 0.0 {
+        standoff_from
+    } else {
+        inner
+    };
+    let standoff = pursuit::standoff(speed, measured_from);
+    if standoff > forward_reach && outer > 0.0 {
+        return Some(format!(
+            "Unfair pursuit '{id}': it stands off at {}px and reaches {}px, so its whole notice is \
+             spent outside its own field",
+            px(standoff),
+            px(forward_reach)
+        ));
+    }
+    if least_gap > 0.0 {
+        if !pursuit::leaves_her_room_to_answer(least_gap, measured_from) {
+            return Some(format!(
+                "Unfair pursuit '{id}': it is put down {}px from her, less than the {}px that leaves \
+                 her room to answer his raised hand",
+                px(least_gap),
+                px(pursuit::least_gap_beside_her(measured_from))
+            ));
+        }
+        if !pursuit::lasts_until_she_can_run(telegraph) {
+            return Some(format!(
+                "Unfair pursuit '{id}': {}s of notice is less than the {}s she needs to be running \
+                 away from a walk toward him",
+                fixed(telegraph, 2),
+                fixed(pursuit::time_to_run_from_a_walk(), 2)
+            ));
+        }
+    }
+    if notice_within <= 0.0 {
+        return None;
+    }
+    if notice_within <= standoff {
+        return Some(format!(
+            "Unfair pursuit '{id}': it notices her at {}px and stands off at {}px, so its whole \
+             notice is spent standing still",
+            px(notice_within),
+            px(standoff)
+        ));
+    }
+    if notice_within > forward_reach {
+        return Some(format!(
+            "Unfair pursuit '{id}': it notices her at {}px and reaches {}px, so it decides about her \
+             before she can feel it at all",
+            px(notice_within),
+            px(forward_reach)
+        ));
+    }
+    None
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn out_of_sight_is_the_corner_of_the_view_led_the_furthest() {
-        let across = VIEW_HALF_EXTENT.x()
-            + CAMERA_LOOK_AHEAD
-            + CAMERA_LEAD_GROWS_ACROSS_MOST
-            + VIEW_SHAKE_PX;
-        let up = VIEW_HALF_EXTENT.y() + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX;
-        assert_eq!(
-            OUT_OF_SIGHT,
-            (across * across + up * up).sqrt() + OUT_OF_SIGHT_SPARE
-        );
-    }
-}
+mod tests;

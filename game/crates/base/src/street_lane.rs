@@ -29,42 +29,49 @@ impl StreetLane {
     ///
     /// Where a caller has none of its own: `inner` is `false`.
     pub fn new(tile_offset: i64, low: f64, high: f64, road: bool, curb: f64, inner: bool) -> Self {
-        todo!()
+        Self {
+            tile: tile_offset,
+            low,
+            high,
+            road,
+            curb_side: curb,
+            inner,
+        }
     }
 
     /// The offset of the tile it is named by.
     pub fn tile(&self) -> i64 {
-        todo!()
+        self.tile
     }
 
     /// Where its line runs: the middle of its band, which is where a car drives.
     pub fn line(&self) -> f64 {
-        todo!()
+        (self.low + self.high) * 0.5
     }
 
     /// The low and the high edge of its band.
     pub fn band(&self) -> Vec2 {
-        todo!()
+        Vec2::new(self.low, self.high)
     }
 
     /// Whether `across` is in its band, the low edge in it and the high one the next lane's.
     pub fn holds(&self, across: f64) -> bool {
-        todo!()
+        across >= self.low && across < self.high
     }
 
     /// Whether it is a lane of the road rather than of a sidewalk.
     pub fn is_road(&self) -> bool {
-        todo!()
+        self.road
     }
 
     /// Whether it is the sidewalk lane against the curb, rather than one along the building fronts.
     pub fn is_inner(&self) -> bool {
-        todo!()
+        self.inner
     }
 
     /// Which way across the street its curb lies from its line: `-1.0` toward the street's low edge, `1.0`
     /// toward its high one.
     pub fn curb_side(&self) -> f64 {
-        todo!()
+        self.curb_side
     }
 }

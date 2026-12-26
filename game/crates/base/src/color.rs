@@ -1,4 +1,6 @@
 //! A color of four 32-bit floats, as Godot's `Color`.
+//!
+//! Follows the engine's `core/math/color.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 /// Red, green, blue and how solid it is, each from 0 to 1. A tint may go over 1 (`palette::act_tint()`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -55,12 +57,25 @@ impl Color {
 
     /// `share` of the way to `other`, the share narrowed first.
     pub fn lerp(self, other: Self, share: f64) -> Self {
-        todo!()
+        let share = share as f32;
+        let part = |from: f32, to: f32| from + (to - from) * share;
+        Self {
+            r: part(self.r, other.r),
+            g: part(self.g, other.g),
+            b: part(self.b, other.b),
+            a: part(self.a, other.a),
+        }
     }
 
     /// Each part but the last taken down by `share` of itself.
     pub fn darkened(self, share: f64) -> Self {
-        todo!()
+        let left = 1.0 - share as f32;
+        Self {
+            r: self.r * left,
+            g: self.g * left,
+            b: self.b * left,
+            a: self.a,
+        }
     }
 
     /// The same color, `a` solid.
@@ -84,3 +99,6 @@ impl std::ops::Mul for Color {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
