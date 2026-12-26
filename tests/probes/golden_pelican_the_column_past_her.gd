@@ -12,7 +12,8 @@ extends RefCounted
 ## how many struck her, the points landed on her (least, middle, most) before any walk gives some back, and how many had
 ## all three trucks past her within `FOR`; the seconds from the badge until the front of the first was level with her (middle);
 ## and with the traffic, how many cars stood in that lane behind the column as she had stood `STANDS_FOR` in it, and at the end.
-## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines)
+## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines);
+## with the traffic only `WITH_TRAFFIC` in the first `CITIES_WITH_TRAFFIC` cities, since a crowd's tick is dear.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEEDS: Array[int] = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
@@ -25,11 +26,15 @@ const STANDS_FOR := 10.0
 ## How long the one who stands and then steps off is watched, and how far behind her the cars are counted, in px.
 const FOR_WHO_STEPS_OFF_LATE := 60.0
 const COUNTS_BACK := 1400.0
+const CITIES_WITH_TRAFFIC := 3
 enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, STANDS_THEN_STEPS_OFF, FOLLOWS }
+const WITH_TRAFFIC: Array[Does] = [Does.AT_THE_CURB, Does.STANDS_THEN_STEPS_OFF]
 
 func run(t: TestRunner) -> void:
 	var columns := {}
-	for seed_value in SEEDS:
+	var traffic := OS.get_environment("COLUMN_WITH_TRAFFIC") == "1"
+	var ways: Array = WITH_TRAFFIC if traffic else Does.values()
+	for seed_value: int in SEEDS.slice(0, CITIES_WITH_TRAFFIC if traffic else SEEDS.size()):
 		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 13)
@@ -37,7 +42,7 @@ func run(t: TestRunner) -> void:
 		var rig := _city_with_her(t, 13, seed_value, map)
 		var city: City = rig[0]
 		var her: Stroller = rig[1]
-		for does: Does in Does.values():
+		for does: Does in ways:
 			for place in PLACES:
 				for going: float in [1.0, -1.0]:
 					var played := await _the_column(t, city, her, map, place, going, does)
@@ -46,7 +51,7 @@ func run(t: TestRunner) -> void:
 					(columns[does] as Array).append(played)
 		her.free()
 		city.free()
-	for does: Does in Does.values():
+	for does: Does in ways:
 		var played: Array = columns[does]
 		var landed: Array[float] = []
 		var struck := 0
@@ -91,6 +96,9 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	var elapsed := 0.0
 	var level := -1.0
 	var queued := 0
+	# Where a truck within the view's height of her stood, in truck-seconds, and where each was on the tick before.
+	var stood := {}
+	var were_at: Dictionary[EventInstance, float] = {}
 	var for_all := BADGE + (FOR_WHO_STEPS_OFF_LATE if does == Does.STANDS_THEN_STEPS_OFF else FOR)
 	var crowd: Crowd = RunCity.crowd(city) if OS.get_environment("COLUMN_WITH_TRAFFIC") == "1" else null
 	if crowd:
@@ -126,11 +134,21 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 		var here := trucks.filter(func(truck: Variant) -> bool: return is_instance_valid(truck))
 		for truck: EventInstance in here:
 			struck = struck or truck.is_lethal_at(her.global_position)
+		for truck: EventInstance in here:
+			var at := truck.global_position.y
+			var was: float = were_at.get(truck, INF)
+			were_at[truck] = at
+			if absf(at - her.global_position.y) < Tuning.VIEW_HALF_EXTENT.y and absf(at - was) < 0.01:
+				var before := map.world_to_tile(Vector2(lane_x, at + going * (def.vehicle_ground().half_length(true) + 20.0)))
+				var where := "at a junction's line" if map.lattice().junction_at(before).x >= 0 else "elsewhere"
+				stood[where] = float(stood.get(where, 0.0)) + STEP
 		if level < 0.0 and not trucks.is_empty() and is_instance_valid(trucks[0]) \
 				and (trucks[0].global_position.y - her.global_position.y) * going > -def.vehicle_ground().half_length(true):
 			level = elapsed
 		passed = not trucks.is_empty() and here.all(func(truck: EventInstance) -> bool:
 				return (truck.global_position.y - her.global_position.y) * going > 40.0)
+	if landed > 400.0:
+		print("THE_COLUMN_STOOD %s going %.0f: %s" % [Does.keys()[does], going, stood])
 	var queued_at_the_end := _cars_that_stand(crowd, lane_x, her.global_position.y, going)
 	if crowd:
 		crowd.clear()

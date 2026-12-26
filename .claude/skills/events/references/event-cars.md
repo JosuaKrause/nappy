@@ -1,8 +1,8 @@
 # A car that drives is a body that moves, and its strike is not the body
 
 Read this before touching `VehicleSpec`, `EventCarDriving`, `EventInvestigation`, the patrol
-car (`police_patrol` and every copy of it), the fire engine (`fire_truck`) or the unmarked van
-(`abduction` and `escape_van()`).
+car (`police_patrol` and every copy of it), the fire engine (`fire_truck`), the army truck (`military_convoy`) or the
+unmarked van (`abduction` and `escape_van()`).
 
 `VehicleSpec` makes the only bodies that move, and it answers the pin the mobile exemption is
 for by **never moving into her**: every event's step is proposed, checked and then committed
@@ -26,7 +26,7 @@ route is beside the route by that much, so whatever asks where on its route it i
 (`EventRouteWalk._on_its_route()`). It holds at a red light, and **never inside a junction box** for
 somebody it can wait for before it: it holds at the box's entry line, since a car standing there holds up the crossing street
 (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). **The long car** (the fire
-engine) waits at that line for the crowd's cars too, and behind them in its lane, while everybody not before it there makes way (`RoadShare`, **crowd-traffic**). One already in the
+engine, the army truck) waits at that line for the crowd's cars too, and behind them in its lane, while everybody not before it there makes way (`RoadShare`, **crowd-traffic**). One already in the
 box drives on past somebody who only stands at the curb, and stands where it is for one who steps out in front of it. **No
 branch by street, corner or distance belongs here**: a car asked about every crosswalk of its street stands blocks away for
 her, and one asked about the first corner alone stands in the box of the second. One that is leaving (`EventDeparture`) asks nothing: it

@@ -26,7 +26,7 @@ their "Everything else looks good" (inbox #2613 in merry-alpaca), said while the
 **What it replaces of the events' vehicles**, by the player's "the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie):
 - The police car: the record sunny-finch, "The police car is solid in every state and lethal only in front while it drives", which the player took with "yes to the police car hitbox" (inbox #648 in leafy-puffin). It says that nothing strikes "beside it".
 - The fire truck: the record jolly-hare, "The fire truck is lethal in front while it drives and solid parked": "While it drives its route it is lethal only in front of it, after a car's 1.6s warning, and never beside or behind; its flank stops her." It rests on the player's "the fire truck has no collision at all -- I can walk through it without it being lethal" (inbox #558 in calm-kestrel) and their choice of "Lethal driving, solid parked".
-- The army trucks, which cost her on a pass and never end a day, and the unmarked van, which strikes in front only: while they move, their front and their sides end the day.
+- The army trucks (the record golden-pelican-silky-goose) and the unmarked van, which strike in front only: while they move, their front and their sides end the day.
 
 Standing, every one of them is solid and harmless to touch.
 

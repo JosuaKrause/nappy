@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "Day 13: the three army trucks pass her",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[2472,1250]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 13,
+    "parent": "mother",
+    "player": {"at":"start","facing":"south"},
+    "background": {"crowd":true},
+    "column": {"at":[2608,1900],"direction":"north"}
+  },
+  "playback": {"settled_camera": true, "walk": "9s", "smooth": true, "duration": 9, "capture_at": 5}
+}

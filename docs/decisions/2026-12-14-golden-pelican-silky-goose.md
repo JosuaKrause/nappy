@@ -1,0 +1,58 @@
+# golden-pelican — The army truck at its real size, solid and with a front that ends the day · 2026-12-25
+
+Step J of golden-pelican's plan, its third part, after the police car (golden-pelican-teal-alpaca) and the fire truck (golden-pelican-crisp-dolphin). The unmarked van is the last. The entry curly-egret, room for the whole column, is closed with it.
+
+**Built.**
+- **The truck is 172 by 55 px on the ground** (`VehicleFootprint`), from its model's own pictures in all eight ways, its wheels in three steps by the way driven, and its long shadow. Before, it was drawn 56 px long and had no body at all.
+- **It takes the fire truck's way for everything**, none of it asked by the vehicle's name: it stands for whoever is in its lane, turns over the whole junction (`LongTurn`), waits behind the cars before it and has the crowd make way (`RoadShare`), and goes past her at the curb's edge. `RoadShare` holds several long cars at once now, each under a number: of two one behind the other the rear one waits, and of two that meet the later one.
+- **Day 13's three drive 160 px apart** (`Tuning.COLUMN_SPACING`), 128 before: 49 px of road between two, and the lamps of the one in front show. The column asks for room for all three (the record curly-egret).
+- **Its noise is priced from its middle**, as every real-size vehicle's is.
+- **The badge and the thought's picture** come from the model.
+
+**It is solid, and its front ends the day on the road.** On main it had no body and struck nobody. The player was asked just this, "army trucks never kill her. I'd say yes to all three, so every moving vehicle is equally dangerous", and answered "new car rule should apply generally" (inbox #2583 in plush-magpie); the signed plan's step J gives it footprint, strike and horn. The deadly sides are the entry speckled-wombat's. That the front comes now and the sides later is the orchestrator's decision, open to the player's overturn.
+- **She is told in time.** The badge stands for a second before the truck is made; its front is level with her 3.1 s after the badge goes up. Somebody in its lane is stood for, and a strike follows the horn by 2.8 s on the main road at the least, 2.7 times what she needs to walk off it.
+
+**Measured, the column past her** (`tests/probes/golden_pelican_the_column_past_her.gd`, 12 cities, 96 columns for each thing she does). The points are what lands before any walk gives some back.
+
+| She | struck | all three past her | points, main | points, now |
+|---|---|---|---|---|
+| stands at the curb | 0 | 96 | 201 | 209 |
+| steps off at the badge | 0 | 96 | 201 | 208 |
+| steps off at the truck | 0 | 96 | 202 | 213 |
+| stays in its lane | 0 | 0 (on main 96) | 206 | 354 in 24 s |
+| stands in its lane for 10 s, then steps off | 0 | 96 | not asked | 320 |
+| follows it | 0 | 72, as on main | 266 | 269 |
+
+- **The column that stands for her drives on once she steps aside**, all three, in 96 of 96: its front is level with where she stood 2.3 s after she begins to step off.
+- **The traffic behind it waits and then follows.** Among day 13's cars and people, under the lights (24 columns in three cities): 50 cars stand in that lane behind the column as she steps off after 10 s, 21 when its last truck has passed her; with her at the curb, 24 and 3. That it drives through none of them is `tests/test_long_car_in_traffic.gd`'s.
+- **Among the traffic a truck may stand in her view as she stands at the curb**: in 8 of the 24 columns, all of them northward, for about 9 truck-seconds, not at a junction's line, and up to 718 points would land on somebody who stands on there. She can walk away from it. OPEN: what it stands for is not found yet.
+
+**How many come** (days 13 and 14 walked whole in 12 cities, `tests/probes/tall_raven_convoy_siting.gd`): 15 trucks are sent ahead of her beside the column, on main 15; asked for one every five seconds in 6 cities, 324 and on main 326. **Day 13's plan is main's, line for line, in 12 cities**, 1,949 placements: as many streets shut, the same roadblocks.
+
+**The escape** draws 288 trucks over ten cities for the director to send where it drew 257, beside 69 vans (68), 53 roadblocks (54) and 209 explosions (208), on 291 streets as before. Nobody tuned it back: "Doesn't matter if escape numbers changed. The original numbers weren't that good and are certainly not gospel" (said in the chat on 2026-12-26). `tests/test_observers.gd`'s log is recorded again for that one line, 68 rows of the escape's plan in place of 61.
+- **No truck has a place at dawn there**, so none stands in another thing and none shuts a street: each is sent up the road ahead of her as she walks, down a lane it can drive. Every one of 24 cities (seeds 1 to 24) has its walk to the tunnel and to the bridge.
+- **Walked by the plain walker** (`tests/probes/escape_winnable.gd`, 12 cities, both ways out, 24 walks): it met 45 trucks, on main 33, and none ended a walk on either. 2 walks came out, on main 1; what ended every other one, on both, was the guard at a roadblock, whom that walker does not lure away.
+
+**What it costs.** A picture page of its own, 608 by 757 px, 1.8 MB of the graphics card's memory, resident as the other vehicles' are; the eleven small drawings before it lay on a shared page. A truck is three draws, shadow, body and wheels.
+
+**What stands still.** Nobody is in the open back (the approved model), and nobody is drawn behind the dark glass of the cab. Its canvas rides with the body's bob and does not flutter; that would be a second set of its eight bodies, and is not built.
+
+**Rejected.** Leaving it without a body until speckled-wombat: a real-size truck that drives through her would stand beside a fire truck that does not.
+
+## What the player said of it
+
+- "the riot van and army truck look good." (inbox #2336 in amber-lemur): the model is built on that look.
+- "a lot of the other ones look too small" (inbox #2512 in olive-hawk): the larger one is in.
+- "New: the army truck, larger -- looks good" (inbox #2555 in fluffy-koala): in the game, the clips of `docs/evidence/golden-pelican-the-army-truck-at-real-size-2026-12-25/`.
+- "the columns happens on the main road, no?" · "I don't think we need the column to add the barricade?" · "yes remove them" (inbox #1183 in gentle-owl): kept, down the main road, leaving nothing.
+- "just spawn in the car just ahead of the player? then you guarantee an encounter" · "the same for the dog walker and the convoy" (inbox #1460 in silky-lemur), "Army convoy should definitely placed for her not at dawn. Otherwise it might have driven away by then" (inbox #852 in minty-dolphin): kept, made up the road just out of her sight.
+- "the lesson to learn is to step away (which is the original lesson from the fire truck) so yeah, it should end the day if she follows" (inbox #1460 in silky-lemur): kept; following is the dearest thing in the table above but standing in its way, and stepping away costs the least.
+- "frequency order is trucks > explosions > vans > barriers > empty" (inbox #785 in minty-lemur), "no, trucks get placed ahead of her if they're on route." (inbox #1740 in minty-hare): kept, 288, 209, 69 and 53.
+- "they're off route blokades" (inbox #1740 in minty-hare): the trucks that bar the escape's streets off her way are other rows, unchanged.
+- "maybe sidewalk tiles having some cracks every now and then (from the armored trucks maybe?)." (PLAYTEST-30): cracked ground comes with the days, not from the trucks, as before.
+- "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie): the front is built; **the sides are open**, in the entry speckled-wombat.
+- "after the title shows a few fades to black with short 1s segments of army trucks driving besides her." (PLAYTEST-139): the trailer's scene plays with the new trucks.
+- "if you draw the spokes they need to be turning." (inbox #2264 in sandy-heron): its steel wheels have no spokes, and turn in three pictures, `tests/test_event_vehicle_wheels.gd`.
+- "cars could bop up and down while the wheels stay in the same place" (PLAYTEST-56): its body rides on its wheels.
+- "I don't want any pop in" (inbox #598 in olive-hedgehog): made out of sight by its own length, `tests/test_no_pop_in.gd`.
+- "it's a general rule that living entities should have some form of movement or animation. And also for some non living things" (inbox #2880): what stands still is named above.
