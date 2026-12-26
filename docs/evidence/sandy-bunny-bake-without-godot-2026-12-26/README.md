@@ -4,7 +4,8 @@
 letter, every picture that is a PNG comes out pixel for pixel, and a picture drawn from an SVG
 differs only along its smoothed edges, by amounts that do not show at the game's size.
 
-**Where it came from.** Revision `7212605302c2ae1ee0563674b587c22afd46eaf3`. Godot's side is
+**Where it came from.** Revision `7212605302c2ae1ee0563674b587c22afd46eaf3`, reachable through
+`refs/pull/2925/head`. Godot's side is
 `assets/atlases/baked/` as `tools/bake-atlases.sh` wrote it from inputs whose every SHA-256 is that
 revision's. The other side and this folder:
 
