@@ -142,6 +142,8 @@ var _frame_trace_requested := false
 var _frame_record_requested := false
 ## `--polygon-shadows`: every shadow the shadow page draws is drawn as a polygon instead.
 var _polygon_shadows_requested := false
+## `?trial=walking`: the page times the trial's walking people once its title is seen.
+var _walking_trial_requested := false
 
 # ---------------------------------------------------------------------- rigs ---
 
@@ -251,6 +253,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._frame_trace_requested = flags.frame_trace_requested()
 	config._frame_record_requested = flags.frame_record_requested()
 	config._polygon_shadows_requested = flags.polygon_shadows_requested()
+	config._walking_trial_requested = flags.walking_trial_requested()
 
 	config._is_rig = flags.is_rig()
 	config._recording = flags.recording()
@@ -555,6 +558,10 @@ func asks_for_a_frame_record() -> bool:
 ## polygon inside its object's own drawing.
 func draws_shadows_as_polygons() -> bool:
 	return _polygon_shadows_requested
+
+## Whether the page's `?trial=walking` asked for the trial's walking people to be timed once the title is seen.
+func asks_for_the_walking_trial() -> bool:
+	return _walking_trial_requested
 
 # ---------------------------------------------------------------------- rigs ---
 

@@ -210,6 +210,23 @@ func _test_a_refused_setting_ends_the_game_before_anything_is_built(t: TestRunne
 		t.check(calls.quits.size() == 1 and asked.streets.is_empty(), "%s quits with no city asked for" % [words])
 		main.free()
 
+## **A page that asked for the walking trial hands over to it, and no other boot loads it** (`src/dev/walking_trial.gd`, which
+## then waits at the tree's root for a start page): booted for real on the page's query, and on `?debug=1` alone.
+func _test_a_page_that_asked_for_the_walking_trial_hands_over_to_it(t: TestRunner) -> void:
+	for asked: bool in [true, false]:
+		var query := "?debug=1&trial=walking" if asked else "?debug=1"
+		var booted: Boot.Booted = await Boot.boot(t, _SCRATCH_SAVE, RunConfig.parse(PackedStringArray(), query, false),
+				Callable(), false, MapCache.source())
+		# It comes under the root once the boot's own frame is over.
+		await t.get_tree().process_frame
+		var trial := t.get_tree().root.get_node_or_null("WalkingTrial")
+		t.check((trial != null) == asked, "'%s' has the trial at the tree's root: %s" % [query, asked])
+		if trial:
+			# At the end of the frame, since the trial waits for the same frame as this case.
+			trial.queue_free()
+			await t.get_tree().process_frame
+		booted.free_all()
+
 ## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
 ## walked with the movement keys held, her pictures go by twice as fast for the ground she covers as her
 ## legs ask. Which way the two numbers count is `tests/test_pushing_figure.gd`'s.
@@ -580,6 +597,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
 	await _test_a_boot_lays_its_city_out_on_the_runs_settings(t)
 	await _test_a_refused_setting_ends_the_game_before_anything_is_built(t)
+	await _test_a_page_that_asked_for_the_walking_trial_hands_over_to_it(t)
 	await _test_a_step_rate_run_hands_her_the_rate(t)
 	await _test_main_hands_the_baby_the_world_it_puts_her_in(t)
 	await _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t)

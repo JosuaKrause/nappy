@@ -522,7 +522,8 @@ func _test_only_a_lethal_thing_puts_the_mark_over_her_head(t: TestRunner) -> voi
 	rig.free()
 
 ## **A man who warns by his raised hand alone raises no mark while his hand is up** (the unmarked
-## van lets out, the escape van's included, who must look alike until the dangerous one charges, inbox #2016 in downy-owl),
+## van lets out, the escape van's included, who give the same warning, inbox #2016 in downy-owl, told
+## apart once he is out by the one each looks at, inbox #2329 in pebbly-otter),
 ## inside his field or not, and raises the doubled mark once he charges and closes exactly as any
 ## pursuer does. The raid's man, whose raised hand is not the whole of his warning, still raises the
 ## flashing mark through his second.

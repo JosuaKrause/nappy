@@ -1352,8 +1352,8 @@ func _test_a_catch_by_the_vans_man_is_the_vans(t: TestRunner) -> void:
 				"'%s' out of the raid's van or the patrol car keeps his own row's name and count" % other.id())
 
 ## **Below the hunting rung the unmarked van's man takes a passer-by and never ends her day or stops
-## her; from it he comes for her, and the escape's van always does.** The same two men look the same
-## (`EventDef.man_out_of()` is one man made two ways).
+## her; from it he comes for her, and the escape's van always does.** The same two men are drawn
+## from the same pictures (`EventDef.man_out_of()` is one man made two ways).
 func _test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	var spec := DaySpec.for_day(8)
