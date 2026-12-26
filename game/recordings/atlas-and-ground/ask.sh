@@ -11,15 +11,16 @@
 #   OLD_GAME_ANSWERS=FOLDER cargo test --release -p atlas-and-ground old_game
 #
 # The city is the one `facts` recorded (crates/facts/tests/old_game/answers/), and the script refuses a city that
-# came out otherwise. Godot is started without a window, once for each time; GODOT names it, `godot` by default. The
-# project has to have been imported and its sheets baked (tools/check.sh does both): ask.gd refuses to ask otherwise.
+# came out otherwise; the large set also makes cities of other seeds and sizes, whose files it writes. Godot is
+# started without a window, once for each time; GODOT names it, `godot` by default. The project has to have been
+# imported and its sheets baked (tools/check.sh does both): ask.gd refuses to ask otherwise.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 small="$root/game/crates/atlas-and-ground/tests/old_game/answers"
 
-usage() { sed -n '2,15s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;

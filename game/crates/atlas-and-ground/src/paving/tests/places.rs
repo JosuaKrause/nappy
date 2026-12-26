@@ -687,10 +687,17 @@ fn the_main_roads_first_junction_has_its_line_into_the_tunnel_and_no_other_stree
     assert_eq!(box_of(&plain, first)[..1], expected[..]);
     let mut main = a_city();
     main.lay_main_road(1);
-    assert_eq!(
-        box_of(&main, first)[0],
-        strip("line_main", 746.0, 0.0, 12.0, 72.0, ROAD)
-    );
+    let found = box_of(&main, first);
+    assert_eq!(found[0], strip("line_main", 746.0, 0.0, 12.0, 72.0, ROAD));
+    // Only the arm into the tunnel: the other three have their crossings.
+    let line = source_of("line_main");
+    assert_eq!(found.iter().filter(|lying| lying.source == line).count(), 1);
+    let mut others = Vec::new();
+    for (side, (x, y, wide, deep)) in SIDES.into_iter().zip(ARMS).skip(1) {
+        // The arms of the first junction lie a block's length above those of junction (1, 1).
+        add_crossing(&mut others, r(x, y - 624.0, wide, deep), side, true, "a");
+    }
+    assert!(found[1..].starts_with(&others), "{found:?}");
     let mut expected = Vec::new();
     add_crossing(
         &mut expected,
