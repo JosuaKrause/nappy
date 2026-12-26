@@ -1499,6 +1499,9 @@ fn a_notched_roof_reaches_less_far_than_a_plain_one() {
         past.iter()
             .all(|piece| (piece.1, piece.2) == (-320.0 - (30.0 - over), 30.0 - over))
     );
+    let strips = lips(&house, "buildings/roof");
+    let strips = strips.iter().filter(|piece| piece.2 == 30.0 - over);
+    assert_eq!(strips.count(), 12, "behind the last row alone");
 }
 
 /// A thing on a roof is drawn at its scale, and a run of duct as its links say: up and down, across, and to the sides
@@ -1688,4 +1691,82 @@ fn a_front_draws_a_torn_sheet_torn_and_sprays_a_boarded_shop() {
     };
     let boards = drawn(&mut house, sprayed);
     assert_eq!(boards, ["sign_closed_eye_2_boards"]);
+}
+
+/// A run of duct reaches to the edge of its cell on the sides it goes on, and stops at the joint on the others.
+#[test]
+fn a_run_of_duct_reaches_the_sides_it_goes_on_to() {
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let mut house = dealt(a_house((8, 10), 1, BlockPurpose::Industrial, 1));
+    let entry = [("duct_corner".to_owned(), Cell::new(2, 1))];
+    house.furnish(&entry, &no_sizes()).expect("a run");
+    let mut spans = |links: u32| {
+        house.units[0].links = Some(links);
+        let pieces = house.dressed(DAY_LIGHT, &size).units;
+        let foot = house.west() + 2.0 * TILE + 16.0;
+        let spans = pieces.iter().map(|piece| {
+            let at = piece.on.position;
+            (at.x() - foot, at.y(), piece.on.size.x(), piece.on.size.y())
+        });
+        let feet = pieces[0].on.position.y();
+        spans
+            .map(|it| (it.0, it.1 - feet, it.2, it.3))
+            .collect::<Vec<_>>()
+    };
+    // West, east, south, north are 1, 2, 4 and 8.
+    let wide = |links| {
+        spans(links)
+            .iter()
+            .map(|it| (it.0, it.2))
+            .collect::<Vec<_>>()
+    };
+    let mut wide = wide;
+    assert_eq!(wide(1), [(-16.0, 21.0)]);
+    assert_eq!(wide(2), [(-5.0, 21.0)]);
+    assert_eq!(wide(3), [(-16.0, 32.0)]);
+    assert_eq!(wide(0), [(-6.0, 12.0)]);
+    assert_eq!(wide(4), [(-5.0, 10.0), (-6.0, 12.0)]);
+    assert_eq!(wide(12), [(-5.0, 10.0), (-6.0, 12.0)]);
+    let tall: Vec<f64> = [4, 8].map(|links| spans(links)[0].3).to_vec();
+    assert_eq!(tall, [16.0, 32.0]);
+}
+
+/// Which ends of a front a rain pipe runs down is picked by the house's color.
+#[test]
+fn a_houses_color_picks_where_its_pipes_run() {
+    let pipes = |variant| dealt(four_bays(BlockPurpose::Industrial, variant)).pipe_ends();
+    assert_eq!(pipes(0), [false]);
+    assert_eq!(pipes(3), [true]);
+    assert_eq!(pipes(6), [false, true]);
+    assert_eq!(pipes(9), [false]);
+}
+
+/// No sheet hangs on a corner's stones, on a front that ends in half a bay of blank wall too.
+#[test]
+fn a_sheet_keeps_off_the_corner_stones() {
+    let (mut met, mut at_the_end) = (0, 0);
+    for variant in 0..300 {
+        for tiles in [12, 11] {
+            let mut house = a_house((tiles, 10), 3, BlockPurpose::Civic, variant);
+            house.wear(Look::Framed);
+            let house = dealt(house);
+            let stone = house.stone.as_ref().expect("a public building");
+            if !stone.has_corner_stones() {
+                continue;
+            }
+            met += 1;
+            // Half the stones' 32 px and half the sheet's 22.
+            for place in house.sheet_places() {
+                if place.ground == Ground::Wall {
+                    let x = place.at.x();
+                    assert!(
+                        x >= 27.0 && x <= house.width() - 27.0,
+                        "{variant} {tiles} {x}"
+                    );
+                    at_the_end += usize::from(x > house.width() - 64.0);
+                }
+            }
+        }
+    }
+    assert!(met > 50 && at_the_end > 0, "{met} {at_the_end}");
 }
