@@ -112,9 +112,9 @@ func house_doors() -> FrontPlaces:
 	return found
 
 ## How far the middle of a heap stays from the crossings at the ends of its street, in px, and how far apart the places are that are
-## asked of a wall beside a street running up, from the house's near end upward.
+## asked of a wall that is no front.
 const _FROM_A_CROSSING := 80.0
-const _STEP_UP_A_WALL := 16.0
+const _STEP_ALONG_A_WALL := 16.0
 
 ## **Every wall that could fall into a street today** (`WallFall`), over every house that stands, by the street it would lie in: none
 ## of a house whose wall already lies in a street that is closed for it.
@@ -129,9 +129,11 @@ func falls() -> FallPlaces:
 			continue
 		var lot := _map.tile_rect_to_world(building.lot_rect())
 		for line: float in [lot.position.y, lot.end.y]:
-			by_row.get_or_add(roundi(line), []).append(building)
+			var on_the_row: Array = by_row.get_or_add(roundi(line), [])
+			on_the_row.append(building)
 		for line: float in [lot.position.x, lot.end.x]:
-			by_column.get_or_add(roundi(line), []).append(building)
+			var on_the_column: Array = by_column.get_or_add(roundi(line), [])
+			on_the_column.append(building)
 	for segment in _map.street_network().segments():
 		if not _map.has_street(segment.key()):
 			continue
@@ -141,31 +143,34 @@ func falls() -> FallPlaces:
 		var near: Array = (by_row if segment.horizontal else by_column).get(roundi(street.position.y if segment.horizontal else street.position.x), [])
 		var far: Array = (by_row if segment.horizontal else by_column).get(roundi(street.end.y if segment.horizontal else street.end.x), [])
 		for building: Building in near:
-			_add_the_falls_of(building, WallFall.Side.SOUTH if segment.horizontal else WallFall.Side.EAST, inner, segment.key(), found)
+			_add_the_falls_of(building, WallFall.Wall.SOUTH if segment.horizontal else WallFall.Wall.EAST, inner, segment.key(), found)
 		for building: Building in far:
-			_add_the_falls_of(building, WallFall.Side.NORTH if segment.horizontal else WallFall.Side.WEST, inner, segment.key(), found)
+			_add_the_falls_of(building, WallFall.Wall.NORTH if segment.horizontal else WallFall.Wall.WEST, inner, segment.key(), found)
 	return found
 
 ## Adds the places at which the `side` of `building` could fall into the street `key`, their heaps' middles within `inner`.
-func _add_the_falls_of(building: Building, side: WallFall.Side, inner: Rect2, key: Vector3i, found: FallPlaces) -> void:
+func _add_the_falls_of(building: Building, side: WallFall.Wall, inner: Rect2, key: Vector3i, found: FallPlaces) -> void:
 	var lot := _map.tile_rect_to_world(building.lot_rect())
 	var middle := inner.get_center()
 	var places: Array[Vector2] = []
 	match side:
-		WallFall.Side.SOUTH:
+		WallFall.Wall.SOUTH:
 			if is_equal_approx(lot.end.y, inner.position.y):
 				places.append(Vector2(building.where_its_front_may_fall(), middle.y))
-		WallFall.Side.NORTH:
+		WallFall.Wall.NORTH:
 			if is_equal_approx(lot.position.y, inner.end.y):
-				places.append(Vector2(clampf(lot.get_center().x, inner.position.x, inner.end.x), middle.y))
+				var x := maxf(lot.position.x, inner.position.x)
+				while x < minf(lot.end.x, inner.end.x):
+					places.append(Vector2(x, middle.y))
+					x += _STEP_ALONG_A_WALL
 		_:
-			if is_equal_approx(lot.end.x if side == WallFall.Side.EAST else lot.position.x, inner.position.x if side == WallFall.Side.EAST else inner.end.x):
+			if is_equal_approx(lot.end.x if side == WallFall.Wall.EAST else lot.position.x, inner.position.x if side == WallFall.Wall.EAST else inner.end.x):
 				var y := minf(lot.end.y - 58.0, inner.end.y)
 				while y > maxf(lot.position.y, inner.position.y):
 					places.append(Vector2(middle.x, y))
-					y -= _STEP_UP_A_WALL
+					y -= _STEP_ALONG_A_WALL
 	for place in places:
-		if inner.has_point(place) and (side == WallFall.Side.SOUTH or building.can_lose(side, place)):
+		if inner.has_point(place) and (side == WallFall.Wall.SOUTH or building.can_lose(side, place)):
 			found.add(key, WallFall.new(building.lot_rect(), side, place, building.floors(), building.bricks()))
 
 ## **Shows the houses whose walls of the kind `kind` lie in the streets today, broken open**, and every house that lost one before

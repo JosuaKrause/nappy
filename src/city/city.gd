@@ -1007,7 +1007,8 @@ func _spawn_buildings() -> void:
 func _deal_the_fronts_that_may_fall(buildings: Array[Building]) -> void:
 	var by_foot: Dictionary[int, Array] = {}
 	for building in buildings:
-		by_foot.get_or_add(roundi(building.position.y), []).append(building)
+		var beside_it: Array = by_foot.get_or_add(roundi(building.position.y), [])
+		beside_it.append(building)
 	for segment in _map.street_network().segments():
 		if not segment.horizontal or not _map.has_street(segment.key()):
 			continue

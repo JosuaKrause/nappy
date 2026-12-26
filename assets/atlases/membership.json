@@ -4295,7 +4295,6 @@
         "art/events/chatting_mother_walking_front_diagonal_b.svg",
         "art/events/chatting_mother_walking_side.svg",
         "art/events/chatting_mother_walking_side_b.svg",
-        "art/events/collapsed_frontage.svg",
         "art/events/cyclist.svg",
         "art/events/cyclist_b.svg",
         "art/events/cyclist_back.svg",
@@ -4478,7 +4477,8 @@
         "art/illustrated/burning-building/smoke_6.png",
         "art/illustrated/burning-building/smoke_7.png",
         "art/props/impact_crater_1x1.svg",
-        "art/props/impact_crater_2x2.svg"
+        "art/props/impact_crater_2x2.svg",
+        "art/illustrated/house-falls/icon.png"
       ]
     },
     "father": {
@@ -16550,6 +16550,47 @@
         "art/illustrated/crane-load/shadow_81.png",
         "art/illustrated/crane-load/shadow_82.png",
         "art/illustrated/crane-load/shadow_83.png"
+      ]
+    },
+    "house_falls": {
+      "lifetime": "resident: a wall may lie in a street on any day from day 4 on (`EventPictures.VEHICLE_PAGES`)",
+      "padding": "transparent",
+      "consumers": [
+        "src/events/data/street_loop.gd",
+        "src/city/fallen_wall.gd"
+      ],
+      "members": [
+        "art/illustrated/house-falls/gap_front_east_bricks.png",
+        "art/illustrated/house-falls/gap_front_east_rest.png",
+        "art/illustrated/house-falls/gap_front_east_torn_bricks.png",
+        "art/illustrated/house-falls/gap_front_east_torn_rest.png",
+        "art/illustrated/house-falls/gap_front_north_bricks.png",
+        "art/illustrated/house-falls/gap_front_north_rest.png",
+        "art/illustrated/house-falls/gap_front_west_bricks.png",
+        "art/illustrated/house-falls/gap_front_west_rest.png",
+        "art/illustrated/house-falls/gap_front_west_torn_bricks.png",
+        "art/illustrated/house-falls/gap_front_west_torn_rest.png",
+        "art/illustrated/house-falls/heap_front_east_bricks.png",
+        "art/illustrated/house-falls/heap_front_east_rest.png",
+        "art/illustrated/house-falls/heap_front_east_shadow.png",
+        "art/illustrated/house-falls/heap_front_north_bricks.png",
+        "art/illustrated/house-falls/heap_front_north_rest.png",
+        "art/illustrated/house-falls/heap_front_north_shadow.png",
+        "art/illustrated/house-falls/heap_front_south_bricks.png",
+        "art/illustrated/house-falls/heap_front_south_rest.png",
+        "art/illustrated/house-falls/heap_front_south_shadow.png",
+        "art/illustrated/house-falls/heap_front_west_bricks.png",
+        "art/illustrated/house-falls/heap_front_west_rest.png",
+        "art/illustrated/house-falls/heap_front_west_shadow.png",
+        "art/illustrated/house-falls/open_front_1_bricks.png",
+        "art/illustrated/house-falls/open_front_1_rest.png",
+        "art/illustrated/house-falls/open_front_2_bricks.png",
+        "art/illustrated/house-falls/open_front_2_rest.png",
+        "art/illustrated/house-falls/open_front_3_bricks.png",
+        "art/illustrated/house-falls/open_front_3_rest.png",
+        "art/illustrated/house-falls/window_a.png",
+        "art/illustrated/house-falls/window_b.png",
+        "art/illustrated/house-falls/window_c.png"
       ]
     }
   }

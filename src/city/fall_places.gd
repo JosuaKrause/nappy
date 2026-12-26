@@ -15,7 +15,7 @@ func add(key: Vector3i, fall: WallFall) -> void:
 ## **The walls that can fall into the street `key`, in the order they are tried**: one side of the street after the other, so that
 ## the side with few places comes first as often as the one with many, and `pick` says which is first and where on it to begin.
 func on(key: Vector3i, pick: int) -> Array[WallFall]:
-	var by_side: Dictionary[WallFall.Side, Array] = {}
+	var by_side: Dictionary[WallFall.Wall, Array] = {}
 	for fall: WallFall in _by_street.get(key, []):
 		if not by_side.has(fall.side()):
 			by_side[fall.side()] = [] as Array[WallFall]

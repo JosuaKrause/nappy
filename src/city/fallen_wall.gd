@@ -17,8 +17,8 @@ const _FOLDER := "illustrated/house-falls/"
 const _KINDS: Array[String] = ["front", "wall"]
 ## Where on each gap's picture the roof's edge in the middle of the gap lies, by the kind of wall and the side of the house.
 const _FEET := {
-	Kind.FRONT: {WallFall.Side.NORTH: Vector2(74.0, 8.0), WallFall.Side.WEST: Vector2(4.0, 70.0), WallFall.Side.EAST: Vector2(58.0, 70.0)},
-	Kind.WALL: {WallFall.Side.NORTH: Vector2(67.0, 8.0), WallFall.Side.WEST: Vector2(4.0, 62.0), WallFall.Side.EAST: Vector2(58.0, 62.0)},
+	Kind.FRONT: {WallFall.Wall.NORTH: Vector2(74.0, 8.0), WallFall.Wall.WEST: Vector2(4.0, 70.0), WallFall.Wall.EAST: Vector2(58.0, 70.0)},
+	Kind.WALL: {WallFall.Wall.NORTH: Vector2(67.0, 8.0), WallFall.Wall.WEST: Vector2(4.0, 62.0), WallFall.Wall.EAST: Vector2(58.0, 62.0)},
 }
 ## The middle of an open front on its picture, and how far over the head of the wall the picture begins, where the roof is torn back.
 const _OPEN_MIDDLE := 100.0
@@ -46,19 +46,19 @@ func _init(fall: WallFall, kind: Kind, origin: Vector2, footprint: Vector2, empt
 	var middle := fall.middle() - origin
 	var high := fall.floors() * CityKit.FLOOR
 	match fall.side():
-		WallFall.Side.SOUTH:
+		WallFall.Wall.SOUTH:
 			_at = Vector2(middle.x - _OPEN_MIDDLE, -high - _OVER_THE_WALL)
-		WallFall.Side.NORTH:
+		WallFall.Wall.NORTH:
 			_at = Vector2(middle.x, -footprint.y - _PAST_THE_LOT) - (_FEET[kind][fall.side()] as Vector2)
 		_:
-			var edge := footprint.x * (0.5 if fall.side() == WallFall.Side.EAST else -0.5)
+			var edge := footprint.x * (0.5 if fall.side() == WallFall.Wall.EAST else -0.5)
 			_at = Vector2(edge, middle.y - high) - (_FEET[kind][fall.side()] as Vector2)
 
 ## The name of the picture of the `wall` of a house of `floors` floors, less its folder and which of the two it is.
-static func picture_of(wall: WallFall.Side, kind: Kind, floors: int) -> String:
-	if wall == WallFall.Side.SOUTH:
+static func picture_of(wall: WallFall.Wall, kind: Kind, floors: int) -> String:
+	if wall == WallFall.Wall.SOUTH:
 		return "open_%s_%d" % [_KINDS[kind], floors]
-	var torn := wall != WallFall.Side.NORTH and floors >= _TORN_AT
+	var torn := wall != WallFall.Wall.NORTH and floors >= _TORN_AT
 	return "gap_%s_%s%s" % [_KINDS[kind], WallFall.word_for(wall), "_torn" if torn else ""]
 
 func _enter_tree() -> void:

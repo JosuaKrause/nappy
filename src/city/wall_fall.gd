@@ -11,19 +11,19 @@ extends RefCounted
 ## The houses say which there are (`CityFronts.falls()`), and what shuts a street with one asks `FallPlaces`.
 
 ## The wall that fell. `NORTH` lies in the street above its house, `SOUTH` in the one below, `WEST` and `EAST` in the ones beside it.
-enum Side { NORTH, SOUTH, WEST, EAST }
+enum Wall { NORTH, SOUTH, WEST, EAST }
 
 const _NAMES: Array[String] = ["north", "south", "west", "east"]
 
 var _lot: Rect2i
-var _side: Side
+var _side: Wall
 var _middle: Vector2
 var _floors: int
 var _bricks: int
 
 ## The `wall` of the house on `lot`, its heap's middle at `heap`, the middle of its street. The house has `floors` floors and walls
 ## of the color `bricks` (`Palette.building_wall()`).
-func _init(lot: Rect2i, wall: Side, heap: Vector2, floors: int, bricks: int) -> void:
+func _init(lot: Rect2i, wall: Wall, heap: Vector2, floors: int, bricks: int) -> void:
 	_lot = lot
 	_side = wall
 	_middle = heap
@@ -34,7 +34,7 @@ func _init(lot: Rect2i, wall: Side, heap: Vector2, floors: int, bricks: int) -> 
 func lot_of_the_house() -> Rect2i:
 	return _lot
 
-func side() -> Side:
+func side() -> Wall:
 	return _side
 
 ## Where the heap's middle lies: the middle of the street across, and under the gap along it.
@@ -51,9 +51,9 @@ func bricks() -> int:
 func heap() -> StringName:
 	return heap_of(_side, _bricks)
 
-static func heap_of(wall: Side, bricks_of_it: int) -> StringName:
+static func heap_of(wall: Wall, bricks_of_it: int) -> StringName:
 	return StringName("fallen_front_%s_%d" % [_NAMES[wall], bricks_of_it])
 
 ## The word its pictures have for the wall that fell.
-static func word_for(wall: Side) -> String:
+static func word_for(wall: Wall) -> String:
 	return _NAMES[wall]

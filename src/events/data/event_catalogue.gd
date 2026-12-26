@@ -3112,7 +3112,7 @@ func _collapsed_frontage() -> EventDef:
 	row.scripted_on(0, 2)
 	# Its shadow is a part of its picture.
 	row.look(LookSpec.of(EventDef.Look.COLLAPSED_FRONTAGE).casting_no_shadow())
-	row.body(BodySpec.filling_a_street(WallFall.heap_of(WallFall.Side.NORTH, 1), _lattice.across().width_px(), _lattice.up().width_px()) \
+	row.body(BodySpec.filling_a_street(WallFall.heap_of(WallFall.Wall.NORTH, 1), _lattice.across().width_px(), _lattice.up().width_px()) \
 			.walked_round().parked())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))

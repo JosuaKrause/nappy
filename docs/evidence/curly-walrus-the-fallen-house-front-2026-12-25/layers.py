@@ -12,6 +12,7 @@ two layers laid over each other are from them. It writes `falls.json` beside the
 
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -93,6 +94,12 @@ def main():
                     continue
                 far = (np.abs(real[..., :3] - shown[..., :3]) * 255)[real[..., 3] > 0.5]
                 print(f"{own}: on average {far.mean():.2f} of 255 from its own render, 99 in 100 within {np.percentile(far, 99):.1f}")
+    # What stands for the row in a badge: a whole heap in one house's color, at half its size.
+    whole = laid(*(read(options.out / f"heap_front_west_{layer}.png") for layer in ("bricks", "rest")), 1)
+    icon = Image.fromarray(np.rint(whole * 255).astype(np.uint8), "RGBA")
+    icon.resize((icon.width // 2, icon.height // 2), Image.Resampling.BOX).save(options.out / "icon.png", optimize=True)
+    for which in "abc":
+        shutil.copy(Path(__file__).parent / "pictures" / f"window_{which}.png", options.out)
     (options.renders / "falls.json").write_text(json.dumps(points, indent=1) + "\n")
 
 

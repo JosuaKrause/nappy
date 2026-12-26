@@ -969,6 +969,7 @@ func _rebuild() -> void:
 	_shape = GroundShape.rect(Vector2(_footprint.x * 0.5, depth * 0.5))
 	_collision.shape = _shape.collision_shape()
 	_collision.position = Vector2(0.0, -_shape.rect_half_extents().y)
+	_knows_its_roof = false
 	_build_the_stone()
 	_build_front()
 	_build_entrance()
@@ -1056,24 +1057,36 @@ func _may_fall() -> bool:
 ## Whether its `side` can fall into the street with its heap's middle at `middle`, in the world: gap and heap both lie on this house
 ## (`docs/VISUALS.md`, "A fallen house front") and nothing on its roof stands in the gap or right before it. A south wall falls only
 ## about the pier it was dealt for (`where_its_front_may_fall()`).
-func can_lose(side: WallFall.Side, middle: Vector2) -> bool:
+func can_lose(side: WallFall.Wall, middle: Vector2) -> bool:
 	if not _may_fall():
 		return false
 	var lot := Rect2(global_position - Vector2(_footprint.x * 0.5, _footprint.y), _footprint)
-	if side == WallFall.Side.NORTH:
+	if side == WallFall.Wall.NORTH:
 		return middle.x > lot.position.x + 74.0 and middle.x < lot.end.x - 74.0 \
 				and not _has_a_unit_in(Rect2(middle.x - 88.0, lot.position.y - 96.0, 176.0, 192.0))
 	var gap := middle.y - wall_tiles() * TILE
 	if gap - _HALF_A_GAP < lot.position.y - 16.0 or middle.y + _HALF_A_GAP > lot.end.y:
 		return false
-	var west := lot.position.x if side == WallFall.Side.WEST else lot.end.x - 80.0
-	return not _has_a_unit_in(Rect2(west, gap - _HALF_A_GAP, 80.0, _HALF_A_GAP * 2.0 + 70.0))
+	var west := lot.position.x if side == WallFall.Wall.WEST else lot.end.x - 72.0
+	return not _has_a_unit_in(Rect2(west, gap - _HALF_A_GAP, 72.0, _HALF_A_GAP * 2.0 + 70.0))
 
 ## Half the length of the gap a side wall leaves, and of its heap.
 const _HALF_A_GAP := 58.0
 
 func _has_a_unit_in(part: Rect2) -> bool:
-	return _roof_layout().any(func(unit: Dictionary) -> bool: return part.has_point(global_position + _foot_of(unit)))
+	if not _knows_its_roof:
+		_knows_its_roof = true
+		_feet_on_the_roof.clear()
+		for unit in _roof_layout():
+			_feet_on_the_roof.append(global_position + _foot_of(unit))
+	for foot in _feet_on_the_roof:
+		if part.has_point(foot):
+			return true
+	return false
+
+## Where the units of its roof stand in the world, worked out once for a house that stands, since each dawn asks many places of it.
+var _feet_on_the_roof := PackedVector2Array()
+var _knows_its_roof := false
 
 ## The world x its front may fall about, or INF for a front that may not.
 func where_its_front_may_fall() -> float:
@@ -1087,7 +1100,7 @@ func where_its_front_may_fall() -> float:
 
 ## The number of the color of its bricks (`Palette.building_wall()`).
 func bricks() -> int:
-	return _variant if _tint_variant < 0 else _tint_variant
+	return Palette.color_of_brick(_variant if _tint_variant < 0 else _tint_variant)
 
 ## How many whole floors its wall has.
 func floors() -> int:
@@ -1129,12 +1142,12 @@ func _lay_the_fallen_wall() -> void:
 				empty.append(_ground_point_in(bay, level) + Vector2(_west(), -CityKit.FLOOR))
 	_fallen_wall = FallenWall.new(_fall, _fall_kind, global_position, _footprint, empty, _atlas)
 	add_child(_fallen_wall)
-	if _fall.side() != WallFall.Side.SOUTH:
+	if _fall.side() != WallFall.Wall.SOUTH:
 		move_child(_fallen_wall, 0)
 
 ## Whether bay `bay` is one of the two beside its open front, whose windows have nothing left in them and boards before the lowest.
 func _is_beside_the_break(bay: int) -> bool:
-	return _fall != null and _fall.side() == WallFall.Side.SOUTH and (bay == _falls_at - 2 or bay == _falls_at + 1)
+	return _fall != null and _fall.side() == WallFall.Wall.SOUTH and (bay == _falls_at - 2 or bay == _falls_at + 1)
 
 func _prepare_scenery() -> void:
 	if _scenery_clock:
@@ -2253,7 +2266,7 @@ func _civic_entrance_bays() -> Array[int]:
 func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 	if bay == _neighbor_window_bay and level == neighbor_window_floor():
 		return CityKit.WindowLook.SEALED
-	if _fall != null and _fall.side() == WallFall.Side.SOUTH and _is_kept_bare(bay):
+	if _fall != null and _fall.side() == WallFall.Wall.SOUTH and _is_kept_bare(bay):
 		return CityKit.WindowLook.BOARDED if level == 0 and _is_beside_the_break(bay) else CityKit.WindowLook.BROKEN
 	var index := _index_of(Vector2i(bay, level))
 	var tall := _is_tall(bay, level)

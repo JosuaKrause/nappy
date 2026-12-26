@@ -130,12 +130,11 @@ const _HEAP_UP := 84.0
 const _HEAP_FOOT_ACROSS := 118.0
 const _HEAP_FOOT_UP := 24.0
 const _HEAPS := {
-	WallFall.Side.NORTH: [Vector2(89.0, 124.0), Vector2(90.0, 122.0)],
-	WallFall.Side.SOUTH: [Vector2(88.0, 139.0), Vector2(89.0, 122.0)],
-	WallFall.Side.WEST: [Vector2(146.0, 71.0), Vector2(148.0, 55.0)],
-	WallFall.Side.EAST: [Vector2(146.0, 71.0), Vector2(157.0, 55.0)],
+	WallFall.Wall.NORTH: [Vector2(89.0, 124.0), Vector2(90.0, 122.0)],
+	WallFall.Wall.SOUTH: [Vector2(88.0, 139.0), Vector2(89.0, 122.0)],
+	WallFall.Wall.WEST: [Vector2(146.0, 71.0), Vector2(148.0, 55.0)],
+	WallFall.Wall.EAST: [Vector2(146.0, 71.0), Vector2(157.0, 55.0)],
 }
-const _COLORS_OF_BRICK := 6
 
 static var _every: Dictionary[StringName, StreetLoop] = _make_all()
 
@@ -149,23 +148,23 @@ static func _make_all() -> Dictionary[StringName, StreetLoop]:
 			_main("paved_up", Vector2(79.0, 64.0), true),
 		]),
 	}
-	for wall: WallFall.Side in _HEAPS:
-		for bricks in _COLORS_OF_BRICK:
+	for wall: WallFall.Wall in _HEAPS:
+		for bricks in Palette.colors_of_brick():
 			every[WallFall.heap_of(wall, bricks)] = _a_heap(wall, bricks)
 	return every
 
 
 ## The heap of a fallen `wall` in the color `bricks`. It fits only a street that runs before that wall; on the other kind it is the heap
 ## of the wall that would face it there, so that a row nobody has a house for still shuts either street.
-static func _a_heap(wall: WallFall.Side, bricks: int) -> StreetLoop:
-	var is_across := wall in [WallFall.Side.NORTH, WallFall.Side.SOUTH]
-	var across := _heap_of(wall if is_across else WallFall.Side.NORTH, bricks, _HEAP_FOOT_ACROSS)
-	var up := _heap_of(WallFall.Side.WEST if is_across else wall, bricks, _HEAP_FOOT_UP)
+static func _a_heap(wall: WallFall.Wall, bricks: int) -> StreetLoop:
+	var is_across := wall in [WallFall.Wall.NORTH, WallFall.Wall.SOUTH]
+	var across := _heap_of(wall if is_across else WallFall.Wall.NORTH, bricks, _HEAP_FOOT_ACROSS)
+	var up := _heap_of(WallFall.Wall.WEST if is_across else wall, bricks, _HEAP_FOOT_UP)
 	return StreetLoop.new(EventDef.Look.COLLAPSED_FRONTAGE, _HEAP_ACROSS, _HEAP_UP, [across, up, across, up])
 
 
 ## Its shadow, its bricks in the color of the wall they come off, and over them everything that is no brick.
-static func _heap_of(wall: WallFall.Side, bricks: int, foot: float) -> Loop:
+static func _heap_of(wall: WallFall.Wall, bricks: int, foot: float) -> Loop:
 	var named := "heap_front_" + WallFall.word_for(wall)
 	var middle: Vector2 = _HEAPS[wall][0]
 	return Loop.new([
