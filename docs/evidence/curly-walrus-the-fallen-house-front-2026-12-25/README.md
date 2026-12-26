@@ -54,7 +54,8 @@ to the heap. The builder's pick is the torn one at three floors and the whole on
 
 `north-and-south.webp`, `west-and-east.webp` and `at-dusk.webp` are the running game at day 9, branch art-curly-walrus-the-fallen-house-front at
 de509d2c0804f19d4e69c329cd136548063e8cdb, she beside each, as large as on the screen: north seed 46, south seed 33, west and east seed 21, dusk seed 21 with 0.06 of the
-daylight left. The crowd is taken off the streets and each is cut to leave out old drawings; nothing else is changed.
+daylight left. `she-is-stopped-by-the-heap.clip.webp` is seed 33,
+every third of 60 pictures a second for 50 ms, the game's own pace. The crowd is taken off the streets and each is cut to leave out old drawings; nothing else is changed.
 `curly_walrus_fallen_front_in_the_game_shots.gd` under `tests/probes/` takes them, and `curly_walrus_fallen_fronts.gd` counts the falls. The game's
 pictures are made by `tools/render-models.sh house-falls`: `make.py` on a light and a dark wall, `layers.py` cuts each into its two.
 

@@ -13,7 +13,8 @@ days 4, 9 and 13 beside a plan without houses, none shut in one alone; 200 front
 
 **South walls were rare**, since two bays with windows alone and no door beside them seldom come up. One house above every street running across is
 dealt a front that can fall, before any front is drawn and for the run. It moved doors and fire escapes on those houses; a water main or a
-skip beside such a door stands up to a few bays along, and on day 1 of the recorded run one restaurant found no room there, 57 for 58.
+skip beside such a door stands up to a few bays along, and on day 2 of the recorded run two more mains found room, in place of two crashes. Beside main before
+restaurants ended at their house's corner, day 1 had one restaurant fewer; beside main since, none.
 The escape of that run has 879 placements for 814: a street a fall was drawn for and no house can lose a wall on takes a picture of several bodies, a
 row of burnt cars or barricades, where one heap lay (read off the code, not counted by row).
 

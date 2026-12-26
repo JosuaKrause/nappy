@@ -701,7 +701,11 @@ static func _body_in_a_mouth(rows: EventCatalogue, map: CityMap, segment: Street
 	var at := 0.0
 	while at < long:
 		at += _MOUTH_STEP
-		var body := _soft_body(rows, map, segment, id, side, (from + inward * at).dot(axis))
+		var along_px := (from + inward * at).dot(axis)
+		# The corner first: it is asked of the place alone, and building a body costs far more.
+		if not RowGround.ends_at_its_corners(map, rows.by_id(id).body(), _soft_place(map, segment, side, along_px)):
+			continue
+		var body := _soft_body(rows, map, segment, id, side, along_px)
 		var box := body.shut_ground().box()
 		var ends := [inward.dot(box.position - from), inward.dot(box.end - from)]
 		var starts: float = ends.min()
@@ -1250,7 +1254,8 @@ static func _covers_the_main_road(rows: EventCatalogue, map: CityMap,
 	return false
 
 ## Whether a seal of `candidate` standing at `along` on `segment` stands in a street tree: one of `trees` is on that line
-## of tiles across the street. Or whether a parked vehicle of the seal, which lies over the tiles either side of it too,
+## of tiles across the street. Or whether a thing of a pair there would pass its house's corner
+## (`_would_pass_a_corner()`). Or whether a parked vehicle of the seal, which lies over the tiles either side of it too,
 ## reaches a tree's pit, a fixture's foot or a body of the wall and the doors of the `region`. Or whether a vehicle of it, a
 ## burnt-out car included, stands across the power station's door (`_shuts_the_station_door()`), or somebody who looks on
 ## at it in a way in (`_has_somebody_in_a_way_in()`).
@@ -1260,6 +1265,8 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 	for tile in _cross_section_tiles(segment, along):
 		if trees.has(tile):
 			return true
+	if candidate.strength == Strength.SOFT and _would_pass_a_corner(rows, map, segment, candidate, along):
+		return true
 	var is_at_the_station := _is_the_station_doors_street(map, segment)
 	if candidate.strength == Strength.HARD and not is_at_the_station and not _has_people_beside(rows, candidate):
 		return false
@@ -1273,7 +1280,8 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 	return false
 
 ## Whether `body`, solid on its model's own ground, has no room where it stands: a street tree or its pit, a fixture's foot
-## or one of `standing` is in its way, or the house it leans on is missing.
+## or one of `standing` is in its way, or the house it leans on is missing. The house's corner is asked where a place is
+## picked, of the place alone, before a body is built (`_would_pass_a_corner()`, `_body_in_a_mouth()`).
 static func _has_no_room_for(map: CityMap, body: EventPlan, trees: Dictionary, standing: Array[EventPlan]) -> bool:
 	if trees.has(map.world_to_tile(body.placed_at())) or _has_no_front_to_lean_on(map, body):
 		return true
@@ -1486,16 +1494,31 @@ static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 		planned.append(_soft_body(rows, map, segment, def_ids[side], side, middle.x if segment.horizontal else middle.y))
 	return planned
 
-## The body of the row `id` on one sidewalk of `segment` (`side` 0 for the upper or left one, 1 for the other), `along_px`
-## down the street's own axis.
+## Where a soft seal's body stands on one sidewalk of `segment` (`side` 0 for the upper or left one, 1 for the other),
+## `along_px` down the street's own axis.
+static func _soft_place(map: CityMap, segment: StreetNetwork.Segment, side: int, along_px: float) -> Vector2:
+	var lane := map.tile_to_world(_cross_section_tiles(segment)[segment.section().curb_lanes()[side]])
+	return Vector2(along_px, lane.y) if segment.horizontal else Vector2(lane.x, along_px)
+
+## The body of the row `id` there.
 static func _soft_body(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, id: String, side: int,
 		along_px: float) -> EventPlan:
-	var lane := map.tile_to_world(_cross_section_tiles(segment)[segment.section().curb_lanes()[side]])
-	var at := Vector2(along_px, lane.y) if segment.horizontal else Vector2(lane.x, along_px)
-	var body := EventPlan.new(sealed_variant(rows.by_id(id), false), at)
+	var body := EventPlan.new(sealed_variant(rows.by_id(id), false), _soft_place(map, segment, side, along_px))
 	# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
 	PlanBuilder.park_along(map, body)
 	return body
+
+## Whether a thing of the pair `candidate` would pass its house's corner with the seal at `along` on `segment`
+## (`RowGround.ends_at_its_corners()`), asked of where each would stand, before either is built.
+static func _would_pass_a_corner(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
+		candidate: Candidate, along: int) -> bool:
+	var middle := map.tile_to_world(_cross_section_tiles(segment, along)[0])
+	var ids := _rows_on(candidate, segment)
+	for side in ids.size():
+		var at := _soft_place(map, segment, side, middle.x if segment.horizontal else middle.y)
+		if not RowGround.ends_at_its_corners(map, rows.by_id(ids[side]).body(), at):
+			return true
+	return false
 
 ## How far along its street a dumpster is moved to stand below a window, in px: a bay and a half.
 const _TO_A_WINDOW := 96.0
@@ -1667,7 +1690,8 @@ static func _turned_to_the_house(body: EventPlan, at: Vector2) -> EventPlan:
 ## Whether `body` of a seal on `segment` may stand moved along it: room there (`_has_no_room_for()`), clear of both
 ## junctions, of the power station's door and of every cell the walk carries, nobody beside it in a way in
 ## (`_has_somebody_in_a_way_in()`), and, at a mouth of the tutorial's walk (each of
-## `mouths` whether it is the street's `a` end), still met within the half of the street nearest it.
+## `mouths` whether it is the street's `a` end), still met within the half of the street nearest it. A dumpster moved to a
+## window keeps to its house by the clearance from the junctions, which is more than it draws past its ground.
 static func _may_stand_moved(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan], mouths: Array) -> bool:
 	var street := map.tile_rect_to_world(segment.tile_rect())

@@ -157,10 +157,11 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ## its tiles is offered `Weights.precinct()` times over. Weighting the ground rather than adding a
 ## rule keeps everything that reads the answer working unchanged.
 ##
-## **What shuts its sidewalk is refused a tile from which it would shut the crossing street's too**
-## (`_keeps_the_corner_open()`): a parked vehicle, or a thing that fills its sidewalk, the restaurant's tables and the
-## dug-up sidewalk among them, on the tile beside a junction. Kept under a question of its own for the same reason as the
-## next.
+## **What fills its sidewalk and keeps to its house is refused a tile from which it would pass the corner**
+## (`ends_at_its_corners()`), on its ground or as it is drawn: the restaurant's tables and the dug-up sidewalk among them.
+## **And what shuts its sidewalk without keeping to a house is refused one from which it would shut the crossing
+## street's too** (`_keeps_the_corner_open()`): a parked vehicle, and the market stall where the sidewalks are narrow. Kept
+## under a question of its own for the same reason as the next.
 ##
 ## **Anything `EventDef.takes_no_corner()` is refused a corner**, kept under a question of its own so the
 ## scan stays shared with every row that has no orientation to get wrong on one: a tile whose two
@@ -180,6 +181,7 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 func tiles_for(def: EventDef, side: int = -1) -> Array[Vector2i]:
 	var wanted: int = def.sidewalk_lane() if side < 0 else side
 	var scanned := _scanned(def, wanted)
+	# What fills its sidewalk takes no corner either, so it is filtered here.
 	if not def.takes_no_corner() and not _can_reach_a_corner(def):
 		return scanned
 	var question := _question(def, wanted)
@@ -286,10 +288,13 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 	return not _is_refused_at_a_corner(def, tile)
 
 ## What `def` asks of the ground when it wants `side`: rows that ask the same thing share one
-## answer. A spread asks for no corner on top of what its scan asks (`_scan_question()`), and a body long
-## enough to reach over one for none near it, by its own length and by which vehicles it may be.
+## answer. A spread asks for no corner on top of what its scan asks (`_scan_question()`), what fills its sidewalk for
+## none it would pass, by what it stands as, and a parked vehicle long enough to reach over one for none near it, by its
+## own length and by which vehicles it may be.
 func _question(def: EventDef, side: int) -> String:
 	var question := _scan_question(def, side) + ("|no-corner" if def.takes_no_corner() else "")
+	if def.body().fills_as() != &"":
+		question += "|ends-%s" % def.body().fills_as()
 	if not _can_reach_a_corner(def):
 		return question
 	var body := def.body()
@@ -367,17 +372,41 @@ func _is_a_corner(tile: Vector2i) -> bool:
 	return offsets.x >= 0 and offsets.y >= 0
 
 ## Whether `def` is refused `tile` for a junction's corner it stands in or reaches over: a spread on the corner
-## itself, and what shuts its own sidewalk where it leaves her too little of the crossing street's
-## (`_keeps_the_corner_open()`).
+## itself, what keeps to its house where it would pass the corner (`ends_at_its_corners()`), and what shuts its own
+## sidewalk where it leaves her too little of the crossing street's (`_keeps_the_corner_open()`).
 func _is_refused_at_a_corner(def: EventDef, tile: Vector2i) -> bool:
 	if def.takes_no_corner() and _is_a_corner(tile):
 		return true
+	if not ends_at_its_corners(_map, def.body(), _map.tile_to_world(tile)):
+		return true
 	return _can_reach_a_corner(def) and not _keeps_the_corner_open(def, tile)
+
+## **Whether what fills its sidewalk, standing with its middle at `at` on `map`, ends at its house's corner at the latest**,
+## at both ends of its street: from its middle to the junction box there is at least as far as it reaches that way, on its
+## ground or in what is drawn of it (`BodySpec.reach_from_a_corner()`), so nothing of it lies on or is drawn over the
+## crossing street's sidewalk. On a street running up the screen it is drawn higher than its ground, so it stands further
+## from the corner at the top end than at the bottom one. Every other body, and ground off every street or in a junction,
+## is not asked. Asked of a tile here and of the place of a seal's body before the body is built
+## (`SealPlanner._would_pass_a_corner()` along a street, `_body_in_a_mouth()` at a mouth of the tutorial's walk).
+static func ends_at_its_corners(map: CityMap, body: BodySpec, at: Vector2) -> bool:
+	if body.fills_as() == &"":
+		return true
+	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return true
+	var vertical := offsets.x >= 0
+	var crossing := map.lattice().cross_streets(vertical)
+	var into := crossing.into_px(at.y if vertical else at.x)
+	var reach := body.reach_from_a_corner(vertical)
+	return reach.x <= into - crossing.width_px() and reach.y <= crossing.period_px() - into
 
 ## Whether what shuts its sidewalk, parked along it (`EventDef.Pavement.PARKED`) or solid on its own ground
 ## (`BodySpec.stands_on_its_ground()`), is so long that it shuts the crossing street's too from the tile beside a
-## junction: what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask.
+## junction: what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask. What keeps to its house is
+## not asked: it passes no corner at all (`ends_at_its_corners()`), which leaves her all of the crossing sidewalk.
 func _can_reach_a_corner(def: EventDef) -> bool:
+	if def.body().keeps_to_its_house():
+		return false
 	if def.sidewalk_lane() != EventDef.Pavement.PARKED and not def.body().stands_on_its_ground():
 		return false
 	return def.body().half_along_its_street(false) \
