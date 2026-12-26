@@ -110,6 +110,10 @@ fn every_number_of_ground_has_its_picture() {
     assert_eq!(name(ground_tiles::GRASS, 3), "tiles/grass_3");
     assert_eq!(name(ground_tiles::FOREST, 7), "tiles/forest_7");
     assert_eq!(
+        name(ground_tiles::FENCE, 0),
+        "illustrated/city-edge/fence_west"
+    );
+    assert_eq!(
         name(ground_tiles::MOUNTAIN, 0),
         "illustrated/city-edge/mountain_upper"
     );
