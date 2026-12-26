@@ -2,7 +2,9 @@
 //! `game/recordings/atlas-and-ground/`, the small set beside the crate's tests, a larger one in the folder that
 //! `OLD_GAME_ANSWERS` names.
 //!
-//! Each file is one city on one day. The city is the one `facts` recorded, its tiles changed as the day changed them;
+//! Each file is one city on one day. The city is the one `facts` recorded, or one the large set made and wrote beside its
+//! answers (`city-<seed>.json`), its tiles changed as the day changed them and, where the name says so, shown as an
+//! authored scene shows it;
 //! the day's ground of every tile is handed to the ground as `ports::Dressing` answers it, since it is `city-dressing`'s
 //! work, and the sheets are the composed sheet's pictures and their sizes. The day's walk marks the curbs of every third
 //! diagonal, so that tinted and plain curbs lie beside each other.
@@ -12,20 +14,45 @@ use crate::GroundAsk;
 use crate::fakes::{Floors, Sheet};
 use crate::paving::Paving;
 use crate::source::source_of;
-use base::{Cell, CitySizes, Json, OrderedMap, OrderedSet, Rect, StreetLattice, Vec2};
-use facts::{CityDraft, DayWalk, EscapeWalk, Tile};
+use base::{Cell, CellRect, CitySizes, Json, OrderedMap, OrderedSet, Rect, StreetLattice, Vec2};
+use facts::{AuthoredScene, CityDraft, DayWalk, EscapeWalk, Stretch, Tile};
 use paint::{PictureId, Pictures};
 use rows::ground_kit;
 use std::path::PathBuf;
 
-/// What a city asks of its sizes whose streets have tiles of another size than its blocks: `UNEVEN` of the script
-/// `city_file.gd`.
-const UNEVEN: [(&str, &str); 3] = [
-    ("block", "10x10"),
-    ("streets-up", "80,128"),
-    ("streets-across", "72,96"),
+/// What the cities of other sizes than the game's asked for them, by seed: 4247 is `UNEVEN` of the script
+/// `city_file.gd`, and the others are `EXTRAS` of the asking script.
+const SIZES: [(i64, &[(&str, &str)]); 4] = [
+    (
+        4247,
+        &[
+            ("block", "10x10"),
+            ("streets-up", "80,128"),
+            ("streets-across", "72,96"),
+        ],
+    ),
+    (
+        4244,
+        &[
+            ("block", "10x10"),
+            ("streets-up", "80,128"),
+            ("streets-across", "72,96"),
+        ],
+    ),
+    (
+        991,
+        &[
+            ("block", "11x12"),
+            ("tile", "40x28"),
+            ("streets-up", "96,176"),
+            ("streets-across", "64,80"),
+        ],
+    ),
+    (5, &[("streets-up", "96,162"), ("streets-across", "64,98")]),
 ];
-const UNEVEN_SEED: i64 = 4247;
+
+/// One recording: the city's seed, the day and how an authored scene shows it, `""`, `"window"` or `"stretch"`.
+type Case = (i64, u32, String);
 
 struct Bytes {
     all: Vec<u8>,
@@ -89,20 +116,55 @@ fn folder() -> PathBuf {
     )
 }
 
-/// The city `facts` recorded for `seed`, not finished, so that its day's tiles can be written on it.
+/// The city of `seed`, not finished, so that its day's tiles can be written on it: the one beside the answers where
+/// the set made its own, else the one `facts` recorded.
 fn city(seed: i64) -> CityDraft {
-    let asked: OrderedMap<String, String> = UNEVEN
+    let asked: OrderedMap<String, String> = SIZES
         .iter()
-        .filter(|_| seed == UNEVEN_SEED)
+        .filter(|(of, _)| *of == seed)
+        .flat_map(|(_, sizes)| sizes.iter())
         .map(|(name, said)| (name.to_string(), said.to_string()))
         .collect();
     let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join(format!("../facts/tests/old_game/answers/city-{seed}.json"));
-    let text = std::fs::read_to_string(&path).expect("facts recorded this city");
+    let own = folder().join(format!("city-{seed}.json"));
+    let path = if own.exists() {
+        own
+    } else {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../facts/tests/old_game/answers/city-{seed}.json"))
+    };
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{path:?}: {why}"));
     let file = Json::parse(&text).expect("it is JSON");
     let value = file.get("value").expect("a file holds a value");
     CityDraft::of_a_file(value, &lattice, &lattice.ground_rule()).expect("the city reads")
+}
+
+/// Shows the city as the asking script did: behind a window, or as a stretch with every eleventh diagonal left out.
+fn show_as(city: &mut CityDraft, scene: &str) {
+    match scene {
+        "" => {}
+        "window" => city.lay_a_scene(AuthoredScene {
+            window: CellRect::new(20, 14, 40, 31),
+            has_exterior: true,
+            ..AuthoredScene::default()
+        }),
+        "stretch" => {
+            let now = city.so_far();
+            let tiles = CellRect::new(18, 20, 33, 27)
+                .cells()
+                .filter(|tile| (tile.x + tile.y) % 11 != 0)
+                .map(|tile| (tile, now.tile_at(tile)))
+                .collect();
+            city.lay_a_scene(AuthoredScene {
+                stretch: Some(Stretch {
+                    tiles,
+                    ..Stretch::default()
+                }),
+                ..AuthoredScene::default()
+            });
+        }
+        other => panic!("no scene is named {other}"),
+    }
 }
 
 /// One recording read as far as its regions, with what the ground is asked through.
@@ -117,8 +179,14 @@ struct Recorded {
     painted: Vec<u8>,
 }
 
-fn read(seed: i64, day: u32) -> Recorded {
-    let path = folder().join(format!("ground-{seed}-day-{day}.bin"));
+fn read((seed, day, scene): &Case) -> Recorded {
+    let seed = *seed;
+    let shown = if scene.is_empty() {
+        String::new()
+    } else {
+        format!("-{scene}")
+    };
+    let path = folder().join(format!("ground-{seed}-day-{day}{shown}.bin"));
     let all = std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()));
     let mut file = Bytes { all, at: 0 };
 
@@ -137,6 +205,7 @@ fn read(seed: i64, day: u32) -> Recorded {
         let kind = Tile::from_byte(file.byte()).expect("a tile type");
         city.set_tile(Cell::new(index % size.x, index / size.x), kind);
     }
+    show_as(&mut city, scene);
     let sources = file.runs();
     assert_eq!(sources.len(), (size.x * size.y) as usize);
     let floors = Floors::new(move |tile| source_in(sources[(tile.y * size.x + tile.x) as usize]));
@@ -178,22 +247,23 @@ impl Recorded {
     }
 }
 
-/// The recordings in the folder, by city and day.
-fn recordings() -> Vec<(i64, u32)> {
-    let mut found: Vec<(i64, u32)> = std::fs::read_dir(folder())
+/// The recordings in the folder, by city, day and scene.
+fn recordings() -> Vec<Case> {
+    let mut found: Vec<Case> = std::fs::read_dir(folder())
         .expect("the answers stand there")
         .filter_map(|entry| {
             let name = entry.expect("a file").file_name().into_string().ok()?;
-            let (seed, day) = name
+            let (seed, rest) = name
                 .strip_prefix("ground-")?
                 .strip_suffix(".bin")?
                 .split_once("-day-")?;
-            Some((seed.parse().ok()?, day.parse().ok()?))
+            let (day, scene) = rest.split_once('-').unwrap_or((rest, ""));
+            Some((seed.parse().ok()?, day.parse().ok()?, scene.to_owned()))
         })
         .collect();
     found.sort_unstable();
     // The small set's: a smaller folder would hold the ground to less than it says it does.
-    for needed in [
+    for (seed, day) in [
         (4242, 1),
         (4242, 5),
         (4242, 9),
@@ -201,7 +271,10 @@ fn recordings() -> Vec<(i64, u32)> {
         (4245, 9),
         (4247, 14),
     ] {
-        assert!(found.contains(&needed), "no recording of {needed:?}");
+        assert!(
+            found.contains(&(seed, day, String::new())),
+            "no recording of city {seed} day {day}"
+        );
     }
     found
 }
@@ -209,8 +282,8 @@ fn recordings() -> Vec<(i64, u32)> {
 /// The list of pictures the bake has to put together, in the crate's `lib.rs`, held to the old game's composed sheet.
 #[test]
 fn the_old_sheet_holds_the_pictures_the_crate_lists_and_no_others() {
-    for (seed, day) in recordings() {
-        let sheet = read(seed, day).sheet;
+    for case in recordings() {
+        let sheet = read(&case).sheet;
         let mut listed: Vec<(i64, u32)> =
             [0, 7, 13, 14, 15, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37]
                 .map(|source| (source, 0))
@@ -242,14 +315,14 @@ fn the_old_sheet_holds_the_pictures_the_crate_lists_and_no_others() {
             .collect();
         listed.sort_unstable();
         held.sort_unstable();
-        assert_eq!(held, listed, "city {seed} day {day}");
+        assert_eq!(held, listed, "{case:?}");
     }
 }
 
 #[test]
 fn every_tile_of_the_map_and_round_it_is_painted_as_the_old_city_painted_it() {
-    for (seed, day) in recordings() {
-        let recorded = read(seed, day);
+    for case in recordings() {
+        let recorded = read(&case);
         let asked = recorded.ask();
         let size = asked.city.map.size_in_tiles();
         let around = recorded.around;
@@ -268,7 +341,7 @@ fn every_tile_of_the_map_and_round_it_is_painted_as_the_old_city_painted_it() {
         );
         assert!(
             differ.is_empty(),
-            "city {seed} day {day}: {} tiles, the first (x, y, old, new) {:?}",
+            "{case:?}: {} tiles, the first (x, y, old, new) {:?}",
             differ.len(),
             &differ[..differ.len().min(8)]
         );
@@ -277,10 +350,10 @@ fn every_tile_of_the_map_and_round_it_is_painted_as_the_old_city_painted_it() {
 
 #[test]
 fn every_square_is_laid_as_the_old_game_laid_it_piece_by_piece() {
-    for (seed, day) in recordings() {
-        let mut recorded = read(seed, day);
+    for case in recordings() {
+        let mut recorded = read(&case);
         let regions = recorded.file.count();
-        assert!(regions > 8, "city {seed} day {day}: {regions} squares");
+        assert!(regions > 8, "{case:?}: {regions} squares");
         let mut paving = Paving::new(recorded.city.so_far());
         for _ in 0..regions {
             let key = Cell::new(recorded.file.whole(), recorded.file.whole());
@@ -324,7 +397,7 @@ fn every_square_is_laid_as_the_old_game_laid_it_piece_by_piece() {
             let at = first.unwrap_or_else(|| old.len().min(ours.len()));
             assert!(
                 first.is_none() && old.len() == ours.len(),
-                "city {seed} day {day} square {key:?}: {} pieces then, {} now; the first that differs, {at} \
+                "{case:?} square {key:?}: {} pieces then, {} now; the first that differs, {at} \
                  (source, variant, part, on), then {:?} now {:?}",
                 old.len(),
                 ours.len(),
@@ -332,9 +405,9 @@ fn every_square_is_laid_as_the_old_game_laid_it_piece_by_piece() {
                 ours.get(at).map(shown),
             );
             let water: Vec<[u32; 4]> = region.water.iter().copied().map(bits).collect();
-            assert_eq!(water, old_water, "water, city {seed} day {day} {key:?}");
+            assert_eq!(water, old_water, "water, {case:?} {key:?}");
             let wall: Vec<[u32; 4]> = region.wall.iter().copied().map(bits).collect();
-            assert_eq!(wall, old_wall, "wall, city {seed} day {day} {key:?}");
+            assert_eq!(wall, old_wall, "wall, {case:?} {key:?}");
         }
         assert_eq!(recorded.file.at, recorded.file.all.len(), "the whole file");
     }

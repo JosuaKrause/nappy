@@ -2,7 +2,8 @@
 //!
 //! [`Ground`] is made with a day's city. Asked for a picture, it lays each square of tiles the view reaches the
 //! first time it is seen, keeps it, and writes what of it the view shows on the list. Nothing is laid again until
-//! the ground itself changes ([`Ground::repaint`]).
+//! the ground itself changes ([`Ground::repaint`]). The root makes a new [`Ground`] each day, since what it keeps is
+//! of that day's city, and calls [`Ground::repaint`] when the day's walk is grown and its curbs turn yellow.
 //!
 //! # The pictures of the ground, and how the bake puts them together
 //!

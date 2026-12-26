@@ -9,9 +9,11 @@ use rows::ground_kit;
 use rows::ground_tiles as tiles;
 use std::cell::RefCell;
 
-/// A table of the ground's pictures: what number and variant each line is, and how large it is.
+/// A table of the ground's pictures: what number and variant each line is, and how large it is. It records what it was
+/// asked for, a number without a picture too.
 pub(crate) struct Sheet {
     rows: Vec<(i64, u32, Vec2, String)>,
+    pub(crate) asked: RefCell<Vec<(i64, u32)>>,
 }
 
 impl Sheet {
@@ -20,7 +22,10 @@ impl Sheet {
             .into_iter()
             .map(|(source, which, size)| (source, which, size, format!("{source}/{which}")))
             .collect();
-        Self { rows }
+        Self {
+            rows,
+            asked: RefCell::default(),
+        }
     }
 
     /// Every number the ground lays, the floors 64 px square, the grass a tile and the family at its own sizes.
@@ -88,6 +93,7 @@ impl Pictures for Sheet {
         &self.rows[picture.0 as usize].3
     }
     fn of_the_ground(&self, source: i64, which: u32) -> Option<PictureId> {
+        self.asked.borrow_mut().push((source, which));
         let line = self
             .rows
             .iter()
