@@ -103,6 +103,49 @@ pub(crate) fn drawn(
         .collect()
 }
 
+/// Everything written in one picture, each with the name of its picture, or an empty one for what is no picture.
+pub(crate) fn written(
+    things: &StreetThings,
+    signals: &TrafficSignals,
+    table: &FakePictures,
+    now: PictureNow,
+) -> Vec<(String, paint::Drawn)> {
+    let mut list = DrawList::default();
+    list.begin(now);
+    things.draw(signals, 1.0, table, &mut list);
+    list.drawn()
+        .iter()
+        .map(|one| {
+            let name = match one.what {
+                Shape::Picture { picture, .. } | Shape::Part { picture, .. } => {
+                    paint::Pictures::name(table, picture).to_string()
+                }
+                _ => String::new(),
+            };
+            (name, one.clone())
+        })
+        .collect()
+}
+
+/// Where a picture is laid.
+pub(crate) fn laid_on(drawn: &paint::Drawn) -> base::Rect {
+    match drawn.what {
+        Shape::Picture { on, .. } | Shape::Part { on, .. } => on,
+        _ => panic!("no picture: {drawn:?}"),
+    }
+}
+
+/// The table with these pictures at these sizes, in place of the size the rest have.
+pub(crate) fn sized(mut table: FakePictures, sizes: &[(&str, Vec2)]) -> FakePictures {
+    for &(name, size) in sizes {
+        match table.0.iter_mut().find(|(of, _)| of == name) {
+            Some(entry) => entry.1 = size,
+            None => table.0.push((name.to_string(), size)),
+        }
+    }
+    table
+}
+
 /// A street lamp at `at`, facing down the screen.
 pub(crate) fn lamp(map: &CityMap, at: Vec2) -> rows::Fixture {
     rows::Fixture::in_a_crossing(
