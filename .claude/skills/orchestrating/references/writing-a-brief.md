@@ -45,8 +45,8 @@ it was told at spawn time.
   edits `art/`, `assets/atlases/` or a Blender script and works on no model. A brief for docs or
   tooling needs no line. The reason after `Items: none` names no folder under `docs/todo/`, which the
   hook reads as an item it cannot place.
-- **The motion of each figure it draws**, named (**illustrated-png**, "Whoever lives moves"), so that no
-  figure is built still.
+- **The motion of each figure it makes new or models again**, named (**illustrated-png**, "Whoever lives
+  moves"), so that no figure is built still.
 - **The GitHub role the agent acts as**, always: an agent with no role named has nothing to check
   `status` against. Which role follows what the pull request will contain, and is **committing**'s
   to say ("Who a commit and a pull request are from").

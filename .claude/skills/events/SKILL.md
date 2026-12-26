@@ -13,7 +13,7 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A lethal radius its own solid body covers never fires.** `EventDef.validate()` refuses it.
 - **Anything that stands still and is drawn is solid at half its silhouette**, never a balance value.
 - **A new row owes a drawing of its own.** No two rows share a picture or a badge silhouette.
-- **What a row draws that lives moves while it stands, sits or waits** (**illustrated-png**, "Whoever lives
+- **A row's new figure moves while it stands, sits or waits** (**illustrated-png**, "Whoever lives
   moves").
 - **What a row draws on a sidewalk is measured on the whole sidewalk** (**city**, "The sidewalk is measured
   whole").

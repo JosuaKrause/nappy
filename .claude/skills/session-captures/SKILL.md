@@ -95,11 +95,13 @@ one statement of how.
   multiple of it, and at most 300 KB.
 - **A clip is an animated WebP named `<name>.clip.webp`**, at most 1 MB. The name is how the check
   tells a clip from a still, since it never reads a picture.
-- **A clip runs at the game's own pace**, since the player asked of one whether it was sped up (inbox #2800
-  in brisk-alpaca). From Godot's movie (`--write-movie`, 60 pictures a second) every third picture is kept and
-  shown for 50 ms, as `cut.py` in `docs/evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/` does;
-  a burst keeps its own frame times. Its README says the pace, and it is measured once that she walks as many
-  pixels a second in the clip as in the game.
+- **A clip runs at the game's own pace**, since a motion's speed is judged by it. Each kept picture is shown
+  as long as the pictures it stands for: from Godot's movie (`--write-movie`, 60 pictures a second) every
+  third for 50 ms is the usual choice, and a burst keeps its own frame times. A clip over 1 MB is made
+  shorter, cut smaller or thinned (every sixth picture for 100 ms), never sped up. `cut.py` in
+  `docs/evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/` does the cutting; a sparse worktree
+  reads it with `git show origin/main:<its path>`. The README says the pace, and a new way of cutting is
+  checked once: she walks as many pixels a second in the clip as in the game.
 - **PNG stays only where something reads the pixels exactly**, a comparison byte for byte or a tool's
   input, and then within the still's cap. A picture or clip in another format than WebP (PNG, GIF,
   APNG, JPEG, AVIF, BMP, TIFF, MP4, MOV, WEBM) in an evidence folder is named in the folder's README
@@ -164,9 +166,9 @@ rig run and the trailer are made and watched locally and stay out of the reposit
 - **The date in a folder's name is the day the evidence is made** is the filer's reading: the
   player's wording gives the name a date and does not say which day (polite-sparrow).
 
-- **How a clip keeps the game's pace** (the movie's every third picture, the pace in the README, the walk
-  measured once) is the orchestrating session's, open to the player's overturn. The player asked whether a
-  clip was sped up (inbox #2800 in brisk-alpaca).
+- **That a clip runs at the game's own pace, and how** (the movie's every third picture, what gives way at
+  1 MB, the pace in the README, the check of her walk) is the orchestrating session's, open to the player's
+  overturn.
 
 - **The format and the size of a new picture** ("What a new picture or clip is": WebP of quality 90,
   the crop and the whole multiple, 300 KB a still and 1 MB a clip, PNG only where pixels are read)

@@ -122,9 +122,11 @@ reading of the rule, not the player's, and open to overturn** (a one-wide, four-
 
 **Whatever stands on a sidewalk is measured on the whole sidewalk, the strip a building's roof hides
 included** (inbox #2752 in calm-gecko). On the lower sidewalk of a street running across, a thing is as deep
-as on the upper one and goes on under the roof, which covers its near part: it is never made shorter, or
-pushed toward the curb, to end at the roof's edge. That the curb is no way out either is the orchestrating
-session's reading, open to the player's overturn.
+as on the upper one and goes on under the roof, which covers its near part. How much of the sidewalk a thing
+takes is its own: the market stall on a sidewalk is to take half of it, at the curb, a half of the whole
+sidewalk (inbox #2812 in grassy-pelican), and the stalls in alleys stay as they are (inbox #2883).
+No thing is made shorter to end at the roof's edge, or moved to the curb to get clear of the roof; that
+moving it is no way out is the orchestrating session's reading, open to the player's overturn.
 
 ## Every day stays winnable, and always has somewhere else to go
 

@@ -72,8 +72,10 @@ Each "no" is a finding:
   (`tools/decisions.sh --in all <noun>`). A sentence that the work does not meet, one said to be met that the
   picture does not show, and one missing from the item's `## What the player said of it` are each a
   finding on the work.
-- **Does whoever lives move?** A pull request that draws a figure, or a thing that moves in life, is held to
-  **illustrated-png**, "Whoever lives moves": a figure without a motion makes the verdict *not ready*.
+- **Does whoever lives move?** A figure the pull request makes new or models again, as it stands in the
+  world, is held to **illustrated-png**, "Whoever lives moves": without a motion the verdict is *not ready*.
+  A figure that stands still today and is only touched is not; the queue holds those (jolly-penguin, every
+  person and animal who stands in one place has some motion).
 - **Does it keep what is already decided?** No record under `docs/decisions/` and no doc rule is
   overturned, narrowed or rewritten in passing. A doc sentence the PR changed says what the player decided, not
   what the PR happened to build.
@@ -325,6 +327,8 @@ proposes it:
 
 - **That the reviewer makes a search of their own beside the item, and that a missing sentence is a
   finding on the work** ("Semantic correctness first"): the orchestrator's reading of inbox #2788 in olive-lemur.
+- **That a new or remodelled figure without a motion is refused, and no other** ("Semantic correctness
+  first"): the orchestrator's (**illustrated-png**, "Proposed, not asked for").
 - **That a review names a carried-over defect it finds, so the orchestrator files it** ("Semantic
   correctness first", the defect question): the filer's addition to the rule of silky-lemur #1450.
 - **A refused reviewer spawn or review post is reported to the player and never worked around**
