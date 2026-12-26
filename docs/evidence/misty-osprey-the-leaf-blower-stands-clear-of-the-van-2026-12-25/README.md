@@ -6,7 +6,7 @@ van, whole (`after.webp`). The van is the same in both. **Limits:** one place of
 happens is the record `docs/decisions/2026-12-24-misty-osprey.md`'s counts, not these stills.
 
 - `before.webp`: commit `2f15e7daa6ae48c77e11759a5e2a5c36028532fd` (`main`).
-- `after.webp`: commit `07c211ea1cafef98680c2c5c3bc8a761a860ccff`, `refs/pull/N/head` of the pull request that adds
+- `after.webp`: commit `07c211ea1cafef98680c2c5c3bc8a761a860ccff`, `refs/pull/2850/head` of the pull request that adds
   this folder.
 
 **How:** the game with `--seed 4242 --day 6 --invincible` at 1280x720, its own camera, with her set down at world

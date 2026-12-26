@@ -10,6 +10,8 @@
 
 **Built beside the steps:** an event that cannot reach her is not worked out ahead for the halo (the record sunny-ibis-crisp-ibis).
 It saves 0.41 ms a picture on a desktop page (0.33 to 0.47); nothing of it is measured on a phone.
+The hint to turn back keeps each body's size and asks its box first (the record sunny-ibis-spotted-bunny): 0.18 to
+0.21 ms a tick less on a desktop page, none of it timed on a phone.
 
 - **Step 2:** a plan runs as far as the ground is known clear, and a changed body cuts it. Counted on day 1, 10.1 walkers a tick take a whole step because they come to the next tile, at 110 us each on the machine it was measured on: about a ms a tick in all, of which step 2 can save what the look ahead and the laying cost on clear ground.
 - **Step 4:** the lanes' queues and who is at which junction are kept and not gathered anew each tick.
@@ -18,9 +20,9 @@ It saves 0.41 ms a picture on a desktop page (0.33 to 0.47); nothing of it is me
 **Beside the crowd**, the events' streaming asks only the planned events near her (the record sunny-ibis-curly-swan):
 0.44 to 0.57 ms a tick less on day 1 on one PC, none of it timed on a phone.
 
-**The order** is the plan's section 6, from [the measurement of 2026-12-25](../../evidence/sunny-ibis-phone-time-2026-12-25/README.md). Two pull requests that are no step of the plan are in it: the last small saving outside the crowd comes first (the turn-back hint asks only bodies near her), and telling the cars of her comes between step 2 and step 4.
+**The order** is the plan's section 6, from [the measurement of 2026-12-25](../../evidence/sunny-ibis-phone-time-2026-12-25/README.md). One pull request that is no step of the plan is still open in it: telling the cars of her comes between step 2 and step 4.
 
-**The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. All of the order together is reckoned to bring 13 or 14 pictures a second at full speed, not 30.
+**The phone's record of 2026-12-25** (build da9c843c2, from before the walkers' plans; day 1): 200 people cost 9.6 ms a tick at the median (10.7 in the mean), with the 34 cars the crowd costs 16.9 ms (18.8 in the mean), the game shows 12 pictures a second and runs at 81 in 100 of its speed. All of the order together is reckoned to bring 13 or 14 pictures a second at full speed, not 30.
 
 **What is left of the walkers beside step 2** (the same count): 26.8 a tick are on a plan and asked all the same, nearly all of them by the curb, which works its question out in full every sixth tick for somebody near a road or on it: about a ms a tick too, which goes with step 2. 10.3 get no plan after a whole step, for ten different reasons, none over 3.6. The plan's own figures for what each step saves were worked out before any of this was timed.
 

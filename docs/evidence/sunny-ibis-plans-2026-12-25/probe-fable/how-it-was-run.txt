@@ -1,0 +1,17 @@
+The Fable planner's count for design.md, 2026-12-25. Main at 3a72a0cf1, a scratch checkout (tools/agent-setup.sh --detach
+origin/main), native and headless, each run through the slot. Counters only: nothing here times a page or is for a build.
+
+  python3 ways.py <repo>/docs/evidence/sunny-ibis-phone-time-2026-12-25 .      # her two walks, from the phone's frame records
+  python3 count.py <checkout>                                                  # the counters, on a clean tree
+  STEPS_WAY=way-<seed>.json STEPS_SEED=<seed> STEPS_OUT=<somewhere> STEPS_MODE=whole \
+      godot --headless --fixed-fps 60 --path <checkout> res://tests/probes/lag_steps.tscn -- --no-save
+
+counts-<seed>.txt   the last run: what the plan's figures are read from. `ask.*` is one line for each ask whose way was worked
+                    out (all of them, those of a car that drives or stands, those on no turn; none was on a turn);
+                    E0, E2, E6 and E7 are the plan's N0, N2's first half, N2 whole and N7. `us.*` are native microseconds
+                    summed over the run, with the counters' own cost in them. `her.seconds_to_reach` has the counter's own
+                    asks in it, about two an ask.
+first/, second/     two earlier runs. first/: no ask that is also asked to set off counts as needing no way. second/: N7
+                    without the test that she stays on one side of the band, which called her clear in 28 of 2,618 asks
+                    where the car was not to set off (`E7.BUT_MAY_NOT_SET_OFF`).
+The replay is the same from run to run: every count whose test did not change between two runs is the same in both.

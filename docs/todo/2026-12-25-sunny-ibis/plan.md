@@ -215,7 +215,7 @@ keep their numbers.
 |---|---|---|---|
 | built | step 0, the quick wins; step 1, unseen walkers go on inside their tile | step 1: 1.5 ms of 12.3 a tick, **measured** | about 2 ms |
 | built | two of the small ones outside the crowd: only plans near her are asked to stream (the record sunny-ibis-curly-swan), events that cannot come in reach are not projected (sunny-ibis-crisp-ibis) | 0.44 to 0.57 ms a tick and 0.41 a picture, **measured** | about 0.9 and 0.8 |
-| 1 | the third of them: the turn-back hint asks only bodies near her | 0.15 ms a tick, **measured** on a prototype | 0.2 to 0.35 |
+| built | the third of them: the turn-back hint keeps each body's size, and asks its box first since it leaves few to ask the rest of (the record sunny-ibis-spotted-bunny) | 0.18 to 0.21 ms a tick, **measured** | 0.25 to 0.45 |
 | 2 | step 2, a plan runs as far as the ground is known clear, a changed body cuts it; and the curb's look on a plan | about 1 ms of 2.5, worked out | about 1.3 |
 | 3 | telling the cars of her: most cars whose way past her is worked out get nothing for it | at most about 0.6 of 0.9, worked out | about 0.8 |
 | 4 | step 4, the lanes' queues and who is at which junction are kept | at most 0.5, about 0.35 likely | about 0.5 |
@@ -338,8 +338,8 @@ Nothing waits on the player before building: every step leaves what they see and
    every second tick up to 2.8, the halo on every second picture about 2.4 a picture. Each changes the crowd or what is
    seen, so it is theirs. Pick: ask once the first of section 6 is merged and the phone's next record is in.
 
-**The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd
-costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. About half of what the cars cost
+**The phone's record of 2026-12-25** (build da9c843c2, from before the walkers' plans; day 1): 200 people cost 9.6 ms a
+tick at the median (10.7 in the mean), with the 34 cars the crowd costs 16.9 ms (18.8 in the mean), the game shows 12 pictures a second and runs at 81 in 100 of its speed. About half of what the cars cost
 is the crowd's pass over them and not their own steps. Step 3 comes last because it can save 0.3 ms at the most, measured.
 
 ## 10. Least certain

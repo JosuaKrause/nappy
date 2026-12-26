@@ -11,31 +11,40 @@ const UI := preload("res://tests/ui_screens.gd")
 
 const AT := Vector2(1240, 860)
 const SOLID: Array[StringName] = [&"fountain", &"statue", &"round_bed", &"long_bed", ParkFurniture.BIN, &"swing", &"slide", &"seesaw", &"sandbox"]
+## Those of them that are solid as an oval, with the trees: the corners of their foot stop nobody.
+const OVAL: Array[StringName] = [&"fountain", &"statue", &"round_bed"]
 
 func run(t: TestRunner) -> void:
-	for named in SOLID:
+	for named in SOLID + ParkThings.TREES:
 		await _test_it_stands_on_its_foot_and_is_solid_there(t, named)
 	await _test_who_plays_in_the_sandbox_is_between_its_planks(t)
 	await _test_a_lamp_stops_nobody_and_shines_as_it_is_told(t)
 
 func _stood(t: TestRunner, named: StringName, library: AtlasLibrary, drawer: SceneryDrawer) -> ParkThing:
-	var thing := ParkThing.of(library, drawer, ParkFurniture.Standing.new(AT, named))
+	var thing := ParkThing.of(library, drawer, _standing(named))
 	thing.position = AT + thing.sorts_at()
 	t.add_child(thing)
 	return thing
 
+## `named` as the park has it.
+func _standing(named: StringName) -> ParkFurniture.Standing:
+	return ParkFurniture.Planted.new(AT, named) if named in ParkThings.TREES else ParkFurniture.Standing.new(AT, named)
+
+## A tree is solid at its trunk and nowhere else, so that she walks under its crown, and as round as it is there.
 func _test_it_stands_on_its_foot_and_is_solid_there(t: TestRunner, named: StringName) -> void:
 	var library := ShadowChildren.library()
 	library.acquire(ParkThing.PARK_ATLAS)
 	var drawer := RecordingSceneryDrawer.new()
 	var thing := _stood(t, named, library, drawer)
 	await UI.frames(t, 2)
-	var standing := ParkFurniture.Standing.new(AT, named)
+	var standing := _standing(named)
 	var picture := ParkBin.PICTURE if named == ParkFurniture.BIN else ParkThings.picture(named)
 	var shown := drawer.shown_on(thing)
 	t.check(shown.size() == 1 and shown[0].texture == library.region(picture), "a %s shows its picture" % named)
 	var rect: Rect2 = shown[0].rect
-	t.check(standing.drawn().grow(1.0).encloses(Rect2(rect.position + thing.position, rect.size)),
+	var laid := Rect2(rect.position + thing.position, rect.size)
+	# The trees share one canvas, with air round the smaller ones.
+	t.check(laid.encloses(standing.drawn()) if standing is ParkFurniture.Planted else standing.drawn().grow(1.0).encloses(laid),
 			"where the park keeps its ground clear for it (%s, %s)" % [rect, standing.drawn()])
 	t.check(ShadowChildren.of(thing).size() == 1, "and casts one shadow")
 	var solid := thing.find_children("*", "CollisionShape2D", true, false)
@@ -44,12 +53,22 @@ func _test_it_stands_on_its_foot_and_is_solid_there(t: TestRunner, named: String
 	var ground := shape.shape.get_rect()
 	ground.position += shape.global_position
 	t.check(ground.grow(0.1).encloses(standing.foot()) and standing.foot().grow(0.1).encloses(ground), "on its foot (%s)" % ground)
+	var is_oval := named in OVAL or named in ParkThings.TREES
+	# Near a corner of the foot: inside a box as large as the foot, outside the oval that fits in it.
+	var corner := standing.foot().get_center() + standing.foot().size * 0.45
+	t.check(_is_solid_at(shape, corner) != is_oval, "the corner of its foot is %s" % ("clear" if is_oval else "solid"))
+	t.check(_is_solid_at(shape, standing.foot().get_center()), "and its middle is solid")
 	thing.shine(1.0)
 	t.check(thing.find_children("*", "LampShine", true, false).is_empty(), "and has no light")
 	var water := thing.get_children().filter(func(child: Node) -> bool: return child is FountainWater)
 	t.check(water.size() == (1 if named == &"fountain" else 0), "a fountain has water and a %s %d" % [named, water.size()])
 	thing.free()
 	library.release(ParkThing.PARK_ATLAS)
+
+func _is_solid_at(shape: CollisionShape2D, at: Vector2) -> bool:
+	var point := CircleShape2D.new()
+	point.radius = 0.01
+	return shape.shape.collide(shape.global_transform, point, Transform2D(0.0, at))
 
 ## The box is sorted by its far edge and its front plank by its near one, so whoever is in it is drawn between the two, and the
 ## plank lies on the box's own place, with no shadow and nothing solid of its own.

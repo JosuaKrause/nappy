@@ -52,6 +52,8 @@ const BASE_SEED := 71717
 ## The day the power station's street is sealed on, which offers every vehicle a seal stands, and by how many draws.
 const DOOR_DAY := 5
 const DOOR_DRAWS := 60
+## How many draws of day 2's seals ask the drawn walk's mouths.
+const MOUTH_DRAWS := 12
 ## A day whose one other picture that shuts a street without a tree is the crash.
 const CRASH_DAY := 2
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
@@ -107,6 +109,8 @@ func run(t: TestRunner) -> void:
 	_test_each_sidewalk_of_a_mouth_takes_a_place_of_its_own(t)
 	_test_a_chute_hangs_from_a_window_or_not_at_all(t)
 	_test_what_leans_on_a_house_has_one_behind_it(t)
+	_test_a_sited_seal_keeps_to_its_houses_corner(t)
+	_test_a_mouth_takes_a_thing_as_far_in_as_its_drawing_asks(t)
 	_test_the_burst_main_stands_before_no_door_where_its_street_has_room(t)
 	_test_what_takes_a_mains_place_is_moved_off_the_doors(t)
 	_test_a_burst_main_with_no_room_gives_way(t)
@@ -164,8 +168,8 @@ func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _E
 		walk.tiles[tile] = true
 	return walk
 
-## **A seal stands clear of the end cell of a route where the street lets it.** A works fence's bodies,
-## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
+## **A seal stands clear of the end cell of a route where the street lets it.** A collapsed frontage's body,
+## with hers beside it, reaches 3.4 tiles, so one at the middle of an eight-tile street covers the
 ## second tile of an end cell beside the street's box, at the street's near end or its far one: the
 ## seal is sited at the nearest tile whose bodies clear it. Asked on streets of square tiles and blocks
 ## of eight (`Lattices.square_tiles()`), since on the game's blocks of ten the middle is too far from
@@ -174,32 +178,32 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var rows := Shipped.square_tile_rows()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
-	var fence := SealPlanner.candidate_named("works_fence_seal")
-	var middle := SealPlanner.seal_street(rows, map, segment, fence, RouteSource.new(),
+	var frontage := SealPlanner.candidate_named("collapsed_frontage_seal")
+	var middle := SealPlanner.seal_street(rows, map, segment, frontage, RouteSource.new(),
 			{}, [] as Array[Vector2i], false)
 	for far: bool in [false, true]:
 		var where := "far" if far else "near"
 		var walk := _end_cell_of(map, segment, far)
 		t.check(_covers(map, middle.bodies(), walk.tiles),
-				"the case is real: a works fence at the street's middle covers the %s end cell" % where)
-		var moved := SealPlanner.seal_street(rows, map, segment, fence, walk, {},
+				"the case is real: a collapsed frontage at the street's middle covers the %s end cell" % where)
+		var moved := SealPlanner.seal_street(rows, map, segment, frontage, walk, {},
 				[] as Array[Vector2i], false)
 		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
 				"told the %s end cell, the seal's bodies cover none of it" % where)
 
 ## **A street with an end cell at each end is sealed with a narrower picture, or not at all.** A walk
 ## (`_EndCells`) that ends at a park at both ends of each of a city's streets standing apart leaves no site
-## on an eight-tile street to a body reaching 3.4 tiles (the works fence, the car crash, the
+## on an eight-tile street to a body reaching 3.4 tiles (the car crash, the
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
 ## that has one, and a street where no
 ## picture of the day has one carries no seal: one whose standing trees stand on every site a narrow picture would clear
-## both end cells from, and a pedestrian street before the burnt-out car is offered, whose two pictures, the works fence and the
-## burst water main, are both too long. Each
+## both end cells from. A pedestrian street is sealed on every day: before the burnt-out car is offered the burst water main
+## is too long, and the works fence is not. Each
 ## of the suite's cities is planned on one day of each set of pictures the run offers from day 2
 ## (`_days_of_each_offer()`), twice off the same random stream, which the picture swap draws nothing
 ## from: with a walk that ends nowhere and with this one. No seal covers an end cell; every street that
 ## was handed a fallen tree, which has pits and none that clears both end cells, takes another picture; a
-## street left unsealed is one lined with trees or a pedestrian one. The street the power station's door faces is left
+## street left unsealed is one lined with trees. The street the power station's door faces is left
 ## out: nothing may stand across its middle either, which leaves no pair room between two end cells, and that door has a case
 ## of its own (`_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door()`). The case is real in the first
 ## plan: some street was handed a fallen tree and some seal covered an end cell.
@@ -207,7 +211,6 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	var fallen_streets := 0
 	var covered_without := 0
 	var sealed := 0
-	var before_the_wrecks := Shipped.rows().by_id("burnt_out_car").own_first_day()
 	for map in _maps:
 		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in _days_of_each_offer():
@@ -229,8 +232,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 				if _covers(map, before, both.tiles):
 					covered_without += 1
 				if after.is_empty():
-					t.check(lined.has(segment.key()) or day < before_the_wrecks and TutorialRoute.is_a_precinct(map, segment),
-							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites, or a precinct before the burnt-out cars" % where)
+					t.check(lined.has(segment.key()),
+							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])
@@ -350,7 +353,7 @@ const _END_CELL_DAYS: Array[int] = [1, 2]
 ## clears the whole walk.** The drawn city's precinct street `(1, 11, 0)` holds the end cell of a route
 ## at its east end and, at its west end, the junction box the route runs through and the first cell of the street, which it
 ## runs through too. On a day that offers
-## it only the burst main and the works fence, the same picture at the street's middle covers the end
+## it only the burst main and the works fence, 226 and 144px long, the same picture at the middle of this street of 256px covers the end
 ## cell and no site clears the whole walk, so the seal stands where it clears the end cell alone, its
 ## own bodies reaching a cell the walk carries (the box at the street's other end). Asked on streets of
 ## square tiles and blocks of eight (`Lattices.square_tiles()`), as the case above is.
@@ -1196,7 +1199,7 @@ func _test_the_wrecks_of_a_seal_stand_one_after_the_other(t: TestRunner) -> void
 ## the escape's craters, which are the one picture of the escape no day has, and a closure's
 ## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen
 ## tree, the burst main, the works fence, the collapsed frontage and the crash are one picture
-## across the whole street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever
+## across the whole street (`BodySpec.Span.WHOLE_STREET`, `BodySpec.filling_a_street()`), so each stands exactly one body whatever
 ## the street's width, where a reach written for the widest street and spread over a narrower would
 ## stand two scenes beside each other; the others are spread by their own reach. Hand-laid ground,
 ## since the case is the street's width and no seed lays a street of every width.
@@ -1278,7 +1281,7 @@ func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner
 					% [segment.section().road_px(), "across the screen" if horizontal else "up it", by])
 
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
-## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288), so
+## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288; `BodySpec.filling_a_street()`), so
 ## `StreetSpread.of_a_row()` places exactly one body spanning it edge to edge, rather than repeating the
 ## scene several times across the street. See each row's own class doc in `event_catalogue.gd`; the
 ## street of any width is `_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width()`.
@@ -2387,6 +2390,131 @@ func _test_what_leans_on_a_house_has_one_behind_it(t: TestRunner) -> void:
 							"seed %d day %d: the %s at %s has a house behind it"
 							% [map.city_seed(), day, body.row_id(), map.world_to_tile(body.placed_at())])
 	t.check(asked.has("scaffolding") and asked.has("skip"), "both that lean on a house were asked (%s)" % [asked.keys()])
+
+## **A seal's thing ends at its house's corner at the latest where it is sited along its street** (inbox #2847 in
+## gentle-sparrow: "they should at most be flush"): the restaurant's tables, the dug-up sidewalk, the dumpsters and the
+## scaffolding, on a street running across and on one running up, at both ends. Trees take every line of tiles across the
+## street but one, the middle among them. With the first line that keeps the thing to its house left free, the pair steps
+## along to it; with only the line nearer the junction box free, it does not stand there. On the drawn city, on the game's
+## blocks, ten tiles wide and twelve deep.
+func _test_a_sited_seal_keeps_to_its_houses_corner(t: TestRunner) -> void:
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	# The picture, the rows it stands there, whether its street runs across the screen, and the first line it may stand
+	# on counted from the junction box at the street's low end (the left one, or the top one) and from the one at its high
+	# end, the line beside the box being 0.
+	for case: Array in [
+		["cafe_pair", ["cafe_tables", "cafe_tables"], true, 2, 2],
+		["cafe_pair", ["cafe_tables", "cafe_tables"], false, 2, 1],
+		["construction_pair", ["construction", "construction"], true, 2, 2],
+		["construction_pair", ["construction", "construction"], false, 2, 2],
+		["skip_scaffolding_pair", ["skip", "skip"], true, 2, 2],
+		["skip_scaffolding_pair", ["scaffolding", "skip"], true, 2, 2],
+		["skip_scaffolding_pair", ["scaffolding", "skip"], false, 5, 2],
+	]:
+		var pair := SealPlanner.candidate_named(case[0])
+		var across: bool = case[2]
+		var ids: Array = case[1]
+		var segment := _street_sealed_with(map, pair, across, ids)
+		var name := "%s of %s on a street running %s" % [pair.id, ids, "across" if across else "up"]
+		t.check(segment != null, "a drawn street is sealed with the %s" % name)
+		if segment == null:
+			continue
+		var length := _lines_of(segment)
+		for end in 2:
+			var first: int = case[3 + end]
+			var line := first if end == 0 else length - 1 - first
+			var nearer := line - 1 if end == 0 else line + 1
+			var box := "low" if end == 0 else "high"
+			var free: Array[int] = [line]
+			var stood := _lines_sealed(map, segment, pair, free)
+			t.check(stood == free, "the %s stands %d lines from the %s box (lines %s)" % [name, first, box, stood])
+			var inward: Array[int] = [nearer]
+			var passed := _lines_sealed(map, segment, pair, inward)
+			t.check(not passed.has(nearer), "the %s does not stand %d lines from the %s box (lines %s)"
+					% [name, first - 1, box, passed])
+
+## The lines of tiles across `segment`, one for each tile along it.
+func _lines_of(segment: StreetNetwork.Segment) -> int:
+	var rect := segment.tile_rect()
+	return rect.size.x if segment.horizontal else rect.size.y
+
+## The first street of `map` off its main road and its edges that runs as `across` says and is sealed by `pair` with the
+## rows `ids`, the upper or left sidewalk's first, or null: which rows a pair of two kinds stands is the street's own.
+func _street_sealed_with(map: CityMap, pair: SealPlanner.Candidate, across: bool, ids: Array) -> StreetNetwork.Segment:
+	for segment in map.street_network().segments():
+		if segment.horizontal != across or segment.a.x < 1 or segment.a.y < 1 or segment.a.x >= StreetMap.MAIN_ROAD - 1:
+			continue
+		var sited := SealPlanner.seal_street(Shipped.rows(), map, segment, pair, RouteSource.new(), {},
+				[] as Array[Vector2i], false)
+		var stood: Array[String] = []
+		for body in sited.bodies():
+			stood.append(body.row_id())
+		if stood == Array(ids, TYPE_STRING, &"", null):
+			return segment
+	return null
+
+## The lines of `segment` the bodies of `pair` stand on, counted from its low end, each once, with trees on every line
+## across it but those of `free`.
+func _lines_sealed(map: CityMap, segment: StreetNetwork.Segment, pair: SealPlanner.Candidate,
+		free: Array[int]) -> Array[int]:
+	var rect := segment.tile_rect()
+	var trees := {}
+	for line in _lines_of(segment):
+		if free.has(line):
+			continue
+		for over in (rect.size.y if segment.horizontal else rect.size.x):
+			trees[rect.position + (Vector2i(line, over) if segment.horizontal else Vector2i(over, line))] = true
+	var sited := SealPlanner.seal_street(Shipped.rows(), map, segment, pair, RouteSource.new(), trees,
+			[] as Array[Vector2i], false)
+	var found: Array[int] = []
+	for body in sited.bodies():
+		var line := _along(segment, map.world_to_tile(body.placed_at())) - _along(segment, rect.position)
+		if not found.has(line):
+			found.append(line)
+	return found
+
+## **A mouth of the tutorial's walk takes a thing as far in from its junction box as its drawing asks**: on the drawn city
+## with day 2's walk laid by hand, over `MOUTH_DRAWS` draws of day 2's seals of the streets it has a mouth on, everything
+## at a mouth that fills its sidewalk, the market stall apart, has from its middle to the route's box at least its reach
+## that way (`SidewalkFilling.reach_along_its_street()`). The scaffolding below a crossing, whose drawing stands furthest
+## above its ground, is among them.
+func _test_a_mouth_takes_a_thing_as_far_in_as_its_drawing_asks(t: TestRunner) -> void:
+	var map := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD)
+	var route := _second_walk(map)
+	_repaint_for(map, 2)
+	var others := {}
+	for segment in map.street_network().segments():
+		others[segment.key()] = true
+	for mouth in route.side_street_mouths():
+		var segment: StreetNetwork.Segment = mouth[0]
+		others.erase(segment.key())
+	var stood := {}
+	var scaffolding_below_a_crossing := 0
+	for draw in MOUTH_DRAWS:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = draw
+		var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(2), RouteSource.new(), rng, others, null,
+				route)
+		for mouth in route.side_street_mouths():
+			var segment: StreetNetwork.Segment = mouth[0]
+			var at_a: bool = mouth[1]
+			var street := map.tile_rect_to_world(segment.tile_rect())
+			for body in _bodies_at_mouth(map, seals, segment, at_a):
+				var fills := body.row().body().fills_as()
+				if fills == &"" or fills == &"market_stall":
+					continue
+				stood[body.row_id()] = true
+				if body.row_id() == "scaffolding" and at_a and not segment.horizontal:
+					scaffolding_below_a_crossing += 1
+				var from := body.placed_at() - street.position if at_a else street.end - body.placed_at()
+				var room := from.x if segment.horizontal else from.y
+				var reach := SidewalkFilling.of(fills).reach_along_its_street(not segment.horizontal)
+				var toward_the_box := reach.x if at_a else reach.y
+				t.check(room >= toward_the_box, "draw %d: the %s at %s's mouth stands %.0fpx from the box, %.0fpx its reach"
+						% [draw, body.row_id(), segment.key(), room, toward_the_box])
+	t.check(stood.has("construction") and stood.has("skip") and scaffolding_below_a_crossing > 0,
+			"the cases are real: the mouths took %s, the scaffolding below a crossing %d times"
+			% [stood.keys(), scaffolding_below_a_crossing])
 
 ## Every through-alley mouth on a lesson street is walled on day 1, with no roll: the alley touches
 ## the tree, so the ordinary rule would leave it open as a way off the route. The wall fills the alley from one house to
