@@ -197,6 +197,16 @@ impl BlockedLayer {
         todo!()
     }
 
+    /// Marks one tile as soft-sealed to walkers for today.
+    pub(crate) fn seal_soft_tile(&mut self, tile: Cell) {
+        self.soft_sealed.insert(tile);
+    }
+
+    /// Lets go of today's soft seals.
+    pub(crate) fn clear_soft_seals(&mut self) {
+        self.soft_sealed.clear();
+    }
+
     /// The tiles under today's stationary solid bodies as the record itself, tile -> how many bodies stand on it
     /// (`CityMap.obstructed_tiles`).
     pub fn todays_body_tiles(&self) -> &OrderedMap<Cell, i64> {
