@@ -5,11 +5,12 @@ const COATS = [0x6b7a8c, 0x7d6a5b, 0x59636e, 0x8a7d6b, 0x6e5f6b, 0x4f5b52, 0x948
 const VIEW = [0, 1, 2, 1, 0, 3, 4, 3], WAY_X = [1, Math.SQRT1_2, 0, -Math.SQRT1_2, -1, -Math.SQRT1_2, 0, Math.SQRT1_2];
 const CYCLE = 34.907, numbers = new Float32Array(900 * NUMBERS);
 
-void run("typescript", async (bytes) => {
+void run("typescript", async (file) => {
+  const bytes = await file;
   let world = new World(bytes, 0);
   interface Shown { x: number; y: number; facing: number; walk: number; coat: number; gone: number }
   return {
-    people(count, upright) { world = new World(bytes, count); world.turnTheView(upright); },
+    people(count) { world = new World(bytes, count); },
     step(times) { for (let i = 0; i < times; i++) world.step(); },
     fill(into, sheets) {
       const shown: Shown[] = [];

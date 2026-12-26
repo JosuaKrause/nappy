@@ -78,9 +78,6 @@ func ticks() -> int:
 func use_plans(now: bool) -> void:
 	_uses_plans = now
 
-func turn_the_view(upright: bool) -> void:
-	_view.turn(upright)
-
 ## What draws a walker: called with him and nothing else, in his own `_draw()`.
 func use_drawer(drawer: Callable) -> void:
 	_walker_drawer = drawer
@@ -156,14 +153,11 @@ class SliceMap extends CityMap:
 
 class SliceView extends CrowdView:
 	var _at := Vector2.ZERO
-	var _shown := SHOWN
 	func look_at(at: Vector2) -> void:
 		_at = at
-	func turn(upright: bool) -> void:
-		_shown = Vector2(SHOWN.y, SHOWN.x) if upright else SHOWN
 	## Overrides CrowdView.drawn_box.
 	func drawn_box() -> Rect2:
-		return Rect2(_at - _shown * 0.5, _shown).grow(DRAWN_ROOM)
+		return Rect2(_at - SHOWN * 0.5, SHOWN).grow(DRAWN_ROOM)
 
 ## Somebody who keeps to his course and is walked round, as an event's figure is: up and down a stretch of sidewalk.
 class Figure extends RefCounted:
@@ -238,6 +232,9 @@ class Walker extends LaneMover:
 	## The ground his picture has walked, `into` of the way through the tick, as `DrawnStep` has it.
 	func ground_gone(into: float) -> float:
 		return _ground_gone - _last_ground * (1.0 - into)
+	## How his plan stands: the ticks it still holds, and how many of them pass without a question, as one number.
+	func how_his_plan_stands() -> float:
+		return _plan._ticks_left * 1000.0 + _plan._quiet
 	func is_on_the_screen() -> bool:
 		return not _stale
 	func _draw() -> void:

@@ -2,21 +2,21 @@
 // `Walkers`: the step, the choice of the pictures, the order by the feet and the numbers of every drawn person.
 import { Recorder, round, spread, type Which } from "./record.ts";
 export const COUNTS = [200, 400, 800], WATCHED_SECONDS = 8, STEP = 1000 / 30, FRAMES_IN_ONE = 20, NUMBERS = 8, SHEETS = 10;
-const WARM_STEPS = 60, MOST_STEPS = 900, LONGEST_MS = 6000;
+const WARM_STEPS = 60, MOST_STEPS = 6000, LONGEST_MS = 6000, BLOCK_MS = 12, MOST_IN_ONE = 600, ASLEEP_MS = 2000;
 export interface Walkers {
-  people(count: number, upright: boolean): void;
+  people(count: number): void;
   step(times: number): void;
   /** Writes who is drawn, `into` of the way through the tick, of the sheets that are there (a bit each). */
   fill(into: number, sheets: number): { count: number; numbers: Float32Array; wanted: number; x: number; y: number };
 }
 const W = 26, H = 42, COLUMNS = 33;
 const VERTEX = `#version 300 es
-in vec2 corner; in vec4 a; in vec4 b; uniform vec4 view; uniform float solid; out vec2 uv; flat out vec3 tint;
+in vec2 corner; in vec4 a; in vec4 b; uniform vec4 view; uniform float solid, turned; out vec2 uv; flat out vec3 tint;
 void main() {
   vec2 at;
   if (solid > 0.5) { at = a.xy + corner * a.zw; uv = vec2(0); }
   else { at = a.xy + vec2((corner.x - 0.5) * ${W}.0, (corner.y - 1.0) * ${H}.0); uv = vec2((a.z + (b.x > 0.5 ? 1.0 - corner.x : corner.x)) / ${COLUMNS}.0, a.w + corner.y * 0.5); }
-  tint = b.yzw; gl_Position = vec4((at - view.xy) * view.zw, 0, 1);
+  tint = b.yzw; at = (at - view.xy) * view.zw; gl_Position = vec4(turned > 0.5 ? -at.yx : vec2(at.x, -at.y), 0, 1);
 }`;
 const FRAGMENT = `#version 300 es
 precision highp float; in vec2 uv; flat in vec3 tint; uniform sampler2D sheet; uniform float solid; out vec4 c;
@@ -29,90 +29,133 @@ void main() {
 // building, sidewalk, road, crossing, park, square, alley, playground, home
 const GROUND = [0x7d6f63, 0xb7b1a4, 0x5b5e63, 0x8b8d8f, 0x74895f, 0xa79f90, 0x6d675f, 0x8f8a68, 0x8a6f5e];
 
-export async function run(which: Which, load: (bytes: ArrayBuffer, code?: Response) => Promise<Walkers>, codeFile?: string) {
-  const recorder = new Recorder(which), record = recorder.record;
+export type Get = <T>(file: string, what: string, read: (answer: Response) => Promise<T>) => Promise<T>;
+
+export async function run(which: Which, load: (bytes: Promise<ArrayBuffer>, get: Get) => Promise<Walkers>) {
+  const recorder = new Recorder(which), record = recorder.record, says = document.querySelector("p")!;
   record.code_running_ms = round(performance.now());
-  const get = async (file: string) => {
-    const answer = await fetch(recorder.fresh ? `${file}?fresh=${recorder.fresh}` : file);
-    if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
-    return answer;
+  // An address no other page and no other run has, so that nothing comes from the browser's cache.
+  const fresh = `${new URLSearchParams(location.search).get("run") ?? Date.now().toString(36)}-${which}`;
+  const get: Get = async (file, what, read) => {
+    for (const again of ["", "-again"]) {
+      try {
+        const answer = await fetch(`${file}?fresh=${fresh}${again}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
+        if (!answer.ok) throw new Error(`the server answered ${answer.status}`);
+        return await read(answer);
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        if (again) throw new Error(`${what} did not load, tried twice: ${why}`);
+        record.tried_again.push(`${what}: ${why}`);
+      }
+    }
+    throw new Error(what);
   };
+  // The time until the next picture; one that takes seconds is a phone asleep.
+  let last = performance.now();
+  const frame = async () => {
+    const now = await new Promise<number>((done) => requestAnimationFrame(() => done(performance.now())));
+    if (now - last > ASLEEP_MS) recorder.wasAway();
+    return (last = now);
+  };
+  // What was drawn is on the screen once a frame has gone by after the one it was drawn in.
+  const shown = async () => { await frame(); return frame(); };
   try {
-    const canvas = document.querySelector("canvas")!, says = document.querySelector("p")!;
-    const code = codeFile ? get(codeFile) : undefined;
-    const bytes = await (await get("../slice.bin")).arrayBuffer();
-    const walkers = await load(bytes, await code);
-    const stage = new Stage(canvas, bytes), upright = innerHeight > innerWidth;
-    let there = 0, asked = 0;
+    const canvas = document.querySelector("canvas")!, data = get("../slice.bin", "The ground's file", (a) => a.arrayBuffer());
+    const [bytes, walkers] = await Promise.all([data, load(data, get)]);
+    const stage = new Stage(canvas, bytes);
+    let there = 0, asked = 0, missing = 0;
     const ask = (wanted: number) => {
       for (let i = 0; i < SHEETS; i++) {
         if (!(wanted & (1 << i)) || asked & (1 << i)) continue;
         asked |= 1 << i;
-        void get(`../pictures/${i}.png`).then((a) => a.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" }))
-          .then((picture) => { stage.take(i, picture); there |= 1 << i; });
+        get(`../pictures/${i}.png`, `Sheet ${i + 1} of the pictures`, async (a) => createImageBitmap(await a.blob(), { premultiplyAlpha: "premultiply" }))
+          .then((picture) => { stage.take(i, picture); there |= 1 << i; })
+          .catch((error: unknown) => { missing |= 1 << i; record.problems.push(error instanceof Error ? error.message : String(error)); recorder.save(); });
       }
     };
     const draw = (into: number) => {
-      const shown = walkers.fill(into, there);
-      stage.draw(shown, upright);
-      return shown.wanted;
+      const people = walkers.fill(into, there);
+      stage.draw(people);
+      return people;
     };
-    walkers.people(COUNTS[0], upright);
-    stage.draw({ ...walkers.fill(1, 0), count: 0 }, upright);
-    record.first_thing_seen_ms = round(await frame());
+    walkers.people(COUNTS[0]);
+    stage.draw({ ...walkers.fill(1, 0), count: 0 });
+    record.canvas = stage.size();
+    last = performance.now();
+    record.first_thing_seen_ms = round(await shown());
+    recorder.save();
     walkers.step(1);
     record.first_step_ms = round(performance.now());
     for (;;) {
-      const wanted = draw(1);
+      const given = there, { wanted } = draw(1);
       ask(wanted);
-      const now = await frame();
-      if (wanted && (wanted & ~there) === 0) { record.all_pictures_there_ms = round(now); break; }
+      if (wanted && (wanted & ~given) === 0) { record.all_pictures_there_ms = round(await shown()); break; }
+      if (wanted && (wanted & ~(there | missing)) === 0 && missing) break; // the people of the missing sheet are never drawn
+      await frame();
       walkers.step(1);
     }
-    recorder.save();
     for (const count of COUNTS) {
+      recorder.comesTo(`${count} people`);
+      recorder.save();
       says.textContent = `${count} people`;
-      walkers.people(count, upright);
+      walkers.people(count);
       const frames: number[] = [], drawn: number[] = [];
-      let last = await frame(), left = 0, sum = 0, n = 0;
-      const until = last + WATCHED_SECONDS * 1000, began = last;
-      while (last < until) {
+      let before = await frame(), left = 0, sum = 0, n = 0, people = 0;
+      const began = before, until = began + WATCHED_SECONDS * 1000;
+      while (before < until) {
         const now = await frame();
-        frames.push(now - last);
-        left = Math.min(left + now - last, STEP * 4);
-        last = now;
+        frames.push(now - before);
+        left = Math.min(left + now - before, STEP * 4);
+        before = now;
         while (left >= STEP) { walkers.step(1); left -= STEP; }
-        const from = performance.now();
-        ask(draw(left / STEP));
+        const from = performance.now(), picture = draw(left / STEP);
         sum += performance.now() - from;
+        ask(picture.wanted);
+        people += picture.count;
         if (++n === FRAMES_IN_ONE) { drawn.push(sum / n); sum = n = 0; }
       }
       // The same steps from the start with nothing drawn, in measurements long enough for the browser's clock.
-      walkers.people(count, false);
-      let at = performance.now();
+      const block = howManyInOne(walkers, count);
+      walkers.people(count);
       walkers.step(WARM_STEPS);
-      const one = Math.max(0.0005, (performance.now() - at) / WARM_STEPS), block = Math.min(150, Math.max(1, Math.ceil(12 / one)));
       const steps: number[] = [], start = performance.now();
       let done = 0;
       while (done < MOST_STEPS && performance.now() - start < LONGEST_MS) {
-        at = performance.now(); walkers.step(block); steps.push((performance.now() - at) / block); done += block;
+        const at = performance.now();
+        walkers.step(block); steps.push((performance.now() - at) / block); done += block;
       }
+      last = performance.now();
+      await frame(); // the browser says now if the page was hidden meanwhile
       record.counts.push({
-        people: count, step_ms: spread(steps), steps_in_one_measurement: block, steps_measured: done,
-        draw_ms: spread(drawn), frames_in_one_measurement: FRAMES_IN_ONE, frame_ms: spread(frames),
-        pictures_a_second: round((frames.length * 1000) / (last - began)), seconds_watched: WATCHED_SECONDS,
+        people: count, people_drawn_on_average: round(people / frames.length), step_ms: spread(steps), steps_in_one_measurement: block,
+        steps_measured: done, draw_ms_processor_only: spread(drawn), frames_in_one_measurement: FRAMES_IN_ONE, frame_ms: spread(frames),
+        pictures_a_second: round((frames.length * 1000) / (before - began)), seconds_watched: WATCHED_SECONDS,
       });
-      recorder.save();
     }
     says.textContent = "Done";
-    recorder.finish();
-  } catch (error) { recorder.fail(error); }
+    recorder.end();
+  } catch (error) {
+    const why = error instanceof Error ? error.message : String(error);
+    says.textContent = `Stopped. ${why}`;
+    recorder.end(why);
+  }
 }
-const frame = () => new Promise<number>((done) => requestAnimationFrame(() => done(performance.now())));
+/** How many steps make one measurement the clock can tell. */
+function howManyInOne(walkers: Walkers, count: number) {
+  walkers.people(count);
+  walkers.step(WARM_STEPS);
+  for (let n = 10; ; n *= 2) {
+    const from = performance.now();
+    walkers.step(n);
+    const took = performance.now() - from;
+    if (took >= BLOCK_MS || n >= MOST_IN_ONE) return Math.min(MOST_IN_ONE, Math.max(1, Math.ceil((n * BLOCK_MS) / Math.max(took, 0.001))));
+  }
+}
 
 class Stage {
   private gl: WebGL2RenderingContext; private program: WebGLProgram; private people: WebGLBuffer; private ground: WebGLBuffer;
-  private quads: number; private view: WebGLUniformLocation; private solid: WebGLUniformLocation;
+  private quads: number; private view: WebGLUniformLocation; private solid: WebGLUniformLocation; private turned: WebGLUniformLocation;
+  private box = { width: 0, height: 0, view_width: 0, view_height: 0, turned: false };
   constructor(private canvas: HTMLCanvasElement, bytes: ArrayBuffer) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
     if (!gl) throw new Error("no WebGL 2 here");
@@ -127,6 +170,7 @@ class Stage {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`the shader does not link: ${gl.getProgramInfoLog(program)}`);
     gl.useProgram(program);
     this.view = gl.getUniformLocation(program, "view")!; this.solid = gl.getUniformLocation(program, "solid")!;
+    this.turned = gl.getUniformLocation(program, "turned")!;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -146,15 +190,25 @@ class Stage {
     const gl = this.gl;
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, sheet * H * 2, gl.RGBA, gl.UNSIGNED_BYTE, picture);
   }
-  draw(shown: { count: number; numbers: Float32Array; x: number; y: number }, upright: boolean) {
-    const gl = this.gl, w = upright ? 360 : 640, h = upright ? 640 : 360;
-    const fit = Math.min(innerWidth / w, innerHeight / h), pw = Math.round(w * fit * devicePixelRatio), ph = Math.round(h * fit * devicePixelRatio);
-    if (this.canvas.width !== pw || this.canvas.height !== ph) {
-      this.canvas.width = pw; this.canvas.height = ph;
-      this.canvas.style.width = `${w * fit}px`; this.canvas.style.height = `${h * fit}px`;
-      gl.viewport(0, 0, pw, ph);
-    }
-    gl.uniform4f(this.view, shown.x, shown.y, 2 / w, -2 / h);
+  size() { return this.box; }
+  /** The canvas is the whole window in the screen's own px, as the game's is, and the view as large as fits it. Held upright
+   * the view is turned a quarter, as the game turns its own there, so that the same ground and people are drawn. */
+  private fit() {
+    const width = Math.floor(innerWidth * devicePixelRatio), height = Math.floor(innerHeight * devicePixelRatio);
+    if (this.box.width === width && this.box.height === height) return;
+    const turned = height > width, long = Math.max(width, height), short = Math.min(width, height), by = Math.min(long / 640, short / 360);
+    const w = Math.round((turned ? 360 : 640) * by), h = Math.round((turned ? 640 : 360) * by);
+    this.box = { width, height, view_width: w, view_height: h, turned };
+    this.canvas.width = width; this.canvas.height = height;
+    this.gl.viewport((width - w) >> 1, (height - h) >> 1, w, h);
+  }
+  draw(shown: { count: number; numbers: Float32Array; x: number; y: number }) {
+    const gl = this.gl;
+    this.fit();
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor((this.box.width - this.box.view_width) >> 1, (this.box.height - this.box.view_height) >> 1, this.box.view_width, this.box.view_height);
+    gl.uniform4f(this.view, shown.x, shown.y, 2 / 640, 2 / 360);
+    gl.uniform1f(this.turned, this.box.turned ? 1 : 0);
     gl.uniform1f(this.solid, 1);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.ground); this.point();
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.quads);

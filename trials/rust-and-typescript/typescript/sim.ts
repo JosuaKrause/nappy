@@ -270,7 +270,7 @@ export class World {
   readonly lookTiles: number; readonly lookPx: number;
   herX = 0; herY = 0; oldHerX = 0; oldHerY = 0; ticks = 0; private way: number[] = []; private pace: number; private round = 0;
   centreX = 0; centreY = 0; radius = FIELD_RADIUS; private in0x = 0; private in0y = 0; private in1x = 0; private in1y = 0;
-  private boxX = 0; private boxY = 0; private boxW = 0; private boxH = 0; private shownW = 640; private shownH = 360;
+  private boxX = 0; private boxY = 0; private boxW = 0; private boxH = 0;
   readonly onTheRoad = new Map<number, Walker[]>();
   private spans: number[][] = []; private main: number; private city: number;
   private clearBits: Uint8Array; readonly types: Uint8Array;
@@ -309,11 +309,10 @@ export class World {
       }
       gone -= leg;
     }
-    this.boxX = f(f(this.herX - this.shownW / 2) - 64); this.boxY = f(f(this.herY - this.shownH / 2) - 64);
-    this.boxW = this.shownW + 128; this.boxH = this.shownH + 128;
+    this.boxX = f(f(this.herX - 320) - 64); this.boxY = f(f(this.herY - 180) - 64);
+    this.boxW = 768; this.boxH = 488;
     for (const g of this.figures) g.placeAt(this.ticks);
   }
-  turnTheView(upright: boolean) { this.shownW = upright ? 360 : 640; this.shownH = upright ? 640 : 360; }
   sees(x: number, y: number) {
     const px = f(x - 64), py = f(y - 96.75);
     return this.boxX < f(px + 128) && f(this.boxX + this.boxW) > px && this.boxY < f(py + 160.75) && f(this.boxY + this.boxH) > py;
@@ -592,6 +591,8 @@ export class Walker {
   }
   private offsetsAt(along: number) { return this.world.offsets(this.vertical, this.corridor, along); }
   private laneCentreHere() { return this.street.walkerLaneCentre(this.corridor, this.lane, this.offsetsAt(this.crossing.coordinateAt(this.along()))); }
+  /** The ticks his plan still holds, and how many of them pass without a question, as one number. */
+  howHisPlanStands() { return this.planTicks * 1000 + this.quiet; }
   steers() { return !isZero(this.centre + this.detour - this.cross()); }
   boxAhead() {
     const along = this.along(), c = this.crossing;

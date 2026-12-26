@@ -18,7 +18,6 @@ pub struct Slice {
     way: Vec<V>,
     pace: f64,
     round: f64,
-    shown: (f32, f32),
 }
 
 impl Slice {
@@ -38,7 +37,6 @@ impl Slice {
             pace: d[way_at + 1],
             round: 0.0,
             way,
-            shown: (640.0, 360.0),
         };
         slice.round = (0..slice.way.len()).map(|i| slice.leg(i)).sum();
         slice.move_the_others();
@@ -48,7 +46,6 @@ impl Slice {
         slice
     }
     fn leg(&self, i: usize) -> f64 { self.way[i].sub(self.way[(i + 1) % self.way.len()]).length() }
-    pub fn turn_the_view(&mut self, upright: bool) { self.shown = if upright { (360.0, 640.0) } else { (640.0, 360.0) }; }
     fn move_the_others(&mut self) {
         let mut gone = (self.ticks as f64 * self.pace) % self.round;
         for i in 0..self.way.len() {
@@ -61,8 +58,7 @@ impl Slice {
             }
             gone -= leg;
         }
-        let (w, h) = self.shown;
-        self.world.drawn = [self.her.0 - w * 0.5 - 64.0, self.her.1 - h * 0.5 - 64.0, w + 128.0, h + 128.0];
+        self.world.drawn = [self.her.0 - 320.0 - 64.0, self.her.1 - 180.0 - 64.0, 768.0, 488.0];
         for figure in &mut self.figures {
             figure.place_at(self.ticks as f64);
         }

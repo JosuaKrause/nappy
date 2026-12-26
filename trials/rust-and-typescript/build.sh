@@ -35,7 +35,7 @@ node typescript/check.mjs
 (cd rust && RUSTFLAGS="--remap-path-prefix=$HOME=~" cargo build --quiet --release --locked --lib --target wasm32-unknown-unknown)
 
 mkdir -p built/rust built/typescript
-[[ -d built/pictures ]] || (cd ../.. && uv run python trials/rust-and-typescript/make_pictures.py)
+(cd ../.. && uv run python trials/rust-and-typescript/make_pictures.py)
 cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/walk.wasm" built/rust/walk.wasm
 cp data/slice.bin built/slice.bin
 cp pages/start.html built/index.html

@@ -1,0 +1,883 @@
+{
+ "what_this_is": "This is a small part of the game: only people walking, with no city being built, no cars, events, sound, text or saves. Godot's own time is not measured here yet, so nothing here says how much faster the whole game would start or run.",
+ "runs": [
+  {
+   "run": "my3tbjby",
+   "order": [
+    "rust",
+    "typescript"
+   ],
+   "started": "2026-12-26T02:40:55.198Z",
+   "page_version": "8c5cc34317",
+   "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "screen": {
+    "width": 384,
+    "height": 695,
+    "pixel_ratio": 2.625,
+    "window_width": 384,
+    "window_height": 695
+   },
+   "timer_resolution_ms": 0.1,
+   "processor_cores": 24,
+   "memory_gb": 16,
+   "screen_kept_awake": true,
+   "finished": true,
+   "pages": {
+    "rust": {
+     "counts": [
+      {
+       "people": 200,
+       "people_drawn_on_average": 35.7923,
+       "step_ms": {
+        "middle": 0.0276,
+        "most_of_100_95": 0.0425,
+        "longest": 0.0425,
+        "mean": 0.0297,
+        "measured": 20
+       },
+       "steps_in_one_measurement": 308,
+       "steps_measured": 6160,
+       "draw_ms_processor_only": {
+        "middle": 0.135,
+        "most_of_100_95": 0.16,
+        "longest": 0.16,
+        "mean": 0.1308,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 62.2,
+        "most_of_100_95": 93.5,
+        "longest": 125.7,
+        "mean": 61.8346,
+        "measured": 130
+       },
+       "pictures_a_second": 16.1722,
+       "seconds_watched": 8
+      },
+      {
+       "people": 400,
+       "people_drawn_on_average": 59.625,
+       "step_ms": {
+        "middle": 0.0761,
+        "most_of_100_95": 0.0833,
+        "longest": 0.0833,
+        "mean": 0.0748,
+        "measured": 24
+       },
+       "steps_in_one_measurement": 251,
+       "steps_measured": 6024,
+       "draw_ms_processor_only": {
+        "middle": 0.13,
+        "most_of_100_95": 0.145,
+        "longest": 0.145,
+        "mean": 0.1233,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 62.5,
+        "most_of_100_95": 75.7,
+        "longest": 137.3,
+        "mean": 62.818,
+        "measured": 128
+       },
+       "pictures_a_second": 15.919,
+       "seconds_watched": 8
+      },
+      {
+       "people": 800,
+       "people_drawn_on_average": 105.5041,
+       "step_ms": {
+        "middle": 0.0879,
+        "most_of_100_95": 0.1,
+        "longest": 0.1182,
+        "mean": 0.0879,
+        "measured": 61
+       },
+       "steps_in_one_measurement": 99,
+       "steps_measured": 6039,
+       "draw_ms_processor_only": {
+        "middle": 0.135,
+        "most_of_100_95": 0.14,
+        "longest": 0.14,
+        "mean": 0.13,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 66.1,
+        "most_of_100_95": 89.5,
+        "longest": 158.7,
+        "mean": 66.2198,
+        "measured": 121
+       },
+       "pictures_a_second": 15.1012,
+       "seconds_watched": 8
+      }
+     ],
+     "was_hidden": false,
+     "hidden_or_asleep_during": [],
+     "tried_again": [],
+     "problems": [],
+     "finished": true,
+     "files": [
+      {
+       "file": "rust/",
+       "kind": "page",
+       "bytes": 676,
+       "over_the_network": 976,
+       "from": "network"
+      },
+      {
+       "file": "rust/page.js",
+       "kind": "code",
+       "bytes": 4495,
+       "over_the_network": 4795,
+       "from": "network"
+      },
+      {
+       "file": "/slice.bin",
+       "kind": "data",
+       "bytes": 156056,
+       "over_the_network": 156356,
+       "from": "network"
+      },
+      {
+       "file": "rust/walk.wasm",
+       "kind": "compiled code",
+       "bytes": 38185,
+       "over_the_network": 38485,
+       "from": "network"
+      },
+      {
+       "file": "pictures/0.png",
+       "kind": "pictures",
+       "bytes": 48100,
+       "over_the_network": 48400,
+       "from": "network"
+      },
+      {
+       "file": "pictures/1.png",
+       "kind": "pictures",
+       "bytes": 51657,
+       "over_the_network": 51957,
+       "from": "network"
+      },
+      {
+       "file": "pictures/4.png",
+       "kind": "pictures",
+       "bytes": 51331,
+       "over_the_network": 51631,
+       "from": "network"
+      },
+      {
+       "file": "pictures/5.png",
+       "kind": "pictures",
+       "bytes": 54543,
+       "over_the_network": 54843,
+       "from": "network"
+      },
+      {
+       "file": "pictures/8.png",
+       "kind": "pictures",
+       "bytes": 43345,
+       "over_the_network": 43645,
+       "from": "network"
+      },
+      {
+       "file": "pictures/9.png",
+       "kind": "pictures",
+       "bytes": 43801,
+       "over_the_network": 44101,
+       "from": "network"
+      },
+      {
+       "file": "pictures/2.png",
+       "kind": "pictures",
+       "bytes": 53090,
+       "over_the_network": 53390,
+       "from": "network"
+      },
+      {
+       "file": "pictures/3.png",
+       "kind": "pictures",
+       "bytes": 56384,
+       "over_the_network": 56684,
+       "from": "network"
+      },
+      {
+       "file": "pictures/6.png",
+       "kind": "pictures",
+       "bytes": 46548,
+       "over_the_network": 46848,
+       "from": "network"
+      },
+      {
+       "file": "pictures/7.png",
+       "kind": "pictures",
+       "bytes": 48002,
+       "over_the_network": 48302,
+       "from": "network"
+      }
+     ],
+     "loaded_cold": true,
+     "code_running_ms": 20.7,
+     "canvas": {
+      "width": 1008,
+      "height": 1824,
+      "view_width": 1008,
+      "view_height": 1792,
+      "turned": true
+     },
+     "first_thing_seen_ms": 92.5,
+     "first_step_ms": 95.4,
+     "all_pictures_there_ms": 259.2
+    },
+    "typescript": {
+     "counts": [
+      {
+       "people": 200,
+       "people_drawn_on_average": 36.0902,
+       "step_ms": {
+        "middle": 0.0527,
+        "most_of_100_95": 0.0849,
+        "longest": 0.1108,
+        "mean": 0.0543,
+        "measured": 65
+       },
+       "steps_in_one_measurement": 93,
+       "steps_measured": 6045,
+       "draw_ms_processor_only": {
+        "middle": 0.135,
+        "most_of_100_95": 0.22,
+        "longest": 0.22,
+        "mean": 0.145,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 66.2,
+        "most_of_100_95": 84.1,
+        "longest": 112.5,
+        "mean": 65.8943,
+        "measured": 122
+       },
+       "pictures_a_second": 15.1758,
+       "seconds_watched": 8
+      },
+      {
+       "people": 400,
+       "people_drawn_on_average": 60.5315,
+       "step_ms": {
+        "middle": 0.0723,
+        "most_of_100_95": 0.1152,
+        "longest": 0.1437,
+        "mean": 0.0769,
+        "measured": 54
+       },
+       "steps_in_one_measurement": 112,
+       "steps_measured": 6048,
+       "draw_ms_processor_only": {
+        "middle": 0.165,
+        "most_of_100_95": 0.195,
+        "longest": 0.195,
+        "mean": 0.167,
+        "measured": 5
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 70.7,
+        "most_of_100_95": 107.9,
+        "longest": 144,
+        "mean": 72.7685,
+        "measured": 111
+       },
+       "pictures_a_second": 13.7422,
+       "seconds_watched": 8
+      },
+      {
+       "people": 800,
+       "people_drawn_on_average": 105.8142,
+       "step_ms": {
+        "middle": 0.1414,
+        "most_of_100_95": 0.2506,
+        "longest": 0.2598,
+        "mean": 0.1561,
+        "measured": 69
+       },
+       "steps_in_one_measurement": 87,
+       "steps_measured": 6003,
+       "draw_ms_processor_only": {
+        "middle": 0.165,
+        "most_of_100_95": 0.18,
+        "longest": 0.18,
+        "mean": 0.168,
+        "measured": 5
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 71.7,
+        "most_of_100_95": 87.7,
+        "longest": 132.5,
+        "mean": 70.8133,
+        "measured": 113
+       },
+       "pictures_a_second": 14.1216,
+       "seconds_watched": 8
+      }
+     ],
+     "was_hidden": false,
+     "hidden_or_asleep_during": [],
+     "tried_again": [],
+     "problems": [],
+     "finished": true,
+     "files": [
+      {
+       "file": "typescript/",
+       "kind": "page",
+       "bytes": 681,
+       "over_the_network": 981,
+       "from": "network"
+      },
+      {
+       "file": "typescript/page.js",
+       "kind": "code",
+       "bytes": 15402,
+       "over_the_network": 15702,
+       "from": "network"
+      },
+      {
+       "file": "/slice.bin",
+       "kind": "data",
+       "bytes": 156056,
+       "over_the_network": 156356,
+       "from": "network"
+      },
+      {
+       "file": "pictures/0.png",
+       "kind": "pictures",
+       "bytes": 48100,
+       "over_the_network": 48400,
+       "from": "network"
+      },
+      {
+       "file": "pictures/1.png",
+       "kind": "pictures",
+       "bytes": 51657,
+       "over_the_network": 51957,
+       "from": "network"
+      },
+      {
+       "file": "pictures/4.png",
+       "kind": "pictures",
+       "bytes": 51331,
+       "over_the_network": 51631,
+       "from": "network"
+      },
+      {
+       "file": "pictures/5.png",
+       "kind": "pictures",
+       "bytes": 54543,
+       "over_the_network": 54843,
+       "from": "network"
+      },
+      {
+       "file": "pictures/8.png",
+       "kind": "pictures",
+       "bytes": 43345,
+       "over_the_network": 43645,
+       "from": "network"
+      },
+      {
+       "file": "pictures/9.png",
+       "kind": "pictures",
+       "bytes": 43801,
+       "over_the_network": 44101,
+       "from": "network"
+      },
+      {
+       "file": "pictures/2.png",
+       "kind": "pictures",
+       "bytes": 53090,
+       "over_the_network": 53390,
+       "from": "network"
+      },
+      {
+       "file": "pictures/3.png",
+       "kind": "pictures",
+       "bytes": 56384,
+       "over_the_network": 56684,
+       "from": "network"
+      },
+      {
+       "file": "pictures/6.png",
+       "kind": "pictures",
+       "bytes": 46548,
+       "over_the_network": 46848,
+       "from": "network"
+      },
+      {
+       "file": "pictures/7.png",
+       "kind": "pictures",
+       "bytes": 48002,
+       "over_the_network": 48302,
+       "from": "network"
+      }
+     ],
+     "loaded_cold": true,
+     "code_running_ms": 16.4,
+     "canvas": {
+      "width": 1008,
+      "height": 1824,
+      "view_width": 1008,
+      "view_height": 1792,
+      "turned": true
+     },
+     "first_thing_seen_ms": 38.3,
+     "first_step_ms": 49.7,
+     "all_pictures_there_ms": 251.6
+    }
+   }
+  },
+  {
+   "run": "my3tcp00",
+   "order": [
+    "typescript",
+    "rust"
+   ],
+   "started": "2026-12-26T02:41:49.200Z",
+   "page_version": "8c5cc34317",
+   "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "screen": {
+    "width": 384,
+    "height": 695,
+    "pixel_ratio": 2.625,
+    "window_width": 384,
+    "window_height": 695
+   },
+   "timer_resolution_ms": 0.1,
+   "processor_cores": 24,
+   "memory_gb": 16,
+   "screen_kept_awake": true,
+   "finished": true,
+   "pages": {
+    "typescript": {
+     "counts": [
+      {
+       "people": 200,
+       "people_drawn_on_average": 36.1311,
+       "step_ms": {
+        "middle": 0.0416,
+        "most_of_100_95": 0.0701,
+        "longest": 0.0723,
+        "mean": 0.0471,
+        "measured": 44
+       },
+       "steps_in_one_measurement": 137,
+       "steps_measured": 6028,
+       "draw_ms_processor_only": {
+        "middle": 0.15,
+        "most_of_100_95": 0.205,
+        "longest": 0.205,
+        "mean": 0.1475,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 65.6,
+        "most_of_100_95": 81.2,
+        "longest": 127.4,
+        "mean": 65.5795,
+        "measured": 122
+       },
+       "pictures_a_second": 15.2487,
+       "seconds_watched": 8
+      },
+      {
+       "people": 400,
+       "people_drawn_on_average": 60.0932,
+       "step_ms": {
+        "middle": 0.0721,
+        "most_of_100_95": 0.1106,
+        "longest": 0.1192,
+        "mean": 0.0756,
+        "measured": 58
+       },
+       "steps_in_one_measurement": 104,
+       "steps_measured": 6032,
+       "draw_ms_processor_only": {
+        "middle": 0.14,
+        "most_of_100_95": 0.195,
+        "longest": 0.195,
+        "mean": 0.152,
+        "measured": 5
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 67.5,
+        "most_of_100_95": 88.1,
+        "longest": 148.1,
+        "mean": 68.0373,
+        "measured": 118
+       },
+       "pictures_a_second": 14.6978,
+       "seconds_watched": 8
+      },
+      {
+       "people": 800,
+       "people_drawn_on_average": 106.2174,
+       "step_ms": {
+        "middle": 0.1776,
+        "most_of_100_95": 0.2672,
+        "longest": 0.3776,
+        "mean": 0.1842,
+        "measured": 104
+       },
+       "steps_in_one_measurement": 58,
+       "steps_measured": 6032,
+       "draw_ms_processor_only": {
+        "middle": 0.18,
+        "most_of_100_95": 0.2,
+        "longest": 0.2,
+        "mean": 0.176,
+        "measured": 5
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 68.7,
+        "most_of_100_95": 86.4,
+        "longest": 156.7,
+        "mean": 70.0374,
+        "measured": 115
+       },
+       "pictures_a_second": 14.2781,
+       "seconds_watched": 8
+      }
+     ],
+     "was_hidden": false,
+     "hidden_or_asleep_during": [],
+     "tried_again": [],
+     "problems": [],
+     "finished": true,
+     "files": [
+      {
+       "file": "typescript/",
+       "kind": "page",
+       "bytes": 681,
+       "over_the_network": 981,
+       "from": "network"
+      },
+      {
+       "file": "typescript/page.js",
+       "kind": "code",
+       "bytes": 15402,
+       "over_the_network": 15702,
+       "from": "network"
+      },
+      {
+       "file": "/slice.bin",
+       "kind": "data",
+       "bytes": 156056,
+       "over_the_network": 156356,
+       "from": "network"
+      },
+      {
+       "file": "pictures/0.png",
+       "kind": "pictures",
+       "bytes": 48100,
+       "over_the_network": 48400,
+       "from": "network"
+      },
+      {
+       "file": "pictures/1.png",
+       "kind": "pictures",
+       "bytes": 51657,
+       "over_the_network": 51957,
+       "from": "network"
+      },
+      {
+       "file": "pictures/4.png",
+       "kind": "pictures",
+       "bytes": 51331,
+       "over_the_network": 51631,
+       "from": "network"
+      },
+      {
+       "file": "pictures/5.png",
+       "kind": "pictures",
+       "bytes": 54543,
+       "over_the_network": 54843,
+       "from": "network"
+      },
+      {
+       "file": "pictures/8.png",
+       "kind": "pictures",
+       "bytes": 43345,
+       "over_the_network": 43645,
+       "from": "network"
+      },
+      {
+       "file": "pictures/9.png",
+       "kind": "pictures",
+       "bytes": 43801,
+       "over_the_network": 44101,
+       "from": "network"
+      },
+      {
+       "file": "pictures/2.png",
+       "kind": "pictures",
+       "bytes": 53090,
+       "over_the_network": 53390,
+       "from": "network"
+      },
+      {
+       "file": "pictures/3.png",
+       "kind": "pictures",
+       "bytes": 56384,
+       "over_the_network": 56684,
+       "from": "network"
+      },
+      {
+       "file": "pictures/6.png",
+       "kind": "pictures",
+       "bytes": 46548,
+       "over_the_network": 46848,
+       "from": "network"
+      },
+      {
+       "file": "pictures/7.png",
+       "kind": "pictures",
+       "bytes": 48002,
+       "over_the_network": 48302,
+       "from": "network"
+      }
+     ],
+     "loaded_cold": true,
+     "code_running_ms": 18.3,
+     "canvas": {
+      "width": 1008,
+      "height": 1824,
+      "view_width": 1008,
+      "view_height": 1792,
+      "turned": true
+     },
+     "first_thing_seen_ms": 45.1,
+     "first_step_ms": 54.8,
+     "all_pictures_there_ms": 213
+    },
+    "rust": {
+     "counts": [
+      {
+       "people": 200,
+       "people_drawn_on_average": 36.069,
+       "step_ms": {
+        "middle": 0.0236,
+        "most_of_100_95": 0.0449,
+        "longest": 0.0449,
+        "mean": 0.0269,
+        "measured": 20
+       },
+       "steps_in_one_measurement": 301,
+       "steps_measured": 6020,
+       "draw_ms_processor_only": {
+        "middle": 0.165,
+        "most_of_100_95": 0.175,
+        "longest": 0.175,
+        "mean": 0.156,
+        "measured": 5
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 68.8,
+        "most_of_100_95": 92,
+        "longest": 160.2,
+        "mean": 69.1741,
+        "measured": 116
+       },
+       "pictures_a_second": 14.4563,
+       "seconds_watched": 8
+      },
+      {
+       "people": 400,
+       "people_drawn_on_average": 60.1339,
+       "step_ms": {
+        "middle": 0.0445,
+        "most_of_100_95": 0.0529,
+        "longest": 0.0567,
+        "mean": 0.045,
+        "measured": 26
+       },
+       "steps_in_one_measurement": 238,
+       "steps_measured": 6188,
+       "draw_ms_processor_only": {
+        "middle": 0.14,
+        "most_of_100_95": 0.16,
+        "longest": 0.16,
+        "mean": 0.1433,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 62.4,
+        "most_of_100_95": 76.1,
+        "longest": 116.9,
+        "mean": 63.1457,
+        "measured": 127
+       },
+       "pictures_a_second": 15.8364,
+       "seconds_watched": 8
+      },
+      {
+       "people": 800,
+       "people_drawn_on_average": 104.9593,
+       "step_ms": {
+        "middle": 0.0913,
+        "most_of_100_95": 0.1654,
+        "longest": 0.1721,
+        "mean": 0.1035,
+        "measured": 58
+       },
+       "steps_in_one_measurement": 104,
+       "steps_measured": 6032,
+       "draw_ms_processor_only": {
+        "middle": 0.14,
+        "most_of_100_95": 0.175,
+        "longest": 0.175,
+        "mean": 0.1442,
+        "measured": 6
+       },
+       "frames_in_one_measurement": 20,
+       "frame_ms": {
+        "middle": 66,
+        "most_of_100_95": 81.7,
+        "longest": 107.3,
+        "mean": 65.5634,
+        "measured": 123
+       },
+       "pictures_a_second": 15.2524,
+       "seconds_watched": 8
+      }
+     ],
+     "was_hidden": false,
+     "hidden_or_asleep_during": [],
+     "tried_again": [],
+     "problems": [],
+     "finished": true,
+     "files": [
+      {
+       "file": "rust/",
+       "kind": "page",
+       "bytes": 676,
+       "over_the_network": 976,
+       "from": "network"
+      },
+      {
+       "file": "rust/page.js",
+       "kind": "code",
+       "bytes": 4495,
+       "over_the_network": 4795,
+       "from": "network"
+      },
+      {
+       "file": "/slice.bin",
+       "kind": "data",
+       "bytes": 156056,
+       "over_the_network": 156356,
+       "from": "network"
+      },
+      {
+       "file": "rust/walk.wasm",
+       "kind": "compiled code",
+       "bytes": 38185,
+       "over_the_network": 38485,
+       "from": "network"
+      },
+      {
+       "file": "pictures/0.png",
+       "kind": "pictures",
+       "bytes": 48100,
+       "over_the_network": 48400,
+       "from": "network"
+      },
+      {
+       "file": "pictures/1.png",
+       "kind": "pictures",
+       "bytes": 51657,
+       "over_the_network": 51957,
+       "from": "network"
+      },
+      {
+       "file": "pictures/4.png",
+       "kind": "pictures",
+       "bytes": 51331,
+       "over_the_network": 51631,
+       "from": "network"
+      },
+      {
+       "file": "pictures/5.png",
+       "kind": "pictures",
+       "bytes": 54543,
+       "over_the_network": 54843,
+       "from": "network"
+      },
+      {
+       "file": "pictures/8.png",
+       "kind": "pictures",
+       "bytes": 43345,
+       "over_the_network": 43645,
+       "from": "network"
+      },
+      {
+       "file": "pictures/9.png",
+       "kind": "pictures",
+       "bytes": 43801,
+       "over_the_network": 44101,
+       "from": "network"
+      },
+      {
+       "file": "pictures/2.png",
+       "kind": "pictures",
+       "bytes": 53090,
+       "over_the_network": 53390,
+       "from": "network"
+      },
+      {
+       "file": "pictures/3.png",
+       "kind": "pictures",
+       "bytes": 56384,
+       "over_the_network": 56684,
+       "from": "network"
+      },
+      {
+       "file": "pictures/6.png",
+       "kind": "pictures",
+       "bytes": 46548,
+       "over_the_network": 46848,
+       "from": "network"
+      },
+      {
+       "file": "pictures/7.png",
+       "kind": "pictures",
+       "bytes": 48002,
+       "over_the_network": 48302,
+       "from": "network"
+      }
+     ],
+     "loaded_cold": true,
+     "code_running_ms": 14.6,
+     "canvas": {
+      "width": 1008,
+      "height": 1824,
+      "view_width": 1008,
+      "view_height": 1792,
+      "turned": true
+     },
+     "first_thing_seen_ms": 53.4,
+     "first_step_ms": 56.4,
+     "all_pictures_there_ms": 203.5
+    }
+   }
+  }
+ ]
+}

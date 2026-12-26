@@ -1,34 +1,52 @@
-// What the three pages write down, and where: one entry of the browser's own store for a whole run, written again after
-// every part, so that a run cut off keeps what it has. Nothing is sent anywhere.
+// What the pages write down, and where: every run is kept in the browser's own store, and a run is written again after
+// every part, so that one cut off keeps what it has. Nothing is sent anywhere.
 declare const PAGE_VERSION: string;
-const KEY = "nappy-trial";
+const KEY = "nappy-trial-runs";
+export const WHAT_THIS_IS = "This is a small part of the game: only people walking, with no city being built, no cars, events, sound, text or saves. "
+  + "Godot's own time is not measured here yet, so nothing here says how much faster the whole game would start or run.";
 export const ORDER = ["rust", "typescript"] as const;
 export type Which = (typeof ORDER)[number];
+export const NAMES: Record<Which, string> = { rust: "Rust", typescript: "TypeScript" };
+export const STARTING = "the start";
 export interface Spread { middle: number; most_of_100_95: number; longest: number; mean: number; measured: number }
 export interface Counted {
-  people: number; step_ms: Spread; steps_in_one_measurement: number; steps_measured: number;
-  draw_ms: Spread; frames_in_one_measurement: number; frame_ms: Spread; pictures_a_second: number; seconds_watched: number;
+  people: number; people_drawn_on_average: number; step_ms: Spread; steps_in_one_measurement: number; steps_measured: number;
+  /** The processor's part alone: what the graphics chip does afterwards is not in it. */
+  draw_ms_processor_only: Spread; frames_in_one_measurement: number; frame_ms: Spread; pictures_a_second: number; seconds_watched: number;
 }
+export interface Loaded { file: string; kind: string; bytes: number; over_the_network: number; from: "network" | "cache" | "not told" }
 export interface PageRecord {
   first_thing_seen_ms?: number; first_step_ms?: number; all_pictures_there_ms?: number; code_running_ms?: number;
-  bytes?: Record<string, { files: number; bytes: number; over_the_network: number; from_the_cache: number }>;
-  counts: Counted[]; was_hidden?: boolean; finished?: boolean; error?: string; notes?: Record<string, unknown>;
+  /** True only when the browser tells of every file that it came over the net. */
+  loaded_cold?: boolean | null;
+  /** The canvas as the game sizes its own, the window in the screen's px; the game's view in it; whether it is turned. */
+  canvas?: { width: number; height: number; view_width: number; view_height: number; turned: boolean }; files?: Loaded[]; counts: Counted[];
+  /** Whether the page was hidden or stood still, and in which parts of it: figures of those parts do not count. */
+  was_hidden: boolean; hidden_or_asleep_during: string[];
+  tried_again: string[]; problems: string[]; finished: boolean; error?: string;
 }
 export interface Run {
   run: string; order: Which[]; started: string; page_version: string; browser: string; screen: Record<string, unknown>;
-  timer_resolution_ms: number; processor_cores?: number; memory_gb?: number; finished: boolean; pages: Partial<Record<Which, PageRecord>>;
+  timer_resolution_ms: number; processor_cores?: number; memory_gb?: number; screen_kept_awake: boolean; finished: boolean;
+  pages: Partial<Record<Which, PageRecord>>;
 }
-export function read(): Run | null {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? "null") as Run | null; } catch { return null; }
+export function runs(): Run[] {
+  try { const kept: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(kept) ? (kept as Run[]) : []; } catch { return []; }
 }
-export function write(run: Run) { try { localStorage.setItem(KEY, JSON.stringify(run)); } catch { /* the table then shows less */ } }
+export function write(run: Run) {
+  const kept = runs(), at = kept.findIndex((r) => r.run === run.run);
+  if (at >= 0) kept[at] = run; else kept.push(run);
+  try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* the table then shows less */ }
+}
 export function begin(): Run {
-  const nav = navigator as Navigator & { deviceMemory?: number };
+  const nav = navigator as Navigator & { deviceMemory?: number }, last = runs().at(-1);
   const run: Run = {
     // Whoever comes first pays for the graphics' own start, so the order turns round from one run to the next.
-    run: Date.now().toString(36), order: read()?.order?.slice().reverse() ?? [...ORDER], started: new Date().toISOString(), page_version: PAGE_VERSION, browser: navigator.userAgent,
+    run: Date.now().toString(36), order: last ? [...last.order].reverse() : [...ORDER], started: new Date().toISOString(),
+    page_version: PAGE_VERSION, browser: navigator.userAgent,
     screen: { width: screen.width, height: screen.height, pixel_ratio: devicePixelRatio, window_width: innerWidth, window_height: innerHeight },
-    timer_resolution_ms: resolution(), processor_cores: navigator.hardwareConcurrency, memory_gb: nav.deviceMemory, finished: false, pages: {},
+    timer_resolution_ms: resolution(), processor_cores: navigator.hardwareConcurrency, memory_gb: nav.deviceMemory, screen_kept_awake: false,
+    finished: false, pages: {},
   };
   write(run);
   return run;
@@ -48,41 +66,49 @@ export function spread(values: number[]): Spread {
   return { middle: at(0.5), most_of_100_95: at(0.95), longest: at(1), mean: round(v.reduce((a, b) => a + b, 0) / Math.max(1, v.length)), measured: v.length };
 }
 export const round = (v: number) => Math.round(v * 10000) / 10000;
+export const emptyRecord = (): PageRecord => ({ counts: [], was_hidden: false, hidden_or_asleep_during: [], tried_again: [], problems: [], finished: false });
 
 /** One page's part of the run: what it saves goes into the run it was opened for, or nowhere if it was opened by hand. */
 export class Recorder {
-  readonly record: PageRecord = { counts: [] };
-  private run: Run | null;
-  readonly fresh: string;
+  readonly record = emptyRecord();
+  private readonly run: string;
+  private part = STARTING; private over = false;
   constructor(private which: Which) {
-    this.fresh = new URLSearchParams(location.search).get("run") ?? "";
-    const run = read();
-    this.run = run && run.run === this.fresh && !run.finished ? run : null;
-    addEventListener("visibilitychange", () => { if (document.hidden) { this.record.was_hidden = true; this.save(); } });
+    this.run = new URLSearchParams(location.search).get("run") ?? "";
+    document.addEventListener("visibilitychange", () => { if (document.hidden) this.wasAway(); });
+    if (document.hidden) this.wasAway();
+    this.save();
+  }
+  /** The part of the page whatever happens now belongs to. */
+  comesTo(part: string) { this.part = part; }
+  wasAway() {
+    if (this.over) return;
+    this.record.was_hidden = true;
+    if (!this.record.hidden_or_asleep_during.includes(this.part)) this.record.hidden_or_asleep_during.push(this.part);
     this.save();
   }
   save() {
-    this.record.bytes = loaded();
-    if (this.run) { this.run.pages[this.which] = this.record; write(this.run); }
+    this.record.files = loaded();
+    this.record.loaded_cold = this.record.files.some((f) => f.from === "cache") ? false : this.record.files.some((f) => f.from === "not told") ? null : true;
+    const run = runs().find((r) => r.run === this.run);
+    if (run && !run.finished) { run.pages[this.which] = this.record; write(run); }
+    this.say(false);
   }
-  fail(error: unknown) { this.record.error = String(error); this.save(); this.goOn(); }
-  finish() { this.record.finished = true; this.save(); this.goOn(); }
-  private goOn() {
-    if (!this.run) return;
-    const next = this.run.order[this.run.order.indexOf(this.which) + 1];
-    if (!next) { this.run.finished = true; write(this.run); }
-    setTimeout(() => location.replace(next ? `../${next}/?run=${this.fresh}` : "../?done=1"), 300);
+  end(error?: string) {
+    if (this.over) return;
+    if (error) this.record.error = error; else this.record.finished = true;
+    this.save();
+    this.over = true;
+    this.say(true);
   }
+  private say(over: boolean) { if (parent !== window) parent.postMessage({ trial: this.run, page: this.which, over }, location.origin); }
 }
-function loaded() {
-  const kinds: NonNullable<PageRecord["bytes"]> = {};
+function loaded(): Loaded[] {
   const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")] as PerformanceResourceTiming[];
-  for (const e of entries) {
-    const end = new URL(e.name).pathname.split(".").pop() ?? "";
-    const kind = end === "js" ? "code" : end === "wasm" ? "compiled code" : end === "png" ? "pictures" : end === "pck" ? "game file" : end === "bin" ? "data" : "page";
-    const k = (kinds[kind] ??= { files: 0, bytes: 0, over_the_network: 0, from_the_cache: 0 });
-    k.files++; k.bytes += e.encodedBodySize; k.over_the_network += e.transferSize;
-    if (e.transferSize === 0 && e.encodedBodySize > 0) k.from_the_cache++;
-  }
-  return kinds;
+  return entries.map((e) => {
+    const path = new URL(e.name).pathname, end = path.split(".").pop() ?? "", over = e.transferSize ?? 0, bytes = e.encodedBodySize ?? 0;
+    const kind = end === "js" ? "code" : end === "wasm" ? "compiled code" : end === "png" ? "pictures" : end === "bin" ? "data" : "page";
+    const told = e.transferSize !== undefined && (over > 0 || bytes > 0);
+    return { file: path.split("/").slice(-2).join("/"), kind, bytes, over_the_network: over, from: !told ? "not told" : over > 0 ? "network" : "cache" };
+  });
 }

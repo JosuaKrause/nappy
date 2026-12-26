@@ -4,10 +4,14 @@
 <title>Nappy: a trial of the walking people</title>
 <style>body{margin:0 auto;max-width:46rem;padding:1rem;background:#22252a;color:#eee;font:17px/1.45 system-ui,sans-serif}
 button{display:block;width:100%;margin:1rem 0;padding:1.1rem;font:inherit;font-size:1.25rem;font-weight:600;border:0;border-radius:.6rem;background:#e9b44c;color:#222}
-#save{background:#8fc7a0}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:.35rem .3rem;border-bottom:1px solid #444;text-align:right}th:first-child{text-align:left;font-weight:400}</style></head>
+#save{background:#8fc7a0}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:.35rem .3rem;border-bottom:1px solid #444;text-align:right;vertical-align:top}th:first-child{text-align:left;font-weight:400}
+#running{position:fixed;inset:0;background:#22252a;z-index:2}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#awake{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;margin:0;padding:.5rem .7rem;border-radius:.5rem;background:#000b;pointer-events:none}[hidden]{display:none!important}</style></head>
 <body><h1>The walking people, two ways</h1>
+<p id="what"></p>
 <p>The same people walk the same streets in Rust and in TypeScript. One tap runs both, one after the other, in about a minute. Keep this page in front until the table is there.</p>
-<button id="go">Start the test</button><p id="says"></p><table id="table"></table><button id="save" hidden>Save the stats</button>
+<button id="go">Start the test</button><div id="says"></div><table id="table"></table><p id="kept"></p><button id="save" hidden>Save the stats</button>
 <p>The stats stay in this browser until you save them. Nothing is sent anywhere.</p>
+<div id="running" hidden><p id="awake" hidden>This browser does not keep the screen on: touch the screen now and then, or switch the automatic lock off, until the table is there.</p></div>
 <script type="module" src="start.js"></script></body>
 </html>

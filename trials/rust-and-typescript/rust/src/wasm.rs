@@ -39,11 +39,9 @@ pub extern "C" fn room(size: usize) -> *mut u8 {
     })
 }
 #[no_mangle]
-pub extern "C" fn people(count: usize, upright: bool) {
+pub extern "C" fn people(count: usize) {
     page(|p| {
-        let mut slice = Slice::new(&p.file, count, true);
-        slice.turn_the_view(upright);
-        p.slice = Some(slice);
+        p.slice = Some(Slice::new(&p.file, count, true));
     })
 }
 #[no_mangle]

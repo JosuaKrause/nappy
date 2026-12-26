@@ -1,7 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Walking trial: typescript</title><style>body{margin:0;background:#22252a;color:#eee;font:17px/1.45 system-ui,sans-serif}canvas{position:fixed;inset:0;margin:auto;background:#7d6f63}p{position:fixed;left:12px;top:6px;margin:0;z-index:1}</style></head>
+<title>Walking trial: typescript</title><style>body{margin:0;background:#22252a;color:#eee;font:17px/1.45 system-ui,sans-serif}canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;background:#000}p{position:fixed;left:12px;top:6px;margin:0;z-index:1}</style></head>
 <body><p>Loading</p><canvas></canvas>
-<script>const s = document.createElement("script"), run = new URLSearchParams(location.search).get("run"); s.type = "module"; s.src = "page.js" + (run ? "?fresh=" + run : ""); document.body.append(s)</script></body>
+<script>
+const run = new URLSearchParams(location.search).get("run") ?? Date.now().toString(36);
+function code(again) {
+  const s = document.createElement("script");
+  s.type = "module"; s.src = `page.js?fresh=${run}-typescript${again}`;
+  s.onerror = () => {
+    if (!again) return code("-again");
+    document.querySelector("p").textContent = "Stopped. The page's code did not load, tried twice.";
+    if (parent !== window) parent.postMessage({ trial: run, page: "typescript", over: true, error: "The page's code did not load, tried twice" }, location.origin);
+  };
+  document.body.append(s);
+}
+code("");
+</script></body>
 </html>

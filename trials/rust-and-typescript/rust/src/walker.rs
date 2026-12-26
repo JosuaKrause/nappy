@@ -149,6 +149,8 @@ impl Walker {
             unseen_step: NOWHERE,
         }
     }
+    /// The ticks his plan still holds, and how many of them pass without a question, as one number.
+    pub fn how_his_plan_stands(&self) -> f32 { (self.plan_ticks * 1000 + self.quiet) as f32 }
     fn along(&self) -> f64 { (if self.vertical { self.at.1 } else { self.at.0 }) as f64 }
     fn cross(&self) -> f64 { (if self.vertical { self.at.0 } else { self.at.1 }) as f64 }
     fn heading(&self) -> V { if self.vertical { V(0.0, self.direction as f32) } else { V(self.direction as f32, 0.0) } }
