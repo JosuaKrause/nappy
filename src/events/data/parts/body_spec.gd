@@ -37,7 +37,7 @@ enum Lie {
 	## Drawn as a spread across its street (`as_a_spread()`): segments or a whole scene fitted across
 	## the body's reach, laid along whichever axis `BodyStance.lies_vertically_at()` picks for the
 	## street it stands on (`SpreadLook._draw_spread`, and
-	## `SpreadLook._draw_wide_scene` for the three seal pictures wide enough to span the street, each
+	## `SpreadLook._draw_wide_scene` for the seal pictures wide enough to span the street, each
 	## with an authored east-west asset, `EventPictures.wide_scene_texture`). A junction has no
 	## single street for the spread's axis, so `RowGround.tiles_for()` offers a spread no corner.
 	SPREAD,
@@ -197,6 +197,8 @@ var _row_on_the_road := &""
 ## The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
 ## (`BodyPiece`).
 var _pieces: Array[BodyPiece] = []
+## Who stands beside it (`with_people_beside()`), in the same frame.
+var _people_beside: Array[BodyPiece] = []
 var _solid_when := SolidWhen.ALWAYS
 var _stands_as := StandsAs.UNDECLARED
 var _when_it_stops := WhenItStops.UNDECLARED
@@ -327,18 +329,11 @@ func spanning(span: Span) -> BodySpec:
 
 ## **The same body at the length a street of `street`'s width gives it**: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
 ## half the street for `Span.WHOLE_STREET`, and a capsule of half the road kept to its own rounding for
-## `Span.ROAD`, its pieces fitted to the street's road (`BodyPiece.on_a_road_of()`: the crash's two cars cover
-## the road of any street). Itself where it takes its length from no street, and for a street that gives the
-## length and the road it has, so a street the row was written for hands back the same value.
+## `Span.ROAD`. Its pieces are things of a size of their own and stay as they are. Itself where it takes its length from no
+## street, and for a street that gives the length it has, so a street the row was written for hands back the same value.
 func on_a_street_of(street: StreetSection) -> BodySpec:
 	if _span == Span.NONE or _shape == null:
 		return self
-	var pieces: Array[BodyPiece] = []
-	var refitted := false
-	for piece in _pieces:
-		var fitted := piece.on_a_road_of(street.road_px())
-		refitted = refitted or fitted != piece
-		pieces.append(fitted)
 	var half_run := 0.5 * street.width_px()
 	var shape: GroundShape = null
 	match _span:
@@ -349,11 +344,10 @@ func on_a_street_of(street: StreetSection) -> BodySpec:
 		_:
 			var rounding := _shape.rounding_radius()
 			shape = GroundShape.segment(maxf(0.0, 0.5 * street.road_px() - rounding), rounding)
-	if is_equal_approx(shape.reach(), _shape.reach()) and not refitted:
+	if is_equal_approx(shape.reach(), _shape.reach()):
 		return self
 	var spec := _copy()
 	spec._shape = shape
-	spec._pieces = pieces
 	return spec._made()
 
 ## Whether it takes its length from the street it stands on (`spanning()`).
@@ -374,6 +368,14 @@ func spans_the_road() -> bool:
 func in_pieces(pieces: Array[BodyPiece]) -> BodySpec:
 	var spec := _copy()
 	spec._pieces = pieces
+	return spec._made()
+
+## **The same body with somebody standing at each of `people` beside it**: she is stopped by them as by it, and a walker
+## of the crowd goes round them, since each takes the tile under his feet (`EventSpawner.footprint_of()`). What is asked
+## of the body's own reach (`solid_reach()`) knows nothing of them.
+func with_people_beside(people: Array[BodyPiece]) -> BodySpec:
+	var spec := _copy()
+	spec._people_beside = people
 	return spec._made()
 
 ## The same body, solid once its notice ends rather than from its first frame.
@@ -584,6 +586,10 @@ func pieces() -> Array[BodyPiece]:
 func declared_pieces() -> Array[BodyPiece]:
 	return _pieces
 
+## Who stands beside it and stops her, each a piece at his feet; nobody for almost every row.
+func people_beside() -> Array[BodyPiece]:
+	return _people_beside
+
 ## When its body is solid to her: from its first frame, once it starts, or while a boom's arm is
 ## down.
 func solid_from() -> SolidWhen:
@@ -637,7 +643,7 @@ func _made() -> BodySpec:
 	if not _pieces.is_empty():
 		_laid = _pieces
 	elif _shape != null:
-		_laid = [BodyPiece.at(0.0, 0.0, _shape)] as Array[BodyPiece]
+		_laid = [BodyPiece.whole(_shape)] as Array[BodyPiece]
 	else:
 		_laid = []
 	return self
@@ -652,6 +658,7 @@ func _copy() -> BodySpec:
 	spec._row_on_the_road = _row_on_the_road
 	spec._solid = _solid
 	spec._pieces = _pieces
+	spec._people_beside = _people_beside
 	spec._solid_when = _solid_when
 	spec._stands_as = _stands_as
 	spec._when_it_stops = _when_it_stops

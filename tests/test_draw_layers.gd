@@ -273,17 +273,16 @@ static func _slices_in(layer: Node) -> int:
 	return count
 
 ## **Every long picture the item names is drawn in slices**, not only the spreads: the protest's rank and the firefight, one slice a figure, and the
-## three wide scenes, one a tile of their run.
+## two wide scenes, one a tile of their run, and the crash, one for its cars and one for each person.
 ## Each stands in a world in more than one slice, every slice ahead of its instance in the entity
 ## layer; a protest's back rank stands up the screen of its front rank; a wide scene's bands
 ## together cover its picture's run exactly, and end-on its slices rise toward the camera. The bands
-## are read off a recording drawer handed in (`tests/recording_event_drawer.gd`), over the same
-## atlas, so a crash's scenery is still built behind each slice: the part of
-## the picture each slice of a fallen tree was drawn with, and the band each slice's scenery was
-## cut to.
+## are read off a recording drawer handed in (`tests/recording_event_drawer.gd`): the part of the
+## picture each slice was drawn with.
 func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(CarCrash.PAGE)
 	for id: String in ["protest", "firefight", "fallen_tree", "car_accident",
 			"works_fence"]:
 		for vertical: bool in [false, true]:
@@ -313,7 +312,7 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 			if id == "protest" and slices.size() > 2:
 				t.check(slices[0].global_position.y < slices[slices.size() - 1].global_position.y,
 						"%s: the back rank stands up the screen of the front rank" % what)
-			if id in ["fallen_tree", "car_accident", "works_fence"]:
+			if id in ["fallen_tree", "works_fence"]:
 				var covered := 0.0
 				var bands := 0
 				for slice in slices:
@@ -321,10 +320,6 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 						if entry.kind == &"band":
 							covered += entry.band.size.y if vertical else entry.band.size.x
 							bands += 1
-				for entry in drawer.draws:
-					if entry.kind == &"scenery":
-						covered += entry.band.size.y if vertical else entry.band.size.x
-						bands += 1
 				t.check(bands == slices.size()
 						and is_equal_approx(covered, instance.row().obstructs_within() * 2.0),
 						"%s: its %d bands, one a slice, cover its run, %.1f of %.1f"
@@ -337,4 +332,5 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 					t.check(rising, "%s: each slice stands nearer the camera than the one before"
 							% what)
 			world.free()
+	atlas.release(CarCrash.PAGE)
 	atlas.release(&"events")
