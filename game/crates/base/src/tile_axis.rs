@@ -108,3 +108,6 @@ impl TileAxis {
         (self.start_within(within + 1) - self.start_within(within)) as f64
     }
 }
+
+#[cfg(test)]
+mod tests;

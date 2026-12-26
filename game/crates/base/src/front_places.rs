@@ -42,3 +42,6 @@ impl FrontPlaces {
         found
     }
 }
+
+#[cfg(test)]
+mod tests;

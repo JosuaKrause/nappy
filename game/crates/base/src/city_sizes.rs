@@ -360,3 +360,6 @@ impl StreetSizes {
         Self::new(sidewalk_px, road_px, self.sidewalk_tiles, road_tiles)
     }
 }
+
+#[cfg(test)]
+mod tests;

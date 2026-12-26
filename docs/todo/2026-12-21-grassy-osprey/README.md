@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-14-golden-pelican
+after: 2026-12-25-sandy-bunny
 
 # grassy-osprey — The truck that backs into a yard stands in an open yard gate · filed 2026-12-21
 

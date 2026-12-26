@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # olive-raven — The man comes out from behind the vehicle on the far side · filed 2026-12-14
 
