@@ -1,6 +1,7 @@
 //! Cars that drive on drawn streets, a few at a time, through the keeper's whole step: who is ahead in a lane, whose a
 //! junction is and what a barrier leaves of the road is decided there, and none of it by a car alone.
 
+mod boxes;
 mod figures;
 mod turning;
 
@@ -48,6 +49,8 @@ struct Street {
     focus: Vec2,
     orders: Vec<HerOrder>,
     told: Vec<Told>,
+    /// The picture, where it is not the whole city.
+    picture: Option<Rect>,
 }
 
 impl Street {
@@ -72,6 +75,7 @@ impl Street {
             focus: Vec2::new(lattice.up().middle_px(5), lattice.across().middle_px(5)),
             orders: Vec::new(),
             told: Vec::new(),
+            picture: None,
             kit,
             map,
         }
@@ -85,9 +89,10 @@ impl Street {
             today: &self.today,
         };
         let everything = Rect::at(Vec2::ZERO, city.world_size()).grow(1000.0);
+        let picture = self.picture.unwrap_or(everything);
         let view = CrowdView {
-            drawn: everything,
-            shown: everything,
+            drawn: picture,
+            shown: picture,
             square: everything,
         };
         let focus = self.focus;
@@ -404,8 +409,9 @@ fn a_car_warns_her_and_strikes_with_its_front_half_alone() {
     }
 }
 
-/// What a step of `CARS` cars and nobody else costs, timed from outside: a release build of the tests, run with `CARS` and
-/// `STEPS` in the environment, less the same run of no steps.
+/// What a step of `CARS` cars costs, timed from outside: a release build of the tests, run with `STEPS` in the
+/// environment, less the same run of no steps. `WALKERS` is the share of the first day's walkers beside them, none
+/// without it; with `HER` she stands on the sidewalk in the middle of a picture of the game's size.
 #[test]
 #[ignore = "a figure and no rule"]
 fn what_the_steps_of_the_cars_cost() {
@@ -413,19 +419,32 @@ fn what_the_steps_of_the_cars_cost() {
     let cars: f64 = read("CARS").unwrap_or(34.0);
     let steps = read("STEPS").unwrap_or(9000.0) as u32;
     let mut street = Street::new();
+    if std::env::var_os("HER").is_some() {
+        let half = Vec2::new(384.0, 244.0);
+        street.picture = Some(Rect::at(street.focus - half, half * 2.0));
+        let beside = street.lattice().up().road_px() * 0.5 + 16.0;
+        let here = street.focus + Vec2::new(beside, 64.0);
+        street.her = Some(HerNow::standing(here, Vec2::DOWN));
+    }
     let day = crate::keeper::DayOfTheCrowd {
         day: 1,
         focus: Some(street.focus),
         is_empty: false,
         is_city_view: false,
         walkers_uniformly: false,
-        walkers_by: 0.0,
+        walkers_by: read("WALKERS").unwrap_or(0.0),
         cars_by: cars / tuning::crowd_cars(1) as f64,
     };
     let mut draws = base::Random::new(4242);
     street.asked(|keeper, around| keeper.start_day(around, None, &day, &mut draws));
+    let bodies = street.keeper.bodies();
+    let cars_made = bodies
+        .iter()
+        .filter(|one| matches!(one.id, CrowdId::Car(_)));
+    let (cars_made, all) = (cars_made.count(), bodies.len());
+    println!("{cars_made} cars and {} walkers", all - cars_made);
+    assert_eq!(cars_made, cars as usize);
     for _ in 0..steps {
         street.step();
     }
-    assert_eq!(street.keeper.bodies().len(), cars as usize);
 }

@@ -7,10 +7,10 @@ use base::{Vec2, VehicleFootprint, tuning};
 use facts::{MoveId, MoveProposal};
 use ports::{CarId, LaneBodyNow};
 
-const REACH: f64 = 20.0;
+pub const REACH: f64 = 20.0;
 
 impl Street {
-    fn a_figure(&mut self, at: Vec2, has_parked: bool) -> MoveId {
+    pub fn a_figure(&mut self, at: Vec2, has_parked: bool) -> MoveId {
         let mut figure = MoveProposal::new(false);
         figure.use_body_radius(REACH);
         figure.be_walked_round(true);
