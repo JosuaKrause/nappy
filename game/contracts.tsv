@@ -141,3 +141,292 @@ the-event-manager	EventManager	EventPictures	moved	rows::event_pictures::ATLAS_G
 the-event-manager	PosterWalls	PosterArt	moved	rows::poster_art::Kind rows::poster_art::TEARS	
 walkers	CurbGround	CarTurn	moved	base::crowd_numbers::world	
 walkers	LaneMover	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
+
+## facts
+# `the-game::X` in a line of the kind `made` says that the root builds X's successor and hands it in: the part
+# names no maker. Where the old part makes one anew while the game runs (a view bag for each unit, an event's
+# behaviors, a warning's siting) the root hands in a maker and not a thing. What the part then asks of it is met by the
+# line `trait` of the same pair, where there is one.
+an-event	EventBehaviours	EventBarrierPost	made	the-game::EventBarrierPost	
+an-event	EventBehaviours	EventCarDriving	made	the-game::EventCarDriving	
+an-event	EventBehaviours	EventDeparture	made	the-game::EventDeparture	
+an-event	EventBehaviours	EventFlock	made	the-game::EventFlock	
+an-event	EventBehaviours	EventGrab	made	the-game::EventGrab	
+an-event	EventBehaviours	EventInvestigation	made	the-game::EventInvestigation	
+an-event	EventBehaviours	EventOfficer	made	the-game::EventOfficer	
+an-event	EventBehaviours	EventPursuit	made	the-game::EventPursuit	
+an-event	EventBehaviours	EventRouteWalk	made	the-game::EventRouteWalk	
+an-event	EventInstance	EventLooks	made	the-game::EventLooks	
+an-event	EventInstance	ThoughtPicture	made	the-game::ThoughtPicture	
+an-event	EventSurroundings	CityFronts	made	the-game::CityFronts	
+an-event	EventSurroundings	EventDrawer	made	the-game::EventDrawer	
+an-event	EventSurroundings	Navigator	made	the-game::Navigator	
+atlas-and-ground	SceneryGround	SeaWallSplash	made	the-game::SeaWallSplash	
+atlas-and-ground	SceneryGround	SouthWaterTile	made	the-game::SouthWaterTile	
+cars	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+cars	CarStrategy	LaneBerth	made	the-game::LaneBerth	
+cars	CarStrategy	LaneMover	moved	facts::map::crowd_lanes::lane_key	
+cars	CarStrategy	WayPastHer	made	the-game::WayPastHer	
+city-dressing	StreetFixturePlan	TutorialWalks	made	facts::ways::tutorial_route::TutorialWalks	
+city-making	CityGenerator	ClosurePlanner	trait	facts::map::city_map::CityMap::home_street facts::map::today::CityNow::calm_areas facts::ways::calm_edge::CalmArea	
+city-making	CityGenerator	RegionPlanner	moved	facts::map::city_map::CityMap::ground_region_of facts::map::city_map::CityMap::home_region facts::map::city_draft::CityDraft::record_junction_regions	
+city-making	CityGenerator	RouteTree	made	facts::ways::route_tree::RouteTree	
+city-making	CityGenerator	TutorialRoute	made	facts::ways::tutorial_route::TutorialRoute	
+closures-and-regions	ClosurePlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
+closures-and-regions	FireStreets	TutorialRoute	moved	facts::map::city_map::CityMap::is_a_precinct	
+closures-and-regions	NarrowTargetPool	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
+closures-and-regions	RegionPlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
+closures-and-regions	RegionPlanner	SealPlanner	moved	facts::plan::barriers::place_hard_on facts::plan::barriers::lights_in_a_wall facts::plan::barriers::alley_mouth_wall facts::plan::barriers::sealed_draft facts::plan::barriers::sealed_variant	
+crowd-keeper	Crowd	CarEntryHold	made	the-game::CarEntryHold	
+crowd-keeper	Crowd	ClearGround	made	the-game::ClearGround	
+crowd-keeper	Crowd	CrowdField	made	the-game::CrowdField	
+crowd-keeper	Crowd	CurbPlaces	made	the-game::CurbPlaces	
+crowd-keeper	Crowd	GapInTheTraffic	made	the-game::GapInTheTraffic	
+crowd-keeper	Crowd	LanePlaces	made	the-game::LanePlaces	
+crowd-keeper	Crowd	Navigator	made	the-game::Navigator	
+crowd-keeper	Crowd	PanTimetable	made	the-game::PanTimetable	
+crowd-keeper	Crowd	PeopleOnTheRoad	made	the-game::PeopleOnTheRoad	
+crowd-keeper	Crowd	TrafficIndex	made	the-game::TrafficIndex	
+crowd-keeper	Crowd	WalkerDoorHold	made	the-game::WalkerDoorHold	
+crowd-keeper	Crowd	WayPastHer	made	the-game::WayPastHer	
+crowd-keeper	CrowdAgent	CarLook	made	the-game::CarLook	
+crowd-keeper	CrowdAgent	WalkerLook	made	the-game::WalkerLook	
+dawn-draws	DayReach	EventScheduler	moved	facts::plan::placing::blocked_by facts::plan::placing::owed_to_her_walk	
+dawn-draws	MarbleDrawJob	EventScheduler	moved	facts::plan::placing::blocked_by facts::plan::placing::owed_to_her_walk	
+dawn-draws	UnitFills	ViewBag	made	the-game::ViewBag	
+dawn-draws	WholeWalkBag	ViewBag	made	the-game::ViewBag	
+dawn-phases	CalmAreas	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
+dawn-phases	CalmAreas	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+dawn-phases	DawnContext	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+dawn-phases	DawnContext	FireStreets	trait	facts::ways::day_streets::FireStreets	
+dawn-phases	DawnContext	RouteGroundRule	made	the-game::RouteGroundRule	
+dawn-phases	DawnContext	RouteLineGround	made	the-game::RouteLineGround	
+dawn-phases	DawnContext	StreetInvalidation	made	the-game::StreetInvalidation	
+dawn-phases	DawnContext	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+dawn-phases	DawnContext	WalkGround	made	the-game::WalkGround	
+dawn-phases	DawnDraw	DayUnits	made	the-game::DayUnits	
+dawn-phases	DawnDraw	MarbleDraw	made	the-game::MarbleDraw	
+dawn-phases	DawnDraw	RuledLocationGround	made	the-game::RuledLocationGround	
+dawn-phases	DawnDraw	UnitDraw	made	the-game::UnitDraw	
+dawn-phases	DawnDraw	UnitFills	made	the-game::UnitFills	
+dawn-phases	DawnDraw	WholeWalkBag	made	the-game::WholeWalkBag	
+dawn-phases	DawnScripted	RuledLocationGround	made	the-game::RuledLocationGround	
+dawn-phases	DawnSpoilers	ParkGroundRule	made	the-game::ParkGroundRule	
+dawn-phases	DawnTutorial	RuledLocationGround	made	the-game::RuledLocationGround	
+dawn-phases	DawnTutorial	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+dawn-phases	EventScheduler	FixtureGroundRule	made	the-game::FixtureGroundRule	
+dawn-phases	EventScheduler	RowGround	made	the-game::RowGround	
+dawn-phases	EventScheduler	StreetInvalidation	made	the-game::StreetInvalidation	
+dawn-phases	MastSites	RegionPlanner	moved	facts::map::city_map::CityMap::boundary_segments facts::map::city_map::CityMap::door_positions	
+day-flow	DayController	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::WalkPlace	
+day-flow	DayDirector	CarFreeStart	made	the-game::CarFreeStart	
+day-flow	DayDirector	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+day-flow	DayDirector	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::WalkPlace	
+day-flow	OpeningShot	HeldGround	made	the-game::HeldGround	
+day-flow	OpeningShot	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::WalkPlace	
+day-flow	WorldSimulation	StrollerFocus	made	the-game::StrollerFocus	
+escape-building	FinalePlanner	SealPlanner	moved	facts::plan::placing::runs_through	
+escape-building	InteriorScene	Navigator	made	the-game::Navigator	
+events-sent-to-her	EventDirector	Navigator	made	the-game::Navigator	
+events-sent-to-her	EventDirector	PlanBoxes	made	the-game::PlanBoxes	
+events-sent-to-her	EventDirector	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+events-sent-to-her	EventDirector	WayOn	made	the-game::WayOn	
+events-sent-to-her	EventsAhead	RouteTree	trait	facts::ways::route_tree::RouteTree	
+events-sent-to-her	EventsAhead	SpawnSiting	made	the-game::SpawnSiting	
+events-sent-to-her	NearbyPlans	PlanBoxes	made	the-game::PlanBoxes	
+events-sent-to-her	PendingWarning	AskedAgain	made	the-game::AskedAgain	
+events-sent-to-her	PendingWarning	Navigator	made	the-game::Navigator	
+events-sent-to-her	PendingWarning	SpawnSiting	made	the-game::SpawnSiting	
+events-sent-to-her	SitedGround	FireStreets	made	facts::ways::day_streets::FireStreets	
+events-sent-to-her	SitedGround	MastSites	moved	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
+events-sent-to-her	SitingMaker	FireStreets	trait	facts::ways::day_streets::FireStreets	
+events-sent-to-her	SitingMaker	PlanBoxes	made	the-game::PlanBoxes	
+events-sent-to-her	SitingMaker	RouteTree	trait	facts::ways::route_tree::RouteTree	
+events-sent-to-her	SitingMaker	RuledLocationGround	made	the-game::RuledLocationGround	
+events-sent-to-her	SitingMaker	StreetInvalidation	made	the-game::StreetInvalidation	
+events-sent-to-her	WalkEvents	CalmAreas	trait	facts::plan::day_events::CalmAreas	
+events-sent-to-her	WalkSiting	PlanBoxes	made	the-game::PlanBoxes	
+events-sent-to-her	WalkSiting	RouteTree	trait	facts::ways::route_tree::RouteTree	
+events-that-chase	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground	
+events-that-drive-or-leave	EventCarBerth	LaneBerth	made	the-game::LaneBerth	
+events-that-drive-or-leave	EventCarDriving	TrailingBack	made	the-game::TrailingBack	
+events-that-drive-or-leave	EventCarDriving	WayPastHer	made	the-game::WayPastHer	
+events-that-drive-or-leave	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
+events-that-drive-or-leave	EventRouteWalk	EventDoorQueue	made	the-game::EventDoorQueue	
+events-that-drive-or-leave	WayOn	LongTurn	made	the-game::LongTurn	
+figures	PanTimetable	LaneRun	moved	facts::map::crowd_lanes::lanes_of_the_cars facts::map::crowd_lanes::LaneRun	
+finding-the-way	SpawnSiting	EventScheduler	moved	facts::plan::day_events::ground_of	
+frame-figures	RouteLines	RouteTree	trait	facts::ways::route_tree::RouteTree	
+her	Stroller	CarryingFigure	made	the-game::CarryingFigure	
+her	Stroller	PushingFigure	made	the-game::PushingFigure	
+hints	BackToRouteWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	ChalkMarkWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	CrossStreetWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	HeadHomeWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	HerWay	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	HintPictures	ThoughtPicture	made	the-game::ThoughtPicture	
+hints	HintWatch	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	HintWatcher	ThoughtPicture	made	the-game::ThoughtPicture	
+hints	HintWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	SeenThingWatcher	ThoughtPicture	made	the-game::ThoughtPicture	
+hints	SeenThingWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	SeenThings	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	TurnBackWatcher	ThoughtPicture	made	the-game::ThoughtPicture	
+hints	TurnBackWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	TurnHereWatcher	ThoughtPicture	made	the-game::ThoughtPicture	
+hints	TurnHereWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	UseZebraWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	WalkThroughHutWatcher	ThoughtPicture	made	the-game::ThoughtPicture	
+hints	WalkThroughHutWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	WayToParkWatcher	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+hints	WayToRoute	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::Bend	
+houses	Building	ShadeArea	made	the-game::ShadeArea	
+houses	Building	WindowDeal	made	the-game::WindowDeal	
+houses	CityDressing	StreetLamps	made	the-game::StreetLamps	
+houses	RoofSilhouettes	ShadeArea	made	the-game::ShadeArea	
+looks-of-people-and-animals	EventLook	StandingMotion	made	the-game::StandingMotion	
+looks-of-people-and-animals	FigureLook	Rant	made	the-game::Rant	
+looks-of-people-and-animals	PursuerLook	PursuerPose	made	the-game::PursuerPose	
+looks-of-vehicles-and-barriers	EventVehicleLook	VehicleLamps	made	the-game::VehicleLamps	
+looks-of-vehicles-and-barriers	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
+looks-of-vehicles-and-barriers	RoadblockLook	RoadblockPieces	made	the-game::RoadblockPieces	
+park-people	ParkThing	FountainWater	made	the-game::FountainWater	
+park-people	ParkThing	LampLight	made	the-game::LampLight	
+park-people	ParkTrees	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+picture-tables	EventDrawer	EventScenery	made	the-game::EventScenery	
+picture-tables	EventLooks	BoomLook	made	the-game::BoomLook	
+picture-tables	EventLooks	ChargingDogLook	made	the-game::ChargingDogLook	
+picture-tables	EventLooks	CheckpointLook	made	the-game::CheckpointLook	
+picture-tables	EventLooks	CrashLook	made	the-game::CrashLook	
+picture-tables	EventLooks	DogWalkerLook	made	the-game::DogWalkerLook	
+picture-tables	EventLooks	EventLook	made	the-game::EventLook	
+picture-tables	EventLooks	EventVehicleLook	made	the-game::EventVehicleLook	
+picture-tables	EventLooks	FigureLook	made	the-game::FigureLook	
+picture-tables	EventLooks	FireLook	made	the-game::FireLook	
+picture-tables	EventLooks	FlockLook	made	the-game::FlockLook	
+picture-tables	EventLooks	LeafBlowerLook	made	the-game::LeafBlowerLook	
+picture-tables	EventLooks	LooseDogLook	made	the-game::LooseDogLook	
+picture-tables	EventLooks	PursuerLook	made	the-game::PursuerLook	
+picture-tables	EventLooks	RankLook	made	the-game::RankLook	
+picture-tables	EventLooks	RatLook	made	the-game::RatLook	
+picture-tables	EventLooks	RoadblockLook	made	the-game::RoadblockLook	
+picture-tables	EventLooks	SidewalkFillingLook	made	the-game::SidewalkFillingLook	
+picture-tables	EventLooks	SpreadLook	made	the-game::SpreadLook	
+picture-tables	EventLooks	SteamLook	made	the-game::SteamLook	
+picture-tables	EventLooks	StreetLoopLook	made	the-game::StreetLoopLook	
+picture-tables	EventPictures	ModelledVehicle	made	the-game::ModelledVehicle	
+picture-tables	EventPictures	ThoughtPicture	made	the-game::ThoughtPicture	
+resistance	RaidVans	FixtureGroundRule	made	the-game::FixtureGroundRule	
+resistance	RaidVans	PlanBuilder	moved	facts::plan::placing::unplanned_heading facts::plan::placing::park_along	
+resistance	ResistanceDirector	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
+resistance	ResistanceDirector	DayReach	made	the-game::DayReach	
+resistance	ResistanceDirector	FixtureGroundRule	made	the-game::FixtureGroundRule	
+resistance	ResistanceDirector	KeptWalkField	made	the-game::KeptWalkField	
+resistance	ResistanceDirector	MarkReach	moved	facts::plan::placing::mark_reach facts::plan::placing::mark_rings	
+resistance	ResistanceDirector	MastSites	moved	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
+resistance	ResistanceDirector	NarrowTargetPool	moved	facts::plan::placing::narrow_target_tiles	
+resistance	ResistanceDirector	Navigator	made	the-game::Navigator	
+resistance	ResistanceDirector	PlanBuilder	trait	facts::plan::placing::unplanned_heading facts::plan::placing::park_along	
+resistance	ResistanceDirector	RuledRoadblockGround	moved	facts::plan::placing::tiles_touching	
+resistance	ResistanceDirector	SpawnSiting	made	the-game::SpawnSiting	
+resistance	ResistanceDirector	WalkEvents	made	the-game::WalkEvents	
+resistance	ResistanceDirector	WayConfirmation	made	the-game::WayConfirmation	
+resistance	ResistanceHappenings	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
+resistance	ResistanceHappenings	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+resistance	ResistanceHappenings	Navigator	made	the-game::Navigator	
+resistance	ResistanceHappenings	ParkCordon	made	the-game::ParkCordon	
+resistance	ResistanceHappenings	ParkCordonGround	made	the-game::ParkCordonGround	
+resistance	ResistanceHappenings	PlanBuilder	trait	facts::plan::placing::unplanned_heading facts::plan::placing::park_along	
+resistance	ResistanceHappenings	SpawnSiting	made	the-game::SpawnSiting	
+routes	RouteTree	ClosurePlanner	trait	facts::map::city_map::CityMap::home_street facts::map::today::CityNow::calm_areas facts::ways::calm_edge::CalmArea	
+routes	TutorialRoute	ClosurePlanner	trait	facts::map::city_map::CityMap::home_street facts::map::today::CityNow::calm_areas facts::ways::calm_edge::CalmArea	
+routes	TutorialRoute	SealPlanner	moved	facts::plan::placing::alley_mouth_rect	
+saves-and-counts	VisitCounter	TutorialRoute	trait	facts::ways::tutorial_route::WalkPlace	
+seals	SealPlanner	FireStreets	trait	facts::ways::day_streets::FireStreets	
+seals	SealPlanner	FixtureGroundRule	made	the-game::FixtureGroundRule	
+seals	SealPlanner	PlanBuilder	moved	facts::plan::placing::park_along	
+seals	SealPlanner	RowGround	moved	facts::plan::placing::ends_at_its_corners	
+seals	SealPlanner	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute::mouth_key facts::map::city_map::CityMap::is_a_precinct	
+street-judge	KeptRoadRule	FireStreets	trait	facts::ways::day_streets::FireStreets	
+street-judge	OneSidewalkOpenRule	EventScheduler	moved	facts::plan::day_events::ground_of	
+street-judge	RouteSidewalkRule	EventScheduler	moved	facts::plan::day_events::ground_of	
+street-judge	RowGround	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+street-judge	RowGround	RoadsToAFront	made	the-game::RoadsToAFront	
+street-judge	StreetInvalidation	FireStreets	trait	facts::ways::day_streets::FireStreets	
+street-things	City	Building	made	the-game::Building	
+street-things	City	CityEdge	made	the-game::CityEdge	
+street-things	City	ClosurePlanner	moved	facts::ways::road_closure::RoadClosure facts::map::city_map::CityMap::calm_area_rect	
+street-things	City	FireStreets	moved	facts::ways::day_streets::FireStreets	
+street-things	City	GarbageSacks	made	the-game::GarbageSacks	
+street-things	City	GroundLayers	made	the-game::GroundLayers	
+street-things	City	GroundRecipe	made	the-game::GroundRecipe	
+street-things	City	Navigator	made	the-game::Navigator	
+street-things	City	ParkFigure	made	the-game::ParkFigure	
+street-things	City	ParkThing	made	the-game::ParkThing	
+street-things	City	QuayLantern	made	the-game::QuayLantern	
+street-things	City	QuayRail	made	the-game::QuayRail	
+street-things	City	RegionPlanner	moved	facts::ways::region_plan::RegionPlan facts::map::city_map::CityMap::region_has_calm	
+street-things	City	RoofShadows	made	the-game::RoofShadows	
+street-things	City	RoofSilhouettes	made	the-game::RoofSilhouettes	
+street-things	City	RoomRunner	made	the-game::RoomRunner	
+street-things	City	RouteTree	made	facts::ways::route_tree::RouteTree	
+street-things	City	SceneryResidency	made	the-game::SceneryResidency	
+street-things	City	StreetLamps	made	the-game::StreetLamps	
+street-things	City	TakenGround	made	the-game::TakenGround	
+street-things	City	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+street-things	City	TutorialWalks	trait	facts::ways::tutorial_route::TutorialWalks	
+street-things	LampLight	LampShine	made	the-game::LampShine	
+street-things	WalkLight	LampShine	made	the-game::LampShine	
+the-cordon	CordonOfficer	DroppingArm	made	the-game::DroppingArm	
+the-cordon	CordonOfficer	StandingMotion	made	the-game::StandingMotion	
+the-cordon	ParkCordon	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+the-cordon	ParkCordon	HandPlaces	made	the-game::HandPlaces	
+the-cordon	ParkLeaver	WalkerFigure	made	the-game::WalkerFigure	
+the-event-manager	DayPlanner	CalmAreas	made	facts::plan::day_events::CalmAreas	
+the-event-manager	DayPlanner	DawnContext	made	the-game::DawnContext	
+the-event-manager	DayPlanner	EventScheduler	made	facts::plan::day_plan::DayPlan	
+the-event-manager	DayPlanner	PlanBuilder	trait	facts::plan::placing::unplanned_heading	
+the-event-manager	DayPlanner	ResistanceDirector	moved	facts::plan::placing::target_ground	
+the-event-manager	DayPlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-event-manager	DayPlanner	SealPlanner	moved	facts::plan::day_plan::DayPlan	
+the-event-manager	EventManager	CalmAreas	trait	facts::plan::day_events::CalmAreas	
+the-event-manager	EventManager	DayReach	made	the-game::DayReach	
+the-event-manager	EventManager	EncounterWatch	made	the-game::EncounterWatch	
+the-event-manager	EventManager	EventDirector	made	the-game::EventDirector	
+the-event-manager	EventManager	EventsAhead	made	the-game::EventsAhead	
+the-event-manager	EventManager	PlacementPictures	made	the-game::PlacementPictures	
+the-event-manager	EventManager	PlanBuilder	made	facts::plan::placing::unplanned_heading	
+the-event-manager	EventManager	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-event-manager	EventManager	SetOffWatch	made	the-game::SetOffWatch	
+the-event-manager	EventManager	SitingMaker	made	the-game::SitingMaker	
+the-event-manager	EventManager	SpawnSiting	made	the-game::SpawnSiting	
+the-event-manager	EventManager	StreetInvalidation	moved	facts::plan::placing::room_around	
+the-event-manager	EventManager	WalkEvents	made	the-game::WalkEvents	
+the-event-manager	EventManager	WayOn	made	the-game::WayOn	
+the-event-manager	EventSpawner	AskedAgain	made	the-game::AskedAgain	
+the-event-manager	EventSpawner	BuildingFire	made	the-game::BuildingFire	
+the-event-manager	EventSpawner	EventInstance	made	the-game::EventInstance	
+the-event-manager	EventSpawner	PendingWarning	moved	facts::plan::placing::place_on_its_road facts::plan::placing::reach_with_the_growth	
+the-event-manager	EventSpawner	PlanBuilder	moved	facts::plan::placing::unplanned_heading	
+the-event-manager	EventSpawner	RoadsToAFront	made	the-game::RoadsToAFront	
+the-event-manager	EventStreaming	PlansWithinReach	made	the-game::PlansWithinReach	
+the-event-manager	EventWorld	EventSurroundings	made	the-game::EventSurroundings	
+the-event-manager	EventWorld	MastSites	trait	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
+the-event-manager	EventWorld	PlanBuilder	trait	facts::plan::placing::unplanned_heading	
+the-event-manager	PosterWalls	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-event-manager	ShotEvents	EventInstance	made	the-game::EventInstance	
+the-run-log	Telemetry	BurstRecorder	made	the-game::BurstRecorder	
+the-run-log	Telemetry	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-run-log	Telemetry	TelemetryPictureWriter	made	the-game::TelemetryPictureWriter	
+the-run-log	Telemetry	TelemetryShots	made	the-game::TelemetryShots	
+the-run-log	Telemetry	TelemetryViewportScreen	made	the-game::TelemetryViewportScreen	
+the-run-log	TelemetryMap	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-run-log	TelemetryObserver	FrameWatch	made	the-game::FrameWatch	
+the-run-log	TelemetryObserver	RouteTree	trait	facts::ways::route_tree::RouteTree	
+walkers	LaneMover	CarStrategy	made	the-game::CarStrategy	
+walkers	LaneStrategy	WayPastHer	made	the-game::WayPastHer	
+water-and-edge	CityEdge	LampLight	made	the-game::LampLight	
+water-and-edge	CityEdge	LampShine	made	the-game::LampShine	
+water-and-edge	QuayLantern	LampLight	made	the-game::LampLight	
+crowd-keeper	Crowd	GiveWay	moved	facts::map::marks_and_lights::TrafficSignals::is_red	
+events-that-drive-or-leave	EventCarDriving	GiveWay	moved	facts::map::marks_and_lights::TrafficSignals::is_red	
