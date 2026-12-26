@@ -7,33 +7,32 @@ use base::floats::{maxf, minf};
 use base::{Cell, OrderedMap, tuning, vehicle_touch::VehicleTouch};
 use facts::{RoadShare, TrafficSignals};
 use ports::WalkOver;
-use std::cell::RefCell;
 
 /// The cars near each junction are gathered every third step, at the first question of it, so a step in which nobody waits
-/// at a curb gathers nothing. A question changes what is gathered and nothing else, hence the cell: it is lent out in
-/// [`GapInTheTraffic::is_there`] alone, which asks nobody back.
-#[derive(Clone, Debug, Default)]
-pub struct GapInTheTraffic {
-    gathered: RefCell<Gathered>,
-}
-
+/// at a curb gathers nothing.
 #[derive(Clone, Debug)]
-struct Gathered {
+pub struct GapInTheTraffic {
     /// By junction, each car by its line in the road's list. A junction with no car keeps its empty list.
     at: OrderedMap<Cell, Vec<usize>>,
     ago: u32,
 }
 
-impl Default for Gathered {
+impl Default for GapInTheTraffic {
     fn default() -> Self {
         Self {
             at: OrderedMap::new(),
-            ago: GapInTheTraffic::GATHERS_EVERY,
+            ago: Self::GATHERS_EVERY,
         }
     }
 }
 
-impl Gathered {
+impl GapInTheTraffic {
+    /// Of the time somebody takes to the car's strip a car may take this much to be past it.
+    pub const PASSES_WITHIN: f64 = 0.8;
+    pub const GATHERS_EVERY: u32 = 3;
+    /// Seconds somebody lets the cars of a main road go first where its lights are dark.
+    pub const A_WALKER_WAITS: f64 = 5.0;
+
     fn gather(&mut self, cars: &[CarOnTheStreet], streets: &TheStreets) {
         self.ago = 0;
         for (_, there) in self.at.iter_mut() {
@@ -50,22 +49,12 @@ impl Gathered {
             }
         }
     }
-}
-
-impl GapInTheTraffic {
-    /// Of the time somebody takes to the car's strip a car may take this much to be past it.
-    pub const PASSES_WITHIN: f64 = 0.8;
-    pub const GATHERS_EVERY: u32 = 3;
-    /// Seconds somebody lets the cars of a main road go first where its lights are dark.
-    pub const A_WALKER_WAITS: f64 = 5.0;
-
     pub fn a_step_goes_by(&mut self) {
-        let gathered = self.gathered.get_mut();
-        gathered.ago = gathered.ago.saturating_add(1);
+        self.ago = self.ago.saturating_add(1);
     }
     /// Asked by a walker at the curb. `cars` is the road's own list, as every car is now.
     pub fn is_there(
-        &self,
+        &mut self,
         over: &WalkOver,
         cars: &[CarOnTheStreet],
         streets: &TheStreets,
@@ -75,9 +64,8 @@ impl GapInTheTraffic {
         if over.pace <= 0.0 || road.comes_over(over.place, over.going) {
             return false;
         }
-        let mut gathered = self.gathered.borrow_mut();
-        if gathered.ago >= Self::GATHERS_EVERY {
-            gathered.gather(cars, streets);
+        if self.ago >= Self::GATHERS_EVERY {
+            self.gather(cars, streets);
         }
         let asked = Asked {
             over,
@@ -85,14 +73,14 @@ impl GapInTheTraffic {
             lights,
             is_theirs: is_the_cars_right(over, lights),
         };
-        let near = gathered.at.get(&over.junction).map_or(&[][..], |near| near);
+        let near = self.at.get(&over.junction).map_or(&[][..], |near| near);
         !near
             .iter()
             .filter_map(|line| cars.get(*line))
             .any(|car| asked.is_in_the_way(car))
     }
     pub fn empty(&mut self) {
-        *self.gathered.get_mut() = Gathered::default();
+        *self = Self::default();
     }
 }
 

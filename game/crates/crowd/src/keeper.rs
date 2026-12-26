@@ -30,9 +30,9 @@ use facts::{
 };
 use ports::{
     Alert, AlertSource, AroundTheCrowd, Burst, CameraWay, CarId, CarsMakeWay, ClearRuns,
-    CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CurbLines, HerNow, HerOrder,
-    HutLines, InLine, LaneBodyNow, LaneKey, Leader, PanOverTheCity, PannedCar, PassersBy, Seat,
-    SetDown, Streets, Told, Traffic, TurnNow, WalkerId,
+    CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CurbLines, HeldGround, HerNow,
+    HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, Leader, PanOverTheCity, PannedCar, PassersBy,
+    Seat, SetDown, Streets, Told, Traffic, TurnNow, WalkerId,
 };
 use rows::EventDef;
 use std::collections::VecDeque;
@@ -1563,7 +1563,7 @@ impl CarsMakeWay for Keeper {
             }
         }
     }
-    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>) {
+    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<HeldGround>) {
         // The whole city's hold covers a patch's, which changes nothing while it stands.
         if on.is_some() && self.grounds.road.holds_every_entry() {
             return;

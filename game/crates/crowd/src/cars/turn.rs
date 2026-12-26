@@ -567,6 +567,27 @@ impl Arcs {
             any: VehicleFootprint::of(base::vehicle_footprint::CROWD_CAR),
         }
     }
+    fn lays(&self) -> Lays<'_> {
+        Lays {
+            lattice: &self.lattice,
+            ground: &self.ground,
+            vehicle: &self.any,
+        }
+    }
+    /// The long vehicle's turn that `turn` stands for, `arc` being the circle it would be for any other: a turn whose
+    /// circle does not end where the turn does is a long vehicle's. `None` for one on a circle.
+    fn long_again(&self, arc: &CarTurn, turn: &TurnNow) -> Option<LongTurn> {
+        if arc.is_about_face() || arc.lands_at().distance_to(turn.exit) < 1.0 {
+            return None;
+        }
+        let entry = arc.entry();
+        let line = if entry.runs_up {
+            turn.entry.x()
+        } else {
+            turn.entry.y()
+        };
+        Some(self.long(entry, line, arc.exit(), turn.exit_corridor))
+    }
     /// The turn of a vehicle longer than a road is wide, from the lane `line` px across its street.
     fn long(&self, entry: LaneOfATurn, line: f64, exit: LaneOfATurn, corridor: i64) -> LongTurn {
         let street = self.lattice.streets(entry.runs_up);
@@ -626,25 +647,17 @@ impl Turns for Arcs {
         let turn = lays.into_an_arm(entry, across, i64::from(band), turning);
         ((turn.entry_along() - along) * direction >= 0.0).then(|| turn.now())
     }
-    /// A turn whose circle does not end where the turn does is a long vehicle's.
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
-        let lays = Lays {
-            lattice: &self.lattice,
-            ground: &self.ground,
-            vehicle: &self.any,
-        };
-        let arc = CarTurn::again(lays, turn);
-        if arc.is_about_face() || arc.lands_at().distance_to(turn.exit) < 1.0 {
-            return (arc.point_at(covered), arc.heading_at(covered));
+        let arc = CarTurn::again(self.lays(), turn);
+        match self.long_again(&arc, turn) {
+            Some(long) => long.along(covered),
+            None => (arc.point_at(covered), arc.heading_at(covered)),
         }
-        let entry = arc.entry();
-        let line = if entry.runs_up {
-            turn.entry.x()
-        } else {
-            turn.entry.y()
-        };
-        self.long(entry, line, arc.exit(), turn.exit_corridor)
-            .along(covered)
+    }
+    fn places_of_a_long_turn(&self, turn: &TurnNow) -> Vec<Vec2> {
+        let arc = CarTurn::again(self.lays(), turn);
+        self.long_again(&arc, turn)
+            .map_or_else(Vec::new, LongTurn::into_points)
     }
 }
 

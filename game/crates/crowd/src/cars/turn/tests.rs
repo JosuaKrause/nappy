@@ -144,3 +144,38 @@ fn a_late_turn_is_tighter_and_one_too_tight_is_refused() {
     let mut back = streets.lays().about_face(entry, across, 0.0, None);
     assert!(!back.tighten_to(1.0, across));
 }
+
+/// A leg is laid through the places, and the walkers and the crowd's cars ask a place so many px along: both are one way.
+#[test]
+fn a_long_vehicles_turn_goes_through_its_places_and_a_cars_has_none() {
+    let streets = streets();
+    let arcs = Arcs::new(&streets.lattice);
+    let engine = VehicleFootprint::of("fire_truck");
+    assert!(is_for(&engine) && !is_for(&streets.car));
+    let entry = lane(&streets, true, 1.0);
+    for out in [Cell::new(1, 0), Cell::new(-1, 0)] {
+        let asked = |vehicle: &VehicleFootprint| TurnAsk {
+            vehicle: *vehicle,
+            at: Vec2::new(line(&streets, entry), 0.0),
+            heading: Vec2::new(0.0, 1.0),
+            junction: Cell::new(3, 4),
+            out,
+        };
+        let car = arcs.turn_into_an_arm(&asked(&streets.car));
+        let car = car.expect("a car a block before the junction may turn");
+        assert!(arcs.places_of_a_long_turn(&car).is_empty());
+        let turn = arcs.turn_into_an_arm(&asked(&engine));
+        let turn = turn.expect("an engine a block before the junction may turn");
+        let places = arcs.places_of_a_long_turn(&turn);
+        assert!(places.len() > 10);
+        assert_eq!(places.first(), Some(&turn.entry));
+        assert_eq!(places.last(), Some(&turn.exit));
+        let mut covered = 0.0;
+        for pair in places.windows(2) {
+            assert!(arcs.along(&turn, covered).0.distance_to(pair[0]) < 0.01);
+            assert!(pair[0].distance_to(pair[1]) < 13.0);
+            covered += pair[0].distance_to(pair[1]);
+        }
+        assert!((covered - turn.length).abs() < 0.01);
+    }
+}

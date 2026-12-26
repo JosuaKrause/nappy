@@ -190,7 +190,7 @@ day-flow	DayController	TutorialRoute	trait	facts::ways::tutorial_route::Tutorial
 day-flow	DayDirector	CarFreeStart	made	the-game::CarFreeStart	
 day-flow	DayDirector	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
 day-flow	DayDirector	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::WalkPlace	
-day-flow	OpeningShot	HeldGround	made	the-game::HeldGround	
+day-flow	OpeningShot	HeldGround	made	ports::HeldGround	
 day-flow	OpeningShot	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute facts::ways::tutorial_route::WalkPlace	
 day-flow	WorldSimulation	StrollerFocus	made	the-game::StrollerFocus	
 escape-building	FinalePlanner	SealPlanner	moved	facts::plan::placing::runs_through	
@@ -219,7 +219,7 @@ an-event	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground
 an-event	EventCarBerth	LaneBerth	trait	ports::Berth	
 an-event	EventCarDriving	WayPastHer	trait	ports::PastHer ports::PastHerAnswer ports::Brakes	
 an-event	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
-an-event	WayOn	LongTurn	made	the-game::LongTurn	
+an-event	WayOn	LongTurn	made	ports::Turns::places_of_a_long_turn	
 figures	PanTimetable	LaneRun	moved	facts::map::crowd_lanes::lanes_of_the_cars facts::map::crowd_lanes::LaneRun	
 finding-the-way	SpawnSiting	EventScheduler	moved	facts::plan::placing::ground_of	
 frame-figures	RouteLines	RouteTree	trait	facts::ways::route_tree::RouteTree	

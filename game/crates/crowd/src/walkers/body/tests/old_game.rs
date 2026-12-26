@@ -10,11 +10,12 @@ use crate::walkers::{ClearGround, Curbs, Field, Huts, Kit, Walker};
 use base::{Cell, CitySizes, Json, OrderedMap, Rect, StreetId, StreetLattice, Vec2, tuning};
 use facts::{
     BodyOwner, CityMap, CityNow, CityState, ClosureKind, DawnWishes, GateId, HeldFor, MoveId,
-    MoveProposal, Moves, RoadClosure, RoadDugUp, RoadShare, Today, TrafficSignals, WorldMap,
+    MoveProposal, Moves, RoadClosure, RoadDugUp, RoadShare, Today, TrafficSignals,
 };
 use ports::{
-    ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, CurbLines, FakeField, FakePastHer, FakeWays,
-    HutLines, LaneBodyNow, LaneKey, RoadBefore, SetDown, Streets, Traffic, WalkOver, WalkerId,
+    ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, CurbLines, FakeField, FakePastHer,
+    FakeWays, HutLines, LaneBodyNow, LaneKey, RoadBefore, SetDown, Streets, Traffic, WalkOver,
+    WalkerId,
 };
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -227,7 +228,7 @@ impl Traffic for TheirCars {
         unreachable!("a walker holds no box")
     }
     /// The next answer of the old game, whoever asks: who asked is compared after the step.
-    fn has_a_gap(&self, over: &WalkOver, _: &TrafficSignals, _: &RoadShare) -> bool {
+    fn has_a_gap(&mut self, over: &WalkOver, _: &TrafficSignals, _: &RoadShare) -> bool {
         self.asked.borrow_mut().push((over.who, Question::of(over)));
         let next = self.answers.borrow_mut().pop_front();
         next.is_some_and(|(_, found)| found)
@@ -246,7 +247,7 @@ impl Traffic for TheirCars {
     fn told_to_stand(&mut self) -> Vec<WalkerId> {
         Vec::new()
     }
-    fn hold_entries(&mut self, _: Option<Vec<Rect>>) {}
+    fn hold_entries(&mut self, _: Option<ports::HeldGround>) {}
     fn let_entries_in(&mut self) {}
     fn holds_every_entry(&self) -> bool {
         false
@@ -301,7 +302,13 @@ fn ground(read: &mut Read, map: &CityMap, day: i64) -> Today {
         }
     }
     let dug_up: Vec<RoadDugUp> = (0..read.count())
-        .map(|_| RoadDugUp::new(rows::street_filling::roadworks(true), Vec2::ZERO, &read.cells()))
+        .map(|_| {
+            RoadDugUp::new(
+                rows::street_filling::roadworks(true),
+                Vec2::ZERO,
+                &read.cells(),
+            )
+        })
         .collect();
     today.close_streets(map, &closures, &dug_up);
     let closed = read.cells();
@@ -376,7 +383,7 @@ fn holds_to(name: &str) -> Result<(), String> {
     let has_all = read.yes();
     let map = city(seed);
     let mut today = ground(read, &map, day);
-    let kit = Kit::new(&map);
+    let kit = Kit::new(&map, &rows::PictureSizes::default());
     let mut curbs = Curbs::new(&map, kit.curb_grounds());
     let mut huts = Huts::new(map.lattice());
     let doors: Vec<(GateId, Vec2)> = (0..read.small())
@@ -525,7 +532,9 @@ fn holds_to(name: &str) -> Result<(), String> {
             if has_all {
                 let theirs = Walked::read(read);
                 if ours.bytes() != theirs.bytes() {
-                    return said(format!("walker {number}\n ours   {ours:?}\n theirs {theirs:?}"));
+                    return said(format!(
+                        "walker {number}\n ours   {ours:?}\n theirs {theirs:?}"
+                    ));
                 }
             }
             ours.write(&mut all);
@@ -646,6 +655,9 @@ fn walkers_walk_as_in_the_old_game() {
         .collect();
     names.sort();
     assert!(!names.is_empty(), "no walk in {}", folder.display());
-    let apart: Vec<String> = names.iter().filter_map(|name| holds_to(name).err()).collect();
+    let apart: Vec<String> = names
+        .iter()
+        .filter_map(|name| holds_to(name).err())
+        .collect();
     assert!(apart.is_empty(), "{}", apart.join("\n"));
 }
