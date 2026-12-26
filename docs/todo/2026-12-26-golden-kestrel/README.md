@@ -12,6 +12,8 @@ The thought is the cloud over her the first time the baby falls asleep in a run,
 
 **What moves is the place only.** The whole ask stands and is built in the game in Rust, not in the old game, which stands still in how it plays (inbox #2897 in calm-ibis). Pull request #2892 builds it in Godot and stays open as the source for the Rust one: the house symbol (`art/ui/hint_home.svg`), the pictures and clips of it, the probes that walk the arrow, and its records are on that branch.
 
+**Leaving #2892 out of the old game is the orchestrator's decision**, open to the player's overturn, taken after the third "not ready" on the work. The record sandy-bunny lists #2892 among the pull requests that go into the old game; this changes that.
+
 **The band `now`** is the filer's proposal, the note being one from playing.
 
 **Items.**

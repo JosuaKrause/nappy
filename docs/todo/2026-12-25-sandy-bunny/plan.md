@@ -603,9 +603,11 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 
 ### 14. The old game meanwhile, and the switch
 
-- **Finished first:** the pull requests that are nearly ready: #2891 (day 1's cars at the second crossing), #2898 (the
-  fallen house front) and #2899 (the army truck). Then the tag `last-godot`. The thought of home, a house and an arrow
-  in her cloud (#2892), is built in the game in Rust instead (golden-kestrel); its pull request stays open as the source.
+- **Finished first:** the pull requests that are nearly ready: #2891 (day 1's cars at the second crossing) and #2898 (the
+  fallen house front). Then the tag `last-godot`. Two more are built in the game in Rust instead, and their pull requests
+  stay open as the source: the thought of home, a house and an arrow in her cloud (#2892, golden-kestrel), and the army
+  truck at real size (#2899, golden-pelican). That is the orchestrator's decision, open to the player's overturn; the
+  record sandy-bunny lists both among what goes into the old game.
 - **Wait for the switch, open as they are:** #2640 (touching any moving car ends the day, but at its back), #2781 (the
   escape's street), #2762 (what shuts a whole street, as models) and #2748 (lit windows shine at dusk). They are brought up
   to date for the new game right after it ("need to update the PRs later for after the migration", inbox #2897 in
