@@ -58,3 +58,12 @@ fn a_push_too_weak_is_none() {
         "from there it grows evenly"
     );
 }
+
+#[test]
+fn a_key_let_go_takes_what_the_controls_held_of_it_with_it() {
+    let mut held = Held::default();
+    held.press(Action::Right, 1.0);
+    held.key(Key::Right, true);
+    held.key(Key::Right, false);
+    assert_eq!(held.way(), Vec2::ZERO);
+}

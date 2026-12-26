@@ -3,7 +3,7 @@
 
 use base::{GroundRule, Vec2};
 use controls::{Asked, Controls, Glass, Now, Side};
-use paint::FakePictures;
+use paint::{DrawList, FakePictures, Shape};
 use ports::{Key, Pointer, ScreenFit, ScreenInput};
 use rows::controls_mode::Mode;
 
@@ -143,6 +143,62 @@ impl Session {
     }
 }
 
+/// The controls draw with the numbers the old ones have, measured on what they draw.
+fn the_buttons_are_drawn_by(words: &mut Words, ground: &GroundRule) {
+    let name = |name: &str| (name.to_owned(), Vec2::new(128.0, 128.0));
+    let pictures = FakePictures(vec![name("ui/pause"), name("ui/run")]);
+    let mut controls = Controls::new(true, &pictures);
+    controls.set_mode(Mode::Joystick, Side::Left);
+    controls.match_the_pause(false);
+    let now = Session::new(true, false).now;
+    let mut press = |key| {
+        let key = ScreenInput::Key {
+            key,
+            is_down: true,
+            is_repeat: false,
+            has_modifier: false,
+        };
+        controls.take(key, true, &now, ground);
+        let mut list = DrawList::default();
+        controls.draw(None, ground, 1.0, &mut list);
+        list.drawn()
+            .iter()
+            .map(|thing| thing.what.clone())
+            .collect::<Vec<_>>()
+    };
+    let (walking, running) = (press(Key::Up), press(Key::Shift));
+    let painted = |what: &Shape| match what {
+        Shape::Picture { on, .. } => (on.center(), on.size.x() / 2.0 * 62.5 / 64.0),
+        Shape::Outline(points) | Shape::Line(points, _) => {
+            let around = if points.first() == points.last() {
+                &points[1..]
+            } else {
+                points
+            };
+            let sum = around.iter().fold(Vec2::ZERO, |sum, at| sum + *at);
+            let middle = sum / around.len() as f64;
+            (middle, middle.distance_to(points[0]))
+        }
+        _ => panic!("no button: {what:?}"),
+    };
+    let (pause, pause_radius) = painted(&walking[0]);
+    let (ring, ring_radius) = painted(&walking[2]);
+    let (knob, knob_radius) = painted(&walking[3]);
+    let near = |here: f64, old: f64| assert!((here - old).abs() < 0.01, "{here} for {old}");
+    near(pause.distance_to(words.place()), 0.0);
+    let measured = [
+        pause_radius,
+        ring_radius,
+        painted(&walking[1]).1,
+        knob_radius,
+        knob.distance_to(ring),
+        painted(&running[3]).1 / knob_radius,
+    ];
+    for here in measured {
+        near(here, f64::from(words.part()));
+    }
+}
+
 #[test]
 fn the_same_touches_give_the_same_way() {
     let folder = std::env::var("OLD_GAME_ANSWERS")
@@ -151,7 +207,7 @@ fn the_same_touches_give_the_same_way() {
         .expect("the old game's answers stand beside the tests");
     let ground = GroundRule::shipped();
     let mut session = Session::new(false, false);
-    let (mut asked, mut windows, mut wrong) = (0, 0, Vec::new());
+    let (mut asked, mut windows, mut numbers, mut wrong) = (0, 0, 0, Vec::new());
     for (number, line) in answers.lines().enumerate() {
         let (what, rest) = line.split_once(' ').unwrap_or((line, ""));
         let mut words = Words(rest.split_whitespace());
@@ -171,6 +227,10 @@ fn the_same_touches_give_the_same_way() {
                     wrong.push(format!("line {}: {line}: {here:?} for {old:?}", number + 1));
                 }
             }
+            "v" => {
+                numbers += 1;
+                the_buttons_are_drawn_by(&mut words, &ground);
+            }
             "=" => {
                 asked += 1;
                 let here = session.answer(&ground);
@@ -182,7 +242,7 @@ fn the_same_touches_give_the_same_way() {
         }
     }
     assert!(
-        asked >= 6000 && windows == 72,
+        asked >= 6000 && windows == 72 && numbers == 1,
         "{asked} and {windows} asked"
     );
     let first = &wrong[..wrong.len().min(8)];

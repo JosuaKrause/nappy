@@ -520,3 +520,78 @@ fn the_knob_stands_in_the_middle_while_she_is_held() {
         "half of it shows"
     );
 }
+
+#[test]
+fn the_runs_disc_ends_where_the_rings_line_does() {
+    let play = joystick();
+    let drawn = play.drawn();
+    let (Shape::Picture { on, .. }, Shape::Line(ring, width)) = (&drawn[1].what, &drawn[2].what)
+    else {
+        panic!("the run's picture and the ring: {drawn:?}");
+    };
+    let painted = on.size.x() / 2.0 * PAINTED / PICTURE_HALF;
+    let outer = ring[0].distance_to(FOCUS_LEFT) + width / 2.0;
+    assert!((painted - outer).abs() < 0.01);
+}
+
+#[test]
+fn the_time_between_two_presses_is_counted_in_whole_milliseconds() {
+    let mut play = joystick();
+    let at = FOCUS_LEFT + Vec2::new(100.0, 0.0);
+    play.now.milliseconds = 0.0;
+    play.down(FINGER, at);
+    play.now.milliseconds = DOUBLE_TAP_SECONDS * 1000.0 + 0.9;
+    play.down(FINGER, at);
+    assert!(play.keys().runs, "as the old game's clock has it");
+}
+
+#[test]
+fn a_key_that_points_as_the_finger_does_goes_on_by_itself() {
+    let mut play = joystick();
+    play.down(FINGER, FOCUS_LEFT + Vec2::new(60.0, 0.0));
+    play.key(Key::Right, true);
+    assert_eq!(
+        play.keys().way,
+        Vec2::RIGHT,
+        "it is not let go of with the finger's own"
+    );
+}
+
+#[test]
+fn a_key_with_shift_held_leaves_the_fingers_way() {
+    // The old game asks for the bare key, and both ways add up. It is carried over as it is.
+    let mut play = joystick();
+    play.down(FINGER, FOCUS_LEFT + Vec2::new(60.0, 0.0));
+    play.take(ScreenInput::Key {
+        key: Key::Up,
+        is_down: true,
+        is_repeat: false,
+        has_modifier: true,
+    });
+    let way = play.keys().way;
+    assert!(way.x() > 0.0 && way.y() < 0.0);
+}
+
+#[test]
+fn another_way_of_steering_forgets_what_the_pause_kept() {
+    let mut play = joystick();
+    play.down(FINGER, FOCUS_LEFT + Vec2::new(60.0, 0.0));
+    play.controls.remember_before_the_pause();
+    play.stop(true);
+    play.controls.set_mode(Mode::Tap, Side::Left);
+    play.stop(false);
+    play.controls.go_on_after_the_pause(&play.ground);
+    assert!(play.stands());
+}
+
+#[test]
+fn a_second_finger_on_a_held_pause_steers() {
+    let mut play = tap();
+    play.down(FINGER, PAUSE_MIDDLE);
+    play.down(THUMB, PAUSE_MIDDLE);
+    assert!(!play.stands());
+    assert_eq!(
+        play.take(ScreenInput::Up(FINGER, PAUSE_MIDDLE)),
+        Some(Asked::Pause)
+    );
+}

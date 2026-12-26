@@ -65,6 +65,7 @@ func _play() -> void:
 	root.add_child(_listener)
 	await process_frame
 	_ask_the_window()
+	_ask_the_numbers()
 	for session in int(words[2]):
 		_begin()
 		for thing in THINGS:
@@ -89,6 +90,17 @@ func _ask_the_window() -> void:
 				_out.store_line("o %d %d %d %s %s" % [size.x, size.y, int(turned), _bits(at), _bits(_listener.last)])
 	root.content_scale_size = Vector2i(1280, 720)
 	root.size = Vector2i(1280, 720)
+
+
+## What the buttons are drawn by: the pause's middle and radius, the ring, the run, the knob and how far it goes.
+func _ask_the_numbers() -> void:
+	var numbers := (load("res://src/ui/touch_controls.gd") as GDScript).get_script_constant_map()
+	var middle: Vector2 = numbers["PAUSE_CENTRE"]
+	var said := "v %s" % _bits(middle)
+	for name: String in ["PAUSE_RADIUS", "RING_RADIUS", "RUN_RADIUS", "FOCUS_KNOB_RADIUS", "FOCUS_KNOB_OFFSET", "FOCUS_KNOB_RUNNING_SCALE"]:
+		var number: float = numbers[name]
+		said += " " + _bits(Vector2(number, 0)).get_slice(" ", 0)
+	_out.store_line(said)
 
 
 func _begin() -> void:

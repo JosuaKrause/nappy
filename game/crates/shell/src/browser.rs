@@ -1,0 +1,366 @@
+//! What only a browser can do. Every callback writes into [`Heard`] and returns; the picture alone works on it, so nothing
+//! is borrowed twice.
+
+mod card;
+mod listen;
+mod old_database;
+mod promise;
+mod storage;
+
+use crate::sheets::SheetOrder;
+use crate::trouble::FAULT_NAME;
+use crate::{
+    FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE, OldFiles,
+    Pace, SentHome, Setup, Sheets, Start,
+};
+use base::Vec2;
+use card::Card;
+use js_sys::Reflect;
+use listen::{Heard, Raw};
+use ports::{ScreenFit, ScreenInput};
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use storage::Storage;
+use wasm_bindgen::prelude::*;
+use web_sys::{Document, HtmlAnchorElement, HtmlCanvasElement, HtmlElement, Window};
+
+/// What the browser calls for the next picture; it holds itself, as long as the page lives.
+type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
+
+struct Page {
+    window: Window,
+    canvas: HtmlCanvasElement,
+    says: HtmlElement,
+    said: Option<String>,
+    query: String,
+    setup: Setup,
+    card: Card,
+    heard: Rc<RefCell<Heard>>,
+    pace: Pace,
+    picture: u64,
+    store: KeptStore<Storage>,
+    fault: Option<Fault>,
+    sheets: Sheets,
+    old_files: OldFiles,
+    sent_home: SentHome,
+    loading: Loading,
+    figures: Figures,
+    /// Filled anew for each picture.
+    input: Vec<ScreenInput>,
+}
+
+/// Starts the page: `make` is told what the page knows and gives back the game. The root calls it from its `main`.
+pub fn run(make: impl FnOnce(&Start) -> Setup) {
+    let window = web_sys::window().expect("the game runs in a page");
+    let document = window.document().expect("a page has a document");
+    say_a_fault_when_one_comes();
+    let start = Start {
+        query: window.location().search().unwrap_or_default(),
+        has_touch: window.navigator().max_touch_points() > 0,
+    };
+    let setup = make(&start);
+    BUILD.with(|name| name.replace(setup.build.clone()));
+    let canvas: HtmlCanvasElement = by_id(&document, "picture");
+    let heard = listen::listen(&window, &document, &canvas);
+    let mut storage = Storage::new(&window);
+    let fault = storage.get(FAULT_NAME).ok().flatten();
+    if fault.is_some() {
+        // One that cannot be taken away would be told again at the next start; nothing worse.
+        let _ = storage.remove(FAULT_NAME);
+    }
+    let sheets = Sheets::new(setup.files.clone());
+    if setup.shows_figures {
+        show_the_links(&document, &heard);
+    }
+    let page = Page {
+        card: Card::new(&canvas),
+        says: by_id(&document, "says"),
+        said: None,
+        query: start.query,
+        setup,
+        heard,
+        pace: Pace::default(),
+        picture: 0,
+        store: KeptStore::new(storage),
+        fault: fault.as_deref().map(Fault::read),
+        sheets,
+        old_files: OldFiles::default(),
+        sent_home: SentHome::default(),
+        loading: Loading::default(),
+        figures: Figures::default(),
+        input: Vec::new(),
+        window: window.clone(),
+        canvas,
+    };
+    go_round(&window, page);
+}
+
+fn go_round(window: &Window, mut page: Page) {
+    let next: NextPicture = Rc::new(RefCell::new(None));
+    let again = Rc::clone(&next);
+    let on = window.clone();
+    let ask = move |window: &Window, next: &NextPicture| {
+        if let Some(call) = next.borrow().as_ref() {
+            window
+                .request_animation_frame(call.as_ref().unchecked_ref())
+                .expect("a window gives pictures");
+        }
+    };
+    *next.borrow_mut() = Some(Closure::new(move |now: f64| {
+        page.picture(now);
+        // Asked for last: a game that broke asks for no further picture.
+        ask(&on, &again);
+    }));
+    ask(window, &next);
+}
+
+impl Page {
+    fn picture(&mut self, now: f64) {
+        let from = self.now();
+        self.fit_the_canvas();
+        self.hear(now);
+        let turn = self.pace.turn(now);
+        if self.card.is_lost() {
+            // Nothing can be drawn and no step may go on unseen.
+            self.pace.rest();
+            return;
+        }
+        let fit = self.fit();
+        let settled = self.store.take_settled();
+        let mut lent = Lent {
+            turn: &turn,
+            now: &now,
+            picture: &self.picture,
+            input: &self.input,
+            fit: &fit,
+            query: &self.query,
+            store: &mut self.store,
+            settled: &settled,
+            fault: &self.fault,
+            sheets: &mut self.sheets,
+            old_files: &mut self.old_files,
+            page: &mut self.sent_home,
+            loading: &mut self.loading,
+            figures: &mut self.figures,
+            surface: &mut self.card,
+        };
+        HAS_BEGUN.with(|has| has.set(true));
+        self.setup.game.picture(&mut lent);
+        self.input.clear();
+        self.fault = None;
+        self.picture += 1;
+        self.send_home();
+        self.fetch_and_let_go(now);
+        self.say(self.loading.sentence());
+        self.figures.reach("first_picture", from);
+        let work = self.now() - from;
+        self.figures.picture(now, &turn, work, self.sheets.now());
+    }
+
+    /// The clock since the page was opened, in milliseconds.
+    fn now(&self) -> f64 {
+        self.window.performance().map_or(0.0, |clock| clock.now())
+    }
+
+    /// Px of the picture for each px of the page.
+    fn ratio(&self) -> f64 {
+        let ratio = self.window.device_pixel_ratio();
+        self.setup.most_px.map_or(ratio, |most| ratio.min(most))
+    }
+
+    /// The canvas is the whole window in the screen's own px, as the old page's is.
+    fn fit_the_canvas(&mut self) {
+        let px = |size: Result<JsValue, JsValue>| {
+            let size = size.ok().and_then(|size| size.as_f64()).unwrap_or_default();
+            (size * self.ratio()).floor().max(1.0) as u32
+        };
+        let (width, height) = (
+            px(self.window.inner_width()),
+            px(self.window.inner_height()),
+        );
+        // Setting either empties the canvas, so it is done only where one differs.
+        if (self.canvas.width(), self.canvas.height()) != (width, height) {
+            self.canvas.set_width(width);
+            self.canvas.set_height(height);
+        }
+    }
+
+    fn fit(&self) -> ScreenFit {
+        let window = Vec2::new(
+            f64::from(self.canvas.width()),
+            f64::from(self.canvas.height()),
+        );
+        ScreenFit::of(window, self.setup.has_touch)
+    }
+
+    /// Takes what the callbacks wrote down since the last picture.
+    fn hear(&mut self, now: f64) {
+        let (fit, ratio) = (self.fit(), self.ratio());
+        let heard = Rc::clone(&self.heard);
+        let mut heard = heard.borrow_mut();
+        for raw in heard.input.drain(..) {
+            let at = |x: f64, y: f64| fit.to_presented(Vec2::new(x * ratio, y * ratio));
+            self.input.push(match raw {
+                Raw::Down(who, x, y) => ScreenInput::Down(who, at(x, y)),
+                Raw::Moved(who, x, y) => ScreenInput::Moved(who, at(x, y)),
+                Raw::Up(who, x, y) => ScreenInput::Up(who, at(x, y)),
+                Raw::Other(input) => input,
+            });
+        }
+        if std::mem::take(&mut heard.was_hidden) {
+            self.pace.rest();
+            self.figures.rest();
+        }
+        if std::mem::take(&mut heard.surface_was_lost) {
+            self.card.lose();
+            self.figures.lost_the_surface();
+        }
+        if std::mem::take(&mut heard.surface_is_back) {
+            self.card.make();
+            self.sheets.all_are_lost();
+            self.setup.game.surface_is_new();
+        }
+        for (sheet, answer) in heard.sheets.drain(..) {
+            match answer.and_then(|bitmap| self.card.take(sheet, &bitmap)) {
+                Ok((width, height)) => self.sheets.came(sheet, width, height),
+                Err(why) => self.sheets.did_not_come(sheet, &why, now),
+            }
+        }
+        for (name, bytes) in heard.old_files.drain(..) {
+            self.old_files.came(name, bytes);
+        }
+        for link in heard.links.drain(..) {
+            match link {
+                "figures" => self.save("nappy-figures.json", &self.figures.text(&self.setup.build)),
+                _ => self.save("nappy-log.txt", &self.sent_home.log_text()),
+            }
+        }
+    }
+
+    fn fetch_and_let_go(&mut self, now: f64) {
+        self.sheets.tidy(now);
+        for order in self.sheets.take_orders() {
+            match order {
+                SheetOrder::Fetch(sheet, address) => {
+                    promise::fetch_a_picture(&self.window, &address, sheet, &self.heard);
+                }
+                SheetOrder::LetGo(sheet) => self.card.let_go(sheet),
+            }
+        }
+        for name in self.old_files.take_asked() {
+            old_database::read(&self.window, name, &self.heard);
+        }
+    }
+
+    fn send_home(&mut self) {
+        for name in self.sent_home.take_counts() {
+            count(&self.window, &name);
+        }
+        for name in self.sent_home.take_pictures() {
+            // The canvas still holds the picture: a browser empties it only once this call has ended.
+            let address = self.canvas.to_data_url();
+            if let (Ok(address), Some(document)) = (address, self.window.document()) {
+                let _ = download(&document, &format!("{name}.png"), &address);
+            }
+        }
+    }
+
+    fn save(&self, name: &str, text: &str) {
+        let address = js_sys::encode_uri_component(text);
+        if let Some(document) = self.window.document() {
+            let address = format!("data:text/plain;charset=utf-8,{address}");
+            let _ = download(&document, name, &address);
+        }
+    }
+
+    fn say(&mut self, sentence: Option<String>) {
+        if self.said != sentence || self.picture == 1 {
+            self.says.set_text_content(sentence.as_deref());
+            self.said = sentence;
+        }
+    }
+}
+
+/// Hands the browser a file to save.
+fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValue> {
+    let link: HtmlAnchorElement = document.create_element("a")?.unchecked_into();
+    link.set_href(address);
+    link.set_download(name);
+    link.click();
+    Ok(())
+}
+
+/// One count for GoatCounter, whose script the page loads by itself. A page without it counts nothing.
+fn count(window: &Window, name: &str) {
+    let counted = || -> Result<(), JsValue> {
+        let counter = Reflect::get(window, &"goatcounter".into())?;
+        let call: js_sys::Function = Reflect::get(&counter, &"count".into())?.dyn_into()?;
+        let what = js_sys::Object::new();
+        Reflect::set(&what, &"path".into(), &name.into())?;
+        Reflect::set(&what, &"event".into(), &true.into())?;
+        call.call1(&counter, &what)?;
+        Ok(())
+    };
+    let _ = counted();
+}
+
+fn by_id<Kind: JsCast>(document: &Document, id: &str) -> Kind {
+    let element = document.get_element_by_id(id);
+    element.expect("the page has it").unchecked_into()
+}
+
+fn show_the_links(document: &Document, heard: &Rc<RefCell<Heard>>) {
+    let line: HtmlElement = by_id(document, "files");
+    line.set_hidden(false);
+    for name in ["figures", "log"] {
+        listen::on_click(&by_id(document, name), heard, name);
+    }
+}
+
+thread_local! {
+    /// The build, for a fault that comes when nobody can be asked any more.
+    static BUILD: RefCell<String> = const { RefCell::new(String::new()) };
+    static HAS_BROKEN: Cell<bool> = const { Cell::new(false) };
+    /// A picture was made: from then on there is a day to begin again.
+    static HAS_BEGUN: Cell<bool> = const { Cell::new(false) };
+}
+
+/// A panic is kept and said before the page's code stops for good. What stops it without a panic, `index.html` says.
+fn say_a_fault_when_one_comes() {
+    std::panic::set_hook(Box::new(|broke| {
+        if HAS_BROKEN.with(|has| has.replace(true)) {
+            return;
+        }
+        let payload = broke.payload();
+        let what = payload
+            .downcast_ref::<&str>()
+            .map(|text| (*text).to_owned());
+        let what = what.or_else(|| payload.downcast_ref::<String>().cloned());
+        let fault = Fault {
+            what: what.unwrap_or_default(),
+            place: broke
+                .location()
+                .map(ToString::to_string)
+                .unwrap_or_default(),
+            build: BUILD.with(|name| name.borrow().clone()),
+        };
+        let Some(window) = web_sys::window() else {
+            return;
+        };
+        let _ = Storage::new(&window).set(FAULT_NAME, &fault.text());
+        count(&window, &format!("fault/{}", fault.place));
+        let says = window
+            .document()
+            .and_then(|page| page.get_element_by_id("says"));
+        if let Some(says) = says {
+            let has_begun = HAS_BEGUN.with(Cell::get);
+            says.set_text_content(Some(if has_begun {
+                FAULT_SENTENCE
+            } else {
+                NO_START_SENTENCE
+            }));
+            // The page's own script begins anew at the next tap where it reads this.
+            let _ = says.set_attribute("data-over", "yes");
+        }
+    }));
+}

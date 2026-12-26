@@ -32,6 +32,17 @@ tools/game.sh check crowd      # the same for one crate
 tools/game.sh test crowd       # its tests alone
 ```
 
+The page in a browser, tried out alone until the root is there:
+
+```sh
+tools/game.sh page one_box                                       # into game/target/page/one_box
+node game/crates/shell/page/check.mjs --browser /path/to/chrome  # plays it and says what does not hold
+```
+
+`check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
+what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with
+`shell::run`: the browser calls a `main` by itself, and so no crate but the shell needs a word of wasm-bindgen's.
+
 It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the
 machine's own Rust or Cargo takes part. What it holds a crate to:
 
