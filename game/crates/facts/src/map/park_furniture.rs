@@ -278,7 +278,8 @@ impl ChildSpot {
 
 /// What stands in one park, and where: its playground's pieces, its middle, its benches, its trash cans, flower
 /// beds, lamps and trees, each where it has a reason to stand by the paths. Worked out once, when it is made, from
-/// how the park is laid out (`ParkLayout`) and a number drawn from the city's seed;
+/// how the park is laid out (`ParkLayout`) and a number drawn from the city's seed; the city map holds one for each
+/// park, so a park looks the same every morning.
 #[derive(Clone, Debug)]
 pub struct ParkFurniture {
     layout: ParkLayout,
@@ -441,7 +442,7 @@ impl ParkFurniture {
     /// How much of a figure is hidden behind the trees and what stands in the middle, from 0 to 1: the share of
     /// `figure`, how wide and how high somebody is drawn, standing with their feet at `at`, that lies behind those
     /// nearer the viewer. A fountain and a statue hide all their pictures lie over. Read at a point every
-    /// `_LOOKED_AT` px.
+    /// `LOOKED_AT` px.
     pub fn share_hidden(&self, at: Vec2, figure: Vec2) -> f64 {
         let seen = Rect::at(at - figure * Vec2::new(0.5, 1.0), figure);
         let before: Vec<&ParkStanding> = self

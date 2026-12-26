@@ -57,6 +57,9 @@ func ask_all(folder: String, seeds: int, invented: int, small: bool) -> void:
 	for index in invented:
 		_ask_tutorial(tutorial, Lattices.game(), _rng.randi_range(0, 11), _rng.randi(), Vector2i(_rng.randi_range(2, 8),
 				_rng.randi_range(2, 8)))
+	# Last, so that its draws move no other file.
+	for lattice in lattices:
+		_ask_invented_fixtures(fixtures, lattice)
 	parks.close()
 	blocks.close()
 	tutorial.close()
@@ -395,6 +398,36 @@ func _ask_fixtures_of(out: Lines, map: CityMap) -> void:
 	if kinds.has(Fixture.Kind.STREET_TREE):
 		standing.append_array(planted)
 	standing.append_array(StreetFixturePlan.laid_on(map, planted, kinds))
+	_ask_fixtures(out, lattice, grid, standing)
+
+
+## Two streets with every kind of fixture on both sides, a tree and a lamp in a crossing. The placers lay no fixture
+## with a body, so what a walker goes round, a figure steps aside for and a body may stand beside is asked of these.
+func _ask_invented_fixtures(out: Lines, lattice: StreetLattice) -> void:
+	var grid := lattice.grid()
+	var standing: Array[Fixture] = []
+	for runs_up: bool in [false, true]:
+		var key := Vector3i(4, 3, int(runs_up))
+		for lane in 2:
+			var side := StreetSide.new(lattice, key, lattice.streets(runs_up).curb_lanes()[lane])
+			var ground := side.ground()
+			var start := ground.position.y if runs_up else ground.position.x
+			var length := ground.size.y if runs_up else ground.size.x
+			for kind: Fixture.Kind in Fixture.Kind.values():
+				var along := start + _rng.randf_range(0.0, length - 40.0)
+				if kind == Fixture.Kind.STREET_TREE:
+					var at := ground.position + Vector2(_rng.randf(), _rng.randf()) * ground.size
+					standing.append(Fixture.new(kind, at, grid.tile_at(at), key, Vector2.ONE * _rng.randf_range(0.0, 40.0)))
+					continue
+				var row := FixtureKinds.of(kind)
+				var foot := side.foot_at(along, row.foot(runs_up), row.behind_the_road(runs_up))
+				standing.append(Fixture.on_a_side(kind, foot, side, side.toward_the_road()))
+	var crossing := Vector2(_rng.randf_range(100.0, 600.0), _rng.randf_range(100.0, 600.0))
+	standing.append(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP, crossing, grid.tile_at(crossing), Vector2i.LEFT))
+	_ask_fixtures(out, lattice, grid, standing)
+
+
+func _ask_fixtures(out: Lines, lattice: StreetLattice, grid: TileGrid, standing: Array[Fixture]) -> void:
 	var fixtures := CityFixtures.new(standing, grid)
 	out.put("= fixtures")
 	out.put(_lattice_line(lattice))

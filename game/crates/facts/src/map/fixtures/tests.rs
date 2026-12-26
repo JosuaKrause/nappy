@@ -525,3 +525,33 @@ fn a_bodys_refused_ground_does_not_take_the_tile_that_starts_where_it_ends() {
         [tile(2, 2), tile(3, 2), tile(2, 3), tile(3, 3)]
     );
 }
+
+/// A body of two pieces, one by the houses a tile past a mailbox and one far along the curb lane: the whole body
+/// shuts that lane, so no tiles stay clear along past the foot's cross-section, whichever piece is near the box.
+#[test]
+fn whether_the_curb_lane_stays_open_is_asked_of_the_whole_body() {
+    let lattice = lattice();
+    let side = side_of(&lattice, false, true);
+    let mailbox = on(&side, FixtureKind::Mailbox, 200.0);
+    let owner = CityFixtures::new(std::slice::from_ref(&mailbox), lattice.grid());
+    let half = length_of(&mailbox, false) * 0.5;
+    let by_the_houses = piece_at(at_of(&side, &mailbox, half + 40.0, 50.0), 6.0);
+    let in_the_curb_lane = piece_at(at_of(&side, &mailbox, -150.0, 10.0), 6.0);
+    assert!(!owner.may_stand(std::slice::from_ref(&by_the_houses), true));
+    for body in [
+        [by_the_houses.clone(), in_the_curb_lane.clone()],
+        [in_the_curb_lane, by_the_houses],
+    ] {
+        assert!(owner.may_stand(&body, true));
+    }
+}
+
+#[test]
+fn a_map_that_is_no_city_holds_nothing() {
+    let none = CityFixtures::none();
+    for kind in KINDS {
+        assert!(none.of_kind(kind).is_empty(), "{kind:?}");
+        assert!(none.streets_with(kind).is_empty(), "{kind:?}");
+    }
+    assert!(none.refused_tiles().is_empty() && none.tiles_walked_round().is_empty());
+}

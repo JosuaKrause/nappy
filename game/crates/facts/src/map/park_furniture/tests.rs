@@ -1129,6 +1129,10 @@ fn a_tree_is_planted_clear_of_the_lamps_and_the_lawns_edge() {
     let nearer = standing(LAMP, 300.0 + crown.size.x() * 0.5 + 2.0, y + 30.0);
     assert!(nearer.drawn().intersects(crown));
     assert!(park.may_be_planted(&tree, &[], std::slice::from_ref(&nearer)));
+    // Level with the trunk is not farther from the viewer.
+    let level = standing(LAMP, 300.0 + crown.size.x() * 0.5 + 2.0, y);
+    assert!(level.drawn().intersects(crown) && !level.foot().grow(4.0).intersects(tree.foot()));
+    assert!(park.may_be_planted(&tree, &[], &[level]));
     let at_its_foot = standing(LAMP, tree.foot().end().x() + 9.0, y + 1.0);
     assert!(at_its_foot.foot().grow(4.0).intersects(tree.foot()));
     assert!(!park.may_be_planted(&tree, &[], &[at_its_foot]));
@@ -1680,4 +1684,215 @@ fn a_walk_is_led_round_four_things_deep() {
     assert_eq!(way, park.led_round(from, to, 4));
     assert_ne!(way, park.led_round(from, to, 3));
     assert_ne!(way, park.led_round(from, to, 5));
+}
+
+// ---------------------------------------------------------------------------- the whole px, the lamps and the
+// trees a park owes ---
+
+#[test]
+fn beds_trash_cans_and_lamps_stand_on_whole_px() {
+    for (size, _, parks) in parks() {
+        for (_, park) in &parks {
+            for thing in park.beds.iter().chain(&park.bins).chain(&park.lamps) {
+                assert_eq!(
+                    thing.at(),
+                    thing.at().round(),
+                    "{size:?}: {} {:?}",
+                    thing.thing(),
+                    thing.at()
+                );
+            }
+        }
+    }
+}
+
+/// The park as it stood when its lamps were to be stood: its pieces, its middle and its benches.
+fn before_the_lamps(layout: &ParkLayout, whole: &ParkFurniture) -> ParkFurniture {
+    let mut park = whole.clone();
+    park.trees.clear();
+    park.bins.clear();
+    park.beds.clear();
+    park.lamps.clear();
+    park.benches = whole
+        .benches
+        .iter()
+        .map(|seat| ParkStanding::new(seat.at(), BENCH, seat.way()))
+        .collect();
+    park.solids = park.pieces.clone();
+    park.solids.extend(park.middle.iter().cloned());
+    park.solids.extend(park.benches.iter().cloned());
+    park.drawn = park.pieces.iter().map(ParkStanding::drawn).collect();
+    let children = layout.laid_out().expect("a playground").children();
+    park.drawn.extend(children.iter().map(ChildSpot::room));
+    park.drawn
+        .extend(park.middle.iter().map(ParkStanding::drawn));
+    park.drawn
+        .extend(park.benches.iter().map(ParkStanding::drawn));
+    park
+}
+
+/// The places for a lamp `off` px off a way, on whole px.
+fn beside_on_whole_px(layout: &ParkLayout, way: &ParkWay, off: f64) -> Vec<ParkStanding> {
+    let foot = standing(LAMP, 0.0, 0.0).foot();
+    layout
+        .beside(way, foot, off)
+        .into_iter()
+        .map(|at| ParkStanding::new(at.round(), LAMP, None))
+        .collect()
+}
+
+/// A park of one block has a lamp by its playground's way in, one at each way's end and one nearest where the ways
+/// meet; left without any, it has one nearest where they meet, 6, 14, 22 or 30 px off a way and 10 px in from the
+/// edge.
+#[test]
+fn the_lamps_of_a_small_park_are_nearest_the_way_in_the_ways_ends_and_where_they_meet() {
+    let mut by_the_edge = 0;
+    // One block's worth of ground is what is said of each; on the larger lawns there is room where the ways meet.
+    for size in [Cell::new(10, 10), Cell::new(10, 12), Cell::new(20, 20)] {
+        for number in 0..MANY {
+            let layout = layout(size, number);
+            let whole = ParkFurniture::new(&layout, number, 1.0, layout.laid_out());
+            let meets = layout.paths().meets();
+            let mut expected = before_the_lamps(&layout, &whole);
+            let mut park = expected.clone();
+            let ways = layout.paths().runs();
+            if layout.way_in().has_area() {
+                let foot = standing(LAMP, 0.0, 0.0).foot();
+                let by_the_way: Vec<ParkStanding> = layout
+                    .beside_the_way_in(foot)
+                    .into_iter()
+                    .map(|at| ParkStanding::new(at, LAMP, None))
+                    .collect();
+                let middle = layout.way_in().center();
+                expected.stand_the_nearest_lamp(&by_the_way, middle, ParkLayout::HER_WAY);
+            }
+            let mut anywhere = Vec::new();
+            for way in ways {
+                let beside = beside_on_whole_px(&layout, way, 6.0);
+                let end = way.points()[way.points().len() - 1];
+                expected.stand_the_nearest_lamp(&beside, end, ParkLayout::HER_WAY);
+                anywhere.extend(beside);
+            }
+            expected.stand_the_nearest_lamp(&anywhere, meets, ParkLayout::HER_WAY);
+            for off in [6.0, 14.0, 22.0, 30.0] {
+                if expected.lamps.is_empty() {
+                    let farther: Vec<ParkStanding> = ways
+                        .iter()
+                        .flat_map(|way| beside_on_whole_px(&layout, way, off))
+                        .collect();
+                    expected.stand_the_nearest_lamp(&farther, meets, 10.0);
+                    by_the_edge += expected.lamps.len();
+                }
+            }
+            park.stand_the_lamps(&mut base::Random::new(number));
+            assert_eq!(park.lamps, expected.lamps, "{size:?} {number}");
+        }
+    }
+    assert!(by_the_edge > 0, "some have none but by the edge");
+}
+
+/// The trees planted on a lawn long enough for any number of them, in a park of `lots` blocks whose ground is the
+/// open lawn up to `open_to` px across.
+fn trees_on_a_long_lawn(number: i64, lots: f64, open_to: f64) -> usize {
+    let mut park = deep_strip();
+    park.layout = ParkLayout::new(
+        &TileGrid::new(&base::TileAxis::new(&[64]), &base::TileAxis::new(&[64])),
+        CellRect::new(0, 0, 200, 3),
+        0,
+        &[],
+        PathStyle::Swinging,
+        CellRect::default(),
+        "",
+    );
+    park.lots = lots;
+    if open_to > 0.0 {
+        park.open_lawn_at = v(0.0, 96.0);
+        park.open_lawn_reach = open_to;
+    }
+    park.plant_the_trees(&mut base::Random::new(number));
+    park.trees.len()
+}
+
+#[test]
+fn a_park_is_owed_10_trees_a_block_rounded_to_the_nearest() {
+    for number in 0..4 {
+        assert_eq!(trees_on_a_long_lawn(number, 1.55, 0.0), 16, "{number}");
+        assert_eq!(trees_on_a_long_lawn(number, 1.54, 0.0), 15, "{number}");
+    }
+}
+
+/// Three places in ten are off the open lawn here: 640 places for groups find the 80 trees a park of eight blocks is
+/// owed, where the 80 of one block find fewer than half of them.
+#[test]
+fn a_park_of_eight_blocks_is_searched_for_all_its_trees() {
+    for number in 0..4 {
+        assert_eq!(trees_on_a_long_lawn(number, 8.0, 8_960.0), 80, "{number}");
+    }
+}
+
+// ------------------------------------------------------------------------- what a thing covers and hides ---
+
+/// A slide's foot lies 1.2 px to the east of where it stands.
+#[test]
+fn the_tiles_a_thing_covers_are_counted_from_the_middle_of_its_foot() {
+    let mut tiles = standing("slide", 172.0, 112.0).tiles_under(&TileGrid::even());
+    tiles.sort_unstable();
+    let row = [4, 5, 6].map(|x| Cell::new(x, 3));
+    assert_eq!(tiles, row);
+}
+
+/// The lantern of a lamp 43 px nearer the viewer than a can lies over the can's picture and not over its foot, so
+/// the can takes the other end of its bench.
+#[test]
+fn a_trash_can_is_kept_from_behind_a_lamp_by_all_of_its_picture() {
+    let mut park = deep_strip();
+    park.benches = vec![bench("east", 60.0, 96.0), bench("east", 300.0, 96.0)];
+    park.solids = park.benches.clone();
+    park.drawn = park.benches.iter().map(ParkStanding::drawn).collect();
+    let mut alone = park.clone();
+    alone.stand_the_bins();
+    let below = alone.bins[0].clone();
+    let lamp = standing(LAMP, below.at().x(), below.at().y() + 43.0);
+    let lantern = Rect::at(lamp.drawn().position, v(lamp.drawn().size.x(), 24.0)).grow(4.0);
+    assert!(lantern.intersects(below.drawn()) && !lantern.intersects(below.foot()));
+    assert!(!lamp.foot().grow(4.0).intersects(below.drawn()));
+    park.lamps = vec![lamp];
+    park.stand_the_bins();
+    assert_eq!(park.bins.len(), 1);
+    assert!(
+        park.bins[0].at().y < park.benches[1].at().y,
+        "the upper end"
+    );
+}
+
+#[test]
+fn a_bench_is_not_offered_where_it_would_be_drawn_over_something() {
+    let size = Cell::new(10, 12);
+    let whole = furnished(size, 3);
+    let layout = layout(size, 3);
+    let mut park = before_the_lamps(&layout, &whole);
+    park.solids.retain(|thing| !is_bench(thing));
+    park.benches.clear();
+    park.drawn = park.pieces.iter().map(ParkStanding::drawn).collect();
+    let first = park.offered_benches().anywhere()[0].clone();
+    let picture = first.drawn();
+    park.drawn.push(Rect::new(
+        picture.position.x(),
+        picture.position.y(),
+        2.0,
+        2.0,
+    ));
+    assert!(!park.offered_benches().anywhere().contains(&first));
+}
+
+#[test]
+fn who_stands_up_from_a_bench_steps_off_in_front_of_the_bench_not_of_its_can() {
+    let mut seat = bench("south", 300.0, 50.0);
+    let foot = seat.foot();
+    seat.with = Rect::new(foot.end().x() + 4.0, foot.position.y(), 15.0, 10.0);
+    assert_ne!(seat.walked_round(), foot);
+    assert_eq!(
+        in_front_of(&seat),
+        v(foot.center().x(), foot.end().y() + 10.0)
+    );
 }

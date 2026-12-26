@@ -412,3 +412,101 @@ fn the_calm_blocks_are_listed_in_the_order_of_their_place() {
         [Cell::new(2, 3), Cell::new(2, 9), Cell::new(4, 1)]
     );
 }
+
+// -------------------------------------------------------------------------------------- a broken save ---
+
+/// The stage of one block as a save's text says it, restored.
+fn restored_at_stage(stage: &str) -> CityState {
+    let text = format!(r#"{{"stage":[{{"x":3,"y":2,"v":{stage}}}],"changed_on":[]}}"#);
+    let mut state = CityState::new();
+    state.restore(&Json::parse(&text).expect("a text of a save"));
+    state
+}
+
+/// Woods, then a civic block from day 4.
+fn two_steps() -> BlockPlans {
+    let plan =
+        BlockPlan::of(BlockPurpose::Forest).then(BlockPurpose::Civic, 4, BlockCause::Scheduled);
+    [(BLOCK, plan)].into_iter().collect()
+}
+
+#[test]
+fn a_stage_from_before_the_arc_reads_as_a_park_that_takes_no_step() {
+    let plans = two_steps();
+    // The last two come to the least whole number, as the old game reads what no whole number holds.
+    for (stage, kept) in [
+        ("-9", -9),
+        ("-1e30", i64::MIN),
+        ("1e30", i64::MIN),
+        ("9223372036854775807", i64::MIN),
+    ] {
+        let mut state = restored_at_stage(stage);
+        let mut trace = RunTrace::new();
+        assert_eq!(
+            state.purpose_of(&plans, BLOCK),
+            BlockPurpose::Park,
+            "{stage}"
+        );
+        assert_eq!(state.next_purpose(&plans, BLOCK), Some(BlockPurpose::Park));
+        for purpose in [BlockPurpose::Park, BlockPurpose::Civic] {
+            assert!(!state.advance_now(&plans, BLOCK, 9, purpose, BlockCause::Fire, &mut trace));
+        }
+        assert!(!state.apply_cause(&plans, BLOCK, BlockCause::Scheduled, 9, &mut trace));
+        state.begin_day(&plans, 9, &mut trace);
+        assert!(trace.take().is_empty(), "{stage}");
+        assert_eq!(state.calm_blocks(&plans), [BLOCK]);
+        assert_eq!(state.to_data(), record(&[(3, 2, kept)], &[]));
+    }
+}
+
+#[test]
+fn a_stage_just_before_the_arc_counts_from_its_end() {
+    let plans = two_steps();
+    let state = restored_at_stage("-1");
+    assert_eq!(state.purpose_of(&plans, BLOCK), BlockPurpose::Civic);
+    assert_eq!(
+        state.next_purpose(&plans, BLOCK),
+        Some(BlockPurpose::Forest)
+    );
+    let mut state = restored_at_stage("-2");
+    assert_eq!(state.purpose_of(&plans, BLOCK), BlockPurpose::Forest);
+    let mut trace = RunTrace::new();
+    state.begin_day(&plans, 9, &mut trace);
+    assert_eq!(state.purpose_of(&plans, BLOCK), BlockPurpose::Civic);
+    assert_eq!(trace.take().len(), 3, "back to the start and on to the end");
+}
+
+#[test]
+fn a_stage_past_the_end_of_the_arc_reads_as_its_last_step_and_takes_none() {
+    let plans = two_steps();
+    let mut state = restored_at_stage("7.5");
+    let mut trace = RunTrace::new();
+    assert_eq!(state.purpose_of(&plans, BLOCK), BlockPurpose::Civic);
+    assert!(state.next_purpose(&plans, BLOCK).is_none());
+    state.begin_day(&plans, 9, &mut trace);
+    assert!(!state.apply_cause(&plans, BLOCK, BlockCause::Scheduled, 9, &mut trace));
+    assert!(trace.take().is_empty());
+    assert_eq!(state.to_data(), record(&[(3, 2, 7)], &[]));
+}
+
+/// The day's blocks move first and the day's park opens after, so the log says what the block was before.
+#[test]
+fn a_block_moves_before_its_park_is_opened_for_the_day() {
+    let mut plan = BlockPlan::of(BlockPurpose::Park)
+        .then(BlockPurpose::BoardedUp, 5, BlockCause::Scheduled)
+        .then(BlockPurpose::Civic, 12, BlockCause::Scheduled);
+    plan.force_open_on(12);
+    let plans: BlockPlans = [(BLOCK, plan)].into_iter().collect();
+    let mut state = CityState::new();
+    let mut trace = RunTrace::new();
+    state.begin_day(&plans, 12, &mut trace);
+    let told: Vec<String> = trace.take().into_iter().map(|note| note.text).collect();
+    assert_eq!(
+        told,
+        [
+            "block (3,2) park -> boarded_up (scheduled)",
+            "block (3,2) boarded_up -> civic (scheduled)"
+        ]
+    );
+    assert_eq!(state.purpose_of(&plans, BLOCK), BlockPurpose::Park);
+}
