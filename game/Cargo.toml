@@ -1,0 +1,47 @@
+# The new game in Rust, a crate for each contract and each part. README.md says how it is laid out and checked.
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+
+# Every name a crate may list. tools/lib_game_crates.py says which crate may list which.
+[workspace.dependencies]
+base = { path = "crates/base" }
+rows = { path = "crates/rows" }
+facts = { path = "crates/facts" }
+ports = { path = "crates/ports" }
+paint = { path = "crates/paint" }
+
+# From outside, held to one version each.
+indexmap = "=2.15.0"
+js-sys = "=0.3.108"
+libm = "=0.2.16"
+wasm-bindgen = "=0.2.131"
+web-sys = "=0.3.108"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# What the two lists hold, and why, is in clippy.toml. None of the three can be "forbid", which the code that
+# wasm-bindgen writes into the shell does not compile under, so tools/lib_game_crates.py refuses an `allow` of one.
+disallowed_methods = "deny"
+disallowed_types = "deny"
+# A struct is a plain value with every field open, or it has none open.
+partial_pub_fields = "deny"
+
+[workspace.lints.cargo]
+# A part lists all five contracts whether or not it uses each, so that no builder has to edit a manifest.
+unused_dependencies = "allow"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
