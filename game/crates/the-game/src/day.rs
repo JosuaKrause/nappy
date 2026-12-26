@@ -88,7 +88,15 @@ impl Day {
             .lay(&city.map, city.dressing.laid(), &made.pictures);
         city.signals.restart_cycle();
 
-        let place = at.unwrap_or_else(|| city.map.stepping_out_position());
+        // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
+        let mut begins = city.map.stepping_out_position();
+        let mut facing = Vec2::DOWN;
+        if let Some(lesson) = streets.tutorial() {
+            let doorstep = city.map.doorstep_world_position();
+            begins = Vec2::new(begins.x(), doorstep.y());
+            facing = lesson.facing_from(doorstep);
+        }
+        let place = at.unwrap_or(begins);
         let figure = HerFigure {
             is_the_father: run.header().parent_is_father(),
             is_carrying: false,
@@ -98,8 +106,8 @@ impl Day {
             step_rate: config.step_rate(),
             lead_grows: config.lead_growth(),
         };
-        let mut her = Her::new(makeup, place, Vec2::DOWN);
-        her.carry_out(&[HerOrder::ResetAt(place, Vec2::DOWN)]);
+        let mut her = Her::new(makeup, place, facing);
+        her.carry_out(&[HerOrder::ResetAt(place, facing)]);
         Self {
             streets,
             her,

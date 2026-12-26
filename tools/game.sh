@@ -231,7 +231,6 @@ lay_the_files_beside_it() {
     "$root/tools/bake-atlases.sh" --without-godot >&2 || return 1
     mkdir -p "$out/assets/shaders" || return 1
     cp "$root/assets/shaders/harbor_noise.png" "$out/assets/shaders/" || return 1
-    cp "$root/game/crates/facts/tests/old_game/answers/city-4242.json" "$out/" || return 1
     (cd "$root" && uv run --quiet python tools/page-files.py --into "$out")
 }
 

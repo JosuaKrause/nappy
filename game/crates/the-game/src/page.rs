@@ -2,7 +2,7 @@
 
 use crate::{City, Made, Play, run_config, run_of};
 use base::screen::DESIGN_SIZE;
-use base::{Rect, tuning};
+use base::{Rect, RunTrace, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
 use facts::RunState;
 use paint::card::CardWork;
@@ -13,10 +13,9 @@ use rows::RunConfig;
 use shell::{Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 
-/// What the page fetches before there is a game: the table of the pictures, and the city. `index.html` asks for them ahead.
-pub const FILES: [&str; 2] = ["pictures.txt", "city-4242.json"];
-
-/// The seed of that city's run.
+/// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
+pub const FILES: [&str; 1] = ["pictures.txt"];
+/// The seed of a run whose address names none (`?seed=`): always the same, so that the old game can be laid beside it.
 const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them.
@@ -59,8 +58,8 @@ enum Stage {
 pub struct Page {
     config: RunConfig,
     made: Rc<Made>,
+    seed: i64,
     run: Option<RunState>,
-    city: String,
     stage: Option<Stage>,
     controls: Controls,
     returned: ReturnWindow,
@@ -72,8 +71,8 @@ pub struct Page {
 impl Page {
     /// Reads the table and tells the page where its sheets are.
     pub fn setup(start: &Start) -> Setup {
-        let [table, city] = &start.texts[..] else {
-            panic!("the page hands over the files it was asked for");
+        let [table] = &start.texts[..] else {
+            panic!("the page hands over the file it was asked for");
         };
         let made = Made::of(table).unwrap_or_else(|why| panic!("{why}"));
         let config = run_config(&start.query);
@@ -88,11 +87,15 @@ impl Page {
         let word = config.controls_word();
         controls.set_mode(controls::from_word(word), controls::side_from_word(word));
         let most_px = controls::dpr_cap(&config);
+        let seed = match config.seed_override() {
+            0 => SEED,
+            asked => asked,
+        };
         let page = Self {
-            run: Some(run_of(SEED, &config)),
+            seed,
+            run: Some(run_of(seed, &config)),
             config,
             made: Rc::new(made),
-            city: city.clone(),
             stage: Some(Stage::Told),
             controls,
             returned: ReturnWindow::new(false),
@@ -136,9 +139,11 @@ impl Page {
                 Stage::Told
             }
             Stage::Told => {
-                let city = City::of_a_file(&self.city, &self.config, &self.made)
-                    .unwrap_or_else(|why| panic!("{why}"));
-                self.city = String::new();
+                let mut trace = RunTrace::new();
+                let city = City::of_a_seed(self.seed, &self.config, &self.made, &mut trace);
+                for note in trace.take() {
+                    lent.page.log(&format!("{} {}", note.kind, note.text));
+                }
                 let run = self.run.take().expect("a city is made once");
                 let made = Rc::clone(&self.made);
                 let play = Play::begin(self.config.clone(), made, run, city, lent.query);

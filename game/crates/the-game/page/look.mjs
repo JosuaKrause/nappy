@@ -116,7 +116,10 @@ try {
     const now = await ask(says).catch(() => null);
     if (now !== null && now !== told.at(-1)?.now) told.push({ now, at: Date.now() - from });
     if (now === '') break;
-    if (now && (/broke|did not load/.test(now) || Date.now() - from > 180000)) throw new Error(`the page says: ${now}`);
+    if (now && (/broke|did not load/.test(now) || Date.now() - from > 180000)) {
+      const kept = await ask('JSON.stringify(Object.entries(localStorage))').catch(String);
+      throw new Error(`the page says: ${now}\n  and has kept ${kept}`);
+    }
     await wait(20);
   }
   const downloaded = sent;

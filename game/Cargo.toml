@@ -19,6 +19,8 @@ paint = { path = "crates/paint" }
 # The parts, which the root alone names.
 atlas-and-ground = { path = "crates/atlas-and-ground" }
 city-dressing = { path = "crates/city-dressing" }
+city-making = { path = "crates/city-making" }
+closures-and-regions = { path = "crates/closures-and-regions" }
 controls = { path = "crates/controls" }
 figures = { path = "crates/figures" }
 her = { path = "crates/her" }

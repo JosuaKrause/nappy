@@ -2,12 +2,18 @@
 
 use crate::{EdgeWalls, Made};
 use atlas_and_ground::Ground;
-use base::{Cell, Json, StreetLattice};
+use base::{Cell, Random, RunTrace, StreetLattice};
 use city_dressing::{Dressing, WindowDeals};
-use facts::{CityMap, CityNow, Today, TrafficSignals};
+use facts::{
+    CityDraft, CityMap, CityNow, LessonWalk, RouteTree, Today, TrafficSignals, TutorialRoute,
+};
 use houses::Houses;
 use paint::Overhangs;
+use ports::CityChecks;
+use routes::LaidWalks;
 use rows::RunConfig;
+use rows::day_spec::TutorialWalk;
+use rows::tutorial_lessons::layout_for;
 use shadows::HousesShade;
 use std::rc::Rc;
 use street_things::StreetThings;
@@ -31,10 +37,38 @@ pub struct City {
     pub(crate) overhangs: Overhangs,
 }
 
+/// What the maker asks of a half-made city, by the parts that know it.
+struct Checks;
+
+impl CityChecks for Checks {
+    fn runs_routes(&self, city: CityNow<'_>) -> RouteTree {
+        routes::routes_for_the_run(city)
+    }
+    fn lesson_route(&self, city: CityNow<'_>, walk: &LessonWalk) -> Option<TutorialRoute> {
+        // The maker wants to know of no lesson.
+        routes::lesson_route(city, walk, &layout_for(TutorialWalk::None))
+    }
+    fn assign_regions(&self, city: &mut CityDraft, draws: &mut Random) {
+        closures_and_regions::assign_regions(city, draws);
+    }
+}
+
 impl City {
-    /// A city the old game made, from the file it wrote of it.
-    pub fn of_a_file(text: &str, config: &RunConfig, made: &Made) -> Result<Self, String> {
-        let file = Json::parse(text).map_err(|_| "the city is no JSON")?;
+    /// The city of `seed`. The street trees and the crossings' lamps come last, since they are laid off the lessons' walks,
+    /// which need the city's ground.
+    pub fn of_a_seed(seed: i64, config: &RunConfig, made: &Made, trace: &mut RunTrace) -> Self {
+        let lattice = StreetLattice::new(config.city_sizes(), Some(config.ground_rule()));
+        let mut draft = city_making::generate(seed, &lattice, &Checks, trace);
+        let walks = LaidWalks::on(draft.so_far());
+        let fixtures = city_dressing::fixtures_for(draft.so_far(), &walks, &made.sizes);
+        draft.lay_fixtures(fixtures);
+        Self::on(draft.finish(), made)
+    }
+
+    /// A city the old game made, from the file it wrote of it: what a made one is held to.
+    #[cfg(test)]
+    pub(crate) fn of_a_file(text: &str, config: &RunConfig, made: &Made) -> Result<Self, String> {
+        let file = base::Json::parse(text).map_err(|_| "the city is no JSON")?;
         let value = file.get("value").ok_or("the city's file holds none")?;
         let lattice = StreetLattice::new(config.city_sizes(), Some(config.ground_rule()));
         let map = CityMap::of_a_file(value, &lattice, config.ground_rule())

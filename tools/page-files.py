@@ -17,8 +17,8 @@ what is on them.
   roofs where the bake made them. It says all that `regions.json` and `picture_sizes.json` say, and is
   read in a tenth of the time.
 
-It has `index.html` ask for the table and the recorded city at once, beside the program, since the
-program asks for them only when it runs.
+It has `index.html` ask for the table at once, beside the program, since the program asks for it only
+when it runs.
 
 A sheet that was packed once is taken from `build/page-sheets/` the next time, by its own checksum.
 """
@@ -46,7 +46,7 @@ WAY = "lossless-exact-q100-m6"
 
 # Where index.html (game/crates/shell/page/) has the files that are asked for ahead, and what the root's `FILES` are.
 MARK = "<!-- the game's own files -->"
-ASKED_AHEAD = ("pictures.txt", "city-4242.json")
+ASKED_AHEAD = ("pictures.txt",)
 
 
 def pack(sheet: Path) -> tuple[str, Path]:

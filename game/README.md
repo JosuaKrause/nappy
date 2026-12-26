@@ -41,9 +41,10 @@ tools/game.sh page one_box                                         # into game/t
 node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it and says what does not hold
 ```
 
-`page` bakes the sheets without Godot and lays them beside the program, packed, with the table of the pictures and the
-city the page shows (`tools/page-files.py`). The page takes the old game's flags as words of its address
-(`?daylight=0.1&controls=joystick`), and `at=700,1000` puts her down at that place of the ground.
+`page` bakes the sheets without Godot and lays them beside the program, packed, with the table of the pictures
+(`tools/page-files.py`). The page takes the old game's flags as words of its address
+(`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), and `at=700,1000` puts her down at that place of
+the ground.
 
 `check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
 what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with

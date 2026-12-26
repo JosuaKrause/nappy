@@ -166,3 +166,40 @@ fn the_day_grows_dark_and_stays_so() {
     assert!(later.lamps > 0.0 && later.daylight <= dusk.daylight);
     assert!(play.day().left() >= 0.0);
 }
+
+/// The maker, the routes, the regions and the dressing meet here for the first time, so this holds their answers to each
+/// other to what the old game wrote of the same city.
+#[test]
+fn the_city_of_a_seed_is_the_one_the_old_game_made() {
+    let made = Rc::new(Made::of(&table()).expect("the table is read"));
+    let config = words::run_config("");
+    let mut trace = RunTrace::new();
+    let city = City::of_a_seed(4242, &config, &made, &mut trace);
+    assert!(trace.take().iter().all(|note| note.kind != "fault"));
+    let places = [
+        "",
+        "?at=700,1000",
+        "?at=2000,3000",
+        "?at=5000,1500",
+        "?at=4000,6200",
+    ];
+    let mut made_here = Play::begin(config.clone(), made, run_of(4242, &config), city, "");
+    let mut recorded = play("");
+    for query in places {
+        for play in [&mut made_here, &mut recorded] {
+            if let Some(at) = words::place(query, "at") {
+                play.day
+                    .her
+                    .carry_out(&[ports::HerOrder::ResetAt(at, Vec2::DOWN)]);
+            }
+        }
+        let (here, there) = (picture(&mut made_here, 1.0), picture(&mut recorded, 1.0));
+        assert!(here.drawn().len() > 50, "{query} shows the city");
+        assert!(
+            here == there,
+            "{query}: {} and {}",
+            here.drawn().len(),
+            there.drawn().len()
+        );
+    }
+}
