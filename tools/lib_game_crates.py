@@ -27,7 +27,8 @@ What a crate may use is the compiler's and clippy's to catch, by the lints of ga
 - `base` and `shell` each have a clippy.toml of their own, without the floats and without the clock, which is
   otherwise the workspace's;
 - a field is `pub` only on a plain value, which is a struct that derives `Clone`: what can be copied has nothing
-  to guard. (That such a struct has no closed field beside the open one is clippy's `partial_pub_fields`.)
+  to guard; or on what is lent for one call, a struct whose every field is a borrow and so owns nothing.
+  (That such a struct has no closed field beside the open one is clippy's `partial_pub_fields`.)
 """
 
 from __future__ import annotations
@@ -366,6 +367,7 @@ INCLUDE = re.compile(r"\binclude(?:_str|_bytes)?\b")
 OWN_DATA = re.compile(r'include_(?:str|bytes)!\(\s*"([^"\\]+)"\s*,?\s*\)')
 DERIVES_CLONE = re.compile(r"\bderive\s*\([^)]*\bClone\b")
 OPEN_FIELD = re.compile(r"pub\s+\w")
+LENT = re.compile(r"'(?!static\b)[a-z]\w*\b(?!')")
 
 
 def let_pass(listed: str, crate: str) -> str:
@@ -398,7 +400,8 @@ def check_source(text: str, path: Path = Path("src/lib.rs"), crate: str = "") ->
         if not data or os.path.normpath(path.parent / data.group(1)).startswith(("..", "/")):
             found.append((match.start(), "only include_str! and include_bytes! of a file of this crate, in one string"))
     for at, name, attributes, body in structs(code):
-        if any(OPEN_FIELD.match(field) for field in fields(body)) and not DERIVES_CLONE.search(attributes):
+        lent = all(LENT.search(field) for field in fields(body))
+        if any(OPEN_FIELD.match(field) for field in fields(body)) and not (lent or DERIVES_CLONE.search(attributes)):
             found.append((at, f"{name} has an open field and is no plain value: close its fields, or derive Clone"))
     return [(code.count("\n", 0, at) + 1, message) for at, message in sorted(found)]
 
