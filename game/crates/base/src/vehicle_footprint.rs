@@ -34,7 +34,7 @@ impl VehicleSize {
     }
 }
 
-const AT_A_CORNER: Vec2 = Vec2::new(12.0, 14.0);
+pub(crate) const AT_A_CORNER: Vec2 = Vec2::new(12.0, 14.0);
 
 /// The repair van with its work site, whichever crew's it is: one body in three coats.
 const REPAIR_VAN: VehicleSize = VehicleSize::new(196.0, 54.4, 75.0);
@@ -74,7 +74,7 @@ const SIZES: &[(&str, VehicleSize)] = &[
 
 /// How much of a height the cars' camera shows, looking down at the slant that shows
 /// `tuning::PICTURES_UP_THE_SCREEN` of the ground running up the screen.
-const HEIGHTS_SHOWN: f64 = 0.766;
+pub(crate) const HEIGHTS_SHOWN: f64 = 0.766;
 
 /// **The ground a vehicle stands on, and how the screen shows it at every heading**: the one table of the
 /// vehicles' sizes (`of()`), and the one place that says how long and how wide a vehicle is as seen. Its strike
@@ -118,7 +118,8 @@ impl VehicleFootprint {
         made
     }
 
-    /// The footprint of the vehicle named `vehicle`, a name of the table.
+    /// The footprint of the vehicle named `vehicle`, a name of the table. It is made anew at each call, out of
+    /// numbers alone and with nothing taken from the heap; who asks at every step keeps the answer.
     pub fn of(vehicle: &str) -> Self {
         if vehicle == EVENTS_VEHICLE_TURNING {
             return Self::drawn_at(&GroundShape::segment(AT_A_CORNER.x(), AT_A_CORNER.y()));

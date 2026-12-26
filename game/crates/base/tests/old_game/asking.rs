@@ -130,6 +130,8 @@ impl Inputs {
 #[derive(Default)]
 pub struct Answers {
     bytes: Vec<u8>,
+    /// Where each float stands in the bytes, and whether it has 64 bits.
+    floats: Vec<(usize, bool)>,
 }
 
 impl Answers {
@@ -147,11 +149,13 @@ impl Answers {
 
     pub fn number(&mut self, value: f64) {
         let value = if value.is_nan() { f64::NAN } else { value };
+        self.floats.push((self.bytes.len(), true));
         self.bytes.extend(value.to_le_bytes());
     }
 
     fn part(&mut self, value: f32) {
         let value = if value.is_nan() { f32::NAN } else { value };
+        self.floats.push((self.bytes.len(), false));
         self.bytes.extend(value.to_le_bytes());
     }
 
@@ -191,6 +195,44 @@ impl Answers {
             self.place(*value);
         }
     }
+}
+
+impl Answers {
+    /// Whether the old game's bytes begin with these but for floats that are each a last digit off.
+    fn are_near(&self, old: &[u8]) -> bool {
+        if old.len() < self.bytes.len() {
+            return false;
+        }
+        let mut at = 0;
+        for &(from, wide) in &self.floats {
+            let to = from + if wide { 8 } else { 4 };
+            if old[at..from] != self.bytes[at..from]
+                || !a_last_digit_apart(&old[from..to], &self.bytes[from..to])
+            {
+                return false;
+            }
+            at = to;
+        }
+        old[at..self.bytes.len()] == self.bytes[at..]
+    }
+}
+
+/// Whether two floats are the same, or so near that the last digit of a sine can be all that lies between them. That
+/// digit is one of 32 bits, since places, turns and what is reckoned from them pass through 32 bits on the way, in a
+/// number written with 64 too. The width alone would hide a number reckoned in 32 bits where the old game reckons in
+/// 64, so each question also says how many of its cases may need it ([`Asking::ask_by_angles`]). An endless number or
+/// none is only ever the same as itself.
+fn a_last_digit_apart(old: &[u8], ours: &[u8]) -> bool {
+    if old == ours {
+        return true;
+    }
+    let read = |bytes: &[u8]| match *bytes {
+        [a, b, c, d] => f64::from(f32::from_le_bytes([a, b, c, d])),
+        [a, b, c, d, e, f, g, h] => f64::from_le_bytes([a, b, c, d, e, f, g, h]),
+        _ => unreachable!("a float has 4 bytes or 8"),
+    };
+    let (old, ours) = (read(old), read(ours));
+    old.is_finite() && (old - ours).abs() <= 4e-7 * old.abs().max(1.0)
 }
 
 struct Told {
@@ -237,21 +279,53 @@ impl Asking {
         }
     }
 
-    /// Puts the question `name` to `base` as often as the old game was asked, and notes the first case that differs.
-    pub fn ask(&mut self, name: &str, mut question: impl FnMut(&mut Inputs, &mut Answers)) {
+    /// Puts the question `name` to `base` as often as the old game was asked, and notes the first case that differs in
+    /// any bit. What goes through an angle is asked so too where `libm` gives the recording's answer in every case.
+    pub fn ask(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
+        self.put(name, 0, question);
+    }
+
+    /// The same for what goes through an angle where the two libraries differ. A build with the old game's angles is
+    /// held to its answers bit for bit. Any other has another library's sine, so there `may_differ` cases, the number
+    /// that do with `libm` on the small set, may have floats a last digit off, with every other byte of them the same.
+    /// One case more is a fault.
+    pub fn ask_by_angles(
+        &mut self,
+        name: &str,
+        may_differ: usize,
+        question: impl FnMut(&mut Inputs, &mut Answers),
+    ) {
+        let may_differ = if cfg!(feature = "old-game-angles") {
+            0
+        } else {
+            may_differ
+        };
+        self.put(name, may_differ, question);
+    }
+
+    fn put(
+        &mut self,
+        name: &str,
+        may_differ: usize,
+        mut question: impl FnMut(&mut Inputs, &mut Answers),
+    ) {
         let told = self
             .told
             .remove(name)
             .unwrap_or_else(|| panic!("the old game was not asked about {name:?}"));
         let mut inputs = Inputs::of(name);
         let mut rest = told.bytes.as_slice();
+        let mut differed = 0;
         for case in 0..told.cases {
             let mut answers = Answers::default();
             question(&mut inputs, &mut answers);
-            if !rest.starts_with(&answers.bytes) {
-                let same = rest.iter().zip(&answers.bytes);
-                let at = same.take_while(|(old, new)| old == new).count();
-                let near = |bytes: &[u8]| {
+            let same = rest.starts_with(&answers.bytes);
+            let near = !same && may_differ > 0 && answers.are_near(rest);
+            differed += usize::from(near);
+            if !same && !near {
+                let pairs = rest.iter().zip(&answers.bytes);
+                let at = pairs.take_while(|(old, new)| old == new).count();
+                let shown = |bytes: &[u8]| {
                     let from = at / 8 * 8;
                     let end = bytes.len().min(from + 40);
                     String::from_utf8_lossy(&bytes[from..end]).into_owned()
@@ -261,8 +335,8 @@ impl Asking {
                     "{name}, case {case} of {}, from byte {at} of {}:\n  the old game {}\n  base         {}",
                     told.cases,
                     answers.bytes.len(),
-                    near(rest),
-                    near(&answers.bytes)
+                    shown(rest),
+                    shown(&answers.bytes)
                 ));
                 return;
             }
@@ -272,14 +346,10 @@ impl Asking {
         if !rest.is_empty() {
             self.faults.push(format!("{name}: the old game said more"));
         }
-    }
-
-    /// The same for what goes through an angle, which only a build with the old game's angles can answer.
-    pub fn ask_by_angles(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
-        if cfg!(feature = "old-game-angles") {
-            self.ask(name, question);
-        } else {
-            self.told.remove(name);
+        if differed > may_differ {
+            self.faults.push(format!(
+                "{name}: {differed} cases are a last digit off, where {may_differ} may be"
+            ));
         }
     }
 

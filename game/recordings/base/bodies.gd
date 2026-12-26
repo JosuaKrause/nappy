@@ -44,6 +44,8 @@ func ask_all(a: Asking) -> void:
 	a.ask("off screen", _offscreen)
 	a.ask("the trace's words", _trace)
 	a.ask("ways and squares", _ways)
+	a.ask("the bag", _bag)
+	a.ask("kinds in proportion, and the order drawn", _proportion)
 	OS.remove_logger(_heard)
 
 
@@ -438,3 +440,62 @@ func _ways(i: Inputs, o: Answers) -> void:
 	var tile := i.cell(-300, 300)
 	o.cell(SceneryGround.key_for(tile))
 	o.rect(SceneryGround.bounds(i.cell(-20, 40), TileGrid.even()))
+
+
+func _marble(o: Answers, marble: Variant) -> void:
+	o.yes(marble != null)
+	if marble != null:
+		o.whole(marble as int)
+
+
+func _some(i: Inputs, most: int) -> Array:
+	var marbles: Array = []
+	for _nth in i.whole(0, most):
+		marbles.append(i.whole(0, 9))
+	return marbles
+
+
+## A bag asked, drawn from, rigged and skipped, told after each step what it holds.
+func _bag(i: Inputs, o: Answers) -> void:
+	var before := _some(i, 4)
+	var ordinary := _some(i, 9)
+	var bag := MarbleBag.new(before, ordinary, i.whole(-1000000, 1000000))
+	for _step in 30:
+		var kind := i.whole(0, 5)
+		if kind == 0:
+			_marble(o, bag.peek())
+		elif kind == 1 or kind == 5:
+			_marble(o, bag.draw())
+		elif kind == 2:
+			var ensured := _some(i, 3)
+			bag.rig(ensured, i.whole(0, 14))
+		elif kind == 3:
+			bag.skip(i.whole(0, 7))
+		o.whole(bag.draws_made())
+		o.yes(bag.ran_empty())
+		o.whole(bag.left())
+		for marble: int in bag.bag_in_front():
+			o.whole(marble)
+
+
+func _proportion(i: Inputs, o: Answers) -> void:
+	var weights := {}
+	var counts := {}
+	for _nth in i.whole(0, 6):
+		var kind := i.whole(0, 9)
+		# Eighths now and then, so that a half is rounded.
+		weights[kind] = i.between(0.0, 3.0) if i.yes() else i.whole(0, 24) / 8.0
+	for _nth in i.whole(0, 2):
+		var kind := i.whole(0, 9)
+		counts[kind] = i.whole(0, 4)
+	var per := i.between(0.0, 8.0) if i.yes() else float(i.whole(0, 8))
+	var marbles := MarbleBag.in_proportion(weights, per, counts)
+	o.whole(marbles.size())
+	for marble: int in marbles:
+		o.whole(marble)
+	var known: Array[String] = ["a", "b", "ab", "ba", "park", "Park", "Zoë", "zoo", "über", "uber", "", "🍼"]
+	var names: Array[String] = []
+	for _nth in i.whole(0, 12):
+		names.append(known[i.whole(0, known.size() - 1)])
+	for place in SeededOrder.of(names):
+		o.whole(place)

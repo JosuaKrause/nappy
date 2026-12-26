@@ -4,9 +4,8 @@
 //! engine's order. The four that cut and join outlines (`clip`, `intersect`, `merge`, `triangulate`) are asked for
 //! pictures alone (shadows, roofs, a fire's flames); the others reach the rules.
 //!
-//! Written after Godot 4.7's `core/math/geometry_2d.h`, `geometry_2d.cpp` and `triangulate.cpp`, whose notice (MIT) stands
-//! in `polygons/LICENSE-GODOT.txt`. The three that cut two outlines are Clipper2's, under a license of its own (`clipper`).
-
+//! Follows the engine's `core/math/geometry_2d.h`, `geometry_2d.cpp` and `triangulate.cpp`; its notice stands in the
+//! crate's `LICENSE-godot.txt`. The three that cut two outlines are Clipper2's, under a license of its own (`clipper`).
 mod clipper;
 #[cfg(test)]
 mod tests;

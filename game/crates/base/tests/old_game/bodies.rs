@@ -2,8 +2,9 @@
 
 use crate::asking::{Answers, Asking, Inputs};
 use base::{
-    BlockPurpose, CitySizes, Color, GroundShape, HerGround, OrderedMap, Rect, StreetLattice,
-    TileGrid, TileType, Vec2, VehicleFootprint, VehicleTouch,
+    BlockPurpose, CitySizes, Color, GroundShape, HerGround, MarbleBag, OrderedMap, Rect,
+    StreetLattice, TileGrid, TileType, Vec2, VehicleFootprint, VehicleTouch, marble_bag,
+    seeded_order,
 };
 use base::{
     compass, crowd_numbers, her_numbers, offscreen, palette, pursuit, run_trace, scenery_regions,
@@ -40,18 +41,20 @@ pub fn ask_all(a: &mut Asking) {
     a.ask("fair pursuits", pursuits);
     a.ask("vehicles", vehicles);
     a.ask("vehicles' headings", headed);
-    a.ask_by_angles("vehicles and her", there);
-    a.ask_by_angles("vehicles and her walking", walking);
+    a.ask_by_angles("vehicles and her", 1, there);
+    a.ask_by_angles("vehicles and her walking", 1, walking);
     a.ask("her ground", her_ground);
-    a.ask_by_angles("her seconds", her_seconds);
+    a.ask("her seconds", her_seconds);
     a.ask("her numbers", her_numbers_asked);
     a.ask("the crowd's numbers", crowd);
     a.ask("colors", colors);
-    a.ask_by_angles("the screen", screen_asked);
-    a.ask_by_angles("the screen turned", turned);
+    a.ask("the screen", screen_asked);
+    a.ask("the screen turned", turned);
     a.ask("off screen", off_screen);
-    a.ask_by_angles("the trace's words", trace);
-    a.ask_by_angles("ways and squares", ways);
+    a.ask("the trace's words", trace);
+    a.ask("ways and squares", ways);
+    a.ask("the bag", bag);
+    a.ask("kinds in proportion, and the order drawn", proportion);
 }
 
 fn span(i: &mut Inputs, least: f64, most: f64) -> f64 {
@@ -543,4 +546,76 @@ fn ways(i: &mut Inputs, o: &mut Answers) {
     let tile = i.cell(-300, 300);
     o.cell(scenery_regions::key_for(tile));
     o.rect(scenery_regions::bounds(i.cell(-20, 40), &TileGrid::even()));
+}
+
+fn marble(o: &mut Answers, marble: Option<i64>) {
+    o.yes(marble.is_some());
+    if let Some(marble) = marble {
+        o.whole(marble);
+    }
+}
+
+fn some(i: &mut Inputs, most: i64) -> Vec<i64> {
+    (0..i.whole(0, most)).map(|_| i.whole(0, 9)).collect()
+}
+
+fn bag(i: &mut Inputs, o: &mut Answers) {
+    let before = some(i, 4);
+    let ordinary = some(i, 9);
+    let mut bag = MarbleBag::new(&before, &ordinary, i.whole(-1_000_000, 1_000_000));
+    for _step in 0..30 {
+        match i.whole(0, 5) {
+            0 => marble(o, bag.peek()),
+            1 | 5 => marble(o, bag.draw()),
+            2 => {
+                let ensured = some(i, 3);
+                bag.rig(&ensured, i.whole(0, 14) as usize);
+            }
+            3 => bag.skip(i.whole(0, 7)),
+            _ => {}
+        }
+        o.whole(bag.draws_made());
+        o.yes(bag.ran_empty());
+        o.whole(bag.left() as i64);
+        for held in bag.bag_in_front() {
+            o.whole(*held);
+        }
+    }
+}
+
+fn proportion(i: &mut Inputs, o: &mut Answers) {
+    let mut weights = OrderedMap::new();
+    let mut counts = OrderedMap::new();
+    for _ in 0..i.whole(0, 6) {
+        let kind = i.whole(0, 9);
+        let weight = if i.yes() {
+            i.between(0.0, 3.0)
+        } else {
+            i.whole(0, 24) as f64 / 8.0
+        };
+        weights.insert(kind, weight);
+    }
+    for _ in 0..i.whole(0, 2) {
+        let kind = i.whole(0, 9);
+        counts.insert(kind, i.whole(0, 4));
+    }
+    let per = if i.yes() {
+        i.between(0.0, 8.0)
+    } else {
+        i.whole(0, 8) as f64
+    };
+    let marbles = marble_bag::in_proportion(&weights, per, &counts);
+    o.whole(marbles.len() as i64);
+    for held in marbles {
+        o.whole(held);
+    }
+    let known = [
+        "a", "b", "ab", "ba", "park", "Park", "Zoë", "zoo", "über", "uber", "", "🍼",
+    ];
+    let names: Vec<String> = (0..i.whole(0, 12))
+        .map(|_| i.one_of(&known).to_owned())
+        .collect();
+    for place in seeded_order::of(&names) {
+        o.whole(place as i64);
+    }
 }

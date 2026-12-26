@@ -9,7 +9,7 @@
 #
 # Then the tests are held to it, with the angles of the machine that answered:
 #
-#   OLD_GAME_ANSWERS=FOLDER cargo test --release -p base --features old-game-angles --test old_game
+#   OLD_GAME_ANSWERS=FOLDER cargo test --release -p base --features old-game-angles
 #
 # Godot is started once, without a window; GODOT names it, `godot` by default. The project has to have been imported.
 set -euo pipefail

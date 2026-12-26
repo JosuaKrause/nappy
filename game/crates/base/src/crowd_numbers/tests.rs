@@ -38,3 +38,11 @@ fn a_car_strikes_only_at_speed() {
         here
     ));
 }
+
+#[test]
+fn room_that_is_just_enough_is_room() {
+    let car = VehicleFootprint::of(vehicle_footprint::CROWD_CAR);
+    let gap = 2.0 * car.half_length(false) + car.least_gap(false);
+    assert!(has_room_past_a_box(false, 0.0, gap, 0.0));
+    assert!(!has_room_past_a_box(false, 0.0, gap - 0.01, 0.0));
+}

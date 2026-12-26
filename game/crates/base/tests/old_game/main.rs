@@ -3,8 +3,11 @@
 //! `answers/` holds what the old game said to a small set of inputs; `game/recordings/base/ask.sh` asks it again, and as
 //! often as is wanted. With `OLD_GAME_ANSWERS` set to a folder of such files the same questions are held to those.
 //!
-//! What goes through an angle is asked only of a build with the feature `old-game-angles`, on the machine the answers
-//! were made on: the last digit of a sine is that machine's own ([`base::angles`]).
+//! What goes through an angle is asked of every build. The last digit of a sine is the machine's own
+//! ([`base::angles`]), so a build with the feature `old-game-angles`, on the machine the answers were made on, is held
+//! to every bit. A build without it, which is what the check runs, has `libm`'s: there a question in which the two
+//! differ says how many cases of the small set may have floats a last digit of 32 bits off, and the rest are held to
+//! every bit. A large set passes only with the feature.
 
 mod asking;
 mod bodies;

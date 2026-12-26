@@ -42,6 +42,8 @@ pub mod her_numbers;
 mod json;
 pub mod marble_bag;
 pub mod offscreen;
+#[cfg(test)]
+mod old_constants;
 mod ordered_map;
 pub mod palette;
 pub mod polygons;
@@ -63,6 +65,8 @@ mod street_lattice;
 pub mod street_section;
 mod street_side;
 mod stride;
+#[cfg(test)]
+mod test_lattices;
 mod tile_axis;
 mod tile_grid;
 pub mod tuning;
