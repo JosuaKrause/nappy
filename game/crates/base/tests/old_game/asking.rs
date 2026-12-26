@@ -1,6 +1,6 @@
 //! The other half of `game/recordings/base/asking.gd`: the same inputs drawn, and the answers laid beside the old ones.
 
-use base::{Cell, CellRect, Color, Rect, Vec2};
+use base::{Cell, CellRect, Rect, Vec2};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -177,12 +177,6 @@ impl Answers {
     pub fn text(&mut self, value: &str) {
         self.bytes.extend((value.len() as u32).to_le_bytes());
         self.bytes.extend(value.as_bytes());
-    }
-
-    pub fn color(&mut self, value: Color) {
-        for part in [value.r, value.g, value.b, value.a] {
-            self.part(part);
-        }
     }
 
     pub fn places(&mut self, values: &[Vec2]) {

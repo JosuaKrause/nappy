@@ -279,7 +279,7 @@ impl Vec2 {
 }
 
 /// [`floats::is_equal_approx`] in 32 bits.
-fn nearly_equal(a: f32, b: f32) -> bool {
+pub(crate) fn nearly_equal(a: f32, b: f32) -> bool {
     if a == b {
         return true;
     }
