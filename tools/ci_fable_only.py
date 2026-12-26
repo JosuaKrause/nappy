@@ -25,8 +25,10 @@ that does not.
   Only the line's presence is read here; `tools/queue.sh --check`, which `tools/lint.sh` runs,
   rejects every malformed one.
 - **The labels are read through the API when the check runs**, as the description is for the other
-  checks (`lib_ci.pr_labels`), so re-running the job sees a label added since. CI also starts a
-  run when a label is added or removed, so taking the label off a green pull request turns it red.
+  checks (`lib_ci.pr_labels`), so re-running the job sees a label added since. A pull request's
+  tests run when they are asked for and not when this label changes, so it is put on before the
+  ask, and taking it off a green pull request is seen by asking again
+  (`tools/request-ci.sh --again`).
 
 What a script cannot see -- that Fable wrote the design and nothing else -- is the orchestrator's and
 the reviewer's still.
