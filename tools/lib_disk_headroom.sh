@@ -77,6 +77,9 @@ headroom_measured_peak_mib() {
         # succeeds: 2,832,532 KiB at the largest of samples five seconds apart. Estimate +48%, since a
         # sample can miss a peak between two and the link's own temporary files are not counted.
         web-template-build) echo 4096 ;;
+        # tools/game.sh's first use on a machine, Rust downloaded and unpacked with clippy, rustfmt and
+        # the browser's target, and the crates from outside: 902,048 KiB on Linux. Estimate +36%.
+        rust-toolchain) echo 1200 ;;
         # tools/scene-recipes.sh, per recipe, without screenshots: 112 KiB for ten recipes, about
         # 11 KiB each. Estimate the smallest whole MiB, about 90 times that.
         scene-recipe) echo 1 ;;

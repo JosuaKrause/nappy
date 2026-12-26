@@ -9,7 +9,7 @@ edition = "2024"
 rust-version = "1.101"
 publish = false
 
-# Every name a crate may list. tools/check_game_crates.py says which crate may list which.
+# Every name a crate may list. tools/lib_game_crates.py says which crate may list which.
 [workspace.dependencies]
 base = { path = "crates/base" }
 rows = { path = "crates/rows" }
@@ -25,10 +25,11 @@ wasm-bindgen = "=0.2.131"
 web-sys = "=0.3.108"
 
 [workspace.lints.rust]
-unsafe_code = "deny"
+unsafe_code = "forbid"
 
 [workspace.lints.clippy]
-# What the two lists hold, and why, is in clippy.toml.
+# What the two lists hold, and why, is in clippy.toml. None of the three can be "forbid", which the code that
+# wasm-bindgen writes into the shell does not compile under, so tools/lib_game_crates.py refuses an `allow` of one.
 disallowed_methods = "deny"
 disallowed_types = "deny"
 # A struct is a plain value with every field open, or it has none open.
