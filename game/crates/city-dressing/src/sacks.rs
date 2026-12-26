@@ -549,4 +549,4 @@ pub(crate) fn scene_sites(city: CityNow<'_>, listed: &[Json]) -> Vec<Site> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

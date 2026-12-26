@@ -2,8 +2,8 @@ use super::*;
 use crate::fixtures::tests::{answers, bits, cells_of, recorded, same, summed};
 use base::tuning::RUN_LENGTH_DAYS;
 use base::{CellRect, Json, Random};
-use facts::EventPlan;
 use facts::map::city_draft::{AuthoredScene, Stretch};
+use facts::{EventPlan, Mover};
 use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
 use rows::EventCatalogue;
 
@@ -475,4 +475,259 @@ fn the_solid_ground_is_that_of_the_heaps(map: &CityMap, today: &Today, dressing:
         .collect();
     solid.sort_by_key(by_place);
     assert_eq!(under, solid);
+}
+
+/// A courtyard that becomes another block opens its passage at a second end, and a mark may stand there from then on.
+/// The city's number is changed until the day rolls something onto such a tile, a heap in one and litter in another.
+#[test]
+fn nothing_lies_over_a_mark_that_moved_since_the_city_was_laid() {
+    let (map, draft) = recorded(4247, true);
+    let day = RUN_LENGTH_DAYS - 1;
+    let now = large::painted(&map, draft.so_far().today, day);
+    let marks = ChalkMarks::of(CityNow {
+        map: &map,
+        today: &now,
+    });
+    let before = map.chalk_marks();
+    assert!(marks.tiles().iter().any(|&tile| !before.may_stand_on(tile)));
+    let hidden = |name: &str, at: Vec2| {
+        if name.contains("litter") {
+            return marks.is_hidden_by(Rect::at(at, Vec2::ZERO).grow(11.0));
+        }
+        let (name, size) = sacks::tests::picture_of(name);
+        let corner = at - rows::trash_kit::ground_point(name);
+        marks.is_hidden_by(Rect::at(corner, size))
+    };
+    let moved: Vec<Vec2> = marks
+        .tiles()
+        .iter()
+        .filter(|&&tile| !before.may_stand_on(tile))
+        .map(|&tile| map.grid().middle_of(tile))
+        .collect();
+    let rows = EventCatalogue::new(
+        &EventCatalogue::shipped_charger_timing(),
+        &Rc::new(map.lattice().clone()),
+    );
+    let row = rows.by_id("dog_walker").expect("a row of the catalogue");
+    let (mut heaps, mut litter) = (0, 0);
+    for number in 1..120 {
+        if heaps > 2 && litter > 0 {
+            break;
+        }
+        let mut other = draft.clone();
+        other.generated_from(number);
+        let map = Rc::new(other.finish());
+        let city = CityNow {
+            map: &map,
+            today: &now,
+        };
+        let rolled = litter::placed(city, day, before);
+        let litter_there = rolled.iter().any(|&(name, at)| hidden(name, at));
+        let heap_there = sacks::sites_on(city, day)
+            .iter()
+            .any(|site| marks.may_stand_on(site.tile) && !before.may_stand_on(site.tile));
+        if !litter_there && !heap_there && number > 25 {
+            continue;
+        }
+        litter += i32::from(litter_there);
+        heaps += i32::from(heap_there);
+        let mut dressing = of_a_run(&map);
+        let mut walked = now.clone();
+        dressing.lay_the_day(&mut walked, day, &[], &[], &[]);
+        let none_hides = |dressing: &Dressing| {
+            for &(name, at) in dressing.laid() {
+                assert!(!hidden(name, at), "{name} at {at:?} in city {number}");
+            }
+        };
+        none_hides(&dressing);
+        // And what gives way beside such a mark does not go onto it.
+        let plans = FakePlans::default();
+        for at in places_of(&dressing) {
+            if moved.iter().any(|mark| mark.distance_to(at) < 130.0) {
+                let stands = EventPlan::as_it_stands(&row, at, Vec2::RIGHT);
+                dressing.make_way_for(WhatComesToStand::WithNoPlan(&stands), &plans, &mut walked);
+                none_hides(&dressing);
+            }
+        }
+    }
+    assert!(heaps > 0 && litter > 0, "{heaps} heaps, {litter} litter");
+}
+
+/// What she is stopped by is what she sees: a heap that goes takes its ground with it, one after the other until none is
+/// left. Whoever puts a figure down on a heap overlooks it, since it gives way.
+#[test]
+fn a_large_heap_is_solid_until_it_gives_way_and_no_longer() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = of_a_run(&map);
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    the_solid_ground_is_that_of_the_heaps(&map, &today, &dressing);
+    let large: Vec<Vec2> = dressing
+        .laid()
+        .iter()
+        .filter(|(name, _)| name.contains("heap_large"))
+        .map(|&(_, at)| at)
+        .collect();
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(large.len() > 3 && !city.obstructed_tiles().is_empty());
+    for (tile, _) in city.obstructed_tiles().iter() {
+        assert!(!city.passable(*tile, Mover::of(Mover::BODIES)));
+        assert!(city.passable(*tile, Mover::of(Mover::BODIES_THAT_STAY)));
+    }
+    let plans = FakePlans::default();
+    for at in large {
+        let stands = EventPlan::as_it_stands(&row, at, Vec2::RIGHT);
+        dressing.make_way_for(WhatComesToStand::WithNoPlan(&stands), &plans, &mut today);
+        assert!(!dressing.laid().iter().any(|&(_, there)| there == at));
+        the_solid_ground_is_that_of_the_heaps(&map, &today, &dressing);
+    }
+    assert!(
+        today_is_clear(&map, &today),
+        "none stands anew as a large one"
+    );
+}
+
+/// A scene that shows a window of its city has the litter in it alone, and the garbage of the whole city, which leans on
+/// no edge of the window. What gives way while she walks stands anew only where the scene shows it.
+#[test]
+fn a_scene_through_a_window_has_the_litter_of_the_window_and_the_garbage_of_the_city() {
+    let (map, mut draft) = recorded(4242, false);
+    let mut today = draft.so_far().today.clone();
+    let day = RUN_LENGTH_DAYS;
+    let mut of_the_city = of_a_run(&Rc::new(map));
+    of_the_city.lay_the_day(&mut today.clone(), day, &[], &[], &[]);
+    let size = draft.laid().size_in_tiles();
+    let window = CellRect::new(size.x / 3, size.y / 3, size.x / 3, size.y / 3);
+    draft.lay_a_scene(AuthoredScene {
+        window,
+        has_exterior: true,
+        ..AuthoredScene::default()
+    });
+    let shown = Rc::new(draft.finish());
+    let whole = Rc::new(shown.whole_city());
+    let mut dressing = Dressing::new(Rc::clone(&shown), whole);
+    dressing.lay_the_day(&mut today, day, &[], &[], &[]);
+    let tile_of = |at: Vec2| shown.grid().tile_at(at);
+    let inner = CellRect::at(window.position + Cell::ONE, window.size - Cell::new(2, 2));
+    let inside = |litter: &[(&'static str, Vec2)]| -> Vec<(&'static str, Vec2)> {
+        let of_it = |&(_, at): &(&str, Vec2)| inner.has_cell(tile_of(at));
+        litter.iter().copied().filter(of_it).collect()
+    };
+    assert!(
+        dressing
+            .litter
+            .iter()
+            .all(|&(_, at)| window.has_cell(tile_of(at)))
+    );
+    assert!(!inside(&dressing.litter).is_empty());
+    assert_eq!(inside(&dressing.litter), inside(&of_the_city.litter));
+    assert_eq!(places_of(&dressing), places_of(&of_the_city));
+    let garbage = |of: &Dressing| of.laid()[of.litter.len()..].to_vec();
+    assert_eq!(
+        garbage(&dressing),
+        garbage(&of_the_city),
+        "all of it is out"
+    );
+
+    let lattice = Rc::new(shown.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let dawn: Vec<Vec2> = dressing.laid().iter().map(|&(_, at)| at).collect();
+    let plans = FakePlans::default();
+    for at in places_of(&dressing) {
+        let stands = EventPlan::as_it_stands(&row, at, Vec2::RIGHT);
+        dressing.make_way_for(WhatComesToStand::WithNoPlan(&stands), &plans, &mut today);
+    }
+    let anew = dressing.laid().iter().filter(|(_, at)| !dawn.contains(at));
+    let anew: Vec<Vec2> = anew.map(|&(_, at)| at).collect();
+    assert!(!anew.is_empty() && anew.iter().all(|&at| window.has_cell(tile_of(at))));
+}
+
+/// A heap a stretch lists outside itself is neither seen nor solid.
+#[test]
+fn a_stretch_shows_and_stops_her_with_nothing_beyond_its_edge() {
+    let (map, mut draft) = recorded(4242, false);
+    let mut today = draft.so_far().today.clone();
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let piles: Vec<Cell> = sacks::sites_on(city, RUN_LENGTH_DAYS)
+        .iter()
+        .filter(|site| site.pile && !site.in_an_alley && site.roll < 50)
+        .step_by(5)
+        .take(8)
+        .map(|site| site.tile)
+        .collect();
+    let half = piles[4].y;
+    let size = map.size_in_tiles();
+    let listed = |tile: &Cell| {
+        let at = city.tile_to_world(*tile);
+        let text = format!(r#"{{"kind":"sack_pile","at":[{},{}]}}"#, at.x(), at.y());
+        Json::parse(&text).expect("JSON")
+    };
+    let stretch = Stretch {
+        props: piles.iter().map(listed).collect(),
+        tiles: CellRect::new(0, 0, size.x, half)
+            .cells()
+            .map(|tile| (tile, city.tile_at(tile)))
+            .collect(),
+        ..Stretch::default()
+    };
+    draft.lay_a_scene(AuthoredScene {
+        stretch: Some(stretch),
+        ..AuthoredScene::default()
+    });
+    let shown = Rc::new(draft.finish());
+    let whole = Rc::new(shown.whole_city());
+    let mut dressing = Dressing::new(Rc::clone(&shown), whole);
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let row_of = |at: Vec2| shown.grid().tile_at(at).y;
+    assert!(places_of(&dressing).iter().any(|&at| row_of(at) >= half));
+    assert!(!dressing.laid().is_empty());
+    assert!(dressing.laid().iter().all(|&(_, at)| row_of(at) < half));
+    let solid = CityNow {
+        map: &shown,
+        today: &today,
+    };
+    let solid = solid.obstructed_tiles();
+    assert!(!solid.is_empty() && solid.iter().all(|(tile, _)| tile.y < half));
+}
+
+/// The walls told of before a run's posters are pasted: along each, large heaps come to lie on the last day, were
+/// nothing planned, every one of them before a wall she sees.
+#[test]
+fn the_walls_the_large_heaps_come_to_are_known() {
+    let (map, draft) = recorded(4242, false);
+    let map = Rc::new(map);
+    let today = draft.so_far().today.clone();
+    let told = of_a_run(&map).before_a_large_heap(&today, &[]);
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(told.len() > 10);
+    let before_a_wall = told
+        .iter()
+        .filter(|&&tile| sacks::wall_behind(city, tile) == Cell::UP);
+    assert_eq!(before_a_wall.count(), told.len());
+    let mut last = today.clone();
+    let mut dressing = of_a_run(&map);
+    dressing.lay_the_day(&mut last, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let solid = CityNow {
+        map: &map,
+        today: &last,
+    };
+    let stand = told
+        .iter()
+        .filter(|&&tile| solid.is_obstructed(tile))
+        .count();
+    assert!(stand * 10 > told.len() * 9, "{stand} of {}", told.len());
 }

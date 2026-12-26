@@ -70,24 +70,29 @@ fn of_line(line: i32, runs_up: bool) -> impl Fn(StreetId) -> bool {
 #[test]
 fn a_handful_of_runs_of_three_to_five_streets_carries_every_tree() {
     let mut directions = BTreeSet::new();
+    let mut lengths = BTreeSet::new();
+    let mut most = 0;
     for seed in 4242..4254 {
         let draft = drawn(BlockPurpose::Residential, &game(), seed);
         let runs = runs(draft.so_far());
-        assert!(!runs.is_empty() && runs.len() <= RUNS);
+        assert!(!runs.is_empty() && runs.len() <= 6);
+        most = most.max(runs.len());
         let mut lined = BTreeSet::new();
         for run in &runs {
             directions.insert(run.horizontal);
-            assert!((RUN_MIN_BLOCKS..=RUN_MAX_BLOCKS).contains(&run.length));
+            lengths.insert(run.length);
             for key in run.keys() {
                 assert!(lined.insert(key), "{key:?} is in two runs");
                 assert!(draft.laid().street_network().by_key(key).is_some());
             }
         }
-        let trees = planted(draft.so_far(), &sizes());
+        let trees = planted(draft.so_far(), sizes());
         assert!(!trees.is_empty());
         assert!(trees.iter().all(|tree| lined.contains(&tree.street())));
     }
     assert_eq!(directions.len(), 2, "runs across the screen and up it");
+    assert_eq!(lengths.into_iter().collect::<Vec<_>>(), [3, 4, 5]);
+    assert_eq!(most, 6);
 }
 
 #[test]
@@ -103,7 +108,7 @@ fn a_run_is_taken_whole_on_the_streets_that_are_left_or_not_at_all() {
         of_line(4, false)(key) && [3, 4].contains(&key.junction.x)
     });
     assert!(runs(two_streets.so_far()).is_empty(), "two are too few");
-    assert!(planted(two_streets.so_far(), &sizes()).is_empty());
+    assert!(planted(two_streets.so_far(), sizes()).is_empty());
 }
 
 #[test]
@@ -174,7 +179,7 @@ fn nearest_pits(lattice: &StreetLattice, horizontal: bool) -> f64 {
     let mut nearest = f64::INFINITY;
     for seed in 4242..4254 {
         let draft = drawn(BlockPurpose::Residential, lattice, seed);
-        let mut pits: Vec<(i32, f64)> = planted(draft.so_far(), &sizes())
+        let mut pits: Vec<(i32, f64)> = planted(draft.so_far(), sizes())
             .iter()
             .filter(|tree| tree.street().runs_up != horizontal)
             .map(|tree| {
@@ -242,7 +247,7 @@ fn a_pit_is_on_the_tile_against_the_curb_and_off_the_mouths() {
     let mut along = BTreeSet::new();
     for seed in 4242..4254 {
         let draft = drawn(BlockPurpose::Residential, &lattice, seed);
-        for tree in planted(draft.so_far(), &sizes()) {
+        for tree in planted(draft.so_far(), sizes()) {
             let street = tree.street();
             let tile = tree.tile();
             let at = Cell::new(
@@ -279,7 +284,7 @@ fn her_first_walks_and_her_door_keep_their_sidewalks() {
             .marked_streets();
         let home = map.home_tile_rect();
         let door = Cell::new(home.position.x, home.end().y);
-        for tree in planted(draft.so_far(), &sizes()) {
+        for tree in planted(draft.so_far(), sizes()) {
             let off = tree.tile() - door;
             assert!(off.x.abs().max(off.y.abs()) > 1, "beside the door");
             let street = tree.street();
@@ -302,7 +307,7 @@ fn her_first_walks_and_her_door_keep_their_sidewalks() {
 #[test]
 fn a_scene_lists_its_own_trees_or_moves_the_citys() {
     let (_, mut draft) = recorded(4242, false);
-    let of_the_city = planted(draft.so_far(), &sizes());
+    let of_the_city = planted(draft.so_far(), sizes());
     let moved = of_the_city[2].tile();
     let to = moved + Cell::new(3, 0);
     let mut one_moved = draft.clone();
@@ -310,7 +315,7 @@ fn a_scene_lists_its_own_trees_or_moves_the_citys() {
         tree_moves: [(moved, to)].into_iter().collect(),
         ..AuthoredScene::default()
     });
-    let after = planted(one_moved.so_far(), &sizes());
+    let after = planted(one_moved.so_far(), sizes());
     let tiles = |trees: &[Fixture]| trees.iter().map(Fixture::tile).collect::<Vec<_>>();
     let mut wanted = tiles(&of_the_city);
     wanted[2] = to;
@@ -332,5 +337,60 @@ fn a_scene_lists_its_own_trees_or_moves_the_citys() {
             "no {kind:?} but the scene's own"
         );
     }
-    assert_eq!(tiles(&planted(draft.so_far(), &sizes())), listed);
+    assert_eq!(tiles(&planted(draft.so_far(), sizes())), listed);
+}
+
+/// At the first tile where a pit may stand more than half of the sides begin.
+#[test]
+fn a_run_begins_on_its_first_tile_a_little_more_often_than_not() {
+    let (mut first, mut all) = (0, 0);
+    for seed in 4242..4302 {
+        let draft = drawn(BlockPurpose::Residential, &game(), seed);
+        let lattice = draft.laid().lattice().clone();
+        let trees = planted(draft.so_far(), sizes());
+        for run in runs(draft.so_far()) {
+            all += lattice.streets(!run.horizontal).curb_lanes().len();
+            let begins = lattice.cross_streets(!run.horizontal).end_of(run.first) + 1;
+            let key = run.key(run.first);
+            first += trees
+                .iter()
+                .filter(|tree| tree.street() == key)
+                .filter(|tree| {
+                    let along = if run.horizontal {
+                        tree.tile().x
+                    } else {
+                        tree.tile().y
+                    };
+                    i64::from(along) == begins
+                })
+                .count();
+        }
+    }
+    let share = first as f64 / all as f64;
+    assert!((share - 0.55).abs() < 0.07, "{share}");
+}
+
+/// Her door is moved to where a tree would stand: none does, there or on the tiles round it.
+#[test]
+fn no_tree_stands_round_her_door() {
+    let lattice = game();
+    let bare = drawn(BlockPurpose::Residential, &lattice, 4242);
+    let trees = planted(bare.so_far(), sizes());
+    let mut kept = 0;
+    for tree in trees.iter().filter(|tree| !tree.street().runs_up) {
+        let mut with_her = drawn(BlockPurpose::Residential, &lattice, 4242);
+        with_her.lay_home(base::CellRect::new(
+            tree.tile().x + 1,
+            tree.tile().y - 3,
+            2,
+            2,
+        ));
+        let now = planted(with_her.so_far(), sizes());
+        for other in &now {
+            let off = other.tile() - (tree.tile() + Cell::new(1, -1));
+            assert!(off.x.abs().max(off.y.abs()) > 1, "{:?}", other.tile());
+        }
+        kept += 1;
+    }
+    assert!(kept > 0);
 }

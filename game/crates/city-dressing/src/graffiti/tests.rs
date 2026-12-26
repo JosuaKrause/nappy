@@ -56,3 +56,33 @@ fn neighbors_in_the_order_differ_and_every_second_group_keeps_its_wall_bare() {
         .collect();
     assert_eq!(bare, [true, false, true, false, false, true, false, true]);
 }
+
+/// The first task sprays the walls nearest her door, and each later one the nearest wall that is left and others
+/// wherever they come; two places are 12 tiles apart where the walls allow it.
+#[test]
+fn the_first_tags_are_the_nearest_to_her_door() {
+    let line: Vec<Cell> = (0..100).map(|at| Cell::new(at * 12, 0)).collect();
+    let mut starts = (BTreeSet::new(), BTreeSet::new());
+    let mut shifts = BTreeSet::new();
+    for seed in 0..40 {
+        let places = GraffitiPlaces::of(&line, Cell::new(0, 0), &mut Random::new(seed));
+        let tiles: Vec<i32> = places.positions.keys().map(|tile| tile.x / 12).collect();
+        assert_eq!(
+            tiles[..4],
+            [0, 1, 2, 3],
+            "none is dropped for being 12 apart"
+        );
+        assert_eq!(tiles[4], 4, "the next task's first is the nearest left");
+        assert!(
+            tiles[5..].iter().any(|&at| at > 40),
+            "and its others are anywhere"
+        );
+        assert_ne!(tiles[..12], (0..12).collect::<Vec<_>>()[..]);
+        starts.0.insert(places.looks[0].sign as i32);
+        starts.1.insert(places.looks[0].picture);
+        shifts.extend(places.looks.iter().map(|look| look.shift as i32));
+    }
+    assert_eq!(starts.0.len(), 3, "a run starts with any sign");
+    assert_eq!(starts.1.len(), GRAFFITI_PAIRS.len(), "and any color");
+    assert_eq!(shifts.into_iter().collect::<Vec<_>>(), [-2, -1, 0, 1, 2]);
+}

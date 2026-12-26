@@ -7,6 +7,7 @@ use base::{Cell, StreetLattice};
 use facts::WorldMap;
 use ports::FakePlans;
 use rows::EventCatalogue;
+use rows::fixture::Kind as FixtureKind;
 use std::rc::Rc;
 
 /// The ground asked on the city as it is laid, whose marks are the map's own.
@@ -119,4 +120,34 @@ fn a_body_keeps_off_the_way_of_somebody_who_walks() {
         "he only passes"
     );
     assert!(!dawn.lets_a_body_stand(on(city, &AtDawn(&plans)), &[ground], ground));
+}
+
+/// The ground round a lamp's foot and in a tree's pit is taken, with room round it; a tree takes its pit and no more, so
+/// that things stand under it.
+#[test]
+fn a_fixture_takes_its_foot_and_a_street_tree_its_pit() {
+    let (map, draft) = recorded(4242, false);
+    let city = CityNow {
+        map: &map,
+        today: draft.so_far().today,
+    };
+    let bare = TakenGround::new(&[], &[], &[]);
+    let none = AtDawn(&[]);
+    let small = |at: Vec2| Rect::at(at - Vec2::new(1.0, 1.0), Vec2::new(2.0, 2.0));
+    let free = |at: Vec2| bare.is_free(on(city, &none), small(at));
+    for lamp in map.fixtures().of_kind(FixtureKind::StreetLamp) {
+        assert!(!free(lamp.place()), "{:?}", lamp.place());
+    }
+    let trees = map.fixtures().of_kind(FixtureKind::StreetTree);
+    assert!(!trees.is_empty());
+    let mut beside = 0;
+    for tree in trees {
+        assert!(!free(tree.place()));
+        let ways = [Vec2::RIGHT, Vec2::LEFT, Vec2::UP, Vec2::DOWN];
+        beside += ways
+            .iter()
+            .filter(|&&way| free(tree.place() + way * 26.0))
+            .count();
+    }
+    assert!(beside > 0, "beside the pit and under the tree");
 }

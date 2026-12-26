@@ -79,7 +79,6 @@ impl Dressing {
                 today.release_obstruction(BodyOwner::Garbage(at as u32));
             }
         }
-        self.litter.clear();
         self.laid.clear();
     }
 

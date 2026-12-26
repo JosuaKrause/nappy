@@ -107,3 +107,6 @@ pub(crate) fn scene_litter(listed: &[Json]) -> Vec<(&'static str, Vec2)> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;
