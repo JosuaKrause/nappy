@@ -43,7 +43,9 @@ const SLACK: f32 = 0.75;
 ///
 /// # Errors
 /// Names the picture that is on no page, or that has nothing solid in it.
-pub fn record<'a>(find: impl Fn(&str) -> Option<&'a Picture>) -> Result<Map<String, Value>, String> {
+pub fn record<'a>(
+    find: impl Fn(&str) -> Option<&'a Picture>,
+) -> Result<Map<String, Value>, String> {
     TRACED
         .iter()
         .map(|name| {

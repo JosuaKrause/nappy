@@ -9,7 +9,7 @@
 //! **Past Godot's pictures the ground's page holds those the old game puts together as it starts**
 //! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it. Beside
 //! the table it writes `roof_outlines.json`, the record the old game traces from the pixels of what
-//! stands on a roof (`outlines.rs`).
+//! stands on a roof (`outlines.rs`), and `pictures.txt`, the compact table the new game reads (`table.rs`).
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
@@ -23,7 +23,7 @@ use crate::membership::{self, Group};
 use crate::outlines;
 use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
 use crate::picture::{Picture, write_png};
-use crate::{shadow, svg};
+use crate::{shadow, svg, table};
 
 /// The empty border a cut picture keeps, where its canvas has one.
 const CUT_BORDER: i32 = 1;
@@ -35,6 +35,8 @@ const COLOR_ROWS: i32 = 4;
 const TABLE: &str = "regions.json";
 /// The outlines of what stands on a roof; an empty record where no page holds the buildings.
 const OUTLINES: &str = "roof_outlines.json";
+/// What the new game reads of the table.
+const PICTURES: &str = "pictures.txt";
 
 /// What a bake did, for the one line the program prints.
 pub struct Done {
@@ -67,7 +69,7 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
     let files: Vec<String> = groups
         .keys()
         .map(|name| format!("{name}.png"))
-        .chain([OUTLINES.to_owned(), TABLE.to_owned()])
+        .chain([OUTLINES, PICTURES, TABLE].map(str::to_owned))
         .collect();
 
     let done = make(root, &groups, into, svg_mode).and_then(|done| {
@@ -146,7 +148,12 @@ fn make(
         let path = beside(into, file);
         fs::write(&path, text).map_err(|e| format!("could not write {}: {e}", path.display()))
     };
-    write(OUTLINES, format!("{}\n", json!({ "roof_outlines": traced })))?;
+    write(
+        OUTLINES,
+        format!("{}\n", json!({ "roof_outlines": traced })),
+    )?;
+    let sheets: Vec<&str> = pages.keys().map(String::as_str).collect();
+    write(PICTURES, table::compact(&sheets, &regions)?)?;
     write(TABLE, regions_json(svg_mode, pages, regions))?;
     Ok(done)
 }

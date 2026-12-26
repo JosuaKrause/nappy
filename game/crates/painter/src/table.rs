@@ -1,12 +1,16 @@
-//! The table of every baked picture, read once from `regions.json`. Replaces `src/visuals/atlas_table.gd`.
+//! The table of every baked picture, read once from `pictures.txt`, which the bake writes
+//! (`tools/bake-without-godot/src/table.rs` says its form). Replaces `src/visuals/atlas_table.gd`.
+//!
+//! **A line a picture and no tree built of it**, since the table is read before anything is drawn and a
+//! phone reads it several times more slowly than a desktop computer.
 
-use base::{Json, Rect, Vec2};
+use base::{Rect, Vec2};
 use paint::{PictureId, Pictures, Region, SheetId};
 use rows::{ground_kit, ground_tiles};
 use std::collections::BTreeMap;
 
-/// The form of the table this reads.
-const VERSION: i64 = 1;
+/// The first line of the table this reads.
+const HEAD: &str = "pictures 1";
 
 /// The ground the authored set of tiles names, by its number there. The numbers of the ground's kit are
 /// [`ground_kit::source_of`]'s.
@@ -27,7 +31,10 @@ const GROUND: [(i64, &str); 17] = [
     (ground_tiles::PRECINCT, "illustrated/ground/precinct"),
     (ground_tiles::BULKHEAD, "illustrated/city-edge/sea_wall"),
     (ground_tiles::FENCE, "illustrated/city-edge/fence_west"),
-    (ground_tiles::MOUNTAIN, "illustrated/city-edge/mountain"),
+    (
+        ground_tiles::MOUNTAIN,
+        "illustrated/city-edge/mountain_upper",
+    ),
     (
         ground_tiles::MOUNTAIN_FOOT,
         "illustrated/city-edge/mountain",
@@ -50,55 +57,66 @@ pub struct Table {
 pub struct TableFault(pub String);
 
 impl Table {
+    /// # Errors
+    /// Says which line is not what the bake writes, a table of another version, one that was cut short and
+    /// one whose names are out of order.
     pub fn read(text: &str) -> Result<Self, TableFault> {
         let fault = |what: &str| TableFault(format!("the table of pictures: {what}"));
-        let json = Json::parse(text).map_err(|_| fault("is no JSON"))?;
-        if json.get("version").and_then(Json::as_i64) != Some(VERSION) {
+        let mut lines = text.lines();
+        if lines.next() != Some(HEAD) {
             return Err(fault("is of another version"));
         }
-        let record = |key: &str| {
-            json.get(key)
-                .and_then(Json::as_record)
-                .ok_or_else(|| fault(&format!("has no {key}")))
-        };
-        let sheets: Vec<String> = record("pages")?
-            .iter()
-            .map(|(name, _)| name.clone())
-            .collect();
-        let numbers: BTreeMap<&str, u16> = sheets.iter().map(String::as_str).zip(0..).collect();
-        let mut found = BTreeMap::new();
-        for (name, line) in record("regions")?.iter() {
-            let bad = || fault(&format!("has a line it should not: {name}"));
-            let part = |key: &str, count: usize| -> Option<Vec<f64>> {
-                let part: Vec<f64> = line
-                    .get(key)?
-                    .as_list()?
-                    .iter()
-                    .filter_map(Json::as_f64)
-                    .collect();
-                (part.len() == count).then_some(part)
+        let (sheet_count, count) = lines
+            .next()
+            .and_then(|line| line.split_once(' '))
+            .and_then(|(sheets, pictures)| Some((sheets.parse().ok()?, pictures.parse().ok()?)))
+            .ok_or_else(|| fault("does not say what it holds"))?;
+        let mut sheets = Vec::new();
+        let mut of_numbers = Vec::new();
+        for line in lines.by_ref().take(sheet_count) {
+            let (name, flag) = match line.split_once(' ') {
+                Some((name, "0")) => (name, false),
+                Some((name, "1")) => (name, true),
+                Some(_) | None => return Err(fault(&format!("has no sheet in {line}"))),
             };
-            let group = line.get("group").and_then(Json::as_str).ok_or_else(bad)?;
-            let rect = part("rect", 4).ok_or_else(bad)?;
-            let size = part("size", 2).ok_or_else(bad)?;
-            let at = part("at", 2).unwrap_or_else(|| vec![0.0, 0.0]);
-            let region = Region {
-                sheet: SheetId(*numbers.get(group).ok_or_else(bad)?),
-                rect: Rect::new(rect[0], rect[1], rect[2], rect[3]),
-                at: Vec2::new(at[0], at[1]),
-                size: Vec2::new(size[0], size[1]),
-                is_by_number: false,
+            sheets.push(name.to_owned());
+            of_numbers.push(flag);
+        }
+        let mut names: Vec<String> = Vec::new();
+        let mut regions = Vec::new();
+        for line in lines {
+            let bad = || fault(&format!("has a line it should not: {line}"));
+            let (name, rest) = line.split_once(' ').ok_or_else(bad)?;
+            let mut numbers = [0_u16; 9];
+            let mut said = 0;
+            for word in rest.split(' ') {
+                *numbers.get_mut(said).ok_or_else(bad)? = word.parse().map_err(|_| bad())?;
+                said += 1;
+            }
+            // A picture that is its whole canvas says its rectangle alone.
+            let [sheet, x, y, wide, high, at_x, at_y, across, down] = match said {
+                5 => {
+                    let [sheet, x, y, wide, high, ..] = numbers;
+                    [sheet, x, y, wide, high, 0, 0, wide, high]
+                }
+                9 => numbers,
+                _ => return Err(bad()),
             };
-            found.insert(name.clone(), region);
+            if names.last().is_some_and(|last| last.as_str() >= name) {
+                return Err(fault(&format!("has {name} out of order")));
+            }
+            names.push(name.to_owned());
+            regions.push(Region {
+                sheet: SheetId(sheet),
+                rect: Rect::new(f64::from(x), f64::from(y), f64::from(wide), f64::from(high)),
+                at: Vec2::new(f64::from(at_x), f64::from(at_y)),
+                size: Vec2::new(f64::from(across), f64::from(down)),
+                is_by_number: *of_numbers.get(usize::from(sheet)).ok_or_else(bad)?,
+            });
         }
-        let of_numbers: Vec<bool> = sheets
-            .iter()
-            .map(|sheet| found.contains_key(&colors_of(sheet)))
-            .collect();
-        for region in found.values_mut() {
-            region.is_by_number = of_numbers[usize::from(region.sheet.0)];
+        if sheets.len() != sheet_count || names.len() != count {
+            return Err(fault("was cut short, or holds more than it says"));
         }
-        let (names, regions) = found.into_iter().unzip();
         let mut table = Self {
             sheets,
             names,
@@ -141,11 +159,6 @@ impl Table {
         }
         ground
     }
-}
-
-/// The name of the rows of colors on a sheet that holds numbers.
-fn colors_of(sheet: &str) -> String {
-    format!("{sheet}_colors")
 }
 
 impl Pictures for Table {

@@ -44,7 +44,8 @@ fn what_the_bake_writes_is_what_the_engine_traces() {
     let _ = fs::remove_dir_all(&into);
     bake(&root(), &into, false).unwrap();
     let written: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(into.join("roof_outlines.json")).unwrap()).unwrap();
+        serde_json::from_str(&fs::read_to_string(into.join("roof_outlines.json")).unwrap())
+            .unwrap();
     let written: BTreeMap<String, Vec<Vec<i32>>> =
         serde_json::from_value(written["roof_outlines"].clone()).unwrap();
     let mut engines = engines();

@@ -8,4 +8,5 @@ pub mod pack;
 pub mod picture;
 pub mod shadow;
 pub mod svg;
+pub mod table;
 pub mod unpainted;

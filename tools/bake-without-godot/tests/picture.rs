@@ -1,4 +1,4 @@
-//! The two things the bake does to a picture that decide its pixels and its place.
+//! What the bake does to a picture that decides its pixels and its place.
 
 use bake_without_godot::bake::cut_of;
 use bake_without_godot::pack::Rect;
@@ -38,4 +38,23 @@ fn a_picture_is_cut_to_what_is_painted_and_one_pixel_round_it() {
             h: 2
         }
     );
+}
+
+/// `blend_rect()` passes over a pixel that is quite clear: what is under it keeps its bytes, the color of a
+/// clear one too, which blending it would turn to black. A half solid one over a solid one mixes the two,
+/// each byte cut off and not rounded.
+#[test]
+fn a_clear_pixel_laid_over_changes_nothing_and_a_half_solid_one_mixes() {
+    let mut under = Picture::new(2, 1);
+    under.data.copy_from_slice(&[9, 8, 7, 0, 100, 0, 0, 255]);
+    let mut over = Picture::new(2, 1);
+    over.data.copy_from_slice(&[50, 50, 50, 0, 0, 255, 0, 128]);
+    let all = Rect {
+        x: 0,
+        y: 0,
+        w: 2,
+        h: 1,
+    };
+    under.blend(&over, all, 0, 0);
+    assert_eq!(under.data, [9, 8, 7, 0, 49, 128, 0, 255]);
 }
