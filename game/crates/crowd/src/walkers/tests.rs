@@ -211,7 +211,6 @@ fn walked(walkers: u32, steps: u32, are_seen: bool) -> Vec<Vec<Vec2>> {
 }
 
 #[test]
-#[ignore = "until ports has the body of StandingMotion and the keeper that of Excitement::advance"]
 fn walkers_walk_and_stay_on_the_street() {
     let map = bare_streets();
     let today = Today::new(&map);
@@ -236,7 +235,6 @@ fn walkers_walk_and_stay_on_the_street() {
 
 /// The rule of the plans: whoever goes on by one stands where he would have stood without.
 #[test]
-#[ignore = "until ports has the body of StandingMotion and the keeper that of Excitement::advance"]
 fn nobody_seen_or_not_walks_another_way_for_it() {
     let (seen, unseen) = (walked(120, 900, true), walked(120, 900, false));
     for (step, (one, other)) in seen.iter().zip(&unseen).enumerate() {

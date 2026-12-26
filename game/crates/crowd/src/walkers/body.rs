@@ -20,6 +20,9 @@ use ports::{
 };
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// How far outside the field one may come in. A band and no point, or all who come into a lane stand on one place.
 const ENTRY_SPREAD: f64 = 420.0;
 /// The rolls for a place to come in at, and the most where none of those would do.

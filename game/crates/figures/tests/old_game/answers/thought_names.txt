@@ -1,0 +1,17 @@
+closures/barrier_across 22 24 0 0 22 24
+closures/park_sign 22 36 0 0 22 36
+illustrated/street-fillings/barrier_up_near 290 80 0 1 290 79
+illustrated/stroller/east 38 41 0 3 34 36
+illustrated/stroller/south 24 41 0 4 24 36
+props/baby_zzz 32 28 1 0 30 27
+props/chalk_mark 32 32 3 3 26 21
+props/tree_a 40 46 0 1 40 45
+ui/hint_crosswalk_band_stacked 68 40 0 19 68 21
+ui/hint_crosswalk_band_upright 68 40 0 23 68 16
+ui/hint_crosswalk_stacked 68 40 0 0 68 40
+ui/hint_crosswalk_upright 68 40 0 0 68 40
+ui/hint_sign_move 18 8 0 0 18 8
+ui/hint_sign_noise 12 20 0 0 12 20
+ui/hint_sign_question 10 16 0 0 10 16
+ui/hint_sign_turn 14 14 0 0 14 14
+ui/thought_bubble 66 46 1 0 64 46
