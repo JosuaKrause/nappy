@@ -1,6 +1,7 @@
 //! The bake of the atlas pages without Godot: a tool of ours, never part of the page.
 
 pub mod bake;
+pub mod composed;
 pub mod membership;
 pub mod pack;
 pub mod picture;
