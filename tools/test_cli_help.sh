@@ -328,6 +328,11 @@ assert_exit "update-pr.sh --help" zero ./tools/update-pr.sh --help
 assert_exit "update-pr.sh -h"     zero ./tools/update-pr.sh -h
 assert_exit "await-merge.sh --help" zero ./tools/await-merge.sh --help
 assert_exit "await-merge.sh -h"     zero ./tools/await-merge.sh -h
+assert_exit "request-ci.sh --help" zero ./tools/request-ci.sh --help
+assert_exit "request-ci.sh -h"     zero ./tools/request-ci.sh -h
+assert_exit "ci-local.sh --help" zero ./tools/ci-local.sh --help
+assert_exit "ci-local.sh -h"     zero ./tools/ci-local.sh -h
+assert_exit "test_runner_fixtures.sh --help" zero ./tools/test_runner_fixtures.sh --help
 assert_exit "land-prs.sh --help" zero ./tools/land-prs.sh --help
 assert_exit "land-prs.sh -h"     zero ./tools/land-prs.sh -h
 assert_exit "new-name.sh --help" zero ./tools/new-name.sh --help
@@ -506,6 +511,16 @@ assert_exit "await-merge.sh (no PR)"       nonzero ./tools/await-merge.sh
 assert_exit "await-merge.sh (bad PR)"      nonzero ./tools/await-merge.sh abc
 assert_exit "await-merge.sh --max-poll (no value)" nonzero ./tools/await-merge.sh --max-poll
 assert_exit "await-merge.sh --max-poll (not a number)" nonzero ./tools/await-merge.sh --max-poll x 1
+assert_exit "request-ci.sh --bogus"  nonzero ./tools/request-ci.sh --bogus 1
+assert_exit "request-ci.sh (no PR)"  nonzero ./tools/request-ci.sh
+assert_exit "request-ci.sh (bad PR)" nonzero ./tools/request-ci.sh abc
+assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
+assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
+assert_exit "ci-local.sh --jobs (no value)" nonzero ./tools/ci-local.sh --jobs
+assert_exit "ci-local.sh --jobs 0"   nonzero ./tools/ci-local.sh --jobs 0
+assert_exit "ci-local.sh --only (unknown part)" nonzero ./tools/ci-local.sh --only gates,everything
+assert_exit "ci-local.sh --browser (no such program)" nonzero ./tools/ci-local.sh --browser /no/such/chrome
+assert_exit "test_runner_fixtures.sh (stray word)" nonzero ./tools/test_runner_fixtures.sh all
 assert_exit "land-prs.sh --bogus"    nonzero ./tools/land-prs.sh --bogus 1
 # With no PR number there is nothing to land, and a non-numeric argument is not a PR number --
 # both are rejected before any gh call, same as a real PR number would trigger one.
