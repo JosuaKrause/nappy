@@ -269,7 +269,7 @@ impl LaneKind for Car {
     fn entry_room(&self, city: CityNow<'_>, lane: &LaneNow, at_the_foot: bool) -> f64 {
         todo!()
     }
-    fn hide_its_entry(&mut self, body: &mut dyn LaneBody, city: CityNow<'_>) {
+    fn hide_its_entry(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>) {
         todo!()
     }
     fn has_left_the_map(&self, city: CityNow<'_>, lane: &LaneNow, limit: f64) -> bool {
@@ -341,7 +341,7 @@ impl LaneKind for Car {
     }
     fn go_past_her(
         &mut self,
-        body: &dyn LaneBody,
+        body: &mut dyn LaneBody,
         streets: &Streets<'_>,
         her: &HerOnTheStreet,
     ) -> PastHerAnswer {

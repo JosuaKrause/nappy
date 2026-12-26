@@ -57,7 +57,16 @@ impl LanePlaces for Places {
         let extent: Vec2 = city.world_size();
         let limit = if runs_up { extent.y() } else { extent.x() };
         let reach = self.surveyors[usize::from(runs_up)].picture_reach(runs_up);
-        let (from, to) = (bounds.0.max(reach), bounds.1.min(limit - reach));
+        // Every pair of places along a lane is kept in 32 bits, as in the old game.
+        let (bounds, room) = (
+            Vec2::new(bounds.0, bounds.1),
+            Vec2::new(reach, limit - reach),
+        );
+        let (from, to) = (bounds.x().max(room.x()), bounds.y().min(room.y()));
+        let stretch = |from: f64, to: f64| {
+            let kept = Vec2::new(from, to);
+            (kept.x(), kept.y())
+        };
         let mut found = Vec::new();
         if to <= from {
             return found;
@@ -74,13 +83,13 @@ impl LanePlaces for Places {
             if self.may_be_set_down_on(city, lane, tile) {
                 began = began.or(Some(along.px_of(tile).max(from)));
             } else if let Some(from) = began.take() {
-                found.push((from, along.px_of(tile)));
+                found.push(stretch(from, along.px_of(tile)));
             }
         }
         if let Some(from) = began
             && to > from
         {
-            found.push((from, to));
+            found.push(stretch(from, to));
         }
         found
     }
