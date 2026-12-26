@@ -2,9 +2,9 @@
 //! in view. Replaces the camera's part of `src/player/stroller.gd`, `src/player/camera_tick_place.gd`,
 //! `src/player/stroller_view_focus.gd` and what the old scene left to the engine's `Camera2D`.
 //!
-//! **The place it eases to is taken twice in a step in which she moved**: once before the place is noted and once at the
-//! end of the step, as the old engine did (it eases whenever it is asked where the camera is, and it asks again once a
-//! moved body is told of its new place). Taken once, the picture would trail her by more than the old one does.
+//! **The place it eases to is taken twice in every step**: once before the place is noted and once at the end of
+//! the step, as the old engine did (it eases whenever it is asked where the camera is, and it asks again once her body is
+//! told of its new place). Taken once, the picture would trail her by more than the old one does.
 
 mod lead_growth;
 mod view_shake;
@@ -75,7 +75,8 @@ pub struct Camera {
     /// Half the ground the picture shows.
     half: Vec2,
     noted: Vec2,
-    noted_before: Vec2,
+    /// Where the last two steps ended, between which the picture is drawn.
+    drawn: [Vec2; 2],
     travel: f64,
     grew: f64,
 }
@@ -95,7 +96,7 @@ impl Camera {
             limits: None,
             half: tuning::VIEW_HALF_EXTENT,
             noted: place,
-            noted_before: place,
+            drawn: [place, place],
             travel: 0.0,
             grew: 0.0,
         }
@@ -173,7 +174,13 @@ impl Camera {
         let place = self.middle();
         let travel = self.noted.distance_to(place);
         self.grew = maxf(travel - self.travel, 0.0);
-        (self.travel, self.noted_before, self.noted) = (travel, self.noted, place);
+        (self.travel, self.noted) = (travel, place);
+    }
+
+    /// The end of a step of `delta` seconds: it eases once more, and that is the place the picture is drawn toward.
+    pub fn end_the_step(&mut self, delta: f64) {
+        self.ease(delta);
+        self.drawn = [self.drawn[1], self.middle()];
     }
 
     /// The middle of the picture: the eased place held within the limits, and the lead.
@@ -218,7 +225,7 @@ impl Camera {
 
     /// Where to draw the picture from, `between` of the way from the step before to the last one, 0 to 1.
     pub fn drawn_from(&self, between: f64) -> Vec2 {
-        self.noted_before.lerp(self.noted, between)
+        self.drawn[0].lerp(self.drawn[1], between)
     }
 
     /// How far the drawn picture can stand off [`Camera::place`] on each side, in px.
@@ -238,6 +245,7 @@ impl Camera {
         self.up_reach = 0.0;
         self.growth.forget();
         (self.wants, self.eased) = (from, from);
+        self.drawn = [from, from];
     }
 
     /// Eases back to her from where the picture is.
@@ -260,7 +268,7 @@ impl Camera {
         self.up_reach = 0.0;
         self.growth.forget();
         self.noted = self.middle();
-        self.noted_before = self.noted;
+        self.drawn = [self.noted, self.noted];
         (self.travel, self.grew) = (0.0, 0.0);
     }
 
@@ -274,6 +282,7 @@ impl Camera {
         if self.on == On::Her {
             self.wants = place;
             self.ease(delta);
+            self.drawn = [self.middle(), self.middle()];
         }
     }
 

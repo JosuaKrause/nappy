@@ -22,7 +22,7 @@ fn step(camera: &mut Camera, her: &Followed) {
     camera.follow(her, STEP);
     camera.ease(STEP);
     camera.note();
-    camera.ease(STEP);
+    camera.end_the_step(STEP);
 }
 
 /// Walks `way` for `steps` and answers where she is.
@@ -91,11 +91,21 @@ fn the_drawn_picture_stays_within_the_margin_of_the_noted_place() {
             let margin = camera.margin();
             let from = camera.place();
             at = walk(&mut camera, at, way, 1);
-            let off = (camera.drawn_from(1.0) - from).abs();
-            assert!(off.x() <= margin && off.y() <= margin, "{off:?} {margin}");
+            for between in [0.0, 0.5] {
+                let off = (camera.drawn_from(between) - from).abs();
+                assert!(off.x() <= margin && off.y() <= margin, "{off:?} {margin}");
+            }
         }
     }
-    assert_eq!(camera.drawn_from(1.0), camera.place());
+    // What is drawn at the end of one step is where the next one begins, and put down it is there at once.
+    let end = camera.drawn_from(1.0);
+    walk(&mut camera, at, EAST, 1);
+    assert_eq!(camera.drawn_from(0.0), end);
+    camera.put_down(HOME);
+    assert_eq!(
+        (camera.drawn_from(0.0), camera.drawn_from(1.0)),
+        (HOME, HOME)
+    );
 }
 
 #[test]

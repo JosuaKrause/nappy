@@ -84,9 +84,8 @@ pub struct Her {
     mark: Mark,
     camera: Camera,
     seen: HerSeen,
-    /// The seconds of the last step, and whether she has moved since the camera was last told of it.
+    /// The seconds of the last step.
     delta: f64,
-    has_moved: bool,
 }
 
 impl Her {
@@ -124,7 +123,6 @@ impl Her {
             camera: Camera::new(place, makeup.lead_grows),
             seen,
             delta: a_step(),
-            has_moved: false,
         };
         her.refresh();
         her
@@ -176,7 +174,6 @@ impl Her {
             self.now.place = pushed.to;
             self.shove = self.shove.move_toward(Vec2::ZERO, SHOVE_RUNS_OUT * delta);
         }
-        self.has_moved = true;
         self.speed = travel.length(self.now.velocity);
         self.stride(delta, self.now.place - before, travel);
         self.seen.alert_phase = wrapf(self.seen.alert_phase + delta, 0.0, 1.0);
@@ -250,11 +247,9 @@ impl Her {
         self.camera.note();
     }
 
-    /// The end of the step, after every order is carried out: the camera is told of her place once more where she has moved.
+    /// The end of the step, after every order is carried out: the camera eases once more, toward where she is now.
     pub fn end_the_step(&mut self) {
-        if std::mem::take(&mut self.has_moved) {
-            self.camera.ease(self.delta);
-        }
+        self.camera.end_the_step(self.delta);
     }
 
     /// What the baby's step made of the baby.
@@ -330,7 +325,6 @@ impl Her {
 
     /// Puts her somewhere at once. No picture glides there.
     fn put_at(&mut self, place: Vec2) {
-        self.has_moved |= self.now.place != place;
         self.now.place = place;
         self.seen.place_before = place;
     }
@@ -408,7 +402,6 @@ impl Her {
         self.seen.in_the_dark = 0.0;
         self.come_through_the_doorway();
         self.camera.put_down(place);
-        self.has_moved = false;
         self.seen.way = self.makeup.figure.way_after(None, self.now.facing);
         (self.seen.stride, self.seen.covered_last_step) = (0.0, 0.0);
         self.seen.rolled = 0.0;
