@@ -1,6 +1,7 @@
 priority: now
 after: 2026-12-19-curly-marmot
 after: 2026-12-14-golden-pelican
+after: 2026-12-25-sandy-bunny
 
 # sunny-plover — The red caret over a turning car reads its straight course · filed 2026-12-21
 

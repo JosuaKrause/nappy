@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # dotted-lemur — Three cues on one screen: are they told apart on sight? · filed 2026-11-01
 

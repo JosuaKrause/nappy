@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # leafy-osprey — Cars stand inside each other in a crossing's box · filed 2026-12-19
 

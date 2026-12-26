@@ -1,24 +1,51 @@
 priority: now
 
-# sandy-bunny — Whether Godot and the game's code are replaced by Rust or TypeScript · filed 2026-12-25
+# sandy-bunny — The whole game moves from Godot to Rust · filed 2026-12-25
 
-**The player's words** (the playtest file is `docs/playtests/2026-12-25-gentle-lynx.md`), direct quotes, in the order said:
+**What is decided** (the record is `docs/decisions/2026-12-26-busy-llama.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/rust/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
+
+**How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6, and each is an item below; from step 1 on each is something the player opens on the phone.
+
+**What waits for the player,** both only once step 1 stands: how much of the weekly allowance the rewrite may use, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
+
+**The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md` and `docs/playtests/2026-12-26-calm-ibis.md`), direct quotes, in the order said:
 
 - "Why not rip out godot completely? That could improve load times. We just need to reimplement the missing parts" · "Also we could switch to a different language like rust with wasm" (inbox #2865 in gentle-lynx).
 - "But pictures can be loaded on demand. Godot must be loaded before anything is down. Loading godot takes like a minute right now" · "I meant replacing all godot and game code we use with rust" · "Typescript would also be an option" · "C++ I would avoid" · "Yes build a small rust test / typescript test. It would be a different url?" (inbox #2866 in gentle-lynx).
 - "Make it also record stats that I can download" (inbox #2866 in gentle-lynx).
+- "Doesn't matter if escape numbers changed. The original numbers weren't that good and are certainly not gospel" (inbox #2890 in plush-hedgehog).
+- "rust has a better ceiling if we decide to add more features later. does it make it harder to write the code?" · "I thought our architecture overhaul fixed the ownership issue already" · "you can always fall back to boxing" (inbox #2897 in calm-ibis).
+- "okay let's migrate to rust. can we do it progressively? or does it have to go in one go. in that case let's wrap up the current PRs and then start rewriting mostly in parallel and with isolated unit tests so there are no cross dependencies" (inbox #2897 in calm-ibis).
+- "create a plan for me to look at", and "okay go ahead" to finishing what is open and to the plan first (calm-ibis, "From the same chat").
+- "for the rewrite you can probably go beyond the 12 subagent cap" (inbox #2897 in calm-ibis).
+- "use roll ups to merge rust rewrite prs together to avoid ci delays. also use roll ups in general, oo" (inbox #2893 in plush-hedgehog).
+- "yes", asked whether the old game may stand still for three weeks to two months so that the rewrite can start (inbox #2897 in calm-ibis).
+- "I thought you had merged all open PRs? if not, that's fine as well. need to update the PRs later for after the migration" (inbox #2897 in calm-ibis).
 
 **Read as** (the assistant's reading, not the player's words):
 
-- What is weighed is replacing all of Godot and all of the game's code, by Rust or by TypeScript; C++ is out.
-- The reason named is the start of the page: how long it takes before anything is seen.
-- A small test in both languages, at an address of its own, is asked for. The move itself is not decided.
+- The rewrite does not wait for every open pull request. What is nearly ready goes into the old game; what is not stays open and is brought up to date for the new one after the switch.
+- "Pictures can be loaded on demand" is why the start can get short without Godot: the page starts with what the title and the first day draw, and each further picture sheet is downloaded before the day that needs it. It is part of steps 1 and 3 below.
+- The escape is held to its rules, not to its numbers.
 
-**What is open** is three things in this order: the trial, which is being built (branch `trial-the-crowd-in-rust-and-typescript`); the player's own measurement of it on their phone; and their decision after it. **Nothing of the move itself is a task.**
+## What waits for the new game
 
-**It meets a decision.** The record jolly-lynx keeps the game on Godot rather than three.js, after the player's own question and their "Okay fair enough" (minty-lemur #793). The words above ask the question again, for Rust or TypeScript. The record is named and not overturned: it stands until the player decides otherwise, and its advice for load time, to measure and shrink the Godot web export first, holds meanwhile.
+**An entry whose work changes the old game's code or its tests is not started there any more: it has the line `after: 2026-12-25-sandy-bunny`,** which `tools/queue.sh` prints behind it. It is taken up in Rust once the switch is done, and a fault it names that the new game does not have closes it. Its band stays and says how urgent it is then.
 
-**How long the start takes, measured** on 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening.
+**What goes on meanwhile:** models, renders and pictures, sounds to listen to, texts, designs and plans, the tools for them, the inbox and the queue. A design, a model or a picture that is a part of a waiting entry may be made; putting it into the game waits. A fault that keeps somebody from playing is mended in the old game all the same.
+
+**Entries without the line, of which a part waits:**
+- curly-walrus (everything in the game gets a model), brisk-toad (further models), sandy-penguin (the city at people's scale), mossy-toad (what the fronts still only paint), crisp-chipmunk (the people still drawn by hand), downy-puffin and bouncy-lark (the parents' pictures), quiet-gecko (the water towers), golden-magpie (the parents' long shadows) pebbly-squirrel (the graffiti's signs) and velvet-magpie (what a thing blocks is taken from its model): the models and pictures go on. A picture under a name the game has reaches it by itself; one that needs a change of the code waits.
+- fluffy-bison (loose ends the last reviews named) and minty-walrus (tools that leave stale pictures or classes): what is about the game's code waits, what is about a skill or a tool does not.
+- golden-pelican (real-size vehicles), sandy-walrus (the tutorial's cars), curly-egret (day 13's army trucks), pebbly-raven (the children at the playground) and snowy-chipmunk (the harbor's water) are in pull requests that still go into the old game; what those leave open waits.
+
+**What falls away with Godot's slowness** closes only once the new game shows the fault gone: merry-walrus (the game is laggy again), brisk-egret (the sheets' upload to the graphics card) and downy-hare (the web build's frame). plaid-lemur (the lock of the build of Godot's web template) goes with Godot.
+
+**Found on the way, for the builders:** the comments of `src/player/camera_tick_place.gd`, `tests/test_camera_tick_place.gd` and `tests/test_camera_view_gap.gd` say that the day's events run before her in a tick. They run after her (`docs/ARCHITECTURE.md`). The comments are mended only by a pull request that is in the file anyway, and else go with the old game.
+
+## How long the start takes, measured
+
+On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. This is what step 1 is measured against.
 
 | What | Seconds |
 |---|---|
@@ -28,10 +55,15 @@ priority: now
 | the rest of the start, until the loading screen is gone | 11 more |
 | in all | 53.7 |
 
-**Its limits:** it is no phone's figure (a slowed desktop processor is not a phone, and the graphics were drawn by the processor, with no graphics card), it is one run, and it says nothing of how long a page without Godot would take. Without the two limits the same page's loading screen is gone after 7.8 s. Of the game's file, 16.2 MB of 21.4 MB uncompressed were picture sheets (the orchestrating session's figures of the same build), which a page needs whatever runs it.
+**Its limits:** it is no phone's figure (a slowed desktop processor is not a phone, and the graphics were drawn by the processor, with no graphics card), and it is one run. Without the two limits the same page's loading screen is gone after 7.8 s. Of the game's file, 16.2 MB of 21.4 MB uncompressed were picture sheets, which a page needs whatever runs it, though not at once.
 
-**The band `now`** is the filer's proposal: the player named none, and the trial is being built while they wait for its address.
+**The band `now`** is the filer's proposal, the player having named none.
 
-**Items.**
-1. [the-trial-is-measured-and-the-move-is-decided.md](the-trial-is-measured-and-the-move-is-decided.md)
-2. [pictures-are-loaded-only-when-a-day-needs-them.md](pictures-are-loaded-only-when-a-day-needs-them.md)
+**Items,** in the plan's order.
+1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0
+2. [she-walks-a-city-the-new-game-makes.md](she-walks-a-city-the-new-game-makes.md), step 1
+3. [people-cars-and-traffic-lights.md](people-cars-and-traffic-lights.md), step 2
+4. [the-whole-of-day-one.md](the-whole-of-day-one.md), step 3
+5. [fourteen-days-the-resistance-and-saving.md](fourteen-days-the-resistance-and-saving.md), step 4
+6. [the-escape-and-every-ending.md](the-escape-and-every-ending.md), step 5
+7. [the-new-game-takes-the-old-ones-place.md](the-new-game-takes-the-old-ones-place.md), step 6

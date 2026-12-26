@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # speckled-goose — A few people stand before a body for seconds · filed 2026-12-25
 
