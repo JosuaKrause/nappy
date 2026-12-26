@@ -6,7 +6,13 @@ the reason is not plain, or before changing how pull requests are landed.
 **The `main` ruleset requires a pull request and the `test` check, run on the merge result** — every
 consistency check and every test of the game, except on a docs-only pull request, where the game's
 tests are skipped and every consistency check still runs (**verify** says what each kind of pull
-request gets).
+request gets). A run on a pull request starts only when it is asked for (`tools/land-prs.sh`,
+`tools/request-ci.sh`), so until then there is no `test` check and the merge is blocked.
+
+**GitHub counts a required check whose job was skipped as passed**, which is why `ci.yml` never skips
+`test`: a label other than `run-tests` starts the workflow too, and there the job runs under another
+name. And GitHub does not count a run started by `workflow_dispatch` toward a required check, so that is
+no way to ask.
 
 **The `main approvals` ruleset requires one approving review, from a reviewer bot or the player,
 and dismisses it when a commit is pushed afterwards** (inbox #1068 in gentle-walrus; `gh api

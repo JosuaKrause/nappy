@@ -1,6 +1,10 @@
-# The same gates a local commit rests on, plus the full suite split across parallel runners, sorted
-# by what each check is about: a check of the repository's own consistency runs on every pull
-# request, and a test of the game runs on every pull request that is not docs-only.
+# The same gates a local commit rests on, plus the full suite split across parallel runners. Every
+# commit of main runs all of it. A pull request runs it only when it is asked for, once it is ready
+# to be merged: tools/request-ci.sh (which tools/land-prs.sh calls) puts the label `run-tests` on it.
+# What an asked run does is sorted by what each check is about: a check of the repository's own
+# consistency runs on every pull request, and a test of the game on every one that is not docs-only.
+# tools/ci-local.sh runs the same checks on a builder's own machine; a step added here is added there
+# (tools/test_ci_workflow.py compares the two).
 #   classify    sorts the pull request by the files it changes (tools/ci_classify.py) into
 #               queue-only, docs-only and touches-code, flags every later job reads. A push to main
 #               is none of them, so everything runs on it.
@@ -17,8 +21,8 @@
 #   game        the game's own gates, skipped on a docs-only pull request: check.sh's boot check,
 #               then test_cli_help.sh again with the atlases baked and uv, ffmpeg and ripgrep on PATH,
 #               which `gates` has no atlases for,
-#               then the two negative fixtures tools/test.sh must fail the gate on rather than hang
-#               or pass -- everything that needs no more than one process, run beside the sharded
+#               then the fixtures tools/test.sh must fail the gate on rather than hang or pass
+#               (tools/test_runner_fixtures.sh) -- everything that needs no more than one process, run beside the sharded
 #               suite rather than inside it.
 #   plan        freezes the per-suite timings the shards plan from, once per run, before any shard
 #               starts: the newest `suite-costs-v1-` cache -- this commit's own, else the newest
@@ -26,7 +30,8 @@
 #               committed tests/suite_costs.txt. Needs no Godot; skipped on a docs-only pull
 #               request.
 #   shards      the headless suite, one matrix job per shard, each running tools/test.sh --shard
-#               I/12 -- planned from plan's frozen copy, so all twelve plan the same split; a local
+#               I/12, twelve at once on main and at most six at once on a pull request -- planned
+#               from plan's frozen copy, so all twelve plan the same split; a local
 #               run plans from the committed tests/suite_costs.txt instead (to reproduce a CI
 #               shard, point TEST_SUITE_COSTS at the table plan printed). Skipped on a docs-only
 #               pull request. Each leg hands back its own suites' timings as a job output.
@@ -52,18 +57,39 @@
 # since each boots the engine.
 name: ci
 
-# A pull request's run starts when it opens, reopens or gets a new head, which are the default, and
-# when a label is added or removed: `gates` holds a pull request that builds an item of a
-# `fable-only` queue entry to the label of that name (tools/ci_fable_only.py), and without the two
-# label events a label taken off a green pull request would leave its `test` green. `test` is the
-# one check main's ruleset requires, so the whole run starts again, and the concurrency group
-# below cancels the one in progress: a label put on after the pull request opens starts a second
-# run, which cancels the first.
+# A pull request's run says in its title whether its tests were asked for: tools/request-ci.sh tells by
+# it that the run it finds is the one it asked for. A push to main keeps GitHub's own title.
+run-name: >-
+  ${{ github.event_name == 'push' && ' '
+  || github.event.label.name == 'run-tests' && format('Tests asked for: #{0}', github.event.pull_request.number)
+  || format('No tests asked for, another label: #{0}', github.event.pull_request.number) }}
+
+# **A push to a branch starts nothing, and neither does opening a pull request.** The one event of a
+# pull request this workflow reads is a label put on it, and the one label that asks for a run is
+# `run-tests`. The run is on the merge result, as every `pull_request` run is, and its checks are
+# reported on the pull request's head at that moment, so a commit pushed afterwards has none and
+# cannot merge until a run is asked for again.
+#
+# **Any other label starts this workflow too, and must never report a `test` nobody earned.** GitHub
+# has no filter on a label's name, and it counts a required check whose job was skipped by an `if` as
+# passed. So on another label every job is skipped but the last one, which runs under another name
+# ("no tests asked for") and says so: that commit gets no check named `test`, and the merge stays
+# blocked. A check that reads labels (`fable-only`, tools/ci_fable_only.py) reads them when the asked
+# run gets to it, so its label is put on before the run is asked for, and a label changed after a
+# green run is looked at by asking again (tools/request-ci.sh --again).
+#
+# **Only a pull request into main is run, and only its `test` counts**: a check stays with its commit when
+# the pull request's base is changed, so a `test` earned against another branch, whose own changes no
+# test saw, would count for main. A pull request that was moved to main has none and is asked for then.
+#
+# `workflow_dispatch` is not the way to ask: GitHub does not count a dispatched run on the head
+# branch toward a check a ruleset requires.
 on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [labeled]
+    branches: [main]
 
 # Read-only: a check reads the pull request's description, its labels and the issues it names
 # through the API,
@@ -73,13 +99,18 @@ permissions:
   pull-requests: read
   issues: read
 
-# A new push to a pull request cancels that pull request's older runs: only the newest head can
-# merge, so a run on a superseded commit answers a question nobody is asking and holds nine
-# runners while it does. A push to main is grouped by its own commit instead, so no run on main is
-# ever cancelled by the next merge -- the committing skill's advice to watch main's own run after
-# a batch of merges depends on every merge commit getting its full run.
+# A run asked for cancels the same pull request's older one: only the newest head can merge, so the
+# older answers a question nobody is asking and holds machines while it does. A push to main is
+# grouped by its own commit, so no run of main is ever cancelled by the next merge: the deploy waits
+# for the run of the commit it builds, and that run is the check on what several merges come to
+# together. A run another label started stands alone, so it cannot cancel one that was asked for. It
+# takes that one's place all the same: GitHub reads a required check in a workflow's newest run alone, so
+# the tests are asked for again, which the tools say (tools/lib_pr_tests.sh).
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: >-
+    ci-${{ github.event_name == 'push' && github.sha
+    || github.event.label.name == 'run-tests' && github.event.pull_request.number
+    || format('no-tests-{0}', github.run_id) }}
   cancel-in-progress: true
 
 env:
@@ -111,7 +142,11 @@ jobs:
   # read these flags instead. `fetch-depth: 0` brings origin/<base>, so the diff runs from where
   # the branch started (three dots); `filter: blob:none` keeps that to commits and trees, and the
   # checkout is only tools/ and the files at the top, which is all this job reads.
+  # The `if` is the one that asks whether this run was asked for (main, or the label `run-tests`):
+  # `hooks` and `cost-table` repeat it, every other job but `test` needs this one and is skipped with
+  # it, and `test` takes its name by it.
   classify:
+    if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -335,7 +370,7 @@ jobs:
       # that adds a record of such an entry, which every pull request building an item does,
       # fails without the label; a record it only changes (an inbox filing's citations) does not
       # count. Any kind of pull request may add a record, so it runs on every one. The labels are read
-      # through the API when it runs, and a label added or removed starts a run (`on:` above).
+      # through the API when it runs, and changing this label starts no check (`on:` above).
       - name: A pull request that builds an item of a fable-only entry carries the fable-only label
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
@@ -374,6 +409,7 @@ jobs:
   # same sparse checkout as `gates`, without the history `gates` fetches for the pull request's
   # own checks. Runs on every run, docs-only included, beside `gates`.
   hooks:
+    if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -393,6 +429,7 @@ jobs:
   # with a Godot of its own, beside `gates` rather than after it. cost-table.sh bakes the atlases
   # and runs the import pass itself, the same preamble tools/test.sh runs on a fresh shard.
   cost-table:
+    if: github.event_name == 'push' || github.event.label.name == 'run-tests'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -492,234 +529,10 @@ jobs:
       - name: Check --help/-h and rejection on every shell tool, with the atlases baked
         run: ./tools/test_cli_help.sh
 
-      # tests/runner_fixtures/engine_error.gd emits one push_error() sentinel while its own
-      # check() still passes -- proof that tools/test.sh's classifier refuses a Godot engine
-      # diagnostic even when the runner's own checks/failures count says the run was clean. A
-      # regression back to trusting Godot's exit code alone would pass this suite green.
-      - name: Engine-error fixture must fail the gate
-        run: |
-          set +e
-          GODOT="$HOME/godot/godot-bin" ./tools/test.sh runner_fixtures/engine_error.gd \
-            > engine_error_fixture.log 2>&1
-          status=$?
-          set -e
-          cat engine_error_fixture.log
-          if [[ $status -eq 0 ]]; then
-            echo "FAILED: runner_fixtures/engine_error.gd exited 0 -- the classifier let an engine error through" >&2
-            exit 1
-          fi
-          if ! grep -qF "M164 sentinel" engine_error_fixture.log; then
-            echo "FAILED: the sentinel never printed -- the fixture did not actually run" >&2
-            exit 1
-          fi
-          if ! grep -qE '^[0-9]+ checks, [0-9]+ failures$' engine_error_fixture.log; then
-            echo "FAILED: the normal runner summary line never printed" >&2
-            exit 1
-          fi
-          echo "OK: the fixture failed the gate as required"
-
-      # tests/runner_fixtures/quits_the_tree.gd quits the SceneTree after its suite; the runner lets
-      # a frame pass, so the process exits 0 without the closing "N checks, M failures" line. The
-      # gate must fail that run rather than pass a shard that silently dropped its later suites.
-      - name: Quitting-suite fixture must fail the gate
-        run: |
-          set +e
-          GODOT="$HOME/godot/godot-bin" ./tools/test.sh runner_fixtures/quits_the_tree.gd \
-            > quits_fixture.log 2>&1
-          status=$?
-          set -e
-          cat quits_fixture.log
-          if [[ $status -eq 0 ]]; then
-            echo "FAILED: runner_fixtures/quits_the_tree.gd exited 0 -- a silent quit passed the gate" >&2
-            exit 1
-          fi
-          if ! grep -qF "did not finish cleanly" quits_fixture.log; then
-            echo "FAILED: the missing-summary message never printed" >&2
-            exit 1
-          fi
-          if ! grep -qF "M-quit sentinel" quits_fixture.log; then
-            echo "FAILED: the sentinel never printed -- the fixture did not actually run" >&2
-            exit 1
-          fi
-          if ! grep -qF "QUIT  the tree went away while quits_the_tree.gd was running" quits_fixture.log; then
-            echo "FAILED: the runner did not name the suite that quit the tree" >&2
-            exit 1
-          fi
-          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" quits_fixture.log; then
-            echo "FAILED: an engine error is in the log -- the gate failed for the wrong reason" >&2
-            exit 1
-          fi
-          echo "OK: the quitting fixture failed the gate as required"
-
-      # tests/runner_fixtures/leaks_at_exit.gd opens a rendering-server item and never frees it; the
-      # engine prints `WARNING: 1 RID of type "CanvasItem" was leaked.` as the process ends, after the
-      # runner's closing line, and exits 0 over it. The gate must fail that run and print the line.
-      - name: Leaking fixture must fail the gate
-        run: |
-          set +e
-          GODOT="$HOME/godot/godot-bin" ./tools/test.sh runner_fixtures/leaks_at_exit.gd \
-            > leak_fixture.log 2>&1
-          status=$?
-          set -e
-          cat leak_fixture.log
-          if [[ $status -eq 0 ]]; then
-            echo "FAILED: runner_fixtures/leaks_at_exit.gd exited 0 -- a leak at exit passed the gate" >&2
-            exit 1
-          fi
-          if ! grep -qE '^[0-9]+ checks, 0 failures$' leak_fixture.log; then
-            echo "FAILED: the runner's own count was not clean -- the gate failed for the wrong reason" >&2
-            exit 1
-          fi
-          if ! grep -qF "the engine reported a leak at exit" leak_fixture.log \
-              || ! grep -qE '^    WARNING: .*leaked' leak_fixture.log; then
-            echo "FAILED: the gate did not name the engine's leak line" >&2
-            exit 1
-          fi
-          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" leak_fixture.log; then
-            echo "FAILED: an engine error is in the log -- the gate failed for the wrong reason" >&2
-            exit 1
-          fi
-          echo "OK: the leaking fixture failed the gate as required"
-
-      # tests/runner_fixtures/unparseable_suite.gd.src holds a fixture whose GDScript text does
-      # not parse -- kept off its real .gd name because an unparseable .gd anywhere in the tree
-      # can break the atlas bake's own engine boot when the class-name cache is cold (see the
-      # fixture's own header, and M172 in docs/DECISIONS.md). tools/test.sh stages it to its real
-      # path only for this one process and removes the staged copy when the process ends. Before
-      # M172, a suite `run_tests.gd` could not load aborted `_ready()` before `quit()`, so the
-      # process idled forever instead of failing -- `timeout 30` is a safety net for that
-      # regression, not the expected path: a fixed runner reports the load failure and exits in
-      # a few seconds, and 30s stays well clear of that without waiting anywhere near the job's
-      # own 15-minute timeout. Exit code 124 is `timeout`'s own for "killed after the limit", so
-      # it is checked for and excluded from "non-zero" below, or a hang would read as the fixture
-      # doing its job instead of as the regression it is.
-      - name: Unparseable suite must fail the gate, not hang it
-        run: |
-          set +e
-          GODOT="$HOME/godot/godot-bin" timeout 30 ./tools/test.sh runner_fixtures/unparseable_suite.gd \
-            > unparseable_fixture.log 2>&1
-          status=$?
-          set -e
-          cat unparseable_fixture.log
-          if [[ $status -eq 124 ]]; then
-            echo "FAILED: runner_fixtures/unparseable_suite.gd timed out -- the runner hung instead of failing" >&2
-            exit 1
-          fi
-          if [[ $status -eq 0 ]]; then
-            echo "FAILED: runner_fixtures/unparseable_suite.gd exited 0 -- a load failure did not fail the gate" >&2
-            exit 1
-          fi
-          if ! grep -qF "unparseable_suite.gd" unparseable_fixture.log; then
-            echo "FAILED: the fixture's name never printed -- the load failure was not reported by name" >&2
-            exit 1
-          fi
-          if ! grep -qE '^[0-9]+ checks, [0-9]+ failures$' unparseable_fixture.log; then
-            echo "FAILED: the normal runner summary line never printed" >&2
-            exit 1
-          fi
-          echo "OK: the fixture failed the gate fast, by name, with a summary line"
-
-      # tests/runner_fixtures/failing_check.gd fails one check on purpose: the FAIL line the runner
-      # prints names the suite whose check it was, which is all a sharded run's end-of-run list of
-      # failures has to say which suite failed.
-      - name: A failed check must name its suite
-        run: |
-          set +e
-          GODOT="$HOME/godot/godot-bin" ./tools/test.sh runner_fixtures/failing_check.gd \
-            > failing_check_fixture.log 2>&1
-          status=$?
-          set -e
-          cat failing_check_fixture.log
-          if [[ $status -eq 0 ]]; then
-            echo "FAILED: runner_fixtures/failing_check.gd exited 0 -- a failed check passed the gate" >&2
-            exit 1
-          fi
-          if ! grep -qE '^FAIL  failing_check\.gd: ' failing_check_fixture.log; then
-            echo "FAILED: the FAIL line does not name the suite whose check failed" >&2
-            exit 1
-          fi
-          echo "OK: the failed check was reported beside its suite's name"
-
-      # tests/runner_fixtures/prints_without_end.gd prints one line far past the log limit and then
-      # only waits, as a run that repeats an error every frame does. tools/test.sh must kill it at
-      # the limit, set to 1 MB here, and say so; a runner that does not hangs until `timeout`.
-      - name: Endless fixture must be stopped at the log limit
-        run: |
-          set +e
-          TEST_LOG_LIMIT_MB=1 GODOT="$HOME/godot/godot-bin" timeout 60 ./tools/test.sh runner_fixtures/prints_without_end.gd \
-            > endless_fixture.log 2>&1
-          status=$?
-          set -e
-          tail -n 25 endless_fixture.log
-          if [[ $status -eq 124 ]]; then
-            echo "FAILED: runner_fixtures/prints_without_end.gd ran until timeout -- the log limit did not stop it" >&2
-            exit 1
-          fi
-          if [[ $status -eq 0 ]]; then
-            echo "FAILED: runner_fixtures/prints_without_end.gd exited 0 -- a log past the limit passed the gate" >&2
-            exit 1
-          fi
-          if ! grep -qF "the log passed 1 MB: the run repeats an error" endless_fixture.log; then
-            echo "FAILED: the gate did not name the log limit" >&2
-            exit 1
-          fi
-          echo "OK: the endless fixture was stopped at the limit"
-
-      # tests/runner_fixtures/child_prints_without_end.gd starts a child, as a suite that launches
-      # the game does, and the child prints past the log limit while the suite waits. tools/test.sh
-      # must stop the run and leave no child behind.
-      - name: A child that prints without end must be killed with the run
-        run: |
-          set +e
-          TEST_LOG_LIMIT_MB=1 GODOT="$HOME/godot/godot-bin" timeout 60 ./tools/test.sh runner_fixtures/child_prints_without_end.gd \
-            > endless_child.log 2>&1
-          status=$?
-          set -e
-          tail -n 25 endless_child.log
-          if [[ $status -eq 124 || $status -eq 0 ]]; then
-            echo "FAILED: a run with an endlessly printing child ended with status $status" >&2
-            exit 1
-          fi
-          if ! grep -qF "the log passed 1 MB: the run repeats an error" endless_child.log; then
-            echo "FAILED: the gate did not name the log limit" >&2
-            exit 1
-          fi
-          if ! grep -qF "child_prints_without_end sentinel" endless_child.log; then
-            echo "FAILED: the child never printed -- the fixture did not actually run" >&2
-            exit 1
-          fi
-          sleep 1
-          if pgrep -af "child_prints_without_end sentinel"; then
-            echo "FAILED: the child is still running" >&2
-            exit 1
-          fi
-          echo "OK: the run was stopped at the limit and its child with it"
-
-      # A script under src/ that does not compile leaves `null` where a suite expects an object, and
-      # a suite waiting on it waits for ever. The runner loads every script before any suite and
-      # ends the run there. The script is written for this step alone and removed again.
-      - name: A script that does not compile must end the run before any suite
-        run: |
-          set +e
-          printf 'extends RefCounted\n\nfunc broken() -> void:\n\tno_such_function()\n' > src/zz_does_not_compile.gd
-          GODOT="$HOME/godot/godot-bin" timeout 120 ./tools/test.sh test_quit_option.gd > not_compiling_fixture.log 2>&1
-          status=$?
-          rm -f src/zz_does_not_compile.gd src/zz_does_not_compile.gd.uid
-          set -e
-          cat not_compiling_fixture.log
-          if [[ $status -eq 124 || $status -eq 0 ]]; then
-            echo "FAILED: a script that does not compile ended the run with status $status" >&2
-            exit 1
-          fi
-          if ! grep -qF "res://src/zz_does_not_compile.gd does not compile, so no suite was run" not_compiling_fixture.log; then
-            echo "FAILED: the runner did not name the script that does not compile" >&2
-            exit 1
-          fi
-          if grep -qE '^-- test_' not_compiling_fixture.log; then
-            echo "FAILED: a suite ran on code that does not compile" >&2
-            exit 1
-          fi
-          echo "OK: the run ended before any suite, naming the script"
+      # The fixtures tools/test.sh must fail the gate on rather than hang or pass, one function each
+      # in the script, so the same cases run on a builder's own machine (tools/ci-local.sh).
+      - name: The runner fails what it has to fail
+        run: GODOT="$HOME/godot/godot-bin" ./tools/test_runner_fixtures.sh
 
   # The timings every shard plans from, frozen once per run before any shard starts. Every shard
   # must plan the same split or a suite runs twice or not at all, so the shards never look the
@@ -810,6 +623,10 @@ jobs:
       # One slow shard should not cancel the rest -- each shard's log is its own evidence, and
       # cancelling the others would throw away timing data from a run that is otherwise fine.
       fail-fast: false
+      # GitHub gives the whole repository about twenty jobs at once. Main's run, which the deploy
+      # waits for, takes all twelve legs side by side; a pull request's takes six, so that two asked
+      # for together leave machines free.
+      max-parallel: ${{ github.event_name == 'push' && 12 || 6 }}
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
@@ -1051,7 +868,10 @@ jobs:
   # pull request classify called docs-only -- one touching src/ or tests/ never is, so it can never
   # pass here without the game's tests and the browser check. The `version tags` ruleset requires
   # this same check before a `v*` tag, so a commit that fails in the browser cannot be released.
+  # A run started by a label other than `run-tests` has skipped every job above. This one then runs
+  # under another name instead of being skipped too, since GitHub counts a skipped `test` as passed.
   test:
+    name: ${{ (github.event_name == 'push' || github.event.label.name == 'run-tests') && 'test' || 'no tests asked for' }}
     needs: [classify, gates, hooks, cost-table, game, plan, shards, costs, browser]
     if: always()
     runs-on: ubuntu-latest
@@ -1059,6 +879,7 @@ jobs:
     steps:
       - name: Every check that ran passed (costs warns; only a timeout or a lost runner fails it), and the game's tests ran unless the pull request is docs-only
         env:
+          ASKED: ${{ github.event_name == 'push' || github.event.label.name == 'run-tests' }}
           DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
           CLASSIFY: ${{ needs.classify.result }}
           GATES: ${{ needs.gates.result }}
@@ -1070,6 +891,10 @@ jobs:
           COSTS: ${{ needs.costs.result }}
           BROWSER: ${{ needs.browser.result }}
         run: |
+          if [[ "$ASKED" != "true" ]]; then
+            echo "no tests asked for: a label other than run-tests was put on, so nothing ran and there is no check named test"
+            exit 0
+          fi
           echo "classify: $CLASSIFY, gates: $GATES, hooks: $HOOKS, cost-table: $COST_TABLE, game: $GAME, plan: $PLAN, shards: $SHARDS, costs: $COSTS, browser: $BROWSER, docs-only: ${DOCS_ONLY:-false}"
           failed=0
           for pair in "classify=$CLASSIFY" "gates=$GATES" "hooks=$HOOKS" "cost-table=$COST_TABLE"; do

@@ -1,16 +1,9 @@
-# No Pages permissions or publication: this builds and exercises the release runtime.
+# No Pages permissions or publication: this builds and exercises the release runtime. A push to a
+# branch starts nothing: a pull request gets the same template, export and browser check from ci.yml's
+# `browser` job when its tests are asked for, or this one by hand (`workflow_dispatch`).
 name: web-template
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/web-template.yml'
-      - '.github/workflows/deploy.yml'
-      - 'tools/build-web-template.sh'
-      - 'tools/web-template/**'
-      - 'tools/export-web.sh'
-      - 'export_presets.cfg'
-      - '.github/actions/web-browser-check/**'
   push:
     branches: [main]
     paths:
@@ -21,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: web-template-${{ github.event.pull_request.number || github.ref }}
+  group: web-template-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   browser:
