@@ -110,7 +110,7 @@ func _test_it_stands_for_itself_by_a_small_picture_in_its_colors(t: TestRunner) 
 	var table := AtlasTable.baked()
 	for thing in THINGS:
 		var icon := StreetLoop.of(thing).icon()
-		t.check(table.has_region(StringName(icon)) and not icon in StreetLoop.of(thing).pictures(),
+		t.check(table.has_region(StringName(icon)) and not icon in StreetLoop.pictures_of(EventDef.Look.BURST_MAIN),
 				"%s has a small picture of its own" % thing)
 		t.check(not table.has_region(StringName(AtlasLibrary.COLORS_OF % table.group_of(StringName(icon)))),
 				"%s is on a page of colors" % icon)

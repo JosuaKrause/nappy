@@ -220,7 +220,7 @@ static func pictures_of(look_of_it: EventDef.Look) -> Array[String]:
 	var found: Array[String] = []
 	for loop: StreetLoop in _every.values():
 		if loop._look == look_of_it:
-			for named in loop.pictures():
+			for named in loop._pictures_in_the_street():
 				if not named in found:
 					found.append(named)
 	return found
@@ -252,7 +252,7 @@ func icon() -> String:
 
 
 ## Every picture it is drawn from in the street.
-func pictures() -> Array[String]:
+func _pictures_in_the_street() -> Array[String]:
 	var found: Array[String] = []
 	for loop in _loops:
 		found.append_array(loop.pictures())
