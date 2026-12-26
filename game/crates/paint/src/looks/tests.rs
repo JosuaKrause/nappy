@@ -132,3 +132,30 @@ fn a_halo_that_is_nearly_out_goes_out() {
     now.ease_toward(out, 0.0);
     assert_eq!(now.strength, 0.0);
 }
+
+/// Hollow, the lower lies over the upper, whose point would stand in its middle; filled, the upper over the lower.
+#[test]
+fn which_of_two_carets_lies_over_the_other_hangs_on_their_middle() {
+    let tips = |is_hollow| {
+        let mut list = DrawList::default();
+        carets(
+            Vec2::ZERO,
+            10.0,
+            Color::WHITE,
+            is_hollow,
+            true,
+            0.0,
+            &mut list,
+        );
+        let lines = list.drawn().iter().filter_map(|drawn| {
+            if let Shape::Line(points, 2.0) = &drawn.what {
+                Some(points[2].y())
+            } else {
+                None
+            }
+        });
+        lines.collect::<Vec<f64>>()
+    };
+    assert_eq!(tips(true), [-3.5, 5.0]);
+    assert_eq!(tips(false), [5.0, -3.5]);
+}

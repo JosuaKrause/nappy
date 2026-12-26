@@ -8,9 +8,9 @@
 use crate::SheetId;
 use std::ops::Range;
 
-/// How many pictures one call can read from, and so how many sheets can take turns in it: the least number every phone has
-/// is 16, and more than 8 make the choice between them dearer than the call they save.
-pub const READS: usize = 8;
+/// How many pictures one call can read from, and so how many sheets can take turns in it: what every device with WebGL 2
+/// can.
+pub const READS: usize = 16;
 
 /// Bytes of one quad in [`CardWork::quads`].
 pub const QUAD_BYTES: i32 = 60;
@@ -67,8 +67,9 @@ impl QuadPart {
 #[derive(Clone, Debug, PartialEq)]
 pub struct CardSetup {
     /// The texts of each program, WebGL 2's language with its first line. The attributes stand at the lines of
-    /// [`QUAD_PARTS`]; the samplers are called `read0` to `read7` and stay on the units 0 to 7; `vec4 numbers[]` is the one
-    /// uniform beside `vec2 surface`, the size of what is drawn on in px.
+    /// [`QUAD_PARTS`]; the samplers are called `read0` to `read15` and stay on the units 0 to 15; `vec4 numbers[]` is the one
+    /// uniform beside `vec2 surface`, the size of what is drawn on in
+    /// px, its height below zero on the canvas, whose lowest row is WebGL's first.
     pub programs: Vec<CardProgram>,
     /// The pictures the painter draws itself and reads again, eight bits a channel, clear at first, never cleared after.
     pub kept: Vec<KeptPicture>,
@@ -99,7 +100,7 @@ pub enum CardTexture {
     /// A line of [`CardSetup::kept`].
     Kept(usize),
     Noise,
-    /// The copy the last [`CardCall::CopyTheGlass`] made.
+    /// The canvas as it is when the call's turn comes: the shell copies it before a call that reads this.
     Copied,
 }
 
@@ -112,16 +113,9 @@ pub enum CardTarget {
     Kept(usize),
 }
 
+/// `drawArraysInstanced(TRIANGLE_STRIP, 0, 4, quads.len())`.
 #[derive(Clone, Debug, PartialEq)]
-pub enum CardCall {
-    /// `drawArraysInstanced(TRIANGLE_STRIP, 0, 4, quads.len())`.
-    Draw(CardDraw),
-    /// Copies the canvas into the texture [`CardTexture::Copied`], which is as large.
-    CopyTheGlass,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct CardDraw {
+pub struct CardCall {
     /// A line of [`CardSetup::programs`].
     pub program: usize,
     pub on: CardTarget,

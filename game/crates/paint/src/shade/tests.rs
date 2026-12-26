@@ -24,10 +24,17 @@ fn what_two_houses_shade_is_dark_once() {
 
 #[test]
 fn a_hole_leaves_pieces_that_have_none() {
-    let left = dark(&[Rect::new(0.0, 0.0, 30.0, 30.0)])
-        .without(&[corners(Rect::new(10.0, 10.0, 10.0, 10.0))]);
+    let left = dark(&[Rect::new(100.0, 0.0, 30.0, 30.0)])
+        .without(&[corners(Rect::new(110.0, 10.0, 10.0, 10.0))]);
     assert_eq!(covered(&left), 800.0);
-    let middle = Vec2::new(15.0, 15.0);
+    for beside in [Vec2::new(105.0, 15.0), Vec2::new(125.0, 15.0)] {
+        let over = left
+            .0
+            .iter()
+            .filter(|piece| polygons::is_inside(beside, piece));
+        assert_eq!(over.count(), 1);
+    }
+    let middle = Vec2::new(115.0, 15.0);
     for piece in &left.0 {
         assert!(!polygons::is_clockwise(piece));
         assert!(!polygons::is_inside(middle, piece));
