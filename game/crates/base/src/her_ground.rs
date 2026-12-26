@@ -171,3 +171,6 @@ fn seconds_to_cover(way: f64, pace: f64, quickness: f64) -> f64 {
     }
     ((pace * pace + 2.0 * quickness * way).sqrt() - pace) / quickness
 }
+
+#[cfg(test)]
+mod tests;
