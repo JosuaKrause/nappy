@@ -194,6 +194,7 @@ gates() {
     step gates "the Python tools" ./tools/pycheck.sh
     step gates "the trial's built pages" python3 trials/rust-and-typescript/check_built.py
     step gates "the layers" uv run python tools/check_layers.py
+    step gates "the table of the old suites" uv run python tools/suites_table.py --check
     step gates "members only tests read" uv run python tools/check_test_only_members.py --base origin/main
     step gates "fields read by another class" uv run python tools/check_field_reads.py --base origin/main
     step gates "the telemetry kinds" uv run python tools/ci_telemetry_kinds.py

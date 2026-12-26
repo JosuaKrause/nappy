@@ -116,6 +116,7 @@ run uv run python tools/test_dead_code.py
 run uv run python tools/test_music_theory.py
 run uv run python tools/test_swap_street_picks.py
 run uv run python tools/test_render_models.py
+run uv run python tools/test_suites_table.py
 
 if [[ $status -ne 0 ]]; then
     echo

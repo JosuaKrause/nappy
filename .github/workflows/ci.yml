@@ -274,6 +274,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: uv run python tools/check_layers.py
 
+      # The table of what becomes of each old suite in the game in Rust, game/suites.tsv: a suite
+      # without a row, a row without a suite, an unknown part or kind and an empty reason fail.
+      - name: Every old suite has its row in the table
+        if: ${{ !cancelled() }}
+        run: uv run python tools/suites_table.py --check
+
       # The tests hold something the game can reach: no test reads a public member that no other file
       # under src/ names (a use in its own file does not count), except those tools/test_only_members.txt
       # lists, and a listed line whose member gained a reader, lost its test or is gone fails too. The
