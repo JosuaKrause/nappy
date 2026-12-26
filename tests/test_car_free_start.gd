@@ -72,8 +72,9 @@ func run(t: TestRunner) -> void:
 	_test_it_holds_by_the_px_of_the_players_streets(t)
 
 ## **One car is to wait from the ground named for it, once; before the crossing it drives and another is to follow it, and once she
-## has stepped off the curb or turned back none is**, though the ground she is over it on lies in part before it; back before it,
-## one is again. The others stay held all the while, and once they are let in nothing more is asked for that crossing.
+## has stepped off the curb none is**, though the ground she is over it on lies in part before it; back before it,
+## one is again. **Turned back onto the ground one waits from, a second is to wait**, once, and further back none is. The others stay
+## held all the while, and once they are let in nothing more is asked for that crossing.
 func _test_one_waits_before_the_cars_are_let_in(t: TestRunner) -> void:
 	var route: Array[Rect2] = [Rect2(0, 0, 1000, 100)]
 	var waits: Array[Rect2] = [Rect2(300, 0, 700, 100)]
@@ -106,14 +107,22 @@ func _test_one_waits_before_the_cars_are_let_in(t: TestRunner) -> void:
 	start = _start(route, come_in, waits, before, over)
 	start.watch_her(Vector2(350, 50))
 	start.watch_her(Vector2(520, 50))
+	start.watch_her(Vector2(450, 50))
 	start.watch_her(Vector2(350, 50))
-	t.check(_another == false, "turned back, none follows")
-	_another = null
+	t.check(_waits == 2, "turned back, a second car is asked to wait, once (%d)" % (_waits - 1))
 	start.watch_her(Vector2(200, 50))
-	t.check(_another == false, "nor off the ground the car waited from, further back")
+	start.watch_her(Vector2(100, 50))
+	t.check(_waits == 2, "and further back none is (%d in all)" % _waits)
+	start.watch_her(Vector2(350, 50))
+	t.check(_waits == 2, "come again, that one still waits")
 	start.watch_her(Vector2(520, 50))
-	t.check(_another == true, "and coming again it begins anew")
-	t.check(_waits == 1 and _let_in == 0, "with no second car asked to wait, and the others held")
+	t.check(_waits == 2 and _another == true and _let_in == 0, "and before the crossing it drives, with the others held")
+
+	# From before the crossing straight off that street, as round the corner of its junction.
+	start.watch_her(Vector2(200, 50))
+	t.check(_another == false and _waits == 2, "gone from the crossing by another way, none follows and none is to wait")
+	start.watch_her(Vector2(350, 50))
+	t.check(_waits == 3, "until she is on the ground one waits from again")
 
 ## A route whose ground the cars come in on is the one rect it is handed, as
 ## `TutorialRoute.ground_where_the_cars_come_in()` answers it, and so is each ground of the crossing before it.

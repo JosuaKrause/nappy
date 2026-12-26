@@ -12,6 +12,9 @@ extends RefCounted
 ## rather than along the line, `CARS_WALK=CROSSWALK` as one who does it at the street's nearer crosswalk, `CARS_NONE_WAITS=1` lets the cars in at the same moment with none waiting before the crosswalk, and `CARS_TRACE=1` prints the
 ## cars of that street from when the waiting one drives, five times a second.
 ##
+## `CARS_TURN=200:500` has her turn back 200 px short of that curb, walk 500 px back the way she came and come again: `came`, `there`,
+## `near` and `passed` are then of the second time, and the line ends in how many she had seen come the first.
+##
 ## `CARS_LIST=1000,1037` walks those seeds instead of that list.
 ## `CARS_SEEDS` is a range of places in the list of seeds (the first in, the last out), `CARS_PACE` her pace as a
 ## share of her walk, and `CARS_WAITS` the seconds she stands at the curb of the delivery van's crosswalk. Per seed it prints
@@ -27,6 +30,7 @@ extends RefCounted
 ## - `in her way`: the cars that stood where she walks in the first 3 s of the crossing (she walks on through them);
 ## - `stood`: with `CARS_WAITS`, the longest she stood at that curb with no car in her picture coming to the crosswalk, and how
 ##   many drove over it meanwhile;
+## - `a car stood`: the longest one car stood in her picture without a stop in between, in seconds;
 ## - `struck`: how often a car struck her; `took`, `meter`: the seconds of the walk and the most excited the baby was.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -196,6 +200,8 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	var longest_alone := [0.0]
 	var drove_over := [0]
 	var in_her_way := {}
+	var stands := {}
+	var longest_stand := [0.0]
 	var on_van_street := {}
 	var at_next := {}
 	var next_box := map.lattice().box_rect(route.junctions()[3])
@@ -242,6 +248,8 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 			# Any of its body, for what must not be seen, and its middle, for what is to be.
 			var half := body.half_extents(agent.heading())
 			var any_shows := picture.intersects(Rect2(agent.position - half, half * 2.0))
+			stands[id] = float(stands.get(id, 0.0)) + STEP if any_shows and agent.speed() < 5.0 else 0.0
+			longest_stand[0] = maxf(longest_stand[0], stands[id])
 			if any_shows and (not stood.has(id) or (stood[id] as Vector2).distance_to(agent.position) > 40.0):
 				popped[0] += 1
 			if curb[0] >= 0.0 and clock[0] < curb[0] + 3.0 and agent.speed() < 5.0 \
@@ -305,13 +313,61 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 			for agent in crowd.agents():
 				stood[agent.get_instance_id()] = agent.position
 			player.velocity = velocity
+	var first_time := -1
+	var turn := OS.get_environment("CARS_TURN").split(":")
+	if turn.size() == 2:
+		var curb_at := _to_the_curb(path, map, box, in_axis)
+		var turns_at := curb_at - float(turn[0])
+		Rig._along(player, _part_of(path, 0.0, turns_at), tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
+		first_time = came.size()
+		var back := _part_of(path, turns_at - float(turn[1]), turns_at)
+		back.reverse()
+		Rig._along(player, back, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
+		path = _part_of(path, turns_at - float(turn[1]), INF)
+		for seen: Dictionary in [came, passed]:
+			seen.clear()
+		curb[0] = -1.0
+		since[0] = -1.0
+		there[0] = 0
+		near[0] = INF
 	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
-	print("CARS seed %d: drives %.1f, let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f in her way %d, passed %d; van street %d, next crossing %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it" % [
+	print("CARS seed %d: drives %.1f, let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f in her way %d, passed %d; van street %d, next crossing %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it; a car stood %.1f s%s" % [
 			seed_value, curb[0] - driven[0], (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
-			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], in_her_way.size(), passed.size(), on_van_street.size(), at_next.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0]])
+			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], in_her_way.size(), passed.size(), on_van_street.size(), at_next.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0], longest_stand[0],
+			"" if first_time < 0 else "; turned back, had seen %d the first time" % first_time])
 	crowd.use_player(null)
 	player.free()
 	city.free()
+
+## How far along `path` she is at the curb of the van's street, in the box she comes to it by: a step off its road.
+static func _to_the_curb(path: Array[Vector2], map: CityMap, box: Rect2i, in_axis: Vector2) -> float:
+	var walked := 0.0
+	for i in range(1, path.size()):
+		var way := path[i - 1].direction_to(path[i])
+		var length := path[i - 1].distance_to(path[i])
+		if absf(way.dot(in_axis)) < 0.5:
+			for step in int(length):
+				var at := path[i - 1] + way * step
+				if box.has_point(map.world_to_tile(at)) and Tile.is_road(map.tile_at(map.world_to_tile(at + way * 24.0))):
+					return walked + step - 1.0
+		walked += length
+	return walked
+
+## The part of `path` from `from` px along it to `to`, both ends included.
+static func _part_of(path: Array[Vector2], from: float, to: float) -> Array[Vector2]:
+	var part: Array[Vector2] = []
+	var walked := 0.0
+	for i in range(1, path.size()):
+		var length := path[i - 1].distance_to(path[i])
+		if walked + length >= from and part.is_empty():
+			part.append(path[i - 1].move_toward(path[i], maxf(from - walked, 0.0)))
+		if walked + length >= to:
+			part.append(path[i - 1].move_toward(path[i], to - walked))
+			return part
+		if not part.is_empty():
+			part.append(path[i])
+		walked += length
+	return part
 
 ## Whether a car drives along the street of `crosswalk`, which runs along `axis`, toward it, or stands before it so.
 static func _comes_to(agent: CrowdAgent, crosswalk: Vector2, axis: Vector2) -> bool:

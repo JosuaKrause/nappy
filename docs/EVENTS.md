@@ -1851,7 +1851,7 @@ stands still: what noise costs is taught by the dog walker and the yeller.
   On her way out none is about at the first van or while the dog walker is before her; who turns back from the second
   van's crosswalk once a car has been sent may see it drive on down the first van's street. **Before she is at the curb of
   the second van's street one has come toward that crosswalk in her picture**, one at a time for as long as she stands there
-  and none once she has stepped off or turned back (`CarFreeStart`; `docs/MECHANICS.md`, "The car-free start"), so she sees
+  and none once she has stepped off; if she turns back, another waits until she comes again (`CarFreeStart`; `docs/MECHANICS.md`, "The car-free start"), so she sees
   a car come before she has to cross. No other drives on that street until she is past it. (5) has nothing that sends her over, and the ordinary traffic comes in only as she reaches it, so on most days no car is in her
   picture there yet and it is one more crossing rather than a lesson of its own. (6) is the yeller, his beat on her sidewalk,
   for her to time her pass; whether timing it costs less than walking past untimed is not measured.

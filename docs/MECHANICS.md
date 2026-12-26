@@ -1075,8 +1075,10 @@ waits at the line before the crosswalk, on the van's street, out of her sight. I
 curb, and late enough that it does so only once the dog walker is behind her. The people of the crowd at that curb let it go at once
 (`LaneStrategy.has_stood_its_time_already()`): a car that waits for whoever steps out next would stand there, below the edge of her
 picture, until she is over. While she is before that crossing another is put down out of her sight once none is on its way there
-(`Crowd.send_cars_by()`), so whoever stands and looks sees cars come again; once she has stepped off the curb or turned back, none
-is, and coming again begins it anew. A car already sent drives on, so who turns back may see it on the first van's street. Where
+(`Crowd.send_cars_by()`), so whoever stands and looks sees cars come again; once she has stepped off the curb, none is.
+Coming again begins it anew: once she has turned back onto the dog walker's street, another waits at that line as the first did, and
+drives when she is near. Off that street nothing more is asked for until she is on it again. A car already sent drives on, so who
+turns back may see it on the first van's street. Where
 no car can be put down, the place is asked for again `Crowd.ASK_AGAIN_FOR_A_PLACE` later, never on the next tick.
 What a car does for her at the crosswalk is every car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
 

@@ -6,7 +6,7 @@ down the van's street toward it, and stops for you if you step out. If you stand
 
 Do you see that car before you step off the curb, and does it make you look before you go? Is it plain that it lets you over? Is there
 no car yet while the man with his dog comes toward you on the street before, as you wanted it? Try it once walking and once running,
-and once standing at the curb for a while.
+and once standing at the curb for a while. Turn back once at the curb, to the middle of the street before, and come again: a car comes again.
 
 Try it also with a stop of a second or two, on the way up to the curb or at it, and then go. A car then often comes to a stand on the
 crosswalk's paint, and you walk through where it stands: nothing happens to you, and it is what every car does on every crosswalk.

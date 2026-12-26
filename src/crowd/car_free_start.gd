@@ -18,16 +18,20 @@ extends RefCounted
 
 ## **The crossing she learns to look for cars at**, while the others are held: one waits before it out of her sight from when she
 ## comes onto the street before it (`Crowd.wait_with_a_car_at()`), drives once she is near, and while she is before the crossing
-## another comes when it is over (`Crowd.send_cars_by()`). Once she steps off the curb or turns back none does, and coming again
-## begins it anew. Handed the ground of each and what to call, so it knows no crowd.
+## another comes when it is over (`Crowd.send_cars_by()`). Once she steps off the curb none does. **Turned back onto that street she has
+## one wait again**, since the first has driven: put down only once she is near again, it would stand for her below the edge of her
+## picture and she would see none come. Off that street nothing more is asked for until she is on it again.
+## Handed the ground of each and what to call, so it knows no crowd.
 class AtTheCrossing extends RefCounted:
+	## What was last asked for on her way to it: nothing, that one waits before it, or that they come by.
+	enum _Asked { NOTHING, ONE_WAITS, THEY_COME }
+
 	var _where_one_waits: Array[Rect2]
 	var _before_it: Array[Rect2]
 	var _over_it: Array[Rect2]
 	var _wait_with_one: Callable
 	var _send_them_by: Callable
-	var _one_waits := false
-	var _has_sent := false
+	var _asked := _Asked.NOTHING
 
 	## `wait_with_one` takes nothing, `send_them_by` whether another comes after the one on its way. `over_it` may lie in part
 	## on `before_it`, which is asked first.
@@ -40,15 +44,19 @@ class AtTheCrossing extends RefCounted:
 		_send_them_by = send_them_by
 
 	func watch_her(at: Vector2) -> void:
-		if not _one_waits:
-			if not CarFreeStart._on_any(_where_one_waits, at):
-				return
-			_one_waits = true
-			_wait_with_one.call()
 		if CarFreeStart._on_any(_before_it, at):
-			_has_sent = true
+			if _asked == _Asked.NOTHING:
+				_wait_with_one.call()
+			_asked = _Asked.THEY_COME
 			_send_them_by.call(true)
-		elif _has_sent or CarFreeStart._on_any(_over_it, at):
+		elif CarFreeStart._on_any(_over_it, at):
+			_send_them_by.call(false)
+		elif CarFreeStart._on_any(_where_one_waits, at):
+			if _asked != _Asked.ONE_WAITS:
+				_asked = _Asked.ONE_WAITS
+				_wait_with_one.call()
+		elif _asked == _Asked.THEY_COME:
+			_asked = _Asked.NOTHING
 			_send_them_by.call(false)
 
 var _route: Array[Rect2]

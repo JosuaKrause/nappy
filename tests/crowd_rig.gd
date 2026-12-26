@@ -1801,6 +1801,13 @@ func _test_held_cars_come_to_a_crosswalk_one_at_a_time(t: TestRunner) -> void:
 		crowd.send_cars_by(false)
 		_advance(12.0)
 		t.check(on_its_way.call() == 0, "told that none is to follow, the one on its way is the last")
+		# She has turned back: asked for one that waits a second time.
+		var gone := _cars_besides([])
+		crowd.wait_with_a_car_at(segment, segment.a)
+		_advance(5.0)
+		waits = _cars_besides(gone)
+		t.check(waits.size() == 1 and waits[0].position.y > crosswalk.y and not VehicleTouch.moves(waits[0].speed()),
+				"asked for again, one more waits before it (%d)" % waits.size())
 		crowd.let_cars_in()
 		# The gap between two of them is rounded up to a tick each time, so the last is a little late.
 		_advance(Crowd.LET_IN_OVER + 3.0)
