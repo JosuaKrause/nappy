@@ -248,14 +248,19 @@ pub struct Asking {
     asked: usize,
 }
 
+/// A file of the old game's: of the small set, or of the folder that is named.
+pub fn told(file: &str) -> Vec<u8> {
+    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
+        PathBuf::from,
+    );
+    let path = folder.join(file);
+    std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
+}
+
 impl Asking {
     pub fn of(subject: &str) -> Self {
-        let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-            || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-            PathBuf::from,
-        );
-        let path = folder.join(format!("{subject}.answers"));
-        let bytes = std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()));
+        let bytes = self::told(&format!("{subject}.answers"));
         let mut rest = bytes.as_slice();
         let mut told = BTreeMap::new();
         while !rest.is_empty() {
