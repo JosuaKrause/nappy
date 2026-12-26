@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_rotated_touch_still_fires_the_pause_button(t)
 	await _test_a_rotated_touch_outside_the_button_still_sets_a_direction(t)
 	await _test_a_rotated_touch_still_aims_from_the_steering_focus_correctly(t)
+	await _test_the_canvas_turns_with_the_camera_at_once(t)
 	_test_pin_to_design_box_gives_a_fixed_rect_regardless_of_any_parent(t)
 	_test_apply_to_layer_is_identity_unrotated_and_the_rotation_when_rotated(t)
 	_test_a_pinned_rotated_layer_puts_a_design_point_at_its_presented_position(t)
@@ -151,6 +152,23 @@ func _test_a_rotated_touch_outside_the_button_still_sets_a_direction(t: TestRunn
 	controls.free()
 	rig.free()
 	_release_actions()
+
+## What is drawn for the frame's view, the harbor's water among it, asks the canvas on the frame the phone is turned. The camera is eased and
+## interpolated between ticks as hers is in the game, and some ticks have passed over it.
+func _test_the_canvas_turns_with_the_camera_at_once(t: TestRunner) -> void:
+	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.position_smoothing_enabled = true
+	t.add_child(camera)
+	camera.make_current()
+	for tick in 3:
+		await t.get_tree().physics_frame
+	t.check(camera.is_physics_interpolated_and_enabled(), "the camera is drawn between two ticks")
+	ScreenOrientation.apply_to_camera(camera, true)
+	t.close_to(t.get_viewport().get_canvas_transform().get_rotation(), PI / 2.0, "the canvas is turned with the camera, no frame later")
+	ScreenOrientation.apply_to_camera(camera, false)
+	t.close_to(t.get_viewport().get_canvas_transform().get_rotation(), 0.0, "and back")
+	camera.free()
 
 ## **The one hard part of the two-focus scheme, proven under actual rotation.** *(Playtest 29
 ## finding 6: "the focal points are in design space and the heading has to end up in world space

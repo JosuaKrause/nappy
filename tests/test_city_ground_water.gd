@@ -7,8 +7,8 @@ extends RefCounted
 ##
 ## **This is a direct test of the city's painting** (`City.scenery_ground_source()` decides each
 ## cell, the ground lays what it says): the real city is built, from a cached map
-## (`tests/city_map_cache.gd`). Where in the water's tile a surface draws each cell from is
-## `tests/test_south_water_tile.gd`'s.
+## (`tests/city_map_cache.gd`). Where in the water's picture a surface draws each cell from is
+## `tests/test_scenery_water.gd`'s.
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const GroundCells := preload("res://tests/ground_cells.gd")

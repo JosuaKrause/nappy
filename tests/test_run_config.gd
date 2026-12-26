@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 	_test_a_refused_setting_leaves_the_games(t)
 	_test_the_flag_table_says_what_each_setting_takes(t)
 	_test_the_step_rate_is_the_flags_or_once_each_way(t)
+	_test_the_walking_trial_is_a_debug_pages_alone(t)
 	_test_how_far_the_lead_grows_is_the_flags_or_the_games(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
@@ -316,6 +317,15 @@ func _test_how_far_the_lead_grows_is_the_flags_or_the_games(t: TestRunner) -> vo
 		var expected: Vector2 = asked[1]
 		var got := RunConfig.parse(_words(words), "", true).lead_growth()
 		t.check(got == expected, "%s asks for %v (%v)" % [" ".join(PackedStringArray(words)), expected, got])
+
+## `?trial=walking` is asked of a page with `?debug=1` and of no other, it keeps the page off the player's save, and any other
+## word is refused.
+func _test_the_walking_trial_is_a_debug_pages_alone(t: TestRunner) -> void:
+	var page := RunConfig.parse(_words([]), "?debug=1&trial=walking&run=x", false)
+	t.check(page.asks_for_the_walking_trial() and page.used_a_web_debug_flag(),
+			"a page that asked ?debug=1 reads ?trial=walking and counts as having used the bundle")
+	for query: String in ["?trial=walking", "?debug=1", "?debug=1&trial=running", ""]:
+		t.check(not RunConfig.parse(_words([]), query, false).asks_for_the_walking_trial(), "'%s' asks for no trial" % query)
 
 ## **How quickly the parent steps** (`RunConfig.step_rate()`): a debug build's `--step-rate`, or a release
 ## page's `?steprate=` once it asked `?debug=1`, which then counts as having used the bundle; anywhere else,

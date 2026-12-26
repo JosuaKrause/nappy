@@ -69,6 +69,8 @@ var _crowd: Crowd
 ## How the ground is scheduled this run, written into a record's metadata: `Mode.ONE` until
 ## `setup()` hands it one.
 var _ground_mode := SceneryGround.Mode.ONE
+## How many pictures of the harbor's water this frame draws (`SceneryGround.water_pictures()`), handed in by `setup()`.
+var _water_pictures: Callable
 var _player: Stroller
 var _day: DayController
 ## The run whose seed names the record and whose calendar day each frame carries, handed in by
@@ -90,7 +92,7 @@ var _records_dir := ""
 var _save_callback: JavaScriptObject
 
 func setup(in_the_title: Callable, in_the_opening_shot: Callable, events: EventManager, crowd: Crowd,
-		ground_mode: SceneryGround.Mode, player: Stroller, day: DayController,
+		ground_mode: SceneryGround.Mode, water_pictures: Callable, player: Stroller, day: DayController,
 		run: RunState, sitting: Sitting, records_dir: String) -> void:
 	_run = run
 	_records_dir = records_dir
@@ -100,6 +102,7 @@ func setup(in_the_title: Callable, in_the_opening_shot: Callable, events: EventM
 	_events = events
 	_crowd = crowd
 	_ground_mode = ground_mode
+	_water_pictures = water_pictures
 	_player = player
 	_day = day
 	name = "FrameRecorder"
@@ -164,6 +167,8 @@ func at_process_end() -> void:
 		ledger.set_counter(FrameLedger.DAY, _run.header().day())
 		ledger.set_counter(FrameLedger.PROCESS_FRAME, Engine.get_process_frames())
 		ledger.set_counter(FrameLedger.OPENING_SHOT, int(in_the_shot))
+		var water: int = _water_pictures.call()
+		ledger.set_counter(FrameLedger.WATER_PICTURES, water)
 	ledger.process_end(Time.get_ticks_usec())
 
 ## The renderer is about to do its own work: `draw` ends and `render` begins.
