@@ -19,6 +19,8 @@ item snowy-chipmunk asks for one.
   as the view will move until the next moment is laid, 12 px round that; where the view still leaves it, as when she sets out or turns, it draws a whole moment on that
   frame. A fixed margin was tried and is not enough: with 48 px, told of the view only once it had moved 16, up to 77 of the picture's 1280 px
   stood empty as she ran at 15 pictures a second.
+- **A turned phone shows the city turned at once** (`ScreenOrientation.apply_to_camera()`). Her camera is drawn between its places on the last two
+  ticks, so for two or three pictures after a turn the city stood unturned under a turned HUD, and then for one at a slant from elsewhere, the water with it.
 - **Four pictures and not six**, since each picture costs the renderer more than what is drawn in it: the rows of the wall lie under the
   water's surface and the stone's under the water. The stone is drawn before the mark is told of the same moment's water, which lies over it.
 - **Only what the view shows is drawn.** The pictures reach 200 px south, 64 further than in the trial, since she sees further

@@ -116,6 +116,8 @@ static func apply_to_layer(layer: CanvasLayer, rotate: bool) -> void:
 static func apply_to_camera(camera: Camera2D, rotate: bool) -> void:
 	camera.ignore_rotation = not rotate
 	camera.rotation = -deg_to_rad(90.0) if rotate else 0.0
-	# The canvas turns now, so that whatever is drawn for this frame's view reads the turned one (the harbor's water does).
+	# The canvas turns now, so that the city is drawn turned from this frame on and whatever is drawn for the frame's view reads the turned
+	# one (the harbor's water does). Her camera is drawn between its places on the last two ticks, which know of no turn, so they go first.
 	if camera.is_inside_tree():
+		camera.reset_physics_interpolation()
 		camera.force_update_scroll()
