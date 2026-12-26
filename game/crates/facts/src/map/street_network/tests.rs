@@ -174,7 +174,9 @@ fn a_street_lies_between_its_two_junction_boxes() {
         at_b,
         CellRect::new(tiles.end().x - 1, tiles.position.y, 1, tiles.size.y)
     );
+    assert!(segment.is_horizontal());
     let up = Segment::new(&lattice, Cell::new(1, 1), false);
+    assert!(!up.is_horizontal());
     assert_eq!(up.b(), Cell::new(1, 2));
     assert_eq!(
         up.mouth_rect(false).size,

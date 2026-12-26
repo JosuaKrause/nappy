@@ -313,6 +313,14 @@ fn the_seconds_to_a_green_are_those_until_it_comes() {
 }
 
 #[test]
+fn a_head_tells_its_junction_the_way_it_stops_and_its_place() {
+    let head = SignalHead::new(Cell::new(2, 3), Vec2::LEFT, Vec2::new(40.0, 8.0));
+    assert_eq!(head.junction(), Cell::new(2, 3));
+    assert_eq!(head.heading(), Vec2::LEFT);
+    assert_eq!(head.place(), Vec2::new(40.0, 8.0));
+}
+
+#[test]
 fn a_head_stands_on_the_curb_tile_at_its_drivers_right() {
     let city = streets(3, 2, 0);
     let lattice = lattice();
