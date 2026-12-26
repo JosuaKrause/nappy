@@ -5,6 +5,8 @@
 //! the calm areas she used, the streets asked about, the doors) stands in the file, so nothing is drawn here. A
 //! number is compared by its bits. `OLD_GAME_ANSWERS` names another folder than the checked-in one.
 
+mod holds;
+
 use base::{
     BlockCause, BlockPurpose, Cell, CellRect, CitySizes, Rect, RunTrace, StreetId, StreetLattice,
     StreetSide, Vec2,
@@ -589,6 +591,7 @@ fn a_days_ground_edges_and_closed_streets_are_the_old_games() {
         let mut today = dawn(&mut old, &mut faults, &map, &state, day);
         edges(&mut old, &mut faults, &map, &today);
         streets(&mut old, &mut faults, &map, &mut today, &rows, &lattice);
+        holds::ask(&mut old, &mut faults, &map, &mut today, &rows);
     }
     assert!(old.rest.is_empty(), "the old game said more");
     assert!(faults.found.is_empty(), "\n{}", faults.found.join("\n"));

@@ -449,3 +449,275 @@ fn a_scene_shows_its_window_as_alley_outside_and_its_stretch_as_void() {
     let types = now.today.tile_types();
     assert_eq!(types[(2 * size.x + 20) as usize], TileType::Building as u8);
 }
+
+/// Three parks in a row that are all reached, with `change` made to the draft after them.
+fn three_parks_and(change: impl FnOnce(&mut CityDraft)) -> CityMap {
+    let lattice = game_lattice();
+    let parks = parks(&[A, B, C], true);
+    let mut draft = CityDraft::of_facts(parks.facts().clone(), &lattice, lattice.ground_rule());
+    change(&mut draft);
+    draft.finish()
+}
+
+/// A plan of `purpose` for `block`, its whole ground open, with what `carve` cuts into it.
+fn carved(
+    draft: &mut CityDraft,
+    block: Cell,
+    purpose: BlockPurpose,
+    carve: impl FnOnce(&mut BlockLayout),
+) {
+    draft.plan_block(block, BlockPlan::of(purpose));
+    let mut layout = BlockLayout::new();
+    layout.carve_open_ground(game_lattice().block_rect(block));
+    carve(&mut layout);
+    draft.carve_block(block, layout);
+}
+
+fn corner_of(block: Cell, size: i32) -> CellRect {
+    CellRect::at(
+        game_lattice().block_rect(block).position,
+        Cell::new(size, size),
+    )
+}
+
+#[test]
+fn a_playground_is_painted_and_listed_only_where_the_block_is_a_park_today() {
+    let playground = corner_of(A, 3);
+    let other = corner_of(B, 3);
+    let map = three_parks_and(|draft| {
+        carved(draft, A, BlockPurpose::Park, |layout| {
+            layout.carve_playground(playground);
+        });
+        carved(draft, B, BlockPurpose::Forest, |layout| {
+            layout.carve_playground(other);
+        });
+    });
+    let (mut today, _) = dawn(&map, &wishes(&[], 1, None));
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert_eq!(now.tile_at(playground.position), TileType::Playground);
+    assert_eq!(now.tile_at(other.position), TileType::Forest);
+    assert_eq!(today.playground_rects(), [playground]);
+    today.recompute_calm(&map, &CityState::new());
+    assert_eq!(today.playground_rects(), [playground]);
+    today.fence_the_park(&map, A, 1);
+    assert!(today.playground_rects().is_empty());
+}
+
+#[test]
+fn an_alley_is_painted_over_the_square_it_crosses() {
+    let square = corner_of(A, 4);
+    let alley = corner_of(A, 2);
+    let map = three_parks_and(|draft| {
+        carved(draft, A, BlockPurpose::Civic, |layout| {
+            layout.carve_square(square);
+            layout.carve_alley(alley);
+        });
+    });
+    let (today, _) = dawn(&map, &wishes(&[], 1, None));
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert_eq!(now.tile_at(alley.position), TileType::Alley);
+    assert_eq!(now.tile_at(square.end() - Cell::ONE), TileType::Square);
+}
+
+#[test]
+fn the_home_notch_stays_home_when_the_block_it_is_cut_from_is_painted() {
+    let home = corner_of(B, 2);
+    let map = three_parks_and(|draft| {
+        draft.lay_home(home);
+        draft.fill_rect(home, TileType::Home);
+    });
+    let (today, _) = dawn(&map, &wishes(&[], 1, None));
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert_eq!(now.tile_at(home.position), TileType::Home);
+    assert_eq!(now.tile_at(home.end()), TileType::Park);
+}
+
+#[test]
+fn the_park_already_fenced_is_not_asked_for_again() {
+    let map = parks(&[A, B, C], true);
+    let (today, lines) = dawn(&map, &wishes(&[A], 3, Some((A, 3))));
+    assert_eq!(today.shut_calm(), [A]);
+    assert!(lines.is_empty(), "{lines:?}");
+    // A fence of an act gone by stands no more, and the area may be shut anew.
+    let (today, lines) = dawn(&map, &wishes(&[A], 4, Some((A, 3))));
+    assert_eq!(today.shut_calm(), [A]);
+    assert_eq!(today.fenced_park_block(), None);
+    assert_eq!(lines.len(), 1);
+}
+
+#[test]
+fn the_park_the_days_task_sends_her_to_is_never_shut() {
+    let map = three_parks_and(|draft| {
+        let mut plan = BlockPlan::of(BlockPurpose::Park);
+        plan.force_open_on(9);
+        draft.plan_block(B, plan);
+    });
+    let mut state = CityState::new();
+    state.begin_day(map.plans_by_block(), 9, &mut RunTrace::new());
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &state);
+    let mut trace = RunTrace::new();
+    today.repaint(&map, &state, &wishes(&[B], 3, None), &mut trace);
+    assert!(today.shut_calm().is_empty() && trace.take().is_empty());
+}
+
+#[test]
+fn an_area_that_is_no_calm_ground_today_counts_for_none() {
+    // The middle park is paved over by an alley: still a calm block, and no calm tile of it to reach.
+    let paved = game_lattice().block_rect(B);
+    let map = three_parks_and(|draft| {
+        carved(draft, B, BlockPurpose::Park, |layout| {
+            layout.carve_alley(paved);
+        });
+    });
+    let (today, lines) = dawn(&map, &wishes(&[A], 1, None));
+    assert!(today.shut_calm().is_empty());
+    assert_eq!(
+        lines,
+        [
+            "the calm area she used at (0,0) stays open: shutting it would leave fewer than 2 reachable"
+        ]
+    );
+}
+
+#[test]
+fn fencing_a_shut_park_again_names_it_once() {
+    let map = parks(&[A, B, C], true);
+    let (mut today, _) = dawn(&map, &wishes(&[], 1, None));
+    today.fence_the_park(&map, B, 1);
+    today.fence_the_park(&map, B, 1);
+    assert_eq!(today.shut_calm(), [B]);
+}
+
+#[test]
+fn the_calm_summary_names_the_kinds_in_the_order_of_their_words() {
+    let map = three_parks_and(|draft| {
+        carved(draft, B, BlockPurpose::Forest, |_| {});
+    });
+    let (today, _) = dawn(&map, &wishes(&[], 1, None));
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert_eq!(now.calm_summary(&CityState::new()), "1 forest, 2 park");
+}
+
+#[test]
+fn a_closed_street_is_no_open_ground_and_a_new_day_opens_it() {
+    let map = streets_with_a_home(|_| {});
+    let segment = Segment::new(&game_lattice(), Cell::new(4, 4), true);
+    let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, segment);
+    let inside = segment.tile_rect().center();
+    let mut today = Today::new(&map);
+    let version = today.record_version();
+    today.close_streets(&map, std::slice::from_ref(&closure), &[]);
+    assert_eq!(today.record_version(), version + 1);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(map.is_walkable(inside) && !now.is_open(inside));
+    today.repaint(
+        &map,
+        &CityState::new(),
+        &wishes(&[], 1, None),
+        &mut RunTrace::new(),
+    );
+    assert!(today.closed_tile_set().is_empty());
+}
+
+#[test]
+fn the_tiles_of_a_trench_are_closed_though_an_alley_opens_the_street() {
+    let segment = Segment::new(&game_lattice(), Cell::new(4, 4), true);
+    let ground = segment.tile_rect();
+    let above = game_lattice().block_rect(Cell::new(4, 3));
+    let map = streets_with_a_home(|draft| {
+        let column = CellRect::new(ground.center().x, above.position.y, 2, above.size.y);
+        draft.fill_rect(column, TileType::Alley);
+    });
+    let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, segment);
+    let dug = ground.center();
+    let road = RoadDugUp::new(rows::street_filling::roadworks(false), Vec2::ZERO, &[dug]);
+    let mut today = Today::new(&map);
+    today.close_streets(&map, std::slice::from_ref(&closure), &[]);
+    assert!(!today.is_closed(dug));
+    today.close_streets(&map, std::slice::from_ref(&closure), &[road]);
+    assert!(today.is_closed(dug));
+}
+
+#[test]
+fn a_walk_does_not_go_round_from_one_end_of_a_row_to_the_other() {
+    let lattice = game_lattice();
+    let width = lattice.map_tiles().x;
+    let mut draft = houses(&lattice);
+    let (end, start) = (Cell::new(width - 1, 2), Cell::new(0, 3));
+    draft.set_tile(end, TileType::Sidewalk);
+    draft.set_tile(start, TileType::Sidewalk);
+    let now = draft.so_far();
+    assert!(
+        !now.map
+            .reaches(&now.walk_field(start, &CellSet::new()), end)
+    );
+    assert!(
+        !now.map
+            .reaches(&now.walk_field(end, &CellSet::new()), start)
+    );
+}
+
+#[test]
+fn a_walk_from_inside_a_house_reaches_nothing() {
+    let draft = sweep_map();
+    let now = draft.so_far();
+    let inside = Cell::new(10, 10);
+    assert!(!now.map.is_walkable(inside));
+    let field = now.walk_field(inside, &CellSet::new());
+    assert!(field.iter().all(|&distance| distance < 0));
+}
+
+#[test]
+fn the_calm_tile_a_walk_starts_on_is_reached() {
+    let draft = sweep_map();
+    let now = draft.so_far();
+    let blocked: CellSet = [Cell::RIGHT, Cell::LEFT, Cell::UP, Cell::DOWN]
+        .into_iter()
+        .map(|step| NEAR_PARK.position + step)
+        .collect();
+    let field = now.walk_field(NEAR_PARK.position, &blocked);
+    let elsewhere = CellRect::new(NEAR_PARK.position.x + 1, 0, 40, 20);
+    assert!(now.reaches_calm_outside(&field, elsewhere));
+}
+
+#[test]
+fn a_body_that_gives_way_is_not_one_that_stays() {
+    let map = streets_with_a_park();
+    let (stays, gives) = (Cell::new(1, 1), Cell::new(2, 1));
+    let mut today = Today::new(&map);
+    today.obstruct_tiles(BodyOwner::Garbage(0), &[stays], false);
+    today.obstruct_tiles(BodyOwner::Garbage(1), &[gives], true);
+    let blocked = today.blocked();
+    assert!(blocked.blocks(stays, Mover::BODIES) && blocked.blocks(gives, Mover::BODIES));
+    assert!(blocked.blocks(stays, Mover::BODIES_THAT_STAY));
+    assert!(!blocked.blocks(gives, Mover::BODIES_THAT_STAY));
+}
+
+#[test]
+fn a_tile_in_any_of_the_walled_alleys_is_in_one() {
+    let map = streets_with_a_park();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let alleys = [CellRect::new(4, 4, 2, 8), CellRect::new(20, 4, 2, 8)];
+    assert!(now.is_in_walled_alley(Cell::new(20, 4), &alleys));
+    assert!(!now.is_in_walled_alley(Cell::new(20, 4), &[]));
+}

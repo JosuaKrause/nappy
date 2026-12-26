@@ -1,5 +1,8 @@
 use super::*;
+use crate::EventPlan;
 use base::{Cell, CellRect, CitySizes, StreetLattice, Vec2};
+use rows::EventDraft;
+use std::rc::Rc;
 
 #[test]
 fn a_gate_that_holds_cars_starts_down_and_one_that_does_not_starts_up() {
@@ -48,5 +51,39 @@ fn what_is_added_is_kept_in_the_order_it_was_added() {
     assert_eq!(
         plan.lights_taken_down(),
         &[Vec2::new(1.0, 2.0), Vec2::new(3.0, 4.0)]
+    );
+}
+
+#[test]
+fn a_boom_is_lowered_again() {
+    let mut gate = GateState::new(Vec2::ZERO, true);
+    gate.set_boom_up(true);
+    gate.set_boom_up(false);
+    assert!(!gate.is_boom_up());
+}
+
+#[test]
+fn the_bodies_and_the_gates_of_a_plan_are_added_to_what_is_there() {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let body = |x: f64| {
+        let draft = EventDraft::new("", &lattice);
+        EventPlan::new(&draft.build(), Vec2::new(x, 0.0), &[])
+    };
+    let mut plan = RegionPlan::new();
+    plan.add_wall_plan(body(1.0));
+    plan.add_wall_plans(vec![body(2.0), body(3.0)]);
+    plan.add_door_plan(body(4.0));
+    let at = |bodies: &[EventPlan]| -> Vec<f64> {
+        bodies.iter().map(|body| body.placed_at().x()).collect()
+    };
+    assert_eq!(at(plan.wall_plans()), [1.0, 2.0, 3.0]);
+    assert_eq!(at(plan.door_plans()), [4.0]);
+    let first = plan.add_gate(GateState::new(Vec2::new(5.0, 0.0), true));
+    let second = plan.add_gate(GateState::new(Vec2::new(6.0, 0.0), false));
+    assert_eq!(plan.gates().all().len(), 2);
+    assert_eq!(plan.gates().gate(first).ground_point(), Vec2::new(5.0, 0.0));
+    assert_eq!(
+        plan.gates().gate(second).ground_point(),
+        Vec2::new(6.0, 0.0)
     );
 }
