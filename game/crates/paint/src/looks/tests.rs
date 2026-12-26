@@ -1,5 +1,9 @@
-use super::{Overhangs, slice_feet};
-use base::{Rect, Vec2};
+use super::{
+    HALO_MOST, HALO_PLACES, HaloNow, Overhangs, SHADOW_OVAL_PICTURE, Shadow, caret, carets,
+    carets_rect, cast, slice_feet, trace_halo,
+};
+use crate::{DrawList, Drawn, FakePictures, Layer, Pictures, Shape, Shine};
+use base::{Color, Rect, Vec2, palette};
 
 #[test]
 fn a_thing_in_a_tunnel_has_its_mark_as_soon_as_its_foremost_edge_is_out_of_the_dark() {
@@ -21,4 +25,137 @@ fn slices_come_from_far_to_near_whichever_end_is_named_first() {
     assert_eq!(feet, slice_feet(top, foot, 3));
     assert!(feet.windows(2).all(|pair| pair[0].y() < pair[1].y()));
     assert_eq!(feet[2], foot);
+}
+
+fn pictures() -> FakePictures {
+    let size = Vec2::new(16.0, 32.0);
+    FakePictures(
+        ["man", SHADOW_OVAL_PICTURE]
+            .map(|name| (name.to_owned(), size))
+            .into(),
+    )
+}
+
+#[test]
+fn shadows_lie_on_their_own_layer_in_the_one_dark_the_rendered_ones_first() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let oval = Rect::new(1.0, 2.0, 30.0, 10.0);
+    let mut list = DrawList::default();
+    let shadows = [Shadow::Oval(oval), Shadow::Rendered(man, Vec2::ONE)];
+    cast(&shadows, Vec2::new(5.0, 90.0), &table, &mut list);
+    let circle = table.find(SHADOW_OVAL_PICTURE).expect("in the table");
+    let laid = Rect::new(1.0, 1.0, 16.0, 32.0);
+    let shapes = [Shape::picture(man, laid), Shape::picture(circle, oval)];
+    let expected =
+        shapes.map(|what| Drawn::new(Layer::Shadows, 90.0, what).tinted(palette::SHADOW));
+    assert_eq!(list.drawn(), expected);
+}
+
+#[test]
+fn only_the_pictures_of_the_thing_itself_have_a_rim() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let mut list = DrawList::default();
+    let on = Rect::new(0.0, 0.0, 16.0, 32.0);
+    list.add(Drawn::new(Layer::Entities, 1.0, Shape::picture(man, on)));
+    let from = list.drawn().len();
+    cast(&[Shadow::Oval(on)], Vec2::ZERO, &table, &mut list);
+    list.stand(man, Vec2::new(8.0, 32.0), &table);
+    list.add(list.drawn()[0].clone().shining(Shine::Light));
+    caret(Vec2::ZERO, 10.0, Color::WHITE, false, 0.0, &mut list);
+    let before = list.drawn().len();
+    let mut glow = HaloNow {
+        color: palette::HALO_STRONG,
+        strength: 0.0,
+    };
+    trace_halo(glow, 3, from, &mut list);
+    assert_eq!(
+        list.drawn().len(),
+        before,
+        "a halo that is out draws nothing"
+    );
+    glow.strength = 1.0;
+    trace_halo(glow, 3, from, &mut list);
+    let rim = &list.drawn()[before..];
+    assert_eq!(rim.len(), HALO_PLACES);
+    for drawn in rim {
+        assert_eq!(drawn.layer, Layer::Halo);
+        assert_eq!(drawn.shine, Shine::Halo(3));
+        assert_eq!(drawn.tint, palette::HALO_STRONG.faded_to(HALO_MOST));
+        assert_eq!(drawn.feet, 32.0);
+    }
+}
+
+#[test]
+fn two_carets_cover_both_and_rise_over_the_bridge_together() {
+    let at = Vec2::new(100.0, 100.0);
+    let single = carets_rect(at, 10.0, false);
+    assert_eq!(single, Rect::new(89.0, 91.0, 22.0, 15.0));
+    let both = carets_rect(at, 10.0, true);
+    assert_eq!(both, Rect::new(89.0, 82.5, 22.0, 23.5));
+    let mut list = DrawList::default();
+    // Over the upper one alone.
+    list.lie_under(&Overhangs {
+        areas: vec![(Rect::new(0.0, 0.0, 200.0, 85.0), Rect::default())],
+    });
+    carets(at, 10.0, Color::WHITE, false, true, 0.0, &mut list);
+    assert!(
+        list.drawn()
+            .iter()
+            .all(|drawn| drawn.layer == Layer::Warning)
+    );
+    list.clear();
+    caret(at, 10.0, Color::WHITE, false, 0.0, &mut list);
+    assert!(
+        list.drawn()
+            .iter()
+            .all(|drawn| drawn.layer == Layer::Entities)
+    );
+    let filled: Vec<&Shape> = list.drawn().iter().map(|drawn| &drawn.what).collect();
+    assert!(matches!(
+        filled[..],
+        [Shape::Outline(_), Shape::Line(_, 2.0)]
+    ));
+}
+
+#[test]
+fn a_halo_that_is_nearly_out_goes_out() {
+    let mut now = HaloNow {
+        color: Color::WHITE,
+        strength: 1e-7,
+    };
+    let out = HaloNow {
+        strength: 0.0,
+        ..now
+    };
+    now.ease_toward(out, 0.0);
+    assert_eq!(now.strength, 0.0);
+}
+
+/// Hollow, the lower lies over the upper, whose point would stand in its middle; filled, the upper over the lower.
+#[test]
+fn which_of_two_carets_lies_over_the_other_hangs_on_their_middle() {
+    let tips = |is_hollow| {
+        let mut list = DrawList::default();
+        carets(
+            Vec2::ZERO,
+            10.0,
+            Color::WHITE,
+            is_hollow,
+            true,
+            0.0,
+            &mut list,
+        );
+        let lines = list.drawn().iter().filter_map(|drawn| {
+            if let Shape::Line(points, 2.0) = &drawn.what {
+                Some(points[2].y())
+            } else {
+                None
+            }
+        });
+        lines.collect::<Vec<f64>>()
+    };
+    assert_eq!(tips(true), [-3.5, 5.0]);
+    assert_eq!(tips(false), [5.0, -3.5]);
 }
