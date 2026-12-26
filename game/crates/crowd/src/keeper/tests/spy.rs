@@ -25,6 +25,8 @@ pub(super) struct Spy {
     pub gives: f64,
     /// What its picture covers, its place alone with `None`.
     pub picture: Option<Rect>,
+    /// Whether it rolls on as it is told of her or of the people, as a car that answers does.
+    pub then_moves: bool,
     /// Whether it waits for people once it has been told of its junction, as a car does that finds somebody there.
     pub then_waits: bool,
 }
@@ -43,8 +45,16 @@ impl Spy {
             gives: 0.0,
             picture: None,
             then_waits: false,
+            then_moves: false,
         }
     }
+    fn move_if_told(&mut self) {
+        if self.then_moves {
+            self.body.now.speed += 7.0;
+            self.body.now.place += Vec2::new(5.0, 0.0);
+        }
+    }
+
     fn say(&self, what: String) {
         self.log.borrow_mut().push(what);
     }
@@ -140,10 +150,12 @@ impl CrowdBody for Spy {
             Some(her) => format!("told_of_her {her:?}"),
             None => "told_of_nobody".into(),
         });
+        self.move_if_told();
         self.asks && her.is_some()
     }
     fn be_told_of_the_people(&mut self, road: RoadBefore) {
         self.say(format!("told_of_people {road:?}"));
+        self.move_if_told();
     }
     fn be_told_of_the_junction(&mut self, is_free_but_for_people: bool, is_red: bool) {
         self.say(format!("junction {is_free_but_for_people} {is_red}"));

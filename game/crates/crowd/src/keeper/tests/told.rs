@@ -493,3 +493,104 @@ fn every_third_car_a_step_is_told_who_is_on_the_road_before_it() {
     assert_eq!(rounds[1], [0, 1, 1, 0, 1, 1]);
     assert_eq!(rounds[2], [1; 6]);
 }
+
+/// `driving` cars that go and `standing` ones that stand, each near her and each using up a turn when asked; which of the
+/// standing are asked for her in each of `steps` steps.
+fn asked_in_turns(driving: u32, standing: u32, steps: usize) -> Vec<Vec<u32>> {
+    let mut street = Street::new();
+    let at = street.in_a_lane(true);
+    let logs: Vec<_> = (0..driving + standing)
+        .map(|number| {
+            let mut car = street.spy(CrowdId::Car(CarId(number)), at, Vec2::RIGHT);
+            car.body = car
+                .body
+                .going_at(if number < driving { 100.0 } else { 0.0 });
+            car.asks = true;
+            street.add(car)
+        })
+        .collect();
+    let her = HerNow::standing(at + Vec2::new(40.0, 0.0), Vec2::UP);
+    (0..steps)
+        .map(|_| {
+            for log in &logs {
+                log.borrow_mut().clear();
+            }
+            street
+                .keeper
+                .tell_the_cars_of_her(&mut around!(street), &her, 0.25);
+            (driving..driving + standing)
+                .filter(|number| !said(&logs[*number as usize], "told_of_her").is_empty())
+                .map(|number| number - driving)
+                .collect()
+        })
+        .collect()
+}
+
+/// Every driving car is asked, and the standing ones take turns with what is left of the most asked in a step, one at
+/// least, going on where the last step stopped.
+#[test]
+fn the_driving_cars_leave_the_standing_ones_what_is_left_one_at_least() {
+    let most = Keeper::MOST_ASKED;
+    assert_eq!(asked_in_turns(most, 3, 4), [[0], [1], [2], [0]]);
+    assert_eq!(asked_in_turns(most + 2, 3, 2), [[0], [1]]);
+    assert_eq!(asked_in_turns(most - 2, 3, 3), [[0, 1], [0, 2], [1, 2]]);
+}
+
+/// The road knows a car as it is after it has answered to her or to who is on the road.
+#[test]
+fn the_road_hears_of_a_car_that_answers() {
+    for speed in [0.0, 100.0] {
+        let mut street = Street::new();
+        let at = street.in_a_lane(true);
+        let mut car = street.spy(CrowdId::Car(CarId(0)), at, Vec2::RIGHT);
+        car.body = car.body.going_at(speed);
+        car.then_moves = true;
+        street.add(car);
+        street.keeper.resolve_the_queues(&mut around!(street));
+        street.keeper.index_the_queues();
+        let her = HerNow::standing(at + Vec2::new(40.0, 0.0), Vec2::UP);
+        street
+            .keeper
+            .tell_the_cars_of_her(&mut around!(street), &her, 0.25);
+        assert_ne!(street.now(0).place, at);
+        knows_everybody_as_they_are(&street);
+    }
+    let mut street = Street::new();
+    let at = street.in_a_lane(true);
+    for number in 0..3 {
+        let mut car = street.spy(CrowdId::Car(CarId(number)), at, Vec2::RIGHT);
+        car.then_moves = true;
+        street.add(car);
+    }
+    street.keeper.resolve_the_queues(&mut around!(street));
+    street.keeper.index_the_queues();
+    street.keeper.tell_the_cars_of_the_people();
+    knows_everybody_as_they_are(&street);
+}
+
+/// A car's horn is timed by the road she is by, on the streets up the screen and across it alike.
+#[test]
+fn the_horn_is_timed_by_the_road_she_is_by() {
+    let street = Street::new();
+    let lattice = street.map.lattice();
+    assert_ne!(lattice.up().road_px(), lattice.across().road_px());
+    let up = Vec2::new(
+        CrowdLanes::lane_center(lattice.up(), 4, CrowdLanes::road_lane(lattice.up(), 1.0)),
+        (lattice.across().middle_px(3) + lattice.across().middle_px(4)) * 0.5,
+    );
+    for (at, road) in [
+        (up, lattice.up().road_px()),
+        (street.in_a_lane(true), lattice.across().road_px()),
+    ] {
+        let mut street = Street::new();
+        let car = street.spy(CrowdId::Car(CarId(0)), at, Vec2::RIGHT);
+        let car = street.add(car);
+        let her = HerNow::standing(at, Vec2::UP);
+        street
+            .keeper
+            .tell_the_cars_of_her(&mut around!(street), &her, 0.25);
+        street.step_her(&her);
+        let horn = format!("horn {at:?} {}", tuning::car_horn_time(road));
+        assert_eq!(said(&car, "horn"), [horn]);
+    }
+}
