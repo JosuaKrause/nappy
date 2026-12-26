@@ -247,7 +247,7 @@ static func placed_aside(points: Array[Vector2], route: TutorialRoute, map: City
 		if not on_her_row:
 			continue
 		var tile := map.world_to_tile(moved[i] - toward * 4.0)
-		if not landed and not route.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile):
+		if not landed and not route.is_coming_to_lesson(TutorialLessons.Lesson.A_SHUT_SIDEWALK, tile):
 			continue
 		if landed:
 			moved[i] += toward * aside

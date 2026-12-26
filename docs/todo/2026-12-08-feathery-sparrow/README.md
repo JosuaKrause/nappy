@@ -28,9 +28,9 @@ the player's words above. **D, he stands whole in her view, and is sent a tile e
 it places a standing man, and where he is sent is settled by sandy-quail (the record sandy-quail-brisk-otter; that entry's plan had the
 step fall away; that it goes with C is the filer's reading).
 
-**Open: the market stall's thought with the touch controls.** With the touch controls' corners covering part of the screen, the market stall's thought stands only 2.1 to 2.5 s on all 14 walks of seeds 1 to 30 where the dog walker comes down the screen, on main as under the plan's rule (the stall is seen later and his thought replaces it). It is not this entry's gate, which is measured bare; whether and how to lengthen it is open.
+**The market stall's thought is no lesson's any more.** The first thing on day 1's way is a moving van, whose thought comes on the same tick with the touch controls as without (the record sandy-walrus), so what was open on the stall's short thought under them falls away, and gate 3a, on how long that thought stands, is no gate of this entry (open to overturn).
 
-**The gate it keeps** (the numbers are the record `2026-12-08-feathery-sparrow-downy-koala`'s). The line-following reader at 1.5 s and the standing reader at 2 s over the walking decay on at most 5 of 450 seeds (day 1; 1 to 150 and 1000 to 1299), the late-send seeds sent on time, and **gate 3a restated as "the stall's thought stands 3.7 s or more on as many walks as main"** (the orchestrator's pick, open to overturn), in place of "3.8 s or more on at least 400".
+**The gates it keeps** (the numbers are the record `2026-12-08-feathery-sparrow-downy-koala`'s): the line-following reader at 1.5 s and the standing reader at 2 s over the walking decay on at most 5 of 450 seeds (day 1; 1 to 150 and 1000 to 1299), and the late-send seeds sent on time.
 
 **Also open in this entry** (the earlier record's departures, for the planners): the crash's *not that way* on day 2 lost on 9 of 450 walks to part (f)'s rest; a runner meets him on his street.
 

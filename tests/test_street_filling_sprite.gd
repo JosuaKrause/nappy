@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	for runs_up: bool in [true, false]:
 		await _test_the_pieces_lay_one_picture(t, StreetFilling.barrier(runs_up, true))
 		await _test_the_pieces_lay_one_picture(t, StreetFilling.roadworks(runs_up))
+	await _test_the_pieces_lay_one_picture(t, StreetFilling.crane())
 
 func _test_the_pieces_lay_one_picture(t: TestRunner, shown: StreetFilling.Picture) -> void:
 	var library := ShadowChildren.library()

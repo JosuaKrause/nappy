@@ -41,6 +41,8 @@ ENTRY_POINTS = (
     "art-defect-check.py",
     "art-rulers.py",
     "clip.py",
+    "evidence_picture.py",
+    "page-branch.py",
     "reference.py",
     "remove-checkerboard.py",
     "codex-hooks.py",

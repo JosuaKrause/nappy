@@ -6,23 +6,27 @@
 # Per SVG and scale it writes two files into --out:
 #
 #   <name>@<scale>x.png          the raw render: what tools/art-defect-check.py reads
-#   <name>@<scale>x-rulers.png   the same over a neutral background with rulers; the one to open
+#   <name>@<scale>x-rulers.webp  the same over a neutral background with rulers; the one to open
+#                                (.png with --png)
 #
 # The render runs in a scratch project with no game autoloads, so no import pass is needed first.
 set -uo pipefail
 
 usage() {
     cat <<'EOF2'
-usage: tools/svg-preview.sh --out DIR [--scale N]... [--grid] [--background HEX] FILE.svg...
+usage: tools/svg-preview.sh --out DIR [--scale N]... [--grid] [--background HEX] [--png] FILE.svg...
 
 Renders each SVG at each --scale (repeatable; default 1 and 3) with Godot's SVG parser and writes,
-into DIR, <name>@<scale>x.png (raw) and <name>@<scale>x-rulers.png (rulers in the SVG's own user
-coordinates, viewBox applied, over a neutral background). Two SVGs with one name are refused. Point it at a different Godot binary with GODOT=/path/to/Godot.
+into DIR, <name>@<scale>x.png (raw, which tools/art-defect-check.py reads) and
+<name>@<scale>x-rulers.webp (rulers in the SVG's own user coordinates, viewBox applied, over a neutral
+background). Two SVGs with one name are refused. Point it at a different Godot binary with
+GODOT=/path/to/Godot.
 
   --out DIR          where the pictures are written (created if missing)
   --scale N          pixels per asset unit; give it more than once for more scales
   --grid             a faint line across the picture at each labelled ruler step
   --background HEX   six-digit hex colour under transparency in the ruled picture (8a8a8a)
+  --png              write the ruled picture as PNG, where its pixels are compared
   --help, -h         this text
 
   tools/svg-preview.sh --out /tmp/preview --scale 3 --grid art/events/pipe.svg
@@ -40,6 +44,7 @@ out=""
 scales=()
 grid=()
 background=()
+ruled=webp
 files=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -53,6 +58,7 @@ while [[ $# -gt 0 ]]; do
             [[ "$2" != *[1-9]* ]] && die "--scale must be positive, got: $2"
             scales+=("$2"); shift 2 ;;
         --grid) grid=(--grid); shift ;;
+        --png) ruled=png; shift ;;
         --background)
             [[ $# -ge 2 ]] || die "--background needs a hex colour"
             [[ "$2" =~ ^#?[0-9a-fA-F]{6}$ ]] || die "--background must be a six-digit hex colour, got: $2"
@@ -113,6 +119,6 @@ for f in "${files[@]}"; do
             exit 1
         fi
         uv run python "$PROJECT_DIR/tools/art-rulers.py" --scale "$s" --svg "$f" ${grid[@]+"${grid[@]}"} ${background[@]+"${background[@]}"} \
-            "$raw" "${raw%.png}-rulers.png" || exit 1
+            "$raw" "${raw%.png}-rulers.$ruled" || exit 1
     done
 done

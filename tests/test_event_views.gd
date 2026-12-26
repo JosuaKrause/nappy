@@ -1404,8 +1404,7 @@ func _whole_ink_width(page: Image, picture: String) -> float:
 			/ EventPictures.native_size(picture).x)
 
 ## The burst water main tears the ground open and covers none of it, so no patch of shade goes under its body: the row's
-## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. What stands up out of
-## it has the long shadow of its model (`StreetLoopLook`). `fallen_tree` lies on the ground and keeps the patch.
+## look says whether one does (`LookSpec.casts_a_shadow()`), the question `_draw_body_shadow()` reads. `fallen_tree` lies on the ground and keeps the patch.
 func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 	t.check(not Shipped.rows().by_id("burst_water_main").look().casts_a_shadow(),
 			"no patch of shade goes under the burst water main")

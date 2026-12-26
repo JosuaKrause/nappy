@@ -120,6 +120,14 @@ func has_a_foot_under(body: Array[StandingPiece]) -> bool:
 				return true
 	return false
 
+## **The fixtures of `kind` whose foot a piece of `body` reaches over**, in the order their placer laid them.
+func under(kind: Fixture.Kind, body: Array[StandingPiece]) -> Array[Fixture]:
+	var found: Array[Fixture] = []
+	for fixture in of_kind(kind):
+		if _reach_over(body, fixture.foot()):
+			found.append(fixture)
+	return found
+
 ## **Whether `ground` lies over a street tree's pit**: what a parked vehicle is asked, which is several tiles long and
 ## would stand round the trunk of a tree beside the tile it was put on.
 func has_a_pit_under(ground: Rect2) -> bool:
@@ -127,6 +135,11 @@ func has_a_pit_under(ground: Rect2) -> bool:
 		if _pits[index].intersects(ground):
 			return true
 	return false
+
+## **Whether `ground` lies over a street tree's pit or a fixture's foot**: what covers a closed street from house to house is asked.
+func stand_on(ground: Rect2, grid: TileGrid) -> bool:
+	var piece := StandingPiece.new(ground.get_center(), GroundShape.rect(ground.size * 0.5), Vector2.RIGHT, grid)
+	return has_a_pit_under(ground) or has_a_foot_under([piece] as Array[StandingPiece])
 
 ## **Whether what the day stands or parks may stand on `ground`**, the pieces it covers: it comes no nearer to a foot
 ## than `CLEAR_OF_A_FOOT`. **One that is a body** (`has_a_body`) also shares no cross-section of the sidewalk with a

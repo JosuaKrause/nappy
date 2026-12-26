@@ -1,6 +1,6 @@
 # The doors of the vehicles that let people out
 
-**What the player gets:** whoever gets out of an event's vehicle comes through a door that opens. Each vehicle has an item of its own for the rest: [the-police-cars-door.md](the-police-cars-door.md), [the-riot-vans-door.md](the-riot-vans-door.md), and in the entry curly-walrus the unmarked van (`docs/todo/2026-12-23-curly-walrus/the-unmarked-van.md`) and the army truck (`docs/todo/2026-12-23-curly-walrus/the-army-truck.md`). The crash is the entry sunny-trout's.
+**What the player gets:** whoever gets out of an event's vehicle comes through a door that opens. Each vehicle has an item of its own for the rest: [the-police-cars-door.md](the-police-cars-door.md), [the-riot-vans-door.md](the-riot-vans-door.md), and in the entry curly-walrus the unmarked van (`docs/todo/2026-12-23-curly-walrus/the-unmarked-van.md`) and the army truck (`docs/todo/2026-12-23-curly-walrus/the-army-truck.md`). The crash is in the game (the record sunny-trout).
 
 **In the game at real size, so nothing of them is left here** (the record golden-pelican-curly-tapir): the delivery vehicles, the ice cream truck with its seller, the repair van with its three crews, the moving van, the truck that backs into a building (its yard and gate are the entry grassy-osprey) and the burnt-out cars; and the police car (the record golden-pelican-teal-alpaca).
 

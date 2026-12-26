@@ -328,6 +328,15 @@ var _ground: ClearGround = ClearGround.new()
 ## agents a day makes are handed this one.
 func use_clear_ground(ground: ClearGround) -> void:
 	_ground = ground
+
+## Whether a walker nobody sees goes on by a plan (`LanePlan`) until something has to be decided. Either
+## way everybody walks and drives the same, tick for tick.
+var _uses_plans := true
+
+## Has the crowd's walkers go on by plans, or take the whole step on every tick, before a day starts.
+func use_plans(now: bool) -> void:
+	_uses_plans = now
+
 ## Today's checkpoint huts, as the crowd sees them — one `WalkerDoorHold` per door body that
 ## detains, rebuilt every `start_day` from `DayStreets.region_plan().door_plans()`. Empty before
 ## the wall stands or for a rig with no streets, which then holds nobody at anything. See
@@ -547,6 +556,7 @@ func _make_an_agent(kind: CrowdAgent.Kind) -> CrowdAgent:
 	agent.use_atlas(_atlas)
 	agent.mood().hear_in(_sources)
 	agent.use_entry_hold(_entry_hold)
+	agent.use_plans(_uses_plans)
 	agent.use_overhangs(_world.overhangs())
 	return agent
 
@@ -584,6 +594,9 @@ func add_recipe_actor(actor_name: String, kind: int, at: Vector2, heading: Vecto
 ## population is placed.
 func use_stretch() -> void:
 	_field.use_stretch()
+	# A plan knows of no end the street comes to.
+	for agent in _agents:
+		agent.end_the_plan()
 
 ## A capture can report what is actually present across its city view. Effective velocities
 ## include traffic braking, checkpoint holds and pockets; the sample does not invent motion.
@@ -751,8 +764,12 @@ func step(delta: float) -> void:
 ## their course (`LaneStrategy.give_way_on_the_step()`, the map's `SeparationPass`, gathered at the
 ## start of the tick in `_advance_the_world()`): the crowd yields (inbox #884 in plaid-raven).
 func _step_the_agents(delta: float) -> void:
+	var keepers := _map.course_keepers() if _map else null
+	var inside := _field.well_inside() if _field else Rect2()
+	var drawn := _view.drawn_box() if _view else Rect2()
 	for agent in _agents:
-		agent.step(delta)
+		if not agent.goes_on_quietly(delta, keepers, inside, drawn):
+			agent.step(delta)
 	if _entry_hold.holds():
 		_park_the_held_cars()
 	elif _entry_hold.holds_a_patch():
@@ -1507,30 +1524,30 @@ func _meet_the_player() -> void:
 	if going.length() <= Tuning.IDLE_SPEED_THRESHOLD:
 		going = Vector2.ZERO
 
-	for agent in _agents:
-		var its_lane := agent.lane()
-		if its_lane.kind() == CrowdAgent.Kind.WALKER:
-			# Out of reach of both, which is most of the crowd: `make_way_for()` would return at its
-			# own distance test and `_bump()` would release the contact and return nothing, so this
-			# is the one thing either of them does for a walker this far off. See
-			# `_BEYOND_CONTACT_SQUARED` for why the test cannot disagree with theirs.
-			if (agent.global_position - here).length_squared() > _BEYOND_CONTACT_SQUARED:
-				agent.be_touched(false)
-				continue
-			its_lane.strategy().make_way_for(here, going)
-			shove += _bump(agent, here)
+	# The walkers from their own list and then the cars from theirs, so that nobody is asked its kind
+	# and a car is looked at only while she is on the road.
+	_sort_by_kind()
+	for agent in _walkers:
+		# Out of reach of both, which is most of the crowd: `make_way_for()` would return at its own
+		# distance test and `_bump()` would release the contact and return nothing, so this is the one
+		# thing either of them does for a walker this far off. See `_BEYOND_CONTACT_SQUARED` for why
+		# the test cannot disagree with theirs.
+		if agent.global_position.distance_squared_to(here) > _BEYOND_CONTACT_SQUARED:
+			agent.be_touched(false)
 			continue
-		# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach: it is about a car that has
-		# already noticed her. The horn's watch is wider (`_horn_watch`), because a fast car's fairness
-		# contract needs more warning than 200px of travel gives it; see `tests/test_tuning_fairness.gd`'s
-		# traffic check and the crowd-traffic skill's "The traffic fairness contract".
-		if not on_the_road:
-			continue
-		var distance := agent.global_position.distance_to(here)
-		if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
-			return
-		if distance <= _horn_watch:
-			closing = _horn(agent, here) or closing
+		agent.lane().strategy().make_way_for(here, going)
+		shove += _bump(agent, here)
+	# One query, two watches. `CAR_ZEBRA_SIGHT` is the strike's own reach: it is about a car that has
+	# already noticed her. The horn's watch is wider (`_horn_watch`), because a fast car's fairness
+	# contract needs more warning than 200px of travel gives it; see `tests/test_tuning_fairness.gd`'s
+	# traffic check and the crowd-traffic skill's "The traffic fairness contract".
+	if on_the_road:
+		for agent in _cars:
+			var distance := agent.global_position.distance_to(here)
+			if distance <= Tuning.CAR_ZEBRA_SIGHT and _strike(agent, here):
+				return
+			if distance <= _horn_watch:
+				closing = _horn(agent, here) or closing
 
 	if shove != Vector2.ZERO:
 		_player.shove(shove.normalized() * BUMP_SHOVE_SPEED)

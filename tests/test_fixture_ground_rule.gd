@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	var bare := FixtureGroundRule.new(CityMap.new(Lattices.game()))
 	t.check(bare.allows(EventPlan.new(Shipped.rows().by_id("night_raid"), here), lamp.tile(), NONE, NONE),
 			"on a map with no lamp the rule refuses nothing")
+	_test_a_roadblock_keeps_off_a_trees_pit(t)
 	_test_the_raids_vans_step_clear_of_what_stands_at_their_places(t)
 	t.check(not rule.reads_the_plans(), "the rule is about the ground alone and reads no plan")
 	var ranks: Array[String] = []
@@ -44,6 +45,25 @@ func run(t: TestRunner) -> void:
 			ranks.append(row.id())
 	ranks.sort()
 	t.check(ranks == (["firefight", "protest"] as Array[String]), "two rows stand in ranks: %s" % [ranks])
+
+## **A roadblock's barriers keep off a street tree's pit** (`BodySpec.keeps_off_tree_pits()`), from a tile of the road
+## beside it: both kinds of the kit are refused level with the tree and allowed well along the street from it, on a drawn
+## street with one tree on its sidewalk.
+func _test_a_roadblock_keeps_off_a_trees_pit(t: TestRunner) -> void:
+	var drawn := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var rect := drawn.street_network().by_key(Vector3i(1, 2, 0)).tile_rect()
+	var pit: Array[Vector2i] = [Vector2i(rect.position.x + rect.size.x / 2, rect.position.y + 1)]
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, pit)
+	var rule := FixtureGroundRule.new(map)
+	var road := rect.position.y + rect.size.y / 2 - 1
+	for id: String in ["roadblock", "closing_roadblock"]:
+		var row := Shipped.rows().by_id(id)
+		var level := Vector2i(pit[0].x, road)
+		var off := level + Vector2i(3, 0)
+		t.check(not rule.allows(EventPlan.new(row, map.tile_to_world(level)), level, NONE, NONE),
+				"'%s' level with a tree's pit is refused" % id)
+		t.check(rule.allows(EventPlan.new(row, map.tile_to_world(off)), off, NONE, NONE),
+				"and '%s' three tiles along from it is allowed" % id)
 
 ## The raid's two vans (`RaidVans.stand_on()`) stand over no lamp's foot and in no tree's pit across from
 ## her door, whichever tile of her street the door is on: one steps along where its own place is taken, and stays clear of

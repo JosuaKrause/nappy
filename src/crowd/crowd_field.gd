@@ -77,9 +77,14 @@ func half_extent() -> float:
 	return radius
 
 ## Whether `at` is on the map and in the box by both axes, and off their very edges: nobody there has left the box, whichever
-## way they go (`LaneMover._has_left_the_field()`). The one look that answers for nearly everybody on nearly every tick.
+## way they go (`LaneMover.step()`, which asks `_has_left_the_field()` of the others). The one look that answers for
+## nearly everybody on nearly every tick.
 func is_well_inside(at: Vector2) -> bool:
 	return _inside.has_point(at)
+
+## The ground `is_well_inside()` answers for.
+func well_inside() -> Rect2:
+	return _inside
 
 func _find_the_inside() -> void:
 	if _map == null:
