@@ -1,0 +1,13 @@
+[package]
+name = "rows"
+description = "The event row and its parts, the catalogue, the day's spec, the texts, the run's settings, the city's kinds and sizes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base.workspace = true
+
+[lints]
+workspace = true
