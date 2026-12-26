@@ -146,6 +146,82 @@ fn a_plan_is_cut_and_its_quiet_steps_with_it() {
     assert_eq!(plan.take_the_quiet_steps(), 0, "each is told once");
 }
 
+#[test]
+fn a_plan_is_for_its_own_step_and_a_new_one_begins_with_nothing_quiet() {
+    let mut plan = LanePlan::default();
+    plan.lay(2.0, Vec2::LEFT, 1);
+    assert!(plan.is_laid(), "one step is a plan");
+    assert!(plan.is_for(2.0) && !plan.is_for(1.0));
+    assert_eq!(plan.go_quietly(Vec2::ZERO), None, "nothing is quiet unsaid");
+    plan.lay(2.0, Vec2::LEFT, 2);
+    plan.be_quiet_for(2);
+    plan.lay(2.0, Vec2::LEFT, 2);
+    assert_eq!(plan.go_quietly(Vec2::ZERO), None, "nothing is left over");
+    plan.pass_a_step();
+    assert!(plan.is_laid(), "one step of two is gone");
+    plan.pass_a_step();
+    assert!(!plan.is_laid());
+}
+
+#[test]
+fn a_quiet_step_given_back_is_owed_again() {
+    let mut plan = LanePlan::default();
+    plan.lay(2.0, Vec2::LEFT, 3);
+    plan.be_quiet_for(3);
+    assert!(plan.go_quietly(Vec2::ZERO).is_some());
+    plan.give_the_step_back();
+    for _ in 0..3 {
+        assert!(plan.go_quietly(Vec2::ZERO).is_some());
+    }
+    assert_eq!(plan.go_quietly(Vec2::ZERO), None);
+    assert!(!plan.is_laid(), "three steps and no more");
+    assert_eq!(plan.take_the_quiet_steps(), 3);
+}
+
+/// A hut on the sidewalk of the second street that runs up, at a height where no street runs across.
+fn a_hut_between_two_streets_across(huts: &mut Huts, lattice: &StreetLattice) -> (GateId, Vec2) {
+    let at = Vec2::new(
+        lattice.up().start_px(1) + 20.0,
+        lattice.across().start_px(1) - 100.0,
+    );
+    let hut = GateId(0);
+    huts.open_for_the_day(&[(hut, at)]);
+    (hut, at)
+}
+
+#[test]
+fn a_hut_is_before_somebody_only_on_a_street_that_runs_his_way() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let mut huts = Huts::new(&lattice);
+    let (hut, at) = a_hut_between_two_streets_across(&mut huts, &lattice);
+    let ahead = |way: Vec2| huts.in_front_of(hut, at - way * 50.0, way, 100.0);
+    assert!(ahead(Vec2::DOWN).is_some() && ahead(Vec2::UP).is_some());
+    assert_eq!(ahead(Vec2::RIGHT), None, "no street runs across there");
+    assert!(
+        ahead(Vec2::new(0.6, 0.8)).is_some(),
+        "more down than across"
+    );
+    assert_eq!(ahead(Vec2::new(0.8, 0.6)), None, "more across than down");
+    assert!(ahead(Vec2::new(0.707, 0.707)).is_some(), "as much of both");
+}
+
+#[test]
+fn a_hut_at_his_very_feet_is_before_him_and_one_that_is_not_there_takes_nobody() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let mut huts = Huts::new(&lattice);
+    let (hut, at) = a_hut_between_two_streets_across(&mut huts, &lattice);
+    assert_eq!(huts.in_front_of(hut, at, Vec2::DOWN, 100.0), Some(0.0));
+    let short = at - Vec2::new(0.0, 0.5);
+    assert_eq!(huts.in_front_of(hut, short, Vec2::DOWN, 100.0), Some(0.5));
+    let none = GateId(7);
+    assert_eq!(huts.committed(none), 0);
+    assert!(!huts.admit(none, walker(1)));
+    huts.join(hut, walker(1));
+    assert!(huts.admit(hut, walker(1)));
+    huts.join(hut, walker(1));
+    assert_eq!(huts.committed(hut), 1, "who is inside does not line up");
+}
+
 /// So many walkers in the streets round `center`, walked for so many steps, all of them in the picture or none.
 fn walked(walkers: u32, steps: u32, are_seen: bool) -> Vec<Vec<Vec2>> {
     let map = bare_streets();
