@@ -6,6 +6,11 @@ classes, and change nothing of it.
 - **`base/`** asks the functions the crate `base` answers for. `base/ask.sh --help` says how it is run. Its small set of
   answers stands in `crates/base/tests/old_game/answers/` and is part of that crate's tests; a large one goes to a folder
   outside the repository, and `base/large.sha256` holds its checksums.
+- **`facts/places.gd`** asks what `facts` answers for ground a body shuts and for a picture's box beside a vehicle's,
+  with the inputs of `base/asking.gd`. It is run from the repository's root as
+  `godot --headless --path . --script res://game/recordings/facts/ask.gd -- places <file> <cases>`. The small set, of 40
+  cases, is `crates/facts/tests/old_game/answers/places.answers`; the tests read another folder's with
+  `OLD_GAME_ANSWERS` set to it. `facts/large.sha256` is the checksum of the answers to 20000 cases.
 
 **A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
 sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
