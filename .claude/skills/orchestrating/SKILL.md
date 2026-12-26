@@ -336,6 +336,9 @@ while the brief has no such line; a brief that works on no model but edits one o
 edits alone, so **the orchestrating session reads the item itself, whole, before it shows the model to the
 player or asks about it** (**playtest-feedback**, "Every model has a work item of its own").
 
+**Where a brief's item is gone because the brief's own branch built it and deleted it, the orchestrating session
+also points the `Items:` line at the record that replaced it**, and changes nothing else of the brief (inbox #2895 in plush-hedgehog).
+
 Every later `SendMessage` that changes the agent's scope or task is appended to the brief under
 `## Amendment <ISO date>`, so the file on disk stays what the agent was actually told. **Any agent
 started into an existing worktree gets its `agent:` line appended the moment its id is known**

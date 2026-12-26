@@ -78,11 +78,9 @@ const FALLEN_TREE := "events/fallen_tree"
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
-const WORKS_FENCE := "events/works_fence"
-## Directional siblings for the two whole-street scenes. Upright props are authored
+## Directional sibling for the whole-street scene, the fallen tree. It is authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
-const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
 
 # ---------------------------------------------------------- eight-view families ---
 # Every family below shares the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd
@@ -258,6 +256,10 @@ static func drawn_round_its_feet(look: EventDef.Look, trails := 0.0) -> Rect2:
 			return DogWalkerLook.box()
 		EventDef.Look.LOOSE_DOG:
 			return LooseDogLook.box(trails)
+		EventDef.Look.STEAM:
+			return SteamLook.BOX
+		EventDef.Look.RAT:
+			return RatLook.BOX
 	return Rect2()
 
 ## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
@@ -286,6 +288,10 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 			return LOOSE_DOG_STANDS_AS
 		EventDef.Look.CHARGING_DOG:
 			return CHARGING_DOG_STANDS_AS
+		EventDef.Look.STEAM:
+			return STEAM_STANDS_AS
+		EventDef.Look.RAT:
+			return RAT_STANDS_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
@@ -610,23 +616,14 @@ const HELD_AT_BY_VIEW := {
 ## The radius of the shadow under a held passer-by: a crowd walker's own, a 7px point.
 const HELD_SHADOW_RADIUS := 7.0
 
-## The basement vent's blow, and the one picture in the catalogue that is a *volume* of air rather
-## than a body: `steam.svg` is the cloud alone on a 32×48 canvas, standing on the middle of the
-## floor grate it rises out of.
-const STEAM := "events/steam"
-## Its second frame: the cloud lifted and spread and a fresh puff pushing up out of the grate.
-## Alternated off `idle_is_stepping(STEAM_BILLOW_PERIOD)` for the instance's whole life, which is
-## exactly one blow — between blows the vent's plan keeps no instance at all.
-const STEAM_B := "events/steam_b"
-const STEAM_BILLOW_PERIOD := 0.7
-## The vent's floor grate, which is **not** the blow's picture: a blow is an instance that comes and
-## goes, and a vent that is there all the time, blowing or not, is what a player can plan around. So
-## no instance's look draws it — a view of its own lays one where the building says each vent's
-## lies for the whole escape (`SteamGrates.lay()`, `BuildingPlan.grates()`), through `steam_grate()`,
-## at floor level under everything that stands, and each blow's cloud rises out of it. A ground decal on its own 32×32 canvas, centred on
-## the vent's point, which is the two cloud frames' bottom-centre anchor, so the column comes up out
-## of the slots with no offset of its own.
-const STEAM_GRATE := "events/steam_grate"
+## The steam of a vent in the escape's basement in its thought, and the rat that runs there: a picture of each out of
+## the loops `SteamLook` and `RatLook` draw.
+const STEAM := "illustrated/escape-basement/steam_0"
+const RAT := "illustrated/escape-basement/rat_run_east_0"
+## The size each is taken to fill where it stands (`stands_as()`), whatever canvas its pictures are on: the ground a blow shuts and
+## half as much again up, and what a mouse is, since the rat is met as one (`EventCatalogue.building_rat()`).
+const STEAM_STANDS_AS := Vector2(32.0, 48.0)
+const RAT_STANDS_AS := Vector2(24.0, 14.0)
 
 ## The mast — a pole and horns standing on a street — and the two overlays `FigureLook._draw_mast()`
 ## puts above it, never its own colour, so a lamp and a set of arcs can be tinted per state rather
@@ -715,12 +712,12 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CarCrash.on(true).picture()
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
 		EventDef.Look.MASKED_PURSUER: return MASKED_MAN_AT_HER
 		EventDef.Look.STEAM: return STEAM
+		EventDef.Look.RAT: return RAT
 		EventDef.Look.LOUDSPEAKER_MAST: return MAST
 		EventDef.Look.NEIGHBOR: return NEIGHBOR
 		# The side view, the front being `MASKED_PURSUER`'s badge: the same man, and a picture of his
@@ -800,7 +797,7 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		children.beside(StringName(child), native_size(child))
 	return children
 
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `WORKS_FENCE`) draws,
+## Which texture the one "whole scene" seal picture (`FALLEN_TREE`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
@@ -811,11 +808,10 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 ## segments are close enough to square for the dimension swap itself. `EventDef.look()` and
 ## `EventInstance.runs_vertically()` together pick the texture, with no field on the def.
 ##
-## Neither scene has anything that moves.
+## Nothing in the scene moves.
 static func wide_scene_texture(look: EventDef.Look, vertical: bool) -> String:
 	match look:
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE_VERTICAL if vertical else FALLEN_TREE
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
 
 ## The bob a moving event rides on: a stride's worth of lift, once per stride's worth of ground.
@@ -853,14 +849,14 @@ static func largest_mark_rect() -> Rect2:
 ## The one baked page everything in this file draws from.
 const ATLAS_GROUP := &"events"
 ## The pages of the vehicles that stand and may come on any day (`VehicleKit`), held as long as the two above; the raid's
-## van has its page on its own day alone (`ResistanceHappenings.pages_of()`).
+## van has its page on its own day alone (`ResistanceHappenings.pages_of()`). The street's kit is the fence round street works'.
 const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
 	&"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck", &"vehicle_army_truck", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	BarrierKit.PAGE, CarCrash.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still",
+	&"burst_water_main_paved_up", &"burst_water_main_still", &"street_kit",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -901,16 +897,9 @@ static func held_passer_by_box(reach: float) -> Rect2:
 		box = canvas.grow(most) if not box.has_area() else box.merge(canvas.grow(most))
 	return box
 
-## The basement vent's floor grate, for the building to lay at every vent
-## (`BuildingPlan.grates()`, `SteamGrates.lay()`) — see `STEAM_GRATE`
-## for why no instance draws it — as a region of `atlas`, the library the building's events hold the
-## page on. Fetched here rather than by name there, so the region is still named in this file with
-## every other picture of the page.
-static func steam_grate(atlas: AtlasLibrary) -> AtlasTexture:
-	return drawn(atlas, STEAM_GRATE)
-
 ## Every picture drawn by hand that a row with this look can draw, as repository paths. A figure in it that
-## is drawn from a model has its own (`modelled()`).
+## is drawn from a model has its own (`modelled()`), and what a look draws from a model by itself (`SteamLook`, `RatLook`) stands in
+## that look's box.
 ##
 ## Read straight off `EventLook.draw_body()`'s own arms: if a branch there can reach a picture, it
 ## is here. A look whose arm draws nothing in the street (`BURNT_SHELL`) lists its badge silhouette
@@ -997,12 +986,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CAR_ACCIDENT:
 			for runs_up: bool in [false, true]:
 				_collect(sources, CarCrash.on(runs_up).pictures())
-		EventDef.Look.BURST_MAIN:
+		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
 			_collect(sources, StreetLoop.drawn_as(look).pictures())
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
-		EventDef.Look.WORKS_FENCE:
-			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.IMPACT_CRATER:
@@ -1013,8 +1000,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			# Drawn from a model (`modelled()`), beside the passer-by the man a van lets out takes.
 			_collect_views(sources, [HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
-		EventDef.Look.STEAM:
-			_collect(sources, [STEAM, STEAM_B])
 		EventDef.Look.LOUDSPEAKER_MAST:
 			_collect(sources, [MAST, MAST_LAMP, SOUND_PULSE])
 	# A `Dictionary` while it is being built, because several arms reach the same picture twice —

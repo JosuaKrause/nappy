@@ -110,7 +110,7 @@ enum Look {
 	MOVING_VAN, ## A lorry parked across its sidewalk with its ramp down.
 	BURNT_OUT_CAR, ## A car burnt to the shell, `BURNT_SHELL`'s charred palette at vehicle scale.
 	COLLAPSED_FRONTAGE, ## A frontage spilled into the street, brick and a fallen beam.
-	WORKS_FENCE,  ## Mesh fence panels wall to wall, a no-entry sign, the paving lifted behind.
+	WORKS_FENCE,  ## Two rows of mesh fence wall to wall, the paving relaid between them (`StreetLoop`).
 	# ---- the region door's own structure (see RegionPlanner) ----
 	CHECKPOINT_HUT,  ## The guard's hut at a region door, doorway facing the carriageway.
 	CHECKPOINT_GATE, ## The boom over the roadway between a door's two huts.
@@ -187,6 +187,9 @@ enum Look {
 	              ## manhole, the cable crew's white and blue van, its drum and the man who feeds the
 	              ## cable down, the power crew's yellow van, its open cabinet and the man with a wrench.
 	              ## Badged by the sewer crew's side view.
+	# ---- the rat that crosses the escape's basement ----
+	RAT,          ## A sewer rat at a run, from its model (`RatLook`): what crosses before her in the building
+	              ## where a mouse crosses an alley.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.

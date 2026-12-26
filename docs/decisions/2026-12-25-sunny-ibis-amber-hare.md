@@ -8,7 +8,7 @@ The player, of the lag: "most of the time a movement path doesn't change. you ca
 - **A way is laid for its vehicle** (`DrivenWay.new(vehicle)`), and each piece hands out the vehicle standing where it begins, made when it is first asked for. So the question, `RoadShare.asks()` and `room_along()` no longer take the vehicle beside the way.
 - **Her ground works out her reach and her stroller's place once**, and `seconds_to_reach()`, the innermost sum, has its halving written out.
 - **Somebody who is, and stays, clear of all its sides sweep is done with at once** (`VehicleThere.stays_clear_of_its_band()`): half of the drawn cases.
-- The least time to a crosswalk is worked out when a stretch needs it, and what she leans over a crosswalk's edge once a tick.
+- The least time to a crosswalk is worked out when a stretch needs it, and, for picking the crosswalks near a car, what she leans over their edges once a tick.
 
 ## The same answers
 
@@ -44,3 +44,7 @@ Their plans, critiques, discussion and probes are `docs/evidence/sunny-ibis-plan
 **The Opus planner gave up** taking out that look (its own trial had it in), a fixed spare, one count for all kinds of answer, and putting the parts that are the same to the bit into step 2. **It held** the classes as they are, each with its own sums, and that the questions of a place move with no forwarder left behind, so four suites follow.
 
 **Rejected by both:** one flat class, which would write the sums of four classes a second time; native code, the same rule in two languages, for about 0.3 ms more; asking the standing cars sooner now that an ask is cheaper, since cars would move on other ticks and the proof that nobody moved would be gone; keeping an answer while nothing changed, whose list of what must not have changed is long.
+
+**On the player's phone** this step is measured only together with the engine's change and the rest of one day's work: the record
+sunny-ibis-azure-heron, "Measured on the player's phone".
+

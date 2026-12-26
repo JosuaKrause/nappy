@@ -46,6 +46,10 @@ half its size and drawn twice as large, which changes no pixel to be seen and sa
 
 ## What the player said of it
 
+**The rooms in the running game:**
+
+- 2026-12-26: "New: the escape's new rooms, in the running game -- cool" (inbox #2872 in plush-hedgehog), of the clips of the fire on the way down, the hallway and the chase down the right stairs. An approval of the rooms as they are in the game. The page asked beside it whether it is all right that running down is the only way out there and that going back into the hallway hardly works any more; that they did not answer by itself; it stays as built, and the review item curly-walrus-cozy-lark asks it.
+
 **The hallways:**
 
 - 2026-09-10: "layout of each floor. notches at the bottom left are locked apartment doors and the open two ones on the right are the staircase doors that are open and can be used to transition to the staircase map" (PLAYTEST-55), with a sketch of theirs; then of the two staircase doors "have their doors at the opposing ends. that way having a fire on the stairs forces you to enter a floor hallway and walk to the other end." (PLAYTEST-55), and where the dead elevator goes was theirs to ask: "on the other hand where would we put the elevator then?" (PLAYTEST-55), settled as the hallway's wall. Met on main, and stays: a door to the stairs at each end, the locked apartments between.

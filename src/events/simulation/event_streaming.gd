@@ -255,6 +255,7 @@ func stream_in(plan: EventPlan) -> void:
 	# to the event's one setup call.
 	var live := _spawner.create(plan.row(), plan.placed_at(), plan.walks(), first_time, plan.faces(),
 			plan.gate())
+	live.rest_afterwards_for(plan.rests_for())
 	_entry_of(plan).live = live
 	plan.enter_the_world(live.standing())
 	_within_reach.hold(plan)

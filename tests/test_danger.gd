@@ -436,23 +436,36 @@ func _test_the_babys_cue_only_steps_aside_for_something(t: TestRunner) -> void:
 	# side of the line — so south-east and south-west took the southward lift off a pram that was
 	# 24px to one side of her and never behind anything.
 	#
-	# All eight are held here rather than the three that have been reported, because this cue has
-	# been adjusted in M32, M37, M39 and now M43, and each of the last three was a facing the
+	# All sixteen ways are held here rather than the ones that have been reported, because this cue has
+	# been adjusted in M32, M37, M39 and M43, and each of the last three was a facing the
 	# previous fix had not been asked about.
-	for facing: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT,
-			Vector2(1, 1).normalized(), Vector2(-1, 1).normalized(),
-			Vector2(1, -1).normalized(), Vector2(-1, -1).normalized()]:
+	var across: Array[float] = []
+	for way in 16:
+		var facing := Vector2.from_angle(way * TAU / 16.0)
 		rig.reset_at(Vector2.ZERO, facing)
-		var in_column := is_zero_approx(facing.x)
+		# Straight up or down the screen and the way to either side: the pram is before or beyond her.
+		var in_column := way % 8 in [3, 4, 5]
 		t.check(is_zero_approx(rig.baby_cue_aside()),
-				"facing %v with nothing happening, the cue sits on the pram" % facing)
-		t.check((rig.baby_cue_lift() > Stroller.BABY_CUE_LIFT)
-				== (in_column and facing.y > 0.0),
-				"facing %v is lifted over her only when the pram is due south of her" % facing)
+				"way %d with nothing happening, the cue sits on the pram" % way)
+		t.check((rig.baby_cue_lift() > Stroller.BABY_CUE_LIFT) == (in_column and facing.y > 0.0),
+				"way %d is lifted over her only when the pram is south of her" % way)
 		rig.warn(Stroller.Alert.SOON, 1.0, &"test")
 		t.check(not is_zero_approx(rig.baby_cue_aside()) == in_column,
-				"facing %v steps out of the mark's column only when it shares one" % facing)
+				"way %d steps out of the mark's column only when it shares one" % way)
+		across.append(absf(rig.pram_draw_offset().x + rig.baby_cue_aside()))
 		rig.stand_down(&"test")
+	# With a mark up, how far the cue stands from her in a turn from straight down or up to a diagonal: it
+	# comes in evenly, one way to the next, and never goes out again on the way.
+	for straight: int in [4, 12]:
+		t.check(is_equal_approx(across[straight], Stroller.BABY_CUE_ASIDE),
+				"way %d, straight, it stands the whole step from her (%.1f)" % [straight, across[straight]])
+		for side: int in [-1, 1]:
+			var beside := across[straight + side]
+			var diagonal := across[straight + 2 * side]
+			t.check(beside < across[straight] and beside > diagonal
+					and absf(beside - (across[straight] + diagonal) * 0.5) < 1.0,
+					"from way %d to way %d it comes in evenly (%.1f, %.1f, %.1f px)"
+					% [straight, straight + 2 * side, across[straight], beside, diagonal])
 	rig.free()
 
 ## Carrying, the cue sits over her head on all eight facings and steps aside to one fixed shoulder,

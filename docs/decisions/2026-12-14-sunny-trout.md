@@ -62,6 +62,7 @@ entry's other half, stood in the game before this. The evidence is
 | "The shadow of the car accident shouldn't be across everything" (2026-09-09, the record "SVG artwork and upcoming milestone assets") | The cars and each person cast a shadow of their own. |
 | "yes, let's keep things light on day 1." · "move it to day 2" (inbox #834 in minty-dolphin) | No crash on day 1, as before. |
 | "if overtaking hits an oncoming car a crash should happen which is a very exciting event so the player has to clear the area fast." (PLAYTEST-02 4) | The loud crash she hurries past is this one. **Not met: that two driving cars crash before her eyes**, which the player put off then ("something to discuss at a later time"). The entry coral-hare, a faster car that overtakes a slower one, holds it. |
+| "New: the car crash, in the running game -- cool" (inbox #2873 in plush-hedgehog) | An approval of the crash as it is, on clips of the running game on a street going up, one going across and at dusk: the marks of the wheels, the hubcap, the bumper and the water, new since their yes to the pictures, stay with it. |
 
 ## What else holds
 
