@@ -148,13 +148,16 @@ if [[ $without_godot -eq 1 ]]; then
     into="$PROJECT_DIR/build/bake-without-godot"
     # The version tools/game.sh pins, installed by it into a folder every checkout shares.
     tools="${NAPPY_RUST_TOOLS:-${XDG_CACHE_HOME:-$HOME/.cache}/nappy-rust}"
-    pinned="$tools/rust-1.101.0/rust/bin"
-    if [[ -x "$pinned/cargo" ]]; then
+    pinned=""
+    for candidate in "$tools"/rust-1.101.0*/rust/bin; do
+        [[ -x "$candidate/cargo" ]] && pinned="$candidate"
+    done
+    if [[ -n "$pinned" ]]; then
         export PATH="$pinned:$PATH" CARGO_HOME="$tools/cargo"
         unset RUSTC RUSTC_WRAPPER RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTUP_TOOLCHAIN
     elif ! command -v cargo >/dev/null 2>&1; then
         echo "tools/bake-atlases.sh: --without-godot needs cargo (Rust 1.101 or later), and there is none" >&2
-        echo "  in $pinned nor on PATH; tools/game.sh installs the pinned one" >&2
+        echo "  under $tools nor on PATH; tools/game.sh installs the pinned one" >&2
         exit 127
     fi
     headroom_preflight tools/bake-atlases.sh "$crate/target" "" bake-without-godot || exit 1
