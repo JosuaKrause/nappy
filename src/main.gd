@@ -708,6 +708,7 @@ func _ready() -> void:
 ## `?debug=1&trial=walking`: the walking people of the trial wait at the tree's root for this title to be seen, then take this
 ## scene off and are timed alone (`src/dev/walking_trial.gd`). Loaded here and not preloaded, so that no other boot reads it.
 func _hand_over_to_the_walking_trial() -> void:
+	_the_first_start_is_over()
 	var script: GDScript = load("res://src/dev/walking_trial.gd")
 	var trial: Node = script.new(get_tree().unload_current_scene, _lattice)
 	get_tree().root.add_child.call_deferred(trial)
@@ -1186,6 +1187,7 @@ func _put_her_in(map: WorldMap, world: WorldContext) -> void:
 ## Never taken back. The crowd's bus is handed at build (`SimulationBuilder`), and every one of its
 ## reports is about her, so the crowd says nothing before it has her.
 func _hand_the_streets_her() -> void:
+	_the_first_start_is_over()
 	if _city_simulation and _player:
 		_city_simulation.meet_her(_player)
 
@@ -1609,14 +1611,22 @@ func _on_the_title_has_faded(fade: MorningFade) -> void:
 ## so the shot is never a section's, nor day 2's; the next day after a day's end goes on through
 ## `RunFlow.Step.NEXT_DAY`, which opens her door the same way, and a checkpoint's boot opens it itself.
 func _begin_the_day() -> void:
-	# The start's line lies over what the walk shows, so it goes here.
-	if _start_times:
-		_start_times.play_begins()
+	_the_first_start_is_over()
 	var shot_route := _the_opening_shot_route()
 	if shot_route != null:
 		_play_the_opening_shot(shot_route)
 	elif not _open_her_door_for_the_day():
 		_engage_the_day()
+
+## **The one place the start's line goes** (`StartTimes`), for every way the page's first start can
+## end: play asked for (`_begin_the_day()`, ahead of the shot or her door), her walk begun with no
+## press before it (`_hand_the_streets_her()`), any leaving by a scene reload (`_reload_the_scene()`:
+## the held restart, the ending's continue and every other) and the walking trial's taking of the game
+## (`_hand_over_to_the_walking_trial()`). A later boot of the page takes no figures, so it has no line
+## to put away.
+func _the_first_start_is_over() -> void:
+	if _start_times:
+		_start_times.the_first_start_is_over()
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
 ## not open on one, a city with no route, a start the developer's `--spawn` has put away from her door, which the
@@ -2901,6 +2911,7 @@ func _restart_run() -> void:
 ## when a test has handed one: a real reload would throw away the test runner's own scene.
 func _reload_the_scene() -> void:
 	_flow.reload()
+	_the_first_start_is_over()
 	_carry_the_save_symbol_over()
 	_park_the_sitting()
 	var tree := Engine.get_main_loop() as SceneTree

@@ -9,8 +9,8 @@ var step := 0.0
 var on_reading := Callable()
 ## What `facts()` answers.
 var told := {}
-## Whether the page has already put up the figures of a first start.
-var put_up := false
+## Whether the page already has the line of a first start.
+var has_line := false
 ## Every call, by name, in order.
 var asked: Array[String] = []
 ## Every clock reading handed out.
@@ -46,16 +46,18 @@ func facts() -> Dictionary:
 	asked.append("facts")
 	return told
 
-## Overrides StartTimesPage.has_put_up_figures.
-func has_put_up_figures() -> bool:
-	asked.append("put up?")
-	return put_up
+## Overrides StartTimesPage.has_its_line.
+func has_its_line() -> bool:
+	asked.append("has line?")
+	return has_line
 
 ## Overrides StartTimesPage.show_figures.
 func show_figures(line: String, button: String, file_name: String, text: String) -> void:
 	asked.append("show")
+	has_line = true
 	shown.append([line, button, file_name, text])
 
 ## Overrides StartTimesPage.put_figures_away.
 func put_figures_away() -> void:
 	asked.append("away")
+	has_line = true

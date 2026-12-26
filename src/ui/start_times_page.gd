@@ -12,7 +12,7 @@ extends RefCounted
 ## It is small enough to stand clear of the title's buttons on a phone held upright, where the
 ## picture is turned and one of them comes within about 70 px of the top of the page.
 
-## The id of the element, by which a later start of the same page knows the figures are up.
+## The id of the element, by which a later start of the same page knows the first one had its line.
 const _ID := "nappy-start-times"
 
 ## Seconds of the browser's clock since it began to open the page, or -1 where it has none.
@@ -58,8 +58,8 @@ func facts() -> Dictionary:
 		return parser.data
 	return {}
 
-## Whether the page has already put up the figures of a start, shown or put away.
-func has_put_up_figures() -> bool:
+## Whether the page already has the line of a first start, shown or put away.
+func has_its_line() -> bool:
 	var answer: Variant = _ask("document.getElementById('%s') ? 'yes' : 'no'" % _ID)
 	return answer is String and answer == "yes"
 
@@ -112,11 +112,17 @@ func show_figures(line: String, button: String, file_name: String, text: String)
 	})(%s, %s, %s, %s, %s)""" % [JSON.stringify(_ID), JSON.stringify(line), JSON.stringify(button),
 			JSON.stringify(file_name), JSON.stringify(text)])
 
-## Takes the line off the screen. The element stays, so that the page knows it has put it up.
+## Takes the line off the screen for good. The element stays, and is made empty and unseen where no
+## line was put up yet, so that the page knows its first start is over.
 func put_figures_away() -> void:
 	_ask("""(function (id) {
 		var box = document.getElementById(id);
-		if (box) box.style.display = 'none';
+		if (!box) {
+			box = document.createElement('div');
+			box.id = id;
+			document.body.appendChild(box);
+		}
+		box.style.display = 'none';
 	})(%s)""" % JSON.stringify(_ID))
 
 ## Runs `script` on the page and answers its value, or null off the web.

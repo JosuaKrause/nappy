@@ -1109,8 +1109,12 @@ once.
 ## The page's start, in seconds
 
 A page opened with `?starttimes=1` shows one line at its top with the seconds its start took, and a
-button that saves them as a file. The line goes when play begins, so that it lies over no button and
-no meter of the day, and a touch on it anywhere but the button reaches the game under it. It is a
+button that saves them as a file. The line belongs to the page's first start and goes when that start
+is over, so that it lies over no button and no meter of the day: when play is asked for, or when the
+game's scene is reloaded first (the held restart, the ending's continue). It never comes again. A page
+that hands over to the walking trial (`?trial=walking`) shows none, and a
+start that walks her with no screen in front of it (a rig's command-line flag) shows none. A touch on
+it anywhere but the button reaches the game under it. It is a
 player's reading of their own phone: the figures are not sent or counted anywhere (the visit is
 counted as any other), and nothing is kept. It needs no `?debug=1`, which would draw the readout and
 change what is measured. Without the word nothing is shown and the page is not asked for any of it (`StartTimes`,
@@ -1122,8 +1126,8 @@ most of the wait comes before it. The new game of the move to Rust shows the sam
 
 - **The city stands**: the run's city is generated and its scene built, and the day is not yet
   planned. It need not be in a picture yet. The old game's figure holds the download of its whole
-  file, pictures included, and the loading of every picture a day can draw, which `main` does before
-  it builds the city. A page that fetches pictures on demand counts this moment no earlier than the
+  file, pictures included, and the loading of the pictures held for every day, which `main` does before
+  it builds the city (a page only one day draws loads with that day's planning). A page that fetches pictures on demand counts this moment no earlier than the
   pictures its first view of the city needs are loaded, and says in its file what was still to come.
 - **She could walk**: the first picture drawn after which a press starts her walk with no more
   loading. In the old game that is the first picture of the title (after an escape, of its title or

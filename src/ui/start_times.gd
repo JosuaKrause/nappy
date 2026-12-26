@@ -15,24 +15,27 @@ extends RefCounted
 ##   brief). The player's time on that screen is not counted, nor day 1's opening shot, which starts
 ##   at their press.
 ##
-## The line stands on the screen that opens play and goes when play begins (`play_begins()`), since no
-## place on the picture is free of the day's buttons and meters at every window shape.
+## The line belongs to the page's first start alone. It stands on the screen that opens play, since no
+## place on the picture is free of the day's buttons and meters at every window shape, and it goes when
+## that start is over (`the_first_start_is_over()`), however it is left, never to come again.
 ##
 ## Counted once a page: a reload of the scene reads no clock. View layer: the root tells it the two
-## moments and the start of play, and it listens to nothing else.
+## moments and the start's end, and it listens to nothing else.
 
 ## What the page's clock answered for each moment, or -1 for one that did not happen.
 var _city_seconds := -1.0
 var _walk_seconds := -1.0
+## Whether the first start is over, after which no line is put up.
+var _over := false
 var _page: StartTimesPage
 
 func _init(page: StartTimesPage) -> void:
 	_page = page
 
 ## The figures of this start, or null where there are none to take: the page's address did not ask,
-## in which case `page` is not asked anything, or the page has already put up those of its first start.
+## in which case `page` is not asked anything, or the page already has the line of its first start.
 static func for_this_start(config: RunConfig, page: StartTimesPage) -> StartTimes:
-	if not config.asks_for_start_times() or page.has_put_up_figures():
+	if not config.asks_for_start_times() or page.has_its_line():
 		return null
 	return StartTimes.new(page)
 
@@ -45,11 +48,17 @@ func city_stands() -> void:
 func she_can_walk_from_the_next_picture() -> void:
 	_page.after_the_next_picture(_she_can_walk)
 
-## Play begins: the line is put away. The figures were read and saved on the screen before it.
-func play_begins() -> void:
+## Play begins, or the scene is about to be reloaded: the line is put away, or never put up if the
+## picture it waits for is still to come. Told again, it does nothing.
+func the_first_start_is_over() -> void:
+	if _over:
+		return
+	_over = true
 	_page.put_figures_away()
 
 func _she_can_walk() -> void:
+	if _over:
+		return
 	_walk_seconds = _page.seconds_since_the_page_opened()
 	var file_name := "nappy-start-times-%s.json" \
 			% Time.get_datetime_string_from_system().replace(":", "-")
