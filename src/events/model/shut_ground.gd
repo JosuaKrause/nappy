@@ -73,6 +73,25 @@ func _reaches_into(ground: Rect2) -> bool:
 			return true
 	return false
 
+## **The widest stretch of `strip`, read along `axis`, that none of it lies on**, in px: how wide a way is left to somebody who
+## comes through the strip across that axis. The whole of it where nothing lies there.
+func widest_way_through(strip: Rect2, axis: Vector2) -> float:
+	var taken: Array[Vector2] = []
+	for ground in _rects:
+		if ground.intersects(strip):
+			taken.append(Vector2(axis.dot(ground.position), axis.dot(ground.end)))
+	for one in _discs:
+		if ShutGround.discs([one])._reaches_into(strip):
+			var middle := axis.dot(Vector2(one.x, one.y))
+			taken.append(Vector2(middle - one.z, middle + one.z))
+	taken.sort()
+	var free_from := axis.dot(strip.position)
+	var widest := 0.0
+	for stretch in taken:
+		widest = maxf(widest, stretch.x - free_from)
+		free_from = maxf(free_from, stretch.y)
+	return maxf(widest, axis.dot(strip.end) - free_from)
+
 ## The box round everything within `reach` of it; no area where there is none.
 func box(reach := 0.0) -> Rect2:
 	var all: Array[Rect2] = _rects.duplicate()
