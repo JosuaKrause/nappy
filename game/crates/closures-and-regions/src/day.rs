@@ -6,7 +6,9 @@
 //! **The root asks them in this order**, on the ground of the second step of a dawn (`facts::Today`): the walls and
 //! doors, then the streets a house may burn on, which keep clear of both, then the closures, which keep clear of all
 //! of it. They are asked only on a day that closes its streets (`DaySpec::closes_the_streets()`); a section of the
-//! escape has no wall, no door, no closure and no street kept open for a fire.
+//! escape has no wall, no door, no closure and no street kept open for a fire. An authored scene's day asks only for the
+//! walls and doors, on the whole city (`CityMap::whole_city()`): its closures are those its recipe lists, and no street
+//! is kept open for a fire.
 //!
 //! What else they need stands in the contracts: the bodies of a wall in `facts::plan::barriers`, what has to stay
 //! within reach in `facts::plan::placing::places_to_reach_today()`, the sweep in `facts::ReachabilityGrid`, a park's

@@ -3,7 +3,7 @@ use crate::fixtures::tests::{answers, bits, cells_of, recorded, same, summed};
 use base::tuning::RUN_LENGTH_DAYS;
 use base::{CellRect, Json, Random};
 use facts::map::city_draft::{AuthoredScene, Stretch};
-use facts::{EventPlan, Mover};
+use facts::{EventPlan, Mover, ShutGround};
 use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
 use rows::EventCatalogue;
 
@@ -508,7 +508,8 @@ fn nothing_lies_over_a_mark_that_moved_since_the_city_was_laid() {
         &EventCatalogue::shipped_charger_timing(),
         &Rc::new(map.lattice().clone()),
     );
-    let row = rows.by_id("dog_walker").expect("a row of the catalogue");
+    // One who stands on ground: a sack or a small heap gives way to nobody else.
+    let row = rows.by_id("busker").expect("a row of the catalogue");
     let (mut heaps, mut litter) = (0, 0);
     for number in 1..120 {
         if heaps > 2 && litter > 0 {
@@ -699,6 +700,45 @@ fn a_stretch_shows_and_stops_her_with_nothing_beyond_its_edge() {
     };
     let solid = solid.obstructed_tiles();
     assert!(!solid.is_empty() && solid.iter().all(|(tile, _)| tile.y < half));
+}
+
+/// Ground the day is handed as kept free, or that a plan of its dawn stands on, gets no garbage, though something lies
+/// there on a day that is handed neither.
+#[test]
+fn no_garbage_is_laid_on_ground_kept_free_or_where_a_plan_of_the_dawn_stands() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = of_a_run(&map);
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let places = places_of(&dressing);
+    let (first, second) = (places[0], places[places.len() / 2]);
+    let kept_free = [Rect::at(
+        first - Vec2::new(16.0, 20.0),
+        Vec2::new(32.0, 40.0),
+    )];
+    let plans = [EventPlan::new(&row, second, &[])];
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &plans, &kept_free, &[]);
+    assert!(!places_of(&dressing).is_empty());
+    let sacks = &dressing
+        .garbage
+        .as_ref()
+        .expect("the day has its garbage")
+        .sacks;
+    for (_, thing) in sacks.placed() {
+        let name = thing.picture().rsplit('/').next().expect("a name");
+        let covers = rows::trash_kit::covers(name);
+        let ground = Rect::at(thing.at + covers.position, covers.size);
+        assert!(!ground.intersects(kept_free[0]), "kept free: {ground:?}");
+        let stood_on = plans[0].standing_ground();
+        assert!(
+            !stood_on.overlaps(&ShutGround::rect(ground)),
+            "under the plan: {ground:?}"
+        );
+    }
 }
 
 /// The walls told of before a run's posters are pasted: along each, large heaps come to lie on the last day, were
