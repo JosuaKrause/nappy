@@ -4,6 +4,7 @@ use super::{
 };
 use crate::{DrawList, Drawn, FakePictures, Layer, Pictures, Shape, Shine};
 use base::{Color, Rect, Vec2, palette};
+use rows::picture_sizes::HALO_MARGIN;
 
 #[test]
 fn a_thing_in_a_tunnel_has_its_mark_as_soon_as_its_foremost_edge_is_out_of_the_dark() {
@@ -84,6 +85,76 @@ fn only_the_pictures_of_the_thing_itself_have_a_rim() {
         assert_eq!(drawn.shine, Shine::Halo(3));
         assert_eq!(drawn.tint, palette::HALO_STRONG.faded_to(HALO_MOST));
         assert_eq!(drawn.feet, 32.0);
+    }
+}
+
+/// The rim is the thing's own drawing moved: a cordon's tape, a slanted picture, would else have its twelve places on
+/// one spot, under itself.
+#[test]
+fn every_kind_of_picture_has_its_rim_at_the_places_round_it() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let on = Rect::new(0.0, 0.0, 16.0, 32.0);
+    let part = Rect::new(2.0, 4.0, 8.0, 8.0);
+    let whole = Shape::picture(man, on);
+    let piece = Shape::Part {
+        picture: man,
+        part,
+        on,
+    };
+    let repeated = Shape::Tiled {
+        picture: man,
+        on,
+        anchor: Vec2::new(3.0, 5.0),
+    };
+    let slanted = Shape::Slanted {
+        picture: man,
+        part,
+        at: Vec2::new(1.0, 2.0),
+        right: Vec2::new(16.0, 4.0),
+        down: Vec2::new(0.0, 32.0),
+    };
+    // Where it is laid, and the rest of it, which the rim keeps.
+    let apart = |mut what: Shape| {
+        let mut places = Vec::new();
+        match &mut what {
+            Shape::Picture { on, .. } | Shape::Part { on, .. } => {
+                places.push(std::mem::take(&mut on.position));
+            }
+            Shape::Tiled { on, anchor, .. } => {
+                places.push(std::mem::take(&mut on.position));
+                places.push(std::mem::take(anchor));
+            }
+            Shape::Slanted { at, .. } => places.push(std::mem::take(at)),
+            _ => panic!("no picture"),
+        }
+        (places, what)
+    };
+    let glow = HaloNow {
+        color: Color::WHITE,
+        strength: 1.0,
+    };
+    for what in [whole, piece, repeated, slanted] {
+        let mut list = DrawList::default();
+        list.add(Drawn::new(Layer::Entities, 1.0, what.clone()));
+        trace_halo(glow, 0, 0, &mut list);
+        let (own, rest) = apart(what);
+        let mut moves: Vec<Vec2> = Vec::new();
+        for rim in &list.drawn()[1..] {
+            let (places, traced) = apart(rim.what.clone());
+            assert_eq!(traced, rest);
+            let by = places[0] - own[0];
+            assert!(
+                (by.length() - HALO_MARGIN).abs() < 1e-4,
+                "{by:?} of {rest:?}"
+            );
+            for (place, own) in places.iter().zip(&own) {
+                assert!((*place - *own).distance_to(by) < 1e-4, "{rest:?}");
+            }
+            assert!(moves.iter().all(|other| other.distance_to(by) > 0.5));
+            moves.push(by);
+        }
+        assert_eq!(moves.len(), HALO_PLACES, "{rest:?}");
     }
 }
 
