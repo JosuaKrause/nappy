@@ -122,6 +122,8 @@ fn a_yard_lies_on_the_ground_without_a_roofs_shade() {
             .iter()
             .any(|one| matches!(one.what, Shape::Outline(_)))
     );
+    assert!(!drawn.is_empty());
+    assert!(drawn.iter().all(|one| one.layer == paint::Layer::Buildings));
 }
 
 /// What is looked at to tell whether a house is in view holds all of it: a tile round its lot, the walls its roof runs up
