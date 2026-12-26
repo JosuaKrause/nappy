@@ -195,7 +195,7 @@ fn city(seed: i64) -> (StreetLattice, CityMap) {
 }
 
 /// The first difference of a case, `None` where it is the same to the last step.
-fn asked(case: &Case, sizes: &PictureSizes) -> Option<String> {
+fn asked(case: &Case, sizes: &PictureSizes, more: i64) -> Option<String> {
     let (lattice, map) = city(case.seed);
     let mut today = Today::new(&map);
     for &street in &case.held {
@@ -266,22 +266,40 @@ fn asked(case: &Case, sizes: &PictureSizes) -> Option<String> {
             return Some(format!("{}: {how}", at(step)));
         }
     }
+    for _ in 0..more {
+        keeper.step(&mut around!(), None, 1.0 / 60.0, &mut orders, &mut told);
+    }
     None
 }
 
-#[test]
-fn a_day_of_the_crowd_is_the_old_game_to_the_bit() {
+fn answers() -> (Vec<Case>, PictureSizes) {
     let folder = std::env::var("OLD_GAME_DAYS").unwrap_or_else(|_| SMALL.to_owned());
     let text = std::fs::read_to_string(PathBuf::from(folder).join("day.answers"))
         .expect("the old game's answers");
     let file = std::fs::read_to_string(PICTURES).expect("the table of the pictures' sizes");
     let file = Json::parse(&file).expect("the data file is JSON");
     let sizes = PictureSizes::read(&file).expect("the table of the pictures' sizes");
-    let cases = cases(&text);
+    (cases(&text), sizes)
+}
+
+#[test]
+fn a_day_of_the_crowd_is_the_old_game_to_the_bit() {
+    let (cases, sizes) = answers();
     assert_eq!(cases.len(), 12, "three cities on four days");
     let found: Vec<String> = cases
         .iter()
-        .filter_map(|case| asked(case, &sizes))
+        .filter_map(|case| asked(case, &sizes, 0))
         .collect();
     assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+/// Run it in a release build with `STEPS=0` and with `STEPS=6000`, and take the one time from the other.
+#[test]
+#[ignore = "a figure and no rule"]
+fn what_a_step_of_the_first_days_crowd_costs() {
+    let steps = std::env::var("STEPS")
+        .ok()
+        .and_then(|word| word.parse().ok());
+    let (cases, sizes) = answers();
+    assert_eq!(asked(&cases[0], &sizes, steps.unwrap_or(0)), None);
 }

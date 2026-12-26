@@ -325,7 +325,14 @@ fn walking_into_somebody_shoves_her_once_and_him_out_of_her() {
     let shove = Vec2::LEFT * Keeper::BUMP_SHOVE_SPEED;
     assert!(orders.contains(&HerOrder::Shove(shove)));
     assert!(street.now(0).place.x() > here.x() + 4.0, "he is pushed off");
-    let (_, told) = street.step_her(&her);
+    let beside = street.now(0).place - Vec2::new(5.0, 0.0);
+    let (orders, told) = street.step_her(&HerNow::standing(beside, Vec2::UP));
+    assert!(
+        orders
+            .iter()
+            .any(|order| matches!(order, HerOrder::Shove(_))),
+        "they still overlap"
+    );
     assert_eq!(told, [], "one touched already is bumped only once");
 }
 
@@ -466,4 +473,51 @@ fn the_box_of_a_junction_with_every_street_shut_is_a_pocket() {
 #[test]
 fn a_hut_is_numbered_by_its_place_among_the_doors_that_hold_somebody() {
     assert_eq!(Keeper::huts_of(None), []);
+}
+
+#[test]
+fn the_keepers_numbers_are_the_old_crowds() {
+    assert_eq!(Keeper::CAR_JUNCTION_TIE, 60.0);
+    assert_eq!(Keeper::CAR_WARNING_HOLD, 1.4);
+    assert_eq!(Keeper::GATE_LANE_TOLERANCE, 40.0);
+    assert_eq!(Keeper::GATE_STOP_SECONDS, 1.2);
+    assert_eq!(Keeper::BUMP_SHOVE_SPEED, 55.0);
+    assert_eq!(Keeper::BUMP_PLAYER_SHARE, 0.3);
+    assert_eq!(Keeper::BUMP_RADIUS, 14.0);
+    let bump = Keeper::BUMP;
+    assert_eq!(
+        (bump.intensity, bump.seconds, bump.inner, bump.outer),
+        (18.0, 1.2, 30.0, 62.0)
+    );
+    assert_eq!(Keeper::MOST_ASKED, 4);
+    assert_eq!(Keeper::PEOPLE_ASKED_EVERY, 3);
+    assert_eq!(Keeper::WALKER_SEATS_PER_TICK, 6);
+    assert_eq!(Keeper::LET_IN_OVER, 6.0);
+    assert_eq!(Keeper::SHOT_CAR_LEADS, [0.0, 0.4, 0.8]);
+}
+
+#[test]
+fn a_car_just_inside_the_least_gap_is_moved_and_one_under_a_raised_boom_holds_it_up() {
+    let mut street = Street::new();
+    let least = street.keeper.car.least_gap(false);
+    let (back, front) = (street.car(0, 500.0 - least + 2.0), street.car(1, 500.0));
+    street.push(back);
+    street.push(front);
+    street.keeper.resolve_the_queues(&mut around!(street));
+    assert_eq!(street.now(0).place.x(), f64::from((500.0 - least) as f32));
+    let (front_at, nose) = (street.now(1).place, street.now(1).nose);
+    let nose = nose.max(8.0);
+    street.keeper.bodies.clear();
+    let mut car = street.car(2, front_at.x());
+    car.now.nose = nose;
+    street.push(car);
+    for (off, stays_up) in [(2.0 * nose - 1.0, true), (2.0 * nose + 1.0, false)] {
+        let at = street.now(0).place + Vec2::new(off, 0.0);
+        let id = street.gates.add(GateState::new(at, true));
+        street.gates.gate_to_move(id).set_boom_up(true);
+        street
+            .keeper
+            .stop_for_gates(&mut around!(street), None, 0.1);
+        assert_eq!(street.gates.gate(id).is_boom_up(), stays_up, "{off}");
+    }
 }
