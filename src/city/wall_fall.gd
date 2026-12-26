@@ -14,6 +14,10 @@ extends RefCounted
 enum Wall { NORTH, SOUTH, WEST, EAST }
 
 const _NAMES: Array[String] = ["north", "south", "west", "east"]
+## Half the length of the gap a west or an east wall leaves in its roof's edge, and of the heap under it.
+const HALF_A_GAP := 58.0
+## How far the middle of a heap stays from the crossings at the ends of its street, in px.
+const _FROM_A_CROSSING := 80.0
 
 var _lot: Rect2i
 var _side: Wall
@@ -53,6 +57,12 @@ func heap() -> StringName:
 
 static func heap_of(wall: Wall, bricks_of_it: int) -> StringName:
 	return StringName("fallen_front_%s_%d" % [_NAMES[wall], bricks_of_it])
+
+## The ground of `street`, a world rect, on which the middle of a heap may lie: clear of the crossings at its ends, which are above and
+## below it where it `runs_up`.
+static func ground_for_a_heap(street: Rect2, runs_up: bool) -> Rect2:
+	return street.grow_individual(0.0, -_FROM_A_CROSSING, 0.0, -_FROM_A_CROSSING) if runs_up \
+			else street.grow_individual(-_FROM_A_CROSSING, 0.0, -_FROM_A_CROSSING, 0.0)
 
 ## The word its pictures have for the wall that fell.
 static func word_for(wall: Wall) -> String:

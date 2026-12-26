@@ -1,16 +1,15 @@
 extends RefCounted
 ## **Where a wall can fall into a street** (`FallPlaces`): each side of a street comes first as often as the others however few places
-## it has, every place is tried once, and a heap in a street is told from the one that would lie at the same middle off the house
-## across it.
+## it has, every place is tried once, and a house that lost a wall offers no other that day.
 
 const STREET := Vector3i(1, 2, 0)
 
 func run(t: TestRunner) -> void:
 	_test_the_side_with_one_place_comes_first_as_often(t)
 	_test_every_place_is_tried_once(t)
-	_test_a_heap_is_told_from_the_one_across_the_street(t)
+	_test_a_house_loses_one_wall_a_day(t)
 
-## Two walls to the west of a street's house and one to the east, the last of them at the middle of the first.
+## Five places for the west wall of one house and one for the east wall of the house across the street, at the middle of the first.
 func _places() -> FallPlaces:
 	var places := FallPlaces.new()
 	for n in 5:
@@ -34,10 +33,12 @@ func _test_every_place_is_tried_once(t: TestRunner) -> void:
 			tried["%s %s" % [fall.side(), fall.middle()]] = true
 		t.check(tried.size() == 6 and _places().on(STREET, pick).size() == 6, "pick %d tries each of the six once (%d)" % [pick, tried.size()])
 
-func _test_a_heap_is_told_from_the_one_across_the_street(t: TestRunner) -> void:
+func _test_a_house_loses_one_wall_a_day(t: TestRunner) -> void:
 	var places := _places()
-	for side: WallFall.Wall in [WallFall.Wall.WEST, WallFall.Wall.EAST]:
-		var found := places.whose_heap_is_at(Vector2(100.0, 0.0), WallFall.heap_of(side, 1))
-		t.check(found != null and found.side() == side, "the heap of the %s wall is found as that wall's" % WallFall.word_for(side))
-	t.check(places.whose_heap_is_at(Vector2(100.0, 0.0), WallFall.heap_of(WallFall.Wall.WEST, 2)) == null, "and none in another color of brick")
-	t.check(places.whose_heap_is_at(Vector2(100.0, 7.0), WallFall.heap_of(WallFall.Wall.WEST, 1)) == null, "nor where none could lie")
+	t.check(places.fallen().is_empty(), "none lies in a street before one is let fall")
+	var fall := places.on(STREET, 0)[0]
+	places.let_fall(fall)
+	t.check(places.fallen() == ([fall] as Array[WallFall]), "the one let fall does")
+	var left := places.on(STREET, 0)
+	t.check(not left.is_empty() and not left.any(func(other: WallFall) -> bool: return other.lot_of_the_house() == fall.lot_of_the_house()),
+			"and its house offers no other wall, where the house across the street still does (%d)" % left.size())

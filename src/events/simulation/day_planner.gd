@@ -200,13 +200,13 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# itself: a hard seal's segment is marked there as it is placed, so the catalogue never
 	# offers a candidate row that same ground (`docs/DECISIONS.md`, M100, "Events spawn inside a
 	# fully blocked street").
-	var falls := world.surroundings().fronts().falls()
+	var falls := world.surroundings().fronts().falls() if SealPlanner.has_a_fall_on(world.rows(), day) else FallPlaces.new()
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
 			streets.tutorial_route(), region_plan.door_plans(), region_plan.wall_plans(),
 			world.surroundings().fronts().upper_windows(), world.surroundings().fronts().house_doors(),
 			streets.fire_streets(), falls)
-	_break_the_houses_open(seals, falls)
+	world.surroundings().fronts().show_the_fallen(falls.fallen())
 	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
 	# rolled soft pair where its tile was refused.
 	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):
@@ -290,16 +290,6 @@ func calm_as_the_map_stands() -> CalmAreas:
 
 # ------------------------------------------------------------ the escape's city ---
 
-## Shows the houses whose fronts lie in the streets as `seals`, each one of `falls`, broken open where they stood.
-func _break_the_houses_open(seals: Array[EventPlan], falls: FallPlaces) -> void:
-	var fallen: Array[WallFall] = []
-	for seal in seals:
-		if seal.row().look().picture() == EventDef.Look.COLLAPSED_FRONTAGE:
-			var fall := falls.whose_heap_is_at(seal.placed_at(), seal.row().body().loops_as())
-			if fall != null:
-				fallen.append(fall)
-	world.surroundings().fronts().show_the_fallen(fallen)
-
 ## The escape city's plan: its walk (`FinalePlanner.route()`) and what stands on and off it
 ## (`plan_the_escape_city()`), on `rng`. **Nothing is held**: a hold keeps the catalogue's own roll
 ## off ground something else has taken, and the escape's seals keep their own record instead, so
@@ -310,7 +300,7 @@ func _plan_the_escape_city(spec: DaySpec, rng: RandomNumberGenerator) -> Plan:
 	var walk := FinalePlanner.route(world.city_map())
 	var falls := world.surroundings().fronts().falls()
 	var placements := plan_the_escape_city(world.rows(), world.city_map(), walk, rng, spec, world.plan_builder(), true, world.trace(), falls)
-	_break_the_houses_open(placements, falls)
+	world.surroundings().fronts().show_the_fallen(falls.fallen())
 	var result := Plan.new(placements, walk, PackedVector2Array(), false)
 	return result
 

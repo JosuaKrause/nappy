@@ -1,7 +1,6 @@
 class_name SpreadLook
 extends EventLook
-## A row drawn as a run across its street — a barricade, a collapsed
-## frontage, and the one whole-street scene (a fallen tree) —
+## A row drawn as a run across its street — a barricade, and the one whole-street scene (a fallen tree) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`), the roadblock (`RoadblockLook`) and the car crash (`CrashLook`) are drawn in slices too.
 

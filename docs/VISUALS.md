@@ -174,12 +174,13 @@ colors and 1.4 MB by number, one byte a pixel in place of four. What stands stil
 house is high, and every side follows from it (`FallenWall`):
 
 - **A west or an east wall** leaves a gap in the roof's side edge, `floors` times 64 px farther up the screen than the heap. At three
-  floors the two do not meet, and the edge between them is torn down to the heap.
+  floors the two do not meet, and the edge between them is torn down to the heap. No house of more floors loses one.
 - **A south wall** is the front itself: it stands open floor by floor over the heap at its foot, the windows beside the break empty and
-  the lowest boarded.
+  the lowest boarded. There is such a front for each number of floors up to three, and a higher house keeps its own.
 - **A north wall** leaves its gap in the roof's far edge, and what shows past that edge is the ground right behind the wall. There the heap lies.
+  It says nothing of how high the house is, so a house of any height may lose it.
 
-A wall that fell outward leaves no brick on its roof. A heap is as deep on the sidewalk under a roof as on the other one.
+Which walls a house may lose is asked of the pictures there are (`FallenWall.shows()`). A wall that fell outward leaves no brick on its roof. A heap is as deep on the sidewalk under a roof as on the other one.
 
 ## When a page loads
 

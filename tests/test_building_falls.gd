@@ -1,7 +1,7 @@
 extends RefCounted
 ## **A house that can lose a wall** (`Building`): a front dealt to fall keeps its door and its fire escapes away from the pier it falls
 ## at, shows the empty windows beside the break while it lies in the street and its own again afterwards, a wall falls only where gap and
-## heap are both on its house, and what is left of it (`FallenWall`) stands on the house while the wall is gone. Read off the pictures the
+## heap are both on its house, a house too high for the pictures loses its far wall alone, and what is left of it (`FallenWall`) stands on the house while the wall is gone. Read off the pictures the
 ## front was drawn with (`FrontReads`).
 
 const FrontReads := preload("res://tests/front_reads.gd")
@@ -15,13 +15,13 @@ func run(t: TestRunner) -> void:
 	await _test_a_front_dealt_to_fall_has_no_door_at_its_pier(t)
 	await _test_it_shows_the_break_and_is_whole_again(t)
 	_test_a_side_wall_falls_only_where_gap_and_heap_are_on_the_house(t)
+	_test_a_house_loses_no_wall_there_is_no_picture_for(t)
 
-func _house(t: TestRunner, variant: int, dealt := true) -> Building:
+func _house(t: TestRunner, variant: int, dealt := true, floors := FLOORS, purpose := GameEnums.BlockPurpose.RESIDENTIAL) -> Building:
 	var building := FrontReads.new_building()
 	building.position = Vector2(4000.0 + variant * 700.0, 4000.0)
-	var tiles := Vector2i(TILES_WIDE, FLOORS * FrontGrid.FLOOR_TILES + 6)
-	building.stand_on(Rect2i(Vector2i.ZERO, tiles), Vector2(tiles) * Building.TILE, variant, GameEnums.BlockPurpose.RESIDENTIAL,
-			FLOORS * FrontGrid.FLOOR_TILES * Building.TILE)
+	var tiles := Vector2i(TILES_WIDE, floors * FrontGrid.FLOOR_TILES + 6)
+	building.stand_on(Rect2i(Vector2i.ZERO, tiles), Vector2(tiles) * Building.TILE, variant, purpose, floors * FrontGrid.FLOOR_TILES * Building.TILE)
 	if dealt:
 		building.deal_for_a_fall(_pier(building))
 	t.add_child(building)
@@ -96,3 +96,28 @@ func _test_a_side_wall_falls_only_where_gap_and_heap_are_on_the_house(t: TestRun
 							"house %d: the heap at %.0f and its gap a house's height above it are both on the house" % [variant, middle.y - top])
 		building.free()
 	t.check(fell > 0, "there were places to ask about (%d)" % fell)
+
+## **A wall falls only where the house can be shown without it**, over every number of floors the city builds, the big building's
+## among them: whichever wall a house may lose, both halves of what is left of it are on the page, and one of more floors than there
+## are pictures for loses the wall away from the camera alone, whose gap says nothing of its height.
+func _test_a_house_loses_no_wall_there_is_no_picture_for(t: TestRunner) -> void:
+	var shown: Dictionary[int, Array] = {}
+	for purpose: GameEnums.BlockPurpose in [GameEnums.BlockPurpose.RESIDENTIAL, GameEnums.BlockPurpose.BIG_BUILDING]:
+		for floors in range(1, 7):
+			var building := _house(t, floors, false, floors, purpose)
+			t.check(building.floors() == floors, "the house has %d floors (%d)" % [floors, building.floors()])
+			var lost: Array[WallFall.Wall] = []
+			if not building.piers_to_fall_at().is_empty():
+				lost.append(WallFall.Wall.SOUTH)
+			for side: WallFall.Wall in [WallFall.Wall.NORTH, WallFall.Wall.WEST, WallFall.Wall.EAST]:
+				if range(64).any(func(step: int) -> bool: return building.can_lose(side, building.position + Vector2((step - 32) * 8.0, -step * 8.0))):
+					lost.append(side)
+			for side in lost:
+				for picture in FallenWall.pictures_of(side, floors):
+					t.check(AtlasTable.baked().has_region(picture), "%d floors may lose the %s wall, and %s is there" % [floors, WallFall.word_for(side), picture])
+			lost.sort()
+			shown[floors] = lost
+			building.free()
+	t.check(shown[1].has(WallFall.Wall.SOUTH) and shown[3].size() == 4, "a house of one floor may lose its front and one of three any wall (%s)" % shown)
+	for floors: int in [4, 5, 6]:
+		t.check(shown[floors] == [WallFall.Wall.NORTH], "one of %d floors loses its north wall alone (%s)" % [floors, shown[floors]])

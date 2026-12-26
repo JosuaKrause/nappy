@@ -18,11 +18,14 @@ const _OPEN_MIDDLE := 100.0
 const _OVER_THE_WALL := 40.0
 ## The floors at which the gap of a side wall and its heap do not meet, so that the edge between them is torn.
 const _TORN_AT := 3
+## The most floors there is an open front for, and at which a torn edge reaches from the gap down to the heap.
+const _MOST_FLOORS := 3
 ## How far a roof reaches past its lot over the sidewalk behind it, where the gap of a north wall is.
 const _PAST_THE_LOT := 16.0
 
 var _atlas: AtlasLibrary
-var _picture: String
+## Its bricks and what lies over them.
+var _pictures: Array[StringName]
 var _at: Vector2
 var _color: Color
 ## The top left corners of the windows with nothing left in them, in the house's own space.
@@ -35,7 +38,7 @@ func _init(fall: WallFall, origin: Vector2, footprint: Vector2, empty: Array[Vec
 	_atlas = library
 	_empty = empty
 	_color = Palette.building_wall(fall.bricks())
-	_picture = _FOLDER + _picture_of(fall.side(), fall.floors())
+	_pictures = pictures_of(fall.side(), fall.floors())
 	var middle := fall.middle() - origin
 	var high := fall.floors() * CityKit.FLOOR
 	match fall.side():
@@ -47,12 +50,22 @@ func _init(fall: WallFall, origin: Vector2, footprint: Vector2, empty: Array[Vec
 			var edge := footprint.x * (0.5 if fall.side() == WallFall.Wall.EAST else -0.5)
 			_at = Vector2(edge, middle.y - high) - _FEET[fall.side()]
 
+## Whether there are pictures that show a house of `floors` floors without its `wall`. The gap of a north wall says nothing of how high
+## the house is, so that one does for every house.
+static func shows(wall: WallFall.Wall, floors: int) -> bool:
+	return wall == WallFall.Wall.NORTH or floors <= _MOST_FLOORS
+
 ## The name of the picture of the `wall` of a house of `floors` floors, less its folder and which of the two it is.
 static func _picture_of(wall: WallFall.Wall, floors: int) -> String:
 	if wall == WallFall.Wall.SOUTH:
 		return "open_front_%d" % floors
 	var torn := wall != WallFall.Wall.NORTH and floors >= _TORN_AT
 	return "gap_front_%s%s" % [WallFall.word_for(wall), "_torn" if torn else ""]
+
+## The two pictures of a house of `floors` floors without its `wall`, the bricks and what lies over them, by their names on the page.
+static func pictures_of(wall: WallFall.Wall, floors: int) -> Array[StringName]:
+	var named := _FOLDER + _picture_of(wall, floors)
+	return [StringName(named + "_bricks"), StringName(named + "_rest")]
 
 func _enter_tree() -> void:
 	_atlas.acquire(StreetLoop.FALLS_PAGE)
@@ -61,7 +74,7 @@ func _exit_tree() -> void:
 	_atlas.release(StreetLoop.FALLS_PAGE)
 
 func _draw() -> void:
-	draw_texture(_atlas.region(StringName(_picture + "_bricks")), _at, _color)
-	draw_texture(_atlas.region(StringName(_picture + "_rest")), _at)
+	draw_texture(_atlas.region(_pictures[0]), _at, _color)
+	draw_texture(_atlas.region(_pictures[1]), _at)
 	for n in _empty.size():
 		draw_texture(_atlas.region(StringName(_FOLDER + "window_%s" % "abc"[n % 3])), _empty[n])

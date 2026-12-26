@@ -36,6 +36,7 @@ var _spec: DaySpec
 var corridor: Corridor
 var _doors := PackedVector2Array()
 var _seals: Array[EventPlan] = []
+var _falls: FallPlaces
 var _closures: Array[RoadClosure] = []
 var _standing: Array[EventPlan] = []
 var _door_plans: Array[EventPlan] = []
@@ -80,6 +81,10 @@ func used() -> Array[Vector2i]:
 ## The streets closed for the day.
 func closures() -> Array[RoadClosure]:
 	return _closures
+
+## The walls that could fall into a street that day, and which of them did.
+func falls() -> FallPlaces:
+	return _falls
 
 ## The day's seals.
 func seals() -> Array[EventPlan]:
@@ -144,9 +149,10 @@ func _prepare(tag: String, parent: Node) -> void:
 		boundary[rect.position] = true
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
+	_falls = city.fronts().falls()
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
 			boundary, map.held_streets(), _route, region_plan.door_plans(), region_plan.wall_plans(),
-			city.fronts().upper_windows(), city.fronts().house_doors(), null, city.fronts().falls())
+			city.fronts().upper_windows(), city.fronts().house_doors(), null, _falls)
 	if _uses_parks:
 		_calm = CalmAreas.of(map, _used, _day, ResistanceDirector.target_ground(map, _day, region_plan))
 	elif _route != null and not first_parks.is_empty():

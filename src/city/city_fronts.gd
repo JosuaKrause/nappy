@@ -111,9 +111,7 @@ func house_doors() -> FrontPlaces:
 			found.add(Vector2(building.house_door(), building.position.y))
 	return found
 
-## How far the middle of a heap stays from the crossings at the ends of its street, in px, and how far apart the places are that are
-## asked of a wall that is no front.
-const _FROM_A_CROSSING := 80.0
+## How far apart the places are that are asked of a wall that is no front, in px.
 const _STEP_ALONG_A_WALL := 16.0
 
 ## **Every wall that could fall into a street today** (`WallFall`), over every house that stands, by the street it would lie in.
@@ -135,8 +133,7 @@ func falls() -> FallPlaces:
 		if not _map.has_street(segment.key()):
 			continue
 		var street := _map.tile_rect_to_world(segment.tile_rect())
-		var inner := street.grow_individual(-_FROM_A_CROSSING, 0.0, -_FROM_A_CROSSING, 0.0) if segment.horizontal \
-				else street.grow_individual(0.0, -_FROM_A_CROSSING, 0.0, -_FROM_A_CROSSING)
+		var inner := WallFall.ground_for_a_heap(street, not segment.horizontal)
 		var near: Array = (by_row if segment.horizontal else by_column).get(roundi(street.position.y if segment.horizontal else street.position.x), [])
 		var far: Array = (by_row if segment.horizontal else by_column).get(roundi(street.end.y if segment.horizontal else street.end.x), [])
 		for building: Building in near:
@@ -162,7 +159,7 @@ func _add_the_falls_of(building: Building, side: WallFall.Wall, inner: Rect2, ke
 					x += _STEP_ALONG_A_WALL
 		_:
 			if is_equal_approx(lot.end.x if side == WallFall.Wall.EAST else lot.position.x, inner.position.x if side == WallFall.Wall.EAST else inner.end.x):
-				var y := minf(lot.end.y - 58.0, inner.end.y)
+				var y := minf(lot.end.y - WallFall.HALF_A_GAP, inner.end.y)
 				while y > maxf(lot.position.y, inner.position.y):
 					places.append(Vector2(middle.x, y))
 					y -= _STEP_ALONG_A_WALL

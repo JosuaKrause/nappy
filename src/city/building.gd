@@ -1034,11 +1034,11 @@ func _is_kept_bare(bay: int) -> bool:
 	return _falls_at >= 0 and bay >= _falls_at - 2 and bay <= _falls_at + 1
 
 ## The bays west of which there is a pier this front could be dealt to fall about: both bays at it in the open, on a house with rooms
-## and a door of its own that has another bay for the door. None on a house of shops, a public building, hers and one of a single
-## floor's height.
+## and a door of its own that has another bay for the door. None on a house of shops and on one that may not lose its front
+## (`_may_lose()`).
 func piers_to_fall_at() -> Array[int]:
 	var found: Array[int] = []
-	if not _may_fall() or _district == GameEnums.BlockPurpose.COMMERCIAL:
+	if not _may_lose(WallFall.Wall.SOUTH) or _district == GameEnums.BlockPurpose.COMMERCIAL:
 		return found
 	var open := _open_bays()
 	for bay in range(2, bays() - 1):
@@ -1047,30 +1047,27 @@ func piers_to_fall_at() -> Array[int]:
 			found.append(bay)
 	return found
 
-## Whether a wall of this house may fall at all: not of hers, a public building in stone, the power station or a yard, and not one
-## that burnt, which day 8's task leads to.
-func _may_fall() -> bool:
-	return _has_rooms() and _stone == null and not _is_home_building and _condition != Condition.BURNT \
+## Whether this house may lose its `side` at all: not hers, a public building in stone, the power station or a yard, not one
+## that burnt, which day 8's task leads to, and none too high for the pictures of a house without that wall (`FallenWall.shows()`).
+func _may_lose(side: WallFall.Wall) -> bool:
+	return FallenWall.shows(side, _floors()) and _has_rooms() and _stone == null and not _is_home_building and _condition != Condition.BURNT \
 			and _district != GameEnums.BlockPurpose.CIVIC
 
 ## Whether its `side` can fall into the street with its heap's middle at `middle`, in the world: gap and heap both lie on this house
 ## (`docs/VISUALS.md`, "A fallen house front") and nothing on its roof stands in the gap or right before it. A south wall falls only
 ## about the pier it was dealt for (`where_its_front_may_fall()`).
 func can_lose(side: WallFall.Wall, middle: Vector2) -> bool:
-	if not _may_fall():
+	if not _may_lose(side):
 		return false
 	var lot := Rect2(global_position - Vector2(_footprint.x * 0.5, _footprint.y), _footprint)
 	if side == WallFall.Wall.NORTH:
 		return middle.x > lot.position.x + 74.0 and middle.x < lot.end.x - 74.0 \
 				and not _has_a_unit_in(Rect2(middle.x - 88.0, lot.position.y - 96.0, 176.0, 192.0))
 	var gap := middle.y - wall_tiles() * TILE
-	if gap - _HALF_A_GAP < lot.position.y - 16.0 or middle.y + _HALF_A_GAP > lot.end.y:
+	if gap - WallFall.HALF_A_GAP < lot.position.y - 16.0 or middle.y + WallFall.HALF_A_GAP > lot.end.y:
 		return false
 	var west := lot.position.x if side == WallFall.Wall.WEST else lot.end.x - 72.0
-	return not _has_a_unit_in(Rect2(west, gap - _HALF_A_GAP, 72.0, _HALF_A_GAP * 2.0 + 70.0))
-
-## Half the length of the gap a side wall leaves, and of its heap.
-const _HALF_A_GAP := 58.0
+	return not _has_a_unit_in(Rect2(west, gap - WallFall.HALF_A_GAP, 72.0, WallFall.HALF_A_GAP * 2.0 + 70.0))
 
 func _has_a_unit_in(part: Rect2) -> bool:
 	if not _knows_its_roof:
@@ -1089,13 +1086,17 @@ var _knows_its_roof := false
 
 ## The world x its front may fall about, or INF for a front that may not.
 func where_its_front_may_fall() -> float:
-	if _falls_at < 0 or not _may_fall():
+	if _falls_at < 0 or not _may_lose(WallFall.Wall.SOUTH):
 		return INF
 	for level in _floors():
 		for bay: int in [_falls_at - 1, _falls_at]:
 			if not _draws_window_at(level, bay):
 				return INF
-	return global_position.x + _bay_west_x(_falls_at)
+	return pier_at(_falls_at)
+
+## The world x of the pier west of bay `bay`.
+func pier_at(bay: int) -> float:
+	return global_position.x + _bay_west_x(bay)
 
 ## The number of the color of its bricks (`Palette.building_wall()`).
 func bricks() -> int:

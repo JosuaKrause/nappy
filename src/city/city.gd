@@ -1015,13 +1015,13 @@ func _deal_the_fronts_that_may_fall(buildings: Array[Building]) -> void:
 	for segment in _map.street_network().segments():
 		if not segment.horizontal or not _map.has_street(segment.key()):
 			continue
-		var street := _map.tile_rect_to_world(segment.tile_rect()).grow_individual(-80.0, 0.0, -80.0, 0.0)
+		var street := WallFall.ground_for_a_heap(_map.tile_rect_to_world(segment.tile_rect()), false)
 		var offered: Array[Vector2i] = []
 		var above: Array = by_foot.get(roundi(street.position.y), [])
 		for n in above.size():
 			var building: Building = above[n]
 			for bay in building.piers_to_fall_at():
-				var x := building.position.x + (bay - building.bays() * 0.5) * CityKit.BAY
+				var x := building.pier_at(bay)
 				if x > street.position.x and x < street.end.x:
 					offered.append(Vector2i(n, bay))
 		if not offered.is_empty():

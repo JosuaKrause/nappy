@@ -43,7 +43,7 @@ func _take(t: TestRunner, seed_of_it: int, taken: Dictionary[int, bool]) -> void
 	for plan: EventPlan in RunCity.events(city).plans():
 		if plan.row().look().picture() != EventDef.Look.COLLAPSED_FRONTAGE:
 			continue
-		var fall := falls.whose_heap_is_at(plan.placed_at(), plan.row().body().loops_as())
+		var fall := _whose_heap(city, falls, plan)
 		if fall == null or taken.has(fall.side()):
 			continue
 		taken[fall.side()] = true
@@ -103,3 +103,11 @@ func _walk(t: TestRunner, her: Stroller, camera: Camera2D, view: Vector2) -> voi
 func _pass(t: TestRunner, ticks: int) -> void:
 	for tick in ticks:
 		await t.get_tree().physics_frame
+
+## The wall of `falls` whose heap `plan` is, or null.
+func _whose_heap(city: City, falls: FallPlaces, plan: EventPlan) -> WallFall:
+	for segment in city.map().street_network().segments():
+		for fall in falls.on(segment.key(), 0):
+			if fall.middle() == plan.placed_at() and fall.heap() == plan.row().body().loops_as():
+				return fall
+	return null
