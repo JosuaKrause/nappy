@@ -1,10 +1,15 @@
 //! The smaller seams: house fronts, the lamps, the cordon and the hands that carry it, a part's day, and the page.
 
-use base::{Cell, CellRect, FrontPlaces, Random, Rect, Vec2};
+use base::{
+    Cell, CellRect, FrontPlaces, Random, Rect, Vec2,
+    floats::{maxf, minf},
+    hash::{self, Hashed},
+    tuning,
+};
 use rows::{
     DaySpec,
     city_kit::{Cage, WindowLook},
-    room_moves,
+    park_person_clock, room_moves,
 };
 
 /// A part that lives a day. The root begins and ends each in the order it lists them, where the old day's flow named
@@ -228,27 +233,117 @@ pub struct StandingMotion {
 }
 
 impl StandingMotion {
-    /// Somebody told apart from the others by this number, at the beginning of a stand.
+    /// The least somebody stands before the weight first goes to one leg, in seconds, so that a stop of a moment is only
+    /// a stop.
+    pub const STANDS_FIRST: f64 = 1.0;
+
+    /// Somebody told apart from the others by this number, at the beginning of a stand. The same number gives the same
+    /// breath and waits.
     pub fn of(number: i64) -> Self {
-        let _ = number;
-        todo!()
+        let seeded = |word| {
+            Random::new(hash::hash_list(&[
+                Hashed::Whole(number),
+                Hashed::Text(word),
+            ]))
+        };
+        let mut chance = seeded("stands");
+        let breath = between(&mut chance, park_person_clock::BREATH);
+        let mut motion = Self {
+            chance,
+            // The eyes draw from a row of their own, so that whoever has none to be seen moves as if there were none.
+            eyes_chance: seeded("blinks"),
+            breath,
+            now: StandsNow::default(),
+            next_leg: StandsOn::Left,
+            next_side: LooksTo::Left,
+            breath_in: 0.0,
+            weight_in: 0.0,
+            look_in: 0.0,
+            eyes_in: 0.0,
+            stood: false,
+            followed_to: 0.0,
+            keeps_the_head_still: false,
+        };
+        motion.begin();
+        motion
     }
     /// He stops here and stands from now on; the draws go on where the last stand left them.
     pub fn begin(&mut self) {
-        let _ = (&mut self.chance, &mut self.eyes_chance, self.breath);
-        let _ = (self.next_leg, self.next_side, self.breath_in, self.look_in);
-        todo!()
+        self.now = StandsNow::default();
+        self.next_leg = if self.chance.randf() < 0.5 {
+            StandsOn::Left
+        } else {
+            StandsOn::Right
+        };
+        self.next_side = if self.chance.randf() < 0.5 {
+            LooksTo::Left
+        } else {
+            LooksTo::Right
+        };
+        self.breath_in = self
+            .chance
+            .randf_range(0.0, self.breath * park_person_clock::BREATH_IN_SHARE);
+        self.weight_in = self
+            .chance
+            .randf_range(Self::STANDS_FIRST, park_person_clock::ON_ONE_LEG.y());
+        self.eyes_in = self.until_the_next_blink();
+        // Past the time somebody stops for her, or whoever lets her pass would look round as she does.
+        self.look_in = self.chance.randf_range(
+            tuning::BUMP_STEP_ASIDE_TIME,
+            park_person_clock::BETWEEN_TURNS.y(),
+        );
     }
     /// So many seconds of a stand go by. Whether anything of it changed.
     pub fn run_on(&mut self, seconds: f64) -> bool {
-        let _ = (seconds, self.weight_in, self.eyes_in);
-        todo!()
+        self.breath_in -= seconds;
+        self.weight_in -= seconds;
+        self.look_in -= seconds;
+        self.eyes_in -= seconds;
+        let next = minf(
+            minf(self.breath_in, self.weight_in),
+            minf(self.look_in, self.eyes_in),
+        );
+        if next > 0.0 {
+            return false;
+        }
+        while self.breath_in <= 0.0 {
+            self.now.breathes_out = !self.now.breathes_out;
+            let share = if self.now.breathes_out {
+                1.0 - park_person_clock::BREATH_IN_SHARE
+            } else {
+                park_person_clock::BREATH_IN_SHARE
+            };
+            self.breath_in += self.breath * share;
+        }
+        while self.weight_in <= 0.0 {
+            self.shift_the_weight();
+        }
+        while self.look_in <= 0.0 {
+            self.turn_the_head();
+        }
+        while self.eyes_in <= 0.0 {
+            self.now.has_its_eyes_shut = !self.now.has_its_eyes_shut;
+            self.eyes_in += if self.now.has_its_eyes_shut {
+                park_person_clock::BLINK
+            } else {
+                self.until_the_next_blink() - park_person_clock::BLINK
+            };
+        }
+        true
     }
     /// It is `now` on his owner's clock and he stands or does not: he begins a stand, or the time since he was last
     /// followed goes by. Whether anything of it changed.
     pub fn follow(&mut self, stands: bool, now: f64) -> bool {
-        let _ = (stands, now, self.stood, self.followed_to);
-        todo!()
+        let mut changed = false;
+        if stands && self.stood {
+            changed = self.run_on(maxf(now - self.followed_to, 0.0));
+        } else if stands {
+            self.begin();
+            changed = true;
+        }
+        self.stood = stands;
+        self.followed_to = now;
+        changed
     }
     /// He looks at her and not about.
     pub fn keep_the_head_still(&mut self, is_kept: bool) {
@@ -262,6 +357,43 @@ impl StandingMotion {
         };
         StandsNow { looks, ..self.now }
     }
+
+    fn until_the_next_blink(&mut self) -> f64 {
+        between(&mut self.eyes_chance, park_person_clock::BETWEEN_BLINKS)
+    }
+    /// Onto one leg, and from it to the other by way of both.
+    fn shift_the_weight(&mut self) {
+        if self.now.weight != StandsOn::Both {
+            self.now.weight = StandsOn::Both;
+            self.weight_in += park_person_clock::ON_BOTH_LEGS;
+            return;
+        }
+        self.now.weight = self.next_leg;
+        self.next_leg = match self.now.weight {
+            StandsOn::Left => StandsOn::Right,
+            StandsOn::Right | StandsOn::Both => StandsOn::Left,
+        };
+        self.weight_in += between(&mut self.chance, park_person_clock::ON_ONE_LEG);
+    }
+    /// To one side and back ahead, the next time to the other.
+    fn turn_the_head(&mut self) {
+        if self.now.looks != LooksTo::Ahead {
+            self.now.looks = LooksTo::Ahead;
+            self.look_in += between(&mut self.chance, park_person_clock::BETWEEN_TURNS);
+            return;
+        }
+        self.now.looks = self.next_side;
+        self.next_side = match self.now.looks {
+            LooksTo::Left => LooksTo::Right,
+            LooksTo::Right | LooksTo::Ahead => LooksTo::Left,
+        };
+        self.look_in += between(&mut self.chance, park_person_clock::HELD_TURN);
+    }
+}
+
+/// A wait between the two ends of a pair.
+fn between(chance: &mut Random, ends: Vec2) -> f64 {
+    chance.randf_range(ends.x(), ends.y())
 }
 
 /// The lessons' routes of the first days, by the walk a day has. Implemented by `routes`; asked where a day is dressed
