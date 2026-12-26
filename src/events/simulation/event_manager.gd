@@ -568,12 +568,15 @@ signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 ## event that is solid now (`EventInstance.is_solid()`) and whose body (`body_position()`) stops her within the
 ## stretch (`EventInstance.solid_box()`), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
 ## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
+##
+## **The bubble asks on every tick**, so the size a box is made of is kept by the body's stance and its row, and the box
+## is asked first since it leaves few to ask the rest of.
 func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
 	for instance in world.instances():
-		if instance.is_gone() or not instance.is_solid():
+		if not stretch.intersects(instance.solid_box()):
 			continue
-		if stretch.intersects(instance.solid_box()):
+		if not instance.is_gone() and instance.is_solid():
 			found.append(instance)
 	return found
 
