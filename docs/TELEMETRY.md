@@ -555,14 +555,14 @@ the HUD draws, so a log entry and the screen never disagree.
 watched by the observer a day has, so what a day writes about the walk the escape writes too:
 
 ```
-day 15 Escape the building  run seed 1674637177  length 180.0s
-   0.0  start    entered the building at (129,2), facing 0°
-   4.2  cue      edge badge: masked_pursuer at 421px, closing 130px/s
-   5.9  cue      edge badge gone: masked_pursuer after 1.7s, now 175px away
-   6.2  near     masked_pursuer at (132,5), 120px, exc 1, in 5.5/s (crowd 0.0, events 10.2), sleep 100
-   6.9  lost     lost_hard_fail in the building after 6.9s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 25px
+day 15 Escape the building  run seed 7351  length 180.0s
+   0.0  start    entered the building at (7,1), facing 0°
+   9.6  cue      edge badge: masked_pursuer at 1686px, closing 176px/s
+  10.0  cue      edge badge gone: masked_pursuer after 0.4s, now 229px away
+  10.2  near     masked_pursuer at (196,5), 182px, exc 0, in 0.0/s (crowd 0.0, events 0.8), sleep 100
+  11.2  lost     lost_hard_fail in the building after 11.2s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 19px
 
-day 15 Escape the building  run seed 1674637177  length 180.0s
+day 15 Escape the building  run seed 7351  length 180.0s
    0.0  start    restarted the building at (7,1), facing 0°
 ```
 
@@ -728,7 +728,7 @@ is made as the warning goes up, so the first line already knows.
 | `chase` | observer | **The one encounter with a right answer, and whether she played it** — two lines per pursuit: it came for her, and how it ended. How close it actually got, how long of it she spent running, and which way it ended: it gave up, it stopped chasing, or — the man an investigating patrol car let out, whose catch is a cost rather than the end of the day — it reached her and stopped her. **A warning is not a chase** (inbox #764 in minty-lemur): a pursuer that waited for her warns for as long as she is inside its radius (`EventInstance.warns_by_radius()`), and its warning is two lines of its own — it warned her, and its warning ended after so long and how close it came, in its charge, with her out of its radius, or without a charge — so the chase's two lines start at the charge. **A man a van lets out for a passer-by is not a chase**: he never comes for her, so he writes no `chase` line and his `taken` line is what he did. The page's charging counters ("The page counts visits") count a warning and a charge apart for the same reason. Without it a trace has an event being sited, four distances and a death, all of them about the **world**, when the question is about the **exchange** |
 | `idle` | observer | **Standing still, and what it bought** — how long, on what ground, and what the two meters did across it. Written when the stand ends, like `cue`, because the duration is the point. Standing still emits nothing, so without this entry it shows up in a trace as a *gap between two lines* |
 | `blocked` | observer | **Is she stuck, or standing on purpose?** Movement input held for about a second while she goes nowhere — the direction, how long, and where. `idle` already covers the legitimate stand-still, no direction held; without this one an immobile rig's log reads exactly like a run, and a person pressing into a blocker the engine never stopped them at has no trace of having done it |
-| `cue` | observer; `HintWatch` for a thought bubble | **What was she warned about, and for how long** — the mark over her head and the screen-edge badges, each written when the span ends so the duration is on the line. A thought bubble going up (`HintWatch`, through the run's trace, written when it goes up) is a `cue` line too: `thought bubble: <hint> (show N)`, or `thought bubble: <hint>/<row> (show N), case <case>` for a thing she has seen (the hint and the thing's row; the case is `cross` or `keep_away`). A bubble that becomes obsolete (she already does what it asks, or its arrow is untrue) says so when its second begins: `thought bubble: <hint> obsolete after 1.84 s`, the seconds it had stood; it goes a second later and fades out over its last 0.4 s, which writes nothing. A bubble that had not stood long enough to read when a higher hint replaced it, or when it became obsolete (judged at that moment), gives its show back and says so in a `cue` line: `thought bubble: <hint> replaced after 0.07 s, its show given back` (or `taken down after`, or `withheld after` for one that waited under the exclamation mark and could no longer go up). A cue is a claim about a moment, and a complaint about a cue's *timing* is invisible to a trace that writes only what was marked |
+| `cue` | observer; `HintWatch` for a thought bubble | **What was she warned about, and for how long** — the mark over her head and the screen-edge badges, each written when the span ends so the duration is on the line. A thought bubble going up (`HintWatch`, through the run's trace, written when it goes up) is a `cue` line too: `thought bubble: <hint> (show N)`, or `thought bubble: <hint>/<row> (show N), case <case>` for a thing she has seen (the hint and the thing's row; the case is `cross` or `keep_away`). A bubble that becomes obsolete (she already does what it asks, or its arrow is untrue) says so when its second begins: `thought bubble: <hint> obsolete after 1.84 s`, the seconds it had stood; it goes a second later and fades out over its last 0.4 s, which writes nothing. A bubble that had not stood long enough to read when a higher hint replaced it, or when it became obsolete (judged at that moment), gives its show back and says so in a `cue` line: `thought bubble: <hint> replaced after 0.07 s, its show given back` (or `taken down after`, or `withheld after` for one that waited under the exclamation mark and could no longer go up). The walk home's thought (`head_home`) is counted only once seen, so it writes three other forms: `thought bubble: head_home (counted once seen)` as it goes up, `thought bubble: head_home seen (show 1)` once it has stood a second, and, replaced, taken down or withheld before that, the lines above ending `, not counted` in place of `, its show given back`. A cue is a claim about a moment, and a complaint about a cue's *timing* is invisible to a trace that writes only what was marked |
 | `frame` | observer | **What the frames cost on the device this was played on** — once a second, the frame rate, the worst single frame in that second, the draw calls, renderable objects and primitives the renderer was handed, and the milliseconds spent in `_process` and `_physics_process`. The one entry that is about the machine rather than about the day, and the only way a session played on a phone or on the web page can be read back at all. See "What a frame cost" below |
 | `spike` | observer | **Under `--spikes` only: which frame in the second ran past twice the mean of the frames before it, and what the game did in it.** The frame's own length and that mean, in milliseconds, followed by what changed since the previous frame — her tile or the count of live event instances — or "nothing else changed that frame" when neither did. At most one line a second, the worst of that second if more than one frame qualified. See "What a frame cost" below |
 | `texture` | `AtlasLibrary`, `GroundLayers` | **When a baked page arrived, when it went, and what each cost** — two lines per page, `atlas page 'ui' loaded in the startup: 1.4 ms, 262 x 392` when it is read from disk and `atlas page 'father' released after 31.7 s: 366 x 242` when the last reference drops it. The load line names the moment it happened in — `startup`, `day brief`, `escape`, or `OUTSIDE` for a read with no loading window open, which is also an engine error — and the release line says how long the page was resident. **One line each per page, not per call**: an `acquire()` of a page already resident reads nothing and a release above the last frees nothing, so neither writes. The ground's own sheet adds a third shape, `ground composed: …`, with how many sources it covers, how many distinct pictures those are, its pixel size and what the whole build cost. Together they are what say whether a picture was there before it was drawn rather than arriving in the frame that wanted it |
@@ -762,7 +762,9 @@ question, and it is one subtraction.
 ### What a frame cost
 
 The `frame` entry, once a second, written by the observer's `FrameWatch`
-(`src/telemetry/frame_watch.gd`), which the observer hands each frame's length:
+(`src/telemetry/frame_watch.gd`), which the observer hands each frame's real length, read
+off the machine's clock since a frame's own delta leaves out the ticks a slow frame does not catch up
+on (`docs/ARCHITECTURE.md`, "A device that falls behind"); a pause is no frame:
 
 ```
   12.0  frame    fps 118, worst frame 22.4ms, draws 342, objects 351, primitives 4120, process 4.21ms, physics 0.83ms
@@ -789,7 +791,7 @@ engine keeps the longest `_process` interval and the longest physics tick it saw
 second and hands each over once a second, replacing the last (`docs/DECISIONS.md`, M138, what the
 readout's `process` and `physics` lines measure); the `process` interval runs from the start of
 `_process` through the rendering server's own `sync()` and `draw()`, so it carries the render
-submit. `worst frame` (the observer's own longest `_process` delta over the same second) and
+submit. `worst frame` (the observer's own longest time from one `_process` to the next over the same second) and
 `process` (the engine's own worst interval, render submit included) are therefore two readings of
 the same hitch from two sides, and read close together whenever the render submit is not where
 the second's cost fell.
@@ -825,7 +827,7 @@ anything at all.
 
 `frame` gives the engine's own per-second maximum, and the engine cannot say *when in the second*
 that maximum fell or what the game was doing at the time. Under `--spikes`, the observer's frame
-watch keeps the same second's running mean of its frame deltas — the mean of every frame already seen since
+watch keeps the same second's running mean of its frame lengths — the mean of every frame already seen since
 the last report, reusing `frame`'s own interval rather than a window of its own — and remembers
 whichever frame ran past twice that mean, the worst one if more than one did:
 
@@ -849,7 +851,7 @@ into the next reads:
 
 `"nothing else changed that frame"` means only that the watched tile and live count did not
 change. It cannot exclude other game work, or a retirement and spawn that leave the live count
-unchanged. The legacy delta is simulation time; the counters on the once-a-second `frame` line
+unchanged. The length is real time; the counters on the once-a-second `frame` line
 belong to the reporting frame. Use the raw trace below for temporal attribution. **A picture
 arriving late is not among the answers because it cannot happen**: every page a day draws is held
 from the boot's own loading window, and one read outside a window writes its own `texture` line
@@ -984,7 +986,10 @@ the scenery queue's updates and how far past its budget they ran (`scenery_over_
 jobs it ran by kind (`jobs_ground`, `jobs_building`, `jobs_prop` for every other registered item,
 `jobs_shadow`, `jobs_decal`) with the guard's synchronous preparations apart
 (`guard_preparations`), whether the frame was drawn, the renderer's draw calls, objects and
-primitives, the crowd and live-event counts, her position, the day and the process frame.
+primitives, the crowd and live-event counts, her position, the day, the process frame and whether it is the
+opening shot's (`opening_shot`). A row's `physics_steps` is at most the project's
+`physics/common/max_physics_steps_per_frame`; a run of rows at that number is a device on which the
+world runs slower than real time.
 
 **What `draw` holds is counted, not timed.** *(2026-10-04, jolly-trout, #541: "Can we get more
 granular mobile measurements or would that break up things that are currently drawn together into
@@ -1005,8 +1010,11 @@ a row with 0 means the engine reported nothing, and `environment.render_cpu_repo
 any row held a value, so a build that does not report it says so rather than looking like a fast
 renderer.
 
-**Only play is kept**: a frame that is paused, on the title or on a summary is timed, so the
-phases stay in step, but not stored. The storage is a preallocated ring of `FrameLedger.CAPACITY`
+**Only play and day 1's opening shot are kept**: a frame that is paused, on the title or on a
+summary is timed, so the phases stay in step, but not stored. A row's `opening_shot` is 1 in a
+frame of the shot (inbox #2808: "The intro camera movement is very laggy on the phone now") and 0
+in play; the summary reads both together, her position in the shot's rows is where
+she waits behind her door, and the row's place on the camera's way is its time from the first of them. The storage is a preallocated ring of `FrameLedger.CAPACITY`
 rows (about five minutes at 60 frames a second, `src/telemetry/frame_ledger.gd`) that keeps the
 most recent frames and counts what it overwrote; it survives a held restart, so a recording that
 caught a stutter is not lost to the restart after it. Nothing in it allocates, prints or touches
@@ -1249,7 +1257,8 @@ unwritable runs are refused without fabricating images. The capture is `BurstRec
 (`TelemetryScreen`, the game's viewport, which can draw nothing headless), the engine's clock and
 the tree's timers, and the run's `asked/` folder at each start; `tests/test_burst_capture.gd` hands
 it a screen whose frames it draws, a clock it moves and a scratch folder. Run `./tools/clip.sh` to scan the whole
-telemetry folder and convert bursts whose sibling MP4 is missing, without deleting their PNGs.
+telemetry folder and convert each burst that has no clip yet into `<burst>.clip.webp` beside it (`--mp4`
+for an MP4 to watch), without deleting their PNGs.
 The scan skips active captures and existing videos; ended partial sequences with frames are
 eligible too. Pass a burst folder to select one sequence. If there is nothing to convert, the
 command reports that and succeeds.
@@ -1379,7 +1388,8 @@ build has nothing in `project.godot` to reach:
   `physics` above cannot show, since both are the engine's own once-a-second worst (M138, above)
   and cannot say *which* frame in that second was the long one, or what the fourteen ordinary
   frames around it looked like. Fed from `DebugReadout._process()`'s own `delta`, not from
-  `FrameCost`, because a number that already discarded 239 of the last 240 readings cannot be un-discarded. One
+  `FrameCost` (that delta is the world's time, so past two ticks a frame a bar still clips and only the mean
+  line reads low), because a number that already discarded 239 of the last 240 readings cannot be un-discarded. One
   bar per frame, one design pixel wide, newest at the right, in a 240 by 48 design-pixel box: height
   scaled so a 33.3ms (30fps) frame reaches the top and anything longer clips, with two thin
   reference lines at 16.7ms (labelled `60`) and 33.3ms (labelled `30`) and a third, unlabelled

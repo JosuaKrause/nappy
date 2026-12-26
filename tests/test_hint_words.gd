@@ -3,7 +3,7 @@ extends RefCounted
 ## lookup, so it is built with nothing. Held: every hint of `HintKind` that is not about a thing seen or a door has a
 ## line, with and without a direction (walking the enum, so a ninth hint without words fails; the two about a thing
 ## need its case and its name); the wrong way says one line while its arrow is up, whichever way it
-## points, and another once it is off; an id no hint has says nothing; `every_line()` lists each line once; a thing's line names
+## points, another for that on a shut street, and a third once it is off; an id no hint has says nothing; `every_line()` lists each line once; a thing's line names
 ## the thing and, where it is loud, what it does; and no thought speaks to a listener or says a timing. The
 ## words are settings, so no check holds a sentence's wording.
 
@@ -25,13 +25,14 @@ func run(t: TestRunner) -> void:
 func _says_by_name(kind: HintKind.Kind) -> bool:
 	return kind == HintKind.Kind.WALK_WIDE or kind == HintKind.Kind.WALK_THROUGH_HUT
 
-## **A door she may walk through says what is true of it**: a checkpoint's hut has a hut to walk through, its line
-## is listed, and a door she has no name for says nothing.
+## **A door she may walk through says what is true of it**: a checkpoint's booth is a gatehouse to her *(inbox #436 in
+## minty-hedgehog: "We should us "gatehouse" instead of "hut".")*, its line is listed, and a door she has no name for says
+## nothing.
 func _test_each_door_she_may_walk_through_has_its_own_line(t: TestRunner) -> void:
 	var words := HintWords.new()
 	var through := HintKind.id_of(HintKind.Kind.WALK_THROUGH_HUT)
 	var hut := words.line_for(through, Vector2i.ZERO, &"", WalkThroughHutWatcher.HUT)
-	t.check(hut.to_lower().contains("hut"), "the hut's line speaks of a hut")
+	t.check(hut.to_lower().contains("gatehouse"), "the hut's line speaks of a gatehouse")
 	t.check(words.every_line().has(hut), "and it is listed")
 	t.check(words.line_for(through, Vector2i.ZERO) == "" and words.line_for(through, Vector2i.ZERO, &"", &"no_such_door") == "",
 			"a door she has no name for says nothing")
@@ -72,8 +73,16 @@ func _test_the_wrong_way_says_the_same_whichever_way_its_arrow_points(t: TestRun
 	for direction in FOUR:
 		t.check(words.line_for(wrong_way, direction) == with_arrow,
 				"the wrong-way line with the arrow pointing %s is the line for every arrow" % direction)
+	var shut := words.line_for(wrong_way, Vector2i.LEFT, BackToRouteWatcher.SHUT_WAY)
+	t.check(shut != "" and shut != with_arrow, "on a shut street it says another line than on a way that goes on")
+	for direction in FOUR:
+		t.check(words.line_for(wrong_way, direction, BackToRouteWatcher.SHUT_WAY) == shut,
+				"the shut street's line with the arrow pointing %s is the line for every arrow" % direction)
+	t.check(words.every_line().has(shut), "the shut street's line is listed")
 	var without := words.line_for(wrong_way, Vector2i.ZERO)
-	t.check(without != "" and without != with_arrow, "with no arrow it says its other line")
+	t.check(without != "" and without != with_arrow and without != shut, "with no arrow it says its other line")
+	t.check(words.line_for(wrong_way, Vector2i.ZERO, BackToRouteWatcher.SHUT_WAY) == without,
+			"and the same one on a shut street")
 
 func _test_an_id_no_hint_has_says_nothing(t: TestRunner) -> void:
 	t.check(HintWords.new().line_for(&"no_such_hint", Vector2i.LEFT) == "", "an unknown id says nothing")

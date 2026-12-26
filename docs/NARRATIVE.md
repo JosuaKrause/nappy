@@ -13,8 +13,10 @@ stays fixed through every day, retry and escape; it changes no route, rules or s
 
 The parent is **Peregrine**, in either presentation. The baby is **Wren**.
 
-They are the only proper nouns in the game — the city has no name, the country has no name, and
-nobody on the other side of a checkpoint is ever given one. Two is what the premise can afford:
+They are the only names of anybody in the game — the city has no name, the country has no name, and
+nobody on the other side of a checkpoint is ever given one. The two ways out of the city carry a
+plate each, NORTH TUNNEL and SOUTH BRIDGE, which say on which side of the city they lie and not
+which city it is. Two is what the premise can afford:
 a name says who somebody is to *you* without saying where they are or which side they are on,
 which is the one piece of explaining that costs nothing.
 
@@ -220,9 +222,9 @@ front of the station's two-tile door short of their two far outer corners (57.7p
 "the acceptance radius centered at the door should have a large enough radius for half the
 sidewalk to be covered"; the player, on the station's corners: "for now let's just use my word on
 the radii"), the
-ellipse at the swing frame's base, whose semi-axes are half the frame's picture's width and half
-its height, so it spans the picture (`Prop.swing_frame_base()`, 28 by 17px, 56 by 34px across),
-with the oval of shadow under each of its A-frames inside it, her body has to touch, and day 9's
+ellipse at the swings' base (`Playground.swing_reach()`, semi-axes of 60 by 30px round the middle of the ground they cover, 80 by
+26px), which her body has to touch and does wherever the swings stop her, at their ends and corners too, where the
+stroller before her holds her 22px off, and day 9's
 crossing, which is done by going through the door and never by standing near it. *(2026-10-03, [quiet-yak](playtests/2026-10-03-quiet-yak.md), inbox #484, #487, #489 and #492: "the red arrows should point to the actual item -- however, the radius of
 acceptance should be big enough to be possible to do" · "No! Never besides the item!" · "Should
 trigger on the action not on a proximity test" · "Place an ellipse at its base. That's the area to
@@ -263,7 +265,9 @@ touch".)*
   above it he never notices them on their way to it; between them, which side the player
   approaches from decides whether he notices them before they touch it. He stands where he has a
   clear line to the roadblock, since he notices her only along one, and on the far side of it from
-  the way she comes, so she reaches it before she comes near him. The way she comes is decided
+  the way she comes, so she reaches it before she comes near him. A large garbage heap may stand on
+  that line: then he may not notice her at the roadblock, and comes after her once she has done the
+  task. The way she comes is decided
   once, the first moment the roadblock she approaches is on screen, and kept: walking round it
   afterwards does not move him to its other side. Before then the side follows where she stands,
   and only where the far side has no spot at all is the task's own guard put on her side. Nothing

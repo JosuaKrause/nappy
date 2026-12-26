@@ -62,25 +62,25 @@
     }
   },
   "playback": {
-    "walk": "2.13e0.47s0.47n8.09e6.08w22.11s",
-    "duration": 29.95,
-    "capture_at": 24.03,
+    "walk": "1.58e0.35s0.35n6.5e5.01w16.75s",
+    "duration": 23.9,
+    "capture_at": 19.95,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
       {"tick":1,"subject":"mark","condition":"unarrowed"},
       {"tick":1,"subject":"player","condition":"beyond","at":"mark","distance":150},
-      {"tick":88,"subject":"mark","condition":"done"},
-      {"tick":88,"subject":"task","condition":"offered"},
-      {"tick":88,"subject":"task","condition":"arrowed"},
-      {"tick":88,"subject":"task","condition":"off_screen"},
-      {"tick":88,"subject":"task","condition":"beyond","at":"mark","distance":540},
-      {"tick":88,"subject":"task","condition":"near","at":"mark","distance":900},
-      {"tick":715,"subject":"task","condition":"offered"},
-      {"tick":865,"subject":"task","condition":"done"},
-      {"tick":865,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":890,"subject":"row:robber_giving_chase","condition":"pursuing"},
-      {"tick":896,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
-      {"tick":459,"subject":"player","condition":"crowd","walkers":1,"cars":1}
+      {"tick":65,"subject":"mark","condition":"done"},
+      {"tick":65,"subject":"task","condition":"offered"},
+      {"tick":65,"subject":"task","condition":"arrowed"},
+      {"tick":65,"subject":"task","condition":"off_screen"},
+      {"tick":65,"subject":"task","condition":"beyond","at":"mark","distance":540},
+      {"tick":65,"subject":"task","condition":"near","at":"mark","distance":900},
+      {"tick":595,"subject":"task","condition":"offered"},
+      {"tick":695,"subject":"task","condition":"done"},
+      {"tick":695,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":706,"subject":"row:robber_giving_chase","condition":"pursuing"},
+      {"tick":713,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
+      {"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
   },
   "context": {

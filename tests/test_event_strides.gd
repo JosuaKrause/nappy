@@ -40,18 +40,13 @@ const WALK: PackedVector2Array = [
 
 ## Every family that gained a stride this round, its "a" and "b" tables paired so the
 ## completeness, distinctness and "differs from a" checks below run once over the whole set.
-## Neither `cafe_sitter` nor `busker` is here: their own idle-timer alternation is checked in its
+## `busker` is not here: his own idle-timer alternation is checked in its
 ## own section rather than folded into the distance-driven gait checks every entry here shares.
 const GAIT_FAMILY_DICTS := {
-	"person": [EventPictures.PERSON_BY_VIEW, EventPictures.PERSON_BY_VIEW_B],
-	"yeller": [EventPictures.YELLER_BY_VIEW, EventPictures.YELLER_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
-	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
 	"chatting_mother_walking":
 			[EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW, EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW_B],
 	"cat_running": [EventPictures.CAT_RUNNING_BY_VIEW, EventPictures.CAT_RUNNING_BY_VIEW_B],
-	"dog": [EventPictures.DOG_BY_VIEW, EventPictures.DOG_BY_VIEW_B],
-	"charging_dog": [EventPictures.CHARGING_DOG_BY_VIEW, EventPictures.CHARGING_DOG_BY_VIEW_B],
 	"cyclist": [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B],
 	"pelican_cyclist": [EventPictures.PELICAN_BY_VIEW, EventPictures.PELICAN_BY_VIEW_B],
 	"mouse": [EventPictures.MOUSE_BY_VIEW, EventPictures.MOUSE_BY_VIEW_B],
@@ -60,7 +55,6 @@ const GAIT_FAMILY_DICTS := {
 }
 
 const IDLE_FAMILY_DICTS := {
-	"cafe_sitter": [EventPictures.CAFE_SITTER_BY_VIEW, EventPictures.CAFE_SITTER_BY_VIEW_B],
 	"busker": [EventPictures.BUSKER_BY_VIEW, EventPictures.BUSKER_BY_VIEW_B],
 }
 
@@ -73,10 +67,6 @@ func run(t: TestRunner) -> void:
 	_test_waiting_robber_holds_frame_a(t)
 	_test_chatting_mother_freezes_gait_when_talking(t)
 	await _test_crouched_cat_never_reads_the_running_b_frame(t)
-	_test_dog_walker_and_dog_share_one_phase(t)
-	_test_the_normal_dog_has_three_pictures_in_four_beats(t)
-	_test_a_walking_normal_dog_steps_rests_and_steps_the_other_way(t)
-	await _test_a_standing_normal_dog_rests(t)
 	_test_idle_families_alternate_on_time_without_moving(t)
 	_test_idle_phase_offset_differs_by_siting(t)
 	_test_gait_and_idle_phase_reset_on_setup(t)
@@ -101,7 +91,7 @@ func _test_b_tables_are_complete(t: TestRunner) -> void:
 					"%s has a resolving idle-frame %s view" % [name, view])
 
 ## Every family with a b table draws something different from its own a frame at every view — the
-## walker precedent's own "legs and shoes cross" (or the sitters' lean, or the busker's raised
+## walker precedent's own "legs and shoes cross" (or the busker's raised
 ## hand) has to actually be a different picture, not a second preload of the same source.
 func _test_b_tables_differ_from_a_per_view(t: TestRunner) -> void:
 	for name: String in GAIT_FAMILY_DICTS:
@@ -125,11 +115,11 @@ func _heading_for_sector(sector: int) -> Vector2:
 ## A moving event alternates: starts on frame a before it has covered any ground, crosses into
 ## the mid-stride frame as it walks, and returns to the rest frame later in the same stride — the
 ## events' own two-frame stride, `sin(phase * 2.0) > 0.0`, read here through `gait_is_stepping()` rather than
-## re-derived, exactly as `_draw_dog_walker()` reads it. The look is asked round a fake event
+## re-derived, exactly as a look with two frames reads it. The look is asked round a fake event
 ## walked through `WALK`.
 func _test_moving_instance_alternates_gait_frames(t: TestRunner) -> void:
 	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
+	var look := event.look_for(Shipped.rows().by_id("chatting_mother"))
 	t.check(not look.gait_is_stepping(), "starts on frame a before it has moved at all")
 	var saw_b := false
 	var saw_a_again := false
@@ -139,7 +129,7 @@ func _test_moving_instance_alternates_gait_frames(t: TestRunner) -> void:
 			saw_b = true
 		elif saw_b:
 			saw_a_again = true
-	t.check(saw_b, "crosses into the mid-stride frame as it walks (dog_walker at 32px/s)")
+	t.check(saw_b, "crosses into the mid-stride frame as she walks")
 	t.check(saw_a_again, "and back to the rest frame later in the same walk")
 	event.free()
 
@@ -219,157 +209,13 @@ func _test_crouched_cat_never_reads_the_running_b_frame(t: TestRunner) -> void:
 			"the crouch and the running b frame are not the same picture regardless")
 	instance.free()
 
-## "Actor and held thing swap frames together": the dog walker's person and dog read one shared
-## `_gait_phase`, so the dog is on one of its two steps exactly while the walker is mid-stride and
-## on its rest exactly while he is on his rest frame — asked here through the same two queries
-## `_draw_dog_walker()` reads, over a walk long enough to pass through every beat.
-func _test_dog_walker_and_dog_share_one_phase(t: TestRunner) -> void:
-	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
-	var rest: String = EventPictures.dog_picture("side", false, false)
-	var agreed := true
-	for point: Vector2 in WALK.slice(1):
-		_walk_to(event, point)
-		var stepping := look.gait_is_stepping()
-		var person_frame: String = EventPictures.PERSON_BY_VIEW_B["side"] if stepping \
-				else EventPictures.PERSON_BY_VIEW["side"]
-		var dog_frame := EventPictures.dog_picture("side", stepping, look.gait_is_second_half())
-		if (person_frame == EventPictures.PERSON_BY_VIEW_B["side"]) == (dog_frame == rest):
-			agreed = false
-	t.check(agreed, "the walker is mid-stride exactly while the dog is on a step, never on its rest")
-	event.free()
-
-## The normal dog walks step, rest, opposite step, rest on three pictures per view *(2026-09-27,
-## teal-marmot: "the normal dog should have three frames. we have the resting one now and one leg
-## forward. now we need one frame with the other leg forward")*. The side and diagonals rest on b
-## and take the opposite step on c; front and back rest on their neutral c and take the opposite
-## step on b, because their a and b already reach with opposite leg pairs.
-func _test_the_normal_dog_has_three_pictures_in_four_beats(t: TestRunner) -> void:
-	var expected := {
-		"side": ["events/dog", "events/dog_b", "events/dog_c", "events/dog_b"],
-		"front_diagonal": ["events/dog_front_diagonal", "events/dog_front_diagonal_b",
-				"events/dog_front_diagonal_c", "events/dog_front_diagonal_b"],
-		"back_diagonal": ["events/dog_back_diagonal", "events/dog_back_diagonal_b",
-				"events/dog_back_diagonal_c", "events/dog_back_diagonal_b"],
-		"front": ["events/dog_front", "events/dog_front_c", "events/dog_front_b",
-				"events/dog_front_c"],
-		"back": ["events/dog_back", "events/dog_back_c", "events/dog_back_b", "events/dog_back_c"],
-	}
-	t.check(expected.size() == VIEWS.size(), "every view is asked about")
-	for view in VIEWS:
-		var beats: Array = expected[view]
-		var drawn := [
-			EventPictures.dog_picture(view, true, false),
-			EventPictures.dog_picture(view, false, false),
-			EventPictures.dog_picture(view, true, true),
-			EventPictures.dog_picture(view, false, true),
-		]
-		t.check(drawn == beats, "the %s dog walks %s (got %s)" % [view, beats, drawn])
-		var distinct := {}
-		for picture: String in drawn:
-			distinct[picture] = true
-		t.check(distinct.size() == 3, "the %s dog draws three different pictures" % view)
-
-## A walking dog walker's dog goes through the four beats in order — step, rest, opposite step,
-## rest — and each beat lasts the same ground, a quarter of a turn of `_gait_phase` at
-## `GAIT_RATE`, which is when the walker's own two frames swap as well. The loose dog reads the
-## same queries at its own speed. The order is the look's, asked round a fake event walked through
-## `WALK`; the beat's ground is the event's own stride, read off a real dog walker walked tick by
-## tick.
-func _test_a_walking_normal_dog_steps_rests_and_steps_the_other_way(t: TestRunner) -> void:
-	var beat := PI / 2.0 / EventInstance.GAIT_RATE
-	var cycle := ["events/dog", "events/dog_b", "events/dog_c", "events/dog_b"]
-	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
-	var shown: Array[String] = []
-	for point: Vector2 in WALK.slice(1):
-		_walk_to(event, point)
-		var now := EventPictures.dog_picture("side", look.gait_is_stepping(),
-				look.gait_is_second_half())
-		if shown.is_empty() or shown[-1] != now:
-			shown.append(now)
-	t.check(shown.size() >= 9, "the walk passed through two whole cycles (%d beats)" % shown.size())
-	t.check(not shown.is_empty() and shown[0] == cycle[0], "the first step comes first")
-	var in_order := true
-	for k in shown.size():
-		if shown[k] != cycle[k % 4]:
-			in_order = false
-	t.check(in_order, "the beats run step, rest, opposite step, rest (%s)" % [shown])
-	event.free()
-	var route := PackedVector2Array([Vector2.ZERO, Vector2(900.0, 0.0)])
-	var instance := EventInstance.new()
-	instance.setup(Shipped.rows().by_id("dog_walker"), Vector2.ZERO, route,
-			Vector2.RIGHT)
-	var beats: Array[int] = []
-	var changed_at: Array[float] = []
-	for i in 900:
-		instance.step(STEP)
-		var quarter := int(instance.gait_phase() / (PI / 2.0))
-		if beats.is_empty() or beats[-1] != quarter:
-			beats.append(quarter)
-			changed_at.append(instance.path_travelled())
-	var even := true
-	for k in range(1, changed_at.size() - 1):
-		if absf(changed_at[k + 1] - changed_at[k] - beat) > 1.0:
-			even = false
-	t.check(changed_at.size() >= 9, "the stride passed through two whole cycles of beats")
-	t.check(even, "each beat is %.1fpx of ground" % beat)
-	instance.free()
-
-## Standing still is the rest pose, not a step held mid-air: before a dog walker has covered any
-## ground, and whenever the last tick saw none, whatever half of the stride the phase happens to be
-## sitting in. The walker is sent off (`leave_for_a_completed_task()`) and stepped the way its
-## manager steps it until its stride is on a step in each half, then given a tick that covers no
-## ground (a step of no time), and the dog it draws on real frames is on its rest picture.
-func _test_a_standing_normal_dog_rests(t: TestRunner) -> void:
-	# The heading each view is drawn from.
-	var headings := {"side": Vector2.RIGHT, "front": Vector2.DOWN, "back": Vector2.UP,
-			"front_diagonal": Vector2(1.0, 1.0).normalized(),
-			"back_diagonal": Vector2(1.0, -1.0).normalized()}
-	for view: String in headings:
-		var instance: EventInstance = await DrawnEvent.stand(t,
-				Shipped.rows().by_id("dog_walker"),
-				false, null, null, DrawnEvent.AT, headings[view])
-		instance.leave_for_a_completed_task()
-		var rest: String = EventPictures.dog_picture(view, false, false)
-		t.check(_the_dog_drawn(instance) == [rest],
-				"a %s dog that has not moved stands in its rest pose" % view)
-		for second_half: bool in [false, true]:
-			var half := "second" if second_half else "first"
-			var walked := 0
-			while not _on_a_step(instance, second_half) and walked < 2000:
-				instance.step(STEP)
-				walked += 1
-			t.check(_on_a_step(instance, second_half),
-					"the %s stride is on a step in its %s half" % [view, half])
-			await DrawnEvent.frames(t)
-			t.check(not _the_dog_drawn(instance).has(rest),
-					"a %s dog mid-step in the %s half is not on its rest picture" % [view, half])
-			instance.step(0.0)
-			await DrawnEvent.frames(t)
-			t.check(not instance.gait_is_moving(), "a tick with no ground covered is not a step")
-			t.check(_the_dog_drawn(instance) == [rest],
-					"a %s dog stopped in the %s half stands in its rest pose" % [view, half])
-		instance.free()
-
-## The pictures of the dog (`events/dog…`) that `instance` was last drawn with.
-func _the_dog_drawn(instance: EventInstance) -> Array[String]:
-	var pictures: Array[String] = []
-	for entry in DrawnEvent.shown(instance):
-		var picture: String = entry.picture
-		if picture.begins_with("events/dog"):
-			pictures.append(picture)
-	return pictures
-
 # ------------------------------------------------------------------- the idle timer ---
 
-## Neither the café sitters nor the busker ever move — `EventCatalogue._cafe_tables()`
-## and `_busker()` are both stationary rows — so their own alternation has to come from
+## The busker never moves — `EventCatalogue._busker()` is a stationary row — so his own alternation has to come from
 ## `idle_is_stepping()`'s timer rather than any distance covered, and it does actually flip both
 ## ways over a long enough run.
 func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void:
 	var periods := {
-		"cafe_tables": EventPictures.SITTER_IDLE_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 	}
 	for def_id: String in periods:
@@ -396,7 +242,7 @@ func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void
 		event.free()
 
 ## "A per-instance phase offset from the instance's own RNG stream so a row of sitters does not
-## lean in unison": two cafés sited at different positions must draw different offsets.
+## lean in unison": two events sited at different positions must draw different offsets.
 func _test_idle_phase_offset_differs_by_siting(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("cafe_tables")
 	var a := EventInstance.new()
@@ -436,7 +282,7 @@ func _test_gait_and_idle_phase_reset_on_setup(t: TestRunner) -> void:
 ## walking entity's halo from showing a different frame than its own body.
 func _test_gait_query_is_stable_within_a_tick(t: TestRunner) -> void:
 	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
+	var look := event.look_for(Shipped.rows().by_id("chatting_mother"))
 	_walk_to(event, WALK[5])
 	var first := look.gait_is_stepping()
 	for i in 5:

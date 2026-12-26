@@ -114,6 +114,13 @@ limits/debugger/max_queued_messages=32768
 ; that moves its own nodes in `_process` rather than on the tick opts out for itself
 ; (`PHYSICS_INTERPOLATION_MODE_OFF`) rather than being drawn between two stale tick positions.
 common/physics_ticks_per_second=30
+; A frame that took longer than a tick is caught up on by running several ticks in the next one, and
+; ticks that cost more than their own thirtieth of a second make that frame longer still, until every
+; frame runs as many as this allows and she jumps by all of them. Two holds real time down to fifteen
+; frames a second; below that the world slows down instead. The engine takes the ticks it leaves out
+; off `_process()`'s delta, tweens and scene timers too, so whatever counts seconds of play by a
+; delta slows with the world; a clock read from `Time` does not, and may time no promise to her.
+common/max_physics_steps_per_frame=2
 common/physics_interpolation=true
 
 [rendering]

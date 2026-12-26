@@ -1,6 +1,6 @@
 class_name ParkFigure
 extends ScenerySprite
-## **One of a park's people** (`ParkPeople`): seated on a bench, standing on the grass or at play on the
+## **One of a park's people** (`ParkPeople`): seated on a bench, standing on the grass or a child at the
 ## playground, drawn from the modelled people (`ParkPersonLook`) in a coat tinted with one of the crowd's
 ## own colours, so the park's people read as the city's ordinary people at rest and never as one of the
 ## day's events, which have to stand out.
@@ -31,6 +31,7 @@ const PERSON_SHADOW := {
 	ParkPeople.Pose.SITTING: 5.0,
 	ParkPeople.Pose.STANDING: 6.5,
 	ParkPeople.Pose.CHILD: 4.5,
+	ParkPeople.Pose.CHILD_ON_FOOT: 4.5,
 }
 ## The city's library (`AtlasLibrary`), whose crowd page the figure draws from and holds a
 ## reference on while it is in the tree.

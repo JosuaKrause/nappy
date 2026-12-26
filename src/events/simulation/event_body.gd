@@ -1,10 +1,10 @@
 class_name EventBody
 extends RefCounted
 ## **What a live event is on the ground**: its collision body, the tiles that body is recorded on,
-## the axis it lies along on the street it landed on, the side a vehicle standing still shows, and
+## the axis it lies along on the street it landed on, and
 ## whether a boom's body follows its arm. A part the live event holds (`EventInstance`) and answers
 ## its outward questions about its body through (`is_solid()`, `runs_vertically()`,
-## `stands_side_on()`, `solid_axis()`, `standing_pieces()`).
+## `solid_axis()`, `standing_pieces()`).
 ##
 ## **It is handed what never changes under it** (its row, the row's body part, where she is, the
 ## node its collision body stands under, how it stands where it landed, and the boom state its
@@ -79,10 +79,6 @@ func has_parked_from_the_start() -> bool:
 ## Whether its spread runs down the screen rather than across it.
 func runs_vertically() -> bool:
 	return _stance.lies_vertically()
-
-## Whether a vehicle standing still shows its side rather than its end.
-func stands_side_on() -> bool:
-	return _stance.stands_side_on()
 
 ## How it stands on the street it landed on (`BodyStance`), for what is handed it on: its look,
 ## its footprint.
@@ -223,6 +219,20 @@ func pin_at(at: Vector2) -> void:
 func unpin() -> void:
 	if _obstruction:
 		_obstruction.position = Vector2.ZERO
+
+## Its body lies on `ground` as that is seen heading along `heading`: a rectangle as long and as wide as the vehicle is
+## at that heading; nothing before it is down.
+func lie_on(ground: VehicleFootprint, heading: Vector2) -> void:
+	if _obstruction == null:
+		return
+	var size := ground.half_extents(heading) * 2.0
+	for child in _obstruction.get_children():
+		var collision := child as CollisionShape2D
+		var box: RectangleShape2D = collision.shape as RectangleShape2D if collision else null
+		if box:
+			if box.size != size:
+				box.size = size
+			collision.rotation = heading.angle()
 
 ## Its body's shapes are turned to `angle`, in radians, as a car's spine follows its heading;
 ## nothing before it is down.

@@ -129,9 +129,11 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_checkpoints.holds_her.connect(_hold_her)
 	_checkpoints.lets_her_out.connect(_let_her_out)
 
-## Takes the one reference on each of the three baked pages every `EventInstance` draws from — the whole
-## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
-## model (`ModelledFigure.ATLAS_GROUP`), and the fire in a house's front (`KitFire.ATLAS_GROUP`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
+## Takes the one reference on each of the baked pages every `EventInstance` draws from — the drawn things of the
+## catalogue and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
+## model (`ModelledFigure.ATLAS_GROUP`) and the dogs (`ModelledFigure.DOGS_ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`), and the vehicles at
+## real size, the roadblocks, the checkpoint's booths and boom and what else has a page of its own
+## (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
 ## (PLAYTEST-109). In a booted game the count is on pages `main.RESIDENT_GROUPS` already holds; the
 ## pair is what proves they are there while a day's events draw from them.
@@ -141,13 +143,36 @@ func _enter_tree() -> void:
 	var atlas := world.surroundings().atlas()
 	atlas.acquire(EventPictures.ATLAS_GROUP)
 	atlas.acquire(ModelledFigure.ATLAS_GROUP)
+	atlas.acquire(ModelledFigure.DOGS_ATLAS_GROUP)
 	atlas.acquire(KitFire.ATLAS_GROUP)
+	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
+		atlas.acquire(page)
 
 func _exit_tree() -> void:
 	var atlas := world.surroundings().atlas()
+	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
+		atlas.release(page)
 	atlas.release(KitFire.ATLAS_GROUP)
+	atlas.release(ModelledFigure.DOGS_ATLAS_GROUP)
 	atlas.release(ModelledFigure.ATLAS_GROUP)
 	atlas.release(EventPictures.ATLAS_GROUP)
+
+## The pages today draws and other days do not (`hold_the_days_pages()`).
+var _the_days_pages: Array[StringName] = []
+
+## **Holds `pages`, what today's events draw and other days' do not, in place of the last day's**, from whoever sends
+## those events (`ResistanceHappenings.start_day()`, the raid's vans), for as long as the manager holds its own. In a
+## booted game `main` holds them already and nothing is read here.
+func hold_the_days_pages(pages: Array[StringName]) -> void:
+	var before := _the_days_pages
+	_the_days_pages = pages
+	if not is_inside_tree():
+		return
+	var atlas := world.surroundings().atlas()
+	for page in pages:
+		atlas.acquire(page)
+	for page in before:
+		atlas.release(page)
 
 ## **Lets go of the warnings when the manager goes**, so the parts go with it. A warning still up
 ## holds the callbacks that put its row in the world or owe it again (`PendingWarning.arrive`,
@@ -184,7 +209,7 @@ func setup(run: RunState, streets: DayStreets = null, poster_walls: PosterWalls 
 		return
 	world.work_out_mast_sites(map)
 	world.use_plan_builder(PlanBuilder.new(map, EventInstance.mover_for,
-			StreetInvalidation.room_around))
+			StreetInvalidation.room_around, PlacementPictures.new()))
 	var director := EventDirector.new(world.rows(), map, world.navigator())
 	_spawn_siting = SpawnSiting.new(map, world.navigator(), visible_view,
 			streets.siting_region if streets else Callable())
@@ -396,7 +421,8 @@ func stand_down() -> void:
 	set_physics_process(false)
 
 ## **The walk's own settings, out of the spec the run flow hands in**: whether falling asleep owes
-## her a return (`DaySpec.owes_her_a_return()`), and the two `EventsAhead` takes from the spec
+## her a return (`DaySpec.owes_her_a_return()`), whose roadblocks stand and who stands at them
+## (`EventSurroundings.on_the_walk_of()`), and the two `EventsAhead` takes from the spec
 ## itself (`use_the_walk_of()`): whether a torn poster sends a pursuer and whether what is sited
 ## after dawn keeps off the home's streets, which `EventsAhead` keeps as the rule it makes a ground
 ## under for a walk no dawn planned; a day's ground keeps the rule it was made under at dawn. Every
@@ -406,6 +432,7 @@ func stand_down() -> void:
 ## own defaults).
 func use_the_spec(spec: DaySpec) -> void:
 	_owes_a_return = spec.owes_her_a_return()
+	world.surroundings().on_the_walk_of(spec)
 	_ahead.use_the_walk_of(spec)
 
 ## **Every charge still running ends for its counter as cut short** (`EventInstance.
@@ -539,14 +566,17 @@ signal door_crossed(at: Vector2, axis: Vector2, inspected: bool)
 
 ## **Every solid body that stands on `stretch`**, a rectangle of the world such as a stretch of sidewalk: a live
 ## event that is solid now (`EventInstance.is_solid()`) and whose body (`body_position()`) stops her within the
-## stretch (`solid_reach()` of it), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
+## stretch (`EventInstance.solid_box()`), in the order the world holds them. The thought bubble that tells her to turn back asks them all, so
 ## that a body that does not close its street cannot hide one that does (`TurnBackWatcher`).
+##
+## **The bubble asks on every tick**, so the size a box is made of is kept by the body's stance and its row, and the box
+## is asked first since it leaves few to ask the rest of.
 func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	var found: Array[EventInstance] = []
 	for instance in world.instances():
-		if instance.is_gone() or not instance.is_solid():
+		if not stretch.intersects(instance.solid_box()):
 			continue
-		if stretch.grow(instance.solid_reach()).has_point(instance.body_position()):
+		if not instance.is_gone() and instance.is_solid():
 			found.append(instance)
 	return found
 
@@ -825,6 +855,22 @@ func check_hard_fails() -> void:
 			world.reports().tell_hard_fail_triggered(instance.loss_cause())
 			return
 
+## **Whether something sent at her from out of her sight is after her now**: it ends the day, came under a
+## warning (`EventInstance.was_warned_of()`), is not over, and is near enough to be watched
+## (`EventInstance.out_of_sight_beyond()`), so one still running down the stairs she has left through a
+## door is not. The escape's masked man, for the door he chases her from
+## (`InteriorScene.let_her_turn_back_while()`).
+func is_chased() -> bool:
+	if not world.has_player():
+		return false
+	var her := world.player().global_position
+	for instance in world.instances():
+		if instance.ends_the_day() and instance.was_warned_of() and not instance.is_gone() \
+				and not instance.is_on_its_way_out() \
+				and instance.global_position.distance_to(her) <= instance.out_of_sight_beyond():
+			return true
+	return false
+
 # ------------------------------------------------------------ the doors' intents ---
 # `CheckpointController` says what a door does to her and this carries it out on the player it was
 # handed, on the same tick and in the order the controller says it (the signals are synchronous).
@@ -925,6 +971,10 @@ func silence_mast(mast_id: String) -> bool:
 ## Silences every mast for the rest of the day (`EventStreaming.silence_all_masts()`).
 func silence_all_masts() -> int:
 	return _streaming.silence_all_masts()
+
+## Switches the city's power, which the lamps of its checkpoints burn on: the last night's blackout (`Blackout`).
+func switch_power(on: bool) -> void:
+	world.surroundings().switch_power(on)
 
 ## How many sited events the day is carrying (`EventStreaming.planned_count()`).
 func planned_count() -> int:
@@ -1093,3 +1143,9 @@ func passers_by() -> PassersBy:
 ## recycles a car standing there (`EventStreaming.use_body_listener()`).
 func use_body_listener(listener: Callable) -> void:
 	_streaming.use_body_listener(listener)
+
+## Hands the streaming who is told every plan placed or moved after dawn (`EventStreaming.use_row_listener()`), and the
+## spawner the same for what stands outside the plan (`EventSpawner.use_row_listener()`).
+func use_row_listener(listener: Callable) -> void:
+	_spawner.use_row_listener(listener)
+	_streaming.use_row_listener(listener)

@@ -38,6 +38,7 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 	var street := lattice.streets(vertical)
 	var needs := Tuning.required_horn_time(street.road_px())
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var keeps_over := maxf(0.0, street.road_px() * 0.25 - TheCar.footprint().half_width(vertical))
 	for lane: int in street.road_lanes():
 		for way: Way in Way.values():
 			var stood := 0
@@ -61,9 +62,11 @@ func holds_the_table_on(t: TestRunner, road: Array) -> void:
 					else:
 						went += 1
 						t.check(met["drives"] >= 0.0 and met["drives"] <= 0.3, "%s sets off at once (%.2fs after)" % [what, met["drives"]])
-					# Between the two her stroller is touched on one side of her and not on the other.
-					if way == Way.STRAIGHT and (absf(beside) < 30.0 or absf(beside) >= 40.0):
-						t.check((met["moves"] < 0.0) == (absf(beside) < 30.0), "%s stands only where its way touches her" % what)
+					# Between the two her stroller is touched on one side of her and not on the other, and toward the curb
+					# it keeps over for her by what its lane has (`LaneBerth`).
+					var touched_within := 30.0 - (keeps_over if beside < 0.0 else 0.0)
+					if way == Way.STRAIGHT and (absf(beside) < touched_within or absf(beside) >= 40.0):
+						t.check((met["moves"] < 0.0) == (absf(beside) < touched_within), "%s stands only where its way touches her" % what)
 			t.check(stood > 0 and went > 0,
 					"%s in lane %d of a road of %.0fpx stands for her in some cases (%d) and drives past her in others (%d)"
 					% [Way.find_key(way), lane, street.road_px(), stood, went])

@@ -36,8 +36,8 @@ enum Lie {
 	AS_IT_FACES,
 	## Drawn as a spread across its street (`as_a_spread()`): segments or a whole scene fitted across
 	## the body's reach, laid along whichever axis `BodyStance.lies_vertically_at()` picks for the
-	## street it stands on (`SpreadLook._draw_spread`, `RankLook._draw_cafe`, and
-	## `SpreadLook._draw_wide_scene` for the three seal pictures wide enough to span the street, each
+	## street it stands on (`SpreadLook._draw_spread`, and
+	## `SpreadLook._draw_wide_scene` for the seal pictures wide enough to span the street, each
 	## with an authored east-west asset, `EventPictures.wide_scene_texture`). A junction has no
 	## single street for the spread's axis, so `RowGround.tiles_for()` offers a spread no corner.
 	SPREAD,
@@ -49,7 +49,7 @@ enum Lie {
 	## Across its street (`across_its_street()`): a stationary vehicle left broadside across the
 	## carriageway, the burnt-out car, where the moving van stands along its sidewalk, and a door's boom,
 	## whose lowered arm is a capsule across the carriageway (`checkpoint_gate`). Decides which
-	## view it shows on a street (`BodyStance.stands_side_on()`) and so which way its body lies.
+	## view it shows on a street (`BodyStance.spine_along()`) and so which way its body lies.
 	## **Only on a street**: on a junction or ground with no street the lay follows the body's
 	## facing, which for a boom is the street's own along-axis, so a boom is stood on ground that
 	## has its street (`tests/east_west_street.gd`, `tests/north_south_street.gd`) and never on
@@ -180,20 +180,41 @@ enum WhenItStops {
 var _shape: GroundShape = null
 ## Whether anything stops her here: a footprint has a shape and no body.
 var _solid := false
+## Its ground where it stands on a street running up the screen, for a vehicle, whose length the camera shortens there
+## (`vehicle()`); null for every body that is the same on both. `_shape` is the one on a street running across, the
+## longer, so whatever reads one reach for the row reads the wider.
+var _shape_up: GroundShape = null
+## The vehicles it may be drawn as (`vehicle()`), empty for every other body.
+var _vehicles: Array[StringName] = []
+## What it stands as where it fills its sidewalk from the houses to the curb (`filling_a_sidewalk()`), by its name in
+## `SidewalkFilling`; empty for every other body.
+var _fills_as := &""
+## What it stands as where it shuts its street from house to house (`filling_a_street()`), by its name in `StreetLoop`.
+var _loops_as := &""
+## What stands on the road along a parked vehicle's street side (`with_a_row_on_the_road()`), by its name in
+## `VehicleFootprint`; empty for none.
+var _row_on_the_road := &""
 ## The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
 ## (`BodyPiece`).
 var _pieces: Array[BodyPiece] = []
+## Who stands beside it (`with_people_beside()`), in the same frame.
+var _people_beside: Array[BodyPiece] = []
 var _solid_when := SolidWhen.ALWAYS
 var _stands_as := StandsAs.UNDECLARED
 var _when_it_stops := WhenItStops.UNDECLARED
 var _lie := Lie.AS_IT_FACES
 ## Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
 var _is_walked_into := false
+## Whether it keeps off the street trees' pits as well as the fixtures' feet (`keeping_off_tree_pits()`).
+var _keeps_off_tree_pits := false
 var _span := Span.NONE
 ## The pieces its body is made of with the default filled in: the declared ones, or one piece at
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
 ## made, since `EventLook._draw_body_shadow()` asks on every draw of every visible event.
 var _laid: Array[BodyPiece] = []
+## What `solid_reach()` answers, worked out once when the value is made, as `_laid` is: every event's box is asked on
+## every tick.
+var _solid_reach := 0.0
 
 # ------------------------------------------------------------ making one ---
 
@@ -216,6 +237,76 @@ static func solid(shape: GroundShape) -> BodySpec:
 	spec._solid = true
 	return spec._made()
 
+## **A solid vehicle on the ground its model stands on** (`VehicleFootprint.of()`), a rectangle as seen on the street it
+## is parked along (`shape_on()`). `drawn_as` names every vehicle the row may be drawn as; the ground is the longest's
+## and the widest's of them.
+static func vehicle(drawn_as: Array[StringName]) -> BodySpec:
+	return BodySpec.new()._on_the_ground_of(drawn_as)
+
+## **A solid thing on all its sidewalk's width, from the houses to the curb** (`SidewalkFilling.of()`), a rectangle as seen
+## on the street it stands on: `across_px` and `up_px` are how wide a sidewalk is on a street running across the screen and
+## on one running up it.
+static func filling_a_sidewalk(thing: StringName, across_px: float, up_px: float) -> BodySpec:
+	var spec := BodySpec.new()
+	spec._fills_as = thing
+	spec._shape = GroundShape.rect(SidewalkFilling.of(thing).half_extents(false, across_px))
+	spec._shape_up = GroundShape.rect(SidewalkFilling.of(thing).half_extents(true, up_px))
+	spec._solid = true
+	return spec._made()
+
+## **A solid thing on all its street's width, from house to house** (`StreetLoop.of()`), a rectangle round its own middle as
+## seen on the street it stands on: `across_px` and `up_px` are how wide a street is that runs across the screen and one that
+## runs up it.
+static func filling_a_street(thing: StringName, across_px: float, up_px: float) -> BodySpec:
+	var spec := BodySpec.new()
+	spec._loops_as = thing
+	spec._shape = GroundShape.rect(StreetLoop.of(thing).half_extents(false, across_px))
+	spec._shape_up = GroundShape.rect(StreetLoop.of(thing).half_extents(true, up_px))
+	spec._solid = true
+	return spec._made()
+
+## **The same body, of what fills its sidewalk, as wide as `px`** wherever it stands: in the mouth of an alley, which is
+## narrower than a sidewalk, so that it reaches from house to house and into neither.
+func as_wide_as(px: float) -> BodySpec:
+	var spec := _copy()
+	spec._shape = GroundShape.rect(SidewalkFilling.of(_fills_as).half_extents(false, px))
+	spec._shape_up = GroundShape.rect(SidewalkFilling.of(_fills_as).half_extents(true, px))
+	return spec._made()
+
+## The same body as `named` alone, one of the vehicles it may be (`vehicles()`).
+func as_the_vehicle(named: StringName) -> BodySpec:
+	return drawn_as([named]) if not stands_on_its_ground() else _copy()._on_the_ground_of([named])
+
+## **The same body drawn as one of `vehicles`, and solid on the ground that one covers where it stands**
+## (`BodyStance`), for a vehicle that does not park along its street: the truck backed into a building, of which the
+## sidewalk holds the front, and the burnt-out cars of a hard seal. What the day's rules clear for it stays its own
+## shape's.
+func drawn_as(these: Array[StringName]) -> BodySpec:
+	var spec := _copy()
+	spec._vehicles = these
+	return spec._made()
+
+## **The same parked vehicle with a row of things on the road beside the curb**, along its street side: the repair van's
+## cones (inbox #2572 in frosty-elk), named as their ground is in `VehicleFootprint`. She is stopped by the row as by the
+## vehicle; a car's lane stays open, since its line and its sides pass the row (`StandingPiece.leaves_its_lane_open()`).
+func with_a_row_on_the_road(named: StringName) -> BodySpec:
+	var spec := _copy()
+	spec._row_on_the_road = named
+	return spec._made()
+
+func _on_the_ground_of(drawn_as: Array[StringName]) -> BodySpec:
+	var across := Vector2.ZERO
+	var up := Vector2.ZERO
+	for name in drawn_as:
+		var ground := VehicleFootprint.of(name)
+		across = across.max(ground.shape(false).rect_half_extents())
+		up = up.max(ground.shape(true).rect_half_extents())
+	_vehicles = drawn_as
+	_shape = GroundShape.rect(across)
+	_shape_up = GroundShape.rect(up)
+	_solid = true
+	return _made()
+
 ## The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
 ## footprint) but its span: what a copy placed where the ground is another width does (a seal's hard
 ## body, an alley's mouth wall), and a row of a different shape. A body given a shape of its own takes
@@ -223,6 +314,11 @@ static func solid(shape: GroundShape) -> BodySpec:
 func reshaped(shape: GroundShape) -> BodySpec:
 	var spec := _copy()
 	spec._shape = shape
+	spec._shape_up = null
+	spec._vehicles = []
+	spec._fills_as = &""
+	spec._loops_as = &""
+	spec._row_on_the_road = &""
 	spec._span = Span.NONE
 	return spec._made()
 
@@ -236,18 +332,11 @@ func spanning(span: Span) -> BodySpec:
 
 ## **The same body at the length a street of `street`'s width gives it**: a band of half the street less a sidewalk's for `Span.KERB_AND_ROAD`, of
 ## half the street for `Span.WHOLE_STREET`, and a capsule of half the road kept to its own rounding for
-## `Span.ROAD`, its pieces fitted to the street's road (`BodyPiece.on_a_road_of()`: the crash's two cars cover
-## the road of any street). Itself where it takes its length from no street, and for a street that gives the
-## length and the road it has, so a street the row was written for hands back the same value.
+## `Span.ROAD`. Its pieces are things of a size of their own and stay as they are. Itself where it takes its length from no
+## street, and for a street that gives the length it has, so a street the row was written for hands back the same value.
 func on_a_street_of(street: StreetSection) -> BodySpec:
 	if _span == Span.NONE or _shape == null:
 		return self
-	var pieces: Array[BodyPiece] = []
-	var refitted := false
-	for piece in _pieces:
-		var fitted := piece.on_a_road_of(street.road_px())
-		refitted = refitted or fitted != piece
-		pieces.append(fitted)
 	var half_run := 0.5 * street.width_px()
 	var shape: GroundShape = null
 	match _span:
@@ -258,16 +347,19 @@ func on_a_street_of(street: StreetSection) -> BodySpec:
 		_:
 			var rounding := _shape.rounding_radius()
 			shape = GroundShape.segment(maxf(0.0, 0.5 * street.road_px() - rounding), rounding)
-	if is_equal_approx(shape.reach(), _shape.reach()) and not refitted:
+	if is_equal_approx(shape.reach(), _shape.reach()):
 		return self
 	var spec := _copy()
 	spec._shape = shape
-	spec._pieces = pieces
 	return spec._made()
 
 ## Whether it takes its length from the street it stands on (`spanning()`).
 func spans_a_street() -> bool:
 	return _span != Span.NONE
+
+## Which part of its street it takes its length from.
+func spans() -> Span:
+	return _span
 
 ## Whether it takes its length from the road alone (`Span.ROAD`: a door's boom, the road's barrier of a region's
 ## wall): a capsule as long as the road is wide and as deep along the street as its rounding, so a disc of its reach
@@ -279,6 +371,14 @@ func spans_the_road() -> bool:
 func in_pieces(pieces: Array[BodyPiece]) -> BodySpec:
 	var spec := _copy()
 	spec._pieces = pieces
+	return spec._made()
+
+## **The same body with somebody standing at each of `people` beside it**: she is stopped by them as by it, and a walker
+## of the crowd goes round them, since each takes the tile under his feet (`EventSpawner.footprint_of()`). What is asked
+## of the body's own reach (`solid_reach()`) knows nothing of them.
+func with_people_beside(people: Array[BodyPiece]) -> BodySpec:
+	var spec := _copy()
+	spec._people_beside = people
 	return spec._made()
 
 ## The same body, solid once its notice ends rather than from its first frame.
@@ -330,6 +430,14 @@ func walked_into() -> BodySpec:
 	spec._is_walked_into = true
 	return spec._made()
 
+## **The same body, one that keeps off a street tree's pit as it keeps off a fixture's foot** (`FixtureGroundRule`): a
+## roadblock's barriers, which would otherwise stand round a trunk at the curb. A parked vehicle keeps off both without
+## saying so.
+func keeping_off_tree_pits() -> BodySpec:
+	var spec := _copy()
+	spec._keeps_off_tree_pits = true
+	return spec._made()
+
 ## The same body, drawn as a spread across its street.
 func as_a_spread() -> BodySpec:
 	var spec := _copy()
@@ -366,13 +474,61 @@ func has_a_body() -> bool:
 func ground_shape() -> GroundShape:
 	return _shape
 
+## Whether it is solid on the rectangle its model covers as seen on its street: a parked vehicle (`vehicle()`), what
+## fills its sidewalk (`filling_a_sidewalk()`) or what shuts its whole street (`filling_a_street()`).
+func stands_on_its_ground() -> bool:
+	return _shape_up != null
+
+## What it stands as where it fills its sidewalk, by its name in `SidewalkFilling`; empty for every other body.
+func fills_as() -> StringName:
+	return _fills_as
+
+## Whether it fills its sidewalk and keeps to its house (`SidewalkFilling.keeps_to_its_house()`).
+func keeps_to_its_house() -> bool:
+	return _fills_as != &"" and SidewalkFilling.of(_fills_as).keeps_to_its_house()
+
+## **How far from its middle a corner has to be, toward each end of its street, for a thing that keeps to its house**
+## (`keeps_to_its_house()`): as far as it reaches on its ground or in what is drawn of it
+## (`SidewalkFilling.reach_along_its_street()`); nothing either way for every other body.
+func reach_from_a_corner(runs_up: bool) -> Vector2:
+	if not keeps_to_its_house():
+		return Vector2.ZERO
+	return SidewalkFilling.of(_fills_as).reach_along_its_street(runs_up)
+
+## What it stands as where it shuts its street from house to house, by its name in `StreetLoop`; empty for every other body.
+func loops_as() -> StringName:
+	return _loops_as
+
+## The vehicles it may be drawn as, by the names of `VehicleFootprint`, one of them once it stands on a street
+## (`EventDef.on_the_street_at()`); empty for every body that is no vehicle's.
+func vehicles() -> Array[StringName]:
+	return _vehicles
+
+## What stands on the road along its street side, by its name in `VehicleFootprint`; empty for none.
+func row_on_the_road() -> StringName:
+	return _row_on_the_road
+
+## How far its body reaches from its middle along its street, one running up the screen where `runs_up`: half its length
+## as seen for a vehicle, and all it reaches (`obstructs_within()`) for every other body.
+func half_along_its_street(runs_up: bool) -> float:
+	return shape_on(runs_up).rect_half_extents().x if stands_on_its_ground() else obstructs_within()
+
+## Its ground as seen on a street running up the screen where `runs_up`, and on one running across otherwise: the same
+## shape on both for every body but a vehicle's.
+func shape_on(runs_up: bool) -> GroundShape:
+	return _shape_up if runs_up and _shape_up != null else _shape
+
 ## How far round its position its body stops her: its shape's reach when it is solid, 0 for a row
 ## that stops nothing. **It is the ground this row closes, which is not always the ground it is
 ## solid on**: a row solid in pieces puts its bodies down inside this disc and leaves the rest open
 ## (the crash), so *has a body* and *closes ground* differ for exactly one row and
 ## `solid_reach()` is the first of the two. Every planner reads this one: they clear, space and
 ## refuse ground, and an upper bound is the conservative answer.
+##
+## What shuts its whole street is written for both kinds of street, so this is the longer reach of the two.
 func obstructs_within() -> float:
+	if _loops_as != &"":
+		return maxf(_shape.reach(), _shape_up.reach())
 	return _shape.reach() if _solid and _shape != null else 0.0
 
 ## The furthest any actual body of this row reaches from its own centre: `obstructs_within()` for
@@ -381,23 +537,42 @@ func obstructs_within() -> float:
 ## where her centre comes to rest (`EventDef.validate()`'s lethal-radius check) asks this; anything
 ## clearing or spacing ground asks `obstructs_within()`.
 func solid_reach() -> float:
-	if _shape == null or obstructs_within() <= 0.0:
-		return 0.0
-	var furthest := 0.0
-	for piece in _laid:
-		furthest = maxf(furthest, piece.reach())
-	return furthest
+	return _solid_reach
+
+## **How near its middle her own middle can come, less her body**: `solid_reach()` for every body but a parked vehicle's,
+## which she can stand beside at half its width, on the street where that is least.
+func nearest_side() -> float:
+	if not stands_on_its_ground():
+		return solid_reach()
+	return minf(half_across_its_street(true), half_across_its_street(false))
 
 ## **How far its body reaches from its middle across its street, in px**: its whole reach where it is laid across
 ## the street (a spread, a rank, a vehicle left broadside), and its rounding where its spine runs along it, as a
 ## parked vehicle's does. What says how much of its sidewalk it leaves (`SidewalkStance`). 0 for a row that stops
-## nothing.
-func half_across_its_street() -> float:
+## nothing. A vehicle's is half its width as seen on the street it is asked for, one running up the screen where
+## `runs_up`.
+func half_across_its_street(runs_up: bool) -> float:
 	if obstructs_within() <= 0.0:
 		return 0.0
+	if stands_on_its_ground():
+		return shape_on(runs_up).rect_half_extents().y
 	if _lie == Lie.PARKED_ALONG or _lie == Lie.AS_IT_FACES:
 		return _shape.rounding_radius()
 	return _shape.reach()
+
+## **Half of what one of a row of them takes across its street**, one running up the screen where `runs_up`: for a
+## burnt-out car, which is seen from an end on every street, half its width where they stand side by side and half its
+## length as seen where they stand nose to tail. 0 for a body whose circle says it (`obstructs_within()`).
+func half_of_a_place_in_a_row(runs_up: bool) -> float:
+	if not is_one_of_a_row():
+		return 0.0
+	var ground := VehicleFootprint.of(_vehicles[0])
+	return ground.half_width(true) if runs_up else ground.half_length(true)
+
+## Whether it is one of a row of vehicles left across a street from house to house (the burnt-out cars), each solid on the
+## ground its model covers.
+func is_one_of_a_row() -> bool:
+	return _lie == Lie.ACROSS and not _vehicles.is_empty()
 
 ## Whether it is somebody, a person or an animal, rather than an object or nothing on the ground.
 func is_somebody() -> bool:
@@ -419,6 +594,10 @@ func pieces() -> Array[BodyPiece]:
 func declared_pieces() -> Array[BodyPiece]:
 	return _pieces
 
+## Who stands beside it and stops her, each a piece at his feet; nobody for almost every row.
+func people_beside() -> Array[BodyPiece]:
+	return _people_beside
+
 ## When its body is solid to her: from its first frame, once it starts, or while a boom's arm is
 ## down.
 func solid_from() -> SolidWhen:
@@ -432,6 +611,10 @@ func is_a_boom() -> bool:
 ## vehicle, rather than through it, as through a person or an animal.
 func is_walked_round() -> bool:
 	return _stands_as == StandsAs.SOMETHING
+
+## Whether it keeps off a street tree's pit (`keeping_off_tree_pits()`, and every parked vehicle).
+func keeps_off_tree_pits() -> bool:
+	return _keeps_off_tree_pits or stands_on_its_ground()
 
 ## Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
 func is_bumped_into() -> bool:
@@ -468,20 +651,40 @@ func _made() -> BodySpec:
 	if not _pieces.is_empty():
 		_laid = _pieces
 	elif _shape != null:
-		_laid = [BodyPiece.at(0.0, 0.0, _shape)] as Array[BodyPiece]
+		_laid = [BodyPiece.whole(_shape)] as Array[BodyPiece]
 	else:
 		_laid = []
+	_solid_reach = _furthest_reach()
 	return self
+
+## What `solid_reach()` keeps: the furthest of its laid pieces, all it closes for what shuts its street from house to
+## house, and 0 for a body that stops nothing.
+func _furthest_reach() -> float:
+	if _shape == null or obstructs_within() <= 0.0:
+		return 0.0
+	if _loops_as != &"":
+		return obstructs_within()
+	var furthest := 0.0
+	for piece in _laid:
+		furthest = maxf(furthest, piece.reach())
+	return furthest
 
 func _copy() -> BodySpec:
 	var spec := BodySpec.new()
 	spec._shape = _shape
+	spec._shape_up = _shape_up
+	spec._vehicles = _vehicles
+	spec._fills_as = _fills_as
+	spec._loops_as = _loops_as
+	spec._row_on_the_road = _row_on_the_road
 	spec._solid = _solid
 	spec._pieces = _pieces
+	spec._people_beside = _people_beside
 	spec._solid_when = _solid_when
 	spec._stands_as = _stands_as
 	spec._when_it_stops = _when_it_stops
 	spec._is_walked_into = _is_walked_into
+	spec._keeps_off_tree_pits = _keeps_off_tree_pits
 	spec._lie = _lie
 	spec._span = _span
 	return spec

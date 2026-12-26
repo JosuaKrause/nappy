@@ -101,7 +101,6 @@ func run(t: TestRunner) -> void:
 	_test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t)
 	await _test_the_boom_never_inspects_her(t)
 	await _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t)
-	await _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t)
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
 	await _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t)
@@ -355,7 +354,7 @@ func _test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t: 
 ## pixels of that picture along the cross axis, bar and posts together, so that is what is measured.
 func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(EventPictures.ATLAS_GROUP)
+	atlas.acquire(BarrierKit.PAGE)
 	var drawer := RecordingEventDrawer.new(atlas)
 	var instance := EventInstance.new()
 	instance.setup(gate.row(), Vector2.ZERO, PackedVector2Array(), gate.faces(),
@@ -364,8 +363,10 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 				.drawn_from(atlas) \
 				.drawing_through(drawer))
 	t.add_child(instance)
-	await t.get_tree().process_frame
-	var boom: Array[String] = [EventPictures.BOOM_GATE_NS_LOWERED, EventPictures.BOOM_GATE_EW_LOWERED]
+	for frame in 3:
+		await t.get_tree().process_frame
+	var over_a_street_up := BarrierKit.boom(true, 0).picture()
+	var boom: Array[String] = [over_a_street_up, BarrierKit.boom(false, 0).picture()]
 	var drawn: Dictionary = {}
 	for entry in drawer.draws:
 		if entry["picture"] in boom:
@@ -373,8 +374,8 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 	t.check(not drawn.is_empty(), "the gate draws a lowered boom")
 	var span := Vector2.ZERO
 	if not drawn.is_empty():
-		var image := BakedRegions.picture(atlas.page_image(EventPictures.ATLAS_GROUP), StringName(drawn["picture"]))
-		var across_x: bool = drawn["picture"] == EventPictures.BOOM_GATE_NS_LOWERED
+		var image := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(drawn["picture"]))
+		var across_x: bool = drawn["picture"] == over_a_street_up
 		var lo := 1 << 30
 		var hi := -1
 		for y in image.get_height():
@@ -383,12 +384,12 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 					var along := x if across_x else y
 					lo = mini(lo, along)
 					hi = maxi(hi, along + 1)
-		var rect: Rect2 = drawn["rect"]
+		var rect := RecordingEventDrawer.rect_about(drawn, instance)
 		var first := rect.position.x if across_x else rect.position.y
 		var stretch := rect.size.x / image.get_width() if across_x else rect.size.y / image.get_height()
 		span = Vector2(first + lo * stretch, first + hi * stretch)
 	instance.free()
-	atlas.release(EventPictures.ATLAS_GROUP)
+	atlas.release(BarrierKit.PAGE)
 	return span
 
 ## The three rows exist and the ordinary catalogue roll never schedules one, over several days.
@@ -1394,7 +1395,7 @@ func _test_a_stroller_stopped_against_the_hut_is_detained(t: TestRunner) -> void
 ## **The hut is not the guard, and only the guard goes in** — *(PLAYTEST-57: "the checkpoint house
 ## disappears ... all this is incorrect".)* A building that blinks out while she is inside it reads
 ## as the door having been taken away rather than as her having gone through it. She and
-## `is_its_guard_inside()` are what `_draw_checkpoint_hut()` reads, so asserting them here is
+## `is_its_guard_inside()` are what `CheckpointLook` reads, so asserting them here is
 ## asserting what the picture does without a canvas.
 func _test_she_and_the_guard_are_gone_during_the_hold(t: TestRunner) -> void:
 	var manager := _manager(t)
@@ -1745,7 +1746,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > 0.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
+		if ahead > 0.0 and ahead < TheCar.footprint().stop_line_setback(car.travelling_vertically()) + 20.0:
 			if car.speed() < Tuning.CAR_STOPPED_SPEED:
 				ever_stopped = true
 				stopped_seconds += STEP
@@ -1776,8 +1777,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 ## **A gate whose boom stays up for the traffic (the main road's) never holds a car**: the same car
 ## and the same rig as the closed-gate case above, with a gate that does not hold cars
 ## (`GateState.holds_cars()` false, raised from the start) standing 150px ahead of it. The crowd is
-## handed the gate as `main` hands it the day's, and the car drives through at speed: it never
-## comes to a stop at the gate's line, and the boom is up the whole way and never lowers. A gate
+## handed the gate as `main` hands it the day's, and the car drives through, never held for the gate, and the boom is up the whole way and never lowers. A gate
 ## that does hold cars is the case above, so the two cannot both pass unless the crowd asks the gate.
 ##
 ## **Why a real `City`: this is the crowd's own gate handling** (`Crowd.set_gates()` and
@@ -1810,7 +1810,7 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 	var gates: Array[GateState] = [gate]
 	RunCity.crowd(city).set_gates(gates)
 
-	var slowest := INF
+	var ever_held := false
 	var ever_lowered := false
 	var passed := false
 	var elapsed := 0.0
@@ -1818,13 +1818,12 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > -20.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
-			slowest = minf(slowest, car.speed())
+		ever_held = ever_held or car.lane().gate_hold() < INF
 		ever_lowered = ever_lowered or not gate.is_boom_up()
 		passed = ahead <= -20.0
 	t.check(passed, "the car drives past the gate (%.1fs)" % elapsed)
-	t.check(slowest >= Tuning.CAR_STOPPED_SPEED,
-			"and never comes to a stop on the way (slowest %.1f px/s)" % slowest)
+	# A light or the traffic ahead may stop it near the gate all the same.
+	t.check(not ever_held, "and is never held for it on the way")
 	t.check(not ever_lowered, "and the boom stays up the whole way")
 
 	city.free()
@@ -1946,41 +1945,6 @@ func _walk_up_to_the_boom(t: TestRunner, stroller: Stroller, from: Vector2, alon
 				stroller.move_and_collide(slide)
 	var gone := stroller.global_position - boom
 	return Vector2(gone.dot(along), gone.dot(Vector2(-along.y, along.x)))
-
-## **The lowered arm's shadow is its body's band, and a raised arm casts the oval the disc cast**: a
-## band across the carriageway under an empty road would be the shadow of nothing. Read through the
-## shadow the look puts down (`EventInstance.shadow_outlines()`, what the debug layer draws and what is
-## cast), the disc of half the road its picture is drawn over, beside its post, when it is up and a different one when down.
-func _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t: TestRunner) -> void:
-	var state := GateState.new(Vector2(5200.0, 5200.0))
-	var rig := _door_rig(t, state)
-	var gate: EventInstance = (rig["doors"] as Array)[1]
-	var disc := _bounds_of(GroundShape.point(EventPictures.BOOM_DRAWN_OVER_ROAD * 0.5).shadow_outline(Vector2.ZERO))
-	var half_road := gate.solid_reach()
-	for raised: bool in [false, true]:
-		state.set_boom_up(raised)
-		await PhysicsTicks.pass_ticks(t, 1)
-		var outlines := gate.shadow_outlines(Vector2.ZERO)
-		t.check(outlines.size() == 1, "a boom casts one shadow (%d)" % outlines.size())
-		if outlines.size() != 1:
-			continue
-		var bounds := _bounds_of(outlines[0])
-		t.check(bounds.size.is_equal_approx(disc.size) == raised,
-				"the arm %s casts %s the disc's ground (%s against %s)"
-				% ["up" if raised else "down", "exactly" if raised else "not", bounds.size, disc.size])
-		if raised:
-			var middle := bounds.get_center()
-			var from_the_curb := half_road - maxf(middle.x, middle.y)
-			t.check(is_equal_approx(from_the_curb, EventPictures.BOOM_DRAWN_OVER_ROAD * 0.5),
-					"and the raised arm's lies beside the curb its post stands at (%.0f px from it)" % from_the_curb)
-	_free_door_rig(rig)
-
-## The box round an outline's points.
-func _bounds_of(outline: PackedVector2Array) -> Rect2:
-	var box := Rect2(outline[0], Vector2.ZERO)
-	for point in outline:
-		box = box.expand(point)
-	return box
 
 ## **The arm never comes down on her.** A raised boom's body goes back down with the arm, so an arm
 ## lowered with her rig beneath it would put a solid body around her. `Crowd._stop_for_gates()`
@@ -2346,7 +2310,7 @@ func _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t:
 ## corners the joystick's controls cover are not in sight; bouncy-owl #1774: a charger already in the
 ## world warns her where she can see him; inbox #788 in minty-lemur: the warning starts at the
 ## crossing, so it is not held). At a door on a north-south street, whose huts stand west and east
-## of the road with their guards posted 22px east of each (`EventFootprints.hut_guard_beside()`),
+## of the road with their guards posted before each (`EventFootprints.hut_guard_beside()`),
 ## she crosses the door's line northward under the raised boom 28px west of the road's middle, so
 ## the east hut is the far one. Her camera stands up and to the left of her, as her look-ahead
 ## facing up and to the left and the camera's smoothing trailing a run can put it, with the far
@@ -2506,7 +2470,7 @@ func _guard_rig(def: EventDef, guard_at: Vector2, her_at: Vector2, heading: Vect
 	var elapsed := 0.0
 	while elapsed < head_start:
 		var early := speed if elapsed >= reaction else minf(speed, Tuning.WALK_SPEED)
-		moving = move_toward(moving, early, Tuning.ACCELERATION * STEP)
+		moving = move_toward(moving, early, Tuning.quickness(Vector2(moving, 0.0), Vector2(early, 0.0)) * STEP)
 		her += heading * moving * STEP
 		elapsed += STEP
 	var guard_where := WhereSheIs.nowhere()
@@ -2516,7 +2480,7 @@ func _guard_rig(def: EventDef, guard_at: Vector2, her_at: Vector2, heading: Vect
 	var result := {"caught": false, "gave_up": false, "lethal_in_notice": false, "ended_at": INF}
 	while elapsed < 12.0 + head_start and not guard.is_gone() and not guard.is_on_its_way_out():
 		var wanted := speed if elapsed >= reaction else minf(speed, Tuning.WALK_SPEED)
-		moving = move_toward(moving, wanted, Tuning.ACCELERATION * STEP)
+		moving = move_toward(moving, wanted, Tuning.quickness(Vector2(moving, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += heading * moving * STEP
 		guard_where.tell(her, Vector2.INF, null, moving > Tuning.WALK_SPEED)
 		guard.step(STEP)

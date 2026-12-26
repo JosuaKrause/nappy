@@ -66,7 +66,7 @@ func run(t: TestRunner) -> void:
 	_test_the_crash_lies_down_an_east_west_street(t)
 	_test_a_row_that_spans_the_street_stands_at_its_kerb(t)
 	_test_a_shape_with_no_body_has_no_pieces(t)
-	_test_the_crash_leaves_the_ground_between_its_cars_open(t)
+	_test_the_crashs_cars_take_tiles_of_the_road_alone(t)
 	_test_a_stood_point_is_stood_where_it_is(t)
 	_test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t)
 	_test_a_planned_body_stands_where_its_plan_was_placed(t)
@@ -81,36 +81,43 @@ func run(t: TestRunner) -> void:
 	_test_a_spread_rotates_with_the_street(t)
 	_test_stationary_vehicles_face_their_street(t)
 	_test_a_crash_is_solid_only_where_its_cars_are(t)
+	_test_whoever_stands_by_the_crash_takes_the_tile_under_his_feet(t)
 
 func _test_the_crash_lies_across_a_north_south_street(t: TestRunner) -> void:
-	var map := NorthSouthStreet.new()
+	var map: WorldMap = NorthSouthStreet.new()
 	var row := Shipped.rows().by_id("car_accident")
-	var stood := BodyStance.of(map, row, _AT, Vector2.RIGHT).center()
-	var pieces := BodyStance.of(map, row, _AT, Vector2.RIGHT).pieces()
-	var parts: Array[BodyPiece] = row.body().pieces()
-	t.check(pieces.size() == parts.size() and parts.size() == 2,
-			"the crash is two pieces on a north-south street (%d)" % pieces.size())
+	var stance := BodyStance.of(map, row, _AT, Vector2.RIGHT)
+	var pieces := stance.pieces()
+	var parts: Array[BodyPiece] = row.body().pieces() + row.body().people_beside()
+	t.check(row.body().pieces().size() == 2 and pieces.size() == parts.size() and pieces.size() > 2,
+			"the crash is its two cars and whoever stands by them on a north-south street (%d)" % pieces.size())
 	for k in mini(pieces.size(), parts.size()):
-		t.check(pieces[k].center().is_equal_approx(stood + Vector2(parts[k].offset_for(false), 0.0)),
-				"piece %d stands across the screen by its own offset" % k)
-		t.check(pieces[k].ground_shape() == parts[k].ground_shape(),
-				"piece %d has its part's own ground shape" % k)
-		t.check(pieces[k].axis().is_equal_approx(Vector2.RIGHT),
-				"piece %d lies across the screen, the axis a spread lies along there" % k)
+		t.check(pieces[k].center().is_equal_approx(stance.center() + parts[k].middle_on(true)),
+				"piece %d stands where it does on that street" % k)
+		t.check(pieces[k].ground_shape() == parts[k].shape_on(true) and pieces[k].axis() == Vector2.RIGHT,
+				"piece %d covers its ground as seen there" % k)
 
 func _test_the_crash_lies_down_an_east_west_street(t: TestRunner) -> void:
 	var map: WorldMap = EastWestStreet.new()
 	var row := Shipped.rows().by_id("car_accident")
-	var stood := BodyStance.of(map, row, _AT, Vector2.RIGHT).center()
-	var pieces := BodyStance.of(map, row, _AT, Vector2.RIGHT).pieces()
-	var parts: Array[BodyPiece] = row.body().pieces()
-	t.check(pieces.size() == parts.size() and parts.size() == 2,
-			"the crash is two pieces on an east-west street (%d)" % pieces.size())
+	var stance := BodyStance.of(map, row, _AT, Vector2.RIGHT)
+	var pieces := stance.pieces()
+	var parts: Array[BodyPiece] = row.body().pieces() + row.body().people_beside()
+	t.check(row.body().pieces().size() == 2 and pieces.size() == parts.size() and pieces.size() > 2,
+			"the crash is its two cars and whoever stands by them on a east-west street (%d)" % pieces.size())
 	for k in mini(pieces.size(), parts.size()):
-		t.check(pieces[k].center().is_equal_approx(stood + Vector2(0.0, parts[k].offset_for(true))),
-				"piece %d stands down the screen by its own vertical offset" % k)
-		t.check(pieces[k].axis().is_equal_approx(Vector2.DOWN),
-				"piece %d lies down the screen" % k)
+		t.check(pieces[k].center().is_equal_approx(stance.center() + parts[k].middle_on(false)),
+				"piece %d stands where it does on that street" % k)
+		t.check(pieces[k].ground_shape() == parts[k].shape_on(false) and pieces[k].axis() == Vector2.RIGHT,
+				"piece %d covers its ground as seen there" % k)
+
+## The crowd goes round what the record of standing bodies holds, which is read off the pieces' tiles.
+func _test_whoever_stands_by_the_crash_takes_the_tile_under_his_feet(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("car_accident")
+	for map: WorldMap in [NorthSouthStreet.new(), EastWestStreet.new()]:
+		var pieces := BodyStance.of(map, row, _AT, Vector2.RIGHT).pieces()
+		for piece: StandingPiece in pieces.slice(row.body().pieces().size()):
+			t.check(piece.tiles().has(map.world_to_tile(piece.center())), "somebody at %s takes his own tile" % piece.center())
 
 func _test_a_row_that_spans_the_street_stands_at_its_kerb(t: TestRunner) -> void:
 	var row := Shipped.rows().by_id("roadblock")
@@ -150,24 +157,22 @@ func _test_a_shape_with_no_body_has_no_pieces(t: TestRunner) -> void:
 	t.check(BodyStance.of(WorldMap.open_ground(), row, _AT, Vector2.RIGHT).pieces().is_empty(),
 			"a row with no body answers no pieces")
 
-func _test_the_crash_leaves_the_ground_between_its_cars_open(t: TestRunner) -> void:
+## The cars take tiles of the road and whoever looks on one of his sidewalk. Which lane is left, and that the crowd goes by it,
+## is asked on the game's own tiles by `test_crowd_bodies.gd`.
+func _test_the_crashs_cars_take_tiles_of_the_road_alone(t: TestRunner) -> void:
 	var map := NorthSouthStreet.new()
 	var row := Shipped.rows().by_id("car_accident")
-	var pieces := BodyStance.of(map, row, _AT, Vector2.RIGHT).pieces()
-	var covered: Array[Vector2i] = []
-	for piece in pieces:
-		for tile in piece.tiles():
-			if not covered.has(tile):
-				covered.append(tile)
-	var stood := BodyStance.of(map, row, _AT, Vector2.RIGHT).center()
-	var whole := row.ground_shape().tiles_under(TileGrid.even(), stood, pieces[0].axis())
-	t.check(not covered.is_empty(), "the cars cover tiles")
-	var inside := true
-	for tile in covered:
-		inside = inside and whole.has(tile)
-	t.check(inside, "every tile a car covers is inside the crash's whole band")
-	t.check(covered.size() < whole.size(),
-			"the ground between the cars stays open (%d of %d tiles)" % [covered.size(), whole.size()])
+	var stance := BodyStance.of(map, row, _AT, Vector2.RIGHT)
+	var half_road := Lattices.game().streets(true).road_px() * 0.5
+	var pieces := stance.pieces()
+	var beside_the_road := 0
+	for n in pieces.size():
+		t.check(not pieces[n].tiles().is_empty(), "piece %d covers tiles" % n)
+		for tile in pieces[n].tiles():
+			var out := absf(TileGrid.even().middle_of(tile).x - stance.center().x)
+			t.check(out <= half_road or n >= row.body().pieces().size(), "tile %s, which a car covers, is on the road" % tile)
+			beside_the_road += 1 if out > half_road else 0
+	t.check(beside_the_road == 2, "somebody takes a tile of each sidewalk (%d)" % beside_the_road)
 
 ## The rows `EventDef.stands_on_its_band_middle()` holds for, whichever the catalogue has.
 func _rows_on_the_band_middle() -> Array[EventDef]:
@@ -261,7 +266,7 @@ func _test_a_planned_body_stands_where_its_plan_was_placed(t: TestRunner) -> voi
 		t.check(from_plan.center() == from_row.center(),
 				"%s's planned body stands where its row stands a body built at the plan's point" % id)
 		t.check(from_plan.lies_vertically() == from_row.lies_vertically()
-				and from_plan.stands_side_on() == from_row.stands_side_on(),
+				and _shows_its_side(from_plan) == _shows_its_side(from_row),
 				"%s's planned body lies as one built at the plan's point and facing does" % id)
 
 ## **A stance lays the one body out wherever it is asked**: round its own center (`pieces()`),
@@ -399,20 +404,19 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 
 ## **Where a parked vehicle stands across each sidewalk of each kind of street**, in px from its street's low edge,
 ## worked out by hand on streets of square tiles (sidewalks of 64, `Lattices.square_tiles()`) and the player's (80 on a street running up, 72 on one
-## across): on a street up the middle of the sidewalk; on one across 27 free up the screen of it on both sidewalks, or
-## all there is where that is less. The van's body is 44px wide, the ice cream van's 48 and the raid's van's 88, which is
-## deeper than any sidewalk and so is centered. A plan reads the same place with no map (`EventPlan.body_at()`).
+## across): on a street up the middle of the sidewalk; on one across 6.5 free in front of it on the low sidewalk and 12.5
+## on the high one, whichever vehicle stands there, so its middle is half its own width as seen before that. A plan reads the same place with no map (`EventPlan.body_at()`).
 func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
-	# The lattice, the row, then the low and the high sidewalk of a street up and of one across.
+	# The lattice, the row, then the low and the high sidewalk of a street up, and of one across: the middle, or for a
+	# vehicle the line its front side stands on.
 	var by_hand: Array[Array] = [
-		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 42.0, 170.0],
-		[Lattices.square_tiles(), "skip", 32.0, 160.0, 42.0, 170.0],
-		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 40.0, 168.0],
-		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 40.0, 168.0],
-		[Lattices.square_tiles(), "night_raid", 32.0, 160.0, 32.0, 160.0],
-		[Lattices.the_players_streets(), "delivery_van", 40.0, 248.0, 49.0, 217.0],
-		[Lattices.the_players_streets(), "repair_van", 40.0, 248.0, 48.0, 216.0],
-		[Lattices.the_players_streets(), "night_raid", 40.0, 248.0, 36.0, 204.0],
+		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.square_tiles(), "night_raid", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.the_players_streets(), "delivery_van", 40.0, 248.0, 65.5, 227.5],
+		[Lattices.the_players_streets(), "repair_van", 40.0, 248.0, 65.5, 227.5],
+		[Lattices.the_players_streets(), "night_raid", 40.0, 248.0, 65.5, 227.5],
 	]
 	for case: Array in by_hand:
 		var lattice: StreetLattice = case[0]
@@ -427,6 +431,8 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 				var first := segment.tile_rect().position
 				var plan := EventPlan.new(row, map.tile_to_world(
 						first + (Vector2i(3, offset) if horizontal else Vector2i(offset, 3))))
+				if horizontal and plan.row().body().stands_on_its_ground():
+					want -= VehicleFootprint.of(plan.row().body().vehicles()[0]).half_width(false)
 				var stands := BodyStance.of_plan(map, plan).center()
 				var name := "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk)" % [id,
 						"high" if high else "low", "across" if horizontal else "up", segment.section().sidewalk_px()]
@@ -440,9 +446,10 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 ## and 268 on the high sidewalk of 288; 72 across it, lines 18 and 54, and 186 and 222 on the high sidewalk of 240), on
 ## the low and the high sidewalk of a street running up and of one running across:
 ##
-## - **a parked delivery van, 44px wide.** On a street up it covers both lanes' lines, its own ground, and shuts none.
-##   On one across it leaves 20px (27 on the player's) up the screen of it, and the lane whose line is there is shut:
-##   the one along the houses on the low sidewalk, the one at the curb on the high, a strip on the body's low side.
+## - **a parked delivery van.** On a street up it covers both lanes' lines, its own ground, and shuts none. On one
+##   across the strip up the screen of it is behind it and the lane whose line is there is shut over its whole length,
+##   five tiles for each of the three vehicles: the one along the houses on the low sidewalk, the one at the curb on
+##   the high.
 ## - **the reversing lorry, 56px across, against the building.** It leaves 20px at its nose, toward the curb (26 or 27
 ##   on the player's), and the curb lane is shut: on the low sidewalk the strip is on the body's high side, on the high
 ##   sidewalk on its low side, so the two halves of the rule are each asked on both kinds of street.
@@ -476,7 +483,10 @@ func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> vo
 						.lanes_beside_it_she_cannot_pass()
 				var want: Array[Vector2i] = []
 				for lane: int in case[2 + (2 if horizontal else 0) + (1 if high else 0)]:
-					want.append(Vector2i(first.x + 3, first.y + lane) if horizontal else Vector2i(first.x + lane, first.y + 3))
+					for along: int in range(1, 6) if row.body().stands_on_its_ground() else [3]:
+						want.append(Vector2i(first.x + along, first.y + lane) if horizontal else Vector2i(first.x + lane, first.y + along))
+				shut.sort()
+				want.sort()
 				t.check(shut == want, "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk) shuts %s: %s"
 						% [id, "high" if high else "low", "across" if horizontal else "up", segment.section().sidewalk_px(),
 						want, shut])
@@ -556,15 +566,15 @@ func _test_stationary_vehicles_face_their_street(t: TestRunner) -> void:
 	var map := Lattice.new()
 	var ns_tile := Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
 	var ew_tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2)
-	t.check(not _stance_of("moving_van", map, map.tile_to_world(ns_tile)).stands_side_on(),
+	t.check(not _shows_its_side(_stance_of("moving_van", map, map.tile_to_world(ns_tile))),
 			"a moving van on a north-south street uses its end view")
-	t.check(_stance_of("moving_van", map, map.tile_to_world(ew_tile)).stands_side_on(),
+	t.check(_shows_its_side(_stance_of("moving_van", map, map.tile_to_world(ew_tile))),
 			"a moving van on an east-west street uses its side view")
-	t.check(_stance_of("burnt_out_car", map, map.tile_to_world(ns_tile)).stands_side_on(),
+	t.check(_shows_its_side(_stance_of("burnt_out_car", map, map.tile_to_world(ns_tile))),
 			"a burnt car across a north-south street uses its side view")
-	t.check(not _stance_of("burnt_out_car", map, map.tile_to_world(ew_tile)).stands_side_on(),
+	t.check(not _shows_its_side(_stance_of("burnt_out_car", map, map.tile_to_world(ew_tile))),
 			"a burnt car across an east-west street uses its end view")
-	t.check(_stance_of("moving_van", WorldMap.open_ground(), Vector2.ZERO).stands_side_on(),
+	t.check(_shows_its_side(_stance_of("moving_van", WorldMap.open_ground(), Vector2.ZERO)),
 			"off-street or data-level placement follows the vehicle's own default facing")
 
 ## **A crash is solid only where the cars are.** *(2026-09-12: "a car crash right now has a full
@@ -572,11 +582,8 @@ func _test_stationary_vehicles_face_their_street(t: TestRunner) -> void:
 ## crashed cars".)*
 ##
 ## Stated as what the player asked for rather than as the offsets themselves: a body at the two
-## cars leaves a lane she can walk on each pavement and holds the middle of the road, and a body
-## spanning the street leaves neither. The offsets those lanes fall out of are read off the two
-## pictures (`EventCatalogue._car_accident_parts`) and checked by eye with the bounding-box layer
-## (`--layers 3`); what this holds is the thing that would be wrong if they drifted. That the crash
-## is two pieces on either axis is the check beside the first two of this suite.
+## cars leaves a lane she can walk on each pavement, past whoever looks on there, and holds the middle of the road, and
+## a body spanning the street leaves neither.
 func _test_a_crash_is_solid_only_where_its_cars_are(t: TestRunner) -> void:
 	var crash := Shipped.rows().by_id("car_accident")
 	for vertical: bool in [false, true]:
@@ -586,11 +593,10 @@ func _test_a_crash_is_solid_only_where_its_cars_are(t: TestRunner) -> void:
 		var street := "east-west" if vertical else "north-south"
 
 		var half: float = crash.obstructs_within()
-		var offsets := _lateral_offsets(stance)
-		for offset in offsets:
-			t.check(absf(offset) < carriageway,
+		for reach in _reaches_across(stance, crash.body().pieces().size()):
+			t.check(reach <= carriageway,
 					"a wrecked car sits on the carriageway, not on a %s pavement (%.1fpx of %.0f)"
-					% [street, offset, carriageway])
+					% [street, reach, carriageway])
 		t.check(_walkable_lane_beside(stance, half, -1.0) >= 2.0 * Tuning.PLAYER_BODY_RADIUS,
 				"a %s crash leaves her a lane on one side (%.0fpx)"
 				% [street, _walkable_lane_beside(stance, half, -1.0)])
@@ -600,34 +606,42 @@ func _test_a_crash_is_solid_only_where_its_cars_are(t: TestRunner) -> void:
 				"while the middle of the road, where the cars are, is still shut on a %s street"
 				% street)
 
-## Where each of a stance's solid pieces sits along its own spread axis, in px from the scene's
-## centre.
-func _lateral_offsets(stance: BodyStance) -> PackedFloat32Array:
+## How far each of the first `count` of a stance's solid pieces reaches across its street from the scene's middle.
+func _reaches_across(stance: BodyStance, count: int) -> PackedFloat32Array:
 	var found := PackedFloat32Array()
-	for piece in stance.pieces():
-		var offset := piece.center() - stance.center()
-		found.append(offset.y if stance.lies_vertically() else offset.x)
+	for piece: StandingPiece in stance.pieces().slice(0, count):
+		found.append(absf(_across(stance, piece)) + _half_across(stance, piece))
 	return found
 
+func _across(stance: BodyStance, piece: StandingPiece) -> float:
+	var offset := piece.center() - stance.center()
+	return offset.y if stance.lies_vertically() else offset.x
+
+func _half_across(stance: BodyStance, piece: StandingPiece) -> float:
+	var shape := piece.ground_shape()
+	if not shape.is_rect():
+		return shape.reach()
+	return shape.rect_half_extents().y if stance.lies_vertically() else shape.rect_half_extents().x
+
 ## Whether her centre may stand at `offset` along the spread axis — clear of every piece by her own
-## body radius.
+## body radius, wherever along the street it stands.
 func _is_blocked_at(stance: BodyStance, offset: float) -> bool:
 	for piece in stance.pieces():
-		var delta := piece.center() - stance.center()
-		var along: float = delta.y if stance.lies_vertically() else delta.x
-		if absf(offset - along) < piece.ground_shape().reach() + Tuning.PLAYER_BODY_RADIUS:
+		if absf(offset - _across(stance, piece)) < _half_across(stance, piece) + Tuning.PLAYER_BODY_RADIUS:
 			return true
 	return false
 
-## How much walkable width the crash leaves on one side of itself (`side` −1 or +1), measured from
-## the far edge of the scene inward to the first body she cannot pass.
+## The widest way past the crash on one side of it (`side` −1 or +1), from the scene's far edge to its cars, with her
+## body on it.
 func _walkable_lane_beside(stance: BodyStance, half: float, side: float) -> float:
-	var width := 0.0
-	var offset := side * (half - Tuning.PLAYER_BODY_RADIUS)
-	while absf(offset) <= half and not _is_blocked_at(stance, offset):
-		width += 1.0
-		offset -= side
-	return width
+	var widest := 0.0
+	var run := 0.0
+	var offset := half - Tuning.PLAYER_BODY_RADIUS
+	while offset > 0.0:
+		run = 0.0 if _is_blocked_at(stance, side * offset) else run + 1.0
+		widest = maxf(widest, run)
+		offset -= 1.0
+	return widest + 2.0 * Tuning.PLAYER_BODY_RADIUS if widest > 0.0 else 0.0
 
 ## **A body that stands on its band's middle stands in the middle of the sidewalk band of the street it is on**, whose width is
 ## that street's own: on streets seven tiles wide up the screen and six across it, the low sidewalk's two tiles have
@@ -650,3 +664,7 @@ func _test_a_body_stands_in_the_middle_of_the_band_of_the_street_it_is_on(t: Tes
 				t.check(is_equal_approx(across, expected),
 						"%s on the %s street's sidewalk tile %d stands %.0f px across (its band's middle is at %.0f)"
 						% [row.id(), "up-the-screen" if north_south else "across-the-screen", lane, across, expected])
+
+## Whether a vehicle standing still shows its side: its spine lies across the screen.
+func _shows_its_side(stance: BodyStance) -> bool:
+	return absf(stance.spine_along(Vector2.RIGHT).x) > 0.5

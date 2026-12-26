@@ -86,7 +86,7 @@ func _walk(t: TestRunner, seed_value: int) -> Dictionary:
 	player.add_child(baby)
 	baby.set_physics_process(false)
 	player.global_position = city.map().doorstep_world_position()
-	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
 	var peak := [0.0]
 	var tick := func() -> void:
 		RunCity.events(city).step_what_is_ahead(STEP)

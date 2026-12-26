@@ -48,6 +48,7 @@ static func _on_the_road(def: EventDef, sector: int) -> FakeEvent:
 	event.travels = true
 	event.approaching_at = def.approach_speed()
 	event.shape = def.ground_shape()
+	event.car_ground = def.vehicle_ground()
 	return event
 
 ## One tick of it at its row's pace, its stride turned by the road as a real event's is.
@@ -134,14 +135,13 @@ func _test_the_wheels_it_shows_step_as_it_drives_and_stand_as_it_stands(t: TestR
 		var asked := look.redraw_if_the_picture_changed()
 		canvas.queue_redraw()
 		await t.get_tree().process_frame
-		var stood := drawer.shown_on(canvas)
-		if stood.size() != 2:
+		var wheels := _wheels_on(drawer, canvas)
+		if wheels == "":
 			continue
-		var wheels := str(stood[1].picture)
 		if rolled.is_empty() or rolled[-1] != wheels:
 			apart += 0 if asked or rolled.is_empty() else 1
 			rolled.append(wheels)
-		highest = maxf(highest, (stood[1].foot as Vector2).y - (stood[0].foot as Vector2).y)
+		highest = maxf(highest, _height_over_them(drawer, canvas))
 	var steps := int(event.path_travelled() / RollingWheels.STEP)
 	t.check(absi(rolled.size() - 1 - steps) <= 1,
 			"'%s' takes %d steps of its wheels in %.0fpx" % [def.id(), rolled.size() - 1, event.path_travelled()])
@@ -161,12 +161,26 @@ func _test_the_wheels_it_shows_step_as_it_drives_and_stand_as_it_stands(t: TestR
 		_stand(event)
 		canvas.queue_redraw()
 		await t.get_tree().process_frame
-		var stood := drawer.shown_on(canvas)
-		moved += 0 if stood.size() == 2 and str(stood[1].picture) == stopped_on \
-				and stood[0].foot == stood[1].foot else 1
+		moved += 0 if _wheels_on(drawer, canvas) == stopped_on and _height_over_them(drawer, canvas) == 0.0 else 1
 	t.check(moved == 0, "'%s' stands on the wheels it stopped on (%d drawings not)" % [def.id(), moved])
 	canvas.free()
 	event.free()
+
+## The picture of its wheels it was last drawn with, "" for none: over its body, among whatever else is laid over that (the
+## men in the fire truck's cab, its lamps).
+static func _wheels_on(drawer: RecordingEventDrawer, canvas: CanvasItem) -> String:
+	for drawn: Dictionary in drawer.shown_on(canvas):
+		if str(drawn["picture"]).contains("_wheels"):
+			return str(drawn["picture"])
+	return ""
+
+## How far its body, drawn first, stood over its wheels then.
+static func _height_over_them(drawer: RecordingEventDrawer, canvas: CanvasItem) -> float:
+	var stood := drawer.shown_on(canvas)
+	for drawn: Dictionary in stood:
+		if str(drawn["picture"]).contains("_wheels"):
+			return (drawn["foot"] as Vector2).y - (stood[0]["foot"] as Vector2).y
+	return 0.0
 
 static func _different(names: Array[String]) -> int:
 	var once := {}

@@ -117,9 +117,40 @@ var _reach_scale := 1.0
 var _her_at_now := Vector2.INF
 
 ## Where `ExcitementHalo` last said she is, once a drawn frame: a crowd body hears no manager's
-## word, so this is the one point its caret measures from.
+## word, so this is the one point its caret measures from. A body the halo leaves out of a frame
+## (`has_anything_for()`) keeps the point it was last told, which nothing in the game reads: only a
+## car draws a caret, and a car is never left out.
 func set_her_at(at: Vector2) -> void:
 	_her_at_now = at
+
+## The time of the projection's last sample, which `has_anything_for()` looks along.
+var _window := _sample_window(Tuning.EXPECTED_IMPACT_HORIZON)
+
+## Whether the halo has anything to ask of this body in a frame with her at `her_at`, going on at
+## `her_velocity` (`ExcitementSources.every_source_with_anything_for()`). **A car always has**: it
+## carries a caret, whose doubled form is a claim about its own course that this does not work out.
+## **So has a walker with points still in his window or a rim held.** Any other walker has something
+## only if the two of them, each going straight on, come within his field's silent distance of each
+## other before the horizon is out; where they never do, his field where she is, his projection and
+## any caret measured from there are all zero.
+##
+## **The first test asks him only where he stands and how fast he can go**, his pace and the hurry
+## she can put him in (`WalkerStrategy.YIELD_HURRY`): at any time up to the horizon she is no further
+## from where her course ends than her speed times the time left, and he no further from where he
+## stands than his top speed times the time gone, so somebody further from the end of her course
+## than the faster of the two over the whole horizon, and the silent distance, is never within it.
+## **Only somebody it lets through is asked which way he walks** (`CrowdAgent.velocity()`).
+func has_anything_for(her_at: Vector2, her_velocity: Vector2) -> bool:
+	if _car or not _landed_history.is_empty() or (_rim != null and _rim.is_held()):
+		return true
+	var silent_squared := _projection_silent_squared()
+	var from := _agent.global_position
+	var fastest := maxf(_agent.speed() * WalkerStrategy.YIELD_HURRY, her_velocity.length())
+	# The same hundredth and square pixel over the silent distance as `_never_closes_within()`.
+	var furthest := fastest * _window + sqrt(silent_squared * 1.01 + 1.0)
+	return from.distance_squared_to(her_at + her_velocity * _window) <= furthest * furthest \
+			and not _never_closes_within(her_at - from, her_velocity - _agent.velocity(),
+					silent_squared, _window)
 
 ## Overrides ExcitementSource._her_at.
 func _her_at() -> Vector2:
@@ -192,9 +223,9 @@ func jolt_swell_after(seconds: float) -> float:
 ## cost twice. **The same distance prices both**: the horn or the bump is the same source being
 ## louder, not a second one, so no wall lets it through either.
 ##
-## **Every number it reads is its own member but the body's place and velocity**, because the whole
-## crowd is asked this every drawn frame by `ExcitementHalo` and a member read is several times
-## cheaper than asking another object.
+## **Every number it reads is its own member but the body's place and velocity**, because the meter
+## asks it of every body in earshot every tick and `ExcitementHalo` of every candidate every drawn
+## frame, and a member read is several times cheaper than asking another object.
 ##
 ## Overrides ExcitementSource._field.
 func _field(at: Vector2) -> float:
@@ -291,18 +322,9 @@ func will_be_lethal(player_position: Vector2) -> bool:
 		return false
 	var vel := agent.velocity()
 	var forward := agent.heading()
-	var side := Vector2(-forward.y, forward.x)
-	var offset := player_position - agent.global_position
-	if absf(offset.dot(side)) > Tuning.CAR_STRIKE_HALF_WIDTH:
-		return false
-	# The box is the car's front half, 26px long, and a fast car covers more than that between two
-	# samples, so the question is answered on the line rather than by stepping: the car closes on
-	# her at `closing` px/s along its heading, and she is struck when the distance ahead of its
-	# centre falls into [0, CAR_STRIKE_HALF_LENGTH] within the horizon.
-	var ahead := offset.dot(forward)
-	if ahead < 0.0:
-		return false
-	var closing := vel.dot(forward)
-	if closing <= 0.0:
-		return ahead <= Tuning.CAR_STRIKE_HALF_LENGTH
-	return (ahead - Tuning.CAR_STRIKE_HALF_LENGTH) / closing <= Tuning.EXPECTED_IMPACT_HORIZON
+	# A fast car covers more than its front half between two samples, so the question is answered on
+	# the line rather than by stepping: slid along its heading, the box covers her from its nose
+	# backwards, so she is struck when the way to its nose is driven within the horizon.
+	var drives := maxf(0.0, vel.dot(forward)) * Tuning.EXPECTED_IMPACT_HORIZON
+	return VehicleFootprint.of(VehicleFootprint.CROWD_CAR).front_comes_over(agent.global_position, forward,
+			player_position, drives)

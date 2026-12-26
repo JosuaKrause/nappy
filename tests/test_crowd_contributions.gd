@@ -1,5 +1,7 @@
 extends RefCounted
-## Contribution parity covers the elliptical boundary, transient jolts and externally moved bodies.
+## Contribution parity covers the elliptical boundary, transient jolts and externally moved bodies,
+## and that a body left out of a frame of the halo (`CrowdSources.every_source_with_anything_for()`)
+## could answer it nothing.
 ##
 ## The bodies are the crowd's own: agents a crowd made (`Crowd.add_recipe_actor()` for the
 ## pinned ones, `start_day()` for a day's crowd), startled through `CrowdExcitement.startle()` and
@@ -22,6 +24,7 @@ func run(t: TestRunner) -> void:
 	if street.x >= 0:
 		_test_the_contribution_matches_the_unfiltered_kernel(t, crowd, map, street)
 		_test_the_sweep_matches_the_unfiltered_loop(t, crowd, map)
+		_test_a_body_left_out_has_nothing_for_the_halo(t, crowd, map, street)
 		_test_a_wide_jolt_widens_what_the_sweep_asks(t, crowd)
 	_rig.free_crowd(crowd)
 
@@ -93,7 +96,7 @@ func _test_the_contribution_matches_the_unfiltered_kernel(t: TestRunner, crowd: 
 			along, 1.0)
 	# A quarter turn into the far-side arm (`CarTurn.into_an_arm()`), a little way round.
 	var arc := CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, CrowdLanes.lane_centre(Lattices.across(), 0, CrowdLanes.road_lane(Lattices.across(),
-			1.0)), 0, Lattices.up().road_lanes()[1], 1.0, Vector2i.ZERO)
+			1.0)), 0, Lattices.up().road_lanes()[1], 1.0, Vector2i.ZERO, TheCar.footprint())
 	arc.travel_on(23.0)
 	turner.take_the_turn(arc, 0.0)
 	turner.position = Vector2(700.0, -320.0)
@@ -108,6 +111,84 @@ func _test_the_contribution_matches_the_unfiltered_kernel(t: TestRunner, crowd: 
 	# body's own early-out may reach further, however its jolt's radius was written.
 	t.check(wider_than_the_crowds == 0,
 			"no kind, pace or jolt reaches past the distance the crowd's sweep skips beyond")
+
+## **A body the halo never hears of must be one that could have answered it nothing**: asked in full,
+## with her where the frame has her and going as it has her, its field, its projection, its netted
+## gain and its caret are all nothing, and it has nothing in its window. Walkers both ways along a
+## street, one hurrying and one bumped, and a car; her standing, walking and running each way, at
+## places from on top of them to further than any of them can reach.
+func _test_a_body_left_out_has_nothing_for_the_halo(t: TestRunner, crowd: Crowd, map: CityMap,
+		street: Vector2i) -> void:
+	crowd.start_day(1, _rng(), Vector2.ZERO)
+	crowd.clear()
+	var along := float(street.y + 2) * Tuning.TILE_SIZE
+	var paces := Tuning.PEDESTRIAN_SPEED
+	var lanes := Lattices.up().sidewalk_lanes()
+	var walkers: Array[CrowdAgent] = []
+	for i in 4:
+		walkers.append(_rig.place_on(crowd, map, CrowdAgent.Kind.WALKER, street.x, 0,
+				along + i * Tuning.TILE_SIZE, 1.0 if i % 2 == 0 else -1.0, true, lanes,
+				paces.x if i < 2 else paces.y))
+	walkers[2].step_aside(walkers[2].heading(), Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
+	walkers[3].mood().startle(18.0, 1.2, Crowd.BUMP_INNER_RADIUS, Crowd.BUMP_OUTER_RADIUS)
+	_rig.place_on(crowd, map, CrowdAgent.Kind.CAR, street.x,
+			CrowdLanes.road_lane(Lattices.up(), 1.0), along, 1.0)
+	var velocities: Array[Vector2] = [Vector2.ZERO]
+	for speed: float in [Tuning.WALK_SPEED, Tuning.RUN_SPEED]:
+		for bearing in 4:
+			velocities.append(Vector2.DOWN.rotated(bearing * TAU / 4.0) * speed)
+	var sources := crowd.sources()
+	var asked := 0
+	var left_out := 0
+	var kept := 0
+	var answered := 0
+	var cars_left_out := 0
+	for walker in walkers:
+		for bearing in 16:
+			for distance: float in [0.0, 20.0, 60.0, 130.0, 260.0, 500.0, 750.0, 1100.0, 1900.0]:
+				var at := walker.global_position + Vector2.RIGHT.rotated(bearing * TAU / 16.0) * distance
+				for velocity in velocities:
+					var given: Array = []
+					sources.every_source_with_anything_for(given, at, velocity)
+					for agent in crowd.agents():
+						var mood := agent.mood()
+						asked += 1
+						if given.has(mood):
+							kept += 1
+							continue
+						left_out += 1
+						if agent.is_car():
+							cars_left_out += 1
+						mood.set_her_motion(velocity, 0.0, 1.0)
+						mood.set_her_at(at)
+						if mood.contribution_at(at) != 0.0 or mood.expected_gross_at(at) != 0.0 \
+								or not mood.projected_series().is_empty() or mood.landed() != 0.0 \
+								or mood.expected_impact_at(at) != 0.0 or mood.will_be_lethal(at):
+							answered += 1
+	t.check(left_out > 0 and kept > 0, "the sweep has bodies left out (%d) and kept (%d) of %d"
+			% [left_out, kept, asked])
+	t.check(answered == 0, "a body left out answers the halo nothing (%d answered)" % answered)
+	t.check(cars_left_out == 0, "a car is never left out")
+	# What it has landed and the rim it holds keep a walker in wherever she is.
+	var far := walkers[0].global_position + Vector2(9000.0, 0.0)
+	var walker_mood := walkers[0].mood()
+	var given: Array = []
+	sources.every_source_with_anything_for(given, far, Vector2.ZERO)
+	t.check(not given.has(walker_mood), "a walker far from her is left out")
+	walker_mood.accumulate_landed(1.0)
+	given.clear()
+	sources.every_source_with_anything_for(given, far, Vector2.ZERO)
+	t.check(given.has(walker_mood), "and kept while points of his are still in the window")
+	walker_mood.advance(ExcitementSource.WINDOW + 1.0)
+	t.check(walker_mood.landed() == 0.0, "the window drains")
+	walker_mood.rim().set_strength(0.5, Color.RED)
+	given.clear()
+	sources.every_source_with_anything_for(given, far, Vector2.ZERO)
+	t.check(given.has(walker_mood), "and kept while he holds a rim, which is told zero")
+	walker_mood.rim().release()
+	given.clear()
+	sources.every_source_with_anything_for(given, far, Vector2.ZERO)
+	t.check(not given.has(walker_mood), "and left out again once the rim is given back")
 
 ## Last, since the crowd's set only ever grows (`CrowdSources.widen_to()`) and the sweep above is
 ## asked of the reach the tests before it made.

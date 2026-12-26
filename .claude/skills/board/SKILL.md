@@ -258,6 +258,15 @@ the work it names merges.**
      theirs to decide. For now it is built on My pick and played, and reaches the Main tab only
      where "Build first, ask only where building cannot" says a question goes (inbox #1831 in dotted-raven).
 
+**A question about a model is written with its work item read**, whole, by the session that asks
+(inbox #2788 in olive-lemur; **playtest-feedback**, "Every model has a work item of its own"): what its section of the player's words
+already answers or approves is not asked again, in its built form either (inbox #2618 in merry-alpaca).
+
+**A question and a report to the player are in plain words** (inbox #2788 in olive-lemur): a thing is called what it
+is, not by a word made up for the work; a label such as A or B says beside it which picture and which
+thing it stands for, and keeps that meaning in every picture and message; and a question that has been
+answered is no longer put as one.
+
 **An agent's "questions for the player" are put through the same steps and never relayed as
 written.** A builder's list of choices "for the player" is a list of candidates: the orchestrator
 searches each, classes each, and posts only the genuinely open ones, with the Context written

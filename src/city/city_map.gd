@@ -82,13 +82,13 @@ func witness_only() -> Array[bool]:
 	var was: Array[bool] = [_recipe_exterior, _stretch_active]
 	_recipe_exterior = false
 	_stretch_active = false
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	return was
 
 func restore_edges(was: Array[bool]) -> void:
 	_recipe_exterior = was[0]
 	_stretch_active = was[1]
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 ## Block coordinate -> BlockPlan. The arc each block may travel, fixed at generation.
 ##
 ## Keyed by the block that **anchors a lot**, which is not always one block: a four-block calm zone
@@ -100,6 +100,8 @@ var _block_plans := {}
 ## Block coordinate -> BlockLayout. The carves, also fixed at generation. Anchors only, for the
 ## same reason as `_block_plans`: an absorbed block has no ground of its own.
 var _block_layouts := {}
+## What may stand in the middle of a park, by how often (`_middle_of_the_park()`).
+const _PARK_MIDDLES: Array[StringName] = [&"fountain", &"fountain", &"statue", &"round_bed", &""]
 ## How each park asked for so far is laid out (`park_layout()`), by its block.
 var _park_layouts: Dictionary = {}
 ## What stands in each park asked for so far (`park_furniture()`), by its block.
@@ -379,8 +381,8 @@ func is_held_at(tile: Vector2i) -> bool:
 ## Whether the street segment a tile stands on is held today for a body across it — a closure, a
 ## region wall or a hard seal, even where the street is also held for the home block — rather than only
 ## for the catalogue, as a region door and the streets round the home block are
-## (`HeldStreets.has_a_body_across()`). False inside a junction or a block. The turn-back bubble's way
-## back asks it of a street (`WayBack`).
+## (`HeldStreets.has_a_body_across()`). False inside a junction or a block. Whether a street is
+## shut to her is `ShutStreets`' to say, which asks this of a body's tile.
 func is_barred_at(tile: Vector2i) -> bool:
 	var segment := _network.segment_containing(tile)
 	return segment != null and _held.has_a_body_across(segment.key())
@@ -546,6 +548,10 @@ func calm_blocks_now() -> Array[Vector2i]:
 func fenced_park_block() -> Vector2i:
 	return _fenced_park
 
+## Whether `tile` is ground of today's fenced park (`_fenced_tiles`), and so shut by the park's fence and not by a closed street.
+func is_in_the_fenced_park(tile: Vector2i) -> bool:
+	return _fenced_tiles.has(tile)
+
 ## The act today's fenced park was chosen in, or 0 when none stands today (`_fenced_park_act`).
 func fenced_park_act() -> int:
 	return _fenced_park_act
@@ -650,10 +656,16 @@ func park_layout(block: Vector2i) -> ParkLayout:
 			return null
 		var none: Array[ParkLayout.Entrance] = []
 		_park_layouts[block] = ParkLayout.new(grid(), layout.open_ground(), hash("park_layout:%d:%d:%d" % [city_seed(), block.x,
-				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect())
+				block.y]), none, ParkLayout.Style.SWINGING, layout.playground_rect(),
+				_middle_of_the_park(block))
 	return _park_layouts[block]
 
-## **What stands in the park of the lot anchored at `block`**: its benches and its trees (`ParkFurniture`), worked out the first
+## What should stand in the middle of the park at `block`, drawn from the city's seed: two parks of five a fountain, one a statue,
+## one a round bed and one nothing. `ParkLayout` says whether there is room.
+func _middle_of_the_park(block: Vector2i) -> StringName:
+	return _PARK_MIDDLES[posmod(hash("park_middle:%d:%d:%d" % [city_seed(), block.x, block.y]), _PARK_MIDDLES.size())]
+
+## **What stands in the park of the lot anchored at `block`** (`ParkFurniture`), worked out the first
 ## time it is asked and the same object from then on. Null for a block without open ground.
 func park_furniture(block: Vector2i) -> ParkFurniture:
 	if not _park_furniture.has(block):
@@ -662,12 +674,8 @@ func park_furniture(block: Vector2i) -> ParkFurniture:
 			return null
 		var open := layout_of(block).open_ground()
 		var size := lattice().block_size()
-		var swing := Rect2()
-		if layout_of(block).has_playground():
-			var frame := Vector2(AtlasTable.baked().native_size(SWING_FRAME))
-			swing = Rect2(swing_position(layout_of(block).playground_rect()) - frame * Vector2(0.5, 1.0), frame)
 		_park_furniture[block] = ParkFurniture.new(park, hash("park_furniture:%d:%d:%d" % [city_seed(), block.x, block.y]),
-				float(open.get_area()) / float(size.x * size.y), swing)
+				float(open.get_area()) / float(size.x * size.y), park.laid_out() if layout_of(block).has_playground() else null)
 	return _park_furniture[block]
 
 ## The blocks that have a layout (`_block_layouts`).
@@ -750,7 +758,7 @@ func tree_move_sources() -> Array[Vector2i]:
 func show_recipe_window(window: Rect2i) -> void:
 	_recipe_bounds = window
 	_recipe_exterior = true
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 ## Lists the road closure `closure` among those a recipe hands the city (`_recipe_closures`).
 func add_recipe_closure(closure: RoadClosure) -> void:
@@ -771,7 +779,7 @@ func add_stretch_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 	var index := tile.y * _size.x + tile.x
 	_stretch[index] = 1
 	_tiles[index] = type
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	_calm_edges.clear()
 
 ## Replaces the lots of buildings the city stands (`_building_rects`).
@@ -807,14 +815,14 @@ func keep_dawn_ground() -> void:
 ## Makes the stretch what the single-tile questions answer (`_stretch_active`).
 func show_stretch() -> void:
 	_stretch_active = true
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 ## Empties the stretch and stops showing it, so the single-tile questions answer the whole map
 ## again (`_stretch`, `_stretch_active`).
 func drop_the_stretch() -> void:
 	_stretch_active = false
 	_stretch = PackedByteArray()
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 # ------------------------------------------------------ what the generator fixes in it ---
 # The generator and the recipe builders fill a map in as they decide each fact; each fact has a
@@ -924,6 +932,7 @@ func add_square(rect: Rect2i) -> void:
 ## Records a through-alley (`_alley_rects`).
 func add_alley(rect: Rect2i) -> void:
 	_alley_rects.append(rect)
+	_chalk_marks = null
 
 ## Records which region each junction belongs to, indexed by `StreetNetwork.node_of()`
 ## (`_region_of_junction`).
@@ -966,7 +975,7 @@ func tiles_snapshot() -> PackedByteArray:
 ## Puts back the tile bytes `tiles_snapshot()` copied (`_tiles`).
 func restore_tiles(snapshot: PackedByteArray) -> void:
 	_tiles = snapshot
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	_calm_edges.clear()
 
 ## Whether `corridor` on the given axis is the spine — a fact about this city, read off the map
@@ -985,26 +994,17 @@ func is_main_road(vertical: bool, corridor: int) -> bool:
 func is_main_road_segment(segment: StreetNetwork.Segment) -> bool:
 	return segment != null and is_main_road(not segment.horizontal, segment.a.x)
 
-## **Whether a disc of ground of `radius` round `at` covers a tile of the main road's carriageway or
-## crossing paint**, the tiles a body's disc paints (`EventScheduler.block_a_disc()`: a tile whose
-## centre lies within the radius). The one answer the main road's keepers ask: `MainRoadOpenRule`
-## for a placed row and the seal planner for the site of a seal. False for a city with no main road.
-func main_road_covered_by(at: Vector2, radius: float) -> bool:
-	if _main_road < 0 or radius <= 0.0:
+## **Whether any of `tiles` is a tile of the main road's carriageway or crossing paint**, asked of the tiles a body shuts
+## (`ShutGround.tiles_within()`). The one answer the main road's keepers ask: `MainRoadOpenRule` for a placed row and the
+## seal planner for the site of a seal. False for a city with no main road.
+func main_road_has_any_of(tiles: Array[Vector2i]) -> bool:
+	if _main_road < 0:
 		return false
 	var spine := _lattice.up()
 	var left := spine.start_of(_main_road)
-	var reach := grid().most_tiles_in(radius)
-	var centre := world_to_tile(at)
-	for dx in range(-reach, reach + 1):
-		var x := centre.x + dx
-		if x < left or x >= left + spine.width():
-			continue
-		for dy in range(-reach, reach + 1):
-			var tile := Vector2i(x, centre.y + dy)
-			if tile_to_world(tile).distance_to(at) <= radius \
-					and (is_carriageway(tile) or is_crossing(tile)):
-				return true
+	for tile in tiles:
+		if tile.x >= left and tile.x < left + spine.width() and (is_carriageway(tile) or is_crossing(tile)):
+			return true
 	return false
 
 ## What kind of street a stretch of corridor is: the axis, the corridor index, and how far along
@@ -1309,6 +1309,7 @@ func set_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 		# per-tile writers of a repaint drop two entries and rescan nothing.
 		_tiles_by_type.erase(_tiles[index])
 		_tiles_by_type.erase(type)
+		_chalk_marks = null
 		_tiles[index] = type
 
 func fill_rect(rect: Rect2i, type: GameEnums.TileType) -> void:
@@ -1569,27 +1570,6 @@ func pavement_inward(tile: Vector2i) -> Vector2i:
 		return Vector2i.ZERO
 	return _lattice.sidewalk_side_at(tile)
 
-## The nearest road tile across the kerb from the sidewalk point `at`, as the point straight across
-## the corridor from it: from either of the two sidewalk tiles beside one kerb it is the road tile
-## against that kerb, the carriageway's first tile on that side, so the block-side tile and the
-## kerb-side tile of a corridor's sidewalk answer the same tile. `Vector2.INF` where `at` is not on
-## a sidewalk beside a carriageway, a point with no kerb in front of it.
-##
-## `pavement_inward()` points away from the carriageway, so the road lies the other way; how many
-## tiles away it is follows from the point's offset in its corridor (`corridor_offsets()`): the
-## tiles of the sidewalk band that remain between the point and the carriageway.
-func kerb_across_from(at: Vector2) -> Vector2:
-	var tile := world_to_tile(at)
-	var inward := pavement_inward(tile)
-	if inward == Vector2i.ZERO:
-		return Vector2.INF
-	var offsets := corridor_offsets(tile)
-	var street := _lattice.streets(inward.x != 0)
-	var offset := offsets.x if inward.x != 0 else offsets.y
-	var tiles_to_the_road := (street.road_start() - offset if offset < street.road_start()
-			else offset - (street.road_end() - 1))
-	return at + (tile_to_world(tile - inward * tiles_to_the_road) - tile_to_world(tile))
-
 ## Walkable *and* open: what the player can actually use today. Anything choosing a place to
 ## put something — an event, a crowd agent, a resistance contact — wants this rather than
 ## `is_walkable`, or it will put it somewhere nobody can reach.
@@ -1669,6 +1649,9 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## day's tiles from the doorstep with every barrier tile added on top, and whatever a closed
 ## street's own ground the flood never reaches is what goes in `_closed_tiles`.
 ##
+## **A road dug up in one of them (`dug_up`) is barrier as well**: nobody walks over it, or on the ground between it and the
+## street's end that nothing else opens on.
+##
 ## Built once for every closure of the day together, not one at a time: whether a bypass survives
 ## can depend on ground a *different* closure also touches, so the barrier tiles of the whole set
 ## have to be down before any of them is judged.
@@ -1678,7 +1661,7 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## of that ground's fence, not a street, so it adds nothing here: its ground is already in. A
 ## `_shut_calm` area that is not `_fenced_park` is not: its ground stays open, so it is not a barrier
 ## anything needs to route around.
-func close_streets(closures: Array[RoadClosure]) -> void:
+func close_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp] = []) -> void:
 	_closed_tiles.clear()
 	_day_record_version += 1
 	_closed_tiles.merge(_fenced_tiles)
@@ -1693,6 +1676,9 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 		for mouth in closure.mouth_rects():
 			for tile in rect_tiles(mouth):
 				barrier_tiles[tile] = true
+	for road in dug_up:
+		for tile in road.tiles():
+			barrier_tiles[tile] = true
 	var grid := ReachabilityGrid.build(self)
 	var reached := grid.flood([world_to_tile(doorstep_world_position())], barrier_tiles)
 	for closure in streets:
@@ -1702,16 +1688,11 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 
 # --------------------------------------------------------------- conversion ---
 
-## The picture the swing frame is drawn as (`Prop.SWING_FRAME`).
-const SWING_FRAME := &"props/swing_frame"
-
-## The swing frame's own point inside `playground` — the playground's world-rect centre, 8px
-## above its bottom edge — so a caller can point at the swing itself rather than the whole
-## playground box. Kept in step with where `City._dress_block()` actually draws the frame: both
-## read the same two numbers off the same rect.
-func swing_position(playground: Rect2i) -> Vector2:
-	var world := tile_rect_to_world(playground)
-	return Vector2(world.get_center().x, world.end.y - 8.0)
+## Where the swings of the park at `block` stand, the middle of the ground they cover, so that a caller can point at them rather
+## than at the whole playground: what the park's own playground says (`ParkLayout.laid_out()`), INF where it has none.
+func swing_position(block: Vector2i) -> Vector2:
+	var park := park_layout(block)
+	return park.laid_out().place_of(&"swing") if park != null and park.laid_out() != null else Vector2.INF
 
 func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 	return tile_at(world_to_tile(world_position))
@@ -1810,7 +1791,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	_day_record_version += 1
 	if not _recipe_dawn_tiles.is_empty():
 		_tiles = _recipe_dawn_tiles.duplicate()
-		_tiles_by_type.clear()
+		_forget_the_tile_lists()
 		_closed_tiles.clear()
 		_shut_calm.clear()
 		_shut_tiles.clear()
@@ -1832,7 +1813,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	# The home notch is carved out of a block interior, so it has to go back on top.
 	if _home_rect.size != Vector2i.ZERO:
 		fill_rect(_home_rect, GameEnums.TileType.HOME)
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	# Yesterday's closures are gone before today's are planned; the planner needs to see the
 	# whole lattice to decide what it can afford to take out of it.
 	_closed_tiles.clear()
@@ -2128,6 +2109,19 @@ func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
 	return found
 
 var _tiles_by_type := {}
+
+func _forget_the_tile_lists() -> void:
+	_tiles_by_type.clear()
+	_chalk_marks = null
+
+## **Where a chalk mark may stand** (`ChalkMarks`), worked out the first time it is asked and the same object until a tile
+## changes.
+func chalk_marks() -> ChalkMarks:
+	if _chalk_marks == null:
+		_chalk_marks = ChalkMarks.new(self)
+	return _chalk_marks
+
+var _chalk_marks: ChalkMarks = null
 
 func rect_tiles(rect: Rect2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []

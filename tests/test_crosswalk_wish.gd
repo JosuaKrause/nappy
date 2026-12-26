@@ -31,6 +31,8 @@ func run(t: TestRunner) -> void:
 	_test_at_the_curb_of_the_main_road_her_light_tells_her(t, map)
 	_test_the_right_to_the_main_road_comes_with_her_green_and_stays_to_the_curb(t, map)
 	_test_the_corner_she_cuts_is_hers_as_far_as_she_comes_next(t, map)
+	_test_running_along_the_road_to_it_she_has_the_ground_beside_it(t, map)
+	_test_a_crosswalk_is_near_her_before_she_is_on_its_street(t, map)
 
 func _wishes(wish: CrosswalkWish) -> bool:
 	return WishAt.wants(wish, false)
@@ -172,3 +174,41 @@ func _test_the_corner_she_cuts_is_hers_as_far_as_she_comes_next(t: TestRunner, m
 	t.check(not is_hers.call(), "standing at the paint's side, 10 px further is not hers")
 	wish.follow(STEP, at, Vector2(WALK, WALK))
 	t.check(is_hers.call(), "walking on that way, it is")
+	var before_the_curb := Vector2(ahead.x - 12.0, _low_curb - 4.0)
+	wish.follow(STEP, before_the_curb, Vector2(0.0, WALK))
+	t.check(not is_hers.call(), "walking straight to the road at the paint, the ground beside it is not hers")
+	wish.follow(STEP, before_the_curb, Vector2(WALK, WALK))
+	t.check(is_hers.call(), "walking to it aslant, it is before she is off the curb")
+
+## She runs along the road from the middle of the block: the ground beside the paint is hers as she comes to it, before she
+## is near enough to stand at it, and no crosswalk is hers there for only standing, going the other way or being far off. Nobody
+## waits before a junction for it.
+func _test_running_along_the_road_to_it_she_has_the_ground_beside_it(t: TestRunner, map: CityMap) -> void:
+	var at := Vector2(_middle, _low_curb + 20.0)
+	while map.is_crossing(map.world_to_tile(at)):
+		at.x += 1.0
+	var beside_it := at + Vector2(30.0, 0.0)
+	var is_hers := func(from: float, runs: float) -> bool:
+		var wish := CrosswalkWish.new(map)
+		wish.follow(STEP, at + Vector2(from, 0.0), Vector2(runs, 0.0))
+		return wish.crossings().any(func(one: HerCrossing) -> bool:
+			return not one.runs_up() and one.ground().has_point(beside_it) and not one.steps_out())
+	var off := GiveWay.CAR_ZEBRA_WAIT_RADIUS + 30.0
+	t.check(is_hers.call(off, -Tuning.RUN_SPEED), "running to it along the road, the ground beside the paint is hers")
+	t.check(not is_hers.call(off, 0.0) and not is_hers.call(off, Tuning.RUN_SPEED), "standing there or running away from it, it is not")
+	t.check(not is_hers.call(off + Tuning.RUN_SPEED * VehicleTouch.SEES_HER_COME, -Tuning.RUN_SPEED), "nor from farther off")
+
+## Along the other street's sidewalk she is a corner's width from this one's curb at a run before a car could stand, so the
+## crosswalk counts as near her from as far off as she runs meanwhile, on either side of the street, and nobody waits.
+func _test_a_crosswalk_is_near_her_before_she_is_on_its_street(t: TestRunner, map: CityMap) -> void:
+	var stands_in := WayPastHer.NOTICES_WITHIN + (Tuning.CAR_SPEED.y - CarStrategy.CRAWLS_AT) / Tuning.CAR_BRAKE
+	var end := _high_curb + Lattices.across().sidewalk_px()
+	var is_near := func(at: Vector2) -> bool:
+		var wish := CrosswalkWish.new(map)
+		wish.follow(STEP, at, Vector2.ZERO)
+		return wish.crossings().any(func(one: HerCrossing) -> bool: return not one.runs_up() and not one.wants_to_cross() \
+				and one.ground().position.y == _low_curb)
+	for off: float in [1.0, Tuning.RUN_SPEED * stands_in]:
+		t.check(is_near.call(Vector2(_middle, _top - off)) and is_near.call(Vector2(_middle, end + off)),
+				"%.0f px off the street its crosswalk is near her, and nobody waits for her" % off)
+	t.check(not is_near.call(Vector2(_middle, _top - CrosswalkWish.COMES_TO_IT - 1.0)), "farther off it is not")

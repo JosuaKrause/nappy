@@ -27,10 +27,11 @@ func run(t: TestRunner) -> void:
 	_test_a_tile_gets_the_piece_built_for_it(t, written)
 	_test_the_water_is_timed_as_it_was_shown(t, written)
 	_test_a_trees_outline_is_its_pictures(t)
+	_test_a_foot_is_what_the_model_covers(t, written)
 
 func _pictures() -> Array[StringName]:
 	var named: Array[StringName] = []
-	for thing: StringName in ALONE + ParkThings.TREES + ([&"park_lamp_lit", &"park_lamp_glass", &"pit", &"round_wide"] as Array[StringName]):
+	for thing: StringName in ALONE + ParkThings.TREES + ([&"park_lamp_lit", &"park_lamp_glass", &"sandbox_front", &"pit", &"round_wide"] as Array[StringName]):
 		named.append(ParkThings.picture(thing))
 	for tile in _tiles_of_a_rim():
 		for low: bool in [false, true]:
@@ -119,6 +120,19 @@ func _test_the_water_is_timed_as_it_was_shown(t: TestRunner, written: Dictionary
 	var times: Dictionary = written.get("times", {})
 	t.check(times.get("picture_seconds") == ParkThings.PICTURE_SECONDS and times.get("breath_every") == float(ParkThings.BREATH_EVERY)
 			and times.get("breath_step") == float(ParkThings.BREATH_STEP), "the water moves as fast as in the clip the player judges")
+
+# `things` says of each model the ground it covers, from its left and far edge to its right and near one. A seesaw's foot is all its
+# plank hangs over, and a slide's goes on to the end of its chute.
+func _test_a_foot_is_what_the_model_covers(t: TestRunner, written: Dictionary) -> void:
+	var things: Dictionary = written.get("things", {})
+	var unlike: Array[StringName] = []
+	for thing: StringName in ParkThings.FEET:
+		var covers: Array = (things.get(String(thing), {}) as Dictionary).get("covers", [0.0, 0.0, 0.0, 0.0])
+		var foot: Rect2 = ParkThings.FEET[thing]
+		var ground := Rect2(_pair(covers.slice(0, 2)), _pair(covers.slice(2, 4)) - _pair(covers.slice(0, 2)))
+		if not foot.is_equal_approx(ground) and not (thing in [&"seesaw", &"slide"] and foot.grow(0.01).encloses(ground)):
+			unlike.append(thing)
+	t.check(things.has("park_oak") and unlike.is_empty(), "each foot is the ground its model covers (not %s)" % [unlike])
 
 # What a tree hides is asked of its outline (`ParkThings.tree_covers()`): it covers what the picture's own px do, but for the
 # roughness of strips 8 px high, a tenth of the picture or for the small bush a strip's worth.

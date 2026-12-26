@@ -7,8 +7,9 @@ extends RefCounted
 ## - a **floor** (paving, asphalt, an alley, a plaza) repeats, laid by its place in the city and cut at the tile's
 ##   rectangle, so it runs on over a tile's line with no seam. **Every source of a street, an alley and her doorstep is
 ##   its floor alone here**: what lies on it, a curb, a line, a crossing or a crack, is `GroundPaving`'s;
-## - an **edge** (the sea wall, the fence round the city) is 32 px across, flush with the side of the rectangle its
+## - an **edge** (the sea wall) is 32 px across, flush with the side of the rectangle its
 ##   line is on, and runs along that side as a floor does; the rest of the rectangle is the floor it lies beside;
+## - an **open edge** (the fence round the city) is an edge one sees through, so its floor is laid under all of it;
 ## - a **mark** (a tile of grass with its own clumps) is one tile's picture, laid unscaled on the middle of the
 ##   rectangle over its floor.
 ##
@@ -16,7 +17,7 @@ extends RefCounted
 ## (`SceneryRegion.lay()`). Data only: it names sources and sides.
 
 ## What a source is laid as.
-enum Kind { FLOOR, EDGE, MARK }
+enum Kind { FLOOR, EDGE, OPEN_EDGE, MARK }
 
 ## Each source's kind and the floor under it, then for an edge the side of its tile the line is on, as the unit step
 ## outward.
@@ -66,17 +67,19 @@ const _ROWS := {
 	GroundTiles.PLAZA: [Kind.FLOOR, GroundTiles.PLAZA],
 	GroundTiles.QUIET_SQUARE: [Kind.FLOOR, GroundTiles.QUIET_SQUARE],
 	GroundTiles.COURTYARD: [Kind.FLOOR, GroundTiles.COURTYARD],
-	GroundTiles.SAND: [Kind.FLOOR, GroundTiles.SAND],
+	GroundTiles.PLAY_POURED: [Kind.FLOOR, GroundTiles.PLAY_POURED],
+	GroundTiles.PLAY_TILES: [Kind.FLOOR, GroundTiles.PLAY_TILES],
 	GroundTiles.SPOILED: [Kind.FLOOR, GroundTiles.SPOILED],
 	GroundTiles.MOUNTAIN: [Kind.FLOOR, GroundTiles.MOUNTAIN],
-	GroundTiles.SCREE: [Kind.FLOOR, GroundTiles.SCREE],
+	GroundTiles.MOUNTAIN_FOOT: [Kind.FLOOR, GroundTiles.MOUNTAIN_FOOT],
 	# Her steps are one picture on the sidewalk's paving (`GroundPaving`).
 	GroundTiles.STOOP: [Kind.FLOOR, GroundTiles.SIDEWALK],
 
 	# The sea wall's foot is where the water begins, and north of its coping is the promenade; the fence's rail
 	# keeps its place across its column, with the country's grass beside it.
 	GroundTiles.BULKHEAD: [Kind.EDGE, GroundTiles.PRECINCT, Vector2i.DOWN],
-	GroundTiles.FENCE: [Kind.EDGE, GroundTiles.GRASS, Vector2i.LEFT],
+	GroundTiles.FENCE: [Kind.OPEN_EDGE, GroundTiles.GRASS, Vector2i.LEFT],
+	GroundTiles.FENCE_EAST: [Kind.OPEN_EDGE, GroundTiles.GRASS, Vector2i.LEFT],
 
 	# Each tile of grass has clumps of its own, whole inside their tile, over the plain grass that is its source's
 	# first cell: laid by its place in the world, a clump would be cut in two wherever a tile starts off the 32 px.

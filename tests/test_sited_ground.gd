@@ -2,7 +2,7 @@ extends RefCounted
 ## `SitedGround`, the tiles a row her walk lays may stand on: a crew her walk lays is offered only
 ## the tiles of the `AT_THE_FRONT` lane that are fronts (in front of a blank wall it can paste), a
 ## mast only tiles a mast site may be (`MastSites.is_eligible()`), and any other row what the walk's
-## ground offers it; its one-time scan is done by `prepare()`, after which no ask reaches the ground.
+## ground offers it, a fire besides the fronts its engine only comes near; its one-time scan is done by `prepare()`, after which no ask reaches the ground.
 ##
 ## Run with a stand-in for the walk's ground (`_Ground`, whose answers a check sets and which counts
 ## its asks); the map is a generated city handed as data, since which tile a mast site may be is
@@ -10,6 +10,7 @@ extends RefCounted
 ## reads that a hand-drawn map would not hold.
 
 func run(t: TestRunner) -> void:
+	_test_a_fire_takes_a_front_short_of_road_only_where_a_road_ends_near(t)
 	_test_a_crew_is_offered_only_the_fronts_of_its_lane(t)
 	_test_a_mast_is_offered_only_what_a_mast_site_may_be(t)
 	_test_any_other_row_is_offered_what_the_ground_offers(t)
@@ -22,6 +23,9 @@ const SEED := 4242
 class _Ground extends RowGround:
 	var answers := {}
 	var asks := 0
+	## The fronts short of road, and where a car has one: a check's own.
+	var short_of_road: Array[Vector2i] = []
+	var has_roads: RoadsToAFront
 
 	func _init() -> void:
 		super(null, null, true, RowGround.Weights.new(), func(_row: EventDef) -> bool: return false)
@@ -31,6 +35,31 @@ class _Ground extends RowGround:
 		asks += 1
 		var answer: Dictionary = answers.get("%s:%d" % [def.id(), side], {})
 		return answer
+
+	## Overrides RowGround.fronts_short_of_road.
+	func fronts_short_of_road(_def: EventDef) -> Array[Vector2i]:
+		return short_of_road
+
+	## Overrides RowGround.roads.
+	func roads() -> RoadsToAFront:
+		return has_roads
+
+## Where a car may stop as a check sets it: near the fronts of `near` and no other.
+class _Roads extends RoadsToAFront:
+	var near: Array[Vector2] = []
+	var asked := 0.0
+
+	func _init() -> void:
+		super(null)
+
+	## Overrides RoadsToAFront.stops_for.
+	func stops_for(at: Vector2, within: float, _burning := at) -> Array[RoadsToAFront.Stop]:
+		asked = within
+		var stops: Array[RoadsToAFront.Stop] = []
+		if at in near:
+			var there: Dictionary[Vector2, Vector2] = {Vector2.UP: at}
+			stops.append(RoadsToAFront.Stop.new(there, there))
+		return stops
 
 static func _set_of(tiles: Array[Vector2i]) -> Dictionary:
 	var found := {}
@@ -45,7 +74,8 @@ func _test_a_crew_is_offered_only_the_fronts_of_its_lane(t: TestRunner) -> void:
 	var ground := _Ground.new()
 	ground.answers["%s:%d" % [crew.id(), EventDef.Pavement.AT_THE_FRONT]] = _set_of(lane)
 	var fronts := {Vector2i(11, 10): true, Vector2i(13, 10): true, Vector2i(40, 40): true}
-	var sited := SitedGround.new(Shipped.rows(), null, ground, fronts)
+	var map := CityMap.new(Lattices.game())
+	var sited := SitedGround.new(Shipped.rows(), map, ground, fronts)
 	var offered := sited.tiles_of(crew)
 	t.check(crew.stands_at_a_front() and offered.size() == 2 and offered.has(Vector2i(11, 10))
 			and offered.has(Vector2i(13, 10)),
@@ -54,6 +84,9 @@ func _test_a_crew_is_offered_only_the_fronts_of_its_lane(t: TestRunner) -> void:
 			"a tile of the lane that is no front is refused, a front accepted")
 	t.check(not sited.takes(crew, Vector2i(40, 40)),
 			"and a front outside the lane is no tile of its ground")
+	map.obstruct_tiles(1, [Vector2i(13, 10)] as Array[Vector2i])
+	t.check(not sited.takes(crew, Vector2i(13, 10)) and sited.takes(crew, Vector2i(11, 10)),
+			"nor is a front something solid stands before")
 	var none := SitedGround.new(Shipped.rows(), null, ground, {})
 	t.check(none.tiles_of(crew).is_empty(), "with no fronts handed over a crew is offered nowhere")
 
@@ -112,3 +145,26 @@ func _test_prepare_asks_the_ground_once_and_a_later_ask_asks_no_more(t: TestRunn
 	sited.tiles_of(tables)
 	t.check(after_prepare == 1 and ground.asks == 1,
 			"prepare asks the ground once and a later ask asks no more (%d, %d)" % [after_prepare, ground.asks])
+
+## **The fire's second choice**: a front short of road is taken only where a road ends in reach of it, which is the
+## engine's own half length and as far as its field is heard; no other row has one.
+func _test_a_fire_takes_a_front_short_of_road_only_where_a_road_ends_near(t: TestRunner) -> void:
+	var fire := Shipped.rows().by_id("burning_building")
+	var engine := Shipped.rows().by_id("fire_truck")
+	var map := CityMap.new(Lattices.game())
+	var ground := _Ground.new()
+	var roads := _Roads.new()
+	ground.has_roads = roads
+	ground.answers["%s:%d" % [fire.id(), -1]] = _set_of([Vector2i(5, 5)] as Array[Vector2i])
+	ground.short_of_road = [Vector2i(7, 5), Vector2i(8, 5)] as Array[Vector2i]
+	roads.near = [map.tile_to_world(Vector2i(8, 5))] as Array[Vector2]
+	var sited := SitedGround.new(Shipped.rows(), map, ground, {})
+	t.check(sited.takes(fire, Vector2i(5, 5)) and not sited.short_of_road(fire).has(Vector2i(5, 5)),
+			"a front with road is its first choice")
+	t.check(sited.short_of_road(fire).size() == 2 and not sited.tiles_of(fire).has(Vector2i(8, 5)),
+			"the fronts short of road are kept apart")
+	t.check(sited.takes(fire, Vector2i(8, 5)) and not sited.takes(fire, Vector2i(7, 5)),
+			"one is taken where a road ends near it, refused where none does")
+	t.check(roads.asked == engine.heard_within(),
+			"near is as far as the engine's field is heard (%.0f)" % roads.asked)
+	t.check(sited.short_of_road(Shipped.rows().mast()).is_empty(), "a row that burns no front has no second choice")

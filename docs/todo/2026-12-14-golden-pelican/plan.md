@@ -42,7 +42,7 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
   A lattice of 7 and 6 is a test fixture (`tests/lattices.gd`).
 - **A vehicle's ground comes from its model**, in one generated table, and is worked out in the
   unshortened ground: the camera shows ground running away from it at 0.643 of its length, so the
-  crowd's car stands on 88.5 by 30.1 heading across and on 46.7 by 56.9 heading up.
+  crowd's car stands on 88.5 by 29.8 heading across and on 46.4 by 56.9 heading up.
 - **A parked vehicle's solid body is its footprint.** It stands in the middle of its sidewalk on both kinds of street from I; until I, on a street running across, 27 px are free behind it and the rest in front (section 2). One suite stands every sidewalk-blocking object on
   both kinds of street and fails a gap of 28.
 - **The fairness numbers that move**: the horn is timed from the car's nose, 2.2 s on a road of 96 and 2.9 s on a road of 128 (the least fair are 2.09 and 2.78 s). The amber is 2.4 s. The watch is 581 px. No noise number moves.
@@ -134,15 +134,15 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   and on one running up 16 until pull request G and 32 from G, so the tightest arc tangent to both lanes is a circle of 16 until G and of 32 from G, and what is left over is driven straight.
   **`CAR_TURN_RADIUS_MIN` is the lattice's answer, not a constant**: the nearer of the two lane lines to its curb in the unshortened ground, 16 until G and 32 from G, so D changes no number and
   G moves it with the street. `tests/test_turns.gd` checks its relations at the lattice's answer on
-  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.35 from H, which comes after G). The screen velocity is the image of the real
+  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.2 from H, which comes after G). The screen velocity is the image of the real
   one, so position and heading stay continuous into the lane the car joins.
 
 ### 3.5 The crowd's cars
 
-| | Today | Real size, heading across | heading up |
+| | Before H | In the game, heading across | heading up |
 |---|---|---|---|
-| Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 30.1 | 56.9 by 46.7 |
-| Spare in its lane, each side | 2 | 9.0 | 8.6 |
+| Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 29.8 | 56.9 by 46.4 |
+| Spare in its lane, each side | 2 | 9.1 | 8.8 |
 | Least gap in a queue (a length and a nose of 14) | 66 | 102.5 | 70.9 |
 | Middle to the stop line (half a length and 8) | 34 | 52.3 | 36.5 |
 
@@ -181,12 +181,12 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 
 | Vehicle (row) | In the game on main | Long by wide | As seen, heading across | heading up |
 |---|---|---|---|---|
-| Crowd car, taxi | model (taxi on its branch) | 88.5 by 46.7 | 88.5 by 30.1 | 46.7 by 56.9 |
+| Crowd car, taxi | model, at real size | 88.5 by 46.4, its body without the mirrors | 88.5 by 29.8 | 46.4 by 56.9 |
 | Police car (`police_patrol`) | model (`ModelledVehicle`, #2267) | 82.8 by 46.7 | 82.8 by 30.1 | 46.7 by 53.2 |
 | Delivery van and truck (`delivery_van`) | drawing; model as evidence | 85.9 by 50.2 | 85.9 by 32.3 | 50.2 by 55.2 |
 | Ice cream truck (`ice_cream_van`) | drawing; model #2318 | 85.1 by 49.4 | 85.1 by 31.8 | 49.4 by 54.7 |
 | Repair van (`repair_van`) | drawing; model #2316 | 70.9 by 42.0 the van alone (89.3 by 50.2 with the cones and barrier of its work site) | 70.9 by 27.0 (89.3 by 32.3) | 42.0 by 45.6 (50.2 by 57.4) |
-| Fire truck (`fire_truck`) | drawing; model as evidence | 111.3 by 53.2 | 111.3 by 34.2 | 53.2 by 71.6 |
+| Fire truck (`fire_truck`) | model | 185 by 56 | 185 by 36 | 56 by 119 |
 | Unmarked van (`abduction`) | drawing; model as evidence | 87.4 by 49.4 | 87.4 by 31.8 | 49.4 by 56.2 |
 | Army truck (`military_convoy`) | drawing; model #2326 | 106.4 by 49.4 | 106.4 by 31.8 | 49.4 by 68.4 |
 | Riot van (`night_raid`) | drawing; model on its branch | measured at its install | | |
@@ -203,7 +203,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
   game reads (`VehicleFootprint.of(look)`), so no row writes a vehicle's size by hand. A vehicle
   still drawn has its two numbers beside its drawing until its model is installed, and its drawing
   is shown at 1.9 from the pull request that gives it its real-size body.
-- **Wider than its lane while driving**: the fire truck by 2.2 across and 5.2 up, the unmarked van
+- **Wider than its lane while driving**: the fire truck by 4.2 across and 8 up, the unmarked van
   and the army truck by 1.4 up. Each reaches over the line and the curb by that much, which the
   reading recorded with the player's rule allows. Each strikes only on the road.
 - The entry velvet-magpie's comparison of outline against shape goes on for what is not a vehicle.
@@ -309,7 +309,7 @@ The riot van's and the moving van's footprints are measured when their models ar
   become two cars' footprints from #2342's renders, one per direction of street. A check holds: no
   strip of 28 across the road, and on each sidewalk one lane, at least 28 and under 56.
 - **Pictures**: spreads drawn in segments need nothing. Scenes one picture wide (`fallen_tree`,
-  `burst_water_main`, `collapsed_frontage`) and the closures' pictures under `art/closures/` are
+  `collapsed_frontage`) and the closures' pictures under `art/closures/` are
   fitted to 240 and 288 at the flip and redrawn when next touched. New: a road tile with the yellow line
   down its middle, three-tile crossings, the bridge and the tunnel at a road of 96. A precinct's
   bollards are counted from the band (seven on 96).
@@ -358,8 +358,7 @@ A was the lattice as one object (section 3.1) and whose B and C the generator an
 | E | **What spans a street is placed by band and takes its street's width.** The door, the wall, roadblocks, seals, a closure's barrier, the boom | nothing | everything | none |
 | H | **The crowd's cars at real size.** The footprint table; strike, caret, gap, stop line, box room, pop-in margin from it; the traffic measured | real-size cars and taxis on both kinds of street | every event vehicle | taxis (in first) |
 | I | **A parked vehicle is its footprint.** Its place rule is in the game (`tools/decisions.sh merry-sparrow`). I brings the footprints, the field kept, the dawn reading them, the role, the repair van's work site on the sidewalk, `validate()`'s nearest approach, the suite, the sentence in **events**, each parked vehicle at real size | vans a person fits into, each parked vehicle in the middle of its sidewalk on both kinds of street, and no sidewalk that looks open and is shut: each parked vehicle's picture reads as fully blocking, judged against the mock-ups, which the filer reads as #2422's and #2231's (section 2); every check and sentence that states the 27 px place moves to the middle with it, sandy-penguin's plan's "where it stands" included | the vehicles that drive; the crash | parked-along (builds on its heading); café tables (`SharedGroundRule`); #2316, #2318, #2327, #2328 and the riot van, each installed here or after: #2316 and #2318 as they are, since they are made at the scale of the people, and the others as they are remade at that scale |
-| J | **The event vehicles that drive, at real size.** Police car from its installed model, fire truck (its flashing lamps too: brisk-toad's item "the vehicles of the events"), unmarked van, army truck: footprint, strike and horn | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
-| K | **The crash and the wrecks at real size**, on both street widths | the whole game at one size | nothing | crash #2342, judged after it |
+| J | **The event vehicles that drive, at real size.** The unmarked van and the army truck: footprint, strike and horn. The police car (`tools/decisions.sh golden-pelican-teal-alpaca`) and the fire truck (`tools/decisions.sh golden-pelican-crisp-dolphin`) have theirs | them at real size beside the traffic | the crash | men out of vehicles #2341, rebased and judged after it |
 
 After K: the noise pass (the player's), the camera (the entry leafy-moose, the camera moves
 smartly), and velvet-magpie's comparison for what is not a vehicle.
@@ -372,7 +371,6 @@ smartly), and velvet-magpie's comparison for what is not a vehicle.
 | feature-taxis-in-the-traffic | in before H, which renders its model at 1.9 |
 | The ground under a café's tables (gentle-squirrel) | in I its `SharedGroundRule` asks the plan like the other readers |
 | #2341 men out of vehicles | parked until J; merged with main after the lattice and T3 (the noise); its doors read the van's footprint; judged after J |
-| #2342 crash (art-crash-with-people-arguing) | rendered for 240 and 288; installed by K |
 | #2316 repair van, #2318 ice cream truck, #2327 moving vans, #2546 backing truck, the riot van's branch | models and records, no code; each installed with or after I: #2316, #2318 and #2546 as they are, since they are made at the scale of the people (138 by 53.4 px on the ground with a work site of 58 at its end, 145 by 53.6 and 176 by 56), and the others as they are remade at that scale. #2316 has its render with the hole behind, and in front of the nose heading down the screen |
 | art-real-size-moving-vehicles, art-real-size-standing-scenes | the clips of every object at its new size, the player's later word; evidence only |
 | #2338, #2339 (the size studies) | merged as records; this plan's numbers are theirs |

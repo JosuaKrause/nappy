@@ -32,6 +32,7 @@ func _view_round(centre: Vector2) -> Rect2:
 func _test_a_day_start_lays_no_chunk_at_the_previous_days_view(t: TestRunner) -> void:
 	var library := AtlasLibrary.new()
 	library.acquire(CityDecals.DECORATION_ATLAS)
+	library.acquire(TrashKit.ATLAS_GROUP)
 	var decals := CityDecals.new()
 	decals.use_grid(TileGrid.even())
 	decals.use_atlas(library)
@@ -53,3 +54,4 @@ func _test_a_day_start_lays_no_chunk_at_the_previous_days_view(t: TestRunner) ->
 			"the first frame's update lays the chunk at the new view")
 	decals.free()
 	library.release(CityDecals.DECORATION_ATLAS)
+	library.release(TrashKit.ATLAS_GROUP)

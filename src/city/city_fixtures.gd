@@ -30,11 +30,17 @@ var _refused := {}
 ## the ground of all its answers (`_ground_asked_of()`).
 var _footed: Array[Fixture] = []
 var _near: RectBuckets
+## The ground of every street tree's pit (`has_a_pit_under()`).
+var _pits: Array[Rect2] = []
+## Which of them a box can meet.
+var _pits_near: RectBuckets
 ## Every curb tile the crowd's walkers step round, as a set.
 var _walked_round := {}
 
 ## Nothing the day stands or parks comes nearer to a foot than this, in px.
 const CLEAR_OF_A_FOOT := 8.0
+## From a street tree's trunk to the edge of its pit, in px, as `props/tree_pit` draws it.
+const PIT_REACH := 16.0
 ## How many tiles along from a fixture's body a body of the day keeps that leaves the curb lane open.
 const _CLEAR_TILES := 2
 ## A curb tile is walked round where a body's foot takes this much of it along the side, in px.
@@ -63,6 +69,9 @@ func _init(standing: Array[Fixture], grid: TileGrid) -> void:
 	for fixture in _footed:
 		asked.append(_ground_asked_of(fixture))
 	_near = RectBuckets.new(asked)
+	for tree in of_kind(Fixture.Kind.STREET_TREE):
+		_pits.append(Rect2(tree.place(), Vector2.ZERO).grow(PIT_REACH))
+	_pits_near = RectBuckets.new(_pits)
 	for kind: Fixture.Kind in Fixture.Kind.values():
 		(_by_kind[kind] as Array).make_read_only()
 		(_streets[kind] as Dictionary).make_read_only()
@@ -101,7 +110,8 @@ func refused_tiles() -> Dictionary:
 
 ## **Whether a piece of `body` reaches over the foot of a fixture**, in px: what a body wider than the tile it
 ## was put on is asked (`FixtureGroundRule`), where `refused_tiles()` answers for the tile. A street tree has no
-## foot here (`FixtureKinds` has no row for it): its whole ground is refused by tiles.
+## foot here (`FixtureKinds` has no row for it): its ground is refused by tiles, and a vehicle, which lies over several,
+## asks for its pit (`has_a_pit_under()`).
 func has_a_foot_under(body: Array[StandingPiece]) -> bool:
 	for piece in body:
 		var shape := piece.ground_shape()
@@ -109,6 +119,27 @@ func has_a_foot_under(body: Array[StandingPiece]) -> bool:
 			if shape.reaches_over(_footed[index].foot(), piece.center(), piece.axis()):
 				return true
 	return false
+
+## **The fixtures of `kind` whose foot a piece of `body` reaches over**, in the order their placer laid them.
+func under(kind: Fixture.Kind, body: Array[StandingPiece]) -> Array[Fixture]:
+	var found: Array[Fixture] = []
+	for fixture in of_kind(kind):
+		if _reach_over(body, fixture.foot()):
+			found.append(fixture)
+	return found
+
+## **Whether `ground` lies over a street tree's pit**: what a parked vehicle is asked, which is several tiles long and
+## would stand round the trunk of a tree beside the tile it was put on.
+func has_a_pit_under(ground: Rect2) -> bool:
+	for index in _pits_near.near(ground):
+		if _pits[index].intersects(ground):
+			return true
+	return false
+
+## **Whether `ground` lies over a street tree's pit or a fixture's foot**: what covers a closed street from house to house is asked.
+func stand_on(ground: Rect2, grid: TileGrid) -> bool:
+	var piece := StandingPiece.new(ground.get_center(), GroundShape.rect(ground.size * 0.5), Vector2.RIGHT, grid)
+	return has_a_pit_under(ground) or has_a_foot_under([piece] as Array[StandingPiece])
 
 ## **Whether what the day stands or parks may stand on `ground`**, the pieces it covers: it comes no nearer to a foot
 ## than `CLEAR_OF_A_FOOT`. **One that is a body** (`has_a_body`) also shares no cross-section of the sidewalk with a
@@ -165,15 +196,6 @@ func step_aside(place: Vector2, radius: float) -> Vector2:
 			furthest = far
 			aside = -toward * far
 	return aside
-
-## The fixtures with a foot whose picture's ground, the foot and what it hides, `ground` meets, in the order they were
-## laid. A street tree has no foot here.
-func standing_in(ground: Rect2) -> Array[Fixture]:
-	var found: Array[Fixture] = []
-	for index in _near.near(ground):
-		if _covers(_footed[index]).intersects(ground):
-			found.append(_footed[index])
-	return found
 
 ## The keys of the streets at least one fixture of `kind` stands on, as a set, a thing in a junction's
 ## box being on none of them (`Fixture.is_on_a_street()`): for the street trees,

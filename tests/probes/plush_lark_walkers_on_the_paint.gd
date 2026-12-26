@@ -82,12 +82,12 @@ func _count(t: TestRunner, which: Vector2i, place: String, window: float) -> voi
 				var aside := absf(off.dot(car.heading().orthogonal()))
 				var pair := [walker, car]
 				# Where it stands in the car's lane, ahead of its nose.
-				if aside <= Tuning.CAR_STRIKE_HALF_WIDTH + 8.0 and along > Tuning.CAR_STRIKE_HALF_LENGTH + 8.0:
+				if aside <= TheCar.half_width(car.heading()) + 8.0 and along > TheCar.half_length(car.heading()) + 8.0:
 					if not ahead_since.has(pair):
 						ahead_since[pair] = ran
 				if car.speed() < Tuning.CAR_STRIKE_MIN_SPEED:
 					continue
-				var edge := absf(along) <= Tuning.CAR_STRIKE_HALF_LENGTH + 8.0 and aside <= Tuning.CAR_STRIKE_HALF_WIDTH + 8.0
+				var edge := absf(along) <= TheCar.half_length(car.heading()) + 8.0 and aside <= TheCar.half_width(car.heading()) + 8.0
 				if not edge:
 					continue
 				seen[pair] = true
@@ -104,7 +104,7 @@ func _count(t: TestRunner, which: Vector2i, place: String, window: float) -> voi
 					over.append(meeting)
 					walkers[walker] = true
 					cars_met[car] = true
-				if CarStrike.covers(car.position, car.heading(), walker.position, Tuning.CAR_STRIKE_HALF_WIDTH):
+				if CarStrike.covers(car.position, car.heading(), walker.position, 1.0):
 					meeting.whole = true
 					ticks[0] += 1
 		for pair: Array in running.keys():

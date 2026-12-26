@@ -29,16 +29,16 @@ var _centre := Vector2.ZERO:
 			_centre = _map.world_size() * 0.5 if _city_view and _map else at
 			radius = maxf(_map.world_size().x, _map.world_size().y) * 0.5 \
 					if _city_view and _map else _grown_for(at)
+			_find_the_inside()
 			return
 		_centre = _stretch_box.get_center()
 		radius = maxf(_stretch_box.size.x, _stretch_box.size.y) * 0.5 + Tuning.TILE_SIZE
+		_find_the_inside()
 ## Half-extent of the box. Read by everything that places or recycles an agent; never set from
 ## outside, because it is a function of where the centre is.
 var radius := Tuning.CROWD_FIELD_RADIUS
-## The view a seating is narrowed to and the seconds a car drives before it is wanted there
-## (`seat_within()`); empty when placements are over the whole box.
-var _seating_view := Rect2()
-var _seating_lead := 0.0
+## The ground of the box that lies on the map, a px short of every edge (`is_well_inside()`).
+var _inside := Rect2()
 var _map: CityMap
 ## A recipe's city overview simulates every visible street at the ordinary field density.
 ## The normal moving field remains the default, including after another day is started.
@@ -75,6 +75,23 @@ func centre_point() -> Vector2:
 ## Half the box's extent: how far from its centre an agent is placed or recycled.
 func half_extent() -> float:
 	return radius
+
+## Whether `at` is on the map and in the box by both axes, and off their very edges: nobody there has left the box, whichever
+## way they go (`LaneMover.step()`, which asks `_has_left_the_field()` of the others). The one look that answers for
+## nearly everybody on nearly every tick.
+func is_well_inside(at: Vector2) -> bool:
+	return _inside.has_point(at)
+
+## The ground `is_well_inside()` answers for.
+func well_inside() -> Rect2:
+	return _inside
+
+func _find_the_inside() -> void:
+	if _map == null:
+		return
+	var box := Rect2(_centre - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+	var land := box.intersection(Rect2(Vector2.ZERO, _map.world_size()))
+	_inside = land.grow(-1.0) if land.size.x > 2.0 and land.size.y > 2.0 else Rect2()
 
 ## Whether the box covers the whole city, as a recipe's overview asks.
 func is_city_view() -> bool:
@@ -217,48 +234,6 @@ func along_bounds(vertical: bool) -> Vector2:
 	var here: float = _centre.y if vertical else _centre.x
 	var limit: float = extent.y if vertical else extent.x
 	return Vector2(maxf(0.0, here - radius), minf(limit, here + radius))
-
-## The stretch an agent driving `velocity` px a second along the axis is placed in: the box's
-## (`along_bounds()`), and while a seating is under way (`seat_within()`) the part of it such a car
-## stands in the seating's view from, `_seating_lead` seconds on.
-func placement_bounds(vertical: bool, velocity: float) -> Vector2:
-	var bounds := along_bounds(vertical)
-	if not _seating_view.has_area():
-		return bounds
-	var driven := velocity * _seating_lead
-	var from := (_seating_view.position.y if vertical else _seating_view.position.x) - driven
-	var to := (_seating_view.end.y if vertical else _seating_view.end.x) - driven
-	var seated := Vector2(maxf(bounds.x, from), minf(bounds.y, to))
-	return seated if seated.x < seated.y else bounds
-
-## **Narrows the stretch a placement rolls along to the one that puts it in `view` `lead` seconds from
-## now** (a car's seating for a view that is elsewhere, `Crowd.seat_cars_for_the_shot()`): along each
-## street, `view`'s own length, moved back by what the rolled car drives until then. A placement rolled
-## along the whole box lands in a view that is a tenth of it only now and then, and so does one rolled
-## along all that some car could reach the view from, the more so the longer the lead; seating by
-## chance until one does is a cost on a frame the player waits through. The street is drawn, weighted as
-## ever, from the ones that cross `view` (`placement_corridors()`). Ended by `end_seating()`; where the narrowing
-## and the box do not meet, the box stands.
-func seat_within(view: Rect2, lead: float) -> void:
-	_seating_view = view
-	_seating_lead = lead
-
-## Ends `seat_within()`: placements are over the whole box again.
-func end_seating() -> void:
-	_seating_view = Rect2()
-	_seating_lead = 0.0
-
-## The corridors a placement draws its street from along one axis: the box's (`corridor_range()`), and while
-## a seating is under way (`seat_within()`) the ones of them that cross the seating's view, the box's again
-## where none does.
-func placement_corridors(vertical: bool) -> Vector2i:
-	var corridors := corridor_range(vertical)
-	if not _seating_view.has_area():
-		return corridors
-	var across := streets_between(vertical, _seating_view.position.x if vertical else _seating_view.position.y,
-			_seating_view.end.x if vertical else _seating_view.end.y)
-	var seated := Vector2i(maxi(across.x, corridors.x), mini(across.y, corridors.y))
-	return seated if seated.x <= seated.y else corridors
 
 ## The corridors of one axis some of whose width lies between two px across them, first and last; the first
 ## past the last for none.

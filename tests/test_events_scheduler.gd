@@ -89,6 +89,7 @@ func run(t: TestRunner) -> void:
 	_test_the_gatehouse_day_keeps_a_share_of_the_fills_walls(t)
 	_test_the_dawn_owes_her_the_acts_moments(t)
 	_test_nothing_beside_the_routes_stands_on_the_main_road(t)
+	_test_the_roadblock_across_a_section_keeps_off_a_trees_pit(t)
 	_test_day_13s_roadblocks_stand_beside_the_routes(t)
 	_test_a_roadblock_leaves_no_section_within_its_spacing_offered(t)
 	_test_scars_outlive_the_day_that_made_them(t)
@@ -685,6 +686,36 @@ func _test_nothing_beside_the_routes_stands_on_the_main_road(t: TestRunner) -> v
 			and EventScheduler.across_the_section(def, builder, map, main, _rng(13)) == null,
 			"a section of the main road takes none")
 
+## **The roadblock day 13's task puts across a section keeps off a tree's pit** (`EventScheduler.across_the_section()`
+## judges it by `FixtureGroundRule`), on a drawn side street with a tree at the curb beside the section's middle tile,
+## which the middle tile's barriers would stand round: it stands on another tile of the section, clear of the pit. A
+## section with a tree at both curbs level with every tile has no place for it and takes none.
+func _test_the_roadblock_across_a_section_keeps_off_a_trees_pit(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("roadblock").for_day(13)
+	var bare := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var segment := bare.street_network().by_key(Vector3i(1, 2, 0))
+	var section := StreetLocations.of(bare, segment, PlacementView.View.ROUTE_ADJACENT).sections()[1]
+	var tiles := section.tiles()
+	var middle := bare.world_to_tile(section.centre())
+	var curbs: Array[int] = []
+	for lane in segment.section().curb_lanes():
+		curbs.append(segment.tile_rect().position.y + lane)
+	var one: Array[Vector2i] = [Vector2i(middle.x, curbs[1])]
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, one)
+	var across := EventScheduler.across_the_section(def, GamePlanBuilder.over(map), map, section, _rng(13))
+	t.check(across != null and tiles.has_point(map.world_to_tile(across.placed_at()))
+			and map.world_to_tile(across.placed_at()) != middle,
+			"with a tree beside the section's middle the roadblock stands on another tile of the section")
+	t.check(across != null and not FixtureGroundRule.new(map).stands_over_a_foot(across.row(), across.placed_at(),
+			across.faces()), "and clear of the pit")
+	var all_along: Array[Vector2i] = []
+	for x in range(tiles.position.x, tiles.end.x):
+		for curb in curbs:
+			all_along.append(Vector2i(x, curb))
+	var lined := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, all_along)
+	t.check(EventScheduler.across_the_section(def, GamePlanBuilder.over(lined), lined, section, _rng(13)) == null,
+			"a section with a tree level with every tile takes none")
+
 ## Whether any tile of `section` is carriageway (`ROAD`): a precinct, paved frontage to frontage,
 ## has none.
 static func _has_a_carriageway(map: CityMap, section: Location) -> bool:
@@ -939,7 +970,7 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 			"with every body the day stands, the clean calm area is still reached from home")
 	map.close_streets([])
 
-## **A body that spans the road blocks the way with its own shape** (`EventScheduler.discs_of()`), as long as its road is
+## **A body that spans the road blocks the way with its own shape** (`EventScheduler.ground_of()`), as long as its road is
 ## wide and as deep along the street as its rounding: the road's barrier of a region's wall
 ## (`SealPlanner.place_hard_on()`) on the player's street running up, whose road is 128 px, shuts the ground half its
 ## road across from its middle and 32 px along, and not 40 px along, where a disc of its 64 px reach would; so does the
@@ -957,13 +988,10 @@ func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> 
 		if barrier == null:
 			continue
 		var at := barrier.body_at()
-		var discs := EventScheduler.discs_of(map, barrier, at, barrier.blocking_radius())
+		var ground := EventScheduler.ground_of(map, barrier, at, barrier.blocking_radius())
 		var road := lattice.up().road_px()
 		var covered := func(point: Vector2) -> bool:
-			for disc in discs:
-				if point.distance_to(Vector2(disc.x, disc.y)) <= disc.z:
-					return true
-			return false
+			return ground.is_within(point, 0.0)
 		var name := "on a road of %d px" % road
 		t.check(covered.call(at + Vector2(road * 0.5 - 1.0, 0.0)) and covered.call(at - Vector2(road * 0.5 - 1.0, 0.0)),
 				"%s it shuts the road curb to curb" % name)
@@ -972,7 +1000,7 @@ func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> 
 				"%s and not 40 px along it" % name)
 		if lattice == Lattices.square_tiles():
 			var one: Array[Vector3] = [Vector3(at.x, at.y, 32.0)]
-			t.check(discs == one, "on square tiles' road it is the one disc of its reach (%s)" % [discs])
+			t.check(ground.as_discs() == one, "on square tiles' road it is the one disc of its reach (%s)" % [ground.as_discs()])
 
 # ------------------------------------------------------- a spoiler beside a route ---
 
@@ -1047,9 +1075,7 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	for plan in events.placements():
 		if not plan.obstructs():
 			continue
-		var covered := {}
-		EventScheduler.block_a_disc(map, covered, plan.placed_at(), plan.blocking_radius())
-		for tile: Vector2i in covered:
+		for tile in plan.shut_ground().tiles_within(map.grid()):
 			if route.carries_a_route(tile):
 				on_the_route += 1
 	t.check(on_the_route == 0, "no body the day places covers a route tile (%d)" % on_the_route)
@@ -1854,7 +1880,7 @@ func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
 ## the siting and over the live row:
 ##
 ## - **Nothing sites it near her, on any day of the run.** A director-sited row is created at
-##   `Tuning.AHEAD_LEAD_DISTANCE` (184px) in front of her, which is inside the 320px half-view on
+##   `Tuning.AHEAD_LEAD_DISTANCE` (248px) in front of her, which is inside the 320px half-view on
 ##   every sideways heading — right for a cat, whose whole content is the three seconds it is there,
 ##   and the pop-in itself for eleven birds that are meant to be a patch of pavement. Checked over
 ##   `spawn_mode_on(day)`, the one query every placement asks, rather than over `spawn_mode` alone.

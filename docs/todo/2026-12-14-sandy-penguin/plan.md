@@ -76,7 +76,7 @@ Words used throughout:
 | Scale | K = 25 px a metre across the screen, 19.15 up a wall and 16.07 into the screen, through the vehicles' camera |
 | A front | a floor 64 px (two rows), a bay 64 px (two columns), a shop two bays. `FrontGrid` (this design's name) is the one object that owns a front's arithmetic, and a table (`CityKit`, this design's name) names each part's picture, ground point, width in bays and openings, and answers what the parts themselves settle about laying them. The table is written by hand; the kit's scripts write the models' own numbers beside the pictures, and a suite holds the table to them. The outline of a roof thing's shadow comes with M3 |
 | The door | an opening 54 by 32 px, set by the parents and the policeman on foot, who stand 43 to 44 and 39 to 41 px over their ground point (`c_heights_over_ground.py`, `p8_people_and_doors.out.txt`) |
-| The lattice | a block's tile 32 px; the signed counts of tiles, with sidewalks of 80 px on a street running up and 72 on one running across (the entry curly-marmot); block 10; 11 by 11 blocks; walking speed 92 px/s |
+| The lattice | a block's tile 32 px; the signed counts of tiles, with sidewalks of 80 px on a street running up and 72 on one running across (the entry curly-marmot); block 10; 11 by 11 blocks; walking speed 124 px/s |
 | Heights | rolled in floors from today's table (`City._FLOORS`: homes, shops and courts two or three, industry one or two, civic three, the big building five or six; one to three floors for all but the big one is the player's, inbox #2568 in frosty-elk), with two rows of roof left (one on the pieces of three rows beside a court, 3.3); the cap `City.MAX_HEIGHT_FRACTION` (0.55 of a lot's depth) goes |
 | The kit | parts modelled once, assembled by the game, one view, the vehicles' camera and shading; direct PNG families, shown on the one gathering pull request |
 | Shadows' direction | as far west as south on the map, laid by `ShadeArea` and `RoofShadows` |
@@ -533,16 +533,18 @@ after the vehicles.**
   (`EventInstance.go_in_at()`), the window the neighbor is at, and the fire escapes and porticos.
   None of them reads a tile where it means a bay or a floor.
 - **Not on the grid, though the first list named them: the collapsed frontage, the scaffolding and
-  the crane's tower over a block** (`RoadClosure.CRANE_REACH_TILES`, the width of its picture, which
-  comes from the kit's table). None of them counts a bay or a floor: the crane's strip is its
-  tower's picture over building lots, which are tiles, and the scaffolding's picture is made to the
+  the crane's arm over a block** (`RoadClosure.CRANE_REACH_TILES`, the width of what of it stands over
+  the house, a figure of its model's pictures). None of them counts a bay or a floor: the crane's strip is its
+  arm's picture over building lots, which are tiles, and the scaffolding's picture is made to the
   floors' height by the kit (section 13). They ask `FrontGrid` nothing in L and are not in its files;
   the record of L says that this departs from the plan as signed.
 - **On the sidewalk** (the stall, the café's tables, the skip, the checkpoint's hut, the works
   fence, the food cart): each keeps its body, which is balance, and its picture is modelled at K
   to stand on that body. The signed plan gives them to velvet-magpie's comparison, "for what is
   not a vehicle", after K. This plan does not move them earlier; the kit's table is what that
-  entry writes its sizes into.
+  entry writes its sizes into. The stall, the café's tables and the skip are modelled ahead of
+  that, with the scaffolding and the construction barriers, at the player's word that what shuts
+  a sidewalk comes first (the entry curly-walrus, everything gets a model).
 - **Nothing that blocks changes with a picture**: "the overall placement logic will still stay
   the same and blocked paths will still be blocked the same way"
   (inbox #2336 in amber-lemur).
@@ -617,7 +619,9 @@ two outer stretches of the screen:
   straight along it. When she faces up the screen, as she does to cross, it lifts the view
   32.2 px, the table's last row, and on to 74.2 px, the further 42 px
   (`Tuning.CAMERA_LOOK_AHEAD_UP`) eased in slowly; what the thumbs cover with all of it in is
-  not measured. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
+  not measured. The longer she keeps going one way the further it leads (`LeadGrowth`): 110 px more
+  along a street running across, which lifts nothing, and 33 px more up the screen after some
+  two seconds of walking up. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
   for it then.
 - **What the player asked of that camera** (inbox #2336 in amber-lemur):
   - "like moving it towards the middle etc": on the lower sidewalk a camera on the street's middle
@@ -752,14 +756,14 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 | A car's speeds (130 to 185), headway, gap, sights of 200 px; its field (38 and 104); the horn's radii | a vehicle; H works its body numbers out again from the footprint, as signed |
 | The horn's time (2.2 s on a road of 96, 2.9 s on one of 128) | a road's width over her walking speed, by formula, as signed in F |
 | The side green (5 s) and the amber (2.4 s) | a person crossing a road of two cars' footprints; F holds their relations on both widths |
-| A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (184 px); the telegraph of a row that chases her | a person's time to react, and a pursuer between her walk and her run |
+| A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (248 px); the telegraph of a row that chases her | a person's time to react, and a pursuer between her walk and her run |
 | `OUT_OF_SIGHT`, the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
 | How far back she walks before the hint to turn round (6 tiles, "two seconds of walking"), how much nearer a target must be for the arrow to leave its own (4 tiles), the neighbor's walk home in seconds and its band of 8 tiles | a time at a person's pace |
 | A court inside a block (`CityGenerator.COURTYARD_SIZE_TILES` 4, both ways) | two bays of a front; the 16 tiles under which the escape's planner counts no place to rest (`FinalePlanner._SMALLEST_CALM_AREA`) |
 | Her doorstep (2 by 2 tiles), a monument's footing (2 by 2), an alley (two tiles) | a door's bay; a statue's base; a way for people on foot, 2.6 m at K |
 | The raid's vans, three tiles from her door (`RAID_VAN_OFFSET_TILES`) | a van's length beside a doorstep one bay wide; at a block of 10 both stand inside her block's length (3.4); read again in I against the footprint |
 | The room kept round a checkpoint's door (`CHECKPOINT_EVENT_GAP` 176 px) | the gate's own field (120 px), which 4.4 keeps |
-| The crane's strip over a block (`RoadClosure.CRANE_REACH_TILES` 7) | the width of its tower's picture, a machine's; from the kit's table once it is modelled |
+| The crane's strip over a block (`RoadClosure.CRANE_REACH_TILES` 7) | the width of its arm and what hangs from it, a machine's, from its model |
 | The radii of a row that makes no noise, stops short of the far sidewalk, or is sent at her | 4.4 |
 | The six sidewalk locations and three sections of a street (`StreetLocations.SECTION_ENDS`, thirds) | shares of a street's length, so they follow; "the overall placement logic will still stay the same" (inbox #2336 in amber-lemur). The declared table of what a day places is not touched |
 
@@ -1081,7 +1085,7 @@ its street running across is.
 
 1. **Today's corner**: blocks of 8, streets of 6, today's fronts, the vehicles at real size.
 2. **The corner as planned**: streets 192 across and 224 up, blocks of 384.
-   - North-east: the middle of her building, four floors of 64 and two rows of roof, her doorstep
+   - North-east: the middle of her building, three floors of 64 and two rows of roof, her doorstep
      of 2 by 2 tiles and the front yards on both sides of it.
    - North-west: a building of three floors with two shops of 128 and its door, six rows of roof,
      the water tower of 128 px on it with its outline shadow.
@@ -1169,9 +1173,9 @@ Nothing is left disagreed for a block of 10 either. Its round settled:
 
 ## 13. How a front is laid, and how it burns
 
-What stands before a front counts no bay and no floor: the strip of a front a crane reaches over is its tower's
-picture over the building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so its width is the kit's number
-with the tower's; the scaffolding's picture is made to the floors' height by the kit; and the collapsed frontage has
+What stands before a front counts no bay and no floor: the strip of a front a crane reaches over is its arm's
+picture over the building lots, which are tiles (`RoadClosure.CRANE_REACH_TILES`, 7), so its width is a number of the
+crane's model; the scaffolding's picture is made to the floors' height by the kit; and the collapsed frontage has
 neither.
 
 ### How a front is laid
@@ -1238,7 +1242,7 @@ the reasons for the fire escape's, and `assembled.gd` in
   off the east and 24 off the roof's last row, where the stone and its shade lie. The recipe is
   `docs/evidence/sandy-penguin-carved-stone-on-public-buildings-2026-12-22/`.
 - **A fire escape** hangs over two bays, on every floor from the first over the ground floor. It is laid from the lowest
-  landing up, each flight after the landing it goes down to and the ladder to the roof last. Behind its landings stand
+  landing up, each flight after the landing it goes down to. Nothing goes on to the roof (inbox #2747 in amber-marten). Behind its landings stand
   only the windows `CityKit.stands_behind_an_escape()` allows. Where one hangs in a house's first bay the rain
   pipe at the west end is left out, since its drawn up ladder needs that room; over a door, a shop or a barred window it
   hangs like anywhere.

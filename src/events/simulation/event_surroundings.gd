@@ -13,7 +13,8 @@ extends RefCounted
 ## the spawner asks on every roll (`rigging_the_pelican()`). It
 ## hears where she is through a handle on the one `WhereSheIs`, which the manager tells each tick.
 ## The game hands it nothing after the manager is set up but where a protest points, since the
-## resistance that answers is built over the events.
+## resistance that answers is built over the events, the walk she is on (`on_the_walk_of()`) and the city's power
+## (`switch_power()`).
 ##
 ## **Built by chaining**: `EventSurroundings.new().on(map).hearing(where)` and so on, each call
 ## returning the same object. It is the one place each default is stated: what is not handed is
@@ -38,6 +39,9 @@ var _lights: TrafficSignals = null
 var _where_protests_point := Callable()
 var _fronts: CityFronts = null
 var _rows: EventCatalogue = null
+var _force := BarrierKit.Force.POLICE
+var _guards_walk_the_city := false
+var _has_power := true
 var _passers_by := PassersBy.new()
 
 # ------------------------------------------------------------------- built with ---
@@ -58,6 +62,31 @@ func in_the_city(map: CityMap) -> EventSurroundings:
 func moving_by(navigator: Navigator) -> EventSurroundings:
 	_navigator = navigator
 	return self
+
+## The walk she is on (`EventManager.use_the_spec()`), which says whose roadblocks stand (`whose_roadblocks()`) and who
+## stands at them (`guards_walk_the_city()`). **Its own spec and never the run's day**: a section of the escape comes after
+## the last day whatever day its run is on, which is the first where the escape is opened by its flag.
+func on_the_walk_of(spec: DaySpec) -> EventSurroundings:
+	_force = BarrierKit.force_on(spec.day_number())
+	_guards_walk_the_city = spec.guards_walk_the_city()
+	return self
+
+## Whose roadblocks stand: the police's until a walk was handed in.
+func whose_roadblocks() -> BarrierKit.Force:
+	return _force
+
+## Whether the man at a roadblock is a guardsman and not a policeman, as every pursuer on foot is (`DaySpec.guards_walk_the_city()`,
+## `EventCatalogue.on_foot_on()`).
+func guards_walk_the_city() -> bool:
+	return _guards_walk_the_city
+
+## Switches the city's power, which the lamps of a checkpoint's booths and boom burn on (`EventManager.switch_power()`).
+func switch_power(on: bool) -> void:
+	_has_power = on
+
+## Whether the city has power.
+func has_power() -> bool:
+	return _has_power
 
 ## Where she is (`WhereSheIs`), in place of the one it makes itself: the one its manager tells
 ## once a physics tick. Never null: hand none to keep its own.
@@ -145,6 +174,9 @@ func for_show() -> EventSurroundings:
 	show._draws = _draws
 	show._timing = _timing
 	show._lights = _lights
+	show._has_power = _has_power
+	show._force = _force
+	show._guards_walk_the_city = _guards_walk_the_city
 	show._fronts = fronts()
 	show._rows = _rows
 	return show

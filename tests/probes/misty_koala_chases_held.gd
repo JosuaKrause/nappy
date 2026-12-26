@@ -27,8 +27,11 @@ extends RefCounted
 ##   with his run at her through such a body, on ground no start may stand on, or in her view;
 ## - **`fires`** (`MISTY_KOALA_DAY` 3): a fire at a front near her and in her view, and she wandering for `WANDERS`
 ##   seconds. Counted: fires whose engine is called at once, later (and how late), or never;
-## - **`bikes`**: the cyclist sent as the director sends him, at as many places and both ways down her street, while she
-##   runs toward him, away, across or on round a corner. Counted: badges, down with nobody, and who came with his way shut;
+## - **`bikes`**: the cyclist sent as the director sends him, at ten times as many places and both ways down her street,
+##   while she walks on, turns into the side street to her left or right, turns about or stands, at a walk and at a run, and
+##   he is followed until he is gone. Counted for each: badges, down with nobody, who was made off the lane his badge chose
+##   and how far, who was shut short of her, was never in her view, passed her within his field or reached her, and the
+##   times from the badge;
 ## - **`men`** (`MISTY_KOALA_DAY` 10): a patrol car driven past her in the lane beside her and a raid's van parked on her
 ##   sidewalk, both as the hottest run has them, until each lets its men out. Counted: men, those with no straight clear way to
 ##   her, and what becomes of those with her standing;
@@ -44,6 +47,10 @@ extends RefCounted
 ## - **`doors`** (days 9 to 14): every raised boom of the city walked under from each side, she standing, walking on or
 ##   running and turning while the crossing's warning is up. Counted: crossings, guards who came, and guards with no
 ##   straight clear run at her, and what becomes of those with her standing.
+##
+## **The view leads her** as her camera does once she has walked one way for a while: `Stroller.lead_for()` and the
+## game's own `Tuning.CAMERA_LEAD_GROWS_ACROSS` and its reach down and up, or, with `MISTY_KOALA_GROWN=0`, without
+## the part that grows.
 ##
 ## **Held** is a tick in which a chaser past its notice, or still closing through it, more than `NEAR` from her, moves
 ## less than a quarter of its own speed (`Navigator.reaches()`'s measure of a chaser standing at a wall). The longest
@@ -100,8 +107,16 @@ func run(t: TestRunner) -> void:
 	keys.sort()
 	for key: String in keys:
 		if mode == "leaves" or " | " in key:
-			print("MK COUNT %s: %d" % [key, _totals[key]])
+			print("MK COUNT %s: %s" % [key, snappedf(float(_totals[key]), 0.01)])
 	t.check(true, "printed")
+
+## How far the middle of the picture lies from her, walking `way`.
+func _led(way: Vector2) -> Vector2:
+	var grown := LeadGrowth.new(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN,
+			Tuning.CAMERA_LEAD_GROWS_UP) if OS.get_environment("MISTY_KOALA_GROWN") != "0" else LeadGrowth.new()
+	# Told once, for as long as it takes to be whole.
+	grown.step(way, LeadGrowth.WHOLE_AFTER)
+	return Stroller.lead_for(way) + grown.offset() if way != Vector2.ZERO else Vector2.ZERO
 
 func _count(key: String, by := 1.0) -> void:
 	_totals[key] = float(_totals.get(key, 0.0)) + by
@@ -183,7 +198,7 @@ func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int
 		var at := map.tile_to_world(tile)
 		her.global_position = at
 		her.velocity = way * Tuning.WALK_SPEED
-		focus.move_to(at + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+		focus.move_to(at + _led(way), 0.0)
 		events.stream_around(at)
 		# One tick, so the view is looked through where she stands now.
 		events._physics_process(STEP)
@@ -242,7 +257,7 @@ func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_see
 			events._spawner._summon_the_sighted_row(fire, at)
 			var up := events._warnings.pending_warnings()
 			var place: Vector2 = up[0]._place if not up.is_empty() else Vector2.INF
-			var kerb := map.kerb_across_from(at)
+			var kerb := EngineStop.beside(map, at)
 			if place != Vector2.INF and absf(place.x - kerb.x) > 1.0 and absf(place.y - kerb.y) > 1.0:
 				_count("fire engine round a corner")
 				place = kerb
@@ -318,7 +333,7 @@ func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed:
 		events._spawner._summon_the_sighted_row(fire, at)
 		came = []
 		_under_the_badge(events, her, focus, navigator, walks, "fire engine", came, asked, before,
-				map.kerb_across_from(at))
+				EngineStop.beside(map, at))
 
 ## Runs the one warning up, she running under it, and counts what came of it under `who`. The arrival is read off
 ## `came`, or, for the engine, off the instances that are not in `before`, whose way is asked to `kerb`.
@@ -342,7 +357,7 @@ func _under_the_badge(events: EventManager, her: Stroller, focus: FakeViewFocus,
 		var moved := navigator.step(her.global_position, way * Tuning.RUN_SPEED * STEP, walks)
 		her.velocity = way * Tuning.RUN_SPEED
 		her.global_position += moved
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+		focus.move_to(her.global_position + _led(way), 0.0)
 		events._physics_process(STEP)
 		if not events._warnings.pending_warnings().has(warning):
 			break
@@ -400,7 +415,7 @@ func _doors(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed
 			var pace: float = [0.0, Tuning.WALK_SPEED, Tuning.RUN_SPEED][turn % 3]
 			for i in 16:
 				her.global_position = boom.global_position + axis * sense * (-40.0 + 8.0 * float(i))
-				focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+				focus.move_to(her.global_position + _led(way), 0.0)
 				events._physics_process(STEP)
 			var before := events.instances().duplicate()
 			var man: EventInstance = null
@@ -410,7 +425,7 @@ func _doors(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed
 					way = side
 				her.velocity = way * pace
 				her.global_position += navigator.step(her.global_position, way * pace * STEP, walks)
-				focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+				focus.move_to(her.global_position + _led(way), 0.0)
 				events._physics_process(STEP)
 				for instance in events.instances():
 					if instance.row_id() == "door_guard" and not before.has(instance) and not instance.is_on_its_way_out():
@@ -441,7 +456,7 @@ func _step_her(events: EventManager, her: Stroller, focus: FakeViewFocus, naviga
 	var moved := navigator.step(her.global_position, way * pace * STEP, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS))
 	her.velocity = way * pace
 	her.global_position += moved
-	focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+	focus.move_to(her.global_position + _led(way), 0.0)
 	events._physics_process(STEP)
 	return moved.length() >= 1.0
 
@@ -482,48 +497,162 @@ func _fires(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed
 		if called > 0.0:
 			print("MK ENGINE after %.1fs" % called)
 
+## What she does while his badge is up and after it, each at a walk and at a run (`bikes`).
+const BIKE_MOVES: Array[String] = ["walks on", "turns left", "turns right", "turns about", "stands"]
+
 func _bikes(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int) -> void:
 	var map := events.world.city_map()
 	var navigator := Navigator.new(map)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("misty-koala:bikes:%d" % city_seed)
+	for asked in ASKS * BIKE_MOVES.size() * 2:
+		var move := BIKE_MOVES[asked % BIKE_MOVES.size()]
+		var pace := Tuning.WALK_SPEED if asked % (BIKE_MOVES.size() * 2) < BIKE_MOVES.size() else Tuning.RUN_SPEED
+		var from := Vector2.INF
+		var going := Vector2.ZERO
+		while from == Vector2.INF:
+			var tile := _a_sidewalk(map, rng)
+			if tile.x < 0:
+				continue
+			var inward := map.pavement_inward(tile)
+			going = Vector2(inward.y, inward.x) * (1.0 if rng.randf() < 0.5 else -1.0)
+			from = map.tile_to_world(tile)
+			if move.begins_with("turns ") and move != "turns about":
+				from = _before_a_corner(map, navigator, from, going, _turned_to(move, going))
+		_one_bike(events, her, focus, navigator, from, going, move, pace)
+
+## The way she goes having made `move`, warned of him from `going`: to her own left or right, back, or nowhere.
+static func _turned_to(move: String, going: Vector2) -> Vector2:
+	match move:
+		"turns left":
+			return Vector2(going.y, -going.x)
+		"turns right":
+			return Vector2(-going.y, going.x)
+		"turns about":
+			return -going
+		"stands":
+			return Vector2.ZERO
+	return going
+
+## A place down the street from `at` where a side street opens toward `side` within two tiles, or `Vector2.INF`.
+static func _before_a_corner(map: CityMap, navigator: Navigator, at: Vector2, going: Vector2, side: Vector2) -> Vector2:
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	for on in 12:
+		var there := at + going * (Tuning.TILE_SIZE * float(on))
+		if not navigator.is_open_way(at, there, walks):
+			return Vector2.INF
+		if map.pavement_inward(map.world_to_tile(there)) != Vector2i.ZERO \
+				and _opens_at(navigator, there, going, side) > 0:
+			return there
+	return Vector2.INF
+
+## How many half tiles on from `at` the ground is open toward `side` for a street's length, up to four, or -1.
+static func _opens_at(navigator: Navigator, at: Vector2, going: Vector2, side: Vector2) -> int:
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	for on in 5:
+		var there := at + going * (Tuning.TILE_SIZE * 0.5 * float(on))
+		if navigator.is_open_way(there, there + side * 260.0, walks):
+			return on
+	return -1
+
+## Has the director site him for her at `from` walking `going`, and where he is sited puts his badge up, runs it out with
+## her making `move` at `pace`, and follows whoever comes until he is gone.
+func _one_bike(events: EventManager, her: Stroller, focus: FakeViewFocus, navigator: Navigator, from: Vector2,
+		going: Vector2, move: String, pace: float) -> void:
 	var row := Shipped.rows().by_id("cyclist")
-	for asked in ASKS * 4:
-		var tile := _a_sidewalk(map, rng)
-		while tile.x < 0:
-			tile = _a_sidewalk(map, rng)
-		var at := map.tile_to_world(tile)
-		_stand(events, her, focus, at)
-		var inward := map.pavement_inward(tile)
-		var going := Vector2(inward.y, inward.x) * (1.0 if rng.randf() < 0.5 else -1.0)
-		_count("bikes asked")
-		var director := events._ahead._director
-		if director._toward_her(at, going, row, events.visible_view()).is_empty() \
-				or not director._has_a_route_while_its_badge_is_up(row, at, going):
-			continue
-		events._warnings.clear()
-		events._ahead._warn_down_her_line(row, at, going)
-		var up := events._warnings.pending_warnings()
-		if up.is_empty():
-			continue
-		_count("bike badges")
-		var warning := up[0]
-		var before := events.instances().duplicate()
-		var way := [going, -going, going.orthogonal(), -going.orthogonal()][asked % 4] as Vector2
-		for tick in int(3.0 / STEP):
-			if asked % 8 >= 4 and tick == 8:
-				way = way.orthogonal()
-			_step_her(events, her, focus, navigator, way, Tuning.RUN_SPEED)
-			if not events._warnings.pending_warnings().has(warning):
-				break
-		_count("bike badges down with nobody", float(warning.was_withdrawn()))
-		_count("bike came after a wait", float(not warning.was_withdrawn() and warning.shown_for() > row.warned_for() + STEP))
-		for instance in events.instances():
-			if instance.row_id() == "cyclist" and not before.has(instance):
-				var path := instance.global_position - going * maxf((instance.global_position - her.global_position).dot(going), 0.0)
-				_count("bike came shut", float(not navigator.is_open_way(instance.global_position, path,
-						EventInstance.mover_for(row))))
-				instance.end_now()
+	var key := " | %s" % move
+	_stand(events, her, focus, from)
+	# The camera leads her the way she walks as the badge goes up.
+	focus.move_to(from + _led(going), 0.0)
+	her.velocity = going * Tuning.WALK_SPEED
+	events._physics_process(STEP)
+	_count("bikes asked" + key)
+	var began := Time.get_ticks_usec()
+	var sited: Array = events._ahead._director._sited(row, from, going, events.visible_view())
+	_usec.append(Time.get_ticks_usec() - began)
+	var path: PackedVector2Array = sited[0]
+	if path.is_empty():
+		return
+	var direction := (path[0] - path[1]).normalized()
+	events._warnings.clear()
+	events._ahead._warn_down_her_line(row, from, direction)
+	var up := events._warnings.pending_warnings()
+	if up.is_empty():
+		_count("bikes sited and no badge" + key)
+		return
+	_count("bike badges" + key)
+	var warning := up[0]
+	var said := warning.points_at()
+	var before := events.instances().duplicate()
+	var way := going
+	var turn := _turned_to(move, going)
+	var bike: EventInstance = null
+	var badge := 0.0
+	var clock := 0.0
+	var seen_at := INF
+	var reached_at := INF
+	var nearest := INF
+	var box := EventFootprints.footprint_of(row)
+	while clock < 12.0:
+		if way != turn and (is_zero_approx(turn.dot(going)) == false or turn == Vector2.ZERO
+				or navigator.is_open_way(her.global_position, her.global_position + turn * 200.0,
+				Mover.on_foot(Tuning.PLAYER_BODY_RADIUS))):
+			way = turn
+		_step_her(events, her, focus, navigator, way, pace)
+		clock += STEP
+		if bike == null:
+			if events._warnings.pending_warnings().has(warning):
+				badge = clock
+				continue
+			if warning.was_withdrawn():
+				_count("bike badges down with nobody" + key)
+				return
+			for instance in events.instances():
+				if instance.row_id() == "cyclist" and not before.has(instance):
+					bike = instance
+			if bike == null:
+				_count("bike not found" + key)
+				return
+			_note_where_he_comes(bike, navigator, her.global_position, said, direction, key)
+			_count("bike came after a wait" + key, float(badge > row.warned_for() + STEP))
+		if not is_instance_valid(bike) or bike.is_gone():
+			break
+		var gap := bike.global_position.distance_to(her.global_position)
+		nearest = minf(nearest, gap)
+		if seen_at == INF and events.visible_view().sees_any(Rect2(bike.global_position + box.position, box.size)):
+			seen_at = clock
+		if reached_at == INF and gap <= bike.core_within():
+			reached_at = clock
+	_count("bike came" + key)
+	_count("bike never in her view" + key, float(seen_at == INF))
+	_count("bike passed her within his field" + key, float(nearest <= row.heard_within()))
+	_count("bike reached her" + key, float(reached_at < INF))
+	if seen_at == INF:
+		_worst("bike badge longest up with him never seen" + key, clock)
+	else:
+		_worst("bike badge to in view, longest" + key, seen_at)
+	if reached_at < INF:
+		_least("bike badge to reach, shortest" + key, reached_at)
+	if is_instance_valid(bike) and not bike.is_gone():
+		bike.end_now()
+
+## Counts where `bike` was made against the place his badge said at first, `said`: down the same lane, another lane of that
+## street (a street's width off at most), or off it, and whether what is shut stops him before he is level with her.
+func _note_where_he_comes(bike: EventInstance, navigator: Navigator, at: Vector2, said: Vector2, direction: Vector2,
+		key: String) -> void:
+	var made := bike.global_position
+	var off := absf((made - said).dot(direction.orthogonal()))
+	_count("bike %s%s" % ["in the lane his badge chose" if off <= 16.0 else "moved over to 80px" if off <= 80.0
+			else "moved over further than 80px", key])
+	var level := made - direction * maxf((made - at).dot(direction), 0.0)
+	_count("bike came shut short of her" + key, float(not navigator.is_open_way(made, level,
+			EventInstance.mover_for(bike.row()))))
+
+func _worst(key: String, value: float) -> void:
+	_totals[key] = maxf(float(_totals.get(key, 0.0)), value)
+
+func _least(key: String, value: float) -> void:
+	_totals[key] = minf(float(_totals.get(key, INF)), value)
 
 func _men(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
 	var map := events.world.city_map()
@@ -538,7 +667,7 @@ func _men(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: 
 		while tile.x < 0:
 			tile = _a_sidewalk(map, rng)
 		var at := map.tile_to_world(tile)
-		var kerb := map.kerb_across_from(at)
+		var kerb := EngineStop.beside(map, at)
 		var inward := map.pavement_inward(tile)
 		var along := Vector2(absi(inward.y), absi(inward.x))
 		var path := PackedVector2Array([kerb - along * 420.0, kerb + along * 420.0])
@@ -632,7 +761,7 @@ func _let_it_run(events: EventManager, her: Stroller, focus: FakeViewFocus, navi
 			way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position += moved
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+		focus.move_to(her.global_position + _led(way), 0.0)
 		events._physics_process(STEP)
 		if is_instance_valid(dog) and not dog.is_gone():
 			_watch_the_way_round(watched, dog)
@@ -768,7 +897,7 @@ func _a_vehicle(events: EventManager, navigator: Navigator, id: String, day: int
 	var map := events.world.city_map()
 	var row := Shipped.rows().heated(Shipped.rows().by_id(id).for_day(day), Tuning.RESISTANCE_GOAL)
 	if id == "police_patrol":
-		var kerb := map.kerb_across_from(at)
+		var kerb := EngineStop.beside(map, at)
 		var path := PackedVector2Array([kerb - along * 420.0, kerb + along * 420.0])
 		if not navigator.is_open_way(path[0], path[1], EventInstance.mover_for(row)):
 			return null
@@ -808,7 +937,7 @@ func _until_they_are_done(events: EventManager, her: Stroller, focus: FakeViewFo
 			if moved.length() < 1.0:
 				way = way.orthogonal()
 		her.velocity = way * Tuning.WALK_SPEED
-		lead = lead.lerp(way * Tuning.CAMERA_LOOK_AHEAD, minf(STEP * Stroller.CAMERA_LOOK_AHEAD_EASE, 1.0))
+		lead = lead.lerp(_led(way), minf(STEP * Stroller.CAMERA_LOOK_AHEAD_EASE, 1.0))
 		focus.move_to(her.global_position + lead, 0.0)
 		events._physics_process(STEP)
 		for i in men.size():
@@ -905,7 +1034,7 @@ func _walk_the_day(events: EventManager, her: Stroller, focus: FakeViewFocus, st
 			way = Vector2.UP
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position = _open_beside(map, Vector2(start.x, her.global_position.y + way.y * Tuning.WALK_SPEED * STEP))
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + _led(way), margin)
 		var begun := Time.get_ticks_usec()
 		events._physics_process(STEP)
 		_usec.append(Time.get_ticks_usec() - begun)
@@ -949,7 +1078,7 @@ func _turn_corners(events: EventManager, her: Stroller, focus: FakeViewFocus, da
 			way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position += moved
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + _led(way), margin)
 		if forced and tick % int(FORCED_EVERY / STEP) == int(FORCED_EVERY / STEP) - 1:
 			events._ahead._warn_down_her_heading(dog_row, her.global_position, her.global_position + way * 100.0)
 		events._physics_process(STEP)

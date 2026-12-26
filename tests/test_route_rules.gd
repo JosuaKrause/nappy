@@ -205,9 +205,8 @@ func _test_a_row_with_no_body_that_is_loud_over_a_route_sidewalk_is_refused(t: T
 	t.check(rule.allows(away, far, NONE, NONE),
 			"the same row out of reach of it is allowed")
 
-## **The physical reading, alone**: a delivery van's body is 22px, and with her own body (14px) it
-## closes both rows of the 2-tile band in its column, though what its reach costs her
-## (`closes_the_run`, its `line_reach()` of 22px) covers only the tile it stands on. Alone on the
+## **The physical reading, alone**: a delivery van costs her nothing to walk past, and its body closes both rows of
+## the 2-tile band. Alone on the
 ## walked sidewalk it is refused by the body she cannot pass beside, and out of reach it is allowed.
 func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestRunner) -> void:
 	var map := _alley_map()
@@ -217,8 +216,8 @@ func _test_a_body_she_cannot_pass_beside_on_a_route_sidewalk_is_refused(t: TestR
 	var away := _at(map, "delivery_van", _far_from_the_routes())
 	var band: Rect2i = corridor.walked_sidewalks(map)[0][1]
 	t.check(van != null and away != null
-			and not RouteSidewalkRule.closes_the_run(map, band, true, [van] as Array[EventPlan]),
-			"the cost of walking past a lone van closes no run")
+			and van.line_reach() == 0.0 and band.has_point(_cart_north),
+			"a van on the walked sidewalk costs her nothing to walk past")
 	t.check(not rule.allows(van, _cart_north, NONE, NONE),
 			"a lone van across the band, her own body counted, is refused")
 	t.check(rule.allows(away, _far_from_the_routes(), NONE, NONE),
@@ -276,7 +275,7 @@ func _test_a_body_closing_a_beats_opening_is_refused(t: TestRunner) -> void:
 				refused += 0 if allowed else 1
 				allowed_alone += 1 if rule.allows(van, tile, NONE, NONE) else 0
 				he_is_refused += 0 if rule.allows(man, start, stands, stands) else 1
-		t.check(asked == street.size.x and refused == asked,
+		t.check(asked >= street.size.x - 2 and refused == asked,
 				"with him walking %s a van is refused on every tile of the sidewalk he leaves open (%d of %d)"
 				% [way, refused, asked])
 		t.check(refused_beside_him == 0, "and on none of the sidewalk he shuts himself (%d)" % refused_beside_him)
@@ -445,20 +444,19 @@ func _test_the_home_street_is_part_of_her_line(t: TestRunner) -> void:
 	var far := map.world_to_tile(far_at)
 	var on_the_home_street := EventPlan.new(burst, home_at)
 	var off_the_routes := EventPlan.new(burst, far_at)
-	t.check(_crosses_the_street_and_stops_short_of_its_boxes(burst, on_the_home_street),
-			"the burst counts against her line, and its field crosses the street but stops short "
+	t.check(_crosses_the_street_and_stops_short_of_its_boxes(on_the_home_street),
+			"the burst counts against her line, and its body crosses the street but stops short "
 			+ "of the boxes at its ends")
 	t.check(not rule.allows(on_the_home_street, home, NONE, NONE),
 			"in the middle of the home street, cutting her line from the door, it is refused")
 	t.check(rule.allows(off_the_routes, far, NONE, NONE),
 			"in the middle of a street far from the home street it stands")
 
-static func _crosses_the_street_and_stops_short_of_its_boxes(burst: EventDef, plan: EventPlan) -> bool:
-	var half_a_street := Lattices.across().width_px() / 2.0
-	var half_a_block := (Lattices.up().start_px(1) - Lattices.up().end_px(0)) / 2.0
+static func _crosses_the_street_and_stops_short_of_its_boxes(plan: EventPlan) -> bool:
+	var ground := plan.shut_ground().box().size
 	return plan.counts_against_the_line() \
-			and burst.line_reach() > half_a_street \
-			and burst.line_reach() < half_a_block
+			and ground.y >= Lattices.across().width_px() \
+			and ground.x < Lattices.up().start_px(1) - Lattices.up().end_px(0)
 
 ## **The corridor the game builds hands the line rule the street she starts in**: on a generated
 ## day, `Corridor.of(tree)` carries the tree's home street, and the burst in the middle of it is

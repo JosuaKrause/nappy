@@ -584,9 +584,9 @@ func _is_seamlessly_covered(col: int) -> bool:
 
 ## The upper-floor bay the neighbor's boarded window (`CityKit.WindowLook.SEALED`) stands in, from day 11 on,
 ## or -1 for every building but the one `CityFronts.board_neighbor_window()` picked: the one lot the door notch
-## stands in front of, on its top floor, the third (`neighbor_window_floor()`), in the nearest bay above the
+## stands in front of, on its top floor (`neighbor_window_floor()`), in the nearest bay above the
 ## door itself. Her own floor, down the hall from her own door (PLAYTEST-131). That lot's height is fixed
-## rather than rolled (`City.HOME_BUILDING_FLOORS`), so the floor is always there: off the top of the screen at the
+## rather than rolled (`City.HOME_BUILDING_FLOORS`), as many floors as the escape has from the street up, so the floor is always there: off the top of the screen at the
 ## normal camera on her doorstep, facing away down the street, but in frame once she turns to face the
 ## building. Set once and never rolled itself, so a redraw is all a change needs.
 var _neighbor_window_bay := -1
@@ -1357,6 +1357,14 @@ func _drawn_door_bay() -> int:
 	var left := bays() - 1
 	return left if bays() % _grid.shop_bays() == 1 and _bay_is_open(left) else -1
 
+## Whether this front shows a house's door, one that is not a shop's own way in nor a public building's entrance.
+func has_a_house_door() -> bool:
+	return not _is_a_yard and _drawn_door_bay() >= 0
+
+## The world x of the middle of its house's door (`has_a_house_door()`).
+func house_door() -> float:
+	return bay_centre_x(_drawn_door_bay())
+
 ## The door of this front: burnt with its house, boarded up with it, a workshop's of steel, and else one of three colors.
 func _door() -> CityKit.Part:
 	if _condition == Condition.BURNT:
@@ -1423,6 +1431,40 @@ func _ground_floor_has_room_at(bay: int) -> bool:
 ## the one caller that places something over a window (`CityFronts.board_neighbor_window()`).
 func has_window_at(level: int, bay: int) -> bool:
 	return _draws_window_at(level, bay)
+
+## The world x of the middle of every window something can hang from down to the ground: those of the first floor over
+## the ground (`has_window_at()`), but one in a bay with a way in, the house's door, her street door or a public building's
+## entrance, or behind a fire escape. None on the power station, which draws its own front, and on a yard.
+func windows_to_hang_from() -> Array[float]:
+	var found: Array[float] = []
+	if _power_station or _is_a_yard:
+		return found
+	for bay in bays():
+		if has_window_at(1, bay) and bay != _drawn_door_bay() and not bay in _civic_entrance_bays() \
+				and not (_is_her_building and _bay_under_door(bay)) and not _is_behind_an_escape(bay, 1):
+			found.append(bay_centre_x(bay))
+	return found
+
+## The world x of the middle of every way into this house: its door, a public building's entrance, each of its shops, her
+## street door and the power station's.
+func ways_in() -> Array[float]:
+	var found: Array[float] = []
+	if _is_a_yard:
+		return found
+	if _power_station:
+		found.append(position.x + _cell(_station_door_col, 0).x + TILE * CityMap.POWER_STATION_DOOR_TILES * 0.5)
+		return found
+	if _is_her_building:
+		found.append((_door_span.x + _door_span.y) * 0.5)
+	if _drawn_door_bay() >= 0:
+		found.append(bay_centre_x(_drawn_door_bay()))
+	for bay in _civic_entrance_bays():
+		found.append(bay_centre_x(bay))
+	var shop := _grid.shop_bays()
+	for store in _storefront_variant.size():
+		if _shop_is_drawn(store * shop):
+			found.append(position.x + _way_in_local_x(_bay_west_x(store * shop) + _grid.width_of(shop) * 0.5))
+	return found
 
 ## Whether ground-floor bay `bay`'s world-space footprint overlaps her street door
 ## (`_door_span`): the door may straddle two bays, and both draw plain wall. False without a span.
@@ -1646,8 +1688,8 @@ func _draw() -> void:
 	# The columns the wall and roof are drawn over: all of them, except a power station's yard.
 	var hall := hall_cols()
 
-	# The roof goes first and the front over it, since the ledge at the wall's head, a burnt window's soot and
-	# a fire escape's ladder all reach up over the roof's first row.
+	# The roof goes first and the front over it, since the ledge at the wall's head and a burnt window's soot
+	# reach up over the roof's first row.
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
 	# `roof_rows` there, continuing this same fill and colour north up the covered front's wall, so the row
 	# bound is read per column rather than once for the whole building. Which lips each cell draws is
@@ -2154,8 +2196,8 @@ func _fire_escape_landings() -> Array[int]:
 		result.append(level)
 	return result
 
-## Every fire escape's pieces by its first bay, from the lowest landing up and the ladder to the roof last: the
-## lowest, a flight for each floor over it, each bare or with a pot by its own roll (`_fire_escape_pots`).
+## Every fire escape's pieces by its first bay, from the lowest landing up: the lowest, a flight for each floor
+## over it, each bare or with a pot by its own roll (`_fire_escape_pots`).
 func _fire_escape_parts() -> Dictionary[int, Array]:
 	var found: Dictionary[int, Array] = {}
 	for bay in _fire_escape_bays:
@@ -2167,7 +2209,6 @@ func _fire_escape_parts() -> Dictionary[int, Array]:
 				pieces.append(CityKit.escape(CityKit.Escape.LOWEST_WITH_A_POT if pot else CityKit.Escape.LOWEST))
 			else:
 				pieces.append(CityKit.escape(CityKit.Escape.FLIGHT_WITH_A_POT if pot else CityKit.Escape.FLIGHT))
-		pieces.append(CityKit.escape(CityKit.Escape.TO_THE_ROOF))
 		found[bay] = pieces
 	return found
 

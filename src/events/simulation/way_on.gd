@@ -334,7 +334,7 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 	for out in outs:
 		if not _roads.goes_on(box, out):
 			continue
-		var leg := driven(row, through(_map, at, way, box, out))
+		var leg := driven(row, through(_map, at, way, box, out, row.turns_on()))
 		if leg.is_empty() or (may_take.is_valid() and not bool(may_take.call(leg, row))):
 			continue
 		if not looks_on or not _down_the_road(row, leg[leg.size() - 1], Vector2(out), her,
@@ -478,12 +478,14 @@ static func _axis_of(piece: Vector2) -> Vector2:
 ## turn in `TURN_PIECES` straight pieces, and on in the new lane to the box's edge on that side. Empty where the
 ## turn would begin behind it.
 ##
-## **The turn is the one the crowd's cars take there** (`CarTurn.into_an_arm()`): a circle on the ground between the
-## two lanes, seen flat up the screen, whose nose's middle and tail's middle stay on the road it turns in. A corner of
-## the body can pass the far curb by a few px, where a precinct's paving can start: it touches no one, since the strike
-## asks for her on the carriageway.
+## **The turn is an arc as the crowd's cars take one** (`CarTurn.into_an_arm()`), laid for the `ground` its
+## row turns on (`EventDef.turns_on()`): a circle on the ground between the two lanes, seen flat up the
+## screen, whose nose's middle and tail's middle stay on the road it turns in. A corner of the body can pass the far
+## curb by a few px, where a precinct's paving can start: it touches no one, since the strike asks for her on the
+## carriageway. **One longer than a road is wide goes round as a long truck does** (`LongTurn`), and may be past the box's
+## edge before it is straight in its new lane.
 static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
-		out: Vector2i) -> PackedVector2Array:
+		out: Vector2i, ground: VehicleFootprint) -> PackedVector2Array:
 	var vertical := way.y != 0
 	var lattice := map.lattice()
 	if out == way:
@@ -496,8 +498,13 @@ static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
 	var joins := CrowdLanes.road_lane(out_street, turning)
 	var lane := CrowdLanes.lane_centre(out_street, box.x if out_vertical else box.y, joins)
 	var direction := float(way.x + way.y)
+	if LongTurn.is_for(ground):
+		var over := turning != lattice.streets(vertical).lane(CrowdLanes.road_lane(lattice.streets(vertical), direction)).curb_side()
+		return _round_a_long_turn(at, way, out, LongTurn.new(lattice.ground_rule().drawn(), vertical, direction,
+				at.x if vertical else at.y, lane, turning, over),
+				JunctionBoxes.exit(lattice.cross_streets(out_vertical), box.y if out_vertical else box.x, turning > 0.0))
 	var turn := CarTurn.into_an_arm(lattice, vertical, direction, box.x if vertical else box.y,
-			at.x if vertical else at.y, box.y if vertical else box.x, joins, turning, box)
+			at.x if vertical else at.y, box.y if vertical else box.x, joins, turning, box, ground)
 	var begins := turn.entry_point_along()
 	if (begins - (at.y if vertical else at.x)) * direction < 0.0:
 		return PackedVector2Array()
@@ -511,6 +518,20 @@ static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
 	var edge_out := JunctionBoxes.exit(lattice.cross_streets(out_vertical),
 			box.y if out_vertical else box.x, (out.x + out.y) > 0)
 	leg.append(Vector2(lane, edge_out) if out_vertical else Vector2(edge_out, lane))
+	return leg
+
+## The same round `turn`, a long vehicle's: to where it leaves its lane, round it, and on to `edge`, the box's on that side,
+## where it has not driven past that before it is straight in its new lane.
+static func _round_a_long_turn(at: Vector2, way: Vector2i, out: Vector2i, turn: LongTurn, edge: float) -> PackedVector2Array:
+	var round_it := turn.points()
+	if (round_it[0] - at).dot(Vector2(way)) < 0.0:
+		return PackedVector2Array()
+	var leg := PackedVector2Array([at])
+	leg.append_array(round_it)
+	var last := round_it[round_it.size() - 1]
+	var leaves := Vector2(last.x, edge) if out.y != 0 else Vector2(edge, last.y)
+	if (leaves - last).dot(Vector2(out)) > 0.0:
+		leg.append(leaves)
 	return leg
 
 ## The leg of a row on foot: straight on down the street it is on, as far as it may walk

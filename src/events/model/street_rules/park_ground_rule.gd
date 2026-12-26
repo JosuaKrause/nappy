@@ -1,13 +1,14 @@
 class_name ParkGroundRule
 extends StreetRule
-## **What a day stands in a park keeps off what stands there all run** (`ParkFurniture`): it leaves her way past every bench,
-## which is solid, and it stands on ground no tree hides, since the trees are drawn over whoever is behind them *(PLAYTEST-58:
-## "trees make it harder to spot events like yeller, dog walker, etc.")*. The one place both are said, for everything a day
-## puts into a park: the draw of a used park's own ground asks it as a rule of the day (`StreetInvalidation`), and the spoilers
-## (`DawnSpoilers`) ask it for the tiles they may choose from, the best first (`best_first()`).
+## **What a day stands in a park keeps off what stands there all run** (`ParkFurniture`): it leaves her way past everything
+## solid there, the benches and the trees' trunks among them, and it stands on ground no tree hides, since the trees' crowns are
+## drawn over whoever is behind them *(PLAYTEST-58: "trees make it harder to spot events like yeller, dog walker, etc.")*. The
+## one place both are said, for everything a day puts into a park: the draw of a used park's own ground asks it as a rule of
+## the day (`StreetInvalidation`), and the spoilers (`DawnSpoilers`) ask it for the tiles they may choose from, the best first
+## (`best_first()`).
 ##
-## **A bench never bends and a tree does.** A thing beside a bench would stand in her way, so no tile there is offered to
-## anybody. A tile that is partly hidden is the next best place of a park that has no better one, so a spoiler takes the
+## **What is solid never bends and a crown does.** A thing beside a bench or a trunk would stand in her way, so no tile there is
+## offered to anybody. A tile that is partly hidden is the next best place of a park that has no better one, so a spoiler takes the
 ## tile least hidden rather than none.
 ##
 ## It asks for no plan: what stands in a park is the city's, fixed for the run. Ground that is no park answers yes. Model: no
@@ -33,9 +34,9 @@ func reads_the_plans() -> bool:
 func allows(candidate: EventPlan, tile: Vector2i, _placed: Array[EventPlan], _around: Array[EventPlan]) -> bool:
 	return not is_a_parks(tile) or _leaves_her_way(candidate.row(), tile) and _hidden_on(tile) <= _HIDDEN[0]
 
-## **Those of `tiles`, in their order, where `row` leaves her way past every bench, in lists of which each holds the one before
-## it**: where no tree hides it, and then where more and more of it is hidden. One list, `tiles` itself, on ground that is no
-## park.
+## **Those of `tiles`, in their order, where `row` leaves her way past everything solid, in lists of which each holds the one
+## before it**: where no tree hides it, and then where more and more of it is hidden. One list, `tiles` itself, on ground that
+## is no park.
 func best_first(row: EventDef, tiles: Array[Vector2i]) -> Array[Array]:
 	if not tiles.any(is_a_parks):
 		return [tiles]
@@ -57,7 +58,7 @@ func _leaves_her_way(row: EventDef, tile: Vector2i) -> bool:
 func _hidden_on(tile: Vector2i) -> float:
 	if not _hidden.has(tile):
 		var park := _park_of(tile)
-		_hidden[tile] = park.hidden_behind_the_trees(_map.tile_to_world(tile), SOMEBODY) if park != null else 0.0
+		_hidden[tile] = park.share_hidden(_map.tile_to_world(tile), SOMEBODY) if park != null else 0.0
 	var share: float = _hidden[tile]
 	return share
 

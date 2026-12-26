@@ -9,7 +9,7 @@ extends ScenerySprite
 ## street tree or a traffic light, and no process: it is drawn when it comes near the view
 ## (`ScenerySprite.residence()`) and again only when it is lit or put out (`shine()`).
 ##
-## **A kind that lights up has two more pictures while it is lit**, each a `LampShine` child the day's light
+## **A kind that lights up has two more pictures while it is lit**, (`LampLight`), each a `LampShine` child the day's light
 ## does not dim: its glass, over its own picture, and the light on the ground under its head, on the layer
 ## of its own that lies under every mark, halo, shadow and standing thing (`DrawLayer.Layer.GROUND_LIGHT`).
 ## A kind that does not (`FixtureKinds.Row.has_a_light()`) has neither, and being told to shine changes
@@ -35,11 +35,8 @@ var _covered := Rect2()
 ## Its shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the library draws
 ## shadows as polygons (`--polygon-shadows`) and it fills its own.
 var _shadow: GroundShadow = null
-## Whether it is drawn lit (`shine()`).
-var _lit := false
 ## Its lit glass and the light it lays on the ground, or null for a kind that does not light up.
-var _glass: LampShine = null
-var _ground_light: LampShine = null
+var _light: LampLight = null
 
 ## Stands `fixture` as its kind's `row` says (`FixtureKinds.of()`), drawing its picture from `atlas` through
 ## `drawer`: the one the city hands all its scenery.
@@ -56,23 +53,17 @@ func _init(fixture: Fixture, row: FixtureKinds.Row, atlas: AtlasLibrary, drawer:
 
 ## Its lit glass over its picture and the light under its head, each dark until it is lit (`shine()`).
 func _make_its_light() -> void:
-	_glass = LampShine.new(_atlas, _drawer, _row.glass(_fixture.faces()), _picture_rect(), false)
-	_glass.name = "Glass"
 	var size := AtlasTable.baked().native_size(_row.ground_light())
 	var pool := Rect2(_row.light_on_ground(_fixture.faces()) - size * 0.5, size)
-	_ground_light = LampShine.new(_atlas, _drawer, _row.ground_light(), pool, true)
-	_ground_light.name = "GroundLight"
-	DrawLayer.draw_on(_ground_light, DrawLayer.Layer.GROUND_LIGHT)
+	_light = LampLight.new(self, _atlas, _drawer, _row.glass(_fixture.faces()), _picture_rect(), _row.ground_light(), pool)
 	_covered = _covered.merge(pool)
-	add_child(_glass)
-	add_child(_ground_light)
 
 func _ready() -> void:
 	_shadow = GroundShadow.under(self, _atlas)
 	if _shadow != null:
 		_shadow.cast_picture(_row.shadow(_fixture.faces()), -_row.foot_on_shadow())
-	for shining in _light():
-		shining.draw_near(residence().is_resident())
+	if _light != null:
+		_light.draw_near(residence().is_resident())
 
 ## **Lights it or puts it out**: `strength` is how strong the light on the ground is, 0 for a lamp that is
 ## out and up to 1 (`StreetLamps.glowing`). Lit or out changes its picture, a redraw on that change alone and only
@@ -80,16 +71,7 @@ func _ready() -> void:
 ## strength changes no drawing. The foot, the bounds and the shadow are one for both. Nothing for a kind that
 ## does not light up.
 func shine(strength: float) -> void:
-	if not _row.has_a_light():
-		return
-	_ground_light.modulate.a = strength
-	var lit := strength > 0.0
-	if _lit == lit:
-		return
-	_lit = lit
-	_glass.visible = lit
-	_ground_light.visible = lit
-	if residence().is_resident():
+	if _light != null and _light.shine(strength) and residence().is_resident():
 		queue_redraw()
 
 func _enter_tree() -> void:
@@ -97,13 +79,6 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_atlas.release(GROUP)
-
-## The two pictures it is lit with, or none for a kind that does not light up.
-func _light() -> Array[LampShine]:
-	var light: Array[LampShine] = []
-	if _glass != null:
-		light = [_glass, _ground_light]
-	return light
 
 ## The picture's rectangle in its own frame, its foot at the origin.
 func _picture_rect() -> Rect2:
@@ -113,8 +88,8 @@ func _picture_rect() -> Rect2:
 ## Overrides ScenerySprite._apply_residence.
 func _apply_residence(resident: bool) -> void:
 	super(resident)
-	for shining in _light():
-		shining.draw_near(resident)
+	if _light != null:
+		_light.draw_near(resident)
 
 ## Overrides ScenerySprite._scenery_bounds.
 ##
@@ -128,4 +103,4 @@ func _draw() -> void:
 	if _shadow == null:
 		for oval in GroundShape.point(SHADOW_RADIUS).shadow_ovals(Vector2.ZERO):
 			draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
-	_drawer.draw(self, _atlas.region(_row.picture(_fixture.faces(), _lit)), _picture_rect(), Rect2())
+	_drawer.draw(self, _atlas.region(_row.picture(_fixture.faces(), _light != null and _light.is_lit())), _picture_rect(), Rect2())

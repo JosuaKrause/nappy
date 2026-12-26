@@ -10,6 +10,8 @@ var _going: Vector2
 var _crossings: Array[HerCrossing]
 var _horn_seconds: float
 var _near: Rect2
+## `leans_over()` by crosswalk, for this tick: it is asked of each for every car near her.
+var _leans_over: Dictionary[HerCrossing, Rect2] = {}
 
 func _init(ground: HerGround, going: Vector2, near_her: Array[HerCrossing], horn_seconds: float) -> void:
 	_ground = ground
@@ -18,7 +20,8 @@ func _init(ground: HerGround, going: Vector2, near_her: Array[HerCrossing], horn
 	_horn_seconds = horn_seconds
 	_near = Rect2(ground.middle(), Vector2.ZERO).grow(comes_to())
 	for crossing in near_her:
-		_near = _near.merge(leans_over(crossing))
+		_leans_over[crossing] = crossing.ground().grow(ground.reach() + WayPastHer.STANDS_SHORT)
+		_near = _near.merge(_leans_over[crossing])
 
 func ground() -> HerGround:
 	return _ground
@@ -38,7 +41,7 @@ func comes_to() -> float:
 
 ## The ground of `crossing` with what she leans over its edge, and how far short of it a vehicle stands for her.
 func leans_over(crossing: HerCrossing) -> Rect2:
-	return crossing.ground().grow(_ground.reach() + WayPastHer.STANDS_SHORT)
+	return _leans_over[crossing]
 
 ## Whether anything of hers is on `way`, ground that holds all a vehicle will drive over.
 func is_near(way: Rect2) -> bool:

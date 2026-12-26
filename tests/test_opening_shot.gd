@@ -12,6 +12,15 @@ extends RefCounted
 const MapCache := preload("res://tests/city_map_cache.gd")
 const FakeDoorOpening := preload("res://tests/fake_door_opening.gd")
 
+## Counts the clicks of the emulated device, the ones the engine sends for a touch.
+class EmulatedClicks extends Node:
+	var count := 0
+
+	func _input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.is_pressed() \
+				and event.device == InputEvent.DEVICE_ID_EMULATION:
+			count += 1
+
 func run(t: TestRunner) -> void:
 	_test_the_line_runs_from_the_park_back_along_the_route(t)
 	_test_the_camera_turns_at_a_junction_and_squares_the_corner_to_her_door(t)
@@ -21,8 +30,9 @@ func run(t: TestRunner) -> void:
 	_test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
+	await _test_one_tap_on_a_phone_is_one_press(t)
 	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
-	_test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(t)
+	_test_the_cars_are_told_the_cameras_way_and_none_drives_at_the_picture(t)
 
 ## A route of two lesson streets: the doorstep's street ends at junction (2, 2), the first lesson
 ## street runs down to (2, 3), the second right to (3, 3), and the park is block (3, 3).
@@ -348,31 +358,27 @@ func _held_out_to(patch: HeldGround, picture: Rect2) -> float:
 		out += 1.0
 	return out - 1.0
 
-## On a line running right from the park, at the start of the shot: a car that drives into the view
-## well ahead of its edge suits, one that is in view now does not when asked for an unseen one, one
-## that never reaches the view does not, and one whose road runs into the picture does not.
-func _test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(
-		t: TestRunner) -> void:
+## On a line running right from the park: the way the crowd is told of is the camera's own, until it arrives at her door,
+## and a car whose road leads into the picture the shot ends on has no room on it, nor has one the patch would park before
+## the view reaches it, while one driving the other way has.
+func _test_the_cars_are_told_the_cameras_way_and_none_drives_at_the_picture(t: TestRunner) -> void:
 	var hers := _her_camera(t, Vector2(4000.0, 900.0))
 	var shot := _shot(t)
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(2000.0, 0.0)]
 	shot.begin(hers, line, door)
 	var picture := Rect2(-320.0, 200.0, 640.0, 360.0)
-	var lead := 0.5
-	var there := shot.camera_point_in(lead)
-	t.check(shot.camera_point_in(0.0) == line[0] and there == line[0],
-			"the camera is on the park through the rest, wherever it is asked for within it")
-	var ahead := shot.camera_point_in(4.0)
-	t.check(shot.suits_a_car(there + Vector2(0.0, 75.0), Vector2(0.0, -150.0), lead, picture, false),
-			"a car that drives into the view's middle at that second, away from the picture, suits")
-	t.check(not shot.suits_a_car(there + Vector2(0.0, -3000.0), Vector2(0.0, 150.0), lead, picture, false),
-			"one that is nowhere near the view then does not")
-	t.check(not shot.suits_a_car(there + Vector2(0.0, 75.0), Vector2(0.0, -150.0), lead, picture, true),
-			"one standing in the view now does not when it is to be unseen")
-	t.check(not shot.suits_a_car(there + Vector2(0.0, -75.0), Vector2(0.0, 150.0), lead, picture, false),
-			"and one in the same place whose road runs down into the picture does not")
-	t.check(ahead.x > there.x, "the camera moves on after its rest (%s then %s)" % [there, ahead])
+	var way := shot.way_past_the_cars(picture)
+	t.check(way.now() == 0.0 and way.point_at(0.5) == line[0], "the camera is on the park through the rest")
+	t.check(way.point_at(4.0) == shot.camera_point_in(4.0) and way.point_at(4.0).x > line[0].x, "and moves on after it")
+	t.check(way.point_at(way.ends_at()) == way.point_at(way.ends_at() + 5.0) and way.point_at(way.ends_at() - 0.1) \
+			!= way.point_at(way.ends_at()), "until its way is over")
+	var above := line[0] + Vector2(0.0, 75.0)
+	t.check(way.lets_a_car_drive(above, Vector2(0.0, -150.0), 0.0, 0.5), "a car driving away from the picture has room")
+	t.check(not way.lets_a_car_drive(above, Vector2(0.0, 150.0), 0.0, 0.5), "one whose road leads down into it has none")
+	var aside := picture.get_center() + Vector2(-1100.0, 0.0)
+	t.check(not way.lets_a_car_drive(aside, Vector2(-150.0, 0.0), 0.0, 4.0),
+			"nor has one out of sight near enough to the picture to be parked")
 	shot.queue_free()
 	hers.queue_free()
 	door.queue_free()
@@ -383,6 +389,7 @@ func _press_key() -> InputEventKey:
 	key.pressed = true
 	return key
 
+## **A press cuts the way back short and she still comes out of her door**; a second one starts play.
 func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner) -> void:
 	var hers := _her_camera(t, Vector2(900.0, 900.0))
 	var her_view := hers.get_screen_center_position()
@@ -398,12 +405,61 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	held.echo = true
 	t.get_viewport().push_input(held)
 	t.check(ended.is_empty() and door.times_begun() == 0, "a held key's echo is not a skip")
+	var cuts: Array[Vector2] = []
+	shot.cut_short.connect(func() -> void: cuts.append(shot.camera().get_screen_center_position()))
 	t.get_viewport().push_input(_press_key())
-	t.check(ended == [true] and not shot.is_running() and not shot.has_arrived(),
-			"a press mid-way opens her door and ends it at once, short of its way, her door begun as she steps out")
+	t.check(cuts == [her_view] and door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"a press mid-way cuts the view to where it ends and opens her door, and the shot holds on it (%s)" % [cuts])
+	t.get_viewport().push_input(_press_key())
+	t.check(ended == [true] and not shot.is_running() and cuts.size() == 1,
+			"and a second, with the view on her door, ends it at once")
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")
+	shot.free()
+	door.free()
+	hers.free()
+
+## **One tap on a phone is one press**: the engine sends a mouse click of its own beside the touch
+## (`Input.parse_input_event()`, the way a phone's arrives), which is no second press, so the tap cuts to her door
+## and she still comes out of it. A mouse's own left button presses; a notch of its wheel does not.
+func _test_one_tap_on_a_phone_is_one_press(t: TestRunner) -> void:
+	var hers := _her_camera(t, Vector2(900.0, 900.0))
+	var shot := _shot(t)
+	var door := _door(t)
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
+	var ended: Array[bool] = []
+	shot.finished.connect(func() -> void: ended.append(true))
+	shot.begin(hers, line, door)
+	for _tick in _ticks(_arrives(shot) * 0.6):
+		await t.get_tree().physics_frame
+	var notch := InputEventMouseButton.new()
+	notch.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	notch.pressed = true
+	t.get_viewport().push_input(notch)
+	t.check(door.times_begun() == 0 and ended.is_empty(), "a notch of the wheel is no press")
+	var probe := EmulatedClicks.new()
+	t.add_child(probe)
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	tap.position = Vector2(200.0, 200.0)
+	Input.parse_input_event(tap)
+	Input.flush_buffered_events()
+	await t.get_tree().process_frame
+	t.check(probe.count == 1, "the engine sends a click of its own beside the touch, or this checks nothing (%d)"
+			% probe.count)
+	t.check(door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"one tap cuts to her door and does not start play")
+	var lift := InputEventScreenTouch.new()
+	lift.position = tap.position
+	Input.parse_input_event(lift)
+	Input.flush_buffered_events()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	t.get_viewport().push_input(click)
+	t.check(ended == [true] and not shot.is_running(), "a mouse's own left button is a press")
+	probe.free()
 	shot.free()
 	door.free()
 	hers.free()

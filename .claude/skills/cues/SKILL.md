@@ -15,7 +15,7 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   lamp, and nothing about her moves it ("A lamp shines, and says nothing", below).
 - **The lit lamp of a light for people on foot glows**, and it is a light's color and no danger's mark ("A light for
   people on foot glows", below).
-- **With the power out nothing on a light of the street is red, amber or green**, neither a glow nor the glass (inbox #2703).
+- **With the power out nothing on a light of the street is red, amber or green**, neither a glow nor the glass (inbox #2703 in spry-marten).
 - **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
@@ -141,10 +141,12 @@ count.
 - **It lies on the ground**, under every mark, halo, shadow, figure and vehicle
   (`DrawLayer.Layer.GROUND_LIGHT`).
 - **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
-- **Nothing else gets a light by analogy**: no other thing lays a light on the ground, and the glow of a
+- **A park's lamp is lit by the same switch and lays the same light**, round its foot (`ParkThing`; the record minty-ibis).
+- **The lanterns at the city's edge are lamps of the street too**: the tunnel's, the bridge's and the quay's burn by the same switch and lay the same light (`CityEdge`, `QuayLantern`; the record curly-walrus-round-rabbit).
+- **Nothing else gets a light by analogy**: no thing but the lamps of the streets, the parks and the city's edge lays a light on the ground, and the glow of a
   light for people on foot, which stays on its post, is no licence for another.
 
-`FixtureSprite` draws it (`LampShine`).
+`FixtureSprite` and a park's `ParkThing` draw it, each through one `LampLight` (`LampShine`).
 
 ## A light for people on foot glows
 
@@ -155,7 +157,7 @@ still, with no badge; it lays nothing on the ground or on anybody; the traffic l
 for the lit figure alone and is off with the power. It is the orchestrating session's pick ("Proposed, not asked for").
 `WalkLight` draws it (`LampShine`, the `_glow` picture of the way it is turned).
 
-**With the power out nothing of any light of the street is red, amber or green** (inbox #2703): no glow, no lit
+**With the power out nothing of any light of the street is red, amber or green** (inbox #2703 in spry-marten): no glow, no lit
 picture, and the glass of a lamp that is off, on both kinds of light, is near black and of no hue, since a dim red or
 green glass reads as lit at the game's size. `tests/test_walk_light.gd` and `tests/test_traffic_light.gd` hold it on
 the pictures' own pixels.
@@ -248,6 +250,13 @@ not in the catalogue, a car, has nothing at all.
 If a new kind of thing needs a cue from the table, it draws the same shape from the same place. **A
 second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 
+**Nothing the world hangs over the street covers a mark.** Her exclamation mark, the baby's cue and the thought are on
+`DrawLayer.Layer.WARNING`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
+lanterns, lies under that layer and says what it covers (`Overhangs`), and a caret there is drawn on a node raised to it
+(`MarkNode`). Something new that hangs over the street adds its area there. **A caret never stands over a thing nobody can see
+yet**: where what hangs there hides a thing whole, the tunnel's full dark, the thing has none until its near end is out
+(`Overhangs.hides()`), so it never points at bare rock.
+
 `Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the
 first just said. `stand_down(source)` is the smallest thing that is not a setter.
@@ -262,14 +271,14 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
 corner she has not turned, at the picture's edge in part or seen before and gone, nor one she is already walking away from
 (crossing the street at a slant, she has it ahead of her still). The thoughts about where she is or goes
-(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
+(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark, the walk home once the baby sleeps) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
 `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, to herself, stands in a
-label that takes the teaching line's place while it stands, never two texts at once
+label low in the picture that the teaching line gives way to while it stands, never two texts at once
 (`HudLines` ranks the run lesson, her words and the teaching line; `HintWords` says which hint says what, from `Texts`).
 `HintWatch` reports what the cloud says through one place (`EventBus.thought_put_up` with the hint's
 id and its arrow's direction, `thought_taken_down`), so the line mirrors the cloud: up when it
@@ -280,9 +289,10 @@ the run lesson holds the line of text** (`HudLines`: one line of text at a time,
 two-channel rule's second channel is knowingly withheld: the run lesson is an instruction about danger. The line shows
 whether or not the control lessons are learned, since the bubble is already rationed by the run's
 `HintLedger`. It names no place she could not know (inbox #2152 in speckled-pelican): the
-wrong way on day 1 says only that this does not look right and that she will try a different way, since
-she cannot know where the park is, and no line names a direction at all (the orchestrator's pick, below). Its box stands between the two corners the on-screen controls cover, and every line fits it on one
-line.
+wrong way on day 1 says only that this is not the way she planned and that she will go back to it, or, on a
+shut street, that this does not look right and that she will try a different way, since
+she cannot know where the park is, and no line names a direction at all (the orchestrator's pick, below). Its box stands between the two corners the on-screen controls cover, under where she and the pram come to
+however far the camera leads her, so that it never lies over them, and every line fits it on one line.
 
 **Text in play is her thought and nothing else** (inbox #2073 in striped-hare): no text explains a cue, a rule or a picture, and the text that stands in play is her thought put into words, in her voice. The player gave two reasons as examples: a line that says what a glow means is outside her world, since she would not say it; and the lines that belong are her own remarks on a dog she sees and on a man who seems to be muttering and shouting. A new text that says what a cue, a rule or a picture means is not written; what the player must learn from a cue is learned from the cue and from her thought beside it, and the words that are the second channel of a cue (the two-channel rule) are her thought's words.
 
@@ -341,7 +351,9 @@ up with, or when she stands off the route and no way back exists (`is_over()`), 
 time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
-dappled-hawk). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
+dappled-hawk). **The walk home is the one exception to the second**: it says what has just happened, so it comes
+although she may already be walking home, and turning home does not end it (inbox #2853 in spotted-squirrel; the
+filer's reading, open to the player's overturn, "Proposed, not asked for"). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
 stripes, on the sidewalk beyond them or on the road headed onto them, the turn's heading the way the route takes, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
 sidewalk band (the corner square, a side street's stripes) only headed across (`HerPlace`), or stepping toward the
 carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
@@ -435,6 +447,14 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 ## Proposed, not asked for
 
+- **The walk home comes although she may already be walking home** ("A bubble does not go abruptly"): the
+  player asked for the thought the first time the baby falls asleep and set no condition (inbox #2853 in
+  spotted-squirrel); that this outweighs their older word against a bubble for a move she is already making
+  (inbox #2043 in dappled-hawk), since it names where she is going and carries no arrow, is the filer's reading,
+  open to the player's overturn. The alternative is no thought while she heads home, which needs a test of
+  walking home, and then the thought comes at her first step away, as the correction that word warns of, or not
+  that day.
+
 - **The glow of a light for people on foot** ("A light for people on foot glows"). The player asked for no glow: the
   question whether the lights should get one, so that they can be seen, was put to them with yes as the pick and their
   answer did not speak of it (inbox #2693 in azure-sparrow). The pick is the orchestrating session's, open to the player's overturn, and
@@ -485,7 +505,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   itself stays wordless. The alternatives are a motion on the sign (the arrow slides its way, the
   question mark bobs; three of the eight hints have no sign) and words only where an icon cannot
   say it. The line's other picks, each open to the player's overturn: it mirrors the cloud with no tail,
-  except while the run lesson holds the line of text (above); it is in the teaching line's place and never beside it (one line of text at a time, inbox #2040 in dappled-hawk; the teaching line
+  except while the run lesson holds the line of text (above); it is never up beside the teaching line (one line of text at a time, inbox #2040 in dappled-hawk; the teaching line
   is covered and shows again when time is left), in the same lettering at a smaller size so the longest line fits between the
   controls' corners; the lines are drafts in her voice (the design's, after the player's own example in curly-moose #819);
   and no line names a direction, the wrong way's included (the orchestrator's pick, cozy-swan, argued from inbox #2073 in

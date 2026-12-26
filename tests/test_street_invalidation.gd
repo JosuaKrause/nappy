@@ -81,6 +81,8 @@ func run(t: TestRunner) -> void:
 	_test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t)
 	_test_every_walk_keeps_a_park_open_past_its_benches(t)
 	_test_every_walk_keeps_a_row_off_what_stands(t)
+	_test_no_vehicle_is_put_down_in_the_end_of_another(t)
+	_test_a_judge_handed_the_pictures_keeps_a_man_in_view(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
 ## along the east street's north sidewalk and goes up the north street's east sidewalk, and a leaf blower on
@@ -121,7 +123,7 @@ func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var at := Vector2i(41, 43)
 	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"), map.tile_to_world(at))
-	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1408.0, 1408.0))]
+	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1600.0, 1408.0))]
 	var other: Array[EventPlan] = []
 	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
 	var day := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null,
@@ -410,24 +412,62 @@ func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner
 			and StreetInvalidation.room_around(beyond, plans, boxes) == INF,
 			"and one just outside the field leaves all the room there is")
 
-## **`keep_quiet()` adds a refusal from the moment it is said**: before it a leaf blower loud on the
+## **Two parked vehicles are never put down in each other, though their middles are further apart than the spacing**: from
+## end to end they are longer than it, so the ground of the two is asked, among the plans near as among every plan; and so
+## is a stall in a van's end. End to end with a px between them they are let.
+func _test_no_vehicle_is_put_down_in_the_end_of_another(t: TestRunner) -> void:
+	# On the upper sidewalk of a street running across, a tile past the crossing.
+	var lattice := Lattices.game()
+	var tile := Vector2i(0, 0)
+	while lattice.offsets_at(tile).y != 0 or lattice.offsets_at(tile).x >= 0 or lattice.offsets_at(tile - Vector2i(2, 0)).x < 0:
+		tile += Vector2i(0, 1) if lattice.offsets_at(tile).y != 0 else Vector2i(1, 0)
+	var here := lattice.grid().middle_of(tile)
+	for pair: Array in [["moving_van", "moving_van"], ["ice_cream_van", "repair_van"], ["market_stall", "ice_cream_van"],
+			["moving_van", "roadblock"]]:
+		var standing: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id(pair[1] as String), here)]
+		var row := Shipped.rows().by_id(pair[0] as String)
+		var its_end := standing[0].body_ground().box().end.x
+		var apart := its_end - EventPlan.new(row, here).body_ground().box().position.x
+		for boxes: PlanBoxes in [null, PlanBoxes.new()]:
+			var into := EventPlan.new(row, here + Vector2(apart - 2.0, 0.0))
+			t.check(apart > EventScheduler.EVENT_SPACING_ANY + 2.0
+					and StreetInvalidation.room_around(into, standing, boxes) == -INF,
+					"%s 2 px in the end of %s is refused, past the spacing" % pair)
+			var clear := EventPlan.new(row, here + Vector2(apart + 2.0, 0.0))
+			t.check(StreetInvalidation.room_around(clear, standing, boxes) > -INF, "%s past the end of %s is let" % pair)
+
+## **`keep_quiet()` adds a refusal from the moment it is said**: before it a street musician loud on the
 ## ground has room, after it none, refused by the ground alone and counted under the rule's name,
 ## and one standing past its loud reach keeps all its room.
 func _test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t: TestRunner) -> void:
-	var leaf := Shipped.rows().by_id("leaf_blower")
+	var busker := Shipped.rows().by_id("busker")
 	var ground := Rect2(Vector2(3000, 3000), Vector2(256, 256))
 	var middle := ground.get_center().y
-	var loud := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() * 0.5, middle))
-	var past := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() - 40.0, middle))
+	var loud := EventPlan.new(busker, Vector2(ground.position.x - busker.loud_within() * 0.5, middle))
+	var past := EventPlan.new(busker, Vector2(ground.position.x - busker.loud_within() - 40.0, middle))
 	var rules := StreetInvalidation.new(CityMap.new(Lattices.game()), null, [] as Array[Rect2], PackedVector2Array(), null)
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
-			"before the quiet ground is told a leaf blower beside it has all the room there is")
+			"before the quiet ground is told a street musician beside it has all the room there is")
 	rules.keep_quiet([ground] as Array[Rect2])
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == -INF,
-			"after it, the same leaf blower has none")
+			"after it, the same musician has none")
 	t.check(_refused_by_the_ground_alone(rules, loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO,
 			NONE, NONE), "and is refused by the ground alone, among any plans")
 	t.check(int(rules.refusals().get("QuietGroundRule", 0)) >= 1,
 			"the refusal is counted under the rule's name")
 	t.check(rules.room(past, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
 			"one standing past its loud reach keeps its room")
+
+## **A judge handed the pictures' boxes asks them** (`InViewRule`), in both orders: a man is refused behind a standing
+## van and a van in front of a standing man, each counted under that rule, while the same two with the van up the
+## street are both allowed.
+func _test_a_judge_handed_the_pictures_keeps_a_man_in_view(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var rules := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null, true,
+			null, null, null, DrawnBoxesByRow.new())
+	var answers := DrawnBoxesByRow.answers_of(rules, map)
+	t.check(not answers["man_behind"], "a man is not put down behind a standing van")
+	t.check(not answers["van_in_front"], "a van is not put down in front of a standing man")
+	t.check(answers["man_in_front"], "a van up the street of him covers nothing")
+	t.check(rules.refusals().get("InViewRule", 0) == 2, "both are the in-view rule's refusals (%s)"
+			% [rules.refusals()])

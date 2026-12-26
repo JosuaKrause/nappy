@@ -92,6 +92,9 @@ var _touch_forced := false
 var _steady_camera_forced := false
 ## `--web`: the quit question answers as the web export does (`QuitOption.available()`).
 var _web_preview := false
+## `--lead-grows`: how far the camera's growing lead reaches, across the screen and down it
+## (`Stroller.use_lead_growth()`).
+var _lead_growth := Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN)
 
 # ------------------------------------------------------------- what is placed ---
 
@@ -215,6 +218,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._touch_forced = flags.touch_forced()
 	config._steady_camera_forced = flags.steady_camera_forced()
 	config._web_preview = flags.web_preview()
+	config._lead_growth = flags.lead_growth()
 
 	config._spawn_target = flags.spawn_target()
 	config._meters_override = flags.meters_override()
@@ -373,6 +377,11 @@ func skips_the_focus_pause() -> bool:
 ## Whether `--touch` forces the touch controls.
 func forces_touch() -> bool:
 	return _touch_forced
+
+## How much further her camera leads the longer she keeps going one way, in px: across the screen, and
+## down it (`--lead-grows`; none where both are 0).
+func lead_growth() -> Vector2:
+	return _lead_growth
 
 ## Whether `--steady-camera` asks for her camera to look from the tick's own place on a screen too;
 ## `main` answers the question with the platform (no screen drawn) and this.

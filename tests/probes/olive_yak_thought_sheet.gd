@@ -1,14 +1,17 @@
 extends RefCounted
 ## **The sheet of every cloud the game can raise**, for the player to judge (inbox #2066 in velvet-kestrel, second
 ## statement: "for every possible thought bubble"): each cloud laid through the real `ThoughtBubble` over the pages
-## it holds (`ThoughtBubble.GROUPS`, so a picture on any other page is no cloud: nothing pops in), its picture and
+## the game holds (`main.RESIDENT_GROUPS`, held for the whole run, and `ResistanceHappenings.every_days_pages()`,
+## each held on its own day; the game's own lists, so a picture the game holds is on the sheet and one on any other
+## page is no cloud), its picture and
 ## sign the ones `HintPictures` and `HintSigns` give, at its real size (a pixel of the sheet is a pixel of the
 ## screen at the camera's play zoom, `ZOOM`), with the words her thought says under it (`HintWords`) and the lesson
 ## in a line, and every row that declares no thought with the reason its catalogue row gives. It draws no art: every
 ## picture is a region of an existing page.
 ##
 ## **What is on it.** First every hint that is not about a thing seen (the way to the park, the wrong way, the
-## crosswalk, crossing the street, turning back, the chalk mark, the hut). Then each row that declares a thought
+## crosswalk, crossing the street, turning back, the chalk mark, the hut), and turning back from each thing that shuts a
+## whole street (`SealPlanner.candidates()`), whose own picture the cloud shows. Then each row that declares a thought
 ## (`EventDef.thought()`), one cloud for each case its declaration may raise (the cases `SeenThings` names it by:
 ## *keep away*, with *cross* where it declares that answer), the row's thought picture
 ## (`EventPictures.thought_picture_of()`) beside three sound lines for a thing to avoid, beside the arrow across its
@@ -28,6 +31,8 @@ extends RefCounted
 ## `sheet.png` and `sheet.txt` (every cloud with its picture's regions, its sign, its words and its lesson, then every row
 ## that declares none). A sheet kept is copied from there into its own evidence folder.
 
+## `main`'s script, whose list of the pages a run holds the sheet reads.
+const MainScript := preload("res://src/main.gd")
 const OUT_DIR := "res://build/olive-yak-thought-sheet"
 const CATALOGUE_SOURCE := "res://src/events/data/event_catalogue.gd"
 ## The camera's play zoom (`scenes/player/stroller.tscn`): screen pixels per world pixel.
@@ -72,6 +77,8 @@ var _problems: Array[String] = []
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
+	for group: StringName in MainScript.RESIDENT_GROUPS + ResistanceHappenings.every_days_pages():
+		atlas.hold_for_the_process(group)
 	var recorder := _Recorder.new()
 	var bubble := ThoughtBubble.new()
 	bubble.use_atlas(atlas)
@@ -137,7 +144,7 @@ func run(t: TestRunner) -> void:
 	print("SHEET %d clouds laid, %d rows declare none, %d problems: %s" % [laid_clouds, none_rows.size(),
 			_problems.size(), "; ".join(_problems)])
 	print("SHEET saved %s (%d x %d)" % [OUT_DIR + "/sheet.png", width, height])
-	t.check(_problems.is_empty(), "every cloud's picture is on a page the bubble holds (%s)" % "; ".join(_problems))
+	t.check(_problems.is_empty(), "every cloud's picture is on a page the game holds (%s)" % "; ".join(_problems))
 	t.check(laid_clouds == cloud_count, "the sheet lays every cloud (%d of %d)" % [laid_clouds, cloud_count])
 	bubble.queue_free()
 
@@ -176,6 +183,14 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 			EventPictures.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)), Vector2i.ZERO,
 			"the checkpoint hut", "you may pass this door", WalkThroughHutWatcher.HUT))
 	sections.append({"title": "Hints that are not about a thing seen", "clouds": fixed})
+	var shut: Array[_Cloud] = []
+	for seal in SealPlanner.candidates():
+		if seal.strength == SealPlanner.Strength.HARD:
+			var row := Shipped.rows().by_id(seal.def_ids[0])
+			shut.append(_fixed(pictures, signs, words, HintKind.Kind.TURN_BACK,
+					EventPictures.overlaid(EventPictures.silhouette_of(row.picture())), Vector2i.LEFT,
+					"shut: %s" % row.id(), "this street is shut, go back"))
+	sections.append({"title": "Turning back from what shuts a street: the picture of the thing she is pressed against", "clouds": shut})
 	var avoid: Array[_Cloud] = []
 	for def in CatalogueRows.every():
 		var spec := def.thought()
@@ -228,11 +243,8 @@ func _alternatives(pictures: HintPictures, signs: HintSigns, words: HintWords) -
 					.beside(b, EventPictures.native_size(String(b))), "B. schoolchildren: two children (alternative)"))
 	clouds.append(_thing_seen(pictures, signs, words, school, SeenCase.Kind.KEEP_AWAY, null,
 			"C. schoolchildren: three children (PICK)"))
-	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS,
-			EventPictures.overlaid([StringName(EventPictures.CAFE_TABLE)] as Array[StringName]),
-			"D. cafe tables: the bare table (before; alternative)", ThoughtWay.walk(Vector2i.RIGHT)))
 	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS, null,
-			"E. cafe tables: the table with its sitter (PICK)", ThoughtWay.walk(Vector2i.RIGHT)))
+			"D. cafe tables: the tables with their guests", ThoughtWay.walk(Vector2i.RIGHT)))
 	return clouds
 
 ## The cases `SeenThings` may name a row by, from what the row declares.
@@ -330,7 +342,7 @@ func _lay(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder, sheet: Imag
 		at: Vector2i) -> bool:
 	_write(sheet, cloud.title, at, FAINT, SMALL_FONT, CELL_WIDTH - 8)
 	if cloud.picture == null:
-		_problems.append("%s has no picture on the pages the bubble holds" % cloud.title)
+		_problems.append("%s has no picture on the pages the game holds" % cloud.title)
 		_write(sheet, "NO PICTURE", at + Vector2i(0, 20), Color.RED, FONT_SIZE, CELL_WIDTH)
 		return false
 	recorder.laid.clear()

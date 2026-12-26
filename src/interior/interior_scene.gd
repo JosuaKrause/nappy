@@ -1,7 +1,6 @@
 class_name InteriorScene
 extends WorldContext
-## The escape scene's building, as one persistent map — `art/interior`'s floor plan and stair
-## kit made walkable. Built once by `main` as the escape's building section first begins, for the
+## The escape scene's building, as one persistent map — its floor plan made walkable. Built once by `main` as the escape's building section first begins, for the
 ## escape a won day 14 hands the run over to and for `--start-escape` alike; absent from the
 ## fourteen days. It has no crowd of its own, and its excitement is its events' — `WorldContext`'s own
 ## defaults (1.0 recovery, no excitement sources) are exactly "meters idle" without them.
@@ -11,44 +10,53 @@ extends WorldContext
 ## are sited are the map's, and this paints them, puts up the walls she collides with, lights the part
 ## she is in and fades her through a door.
 ##
-## Ground is a `TileMapLayer` built from `InteriorTileSet`, on the ground layer, with the stairwell
-## walls behind it (`DrawLayer.Layer.BACKDROP`); walls, the lift door, the entrance, the barricade
+## **A modelled room is one picture and has no tiles** (`BuildingRooms`, `_is_modelled()`): the hallways,
+## with their windows, lamps, doors and the fallen ceiling, and the stairwells, with the fire's light, its smoke and
+## the rails that stand over her. The other parts' ground is a
+## `TileMapLayer` built from `InteriorTileSet`, on the ground layer; their walls, the lift door, the entrance, the barricade
 ## and the brick stand in elevation on the buildings layer, not y-sorted, since nothing on
 ## a floor can ever legitimately stand *behind* a wall, so nothing needs to sort against one. **Every door is drawn under her**, on the doors layer between the
 ## walls and her *(minty-lemur #789: "the escape doors should be in a way that the graphics is
-## always under her")*: the stairwell doors, the open and the apartments' thresholds and the
+## always under her")*: the open thresholds and the
 ## emergency exit. Sorted by its foot against hers a threshold, standing at its tile's south edge,
 ## would be drawn over her whenever she stood on it. **The ground decals (puddle, debris, rat) lie flat
 ## on the floor, so they go in the ground layer after the floor tiles, as the vent's grate does**, and
-## are never sorted against her. **The chandeliers hang from the ceiling, so they are drawn over her
-## wherever she stands** (`DrawLayer.Layer.OVERHEAD`) *(inbox #1980 in woolly-gecko: "the hanging
-## chandelier should always be in front of her since it is hanging from the ceiling")*: sorted at
-## their feet in the entity layer they were over her only while she stood north of them. **A wall
-## lamp is part of the wall** and stays in its layer under her. The stair-side roles
-## are ground cells: the TileMap paints exactly the grammar the collision pass reads instead of
-## placing a second visual assembly over another walkable map.
+## are never sorted against her. **A wall
+## lamp is part of the wall** and stays in its layer under her.
 ##
-## **One map, seven parts, no loading.** `InteriorMap.build()` lays all seven parts at once, `64`
+## **One map, six parts, no loading.** `InteriorMap.build()` lays all six parts at once, `64`
 ## tiles apart from each other — comfortably more than the 20×11.25 tiles a 640×360 view at zoom 2
 ## can ever show, so no part is in view from another. A door does not rebuild anything: it fades to
 ## black, says she arrived at the counterpart door's own tile (`arrived_through_a_door`, which whoever
 ## builds the building connects to what puts her there), and fades back in — see
 ## `_start_door_transition()`. There is no "current part" in this class.
 ##
-## **A door tile is both where she leaves from and where she arrives.** Nothing here makes the
-## arrival tile different from the trigger tile, because arrival arms a `ReleaseLatch`
-## (`src/world/release_latch.gd`) on the door's own tile centre — the same "just spawned" flag the
+## **She sets off once the picture is there**: the signal says how long the black takes to lift, and she is
+## held where she was put down for as long, whatever is pressed. So what waits behind a door is met by somebody who
+## sees it, and nobody gains or loses a step in the dark on the stairs the masked man comes down.
+##
+## **A door tile is both where she leaves from and where she arrives**, but for the one door whose plan puts her
+## down below it (`InteriorMapPlan.comes_out_at()`). Nothing here has to keep the two apart, because arrival arms a `ReleaseLatch`
+## (`src/world/release_latch.gd`) where she is put down — the same "just spawned" flag the
 ## checkpoint hut and the crowd's own door hold use — and no door fires while it holds. Standing on
 ## the tile she arrived on, or stepping off it and straight back within the latch's radius, costs
 ## her nothing; leaving that radius clears it and every door, including the one she came through,
-## can take her again.
+## can take her again. A door that puts her down below its tile reaches as much further, so the tile is
+## inside its area and she has to leave it first there too. **With somebody after her the door takes her back at once**
+## (`let_her_turn_back_while()`): a player who comes out, sees him and turns round is not caught at a door
+## that ignores her.
 
 ## **The meter does not fall in the escape's basement** *(inbox #765 in minty-lemur: "let's not replenish the meter
 ## in the basement it's a tense situation")*: walking there earns no decay, awake or asleep, so a
 ## blow's 40 to 50 points stay on the meter and the blows add up. It is the ground's
-## multiplier like the others, `InteriorScene.decay_multiplier()`, and it is the only ground inside
-## the building that is not 1.0.
+## multiplier like the others, `InteriorScene.decay_multiplier()`.
 const EXCITEMENT_DECAY_BASEMENT_MULTIPLIER := 0.0
+## **The lobby calms the baby faster than any other ground**, so that the run from the masked man and a
+## bang on the way are off the meter before the basement, where nothing comes off. It is the last ground
+## before the basement that gives anything back, and a walk across it takes off what 9.5s of walking a
+## hallway would: enough for the 26 points the run costs somebody who stood on his stairs before she ran, and the
+## first explosion outside after it. **A longer or shorter way through the lobby moves this by as much.**
+const EXCITEMENT_DECAY_LOBBY_MULTIPLIER := 3.8
 const FINALE_DISTANT_FLASH_MAX_SECONDS := 5.0
 ## The wait between two **distant** flashes in the hallway windows, as a bounded distribution
 ## rather than a period. *(2026-09-19: "the flashing lights in the window are too rare"; and, on
@@ -96,10 +104,11 @@ const FINALE_WINDOW_FLASH_SECONDS := 0.12
 
 signal exit_requested
 
-## She has come through a door, under the black: she stands at `at`, facing `look`. Whoever builds
-## the building connects it to what puts her there (`main` connects her own `reset_at()`), since
-## the building is the world's and does not name her class.
-signal arrived_through_a_door(at: Vector2, look: Vector2)
+## She has come through a door, under the black: she stands at `at`, facing `look`, and the picture is
+## fully there `seconds_of_black` later. Whoever builds the building connects it to what puts her there and
+## holds her still until then (`main` connects her own `come_out_of_a_door()`), since the building is the
+## world's and does not name her class.
+signal arrived_through_a_door(at: Vector2, look: Vector2, seconds_of_black: float)
 
 ## Every picture below is a region name on the `interior` atlas group; `_enter_tree()`/
 ## `_exit_tree()` acquire and release it, and every draw site fetches its texture through
@@ -115,18 +124,12 @@ const WALL_LAMP_TEXTURE := &"interior/wall_lamp"
 const LIFT_DOOR_TEXTURE := &"interior/lift_door_dead"
 const ENTRANCE_DOOR_TEXTURE := &"interior/entrance_door"
 const ENTRANCE_BARRICADE_TEXTURE := &"interior/entrance_barricade"
-const HALLWAY_RUBBLE_TEXTURE := &"interior/hallway_rubble"
 const BRICK_WALL := &"interior/basement_wall_brick"
-const DOOR_TEXTURE := &"interior/stairwell_door"
-const APARTMENT_THRESHOLD_TEXTURE := &"interior/apartment_threshold"
 const OPEN_THRESHOLD_TEXTURE := &"interior/open_threshold"
 const EMERGENCY_EXIT_TEXTURE := &"interior/emergency_exit_door"
 const PUDDLE_TEXTURE := &"interior/puddle"
 const DEBRIS_TEXTURE := &"interior/basement_debris"
 const RAT_TEXTURE := &"interior/rat"
-const CHANDELIER_TEXTURE := &"interior/chandelier"
-const STAIRWELL_SEGMENT_BACKDROP := &"interior/stairwell_segment_backdrop"
-const STAIRWELL_SHAFT_CAP_TOP := &"interior/stairwell_shaft_cap_top"
 
 const TILE := float(Tuning.TILE_SIZE)
 ## How long the fade to black takes, each way — brisk, since it stands in for a flight of stairs
@@ -146,8 +149,9 @@ var _navigator: Navigator
 var _atlas: AtlasLibrary = null
 var _tile_set: TileSet
 var _ground: TileMapLayer
-var _backdrops: Node2D
 var _walls: Node2D
+## The pictures of the modelled rooms, null before the scene is built and once she has left the building.
+var _rooms: BuildingRooms = null
 ## Every door picture but the lift's and the entrance's, which are wall sprites: under her always —
 ## see this class's own doc.
 var _doors: Node2D
@@ -158,21 +162,33 @@ var _entities: Node2D
 ## footprint hold none at all, so without this she could walk clean through a wall she can see, or
 ## off the map's own edge, or straight across a gap from one part into another.
 var _collision: Node2D
+## What keeps her off the steps that burn (`BuildingPlan.burning_steps()`), which are ground and no wall.
+var _burning_steps: StaticBody2D
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
-## True from the first fade-to-black frame to the last fade-from-black frame of a transition, so
-## `process_player()` cannot fire a second one out from under the first while the teleport in the
-## middle of it is still in flight.
+## True from the first fade-to-black frame of a transition until she is put down, so
+## `process_player()` cannot fire a second one out from under the first while the teleport is still in
+## flight. From there on the latch below is what keeps the door shut.
 var _transitioning := false
-## Armed on every arrival through a door, centred on that door's own tile — see this class's own
+## The fade running now or last, stopped where the next one starts from (`_fade_to_black()`).
+var _fade: Tween = null
+## Armed on every arrival through a door, centred on where it put her down — see this class's own
 ## doc for why that is what lets the arrival tile and the trigger tile be the same tile. Updated
 ## every `process_player()` call; no door fires while it holds.
 var _door_release_latch := ReleaseLatch.new()
-## How far the latch reaches from a door's own tile centre — one tile and a half, comfortably past
+## How far the latch reaches from a door's tile when she is put down on it — one tile and a half, comfortably past
 ## the trigger tile itself (`transition_at()` matches only the door's own tile) plus her body
 ## (`Tuning.PLAYER_BODY_RADIUS`, 14px), so a step that only grazes the tile's edge still counts as
-## staying rather than as leaving and re-entering.
+## staying rather than as leaving and re-entering. It is centred where she is put down, with as much added as
+## that lies below the tile (`InteriorMapPlan.Door.lower_by`).
 const _DOOR_RELEASE_RADIUS := TILE * 1.5
+## Whether somebody is after her (`let_her_turn_back_while()`); invalid for nobody ever.
+var _is_chased := Callable()
+## Where she stood the last time the building looked (`process_player()`), or was put down.
+var _was_at := Vector2.INF
+## How far off its tile's middle, toward its opening, she stands to be going back in at a door she has not
+## left yet, in px: pressed against the wall behind it she is 2px off.
+const _GOING_BACK_IN := 1.0
 
 ## The building's map (`InteriorMapPlan`), built by `build()`; null before the scene is first
 ## built.
@@ -196,9 +212,20 @@ func _enter_tree() -> void:
 	if _atlas == null:
 		_atlas = AtlasLibrary.new()
 	_atlas.acquire(&"interior")
+	_atlas.acquire(BuildingRooms.GROUP)
+	_holds_the_rooms = true
 
 func _exit_tree() -> void:
 	_atlas.release(&"interior")
+	_let_the_rooms_go()
+
+## Whether the scene holds the modelled rooms' page: until she has left the building, or the scene goes.
+var _holds_the_rooms := false
+
+func _let_the_rooms_go() -> void:
+	if _holds_the_rooms:
+		_holds_the_rooms = false
+		_atlas.release(BuildingRooms.GROUP)
 
 func _ready() -> void:
 	build()
@@ -212,7 +239,6 @@ func build() -> void:
 	_ground = TileMapLayer.new()
 	_ground.name = "Ground"
 	add_child(_ground)
-	_backdrops = _layer_node(DrawLayer.Layer.BACKDROP, "StairwellBackdrops")
 	_walls = _layer_node(DrawLayer.Layer.BUILDINGS, "Walls")
 	_doors = _layer_node(DrawLayer.Layer.DOORS, "Doors")
 	_entities = _layer_node(DrawLayer.Layer.ENTITIES, "Entities", true)
@@ -235,14 +261,18 @@ func build() -> void:
 	_tile_set = InteriorTileSet.build(_atlas)
 	_ground.tile_set = _tile_set
 	for tile: Vector2i in _map.floor_tiles():
+		if _is_modelled(tile):
+			continue
 		var source := InteriorTileSet.source_id_for(_map.floor_kind_at(tile))
 		if source >= 0:
 			_ground.set_cell(tile, source, Vector2i.ZERO)
 	_rebuild_walls()
-	_rebuild_stairwell_backdrops()
+	_lay_the_rooms()
 	_rebuild_overlays()
 	_rebuild_collision()
-	modulate = _lighting_at(_map.start_position())
+	_shut_the_burning_steps()
+	_lit_for = _map.start_position()
+	modulate = _lighting_at(_lit_for)
 
 ## One blocker per non-walkable cell in a margin around the whole building's footprint, including
 ## every gap between parts — so a gap blocks her exactly the way a wall does, and the only way from
@@ -279,6 +309,20 @@ func _rebuild_collision() -> void:
 			body.add_child(shape)
 			_collision.add_child(body)
 
+func _shut_the_burning_steps() -> void:
+	var burning := BuildingPlan.burning_steps(_map)
+	if not burning.has_area():
+		return
+	var ground := RectangleShape2D.new()
+	ground.size = burning.size
+	var shape := CollisionShape2D.new()
+	shape.shape = ground
+	_burning_steps = StaticBody2D.new()
+	_burning_steps.name = "BurningSteps"
+	_burning_steps.position = burning.get_center()
+	_burning_steps.add_child(shape)
+	add_child(_burning_steps)
+
 ## A flight's blocker cells are cut to its band (`InteriorMapPlan.flight_bands()`,
 ## `blocker_outline()`), so she walks a flight's slope rather than a zigzag of its corners.
 
@@ -299,7 +343,6 @@ func _rebuild_walls() -> void:
 		if kind != InteriorTile.Kind.LIFT_DOOR and kind != InteriorTile.Kind.ENTRANCE_DOOR:
 			continue
 		_add_wall_sprite(at, _wall_texture(kind))
-	_add_rubble()
 	for at: Vector2i in _map.entrance_positions():
 		var barricade := Sprite2D.new()
 		var texture := _atlas.region(ENTRANCE_BARRICADE_TEXTURE)
@@ -308,22 +351,6 @@ func _rebuild_walls() -> void:
 		barricade.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
 		barricade.position = Vector2((at.x + 0.5) * TILE, at.y * TILE + TILE * 0.5)
 		add_entity(barricade, DrawLayer.Layer.BUILDINGS)
-
-## The fallen ceiling on the top floor, drawn over exactly the cells `InteriorMapPlan.rubble_area()`
-## closes. One picture registered at the patch's own top-left corner rather than one sprite per
-## cell: a heap is a single mass, and four copies of the same tile would read as four crates.
-##
-## **In the wall layer, with the barricade and the plaster**, for the reason this class's own doc
-## gives for putting elevation there — nothing can legitimately stand behind a thing that closes a
-## corridor, so there is nothing for it to sort against.
-func _add_rubble() -> void:
-	if _map.rubble_area().size == Vector2i.ZERO:
-		return
-	var heap := Sprite2D.new()
-	heap.texture = _atlas.region(HALLWAY_RUBBLE_TEXTURE)
-	heap.centered = false
-	heap.position = Vector2(_map.rubble_area().position) * TILE
-	add_entity(heap, DrawLayer.Layer.BUILDINGS)
 
 func _add_wall_sprite(at: Vector2i, name: StringName) -> Sprite2D:
 	if name == &"":
@@ -360,11 +387,15 @@ func _lighting_at(tile: Vector2i) -> Color:
 		return Palette.ESCAPE_BASEMENT_GLOOM
 	if (part.begins_with("hallway") or part == "lobby") and _windows_are_flashing():
 		return Palette.ESCAPE_FLASH_LIGHT
-	return Palette.ESCAPE_GLOOM
+	return Palette.ESCAPE_HALLWAY_GLOOM if part.begins_with("hallway") else Palette.ESCAPE_GLOOM
+
+## The tile the building is lit for: hers, as last asked.
+var _lit_for := Vector2i.ZERO
 
 # ------------------------------------------------------------------ the flash ---
 
-## Every window in the building, the hallways' and the lobby's, kept so a flash can light all of them at once.
+## Every window that is a wall sprite, the lobby's, kept so a flash can light all of them at once with the hallways,
+## whose windows are in their pictures (`BuildingRooms.flash()`).
 var _window_sprites: Array[Sprite2D] = []
 ## Seconds of lit window left, or 0 for none. Counted down in `_process()` rather than handed to a
 ## `SceneTreeTimer`, so the flash freezes with the rest of the game behind a pause screen instead
@@ -381,10 +412,13 @@ var _window_flash_left := 0.0
 ## flash alike and no way to light a subset, which is the point: a window lighting while the one
 ## beside it stays dark does not read as a city being shelled, it reads as a broken sprite. That
 ## also makes "which hallway she is standing in" a question this never has to ask — the building is
-## one map with three hallways 64 tiles apart, and the two she is not in are off screen and cost
+## one map with two hallways 128 tiles apart, and the one she is not in is off screen and cost
 ## two texture assignments.
 func _flash_windows() -> void:
 	_window_flash_left = FINALE_WINDOW_FLASH_SECONDS
+	modulate = _lighting_at(_lit_for)
+	if _rooms != null:
+		_rooms.flash(true)
 	var texture := _atlas.region(HALLWAY_WINDOW_FLASH)
 	for sprite in _window_sprites:
 		sprite.texture = texture
@@ -484,11 +518,17 @@ static func distant_flash_wait(u: float) -> float:
 			+ span * sqrt(1.0 - pow(1.0 - u, 1.0 / FINALE_DISTANT_FLASH_SHAPE_B))
 
 func _process(delta: float) -> void:
+	if _rooms != null:
+		_rooms.burn(delta, modulate)
 	if _window_flash_left <= 0.0:
 		return
 	_window_flash_left = maxf(0.0, _window_flash_left - delta)
 	if _window_flash_left > 0.0:
 		return
+	# The light goes with the pictures, on the same drawn frame, or the dark room is seen in the flash's light.
+	modulate = _lighting_at(_lit_for)
+	if _rooms != null:
+		_rooms.flash(false)
 	var texture := _atlas.region(HALLWAY_WINDOW)
 	for sprite in _window_sprites:
 		sprite.texture = texture
@@ -510,19 +550,14 @@ func _wall_texture(kind: InteriorTile.Kind) -> StringName:
 		_:
 			return &""
 
-## Doors, the chandeliers and every ground decal. The doors go in their own `Doors` layer under her,
-## from here and from `_add_standing()` and `_add_threshold()`; the decals lie flat on the floor, so
-## they go in the ground layer after the floor tiles and are never sorted against her; the
-## chandeliers, which hang above her, go in the overhead layer, over her wherever she stands.
+## Doors and every ground decal, but for what a modelled room's picture has in it. The
+## doors go in their own `Doors` layer under her, from here and from `_add_standing()` and `_add_threshold()`; the decals lie flat on the floor, so
+## they go in the ground layer after the floor tiles and are never sorted against her.
 func _rebuild_overlays() -> void:
 	for id: String in _map.door_ids():
 		var door: InteriorMapPlan.Door = _map.door(id)
-		if _is_edge_threshold(door.id):
+		if not _is_modelled(door.tile):
 			_add_threshold(door.tile, OPEN_THRESHOLD_TEXTURE)
-		else:
-			_add_standing(door.tile, DOOR_TEXTURE)
-	for tile: Vector2i in _map.locked_threshold_positions():
-		_add_threshold(tile, APARTMENT_THRESHOLD_TEXTURE)
 	if _map.exit_position().x >= 0:
 		_add_standing(_map.exit_position(), EMERGENCY_EXIT_TEXTURE)
 	for tile: Vector2i in _map.decal_tiles():
@@ -533,29 +568,10 @@ func _rebuild_overlays() -> void:
 		sprite.position = _map.tile_to_world(tile)
 		# Lying flat, like the vent's grate: so she is never drawn under one on its northern half.
 		add_entity(sprite, DrawLayer.Layer.GROUND)
-	_add_chandeliers()
 
 func _is_edge_threshold(door_id: String) -> bool:
 	return door_id.begins_with("hallway_") or door_id.begins_with("lobby:") \
 			or door_id == "basement:entry"
-
-## Where a chandelier hangs from a hallway's waypoint (her door's column, opposite the lift): one row
-## up and one column west, over the window beside the lift, so the lift door stays in view.
-const CHANDELIER_OFFSET := Vector2i(-1, -1)
-
-## A chandelier beside each hallway midpoint. The lobby's entrance has the same central column, so its
-## chandelier would overlap the barricade that needs to read as the closed main way out.
-func _add_chandeliers() -> void:
-	for id: String in ["hallway_third", "hallway_second", "hallway_first"]:
-		if not _map.has_waypoint(id):
-			continue
-		var chandelier := Sprite2D.new()
-		var texture := _atlas.region(CHANDELIER_TEXTURE)
-		chandelier.texture = texture
-		chandelier.centered = false
-		chandelier.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
-		chandelier.position = _map.tile_to_world(_map.waypoint(id) + CHANDELIER_OFFSET)
-		add_entity(chandelier, DrawLayer.Layer.OVERHEAD)
 
 func _decal_texture(kind: InteriorTile.Kind) -> StringName:
 	match kind:
@@ -566,8 +582,7 @@ func _decal_texture(kind: InteriorTile.Kind) -> StringName:
 		_:
 			return PUDDLE_TEXTURE
 
-## A bottom-centre-anchored standing sprite at a tile's own centre — a stairwell door or the
-## emergency exit, drawn the same way `Sprites.draw_standing()` draws every other feet-anchored
+## A bottom-centre-anchored standing sprite at a tile's own centre — the emergency exit, drawn the same way `Sprites.draw_standing()` draws every other feet-anchored
 ## actor, in the door layer under her.
 func _add_standing(tile: Vector2i, name: StringName) -> void:
 	var sprite := Sprite2D.new()
@@ -579,7 +594,7 @@ func _add_standing(tile: Vector2i, name: StringName) -> void:
 	add_entity(sprite, DrawLayer.Layer.DOORS)
 
 ## A threshold sits at a floor tile's south boundary. Its origin is intentionally lower than an
-## upright stairwell door's: the opening belongs to the wall beyond the corridor, not the floor.
+## upright door's: the opening belongs to the wall beyond the corridor, not the floor.
 func _add_threshold(tile: Vector2i, name: StringName) -> void:
 	var sprite := Sprite2D.new()
 	var texture := _atlas.region(name)
@@ -589,26 +604,21 @@ func _add_threshold(tile: Vector2i, name: StringName) -> void:
 	sprite.position = Vector2((tile.x + 0.5) * TILE, (tile.y + 1) * TILE)
 	add_entity(sprite, DrawLayer.Layer.DOORS)
 
-## Repeats the shaft wall behind the ten-column grammar. The four eight-row panels cover the
-## complete 26-row stairwell, including the final two-cell lobby approach, but add no floor:
-## collision and walkability still come only from the parsed symbols.
-func _rebuild_stairwell_backdrops() -> void:
-	var segment_texture := _atlas.region(STAIRWELL_SEGMENT_BACKDROP)
-	var cap_texture := _atlas.region(STAIRWELL_SHAFT_CAP_TOP)
+## Whether `tile` is in a part whose room is modelled, so that one picture is the whole of it.
+static func _is_modelled(tile: Vector2i) -> bool:
+	var part := InteriorMap.part_at(tile)
+	return part.begins_with("stairwell") or part.begins_with("hallway")
+
+## Lays the modelled rooms, the stairwell the fire closes (`BuildingPlan.BURNING_SIDE`) as the burning one.
+func _lay_the_rooms() -> void:
+	_rooms = BuildingRooms.new(self, _atlas)
+	for id: String in ["hallway_second", "hallway_first"]:
+		var origin := _map.waypoint(id) - Vector2i(InteriorMap.HALLWAY_START_COLUMN, 1)
+		_rooms.lay_hallway(Vector2(origin) * TILE, Rect2i(origin, Vector2i(InteriorMap.HALLWAY_LENGTH, 2)).intersects(
+				_map.rubble_area()))
 	for side: String in ["left", "right"]:
-		var top_landing: Vector2i = _map.waypoint("stairwell_%s" % side)
-		var origin := top_landing - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
-		for panel in 4:
-			var backdrop := Sprite2D.new()
-			backdrop.texture = segment_texture
-			backdrop.centered = false
-			backdrop.position = Vector2(origin + Vector2i(0, panel * 8)) * TILE
-			add_entity(backdrop, DrawLayer.Layer.BACKDROP)
-		var cap := Sprite2D.new()
-		cap.texture = cap_texture
-		cap.centered = false
-		cap.position = Vector2(origin + Vector2i(0, -2)) * TILE
-		add_entity(cap, DrawLayer.Layer.BACKDROP)
+		var origin: Vector2i = _map.waypoint("stairwell_%s" % side) - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
+		_rooms.lay_stairwell(Vector2(origin) * TILE, side == BuildingPlan.BURNING_SIDE)
 
 # ------------------------------------------------------------------ placement and queries ---
 
@@ -628,7 +638,7 @@ func part_world_position(part: String) -> Vector2:
 ## Godot resolves by pinning the camera to a fixed point derived from the limits alone rather than
 ## from wherever the tracked node actually is. `_CAMERA_MARGIN` is sized comfortably past half the
 ## zoomed-out footprint on every side; the whole-building footprint is already far bigger than that
-## on its own, seven parts 64 tiles apart, so this margin is a small addition on top rather than
+## on its own, six parts 64 tiles apart, so this margin is a small addition on top rather than
 ## the difference between working and pinned.
 const _CAMERA_MARGIN := 400.0
 func camera_bounds() -> Rect2:
@@ -646,16 +656,20 @@ func _layer_node(layer: int, name: String, y_sorted := false) -> Node2D:
 # `InteriorScene` is a `WorldContext`, so the baby asks it how loud it is here: the answer of the
 # events it is handed (`WorldContext.use_excitement_sources()`, the sources of the day's
 # `EventManager` on the building's map, or none while the building is walked empty), and the
-# basement's decay.
+# basement's and the lobby's decay.
 
 ## **The basement gives nothing back**: the meter does not fall while she is in it, awake or asleep
 ## (`EXCITEMENT_DECAY_BASEMENT_MULTIPLIER`), so what a vent charges her with stays until she
-## is out. Every other part of the building is an ordinary 1.0.
+## is out. **The lobby before it gives back the most** (`EXCITEMENT_DECAY_LOBBY_MULTIPLIER`). Every other
+## part of the building is an ordinary 1.0.
 ##
 ## Overrides WorldContext.decay_multiplier.
 func decay_multiplier(world_position: Vector2) -> float:
-	if InteriorMap.part_at(_map.world_to_tile(world_position)) == "basement":
-		return EXCITEMENT_DECAY_BASEMENT_MULTIPLIER
+	match InteriorMap.part_at(_map.world_to_tile(world_position)):
+		"basement":
+			return EXCITEMENT_DECAY_BASEMENT_MULTIPLIER
+		"lobby":
+			return EXCITEMENT_DECAY_LOBBY_MULTIPLIER
 	return 1.0
 
 # ------------------------------------------------------------------ transitions ---
@@ -668,33 +682,62 @@ func decay_multiplier(world_position: Vector2) -> float:
 ##
 ## Overrides WorldContext.process_player.
 func process_player(player: Node2D, _delta: float) -> void:
-	modulate = _lighting_at(_map.world_to_tile(player.global_position))
+	_lit_for = _map.world_to_tile(player.global_position)
+	modulate = _lighting_at(_lit_for)
+	if _rooms != null:
+		player.self_modulate = _rooms.firelight_on(player.global_position, modulate)
 	_door_release_latch.update(player.global_position)
-	if _transitioning or _door_release_latch.holds():
-		return
+	var from := _was_at
+	_was_at = player.global_position
 	var tile := _map.world_to_tile(player.global_position)
 	var result := _map.transition_at(tile)
-	if result.is_empty():
+	if result.is_empty() or _transitioning:
+		return
+	if _door_release_latch.holds() \
+			and not (result["kind"] == "door" and _turns_back_in(result["door"], from, player.global_position)):
 		return
 	if result["kind"] == "door":
 		_start_door_transition(result["door"])
 	else:
 		_start_exit()
 
+## **Hands in whether somebody is after her** (`EventManager.is_chased()`), a `func() -> bool`: while he is,
+## the door she has just come out of takes her back as soon as she turns to it, rather than once she has been
+## `_DOOR_RELEASE_RADIUS` away. `main` hands it with the building's events.
+func let_her_turn_back_while(is_chased: Callable) -> void:
+	_is_chased = is_chased
+
+## Whether she, come from `from` to `at` on `door`'s tile before the latch has let go, is going back in with
+## somebody after her: she steps back onto it toward its opening, behind her as she came out, or presses into
+## that. Standing where she was put down is neither, and nor is crossing the tile on her way down, off the
+## flight she took by mistake.
+func _turns_back_in(door: InteriorMapPlan.Door, from: Vector2, at: Vector2) -> bool:
+	if not _is_chased.is_valid() or not _is_chased.call():
+		return false
+	var opening := Vector2.DOWN if _is_edge_threshold(door.id) else Vector2.UP
+	var steps_in := _map.world_to_tile(from) != door.tile and (at - from).dot(opening) > 0.0
+	return steps_in or (at - _map.tile_to_world(door.tile)).dot(opening) > _GOING_BACK_IN
+
 func _start_door_transition(door: InteriorMapPlan.Door) -> void:
 	_transitioning = true
 	var target_door: String = door.target_door
-	var tween := create_tween()
-	tween.tween_property(_fade_rect, "modulate:a", 1.0, FADE_SECONDS)
-	tween.tween_callback(func() -> void: _teleport_to_door(target_door))
-	tween.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
-	tween.tween_callback(func() -> void: _transitioning = false)
+	_fade_to_black()
+	_fade.tween_callback(func() -> void:
+			_teleport_to_door(target_door)
+			_transitioning = false)
+	_fade.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
 
 func _start_exit() -> void:
 	_transitioning = true
-	var tween := create_tween()
-	tween.tween_property(_fade_rect, "modulate:a", 1.0, FADE_SECONDS)
-	tween.tween_callback(func() -> void: exit_requested.emit())
+	_fade_to_black()
+	_fade.tween_callback(func() -> void: exit_requested.emit())
+
+## Starts a new fade (`_fade`) with the way to black, from however dark the last one had left the screen.
+func _fade_to_black() -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_fade_rect, "modulate:a", 1.0, FADE_SECONDS)
 
 ## Lifts the black the service exit left over the screen, once whoever listened to
 ## `exit_requested` has finished building whatever is behind it. **The exit's own tween stops at
@@ -704,13 +747,16 @@ func _start_exit() -> void:
 ##
 ## Also the way back in after a lost section: she is put at the hallway's own start, and a fade
 ## rect left opaque from a transition that was interrupted would leave the retry playing behind a
-## black screen.
+## black screen. A door's fade still running goes with it, so that a door she was caught in does not
+## carry her off after the retry has put her at the start.
 func clear_fade() -> void:
 	_transitioning = false
+	if _fade != null:
+		_fade.kill()
 	if _fade_rect.modulate.a <= 0.0:
 		return
-	var tween := create_tween()
-	tween.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
+	_fade = create_tween()
+	_fade.tween_property(_fade_rect, "modulate:a", 0.0, FADE_SECONDS)
 
 ## Takes the building's wall blockers out of the physics space for good, once she has walked out
 ## into the city. **The building shares the city's space and its coordinates:** both are laid out
@@ -729,22 +775,30 @@ func take_the_walls_out() -> void:
 	remove_child(_collision)
 	_collision.free()
 	_collision = null
+	if _burning_steps != null:
+		remove_child(_burning_steps)
+		_burning_steps.free()
+	_burning_steps = null
 
 ## Hides everything the building draws, once she has walked out and the city stands where it was:
 ## its floor and every layer node it draws in (`layers()`), whose walls and doors stand on the
 ## city's top streets in the same canvas and would be drawn over the city's ground and buildings.
 ## Not its fade (`FadeLayer`), which `clear_fade()` still lifts over the street. Nothing walks the
-## building again on this boot, so nothing shows them again.
+## building again on this boot, so nothing shows them again, and the modelled rooms' page is given back.
 func put_the_pictures_away() -> void:
 	if _ground != null:
 		_ground.hide()
 	for node in layers().nodes():
 		node.hide()
+	if _rooms != null:
+		_rooms.take_down()
+		_rooms = null
+	_let_the_rooms_go()
 
-## Says she has come through the door named `door_id`, at its own tile — "just inside its counterpart
-## door," in the TODO's own words, since the door tile is exactly where she is placed — and lights
+## Says she has come through the door named `door_id`, where the plan has it put her down
+## (`InteriorMapPlan.comes_out_at()`: on its own tile, but for one) — and lights
 ## the part she arrives in. Whoever listens to `arrived_through_a_door` puts her there; `main`
-## connects her `reset_at()`, which also resets the camera's own smoothing
+## connects her `come_out_of_a_door()`, which also resets the camera's own smoothing
 ## (`Camera2D.reset_smoothing()`), which is what makes this a *snap* to the door rather
 ## than a slide across the empty ground between two parts — *(2026-09-10, playtest 55: "fade to
 ## black, teleport, then fade in again", and the camera "snapping with her, not sliding across the
@@ -752,8 +806,10 @@ func put_the_pictures_away() -> void:
 ## actually played rather than stepped.
 func _teleport_to_door(door_id: String) -> void:
 	var door := _map.door(door_id)
-	var at := _map.tile_to_world(door.tile)
-	_door_release_latch.arm(at, _DOOR_RELEASE_RADIUS)
+	var at := _map.comes_out_at(door)
+	_door_release_latch.arm(at, _DOOR_RELEASE_RADIUS + door.lower_by)
+	_was_at = at
 	# Under the black, so the part she arrives in is never seen in the light of the one she left.
-	modulate = _lighting_at(door.tile)
-	arrived_through_a_door.emit(at, Vector2.UP)
+	_lit_for = door.tile
+	modulate = _lighting_at(_lit_for)
+	arrived_through_a_door.emit(at, Vector2.UP, FADE_SECONDS)

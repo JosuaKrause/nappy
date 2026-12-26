@@ -13,23 +13,43 @@
  },
  "car": {
   "canvas": [
-   50,
-   34
+   94,
+   63
   ],
   "anchor": [
-   28,
-   26
+   53,
+   48
   ],
-  "pictures": 8
+  "pictures": 8,
+  "middle": {
+   "east": 13.93,
+   "south-east": 22.67,
+   "south": 22.54,
+   "south-west": 22.67,
+   "west": 13.93,
+   "north-west": 22.67,
+   "north": 22.54,
+   "north-east": 22.67
+  },
+  "empty rows": {
+   "east": 0,
+   "south-east": 2,
+   "south": 2,
+   "south-west": 2,
+   "west": 0,
+   "north-west": 2,
+   "north": 2,
+   "north-east": 2
+  }
  },
  "police_car": {
   "canvas": [
-   48,
-   33
+   89,
+   63
   ],
   "anchor": [
-   27,
-   24
+   50,
+   45
   ],
   "pictures": 8
  },
@@ -318,5 +338,38 @@
    61
   ],
   "pictures": 2
+ },
+ "repair_van_cable": {
+  "canvas": [
+   210,
+   159
+  ],
+  "anchor": [
+   111,
+   123
+  ],
+  "pictures": 4
+ },
+ "repair_van_power": {
+  "canvas": [
+   210,
+   159
+  ],
+  "anchor": [
+   111,
+   123
+  ],
+  "pictures": 4
+ },
+ "fire_truck": {
+  "canvas": [
+   218,
+   155
+  ],
+  "anchor": [
+   130,
+   109
+  ],
+  "pictures": 8
  }
 }

@@ -9,22 +9,23 @@ extends Node
 ## knows nothing of who runs it.
 ##
 ## **Her own camera is not moved, and the shot ends on what it shows.** The shot's camera is a plain
-## `Camera2D` of its own, made current over hers (hers sits on her, dormant), and retired as she steps
-## out (`CameraHandover`), which hands the view back to hers, the way `LossHold` does. It copies hers
+## `Camera2D` of its own, made current over hers (hers rests, dormant, where play begins), and retired once she stands
+## there (`CameraHandover`), which hands the view back to hers, the way `LossHold` does. It copies hers
 ## for the zoom, the turn and the limits, so the phone's rotated presentation reads the same through
 ## it, and its way ends on her camera's own screen centre as it stands when the shot begins, the
 ## limits already applied: the shot's last frame is the first frame hers draws, to the pixel
 ## *(inbox #2078 in dappled-otter: "the camera pan doesn't end exactly on the player. there is a jump
-## when the player spawns.")*. She is put down facing south with her camera on her and no look-ahead
-## (`Stroller.reset_at()`), so that screen centre is where she appears, just below her door, centred
-## *(inbox #2099 in tiny-swan: "the camera should center that position before the player spawns")*.
+## when the player spawns.")*. Hers rests on the spot play begins on, below her door on the sidewalk, with no look-ahead
+## (`DoorStepOut.wait_behind()`): the picture comes to rest with her door in it, and stands still from there
+## while she walks out to its middle and until she takes a step of her own *(inbox #2099 in tiny-swan: "the camera
+## should center that position before the player spawns"; inbox #2742: "and the camera moving a lot from it")*.
 ##
 ## **The door is the shot's last part, and it is `DoorOpening`'s, the sequence every day's door
 ## shares.** When the camera arrives, the door opens (`DoorOpening.begin()`) and the view holds on it,
-## she still hidden, for `DoorOpening.OPEN_SECONDS`; then the view is handed back and `finished` lets
-## her step out, and the door opening shuts the door with the picture after her first, so the door delays
-## no play beyond its open beat. A skip opens the door and hands the view back at once, her camera taking
-## it as it stands, and the door shuts behind her the same way: she has to come out of somewhere.
+## she still inside, while it stands open and she walks out of it; once she stands where play begins, the view is handed
+## back and `finished` lets it begin, on the picture that stood before it. **A press cuts the way back short**
+## (`cut_short`): the view is on her door at once, and she comes out of it as she always does; a press then,
+## with the view on her door, ends the rest of it too, and play begins at once.
 ## **The hand-back is one moment, `_hand_back()`**, so anything that is to
 ## wrap it, a fade for one, wraps that call and nothing else.
 ##
@@ -39,9 +40,12 @@ extends Node
 ## of the city's cars drive the pan.
 ##
 ## Lives under `Main` and keeps running while the tree is paused, as the title does. The day's clock
-## does not run until `finished`: she is handed to the day as she steps out.
+## does not run until `finished`, when she is handed to the day.
 
-## The view is hers again and she steps out of her door: play begins, and the shot has nothing left
+## A press has cut the view from somewhere on the way back to her door: what that picture needs is not there yet.
+signal cut_short
+
+## The view is hers again and she stands where play begins: it does, and the shot has nothing left
 ## to do.
 signal finished
 
@@ -64,21 +68,8 @@ const CORNER_STEPS := 12
 ## (`_car_patch()`), for its length and the tick it takes to be seen to.
 const CAR_PATCH_ROOM := 64.0
 
-## How many cars are seated on the streets of the pan's box, besides the day's own, before the shot's
-## first frame (`Crowd.seat_cars_for_the_shot()`), so the pan has cars driving in view for most of
-## its travel and not only now and then; and the most it has seated at a time while others are kept coming.
-const PAN_CARS := 24
-
-## The span of the shot, from its first frame, the cars seated before it are placed to be in view across
-## (`suits_a_car()`): the fade, the rest and the way's beginning, from where the crowd seats others as they are needed.
-const CAR_SEATING_SPAN := 5.0
-
-## How far outside the view a car seated while the shot runs stands, so none of its picture is in it
-## (`suits_a_car()`).
-const CAR_UNSEEN_ROOM := 80.0
-
-## How far inside the view's edge a seated car is to be at the time it is placed for.
-const CAR_VIEW_ROOM := 60.0
+## The room kept round the picture the shot ends on for a seated car's road not to lead to it (`Way.lets_a_car_drive()`).
+const PICTURE_ROOM := 60.0
 
 ## Where the shot is: on its way back, at the open door before she steps out, or done.
 enum Stage { OVER, TRAVEL, DOOR_OPEN }
@@ -137,7 +128,7 @@ static func _rounded(line: Array[Vector2]) -> Array[Vector2]:
 
 ## Cuts the view from `drawing`, the current camera showing her now, to the first point of `line`
 ## and starts the shot, whose way ends on `drawing`'s own screen centre and whose last part is
-## `door_opening`, which opens and shuts her door and lets her step out (`DoorOpening.stepped_out`
+## `door_opening`, which opens and shuts her door and walks her out (`DoorOpening.stepped_out`
 ## is the hand-back). `whole_in` is the seconds until the shot's picture is whole, the fade in's; the rest
 ## is counted from there.
 func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, whole_in := 0.0) -> void:
@@ -177,7 +168,7 @@ func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, w
 	set_physics_process(true)
 	set_process_unhandled_input(true)
 
-## The shot's camera, current from `begin()` until she steps out; null otherwise. Asked for the
+## The shot's camera, current from `begin()` until play begins; null otherwise. Asked for the
 ## world rect it shows, so the scenery is prepared before the first frame draws.
 func camera() -> Camera2D:
 	return _camera
@@ -186,7 +177,7 @@ func camera() -> Camera2D:
 func focus() -> CameraFocus:
 	return _focus
 
-## Whether the shot is running: begun, and she has not stepped out yet. While it is, the window
+## Whether the shot is running: begun, and play has not. While it is, the window
 ## losing focus opens no pause over it (`Main._pause_on_focus_lost()`).
 func is_running() -> bool:
 	return _stage == Stage.TRAVEL or _stage == Stage.DOOR_OPEN
@@ -196,16 +187,16 @@ func is_running() -> bool:
 func _arrives_at() -> float:
 	return _still_seconds + _reached[_reached.size() - 1] / TRAVEL_SPEED
 
-## Whether the camera stands at her door: a shot skipped before that is cut there from wherever it was.
+## Whether the camera stands at her door.
 func has_arrived() -> bool:
 	return _elapsed >= _arrives_at()
 
-## Seconds left until the hand-back: the rest of the way and the door's open beat while the shot
+## Seconds left until the hand-back: the rest of the way and her door's whole sequence while the shot
 ## runs, 0 once her camera has the view. What the cars' patch shrinks on (`_car_patch()`).
 func _seconds_until_the_hand_over() -> float:
 	match _stage:
 		Stage.TRAVEL:
-			return maxf(_arrives_at() - _elapsed, 0.0) + DoorOpening.OPEN_SECONDS
+			return maxf(_arrives_at() - _elapsed, 0.0) + _door_opening.takes()
 		Stage.DOOR_OPEN:
 			return _door_opening.seconds_until_she_steps_out()
 		_:
@@ -225,41 +216,57 @@ func _physics_process(delta: float) -> void:
 func _camera_point_at(seconds: float) -> Vector2:
 	return _point_at(maxf(seconds - _still_seconds, 0.0) * TRAVEL_SPEED)
 
-## **Whether a car at `at` driving `velocity` is one to seat on the pan** (`Crowd.seat_cars_for_the_shot()`):
-## going straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) `lead` seconds from now (and, with
-## `unseen`, not in view now), its road does not lead to `picture`, the picture the shot ends on, in
-## the time left, and the patch (`_car_patch()`) never parks it before the view has it. So the cars seated are in view one after
-## another across the pan, and none of them drives into the home block's picture.
-func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, unseen: bool) -> bool:
-	var now := _elapsed
-	var seconds := now + lead
-	# A car seated while the shot runs is not on the screen, nor its picture.
-	if unseen and _view_at(now).grow(CAR_UNSEEN_ROOM).has_point(at):
-		return false
-	if not _view_at(seconds).grow(-CAR_VIEW_ROOM).has_point(at + velocity * lead):
-		return false
-	var end := _arrives_at() + DoorOpening.OPEN_SECONDS
-	# Its road does not lead to the picture within the time left, whatever it waits at on the way: the
-	# ground it can cover at the fastest a car goes (`Tuning.CAR_SPEED`) does not meet the picture.
-	var ahead := velocity.normalized() * Tuning.CAR_SPEED.y * (end - now)
-	if picture.grow(CAR_VIEW_ROOM).intersects(Rect2(at.min(at + ahead), (ahead).abs()).grow(1.0)):
-		return false
-	# And it is not one the patch would park before the view reaches it.
-	var t := now
-	while t <= seconds:
-		var then := at + velocity * (t - now)
-		if then.distance_to(_camera_point_at(t)) > Tuning.OUT_OF_SIGHT \
-				and _car_patch(picture, end - t).covers(then):
+## The way of the shot's camera as the crowd is told of it, for the cars it seats along it (`Crowd.seat_cars_for_the_shot()`),
+## `picture` being the view the shot ends on.
+func way_past_the_cars(picture: Rect2) -> CameraWay:
+	return Way.new(self, picture)
+
+## The shot's way for the crowd's cars, its moments the seconds since the shot's first frame. It is asked while the shot
+## runs: the crowd lets go of it at the hand-over (`Crowd.let_go_of_the_shot_cars()`).
+class Way extends CameraWay:
+	var _shot: OpeningShot
+	var _picture: Rect2
+
+	func _init(shot: OpeningShot, picture: Rect2) -> void:
+		_shot = shot
+		_picture = picture
+
+	## Overrides CameraWay.now.
+	func now() -> float:
+		return _shot._elapsed
+
+	## The camera's arrival at her door: no car may be in that picture.
+	##
+	## Overrides CameraWay.ends_at.
+	func ends_at() -> float:
+		return _shot._arrives_at()
+
+	## Overrides CameraWay.point_at.
+	func point_at(moment: float) -> Vector2:
+		return _shot._camera_point_at(moment)
+
+	## A car's road does not lead to the picture the shot ends on in the time left, and the patch (`_car_patch()`) never
+	## parks it before the view has it.
+	##
+	## Overrides CameraWay.lets_a_car_drive.
+	func lets_a_car_drive(from: Vector2, velocity: Vector2, since: float, until: float) -> bool:
+		var end := _shot._arrives_at() + _shot._door_opening.takes()
+		# Whatever it waits at on the way: the ground it can cover at the fastest a car goes (`Tuning.CAR_SPEED`).
+		var ahead := velocity.normalized() * Tuning.CAR_SPEED.y * (end - since)
+		if _picture.grow(PICTURE_ROOM).intersects(Rect2(from.min(from + ahead), ahead.abs()).grow(1.0)):
 			return false
-		t += 0.25
-	return true
+		var moment := since
+		while moment <= until:
+			var then := from + velocity * (moment - since)
+			if then.distance_to(point_at(moment)) > Tuning.OUT_OF_SIGHT \
+					and OpeningShot._car_patch(_picture, end - moment).covers(then):
+				return false
+			moment += 0.25
+		return true
 
 ## Where the shot's camera is `lead` seconds from now.
 func camera_point_in(lead: float) -> Vector2:
 	return _camera_point_at(_elapsed + lead)
-
-func _view_at(seconds: float) -> Rect2:
-	return Rect2(_camera_point_at(seconds) - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 
 ## Keeps the cars that could still reach `picture`, the view the shot ends on, out of it: from here each
 ## tick of the way back says the patch to hold (`car_patch_changed`).
@@ -285,27 +292,45 @@ func _point_at(distance: float) -> Vector2:
 			return _line[i - 1].lerp(_line[i], (distance - _reached[i - 1]) / length)
 	return _line[_line.size() - 1]
 
-## A tap or a key skips to her stepping out: the door opens, if the camera has not reached it yet,
-## and the view is handed back at once; the press is not passed on to what is under it. The press
+## A tap or a key skips: on the way back, to her door, which opens; there, to play, the view handed
+## back at once. The press is not passed on to what is under it. **One tap is one press**: a phone sends a mouse
+## click of its own beside every touch (the emulated device, `InputEvent.DEVICE_ID_EMULATION`), which is no
+## second press, and of a mouse's buttons only the left one presses, not a notch of its wheel. The press
 ## that dismissed the title is not its skip: the title starts the run two frames after the press and
 ## a key's own press is held (an echo) or handled by then.
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_running() or event.is_echo() or not event.is_pressed():
 		return
-	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch \
-			or event is InputEventJoypadButton:
+	if event is InputEventKey or event is InputEventScreenTouch or event is InputEventJoypadButton \
+			or _is_a_click_of_the_mouses_own(event):
 		get_viewport().set_input_as_handled()
 		if _stage == Stage.TRAVEL:
-			_open_the_door()
-		_door_opening.step_out_now()
+			_cut_to_her_door()
+		else:
+			_door_opening.step_out_now()
 
-## The camera has arrived: the door opens and the view holds on it until she steps out.
+## Whether `event` is a mouse's left button and no touch's stand-in for one.
+static func _is_a_click_of_the_mouses_own(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	return click != null and click.button_index == MOUSE_BUTTON_LEFT \
+			and click.device != InputEvent.DEVICE_ID_EMULATION
+
+## The view is on her door now, wherever on the way it was, and the door opens.
+func _cut_to_her_door() -> void:
+	_elapsed = maxf(_elapsed, _arrives_at())
+	_camera.global_position = _camera_point_at(_elapsed)
+	_camera.reset_physics_interpolation()
+	_camera.force_update_scroll()
+	cut_short.emit()
+	_open_the_door()
+
+## The camera has arrived: the door opens and the view holds on it until she has walked out.
 func _open_the_door() -> void:
 	_stage = Stage.DOOR_OPEN
 	_door_opening.begin()
 
-## **The hand-back**: the view goes back to her camera and she steps out of the open door (the door
-## opening says so, `DoorOpening.stepped_out`), which the door opening shuts after her.
+## **The hand-back**: the view goes to her camera, which shows what the shot's last frame showed, once she
+## stands where play begins (the door opening says so, `DoorOpening.stepped_out`).
 func _hand_back() -> void:
 	set_process_unhandled_input(false)
 	# The focus reads the camera once more, so it keeps where the view ended.

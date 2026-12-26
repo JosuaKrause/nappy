@@ -9,7 +9,7 @@ extends RefCounted
 ##
 ## Three layouts, each the way the street lays the parts: a silhouette over one canvas, its body and its
 ## wheels over each other as the screen-edge badge lays them (`overlaid()`); a pack side by side, each at its
-## own size, edge to edge on one ground line, as the closure's barrier stands its panels (`beside()`, one part at a time);
+## own size, edge to edge on one ground line, as a shut park's fence stands its panels (`beside()`, one part at a time);
 ## and a scene of parts each standing on its feet where the street stands it, a cafe table's sitter behind
 ## its table (`standing()`). No parts is no picture of its own: the hint then shows the one it always has.
 
@@ -31,12 +31,17 @@ static func overlaid(names: Array[StringName], canvas: Vector2) -> ThoughtPictur
 ## (y = 0), so parts laid one after another stand side by side, left to right. Answers the picture.
 func beside(name: StringName, size: Vector2) -> ThoughtPicture:
 	var left := 0.0 if _names.is_empty() else _box.end.x
-	return standing(name, size, Vector2(left + size.x * 0.5, 0.0))
+	return _standing(name, size, Vector2(left + size.x * 0.5, 0.0))
+
+## Lays the part `name`, `size` big, over the parts so far, its foot on their ground line at their middle: the sign on a run of
+## fence. Answers the picture.
+func before_the_middle(name: StringName, size: Vector2) -> ThoughtPicture:
+	return _standing(name, size, Vector2(_box.get_center().x, 0.0))
 
 ## Lays the part `name`, `size` big, over the parts so far, its foot (the middle of its bottom edge, where
 ## `Sprites.draw_standing()` stands a picture) at `foot`. Answers the picture, so the parts read in the order
 ## they are laid.
-func standing(name: StringName, size: Vector2, foot: Vector2) -> ThoughtPicture:
+func _standing(name: StringName, size: Vector2, foot: Vector2) -> ThoughtPicture:
 	_add(name, Rect2(foot - Vector2(size.x * 0.5, size.y), size))
 	return self
 

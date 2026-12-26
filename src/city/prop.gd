@@ -3,16 +3,15 @@ extends ScenerySprite
 ## Small scenery. Feet-anchored like everything else, so it y-sorts against the player:
 ## she passes behind a tree's canopy and in front of its trunk.
 
-enum Kind { TREE, PLAYGROUND_FRAME, BOLLARD, STREET_TREE, SACK, SACK_PILE, STATUE, FOUNTAIN }
+enum Kind { TREE, BOLLARD, STREET_TREE, SACK, SACK_PILE, STATUE, FOUNTAIN }
 
 ## Region names in the "decoration" atlas group (`CityDecals.DECORATION_ATLAS`), whose lifetime
 ## is the city's: `City.build()` acquires the group on its library before any prop is spawned and
-## `City._exit_tree()` releases it, so every region asked for below is always available. A tree's
+## `City._exit_tree()` releases it, so every region asked for below is always available. **A bollard is on the
+## street's kit instead** (`FixtureSprite.GROUP`, held the same way): a row of them stands down the screen beside the
+## lamps, the lights and the fence round street works, and what is sorted between them is one draw call from one page. A tree's
 ## pictures and its ground shape are `TreePictures`', which the street trees' planner reads too.
-const SWING_FRAME := CityMap.SWING_FRAME
 const BOLLARD := &"props/bollard"
-const SACK := &"props/garbage_sack"
-const SACK_PILE := &"props/garbage_sacks_pile"
 const STATUE := &"props/statue"
 const FOUNTAIN := &"props/fountain"
 
@@ -33,6 +32,10 @@ const _MONUMENT_FOOT := Vector2(0.0, MONUMENT_FOOTING_RADIUS + 2.0)
 ## Deterministic per-prop variation, so a park does not shimmer between frames.
 @export var _variant := 0
 @export var _scale_factor := 1.0
+## The sack or heap it is drawn as, a name of `TrashKit`; "" for every other prop.
+var _garbage := &""
+## What of a large heap stops her, from its ground point; empty for every other prop.
+var _heap: Array[Rect2] = []
 ## The city's library (`AtlasLibrary`), handed before the prop is added: the city holds the
 ## decoration group on it, and the prop draws its regions from it.
 var atlas: AtlasLibrary
@@ -46,6 +49,15 @@ func dress(library: AtlasLibrary, as_kind: Kind, with_variant := 0, scaled := 1.
 	_variant = with_variant
 	_scale_factor = scaled
 
+## Dresses the prop as the sack or heap `placed`, where it stands: its picture and its long shadow from `library`'s
+## garbage page (`TrashKit`), which the city holds on the days that have any.
+func dress_as_garbage(library: AtlasLibrary, placed: GarbageSacks.Placed) -> void:
+	dress(library, Kind.SACK_PILE if placed.site().is_a_pile() else Kind.SACK)
+	_garbage = placed.picture()
+	position = placed.at()
+	for rect in placed.body():
+		_heap.append(Rect2(rect.position - placed.at(), rect.size))
+
 ## What the prop is.
 func kind() -> Kind:
 	return _kind
@@ -58,18 +70,16 @@ func variant() -> int:
 func scale_factor() -> float:
 	return _scale_factor
 
-## This prop's own ground shape — a point for a tree, a street tree, the bollard, a sack or a
-## sack pile, sized off the same texture fraction the shadow always used; a segment for the swing
-## frame, from one A-frame to the other (`_playground_frame_shape()`); a point of
+## This prop's own ground shape — a point for a tree, a street tree or the bollard, sized off the
+## same texture fraction the shadow uses, and for a sack or a heap a point as wide as half the ground it covers; a point of
 ## `MONUMENT_FOOTING_RADIUS` for a statue or a fountain. Computed once `_ready()`
 ## fires, by which point the prop has been dressed (`dress()`), and read for the shadow
 ## (`shadow_outlines()`). **No prop has a
-## body** except the bollard and a square's statue or fountain (`_add_body()`). A tree on a pavement is walked past exactly
+## body** except the bollard, a square's statue or fountain (`_add_body()`) and the large garbage heap (`_add_the_heap()`). A tree on a pavement is walked past exactly
 ## like a tree in a park *(2026-09-12, the
 ## player, PLAYTEST-58.md: "trees shouldn't have a hitbox at all. trees in parks don't why should
-## the ones in the street be treated differently?")*; a sack or a pile carries none either, so the
-## ground under it stays exactly as walkable as the pavement or alley it stands on. Decoration
-## only — see `GarbageSacks`' own class doc for why a pile is not yet an obstruction.
+## the ones in the street be treated differently?")*; a sack or a small heap carries none either, so the
+## ground under it stays exactly as walkable as the pavement or alley it stands on (`GarbageSacks`).
 var _shape: GroundShape
 
 ## The prop's shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
@@ -77,11 +87,11 @@ var _shape: GroundShape
 ## shadow never changes, so it is cast once.
 var _shadow: GroundShadow = null
 
-## The body of a post, a statue or a fountain, once `_ready()` has made it; null for every other prop.
+## The body of a post, a statue, a fountain or a large heap, once `_ready()` has made it; null for every other prop.
 var _body: StaticBody2D
 
 ## The collision shape of the prop's body, or null for a prop with none (every prop but a post, a
-## statue and a fountain): the circle its ground contact is drawn as.
+## statue, a fountain and a large heap): the circle its ground contact is drawn as, and of a heap its sacks' ground.
 func body_shape() -> Shape2D:
 	return null if _body == null else (_body.get_child(0) as CollisionShape2D).shape
 
@@ -89,17 +99,21 @@ func _ready() -> void:
 	_shape = _compute_shape()
 	if _kind in [Kind.BOLLARD, Kind.STATUE, Kind.FOUNTAIN]:
 		_add_body()
+	if not _heap.is_empty():
+		_add_the_heap()
 	if _is_a_monument():
 		return
 	_shadow = GroundShadow.under(self, atlas)
-	if _shadow != null:
+	if _shadow != null and _garbage != &"":
+		_shadow.cast_picture(TrashKit.shadow(_garbage), -TrashKit.shadow_ground_point(_garbage))
+	elif _shadow != null:
 		_shadow.cast(_shadow_ovals(Vector2.ZERO))
 
 ## **The props with a body: a precinct's post, and a quiet square's statue or fountain.** A
 ## `StaticBody2D` holding `_shape`'s own collision resource, so the body is the ground contact the
 ## prop is drawn with (one shape per object, M61) rather than a second number: a post's shadow, and
 ## the base's ground circle a statue or a fountain is drawn on (`MONUMENT_FOOTING_RADIUS`), which she
-## walks round while the rest of it is drawn over her as she passes behind. A tree, a sack and a pile stay bodiless; a post
+## walks round while the rest of it is drawn over her as she passes behind. A tree, a sack and a small heap stay bodiless; a post
 ## stops her *(2026-10-10, the player, azure-puffin, on the bollards: "it will make the middle of
 ## the road impassable when going from street to pedestrian road. that's okay. this is intended")*,
 ## and `CityMap.BOLLARD_SPACING` keeps every gap between posts narrower than her body, so a row of
@@ -114,6 +128,19 @@ func _add_body() -> void:
 	body.add_child(collision)
 	add_child(body)
 
+## **The body of a large heap**: the ground its sacks and its chair cover, on to the wall it leans on
+## (`GarbageSacks.Placed.body()`), the same the map records its tiles from, so that she, the crowd and whoever chases her
+## walk round one thing.
+func _add_the_heap() -> void:
+	_body = StaticBody2D.new()
+	_body.name = "HeapBody"
+	for rect in _heap:
+		var collision := CollisionShape2D.new()
+		collision.shape = GroundShape.rect(rect.size * 0.5).collision_shape()
+		collision.position = rect.get_center()
+		_body.add_child(collision)
+	add_child(_body)
+
 ## A post's ground shape: a point of 0.4 of the 12px picture (4.8px), the one definition its body,
 ## its shadow and anything planning round it (`RouteRigPlanner`, the route rig's planner) read.
 static func bollard_shape() -> GroundShape:
@@ -125,14 +152,10 @@ func _compute_shape() -> GroundShape:
 			return TreePictures.shape(_variant, _scale_factor)
 		Kind.STREET_TREE:
 			return TreePictures.street_tree_shape(_variant)
-		Kind.PLAYGROUND_FRAME:
-			return _playground_frame_shape()
 		Kind.BOLLARD:
 			return bollard_shape()
-		Kind.SACK:
-			return GroundShape.point(AtlasTable.baked().native_size(SACK).x * 0.35)
-		Kind.SACK_PILE:
-			return GroundShape.point(AtlasTable.baked().native_size(SACK_PILE).x * 0.3)
+		Kind.SACK, Kind.SACK_PILE:
+			return GroundShape.point(TrashKit.covers(_garbage).size.x * 0.5)
 		Kind.STATUE, Kind.FOUNTAIN:
 			return GroundShape.point(MONUMENT_FOOTING_RADIUS)
 		_:
@@ -144,18 +167,12 @@ func _draw() -> void:
 	match _kind:
 		Kind.TREE:
 			_draw_tree()
-		Kind.PLAYGROUND_FRAME:
-			_draw_shadow()
-			Sprites.draw_standing(self, atlas.region(SWING_FRAME), Vector2.ZERO)
 		Kind.BOLLARD:
 			_draw_shadow()
 			Sprites.draw_standing(self, atlas.region(BOLLARD), Vector2.ZERO)
-		Kind.SACK:
+		Kind.SACK, Kind.SACK_PILE:
 			_draw_shadow()
-			Sprites.draw_standing(self, atlas.region(SACK), Vector2.ZERO)
-		Kind.SACK_PILE:
-			_draw_shadow()
-			Sprites.draw_standing(self, atlas.region(SACK_PILE), Vector2.ZERO)
+			draw_texture(atlas.region(TrashKit.picture(_garbage)), -TrashKit.ground_point(_garbage))
 		Kind.STREET_TREE:
 			_draw_street_tree()
 		Kind.STATUE:
@@ -184,48 +201,18 @@ func _shadow_ovals(at: Vector2) -> Array[Rect2]:
 	if _shape == null or not _shape.casts_a_shadow() or _is_a_monument():
 		var none: Array[Rect2] = []
 		return none
-	if _kind == Kind.PLAYGROUND_FRAME:
-		return _shape.paired_shadow_ovals(at, Vector2.RIGHT, 0.0)
 	return _shape.shadow_ovals(at)
 
 ## The ground this prop's shadow covers standing at `at`, what `_draw()` fills and the debug view's
-## shadow layer (`DebugLayers`, `--layers 2`) traces: one oval under each A-frame of the swing
-## frame (`GroundShape.paired_shadow_outlines()`, the event vehicles' one oval per wheel pair, on the bottom
-## row of its picture), since a shadow lies where a thing meets the ground and not across its whole
-## picture (minty-hedgehog 1); the ground shape's own outline for every other prop, a tree's oval
-## already lying at its trunk's foot. Empty for a shape too small to cast one
+## shadow layer (`DebugLayers`, `--layers 2`) traces: the ground shape's own outline, a tree's oval
+## lying at its trunk's foot. Empty for a shape too small to cast one
 ## (`GroundShape.casts_a_shadow()`).
 func shadow_outlines(at: Vector2) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	if _shape == null or not _shape.casts_a_shadow() or _is_a_monument():
 		return outlines
-	if _kind == Kind.PLAYGROUND_FRAME:
-		return _shape.paired_shadow_outlines(at, Vector2.RIGHT, 0.0)
 	outlines.append(_shape.shadow_outline(at))
 	return outlines
-
-## How far each A-frame's feet stand from the swing frame's middle, as a share of half its width:
-## `swing_frame.svg` stands each A-frame's two feet across one half of its 56px (6 to 21 and 35 to
-## 50), round the middle of that half.
-const SWING_A_FRAME_SHARE := 0.5
-
-## The swing frame's own ground shape — a segment from one A-frame to the other, read off the
-## region table the same way `CrowdAgent`'s car reads its two: its spine's ends under the two
-## A-frames' feet (`SWING_A_FRAME_SHARE` of half its width from the middle), and its rounding the
-## frame's depth, read as half its picture's own height, which is how far each A-frame's legs reach
-## before and behind its crossbar.
-static func _playground_frame_shape() -> GroundShape:
-	var size := Vector2(AtlasTable.baked().native_size(SWING_FRAME))
-	return GroundShape.segment(size.x * 0.5 * SWING_A_FRAME_SHARE, size.y * 0.5)
-
-## **The ground ellipse at the swing frame's base**, its semi-axes in px round the bottom centre the
-## frame stands on: half its picture's width and half its height (the ellipse's semi-axes, so it
-## spans the whole picture, 56 by 34px), 28 by 17px for `swing_frame.svg`'s 56 by 34 — the spot
-## day 12's task is touched at (`ResistanceDirector._shape_the_touch()`). Read off the region table
-## rather than the shadow, so the shadow lying under the frame's feet leaves the spot the size and
-## the place it is: both ovals of the shadow lie inside it.
-static func swing_frame_base() -> Vector2:
-	return Vector2(AtlasTable.baked().native_size(SWING_FRAME)) * 0.5
 
 ## Two tree shapes and a mirror, so ten trees in a park are not one silhouette repeated.
 func _draw_tree() -> void:

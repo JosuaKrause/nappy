@@ -8,7 +8,10 @@ extends RefCounted
 ## Built as the game builds it, by hand: the walk's spec (data) and the day's seed, with the heat
 ## handed as the dawn hands it (`use_the_run()`). The map, the walk, the calm areas and the plan
 ## builder are `null`, since nothing under test reads them, bar the case of the ground she is put
-## down on, which is handed a bare map with her door laid on it.
+## down on, which is handed a bare map with her door laid on it, and the case of the pictures the
+## dawn's rules ask: a drawn map of streets, a plan builder handing a fake of the pictures' boxes
+## (`DrawnBoxesByRow`), and the rules the dawn composes asked over them, since nothing else says
+## what they were composed of.
 
 func run(t: TestRunner) -> void:
 	_test_a_day_is_handed_the_catalogues_rows_as_the_heat_puts_them(t)
@@ -19,6 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_only_the_park_a_route_remembers_is_seen_from_its_junction(t)
 	_test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(t)
 	_test_the_two_judges_of_a_dawn_share_one_line_ground(t)
+	_test_a_dawns_rules_ask_the_plan_builders_pictures(t)
 
 ## The calm areas of the park case: two blocks with the calm ground each is handed, nothing else.
 class _Areas extends CalmAreas:
@@ -252,7 +256,9 @@ func _test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(
 ## the flood would be done twice.
 func _test_the_two_judges_of_a_dawn_share_one_line_ground(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var at := Vector2i(41, 43)
+	# On the upper sidewalk of a street running across, past its corner: a rule about the ground asked before the line rule lets
+	# him stand there.
+	var at := Lattices.game().box_origin(Vector2i.ONE * 2) + Vector2i(Lattices.game().box_size().x + 4, 0)
 	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
 	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, _Walk.new(), CalmAreas.new(),
 			null, Callable())
@@ -267,3 +273,16 @@ func _test_the_two_judges_of_a_dawn_share_one_line_ground(t: TestRunner) -> void
 	t.check(ground.log().size() > after_the_rules,
 			"and so does the judge of her lines, which a ground of its own would leave unasked (%d asks)"
 			% ground.log().size())
+
+## **The rules a dawn places by ask the plan builder's pictures**, so a day puts nobody behind a parked vehicle: a
+## dawn that leaves them out allows the man behind the van.
+func _test_a_dawns_rules_ask_the_plan_builders_pictures(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var builder := PlanBuilder.new(map, EventInstance.mover_for, StreetInvalidation.room_around,
+			DrawnBoxesByRow.new())
+	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, _Walk.new(), _Areas.new(),
+			builder, Callable())
+	var answers := DrawnBoxesByRow.answers_of(context.rules(), map)
+	t.check(not answers["man_behind"] and not answers["van_in_front"],
+			"a day puts neither a man behind a van nor a van in front of a man (%s)" % [answers])
+	t.check(answers["man_in_front"], "and allows the two where nothing is covered")

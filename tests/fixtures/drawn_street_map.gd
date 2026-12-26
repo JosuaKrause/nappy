@@ -54,6 +54,22 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 	map.lay_fixtures()
 	return map
 
+## `drawn()` streets with the power station recorded over the two blocks of `station`, one beside the other, the street
+## between them built over, and its door on the middle two tiles of the first block's south street.
+static func with_a_station(main_road: int, home_block: Vector2i, station: Rect2i) -> CityMap:
+	var map := drawn(main_road, [], [], home_block)
+	var between := map.street_network().beside_block(station.position, StreetNetwork.Side.EAST)
+	map.mark_street_absent(between.key())
+	map.fill_rect(between.tile_rect(), GameEnums.TileType.BUILDING)
+	var lot := map.lattice().block_rect(station.position)
+	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2, lot.end.y,
+			CityMap.POWER_STATION_DOOR_TILES, 1)
+	map.record_power_station(station,
+			map.street_network().beside_block(station.position, StreetNetwork.Side.SOUTH).key(), door)
+	map.keep_dawn_ground()
+	map.lay_fixtures()
+	return map
+
 ## Plans `anchor` as a park that stays one until the swing's day, is forced open on it and is taken once she
 ## reaches the swing (the arc `CityGenerator` ends the swing park's in), carves the lot of `blocks`
 ## blocks it anchors as open ground with a playground in its middle, and paints it for that day. A
@@ -100,6 +116,17 @@ static func _lay_a_park(map: CityMap, footprint: Rect2i) -> void:
 	layout.carve_open_ground(map.lattice().blocks_rect(footprint))
 	map.carve_block(anchor, layout)
 
+## `drawn()` streets with a through-alley across `block`, two tiles deep from the block's tile row `row`, so that its mouths
+## open onto the two streets that run up beside it.
+static func with_an_alley_across(main_road: int, block: Vector2i, row: int) -> CityMap:
+	var map := StreetMap.full(main_road)
+	var rect := map.lattice().block_rect(block)
+	_carve_an_alley(map, block, Rect2i(rect.position + Vector2i(0, row), Vector2i(rect.size.x, 2)))
+	_paint(map)
+	map.keep_dawn_ground()
+	map.lay_fixtures()
+	return map
+
 ## Paints the map's planned blocks as the day `SWING_DAY` has them (`CityMap.repaint()`): the alleys a case
 ## draws are alley ground only once painted, which the swing park's own laying does for itself.
 static func _paint(map: CityMap) -> void:
@@ -111,8 +138,12 @@ static func _paint(map: CityMap) -> void:
 ## the generator carves one: a place for the resistance's chalk mark.
 static func _lay_an_alley(map: CityMap, block: Vector2i) -> void:
 	var rect := map.lattice().block_rect(block)
+	_carve_an_alley(map, block, Rect2i(rect.position + Vector2i(rect.size.x / 2 - 1, 0), Vector2i(2, rect.size.y)))
+
+## Plans `block` as a residential block and carves the through-alley `alley` out of it.
+static func _carve_an_alley(map: CityMap, block: Vector2i, alley: Rect2i) -> void:
 	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.RESIDENTIAL))
 	var layout := BlockLayout.new()
-	layout.carve_alley(Rect2i(rect.position + Vector2i(rect.size.x / 2 - 1, 0), Vector2i(2, rect.size.y)))
+	layout.carve_alley(alley)
 	map.add_alley(layout.alley_rect())
 	map.carve_block(block, layout)

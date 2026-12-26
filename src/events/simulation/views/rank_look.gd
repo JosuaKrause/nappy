@@ -1,106 +1,15 @@
 class_name RankLook
 extends SpreadLook
-## A row drawn as people across its ground, each a slice of his own: the café's tables and sitters,
-## the protest's two ranks and the firefight's two gunmen.
+## A row drawn as people across its ground, each a slice of his own: the protest's two ranks and
+## the firefight's two gunmen.
 
 ## Overrides SpreadLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
-		EventDef.Look.CAFE:
-			_draw_cafe(canvas)
 		EventDef.Look.PROTEST:
 			_draw_protest(canvas)
 		EventDef.Look.FIREFIGHT:
 			_draw_firefight(canvas)
-
-## **Both halves have to be drawn**: the tables are what obstructs and the conversation is what it
-## emits, so a café drawn as furniture alone is the loudest pleasant thing in act I looking like
-## something somebody left out. The spread is `_draw_spread`'s, so the width is exactly the width in
-## the way; each sitter is drawn before their own table and a little behind it, because the table is
-## the part she cannot walk through and the picture has to agree with that.
-##
-## Alternate tables are mirrored, which turns a rank of clones into pairs facing each other — the
-## same reason a spoiled park rolls a different def per cell. The chair's own shift stays *along*
-## the spread axis, same as the table it sits beside (`EventPictures.CAFE_SEAT_ALONG` of the table's
-## length); the `EventPictures.CAFE_SEAT_LIFT` lift is a fixed screen-depth nudge that puts a sitter
-## visibly behind their table whichever way the row runs, so it stays a plain Y offset rather than
-## turning with the spread. A thought about the cafe seats its sitter by the same two numbers.
-##
-## **On the screen each table and its sitter are a slice of their own** (`_slice_plan()`), standing
-## at their share of the run's feet, so each table sorts against her and against the next table and
-## its sitter (inbox #827 in curly-moose). The first slice draws the shadow on itself; its sitter
-## stands in it as retained layers of their own (`EventScenery`, `_build_the_scenery_of()`), so the
-## lean redraws the moving upper body and nothing else, and its table is drawn over the sitter on
-## the slice's front (`draw_the_slice_front()`). On any other canvas the whole frontage is drawn,
-## every sitter before every table.
-func _draw_cafe(canvas: CanvasItem) -> void:
-	if _drawn_by_its_slices(canvas):
-		return
-	var half := _half_run()
-	_draw_body_shadow(canvas)
-	var segments := _cafe_table_count()
-	var width := half * 2.0 / segments
-	for i in segments:
-		_draw_cafe_sitter(canvas, half, width, i)
-	for i in segments:
-		_draw_cafe_table(canvas, Vector2.ZERO, half, width, i)
-
-## How many tables the café's frontage holds: as few as cover its run, none stretched past its own
-## picture's length.
-func _cafe_table_count() -> int:
-	var half := _half_run()
-	var segment := EventPictures.native_size(EventPictures.CAFE_TABLE)
-	var along_natural := segment.y if event.runs_vertically() else segment.x
-	return maxi(1, ceili(half * 2.0 / along_natural))
-
-## The sitter of table `i`, at one end of the table sprite, turned to face it. The lean is the whole
-## row's and the facing each seat's: `idle_is_stepping()` is a property of the event rather than
-## of a chair, so every sitter leans together, while the view and the mirror are picked per seat,
-## because a party at one table faces the table rather than sharing the frontage's own bearing.
-func _draw_cafe_sitter(canvas: CanvasItem, half: float, width: float, i: int) -> void:
-	var by_view := EventPictures.CAFE_SITTER_BY_VIEW_B \
-			if idle_is_stepping(EventPictures.SITTER_IDLE_PERIOD) \
-					else EventPictures.CAFE_SITTER_BY_VIEW
-	var seat := _cafe_seat(half, width, i)
-	var view: String = seat[0]
-	var mirror: bool = seat[1]
-	var feet: Vector2 = seat[2]
-	_drawer.stand(canvas, by_view[view], feet, Vector2.ZERO, mirror)
-
-## How the sitter of table `i` sits: `[view, mirrored, feet]`, the eight-view name it faces its table
-## in, whether that view is drawn mirrored, and where its feet stand from the body's origin. What
-## the whole frontage (`_draw_cafe_sitter()`) and the sitter's own layers
-## (`_build_the_scenery_of()`) both stand it by, so the two cannot disagree.
-func _cafe_seat(half: float, width: float, i: int) -> Array:
-	var along := -half + width * (i + 0.5)
-	var alternate := i % 2 == 1
-	var chair_along := along + width * (EventPictures.CAFE_SEAT_ALONG if alternate
-			else -EventPictures.CAFE_SEAT_ALONG)
-	# Face the table from this chair. The `CAFE_SEAT_LIFT` below is a screen-depth lift for the
-	# sitter's projected feet; it is deliberately not part of the table-facing bearing.
-	var sitter_sector := EightDirection.nearest(_cafe_seat_heading(event.runs_vertically(),
-			alternate))
-	return [EventPictures.EIGHT_VIEW_BY_SECTOR[sitter_sector],
-			EightDirection.is_mirrored(sitter_sector),
-			event.spread_at(chair_along) + Vector2(0.0, -EventPictures.CAFE_SEAT_LIFT)]
-
-## Table `i` of the frontage, standing at the middle of its share of the run, alternate ones
-## mirrored.
-func _draw_cafe_table(canvas: CanvasItem, origin: Vector2, half: float, width: float,
-		i: int) -> void:
-	var segment := EventPictures.native_size(EventPictures.CAFE_TABLE)
-	var thickness := segment.x if event.runs_vertically() else segment.y
-	var along := -half + width * (i + 0.5)
-	_drawer.stand(canvas, EventPictures.CAFE_TABLE, origin + event.spread_at(along),
-			_spread_extent(width, thickness), i % 2 == 1)
-
-## The bearing from an alternating café chair to its own table. This follows the chair anchor's
-## spread-axis offset, while leaving the sprite's fixed screen-depth lift out of the calculation.
-## A horizontal frontage therefore seats its pair facing east and west; a vertical frontage seats
-## them facing south and north. The caller resolves the bearing through the shared eight-view table.
-static func _cafe_seat_heading(spread_vertical: bool, alternate: bool) -> Vector2:
-	var toward_table := Vector2.DOWN if spread_vertical else Vector2.RIGHT
-	return -toward_table if alternate else toward_table
 
 ## A rank of placards as wide as the ground it takes.
 ##
@@ -232,9 +141,6 @@ func _slice_plan() -> PackedVector2Array:
 		EventDef.Look.FIREFIGHT:
 			var half := _half_run()
 			return DrawLayer.slice_feet(Vector2(-half, 0.0), Vector2(half, 0.0), 2)
-		EventDef.Look.CAFE:
-			var tables := _spread_run()
-			return DrawLayer.slice_feet(tables[0], tables[1], _cafe_table_count())
 	return PackedVector2Array()
 
 ## Overrides SpreadLook.draw_the_slice.
@@ -243,65 +149,29 @@ func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	match _look.picture():
 		EventDef.Look.PROTEST:
 			_draw_protest(canvas, index, origin)
-		EventDef.Look.CAFE:
-			if index == 0:
-				_draw_body_shadow(canvas, origin)
 		EventDef.Look.FIREFIGHT:
 			_draw_firefight(canvas, index, origin)
 
-## A café table, over the sitter its slice holds (`_draw_cafe()`), or a gunman's muzzle flash over
-## him (`_draw_firefight()`).
+## A gunman's muzzle flash over him (`_draw_firefight()`).
 ##
 ## Overrides SpreadLook.draw_the_slice_front.
 func draw_the_slice_front(canvas: CanvasItem, index: int) -> void:
 	if _look.picture() == EventDef.Look.FIREFIGHT:
 		_draw_muzzle_flash(canvas, index, -_slice_feet[index])
-		return
-	if _look.picture() != EventDef.Look.CAFE:
-		return
-	var half := _half_run()
-	_draw_cafe_table(canvas, -_slice_feet[index], half, half * 2.0 / _cafe_table_count(), index)
 
-## A café slice's sitter, standing in the slice as retained layers (`EventScenery`): its lap and
-## chair-side spans stay drawn while the lean swaps only the upper body's, on the sitter's own
-## mirror about its feet. Then the front, so the table goes over the sitter. A firefight's slice
-## holds only its front, which draws the gunman's flash. Nothing for any other rank.
+## A firefight's slice holds a front, which draws the gunman's flash; nothing for any other rank.
 ##
-## Overrides SpreadLook._build_the_scenery_of.
-func _build_the_scenery_of(slice: Slice, index: int) -> void:
+## Overrides SpreadLook._fill_the_slice.
+func _fill_the_slice(slice: Slice, _index: int) -> void:
 	if _look.picture() == EventDef.Look.FIREFIGHT:
 		slice.add_front()
-		return
-	if _look.picture() != EventDef.Look.CAFE:
-		return
-	var half := _half_run()
-	var seat := _cafe_seat(half, half * 2.0 / _cafe_table_count(), index)
-	var view: String = seat[0]
-	var feet: Vector2 = seat[2]
-	var sitter: String = EventPictures.CAFE_SITTER_BY_VIEW[view]
-	var mirrored: bool = seat[1]
-	var parts := _drawer.scenery(sitter, EventPictures.native_size(sitter),
-			feet - _slice_feet[index], "", Rect2(), mirrored)
-	parts.name = "Sitter"
-	slice.add_child(parts)
-	slice.add_front()
-	_sceneries.append(parts)
-
-## The sitters lean together on the frontage's own timer.
-##
-## Overrides SpreadLook._scenery_period.
-func _scenery_period() -> float:
-	if _look.picture() == EventDef.Look.CAFE:
-		return EventPictures.SITTER_IDLE_PERIOD
-	return super()
 
 ## A firefight's muzzle flashes, on its slices' fronts, drawn again on every frame the event is in
 ## the box: they are a continuous function of its clock (`_draw_muzzle_flash()`), while the gunmen
 ## under them wait for the picture's key.
 ##
-## Overrides SpreadLook._update_scenery.
+## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
-	super()
 	if _look.picture() != EventDef.Look.FIREFIGHT:
 		return
 	for slice in _slices:

@@ -28,8 +28,9 @@ A row that arrives from off screen under the screen-edge badge is one
 by `EventSpawner.as_warned()`, which every warning goes through. It is a `PendingWarning` first
 (`EventManager.warn_first()`; PLAYTEST-145 2): nothing in the world, the badge up at once for the
 row's own `EventDef.warned_for()`, **at most `Tuning.WARNING_ALONE_MAX`** (`validate()` refuses
-longer; busy-quail #569), its place fixed against her so the badge moves only with her walking and
-never jumps.
+longer; busy-quail #569), its place moving only with her walking, so the badge never jumps: it is
+fixed against her, or, for a thing that keeps its line (`PendingWarning.keep_to_the_line()`: the
+cyclist and the charging dog), moves along that line only.
 
 Then the thing is created **just off screen** (calm-kestrel #559), where its ground has a place for
 it from where she is by then: `SpawnSiting.just_out_of_sight()` puts everything it can draw
@@ -48,9 +49,9 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   most as long once more, and then the warning is withdrawn** (`PendingWarning.tick()`); a
   withdrawn day-3 dog is owed again. **A badge is not to come down with nothing after it**
   (minty-dolphin #852), so a row's place is asked for enough before its badge goes up that the second
-  ask has one: the charging dog keeps the line its badge chose
-  (`PendingWarning.kept_down_her_heading()`), its line asked to run on open past the place for as far
-  as her view can come meanwhile.
+  ask has one: the cyclist and the charging dog keep the
+  street and sidewalk their badge chose (`PendingWarning.kept_down_her_line()`, `kept_down_her_heading()`), the line
+  asked to have a place on it past as far as her view can come meanwhile, so nothing she does off that line is asked.
   **A sent pursuer and the fire engine keep their place too**, and no badge goes up where their way to it is shut: the
   engine its road (`EventSpawner._on_its_road()`), the pursuer his start while it is still one
   (`SpawnSiting.still_stands()`). **A place she can see is no place**, nor one with a checkpoint between them: his
@@ -60,16 +61,18 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   `sets_off_within()` of where it starts (`SetOffWatch`; minty-dolphin #852), and created there
   rather than where a siting finds a place, only while everything it puts on the screen there is
   out of her sight, what it leaves where it goes off included (`EventFootprints.footprint_of()`,
-  the explosion's crater): with no time alone where she walks into the place and its set-off
-  distance alone is the warning it owes (`EventDef.may_be_set_off_at_once()`,
-  `as_set_off_at_once()`, the masked man), so it comes exactly as near as its set-off distance,
-  which `EventDef.warning_time()` counts from, and with its row's own `warned_for()` where she is
-  inside it already, where the distance is not warning enough, or for a thing that comes all at
-  once (`EventDef.comes_all_at_once()`: the explosion, whose badge is the whole of its notice).
-  **Such a thing's badge goes up only where her running for the whole of it cannot bring the place
-  into her sight**, so it never comes down without its bang (minty-dolphin #852), and the
-  explosion's set-off distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`) is far enough
-  out that walking or running into it never makes the badge wait.
+  the explosion's crater), with its badge up for its row's own `warned_for()` first. **A plan may be
+  sent by her step onto a piece of ground instead** (`EventPlan.come_whenever_she_steps_on()`, the
+  masked man, whom the door she takes to his stairs sends): its row's `sets_off_within()` then says how far from its start
+  the step puts her, which `EventDef.warning_time()` counts from after the badge's time alone and which has to be warning enough
+  with it. The badge's time is over before the door has put her down in sight of the start, or he is refused as
+  appearing in her view. A fresh one comes each time she steps there.
+  **The badge of a thing that comes all at once (`EventDef.comes_all_at_once()`: the explosion, whose
+  badge is the whole of its notice) goes up only where her running for the whole of it cannot bring the
+  place into her sight**, so it never comes down without its bang (minty-dolphin #852), and `SetOffWatch`
+  sets it off from far enough out that walking or running at it never makes the badge wait: its row's
+  own distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`), or what is out of her sight
+  (`Tuning.OUT_OF_SIGHT`), how far her view can come meanwhile and what it draws, where that is more.
 
 **Every screen-edge badge comes from this path** (minty-dolphin #852): a warning, then the thing it
 created keeping the badge until any of it is in sight (`EventInstance.was_warned_of()`,

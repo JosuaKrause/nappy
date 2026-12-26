@@ -99,7 +99,14 @@ func _standing(id: String, tile: Vector2i, to := Vector2i(-1, -1)) -> EventPlan:
 	var beat := PackedVector2Array()
 	if to != Vector2i(-1, -1):
 		beat = PackedVector2Array([at, _map.tile_to_world(to)])
-	return EventPlan.new(Shipped.square_tile_rows().by_id(id), at, beat)
+	return EventPlan.new(_a_small_table() if id == "small_table" else Shipped.square_tile_rows().by_id(id), at, beat)
+
+## A row that is round and small and loud: 24 px of body and the cafe tables' noise, so that what it denies is one disc and
+## a case about discs turns on nothing else.
+static func _a_small_table() -> EventDef:
+	var draft := Shipped.square_tile_rows().by_id("cafe_tables").redraft()
+	draft.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked())
+	return draft.build()
 
 ## The rule for routes along `streets`, walking `sides` (and `more` tiles off the streets), across
 ## the junction.
@@ -140,7 +147,7 @@ func _test_a_rule_prepared_ahead_answers_as_one_asked_cold(t: TestRunner) -> voi
 	var cold := _west_to_south()
 	var ahead := _west_to_south()
 	ahead.prepare()
-	var tables: Array[EventPlan] = [_standing("cafe_tables", Vector2i(42, 50))]
+	var tables: Array[EventPlan] = [_standing("small_table", Vector2i(42, 50))]
 	var asked := 0
 	var same := true
 	for case: Array in [["leaf_blower", Vector2i(51, 46)], ["leaf_blower", Vector2i(52, 46)],
@@ -163,7 +170,7 @@ func _test_a_beat_on_another_street_over_the_seam_is_refused(t: TestRunner) -> v
 func _test_a_beat_on_her_own_street_is_passed_on_its_far_sidewalk(t: TestRunner) -> void:
 	var rule := _west_to_south()
 	var man := _standing("homeless_yeller", Vector2i(47, 54), Vector2i(47, 46))
-	var tables := _standing("cafe_tables", Vector2i(42, 50))
+	var tables := _standing("small_table", Vector2i(42, 50))
 	var with_man: Array[EventPlan] = [man]
 	var with_tables: Array[EventPlan] = [tables]
 	t.check(_allows(rule, man, Vector2i(47, 54), NONE, NONE),
@@ -281,15 +288,15 @@ func _test_an_answer_kept_is_asked_again_once_what_it_was_asked_among_changes(t:
 	var man := _standing("homeless_yeller", Vector2i(47, 44), Vector2i(47, 48))
 	var with_man: Array[EventPlan] = [man]
 	var at := Vector2i(42, 50)
-	t.check(not _allows(kept, _standing("cafe_tables", at), at, with_man, with_man),
+	t.check(not _allows(kept, _standing("small_table", at), at, with_man, with_man),
 			"café tables are refused among the man pacing a short beat of her street")
-	t.check(not _allows(kept, _standing("cafe_tables", at), at, with_man, with_man),
+	t.check(not _allows(kept, _standing("small_table", at), at, with_man, with_man),
 			"each answer is the same asked again, of tables built again")
 	man.stand_where(_standing("homeless_yeller", Vector2i(47, 44), Vector2i(47, 55)))
 	var plain := _west_to_south()
-	t.check(_allows(plain, _standing("cafe_tables", at), at, with_man, with_man),
+	t.check(_allows(plain, _standing("small_table", at), at, with_man, with_man),
 			"a rule built after the move lets the tables stand among the man pacing the longer beat")
-	t.check(_allows(kept, _standing("cafe_tables", at), at, with_man, with_man),
+	t.check(_allows(kept, _standing("small_table", at), at, with_man, with_man),
 			"and so does the rule that answered before it, the same plan at a new version")
 
 func _test_three_route_streets_stay_joined(t: TestRunner) -> void:
@@ -477,14 +484,14 @@ func _test_a_leaf_blower_beside_the_box_takes_the_way_across(t: TestRunner) -> v
 ## street a route street, stands from three tiles out where the corner route's refuses it.
 func _test_the_far_sidewalk_counts_for_two_tiles(t: TestRunner) -> void:
 	var ground := _straight()
-	var north_west := _standing("cafe_tables", Vector2i(42, 42))
+	var north_west := _standing("small_table", Vector2i(42, 42))
 	var among: Array[EventPlan] = [north_west]
 	t.check(_keeps_the_ways(ground, north_west, NONE), "tables on the north-west corner stand alone")
-	var stands := _standing("cafe_tables", Vector2i(41, 47))
+	var stands := _standing("small_table", Vector2i(41, 47))
 	t.check(_keeps_the_ways(ground, stands, among),
 			"tables denying the south-west corner's two far tiles stand: the south street's far sidewalk is a way across")
 	for tile: Vector2i in [Vector2i(42, 46), Vector2i(42, 47), Vector2i(43, 47)]:
-		t.check(not _keeps_the_ways(ground, _standing("cafe_tables", tile), among),
+		t.check(not _keeps_the_ways(ground, _standing("small_table", tile), among),
 				"tables at %s take the last way across and are refused" % [tile])
 	for x: int in [41, 40]:
 		var at := Vector2i(x, 43)
@@ -513,8 +520,8 @@ func _test_a_man_pacing_the_far_column_takes_the_way_across(t: TestRunner) -> vo
 ## stand alone, and each offered among the other takes the last way across.
 func _test_the_last_way_across_is_refused_in_either_order(t: TestRunner) -> void:
 	var ground := _straight()
-	var first := _standing("cafe_tables", Vector2i(42, 42))
-	var second := _standing("cafe_tables", Vector2i(42, 46))
+	var first := _standing("small_table", Vector2i(42, 42))
+	var second := _standing("small_table", Vector2i(42, 46))
 	var with_first: Array[EventPlan] = [first]
 	var with_second: Array[EventPlan] = [second]
 	t.check(_keeps_the_ways(ground, first, NONE) and _keeps_the_ways(ground, second, NONE),
@@ -538,7 +545,7 @@ func _test_a_line_the_cities_ground_leaves_none_refuses_nothing(t: TestRunner) -
 		if _keeps_the_ways(ground, candidate, NONE):
 			stands += 1
 	t.check(stands == 8, "a leaf blower stands at every tile from (34, 46) to (41, 46) (%d)" % stands)
-	var tables := EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), map.tile_to_world(Vector2i(43, 47)))
+	var tables := EventPlan.new(_a_small_table(), map.tile_to_world(Vector2i(43, 47)))
 	t.check(_keeps_the_ways(ground, tables, NONE), "and so do cafe tables at (43, 47)")
 
 ## **The home street's boxes are asked**, though no route street meets them: with her door on the east street
@@ -560,23 +567,23 @@ func _test_the_home_streets_box_is_asked(t: TestRunner) -> void:
 			[NORTH, SOUTH] as Array[Vector3i], [JUNCTION] as Array[Vector2i],
 			_tiles_of(NORTH_EAST_SIDE) + _tiles_of(Rect2i(46, 42, 2, 6)) + _tiles_of(SOUTH_EAST_SIDE)) \
 			.set_home_street(EAST))
-	var corner := _standing("cafe_tables", Vector2i(42, 42))
+	var corner := _standing("small_table", Vector2i(42, 42))
 	var among: Array[EventPlan] = [corner]
 	for x: int in [46, 47]:
 		var at := Vector2i(x, 42)
-		t.check(not _allows(with_route, _standing("cafe_tables", at), at, among, among),
+		t.check(not _allows(with_route, _standing("small_table", at), at, among, among),
 				"tables at %s cut her line itself" % [at])
 	for x: int in [48, 49]:
 		var at := Vector2i(x, 42)
-		t.check(_allows(with_route, _standing("cafe_tables", at), at, among, among)
-				and _keeps_the_ways(with_route, _standing("cafe_tables", at), among),
+		t.check(_allows(with_route, _standing("small_table", at), at, among, among)
+				and _keeps_the_ways(with_route, _standing("small_table", at), among),
 				"tables at %s stand" % [at])
 
 ## **A row that counts against no line denies nothing**: pigeons on the far column stand among tables that
 ## would otherwise be the last way's.
 func _test_a_row_that_counts_against_no_line_denies_nothing(t: TestRunner) -> void:
 	var ground := _straight()
-	var tables := _standing("cafe_tables", Vector2i(42, 46))
+	var tables := _standing("small_table", Vector2i(42, 46))
 	var among: Array[EventPlan] = [tables]
 	var pigeons := _standing("pigeon_flock", Vector2i(42, 42))
 	t.check(not pigeons.counts_against_the_line() and _keeps_the_ways(ground, pigeons, among),

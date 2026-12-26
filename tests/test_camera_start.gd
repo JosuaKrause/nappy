@@ -125,8 +125,8 @@ func _test_a_boot_camera_stands_where_she_appears_before_she_exists(t: TestRunne
 	t.check(not city.scenery_ground.keys_in(her_view).is_empty() and unprepared.is_empty(),
 			"the ground her view shows is prepared when the shot is skipped (%d chunks left)"
 			% unprepared.size())
-	# A skip puts her where her door does, her view centred on her with no look-ahead ahead of her.
-	t.check(player.global_position.distance_to(city.map().stepping_out_position()) < 3.0
+	# A skip puts her where play begins, her view centred on her with no look-ahead ahead of her.
+	t.check(player.global_position.distance_to(city.map().doorstep_world_position()) < 3.0
 			and Stroller.view_centre_of(player).distance_to(player.global_position) < 3.0,
 			"and once the shot is skipped the view is centred on where she appears (%s, her view %s)"
 			% [player.global_position, Stroller.view_centre_of(player)])
@@ -192,6 +192,7 @@ func _test_a_boot_camera_is_turned_for_a_portrait_phone_before_the_first_frame(t
 	t.check(boot_camera != null and not boot_camera.ignore_rotation
 				and is_equal_approx(boot_camera.rotation, -deg_to_rad(90.0)),
 			"and the boot camera is turned with it, so the city it shows is not drawn upright")
+	_check_every_canvas_shader_is_drawn_once_here(t, main)
 
 	await Boot.until_booted(t, main)
 	var her := Boot.player(main)
@@ -204,6 +205,28 @@ func _test_a_boot_camera_is_turned_for_a_portrait_phone_before_the_first_frame(t
 	_end_the_boot(boot)
 	window.size = saved_size
 	window.content_scale_size = saved_box
+
+## **Every shader the game's canvas has is drawn once behind the boot** (`main._warm_the_canvas_shaders()`), at the point where
+## the boot waits for its drawn frames: one left out is compiled in the frame the thing it draws first comes into her view.
+## Read off the folder, so a new shader is asked about without a line here.
+func _check_every_canvas_shader_is_drawn_once_here(t: TestRunner, main: Node) -> void:
+	var drawn: Dictionary[String, bool] = {}
+	for probe in main.get_children():
+		if not "Warm" in String(probe.name):
+			continue
+		var canvases: Array[Node] = [probe]
+		canvases.append_array(probe.find_children("*", "CanvasItem", true, false))
+		for node in canvases:
+			var canvas := node as CanvasItem
+			var worn := canvas.material as ShaderMaterial if canvas != null else null
+			if worn != null:
+				drawn[worn.shader.resource_path.get_file()] = true
+	var asked := 0
+	for file in DirAccess.get_files_at("res://assets/shaders"):
+		if file.ends_with(".gdshader"):
+			asked += 1
+			t.check(drawn.has(file), "the boot draws %s once before play" % file)
+	t.check(asked > 1, "there were shaders to ask about (%d)" % asked)
 
 ## Booted as a windowed run with no title.
 func _test_her_camera_processes_once_the_boot_has_handed_it_the_view(t: TestRunner) -> void:

@@ -11,9 +11,36 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
+	_test_a_man_sweeping_his_street_turns_his_back_on_the_road_at_a_corner(t)
+	_test_a_stalls_front_looks_to_the_nearer_junction(t)
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
 	_test_a_beat_is_as_long_as_the_side_of_the_block_its_street_runs_along(t)
+	_test_a_car_drives_the_way_of_its_lane_down_its_line(t)
+
+## **A car built on a street drives on the right**: from a tile of each lane of a street running up and of one running
+## across, whatever the stream says, it goes the way that lane goes, down the lane's own line.
+func _test_a_car_drives_the_way_of_its_lane_down_its_line(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var builder := GamePlanBuilder.over(map)
+	var middle := lattice.box_origin(Vector2i.ONE * 5) - Vector2i.ONE * 3
+	for up: bool in [true, false]:
+		var street := lattice.streets(up)
+		for lane in street.road_lanes():
+			var across := street.start_of(5) + lane
+			var tile := Vector2i(across, middle.y) if up else Vector2i(middle.x, across)
+			var line := CrowdLanes.lane_centre(street, 5, lane)
+			var goes := CrowdLanes.road_direction(street, lane)
+			for stream in 4:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = stream
+				var plan := builder.build(Shipped.rows().by_id("police_patrol"), tile, rng)
+				var walks := plan.walks() if plan != null else PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+				var way := walks[0].direction_to(walks[1])
+				t.check(way.is_equal_approx(Vector2(0.0, goes) if up else Vector2(goes, 0.0))
+						and is_equal_approx(walks[0].x if up else walks[0].y, line),
+						"from %s it drives %s down its lane's line at %.0f (%s)" % [tile, way, line, walks])
 
 ## **A parked vehicle heads the way the traffic beside it goes** (inbox #2332 in
 ## pebbly-otter), on each of the four sidewalks a street has:
@@ -46,6 +73,40 @@ func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
 			t.check(other.faces() == Vector2.RIGHT, "%s on the %s sidewalk is not turned (%s)"
 					% [id, curb[2], other.faces()])
 	t.check(rng.state == stream, "and no heading spends a draw of the day's stream")
+
+## **The man with the leaf blower sweeps the sidewalk and not the road** (`LookSpec.facing_along_its_street()`): on each corner of a
+## junction the tile he faces is no road.
+func _test_a_man_sweeping_his_street_turns_his_back_on_the_road_at_a_corner(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	var box := lattice.box_rect(Vector2i.ONE * 5)
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i.ONE]:
+		var tile := box.position + corner * (box.size - Vector2i.ONE)
+		var plan := builder.build(Shipped.rows().by_id("leaf_blower"), tile, rng)
+		var ahead := tile + Vector2i(plan.faces())
+		t.check(absf(plan.faces().x) == 1.0 and not map.is_carriageway(ahead) and not map.is_crossing(ahead) and not box.has_point(ahead),
+				"on the corner %s he faces %s, away from the road" % [corner, plan.faces()])
+
+## **The market stall's front looks along its sidewalk to the junction that is nearer**, on a street running either way.
+func _test_a_stalls_front_looks_to_the_nearer_junction(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var lattice := Lattices.game()
+	var past_the_box := lattice.box_origin(Vector2i.ONE * 2) + lattice.box_size()
+	var block := lattice.sizes().block()
+	map.lay_a_street(Vector2i(past_the_box.x - lattice.box_size().x, past_the_box.y), block.y, true)
+	map.lay_a_street(Vector2i(past_the_box.x, past_the_box.y - lattice.box_size().y), block.x, false)
+	var rng := RandomNumberGenerator.new()
+	var builder := GamePlanBuilder.over(map)
+	var stall := Shipped.rows().by_id("market_stall")
+	var up_the_street := past_the_box - Vector2i(lattice.box_size().x - 1, 0)
+	var across := past_the_box - Vector2i(0, lattice.box_size().y - 1)
+	for case: Array in [[up_the_street + Vector2i(0, 1), Vector2.UP], [up_the_street + Vector2i(0, block.y - 2), Vector2.DOWN],
+			[across + Vector2i(1, 0), Vector2.LEFT], [across + Vector2i(block.x - 2, 0), Vector2.RIGHT]]:
+		var tile: Vector2i = case[0]
+		var placed := builder.build(stall, tile, rng)
+		t.check(placed.faces() == case[1], "the stall at %s looks %s (%s)" % [tile, case[1], placed.faces()])
 
 ## `PlanBuilder.place_at()`, the entry a recipe sites an authored row by, keeps the day's spacing:
 ## on a tile the same row already holds (the day's spacing refuses it: a body inside another's
@@ -111,12 +172,15 @@ func _test_a_route_cut_short_near_the_wall_behind_it_is_refused(t: TestRunner) -
 	var builder := GamePlanBuilder.over(map)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var tile := Vector2i(8, 16)
+	var across := map.lattice().streets(false)
+	# A car drives the way of its lane, so it is built on the lane that goes east.
+	var on_its_lane := Vector2i(8, across.start_of(across.index_at(16)) + CrowdLanes.road_lane(across, 1.0))
 	var cut_short := Rect2i(Vector2i.ZERO, Vector2i(15, 160))
 	var room := Rect2i(Vector2i.ZERO, Vector2i(25, 160))
 	for id: String in ["dog_walker", "homeless_yeller", "chatting_mother", "police_patrol", "abduction",
 			"military_convoy"]:
 		var def := Shipped.rows().by_id(id)
+		var tile := on_its_lane if def.drives() else Vector2i(8, 16)
 		t.check(def.route().kind() == RouteSpec.Kind.ALONG_STREET, "%s goes along a street" % id)
 		t.check(builder.build(def, tile, rng, cut_short) == null,
 				"%s, cut short at x = 14, finishes 14 tiles from the wall and is refused" % def.id())

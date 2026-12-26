@@ -102,6 +102,8 @@ FILES: dict[str, str] = {
     "src/sprites.gd": "world",
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
+    "src/vehicle_footprint.gd": "data",
+    "src/vehicle_there.gd": "data",
     "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
@@ -140,7 +142,12 @@ FILES: dict[str, str] = {
     "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
+    # places along the fronts, windows or doors, handed by the fronts to the seals' planner: points and a question
+    "src/city/front_places.gd": "data",
     "src/city/garbage_sacks.gd": "model",
+    "src/city/taken_ground.gd": "model",
+    "src/city/chalk_marks.gd": "model",  # where a chalk mark may stand, read off the map
+    "src/city/trash_kit.gd": "data",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",
     "src/city/graffiti_places.gd": "model",
@@ -148,8 +155,10 @@ FILES: dict[str, str] = {
     "src/city/park_layout.gd": "model",
     # what stands in a park and where, held by the map beside the layout it is laid by
     "src/city/park_furniture.gd": "model",
+    "src/city/playground.gd": "model",
     # the ground a bench takes, and which picture each thing of a park is: names and sizes alone
     "src/city/park_seat.gd": "data",
+    "src/city/park_bin.gd": "data",
     "src/city/park_things.gd": "data",
     "src/city/park_paths.gd": "model",
     "src/city/ground_tiles.gd": "model",
@@ -205,9 +214,11 @@ FILES: dict[str, str] = {
     # building's plan extend WorldMap -- so they sit with the maps in the model. The map's separation
     # pass is the geometry over its list of moves, which the map holds and which reads only that list.
     "src/world/blocked_layer.gd": "model",
+    "src/world/driven_way.gd": "model",
     "src/world/move_proposal.gd": "model",
     "src/world/mover.gd": "model",
     "src/world/proposed_moves.gd": "model",
+    "src/world/road_share.gd": "model",
     "src/world/separation_pass.gd": "model",
     "src/world/world_map.gd": "model",
     # run: the day's director, the screens' flow and an authored scene's ask are flow.
@@ -247,6 +258,23 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerFigure._trims": "picture names made from constants, never written",
     "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
+    "VehicleFootprint._made": "the footprints of a table of constants, each made once and never written",
+    "VehicleKit._every": "the vehicles rendered from a model, a table of constants, each made once and never written",
+    "VehicleKit._by_name": "the same rows by name",
+    "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
+    "BarrierKit._pieces": "a roadblock's pictures, a table of constants, each made once and never written",
+    "BarrierKit._booths": "a checkpoint's booths, a table of constants, each made once and never written",
+    "BarrierKit._booths_open": "the same booths with the door open",
+    "BarrierKit._booms": "a boom's pictures, a table of constants, each made once and never written",
+    "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "StreetFilling._every": "what shuts a whole street, a table of constants, each made once and never written",
+    "StreetLoop._every": "what shuts a street and moves, a table of constants, made once and never written",
+    "CraneLoad._tank": "what hangs from a crane, made once from constants and never written",
+    "CraneLoad._shade": "what the same shades of the street",
+    "SiteCrew._across": "the two who work at a site, made once from constants and never written",
+    "SiteCrew._up": "the same two on a street running up the screen",
+    "CarCrash._up": "the car crash on a street running up the screen, made once from constants and never written",
+    "CarCrash._across": "the same on a street running across it",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

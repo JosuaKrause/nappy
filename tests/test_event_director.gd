@@ -110,9 +110,7 @@ func run(t: TestRunner) -> void:
 		_test_the_convoy_comes_in_the_lane_beside_her_toward_her(t, vertical)
 		_test_the_van_comes_in_the_lane_beside_her_toward_her(t, vertical)
 	_test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(t)
-	_test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(t)
-	_test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(t)
-	_test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t)
+	_test_a_cyclist_is_sited_only_where_he_comes_down_that_street_wherever_she_goes_under_his_badge(t)
 	_test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t)
 	_test_a_cyclist_is_sited_with_the_sidewalk_over_the_road_shut(t)
 	_test_a_cyclist_is_not_sited_where_she_walks_him_into_a_doors_ground(t)
@@ -390,7 +388,7 @@ func _test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(
 		return
 	var wanted := (plain[1] as PackedVector2Array)[0]
 	var def := plain[0] as EventDef
-	var reach := PendingWarning.reach_during_the_badge(def)
+	var reach := PendingWarning.reach_during_the_badge(def) + PendingWarning.growth_during_the_badge(Vector2.DOWN)
 	var back := float(EventDirector.SETS_OFF_BACK * TILE)
 	for margin: float in [-TILE * 0.25, TILE * 0.5]:
 		var way := _StartsAboveWayOn.new(wanted.y + reach + margin - back)
@@ -401,155 +399,76 @@ func _test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(
 				% [absf(margin), "further" if margin > 0.0 else "nearer",
 				"sited" if margin > 0.0 else "refused"])
 
-## **A cyclist is sited only where a route holds wherever she may stand while his badge is up**
-## (`EventDirector._has_a_route_while_its_badge_is_up()`): his badge is up alone for `warned_for()`
-## and he is created just out of sight of where she is then, a place that moves with her, so a start
-## whose place would be off the map's edge, or where she turned into the crossing street and there is
-## no sidewalk down her line, would take the badge down with nothing behind it (minty-dolphin #852).
-## Walking north on the street of `_crossroads()` toward its end and its crossing street, from every
-## tile of it: where he is sited, every walkable tile whose centre lies within four fifths of the
-## badge's reach of her has a place and a route (the oracle is the arrival's own calls over a square
-## of tiles, not the guard's flood); the sweep has tiles where he is sited, and tiles where he is
-## refused although he would have a route from her own spot, which only the sideways flood refuses.
-func _test_a_cyclist_is_sited_only_where_a_route_holds_wherever_she_may_stand_under_his_badge(
+## **A cyclist is sited only where he then comes down that street and that sidewalk wherever she goes while his badge is
+## up** (`PendingWarning.kept_down_her_line()`, what the arrival asks): a badge is not to come down with nothing behind it
+## (minty-dolphin #852), and "the placement shouldn't jump around because she chose a different direction" (inbox #2481 in
+## cozy-puffin). Walking north on the street of `_crossroads()` toward its end and its crossing street, and east on the
+## street of `_side_street()`, down whose side street no sidewalk lies ahead of her: where he is sited, from every
+## walkable tile within nine tenths of the badge's reach of her he has a route down the line he was sited on. He is sited
+## beside the crossing and the side street alike, since what she does off her street takes nothing from him; and he
+## is refused toward the end of the map, on tiles where the loose dog, which no badge announces and so is created at
+## once, has a place.
+func _test_a_cyclist_is_sited_only_where_he_comes_down_that_street_wherever_she_goes_under_his_badge(
 		t: TestRunner) -> void:
-	var map := _crossroads()
-	var navigator := Navigator.new(map)
-	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
-	var sited := 0
-	var refused_from_beside := 0
-	var without_a_route := 0
+	var loose := Shipped.square_tile_rows().by_id("loose_dog")
+	var up_her_street: Array[Vector2] = []
 	for row in range(2, LENGTH - 2):
-		var her := _turned(_on_her_sidewalk(row), true)
-		var due := _due_at(_director(map, "cyclist", _no_plans()), her)
-		if due.size() < 2:
-			var place := PendingWarning.down_her_line(map, Shipped.square_tile_rows().by_id("cyclist"), her,
-					Vector2.UP)
-			if place != Vector2.INF:
-				refused_from_beside += 1
-			continue
-		sited += 1
-		var def := due[0] as EventDef
-		var near := int(ceil(PendingWarning.reach_during_the_badge(def) / TILE))
-		for dy in range(-near, near + 1):
-			for dx in range(-near, near + 1):
-				var tile := map.world_to_tile(her) + Vector2i(dx, dy)
-				var later := map.tile_to_world(tile)
-				if not map.in_bounds(tile) or not map.passable(tile, she_walks) \
-						or later.distance_to(her) > PendingWarning.reach_during_the_badge(def) * 0.8:
-					continue
-				var spot := PendingWarning.down_her_line(map, def, later, Vector2.UP)
-				var path := PackedVector2Array()
-				if spot != Vector2.INF:
-					path = navigator.trim(PendingWarning.route_down_her_line(map, spot, later,
-							Vector2.UP), EventInstance.mover_for(def))
-				if path.size() < 2:
-					without_a_route += 1
-	t.check(sited > 0 and refused_from_beside > 0,
-			"the streets have tiles where the cyclist is sited (%d) and where he is refused for a place "
-			% sited + "she could walk to, not her own (%d)" % refused_from_beside)
-	t.check(without_a_route == 0,
-			"wherever he is sited, a route holds for every tile she may walk to under his badge (%d without)"
-			% without_a_route)
+		up_her_street.append(_turned(_on_her_sidewalk(row), true))
+	var past_a_side_street: Array[Vector2] = []
+	for column in range(6, LENGTH - 2):
+		past_a_side_street.append((Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE)
+	var side_street_at := (float(SIDE_STREET_COLUMN) + _InUse.lattice().up().width() * 0.5) * TILE
+	for case: Array in [[_crossroads(), up_her_street, Vector2.UP], [_side_street(), past_a_side_street, Vector2.RIGHT]]:
+		var map: CityMap = case[0]
+		var way: Vector2 = case[2]
+		var sited := 0
+		var refused_with_a_place := 0
+		var beside_the_side_street := 0
+		var elsewhere: Array[String] = []
+		for her: Vector2 in case[1]:
+			var due := _director(map, "cyclist", _no_plans()).due(10.0, her, way * Tuning.WALK_SPEED)
+			if due.size() < 2:
+				refused_with_a_place += int(PendingWarning.down_her_line(map, loose, her, way) != Vector2.INF)
+				continue
+			sited += 1
+			beside_the_side_street += int(way == Vector2.RIGHT and absf(her.x - side_street_at) < 4.0 * TILE)
+			elsewhere.append_array(_not_down_his_line(map, due, her, way))
+		t.check(sited > 0 and refused_with_a_place > 0,
+				"walking %s he is sited (%d tiles) and refused near the end of the map (%d)"
+				% [way, sited, refused_with_a_place])
+		t.check(way != Vector2.RIGHT or beside_the_side_street >= 6,
+				"beside the side street too (%d tiles)" % beside_the_side_street)
+		t.check(elsewhere.is_empty(), "wherever she goes he comes down the line he was sited on (%d not: %s)"
+				% [elsewhere.size(), elsewhere.slice(0, 3)])
 
-## **A cyclist is not sited where turning into a side street under his badge leaves no place down her
-## line** (`EventDirector._has_a_route_while_its_badge_is_up()`): her street runs east, and a side
-## street leaves it to the south between buildings. Down the side street the ground east of her is
-## building further than the place search reaches sideways (`PendingWarning._lateral_tiles()`), so a
-## badge raised while she walks along her street comes down with nothing behind it if she turns
-## into the side street under it. Walking east on her south sidewalk past the side street, from every
-## tile: where he is sited, every walkable tile within nine tenths of the badge's reach of her has a
-## place and a route (the arrival's own calls over a square of tiles, not the guard's selection);
-## and the street has tiles where he is refused although a place stands for her own spot, which only
-## the ground off her line can cause.
-func _test_a_cyclist_is_not_sited_where_turning_into_a_side_street_leaves_no_place(
-		t: TestRunner) -> void:
-	var map := _side_street()
+## Each walkable tile within nine tenths of the badge's reach of `her` from which the cyclist of `due`, sited coming
+## against `way`, has no route as far as level with her down the line he was sited on.
+func _not_down_his_line(map: CityMap, due: Array, her: Vector2, way: Vector2) -> Array[String]:
 	var navigator := Navigator.new(map)
 	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
-	var cyclist := Shipped.square_tile_rows().by_id("cyclist")
-	var sited := 0
-	var refused_beside := 0
-	var without_a_route := 0
-	for column in range(6, LENGTH - 24):
-		var her := (Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE
-		var director := _director(map, "cyclist", _no_plans())
-		var due := director.due(10.0, her, Vector2.RIGHT * Tuning.WALK_SPEED)
-		if due.size() < 2:
-			if PendingWarning.down_her_line(map, cyclist, her, Vector2.RIGHT) != Vector2.INF:
-				refused_beside += 1
-			continue
-		sited += 1
-		var def := due[0] as EventDef
-		var reach := PendingWarning.reach_during_the_badge(def) * 0.9
-		var near := int(ceil(reach / TILE))
-		for dy in range(-near, near + 1):
-			for dx in range(-near, near + 1):
-				var tile := map.world_to_tile(her) + Vector2i(dx, dy)
-				var later := map.tile_to_world(tile)
-				if not map.in_bounds(tile) or not map.passable(tile, she_walks) \
-						or later.distance_to(her) > reach:
-					continue
-				var spot := PendingWarning.down_her_line(map, def, later, Vector2.RIGHT)
-				var path := PackedVector2Array()
-				if spot != Vector2.INF:
-					path = navigator.trim(PendingWarning.route_down_her_line(map, spot, later,
-							Vector2.RIGHT), EventInstance.mover_for(def))
-				if path.size() < 2:
-					without_a_route += 1
-	t.check(sited > 0 and refused_beside > 0,
-			"he is sited on her street (%d) and refused beside the side street though her own spot "
-			% sited + "has a place (%d)" % refused_beside)
-	t.check(without_a_route == 0,
-			"wherever he is sited, a route holds for every tile she may walk to, the side street's "
-			+ "included (%d without)" % without_a_route)
+	var def := due[0] as EventDef
+	var line := (due[1] as PackedVector2Array)[0].dot(way.orthogonal())
+	var where := PendingWarning.kept_down_her_line(map, def, way, func() -> VisibleView: return null)
+	where.call(her)
+	var reach := PendingWarning.reach_during_the_badge(def) * 0.9
+	var near := int(ceil(reach / TILE))
+	var wrong: Array[String] = []
+	for dy in range(-near, near + 1):
+		for dx in range(-near, near + 1):
+			var tile := map.world_to_tile(her) + Vector2i(dx, dy)
+			var later := map.tile_to_world(tile)
+			if not map.in_bounds(tile) or not map.passable(tile, she_walks) or later.distance_to(her) > reach:
+				continue
+			var place: Vector2 = where.call(later)
+			var path := PackedVector2Array()
+			if place != Vector2.INF:
+				path = navigator.trim(PendingWarning.route_down_her_line(map, place, later, way),
+						EventInstance.mover_for(def))
+			if path.size() < 2 or not is_equal_approx(place.dot(way.orthogonal()), line):
+				wrong.append("her at %s, she goes to %s, he from %s" % [her, later, place])
+	return wrong
 
-## **A cyclist refused where she stood is answered where she stands now as a director asked for the
-## first time answers** (`EventDirector._has_a_route_while_its_badge_is_up()` asks first the spot
-## that refused him the ask before, which is among this ask's spots only where her tile has moved by
-## an even sum of tiles and the spot is still within the badge's reach): one director kept across her
-## walk east past the side street, two tiles at a time (the stride that keeps the spots' chessboard
-## colour), and a fresh one asked at the same tile with the same heading, agree on every ask. Each tile
-## is asked three times, heading east, west and east again: a spot that refused her heading one way
-## has a place and a route heading the other, so a kept answer read from the remembered spot (or the
-## remembered spot dropped unasked) is answered differently from a fresh ask, the ask at the same
-## tile and at the tile two on alike. The walk has tiles where only the heading turns a refusal into
-## a siting and tiles where it turns a siting into a refusal. (Only the cyclist reaches the ground
-## check: the loose dog's badge is never up, so no other row asks it.)
-func _test_a_cyclist_asked_again_is_answered_as_one_asked_for_the_first_time(t: TestRunner) -> void:
-	var map := _side_street()
-	var kept := _director(map, "cyclist", _no_plans())
-	var sited := 0
-	var refused := 0
-	var turned_the_answer := 0
-	var disagreed := 0
-	for column in range(6, LENGTH - 24, 2):
-		var her := (Vector2(column, _side_street_row()) + Vector2(0.5, 0.5)) * TILE
-		var answers: Array[bool] = []
-		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT]:
-			var again := _due_at_heading(_restarted(kept), her, heading).size() >= 2
-			var first := _due_at_heading(_director(map, "cyclist", _no_plans()), her, heading).size() >= 2
-			if again != first:
-				disagreed += 1
-			answers.append(first)
-			if first:
-				sited += 1
-			else:
-				refused += 1
-		if answers[0] != answers[1]:
-			turned_the_answer += 1
-	t.check(sited > 0 and refused > 0,
-			"the walk has asks where he is sited (%d) and asks where he is refused (%d)"
-			% [sited, refused])
-	t.check(turned_the_answer > 0,
-			"the walk has tiles where turning her heading turns the answer round (%d)"
-			% turned_the_answer)
-	t.check(disagreed == 0,
-			"asked again, he is answered as at a first ask on every tile and heading (%d differ)"
-			% disagreed)
-
-## **A cyclist who is sited comes, wherever in its tile she stands once his badge has been up**
-## (`EventDirector._has_a_route_while_its_badge_is_up()` asks the middles of the tiles): a body the size of the man
+## **A cyclist who is sited comes, wherever in its tile she stands once his badge has been up**: a body the size of the man
 ## with a leaf blower stands on her sidewalk ahead, so that from the middle of every tile he would be created with
 ## room before it, and from some places between the middles just behind it. Walking north on `_street()`, from her
 ## tile and the ones on: where he is sited, from every second pixel she may walk to straight on, back and to the
@@ -569,13 +488,15 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 			continue
 		sited += 1
 		var def := due[0] as EventDef
+		var where := PendingWarning.kept_down_her_line(map, def, Vector2.UP, func() -> VisibleView: return null)
+		where.call(her)
 		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT]:
 			for on in range(0, int(Tuning.WALK_SPEED * def.warned_for()), 2):
 				var later := her + way * float(on)
 				if not navigator.is_open_way(her, later, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)):
 					break
 				asked += 1
-				var place := PendingWarning.down_her_line(map, def, later, Vector2.UP, null, her)
+				var place: Vector2 = where.call(later)
 				var path := PackedVector2Array()
 				if place != Vector2.INF:
 					path = navigator.trim(PendingWarning.route_down_her_line(map, place, later, Vector2.UP),
@@ -586,8 +507,8 @@ func _test_a_sited_cyclist_comes_wherever_in_its_tile_she_stands(t: TestRunner) 
 	t.check(never_came == 0, "and comes as far as her at every one of them (%d without)" % never_came)
 
 ## **The sidewalk over the road being shut does not hold him back**, although she could cross to it under his badge:
-## he then comes down the one she left, the side of the road being the one she was on when his badge went up
-## (`PendingWarning.down_her_line()`). With her own sidewalk shut in the same place he is refused.
+## he comes down the one she was on when his badge went up (`PendingWarning.kept_down_her_line()`). With her own sidewalk
+## shut in the same place he is refused.
 func _test_a_cyclist_is_sited_with_the_sidewalk_over_the_road_shut(t: TestRunner) -> void:
 	for own: bool in [false, true]:
 		var map := _street()
@@ -608,40 +529,27 @@ func _test_a_cyclist_is_not_sited_where_she_walks_him_into_a_doors_ground(t: Tes
 	door.stand_as_a_door()
 	var plans: Array[EventPlan] = [door]
 	var cyclist := Shipped.square_tile_rows().by_id("cyclist")
-	var route_from := func(her: Vector2) -> PackedVector2Array:
-		return PendingWarning.route_down_her_line(map,
-				PendingWarning.down_her_line(map, cyclist, her, Vector2.UP), her, Vector2.UP)
+	var route_from := func(where: Callable, her: Vector2) -> PackedVector2Array:
+		return PendingWarning.route_down_her_line(map, where.call(her), her, Vector2.UP)
 	var sited := 0
 	var refused_ahead_of_it := 0
 	var refused_on_arrival := 0
 	for row in range(16, 50):
 		var her := _turned(_on_her_sidewalk(row), true)
 		var director := _director(map, "cyclist", plans)
+		var where := PendingWarning.kept_down_her_line(map, cyclist, Vector2.UP, func() -> VisibleView: return null)
+		var from_here: PackedVector2Array = route_from.call(where, her)
 		if _due_at(director, her).size() < 2:
-			refused_ahead_of_it += int(director.clear_to_send(route_from.call(her), cyclist))
+			refused_ahead_of_it += int(director.clear_to_send(from_here, cyclist))
 			continue
 		sited += 1
 		for on in range(0, int(Tuning.WALK_SPEED * cyclist.warned_for()), TILE / 2):
 			refused_on_arrival += int(not director.clear_to_send(
-					route_from.call(her + Vector2.UP * float(on)), cyclist))
+					route_from.call(where, her + Vector2.UP * float(on)), cyclist))
 	t.check(sited > 0 and refused_ahead_of_it > 0,
 			"he is sited on tiles far from the door (%d) and refused on tiles she would walk from into its ground (%d)"
 			% [sited, refused_ahead_of_it])
 	t.check(refused_on_arrival == 0, "where he is sited no door refuses him as he comes (%d)" % refused_on_arrival)
-
-## `director`'s day started over on the same stream, as the next day's start does it for the one
-## director the game keeps: the cyclist owed again, and the spot that refused last kept, since the
-## day's start does not reset it, which is what lets this case catch the memory read as an answer.
-static func _restarted(director: EventDirector) -> EventDirector:
-	director.force("cyclist", 1.0)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1
-	director.start_day(DAY, FakeWalkEvents.new().set_plans(_no_plans()), rng, DaySpec.DirectorSends.THE_DAYS_ROWS)
-	return director
-
-## What `director` hands out with her at `her` walking along `heading`.
-static func _due_at_heading(director: EventDirector, her: Vector2, heading: Vector2) -> Array:
-	return director.due(10.0, her, heading * Tuning.WALK_SPEED)
 
 ## Her street running east on a square map, and a side street leaving it to the
 ## south at `SIDE_STREET_COLUMN`, buildings elsewhere.
@@ -854,7 +762,7 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 	var def := plain[0] as EventDef
 	var path := plain[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var reach := PendingWarning.reach_during_the_badge(def)
+	var reach := PendingWarning.reach_during_the_badge(def) + PendingWarning.growth_during_the_badge(going)
 	for margin: float in [-TILE * 0.25, TILE * 0.5]:
 		var way := _OffTheCrossingWayOn.new()
 		way.turns = true
@@ -1062,7 +970,7 @@ func _test_a_sent_row_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 			"and one beyond both their fields does not")
 
 ## **A van, like any row sent ahead, waits for room**: a café right by the place it would be sited
-## refuses it, and one beyond the two rows' fields does not.
+## refuses it, and one further up the lane than the van could be created, wherever she walks while its badge is up, does not.
 func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 	var map := _street()
 	var open := _due(_director(map, "abduction", _no_plans()))
@@ -1074,10 +982,11 @@ func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 	var near: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -TILE))]
 	t.check(_due(_director(map, "abduction", near)).is_empty(),
 			"a café a tile from where it would be sited refuses the van")
-	var apart := Shipped.square_tile_rows().by_id("abduction").heard_within() + cafe.heard_within() + 2.0 * TILE
+	var apart := PendingWarning.reach_during_the_badge(Shipped.square_tile_rows().by_id("abduction").as_sent_ahead()) \
+			+ EventScheduler.EVENT_SPACING_ANY + 2.0 * TILE
 	var far: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -apart))]
 	t.check(not _due(_director(map, "abduction", far)).is_empty(),
-			"and one further off than the spacing does not")
+			"and one further up the lane than it is ever created does not")
 
 ## **The escape's van comes for her at every heat of the run**: the plan's unplaced van is the row as it
 ## comes for her whatever the heat the director is started at, after the heat cache has been filled

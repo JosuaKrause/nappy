@@ -229,6 +229,13 @@ func open_the_title() -> void:
 func close_the_title() -> void:
 	_in_the_title = false
 
+## The readout stands on its layer with its lines written once, for a caller that holds it transparent until
+## the day begins (`SoftArrival`): the first draw of all that text is a long frame, and it is the title's.
+func stand_ready() -> void:
+	_set_readout_visible(_gate() and _layer_readout_on)
+	if _status.visible and _player and _baby and _day:
+		_write_the_readout()
+
 ## Takes the readout and the graph off the screen without changing either one's own switch.
 func hide_for_a_screen() -> void:
 	_set_readout_visible(false)
@@ -292,8 +299,11 @@ func _process(delta: float) -> void:
 	if not _gate() or not _layer_readout_on:
 		_readout_wait = 0.0
 		return
-	if not _readout_due(delta):
-		return
+	if _readout_due(delta):
+		_write_the_readout()
+
+## Writes the readout's lines as they read now.
+func _write_the_readout() -> void:
 	if _build_text == "":
 		_build_text = BuildInfo.build_text()
 	var header := [

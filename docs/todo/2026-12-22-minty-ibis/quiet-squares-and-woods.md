@@ -11,3 +11,10 @@
 **Waits for:** the benches, trees and people, and large parks and hedges switched on (feathery-hawk's step 8, with tiny-finch).
 
 **Proposed, not asked for:** that the two kinds of calm place are laid by the parks' rule at all.
+
+## What the player said of it
+
+- 2026-10-03: "the parks with concrete flooring need some variety. maybe statues or fountains in the center" (inbox #447 in minty-hedgehog). Met with the old drawings. What was said of the two is in the items `the-fountain-in-paved-squares.md` and `the-statue-in-paved-squares.md` of the entry curly-walrus.
+- 2026-12-22: "park benches and playgrounds should go next to paths..." · "right now everything is just randomly placed" · "parks look good. long parks look good, too." (inbox #2672 in round-heron). Met in the parks, open here.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

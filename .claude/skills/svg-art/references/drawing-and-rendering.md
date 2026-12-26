@@ -54,8 +54,9 @@ XML comments cannot contain double hyphens. A forgiving Godot import is not XML 
 
 Render with `tools/svg-preview.sh --out <scratch> [--scale N]... [--grid] <svgs>`: it does the
 render below in a scratch project (no import pass first) and writes per scale the raw
-`<name>@<scale>x.png` and `<name>@<scale>x-rulers.png`, the same render over a neutral background with
-rulers in the SVG's own user coordinates (its viewBox origin and size applied) along the top and left.
+`<name>@<scale>x.png` and `<name>@<scale>x-rulers.webp` (`--png` writes it as PNG), the same render over
+a neutral background with rulers in the SVG's own user coordinates (its viewBox origin and size applied)
+along the top and left.
 **Open the rulers picture where this skill asks you to look**, and read a position, a width or a gap
 off its ticks (`--grid` adds a faint line at each labelled step), which is the coordinate to write in
 the file, instead of guessing it; the raw picture is the one the defect check reads, and it refuses

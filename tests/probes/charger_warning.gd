@@ -5,7 +5,7 @@ extends RefCounted
 ## factor on every written notice radius, the pairs `--chargers` plays), the catalogue is built from
 ## it (`EventCatalogue.new()`, which validates every row's fairness contracts on the
 ## way) and every waiting charger is walked five ways on the real `EventInstance` at 60Hz on open
-## ground, her speed changing at `Tuning.ACCELERATION` as hers does. Not a suite: it prints rather
+## ground, her speed changing at `Tuning.quickness()` as hers does. Not a suite: it prints rather
 ## than asserts. Run by name:
 ##
 ##     tools/test.sh probes/charger_warning.gd      (prints WARNING lines)
@@ -30,7 +30,7 @@ const STEP := 1.0 / 60.0
 const REACTION := 0.3
 ## The candidate warnings, in seconds, and factors on the written notice radii.
 const WARNINGS: Array[float] = [1.0, 1.25, 1.5, 1.75, 2.0]
-const REACHES: Array[float] = [0.85, 1.0, 1.15, 1.25, 1.4]
+const REACHES: Array[float] = [1.05, 1.15, 1.25, 1.4]
 
 func run(t: TestRunner) -> void:
 	for reach in REACHES:
@@ -104,7 +104,7 @@ static func _walk(t: TestRunner, def: EventDef, walk: String) -> Dictionary:
 					wanted = 0.0
 					if charged_at != INF and elapsed - charged_at >= REACTION:
 						wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.ACCELERATION * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her.y += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)

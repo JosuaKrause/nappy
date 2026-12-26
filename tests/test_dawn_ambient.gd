@@ -339,7 +339,7 @@ func _test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t: TestRunner) -
 			var layout := BlockLayout.new()
 			layout.carve_open_ground(lot)
 			map.carve_block(block, layout)
-			layout.carve_playground(map.park_layout(block).sand())
+			layout.carve_playground(map.park_layout(block).playground())
 			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 			var calm := FakeCalmAreas.new()
 			calm.set_area(block, map.tile_rect_to_world(lot), false).set_tiles(block, lot)

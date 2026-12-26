@@ -104,7 +104,7 @@ func _walk(t: TestRunner, what: String, manner: String, map: CityMap, events: Ev
 	her.facing = along
 	her.steers = true
 	events.stream_around(from)
-	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
 	for i in 20:
 		follow.carry(her, along, 0.0, STEP)
 	focus.move_to(Stroller.view_centre_of(her), 0.0)

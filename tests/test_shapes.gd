@@ -131,9 +131,14 @@ func _test_band_reduces_to_a_point_under_its_own_radius(t: TestRunner) -> void:
 # this suite. These tests hold the same rule directly, over the shapes themselves, so a failure
 # here says which row and which copy rather than only that validation failed somewhere.
 
+## What shuts its whole street has a shape for each kind of street (`BodySpec.filling_a_street()`), and closes as much as
+## the longer reach of the two.
 func _shape_agrees(def: EventDef) -> bool:
 	if def.obstructs_within() <= 0.0:
 		return true
+	if def.body().loops_as() != &"":
+		return is_equal_approx(def.obstructs_within(),
+				maxf(def.body().shape_on(false).reach(), def.body().shape_on(true).reach()))
 	return def.ground_shape() != null and is_equal_approx(def.ground_shape().reach(), def.obstructs_within())
 
 func _test_every_catalogue_row_agrees_with_its_shape(t: TestRunner) -> void:
@@ -188,12 +193,12 @@ func _test_every_seal_candidate_agrees_with_its_shape(t: TestRunner) -> void:
 # not a disc.
 
 const _SPREAD_LOOKS: Array[EventDef.Look] = [
-	EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.ROADBLOCK,
+	EventDef.Look.ROADBLOCK,
 	EventDef.Look.CLOSING_ROADBLOCK,
-	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL, EventDef.Look.CAFE,
+	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
-	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-	EventDef.Look.SCAFFOLDING, EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
+	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT,
+	EventDef.Look.COLLAPSED_FRONTAGE,
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:
@@ -266,8 +271,8 @@ func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> v
 				"the map has a real %s street to check" % ("horizontal" if horizontal else "vertical"))
 		if not segment:
 			continue
-		var positions := StreetSpread.by_reach(map.tile_rect_to_world(segment.tile_rect()),
-				segment.horizontal, def.obstructs_within())
+		var positions := StreetSpread.of_a_row(map.tile_rect_to_world(segment.tile_rect()),
+				segment.horizontal, def.body())
 		t.check(positions.size() > 0, "the seal places at least one body on this street")
 		if positions.is_empty():
 			continue
@@ -395,7 +400,7 @@ func _test_a_built_building_carries_its_own_footprint_as_its_body(t: TestRunner)
 
 # -------------------------------------------------------------- the strike box ---
 
-## `Tuning.CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH` is the lethal rectangle
+## The front half of the car's ground (`VehicleFootprint.front_covers()`) is the lethal rectangle
 ## `CrowdExcitement.will_be_lethal()` reads — a different mechanism from this shape, on the player's own
 ## "lethal != noise" — but the noise shape still has to be at least as big as what it stands next
 ## to, or a car would read (and cast a shadow) smaller than the box that actually kills. If this
@@ -404,12 +409,12 @@ func _test_a_crowd_car_shape_is_not_smaller_than_its_strike_box(t: TestRunner) -
 	var car := CrowdAgent.new(CrowdAgent.Kind.CAR)
 	var shape: GroundShape = car.lane().strategy().ground_shape()
 	car.free()
-	t.check(shape.reach() >= Tuning.CAR_STRIKE_HALF_LENGTH,
+	t.check(shape.rect_half_extents().x >= TheCar.half_length(Vector2.RIGHT),
 			"a car's noise shape reaches at least as far as its strike box's half-length (%.1f >= %.1f)"
-			% [shape.reach(), Tuning.CAR_STRIKE_HALF_LENGTH])
-	t.check(shape.rounding_radius() >= Tuning.CAR_STRIKE_HALF_WIDTH,
+			% [shape.rect_half_extents().x, TheCar.half_length(Vector2.RIGHT)])
+	t.check(shape.rect_half_extents().y >= TheCar.half_width(Vector2.RIGHT),
 			"and across at least as far as its strike box's half-width (%.1f >= %.1f)"
-			% [shape.rounding_radius(), Tuning.CAR_STRIKE_HALF_WIDTH])
+			% [shape.rect_half_extents().y, TheCar.half_width(Vector2.RIGHT)])
 
 # ---------------------------------------------------------------- the pictures ---
 

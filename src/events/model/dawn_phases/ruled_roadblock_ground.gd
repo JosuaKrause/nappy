@@ -110,7 +110,7 @@ func _is_inside_her_clearance(tile: Vector2i) -> bool:
 ## Overrides RoadblockGround.covers.
 func covers(plan: EventPlan) -> Array[Vector2i]:
 	var shut := _shut.duplicate()
-	EventScheduler.block_a_disc(_map, shut, plan.body_at(), plan.blocking_radius())
+	_shut_under(plan, shut)
 	var found: Array[Vector2i] = []
 	for tile: Vector2i in close_by(_map, shut, plan):
 		found.append(tile)
@@ -119,7 +119,11 @@ func covers(plan: EventPlan) -> Array[Vector2i]:
 ## Overrides RoadblockGround.stand.
 func stand(plan: EventPlan) -> void:
 	_events.add(plan)
-	EventScheduler.block_a_disc(_map, _shut, plan.body_at(), plan.blocking_radius())
+	_shut_under(plan, _shut)
+
+func _shut_under(plan: EventPlan, shut: Dictionary) -> void:
+	for tile in plan.shut_ground().tiles_within(_map.grid()):
+		shut[tile] = true
 
 ## **The ground close by `plan`** (`tile -> its distance from the plan`): the walk her paths take
 ## over the ground `shut` leaves open, from where she touches the plan (`_touched_from()`),
@@ -130,23 +134,16 @@ static func close_by(map: CityMap, shut: Dictionary, plan: EventPlan) -> Diction
 	return DayReach.paths_over(map, shut, _touched_from(map, shut, plan), plan.body_at(),
 			MarkReach.widest(map.lattice()))
 
-## **The tiles within a tile and a half of `plan`'s disc** (`EventPlan.blocking_radius()`, where its
-## body stands, `EventPlan.body_at()`), on the map, by row and then by column: where she may touch
+## **The tiles within a tile and a half of the ground `plan` shuts** (`EventPlan.shut_ground()`), on the map, by row and then by column: where she may touch
 ## it from, before what is walkable, shut or reachable is asked of them. The one owner of the touch
 ## reach and of the walk over the square of tiles round the body; the dawn's close by
 ## (`_touched_from()`) and the resistance director's nearest ground to touch it from
 ## (`ResistanceDirector._touched_from()`) both ask it.
 static func tiles_touching(map: CityMap, plan: EventPlan) -> Array[Vector2i]:
-	var reach := plan.blocking_radius() + Tuning.TILE_SIZE * 1.5
-	var body := plan.body_at()
-	var centre := map.world_to_tile(body)
-	var span := map.grid().most_tiles_in(reach)
 	var found: Array[Vector2i] = []
-	for dy in range(-span, span + 1):
-		for dx in range(-span, span + 1):
-			var tile := centre + Vector2i(dx, dy)
-			if map.in_bounds(tile) and map.tile_to_world(tile).distance_to(body) <= reach:
-				found.append(tile)
+	for tile in plan.shut_ground().tiles_within(map.grid(), Tuning.TILE_SIZE * 1.5):
+		if map.in_bounds(tile):
+			found.append(tile)
 	return found
 
 ## The walkable ground `shut` leaves open within a tile and a half of `plan`'s disc: where she

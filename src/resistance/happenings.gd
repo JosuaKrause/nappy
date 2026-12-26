@@ -108,13 +108,23 @@ var _market_owed := false
 ## Where the hands of the officers who put up the park's barrier are in their pictures, read by whoever holds
 ## their page and handed on to the cordon; null until handed.
 var _hand_places: HandPlaces = null
-## The atlas pages `day` draws and no other: the policemen carrying the barrier's poles, on the day of the
-## park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
-## before, and lets them go at the end of that day, so none is read while she walks.
+## The atlas pages `day` draws and no other: the raid's vans, on the day they come, and the policemen carrying the
+## barrier's poles, on the day of the park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
+## before, and lets them go at the end of that day, so none is read while she walks; the day's events hold them too
+## (`EventManager.hold_the_days_pages()`), whoever builds the city.
 static func pages_of(day: int) -> Array[StringName]:
 	var pages: Array[StringName] = []
+	if day == ResistanceSteps.NEIGHBOR_DAY:
+		pages.append(VehicleKit.of(&"riot_van").page())
 	if day == ResistanceSteps.swing_day():
 		pages.append(CarriedPoles.ATLAS_GROUP)
+	return pages
+
+## Every page some day draws alone (`pages_of()`): what `main` lets go of on the others.
+static func every_days_pages() -> Array[StringName]:
+	var pages: Array[StringName] = []
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		pages.append_array(pages_of(day))
 	return pages
 
 ## Day 12's park closing: the police cordon round it, from the touch of its swing for the rest of
@@ -195,6 +205,8 @@ func use_park_ground(ground: ParkCordonGround) -> void:
 ## 12's park is taken when its swing is reached (`take_the_park()`).
 func start_day(day: int, with_its_events := true) -> void:
 	_day = day
+	if _events:
+		_events.hold_the_days_pages(pages_of(day))
 	_rng = _run.calendar().day_rng(day, "happenings")
 	morning_neighbor = null
 	_raid.clear()
@@ -293,9 +305,9 @@ func _make_the_park_ground_current(reach: DayReach) -> void:
 
 ## Where day 10's raid stands at her building: **vans in the street at her building with a patrol,
 ## and the doorstep stays reachable** (PLAYTEST-122). Two `night_raid` vans on the far sidewalk of
-## her own street, `RAID_VAN_OFFSET_TILES` either side of her door, and a patrol car pacing the
-## carriageway between them. The far sidewalk rather than hers, because a van body closes the
-## sidewalk it stands on (88px across on a band of 72px), and on her own side two of them would leave the
+## her own street, `RAID_VAN_OFFSET_TILES` either side of her door (`RaidVans.stand_on()`), and a patrol car pacing the
+## lane between them, on its line, as every car drives. The far sidewalk rather than hers, because a van's body closes the
+## sidewalk it stands on (`SidewalkStance`), and on her own side two of them would leave the
 ## door reachable only across the traffic; on the far side her own sidewalk runs past the door
 ## open both ways, and the vans are across the street from it, facing it.
 func _plan_the_raid() -> void:
@@ -304,16 +316,13 @@ func _plan_the_raid() -> void:
 	var door := _map.world_to_tile(_map.doorstep_world_position())
 	var street := _map.lattice().across()
 	var corridor := door.y - street.offset_at(door.y)
-	var far_side := corridor + street.road_end()
-	for side: int in [-1, 1]:
-		var tile := Vector2i(door.x + side * RAID_VAN_OFFSET_TILES, far_side)
-		if _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not _map.is_closed(tile):
-			_raid_vans.append(_map.tile_to_world(tile))
-	var lane := corridor + street.road_start()
-	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, lane)
-	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, lane)
+	_raid_vans = RaidVans.stand_on(_map, _rows.by_id("night_raid"))
+	var lane := CrowdLanes.road_lane(street, -1.0)
+	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, corridor + lane)
+	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, corridor + lane)
 	if _map.is_walkable(from) and _map.is_walkable(to):
-		_raid_beat = PackedVector2Array([_map.tile_to_world(from), _map.tile_to_world(to)])
+		var line := CrowdLanes.lane_centre(street, street.index_at(door.y), lane)
+		_raid_beat = PackedVector2Array([Vector2(_map.tile_to_world(from).x, line), Vector2(_map.tile_to_world(to).x, line)])
 
 ## **What she comes home to**: the raid arrives once she has left, is `Tuning.OUT_OF_SIGHT` from
 ## her door and none of it would be on screen — each van's and the patrol car's whole drawing, at
@@ -345,7 +354,7 @@ func _maybe_raid(her: Vector2) -> void:
 	if _raid_beat.size() == 2:
 		var pacing := row.redraft()
 		pacing.route(row.route().pacing())
-		pacing.vehicle(VehicleSpec.driving().called_to_a_scene())
+		pacing.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_to_a_scene())
 		var patrol := pacing.build()
 		_raid.append(_events.spawn_extra(patrol, _raid_beat[0], _raid_beat))
 	# What she comes home to besides the raid itself: her own street door, sealed, out of her

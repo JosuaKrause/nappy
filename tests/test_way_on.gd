@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
 	_test_a_car_takes_the_other_lane_of_a_road_of_three(t)
-	_test_a_corner_is_the_turn_the_crowds_cars_take(t)
+	_test_a_corner_is_a_circle_on_the_ground(t)
 	_test_a_car_keeps_its_nose_off_the_far_curb_round_a_corner(t)
 	_test_a_row_on_foot_walks_straight_on(t)
 	_test_a_leg_on_foot_is_a_block_and_the_street_it_crosses(t)
@@ -49,11 +49,6 @@ static func _way_on(map: CityMap) -> WayOn:
 ## game's are.
 static func _seven_up_six_across(boxes := 3) -> CityMap:
 	return _laid(Lattices.seven_up_six_across(8, 2), boxes)
-
-## Three by three junction boxes of streets six tiles wide both ways, whatever the game's are, for places written
-## out for a street of six.
-static func _six_each_way() -> CityMap:
-	return _laid(Lattices.of(8, 2, 2, 2), 3)
 
 ## `boxes` by `boxes` junction boxes of `lattice`, its streets laid as the game's are.
 static func _laid(lattice: StreetLattice, boxes: int) -> CityMap:
@@ -323,24 +318,26 @@ func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
 	map.close_streets([FakeClosure.new([Vector2i(2, 10), Vector2i(4, 10)] as Array[Vector2i])] as Array[RoadClosure])
 	t.check(_way_on(map).driven(_patrol, leg).is_empty(), "and none between two closed lanes")
 
-## **A car rounds a corner as the crowd's cars do** (`CarTurn.into_an_arm()`), on a circle of ground between the two
-## lanes: where it leaves its lane and where it has the other, written out as `tests/test_turns.gd` has them. The
-## second box of a street of six each way and of seven up and six across; into the arm on its own side, and over the
-## far lane.
-func _test_a_corner_is_the_turn_the_crowds_cars_take(t: TestRunner) -> void:
+## **A car rounds a corner on a circle of ground between the two lanes**: where it leaves its lane and where it has the
+## other, at the second box of the player's streets, whose road up runs from 688 to 816, its lanes down 720 and up 784, and
+## whose road across from 632 to 728, west along 656 and east along 704. Into the arm on its own side the circle is the
+## streets' tightest, 32px of ground. Over the far lane it is one of 53.25: the half of the police car's
+## length, 42.75px, is on the road running up before it begins, 730.75, or when it is done, 773.25, which leaves as much
+## ground between the lanes. The crowd's car's, a little longer, is 51.75 (`tests/test_turns.gd`).
+func _test_a_corner_is_a_circle_on_the_ground(t: TestRunner) -> void:
 	for row: Array in [
-			[_six_each_way(), Vector2.DOWN, Vector2.LEFT, Vector2(528, 517.712), Vector2(512, 528)],
-			[_six_each_way(), Vector2.DOWN, Vector2.RIGHT, Vector2(528, 545.854), Vector2(550, 560)],
-			[_six_each_way(), Vector2.RIGHT, Vector2.UP, Vector2(538, 560), Vector2(560, 545.854)],
-			[_seven_up_six_across(), Vector2.DOWN, Vector2.LEFT, Vector2(568, 512.568), Vector2(544, 528)],
-			[_seven_up_six_across(), Vector2.RIGHT, Vector2.UP, Vector2(581.785, 560), Vector2(616, 538)]]:
-		var leg := _round_the_second_box(row[0], row[1], row[2])
-		t.check(leg.size() > 4 and leg[1].distance_to(row[3]) < 0.01 and leg[leg.size() - 2].distance_to(row[4]) < 0.01,
+			[Vector2.DOWN, Vector2.LEFT, Vector2(720, 635.424), Vector2(688, 656)],
+			[Vector2.DOWN, Vector2.RIGHT, Vector2(720, 669.7603), Vector2(773.25, 704)],
+			[Vector2.RIGHT, Vector2.DOWN, Vector2(688, 704), Vector2(720, 724.576)],
+			[Vector2.RIGHT, Vector2.UP, Vector2(730.75, 704), Vector2(784, 669.7603)]]:
+		var leg := _round_the_second_box(row[0], row[1])
+		t.check(leg.size() > 4 and leg[1].distance_to(row[2]) < 0.01 and leg[leg.size() - 2].distance_to(row[3]) < 0.01,
 				"driving %s and turning %s it leaves its lane at %s and has the other at %s: %s"
-				% [row[1], row[2], row[3], row[4], leg])
+				% [row[0], row[1], row[2], row[3], leg])
 
-## The leg of a patrol that drives `way` at the second box of both streets and leaves it by `out`.
-func _round_the_second_box(map: CityMap, way: Vector2, out: Vector2) -> PackedVector2Array:
+## The leg of a patrol that drives `way` at the second box of both of the player's streets and leaves it by `out`.
+func _round_the_second_box(way: Vector2, out: Vector2) -> PackedVector2Array:
+	var map := _laid(Lattices.the_players_streets(), 3)
 	var lane := _lane_of(map.lattice(), 1, Vector2i(way))
 	# Six tiles short of the box it comes to, in its lane.
 	var box := Rect2(map.lattice().box_rect(Vector2i.ONE)).get_center() * TILE
@@ -351,22 +348,21 @@ func _round_the_second_box(map: CityMap, way: Vector2, out: Vector2) -> PackedVe
 ## **The middle of its nose never goes past the far curb of the street it turns into**, where a precinct's paving can
 ## start: a point 24px of car ahead of its middle, along the piece of the leg it is on, at both ends of every piece.
 ## The body's corners are wider than that point and can pass the curb by a few px; the strike asks for her on the
-## carriageway, so it touches no one. The far curbs of the second box's roads are at 512 and 576, and at 544 and 640 across a road of three.
+## carriageway, so it touches no one. The curbs of the second box's roads are at 688 and 816, and at 632 and 728.
 func _test_a_car_keeps_its_nose_off_the_far_curb_round_a_corner(t: TestRunner) -> void:
 	var ways: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
-	for pair: Array in [[_six_each_way(), Rect2(512, 512, 64, 64)], [_seven_up_six_across(), Rect2(544, 512, 96, 64)]]:
-		var road: Rect2 = pair[1]
-		for way in ways:
-			var curb := maxf(road.position.dot(way), road.end.dot(way))
-			for out in ways:
-				if out.dot(way) != 0.0:
-					continue
-				var leg := _round_the_second_box(pair[0], way, out)
-				var furthest := -INF
-				for i in range(1, leg.size()):
-					furthest = maxf(furthest, (leg[i] + (leg[i] - leg[i - 1]).normalized() * 24.0).dot(way))
-				t.check(leg.size() > 4 and furthest <= curb,
-						"driving %s and turning %s the middle of its nose comes to %.1f of %.1f" % [way, out, furthest, curb])
+	var road := Rect2(688, 632, 128, 96)
+	for way in ways:
+		var curb := maxf(road.position.dot(way), road.end.dot(way))
+		for out in ways:
+			if out.dot(way) != 0.0:
+				continue
+			var leg := _round_the_second_box(way, out)
+			var furthest := -INF
+			for i in range(1, leg.size()):
+				furthest = maxf(furthest, (leg[i] + (leg[i] - leg[i - 1]).normalized() * 24.0).dot(way))
+			t.check(leg.size() > 4 and furthest <= curb,
+					"driving %s and turning %s the middle of its nose comes to %.1f of %.1f" % [way, out, furthest, curb])
 
 ## A row on foot walks straight on down its sidewalk, a street and a box (fourteen tiles), through the
 ## box it comes to; stopped short of a body; with no leg where a building or the map's edge is under

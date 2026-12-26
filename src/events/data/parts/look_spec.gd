@@ -31,7 +31,7 @@ var _picture := EventDef.Look.NONE
 var _warning_picture := WarningPicture.GUARD_ALERT
 
 ## Whether a shadow is put down under its body. `true` for most rows; each that writes
-## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
+## `casting_no_shadow()` says why beside it: `burst_water_main` is ground torn open,
 ## `burning_building` and `burnt_shell` are drawn on the building they stand against, the
 ## `squirrels` are a flock whose animals each put down a shadow of their own, the
 ## `schoolchildren` are a pack whose children each put down one, and the `repair_van`'s contact
@@ -85,12 +85,15 @@ var _flashes := false
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
 
-## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for every look
-## but the repair van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for a look drawn as
+## one thing; more for the delivery van, repair van and burnt-out car rows, each drawn as one of several vehicles. Which of them a live
 ## event is drawn in is read off its tile (`variant_at()`) and held by the event
 ## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
 ## the row keeps one look and one badge silhouette whatever it is drawn in.
 var _variants := 1
+
+## Whether somebody who stands still faces along his street rather than east (`facing_along_its_street()`).
+var _along_its_street := false
 
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
@@ -113,13 +116,6 @@ func warning_as(picture: WarningPicture) -> LookSpec:
 func casting_no_shadow() -> LookSpec:
 	var spec := _copy()
 	spec._casts_a_shadow = false
-	return spec
-
-## The same look with a shadow put down under its body: a copy of a row that casts none, drawn where
-## its shadow is wanted.
-func casting_a_shadow() -> LookSpec:
-	var spec := _copy()
-	spec._casts_a_shadow = true
 	return spec
 
 ## The same look drawing something it trails up to `reach` px behind its body.
@@ -158,6 +154,13 @@ func guarded_on(sides: Array[int]) -> LookSpec:
 	var spec := _copy()
 	spec._guard_sides = sides.duplicate()
 	return spec
+
+## Standing so that it faces along its street, the way the traffic of the lane beside it goes (`PlanBuilder.parked_heading()`):
+## the man with the leaf blower, who sweeps the tube over the sidewalk ahead of him and not over the road.
+func facing_along_its_street() -> LookSpec:
+	var made := _copy()
+	made._along_its_street = true
+	return made
 
 ## The picture it is drawn as, which is the silhouette its badge carries
 ## (`EventPictures.icon_for()`).
@@ -204,6 +207,10 @@ func variant_at(tile: Vector2i) -> int:
 		return 0
 	return _tile_hash(tile) % _variants
 
+## Whether it stands facing along its street.
+func faces_along_its_street() -> bool:
+	return _along_its_street
+
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
 	return _guard_sides.duplicate()
@@ -230,4 +237,5 @@ func _copy() -> LookSpec:
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
 	spec._variants = _variants
+	spec._along_its_street = _along_its_street
 	return spec

@@ -147,7 +147,7 @@ const MIN_CALM_BLOCKS := 5
 ## single-block courtyard gets, because a hole four tiles wide in a mass that wide is a light
 ## well rather than somewhere to stand. On blocks of 10 by 12 that is twelve tiles by fourteen, which leaves fifteen tiles
 ## of building across the mass and sixteen down it, the court's place among them rolled (`_court_rect()`). A walk
-## straight across it is 4.6 to 4.9s, or 5.4s up it, and the meter fills in 7.9s there, so she fills it in under two traverses.
+## straight across it is 3.4 to 3.6s, or 4.0s up it, and the meter fills in 6.0s there, so she fills it in under two traverses.
 ##
 ## One per city at most. It is a landmark and a secret, and two of them in a city is neither.
 ##
@@ -1080,13 +1080,13 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 	if _OPEN_CALM.has(purpose):
 		layout.carve_open_ground(lot)
 		map.fill_rect(lot, CityMap.open_tile_for(purpose))
-		# Only a park has a playground: a forest with a swing frame in it is a park, and a
+		# Only a park has a playground: a forest with swings in it is a park, and a
 		# quiet square with one is not quiet.
 		if purpose == GameEnums.BlockPurpose.PARK:
-			# Where the sand lies is the park's own rule to say, beside a path (`ParkLayout`). The two numbers are drawn from
+			# Where the playground lies is the park's own rule to say, beside a path (`ParkLayout`). The two numbers are drawn from
 			# the city's stream all the same, so that every block carved after this one is what it would be without them.
-			_inset_rect(lot, ParkLayout.SAND, rng)
-			layout.carve_playground(map.park_layout(block).sand())
+			_inset_rect(lot, ParkLayout.SMALL, rng)
+			layout.carve_playground(map.park_layout(block).playground())
 			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 		if purpose == GameEnums.BlockPurpose.QUIET_SQUARE:
 			_raise_the_monument(map, block, lot, layout)

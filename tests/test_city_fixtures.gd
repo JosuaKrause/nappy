@@ -20,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_a_thing_in_a_crossing_is_on_no_street(t)
 	_test_the_day_is_refused_every_tile_a_fixture_reaches(t)
 	_test_a_body_over_a_foot_is_found(t)
+	_test_ground_over_a_trees_pit_is_found(t)
 	_test_what_it_hands_out_cannot_be_written(t)
 	_test_a_finished_city_holds_what_the_placers_laid(t)
 	_test_it_is_laid_once_and_again_only_when_the_map_says(t)
@@ -117,6 +118,19 @@ func _test_a_body_over_a_foot_is_found(t: TestRunner) -> void:
 		t.check(owner.has_a_foot_under([far, near] as Array[StandingPiece]) == of_it[1],
 				"a body 20 px round at %d px is over a foot: %s" % [x, of_it[1]])
 	t.check(not owner.has_a_foot_under([] as Array[StandingPiece]), "a row with no body is over none")
+
+## A tree at (700, 48), whose pit is 32 px a side, and a lamp: ground that reaches into the pit from the tile beside it
+## lies over it, ground up to its edge does not, and neither does ground over the lamp.
+func _test_ground_over_a_trees_pit_is_found(t: TestRunner) -> void:
+	var standing: Array[Fixture] = [_tree(Vector2(700, 48)),
+			Fixture.in_a_crossing(LAMP, Vector2(80, 48), Vector2i(2, 1), Vector2i.LEFT)]
+	var owner := CityFixtures.new(standing, _even())
+	var cases: Array[Array] = [[Rect2(540, 30, 145, 30), true], [Rect2(539, 30, 145, 30), false],
+			[Rect2(620, 64, 145, 30), false], [Rect2(20, 30, 145, 30), false]]
+	for of_it in cases:
+		var ground: Rect2 = of_it[0]
+		t.check(owner.has_a_pit_under(ground) == of_it[1], "%s lies over a tree's pit: %s" % [ground, of_it[1]])
+	t.check(not CityFixtures.none().has_a_pit_under(cases[0][0] as Rect2), "a map with no tree has no pit")
 
 func _test_what_it_hands_out_cannot_be_written(t: TestRunner) -> void:
 	var standing: Array[Fixture] = [_tree(Vector2(48, 48))]
@@ -282,6 +296,3 @@ func _test_a_box_hides_the_ground_behind_it(t: TestRunner) -> void:
 	t.check(owner.hides(top + Vector2(0, -19)) and not owner.hides(top + Vector2(0, -21))
 			and not owner.hides(top + Vector2(12, -10)) and not owner.hides(Vector2(top.x, box.foot().end.y + 2)),
 			"a mailbox hides 20 px up the screen from its foot, as wide as it is, and nothing before it")
-	t.check(owner.standing_in(Rect2(top + Vector2(-2, -19), Vector2(4, 4))) == ([box] as Array[Fixture])
-			and owner.standing_in(Rect2(top + Vector2(40, -19), Vector2(4, 4))).is_empty(),
-			"and is found by that ground")

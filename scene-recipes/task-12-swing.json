@@ -56,22 +56,22 @@
     }
   },
   "playback": {
-    "walk": "2.34w0.44n0.44s0.56p7.8w3.98s0.35e",
-    "duration": 16.67,
-    "capture_at": 15.67,
+    "walk": "1.73w0.33n0.33s0.56p5.78w2.54s0.67e",
+    "duration": 12.4,
+    "capture_at": 11.76,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
       {"tick":1,"subject":"mark","condition":"unarrowed"},
       {"tick":1,"subject":"player","condition":"beyond","at":"mark","distance":150},
-      {"tick":93,"subject":"mark","condition":"done"},
-      {"tick":93,"subject":"task","condition":"offered"},
-      {"tick":93,"subject":"task","condition":"arrowed"},
-      {"tick":93,"subject":"task","condition":"off_screen"},
-      {"tick":93,"subject":"task","condition":"beyond","at":"mark","distance":540},
-      {"tick":93,"subject":"task","condition":"near","at":"mark","distance":868},
-      {"tick":490,"subject":"task","condition":"done"},
-      {"tick":499,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":238,"subject":"player","condition":"crowd","walkers":2}
+      {"tick":69,"subject":"mark","condition":"done"},
+      {"tick":69,"subject":"task","condition":"offered"},
+      {"tick":69,"subject":"task","condition":"arrowed"},
+      {"tick":69,"subject":"task","condition":"off_screen"},
+      {"tick":69,"subject":"task","condition":"beyond","at":"mark","distance":540},
+      {"tick":69,"subject":"task","condition":"near","at":"mark","distance":868},
+      {"tick":362,"subject":"task","condition":"done"},
+      {"tick":370,"subject":"row:cat_dash","condition":"appeared"},
+      {"subject":"player","condition":"crowd","walkers":2}
     ]
   },
   "stretch": {
@@ -155,7 +155,7 @@
         [147,70,72]
       ],
       "park": [[150,41,43],[151,41,41],[152,41,41],[153,41,41],[154,41,41],[155,41,44],[156,41,44],[157,41,44]],
-      "playground": [[151,42,43],[152,42,43],[153,42,44],[154,42,44]]
+      "playground": [[151,42,45],[152,42,45],[153,42,45],[154,42,45]]
     },
     "buildings": [
       {"lot":[24,132,10,12],"district":"residential","variant":3830569752,"height":4,"condition":"lived_in"},
@@ -169,7 +169,6 @@
     ],
     "trees": [[59,148],[63,145]],
     "props": [
-      {"kind":"playground_frame","at":[1616,5384],"variant":70,"scale":1},
       {"kind":"tree","at":[1627.36,5403.85],"variant":3709591609,"scale":1.2426},
       {"kind":"tree","at":[1533.29,5330.9],"variant":2996779955,"scale":1.0016},
       {"kind":"sack","at":[2256,4976],"variant":0,"scale":1},

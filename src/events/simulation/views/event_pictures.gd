@@ -20,11 +20,10 @@ const MOUSE := "events/mouse"
 ## little differently rather than crossing legs it has no room to draw at this scale, read off
 ## `EventLook.gait_is_stepping()` the same way every other family's own `_b` table is.
 const MOUSE_B := "events/mouse_b"
-## The only generic here, and it is not a look: it is the *walker* half of a dog walker, which is a
-## picture of somebody holding a lead rather than a picture of nobody in particular. Every row draws
-## something of its own.
-const PERSON := "events/person"
-const YELLER := "events/yeller"
+## The man who walks his dog, his arm out to the leash.
+const DOG_WALKER := "illustrated/dog-walker/walk_south-east_8"
+## The man who shouts, one arm up and his mouth open.
+const YELLER := "illustrated/shouter/rant_south-east_5"
 const NEIGHBOR := "events/neighbor_front"
 const BUSKER := "events/busker"
 const POSTER_CREW := "events/poster_crew"
@@ -47,121 +46,46 @@ const GUNMAN := "events/gunman"
 ## convention, `docs/evidence/svg-vehicles-2026-09-10/facings.csv`. The four-way suffixed sets below
 ## it are each family's front, back and two diagonals, bound through `EventLook._draw_eight_view()`.
 ## Each family's unbound `_end.svg` stays on disk (see `docs/GRAPHICS.md`, the events table).
-const DELIVERY_VAN := "events/delivery_van"
-const DELIVERY_VAN_FRONT := "events/delivery_van_front"
-const DELIVERY_VAN_BACK := "events/delivery_van_back"
-const DELIVERY_VAN_FRONT_DIAGONAL := "events/delivery_van_front_diagonal"
-const DELIVERY_VAN_BACK_DIAGONAL := "events/delivery_van_back_diagonal"
-const FIRE_ENGINE := "events/fire_engine"
-const FIRE_ENGINE_FRONT := "events/fire_engine_front"
-const FIRE_ENGINE_BACK := "events/fire_engine_back"
-const FIRE_ENGINE_FRONT_DIAGONAL := "events/fire_engine_front_diagonal"
-const FIRE_ENGINE_BACK_DIAGONAL := "events/fire_engine_back_diagonal"
 const UNMARKED_VAN := "events/unmarked_van"
 const UNMARKED_VAN_FRONT := "events/unmarked_van_front"
 const UNMARKED_VAN_BACK := "events/unmarked_van_back"
 const UNMARKED_VAN_FRONT_DIAGONAL := "events/unmarked_van_front_diagonal"
 const UNMARKED_VAN_BACK_DIAGONAL := "events/unmarked_van_back_diagonal"
-## The night raid's van: `EventLook._draw_eight_view()` reads `RIOT_VAN_BY_VIEW` below through the
-## same octant/mirror convention `EightDirection` gives every other family. Its side picture is
-## authored facing west, the same as `unmarked_van` and `army_truck` below
-## (`docs/evidence/svg-vehicles-2026-09-10/facings.csv`), so it takes the same `side_faces_west`
-## override those two do.
-const RIOT_VAN := "events/riot_van"
-const RIOT_VAN_FRONT := "events/riot_van_front"
-const RIOT_VAN_BACK := "events/riot_van_back"
-const RIOT_VAN_FRONT_DIAGONAL := "events/riot_van_front_diagonal"
-const RIOT_VAN_BACK_DIAGONAL := "events/riot_van_back_diagonal"
 const ARMY_TRUCK := "events/army_truck"
 const ARMY_TRUCK_FRONT := "events/army_truck_front"
 const ARMY_TRUCK_BACK := "events/army_truck_back"
 const ARMY_TRUCK_FRONT_DIAGONAL := "events/army_truck_front_diagonal"
 const ARMY_TRUCK_BACK_DIAGONAL := "events/army_truck_back_diagonal"
 const FLAME := "events/flame"
-const BARRIER_SEGMENT := "events/barrier_segment"
-const BARRIER_SEGMENT_VERTICAL := "events/barrier_segment_vertical"
-const BARRIER_END := "events/barrier_end"
 const RUBBLE := "events/rubble"
-const CHECKPOINT_BLOCK := "events/checkpoint_block"
-const ROADBLOCK_SEGMENT := "events/roadblock_segment"
-const ROADBLOCK_SEGMENT_VERTICAL := "events/roadblock_segment_vertical"
-const ROADBLOCK_END := "events/roadblock_end"
-const CLOSING_ROADBLOCK_SEGMENT := "events/closing_roadblock_segment"
-const CLOSING_ROADBLOCK_SEGMENT_VERTICAL := "events/closing_roadblock_segment_vertical"
-const CLOSING_ROADBLOCK_END := "events/closing_roadblock_end"
-## The closing roadblock's screen-edge badge: one block of its barrier under the wire.
-const CLOSING_ROADBLOCK_BLOCK := "events/closing_roadblock_block"
 ## The disc under a guard of a roadblock where his long shadow cannot be drawn (`--polygon-shadows`): as
 ## person-sized as `alley_robbery`'s own `GroundShape.point(9.0)`, and not `def.ground_shape()`, which is the band's.
 const GUARD_SHADOW_RADIUS := 9.0
 
 const BARRICADE_PILE := "events/barricade_pile"
-const CAFE_TABLE := "events/cafe_table"
-const DOG := "events/dog"
+## The dog he walks, barking, and the dog that runs loose, from the side, for a thought and a badge: one of the pictures the
+## street shows of each, cut to what is drawn on it, since the empty part of a canvas would make it small there.
+const WALKED_DOG := "illustrated/walked-dog/badge"
+const LOOSE_DOG := "illustrated/loose-dog/badge"
 const CYCLIST := "events/cyclist"
-const STALL := "events/stall"
-const LEAF_BLOWER := "events/leaf_blower"
+## The man with the leaf blower, the tube straight ahead of him.
+const LEAF_BLOWER := "illustrated/sweeper/stand_east_10"
 const PIGEON := "events/pigeon"
 const PIGEON_DOWN := "events/pigeon_down"
-const ICE_CREAM_VAN := "events/ice_cream_van"
-const ICE_CREAM_VAN_FRONT := "events/ice_cream_van_front"
-const ICE_CREAM_VAN_BACK := "events/ice_cream_van_back"
-const ICE_CREAM_VAN_FRONT_DIAGONAL := "events/ice_cream_van_front_diagonal"
-const ICE_CREAM_VAN_BACK_DIAGONAL := "events/ice_cream_van_back_diagonal"
-const LORRY := "events/lorry"
-const LORRY_FRONT := "events/lorry_front"
-const LORRY_BACK := "events/lorry_back"
-const LORRY_FRONT_DIAGONAL := "events/lorry_front_diagonal"
-const LORRY_BACK_DIAGONAL := "events/lorry_back_diagonal"
-const CHARGING_DOG := "events/charging_dog"
+## The dog that comes at her, in its run from the side, in the same way, with a pale line round it: it is black and so is
+## the badge's ground.
+const CHARGING_DOG := "illustrated/charging-dog/badge"
 const CHATTING_MOTHER_WALKING := "events/chatting_mother_walking"
 ## Seal pictures — see `SealPlanner` and `docs/DECISIONS.md`, "Eight seal pictures".
 const FALLEN_TREE := "events/fallen_tree"
-const CAR_ACCIDENT := "events/car_accident"
-const CAR_ACCIDENT_SHADOW := "events/car_accident_shadow"
-const SKIP := "events/skip"
 ## The food cart: its side, laid on an east-west street, and its end, laid on a north-south one, so
 ## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
-const SCAFFOLDING := "events/scaffolding"
-const BURST_MAIN := "events/burst_water_main"
-const MOVING_VAN := "events/moving_van"
-const MOVING_VAN_VERTICAL := "events/moving_van_vertical"
-## The moving van seen from its front, for the van headed down the screen: its cab toward her, the
-## ramp out of sight behind it.
-const MOVING_VAN_FRONT := "events/moving_van_front"
-const BURNT_OUT_CAR := "events/burnt_out_car"
-const BURNT_OUT_CAR_VERTICAL := "events/burnt_out_car_vertical"
-## The repair van's three crews, each a side picture for an east-west street and an end picture
-## for a north-south one, in the order of `EventInstance.picture_variant()` (sewer, cable,
-## power), and its badge: the guard frame over the manhole with two cones, no van.
-const REPAIR_VAN_SIDES: Array[String] = ["events/repair_van_sewer", "events/repair_van_cable",
-		"events/repair_van_power"]
-const REPAIR_VAN_ENDS: Array[String] = ["events/repair_van_sewer_end",
-		"events/repair_van_cable_end", "events/repair_van_power_end"]
-const REPAIR_SITE := "events/repair_site"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
-const WORKS_FENCE := "events/works_fence"
-## Directional siblings for the four whole-street scenes. Vehicles and upright props are authored
+## Directional sibling for the whole-street scene, the fallen tree. It is authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
-const CAR_ACCIDENT_VERTICAL := "events/car_accident_vertical"
-const CAR_ACCIDENT_VERTICAL_SHADOW := "events/car_accident_vertical_shadow"
-const BURST_MAIN_VERTICAL := "events/burst_water_main_vertical"
-const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
-## The crash's and the burst main's second frames, one per street axis: the same canvas and every
-## pixel of the scene but the moving part — the crash's smoke one puff further up, the main's
-## fountain surging and splashing on the rims. `wide_scene_texture()` picks them off
-## `EventLook.idle_is_stepping()`, on the two periods below, since neither scene ever moves.
-const CAR_ACCIDENT_B := "events/car_accident_b"
-const CAR_ACCIDENT_VERTICAL_B := "events/car_accident_vertical_b"
-const BURST_MAIN_B := "events/burst_water_main_b"
-const BURST_MAIN_VERTICAL_B := "events/burst_water_main_vertical_b"
-## A puff of smoke's own tempo: slow enough that the smoke reads as rising rather than flickering.
-const CAR_ACCIDENT_SMOKE_PERIOD := 1.2
-## A splash's: water under pressure surges quickly, so the fountain beats faster than the smoke.
-const BURST_MAIN_SPLASH_PERIOD := 0.5
 
 # ---------------------------------------------------------- eight-view families ---
 # Every family below shares the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd
@@ -176,41 +100,8 @@ const EIGHT_VIEW_BY_SECTOR: Array[String] = [
 	"back_diagonal", "back", "back_diagonal",
 ]
 
-const PERSON_BY_VIEW := {
-	"front": "events/person_front",
-	"back": "events/person_back",
-	"side": "events/person_side",
-	"front_diagonal": "events/person_front_diagonal",
-	"back_diagonal": "events/person_back_diagonal",
-}
-## Feet-passing companion to `PERSON_BY_VIEW`, the walker frame-authoring rule applied to the dog
-## walker's own body: cardinal and side views lift the coat and head one pixel and cross the legs
-## and shoes, the two diagonals leave everything but the legs untouched. See
-## `EventLook.gait_is_stepping()`.
-const PERSON_BY_VIEW_B := {
-	"front": "events/person_front_b",
-	"back": "events/person_back_b",
-	"side": "events/person_side_b",
-	"front_diagonal": "events/person_front_diagonal_b",
-	"back_diagonal": "events/person_back_diagonal_b",
-}
-const YELLER_BY_VIEW := {
-	"front": "events/yeller_front",
-	"back": "events/yeller_back",
-	"side": "events/yeller_side",
-	"front_diagonal": "events/yeller_front_diagonal",
-	"back_diagonal": "events/yeller_back_diagonal",
-}
-## See `PERSON_BY_VIEW_B` above for the frame-authoring rule.
-const YELLER_BY_VIEW_B := {
-	"front": "events/yeller_front_b",
-	"back": "events/yeller_back_b",
-	"side": "events/yeller_side_b",
-	"front_diagonal": "events/yeller_front_diagonal_b",
-	"back_diagonal": "events/yeller_back_diagonal_b",
-}
 ## The neighbor, the passer-by's own body in work clothes (`docs/GRAPHICS.md`, the neighbor): the
-## same five views and the same feet-passing frames, so the gait is the dog walker's own.
+## same five views and the same feet-passing frames.
 const NEIGHBOR_BY_VIEW := {
 	"front": "events/neighbor_front",
 	"back": "events/neighbor_back",
@@ -218,6 +109,9 @@ const NEIGHBOR_BY_VIEW := {
 	"front_diagonal": "events/neighbor_front_diagonal",
 	"back_diagonal": "events/neighbor_back_diagonal",
 }
+## His feet passing, the rule every second frame of a figure on two legs follows: cardinal and side views lift the coat and
+## head one pixel and cross the legs and shoes, the two diagonals leave everything but the legs untouched. See
+## `EventLook.gait_is_stepping()`.
 const NEIGHBOR_BY_VIEW_B := {
 	"front": "events/neighbor_front_b",
 	"back": "events/neighbor_back_b",
@@ -272,31 +166,6 @@ const POSTER_CREW_SQUARE_BY_VIEW := {
 	"front_diagonal": "events/poster_crew_square_front_diagonal",
 	"back_diagonal": "events/poster_crew_square_back_diagonal",
 }
-## Where a cafe's sitter sits from the middle of the table it sits at: `CAFE_SEAT_ALONG` of the table's
-## length along the frontage toward the chair, and `CAFE_SEAT_LIFT` px up the screen, a fixed screen-depth
-## nudge that puts the sitter visibly behind the table whichever way the frontage runs. The street seats
-## every sitter by it (`RankLook._cafe_seat()`), and a thought about the cafe seats its one sitter by it
-## (`thought_picture_of()`), so the cloud's table and sitter stand as the street's do.
-const CAFE_SEAT_ALONG := 0.26
-const CAFE_SEAT_LIFT := 7.0
-const CAFE_SITTER_BY_VIEW := {
-	"front": "events/cafe_sitter_front",
-	"back": "events/cafe_sitter_back",
-	"side": "events/cafe_sitter_side",
-	"front_diagonal": "events/cafe_sitter_front_diagonal",
-	"back_diagonal": "events/cafe_sitter_back_diagonal",
-}
-## A lean, not a stride: the sitters never move, so this alternates on
-## `EventLook.idle_is_stepping()`'s own timer rather than on `EventLook.gait_is_stepping()`'s distance.
-## Everything but the lap/table-contact stays put; the seated body above it leans a couple of pixels
-## — see the SVG's own comment.
-const CAFE_SITTER_BY_VIEW_B := {
-	"front": "events/cafe_sitter_front_b",
-	"back": "events/cafe_sitter_back_b",
-	"side": "events/cafe_sitter_side_b",
-	"front_diagonal": "events/cafe_sitter_front_diagonal_b",
-	"back_diagonal": "events/cafe_sitter_back_diagonal_b",
-}
 const PROTESTER_BY_VIEW := {
 	"front": "events/protester_front",
 	"back": "events/protester_back",
@@ -304,7 +173,7 @@ const PROTESTER_BY_VIEW := {
 	"front_diagonal": "events/protester_front_diagonal",
 	"back_diagonal": "events/protester_back_diagonal",
 }
-## The plain rank's own stride — see `PERSON_BY_VIEW_B` for the rule. The eight
+## The plain rank's own stride — see `NEIGHBOR_BY_VIEW_B` for the rule. The eight
 ## `protester_point_*` poses stay single; `RankLook._draw_protest()` only reaches this table when
 ## `protester_texture()` answers its own `PROTESTER` sentinel.
 const PROTESTER_BY_VIEW_B := {
@@ -314,28 +183,10 @@ const PROTESTER_BY_VIEW_B := {
 	"front_diagonal": "events/protester_front_diagonal_b",
 	"back_diagonal": "events/protester_back_diagonal_b",
 }
-const LEAF_BLOWER_BY_VIEW := {
-	"front": "events/leaf_blower_front",
-	"back": "events/leaf_blower_back",
-	"side": "events/leaf_blower_side",
-	"front_diagonal": "events/leaf_blower_front_diagonal",
-	"back_diagonal": "events/leaf_blower_back_diagonal",
-}
-## See `PERSON_BY_VIEW_B` for the frame-authoring rule. `leaf_blower` never moves today, so this
-## is never actually reached in play — wired for uniformity the way `lorry`'s own diagonal views
-## are, in case a future site ever turns him.
-const LEAF_BLOWER_BY_VIEW_B := {
-	"front": "events/leaf_blower_front_b",
-	"back": "events/leaf_blower_back_b",
-	"side": "events/leaf_blower_side_b",
-	"front_diagonal": "events/leaf_blower_front_diagonal_b",
-	"back_diagonal": "events/leaf_blower_back_diagonal_b",
-}
-
 ## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), nobody for a look drawn by hand in
 ## the tables of this file: the policeman, the robber and the guard, who come after her (`PursuerLook`), the guard posted at a
-## roadblock (`RoadblockLook`) and at a checkpoint (`CheckpointLook`), and the robber running from the policeman in the street chase
-## (`FigureLook._draw_street_chase()`). The first of them stands at the event's own place, or where
+## roadblock (`RoadblockLook`) and at a checkpoint (`CheckpointLook`), the robber running from the policeman in the street chase
+## (`FigureLook._draw_street_chase()`), the man who shouts (`FigureLook._draw_shouter()`), the man who walks his dog and that dog (`DogWalkerLook`), the loose dog (`LooseDogLook`) and the dog that comes at her (`ChargingDogLook`). The first of them stands at the event's own place, or where
 ## `EventFootprints.wherever_he_stands()` says. They are drawn with no bob, since their legs carry them.
 static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 	match look:
@@ -345,10 +196,20 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 			return [ModelledFigure.robber()]
 		EventDef.Look.STREET_CHASE:
 			return [ModelledFigure.robber(), ModelledFigure.policeman()]
+		EventDef.Look.YELLER:
+			return [ModelledFigure.shouter()]
+		EventDef.Look.DOG_WALKER:
+			return [ModelledFigure.dog_walker(), ModelledFigure.walked_dog()]
+		EventDef.Look.LOOSE_DOG:
+			return [ModelledFigure.loose_dog()]
+		EventDef.Look.CHARGING_DOG:
+			return [ModelledFigure.charging_dog()]
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
-				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.ROADBLOCK, \
-				EventDef.Look.CLOSING_ROADBLOCK, EventDef.Look.CHECKPOINT_HUT:
+				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.CHECKPOINT_HUT:
 			return [ModelledFigure.guard()]
+		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
+			# Whichever of the two stands at it, by the day (`EventSurroundings.guards_walk_the_city()`).
+			return [ModelledFigure.guard(), ModelledFigure.policeman()]
 		_:
 			return []
 
@@ -361,8 +222,49 @@ const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 ## The same of a guard who comes after her, who is taken to be as wide as his outstretched arm.
 const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 
+## The size the man who shouts is taken to be, and the man with the leaf blower.
+const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
+const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
+
+## The size a roadblock's row is taken to be high and deep over the length it closes, a checkpoint's booth without the
+## pipe and the lamps on its roof, and a boom with its arm down: she has met one of them once that much of it is in her view,
+## whatever stands above it (`EncounterWatch`, `EventManager.sees_plainly()`).
+const BARRIER_STANDS_AS := Vector2(22.0, 30.0)
+const BOOTH_STANDS_AS := Vector2(56.0, 56.0)
+const BOOM_STANDS_AS := Vector2(92.0, 62.0)
+
+## The size the man who walks his dog is taken to be, without the dog, the loose dog, the dog that comes at her, and that
+## dog as it warns.
+const DOG_WALKER_STANDS_AS := Vector2(18.0, 42.0)
+const LOOSE_DOG_STANDS_AS := Vector2(26.0, 20.0)
+const CHARGING_DOG_STANDS_AS := Vector2(40.0, 22.0)
+const CHARGING_DOG_WARNS_AS := Vector2(40.0, 28.0)
+
+## **The size the dog that is sent at her has as it is put down just out of her sight**, standing on its feet. Its long shadow
+## reaches further than that, and is drawn in under it until it has run some way (`ChargingDogLook._shadow_is_drawn_in()`):
+## where it is put down decides when it reaches her, and day 3's lesson keeps its timing.
+const CHARGING_DOG_ARRIVES_AS := Vector2(40.0, 28.0)
+
+## The size `look` is put down by where it is sent at her and draws itself within that until it has come some way; nothing
+## for a look that is put down by all it can draw, which is every other.
+static func arrives_as(look: EventDef.Look) -> Vector2:
+	return CHARGING_DOG_ARRIVES_AS if look == EventDef.Look.CHARGING_DOG else Vector2.ZERO
+
+## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
+## with the leaf blower, his machine and the air out of it (`LeafBlowerLook.box()`), the dog ahead of the man who walks it
+## (`DogWalkerLook.box()`), and the leash a loose dog drags, `trails` px long (`LooseDogLook.box()`). Empty for every other look.
+static func drawn_round_its_feet(look: EventDef.Look, trails := 0.0) -> Rect2:
+	match look:
+		EventDef.Look.LEAF_BLOWER:
+			return LeafBlowerLook.box()
+		EventDef.Look.DOG_WALKER:
+			return DogWalkerLook.box()
+		EventDef.Look.LOOSE_DOG:
+			return LooseDogLook.box(trails)
+	return Rect2()
+
 ## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
-## px: its badge's, and for somebody drawn from a model a size of his own. Empty for a look with no picture.
+## px: its badge's, and for somebody drawn from a model, a roadblock and what stands at a checkpoint a size of its own. Empty for a look with no picture.
 static func stands_as(look: EventDef.Look) -> Vector2:
 	match look:
 		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE, \
@@ -371,6 +273,22 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE:
 			return CHASING_GUARD_STANDS_AS
+		EventDef.Look.YELLER:
+			return SHOUTER_STANDS_AS
+		EventDef.Look.LEAF_BLOWER:
+			return LEAF_BLOWER_STANDS_AS
+		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
+			return BARRIER_STANDS_AS
+		EventDef.Look.CHECKPOINT_HUT:
+			return BOOTH_STANDS_AS
+		EventDef.Look.CHECKPOINT_GATE:
+			return BOOM_STANDS_AS
+		EventDef.Look.DOG_WALKER:
+			return DOG_WALKER_STANDS_AS
+		EventDef.Look.LOOSE_DOG:
+			return LOOSE_DOG_STANDS_AS
+		EventDef.Look.CHARGING_DOG:
+			return CHARGING_DOG_STANDS_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
@@ -410,7 +328,7 @@ const CHATTING_MOTHER_WALKING_BY_VIEW := {
 	"front_diagonal": "events/chatting_mother_walking_front_diagonal",
 	"back_diagonal": "events/chatting_mother_walking_back_diagonal",
 }
-## The pacing walk's own stride — see `PERSON_BY_VIEW_B`. The talking posture stays single: she is
+## The pacing walk's own stride — see `NEIGHBOR_BY_VIEW_B`. The talking posture stays single: she is
 ## frozen for the whole of a conversation, `is_chatting()`'s own meaning.
 const CHATTING_MOTHER_WALKING_BY_VIEW_B := {
 	"front": "events/chatting_mother_walking_front_b",
@@ -463,7 +381,7 @@ const CAT_RUNNING_BY_VIEW := {
 	"front_diagonal": "events/cat_running_front_diagonal",
 	"back_diagonal": "events/cat_running_back_diagonal",
 }
-## The dash's own stride. Unlike the humanoid families (`PERSON_BY_VIEW_B`), a quadruped's low
+## The dash's own stride. Unlike the humanoid families (`NEIGHBOR_BY_VIEW_B`), a quadruped's low
 ## silhouette has no coat or head to lift, so every view here only shifts the leg marks — the
 ## distance-driven bob (`EventLook.current_bob()`) still supplies the vertical motion cue. The
 ## crouched posture stays single: it is the telegraph, held still.
@@ -474,84 +392,7 @@ const CAT_RUNNING_BY_VIEW_B := {
 	"front_diagonal": "events/cat_running_front_diagonal_b",
 	"back_diagonal": "events/cat_running_back_diagonal_b",
 }
-const DOG_BY_VIEW := {
-	"front": "events/dog_front",
-	"back": "events/dog_back",
-	"side": DOG,
-	"front_diagonal": "events/dog_front_diagonal",
-	"back_diagonal": "events/dog_back_diagonal",
-}
-## Shared by the dog walker's own dog and the loose dog — see `CAT_RUNNING_BY_VIEW_B` for why a
-## quadruped's b frame only shifts the legs.
-const DOG_BY_VIEW_B := {
-	"front": "events/dog_front_b",
-	"back": "events/dog_back_b",
-	"side": "events/dog_b",
-	"front_diagonal": "events/dog_front_diagonal_b",
-	"back_diagonal": "events/dog_back_diagonal_b",
-}
-## The normal dog's third picture per view — the dog walker's and the loose dog's, not the
-## charging dog's — so it walks step, rest, opposite step, rest (teal-marmot). What a c picture
-## *is* depends on the view, and `dog_picture()` is the one place that says so.
-const DOG_BY_VIEW_C := {
-	"front": "events/dog_front_c",
-	"back": "events/dog_back_c",
-	"side": "events/dog_c",
-	"front_diagonal": "events/dog_front_diagonal_c",
-	"back_diagonal": "events/dog_back_diagonal_c",
-}
 
-## Which of the normal dog's three pictures a view draws on a beat of its four-beat walk: the
-## first step while `stepping` in the first half of the stride, the opposite step while `stepping`
-## in the second, and the rest pose whenever it is not stepping — between the two steps, and for
-## as long as it stands still. **The rest and the opposite step are different tables per view.**
-## The side and both diagonals rest on their b picture (legs gathered under the body) and take the
-## opposite step on c; front and back already alternate their diagonal leg pairs between a and b,
-## so their c picture is the square neutral stance and is their rest.
-static func dog_picture(view: String, stepping: bool, second_half: bool) -> String:
-	var cardinal := view == "front" or view == "back"
-	if not stepping:
-		return DOG_BY_VIEW_C[view] if cardinal else DOG_BY_VIEW_B[view]
-	if not second_half:
-		return DOG_BY_VIEW[view]
-	return DOG_BY_VIEW_B[view] if cardinal else DOG_BY_VIEW_C[view]
-
-const CHARGING_DOG_BY_VIEW := {
-	"front": "events/charging_dog_front",
-	"back": "events/charging_dog_back",
-	"side": CHARGING_DOG,
-	"front_diagonal": "events/charging_dog_front_diagonal",
-	"back_diagonal": "events/charging_dog_back_diagonal",
-}
-## See `CAT_RUNNING_BY_VIEW_B`.
-const CHARGING_DOG_BY_VIEW_B := {
-	"front": "events/charging_dog_front_b",
-	"back": "events/charging_dog_back_b",
-	"side": "events/charging_dog_b",
-	"front_diagonal": "events/charging_dog_front_diagonal_b",
-	"back_diagonal": "events/charging_dog_back_diagonal_b",
-}
-## **The dog that waits for her has a stage of its own on each side of the gallop** (inbox #698 in
-## velvet-marten; inbox #722 in polite-toad): sitting, ears soft and tail on the ground, while it
-## waits, and up on four stiff legs with its hackles raised and its jaw shut on its teeth while it
-## stands for its notice, the open red jaw kept for the charge. Each is one still picture, since
-## nobody walks but the robber, on the gallop's own canvases and bottom-centre anchor, so the swap
-## does not move the dog. Drawn from the SVGs: the gallop keeps its comic transfers (inbox #748 in
-## woolly-penguin).
-const CHARGING_DOG_RESTING_BY_VIEW := {
-	"front": "events/charging_dog_resting_front",
-	"back": "events/charging_dog_resting_back",
-	"side": "events/charging_dog_resting",
-	"front_diagonal": "events/charging_dog_resting_front_diagonal",
-	"back_diagonal": "events/charging_dog_resting_back_diagonal",
-}
-const CHARGING_DOG_ALERT_BY_VIEW := {
-	"front": "events/charging_dog_alert_front",
-	"back": "events/charging_dog_alert_back",
-	"side": "events/charging_dog_alert",
-	"front_diagonal": "events/charging_dog_alert_front_diagonal",
-	"back_diagonal": "events/charging_dog_alert_back_diagonal",
-}
 const CYCLIST_BY_VIEW := {
 	"front": "events/cyclist_front",
 	"back": "events/cyclist_back",
@@ -671,42 +512,12 @@ const SCHOOLCHILD_B_BY_VIEW_B := {
 }
 ## The vehicle-scale families below share the same five-view shape as every family above, but not
 ## all of them share its mirror convention: `docs/evidence/svg-vehicles-2026-09-10/README.md` — "the
-## existing delivery van, fire engine, unmarked van, riot van, army truck and moving van side
+## existing delivery van, unmarked van, riot van, army truck and moving van side
 ## pictures visibly place the cab at the left" — so their single `"side"` picture is authored facing
 ## **west**, backwards from every side picture above. `EventLook._draw_eight_view()`'s own
 ## `side_faces_west` parameter is the one bit that reads, per family, from `facings.csv`'s
 ## `mirror_x` column rather than being assumed; every front, back and diagonal view is unaffected;
 ## each is its own picture for its own compass point regardless of which way the side view faces.
-const DELIVERY_VAN_BY_VIEW := {
-	"front": DELIVERY_VAN_FRONT,
-	"back": DELIVERY_VAN_BACK,
-	"side": DELIVERY_VAN,
-	"front_diagonal": DELIVERY_VAN_FRONT_DIAGONAL,
-	"back_diagonal": DELIVERY_VAN_BACK_DIAGONAL,
-}
-const FIRE_ENGINE_BY_VIEW := {
-	"front": FIRE_ENGINE_FRONT,
-	"back": FIRE_ENGINE_BACK,
-	"side": FIRE_ENGINE,
-	"front_diagonal": FIRE_ENGINE_FRONT_DIAGONAL,
-	"back_diagonal": FIRE_ENGINE_BACK_DIAGONAL,
-}
-## East-authored, like `CYCLIST_BY_VIEW` above — no `side_faces_west` override at the call site.
-const ICE_CREAM_VAN_BY_VIEW := {
-	"front": ICE_CREAM_VAN_FRONT,
-	"back": ICE_CREAM_VAN_BACK,
-	"side": ICE_CREAM_VAN,
-	"front_diagonal": ICE_CREAM_VAN_FRONT_DIAGONAL,
-	"back_diagonal": ICE_CREAM_VAN_BACK_DIAGONAL,
-}
-## East-authored — see `ICE_CREAM_VAN_BY_VIEW` above.
-const LORRY_BY_VIEW := {
-	"front": LORRY_FRONT,
-	"back": LORRY_BACK,
-	"side": LORRY,
-	"front_diagonal": LORRY_FRONT_DIAGONAL,
-	"back_diagonal": LORRY_BACK_DIAGONAL,
-}
 const UNMARKED_VAN_BY_VIEW := {
 	"front": UNMARKED_VAN_FRONT,
 	"back": UNMARKED_VAN_BACK,
@@ -721,16 +532,6 @@ const ARMY_TRUCK_BY_VIEW := {
 	"front_diagonal": ARMY_TRUCK_FRONT_DIAGONAL,
 	"back_diagonal": ARMY_TRUCK_BACK_DIAGONAL,
 }
-## Drawn with `side_faces_west` set (`EventVehicleLook`) — west-authored like
-## `UNMARKED_VAN_BY_VIEW` and `ARMY_TRUCK_BY_VIEW` above, see that pair's own doc comment — so the
-## side view mirrors on **east** to match `facings.csv`'s recorded `mirror_x`.
-const RIOT_VAN_BY_VIEW := {
-	"front": RIOT_VAN_FRONT,
-	"back": RIOT_VAN_BACK,
-	"side": RIOT_VAN,
-	"front_diagonal": RIOT_VAN_FRONT_DIAGONAL,
-	"back_diagonal": RIOT_VAN_BACK_DIAGONAL,
-}
 
 ## **The vehicles that move roll on wheels that stay on the ground** (PLAYTEST-56). Each of these
 ## looks' five views is drawn as its ordinary picture — the body — and a wheels picture on the
@@ -738,26 +539,12 @@ const RIOT_VAN_BY_VIEW := {
 ## `EventLook.current_bob()` so the lift `EventLook.draw()` gives the whole drawing reaches the
 ## body alone. The parked delivery and ice-cream vans never move, so their pictures keep their
 ## wheels and sit still.
-const FIRE_ENGINE_WHEELS_BY_VIEW := {
-	"front": "events/fire_engine_front_wheels",
-	"back": "events/fire_engine_back_wheels",
-	"side": "events/fire_engine_wheels",
-	"front_diagonal": "events/fire_engine_front_diagonal_wheels",
-	"back_diagonal": "events/fire_engine_back_diagonal_wheels",
-}
 const UNMARKED_VAN_WHEELS_BY_VIEW := {
 	"front": "events/unmarked_van_front_wheels",
 	"back": "events/unmarked_van_back_wheels",
 	"side": "events/unmarked_van_wheels",
 	"front_diagonal": "events/unmarked_van_front_diagonal_wheels",
 	"back_diagonal": "events/unmarked_van_back_diagonal_wheels",
-}
-const RIOT_VAN_WHEELS_BY_VIEW := {
-	"front": "events/riot_van_front_wheels",
-	"back": "events/riot_van_back_wheels",
-	"side": "events/riot_van_wheels",
-	"front_diagonal": "events/riot_van_front_diagonal_wheels",
-	"back_diagonal": "events/riot_van_back_diagonal_wheels",
 }
 const ARMY_TRUCK_WHEELS_BY_VIEW := {
 	"front": "events/army_truck_front_wheels",
@@ -766,113 +553,32 @@ const ARMY_TRUCK_WHEELS_BY_VIEW := {
 	"front_diagonal": "events/army_truck_front_diagonal_wheels",
 	"back_diagonal": "events/army_truck_back_diagonal_wheels",
 }
-const LORRY_WHEELS_BY_VIEW := {
-	"front": "events/lorry_front_wheels",
-	"back": "events/lorry_back_wheels",
-	"side": "events/lorry_wheels",
-	"front_diagonal": "events/lorry_front_diagonal_wheels",
-	"back_diagonal": "events/lorry_back_diagonal_wheels",
-}
 const WHEELS_BY_LOOK := {
-	EventDef.Look.FIRE_ENGINE: FIRE_ENGINE_WHEELS_BY_VIEW,
 	EventDef.Look.UNMARKED_VAN: UNMARKED_VAN_WHEELS_BY_VIEW,
-	EventDef.Look.RIOT_VAN: RIOT_VAN_WHEELS_BY_VIEW,
 	EventDef.Look.ARMY_TRUCK: ARMY_TRUCK_WHEELS_BY_VIEW,
-	EventDef.Look.LORRY: LORRY_WHEELS_BY_VIEW,
 }
 ## The wheels pictures drawn under their body rather than over it: the end views of the 34x50
 ## trucks and vans, whose tyres stand out along both flanks and whose body was always drawn over
 ## their inner edge. Every other wheels picture is drawn over its body, the order each tyre had
 ## when it was part of the one picture — so a vehicle at rest is the same pixels either way.
 const WHEELS_BEHIND_THE_BODY: Array[String] = [
-	"events/fire_engine_front_wheels", "events/fire_engine_back_wheels",
 	"events/unmarked_van_front_wheels", "events/unmarked_van_back_wheels",
-	"events/riot_van_front_wheels", "events/riot_van_back_wheels",
 	"events/army_truck_front_wheels", "events/army_truck_back_wheels",
-	"events/lorry_front_wheels", "events/lorry_back_wheels",
 ]
 
-## **The vehicles rendered from a model** (`ModelledVehicle`), by look: each has pictures of its own
-## for all eight ways, a long shadow, and numbers of its own, and everything below that asks a table
-## about a vehicle asks this one first. A vehicle that gets a model hands over its family here and
-## leaves the tables of drawings above.
-##
-## - **The police car** (inbox #2242 in dappled-kestrel): the side's wheels touch the bottom row of
-##   its canvas, and every other view ends two rows above its own, the margins the crowd's car leaves
-##   (`CarLook.CANVAS_BOTTOM_MARGIN`). It stands as 46 by 26, its body seen from the side without the
-##   roof the picture shows over it.
-const MODELLED_VEHICLES := {
-	EventDef.Look.POLICE_CAR: {
-		"name": "police_car",
-		"canvas_margins": {
-			"front": 2.0,
-			"back": 2.0,
-			"side": 0.0,
-			"front_diagonal": 2.0,
-			"back_diagonal": 2.0,
-		},
-		"ground_point_on_the_shadow": Vector2(27.0, 24.0),
-		"stands_as": Vector2(46.0, 26.0),
-		# The bar on its roof is seen from everywhere, the two lamps in its grille from in front: headed
-		# south-east, south and south-west.
-		"lamps": {
-			&"bar_1_blue": [], &"bar_1_white": [], &"bar_2_red": [], &"bar_2_white": [], &"bar_3_red": [],
-			&"bar_4_red": [], &"bar_4_white": [], &"bar_5_blue": [], &"bar_5_white": [],
-			&"grille_left": [1, 2, 3], &"grille_right": [1, 2, 3],
-		},
-	},
-}
-
-## The fire engine's lamps (`VehicleLamps`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
-## seen in: the two on each front corner of the roof from everywhere, the two in the middle of its front
-## edge and the two over the headlights from in front, the pairs at its back from the side and from behind.
-## `fire_engine_lamp()` names its picture.
-const FIRE_ENGINE_LAMPS := {
-	&"1": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"2": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"3": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"4": ["front", "back", "side", "front_diagonal", "back_diagonal"],
-	&"m_left": ["front", "front_diagonal"],
-	&"m_right": ["front", "front_diagonal"],
-	&"front_left": ["front", "front_diagonal"],
-	&"front_right": ["front", "front_diagonal"],
-	&"rear_red": ["back", "side", "back_diagonal"],
-	&"rear_blue": ["back", "side", "back_diagonal"],
-}
-
-## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
+## The pictures of the model `look` is drawn from while it drives, or null for a look that is drawn another way: the row
+## of the vehicles' table for it (`VehicleKit.driving_as()`). Everything below that asks a table about a vehicle asks
+## this one first. A vehicle that gets a model leaves the tables of drawings above.
 static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
-	if not MODELLED_VEHICLES.has(look):
-		return null
-	var family: Dictionary = MODELLED_VEHICLES[look]
-	var name: String = family["name"]
-	var canvas_margins: Dictionary = family["canvas_margins"]
-	var ground_point_on_the_shadow: Vector2 = family["ground_point_on_the_shadow"]
-	var stands_as: Vector2 = family["stands_as"]
-	var lamps: Dictionary[StringName, Array] = {}
-	lamps.assign(family["lamps"] as Dictionary)
-	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as, lamps)
-
-## The fire engine's `lamp` while it shines, laid over its picture of `view` on the same canvas, or empty
-## where that view does not show it.
-static func fire_engine_lamp(lamp: StringName, view: String) -> String:
-	var views: Array = FIRE_ENGINE_LAMPS[lamp]
-	if view not in views:
-		return ""
-	var picture: String = FIRE_ENGINE_BY_VIEW[view]
-	return picture + "_lamp_" + lamp
+	var kit := VehicleKit.driving_as(look)
+	return ModelledVehicle.new(kit) if kit != null else null
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
 ## (`RollingWheels`).
 static func rolls_on_its_wheels(look: EventDef.Look) -> bool:
-	return MODELLED_VEHICLES.has(look) or WHEELS_BY_LOOK.has(look)
+	return VehicleKit.driving_as(look) != null or WHEELS_BY_LOOK.has(look)
 
-## The region door's own kit — see `RegionPlanner` and `docs/CITY.md`, "Regions and the wall".
-const HUT_NORTH := "checkpoints/hut_north"
-const HUT_SOUTH := "checkpoints/hut_south"
-const HUT_EAST := "checkpoints/hut_east"
-const HUT_WEST := "checkpoints/hut_west"
 ## **The passer-by a man holds** (`art/events/held_passer_by_*`), on an 18x38 canvas, feet at
 ## the bottom-centre: the walker's coat in a `body` layer in its tintable white and greys, which is
 ## drawn multiplied by the taken walker's coat (`EventInstance.held_coat()`) as a walker's is, and an
@@ -923,11 +629,6 @@ const HELD_AT_BY_VIEW := {
 ## The radius of the shadow under a held passer-by: a crowd walker's own, a 7px point.
 const HELD_SHADOW_RADIUS := 7.0
 
-const BOOM_GATE_NS_LOWERED := "checkpoints/boom_gate_ns_lowered"
-const BOOM_GATE_NS_RAISED := "checkpoints/boom_gate_ns_raised"
-const BOOM_GATE_EW_LOWERED := "checkpoints/boom_gate_ew_lowered"
-const BOOM_GATE_EW_RAISED := "checkpoints/boom_gate_ew_raised"
-
 ## The basement vent's blow, and the one picture in the catalogue that is a *volume* of air rather
 ## than a body: `steam.svg` is the cloud alone on a 32×48 canvas, standing on the middle of the
 ## floor grate it rises out of.
@@ -953,7 +654,7 @@ const STEAM_GRATE := "events/steam_grate"
 const MAST := "events/mast"
 const MAST_LAMP := "events/mast_lamp"
 const SOUND_PULSE := "events/sound_pulse"
-## `mast.svg`'s own horn housing, read off the source the way `HUT_ANCHOR` is — where the lamp
+## `mast.svg`'s own horn housing, read off the source — where the lamp
 ## sits and where the arcs rise from, both measured from the mast's own bottom-centre ground point.
 const MAST_LAMP_AT := Vector2(0.0, -44.0)
 const MAST_PULSE_AT := Vector2(0.0, -48.0)
@@ -977,33 +678,6 @@ const LANE_CRATER_ANCHOR := Vector2(16.0, 16.0)
 ## only in the badge (`LookSpec.is_drawn_in_the_world()`): the explosion goes off out of her sight, and what
 ## she meets on the street afterwards is the crater, `IMPACT_CRATER`.
 const EXPLOSION := "events/explosion"
-## The hut's own documented ground anchor, read out of the SVG's own comment rather than
-## assumed — it is not `Sprites.draw_standing`'s bottom-centre: the hut's doorway sits a few
-## pixels short of the canvas's own bottom edge. See `EventLook._draw_at_anchor`.
-const HUT_ANCHOR := Vector2(28.0, 52.0)
-
-## A boom's two posts, as the ground point each of them stands on in its own canvas — the near
-## post is the `ground anchor` the SVG documents, the far one is the receiving post at the other
-## end of the arm, read off the same post box and base plate the near one is read off. Both states
-## of each boom put its posts in exactly these places, which is what keeps a raised bar registered
-## with the lowered one it replaces.
-const BOOM_NS_NEAR_POST := Vector2(84.0, 59.0)
-const BOOM_NS_FAR_POST := Vector2(5.0, 55.0)
-const BOOM_EW_NEAR_POST := Vector2(21.0, 88.0)
-const BOOM_EW_FAR_POST := Vector2(18.5, 12.0)
-## **A boom hangs from its body's ground point midway between its two posts, not from one of
-## them.** A gate is sited on the middle of the carriageway — `RegionPlanner._add_door_bodies`
-## puts it on the road's own centre line between the two huts — and a picture hung by the near
-## post alone puts its whole arm to one side of that point: on the kerb, with the lanes it exists
-## to bar left open underneath it. Anchored between the posts, each post lands just outside a kerb
-## and the arm crosses the lanes, which is the shape the picture was drawn as.
-const BOOM_NS_ANCHOR := (BOOM_NS_NEAR_POST + BOOM_NS_FAR_POST) * 0.5
-const BOOM_EW_ANCHOR := (BOOM_EW_NEAR_POST + BOOM_EW_FAR_POST) * 0.5
-## **The road a boom's pictures are drawn across**, in px: their posts stand just outside the curbs of a road
-## this wide and the arm crosses it. A boom on a road of another width is fitted to it along its arm
-## (`CheckpointLook._draw_checkpoint_gate()`).
-const BOOM_DRAWN_OVER_ROAD := 64.0
-
 ## The one silhouette that stands for a look, at any size, as the picture's own path — `""` for a
 ## look with nothing to put in a badge. The badge turns it into a region of the `events` page the
 ## same way everything in this file does; a path is what makes the table comparable, which is the
@@ -1015,25 +689,32 @@ const BOOM_DRAWN_OVER_ROAD := 64.0
 ## UI, is how a badge ends up showing a generic van for a fire engine.
 ## `tests/test_events_catalogue.gd` asserts every visible row has one and that no two looks
 ## return the same picture, which is the half of the one-picture-per-row rule that a `look`
-## field cannot enforce by itself.
-static func icon_for(look: EventDef.Look) -> String:
+## field cannot enforce by itself. `force` is whose roadblock it is, and changes nothing for another look.
+static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> String:
 	var modelled := modelled_vehicle(look)
 	if modelled != null:
 		return modelled.icon()
+	var standing := VehicleKit.standing_as(look)
+	if not standing.is_empty():
+		return standing[0].icon()
+	var filling := SidewalkFilling.drawn_as(look)
+	if filling != null:
+		return filling.icon()
+	var kit := BarrierKit.icon(look, force)
+	if not kit.is_empty():
+		return kit
+	var loop := StreetLoop.drawn_as(look)
+	if loop != null:
+		return loop.icon()
 	match look:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
 		EventDef.Look.YELLER: return YELLER
-		EventDef.Look.DOG_WALKER: return PERSON
-		EventDef.Look.CAFE: return CAFE_TABLE
-		EventDef.Look.DELIVERY_VAN: return DELIVERY_VAN
+		EventDef.Look.DOG_WALKER: return DOG_WALKER
 		EventDef.Look.BUSKER: return BUSKER
-		EventDef.Look.ROADWORKS: return BARRIER_SEGMENT
-		EventDef.Look.FIRE_ENGINE: return FIRE_ENGINE
 		EventDef.Look.BURNING_BUILDING: return FLAME
 		EventDef.Look.BURNT_SHELL: return RUBBLE
-		EventDef.Look.LOOSE_DOG: return DOG
-		EventDef.Look.STALL: return STALL
+		EventDef.Look.LOOSE_DOG: return LOOSE_DOG
 		EventDef.Look.LEAF_BLOWER: return LEAF_BLOWER
 		EventDef.Look.BIRDS: return PIGEON
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
@@ -1041,33 +722,19 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.STREET_CHASE: return ROBBER_RUNNING_AWAY
 		EventDef.Look.FOOD_CART: return FOOD_CART
 		EventDef.Look.CYCLIST: return CYCLIST
-		EventDef.Look.ICE_CREAM_VAN: return ICE_CREAM_VAN
-		EventDef.Look.LORRY: return LORRY
 		EventDef.Look.CHARGING_DOG: return CHARGING_DOG
 		EventDef.Look.CHATTING_MOTHER: return CHATTING_MOTHER_WALKING
 		EventDef.Look.POSTER_CREW: return POSTER_CREW
 		EventDef.Look.POSTER_CREW_SQUARE: return POSTER_CREW_SQUARE
-		EventDef.Look.ROADBLOCK: return CHECKPOINT_BLOCK
-		EventDef.Look.CLOSING_ROADBLOCK: return CLOSING_ROADBLOCK_BLOCK
 		EventDef.Look.UNMARKED_VAN: return UNMARKED_VAN
 		EventDef.Look.ROBBER: return ROBBER_AT_HER
-		EventDef.Look.RIOT_VAN: return RIOT_VAN
 		EventDef.Look.ARMY_TRUCK: return ARMY_TRUCK
 		EventDef.Look.BARRICADE: return BARRICADE_PILE
 		EventDef.Look.PROTEST: return PROTESTER
 		EventDef.Look.FIREFIGHT: return GUNMAN
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
-		EventDef.Look.CAR_ACCIDENT: return CAR_ACCIDENT
-		EventDef.Look.SKIP: return SKIP
-		EventDef.Look.SCAFFOLDING: return SCAFFOLDING
-		EventDef.Look.BURST_MAIN: return BURST_MAIN
-		EventDef.Look.MOVING_VAN: return MOVING_VAN
-		EventDef.Look.BURNT_OUT_CAR: return BURNT_OUT_CAR
-		EventDef.Look.REPAIR_VAN: return REPAIR_SITE
+		EventDef.Look.CAR_ACCIDENT: return CarCrash.on(true).picture()
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
-		EventDef.Look.CHECKPOINT_HUT: return HUT_SOUTH
-		EventDef.Look.CHECKPOINT_GATE: return BOOM_GATE_NS_LOWERED
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
@@ -1111,9 +778,9 @@ static func _icon_wheels_for(look: EventDef.Look) -> String:
 ## body, then the wheels of a vehicle that rolls over it, an empty one left out. Empty for a look with no
 ## silhouette. What the screen-edge badge (`DangerEdge`) draws, and what `thought_picture_of()` answers
 ## for every look but the dog walker's.
-static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
+static func silhouette_of(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> Array[StringName]:
 	var names: Array[StringName] = []
-	for name: String in [icon_for(look), _icon_wheels_for(look)]:
+	for name: String in [icon_for(look, force), _icon_wheels_for(look)]:
 		if not name.is_empty():
 			names.append(StringName(name))
 	return names
@@ -1121,24 +788,19 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 ## **The picture a thought about `look`'s thing shows**: the part of the thing that is the lesson, laid as
 ## the street lays it, never a figure who only stands beside it (inbox #2066 in velvet-kestrel: a bubble that
 ## teaches nothing or a wrong lesson is altered until it makes sense).
-## - **The dog walker**: the dog alone, the side view the street draws at the end of his lead (`DOG`): the
+## - **The dog walker**: the dog alone, from the side, barking (`WALKED_DOG`): the
 ##   dog makes the noise, and the walker who holds the lead makes none.
 ## - **The schoolchildren**: `SCHOOLCHILDREN_IN_A_THOUGHT` children side by side, so the cloud shows a pack
 ##   of children where one child would be a passer-by (`_schoolchildren_thought()`).
-## - **The cafe tables**: a table with its sitter, as the street seats one (`_cafe_thought()`): the
-##   conversation is the noise and the table the obstacle, and a bare table under the sound lines is
-##   furniture that makes a noise.
 ## Every other look shows its `silhouette_of()`, over one canvas. The choice is made here because a part
 ## under `src/events/data` may not name a view class.
-static func thought_picture_of(look: EventDef.Look) -> ThoughtPicture:
+static func thought_picture_of(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> ThoughtPicture:
 	match look:
 		EventDef.Look.DOG_WALKER:
-			return overlaid([StringName(DOG)] as Array[StringName])
+			return overlaid([StringName(WALKED_DOG)] as Array[StringName])
 		EventDef.Look.SCHOOLCHILDREN:
 			return _schoolchildren_thought()
-		EventDef.Look.CAFE:
-			return _cafe_thought()
-	return overlaid(silhouette_of(look))
+	return overlaid(silhouette_of(look, force))
 
 ## The parts `names` as a thought picture over one canvas the first part's own size, back to front: a silhouette as
 ## the screen-edge badge lays it (a body and its wheels). No parts for none.
@@ -1157,118 +819,28 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		children.beside(StringName(child), native_size(child))
 	return children
 
-## The cafe as a thought shows it: one table with its sitter seated behind it, to its left and facing it, as
-## the street seats the sitter of a frontage's first table on a street that runs across the screen
-## (`RankLook._cafe_seat()`: `CAFE_SEAT_ALONG` of the table's length from its middle, `CAFE_SEAT_LIFT`
-## up the screen, in the side view), the sitter laid first so the table stands over the sitter's lap.
-static func _cafe_thought() -> ThoughtPicture:
-	var table := native_size(CAFE_TABLE)
-	var sitter := str(CAFE_SITTER_BY_VIEW["side"])
-	return ThoughtPicture.new() \
-			.standing(StringName(sitter), native_size(sitter), Vector2(-table.x * CAFE_SEAT_ALONG, -CAFE_SEAT_LIFT)) \
-			.standing(StringName(CAFE_TABLE), table, Vector2.ZERO)
-
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `BURST_MAIN`,
-## `WORKS_FENCE`) draws,
+## Which texture the one "whole scene" seal picture (`FALLEN_TREE`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
 ## **A separate directional asset, not a runtime rotation of the one texture.**
 ## The spread axis remap only relabels which texture dimension is "along" the obstruction; it never
 ## turns pixels. `wide_scene_texture` therefore supplies an authored composition for each street
-## axis, so cars keep the right projection and people and barriers remain upright. Repeatable
+## axis, so barriers remain upright. Repeatable
 ## segments are close enough to square for the dimension swap itself. `EventDef.look()` and
 ## `EventInstance.runs_vertically()` together pick the texture, with no field on the def.
 ##
-## `frame_b` asks for the scene's second frame where it has one — the crash's smoke and the burst
-## main's fountain. On screen the two are `EventScenery` layers, one behind each of the scene's
-## slices (`SpreadLook._build_the_slices()`), and `SpreadLook._update_scenery()` alternates their
-## frame off its own `EventLook.idle_is_stepping()` call; `EventLook.draw_body()` only picks `frame_b`
-## here when it draws the whole scene itself, which happens on the halo's own canvas (`canvas !=
-## self`) or with no slices standing. The fallen tree and the works fence have nothing that moves
-## and answer their one picture either way.
-static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := false) -> String:
+## Nothing in the scene moves.
+static func wide_scene_texture(look: EventDef.Look, vertical: bool) -> String:
 	match look:
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE_VERTICAL if vertical else FALLEN_TREE
-		EventDef.Look.CAR_ACCIDENT:
-			if frame_b:
-				return CAR_ACCIDENT_VERTICAL_B if vertical else CAR_ACCIDENT_B
-			return CAR_ACCIDENT_VERTICAL if vertical else CAR_ACCIDENT
-		EventDef.Look.BURST_MAIN:
-			if frame_b:
-				return BURST_MAIN_VERTICAL_B if vertical else BURST_MAIN_B
-			return BURST_MAIN_VERTICAL if vertical else BURST_MAIN
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
-
-## A crash scene has several separate contacts with the ground, so it carries a matching shadow
-## picture rather than painting one ellipse across the entire closed street. `""` for a scene with
-## no authored contact art, which is every one but the crash. Both of the crash's frames stand on
-## the same contacts — only the smoke moves — so each axis has one shadow for its two frames.
-static func wide_scene_shadow(picture: String) -> String:
-	if picture == CAR_ACCIDENT or picture == CAR_ACCIDENT_B:
-		return CAR_ACCIDENT_SHADOW
-	if picture == CAR_ACCIDENT_VERTICAL or picture == CAR_ACCIDENT_VERTICAL_B:
-		return CAR_ACCIDENT_VERTICAL_SHADOW
-	return ""
-
-## The selected picture for a stationary vehicle. The row keeps one look because both files
-## depict the same vehicle rather than two catalogue entries. `variant` is which of the look's
-## pictures it is drawn in (`EventInstance.picture_variant()`): the repair van's crew, 0 for a
-## look with one picture. `headed_down` says an end-on vehicle heads down the screen, its front
-## toward the viewer: the moving van is then drawn from its front, and from its ramp otherwise; the
-## repair van has its rear picture alone.
-static func stationary_vehicle_texture(look: EventDef.Look, side_view: bool,
-		variant := 0, headed_down := false) -> String:
-	match look:
-		EventDef.Look.MOVING_VAN:
-			if side_view:
-				return MOVING_VAN
-			return MOVING_VAN_FRONT if headed_down else MOVING_VAN_VERTICAL
-		EventDef.Look.BURNT_OUT_CAR:
-			return BURNT_OUT_CAR if side_view else BURNT_OUT_CAR_VERTICAL
-		EventDef.Look.REPAIR_VAN:
-			var crews := REPAIR_VAN_SIDES if side_view else REPAIR_VAN_ENDS
-			return crews[clampi(variant, 0, crews.size() - 1)]
-		_:
-			return ""
-
-## Preserves the authored end-on projection instead of stretching it to the circular collision
-## diameter. Side views are fitted to that diameter because their long silhouette is the width the
-## solid row claims on the axis where that picture is used.
-static func stationary_vehicle_extent(picture: String, side_view: bool,
-		side_width: float) -> Vector2:
-	var size := native_size(picture)
-	if not side_view:
-		return size
-	return Vector2(side_width, size.y * side_width / size.x)
-
-## The roadworks panel source follows the spread's authored projection. The vertical source is
-## selected for an east-west street or horizontal alley; the ordinary source remains the broad
-## panel for a north-south street or vertical alley.
-static func roadwork_segment_texture(spread_vertical: bool) -> String:
-	return BARRIER_SEGMENT_VERTICAL if spread_vertical else BARRIER_SEGMENT
-
-## The roadblock's barrier follows the same projection rule as the roadworks one above: the
-## end-on picture for a band stacked down a north-south column (an east-west street or a
-## horizontal alley), the broadside one otherwise. Stacking the broadside picture down a column
-## repeats a side view per segment rather than drawing one barrier running away from the camera.
-static func roadblock_segment_texture(spread_vertical: bool) -> String:
-	return ROADBLOCK_SEGMENT_VERTICAL if spread_vertical else ROADBLOCK_SEGMENT
-
-## The closing roadblock's barrier, by the same projection rule: the end-on picture down a
-## north-south column, the broadside one otherwise.
-static func closing_roadblock_segment_texture(spread_vertical: bool) -> String:
-	return CLOSING_ROADBLOCK_SEGMENT_VERTICAL if spread_vertical else CLOSING_ROADBLOCK_SEGMENT
 
 ## The bob a moving event rides on: a stride's worth of lift, once per stride's worth of ground.
 ## Sized against a walking pace rather than a running one — 34px is roughly a step.
 const BOB_PER_PX := PI / 34.0
 const BOB_HEIGHT := 2.5
 
-## A few seconds per swap — slow enough that a café frontage reads as sitting rather than
-## fidgeting. See `EventLook.idle_is_stepping()`.
-const SITTER_IDLE_PERIOD := 3.4
 ## A strum's own tempo. See `EventLook.idle_is_stepping()`.
 const BUSKER_STRUM_PERIOD := 0.5
 ## A brush stroke's, for a poster crew pasting. See `POSTER_CREW_BY_VIEW_B`.
@@ -1287,7 +859,7 @@ static func largest_mark_rect() -> Rect2:
 	var bottom := -(MARK_HEIGHT + 10.0) + MARK_WIDTH * 0.5 + 1.0
 	return Rect2(-MARK_WIDTH - 1.0, top, (MARK_WIDTH + 1.0) * 2.0, bottom - top)
 
-# **One page for every picture in this file, held from boot** (PLAYTEST-108 9), the checkpoint kit and the
+# **One page for every picture in this file, held from boot** (PLAYTEST-108 9), the
 # finale's crater included: each is a region of `ATLAS_GROUP`. The men drawn from a model (`modelled()`) are on a
 # page of their own beside it (`ModelledFigure.ATLAS_GROUP`), since the 32 pictures of each of their walks
 # do not fit on one page with the rest. `EventManager` holds a reference on both while a day's events exist, and
@@ -1298,6 +870,16 @@ static func largest_mark_rect() -> Rect2:
 
 ## The one baked page everything in this file draws from.
 const ATLAS_GROUP := &"events"
+## The pages of the vehicles that stand and may come on any day (`VehicleKit`), held as long as the two above; the raid's
+## van has its page on its own day alone (`ResistanceHappenings.pages_of()`). The street's kit is the fence round street works'.
+const VEHICLE_PAGES: Array[StringName] = [
+	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
+	&"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck", SidewalkFilling.PAGE, SiteCrew.PAGE,
+	BarrierKit.PAGE, CarCrash.PAGE,
+	SidewalkPeople.PAGE,
+	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
+	&"burst_water_main_paved_up", &"burst_water_main_still", &"street_kit",
+]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
 ## (`EventSurroundings.drawn_from()`), whose own `get_size()` is the source picture's size, so every offset,
@@ -1358,6 +940,15 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 	var modelled := modelled_vehicle(look)
 	if modelled != null:
 		_collect(sources, modelled.pictures())
+	for standing in VehicleKit.standing_as(look):
+		_collect(sources, standing.standing_pictures())
+	var filling := SidewalkFilling.drawn_as(look)
+	if filling != null:
+		_collect(sources, filling.pictures())
+		for one in filling.people():
+			_collect(sources, one.pictures())
+	for picture in BarrierKit.drawn_as(look):
+		_collect(sources, [picture.picture()])
 	match look:
 		EventDef.Look.CAT:
 			_collect_views(sources, [CAT_CROUCHED_BY_VIEW, CAT_RUNNING_BY_VIEW,
@@ -1365,26 +956,15 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.MOUSE:
 			_collect_views(sources, [MOUSE_BY_VIEW, MOUSE_BY_VIEW_B])
 		EventDef.Look.YELLER:
-			_collect_views(sources, [YELLER_BY_VIEW, YELLER_BY_VIEW_B])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.NEIGHBOR:
 			_collect_views(sources, [NEIGHBOR_BY_VIEW, NEIGHBOR_BY_VIEW_B])
 		EventDef.Look.DOG_WALKER:
-			_collect_views(sources, [PERSON_BY_VIEW, PERSON_BY_VIEW_B, DOG_BY_VIEW, DOG_BY_VIEW_B,
-					DOG_BY_VIEW_C])
-		EventDef.Look.CAFE:
-			_collect_views(sources, [CAFE_SITTER_BY_VIEW, CAFE_SITTER_BY_VIEW_B])
-			_collect(sources, [CAFE_TABLE])
-		EventDef.Look.DELIVERY_VAN:
-			_collect_views(sources, [DELIVERY_VAN_BY_VIEW])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.BUSKER:
 			_collect_views(sources, [BUSKER_BY_VIEW, BUSKER_BY_VIEW_B])
-		EventDef.Look.ROADWORKS:
-			_collect(sources, [BARRIER_SEGMENT, BARRIER_SEGMENT_VERTICAL, BARRIER_END])
-		EventDef.Look.FIRE_ENGINE:
-			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
-			for lamp: StringName in FIRE_ENGINE_LAMPS:
-				for view: String in FIRE_ENGINE_LAMPS[lamp]:
-					_collect(sources, [fire_engine_lamp(lamp, view)])
 		EventDef.Look.BURNING_BUILDING:
 			# The flame of a fire that burns where it stands. What burns on a building's front is
 			# the front's own size and not a picture's on its feet, so `BuildingFire` lays it.
@@ -1394,11 +974,11 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			# picture is its badge silhouette (`icon_for()`).
 			_collect(sources, [RUBBLE])
 		EventDef.Look.LOOSE_DOG:
-			_collect_views(sources, [DOG_BY_VIEW, DOG_BY_VIEW_B, DOG_BY_VIEW_C])
-		EventDef.Look.STALL:
-			_collect(sources, [STALL])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.LEAF_BLOWER:
-			_collect_views(sources, [LEAF_BLOWER_BY_VIEW, LEAF_BLOWER_BY_VIEW_B])
+			# Drawn from a model, with the air out of his tube (`LeafBlowerLook`).
+			pass
 		EventDef.Look.BIRDS:
 			_collect_views(sources, [PIGEON_BY_VIEW, PIGEON_DOWN_BY_VIEW])
 		EventDef.Look.SQUIRRELS:
@@ -1410,13 +990,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CYCLIST:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
-		EventDef.Look.ICE_CREAM_VAN:
-			_collect_views(sources, [ICE_CREAM_VAN_BY_VIEW])
-		EventDef.Look.LORRY:
-			_collect_views(sources, [LORRY_BY_VIEW, LORRY_WHEELS_BY_VIEW])
 		EventDef.Look.CHARGING_DOG:
-			_collect_views(sources, [CHARGING_DOG_RESTING_BY_VIEW, CHARGING_DOG_ALERT_BY_VIEW,
-					CHARGING_DOG_BY_VIEW, CHARGING_DOG_BY_VIEW_B])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.CHATTING_MOTHER:
 			_collect_views(sources, [CHATTING_MOTHER_WALKING_BY_VIEW,
 					CHATTING_MOTHER_WALKING_BY_VIEW_B, CHATTING_MOTHER_TALKING_BY_VIEW])
@@ -1424,15 +1000,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [POSTER_CREW_BY_VIEW, POSTER_CREW_BY_VIEW_B])
 		EventDef.Look.POSTER_CREW_SQUARE:
 			_collect_views(sources, [POSTER_CREW_SQUARE_BY_VIEW])
-		EventDef.Look.ROADBLOCK:
-			_collect(sources, [ROADBLOCK_SEGMENT, ROADBLOCK_SEGMENT_VERTICAL, ROADBLOCK_END])
-		EventDef.Look.CLOSING_ROADBLOCK:
-			_collect(sources, [CLOSING_ROADBLOCK_SEGMENT, CLOSING_ROADBLOCK_SEGMENT_VERTICAL,
-					CLOSING_ROADBLOCK_END])
 		EventDef.Look.UNMARKED_VAN:
 			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
-		EventDef.Look.RIOT_VAN:
-			_collect_views(sources, [RIOT_VAN_BY_VIEW, RIOT_VAN_WHEELS_BY_VIEW])
 		EventDef.Look.ARMY_TRUCK:
 			_collect_views(sources, [ARMY_TRUCK_BY_VIEW, ARMY_TRUCK_WHEELS_BY_VIEW])
 		EventDef.Look.BARRICADE:
@@ -1446,33 +1015,14 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.FALLEN_TREE:
 			_collect(sources, [FALLEN_TREE, FALLEN_TREE_VERTICAL])
 		EventDef.Look.CAR_ACCIDENT:
-			_collect(sources, [CAR_ACCIDENT, CAR_ACCIDENT_VERTICAL, CAR_ACCIDENT_SHADOW,
-					CAR_ACCIDENT_VERTICAL_SHADOW, CAR_ACCIDENT_B, CAR_ACCIDENT_VERTICAL_B])
-		EventDef.Look.BURST_MAIN:
-			_collect(sources, [BURST_MAIN, BURST_MAIN_VERTICAL, BURST_MAIN_B,
-					BURST_MAIN_VERTICAL_B])
+			for runs_up: bool in [false, true]:
+				_collect(sources, CarCrash.on(runs_up).pictures())
+		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
+			_collect(sources, StreetLoop.drawn_as(look).pictures())
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
-		EventDef.Look.WORKS_FENCE:
-			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
-		EventDef.Look.SCAFFOLDING:
-			_collect(sources, [SCAFFOLDING])
-		EventDef.Look.SKIP:
-			_collect(sources, [SKIP])
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
-		EventDef.Look.MOVING_VAN:
-			_collect(sources, [MOVING_VAN, MOVING_VAN_VERTICAL, MOVING_VAN_FRONT])
-		EventDef.Look.BURNT_OUT_CAR:
-			_collect(sources, [BURNT_OUT_CAR, BURNT_OUT_CAR_VERTICAL])
-		EventDef.Look.REPAIR_VAN:
-			_collect(sources, REPAIR_VAN_SIDES)
-			_collect(sources, REPAIR_VAN_ENDS)
-		EventDef.Look.CHECKPOINT_HUT:
-			_collect(sources, [HUT_NORTH, HUT_SOUTH, HUT_EAST, HUT_WEST])
-		EventDef.Look.CHECKPOINT_GATE:
-			_collect(sources, [BOOM_GATE_NS_LOWERED, BOOM_GATE_NS_RAISED, BOOM_GATE_EW_LOWERED,
-					BOOM_GATE_EW_RAISED])
 		EventDef.Look.IMPACT_CRATER:
 			_collect(sources, [IMPACT_CRATER])
 		EventDef.Look.LANE_CRATER:
@@ -1510,16 +1060,12 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## **`side_faces_west` is the one bit `EightDirection` cannot answer, because it is a property of
 ## the art rather than of the geometry.** `is_mirrored()` mirrors exactly the three west sectors on
 ## the assumption every family's `"side"` picture is authored facing east, which holds for most —
-## `ice_cream_van`, `lorry` and every person/animal/rider family bound before this one
-## — but not for `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck`, whose side pictures
+## every person/animal/rider family bound before this one
+## — but not for `unmarked_van` and `army_truck`, whose side pictures
 ## place the cab at the left (`docs/evidence/svg-vehicles-2026-09-10/README.md`). Passing `true`
 ## flips the mirror flag for the `"side"` view alone; every diagonal and front/back view already
 ## mirrors the same way regardless, since each is authored facing its own specific compass point
 ## rather than shared between two.
-##
-## `night_raid`'s van reaches this same helper through `RIOT_VAN_BY_VIEW` with the
-## `side_faces_west` override set, the same as `delivery_van`, `fire_engine`, `unmarked_van` and
-## `army_truck` above — see that const's own doc comment.
 ##
 ## `EventLook._draw_simple` itself is untouched and keeps drawing the one row that has no
 ## directional family at all: `skip`.
@@ -1534,25 +1080,13 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## and only the body rises and falls; the wheels go over the body or, for the pictures in
 ## `WHEELS_BEHIND_THE_BODY`, under it.
 ##
-## **`draw_shadow` is false only for a vehicle drawn over its own body**, the fire engine and the unmarked
+## **`draw_shadow` is false only for a vehicle drawn over its own body**, the unmarked
 ## van (`EventLook.body_anchor()`), whose shadow is that body and stays under the node: it is drawn there
 ## first, and `at`, where the picture stands in local space, is the body's southern edge. Every other
 ## caller's picture stands on the node's own origin, over the shadow drawn here.
 
-## How much empty canvas each of the fire engine's views leaves below its own drawn content, in px
-## (`art/events/fire_engine*.svg`): the side view's tyres end
-## a row above its canvas's bottom, the front and back views' wheels five rows above theirs and the
-## diagonals' four.
-const FIRE_ENGINE_CANVAS_BOTTOM_MARGIN := {
-	"front": 5.0,
-	"back": 5.0,
-	"side": 1.0,
-	"front_diagonal": 4.0,
-	"back_diagonal": 4.0,
-}
-
-## The same for the unmarked van's views (`art/events/unmarked_van*.svg`, tyres included): the side
-## view's tyres touch its canvas's bottom row, the front and back views' wheels end five rows above
+## How much empty canvas each of the unmarked van's views leaves below its own drawn content, in px
+## (`art/events/unmarked_van*.svg`, tyres included): the side view's tyres touch its canvas's bottom row, the front and back views' wheels end five rows above
 ## theirs and the diagonals' four.
 const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
 	"front": 5.0,
@@ -1563,15 +1097,13 @@ const UNMARKED_VAN_CANVAS_BOTTOM_MARGIN := {
 }
 
 ## How many empty rows each view of the car family `look` belongs to leaves below what it draws, by
-## view: a vehicle's rendered from a model (`ModelledVehicle.canvas_margins()`), the fire engine's or
-## the unmarked van's. None for any other look, whose pictures stand on their canvas's bottom row.
+## view: a vehicle's rendered from a model (`ModelledVehicle.canvas_margins()`), or the
+## unmarked van's. None for any other look, whose pictures stand on their canvas's bottom row.
 static func canvas_margins(look: EventDef.Look) -> Dictionary:
 	var modelled := modelled_vehicle(look)
 	if modelled != null:
 		return modelled.canvas_margins()
 	match look:
-		EventDef.Look.FIRE_ENGINE:
-			return FIRE_ENGINE_CANVAS_BOTTOM_MARGIN
 		EventDef.Look.UNMARKED_VAN:
 			return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN
 		_:
@@ -1589,11 +1121,16 @@ static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
 ## ran (`FigureLook._draw_schoolchildren()`), and the policeman chasing the robber, who runs back
 ## along the ground the robber ran (`FigureLook._draw_street_chase()`), so what follows can lie any
 ## way round the one it follows and everything the row can put on the screen grows by the reach on
-## every side (`EventFootprints.footprint_of()`). Not the loose dog's lead, laid on the ground east
-## or west of the dog whichever way it faces. The picture table's own fact, as the two above are,
+## every side (`EventFootprints.footprint_of()`). Not the loose dog's leash, which lies in a box of its own
+## (`drawn_round_its_feet()`). The picture table's own fact, as the two above are,
 ## since the look the picture picks is what draws it.
 static func trails_along_its_heading(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.SCHOOLCHILDREN or look == EventDef.Look.STREET_CHASE
+
+## Whether `look` draws something along the ground its event covered, and so keeps that ground (`EventTrail`): those who are
+## strung out along it, and the loose dog's leash.
+static func lies_where_it_ran(look: EventDef.Look) -> bool:
+	return trails_along_its_heading(look) or look == EventDef.Look.LOOSE_DOG
 
 ## The eight pointing poses, in the bearing order `protester_texture()` indexes into: north
 ## first, then clockwise. Kept beside the poses themselves rather than built in the function, so

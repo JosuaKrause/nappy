@@ -1,5 +1,5 @@
 extends RefCounted
-## The events draw from the baked `events` page, and the men drawn from a model from the `men` page beside it, rather than from individually preloaded
+## The events draw from the baked `events` page, and those drawn from a model from the `men` and the `dogs` page beside it, rather than from individually preloaded
 ## textures or a runtime-packed group per family. `tests/test_event_views.gd`,
 ## `tests/test_event_strides.gd` and `tests/test_events_catalogue.gd` pin the drawing selection
 ## itself — which picture a look, a view, a stride frame or a checkpoint fixture reaches for;
@@ -33,15 +33,16 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const PageLog := preload("res://tests/atlas_page_log.gd")
 
 ## The pages an event is drawn from.
-const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP]
+const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP,
+		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car", &"vehicle_fire_truck"]
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)
 	_test_every_look_a_row_can_carry_has_pictures_on_the_page(t)
 	_test_every_badge_silhouette_is_on_the_page(t)
-	_test_both_dog_families_draw_their_accepted_transfers(t)
 	_test_the_pelican_has_no_illustrated_png(t)
 	_test_the_manager_holds_its_page_for_its_own_life(t)
+	_test_the_manager_holds_the_days_own_pages_for_that_day(t)
 	_test_a_manager_freed_mid_day_still_gives_its_page_back(t)
 
 # ------------------------------------------------------------- the whole page ---
@@ -114,10 +115,41 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 			continue
 		var pages: Dictionary[String, StringName] = {}
 		for picture in EventPictures.family_sources(look):
-			pages[picture] = EventPictures.ATLAS_GROUP
+			var driving := VehicleKit.driving_as(look)
+			pages[picture] = driving.page() if driving != null else EventPictures.ATLAS_GROUP
+			if look == EventDef.Look.CAR_ACCIDENT:
+				pages[picture] = CarCrash.PAGE
+		for standing in VehicleKit.standing_as(look):
+			for picture in standing.standing_pictures():
+				pages[picture] = standing.page()
+		var filling := SidewalkFilling.drawn_as(look)
+		if filling != null:
+			for picture in filling.pictures():
+				pages[picture] = SidewalkFilling.PAGE
+			for one in filling.people():
+				for picture in one.pictures():
+					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
+		for its in BarrierKit.drawn_as(look):
+			pages[its.picture()] = BarrierKit.PAGE
+		if StreetLoop.drawn_as(look) != null:
+			# The water of each street is a page of its own, named for it, and what stands still beside it is one page. What
+			# never moves is on the page of the lamps and bollards it stands among.
+			for runs_up: bool in [false, true]:
+				for is_paved: bool in [false, true]:
+					var parts := StreetLoop.drawn_as(look).on_a_street(runs_up, is_paved).parts()
+					var stands_still := parts.all(func(part: StreetLoop.Part) -> bool: return not part.moves())
+					for part in parts:
+						for picture in part.pictures():
+							pages[picture] = &"street_kit" if stands_still else StringName("%s_%s" % [looks[look],
+									picture.get_file().left(-3) if part.pictures().size() > 1 else "still"])
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
-				pages[picture] = ModelledFigure.ATLAS_GROUP
+				pages[picture] = ModelledFigure.DOGS_ATLAS_GROUP if "-dog/" in picture else ModelledFigure.ATLAS_GROUP
+		if look == EventDef.Look.LEAF_BLOWER:
+			for way: String in ["east", "south", "west", "north"]:
+				for n in LeafBlowerLook.SWEEP:
+					pages["illustrated/sweeper/stand_%s_%d" % [way, n / 2]] = ModelledFigure.ATLAS_GROUP
+					pages["illustrated/sweeper/air_%s_%d" % [way, n]] = ModelledFigure.ATLAS_GROUP
 		t.check(not pages.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
 		for picture in pages:
@@ -132,6 +164,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 ## a silhouette missing from the page is an arrow that says nothing on a day the row appears.
 func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 	var checked := 0
+	var atlas := AtlasLibrary.new()
 	for def in CatalogueRows.every():
 		if def.picture() == EventDef.Look.NONE:
 			continue
@@ -141,30 +174,23 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			continue
 		checked += 1
 		var name := StringName(icon)
-		t.check(AtlasTable.baked().group_of(name) in PAGES, "'%s' badge draws %s from one of %s"
-				% [def.id(), icon.get_file(), PAGES])
+		var pages := PAGES.duplicate()
+		for standing in VehicleKit.standing_as(def.picture()):
+			pages.append(standing.page())
+		if SidewalkFilling.drawn_as(def.picture()) != null:
+			pages.append(SidewalkFilling.PAGE)
+		if def.picture() == EventDef.Look.CAR_ACCIDENT:
+			pages.append(CarCrash.PAGE)
+		if not BarrierKit.drawn_as(def.picture()).is_empty():
+			pages.append(BarrierKit.PAGE)
+		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
+				% [def.id(), icon.get_file(), pages])
+		var small := EventPictures.silhouette_of(def.picture())
+		small.append_array(EventPictures.thought_picture_of(def.picture()).names())
+		for part in small:
+			t.check(not atlas.is_by_number(part), "'%s' is shown small by %s in its colors, never by a picture of numbers"
+					% [def.id(), part])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
-
-## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the
-## graphics should be used in game")*: every picture the normal dog (the dog walker's and the loose
-## dog's) can draw, and every frame of the charging dog's gallop, has its transfer PNG beside its
-## SVG, so the default bake — every release and every CI run — bakes the PNG.
-## `tests/test_atlas_library.gd` holds each baked region to its own PNG pixel for pixel; this holds
-## that there is a PNG to hold it to. The charging dog's rest and alert are drawn from their SVGs,
-## which the player judges in the game (inbox #748: "yes that's what I've been saying all along").
-func _test_both_dog_families_draw_their_accepted_transfers(t: TestRunner) -> void:
-	var pictures: Dictionary = {}
-	for picture in EventPictures.family_sources(EventDef.Look.LOOSE_DOG):
-		pictures[picture] = true
-	for table: Dictionary in [EventPictures.CHARGING_DOG_BY_VIEW,
-			EventPictures.CHARGING_DOG_BY_VIEW_B]:
-		for view: String in table.keys():
-			pictures[str(table[view])] = true
-	t.check(not pictures.is_empty(),
-			"the normal dog and the gallop had pictures to check (%d)" % pictures.size())
-	for picture: String in pictures.keys():
-		var transfer := AtlasLibrary.illustrated_path_for("art/%s.svg" % picture)
-		t.check(FileAccess.file_exists(transfer), "%s is drawn from %s" % [picture, transfer])
 
 ## The pelican cyclist stays SVG: the bake rasterizes it like any SVG, and it is never a converted
 ## PNG *(inbox #437 in minty-hedgehog: "converted to PNG during atlas creation but otherwise it will
@@ -250,6 +276,26 @@ func _test_the_manager_holds_its_page_for_its_own_life(t: TestRunner) -> void:
 		t.check(pages.releases(group) == 1,
 				"freeing the manager is what finally gives the page back, with no reference left over")
 		pages.stop()
+
+## **What one day alone draws is held for that day** (`EventManager.hold_the_days_pages()`, the raid's vans, handed in
+## by the resistance's happenings): read once as the day is started, held through a second hand-in of the same day,
+## dropped when the next day hands in none, and given back by a manager torn down with it held.
+func _test_the_manager_holds_the_days_own_pages_for_that_day(t: TestRunner) -> void:
+	var raid := ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY)
+	var page := raid[0]
+	var atlas := AtlasLibrary.new()
+	var pages := PageLog.new(atlas)
+	var manager := _manager(t, atlas)
+	t.check(not pages.held(page), "an ordinary day does not hold '%s'" % page)
+	manager.hold_the_days_pages(raid)
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY))
+	t.check(pages.held(page) and pages.loads(page) == 1, "its own day holds it, read once")
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY + 1))
+	t.check(not pages.held(page), "and the day after lets it go")
+	manager.hold_the_days_pages(raid)
+	manager.free()
+	t.check(not pages.held(page), "a manager torn down on that day gives it back")
+	pages.stop()
 
 ## The leak `clear()` cannot catch, since it never releases: a manager torn down mid-day — quitting to
 ## the title screen with a day still running. The library's counts outlive the freed node (in a

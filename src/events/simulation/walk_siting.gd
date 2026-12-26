@@ -55,6 +55,10 @@ const DUSK_CLEAR_OF_HER := Tuning.EVENT_STREAM_RADIUS
 const JUST_AHEAD := Tuning.EVENT_STREAM_RADIUS
 ## How many locations one ask offers before it waits.
 const LOCATIONS_A_LOOK := 8
+## How many blocks further to walk to than the nearest front a street kept open for the fire's engine may be for the fire to
+## wait for it (`lay_ahead()`). Most of a city, so that nearly every fire has its street; past it her way has mostly parted
+## from the branch, and she would never see the house burn. `tests/probes/spry_sparrow_engine_road.gd` counts both.
+const A_KEPT_STREET_WITHIN := 10.0
 ## How many locations a fire lit at dusk is offered in each of its two passes.
 const DUSK_LOCATIONS := 24
 
@@ -170,11 +174,20 @@ func end_look() -> void:
 ## leaves it out) and gives its old location back only once it has another. Nothing is drawn round
 ## a pick first: a unit that has not drawn draws round the beat, and one that has is part of what
 ## the beat is judged among. Inside a look.
+##
+## **The fire takes a street the day keeps open for its engine** (`FireStreets`), so the engine comes straight along it, and
+## waits where it is refused there. Any other front is offered only where her way ahead has no free one on such a street within
+## `A_KEPT_STREET_WITHIN` blocks past the nearest front *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
 func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
-	return _lay_on_the_first(plan, _on_her_branch(def))
+	var offers := _on_her_branch(def)
+	if _ground.has_fire_streets_for(def):
+		var on_a_fire_street := _on_her_branch(def, true)
+		if _is_within(A_KEPT_STREET_WITHIN, on_a_fire_street, offers):
+			return _lay_on_the_first(plan, on_a_fire_street)
+	return _lay_on_the_first(plan, _first_choices_first(def, offers))
 
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
@@ -195,6 +208,41 @@ func lay_just_ahead(plan: EventPlan) -> bool:
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
 	return _lay_on_the_first(plan, _just_ahead_on_her_path(def))
+
+## `offers` with the locations that hold a tile of `def`'s first choice (`SitedGround.tiles_of()`) before the others,
+## where they are **no more than a block further to walk to than the first one offered** and of its tier, a unit's that has
+## not drawn or a drawn one's (`_on_her_branch()`); the rest keep the order they were offered in, and a location that holds tiles of the first choice is offered those alone. So the fire takes a front
+## its engine has a road to over one the engine only comes near, but never waits for her far off on a street of her
+## branch she may not take, with a front on her way passed over for it *(PLAYTEST-117, statement 1: "on your way
+## *guaranteed*")*.
+func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
+	if offers.is_empty() or _ground.short_of_road(def).is_empty():
+		return offers
+	var first_choice := _ground.tiles_of(def)
+	var nearest: Location = offers.keys()[0]
+	var as_far_as := _walk_to(offers, nearest) + _map.lattice().longest_period_px()
+	var in_order := {}
+	var after := {}
+	for location: Location in offers:
+		var tiles := _tiles_of(offers, location).filter(func(tile: Vector2i) -> bool: return first_choice.has(tile))
+		if tiles.is_empty():
+			after[location] = offers[location]
+		elif location.is_open() == nearest.is_open() and _walk_to(offers, location) <= as_far_as:
+			in_order[location] = tiles
+		else:
+			after[location] = tiles
+	in_order.merge(after)
+	return in_order
+
+## Whether the first location of `preferred` is no more than `blocks` further to walk to than the first of `offers`; false
+## where there is none.
+func _is_within(blocks: float, preferred: Dictionary, offers: Dictionary) -> bool:
+	return not preferred.is_empty() and _walk_to(preferred, preferred.keys()[0] as Location) \
+			<= _walk_to(offers, offers.keys()[0] as Location) + blocks * _map.lattice().longest_period_px()
+
+## How far down her branch she walks to the first tile of `location` in `offers`, in px.
+func _walk_to(offers: Dictionary, location: Location) -> float:
+	return float(_walked_to.get(_map.route_cells().cell_of(_tiles_of(offers, location)[0]), 0.0))
 
 ## Stands `plan` on the first location of `offers` (`location -> its tiles`, in the order offered)
 ## the day's rules accept a tile of, judged without its own body, or answers false; a row refused
@@ -298,8 +346,9 @@ func waits() -> Dictionary:
 ## from her. A free location is of a unit that has not drawn while it is open
 ## (`Location.is_open()`): a draw records every open location of its unit as it fills in. The one
 ## corner is a street section a dawn phase closed: free, and drawn before its unit fills in, so it
-## is offered in the second tier (no beat's ground is carriageway today).
-func _on_her_branch(def: EventDef) -> Dictionary:
+## is offered in the second tier (no beat's ground is carriageway today). With `fire_streets_only`, only
+## tiles on a street a house may burn on count (`SitedGround.is_on_a_fire_street()`).
+func _on_her_branch(def: EventDef, fire_streets_only := false) -> Dictionary:
 	var undrawn := {}
 	var drawn := {}
 	if not _cells_asked:
@@ -312,7 +361,7 @@ func _on_her_branch(def: EventDef) -> Dictionary:
 	for cell in _cells:
 		if ground_by_cell.has(cell):
 			for tile: Vector2i in (ground_by_cell[cell] as Array[Vector2i]):
-				if not _ground.takes(def, tile):
+				if fire_streets_only and not _ground.is_on_a_fire_street(tile) or not _ground.takes(def, tile):
 					continue
 				if _map.tile_to_world(tile).distance_to(_at) < NOT_YET_REAL:
 					continue
@@ -399,18 +448,17 @@ func _is_passed_in_her_view(offset: Vector2) -> bool:
 ## Whether any of what `def` draws, standing at `feet`, could be in the camera's view while she
 ## stands at `her`: its footprint where it is drawn (`EventFootprints.footprint_of()`, a van's
 ## reaching 56.5px up from its feet and 28.5px down) against the 640x360 view round her
-## (`Tuning.VIEW_HALF_EXTENT`), grown on every side by the camera's lead
-## (`Tuning.CAMERA_LOOK_AHEAD` along her facing, `Stroller.OBLIQUE_Y` of it up or down, and
-## `Tuning.CAMERA_LOOK_AHEAD_UP` more above her), since the lead eases toward a new facing over a turn,
-## and by a tile to spare.
+## (`Tuning.VIEW_HALF_EXTENT`), grown on every side by the furthest the camera leads her that way
+## (`Stroller.longest_lead_for()`), since the lead eases toward a new facing over a turn, and by a tile to
+## spare.
 func _could_be_in_her_view(def: EventDef, feet: Vector2, her: Vector2) -> bool:
 	var box := EventFootprints.footprint_of(def)
 	var drawn := Rect2(feet + box.position, box.size) if box.has_area() \
 			else Rect2(feet, Vector2.ZERO)
-	var lead := Vector2(Tuning.CAMERA_LOOK_AHEAD,
-			Tuning.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y) + Vector2.ONE * Tuning.TILE_SIZE
-	var view := Rect2(her - Tuning.VIEW_HALF_EXTENT - lead,
-			(Tuning.VIEW_HALF_EXTENT + lead) * 2.0).grow_side(SIDE_TOP, Tuning.CAMERA_LOOK_AHEAD_UP)
+	var across := Stroller.longest_lead_for(Vector2.RIGHT).x
+	var view := Rect2(her - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0).grow_individual(across,
+			-Stroller.longest_lead_for(Vector2.UP).y, across, Stroller.longest_lead_for(Vector2.DOWN).y) \
+			.grow(Tuning.TILE_SIZE)
 	return view.intersects(drawn, true)
 
 ## **`def`'s ground by the cell of the route tree each tile lies in**, each cell's tiles in row-then-
@@ -419,11 +467,12 @@ func _could_be_in_her_view(def: EventDef, feet: Vector2, her: Vector2) -> bool:
 func _ground_by_cell(def: EventDef) -> Dictionary:
 	if not _by_cell.has(def):
 		var found := {}
-		for tile: Vector2i in _ground.tiles_of(def):
-			var cell := _map.route_cells().cell_of(tile)
-			if not found.has(cell):
-				found[cell] = [] as Array[Vector2i]
-			(found[cell] as Array[Vector2i]).append(tile)
+		for tiles: Dictionary in [_ground.tiles_of(def), _ground.short_of_road(def)]:
+			for tile: Vector2i in tiles:
+				var cell := _map.route_cells().cell_of(tile)
+				if not found.has(cell):
+					found[cell] = [] as Array[Vector2i]
+				(found[cell] as Array[Vector2i]).append(tile)
 		for cell: Vector2i in found:
 			(found[cell] as Array[Vector2i]).sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 					return a.y < b.y or (a.y == b.y and a.x < b.x))

@@ -35,6 +35,13 @@ func counted_as() -> StringName:
 func shows_a_run() -> int:
 	return Tuning.HINT_SHOWS_PER_LESSON
 
+## **Whether a show of this lesson stays counted through a lost day** (`HintLedger`): by default a lost
+## attempt gives its shows back and the day tried again teaches them again. A show that stays cannot be
+## given back, so `HintWatch` counts it only once she has seen it, a bubble that stood
+## `HintWatch.COUNTED_AFTER_SECONDS`.
+func stays_through_a_lost_day() -> bool:
+	return false
+
 ## Whether this hint's shows are counted under the thing it is about (a row or a case), not under the hint:
 ## a thing's thought is shown once a run for each thing.
 func counts_per_thing() -> bool:
@@ -46,8 +53,9 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
-## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are
-## chosen by; empty for a hint about no thing seen. Read every tick the bubble is up, after `shown()`.
+## **The case the standing thought's words are chosen by**: the case of the thing it is about
+## (`SeenCase.id_of()`), or the wrong way's shut street (`BackToRouteWatcher.SHUT_WAY`); empty for a hint
+## whose words have no case. Read every tick the bubble is up, after `shown()`.
 func about() -> StringName:
 	return &""
 
@@ -69,6 +77,11 @@ func show_given_back() -> void:
 ## Called by `HintWatch` at the start of every walk, a retry included, with the walk's tutorial
 ## route (null on a walk that has none): the watcher forgets the last walk and is armed again.
 func begin_walk(_route: TutorialRoute) -> void:
+	pass
+
+## Called by `HintWatch` once the walk's day is planned and before she walks it, on a start that waits for
+## her: the watcher works out now what its first question would otherwise work out on play's first tick.
+func get_ready() -> void:
 	pass
 
 ## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how
@@ -98,8 +111,9 @@ func is_over(_frame: HintFrame) -> bool:
 ## `HintWatch` gives it `OBSOLETE_SECONDS` and then lets it fade, never taking it away at once, and
 ## gives its time back if she stops doing it before the fade begins. Asked each tick only of the
 ## watcher whose bubble is up (`HintWatch`), after `asks()`, which does not answer true while this
-## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk). A hint
-## that asks no move is never obsolete.
+## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk), the walk
+## home excepted, which says what just happened (`HeadHomeWatcher`). A hint that asks no move is never
+## obsolete for her doing it.
 func is_obsolete(_frame: HintFrame) -> bool:
 	return false
 

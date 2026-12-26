@@ -1,9 +1,0 @@
-<!-- Car side wheels, rolled on twice: the tyres alone, on the body and trim canvas and anchor, drawn fixed on the ground while the body and trim ride the bob. Five spokes, rolled on 24 degrees from each of the three pictures to the next. Bottom-centre ground anchor. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="52" height="30" viewBox="0 0 52 30" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
-  <ellipse cx="14" cy="24" rx="5" ry="5" fill="#26232a"/>
-  <ellipse cx="14" cy="24" rx="3.3" ry="3.3" fill="#131117" stroke="#4f4d56" stroke-width="0.5"/>
-  <path d="M14 24 L16.3 21.93 M14 24 L12.74 21.17 M14 24 L10.92 24.32 M14 24 L13.36 27.03 M14 24 L16.68 25.55" fill="none" stroke="#73767e" stroke-width="1"/>
-  <ellipse cx="38" cy="24" rx="5" ry="5" fill="#26232a"/>
-  <ellipse cx="38" cy="24" rx="3.3" ry="3.3" fill="#131117" stroke="#4f4d56" stroke-width="0.5"/>
-  <path d="M38 24 L40.68 22.45 M38 24 L37.36 20.97 M38 24 L34.92 23.68 M38 24 L36.74 26.83 M38 24 L40.3 26.07" fill="none" stroke="#73767e" stroke-width="1"/>
-</svg>

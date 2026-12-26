@@ -280,6 +280,9 @@ func _go_out_and_back(t: TestRunner, main: Node, map: CityMap, label: String) ->
 	if path.is_empty():
 		t.check(false, "%s: bounded scene has a route to its exterior" % label)
 		return false
+	# The tile she starts on is not walked to where a park's thing has its middle: she is on it already.
+	if not _she_can_stand_at_the_middle(map, path[0]):
+		path.pop_front()
 	for tile in path:
 		if not await _walk_to(t, player, map.tile_to_world(tile), label):
 			return false
@@ -365,6 +368,7 @@ static func scene_of(main: Node) -> SceneRecipeRuntime:
 			return child
 	return null
 
+## The tiles from `start` to the nearest beyond a bounded scene's ground, round whatever solid stands on the way.
 func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 	var pending: Array[Vector2i] = [start]
 	var previous := {start: start}
@@ -380,12 +384,27 @@ func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 			return path
 		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := tile + offset
-			if not previous.has(next) and map.is_open(next):
+			if not previous.has(next) and map.is_open(next) and not _is_at_a_body(map, next) \
+					and _she_can_stand_at_the_middle(map, next):
 				previous[next] = tile
 				pending.append(next)
 	return []
 
-## The open tiles from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
+## Whether nothing solid of a park reaches the middle of `tile`, which the walk out goes by: a trunk or a bench
+## is a fraction of a tile, so the map holds the tile open and she walks past beside its middle.
+static func _she_can_stand_at_the_middle(map: CityMap, tile: Vector2i) -> bool:
+	if not map.tile_at(tile) in [GameEnums.TileType.PARK, GameEnums.TileType.PLAYGROUND]:
+		return true
+	var middle := map.tile_to_world(tile)
+	var park := map.park_furniture(map.lot_holding(middle))
+	return park == null or park.solids().all(func(thing: ParkFurniture.Standing) -> bool:
+		return not thing.foot().grow(Tuning.PLAYER_BODY_RADIUS).has_point(middle))
+
+## Whether something solid stands on `tile` or ends at one beside it across the screen, where her own width does not fit.
+func _is_at_a_body(map: CityMap, tile: Vector2i) -> bool:
+	return map.is_obstructed(tile) or map.is_obstructed(tile + Vector2i.LEFT) or map.is_obstructed(tile + Vector2i.RIGHT)
+
+## The open tiles with no body on them from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
 ## stretch's own ground, the cut-off tile last; empty when none is reached.
 func path_to_the_void(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 	var pending: Array[Vector2i] = [start]
@@ -405,7 +424,7 @@ func path_to_the_void(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 					path.push_front(tile)
 				path.append(next)
 				return path
-			if map.in_stretch(next) and map.is_open(next):
+			if map.in_stretch(next) and map.is_open(next) and not map.is_obstructed(next):
 				previous[next] = tile
 				pending.append(next)
 	return []

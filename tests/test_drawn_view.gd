@@ -142,12 +142,7 @@ func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 		var extent := Vector2(AtlasTable.baked().native_size(&"illustrated/long-shadows/car_east"))
 		t.check(reach.encloses(Rect2(CarLook.body_anchor("side", heading)
 				- CarLook.GROUND_LINE_ON_THE_SHADOW, extent)), "and its long shadow at %s" % heading)
-	var width := CrowdAgent.MARK_WIDTH
-	var at := Vector2(0.0, -(CrowdAgent.MARK_HEIGHT + 10.0))
-	var upper := at - Vector2(0.0, width * 0.85)
-	var caret := Rect2(upper + Vector2(-width, -width * 0.8), Vector2(width * 2.0, width * 1.3)) \
-			.merge(Rect2(at + Vector2(-width, -width * 0.8), Vector2(width * 2.0, width * 1.3))) \
-			.grow(1.0)
+	var caret := _doubled_caret()
 	t.check(reach.encloses(caret), "and its doubled caret at full swell (%s)" % caret)
 	car.free()
 	var people: Array[WalkerFigure] = [WalkerFigure.new()]
@@ -162,6 +157,15 @@ func _test_a_car_reach_holds_everything_it_draws(t: TestRunner) -> void:
 	people[0].cast_on(shadow, EightDirection.nearest(Vector2.DOWN), WalkerFigure.STANDING)
 	t.check(reach.encloses(shadow.picture_box()), "and a walker's long shadow")
 	shadow.free()
+
+## A car's doubled caret at full swell, about the car's middle.
+static func _doubled_caret() -> Rect2:
+	var width := CrowdAgent.MARK_WIDTH
+	var at := Vector2(0.0, -(CrowdAgent.HIGHEST_MARK + 10.0))
+	var upper := at - Vector2(0.0, width * 0.85)
+	return Rect2(upper + Vector2(-width, -width * 0.8), Vector2(width * 2.0, width * 1.3)) \
+			.merge(Rect2(at + Vector2(-width, -width * 0.8), Vector2(width * 2.0, width * 1.3))) \
+			.grow(1.0)
 
 ## **A car off screen is neither redrawn nor projected for its caret, and it is redrawn — red caret
 ## and all — no later than the first frame any of it can be seen.** A car driving in from the
@@ -181,6 +185,10 @@ func _test_an_off_screen_car_is_not_redrawn_and_is_back_before_it_shows(t: TestR
 	var seen := false
 	var skipped := 0
 	var projected_off_screen := false
+	# Where the car's own drawing reaches: its body as seen from the side, and the caret above it.
+	var body := Vector2(AtlasTable.baked().native_size(StringName(CarLook.BODY_BY_VIEW["side"])))
+	var draws := Rect2(CarLook.body_anchor("side", Vector2.RIGHT) - Vector2(body.x * 0.5, body.y), body) \
+			.merge(_doubled_caret())
 	while x < 200.0 and not seen:
 		car.position = Vector2(x, 180.0)
 		var her := car.position + Vector2(60.0, 0.0)
@@ -193,8 +201,7 @@ func _test_an_off_screen_car_is_not_redrawn_and_is_back_before_it_shows(t: TestR
 			skipped += 0 if asked else 1
 			projected_off_screen = projected_off_screen or _the_gate_projected_her_caret(car, her)
 		asked_since_off = asked_since_off or asked
-		# Where the car's own drawing reaches: its body about its feet and the caret above it.
-		if shown.intersects(Rect2(car.position + Vector2(-41.0, -66.0), Vector2(82.0, 100.0))):
+		if shown.intersects(Rect2(car.position + draws.position, draws.size)):
 			seen = true
 			first_seen_asked = asked_since_off
 		x += 4.0
@@ -399,9 +406,10 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 ## by hand at its own speed over each frame's own length, and the manager's tick is off, so
 ## nothing else moves it, bar the one tick that retires it.
 func _test_the_edge_redraws_only_while_a_badge_is_up_or_coming_down(t: TestRunner) -> void:
-	# The page the badge's picture and the engine's are drawn from, as `main` hands the edge it.
+	# The pages a badge and the engine's own picture are drawn from, as `main` hands the edge them.
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(&"events")
+	for page: StringName in [&"events", &"vehicle_fire_truck"]:
+		atlas.acquire(page)
 	# Handed open ground drawn in a node it holds and a run of its own (`EventSurroundings.on()`,
 	# then `EventManager.setup()`, as the escape's building is set up).
 	var run := RunState.new()
@@ -456,7 +464,8 @@ func _test_the_edge_redraws_only_while_a_badge_is_up_or_coming_down(t: TestRunne
 	edge.free()
 	standing.free()
 	manager.free()
-	atlas.release(&"events")
+	for page: StringName in [&"events", &"vehicle_fire_truck"]:
+		atlas.release(page)
 
 ## Lets one real frame pass and answers whether the engine drew `edge` in it (`drawn`, its count of
 ## `draw` signals).

@@ -15,12 +15,13 @@ description: Create, revise and visually review the repository's SVG game graphi
   dappled-kestrel), the modelled robber (inbox #2249 in busy-magpie) and the modelled guard (inbox #2239 in
   velvet-ferret); the pictures of those are rendered and have no SVG.
 - **An SVG with a registered PNG is not what the game draws**: the default bake takes the PNG under
-  `art/illustrated/svg-transfer/` in its place, so an edit to `art/crowd/car_side_body.svg` shows in
-  no build but an `--svg` one until the PNG is made again (**illustrated-png**; for the crowd's car,
-  its "Rendered from a model").
+  `art/illustrated/svg-transfer/` in its place, so an edit to
+  `art/props/tree_a.svg` shows in no build but an `--svg` one until the PNG is made
+  again (**illustrated-png**).
 - **Look before designing**: the existing SVG, a rendered image of it, and its binding in
   `docs/GRAPHICS.md`.
 - **World position, visible bounds and collision are three things.** Art never repairs physics.
+- **Whoever lives moves, and some things that do not** (**illustrated-png**, "Whoever lives moves").
 - **A side view and an end view are separate drawings**; rotating one does not make the other.
 - **Open and inspect every rendered image.** A command that succeeded only wrote a file.
 - **A new picture needs its line in `assets/atlases/membership.json`**, or nothing can draw it.

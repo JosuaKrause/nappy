@@ -12,9 +12,13 @@ texture_region_size = Vector2i(256, 320)
 resource_name = "tiles/grass"
 texture_region_size = Vector2i(32, 32)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_sand"]
-resource_name = "tiles/sand"
-texture_region_size = Vector2i(32, 32)
+[sub_resource type="TileSetAtlasSource" id="atlas_play_poured"]
+resource_name = "illustrated/ground/play_poured"
+texture_region_size = Vector2i(128, 128)
+
+[sub_resource type="TileSetAtlasSource" id="atlas_play_tiles"]
+resource_name = "illustrated/ground/play_tiles"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_alley"]
 resource_name = "illustrated/ground/alley"
@@ -45,27 +49,31 @@ resource_name = "illustrated/ground/precinct"
 texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_bulkhead"]
-resource_name = "tiles/bulkhead"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/city-edge/sea_wall"
+texture_region_size = Vector2i(320, 32)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_fence"]
-resource_name = "tiles/fence"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/city-edge/fence_west"
+texture_region_size = Vector2i(32, 64)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_mountain"]
-resource_name = "tiles/mountain"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/city-edge/mountain"
+texture_region_size = Vector2i(640, 352)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_scree"]
-resource_name = "tiles/scree"
-texture_region_size = Vector2i(32, 32)
+[sub_resource type="TileSetAtlasSource" id="atlas_mountain_foot"]
+resource_name = "illustrated/city-edge/mountain"
+texture_region_size = Vector2i(640, 384)
+
+[sub_resource type="TileSetAtlasSource" id="atlas_fence_east"]
+resource_name = "illustrated/city-edge/fence_east"
+texture_region_size = Vector2i(32, 64)
 
 [resource]
 tile_size = Vector2i(32, 32)
 sources/0 = SubResource("atlas_road")
 sources/7 = SubResource("atlas_sidewalk")
 sources/12 = SubResource("atlas_grass")
-sources/13 = SubResource("atlas_sand")
+sources/13 = SubResource("atlas_play_poured")
 sources/14 = SubResource("atlas_alley")
 sources/15 = SubResource("atlas_plaza")
 sources/17 = SubResource("atlas_forest")
@@ -76,4 +84,6 @@ sources/30 = SubResource("atlas_precinct")
 sources/32 = SubResource("atlas_bulkhead")
 sources/33 = SubResource("atlas_fence")
 sources/34 = SubResource("atlas_mountain")
-sources/35 = SubResource("atlas_scree")
+sources/35 = SubResource("atlas_mountain_foot")
+sources/36 = SubResource("atlas_play_tiles")
+sources/37 = SubResource("atlas_fence_east")

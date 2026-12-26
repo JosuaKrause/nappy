@@ -55,7 +55,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_thought_says_the_words_of_the_case_it_reports(t)
 	await _test_her_words_fade_with_the_cloud_and_come_back_whole(t)
 	await _test_her_words_cover_the_teaching_line_and_it_shows_again(t)
-	await _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t)
+	await _test_her_words_stand_clear_of_her_and_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
 	await _test_the_clock_turns_red_in_the_last_minute(t)
@@ -861,7 +861,9 @@ func _test_her_thought_stands_in_words_while_the_cloud_does(t: TestRunner) -> vo
 	t.check(thought.get_parsed_text() == "", "the report of it coming down clears them at once")
 
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, &"", 0, &"")
-	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY, "the wrong way with its arrow up says its line")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_OFF_THE_PLAN, "off the way shown, with its arrow up, says its line")
+	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.LEFT, BackToRouteWatcher.SHUT_WAY, 0, &"")
+	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY, "and on a shut street that this does not look right")
 	EventBus.thought_put_up.emit(_wrong_way(), Vector2i.ZERO, &"", 0, &"")
 	t.check(thought.get_parsed_text() == Texts.THOUGHT_WRONG_WAY_NO_ARROW,
 			"and says its other line when the arrow comes off")
@@ -949,17 +951,23 @@ func _test_her_words_cover_the_teaching_line_and_it_shows_again(t: TestRunner) -
 	hud.free()
 	await t.get_tree().process_frame
 
-## Her words stand in the teaching line's own place, since the two never stand together, and the words' box
-## keeps clear of the two corners the on-screen controls cover.
-func _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t: TestRunner) -> void:
+## How far her shadow reaches below her feet, in px.
+const HER_SHADOW_BELOW := 4.0
+
+## **Her words never lie over her**: their box starts below where her shadow ends with the camera leading her as
+## far up the screen as it ever does, which is where she stands lowest in the picture, an explosion's shake on
+## top. And it keeps clear of the two corners the on-screen controls cover.
+func _test_her_words_stand_clear_of_her_and_of_the_controls(t: TestRunner) -> void:
 	var hud := _hud(t, _run_on(1))
 	var teach := _teach(hud)
 	var thought := _thought(hud)
 	EventBus.thought_put_up.emit(HintKind.id_of(HintKind.Kind.WAY_TO_PARK), Vector2i.ZERO, &"", 0, &"")
 	for i in 3:
 		await t.get_tree().process_frame
-	t.check(is_equal_approx(thought.get_global_rect().end.y, teach.get_global_rect().end.y),
-			"her words stand where the teaching line does, never above it")
+	var to_the_street := Tuning.VIEW_HALF_EXTENT.y * 2.0 / ScreenOrientation.DESIGN_SIZE.y
+	var top := thought.get_global_rect().position.y * to_the_street - Tuning.VIEW_HALF_EXTENT.y
+	var lowest := -Stroller.longest_lead_for(Vector2.UP).y + Tuning.VIEW_SHAKE_PX + HER_SHADOW_BELOW
+	t.check(top >= lowest, "her words start %.1f px under the middle of the picture, she ends at %.1f" % [top, lowest])
 	var controls: TouchControls = TOUCH_CONTROLS.instantiate()
 	var covered := controls.covering()
 	var box := thought.get_global_rect()
