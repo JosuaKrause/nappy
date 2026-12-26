@@ -91,6 +91,11 @@ fn going(i: &mut Inputs, most: f64) -> Vec2 {
     way * span(i, 0.0, most)
 }
 
+fn finite_place(i: &mut Inputs) -> Vec2 {
+    let x = i.finite();
+    Vec2::new(x, i.finite())
+}
+
 fn near(i: &mut Inputs, at: Vec2, by: f64) -> Vec2 {
     let x = i.between(-by, by);
     at + Vec2::new(x, i.between(-by, by))
@@ -489,7 +494,8 @@ fn off_screen(i: &mut Inputs, o: &mut Answers) {
 
 fn trace(i: &mut Inputs, o: &mut Answers) {
     o.text(&run_trace::tile(i.cell(-300, 300)));
-    let mut way = if i.yes() { heading(i) } else { i.place() };
+    // Finite, since what a whole number of no number is is the machine's own.
+    let mut way = if i.yes() { heading(i) } else { finite_place(i) };
     if i.whole(0, 9) == 0 {
         way *= 0.01;
     }

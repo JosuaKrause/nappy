@@ -78,6 +78,11 @@ func _going(i: Inputs, most: float) -> Vector2:
 	return way * _span(i, 0.0, most)
 
 
+func _finite_place(i: Inputs) -> Vector2:
+	var x := i.finite()
+	return Vector2(x, i.finite())
+
+
 func _near(i: Inputs, at: Vector2, by: float) -> Vector2:
 	var x := i.between(-by, by)
 	var y := i.between(-by, by)
@@ -414,7 +419,8 @@ func _offscreen(i: Inputs, o: Answers) -> void:
 
 func _trace(i: Inputs, o: Answers) -> void:
 	o.text(RunTrace.tile(i.cell(-300, 300)))
-	var way := _heading(i) if i.yes() else i.place()
+	# Finite, since what a whole number of no number is is the machine's own (`roundi()`).
+	var way := _heading(i) if i.yes() else _finite_place(i)
 	if i.whole(0, 9) == 0:
 		way *= 0.01
 	o.text(RunTrace.compass(way))
