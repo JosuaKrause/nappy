@@ -39,14 +39,61 @@ pub trait Fronts {
     /// Of the fronts whose foot is at the height `wall`, the x of the way in nearest `near`, one each: a road that is dug up
     /// keeps a bridge before every one.
     fn ways_in_along(&self, wall: f64, near: f64) -> Vec<f64>;
+    /// The way in of the house right north of this place on a sidewalk, on the door half a tile up it, the one nearest where a
+    /// front has several: where a task at a house ends.
+    fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2>;
+    /// Every house by its line that a crew may paste on, each with the places a sheet may hang today, from the west. A place
+    /// before no sidewalk is not among them.
+    fn walls_to_paste_on(&self) -> Vec<PasteWall>;
     /// The opening of her own door, without the light over it: she comes out of it and is seen in it alone until then.
     fn home_doorway(&self) -> Rect;
 }
 
-/// The parts of one front.
+/// The wall of one house as a crew that pastes sees it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PasteWall {
+    pub house: u32,
+    pub is_burnt: bool,
+    pub places: Vec<PastePlace>,
+}
+
+/// One place a sheet may hang.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PastePlace {
+    /// The column of the front it hangs over, which names it on its house, and the sidewalk's tile before it, which names its
+    /// sheet in the run. Over a wide tile two places can lie before one.
+    pub column: i64,
+    pub tile: Cell,
+    /// Whether the resistance's sign may be sprayed there, and whether it is an open shop's glass, which holds one on the
+    /// paper alone.
+    pub takes_a_sign: bool,
+    pub is_glass: bool,
+}
+
+/// The fronts as whoever pastes on them has them. Implemented by `houses`, lent to the poster walls.
+pub trait Pasting: Fronts {
+    /// What hangs on this house from now on, all of it.
+    fn hang(&mut self, house: u32, hung: HungNow);
+}
+
+/// What hangs on one house, each by the column of the front it hangs over ([`PastePlace::column`]), in the order it is laid.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct HungNow {
+    pub posters: Vec<(i64, facts::PosterCell)>,
+    /// The tags whose paint lies over the sheet, or on bare wall, and those beneath a sheet.
+    pub over: Vec<(i64, TagNow)>,
+    pub under: Vec<(i64, TagNow)>,
+    /// The neighbor was taken, whose face is then crossed out on the wanted notices.
+    pub neighbor_was_taken: bool,
+}
+
+/// The parts of one front. Every place is from its foot, the west end of the wall's ground line, x to the east and y down the
+/// screen; a part of the kit is told by its ground point.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FrontParts {
-    /// Each window: its column and floor, and its middle.
+    /// The foot itself, in the world.
+    pub foot: Vec2,
+    /// Each window: its column and floor, and its ground point.
     pub windows: Vec<(Cell, Vec2)>,
     /// Those that are two floors high, and those no flame comes out of.
     pub tall: Vec<Cell>,
@@ -56,8 +103,28 @@ pub struct FrontParts {
     /// The px of the wall's upper edge, and the rows of roof over it.
     pub head: f64,
     pub roof_rows: u32,
-    /// What stands out of the wall: the picture's name and where it lies.
+    /// What stands out of the wall: the picture's name and where it lies, whole. A fire escape alone does, and none is cut at
+    /// the wall's end: it hangs over whole bays, and its pictures are narrower than them.
     pub standing_out: Vec<(&'static str, Rect)>,
+    /// The windows with heavy stone round them or an entrance under them, which stays whole while they burn.
+    pub in_stone: Vec<Cell>,
+    /// Its door, a public building's portico or the entrance in its place, and each shop.
+    pub entrance: Option<Vec2>,
+    pub portico: Option<Vec2>,
+    pub stone_entrance: Option<(rows::city_kit::Entrance, Vec2)>,
+    pub shops: Vec<Vec2>,
+    /// The cells of the roof its equipment stands on: the row over the wall's head, and where the cell begins.
+    pub roof_units: Vec<(u32, f64)>,
+}
+
+impl FrontParts {
+    /// Whether no equipment stands on this row of the roof between `west` and `east`.
+    pub fn roof_is_free(&self, row: u32, west: f64, east: f64) -> bool {
+        const TILE: f64 = base::tuning::TILE_SIZE as f64;
+        self.roof_units
+            .iter()
+            .all(|(there, at)| *there != row || *at >= east || *at + TILE <= west)
+    }
 }
 
 /// What is laid on the made city and what lies under it, as others ask for it. Implemented by `city-dressing`; the
@@ -720,6 +787,15 @@ impl Fronts for FakeFronts {
     }
     fn home_doorway(&self) -> Rect {
         self.home
+    }
+    fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2> {
+        let mut fronts = self.fronts.iter().map(|(front, _)| front);
+        fronts
+            .find(|front| (front.door.x() - sidewalk.x()).abs() < 16.0)
+            .map(|front| front.door)
+    }
+    fn walls_to_paste_on(&self) -> Vec<PasteWall> {
+        Vec::new()
     }
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
         let mut fronts = self.fronts.iter().map(|(front, _)| *front);
