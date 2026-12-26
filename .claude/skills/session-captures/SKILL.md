@@ -118,10 +118,9 @@ one statement of how.
 - **`tools/lint.sh` holds the formats and the caps** for folders dated 2026-12-27 or later
   (`tools/check_evidence_folders.py`); a folder dated earlier is not held to them. It reads names and
   sizes, so the crop, the scale, the quality and what a picture carries are a review's to judge.
-- **Old evidence is not converted**: a rewritten file is a new blob beside the old one in history.
-  Old evidence that can be made again, at the commit of its time or from `main`, is to be deleted
-  from `main`, without rewriting the history (inbox #2834 in bouncy-bunny); the queue entry
-  brisk-gecko, the evidence gets small, holds that work.
+- **Old evidence is neither converted nor deleted**: it stays where it is, since a rewritten file is a
+  new blob beside the old one in history, and whether it moves to a place outside `main` is thought
+  about later (inbox #2911 in calm-ibis).
 
 ## The page of pictures' branch
 
