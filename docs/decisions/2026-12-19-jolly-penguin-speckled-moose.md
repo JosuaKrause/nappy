@@ -52,4 +52,4 @@ The download grows by 207 KB (the men's page, 3,111 to 3,319 KB). The redraws, t
 ## Left open
 
 The officer who carries the barrier's poles stands as he is: his pictures come from another script, with an arm of its own laid over him (the
-item's row 27). He comes with the game's rewrite in Rust (inbox #2897).
+item's row 27). He comes with the game's rewrite in Rust (inbox #2897 in calm-ibis).

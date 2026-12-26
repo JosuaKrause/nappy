@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # minty-ibis — A park is laid out, not strewn · filed 2026-12-22
 

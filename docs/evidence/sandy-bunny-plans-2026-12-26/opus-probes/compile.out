@@ -1,0 +1,29 @@
+part4 check, from nothing                               0.1 s  peak     12 MB  processor    0.0 s  exit 0 
+part4 clippy                                            0.2 s  peak     12 MB  processor    0.2 s  exit 1 error: 'cargo-clippy' is not installed for the toolchain '1.101.0-x86_64-unknown-linux-gnu'.
+help: run `rustup component add clippy` to install it
+
+part4 tests built and run (debug), from nothing         0.7 s  peak    202 MB  processor    1.0 s  exit 0 
+part4 the same after one changed file                   0.2 s  peak    167 MB  processor    0.3 s  exit 0 
+part4 wasm for release (lto, one unit)                  1.8 s  peak    217 MB  processor    1.7 s  exit 0 
+part10 check, from nothing                              0.8 s  peak    182 MB  processor    0.8 s  exit 0 
+part10 clippy                                           0.2 s  peak     13 MB  processor    0.1 s  exit 1 error: 'cargo-clippy' is not installed for the toolchain '1.101.0-x86_64-unknown-linux-gnu'.
+help: run `rustup component add clippy` to install it
+
+part10 tests built and run (debug), from nothing        1.4 s  peak    251 MB  processor    2.0 s  exit 0 
+part10 the same after one changed file                  0.4 s  peak    229 MB  processor    0.4 s  exit 0 
+part10 wasm for release (lto, one unit)                 4.4 s  peak    292 MB  processor    4.4 s  exit 0 
+whole check, from nothing                               6.1 s  peak    588 MB  processor    6.1 s  exit 0 
+whole clippy                                            0.2 s  peak     12 MB  processor    0.2 s  exit 1 error: 'cargo-clippy' is not installed for the toolchain '1.101.0-x86_64-unknown-linux-gnu'.
+help: run `rustup component add clippy` to install it
+
+whole tests built and run (debug), from nothing        21.3 s  peak    850 MB  processor   25.5 s  exit 0 
+whole the same after one changed file                  12.3 s  peak    550 MB  processor    4.3 s  exit 0 
+whole wasm for release (lto, one unit)                 72.1 s  peak    883 MB  processor   49.0 s  exit 0 
+ 00:38:02   some users,  load average: 40.51, 23.11, 15.96
+-rwxrwxr-x 2 user user  331620 Dec 26 00:36 target/wasm32-unknown-unknown/release/part10.wasm
+-rwxrwxr-x 2 user user  136657 Dec 26 00:36 target/wasm32-unknown-unknown/release/part4.wasm
+-rwxrwxr-x 2 user user 2476052 Dec 26 00:38 target/wasm32-unknown-unknown/release/whole.wasm
+target/wasm32-unknown-unknown/release/part10.wasm 43773 gz
+target/wasm32-unknown-unknown/release/part4.wasm 36166 gz
+target/wasm32-unknown-unknown/release/whole.wasm 118608 gz
+349M	target

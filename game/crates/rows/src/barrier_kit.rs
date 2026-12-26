@@ -412,22 +412,20 @@ pub fn boom(runs_up: bool, step: i64, powered: bool) -> Picture {
 /// another way.
 pub fn drawn_as(look: event_def::Look) -> Vec<Picture> {
     let mut found: Vec<Picture> = Vec::new();
-    match look {
-        event_def::Look::Roadblock | event_def::Look::ClosingRoadblock => {
-            found.extend(PIECES.iter().map(of_row));
-        }
-        event_def::Look::CheckpointHut => {
-            found.extend(BOOTHS.iter().map(|(_, row)| of_row(row)));
-            found.extend(BOOTHS_OPEN.iter().map(|(_, row)| of_row(row)));
-            let dark: Vec<Picture> = found.iter().map(Picture::without_power).collect();
-            found.extend(dark);
-        }
-        event_def::Look::CheckpointGate => {
-            found.extend(BOOMS_UP.iter().chain(BOOMS_ACROSS).map(of_row));
-            let dark: Vec<Picture> = found.iter().map(Picture::without_power).collect();
-            found.extend(dark);
-        }
-        _ => {}
+    if matches!(
+        look,
+        event_def::Look::Roadblock | event_def::Look::ClosingRoadblock
+    ) {
+        found.extend(PIECES.iter().map(of_row));
+    } else if look == event_def::Look::CheckpointHut {
+        found.extend(BOOTHS.iter().map(|(_, row)| of_row(row)));
+        found.extend(BOOTHS_OPEN.iter().map(|(_, row)| of_row(row)));
+        let dark: Vec<Picture> = found.iter().map(Picture::without_power).collect();
+        found.extend(dark);
+    } else if look == event_def::Look::CheckpointGate {
+        found.extend(BOOMS_UP.iter().chain(BOOMS_ACROSS).map(of_row));
+        let dark: Vec<Picture> = found.iter().map(Picture::without_power).collect();
+        found.extend(dark);
     }
     found
 }
@@ -437,14 +435,16 @@ pub fn drawn_as(look: event_def::Look) -> Vec<Picture> {
 ///
 /// Where a caller has none of its own: `force` is `Force::Police`.
 pub fn icon(look: event_def::Look, force: Force) -> String {
-    match look {
-        event_def::Look::Roadblock => piece(force, Piece::Sidewalk, true).picture(),
-        event_def::Look::ClosingRoadblock => piece(force, Piece::Road, true).picture(),
-        event_def::Look::CheckpointHut => {
-            booth(sidewalk_filling::Place::Upper, false, true).picture()
-        }
-        event_def::Look::CheckpointGate => boom(true, 0, true).picture(),
-        _ => String::new(),
+    if look == event_def::Look::Roadblock {
+        piece(force, Piece::Sidewalk, true).picture()
+    } else if look == event_def::Look::ClosingRoadblock {
+        piece(force, Piece::Road, true).picture()
+    } else if look == event_def::Look::CheckpointHut {
+        booth(sidewalk_filling::Place::Upper, false, true).picture()
+    } else if look == event_def::Look::CheckpointGate {
+        boom(true, 0, true).picture()
+    } else {
+        String::new()
     }
 }
 

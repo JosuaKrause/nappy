@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # calm-otter — The neighbor finds the way to the station when it is long · filed 2026-12-21
 

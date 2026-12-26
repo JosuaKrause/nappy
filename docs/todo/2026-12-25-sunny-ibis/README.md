@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # sunny-ibis — The crowd's places are worked out once, and whoever walks or drives keeps to a plan · filed 2026-12-25
 
