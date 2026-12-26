@@ -39,12 +39,12 @@ var _found_at := []
 func _init(map: CityMap, streets: ShutStreets) -> void:
 	_map = map
 	_streets = streets
-	_width = map.size_in_tiles().x
 
 ## Begins again over `reach`, nothing of it laid and every street to be asked, so that `ShutStreets` knows them all
 ## before she walks.
 func begin(reach: DayReach) -> void:
 	_reach = reach
+	_width = _map.size_in_tiles().x
 	_laid = 0
 	_open = _map.ground_for(Mover.of(Mover.POSTS))
 	_round = _open.duplicate()
