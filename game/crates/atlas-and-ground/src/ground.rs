@@ -53,6 +53,11 @@ impl Ground {
         }
     }
 
+    /// Where the harbor's water begins, for the painter, which works its pictures out.
+    pub fn harbor(&self) -> Harbor {
+        self.harbor
+    }
+
     /// Forgets what was laid, for when the ground itself changes: the day's walk is grown and its curbs tinted.
     pub fn repaint(&mut self) {
         self.laid.clear();

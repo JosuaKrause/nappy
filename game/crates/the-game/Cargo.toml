@@ -16,8 +16,19 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+atlas-and-ground.workspace = true
+city-dressing.workspace = true
+controls.workspace = true
+figures.workspace = true
 her.workspace = true
+houses.workspace = true
+painter.workspace = true
+routes.workspace = true
+shadows.workspace = true
+shell.workspace = true
 slide.workspace = true
+street-things.workspace = true
+water-and-edge.workspace = true
 
 [lints]
 workspace = true

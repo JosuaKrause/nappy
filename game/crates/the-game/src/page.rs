@@ -1,0 +1,219 @@
+//! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
+
+use crate::{City, Files, Made, Play, run_config};
+use base::screen::DESIGN_SIZE;
+use base::{Rect, tuning};
+use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
+use paint::card::CardWork;
+use paint::{Letter, Letters, SheetId};
+use painter::Painter;
+use ports::{ScreenFit, ScreenInput};
+use rows::RunConfig;
+use shell::{Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
+use std::rc::Rc;
+
+/// What the page fetches before there is a game: the bake's table of the pictures, their sizes, and the city.
+pub const FILES: [&str; 3] = ["regions.json", "picture_sizes.json", "city-4242.json"];
+
+/// How many px of the layout one px of the ground is.
+const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.0);
+/// How many pieces round her are worked out before the first picture, at most this many in one call of the browser's, so that
+/// the page goes on telling what it does.
+const PIECES_A_CALL: usize = 24;
+
+/// No sheet of letters is made yet, and nothing is written on the picture.
+struct NoLetters;
+
+impl Letters for NoLetters {
+    fn letter(&self, _letter: char, _size: f64, _outline: Option<f64>) -> Option<Letter> {
+        None
+    }
+}
+
+/// How far the start is.
+enum Stage {
+    /// The page has said that the city is made.
+    Told,
+    /// The city stands, and what lies round her is worked out.
+    Laying(Box<Play>),
+    /// It is drawn as soon as its sheets are there.
+    Walked(Box<Play>),
+}
+
+/// The game as the page holds it.
+pub struct Page {
+    config: RunConfig,
+    made: Rc<Made>,
+    city: String,
+    stage: Option<Stage>,
+    controls: Controls,
+    returned: ReturnWindow,
+    arrival: SoftArrival,
+    painter: Painter,
+    work: CardWork,
+}
+
+impl Page {
+    /// Reads the tables and tells the page where its sheets are.
+    pub fn setup(start: &Start) -> Setup {
+        let [regions, sizes, city] = &start.texts[..] else {
+            panic!("the page hands over the files it was asked for");
+        };
+        let made = Made::of(&Files { regions, sizes }).unwrap_or_else(|why| panic!("{why}"));
+        let config = run_config(&start.query);
+        let sheets = (0..).map_while(|line| made.sheet(SheetId(line)));
+        let files = sheets
+            .map(|name| SheetFile {
+                address: format!("sheets/{name}.png"),
+            })
+            .collect();
+        let has_touch = controls::has_touch(&config, start.has_touch);
+        let mut controls = Controls::new(has_touch, made.pictures());
+        let word = config.controls_word();
+        controls.set_mode(controls::from_word(word), controls::side_from_word(word));
+        let most_px = controls::dpr_cap(&config);
+        let page = Self {
+            config,
+            made: Rc::new(made),
+            city: city.clone(),
+            stage: Some(Stage::Told),
+            controls,
+            returned: ReturnWindow::new(false),
+            arrival: SoftArrival::default(),
+            painter: Painter::default(),
+            work: CardWork::default(),
+        };
+        let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
+        Setup::new(Box::new(page), painter::setup(), files, build.to_owned(), has_touch)
+            .with_at_most_px(most_px)
+            .with_figures(true)
+    }
+
+    /// One piece of the start.
+    fn go_on(&mut self, stage: Stage, lent: &mut Lent<'_>) -> Stage {
+        match stage {
+            Stage::Told if *lent.picture == 0 => {
+                lent.loading.say("the city", 0, 1);
+                Stage::Told
+            }
+            Stage::Told => {
+                let city = City::of_a_file(&self.city, &self.config, &self.made)
+                    .unwrap_or_else(|why| panic!("{why}"));
+                self.city = String::new();
+                let made = Rc::clone(&self.made);
+                let play = Play::begin(self.config.clone(), made, city, lent.query);
+                self.painter.enter(Some(play.harbor()));
+                Stage::Laying(Box::new(play))
+            }
+            Stage::Laying(mut play) => {
+                let left = (0..PIECES_A_CALL).any(|_| play.work_ahead() == 0);
+                if !left {
+                    return Stage::Laying(play);
+                }
+                for line in self.made.problems().iter().chain(&play.take_notes()) {
+                    lent.page.log(line);
+                }
+                lent.loading.say("the city", 1, 1);
+                lent.figures.reach("the_city_stands", *lent.now);
+                lent.sheets.need(&play.sheets_in_view(), *lent.now);
+                self.controls.match_the_pause(false);
+                Stage::Walked(play)
+            }
+            Stage::Walked(mut play) => {
+                let (here, of) = lent.sheets.ready();
+                lent.loading.say("the pictures", here, of);
+                if here == of {
+                    lent.figures.reach("she_can_walk", *lent.now);
+                }
+                self.play_on(&mut play, here == of, lent);
+                Stage::Walked(play)
+            }
+        }
+    }
+
+    /// The input, the steps that are due, and the picture.
+    fn play_on(&mut self, play: &mut Play, is_here: bool, lent: &mut Lent<'_>) {
+        self.controls.turn(lent.fit.is_turned);
+        self.hear(play, lent);
+        // The world stands until everything of the first picture is there.
+        if is_here {
+            for _ in 0..lent.turn.steps {
+                let keys = self.controls.her_keys(play.config().ground_rule());
+                play.step(1.0 / STEPS_A_SECOND, keys);
+            }
+            self.arrival.pass(lent.turn.seconds);
+        }
+        play.work_ahead();
+        let (her, share) = (play.day().her().now().clone(), self.arrival.share());
+        let rule = play.config().ground_rule().clone();
+        let list = play.draw(lent.turn.into);
+        self.controls.draw(Some(&her), &rule, share, list);
+        list.sort();
+        let sheets = list.sheets(self.made.pictures());
+        lent.sheets.name(&sheets, *lent.now);
+        let glass = glass_of(lent.fit);
+        self.painter
+            .paint(list, &glass, self.made.pictures(), &NoLetters, &mut self.work);
+        lent.surface.carry_out(&self.work);
+    }
+
+    fn hear(&mut self, play: &Play, lent: &Lent<'_>) {
+        let her = play.day().her();
+        let middle = her.camera().drawn_from(lent.turn.into);
+        let now = Now {
+            is_stopped: false,
+            milliseconds: *lent.now,
+            picture: *lent.picture,
+            her: Some(her.now().place),
+            glass: Glass::of_a_camera(middle, ZOOM, lent.fit.is_turned),
+        };
+        for input in lent.input {
+            match input {
+                ScreenInput::Hidden | ScreenInput::KeysLost => self.returned.leave(),
+                ScreenInput::CameBack => self.returned.come_back(*lent.now),
+                ScreenInput::Down(..)
+                | ScreenInput::Moved(..)
+                | ScreenInput::Up(..)
+                | ScreenInput::Key { .. } => {}
+            }
+            // A pause has no screen yet, so what a press asks for beside her way is let go.
+            self.controls.take(
+                *input,
+                self.returned.hears(*lent.now),
+                &now,
+                play.config().ground_rule(),
+            );
+        }
+    }
+}
+
+/// The canvas as the painter wants it.
+fn glass_of(fit: &ScreenFit) -> painter::Glass {
+    let area: Rect = fit.on_the_window();
+    painter::Glass {
+        width: fit.window.x() as i32,
+        height: fit.window.y() as i32,
+        area,
+        is_turned: fit.is_turned,
+    }
+}
+
+impl shell::Game for Page {
+    fn picture(&mut self, lent: &mut Lent<'_>) {
+        if *lent.picture == 0 {
+            if let Some(fault) = lent.fault {
+                lent.page.log(&fault.line());
+            }
+        }
+        for problem in lent.sheets.take_problems() {
+            lent.page.log(&problem);
+        }
+        let stage = self.stage.take().expect("put back at the end of each picture");
+        let stage = self.go_on(stage, lent);
+        self.stage = Some(stage);
+    }
+
+    fn surface_is_new(&mut self) {
+        self.painter.lost_the_surface();
+    }
+}

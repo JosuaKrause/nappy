@@ -11,6 +11,8 @@ pub struct Start {
     pub query: String,
     /// The browser says that there is a touchscreen.
     pub has_touch: bool,
+    /// The files [`crate::run`] was asked for, in their order.
+    pub texts: Vec<String>,
 }
 
 /// What the root makes of it.

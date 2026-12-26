@@ -624,14 +624,14 @@ impl House {
     /// What lies over a window now that something moves behind, and the corner of the window's picture from the house's origin.
     /// **Whatever else has happened to the house or its window wins**: only a room of a lived-in house with the power on moves,
     /// behind a window that shows it, so not one that is boarded, broken or burnt.
-    pub(crate) fn seen_moving_in(
+    pub(crate) fn seen_moving_in<'w>(
         &self,
         number: u32,
         window: Cell,
         light: Light,
         seconds: f64,
-        windows: &dyn Windows,
-    ) -> Option<(rows::room_moves::Piece, Vec2)> {
+        windows: &'w dyn Windows,
+    ) -> Option<(&'w rows::room_moves::Piece, Vec2)> {
         if !light.has_power || self.today.condition != Condition::LivedIn {
             return None;
         }

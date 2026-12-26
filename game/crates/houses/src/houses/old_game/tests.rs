@@ -92,14 +92,14 @@ impl Windows for OldWindows {
         let with = &self.houses[house as usize].lights_with;
         with.get(&window).copied().unwrap_or(window)
     }
-    fn mover_at(&self, house: u32, at: Cell, is_lit: bool, _seconds: f64) -> Option<Piece> {
+    fn mover_at(&self, house: u32, at: Cell, is_lit: bool, _seconds: f64) -> Option<&Piece> {
         let seen = self
             .seen
             .iter()
             .find(|(of, cell, lit, _)| (*of, *cell, *lit) == (house, at, is_lit));
         seen.unwrap_or_else(|| panic!("the old game was not asked for {house} {at:?} {is_lit}"))
             .3
-            .clone()
+            .as_ref()
     }
 }
 

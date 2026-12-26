@@ -1,0 +1,226 @@
+//! The game as it is played: a run, its city, the day, and **the order of a step**.
+
+use crate::{City, Day, Made, words};
+use atlas_and_ground::GroundAsk;
+use base::{DrawKind, Rect, RunTrace, Vec2, tuning};
+use facts::{CityNow, RunState};
+use paint::{
+    DrawList, Harbor, Look, PictureNow, SheetId, light_of_the_day, street_lamps_strength,
+};
+use ports::{
+    CITY_STEP, GroundForTheBaby, HerKeys, HerOrders, SolidNearHer, SolidThings, StepPart,
+    TakesOrders, Told,
+};
+use rows::RunConfig;
+use slide::BodySlide;
+use std::rc::Rc;
+
+/// How far round her solid things are listed: farther than she comes in a step, with her body, the stroller and a shove.
+const REACH: f64 = 96.0;
+/// How far round the picture what comes into it soon is worked out ahead, in px, and how many pieces a picture.
+const AHEAD: f64 = 256.0;
+const PIECES_AHEAD: usize = 1;
+
+/// The one owner of everything that changes.
+pub struct Play {
+    config: RunConfig,
+    made: Rc<Made>,
+    run: RunState,
+    city: City,
+    day: Day,
+    /// The scenery's clock.
+    seconds: f64,
+    solid: SolidNearHer,
+    told: Vec<Told>,
+    orders: HerOrders,
+    trace: RunTrace,
+    /// Filled anew for each picture.
+    list: DrawList,
+}
+
+impl Play {
+    /// Day 1 of a run in `city`. `at` puts her down at another place than her door, for a look at it.
+    pub fn begin(config: RunConfig, made: Rc<Made>, mut city: City, query: &str) -> Self {
+        let mut trace = RunTrace::new();
+        let mut run = RunState::new();
+        run.start_run(city.map.city_seed());
+        match config.parent_override() {
+            "father" => run.header_mut().set_parent_is_father(true),
+            "mother" => run.header_mut().set_parent_is_father(false),
+            _ => {}
+        }
+        let at = words::place(query, "at");
+        let day = Day::dawn(&mut city, &mut run, &config, &made, at, &mut trace);
+        let mut list = DrawList::default();
+        list.lie_under(&city.overhangs);
+        Self {
+            config,
+            made,
+            run,
+            city,
+            day,
+            seconds: 0.0,
+            solid: Vec::new(),
+            told: Vec::new(),
+            orders: Vec::new(),
+            trace,
+            list,
+        }
+    }
+
+    /// One step of a day: one walk over the order of `ports`, and the only one.
+    pub fn step(&mut self, delta: f64, keys: HerKeys) {
+        for part in CITY_STEP {
+            let city = &mut self.city;
+            let now = CityNow {
+                map: &city.map,
+                today: &city.today,
+            };
+            match part {
+                StepPart::Day => self.day.pass(delta),
+                StepPart::SolidNearHer => {
+                    self.solid.clear();
+                    let near = Rect::at(self.day.her.now().place, Vec2::ZERO).grow(REACH);
+                    let owners: [&dyn SolidThings; 3] = [&city.houses, &city.walls, &city.things];
+                    for owner in owners {
+                        owner.solid_within(near, &mut self.solid);
+                    }
+                }
+                StepPart::Her => {
+                    self.day
+                        .her
+                        .step(delta, &keys, &now, &BodySlide, &self.solid);
+                }
+                StepPart::Baby => {
+                    let her = self.day.her.now();
+                    let ground = GroundForTheBaby::of_the_city(now, her.place, false);
+                    let baby = &mut self.day.baby;
+                    baby.step(delta, her, &now, &ground, &mut [], &mut self.told);
+                    if baby.now().state == base::BabyState::Crying {
+                        // The day is not lost for it yet: `day-flow` decides that.
+                        baby.reset(&mut self.told);
+                    }
+                    let is_awake = baby.now().state == base::BabyState::Awake;
+                    self.day.her.hear_of_the_baby(is_awake, baby.cue());
+                }
+                StepPart::CameraPlace => self.day.her.note_the_camera(),
+                StepPart::HerOrders | StepPart::CrowdsOrders => {
+                    self.day.her.carry_out(&self.orders);
+                    self.orders.clear();
+                }
+                // The lights are the crowd's to step, and stand here until it is there.
+                StepPart::Crowd => city.signals.advance(delta),
+                StepPart::ToldIsRead => self.told.clear(),
+                // Nobody is there yet who steps in these.
+                StepPart::Header
+                | StepPart::Resistance
+                | StepPart::CarsMakeWay
+                | StepPart::LedByAScene
+                | StepPart::BuildingClock
+                | StepPart::Contact
+                | StepPart::TaskDone
+                | StepPart::FrontOrders
+                | StepPart::Posters
+                | StepPart::Events
+                | StepPart::CarFreeStart
+                | StepPart::Blackout
+                | StepPart::Hints
+                | StepPart::Scenes
+                | StepPart::Observers => {}
+            }
+        }
+        self.day.her.end_the_step();
+        self.seconds += delta;
+    }
+
+    /// Writes the picture `between` the last two steps on the list, 0 for the step before and 1 for the last one. Whoever has
+    /// something to add, the controls, adds it before [`DrawList::sort`]. **She and the camera are both drawn there**, so that neither jumps from step to step.
+    pub fn draw(&mut self, between: f64) -> &mut DrawList {
+        let list = &mut self.list;
+        let (city, day, made) = (&mut self.city, &self.day, &*self.made);
+        let half = tuning::VIEW_HALF_EXTENT;
+        let view = Rect::at(day.her.camera().drawn_from(between) - half, half * 2.0);
+        let left = day.left();
+        list.begin(PictureNow {
+            view,
+            seconds: self.seconds,
+            light: light_of_the_day(left, self.run.current_act()),
+            daylight: left,
+            lamps: street_lamps_strength(left, true),
+            is_powered: true,
+        });
+        list.count_as(DrawKind::Scenery);
+        city.ground.draw(
+            &GroundAsk {
+                city: CityNow {
+                    map: &city.map,
+                    today: &city.today,
+                },
+                dressing: &city.dressing,
+                route: Some(day.streets.walk()),
+                pictures: &made.pictures,
+            },
+            list,
+        );
+        city.shades.draw_on_the_ground(list);
+        made.edge.draw(&city.edge, between, &made.pictures, list);
+        city.houses
+            .draw(&city.windows, &city.shades, &made.pictures, list);
+        city.things
+            .draw(&city.signals, between, &made.pictures, list);
+        // The water lies on the fountain's stone, so it is written after it.
+        for fountain in &day.fountains {
+            made.fountain.draw(fountain, between, &made.pictures, list);
+        }
+        list.count_as(DrawKind::Player);
+        made.her.draw(day.her.seen(), between, &made.pictures, list);
+        list
+    }
+
+    /// Works out a little of what lies round the picture, so that none has to wait for it. How many pieces it did.
+    pub fn work_ahead(&mut self) -> usize {
+        let around = self.day.her.camera().view(None).picture.grow(AHEAD);
+        let (city, made) = (&mut self.city, &*self.made);
+        let done = city.shades.work_ahead(around, PIECES_AHEAD);
+        if done > 0 {
+            return done;
+        }
+        city.houses
+            .work_ahead(around, PIECES_AHEAD, &city.shades, &made.pictures)
+    }
+
+    /// The sheets the picture at this place is drawn from, for the start, which waits for them.
+    pub fn sheets_in_view(&mut self) -> Vec<SheetId> {
+        let made = Rc::clone(&self.made);
+        self.draw(1.0).sheets(&made.pictures)
+    }
+
+    pub fn city(&self) -> &City {
+        &self.city
+    }
+
+    pub fn day(&self) -> &Day {
+        &self.day
+    }
+
+    pub fn config(&self) -> &RunConfig {
+        &self.config
+    }
+
+    /// Where the city's harbor is, which the painter has to know before its first picture.
+    pub fn harbor(&self) -> Harbor {
+        self.city.ground.harbor()
+    }
+
+    /// What was noted since the last call, a line each, for the log.
+    pub fn take_notes(&mut self) -> Vec<String> {
+        let notes = self.trace.take().into_iter();
+        let mut lines: Vec<String> = notes.map(|note| format!("{} {}", note.kind, note.text)).collect();
+        let missing = self.city.things.missing_pictures().iter();
+        lines.extend(missing.map(|name| format!("no sheet has the picture {name}")));
+        lines
+    }
+}
+
+#[cfg(test)]
+mod tests;

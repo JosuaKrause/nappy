@@ -49,20 +49,27 @@ struct Page {
     input: Vec<ScreenInput>,
 }
 
-/// Starts the page: `make` is told what the page knows and gives back the game. The root calls it from its `main`.
-pub fn run(make: impl FnOnce(&Start) -> Setup) {
+/// Starts the page: once `files` are fetched `make` is told what the page knows and gives back the game. The root calls it
+/// from its `main`.
+pub fn run(files: &[&'static str], make: impl FnOnce(&Start) -> Setup + 'static) {
     let window = web_sys::window().expect("the game runs in a page");
-    let document = window.document().expect("a page has a document");
     say_a_fault_when_one_comes();
+    let on = window.clone();
+    promise::fetch_texts(&window, files, move |texts| begin(&on, texts, make));
+}
+
+fn begin(window: &Window, texts: Vec<String>, make: impl FnOnce(&Start) -> Setup) {
+    let document = window.document().expect("a page has a document");
     let start = Start {
         query: window.location().search().unwrap_or_default(),
         has_touch: window.navigator().max_touch_points() > 0,
+        texts,
     };
     let setup = make(&start);
     BUILD.with(|name| name.replace(setup.build.clone()));
     let canvas: HtmlCanvasElement = by_id(&document, "picture");
-    let heard = listen::listen(&window, &document, &canvas);
-    let mut storage = Storage::new(&window);
+    let heard = listen::listen(window, &document, &canvas);
+    let mut storage = Storage::new(window);
     let fault = storage.get(FAULT_NAME).ok().flatten();
     if fault.is_some() {
         // One that cannot be taken away would be told again at the next start; nothing worse.
@@ -92,7 +99,7 @@ pub fn run(make: impl FnOnce(&Start) -> Setup) {
         window: window.clone(),
         canvas,
     };
-    go_round(&window, page);
+    go_round(window, page);
 }
 
 fn go_round(window: &Window, mut page: Page) {

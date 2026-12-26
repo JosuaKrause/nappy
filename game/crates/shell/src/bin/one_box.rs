@@ -120,7 +120,7 @@ impl Game for OneBox {
 }
 
 fn main() {
-    shell::run(|start: &Start| {
+    shell::run(&[], |start: &Start| {
         let middle = Vec2::new(360.0, 360.0);
         let game = OneBox {
             at: middle,

@@ -199,7 +199,7 @@ impl Windows for DealtWindows {
     fn lights_with(&self, _house: u32, window: Cell) -> Cell {
         window
     }
-    fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, _seconds: f64) -> Option<Piece> {
+    fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, _seconds: f64) -> Option<&Piece> {
         None
     }
 }

@@ -60,3 +60,50 @@ pub(super) fn fetch_a_picture(
     };
     when(asked, read, move |why| no_answer(Err(why)));
 }
+
+/// What waits for the texts, and the texts that came so far.
+struct Waiting<Then> {
+    texts: Vec<Option<String>>,
+    then: Option<Then>,
+}
+
+/// Fetches texts side by side and hands all of them to `then` at once, in the order they were asked for. One that does not
+/// come stops the page, which says so: there is no game without it.
+pub(super) fn fetch_texts(
+    window: &Window,
+    addresses: &[&'static str],
+    then: impl FnOnce(Vec<String>) + 'static,
+) {
+    if addresses.is_empty() {
+        return then(Vec::new());
+    }
+    let waiting = Rc::new(RefCell::new(Waiting {
+        texts: vec![None; addresses.len()],
+        then: Some(then),
+    }));
+    for (line, address) in addresses.iter().copied().enumerate() {
+        let waiting = Rc::clone(&waiting);
+        let came = move |text: JsValue| {
+            let mut now = waiting.borrow_mut();
+            now.texts[line] = Some(text.as_string().unwrap_or_default());
+            if now.texts.iter().all(Option::is_some) {
+                let texts = now.texts.drain(..).flatten().collect();
+                let then = now.then.take();
+                drop(now);
+                if let Some(then) = then {
+                    then(texts);
+                }
+            }
+        };
+        let did_not_come = move |why: String| panic!("{address} did not load: {why}");
+        let read = move |answer: JsValue| {
+            let answer: Response = answer.unchecked_into();
+            if answer.ok() {
+                when(answer.text(), came, did_not_come);
+            } else {
+                did_not_come(format!("the server answered {}", answer.status()));
+            }
+        };
+        when(Ok(window.fetch_with_str(address)), read, did_not_come);
+    }
+}
