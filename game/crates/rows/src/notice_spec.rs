@@ -24,21 +24,26 @@ pub struct NoticeSpec {
 impl NoticeSpec {
     /// A notice at `radius`, the shape most rows carry.
     pub fn at(radius: f64) -> Self {
-        todo!()
+        Self {
+            within: radius,
+            quiet: false,
+        }
     }
 
     /// The same notice whose wait and notice emit only a telegraph's share of the row's intensity.
     pub fn quietly(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.quiet = true;
+        next
     }
 
     /// How close she has to come, in px, before it notices her.
     pub fn within(&self) -> f64 {
-        todo!()
+        self.within
     }
 
     /// Whether its wait and its notice emit only a telegraph's share of the row's intensity.
     pub fn is_quiet(&self) -> bool {
-        todo!()
+        self.quiet
     }
 }
