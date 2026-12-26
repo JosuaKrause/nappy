@@ -10,10 +10,11 @@ use facts::map::today::Today;
 
 /// A straight way, which has no room for a car that would come from far behind its start.
 #[derive(Clone, Copy)]
-struct Way {
-    start: Vec2,
-    pace: Vec2,
-    lasts: f64,
+pub(super) struct Way {
+    pub(super) start: Vec2,
+    pub(super) pace: Vec2,
+    pub(super) lasts: f64,
+    pub(super) is_full: bool,
 }
 
 impl CameraWay for Way {
@@ -27,7 +28,9 @@ impl CameraWay for Way {
         self.lasts
     }
     fn lets_a_car_drive(&self, from: Vec2, velocity: Vec2, since: f64, until: f64) -> bool {
-        !(from.x() < self.start.x() - 250.0 && velocity.x() > 0.0) && until - since < 5.0
+        !self.is_full
+            && !(from.x() < self.start.x() - 250.0 && velocity.x() > 0.0)
+            && until - since < 5.0
     }
     fn kept(&self) -> Box<dyn CameraWay> {
         Box::new(*self)
@@ -35,7 +38,7 @@ impl CameraWay for Way {
 }
 
 /// Every lane of a corridor that is a fifth is shut whole, every even one has a band dug up, and the rest is open.
-struct Places;
+pub(super) struct Places;
 
 impl LanePlaces for Places {
     fn stretches_within(
@@ -119,6 +122,7 @@ fn the_old_game_lays_the_same_cars_out() {
             start: read.place(),
             pace: read.place(),
             lasts: read.number(),
+            is_full: false,
         };
         let room = read.number();
         let mut draws = Random::new(seed);

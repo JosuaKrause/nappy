@@ -478,3 +478,27 @@ fn a_place_is_covered_by_her_picture_or_the_strollers() {
     assert!(rig.look.covers(&her, 0.0, area(98.0, 90.0)));
     assert!(!rig.look.covers(&her, 1.0, area(98.0, 90.0)));
 }
+
+#[test]
+fn drawn_she_lays_her_shadows_under_her_figures_and_her_marks_over_them() {
+    let mut rig = Rig::new();
+    // The oval is found where the shadows are cast, not where her figures are.
+    let oval = (paint::SHADOW_OVAL_PICTURE.to_owned(), Vec2::new(32.0, 32.0));
+    rig.pictures.0.push(oval);
+    rig.look = HerLook::new(&rig.pictures);
+    let mut seen = her();
+    seen.alert = Alert::Soon;
+    let mut list = DrawList::default();
+    rig.look.draw(&seen, 1.0, &rig.pictures, &mut list);
+    let layers: Vec<Layer> = list.drawn().iter().map(|drawn| drawn.layer).collect();
+    let count = |layer| layers.iter().filter(|&&one| one == layer).count();
+    assert_eq!(count(Layer::Shadows), 2, "{layers:?}");
+    let figures = rig.figures(&seen).len();
+    let marks = rig.marks(&seen).len();
+    assert!(marks > 0);
+    assert_eq!(layers.len(), 2 + figures + marks, "{layers:?}");
+    seen.is_shown = false;
+    let mut hidden = DrawList::default();
+    rig.look.draw(&seen, 1.0, &rig.pictures, &mut hidden);
+    assert!(hidden.drawn().is_empty());
+}
