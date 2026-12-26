@@ -67,6 +67,15 @@ class SuitesTableTests(unittest.TestCase):
         (self.root / "tests" / "test_baby_wakes.gd").unlink()
         self.assertEqual(st.fill(self.root), ([], ["test_baby_wakes.gd"]))
 
+    def test_parts_that_are_one_crate_go_by_its_name(self) -> None:
+        (self.root / "game" / "crates" / "walkers").mkdir()
+        self.fill()
+        self.assertEqual(st.apply(self.root, "test_baby_wakes.gd|crowd|her|carried over|The baby wakes."), [])
+        self.assertEqual(
+            st.apply(self.root, "test_baby_wakes.gd|walkers|-|carried over|The baby wakes."),
+            ["line 1: test_baby_wakes.gd: unknown part 'walkers'"],
+        )
+
     def test_an_unknown_part_kind_or_an_empty_reason_fails(self) -> None:
         (row,) = self.fill()
         row.part, row.also, row.becomes, row.why = "nowhere", "her,elsewhere", "kept", " "

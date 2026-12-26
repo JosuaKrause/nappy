@@ -37,6 +37,19 @@ PIECES_WITHOUT_A_CRATE = ("bake", "captures", "docs", "recorder", "tools", "whol
 
 CONTRACTS = ("base", "rows", "facts", "ports", "paint")
 
+# Parts of the plan that are one crate, since they ask each other all the time: a folder under game/crates/ that still
+# carries the old name answers to the new one, and a row may name only the new one.
+MERGED_PARTS = {
+    "walkers": "crowd",
+    "cars": "crowd",
+    "crowd-keeper": "crowd",
+    "events-that-chase": "an-event",
+    "events-that-drive-or-leave": "an-event",
+    "events-sent-to-her": "the-event-manager",
+    "looks-of-people-and-animals": "event-looks",
+    "looks-of-vehicles-and-barriers": "event-looks",
+}
+
 COLUMNS = ("suite", "lines", "checks", "part", "also", "becomes", "why")
 
 NOT_OWED_COLUMNS = ("suite", "part", "why")
@@ -83,10 +96,10 @@ PART_CLASSES: dict[str, str] = {
     "InteriorTileSet",
     "finding-the-way": "Navigator ChaseWay WalkField WalkFieldRepair GiveWay LaneBerth SpawnSiting WayPastHer",
     "her": "Stroller Baby LeadGrowth CameraTickPlace StrollerViewFocus ViewShake CameraHandover",
-    "events-sent-to-her": "EventDirector EventsAhead WalkSiting SitingMaker SitedGround NearbyPlans "
-    "PlansWithinReach RoadToAStop SetOffWatch PendingWarning EncounterWatch WalkEvents",
-    "the-event-manager": "EventManager EventWorld EventSpawner EventStreaming EventSources ShotEvents DayPlanner "
-    "CheckpointController EventScenery PosterWalls Blackout StreetLamps",
+    "the-event-manager": "EventDirector EventsAhead WalkSiting SitingMaker SitedGround NearbyPlans PlansWithinReach "
+    "RoadToAStop SetOffWatch PendingWarning EncounterWatch WalkEvents EventManager EventWorld EventSpawner "
+    "EventStreaming EventSources ShotEvents DayPlanner CheckpointController EventScenery PosterWalls Blackout "
+    "StreetLamps",
     "resistance": "ResistanceDirector ContactPoint StationWay NeighborStarts HandPlaces ResistanceHappenings "
     "RaidVans DroppingArm",
     "the-cordon": "ParkCordon CordonOfficer CordonPole CordonRibbon CordonStringer CordonTape CordonTrail "
@@ -95,13 +108,13 @@ PART_CLASSES: dict[str, str] = {
     "StandingMotion ThoughtBubble PuppetPictures",
     "atlas-and-ground": "GroundLayers GroundRecipe GroundPaving GroundPieces GroundSheet SceneryGround "
     "SceneryRegion SceneryResidency SceneryWater",
-    "water-and-edge": "SeaWallSplash SeaWallWater SouthWaterTile CityEdge QuayLantern QuayRail FountainWater",
+    "water-and-edge": "SeaWallSplash CityEdge QuayLantern QuayRail FountainWater HarborWater HarborWaves",
     "houses": "Building BuildingFacade HouseFront PublicFront RoofSilhouettes RoomRunner CityFronts CityDressing "
     "LampShine",
     "shadows": "BuildingShadows RoofShadows ShadeArea",
-    "street-things": "City CityDecals CraneLoadSprite CrossingLight FixtureSprite LampLight Prop "
-    "StreetFillingSprite TrafficLight TrafficLightDrawer WalkLight PosterArt ClosureMarker ParkFenceMarker",
-    "park-people": "ParkFigure ParkKit ParkPeople ParkPersonClock ParkPersonLook ParkThing ParkTrees",
+    "street-things": "City CityDecals CraneLoadSprite CrossingLight FixtureSprite LampLight Prop StreetFillingSprite "
+    "TrafficLight TrafficLightDrawer WalkLight PosterArt ClosureMarker ParkFenceMarker ParkThing ParkTrees",
+    "park-people": "ParkFigure ParkKit ParkPeople ParkPersonClock ParkPersonLook ParkSwing",
     "saves-and-counts": "GameSave VisitCounter GoatCounterOutbox GoatCounterPlatform",
     "the-run-log": "Telemetry TelemetryLog TelemetryMap TelemetryObserver TelemetryPage RunSession",
     "frame-figures": "BurstRecorder FrameCost FrameLedger FrameRecord FrameRecordTiming FrameRecorder FrameTrace "
@@ -110,18 +123,15 @@ PART_CLASSES: dict[str, str] = {
     "controls": "TouchControls TouchInput ScreenOrientation ButtonGeometry WebDisplay ReturnWindow ControlsMode "
     "SoftArrival",
     "the-game": "SimulationBuilder",
-    "walkers": "WalkerStrategy LaneMover LaneStrategy LanePlan LaneRun WaitAtTheCurb CurbPlaces CurbGround "
-    "ClearGround CrowdField HeldGround LanePlaces WalkOver WalkerDoorHold",
-    "cars": "CarStrategy CarTurn CarOverALine CarEntryHold CarStrike GapInTheTraffic LongTurn PeopleOnTheRoad "
-    "TrafficIndex CarFreeStart",
+    "crowd": "WalkerStrategy LaneMover LaneStrategy LanePlan LaneRun WaitAtTheCurb CurbPlaces CurbGround ClearGround "
+    "CrowdField HeldGround LanePlaces WalkOver WalkerDoorHold CarStrategy CarTurn CarOverALine CarEntryHold CarStrike "
+    "GapInTheTraffic LongTurn PeopleOnTheRoad TrafficIndex CarFreeStart",
     "an-event": "EventInstance EventBody EventExcitement EventSurroundings ChargeRecord AskedAgain EventBehaviour "
-    "EventBehaviours EventSeenWarning EventHold EventNoticeRun EventBump EventTrail EventUnreachable "
-    "EventSetOffRun",
-    "events-that-chase": "EventPursuit EventInvestigation EventGrab EventOfficer EventFlock EventBarrierPost "
-    "EventDoorQueue RoadblockFarGuard TrailingBack",
-    "events-that-drive-or-leave": "EventCarDriving EventCarBerth EventDeparture EventRouteWalk WayOn",
-    "looks-of-vehicles-and-barriers": "EventVehicleLook ModelledVehicle RoadblockLook CheckpointLook BoomLook "
-    "StreetLoopLook SidewalkFillingLook CrashLook SteamGrates VanCrewClock FireLook BuildingFire VehicleLamps",
+    "EventBehaviours EventSeenWarning EventHold EventNoticeRun EventBump EventTrail EventUnreachable EventSetOffRun "
+    "EventPursuit EventInvestigation EventGrab EventOfficer EventFlock EventBarrierPost EventDoorQueue "
+    "RoadblockFarGuard TrailingBack EventCarDriving EventCarBerth EventDeparture EventRouteWalk WayOn",
+    "event-looks": "EventVehicleLook ModelledVehicle RoadblockLook CheckpointLook BoomLook StreetLoopLook "
+    "SidewalkFillingLook CrashLook SteamGrates VanCrewClock FireLook BuildingFire VehicleLamps",
     "picture-tables": "EventFootprints EventPictures PlacementPictures EventLooks EventDrawer PursuerPose Rant",
     "dawn-draws": "UnitDraw DayUnits UnitBags WholeWalkBag UnitFills UnitRoom PlacementUnit MarbleDraw "
     "MarbleDrawJob DayLocations DayReach RuledLocationGround LocationGround StreetLocations SteppedWork",
@@ -133,11 +143,11 @@ PART_FOLDERS: dict[str, str] = {
     "src/events/data": "rows",
     "src/visuals": "atlas-and-ground",
     "src/city": "street-things",
-    "src/crowd": "crowd-keeper",
+    "src/crowd": "crowd",
     "src/events/model/street_rules": "street-judge",
     "src/events/model": "dawn-phases",
     "src/events/simulation/behaviours": "an-event",
-    "src/events/simulation/views": "looks-of-people-and-animals",
+    "src/events/simulation/views": "event-looks",
     "src/player/hints": "hints",
     "src/run": "day-flow",
     "src/day": "day-flow",
@@ -156,7 +166,8 @@ The table is game/suites.tsv: one row for each tests/test_*.gd, tab separated:
   lines    its lines that are neither blank nor a comment        (filled by --fill)
   checks   the check() and close_to() calls written in it        (filled by --fill); a suite whose
            cases are in a rig file (tests/*_rig.gd) counts 0, and is judged by the rig's funcs
-  part     the one part (a folder of game/crates/) or contract that answers for the row
+  part     the one part (a folder of game/crates/) or contract that answers for the row; parts that are one crate
+           are named as that crate: {", ".join(sorted(set(MERGED_PARTS.values())))}
   also     other parts whose rules it touches, comma separated, or -
   becomes  one of: {", ".join(KINDS)}
   why      one plain sentence naming the rule the suite holds, or the fact of Godot it was about
@@ -228,7 +239,7 @@ def suite_names(root: Path) -> list[str]:
 def known_parts(root: Path) -> set[str]:
     crates = root / "game" / "crates"
     found = {p.name for p in crates.iterdir() if p.is_dir()} if crates.is_dir() else set()
-    return found | set(PIECES_WITHOUT_A_CRATE)
+    return {MERGED_PARTS.get(name, name) for name in found} | set(PIECES_WITHOUT_A_CRATE)
 
 
 def code_lines(text: str) -> list[str]:
