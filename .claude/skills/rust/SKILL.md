@@ -54,9 +54,9 @@ list for what it wants to tell. That is what lets the compiler accept a game in 
 everybody.
 
 - **Nothing that is kept between steps holds a reference.** What is lent for one call may be a struct made
-  only of borrows, with its fields open, as `ports` lends `AroundHer<'a>`, and a part may write a small one of
-  its own. Where the old code keeps an object, keep its number (`EventId`, `CarId`) and ask for it at each
-  step.
+  only of borrows, with its fields open: `ports` lends what a part may ask about the others in this way, and a
+  part may write a small one of its own. Where the old code keeps an object, keep its number (an event's is
+  `EventId`) and ask for it at each step.
 - **`emit()` runs its listeners before the next line, and a list is read later.** Look at what the listener
   changes. Where nothing after it in the step reads that, what happened is a value on the list that was handed
   in, in the order the old code emits. Where the rest of the function or a later part of the step reads it
