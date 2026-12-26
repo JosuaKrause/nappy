@@ -9,6 +9,17 @@ use facts::{CityDraft, CityMap};
 
 /// Sidewalks and roads round blocks of buildings, with no home, no calm ground and no main road.
 pub fn bare_streets() -> CityMap {
+    drawn_streets().finish()
+}
+
+/// The same with the main road down the street `corridor`.
+pub fn streets_with_a_main_road(corridor: i64) -> CityMap {
+    let mut draft = drawn_streets();
+    draft.lay_main_road(corridor);
+    draft.finish()
+}
+
+fn drawn_streets() -> CityDraft {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -21,5 +32,5 @@ pub fn bare_streets() -> CityMap {
             draft.set_tile(tile, TileType::Sidewalk);
         }
     }
-    draft.finish()
+    draft
 }

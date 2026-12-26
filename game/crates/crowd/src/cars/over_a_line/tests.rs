@@ -64,6 +64,8 @@ fn a_car_that_turns_comes_over_the_line_on_the_road_it_turns_into() {
         let least = turns.run_up + 0.5 * turn.length();
         assert!(found.distance > least, "{} of {least}", found.distance);
         assert!((found.across - turn.lands_at().y()).abs() < 0.01);
+        let strip = streets.car.half_width(false) + BESIDE + SWINGS_OUT;
+        assert_eq!(found.half_strip, strip);
         assert!(look(&turns, &beside(-turning)).is_none());
         let further_on = WalkOver {
             junction: JUNCTION + Cell::new(1, 0),

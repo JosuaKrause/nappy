@@ -130,3 +130,6 @@ impl CarOnTheStreet {
 pub fn coordinate(place: Vec2, runs_up: bool) -> f64 {
     if runs_up { place.y() } else { place.x() }
 }
+
+#[cfg(test)]
+mod tests;

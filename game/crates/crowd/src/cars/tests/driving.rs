@@ -328,7 +328,13 @@ fn a_car_stands_for_her_as_long_as_it_is_told_to() {
     street.her = None;
     street.past_her = FakePastHer::default();
     street.asked(|keeper, around| keeper.forget_her(around));
-    for _ in 0..45 {
+    for _ in 0..12 {
+        street.step();
+    }
+    let speeds_up = street.now(car).speed;
+    let grown = base::crowd_numbers::CAR_ACCELERATE * STEP * 12.0;
+    assert!((speeds_up - grown).abs() < 0.01, "{speeds_up}");
+    for _ in 0..33 {
         street.step();
     }
     assert!((street.now(car).speed - 130.0).abs() < 0.01);

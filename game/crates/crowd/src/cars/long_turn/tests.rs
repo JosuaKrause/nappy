@@ -38,5 +38,9 @@ fn a_long_turn_leaves_its_lane_and_ends_on_the_line_of_the_other() {
             }
         }
     }
+    for (runs_up, far) in [(false, false), (false, true), (true, false), (true, true)] {
+        let turned: f64 = round(runs_up, far).iter().map(|arc| arc.0).sum();
+        assert!((turned - 90.0).abs() < 0.01, "a quarter turn, {turned}");
+    }
     assert!(lengths.iter().all(|long| *long > 100.0));
 }
