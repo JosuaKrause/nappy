@@ -15,7 +15,7 @@ event-looks	EventBarrierPost	is	asks	1	src/events/simulation/views/roadblock_loo
 event-looks	EventBarrierPost	sides_still_posted	calls	2	src/events/simulation/views/roadblock_look.gd:223
 event-looks	EventBarrierPost	where_the_far_guard_walks	calls	2	src/events/simulation/views/roadblock_look.gd:608
 event-looks	EventBarrierPost	which_way_the_far_guard_walks	calls	2	src/events/simulation/views/roadblock_look.gd:359
-frame-figures	EventExcitement	wall_grid	calls	1	src/dev/debug_layers.gd:192
+frame-figures	EventExcitement	wall_grid	calls	1	src/dev/debug_layers.gd:192	ports::LiveEvents::loudest_at
 event-looks	EventFlock.Bird	at	calls	8	src/events/simulation/views/flock_look.gd:30
 event-looks	EventFlock.Bird	heading	calls	3	src/events/simulation/views/flock_look.gd:39	ports::EventState::heading
 event-looks	EventFlock.Bird	lift	calls	4	src/events/simulation/views/flock_look.gd:33
@@ -41,7 +41,7 @@ resistance	EventInstance	core_reaches	calls	1	src/resistance/contact_point.gd:16
 the-event-manager	EventInstance	counts_as_one_barrier	calls	3	src/events/simulation/event_manager.gd:839	maybe: rows::EventDef::counts_as_one_barrier rows::FieldSpec::counts_as_one_barrier
 event-looks	EventInstance	covered_in_the_last_tick	calls	2	src/events/simulation/views/event_look.gd:480
 event-looks	EventInstance	current_intensity	calls	1	src/events/simulation/views/event_look.gd:618
-frame-figures	EventInstance	current_intensity	calls	1	src/dev/debug_readout.gd:406
+frame-figures	EventInstance	current_intensity	calls	1	src/dev/debug_readout.gd:406	ports::EventSeen::intensity
 the-cordon	EventInstance	departure_speed	calls	1	src/resistance/park_cordon.gd:1085	maybe: rows::EventDef::departure_speed
 the-event-manager	EventInstance	detain_distance	calls	3	src/events/simulation/checkpoint_controller.gd:159
 the-event-manager	EventInstance	detains_again	calls	10	src/events/simulation/checkpoint_controller.gd:157
@@ -58,23 +58,23 @@ the-cordon	EventInstance	drives	calls	1	src/resistance/park_cordon.gd:1074
 the-event-manager	EventInstance	drives	calls	1	src/events/simulation/events_ahead.gd:341
 the-run-log	EventInstance	drives	calls	1	src/telemetry/telemetry_observer.gd:743
 the-event-manager	EventInstance	end_now	calls	1	src/events/simulation/event_spawner.gd:318
-frame-figures	EventInstance	ends_the_day	calls	1	src/dev/debug_layers.gd:190
+frame-figures	EventInstance	ends_the_day	calls	1	src/dev/debug_layers.gd:190	ports::LiveEvents::ends_her_day_at
 the-event-manager	EventInstance	ends_the_day	calls	1	src/events/simulation/event_manager.gd:868
 the-run-log	EventInstance	ends_the_day	calls	1	src/telemetry/telemetry_observer.gd:748
 event-looks	EventInstance	facade_behind	calls	1	src/events/simulation/views/fire_look.gd:111
 event-looks	EventInstance	facing_now	calls	37	src/events/simulation/views/boom_look.gd:37
 the-event-manager	EventInstance	facing_now	calls	13	src/events/simulation/checkpoint_controller.gd:207
 the-run-log	EventInstance	field_reaches	calls	3	src/telemetry/telemetry_observer.gd:750	ports::LiveEvent::field_reaches
-frame-figures	EventInstance	field_rings	calls	1	src/dev/debug_layers.gd:193
-frame-figures	EventInstance	field_shape	calls	1	src/dev/debug_layers.gd:199
+frame-figures	EventInstance	field_rings	calls	1	src/dev/debug_layers.gd:193	ports::LiveEvents::loudest_at
+frame-figures	EventInstance	field_shape	calls	1	src/dev/debug_layers.gd:199	ports::LiveEvents::loudest_at
 screens	EventInstance	flashes_as_it_goes_off	calls	1	src/ui/blast_light.gd:39	maybe: rows::LookSpec::flashes_as_it_goes_off
-frame-figures	EventInstance	flock_offsets	calls	1	src/dev/debug_layers.gd:195
-frame-figures	EventInstance	flock_velocities	calls	1	src/dev/debug_layers.gd:208
+frame-figures	EventInstance	flock_offsets	calls	1	src/dev/debug_layers.gd:195	ports::EventSeen::flock
+frame-figures	EventInstance	flock_velocities	calls	1	src/dev/debug_layers.gd:208	ports::EventSeen::flock
 event-looks	EventInstance	footprint	calls	1	src/events/simulation/views/event_look.gd:158	ports::EventSeen::footprint
 event-looks	EventInstance	gait_is_moving	calls	7	src/events/simulation/views/dog_look.gd:20
 picture-tables	EventInstance	gait_is_moving	calls	2	src/events/simulation/views/pursuer_pose.gd:26
 event-looks	EventInstance	gait_phase	calls	1	src/events/simulation/views/event_look.gd:420
-frame-figures	EventInstance	get_instance_id	calls	2	src/dev/debug_layers.gd:194
+frame-figures	EventInstance	get_instance_id	calls	2	src/dev/debug_layers.gd:194	ports::EventSeen::id
 hints	EventInstance	get_instance_id	calls	4	src/player/hints/seen_thing.gd:18
 resistance	EventInstance	get_instance_id	calls	3	src/resistance/resistance_director.gd:775
 screens	EventInstance	get_instance_id	calls	1	src/ui/danger_edge.gd:174
@@ -83,7 +83,7 @@ the-run-log	EventInstance	get_instance_id	calls	3	src/telemetry/telemetry_observ
 event-looks	EventInstance	get_parent	calls	5	src/events/simulation/views/fire_look.gd:80
 the-event-manager	EventInstance	give_up_the_chase	calls	1	src/events/simulation/checkpoint_controller.gd:642
 event-looks	EventInstance	global_position	reads	15	src/events/simulation/views/checkpoint_look.gd:29
-frame-figures	EventInstance	global_position	reads	3	src/dev/debug_layers.gd:191
+frame-figures	EventInstance	global_position	reads	3	src/dev/debug_layers.gd:191	ports::EventSeen::place
 hints	EventInstance	global_position	reads	1	src/player/hints/seen_things.gd:256
 resistance	EventInstance	global_position	reads	26	src/resistance/contact_point.gd:95
 screens	EventInstance	global_position	reads	4	src/ui/blast_light.gd:43
@@ -112,7 +112,7 @@ event-looks	EventInstance	idle_offset	calls	8	src/events/simulation/views/crash_
 hints	EventInstance	inspects_her	calls	2	src/player/hints/cross_street_watcher.gd:200	maybe: ports::GuardNow::inspects_her
 the-event-manager	EventInstance	inspects_her	calls	1	src/events/simulation/event_manager.gd:590	maybe: ports::GuardNow::inspects_her
 event-looks	EventInstance	into_its_beat	calls	1	src/events/simulation/views/figure_look.gd:253
-frame-figures	EventInstance	is	asks	1	src/telemetry/frame_recorder.gd:213
+frame-figures	EventInstance	is	asks	1	src/telemetry/frame_recorder.gd:213	paint::DrawList::count_as
 resistance	EventInstance	is	asks	6	src/resistance/resistance_director.gd:3399
 screens	EventInstance	is	asks	1	src/ui/blast_light.gd:38
 the-event-manager	EventInstance	is	asks	2	src/events/simulation/event_spawner.gd:254
@@ -129,7 +129,7 @@ event-looks	EventInstance	is_drawn_as_a_pelican	calls	1	src/events/simulation/vi
 the-event-manager	EventInstance	is_drawn_as_a_pelican	calls	1	src/events/simulation/event_manager.gd:853
 event-looks	EventInstance	is_facing_her_shut_off	calls	1	src/events/simulation/views/charging_dog_look.gd:108
 event-looks	EventInstance	is_gone	calls	5	src/events/simulation/views/event_look.gd:236	maybe: ports::GuardNow::is_gone
-frame-figures	EventInstance	is_gone	calls	3	src/dev/debug_layers.gd:188	maybe: ports::GuardNow::is_gone
+frame-figures	EventInstance	is_gone	calls	3	src/dev/debug_layers.gd:188	ports::LiveEvents::ids
 hints	EventInstance	is_gone	calls	1	src/player/hints/seen_thing.gd:66	maybe: ports::GuardNow::is_gone
 resistance	EventInstance	is_gone	calls	8	src/resistance/contact_point.gd:123	maybe: ports::GuardNow::is_gone
 screens	EventInstance	is_gone	calls	2	src/ui/danger_edge.gd:164	maybe: ports::GuardNow::is_gone
@@ -223,7 +223,7 @@ event-looks	EventInstance	row	calls	5	src/events/simulation/views/charging_dog_l
 resistance	EventInstance	row	calls	1	src/resistance/resistance_director.gd:2741	ports::EventNow::row
 screens	EventInstance	row	calls	1	src/ui/danger_edge.gd:173	ports::EventNow::row
 the-event-manager	EventInstance	row	calls	5	src/events/simulation/checkpoint_controller.gd:482	ports::EventNow::row
-frame-figures	EventInstance	row_id	calls	1	src/dev/debug_readout.gd:403	maybe: rows::Slot::row_id facts::EventPlan::row_id
+frame-figures	EventInstance	row_id	calls	1	src/dev/debug_readout.gd:403	ports::EventSeen::row
 hints	EventInstance	row_id	calls	1	src/player/hints/seen_thing.gd:19	maybe: rows::Slot::row_id facts::EventPlan::row_id
 resistance	EventInstance	row_id	calls	2	src/resistance/resistance_director.gd:3168	maybe: rows::Slot::row_id facts::EventPlan::row_id
 the-event-manager	EventInstance	row_id	calls	8	src/city/poster_walls.gd:465	maybe: rows::Slot::row_id facts::EventPlan::row_id
@@ -231,12 +231,12 @@ the-run-log	EventInstance	row_id	calls	5	src/telemetry/telemetry_observer.gd:975
 event-looks	EventInstance	runs_vertically	calls	17	src/events/simulation/views/crash_look.gd:24
 the-event-manager	EventInstance	save	calls	1	src/events/simulation/event_streaming.gd:314	ports::LiveEvent::save
 the-event-manager	EventInstance	setup	calls	2	src/events/simulation/event_spawner.gd:273
-frame-figures	EventInstance	shadow_outlines	calls	1	src/dev/debug_layers.gd:420
+frame-figures	EventInstance	shadow_outlines	calls	1	src/dev/debug_layers.gd:420	paint::DrawList::drawn paint::Layer::Shadows
 event-looks	EventInstance	sight_line_to_her	calls	1	src/events/simulation/views/event_look.gd:863
 the-event-manager	EventInstance	silence	calls	3	src/events/simulation/event_streaming.gd:295
 hints	EventInstance	silhouette	calls	4	src/player/hints/turn_back_watcher.gd:204
 event-looks	EventInstance	solid_axis	calls	5	src/events/simulation/views/event_look.gd:358
-frame-figures	EventInstance	solid_axis	calls	1	src/dev/debug_layers.gd:197
+frame-figures	EventInstance	solid_axis	calls	1	src/dev/debug_layers.gd:197	ports::EventNow::solid
 hints	EventInstance	solid_axis	calls	1	src/player/hints/seen_things.gd:182
 hints	EventInstance	solid_box	calls	4	src/player/hints/cross_street_watcher.gd:204	ports::EventNow::solid_box
 the-event-manager	EventInstance	solid_box	calls	1	src/events/simulation/event_manager.gd:577	ports::EventNow::solid_box
@@ -244,7 +244,7 @@ resistance	EventInstance	solid_reach	calls	2	src/resistance/contact_point.gd:198
 the-event-manager	EventInstance	solid_reach	calls	4	src/events/simulation/checkpoint_controller.gd:282
 day-flow	EventInstance	source	calls	1	src/run/day_director.gd:535
 event-looks	EventInstance	source	calls	5	src/events/simulation/views/event_look.gd:228
-frame-figures	EventInstance	source	calls	1	src/dev/debug_layers.gd:192
+frame-figures	EventInstance	source	calls	1	src/dev/debug_layers.gd:192	ports::LiveEvents::loudest_at
 the-event-manager	EventInstance	source	calls	14	src/events/simulation/encounter_watch.gd:145
 event-looks	EventInstance	spread_at	calls	2	src/events/simulation/views/spread_look.gd:80
 event-looks	EventInstance	spread_axis	calls	1	src/events/simulation/views/spread_look.gd:209
@@ -255,12 +255,12 @@ the-event-manager	EventInstance	step	calls	2	src/events/simulation/event_manager
 the-event-manager	EventInstance	take_out	calls	5	src/events/simulation/event_manager.gd:455
 the-event-manager	EventInstance	take_what_it_leaves	calls	1	src/events/simulation/event_spawner.gd:526
 event-looks	EventInstance	telegraphs_for	calls	1	src/events/simulation/views/event_look.gd:877
-frame-figures	EventInstance	telegraphs_for	calls	1	src/dev/debug_readout.gd:405
+frame-figures	EventInstance	telegraphs_for	calls	1	src/dev/debug_readout.gd:405	ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 screens	EventInstance	telegraphs_for	calls	1	src/ui/hud.gd:299
 event-looks	EventInstance	texture_filter	writes	1	src/events/simulation/views/steam_look.gd:92
 hints	EventInstance	thought	calls	3	src/player/hints/seen_thing.gd:20
 hints	EventInstance	thought_picture	calls	1	src/player/hints/seen_thing.gd:21
-frame-figures	EventInstance	travel_velocity	calls	1	src/dev/debug_layers.gd:198
+frame-figures	EventInstance	travel_velocity	calls	1	src/dev/debug_layers.gd:198	ports::EventNow::velocity
 event-looks	EventInstance	vehicle_ground	calls	4	src/events/simulation/views/event_look.gd:817	maybe: rows::EventDef::vehicle_ground
 hints	EventInstance	visible	reads	1	src/player/hints/seen_things.gd:198
 the-event-manager	EventInstance	visible	reads	1	src/events/simulation/event_manager.gd:623
@@ -309,9 +309,8 @@ the-event-manager	WayOn	use_the_days_rule	calls	1	src/events/simulation/event_di
 ## closures-and-regions
 dawn-phases	ClosurePlanner	calm_area_rect	calls	1	src/events/model/calm_areas.gd:48	facts::map::city_map::CityMap::calm_area_rect
 day-flow	ClosurePlanner	calm_area_rect	calls	1	src/run/day_director.gd:415	facts::map::city_map::CityMap::calm_area_rect
-park-people	ClosurePlanner	calm_area_rect	calls	1	src/city/park_trees.gd:74	facts::map::city_map::CityMap::calm_area_rect
 resistance	ClosurePlanner	calm_area_rect	calls	1	src/resistance/happenings.gd:268	facts::map::city_map::CityMap::calm_area_rect
-street-things	ClosurePlanner	calm_area_rect	calls	1	src/city/city.gd:1949	facts::map::city_map::CityMap::calm_area_rect
+street-things	ClosurePlanner	calm_area_rect	calls	2	src/city/city.gd:1949	facts::map::city_map::CityMap::calm_area_rect
 the-cordon	ClosurePlanner	calm_area_rect	calls	1	src/resistance/park_cordon.gd:368	facts::map::city_map::CityMap::calm_area_rect
 city-making	ClosurePlanner	calm_areas	calls	2	src/city/city_generator.gd:1444	facts::map::today::CityNow::calm_areas
 routes	ClosurePlanner	calm_areas	calls	3	src/routes/route_tree.gd:392	facts::map::today::CityNow::calm_areas
@@ -319,7 +318,7 @@ city-making	ClosurePlanner	home_street	calls	2	src/city/city_generator.gd:1443	f
 dawn-phases	ClosurePlanner	home_street	calls	1	src/events/model/dawn_context.gd:417	facts::map::city_map::CityMap::home_street
 routes	ClosurePlanner	home_street	calls	2	src/routes/route_tree.gd:378	facts::map::city_map::CityMap::home_street
 street-judge	ClosurePlanner	home_street	calls	1	src/events/model/row_ground.gd:354	facts::map::city_map::CityMap::home_street
-street-things	ClosurePlanner	plan_day	calls	1	src/city/city.gd:1499
+street-things	ClosurePlanner	plan_day	calls	1	src/city/city.gd:1499	away: the root makes the day's results at dawn and hands them round
 city-making	ClosurePlanner.CalmArea	access	reads	2	src/city/city_generator.gd:1921	facts::CalmArea::access
 city-making	ClosurePlanner.CalmArea	block	reads	1	src/city/city_generator.gd:2129	facts::CalmArea::block
 routes	ClosurePlanner.CalmArea	block	reads	15	src/routes/route_tree.gd:393	facts::CalmArea::block
@@ -331,7 +330,7 @@ seals	FireStreets	keeps_open	calls	1	src/routes/seal_planner.gd:417	facts::FireS
 street-judge	FireStreets	keeps_open	calls	1	src/events/model/street_rules/kept_road_rule.gd:28	facts::FireStreets::keeps_open
 the-event-manager	FireStreets	may_burn_on	calls	1	src/events/simulation/sited_ground.gd:100	facts::FireStreets::may_burn_on
 the-event-manager	FireStreets	new	makes	1	src/events/simulation/sited_ground.gd:38
-street-things	FireStreets	plan_day	calls	1	src/city/city.gd:1496
+street-things	FireStreets	plan_day	calls	1	src/city/city.gd:1496	away: the root makes the day's results at dawn and hands them round
 street-things	FireStreets	summary_words	calls	1	src/city/city.gd:1498	facts::FireStreets::summary_words
 resistance	NarrowTargetPool	tiles	calls	5	src/resistance/resistance_director.gd:499
 city-making	RegionPlanner	assign	calls	1	src/city/city_generator.gd:285
@@ -339,8 +338,8 @@ dawn-phases	RegionPlanner	boundary_segments	calls	1	src/events/model/mast_sites.
 dawn-phases	RegionPlanner	door_positions	calls	1	src/events/model/mast_sites.gd:268	facts::map::city_map::CityMap::door_positions
 city-making	RegionPlanner	ground_region_of	calls	2	src/city/city_generator.gd:1685	facts::map::city_map::CityMap::ground_region_of
 city-making	RegionPlanner	home_region	calls	2	src/city/city_generator.gd:1682	facts::map::city_map::CityMap::home_region
-street-things	RegionPlanner	plan_day	calls	2	src/city/city.gd:1436
-street-things	RegionPlanner	regions_with_calm	calls	1	src/city/city.gd:1493
+street-things	RegionPlanner	plan_day	calls	2	src/city/city.gd:1436	away: the root makes the day's results at dawn and hands them round
+street-things	RegionPlanner	regions_with_calm	calls	1	src/city/city.gd:1493	away: the root makes the day's results at dawn and hands them round
 
 ## dawn-draws
 dawn-phases	DayLocations	all	calls	1	src/events/model/dawn_phases/dawn_draw.gd:49	ports::PlaceBook::all
@@ -657,15 +656,15 @@ screens	HintKind	Kind.WALK_THROUGH_HUT	reads	2	src/ui/hint_words.gd:50
 screens	HintKind	Kind.WALK_WIDE	reads	2	src/ui/hint_words.gd:44
 screens	HintKind	Kind.WAY_TO_PARK	reads	1	src/ui/hint_words.gd:31
 screens	HintKind	id_of	calls	14	src/ui/hint_words.gd:28	maybe: rows::seen_case::id_of
-figures	HintPicture	layer_count	calls	1	src/player/hints/thought_bubble.gd:197
-figures	HintPicture	rect	calls	1	src/player/hints/thought_bubble.gd:198
+figures	HintPicture	layer_count	calls	1	src/player/hints/thought_bubble.gd:197	ports::ThoughtSeen::layers
+figures	HintPicture	rect	calls	1	src/player/hints/thought_bubble.gd:198	ports::ThoughtSeen::layers
 figures	HintPicture	size	calls	2	src/player/hints/thought_bubble.gd:187	ports::ThoughtSeen::size
-figures	HintPicture	texture	calls	1	src/player/hints/thought_bubble.gd:202
-figures	HintPicture	tint	calls	1	src/player/hints/thought_bubble.gd:208
-figures	HintSign	is_none	calls	1	src/player/hints/thought_bubble.gd:136
-figures	HintSign	is_on_picture	calls	1	src/player/hints/thought_bubble.gd:139
+figures	HintPicture	texture	calls	1	src/player/hints/thought_bubble.gd:202	ports::ThoughtSeen::layers
+figures	HintPicture	tint	calls	1	src/player/hints/thought_bubble.gd:208	ports::ThoughtSeen::layers
+figures	HintSign	is_none	calls	1	src/player/hints/thought_bubble.gd:136	ports::ThoughtSeen::sign
+figures	HintSign	is_on_picture	calls	1	src/player/hints/thought_bubble.gd:139	ports::SignSeen::is_on_the_picture
 figures	HintSign	quarter_turns	calls	2	src/player/hints/thought_bubble.gd:159	ports::SignSeen::quarter_turns
-figures	HintSign	region	calls	2	src/player/hints/thought_bubble.gd:158
+figures	HintSign	region	calls	2	src/player/hints/thought_bubble.gd:158	ports::SignSeen::picture
 figures	HintSign	sits_left	calls	1	src/player/hints/thought_bubble.gd:149	ports::SignSeen::sits_left
 day-flow	HintWatch	begin_walk	calls	1	src/run/day_director.gd:403
 day-flow	HintWatch	get_ready	calls	1	src/day/world_simulation.gd:72
@@ -840,7 +839,7 @@ an-event	WayIn	way_from	calls	1	src/events/simulation/behaviours/event_route_wal
 
 ## resistance
 hints	ContactPoint	MARK	reads	1	src/player/hints/hint_pictures.gd:161	rows::picture_names::MARK
-frame-figures	ContactPoint	is	asks	1	src/telemetry/frame_recorder.gd:218
+frame-figures	ContactPoint	is	asks	1	src/telemetry/frame_recorder.gd:218	paint::DrawList::count_as
 the-cordon	HandPlaces	corner	calls	1	src/resistance/carried_poles.gd:46
 the-cordon	HandPlaces	hand	calls	1	src/resistance/carried_poles.gd:50	ports::HandPlaces::hand
 the-cordon	HandPlaces	new	makes	1	src/resistance/park_cordon.gd:1573
@@ -854,14 +853,14 @@ frame-figures	RouteTree	branches	calls	1	src/dev/route_lines.gd:92	facts::RouteT
 the-event-manager	RouteTree	branches_on	calls	1	src/events/simulation/walk_siting.gd:374	facts::RouteTree::branches_on
 the-run-log	RouteTree	branches_on	calls	1	src/telemetry/telemetry_observer.gd:544	facts::RouteTree::branches_on
 the-event-manager	RouteTree	carries_a_route	calls	1	src/events/simulation/walk_siting.gd:302	facts::RouteTree::carries_a_route
-frame-figures	RouteTree	cell_centre	calls	1	src/dev/route_lines.gd:101
+frame-figures	RouteTree	cell_centre	calls	1	src/dev/route_lines.gd:101	facts::RouteTree::cell_center
 resistance	RouteTree	cell_centre	calls	1	src/resistance/happenings.gd:439
 the-event-manager	RouteTree	cell_centre	calls	1	src/events/simulation/walk_siting.gd:410
 the-run-log	RouteTree	cells	calls	1	src/telemetry/telemetry_map.gd:249	facts::RouteTree::cells
 resistance	RouteTree	cells_ahead	calls	1	src/resistance/happenings.gd:430	facts::RouteTree::cells_ahead
 the-event-manager	RouteTree	cells_ahead	calls	1	src/events/simulation/walk_siting.gd:486	facts::RouteTree::cells_ahead
 the-event-manager	RouteTree	corridor	calls	1	src/events/simulation/siting_maker.gd:53	facts::RouteTree::corridor
-street-things	RouteTree	for_day	calls	2	src/city/city.gd:1435
+street-things	RouteTree	for_day	calls	2	src/city/city.gd:1435	away: the root makes the day's results at dawn and hands them round
 city-making	RouteTree	for_the_run	calls	1	src/city/city_generator.gd:1449
 closures-and-regions	RouteTree	gaps	calls	1	src/routes/closure_planner.gd:572	facts::RouteTree::gaps
 the-event-manager	RouteTree	is	asks	2	src/events/simulation/event_manager.gd:352
@@ -931,7 +930,7 @@ hints	TutorialRoute.Bend	sidewalks_ahead	calls	1	src/player/hints/turn_here_watc
 hints	TutorialRoute.Bend	way_on	calls	2	src/player/hints/turn_here_watcher.gd:55	facts::Bend::way_on
 city-dressing	TutorialWalks	on	calls	1	src/city/street_fixture_plan.gd:222
 city-dressing	TutorialWalks	route_for	calls	1	src/city/street_fixture_plan.gd:224	maybe: ports::LessonRoutes::route_for
-street-things	TutorialWalks	route_for	calls	1	src/city/city.gd:1458	maybe: ports::LessonRoutes::route_for
+street-things	TutorialWalks	route_for	calls	1	src/city/city.gd:1458	away: the root makes the day's results at dawn and hands them round
 
 ## seals
 closures-and-regions	SealPlanner	alley_mouth_body_reach	calls	1	src/routes/region_planner.gd:661	base::frontage::alley_mouth_body_reach
@@ -1019,7 +1018,7 @@ resistance	EventDirector	ON_HER_WAY_AFTER	reads	2	src/resistance/happenings.gd:3
 resistance	EventDirector	ON_HER_WAY_LOOK	reads	1	src/resistance/happenings.gd:395	rows::event_rules::ON_HER_WAY_LOOK
 resistance	EventDirector	is_under_way	calls	1	src/resistance/happenings.gd:242
 day-flow	EventManager	active_count	calls	2	src/run/day_director.gd:360
-frame-figures	EventManager	active_count	calls	2	src/dev/debug_readout.gd:377
+frame-figures	EventManager	active_count	calls	2	src/dev/debug_readout.gd:377	ports::LiveEvents::ids
 day-flow	EventManager	ambient_ground	calls	1	src/run/day_director.gd:414
 hints	EventManager	bodies_centred_on	calls	3	src/player/hints/cross_street_watcher.gd:199
 hints	EventManager	bodies_on	calls	1	src/player/hints/turn_back_watcher.gd:197	ports::LiveEvents::bodies_on
@@ -1034,7 +1033,7 @@ day-flow	EventManager	excitement_sources	calls	2	src/day/world_simulation.gd:31
 the-run-log	EventManager	excitement_sources	calls	1	src/telemetry/telemetry_observer.gd:1229
 resistance	EventManager	hold_the_days_pages	calls	1	src/resistance/happenings.gd:209
 day-flow	EventManager	instances	calls	1	src/run/day_director.gd:534
-frame-figures	EventManager	instances	calls	5	src/dev/debug_layers.gd:95
+frame-figures	EventManager	instances	calls	5	src/dev/debug_layers.gd:95	ports::LiveEvents::ids
 resistance	EventManager	instances	calls	2	src/resistance/resistance_director.gd:3167
 screens	EventManager	instances	calls	1	src/ui/danger_edge.gd:163
 the-cordon	EventManager	instances	calls	1	src/resistance/park_cordon.gd:1048
@@ -1044,11 +1043,11 @@ day-flow	EventManager	light_what_she_never_met	calls	1	src/run/day_director.gd:4
 resistance	EventManager	mast_foot	calls	2	src/resistance/resistance_director.gd:2495
 resistance	EventManager	move_extra	calls	1	src/resistance/resistance_director.gd:3280
 day-flow	EventManager	owed_ahead	calls	2	src/run/day_director.gd:360
-frame-figures	EventManager	owed_ahead	calls	1	src/dev/debug_readout.gd:378
+frame-figures	EventManager	owed_ahead	calls	1	src/dev/debug_readout.gd:378	ports::SendsToHer::owed
 screens	EventManager	pending_warnings	calls	1	src/ui/danger_edge.gd:166
 resistance	EventManager	plan_builder	calls	2	src/resistance/happenings.gd:184
 day-flow	EventManager	planned_count	calls	2	src/run/day_director.gd:359
-frame-figures	EventManager	planned_count	calls	1	src/dev/debug_readout.gd:377
+frame-figures	EventManager	planned_count	calls	1	src/dev/debug_readout.gd:377	ports::DaysPlans::ids
 day-flow	EventManager	plans	calls	2	src/run/day_director.gd:297
 resistance	EventManager	plans	calls	5	src/resistance/resistance_director.gd:2273
 the-run-log	EventManager	plans	calls	3	src/telemetry/run_session.gd:192
@@ -1093,13 +1092,13 @@ resistance	PendingWarning	when_withdrawn	calls	1	src/resistance/happenings.gd:58
 hints	PosterWalls	PRESS_REACH	reads	2	src/player/hints/turn_back_watcher.gd:62	rows::picture_names::PRESS_REACH
 hints	PosterWalls	PRESS_TO_TEAR	reads	1	src/player/hints/turn_back_watcher.gd:59	rows::picture_names::PRESS_TO_TEAR
 day-flow	PosterWalls	use_player	calls	1	src/day/world_simulation.gd:85
-street-things	StreetLamps	glowing	listens	4	src/city/city.gd:700
+street-things	StreetLamps	glowing	listens	4	src/city/city.gd:700	paint::PictureNow::lamps paint::street_lamps_strength
 houses	StreetLamps	new	makes	1	src/city/city_dressing.gd:55	the-game::StreetLamps
 street-things	StreetLamps	new	makes	1	src/city/city.gd:181	the-game::StreetLamps
-street-things	StreetLamps	powered	listens	1	src/city/city.gd:867
-street-things	StreetLamps	strength	calls	3	src/city/city.gd:818
-street-things	StreetLamps	switch_power	calls	1	src/city/city.gd:752
-street-things	StreetLamps	use_daylight	calls	1	src/city/city.gd:516
+street-things	StreetLamps	powered	listens	1	src/city/city.gd:867	paint::PictureNow::is_powered
+street-things	StreetLamps	strength	calls	3	src/city/city.gd:818	paint::PictureNow::lamps paint::street_lamps_strength
+street-things	StreetLamps	switch_power	calls	1	src/city/city.gd:752	paint::PictureNow::is_powered
+street-things	StreetLamps	use_daylight	calls	1	src/city/city.gd:516	paint::PictureNow::lamps paint::street_lamps_strength
 resistance	WalkEvents	ground	calls	2	src/resistance/resistance_director.gd:486
 the-cordon	WalkEvents	is_clear_at	calls	1	src/resistance/park_cordon.gd:639
 resistance	WalkEvents	locations	calls	1	src/resistance/resistance_director.gd:1994

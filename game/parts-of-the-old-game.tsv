@@ -404,8 +404,8 @@ ParkKit	park-people
 ParkPeople	park-people
 ParkPersonClock	park-people
 ParkPersonLook	park-people
-ParkThing	park-people
-ParkTrees	park-people
+ParkThing	street-things
+ParkTrees	street-things
 EventDrawer	picture-tables
 EventFootprints	picture-tables
 EventLooks	picture-tables

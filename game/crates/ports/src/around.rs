@@ -23,6 +23,13 @@ pub trait Fronts {
     /// window or a neighbor who comes home may be.
     fn upper_windows(&self) -> &FrontPlaces;
     fn house_doors(&self) -> &FrontPlaces;
+    /// The opening of every way in, for sacks that are put down beside none.
+    fn doorways(&self) -> Vec<Rect>;
+    /// The wall where sheets are pasted, before which no heap of sacks lies.
+    fn sheet_ground(&self) -> Vec<Rect>;
+    /// Of the fronts whose foot is at the height `wall`, the x of the way in nearest `near`, one each: a road that is dug up
+    /// keeps a bridge before every one.
+    fn ways_in_along(&self, wall: f64, near: f64) -> Vec<f64>;
     /// The opening of her own door, without the light over it: she comes out of it and is seen in it alone until then.
     fn home_doorway(&self) -> Rect;
 }
@@ -483,6 +490,17 @@ impl Fronts for FakeFronts {
     }
     fn house_doors(&self) -> &FrontPlaces {
         self.places.as_ref().expect("given to this fake")
+    }
+    fn doorways(&self) -> Vec<Rect> {
+        vec![self.home]
+    }
+    fn sheet_ground(&self) -> Vec<Rect> {
+        Vec::new()
+    }
+    fn ways_in_along(&self, wall: f64, _near: f64) -> Vec<f64> {
+        let on_it = |front: &&(FrontNow, FrontParts)| (front.0.door.y() - wall).abs() < 2.0;
+        let fronts = self.fronts.iter().filter(on_it);
+        fronts.map(|(front, _)| front.door.x()).collect()
     }
     fn home_doorway(&self) -> Rect {
         self.home

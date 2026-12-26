@@ -10,7 +10,7 @@ const SAME_LINE: f64 = 3.0;
 /// in by (`CityFronts::house_doors()`). A house settles its windows and its door only once it stands, so its
 /// front says them, and the seals of a day are handed them (`SealPlanner::plan_day()`). Empty where no house
 /// stands.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct FrontPlaces {
     feet: Vec<Vec2>,
 }

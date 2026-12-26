@@ -271,6 +271,9 @@ impl RoadClosure {
 
 /// The fence's own answers. The ones a street's closure answers too are `RoadClosure`'s.
 impl ParkFence {
+    /// How far each end of a run stands in from the corner, half a post of the fence, where it turns none.
+    pub const POST_HALF: f64 = 4.6;
+
     /// Which way is out of the area from this run, a unit step toward the sidewalk: the side of the area the run is
     /// on, which day 12's cordon matches its own stretches against and the city's rails sit inside of.
     pub fn outward(&self) -> Cell {

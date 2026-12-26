@@ -24,8 +24,8 @@ pub use lamp::LampLight;
 pub use layer::Layer;
 pub use list::{DrawList, Drawn, Shape, Turn};
 pub use looks::{
-    FakeLook, HALO_PLACES, HaloNow, Look, Overhangs, Shadow, caret, carets, carets_rect, cast,
-    slice_feet, trace_halo,
+    FakeLook, HALO_PLACES, HaloNow, Look, Overhangs, SHADOW_WAYS, Shadow, caret, carets,
+    carets_rect, cast, slice_feet, trace_halo,
 };
 pub use now::{
     LAMPS_GLOW_AT_FIRST, LAMPS_GLOW_STEPS, LAMPS_LIT_BELOW, PictureNow, light_of_the_day,

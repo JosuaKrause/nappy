@@ -149,3 +149,11 @@ pub const ROUTE_KERB_TWIN: &[(i64, i64)] = &[
 pub fn route_twin_of(source: i64) -> i64 {
     todo!()
 }
+
+/// The two floors a playground has.
+pub const PLAY_FLOORS: [i64; 2] = [PLAY_POURED, PLAY_TILES];
+
+/// Which of them the playground on this lot has in this city.
+pub fn play_floor_of(city_seed: i64, lot: base::Cell) -> i64 {
+    todo!()
+}

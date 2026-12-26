@@ -37,6 +37,19 @@ pub enum Shadow {
     Rendered(crate::PictureId, Vec2),
 }
 
+/// The word each way of eight has in the name of a rendered shadow, in the order of [`base::eight_direction`]: the way the
+/// one who casts it faces.
+pub const SHADOW_WAYS: [&str; 8] = [
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+];
+
 /// Lays the shadows of one thing that stands at `feet`. Replaces `src/visuals/ground_shadow.gd`; the picture of the oval
 /// is the one baked circle.
 pub fn cast(shadows: &[Shadow], feet: Vec2, pictures: &dyn Pictures, list: &mut DrawList) {
