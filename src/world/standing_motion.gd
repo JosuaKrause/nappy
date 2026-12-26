@@ -83,25 +83,30 @@ var _keeps_the_head_still := false
 
 ## `begin()` and `run_on()` for somebody who is looked at now and then, not on every tick: whether they `stand` at `now`,
 ## in seconds of whichever clock they live by. The first ask that finds them standing begins the stand, and one for a
-## moment already told changes nothing.
-func follow(stands: bool, now: float) -> void:
+## moment already told changes nothing. Answers whether anything of how they stand is another since the last ask.
+func follow(stands: bool, now: float) -> bool:
+	var changed := false
 	if stands and _stood:
-		run_on(maxf(now - _followed_to, 0.0))
+		changed = run_on(maxf(now - _followed_to, 0.0))
 	elif stands:
 		begin()
+		changed = true
 	_stood = stands
 	_followed_to = now
+	return changed
 
 ## Whether the head looks ahead whatever its turn: of somebody who has noticed her, whose look aside would say something.
 func keep_the_head_still(kept: bool) -> void:
 	_keeps_the_head_still = kept
 
-## The person stands `seconds` longer.
-func run_on(seconds: float) -> void:
+## The person stands `seconds` longer. Answers whether the breath, the weight, the head or the eyes changed.
+func run_on(seconds: float) -> bool:
 	_breath_in -= seconds
 	_weight_in -= seconds
 	_look_in -= seconds
 	_eyes_in -= seconds
+	if minf(minf(_breath_in, _weight_in), minf(_look_in, _eyes_in)) > 0.0:
+		return false
 	while _breath_in <= 0.0:
 		_breathes_out = not _breathes_out
 		_breath_in += _breath * (1.0 - ParkPersonClock.BREATH_IN_SHARE if _breathes_out
@@ -113,6 +118,7 @@ func run_on(seconds: float) -> void:
 	while _eyes_in <= 0.0:
 		_eyes_shut = not _eyes_shut
 		_eyes_in += ParkPersonClock.BLINK if _eyes_shut else _until_the_next_blink() - ParkPersonClock.BLINK
+	return true
 
 ## Whether the breath is let out, the chest a pixel lower.
 func breathes_out() -> bool:

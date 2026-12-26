@@ -134,8 +134,10 @@ This is the one statement of it, for a model and for any other drawing; **events
 - **A figure ships with a motion of its own in every pose it can stand, sit or wait in, and no two of a
   kind move in step.** A thing gets one where it has one in life: water, smoke, a flag, a loose tarp.
 - **An idle motion is never taken for a danger mark or for somebody about to act**: it lifts no arm or
-  hand, turns no head after her, never flashes, and a guard, a robber, the charging dog and the cat only
-  breathe (**cues**).
+  hand, turns no head after her and never flashes (**cues**). A guard and a policeman breathe, shift their weight and
+  now and then turn the head alone a little aside, by a clock that never hears where she is, never while they warn
+  her or have noticed her; the robber who waits breathes and shifts his weight; the charging dog and the cat only
+  breathe.
 - **The brief for a figure names its motion, and a figure made new or modelled again without one is *not
   ready* at review.**
 
@@ -244,7 +246,7 @@ that every generated image is correct.
 
 - **How far "Whoever lives moves" reaches** past the player's words is the orchestrator's, open to the
   player's correction: every pose, no two of a kind in step, that "lives" means people and animals, the
-  examples of things, what an idle motion may not do, and that a brief names the motion and a review
+  examples of things, what an idle motion may not do and which of them a guard, a policeman, the robber, the dog and the cat have, and that a brief names the motion and a review
   refuses a figure made new or modelled again without one. The player's are that living things move in
   some way, some things that do not live too (inbox #2880), and that a figure with no motion looks wrong
   (inbox #2418 in speckled-marmot).

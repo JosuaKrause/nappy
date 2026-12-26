@@ -201,7 +201,10 @@ def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), tak
                 _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
                 ("--man", name, "--only", "pictures", *_out(name)),
             ),
-            Blender(_record("jolly-penguin-the-guards-who-stand-2026-12-25", "stands.py"), ("--man", name, *_out(name))),
+            Blender(
+                _record("jolly-penguin-the-guards-who-stand-2026-12-25", "stands.py"),
+                ("--man", name, *_out(name)),
+            ),
             *also,
         ),
         (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows"), *takes),

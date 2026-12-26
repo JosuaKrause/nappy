@@ -469,8 +469,10 @@ func _stand_the_guards(redraw: bool) -> void:
 	for side: int in _posted:
 		if not _motions.has(side):
 			_motions[side] = _motion_of(side)
-		_motions[side].follow(true, event.clock())
+		var changed := _motions[side].follow(true, event.clock())
 		_motions[side].keep_the_head_still(_barrier_post.chaser_side() != 0)
+		if not changed and not redraw and _stood_in.has(side):
+			continue
 		var stands := _guard.standing_step(_posted_sector(side), _motions[side])
 		if redraw or stands != _stood_in.get(side, -1):
 			_stood_in[side] = stands
