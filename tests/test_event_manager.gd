@@ -615,8 +615,8 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 ## street running up the screen and of one running across, then moved to the other (`move_extra()`), and answers for a
 ## stretch just inside each side of that box.
 ##
-## **It does not say the box covers a body**: the burnt-out car, the reversing lorry and the repair van have solid parts
-## outside it, on which nothing is asked (docs/decisions/2026-12-25-sunny-ibis-spotted-bunny.md).
+## **It does not say the box covers a body**: the car accident, the burnt-out car, the reversing lorry and the repair van
+## have solid parts outside it, on which nothing is asked (docs/decisions/2026-12-25-sunny-ibis-spotted-bunny.md).
 func _test_every_rows_body_is_answered_over_the_box_its_row_and_stance_give(t: TestRunner) -> void:
 	var events := _stage.events()
 	var map := _stage.map()
