@@ -1,36 +1,56 @@
 #!/usr/bin/env bash
 # Counts which moments of game/recordings/moments.tsv the walks of the old game come to (count.gd).
 #
-#   game/recordings/moments/count.sh all FOLDER       # everything recorded or authored today, then the summary
+#   game/recordings/moments/count.sh all FOLDER       # every walk that walks.tsv says is `walked`, then the summary
+#   game/recordings/moments/count.sh some FOLDER NAME...   # those of them that are named
 #   game/recordings/moments/count.sh walk FOLDER NAME STEPS [dev flags...]   # one walk of your own
 #   game/recordings/moments/count.sh log FOLDER NAME RUNLOG                  # one run log, without the game
 #   game/recordings/moments/count.sh summary FOLDER   # merge what FOLDER holds
 #
-# `all` plays every scene recipe in scene-recipes/, the route rig's walk (day 6 of seed 4242), the
-# scripted run by its recorded log without the ends it hands in, and three walks of a minute (days 4, 9
-# and 13 to the nearest park).
-# STEPS is the number of physics steps (30 a second) after which the game is quit; 0 lets it end itself.
+# STEPS is the number of physics steps (30 a second, 60 in a scene recipe) after which the game is quit; 0 lets
+# it end itself. The dev flags are the game's own (tools/run.sh --help lists them); one it does not know is refused.
 # FOLDER gets NAME.met.tsv, NAME.facts.tsv and NAME.log per walk, and summary.tsv: every moment, the walk
-# that came to it first, at which step and day, and by which fact. GODOT names the binary, `godot` by
-# default. The project has to have been imported. Nothing under user:// is written.
+# that came to it first by name, at which step and day, and by which fact. GODOT names the binary, `godot` by
+# default. The project has to be imported and its sheets baked: tools/check.sh does both. No save is written, and
+# Godot's own log goes to FOLDER, not to the player's folder.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 list="$root/game/recordings/moments.tsv"
+walks="$root/game/recordings/walks.tsv"
+PROJECT_DIR="$root"
+# shellcheck source=tools/lib_dev_flags.sh
+source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 die() { echo "count.sh: $1" >&2; usage >&2; exit 2; }
 
+# The walks that stand as `walked`, one a line: name, steps, how.
+walked() { awk -F'\t' '/^#/ { next } !cols { for (i = 1; i <= NF; i++) at[$i] = i; cols = 1; next }
+    $at["stands"] == "walked" { print $at["walk"] "\t" $at["steps"] "\t" $at["how"] }' "$walks"; }
+
+for word in "$@"; do
+    [[ "$word" == --help || "$word" == -h ]] && { usage; exit 0; }
+done
 case "${1:-}" in
-    --help|-h) usage; exit 0 ;;
     all|summary) [[ $# -eq 2 ]] || die "$1 takes one folder" ;;
-    walk) [[ $# -ge 4 && "$4" =~ ^[0-9]+$ ]] || die "walk takes a folder, a name, a number of steps and dev flags" ;;
+    some) [[ $# -ge 3 ]] || die "some takes a folder and names of walks"
+        for name in "${@:3}"; do
+            walked | cut -f1 | grep -qxF -- "$name" || die "no walk of walks.tsv that is walked: $name"
+        done ;;
+    walk) [[ $# -ge 4 && "$4" =~ ^[0-9]+$ ]] || die "walk takes a folder, a name, a number of steps and dev flags"
+        { validate_dev_flags "${@:5}" && reject_input_flag_without_carrier "" "${@:5}"; } || exit 2 ;;
     log) [[ $# -eq 4 && -f "$4" ]] || die "log takes a folder, a name and an existing run log" ;;
     "") die "nothing asked" ;;
     *) die "unknown word: $1" ;;
 esac
 command="$1"
+[[ "$2" == -* ]] && die "not a folder: $2"
+if [[ "$command" != summary && ( ! -d "$root/.godot/imported" || -z "$(ls "$root/assets/atlases/baked" 2>/dev/null)" ) ]]; then
+    echo "count.sh: this checkout is not imported and baked; run tools/check.sh first" >&2
+    exit 2
+fi
 mkdir -p "$2"
 folder="$(cd "$2" && pwd)"
 
@@ -41,9 +61,10 @@ run_one() {
     local fps=30
     [[ " $* " == *" --recipe "* ]] && fps=60
     MOMENTS_OUT="$folder/$name" MOMENTS_STEPS="$steps" MOMENTS_LOG="$from_log" \
-        timeout 3600 "${GODOT:-godot}" --headless --path "$root" --fixed-fps "$fps" \
+        timeout 3600 "${GODOT:-godot}" --headless --path "$root" --fixed-fps "$fps" --log-file "$folder/$name.godot.log" \
         res://game/recordings/moments/count.tscn -- --no-save --no-telemetry "$@" \
         >"$folder/$name.log" 2>&1 || code=$?
+    rm -f "$folder/$name.godot.log"
     # A scene recipe quits with 1 when one of its own checks fails: the walk happened and is counted.
     if [[ $code -eq 1 ]] && grep -q 'SceneRecipe\] unmet observation' "$folder/$name.log"; then
         echo "note: $name failed a check of its own recipe (log: $folder/$name.log)" >&2
@@ -54,6 +75,20 @@ run_one() {
         return 1
     fi
     echo "walked $name: $(wc -l <"$folder/$name.met.tsv") moments"
+}
+
+# One walk of walks.tsv: name, steps, how.
+run_listed() {
+    local name="$1" steps="$2" how="$3"
+    local -a flags
+    if [[ "$how" == log ]]; then
+        # The scripted run hands in each day's end itself, with no step of a day, so its ends prove nothing.
+        grep -vE '^[0-9.]+ (home|lost) ' "$root/tests/fixtures/observed_run_log.txt" >"$folder/$name.txt"
+        run_one "$name" 0 "$folder/$name.txt"
+        return
+    fi
+    read -ra flags <<<"$how"
+    validate_dev_flags "${flags[@]}" && run_one "$name" "$steps" "" "${flags[@]}"
 }
 
 summary() {
@@ -77,19 +112,12 @@ case "$command" in
     summary) summary ;;
     log) run_one "$3" 0 "$(cd "$(dirname "$4")" && pwd)/$(basename "$4")"; summary ;;
     walk) name="$3"; steps="$4"; shift 4; run_one "$name" "$steps" "" "$@"; summary ;;
-    all)
+    all|some)
         failed=0
-        for recipe in "$root"/scene-recipes/*.json; do
-            run_one "recipe-$(basename "$recipe" .json)" 5400 "" \
-                --recipe "$recipe" --recipe-mode scripted || failed=$((failed + 1))
-        done
-        run_one rig-walk-day-6 14400 "" --seed 4242 --day 6 --route mark,task,calm,home || failed=$((failed + 1))
-        # The scripted run hands in each day's end itself, with no step of a day, so its ends prove nothing.
-        grep -vE '^[0-9.]+ (home|lost) ' "$root/tests/fixtures/observed_run_log.txt" >"$folder/scripted-run.txt"
-        run_one scripted-run 0 "$folder/scripted-run.txt" || failed=$((failed + 1))
-        for day in 4 9 13; do
-            run_one "minute-day-$day" 1800 "" --seed 4242 --day "$day" --route calm || failed=$((failed + 1))
-        done
+        while IFS=$'\t' read -r name steps how; do
+            [[ "$command" == all || " ${*:3} " == *" $name "* ]] || continue
+            run_listed "$name" "$steps" "$how" </dev/null || failed=$((failed + 1))
+        done < <(walked)
         summary
         [[ $failed -eq 0 ]] || { echo "$failed walks failed" >&2; exit 1; }
         ;;
