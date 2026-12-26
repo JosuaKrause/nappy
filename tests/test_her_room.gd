@@ -74,7 +74,8 @@ func _test_what_touches_her_does_not_keep_her_from_leaving() -> void:
 	_t.check(await _is_clear(touching, BIG, Vector2i.LEFT, 60.0), "away from a body the pram is against")
 	_t.check(not await _is_clear(touching, BIG, Vector2i.RIGHT, 60.0), "and not on into it")
 
-## A bench or a wall she runs into by a few pixels is no matter where a step to the side takes her past it; an event's body is.
+## A bench or a wall she runs into by a few pixels is no matter where a step to the side takes her past it; an event's
+## body is.
 func _test_a_step_to_the_side_clears_her_of_what_no_event_stands_there() -> void:
 	var ahead := Vector2(50.0, SMALL + HER - 6.0)
 	_t.check(not await _is_clear(ahead, SMALL, Vector2i.RIGHT, 100.0, Vector2(0.0, -3.0)), "not where the step is too small")

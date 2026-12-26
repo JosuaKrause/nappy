@@ -67,6 +67,8 @@ class _Room extends HerRoom:
 	var is_free := true
 	## The way she is held, zero for none.
 	var held := Vector2i.ZERO
+	## What stops every line that meets it, empty for nothing.
+	var body := Rect2()
 	var from := Vector2.ZERO
 	var beside := Vector2.ZERO
 	var along := Vector2i.ZERO
@@ -81,7 +83,8 @@ class _Room extends HerRoom:
 		along = step
 		px = how_far
 		beside = by_the_side
-		return is_free and step != held
+		var line := Rect2(at, Vector2.ONE).merge(Rect2(at + Vector2(step) * how_far, Vector2.ONE))
+		return is_free and step != held and not (body.has_area() and line.intersects(body))
 
 func run(t: TestRunner) -> void:
 	_test_it_leads_along_the_street_and_up_to_the_door(t)
@@ -90,6 +93,7 @@ func run(t: TestRunner) -> void:
 	_test_it_turns_onto_a_crosswalk_at_its_near_edge(t)
 	_test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t)
 	_test_none_goes_up_that_she_could_not_follow_as_she_walks(t)
+	_test_what_is_asked_of_her_lane_is_the_same_before_and_after_an_arrow_goes_up(t)
 	_test_a_shut_street_is_walked_round(t)
 	_test_a_body_in_her_lane_takes_the_step_away_before_she_is_at_it(t)
 	_test_a_body_that_stops_her_where_she_stands_in_her_lane_takes_it_away(t)
@@ -186,8 +190,8 @@ func _test_it_turns_onto_a_crosswalk_at_its_near_edge(t: TestRunner) -> void:
 	t.check(steps == ([Vector2i.LEFT, Vector2i.UP] as Array[Vector2i]) and map.is_crossing(at + Vector2i.UP)
 			and map.is_crossing(at + Vector2i(-1, -1)), "on along the street, and up as soon as the crosswalk is beside her (%s)" % [steps])
 
-## Down an alley and along the sidewalk, which a body in the lane beside the houses shuts a few tiles past the turn: the arrow that stands
-## goes on standing, and none goes up that would be gone again at the turn.
+## Down an alley and along the sidewalk, which a body in the lane beside the houses shuts a few tiles past the turn:
+## the arrow that stands goes on standing, and none goes up that would be gone again at the turn.
 func _test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t: TestRunner) -> void:
 	var map := _city()
 	var street := _street(Vector2i(2, 2))
@@ -200,8 +204,9 @@ func _test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t: TestRunner) ->
 	t.check(_step(home, map, mouth, Vector2.DOWN) == Vector2i.ZERO, "and none goes up")
 	t.check(_step(_home(map, _Reach.new()), map, mouth, Vector2.DOWN) == Vector2i.DOWN, "as one does with the sidewalk free")
 
-## As she walks on down past the mouth of the way home, or against something that holds her, no arrow goes up that would be gone in the next
-## tile or that her next thought would undo; one does as she stands there, and one that stands goes on standing.
+## As she walks on down past the mouth of the way home, or against something that holds her, no arrow goes up that
+## would be gone in the next tile or that her next thought would undo; one does as she stands there, and one that
+## stands goes on standing.
 func _test_none_goes_up_that_she_could_not_follow_as_she_walks(t: TestRunner) -> void:
 	var map := _city()
 	var street := _street(Vector2i(2, 2))
@@ -216,6 +221,24 @@ func _test_none_goes_up_that_she_could_not_follow_as_she_walks(t: TestRunner) ->
 	room.held = Vector2i.LEFT
 	t.check(home.toward(at, Vector2.LEFT, Vector2i.ZERO, true) == Vector2i.ZERO and home.toward(at, Vector2.LEFT) == Vector2i.RIGHT,
 			"and none as she walks against something")
+
+## Down an alley of three tiles and along the sidewalk. A body right past the turn, which she comes to only where she
+## does not turn, takes no arrow away, at the length one that stands is asked for as at any other; and one beside the
+## lane past the turn, which stops her as she comes onto that lane though not in its middle, lets none go up.
+func _test_what_is_asked_of_her_lane_is_the_same_before_and_after_an_arrow_goes_up(t: TestRunner) -> void:
+	var map := _city()
+	var turn := _street(Vector2i(2, 2)).position
+	var top := turn - Vector2i(0, WayHome.STAYS_RIGHT_FOR)
+	map.fill_rect(Rect2i(top, Vector2i(1, WayHome.STAYS_RIGHT_FOR)), GameEnums.TileType.ALLEY)
+	var room := _Room.new()
+	var home := _home(map, _Reach.new(), _Streets.new(), room)
+	var middle := map.tile_to_world(turn)
+	room.body = Rect2(middle - Vector2(6.0, 5.0), Vector2(12.0, 3.0))
+	t.check(_step(home, map, top, Vector2.DOWN) == Vector2i.DOWN, "with a body right past the turn one goes up")
+	t.check(_step(home, map, top, Vector2.DOWN, Vector2i.DOWN) == Vector2i.DOWN, "and stands")
+	var further_on := map.tile_to_world(turn + Vector2i(2, 0))
+	room.body = Rect2(further_on - Vector2(5.0, 16.0), Vector2(10.0, 6.0))
+	t.check(_step(home, map, top, Vector2.DOWN) == Vector2i.ZERO, "with one at the edge of the lane past it none goes up")
 
 ## Her street shut ahead of her: across its whole width, on each of its sidewalks with the road open between, and by a
 ## barrier's row with nothing on the sidewalks at all (a seal that shuts it by its noise).

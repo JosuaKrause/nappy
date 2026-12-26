@@ -19,10 +19,12 @@ extends RefCounted
 ## **What is counted.** Each is a failing of the arrow but *home*:
 ## - *crosswalk*: "I shouldn't walk in the road" goes up while the arrow stands or within `JUST_NOW` of it.
 ## - *turn back*: the same of "I'd better turn back".
-## - *held*: the arrow says a way she goes and cannot, for `HELD` or longer, though she lines herself up with the middle of
-##   her lane.
+## - *held*: the arrow says a way she goes and cannot, for `HELD` or longer, though she lines herself up with the
+##   middle of her lane.
 ## - *on the road*: walks on which the arrow stood while she was on the carriageway off a crosswalk.
-## - *flicker*: the house alone gives way to an arrow, or an arrow to the house alone, in under a second.
+## - *flicker*: the house alone gives way to an arrow, or an arrow to the house alone, in under a second, but for
+## - *shut*: an arrow that stood for less than that and went because the walk it went up for has been shut since, by a
+##   unit that drew as she came near or by what came to stand in a street. It has become wrong, so it is no failing.
 ## - *home*: she came to her door.
 ## And how long the cloud stood with an arrow and with the house alone, in all.
 
@@ -39,7 +41,7 @@ const READ := 0.95
 const BEFORE := 6
 const WAYS := {"l": Vector2i.LEFT, "r": Vector2i.RIGHT, "u": Vector2i.UP, "d": Vector2i.DOWN}
 const KEYS := {Vector2i.LEFT: "move_left", Vector2i.RIGHT: "move_right", Vector2i.UP: "move_up", Vector2i.DOWN: "move_down"}
-const COUNTED: Array[String] = ["crosswalk", "turn back", "held", "on the road", "flicker", "home"]
+const COUNTED: Array[String] = ["crosswalk", "turn back", "held", "on the road", "flicker", "shut", "home"]
 
 ## A ledger every hint always has a show left in.
 class _Endless extends HintLedger:
@@ -76,6 +78,9 @@ var _since := 0.0
 var _arrow_last := -10.0
 var _said: Array[String] = []
 var _found := {}
+var _home: WayHome
+## The walk home the arrow that stands went up for, as far as it had to be right.
+var _went_up_for: Array[Vector2i] = []
 
 func run(t: TestRunner) -> void:
 	_t = t
@@ -113,6 +118,7 @@ func _a_day(seed_value: int, day: int, starts: Array[_Start]) -> void:
 	for kind: String in _counts:
 		print("%s %s: %s" % [_label, kind, _counts[kind]])
 	_watch.free()
+	_home = null
 	_map = null
 	_events = null
 	_her = null
@@ -128,7 +134,11 @@ func _stand_the_watch() -> void:
 	_watch = HintWatch.new()
 	_watch.add_child(bus)
 	_watch.use_bus(bus)
-	_watch.setup(_Endless.new(), builder._hint_watchers(_map, _events), WalkThoughtsBySeed._Pictures.new(),
+	var watchers := builder._hint_watchers(_map, _events)
+	for watcher in watchers:
+		if watcher is HeadHomeWatcher:
+			_home = (watcher as HeadHomeWatcher)._home
+	_watch.setup(_Endless.new(), watchers, WalkThoughtsBySeed._Pictures.new(),
 			WalkThoughtsBySeed._Signs.new(), WalkThoughtsBySeed._Bubble.new())
 	_t.add_child(_watch)
 	_watch.use_player(_her)
@@ -210,7 +220,7 @@ func _a_walk(start: _Start) -> void:
 	var failed := false
 	for what in COUNTED:
 		counts[what] = int(counts.get(what, 0)) + (1 if _found.has(what) else 0)
-		failed = failed or (what != "home" and _found.has(what))
+		failed = failed or (not what in ["home", "shut"] and _found.has(what))
 	if failed or start.kind == "given":
 		print("%s %s from %s %s: %s | %s" % [_label, start.kind, start.tile, start.way, _found, " ".join(_said)])
 
@@ -263,7 +273,9 @@ func _on_up(id: StringName, direction: Vector2i, _about: StringName, _thing: int
 		elif id == &"turn_back":
 			_fail("turn back")
 	if id == &"head_home" and _up == id and (direction == Vector2i.ZERO) != (_arrow == Vector2i.ZERO) and _clock - _since < READ:
-		_fail("flicker")
+		_fail("shut" if direction == Vector2i.ZERO and not _home._ground.is_open(_went_up_for) else "flicker")
+	if id == &"head_home" and direction != Vector2i.ZERO and (_up != id or _arrow == Vector2i.ZERO):
+		_went_up_for = _home._way.walk_from(tile, direction, WayHome.GOES_UP_RIGHT_FOR)
 	if id != _up or (direction == Vector2i.ZERO) != (_arrow == Vector2i.ZERO):
 		_since = _clock
 	_up = id

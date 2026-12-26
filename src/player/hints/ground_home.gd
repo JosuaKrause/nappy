@@ -5,8 +5,9 @@ extends RefCounted
 ##
 ## - **every road tile off a crosswalk**, a junction's middle included, where her next thought would be that she
 ##   should not walk in the road (`UseZebraWatcher`);
-## - the posts, and **every tile where something leaves her no room**, her own width counted: what the walk's reach shuts (`DayReach.leaves_room()`: closures, soft seals and every planned body that
-##   blocks the way) and what stands in a park (`ParkFurniture.solids()`);
+## - the posts, and **every tile where something leaves her no room**, her own width counted: what the walk's reach
+##   shuts (`DayReach.leaves_room()`: closures, soft seals and every planned body that blocks the way) and what stands
+##   in a park (`ParkFurniture.solids()`);
 ## - **every row across a street where a barrier shuts it to her** (`ShutStreets.barred_rows()`): the rows the turn-back
 ##   thought sends her back from, asked of the same object. With the road shut a street with something on each sidewalk
 ##   has no way through as it is; the rows are what keeps a walk out of one shut by its noise, whose sidewalks are free,
@@ -19,8 +20,8 @@ extends RefCounted
 ## How many newly shut tiles, and how many streets, are laid in one share of `catch_up()` or `look_again()`.
 const _TILES_A_SHARE := 60
 const _STREETS_A_SHARE := 4
-## How far from what stands in a park the middle of a tile lies for the walk to go over it, in px: her own radius and some, since
-## a park has the room, and she does not walk along the middles of its tiles.
+## How far from what stands in a park the middle of a tile lies for the walk to go over it, in px: her own radius and
+## some, since a park has the room, and she does not walk along the middles of its tiles.
 const _CLEAR_IN_A_PARK := Tuning.PLAYER_BODY_RADIUS + 10.0
 
 var _map: CityMap

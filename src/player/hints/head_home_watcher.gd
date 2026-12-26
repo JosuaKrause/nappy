@@ -5,15 +5,15 @@ extends HintWatcher
 ## along the lines of she's asleep let's head back home"), as a symbol for home and an arrow (inbox #2871:
 ## "instead of repeating the stroller with zzz in the bubble put a home symbol and an arrow").
 ##
-## **The arrow points the next step of her way home on foot from where she stands** (`WayHome`), the slim one, or
-## the U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`), and **it is there only where
-## following it is right**: anywhere else the symbol stands alone, since an arrow that sends her into the road or against
-## a barrier is undone by her next thought. The standing cloud takes the step anew each tick, so the arrow turns with the
-## way, goes the tick it would be wrong and comes back once it is right again, but never before the symbol has stood
-## alone for `HintWatch.STAND_SECONDS`, so that neither flickers. A step that is still true is kept, so the arrow of an
-## open park does not go back and forth between two ways equally short. **The arrow says what to do from where she faces now**:
-## the U-turn while the step lies behind her, the slim one once she has turned to it, each with the hold of
-## `ThoughtWay.going()`.
+## **The arrow points the next step of her way home on foot from where she stands** (`WayHome`), the slim one, or the
+## U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`), and **it is there only where
+## following it is right**: anywhere else the symbol stands alone, since an arrow that sends her into the road or
+## against a barrier is undone by her next thought. The standing cloud takes the step anew each tick, so the arrow
+## turns with the way, goes the tick it would be wrong and comes back once it is right again, but never before the
+## symbol has stood alone for `HintWatch.STAND_SECONDS`, so that neither flickers. A step that is still true is kept,
+## so the arrow of an open park does not go back and forth between two ways equally short. **The arrow says what to do
+## from where she faces now**: the U-turn while the step lies behind her, the slim one once she has turned to it, each
+## with the hold of `ThoughtWay.going()`.
 ##
 ## **Once in a run, and it waits for its moment**: it asks on every tick the baby sleeps, and its one show is
 ## counted only once she has seen it and then stays counted through a lost day

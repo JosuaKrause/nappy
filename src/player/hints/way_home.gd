@@ -12,15 +12,15 @@ extends RefCounted
 ## how to get by. *(The orchestrator's pick, open to the player's overturn.)*
 ##
 ## **The step is the way home in the large**: on a street, along it toward where the walk home leaves it, a junction or
-## her own door, and only level with that across it; so the walk's change from one lane of a sidewalk to the other turns
-## no arrow. Off a street (a junction box, a park) it is the walk's next step. *(The builder's pick, open to the player's
-## overturn; the alternative is the next step tile by tile, which turns three or four ways in a second beside a body.)*
-## **It is right where she can go on that way in her own lane**, as far as she comes before she could answer that it has
-## gone or to where the walk turns: no road, not even a tile past the turn, where she comes before she has turned, no
-## barred row and nothing that stops her or the pram (`HerRoom`). An arrow goes up only where the walk's next tiles, its
-## turns included, are right for a second longer than that, so that she has the time to read it. **Where it may turn sooner
-## or later it turns where being late to turn does no harm**: onto a crosswalk as soon as one lies beside it, and before the
-## lane at the curb.
+## her own door, and only level with that across it; so the walk's change from one lane of a sidewalk to the other
+## turns no arrow. Off a street (a junction box, a park) it is the walk's next step. *(The builder's pick, open to the
+## player's overturn; the alternative is the next step tile by tile, which turns three or four ways in a second beside
+## a body.)* **It is right where she can go on that way in her own lane**, as far as she comes before she could answer
+## that it has gone or to where the walk turns: no road, not even a tile past the turn, where she comes before she has
+## turned, no barred row and nothing that stops her or the pram (`HerRoom`). An arrow goes up only where the walk's
+## next tiles, its turns included, are right for a second longer than that, so that she has the time to read it.
+## **Where it may turn sooner or later it turns where being late to turn does no harm**: onto a crosswalk as soon as
+## one lies beside it, and before the lane at the curb.
 ##
 ## **The walk is swept once the day is planned** (`get_ready()`), while she still waits inside her home; on a start
 ## with no such wait (a developer's) when it is first asked. A sweep looks at the whole city.
@@ -45,6 +45,8 @@ const _A_STREET := 20
 ## How far short of the middle of the tile where the walk turns, in px, the line she walks ends: she is on that tile by
 ## then, and the pram before her not past it.
 const _SHORT_OF_A_TURN := 10.0
+## How far from the middle of a tile to that of the last one she is as she comes onto it.
+const _AS_SHE_COMES_ON := 0.45
 ## How near before her or the pram something holds her, in px.
 const _HELD_WITHIN := 4.0
 
@@ -114,8 +116,8 @@ func toward(at: Vector2, heading: Vector2, standing := Vector2i.ZERO, walks := f
 	var asked := [_ground.version(), _sweeps, tile, standing, goes]
 	if asked != _asked:
 		_asked = asked
-		_leg = _right_leg_from(tile, heading, standing)
-		if _leg != Vector2i.ZERO and goes != Vector2i.ZERO and not _has_one_further_on(tile + goes, heading):
+		_leg = _right_leg_from(tile, heading, standing, GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR)
+		if _leg != Vector2i.ZERO and goes != Vector2i.ZERO and not _has_one_further_on(tile, goes, heading):
 			_leg = Vector2i.ZERO
 	var tiles := GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR
 	if _leg == Vector2i.ZERO or not _has_room(at, tile, _leg, tiles) \
@@ -125,10 +127,11 @@ func toward(at: Vector2, heading: Vector2, standing := Vector2i.ZERO, walks := f
 
 # --------------------------------------------------------------------- the walk ---
 
-## How far she goes one way from `tile` before the walk home turns, a screen step as many times as there are tiles; zero
-## where that is not right: on a road, at her door, where there is no walk, where it has been shut, which then has it
-## swept anew, and where her own lane is not open as far as an arrow that goes up or stands needs it.
-func _right_leg_from(tile: Vector2i, heading: Vector2, standing: Vector2i) -> Vector2i:
+## How far she goes one way from `tile` before the walk home turns, a screen step as many times as there are tiles;
+## zero where that is not right: on a road, at her door, where there is no walk, where it has been shut, which then has
+## it swept anew, and where her own lane is not open for `tiles` tiles: past a turn too, for more than an arrow that
+## stands needs.
+func _right_leg_from(tile: Vector2i, heading: Vector2, standing: Vector2i, tiles: int) -> Vector2i:
 	if _map.tile_at(tile) == GameEnums.TileType.ROAD or _way.steps_from(tile) <= 0:
 		return Vector2i.ZERO
 	var first := standing if standing != Vector2i.ZERO else _way.toward(tile, heading)
@@ -137,17 +140,18 @@ func _right_leg_from(tile: Vector2i, heading: Vector2, standing: Vector2i) -> Ve
 		_is_due = true
 		return Vector2i.ZERO
 	var leg := _in_the_large(walk, tile)
-	var tiles := GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR
 	if leg == Vector2i.ZERO or not _is_open_ahead(tile, leg, tiles):
 		return Vector2i.ZERO
-	return leg if standing != Vector2i.ZERO or _is_right_past(tile, leg, tiles) else Vector2i.ZERO
+	return leg if tiles == STAYS_RIGHT_FOR or _is_right_past(tile, leg, tiles) else Vector2i.ZERO
 
-## Whether an arrow that went up a tile before `tile` would stand there, pointing one way or another, or she does not come there.
-func _has_one_further_on(tile: Vector2i, heading: Vector2) -> bool:
+## Whether an arrow that went up on `from` would stand on a tile further the way she `goes` for as long as it had to be
+## right, pointing one way or another, or she does not come there. She takes about a tile to answer an arrow.
+func _has_one_further_on(from: Vector2i, goes: Vector2i, heading: Vector2) -> bool:
+	var tile := from + goes
 	if not _map.is_walkable(tile) or _way.steps_from(tile) == 0:
 		return true
-	var leg := _right_leg_from(tile, heading, _leg.sign())
-	return leg != Vector2i.ZERO and _has_room(_map.tile_to_world(tile), tile, leg, STAYS_RIGHT_FOR)
+	var leg := _right_leg_from(tile, heading, _leg.sign(), GOES_UP_RIGHT_FOR - 1)
+	return leg != Vector2i.ZERO and _has_room_coming_from(tile - goes, tile, leg, GOES_UP_RIGHT_FOR - 1)
 
 ## The next step of the walk home from `tile`: of those on a shortest one the step onto a crosswalk that lies beside it,
 ## else `first`, else any; but not one with a road or a crosswalk right behind the tile it leads to where another will do.
@@ -177,11 +181,12 @@ func _is_right_past(tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
 	var left := tiles - _tiles_in(leg)
 	while left > 0:
 		at += next
+		var before := at - next.sign()
 		if _way.steps_from(at) <= 0:
 			return _way.reaches(at)
 		var walk := _way.walk_from(at, _next_step(at, next.sign()), _A_STREET)
 		next = _in_the_large(walk, at)
-		if next == Vector2i.ZERO or not _is_open_ahead(at, next, left) or not _has_room(_map.tile_to_world(at), at, next, left):
+		if next == Vector2i.ZERO or not _is_open_ahead(at, next, left) or not _has_room_coming_from(before, at, next, left):
 			return false
 		left -= _tiles_in(next)
 	return true
@@ -232,7 +237,14 @@ func _has_room(at: Vector2, tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
 	var there := _map.tile_to_world(tile + step * until) - at
 	var px := absf(there.x if step.x != 0 else there.y)
 	var in_the_middle := at + (there - Vector2(step) * there.dot(step))
-	return _room.is_clear(at, step, px if until == tiles else maxf(px - _SHORT_OF_A_TURN, 0.0), in_the_middle)
+	return _room.is_clear(at, step, px if until < _tiles_in(leg) else maxf(px - _SHORT_OF_A_TURN, 0.0), in_the_middle)
+
+## Whether there is room along `leg` from `tile` wherever she turns on it as she comes from the tile `before`: as she
+## comes onto it, and at its middle.
+func _has_room_coming_from(before: Vector2i, tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
+	var middle := _map.tile_to_world(tile)
+	return _has_room(middle, tile, leg, tiles) \
+			and _has_room(middle.lerp(_map.tile_to_world(before), _AS_SHE_COMES_ON), tile, leg, tiles)
 
 static func _tiles_in(leg: Vector2i) -> int:
 	return absi(leg.x) + absi(leg.y)

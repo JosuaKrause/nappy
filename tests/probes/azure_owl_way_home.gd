@@ -7,13 +7,14 @@ extends RefCounted
 ## Each day is booted as the game boots it and the way made ready at its start. What a line says:
 ##
 ## - **made ready**: the work at the day's start, in ms.
-## - **ticks**: the thought's work a tick, in ms, until there was an arrow or for `MOST_TICKS`, asked every eight tiles of a
-##   walk home across the city with the units drawn as she comes near them, and then once after every other unit of the
-##   day was drawn between two ticks, which no walk does.
-## - **house alone**, every unit of the day drawn: of the ground home can be walked to from over what the day shuts (`DayReach.shut()`),
-##   every other tile each way whose middle she can stand on, how much an arrow would not go up on, for the calm ground, the other ground off the
-##   carriageway and the road. In brackets how much of that has no way home but by the road or through a gap she does
-##   not fit; on the rest something is in her lane too near for an arrow to go up.
+## - **ticks**: the thought's work a tick, in ms, until there was an arrow or for `MOST_TICKS`, asked every eight tiles
+##   of a walk home across the city with the units drawn as she comes near them, and then once after every other unit
+##   of the day was drawn between two ticks, which no walk does.
+## - **house alone**, every unit of the day drawn: of the ground home can be walked to from over what the day shuts
+##   (`DayReach.shut()`), every other tile each way whose middle she can stand on, how much an arrow would not go up
+##   on, for the calm ground, the other ground off the carriageway and the road. In brackets how much of that has no
+##   way home but by the road or through a gap she does not fit; on the rest something is in her lane too near for an
+##   arrow to go up.
 ## - **wrong**: of the tiles with an arrow, those whose next tile is a road's, a barrier's or one that leaves her no
 ##   room, which is worked out here from the map and the reach.
 ##
