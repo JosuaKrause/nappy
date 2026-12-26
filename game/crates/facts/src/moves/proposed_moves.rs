@@ -198,7 +198,7 @@ impl ProposedMoves {
     }
 
     /// The moves on the list that keep their course (`MoveProposal.gives_way()` false), in the order they joined,
-    /// as a copy under the same rule as `all()`: the event figures and the cordon's officers, a handful against the
+    /// under the same rule as `all()`: the event figures and the cordon's officers, a handful against the
     /// crowd's hundreds.
     pub fn keeping_their_course(&self) -> &[MoveId] {
         todo!()
