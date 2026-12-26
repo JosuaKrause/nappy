@@ -222,6 +222,20 @@ fn a_full_meter_cries_only_after_so_much_more_within_so_many_seconds() {
     assert_eq!(never.state, BabyState::Awake);
 }
 
+/// What fills the meter is not yet more than it holds: only what comes after counts toward the cry.
+#[test]
+fn the_step_that_fills_the_meter_does_not_make_it_cry() {
+    let mut rig = Rig::at(0.0, tuning::METER_MAX - 1.0);
+    let still = her(0.0, 0.0);
+    let now = rig.go(STEP, &still, &STREET, &mut noise(&[400.0]));
+    assert_eq!(
+        (now.excitement, now.state),
+        (tuning::METER_MAX, BabyState::Awake)
+    );
+    let next = rig.go(STEP, &still, &STREET, &mut noise(&[400.0]));
+    assert_eq!(next.state, BabyState::Crying);
+}
+
 #[test]
 fn a_crying_baby_feels_nothing_more() {
     let mut rig = Rig::at(0.0, tuning::METER_MAX);

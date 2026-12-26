@@ -155,3 +155,44 @@ fn a_shove_ends_at_the_first_touch_and_never_goes_along() {
     );
     assert_eq!(slid.touched, [SolidOf::StreetThing]);
 }
+
+/// What drove into her presses her out a part of the depth at a time, so that nobody sees her jump.
+#[test]
+fn pressed_out_she_comes_most_of_the_way_in_one_step_and_not_all_of_it() {
+    let near = vec![thing(Vec2::ZERO, EAST, SolidShape::Disc(10.0))];
+    let out = walk(Vec2::new(18.0, 0.0), None, Vec2::ZERO, 1, &near).x() - 18.0;
+    assert!(out > 5.0 && out < 5.6, "{out} of 6");
+}
+
+#[test]
+fn deep_in_a_wall_she_gets_no_deeper_by_walking_or_by_a_shove() {
+    let near = vec![wall()];
+    let from = Vec2::new(0.0, 2.0);
+    let slid = BodySlide.slide(from, None, NORTH * 4.0, &near, IN_THE_CITY);
+    assert!(slid.to.y() > from.y() + 10.0, "{slid:?}");
+    // A shove presses her out of what she is deep in, off its own line.
+    let pushed = BodySlide.push(from, None, EAST * 4.0, &near);
+    assert!(pushed.to.y() > from.y() + 5.0, "{pushed:?}");
+}
+
+#[test]
+fn between_two_walls_that_come_together_she_is_never_sent_back() {
+    // The two run 52 degrees to either side of north and meet above her: along the one is back along the other.
+    let side = |turn: f64| {
+        let axis = NORTH.rotated(turn);
+        let off = EAST.rotated(turn) * (10.0 * turn.signum());
+        thing(
+            axis * 100.0 * -1.0 - off,
+            axis,
+            SolidShape::Rectangle(Vec2::new(300.0, 10.0)),
+        )
+    };
+    let near = vec![side(0.9), side(-0.9)];
+    let by = NORTH.rotated(0.3) * 4.0;
+    let mut at = Vec2::new(0.0, 120.0);
+    for _ in 0..60 {
+        let to = BodySlide.slide(at, None, by, &near, 0.0).to;
+        assert!((to - at).dot(by.normalized()) > -0.1, "{at:?} {to:?}");
+        at = to;
+    }
+}

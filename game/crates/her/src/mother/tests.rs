@@ -2,7 +2,9 @@
 //! of `tests/test_stroller.gd` and `tests/test_stroller_ground.gd` that are hers and not her look's.
 
 use super::*;
-use base::GroundRule;
+use base::{Cell, GroundRule, TileGrid};
+use facts::BlockedLayer;
+use facts::map::fixtures::CityFixtures;
 use facts::map::world_map::OpenGround;
 use ports::{FakeSlide, Solid, SolidOf, SolidShape};
 
@@ -164,7 +166,8 @@ fn the_strongest_push_wins_and_runs_out_soon() {
     assert_eq!(once.place, HOME + EAST * 60.0 * STEP);
     assert_eq!((once.velocity, once.run_excess), (Vec2::ZERO, 0.0));
     let end = free(&mut her, keys(Vec2::ZERO), 30).place;
-    assert!(end.x() - HOME.x() < 3.1, "{end:?}");
+    // 60, 30 and 0 px a second, a step each.
+    assert!((end.x() - HOME.x() - 3.0).abs() < 1e-3, "{end:?}");
     assert_eq!(free(&mut her, keys(Vec2::ZERO), 10).place, end);
 }
 
@@ -178,6 +181,60 @@ fn on_a_flight_a_press_to_the_side_walks_the_slope() {
     assert_eq!(along_a_flight(-1, EAST), west * -1.0);
     assert_eq!(along_a_flight(1, SOUTH), Vec2::ZERO);
     assert_eq!(along_a_flight(0, SOUTH), SOUTH);
+}
+
+/// Open ground that is one flight of stairs, down toward the east.
+struct Stairs(OpenGround);
+
+impl WorldMap for Stairs {
+    fn blocked(&self) -> &BlockedLayer {
+        self.0.blocked()
+    }
+    fn fixtures(&self) -> &CityFixtures {
+        self.0.fixtures()
+    }
+    fn grid(&self) -> &TileGrid {
+        self.0.grid()
+    }
+    fn ground_rule(&self) -> &GroundRule {
+        self.0.ground_rule()
+    }
+    fn size_in_tiles(&self) -> Cell {
+        self.0.size_in_tiles()
+    }
+    fn is_walkable(&self, tile: Cell) -> bool {
+        self.0.is_walkable(tile)
+    }
+    fn walk_tiles(&self) -> &[u8] {
+        self.0.walk_tiles()
+    }
+    fn walkable_lut(&self) -> &[u8] {
+        self.0.walkable_lut()
+    }
+    fn ground_lets(&self, tile: Cell, layers: i64) -> bool {
+        self.0.ground_lets(tile, layers)
+    }
+    fn is_open_to_sight(&self, x: i64, y: i64) -> bool {
+        self.0.is_open_to_sight(x, y)
+    }
+    fn slope_dir_at(&self, _: Vec2) -> i64 {
+        1
+    }
+}
+
+#[test]
+fn on_the_stairs_her_own_keys_are_turned_and_who_leads_her_is_not() {
+    let stairs = Stairs(street());
+    let mut her = made(false);
+    let steps = |her: &mut Her| {
+        for _ in 0..30 {
+            her.step(STEP, &keys(EAST), &stairs, &FakeSlide, &Vec::new());
+        }
+        her.now().steering
+    };
+    assert_eq!(steps(&mut her), Vec2::new(1.0, 1.0).normalized());
+    her.carry_out(&[HerOrder::Lead(EAST, 60.0)]);
+    assert_eq!(steps(&mut her), EAST);
 }
 
 #[test]
@@ -285,4 +342,20 @@ fn the_babys_state_and_its_mark_are_hers_to_show() {
     let mut her = made(false);
     assert!(!her.hear_of_the_baby(false, BabyCue::Asleep).baby_is_awake);
     assert_eq!(her.seen().cue, BabyCue::Asleep);
+}
+
+#[test]
+fn who_is_led_goes_no_way_of_her_own_for_the_lead_that_grows() {
+    let led_with = |lead_grows: Vec2| {
+        let mut her = made(false);
+        her.camera = Camera::new(HOME, lead_grows);
+        her.carry_out(&[HerOrder::Lead(EAST, tuning::WALK_SPEED)]);
+        for _ in 0..90 {
+            free(&mut her, keys(Vec2::ZERO), 1);
+            her.note_the_camera();
+            her.end_the_step();
+        }
+        her.camera().place()
+    };
+    assert_eq!(led_with(Vec2::new(60.0, 40.0)), led_with(Vec2::ZERO));
 }
