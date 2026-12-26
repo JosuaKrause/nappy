@@ -1,6 +1,6 @@
 suite	lines	checks	part	also	becomes	why
 test_acts.gd	34	7	rows	-	carried over	The catalogue's rows come in only in their acts, and the protest swells over its life. Carried: `rows/tests/catalogue_rules.rs`.
-test_archway_tint_end.gd	156	12	routes	city-dressing,facts	carried over	The yellow curb to a courtyard ends at the far side of its archway on a street no other route runs on. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
+test_archway_tint_end.gd	156	12	routes	city-dressing,facts	carried over	The yellow curb to a courtyard ends at the far side of its archway on a street no other route runs on. Carried: `facts/src/ways/route_tree/tests.rs`.
 test_atlas_boot.gd	409	40	shell	painter,day-flow,the-game	browser	A boot holds its own parent's picture sheet and never the other, and no day loads a sheet outside a loading moment. Owed by `the-game`: the cases that boot the game and play a day on.
 test_atlas_decoration.gd	98	9	bake	street-things	carried over	Every prop and street decoration is baked with its shadow, and the street tree's footprint covers every picture of it.
 test_atlas_events.gd	219	26	bake	picture-tables,the-event-manager	carried over	Every picture an event can draw is on its baked page, and a day's pages are held while the day lives.
@@ -414,8 +414,8 @@ test_route_line_rule.gd	51	10	street-judge	-	carried over	A candidate that cuts 
 test_route_lines.gd	167	25	frame-figures	routes	without the tree	The debug layer of the day's routes exists only in a debug or readout build and draws them.
 test_route_rig.gd	1494	140	rigs	her,street-things,resistance	whole-day run	The scripted walk plans and walks a route on a real city, cutting and dodging as written, and its walk notices any change of placement.
 test_route_rules.gd	355	51	street-judge	closures-and-regions,dawn-phases,routes	carried over	No body closes a route sidewalk, a beat's opening or a route's ground.
-test_route_tree.gd	821	84	routes	city-making,facts	carried over	A day's routes reach their calm areas and no route crosses or runs beside another. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
-test_route_tree_seven_and_six.gd	5	0	routes	facts	carried over	Every rule of the day's routes holds with roads of different widths each way. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
+test_route_tree.gd	821	84	routes	city-making,facts	carried over	A day's routes reach their calm areas and no route crosses or runs beside another. Carried: `routes/src/growing/tests.rs`, `routes/src/found_corridor/tests.rs`, `routes/src/tree_so_far/tests.rs`, `facts/src/ways/route_tree/tests.rs`. Owed by `closures-and-regions`: that no closure of a day falls on a street of its tree.
+test_route_tree_seven_and_six.gd	5	0	routes	facts	carried over	Every rule of the day's routes holds with roads of different widths each way. Carried: `routes/src/growing/tests.rs`, on the widths of the game, which are those of the suite, at two depths of block.
 test_routes_closures_a.gd	19	0	closures-and-regions	routes	carried over	Street closures keep every day's count, ground and sameness for a seed on the first six cities.
 test_routes_closures_b.gd	14	0	closures-and-regions	routes	carried over	Street closures keep every day's count and ground on the last six cities.
 test_routes_closures_c.gd	13	0	closures-and-regions	routes	carried over	A wall falls only where access streets and the routes allow.
@@ -525,7 +525,7 @@ test_tutorial_dog.gd	227	24	the-event-manager	an-event,rows	carried over	The dog
 test_tutorial_dog_walkers.gd	34	3	the-event-manager	routes	carried over	Day 1 asks her to get past a dog walker twice before her door, walking or running.
 test_tutorial_ground.gd	251	46	facts	routes	carried over	The first days' walks are laid out from the main road, the seed and home, as the tutorial's design table says. Carried: `facts/src/map/tutorial_ground/tests.rs`.
 test_tutorial_park_squirrels.gd	53	4	dawn-phases	closures-and-regions,routes	carried over	Day 1's tutorial park always has its group of squirrels and no other park's group moves.
-test_tutorial_route.gd	939	153	routes	facts	carried over	A hand-laid tutorial route knows its side streets, kept ground and steps along it. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
+test_tutorial_route.gd	939	153	routes	facts	carried over	A hand-laid tutorial route knows its side streets, kept ground and steps along it. Carried: `routes/src/lesson_walk/tests.rs`, `facts/src/ways/tutorial_route/tests.rs`.
 test_unit_draw.gd	575	56	dawn-draws	dawn-phases,street-judge	carried over	A day's units draw each after the lower touching ones, the same in any order they are asked.
 test_unit_draw_in_steps.gd	44	4	dawn-draws	-	carried over	A unit drawn in steps places what it places drawn whole.
 test_unit_fills.gd	260	25	dawn-draws	dawn-phases,street-judge	carried over	Each view's and ground's bag holds its events in a hundred marbles, weighted and refused by role.
