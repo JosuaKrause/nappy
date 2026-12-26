@@ -169,6 +169,11 @@ fn a_wall_stands_in_from_its_mouth_until_it_is_in_the_way_of_nothing() {
     assert_eq!(stands_in(&[Thing::Tree(0)]), 2);
     // Never deeper than three tiles, whatever stands there; where nothing helps it stays in the mouth.
     assert_eq!(stands_in(&[Thing::Lamp(0), Thing::Lamp(3)]), 0);
+    assert_eq!(
+        stands_in(&[Thing::Lamp(0), Thing::Lamp(2)]),
+        0,
+        "the fourth is free"
+    );
     assert_eq!(stands_in(&[Thing::Lamp(5)]), 0);
     // From the other end the same, counted from there, and up the screen too.
     for key in [STREET, UP_THE_SCREEN] {
@@ -219,6 +224,43 @@ fn a_wall_gives_way_first_to_a_door_then_to_a_foot_then_to_a_pit() {
     doors.add(rect.position + Vec2::new(16.0, 0.0));
     let wall = wall_on(&map, UP_THE_SCREEN, true, Some(&doors));
     assert_eq!(tiles_in(&map, UP_THE_SCREEN, true, &wall), 0);
+}
+
+/// A door is shut from as far as the wall's body and hers reach together: 39 px along the front from the body's middle is
+/// within it, so the wall goes on until the door is out of reach.
+#[test]
+fn a_door_is_shut_by_a_body_her_own_width_away() {
+    let map = map_with(STREET, &[]);
+    let rect = map.grid().rect_of(street(STREET).tile_rect());
+    let mut doors = FrontPlaces::default();
+    doors.add(rect.position + Vec2::new(16.0 + 39.0, 0.0));
+    let wall = wall_on(&map, STREET, true, Some(&doors));
+    assert_eq!(tiles_in(&map, STREET, true, &wall), 3);
+}
+
+/// Only a row that keeps off the trees' pits gives way to one.
+#[test]
+fn a_row_that_may_stand_in_a_pit_does_not_give_way_to_one() {
+    let rows = catalogue();
+    let careless = rows
+        .all()
+        .iter()
+        .find(|row| {
+            row.has_a_body()
+                && !row.stands_in_ranks()
+                && !row.body().keeps_off_tree_pits()
+                && !row.ends_the_day()
+                && !row.detains_her()
+        })
+        .expect("a row that keeps off no pit");
+    let map = map_with(STREET, &[Thing::Tree(0)]);
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let wall = place_hard_on(&rows, now, &street(STREET), careless.id(), true, None);
+    assert_eq!(tiles_in(&map, STREET, true, &wall), 0);
 }
 
 /// An opening between the wall and its junction would let her round it, so it keeps two tiles this side of the first.
@@ -345,6 +387,11 @@ fn a_round_wall_stands_in_the_end_row_of_an_alley() {
             assert_eq!(wall(&[door(63.0)]), middle - out * 32.0);
             assert_eq!(wall(&[door(64.0)]), middle);
             assert_eq!(wall(&[door(200.0), door(63.0)]), middle - out * 32.0);
+            // Somebody with no body there is in nobody's way.
+            let bodiless = rows.all().iter().find(|row| !row.has_a_body());
+            let bodiless = EventPlan::new(bodiless.expect("a row with no body"), middle, &[]);
+            assert_eq!(bodiless.obstructs_within(), 0.0);
+            assert_eq!(wall(&[bodiless]), middle);
         }
     }
 }

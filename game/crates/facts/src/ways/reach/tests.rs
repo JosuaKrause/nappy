@@ -266,7 +266,7 @@ fn a_flood_taken_a_step_at_a_time_holds_what_a_whole_one_does() {
     while !flood.is_done() {
         flood.advance(&grid);
         steps += 1;
-        assert!(flood.head <= steps * 128);
+        assert_eq!(flood.head, (steps * 128).min(flood.queue.len()));
     }
     let keys = flood.queue.len();
     assert_eq!(steps, keys.div_ceil(128));

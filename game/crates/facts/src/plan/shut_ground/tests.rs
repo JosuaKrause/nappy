@@ -13,6 +13,17 @@ fn a_parked_vehicle_shuts_the_rectangle_it_is_solid_on() {
     assert!(ground.is_within(past_its_end, 15.0));
 }
 
+/// A place just as far off as she reaches is still within it, of a disc as of a rectangle.
+#[test]
+fn a_place_on_the_edge_is_within() {
+    let disc = ShutGround::disc(Vec2::new(0.0, 0.0), 10.0);
+    assert!(disc.is_within(Vec2::new(10.0, 0.0), 0.0));
+    assert!(disc.is_within(Vec2::new(24.0, 0.0), HER_RADIUS));
+    assert!(!disc.is_within(Vec2::new(24.5, 0.0), HER_RADIUS));
+    let rect = ShutGround::rect(Rect::new(0.0, 0.0, 10.0, 10.0));
+    assert!(rect.is_within(Vec2::new(24.0, 5.0), HER_RADIUS));
+}
+
 #[test]
 fn two_that_only_touch_do_not_overlap() {
     let one = ShutGround::disc(Vec2::new(0.0, 0.0), 10.0);
@@ -104,4 +115,24 @@ fn ground_moves_as_a_whole_and_keeps_its_size() {
     assert_eq!(moved.bounds(0.0), Rect::new(9.0, 11.0, 34.0, 30.0));
     assert_eq!(moved.bounds(2.0), Rect::new(7.0, 9.0, 38.0, 34.0));
     assert_eq!(ground.moved(Vec2::ZERO).bounds(0.0), ground.bounds(0.0));
+}
+
+/// The box is where the ground ends less where it starts, in the 32 bits a place has, and not the size it was made with.
+#[test]
+fn a_box_is_measured_from_its_end_to_its_start() {
+    let far_out = Rect::new(4000.3, 3000.0, 0.1, 10.0);
+    let bounds = ShutGround::rect(far_out).bounds(0.0);
+    assert_eq!(bounds.size, far_out.end() - far_out.position);
+    assert_ne!(bounds.size, far_out.size);
+}
+
+#[test]
+fn the_tiles_of_it_are_those_whose_middle_is_within_reach() {
+    let ground = ShutGround::disc(Vec2::new(48.0, 48.0), 10.0);
+    let tiles = |reach| ground.tiles_within(&TileGrid::even(), reach);
+    assert_eq!(tiles(0.0), [Cell::new(1, 1)]);
+    // The four beside it are 32 px off, the corners 45.
+    let beside = [(1, 0), (0, 1), (1, 1), (2, 1), (1, 2)].map(|(x, y)| Cell::new(x, y));
+    assert_eq!(tiles(22.0), beside);
+    assert_eq!(tiles(21.0), [Cell::new(1, 1)]);
 }

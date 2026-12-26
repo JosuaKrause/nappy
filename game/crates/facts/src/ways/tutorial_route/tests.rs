@@ -484,8 +484,8 @@ fn she_has_turned_onto_a_lesson_once_she_heads_down_it() {
         |tile, heading| route.has_turned_onto_lesson(&Lesson::NoiseWithLessRoom, tile, heading);
     let in_the_box = map.lattice().box_rect(Cell::new(2, 2)).center();
     assert!(turned(in_the_box, Vec2::DOWN));
-    assert!(turned(in_the_box, Vec2::new(0.6, 0.75)));
-    assert!(!turned(in_the_box, Vec2::new(0.75, 0.65)));
+    assert!(turned(in_the_box, Vec2::new(0.6, 0.71)));
+    assert!(!turned(in_the_box, Vec2::new(0.75, 0.69)));
     assert!(!turned(in_the_box, Vec2::RIGHT) && !turned(in_the_box, Vec2::UP));
     assert!(turned(
         street(&map, key(2, 2, true)).tile_rect().center(),
@@ -775,6 +775,20 @@ fn a_walk_past_a_park_she_knows_counts_its_places() {
     assert_eq!(first.place_at(now, box_at(3, 3).position), WalkPlace::None);
 }
 
+/// A park she knows that lies at her own first junction is come to at the next one: the first is where she sets out.
+#[test]
+fn the_junction_of_the_park_she_knows_is_past_the_first() {
+    let map = draft().finish();
+    let mut laid = second_walk(&map);
+    laid.remembered_park = map.lattice().block_rect(Cell::new(2, 2));
+    let route = TutorialRoute::laid(laid, &map);
+    let next = map.lattice().box_rect(Cell::new(2, 3));
+    assert_eq!(
+        route.remembered_park_junction(),
+        next.cells().collect::<Vec<_>>()
+    );
+}
+
 /// Whether she could come to another calm area than the walk's own, past what is kept for the walk and the park she knows,
 /// and over roads only where there is a crossing.
 #[test]
@@ -807,6 +821,34 @@ fn a_second_area_is_reached_only_past_what_is_kept() {
             }
         }
     }));
+    // A park beside the first lesson street, with nothing open but the way to it: not where that street is the main road,
+    // which no walk goes along, and not where its sidewalks are road, which is crossed at a junction alone.
+    let beside_the_street = |main_road: bool, all_road: bool| {
+        let mut draft = draft();
+        lay_a_park(&mut draft, Cell::new(2, 2));
+        let down = Segment::new(&game_lattice(), Cell::new(2, 2), false);
+        if all_road {
+            draft.fill_rect(down.tile_rect(), TileType::Road);
+        }
+        if main_road {
+            draft.lay_main_road(2);
+        }
+        ask(draft, &|map, laid| {
+            let lattice = map.lattice();
+            let open = [
+                street(map, key(1, 2, false)).tile_rect(),
+                lattice.box_rect(Cell::new(1, 2)),
+                lattice.box_rect(Cell::new(2, 2)),
+                down.tile_rect(),
+                lattice.block_rect(Cell::new(2, 2)),
+            ];
+            let shut = all_tiles(map).filter(|tile| !open.iter().any(|rect| rect.has_cell(*tile)));
+            laid.kept_ground = shut.collect();
+        })
+    };
+    assert!(beside_the_street(false, false));
+    assert!(!beside_the_street(true, false));
+    assert!(!beside_the_street(false, true));
     // The walk's own park is no second one, and the ground of the first is kept.
     assert!(!ask(draft(), &|_, laid| laid.park_block = SECOND_PARK));
 }
