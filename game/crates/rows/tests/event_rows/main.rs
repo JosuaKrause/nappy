@@ -4,7 +4,8 @@
 //! since every row made out of another is written down by what it answers otherwise than the row it is made of.
 //!
 //! One question goes through a power whose last digit is the machine's own, the wait between two far flashes: it is held
-//! to in a build with the feature `old-game-angles` alone, on the machine the old game answered on ([`base::angles`]).
+//! to the last digit in a build with the feature `old-game-angles`, on the machine the old game answered on
+//! ([`base::angles`]), and to 1e-12 everywhere else.
 
 mod pictures;
 mod rows;
@@ -33,10 +34,10 @@ fn every_row_answers_as_in_the_old_game() {
 fn every_picture_is_asked_by_the_old_name_and_size() {
     let mut tables = Tables::default();
     pictures::ask_all(&mut tables, &sizes());
-    let left_out: &[&str] = if cfg!(feature = "old-game-angles") {
+    let near: &[&str] = if cfg!(feature = "old-game-angles") {
         &[]
     } else {
         &["distant_flash_wait("]
     };
-    tables.hold_to(include_str!("answers/event_pictures.tsv"), left_out);
+    tables.hold_to(include_str!("answers/event_pictures.tsv"), near);
 }

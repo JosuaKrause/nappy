@@ -10,6 +10,7 @@ use crate::{
 };
 use base::floats::{maxf, rad_to_deg, roundi};
 use base::{OrderedMap, Rect, Vec2, angles, rolling_wheels};
+use std::sync::LazyLock;
 
 const YELLER: &str = "illustrated/shouter/rant_south-east_5";
 
@@ -770,7 +771,7 @@ pub fn held_feet(view: &str, mirrored: bool) -> Vec2 {
 pub fn family_sources(look: event_def::Look) -> Vec<String> {
     let mut found = Vec::new();
     if let Some(vehicle) = VehicleKit::driving_as(look) {
-        found.extend(driving_pictures(&vehicle));
+        found.extend(driving_pictures(vehicle));
     }
     for standing in VehicleKit::standing_as(look) {
         found.extend(standing.standing_pictures());
@@ -801,14 +802,17 @@ pub fn family_sources(look: event_def::Look) -> Vec<String> {
 /// How many empty rows each view of the car family `look` belongs to leaves below what it draws, by view: a
 /// vehicle's rendered from a model (`ModelledVehicle::canvas_margins()`), or the unmarked van's. None for any
 /// other look, whose pictures stand on their canvas's bottom row.
-pub fn canvas_margins(look: event_def::Look) -> OrderedMap<&'static str, f64> {
+pub fn canvas_margins(look: event_def::Look) -> &'static OrderedMap<&'static str, f64> {
+    static UNMARKED_VAN: LazyLock<OrderedMap<&'static str, f64>> =
+        LazyLock::new(|| UNMARKED_VAN_CANVAS_BOTTOM_MARGIN.iter().copied().collect());
+    static NONE: LazyLock<OrderedMap<&'static str, f64>> = LazyLock::new(OrderedMap::new);
     if let Some(vehicle) = VehicleKit::driving_as(look) {
-        return vehicle.canvas_margins().clone();
+        return vehicle.canvas_margins();
     }
     if look == Look::UnmarkedVan {
-        return UNMARKED_VAN_CANVAS_BOTTOM_MARGIN.iter().copied().collect();
+        return &UNMARKED_VAN;
     }
-    OrderedMap::new()
+    &NONE
 }
 
 /// Whether `look` is a body whose picture is anchored over it by `EventLook::body_anchor()`: the patrol car's,
@@ -955,7 +959,7 @@ pub(crate) fn icon_for(look: Look, force: barrier_kit::Force) -> String {
     if let Some(vehicle) = VehicleKit::driving_as(look) {
         return vehicle.body(EIGHT_WAYS[0]);
     }
-    if let Some(standing) = VehicleKit::standing_as(look).first() {
+    if let Some(standing) = VehicleKit::standing_as(look).next() {
         return standing.icon();
     }
     if let Some(filling) = SidewalkFilling::drawn_as(look) {
@@ -1237,3 +1241,6 @@ fn own_pictures(look: Look) -> Vec<&'static str> {
     }
     pictures
 }
+
+#[cfg(test)]
+mod tests;

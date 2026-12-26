@@ -2,6 +2,7 @@
 
 use crate::{event_def, street_filling};
 use base::{Rect, Vec2};
+use std::sync::{Arc, LazyLock};
 
 /// How long one picture stands: 20 a second, the pace of everything that moves by itself in a model's pictures.
 pub const SECONDS_A_PICTURE: f64 = 0.05;
@@ -101,18 +102,18 @@ impl StreetLoop {
     }
 
     /// The row named `thing`.
-    pub fn of(thing: &str) -> Self {
-        every()
-            .into_iter()
+    pub fn of(thing: &str) -> &'static Self {
+        EVERY
+            .iter()
             .find(|(name, _)| *name == thing)
             .map(|(_, row)| row)
             .expect("a street loop is asked for by a name of the table")
     }
 
     /// The row the game draws `look_of_it` from, or `None` for a look that is drawn another way.
-    pub fn drawn_as(look_of_it: event_def::Look) -> Option<Self> {
-        every()
-            .into_iter()
+    pub fn drawn_as(look_of_it: event_def::Look) -> Option<&'static Self> {
+        EVERY
+            .iter()
             .map(|(_, row)| row)
             .find(|row| row.look == look_of_it)
     }
@@ -149,6 +150,9 @@ impl StreetLoop {
         self.loops.iter().flat_map(Loop::pictures).collect()
     }
 }
+
+/// The table, made at its first ask and lent from then on.
+static EVERY: LazyLock<Vec<(&'static str, StreetLoop)>> = LazyLock::new(every);
 
 /// Every row by its name, in the order the old table holds them, which is the order `drawn_as()` asks them in.
 fn every() -> Vec<(&'static str, StreetLoop)> {
@@ -345,12 +349,13 @@ impl Part {
     }
 }
 
-/// It on one kind of street.
+/// It on one kind of street. A copy shares the table's parts, so that an ask which hands one out copies no
+/// name of a picture.
 #[derive(Clone, Debug)]
 pub struct Loop {
-    parts: Vec<Part>,
+    parts: Arc<[Part]>,
     /// Starts as `""`.
-    shadow: String,
+    shadow: Arc<str>,
     /// Starts as `Vec2::ZERO`.
     middle_of_the_shadow: Vec2,
 }
@@ -359,8 +364,8 @@ impl Loop {
     /// Where a caller has none of its own: `shadow_of_it` is `""`, `on_the_shadow` is `Vec2::ZERO`.
     pub fn new(parts_of_it: &[Part], shadow_of_it: String, on_the_shadow: Vec2) -> Self {
         Self {
-            parts: parts_of_it.to_vec(),
-            shadow: shadow_of_it,
+            parts: parts_of_it.into(),
+            shadow: shadow_of_it.into(),
             middle_of_the_shadow: on_the_shadow,
         }
     }

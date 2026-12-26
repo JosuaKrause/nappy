@@ -244,9 +244,9 @@ impl Tables {
         self.line(question, vec![answer.say()]);
     }
 
-    /// Lays this side's answers beside the old game's in `written` and names every answer that is another. The questions
-    /// that begin with one of `left_out` are asked and not held to.
-    pub fn hold_to(&self, written: &str, left_out: &[&str]) {
+    /// Lays this side's answers beside the old game's in `written` and names every answer that is another. The answer
+    /// to a question that begins with one of `near` is one number, held to 1e-12.
+    pub fn hold_to(&self, written: &str, near: &[&str]) {
         let mut faults = Vec::new();
         let old = in_tables(written.lines().map(|line| {
             let mut cells = line.split('\t').map(str::to_owned);
@@ -255,18 +255,14 @@ impl Tables {
         }));
         let ours = in_tables(self.lines.iter().cloned());
         assert!(!old.is_empty(), "the old game's answers are there");
-        let is_left_out = |question: &str| {
-            left_out
-                .iter()
+        let is_near = |question: &str| {
+            near.iter()
                 .any(|begins| question.contains(&format!(" / {begins}")))
         };
         for (question, answer) in &old {
-            if is_left_out(question) {
-                continue;
-            }
             match ours.get(question) {
                 None => faults.push(format!("{question}: not asked here, there {answer}")),
-                Some(here) if here != answer => {
+                Some(here) if here != answer && !(is_near(question) && are_near(here, answer)) => {
                     faults.push(format!(
                         "{question}:\n  there {}\n  here  {}",
                         read(answer),
@@ -308,6 +304,17 @@ fn in_tables(
         }
     }
     found
+}
+
+/// Whether two answers are each one number and within 1e-12 of each other.
+fn are_near(one: &str, other: &str) -> bool {
+    let number = |answer: &str| match answer.strip_prefix('x') {
+        Some(digits) => u64::from_str_radix(digits, 16).ok().map(f64::from_bits),
+        None => answer.parse().ok(),
+    };
+    number(one)
+        .zip(number(other))
+        .is_some_and(|(one, other)| (one - other).abs() <= 1e-12)
 }
 
 /// An answer with its long numbers written as people read them.
