@@ -3256,7 +3256,6 @@
         "src/resistance/contact_point.gd"
       ],
       "members": [
-        "art/props/bollard.svg",
         "art/props/chalk_mark.svg",
         "art/props/chalk_mark_touched.svg",
         "art/props/fountain.svg",
@@ -4464,11 +4463,10 @@
         "art/events/unmarked_van_front_diagonal_wheels.svg",
         "art/events/unmarked_van_front_wheels.svg",
         "art/events/unmarked_van_wheels.svg",
-        "art/events/works_fence.svg",
-        "art/events/works_fence_vertical.svg",
         "art/graffiti/sprout_truck_fill.svg",
         "art/graffiti/sprout_truck_outline.svg",
         "art/illustrated/burst-water-main/icon.png",
+        "art/illustrated/works-fence/icon.png",
         "art/illustrated/burning-building/smoke_0.png",
         "art/illustrated/burning-building/smoke_1.png",
         "art/illustrated/burning-building/smoke_2.png",
@@ -11840,7 +11838,9 @@
         "art/illustrated/long-shadows/walker_west_library_7.png",
         "art/illustrated/long-shadows/walker_west_library_8.png",
         "art/illustrated/long-shadows/walker_west_library_9.png",
-        "art/illustrated/long-shadows/walker_west_stand.png"
+        "art/illustrated/long-shadows/walker_west_stand.png",
+        "art/illustrated/works-fence/across_shadow.png",
+        "art/illustrated/works-fence/up_shadow.png"
       ]
     },
     "street_kit": {
@@ -11849,12 +11849,14 @@
       "consumers": [
         "src/city/city_edge.gd",
         "src/city/fixture_sprite.gd",
+        "src/city/prop.gd",
         "src/city/quay_lantern.gd",
         "src/city/quay_rail.gd",
         "src/city/traffic_light.gd",
         "src/resistance/cordon_tape.gd",
         "src/routes/closure_marker.gd",
-        "src/events/data/street_filling.gd"
+        "src/events/data/street_filling.gd",
+        "src/events/data/street_loop.gd"
       ],
       "members": [
         "art/closures/barrier_across.svg",
@@ -11882,6 +11884,7 @@
         "art/illustrated/street-fillings/roadworks_across_shadow.png",
         "art/illustrated/street-fillings/roadworks_up.png",
         "art/illustrated/street-fillings/roadworks_up_shadow.png",
+        "art/props/bollard.svg",
         "art/props/street_lamp_light.svg",
         "art/illustrated/street-fixtures/street_lamp_south.png",
         "art/illustrated/street-fixtures/street_lamp_south_lit.png",
@@ -11955,7 +11958,9 @@
         "art/illustrated/street-fixtures/bin_over_c.png",
         "art/illustrated/street-fixtures/bin_trash_a.png",
         "art/illustrated/street-fixtures/bin_trash_b.png",
-        "art/illustrated/street-fixtures/bin_trash_c.png"
+        "art/illustrated/street-fixtures/bin_trash_c.png",
+        "art/illustrated/works-fence/across.png",
+        "art/illustrated/works-fence/up.png"
       ]
     },
     "stroller": {
