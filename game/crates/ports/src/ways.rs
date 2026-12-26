@@ -1,0 +1,308 @@
+//! **The seam "the way-finder"**: where a body may stand and go, the ways between two places, and where a thing may
+//! start. Implemented by `finding-the-way`, which holds the shared read-only map and is handed the day's
+//! [`facts::Today`] at each step's beginning, so no asker hands either.
+
+use base::{Cell, CellRect, Rect, Vec2};
+use facts::Mover;
+
+/// Where a body of a kind may stand and go. Replaces what others ask of `src/world/navigator.gd`; what a stands-for is
+/// said by [`Mover`] (on foot, on a sidewalk, a vehicle of this size).
+pub trait WayFinder {
+    /// Whether `mover` may stand at `at`.
+    fn passable_at(&self, at: Vec2, mover: Mover) -> bool;
+    /// Where `mover` comes to that wants to go `by` in one step: by, or along what stops it, or nowhere.
+    fn step(&self, from: Vec2, by: Vec2, mover: Mover) -> Vec2;
+    /// As far toward `to` as `mover` gets, where a jump over shut ground is none.
+    fn move_to(&self, from: Vec2, to: Vec2, mover: Mover) -> Vec2;
+    /// `distance` along `points`, stopped where the ground stops it.
+    fn walk(&self, from: Vec2, points: &[Vec2], distance: f64, mover: Mover) -> Walked;
+    /// Whether nothing shut lies on the straight line. `own` is ground the asker itself shuts, which counts as open.
+    fn clear_line(&self, from: Vec2, to: Vec2, mover: Mover, own: &[Cell]) -> bool;
+    /// Whether the straight way is open over its whole width for `mover`'s body.
+    fn is_open_way(&self, from: Vec2, to: Vec2, mover: Mover) -> bool;
+    /// The shortest way, empty for none.
+    fn path(&self, asked: &PathAsk) -> Vec<Vec2>;
+    /// Whether a way no longer than `limit` leads there; cheaper than [`WayFinder::path`]. `avoid` is ground it may not
+    /// use.
+    fn reaches(&self, from: Vec2, to: Vec2, mover: Mover, limit: f64, avoid: &[Cell]) -> bool;
+    /// A way that leads out of her sight, farther from her than `beyond`.
+    fn way_out(&self, from: Vec2, her: Vec2, beyond: f64, mover: Mover, avoid: CellRect) -> Vec<Vec2>;
+    /// `route` up to where the ground shuts.
+    fn trim(&self, route: &[Vec2], mover: Mover) -> Vec<Vec2>;
+    /// Whether [`WayFinder::trim`] would take nothing off.
+    fn keeps_whole(&self, route: &[Vec2], mover: Mover) -> bool {
+        self.trim(route, mover).len() == route.len()
+    }
+}
+
+/// How far a walk came.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Walked {
+    pub at: Vec2,
+    /// What is left of the way, from the next corner on.
+    pub left: Vec<Vec2>,
+    pub heading: Vec2,
+    pub travelled: f64,
+    /// The ground stopped it before the distance was covered.
+    pub stopped: bool,
+}
+
+/// What a way is asked for.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PathAsk {
+    pub from: Vec2,
+    pub to: Vec2,
+    pub mover: Mover,
+    /// Ground it goes round; with no size, none.
+    pub avoid: CellRect,
+    /// Ground inside `avoid` it may start on and leave; with no size, none.
+    pub inner: CellRect,
+    /// Near enough to `to`, in px.
+    pub near: f64,
+}
+
+/// The way a chaser takes to her, swept once from where she stands and read by all who chase her. It changes as it is
+/// asked, since a sweep is laid only when somebody asks and is kept for the next. A chaser keeps nothing of it.
+/// Replaces `src/world/chase_way.gd`.
+pub trait ChaseWays {
+    /// Whether the sweep is new enough for her at `her` and somebody at `from`; lays it again where not.
+    fn keep_fresh(&mut self, mover: Mover, her: Vec2, from: Vec2);
+    /// How many tiles the way is, `None` where no way is known.
+    fn tiles_from(&self, mover: Mover, from: Vec2) -> Option<u32>;
+    /// How many it would be with nothing in between.
+    fn tiles_straight_from(&self, from: Vec2) -> u32;
+    /// The way itself.
+    fn way_from(&self, mover: Mover, from: Vec2) -> Vec<Vec2>;
+    /// The way to go now, of length 1: `straight` where the line to her is open, else along the way.
+    fn toward(&self, mover: Mover, from: Vec2, her: Vec2, straight: Vec2) -> Vec2;
+}
+
+/// Where a thing may start. Every place a thing appears at while she walks is asked here, so that nothing appears in
+/// her picture. Replaces `src/world/spawn_siting.gd`.
+pub trait WhereToStart {
+    /// Whether every one of `rules` holds at `at`.
+    fn allows(&self, rules: &[StartRule], asked: &StartAsk, at: Vec2) -> bool;
+    /// Whether the tile is open to the asker where the ground is legal for it.
+    fn is_open_where_legal(&self, asked: &StartAsk, tile: Cell) -> bool;
+    /// Whether from `at`, gone `way`, it comes to her with nothing in between.
+    fn comes_to_her(&self, asked: &StartAsk, at: Vec2, way: Vec2) -> bool;
+    /// The best place just out of her sight along one of `bearings`, or `None`.
+    fn start_out_of_sight(&self, asked: &StartAsk, bearings: &[Vec2], may_walk_round: bool) -> Option<Start>;
+    /// The place across the street from her, as the last way out of a narrow street.
+    fn across_the_street(&self, asked: &StartAsk) -> Vec2;
+    /// The first place along `way` from her where the drawing `box_` is wholly out of the picture.
+    fn just_out_of_sight(&self, box_: Rect, her: Vec2, way: Vec2) -> Vec2;
+}
+
+/// What is asked of a place to start at. A condition is named here once and nowhere worked out again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StartRule {
+    LegalGround,
+    GroundEvenIfHeld,
+    OpenToIt,
+    OutOfSight,
+    OffTheView,
+    DrawingOffTheView,
+    ClearOfTheBoundary,
+    ClearRun,
+    ReachesHer,
+}
+
+/// Who wants to start.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StartAsk {
+    pub her: Vec2,
+    /// What it draws, round its place; with no size for ground alone.
+    pub drawing: Rect,
+    pub mover: Option<Mover>,
+    /// It may start in her sight, since it was warned of first or stands behind something.
+    pub in_sight: bool,
+}
+
+/// A place to start at.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Start {
+    pub at: Vec2,
+    /// The straight way to her is open.
+    pub clear: bool,
+    /// It stands beside her line and not on it.
+    pub beside: bool,
+    /// It stands across the street.
+    pub across: bool,
+}
+
+/// A sweep over the city from several goals at once, worked a little each step. Asked by the resistance.
+/// Replaces `src/world/walk_field.gd`.
+pub trait SweptWalks {
+    /// Begins a sweep from `goals`, each the number it is told apart by and its tiles, unless the last one is of the same
+    /// goals over the same shut ground.
+    fn sweep(&mut self, goals: &[(u32, Vec<Cell>)]);
+    /// Works on for `cells` tiles at most and says how many it took.
+    fn advance(&mut self, cells: u32) -> u32;
+    fn is_done(&self) -> bool;
+    /// The walk's length in tiles to the nearest goal, `None` where none is reached.
+    fn length_at(&self, tile: Cell) -> Option<u32>;
+    /// The nearest goal's number.
+    fn nearest_at(&self, tile: Cell) -> Option<u32>;
+}
+
+/// Open ground: everybody goes where they want in a straight line, but for the cells named shut.
+#[derive(Clone, Debug)]
+pub struct FakeWays {
+    pub shut: Vec<Cell>,
+    /// A tile's side in px, as the city's.
+    pub tile: f64,
+    /// What [`WhereToStart::start_out_of_sight`] answers.
+    pub start: Option<Start>,
+    /// Places where [`WhereToStart::allows`] says no.
+    pub refused: Vec<Vec2>,
+}
+
+impl Default for FakeWays {
+    fn default() -> Self {
+        Self { shut: Vec::new(), tile: 32.0, start: None, refused: Vec::new() }
+    }
+}
+
+impl FakeWays {
+    fn is_open(&self, at: Vec2, own: &[Cell]) -> bool {
+        let cell = Vec2::new(at.x() / self.tile, at.y() / self.tile).floor().to_cell();
+        own.contains(&cell) || !self.shut.contains(&cell)
+    }
+    /// The last open place on the line, looked at every quarter of a tile.
+    fn as_far_as(&self, from: Vec2, to: Vec2, own: &[Cell]) -> Vec2 {
+        let far = from.distance_to(to);
+        let looks = (far / (self.tile / 4.0)).ceil().max(1.0);
+        let mut last = from;
+        let mut look = 1.0;
+        while look <= looks {
+            let next = if look == looks { to } else { from.lerp(to, look / looks) };
+            if !self.is_open(next, own) {
+                return last;
+            }
+            last = next;
+            look += 1.0;
+        }
+        last
+    }
+}
+
+impl WayFinder for FakeWays {
+    fn passable_at(&self, at: Vec2, _mover: Mover) -> bool {
+        self.is_open(at, &[])
+    }
+    fn step(&self, from: Vec2, by: Vec2, mover: Mover) -> Vec2 {
+        self.move_to(from, from + by, mover)
+    }
+    fn move_to(&self, from: Vec2, to: Vec2, _mover: Mover) -> Vec2 {
+        self.as_far_as(from, to, &[])
+    }
+    fn walk(&self, from: Vec2, points: &[Vec2], distance: f64, mover: Mover) -> Walked {
+        let mut walked =
+            Walked { at: from, left: points.to_vec(), heading: Vec2::default(), travelled: 0.0, stopped: false };
+        while let Some(&next) = walked.left.first() {
+            let far = walked.at.distance_to(next);
+            let go = far.min(distance - walked.travelled);
+            if go <= 0.0 && far > 0.0 {
+                break;
+            }
+            let wanted = if go == far { next } else { walked.at.move_toward(next, go) };
+            let got = self.move_to(walked.at, wanted, mover);
+            if far > 0.0 {
+                walked.heading = walked.at.direction_to(next);
+            }
+            walked.travelled += walked.at.distance_to(got);
+            walked.stopped = got != wanted;
+            walked.at = got;
+            if walked.stopped || got != next {
+                break;
+            }
+            walked.left.remove(0);
+        }
+        walked
+    }
+    fn clear_line(&self, from: Vec2, to: Vec2, _mover: Mover, own: &[Cell]) -> bool {
+        self.as_far_as(from, to, own) == to
+    }
+    fn is_open_way(&self, from: Vec2, to: Vec2, mover: Mover) -> bool {
+        self.clear_line(from, to, mover, &[])
+    }
+    fn path(&self, asked: &PathAsk) -> Vec<Vec2> {
+        if self.clear_line(asked.from, asked.to, asked.mover, &[]) { vec![asked.from, asked.to] } else { Vec::new() }
+    }
+    fn reaches(&self, from: Vec2, to: Vec2, mover: Mover, limit: f64, _avoid: &[Cell]) -> bool {
+        from.distance_to(to) <= limit && self.clear_line(from, to, mover, &[])
+    }
+    fn way_out(&self, from: Vec2, her: Vec2, beyond: f64, _mover: Mover, _avoid: CellRect) -> Vec<Vec2> {
+        let away = her.direction_to(from);
+        vec![from, her + away * beyond]
+    }
+    fn trim(&self, route: &[Vec2], mover: Mover) -> Vec<Vec2> {
+        let mut kept: Vec<Vec2> = route.first().copied().into_iter().collect();
+        for pair in route.windows(2) {
+            let end = self.move_to(pair[0], pair[1], mover);
+            if end != pair[1] {
+                break;
+            }
+            kept.push(end);
+        }
+        kept
+    }
+}
+
+impl ChaseWays for FakeWays {
+    fn keep_fresh(&mut self, _mover: Mover, _her: Vec2, _from: Vec2) {}
+    fn tiles_from(&self, _mover: Mover, _from: Vec2) -> Option<u32> {
+        None
+    }
+    fn tiles_straight_from(&self, _from: Vec2) -> u32 {
+        0
+    }
+    fn way_from(&self, _mover: Mover, from: Vec2) -> Vec<Vec2> {
+        vec![from]
+    }
+    fn toward(&self, _mover: Mover, _from: Vec2, _her: Vec2, straight: Vec2) -> Vec2 {
+        straight
+    }
+}
+
+impl WhereToStart for FakeWays {
+    fn allows(&self, _rules: &[StartRule], _asked: &StartAsk, at: Vec2) -> bool {
+        !self.refused.contains(&at) && self.is_open(at, &[])
+    }
+    fn is_open_where_legal(&self, _asked: &StartAsk, tile: Cell) -> bool {
+        !self.shut.contains(&tile)
+    }
+    fn comes_to_her(&self, asked: &StartAsk, at: Vec2, _way: Vec2) -> bool {
+        self.as_far_as(at, asked.her, &[]) == asked.her
+    }
+    fn start_out_of_sight(&self, _asked: &StartAsk, _bearings: &[Vec2], _may_walk_round: bool) -> Option<Start> {
+        self.start
+    }
+    fn across_the_street(&self, asked: &StartAsk) -> Vec2 {
+        asked.her
+    }
+    fn just_out_of_sight(&self, box_: Rect, her: Vec2, way: Vec2) -> Vec2 {
+        her + way * box_.size.length()
+    }
+}
+
+/// A sweep whose lengths are given.
+#[derive(Clone, Debug, Default)]
+pub struct FakeSweep(pub Vec<(Cell, u32, u32)>);
+
+impl SweptWalks for FakeSweep {
+    fn sweep(&mut self, _goals: &[(u32, Vec<Cell>)]) {}
+    fn advance(&mut self, _cells: u32) -> u32 {
+        0
+    }
+    fn is_done(&self) -> bool {
+        true
+    }
+    fn length_at(&self, tile: Cell) -> Option<u32> {
+        self.0.iter().find(|(at, _, _)| *at == tile).map(|line| line.1)
+    }
+    fn nearest_at(&self, tile: Cell) -> Option<u32> {
+        self.0.iter().find(|(at, _, _)| *at == tile).map(|line| line.2)
+    }
+}

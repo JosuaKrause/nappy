@@ -1,0 +1,102 @@
+//! What is solid near her.
+//!
+//! **Who fills the list, and on which step** (task 3 of stage 0). Her slide is handed one [`SolidNearHer`] a step, made
+//! by the root right before [`crate::StepPart::Her`] from five owners, each asked for what lies within reach of the
+//! place she stands at. All five answer with where their things stood **after the step before**, as the old game's
+//! bodies did: the events and the cordon step after her, so she slides along where they were.
+//!
+//! | Owner | What | When it changes |
+//! |---|---|---|
+//! | the city (houses, the sea wall, the edge) | outlines and rectangles | never in a day; a door opened for the escape |
+//! | street things (props, closure markers, street fillings) | rectangles, round posts | at dawn, and when the ground is filled anew |
+//! | the parks (trees by their trunk, benches, the fence, the fountain) | round trunks, rectangles | at dawn |
+//! | the live events | an event's solid part, turned with it | each events' step; none for one hidden or on its way out |
+//! | the cordon (tape and poles, the officers) | capsules between two poles, discs | each step of the resistance |
+//!
+//! The crowd is in none of them: `Crowd` moves her and a walker apart by itself. The escape's building hands its walls
+//! and shut doors in the first owner's place and has no other.
+
+use base::{GroundShape, Rect, Vec2};
+
+/// One solid thing: its shape round `at`, turned by `axis`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Solid {
+    pub at: Vec2,
+    /// The way its long side runs, of length 1. A disc's is east.
+    pub axis: Vec2,
+    pub shape: SolidShape,
+    /// Whose it is, so that a slide can say what it met.
+    pub of: SolidOf,
+}
+
+/// The four kinds of shape the old game's bodies had.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SolidShape {
+    /// Half its sides.
+    Rectangle(Vec2),
+    Disc(f64),
+    /// Half the length between its two round ends, and their radius.
+    Capsule(f64, f64),
+    /// An outline round `at`, bent outward everywhere, its corners in order. A house of another form is several.
+    Outline(Vec<Vec2>),
+    /// The ground under an event, as the row gives it.
+    Ground(GroundShape),
+}
+
+/// Whose a solid thing is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SolidOf {
+    City,
+    StreetThing,
+    Park,
+    Event(crate::EventId),
+    Cordon,
+}
+
+/// What an owner of solid things answers.
+pub trait SolidThings {
+    /// Puts on `out` every solid thing of its own that reaches into `within`, in an order that is the same every run.
+    fn solid_within(&self, within: Rect, out: &mut SolidNearHer);
+}
+
+/// The list her slide is handed.
+pub type SolidNearHer = Vec<Solid>;
+
+/// An owner whose things are given.
+#[derive(Clone, Debug, Default)]
+pub struct FakeSolidThings(pub Vec<(Rect, Solid)>);
+
+impl SolidThings for FakeSolidThings {
+    fn solid_within(&self, within: Rect, out: &mut SolidNearHer) {
+        out.extend(self.0.iter().filter(|(reach, _)| reach.intersects(within)).map(|(_, solid)| solid.clone()));
+    }
+}
+
+/// Her slide, which the part `slide` implements and `her` is handed.
+pub trait Slide {
+    /// Moves her two circles from `from` by `by`, along whatever stands in the way.
+    fn slide(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid;
+    /// Moves her by `by` until the first touch, as a shove does.
+    fn push(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid;
+}
+
+/// Where a slide ended.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Slid {
+    pub to: Vec2,
+    /// What she touched on the way, first touched first.
+    pub touched: Vec<SolidOf>,
+}
+
+/// A slide over ground with nothing on it: she arrives.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FakeSlide;
+
+impl Slide for FakeSlide {
+    fn slide(&self, from: Vec2, _facing: Vec2, by: Vec2, _solid: &SolidNearHer) -> Slid {
+        Slid { to: from + by, touched: Vec::new() }
+    }
+    fn push(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid {
+        self.slide(from, facing, by, solid)
+    }
+}
