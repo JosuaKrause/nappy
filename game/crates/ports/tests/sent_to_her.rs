@@ -5,8 +5,8 @@
 
 use base::{Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetLattice, Vec2, tuning};
 use facts::{
-    BodyOwner, CityDraft, Corridor, EventId, EventPlan, FoundCorridor, GrownRoutes, Location,
-    LocationKind, PlanId, ReachabilityGrid, RouteTree, RunState, Today,
+    BodyOwner, CityDraft, Corridor, EventId, EventPlan, FireStreets, FoundCorridor, GrownRoutes,
+    Location, LocationKind, PlanId, ReachabilityGrid, RouteTree, RunState, Today,
 };
 use ports::{
     AroundHer, AskedAgain, Comes, ComesBy, DaysPlans, DrawnStreet, EventNow, EventWord, FakeCity,
@@ -41,6 +41,48 @@ fn drawing_of(row: &Rc<EventDef>, sizes: &PictureSizes) -> Rect {
     rows::event_boxes::arriving_footprint_of(sizes, row)
 }
 
+/// `walk_siting.gd`, `lay_ahead()`: on a day that keeps streets open for the engine, a row that burns its front is offered
+/// the places on those alone, where the nearest of them is within ten blocks of the nearest of all.
+fn on_a_fire_street_if_as_near(
+    around: &AroundHer<'_>,
+    row: &EventDef,
+    offers: OrderedMap<LocationId, Vec<Cell>>,
+) -> OrderedMap<LocationId, Vec<Cell>> {
+    let Some(city) = around.on.ground.city() else {
+        return offers;
+    };
+    if !row.burns_its_front() || around.fires.is_empty() {
+        return offers;
+    }
+    let may_burn = |tile: &Cell| {
+        let street = city.map.street_network().segment_containing(*tile);
+        street.is_some_and(|street| around.fires.may_burn_on(street.key()))
+    };
+    let mut preferred = OrderedMap::new();
+    for (place, tiles) in offers.iter() {
+        let burning: Vec<Cell> = tiles.iter().copied().filter(may_burn).collect();
+        if !burning.is_empty() {
+            preferred.insert(*place, burning);
+        }
+    }
+    let walk = |offers: &OrderedMap<LocationId, Vec<Cell>>| {
+        let first = offers.values().next().and_then(|tiles| tiles.first());
+        first.map_or(f64::INFINITY, |tile| {
+            around
+                .on
+                .ground
+                .tile_to_world(*tile)
+                .distance_to(around.her.place)
+        })
+    };
+    let as_far_as = walk(&offers) + 10.0 * city.map.lattice().longest_period_px();
+    if walk(&preferred) <= as_far_as && !preferred.is_empty() {
+        preferred
+    } else {
+        offers
+    }
+}
+
 /// `walk_siting.gd`: the ground on her branch, its tiles grouped by the place that holds them.
 fn on_her_branch(around: &AroundHer<'_>, row: &Rc<EventDef>) -> OrderedMap<LocationId, Vec<Cell>> {
     let mut places = OrderedMap::new();
@@ -72,7 +114,7 @@ impl Sender {
     /// laid again, takes the place, the route, the facing and the role of what the judge offers.
     fn lay_ahead(&mut self, id: PlanId, around: &mut AroundHer<'_>) -> bool {
         let row = around.on.plans.plan(id).row().clone();
-        let offers = on_her_branch(around, &row);
+        let offers = on_a_fire_street_if_as_near(around, &row, on_her_branch(around, &row));
         for (place, tiles) in offers.iter() {
             let offered = {
                 let plans = &*around.on.plans;
@@ -372,6 +414,7 @@ struct Street {
     rows: EventCatalogue,
     sizes: PictureSizes,
     routes: RouteTree,
+    fires: FireStreets,
     run: RunState,
     view: SeenGround,
     ways: FakeWays,
@@ -453,6 +496,7 @@ impl Street {
             rows: EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice),
             sizes: PictureSizes::default(),
             routes,
+            fires: FireStreets::default(),
             run: RunState::new(),
             view: SeenGround {
                 picture: Rect::at(her - Vec2::new(300.0, 200.0), Vec2::new(600.0, 400.0)),
@@ -484,6 +528,7 @@ impl Street {
             sizes: &self.sizes,
             routes: &self.routes,
             first_days_route: None,
+            fires: &self.fires,
             run: &self.run,
             view: &self.view,
             ways: &self.ways,

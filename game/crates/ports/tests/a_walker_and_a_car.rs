@@ -116,8 +116,8 @@ fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
     }
     let mut walker = a_body_at(on_the_sidewalk - Vec2::new(12.0, 0.0), &mut moves);
     let mut car = a_body_at(on_the_road - Vec2::new(60.0, 0.0), &mut moves);
-    for body in [&walker, &car] {
-        let step = body.now.velocity * 0.5;
+    for (body, seconds) in [(&walker, 0.1), (&car, 0.5)] {
+        let step = body.now.velocity * seconds;
         let proposal = moves
             .proposed
             .the_move_mut(body.its_move)

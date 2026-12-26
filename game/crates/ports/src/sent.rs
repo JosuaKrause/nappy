@@ -7,7 +7,7 @@ use crate::{
     Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
-use facts::{EventPlan, PlanId, RouteTree, RunState, TutorialRoute};
+use facts::{EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};
 use rows::{DaySpec, EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
@@ -24,6 +24,9 @@ pub struct AroundHer<'a> {
     pub routes: &'a RouteTree,
     /// The first day's way with its lessons; `None` on every other day.
     pub first_days_route: Option<&'a TutorialRoute>,
+    /// Where a house may burn today, empty where the day keeps no street open for an engine. A fire on her way is laid
+    /// on one of them only where it is about as near as the nearest front of all.
+    pub fires: &'a FireStreets,
     pub run: &'a RunState,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,
