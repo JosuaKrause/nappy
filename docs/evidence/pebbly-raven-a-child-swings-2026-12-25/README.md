@@ -41,17 +41,18 @@ clip is a second of the game. Taken at 17c96237a5f860e7a96c61f08ff2cc969fdb3625 
 | large | `--seed 30 --walk 0.5w1s0.4e` | `540,76,582,392` |
 | dusk | `--seed 23 --walk 1.3s0.6e --daylight 0.15` | `372,20,234,200` |
 
-**The empty seat.** `the-empty-seat-swings-out.clip.webp` is day 12, once the ground round the swings has been touched: the one who
-pushed gets up, then the one who swung, and the seat goes on without them. **Limits.** One city; she walks away, so that the seat
-leaves the picture before it hangs still, which `tests/test_park_swing.gd` holds. Watch the left seat and its shadow. Taken at
-a322e6f7ffc0c9114fb6e743f4d456c847b499f5 with
-`tools/record.sh -- --route mark,task,spawn:playground --seed 4242 --day 12 --invincible --after 34`, cut from second 19.6 for 2.2 at
-`200,180,460,480`.
+**The empty seat.** `the-child-steps-off.clip.webp` is day 12, once the ground round the swings has been touched: the one who
+pushed gets up, the one who swung sits on until the seat hangs straight down and steps off, and the seat goes on without
+them. **Limits.** One city; she walks away, so that the seat leaves the picture before it hangs still, which
+`tests/test_park_swing.gd` holds. Watch the child's step off the seat, then the left seat and its shadow. Taken at
+b1d09c14780832d0f7e5367fd3e0ae48446c7c7b with
+`tools/record.sh -- --route mark,task,spawn:playground --seed 4242 --day 12 --invincible --after 34`, cut from second 19.9 for
+1.9 at `200,240,500,480`.
 
 ## What it costs
 
 Frame records of 34 seconds on day 4, of the last twenty of which these are the means, three runs a side by turns, on a desktop
-shared with other work (load 5 to 13). Main is a89b2f8049f0aa587641a124f22f8b4f9702d414, the branch the commit above.
+shared with other work (load 5 to 13). Main is a89b2f8049f0aa587641a124f22f8b4f9702d414, the branch a322e6f7ffc0c9114fb6e743f4d456c847b499f5.
 
 | | small playground: main | the branch | large one: main | the branch | the doorstep, no park in view: main | the branch |
 |---|---|---|---|---|---|---|
