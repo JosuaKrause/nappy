@@ -31,6 +31,10 @@ impl SheetPlace {
         self.room.is_some_and(|room| room >= 0.0)
     }
 
+    pub(crate) fn is_glass(&self) -> bool {
+        self.ground == Ground::Glass
+    }
+
     /// `shift` px along the wall, or as much of it as leaves a sign on the ground it is sprayed on.
     fn shift_of_a_sign(&self, shift: f64) -> f64 {
         let room = floats::maxf(0.0, self.room.unwrap_or(0.0));

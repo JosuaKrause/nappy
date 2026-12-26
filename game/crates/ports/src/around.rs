@@ -98,7 +98,8 @@ pub struct FrontParts {
     /// The px of the wall's upper edge, and the rows of roof over it.
     pub head: f64,
     pub roof_rows: u32,
-    /// What stands out of the wall: the picture's name and where it lies.
+    /// What stands out of the wall: the picture's name and where it lies, whole. A fire escape alone does, and none is cut at
+    /// the wall's end: it hangs over whole bays, and its pictures are narrower than them.
     pub standing_out: Vec<(&'static str, Rect)>,
     /// The windows with heavy stone round them or an entrance under them, which stays whole while they burn.
     pub in_stone: Vec<Cell>,
@@ -227,8 +228,6 @@ pub struct WindowsAsk {
     pub may_move: bool,
     /// What moves in the nearest column of the house to the west ([`Windows::moving_in_column`]).
     pub to_the_west: Vec<(i32, room_moves::Kind)>,
-    /// Whether anything may move behind them: not in the power station and in a yard, which have no rooms.
-    pub has_rooms: bool,
 }
 
 /// What a window may show.

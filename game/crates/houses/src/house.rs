@@ -8,6 +8,8 @@
 mod dressed;
 mod sheets;
 
+pub(crate) use dressed::{Dressed, Piece, VENT_ROTOR, VENT_ROTOR_B};
+
 use crate::roof_units::{self, TILE, Unit};
 use crate::stone::{self, Look, Stone, window_at};
 use base::hash::{Hashed, hash_list, hash_text};
@@ -293,6 +295,10 @@ impl House {
 
     pub(crate) fn width(&self) -> f64 {
         self.footprint.x()
+    }
+
+    pub(crate) fn size(&self) -> Vec2 {
+        self.footprint
     }
 
     /// Where a cell of the front lies along the ground line, west edge and east, in the world.
@@ -817,7 +823,7 @@ impl House {
             floors: self.floors() as u32,
             windows: places,
             to_the_west,
-            has_rooms: !self.is_the_power_station() && !self.is_a_yard(),
+            may_move: !self.is_the_power_station() && !self.is_a_yard(),
         };
         windows.deal(number, &asked, &mut draws);
         self.cage = windows.cage(number);
@@ -1100,3 +1106,6 @@ fn escapes_from(first: i64, bays: i64, landings: i64, draws: &mut Random) -> Vec
     }
     escapes
 }
+
+#[cfg(test)]
+mod tests;
