@@ -126,8 +126,7 @@ pub struct RoadClosure {
 }
 
 impl RoadClosure {
-    /// The furthest a crane stands from the building it works on, in tiles, is `Tuning`'s; which streets offer it is
-    /// `takes_a_crane()`.
+    /// `kind` closing the whole of `street`. Which streets offer a crane is `takes_a_crane()`.
     pub fn of_a_street(kind: ClosureKind, street: Segment) -> Self {
         Self {
             kind,

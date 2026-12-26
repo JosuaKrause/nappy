@@ -144,19 +144,6 @@ fn from_act_three_the_first_shut_area_is_fenced_and_stays_fenced_for_that_act() 
 }
 
 #[test]
-fn a_park_fenced_by_hand_is_closed_and_no_longer_calm() {
-    let map = parks(&[A, B, C], true);
-    let (mut today, _) = dawn(&map, &wishes(&[], 1, None));
-    let version = today.record_version();
-    today.fence_the_park(&map, B, 1);
-    let inside = map.calm_area_rect(B).center();
-    assert!(today.is_closed(inside) && today.is_shut(inside));
-    assert_eq!(today.calm_blocks_now(), [A, C]);
-    assert_eq!(today.fenced_park_block(), Some(B));
-    assert!(today.record_version() > version);
-}
-
-#[test]
 fn the_calm_summary_counts_the_blocks_by_what_they_are() {
     let map = parks(&[A, B, C], true);
     let (today, _) = dawn(&map, &wishes(&[], 1, None));
@@ -503,7 +490,7 @@ fn a_playground_is_painted_and_listed_only_where_the_block_is_a_park_today() {
     assert_eq!(today.playground_rects(), [playground]);
     today.recompute_calm(&map, &CityState::new());
     assert_eq!(today.playground_rects(), [playground]);
-    today.fence_the_park(&map, A, 1);
+    let (today, _) = dawn(&map, &wishes(&[], 3, Some((A, 3))));
     assert!(today.playground_rects().is_empty());
 }
 
@@ -588,15 +575,6 @@ fn an_area_that_is_no_calm_ground_today_counts_for_none() {
             "the calm area she used at (0,0) stays open: shutting it would leave fewer than 2 reachable"
         ]
     );
-}
-
-#[test]
-fn fencing_a_shut_park_again_names_it_once() {
-    let map = parks(&[A, B, C], true);
-    let (mut today, _) = dawn(&map, &wishes(&[], 1, None));
-    today.fence_the_park(&map, B, 1);
-    today.fence_the_park(&map, B, 1);
-    assert_eq!(today.shut_calm(), [B]);
 }
 
 #[test]
@@ -721,6 +699,146 @@ fn a_tile_in_any_of_the_walled_alleys_is_in_one() {
     let alleys = [CellRect::new(4, 4, 2, 8), CellRect::new(20, 4, 2, 8)];
     assert!(now.is_in_walled_alley(Cell::new(20, 4), &alleys));
     assert!(!now.is_in_walled_alley(Cell::new(20, 4), &[]));
+}
+
+/// Another dawn on the same ground, which is how the game dawns: one `Today` from the city's first day to its last.
+fn dawn_again(today: &mut Today, map: &CityMap, wishes: &DawnWishes) {
+    today.repaint(map, &CityState::new(), wishes, &mut RunTrace::new());
+}
+
+#[test]
+fn a_dawn_lets_go_of_the_used_areas_and_the_fence_of_the_dawn_before() {
+    let map = parks(&[A, B, C], true);
+    let inside = map.calm_area_rect(A).center();
+    let (mut today, _) = dawn(&map, &wishes(&[A], 3, None));
+    assert!(today.is_shut(inside) && today.is_closed(inside));
+    let version = today.record_version();
+    dawn_again(&mut today, &map, &wishes(&[], 3, None));
+    assert!(today.shut_calm().is_empty() && !today.is_shut(inside));
+    assert!(!today.is_closed(inside) && !today.is_in_the_fenced_park(inside));
+    assert_eq!(today.fenced_park_block(), None);
+    assert_eq!(today.calm_blocks_now(), [A, B, C]);
+    assert!(today.record_version() > version);
+}
+
+#[test]
+fn a_dawn_leaves_what_the_planners_and_the_bodies_laid() {
+    let map = streets_with_a_park();
+    let segment = Segment::new(&game_lattice(), Cell::new(4, 4), true);
+    let (soft, pit, seal_pit, body) = (
+        Cell::new(3, 4),
+        Cell::new(5, 5),
+        Cell::new(7, 5),
+        Cell::new(1, 1),
+    );
+    let mut today = Today::new(&map);
+    today.hold_segment(segment.key(), HeldFor::Wall);
+    today.seal_soft_tile(soft);
+    today.set_closure_tree_pits(&[pit]);
+    today.set_seal_tree_pits(&[seal_pit]);
+    today.obstruct_tiles(BodyOwner::Garbage(0), &[body], false);
+    dawn_again(&mut today, &map, &wishes(&[], 1, None));
+    assert_eq!(today.held_streets().size(), 1);
+    assert!(today.soft_sealed_tiles().has(&soft));
+    assert!(today.is_tree_pit_emptied(pit) && today.is_tree_pit_emptied(seal_pit));
+    assert!(today.blocked().todays_body_tiles().has(&body));
+}
+
+/// The park of the block (4, 3) lies along the north side of the street that is closed, and is the only way in
+/// between that street's barriers: fenced, it is none.
+#[test]
+fn a_closed_street_beside_a_fenced_park_has_no_way_in_through_it() {
+    let block = Cell::new(4, 3);
+    let segment = Segment::new(&game_lattice(), Cell::new(4, 4), true);
+    let map = streets_with_a_home(|draft| {
+        draft.fill_rect(game_lattice().block_rect(block), TileType::Park);
+        carved(draft, block, BlockPurpose::Park, |_| {});
+    });
+    let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, segment);
+    let ground = closure.tiles(&map);
+    let mouths: usize = closure
+        .mouth_rects()
+        .into_iter()
+        .map(|mouth| map.rect_tiles(mouth).len())
+        .sum();
+    let (mut open, _) = dawn(&map, &wishes(&[], 3, None));
+    open.close_streets(&map, std::slice::from_ref(&closure), &[]);
+    assert_eq!(open.closed_tile_set().len(), mouths);
+    let (mut fenced, _) = dawn(&map, &wishes(&[], 3, Some((block, 3))));
+    assert_eq!(fenced.fenced_park_block(), Some(block));
+    fenced.close_streets(&map, std::slice::from_ref(&closure), &[]);
+    assert!(ground.iter().all(|&tile| fenced.is_closed(tile)));
+}
+
+/// Four parks in a row, and below the second and the third a sidewalk that is reached through either of them and in no
+/// other way. Either may be shut; both together would cut it off.
+#[test]
+fn a_used_area_is_judged_with_the_areas_shut_before_it_closed() {
+    let d = Cell::new(3, 0);
+    let lattice = game_lattice();
+    let second = lattice.block_rect(B);
+    let third = lattice.block_rect(C);
+    let fourth = lattice.block_rect(d);
+    let below = CellRect::new(
+        second.end().x - 2,
+        second.end().y,
+        third.position.x - second.end().x + 4,
+        3,
+    );
+    let map = three_parks_and(|draft| {
+        let top = third.position.y;
+        draft.fill_rect(
+            CellRect::new(third.end().x, top - 3, fourth.end().x - third.end().x, 3),
+            TileType::Sidewalk,
+        );
+        draft.fill_rect(fourth, TileType::Park);
+        carved(draft, d, BlockPurpose::Park, |_| {});
+        draft.fill_rect(below, TileType::Sidewalk);
+    });
+    for alone in [B, C] {
+        let (today, _) = dawn(&map, &wishes(&[alone], 1, None));
+        assert_eq!(today.shut_calm(), [alone]);
+    }
+    let (today, lines) = dawn(&map, &wishes(&[B, C], 1, None));
+    assert_eq!(today.shut_calm(), [B]);
+    assert_eq!(
+        lines[1],
+        format!(
+            "the calm area she used at (2,0) stays open: shutting it would cut {} tiles off from the doorstep",
+            below.area()
+        )
+    );
+}
+
+fn escape(today: &mut Today, map: &CityMap) {
+    today.repaint_for_the_escape(map, &CityState::new(), &mut RunTrace::new());
+}
+
+#[test]
+fn the_escape_keeps_the_fence_the_last_day_was_handed() {
+    let map = parks(&[A, B, C], true);
+    let inside = map.calm_area_rect(A).center();
+    let (mut today, _) = dawn(&map, &wishes(&[], 3, Some((A, 3))));
+    // A section begun again dawns again, and keeps it again.
+    for _ in 0..2 {
+        escape(&mut today, &map);
+        assert_eq!(today.fenced_park_block(), Some(A));
+        assert_eq!(today.fenced_park_act(), 3);
+        assert!(today.is_closed(inside));
+        assert_eq!(today.day(), tuning::RUN_LENGTH_DAYS);
+    }
+}
+
+#[test]
+fn the_escape_has_no_fence_that_the_last_day_chose_or_that_an_act_gone_by_left() {
+    let map = parks(&[A, B, C], true);
+    for last_day in [wishes(&[A], 3, None), wishes(&[B], 4, Some((A, 3)))] {
+        let (mut today, _) = dawn(&map, &last_day);
+        assert!(!today.shut_calm().is_empty());
+        escape(&mut today, &map);
+        assert!(today.shut_calm().is_empty() && today.closed_tile_set().is_empty());
+        assert_eq!(today.fenced_park_block(), None);
+    }
 }
 
 /// A court's passage opens onto the street alone, so a mark stands at that end. Once the court is taken and is no
