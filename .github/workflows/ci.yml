@@ -481,9 +481,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           filter: blob:none
-          # art is what the bake without Godot paints every drawing of.
+          # art is what the bake without Godot paints every drawing of; the tests of `rows` hold their names against
+          # it and against the list of the pages in assets/atlases.
           sparse-checkout: |
             art
+            assets/atlases
             game
             tools
 
