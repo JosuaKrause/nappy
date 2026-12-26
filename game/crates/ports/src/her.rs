@@ -571,3 +571,6 @@ impl HerNow {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

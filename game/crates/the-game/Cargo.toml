@@ -16,6 +16,8 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+her = { path = "../her" }
+slide = { path = "../slide" }
 
 [lints]
 workspace = true

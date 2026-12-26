@@ -176,7 +176,7 @@ impl Her {
             self.now.place = pushed.to;
             self.shove = self.shove.move_toward(Vec2::ZERO, SHOVE_RUNS_OUT * delta);
         }
-        self.has_moved |= self.now.place != before;
+        self.has_moved = true;
         self.speed = travel.length(self.now.velocity);
         self.stride(delta, self.now.place - before, travel);
         self.seen.alert_phase = wrapf(self.seen.alert_phase + delta, 0.0, 1.0);

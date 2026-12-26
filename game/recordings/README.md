@@ -12,6 +12,9 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`her/`** walks her through city 4242 with held keys: past houses, into corners, between two parked cars, into a park,
+  running until the baby's meter is full. Its answers stand in `crates/the-game/tests/her_walks/answers/`, since holding
+  them takes her step and her slide together. `her/ask.sh --help` says how it is run.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
