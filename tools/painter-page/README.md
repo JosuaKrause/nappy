@@ -3,5 +3,6 @@
 Draws the lists of `game/recordings/painter/scenes.json` with the crate `painter` on a WebGL 2 canvas, keeps the pictures and
 times a list of 2,000. `game/recordings/painter/compare.sh` builds and runs it; `draw.mjs --help` says what it is handed.
 
-It stands outside `game/`, since no part may name the browser's crates and the page of the game is the `shell`'s.
-`src/card.rs` carries out what the painter writes (`paint::card`), which the shell needs as well.
+It stands outside `game/`, since it names two parts, the painter and the `shell`, which no part may. What the painter
+writes (`paint::card`) is carried out here by the card of the game's own page, `shell::Card`, so that what is compared is
+what the page draws.

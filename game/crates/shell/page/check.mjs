@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Plays the shell's try-out page in a headless Chrome and holds it to what only a browser can show: keys and fingers, the
-// store with a full and a broken save, the old game's files, sheets that come and do not, a surface that is taken away, and a fault.
+// store with a full and a broken save, the old game's files, sheets that come and do not, a surface that is taken away, a window
+// that changes its size, and a fault. The page draws through the card, so what it says of pixels is said of the card too.
 //
 //   tools/game.sh page one_box
 //   node game/crates/shell/page/check.mjs --browser /path/to/chrome [--profile <new folder>]
@@ -32,7 +33,7 @@ const server = createServer(async (request, answer) => {
   const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
   fetched[name] = (fetched[name] ?? 0) + 1;
   try {
-    const body = name === 'sheet.png' ? sheet : await readFile(join(page, name.replaceAll('..', '')));
+    const body = name === 'sheet.png' || name === 'noise.png' ? sheet : await readFile(join(page, name.replaceAll('..', '')));
     answer.writeHead(200, { 'content-type': KINDS[name.split('.').pop()] ?? 'image/png', 'cache-control': 'no-store' }).end(body);
   } catch { answer.writeHead(404).end(); }
 });
@@ -83,9 +84,20 @@ const box = () => ask(`new Promise((done) => requestAnimationFrame(() => {
   const gl = document.getElementById("picture").getContext("webgl2"), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
   let n = 0, x = 0, y = 0;
-  for (let i = 0; i < px.length; i += 4) if (px[i] > 200) { const p = i / 4; n++; x += p % w; y += h - 1 - Math.floor(p / w); }
+  for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] > 150 && px[i + 2] < 110) { const p = i / 4; n++; x += p % w; y += h - 1 - Math.floor(p / w); }
   done(n ? [x / n / devicePixelRatio, y / n / devicePixelRatio] : null);
 }))`);
+// The color of one px of the picture, counted in the picture's px from its upper left corner, from the right where `x` is below zero.
+const pixel = (x, y) => ask(`new Promise((done) => requestAnimationFrame(() => {
+  const gl = document.getElementById("picture").getContext("webgl2"), px = new Uint8Array(4);
+  gl.readPixels(${x} < 0 ? gl.drawingBufferWidth + ${x} : ${x}, gl.drawingBufferHeight - 1 - ${y}, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  done([...px.slice(0, 3)]);
+}))`);
+const near = (seen, color) => color.every((part, at) => Math.abs(seen[at] - part) < 8);
+const GROUND = [23, 23, 28];
+// The box's color with red and blue changed over, as the patch that reads the copied canvas shows it.
+const COPIED = [77, 191, 242];
+const canvasSize = () => ask('[document.getElementById("picture").width, document.getElementById("picture").height]');
 const saved = async (name) => {
   await ask(`document.getElementById("${name}").click()`);
   await until('window.savedFile', 'the file');
@@ -124,7 +136,7 @@ const cases = [
     await send('Emulation.setDeviceMetricsOverride', { width: 400, height: 860, deviceScaleFactor: 2.5, mobile: true });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     await open();
-    const size = await ask('[document.getElementById("picture").width, document.getElementById("picture").height]');
+    const size = await canvasSize();
     holds('the picture has the px of the screen', size[0] === 1000 && size[1] === 2150, size);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 300, id: 0 }] });
     await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 280, y: 600, id: 0 }] });
@@ -165,23 +177,40 @@ const cases = [
     await ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
   },
   async function sheets_and_a_lost_surface() {
-    await open('sheet=sheet.png');
-    await until(`${says} === ""`, 'the sheet');
+    await open('sheet=sheet.png&noise=noise.png');
+    await until(`${says} === ""`, 'the sheet and the noise');
     const now = JSON.parse(await saved('figures'));
-    holds('a sheet that came is counted as large as it is decoded', now.sheets_held === 1 && now.sheets_megabytes > 0, now);
-    const before = fetched['sheet.png'];
+    holds('a sheet that came is counted as large as it is decoded, the noise too', now.sheets_held === 2 && now.sheets_megabytes > 0, now);
+    const patches = async () => [await pixel(-24, 24), await pixel(-72, 24)];
+    const drawn = await patches();
+    holds('a sheet and the noise are drawn from', drawn.every((seen) => !near(seen, GROUND) && !near(seen, [0, 0, 0])), drawn);
+    const before = [fetched['sheet.png'], fetched['noise.png']];
     await ask('(window.taker = document.getElementById("picture").getContext("webgl2").getExtension("WEBGL_lose_context")).loseContext()');
     await wait(300);
     await ask('taker.restoreContext()');
     await wait(700);
     const after = JSON.parse(await saved('figures'));
-    holds('a surface that was taken away is built again with its sheets', after.surfaces_lost === 1 && after.sheets_held === 1 && fetched['sheet.png'] === before + 1, [after, before, fetched]);
-    holds('and is drawn on', (await box()) !== null);
+    holds('a surface that was taken away is built again with its sheets', after.surfaces_lost === 1 && after.sheets_held === 2 && fetched['sheet.png'] === before[0] + 1 && fetched['noise.png'] === before[1] + 1, [after, before, fetched]);
+    holds('its kept picture and its programs are made again', (await box()) !== null);
+    const again = await patches();
+    holds('and the sheets are drawn from as before', again.every((seen, at) => near(seen, drawn[at])), [drawn, again]);
+    holds('and the canvas is copied again', near(await pixel(10, 10), COPIED), await pixel(10, 10));
     await open('sheet=nowhere.png');
     const log = await logged('did not load');
     holds('a sheet that does not come is asked for twice, said, and stops nothing',
       fetched['nowhere.png'] === 2 && log.includes('nowhere.png did not load: the server answered 404') && (await box()) !== null, [fetched, log]);
     holds('and the page says what it waits for', (await ask(says)) === 'Loading the pictures', await ask(says));
+  },
+  async function a_window_that_changes_its_size() {
+    await open();
+    holds('a call that reads the canvas reads what was drawn before it', near(await pixel(10, 10), COPIED), await pixel(10, 10));
+    await send('Emulation.setDeviceMetricsOverride', { width: 640, height: 360, deviceScaleFactor: 1.5, mobile: false });
+    await wait(700);
+    const size = await canvasSize(), there = await box();
+    holds('the picture follows the window', size[0] === 960 && size[1] === 540 && there !== null && Math.hypot(there[0] - 180, there[1] - 180) < 2, [size, there]);
+    holds('and the copy of the canvas is as large as it', near(await pixel(10, 10), COPIED), await pixel(10, 10));
+    holds('with no fault of WebGL', (await ask('document.getElementById("picture").getContext("webgl2").getError()')) === 0);
+    await send('Emulation.clearDeviceMetricsOverride');
   },
   async function a_fault() {
     await open('break=20');

@@ -61,6 +61,8 @@ pub struct Sheets {
     named_at: Vec<f64>,
     /// Held whether or not they are named: a day that is being made ready.
     needed: Vec<SheetId>,
+    /// Held from the start to the end: the noise the card reads beside the sheets.
+    always: Option<SheetId>,
     orders: Vec<SheetOrder>,
     problems: Vec<String>,
     most_bytes: u64,
@@ -75,6 +77,11 @@ impl Sheets {
             files,
             ..Self::default()
         }
+    }
+
+    /// The same with one that is held from the first [`Sheets::tidy`] on, whoever names it or does not.
+    pub(crate) fn holding(self, always: Option<SheetId>) -> Self {
+        Self { always, ..self }
     }
 
     /// The day that begins needs these, and they are held until another day says otherwise.
@@ -106,6 +113,9 @@ impl Sheets {
 
     /// Lets go of what nobody named for a while. Called once a picture.
     pub fn tidy(&mut self, now: f64) {
+        if let Some(sheet) = self.always {
+            self.name(&[sheet], now);
+        }
         for (line, is) in self.is.iter_mut().enumerate() {
             let sheet = SheetId(line as u16);
             let is_old = now - self.named_at[line] > STAYS_MS;
@@ -161,10 +171,12 @@ impl Sheets {
         matches!(is, Some(Is::Here { .. }))
     }
 
-    /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told.
+    /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told. What is
+    /// held from the start to the end counts among them.
     pub fn ready(&self) -> (usize, usize) {
-        let here = self.needed.iter().filter(|sheet| self.is_here(**sheet));
-        (here.count(), self.needed.len())
+        let needed = self.needed.iter().chain(&self.always);
+        let of = needed.clone().count();
+        (needed.filter(|sheet| self.is_here(**sheet)).count(), of)
     }
 
     pub fn now(&self) -> SheetsNow {
