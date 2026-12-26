@@ -1,0 +1,446 @@
+# Every moment that must happen at least once on some walk of the old game, and how a script tells it did.
+# The new game is proven by walks the old one writes down (docs/todo/2026-12-25-sandy-bunny/plan.md, section 8).
+# told_by is a pattern over the facts game/recordings/moments/count.gd says; its header lists their shapes.
+# proves is the crate, or crates, of the new game a walk meeting the moment holds.
+# The old game has no sound, so no moment is a sound. The escape is held to its rules, never to its numbers.
+name	what	decided_in	told_by	proves
+row_playground_active	the playground is at full strength near her	src/events/data/event_catalogue.gd _playground(); src/events/simulation/event_instance.gd _transition()	^row:playground:active$	an-event
+row_squirrels_waiting	the squirrels stands near her and has not noticed her yet	src/events/data/event_catalogue.gd _squirrels(); src/events/simulation/event_instance.gd _transition()	^row:squirrels:waiting$	an-event,events-that-chase,events-that-drive-or-leave
+row_squirrels_warning	the squirrels warns near her	src/events/data/event_catalogue.gd _squirrels(); src/events/simulation/event_instance.gd _transition()	^row:squirrels:warning$	an-event,events-that-chase,events-that-drive-or-leave
+row_squirrels_active	the squirrels is at full strength near her	src/events/data/event_catalogue.gd _squirrels(); src/events/simulation/event_instance.gd _transition()	^row:squirrels:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_squirrels_leaving	the squirrels leaves, near her	src/events/data/event_catalogue.gd _squirrels(); src/events/simulation/event_instance.gd _transition()	^row:squirrels:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_cat_dash_warning	the cat dash warns near her	src/events/data/event_catalogue.gd _cat_dash(); src/events/simulation/event_instance.gd _transition()	^row:cat_dash:warning$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_cat_dash_active	the cat dash is at full strength near her	src/events/data/event_catalogue.gd _cat_dash(); src/events/simulation/event_instance.gd _transition()	^row:cat_dash:active$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_cat_dash_leaving	the cat dash leaves, near her	src/events/data/event_catalogue.gd _cat_dash(); src/events/simulation/event_instance.gd _transition()	^row:cat_dash:leaving$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_alley_mouse_waiting	the alley mouse stands near her and has not noticed her yet	src/events/data/event_catalogue.gd _alley_mouse(); src/events/simulation/event_instance.gd _transition()	^row:alley_mouse:waiting$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_mouse_warning	the alley mouse warns near her	src/events/data/event_catalogue.gd _alley_mouse(); src/events/simulation/event_instance.gd _transition()	^row:alley_mouse:warning$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_mouse_active	the alley mouse is at full strength near her	src/events/data/event_catalogue.gd _alley_mouse(); src/events/simulation/event_instance.gd _transition()	^row:alley_mouse:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_mouse_leaving	the alley mouse leaves, near her	src/events/data/event_catalogue.gd _alley_mouse(); src/events/simulation/event_instance.gd _transition()	^row:alley_mouse:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_dog_walker_warning	the dog walker warns near her	src/events/data/event_catalogue.gd _dog_walker(); src/events/simulation/event_instance.gd _transition()	^row:dog_walker:warning$	an-event,events-that-drive-or-leave
+row_dog_walker_active	the dog walker is at full strength near her	src/events/data/event_catalogue.gd _dog_walker(); src/events/simulation/event_instance.gd _transition()	^row:dog_walker:active$	an-event,events-that-drive-or-leave
+row_dog_walker_leaving	the dog walker leaves, near her	src/events/data/event_catalogue.gd _dog_walker(); src/events/simulation/event_instance.gd _transition()	^row:dog_walker:leaving$	an-event,events-that-drive-or-leave
+row_cafe_tables_warning	the cafe tables warns near her	src/events/data/event_catalogue.gd _cafe_tables(); src/events/simulation/event_instance.gd _transition()	^row:cafe_tables:warning$	an-event
+row_cafe_tables_active	the cafe tables is at full strength near her	src/events/data/event_catalogue.gd _cafe_tables(); src/events/simulation/event_instance.gd _transition()	^row:cafe_tables:active$	an-event
+row_delivery_van_warning	the delivery van warns near her	src/events/data/event_catalogue.gd _delivery_van(); src/events/simulation/event_instance.gd _transition()	^row:delivery_van:warning$	an-event
+row_delivery_van_active	the delivery van is at full strength near her	src/events/data/event_catalogue.gd _delivery_van(); src/events/simulation/event_instance.gd _transition()	^row:delivery_van:active$	an-event
+row_homeless_yeller_warning	the homeless yeller warns near her	src/events/data/event_catalogue.gd _homeless_yeller(); src/events/simulation/event_instance.gd _transition()	^row:homeless_yeller:warning$	an-event,events-that-drive-or-leave
+row_homeless_yeller_active	the homeless yeller is at full strength near her	src/events/data/event_catalogue.gd _homeless_yeller(); src/events/simulation/event_instance.gd _transition()	^row:homeless_yeller:active$	an-event,events-that-drive-or-leave
+row_homeless_yeller_leaving	the homeless yeller leaves, near her	src/events/data/event_catalogue.gd _homeless_yeller(); src/events/simulation/event_instance.gd _transition()	^row:homeless_yeller:leaving$	an-event,events-that-drive-or-leave
+row_busker_warning	the busker warns near her	src/events/data/event_catalogue.gd _busker(); src/events/simulation/event_instance.gd _transition()	^row:busker:warning$	an-event
+row_busker_active	the busker is at full strength near her	src/events/data/event_catalogue.gd _busker(); src/events/simulation/event_instance.gd _transition()	^row:busker:active$	an-event
+row_construction_warning	the construction warns near her	src/events/data/event_catalogue.gd _construction(); src/events/simulation/event_instance.gd _transition()	^row:construction:warning$	an-event
+row_construction_active	the construction is at full strength near her	src/events/data/event_catalogue.gd _construction(); src/events/simulation/event_instance.gd _transition()	^row:construction:active$	an-event
+row_repair_van_warning	the repair van warns near her	src/events/data/event_catalogue.gd _repair_van(); src/events/simulation/event_instance.gd _transition()	^row:repair_van:warning$	an-event
+row_repair_van_active	the repair van is at full strength near her	src/events/data/event_catalogue.gd _repair_van(); src/events/simulation/event_instance.gd _transition()	^row:repair_van:active$	an-event
+row_fire_truck_warning	the fire truck warns near her	src/events/data/event_catalogue.gd _fire_truck(); src/events/simulation/event_instance.gd _transition()	^row:fire_truck:warning$	an-event,events-that-drive-or-leave
+row_fire_truck_active	the fire truck is at full strength near her	src/events/data/event_catalogue.gd _fire_truck(); src/events/simulation/event_instance.gd _transition()	^row:fire_truck:active$	an-event,events-that-drive-or-leave
+row_fire_truck_leaving	the fire truck leaves, near her	src/events/data/event_catalogue.gd _fire_truck(); src/events/simulation/event_instance.gd _transition()	^row:fire_truck:leaving$	an-event,events-that-drive-or-leave
+row_fire_truck_parked	the fire truck stands where it arrived, near her	src/events/data/event_catalogue.gd _fire_truck(); src/events/simulation/event_instance.gd _transition()	^row:fire_truck:parked$	an-event,events-that-drive-or-leave
+row_burning_building_warning	the burning building warns near her	src/events/data/event_catalogue.gd _burning_building(); src/events/simulation/event_instance.gd _transition()	^row:burning_building:warning$	an-event
+row_burning_building_active	the burning building is at full strength near her	src/events/data/event_catalogue.gd _burning_building(); src/events/simulation/event_instance.gd _transition()	^row:burning_building:active$	an-event
+row_burnt_shell_warning	the burnt shell warns near her	src/events/data/event_catalogue.gd _burnt_shell(); src/events/simulation/event_instance.gd _transition()	^row:burnt_shell:warning$	an-event
+row_burnt_shell_active	the burnt shell is at full strength near her	src/events/data/event_catalogue.gd _burnt_shell(); src/events/simulation/event_instance.gd _transition()	^row:burnt_shell:active$	an-event
+row_loose_dog_warning	the loose dog warns near her	src/events/data/event_catalogue.gd _loose_dog(); src/events/simulation/event_instance.gd _transition()	^row:loose_dog:warning$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_loose_dog_active	the loose dog is at full strength near her	src/events/data/event_catalogue.gd _loose_dog(); src/events/simulation/event_instance.gd _transition()	^row:loose_dog:active$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_loose_dog_leaving	the loose dog leaves, near her	src/events/data/event_catalogue.gd _loose_dog(); src/events/simulation/event_instance.gd _transition()	^row:loose_dog:leaving$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_schoolchildren_warning	the schoolchildren warns near her	src/events/data/event_catalogue.gd _schoolchildren(); src/events/simulation/event_instance.gd _transition()	^row:schoolchildren:warning$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_schoolchildren_active	the schoolchildren is at full strength near her	src/events/data/event_catalogue.gd _schoolchildren(); src/events/simulation/event_instance.gd _transition()	^row:schoolchildren:active$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_schoolchildren_leaving	the schoolchildren leaves, near her	src/events/data/event_catalogue.gd _schoolchildren(); src/events/simulation/event_instance.gd _transition()	^row:schoolchildren:leaving$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_street_chase_warning	the street chase warns near her	src/events/data/event_catalogue.gd _street_chase(); src/events/simulation/event_instance.gd _transition()	^row:street_chase:warning$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_street_chase_active	the street chase is at full strength near her	src/events/data/event_catalogue.gd _street_chase(); src/events/simulation/event_instance.gd _transition()	^row:street_chase:active$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_street_chase_leaving	the street chase leaves, near her	src/events/data/event_catalogue.gd _street_chase(); src/events/simulation/event_instance.gd _transition()	^row:street_chase:leaving$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_market_stall_warning	the market stall warns near her	src/events/data/event_catalogue.gd _market_stall(); src/events/simulation/event_instance.gd _transition()	^row:market_stall:warning$	an-event
+row_market_stall_active	the market stall is at full strength near her	src/events/data/event_catalogue.gd _market_stall(); src/events/simulation/event_instance.gd _transition()	^row:market_stall:active$	an-event
+row_leaf_blower_warning	the leaf blower warns near her	src/events/data/event_catalogue.gd _leaf_blower(); src/events/simulation/event_instance.gd _transition()	^row:leaf_blower:warning$	an-event
+row_leaf_blower_active	the leaf blower is at full strength near her	src/events/data/event_catalogue.gd _leaf_blower(); src/events/simulation/event_instance.gd _transition()	^row:leaf_blower:active$	an-event
+row_pigeon_flock_waiting	the pigeon flock stands near her and has not noticed her yet	src/events/data/event_catalogue.gd _pigeon_flock(); src/events/simulation/event_instance.gd _transition()	^row:pigeon_flock:waiting$	an-event,events-that-chase,events-that-drive-or-leave
+row_pigeon_flock_warning	the pigeon flock warns near her	src/events/data/event_catalogue.gd _pigeon_flock(); src/events/simulation/event_instance.gd _transition()	^row:pigeon_flock:warning$	an-event,events-that-chase,events-that-drive-or-leave
+row_pigeon_flock_active	the pigeon flock is at full strength near her	src/events/data/event_catalogue.gd _pigeon_flock(); src/events/simulation/event_instance.gd _transition()	^row:pigeon_flock:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_pigeon_flock_leaving	the pigeon flock leaves, near her	src/events/data/event_catalogue.gd _pigeon_flock(); src/events/simulation/event_instance.gd _transition()	^row:pigeon_flock:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_cyclist_warning	the cyclist warns near her	src/events/data/event_catalogue.gd _cyclist(); src/events/simulation/event_instance.gd _transition()	^row:cyclist:warning$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_cyclist_active	the cyclist is at full strength near her	src/events/data/event_catalogue.gd _cyclist(); src/events/simulation/event_instance.gd _transition()	^row:cyclist:active$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_cyclist_leaving	the cyclist leaves, near her	src/events/data/event_catalogue.gd _cyclist(); src/events/simulation/event_instance.gd _transition()	^row:cyclist:leaving$	an-event,events-that-drive-or-leave,events-sent-to-her
+row_ice_cream_van_warning	the ice cream van warns near her	src/events/data/event_catalogue.gd _ice_cream_van(); src/events/simulation/event_instance.gd _transition()	^row:ice_cream_van:warning$	an-event
+row_ice_cream_van_active	the ice cream van is at full strength near her	src/events/data/event_catalogue.gd _ice_cream_van(); src/events/simulation/event_instance.gd _transition()	^row:ice_cream_van:active$	an-event
+row_food_cart_warning	the food cart warns near her	src/events/data/event_catalogue.gd _food_cart(); src/events/simulation/event_instance.gd _transition()	^row:food_cart:warning$	an-event
+row_food_cart_active	the food cart is at full strength near her	src/events/data/event_catalogue.gd _food_cart(); src/events/simulation/event_instance.gd _transition()	^row:food_cart:active$	an-event
+row_reversing_lorry_warning	the reversing lorry warns near her	src/events/data/event_catalogue.gd _reversing_lorry(); src/events/simulation/event_instance.gd _transition()	^row:reversing_lorry:warning$	an-event
+row_reversing_lorry_active	the reversing lorry is at full strength near her	src/events/data/event_catalogue.gd _reversing_lorry(); src/events/simulation/event_instance.gd _transition()	^row:reversing_lorry:active$	an-event
+row_charging_dog_warning	the charging dog warns near her	src/events/data/event_catalogue.gd _charging_dog(); src/events/simulation/event_instance.gd _transition()	^row:charging_dog:warning$	an-event,events-that-chase,events-that-drive-or-leave,events-sent-to-her
+row_charging_dog_active	the charging dog is at full strength near her	src/events/data/event_catalogue.gd _charging_dog(); src/events/simulation/event_instance.gd _transition()	^row:charging_dog:active$	an-event,events-that-chase,events-that-drive-or-leave,events-sent-to-her
+row_charging_dog_leaving	the charging dog leaves, near her	src/events/data/event_catalogue.gd _charging_dog(); src/events/simulation/event_instance.gd _transition()	^row:charging_dog:leaving$	an-event,events-that-chase,events-that-drive-or-leave,events-sent-to-her
+row_chatting_mother_warning	the chatting mother warns near her	src/events/data/event_catalogue.gd _chatting_mother(); src/events/simulation/event_instance.gd _transition()	^row:chatting_mother:warning$	an-event,events-that-drive-or-leave
+row_chatting_mother_active	the chatting mother is at full strength near her	src/events/data/event_catalogue.gd _chatting_mother(); src/events/simulation/event_instance.gd _transition()	^row:chatting_mother:active$	an-event,events-that-drive-or-leave
+row_chatting_mother_leaving	the chatting mother leaves, near her	src/events/data/event_catalogue.gd _chatting_mother(); src/events/simulation/event_instance.gd _transition()	^row:chatting_mother:leaving$	an-event,events-that-drive-or-leave
+row_police_patrol_warning	the police patrol warns near her	src/events/data/event_catalogue.gd _police_patrol(); src/events/simulation/event_instance.gd _transition()	^row:police_patrol:warning$	an-event,events-that-drive-or-leave
+row_police_patrol_active	the police patrol is at full strength near her	src/events/data/event_catalogue.gd _police_patrol(); src/events/simulation/event_instance.gd _transition()	^row:police_patrol:active$	an-event,events-that-drive-or-leave
+row_police_patrol_leaving	the police patrol leaves, near her	src/events/data/event_catalogue.gd _police_patrol(); src/events/simulation/event_instance.gd _transition()	^row:police_patrol:leaving$	an-event,events-that-drive-or-leave
+row_poster_crew_warning	the poster crew warns near her	src/events/data/event_catalogue.gd _poster_crew(); src/events/simulation/event_instance.gd _transition()	^row:poster_crew:warning$	an-event
+row_poster_crew_active	the poster crew is at full strength near her	src/events/data/event_catalogue.gd _poster_crew(); src/events/simulation/event_instance.gd _transition()	^row:poster_crew:active$	an-event
+row_poster_crew_square_warning	the poster crew square warns near her	src/events/data/event_catalogue.gd _poster_crew_square(); src/events/simulation/event_instance.gd _transition()	^row:poster_crew_square:warning$	an-event
+row_poster_crew_square_active	the poster crew square is at full strength near her	src/events/data/event_catalogue.gd _poster_crew_square(); src/events/simulation/event_instance.gd _transition()	^row:poster_crew_square:active$	an-event
+row_loudspeaker_warning	the loudspeaker warns near her	src/events/data/event_catalogue.gd _loudspeaker(); src/events/simulation/event_instance.gd _transition()	^row:loudspeaker:warning$	an-event
+row_loudspeaker_active	the loudspeaker is at full strength near her	src/events/data/event_catalogue.gd _loudspeaker(); src/events/simulation/event_instance.gd _transition()	^row:loudspeaker:active$	an-event
+row_curfew_announce_warning	the curfew announce warns near her	src/events/data/event_catalogue.gd _curfew_announce(); src/events/simulation/event_instance.gd _transition()	^row:curfew_announce:warning$	an-event
+row_curfew_announce_active	the curfew announce is at full strength near her	src/events/data/event_catalogue.gd _curfew_announce(); src/events/simulation/event_instance.gd _transition()	^row:curfew_announce:active$	an-event
+row_roadblock_warning	the roadblock warns near her	src/events/data/event_catalogue.gd _roadblock(); src/events/simulation/event_instance.gd _transition()	^row:roadblock:warning$	an-event
+row_roadblock_active	the roadblock is at full strength near her	src/events/data/event_catalogue.gd _roadblock(); src/events/simulation/event_instance.gd _transition()	^row:roadblock:active$	an-event
+row_roadblock_spent	the roadblock stands as a barrier with its guard gone, near her	src/events/data/event_catalogue.gd _roadblock(); src/events/simulation/event_instance.gd _transition()	^row:roadblock:spent$	an-event
+row_closing_roadblock_warning	the closing roadblock warns near her	src/events/data/event_catalogue.gd _closing_roadblock(); src/events/simulation/event_instance.gd _transition()	^row:closing_roadblock:warning$	an-event
+row_closing_roadblock_active	the closing roadblock is at full strength near her	src/events/data/event_catalogue.gd _closing_roadblock(); src/events/simulation/event_instance.gd _transition()	^row:closing_roadblock:active$	an-event
+row_closing_roadblock_spent	the closing roadblock stands as a barrier with its guard gone, near her	src/events/data/event_catalogue.gd _closing_roadblock(); src/events/simulation/event_instance.gd _transition()	^row:closing_roadblock:spent$	an-event
+row_checkpoint_hut_warning	the checkpoint hut warns near her	src/events/data/event_catalogue.gd _checkpoint_hut(); src/events/simulation/event_instance.gd _transition()	^row:checkpoint_hut:warning$	an-event
+row_checkpoint_hut_active	the checkpoint hut is at full strength near her	src/events/data/event_catalogue.gd _checkpoint_hut(); src/events/simulation/event_instance.gd _transition()	^row:checkpoint_hut:active$	an-event
+row_checkpoint_gate_warning	the checkpoint gate warns near her	src/events/data/event_catalogue.gd _checkpoint_gate(); src/events/simulation/event_instance.gd _transition()	^row:checkpoint_gate:warning$	an-event
+row_checkpoint_gate_active	the checkpoint gate is at full strength near her	src/events/data/event_catalogue.gd _checkpoint_gate(); src/events/simulation/event_instance.gd _transition()	^row:checkpoint_gate:active$	an-event
+row_door_guard_active	the door guard is at full strength near her	src/events/data/event_catalogue.gd _door_guard(); src/events/simulation/event_instance.gd _transition()	^row:door_guard:active$	an-event,events-that-chase
+row_door_guard_leaving	the door guard leaves, near her	src/events/data/event_catalogue.gd _door_guard(); src/events/simulation/event_instance.gd _transition()	^row:door_guard:leaving$	an-event,events-that-chase
+row_abduction_waiting	the abduction stands near her and has not noticed her yet	src/events/data/event_catalogue.gd _abduction(); src/events/simulation/event_instance.gd _transition()	^row:abduction:waiting$	an-event,events-that-chase,events-that-drive-or-leave
+row_abduction_warning	the abduction warns near her	src/events/data/event_catalogue.gd _abduction(); src/events/simulation/event_instance.gd _transition()	^row:abduction:warning$	an-event,events-that-chase,events-that-drive-or-leave
+row_abduction_active	the abduction is at full strength near her	src/events/data/event_catalogue.gd _abduction(); src/events/simulation/event_instance.gd _transition()	^row:abduction:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_abduction_leaving	the abduction leaves, near her	src/events/data/event_catalogue.gd _abduction(); src/events/simulation/event_instance.gd _transition()	^row:abduction:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_robbery_waiting	the alley robbery stands near her and has not noticed her yet	src/events/data/event_catalogue.gd _alley_robbery(); src/events/simulation/event_instance.gd _transition()	^row:alley_robbery:waiting$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_robbery_warning	the alley robbery warns near her	src/events/data/event_catalogue.gd _alley_robbery(); src/events/simulation/event_instance.gd _transition()	^row:alley_robbery:warning$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_robbery_active	the alley robbery is at full strength near her	src/events/data/event_catalogue.gd _alley_robbery(); src/events/simulation/event_instance.gd _transition()	^row:alley_robbery:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_alley_robbery_leaving	the alley robbery leaves, near her	src/events/data/event_catalogue.gd _alley_robbery(); src/events/simulation/event_instance.gd _transition()	^row:alley_robbery:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_night_raid_warning	the night raid warns near her	src/events/data/event_catalogue.gd _night_raid(); src/events/simulation/event_instance.gd _transition()	^row:night_raid:warning$	an-event
+row_night_raid_active	the night raid is at full strength near her	src/events/data/event_catalogue.gd _night_raid(); src/events/simulation/event_instance.gd _transition()	^row:night_raid:active$	an-event
+row_military_convoy_warning	the military convoy warns near her	src/events/data/event_catalogue.gd _military_convoy(); src/events/simulation/event_instance.gd _transition()	^row:military_convoy:warning$	an-event,events-that-drive-or-leave
+row_military_convoy_active	the military convoy is at full strength near her	src/events/data/event_catalogue.gd _military_convoy(); src/events/simulation/event_instance.gd _transition()	^row:military_convoy:active$	an-event,events-that-drive-or-leave
+row_military_convoy_leaving	the military convoy leaves, near her	src/events/data/event_catalogue.gd _military_convoy(); src/events/simulation/event_instance.gd _transition()	^row:military_convoy:leaving$	an-event,events-that-drive-or-leave
+row_barricade_warning	the barricade warns near her	src/events/data/event_catalogue.gd _barricade(); src/events/simulation/event_instance.gd _transition()	^row:barricade:warning$	an-event
+row_barricade_active	the barricade is at full strength near her	src/events/data/event_catalogue.gd _barricade(); src/events/simulation/event_instance.gd _transition()	^row:barricade:active$	an-event
+row_protest_warning	the protest warns near her	src/events/data/event_catalogue.gd _protest(); src/events/simulation/event_instance.gd _transition()	^row:protest:warning$	an-event
+row_protest_active	the protest is at full strength near her	src/events/data/event_catalogue.gd _protest(); src/events/simulation/event_instance.gd _transition()	^row:protest:active$	an-event
+row_firefight_warning	the firefight warns near her	src/events/data/event_catalogue.gd _firefight(); src/events/simulation/event_instance.gd _transition()	^row:firefight:warning$	an-event
+row_firefight_active	the firefight is at full strength near her	src/events/data/event_catalogue.gd _firefight(); src/events/simulation/event_instance.gd _transition()	^row:firefight:active$	an-event
+row_fallen_tree_warning	the fallen tree warns near her	src/events/data/event_catalogue.gd _fallen_tree(); src/events/simulation/event_instance.gd _transition()	^row:fallen_tree:warning$	an-event
+row_fallen_tree_active	the fallen tree is at full strength near her	src/events/data/event_catalogue.gd _fallen_tree(); src/events/simulation/event_instance.gd _transition()	^row:fallen_tree:active$	an-event
+row_car_accident_warning	the car accident warns near her	src/events/data/event_catalogue.gd _car_accident(); src/events/simulation/event_instance.gd _transition()	^row:car_accident:warning$	an-event
+row_car_accident_active	the car accident is at full strength near her	src/events/data/event_catalogue.gd _car_accident(); src/events/simulation/event_instance.gd _transition()	^row:car_accident:active$	an-event
+row_skip_warning	the skip warns near her	src/events/data/event_catalogue.gd _skip(); src/events/simulation/event_instance.gd _transition()	^row:skip:warning$	an-event
+row_skip_active	the skip is at full strength near her	src/events/data/event_catalogue.gd _skip(); src/events/simulation/event_instance.gd _transition()	^row:skip:active$	an-event
+row_scaffolding_warning	the scaffolding warns near her	src/events/data/event_catalogue.gd _scaffolding(); src/events/simulation/event_instance.gd _transition()	^row:scaffolding:warning$	an-event
+row_scaffolding_active	the scaffolding is at full strength near her	src/events/data/event_catalogue.gd _scaffolding(); src/events/simulation/event_instance.gd _transition()	^row:scaffolding:active$	an-event
+row_burst_water_main_warning	the burst water main warns near her	src/events/data/event_catalogue.gd _burst_water_main(); src/events/simulation/event_instance.gd _transition()	^row:burst_water_main:warning$	an-event
+row_burst_water_main_active	the burst water main is at full strength near her	src/events/data/event_catalogue.gd _burst_water_main(); src/events/simulation/event_instance.gd _transition()	^row:burst_water_main:active$	an-event
+row_moving_van_warning	the moving van warns near her	src/events/data/event_catalogue.gd _moving_van(); src/events/simulation/event_instance.gd _transition()	^row:moving_van:warning$	an-event
+row_moving_van_active	the moving van is at full strength near her	src/events/data/event_catalogue.gd _moving_van(); src/events/simulation/event_instance.gd _transition()	^row:moving_van:active$	an-event
+row_burnt_out_car_warning	the burnt out car warns near her	src/events/data/event_catalogue.gd _burnt_out_car(); src/events/simulation/event_instance.gd _transition()	^row:burnt_out_car:warning$	an-event
+row_burnt_out_car_active	the burnt out car is at full strength near her	src/events/data/event_catalogue.gd _burnt_out_car(); src/events/simulation/event_instance.gd _transition()	^row:burnt_out_car:active$	an-event
+row_collapsed_frontage_warning	the collapsed frontage warns near her	src/events/data/event_catalogue.gd _collapsed_frontage(); src/events/simulation/event_instance.gd _transition()	^row:collapsed_frontage:warning$	an-event
+row_collapsed_frontage_active	the collapsed frontage is at full strength near her	src/events/data/event_catalogue.gd _collapsed_frontage(); src/events/simulation/event_instance.gd _transition()	^row:collapsed_frontage:active$	an-event
+row_works_fence_warning	the works fence warns near her	src/events/data/event_catalogue.gd _works_fence(); src/events/simulation/event_instance.gd _transition()	^row:works_fence:warning$	an-event
+row_works_fence_active	the works fence is at full strength near her	src/events/data/event_catalogue.gd _works_fence(); src/events/simulation/event_instance.gd _transition()	^row:works_fence:active$	an-event
+row_neighbor_warning	the neighbor warns near her	src/events/data/event_catalogue.gd _neighbor(); src/events/simulation/event_instance.gd _transition()	^row:neighbor:warning$	an-event,events-that-drive-or-leave
+row_neighbor_active	the neighbor is at full strength near her	src/events/data/event_catalogue.gd _neighbor(); src/events/simulation/event_instance.gd _transition()	^row:neighbor:active$	an-event,events-that-drive-or-leave
+row_neighbor_leaving	the neighbor leaves, near her	src/events/data/event_catalogue.gd _neighbor(); src/events/simulation/event_instance.gd _transition()	^row:neighbor:leaving$	an-event,events-that-drive-or-leave
+row_neighbor_parked	the neighbor stands where it arrived, near her	src/events/data/event_catalogue.gd _neighbor(); src/events/simulation/event_instance.gd _transition()	^row:neighbor:parked$	an-event,events-that-drive-or-leave
+row_robber_giving_chase_active	the robber giving chase is at full strength near her	src/events/data/event_catalogue.gd _robber_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:robber_giving_chase:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_robber_giving_chase_leaving	the robber giving chase leaves, near her	src/events/data/event_catalogue.gd _robber_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:robber_giving_chase:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_van_guard_giving_chase_active	the van guard giving chase is at full strength near her	src/events/data/event_catalogue.gd _van_guard_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:van_guard_giving_chase:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_van_guard_giving_chase_leaving	the van guard giving chase leaves, near her	src/events/data/event_catalogue.gd _van_guard_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:van_guard_giving_chase:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_policeman_giving_chase_active	the policeman giving chase is at full strength near her	src/events/data/event_catalogue.gd _policeman_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:policeman_giving_chase:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_policeman_giving_chase_stopped	the policeman giving chase stands with her through his stop	src/events/data/event_catalogue.gd _policeman_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:policeman_giving_chase:stopped$	an-event,events-that-chase,events-that-drive-or-leave
+row_policeman_giving_chase_leaving	the policeman giving chase leaves, near her	src/events/data/event_catalogue.gd _policeman_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:policeman_giving_chase:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_guardsman_giving_chase_active	the guardsman giving chase is at full strength near her	src/events/data/event_catalogue.gd _guardsman_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:guardsman_giving_chase:active$	an-event,events-that-chase,events-that-drive-or-leave
+row_guardsman_giving_chase_leaving	the guardsman giving chase leaves, near her	src/events/data/event_catalogue.gd _guardsman_giving_chase(); src/events/simulation/event_instance.gd _transition()	^row:guardsman_giving_chase:leaving$	an-event,events-that-chase,events-that-drive-or-leave
+row_finale_explosion_warning	the finale explosion warns near her	src/events/data/event_catalogue.gd _finale_explosion(); src/events/simulation/event_instance.gd _transition()	^row:finale_explosion:warning$	escape-building
+row_finale_explosion_active	the finale explosion is at full strength near her	src/events/data/event_catalogue.gd _finale_explosion(); src/events/simulation/event_instance.gd _transition()	^row:finale_explosion:active$	escape-building
+row_lane_crater_warning	the lane crater warns near her	src/events/data/event_catalogue.gd _lane_crater(); src/events/simulation/event_instance.gd _transition()	^row:lane_crater:warning$	escape-building
+row_lane_crater_active	the lane crater is at full strength near her	src/events/data/event_catalogue.gd _lane_crater(); src/events/simulation/event_instance.gd _transition()	^row:lane_crater:active$	escape-building
+row_impact_crater_warning	the impact crater warns near her	src/events/data/event_catalogue.gd _impact_crater(); src/events/simulation/event_instance.gd _transition()	^row:impact_crater:warning$	escape-building
+row_impact_crater_active	the impact crater is at full strength near her	src/events/data/event_catalogue.gd _impact_crater(); src/events/simulation/event_instance.gd _transition()	^row:impact_crater:active$	escape-building
+row_masked_pursuer_warning	the masked pursuer warns near her	src/events/data/event_catalogue.gd _masked_pursuer(); src/events/simulation/event_instance.gd _transition()	^row:masked_pursuer:warning$	escape-building
+row_masked_pursuer_active	the masked pursuer is at full strength near her	src/events/data/event_catalogue.gd _masked_pursuer(); src/events/simulation/event_instance.gd _transition()	^row:masked_pursuer:active$	escape-building
+row_masked_pursuer_leaving	the masked pursuer leaves, near her	src/events/data/event_catalogue.gd _masked_pursuer(); src/events/simulation/event_instance.gd _transition()	^row:masked_pursuer:leaving$	escape-building
+row_basement_steam_warning	the basement steam warns near her	src/events/data/event_catalogue.gd _basement_steam(); src/events/simulation/event_instance.gd _transition()	^row:basement_steam:warning$	escape-building
+row_basement_steam_active	the basement steam is at full strength near her	src/events/data/event_catalogue.gd _basement_steam(); src/events/simulation/event_instance.gd _transition()	^row:basement_steam:active$	escape-building
+row_pelican_warning	the rare cyclist drawn as a pelican warns near her	src/events/simulation/event_instance.gd is_drawn_as_a_pelican()	^row:pelican:warning$|^signal:pelican_sighted 	an-event,events-sent-to-her
+row_pelican_active	the rare cyclist drawn as a pelican is at full strength near her	src/events/simulation/event_instance.gd is_drawn_as_a_pelican()	^row:pelican:active$|^signal:pelican_sighted 	an-event,events-sent-to-her
+row_pelican_leaving	the rare cyclist drawn as a pelican leaves, near her	src/events/simulation/event_instance.gd is_drawn_as_a_pelican()	^row:pelican:leaving$|^signal:pelican_sighted 	an-event,events-sent-to-her
+lesson_day_3_dog	day 3's lesson dog comes at her	src/events/data/event_catalogue.gd lesson_of()	^signal:pursuit_began charging_dog_tutorial$	events-that-chase,hints
+win_day_1	day 1 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 1 0 |^log:day 1: home WON	day-flow,rigs
+win_day_2	day 2 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 2 0 |^log:day 2: home WON	day-flow,rigs
+win_day_3	day 3 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 3 0 |^log:day 3: home WON	day-flow,rigs
+win_day_4	day 4 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 4 0 |^log:day 4: home WON	day-flow,rigs
+win_day_5	day 5 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 5 0 |^log:day 5: home WON	day-flow,rigs
+win_day_6	day 6 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 6 0 |^log:day 6: home WON	day-flow,rigs
+win_day_7	day 7 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 7 0 |^log:day 7: home WON	day-flow,rigs
+win_day_8	day 8 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 8 0 |^log:day 8: home WON	day-flow,rigs
+win_day_9	day 9 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 9 0 |^log:day 9: home WON	day-flow,rigs
+win_day_10	day 10 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 10 0 |^log:day 10: home WON	day-flow,rigs
+win_day_11	day 11 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 11 0 |^log:day 11: home WON	day-flow,rigs
+win_day_12	day 12 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 12 0 |^log:day 12: home WON	day-flow,rigs
+win_day_13	day 13 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 13 0 |^log:day 13: home WON	day-flow,rigs
+win_day_14	day 14 is walked and won	src/day/day_controller.gd; src/run/day_end.gd	^signal:day_ended 14 0 |^log:day 14: home WON	day-flow,rigs
+lose_to_car	a car runs her over	src/crowd/crowd.gd check_for_a_car()	^signal:day_ended \d+ 3 car |^log:lost [a-z_]+ after [0-9.]+s to car 	cars,day-flow
+lose_to_unmarked_van	the unmarked van runs her over	src/events/simulation/event_instance.gd loss_cause()	^signal:day_ended \d+ 3 unmarked-van |^log:lost [a-z_]+ after [0-9.]+s to unmarked-van 	events-that-drive-or-leave,day-flow
+lose_to_vans_man	the man out of the unmarked van catches her	src/events/simulation/event_instance.gd loss_cause()	^signal:day_ended \d+ 3 abduction |^log:lost [a-z_]+ after [0-9.]+s to abduction 	events-that-chase,day-flow
+lose_to_pelican	the pelican strikes her	src/events/simulation/event_manager.gd check_hard_fails()	^signal:day_ended \d+ 3 pelican |^log:lost [a-z_]+ after [0-9.]+s to pelican 	events-sent-to-her,day-flow
+lose_to_park_cordon	she is shut inside the taped park	src/resistance/park_cordon.gd	^signal:day_ended \d+ 3 park-cordon |^log:lost [a-z_]+ after [0-9.]+s to park-cordon 	the-cordon,day-flow
+lose_to_cyclist	the cyclist ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 cyclist |^log:lost [a-z_]+ after [0-9.]+s to cyclist 	an-event,day-flow
+lose_to_reversing_lorry	the reversing lorry ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 reversing-lorry |^log:lost [a-z_]+ after [0-9.]+s to reversing-lorry 	an-event,day-flow
+lose_to_charging_dog	the charging dog ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 charging-dog |^log:lost [a-z_]+ after [0-9.]+s to charging-dog 	events-that-chase,day-flow
+lose_to_door_guard	the door guard ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 door-guard |^log:lost [a-z_]+ after [0-9.]+s to door-guard 	events-that-chase,day-flow
+lose_to_alley_robbery	the alley robbery ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 alley-robbery |^log:lost [a-z_]+ after [0-9.]+s to alley-robbery 	events-that-chase,day-flow
+lose_to_firefight	the firefight ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 firefight |^log:lost [a-z_]+ after [0-9.]+s to firefight 	an-event,day-flow
+lose_to_robber_giving_chase	the robber giving chase ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 robber-giving-chase |^log:lost [a-z_]+ after [0-9.]+s to robber-giving-chase 	events-that-chase,day-flow
+lose_to_van_guard_giving_chase	the van guard giving chase ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 van-guard-giving-chase |^log:lost [a-z_]+ after [0-9.]+s to van-guard-giving-chase 	events-that-chase,day-flow
+lose_to_policeman_giving_chase	the policeman giving chase ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 policeman-giving-chase |^log:lost [a-z_]+ after [0-9.]+s to policeman-giving-chase 	events-that-chase,day-flow
+lose_to_guardsman_giving_chase	the guardsman giving chase ends the day	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 guardsman-giving-chase |^log:lost [a-z_]+ after [0-9.]+s to guardsman-giving-chase 	events-that-chase,day-flow
+lose_to_masked_man	the masked man takes her in the escape	src/events/simulation/event_instance.gd is_lethal_at()	^signal:day_ended \d+ 3 masked-pursuer |^log:lost [a-z_]+ after [0-9.]+s to masked-pursuer 	escape-building,day-flow
+lose_crying_crowd	she cries, fed most by the crowd	src/day/loss_cause.gd	^signal:day_ended \d+ 1 crowd |^log:lost [a-z_]+ after [0-9.]+s to crowd 	her,walkers
+lose_crying_traffic	she cries, fed most by traffic	src/day/loss_cause.gd	^signal:day_ended \d+ 1 traffic |^log:lost [a-z_]+ after [0-9.]+s to traffic 	her,cars
+lose_crying_self	she cries from running or the alley	src/day/loss_cause.gd	^signal:day_ended \d+ 1 self |^log:lost [a-z_]+ after [0-9.]+s to self 	her
+lose_crying_event	she cries, fed most by one event	src/day/loss_cause.gd	^signal:day_ended \d+ 1 (?!crowd |traffic |self )\S+ |^log:lost lost_crying after [0-9.]+s to (?!crowd |traffic |self )	her,an-event
+lose_timeout	dusk falls with her still out	src/day/day_controller.gd tick()	^signal:day_ended \d+ 2 |^log:lost lost_timeout 	day-flow
+lose_nerve_back_to_checkpoint	the last nerve sends a normal run back to its checkpoint	src/run/run_calendar.gd finish_day()	^signal:went_back_to_a_checkpoint 	day-flow,saves-and-counts
+ending_bad	the run ends with the nerves gone (bad ending)	src/run/run_calendar.gd	^signal:run_ended 1$	day-flow,screens
+ending_neutral	day 14 survived with the tasks unfinished (neutral ending)	src/run/run_calendar.gd	^signal:run_ended 2$	day-flow,screens
+ending_good	all tasks and the sabotage done (good ending)	src/run/run_calendar.gd	^signal:run_ended 3$	day-flow,resistance,screens
+run_hard_mode	a run on hard mode is begun	src/main.gd _on_title_start()	^signal:run_mode_chosen true 	day-flow,screens
+run_normal_mode	a run on normal mode is begun	src/main.gd _on_title_start()	^signal:run_mode_chosen false 	day-flow,screens
+run_restarted	she holds restart and begins again	src/main.gd _restart_run()	^signal:run_restarted 	the-game,saves-and-counts
+save_written	the game is saved	src/autoload/game_save.gd write()	^signal:save_written |^log:save wrote	saves-and-counts
+escape_begun	a won day 14 hands over to the escape	src/main.gd _ready()	^signal:escape_begun 	escape-building,day-flow
+escape_building_left	she leaves the building by its service exit	src/interior/interior_scene.gd	^signal:escape_city_entered 	escape-building
+escape_lost_building	the escape's building is lost and begun again	src/main.gd	^signal:escape_lost 1 	escape-building,day-flow
+escape_lost_city	the escape's city is lost and begun again	src/main.gd	^signal:escape_lost 2 	escape-building,day-flow
+escape_out_tunnel	she gets out by the tunnel	src/city/city_exit.gd	^signal:escape_out 0$	escape-building
+escape_out_bridge	she gets out by the bridge	src/city/city_exit.gd	^signal:escape_out 1$	escape-building
+room_building_walked	the building's stairwells and halls are walked (by rules only)	src/finale/building_plan.gd	^signal:escape_begun 	escape-building
+room_fire_in_shaft	the fire that shuts a stair shaft is met (by rules only)	src/finale/building_plan.gd	^row:burning_building:	escape-building
+room_rat_in_basement	the rat in the basement is met (by rules only)	src/finale/building_plan.gd	^row:alley_mouse:active$	escape-building
+room_masked_man_on_stairs	the masked man is set off on the stairs (by rules only)	src/finale/building_plan.gd	^behaviour:set_off_run masked_pursuer$	escape-building
+room_carrying	she carries the baby in her arms (by rules only)	src/finale/building_plan.gd	^her:carrying$	escape-building
+does_barrier_post	a roadblock's guard walks out from his barrier	src/events/simulation/behaviours/	^behaviour:barrier_post 	events-that-chase
+does_far_guard	the guard at a roadblock's far post walks away too	src/events/simulation/behaviours/	^behaviour:roadblock_far_guard 	events-that-chase
+does_bump	a figure of an event is walked into and steps aside	src/events/simulation/behaviours/	^behaviour:bump 	an-event
+does_car_driving	an event's car drives	src/events/simulation/behaviours/	^behaviour:car_driving 	events-that-drive-or-leave
+does_car_stands_for_her	an event's car stands for her	src/events/simulation/behaviours/	^behaviour:car_stands_for_her 	events-that-drive-or-leave
+does_car_berth	an event's car moves over to pass her at the curb	src/events/simulation/behaviours/	^behaviour:car_berth 	events-that-drive-or-leave
+does_departure	an event that is over goes away	src/events/simulation/behaviours/	^behaviour:departure 	events-that-drive-or-leave
+does_door_queue	an event's figure queues at a checkpoint hut	src/events/simulation/behaviours/	^behaviour:door_queue 	events-that-drive-or-leave,walkers
+does_flock	a flock goes up	src/events/simulation/behaviours/	^behaviour:flock 	events-that-chase
+does_grab_running	a van's man runs at a passer-by	src/events/simulation/behaviours/	^behaviour:grab_running 	events-that-chase
+does_grab_holding	a van's man holds a passer-by	src/events/simulation/behaviours/	^behaviour:grab_holding |^signal:passer_by_taken |^log:taken '[^']+' takes a passer-by	events-that-chase,walkers
+does_hold	an event holds her (a talk or a hut)	src/events/simulation/behaviours/	^behaviour:hold 	events-that-chase,her
+does_investigation	a vehicle investigates and lets a man out	src/events/simulation/behaviours/	^behaviour:investigation 	events-that-drive-or-leave,events-that-chase
+does_notice_run	a waiting thing notices her and runs its course	src/events/simulation/behaviours/	^behaviour:notice_run 	an-event
+does_officer_stops_her	a man on foot stops her without ending the day	src/events/simulation/behaviours/	^behaviour:officer_stops_her 	events-that-chase,her
+does_officer_walks_back	a man walks back to his vehicle	src/events/simulation/behaviours/	^behaviour:officer_walks_back 	events-that-chase
+does_pursuit	a pursuer comes for her	src/events/simulation/behaviours/	^behaviour:pursuit |^signal:pursuit_began 	events-that-chase
+does_pursuit_warned	a pursuer raises its warning	src/events/simulation/behaviours/	^signal:pursuit_warned 	events-that-chase
+does_pursuit_given_up	she outruns a pursuer and it gives up	src/events/simulation/behaviours/	^behaviour:pursuit_given_up |^signal:pursuit_ended \S+ true$	events-that-chase,her
+does_pursuit_ended	a charge runs out without being outrun	src/events/simulation/behaviours/	^signal:pursuit_ended \S+ false$	events-that-chase
+does_pursuit_cut_short	a charge is still on when the day ends otherwise	src/events/simulation/behaviours/	^signal:pursuit_cut_short 	events-that-chase,day-flow
+does_route_walk	an event follows its route or paces	src/events/simulation/behaviours/	^behaviour:route_walk 	events-that-drive-or-leave
+does_seen_warning	a warning that waits to be seen has run	src/events/simulation/behaviours/	^behaviour:seen_warning 	an-event
+does_set_off_run	a row a place set off runs at her	src/events/simulation/behaviours/	^behaviour:set_off_run 	events-sent-to-her
+does_trail	something trails behind a mover (dog on its lead, children in a line)	src/events/simulation/behaviours/	^behaviour:trail 	events-that-drive-or-leave
+does_unreachable	a thing sent at her cannot reach her and is retired	src/events/simulation/behaviours/	^behaviour:unreachable 	events-sent-to-her
+does_trailing_back	a long vehicle's back follows its front	src/events/simulation/behaviours/	^behaviour:trailing_back 	events-that-drive-or-leave
+does_sighted_calls_in	a fire seen calls in the engine	src/events/simulation/behaviours/	^signal:event_sighted 	the-event-manager,events-sent-to-her
+does_lit_unmet	day 3's fire is lit off her path at dusk	src/events/simulation/behaviours/	^signal:event_lit_unmet 	the-event-manager
+does_encounter_seen	a thing is counted as seen	src/events/simulation/behaviours/	^signal:encounter_seen 	the-event-manager,saves-and-counts
+does_encounter_influenced	a thing is counted as having mattered	src/events/simulation/behaviours/	^signal:encounter_influenced 	the-event-manager,saves-and-counts
+does_encounter_passed	a thing is counted as left behind	src/events/simulation/behaviours/	^signal:encounter_passed 	the-event-manager,saves-and-counts
+car_near	a car drives near her	src/crowd/car_strategy.gd	^car:near$	cars,crowd-keeper
+car_brakes_for_her	a car brakes for her	src/crowd/car_strategy.gd way_past()	^car:brakes_for_her$	cars,crowd-keeper
+car_passes_without_braking	a car passes within 128 px of her at speed without braking	src/crowd/car_strategy.gd	^car:passes_her_without_braking$	cars,crowd-keeper
+car_stands	a car stands	src/crowd/car_strategy.gd	^car:standing$	cars,crowd-keeper
+car_waits_for_people	a car waits for people at a crosswalk	src/crowd/people_on_the_road.gd	^car:waits_for_people$	cars,crowd-keeper
+car_waits_at_red	a car waits at a red light	src/city/traffic_signals.gd	^car:waits_at_a_red_light$	cars,crowd-keeper
+car_turns	a car turns at a junction	src/crowd/car_strategy.gd (car_turn.gd)	^car:turns$	cars,crowd-keeper
+car_turns_round	a car turns round in the street	src/crowd/car_strategy.gd TurnRoundCause	^car:turns_round$	cars,crowd-keeper
+car_gives_way	a car gives way at a junction	src/crowd/lane_mover.gd junction_hold	^car:gives_way_at_a_junction$	cars,crowd-keeper
+car_waits_at_gate	a car waits at a checkpoint's gate	src/crowd/lane_mover.gd gate_hold	^car:waits_at_a_gate$	cars,crowd-keeper
+car_queues	a car queues behind a slower one	src/crowd/lane_mover.gd	^car:queues_behind_another$	cars,crowd-keeper
+car_horn	a car sounds its horn at her	src/crowd/crowd.gd	^car:sounds_its_horn$|^signal:car_near_miss 	cars,crowd-keeper
+walker_near	a walker is near her	src/crowd/walker_strategy.gd	^walker:near$	walkers
+walker_close	a walker comes within 40 px of her	src/crowd/walker_strategy.gd	^walker:close$	walkers
+walker_bumped	she walks into a walker	src/crowd/walker_strategy.gd	^signal:crowd_bumped |^log:crowd walked into somebody	walkers,her
+walker_stands	a walker stands still	src/crowd/walker_strategy.gd	^walker:stands$	walkers
+walker_waits_at_curb	a walker waits at the curb before crossing	src/crowd/walker_strategy.gd	^walker:waits_at_the_curb$	walkers
+walker_steps_aside	a walker steps aside for her	src/crowd/walker_strategy.gd	^walker:steps_aside$	walkers
+walker_hurries	a walker hurries out of her way	src/crowd/walker_strategy.gd	^walker:hurries_out_of_the_way$	walkers
+walker_detours	a walker goes round something on the sidewalk	src/crowd/walker_strategy.gd	^walker:detours$	walkers
+walker_way_shut	a walker finds its way shut and turns back	src/crowd/walker_strategy.gd	^walker:finds_the_way_shut$	walkers,closures-and-regions
+walker_startled	a walker is startled (bumped or by a horn)	src/crowd/walker_strategy.gd	^walker:startled$	walkers
+walker_door_waits	a walker queues at a hut	src/crowd/walker_strategy.gd	^walker:door:waiting$	walkers
+walker_door_inside	a walker is inside a hut	src/crowd/walker_strategy.gd	^walker:door:inspection$	walkers
+walker_door_emerges	a walker comes out the far side of a hut	src/crowd/walker_strategy.gd	^walker:door:emerging$	walkers
+door_region_near	a door of a region wall is near her	src/routes/region_planner.gd	^door:near$	closures-and-regions,the-event-manager
+wall_region_near	the region wall is near her	src/routes/region_planner.gd	^wall:near$	closures-and-regions
+seal_near	a seal across a street is near her	src/routes/seal_planner.gd	^seal:near$	seals
+door_hut_inspects_her	a checkpoint hut inspects her	src/events/simulation/checkpoint_controller.gd	^log:checkpoint .* released on the |^signal:player_detained checkpoint_hut$	events-that-chase,her
+door_hut_walked_through	she walks through a hut without inspection	src/events/simulation/checkpoint_controller.gd	^log:checkpoint .* walked through	events-that-chase
+door_hut_warns	a hut's guard warns her back across the line	src/events/simulation/checkpoint_controller.gd warn_at_the_doors()	^log:checkpoint .* warns her	events-that-chase
+door_hut_warning_called_off	the warning at a hut is called off	src/events/simulation/checkpoint_controller.gd	^log:checkpoint the crossing's warning is called off	events-that-chase
+door_task_crossing	she crosses the district door the task asks for	src/resistance/resistance_director.gd	^log:contact step \d+: she crossed the district door	resistance
+door_home_in	she comes home through her door	src/day/doorstep_hold.gd	^signal:day_ended \d+ 0 |^log:home 	day-flow
+door_home_out	she steps out of her door at dawn	src/day/door_step_out.gd	^log:start doorstep	day-flow
+talk_chatting_mother	the neighbour mother stops her to chat	src/events/simulation/behaviours/event_hold.gd	^signal:player_detained chatting_mother$|^log:chat 	events-that-chase,her
+closure_roadworks	she sees a street closed: roadworks	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the roadworks on 	closures-and-regions,street-things
+closure_fallen_tree	she sees a street closed: fallen tree	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the fallen tree on 	closures-and-regions,street-things
+closure_accident	she sees a street closed: accident	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the accident on 	closures-and-regions,street-things
+closure_cordoned_off	she sees a street closed: cordoned off	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the cordoned off on 	closures-and-regions,street-things
+closure_collapsed	she sees a street closed: collapsed	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the collapsed on 	closures-and-regions,street-things
+closure_park_closed	she sees a street closed: park closed	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the park closed on 	closures-and-regions,street-things
+closure_crane	she sees a street closed: crane	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the crane on 	closures-and-regions,street-things
+her_walks	she walks	src/player/stroller.gd	^her:walking$	her
+her_stands	she stands still	src/player/stroller.gd is_idle()	^her:standing$	her
+her_runs	she runs	src/player/stroller.gd run_excess_ratio()	^her:running$|^signal:run_bout_began 	her
+her_slides	she slides along a wall or body	src/player/stroller.gd (move_and_slide)	^her:slides$	her,slide
+her_blocked	she pushes and does not move	src/telemetry/telemetry_observer.gd _watch_blocked()	^her:blocked$|^log:blocked 	her,slide
+her_shoved	she is shoved off her line	src/player/stroller.gd shove()	^her:shoved$	her
+her_held	she is held	src/player/stroller.gd detain()	^her:detained$	her
+her_led	she is led	src/player/stroller.gd lead()	^her:led$	her
+her_hidden	she is hidden inside a hut	src/player/stroller.gd hide_for_inspection()	^her:hidden$	her
+her_moved	she is put down somewhere else	src/player/stroller.gd teleport_to()	^her:moved$	her
+her_camera_focused	the camera looks at something for her	src/player/stroller.gd focus_camera_on()	^her:camera_focused$	her
+her_alert_soon	the mark over her head says soon	src/player/stroller.gd warn()	^her:alert:soon$	her
+her_alert_now	the mark over her head says now	src/player/stroller.gd warn()	^her:alert:now$	her
+her_tears_poster	she tears a poster	src/city/poster_walls.gd _push_to_tear()	^signal:poster_torn |^log:scar she tears	her
+her_tear_brings_pursuit	a torn poster brings a pursuer	src/events/simulation/event_manager.gd send_a_pursuer()	^signal:poster_pursuit_sent 	her
+her_crosses_road	she steps onto the road	src/day/day_controller.gd tick()	^signal:road_entered |^log:cross 	her
+her_reaches_calm	she steps onto calm ground	src/day/day_controller.gd tick()	^signal:calm_ground_entered |^log:calm 	her
+her_on_sidewalk	she walks on sidewalk	src/city/city_map.gd tile_type_at_world()	^her:on:sidewalk$	her,facts
+her_on_road	she walks on road	src/city/city_map.gd tile_type_at_world()	^her:on:road$	her,facts
+her_on_crossing	she walks on crossing	src/city/city_map.gd tile_type_at_world()	^her:on:crossing$	her,facts
+her_on_park	she walks on park	src/city/city_map.gd tile_type_at_world()	^her:on:park$	her,facts
+her_on_square	she walks on square	src/city/city_map.gd tile_type_at_world()	^her:on:square$	her,facts
+her_on_alley	she walks on alley	src/city/city_map.gd tile_type_at_world()	^her:on:alley$	her,facts
+her_on_playground	she walks on playground	src/city/city_map.gd tile_type_at_world()	^her:on:playground$	her,facts
+her_on_home	she walks on home	src/city/city_map.gd tile_type_at_world()	^her:on:home$	her,facts
+her_on_forest	she walks on forest	src/city/city_map.gd tile_type_at_world()	^her:on:forest$	her,facts
+her_on_quiet_square	she walks on quiet square	src/city/city_map.gd tile_type_at_world()	^her:on:quiet_square$	her,facts
+her_on_courtyard	she walks on courtyard	src/city/city_map.gd tile_type_at_world()	^her:on:courtyard$	her,facts
+her_on_spoiled	she walks on spoiled	src/city/city_map.gd tile_type_at_world()	^her:on:spoiled$	her,facts
+baby_awake	the baby is awake	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:awake$	her
+baby_asleep	the baby falls asleep	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:asleep$|^signal:return_phase_started |^log:asleep 	her
+baby_woken	the sleeping baby wakes	src/player/baby.gd _update_excitement(), _update_sleepiness()	^log:woke 	her
+baby_crying	the baby cries	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:crying$|^signal:baby_state_changed 2$	her
+baby_unsettled	the cue says unsettled	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:cue:unsettled$	her
+baby_nearly_crying	the cue says nearly crying	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:cue:nearly_crying$	her
+baby_stirring	the cue says stirring in sleep	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:cue:stirring$	her
+baby_stall_too_excited	sleep stands: too excited	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:too excited$	her
+baby_stall_standing	sleep drains: standing still	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:standing still$	her
+baby_stall_running	sleep stands: running	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:running$	her
+baby_fed_by_running_or_alley	her own running or the alley wakes the meter	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:fed_by_her_own_running_or_the_alley$	her
+baby_fed_by_event	an event's field reaches her and feeds the meter	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:fed_by_row:	her
+baby_soothed_in_park	she walks calm ground with the baby awake	src/player/baby.gd _update_excitement(), _update_sleepiness()	^log:calm 	her
+task_1_offered	the first chalk mark (day 6): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 1$|^log:contact step 1 on offer	resistance
+task_1_seen	the first chalk mark (day 6): noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 1$|^log:contact step 1 seen	resistance
+task_1_moved	the first chalk mark (day 6): moves, never seen	src/resistance/resistance_director.gd	^log:contact step 1 moved to	resistance
+task_1_done	the first chalk mark (day 6): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 1$|^log:contact step 1 completed	resistance
+task_1_failed	the first chalk mark (day 6): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 1$	resistance
+task_2_offered	the note for the stranger who shouts (day 6): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 2$|^log:contact step 2 on offer	resistance
+task_2_done	the note for the stranger who shouts (day 6): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 2$|^log:contact step 2 completed	resistance
+task_2_failed	the note for the stranger who shouts (day 6): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 2$	resistance
+task_3_offered	the mark of day 7: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 3$|^log:contact step 3 on offer	resistance
+task_3_seen	the mark of day 7: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 3$|^log:contact step 3 seen	resistance
+task_3_moved	the mark of day 7: moves unseen	src/resistance/resistance_director.gd	^log:contact step 3 moved to	resistance
+task_3_done	the mark of day 7: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 3$|^log:contact step 3 completed	resistance
+task_3_failed	the mark of day 7: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 3$	resistance
+task_4_offered	the package for the delivery van (day 7): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 4$|^log:contact step 4 on offer	resistance
+task_4_done	the package for the delivery van (day 7): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 4$|^log:contact step 4 completed	resistance
+task_4_failed	the package for the delivery van (day 7): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 4$	resistance
+task_5_offered	the mark of day 8: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 5$|^log:contact step 5 on offer	resistance
+task_5_seen	the mark of day 8: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 5$|^log:contact step 5 seen	resistance
+task_5_moved	the mark of day 8: moves unseen	src/resistance/resistance_director.gd	^log:contact step 5 moved to	resistance
+task_5_done	the mark of day 8: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 5$|^log:contact step 5 completed	resistance
+task_5_failed	the mark of day 8: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 5$	resistance
+task_6_offered	the burnt shell's door (day 8): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 6$|^log:contact step 6 on offer	resistance
+task_6_done	the burnt shell's door (day 8): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 6$|^log:contact step 6 completed	resistance
+task_6_failed	the burnt shell's door (day 8): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 6$	resistance
+task_7_offered	the mark of day 9: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 7$|^log:contact step 7 on offer	resistance
+task_7_seen	the mark of day 9: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 7$|^log:contact step 7 seen	resistance
+task_7_moved	the mark of day 9: moves unseen	src/resistance/resistance_director.gd	^log:contact step 7 moved to	resistance
+task_7_done	the mark of day 9: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 7$|^log:contact step 7 completed	resistance
+task_7_failed	the mark of day 9: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 7$	resistance
+task_8_offered	the crossing through a district door (day 9): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 8$|^log:contact step 8 on offer	resistance
+task_8_done	the crossing through a district door (day 9): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 8$|^log:contact step 8 completed	resistance
+task_8_failed	the crossing through a district door (day 9): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 8$	resistance
+task_9_offered	the mark of day 10: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 9$|^log:contact step 9 on offer	resistance
+task_9_seen	the mark of day 10: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 9$|^log:contact step 9 seen	resistance
+task_9_moved	the mark of day 10: moves unseen	src/resistance/resistance_director.gd	^log:contact step 9 moved to	resistance
+task_9_done	the mark of day 10: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 9$|^log:contact step 9 completed	resistance
+task_9_failed	the mark of day 10: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 9$	resistance
+task_10_offered	warning the neighbor (day 10): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 10$|^log:contact step 10 on offer	resistance
+task_10_done	warning the neighbor (day 10): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 10$|^log:contact step 10 completed	resistance
+task_10_failed	warning the neighbor (day 10): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 10$	resistance
+task_11_offered	the mark of day 11: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 11$|^log:contact step 11 on offer	resistance
+task_11_seen	the mark of day 11: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 11$|^log:contact step 11 seen	resistance
+task_11_moved	the mark of day 11: moves unseen	src/resistance/resistance_director.gd	^log:contact step 11 moved to	resistance
+task_11_done	the mark of day 11: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 11$|^log:contact step 11 completed	resistance
+task_11_failed	the mark of day 11: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 11$	resistance
+task_12_offered	silencing the mast (day 11): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 12$|^log:contact step 12 on offer	resistance
+task_12_done	silencing the mast (day 11): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 12$|^log:contact step 12 completed	resistance
+task_12_failed	silencing the mast (day 11): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 12$	resistance
+task_13_offered	the mark of day 12: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 13$|^log:contact step 13 on offer	resistance
+task_13_seen	the mark of day 12: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 13$|^log:contact step 13 seen	resistance
+task_13_moved	the mark of day 12: moves unseen	src/resistance/resistance_director.gd	^log:contact step 13 moved to	resistance
+task_13_done	the mark of day 12: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 13$|^log:contact step 13 completed	resistance
+task_13_failed	the mark of day 12: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 13$	resistance
+task_14_offered	the park's swing (day 12): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 14$|^log:contact step 14 on offer	resistance
+task_14_done	the park's swing (day 12): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 14$|^log:contact step 14 completed	resistance
+task_14_failed	the park's swing (day 12): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 14$	resistance
+task_15_offered	the mark of day 13: on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 15$|^log:contact step 15 on offer	resistance
+task_15_seen	the mark of day 13: noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 15$|^log:contact step 15 seen	resistance
+task_15_moved	the mark of day 13: moves unseen	src/resistance/resistance_director.gd	^log:contact step 15 moved to	resistance
+task_15_done	the mark of day 13: completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 15$|^log:contact step 15 completed	resistance
+task_15_failed	the mark of day 13: the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 15$	resistance
+task_16_offered	the roadblock (day 13): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 16$|^log:contact step 16 on offer	resistance
+task_16_done	the roadblock (day 13): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 16$|^log:contact step 16 completed	resistance
+task_16_failed	the roadblock (day 13): the day ends with it unmet	src/resistance/resistance_director.gd	^signal:resistance_step_failed 16$	resistance
+task_17_offered	the last night's sabotage (day 14): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 17$|^log:contact step 17 on offer	resistance
+task_17_done	the last night's sabotage (day 14): completed	src/resistance/resistance_director.gd	^signal:resistance_step_completed 17$|^log:contact step 17 completed	resistance
+task_guarded_by_robber	a robber stands guard over a mark	src/resistance/resistance_director.gd	^log:roll .* guarded \(	resistance,events-that-chase
+task_guard_sent_after_her	a task's guard is sent after her	src/resistance/resistance_director.gd	^log:roll task handed over: .* sent after her	resistance,events-that-chase
+task_package_heavier	the package weighs her down	src/resistance/resistance_director.gd	^log:contact the package is heavier now	resistance,her
+task_neighbor_runs	the warned neighbor runs	src/resistance/resistance_director.gd	^log:contact the neighbor is warned and runs	resistance
+task_neighbor_taken	the neighbor is taken with the raid	src/resistance/resistance_director.gd	^log:contact the neighbor is taken	resistance
+task_mast_silenced	a mast is silenced for the run	src/resistance/resistance_director.gd	^log:contact mast .* is silenced	resistance,the-event-manager
+task_shouter_leaves	the man who took the note stops shouting and leaves	src/resistance/resistance_director.gd	^log:contact he stops shouting and leaves	resistance
+task_park_cordon_taped	the park is taped off round her	src/resistance/resistance_director.gd	^log:contact .*cordon	the-cordon,resistance
+task_boom_guard	a door's guard comes after a task done under the boom	src/resistance/resistance_director.gd	^log:roll task done under the boom	resistance,events-that-chase
+task_rigged_bag	the next events on her route come from a rigged bag	src/resistance/resistance_director.gd	^log:roll the next \d+ on her route are drawn from a rigged bag	dawn-draws,events-sent-to-her
+task_red_arrow_moves	the red arrow moves to a closer target	src/resistance/resistance_director.gd	^log:contact step \d+: the red arrow moves	resistance,screens
+task_roadblock_guard_warns	the roadblock's guard warns her after the task	src/resistance/resistance_director.gd	^log:roll the roadblock is done: the task's guard	resistance,events-that-chase
+hint_back_to_route	the thought over her head: back to route	src/player/hints/hint_watch.gd	^signal:thought_put_up back_to_route 	hints,screens
+hint_use_zebra	the thought over her head: use zebra	src/player/hints/hint_watch.gd	^signal:thought_put_up use_zebra 	hints,screens
+hint_turn_back	the thought over her head: turn back	src/player/hints/hint_watch.gd	^signal:thought_put_up turn_back 	hints,screens
+hint_cross_street	the thought over her head: cross street	src/player/hints/hint_watch.gd	^signal:thought_put_up cross_street 	hints,screens
+hint_walk_wide	the thought over her head: walk wide	src/player/hints/hint_watch.gd	^signal:thought_put_up walk_wide 	hints,screens
+hint_way_to_park	the thought over her head: way to park	src/player/hints/hint_watch.gd	^signal:thought_put_up way_to_park 	hints,screens
+hint_chalk_mark	the thought over her head: chalk mark	src/player/hints/hint_watch.gd	^signal:thought_put_up chalk_mark 	hints,screens
+hint_walk_through_hut	the thought over her head: walk through hut	src/player/hints/hint_watch.gd	^signal:thought_put_up walk_through_hut 	hints,screens
+hint_turn_here	the thought over her head: turn here	src/player/hints/hint_watch.gd	^signal:thought_put_up turn_here 	hints,screens
+hint_head_home	the thought over her head: head home	src/player/hints/hint_watch.gd	^signal:thought_put_up head_home 	hints,screens
+hint_about_cross	the thought about crossing for a thing	src/routes/tutorial_route.gd; src/player/hints/	^signal:thought_put_up \S+ cross 	hints,routes
+hint_about_keep_away	the thought about keeping away from a thing	src/routes/tutorial_route.gd; src/player/hints/	^signal:thought_put_up \S+ keep_away 	hints,routes
+hint_shut_way	the thought that her way is shut	src/routes/tutorial_route.gd; src/player/hints/	^signal:thought_put_up \S+ shut_way 	hints,routes
+hint_fades	a thought fades	src/routes/tutorial_route.gd; src/player/hints/	^signal:thought_leaving 	hints,routes
+hint_taken_down	a thought comes down	src/routes/tutorial_route.gd; src/player/hints/	^signal:thought_taken_down 	hints,routes
+lesson_day_1_events	day 1's laid events stand on its route	src/routes/tutorial_route.gd; src/player/hints/	^log:plan day 1's tutorial	hints,routes
+lesson_day_2_events	day 2's laid events stand on its route	src/routes/tutorial_route.gd; src/player/hints/	^log:plan day 2's tutorial	hints,routes
+lesson_place_junction	day 2's walk: the junction at the remembered park	src/routes/tutorial_route.gd; src/player/hints/	^signal:tutorial_place_entered 1$	hints,routes
+lesson_place_remembered_park	day 2's walk: the remembered park	src/routes/tutorial_route.gd; src/player/hints/	^signal:tutorial_place_entered 2$	hints,routes
+lesson_place_dead_end	day 2's walk: the dead end past it	src/routes/tutorial_route.gd; src/player/hints/	^signal:tutorial_place_entered 3$	hints,routes
+lesson_place_route_park	day 2's walk: the route's own park	src/routes/tutorial_route.gd; src/player/hints/	^signal:tutorial_place_entered 4$	hints,routes
+blackout_dark	the city goes dark	src/city/blackout.gd	^signal:city_gone_dark 	city-dressing,shadows
+blackout_quiet	the masts fall silent with the power	src/city/blackout.gd	^signal:city_went_quiet 	the-event-manager
+fire_scar_left	a fire leaves its burnt shell	src/events/simulation/event_reports.gd	^log:scar \S+ left at	the-event-manager,houses
+poster_crew_pastes	a poster crew starts pasting a wall	src/city/poster_walls.gd	^log:scar a poster crew .* starts pasting	city-dressing
+poster_crew_done	the crew has pasted its wall	src/city/poster_walls.gd	^log:scar the poster crew .* has pasted	city-dressing
+resistance_tags_stand	the resistance's tags stand on walls	src/city/graffiti.gd	^log:scar \d+ tags	city-dressing
+flow_title	the title screen stands	src/run/run_flow.gd	^flow:title$	screens,the-game
+flow_brief	a day's brief stands	src/run/run_flow.gd	^flow:brief$	screens
+flow_day_over	the day summary stands	src/run/run_flow.gd	^flow:day_over$	screens,day-flow
+flow_run_over	the game-over screen stands	src/run/run_flow.gd	^flow:run_over$	screens,day-flow
+flow_ending	an ending's screen stands	src/run/run_flow.gd	^flow:ending$	screens
+controls_joystick	the title is answered with the joystick	src/ui/title_screen.gd	^signal:controls_chosen true 	controls,screens
+controls_tap	the title is answered with tapping	src/ui/title_screen.gd	^signal:controls_chosen false false$	controls,screens
+controls_keys	the title is answered by a key	src/ui/title_screen.gd	^signal:controls_chosen false true$	controls,screens
