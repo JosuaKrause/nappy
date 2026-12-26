@@ -2,12 +2,14 @@
 
 use super::listen::Heard;
 use super::storage::said;
+use crate::sheets::NO_ANSWER_AFTER_MS;
 use paint::SheetId;
 use std::cell::RefCell;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use web_sys::{
-    Blob, ColorSpaceConversion, ImageBitmap, ImageBitmapOptions, PremultiplyAlpha, Response, Window,
+    AbortSignal, Blob, ColorSpaceConversion, ImageBitmap, ImageBitmapOptions, PremultiplyAlpha,
+    RequestInit, Response, Window,
 };
 
 /// Calls one of the two once `asked` is answered.
@@ -39,7 +41,11 @@ pub(super) fn fetch_a_picture(
         let heard = Rc::clone(heard);
         move |answer: Result<ImageBitmap, String>| heard.borrow_mut().sheets.push((sheet, answer))
     };
-    let (window, asked) = (window.clone(), Ok(window.fetch_with_str(address)));
+    // The signal ends the fetch and the reading of what it brought alike.
+    let how = RequestInit::new();
+    how.set_signal(Some(&AbortSignal::timeout_with_u32(NO_ANSWER_AFTER_MS)));
+    let asked = Ok(window.fetch_with_str_and_init(address, &how));
+    let window = window.clone();
     let (no_answer, no_file, no_picture) = (tell.clone(), tell.clone(), tell.clone());
     let decode = move |blob: JsValue| {
         let how = ImageBitmapOptions::new();

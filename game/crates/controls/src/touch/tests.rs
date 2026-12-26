@@ -233,6 +233,9 @@ fn two_quick_presses_near_each_other_run() {
         "too late"
     );
     assert!(!second(10.0, DOUBLE_TAP_DISTANCE + 5.0), "too far");
+    // The old game's 60 px, written out, since this game is held to it.
+    assert!(second(10.0, 60.0));
+    assert!(!second(10.0, 61.0));
 }
 
 #[test]
@@ -358,6 +361,19 @@ fn a_finger_held_at_her_door_walks_her_as_play_begins() {
     play.controls
         .walk_with_the_held_finger(&play.now, &play.ground);
     assert!(play.walks(Vec2::LEFT), "from where the finger is by then");
+}
+
+#[test]
+fn a_finger_that_came_one_picture_before_play_began_walks_her() {
+    let mut play = joystick();
+    play.stop(true);
+    play.controls.wait_at_her_door();
+    play.down(FINGER, FOCUS_LEFT + Vec2::new(60.0, 0.0));
+    play.now.picture += 1;
+    play.stop(false);
+    play.controls
+        .walk_with_the_held_finger(&play.now, &play.ground);
+    assert!(play.walks(Vec2::RIGHT));
 }
 
 #[test]
@@ -594,4 +610,12 @@ fn a_second_finger_on_a_held_pause_steers() {
         play.take(ScreenInput::Up(FINGER, PAUSE_MIDDLE)),
         Some(Asked::Pause)
     );
+}
+
+/// The camera shows the ground at twice its size, so one px of the screen is half a px of the ground.
+#[test]
+fn a_press_half_a_px_of_ground_from_where_she_stands_still_points() {
+    let mut play = tap();
+    play.down(FINGER, play.on_her() + Vec2::new(1.0, 0.0));
+    assert!(play.walks(Vec2::RIGHT));
 }

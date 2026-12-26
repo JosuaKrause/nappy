@@ -7,6 +7,7 @@ mod old_database;
 mod promise;
 mod storage;
 
+use crate::away::{AWAY_SENTENCE, Away};
 use crate::sheets::SheetOrder;
 use crate::trouble::FAULT_NAME;
 use crate::{
@@ -44,6 +45,7 @@ struct Page {
     noise: Option<SheetId>,
     heard: Rc<RefCell<Heard>>,
     pace: Pace,
+    away: Away,
     picture: u64,
     store: KeptStore<Storage>,
     fault: Option<Fault>,
@@ -99,6 +101,7 @@ pub fn run(make: impl FnOnce(&Start) -> Setup) {
         setup,
         heard,
         pace: Pace::default(),
+        away: Away::default(),
         picture: 0,
         store: KeptStore::new(storage),
         fault: fault.as_deref().map(Fault::read),
@@ -136,9 +139,16 @@ fn go_round(window: &Window, mut page: Page) {
                 .expect("a window gives pictures");
         }
     };
+    let mut pictures = 0_u32;
     *next.borrow_mut() = Some(Closure::new(move |now: f64| {
         page.picture(now);
-        // Asked for last: a game that broke asks for no further picture.
+        // A game that broke asks for no further picture.
+        if HAS_BROKEN.with(Cell::get) {
+            return;
+        }
+        // The page's own script tells by this whether an error stopped the game or was another script's.
+        pictures = pictures.wrapping_add(1);
+        let _ = Reflect::set(&on, &"nappyPictures".into(), &pictures.into());
         ask(&on, &again);
     }));
     ask(window, &next);
@@ -153,8 +163,18 @@ impl Page {
         if self.card.is_lost() {
             // Nothing can be drawn and no step may go on unseen.
             self.pace.rest();
+            if self.away.wait(now) {
+                stop_with(&Fault {
+                    what: "the drawing surface did not come back".to_owned(),
+                    place: String::new(),
+                    build: self.setup.build.clone(),
+                });
+            } else {
+                self.say(Some(AWAY_SENTENCE.to_owned()));
+            }
             return;
         }
+        self.away.is_back();
         let fit = self.fit();
         let settled = self.store.take_settled();
         let mut lent = Lent {
@@ -336,7 +356,8 @@ fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValu
     Ok(())
 }
 
-/// One count for GoatCounter, whose script the page loads by itself. A page without it counts nothing.
+/// One count for GoatCounter. A page that has not loaded its script counts nothing: `index.html` loads none, and putting it
+/// there comes with the part that owns what is counted, `saves-and-counts`.
 fn count(window: &Window, name: &str) {
     let counted = || -> Result<(), JsValue> {
         let counter = Reflect::get(window, &"goatcounter".into())?;
@@ -374,39 +395,43 @@ thread_local! {
 /// A panic is kept and said before the page's code stops for good. What stops it without a panic, `index.html` says.
 fn say_a_fault_when_one_comes() {
     std::panic::set_hook(Box::new(|broke| {
-        if HAS_BROKEN.with(|has| has.replace(true)) {
-            return;
-        }
         let payload = broke.payload();
         let what = payload
             .downcast_ref::<&str>()
             .map(|text| (*text).to_owned());
         let what = what.or_else(|| payload.downcast_ref::<String>().cloned());
-        let fault = Fault {
+        stop_with(&Fault {
             what: what.unwrap_or_default(),
             place: broke
                 .location()
                 .map(ToString::to_string)
                 .unwrap_or_default(),
             build: BUILD.with(|name| name.borrow().clone()),
-        };
-        let Some(window) = web_sys::window() else {
-            return;
-        };
-        let _ = Storage::new(&window).set(FAULT_NAME, &fault.text());
-        count(&window, &format!("fault/{}", fault.place));
-        let says = window
-            .document()
-            .and_then(|page| page.get_element_by_id("says"));
-        if let Some(says) = says {
-            let has_begun = HAS_BEGUN.with(Cell::get);
-            says.set_text_content(Some(if has_begun {
-                FAULT_SENTENCE
-            } else {
-                NO_START_SENTENCE
-            }));
-            // The page's own script begins anew at the next tap where it reads this.
-            let _ = says.set_attribute("data-over", "yes");
-        }
+        });
     }));
+}
+
+/// The game is over for this visit: the first fault is kept for the next start, counted and said.
+fn stop_with(fault: &Fault) {
+    if HAS_BROKEN.with(|has| has.replace(true)) {
+        return;
+    }
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let _ = Storage::new(&window).set(FAULT_NAME, &fault.text());
+    count(&window, &format!("fault/{}", fault.place));
+    let says = window
+        .document()
+        .and_then(|page| page.get_element_by_id("says"));
+    if let Some(says) = says {
+        let has_begun = HAS_BEGUN.with(Cell::get);
+        says.set_text_content(Some(if has_begun {
+            FAULT_SENTENCE
+        } else {
+            NO_START_SENTENCE
+        }));
+        // The page's own script begins anew at the next press where it reads this.
+        let _ = says.set_attribute("data-over", "yes");
+    }
 }

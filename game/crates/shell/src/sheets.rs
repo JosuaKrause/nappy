@@ -5,6 +5,8 @@ use paint::SheetId;
 /// How long a sheet nobody draws from stays. She turns a corner and back, and a sheet fetched twice in a minute costs
 /// more than one held.
 const STAYS_MS: f64 = 30_000.0;
+/// A fetch nobody answers is given up after this, and counts as one that failed, so that it is asked for again.
+pub(crate) const NO_ANSWER_AFTER_MS: u32 = 30_000;
 /// How soon one that did not come is asked for again, once two tries right after each other failed.
 const AGAIN_AFTER_MS: f64 = 5_000.0;
 /// Bytes of one px once it is decoded, the one figure that says what a phone's memory has to bear.

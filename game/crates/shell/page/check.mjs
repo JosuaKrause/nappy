@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Plays the shell's try-out page in a headless Chrome and holds it to what only a browser can show: keys and fingers, the
-// store with a full and a broken save, the old game's files, sheets that come and do not, a surface that is taken away, a window
-// that changes its size, and a fault. The page draws through the card, so what it says of pixels is said of the card too.
+// store with a full and a broken save, the old game's files, sheets that come and do not, a surface that is taken away and one
+// that stays away, a window that changes its size, another script's error, and a fault. The page draws through the card, so
+// what it says of pixels is said of the card too.
 //
 //   tools/game.sh page one_box
 //   node game/crates/shell/page/check.mjs --browser /path/to/chrome [--profile <new folder>]
@@ -13,6 +14,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32, deflateSync } from 'node:zlib';
 
 const USAGE = 'usage: node check.mjs [--help|-h] --browser CHROME [--profile FOLDER]';
 const words = process.argv.slice(2), asked = {};
@@ -27,13 +29,32 @@ if (!asked.browser) { console.error(USAGE); process.exit(2); }
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const page = join(root, 'target/page/one_box');
 const sheet = await readFile(join(root, '../icon.png'));
+// The form of the database the old game's web page keeps its save in, as one was read from it.
+const [oldDatabase] = JSON.parse(await readFile(join(root, 'recordings/shell/old-database.json'), 'utf8'));
+// A picture wider than any card takes: 20,000 px by 1, of one gray.
+const wide = (() => {
+  const chunk = (name, data) => {
+    const body = Buffer.concat([Buffer.from(name), data]), out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(20000, 0);
+  head.writeUInt32BE(1, 4);
+  head.set([8, 0, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(Buffer.concat([Buffer.from([0]), Buffer.alloc(20000, 128)]))), chunk('IEND', Buffer.alloc(0))]);
+})();
 const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm' };
 const fetched = {};
 const server = createServer(async (request, answer) => {
   const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
   fetched[name] = (fetched[name] ?? 0) + 1;
+  if (name === 'never.png') return;
   try {
-    const body = name === 'sheet.png' || name === 'noise.png' ? sheet : await readFile(join(page, name.replaceAll('..', '')));
+    const made = { 'sheet.png': sheet, 'noise.png': sheet, 'wide.png': wide }[name];
+    const body = made ?? await readFile(join(page, name.replaceAll('..', '')));
     answer.writeHead(200, { 'content-type': KINDS[name.split('.').pop()] ?? 'image/png', 'cache-control': 'no-store' }).end(body);
   } catch { answer.writeHead(404).end(); }
 });
@@ -110,7 +131,9 @@ const logged = async (text) => {
     if (log.includes(text) || Date.now() > end) return log;
   }
 };
-const key = (type, code) => send('Input.dispatchKeyEvent', { type, code, key: code });
+const key = (type, code, autoRepeat = false) => send('Input.dispatchKeyEvent', { type, code, key: code, autoRepeat });
+const over = 'document.getElementById("says").dataset.over';
+const press = () => ask('dispatchEvent(new PointerEvent("pointerdown")); dispatchEvent(new PointerEvent("pointerup"))');
 
 let wrong = 0;
 const holds = (what, yes, seen = '') => { wrong += yes ? 0 : 1; console.log(`${yes ? 'ok  ' : 'FAIL'}  ${what}${yes ? '' : `: ${JSON.stringify(seen)}`}`); };
@@ -139,11 +162,19 @@ const cases = [
     const size = await canvasSize();
     holds('the picture has the px of the screen', size[0] === 1000 && size[1] === 2150, size);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 300, id: 0 }] });
-    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 280, y: 600, id: 0 }] });
+    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 280.9, y: 600.9, id: 0 }] });
     await wait(4500);
     const there = await box();
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    holds('the box comes under the finger', Math.hypot(there[0] - 280, there[1] - 600) < 2, there);
+    holds('the box comes under the finger, to a fraction of a px', Math.hypot(there[0] - 280.9, there[1] - 600.9) < 0.6, there);
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y: 200, id: 1 }] });
+    await wait(300);
+    await send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await wait(200);
+    const after = await box();
+    await wait(400);
+    const later = await box();
+    holds('a touch the phone takes away steers no longer', Math.hypot(later[0] - after[0], later[1] - after[1]) < 1, [after, later]);
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await send('Emulation.clearDeviceMetricsOverride');
   },
@@ -163,17 +194,37 @@ const cases = [
     const nothing = await logged('old save.json');
     holds('no old game: nothing is read', nothing.includes('old save.json: None'), nothing);
     holds('and no database is left behind', (await ask('indexedDB.databases().then((all) => all.length)')) === 0);
-    await ask(`new Promise((done, failed) => { const open = indexedDB.open("/userfs", 21); open.onerror = failed;
-      open.onupgradeneeded = () => open.result.createObjectStore("FILE_DATA").createIndex("timestamp", "timestamp");
-      open.onsuccess = () => { const all = open.result.transaction("FILE_DATA", "readwrite"), store = all.objectStore("FILE_DATA");
-        for (const [name, contents] of [["save.json", new TextEncoder().encode('{"day": 3}')], ["broken.json", new Uint8Array([0xff, 0xfe, 0x7b])]])
-          store.put({ timestamp: new Date(), mode: 33206, contents }, "/userfs/" + name);
-        all.oncomplete = () => { open.result.close(); done(); }; }; })`);
-    for (const [name, text] of [['save.json', 'Some("{\\"day\\": 3}")'], ['broken.json', 'None'], ['away.json', 'None']]) {
+    // The database as the old page keeps it, with its folders, and beside the recorded save the release's and a broken one.
+    const [store] = oldDatabase.stores;
+    const folder = store.files.filter((file) => file.fields.contents).map((file) => file.key.slice(0, file.key.lastIndexOf('/')))[0];
+    const saves = { 'save-rc.json': '{"day": 3, "who": "é"}', 'save.json': '{"day": 5}' };
+    const record = store.files.find((file) => file.fields.contents);
+    holds('the recorded save is the candidate\'s, in bytes with a sign', record.key.endsWith('/save-rc.json') && record.fields.contents === 'Int8Array', record);
+    const written = [...Object.entries(saves).map(([name, text]) => [name, [...Buffer.from(text)]]), ['broken.json', [0xff, 0xfe, 0x7b]]];
+    await ask(`new Promise((done, failed) => {
+      const form = ${JSON.stringify(oldDatabase)}, store = form.stores[0];
+      const open = indexedDB.open(form.name, form.version); open.onerror = failed;
+      open.onupgradeneeded = () => { const made = open.result.createObjectStore(store.name); for (const index of store.indexes) made.createIndex(index.name, index.keyPath, { unique: index.unique }); };
+      open.onsuccess = () => {
+        const all = open.result.transaction(store.name, "readwrite"), into = all.objectStore(store.name);
+        for (const file of store.files.filter((file) => !file.fields.contents)) into.put({ timestamp: new Date(), mode: file.fields.mode }, file.key);
+        for (const [name, bytes] of ${JSON.stringify(written)})
+          into.put({ timestamp: new Date(), mode: ${record.fields.mode}, contents: new ${record.fields.contents}(new Uint8Array(bytes).buffer) }, ${JSON.stringify(folder)} + "/" + name);
+        all.oncomplete = () => { open.result.close(); done(); };
+      };
+    })`);
+    const everything = () => ask(`new Promise((done) => { const open = indexedDB.open("/userfs"); open.onsuccess = () => {
+      const from = open.result.transaction("FILE_DATA").objectStore("FILE_DATA"), keys = from.getAllKeys(), values = from.getAll();
+      values.onsuccess = () => { const version = open.result.version; open.result.close();
+        done(JSON.stringify([version, keys.result, values.result.map((value) => [value.timestamp, value.mode, value.contents && [value.contents.constructor.name, ...value.contents]])])); };
+    }; })`);
+    const before = await everything();
+    for (const [name, text] of [...Object.entries(saves).map(([name, text]) => [name, `Some(${JSON.stringify(text)})`]), ['broken.json', 'None'], ['away.json', 'None']]) {
       await open(`old=${name}`);
       const log = await logged(`old ${name}`);
       holds(`the old game's ${name} is read as it is`, log.includes(`old ${name}: ${text}`), log);
     }
+    holds('and the old database is as it was', (await everything()) === before, [before, await everything()]);
     await ask('new Promise((done) => { indexedDB.deleteDatabase("/userfs").onsuccess = done; }).then(() => 1)');
   },
   async function sheets_and_a_lost_surface() {
@@ -212,12 +263,63 @@ const cases = [
     holds('with no fault of WebGL', (await ask('document.getElementById("picture").getContext("webgl2").getError()')) === 0);
     await send('Emulation.clearDeviceMetricsOverride');
   },
+  async function a_sheet_the_card_refuses() {
+    await open('sheet=wide.png');
+    const log = await logged('did not load');
+    const figures = JSON.parse(await saved('figures'));
+    holds('a sheet larger than the card takes is not counted as here', log.includes('wide.png did not load: it is larger than the') && figures.sheets_held === 0, [log, figures]);
+  },
+  async function a_fetch_nobody_answers() {
+    await open('sheet=never.png');
+    await wait(5000);
+    holds('one fetch is waited for', fetched['never.png'] === 1, fetched);
+    await until(says + ' !== null', 'the page');
+    for (const end = Date.now() + 40000; fetched['never.png'] < 2 && Date.now() < end; await wait(200));
+    holds('a fetch nobody answers is given up and tried again', fetched['never.png'] === 2, fetched);
+  },
+  async function a_surface_that_does_not_come_back() {
+    await open();
+    await ask('document.getElementById("picture").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()');
+    await wait(500);
+    holds('while the surface is away the page says that it waits', (await ask(says)) === 'Waiting for the picture to come back' && !(await ask(over)), await ask(says));
+    await until(over, 'the page giving up', 12000);
+    holds('and after a while that a press begins anew', (await ask(says)).startsWith('Something in the game broke'), await ask(says));
+    await ask('window.sameVisit = true');
+    await wait(1100);
+    await press();
+    await until(`!window.sameVisit && ${says} === ""`, 'the new start');
+    holds('the next start knows why', (await saved('log')).includes('the drawing surface did not come back'));
+  },
+  async function another_scripts_error() {
+    await open();
+    await ask('setTimeout(() => { throw new Error("a script that is not the game\'s"); })');
+    await wait(2000);
+    holds('another script\'s error is left alone while pictures come', !(await ask(over)) && (await box()) !== null, await ask(says));
+    await ask('window.requestAnimationFrame = () => 0');
+    // The picture that was already asked for still comes.
+    await wait(300);
+    await ask('setTimeout(() => { throw new Error("stopped"); })');
+    await until(over, 'the sentence', 5000);
+    holds('an error after which no picture comes is said', (await ask(says)).startsWith('Something in the game broke'), await ask(says));
+    await ask('localStorage.clear()');
+  },
   async function a_fault() {
-    await open('break=20');
-    await until('document.getElementById("says").dataset.over', 'the fault');
+    await open('break=40');
+    await key('rawKeyDown', 'ArrowRight');
+    await ask('dispatchEvent(new PointerEvent("pointerdown"))');
+    await until(over, 'the fault');
     holds('a fault is said in one sentence', (await ask(says)).startsWith('Something in the game broke'), await ask(says));
-    await ask('history.replaceState(null, "", "/"); dispatchEvent(new Event("pointerup"))');
-    await until(`location.search === "" && ${says} === ""`, 'the new start');
+    await ask('window.sameVisit = true; history.replaceState(null, "", "/")');
+    await press();
+    await wait(1100);
+    await ask('dispatchEvent(new PointerEvent("pointerup"))');
+    for (let i = 0; i < 5; i++) await key('rawKeyDown', 'ArrowRight', true);
+    await wait(500);
+    holds('a press at once, the finger that steered and a held key leave the sentence to be read', await ask('window.sameVisit === true'));
+    await key('keyUp', 'ArrowRight');
+    await key('rawKeyDown', 'ArrowRight');
+    await until(`!window.sameVisit && location.search === "" && ${says} === ""`, 'the new start');
+    await key('keyUp', 'ArrowRight');
     const log = await saved('log');
     holds('the next start knows of it, once', /fault at .*one_box\.rs:\d+:\d+ in one box: broken on purpose/.test(log) && !(await ask('localStorage.getItem("nappy-rust-fault")')), log);
   },
@@ -238,6 +340,7 @@ try {
   chrome.removeAllListeners('exit');
   await Promise.race([send('Browser.close'), wait(2000)]).catch(() => {});
   chrome.kill();
+  server.closeAllConnections();
   server.close();
   await wait(300);
   if (!asked.profile) await rm(profile, { recursive: true, force: true, maxRetries: 5 });

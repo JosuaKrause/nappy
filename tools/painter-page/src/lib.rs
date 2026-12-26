@@ -1,13 +1,16 @@
-//! Draws the fixed lists of `scenes.json` with the painter, and times it on a long list. What it draws is carried out by the
-//! card of the game's own page (`shell::Card`).
+//! Draws the fixed lists of `scenes.json` with the painter, and times it on a long list, and draws the buttons of the
+//! touch controls in the states of `controls/buttons.json`. What it draws is carried out by the card of the game's own page
+//! (`shell::Card`).
 
-use base::{Color, Json, Rect, Vec2};
+use base::{Color, GroundRule, Json, Rect, Vec2};
+use controls::{Controls, Glass as Camera, Now, Side};
 use paint::card::CardWork;
 use paint::{
     DrawList, Drawn, FakeLetters, HaloNow, Harbor, Layer, PictureId, PictureNow, Pictures, Shadow,
     Shape, SheetId, Shine, Turn, carets, cast, trace_halo,
 };
 use painter::{Glass, Painter, Table, setup};
+use ports::{Pointer, ScreenInput};
 use shell::{Card, Surface};
 use wasm_bindgen::prelude::*;
 use web_sys::{HtmlCanvasElement, ImageBitmap, WebGl2RenderingContext, WebGlContextAttributes};
@@ -21,6 +24,7 @@ pub struct Page {
     list: DrawList,
     glass: Glass,
     scenes: Json,
+    buttons: Json,
 }
 
 /// Reads the table and throws it away, to be timed alone.
@@ -68,7 +72,12 @@ fn color(of: &Json, key: &str) -> Color {
 #[wasm_bindgen]
 impl Page {
     #[wasm_bindgen(constructor)]
-    pub fn new(canvas: &HtmlCanvasElement, table: &str, scenes: &str) -> Result<Page, JsValue> {
+    pub fn new(
+        canvas: &HtmlCanvasElement,
+        table: &str,
+        scenes: &str,
+        buttons: &str,
+    ) -> Result<Page, JsValue> {
         let how = WebGlContextAttributes::new();
         how.set_antialias(false);
         how.set_alpha(false);
@@ -91,6 +100,7 @@ impl Page {
                 is_turned: false,
             },
             scenes: Json::parse(scenes).map_err(|_| fault("the scenes are no JSON"))?,
+            buttons: Json::parse(buttons).map_err(|_| fault("the states are no JSON"))?,
         })
     }
 
@@ -133,6 +143,49 @@ impl Page {
             }
             self.show();
         }
+        let (quads, calls) = (self.work.count(), self.work.calls.len());
+        Some(format!("{quads} quads in {calls} calls"))
+    }
+
+    /// Draws the buttons in one state and says how many quads and calls it took; nothing past the last.
+    pub fn buttons(&mut self, number: usize) -> Option<String> {
+        let state = self.buttons.as_list()?.get(number)?.clone();
+        let mut controls = Controls::new(true, &self.table);
+        let mode = match state.get("mode").and_then(Json::as_i64) {
+            Some(0) => rows::controls_mode::Mode::Joystick,
+            _ => rows::controls_mode::Mode::Tap,
+        };
+        let side = match state.get("side").and_then(Json::as_i64) {
+            Some(1) => Side::Right,
+            _ => Side::Left,
+        };
+        controls.set_mode(mode, side);
+        controls.match_the_pause(false);
+        // She stands in the middle of the screen, seen at twice the ground's size, as in `controls/draw.gd`.
+        let her = Vec2::ZERO;
+        let now = Now {
+            is_stopped: false,
+            milliseconds: 1000.0,
+            picture: 1,
+            her: Some(her),
+            glass: Camera::of_a_camera(her, 2.0, false),
+        };
+        let ground = GroundRule::shipped();
+        for finger in state.get("fingers").and_then(Json::as_list)? {
+            let finger = finger.as_list()?;
+            let who = Pointer::Finger(i32::try_from(finger.first()?.as_i64()?).ok()?);
+            let at = finger.get(1)?.as_list()?;
+            let at = Vec2::new(at.first()?.as_f64()?, at.get(1)?.as_f64()?);
+            controls.take(ScreenInput::Down(who, at), true, &now, &ground);
+        }
+        self.painter.enter(None);
+        self.list.begin(PictureNow {
+            view: Rect::new(0.0, 0.0, 1280.0, 720.0),
+            ..PictureNow::default()
+        });
+        controls.draw(None, &ground, 1.0, &mut self.list);
+        self.list.sort();
+        self.show();
         let (quads, calls) = (self.work.count(), self.work.calls.len());
         Some(format!("{quads} quads in {calls} calls"))
     }

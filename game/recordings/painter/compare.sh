@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Draws the ten lists of scenes.json with the old game and with the painter, and lays the two side by side.
+# Draws the ten lists of scenes.json with the old game and with the painter, and the buttons of the touch controls in the
+# states of ../controls/buttons.json with both, and lays each pair side by side.
 #
 #   game/recordings/painter/compare.sh FOLDER
 #
 # FOLDER gets old/N.png, new/N.png, told.txt beside the new ones (what the page says of calls and milliseconds) and
-# pairs.webp. Both are drawn by software, since two graphics cards draw no two pictures alike.
+# pairs.webp, and the same for the buttons in old/buttons, new/buttons and buttons.webp. Both are drawn by software, since
+# two graphics cards draw no two pictures alike.
 #
 # It needs a screen for Godot (DISPLAY), the sheets baked, node, and three programs, each named by a variable or found:
 #
@@ -17,7 +19,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
-usage() { sed -n '2,18s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,20s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
     -*) echo "compare.sh: unknown flag: $1" >&2; usage >&2; exit 2 ;;
@@ -33,7 +35,7 @@ if [[ -z "$rust" ]]; then echo "compare.sh: no Rust yet: run tools/game.sh check
 bindgen="${WASM_BINDGEN:-wasm-bindgen}"
 if ! command -v "$bindgen" > /dev/null; then echo "compare.sh: no wasm-bindgen; --help says how it is installed" >&2; exit 1; fi
 
-mkdir -p "$1/old" "$1/new" "$1/built"
+mkdir -p "$1/old/buttons" "$1/new" "$1/built"
 folder="$(cd "$1" && pwd)"
 (cd "$root/tools/painter-page" && PATH="$(dirname "$rust"):$PATH" \
     cargo build --release --locked --target wasm32-unknown-unknown --target-dir "$folder/target")
@@ -41,5 +43,9 @@ folder="$(cd "$1" && pwd)"
 
 GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 "${GODOT:-godot}" --path "$root" \
     --script res://game/recordings/painter/draw.gd -- "$here/scenes.json" "$folder/old" --no-save
+GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 "${GODOT:-godot}" --path "$root" \
+    --script res://game/recordings/controls/draw.gd -- "$here/../controls/buttons.json" "$folder/old/buttons" --no-save
 node "$root/tools/painter-page/draw.mjs" "$folder/built" "$root" "$folder/new" "${CHROME:-google-chrome}" ${CHROME_PROFILE:+"$CHROME_PROFILE"}
 uv run --project "$root" python "$here/compare.py" "$folder/old" "$folder/new" "$folder/pairs.webp"
+uv run --project "$root" python "$here/compare.py" "$folder/old/buttons" "$folder/new/buttons" "$folder/buttons.webp" \
+    "$here/../controls/buttons.json"
