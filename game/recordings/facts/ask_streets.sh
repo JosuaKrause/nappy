@@ -10,14 +10,15 @@
 #   OLD_GAME_ANSWERS=FOLDER cargo test --release -p facts --features base/old-game-angles --test the_streets
 #
 # `large-streets.sha256` beside this file has the checksums of the large set. Godot is started once, without a window;
-# GODOT names it, `godot` by default. The project has to have been imported.
+# GODOT names it, `godot` by default. The project has to have been imported and its atlases baked (tools/check.sh
+# does both), since the cities it writes take their trees' sizes from them; without baked atlases it refuses.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 small="$root/game/crates/facts/tests/old_game/answers"
 
-usage() { sed -n '2,11s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
@@ -28,6 +29,10 @@ cases="${3:-200}"
 if [[ $# -gt 3 || ! "$seeds" =~ ^[1-9][0-9]*$ || ! "$cases" =~ ^[1-9][0-9]*$ ]]; then
     usage >&2
     exit 2
+fi
+if ! "$root/tools/bake-atlases.sh" --check >/dev/null; then
+    echo "ask_streets.sh: the atlases are not baked; run tools/bake-atlases.sh first" >&2
+    exit 1
 fi
 if [[ $# -eq 0 ]]; then
     folder="$small"

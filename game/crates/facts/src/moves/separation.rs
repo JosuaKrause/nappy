@@ -19,7 +19,7 @@ pub struct SeparationPass {
     for_walkers: Vec<CourseKeeper>,
     /// This tick's keepers a crowd car gives way to, in the order their moves joined the list.
     for_cars: Vec<CourseKeeper>,
-    /// Those of `_for_cars` that have parked and stood still since the last gathering, in the same order: what a
+    /// Those of `for_cars` that have parked and stood still since the last gathering, in the same order: what a
     /// car turns round behind.
     parked: Vec<CourseKeeper>,
     /// The walkers' keepers by the cell of the grid they may be noticed from (`walker_keepers_near()`), each cell's
@@ -305,7 +305,8 @@ impl SeparationPass {
     /// How far a vehicle may move along `forward` from `at` before it touches a keeper ahead of its centre: a body
     /// `half.x` from its middle to its bumper and `half.y` from its line to its side, against every keeper a car
     /// gives way to, moving or standing, whose centre is ahead of `at` and nearer the line than the body's side and
-    /// at most as much again of its own (as in `edge_ahead()`);
+    /// at most as much again of its own (as in `edge_ahead()`); `INF` for none, 0 for one it touches already. What a
+    /// crowd car's step is held to.
     pub fn room_ahead(&self, at: Vec2, forward: Vec2, half: Vec2) -> f64 {
         if self.for_cars.is_empty()
             || !self
