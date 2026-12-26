@@ -178,6 +178,11 @@ var _halo: ExcitementHalo
 ## carries its line, the last slow frame's three largest costs, so a stutter caught on a phone shows
 ## as caught.
 var _frame_recorder: FrameRecorder
+## What asks the page for the seconds its start takes (`use_start_times_page()` hands in another).
+var _start_times_page := StartTimesPage.new()
+## This start's seconds, or null where the page's address did not ask. Held for the life of the boot:
+## the picture it waits for is drawn after `_ready()` has returned.
+var _start_times: StartTimes
 ## The pointer controls, on their own layer for the same reason the danger edge is: they have to
 ## sit above the world they are drawn over. Built in `_ready()`, alongside `_touch_layer`.
 var _touch_controls: TouchControls
@@ -378,6 +383,11 @@ func use_run_log(run_log: Telemetry) -> void:
 func use_sitting_home(home: Node) -> void:
 	_sitting_home = home
 
+## Hands this boot the page its start's seconds are read from and shown on (`StartTimes`), in place
+## of the browser. Set before the boot runs.
+func use_start_times_page(page: StartTimesPage) -> void:
+	_start_times_page = page
+
 ## Hands this boot the folder its frame recorder writes a desktop record in, in place of the
 ## player's own (`FRAME_RECORDS_DIR`): a suite's scratch folder, so a boot that records reaches
 ## nothing real. Set before the boot runs.
@@ -400,6 +410,8 @@ func _ready() -> void:
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
 	_take_the_sitting()
+	# Null unless the page's address asked: the two moments below are then read off no clock.
+	_start_times = StartTimes.for_this_start(config, _start_times_page)
 	if config.asks_for_a_frame_record() and not _sitting.kept_frame_timing() is FrameRecord:
 		_sitting.use_frame_timing(FrameRecord.new())
 	# Before anything can end the run, so every boot (the escape's and a recipe's too) deletes the
@@ -520,6 +532,8 @@ func _ready() -> void:
 	if walks_a_day:
 		var elapsed := Time.get_ticks_msec()
 		_build_the_city()
+		if _start_times:
+			_start_times.city_stands()
 		print("[Main] city generated in %d ms (seed %d)" % [
 			Time.get_ticks_msec() - elapsed, _city.map().city_seed()])
 		ground = _city.map().stepping_out_position()
@@ -627,6 +641,10 @@ func _ready() -> void:
 	# standing in for it, so retiring it now hands the viewport's current camera straight to hers —
 	# see `_new_boot_camera()`'s own doc.
 	_retire_the_boot_camera()
+	# No step below waits for a frame, so the next picture drawn is the first with the whole start
+	# done and the title, or the escape's first screen, up.
+	if _start_times:
+		_start_times.she_can_walk_from_the_next_picture()
 
 	if config.asks_for_the_overview() and _city:
 		DevRig.make_overview_camera(self, _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
@@ -690,6 +708,7 @@ func _ready() -> void:
 ## `?debug=1&trial=walking`: the walking people of the trial wait at the tree's root for this title to be seen, then take this
 ## scene off and are timed alone (`src/dev/walking_trial.gd`). Loaded here and not preloaded, so that no other boot reads it.
 func _hand_over_to_the_walking_trial() -> void:
+	_the_first_start_is_over()
 	var script: GDScript = load("res://src/dev/walking_trial.gd")
 	var trial: Node = script.new(get_tree().unload_current_scene, _lattice)
 	get_tree().root.add_child.call_deferred(trial)
@@ -1168,6 +1187,7 @@ func _put_her_in(map: WorldMap, world: WorldContext) -> void:
 ## Never taken back. The crowd's bus is handed at build (`SimulationBuilder`), and every one of its
 ## reports is about her, so the crowd says nothing before it has her.
 func _hand_the_streets_her() -> void:
+	_the_first_start_is_over()
 	if _city_simulation and _player:
 		_city_simulation.meet_her(_player)
 
@@ -1591,11 +1611,22 @@ func _on_the_title_has_faded(fade: MorningFade) -> void:
 ## so the shot is never a section's, nor day 2's; the next day after a day's end goes on through
 ## `RunFlow.Step.NEXT_DAY`, which opens her door the same way, and a checkpoint's boot opens it itself.
 func _begin_the_day() -> void:
+	_the_first_start_is_over()
 	var shot_route := _the_opening_shot_route()
 	if shot_route != null:
 		_play_the_opening_shot(shot_route)
 	elif not _open_her_door_for_the_day():
 		_engage_the_day()
+
+## **The one place the start's line goes** (`StartTimes`), for every way the page's first start can
+## end: play asked for (`_begin_the_day()`, ahead of the shot or her door), her walk begun with no
+## press before it (`_hand_the_streets_her()`), any leaving by a scene reload (`_reload_the_scene()`:
+## the held restart, the ending's continue and every other) and the walking trial's taking of the game
+## (`_hand_over_to_the_walking_trial()`). A later boot of the page takes no figures, so it has no line
+## to put away.
+func _the_first_start_is_over() -> void:
+	if _start_times:
+		_start_times.the_first_start_is_over()
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
 ## not open on one, a city with no route, a start the developer's `--spawn` has put away from her door, which the
@@ -2880,6 +2911,7 @@ func _restart_run() -> void:
 ## when a test has handed one: a real reload would throw away the test runner's own scene.
 func _reload_the_scene() -> void:
 	_flow.reload()
+	_the_first_start_is_over()
 	_carry_the_save_symbol_over()
 	_park_the_sitting()
 	var tree := Engine.get_main_loop() as SceneTree

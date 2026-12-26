@@ -1106,6 +1106,47 @@ once.
 
 ---
 
+## The page's start, in seconds
+
+A page opened with `?starttimes=1` shows one line at its top with the seconds its start took, and a
+button that saves them as a file. The line belongs to the page's first start and goes when that start
+is over, so that it lies over no button and no meter of the day: when play is asked for, or when the
+game's scene is reloaded first (the held restart, the ending's continue). It never comes again. A page
+that hands over to the walking trial (`?trial=walking`) shows none, and a
+start that walks her with no screen in front of it (a rig's command-line flag) shows none. A touch on
+it anywhere but the button reaches the game under it. It is a
+player's reading of their own phone: the figures are not sent or counted anywhere (the visit is
+counted as any other), and nothing is kept. It needs no `?debug=1`, which would draw the readout and
+change what is measured. Without the word nothing is shown and the page is not asked for any of it (`StartTimes`,
+`src/ui/start_times.gd`; `StartTimesPage` beside it is the browser).
+
+Both figures are seconds of the browser's own clock since it began to open the page
+(`performance.now()`, counted from `performance.timeOrigin`), not from the game's first line, since
+most of the wait comes before it. The new game of the move to Rust shows the same two:
+
+- **The city stands**: the run's city is generated and its scene built, and the day is not yet
+  planned. It need not be in a picture yet. The old game's figure holds the download of its whole
+  file, pictures included, and the loading of the pictures held for every day, which `main` does before
+  it builds the city (a page only one day draws loads with that day's planning). A page that fetches pictures on demand counts this moment no earlier than the
+  pictures its first view of the city needs are loaded, and says in its file what was still to come.
+- **She could walk**: the first picture drawn after which a press starts her walk with no more
+  loading. In the old game that is the first picture of the title (after an escape, of its title or
+  brief), the day planned behind it; on a page with no title it is the first picture in which a press
+  moves her. The player's time on the title is not counted, nor day 1's opening shot, which starts at
+  their press.
+
+Old and new are measured in a private tab each, so that both start at day 1: a page that finds a save
+plans the saved day, and the file does not say so.
+
+A start that builds no city (an escape resumed in its building) shows the second figure alone. The
+figures are the first start's of a page: a reload of the game's scene reads no clock.
+
+The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
+the download (the bytes the page, the engine and the game's file came as, the seconds until the last
+of them had arrived, and whether any came from its cache; each null where the browser does not say),
+the screen's and the window's size, and the browser's own name (its user agent). Nothing about the
+player or their run.
+
 ## Three constraints on the implementation
 
 All three are non-negotiable, and the first is an invariant in the **telemetry** skill.

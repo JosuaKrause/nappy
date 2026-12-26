@@ -32,6 +32,7 @@ const Seat := preload("res://tests/seat.gd")
 ## Her street door, read off the city's nodes.
 const HomeDoorReads := preload("res://tests/home_door_reads.gd")
 const RecordingLog := preload("res://tests/recording_log.gd")
+const StartTimesFake := preload("res://tests/start_times_page_fake.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const DAY_SUMMARY_SCENE := preload("res://scenes/ui/day_summary.tscn")
 const PAUSE_SCREEN_SCENE := preload("res://scenes/ui/pause_screen.tscn")
@@ -99,6 +100,85 @@ func _test_an_authored_scenes_map_wins_over_the_map_source(t: TestRunner) -> voi
 			"the city of an authored scene stands on the scene's own map")
 	booted.free_all()
 	seat.end()
+
+## **A boot tells the start's figures their two moments**, under the page's `?starttimes=1`: the city's
+## once it is built and no day is planned yet, and hers at the first picture after the title is up.
+## The title's press begins play, which puts the line away. Without the word the page is asked nothing at all. The page is a fake, since a headless run draws
+## no picture.
+func _test_a_boot_tells_the_start_times_its_two_moments(t: TestRunner) -> void:
+	for query: String in ["", "?starttimes=1"]:
+		var page := StartTimesFake.new()
+		page.step = 1.0
+		var main := _instance([], Calls.new(), query)
+		main.use_start_times_page(page)
+		var days_planned: Array[bool] = []
+		page.on_reading = func() -> void: days_planned.append(main.get_node_or_null("Day") != null)
+		await _enter(t, main)
+		page.draw()
+		if query == "":
+			t.check(page.asked.is_empty(),
+					"a boot without the word asks the page nothing (asked: %s)" % [page.asked])
+		else:
+			var title := _one(main, "TitleScreen") as TitleScreen
+			t.check(title != null and title.is_open(), "the boot stands on its title")
+			t.check(page.asked == ["has line?", "clock", "picture", "clock", "facts", "show"],
+					"the city's moment, then hers at the next picture: %s" % [page.asked])
+			t.check(days_planned == [false, true],
+					"the city stands before a day is planned, and she walks after (%s)" % [days_planned])
+			t.check(page.shown.size() == 1, "one line is put up (%d)" % page.shown.size())
+			await _press_on_the_title(t, main, "Tap")
+			t.check(page.asked.back() == "away" and page.asked.count("away") == 1,
+					"play puts the line away: %s" % [page.asked])
+		page.on_reading = Callable()
+		_shut(t, main)
+
+## **The start's line goes however the first start is left, and never comes again.** The title's
+## press is the case above. Here are the continue of a brief, the restart held on a screen that stands
+## before play, the ending's continue, a restart before the line is up, and a walk begun with no screen
+## in front of it. After a reload, the next boot on the same page takes no figures.
+func _test_the_start_line_goes_however_the_first_start_is_left(t: TestRunner) -> void:
+	var words := {"brief": ["--start-escape"], "restart": ["--start-escape"],
+			"early restart": ["--start-escape"], "ending": ["--ending", "bad"],
+			"no title": ["--no-title"]}
+	for way: String in words:
+		var home := Node.new()
+		t.add_child(home)
+		var page := StartTimesFake.new()
+		var calls := Calls.new()
+		var main := _instance(words[way] as Array, calls, "?starttimes=1")
+		main.use_sitting_home(home)
+		main.use_start_times_page(page)
+		await _enter(t, main)
+		var line_is_up := way != "early restart" and way != "no title"
+		if line_is_up:
+			page.draw()
+			t.check(page.shown.size() == 1 and not page.asked.has("away"),
+					"%s: the line stands before the start is left (%s)" % [way, page.asked])
+		var summary := _one(main, "DaySummary") as DaySummaryScript
+		await UI.frames(t)
+		if way == "brief" or way == "ending":
+			UI.push(summary, UI.touch_at(UI.centre(UI.button(summary, "Continue")), true))
+			await UI.frames(t)
+		elif way != "no title":
+			summary.restart_requested.emit()
+		page.draw()
+		t.check(page.asked.count("away") == 1 and page.shown.size() == int(line_is_up),
+				"%s: the line is put away and none is put up after (%s)" % [way, page.asked])
+		var reloads := way != "brief" and way != "no title"
+		t.check(calls.reloads.size() == int(reloads), "%s: reloads: %d" % [way, calls.reloads.size()])
+		_shut(t, main)
+		if reloads:
+			var asked := page.asked.size()
+			var next := _instance([], Calls.new(), "?starttimes=1")
+			next.use_sitting_home(home)
+			next.use_start_times_page(page)
+			await _enter(t, next)
+			page.draw()
+			await _press_on_the_title(t, next, "Tap")
+			t.check(page.asked.slice(asked) == ["has line?"],
+					"%s: the next boot takes no figures (%s)" % [way, page.asked.slice(asked)])
+			_shut(t, next)
+		home.free()
 
 ## `--day-length` reaches the day a boot starts: the real `main` booted with `--day-length 77` walks
 ## a day whose clock is 77 seconds long, read off the day's own spec.
@@ -180,11 +260,15 @@ func _test_a_refused_setting_ends_the_game_before_anything_is_built(t: TestRunne
 
 ## **A page that asked for the walking trial hands over to it, and no other boot loads it** (`src/dev/walking_trial.gd`, which
 ## then waits at the tree's root for a start page): booted for real on the page's query, and on `?debug=1` alone.
+## The hand-over ends the page's first start, so the start's line, asked for beside it, is never put up.
 func _test_a_page_that_asked_for_the_walking_trial_hands_over_to_it(t: TestRunner) -> void:
 	for asked: bool in [true, false]:
 		var query := "?debug=1&trial=walking" if asked else "?debug=1"
-		var booted: Boot.Booted = await Boot.boot(t, _SCRATCH_SAVE, RunConfig.parse(PackedStringArray(), query, false),
-				Callable(), false, MapCache.source())
+		var page := StartTimesFake.new()
+		var booted: Boot.Booted = await Boot.boot(t, _SCRATCH_SAVE,
+				RunConfig.parse(PackedStringArray(), query + "&starttimes=1", false),
+				func(main: Boot.MainScript) -> void: main.use_start_times_page(page),
+				false, MapCache.source())
 		# It comes under the root once the boot's own frame is over.
 		await t.get_tree().process_frame
 		var trial := t.get_tree().root.get_node_or_null("WalkingTrial")
@@ -193,6 +277,9 @@ func _test_a_page_that_asked_for_the_walking_trial_hands_over_to_it(t: TestRunne
 			# At the end of the frame, since the trial waits for the same frame as this case.
 			trial.queue_free()
 			await t.get_tree().process_frame
+		page.draw()
+		t.check(page.asked.has("away") == asked and page.shown.size() == int(not asked),
+				"'%s' puts up the start's line unless the trial takes the game (%s)" % [query, page.asked])
 		booted.free_all()
 
 ## **`main` hands her `--step-rate`**: booted for real and started on day 3 with twice the rate both ways, and
@@ -561,6 +648,8 @@ func run(t: TestRunner) -> void:
 	await _test_a_boot_builds_its_city_on_the_map_it_is_handed(t)
 	await _test_an_authored_scenes_map_wins_over_the_map_source(t)
 	await _test_a_boot_gives_the_day_its_configured_length(t)
+	await _test_a_boot_tells_the_start_times_its_two_moments(t)
+	await _test_the_start_line_goes_however_the_first_start_is_left(t)
 	await _test_a_charger_timing_run_hands_its_catalogue_to_the_events(t)
 	await _test_a_boot_lays_its_city_out_on_the_runs_settings(t)
 	await _test_a_refused_setting_ends_the_game_before_anything_is_built(t)
@@ -887,12 +976,12 @@ class Calls:
 
 ## The real `main.tscn`, configured on a debug build (so the flags in `words` answer), with the
 ## reload and the quit handed to `calls`, the suite's scratch save and the cache's city of `SEED`,
-## not yet in the tree.
-func _instance(words: Array, calls: Calls) -> Boot.MainScript:
+## not yet in the tree. `query` is the page's address, "" for none.
+func _instance(words: Array, calls: Calls, query := "") -> Boot.MainScript:
 	var all := PackedStringArray(["--no-save", "--no-telemetry", "--seed", str(SEED)])
 	all.append_array(PackedStringArray(words))
 	var main := MAIN_SCENE.instantiate() as Boot.MainScript
-	main.configure(RunConfig.parse(all, "", true))
+	main.configure(RunConfig.parse(all, query, true))
 	main.use_save(_save)
 	main.use_reload(calls.reload)
 	main.use_quit(calls.quit)
