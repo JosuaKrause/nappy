@@ -107,8 +107,8 @@ const ALERT_FLASHES_PER_SECOND := 4.0
 ## The "too close" mark flashes faster, because it is the one that means *now*.
 const CLOSE_FLASHES_PER_SECOND := 7.0
 
-## How far above the pram the baby's own cue floats, and how far to one side when the pram is on
-## her own axis — walking towards or away from the viewer, where "above the pram" is also over
+## How far above the pram the baby's own cue floats, and how far to one side of her it stands, with a mark up,
+## when the pram is on her own axis — walking towards or away from the viewer, where "above the pram" is also over
 ## her legs or over her head. The second of those is where the exclamation mark lives, and **two
 ## cues in one column collide**: the mark means *this will end your day*, and a cue about the meter
 ## that can be read as part of it takes that meaning away from it.
@@ -1022,10 +1022,11 @@ func alert_level() -> Alert:
 ## inside `_draw`: this is a claim about a *moment*, and nothing that only exists inside a `_draw`
 ## can be asked about one. The badge's own two questions are static functions for the same reason.
 ##
-## **There is one reason to step aside and it is conditional**, on the two facings that put the
-## pram in her column — `_pram_shares_her_column()`. Walking due towards or away from the viewer,
-## "above the pram" is also the exclamation mark's column, and that column is only occupied while
-## there is a mark in it.
+## **There is one reason to step aside and it is conditional**, on the ways that put the pram in her
+## column — `_pram_shares_her_column()`. Walking towards or away from the viewer, "above the pram" is
+## also the exclamation mark's column, and that column is only occupied while there is a mark in it.
+## Pushing, how far from her the step ends is `_cue_beside_the_mark()`; the step itself is what is left of
+## that beyond the pram's own place.
 ##
 ## The rule is one rule: *dodge the mark, and only the mark*. Walking south, "above the pram" is
 ## over her own chest and nothing about that depends on what else is on screen — which is an
@@ -1044,7 +1045,16 @@ func baby_cue_aside() -> float:
 	# the cue from one shoulder to the other every time a turn crossed the vertical.
 	if _carrying:
 		return BABY_CUE_ASIDE
-	return BABY_CUE_ASIDE if _facing.x >= 0.0 else -BABY_CUE_ASIDE
+	var side := 1.0 if _facing.x >= 0.0 else -1.0
+	return side * _cue_beside_the_mark() - pram_draw_offset().x
+
+## How far from her, across the screen, the pushed pram's cue stands while a mark is up and the pram is in her
+## column: `BABY_CUE_ASIDE` with the pram straight before or beyond her, and evenly less for each way turned
+## from there, so that it comes to the pram's own place on a diagonal and a turn never swings it out and back.
+## How far out the pram stands is the measure of the turn, so no way is listed here.
+func _cue_beside_the_mark() -> float:
+	var on_a_diagonal := absf(PushingFigure.stroller_place(_figure.way_facing(Vector2.ONE)).x)
+	return lerpf(BABY_CUE_ASIDE, on_a_diagonal, absf(pram_draw_offset().x) / on_a_diagonal)
 
 ## Whether the pram is drawn in her own column, which is the one question both cues below turn on.
 ##
@@ -1052,10 +1062,10 @@ func baby_cue_aside() -> float:
 ## of the line, so a diagonal walk takes the southward lift, over a pram that was never behind her
 ## to begin with.
 ##
-## Asked as geometry instead, because it is a question about geometry: the pram's drawn place
-## carries a horizontal component on every diagonal, and only a due north or south leaves the pram
-## in her column. That is **six of the eight facings** it has nothing to do on, where the axis test
-## said four.
+## Asked as geometry instead, because it is a question about geometry: the pram's drawn place is less than
+## `Tuning.PLAYER_BODY_RADIUS` to her side straight up and down the screen and in the way beside each, six of
+## the sixteen it is pushed in, and further out in the other ten, the diagonals among them, where there is
+## nothing to step around.
 ##
 ## It is a distance rather than `absf(facing.x) > absf(facing.y)` for a second reason worth
 ## keeping: `_turn_toward` rotates by an angle and normalises, so on a diagonal the two components
@@ -1064,23 +1074,23 @@ func baby_cue_aside() -> float:
 ## is not worth saving 10px of margin over.
 func _pram_shares_her_column() -> bool:
 	# Carrying, `pram_draw_offset()` is always `Vector2.ZERO` — the bundle rides at her own
-	# position on every facing, so it shares her column on all eight rather than on two.
+	# position on every facing, so it shares her column on every one.
 	if _carrying:
 		return true
 	return absf(pram_draw_offset().x) < Tuning.PLAYER_BODY_RADIUS
 
-## How far above the pram's ground point the cue floats, which differs on exactly one of the eight
-## facings.
+## How far above the pram's ground point the cue floats, which differs in three of the sixteen ways it is
+## pushed in: straight down the screen and the way to either side of it.
 ##
 ## `BABY_CUE_LIFT` is measured from the pram's ground point and clears the pram's own art, which is
-## all it has to do when the pram is the topmost thing under the cue. Walking **due south** it is
-## not: the pram is in front of her and therefore *lower* on the screen, so a cue lifted off the
+## all it has to do when the pram is the topmost thing under the cue. Walking **south**, and in the way beside
+## it, it is not: the pram is in front of her and therefore *lower* on the screen, so a cue lifted off the
 ## pram alone lands over her chest. There the cue is measured from her instead: `FIGURE_HEIGHT`
 ## plus 6px (`BABY_CUE_LIFT` less `PRAM_ART_HEIGHT`), so it sits just above her head, over the pram's
 ## own column, with no extra gap. The lift is taken from the pram's ground point, so the pram's offset below her feet is
 ## added back.
 ##
-## South**-east** and south-west are not that facing, whatever they have in common with it: the
+## South**-east** and south-west are not among them, whatever they have in common with them: the
 ## pram already has enough horizontal separation to sit outside her column, and the extra height
 ## would lift the cue off a pram it is supposed to be sitting on.
 ##
@@ -1422,13 +1432,9 @@ class Pose extends RefCounted:
 
 ## Decides the way she is drawn for this frame: pushing one of sixteen (`SixteenDirection`), carrying one of eight, held at
 ## the boundary between two while her facing goes on turning. At `FACING_TURN_SPEED` a tick turns her by a little over
-## one of the sixteen, so a turn shows each way between in its order, for a tick each.
-##
-## The east/west mirror the side view picks by the sign of `facing.x` needs no hysteresis of its
-## own: turning between facing mostly-east and mostly-west at `FACING_TURN_SPEED` sweeps through
-## facing mostly-north-or-south on the way, which is deep in the front-or-back band, not near
-## either side boundary, so the new direction is already decided by the time either draw function
-## reads it.
+## one of the sixteen, so a turn begun on the middle of a way, as every turn by the keys is, shows each way between in
+## its order, for a tick each. One begun off a middle, on a stick or a thumb, can pass a way by, a step of 45 degrees,
+## since the hold keeps a way until she is that much further from it.
 func _update_view() -> void:
 	_view_direction = _figure.way_after(_view_direction, _facing)
 

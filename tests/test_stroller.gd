@@ -440,6 +440,17 @@ func _test_a_turn_passes_every_way_between_in_order(t: TestRunner) -> void:
 			in_order = in_order and posmod(shown[i] - shown[i - 1], 16) == step
 		t.check(in_order, "a turn by %d degrees shows each way between in order (%s)" % [degrees, shown])
 		t.check(as_one, "and the stroller faces hers in every one of them")
+	# Begun 12 degrees off the middle of a way, as a thumb may, a quarter turn passes a way by twice: the hold
+	# keeps her in a way until she is 16.25 degrees off it, and a tick turns her by nearly 23.
+	await _face(t, rig, 0.0)
+	await _face(t, rig, 12.0)
+	var held: Array[int] = [rig.pose(1.0).view]
+	_steer(Vector2.from_angle(deg_to_rad(102.0)))
+	for _i in 20:
+		await _frames(t, 1)
+		if rig.pose(1.0).view != held[-1]:
+			held.append(rig.pose(1.0).view)
+	t.check(held == [0, 2, 4], "a turn begun off a way's middle steps by 45 degrees (%s)" % [held])
 	_steer(Vector2.ZERO)
 	rig.free()
 

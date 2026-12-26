@@ -846,8 +846,9 @@ brown hair in a ponytail, he a blue overshirt, and his brown hair is short.
   hands are where its bar is in every picture. So it stands at the place of the view that is drawn and never
   between two of them, and its shadow, the baby's cue and the debug overlay stand there with it.
 - **Sixteen directions, none mirrored** (`SixteenDirection`; inbox #2485 in teal-ferret): her hair and his are combed to one
-  side, and the light comes from one side. The crowd and every other family have eight. A turn shows each way between in its
-  order, a tick each.
+  side, and the light comes from one side. The crowd and every other family have eight. By the keys a turn shows each way
+  between in its order, a tick each; one begun off the middle of a way, on a stick or a thumb, can pass one by, a step of
+  45 degrees, since the hold of 5 degrees keeps a way that much longer.
 - **Standing, a walk of 32 frames and a run of eight.** The head nods 12 degrees, over a neck that stays
   upright, and the ponytail hangs still.
 - **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2515), in both parents: the cycle is the

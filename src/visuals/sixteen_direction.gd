@@ -10,9 +10,14 @@ extends RefCounted
 ## **The hold is as many degrees as the eight's, and so a larger share of a narrower sector.** What it holds against,
 ## a thumb that trembles on a stick and the rounding of a heading, is an angle and does not shrink with the sector
 ## *(2026-09-02: "when going diagonally the graphic flickers -- only change the graphic once it goes over 50 degrees
-## or below 40 degrees and stick with the previous graphic otherwise")*. It costs nothing the player sees: the way drawn is at
-## most 16.25 degrees off the way faced, where the eight are up to 27.5 off, and each of the eight ways the keys give is
-## the middle of a sector, which no hold keeps her from.
+## or below 40 degrees and stick with the previous graphic otherwise")*. The way drawn is at most 16.25 degrees off the way
+## faced, where the eight are up to 27.5 off, and each of the eight ways the keys give is the middle of a sector, which no
+## hold keeps her from.
+##
+## **In a turn the hold has a price on a stick or a thumb.** A tick turns her by a little under 23 degrees, so a turn
+## begun off the middle of a way can pass one by, a step of 45 degrees: about a quarter of quarter turns from evenly
+## spread headings have one, against about 6 in 100 with no hold. No step is larger than the 45 degrees of every step of
+## the eight, and by the keys every turn begins on a middle.
 ##
 ## Kept stateless and static, as `EightDirection` is: the sector shown is the caller's own state.
 

@@ -19,4 +19,4 @@ pictures](../leafy-stork-parents-walk-in-32-2026-12-21/README.md) say, and nothi
 
 **Limits:** the clips show 30 pictures a second, not a phone's rate, and nobody but the player can say whether the turn still jumps.
 
-**Source revision:** the eight ways are of 63b779b3d1d938d53bb55186dd18fef3c7148d02, the sixteen of 1d6883eaf, on `refs/pull/2889/head`.
+**Source revision:** the eight ways are of 63b779b3d1d938d53bb55186dd18fef3c7148d02, the sixteen of 1d6883eaf4e39e0c02a7be0f736c901862f666df, on `refs/pull/2889/head`.
