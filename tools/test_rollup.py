@@ -296,6 +296,16 @@ class RollupTests(unittest.TestCase):
         self.assertEqual(self.rows(16), [11, 14])
         self.assertIn("made anew without #12", self.closings()["15"])
 
+    def test_a_bisection_along_the_merges_names_the_part_that_breaks_a_suite(self) -> None:
+        self.part(14, {"tests/test_new.gd": "a suite this part adds\n", "broken": "by the part itself\n"})
+        self.part(15, {"src/d.gd": "d\n"})
+        self.make("11", "14", "12", "15")
+        head = self.shell.pulls[16]["head"]["sha"]
+        git(self.repo, "bisect", "start", "--first-parent", head, self.main)
+        said = git(self.repo, "bisect", "run", "sh", "-c", "test ! -e tests/test_new.gd || test ! -e broken")
+        self.assertIn("#14: [game] Part 14", said)
+        self.assertNotIn("#12: [game] Part 12", said.split("is the first")[-1])
+
     def test_only_an_open_rollup_is_replaced(self) -> None:
         code, said = self.make("--instead-of", "11", "11", "12")
         self.assertEqual(code, 1)

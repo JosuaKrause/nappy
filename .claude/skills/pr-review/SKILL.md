@@ -14,6 +14,7 @@ description: How every pull request is reviewed before it may merge — adversar
 - **A review thread is resolved only by whoever opened it.**
 - **Three *not ready* verdicts on one pull request mean the approach is rethought**; a verdict whose findings are all on wrong text describing code or tests does not count.
 - **A queue update is reviewed for faithfulness to the player's words, and merged first.**
+- **A rollup is checked to be the sum of approved heads and nothing else**; its parts are not reviewed again.
 
 **Every pull request goes through an adversarial review before it is ready to merge**
 (how-the-spent-park-was-rebuilt-against-the-players-words-and-the-review-rules-it). No exception for
@@ -325,6 +326,25 @@ is the only one the orchestrator can get without the player. A push after the ap
 same review of its delta. Going first changes the order, not the permission: merging
 still follows **committing**'s permission rule.
 
+## A rollup is checked, not reviewed again
+
+**A rollup brings pull requests that were each reviewed into `main` together** (**committing**, "Merging"), so
+its review asks one thing: is it the sum of their approved heads and nothing else? The reviewer:
+
+1. Runs `uv run python tools/rollup.py check <rollup>`. It makes the same merges again and compares the
+   trees, asks GitHub whether each part is approved at the head that went in, holds the description to the
+   parts' own, and runs CI's checks of a pull request on each part alone.
+2. Reads the files it lists as changed by more than one part, as they are merged: git joins two changes
+   that make each other wrong without a word.
+3. Approves with what the check printed in the review, or asks for changes. The verdict names the head, as
+   every review's does.
+
+**Three identities, none approving its own work**: the one that opened the rollup (`claude-coder`, or
+`claude-orchestrator` for docs alone) merges and never approves, `claude-reviewer` approves and has written
+nothing in it, and the green `test` is GitHub's. The reviewer of a part may check the rollup. Sonnet does it,
+as any small delta. A run that turns red is no fault of the check:
+`../committing/references/rollups.md` says how it is dealt with.
+
 ## Proposed, not asked for
 
 These rules above are the filer's proposals and readings, not the player's words, and hold until
@@ -349,6 +369,9 @@ proposes it:
   reviewed for faithfulness and merged first"): both are to go first (woolly-finch 35;
   inbox #1305 in grassy-trout), and the order between them is the filer's, since a brief for either is written from the
   queue.
+- **That a rollup's review is the comparison and the shared files alone, and Sonnet's** ("A rollup is checked,
+  not reviewed again"): the orchestrator's and the builder's; the player asked for rollups (inbox #2893 in
+  plush-hedgehog) and not how they are approved.
 - **The first five questions of a queue update's review**, the reviewer's reading of faithfulness
   (bouncy-heron 4), the filer's proposal (leafy-finch).
 - **A fix keyed on one row's id or picture is raised as a proposal-backed finding** ("Then the

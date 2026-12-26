@@ -1,0 +1,74 @@
+# Rollups: several ready pull requests, one run of the tests
+
+What stands behind **committing**'s "Merging". Read it before making a rollup and when one's run is red.
+`uv run python tools/rollup.py --help` has the commands.
+
+**A rollup is a pull request whose branch is `main` and one merge for each approved head**, made as objects
+and pushed by hash, so no worktree is touched. Nothing else is in it, and the tool resolves nothing.
+
+## When
+
+- **Two or more are ready at the same time**: approved at their heads, whoever built them. One alone lands
+  with `tools/land-prs.sh`.
+- **Nothing ready is held back longer than the run under way.** What is approved while a rollup's tests run
+  goes into the next one, made as soon as that run has ended; nobody waits for one more to become ready.
+- **Only the session that may merge makes one**, since `make` turns auto-merge on ("Merging"). Any other
+  opens it with `--open-only`.
+
+## What goes in
+
+Open, no draft, into `main`, auto-merge off, approved by a reviewer or the player at the head it has, green
+on CI's own checks of a pull request's files, description and labels taken alone, and merged without a
+conflict with `main` and the parts before it. The tool names each one it leaves out and why. A conflict is
+resolved on that pull request's branch (**merging-main**), and it goes into the next rollup once approved
+again. The order on the command line is the order they go in, so the one that matters most stands first.
+
+**A part's pull request goes into `main`, never into the rollup's branch.** The ruleset that asks for the
+approval and dismisses it on a push guards `main` alone, and a part that goes into `main` can land by itself,
+go into any rollup and be left out of one, with nothing taken back.
+
+## The approval and the tests
+
+The tests are asked for when the rollup is opened, so that they run while the reviewer checks it
+(**pr-review**, "A rollup is checked, not reviewed again"). Auto-merge waits for both. A part whose
+description is edited meanwhile makes the check fail: `check --text <file>` writes the description its parts
+give now, and `gh pr edit <rollup> --body-file <file>`, wrapped, puts it on without a new run. A part that
+gets a new commit needs the rollup made anew.
+
+## A red run
+
+1. **The machine's failure**: `tools/request-ci.sh --again <rollup>`.
+2. **A real one is looked for on one's own machine, with the failed suites alone**, never with a run at
+   GitHub for each part. The rollup's own history is one merge for each part, so git halves them, in a
+   checkout of the rollup's head (`tools/agent-setup.sh --detach <head> <name>`):
+
+   ```sh
+   git bisect start --first-parent <the rollup's head> <the commit of main it starts at>
+   git bisect run sh -c 'test ! -e tests/<suite>.gd || ./tools/test.sh <suite>.gd'
+   ```
+
+   Where the suite's name or its module says which part it is, that part's merge and the one before it are
+   tried first. A suite that fails on the commit of `main` too is `main`'s fault and no part's.
+3. **The part is taken out by making the rollup anew**: `tools/rollup.py make --instead-of <rollup> <the
+   others>` closes the old one. That is one more check and one more run for all the others together. The part
+   stays open; what was found goes on it, and it is fixed on its branch. Two parts that are wrong only
+   together are found the same way, as the later of the two.
+
+## What `main` keeps
+
+**One commit for the whole rollup**, since the repository allows squash merges alone (`rulesets.md`). Its
+message is the rollup's description: a table with each part's number, title, approved head and review, then
+each part's own title and description. So a search of `git log` for a number or a word finds it, and the
+release notes give each part its own line. GitHub takes 65536 characters; where the descriptions are longer
+together, the longest are cut and say so, and the whole text stays on the part's pull request.
+
+**A fault found in `main` later** is traced past that one commit through the rollup's branch, which GitHub
+keeps: `git fetch origin refs/pull/<rollup>/head`, then the bisection above.
+
+## After the merge
+
+`finish` proves for each part that the approved head is the one it has now and is in the history of the head
+that merged. Then it closes the part with a line that says where it went, closes the inbox notes the parts
+file (`Filed from #N`), and retires the branches with `tools/prune-merged.sh --in-rollup`, which refuses what
+it always refuses: a brief nobody released, unpushed or dirty work. A part that fails the proof stays open
+and is named. GitHub shows a part as closed, not as merged, so `tools/inbox.py reopen` is never run for one.

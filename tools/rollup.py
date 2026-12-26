@@ -31,10 +31,11 @@ One commit for each part would need the repository's setting "Allow rebase mergi
 failure is found on one's own machine, with the failed suites alone, in a checkout of the rollup's head:
 
     git bisect start --first-parent <the rollup's head> <the commit of main it starts at>
-    git bisect run ./tools/test.sh <the failed suites>
+    git bisect run sh -c 'test ! -e tests/<suite>.gd || ./tools/test.sh <suite>.gd'
 
-and is taken out by making the rollup anew without it: `make --instead-of R` and the other numbers. A
-failure that was the machine's is asked for again with tools/request-ci.sh --again R.
+(a suite that one of the parts adds is no failure before that part). It is taken out by making the rollup
+anew without it, `make --instead-of R` and the other numbers. A failure that was the machine's is asked
+for again with tools/request-ci.sh --again R.
 
 Every write goes out as the role given (tools/agent-identity.py), each with a token of its own, so this
 is run unwrapped, as tools/inbox.py is. `check` and every --dry-run write nothing to GitHub.
