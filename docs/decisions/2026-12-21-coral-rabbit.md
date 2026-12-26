@@ -189,7 +189,7 @@ In all fourteen she errs, in front of a car she can see. In none did a car count
 | She runs, 387 cases: slowed, and lost on average | 205, 0.47 s | 283, 0.52 s | 331, 0.63 s |
 | She walks, 396 cases | 91, 0.38 s | 162, 0.57 s | 169, 0.61 s |
 
-Most of the difference is her pace: she comes up with more cars. The mends add a tenth of a second to a car she runs past. That is what it takes, since she may turn onto the crosswalk at any step.
+Most of the difference is her pace: she comes up with more cars. The mends add a tenth of a second to a car she runs past. That is what it takes, since she may turn onto the crosswalk at any step. **Where she runs up and stops at the corner** the tenth does not hold: a car loses 3.0 s there on average, 2.5 before the mends and 1.6 on `main`, which is the wait she is owed at a curb, begun sooner.
 
 **No car stands longer for it.** Standing at three corners each of two cities on days 1 and 9 (`tests/probes/leafy_magpie_who_meets_whom.gd`), the longest a car stood at the head of its queue is 8.8 s and 8.4 on `main`, none as long as 10; the longest somebody of the crowd waited at a curb 10.6 s, once, and 7.2 on `main`; one of them was driven through on either side. With her walking back and forth over a crosswalk, six days of two minutes (`tests/probes/plush_lark_cars_at_crosswalks.gd`), cars stood for her 257 car-seconds, 143 of them inside a junction, where it is 344 and 362 in two runs on `main`, 160 and 166 of them inside; 53 stands were longer than 12 s, the longest 55, and 65 and 60 s on `main`. **Two runs of the same day are not the same there**: day 1 of city 4242 had 17 such stands once and 4 the next time, so one run of it says nothing.
 
@@ -200,7 +200,7 @@ Most of the difference is her pace: she comes up with more cars. The mends add a
 | Her walking over: the main road; ordinary streets | 4.5 and 4.5; 5.2 and 5.3 | 4.9 and 5.1; 5.5 and 5.6 |
 | Her at the corner: the main road; ordinary streets | 2.9 and 2.8; 3.2 and 3.1 | 3.4 and 3.3; 4.0 and 4.0 |
 
-So the crowd's tick costs 0.3 to 0.9 ms more with sixteen cars round her, which is the cars asked of her. How a day's ordinary corner compares was not measured.
+So the crowd's tick costs 0.3 to 0.9 ms more with sixteen cars round her, which is the cars asked of her. On eight real days with her walking over the main road, this and `main` one after the other at a load of 8 to 9, the cars asked of her cost 0.19 to 0.89 ms a tick here and 0.17 to 0.97 on `main`, day by day at most 0.08 ms more, and the whole tick was dearer by at most 0.13 ms (the review of #2615).
 
 **Tried and not needed:** the first mend beside the old rules of when a car drives on. The mend alone leaves nobody struck, so they went.
 

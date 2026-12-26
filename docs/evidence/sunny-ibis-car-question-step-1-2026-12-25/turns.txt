@@ -1,0 +1,27 @@
+turns.py of docs/evidence/sunny-ibis-phone-time-2026-12-25/probe/: us a tick with the cars in, off = the question before, on = the one now.
+
+== the code as it is, 4 runs of each walk (a1 a2 a3 a4 b1 b2 b3 b4)
+ticks [[517, 513], [517, 513], [517, 513], [517, 513], [395, 396], [395, 396], [395, 396], [395, 396]] pictures [[868, 892], [936, 925], [860, 848], [925, 925], [720, 704], [719, 723], [674, 688], [740, 770]]
+crowd.tick                 off  12084 on  11742 less    342 | by run   486  -158   233   228   356   409   499   682
+tell.cars                  off   1322 on    878 less    444 | by run   555   385   412   410   480   447   477   382
+tell.one_worked_out        off   1050 on    641 less    409 | by run   507   367   382   378   456   404   448   334
+
+== an earlier form, before the side she touches was asked only within her reach, 2 runs of each (a1 a2 b1 b2)
+ticks [[517, 513], [517, 513], [395, 396], [395, 396]] pictures [[935, 918], [967, 961], [733, 738], [786, 779]]
+crowd.tick                 off  11436 on  11181 less    254 | by run   115   318   389   195
+tell.cars                  off   1160 on    811 less    349 | by run   337   317   439   301
+tell.one_worked_out        off    923 on    603 less    320 | by run   308   282   406   284
+
+== the machine's load before and after each run, in the order they ran, the earlier form's four first
+a1 load 5.05 to 6.61 7.81 8.96
+b1 load 6.61 to 8.06 7.98 8.90
+a2 load 8.06 to 8.03 7.95 8.79
+b2 load 8.03 to 7.14 7.53 8.55
+a1 load 9.44 to 8.88 7.90 7.96
+b1 load 8.88 to 9.37 8.45 8.16
+a2 load 9.37 to 8.44 8.59 8.26
+b2 load 8.44 to 7.28 8.42 8.25
+a3 load 7.28 to 8.36 8.79 8.42
+b3 load 8.36 to 13.65 10.02 8.86
+a4 load 13.65 to 9.79 9.88 8.95
+b4 load 9.79 to 11.15 10.30 9.18

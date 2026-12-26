@@ -182,6 +182,11 @@ a car is not away from it for its driving on: it comes down before she is level 
 cross waits before the box. **The crowd asks every car that drives every tick** (`Crowd._tell_the_cars_of_her()`) **and the
 standing ones in turns**, `Crowd.MOST_ASKED` in all: an ask is dear, and a car that stands one tick longer hurts nobody.
 
+**Each number of the question is worked out once, by the class that owns it** (`HerGround`, `VehicleThere`, `DrivenWay`), and
+`tests/test_way_past_her_unchanged.gd` compares it to the bit with its meaning written apart, where nothing is kept
+(`tests/fixtures/way_past_her_reference.gd`). **So a mend of the rule is made in both**, and an answer that differs without one is a
+number kept for the wrong place, never a suite to loosen.
+
 `tests/test_way_past_her.gd` holds the question; `tests/test_crosswalk_step_out.gd`,
 `tests/test_crosswalk_step_out_past_a_junction.gd` and `tests/test_event_car_step_out.gd` a part of the steps off a curb.
 **Before a merge that touches any of these files, run `tests/probes/plush_lark_table.gd` on it and on `main`** (its header says
