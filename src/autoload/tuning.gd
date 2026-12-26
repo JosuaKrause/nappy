@@ -191,9 +191,11 @@ const RESISTANCE_GOAL := 5
 const GRAFFITI_AFTER_TASKS: Array[int] = [0, 4, 8, 12, 16, 20, 24, 28, 32]
 
 
-## Day 13's column: this many army trucks down the main road, one behind the other this far apart.
+## Day 13's column: this many army trucks down the main road, one behind the other this far apart, middle to
+## middle: a truck is 111 px long as seen up the screen, so 49 px of road are between two, and the lamps of the one in front
+## show past the one behind.
 const COLUMN_TRUCKS := 3
-const COLUMN_SPACING := 128.0
+const COLUMN_SPACING := 160.0
 
 # ---------------------------------------------------------------- the heat ---
 # **How much worse the city gets for a player who is doing well at the optional path.** A row says

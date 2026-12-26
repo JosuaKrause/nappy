@@ -4354,16 +4354,6 @@
         "art/illustrated/burning-building/smoke_7.png"
       ],
       "members": [
-        "art/events/army_truck.svg",
-        "art/events/army_truck_back.svg",
-        "art/events/army_truck_back_diagonal.svg",
-        "art/events/army_truck_back_diagonal_wheels.svg",
-        "art/events/army_truck_back_wheels.svg",
-        "art/events/army_truck_front.svg",
-        "art/events/army_truck_front_diagonal.svg",
-        "art/events/army_truck_front_diagonal_wheels.svg",
-        "art/events/army_truck_front_wheels.svg",
-        "art/events/army_truck_wheels.svg",
         "art/events/barricade_pile.svg",
         "art/events/busker.svg",
         "art/events/busker_back.svg",
@@ -13708,7 +13698,7 @@
       ]
     },
     "vehicle_army_truck": {
-      "lifetime": "taken by nothing: nothing draws these until step J of golden-pelican's plan does, which holds this page from day 13, when the army trucks first drive",
+      "lifetime": "held on days 13 and 14 and in the escape alone, from the start of the day or the boot on: the army trucks drive on no other day, and a page is never read while she walks",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"

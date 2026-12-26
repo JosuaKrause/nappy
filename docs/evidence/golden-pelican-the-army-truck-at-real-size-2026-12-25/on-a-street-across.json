@@ -1,0 +1,45 @@
+{
+ "version": 1,
+ "name": "Day 13: an army truck comes along a street running across",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    4000,
+    3164
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 13,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "background": {
+   "crowd": true
+  },
+  "route_bag": {
+   "marbles": [
+    "military_convoy"
+   ],
+   "owed": 1,
+   "first_after": 0.5
+  }
+ },
+ "playback": {
+  "settled_camera": true,
+  "walk": "9e",
+  "smooth": true,
+  "duration": 9,
+  "capture_at": 6
+ }
+}

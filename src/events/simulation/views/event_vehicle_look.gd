@@ -97,8 +97,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_body_shadow(canvas, Vector2(0.0, -current_bob()))
 			_draw_eight_view(EventPictures.UNMARKED_VAN_BY_VIEW, event.facing_now(), canvas, true,
 					{}, false, body_anchor(van_view))
-		EventDef.Look.ARMY_TRUCK:
-			_draw_eight_view(EventPictures.ARMY_TRUCK_BY_VIEW, event.facing_now(), canvas, true)
 
 ## A vehicle rendered from a model, on `canvas`: the body of the way it heads, lifted by the bob the
 ## canvas is lifted by with whoever sits in it, its wheels over it and drawn back down by as much, and its long shadow. **No

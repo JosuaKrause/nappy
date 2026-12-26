@@ -108,8 +108,8 @@ var _market_owed := false
 ## Where the hands of the officers who put up the park's barrier are in their pictures, read by whoever holds
 ## their page and handed on to the cordon; null until handed.
 var _hand_places: HandPlaces = null
-## The atlas pages `day` draws and no other: the raid's vans, on the day they come, and the policemen carrying the
-## barrier's poles, on the day of the park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
+## The atlas pages `day` draws and most do not: the raid's vans, on the day they come, the policemen carrying the
+## barrier's poles, on the day of the park, and the army's trucks, from the day of the column on. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
 ## before, and lets them go at the end of that day, so none is read while she walks; the day's events hold them too
 ## (`EventManager.hold_the_days_pages()`), whoever builds the city.
 static func pages_of(day: int) -> Array[StringName]:
@@ -118,9 +118,11 @@ static func pages_of(day: int) -> Array[StringName]:
 		pages.append(VehicleKit.of(&"riot_van").page())
 	if day == ResistanceSteps.swing_day():
 		pages.append(CarriedPoles.ATLAS_GROUP)
+	if day >= COLUMN_DAY:
+		pages.append(VehicleKit.of(&"army_truck").page())
 	return pages
 
-## Every page some day draws alone (`pages_of()`): what `main` lets go of on the others.
+## Every page only some days draw (`pages_of()`): what `main` lets go of on the others.
 static func every_days_pages() -> Array[StringName]:
 	var pages: Array[StringName] = []
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
@@ -555,8 +557,8 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 	var going := 1.0 if _rng.randf() < 0.5 else -1.0
 	var top := _road_top()
 	var bottom := _road_bottom()
-	# About as far up the lane as the front truck is created, just out of sight.
-	var lead := SpawnSiting.lead_up_a_lane(EventFootprints.box_of(def))
+	# About as far up the lane as the front truck is created, just out of sight, and the others behind it.
+	var lead := SpawnSiting.lead_up_a_lane(EventFootprints.box_of(def)) + _behind_the_front()
 	# From the end with room for its place behind her, when only one end has it; with neither, from
 	# the end with more road behind her. The spine leaves the map by a tunnel and a bridge, so a lead
 	# the map cannot hold starts at its edge.
@@ -572,8 +574,14 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 				going = -going
 	var lane_x := _column_lane(going)
 	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.in_its_lane(def, at, Vector2(lane_x, 0.0), Vector2(0.0, going), top,
-				bottom, _events.visible_view())
+		# The front truck's place leaves the road behind it that the others stand on.
+		var front := PendingWarning.in_its_lane(def, at, Vector2(lane_x, 0.0), Vector2(0.0, going),
+				top + (_behind_the_front() if going > 0.0 else 0.0),
+				bottom - (_behind_the_front() if going < 0.0 else 0.0), _events.visible_view())
+		# None of the three is made on a truck that is there already.
+		var middle := front - Vector2(0.0, going * _behind_the_front() * 0.5)
+		var half := def.vehicle_ground().half_extents(Vector2.DOWN) + Vector2(_behind_the_front() * 0.5, 0.0)
+		return Vector2.INF if front == Vector2.INF or _map.road_share().has_one_near(middle, Vector2.DOWN, half) else front
 	var arrive := func(place: Vector2, _at: Vector2) -> bool:
 		_bring_the_column(def, place, lane_x, going, top, bottom)
 		return true
@@ -584,6 +592,10 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 		trace.note("contact", "a column of %d trucks is coming down the main road %s" % [
 			Tuning.COLUMN_TRUCKS, "south" if going > 0.0 else "north"])
 	return warning
+
+## How far behind the column's front truck its last one is, middle to middle.
+static func _behind_the_front() -> float:
+	return Tuning.COLUMN_SPACING * (Tuning.COLUMN_TRUCKS - 1)
 
 ## The x of the main road's lane a column coming `going` (1 south, -1 north) drives in.
 func _column_lane(going: float) -> float:
@@ -606,7 +618,7 @@ func column_fits_at(place: Vector2, going: float) -> bool:
 		return false
 	var top := _road_top()
 	var bottom := _road_bottom()
-	var back := place.y - going * Tuning.COLUMN_SPACING * (Tuning.COLUMN_TRUCKS - 1)
+	var back := place.y - going * _behind_the_front()
 	return is_equal_approx(place.x, _column_lane(going)) \
 			and place.y >= top and place.y <= bottom and back >= top and back <= bottom
 

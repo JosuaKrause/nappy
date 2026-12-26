@@ -210,10 +210,10 @@ walk around does not close a park; one you have to route around does. **If a rul
 `obstructs_within() > 0`, ask whether it means *has a body* or *closes ground*.**
 
 **A car that drives is the one body that moves** (`VehicleSpec`: the patrol car, the fire
-engine and the unmarked van). It never moves into her, its `obstructs_within()` stays zero, and its lethality is a strike
+engine, the unmarked van and the army truck). It never moves into her, its `obstructs_within()` stays zero, and its lethality is a strike
 area ahead of its nose, only while it drives its route, only with her on the carriageway, under the
 crowd car's contract of the carriageway and the horn instead of a telegraph. It gives way where the
-crowd's cars do. `references/event-cars.md` owns that rule and the seven traps.
+crowd's cars do. `references/event-cars.md` owns that rule and the eight traps.
 
 **The unmarked van (`abduction`) is such a car with no lethal core**: it drives up and stops for her, and
 its one man gets out no nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`, stated over

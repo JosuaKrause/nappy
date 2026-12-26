@@ -1333,8 +1333,10 @@ rolled with the body already on the map. Every car whose body covers one of thos
 recycled (`LaneMover.leave_if_unseen()`). A car can stand there because the crowd's field reaches
 further than a draw's distance: its box's corners are 1,131px from her, and a lane's entry band
 runs 420px beyond the box's edge. A draw lands about 870px or more from her, far past `OUT_OF_SIGHT`, so on a played day every
-such car is out of view; a body put down near her, as day 13's swapped roadblock is, can have a car
-under it in view, and the check against `OUT_OF_SIGHT` is what keeps it from vanishing there. A car
+such car is out of view; a body put down near her, as day 13's swapped roadblock or an army truck is, can have a car
+under it in view, and the check is what keeps it from vanishing there: past `OUT_OF_SIGHT`, or no part of it in the
+camera's own view (`LaneMover.beyond_every_view()`). A car that drives is told of the same way where it is made
+(`EventSpawner.use_body_listener()`). A car
 it finds in view is left alone and drives out of the body, as a walker walks out: it is in no
 pocket, so the pocket rule above does not hold it. A walker needs none of this.
 

@@ -54,6 +54,21 @@ class StraightWayOn extends WayOn:
 			_her: Vector2) -> PackedVector2Array:
 		return PackedVector2Array([at, at + heading * 4.0 * TILE])
 
+## **A way on that gives nothing**: a road shut before it.
+class NoWayOn extends WayOn:
+	func _init() -> void:
+		super(null, null, null)
+
+	## Overrides WayOn.next_leg.
+	func next_leg(_row: EventDef, _at: Vector2, _heading: Vector2,
+			_her: Vector2) -> PackedVector2Array:
+		return PackedVector2Array()
+
+	## Overrides WayOn.leg_to_leave_by.
+	func leg_to_leave_by(_row: EventDef, _at: Vector2, _heading: Vector2,
+			_her: Vector2) -> PackedVector2Array:
+		return PackedVector2Array()
+
 ## **Open ground with a wall across it**: everything below the world's x axis is shut to everybody.
 class WalledGround extends WorldMap:
 	## Overrides WorldMap.has_ground.
@@ -70,6 +85,7 @@ func run(t: TestRunner) -> void:
 	_test_by_legs_it_is_held_to_her_sight(t)
 	_test_a_pack_is_gone_only_once_its_last_child_is_out_of_her_sight(t)
 	_test_it_walks_the_legs_it_is_given(t)
+	_test_a_long_one_with_no_leg_stands_until_she_is_gone(t)
 	_test_told_none_the_backstop_ends_it_beside_her(t)
 	_test_a_pacing_yeller_leaves_away_from_her_on_either_half_of_its_beat(t)
 	_test_a_completed_tasks_rider_does_not_vanish_while_she_is_watching(t)
@@ -133,7 +149,10 @@ func _test_a_wall_it_still_makes_ground_along_leaves_it_its_way(t: TestRunner) -
 ## The convoy the director sends (152px/s, faster than her walk), on a two-tile route east, live past
 ## its telegraph.
 static func _convoy(where: WhereSheIs, way_on: WayOn) -> EventInstance:
-	var def := Shipped.rows().by_id("military_convoy").as_sent_ahead()
+	return _down_the_street(Shipped.rows().by_id("military_convoy").as_sent_ahead(), where, way_on)
+
+## `def` on that route.
+static func _down_the_street(def: EventDef, where: WhereSheIs, way_on: WayOn) -> EventInstance:
 	var instance := EventInstance.new()
 	var path := PackedVector2Array([Vector2.ZERO, Vector2(2.0 * TILE, 0.0)])
 	instance.setup(def, path[0], path, Vector2.RIGHT,
@@ -152,8 +171,10 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 	var left := -1.0
 	var clock := 0.0
 	var gone_near_her := false
-	var her := Vector2(2.0 * TILE, 0.0)
-	# She walks along behind it, keeping it within her sight.
+	# Beside its road and clear of its side, or it would stand for her.
+	var beside := Vector2(0.0, 2.5 * TILE)
+	var her := Vector2(2.0 * TILE, 0.0) + beside
+	# She walks along beside it, keeping it within her sight.
 	for _i in int((EventDeparture.LEAVING_GIVES_UP * 2.0 + 2.0) / STEP):
 		where.tell(her)
 		instance.step(STEP)
@@ -163,7 +184,7 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 		if instance.is_gone():
 			gone_near_her = instance.position.distance_to(her) <= Tuning.OUT_OF_SIGHT
 			break
-		her = her.move_toward(instance.position, Tuning.WALK_SPEED * 1.5 * STEP)
+		her = her.move_toward(instance.position + beside, Tuning.WALK_SPEED * 1.5 * STEP)
 	t.check(left >= 0.0, "it leaves at the end of its route")
 	t.check(not gone_near_her and not instance.is_gone(),
 			"and %.0fs after, with her in sight of it all the while, it is still there"
@@ -243,12 +264,33 @@ func _test_it_walks_the_legs_it_is_given(t: TestRunner) -> void:
 			"the next from the first leg's end, the way it then faces: %s" % [second])
 	instance.free()
 
-## Told none, with her beside it as it leaves: the backstop ends it, as it ends every departure not
+## An army truck on its way out with no leg to leave by stands where it is, the way it faced, for as long as she could see it,
+## silent, and is gone once she could not: it turns round on no spot and drives over no sidewalk.
+func _test_a_long_one_with_no_leg_stands_until_she_is_gone(t: TestRunner) -> void:
+	var where := WhereSheIs.new()
+	var instance := _convoy(where, NoWayOn.new())
+	var her := Vector2(TILE, -3.0 * TILE)
+	var stood_at := Vector2.INF
+	var turned := false
+	for i in int((EventDeparture.LEAVING_GIVES_UP + 2.0) / STEP):
+		where.tell(her)
+		instance.step(STEP)
+		if instance.is_on_its_way_out() and stood_at == Vector2.INF:
+			stood_at = instance.position
+		turned = turned or not instance.facing_now().is_equal_approx(Vector2.RIGHT)
+	t.check(stood_at != Vector2.INF and not turned and not instance.is_gone() and instance.position.distance_to(stood_at) < 8.0
+			and instance.current_intensity() == 0.0, "with no way on it stands, silent (%.0fpx on)" % instance.position.distance_to(stood_at))
+	where.tell(instance.position + Vector2.RIGHT * 2.0 * Tuning.OUT_OF_SIGHT)
+	instance.step(STEP)
+	t.check(instance.is_gone(), "and is gone once she is")
+	instance.free()
+
+## A cyclist told none, with her beside him as he leaves: the backstop ends it, as it ends every departure not
 ## held to her sight, and it is gone within `EventDeparture.LEAVING_GIVES_UP` and a second of leaving
 ## though she could still see it.
 func _test_told_none_the_backstop_ends_it_beside_her(t: TestRunner) -> void:
 	var where := WhereSheIs.new()
-	var instance := _convoy(where, null)
+	var instance := _down_the_street(Shipped.rows().by_id("cyclist"), where, null)
 	var her := Vector2(2.0 * TILE, TILE)
 	var left := -1.0
 	var gone := -1.0

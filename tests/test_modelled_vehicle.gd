@@ -17,6 +17,7 @@ const STEP := 1.0 / 60.0
 ## The pages of the rows drawn from a model as they drive.
 const PAGES: Dictionary[EventDef.Look, StringName] = {
 	EventDef.Look.POLICE_CAR: &"vehicle_police_car", EventDef.Look.FIRE_ENGINE: &"vehicle_fire_truck",
+	EventDef.Look.ARMY_TRUCK: &"vehicle_army_truck",
 }
 
 func run(t: TestRunner) -> void:
@@ -106,7 +107,8 @@ func _test_every_way_has_pictures_of_its_own(t: TestRunner, def: EventDef) -> vo
 	# And its lamps: each that a way shows, on the same page, on a canvas as much wider either side as higher.
 	var lamps := {}
 	var shining := {}
-	for tenth in 40:
+	# The army truck is on no call and has none.
+	for tenth in 40 if VehicleLamps.of(def.picture()) else 0:
 		shining.merge(VehicleLamps.of(def.picture()).shining_at((tenth + 0.5) * 0.1))
 	for sector in 8:
 		for named_lamp: StringName in shining:

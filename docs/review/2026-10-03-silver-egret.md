@@ -2,11 +2,11 @@
 
 ### cars-stand-on-their-wheels
 
-- **Question:** silver-egret, do the vans, the fire engine and the army truck now read as standing on their wheels? (built on my pick)
+- **Question:** silver-egret, do the vans and the fire engine now read as standing on their wheels? (built on my pick)
 - **Context:**
   - **What was asked:** a shadow sits where the object meets the ground, a car's only where its wheels would be, never above its roof (minty-hedgehog #423).
   - **What was built:** each of these vehicles casts one small oval under each pair of wheels, sitting on the line its tyres stand on, where before one oval or capsule lay behind its whole picture and showed above the roof of one coming at you or driving away. The ordinary cars of the street and the police car cast a long shadow of their own shape instead, which the last question below asks about for the police car.
-  - **What to do:** walk past a parked delivery van on the sidewalk on any day of the desktop build (`tools/run.sh --seed 4242 --day 4`). On day 3 (`--day 3`) walk on until you have seen the burning building, and watch the fire engine come down the street to it and park there. On day 13 or later (`--day 13`) watch an army truck go by.
+  - **What to do:** walk past a parked delivery van on the sidewalk on any day of the desktop build (`tools/run.sh --seed 4242 --day 4`). On day 3 (`--day 3`) walk on until you have seen the burning building, and watch the fire engine come down the street to it and park there.
   - **What to look for:** each oval under a pair of tyres, none showing above a roof or behind a body with nothing under it. The sheets in `docs/evidence/silver-egret-shadows-2026-11-25/` show every van and truck in all eight directions, before and after.
   - **Cost of a no:** the ovals' three numbers (`POINT_WHEEL_SHARE`, `WHEEL_OVAL_SHARE`, `WHEEL_DEPTH`) were chosen by eye and each is one constant; a change to them is cheap.
   - **My pick:** yes if the ovals read as ground under the wheels on the street; say which car or view reads wrong if not.

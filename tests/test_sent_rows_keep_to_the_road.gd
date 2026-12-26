@@ -325,6 +325,7 @@ static func _check(t: TestRunner, tally: Tally) -> void:
 ## Answers each sent row as she saw it.
 func _watch(t: TestRunner, events: EventManager, map: CityMap, spec: DaySpec, row: String,
 		spot: Spot, walk: Walk, plans: Array[EventPlan]) -> Array[Watched]:
+	events.hold_the_days_pages(ResistanceHappenings.pages_of(DAY))
 	events.start_recipe(plans, spec, DAY, spot.her)
 	events.start_recipe_route([row], [], 1, FIRST_AFTER)
 	var her: Array[Vector2] = [spot.her, spot.heading]

@@ -41,6 +41,7 @@ class FakeWorld extends EventWorld:
 class FakeStreaming extends EventStreaming:
 	var _came: Array[EventPlan] = []
 	var _let_go: Array[EventPlan] = []
+	var _kept: Array[EventPlan] = []
 
 	func _init() -> void:
 		super(EventWorld.new(EventSurroundings.new().reading(Shipped.rows())), null,
@@ -58,6 +59,18 @@ class FakeStreaming extends EventStreaming:
 	func set_off(plan: EventPlan) -> bool:
 		_came.append(plan)
 		return true
+
+	## Overrides EventStreaming.keep_the_ground_for.
+	func keep_the_ground_for(plan: EventPlan) -> void:
+		_kept.append(plan)
+
+	## Overrides EventStreaming.give_back_the_ground_for.
+	func give_back_the_ground_for(plan: EventPlan) -> void:
+		_kept.erase(plan)
+
+	## The plans whose ground is kept for what they leave.
+	func kept() -> Array[EventPlan]:
+		return _kept
 
 	## The plans asked to come, in order.
 	func came() -> Array[EventPlan]:
@@ -160,6 +173,7 @@ func run(t: TestRunner) -> void:
 			_test_an_explosion_ahead_of_her_goes_off_however_far_her_view_leads,
 			_test_an_explosion_waits_while_its_crater_would_be_in_sight,
 			_test_a_warning_withdrawn_in_her_sight_is_put_up_again,
+			_test_an_explosion_goes_off_under_nobodys_wheels,
 			_test_running_into_an_explosions_place_still_brings_its_bang,
 			_test_an_explosions_badge_waits_while_a_run_could_bring_it_into_sight]:
 		var rig := Rig.new("finale_explosion")
@@ -228,6 +242,30 @@ func _test_an_explosion_waits_while_its_crater_would_be_in_sight(t: TestRunner, 
 	rig.world.look_from(clear)
 	t.check(rig.board.last_where().call(clear) == START,
 			"with the crater wholly out of sight, it goes off where it stands")
+
+## **It waits while an army truck has yet to drive over its place**, and goes up once the truck is past; from its badge on the
+## hole counts as there, until the badge comes down again.
+func _test_an_explosion_goes_off_under_nobodys_wheels(t: TestRunner, rig: Rig) -> void:
+	var her := START + Vector2(0.0, 1000.0)
+	var truck := EventInstance.new()
+	var from := START - Vector2(300.0, 0.0)
+	truck.setup(Shipped.rows().by_id("military_convoy"), from, PackedVector2Array([from, START + Vector2(600.0, 0.0)]),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()))
+	rig.world.take_in(truck)
+	rig.tick(her)
+	t.check(rig.board.rows().is_empty() and truck.drives_over(START, 16.0) and not truck.drives_over(START + Vector2(0.0, 64.0), 16.0),
+			"with a truck still to come over it, no badge goes up; the lane beside is nobody's")
+	truck.move_to(START + Vector2(40.0, 0.0))
+	t.check(truck.drives_over(START, 16.0), "nor while the truck is on it")
+	rig.world.let_go(truck)
+	truck.free()
+	rig.tick(her)
+	t.check(rig.board.rows().size() == 1 and rig.streaming.kept() == [rig.plan], "then it does, and its hole counts as there")
+	var up := rig.board.last_up()
+	rig.world.look_from(START)
+	up.tick(100.0, START)
+	up.ask_again()
+	t.check(rig.streaming.kept().is_empty(), "and no longer once the badge has come down")
 
 ## **A runner heading straight at an explosion along the screen's long axis still gets its bang**:
 ## from where its place sets it off, running the whole of its badge leaves the place and its crater

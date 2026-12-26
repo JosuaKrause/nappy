@@ -520,6 +520,17 @@ func may_set_off(plan: EventPlan) -> bool:
 	var entry: StreamedPlan = _state.get(plan)
 	return entry == null or entry.live == null
 
+## Records what `plan` will leave where it goes off as standing there already, while its warning is up: no way is laid over a
+## hole that is about to be there. Nothing for a row that leaves nothing.
+func keep_the_ground_for(plan: EventPlan) -> void:
+	if plan.row().left_behind() != null:
+		_spawner.record_the_body(plan.get_instance_id(), plan.row().left_behind(), plan.placed_at(), plan.faces())
+
+## Gives that ground back: its warning came down, or what it leaves is there itself.
+func give_back_the_ground_for(plan: EventPlan) -> void:
+	if plan.row().left_behind() != null:
+		world.map().release_obstruction(plan.get_instance_id())
+
 ## **Brings a plan a place set off into the world**, where its warning pointed, once the warning has
 ## run (`SetOffWatch`): created where it starts, told it came under a warning, its telegraph spent
 ## (`EventSpawner.age_when_warned()`), so from its first tick it is what it is after it. It stays
@@ -528,6 +539,7 @@ func may_set_off(plan: EventPlan) -> bool:
 ## of her sight with that included (`EventFootprints.footprint_of()`) against the view of this
 ## tick, which by the next she may have walked on toward. Answers whether it came.
 func set_off(plan: EventPlan) -> bool:
+	give_back_the_ground_for(plan)
 	if not may_set_off(plan):
 		return false
 	var live := _spawner.create(plan.row(), plan.placed_at(), plan.walks(),

@@ -72,6 +72,17 @@ func _side_facing(heading: Vector2) -> float:
 func beside() -> Vector2:
 	return LaneBerth.toward_the_middle(_heading) * _side * _over.over()
 
+## How far over it will be `travel` px further on if it is to keep `by` px over from here on.
+func over_after(travel: float, by: float) -> float:
+	var ahead := _over.as_it_is()
+	ahead.keep(by)
+	for _part in ceili(travel / _DRIVEN_IN):
+		ahead.drives(minf(travel, _DRIVEN_IN))
+	return ahead.over()
+
+## In parts of how many px it is reckoned: about what one drives in a tick, since it steers a little with each.
+const _DRIVEN_IN := 2.0
+
 ## Lays `length` px of its route's line from `from` along `heading` into `way`, as far over as it is by then.
 func lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float) -> void:
 	_over.lay(way, from, heading, length, _side_facing(heading))

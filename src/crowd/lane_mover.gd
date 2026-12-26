@@ -927,12 +927,13 @@ func _may_stand_here() -> bool:
 func _stands_on_a_street() -> bool:
 	return _may_stand_here() and _strategy.may_be_rolled_onto(_map.world_to_tile(position))
 
-## **Recycles this agent (`_recycle()`) where nobody can see it go** (`_out_of_view()`): what
+## **Recycles this agent (`_recycle()`) where nobody can see it go** (`_out_of_view()`, or no part of it in the camera's
+## own view, `beyond_every_view()`: a body stands where it was at once, so the camera moving on finds nothing missing): what
 ## `Crowd.recycle_cars_on()` asks of a car a body has landed on. An agent in her view is left as it
 ## is. No rule holds it there: a car on a body's tile is in no pocket (`CarStrategy.begin_frame()`
 ## holds only a car in a sealed junction), so it drives out of the body, as a walker walks out.
 func leave_if_unseen() -> void:
-	if _out_of_view():
+	if _out_of_view() or beyond_every_view(position):
 		_recycle()
 
 ## Whether this agent is far enough from the camera that taking it away cannot be seen.

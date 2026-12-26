@@ -31,7 +31,8 @@ func run(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var row := Shipped.rows().by_id("police_patrol")
 	_test_a_pacing_car_goes_by_both_ways(t, map)
-	_test_the_fire_truck_goes_by(t, map)
+	for id: String in ["fire_truck", "military_convoy"]:
+		_test_a_truck_goes_by(t, map, id)
 	for vertical: bool in [true, false]:
 		for direction: float in [1.0, -1.0]:
 			for goes: Goes in [Goes.ALONG, Goes.BEFORE, Goes.PAST, Goes.TURNS_LOW, Goes.TURNS_HIGH]:
@@ -52,14 +53,14 @@ func run(t: TestRunner) -> void:
 				t.check(not waits.passed and waits.nearest > 0.0, "%s: with her stroller over the road it waits, short of it (%.1f px)"
 						% [way, waits.nearest])
 
-## **The fire truck is wider than a car and nearly fills its lane**, so it goes over the middle too, by what a car in the
+## **The fire truck and the army truck are wider than a car and nearly fill their lane**, so each goes over the middle too, by what a car in the
 ## other lane leaves of it (`LaneBerth.beside()`): past her at the very edge as well, from however far off it sets out.
-func _test_the_fire_truck_goes_by(t: TestRunner, map: CityMap) -> void:
-	var row := Shipped.rows().by_id("fire_truck")
+func _test_a_truck_goes_by(t: TestRunner, map: CityMap, id: String) -> void:
+	var row := Shipped.rows().by_id(id)
 	for vertical: bool in [true, false]:
 		for direction: float in [1.0, -1.0]:
 			for goes: Goes in [Goes.ALONG, Goes.BEFORE, Goes.PAST]:
-				var way := "the fire truck on a street %s, %.0f, %s" % ["up" if vertical else "across", direction, Goes.keys()[goes]]
+				var way := "%s on a street %s, %.0f, %s" % [id, "up" if vertical else "across", direction, Goes.keys()[goes]]
 				for back: float in [0.1, 5.0]:
 					var went := _it_goes_by(t, map, row, vertical, direction, goes, back, false)
 					t.check(went.passed and went.nearest > 1.0, "%s, her %.1f px behind the curb: it goes past her and touches her nowhere (%.1f px)"
