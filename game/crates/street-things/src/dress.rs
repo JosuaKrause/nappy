@@ -8,7 +8,7 @@ use crate::solids::Body;
 use crate::thing::{Asked, Look, Thing};
 use crate::{StreetThings, park_trees::Planted};
 use base::{BlockPurpose, Cell, GroundShape, Rect, TileType, Vec2, tuning};
-use facts::{BlockLayout, CityNow, CityState, Monument, ParkStanding, Playground};
+use facts::{BlockLayout, CityMap, CityNow, CityState, Monument, ParkStanding, Playground};
 use paint::{LampLight, Layer, Pictures, Shadow};
 use ports::{SolidOf, SolidShape};
 use rows::picture_names::MONUMENT_FOOTING_RADIUS;
@@ -325,17 +325,18 @@ impl StreetThings {
         } else {
             self.other_of_a_park(at, named, asked)
         };
-        // Nothing of a thing outside the authored scene is stood.
-        if shows(city.map, at) {
-            if let Some((thing, foot, is_round)) = thing {
-                self.day.push(thing);
-                if let Some(foot) = foot {
-                    self.add_foot(at, foot, is_round);
-                }
+        // Nothing of a thing outside the authored scene is stood, and the scene is asked where the thing sorts: the
+        // sandbox's box at its far edge and its front plank at its near one, so a window's edge can part the two.
+        if let Some((thing, foot, is_round)) = thing
+            && shows(city.map, Vec2::new(at.x(), thing.feet))
+        {
+            self.day.push(thing);
+            if let Some(foot) = foot {
+                self.add_foot(at, foot, is_round);
             }
-            if named == "sandbox" {
-                self.front_of_the_sandbox(at, asked);
-            }
+        }
+        if named == "sandbox" {
+            self.front_of_the_sandbox(city.map, at, asked);
         }
     }
 
@@ -429,13 +430,16 @@ impl StreetThings {
         Some((thing, foot, is_round))
     }
 
-    fn front_of_the_sandbox(&mut self, at: Vec2, asked: &mut Asked<'_>) {
+    fn front_of_the_sandbox(&mut self, map: &CityMap, at: Vec2, asked: &mut Asked<'_>) {
         let picture = park_things::picture("sandbox_front");
         let near = park_things::FEET
             .iter()
             .find(|(of, _)| *of == "sandbox")
             .map_or(0.0, |(_, foot)| foot.end().y());
         let feet = sorted_at(at, near);
+        if !shows(map, Vec2::new(at.x(), feet)) {
+            return;
+        }
         let drawn = asked.laid(
             Layer::Entities,
             feet,

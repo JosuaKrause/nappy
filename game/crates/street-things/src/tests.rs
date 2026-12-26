@@ -155,3 +155,112 @@ pub(crate) fn lamp(map: &CityMap, at: Vec2) -> rows::Fixture {
         Cell::DOWN,
     )
 }
+
+/// Trees of `40 x 60` and `50 x 80`: with the default table a tree has no size, and so no shadow and no canopy.
+pub(crate) fn tree_sizes() -> rows::PictureSizes {
+    let text = r#"{"pictures": {"props/tree_a": [40, 60, 0, 0, 40, 60],
+        "props/tree_b": [50, 80, 0, 0, 50, 80]}, "figures": {}}"#;
+    rows::PictureSizes::read(&base::Json::parse(text).expect("JSON")).expect("a whole table")
+}
+
+/// The box of an entry: where its picture is laid, or what its outline reaches.
+pub(crate) fn reach_of(drawn: &paint::Drawn) -> base::Rect {
+    match &drawn.what {
+        Shape::Outline(corners) => corners
+            .iter()
+            .fold(base::Rect::at(corners[0], Vec2::ZERO), |so_far, &corner| {
+                so_far.expand(corner)
+            }),
+        _ => laid_on(drawn),
+    }
+}
+
+/// Every thing of `things`, each alone, so that no other keeps an entry on the list for it.
+pub(crate) fn alone(things: &StreetThings) -> Vec<StreetThings> {
+    things
+        .litter
+        .iter()
+        .chain(things.pits.iter().map(|(_, pit)| pit))
+        .chain(&things.ground_marks)
+        .chain(&things.fixed)
+        .chain(&things.day)
+        .chain(&things.closures)
+        .chain(&things.sacks)
+        .map(|thing| StreetThings {
+            day: vec![thing.clone()],
+            ..StreetThings::default()
+        })
+        .collect()
+}
+
+/// Nothing of a thing is left out while any side of it is in view: each entry is written again for a view that holds
+/// only a strip of 1 px along its left, its right, its top and its bottom. Answers how many entries were asked.
+pub(crate) fn kept_to_each_side(
+    things: &StreetThings,
+    signals: &TrafficSignals,
+    table: &FakePictures,
+    now: PictureNow,
+) -> usize {
+    let mut asked = 0;
+    for one in alone(things) {
+        for (name, entry) in written(&one, signals, table, now) {
+            let on = reach_of(&entry);
+            let (left, top) = (on.position.x(), on.position.y());
+            let (wide, high) = (on.size.x(), on.size.y());
+            for view in [
+                base::Rect::new(left, top, 1.0, high),
+                base::Rect::new(left + wide - 1.0, top, 1.0, high),
+                base::Rect::new(left, top, wide, 1.0),
+                base::Rect::new(left, top + high - 1.0, wide, 1.0),
+            ] {
+                let seen = written(&one, signals, table, PictureNow { view, ..now });
+                assert!(
+                    seen.contains(&(name.clone(), entry.clone())),
+                    "{name} is left out of {view:?}"
+                );
+            }
+            asked += 1;
+        }
+    }
+    asked
+}
+
+/// And nothing of a thing is written for a view that only touches what it covers, from any of the four sides. For things
+/// whose every state covers the same.
+pub(crate) fn left_out_just_beyond(
+    things: &StreetThings,
+    signals: &TrafficSignals,
+    table: &FakePictures,
+    now: PictureNow,
+) {
+    for one in alone(things) {
+        let all = written(&one, signals, table, now);
+        let Some(on) = all
+            .iter()
+            .map(|(_, entry)| reach_of(entry))
+            .reduce(base::Rect::merge)
+        else {
+            continue;
+        };
+        let (left, top) = (on.position.x(), on.position.y());
+        let (right, bottom) = (on.end().x(), on.end().y());
+        for view in [
+            base::Rect::new(left - 50.0, top, 50.0, on.size.y()),
+            base::Rect::new(right, top, 50.0, on.size.y()),
+            base::Rect::new(left, top - 50.0, on.size.x(), 50.0),
+            base::Rect::new(left, bottom, on.size.x(), 50.0),
+        ] {
+            let seen = written(&one, signals, table, PictureNow { view, ..now });
+            assert!(seen.is_empty(), "{:?} from {view:?}", all[0].0);
+        }
+    }
+}
+
+/// Lays an authored scene that shows only `window` of the city.
+pub(crate) fn show_only(draft: &mut CityDraft, window: base::CellRect) {
+    draft.lay_a_scene(facts::AuthoredScene {
+        window,
+        has_exterior: true,
+        ..facts::AuthoredScene::default()
+    });
+}
