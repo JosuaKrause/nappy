@@ -18,6 +18,9 @@ classes, and change nothing of it.
 - **`her/`** walks her through city 4242 with held keys: past houses, into corners, between two parked cars, into a park,
   running until the baby's meter is full. Its answers stand in `crates/the-game/tests/her_walks/answers/`, since holding
   them takes her step and her slide together. `her/ask.sh --help` says how it is run.
+- **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
+  (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/`; no test
+  reads it yet.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
