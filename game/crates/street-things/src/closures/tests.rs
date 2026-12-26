@@ -990,13 +990,8 @@ fn a_road_dug_up_keeps_clear_of_the_doors_above_its_street() {
             floors: 1,
         };
         let parts = ports::FrontParts {
-            windows: Vec::new(),
-            tall: Vec::new(),
-            kept_from_fire: Vec::new(),
-            open_wall: Vec::new(),
-            head: 0.0,
             roof_rows: 1,
-            standing_out: Vec::new(),
+            ..ports::FrontParts::default()
         };
         ports::FakeFronts {
             fronts: vec![(front, parts)],
