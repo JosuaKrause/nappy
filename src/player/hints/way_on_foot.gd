@@ -23,16 +23,42 @@ const _STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vec
 
 var _map: CityMap
 var _field := PackedInt32Array()
+## The sweep that is to take the field's place, null while none is under way, and the ground it runs over.
+var _anew: WalkField = null
+var _anew_ground := PackedInt32Array()
 
 func _init(map: CityMap) -> void:
 	_map = map
 
 ## Sweeps the field from the tiles of `ground`, walking on no tile of `shut` (`tile -> true`).
 func lead_to(ground: Array, shut: Dictionary) -> void:
+	_anew = null
 	_field = _map.walk_field_from(ground, shut)
+
+## Begins the same sweep a share at a time (`WalkField`, which the red arrow's and a chaser's are), the field
+## there is answering until `carry_on()` has finished it. One begun before is dropped.
+func begin_leading_to(ground: Array, shut: Dictionary) -> void:
+	_anew = WalkField.start_on(ground)
+	_anew_ground = _ground_without(shut)
+
+## Takes at most `tiles` more of the sweep under way; true on the call that finishes it, the field then its own.
+func carry_on(tiles: int) -> bool:
+	if _anew == null:
+		return false
+	_anew.advance(_map, _anew_ground, tiles)
+	if not _anew.is_done():
+		return false
+	_field = _anew.distances()
+	_anew = null
+	return true
+
+## Whether a sweep is under way, so that the field answering is the one from before it.
+func is_being_led_anew() -> bool:
+	return _anew != null
 
 ## Forgets the ground: no tile has a way until the next `lead_to()`.
 func forget() -> void:
+	_anew = null
 	_field = PackedInt32Array()
 
 ## How many tiles she walks from `tile` to the ground: 0 on it; through its nearest reached
@@ -50,6 +76,18 @@ func steps_from(tile: Vector2i) -> int:
 		if there >= 0 and (best == NO_WAY or there + 1 < best):
 			best = there + 1
 	return best
+
+## Every tile open to a sweep but those of `shut` and the posts, as `CityMap.walk_field_from()` blocks them.
+func _ground_without(shut: Dictionary) -> PackedInt32Array:
+	var width := _map.size_in_tiles().x
+	var ground := PackedInt32Array()
+	ground.resize(width * _map.size_in_tiles().y)
+	ground.fill(WalkField.UNREACHED)
+	for tiles: Dictionary in [shut, _map.post_tiles()]:
+		for tile: Vector2i in tiles:
+			if _map.in_bounds(tile):
+				ground[tile.y * width + tile.x] = WalkField.BLOCKED
+	return ground
 
 ## The screen step from `tile` toward the ground, one step nearer by the field; zero on the ground and
 ## where no walk exists. On a street it runs along the street; elsewhere it is the step that

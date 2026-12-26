@@ -9,7 +9,9 @@ extends HintWatcher
 ## the U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`). An arrow is true or it is not
 ## there (inbox #1830 in jolly-llama): the standing cloud takes the step anew each tick, so the arrow turns with the
 ## way, and the symbol stands alone where no way home exists. A step that is still true is kept, so the arrow of an
-## open park does not flicker between two ways equally short.
+## open park does not flicker between two ways equally short. **The arrow says what to do from where she faces now**:
+## the U-turn while the step lies behind her, the slim one once she has turned to it, each with the hold of
+## `ThoughtWay.going()`.
 ##
 ## **Once in a run, and it waits for its moment**: it asks on every tick the baby sleeps, and its one show is
 ## counted only once she has seen it and then stays counted through a lost day
@@ -38,9 +40,9 @@ var _is_silent := false
 ## Her tile and her heading as of the last tick this watcher was asked.
 var _tile := Vector2i.ZERO
 var _heading := Vector2.ZERO
-## Whether this watcher's cloud stands, and the step its arrow points, zero for no arrow.
+## Whether this watcher's cloud stands, and the way its arrow says, none for no arrow.
 var _stands := false
-var _standing_step := Vector2i.ZERO
+var _standing := ThoughtWay.none()
 
 func _init(map: CityMap, sleeps: Callable, home: WayHome) -> void:
 	_map = map
@@ -74,15 +76,20 @@ func get_ready() -> void:
 ##
 ## Overrides HintWatcher.way.
 func way() -> ThoughtWay:
-	var step := _home.toward(_tile, _heading, _standing_step)
+	var now := _way_now()
 	if _stands:
-		_standing_step = step
-	return ThoughtWay.going(step, _heading)
+		_standing = now
+	return now
+
+## The way home from where she stands and faces as last asked, holding to what a standing arrow says.
+func _way_now() -> ThoughtWay:
+	return ThoughtWay.going(_home.toward(_tile, _heading, _standing.direction()), _heading, _standing)
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	_tile = _map.world_to_tile(frame.position())
 	_heading = frame.heading()
+	_home.carry_on()
 	if _is_silent:
 		return false
 	var asleep: bool = _sleeps.call()
@@ -95,12 +102,12 @@ func asks(frame: HintFrame) -> bool:
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_stands = true
-	_standing_step = _home.toward(_tile, _heading)
+	_standing = _way_now()
 
 ## Overrides HintWatcher.cloud_down.
 func cloud_down() -> void:
 	_stands = false
-	_standing_step = Vector2i.ZERO
+	_standing = ThoughtWay.none()
 
 ## The standing cloud's arrow is the next step from where she stands now, not from where it went up.
 ##
@@ -108,13 +115,16 @@ func cloud_down() -> void:
 func stands_again() -> bool:
 	return true
 
-## Whether the arrow points another way than her way home from where she stands, which happens only in the second
-## the cloud has left once she has woken: while the baby sleeps the cloud takes each tick's step (`stands_again()`).
+## Whether the arrow says another thing than her way home from where she stands and faces, which happens only in
+## the second the cloud has left once she has woken: while the baby sleeps the cloud takes each tick's way
+## (`stands_again()`).
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	return _standing_step != Vector2i.ZERO \
-			and _home.toward(_tile, _heading, _standing_step) != _standing_step
+	if _standing.is_none():
+		return false
+	var now := _way_now()
+	return now.direction() != _standing.direction() or now.manner() != _standing.manner()
 
 ## Whether she has woken, so that the line is no longer true.
 ##

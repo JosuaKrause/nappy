@@ -50,6 +50,7 @@ func run(t: TestRunner) -> void:
 	_test_with_no_way_home_or_no_reach_there_is_no_step(t)
 	_test_a_standing_step_is_kept_while_it_is_true(t)
 	_test_the_ground_is_read_again_only_when_the_way_is_shut(t)
+	_test_a_sweep_made_anew_keeps_what_was_shut_to_her(t)
 
 func _street(junction: Vector2i, across := true) -> Rect2i:
 	return Lattices.game().street_rect(junction, across)
@@ -142,8 +143,16 @@ func _test_a_standing_step_is_kept_while_it_is_true(t: TestRunner) -> void:
 	t.check(home.toward(corner, Vector2.ZERO, Vector2i.DOWN) == home.toward(corner, Vector2.ZERO),
 			"one that leads away gives way to the true one")
 
+## The shares of the sweep under way, taken until there is a step from `tile`; how many it took.
+func _carried_on(home: WayHome, tile: Vector2i) -> int:
+	var shares := 0
+	while home.toward(tile, Vector2.LEFT) == Vector2i.ZERO and shares < 1000:
+		home.carry_on()
+		shares += 1
+	return shares
+
 ## The whole city is swept once, as the day is ready, and again only where a unit shuts the way it answers with: a draw
-## elsewhere leaves the answer what it is.
+## elsewhere leaves the answer what it is. The sweep made anew is taken a share at a time, with no step until it is done.
 func _test_the_ground_is_read_again_only_when_the_way_is_shut(t: TestRunner) -> void:
 	var map := _city()
 	var reach := _Reach.new()
@@ -159,8 +168,35 @@ func _test_the_ground_is_read_again_only_when_the_way_is_shut(t: TestRunner) -> 
 	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.RIGHT and reach.asked == 1,
 			"nor where a unit shuts a street that is not on her way")
 	reach.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(2, street.size.y)), map)
-	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT and reach.asked == 2,
-			"but where one shuts her way it is swept again, and the way is another")
+	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.ZERO and reach.asked == 2,
+			"but where one shuts her way there is no step while it is swept again")
+	var shares := _carried_on(home, street.position)
+	t.check(shares > 1 and home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT and reach.asked == 2,
+			"over several ticks, the ground read the once, and the way is another (%d shares)" % shares)
+	home.carry_on()
+	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT, "which then stands")
 	home.begin_walk()
 	home.toward(street.position, Vector2.LEFT)
 	t.check(reach.asked == 3, "as it is on a new walk that was not made ready")
+
+## Only the newly shut ground is worked out for a sweep made anew, and what was shut to her before stays shut: a
+## street with both sidewalks blocked and its road open is not walked through again because a later draw shut another
+## stretch.
+func _test_a_sweep_made_anew_keeps_what_was_shut_to_her(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	var street := _street(Vector2i(2, 2))
+	reach.shut_rect(Rect2i(street.position + Vector2i(1, 0), Vector2i(1, 2)), map)
+	reach.shut_rect(Rect2i(street.position + Vector2i(1, street.size.y - 2), Vector2i(1, 2)), map)
+	var streets := _Streets.new()
+	streets.shut = street
+	var home := _home(map, reach, streets)
+	var before := street.position + Vector2i(0, 1)
+	t.check(home.toward(before, Vector2.LEFT) == Vector2i.LEFT, "back and round from the shut street")
+	# The box behind her is shut on the walk's first row, so that walk is gone round.
+	var junction := Lattices.game().box_rect(Vector2i(2, 2))
+	reach.shut_rect(Rect2i(junction.position.x, before.y, junction.size.x, 1), map)
+	home.toward(before, Vector2.LEFT)
+	var shares := _carried_on(home, before)
+	t.check(shares > 0 and home.toward(before, Vector2.LEFT) != Vector2i.RIGHT,
+			"and still not through it once swept again (%d shares)" % shares)

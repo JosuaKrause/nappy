@@ -407,6 +407,7 @@ func run(t: TestRunner) -> void:
 	_test_head_home_asks_nothing_on_a_walk_begun_asleep(t)
 	_test_head_homes_arrow_is_the_next_step_from_where_she_stands(t)
 	_test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t)
+	_test_head_homes_standing_arrow_follows_the_way_she_faces(t)
 	_test_head_homes_arrow_goes_untrue_once_she_woke_and_walks_elsewhere(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_thought_is_held_to_a_door_on_her_way(t)
@@ -2503,6 +2504,7 @@ class _HomeIn extends WayHome:
 	var still_true: Array[Vector2i] = []
 	var walks := 0
 	var made_ready := 0
+	var carried_on := 0
 
 	func _init() -> void:
 		super(null, func() -> DayReach: return null, null)
@@ -2514,6 +2516,10 @@ class _HomeIn extends WayHome:
 	## Overrides WayHome.get_ready.
 	func get_ready() -> void:
 		made_ready += 1
+
+	## Overrides WayHome.carry_on.
+	func carry_on() -> void:
+		carried_on += 1
 
 	## Overrides WayHome.toward.
 	func toward(tile: Vector2i, _heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
@@ -2584,6 +2590,7 @@ func _test_head_homes_arrow_is_the_next_step_from_where_she_stands(t: TestRunner
 	var baby := _Sleeper.new()
 	var watcher := _heading_home(baby, home)
 	t.check(home.walks == 1 and home.made_ready == 1, "a walk begun and made ready has its way home worked out")
+	t.check(home.carried_on == 1, "and each tick asked takes one share of a sweep under way (%d)" % home.carried_on)
 	t.check(watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.LEFT))
 			and watcher.way().direction() == Vector2i.LEFT and watcher.way().manner() == ThoughtWay.Manner.WALK,
 			"it goes up though she already walks the arrow's way, which then points ahead")
@@ -2611,6 +2618,33 @@ func _test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t: TestRunner) 
 			"home behind her: the way back, pointing where home is")
 	watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.UP))
 	t.check(watcher.way().manner() == ThoughtWay.Manner.WALK, "home to her side: the slim arrow")
+
+## **The standing arrow says what to do from where she faces now**: the turn-around while home is behind her, the slim
+## one once she has turned to it, holding on the line between them; and once she has woken, an arrow she turns away
+## from is untrue.
+func _test_head_homes_standing_arrow_follows_the_way_she_faces(t: TestRunner) -> void:
+	var baby := _Sleeper.new()
+	var home := _HomeIn.new()
+	home.steps = {Vector2i(2, 8): Vector2i.LEFT}
+	var watcher := _heading_home(baby, home)
+	var line := Vector2(Vector2i.LEFT).rotated(deg_to_rad(135.0))
+	watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.RIGHT))
+	watcher.shown()
+	var drawn: Array[ThoughtWay.Manner] = []
+	for heading: Vector2 in [Vector2.RIGHT, line.rotated(deg_to_rad(-2.0)), Vector2.UP, line.rotated(deg_to_rad(2.0)),
+			Vector2.LEFT, Vector2.RIGHT]:
+		watcher.asks(_frame_at(Vector2i(2, 8), 0.1, heading))
+		var way := watcher.way()
+		drawn.append(way.manner())
+		t.check(way.direction() == Vector2i.LEFT, "the step is the same, headed %s" % heading)
+	var turn := ThoughtWay.Manner.BACK
+	var on := ThoughtWay.Manner.WALK
+	t.check(drawn == ([turn, turn, on, on, on, turn] as Array[ThoughtWay.Manner]),
+			"turn-around behind her, slim once she faces home, held on the line (%s)" % [drawn])
+	baby.set_asleep(false)
+	var here := _frame_at(Vector2i(2, 8), 0.1, Vector2.LEFT)
+	watcher.asks(here)
+	t.check(watcher.is_over(here), "woken and turned toward home, the turn-around is untrue")
 
 ## Once she has woken the cloud has a second left and is asked nothing more: its arrow stays where it is still the way
 ## home and is untrue where it is not.

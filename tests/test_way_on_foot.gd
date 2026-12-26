@@ -9,6 +9,8 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_test_a_walk_starts_out_the_way_it_is_told_and_goes_straight_on(t)
 	_test_ground_forgotten_has_no_way(t)
+	_test_led_anew_in_shares_the_old_ground_answers_until_the_new_is_whole(t)
+	_test_the_shares_add_up_to_the_sweep_at_once(t)
 
 func _box(junction: Vector2i) -> Rect2i:
 	return Lattices.game().box_rect(junction)
@@ -55,3 +57,56 @@ func _test_ground_forgotten_has_no_way(t: TestRunner) -> void:
 	way.forget()
 	t.check(way.steps_from(beside) < 0 and way.toward(beside, Vector2.ZERO) == Vector2i.ZERO
 			and way.walk_from(beside, Vector2i.LEFT).is_empty(), "and none once it is forgotten")
+
+## Led anew in shares, it answers from the field it has until the last share, and then from the new one; a sweep at
+## once, or forgetting, drops the one under way.
+func _test_led_anew_in_shares_the_old_ground_answers_until_the_new_is_whole(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var way := _to_the_box(map)
+	var box := _box(Vector2i(2, 2))
+	var beside := box.end + Vector2i(3, -1)
+	var other := map.rect_tiles(_box(Vector2i(3, 2)))
+	t.check(not way.is_being_led_anew() and not way.carry_on(1000), "nothing under way, nothing to carry on")
+	way.begin_leading_to(other, {})
+	t.check(way.is_being_led_anew() and not way.carry_on(1) and way.steps_from(beside) == 4,
+			"a share in, the box it was led to still answers")
+	var shares := 0
+	while not way.carry_on(500) and shares < 1000:
+		shares += 1
+	t.check(not way.is_being_led_anew() and way.toward(beside, Vector2.ZERO) == Vector2i.RIGHT and shares > 0,
+			"whole, the way is to the other box (%d shares)" % shares)
+	way.begin_leading_to(map.rect_tiles(box), {})
+	way.lead_to(other, {})
+	t.check(not way.is_being_led_anew(), "a sweep at once drops the one under way")
+	way.begin_leading_to(map.rect_tiles(box), {})
+	way.forget()
+	t.check(not way.is_being_led_anew() and way.steps_from(beside) < 0, "and so does forgetting")
+
+## The sweep taken in shares is the sweep taken at once: from every tile the same distance, round shut ground and a
+## precinct's posts.
+func _test_the_shares_add_up_to_the_sweep_at_once(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	map.add_precinct(Vector4i(1, 1, 1, 2))
+	map.index_posts()
+	var box := map.rect_tiles(_box(Vector2i(2, 2)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261226
+	var shut := {}
+	for i in 60:
+		var at := Vector2i(rng.randi_range(0, map.size_in_tiles().x - 1), rng.randi_range(0, map.size_in_tiles().y - 1))
+		for tile in map.rect_tiles(Rect2i(at, Vector2i(3, 2))):
+			shut[tile] = true
+	var at_once := WayOnFoot.new(map)
+	at_once.lead_to(box, shut)
+	var shared := WayOnFoot.new(map)
+	shared.begin_leading_to(box, shut)
+	var shares := 1
+	while not shared.carry_on(500) and shares < 1000:
+		shares += 1
+	var differ := 0
+	for y in map.size_in_tiles().y:
+		for x in map.size_in_tiles().x:
+			if at_once.steps_from(Vector2i(x, y)) != shared.steps_from(Vector2i(x, y)):
+				differ += 1
+	t.check(not map.post_tiles().is_empty() and shares > 10 and differ == 0,
+			"posts %d, shares %d, tiles that differ %d" % [map.post_tiles().size(), shares, differ])

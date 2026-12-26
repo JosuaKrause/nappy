@@ -320,7 +320,9 @@ jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in joll
 noise is told by her words, the picture of the thing that makes it and the rim, and the sound lines come back for the
 cloud's last second if its arrow comes off. Two blue arrows, then, each beside a picture or on one: the U-turn for a way back
 and the slim one for a way walked on, which lies on the crosswalk's stripes for crossing the street and beside the picture
-for a thing to cross for, for the turn (beside the barrier ahead of her, pointing down the street the route takes) and for the walk home (beside the symbol for home, the U-turn in its place where the step lies behind the way she faces); using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
+for a thing to cross for, for the turn (beside the barrier ahead of her, pointing down the street the route takes) and for the walk home (beside the symbol for home, the U-turn in its place while the step lies behind the way she faces
+and the slim one once she has turned to it, holding the few degrees at the line between them that her own picture's
+turn holds, `ThoughtWay.going()`); using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
 which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, read from the world (the
@@ -333,7 +335,9 @@ stands on. The turn-back arrow is a way she can walk from where she stands; the 
 first step of a walk back that knows the day's closures and soft seals and no other body, so **its first
 step can land on a tile a stall or another body stands on**, a pick open to the player's overturn (the
 alternative is every standing body shut and the field swept again as bodies are drawn). Her heading
-otherwise says only whether the wrong-way bubble speaks: not on a tick she already walks the arrow's way. A bubble whose whole message is its arrow (the wrong way) does not go up
+otherwise says only whether the wrong-way bubble speaks, not on a tick she already walks the arrow's way, and which of
+the two blue arrows a thing to cross for and the walk home draw, never where it points. **A turn-around arrow does not
+stand on once she has turned round**: an arrow that stands says what to do from where she faces now. A bubble whose whole message is its arrow (the wrong way) does not go up
 with no true direction; the turn-back bubble's message is the barrier, so where no direction is true it
 goes up with the barrier's picture and no arrow (the player limits where an arrow goes and takes no
 bubble away, inbox #1830 in jolly-llama; turn around at a dead end or where both sidewalks are
@@ -341,7 +345,7 @@ blocked, curly-moose #819). The cross arrow's direction is the street's own fact
 the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the same street abreast of where the thing stands
 now, unless she follows it (crossing that street toward the far sidewalk, or across it). An arrow that stops being true comes
 off the cloud that tick
-(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns, and the walk home's, which carries the next step home the same way and stands as the symbol alone where no way home exists) and the bubble becomes obsolete, an arrow she is following being true
+(`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns, and the walk home's, which carries the next step home the same way and stands as the symbol alone where no way home exists, and for the fraction of a second a way round newly shut ground takes to work out) and the bubble becomes obsolete, an arrow she is following being true
 and staying to the end; **the turn's arrow** is over once she stands where the way on cannot be walked (`TurnHereWatcher.is_over()`), and the thought belongs to the way out alone, never put up once she has been past the turn or in the park; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
@@ -457,8 +461,8 @@ picture and layout runs, and the engine's own data before any drawing — is
 
 - **Which way the walk home's arrow points**: the player asked for a symbol for home and an arrow in place of the pram
   with its sleeping mark (azure-owl) and did not say where the arrow points. That it is the next step of her way home on foot
-  from where she stands, taken anew each tick the cloud stands, the U-turn where that step lies behind the way she faces and none
-  where no way home exists, is the orchestrating session's reading, open to the player's overturn. The alternatives are the home arrow's own
+  from where she stands, taken anew each tick the cloud stands, the U-turn while that step lies behind the way she faces, the
+  slim one once she has turned to it, and none where no way home exists, is the orchestrating session's reading, open to the player's overturn. The alternatives are the home arrow's own
   direction, straight at the door over the roofs, which is no way she can walk, and one fixed arrow that says only *go*, which
   the rule that an arrow is true rules out.
 

@@ -15,10 +15,18 @@ extends RefCounted
 ## the walk's next step. *(The builder's pick, open to the player's overturn; the alternative is the next step
 ## tile by tile, which turns three or four ways in a second beside a body.)*
 ##
-## **The field is swept once the day is planned** (`get_ready()`), while she still waits inside her home, or on a start
-## with no such wait when it is first asked, never on the tick the baby falls asleep: a sweep looks at the whole city.
-## The walk's units shut more ground as she comes near them (`DayReach.shut_more()`), and the field is swept again only
-## where the walk it answers with is shut by one: ground is only ever shut more, which makes no other walk shorter.
+## **The field is swept once the day is planned** (`get_ready()`), while she still waits inside her home; on a start
+## with no such wait (a developer's) when it is first asked. A sweep looks at the whole city.
+##
+## **It is made anew only where the walk it answers with has been shut**: the walk's units shut more ground as she
+## comes near them (`DayReach.shut_more()`), and ground is only ever shut more, which makes no other walk shorter.
+## Only a question finds that out, and one is asked while the thought is due or stands, so while she walks: **that
+## sweep is taken a share a tick** (`carry_on()`, `TILES_A_TICK`), only the newly shut ground worked out, and there is
+## no step until it is done, a fraction of a second.
+
+## How many tiles of a sweep made anew are walked on from in a tick: the share the red arrow's sweep takes
+## (`ResistanceDirector.ARROW_SWEEP_TILES_PER_TICK`), a small part of a frame.
+const TILES_A_TICK := 1000
 
 var _map: CityMap
 ## Takes nothing and answers the walk's `DayReach`, or null where the walk has none.
@@ -31,6 +39,10 @@ var _swept_at := 0
 ## Whether each street asked about is shut to her today, by its key: what shuts one is written at dawn and stands all
 ## day (`ShutStreets`), so a street is asked once a walk.
 var _shut_streets := {}
+## The reach's shut ground as far as it has been worked out, and that ground as shut to her (`_shut_to_her()`):
+## a sweep made anew works out only what has been shut since.
+var _seen := {}
+var _ground_to_her := {}
 ## What the last answer was for (the reach, how often it had been shut more, the tile, the standing step) and the
 ## answer, which stays while none of them changes: asked each tick a thought stands, it is worked out once a tile.
 var _asked := []
@@ -49,15 +61,21 @@ func begin_walk() -> void:
 	_shut_streets = {}
 	_asked = []
 
+## Takes a share of the sweep under way, if one is; once a tick.
+func carry_on() -> void:
+	if _on_foot.carry_on(TILES_A_TICK):
+		_asked = []
+
 ## Sweeps the field now, so that the walk's first question finds it.
 func get_ready() -> void:
 	var reach: DayReach = _reach.call()
 	if reach != null:
 		_sweep(reach)
 
-## The screen step from `tile` toward her home; zero at her door and where no walk home exists. Of equally short walks
-## it takes the one that starts along `standing`, the step an arrow already points (zero for none), so that an arrow
-## does not go back and forth between two that are both true; with none, `WayOnFoot.toward()`'s for `heading`.
+## The screen step from `tile` toward her home; zero at her door, where no walk home exists and while the walk from
+## here has been shut and the sweep that goes round it is under way. Of equally short walks it takes the one that
+## starts along `standing`, the step an arrow already points (zero for none), so that an arrow does not go back and
+## forth between two that are both true; with none, `WayOnFoot.toward()`'s for `heading`.
 func toward(tile: Vector2i, heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
 	var reach: DayReach = _reach.call()
 	if reach == null:
@@ -68,9 +86,11 @@ func toward(tile: Vector2i, heading: Vector2, standing := Vector2i.ZERO) -> Vect
 	if reach != _swept_over:
 		_sweep(reach)
 	var walk := _walk_from(tile, heading, standing)
-	if reach.times_shut_more() != _swept_at and walk.any(reach.is_shut):
-		_sweep(reach)
-		walk = _walk_from(tile, heading, standing)
+	var is_old := reach.times_shut_more() != _swept_at or _on_foot.is_being_led_anew()
+	if is_old and walk.any(reach.is_shut):
+		if not _on_foot.is_being_led_anew():
+			_on_foot.begin_leading_to(_home_tiles(), _shut_now(reach))
+		return Vector2i.ZERO
 	_asked = asked
 	_answer = _in_the_large(walk, tile)
 	return _answer
@@ -95,10 +115,29 @@ func _in_the_large(walk: Array[Vector2i], tile: Vector2i) -> Vector2i:
 	var ahead := there * along
 	return ahead.sign() if ahead != Vector2i.ZERO else there.sign()
 
+## Sweeps the field at once.
 func _sweep(reach: DayReach) -> void:
+	_on_foot.lead_to(_home_tiles(), _shut_now(reach))
+
+func _home_tiles() -> Array:
+	return _map.rect_tiles(_map.home_tile_rect())
+
+## The ground shut to her over `reach` as it stands, and notes that the field is to be laid over it: what was worked
+## out before for this reach is kept, and only the tiles shut since are worked out.
+func _shut_now(reach: DayReach) -> Dictionary:
+	if reach != _swept_over:
+		_seen = {}
+		_ground_to_her = {}
 	_swept_over = reach
 	_swept_at = reach.times_shut_more()
-	_on_foot.lead_to(_map.rect_tiles(_map.home_tile_rect()), _shut_to_her(reach.shut()))
+	var more := {}
+	var shut := reach.shut()
+	for tile: Vector2i in shut:
+		if not _seen.has(tile):
+			more[tile] = true
+	_seen.merge(more)
+	_ground_to_her.merge(_shut_to_her(more))
+	return _ground_to_her
 
 ## `shut` with every row across a street that holds a tile of it, where that street is shut to her.
 func _shut_to_her(shut: Dictionary) -> Dictionary:

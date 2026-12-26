@@ -95,7 +95,8 @@ src/
 	                        hint_sign.gd is the value, a region of the ui page, the direction it points
 	                        and whether it is laid on the picture
 	  way_on_foot.gd        which way some ground lies from a tile on foot and how far (one sweep of the
-	                        city's walk field from that ground), and which of the four steps leads there
+	                        city's walk field from that ground, at once or a slice a tick, WalkField),
+	                        and which of the four steps leads there
 	  way_to_route.gd       that way to day 1's route, the one way the wrong-way arrow points
 	  way_home.gd           that way to her front door over the day's open ground (DayReach), the one way the
 	                        walk home's arrow points
@@ -938,8 +939,8 @@ src/
 	                      one over it (`City.build()`, `InteriorScene.build()`) and hands it
 	                      to every mover
 	walk_field.gd         the walking-distance sweep over a map's ground, out from the places it is
-	                      begun from, a slice a frame: the red arrow's "closest by walking" and
-	                      the chase way's walk to her
+	                      begun from, a slice a frame: the red arrow's "closest by walking", the
+	                      chase way's walk to her, and the walk home's way round newly shut ground
 	walk_field_repair.gd  a city's walk field made over for ground that has shut since it was swept
 	                      (the tiles that walked through it lengthened or lost), exactly the
 	                      field a second sweep gives, without sweeping the city again

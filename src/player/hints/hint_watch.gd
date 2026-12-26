@@ -79,10 +79,11 @@ var _shown_sign: HintSign = null
 ## Whether the showing bubble is lowered under the exclamation mark.
 var _waits_under_the_mark := false
 ## The way the showing watcher stated as the cloud went up, or the one it stated when it asked again
-## under its own cloud, and the direction its arrow points now: the way's while the watcher says it is
-## true, zero once it has stopped being.
+## under its own cloud, and the direction and manner its arrow has now: the way's while the watcher says it is
+## true, none once it has stopped being.
 var _shown_way := ThoughtWay.none()
 var _shown_direction := Vector2i.ZERO
+var _shown_manner := ThoughtWay.Manner.NONE
 var _show_seconds := SHOW_SECONDS
 var _counted_after := COUNTED_AFTER_SECONDS
 var _obsolete_seconds := OBSOLETE_SECONDS
@@ -297,6 +298,7 @@ func _put_up(watcher: HintWatcher) -> void:
 	_shown_sign = _winning_sign
 	_shown_way = _winning_way
 	_shown_direction = _shown_way.direction()
+	_shown_manner = _shown_way.manner()
 	_raise_the_bubble()
 	var about := watcher.about()
 	_trace.note("cue", "thought bubble: %s (%s)%s" % [counted,
@@ -321,8 +323,9 @@ func _keep_showing(frame: HintFrame) -> void:
 		_end_early()
 		return
 	var way := ThoughtWay.none() if arrow_untrue else _shown_way
-	if way.direction() != _shown_direction:
+	if way.direction() != _shown_direction or way.manner() != _shown_manner:
 		_shown_direction = way.direction()
+		_shown_manner = way.manner()
 		_shown_sign = _signs.of(_showing.kind(), way)
 	_raise_the_bubble()
 	_fade(left)
@@ -405,6 +408,7 @@ func _take_down() -> void:
 	_shown_sign = null
 	_shown_way = ThoughtWay.none()
 	_shown_direction = Vector2i.ZERO
+	_shown_manner = ThoughtWay.Manner.NONE
 	_lower_the_bubble()
 
 ## Stands the showing hint's picture and sign in the bubble and reports the hint and its arrow's
