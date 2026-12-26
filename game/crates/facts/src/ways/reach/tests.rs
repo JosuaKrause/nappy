@@ -1,5 +1,5 @@
 //! The tiles contracted into nodes: that a flood over them reaches what a walk from tile to tile does, for every pattern
-//! of open tiles a cell can hold. That it does so over whole cities is held in `tests/the_routes`.
+//! of open tiles a cell can hold. That it does so over whole cities is held in `tests/old_game/routes`.
 
 use super::*;
 use crate::map::today::drawn::{game_lattice, streets};

@@ -1,6 +1,6 @@
 extends RefCounted
 ## What is asked of a day's routes, of the ground they grew on, of a lesson day's walk and of a region's wall, for
-## `game/crates/facts/tests/the_routes`. Made by `routes.gd`, one of these a city.
+## `game/crates/facts/tests/old_game/routes`. Made by `routes.gd`, one of these a city.
 ##
 ## What is asked of every tile is written as one number for each row of the map, which every answer of the row and its
 ## place goes into (`_row()`).

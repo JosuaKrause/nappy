@@ -4,20 +4,16 @@
 //!
 //! `OLD_GAME_ANSWERS` names another folder than the checked-in one.
 
-#[allow(
-    dead_code,
-    reason = "the reader is written for `base`, which asks more kinds of answers"
-)]
-#[path = "../../../base/tests/old_game/asking.rs"]
-mod asking;
 mod files;
 mod questions;
 
-use asking::{Answers, Asking, Inputs};
-use base::{Cell, CitySizes, Json, OrderedMap, RunTrace, StreetLattice, tuning};
+use crate::asking::{Answers, Asking, Inputs};
+use base::{
+    Cell, CellRect, CitySizes, Json, OrderedMap, OrderedSet, RunTrace, StreetLattice, tuning,
+};
 use facts::{
     CityMap, CityNow, CityState, Corridor, DawnWishes, Mover, ReachabilityGrid, RouteTree, Today,
-    TutorialRoute,
+    TutorialRoute, WorldMap,
 };
 use files::Folder;
 use questions::City;
@@ -73,6 +69,9 @@ fn a_days_routes_answer_as_the_old_game_does() {
                 map: &map,
                 today: &today,
             };
+            if day == NO_DAY {
+                the_grid_reaches_what_a_walk_does(now, seed);
+            }
             ask_of_a_day(&mut asking, &city, now, (seed, day), routes, &walks);
             trees += 1;
         }
@@ -125,6 +124,32 @@ fn ask_of_a_day(
             ask(&format!("a step of the {which} walk"), &mut |i, o| {
                 city.walk(i, o, walk);
             });
+        }
+    }
+}
+
+/// The grid is the tile graph contracted, so that any tile it answers otherwise for than a walk from tile to tile does is a
+/// fault of the contraction. Asked with nothing blocked and round the ground of twelve blocked squares.
+fn the_grid_reaches_what_a_walk_does(now: CityNow<'_>, seed: i64) {
+    let grid = ReachabilityGrid::build(now, None);
+    let size = now.size_in_tiles();
+    let from = now.grid().tile_at(now.map.doorstep_world_position());
+    let mut i = Inputs::of(&format!("what a walk reaches {seed}"));
+    let squares = (0..12).flat_map(|_| {
+        let x = i.whole(0, i64::from(size.x) - 1) as i32;
+        let at = Cell::new(x, i.whole(0, i64::from(size.y) - 1) as i32);
+        CellRect::at(at, Cell::new(5, 5)).cells()
+    });
+    let squares: OrderedSet<Cell> = squares.filter(|tile| *tile != from).collect();
+    for blocked in [OrderedSet::new(), squares] {
+        let walked = now.walk_field(from, &blocked);
+        let reached = grid.flood(&[from], &blocked);
+        for (tile, steps) in CellRect::at(Cell::ZERO, size).cells().zip(&walked) {
+            assert_eq!(grid.reaches(tile, &reached), *steps >= 0, "{seed} {tile:?}");
+            assert_eq!(
+                grid.node_at(tile) >= 0,
+                now.passable(tile, Mover::lattice())
+            );
         }
     }
 }

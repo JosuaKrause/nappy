@@ -377,6 +377,75 @@ fn a_wiggle_of_the_route_does_not_turn_the_way_round() {
     assert!(!found.has(&long[index + 1]));
 }
 
+/// Heading straight across the route she is as near one way as the other, and what is ahead lies toward the calm.
+#[test]
+fn between_two_ways_as_near_the_one_to_the_calm_area_is_ahead() {
+    let map = streets(&game_lattice()).finish();
+    let route = long_route(&map);
+    let tree = tree(&map, std::slice::from_ref(&route));
+    let at = tree.cell_center(route[10]);
+    for heading in [Vec2::UP, Vec2::DOWN, Vec2::ZERO] {
+        let found = tree.cells_ahead(at, heading, f64::INFINITY);
+        assert_eq!(found.keys().next(), Some(&route[9]), "{heading:?}");
+        assert_eq!(found.len(), 10);
+    }
+}
+
+/// Which way she heads is read from the eighth cell of the route each way, neither nearer nor further: a way that winds back
+/// under her and comes out on the side she heads for is hers from the eighth cell on.
+#[test]
+fn the_way_she_heads_is_read_from_the_eighth_cell() {
+    let mut draft = streets(&game_lattice());
+    draft.fill_rect(
+        CellRect::at(Cell::ZERO, game_lattice().map_tiles()),
+        TileType::Sidewalk,
+    );
+    let map = draft.finish();
+    let from = Cell::new(30, 30);
+    let (left, right, up) = (Cell::LEFT, Cell::RIGHT, Cell::UP);
+    let winding = |ups: usize| {
+        // Two to the left, up, and back over her: beside her after two more than `ups` and two, then on to the right.
+        let mut steps = vec![left, left];
+        steps.extend(vec![up; ups]);
+        steps.extend([right, right, right, right]);
+        let mut at = from;
+        let mut cells: Vec<Cell> = steps
+            .into_iter()
+            .map(|step| {
+                at += step;
+                at
+            })
+            .collect();
+        cells.reverse();
+        cells.push(from);
+        // The other way leads down and a little to the right.
+        cells.push(from + right);
+        cells.extend((1..9).map(|n| from + right + Cell::DOWN * n));
+        cells
+    };
+    for (ups, leads_up) in [(3, true), (4, false)] {
+        let tree = tree(&map, &[winding(ups)]);
+        let found = tree.cells_ahead(tree.cell_center(from), Vec2::RIGHT, f64::INFINITY);
+        assert_eq!(found.has(&(from + left)), leads_up, "{ups}");
+        assert_eq!(found.has(&(from + right)), !leads_up, "{ups}");
+    }
+}
+
+/// A way that is back on her own cell after eight says nothing of where it leads, so the other is ahead whatever she heads.
+#[test]
+fn a_way_that_comes_back_to_her_cell_is_not_one_she_heads_for() {
+    let map = streets(&game_lattice()).finish();
+    let long = long_route(&map);
+    let round = [&long[7..12], &[long[10], long[9], long[8]]].concat();
+    let mut route = [&long[..7], &round].concat();
+    route.push(long[7]);
+    let tree = tree(&map, &[route]);
+    let at = tree.cell_center(long[7]);
+    let found = tree.cells_ahead(at, Vec2::LEFT, f64::INFINITY);
+    assert_eq!(found.keys().next(), Some(&long[6]));
+    assert!(!found.has(&long[8]));
+}
+
 #[test]
 fn a_route_of_one_cell_leads_nowhere() {
     let map = streets(&game_lattice()).finish();
@@ -510,6 +579,32 @@ fn a_route_that_stops_short_of_the_jamb_changes_nothing() {
     );
     let plain = plain_columns(&map, &[way_out(&map, archway, true, false), short]);
     assert_eq!(plain, columns(archway.end().x, rect.end().x));
+}
+
+/// A route that walks up to the archway's far jamb and no further, where a cell ends just there.
+#[test]
+fn a_route_that_stops_at_the_jamb_changes_nothing() {
+    let lattice = game_lattice();
+    let rect = street(&streets(&lattice).finish(), key(3, 3, false)).tile_rect();
+    let y = lattice.block_rect(BLOCK).position.y;
+    for west in [true, false] {
+        let x = rect.position.x + if west { 5 } else { 4 };
+        let archway = CellRect::new(x, y, 1, ARCHWAY_DEPTH);
+        let map = map_with(archway);
+        let from = if west {
+            rect.position.x - 1
+        } else {
+            rect.end().x
+        };
+        let up_to_it = route(&map, along_row(rect.position.y, from, x));
+        let plain = plain_columns(&map, &[way_out(&map, archway, west, false), up_to_it]);
+        let beyond = if west {
+            columns(x + 1, rect.end().x)
+        } else {
+            columns(rect.position.x, x)
+        };
+        assert_eq!(plain, beyond);
+    }
 }
 
 #[test]
