@@ -106,17 +106,17 @@ pub fn drawn_as(look: event_def::Look) -> Vec<Picture> {
 /// `force`: the open one is told by a sidewalk's barrier and the closing one by the road's with its sign.
 ///
 /// Where a caller has none of its own: `force` is `Force::Police`.
-pub fn icon(look: event_def::Look, force: Force) -> &'static str {
+pub fn icon(look: event_def::Look, force: Force) -> String {
     todo!()
 }
 
 /// One picture of the kit.
 #[derive(Clone, Debug)]
 pub struct Picture {
-    named: &'static str,
+    named: String,
     middle: Vec2,
     middle_of_the_shadow: Vec2,
-    shadow_named: &'static str,
+    shadow_named: String,
 }
 
 impl Picture {

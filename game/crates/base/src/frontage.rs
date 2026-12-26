@@ -2,7 +2,7 @@
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/city/building.gd`, `src/routes/seal_planner.gd`.
 
-use crate::{StreetLattice};
+use crate::StreetLattice;
 
 /// **How far a touch at a door reaches from the door's point** (`CityFronts::way_in_behind()`): the whole tile
 /// of sidewalk in front of the door, its bottom corners included, for day 8's burnt building and the last
@@ -35,4 +35,3 @@ pub fn door_over_frontage(lattice: &StreetLattice) -> f64 {
 pub fn alley_mouth_body_reach(lattice: &StreetLattice, vertical: bool) -> f64 {
     todo!()
 }
-

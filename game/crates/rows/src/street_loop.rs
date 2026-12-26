@@ -75,7 +75,7 @@ const FAR_END_OF_THE_WORKS: f64 = 41.0;
 #[derive(Clone, Debug)]
 pub struct StreetLoop {
     look: event_def::Look,
-    icon: &'static str,
+    icon: String,
     /// How long its ground is along a street running across and along one running up, in px as seen.
     long_across: f64,
     long_up: f64,
@@ -86,7 +86,7 @@ pub struct StreetLoop {
 impl StreetLoop {
     pub fn new(
         look_of_it: event_def::Look,
-        icon_of_it: &'static str,
+        icon_of_it: String,
         long_across: f64,
         long_up: f64,
         loops: &[Loop],
@@ -118,7 +118,7 @@ impl StreetLoop {
     /// The picture that stands for it in a thought bubble and in a badge, in its colors on the events' own
     /// page: the hole with its water, one panel of the fence with its banner and its plate. Those lay every
     /// picture as it is on its page, and no picture of numbers is one that can be laid so.
-    pub fn icon(&self) -> &'static str {
+    pub fn icon(&self) -> &str {
         todo!()
     }
 
@@ -194,7 +194,7 @@ impl Loop {
     }
 
     /// Its long shadow, one picture; empty for ground torn open, which casts none.
-    pub fn shadow(&self) -> &'static str {
+    pub fn shadow(&self) -> &str {
         todo!()
     }
 
