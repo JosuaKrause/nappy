@@ -1,15 +1,40 @@
-extends Node
-## The walks. Each is one line `walk`, a line `solid` for each body within reach of it, then a line `step` for each step
-## of the tick: what was held, and what stood after it.
+extends "res://game/recordings/her/asking.gd"
+## Walks through the old game's cities: six short ones of the recorded city 4242 for the small set, twenty of two minutes
+## with drawn keys, in it and another, for the large one.
 
 const SEED := 4242
-const STEP := 1.0 / 30.0
+const OTHER_SEED := 777
 ## How far from where a walk begins its solid things are written down, in px: farther than any of them goes.
 const REACH := 3000.0
+const FAR_REACH := 9000.0
 
-var _out: PackedStringArray = []
 var _city: City
 var _map: CityMap
+
+
+func record(folder: String, size: String) -> void:
+	if size == "small":
+		await _stand_in(SEED)
+		for walk: Array in _walks():
+			await _walk(walk, REACH)
+		write(folder, "walks")
+		return
+	for seed_of_city: int in [SEED, OTHER_SEED]:
+		await _stand_in(seed_of_city)
+		for walk: Array in _long_walks():
+			await _walk(walk, FAR_REACH)
+		write(folder, "long%d" % seed_of_city)
+
+
+func _stand_in(seed_of_city: int) -> void:
+	if _city != null:
+		_city.free()
+	var run := RunCity.started_run(seed_of_city)
+	_city = RunCity.new_city(load("res://scenes/world/city.tscn") as PackedScene)
+	add_child(_city)
+	_map = (load("res://tests/city_map_cache.gd") as GDScript).call("of", seed_of_city)
+	RunCity.build(_city, run, _map, RunCity.new_builder())
+	await get_tree().physics_frame
 
 
 ## `[name, from, whether two cars are parked round her, [[seconds, right, down, run], ...]]`
@@ -32,6 +57,25 @@ func _walks() -> Array:
 	]
 
 
+## Ten walks of two minutes, from her door and from a park's gate, held a way for half a second to six.
+func _long_walks() -> Array:
+	var found := []
+	var park := _gate()
+	var draw := RandomNumberGenerator.new()
+	for i in 10:
+		draw.seed = 500 + i
+		var held := []
+		var left := 125.0
+		while left > 0.0:
+			var way := Vector2(draw.randi() % 3 - 1, draw.randi() % 3 - 1) if draw.randf() < 0.7 \
+					else Vector2.from_angle(draw.randf() * TAU)
+			var long := draw.randf_range(0.5, 6.0)
+			held.append([long, way.x, way.y, int(draw.randf() < 0.3)])
+			left -= long
+		found.append(["long_%d" % i, _map.doorstep_world_position() if i % 2 == 0 else park[0], false, held])
+	return found
+
+
 ## Just outside a park, at the calm tile nearest to home that has a street beside it, and the way in.
 func _gate() -> Array:
 	var home := _map.home_tile()
@@ -50,21 +94,7 @@ func _gate() -> Array:
 	return [_map.tile_to_world(best), Vector2(way)]
 
 
-func record(folder: String) -> void:
-	var run := RunCity.started_run(SEED)
-	_city = RunCity.new_city(load("res://scenes/world/city.tscn") as PackedScene)
-	add_child(_city)
-	_map = (load("res://tests/city_map_cache.gd") as GDScript).call("of", SEED)
-	RunCity.build(_city, run, _map, RunCity.new_builder())
-	await get_tree().physics_frame
-	for walk: Array in _walks():
-		await _walk(walk)
-	var file := FileAccess.open(folder.path_join("walks.answers"), FileAccess.WRITE)
-	file.store_string("\n".join(_out) + "\n")
-	file.close()
-
-
-func _walk(walk: Array) -> void:
+func _walk(walk: Array, reach: float) -> void:
 	var from: Vector2 = walk[1]
 	var parked: Array[StaticBody2D] = []
 	if walk[2]:
@@ -72,37 +102,18 @@ func _walk(walk: Array) -> void:
 			parked.append(_car(from + Vector2(side * 38.0, 60.0)))
 	_out.append("walk %s %s" % [walk[0], _place(from)])
 	for node in _solids(self):
-		if node.global_position.distance_to(from) < REACH:
+		if node.global_position.distance_to(from) < reach:
 			_solid(node)
-	var her: Stroller = (load("res://scenes/player/stroller.tscn") as PackedScene).instantiate()
-	her.use_lead_growth(Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST, Tuning.CAMERA_LEAD_GROWS_DOWN))
-	her.set_map(_map)
+	var her := _made(_map)
 	add_child(her)
 	(her.get_node("Baby") as Baby).set_world(_city)
 	her.reset_at(from)
 	for held: Array in walk[3]:
-		for _step in roundi(float(held[0]) / STEP):
-			_hold("move_right", held[1])
-			_hold("move_left", -float(held[1]))
-			_hold("move_down", held[2])
-			_hold("move_up", -float(held[2]))
-			_hold("run", held[3])
-			var keys := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-			# The signal comes before the step of a tick, so the second one sees what the first's made.
-			await get_tree().physics_frame
-			_note(her, keys, float(held[3]) > 0.0)
-	for action: String in ["move_right", "move_left", "move_down", "move_up", "run"]:
-		Input.action_release(action)
+		await _keep_holding(her, held, _note)
+	_let_go()
 	her.free()
 	for car in parked:
 		car.free()
-
-
-func _hold(action: String, by: float) -> void:
-	if by > 0.0:
-		Input.action_press(action, by)
-	else:
-		Input.action_release(action)
 
 
 func _car(at: Vector2) -> StaticBody2D:
@@ -117,13 +128,12 @@ func _car(at: Vector2) -> StaticBody2D:
 	return body
 
 
+## A step in the city has the baby's meters too, and what they go by.
 func _note(her: Stroller, keys: Vector2, runs: bool) -> void:
 	var baby := her.get_node("Baby") as Baby
 	var at := her.global_position
-	_out.append("step %s %d %s %s %s %s %s %s %s %s %s %s %d" % [_place(keys), int(runs), _place(at),
-			_place(her.velocity), _place(her.facing_direction()), _place(her.view_place_of_the_tick()),
-			_number(her.view_margin_of_the_tick()), _number(baby.excitement_level()), _number(baby.sleepiness_level()),
-			_number(_city.decay_multiplier(at)), _number(_city.sleepiness_multiplier(at)),
+	_out.append("%s %s %s %s %s %s %d" % [_step_of(her, keys, runs), _number(baby.excitement_level()),
+			_number(baby.sleepiness_level()), _number(_city.decay_multiplier(at)), _number(_city.sleepiness_multiplier(at)),
 			_number(her._figure._step.at_the_tick()), int(_city.is_alley(at))])
 
 
@@ -137,33 +147,3 @@ func _solids(under: Node) -> Array[Node2D]:
 	for node in under.find_children("*", "CollisionPolygon2D", true, false):
 		printerr("walks.gd: an outline this script does not write down: %s" % node.get_path())
 	return found
-
-
-func _solid(node: Node2D) -> void:
-	var shape := (node as CollisionShape2D).shape
-	var along := node.global_transform.x.normalized()
-	if shape is RectangleShape2D:
-		_out.append("solid box %s %s %s" % [_place(node.global_position), _place(along),
-				_place((shape as RectangleShape2D).size * 0.5)])
-	elif shape is CircleShape2D:
-		_out.append("solid disc %s %s" % [_place(node.global_position), _number((shape as CircleShape2D).radius)])
-	elif shape is CapsuleShape2D:
-		var pole := shape as CapsuleShape2D
-		_out.append("solid pole %s %s %s %s" % [_place(node.global_position), _place(node.global_transform.y.normalized()),
-				_number(pole.height * 0.5 - pole.radius), _number(pole.radius)])
-	elif shape is ConvexPolygonShape2D:
-		var corners: PackedStringArray = []
-		for corner in (shape as ConvexPolygonShape2D).points:
-			corners.append(_place(corner))
-		_out.append("solid outline %s %s %s" % [_place(node.global_position), _place(along), " ".join(corners)])
-	else:
-		printerr("walks.gd: a shape this script does not write down: %s" % shape)
-
-
-## A number and a place by their bits: 8 bytes, and 4 for each part.
-func _number(value: float) -> String:
-	return PackedFloat64Array([value]).to_byte_array().hex_encode()
-
-
-func _place(at: Vector2) -> String:
-	return PackedFloat32Array([at.x, at.y]).to_byte_array().hex_encode()

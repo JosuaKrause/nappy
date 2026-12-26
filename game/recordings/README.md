@@ -15,9 +15,12 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
-- **`her/`** walks her through city 4242 with held keys: past houses, into corners, between two parked cars, into a park,
-  running until the baby's meter is full. Its answers stand in `crates/the-game/tests/her_walks/answers/`, since holding
-  them takes her step and her slide together. `her/ask.sh --help` says how it is run.
+- **`her/`** walks her with held keys. `walks.gd` goes through city 4242: past houses, into corners, between two parked
+  cars, into a park, running until the baby's meter is full. `made.gd` goes past things put up for it: a fence of poles, a
+  trunk, cars at an angle, a fountain, an inner corner, a gap, and through a shove, a hold, her door and a hut. The answers
+  stand in `crates/the-game/tests/her_walks/answers/`, since holding them takes her step and her slide together. The large
+  set is twenty walks of two minutes with drawn keys through two cities; `her/large.sha256` has its checksums.
+  `her/ask.sh --help` says how it is run.
 - **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
   (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/`; no test
   reads it yet.

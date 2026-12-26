@@ -21,6 +21,23 @@ fn what_reads_her_picture_of_now_steps_after_the_camera_was_noted() {
 }
 
 #[test]
+fn the_picture_is_drawn_toward_where_every_order_has_left_her() {
+    for list in [&CITY_STEP[..], &BUILDING_STEP[..]] {
+        let drawn_to = place(list, StepPart::CameraDrawnTo);
+        assert!(place(list, StepPart::CameraPlace) < drawn_to);
+        for (at, part) in list.iter().enumerate() {
+            let is_an_order = matches!(part, StepPart::HerOrders | StepPart::CrowdsOrders);
+            assert!(!is_an_order || at < drawn_to, "{part:?}");
+        }
+    }
+    // Wherever she steps, so does what she is drawn by.
+    for pause in [Pause::CityAlone, Pause::HerAndTheCity, Pause::SheAlone] {
+        let with_her = StepPart::Her.steps_under(pause);
+        assert_eq!(StepPart::CameraDrawnTo.steps_under(pause), with_her);
+    }
+}
+
+#[test]
 fn the_cars_are_off_new_ground_before_her_picture_moves_and_before_the_crowd_steps() {
     let lays = [StepPart::Resistance, StepPart::TaskDone, StepPart::Events];
     for part in lays {
@@ -127,6 +144,7 @@ fn she_is_led_out_of_the_city_in_the_step_that_wins_the_escape_and_nothing_else_
         StepPart::SolidNearHer,
         StepPart::Her,
         StepPart::CameraPlace,
+        StepPart::CameraDrawnTo,
         StepPart::Scenes,
         StepPart::ToldIsRead,
     ];

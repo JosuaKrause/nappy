@@ -107,6 +107,7 @@ impl Play {
                     self.day.her.carry_out(&self.orders);
                     self.orders.clear();
                 }
+                StepPart::CameraDrawnTo => self.day.her.end_the_step(),
                 // The lights are the crowd's to step, and stand here until it is there.
                 StepPart::Crowd => city.signals.advance(delta),
                 StepPart::ToldIsRead => self.told.clear(),
@@ -128,7 +129,6 @@ impl Play {
                 | StepPart::Observers => {}
             }
         }
-        self.day.her.end_the_step();
         self.seconds += delta;
     }
 

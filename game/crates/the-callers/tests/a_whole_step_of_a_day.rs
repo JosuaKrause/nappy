@@ -494,6 +494,7 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                     let orders = std::mem::take(&mut r.orders);
                     r.her_now = r.her.carry_out(&orders);
                 }
+                StepPart::CameraDrawnTo => {}
                 StepPart::Crowd => {
                     let mut around = AroundTheCrowd {
                         city: CityNow {

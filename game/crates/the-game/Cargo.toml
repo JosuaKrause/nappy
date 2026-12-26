@@ -10,6 +10,11 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# Her walks are held to every bit of the old game's, which needs its machine's angles. `base/old-game-angles` switches on
+# beside it, on the command line and in no manifest.
+old-game-angles = []
+
 [dependencies]
 base.workspace = true
 rows.workspace = true
