@@ -18,6 +18,11 @@ const FACTS: &str = concat!(
     "/../facts/tests/old_game/answers"
 );
 
+const PICTURES: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../rows/data/picture_sizes.json"
+);
+
 /// Before these steps the field jumps to where it first lay and so much besides.
 const JUMPS: [(i64, (f64, f64)); 3] = [
     (10, (900.0, 0.0)),
@@ -126,7 +131,7 @@ fn written(keeper: &Keeper) -> Vec<String> {
                 bits(body.velocity.x()),
                 bits(body.velocity.y()),
                 all_bits(body.speed),
-                u8::from(body.street_runs_up).to_string(),
+                u8::from(body.runs_up).to_string(),
                 all_bits(body.along),
             ];
             if is_a_car {
@@ -148,7 +153,7 @@ fn written(keeper: &Keeper) -> Vec<String> {
 }
 
 fn sum_of(lines: &[String]) -> i64 {
-    let text = lines.iter().flat_map(|line| line.bytes().chain([b'\n']));
+    let text = lines.iter().flat_map(|line| line.bytes().chain(*b"\n"));
     text.fold(-3_750_763_034_362_895_579, |sum: i64, byte| {
         (sum ^ i64::from(byte)).wrapping_mul(1_099_511_628_211)
     })
@@ -269,8 +274,8 @@ fn a_day_of_the_crowd_is_the_old_game_to_the_bit() {
     let folder = std::env::var("OLD_GAME_DAYS").unwrap_or_else(|_| SMALL.to_owned());
     let text = std::fs::read_to_string(PathBuf::from(folder).join("day.answers"))
         .expect("the old game's answers");
-    let file = include_str!("../../../rows/data/picture_sizes.json");
-    let file = Json::parse(file).expect("the data file is JSON");
+    let file = std::fs::read_to_string(PICTURES).expect("the table of the pictures' sizes");
+    let file = Json::parse(&file).expect("the data file is JSON");
     let sizes = PictureSizes::read(&file).expect("the table of the pictures' sizes");
     let cases = cases(&text);
     assert_eq!(cases.len(), 12, "three cities on four days");

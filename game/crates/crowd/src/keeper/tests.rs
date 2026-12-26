@@ -378,9 +378,13 @@ fn the_whole_citys_hold_takes_the_unseen_cars_aside_and_they_come_in_one_by_one(
         "the seen car and the walker"
     );
     // A patch's hold changes nothing under the whole city's.
+    let patch = ports::HeldGround {
+        area: Rect::default(),
+        drive: 0.0,
+    };
     street
         .keeper
-        .hold_new_cars(&mut around!(street), Some(vec![Rect::default()]));
+        .hold_new_cars(&mut around!(street), Some(patch));
     assert!(!street.keeper.is_a_patch_held);
     assert!(street.keeper.grounds.road.holds_every_entry());
     street.keeper.let_cars_in();
