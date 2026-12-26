@@ -10,6 +10,8 @@ use base::hash::hash_text;
 use std::cell::OnceCell;
 use std::ops::Range;
 
+mod file;
+
 /// The plan of every block that anchors a lot, in the order the generator planned them.
 pub type BlockPlans = OrderedMap<Cell, BlockPlan>;
 
