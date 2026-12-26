@@ -6,6 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+# What the page loads is made of the root, since it alone names every part.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 base.workspace = true
 rows.workspace = true

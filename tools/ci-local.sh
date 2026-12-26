@@ -5,14 +5,14 @@
 #
 #   tools/ci-local.sh                         everything, two Godot processes side by side
 #   tools/ci-local.sh --jobs 4                everything, four
-#   tools/ci-local.sh --only gates,hooks      the parts that need no Godot
+#   tools/ci-local.sh --only gates,hooks      two parts that need no Godot
 #
-# The parts are CI's jobs by name: gates, hooks, cost-table, game, shards, browser. `step` below
+# The parts are CI's jobs by name: gates, hooks, rust, cost-table, game, shards, browser. `step` below
 # names each step once, and tools/test_ci_workflow.py fails when a step of ci.yml has none here.
 #
 # The order: the boot check first, since it bakes the atlases and imports the project for all the
 # rest; the runner's fixtures alone, since one writes a script that does not compile under src/; then
-# the checks that need no Godot, a lane for each of the two jobs, beside the lanes of Godot runs, which
+# the checks that need no Godot, a lane for each of the three jobs, beside the lanes of Godot runs, which
 # take the shards one by one. The
 # suites run as CI's shards do, through `tools/test.sh --shard I/N --shuffle SEED`, so each process
 # is a twelfth of the suite and its memory is given back when it ends.
@@ -25,7 +25,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PARTS="gates hooks cost-table game shards browser"
+PARTS="gates hooks rust cost-table game shards browser"
 
 usage() {
     cat <<'USAGE'
@@ -38,10 +38,10 @@ it ran passed; a part it could not run is named and does not fail it.
 
   --jobs N          Godot processes side by side for the suites: default 2. Each takes up to about
                     1 GB of memory, more when --shards cuts fewer parts. The checks that need no
-                    Godot run beside them in two more processes.
+                    Godot run beside them in three more processes.
   --shards N        How many parts the suites are cut into, each one process: default the count CI
                     uses. More parts are shorter ones.
-  --only PARTS      Only these: gates, hooks, cost-table, game, shards, browser (CI's job names).
+  --only PARTS      Only these: gates, hooks, rust, cost-table, game, shards, browser (CI's job names).
   --pr N            The pull request whose description and labels the gates read; without it, the
                     branch's own open one, and with none those checks are named as not run.
   --shuffle SEED    The seed of the suites' order: default a new one, printed, so a failure can be
@@ -50,8 +50,8 @@ it ran passed; a part it could not run is named and does not fail it.
                     with none the part is named as not run.
   --list            Print the steps and run nothing.
 
-A branch whose committed changes are docs only skips what CI skips for it (game, shards, browser)
-unless --only names them. CI_LOCAL_GATE names a command put in front of every Godot run.
+A branch whose committed changes are docs and the new game in Rust alone skips what CI skips for it
+(game, shards, browser) unless --only names them. CI_LOCAL_GATE names a command put in front of every Godot run.
 
   tools/ci-local.sh --jobs 4
   tools/ci-local.sh --only gates,hooks,cost-table
@@ -169,15 +169,15 @@ if [[ "$list" -eq 0 ]]; then
 fi
 is() { grep -qE "^$1=true" <<<"$flags"; }
 dirty="$(git status --porcelain | head -n 1)"
-docs_only=0
-if is docs_only && [[ -z "$dirty" ]]; then docs_only=1; fi
+skips_old_game=0
+if is skips_old_game && [[ -z "$dirty" ]]; then skips_old_game=1; fi
 [[ -n "$pr" || "$list" -eq 1 ]] || pr="$(gh pr view --json number,state -q 'select(.state == "OPEN") | .number' 2>/dev/null)" || pr=""
 
-# Whether a part that tests the game runs, saying so when it does not.
+# Whether a part that tests the Godot game runs, saying so when it does not.
 wants_game() {
     wanted "$1" || return 1
-    if [[ "$docs_only" -eq 1 && -z "$only" ]]; then
-        not_run "$1" "the branch changes docs only, and CI skips it too"
+    if [[ "$skips_old_game" -eq 1 && -z "$only" ]]; then
+        not_run "$1" "the branch changes docs and the new game alone, and CI skips it too"
         return 1
     fi
 }
@@ -216,6 +216,11 @@ gates() {
 }
 hooks() {
     step hooks "the hooks that name the rules" ./tools/test_rules_hooks.sh
+}
+
+rust() {
+    step rust "the new game" ./tools/game.sh check
+    step rust "what its check has to catch" ./tools/test_game.sh
 }
 
 # Takes the piece of work $1 for the lane that asks, once: fails when another has it. A file made with
@@ -262,6 +267,7 @@ if [[ "$list" -eq 1 ]]; then
     step game "fixtures" ./tools/test_runner_fixtures.sh
     gates
     hooks
+    rust
     step cost-table "cost table" ./tools/cost-table.sh --check
     step shards "every shard" ./tools/test.sh --shard "I/$shards" --shuffle SEED
     browser_part
@@ -287,6 +293,7 @@ fi
 lanes=()
 if wanted gates; then gates & lanes+=("$!"); fi
 if wanted hooks; then hooks & lanes+=("$!"); fi
+if wanted rust; then rust & lanes+=("$!"); fi
 for ((lane = 0; lane < jobs; lane++)); do
     godot_lane &
     lanes+=("$!")
