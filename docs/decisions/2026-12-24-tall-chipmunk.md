@@ -13,15 +13,16 @@ The entry's own scene is `scene-recipes/trailer-park-circle.json`; `fire-truck.j
 
 **What each scene is now.**
 
-- **The park circle** starts 92 px west and 50 px north of where it started, on a part of the same park where the whole circle is free of solids, and its last check is the same 160 px east of the new start, within the same 10 px. The walk is unchanged. The shot shows the same kind of place: lawn, trees, paths, benches and flower beds, and neither the playground nor the bare ground outside the scene.
+- **The park circle** starts 172 px west of where it started, on a part of the same park where the whole circle is free of solids, and its last check is the same 160 px east of the new start, within the same 10 px. The walk is unchanged. The camera's zoom is 2.1 in place of 2.4: the camera trails her by up to 42 px on the way north, which at 2.4 carries the top of her head out of the picture. Over the trailer's cut of the shot, looked at every tenth of a second, no tree stands over her or the pram and both stay inside the picture ([the clip](../evidence/tall-chipmunk-the-park-circle-in-view-2026-12-26/)). The shot shows the same kind of place: lawn, trees, paths, benches and flower beds, and neither the playground nor the bare ground outside the scene.
 - **The dog** puts `left_walk_2` at y 3290 in place of 3324, a few px onto the crosswalk, where a scene's walker is on his way over. Walkers of the shot pass through one another on the crossing here and there, as two others of them do.
-- **The fire truck** walks `2.07w1.4p2.37n2.1s`: she stands until the engine has driven into view, retreats north, and comes back further south than before. The engine is asked for in the picture at the tick it is asked to be moving, and it is asked to stand at the place it parks, `parked`, with the same 24 px. At the capture moment the long engine is cut by the picture's left edge.
+- **The fire truck** walks `2.07w1.4p2.37n2.1s`: she stands until the engine has driven into view, retreats north, and comes back further south than before. The engine is asked for in the picture at tick 78, as before, and moving at tick 103, and it is asked to stand at the place it parks, `parked`, with the same 24 px. At the capture moment the long engine is cut by the picture's left edge.
 
 **Rejected.**
 
 - **Changing the park, the crowd or the truck.** Each is what the player asked for or a recorded reading of it.
 - **Writing the park circle's walk anew round the things in its way.** A start where the walk as written is clean keeps the shot's timing and every check on it.
 - **The first clean start found near the park's north side**: its picture showed the ground outside the scene.
+- **A start clean of solids that was only looked at in a few stills**: between the stills, she walked behind a column of trees for almost a second. A scene that is filmed is looked at over its whole cut.
 - **Leaving the park circle's start and widening its 10 px**, and **moving a check to an earlier tick**: weaker checks.
 
 **Why nothing was red.** No suite and no CI job plays a scene of full or bounded extent to its end: `tests/test_scene_recipe_lifecycle.gd` boots every recipe and leaves it before its checks, and `tests/test_scene_recipe_stretch_crowd.gd` plays the stretch scenes only. `tools/scene-recipes.sh` ran them all by hand and stopped at the first that failed. It now plays every scene and names the failed ones at the end, and **verify** says which changes owe that run. A CI job was not added: the run takes minutes, and a hand run is enough.
