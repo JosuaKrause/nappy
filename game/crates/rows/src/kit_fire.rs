@@ -106,16 +106,34 @@ const ENTRANCE_POINTS: &[(city_kit::Entrance, Vec2)] = &[
     (city_kit::Entrance::UnderAFace, Vec2::new(-47.0, 42.0)),
 ];
 
+/// What a table of this module holds for `key`; each of them holds every key that is asked.
+fn by<K: PartialEq, V: Copy>(rows: &[(K, V)], key: K) -> V {
+    rows.iter()
+        .find(|(held, _)| *held == key)
+        .map(|&(_, value)| value)
+        .expect("the tables of the fire hold every key")
+}
+
 /// A window of `CityKit::window()`.
 pub fn window(which: Opening, flame: Flame) -> Loop {
-    todo!()
+    let (name, points) = match which {
+        Opening::Tall => ("window_tall_", TALL_WINDOW_POINTS),
+        Opening::Barred => ("window_barred_", WINDOW_POINTS),
+        Opening::InStone => ("window_open_", WINDOW_IN_STONE_POINTS),
+        Opening::BarredInStone => ("window_open_barred_", WINDOW_IN_STONE_POINTS),
+        Opening::Plain => ("window_", WINDOW_POINTS),
+    };
+    Loop::new(format!("{name}{}", by(FLAMES, flame)), by(points, flame))
 }
 
 /// Whether a window that shows `look` is left out of a fire: its boards, or the cage round its cooling machine
 /// on a ground floor, stand out past the burnt frame, so a loop laid over them would show them unburnt at its
 /// edges.
 pub fn leaves_out(look: city_kit::WindowLook, on_the_ground_floor: bool) -> bool {
-    todo!()
+    matches!(
+        look,
+        city_kit::WindowLook::Boarded | city_kit::WindowLook::Sealed
+    ) || on_the_ground_floor && city_kit::has_a_machine(look)
 }
 
 /// The flame a window right under the roof has beside a burning hole there, `hole_from_the_bay` px east of the
@@ -123,34 +141,40 @@ pub fn leaves_out(look: city_kit::WindowLook, on_the_ground_floor: bool) -> bool
 /// and the two would read as one. It holds for the top floor of every house, whose head is as near to its
 /// windows on one floor as on three.
 pub fn beside_the_hole(flame: Flame, hole_from_the_bay: f64) -> Flame {
-    todo!()
+    if flame == Flame::Inside || hole_from_the_bay < MEETS_FROM || hole_from_the_bay > MEETS_TO {
+        return flame;
+    }
+    Flame::Small
 }
 
 /// A house's door, whichever `CityKit::door()` it is.
 pub fn door() -> Loop {
-    todo!()
+    Loop::new("door".to_owned(), Vec2::new(0.0, 143.0))
 }
 
 /// A shop, whatever it sells and however it stands (`CityKit::shop()`).
 pub fn shop() -> Loop {
-    todo!()
+    Loop::new("shop".to_owned(), Vec2::new(0.0, 143.0))
 }
 
 /// What is open between the two columns of `CityKit::portico()`: the hall burning behind its doors. The portico
 /// itself stands before it and is no part of the loop.
 pub fn porch() -> Loop {
-    todo!()
+    Loop::new("porch".to_owned(), Vec2::new(-40.0, 55.0))
 }
 
 /// The hall burning behind the doors of `CityKit::entrance()`, one leaf gone and none of the boards yet that
 /// are nailed across the burnt one's doorway afterwards. The stone round the doorway is no part of the loop.
 pub fn entrance(which: city_kit::Entrance) -> Loop {
-    todo!()
+    Loop::new(
+        format!("entrance_{}", by(ENTRANCES, which)),
+        by(ENTRANCE_POINTS, which),
+    )
 }
 
 /// A burning hole in the roof, with its smoke. Its point is the middle of the hole.
 pub fn roof() -> Loop {
-    todo!()
+    Loop::new("roof".to_owned(), Vec2::new(33.0, 91.0))
 }
 
 /// A loop: the name its pictures share, and the point on each that is put in place.
@@ -164,16 +188,19 @@ pub struct Loop {
 
 impl Loop {
     pub fn new(name: String, point: Vec2) -> Self {
-        todo!()
+        Self { name, point }
     }
 
     /// The region of picture number `frame`, counted round the loop.
     pub fn picture(&self, frame: i64) -> String {
-        todo!()
+        format!("{FOLDER}{}_{}", self.name, frame.rem_euclid(FRAMES))
     }
 
     /// Where the ground point of what burns lies on every one of its pictures, in px from the top left corner.
     pub fn ground_point(&self) -> Vec2 {
-        todo!()
+        self.point
     }
 }
+
+#[cfg(test)]
+mod tests;
