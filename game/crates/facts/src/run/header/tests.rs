@@ -137,6 +137,39 @@ fn a_time_between_two_steps_loads_to_the_nearer() {
     assert_eq!(header.play_ticks(), 2);
 }
 
+/// `roundi()` goes away from zero at a half: 0.75 s is 22.5 steps of thirty a second.
+#[test]
+fn a_time_half_way_between_two_steps_loads_to_the_later() {
+    let mut header = RunHeader::new();
+    header.restore(&record([("play_seconds", Json::Number(0.75))]));
+    assert_eq!(header.play_ticks(), 23);
+}
+
+/// A player's save names these two so, and a round trip through `to_data()` cannot see a name change.
+#[test]
+fn the_last_days_length_and_the_short_total_have_their_names_in_a_save() {
+    let saved = Json::parse(r#"{"last_day_seconds":123.25,"reloaded_mid_day":true}"#)
+        .expect("the text is JSON");
+    let mut facts = RunFacts::new();
+    facts.restore(&saved);
+    assert_eq!(facts.last_day_seconds(), 123.25);
+    assert!(facts.total_time_is_short());
+    let written = facts.to_data();
+    assert_eq!(written.get("last_day_seconds"), Some(&Json::Number(123.25)));
+    assert_eq!(written.get("reloaded_mid_day"), Some(&Json::Bool(true)));
+}
+
+#[test]
+fn a_park_in_column_zero_is_kept_and_not_replaced() {
+    let mut facts = RunFacts::new();
+    facts.remember_fenced_park(Cell { x: 0, y: 4 }, 2);
+    facts.remember_fenced_park(Cell { x: 5, y: 5 }, 3);
+    assert_eq!(
+        (facts.fenced_park(), facts.fenced_park_act()),
+        (Cell { x: 0, y: 4 }, 2)
+    );
+}
+
 #[test]
 fn a_park_is_only_kept_where_it_is_one() {
     let mut facts = RunFacts::new();

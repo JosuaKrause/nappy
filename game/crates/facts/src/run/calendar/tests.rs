@@ -228,6 +228,44 @@ fn the_last_nerve_before_day_four_goes_back_to_day_one_of_the_same_city() {
     );
 }
 
+/// The total time only ever goes up in a run, going back to day 1 too (inbox #920 in plaid-penguin).
+#[test]
+fn going_back_to_day_one_keeps_the_play_time_and_that_it_is_short() {
+    let mut run = run_of(SEED);
+    run.header_mut().set_play_ticks(5000);
+    run.facts_mut().note_a_reload_mid_day();
+    run.header_mut().set_nerves(1);
+    finish(&mut run, DayResult::LostTimeout);
+    assert!(run.checkpoint().is_none(), "there is none before day 4");
+    assert_eq!(run.header().play_ticks(), 5000);
+    assert!(run.facts().total_time_is_short());
+}
+
+#[test]
+fn a_block_in_column_zero_is_a_place_she_settled() {
+    let mut run = run_of(SEED);
+    let block = Cell { x: 0, y: 2 };
+    run.remember_where_she_settled(block, &mut RunTrace::new());
+    finish(&mut run, DayResult::Won);
+    assert_eq!(run.settled_this_act(), [block]);
+}
+
+#[test]
+fn a_lost_section_of_a_hard_run_keeps_where_she_settled() {
+    let mut run = run_of(SEED);
+    run.restore_mode(true);
+    run.header_mut().set_day(LAST_DAY);
+    let block = Cell { x: 3, y: 2 };
+    run.remember_where_she_settled(block, &mut RunTrace::new());
+    run.finish_day(
+        DayResult::LostHardFail,
+        Some(&section(rows::day_spec::Section::Building)),
+        &mut Vec::new(),
+        &mut RunTrace::new(),
+    );
+    assert_eq!(run.settled().block_on(LAST_DAY), Some(block));
+}
+
 #[test]
 fn going_back_gives_the_checkpoints_dawn_and_keeps_the_play_time_and_its_flag() {
     let mut run = run_of(SEED);

@@ -64,6 +64,25 @@ fn a_refunded_show_is_not_counted() {
         1,
         "a hint with none stays at none"
     );
+    let mut new = ledger();
+    new.refund_show("walk_wide");
+    assert_eq!(
+        new.to_data()
+            .get("shown")
+            .map(|shown| shown.write("", false)),
+        Some(r#"{"walk_wide":0}"#.to_owned()),
+        "the old game writes a hint never counted with 0"
+    );
+}
+
+#[test]
+fn a_show_that_stays_takes_none_of_the_days_other_shows_with_it() {
+    let mut hints = ledger();
+    hints.photograph();
+    hints.record_show("head_home", false);
+    hints.record_show("head_home", true);
+    hints.give_back();
+    assert_eq!(hints.shows_left("head_home", 3), 2);
 }
 
 #[test]
@@ -204,6 +223,7 @@ fn the_walls_survive_a_save_and_a_lost_day() {
         (RULES, LEADER),
         "an offset sheet keeps the old one beneath"
     );
+    assert_eq!(cell.side, -1, "shifted to the side it was pasted on");
 
     let mut loaded = PosterState::new();
     loaded.restore(&through_a_file(&walls.to_data()));

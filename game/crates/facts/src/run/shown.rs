@@ -50,6 +50,9 @@ impl HintLedger {
     }
 
     /// Gives back one show of `hint`, never below none: a bubble taken down before she could see it.
+    ///
+    /// A hint never counted is written into the save with 0, as `refund_show()` of the old `hint_ledger.gd` does:
+    /// a fault of the old game, carried over and not mended here, so no early return for a hint with no entry.
     pub fn refund_show(&mut self, hint: &str) {
         let shows = (self.shows_of(hint) - 1).max(0);
         self.shown.insert(hint.to_owned(), shows);
