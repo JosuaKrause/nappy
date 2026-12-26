@@ -14,7 +14,8 @@ What a crate may name:
   `name.workspace = true`, the folder being the crate's name, so that a name says which crate is meant;
 - a file of Rust stands under src/ or tests/ of its crate and is reached by a plain `mod`; `include_str!` and
   `include_bytes!` read a file of the same crate, named in one string;
-- a file that sets a tool (one with a dot in front, or a .toml) is one of `SETTINGS`.
+- a file that sets a tool (one with a dot in front, or a .toml) is one of `SETTINGS`. What git ignores and nobody
+  committed is let be, since that is what a file manager or an editor leaves (`.DS_Store`, `*.swp`).
 
 What a crate may use is the compiler's and clippy's to catch, by the lints of game/Cargo.toml, which stand at
 `forbid`. Left to this script:
@@ -32,6 +33,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import subprocess
 import sys
 import tomllib
 from collections.abc import Iterator
@@ -136,9 +138,19 @@ def unknown_keys(manifest: dict[str, Any], known: dict[str, set[str] | None]) ->
                 yield f"{key} in [{table}]"
 
 
+def ignored(game: Path, places: list[str]) -> set[str]:
+    """Those of `places` that git ignores, which never holds for a committed file; none outside a checkout."""
+    if not places:
+        return set()
+    command = ["git", "-C", str(game), "check-ignore", "-z", "--stdin"]
+    asked = subprocess.run(command, input="\0".join(places), capture_output=True, text=True, check=False)
+    return set(asked.stdout.split("\0"))
+
+
 def check_settings(game: Path) -> list[str]:
     """Each file or folder that sets a tool and is not a known one, and each link, which could lead anywhere."""
     failures = []
+    strays = []
     # What is compiled stands in target/, thousands of files that are nobody's to write.
     tops = [path for path in game.iterdir() if path.name != "target"]
     for path in sorted(path for top in tops for path in (top, *top.rglob("*"))):
@@ -148,7 +160,10 @@ def check_settings(game: Path) -> list[str]:
         elif path.name.startswith(".") or path.suffix == ".toml":
             manifest = len(place.parts) == 3 and place.parts[0] == "crates" and path.name == "Cargo.toml"
             if not manifest and place.as_posix() not in SETTINGS:
-                failures.append(f"{place}: no file but {', '.join(sorted(SETTINGS))} sets a tool")
+                strays.append(place.as_posix())
+    let_be = ignored(game, strays)
+    known = ", ".join(sorted(SETTINGS))
+    failures += [f"{place}: no file but {known} sets a tool" for place in strays if place not in let_be]
     return failures
 
 

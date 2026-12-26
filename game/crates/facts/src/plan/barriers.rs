@@ -26,7 +26,7 @@ pub fn place_hard_on(
 
 /// Where the traffic lights of `segment` stand that a body of `wall` stands over: what a wall takes down for the day
 /// (`RegionPlan::take_down_lights()`). The signals keep their times. The old `SealPlanner.lights_in_a_wall()`.
-pub fn lights_in_a_wall(map: &CityMap, segment: &Segment, wall: &[EventPlan]) -> Vec<Vec2> {
+pub fn lights_in_a_wall(map: CityNow<'_>, segment: &Segment, wall: &[EventPlan]) -> Vec<Vec2> {
     todo!()
 }
 
