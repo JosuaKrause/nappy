@@ -171,7 +171,11 @@ pub struct FakeSources(pub Vec<(SourceId, f64, f64, bool)>);
 
 impl FakeSources {
     fn line(&self, source: SourceId) -> (SourceId, f64, f64, bool) {
-        *self.0.iter().find(|line| line.0 == source).expect("a source of this fake")
+        *self
+            .0
+            .iter()
+            .find(|line| line.0 == source)
+            .expect("a source of this fake")
     }
 }
 

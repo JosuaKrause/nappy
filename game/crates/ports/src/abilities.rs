@@ -5,10 +5,10 @@
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
 
 use crate::{
-    ChaseWays, EventPhase, Fronts, HerNow, HerOrder, HutLines, InView, LaysLegs, MayGoOn, PassersBy, PastHer, Told,
-    Turns, WayFinder,
+    ChaseWays, EventPhase, Fronts, HerNow, HerOrder, HutLines, InView, LaysLegs, MayGoOn,
+    PassersBy, PastHer, Told, Turns, WayFinder,
 };
-use base::{Random, GroundShape, Vec2};
+use base::{GroundShape, Random, Vec2};
 use facts::{CityMap, EventSave};
 use rows::{Catalogue, RowId};
 
@@ -22,9 +22,20 @@ pub trait Ability {
     }
     fn step(&mut self, core: &mut dyn EventCore, around: &mut AroundAnEvent<'_>, delta: f64);
     /// Its turn once the event is on its way out.
-    fn step_leaving(&mut self, _core: &mut dyn EventCore, _around: &mut AroundAnEvent<'_>, _delta: f64) {}
+    fn step_leaving(
+        &mut self,
+        _core: &mut dyn EventCore,
+        _around: &mut AroundAnEvent<'_>,
+        _delta: f64,
+    ) {
+    }
     /// Another ability or a word from outside asks it to begin. False where it cannot.
-    fn begin(&mut self, _what: &Begin, _core: &mut dyn EventCore, _around: &mut AroundAnEvent<'_>) -> bool {
+    fn begin(
+        &mut self,
+        _what: &Begin,
+        _core: &mut dyn EventCore,
+        _around: &mut AroundAnEvent<'_>,
+    ) -> bool {
         false
     }
     /// What it keeps while its plan is out of the world. An ability that keeps state and does not write it comes back
@@ -58,11 +69,19 @@ pub enum AbilityKind {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Begin {
     /// She was noticed here, with this notice in place of the row's, and it stands for it or not.
-    TheChase { her: Vec2, notice: Option<f64>, stand: bool },
+    TheChase {
+        her: Vec2,
+        notice: Option<f64>,
+        stand: bool,
+    },
     /// Whoever stands at the barrier goes after her.
     TheGuardsChase,
     /// It goes, by this way where one is given.
-    Leaving { way: Vec<Vec2>, speed: Option<f64>, keep_off: base::CellRect },
+    Leaving {
+        way: Vec<Vec2>,
+        speed: Option<f64>,
+        keep_off: base::CellRect,
+    },
     /// It walks these points from here on.
     ItsWalk(Vec<Vec2>),
     /// It goes in at a door.
@@ -160,7 +179,10 @@ impl FakeCore {
     pub fn of(row: RowId, place: Vec2) -> Self {
         let down = Vec2::new(0.0, 1.0);
         Self {
-            id: crate::EventId { seat: 0, filling: 1 },
+            id: crate::EventId {
+                seat: 0,
+                filling: 1,
+            },
             row,
             place,
             heading: down,
@@ -219,7 +241,7 @@ impl EventCore for FakeCore {
         self.axis
     }
     fn ground(&self) -> Option<GroundShape> {
-        self.ground.clone()
+        self.ground
     }
     fn own_tiles(&self) -> &[base::Cell] {
         &self.own_tiles

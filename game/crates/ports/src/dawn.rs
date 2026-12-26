@@ -38,7 +38,13 @@ pub trait BuildsPlans {
 /// `src/events/model/street_rules/street_invalidation.gd` as it is asked from outside its part.
 pub trait RoomOnTheStreet {
     /// Whether every rule allows `candidate` in `role` on `tile` among the plans round it.
-    fn has_room(&mut self, candidate: &EventPlan, role: BlockerRole, tile: Cell, among: &[&EventPlan]) -> bool;
+    fn has_room(
+        &mut self,
+        candidate: &EventPlan,
+        role: BlockerRole,
+        tile: Cell,
+        among: &[&EventPlan],
+    ) -> bool;
     /// The same question a piece at a time, for work done ahead: the rules are asked one after another as
     /// [`SteppedWork`] goes on.
     fn begin_room<'a>(&'a mut self, ask: RoomAsk<'a>) -> Box<dyn SteppedWork<Done = bool> + 'a>;
@@ -94,7 +100,13 @@ impl GroundForRows for FakeStreet {
 }
 
 impl BuildsPlans for FakeStreet {
-    fn build(&self, _row: RowId, _tile: Cell, _draws: &mut Random, _facing: Option<Vec2>) -> EventPlan {
+    fn build(
+        &self,
+        _row: RowId,
+        _tile: Cell,
+        _draws: &mut Random,
+        _facing: Option<Vec2>,
+    ) -> EventPlan {
         self.plan.clone().expect("a plan for this fake to build")
     }
     fn unplanned_heading(&self, _row: RowId, _at: Vec2) -> Vec2 {
@@ -118,7 +130,13 @@ impl<T: Clone> SteppedWork for DoneAtOnce<T> {
 }
 
 impl RoomOnTheStreet for FakeStreet {
-    fn has_room(&mut self, _candidate: &EventPlan, _role: BlockerRole, tile: Cell, _among: &[&EventPlan]) -> bool {
+    fn has_room(
+        &mut self,
+        _candidate: &EventPlan,
+        _role: BlockerRole,
+        tile: Cell,
+        _among: &[&EventPlan],
+    ) -> bool {
         self.room.of(tile)
     }
     fn begin_room<'a>(&'a mut self, ask: RoomAsk<'a>) -> Box<dyn SteppedWork<Done = bool> + 'a> {

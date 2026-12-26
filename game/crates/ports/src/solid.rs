@@ -68,7 +68,12 @@ pub struct FakeSolidThings(pub Vec<(Rect, Solid)>);
 
 impl SolidThings for FakeSolidThings {
     fn solid_within(&self, within: Rect, out: &mut SolidNearHer) {
-        out.extend(self.0.iter().filter(|(reach, _)| reach.intersects(within)).map(|(_, solid)| solid.clone()));
+        out.extend(
+            self.0
+                .iter()
+                .filter(|(reach, _)| reach.intersects(within))
+                .map(|(_, solid)| solid.clone()),
+        );
     }
 }
 
@@ -94,7 +99,10 @@ pub struct FakeSlide;
 
 impl Slide for FakeSlide {
     fn slide(&self, from: Vec2, _facing: Vec2, by: Vec2, _solid: &SolidNearHer) -> Slid {
-        Slid { to: from + by, touched: Vec::new() }
+        Slid {
+            to: from + by,
+            touched: Vec::new(),
+        }
     }
     fn push(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid {
         self.slide(from, facing, by, solid)

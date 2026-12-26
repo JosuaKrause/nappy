@@ -33,7 +33,11 @@ pub trait InView {
     }
     /// How much of `area` is shown for certain, 0 to 1. Half is what a thought about a thing needs.
     fn share_seen(&self, area: Rect) -> f64 {
-        if area.has_area() { self.plainly_seen().intersection(area).area() / area.area() } else { 0.0 }
+        if area.has_area() {
+            self.plainly_seen().intersection(area).area() / area.area()
+        } else {
+            0.0
+        }
     }
 }
 
@@ -57,7 +61,13 @@ impl InView for FakeView {
     fn edge_along(&self, way: Vec2) -> f64 {
         let seen = self.seen();
         let half = seen.end() - seen.center();
-        let to = |half: f64, way: f64| if way == 0.0 { f64::INFINITY } else { half / way.abs() };
+        let to = |half: f64, way: f64| {
+            if way == 0.0 {
+                f64::INFINITY
+            } else {
+                half / way.abs()
+            }
+        };
         to(half.x(), way.x()).min(to(half.y(), way.y()))
     }
 }

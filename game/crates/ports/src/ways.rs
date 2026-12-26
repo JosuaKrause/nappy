@@ -26,7 +26,14 @@ pub trait WayFinder {
     /// use.
     fn reaches(&self, from: Vec2, to: Vec2, mover: Mover, limit: f64, avoid: &[Cell]) -> bool;
     /// A way that leads out of her sight, farther from her than `beyond`.
-    fn way_out(&self, from: Vec2, her: Vec2, beyond: f64, mover: Mover, avoid: CellRect) -> Vec<Vec2>;
+    fn way_out(
+        &self,
+        from: Vec2,
+        her: Vec2,
+        beyond: f64,
+        mover: Mover,
+        avoid: CellRect,
+    ) -> Vec<Vec2>;
     /// `route` up to where the ground shuts.
     fn trim(&self, route: &[Vec2], mover: Mover) -> Vec<Vec2>;
     /// Whether [`WayFinder::trim`] would take nothing off.
@@ -87,7 +94,12 @@ pub trait WhereToStart {
     /// Whether from `at`, gone `way`, it comes to her with nothing in between.
     fn comes_to_her(&self, asked: &StartAsk, at: Vec2, way: Vec2) -> bool;
     /// The best place just out of her sight along one of `bearings`, or `None`.
-    fn start_out_of_sight(&self, asked: &StartAsk, bearings: &[Vec2], may_walk_round: bool) -> Option<Start>;
+    fn start_out_of_sight(
+        &self,
+        asked: &StartAsk,
+        bearings: &[Vec2],
+        may_walk_round: bool,
+    ) -> Option<Start>;
     /// The place across the street from her, as the last way out of a narrow street.
     fn across_the_street(&self, asked: &StartAsk) -> Vec2;
     /// The first place along `way` from her where the drawing `box_` is wholly out of the picture.
@@ -160,13 +172,20 @@ pub struct FakeWays {
 
 impl Default for FakeWays {
     fn default() -> Self {
-        Self { shut: Vec::new(), tile: 32.0, start: None, refused: Vec::new() }
+        Self {
+            shut: Vec::new(),
+            tile: 32.0,
+            start: None,
+            refused: Vec::new(),
+        }
     }
 }
 
 impl FakeWays {
     fn is_open(&self, at: Vec2, own: &[Cell]) -> bool {
-        let cell = Vec2::new(at.x() / self.tile, at.y() / self.tile).floor().to_cell();
+        let cell = Vec2::new(at.x() / self.tile, at.y() / self.tile)
+            .floor()
+            .to_cell();
         own.contains(&cell) || !self.shut.contains(&cell)
     }
     /// The last open place on the line, looked at every quarter of a tile.
@@ -176,7 +195,11 @@ impl FakeWays {
         let mut last = from;
         let mut look = 1.0;
         while look <= looks {
-            let next = if look == looks { to } else { from.lerp(to, look / looks) };
+            let next = if look == looks {
+                to
+            } else {
+                from.lerp(to, look / looks)
+            };
             if !self.is_open(next, own) {
                 return last;
             }
@@ -198,15 +221,24 @@ impl WayFinder for FakeWays {
         self.as_far_as(from, to, &[])
     }
     fn walk(&self, from: Vec2, points: &[Vec2], distance: f64, mover: Mover) -> Walked {
-        let mut walked =
-            Walked { at: from, left: points.to_vec(), heading: Vec2::default(), travelled: 0.0, stopped: false };
+        let mut walked = Walked {
+            at: from,
+            left: points.to_vec(),
+            heading: Vec2::default(),
+            travelled: 0.0,
+            stopped: false,
+        };
         while let Some(&next) = walked.left.first() {
             let far = walked.at.distance_to(next);
             let go = far.min(distance - walked.travelled);
             if go <= 0.0 && far > 0.0 {
                 break;
             }
-            let wanted = if go == far { next } else { walked.at.move_toward(next, go) };
+            let wanted = if go == far {
+                next
+            } else {
+                walked.at.move_toward(next, go)
+            };
             let got = self.move_to(walked.at, wanted, mover);
             if far > 0.0 {
                 walked.heading = walked.at.direction_to(next);
@@ -228,12 +260,23 @@ impl WayFinder for FakeWays {
         self.clear_line(from, to, mover, &[])
     }
     fn path(&self, asked: &PathAsk) -> Vec<Vec2> {
-        if self.clear_line(asked.from, asked.to, asked.mover, &[]) { vec![asked.from, asked.to] } else { Vec::new() }
+        if self.clear_line(asked.from, asked.to, asked.mover, &[]) {
+            vec![asked.from, asked.to]
+        } else {
+            Vec::new()
+        }
     }
     fn reaches(&self, from: Vec2, to: Vec2, mover: Mover, limit: f64, _avoid: &[Cell]) -> bool {
         from.distance_to(to) <= limit && self.clear_line(from, to, mover, &[])
     }
-    fn way_out(&self, from: Vec2, her: Vec2, beyond: f64, _mover: Mover, _avoid: CellRect) -> Vec<Vec2> {
+    fn way_out(
+        &self,
+        from: Vec2,
+        her: Vec2,
+        beyond: f64,
+        _mover: Mover,
+        _avoid: CellRect,
+    ) -> Vec<Vec2> {
         let away = her.direction_to(from);
         vec![from, her + away * beyond]
     }
@@ -276,7 +319,12 @@ impl WhereToStart for FakeWays {
     fn comes_to_her(&self, asked: &StartAsk, at: Vec2, _way: Vec2) -> bool {
         self.as_far_as(at, asked.her, &[]) == asked.her
     }
-    fn start_out_of_sight(&self, _asked: &StartAsk, _bearings: &[Vec2], _may_walk_round: bool) -> Option<Start> {
+    fn start_out_of_sight(
+        &self,
+        _asked: &StartAsk,
+        _bearings: &[Vec2],
+        _may_walk_round: bool,
+    ) -> Option<Start> {
         self.start
     }
     fn across_the_street(&self, asked: &StartAsk) -> Vec2 {
@@ -300,9 +348,15 @@ impl SweptWalks for FakeSweep {
         true
     }
     fn length_at(&self, tile: Cell) -> Option<u32> {
-        self.0.iter().find(|(at, _, _)| *at == tile).map(|line| line.1)
+        self.0
+            .iter()
+            .find(|(at, _, _)| *at == tile)
+            .map(|line| line.1)
     }
     fn nearest_at(&self, tile: Cell) -> Option<u32> {
-        self.0.iter().find(|(at, _, _)| *at == tile).map(|line| line.2)
+        self.0
+            .iter()
+            .find(|(at, _, _)| *at == tile)
+            .map(|line| line.2)
     }
 }

@@ -65,7 +65,11 @@ pub struct FakeLegs(pub crate::Answers<Vec2, Vec<Vec2>>);
 impl LaysLegs for FakeLegs {
     fn next_leg(&self, may: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2> {
         let leg = self.0.of(asked.at);
-        if may.may_take(asked.rule, asked.row, &leg) { leg } else { Vec::new() }
+        if may.may_take(asked.rule, asked.row, &leg) {
+            leg
+        } else {
+            Vec::new()
+        }
     }
     fn leg_out_by(&self, may: &dyn MayGoOn, asked: &LegAsk, _out: Vec2) -> Vec<Vec2> {
         self.next_leg(may, asked)

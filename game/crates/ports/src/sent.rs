@@ -2,8 +2,8 @@
 //! `events-sent-to-her`.
 
 use crate::{
-    BuildsPlans, DawnsDraw, DayReach, DaysPlans, EventsAtHand, Fronts, GroundForRows, HerNow, InView, LaysLegs,
-    MayGoOn, PlaceBook, PlaceJudge, Told, WayFinder, WhereToStart, WorkClock,
+    BuildsPlans, DawnsDraw, DayReach, DaysPlans, EventsAtHand, Fronts, GroundForRows, HerNow,
+    InView, LaysLegs, MayGoOn, PlaceBook, PlaceJudge, Told, WayFinder, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
 use facts::{CityMap, EventPlan, Location, PlanId, RouteTree, RunState, TutorialRoute};
@@ -75,7 +75,11 @@ pub enum SendAsk {
     /// The ground round here is drawn at once, for a target that needs it to stand.
     TheGroundRound(Vec2, f64),
     /// One of these rows waits on her route, `just_ahead` or anywhere on it.
-    OnHerRoute { rows: Vec<RowId>, size: u32, just_ahead: bool },
+    OnHerRoute {
+        rows: Vec<RowId>,
+        size: u32,
+        just_ahead: bool,
+    },
     /// This plan takes a section of a street over.
     InASection(Location, EventPlan),
     /// What she never met is lit once as she comes home.

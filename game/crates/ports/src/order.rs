@@ -103,7 +103,10 @@ pub enum Pause {
 impl StepPart {
     /// Whether the part steps under `pause`.
     pub fn steps_under(self, pause: Pause) -> bool {
-        let is_of_the_run = matches!(self, Self::Header | Self::Resistance | Self::Day | Self::Baby);
+        let is_of_the_run = matches!(
+            self,
+            Self::Header | Self::Resistance | Self::Day | Self::Baby
+        );
         match pause {
             Pause::No => true,
             Pause::Still => false,
@@ -182,7 +185,9 @@ mod tests {
     use super::{BUILDING_STEP, CITY_STEP, Pause, StepPart};
 
     fn place(list: &[StepPart], part: StepPart) -> usize {
-        list.iter().position(|here| *here == part).expect("the part is in the list")
+        list.iter()
+            .position(|here| *here == part)
+            .expect("the part is in the list")
     }
 
     #[test]

@@ -123,11 +123,21 @@ pub trait LaneKind {
     fn may_be_placed_on(&self, tile: Cell) -> bool;
     fn may_stand_on(&self, tile: Cell) -> bool;
     /// Before its step: whether it moves at all in this one.
-    fn begin_step(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>, delta: f64) -> bool;
+    fn begin_step(
+        &mut self,
+        body: &mut dyn LaneBody,
+        streets: &mut Streets<'_>,
+        delta: f64,
+    ) -> bool;
     /// How it goes in this step, of the way it wants.
     fn paced(&mut self, body: &dyn LaneBody, streets: &mut Streets<'_>, wanted: Vec2) -> Vec2;
     /// Its step is kept clear of the figures of the events, or held short of them.
-    fn give_way_on_the_step(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>, delta: f64);
+    fn give_way_on_the_step(
+        &mut self,
+        body: &mut dyn LaneBody,
+        streets: &mut Streets<'_>,
+        delta: f64,
+    );
     /// What it does where it cannot go on: turns, turns round, goes round.
     fn divert(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>, delta: f64);
     /// It was set down anew.
@@ -229,7 +239,7 @@ pub trait CurbLines {
 /// The arcs a vehicle takes round a corner. `cars` implements it; walkers, the event cars and the legs ask.
 pub trait Turns {
     /// The turn from a lane into an arm for this vehicle, `None` where there is no room for it.
-    fn into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
+    fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
     /// Where the body is after this many px of the turn, and its heading.
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2);
 }
@@ -265,7 +275,14 @@ pub struct TurnNow {
 /// it. Replaces `src/world/way_past_her.gd`.
 pub trait PastHer {
     /// How a car that drives goes on.
-    fn of(&self, way: &DrivenWay, brakes: Brakes, her: &HerGround, going: Vec2, road_px: f64) -> PastHerAnswer;
+    fn of(
+        &self,
+        way: &DrivenWay,
+        brakes: Brakes,
+        her: &HerGround,
+        going: Vec2,
+        road_px: f64,
+    ) -> PastHerAnswer;
     /// Whether one that stands may set off: neither where she is nor where she walks does its way touch her.
     fn may_set_off(&self, way: &DrivenWay, her: &HerGround, going: Vec2, road_px: f64) -> bool;
     /// How far over toward the middle a vehicle keeps for her inside its lane, in px.
@@ -294,8 +311,12 @@ pub struct PastHerAnswer {
 
 impl PastHerAnswer {
     /// She is nothing to it.
-    pub const NOTHING: Self =
-        Self { room: f64::INFINITY, pace: f64::INFINITY, holds_before_the_junction: false, may_set_off: true };
+    pub const NOTHING: Self = Self {
+        room: f64::INFINITY,
+        pace: f64::INFINITY,
+        holds_before_the_junction: false,
+        may_set_off: true,
+    };
 }
 
 /// Who keeps over for her, and where.
@@ -326,7 +347,8 @@ impl PassersBy for FakeCrowd {
     fn walker_near(&self, at: Vec2, reach: f64) -> Option<(WalkerId, Vec2)> {
         let far = |walker: &&(WalkerId, Vec2, Color)| walker.1.distance_to(at);
         let near = self.walkers.iter().filter(|walker| far(walker) <= reach);
-        near.min_by(|one, two| far(one).total_cmp(&far(two))).map(|walker| (walker.0, walker.1))
+        near.min_by(|one, two| far(one).total_cmp(&far(two)))
+            .map(|walker| (walker.0, walker.1))
     }
     fn walker_still_near(&self, walker: WalkerId, at: Vec2, reach: f64) -> Option<Vec2> {
         let place = self.walkers.iter().find(|here| here.0 == walker)?.1;
@@ -380,7 +402,9 @@ impl HutLines for FakeCrowd {
     }
     fn place_of(&self, hut: GateId, who: InLine) -> Option<u32> {
         let line = self.lines.iter().filter(|(at, _)| *at == hut);
-        line.map(|(_, body)| *body).position(|body| body == who).and_then(|place| u32::try_from(place).ok())
+        line.map(|(_, body)| *body)
+            .position(|body| body == who)
+            .and_then(|place| u32::try_from(place).ok())
     }
     fn admit(&mut self, hut: GateId, who: InLine) -> bool {
         let is_free = !self.inside.iter().any(|(at, _)| *at == hut);
@@ -415,7 +439,10 @@ impl Traffic for FakeTraffic {
         self.claimed.clear();
     }
     fn room_ahead(&self, lane: LaneKey, along: f64) -> Option<f64> {
-        let ahead = self.claimed.iter().filter(|(at, place)| *at == lane && *place > along);
+        let ahead = self
+            .claimed
+            .iter()
+            .filter(|(at, place)| *at == lane && *place > along);
         ahead.map(|(_, place)| place - along).min_by(f64::total_cmp)
     }
     fn hold_box(&mut self, junction: Cell, arms: u8) {
@@ -481,11 +508,22 @@ impl PastHer for FakePastHer {
 }
 
 impl Turns for FakePastHer {
-    fn into_an_arm(&self, _asked: &TurnAsk) -> Option<TurnNow> {
+    fn turn_into_an_arm(&self, _asked: &TurnAsk) -> Option<TurnNow> {
         None
     }
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
-        let share = if turn.length > 0.0 { covered / turn.length } else { 1.0 };
-        (turn.entry.lerp(turn.exit, share), if share < 1.0 { turn.entry_heading } else { turn.exit_heading })
+        let share = if turn.length > 0.0 {
+            covered / turn.length
+        } else {
+            1.0
+        };
+        (
+            turn.entry.lerp(turn.exit, share),
+            if share < 1.0 {
+                turn.entry_heading
+            } else {
+                turn.exit_heading
+            },
+        )
     }
 }

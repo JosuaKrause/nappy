@@ -52,7 +52,10 @@ pub struct Seats<T> {
 
 impl<T> Default for Seats<T> {
     fn default() -> Self {
-        Self { seats: Vec::new(), came: Vec::new() }
+        Self {
+            seats: Vec::new(),
+            came: Vec::new(),
+        }
     }
 }
 
@@ -67,7 +70,10 @@ impl<T> Seats<T> {
         let (filling, held) = &mut self.seats[seat];
         *filling += 1;
         *held = Some(thing);
-        let id = EventId { seat: u32::try_from(seat).expect("fewer events than numbers"), filling: *filling };
+        let id = EventId {
+            seat: u32::try_from(seat).expect("fewer events than numbers"),
+            filling: *filling,
+        };
         self.came.push(id);
         id
     }
@@ -84,12 +90,20 @@ impl<T> Seats<T> {
 
     /// The thing behind `id`, `None` for one that is gone.
     pub fn get(&self, id: EventId) -> Option<&T> {
-        self.seats.get(id.seat as usize).filter(|(filling, _)| *filling == id.filling)?.1.as_ref()
+        self.seats
+            .get(id.seat as usize)
+            .filter(|(filling, _)| *filling == id.filling)?
+            .1
+            .as_ref()
     }
 
     /// As [`Seats::get`], to change it.
     pub fn get_mut(&mut self, id: EventId) -> Option<&mut T> {
-        self.seats.get_mut(id.seat as usize).filter(|(filling, _)| *filling == id.filling)?.1.as_mut()
+        self.seats
+            .get_mut(id.seat as usize)
+            .filter(|(filling, _)| *filling == id.filling)?
+            .1
+            .as_mut()
     }
 
     /// Every number that finds something, in the order they came in.
@@ -109,7 +123,14 @@ mod tests {
         assert_eq!(live.take(cat), Some("cat"));
         let dog = live.seat("dog");
         assert_eq!(dog.seat, cat.seat);
-        assert_eq!((live.get(cat), live.take(cat), live.get(dog)), (None, None, Some(&"dog")));
+        assert_eq!(
+            (
+                live.get(cat).copied(),
+                live.take(cat),
+                live.get(dog).copied()
+            ),
+            (None, None, Some("dog"))
+        );
     }
 
     #[test]

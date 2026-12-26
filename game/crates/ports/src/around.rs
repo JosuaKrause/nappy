@@ -130,7 +130,10 @@ pub struct FakeFronts(pub Vec<FrontNow>);
 
 impl Fronts for FakeFronts {
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
-        self.0.iter().find(|front| front.door.distance_to(at) <= within).copied()
+        self.0
+            .iter()
+            .find(|front| front.door.distance_to(at) <= within)
+            .copied()
     }
     fn front_at(&self, _tile: Cell) -> Option<FrontNow> {
         self.0.first().copied()
@@ -143,7 +146,10 @@ pub struct FakeStore(pub Vec<(String, String)>);
 
 impl Store for FakeStore {
     fn read(&self, key: &str) -> Option<String> {
-        self.0.iter().find(|(kept, _)| kept == key).map(|(_, text)| text.clone())
+        self.0
+            .iter()
+            .find(|(kept, _)| kept == key)
+            .map(|(_, text)| text.clone())
     }
     fn write(&mut self, key: &str, text: &str) {
         self.delete(key);
@@ -186,7 +192,10 @@ pub struct FakePark {
 
 impl ParkFolk for FakePark {
     fn people_on(&self, _ground: CellRect) -> Vec<(u32, Vec2)> {
-        self.people.iter().map(|(person, seen)| (*person, seen.place)).collect()
+        self.people
+            .iter()
+            .map(|(person, seen)| (*person, seen.place))
+            .collect()
     }
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen> {
         let line = self.people.iter().position(|(here, _)| *here == person)?;

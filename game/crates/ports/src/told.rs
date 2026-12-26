@@ -16,26 +16,50 @@ use rows::RowId;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Told {
     // The run and the day.
-    RunBegun { day: u32, resumed: bool },
-    RunRestarted { day: u32 },
+    RunBegun {
+        day: u32,
+        resumed: bool,
+    },
+    RunRestarted {
+        day: u32,
+    },
     RunEnded(Ending),
-    RunModeChosen { hard: bool, day: u32 },
-    WentBackToACheckpoint { day: u32, lost_day: u32 },
+    RunModeChosen {
+        hard: bool,
+        day: u32,
+    },
+    WentBackToACheckpoint {
+        day: u32,
+        lost_day: u32,
+    },
     /// A day's plan stands, and then its world, and then its brief is open.
     DayPlanned,
-    WorldStood { restarted: bool },
+    WorldStood {
+        restarted: bool,
+    },
     BriefOpened,
     DayStarted,
-    DayEnded { day: u32, result: DayResult, cause: String, elapsed: f64 },
+    DayEnded {
+        day: u32,
+        result: DayResult,
+        cause: String,
+        elapsed: f64,
+    },
     NervesChanged(i32),
     /// The baby sleeps: the walk home begins.
     ReturnBegan,
 
     // The save, each by the number of its writing.
     SaveWritten(u32),
-    SaveSettled { operation: u32, kept: bool },
+    SaveSettled {
+        operation: u32,
+        kept: bool,
+    },
     SaveDeleted(u32),
-    SaveDeletionSettled { operation: u32, kept: bool },
+    SaveDeletionSettled {
+        operation: u32,
+        kept: bool,
+    },
 
     // The baby. The meters themselves are read off [`crate::BabyNow`] once a picture and are no line here.
     BabyStateChanged(BabyState),
@@ -50,10 +74,23 @@ pub enum Told {
     PursuitBegan(RowId),
     PursuitCaught(RowId),
     PursuitCutShort(RowId),
-    PursuitEnded { row: RowId, shaken_off: bool },
-    EncounterSeen { day: u32, name: String },
-    EncounterInfluenced { day: u32, name: String, seen: bool },
-    EncounterPassed { day: u32, name: String },
+    PursuitEnded {
+        row: RowId,
+        shaken_off: bool,
+    },
+    EncounterSeen {
+        day: u32,
+        name: String,
+    },
+    EncounterInfluenced {
+        day: u32,
+        name: String,
+        seen: bool,
+    },
+    EncounterPassed {
+        day: u32,
+        name: String,
+    },
     PelicanSpawned(EventId),
     PelicanSighted(EventId),
     PelicanExcitedHer(EventId),
@@ -63,10 +100,16 @@ pub enum Told {
     PosterTorn,
     PosterPursuitSent,
     /// She went through a checkpoint: where, which way, and whether she was looked over.
-    DoorCrossed { at: Vec2, way: Vec2, inspected: bool },
+    DoorCrossed {
+        at: Vec2,
+        way: Vec2,
+        inspected: bool,
+    },
 
     // The crowd and where she is.
-    RunBoutBegan { day: u32 },
+    RunBoutBegan {
+        day: u32,
+    },
     CrowdBumped(Vec2),
     CarNearMiss(Vec2),
     RoadEntered,
@@ -85,19 +128,31 @@ pub enum Told {
     CityWentDark,
     EscapeBegun,
     EscapeCityEntered,
-    EscapeLost { section: u32, result: DayResult },
+    EscapeLost {
+        section: u32,
+        result: DayResult,
+    },
     EscapeOut(base::CityExit),
     /// In the building: she came out at a door, turned this way, after so many seconds of black.
-    CameThroughADoor { at: Vec2, look: Vec2, black: f64 },
+    CameThroughADoor {
+        at: Vec2,
+        look: Vec2,
+        black: f64,
+    },
     ReachedTheExit,
 
     // What she thinks.
     ThoughtPutUp(Thought),
     ThoughtTakenDown,
-    ThoughtLeaving { seconds: f64 },
+    ThoughtLeaving {
+        seconds: f64,
+    },
 
     // The screens and the keys.
-    ControlsChosen { joystick: bool, by_key: bool },
+    ControlsChosen {
+        joystick: bool,
+        by_key: bool,
+    },
     /// A screen, the page or an authored scene asks for something of the run.
     Asked(ScreenAsk),
 }
@@ -118,15 +173,22 @@ pub struct Thought {
 /// What a screen or a scene asks for once it is done.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ScreenAsk {
-    Start { hard: bool, by_key: bool },
-    Continue { raised_in: u32 },
+    Start {
+        hard: bool,
+        by_key: bool,
+    },
+    Continue {
+        raised_in: u32,
+    },
     Restart,
     Quit,
     ScreenChanged,
     /// The page was left.
     LeftTheGame,
     /// An authored scene (the door, the opening picture, a loss) ran to its end, or was cut short.
-    SceneFinished { cut_short: bool },
+    SceneFinished {
+        cut_short: bool,
+    },
     /// The morning's fade is at black: the world may change unseen.
     WentBlack,
 }

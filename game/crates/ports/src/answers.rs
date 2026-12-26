@@ -22,7 +22,12 @@ pub struct Answers<Q, A> {
 
 impl<Q, A> Default for Answers<Q, A> {
     fn default() -> Self {
-        Self { said: Vec::new(), rest: None, step: Cell::new(0), asked: RefCell::new(Vec::new()) }
+        Self {
+            said: Vec::new(),
+            rest: None,
+            step: Cell::new(0),
+            asked: RefCell::new(Vec::new()),
+        }
     }
 }
 
@@ -57,10 +62,16 @@ impl<Q: PartialEq + Debug, A: Clone> Answers<Q, A> {
             .said
             .iter()
             .find(|(step, asked, _)| *step == Some(now) && *asked == question)
-            .or_else(|| self.said.iter().find(|(step, asked, _)| step.is_none() && *asked == question))
+            .or_else(|| {
+                self.said
+                    .iter()
+                    .find(|(step, asked, _)| step.is_none() && *asked == question)
+            })
             .map(|(_, _, answer)| answer.clone())
             .or_else(|| self.rest.clone());
-        let Some(answer) = found else { panic!("nobody set an answer to {question:?} on step {now}") };
+        let Some(answer) = found else {
+            panic!("nobody set an answer to {question:?} on step {now}")
+        };
         self.asked.borrow_mut().push(question);
         answer
     }
@@ -71,7 +82,8 @@ impl<Q: PartialEq + Debug, A: Clone> Answers<Q, A> {
     }
 
     fn put(&mut self, step: Option<u32>, question: Q, answer: A) {
-        self.said.retain(|(at, asked, _)| *at != step || *asked != question);
+        self.said
+            .retain(|(at, asked, _)| *at != step || *asked != question);
         self.said.push((step, question, answer));
     }
 }

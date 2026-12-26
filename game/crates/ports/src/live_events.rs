@@ -136,9 +136,15 @@ pub trait LiveEvents {
     fn warnings(&self) -> &[WarningNow];
     /// Whether somebody who comes for her is after her now.
     fn is_chased(&self) -> bool {
-        self.ids().iter().filter_map(|id| self.now(*id)).any(|event| {
-            event.is.pursuing && event.is.sent_at_her && !event.is.given_up && event.phase == EventPhase::Running
-        })
+        self.ids()
+            .iter()
+            .filter_map(|id| self.now(*id))
+            .any(|event| {
+                event.is.pursuing
+                    && event.is.sent_at_her
+                    && !event.is.given_up
+                    && event.phase == EventPhase::Running
+            })
     }
 }
 
@@ -206,7 +212,12 @@ pub enum ComesBy {
     /// Down her own line, against her.
     HerLine,
     /// In its lane of her street, between these two bounds along it, going this way.
-    ItsLane { lane: Vec2, going: Vec2, low: f64, high: f64 },
+    ItsLane {
+        lane: Vec2,
+        going: Vec2,
+        low: f64,
+        high: f64,
+    },
     /// To this stop by its road.
     ToAStop(Vec2),
     /// Out of sight along one of these bearings.
@@ -231,11 +242,19 @@ pub enum EventWord {
     LetOut(EventId),
     LetsOutAs(RowId),
     /// It notices her here, with this notice in place of its own, and stands for it or not.
-    NoticeHer { her: Vec2, notice: Option<f64>, stand: bool },
+    NoticeHer {
+        her: Vec2,
+        notice: Option<f64>,
+        stand: bool,
+    },
     /// It goes away because its task is done.
     LeaveForACompletedTask,
     /// It walks this way out, at this speed (its own where `None`), and keeps off this ground.
-    LeaveAlong { way: Vec<Vec2>, speed: Option<f64>, keep_off: base::CellRect },
+    LeaveAlong {
+        way: Vec<Vec2>,
+        speed: Option<f64>,
+        keep_off: base::CellRect,
+    },
     /// It goes in at this door and is gone there.
     GoInAt(DoorIn),
     MoveTo(Vec2),
@@ -349,7 +368,10 @@ impl LiveEvents for FakeEvents {
         self.sight.clone()
     }
     fn loudest_at(&self, id: EventId, _place: Vec2) -> f64 {
-        self.loudest.iter().find(|line| line.0 == id).map_or(0.0, |line| line.1)
+        self.loudest
+            .iter()
+            .find(|line| line.0 == id)
+            .map_or(0.0, |line| line.1)
     }
     fn mean_at(&self, id: EventId, place: Vec2) -> f64 {
         self.loudest_at(id, place)
@@ -362,7 +384,10 @@ impl LiveEvents for FakeEvents {
 impl EventsAtHand for FakeEvents {
     fn spawn(&mut self, asked: &Spawn) -> EventId {
         self.spawned.push(asked.clone());
-        let id = EventId { seat: u32::try_from(self.spawned.len()).expect("few"), filling: u32::MAX };
+        let id = EventId {
+            seat: u32::try_from(self.spawned.len()).expect("few"),
+            filling: u32::MAX,
+        };
         self.ids.push(id);
         id
     }
@@ -446,8 +471,14 @@ impl DaysPlans for FakePlans {
         self.plans.get(line).map(|(plan, _)| plan)
     }
     fn within(&self, at: Vec2, reach: f64) -> Vec<PlanId> {
-        let near = |(_, (_, stands)): &(&PlanId, &(EventPlan, Vec2))| stands.distance_to(at) <= reach;
-        self.ids.iter().zip(&self.plans).filter(near).map(|(id, _)| *id).collect()
+        let near =
+            |(_, (_, stands)): &(&PlanId, &(EventPlan, Vec2))| stands.distance_to(at) <= reach;
+        self.ids
+            .iter()
+            .zip(&self.plans)
+            .filter(near)
+            .map(|(id, _)| *id)
+            .collect()
     }
     fn add(&mut self, plan: EventPlan) -> PlanId {
         let id = PlanId(u32::try_from(self.ids.len()).expect("few"));
