@@ -187,6 +187,9 @@ enum Look {
 	              ## manhole, the cable crew's white and blue van, its drum and the man who feeds the
 	              ## cable down, the power crew's yellow van, its open cabinet and the man with a wrench.
 	              ## Badged by the sewer crew's side view.
+	# ---- the rat that crosses the escape's basement ----
+	RAT,          ## A sewer rat at a run, from its model (`RatLook`): what crosses before her in the building
+	              ## where a mouse crosses an alley.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.

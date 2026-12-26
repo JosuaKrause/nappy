@@ -41,6 +41,19 @@ var _left_what_it_leaves := false
 func arrive_from_its_warning() -> void:
 	_came_under_a_warning = true
 
+## How long nothing of it is here once it is over, before its plan sends the next (`EventPlan.rests_for()`); `INF` where none
+## comes on a clock.
+var _rests_for := INF
+
+## Tells it how long its place rests once it is over (`rests_afterwards_for()`).
+func rest_afterwards_for(seconds: float) -> void:
+	_rests_for = seconds
+
+## Seconds from its end to the next of its plan, `INF` where none comes on a clock: what is left in the air of a blow of steam
+## is gone well before that (`SteamLook`).
+func rests_afterwards_for() -> float:
+	return _rests_for
+
 ## **Makes its route one worked out as it goes** (`WayOn`): at the end of its route it is given
 ## a further leg while she could be watching it (`EventRouteWalk`), and once it is over it
 ## leaves by legs of the same, held to her sight (`EventDeparture`). Told by whoever sends it

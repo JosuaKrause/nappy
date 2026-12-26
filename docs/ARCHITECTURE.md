@@ -353,8 +353,6 @@ src/
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
 	walker_look.gd        a walker's picture: its sector, and the frame of its walk or of its standing
-	standing_motion.gd    what a walker who stands does and when: a breath, the weight on a leg, a turn
-	                      of the head (`StandingMotion`)
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
@@ -695,7 +693,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, the car crash, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, the car crash, what shuts a street and never stands still, the roadblock, a fire, a blow of steam, the rat in the basement, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -900,6 +898,8 @@ src/
 	                      z_index is written, and a long footprint's feet-anchored slices
 	ground_shadow.gd      one object's shadow, its ovals or the long shadow rendered from its model,
 	                      drawn from the shadow page on the shadow layer, a child of the object
+	standing_motion.gd    what somebody who stands does and when, a walker or a man at a barrier: a breath, the
+	                      weight on a leg, a turn of the head, a blink (`StandingMotion`)
 	modelled_figure.gd    somebody drawn from a model (`ModelledFigure`): which picture of him his pose,
 	                      his way and the ground he covered come to, how far from where he is it
 	                      belongs, and the long shadow of it
@@ -997,7 +997,7 @@ src/
   interior/               the escape scene's building, built as the escape's first section
 	                      begins — the run's own ending, or --start-escape
 	interior_tile.gd      the tile-kind enum and which kinds are walkable
-	interior_map_plan.gd  the whole building's plan and its `WorldMap`: tiles, walls, doors, decals,
+	interior_map_plan.gd  the whole building's plan and its `WorldMap`: tiles, walls, doors,
 	                      waypoints, and its pure geometry — the flights' bands, the walks down its
 	                      stairwells and basement, where its vents stand, what a door leads to
 	interior_map.gd       lays all six parts (two hallways, two stairwells, the lobby, the
@@ -1005,8 +1005,9 @@ src/
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
 	                      page's own baked regions
-	building_rooms.gd     the modelled hallways and stairwells, each one picture under her with what
-	                      hangs or stands toward the eye over her, their flash and the fire's light
+	building_rooms.gd     the modelled hallways, stairwells and basement, each one picture under her with what
+	                      hangs or stands toward the eye over her, their flash, the fire's light and the rat
+	                      that sits in the basement
 	interior_scene.gd     the WorldContext node that draws the building's map: paints it once,
 	                      every door's fade-teleport-fade transition, the service exit, and the
 	                      hallway windows that flash for a bang outside and for the far ones between
@@ -1018,7 +1019,7 @@ src/
 	                      the section's seals and rows against
 	building_plan.gd      what the building places and where, as plans the day's planner asks
 	                      for and the day's `EventManager` runs on its map: the fire, the masked
-	                      man who keeps coming back, the mouse, the steam, and the explosions outside
+	                      man who keeps coming back, the rat, the steam, and the explosions outside
   ui/
 	hud.gd                the clock, the two bars, the teach line, her thought line (the cloud's hint in
 	                      words, in the teach line's place, from the bus) and the status line
@@ -1082,7 +1083,10 @@ src/
 	                       then every TileSetAtlasSource packed into one texture through margins
 	ground_recipe.gd      the composition recipe `ground_layers.json`, read from disk by the first
 	                       ask and held by the object; one per process, held by the `Sitting`
-	eight_direction.gd    the eight-sector heading selector the stroller and the crowd both draw by
+	eight_direction.gd    the eight-sector heading selector the crowd and the parent carrying the baby
+	                       draw by
+	sixteen_direction.gd  the sixteen-sector one of the parent who pushes the stroller, and of the
+	                       stroller: a way between each two of the eight
 	wheel_bob.gd          the rise and fall a vehicle's body rides over wheels that stay on the
 	                       ground, shared by the crowd's cars and the moving event vehicles
 	rolling_wheels.gd     the wheels with spokes: which of their pictures shows for the ground
@@ -1618,7 +1622,7 @@ sitting's first boot, parks it at the root just before every reload (`main._park
 and hands it to the title (`use_sitting()`), the frame recorder (`setup()`) and the save symbol, its
 run to every reader it builds (see "`RunState`"), its recipe to every city it builds (`main._new_city()` calls `City.use_ground_recipe()`), and its library
 to everything that acquires a group or draws a region (the city, which hands it on to its
-furniture, crowd and events; her; the escape's building, its events and its steam grates; the
+furniture, crowd and events; her; the escape's building and its events; the
 screens, which hand it to their buttons and lines; the touch controls; the badge and the save
 symbol);
 nothing below the composition root fetches it. A test hands its boots a node of its own in place
@@ -1856,9 +1860,11 @@ A walk's margin is about 13 px, a run's about 18 and an ease's several times tha
 frame, with the camera moved inside the tick as the game's events move it, of a walk, a run, a reversal, dodges
 every nine and every three ticks, the ease onto a hut and its release with her standing and running, a
 checkpoint's moves at its own distances, and a day's start (`tests/test_camera_view_gap.gd`,
-which fails a margin the camera outruns). The events run before her in the tick, so the decisions read the
-place the camera held on the tick before. Two runs of a day compare equal on every tick with their
-drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
+which fails a margin the camera outruns). The events run after her in the tick, once her camera's place
+is held, so what they decide reads the place of that tick; the day's own step (`main`, with the
+resistance), which runs before her, reads the view the events were told on the tick before. Two runs of a
+day compare equal on every tick with their drawn frames put out of step on purpose
+(`tests/test_repeatable_day.gd`).
 
 ## A device that falls behind
 
