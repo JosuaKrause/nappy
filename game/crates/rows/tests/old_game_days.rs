@@ -4,7 +4,7 @@
 //!
 //! The words a flag's value is read by are private to `dev_flags`, so their answers are held by that module's own test.
 
-use base::{CitySizes, CityExit, Ending, Json, OrderedMap, StreetLattice, Vec2, tuning};
+use base::{CityExit, CitySizes, Ending, Json, OrderedMap, StreetLattice, Vec2, tuning};
 use rows::charger_timing::ChargerTiming;
 use rows::day_spec::{self, DaySpec};
 use rows::resistance_steps::{self, Step};
@@ -41,17 +41,22 @@ impl Told {
         let mut differences = Vec::new();
         for (name, theirs) in &old {
             match self.0.get(name) {
-                None => differences.push(format!("{} {}: we say nothing, they {theirs}", name.0, name.1)),
-                Some(ours) if ours != theirs => differences.push(format!(
-                    "{} {}: we {ours}, they {theirs}",
+                None => differences.push(format!(
+                    "{} {}: we say nothing, they {theirs}",
                     name.0, name.1
                 )),
+                Some(ours) if ours != theirs => {
+                    differences.push(format!("{} {}: we {ours}, they {theirs}", name.0, name.1))
+                }
                 Some(_) => {}
             }
         }
         for (name, ours) in &self.0 {
             if abouts.contains(&name.0.as_str()) && !old.contains_key(name) {
-                differences.push(format!("{} {}: we {ours}, they say nothing", name.0, name.1));
+                differences.push(format!(
+                    "{} {}: we {ours}, they say nothing",
+                    name.0, name.1
+                ));
             }
         }
         assert!(
@@ -59,7 +64,12 @@ impl Told {
             "{} of {} answers differ, the first of them:\n{}",
             differences.len(),
             old.len(),
-            differences.iter().take(60).cloned().collect::<Vec<_>>().join("\n")
+            differences
+                .iter()
+                .take(60)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n")
         );
     }
 }
@@ -181,7 +191,11 @@ fn the_texts(told: &mut Told) {
     told.say("text", "TITLE_NAME", text(texts::TITLE_NAME));
     told.say("text", "TITLE_PREMISE", text(texts::TITLE_PREMISE));
     told.say("text", "TITLE_BODY", text(texts::TITLE_BODY));
-    told.say("text", "TITLE_CAPTION_JOYSTICK", text(texts::TITLE_CAPTION_JOYSTICK));
+    told.say(
+        "text",
+        "TITLE_CAPTION_JOYSTICK",
+        text(texts::TITLE_CAPTION_JOYSTICK),
+    );
     told.say("text", "TITLE_CAPTION_TAP", text(texts::TITLE_CAPTION_TAP));
     told.say("text", "TITLE_HINT_BEGIN", text(texts::TITLE_HINT_BEGIN));
     told.say("text", "TITLE_HINT_AGAIN", text(texts::TITLE_HINT_AGAIN));
@@ -189,12 +203,24 @@ fn the_texts(told: &mut Told) {
     told.say("text", "TITLE_MODE_NORMAL", text(texts::TITLE_MODE_NORMAL));
     told.say("text", "TITLE_MODE_HARD", text(texts::TITLE_MODE_HARD));
     told.say("text", "TITLE_LETTER_LEFT", text(texts::TITLE_LETTER_LEFT));
-    told.say("text", "TITLE_LETTER_RIGHT", text(texts::TITLE_LETTER_RIGHT));
+    told.say(
+        "text",
+        "TITLE_LETTER_RIGHT",
+        text(texts::TITLE_LETTER_RIGHT),
+    );
     told.say("text", "PAUSE_TITLE", text(texts::PAUSE_TITLE));
     told.say("text", "PAUSE_STANDING", text(texts::PAUSE_STANDING));
-    told.say("text", "WALKING_LESSON_PAUSE", text(texts::WALKING_LESSON_PAUSE));
+    told.say(
+        "text",
+        "WALKING_LESSON_PAUSE",
+        text(texts::WALKING_LESSON_PAUSE),
+    );
     told.say("text", "BUTTON_CONTINUE", text(texts::BUTTON_CONTINUE));
-    told.say("text", "BUTTON_HOLD_TO_RESTART", text(texts::BUTTON_HOLD_TO_RESTART));
+    told.say(
+        "text",
+        "BUTTON_HOLD_TO_RESTART",
+        text(texts::BUTTON_HOLD_TO_RESTART),
+    );
     told.say("text", "PAUSE_TOKEN", text(texts::PAUSE_TOKEN));
     told.say("text", "RUN_TOKEN", text(texts::RUN_TOKEN));
     told.say("text", "RUN_TAP", text(texts::RUN_TAP));
@@ -202,23 +228,55 @@ fn the_texts(told: &mut Told) {
     told.say("text", "WALKING_LESSON", text(texts::WALKING_LESSON));
     told.say("text", "PAUSE_LESSON", text(texts::PAUSE_LESSON));
     told.say("text", "CITY_WENT_QUIET", text(texts::CITY_WENT_QUIET));
-    told.say("text", "THOUGHT_BLOCKED_GO_BACK", text(texts::THOUGHT_BLOCKED_GO_BACK));
+    told.say(
+        "text",
+        "THOUGHT_BLOCKED_GO_BACK",
+        text(texts::THOUGHT_BLOCKED_GO_BACK),
+    );
     told.say("text", "THOUGHT_BLOCKED", text(texts::THOUGHT_BLOCKED));
-    told.say("text", "THOUGHT_OFF_THE_PLAN", text(texts::THOUGHT_OFF_THE_PLAN));
+    told.say(
+        "text",
+        "THOUGHT_OFF_THE_PLAN",
+        text(texts::THOUGHT_OFF_THE_PLAN),
+    );
     told.say("text", "THOUGHT_WRONG_WAY", text(texts::THOUGHT_WRONG_WAY));
-    told.say("text", "THOUGHT_WRONG_WAY_NO_ARROW", text(texts::THOUGHT_WRONG_WAY_NO_ARROW));
-    told.say("text", "THOUGHT_USE_CROSSWALK", text(texts::THOUGHT_USE_CROSSWALK));
-    told.say("text", "THOUGHT_CROSS_STREET", text(texts::THOUGHT_CROSS_STREET));
+    told.say(
+        "text",
+        "THOUGHT_WRONG_WAY_NO_ARROW",
+        text(texts::THOUGHT_WRONG_WAY_NO_ARROW),
+    );
+    told.say(
+        "text",
+        "THOUGHT_USE_CROSSWALK",
+        text(texts::THOUGHT_USE_CROSSWALK),
+    );
+    told.say(
+        "text",
+        "THOUGHT_CROSS_STREET",
+        text(texts::THOUGHT_CROSS_STREET),
+    );
     told.say("text", "THOUGHT_TURN_HERE", text(texts::THOUGHT_TURN_HERE));
     told.say("text", "THOUGHT_PARK", text(texts::THOUGHT_PARK));
-    told.say("text", "THOUGHT_CHALK_MARK", text(texts::THOUGHT_CHALK_MARK));
+    told.say(
+        "text",
+        "THOUGHT_CHALK_MARK",
+        text(texts::THOUGHT_CHALK_MARK),
+    );
     told.say("text", "THOUGHT_HEAD_HOME", text(texts::THOUGHT_HEAD_HOME));
     told.say("text", "THOUGHT_GUARD_HUT", text(texts::THOUGHT_GUARD_HUT));
     for (key, value) in texts::THING_NAMES {
-        told.say("text", &format!("THING_NAMES[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("THING_NAMES[{}]", key.written()),
+            text(value),
+        );
     }
     for (key, value) in texts::THING_SOUNDS {
-        told.say("text", &format!("THING_SOUNDS[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("THING_SOUNDS[{}]", key.written()),
+            text(value),
+        );
     }
     told.say("text", "THOUGHT_CROSS", text(texts::THOUGHT_CROSS));
     told.say("text", "THOUGHT_KEEP_AWAY", text(texts::THOUGHT_KEEP_AWAY));
@@ -229,51 +287,135 @@ fn the_texts(told: &mut Told) {
     told.say("text", "ARROW_TASK", text(texts::ARROW_TASK));
     told.say("text", "DISTANCE_METRES", text(texts::DISTANCE_METRES));
     for (key, value) in texts::DAY_BRIEF {
-        told.say("text", &format!("DAY_BRIEF[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("DAY_BRIEF[{}]", key.written()),
+            text(value),
+        );
     }
     told.say("text", "SUMMARY_DAY", text(texts::SUMMARY_DAY));
     told.say("text", "SUMMARY_NERVES", text(texts::SUMMARY_NERVES));
     told.say("text", "SUMMARY_TRY_AGAIN", text(texts::SUMMARY_TRY_AGAIN));
-    told.say("text", "SUMMARY_BACK_TO_CHECKPOINT", text(texts::SUMMARY_BACK_TO_CHECKPOINT));
-    told.say("text", "SUMMARY_FELL_ASLEEP", text(texts::SUMMARY_FELL_ASLEEP));
-    told.say("text", "SUMMARY_REASON_AFTER", text(texts::SUMMARY_REASON_AFTER));
-    told.say("text", "SUMMARY_REASON_AFTER_REST", text(texts::SUMMARY_REASON_AFTER_REST));
-    told.say("text", "SUMMARY_REASON_THEN_CLOCK", text(texts::SUMMARY_REASON_THEN_CLOCK));
-    told.say("text", "SUMMARY_TALLY_DONE", text(texts::SUMMARY_TALLY_DONE));
+    told.say(
+        "text",
+        "SUMMARY_BACK_TO_CHECKPOINT",
+        text(texts::SUMMARY_BACK_TO_CHECKPOINT),
+    );
+    told.say(
+        "text",
+        "SUMMARY_FELL_ASLEEP",
+        text(texts::SUMMARY_FELL_ASLEEP),
+    );
+    told.say(
+        "text",
+        "SUMMARY_REASON_AFTER",
+        text(texts::SUMMARY_REASON_AFTER),
+    );
+    told.say(
+        "text",
+        "SUMMARY_REASON_AFTER_REST",
+        text(texts::SUMMARY_REASON_AFTER_REST),
+    );
+    told.say(
+        "text",
+        "SUMMARY_REASON_THEN_CLOCK",
+        text(texts::SUMMARY_REASON_THEN_CLOCK),
+    );
+    told.say(
+        "text",
+        "SUMMARY_TALLY_DONE",
+        text(texts::SUMMARY_TALLY_DONE),
+    );
     told.say("text", "SUMMARY_TALLY", text(texts::SUMMARY_TALLY));
-    told.say("text", "SUMMARY_TALLY_LOST_ONE", text(texts::SUMMARY_TALLY_LOST_ONE));
-    told.say("text", "SUMMARY_TALLY_LOST", text(texts::SUMMARY_TALLY_LOST));
+    told.say(
+        "text",
+        "SUMMARY_TALLY_LOST_ONE",
+        text(texts::SUMMARY_TALLY_LOST_ONE),
+    );
+    told.say(
+        "text",
+        "SUMMARY_TALLY_LOST",
+        text(texts::SUMMARY_TALLY_LOST),
+    );
     told.say("text", "DAY_LOST_DUSK", text(texts::DAY_LOST_DUSK));
     told.say("text", "DAY_LOST_CRYING", text(texts::DAY_LOST_CRYING));
     told.say("text", "DAY_LOST_DEFAULT", text(texts::DAY_LOST_DEFAULT));
     for (key, value) in texts::CRYING_BY_GROUP {
-        told.say("text", &format!("CRYING_BY_GROUP[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("CRYING_BY_GROUP[{}]", key.written()),
+            text(value),
+        );
     }
     for (key, value) in texts::HARD_FAIL_TEXT {
-        told.say("text", &format!("HARD_FAIL_TEXT[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("HARD_FAIL_TEXT[{}]", key.written()),
+            text(value),
+        );
     }
     told.say("text", "RESUMED_DAY_LOST", text(texts::RESUMED_DAY_LOST));
-    told.say("text", "RESUMED_LAST_NERVE", text(texts::RESUMED_LAST_NERVE));
+    told.say(
+        "text",
+        "RESUMED_LAST_NERVE",
+        text(texts::RESUMED_LAST_NERVE),
+    );
     for (key, value) in texts::ENDING_HEADING {
-        told.say("text", &format!("ENDING_HEADING[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("ENDING_HEADING[{}]", key.written()),
+            text(value),
+        );
     }
-    told.say("text", "ENDING_HEADING_DEFAULT", text(texts::ENDING_HEADING_DEFAULT));
+    told.say(
+        "text",
+        "ENDING_HEADING_DEFAULT",
+        text(texts::ENDING_HEADING_DEFAULT),
+    );
     for (key, value) in texts::ENDING_TITLE {
-        told.say("text", &format!("ENDING_TITLE[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("ENDING_TITLE[{}]", key.written()),
+            text(value),
+        );
     }
-    told.say("text", "ENDING_TITLE_DEFAULT", text(texts::ENDING_TITLE_DEFAULT));
+    told.say(
+        "text",
+        "ENDING_TITLE_DEFAULT",
+        text(texts::ENDING_TITLE_DEFAULT),
+    );
     for (key, value) in texts::ENDING_BODY {
-        told.say("text", &format!("ENDING_BODY[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("ENDING_BODY[{}]", key.written()),
+            text(value),
+        );
     }
-    told.say("text", "ENDING_DAY_REACHED", text(texts::ENDING_DAY_REACHED));
+    told.say(
+        "text",
+        "ENDING_DAY_REACHED",
+        text(texts::ENDING_DAY_REACHED),
+    );
     told.say("text", "ENDING_PLAYED", text(texts::ENDING_PLAYED));
-    told.say("text", "TIME_PLAYED_INACCURATE", text(texts::TIME_PLAYED_INACCURATE));
+    told.say(
+        "text",
+        "TIME_PLAYED_INACCURATE",
+        text(texts::TIME_PLAYED_INACCURATE),
+    );
     told.say("text", "ENDING_LAST_DAY", text(texts::ENDING_LAST_DAY));
     told.say("text", "FINALE_HEADING", text(texts::FINALE_HEADING));
     told.say("text", "FINALE_TITLE", text(texts::FINALE_TITLE));
-    told.say("text", "FINALE_BODY_DEFAULT", text(texts::FINALE_BODY_DEFAULT));
+    told.say(
+        "text",
+        "FINALE_BODY_DEFAULT",
+        text(texts::FINALE_BODY_DEFAULT),
+    );
     for (key, value) in texts::FINALE_BODY {
-        told.say("text", &format!("FINALE_BODY[{}]", key.written()), text(value));
+        told.say(
+            "text",
+            &format!("FINALE_BODY[{}]", key.written()),
+            text(value),
+        );
     }
     told.say("text", "FINALE_OUT_IN", text(texts::FINALE_OUT_IN));
     told.say("text", "ESCAPE_BUILDING", text(texts::ESCAPE_BUILDING));
@@ -288,7 +430,11 @@ fn the_texts(told: &mut Told) {
     told.say("text", "PACKAGE_HEADER", text(texts::PACKAGE_HEADER));
     told.say("text", "BURNT_SHELL_TITLE", text(texts::BURNT_SHELL_TITLE));
     told.say("text", "BURNT_SHELL_BRIEF", text(texts::BURNT_SHELL_BRIEF));
-    told.say("text", "BURNT_SHELL_HEADER", text(texts::BURNT_SHELL_HEADER));
+    told.say(
+        "text",
+        "BURNT_SHELL_HEADER",
+        text(texts::BURNT_SHELL_HEADER),
+    );
     told.say("text", "CROSSING_TITLE", text(texts::CROSSING_TITLE));
     told.say("text", "CROSSING_BRIEF", text(texts::CROSSING_BRIEF));
     told.say("text", "CROSSING_HEADER", text(texts::CROSSING_HEADER));
@@ -306,7 +452,15 @@ fn the_texts(told: &mut Told) {
     told.say("text", "ROADBLOCK_HEADER", text(texts::ROADBLOCK_HEADER));
     told.say("text", "LAST_NIGHT_TITLE", text(texts::LAST_NIGHT_TITLE));
     told.say("text", "LAST_NIGHT_HEADER", text(texts::LAST_NIGHT_HEADER));
-    for cause in ["crowd", "traffic", "self", "cyclist", "", "Crowd", "car_strike"] {
+    for cause in [
+        "crowd",
+        "traffic",
+        "self",
+        "cyclist",
+        "",
+        "Crowd",
+        "car_strike",
+    ] {
         let key = format!("crying_reason({})", escape(cause));
         told.say("text", &key, text(&texts::crying_reason(cause)));
     }
@@ -338,7 +492,12 @@ fn day_specs() -> Vec<(String, DaySpec)> {
     for which in 0..3 {
         specs.push((
             format!("for_section({which})"),
-            DaySpec::for_section(which, 180.0, "Escape the city", day_spec::DEFAULT_ESCAPE_BAG),
+            DaySpec::for_section(
+                which,
+                180.0,
+                "Escape the city",
+                day_spec::DEFAULT_ESCAPE_BAG,
+            ),
         ));
     }
     for &(bag, _) in day_spec::ESCAPE_BAGS {
@@ -357,7 +516,11 @@ fn day_specs() -> Vec<(String, DaySpec)> {
 }
 
 fn bag(counts: &OrderedMap<&'static str, i64>) -> String {
-    record(counts.iter().map(|(marble, count)| (text(marble), whole(*count))))
+    record(
+        counts
+            .iter()
+            .map(|(marble, count)| (text(marble), whole(*count))),
+    )
 }
 
 fn spec_answers(spec: &DaySpec) -> Vec<(&'static str, String)> {
@@ -391,8 +554,14 @@ fn spec_answers(spec: &DaySpec) -> Vec<(&'static str, String)> {
         ("spends_the_one_shots", flag(spec.spends_the_one_shots())),
         ("events_stream", text(spec.events_stream())),
         ("shuts_the_spent_calm", flag(spec.shuts_the_spent_calm())),
-        ("runs_the_daylight_down", flag(spec.runs_the_daylight_down())),
-        ("is_dark_from_the_start", flag(spec.is_dark_from_the_start())),
+        (
+            "runs_the_daylight_down",
+            flag(spec.runs_the_daylight_down()),
+        ),
+        (
+            "is_dark_from_the_start",
+            flag(spec.is_dark_from_the_start()),
+        ),
         ("share_of_walls_drawn", number(spec.share_of_walls_drawn())),
         ("walk_bag", bag(&spec.walk_bag())),
         ("marbles_a_street", whole(spec.marbles_a_street())),
@@ -454,7 +623,11 @@ fn spec_answers(spec: &DaySpec) -> Vec<(&'static str, String)> {
 #[test]
 fn every_day_and_section_answers_as_the_old_game() {
     let mut told = Told::default();
-    told.say("const", "day_spec.EMPTY_MARBLE", text(day_spec::EMPTY_MARBLE));
+    told.say(
+        "const",
+        "day_spec.EMPTY_MARBLE",
+        text(day_spec::EMPTY_MARBLE),
+    );
     told.say(
         "const",
         "day_spec.DEFAULT_ESCAPE_BAG",
@@ -486,7 +659,11 @@ fn every_day_and_section_answers_as_the_old_game() {
         "day_spec.GATEHOUSE_DAY_WALL_ROW_SHARE",
         number(day_spec::GATEHOUSE_DAY_WALL_ROW_SHARE),
     );
-    told.say("const", "day_spec.BUILDING_DAY", whole(day_spec::BUILDING_DAY));
+    told.say(
+        "const",
+        "day_spec.BUILDING_DAY",
+        whole(day_spec::BUILDING_DAY),
+    );
     told.say("const", "day_spec.CITY_DAY", whole(day_spec::CITY_DAY));
     for (name, spec) in day_specs() {
         for (getter, value) in spec_answers(&spec) {
@@ -507,7 +684,11 @@ fn every_walk_bag_stands_the_old_games_rows() {
         told.say(
             "bagrows",
             &name,
-            record(found.iter().map(|(marble, row)| (text(marble), text(row.id())))),
+            record(
+                found
+                    .iter()
+                    .map(|(marble, row)| (text(marble), text(row.id()))),
+            ),
         );
         let handed: Vec<String> = rows
             .all()
@@ -550,7 +731,10 @@ fn constants_of_the_other_modules(told: &mut Told) {
     }
     for (name, value) in [
         ("NEIGHBOR_DAY", resistance_steps::NEIGHBOR_DAY),
-        ("MAST_WITHIN_THE_NEXT", resistance_steps::MAST_WITHIN_THE_NEXT),
+        (
+            "MAST_WITHIN_THE_NEXT",
+            resistance_steps::MAST_WITHIN_THE_NEXT,
+        ),
         (
             "TASK_CONTACT_WITHIN_THE_NEXT",
             resistance_steps::TASK_CONTACT_WITHIN_THE_NEXT,
@@ -875,7 +1059,10 @@ fn flag_answers(flags: &DevFlags) -> Vec<(&'static str, String)> {
         ("no_save", flag(flags.no_save())),
         ("spikes_requested", flag(flags.spikes_requested())),
         ("frame_trace_requested", flag(flags.frame_trace_requested())),
-        ("frame_record_requested", flag(flags.frame_record_requested())),
+        (
+            "frame_record_requested",
+            flag(flags.frame_record_requested()),
+        ),
         (
             "polygon_shadows_requested",
             flag(flags.polygon_shadows_requested()),
@@ -936,7 +1123,10 @@ fn config_answers(config: &RunConfig) -> Vec<(&'static str, String)> {
         ("is_debug_build", flag(config.is_debug_build())),
         ("asks_for_the_readout", flag(config.asks_for_the_readout())),
         ("is_live_debug", flag(config.is_live_debug())),
-        ("used_a_web_debug_flag", flag(config.used_a_web_debug_flag())),
+        (
+            "used_a_web_debug_flag",
+            flag(config.used_a_web_debug_flag()),
+        ),
         ("page_query_string", text(&config.page_query_string())),
         ("dev_flag_words", texts_list(&config.dev_flag_words())),
         ("refuses_telemetry", flag(config.refuses_telemetry())),
@@ -953,7 +1143,10 @@ fn config_answers(config: &RunConfig) -> Vec<(&'static str, String)> {
         ("ending_override", text(config.ending_override())),
         ("controls_word", text(config.controls_word())),
         ("refuses_saving", flag(config.refuses_saving())),
-        ("skips_the_focus_pause", flag(config.skips_the_focus_pause())),
+        (
+            "skips_the_focus_pause",
+            flag(config.skips_the_focus_pause()),
+        ),
         ("forces_touch", flag(config.forces_touch())),
         ("lead_growth", place(config.lead_growth())),
         ("forces_steady_camera", flag(config.forces_steady_camera())),
@@ -974,19 +1167,28 @@ fn config_answers(config: &RunConfig) -> Vec<(&'static str, String)> {
             "draws_cyclists_as_the_pelican",
             flag(config.draws_cyclists_as_the_pelican()),
         ),
-        ("asks_for_the_blackout", flag(config.asks_for_the_blackout())),
+        (
+            "asks_for_the_blackout",
+            flag(config.asks_for_the_blackout()),
+        ),
         (
             "asks_for_a_reloaded_run",
             flag(config.asks_for_a_reloaded_run()),
         ),
         ("skip_words", texts_list(config.skip_words())),
-        ("leaves_out_the_events", flag(config.leaves_out_the_events())),
+        (
+            "leaves_out_the_events",
+            flag(config.leaves_out_the_events()),
+        ),
         ("leaves_out_the_crowd", flag(config.leaves_out_the_crowd())),
         (
             "leaves_out_the_shadows",
             flag(config.leaves_out_the_shadows()),
         ),
-        ("leaves_out_the_motion", flag(config.leaves_out_the_motion())),
+        (
+            "leaves_out_the_motion",
+            flag(config.leaves_out_the_motion()),
+        ),
         ("escape_bag", text(config.escape_bag())),
         ("building_flash_gap", number(config.building_flash_gap())),
         ("ground_mode", whole(config.ground_mode())),

@@ -167,7 +167,10 @@ pub(super) fn uri_decode(text: &str) -> String {
             _ => decoded.push(byte),
         }
     }
-    let end = decoded.iter().position(|&b| b == 0).unwrap_or(decoded.len());
+    let end = decoded
+        .iter()
+        .position(|&b| b == 0)
+        .unwrap_or(decoded.len());
     String::from_utf8_lossy(&decoded[..end]).into_owned()
 }
 
