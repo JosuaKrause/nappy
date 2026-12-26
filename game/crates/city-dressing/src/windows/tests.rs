@@ -85,9 +85,10 @@ fn two(of: &str) -> (i32, i32) {
     (parts.next().expect("one"), parts.next().expect("another"))
 }
 
-/// One house of `dressing.gd`, dealt from the line it was asked with.
-fn a_house(line: &str) -> Vec<String> {
-    const SECONDS: [f64; 9] = [0.0, 0.13, 1.7, 9.4, 33.3, 118.0, 241.5, 601.5, 1803.25];
+const SECONDS: [f64; 9] = [0.0, 0.13, 1.7, 9.4, 33.3, 118.0, 241.5, 601.5, 1803.25];
+
+/// The number of a house and what it is asked with, from the line that says both.
+fn asked_with(line: &str) -> (u32, WindowsAsk) {
     let mut parts = line.split('|');
     let head: Vec<u32> = parts
         .next()
@@ -138,6 +139,13 @@ fn a_house(line: &str) -> Vec<String> {
         to_the_west,
         may_move: moving == 1,
     };
+    (number, asked)
+}
+
+/// One house of `dressing.gd`, dealt from the line it was asked with.
+fn a_house(line: &str) -> Vec<String> {
+    let (number, asked) = asked_with(line);
+    let columns = asked.columns;
     let mut draws = Random::new(base::hash::hash_text(&format!("deal:{number}")));
     let mut deals = WindowDeals::new();
     deals.deal(0, &asked, &mut draws);
@@ -264,4 +272,49 @@ fn a_house_where_nothing_may_move_moves_nothing_and_draws_nothing_for_it() {
     assert!(!deals.moving_windows(0).is_empty());
     assert!(deals.moving_windows(1).is_empty());
     assert_ne!(draws.randi(), fewer.randi());
+}
+
+/// Houses with no window or one floor, and with many windows behind landings, asked late in a day.
+#[test]
+#[ignore = "the large set, which is not checked in"]
+fn a_house_of_an_odd_size_is_dealt_as_the_old_game_dealt_it() {
+    let theirs = crate::dressing::tests::large::theirs("odd-houses.txt");
+    let mut ours = Vec::new();
+    for line in &theirs {
+        let (number, asked) = asked_with(line);
+        let mut draws = Random::new(i64::from(number));
+        let mut deals = WindowDeals::new();
+        deals.deal(3, &asked, &mut draws);
+        let mut said = vec![format!("{} {}", deals.cage(3) as i32, draws.randi())];
+        for &(cell, _) in &asked.windows {
+            let look = |lit| name_of(deals.look_at(3, cell, lit).expect("a dealt window"));
+            said.push(format!(
+                "{} {} {} {} {}",
+                cells_of([cell]),
+                look(true),
+                look(false),
+                cells_of([deals.lights_with(3, cell)]),
+                i32::from(deals.is_tall(3, cell))
+            ));
+        }
+        for cell in deals.moving_windows(3) {
+            let mut pieces = Vec::new();
+            for lit in [false, true, true, false] {
+                for seconds in SECONDS {
+                    pieces.push(seen(deals.mover_at(3, cell, lit, seconds + 5000.0)));
+                }
+            }
+            let in_column = deals.moving_in_column(3, cell.x);
+            let kind = in_column.iter().find(|(floor, _)| *floor == cell.y);
+            let kind = kind.expect("it moves").1 as i32;
+            said.push(format!("{}:{kind} {}", cells_of([cell]), pieces.join(";")));
+        }
+        let (asked, _) = line.rsplit_once('|').expect("a sum");
+        ours.push(format!(
+            "{asked}|{}",
+            base::hash::hash_text(&said.join("\n"))
+        ));
+    }
+    assert!(theirs.len() > 1000);
+    same(&ours, &theirs);
 }

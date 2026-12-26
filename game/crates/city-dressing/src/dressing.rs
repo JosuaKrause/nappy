@@ -268,4 +268,4 @@ impl ports::Dressing for Dressing {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

@@ -7,6 +7,8 @@ use facts::map::city_draft::{AuthoredScene, Stretch};
 use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
 use rows::EventCatalogue;
 
+pub(crate) mod large;
+
 /// The dressing of a run, whose one map is the whole city.
 fn of_a_run(map: &Rc<CityMap>) -> Dressing {
     Dressing::new(Rc::clone(map), Rc::clone(map))
@@ -160,74 +162,102 @@ fn lines_of(things: &[(bool, Vec<Cell>, String)]) -> Vec<String> {
     things.iter().map(|(_, _, line)| line.clone()).collect()
 }
 
-/// The ground's pieces, the piles, the sacks and the litter of four days of a city, with and without plans, as
-/// `dressing.gd` writes them.
-fn the_days_of(map: &Rc<CityMap>, today: &Today, seed: i64, rows: &EventCatalogue) -> Vec<String> {
-    let mut lines = Vec::new();
-    for day in [1_u32, 5, 9, 14] {
-        let mut ground = of_a_run(map);
-        let mut now = today.clone();
-        let city = CityNow { map, today: &now };
-        let size = map.size_in_tiles();
-        for y in 0..size.y {
+/// Every tile's piece of ground, a line a row.
+fn the_ground_of(
+    dressing: &Dressing,
+    map: &CityMap,
+    today: &Today,
+    of: &str,
+    day: u32,
+) -> Vec<String> {
+    let city = CityNow { map, today };
+    let size = map.size_in_tiles();
+    (0..size.y)
+        .map(|y| {
             let row: Vec<String> = (0..size.x)
-                .map(|x| ground.ground_of(city, Cell::new(x, y), day).to_string())
+                .map(|x| {
+                    let piece = dressing.ground_of(city, Cell::new(x, y), day);
+                    piece.to_string()
+                })
                 .collect();
             let hash = base::hash::hash_text(&row.join(" "));
-            lines.push(format!("ground {seed} {day} {y} {hash}"));
-        }
-        let piles = ground.alley_piles(city, day);
-        let hash = base::hash::hash_text(&cells_of(piles.iter().copied()));
-        lines.push(format!("piles {seed} {day} {} {hash}", piles.len()));
+            format!("ground {of} {day} {y} {hash}")
+        })
+        .collect()
+}
 
-        let kept_free = kept(city, 23, Vec2::new(32.0, 40.0));
-        let kept_open = kept(city, 17, Vec2::new(2.0, 32.0));
-        let day_long = i64::from(day);
-        ground.lay_the_day(&mut now, day_long, &[], &kept_free, &kept_open);
-        let out = things(&ground);
-        let written = lines_of(&out);
-        lines.push(format!("sacks {seed} {day} {}", summed(&written)));
-        for (index, line) in written.iter().enumerate().step_by(25) {
-            lines.push(format!("sack {seed} {day} {index} {line}"));
-        }
-        let under: Vec<String> = out
-            .iter()
-            .filter(|(stops, _, _)| *stops)
-            .map(|(_, under, _)| cells_of(under.iter().copied()))
-            .collect();
-        lines.push(format!("under {seed} {day} {}", summed(&under)));
-        let litter: Vec<String> = ground
-            .litter
-            .iter()
-            .map(|&(picture, at)| format!("{picture} {}", bits(at)))
-            .collect();
-        lines.push(format!("litter {seed} {day} {}", summed(&litter)));
-        for (index, line) in litter.iter().enumerate().step_by(100) {
-            lines.push(format!("piece {seed} {day} {index} {line}"));
-        }
+fn before_the_large_heaps(map: &Rc<CityMap>, today: &Today, seed: i64) -> String {
+    let city = CityNow { map, today };
+    let free = kept(city, 23, Vec2::new(32.0, 40.0));
+    let heaps = of_a_run(map).before_a_large_heap(today, &free);
+    let hash = base::hash::hash_text(&cells_of(heaps.iter().copied()));
+    format!("before {seed} {} {hash}", heaps.len())
+}
 
-        let made = plans(rows, &out, &places_of(&ground));
-        let mut at_dawn = of_a_run(map);
-        let mut dawn = today.clone();
-        at_dawn.lay_the_day(&mut dawn, day_long, &made, &kept_free, &kept_open);
-        let written = lines_of(&things(&at_dawn));
-        lines.push(format!(
-            "dawn {seed} {day} {} {}",
-            made.len(),
-            summed(&written)
-        ));
-        let mut walked = FakePlans::default();
-        let ids: Vec<_> = made.into_iter().map(|plan| walked.add(plan)).collect();
-        for (index, id) in ids.into_iter().enumerate() {
-            if index % 3 == 1 {
-                walked.today_mut(id).spend();
-            }
-            ground.make_way_for(WhatComesToStand::Plan(id), &walked, &mut now);
-        }
-        let mut written = lines_of(&things(&ground));
-        written.sort();
-        lines.push(format!("after {seed} {day} {}", summed(&written)));
+/// The ground's pieces, the piles, the sacks and the litter of a day of a city, with and without plans, as
+/// `dressing.gd` writes them.
+fn a_day_of(
+    map: &Rc<CityMap>,
+    today: &Today,
+    seed: i64,
+    rows: &EventCatalogue,
+    day: u32,
+) -> Vec<String> {
+    let mut ground = of_a_run(map);
+    let mut now = today.clone();
+    let city = CityNow { map, today };
+    let mut lines = the_ground_of(&ground, map, today, &seed.to_string(), day);
+    let piles = ground.alley_piles(city, day);
+    let hash = base::hash::hash_text(&cells_of(piles.iter().copied()));
+    lines.push(format!("piles {seed} {day} {} {hash}", piles.len()));
+
+    let kept_free = kept(city, 23, Vec2::new(32.0, 40.0));
+    let kept_open = kept(city, 17, Vec2::new(2.0, 32.0));
+    let day_long = i64::from(day);
+    ground.lay_the_day(&mut now, day_long, &[], &kept_free, &kept_open);
+    let out = things(&ground);
+    let written = lines_of(&out);
+    lines.push(format!("sacks {seed} {day} {}", summed(&written)));
+    for (index, line) in written.iter().enumerate().step_by(25) {
+        lines.push(format!("sack {seed} {day} {index} {line}"));
     }
+    let under: Vec<String> = out
+        .iter()
+        .filter(|(stops, _, _)| *stops)
+        .map(|(_, under, _)| cells_of(under.iter().copied()))
+        .collect();
+    lines.push(format!("under {seed} {day} {}", summed(&under)));
+    let litter: Vec<String> = ground
+        .litter
+        .iter()
+        .map(|&(picture, at)| format!("{picture} {}", bits(at)))
+        .collect();
+    lines.push(format!("litter {seed} {day} {}", summed(&litter)));
+    for (index, line) in litter.iter().enumerate().step_by(100) {
+        lines.push(format!("piece {seed} {day} {index} {line}"));
+    }
+
+    let made = plans(rows, &out, &places_of(&ground));
+    let mut at_dawn = of_a_run(map);
+    let mut dawn = today.clone();
+    at_dawn.lay_the_day(&mut dawn, day_long, &made, &kept_free, &kept_open);
+    let written = lines_of(&things(&at_dawn));
+    lines.push(format!(
+        "dawn {seed} {day} {} {}",
+        made.len(),
+        summed(&written)
+    ));
+    let mut walked = FakePlans::default();
+    let ids: Vec<_> = made.into_iter().map(|plan| walked.add(plan)).collect();
+    for (index, id) in ids.into_iter().enumerate() {
+        if index % 3 == 1 {
+            walked.today_mut(id).spend();
+        }
+        ground.make_way_for(WhatComesToStand::Plan(id), &walked, &mut now);
+    }
+    let mut written = lines_of(&things(&ground));
+    written.sort();
+    lines.push(format!("after {seed} {day} {}", summed(&written)));
     lines
 }
 
@@ -287,15 +317,11 @@ fn the_old_game_lays_the_same_on_three_cities_on_four_days() {
         let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
         let map = Rc::new(map);
         let today = draft.so_far().today.clone();
-        let mut ours = the_days_of(&map, &today, seed, &rows);
-        let city = CityNow {
-            map: &map,
-            today: &today,
-        };
-        let free = kept(city, 23, Vec2::new(32.0, 40.0));
-        let heaps = of_a_run(&map).before_a_large_heap(&today, &free);
-        let hash = base::hash::hash_text(&cells_of(heaps.iter().copied()));
-        ours.push(format!("before {seed} {} {hash}", heaps.len()));
+        let mut ours = Vec::new();
+        for day in [1, 5, 9, 14] {
+            ours.extend(a_day_of(&map, &today, seed, &rows, day));
+        }
+        ours.push(before_the_large_heaps(&map, &today, seed));
         ours.extend(the_tags_of(&map, &today, seed));
         let mut theirs = answers(&format!("city-{seed}.txt"));
         theirs.retain(|line| !line.starts_with("walk ") && !line.starts_with("fixture "));
@@ -430,4 +456,23 @@ fn a_day_begins_with_yesterdays_garbage_gone_and_its_plans_are_told_one_by_one()
 
 fn today_is_clear(map: &CityMap, today: &Today) -> bool {
     CityNow { map, today }.obstructed_tiles().is_empty()
+}
+
+/// Solid on the day is the ground under the heaps that stand, all of it and no more.
+fn the_solid_ground_is_that_of_the_heaps(map: &CityMap, today: &Today, dressing: &Dressing) {
+    let by_place = |tile: &Cell| (tile.y, tile.x);
+    let mut under: Vec<Cell> = things(dressing)
+        .into_iter()
+        .flat_map(|(_, under, _)| under)
+        .collect();
+    under.sort_by_key(by_place);
+    under.dedup();
+    let city = CityNow { map, today };
+    let mut solid: Vec<Cell> = city
+        .obstructed_tiles()
+        .iter()
+        .map(|(tile, _)| *tile)
+        .collect();
+    solid.sort_by_key(by_place);
+    assert_eq!(under, solid);
 }
