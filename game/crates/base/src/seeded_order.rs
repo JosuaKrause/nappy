@@ -10,7 +10,19 @@
 //!
 //! Replaces `src/seeded_order.gd`.
 
+use crate::Random;
+use crate::hash::hash_text;
+
 /// The places in `names` in the order drawn, the lowest value first.
 pub fn of(names: &[String]) -> Vec<usize> {
-    todo!()
+    let mut drawn: Vec<(i64, usize)> = names
+        .iter()
+        .enumerate()
+        .map(|(place, name)| (Random::new(hash_text(name)).randi(), place))
+        .collect();
+    drawn.sort();
+    drawn.into_iter().map(|(_, place)| place).collect()
 }
+
+#[cfg(test)]
+mod tests;

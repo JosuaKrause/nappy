@@ -1,7 +1,9 @@
 //! Replaces `src/events/data/sidewalk_stance.gd`.
 
 use crate::EventDef;
-use base::{StreetSection, tuning};
+use crate::event_def::Pavement;
+use base::floats::{maxf, minf};
+use base::{StreetSection, TileType, tuning};
 
 /// How wide she is, and so the narrowest strip she fits through.
 pub const HER_WIDTH: f64 = 2.0 * tuning::PLAYER_BODY_RADIUS;
@@ -63,25 +65,104 @@ impl SidewalkStance {
         tile_middle: f64,
         is_solid_behind: bool,
     ) -> Self {
-        todo!()
+        let mut free_low = middle - half - low_edge;
+        let mut hidden_behind = 0.0;
+        if is_solid_behind {
+            hidden_behind = maxf(0.0, free_low);
+            free_low -= hidden_behind;
+        }
+        let high_edge = low_edge + street.sidewalk_px();
+        let free_high = high_edge - middle - half;
+        let mut lanes_shut = Vec::new();
+        for &offset in street.sidewalk_lanes() {
+            let line = street
+                .lane(offset)
+                .expect("a lane of the sidewalk is a lane")
+                .line();
+            if (line >= low_edge && line < middle - half && free_low < HER_WIDTH)
+                || (line > middle + half && line <= high_edge && free_high < HER_WIDTH)
+            {
+                lanes_shut.push(offset);
+            }
+        }
+        Self {
+            middle,
+            free_low,
+            free_high,
+            hidden_behind,
+            moved: (middle - tile_middle).abs(),
+            lanes_shut,
+        }
     }
 
     /// How a body of `row` placed on the sidewalk tile at `offset` across `street` stands.
     pub fn of(row: &EventDef, street: &StreetSection, offset: i64) -> Self {
-        todo!()
+        let half = row.body().half_across_its_street(street.runs_up());
+        let band = street.sidewalk_px();
+        let low_edge = street.sidewalk_middle_px(offset) - band * 0.5;
+        let tile_middle = (street.px_of(offset) + street.px_of(offset + 1)) * 0.5;
+        let is_before_the_road = offset < street.road_start();
+        let mut middle = low_edge + band * 0.5;
+        match row.sidewalk_lane() {
+            Pavement::Parked => {
+                if !street.runs_up() && 2.0 * half < band {
+                    let in_front = if is_before_the_road {
+                        CLEAR_OF_THE_CURB_PX
+                    } else {
+                        CLEAR_OF_THE_ROOF_PX
+                    };
+                    let behind = maxf(band - in_front - 2.0 * half, 0.0);
+                    let kept = if row.body().stands_on_its_ground() {
+                        behind
+                    } else {
+                        minf(behind, BEHIND_PX)
+                    };
+                    middle = low_edge + half + kept;
+                }
+            }
+            Pavement::AgainstTheBuilding => {
+                middle = tile_middle;
+                if !row.leaves_a_lane() {
+                    let from_the_house =
+                        maxf(street.frontage_tile_px() * 0.5, band - BEHIND_PX - half);
+                    middle = low_edge
+                        + if is_before_the_road {
+                            from_the_house
+                        } else {
+                            band - from_the_house
+                        };
+                }
+            }
+            Pavement::AtTheKerb | Pavement::AtTheFront => middle = tile_middle,
+            Pavement::Any => {}
+        }
+        Self::standing_at(row, street, offset, middle)
     }
 
     /// **How a body of `row` whose middle stands `middle` px into `street` stands across the sidewalk of the
     /// tile at `offset`**, wherever across it that is: what a body already stood on its street leaves
     /// (`BodyStance::lanes_beside_it_she_cannot_pass()`), read with the numbers `of()` reads where it puts one.
     pub fn standing_at(row: &EventDef, street: &StreetSection, offset: i64, middle: f64) -> Self {
-        todo!()
+        Self::new(
+            middle,
+            row.body().half_across_its_street(street.runs_up()),
+            street.sidewalk_middle_px(offset) - street.sidewalk_px() * 0.5,
+            street,
+            (street.px_of(offset) + street.px_of(offset + 1)) * 0.5,
+            row.body().stands_on_its_ground() && !street.runs_up(),
+        )
     }
 
     /// **Every way a body of `row` may stand on a sidewalk of its streets**: on both directions of street and
     /// both sidewalks, from each tile across them the row may be placed on.
     pub fn every_one_of(row: &EventDef) -> Vec<SidewalkStance> {
-        todo!()
+        let mut found = Vec::new();
+        for street in [row.lattice().up(), row.lattice().across()] {
+            for offset in offered(row, street) {
+                found.push(Self::of(row, street, offset));
+            }
+        }
+        found
     }
 
     /// **Why a body of `row` may not stand on a sidewalk as it would**, in words, or `""` where it may: what
@@ -91,33 +172,58 @@ impl SidewalkStance {
     /// sidewalk and may leave her a strip on either side where his noise is what shuts it
     /// (`EventDef::reaches_the_far_lane()`, the man with the leaf blower).
     pub fn refusal_of(row: &EventDef) -> String {
-        todo!()
+        if row.moves() || row.obstructs_within() <= 0.0 || row.spans_the_street() {
+            return String::new();
+        }
+        let stands_as_parked = row.sidewalk_lane() == Pavement::Parked;
+        if !row.stands_on(TileType::Sidewalk) && !stands_as_parked {
+            return String::new();
+        }
+        if row.is_parked_along_its_street() && !stands_as_parked {
+            return "is a vehicle parked along its street and does not stand as one (`in_the_lane(Pavement.PARKED)`)"
+                .to_owned();
+        }
+        let shut_by_its_noise = row.body().is_somebody() && row.reaches_the_far_lane();
+        for stance in Self::every_one_of(row) {
+            let widest = stance.widest_free();
+            if row.leaves_a_lane() && stance.shuts_the_sidewalk() {
+                return format!(
+                    "says it leaves her a lane and leaves {widest:.1}px, under the {HER_WIDTH:.0} she is wide"
+                );
+            }
+            if !row.leaves_a_lane() && !stance.shuts_the_sidewalk() && !shut_by_its_noise {
+                return format!(
+                    "leaves {widest:.1}px of its sidewalk free, where she fits through {HER_WIDTH:.0}, and does not say it leaves a lane"
+                );
+            }
+        }
+        String::new()
     }
 
     /// Where the middle of the body is, in px from the street's low edge.
     pub fn middle_px(&self) -> f64 {
-        todo!()
+        self.middle
     }
 
     /// How much is free between the body and the low edge of its sidewalk, the one up the screen or to the
     /// left, in px; under zero where the body reaches past it.
     pub fn free_low(&self) -> f64 {
-        todo!()
+        self.free_low
     }
 
     /// The same toward the high edge, down the screen or to the right.
     pub fn free_high(&self) -> f64 {
-        todo!()
+        self.free_high
     }
 
     /// The wider of the two strips the body leaves, in px.
     pub fn widest_free(&self) -> f64 {
-        todo!()
+        maxf(self.free_low, self.free_high)
     }
 
     /// Whether she fits past the body on neither side.
     pub fn shuts_the_sidewalk(&self) -> bool {
-        todo!()
+        self.widest_free() < HER_WIDTH
     }
 
     /// **The lanes of its sidewalk whose line lies in a strip it leaves free that is narrower than she is**, as
@@ -128,7 +234,7 @@ impl SidewalkStance {
     /// on the upper sidewalk, the one at the curb on the lower. A body that leaves a lane she fits through
     /// (`EventDef::leaves_a_lane()`) shuts none.
     pub fn lanes_she_cannot_pass(&self) -> Vec<i64> {
-        todo!()
+        self.lanes_shut.clone()
     }
 
     /// **How far up the screen its solid body reaches past its footprint**: on a street running across, all a
@@ -136,11 +242,20 @@ impl SidewalkStance {
     /// since its drawn body hides that strip and nobody is to squeeze through where nothing shows a way. 0 for
     /// every other body.
     pub fn hidden_behind(&self) -> f64 {
-        todo!()
+        self.hidden_behind
     }
 
     /// How far the body stands from the middle of the tile it was placed on, in px.
     pub fn moved_px(&self) -> f64 {
-        todo!()
+        self.moved
+    }
+}
+
+/// The tiles of `street`'s section a body in the row's lane may be asked to stand on.
+fn offered(row: &EventDef, street: &StreetSection) -> Vec<i64> {
+    match row.sidewalk_lane() {
+        Pavement::Parked | Pavement::AtTheKerb => street.curb_lanes().to_vec(),
+        Pavement::AgainstTheBuilding | Pavement::AtTheFront => vec![0, street.width() - 1],
+        Pavement::Any => street.sidewalk_lanes().to_vec(),
     }
 }

@@ -9,5 +9,10 @@ publish.workspace = true
 [dependencies]
 base.workspace = true
 
+[features]
+# For the tests that hold the two games side by side: the angles are those of the machine the old game answered on, which
+# `base/old-game-angles` switches on beside it, on the command line and in no manifest.
+old-game-angles = []
+
 [lints]
 workspace = true

@@ -12,6 +12,7 @@
 //! Replaces `src/palette.gd`.
 
 use crate::Color;
+use crate::whole::posmod;
 
 pub const OUTLINE: Color = Color::hex(0x221f28);
 
@@ -22,7 +23,7 @@ pub const LIGHT_DUSK: Color = Color::new(0.52, 0.54, 0.74);
 
 /// Per-act cast over the whole city, multiplied into the daylight. The escalation in docs/NARRATIVE.md is told
 /// by the streets, and this is the quietest part of that telling: the same corner, four times, getting colder.
-const ACT_TINT: &[Color] = &[
+pub(crate) const ACT_TINT: &[Color] = &[
     Color::new(1.02, 0.99, 0.93), // I   - warm afternoon
     Color::new(0.96, 0.95, 0.93), // II  - drained, a notch off
     Color::new(0.82, 0.86, 0.95), // III - cold and overcast; the streets are empty
@@ -200,7 +201,7 @@ pub const BUTTON_PRESSED: Color = Color::with_alpha(0.95, 0.93, 0.88, 0.95);
 /// The glyph colour drawn on top of every button's fill.
 pub const BUTTON_SYMBOL: Color = Color::with_alpha(0.97, 0.96, 0.94, 1.0);
 
-const ROOFS: &[Color] = &[
+pub(crate) const ROOFS: &[Color] = &[
     Color::hex(0xc2a179),
     Color::hex(0xb08968),
     Color::hex(0xa8907a),
@@ -213,7 +214,7 @@ const ROOFS: &[Color] = &[
 /// the fronts the player said yes to (inbox #2608 in dappled-stork) and a darker one of each. They are drawn
 /// near white with their own shading and multiplied by this, and stay darker than the sidewalk and duller than
 /// any cue's color, so whoever walks before them and a mark over them read first.
-const WALLS: &[Color] = &[
+pub(crate) const WALLS: &[Color] = &[
     Color::hex(0xb08a5c),
     Color::hex(0xa3746a),
     Color::hex(0x83715f),
@@ -261,28 +262,28 @@ pub const TAXI_PAINT: Color = Color::hex(0xe3a21c);
 pub const SHADOW: Color = Color::with_alpha(0.0, 0.0, 0.0, 0.22);
 
 pub fn act_tint(act: i64) -> Color {
-    todo!()
+    ACT_TINT[(act - 1).clamp(0, ACT_TINT.len() as i64 - 1) as usize]
 }
 
 /// Roof colour for a building variant index.
 pub fn building_roof(variant: i64) -> Color {
-    todo!()
+    ROOFS[posmod(variant, ROOFS.len() as i64) as usize]
 }
 
 /// The colour of a house's bricks for a building variant index.
 pub fn building_wall(variant: i64) -> Color {
-    todo!()
+    WALLS[posmod(variant, WALLS.len() as i64) as usize]
 }
 
 /// The bricks of her own house: its roof's brown in shade, which no other house wears.
 pub fn her_wall(variant: i64) -> Color {
-    todo!()
+    building_roof(variant).darkened(0.22)
 }
 
 /// A burnt-out block keeps its own colour underneath, drained and darkened, so the corner is recognisably the
 /// corner it was — which is the whole point of a scar.
 pub fn burnt(color: Color) -> Color {
-    todo!()
+    color.lerp(Color::hex(0x2e2a2c), 0.72)
 }
 
 /// A burnt building's front wall: drained to ash rather than blackened outright, so the soot over its burnt-out
@@ -290,5 +291,8 @@ pub fn burnt(color: Color) -> Color {
 /// as the soot hides the one mark that says the building burned, and reads as a building merely left dark. The
 /// roof above it keeps `burnt()`.
 pub fn burnt_wall(color: Color) -> Color {
-    todo!()
+    color.lerp(Color::hex(0x5b5550), 0.62)
 }
+
+#[cfg(test)]
+mod tests;

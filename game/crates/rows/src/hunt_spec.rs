@@ -85,102 +85,149 @@ impl HuntSpec {
     /// **The patrol rung's hunt**: the vehicle stops for her and lets one man out, whose catch is a stop and
     /// not the end of the day.
     pub fn pressing() -> Self {
-        todo!()
+        Self {
+            rung: Rung::Presses,
+            lets_out: 1,
+            pursuit: None,
+            catch: LethalSpec::none(),
+            keeps_his_least_gap: false,
+            its_man_warns_by_his_hand_alone: false,
+            take: None,
+            counts_its_men_as: "",
+            names_its_mens_catch: false,
+            comes_for_her_one_in: 1,
+        }
     }
 
     /// A vehicle's hunt on the lethal rung: it stops for her and lets `men` out, at least one.
     pub fn letting_out(men: i64) -> Self {
-        todo!()
+        debug_assert!(men > 0, "a vehicle's hunt lets at least one man out");
+        let mut next = Self::pressing();
+        next.rung = Rung::Hunts;
+        next.lets_out = men;
+        next
     }
 
     /// A man's hunt on the lethal rung: he pursues her as `chase` says, and his catch, `catches`, ends the day.
     pub fn pursuing(chase: &PursuitSpec, catches: &LethalSpec) -> Self {
-        todo!()
+        debug_assert!(
+            catches.ends_the_day(),
+            "a man's hunt on the lethal rung ends the day"
+        );
+        Self {
+            rung: Rung::Hunts,
+            lets_out: 0,
+            pursuit: Some(chase.clone()),
+            catch: catches.clone(),
+            keeps_his_least_gap: false,
+            its_man_warns_by_his_hand_alone: false,
+            take: None,
+            counts_its_men_as: "",
+            names_its_mens_catch: false,
+            comes_for_her_one_in: 1,
+        }
     }
 
     /// The same hunt whose men get out no nearer her than their least gap.
     pub fn keeping_his_least_gap(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.keeps_his_least_gap = true;
+        next
     }
 
     /// The same hunt whose man warns by his raised hand alone.
     pub fn warning_by_his_raised_hand_alone(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.its_man_warns_by_his_hand_alone = true;
+        next
     }
 
     /// The same hunt whose men take a passer-by as `take` says, instead of coming for her.
     pub fn taking_a_passer_by(&self, take: &TakeSpec) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.take = Some(take.clone());
+        next
     }
 
     /// The same hunt whose men are counted under `name` (`EventDef::charges_counted_as()`).
     pub fn counting_its_men_as(&self, name: &'static str) -> Self {
-        todo!()
+        debug_assert!(
+            !name.is_empty(),
+            "a hunt that counts its men says under what name"
+        );
+        let mut next = self.clone();
+        next.counts_its_men_as = name;
+        next
     }
 
     /// The same hunt whose men's catch is named as the vehicle's.
     pub fn naming_its_mens_catch(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.names_its_mens_catch = true;
+        next
     }
 
     /// The same hunt on one vehicle in `share`, the rest taking the row's cold copy's errand instead.
     pub fn one_in(&self, share: i64) -> Self {
-        todo!()
+        debug_assert!(share >= 1, "a hunt is on one vehicle in at least one");
+        let mut next = self.clone();
+        next.comes_for_her_one_in = share;
+        next
     }
 
     /// Whether it is the patrol rung's hunt, which investigates and never hunts.
     pub fn presses(&self) -> bool {
-        todo!()
+        self.rung == Rung::Presses
     }
 
     /// Of how many vehicles one is on this hunt (`one_in()`): 1 when every vehicle is.
     pub fn comes_for_her_one_in(&self) -> i64 {
-        todo!()
+        self.comes_for_her_one_in
     }
 
     /// How many men the vehicle lets out once it stops for her, or 0 for a hunt that pursues.
     pub fn lets_out(&self) -> i64 {
-        todo!()
+        self.lets_out
     }
 
     /// How the hunting copy pursues her, or `None` for a vehicle that lets men out.
     pub fn pursuit(&self) -> Option<&PursuitSpec> {
-        todo!()
+        self.pursuit.as_ref()
     }
 
     /// Whether the hunting copy's own catch ends the day.
     pub fn ends_the_day(&self) -> bool {
-        todo!()
+        self.catch.ends_the_day()
     }
 
     /// The hunting copy's own catch: what its row holds in place of its cold row's, for a hunt that ends the
     /// day by it (`ends_the_day()`).
     pub fn catch(&self) -> &LethalSpec {
-        todo!()
+        &self.catch
     }
 
     /// Whether the men it lets out get out no nearer her than their least gap.
     pub fn keeps_his_least_gap(&self) -> bool {
-        todo!()
+        self.keeps_his_least_gap
     }
 
     /// Whether the man it lets out warns by his raised hand alone.
     pub fn warns_by_his_raised_hand_alone(&self) -> bool {
-        todo!()
+        self.its_man_warns_by_his_hand_alone
     }
 
     /// How the men it lets out take a passer-by, or `None` when they come for her.
     pub fn take(&self) -> Option<&TakeSpec> {
-        todo!()
+        self.take.as_ref()
     }
 
     /// What the counter calls the men it lets out, or "" when it calls them by their row.
     pub fn its_men_counted_as(&self) -> &'static str {
-        todo!()
+        self.counts_its_men_as
     }
 
     /// Whether a catch by the men it lets out is the vehicle's.
     pub fn names_its_mens_catch(&self) -> bool {
-        todo!()
+        self.names_its_mens_catch
     }
 }

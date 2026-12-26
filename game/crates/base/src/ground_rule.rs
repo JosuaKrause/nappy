@@ -1,6 +1,7 @@
 //! Replaces `src/ground_rule.gd`.
 
-use crate::{OrderedMap, UnshortenedGround};
+use crate::words::{fixed, float_in};
+use crate::{OrderedMap, UnshortenedGround, tuning};
 
 /// The least either setting may be: a little under the 0.423 of its length a stride up the screen shows at in
 /// the parents' pictures, which are rendered from 25 degrees where the cars' are from 40.
@@ -43,47 +44,72 @@ pub struct GroundRule {
 
 impl GroundRule {
     pub fn new(speeds: f64, distances: f64) -> Self {
-        todo!()
+        Self {
+            speeds,
+            distances,
+            travel: UnshortenedGround::new(speeds),
+            reach: UnshortenedGround::new(distances),
+            drawn: UnshortenedGround::new(tuning::PICTURES_UP_THE_SCREEN),
+            refusal: String::new(),
+        }
     }
 
     /// The rule the game ships.
     pub fn shipped() -> Self {
-        todo!()
+        Self::new(
+            tuning::SPEEDS_UP_THE_SCREEN,
+            tuning::DISTANCES_UP_THE_SCREEN,
+        )
     }
 
     /// **The shipped rule, or the one `asked` names in its place**: `asked` maps a name of `SETTINGS` to the
     /// words it was given. A value that makes no rule leaves the shipped one and says why (`refusal()`).
     pub fn read(asked: &OrderedMap<String, String>) -> Self {
-        todo!()
+        let mut rule = Self::shipped();
+        for (setting, form) in SETTINGS {
+            let Some(said) = asked.get(&(*setting).to_owned()) else {
+                continue;
+            };
+            let share = |word: &str| float_in(word).filter(|share| (LEAST..=1.0).contains(share));
+            let shares: Option<Vec<f64>> = said.split(',').map(share).collect();
+            match shares.as_deref() {
+                Some([speeds, distances]) => rule = Self::new(*speeds, *distances),
+                _ => rule.refusal = format!("{setting} '{said}' is not {form}"),
+            }
+        }
+        rule
     }
 
     /// Why the rule asked for is not this one, in one line, or `""` where it is or none was (`read()`).
     pub fn refusal(&self) -> &str {
-        todo!()
+        &self.refusal
     }
 
     /// The ground a mover covers: for a step, and for a length held against a mover's speed and a time.
     pub fn travel(&self) -> &UnshortenedGround {
-        todo!()
+        &self.travel
     }
 
     /// The ground a reach is held over: for how far something is heard, noticed or caught from.
     pub fn reach(&self) -> &UnshortenedGround {
-        todo!()
+        &self.reach
     }
 
     /// The ground the pictures show: for a shape that has to match one, as the arc of a car's turn does.
     pub fn drawn(&self) -> &UnshortenedGround {
-        todo!()
+        &self.drawn
     }
 
     /// Whether `other` has the same two settings.
     pub fn same_as(&self, other: &GroundRule) -> bool {
-        todo!()
+        self.speeds == other.speeds && self.distances == other.distances
     }
 
     /// The two settings as `--up-the-screen` takes them, the speeds and then the distances.
     pub fn words(&self) -> String {
-        todo!()
+        format!("{} {}", fixed(self.speeds, 3), fixed(self.distances, 3))
     }
 }
+
+#[cfg(test)]
+mod tests;

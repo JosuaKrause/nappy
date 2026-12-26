@@ -4,6 +4,9 @@ use crate::{EventCatalogue, EventDef};
 use base::{CityExit, OrderedMap, Vec2, tuning};
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// What the event director may send her while she walks (`director_sends()`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum DirectorSends {
@@ -409,25 +412,171 @@ pub struct DaySpec {
 }
 
 impl DaySpec {
+    /// A spec as it starts, before `for_day()` or `for_section()` writes what differs.
+    fn blank() -> Self {
+        Self {
+            number: 1,
+            title: "",
+            section: Section::None,
+            world: World::City,
+            goal: Goal::Home,
+            exits: OrderedMap::new(),
+            exit_road_px: 0.0,
+            exit_row_px: 0.0,
+            length: tuning::DAY_LENGTH_SECONDS,
+            clock_hundredths: false,
+            daylight_runs_down: true,
+            dark_from_the_start: false,
+            start: Start::Doorstep,
+            photographs_the_dawn: true,
+            runs_the_resistance: true,
+            starts_asleep: false,
+            spends_the_one_shots: true,
+            events_stream: "events",
+            shuts_the_spent_calm: true,
+            owes_a_return: true,
+            director_sends: DirectorSends::TheDaysRows,
+            handout_wait_share: 1.0,
+            poster_pursuits: true,
+            crowd_density: 1.0,
+            pastes_posters: true,
+            bag: OrderedMap::new(),
+            bag_rows: Vec::new(),
+            marbles_a_street: 0,
+            drawn_before_she_sets_off: false,
+            keeps_unused_calm_clear: true,
+            holds_the_home_streets: true,
+            wall_row_share: 1.0,
+            one_notice_at_a_time: false,
+            keeps_the_walk_open: false,
+            seal_pictures: SealPictures::Day,
+            closes_streets: true,
+            seals_the_main_road: false,
+            seals_every_street_off_the_walk: false,
+            a_loss_costs_a_normal_run_a_nerve: true,
+            a_loss_gives_back_the_attempt: true,
+            a_win_gives_a_nerve_back: true,
+            a_win_leads_into: Section::None,
+            saved_as_under_way: true,
+            region_wall_stands: false,
+            guards_walk_the_city: false,
+            tutorial_walk: TutorialWalk::None,
+        }
+    }
+
+    /// **The escape city's placement**: the streets the chains walk are known before she sets off, so every street is
+    /// drawn before she sets off, one marble a street from one bag for the whole walk, by the day's own draw under
+    /// three settings, rather than sited round her as a day does *(minty-lemur #785: "so you prefill the events for
+    /// escape but that doesn't justify not using a marble bag. those concepts are orthogonal")*, in the player's order
+    /// of how many — *"frequency order is trucks > explosions > vans > barriers > empty"* — at `Tuning`'s counts. The
+    /// rows: the convoy, as traffic; the masked men in their van; the escape's own roadblock at full heat, whose guards
+    /// leave the post and come for her on foot; and the explosion.
+    fn place_the_escape_city(&mut self, escape_bag: &str) {
+        let counts = ESCAPE_BAGS
+            .iter()
+            .find(|&&(name, _)| name == escape_bag)
+            .map(|&(_, counts)| counts)
+            .expect("the escape's bag is a name `DevFlags` answers");
+        for &(marble, count) in counts {
+            self.bag.insert(marble, count);
+        }
+        self.bag_rows = vec![
+            "military_convoy",
+            "finale_explosion",
+            "abduction",
+            "roadblock",
+        ];
+        self.keeps_unused_calm_clear = false;
+        self.holds_the_home_streets = false;
+        self.marbles_a_street = ESCAPE_MARBLES_A_STREET
+            .iter()
+            .find(|&&(name, _)| name == escape_bag)
+            .map(|&(_, marbles)| marbles)
+            .expect("every bag says how many marbles a street draws");
+        self.drawn_before_she_sets_off = true;
+        self.one_notice_at_a_time = true;
+        self.keeps_the_walk_open = true;
+        self.seal_pictures = SealPictures::Escape;
+        self.seals_the_main_road = true;
+        self.seals_every_street_off_the_walk = true;
+    }
+
     /// One of the fourteen days, `day_length` seconds long.
     ///
     /// Where a caller has none of its own: `day_length` is `tuning::DAY_LENGTH_SECONDS`.
     pub fn for_day(day: i64, day_length: f64) -> Self {
-        todo!()
+        let mut spec = Self::blank();
+        spec.number = day;
+        spec.length = day_length;
+        spec.tutorial_walk = match day {
+            1 => TutorialWalk::First,
+            2 => TutorialWalk::Second,
+            _ => TutorialWalk::None,
+        };
+        spec.region_wall_stands = day >= tuning::REGION_WALL_FIRST_DAY;
+        spec.guards_walk_the_city = spec.region_wall_stands;
+        if spec.region_wall_stands {
+            spec.wall_row_share = GATEHOUSE_DAY_WALL_ROW_SHARE;
+        }
+        spec
     }
 
     /// One of the escape's two sections, `section_length` seconds long, titled `section_title` — its own words,
     /// handed in by whoever builds it (`main._escape_section_spec()`). `which` is a `Section` passed as an
-    /// `int`, the way `run.facts().escape_section()` holds it.
+    /// `int`, the way `run.facts().escape_section()` holds it; a number that names no section builds the city's,
+    /// as the old game did. `escape_bag` is a name of `ESCAPE_BAGS`, which `DevFlags` answers.
     ///
     /// Where a caller has none of its own: `section_title` is `""`, `escape_bag` is `DEFAULT_ESCAPE_BAG`.
     pub fn for_section(
         which: i64,
         section_length: f64,
         section_title: &'static str,
-        escape_bag: f64,
+        escape_bag: &str,
     ) -> Self {
-        todo!()
+        let mut spec = Self::blank();
+        spec.section = match which {
+            0 => Section::None,
+            1 => Section::Building,
+            _ => Section::City,
+        };
+        spec.length = section_length;
+        spec.title = section_title;
+        spec.clock_hundredths = true;
+        spec.daylight_runs_down = false;
+        spec.dark_from_the_start = true;
+        spec.a_loss_costs_a_normal_run_a_nerve = false;
+        spec.a_loss_gives_back_the_attempt = false;
+        spec.a_win_gives_a_nerve_back = false;
+        spec.saved_as_under_way = false;
+        spec.owes_a_return = false;
+        spec.director_sends = DirectorSends::Nothing;
+        spec.poster_pursuits = false;
+        spec.crowd_density = 0.0;
+        spec.pastes_posters = false;
+        spec.closes_streets = false;
+        spec.photographs_the_dawn = false;
+        spec.runs_the_resistance = false;
+        spec.starts_asleep = true;
+        spec.spends_the_one_shots = false;
+        spec.shuts_the_spent_calm = false;
+        if which == Section::Building as i64 {
+            spec.number = BUILDING_DAY;
+            spec.world = World::Building;
+            spec.goal = Goal::ServiceExit;
+            spec.start = Start::Flat;
+            spec.a_win_leads_into = Section::City;
+        } else {
+            spec.number = CITY_DAY;
+            spec.world = World::City;
+            spec.goal = Goal::CityEdge;
+            spec.start = Start::ServiceExit;
+            spec.events_stream = "finale";
+            spec.director_sends = DirectorSends::SentAheadRowsOfItsPlan;
+            spec.guards_walk_the_city = true;
+            spec.handout_wait_share = ESCAPE_HANDOUT_WAIT_SHARE;
+            spec.place_the_escape_city(escape_bag);
+        }
+        spec
     }
 
     /// The day number every counter, loss line and run log header names: 1 to 14 for the days, and
@@ -435,165 +584,171 @@ impl DaySpec {
     /// stays on the last day while the escape is walked, since the run has not moved past it — its plan's
     /// random streams and its save are keyed by it (`_number`).
     pub fn day_number(&self) -> i64 {
-        todo!()
+        self.number
     }
 
     /// What ends the day for a win (`Goal`).
     pub fn goal_kind(&self) -> Goal {
-        todo!()
+        self.goal
     }
 
     /// Which section the day is, `Section::None` for a day of the calendar (`_section`).
     pub fn section_kind(&self) -> Section {
-        todo!()
+        self.section
     }
 
     /// Where the walk is, the city or the building (`_world`).
     pub fn world_kind(&self) -> World {
-        todo!()
+        self.world
     }
 
     /// The day's own words where "Day N of 14" stands, "" for a day of the calendar (`_title`).
     pub fn title(&self) -> &'static str {
-        todo!()
+        self.title
     }
 
     /// The seconds the walk's clock starts with (`_length`).
     pub fn seconds_on_the_clock(&self) -> f64 {
-        todo!()
+        self.length
     }
 
     /// How many of the act's walkers and cars are on the walk's streets, as a share of the act's own
     /// (`crowd_density`): nobody at `0.0`.
     pub fn crowd_share(&self) -> f64 {
-        todo!()
+        self.crowd_density
     }
 
     /// The finale's exits by `CityExit`, each the point the walk ends at (`_exits`).
     pub fn exit_points(&self) -> &OrderedMap<CityExit, Vec2> {
-        todo!()
+        &self.exits
     }
 
     /// How wide the road she leaves by is, in px: how far across it a way out reaches.
     pub fn exit_road_px(&self) -> f64 {
-        todo!()
+        self.exit_road_px
     }
 
     /// How deep the last row of that road is, in px: the row a way out's threshold is the middle of, so half of
     /// it lies between the threshold and the map's edge.
     pub fn exit_row_px(&self) -> f64 {
-        todo!()
+        self.exit_row_px
     }
 
     /// Whether the countdown is shown and ticked to the hundredth (the escape's).
     pub fn counts_in_hundredths(&self) -> bool {
-        todo!()
+        self.clock_hundredths
     }
 
     /// Whether the day grows its closures at dawn.
     pub fn closes_the_streets(&self) -> bool {
-        todo!()
+        self.closes_streets
     }
 
     /// Where she is put down as the walk starts (`Start`).
     pub fn start_point(&self) -> Start {
-        todo!()
+        self.start
     }
 
     /// Whether the run photographs what it holds at the walk's dawn (`_photographs_the_dawn`).
     pub fn photographs_the_dawn(&self) -> bool {
-        todo!()
+        self.photographs_the_dawn
     }
 
     /// Whether the resistance's day runs on this walk (`_runs_the_resistance`).
     pub fn runs_the_resistance(&self) -> bool {
-        todo!()
+        self.runs_the_resistance
     }
 
     /// Whether the baby is asleep in her arms as the walk starts (`_starts_asleep`).
     pub fn starts_with_the_baby_asleep(&self) -> bool {
-        todo!()
+        self.starts_asleep
     }
 
     /// Whether the walk's plan draws on and spends the run's one-shots (`_spends_the_one_shots`).
     pub fn spends_the_one_shots(&self) -> bool {
-        todo!()
+        self.spends_the_one_shots
     }
 
     /// The run's random stream the walk's events are planned on (`_events_stream`).
     pub fn events_stream(&self) -> &'static str {
-        todo!()
+        self.events_stream
     }
 
     /// Whether the act's used calm areas are shut at dawn (`_shuts_the_spent_calm`).
     pub fn shuts_the_spent_calm(&self) -> bool {
-        todo!()
+        self.shuts_the_spent_calm
     }
 
     /// Whether the light runs from dawn to dusk with the clock (`_daylight_runs_down`).
     pub fn runs_the_daylight_down(&self) -> bool {
-        todo!()
+        self.daylight_runs_down
     }
 
     /// Whether the city is dark from its first frame (`dark_from_the_start`).
     pub fn is_dark_from_the_start(&self) -> bool {
-        todo!()
+        self.dark_from_the_start
     }
 
     /// The share of its wall-role rows the day draws (`wall_row_share`), which a unit's bag fill scales each
     /// wall by (`UnitFills`).
     pub fn share_of_walls_drawn(&self) -> f64 {
-        todo!()
+        self.wall_row_share
     }
 
     /// **The walk's one bag** (`bag`): empty for a walk with none, and an empty bag is the only way a walk says
     /// so, so no yes-or-no beside it can disagree with it.
     pub fn walk_bag(&self) -> OrderedMap<&'static str, i64> {
-        todo!()
+        self.bag.clone()
     }
 
     /// The rows the walk bag's marbles stand, a marble -> its row in `rows`, the run's catalogue;
     /// `EMPTY_MARBLE` has none (`_bag_rows`). The roadblock is the escape's own
     /// (`EventCatalogue::escape_roadblock()`), the row at full heat, and the van the escape's own too.
     pub fn walk_bag_rows(&self, rows: &EventCatalogue) -> OrderedMap<&'static str, Rc<EventDef>> {
-        todo!()
+        let mut found = OrderedMap::new();
+        for &marble in &self.bag_rows {
+            found.insert(marble, row_of_marble(rows, marble));
+        }
+        found
     }
 
     /// How many marbles a unit of the walk draws (`_marbles_a_street`), and so how many events a street of it
     /// stands at most (`MarbleDraw`): zero where a unit draws until its room is spoken for.
     pub fn marbles_a_street(&self) -> i64 {
-        todo!()
+        self.marbles_a_street
     }
 
     /// Whether every unit of the walk is drawn before she sets off (`_drawn_before_she_sets_off`).
     pub fn draws_before_she_sets_off(&self) -> bool {
-        todo!()
+        self.drawn_before_she_sets_off
     }
 
     /// Hands the walk its ways out, as the world it is walked in answers them (`DayWorld::exits()`): a
     /// `Goal::CityEdge` walk's two, and none for any other (`_exits`), `road_px` the width of the road they
     /// stand on and `row_px` the depth of its last row, whose middle each of them is.
     pub fn use_exits(&mut self, the_exits: &OrderedMap<CityExit, Vec2>, road_px: f64, row_px: f64) {
-        todo!()
+        self.exits = the_exits.clone();
+        self.exit_road_px = road_px;
+        self.exit_row_px = row_px;
     }
 
     /// Whether nothing stands on the street her front door opens onto or round the home block
     /// (`_holds_the_home_streets`): every day's rule, and not the escape's.
     pub fn keeps_the_home_streets_clear(&self) -> bool {
-        todo!()
+        self.holds_the_home_streets
     }
 
     /// Whether falling asleep owes her a walk home on this walk (`_owes_a_return`): every day's does, a section
     /// of the escape does not.
     pub fn owes_her_a_return(&self) -> bool {
-        todo!()
+        self.owes_a_return
     }
 
     /// What the event director may send her while she walks this walk (`DirectorSends`): an ordinary day's rows
     /// on a day, the trucks of its own bag on the escape's city, nothing in its building. The day's number
     /// decides none of it.
     pub fn director_sends(&self) -> DirectorSends {
-        todo!()
+        self.director_sends
     }
 
     /// **Whether a marble of the walk's bag that stands `row` is the director's to send ahead of her** rather
@@ -603,48 +758,48 @@ impl DaySpec {
     /// owed the truck or the van (`EventDirector::start_day()`); the barrier trucks that seal the streets off
     /// her walk stay placed (`SealPlanner`).
     pub fn hands_the_director(&self, row: &EventDef) -> bool {
-        todo!()
+        self.director_sends == DirectorSends::SentAheadRowsOfItsPlan && row.is_sent_ahead()
     }
 
     /// **The share of the director's usual wait between two handouts this walk lets pass**
     /// (`EventDirector::AHEAD_INTERVAL`): all of it on a day, `ESCAPE_HANDOUT_WAIT_SHARE` of it in the escape's
     /// city, whose trucks are all owed to one short walk.
     pub fn handout_wait_share(&self) -> f64 {
-        todo!()
+        self.handout_wait_share
     }
 
     /// Whether a torn poster sends a pursuer on foot at her on this walk (`_poster_pursuits`): every day's
     /// does, the escape's never.
     pub fn sends_a_pursuer_for_a_torn_poster(&self) -> bool {
-        todo!()
+        self.poster_pursuits
     }
 
     /// Whether everything standing on the walk leaves each street of it a sidewalk open and the walk joined
     /// (`_keeps_the_walk_open`): the escape's.
     pub fn keeps_her_walk_open(&self) -> bool {
-        todo!()
+        self.keeps_the_walk_open
     }
 
     /// Whether no two waiting guards may notice her from the same ground (`_one_notice_at_a_time`): the
     /// escape's.
     pub fn notices_one_at_a_time(&self) -> bool {
-        todo!()
+        self.one_notice_at_a_time
     }
 
     /// Whether the calm areas she has not used this act are kept clear of everything the dawn places
     /// (`_keeps_unused_calm_clear`).
     pub fn keeps_the_unused_calm_clean(&self) -> bool {
-        todo!()
+        self.keeps_unused_calm_clear
     }
 
     /// Which seal pictures close the streets off the walk (`_seal_pictures`).
     pub fn seal_pictures(&self) -> SealPictures {
-        todo!()
+        self.seal_pictures
     }
 
     /// Whether the main road is sealed off the walk like any other street (`_seals_the_main_road`).
     pub fn seals_off_the_main_road(&self) -> bool {
-        todo!()
+        self.seals_the_main_road
     }
 
     /// **Which of the run's laid tutorial walks the day walks** (`TutorialWalks`, `TutorialRoute`): the first
@@ -653,38 +808,38 @@ impl DaySpec {
     /// number, so every reader asks the spec. Whether the route is handed on the day is the city's to say: day
     /// 2's is not where she settled in its park on day 1 (`City::start_day()`).
     pub fn tutorial_walk(&self) -> TutorialWalk {
-        todo!()
+        self.tutorial_walk
     }
 
     /// **Whether the day walks a tutorial route at all** (`tutorial_walk()` is not `NONE`): the question a
     /// reader that only needs "is a route handed today" asks.
     pub fn walks_the_tutorial(&self) -> bool {
-        todo!()
+        self.tutorial_walk != TutorialWalk::None
     }
 
     /// **Whether the cars wait, parked, until she has crossed the first street with no cars about**
     /// (`CarFreeStart`): day 1 alone, whose lesson is the controls *(minty-dolphin #867)*. The second day's
     /// cars drive from the first frame.
     pub fn starts_car_free(&self) -> bool {
-        todo!()
+        self.tutorial_walk == TutorialWalk::First
     }
 
     /// **Whether the day opens on a shot of its park** (`OpeningShot`): day 1 alone *(inbox #1954 in
     /// cozy-squirrel, the player: "no opening shots after day 1 -- the player will remember the park and try to
     /// go the same route again")*.
     pub fn opens_on_a_shot(&self) -> bool {
-        todo!()
+        self.tutorial_walk == TutorialWalk::First
     }
 
     /// Whether every street and through-alley off the walk is sealed, rather than a share of them
     /// (`_seals_every_street_off_the_walk`).
     pub fn seals_off_every_other_street(&self) -> bool {
-        todo!()
+        self.seals_every_street_off_the_walk
     }
 
     /// Whether the crews paste posters at dawn.
     pub fn pastes_the_posters(&self) -> bool {
-        todo!()
+        self.pastes_posters
     }
 
     /// **Whether the region wall divides the city today**, with its doors and the gatehouses at them: every day
@@ -696,39 +851,51 @@ impl DaySpec {
     /// (`SealPlanner::plan_day()`), each thinned by a share of its own. *(azure-puffin, point 4: "when the
     /// guard houses are set up the city gets much harder to navigate".)*
     pub fn region_wall_stands(&self) -> bool {
-        todo!()
+        self.region_wall_stands
     }
 
     /// **Whether guardsmen are in the city on this walk** and not policemen: every day the region wall stands
     /// (`region_wall_stands()`), and the escape's city, whose walls are the gatehouses' too. What
     /// `EventCatalogue::on_foot_on()` reads to choose the man a van lets out and the pursuer on foot.
     pub fn guards_walk_the_city(&self) -> bool {
-        todo!()
+        self.guards_walk_the_city
     }
 
     /// Whether losing it spends a Nerve, in this run's mode.
     pub fn a_loss_costs_a_nerve(&self, hard_mode: bool) -> bool {
-        todo!()
+        hard_mode || self.a_loss_costs_a_normal_run_a_nerve
     }
 
     /// Whether a lost attempt gives back what it spent of the run, so the retry is the same day
     /// (`_a_loss_gives_back_the_attempt`).
     pub fn a_loss_undoes_the_attempt(&self) -> bool {
-        todo!()
+        self.a_loss_gives_back_the_attempt
     }
 
     /// Whether a win gives a normal run a Nerve back (`_a_win_gives_a_nerve_back`).
     pub fn a_win_regains_a_nerve(&self) -> bool {
-        todo!()
+        self.a_win_gives_a_nerve_back
     }
 
     /// The section a win leads into, `Section::None` when a win ends the walk (`_a_win_leads_into`).
     pub fn a_win_leads_into(&self) -> Section {
-        todo!()
+        self.a_win_leads_into
     }
 
     /// Whether the save says the walk is under way while it is walked (`_saved_as_under_way`).
     pub fn is_saved_as_under_way(&self) -> bool {
-        todo!()
+        self.saved_as_under_way
+    }
+}
+
+/// The row a marble of the walk's bag stands: the escape's own roadblock (the row at full heat) and van (the row as it
+/// comes for her, `EventCatalogue::escape_van()`), the catalogue's row otherwise.
+fn row_of_marble(rows: &EventCatalogue, marble: &str) -> Rc<EventDef> {
+    match marble {
+        "roadblock" => rows.escape_roadblock(),
+        "abduction" => Rc::clone(rows.escape_van()),
+        other => rows
+            .by_id(other)
+            .expect("a marble of the walk's bag names a row of the catalogue"),
     }
 }

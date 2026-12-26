@@ -24,5 +24,5 @@ const CANVAS: Vec2 = Vec2::new(22.0, 33.0);
 
 /// What it is drawn over, from its ground point.
 pub fn drawn() -> Rect {
-    todo!()
+    Rect::at(-GROUND, CANVAS)
 }

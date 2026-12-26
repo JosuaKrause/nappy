@@ -12,6 +12,8 @@ What a crate may name:
 - a crate from outside stands in `OUTSIDE`, beside the one crate that may name it;
 - a Cargo.toml holds the tables and keys of `CRATE_KEYS` and `WORKSPACE_KEYS`, and a dependency is written
   `name.workspace = true`, the folder being the crate's name, so that a name says which crate is meant;
+- no manifest switches on a feature of a contract: Cargo joins the features of a workspace, so one that asks for
+  `base`'s `old-game-angles` hands every crate the machine's own sine. A proof run names it on its command line;
 - a file of Rust stands under src/ or tests/ of its crate and is reached by a plain `mod`; `include_str!` and
   `include_bytes!` read a file of the same crate, named in one string;
 - a file that sets a tool (one with a dot in front, or a .toml) is one of `SETTINGS`. What git ignores and nobody
@@ -205,6 +207,25 @@ def check_workspace(game: Path) -> list[str]:
     return failures
 
 
+def check_features(game: Path) -> list[str]:
+    """Each place a manifest switches on a feature of a contract, in whichever crate: read for one crate's check too,
+    since what one asks for every crate built with it gets."""
+    failures = []
+    for path in [game / "Cargo.toml", *sorted(game.glob("crates/*/Cargo.toml"))]:
+        manifest = read(path)
+        place = path.relative_to(game).as_posix()
+        tables = [manifest.get(kind, {}) for kind in DEPENDENCIES]
+        tables.append(manifest.get("workspace", {}).get("dependencies", {}))
+        for table in tables:
+            for name, value in table.items():
+                if name in CONTRACTS and isinstance(value, dict) and {"features", "default-features"} & set(value):
+                    failures.append(f"{place}: no manifest says which features {name} has; the command line does")
+        for feature, asked in manifest.get("features", {}).items():
+            if any(one.split("/")[0].removesuffix("?") in CONTRACTS or "old-game-angles" in one for one in asked):
+                failures.append(f"{place}: the feature {feature} switches on a contract's, which no manifest does")
+    return failures
+
+
 def check_manifest(folder: Path, crates: set[str]) -> list[str]:
     failures = []
     crate = folder.name
@@ -386,7 +407,7 @@ def check(game: Path, only: str = "") -> list[str]:
     """Every failure of the workspace and its crates, or of one crate beside the workspace's own."""
     folders = sorted(path.parent for path in (game / "crates").glob("*/Cargo.toml"))
     crates = {folder.name for folder in folders}
-    failures = check_settings(game) + check_workspace(game)
+    failures = check_settings(game) + check_workspace(game) + check_features(game)
     for folder in folders:
         if only and folder.name != only:
             continue
