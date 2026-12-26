@@ -187,7 +187,7 @@ impl DevFlags {
     /// player: "for dev you need it to be controllable from the getgo -- for release there should be no
     /// modifiers").
     pub fn enabled(&self) -> bool {
-        todo!()
+        self.debug_build
     }
 
     /// The command line, or nothing at all outside a debug build — the one choke point every gated getter below

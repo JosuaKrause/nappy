@@ -46,39 +46,52 @@ pub struct VehicleSpec {
 impl VehicleSpec {
     /// A car that drives.
     pub fn driving() -> Self {
-        todo!()
+        Self {
+            call: Call::Nothing,
+            named: "",
+        }
     }
 
     /// The same car as the vehicle `vehicle` of `VehicleFootprint`'s table, at its real size.
     pub fn on_the_ground_of(self, vehicle: &'static str) -> Self {
-        todo!()
+        let mut next = self;
+        next.named = vehicle;
+        next
     }
 
     /// The ground it drives on: its vehicle's, or the `shape` its row declares for one drawn at a size of its
     /// own.
     pub fn ground(&self, shape: GroundShape) -> VehicleFootprint {
-        todo!()
+        if self.has_its_real_size() {
+            VehicleFootprint::of(self.named)
+        } else {
+            VehicleFootprint::drawn_at(&shape)
+        }
     }
 
     /// Whether it stands on the ground of its model (`on_the_ground_of()`).
     pub fn has_its_real_size(&self) -> bool {
-        todo!()
+        !self.named.is_empty()
     }
 
     /// It is on a call while it stands for her and its men are out, and drives by on none otherwise: the patrol
     /// car.
     pub fn called_by_her(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.call = Call::Her;
+        next
     }
 
     /// It is on a call from the moment it is in the world: the fire engine, and the patrol car of the raid at
     /// her door.
     pub fn called_to_a_scene(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.call = Call::AScene;
+        next
     }
 
     /// Whether it is on a call now, given whether it `stands_for_her` with its men out or on their way.
     pub fn answers_a_call(&self, stands_for_her: bool) -> bool {
-        todo!()
+        self.call == Call::AScene || (self.call == Call::Her && stands_for_her)
     }
 }

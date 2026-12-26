@@ -41,10 +41,10 @@ pub struct RouteSpec {
     /// length only where the run's edge is that far off: one drawn in a junction box is at most 5 tiles, and
     /// one on the last tiles of a street before the box it heads for is cut at the box's far side. Starts as
     /// `DEFAULT_TILES`.
-    tiles: f64,
+    tiles: i64,
     /// The same on a street running up the screen, whose blocks may be deeper than they are wide. Starts as
     /// `DEFAULT_TILES`.
-    tiles_up: f64,
+    tiles_up: i64,
     /// **Walks its route and turns round at the ends, for ever.**
     ///
     /// The difference between a **journey** and a **beat**. A dog walker is going somewhere: sent ahead of her
@@ -73,64 +73,97 @@ pub struct RouteSpec {
 impl RouteSpec {
     /// A row that stays where it is placed.
     pub fn none() -> Self {
-        todo!()
+        Self {
+            moves: false,
+            speed: 0.0,
+            kind: Kind::None,
+            tiles: DEFAULT_TILES,
+            tiles_up: DEFAULT_TILES,
+            paces: false,
+            parks: false,
+        }
     }
 
     /// A route walked at `speed` px/s, built as `kind` says (no kind: the instance's own path).
     ///
     /// Where a caller has none of its own: `kind` is `Kind::None`.
     pub fn at(speed: f64, kind: Kind) -> Self {
-        todo!()
+        debug_assert!(
+            speed > 0.0,
+            "a route is walked at a speed; a row that stays put is none()"
+        );
+        Self {
+            moves: true,
+            speed,
+            kind,
+            ..Self::none()
+        }
     }
 
     /// The same route at most `count` tiles long (`ALONG_STREET`), whichever way its street runs.
     pub fn up_to_tiles(&self, count: i64) -> Self {
-        todo!()
+        self.up_to_a_side_of(Cell::new(count as i32, count as i32))
     }
 
     /// The same route at most as long as the side of `block` its street runs along: its width on a street
     /// running across the screen, its depth on one running up.
     pub fn up_to_a_side_of(&self, block: Cell) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.tiles = i64::from(block.x);
+        next.tiles_up = i64::from(block.y);
+        next
     }
 
     /// The same route walked as a beat: to and fro, for ever.
     pub fn pacing(&self) -> Self {
-        todo!()
+        debug_assert!(self.moves, "a beat is walked on a route");
+        let mut next = self.clone();
+        next.paces = true;
+        next
     }
 
     /// The same route, stopping where it ends and standing there.
     pub fn parking_where_it_arrives(&self) -> Self {
-        todo!()
+        debug_assert!(
+            self.moves,
+            "a row that never moves has no end of a route to stop at"
+        );
+        let mut next = self.clone();
+        next.parks = true;
+        next
     }
 
     /// Whether it moves along a route of its own.
     pub fn moves(&self) -> bool {
-        todo!()
+        self.moves
     }
 
     /// How fast it moves, in px/s, or 0 for a row that stays where it is placed.
     pub fn speed(&self) -> f64 {
-        todo!()
+        self.speed
     }
 
     /// How its route is built.
     pub fn kind(&self) -> Kind {
-        todo!()
+        self.kind.clone()
     }
 
     /// The most tiles a route runs along its street, one running up the screen or one across it.
     pub fn tiles(&self, running_up: bool) -> i64 {
-        todo!()
+        if running_up {
+            self.tiles_up
+        } else {
+            self.tiles
+        }
     }
 
     /// Whether it walks its route to and fro rather than once.
     pub fn paces_a_beat(&self) -> bool {
-        todo!()
+        self.paces
     }
 
     /// Whether it stops where its route ends and stands there for the rest of the day.
     pub fn parks_where_it_arrives(&self) -> bool {
-        todo!()
+        self.parks
     }
 }
