@@ -28,9 +28,13 @@ pub enum CrowdId {
     Walker(WalkerId),
 }
 
-/// A checkpoint's hut, in the order the day's plan names them.
+/// One of the day's places a plan may hold ([`facts::Location`]), by its line in the day's book.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct GateId(pub u32);
+pub struct LocationId(pub u32);
+
+/// A piece of the city that dawn draws at once, by its line in the day's list of units.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct UnitId(pub u32);
 
 /// A warning that is up before its thing exists, in the order they went up in the day. Never given twice in a day.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

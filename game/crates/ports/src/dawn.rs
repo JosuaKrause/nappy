@@ -2,8 +2,8 @@
 //! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `seals`, `resistance` and
 //! the manager are handed them.
 
-use base::{BlockerRole, Cell, Draws, Vec2};
-use facts::{EventPlan, StreetSide};
+use base::{BlockerRole, Cell, Random, StreetSide, Vec2};
+use facts::EventPlan;
 use rows::RowId;
 
 /// The ground each row may stand on today. Replaces what is asked of `src/events/model/street_rules/row_ground.gd`.
@@ -25,7 +25,7 @@ pub trait GroundForRows {
 pub trait BuildsPlans {
     /// The plan: turned, given its route and its boxes. It draws from `draws`, whose place in its stream the caller
     /// answers for.
-    fn build(&self, row: RowId, tile: Cell, draws: &mut Draws, facing: Option<Vec2>) -> EventPlan;
+    fn build(&self, row: RowId, tile: Cell, draws: &mut Random, facing: Option<Vec2>) -> EventPlan;
     /// The way a thing nobody planned faces at `at`.
     fn unplanned_heading(&self, row: RowId, at: Vec2) -> Vec2;
     /// The plan turned along its street and moved to the curb, for a parked vehicle.
@@ -38,14 +38,14 @@ pub trait BuildsPlans {
 /// `src/events/model/street_rules/street_invalidation.gd` as it is asked from outside its part.
 pub trait RoomOnTheStreet {
     /// Whether every rule allows `candidate` in `role` on `tile` among the plans round it.
-    fn has_room(&mut self, candidate: &EventPlan, role: BlockerRole, tile: Cell, among: &[EventPlan]) -> bool;
+    fn has_room(&mut self, candidate: &EventPlan, role: BlockerRole, tile: Cell, among: &[&EventPlan]) -> bool;
     /// The same question a piece at a time, for work done ahead: the rules are asked one after another as
     /// [`SteppedWork`] goes on.
     fn begin_room<'a>(&'a mut self, ask: RoomAsk<'a>) -> Box<dyn SteppedWork<Done = bool> + 'a>;
     /// Whether the lines she can walk past `candidate` stay open.
-    fn keeps_her_lines(&mut self, candidate: &EventPlan, among: &[EventPlan]) -> bool;
+    fn keeps_her_lines(&mut self, candidate: &EventPlan, among: &[&EventPlan]) -> bool;
     /// The plans round `candidate` a rule could look at.
-    fn round(&self, candidate: &EventPlan, among: &[EventPlan]) -> Vec<usize>;
+    fn round(&self, candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize>;
 }
 
 /// What [`RoomOnTheStreet::begin_room`] is asked. It is lent for the length of the work, which ends in the same step or
@@ -55,7 +55,7 @@ pub struct RoomAsk<'a> {
     pub candidate: &'a EventPlan,
     pub role: BlockerRole,
     pub tile: Cell,
-    pub among: &'a [EventPlan],
+    pub among: &'a [&'a EventPlan],
 }
 
 /// Work that can stop after each piece. Replaces `src/events/model/stepped_work.gd`.
@@ -94,7 +94,7 @@ impl GroundForRows for FakeStreet {
 }
 
 impl BuildsPlans for FakeStreet {
-    fn build(&self, _row: RowId, _tile: Cell, _draws: &mut Draws, _facing: Option<Vec2>) -> EventPlan {
+    fn build(&self, _row: RowId, _tile: Cell, _draws: &mut Random, _facing: Option<Vec2>) -> EventPlan {
         self.plan.clone().expect("a plan for this fake to build")
     }
     fn unplanned_heading(&self, _row: RowId, _at: Vec2) -> Vec2 {
@@ -118,16 +118,16 @@ impl<T: Clone> SteppedWork for DoneAtOnce<T> {
 }
 
 impl RoomOnTheStreet for FakeStreet {
-    fn has_room(&mut self, _candidate: &EventPlan, _role: BlockerRole, tile: Cell, _among: &[EventPlan]) -> bool {
+    fn has_room(&mut self, _candidate: &EventPlan, _role: BlockerRole, tile: Cell, _among: &[&EventPlan]) -> bool {
         self.room.of(tile)
     }
     fn begin_room<'a>(&'a mut self, ask: RoomAsk<'a>) -> Box<dyn SteppedWork<Done = bool> + 'a> {
         Box::new(DoneAtOnce(self.room.of(ask.tile)))
     }
-    fn keeps_her_lines(&mut self, _candidate: &EventPlan, _among: &[EventPlan]) -> bool {
+    fn keeps_her_lines(&mut self, _candidate: &EventPlan, _among: &[&EventPlan]) -> bool {
         true
     }
-    fn round(&self, _candidate: &EventPlan, among: &[EventPlan]) -> Vec<usize> {
+    fn round(&self, _candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize> {
         (0..among.len()).collect()
     }
 }

@@ -6,7 +6,7 @@ use crate::{
     MayGoOn, PlaceBook, PlaceJudge, Told, WayFinder, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
-use facts::{CityMap, DayRoutes, EventPlan, FirstDaysRoute, Location, PlanId, RunState};
+use facts::{CityMap, EventPlan, Location, PlanId, RouteTree, RunState, TutorialRoute};
 use rows::{Catalogue, DaySpec, RowId};
 
 /// Everything who sends things to her asks, lent for one call. The root puts it together from the parts it owns in
@@ -16,9 +16,9 @@ pub struct AroundHer<'a> {
     pub rows: &'a Catalogue,
     pub map: &'a CityMap,
     /// The day's routes, as questions: what lies ahead of her on them.
-    pub routes: &'a DayRoutes,
+    pub routes: &'a RouteTree,
     /// The first day's way with its lessons; `None` on every other day.
-    pub first_days_route: Option<&'a FirstDaysRoute>,
+    pub first_days_route: Option<&'a TutorialRoute>,
     pub run: &'a RunState,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,

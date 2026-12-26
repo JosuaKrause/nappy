@@ -237,7 +237,7 @@ pub enum EventWord {
     /// It walks this way out, at this speed (its own where `None`), and keeps off this ground.
     LeaveAlong { way: Vec<Vec2>, speed: Option<f64>, keep_off: base::CellRect },
     /// It goes in at this door and is gone there.
-    GoInAt(WayIn),
+    GoInAt(DoorIn),
     MoveTo(Vec2),
     /// The guard's own words, from the checkpoint.
     StartTheChat,
@@ -248,11 +248,11 @@ pub enum EventWord {
 
 /// A door a figure goes in at.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct WayIn {
+pub struct DoorIn {
     pub door: Vec2,
     pub inward: Vec2,
     /// It waits its turn in this hut's line first.
-    pub through: Option<crate::GateId>,
+    pub through: Option<facts::GateId>,
 }
 
 /// What a look draws an event from. It is made for every event the picture may show, once a step, and holds nothing a
