@@ -95,3 +95,6 @@ impl VehicleSpec {
         self.call == Call::AScene || (self.call == Call::Her && stands_for_her)
     }
 }
+
+#[cfg(test)]
+mod tests;

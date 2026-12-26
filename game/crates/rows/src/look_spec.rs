@@ -251,3 +251,6 @@ impl LookSpec {
         &self.guard_sides
     }
 }
+
+#[cfg(test)]
+mod tests;
