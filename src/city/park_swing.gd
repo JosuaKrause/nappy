@@ -94,6 +94,10 @@ static func _seat_after(from: int, passed: int) -> int:
 static func _seconds_of(pictures: int) -> float:
 	return THERE_AND_BACK * pictures / PICTURES
 
+## Whether the seat in `pose` hangs straight down, the lowest it comes, where whoever is on it steps off.
+static func hangs_straight(pose: StringName) -> bool:
+	return _hangs_at(_number_of(pose)) == PICTURES / 4
+
 ## The seat on its chains in `pose`, with somebody on it or not.
 static func seat(pose: StringName) -> StringName:
 	return StringName(_PICTURES % "seat_%d" % _hangs_at(_number_of(pose)))

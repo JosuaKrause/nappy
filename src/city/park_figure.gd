@@ -23,8 +23,9 @@ extends ScenerySprite
 ##
 ## **It leaves only with what empties its park** (`step_away()`): day 12's cordon walks the people it
 ## can see out through its last gap and takes the rest away out of her sight (`ParkCordon`). A
-## seated person's bench stays where it stood, and so do a child's pail and dug sand; the seat of a swing swings out and comes
-## to rest, and with that nothing of the figure is asked again.
+## seated person's bench stays where it stood, and so do a child's pail and dug sand. A child on a swing sits on until the seat
+## hangs straight down (`gets_up_in()`); the seat then swings out and comes to rest, and with that nothing of the figure is asked
+## again.
 ##
 ## **Who pushes keeps the time of who swings** (`keep_time_with()`), since they are one movement of two figures and the
 ## residency may prepare one of them some frames before the other.
@@ -86,6 +87,12 @@ func coat() -> Color:
 ## Whether the person has got up and gone, leaving a seated person's bench.
 func is_gone() -> bool:
 	return _gone
+
+## In how many seconds from now, `after` at the soonest, the person may get up: `after` for everybody but who swings, who sits
+## on until the seat hangs straight down, so that they step off it rather than drop from where it is high
+## (`ParkPersonClock.gets_up_at()`).
+func gets_up_in(after: float) -> float:
+	return _clock.gets_up_at(_now + after) - _now
 
 ## **The person gets up and goes**: drawn no more, and their shadow with them, for the rest of the
 ## day; a seated person's bench and a child's pail and sand stay, with their shadows, and the seat of a swing swings out. The next morning's

@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 			await _test_what_stays_when_they_have_gone(t, kind)
 	await _test_the_seat_swings_out_when_its_child_has_gone(t)
 	await _test_who_pushes_keeps_the_time_of_who_swings(t)
+	await _test_the_wait_to_get_up_ends_where_the_seat_hangs_straight(t)
 	await _test_its_shadow_moves_with_it(t)
 	await _test_nothing_is_drawn_once_its_pictures_are_freed(t)
 
@@ -146,8 +147,8 @@ func _test_the_seat_swings_out_when_its_child_has_gone(t: TestRunner) -> void:
 	figure.free()
 
 ## **Who pushes is never out of step with who swings**, though the residency prepared the one a while before the other: the
-## hands are up while the seat is the farthest back and hang while it is the farthest ahead. And once who swings has gone, who
-## pushes goes on.
+## hands are up while the seat is the farthest back and hang while it is the farthest ahead. And once who swings has gone and
+## nothing of their seat moves any more, who pushes goes on.
 func _test_who_pushes_keeps_the_time_of_who_swings(t: TestRunner) -> void:
 	var atlas := RecordingAtlas.new()
 	var swings := _figure(t, ParkPeople.Pose.CHILD_SWINGING, atlas, MovedView.new())
@@ -181,12 +182,59 @@ func _test_who_pushes_keeps_the_time_of_who_swings(t: TestRunner) -> void:
 			return pose in ["pushes_3", "pushes_4"]), "prepared later, the hands are at the back when the seat is there (%s)" % [hands])
 	_same(t, hands["swings_%d" % (ParkSwing.PICTURES / 2)], ["pushes_0"], "and hang when it is the farthest ahead")
 	swings.step_away()
-	await t.get_tree().process_frame
-	await t.get_tree().process_frame
+	Engine.time_scale = FASTER / 4.0
+	var waited := 0.0
+	while swings.is_processing() and waited < PLAYED:
+		await t.get_tree().process_frame
+		waited += t.get_process_delta_time()
 	atlas.pictures_asked()
-	swings.free()
+	var goes_on := {}
+	var since := 0.0
+	while since < ParkSwing.THERE_AND_BACK * 2.0:
+		await t.get_tree().process_frame
+		since += t.get_process_delta_time()
+		for asked in atlas.pictures_asked():
+			var named := String(asked).get_file()
+			if named.begins_with("pushes_") and named.ends_with("_coat"):
+				goes_on[named] = true
+	t.check(not swings.is_processing() and goes_on.size() >= 3,
+			"once the seat hangs still for good, who pushes goes on (%s)" % [goes_on.keys()])
 	Engine.time_scale = clock
+	swings.free()
 	pushes.free()
+
+## **Who swings is waited for until the seat hangs straight down** (`gets_up_in()`), from wherever it is: asked with the seat the
+## farthest back, the wait is some of the swing, and the seat drawn once it has passed is the one that hangs straight.
+func _test_the_wait_to_get_up_ends_where_the_seat_hangs_straight(t: TestRunner) -> void:
+	var atlas := RecordingAtlas.new()
+	var figure := _figure(t, ParkPeople.Pose.CHILD_SWINGING, atlas, MovedView.new())
+	var clock := Engine.time_scale
+	Engine.time_scale = 0.25
+	var seat := ""
+	var played := 0.0
+	while seat != "seat_0" and played < PLAYED:
+		await t.get_tree().process_frame
+		played += t.get_process_delta_time()
+		seat = _last_seat(atlas, seat)
+	var wait := figure.gets_up_in(0.0)
+	var passed := 0.0
+	while passed < wait + 0.02:
+		await t.get_tree().process_frame
+		passed += t.get_process_delta_time()
+		seat = _last_seat(atlas, seat)
+	Engine.time_scale = clock
+	t.check(wait > 0.3 and wait < ParkSwing.THERE_AND_BACK and seat == "seat_%d" % (ParkSwing.PICTURES / 4),
+			"asked at the back, they get up %.2fs on, with the seat hanging straight (%s)" % [wait, seat])
+	figure.free()
+
+## The seat's picture asked for last since the last ask, `before` where none was.
+func _last_seat(atlas: RecordingAtlas, before: String) -> String:
+	var found := before
+	for asked in atlas.pictures_asked():
+		var named := String(asked).get_file()
+		if named.begins_with("seat_"):
+			found = named
+	return found
 
 ## **The shadow is the one of the pose**: as somebody standing moves their weight from one leg to the other, the
 ## shadow of either is cast.

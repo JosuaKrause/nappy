@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_one_way_of_sitting_becomes_another_through_the_pictures_between(t)
 	_test_the_hands_are_at_the_back_whenever_the_seat_comes_to_them(t)
 	_test_once_they_are_up_only_a_swing_goes_on(t)
+	_test_who_swings_gets_up_where_the_seat_hangs_straight(t)
 
 ## The clock of somebody of `kind`; those at the swings are each in a park of their own.
 func _clock(kind: ParkPeople.Pose, number: int) -> ParkPersonClock:
@@ -214,3 +215,24 @@ func _test_once_they_are_up_only_a_swing_goes_on(t: TestRunner) -> void:
 			t.check(clock.next_change() < INF, "the seat somebody has left swings on")
 			clock.run_to(WATCHED * 2.0)
 		t.check(clock.next_change() == INF and not clock.run_to(WATCHED * 3.0), "nothing of %s changes any more" % named)
+
+## **Who swings gets up only where the seat hangs straight down**, where they step off it rather than drop: asked for any moment
+## of a minute, the answer is that moment or one less than half a swing later, and there the seat hangs straight. Everybody else
+## gets up at the moment asked for.
+func _test_who_swings_gets_up_where_the_seat_hangs_straight(t: TestRunner) -> void:
+	var straight := ParkSwing.seat(&"swings_%d" % (ParkSwing.PICTURES / 4))
+	var longest := ParkSwing.THERE_AND_BACK * ParkSwing.PACE.y / 2.0
+	var wrong: Array[String] = []
+	for park in PEOPLE:
+		for moment in 40:
+			var from := moment * 1.45
+			var clock := ParkPersonClock.new(ParkPeople.Pose.CHILD_SWINGING, park, ParkPersonClock.PLAYS[0], hash(park))
+			clock.run_to(from * 0.5)
+			var at := clock.gets_up_at(from)
+			clock.run_to(at + 0.001)
+			if at < from or at - from > longest or ParkSwing.seat(clock.pose()) != straight:
+				wrong.append("park %d asked %.2fs, told %.2fs: %s" % [park, from, at, clock.pose()])
+	t.check(wrong.is_empty(), "the child gets up with the seat hanging straight (not %s)" % [wrong.slice(0, 5)])
+	for kind: ParkPeople.Pose in ParkPeople.Pose.values():
+		if kind != ParkPeople.Pose.CHILD_SWINGING:
+			t.check(_clock(kind, 2).gets_up_at(7.3) == 7.3, "%s gets up when asked" % ParkPeople.Pose.find_key(kind))

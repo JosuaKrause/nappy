@@ -591,8 +591,8 @@ playground's swings look like the two in its sandbox, and a third child there li
   model's own length, 1.7 m from the beam to the seat, 2.6 seconds there and back, slow at both ends, in 32 pictures. The hands of the
   one behind meet the back at the farthest point. Both take the time from one number of their own park, so no two parks swing in step.
   While somebody has the seat, `ParkThing` draws the swings without it.
-- **The bench stays when the person gets up**; so do a child's pail and dug sand, and an empty seat swings out and comes to rest within seconds,
-  its shadow with it.
+- **The bench stays when the person gets up**; so do a child's pail and dug sand. A child on a swing gets up only once the seat hangs
+  straight down, so it steps off rather than drops, and the empty seat swings out and comes to rest within seconds, its shadow with it.
 - **On day 12 the cordon walks the swing park's people out**: a child on their own feet, in two steps and a stand from
   four sides, with the head they played with; a grown-up as the crowd's walker (`WalkerFigure`) in their own coat.
 - **The bench beside a path is 48px long and faces any of the four ways** (`ParkKit`, `art/illustrated/park-benches/`);

@@ -166,6 +166,25 @@ func look() -> StringName:
 func next_change() -> float:
 	return _next_change
 
+## **The first moment from `from` on, in the seconds `run_to()` is told, at which whoever it is may get up**: `from` itself for
+## everybody but who swings, who sits on until the seat hangs straight down (`ParkSwing.hangs_straight()`), less than half a
+## swing more. It changes nothing.
+func gets_up_at(from: float) -> float:
+	if _kind != ParkPeople.Pose.CHILD_SWINGING:
+		return from
+	var at_pose := _pose
+	var starts := -INF
+	var ends := _pose_changes
+	var coming: Array[Held] = _coming.duplicate()
+	while ends <= from or not ParkSwing.hangs_straight(at_pose):
+		if coming.is_empty():
+			coming.append_array(_round)
+		var held: Held = coming.pop_front()
+		at_pose = held.pose()
+		starts = ends
+		ends += held.seconds()
+	return maxf(from, starts)
+
 ## Whoever it is gets up and goes: nothing of them changes any more, and what goes on is the seat of a swing, which
 ## swings out (`ParkSwing.swinging_out()`).
 func get_up() -> void:
