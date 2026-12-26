@@ -333,6 +333,7 @@ class ToolRefusalTests(HeadroomFixture):
             "tools/web-template/profile.args",
         ):
             shutil.copy2(ROOT / relative, repo / relative)
+        shutil.copytree(ROOT / "tools/web-template/patches", repo / "tools/web-template/patches")
         result = self.run_tool("tools/build-web-template.sh", cwd=repo)
         self.assert_refused(result, "tools/build-web-template.sh")
         self.assertFalse((repo / "build").exists())

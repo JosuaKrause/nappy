@@ -130,9 +130,10 @@ src/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	trash_kit.gd          the garbage's pictures: where each stands on its own and what it covers (TrashKit)
-	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, and what makes way for
-	                      a row put down later (GarbageSacks)
+	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, which of them stop her, and
+	                      what makes way for a row put down later (GarbageSacks)
 	taken_ground.gd       whether a piece of ground is free of what the day, the street and the houses have there,
+	                      whether something that stops her may stand on it,
 	                      and whether a picture would hide a chalk mark (TakenGround)
 	chalk_marks.gd        the tiles a chalk mark may stand on, one in from each alley's mouth, read off the map,
 	                      which hands them out (ChalkMarks)
@@ -406,7 +407,7 @@ src/
 	                      table and the settings of a row's parts
 	  event_def.gd          authored event data
 	  event_draft.gd        the one way a row is written: one statement per setting and part, then build()
-	  event_scenery_parts.gd registered bounds and atlas names for the source-art spans of pipe and crash scenery
+	  event_scenery_parts.gd registered bounds and atlas names for the source-art spans of the street musician's and the poster crew's moving parts
 	  event_catalogue.gd    every event, defined in code
 	  tutorial_lessons.gd   the lessons of each tutorial walk as data: the lesson numbers, the street and
 	                        sidewalk each row stands on, where its offers start and the mouth of the
@@ -424,6 +425,8 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  car_crash.gd          the car crash on each kind of street: its pictures, what it is solid on, where the
+	                        drivers and those looking on stand, and which picture of each shows when
 	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
 	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
 	                        and its ground
@@ -641,7 +644,7 @@ src/
 	                        spine, the roadblock guard's post, a warning's picture
 	  placement_pictures.gd the boxes of the pictures the day's placement asks about (`DrawnBoxes`): a
 	                        standing vehicle's, a person's, a filled sidewalk's people's
-	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
+	  event_scenery.gd      the street musician's and the poster crew's still spans, their moving parts laid between
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped
 	                         in order on its manager's physics tick (`step()`: proposed, checked, then
@@ -692,7 +695,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, the car crash, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -1199,8 +1202,8 @@ tools/
   pycheck.sh              ruff, mypy and the unit tests for the Python here
   check_layers.py         holds src/ to its layers; layer_map.py is the map, as data, and the
                           place a break that has to stand is listed
-  split-scenes.py         regenerate or check the static and moving SVG spans of the pipe and
-                          crash scenes and the busker and poster-crew figures,
+  split-scenes.py         regenerate or check the static and moving SVG spans of the
+                          busker and poster-crew figures, their
                           runtime registration and atlas membership; evidence metadata is an
                           explicit output rather than an ordinary regeneration side effect
   run.sh                  play; rebuilds the import cache first when a pull left it stale
@@ -1213,6 +1216,11 @@ tools/
   reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk, stripped, faces and plates covered
   remove-checkerboard.py  extract painted pixels from a checkerboard-background PNG
   export-web.sh           headless Web export into build/web/ -- release by default, or `debug`
+  build-web-template.sh   the release page's own build of Godot, without threads and unused modules and with
+                          one patch: a script's instance keeps which function a method's name means.
+                          The editor, the suites and the debug page run the stock engine
+  web-template/           its pins, options, patch and README, and browser-check.mjs, which plays the export
+  check-web-engine.sh     asks that engine who answers a method's name and fails on a wrong answer
   serve-web.sh            export-web.sh debug, then serve build/web/ over plain HTTP and print the URL
   release.sh              cut a release tag, which publishes its GitHub Release
   release-tags.py         the one reader of version tags, and what a deploy publishes
