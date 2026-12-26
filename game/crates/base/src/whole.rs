@@ -21,10 +21,26 @@ pub const fn shift_left(value: i64, by: u32) -> i64 {
 
 /// What is left of `value` over `by`, never below zero for a `by` over zero: Godot's `posmod`.
 pub fn posmod(value: i64, by: i64) -> i64 {
-    todo!()
+    if by == 0 {
+        // The engine reports it and goes on with nothing.
+        return 0;
+    }
+    let left = value % by;
+    if (left < 0 && by > 0) || (left > 0 && by < 0) {
+        left + by
+    } else {
+        left
+    }
 }
 
 /// `value` brought into `least..most` by whole turns of their distance: Godot's `wrapi`.
 pub fn wrapi(value: i64, least: i64, most: i64) -> i64 {
-    todo!()
+    let range = most - least;
+    if range == 0 {
+        return least;
+    }
+    least + ((value - least) % range + range) % range
 }
+
+#[cfg(test)]
+mod tests;
