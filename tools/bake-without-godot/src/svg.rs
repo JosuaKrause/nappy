@@ -8,11 +8,12 @@
 //!
 //! - **A fill that is one upright rectangle is snapped to whole pixels**, its edges rounded with a
 //!   half going up, and is not smoothed, a color and a gradient alike. A rectangle 0.7 wide can
-//!   vanish. In a clip path a half goes down.
+//!   vanish. In a clip path a half goes to the even pixel.
 //! - **Every other edge is smoothed by the share of the pixel the shape covers**, its points kept in
 //!   64ths of a pixel; a share of 1 in 255 is nothing.
 //! - **`shape-rendering` is not read**: `crispEdges` changes nothing.
-//! - A gradient on another shape is left to `resvg`'s painter.
+//! - A gradient on another shape is left to `resvg`'s painter; an upright rectangle is painted
+//!   here whatever its fill and its stroke are.
 //! - What none of this paints (a mask, a filter, a blend mode, an image, a text, a broken
 //!   reference, a name that is not known) stops the bake and is named (`unpainted.rs`).
 //!
@@ -109,7 +110,10 @@ impl Canvas {
         for node in group.children() {
             match node {
                 usvg::Node::Group(child) => self.child_group(child, transform)?,
-                usvg::Node::Path(path) if solid(path) || rectangle_in_gradient(path, transform) => {
+                usvg::Node::Path(path)
+                    if solid(path)
+                        || snapped_rectangle(path.data(), transform, false).is_some() =>
+                {
                     self.path(path, transform);
                 }
                 usvg::Node::Path(_) => self.path_by_resvg(node, transform),
@@ -365,17 +369,6 @@ fn shader(paint: &usvg::Paint, opacity: usvg::Opacity) -> Option<Shader<'static>
     }
 }
 
-/// Whether the path's fill is a gradient on a shape that is snapped to whole pixels, which
-/// `resvg`'s painter would leave soft.
-fn rectangle_in_gradient(path: &usvg::Path, transform: Transform) -> bool {
-    path.fill().is_some_and(|fill| {
-        matches!(
-            fill.paint(),
-            usvg::Paint::LinearGradient(_) | usvg::Paint::RadialGradient(_)
-        )
-    }) && snapped_rectangle(path.data(), transform, false).is_some()
-}
-
 /// Whether every paint of the path is one color.
 fn solid(path: &usvg::Path) -> bool {
     let color = |paint: &usvg::Paint| matches!(paint, usvg::Paint::Color(_));
@@ -438,12 +431,15 @@ fn snapped_rectangle(data: &Path, transform: Transform, clipping: bool) -> Optio
     )
 }
 
-/// A place rounded to a whole pixel from its 64ths. A half goes up in a fill and down in a clip
-/// path, as `ThorVG` rounds each.
+/// A place rounded to a whole pixel as `ThorVG` rounds it: in a fill from its 64ths with a half
+/// going up, in a clip path with a half going to the even pixel.
 #[allow(clippy::cast_possible_truncation, reason = "a place on a small canvas")]
 fn whole(place: f32, clipping: bool) -> i64 {
-    let half = if clipping { 31 } else { 32 };
-    ((place * 64.0) as i64 + half) >> 6
+    if clipping {
+        place.round_ties_even() as i64
+    } else {
+        ((place * 64.0) as i64 + 32) >> 6
+    }
 }
 
 #[allow(

@@ -72,13 +72,32 @@ fn a_rectangle_in_a_gradient_takes_whole_pixels_as_a_plain_one_does() {
 }
 
 #[test]
-fn a_clip_rectangle_on_a_half_pixel_takes_the_half_down() {
+fn a_rectangle_with_a_stroke_in_a_gradient_is_snapped_too() {
+    // Two stops: a gradient of one is read as a plain color.
     let p = svg(
-        r##"<clipPath id="c"><rect x="2.5" y="0" width="4" height="10"/></clipPath>
-        <g clip-path="url(#c)"><circle cx="5" cy="5" r="20" fill="#000"/></g>"##,
+        r##"<defs><linearGradient id="g"><stop offset="0" stop-color="#ff0000"/>
+        <stop offset="1" stop-color="#0000ff"/></linearGradient></defs>
+        <rect x="2.5" y="2.5" width="4" height="4" fill="#000" stroke="url(#g)"
+        stroke-width="0.2"/>"##,
     );
-    let row: Vec<u8> = (0..10).map(|x| alpha(&p, x, 5)).collect();
-    assert_eq!(row, [0, 0, 255, 255, 255, 255, 0, 0, 0, 0]);
+    // The fill is hard-edged; outside it there is only the thin stroke's own faint share.
+    assert_eq!(alpha(&p, 4, 3), 255);
+    assert!(alpha(&p, 2, 4) <= 64, "{}", alpha(&p, 2, 4));
+}
+
+#[test]
+fn a_clip_rectangle_on_a_half_pixel_takes_the_even_pixel() {
+    let row = |x: &str| {
+        let p = svg(&format!(
+            "<clipPath id=\"c\"><rect x=\"{x}\" y=\"0\" width=\"4\" height=\"10\"/></clipPath>\
+             <g clip-path=\"url(#c)\"><circle cx=\"5\" cy=\"5\" r=\"20\" fill=\"#000\"/></g>"
+        ));
+        (0..10).map(|x| alpha(&p, x, 5)).collect::<Vec<u8>>()
+    };
+    // Edges at 1.5 and 5.5 go up to 2 and 6; at 2.5 and 6.5 they go down to the same.
+    for x in ["1.5", "2.5"] {
+        assert_eq!(row(x), [0, 0, 255, 255, 255, 255, 0, 0, 0, 0], "{x}");
+    }
 }
 
 #[test]
