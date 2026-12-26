@@ -40,6 +40,8 @@ impl StreetsComingIn {
             let (had, covered) = (self.corridors[axis], self.bounds[axis]);
             let corridors = field.corridors_in_the_box(runs_up);
             let bounds = field.along_bounds(runs_up);
+            // The old game keeps both ends in a place, of 32 bits, and so does what it has covered.
+            let bounds = (f64::from(bounds.0 as f32), f64::from(bounds.1 as f32));
             self.corridors[axis] = corridors;
             self.bounds[axis] = bounds;
             if bounds.1 <= bounds.0 {

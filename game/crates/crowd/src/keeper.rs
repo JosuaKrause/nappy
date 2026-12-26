@@ -11,8 +11,9 @@
 mod coming_in;
 mod excitement;
 mod pockets;
+mod sources;
 
-use crate::cars::{CarFreeStart, Road};
+use crate::cars::{CarFreeStart, Road, SaysOfCars};
 use crate::walkers::{ClearGround, Curbs, Field, Places};
 use base::floats::maxf;
 use base::sort::sort_custom;
@@ -174,7 +175,7 @@ impl Keeper {
             next_walker: 0,
             next_car: 0,
             grounds: Grounds {
-                road: Road::default(),
+                road: Road::new(lattice),
                 curbs,
                 field: Field::new(map),
                 pockets: CrowdPockets::default(),
@@ -294,12 +295,43 @@ impl Keeper {
         self.grounds.road.rebuild_boxes(&[]);
     }
 
-    /// The first day begins without cars; said before [`Keeper::start_day`].
-    pub fn use_car_free_start(&mut self, route: &TutorialRoute, map: &CityMap) {
-        let mut start = CarFreeStart::for_route(route, map.lattice());
-        start.hold_now();
-        self.grounds.road.hold_entries(None);
-        self.car_free_start = Some(start);
+    /// The first day begins without cars along its `route`; every other day is told `None`, which takes the start away.
+    /// Said before [`Keeper::start_day`]. With a title in front of the day `holds_now` is false and her first step holds
+    /// the cars, so that the title keeps its traffic.
+    pub fn use_car_free_start(
+        &mut self,
+        route: Option<&TutorialRoute>,
+        map: &CityMap,
+        holds_now: bool,
+    ) {
+        self.car_free_start = route.map(|route| CarFreeStart::for_route(route, map.lattice()));
+        if holds_now
+            && let Some(start) = &mut self.car_free_start
+            && start.hold_now() == SaysOfCars::Hold
+        {
+            self.is_a_patch_held = false;
+            self.grounds.road.hold_entries(None);
+        }
+    }
+
+    /// She has been put into the world, or taken out of it: what she was to the crosswalks and to the cars is forgotten.
+    pub fn forget_her(&mut self, around: &mut AroundTheCrowd<'_>) {
+        self.wish.forget();
+        self.sort_by_kind();
+        let streets = &mut self.grounds.streets(around);
+        for &line in &self.cars {
+            self.bodies[line].be_told_of_her(streets, None);
+        }
+    }
+
+    /// Which crosswalks are hers, as the crowd follows it; the events' cars read the same answer.
+    pub fn crosswalk_wish(&self) -> &CrosswalkWish {
+        &self.wish
+    }
+
+    /// Every car standing in `area` is taken aside at once, seen or not: a cut of the view hides it.
+    pub fn park_cars_in(&mut self, around: &mut AroundTheCrowd<'_>, area: Rect) {
+        self.park_all(around, |now| area.has_point(now.place));
     }
 
     /// The field is the cut-out piece of the city there is.
@@ -409,6 +441,8 @@ impl Keeper {
             let crossing = lattice.cross_streets(runs_up);
             let corridors = self.grounds.field.corridors(runs_up, None);
             let along = self.grounds.field.along_bounds(runs_up);
+            // The old game keeps both ends in a place, of 32 bits.
+            let along = (f64::from(along.0 as f32), f64::from(along.1 as f32));
             let mut first = crossing.coordinate_at(along.0);
             if crossing.px_of(first) < along.0 {
                 first += 1;
@@ -513,10 +547,10 @@ impl Keeper {
         self.grounds.pockets.refresh(around.city);
         self.grounds.clear.refresh(around.city);
         if let (Some(start), Some(her)) = (&mut self.car_free_start, her) {
-            let was_over = start.is_over();
-            start.watch_her(her.place);
-            if start.is_over() && !was_over {
-                self.let_cars_in();
+            match start.watch_her(her.place) {
+                SaysOfCars::Hold => self.hold_new_cars(around, None),
+                SaysOfCars::LetIn => self.let_cars_in(),
+                SaysOfCars::Nothing => {}
             }
         }
         self.let_the_parked_in(around, delta);
@@ -726,7 +760,8 @@ impl Keeper {
     /// Whether the car on `line` has some of itself in the box it holds, and is not only too near to stop before it.
     fn stands_in_the_box(&self, lattice: &StreetLattice, line: usize) -> bool {
         let (now, lane) = (self.bodies[line].now(), self.bodies[line].lane());
-        if now.is_in_the_arc {
+        // In the arc of a turn at a junction; a half turn in the street holds no box of its own.
+        if now.is_in_the_arc && now.turn.is_some_and(|turn| turn.junction.x >= 0) {
             return true;
         }
         let crossing = lattice.cross_streets(lane.runs_up);
@@ -1527,6 +1562,10 @@ impl CarsMakeWay for Keeper {
         }
     }
     fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>) {
+        // The whole city's hold covers a patch's, which changes nothing while it stands.
+        if on.is_some() && self.grounds.road.holds_every_entry() {
+            return;
+        }
         self.is_a_patch_held = on.is_some();
         self.grounds.road.hold_entries(on);
         if self.is_a_patch_held {
