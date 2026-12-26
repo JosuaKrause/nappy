@@ -112,6 +112,9 @@ impl TreeSoFar {
     ) -> Vec<Cell> {
         for step in way.windows(2) {
             if self.parent_of[step[0]].is_none() {
+                // A way home ends at her street. One that went on from it could lead back to itself, and the colors
+                // would then be handed round without end.
+                debug_assert!(!self.home[step[0]], "a way goes on from her street");
                 self.parent_of[step[0]] = Some(step[1]);
                 self.parents.insert(step[0] as i64, step[1] as i64);
                 self.children[step[1]].push(step[0]);

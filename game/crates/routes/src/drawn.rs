@@ -15,7 +15,12 @@ pub(crate) fn key(x: i32, y: i32, runs_up: bool) -> StreetId {
 
 /// The streets with her door in the south front of the block `home` and the main road on the corridor `main_road`.
 pub(crate) fn streets(main_road: i64, home: Cell) -> CityDraft {
-    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    streets_of(&CitySizes::of_the_game(), main_road, home)
+}
+
+/// The same on streets and blocks of `sizes`.
+pub(crate) fn streets_of(sizes: &CitySizes, main_road: i64, home: Cell) -> CityDraft {
+    let lattice = StreetLattice::new(sizes, None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
         let at = lattice.offsets_at(tile);

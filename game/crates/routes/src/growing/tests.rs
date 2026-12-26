@@ -2,8 +2,10 @@
 //! the last night's spur takes ground no route should.
 
 use super::*;
-use crate::drawn::{key, lay_a_park, on, painted, stand_the_station, streets, wall_off};
-use base::{CellRect, StreetKind, TileType};
+use crate::drawn::{
+    key, lay_a_park, on, painted, stand_the_station, streets, streets_of, wall_off,
+};
+use base::{CellRect, CitySizes, OrderedMap, StreetKind, TileType};
 use facts::{CityDraft, CityMap, Tile, Today};
 
 const HOME: Cell = Cell::new(5, 5);
@@ -21,7 +23,11 @@ fn one(block: Cell) -> CellRect {
 
 /// Five parks round her door, with an alley through every fourth block between them, and the main road beside her.
 fn five_parks(seed: i64) -> CityMap {
-    let mut draft = streets(4, HOME);
+    five_parks_on(&CitySizes::of_the_game(), seed)
+}
+
+fn five_parks_on(sizes: &CitySizes, seed: i64) -> CityMap {
+    let mut draft = streets_of(sizes, 4, HOME);
     draft.generated_from(seed);
     for park in PARKS {
         lay_a_park(&mut draft, one(park));
@@ -58,13 +64,24 @@ fn is_in_a_box(map: &CityMap, cell: Cell) -> bool {
     map.lattice().junction_at(tile_of(map, cell)) != Cell::new(-1, -1)
 }
 
+/// The game's sizes, whose roads are seven tiles wide up the screen and six across, and the same streets round blocks of
+/// another depth: every rule of a tree holds on both.
+fn both_sizes() -> [CitySizes; 2] {
+    let square: OrderedMap<String, String> = [("block".to_string(), "10x10".to_string())]
+        .into_iter()
+        .collect();
+    [CitySizes::of_the_game(), CitySizes::read(&square)]
+}
+
 fn trees_of_many_cities(each: impl Fn(&CityMap, &Today, &RouteTree)) {
-    for seed in 0..12 {
-        let map = five_parks(seed);
-        let today = painted(&map, 3, &[]);
-        let tree = routes_for_day(on(&map, &today), 3, None);
-        assert_eq!(tree.branches().len(), PARKS.len(), "seed {seed}");
-        each(&map, &today, &tree);
+    for sizes in both_sizes() {
+        for seed in 0..12 {
+            let map = five_parks_on(&sizes, seed);
+            let today = painted(&map, 3, &[]);
+            let tree = routes_for_day(on(&map, &today), 3, None);
+            assert_eq!(tree.branches().len(), PARKS.len(), "seed {seed}");
+            each(&map, &today, &tree);
+        }
     }
 }
 
@@ -417,4 +434,126 @@ fn the_last_way_taken_in_ends_at_her_street_and_is_no_route_of_a_park() {
         let home = map.home_street();
         assert!([home.a(), home.b()].contains(&map.lattice().junction_at(tile_of(map, last))));
     });
+}
+
+/// One cell of a park's edge is touched once, and one of its junctions: a route that steps into a box of the park does not
+/// go round to another.
+#[test]
+fn a_route_is_in_no_more_than_one_junction_box_of_its_park_and_in_no_cell_twice() {
+    let in_a_box = std::cell::Cell::new(0);
+    trees_of_many_cities(|map, _, tree| {
+        for branch in tree.branches() {
+            let edge = map.calm_edge(branch.area).expect("a park has an edge");
+            for route in &branch.routes {
+                let boxes: OrderedSet<Cell> = route
+                    .iter()
+                    .map(|cell| map.lattice().junction_at(tile_of(map, *cell)))
+                    .filter(|junction| edge.junctions().contains(junction))
+                    .collect();
+                assert!(boxes.len() <= 1, "{:?}", branch.area);
+                in_a_box.set(in_a_box.get() + boxes.len());
+                let cells: OrderedSet<Cell> = route.iter().copied().collect();
+                assert_eq!(cells.len(), route.len());
+            }
+        }
+    });
+    assert!(
+        in_a_box.get() > 0,
+        "no route stepped into a box of its park"
+    );
+}
+
+/// The streets of the walk are those a route runs through: a street that holds only the end of one, beside a park, is none,
+/// and her own street, which every route ends at, is none either.
+#[test]
+fn the_walk_runs_through_streets_and_not_onto_an_end_or_her_own() {
+    let only_ends = std::cell::Cell::new(0);
+    trees_of_many_cities(|map, _, tree| {
+        let mut through: OrderedSet<StreetId> = OrderedSet::new();
+        let mut ends: OrderedSet<StreetId> = OrderedSet::new();
+        for route in tree.branches().iter().flat_map(|branch| &branch.routes) {
+            for (index, cell) in route.iter().enumerate() {
+                if let Some(street) = street_at(map, *cell) {
+                    if index == 0 {
+                        ends.insert(street);
+                    } else {
+                        through.insert(street);
+                    }
+                }
+            }
+        }
+        let walk = &tree.found().streets;
+        assert!(through.iter().all(|street| walk.contains(street)));
+        assert!(!walk.contains(&map.home_street().key()));
+        for street in ends.iter().filter(|street| !through.has(street)) {
+            assert!(!walk.contains(street), "{street:?}");
+            only_ends.set(only_ends.get() + 1);
+        }
+    });
+    assert!(only_ends.get() > 0, "no street holds only an end");
+}
+
+/// Ways of two parks join and share the stretch home, which is what makes it a tree: branches that share nothing would
+/// give the day no place where all have to pass. Every node carries a branch there is.
+#[test]
+fn the_ways_of_different_parks_share_ground() {
+    trees_of_many_cities(|_, _, tree| {
+        let of_node = &tree.found().branches_of_node;
+        let count = tree.branches().len() as i64;
+        let mut shared = 0;
+        for (_, colors) in of_node.iter() {
+            assert!(!colors.is_empty() && colors.iter().all(|color| (0..count).contains(color)));
+            shared += i64::from(colors.len() > 1);
+        }
+        assert!(shared > 0, "no stretch is carried by two parks");
+        let on_the_routes: usize = tree
+            .branches()
+            .iter()
+            .flat_map(|branch| &branch.routes)
+            .map(Vec::len)
+            .sum();
+        assert!(tree.cells().len() < on_the_routes);
+    });
+}
+
+/// A route to a park is not stable across days: the run's fourteen days each grow a tree of their own.
+#[test]
+fn every_day_of_the_run_grows_a_tree_of_its_own() {
+    let map = five_parks(5);
+    let today = painted(&map, 3, &[]);
+    let mut trees: Vec<Vec<Cell>> = Vec::new();
+    for day in 1..=tuning::RUN_LENGTH_DAYS {
+        let mut cells = routes_for_day(on(&map, &today), day, None).cells();
+        cells.sort_by_key(|cell| (cell.x, cell.y));
+        assert!(!trees.contains(&cells), "day {day}");
+        trees.push(cells);
+    }
+}
+
+/// The door the last night sends her to stands on the street beside hers, west of it, and the only park is east: the
+/// shortest way from the door to the tree is along her own sidewalk. **The spur goes round**, since a way across her
+/// street would give one of its nodes a next node on the way home, and leave a hole in the way taken in.
+#[test]
+fn the_spur_keeps_off_the_street_of_her_door() {
+    for seed in 0..6 {
+        let mut draft = streets(1, HOME);
+        draft.generated_from(seed);
+        lay_a_park(&mut draft, one(Cell::new(8, 5)));
+        stand_the_station(&mut draft, CellRect::new(3, 5, 2, 1), Cell::new(4, 5));
+        let map = draft.finish();
+        let today = painted(&map, tuning::POWER_STATION_DAY, &[]);
+        let tree = routes_for_day(on(&map, &today), tuning::POWER_STATION_DAY, None);
+        let mut door = map.power_station_door_tiles().cells();
+        assert!(door.any(|tile| tree.carries_a_route(tile)), "seed {seed}");
+        let found = tree.found();
+        for node in &found.home_nodes {
+            assert!(!found.parents.has(node), "seed {seed}: {node}");
+        }
+        for way in &found.adopted {
+            for step in way.windows(2) {
+                let away = step[1] - step[0];
+                assert_eq!(away.x.abs() + away.y.abs(), 1, "seed {seed}");
+            }
+        }
+    }
 }
