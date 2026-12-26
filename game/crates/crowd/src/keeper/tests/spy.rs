@@ -23,6 +23,8 @@ pub(super) struct Spy {
     pub seats: bool,
     /// What it gives wherever it is asked.
     pub gives: f64,
+    /// Whether it waits for people once it has been told of its junction, as a car does that finds somebody there.
+    pub then_waits: bool,
 }
 
 impl Spy {
@@ -37,6 +39,7 @@ impl Spy {
             asks: true,
             seats: true,
             gives: 0.0,
+            then_waits: false,
         }
     }
     fn say(&self, what: String) {
@@ -140,6 +143,7 @@ impl CrowdBody for Spy {
     }
     fn be_told_of_the_junction(&mut self, is_free_but_for_people: bool, is_red: bool) {
         self.say(format!("junction {is_free_but_for_people} {is_red}"));
+        self.body.now.waits_for_people |= self.then_waits;
     }
     fn make_way_for(&mut self, _: &mut Streets<'_>, her: Vec2, going: Vec2) {
         self.say(format!("make_way {her:?} {going:?}"));
