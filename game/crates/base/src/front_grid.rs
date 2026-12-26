@@ -1,5 +1,6 @@
 //! Replaces `src/city/front_grid.gd`.
 
+use crate::floats::floori;
 use crate::tuning;
 
 pub const TILE: f64 = tuning::TILE_SIZE as f64;
@@ -43,51 +44,54 @@ impl FrontGrid {
     ///
     /// Where a caller has none of its own: `bay_tiles` is `BAY_TILES`, `floor_tiles` is `FLOOR_TILES`.
     pub fn new(bay_tiles: i64, floor_tiles: i64) -> Self {
-        todo!()
+        Self {
+            bay_tiles: bay_tiles.max(1),
+            floor_tiles: floor_tiles.max(1),
+        }
     }
 
     /// How wide a bay is, in pixels.
     pub fn bay_width(&self) -> f64 {
-        todo!()
+        self.bay_tiles as f64 * TILE
     }
 
     /// How high a floor is, in pixels.
     pub fn floor_height(&self) -> f64 {
-        todo!()
+        self.floor_tiles as f64 * TILE
     }
 
     /// How many bays a shop is wide.
     pub fn shop_bays(&self) -> i64 {
-        todo!()
+        SHOP_BAYS
     }
 
     /// How wide `bays` bays are, in pixels.
     pub fn width_of(&self, bays: i64) -> f64 {
-        todo!()
+        bays as f64 * self.bay_width()
     }
 
     /// How many bays a lot `tiles` tiles wide has: the whole ones, none on a lot narrower than a bay.
     pub fn bays_in(&self, tiles: i64) -> i64 {
-        todo!()
+        floori(tiles as f64 / self.bay_tiles as f64)
     }
 
     /// How many floors a wall `rows` tiles high has: the whole ones, none under a wall lower than a floor.
     pub fn floors_in(&self, rows: i64) -> i64 {
-        todo!()
+        self.floor_of_tile(rows)
     }
 
     /// How many tiles `bays` bays span.
     pub fn tiles_of_bays(&self, bays: i64) -> i64 {
-        todo!()
+        bays * self.bay_tiles
     }
 
     /// How many tiles `floors` floors stand on each other.
     pub fn tiles_of_floors(&self, floors: i64) -> i64 {
-        todo!()
+        floors * self.floor_tiles
     }
 
     /// The floor that tile row `row` of the wall, from the ground, is in.
     pub fn floor_of_tile(&self, row: i64) -> i64 {
-        todo!()
+        floori(row as f64 / self.floor_tiles as f64)
     }
 }
