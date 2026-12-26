@@ -2,8 +2,7 @@
 //! the bit: the cities and the trees `game/recordings/facts/routes.gd` wrote, read here, and asked what it asked
 //! (`routes_questions.gd`), in the same order.
 //!
-//! `OLD_GAME_ANSWERS` names another folder than the checked-in one. In a run with `SAY_THE_COST` set the time that a tree
-//! and its corridor take to be made from what was found is told as well.
+//! `OLD_GAME_ANSWERS` names another folder than the checked-in one.
 
 #[allow(
     dead_code,
@@ -40,13 +39,13 @@ fn a_days_routes_answer_as_the_old_game_does() {
         let map = folder.city(seed, &lattice);
         let found = folder.routes(seed);
         let mut lines = found.iter();
-        let city = City {
-            rows: EventCatalogue::new(
+        let city = City::new(
+            &map,
+            EventCatalogue::new(
                 &EventCatalogue::shipped_charger_timing(),
                 &Rc::new(lattice.clone()),
             ),
-            map: &map,
-        };
+        );
         let walks: Vec<Option<TutorialRoute>> = (0..2)
             .map(|_| lines.next().expect("a city's walks come first"))
             .map(|line| files::walk(line).map(|laid| TutorialRoute::laid(laid, &map)))
@@ -94,20 +93,10 @@ fn ask_of_a_day(
         asking.ask(&format!("{name} {seed} {day}"), question);
     };
     let (grown, found) = files::routes(routes);
-    let begun = std::time::Instant::now();
     let grid = Rc::new(ReachabilityGrid::build(now, Some(Mover::ground())));
-    let built = begun.elapsed();
     let her_grid = ReachabilityGrid::build(now, None);
-    let begun = std::time::Instant::now();
-    let corridor = Corridor::new(found.clone(), Rc::clone(&grid), city.map);
-    let tree = RouteTree::grown(grown, Rc::clone(&grid), corridor, city.map);
-    if std::env::var_os("SAY_THE_COST").is_some() {
-        println!(
-            "city {seed}, day {day}: {} us to make what is read of the routes, {} for a grid",
-            begun.elapsed().as_micros(),
-            built.as_micros()
-        );
-    }
+    let corridor = Corridor::new(found.clone(), Rc::clone(&grid), now.map);
+    let tree = RouteTree::grown(grown, Rc::clone(&grid), corridor, now.map);
     assert_eq!(tree.corridor().found(), &found);
     ask("the grid of the routes", &mut |_, o| {
         city.whole_grid(o, &grid)

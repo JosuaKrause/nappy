@@ -24,8 +24,8 @@ const LESSONS: [Lesson; 7] = [
 
 /// What every question is asked over.
 pub struct City<'a> {
-    pub map: &'a CityMap,
-    pub rows: EventCatalogue,
+    map: &'a CityMap,
+    rows: EventCatalogue,
 }
 
 /// Many answers as one number that each of them, and the order they come in, goes into.
@@ -99,7 +99,11 @@ fn plan(o: &mut Answers, plan: &EventPlan) {
     o.rect(plan.shut_ground().bounds(0.0));
 }
 
-impl City<'_> {
+impl<'a> City<'a> {
+    pub fn new(map: &'a CityMap, rows: EventCatalogue) -> Self {
+        Self { map, rows }
+    }
+
     /// Each tile, a tile round the map's edge too, row by row.
     fn row_of_tiles(&self) -> impl Iterator<Item = impl Iterator<Item = Cell>> {
         let size = self.map.size_in_tiles();
