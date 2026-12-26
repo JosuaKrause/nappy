@@ -684,6 +684,15 @@ func _ready() -> void:
 		_hand_the_streets_her()
 		return
 	_open_the_title()
+	if config.asks_for_the_walking_trial():
+		_hand_over_to_the_walking_trial()
+
+## `?debug=1&trial=walking`: the walking people of the trial wait at the tree's root for this title to be seen, then take this
+## scene off and are timed alone (`src/dev/walking_trial.gd`). Loaded here and not preloaded, so that no other boot reads it.
+func _hand_over_to_the_walking_trial() -> void:
+	var script: GDScript = load("res://src/dev/walking_trial.gd")
+	var trial: Node = script.new(get_tree().unload_current_scene, _lattice)
+	get_tree().root.add_child.call_deferred(trial)
 
 ## **The escape opens on its section's brief**, the screen a day's continue would otherwise lead to
 ## — **unless it is a genuinely resumed escape** (`resumed_from_disk`, which `_ready()` reads off

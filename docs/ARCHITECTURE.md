@@ -1127,6 +1127,9 @@ src/
 	recipe_crowd_watch.gd a scene recipe's `crowd` observation: what moved in the picture over
 	                       the whole play, handed the counts tick by tick by the recipe's runtime
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
+	walking_trial.gd      ?debug=1&trial=walking: once the title is seen it takes the game off and times the trial's
+	                       walking people in the page's own engine, for the start page of `trials/`; no other boot loads it
+	walking_slice.gd      the part of the crowd's step that trial compares, on the game's own walkers
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
   seeded_order.gd         an order of things drawn from their names, even over many cities, which an order by the raw hash of a text is not (SeededOrder)
@@ -1322,7 +1325,7 @@ flags": "on the published site behind debug=1 we'd want some of the debug flags 
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
 `?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`, `?daylength=`,
-`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, the settings a run is
+`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, `?trial=walking` (the page's alone), the settings a run is
 started on (the city's sizes, `?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=` and `?roof-reach=`, and
 `?up-the-screen=`) and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
