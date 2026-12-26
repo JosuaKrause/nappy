@@ -2,10 +2,11 @@
 //! Replaces `src/crowd/clear_ground.gd`.
 //!
 //! **It is worked out in whole as the day's record changes, and round the bodies alone as one is put down or taken away**:
-//! that happens while she walks, and all tiles of a city in one step would be a hitch. The old game works a tile out when it
-//! is first asked for; the answers are the same.
+//! that happens while she walks, and all tiles of a city in one step would be a hitch. A body shuts lanes beside it too,
+//! and those lie in its own street, so the ground a street's width round what came or went is worked out again. The old
+//! game works a tile out when it is first asked for; the answers are the same.
 
-use base::{Cell, crowd_numbers};
+use base::{Cell, CellRect, OrderedSet, crowd_numbers};
 use facts::{CityNow, Mover, WorldMap};
 use ports::ClearRuns;
 
@@ -14,8 +15,8 @@ pub struct ClearGround {
     /// By tile, row by row, the kinds nothing stops there: [`ClearGround::WALKER`], `CAR_VERTICAL`, `CAR_HORIZONTAL`.
     bits: Vec<u8>,
     size: Cell,
-    /// What a body lay on when this was worked out last.
-    under_bodies: Vec<Cell>,
+    /// What the bodies stood on when this was worked out last.
+    under_bodies: OrderedSet<Cell>,
     built_from: Option<(i64, i64)>,
     stops: [Mover; 4],
 }
@@ -25,7 +26,7 @@ impl Default for ClearGround {
         Self {
             bits: Vec::new(),
             size: Cell::ZERO,
-            under_bodies: Vec::new(),
+            under_bodies: OrderedSet::new(),
             built_from: None,
             stops: [
                 Mover::of(Mover::CLOSED),
@@ -40,12 +41,25 @@ impl Default for ClearGround {
 impl ClearGround {
     /// The number of a walker among the kinds, beside those of a car in `base::crowd_numbers`.
     pub const WALKER: i64 = 1;
-    /// The layers a body put down is written on that a kind here is stopped by.
-    const BODIES: i64 = Mover::WALKER_GROUND | Mover::LANES_UP | Mover::LANES_ACROSS;
-
     fn line_of(&self, tile: Cell) -> Option<usize> {
         let is_on_it = tile.x >= 0 && tile.y >= 0 && tile.x < self.size.x && tile.y < self.size.y;
         is_on_it.then(|| usize::try_from(tile.y * self.size.x + tile.x).expect("both are above 0"))
+    }
+
+    /// The ground round each body that came or went, those that touch taken together.
+    fn changed_since(&self, city: CityNow<'_>, under_now: &OrderedSet<Cell>) -> Vec<CellRect> {
+        let came = under_now.iter().filter(|tile| !self.under_bodies.has(tile));
+        let went = self.under_bodies.iter().filter(|tile| !under_now.has(tile));
+        let wide = i32::try_from(city.map.lattice().widest_street()).expect("a street is narrow");
+        let mut around: Vec<CellRect> = Vec::new();
+        for tile in came.chain(went) {
+            let its = CellRect::at(*tile, Cell::ONE).grow(wide);
+            match around.iter_mut().find(|other| other.has_cell(*tile)) {
+                Some(other) => *other = other.merge(its),
+                None => around.push(its),
+            }
+        }
+        around
     }
 
     fn work_out(&self, city: CityNow<'_>, tile: Cell) -> u8 {
@@ -81,12 +95,13 @@ impl ClearRuns for ClearGround {
         let size = city.size_in_tiles();
         let is_the_same_day =
             self.size == size && self.built_from.is_some_and(|(the_day, _)| the_day == now.0);
-        let under_now: Vec<Cell> = city.tiles_shut_to(Self::BODIES).iter().copied().collect();
+        let under_now = city.tiles_shut_to(Mover::BODIES);
         if is_the_same_day {
-            let before = std::mem::take(&mut self.under_bodies);
-            for tile in before.iter().chain(&under_now) {
-                if let Some(line) = self.line_of(*tile) {
-                    self.bits[line] = self.work_out(city, *tile);
+            for around in self.changed_since(city, &under_now) {
+                for tile in around.cells() {
+                    if let Some(line) = self.line_of(tile) {
+                        self.bits[line] = self.work_out(city, tile);
+                    }
                 }
             }
         } else {

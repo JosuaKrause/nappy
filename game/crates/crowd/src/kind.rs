@@ -42,10 +42,16 @@ pub trait LaneKind {
     fn dress(&mut self, seen: &mut CrowdSeen, roll: i64) {
         seen.dress = roll;
     }
-    /// Its picture goes on by a step that covered so much: its stride, the way it is drawn in, whether it stands and how
-    /// it holds itself then, whether it is shown. The body calls it at the end of every step, also of one nobody saw
-    /// (`is_seen` false), whose way is made up for when it is seen again.
+    /// It comes in anew at the field's edge, where it may be somebody else to look at. It has its rolled coat again as this
+    /// is asked.
+    fn come_in_anew(&mut self, _seen: &mut CrowdSeen, _roll: i64) {}
+    /// Its picture goes on by `covered`: its stride, its wheels, how it holds itself. The body calls it once the kind's call
+    /// that said so ([`LaneBody::picture_goes_on`]) has returned, and for the steps gone by a plan. `is_seen` is whether the
+    /// last picture had it: one nobody sees has its way made up for as it is seen again.
     fn go_on_in_its_picture(&mut self, _seen: &mut CrowdSeen, _covered: Vec2, _is_seen: bool) {}
+    /// The end of a whole step: the way it is drawn in, whether it stands and how, by where it goes now
+    /// ([`CrowdSeen::velocity`], and `lane` for what it steers across). `is_seen` is whether this picture has it.
+    fn face_in_its_picture(&mut self, _seen: &mut CrowdSeen, _lane: &LaneNow, _is_seen: bool) {}
 
     // ---- where it may be
     /// Where across a street its lanes lie at this tile along it, in tiles.
@@ -130,7 +136,7 @@ pub trait LaneKind {
     fn entry_room(&self, _city: CityNow<'_>, _lane: &LaneNow, _at_the_foot: bool) -> f64 {
         0.0
     }
-    fn hide_its_entry(&mut self, _body: &mut dyn LaneBody, _city: CityNow<'_>) {}
+    fn hide_its_entry(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>) {}
     fn has_left_the_map(&self, city: CityNow<'_>, lane: &LaneNow, limit: f64) -> bool;
     /// Whether it has room where it was rolled: in its lane, from who crosses it, and ahead.
     fn has_room_here(&self, _body: &dyn LaneBody, _streets: &Streets<'_>) -> bool {
@@ -161,7 +167,7 @@ pub trait LaneKind {
         delta: f64,
     ) -> bool;
     /// How fast it goes in this step, and how it is seen to go.
-    fn paced(&self, speed: f64) -> f64 {
+    fn paced(&self, _lane: &LaneNow, _streets: &Streets<'_>, speed: f64) -> f64 {
         speed
     }
     fn paced_velocity(&self, _lane: &LaneNow, _streets: &Streets<'_>, moving: Vec2) -> Vec2 {
@@ -220,10 +226,11 @@ pub trait LaneKind {
     fn let_steps_pass(&mut self, _steps: u32) {}
 
     // ---- what the keeper tells it, before the step
-    /// How it goes past her. The answer is kept and given back as [`LaneKind::past_her`] until the next.
+    /// How it goes past her, whose way it may already change: keeping over for her moves where its turn begins, which others
+    /// read in the same step. The answer is kept and given back as [`LaneKind::past_her`] until the next.
     fn go_past_her(
         &mut self,
-        _body: &dyn LaneBody,
+        _body: &mut dyn LaneBody,
         _streets: &Streets<'_>,
         _her: &HerOnTheStreet,
     ) -> PastHerAnswer {

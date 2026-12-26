@@ -54,4 +54,4 @@ mod walkers;
 
 pub use cars::{Arcs, Road};
 pub use keeper::{DayOfTheCrowd, Keeper};
-pub use walkers::{Body, ClearGround, Curbs, Field, Huts, Kit, Places, Walker};
+pub use walkers::{Body, ClearGround, CurbGrounds, Curbs, Field, Huts, Kit, Places, Walker};

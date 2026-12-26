@@ -16,7 +16,6 @@ mod road;
 mod strike;
 mod turn;
 
-#[expect(unused_imports, reason = "the kit makes it once it has a body")]
 pub use car::Car;
 pub use free_start::CarFreeStart;
 pub use road::Road;
