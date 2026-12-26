@@ -23,11 +23,11 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import fall  # noqa: E402  (sets where the others are found)
 import bench  # noqa: E402
 import broken  # noqa: E402
+import fall  # noqa: E402  (sets where the others are found)
 import house  # noqa: E402
-from bench import EDGE, FINE, C, Picture, Rendered, outlines, rgb, smaller  # noqa: E402
+from bench import EDGE, FINE, Picture, Rendered, outlines, rgb, smaller  # noqa: E402
 from drawing import INK, shifted  # noqa: E402
 from pieces import save, thing_picture  # noqa: E402
 

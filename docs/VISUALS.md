@@ -4,7 +4,7 @@
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
 registration as evidence. Rooftop equipment and fallen trees are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main, the fallen house fronts and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
@@ -166,6 +166,20 @@ colors and 1.4 MB by number, one byte a pixel in place of four. What stands stil
   item and the draw order of any other picture.
 - **The page has to reach the card as it was baked**, gray and with no smaller copies of itself; `tests/test_atlas_library.gd`
   holds that and reads the colors back.
+
+## A fallen house front
+
+**The heap lies on the ground right under the gap its wall left** (inbox #2800 in brisk-alpaca). A house shows its front in the lowest
+`floors` times 64 px of its lot and its roof above that, so a roof is drawn as much farther up the screen than the ground under it as the
+house is high, and every side follows from it (`FallenWall`):
+
+- **A west or an east wall** leaves a gap in the roof's side edge, `floors` times 64 px farther up the screen than the heap. At three
+  floors the two do not meet, and the edge between them is torn down to the heap.
+- **A south wall** is the front itself: it stands open floor by floor over the heap at its foot, the windows beside the break empty and
+  the lowest boarded.
+- **A north wall** leaves its gap in the roof's far edge, and what shows past that edge is the ground right behind the wall. There the heap lies.
+
+A wall that fell outward leaves no brick on its roof. A heap is as deep on the sidewalk under a roof as on the other one.
 
 ## When a page loads
 

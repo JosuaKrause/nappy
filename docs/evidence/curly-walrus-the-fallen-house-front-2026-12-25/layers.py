@@ -99,7 +99,7 @@ def main():
     icon = Image.fromarray(np.rint(whole * 255).astype(np.uint8), "RGBA")
     icon.resize((icon.width // 2, icon.height // 2), Image.Resampling.BOX).save(options.out / "icon.png", optimize=True)
     for which in "abc":
-        shutil.copy(Path(__file__).parent / "pictures" / f"window_{which}.png", options.out)
+        shutil.copy(options.renders / f"window_{which}.png", options.out)
     (options.renders / "falls.json").write_text(json.dumps(points, indent=1) + "\n")
 
 

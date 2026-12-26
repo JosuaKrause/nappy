@@ -119,6 +119,15 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+HOUSE_FALLS = "curly-walrus-the-fallen-house-front-2026-12-25"
+# Every picture on the light wall (6) and on the dark one (7), which its bricks are told from the rest of it by.
+FALLEN_FRONTS = (
+    *(f"heap_front_{side}_{wall}" for wall in (6, 7) for side in ("north", "south", "west", "east")),
+    *(f"gap_front_{side}_{wall}" for wall in (6, 7) for side in ("north", "west", "east")),
+    *(f"gap_front_{side}_{wall}_torn" for wall in (6, 7) for side in ("west", "east")),
+    *(f"open_front_{floors}_{wall}" for wall in (6, 7) for floors in (1, 2, 3)),
+    *(f"window_{which}" for which in "abc"),
+)
 LEAF_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 ROADBLOCKS = "curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24"
 ARMY_AND_BOOM = "curly-walrus-the-army-barriers-and-the-boom-2026-12-24"
@@ -1276,6 +1285,24 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("water-main-in-colors/*.png", "burst-water-main"),),
         ("burst-water-main/*.png",),
+    ),
+    Family(
+        "house-falls",
+        "the fallen house fronts: heaps, gaps and open fronts, each as its bricks and the rest; about an hour",
+        (
+            Blender(
+                _record(HOUSE_FALLS, "make.py"),
+                (*_out("falls"), "--samples", "16", "--only", *FALLEN_FRONTS),
+                card=True,
+            ),
+            Python(
+                _record(HOUSE_FALLS, "layers.py"),
+                ("--renders", "{work}/falls", *_out("falls-in-layers")),
+                ("numpy==2.3.5", "pillow==12.0.0"),
+            ),
+        ),
+        (Take("falls-in-layers/*.png", "house-falls"),),
+        ("house-falls/*.png",),
     ),
 )
 

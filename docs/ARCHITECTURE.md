@@ -189,6 +189,9 @@ src/
 	block_layout.gd       one block's carves, also fixed at generation
 	city_state.gd         run-scoped: how far along each arc the run has got
 	building.gd           one lot, assembled from 32px facade and roof tiles
+	wall_fall.gd          one wall of a house that can fall into the street before it: which, where, its color
+	fall_places.gd        every such wall by its street, as the standing houses say it at dawn
+	fallen_wall.gd        what is left of the house where a wall fell, laid over it
 	building_facade.gd    where a building's front has its wall, windows, entrance, shops and roof
 	                      equipment (`BuildingFacade`), a value the building answers of itself and
 	                      the city's fronts answer for the sidewalk before it

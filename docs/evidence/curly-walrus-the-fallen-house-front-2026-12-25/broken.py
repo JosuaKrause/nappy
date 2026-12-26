@@ -199,7 +199,7 @@ def masonry(scene, chance, broken, left, right):
                     continue
                 far = abs(middle - inner)
                 patch = any(math.hypot(middle - x, (z - h) * C) < r for x, h, r in patches)
-                if abs(middle) > HALF + 13 or not patch and far > 4 and chance.random() < far / 15.0:
+                if abs(middle) > HALF + 13 or (not patch and far > 4 and chance.random() < far / 15.0):
                     continue
                 scene.thing(1.5 if far < 5 else 0.0, 0.3)
                 color = chance.choice((worn, worn, light, brick)) if patch else chance.choice((brick, brick, light, dark))

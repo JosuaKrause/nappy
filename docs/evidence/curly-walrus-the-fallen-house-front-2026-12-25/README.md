@@ -2,7 +2,7 @@
 
 For the queue entry curly-walrus, the item the-fallen-house-front-and-wall. The player of the first models: "the one for the north wall
 looked good" · "The one for the South Wall doesn't read correctly" · "the East West ones have the rubble at the wrong position" · "The
-rubble goes where the gap would be on the ground" (inbox #2800 in brisk-alpaca). Nothing in the game changes here.
+rubble goes where the gap would be on the ground" (inbox #2800 in brisk-alpaca).
 
 **Claim.** Whichever wall of a house falls, its heap lies on the ground right under the gap it left, by one rule for all sides, shuts the
 street there from wall to wall, and has the color of its house's bricks.
@@ -14,7 +14,6 @@ the game's own closed road's and are not in these pictures.
 | Picture | What it shows |
 |---|---|
 | `front-north-and-south.webp` | The north wall of the house below fallen, and the front of the house above |
-| `front-west-before-and-now.webp`, `front-east-before-and-now.webp` | The heap beside its gap, as the first model had it, and on the ground under it |
 | `front-west-side-edge-whole-or-torn.webp` | A house of three floors, its roof's edge whole below the gap, and torn down to the heap |
 | `wall-on-four-sides.webp` | The fallen wall, lower and with no windows in it, the rooms behind it bare |
 | `open-front-close.webp` | The open front three times as large as on the screen |
@@ -51,15 +50,13 @@ to the heap. The builder's pick is the torn one at three floors and the whole on
   `docs/reference/house-abandoned-open-windows-01.jpg` and `-02.jpg`.
 - **The roof** is torn back over the rooms, with its boards and its covering hanging; no brick lies on it, since the wall fell outward.
 
-## For putting it into the game
+## In the game
 
-- **West and east**: of 37 and 22 places in this city that would do (a gap 116 long, no roof unit in it or right before it, 80 from the
-  crossings), most houses have one. **South**: 2 places, since the probe asks for two bays with windows alone, no door in the bay beside them,
-  no shop and no fire escape. A house chosen before its windows and door are dealt could be dealt them to suit.
-- The gap is a child of the building under its roof units; the open front is one over the front, and
-  nothing may move behind that house's windows (`RoomRunner`), which would show through the empty ones; the probe hides it.
-- The heap sorts 24 pixels below its middle on a street running up and 118 on one running across, as the first models did.
-- Pictures still to render: the other colors of brick, and the open front of two floors and of one more than three.
+`north-and-south.webp`, `west-and-east.webp` and `at-dusk.webp` are the running game at day 9, branch art-curly-walrus-the-fallen-house-front at
+de509d2c0804f19d4e69c329cd136548063e8cdb, she beside each, as large as on the screen: north seed 46, south seed 33, west and east seed 21, dusk seed 21 with 0.06 of the
+daylight left. The crowd is taken off the streets and each is cut to leave out old drawings; nothing else is changed.
+`curly_walrus_fallen_front_in_the_game_shots.gd` under `tests/probes/` takes them, and `curly_walrus_fallen_fronts.gd` counts the falls. The game's
+pictures are made by `tools/render-models.sh house-falls`: `make.py` on a light and a dark wall, `layers.py` cuts each into its two.
 
 ## Make it again
 
@@ -74,5 +71,5 @@ PICTURES=DIR/pictures SHOTS=DIR/shots TAKE="front:west:5" godot --path . --resol
 uv run python $here/sheets.py --shots DIR/shots --out $here --take front-west-5 --as one.webp
 ```
 
-`make.py --help` names every picture; with no `TAKE` the probe prints the places that would do. `sheets.sh` has the lines the pictures here
-were put together with. `pictures/` holds the renders.
+`make.py --help` names every picture; with no `TAKE` the probe prints the places that would do. `sheets.sh` has the lines the pictures of
+the model were put together with.

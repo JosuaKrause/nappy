@@ -80,18 +80,25 @@ func _take(t: TestRunner, seed_of_it: int, taken: Dictionary[int, bool]) -> void
 
 ## She walks up to the heap, against it and along it into the road, the view standing still round `view`.
 func _walk(t: TestRunner, her: Stroller, camera: Camera2D, view: Vector2) -> void:
-	her.reset_at(her.global_position + Vector2(-90.0, 0.0), Vector2.RIGHT)
+	her.reset_at(her.global_position + Vector2(-40.0, 0.0), Vector2.RIGHT)
 	her.set_physics_process(true)
+	# A camera of its own, since hers looks ahead of her.
+	var still := Camera2D.new()
+	still.zoom = camera.zoom
+	still.position = view
+	still.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.get_parent().add_child(still)
+	still.make_current()
+	await _pass(t, 5)
 	var from := Engine.get_frames_drawn()
-	for held: Array in [["move_right", 150], ["move_down", 110], ["move_right", 50]]:
+	for held: Array in [["move_right", 55], ["move_down", 75], ["move_right", 35]]:
 		Input.action_press(held[0] as String)
 		for tick: int in held[1]:
-			camera.offset = view - her.global_position
-			camera.reset_smoothing()
 			await t.get_tree().physics_frame
 		Input.action_release(held[0] as String)
 	print("CLIP %d to %d" % [from, Engine.get_frames_drawn()])
-	camera.offset = Vector2.ZERO
+	camera.make_current()
+	still.free()
 
 func _pass(t: TestRunner, ticks: int) -> void:
 	for tick in ticks:
