@@ -14,6 +14,13 @@ const UNEVEN := {"block": "10x10", "streets-up": "80,128", "streets-across": "72
 
 
 func _initialize() -> void:
+	# In a checkout whose atlases are not baked the trees and other things have no body, silently, and every answer
+	# about them is wrong.
+	var bake := ProjectSettings.globalize_path("res://tools/bake-atlases.sh")
+	if OS.execute(bake, ["--check"]) != 0:
+		printerr("cities.gd: the atlases are not baked. Run tools/check.sh first. Nothing was written.")
+		quit(1)
+		return
 	var words := OS.get_cmdline_user_args()
 	var folder := words[0]
 	var asking := Asking.new(folder.path_join("cities.answers"), int(words[3]))
