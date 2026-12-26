@@ -912,3 +912,74 @@ fn marks_as_a_court_is_taken(
     assert_eq!(taken, [at_the_street, at_the_court]);
     assert_eq!(map.chalk_marks().tiles(), [at_the_street]);
 }
+
+/// A closure is judged on the ground and the posts alone: a body in the alley onto a closed street, or a soft seal
+/// across it, shuts no more of the street than its barriers do. Both are yesterday's when a dawn closes its streets.
+#[test]
+fn yesterdays_bodies_and_seals_close_no_more_of_a_street() {
+    let segment = Segment::new(&game_lattice(), Cell::new(4, 4), true);
+    let ground = segment.tile_rect();
+    let above = game_lattice().block_rect(Cell::new(4, 3));
+    let map = streets_with_a_home(|draft| {
+        let column = CellRect::new(ground.center().x, above.position.y, 2, above.size.y);
+        draft.fill_rect(column, TileType::Alley);
+    });
+    // The far end of the alley from the closed street, both its columns.
+    let across: Vec<Cell> = CellRect::new(ground.center().x, above.position.y, 2, 1)
+        .cells()
+        .collect();
+    let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, segment);
+    let mouths: usize = closure
+        .mouth_rects()
+        .into_iter()
+        .map(|mouth| map.rect_tiles(mouth).len())
+        .sum();
+    let mut with_a_body = Today::new(&map);
+    with_a_body.obstruct_tiles(BodyOwner::Garbage(0), &across, false);
+    let mut with_a_seal = Today::new(&map);
+    for &tile in &across {
+        with_a_seal.seal_soft_tile(tile);
+    }
+    for mut today in [with_a_body, with_a_seal] {
+        today.close_streets(&map, std::slice::from_ref(&closure), &[]);
+        assert_eq!(today.closed_tile_set().len(), mouths);
+    }
+}
+
+/// A park that is taken gives its tiles as parkland no more, to whoever samples the ground by its type: over the
+/// whole city and over what an authored scene shows of it, which are listed apart.
+#[test]
+fn a_repaint_lists_the_tiles_of_each_type_anew() {
+    let lot = game_lattice().block_rect(A);
+    let third = game_lattice().block_rect(C);
+    let map = three_parks_and(|draft| {
+        let park = BlockPlan::of(BlockPurpose::Park);
+        draft.plan_block(
+            A,
+            park.then(BlockPurpose::Requisitioned, 4, BlockCause::Scheduled),
+        );
+        draft.lay_a_scene(AuthoredScene {
+            window: CellRect::at(lot.position, third.end() - lot.position),
+            has_exterior: true,
+            ..AuthoredScene::default()
+        });
+    });
+    let whole = map.whole_city();
+    let mut today = Today::new(&map);
+    let mut parkland_on = |day: i64| {
+        let mut state = CityState::new();
+        state.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
+        today.repaint(&map, &state, &wishes(&[], 1, None), &mut RunTrace::new());
+        [&map, &whole].map(|map| {
+            let now = CityNow { map, today: &today };
+            now.tiles_of_type(TileType::Park).to_vec()
+        })
+    };
+    let before = parkland_on(1);
+    let after = parkland_on(4);
+    for (before, after) in before.iter().zip(&after) {
+        assert!(before.contains(&lot.position));
+        assert!(!after.contains(&lot.position));
+        assert!(!after.is_empty(), "the other parks are parkland still");
+    }
+}
