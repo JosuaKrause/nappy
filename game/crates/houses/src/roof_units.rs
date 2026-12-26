@@ -347,3 +347,6 @@ pub(crate) fn authored(
     farthest_first(&mut placed);
     Ok(placed)
 }
+
+#[cfg(test)]
+mod tests;

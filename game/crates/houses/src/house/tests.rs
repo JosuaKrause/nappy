@@ -706,3 +706,63 @@ fn a_second_escape_hangs_a_bay_clear_of_the_first() {
     }
     assert!((40..120).contains(&twice), "{twice} of 200");
 }
+
+/// What throws a shadow is what is drawn, where it is drawn, and a recipe's cleared roof has neither.
+#[test]
+fn every_unit_casts_its_shadow_from_where_it_stands() {
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    for district in [BlockPurpose::Residential, BlockPurpose::Industrial] {
+        for variant in 0..20 {
+            let mut house = dealt(a_house((12, 12), 3, district, variant));
+            let feet: Vec<Vec2> = house
+                .as_a_roof(None)
+                .things
+                .iter()
+                .map(|thing| thing.foot - house.place)
+                .collect();
+            assert!(!feet.is_empty() && feet.len() == house.units.len());
+            let drawn = house.dressed(DAY_LIGHT, &size).units;
+            for (unit, foot) in house.units.iter().zip(&feet) {
+                if unit.links.is_none() {
+                    let stands = drawn.iter().any(|piece| {
+                        let under = Vec2::new(piece.on.center().x(), piece.on.end().y());
+                        under.distance_to(*foot) < 0.01
+                    });
+                    assert!(stands, "{:?} at {foot:?}", unit.kind);
+                }
+            }
+            house.furnish(&[], &no_sizes()).expect("an empty list");
+            assert!(house.as_a_roof(None).things.is_empty());
+            assert!(house.dressed(DAY_LIGHT, &size).units.is_empty());
+        }
+    }
+}
+
+/// A roof's interior is what none of its lips is drawn on, the rows it runs up the wall behind included; one that is
+/// too narrow or too shallow has none.
+#[test]
+fn nothing_stands_on_a_lip() {
+    let interior = |columns, rows| {
+        let house = a_house((columns, rows), 1, BlockPurpose::Residential, 1);
+        house.roof_interior()
+    };
+    let cells = |of: &[(i32, i32)]| {
+        of.iter()
+            .map(|(x, y)| Cell::new(*x, *y))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(interior(4, 5), cells(&[(1, 1), (2, 1)]));
+    assert!(interior(2, 8).is_empty() && interior(8, 4).is_empty());
+    let mut stepped = a_house((5, 5), 1, BlockPurpose::Residential, 1);
+    stepped.covers.goes_on = vec![2, 2, 2, 0, 0];
+    let interior = stepped.roof_interior();
+    assert!(interior.contains(&Cell::new(1, 3)), "{interior:?}");
+    assert!(
+        !interior.contains(&Cell::new(2, 3)),
+        "the step's lip: {interior:?}"
+    );
+    assert!(
+        !interior.contains(&Cell::new(3, 2)),
+        "the north lip: {interior:?}"
+    );
+}
