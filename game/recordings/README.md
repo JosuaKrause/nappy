@@ -1,0 +1,22 @@
+# What the old game answers
+
+The scripts that ask the old game, so that the new one can be held to it. They run in Godot, on the old game's own
+classes, and change nothing of it.
+
+- **`base/`** asks the functions the crate `base` answers for, and every constant of it by name. `base/ask.sh --help` says how it is run. Its small set of
+  answers stands in `crates/base/tests/old_game/answers/` and is part of that crate's tests; a large one goes to a folder
+  outside the repository, and `base/large.sha256` holds its checksums.
+  `cities.cuts` beside them holds what no question makes up: the outlines the old game cuts in cities it builds, with
+  the engine's answers.
+
+**A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
+sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
+again and never edited.
+
+**An input is drawn in a line of its own where a call hangs on another call.** A script works out what a call is handed
+before what it is called on: in `i.rect().grow(i.number())` the number is drawn first.
+
+**What goes through a sine or its siblings** is compared in every build, in two ways, since another library may give
+another last digit. With `old-game-angles`, on the machine that answered, it is held to every bit. Without it, as the
+check runs, each question in which `libm` differs says how many cases of the small set may have floats a last digit of
+32 bits off; every other case and every byte that is no float is the same. A large set passes only with the feature.

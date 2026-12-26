@@ -8,6 +8,7 @@
 //! Replaces `src/events/data/site_crew.gd`.
 
 use crate::PlacePerson;
+use base::Vec2;
 
 /// The atlas group that holds every picture here and its shadow.
 pub const PAGE: &str = "dug_up_crew";
@@ -47,5 +48,38 @@ const DIGS: &[i64] = &[
 /// The two at a site on a street running up the screen where `runs_up`, and across it otherwise, in the order
 /// they are drawn. Both go round in the same time.
 pub fn at(runs_up: bool) -> Vec<PlacePerson> {
-    todo!()
+    let (way, looks_at, looks_shadow, digs_at, digs_shadow) = if runs_up {
+        (
+            "up",
+            Vec2::new(22.0, 96.0),
+            Vec2::new(48.0, 76.0),
+            Vec2::new(22.0, 48.0),
+            Vec2::new(48.0, 28.0),
+        )
+    } else {
+        (
+            "across",
+            Vec2::new(-9.0, 80.0),
+            Vec2::new(17.0, 60.0),
+            Vec2::new(65.0, 53.0),
+            Vec2::new(91.0, 33.0),
+        )
+    };
+    let one = |who: &str, middle, shown: &[i64], on_the_shadow| {
+        PlacePerson::new(
+            format!("{FOLDER}dug_up_{way}_{who}"),
+            middle,
+            shown,
+            STEP,
+            0,
+        )
+        .with_shadows(on_the_shadow)
+    };
+    vec![
+        one("looks", looks_at, LOOKS, looks_shadow),
+        one("digs", digs_at, DIGS, digs_shadow),
+    ]
 }
+
+#[cfg(test)]
+mod tests;
