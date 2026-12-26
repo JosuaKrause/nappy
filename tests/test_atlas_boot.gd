@@ -423,6 +423,12 @@ func _test_no_boot_loads_a_page_on_a_library_of_its_own(t: TestRunner) -> void:
 	t.check(unmanaged.is_empty(), "no page was loaded on a library of a node's own (%s)"
 			% " | ".join(unmanaged.slice(0, 3)))
 
+	# Day 14's own hold of it is the played days'; these boots are of day 1 and of the escape.
+	var the_trucks := lines.filter(func(line: String) -> bool:
+			return VehicleKit.of(&"army_truck").page() in line and " loaded in the " in line)
+	t.check(the_trucks.size() == 1 and ("loaded in the %s" % AtlasLibrary.MOMENT_ESCAPE) in str(the_trucks[0]),
+			"the army trucks' page is no early day's, and the escape's boot reads it (%s)" % [the_trucks])
+
 	run_log.free()
 	seat.end()
 	save.free()

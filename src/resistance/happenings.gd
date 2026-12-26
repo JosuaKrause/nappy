@@ -108,8 +108,8 @@ var _market_owed := false
 ## Where the hands of the officers who put up the park's barrier are in their pictures, read by whoever holds
 ## their page and handed on to the cordon; null until handed.
 var _hand_places: HandPlaces = null
-## The atlas pages `day` draws and no other: the raid's vans, on the day they come, and the policemen carrying the
-## barrier's poles, on the day of the park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
+## The atlas pages `day` draws and most do not: the raid's vans, on the day they come, the policemen carrying the
+## barrier's poles, on the day of the park, and the army's trucks, from the day of the column on. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
 ## before, and lets them go at the end of that day, so none is read while she walks; the day's events hold them too
 ## (`EventManager.hold_the_days_pages()`), whoever builds the city.
 static func pages_of(day: int) -> Array[StringName]:
@@ -118,9 +118,11 @@ static func pages_of(day: int) -> Array[StringName]:
 		pages.append(VehicleKit.of(&"riot_van").page())
 	if day == ResistanceSteps.swing_day():
 		pages.append(CarriedPoles.ATLAS_GROUP)
+	if day >= COLUMN_DAY:
+		pages.append(VehicleKit.of(&"army_truck").page())
 	return pages
 
-## Every page some day draws alone (`pages_of()`): what `main` lets go of on the others.
+## Every page only some days draw (`pages_of()`): what `main` lets go of on the others.
 static func every_days_pages() -> Array[StringName]:
 	var pages: Array[StringName] = []
 	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
@@ -573,9 +575,13 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 	var lane_x := _column_lane(going)
 	var where := func(at: Vector2) -> Vector2:
 		# The front truck's place leaves the road behind it that the others stand on.
-		return PendingWarning.in_its_lane(def, at, Vector2(lane_x, 0.0), Vector2(0.0, going),
+		var front := PendingWarning.in_its_lane(def, at, Vector2(lane_x, 0.0), Vector2(0.0, going),
 				top + (_behind_the_front() if going > 0.0 else 0.0),
 				bottom - (_behind_the_front() if going < 0.0 else 0.0), _events.visible_view())
+		# None of the three is made on a truck that is there already.
+		var middle := front - Vector2(0.0, going * _behind_the_front() * 0.5)
+		return Vector2.INF if front == Vector2.INF or _map.road_share().has_one_near(middle,
+				_behind_the_front() * 0.5 + RoadShare.KEEPS_FROM_ANOTHER) else front
 	var arrive := func(place: Vector2, _at: Vector2) -> bool:
 		_bring_the_column(def, place, lane_x, going, top, bottom)
 		return true

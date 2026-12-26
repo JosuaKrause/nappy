@@ -20,7 +20,9 @@ extends RefCounted
 ## **One reading says how a car drives a stretch of road, or that it may not** (`driven()`), asked of
 ## every leg here and of the first leg the director lays (`EventDirector.leg_in_the_lane()`): round
 ## anything standing in its own lane by the street's other lane, where that lane is free past it,
-## and then asked whole of the ground (`_drives_clear()`).
+## and then asked whole of the ground (`_drives_clear()`). **One longer than a road is wide (`LongTurn`) goes round nothing**:
+## no road has the room for it to change its lane and back beside a hole, so it takes the way out of a box that leads past
+## none, or has no way.
 ##
 ## No stream is drawn from: a leg is a function of where the row stands, where she is and the map.
 ## Made once a walk, over the walk's through roads, and handed to the director
@@ -37,6 +39,10 @@ const DRIVES_OVER := 0
 const STOOD_ON := 1
 ## How finely `_drives_clear()` asks the ground along a leg, in px.
 const ASKED_EVERY := Tuning.TILE_SIZE * 0.5
+## How far off its lane's line a long vehicle may be and count as on it, in px.
+const _ON_ITS_LINE := 2.0
+## In how many parts of its length a long vehicle's ground is asked in a turn: each under a tile long.
+const _ASKED_ALONG_IT := 10
 ## **How far along its street a car takes to cross into the other lane, and back again**, in px,
 ## when it drives round something standing in its own (`driven()`): a tile, so the car is wholly in
 ## the other lane by the near edge of the first tile it could not drive and back in its own a tile
@@ -64,6 +70,9 @@ var _found_whole := {}
 ## Whether `Navigator.keeps_whole()` held the stretch of a path from a turn on, by row and stretch
 ## (`_is_kept_whole_in_a_sweep()`).
 var _kept_whole := {}
+## The road tiles each turn of a long vehicle comes over (`_tiles_turned_over()`), by its ground and the turn. Kept past a
+## sweep: the streets do not change.
+var _turned_over := {}
 
 ## Handed the map, the navigator its rows move by, and the walk's through roads.
 func _init(map: CityMap, navigator: Navigator, roads: ThroughRoads) -> void:
@@ -131,9 +140,16 @@ func leg_to_leave_by(row: EventDef, at: Vector2, heading: Vector2,
 ## one lane of a street and leaves the other (`EventCatalogue._lane_crater()`), so a truck sent
 ## down her street comes past it rather than being refused for as long as it lies between them;
 ## something across both lanes still stops it.
+##
+## **A vehicle that turns as a long one does (`LongTurn.is_for()`, the army truck) is never taken round anything.** To change
+## its lane within a tile it swings its nose over the sidewalk and its load over the hole, and a change gentle enough to keep
+## it on the road is longer than the street. So a hole in its lane refuses it the way, and so does one its turn at a junction
+## comes over (`_turns_clear()`).
 func driven(row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
 	if path.size() < 2:
 		return PackedVector2Array()
+	if LongTurn.is_for(row.turns_on()):
+		return path if _drives_clear(row, path) and _turns_clear(row, path) else PackedVector2Array()
 	var swerved := _round_the_holes(row, path)
 	return swerved if _drives_clear(row, swerved) else PackedVector2Array()
 
@@ -173,6 +189,56 @@ func _drives_clear(row: EventDef, path: PackedVector2Array) -> bool:
 	if _sweeping:
 		return _is_kept_whole_in_a_sweep(row, path, mv)
 	return _is_kept_whole(path, mv)
+
+## Whether nothing stands on the road a long vehicle comes over in the turns of `path`, which is more than its middle's way:
+## it swings out over the far lane, and its back cuts inside its front.
+func _turns_clear(row: EventDef, path: PackedVector2Array) -> bool:
+	var mover := EventInstance.mover_for(row)
+	var i := 1
+	while i < path.size():
+		if _axis_of(path[i] - path[i - 1]) != Vector2.ZERO:
+			i += 1
+			continue
+		var first := i - 1
+		while i < path.size() and _axis_of(path[i] - path[i - 1]) == Vector2.ZERO:
+			i += 1
+		for tile in _tiles_turned_over(row.turns_on(), path.slice(first, i)):
+			if not _stands_on(tile, mover):
+				return false
+	return true
+
+## The road tiles a long vehicle on `ground` comes over on `turn`, the places its middle goes round a corner by, until it is
+## straight again. A fact of the streets alone, so it is worked out once for each corner of them.
+func _tiles_turned_over(ground: VehicleFootprint, turn: PackedVector2Array) -> Array[Vector2i]:
+	var key := [ground.on_the_ground(), turn]
+	if _turned_over.has(key):
+		var known: Array[Vector2i] = _turned_over[key]
+		return known
+	# Straight along its street before the turn, and after it for as long as its back takes to follow.
+	var comes := turn[1] - turn[0]
+	var goes := turn[-1] - turn[-2]
+	var whole := PackedVector2Array([turn[0] - _nearest_axis(comes)])
+	whole.append_array(turn)
+	whole.append(turn[-1] + _nearest_axis(goes) * ground.on_the_ground().x)
+	var back := TrailingBack.new(_map.lattice().ground_rule().drawn())
+	var tiles: Dictionary[Vector2i, bool] = {}
+	for piece in range(1, whole.size()):
+		var on := 0.0
+		var long := whole[piece - 1].distance_to(whole[piece])
+		while on < long:
+			if piece == whole.size() - 1 and back.is_straight(whole, piece, on):
+				break
+			var at := whole[piece - 1].move_toward(whole[piece], on)
+			var faces := back.facing(whole, piece, on)
+			for u in _ASKED_ALONG_IT + 1:
+				for v: float in [-1.0, 0.0, 1.0]:
+					var tile := _map.world_to_tile(at + ground.place_in_it(faces, Vector2(2.0 * u / _ASKED_ALONG_IT - 1.0, v)))
+					if _map.in_bounds(tile) and _map.is_carriageway(tile):
+						tiles[tile] = true
+			on += ASKED_EVERY
+	var found: Array[Vector2i] = tiles.keys()
+	_turned_over[key] = found
+	return found
 
 func _is_kept_whole(path: PackedVector2Array, mv: Mover) -> bool:
 	return _navigator.keeps_whole(path, mv)
@@ -309,7 +375,7 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 	var lattice := _map.lattice()
 	var crossing := lattice.cross_streets(vertical)
 	var corridor := CrowdLanes.corridor_at(lattice.streets(vertical), at.x if vertical else at.y)
-	if corridor < 0:
+	if corridor < 0 or LongTurn.is_for(row.turns_on()) and not _is_straight_in_its_lane(at, heading, vertical, corridor):
 		return PackedVector2Array()
 	var forward := (way.y if vertical else way.x) > 0
 	var from_index := JunctionBoxes.behind(crossing, along, forward)
@@ -343,6 +409,14 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 		if dead_end.is_empty():
 			dead_end = leg
 	return _remembered(key, dead_end)
+
+## Whether what stands at `at` facing `heading` is on the line of its lane of that street and along it: a long vehicle something
+## has stopped in the middle of its turn is not, and has no way on from there that keeps it on the road.
+func _is_straight_in_its_lane(at: Vector2, heading: Vector2, vertical: bool, corridor: int) -> bool:
+	var along := heading.y if vertical else heading.x
+	var street := _map.lattice().streets(vertical)
+	var line := CrowdLanes.lane_centre(street, corridor, CrowdLanes.road_lane(street, signf(along)))
+	return absf(along) > 0.99 and absf((at.x if vertical else at.y) - line) < _ON_ITS_LINE
 
 ## `leg`, kept for the sweep in hand under `key` where there is one.
 func _remembered(key: Array, leg: PackedVector2Array) -> PackedVector2Array:
@@ -466,6 +540,10 @@ func _lane_free_beside(from: Vector2, way: Vector2, aside: Vector2, low: float, 
 			return false
 		t += float(Tuning.TILE_SIZE) * 0.5
 	return true
+
+## The unit axis `piece` runs nearest to.
+static func _nearest_axis(piece: Vector2) -> Vector2:
+	return Vector2(signf(piece.x), 0.0) if absf(piece.x) > absf(piece.y) else Vector2(0.0, signf(piece.y))
 
 ## The unit axis `piece` runs along, or zero where it runs along neither or is no length at all.
 static func _axis_of(piece: Vector2) -> Vector2:

@@ -49,17 +49,20 @@ func run(t: TestRunner) -> void:
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
 
-## The raid's vans are drawn on the day of the raid and the men carrying the barrier's poles on the day of the park, so
-## each page is held on that day alone (`ResistanceHappenings.pages_of()`).
+## The raid's vans are drawn on the day of the raid, the men carrying the barrier's poles on the day of the park and the
+## army's trucks on every day their row may be drawn, so each page is held on those days alone (`ResistanceHappenings.pages_of()`).
 func _test_the_pages_of_a_day_are_held_on_that_day_alone(t: TestRunner) -> void:
-	var alone: Dictionary[StringName, int] = {CarriedPoles.ATLAS_GROUP: ResistanceSteps.swing_day(),
-			VehicleKit.of(&"riot_van").page(): ResistanceSteps.NEIGHBOR_DAY}
+	var the_armys: Array[int] = []
+	for day in range(Shipped.rows().by_id("military_convoy").own_first_day(), Tuning.RUN_LENGTH_DAYS + 1):
+		the_armys.append(day)
+	var alone: Dictionary[StringName, Array] = {CarriedPoles.ATLAS_GROUP: [ResistanceSteps.swing_day()],
+			VehicleKit.of(&"riot_van").page(): [ResistanceSteps.NEIGHBOR_DAY], VehicleKit.of(&"army_truck").page(): the_armys}
 	for page in alone:
 		var days: Array[int] = []
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			if page in ResistanceHappenings.pages_of(day):
 				days.append(day)
-		t.check(days == [alone[page]], "%s is held on its own day alone (%s)" % [page, days])
+		t.check(days == alone[page], "%s is held on its own days alone (%s)" % [page, days])
 
 ## Her street door: ordinary at day 10's start, sealed the moment the raid actually arrives, out
 ## of her sight (PLAYTEST-131), and the scar it leaves is what every later day and a reloaded save

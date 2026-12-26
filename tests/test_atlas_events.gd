@@ -34,7 +34,7 @@ const PageLog := preload("res://tests/atlas_page_log.gd")
 
 ## The pages an event is drawn from.
 const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP,
-		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car", &"vehicle_fire_truck", &"vehicle_army_truck"]
+		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car", &"vehicle_fire_truck"]
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)
@@ -187,6 +187,7 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 		checked += 1
 		var name := StringName(icon)
 		var pages := PAGES.duplicate()
+		pages.append_array(ResistanceHappenings.every_days_pages())
 		for standing in VehicleKit.standing_as(def.picture()):
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:

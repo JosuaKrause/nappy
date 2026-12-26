@@ -2692,6 +2692,10 @@ func walks_straight_away() -> bool:
 	return not (_composed.departure().walks_a_way() or (man != null and man.walks_back()) \
 			or (post != null and post.has_left_its_body()))
 
+## Whether it is a car that has yet to come over what reaches `reach` round `at` on the way it is on, or stands on it.
+func drives_over(at: Vector2, reach: float) -> bool:
+	return _composed.car() != null and not is_gone() and _composed.car().comes_over(at, reach, way_left())
+
 ## Whether it is a car that drives (its row's `vehicle`), whose strike is its driving's.
 func drives() -> bool:
 	return _def.drives()

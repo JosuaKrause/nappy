@@ -1140,9 +1140,11 @@ func passers_by() -> PassersBy:
 	return world.surroundings().passers_by()
 
 ## Hands in who is told the ground a body placed after dawn stands on, the crowd's call that
-## recycles a car standing there (`EventStreaming.use_body_listener()`).
+## recycles a car standing there (`EventStreaming.use_body_listener()`), and the ground a car of the events' is put down on
+## (`EventSpawner.use_body_listener()`).
 func use_body_listener(listener: Callable) -> void:
 	_streaming.use_body_listener(listener)
+	_spawner.use_body_listener(listener)
 
 ## Hands the streaming who is told every plan placed or moved after dawn (`EventStreaming.use_row_listener()`), and the
 ## spawner the same for what stands outside the plan (`EventSpawner.use_row_listener()`).

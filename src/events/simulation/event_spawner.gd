@@ -129,7 +129,30 @@ func spawn(def: EventDef, at: Vector2,
 	_tell_where_it_stands(def, at, facing)
 	var instance := create(def, at, path, true, facing)
 	world.take_in(instance)
+	_tell_the_ground_it_drives_from(instance, path)
 	return instance
+
+## Who is told the ground a car that drives is put down on (`use_body_listener()`), as `EventStreaming` tells it a standing
+## body's.
+var _body_listener := Callable()
+
+## **Hands in who is told where a car is put down on the road**, `func(tiles: Array[Vector2i])`: the crowd, which takes the car of
+## its own that drove there away where she cannot see (`Crowd.recycle_cars_on()`), so none is made inside another.
+func use_body_listener(listener: Callable) -> void:
+	_body_listener = listener
+
+## The tiles are those whose middle it covers, a tile further before and behind it as well: a car it would lie in by less than a
+## tile shares none with it otherwise.
+func _tell_the_ground_it_drives_from(instance: EventInstance, path: PackedVector2Array) -> void:
+	if _body_listener.is_valid() and instance.row().drives_at_its_real_size() and path.size() > 1:
+		var faces := path[0].direction_to(path[1])
+		var shape := instance.vehicle_ground().shape_along(faces)
+		var tiles: Array[Vector2i] = []
+		for further: float in [0.0, 1.0, -1.0]:
+			for tile in shape.tiles_under(world.map().grid(), instance.position + faces * further * Tuning.TILE_SIZE, faces):
+				if not tile in tiles:
+					tiles.append(tile)
+		_body_listener.call(tiles)
 
 ## Who is told where a thing outside the day's plan comes to stand (`use_row_listener()`).
 var _row_listener := Callable()

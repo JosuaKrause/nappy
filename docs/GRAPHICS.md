@@ -677,8 +677,9 @@ beside her and beside today's picture. The cable crew's and the power crew's van
 [their own scripts](evidence/quiet-bunny-cable-and-power-crews-2026-12-23/README.md).
 
 Each family has a page. `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`, `vehicle_repair_van`,
-`vehicle_backing_truck`, `vehicle_burnt_out_cars` and `vehicle_army_truck` are held on every day (`EventPictures.VEHICLE_PAGES`),
-`vehicle_riot_van` on the day of the raid alone (`ResistanceHappenings.pages_of()`), and
+`vehicle_backing_truck` and `vehicle_burnt_out_cars` are held on every day (`EventPictures.VEHICLE_PAGES`),
+`vehicle_riot_van` on the day of the raid alone and `vehicle_army_truck` on days 13 and 14 (`ResistanceHappenings.pages_of()`) and in
+the escape (`main.ESCAPE_ONLY_GROUPS`), and
 `vehicle_unmarked_van` is read by nothing until its row is drawn from it. The long shadow is on the
 vehicle's page and `GroundShadow` holds only the shadow page, so what draws a vehicle holds its page for as
 long as its shadow is drawn.

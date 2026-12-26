@@ -37,7 +37,7 @@ func _atlas() -> AtlasLibrary:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	# A vehicle's shadow is on its own page (`VehicleKit`), and the cases stand every row the catalogue has.
-	for page in EventPictures.VEHICLE_PAGES + ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY):
+	for page in EventPictures.VEHICLE_PAGES + ResistanceHappenings.every_days_pages():
 		atlas.acquire(page)
 	return atlas
 

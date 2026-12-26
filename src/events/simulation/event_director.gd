@@ -1727,9 +1727,11 @@ func _end_the_sweep() -> void:
 ## doors, and, for a row sent ahead of her (`EventDef.is_sent_ahead()`), keeps the room every
 ## placement keeps from the walk's placed plans (`_clear_of_the_plans()`). The refusal `due()` makes
 ## of every siting, asked again by `EventsAhead` of a row's route when the row is created, since its
-## place has moved with her since it was sited.
+## place has moved with her since it was sited. No truck is made on another, or right before or behind one (`RoadShare.has_one_near()`).
 func clear_to_send(path: PackedVector2Array, def: EventDef) -> bool:
 	if not DoorClearanceRule.clear_of_the_doors(path[0], path, _doors, def.field_reach()):
+		return false
+	if def.is_warned_in_its_lane() and _map.road_share().has_one_near(path[0], RoadShare.KEEPS_FROM_ANOTHER):
 		return false
 	return not def.is_sent_ahead() or _clear_of_the_plans(path, def)
 

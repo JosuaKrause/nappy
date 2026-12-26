@@ -107,8 +107,9 @@ func _test_the_road_it_is_about_to_drive(t: TestRunner) -> void:
 	t.check(share.boxes_cleared() == {Vector2i.ONE: Vector2.RIGHT} and share.boxes_cleared().is_empty(),
 			"a box is for those before it, for one tick")
 
-## Three trucks one behind the other, and one that crosses their way: each stands behind the one before it, of two that meet
-## the one that came later waits, and the crowd keeps clear of every one of them until it asks no more.
+## Trucks one behind the other, and one that crosses their way: each stands behind the one before it, whoever stands in
+## another's way is stood for, whichever came first, a junction one has is no other's but his who comes in behind it, and the
+## crowd keeps clear of every one of them until it asks no more.
 func _test_several_long_cars_at_once(t: TestRunner) -> void:
 	var share := RoadShare.new()
 	var truck := VehicleFootprint.of(&"army_truck")
@@ -133,10 +134,23 @@ func _test_several_long_cars_at_once(t: TestRunner) -> void:
 	var from_below := Vector2(200.0, 200.0)
 	ask.call(crossing, from_below, Vector2.UP)
 	t.check(share.room_along(its_way.call(from_below, Vector2.UP) as DrivenWay, 300.0, crossing) < 200.0,
-			"one that meets them later waits for the one in its way")
+			"one that meets them waits for the one in its way")
 	ask.call(crossing, Vector2(400.0, 0.0), Vector2.UP)
-	t.check(share.room_along(its_way.call(Vector2(200.0, 0.0), Vector2.RIGHT) as DrivenWay, 300.0, front) == INF,
-			"and those that were there first do not wait for it")
+	var before_it := 200.0 - half.x - truck.half_extents(Vector2.UP).y
+	t.close_to(share.room_along(its_way.call(Vector2(200.0, 0.0), Vector2.RIGHT) as DrivenWay, 300.0, front), before_it,
+			"and those that were there first stand before it where it is in theirs")
+	t.check(share.deep_in_another(Vector2(200.0 + before_it + 5.0, 0.0), Vector2.RIGHT, half, front) > 4.0
+			and share.deep_in_another(Vector2(200.0 + before_it - 5.0, 0.0), Vector2.RIGHT, half, front) < 0.0,
+			"how deep one would be in another is told")
+	share.takes(Vector2i.ONE, Vector2.RIGHT, front)
+	t.check(not share.is_free_for(Vector2i.ONE, Vector2.UP, crossing) and share.is_free_for(Vector2i.ONE, Vector2.RIGHT, behind)
+			and share.is_free_for(Vector2i.ONE, Vector2.RIGHT, front) and share.is_free_for(Vector2i.ZERO, Vector2.UP, crossing),
+			"a junction one has is no other's, but his who comes in behind it")
+	tell.call()
+	share.takes(Vector2i.ONE, Vector2.DOWN, front)
+	t.check(share.is_free_for(Vector2i.ONE, Vector2.RIGHT, behind), "it came in the way it did, however it has turned since")
+	tell.call()
+	t.check(share.is_free_for(Vector2i.ONE, Vector2.UP, crossing), "once it takes it no more it is anybody's")
 	t.check(not share.is_clear_of_it(Vector2(200.0, 0.0), Vector2.RIGHT, half, 8.0)
 			and not share.is_clear_of_it(Vector2(-60.0, 0.0), Vector2.RIGHT, half, 8.0), "no car is set down in any of them")
 	share.is_held(true, front)
@@ -144,3 +158,5 @@ func _test_several_long_cars_at_once(t: TestRunner) -> void:
 	for i in 40:
 		tell.call()
 	t.check(share.is_clear_of_it(Vector2(400.0, -120.0), Vector2.UP, truck.half_extents(Vector2.UP), 8.0), "one that asks no more is forgotten, with no crowd to count its ticks")
+	share.leaves(behind)
+	t.check(share.is_clear_of_it(Vector2.ZERO, Vector2.RIGHT, half, 0.0), "and one that is gone at once")

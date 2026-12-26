@@ -12,7 +12,8 @@ extends RefCounted
 ## past them, from half a second after the first is made. Printed for each, over all cities: how many columns,
 ## how many struck her, the points landed on her (least, middle, most) before any walk gives some back, and how many had
 ## all three trucks past her within `FOR`; the seconds from the badge until the front of the first was level with her (middle);
-## for how long trucks stood in her view, and whether before a red light, behind however many cars (THE_COLUMN_STOOD);
+## for how long trucks stood in her view, and whether before a red light, behind however many cars, and how many cars of the
+## crowd the three were made in (THE_COLUMN_STOOD);
 ## and with the traffic, how many cars stood in that lane behind the column as she had stood `STANDS_FOR` in it, and at the end.
 ## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines);
 ## with the traffic only `WITH_TRAFFIC` in the first `CITIES_WITH_TRAFFIC` cities, since a crowd's tick is dear.
@@ -99,6 +100,7 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	var elapsed := 0.0
 	var level := -1.0
 	var queued := 0
+	var made_on_a_car := 0
 	# For how many truck-seconds a truck within the view's height of her stood, by why, and where each was on the tick before.
 	var stood := {}
 	var were_at: Dictionary[EventInstance, float] = {}
@@ -113,9 +115,11 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 		if trucks.is_empty() and elapsed >= BADGE:
 			var front := PendingWarning.in_its_lane(def, her.global_position, Vector2(lane_x, 0.0), Vector2(0.0, going), 24.0,
 					map.world_size().y - 24.0, events.visible_view())
+			made_on_a_car = 0
 			for i in Tuning.COLUMN_TRUCKS:
 				trucks.append(events.spawn_warned(def, PackedVector2Array([front - Vector2(0.0, going * Tuning.COLUMN_SPACING * i),
 						Vector2(lane_x, map.world_size().y - 24.0 if going > 0.0 else 24.0)])))
+				made_on_a_car += _cars_under(crowd, trucks[-1])
 		var walks := Vector2.ZERO
 		var from := REACTS + (BADGE if does == Does.STEPS_OFF_AT_THE_TRUCK else 0.0)
 		if does == Does.STANDS_THEN_STEPS_OFF:
@@ -152,7 +156,8 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 			level = elapsed
 		passed = not trucks.is_empty() and here.all(func(truck: EventInstance) -> bool:
 				return (truck.global_position.y - her.global_position.y) * going > 40.0)
-	print("THE_COLUMN_STOOD %s at %.2f going %.0f: %s, landed %.0f" % [Does.keys()[does], place, going, stood, landed])
+	print("THE_COLUMN_STOOD %s at %.2f going %.0f: %s, landed %.0f, made on %d cars" % [Does.keys()[does], place, going, stood, landed,
+			made_on_a_car])
 	var queued_at_the_end := _cars_that_stand(crowd, lane_x, her.global_position.y, going)
 	if crowd:
 		crowd.clear()
@@ -172,6 +177,16 @@ func _is_before_a_red_light(map: CityMap, lights: TrafficSignals, at: Vector2, g
 		if box.x >= 0:
 			return GiveWay.is_red(lights, box, true)
 	return false
+
+## How many of the crowd's cars `truck` is in, as it is made.
+func _cars_under(crowd: Crowd, truck: EventInstance) -> int:
+	if crowd == null:
+		return 0
+	var ground := truck.vehicle_ground()
+	var it := RoadShare.Car.new(truck.global_position, truck.facing_now(), ground.half_extents(truck.facing_now()))
+	return crowd.agents().filter(func(agent: CrowdAgent) -> bool:
+			return agent.lane().kind() == CrowdAgent.Kind.CAR and it.overlap(agent.global_position, agent.heading(),
+					VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(agent.heading())) > 0.0).size()
 
 ## How many of the crowd's cars stand in that lane before her as it is driven, `COUNTS_BACK` px back.
 func _cars_that_stand(crowd: Crowd, lane_x: float, her_y: float, going: float) -> int:
