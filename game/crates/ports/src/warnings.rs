@@ -12,6 +12,7 @@
 
 use crate::{AroundHer, AskedAgain, WarningClock, WarningId};
 use base::Vec2;
+use base::polygons::closest_on_segment;
 use facts::{EventId, PlanId};
 use rows::EventDef;
 use std::rc::Rc;
@@ -99,14 +100,46 @@ pub fn roads_to_a_stop(
 /// How far up `road` from its stop the place level with `her` is; what [`facts::plan::placing::place_on_its_road`] is
 /// asked with.
 pub fn level_with_her(road: &[Vec2], her: Vec2) -> f64 {
-    let _ = (road, her);
-    todo!()
+    let (mut nearest, mut found, mut before) = (f64::INFINITY, 0.0, 0.0);
+    for leg in road.windows(2) {
+        let on = closest_on_segment(her, leg[0], leg[1]);
+        if on.distance_squared_to(her) < nearest {
+            nearest = on.distance_squared_to(her);
+            found = before + leg[0].distance_to(on);
+        }
+        before += leg[0].distance_to(leg[1]);
+    }
+    found
 }
 
 /// The way from `up` px up `road` down to its stop, which whoever comes by it is spawned with.
 pub fn way_down_a_road(road: &[Vec2], up: f64) -> Vec<Vec2> {
-    let _ = (road, up);
-    todo!()
+    let mut way = vec![point_up_a_road(road, up)];
+    // Then the road's points it has passed, those short of `up`, the one nearest it first.
+    let mut left = up;
+    let mut passed = 0;
+    for leg in road.windows(2) {
+        passed += 1;
+        left -= leg[0].distance_to(leg[1]);
+        if left <= 0.0 {
+            break;
+        }
+    }
+    way.extend(road.iter().take(passed).rev());
+    way
+}
+
+/// The point `up` px up `road` from its stop, its far end where it is shorter than that.
+fn point_up_a_road(road: &[Vec2], up: f64) -> Vec2 {
+    let mut left = up;
+    for leg in road.windows(2) {
+        let length = leg[0].distance_to(leg[1]);
+        if left <= length {
+            return leg[0].move_toward(leg[1], left);
+        }
+        left -= length;
+    }
+    road.last().copied().unwrap_or_default()
 }
 
 /// Whoever has warnings on the board: the sender, `resistance` and the manager. The manager is lent the first two
