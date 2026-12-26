@@ -485,7 +485,7 @@ func _sittings_in(home: Node) -> Array[Node]:
 			sittings.append(child)
 	return sittings
 
-## Raises the screen-edge badge a danger out of sight and closing on her, the patrol car created
+## Raises the screen-edge badge a danger out of sight and closing on her, the fire engine created
 ## under its warning (`EventInstance.arrive_from_its_warning()`, as `EventManager.spawn_warned()`
 ## creates it), brings: the booted edge, once the day is on screen, is pointed at a stand-in event source
 ## (`DangerEdge.setup()`, as the escape points it at the building's), and the car is walked
@@ -496,7 +496,7 @@ func _raise_a_badge(t: TestRunner, main: MAIN_SCRIPT, edge: DangerEdge, player: 
 	# The edge is drawn once the day is on screen; the title stands over it until it is tapped.
 	if not edge.is_visible_in_tree():
 		await _press_tap(t, main)
-	var row := Shipped.rows().by_id("police_patrol")
+	var row := Shipped.rows().by_id("fire_truck")
 	var source := StandIns.Source.new(Shipped.rows(), EventSurroundings.new())
 	source.visible_view().look_from(player.global_position)
 	t.add_child(source)
