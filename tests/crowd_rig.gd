@@ -88,7 +88,7 @@ const PARTS := {
 		"_test_the_morning_is_unpacked_before_the_first_frame",
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
-		"_test_a_held_car_waits_before_a_crosswalk_until_the_cars_are_let_in",
+		"_test_held_cars_come_to_a_crosswalk_one_at_a_time",
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_a_car_let_in_on_the_tick_after_it_was_parked_is_in_the_traffic",
 		"_test_cars_seated_for_the_shot_come_into_its_picture_and_a_cut_parks_every_car_in_one",
@@ -1727,10 +1727,10 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 	t.check(_cars_on_the_road() == all,
 			"let in, every parked car is back on the road (%d of %d)" % [_cars_on_the_road(), all])
 
-## **One of the held cars waits at the line before a crosswalk, out of her sight, and drives over it once the cars are let in**:
-## alone, for as long as they are held, whoever of the crowd goes over there meanwhile. It is one of the day's own, so the day has as
-## many as it had. Without the people letting it go it would stand as long as anybody comes to the curb.
-func _test_a_held_car_waits_before_a_crosswalk_until_the_cars_are_let_in(t: TestRunner) -> void:
+## **One of the held cars waits at the line before a crosswalk, out of her sight, drives over it once told to, and while another is to follow one
+## does, never two at once**: with the others held all the while, whoever of the crowd goes over there. They are the day's own cars, so
+## the day has as many as it had. Without the people letting it go it would stand as long as anybody comes to the curb.
+func _test_held_cars_come_to_a_crosswalk_one_at_a_time(t: TestRunner) -> void:
 	var crowd := RunCity.crowd(_city)
 	var map := _city.map()
 	var everywhere := Rect2(Vector2.ZERO, map.world_size())
@@ -1760,9 +1760,25 @@ func _test_a_held_car_waits_before_a_crosswalk_until_the_cars_are_let_in(t: Test
 		t.check(car.is_out_of_sight() and not VehicleTouch.moves(car.speed()) and before > 0.0 and before < 100.0
 				and car.heading() == Vector2.UP,
 				"it stands out of her sight, short of the crosswalk (%.0f px) and on its way to it" % before)
-		crowd.let_cars_in()
+		var on_its_way := func() -> int:
+			var count := 0
+			for other in _cars_besides([]):
+				count += int(absf(other.position.x - car.position.x) < 1.0 and other.position.y > crosswalk.y)
+			return count
+		crowd.send_cars_by(true)
 		_advance(3.0)
-		t.check(car.position.y < crosswalk.y, "let in, it is over the crosswalk 3 s later, whoever comes to the curb")
+		t.check(car.position.y < crosswalk.y, "told to drive, it is over the crosswalk 3 s later, whoever comes to the curb")
+		var most := 0
+		var followed := false
+		for _n in 60:
+			_advance(0.2)
+			most = maxi(most, on_its_way.call())
+			followed = followed or on_its_way.call() > 0
+		t.check(followed and most == 1, "another follows it, and no two are on their way at once (%d at the most)" % most)
+		crowd.send_cars_by(false)
+		_advance(12.0)
+		t.check(on_its_way.call() == 0, "told that none is to follow, the one on its way is the last")
+		crowd.let_cars_in()
 		_advance(Crowd.LET_IN_OVER)
 		t.check(_cars_on_the_road() == all, "and every car of the day is on the road again, no more (%d of %d)" % [_cars_on_the_road(), all])
 	crowd.let_cars_in()

@@ -8,19 +8,20 @@ extends RefCounted
 ##
 ##     CARS_SEEDS=0:36 tools/test.sh probes/sandy_walrus_cars_at_the_second_van.gd
 ##
-## `CARS_WALK=OBEY` walks as a player who does what each thought says (`walk_thoughts_by_seed.gd`'s `OBEY`) rather than along the
-## line, `CARS_NONE_WAITS=1` lets the cars in at the same moment with none waiting before the crosswalk, and `CARS_TRACE=1` prints the
-## cars of that street from the let-in on, five times a second.
+## `CARS_WALK=OBEY` walks as a player who does what each thought says at once and where she stands (`walk_thoughts_by_seed.gd`'s `OBEY`)
+## rather than along the line, `CARS_WALK=CROSSWALK` as one who does it at the street's nearer crosswalk, `CARS_NONE_WAITS=1` lets the cars in at the same moment with none waiting before the crosswalk, and `CARS_TRACE=1` prints the
+## cars of that street from when the waiting one drives, five times a second.
 ##
 ## `CARS_SEEDS` is a range of places in the list of seeds (the first in, the last out), `CARS_PACE` her pace as a
 ## share of her walk, and `CARS_WAITS` the seconds she stands at the curb of the delivery van's crosswalk. Per seed it prints
 ## one `CARS` line:
 ##
-## - `let in`: how far before that curb the cars were let in, in seconds;
+## - `drives`, `let in`: how far before that curb the waiting car was told to drive and all cars were let in, in seconds (below 0 after it);
 ## - `first van`, `dog`: the cars in her picture while she is on the moving van's street, and while the dog
 ##   walker is on his and not yet behind her (and how long before that curb he is behind her);
 ## - `came`: the cars she has seen come along the van's street toward that crosswalk, from either side of it, by the time she is at the curb, and `there` how many are in her
 ##   picture on their way to it then (`near`, how far off the nearest is), `passed` how many of them have driven over it by then;
+## - `van street`, `next crossing`: the cars in her picture while she walks the van's street, and while she is in the box at its far end;
 ## - `popped`: cars that were first there, or were somewhere else a tick before, inside her picture;
 ## - `in her way`: the cars that stood where she walks in the first 3 s of the crossing (she walks on through them);
 ## - `stood`: with `CARS_WAITS`, the longest she stood at that curb with no car in her picture coming to the crosswalk, and how
@@ -46,7 +47,45 @@ class _Obeying extends WalkThoughtsBySeed.Walk:
 	func stood_at() -> Array[Vector2]:
 		return _stood
 
+	## With `CARS_WALK=CROSSWALK`, half way along a street she goes over at the nearer of its two ends rather than where she stands.
+	##
+	## Overrides WalkThoughtsBySeed.Walk._obey.
+	func _obey() -> void:
+		var tile := _map.world_to_tile(_player.global_position)
+		var streets := _route.lesson_streets()
+		var here := -1
+		for i in streets.size():
+			if streets[i].tile_rect().has_point(tile):
+				here = i
+		if OS.get_environment("CARS_WALK") != "CROSSWALK" or here < 0:
+			super()
+			return
+		var bands := _map.lattice().sidewalk_bands(streets[here].tile_rect(), streets[here].horizontal)
+		var at := _player.global_position
+		var middles: Array[Vector2] = []
+		for band in bands:
+			middles.append(_map.tile_rect_to_world(band).get_center())
+		var axis := Vector2.DOWN if streets[here].horizontal else Vector2.RIGHT
+		var side := 0 if absf((at - middles[0]).dot(axis)) < absf((at - middles[1]).dot(axis)) else 1
+		var ends: Array[Vector2] = []
+		for junction: Vector2i in [_route.junctions()[here], _route.junctions()[here + 1]]:
+			ends.append(_corner_middle(junction, TutorialRoute._corner(streets[here], side, junction)))
+		var nearer := here if at.distance_to(ends[0]) < at.distance_to(ends[1]) else here + 1
+		var corner := TutorialRoute._corner(streets[here], 1 - side, _route.junctions()[nearer])
+		var points: Array[Vector2] = [ends[nearer - here], _corner_middle(_route.junctions()[nearer], corner)]
+		if nearer == here:
+			corner = TutorialRoute._corner(streets[here], 1 - side, _route.junctions()[here + 1])
+			points.append(_corner_middle(_route.junctions()[here + 1], corner))
+		_on_from(_route, points, here + 1, corner, _path[-1])
+		_path = points
+		_index = 0
+
 var _struck := 0
+## How many horns were sounded at her so far.
+var _horns := 0
+
+func _on_horn(_at: Vector2) -> void:
+	_horns += 1
 
 func _on_struck(_reason: String) -> void:
 	_struck += 1
@@ -57,15 +96,17 @@ func run(t: TestRunner) -> void:
 	if ends.size() == 2:
 		seeds = seeds.slice(int(ends[0]), int(ends[1]))
 	EventBus.hard_fail_triggered.connect(_on_struck)
+	EventBus.car_near_miss.connect(_on_horn)
 	for seed_value in seeds:
 		_walk(t, seed_value)
 	EventBus.hard_fail_triggered.disconnect(_on_struck)
+	EventBus.car_near_miss.disconnect(_on_horn)
 	t.check(true, "a probe asserts nothing")
 
 func _walk(t: TestRunner, seed_value: int) -> void:
 	_struck = 0
 	var obeyed: Array[Vector2] = []
-	if OS.get_environment("CARS_WALK") == "OBEY":
+	if OS.get_environment("CARS_WALK") in ["OBEY", "CROSSWALK"]:
 		var walk := _Obeying.new(t, seed_value, 1, false, WalkThoughtsBySeed.Mode.OBEY)
 		walk.walk()
 		obeyed = walk.stood_at()
@@ -106,7 +147,11 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	crowd.use_bus(EventBus)
 	var let_in := [-1.0]
 	var clock := [0.0]
-	var start := _car_free_start(route, map, crowd, func() -> void: let_in[0] = clock[0])
+	var driven := [-1.0]
+	var told_to_drive := func() -> void:
+		if driven[0] < 0.0:
+			driven[0] = clock[0]
+	var start := _car_free_start(route, map, crowd, func() -> void: let_in[0] = clock[0], told_to_drive)
 	crowd.use_car_free_start(start)
 	start.hold_now()
 	crowd.start_day(1, _rng(seed_value, "crowd"), player.global_position)
@@ -143,6 +188,9 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	var longest_alone := [0.0]
 	var drove_over := [0]
 	var in_her_way := {}
+	var on_van_street := {}
+	var at_next := {}
+	var next_box := map.lattice().box_rect(route.junctions()[3])
 	var body := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	var traces := OS.get_environment("CARS_TRACE") != ""
 	var most := [0.0]
@@ -159,9 +207,9 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 		var her := player.global_position
 		if _struck > struck_before[0]:
 			struck_before[0] = _struck
-			print("STRUCK seed %d %.1f s into the walk, %.1f s after the curb, tile %s, walking %s, lesson streets %s" % [seed_value, clock[0],
+			print("STRUCK seed %d %.1f s into the walk, %.1f s after the curb, tile %s, walking %s, lesson street 2 %s" % [seed_value, clock[0],
 					clock[0] - curb[0] if curb[0] >= 0.0 else -99.0, map.world_to_tile(her), player.velocity.normalized(),
-					streets.map(func(street: StreetNetwork.Segment) -> Rect2i: return street.tile_rect())])
+					streets[2].tile_rect()])
 		var tile := map.world_to_tile(her)
 		var picture := Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 		var dog_ahead := false
@@ -196,6 +244,10 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				continue
 			if streets[0].tile_rect().has_point(tile):
 				seen_first[id] = true
+			if streets[2].tile_rect().has_point(tile):
+				on_van_street[id] = true
+			if next_box.has_point(tile):
+				at_next[id] = true
 			if dog_ahead:
 				seen_dog[id] = true
 			if not shows:
@@ -211,8 +263,8 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				if curb[0] == clock[0]:
 					there[0] += 1
 					near[0] = minf(near[0], agent.position.distance_to(her))
-		if traces and let_in[0] >= 0.0 and (curb[0] < 0.0 or clock[0] < curb[0] + 4.0) and int(roundf(clock[0] / STEP)) % 4 == 0:
-			var line := "T %.1f%s her along %.0f across %.0f tile %s |" % [clock[0] - let_in[0], "*" if curb[0] >= 0.0 else "",
+		if traces and driven[0] >= 0.0 and (curb[0] < 0.0 or clock[0] < curb[0] + 8.0) and int(roundf(clock[0] / STEP)) % 4 == 0:
+			var line := "T horns %d %.1f%s her along %.0f across %.0f tile %s |" % [_horns, clock[0] - driven[0], "*" if curb[0] >= 0.0 else "",
 					(her - crosswalk).dot(in_axis), (her - crosswalk).dot(in_axis.orthogonal()), tile]
 			for agent in crowd.agents():
 				var off := agent.position - crosswalk
@@ -247,9 +299,9 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				stood[agent.get_instance_id()] = agent.position
 			player.velocity = velocity
 	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
-	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f in her way %d, passed %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it" % [
-			seed_value, (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
-			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], in_her_way.size(), passed.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0]])
+	print("CARS seed %d: drives %.1f, let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f in her way %d, passed %d; van street %d, next crossing %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it" % [
+			seed_value, curb[0] - driven[0], (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
+			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], in_her_way.size(), passed.size(), on_van_street.size(), at_next.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0]])
 	crowd.use_player(null)
 	player.free()
 	city.free()
@@ -274,8 +326,9 @@ static func _why(agent: CrowdAgent) -> String:
 		why += " queue"
 	return why
 
-## The car-free start as `DayDirector` makes it, telling `told` when the cars are let in.
-static func _car_free_start(route: TutorialRoute, map: CityMap, crowd: Crowd, told: Callable) -> CarFreeStart:
+## The car-free start as `DayDirector` makes it, telling `told` when the cars are let in and `told_to_drive` each time cars are
+## sent by the crosswalk.
+static func _car_free_start(route: TutorialRoute, map: CityMap, crowd: Crowd, told: Callable, told_to_drive: Callable) -> CarFreeStart:
 	var crossed := route.street_crossed_with_cars()
 	var let_in := func() -> void:
 		told.call()
@@ -283,7 +336,10 @@ static func _car_free_start(route: TutorialRoute, map: CityMap, crowd: Crowd, to
 	var toward := func() -> void:
 		if OS.get_environment("CARS_NONE_WAITS") == "":
 			crowd.wait_with_a_car_at(crossed, route.arrives_at(crossed))
-	return CarFreeStart.for_route(route, map.lattice(), crowd.hold_new_cars, let_in, toward)
+	var send_by := func(another_follows: bool) -> void:
+		told_to_drive.call()
+		crowd.send_cars_by(another_follows)
+	return CarFreeStart.for_route(route, map.lattice(), crowd.hold_new_cars, let_in, toward, send_by)
 
 static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

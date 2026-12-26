@@ -1,11 +1,13 @@
 extends RefCounted
-## `CarFreeStart` on its own: handed rectangles for the route, for the ground the cars come in on and for the ground one waits
-## from, and three callables that record what it asks of the crowd, so no city or crowd is built.
+## `CarFreeStart` on its own: handed rectangles for the route, for the ground the cars come in on and for the ground of the
+## crossing she sees one come to first, and callables that record what it asks of the crowd, so no city or crowd is built.
 ## The route's geometry (`for_route()`) is held on a route laid by hand, which needs no map.
 
 var _held := 0
 var _let_in := 0
 var _waits := 0
+## What was last asked of the cars that come by, `null` while nothing was.
+var _another: Variant = null
 
 func _hold() -> void:
 	_held += 1
@@ -16,11 +18,17 @@ func _release() -> void:
 func _wait() -> void:
 	_waits += 1
 
-func _start(route: Array[Rect2], come_in: Array[Rect2], waits: Array[Rect2] = []) -> CarFreeStart:
+func _send_by(another: bool) -> void:
+	_another = another
+
+func _start(route: Array[Rect2], come_in: Array[Rect2], waits: Array[Rect2] = [], before: Array[Rect2] = [],
+		over: Array[Rect2] = []) -> CarFreeStart:
 	_held = 0
 	_let_in = 0
 	_waits = 0
-	return CarFreeStart.new(route, come_in, 400.0, _hold, _release, waits, _wait)
+	_another = null
+	return CarFreeStart.new(route, come_in, 400.0, _hold, _release,
+			CarFreeStart.AtTheCrossing.new(waits, before, over, _wait, _send_by))
 
 func run(t: TestRunner) -> void:
 	var route: Array[Rect2] = [Rect2(0, 0, 1000, 100)]
@@ -63,35 +71,52 @@ func run(t: TestRunner) -> void:
 	_test_it_holds_for_the_citys_own_block(t)
 	_test_it_holds_by_the_px_of_the_players_streets(t)
 
-## **One car is to wait from the ground named for it, once, with the cars still held**, and a start that lets the cars in at
-## once has asked for it by then.
+## **One car is to wait from the ground named for it, once; before the crossing it drives and another is to follow it, and once she
+## has stepped off the curb none is**, though the ground she is over it on lies in part before it. The others stay held all the
+## while, and once they are let in nothing more is asked for that crossing.
 func _test_one_waits_before_the_cars_are_let_in(t: TestRunner) -> void:
 	var route: Array[Rect2] = [Rect2(0, 0, 1000, 100)]
+	var waits: Array[Rect2] = [Rect2(300, 0, 700, 100)]
+	var before: Array[Rect2] = [Rect2(500, 0, 100, 100)]
+	var over: Array[Rect2] = [Rect2(550, 0, 450, 100)]
 	var come_in: Array[Rect2] = [Rect2(800, 0, 200, 100)]
-	var waits: Array[Rect2] = [Rect2(500, 0, 500, 100)]
-	var start := _start(route, come_in, waits)
+	var start := _start(route, come_in, waits, before, over)
+	start.watch_her(Vector2(200, 50))
+	t.check(_waits == 0 and _another == null, "before that ground none waits")
+	start.watch_her(Vector2(350, 50))
 	start.watch_her(Vector2(400, 50))
-	t.check(_waits == 0, "before that ground none waits")
-	start.watch_her(Vector2(600, 50))
-	start.watch_her(Vector2(700, 50))
-	t.check(_waits == 1 and _let_in == 0, "on it one car waits, asked for once, and the others stay held")
+	t.check(_waits == 1 and _another == null, "on it one car waits, asked for once, and does not drive yet")
+	start.watch_her(Vector2(580, 50))
+	t.check(_another == true, "before the crossing it drives, and another is to follow it")
+	start.watch_her(Vector2(650, 50))
+	t.check(_another == false, "once she is off that curb none follows")
+	start.watch_her(Vector2(520, 50))
+	t.check(_another == true, "back at it one does again")
+	t.check(_let_in == 0 and _waits == 1, "and the others are held all the while")
+	_another = null
 	start.watch_her(Vector2(900, 50))
-	t.check(_waits == 1 and _let_in == 1, "and further on they are let in")
-	start = _start(route, come_in, waits)
-	start.watch_her(Vector2(900, 50))
-	t.check(_waits == 1 and _let_in == 1, "she who comes onto the ground they come in on from elsewhere has both at once")
+	start.watch_her(Vector2(520, 50))
+	t.check(_let_in == 1 and _another == null, "once the cars are let in nothing more is asked for that crossing")
+
+	start = _start(route, come_in, waits, before, over)
+	start.watch_her(Vector2(520, 50))
+	t.check(_waits == 1 and _another == true, "she who comes there from elsewhere has one come at once")
 
 ## A route whose ground the cars come in on is the one rect it is handed, as
-## `TutorialRoute.ground_where_the_cars_come_in()` answers it, and whose ground one waits from is another.
+## `TutorialRoute.ground_where_the_cars_come_in()` answers it, and so is each ground of the crossing before it.
 class _GivenRoute extends TutorialRoute:
 	var _come_in: Rect2i
 	var _waits: Rect2i
+	var _before: Rect2i
+	var _over: Rect2i
 
 	func _init(home: StreetNetwork.Segment, streets: Array[StreetNetwork.Segment],
-			come_in: Rect2i, waits := Rect2i()) -> void:
+			come_in: Rect2i, waits := Rect2i(), before := Rect2i(), over := Rect2i()) -> void:
 		super(null, home, streets, [] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 		_come_in = come_in
 		_waits = waits
+		_before = before
+		_over = over
 
 	## Overrides TutorialRoute.ground_where_the_cars_come_in.
 	func ground_where_the_cars_come_in() -> Array[Rect2i]:
@@ -103,27 +128,43 @@ class _GivenRoute extends TutorialRoute:
 		var rects: Array[Rect2i] = [_waits]
 		return rects
 
-## **Made for a route, it lets the cars in on the ground the route says they come in on**, has one wait from the ground the
-## route says for that, and does neither elsewhere on the route: here the half of the third lesson street away from its start,
-## and the whole of that street.
+	## Overrides TutorialRoute.ground_before_the_crossing_with_cars.
+	func ground_before_the_crossing_with_cars() -> Array[Rect2i]:
+		var rects: Array[Rect2i] = [_before]
+		return rects
+
+	## Overrides TutorialRoute.ground_over_the_crossing_with_cars.
+	func ground_over_the_crossing_with_cars() -> Array[Rect2i]:
+		var rects: Array[Rect2i] = [_over]
+		return rects
+
+## **Made for a route, it does each thing on the ground the route says for it**, and none elsewhere on the route: here each on a lesson
+## street of its own.
 func _test_the_route_it_is_made_for(t: TestRunner) -> void:
 	var home := StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true)
 	var streets: Array[StreetNetwork.Segment] = []
-	for i in 4:
+	for i in 5:
 		streets.append(StreetNetwork.Segment.new(Lattices.game(), Vector2i(i + 1, 0), true))
-	var street := streets[2].tile_rect()
-	var half := Rect2i(street.position + Vector2i(street.size.x / 2, 0),
-			Vector2i(street.size.x - street.size.x / 2, street.size.y))
-	var start := CarFreeStart.for_route(_GivenRoute.new(home, streets, half, street), Lattices.game(), _hold, _release, _wait)
+	var ground: Array[Rect2i] = []
+	for street in streets:
+		ground.append(street.tile_rect())
+	var start := CarFreeStart.for_route(_GivenRoute.new(home, streets, ground[4], ground[1], ground[2], ground[3]),
+			Lattices.game(), _hold, _release, _wait, _send_by)
 	_waits = 0
 	_held = 0
 	_let_in = 0
-	start.watch_her(Lattices.px_at(Vector2(streets[1].tile_rect().get_center())))
-	t.check(_held == 1 and _let_in == 0, "standing on the second lesson street holds")
-	start.watch_her(Lattices.px_at(Vector2(street.position) + Vector2(1.5, 1.5)))
-	t.check(_let_in == 0 and _waits == 1, "at the third street's near end one car waits, and the others are held")
-	start.watch_her(Lattices.px_at(Vector2(half.get_center())))
-	t.check(_let_in == 1, "standing on the ground the route says they come in on lets the cars in")
+	_another = null
+	var stand := func(i: int) -> void: start.watch_her(Lattices.px_at(Vector2(ground[i].get_center())))
+	stand.call(0)
+	t.check(_held == 1 and _waits == 0 and _let_in == 0, "standing on the first lesson street holds, and none waits")
+	stand.call(1)
+	t.check(_waits == 1 and _another == null, "on the ground the route says for it one car waits")
+	stand.call(2)
+	t.check(_another == true, "before the crossing it says, cars come by")
+	stand.call(3)
+	t.check(_another == false and _let_in == 0, "over it no other does, and the rest are held")
+	stand.call(4)
+	t.check(_let_in == 1, "and on the ground it says they come in on they are let in")
 
 ## **The next street over lets the cars in** (inbox #1948 in the chat of 2026-12-03): a row of lesson
 ## streets runs along the top, the parallel street over lies a block of building below, and a side
@@ -138,7 +179,7 @@ func _test_the_next_street_over(t: TestRunner) -> void:
 	var period := float(Lattices.up().period())
 	# A block is its shorter side here (`CarFreeStart.for_route()`).
 	var block := float(mini(Lattices.up().block(), Lattices.across().block()))
-	var start := CarFreeStart.for_route(_GivenRoute.new(home, streets, far_away), Lattices.game(), _hold, _release, _wait)
+	var start := CarFreeStart.for_route(_GivenRoute.new(home, streets, far_away), Lattices.game(), _hold, _release, _wait, _send_by)
 	_held = 0
 	_let_in = 0
 	start.watch_her(Lattices.px_at(Vector2(2.5 * period, 3.0)))
@@ -149,13 +190,13 @@ func _test_the_next_street_over(t: TestRunner) -> void:
 	start.watch_her(Lattices.px_at(Vector2(2.5 * period, 6.0 + block - 1.0)))
 	t.check(_let_in == 0, "a tile short of a block from the route is still held")
 
-	start = CarFreeStart.for_route(_GivenRoute.new(home, streets, far_away), Lattices.game(), _hold, _release, _wait)
+	start = CarFreeStart.for_route(_GivenRoute.new(home, streets, far_away), Lattices.game(), _hold, _release, _wait, _send_by)
 	_let_in = 0
 	start.watch_her(Lattices.px_at(Vector2(2.5 * period, Lattices.across().period() + 0.5)))
 	t.check(_let_in == 1,
 			"standing on the near sidewalk of the next street over lets the cars in")
 
-	start = CarFreeStart.for_route(_GivenRoute.new(home, streets, far_away), Lattices.game(), _hold, _release, _wait)
+	start = CarFreeStart.for_route(_GivenRoute.new(home, streets, far_away), Lattices.game(), _hold, _release, _wait, _send_by)
 	_let_in = 0
 	start.watch_her(Lattices.px_at(Vector2(3.0 * period + 2.0, 6.0 + block - 0.5)))
 	t.check(_let_in == 0, "walking down a side street, just short of a block, is still held")
@@ -171,7 +212,7 @@ func _test_it_holds_for_the_citys_own_block(t: TestRunner) -> void:
 		var streets: Array[StreetNetwork.Segment] = [
 				StreetNetwork.Segment.new(lattice, Vector2i(1, 0), true)]
 		var route := _GivenRoute.new(home, streets, Rect2i(Vector2i(500, 500), Vector2i.ONE))
-		var start := CarFreeStart.for_route(route, lattice, _hold, _release, _wait)
+		var start := CarFreeStart.for_route(route, lattice, _hold, _release, _wait, _send_by)
 		var below := Vector2(streets[0].tile_rect().get_center().x, streets[0].tile_rect().end.y)
 		_let_in = 0
 		start.watch_her((below + Vector2(0.0, block - 1.0)) * Tuning.TILE_SIZE)
@@ -190,7 +231,7 @@ func _test_it_holds_by_the_px_of_the_players_streets(t: TestRunner) -> void:
 	var come_in := Rect2i(Vector2i(50, 21), Vector2i.ONE)
 	for row: Array in [[Vector2(1000, 800 + 319), false], [Vector2(1000, 800 + 321), true], [Vector2(1600, 560 - 319), false],
 			[Vector2(1600, 560 - 321), true], [Vector2(1808, 800 - 37), false], [Vector2(1808, 800 - 35), true]]:
-		var start := CarFreeStart.for_route(_GivenRoute.new(home, streets, come_in), lattice, _hold, _release, _wait)
+		var start := CarFreeStart.for_route(_GivenRoute.new(home, streets, come_in), lattice, _hold, _release, _wait, _send_by)
 		_let_in = 0
 		start.watch_her(row[0])
 		t.check((_let_in == 1) == row[1], "at %s the cars are %s" % [row[0], "let in" if row[1] else "held"])

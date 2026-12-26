@@ -392,7 +392,8 @@ func _start_the_car_free_start() -> void:
 	var wait_with_one := func() -> void:
 		var street := route.street_crossed_with_cars()
 		_crowd.wait_with_a_car_at(street, route.arrives_at(street))
-	var start := CarFreeStart.for_route(route, _city_map.lattice(), _crowd.hold_new_cars, _crowd.let_cars_in, wait_with_one)
+	var start := CarFreeStart.for_route(route, _city_map.lattice(), _crowd.hold_new_cars, _crowd.let_cars_in, wait_with_one,
+			_crowd.send_cars_by)
 	_crowd.use_car_free_start(start)
 	if not _title_in_front:
 		start.hold_now()

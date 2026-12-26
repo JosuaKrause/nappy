@@ -574,11 +574,27 @@ func _lay_the_places() -> void:
 func _touches_the_remembered_park(junction: Vector2i) -> bool:
 	return _map.lattice().with_the_streets_round(_remembered_park).intersects(_box(junction))
 
-## **The ground she stands on when the cars come in**, as tile rects: the third of the street before lesson (4)'s that
-## is nearer it, and everything of the route from there on (`CarFreeStart`). So far before the crosswalk that the car which waits
-## there (`ground_where_a_car_waits_for_her()`) has come into her picture by the time she is at the curb, and so near it that no car is in her picture until the dog
-## walker is behind her. Any sooner and the car comes to a stand on the crosswalk itself, where she walks. Empty on a route too short for lesson (4), or with no street before it.
+## **The ground she stands on when the cars come in**, as tile rects: everything of the route past lesson (4)'s street, from the box at
+## its far end on (`CarFreeStart`). Not on that street itself: a thought tells her to cross it again half way up, where no crosswalk
+## is, and who does as it says walks onto a road she has not looked at. Empty on a route too short for lesson (4).
 func ground_where_the_cars_come_in() -> Array[Rect2i]:
+	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_CARS)
+	return _ground_from(index + 1 if index >= 0 else _streets.size() + 1)
+
+## **The ground from which on a car waits before the crosswalk of lesson (4)'s street**, out of her sight, until she is
+## near it (`CarFreeStart`): the whole street before it with the box she comes onto that by, and everything of the route from there on. So
+## early that whoever of the crowd is on that crosswalk is over it by then. Empty on a route too short for lesson (4), or with no
+## street before it.
+func ground_where_a_car_waits_for_her() -> Array[Rect2i]:
+	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_CARS)
+	return _ground_from(index - 1 if index >= 1 else _streets.size() + 1)
+
+## **The ground before that crosswalk, on which she sees cars come to it**: the third of the street before lesson (4)'s that is
+## nearer it, and in the box between them the side the van stands on, which she steps off. So far before it that the car
+## which waited is in her picture by the time she is at the curb, and so near that none is until the dog walker is behind her;
+## any sooner and the car comes to a stand on the crosswalk itself, where she walks. Empty where
+## `ground_where_a_car_waits_for_her()` is.
+func ground_before_the_crossing_with_cars() -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
 	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_CARS)
 	if index < 1:
@@ -593,17 +609,22 @@ func ground_where_the_cars_come_in() -> Array[Rect2i]:
 	if on.x + on.y > 0:
 		last.position = before.tile_rect().end - last.size
 	rects.append(last)
-	rects.append_array(_ground_from(index))
+	var side := _box(_junctions[index])
+	var sidewalk := far_sidewalk(_streets[index])
+	if _streets[index].horizontal:
+		side = Rect2i(side.position.x, sidewalk.position.y, side.size.x, sidewalk.size.y)
+	else:
+		side = Rect2i(sidewalk.position.x, side.position.y, sidewalk.size.x, side.size.y)
+	rects.append(side)
 	return rects
 
-## **The ground from which on a car waits before the crosswalk of lesson (4)'s street**, out of her sight, until the cars come
-## in (`CarFreeStart`): the whole street before it with the box she comes onto that by, and everything of the route from there on. So
-## early that whoever of the crowd is on that crosswalk is over it by then. Empty where `ground_where_the_cars_come_in()` is.
-func ground_where_a_car_waits_for_her() -> Array[Rect2i]:
+## **The ground she is on once she has stepped off that curb**, asked after `ground_before_the_crossing_with_cars()`, which lies in
+## part on it: the box she crosses in, lesson (4)'s street and everything after it. Empty on a route too short for lesson (4).
+func ground_over_the_crossing_with_cars() -> Array[Rect2i]:
 	var index := _index_of(TutorialLessons.Lesson.CROSSING_WITH_CARS)
-	return _ground_from(index - 1) if index >= 1 else [] as Array[Rect2i]
+	return _ground_from(index if index >= 0 else _streets.size() + 1)
 
-## Every lesson street from the one at `index` on, and every junction box from the one she comes onto it by.
+## Every lesson street from the one at `index` on, and every junction box from the one she comes onto it by; none past the last.
 func _ground_from(index: int) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
 	for i in range(index, _streets.size()):

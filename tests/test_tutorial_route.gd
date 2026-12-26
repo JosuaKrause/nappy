@@ -619,6 +619,8 @@ func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map:
 			and not bare.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER, on_a_street)
 			and bare.ground_where_the_cars_come_in().is_empty()
 			and bare.ground_where_a_car_waits_for_her().is_empty()
+			and bare.ground_before_the_crossing_with_cars().is_empty()
+			and bare.ground_over_the_crossing_with_cars().is_empty()
 			and bare.street_crossed_with_cars() == null
 			and bare.lesson_slots().is_empty(),
 			"a route handed no layout teaches nothing: no street for any lesson, no slot")
@@ -707,14 +709,17 @@ func _test_the_line_crosses_every_lesson_street_where_she_comes_onto_it(t: TestR
 			far_left = far_left and not ground.has(tile)
 	t.check(line_held and far_left, "the line's ground is the line's sidewalks, not the far ones")
 
-## **The cars come in on the third of the dog walker's street nearer the crossing with cars and on everything after it**, and
-## one waits from the box she comes onto that street by: never on the first van's street, whose crossing has no cars.
+## **One car waits from the box she comes onto the dog walker's street by, cars come by while she is before the crossing** (the third of
+## that street nearer it, and in the box the side the van stands on, the curb she steps off), **and the others come in past the van's
+## street**: none on the first van's street, whose crossing has no cars, and not all of them on the second's.
 func _test_the_ground_the_cars_come_in_on(t: TestRunner, map: CityMap) -> void:
 	var route := _lesson_route(map)
 	var streets := route.lesson_streets()
 	var junctions := route.junctions()
 	var come_in := route.ground_where_the_cars_come_in()
 	var waits := route.ground_where_a_car_waits_for_her()
+	var before_it := route.ground_before_the_crossing_with_cars()
+	var over_it := route.ground_over_the_crossing_with_cars()
 	var before := streets[1]
 	var near := 0
 	var far := 0
@@ -723,16 +728,32 @@ func _test_the_ground_the_cars_come_in_on(t: TestRunner, map: CityMap) -> void:
 	for tile in map.rect_tiles(before.tile_rect()):
 		var off := maxi(maxi(towards.position.x - tile.x, tile.x - towards.end.x + 1),
 				maxi(towards.position.y - tile.y, tile.y - towards.end.y + 1))
-		near += int(off <= third and not _in_any(come_in, tile))
-		far += int(off > third and _in_any(come_in, tile))
+		near += int(off <= third and not _in_any(before_it, tile))
+		far += int(off > third and _in_any(before_it, tile))
 	t.check(near == 0 and far == 0,
-			"they come in on the third of the dog walker's street that is nearer the crossing (%d tiles of it out, %d others in)"
+			"cars come by on the third of the dog walker's street that is nearer the crossing (%d tiles of it out, %d others in)"
 			% [near, far])
-	t.check(_in_any(come_in, _box(junctions[2]).position) and _in_any(come_in, streets[2].tile_rect().get_center())
-			and _in_any(come_in, streets[3].tile_rect().get_center()) and _in_any(come_in, _box(junctions[4]).position),
-			"and on every box and street from there on")
-	t.check(not _in_any(come_in, _box(junctions[1]).position) and _in_any(waits, _box(junctions[1]).position)
-			and _in_any(waits, before.tile_rect().position), "one waits from the box before that street on")
+	var van := route.far_sidewalk(streets[2])
+	var line := route.line_sidewalk(streets[2])
+	var wrong := 0
+	for tile in map.rect_tiles(towards):
+		var beside := func(sidewalk: Rect2i) -> bool:
+			return (tile.y >= sidewalk.position.y and tile.y < sidewalk.end.y) if streets[2].horizontal \
+					else (tile.x >= sidewalk.position.x and tile.x < sidewalk.end.x)
+		if beside.call(van):
+			wrong += int(not _in_any(before_it, tile))
+		elif beside.call(line):
+			wrong += int(_in_any(before_it, tile))
+		wrong += int(not _in_any(over_it, tile))
+	t.check(wrong == 0, "and at the curb on the van's side of the box, never on the side she crosses to (%d tiles wrong)" % wrong)
+	t.check(_in_any(over_it, streets[2].tile_rect().get_center()) and not _in_any(before_it, streets[2].tile_rect().get_center()),
+			"on the van's street she is over it")
+	t.check(not _in_any(come_in, streets[2].tile_rect().get_center()) and not _in_any(come_in, towards.position)
+			and _in_any(come_in, _box(junctions[3]).position) and _in_any(come_in, streets[3].tile_rect().get_center())
+			and _in_any(come_in, _box(junctions[4]).position),
+			"the others come in from the box at the far end of the van's street on, not on that street")
+	t.check(_in_any(waits, _box(junctions[1]).position) and _in_any(waits, before.tile_rect().position),
+			"one waits from the box before the dog walker's street on")
 	t.check(not _in_any(waits, streets[0].tile_rect().get_center()) and not _in_any(waits, _box(junctions[0]).position),
 			"and none on the first van's street")
 

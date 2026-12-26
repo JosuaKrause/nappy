@@ -10,8 +10,6 @@ extends RefCounted
 
 ## The room between a place and the next one tried, in px.
 const STEP := 16.0
-## The room between a car on its way there and the next one, in px: one and a half seconds of a car's travel, so that one is before the crosswalk whenever she comes to it.
-const APART := 200.0
 
 var _lattice: StreetLattice
 var _places: LanePlaces
@@ -46,14 +44,13 @@ func lane() -> LaneRun:
 func before_the_crosswalk(at: Vector2) -> float:
 	return _crosswalk - at.dot(_lane.heading())
 
-## Where the next car is put down, `Vector2.INF` where there is no place for one: the place nearest the crosswalk that is
-## `APART` behind the last car on its way there (`last`, how far before the crosswalk that is, 0 or less for none), further than `sight` from
-## `seen_from` and no further than `reach` from it along the street. Everything from there to the crosswalk is open, and
-## it is outside every junction and far enough before the next that a car can stop there.
-func next_place(last: float, seen_from: Vector2, sight: float, reach: float) -> Vector2:
+## Where a car is put down, `Vector2.INF` where there is no place for one: the place nearest the crosswalk that is further than
+## `sight` from `seen_from` and no further than `reach` from it along the street. Everything from there to the crosswalk is
+## open, and it is outside every junction and far enough before the next that a car can stop there.
+func place_for_one(seen_from: Vector2, sight: float, reach: float) -> Vector2:
 	var here := seen_from.dot(_lane.heading())
 	var beside := absf(_across - (seen_from.x if _lane.is_vertical() else seen_from.y))
-	var along := _crosswalk - (last + APART if last > 0.0 else _nose)
+	var along := _crosswalk - _nose
 	if beside < sight:
 		along = minf(along, here - sqrt(sight * sight - beside * beside) - 1.0)
 	while along >= here - reach and _is_open_from(along):

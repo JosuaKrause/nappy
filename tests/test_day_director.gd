@@ -477,7 +477,8 @@ func _route_to_the_east() -> TutorialRoute:
 ## A route that names, by hand, the street she crosses with cars and the ground a car waits for her and the cars come in from.
 class _RouteWithACrossing extends TutorialRoute:
 	const WAITS := Rect2i(20, 0, 4, 4)
-	const COME_IN := Rect2i(24, 0, 4, 4)
+	const BEFORE := Rect2i(24, 0, 4, 4)
+	const COME_IN := Rect2i(28, 0, 4, 4)
 
 	func _init() -> void:
 		var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 0), true)]
@@ -499,6 +500,11 @@ class _RouteWithACrossing extends TutorialRoute:
 	## Overrides TutorialRoute.ground_where_a_car_waits_for_her.
 	func ground_where_a_car_waits_for_her() -> Array[Rect2i]:
 		var rects: Array[Rect2i] = [WAITS]
+		return rects
+
+	## Overrides TutorialRoute.ground_before_the_crossing_with_cars.
+	func ground_before_the_crossing_with_cars() -> Array[Rect2i]:
+		var rects: Array[Rect2i] = [BEFORE]
 		return rects
 
 	## Overrides TutorialRoute.ground_where_the_cars_come_in.
@@ -543,7 +549,7 @@ func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
 	t.check(crowd.car_free_start() != null, "the crowd is handed the car-free start")
 	_put_the_start_away(rig)
 
-	# From the ground the route names, the crowd is asked for one car at the crossing the route names, and for the others further on.
+	# From the ground the route names, the crowd is asked for one car at the crossing the route names, then to send it by, and for the others further on.
 	rig = _start_rig(t, spec, false, null, _RouteWithACrossing.new())
 	director = rig["director"]
 	director.use_a_title_in_front(false)
@@ -555,6 +561,9 @@ func _test_day_one_starts_car_free_on_the_tutorial_route(t: TestRunner) -> void:
 	var one_waits := "crowd wait_with_a_car_at %s %s" % [_RouteWithACrossing.crossed().key(), _RouteWithACrossing.crossed().a]
 	t.check(_asked.has(one_waits) and not _asked.has("crowd let_cars_in"),
 			"where the route says so one car waits before the crossing, and the others stay held (%s)" % [_asked])
+	crowd.car_free_start().watch_her(Lattices.px_at(Vector2(_RouteWithACrossing.BEFORE.get_center())))
+	t.check(_asked.has("crowd send_cars_by true") and not _asked.has("crowd let_cars_in"),
+			"before the crossing the crowd is told to send cars by, and the others stay held")
 	crowd.car_free_start().watch_her(Lattices.px_at(Vector2(_RouteWithACrossing.COME_IN.get_center())))
 	t.check(_asked.has("crowd let_cars_in"), "and further on the cars are let in")
 	_put_the_start_away(rig)
