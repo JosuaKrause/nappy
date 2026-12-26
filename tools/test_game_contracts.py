@@ -161,6 +161,24 @@ class CallsTest(unittest.TestCase):
             line = ROOM.replace("::room_ahead", f"::{name}")
             self.assertEqual(len(self.failures(line + SLOW)), fails, name)
 
+    def test_a_head_that_one_part_alone_is_lent_answers_no_other_and_is_filled_in_for_none(self) -> None:
+        self.put(
+            "game/crates/ports/src/road.rs",
+            "pub trait EventState {\n    fn room_ahead(&self);\n}\npub trait EventIs {\n    fn room_ahead(&self);\n}\n",
+        )
+        inner = ROOM.replace("ports::Traffic", "ports::EventState")
+        said = self.failures(inner + SLOW)
+        self.assertEqual(len(said), 1)
+        self.assertIn("ports::EventState::room_ahead is lent to an-event alone", said[0])
+        self.assertEqual(self.failures(ROOM.replace("ports::Traffic", "ports::EventIs") + SLOW), [])
+        self.put("game/contracts.tsv", "walkers\tWalker\tCar\ttrait\tports::EventState::room_ahead\t\n")
+        self.failures(SLOW)
+        tool.write_calls(self.root)
+        self.assertNotIn("EventState", self.read("her-crowd-and-seen"))
+        self.put("game/parts-of-the-old-game.tsv", "Walker\tan-event\nCar\tcars\nlamp\tthe-game\nPlace\tbase\n")
+        its_own = [line.replace("walkers", "an-event") for line in (inner, SLOW, WIDE)]
+        self.assertEqual(self.failures(its_own[0] + its_own[1], its_own[2]), [])
+
     def test_a_line_for_no_call_a_second_line_and_a_bare_away_fail(self) -> None:
         extra = ROOM.replace("room_ahead", "length", 1)
         for lines, says in (
