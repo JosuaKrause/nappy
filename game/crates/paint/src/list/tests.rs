@@ -113,7 +113,7 @@ fn a_chain_of_level_neighbors_is_sorted_without_a_stop() {
     for line in 0..300_u32 {
         list.stand(tree, Vec2::default(), &table);
         let thing = &mut list.drawn[line as usize];
-        thing.feet = 4000.0 + f64::from((299 - line) % 7) * 0.025;
+        thing.feet = 4000.0 + f64::from(line * 7919 % 2000) * 0.0005;
         thing.tint.r = line as f32;
     }
     list.sort();
