@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # brisk-hare — A check that skips the fork and a log line that says a fire was not laid · filed 2026-12-25
 

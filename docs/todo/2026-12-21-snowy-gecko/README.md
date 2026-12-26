@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # snowy-gecko — A walker stands for good at the corner of a wide body with three rows to pass · filed 2026-12-21
 

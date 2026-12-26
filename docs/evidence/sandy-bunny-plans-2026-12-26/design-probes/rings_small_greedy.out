@@ -1,0 +1,15 @@
+ring 2:
+take out src/crowd/crowd_agent.gd (198 lines) -> rings left [11, 2]
+take out src/crowd/lane_mover.gd (1015 lines) -> rings left [4, 2]
+take out src/crowd/car_strategy.gd (801 lines) -> rings left [2]
+take out src/crowd/crowd.gd (1058 lines) -> rings left []
+ring 3:
+take out src/world/draw_layer.gd (61 lines) -> rings left [4]
+take out src/city/park_people.gd (204 lines) -> rings left [2]
+take out src/city/park_kit.gd (43 lines) -> rings left []
+ring 4:
+take out src/events/data/event_def.gd (1036 lines) -> rings left [2]
+take out src/day/day_spec.gd (277 lines) -> rings left []
+ring 5:
+take out src/dev/scene_recipe.gd (299 lines) -> rings left [2]
+take out src/dev/scene_recipe_draft.gd (259 lines) -> rings left []

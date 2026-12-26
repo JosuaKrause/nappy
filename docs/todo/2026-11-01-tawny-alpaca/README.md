@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tawny-alpaca — Is 14 days the right run length? · filed 2026-11-01
 

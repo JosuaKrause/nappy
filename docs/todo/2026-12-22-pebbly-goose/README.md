@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # pebbly-goose — A waiting walker hops 2 px without a step · filed 2026-12-22
 

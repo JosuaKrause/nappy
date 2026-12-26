@@ -7,7 +7,7 @@ description: How implementation work is delegated to sub-agents — delegating i
 
 The rules the orchestrating session must not miss, one line each; the sections below hold the detail.
 
-- **Delegating is the default.** Code under `src/` or `tests/` is an agent's unless the design is
+- **Delegating is the default.** Code under `src/`, `tests/` or `game/` is an agent's unless the design is
   still moving or the change is one sentence in one file with no test.
 - **A design question that blocks goes to the player first**, before any agent.
 - **A structural design for an open work item is made by two planners, Fable and Opus**, who plan
@@ -26,6 +26,8 @@ The rules the orchestrating session must not miss, one line each; the sections b
   hook, a general project script or anything else of that kind is started, reviewed and merged
   ahead of everything else but a queue update (inbox #1305 in grassy-trout); a wait the player set on an entry
   holds until they move it.
+- **The old game stands still in how it plays until the game in Rust takes its place**, and a wave of
+  builders starts only if it fits into what is left of the week ("The move to Rust").
 - **The queue is read from `origin/main`, after a fetch, before a brief is written.**
 - **The model is the table's.**
 - **One task per agent, in its own sparse worktree** from `tools/agent-setup.sh`, with its brief
@@ -245,7 +247,7 @@ cache window a fresh planner is briefed from its file on disk and the other side
 
 ## Delegating is the default, and implementing by hand is the decision
 
-**Before writing code in `src/` or `tests/`, the question is not "can I do this" but "is this
+**Before writing code in `src/`, `tests/` or `game/`, the question is not "can I do this" but "is this
 specified enough to hand over".** If it is, hand it over.
 
 The three cases where the orchestrating session implements directly, and they are narrow:
@@ -291,6 +293,33 @@ layering, dependency injection, a mode as configuration and derived state held b
 a brief names the layer its work belongs to. The orchestrator reads **designing-classes** before
 writing a brief for code work, and **writing-tests** before one that writes or changes tests (the
 invoke table in `CLAUDE.md`).
+
+## The move to Rust
+
+**The whole game is written again in Rust, in `game/`, and nothing new comes into how the old one
+plays until the new one takes its place** (inbox #2897 in calm-ibis): the new game is checked
+against the old one, and a change to the old one starts that check again and is built twice.
+
+- **What is still changed there**, in `src/`, `tests/` and `scenes/`: a pull request that was nearly
+  ready when the player decided; a bad fault, mended in both games and followed by the recordings it
+  moves; and what the move itself needs and that changes nothing in how it plays, such as the line
+  with the seconds of the start and the recorder. No path is locked: what counts is how it plays.
+- **Every other pull request open then stays open** and is brought up to date for the game in Rust
+  after the switch (inbox #2897 in calm-ibis). None is closed for the move, and none is worked on
+  for the old game.
+- **What goes on**: models, renders, pictures that keep their name, sounds to listen to, plans, the
+  inbox and the queue. They reach players with the new game.
+- **A wish or a fault about how the game plays is filed for the game in Rust**, and its entry waits
+  for the switch. A fault found while a part is carried over is carried over too and filed the same
+  way.
+- **A brief for `game/` names the part, the contracts it is handed and the recording it is held
+  to**, and **rust** among the skills. A part's builder changes no contract: the contracts' keeper
+  does.
+
+**Near the weekly limit nothing is left half done.** A wave of parts starts only when what its parts
+cost, by the figures of those already built, fits into what is left of the week. When the limit
+comes near, no new part is started, every builder brings its piece to a pushed commit and a written
+report from which a fresh builder can go on, and an open rollup is finished.
 
 ## The task description is the contract
 
@@ -742,3 +771,8 @@ to the player's correction:
   the orchestrator keeps"): the orchestrator's answer to the player's question whether it is
   relevant at all (inbox #1303 in grassy-trout). A resume cannot change an agent's model, so the words decide only
   that the new model's agent is briefed afresh and is not handed the old one's context.
+- **What "The move to Rust" adds to the player's words** (inbox #2897 in calm-ibis): theirs are the move,
+  that the old game stands still but for bad faults, that models and pictures go on, and that open pull
+  requests may wait until after it. The planners': that what the move itself needs still goes into the old
+  game, what a wave is measured by, what happens near the weekly limit, and that a fault found on the way is
+  carried over.

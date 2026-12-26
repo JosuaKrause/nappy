@@ -167,6 +167,9 @@ Run these before committing; each catches a different class of bug:
 ./tools/telemetry.sh          # what the last run actually did, in order
 ```
 
+**A change under `game/`, the game in Rust, has one command of its own**, `tools/game.sh check <crate>`, and needs
+none of these but `tools/lint.sh` for a doc (**verify**, "The game in Rust").
+
 `tools/test.sh` refuses a full run (the sharded default, `--serial` or `--record-costs`) while
 another test run is going on the machine, so a refusal is waited out, never worked
 around.
