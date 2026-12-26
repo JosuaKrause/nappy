@@ -68,9 +68,7 @@ if ! diff -rq "$asked/first" "$asked/second"; then
     echo "ask.sh: the old game answered otherwise the second time; nothing was written down" >&2
     exit 1
 fi
-if [[ $size == small ]]; then
-    rm -f "$small"/*
-fi
+# Written over what is there: a walk of the small set that is no longer asked is taken out by hand.
 mkdir -p "$folder"
 cp "$asked/first"/* "$folder/"
 if [[ $size == large ]]; then
