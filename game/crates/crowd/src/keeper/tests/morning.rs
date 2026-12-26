@@ -437,3 +437,31 @@ fn an_actor_is_refused_where_another_stands_in_its_room() {
     let beside = street.in_a_lane(false);
     walker(&mut street, Vec2::new(at.x(), beside.y())).expect("on the sidewalk");
 }
+
+/// A morning's bodies go onto the streets up the screen and across it in turn, each rolled from a number of the
+/// day's own draws.
+#[test]
+fn a_mornings_bodies_alternate_between_the_streets_and_are_rolled_from_the_days_draws() {
+    let made = |seed: i64| {
+        let mut street = Street::new();
+        let of = street.day();
+        let keeper = &mut street.keeper;
+        keeper.start_day(
+            &mut around!(street),
+            None,
+            &of,
+            &mut base::Random::new(seed),
+        );
+        let nows = street.keeper.bodies.iter().map(|body| body.now());
+        nows.map(|now| (now.id, now.runs_up, now.place))
+            .collect::<Vec<_>>()
+    };
+    let morning = made(7);
+    let walkers = morning
+        .iter()
+        .filter(|one| matches!(one.0, CrowdId::Walker(_)));
+    for (number, one) in walkers.enumerate().take(8) {
+        assert_eq!(one.1, number % 2 == 0, "{number}");
+    }
+    assert_ne!(morning, made(8));
+}
