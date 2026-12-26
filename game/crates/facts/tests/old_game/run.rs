@@ -2,11 +2,10 @@
 //! compared, a number with a point by its bits. `game/recordings/facts/run.gd` draws the calls and writes the
 //! answers; `old_run/run.json` is its small set, and `OLD_GAME_RUN` names a large one (`run.sh`).
 
+use crate::files;
 use base::{Cell, DayResult, Ending, Json, OrderedMap, RunTrace, Vec2};
 use facts::{LossCause, RunNews, RunState};
 use rows::DaySpec;
-
-const SMALL: &str = include_str!("old_run/run.json");
 
 fn text_of(value: &Json) -> &str {
     value.as_str().expect("a text")
@@ -333,10 +332,7 @@ fn compare_run(index: usize, steps: &[Json], wrong: &mut Vec<String>) {
 
 #[test]
 fn the_run_answers_as_the_old_game_did() {
-    let large = std::env::var("OLD_GAME_RUN")
-        .ok()
-        .map(|path| std::fs::read_to_string(path).expect("the named answers are there"));
-    let answers = Json::parse(large.as_deref().unwrap_or(SMALL)).expect("the recorder writes JSON");
+    let answers = Json::parse(&files::text("run.json")).expect("the recorder writes JSON");
 
     for clock in items(field(&answers, "clocks")) {
         let clock = items(clock);

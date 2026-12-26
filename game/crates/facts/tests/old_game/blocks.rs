@@ -1,9 +1,10 @@
 //! The blocks, the parks, the tutorial's ground and the fixtures, held to what the old game answered.
 //!
-//! `game/recordings/facts/ask_blocks.sh` writes the answers. A file is a row of cases: the lines that start `> `
+//! `game/recordings/facts/blocks.gd` writes the answers. A file is a row of cases: the lines that start `> `
 //! say what is asked, the others what the old game answered. Each case is answered here the same way, in the
-//! same order, and the first line that differs is named. `OLD_GAME_ANSWERS` names a folder of a larger set.
+//! same order, and the first line that differs is named.
 
+use crate::files;
 use base::{
     BlockCause, BlockPurpose, Cell, CellRect, CitySizes, GroundShape, Rect, RunTrace, StreetId,
     StreetLattice, StreetSide, StreetSizes, TileGrid, Vec2,
@@ -14,15 +15,6 @@ use facts::{
 };
 use rows::{Fixture, fixture::Kind, park_things};
 use std::fmt::Write as _;
-use std::path::PathBuf;
-
-fn answers(file: &str) -> String {
-    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game_blocks/answers"),
-        PathBuf::from,
-    );
-    std::fs::read_to_string(folder.join(file)).expect("the old game's answers")
-}
 
 /// One case: what is asked, and what was answered.
 #[derive(Default)]
@@ -234,7 +226,7 @@ fn tell(out: &mut Vec<String>, state: &CityState, plans: &BlockPlans, trace: &mu
 
 #[test]
 fn the_blocks_come_as_far_as_the_old_games_do() {
-    let text = answers("blocks.answers");
+    let text = files::text("blocks.answers");
     for (at, case) in cases(&text).iter().enumerate() {
         let mut plans = BlockPlans::new();
         let mut state = CityState::new();
@@ -318,7 +310,7 @@ fn the_blocks_come_as_far_as_the_old_games_do() {
 
 #[test]
 fn the_tutorials_ground_is_the_old_games() {
-    let text = answers("tutorial.answers");
+    let text = files::text("tutorial.answers");
     for (at, case) in cases(&text).iter().enumerate() {
         let lattice = lattice(&case.asked[0]);
         let words = &case.asked[1];
@@ -447,7 +439,7 @@ fn playground(out: &mut Vec<String>, ground: Option<&Playground>) {
 
 #[test]
 fn a_park_is_laid_and_furnished_as_the_old_game_does() {
-    let text = answers("parks.answers");
+    let text = files::text("parks.answers");
     for (at, case) in cases(&text).iter().enumerate() {
         let lattice = lattice(&case.asked[0]);
         let grid = lattice.grid();
@@ -698,7 +690,7 @@ fn piece(told: &str) -> StandingPiece {
 
 #[test]
 fn the_fixtures_answer_as_the_old_games_do() {
-    let text = answers("fixtures.answers");
+    let text = files::text("fixtures.answers");
     for (at, case) in cases(&text).iter().enumerate() {
         let lattice = lattice(&case.asked[0]);
         let grid = lattice.grid();

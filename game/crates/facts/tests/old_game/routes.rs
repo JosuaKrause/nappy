@@ -1,21 +1,17 @@
 //! A day's routes, the ground they grew on, a lesson day's walk and the bodies of a region's wall beside the old game's, to
 //! the bit: the cities and the trees `game/recordings/facts/routes.gd` wrote, read here, and asked what it asked
 //! (`routes_questions.gd`), in the same order.
-//!
-//! `OLD_GAME_ANSWERS` names another folder than the checked-in one.
 
-mod files;
+mod forms;
 mod questions;
 
 use crate::asking::{Answers, Asking, Inputs};
-use base::{
-    Cell, CellRect, CitySizes, Json, OrderedMap, OrderedSet, RunTrace, StreetLattice, tuning,
-};
+use crate::files::cities;
+use base::{Cell, CellRect, Json, OrderedSet, RunTrace, tuning};
 use facts::{
     CityMap, CityNow, CityState, Corridor, DawnWishes, Mover, ReachabilityGrid, RouteTree, Today,
     TutorialRoute, WorldMap,
 };
-use files::Folder;
 use questions::City;
 use rows::{DaySpec, EventCatalogue, day_spec::TutorialWalk};
 use std::rc::Rc;
@@ -28,23 +24,22 @@ const NO_DAY: i64 = 0;
 
 #[test]
 fn a_days_routes_answer_as_the_old_game_does() {
-    let folder = Folder::of_the_old_game();
     let mut asking = Asking::of("routes");
     let mut trees = 0;
-    for (seed, lattice) in folder.cities() {
-        let map = folder.city(seed, &lattice);
-        let found = folder.routes(seed);
+    for made in cities("routes.list") {
+        let (seed, map) = (made.seed, made.map);
+        let found = forms::of_the_city(seed);
         let mut lines = found.iter();
         let city = City::new(
             &map,
             EventCatalogue::new(
                 &EventCatalogue::shipped_charger_timing(),
-                &Rc::new(lattice.clone()),
+                &Rc::new(made.lattice),
             ),
         );
         let walks: Vec<Option<TutorialRoute>> = (0..2)
             .map(|_| lines.next().expect("a city's walks come first"))
-            .map(|line| files::walk(line).map(|laid| TutorialRoute::laid(laid, &map)))
+            .map(|line| forms::walk(line).map(|laid| TutorialRoute::laid(laid, &map)))
             .collect();
         let today = Today::new(&map);
         let now = CityNow {
@@ -59,7 +54,7 @@ fn a_days_routes_answer_as_the_old_game_does() {
             city.sealed_rows(o);
         });
         for line in lines {
-            let (day, routes) = files::day_of(line);
+            let (day, routes) = forms::day_of(line);
             let today = if day == NO_DAY {
                 Today::new(&map)
             } else {
@@ -91,7 +86,7 @@ fn ask_of_a_day(
     let mut ask = |name: &str, question: &mut dyn FnMut(&mut Inputs, &mut Answers)| {
         asking.ask(&format!("{name} {seed} {day}"), question);
     };
-    let (grown, found) = files::routes(routes);
+    let (grown, found) = forms::routes(routes);
     let grid = Rc::new(ReachabilityGrid::build(now, Some(Mover::ground())));
     let her_grid = ReachabilityGrid::build(now, None);
     let corridor = Corridor::new(found.clone(), Rc::clone(&grid), now.map);
@@ -190,20 +185,4 @@ fn dawn(map: &CityMap, seed: i64, day: i64, walks: &[Option<TutorialRoute>]) -> 
         assert_eq!(walk.has_its_park_among(&wishes.spent_calm), used);
     }
     today
-}
-
-/// The sizes of the cities whose streets have tiles of another size than their blocks: `UNEVEN` of the old game's side.
-const UNEVEN: [(&str, &str); 3] = [
-    ("block", "10x10"),
-    ("streets-up", "80,128"),
-    ("streets-across", "72,96"),
-];
-
-fn lattice_of(sizes: &str) -> StreetLattice {
-    let asked: OrderedMap<String, String> = UNEVEN
-        .iter()
-        .filter(|_| sizes == "uneven")
-        .map(|(name, said)| (name.to_string(), said.to_string()))
-        .collect();
-    StreetLattice::new(&CitySizes::read(&asked), None)
 }

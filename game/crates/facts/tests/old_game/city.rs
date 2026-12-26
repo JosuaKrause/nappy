@@ -2,66 +2,16 @@
 //! questions are those of `game/recordings/facts/city_questions.gd`, in the same order.
 
 use crate::asking::{Answers, Asking, Inputs};
-use base::{
-    Cell, CellRect, CitySizes, Json, OrderedMap, OrderedSet, StreetId, StreetLattice, TileType,
-    Vec2, tuning,
-};
+use crate::files::cities;
+use base::{Cell, CellRect, Json, OrderedSet, StreetId, TileType, Vec2, tuning};
 use facts::record::Recorded;
 use facts::{BodyOwner, CityMap, CityNow, Mover, Segment, StreetNetwork, Today, WorldMap};
-use std::path::PathBuf;
-
-/// The sizes of the cities whose streets have tiles of another size than their blocks: `UNEVEN` of `cities.gd`.
-const UNEVEN: [(&str, &str); 3] = [
-    ("block", "10x10"),
-    ("streets-up", "80,128"),
-    ("streets-across", "72,96"),
-];
-
-struct City {
-    seed: i64,
-    map: CityMap,
-    file: Json,
-}
-
-/// The cities the old game wrote, by the list it left.
-fn cities() -> Vec<City> {
-    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-        PathBuf::from,
-    );
-    let read = |name: &str| {
-        let path = folder.join(name);
-        std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
-    };
-    read("cities.list")
-        .lines()
-        .map(|line| {
-            let (seed, sizes) = line.split_once(' ').expect("a seed and its sizes");
-            let asked: OrderedMap<String, String> = UNEVEN
-                .iter()
-                .filter(|_| sizes == "uneven")
-                .map(|(name, said)| (name.to_string(), said.to_string()))
-                .collect();
-            let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-            let text = read(&format!("city-{seed}.json"));
-            let file = Json::parse(&text).unwrap_or_else(|why| panic!("{seed}: {why:?}"));
-            let value = file.get("value").expect("a file holds a value").clone();
-            let map = CityMap::of_a_file(&value, &lattice, &lattice.ground_rule())
-                .unwrap_or_else(|why| panic!("{seed}: {} {}", why.at, why.why));
-            City {
-                seed: seed.parse().expect("a seed is a number"),
-                map,
-                file: value,
-            }
-        })
-        .collect()
-}
 
 #[test]
 fn a_city_comes_back_as_it_was_read() {
-    for city in cities() {
+    for city in cities("cities.list") {
         let written = Json::parse(&city.map.to_json().write("", false)).expect("it writes JSON");
-        let old = city.file.as_record().expect("a record");
+        let old = city.value.as_record().expect("a record");
         let new = written.as_record().expect("a record");
         for (name, value) in old.iter() {
             assert!(
@@ -78,7 +28,7 @@ fn a_city_comes_back_as_it_was_read() {
 #[test]
 fn a_city_answers_as_the_old_game_does() {
     let mut asking = Asking::of("cities");
-    for city in cities() {
+    for city in cities("cities.list") {
         let map = &city.map;
         let mut ask = |name: &str, question: &dyn Fn(&mut Inputs, &mut Answers)| {
             asking.ask(&format!("{name} {}", city.seed), question);
@@ -109,7 +59,7 @@ fn a_city_answers_as_the_old_game_does() {
 #[test]
 fn no_later_day_moves_what_the_map_says_of_the_ground() {
     let mut asking = Asking::of("cities-later");
-    for city in cities() {
+    for city in cities("cities.list") {
         let today = Today::new(&city.map);
         let now = CityNow {
             map: &city.map,

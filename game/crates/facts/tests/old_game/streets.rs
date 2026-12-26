@@ -2,12 +2,11 @@
 //! and the list of moves beside the old game's, to the bit: cities it made and wrote, read here, and asked what it was
 //! asked. The questions are those of `game/recordings/facts/street_questions.gd`, in the same order.
 
-mod asking;
-
-use asking::{Answers, Asking, Inputs, folder};
+use crate::asking::{Answers, Asking, Inputs};
+use crate::files::cities;
 use base::{
-    Cell, CellRect, CitySizes, HerGround, Json, OrderedMap, OrderedSet, Random, Rect, RunTrace,
-    ShutLanes, StreetId, StreetLattice, TileType, Vec2, VehicleFootprint,
+    Cell, CellRect, HerGround, OrderedMap, OrderedSet, Random, Rect, RunTrace, ShutLanes, StreetId,
+    TileType, Vec2, VehicleFootprint,
 };
 use facts::map::crowd_lanes::{self, CrowdLanes};
 use facts::map::marks_and_lights::{ChalkMarks, ThroughRoads, TrafficSignals};
@@ -20,13 +19,6 @@ use facts::moves::roads_shared::{CarOnTheRoad, DrivenWay, RoadShare};
 use facts::moves::separation::SeparationPass;
 use facts::{BodyOwner, CityMap, CityNow, CityState, MoveId, Today};
 
-/// The sizes of the cities whose streets have tiles of another size than their blocks: `UNEVEN` of `streets.gd`.
-const UNEVEN: [(&str, &str); 3] = [
-    ("block", "10x10"),
-    ("streets-up", "80,128"),
-    ("streets-across", "72,96"),
-];
-
 const CARDINALS: [Vec2; 4] = [Vec2::UP, Vec2::DOWN, Vec2::LEFT, Vec2::RIGHT];
 
 const VEHICLES: [&str; 6] = [
@@ -38,38 +30,11 @@ const VEHICLES: [&str; 6] = [
     "events_vehicle_turning",
 ];
 
-/// The cities the old game wrote, by the list it left.
-fn cities() -> Vec<(i64, CityMap)> {
-    let folder = folder();
-    let read = |name: &str| {
-        let path = folder.join(name);
-        std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
-    };
-    read("streets.list")
-        .lines()
-        .map(|line| {
-            let (seed, sizes) = line.split_once(' ').expect("a seed and its sizes");
-            let asked: OrderedMap<String, String> = UNEVEN
-                .iter()
-                .filter(|_| sizes == "uneven")
-                .map(|(name, said)| (name.to_string(), said.to_string()))
-                .collect();
-            let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-            let text = read(&format!("city-{seed}.json"));
-            let file = Json::parse(&text).unwrap_or_else(|why| panic!("{seed}: {why:?}"));
-            let value = file.get("value").expect("a file holds a value").clone();
-            let map = CityMap::of_a_file(&value, &lattice, &lattice.ground_rule())
-                .unwrap_or_else(|why| panic!("{seed}: {} {}", why.at, why.why));
-            (seed.parse().expect("a seed is a number"), map)
-        })
-        .collect()
-}
-
 #[test]
 fn the_streets_answer_as_the_old_game_does() {
     let mut asking = Asking::of("streets");
-    for (seed, map) in cities() {
-        let map = &map;
+    for city in cities("streets.list") {
+        let (seed, map) = (city.seed, &city.map);
         let mut ask = |name: &str, question: &mut dyn FnMut(&mut Inputs, &mut Answers)| {
             asking.ask(&format!("{name} {seed}"), question);
         };

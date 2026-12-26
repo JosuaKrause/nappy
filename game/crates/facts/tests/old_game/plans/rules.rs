@@ -5,13 +5,10 @@
 //! larger set is asked. `PLAN_RULES` names the folder of a larger set, its cities with it. The small set is asked of the
 //! one city that stands beside the other tests of the map.
 
-use std::path::{Path, PathBuf};
+use crate::files;
 use std::rc::Rc;
 
-use base::{
-    Cell, CellRect, CitySizes, Json, OrderedMap, OrderedSet, RunTrace, StreetId, StreetLattice,
-    Vec2,
-};
+use base::{Cell, CellRect, OrderedMap, OrderedSet, RunTrace, StreetId, Vec2};
 use facts::*;
 use rows::aftermath::Aftermath;
 use rows::body_spec::Span;
@@ -24,35 +21,20 @@ use super::{
     say_the_stance, yes,
 };
 
-/// The sizes of the cities whose streets have tiles of another size than their blocks: `UNEVEN` of `plan_rules.gd`.
-const UNEVEN: [(&str, &str); 3] = [
-    ("block", "10x10"),
-    ("streets-up", "80,128"),
-    ("streets-across", "72,96"),
-];
-
 struct City {
     map: CityMap,
     rows: EventCatalogue,
 }
 
 impl City {
-    fn read(file: &Path, uneven: bool) -> Self {
-        let asked: OrderedMap<String, String> = UNEVEN
-            .iter()
-            .filter(|_| uneven)
-            .map(|(name, said)| (name.to_string(), said.to_string()))
-            .collect();
-        let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-        let text =
-            std::fs::read_to_string(file).unwrap_or_else(|why| panic!("{}: {why}", file.display()));
-        let value = Json::parse(&text).expect("a file of a city is JSON");
-        let value = value.get("value").expect("a file holds a value");
-        let map = CityMap::of_a_file(value, &lattice, &lattice.ground_rule())
-            .unwrap_or_else(|why| panic!("{}: {} {}", file.display(), why.at, why.why));
-        let shared = Rc::new(StreetLattice::new(&CitySizes::read(&asked), None));
+    fn read(seed: i64, sizes: &str) -> Self {
+        let made = files::city(seed, sizes);
+        let shared = Rc::new(made.lattice);
         let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &shared);
-        Self { map, rows }
+        Self {
+            map: made.map,
+            rows,
+        }
     }
 }
 
@@ -356,13 +338,7 @@ fn answer(city: &City, day: &Day, kind: &str, asked: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_city_is_asked_what_the_plan_asks_as_the_old_game_answered() {
-    let folder = std::env::var_os("PLAN_RULES").map(PathBuf::from);
-    let beside = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
-    let answers = match &folder {
-        Some(folder) => std::fs::read_to_string(folder.join("rules.answers"))
-            .expect("the folder holds rules.answers"),
-        None => include_str!("rules.answers").to_string(),
-    };
+    let answers = files::text("plan-rules.answers");
     let mut city: Option<City> = None;
     let mut day: Option<Day> = None;
     let mut asked_of: OrderedMap<String, i64> = OrderedMap::new();
@@ -372,12 +348,7 @@ fn a_city_is_asked_what_the_plan_asks_as_the_old_game_answered() {
         let kind = words[0];
         let (old, new): (Vec<String>, Vec<String>) = match kind {
             "city" => {
-                let file = format!("city-{}.json", words[1]);
-                let file = folder.as_ref().map_or_else(
-                    || beside.join("old_game/answers").join(&file),
-                    |folder| folder.join(&file),
-                );
-                city = Some(City::read(&file, words[2] == "uneven"));
+                city = Some(City::read(number(words[1]), words[2]));
                 day = None;
                 continue;
             }

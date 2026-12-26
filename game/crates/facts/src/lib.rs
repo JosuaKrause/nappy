@@ -23,7 +23,6 @@
 //!
 //! While the bodies are being written the crate allows what an empty body leaves unused; that line goes with the last
 //! `todo!()`.
-#![allow(dead_code, unused_variables, clippy::ptr_arg)]
 // A place on a street is told by what the old code tells it by.
 #![allow(clippy::too_many_arguments)]
 

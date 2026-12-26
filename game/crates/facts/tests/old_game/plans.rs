@@ -8,6 +8,7 @@
 
 mod rules;
 
+use crate::files;
 use std::rc::Rc;
 
 use base::{
@@ -329,9 +330,7 @@ fn say_the_stance(said: &mut Said, map: &dyn WorldMap, plan: &EventPlan) {
 
 #[test]
 fn a_plan_answers_as_the_old_game_did() {
-    let small = include_str!("answers.txt").to_string();
-    let answers =
-        std::env::var("PLAN_ANSWERS").map_or(small, |path| std::fs::read_to_string(path).unwrap());
+    let answers = files::text("plans.answers");
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
     let mut before: Vec<EventPlan> = Vec::new();

@@ -1,16 +1,16 @@
 //! Reads what the old game wrote of a city, its trees and its lesson walks, in the forms of `facts`.
 
-use base::{Cell, CellRect, Json, OrderedMap, StreetId, StreetLattice};
+use crate::files;
+use base::{Cell, CellRect, Json, OrderedMap, StreetId};
 use facts::{
-    AlleyMouth, Bend, CityMap, FoundCorridor, GrownRoutes, LaidLessonWalk, LessonMouth,
-    RouteBranch, WalkUnit,
+    AlleyMouth, Bend, FoundCorridor, GrownRoutes, LaidLessonWalk, LessonMouth, RouteBranch,
+    WalkUnit,
 };
 use rows::{
     day_spec::TutorialWalk,
     tutorial_lessons::{self, Lesson},
 };
 use std::hash::Hash;
-use std::path::PathBuf;
 
 const LESSONS: [(&str, Lesson); 7] = [
     ("A_SHUT_SIDEWALK", Lesson::AShutSidewalk),
@@ -22,48 +22,12 @@ const LESSONS: [(&str, Lesson); 7] = [
     ("CROSSING_IN_TRAFFIC", Lesson::CrossingInTraffic),
 ];
 
-/// Where the old game's files are.
-pub struct Folder {
-    at: PathBuf,
-}
-
-impl Folder {
-    pub fn of_the_old_game() -> Self {
-        Self {
-            at: std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-                || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-                PathBuf::from,
-            ),
-        }
-    }
-
-    fn read(&self, name: &str) -> String {
-        let path = self.at.join(name);
-        std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
-    }
-
-    /// The seed of each city and the sizes it was made on.
-    pub fn cities(&self) -> Vec<(i64, StreetLattice)> {
-        self.read("routes.list")
-            .lines()
-            .map(|line| line.split_once(' ').expect("a seed and its sizes"))
-            .map(|(seed, sizes)| (seed.parse().expect("a number"), super::lattice_of(sizes)))
-            .collect()
-    }
-
-    pub fn city(&self, seed: i64, lattice: &StreetLattice) -> CityMap {
-        let file = parsed(&self.read(&format!("city-{seed}.json")));
-        CityMap::of_a_file(of(&file, "value"), lattice, &lattice.ground_rule())
-            .unwrap_or_else(|why| panic!("{seed}: {} {}", why.at, why.why))
-    }
-
-    /// The two walks of a city, then the routes of each day asked for.
-    pub fn routes(&self, seed: i64) -> Vec<Json> {
-        self.read(&format!("routes-{seed}.json"))
-            .lines()
-            .map(parsed)
-            .collect()
-    }
+/// The two walks of a city, then the routes of each day asked for.
+pub fn of_the_city(seed: i64) -> Vec<Json> {
+    files::text(&format!("routes-{seed}.json"))
+        .lines()
+        .map(parsed)
+        .collect()
 }
 
 fn parsed(text: &str) -> Json {

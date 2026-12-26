@@ -1,9 +1,9 @@
 //! The other half of `game/recordings/base/asking.gd`, as far as `facts` asks: the same inputs drawn, and the answers laid
 //! beside the old ones. `base` has a reader of its own beside its tests, since a crate's tests name no file of another's.
 
-use base::{Cell, Rect, Vec2};
+use crate::files;
+use base::{Cell, CellRect, Rect, Vec2};
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 /// The row of inputs of one question, the same as the old game's side draws.
 pub struct Inputs {
@@ -108,6 +108,11 @@ impl Answers {
         self.place(value.size);
     }
 
+    pub fn cell_rect(&mut self, value: CellRect) {
+        self.cell(value.position);
+        self.cell(value.size);
+    }
+
     pub fn text(&mut self, value: &str) {
         self.bytes.extend((value.len() as u32).to_le_bytes());
         self.bytes.extend(value.as_bytes());
@@ -136,12 +141,7 @@ pub struct Asking {
 
 impl Asking {
     pub fn of(subject: &str) -> Self {
-        let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-            || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-            PathBuf::from,
-        );
-        let path = folder.join(format!("{subject}.answers"));
-        let bytes = std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()));
+        let bytes = files::bytes(&format!("{subject}.answers"));
         let mut rest = bytes.as_slice();
         let mut told = BTreeMap::new();
         while !rest.is_empty() {

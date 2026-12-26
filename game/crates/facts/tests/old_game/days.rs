@@ -3,10 +3,11 @@
 //!
 //! The file holds a city, then what the old game answered over it. Everything the old game chose (the seed, the day,
 //! the calm areas she used, the streets asked about, the doors) stands in the file, so nothing is drawn here. A
-//! number is compared by its bits. `OLD_GAME_ANSWERS` names another folder than the checked-in one.
+//! number is compared by its bits.
 
 mod holds;
 
+use crate::files;
 use base::{
     BlockCause, BlockPurpose, Cell, CellRect, CitySizes, Rect, RunTrace, StreetId, StreetLattice,
     StreetSide, Vec2,
@@ -18,7 +19,6 @@ use facts::{
 };
 use rows::{EventCatalogue, Fixture, fixture::Kind};
 use std::fmt::Debug;
-use std::path::PathBuf;
 use std::rc::Rc;
 
 const PURPOSES: [BlockPurpose; 12] = [
@@ -563,12 +563,7 @@ fn streets(
 
 #[test]
 fn a_days_ground_edges_and_closed_streets_are_the_old_games() {
-    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/days_of_the_old_game/answers"),
-        PathBuf::from,
-    );
-    let path = folder.join("days.answers");
-    let bytes = std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()));
+    let bytes = files::bytes("days.answers");
     let mut old = Old { rest: &bytes };
     assert_eq!(old.text_of_a_name(), "days");
     let cities = old.short_count();
