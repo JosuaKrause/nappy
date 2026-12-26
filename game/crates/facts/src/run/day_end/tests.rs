@@ -20,6 +20,11 @@ fn crying(entries: &[(&str, f64)]) -> String {
 #[test]
 fn a_hard_fail_is_named_by_what_struck_her() {
     assert_eq!(hard_fail("car_strike", ""), "car");
+    assert_eq!(
+        hard_fail("car_strike", "pelican"),
+        "car",
+        "a car strike is a car whatever is named as having struck her"
+    );
     assert_eq!(hard_fail("charging_dog", ""), "charging-dog");
     assert_eq!(hard_fail("roadblock", ""), "roadblock");
     assert_eq!(hard_fail("night_raid", ""), "night-raid");

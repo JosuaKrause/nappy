@@ -223,6 +223,29 @@ fn a_fault_names_the_place_it_was_found() {
     assert_eq!(read_file("[1]", "pair", &PAIR).expect_err("a fault").at, "");
 }
 
+const PLANS: Form = Form {
+    name: "plans",
+    old: "",
+    fields: &[one(
+        "plans",
+        Written::List(&Written::Pairs(&Written::Whole, &Written::Of(&PAIR))),
+    )],
+};
+
+/// A fault deep in a value names every step to it, so that it is found in a file of thousands of lines.
+#[test]
+fn a_fault_deep_in_a_value_names_every_step_to_it() {
+    let good = r#"{"plans":[[],[[1,{"tile":[1,2]}],[2,{"tile":[3,4]}]]]}"#;
+    assert_eq!(check(&value(good), &PLANS), Ok(()));
+    for (from, to, at) in [
+        ("[2,{", r#"["2",{"#, "value.plans[1][1][0]"),
+        ("[3,4]", r#"["3",4]"#, "value.plans[1][1][1].tile[0]"),
+    ] {
+        let text = good.replacen(from, to, 1);
+        assert_eq!(check(&value(&text), &PLANS).expect_err("a fault").at, at);
+    }
+}
+
 /// A number or a yes-or-no of a save is read as the old `int()`, `float()` and `bool()` read it.
 #[test]
 fn a_saved_value_is_read_as_the_old_game_casts_it() {
