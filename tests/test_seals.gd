@@ -168,8 +168,8 @@ func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _E
 		walk.tiles[tile] = true
 	return walk
 
-## **A seal stands clear of the end cell of a route where the street lets it.** A works fence's bodies,
-## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
+## **A seal stands clear of the end cell of a route where the street lets it.** A car crash's body,
+## with hers beside it, reaches 3.4 tiles, so one at the middle of an eight-tile street covers the
 ## second tile of an end cell beside the street's box, at the street's near end or its far one: the
 ## seal is sited at the nearest tile whose bodies clear it. Asked on streets of square tiles and blocks
 ## of eight (`Lattices.square_tiles()`), since on the game's blocks of ten the middle is too far from
@@ -178,32 +178,32 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var rows := Shipped.square_tile_rows()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
-	var fence := SealPlanner.candidate_named("works_fence_seal")
-	var middle := SealPlanner.seal_street(rows, map, segment, fence, RouteSource.new(),
+	var crash := SealPlanner.candidate_named("car_accident_seal")
+	var middle := SealPlanner.seal_street(rows, map, segment, crash, RouteSource.new(),
 			{}, [] as Array[Vector2i], false)
 	for far: bool in [false, true]:
 		var where := "far" if far else "near"
 		var walk := _end_cell_of(map, segment, far)
 		t.check(_covers(map, middle.bodies(), walk.tiles),
-				"the case is real: a works fence at the street's middle covers the %s end cell" % where)
-		var moved := SealPlanner.seal_street(rows, map, segment, fence, walk, {},
+				"the case is real: a car crash at the street's middle covers the %s end cell" % where)
+		var moved := SealPlanner.seal_street(rows, map, segment, crash, walk, {},
 				[] as Array[Vector2i], false)
 		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
 				"told the %s end cell, the seal's bodies cover none of it" % where)
 
 ## **A street with an end cell at each end is sealed with a narrower picture, or not at all.** A walk
 ## (`_EndCells`) that ends at a park at both ends of each of a city's streets standing apart leaves no site
-## on an eight-tile street to a body reaching 3.4 tiles (the works fence, the car crash, the
+## on an eight-tile street to a body reaching 3.4 tiles (the car crash, the
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
 ## that has one, and a street where no
 ## picture of the day has one carries no seal: one whose standing trees stand on every site a narrow picture would clear
-## both end cells from, and a pedestrian street before the burnt-out car is offered, whose two pictures, the works fence and the
-## burst water main, are both too long. Each
+## both end cells from. A pedestrian street is sealed on every day: before the burnt-out car is offered the burst water main
+## is too long, and the works fence is not. Each
 ## of the suite's cities is planned on one day of each set of pictures the run offers from day 2
 ## (`_days_of_each_offer()`), twice off the same random stream, which the picture swap draws nothing
 ## from: with a walk that ends nowhere and with this one. No seal covers an end cell; every street that
 ## was handed a fallen tree, which has pits and none that clears both end cells, takes another picture; a
-## street left unsealed is one lined with trees or a pedestrian one. The street the power station's door faces is left
+## street left unsealed is one lined with trees. The street the power station's door faces is left
 ## out: nothing may stand across its middle either, which leaves no pair room between two end cells, and that door has a case
 ## of its own (`_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door()`). The case is real in the first
 ## plan: some street was handed a fallen tree and some seal covered an end cell.
@@ -211,7 +211,6 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	var fallen_streets := 0
 	var covered_without := 0
 	var sealed := 0
-	var before_the_wrecks := Shipped.rows().by_id("burnt_out_car").own_first_day()
 	for map in _maps:
 		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in _days_of_each_offer():
@@ -233,8 +232,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 				if _covers(map, before, both.tiles):
 					covered_without += 1
 				if after.is_empty():
-					t.check(lined.has(segment.key()) or day < before_the_wrecks and TutorialRoute.is_a_precinct(map, segment),
-							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites, or a precinct before the burnt-out cars" % where)
+					t.check(lined.has(segment.key()),
+							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])
@@ -354,7 +353,7 @@ const _END_CELL_DAYS: Array[int] = [1, 2]
 ## clears the whole walk.** The drawn city's precinct street `(1, 11, 0)` holds the end cell of a route
 ## at its east end and, at its west end, the junction box the route runs through and the first cell of the street, which it
 ## runs through too. On a day that offers
-## it only the burst main and the works fence, the same picture at the street's middle covers the end
+## it only the burst main and the works fence, 226 and 144px long, the same picture at the middle of this street of 256px covers the end
 ## cell and no site clears the whole walk, so the seal stands where it clears the end cell alone, its
 ## own bodies reaching a cell the walk carries (the box at the street's other end). Asked on streets of
 ## square tiles and blocks of eight (`Lattices.square_tiles()`), as the case above is.
@@ -1200,7 +1199,7 @@ func _test_the_wrecks_of_a_seal_stand_one_after_the_other(t: TestRunner) -> void
 ## the escape's craters, which are the one picture of the escape no day has, and a closure's
 ## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen
 ## tree, the burst main, the works fence, the collapsed frontage and the crash are one picture
-## across the whole street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever
+## across the whole street (`BodySpec.Span.WHOLE_STREET`, `BodySpec.filling_a_street()`), so each stands exactly one body whatever
 ## the street's width, where a reach written for the widest street and spread over a narrower would
 ## stand two scenes beside each other; the others are spread by their own reach. Hand-laid ground,
 ## since the case is the street's width and no seed lays a street of every width.
@@ -1282,7 +1281,7 @@ func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner
 					% [segment.section().road_px(), "across the screen" if horizontal else "up it", by])
 
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
-## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288), so
+## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288; `BodySpec.filling_a_street()`), so
 ## `StreetSpread.of_a_row()` places exactly one body spanning it edge to edge, rather than repeating the
 ## scene several times across the street. See each row's own class doc in `event_catalogue.gd`; the
 ## street of any width is `_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width()`.

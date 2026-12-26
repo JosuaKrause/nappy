@@ -198,7 +198,6 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
 	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT,
-	EventDef.Look.WORKS_FENCE,
 ]
 
 func _test_every_spread_row_still_fills_the_pavement_it_blocked(t: TestRunner) -> void:

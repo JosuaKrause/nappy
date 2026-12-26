@@ -2194,13 +2194,13 @@ the ways she has to go in or out by**: before the mouth of an alley or an archwa
 calm of a courtyard, and before the power station's door, he leaves her own width free in one piece, or the crash is laid on
 the nearest tile where he does, and where its street has none another picture seals it
 (`SealPlanner._has_somebody_in_a_way_in()`). He may stand before a house's door, since nobody goes in there. **The burst water main, the longest thing that shuts a
-street in one piece, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
+street in one piece, and the fence round street works stand clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
 no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
 another of the day's hard pictures that leaves them open, moved along the street to where it does as the main would be, but for
 the fallen tree, which lies at its pit: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
-day draws one. Only where none does the main stands before one. **It never stands in a tree's pit, on a fixture or in a body of the
+day draws one. Only where none does the main, or the fence, stand before one. **Neither ever stands in a tree's pit, on a fixture or in a body of the
 region's wall**: where its street has no room for it at all, another picture of the day stands there, one that shuts the whole street
 before a pair on its two sidewalks, and where none of them has a place the street carries no seal (`SealPlanner._in_its_place()`).
 **A house front that fell lies before the house that lost it**
@@ -2325,8 +2325,8 @@ junction box at the street's other end, as a seal at a street's middle can on an
 street with an end cell at one end and a route through the box and into the street at
 the other. **A street where no picture of the day stands clear of even the end cells carries no
 seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
-cells from, or a pedestrian street with an end cell at each end before the burnt-out cars come on day 4, since its two pictures until
-then, the burst water main and the works fence, are both too long to stand between the two. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
+cells from. A pedestrian street with an end cell at each end is sealed before the burnt-out cars come on day 4 too: of its two pictures
+until then the burst water main is too long to stand between the two cells, and on the game's streets the fence round street works is not. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
 
@@ -2849,12 +2849,19 @@ is loud, and the reason a park is quiet.
   block has one or two (one nearer its edge, 10 px in, where no other place is left) and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
   second bench; a bed 8 px off, one for each block's worth of ground and four at the most. **What stands in the middle, the
   trash cans and the beds stop her as the benches do**, each as wide as its foot, with her way free past every one of them, a
-  can and its bench being one thing to walk round; a lamp and a tree stop nobody. The fountain runs while it is near the view
+  can and its bench being one thing to walk round; a lamp stops nobody. The fountain runs while it is near the view
   (`FountainWater`). **A park's lamps are lit by the street lamps' own switch** (`StreetLamps`, "A street lamp stands at one
   corner" below): from half the day's light on, softly, with the same light on the ground, round the foot, and dark with the
   power off. **Whoever chases her comes round a fountain, a statue and a slide** (`City._record_the_monuments()` puts them on the map's
   record of solid bodies once the day is planned), and one who waits across from her does not see her past it, as past those of a
-  quiet square; over a bench, a can and a bed he runs, and between the legs of the swings.
+  quiet square; over a bench, a can, a bed and a tree's trunk he runs, and between the legs of the swings.
+- **A park's tree stops her at its trunk and nowhere else** (inbox #2846 in gentle-sparrow): its body is an oval as large as
+  its model's trunk and roots where they come out of the ground (`ParkThings.FEET`, 9 by 6 px for a birch and 23 by 14 for an oak), so
+  she walks round the trunk and under the crown. **A tree whose trunk would leave less than her way to another trunk or to anything
+  else solid is not planted there**; to the park's edge it may leave less, since the sidewalk goes on there. Day 12's officers and the
+  people they send out walk round a trunk; whoever chases her runs over it as over a bench, since what keeps a chaser off is kept in
+  whole tiles, and a tile shut for a trunk far smaller than it would hold him off ground that looks open. The trees of squares,
+  courtyards, woods and streets have no body.
 - **Whatever a day stands in a park she used keeps her way free past all of that
   too, and stands where no tree, fountain or statue hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
   make an event harder to spot (PLAYTEST-58); where the trees hide all the ground a spoiler could have, it stands on the tile
@@ -3476,9 +3483,9 @@ Top-down camera with a fake vertical extrusion:
   checkpoint mouth stands — see "What closes a street" above) and never within a tile of the
   home's own door. **On a street running across that her first two walks mark** (`TutorialGround.marks()`) it stands only on
   the first or the last tile a pit may take: the things that shut such a street at its mouth are half a block long, and a
-  pit further in would leave the sidewalk no room for one. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
-  and like a park tree it has no body: she walks through a street tree exactly as she walks
-  through one in a park, so a pavement with trees costs the route nothing a bare one does not.
+  pit further in would leave the sidewalk no room for one. It is a `Prop`, feet-anchored so she passes behind its canopy.
+  **A street tree has no body and she walks through it**, so a pavement with trees costs the route nothing a bare one does
+  not. A park's tree stops her at its trunk.
 - **A tree and an event never share ground.** *(2026-09-12, the player: "events can only be placed
   where no trees are (except for the fallen tree which must empty out one tree lot)".)* The trees
   are the city's and fixed for the run while the events are the day's, so the day is what yields:

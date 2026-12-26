@@ -4,7 +4,7 @@
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
 registration as evidence. Rooftop equipment and fallen trees are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main, the fallen house fronts and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main, the fallen house fronts, the fence round street works and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored

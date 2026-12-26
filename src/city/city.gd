@@ -432,6 +432,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
+	# And the bollards' (`Prop.BOLLARD`), which the street's fixtures hold only where there is one.
+	_atlas.acquire(FixtureSprite.GROUP)
 	_atlas.acquire(ParkThing.PARK_ATLAS)
 	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
 	_atlas.acquire(CityKit.ATLAS_GROUP)
@@ -483,6 +485,7 @@ func _exit_tree() -> void:
 			_atlas.release(RoomMoves.ATLAS_GROUP)
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
+		_atlas.release(FixtureSprite.GROUP)
 		_atlas.release(ParkThing.PARK_ATLAS)
 		if _holds_garbage:
 			_atlas.release(TrashKit.ATLAS_GROUP)
@@ -1971,9 +1974,7 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 		_stand_in_the_park(standing)
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
-		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
-		tree.position = planted.at()
-		_add_prop(tree)
+		_stand_in_the_park(planted)
 
 ## Stands one thing of a park: a lamp hears the street lamps, and a sandbox has its front plank apart.
 func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:

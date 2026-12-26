@@ -2,7 +2,7 @@
 
 **What to do.** Play seed 67's day 1 with nothing to end it, `tools/run.sh --seed 67 --day 1
 --invincible --spawn event:works_fence`: she starts on a pedestrian street beside the works fence, a mesh
-fence with an orange banner and a round no-entry sign standing across the street. Then walk that street and the
+fence in two rows with orange banners and the plate STREET CLOSED, the street paved anew between them, standing across the street. Then walk that street and the
 city's other pedestrian street, where the burst water main may stand in its place; day 2 of the same
 seed can be started the same way.
 
@@ -19,6 +19,6 @@ raises the share of streets off the path sealed hard from 22.4% to 30.8% on days
 46.8% on days 4 to 14, nearly doubling day 1's hard seals, the day the player asked to keep light
 (minty-dolphin #834); the fence is silent, so that is a reading to judge in play.
 
-**Proposed, not asked for:** the picture (a mesh works fence with repaving behind it) and its
+**Proposed, not asked for:** the picture (a mesh works fence round a street that is paved anew) and its
 place on pedestrian streets only, both the orchestrator's pick built to
 be played (inbox #1831 in dotted-raven).
