@@ -1,0 +1,136 @@
+//! What the walk makes of a plan: whether its event is in the world, is spent, was silenced, and what it was in the
+//! middle of when it left.
+//!
+//! Replaces `src/events/model/event_plan.gd` for what changes while she walks, and `src/events/model/where_it_stands.gd`.
+//! The plan itself (`EventPlan`) is what dawn decided and stays as it is but for a row the walk finds a place for; this
+//! is kept beside it by the live events, one for each `PlanId`.
+
+use crate::below::*;
+
+/// Where the live event of a plan stands, noted by the live events each time it moves.
+///
+/// The old game keeps a handle to the event itself. Whether its *field* reaches a place is asked of the live events
+/// (`ports`), since only they know how far it reaches now.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Standing {
+    pub at: Vec2,
+    pub facing: Vec2,
+}
+
+/// The state of one plan while its day is walked. A plan nothing has touched is `PlanToday::default()`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PlanToday {
+    /// Where its live event stands; none while it is not in the world.
+    stands: Option<Standing>,
+    /// It ran its course, so coming back does not start it again.
+    spent: bool,
+    /// It stays in the world for the rest of the day wherever she walks.
+    kept_in_the_world: bool,
+    has_been_in_the_world: bool,
+    /// The resistance silenced it for the rest of the day.
+    silenced: bool,
+    /// What it was in the middle of when it was last taken out of the world.
+    saved: EventSave,
+}
+
+impl PlanToday {
+    /// Notes where its live event stands after a step of its own.
+    pub fn moved_to(&mut self, stands: Standing) {
+        todo!()
+    }
+
+    /// True once the event has run its course, so walking back past it does not start it again.
+    pub fn is_spent(&self) -> bool {
+        todo!()
+    }
+
+    /// Spends this plan for the rest of the day (`is_spent()`): it is not streamed in again.
+    pub fn spend(&mut self) {
+        todo!()
+    }
+
+    /// Whether this plan's instance is in the world now: its handle says there is a live event to ask
+    /// (`WhereItStands.is_there()`).
+    pub fn is_in_the_world(&self) -> bool {
+        todo!()
+    }
+
+    /// Whether this plan's instance has been in the world at least once, however long ago: what the director asks
+    /// before it moves a plan, since a plan streamed in once has done what is done exactly once (a scar recorded, a
+    /// block moved along its arc).
+    pub fn has_been_in_the_world(&self) -> bool {
+        todo!()
+    }
+
+    /// Tells the plan its instance has entered the world, standing where `where` says: streaming says it as it puts
+    /// the instance there (`EventStreaming.stream_in()`).
+    pub fn enter_the_world(&mut self, stands: Standing) {
+        todo!()
+    }
+
+    /// Keeps this plan's instance in the world for the rest of the day, wherever she walks: the streaming never
+    /// takes it out (`is_kept_in_the_world()`).
+    pub fn keep_in_the_world(&mut self) {
+        todo!()
+    }
+
+    /// Whether something asked for this plan's instance to stay in the world for the rest of the day
+    /// (`keep_in_the_world()`), which streaming asks before it takes the instance away.
+    pub fn is_kept_in_the_world(&self) -> bool {
+        todo!()
+    }
+
+    /// What its instance was in the middle of when it was last streamed out (`leave_the_world()`).
+    pub fn saved(&self) -> &EventSave {
+        todo!()
+    }
+
+    /// Tells the plan its instance has left the world carrying `save`: back to nowhere, the save kept for when it
+    /// comes back. Streaming says it as it takes the instance away, and as it lets go of a finished one
+    /// (`EventStreaming`).
+    pub fn leave_the_world(&mut self, save: EventSave) {
+        todo!()
+    }
+    /// Silences it for the rest of the day, so a mast silenced while out of reach is still silent the next time she
+    /// comes near it.
+    pub fn silence(&mut self) {
+        todo!()
+    }
+
+    /// Whether something has silenced it today (`silence()`).
+    pub fn is_silenced(&self) -> bool {
+        todo!()
+    }
+
+    /// Whether its live event is in the world and over (`EventInstance.is_gone()`), in the moment before streaming
+    /// takes it off this plan; false while it is not in the world.
+    pub fn its_event_is_gone(&self) -> bool {
+        todo!()
+    }
+
+    /// Where this event stands now: its instance's position while it is in the world, where it stands as placed
+    /// otherwise (`body_at()`).
+    pub fn where_it_stands_now(&self, plan: &EventPlan) -> Vec2 {
+        todo!()
+    }
+
+    /// Which way it faces now: its live event's facing while it is in the world (`EventInstance.facing_now()`), the
+    /// way its siting decided (`faces()`) otherwise.
+    pub fn faces_now(&self, plan: &EventPlan) -> Vec2 {
+        todo!()
+    }
+
+    /// Whether it is a loudspeaker mast still speaking today: a mast's own plan (`mast_id()`, of a row that is a
+    /// mast) that nothing has silenced (`silence()`).
+    pub fn is_a_live_mast(&self, plan: &EventPlan) -> bool {
+        todo!()
+    }
+
+    /// How far she is from this plan for the streaming's sake, `INF` for a plan streaming does not look at: one
+    /// that is spent or not placed. It measures from where the plan was placed (`placed_at()`) for a plan that
+    /// stands at one point, and to the nearest point of its route for one that walks, the number `distance_from()`
+    /// answers for a route.
+    pub fn streaming_distance_from(&self, plan: &EventPlan, at: Vec2) -> f64 {
+        todo!()
+    }
+}
