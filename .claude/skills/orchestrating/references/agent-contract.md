@@ -37,7 +37,7 @@ wrong way, as a fork; and, as that skill proposes (plush-kestrel), which layer t
 
 **"A pull request that changes code" is three tests, each by the paths it changes:**
 
-- **Under `src/`, `tests/` or `tools/`: it answers the architecture questions**
+- **Under `src/`, `tests/`, `tools/` or `game/`: it answers the architecture questions**
   (`../../pr-review/references/architecture-questions.md`), in the report and in the PR description
   under `## Architecture questions`, one numbered answer per question, or the one line that file
   gives for a change that adds no piece and no dependency. CI fails a description without them
@@ -166,6 +166,9 @@ Run these before committing; each catches a different class of bug:
 ./tools/pycheck.sh            # ruff, mypy and the unit tests, if you touched tools/*.py
 ./tools/telemetry.sh          # what the last run actually did, in order
 ```
+
+**A change under `game/`, the game in Rust, has one command of its own**, `tools/game.sh check <crate>`, and needs
+none of these but `tools/lint.sh` for a doc (**verify**, "The game in Rust").
 
 `tools/test.sh` refuses a full run (the sharded default, `--serial` or `--record-costs`) while
 another test run is going on the machine, so a refusal is waited out, never worked

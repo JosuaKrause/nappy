@@ -24,12 +24,6 @@ func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
 	draws.append({"canvas": canvas, "texture": weakref(texture), "rect": rect, "source": source,
 		"tint": tint, "quarter_turns": quarter_turns, "pass": _pass_of(canvas)})
 
-## Overrides SceneryDrawer.fill.
-##
-## Recorded among the pictures with no texture: an empty `source` and the color as its `tint`.
-func fill(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
-	draw(canvas, null, rect, Rect2(), color)
-
 ## Which time `canvas` is being drawn now, 0 for the first, counting from its `draw` signal.
 func _pass_of(canvas: CanvasItem) -> int:
 	var id := canvas.get_instance_id()

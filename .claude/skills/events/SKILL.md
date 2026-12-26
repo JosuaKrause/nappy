@@ -220,7 +220,10 @@ its one man gets out no nearer her than his least gap (`PursuitSpec.least_gap_be
 distance and measured from his lunge, never from his catch). Below the hunting rung his errand is a passer-by,
 whom the crowd hands him through `PassersBy` (the van stops as the other kind does and only where one stands on the street within reach of its man's
 door, the stop's last condition `has_someone_to_take()`; he runs at one at no more than the pace every pursuer on foot is held to); he grabs the one he reaches, or walks back with nobody, and is never dangerous to her; from the hunting rung he comes for her on one van in two (the director's kind bag hands the other the cold van, `HuntSpec.one_in()`), and in the escape on every van. No van stands at dawn: it is sent ahead and warned first
-in its lane.
+in its lane. **A man a vehicle lets out looks at the one he is after from his first frame**, her or the
+passer-by, and turns with them while his hand is up (`EventPursuit.face_the_one_he_is_after()`); and he is drawn
+whole from the frame he is put down to the frame he is in, never growing out of the vehicle or shrinking into it
+(inbox #2329 in pebbly-otter).
 
 ## A fixture can move, and a pacing route (`RouteSpec.pacing()`) is how
 

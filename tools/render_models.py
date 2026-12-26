@@ -715,6 +715,16 @@ FAMILIES: tuple[Family, ...] = (
         ("park-people/*", "long-shadows/park_[cs]*.png"),
     ),
     Family(
+        "park-swings",
+        "the child on the playground's swing, who pushes it, the seat they move, and their long shadows",
+        (Blender(_record("pebbly-raven-a-child-swings-2026-12-25", "swinging.py"), _out("park-swings"), card=True),),
+        (
+            Take("park-swings/art/park-swings/*", "park-swings"),
+            Take("park-swings/art/long-shadows/swings_*.png", "long-shadows"),
+        ),
+        ("park-swings/*", "long-shadows/swings_*.png"),
+    ),
+    Family(
         "park-benches",
         "the park bench from four sides, who sits on it from three, and their long shadows",
         (

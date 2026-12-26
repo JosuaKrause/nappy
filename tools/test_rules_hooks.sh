@@ -74,6 +74,7 @@
 #     repository gets nothing
 #   - CLAUDE.md's path table and project-rules.sh's rows agree, row for row, and every path of
 #     every row is refused with the row's skills among those named
+#   - every crate of game/ a row names has its folder there
 #   - no answer of the rule hooks or the lint hook exceeds 9,000 bytes, no rule hook's index
 #     reaches 2,000, and a guard's answer over 9,000 bytes fails its case
 #   - lint-docs.sh ignores a doc under docs/evidence/ and still lints a top-level docs/*.md
@@ -1447,6 +1448,17 @@ assert_first_edit "src/player/baby.gd -> balance" \
     "balance,godot,designing-classes,orchestrating," "src/player/baby.gd"
 assert_first_edit "src/city/city.gd -> city + balance" \
     "city,balance,godot,designing-classes,orchestrating," "src/city/city.gd"
+# The crates of the game in Rust: a contract, a part, a module's tests and a manifest.
+assert_first_edit "a contract of the game in Rust -> rust + what its old files bring" \
+    "rust,city,balance,designing-classes,orchestrating," "game/crates/base/src/tuning.rs"
+assert_first_edit "a part of the game in Rust -> rust + what its old files bring" \
+    "rust,events,designing-classes,orchestrating," "game/crates/an-event/src/lib.rs"
+assert_first_edit "a Rust module's tests -> writing-tests too" \
+    "rust,telemetry,writing-tests,designing-classes,orchestrating," "game/crates/the-run-log/src/observer/tests.rs"
+assert_first_edit "a crate's own tests folder -> writing-tests too" \
+    "rust,writing-tests,designing-classes,orchestrating," "game/crates/the-game/tests/whole_days.rs"
+assert_first_edit "the Rust workspace's manifest -> rust, not designing-classes" \
+    "rust,orchestrating," "game/Cargo.toml"
 assert_first_edit "src/field.gd -> balance" \
     "balance,godot,designing-classes,orchestrating," "src/field.gd"
 assert_first_edit "src/events/model/dawn_phases/ruled_roadblock_ground.gd -> events + balance" \
@@ -1568,6 +1580,21 @@ if [ -n "$hook_rows" ] && [ "$hook_rows" = "$doc_rows" ]; then
 else
     fail "CLAUDE.md's path table and project-rules.sh's rows differ (< the hook, > CLAUDE.md):
 $(diff <(printf '%s\n' "$hook_rows") <(printf '%s\n' "$doc_rows"))"
+fi
+
+# A crate named in a row is there, since one that was renamed would lose its rules without a word. A
+# checkout without the game in Rust has nothing to compare with.
+if [ -d "$root/game/crates" ]; then
+    checks=$((checks + 1))
+    gone_crates=""
+    for row_crate in $(printf '%s\n' "$hook_rows" | grep -oE 'game/crates/[a-z-]+' | sort -u); do
+        [ -f "$root/$row_crate/Cargo.toml" ] || gone_crates="$gone_crates $row_crate"
+    done
+    if [ -z "$gone_crates" ]; then
+        echo "ok   every crate project-rules.sh names is in game/crates/"
+    else
+        fail "project-rules.sh names crates that are not there:$gone_crates"
+    fi
 fi
 
 # Every row fires: for each path of each row, a file an edit tool can write there is refused with

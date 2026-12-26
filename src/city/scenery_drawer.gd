@@ -9,7 +9,7 @@ extends RefCounted
 ## own and hands it to the layers of every figure it builds them for (`EventScenery.draw_through()`).
 ## Each owner hands it on to the layers it makes (`SceneryLayer.drawer`).
 ##
-## The splash at the sea wall's foot is filled through it as well (`SeaWallSplash`, `fill()`).
+## The splash at the sea wall's foot is laid through it as well (`SeaWallSplash`).
 ##
 ## The layer decides which texture stands where and when (the alternate frame of a rotor or a
 ## splash, a chunk's litter and tree beds); this decides how a
@@ -39,11 +39,6 @@ func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
 	canvas.draw_set_transform(rect.get_center(), turns * PI * 0.5, Vector2.ONE)
 	_lay(canvas, texture, Rect2(-size * 0.5, size), source, tint)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-## Fills `rect` of `canvas`, in `canvas`'s own space, with `color`: a strip whose picture is the canvas's own
-## shader's.
-func fill(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
-	canvas.draw_rect(rect, color)
 
 func _lay(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2, tint: Color) -> void:
 	if source.has_area():

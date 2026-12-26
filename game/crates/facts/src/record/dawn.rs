@@ -1,0 +1,47 @@
+//! The chain of a dawn: which result is made from which.
+//!
+//! | File | Made from | By the part | Kept in |
+//! |---|---|---|---|
+//! | `city` | the seed and the sizes | `city-making`, its regions by `closures-and-regions`, its fixtures by `city-dressing` | `CityMap` |
+//! | `today-painted` | the city, the run's blocks (`CityState`), what she used | `Today::repaint()`, here | `Today` |
+//! | `lesson-walk` | the city, the day | `routes` | `TutorialRoute` |
+//! | `routes` | `today-painted`, the lesson walk | `routes` | `RouteTree` with its `Corridor` |
+//! | `region-plan` | `today-painted`, the routes | `closures-and-regions`, with `plan::barriers` | `RegionPlan` |
+//! | `fires` | `today-painted`, the routes, the walls and doors | `closures-and-regions` | `FireStreets` |
+//! | `closures` | `today-painted` and all of the above | `closures-and-regions` | `Vec<RoadClosure>` |
+//! | `today-closed` | the closures taken out, their streets, the walls', the doors' and the home's held | `Today`, here | `Today` |
+//! | (no file: in the day's plan) the seals | `today-closed` and all of the above | `seals` | plans in the `DayPlan` |
+//! | `today-sealed` | the seals' streets held, their soft tiles marked | `Today`, here | `Today` |
+//! | `day-plan` | `today-sealed` and all of the above, the resistance's wishes | `dawn-phases` | `DayPlan` |
+//! | `run` | | `day-flow` | `RunState` |
+//!
+//! **`today` is written once for each moment it is read at** (`TODAY_MOMENTS`), since a part that read the ground from after
+//! its own work would read its own answer. `Dawn::today` holds the moment the part is handed.
+//!
+//! A builder reads the files of the rows above theirs and must give the file of their own.
+
+use crate::below::*;
+
+/// The results of one dawn as far as they are made. The root fills it from top to bottom; a proof fills it from files
+/// up to the result it is about. Each is there once the row before it is.
+#[derive(Clone, Debug, Default)]
+pub struct Dawn {
+    pub city: Option<Rc<CityMap>>,
+    pub today: Option<Today>,
+    pub tutorial: Option<TutorialRoute>,
+    pub routes: Option<RouteTree>,
+    pub region_plan: Option<RegionPlan>,
+    pub fires: Option<FireStreets>,
+    pub closures: Option<Vec<RoadClosure>>,
+    pub plan: Option<DayPlan>,
+}
+
+impl Dawn {
+    /// The city and the ground on it; none until both are made.
+    pub fn city_now(&self) -> Option<CityNow<'_>> {
+        Some(CityNow {
+            map: self.city.as_deref()?,
+            today: self.today.as_ref()?,
+        })
+    }
+}

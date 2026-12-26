@@ -54,7 +54,7 @@ var _keeps_his_least_gap := false
 ## **Whether the man it lets out warns by his raised hand alone** (`WarningSpec.by_the_raised_hand_alone()`):
 ## through the second he stands with his hand up he raises neither the mark over her head nor the doubled
 ## caret. Said by the unmarked van and the escape van, whose man comes for her or takes a passer-by and must
-## look the same either way; a setting of its own, so a vehicle given a least gap for its own reasons does
+## give the same warning either way, told apart only by the one he looks at; a setting of its own, so a vehicle given a least gap for its own reasons does
 ## not silently lose the mark for a lethal man.
 var _its_man_warns_by_his_hand_alone := false
 
@@ -65,7 +65,7 @@ var _take: TakeSpec = null
 
 ## **What the counter calls the men it lets out**, or "" for men counted under their own row
 ## (`EventDef.charges_counted_as()`). Said by the unmarked van, whose two kinds of man are counted apart
-## for analysis though she cannot tell them apart.
+## for analysis though she cannot tell the vans apart until the man is out.
 var _counts_its_men_as := ""
 
 ## **Whether a catch by the men it lets out is the vehicle's**: the day is lost to the vehicle's id

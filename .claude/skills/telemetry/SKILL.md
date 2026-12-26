@@ -140,6 +140,27 @@ observer inline.
 **It has to answer a question that is open in the queue or a playtest doc.** If it does not, it
 is a metric and does not belong.
 
+## In Rust
+
+**The invariant is the same: the log draws nothing and changes nothing.** What differs in `game/`:
+
+- **The log's lines are the old game's, letter for letter**, the kinds, the order and how a number
+  is written included: they are one of the things the two games are compared by. A line that reads
+  badly is reported, not mended.
+- **A part writes through the `RunTrace` it is handed**, and no part names `the-run-log`. A roll is
+  put in a variable to be written down, exactly as above; the trace takes the finished value, so
+  writing it cannot draw.
+- **A check at every step belongs to `the-run-log`**, which the root hands the finished step, not to
+  the part it is about.
+- **No part reads a clock**, which the lints hold. The root calls every part one after the other, so
+  what a part costs in a step is measured round that call, and no part wraps its body for it (the
+  builder's reading; where something inside a part has to be timed, the keeper of the contracts
+  decides how).
+- **What the old code reports with `push_error()` and survives is a line of the log**, of a kind of its
+  own, which the comparison with the old log leaves out. A panic is the shell's to report, to the log and to GoatCounter (**rust**, "Where a part may panic").
+- **GoatCounter's names stay as they are**: a renamed event starts a new series. The part that sends
+  them is `saves-and-counts`.
+
 ## What the log is for
 
 Reading a played minute back is how a run's behaviour is checked — see the **verify** skill, "What

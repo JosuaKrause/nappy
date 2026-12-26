@@ -4,6 +4,9 @@ extends Node2D
 const RecordingRoofDrawer := preload("res://tests/recording_roof_drawer.gd")
 const EastWestStreet := preload("res://tests/east_west_street.gd")
 
+## The seconds after the start from which drawings are counted: past the street musicians' warning, at whose end each draws itself once more.
+const COUNTED_FROM := 4.0
+
 var _started := 0
 var _frames: Array = []
 var _counts := {}
@@ -16,8 +19,8 @@ var _building: Building
 ## its own, and stands each unit for real.
 var _roof := RecordingRoofDrawer.new()
 var _water: SceneryWater
-## The south water's tile the fixture's water draws from, on a clock that pauses with the fixtures.
-var _tile: SouthWaterTile
+## The harbor's water the fixture's surface draws from, on a clock that pauses with the fixtures.
+var _harbor: HarborWater
 var _events: Array[EventInstance] = []
 ## What each event's drawer saw built, by event.
 var _seen: Dictionary[EventInstance, SeeingDrawer] = {}
@@ -58,6 +61,9 @@ func _ready() -> void:
 		_watch(layer, "roof_rotor")
 	_event("busker", false, Vector2(670, 400), 2.0)
 	_event("busker", true, Vector2(1100, 400), 2.0)
+	var steps := EventSteps.new()
+	steps.events = _events
+	_fixtures.add_child(steps)
 	_watch_the_events()
 	_water = SceneryWater.new()
 	_water.position = Vector2(40, 495)
@@ -67,14 +73,13 @@ func _ready() -> void:
 	for y in 4:
 		for x in 8:
 			cells.append(Vector2i(x, y))
-	_tile = SouthWaterTile.new()
-	_fixtures.add_child(_tile)
-	_tile.keep_drawing(true)
+	_harbor = HarborWater.new(0.0)
+	_fixtures.add_child(_harbor)
 	var clock := WaterClock.new()
 	clock.name = "WaterClock"
-	clock.tile = _tile
+	clock.water = _harbor
 	_fixtures.add_child(clock)
-	_water.use_tile(_tile)
+	_water.use_water(_harbor)
 	_water.configure(cells, TileGrid.even())
 	_watch(_water, "water_surface")
 	if DisplayServer.get_name() == "headless":
@@ -89,14 +94,24 @@ func _exit_tree() -> void:
 		_atlas.release(&"events")
 
 ## The water's clock as the ground keeps it: advanced on its own process frames, which pause with
-## the fixtures, and handed to the tile.
+## the fixtures, and handed to the water.
 class WaterClock extends Node:
-	var tile: SouthWaterTile
+	## The view of the player's that the fixture's cells lie in.
+	const VIEW := Rect2(0.0, -192.0, 640.0, 360.0)
+	var water: HarborWater
 	var elapsed := 0.0
 
 	func _process(delta: float) -> void:
 		elapsed += delta
-		tile.set_clock(elapsed)
+		water.show_to(VIEW, elapsed)
+
+## Steps the events on the physics tick, as their manager does, which pauses with the fixtures.
+class EventSteps extends Node:
+	var events: Array[EventInstance]
+
+	func _physics_process(delta: float) -> void:
+		for event in events:
+			event.step(delta)
 
 ## The turning rotor of every vent the building was told to stand.
 func _rotors() -> Array[SceneryLayer]:
@@ -188,19 +203,19 @@ func _process(_delta: float) -> void:
 		push_error("runtime capture exceeded its deadline")
 		get_tree().quit(1)
 		return
-	if elapsed < 2.0 or _capturing:
+	if elapsed < COUNTED_FROM or _capturing:
 		return
 	_recording = true
 	if _frames.size() >= 36:
 		_finishing = true
-		_finish(elapsed - 2.0)
-	elif elapsed - 2.0 >= float(_frames.size()) / 12.0:
+		_finish(elapsed - COUNTED_FROM)
+	elif elapsed - COUNTED_FROM >= float(_frames.size()) / 12.0:
 		_capture()
 
 func _capture() -> void:
 	_capturing = true
 	await DrawnFrame.wait(get_tree())
-	var elapsed := float(Time.get_ticks_usec() - _started) / 1000000.0 - 2.0
+	var elapsed := float(Time.get_ticks_usec() - _started) / 1000000.0 - COUNTED_FROM
 	var filename := "frame-%03d.png" % _frames.size()
 	assert(get_viewport().get_texture().get_image().save_png(_output.path_join(filename)) == OK)
 	_frames.append({"file": filename, "elapsed_seconds": elapsed})
@@ -232,10 +247,10 @@ func _finish(duration: float) -> void:
 	print("SCENERY_RUNTIME " + JSON.stringify(metadata.duplicate().merged({"frames": _frames.size()}, true)))
 	get_tree().quit(0 if static_held and animated and before == paused and resumed != paused else 1)
 
-## Where the water is in its animation: the clock its tile's shader is drawing with.
+## Where the water is in its animation: the clock the shader of its picture is drawing with.
 func _ripple_clock() -> float:
-	var lines := (_tile.get_child(0) as CanvasItem).material as ShaderMaterial
-	return float(lines.get_shader_parameter("elapsed"))
+	var picture := (_harbor.get_node("Picture/Picture0") as CanvasItem).material as ShaderMaterial
+	return float(picture.get_shader_parameter("now"))
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("292f35"))
@@ -244,7 +259,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 25)
 	for label: Array in [[Vector2(40, 80), "Roof vent · 1.7x"],
 			[Vector2(475, 110), "Street musician, on both kinds of street · 2x"],
-			[Vector2(40, 478), "South water, one live tile · 1.3x"],
+			[Vector2(40, 478), "The harbor's live water · 1.3x"],
 			[Vector2(475, 610), "Only small details change their drawing."],
 			[Vector2(475, 642), "Source artwork, timing and body geometry retained."]]:
 		draw_string(font, label[0], label[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19)

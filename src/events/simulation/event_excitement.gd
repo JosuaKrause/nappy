@@ -185,7 +185,7 @@ func _projected_field(its_place: Vector2, her_place: Vector2, velocity: Vector2)
 ## second. Waiting, finished or leaving refuses it: there is no course to be lethal on. **So does the
 ## raised hand of the man an unmarked van lets out** (the escape van's included,
 ## `EventInstance.is_warning_by_his_raised_hand_alone()`): he cannot catch her before his warning is
-## over, and the two kinds of van look alike until the dangerous man charges.
+## over, and the hand itself says nothing of which kind of van he is out of: only the way he looks does.
 ##
 ## **A car that drives asks its own strike along its own course** (`EventCarDriving.will_strike()`).
 ##
@@ -194,8 +194,8 @@ func will_be_lethal(player_position: Vector2) -> bool:
 	if _row.drives():
 		return _event.will_strike(player_position)
 	# The doubled caret, hollow or filled, is held down through the raised hand of the man an
-	# unmarked van lets out: he cannot catch her before his warning is over, and the two kinds of van
-	# look alike until then.
+	# unmarked van lets out: he cannot catch her before his warning is over, and whom he is after is
+	# told by the way he looks.
 	if _event.is_warning_by_his_raised_hand_alone():
 		return false
 	if _event.is_gone() or _event.is_on_its_way_out() or _event.is_waiting() \

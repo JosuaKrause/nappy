@@ -324,6 +324,34 @@ the kind is, what it holds, what to write instead and one example in the tree.
   restated table (PLAYTEST-67), so the number is never guarded as a setting. *Example:* the day-3 dog's chase in `tests/test_events_pursuit.gd`,
   0.35s walking into it, 0.60s standing and 2.05s walking away, the lesson's own timing.
 
+## In Rust
+
+**All of the above holds for the game in Rust, `game/`**: one module a suite, everything else a fake,
+a mock in two steps, no setting restated, nothing the game cannot reach. The checks named above read
+GDScript and see none of it. What differs:
+
+- **A module's tests stand in a file of their own**, declared `#[cfg(test)] mod tests;`: `foo/tests.rs`
+  for `foo.rs`, and `tests.rs` beside `lib.rs`. A test that uses only what a crate makes public stands
+  in the crate's `tests/`. There is no runner header, and a suite's reason for combining modules is its
+  file's `//!` comment.
+- **A part's tests name no other part.** What it asks of another is a fake of the trait in `ports`,
+  and its map is hand-drawn, so they pass while every other part is empty (inbox #2897 in calm-ibis).
+  A test that needs a second part belongs to the root, `the-game`.
+- **A fake answers from what the test sets and records what it is asked.** One that works an answer
+  out is a second implementation.
+- **An old suite is carried over by the rule it holds, with its hand-made cases**, not line by line: a
+  check that a node is in the tree, that a scene loads or that a type is right has nothing left to
+  hold. Each check that is not carried over is named in the report with its reason, so that nothing
+  goes unseen.
+- **A recording of the old game is no recording of the code's own output**, since the new code does
+  not make it: it is an outside yardstick while both games are there (**rust**, "Tests of a part, and
+  recordings"). It still holds only the moments it has and says nothing of what they are for, so every
+  rule has a test of its own beside it, and the recordings go when the old game does.
+- **A function is not made `pub` for a test**: `tests.rs` reaches private ones. A look at a private
+  field is still the sign to look again that it is above.
+- **Two floats are compared with `==` where the rule is "the same as the old game"**, and within a
+  stated bound where the rule is about play.
+
 ## Proposed, not asked for
 
 These rules above are the filer's or the orchestrator's proposals and readings, not the player's
@@ -383,5 +411,7 @@ words, and hold until the player corrects them. The citation is the player's wor
   included, open to the player's overturn: read strictly, the seam rule would rule those setters
   out and replace them with real time and short waits (minty-lemur #794; inbox #1095 in
   curly-rabbit).
+- **The section "In Rust"**, but for tests that need no other part, which is the player's (inbox #2897 in
+  calm-ibis): the plan of the move and the builder's reading of it.
 - **The runner's class name, `TestRunner`**, is the builder's choice; the player's words ask for
   a class name so that the header is one line, and name none (inbox #1282 in grassy-trout).

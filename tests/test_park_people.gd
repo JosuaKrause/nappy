@@ -76,7 +76,7 @@ func _test_every_park_is_peopled_the_same_every_time(t: TestRunner) -> void:
 ## **A figure stands where it can be seen whole, on its own ground, and never in another**: a
 ## grown-up's feet on open grass (`GameEnums.TileType.PARK`) and its room inside the park's open
 ## ground, its feet off the playground; a child's feet on the playground; and no two rooms within
-## `ParkPeople.ROOM` of each other, so no two figures read as one shape.
+## `ParkPeople.ROOM` of each other, so no two figures read as one shape, but those of who swings and who pushes the swing.
 func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunner) -> void:
 	var figures := 0
 	var off_ground: Array[String] = []
@@ -89,6 +89,7 @@ func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunne
 			var sand := map.tile_rect_to_world(layout.playground_rect()) \
 					if layout.has_playground() else Rect2()
 			var rects: Array[Rect2] = []
+			var who_swings := Rect2()
 			for placed in _people(map, block):
 				figures += 1
 				var tile := map.world_to_tile(placed.at())
@@ -100,9 +101,13 @@ func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunne
 				if not on_ground:
 					off_ground.append("%d %s at %s" % [seed_value, block, placed.at()])
 				for other in rects:
+					if placed.pose() == ParkPeople.Pose.CHILD_PUSHING and other == who_swings:
+						continue
 					if rect.grow(ParkPeople.ROOM).intersects(other):
 						overlapping.append("%d %s at %s" % [seed_value, block, placed.at()])
 				rects.append(rect)
+				if placed.pose() == ParkPeople.Pose.CHILD_SWINGING:
+					who_swings = rect
 	t.check(figures > 0, "there are figures to read (%d)" % figures)
 	t.check(off_ground.is_empty(), "every figure stands on its own ground (not %s)" % [off_ground])
 	t.check(overlapping.is_empty(), "and clear of every other (not %s)" % [overlapping])
@@ -238,8 +243,8 @@ func _nearest_to(somebody: ParkPeople.Placed, others: Array[ParkPeople.Placed]) 
 			nearest = other
 	return nearest
 
-## **A child kneels in a sandbox or stands by the swings, each where the playground has a place for one** (`Playground.children()`),
-## and digs nowhere else.
+## **A child kneels in a sandbox, swings or pushes, each where the playground has a place for one** (`Playground.children()`,
+## `at_the_swings()`), and digs nowhere else; and every park with a playground has the two at its swings, who share one time.
 func _test_a_child_is_where_the_playground_has_a_place_for_one(t: TestRunner) -> void:
 	var children := 0
 	var elsewhere: Array[String] = []
@@ -247,12 +252,21 @@ func _test_a_child_is_where_the_playground_has_a_place_for_one(t: TestRunner) ->
 		var map := MapCache.of(seed_value)
 		for block in _parks(map):
 			var spots := {}
-			for spot in map.park_furniture(block).playground().children():
-				spots[spot.at()] = [spot.way(), ParkPeople.Pose.CHILD_ON_FOOT if spot.is_on_foot() else ParkPeople.Pose.CHILD]
+			var playground := map.park_furniture(block).playground()
+			for spot in playground.children():
+				spots[spot.at()] = [spot.way(), ParkPeople.Pose.CHILD]
+			var two := playground.at_the_swings()
+			spots[two[0].at()] = [two[0].way(), ParkPeople.Pose.CHILD_SWINGING]
+			spots[two[1].at()] = [two[1].way(), ParkPeople.Pose.CHILD_PUSHING]
+			var shared := {}
 			for placed in _people(map, block):
 				if not _is_a_child(placed):
 					continue
 				children += 1
+				if placed.pose() != ParkPeople.Pose.CHILD:
+					shared[placed.pose()] = placed.together()
 				if spots.get(placed.at()) != [placed.look().way(), placed.pose()]:
 					elsewhere.append("%d %s at %s" % [seed_value, block, placed.at()])
+			if shared.size() != 2 or shared.values()[0] != shared.values()[1]:
+				elsewhere.append("%d %s at its swings: %s" % [seed_value, block, shared])
 	t.check(children > 0 and elsewhere.is_empty(), "each of %d children is at a place of its own (not %s)" % [children, elsewhere])

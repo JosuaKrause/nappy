@@ -2351,7 +2351,7 @@ func _roadblock_draft(id: String, span: BodySpec.Span, picture: EventDef.Look) -
 ## other to imply the same risk even if one of them is not a danger to player"). It stops for her once
 ## she is within its notice along a clear line, whole in her view with the place its man gets out, no
 ## nearer her than his least gap (`PursuitSpec.least_gap_beside_her()`), and lets one man out at its
-## door on her side who raises his hand for a second. Cold, that man's errand is a passer-by
+## door on her side who raises his hand for a second, looking at the one he is after. Cold, that man's errand is a passer-by
 ## (`HuntSpec.taking_a_passer_by()`), never her: he looks for one through `PassersBy`, which the crowd answers, and walks back with nobody only when none is reached; from the resistance's `HUNTS` rung
 ## (`EventDef.HEAT_HUNTS_LEVEL`) the live hunt is the rung's, and he comes for her
 ## (`EventDef.at_heat()`), his catch the end of the day, on one van in two (`HuntSpec.one_in()`): the
@@ -2697,7 +2697,7 @@ var _men_out_of_vehicles: Dictionary[String, EventDef] = {}
 ## (`EventDef.its_man_warns_by_his_raised_hand_alone()`, the unmarked van's and the escape van's, a setting
 ## of its own and not the least gap's), he raises neither the mark over her head nor the doubled red caret
 ## through his raised-hand second (`WarningSpec.by_the_raised_hand_alone()`), so the man who comes for her and
-## the man who takes a passer-by look the same until the dangerous one charges. The raid's men keep the mark;
+## the man who takes a passer-by give the same warning, told apart only by the one each looks at. The raid's men keep the mark;
 ## the patrol car's man raises neither the mark nor the doubled red caret, since his catch is a stop and does not
 ## end the day (the mark goes up only for a thing that does): his warning is the car stopping to let him out and
 ## his raised hand, and the amber caret over him from the moment he is about to stop her.

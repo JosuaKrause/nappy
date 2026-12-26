@@ -203,8 +203,8 @@ func _test_an_event_caret_reads_where_its_instance_says_she_is(t: TestRunner) ->
 
 ## **A man who warns by his raised hand alone carries no doubled caret while his hand is up**, though
 ## she stands inside his reach, and carries it from his first charging frame: the unmarked van's two
-## men look alike until the one who comes for her charges. The same man without the setting is
-## doubled red through his raised hand, so the check tells the setting from the man's field.
+## men give the same warning, told apart once he is out by the one each looks at. The same man
+## without the setting is doubled red through his raised hand, so the check tells the setting from the man's field.
 func _test_the_raised_hand_alone_holds_the_doubled_caret_down(t: TestRunner) -> void:
 	var van_man := Shipped.rows().man_out_of(Shipped.hunting_van(),
 			DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY))

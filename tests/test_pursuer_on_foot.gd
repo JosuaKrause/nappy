@@ -1180,6 +1180,10 @@ func _test_a_hunting_van_stops_and_lets_men_out(t: TestRunner) -> void:
 				men = MenLetOut.of(events, van)
 				t.check(events.pending_warnings().is_empty(),
 						"'%s': they get out with no off-screen badge" % id)
+				# Every van here comes for her: its men look at her from the frame they are put down.
+				t.check(men.all(func(man: EventInstance) -> bool:
+						return man.facing_now().dot(man.global_position.direction_to(her.global_position)) > 0.999),
+						"'%s': and look at her from the frame they are out" % id)
 		EventBus.hard_fail_triggered.disconnect(on_struck)
 		t.check(men.size() == hot.lets_out() and men.all(func(man: EventInstance) -> bool:
 				return is_instance_valid(man) and man.row_id() == "guardsman_giving_chase"),
