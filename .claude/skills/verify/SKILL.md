@@ -167,7 +167,7 @@ request's own checks, which read its files, its description and its labels:
   item: <reason>` (`tools/ci_code_pr_queue.py`);
 - on a queue update, it rewrites no playtest and deletes nothing open unaccounted for
   (`tools/ci_queue_update.py`);
-- on a pull request touching `src/`, `tests/` or `tools/`, its description answers the
+- on a pull request touching `src/`, `tests/`, `tools/` or `game/`, its description answers the
   architecture questions or says `No new piece or dependency: <what>` (`tools/ci_pr_questions.py`);
 - a deleted item with a section `## What the player said of it` leaves every sentence quoted there in a
   record the pull request adds or changes, with something said beside it, or in such a section of an

@@ -337,7 +337,7 @@ goes under the header. **The shared half of a brief is a file, not a paste**:
 order, git and commit cadence, the identity, the scope fence over the queue and the archive, the
 verification gate, headless first, forks, the report). **A brief carries what the contract cannot
 know**: its task, its own read-first items, the layer its work belongs to, for work under `src/`,
-`tests/` or `tools/` the ask for the architecture questions' answers, **the GitHub role the agent
+`tests/`, `tools/` or `game/` the ask for the architecture questions' answers, **the GitHub role the agent
 acts as** (always, since an agent with no role named has nothing to check `status` against; which
 role is **committing**'s), its fence, whether the evidence is a still or a burst, whether the
 capture may be invincible, whether the change owes the whole local run, and a paragraph on the other live

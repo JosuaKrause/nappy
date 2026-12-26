@@ -37,7 +37,7 @@ wrong way, as a fork; and, as that skill proposes (plush-kestrel), which layer t
 
 **"A pull request that changes code" is three tests, each by the paths it changes:**
 
-- **Under `src/`, `tests/` or `tools/`: it answers the architecture questions**
+- **Under `src/`, `tests/`, `tools/` or `game/`: it answers the architecture questions**
   (`../../pr-review/references/architecture-questions.md`), in the report and in the PR description
   under `## Architecture questions`, one numbered answer per question, or the one line that file
   gives for a change that adds no piece and no dependency. CI fails a description without them
