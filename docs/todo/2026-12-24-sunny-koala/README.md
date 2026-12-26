@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # sunny-koala — The market stall takes half the sidewalk and its seller is loud · filed 2026-12-24
 

@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # speckled-owl — Metal fences where a protest is · filed 2026-12-24
 

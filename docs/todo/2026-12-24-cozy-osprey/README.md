@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # cozy-osprey — Long waits at a curb without a light, and a car set down turning drives through somebody · filed 2026-12-24
 

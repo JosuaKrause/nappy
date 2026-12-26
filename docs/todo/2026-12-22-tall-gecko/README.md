@@ -1,5 +1,6 @@
 priority: next
 after: 2026-12-20-pebbly-gecko
+after: 2026-12-25-sandy-bunny
 
 # tall-gecko — A car that turns into a full street waits before the junction, and gets its turn · filed 2026-12-22
 

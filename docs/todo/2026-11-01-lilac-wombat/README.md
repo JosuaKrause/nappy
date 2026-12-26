@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # lilac-wombat — The finale: the power station's door shows it is done · filed 2026-11-01
 
