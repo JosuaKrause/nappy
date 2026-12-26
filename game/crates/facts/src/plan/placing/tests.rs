@@ -1,5 +1,5 @@
 //! The rules of placing that need no city. What a body shuts and how much room it has are held to the old game's answers
-//! in `tests/old_game_plans`.
+//! in `tests/old_game/plans.rs`.
 
 use super::*;
 

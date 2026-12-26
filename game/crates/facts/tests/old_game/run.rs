@@ -1,6 +1,6 @@
 //! The run held to what the old game answered: the same calls, in the same order, on a run here, and every answer
-//! compared, a number with a point by its bits. `game/recordings/facts/run.gd` draws the calls and writes the
-//! answers; `old_run/run.json` is its small set, and `OLD_GAME_RUN` names a large one (`run.sh`).
+//! compared, a number with a point by its bits. `game/recordings/facts/run.gd` draws the calls and writes the answers,
+//! `answers/run.json`.
 
 use crate::files;
 use base::{Cell, DayResult, Ending, Json, OrderedMap, RunTrace, Vec2};

@@ -1,10 +1,9 @@
 //! Holds a plan of an event, the ground of its body and the rules of placing to what the old game answered, to the bit.
 //!
-//! `game/recordings/facts/plans.gd` asked it and wrote `answers.txt`; the README there says how a larger set is asked.
-//! `PLAN_ANSWERS` names a file of answers to be held to in place of the small one. A line is a plan: here it is made
-//! again from its first words, answered by the new game, and compared answer by answer in the old one's order.
+//! `game/recordings/facts/plans.gd` asked it and wrote `answers/plans.answers`. A line is a plan: here it is made again
+//! from its first words, answered by the new game, and compared answer by answer in the old one's order.
 //!
-//! `rules.rs` holds what a plan asks of the city's map to what the old game answered on cities it made.
+//! `plans/rules.rs` holds what a plan asks of the city's map to what the old game answered on cities it made.
 
 mod rules;
 

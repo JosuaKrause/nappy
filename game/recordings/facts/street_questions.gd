@@ -1,6 +1,6 @@
 extends RefCounted
 ## What the game asks of the street net, the route cells, the crowd's lanes, who may stand where, the chalk marks, the
-## traffic lights, the through roads and the list of moves, for `game/crates/facts/tests/the_streets`, which draws the
+## traffic lights, the through roads and the list of moves, for `game/crates/facts/tests/old_game/streets.rs`, which draws the
 ## same inputs in the same order. Asked by `streets.gd`; every question's name ends with the city's seed.
 
 const Asking := preload("../base/asking.gd")

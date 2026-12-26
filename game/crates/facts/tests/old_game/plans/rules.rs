@@ -1,9 +1,7 @@
 //! What the day's plan asks of the city's map, and plans of rows changed as seals, walls and a later day change them,
 //! held to what the old game answered on cities it made, to the bit.
 //!
-//! `game/recordings/facts/plan_rules.gd` asked it and wrote `rules.answers`; `ask_plan_rules.sh` beside it says how a
-//! larger set is asked. `PLAN_RULES` names the folder of a larger set, its cities with it. The small set is asked of the
-//! one city that stands beside the other tests of the map.
+//! `game/recordings/facts/plan_rules.gd` asked it and wrote `answers/plan_rules.answers`.
 
 use crate::files;
 use std::rc::Rc;
@@ -338,7 +336,7 @@ fn answer(city: &City, day: &Day, kind: &str, asked: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_city_is_asked_what_the_plan_asks_as_the_old_game_answered() {
-    let answers = files::text("plan-rules.answers");
+    let answers = files::text("plan_rules.answers");
     let mut city: Option<City> = None;
     let mut day: Option<Day> = None;
     let mut asked_of: OrderedMap<String, i64> = OrderedMap::new();

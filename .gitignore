@@ -57,6 +57,3 @@ __pycache__/
 
 # The session-end restart prompt (session-cleanup): local, rewritten by every handover
 .claude/restart-prompt.md
-
-# The long list the comparison of the city's kits writes; only its checksums are checked in.
-/game/recordings/rows/kits.txt

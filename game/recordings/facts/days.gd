@@ -1,7 +1,7 @@
 extends RefCounted
 ## What a day changes in the city: the ground a dawn paints and shuts, the calm areas' edges, what a closed street
 ## answers, where a road is dug up, where the bodies of a barrier stand, and the flood over a closed street.
-## `game/crates/facts/tests/days_of_the_old_game` reads each city this writes and gives the same.
+## `game/crates/facts/tests/old_game/days.rs` reads each city this writes and gives the same.
 ##
 ## One call is one city: everything it chooses is drawn from the question's inputs and written with the answers, so
 ## the other side reads and never draws.
@@ -12,8 +12,10 @@ const Asking := preload("../base/asking.gd")
 const STREETS_ASKED := 16
 
 
-func ask_all(asking: Asking) -> void:
+func record(folder: String, is_large: bool) -> void:
+	var asking := Asking.new(folder.path_join("days.answers"), 40 if is_large else 8)
 	asking.ask("days", _a_city)
+	asking.close()
 
 
 func _a_city(i: Asking.Inputs, o: Asking.Answers) -> void:

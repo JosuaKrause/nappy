@@ -2,7 +2,7 @@
 //! the bit: the cities and the trees `game/recordings/facts/routes.gd` wrote, read here, and asked what it asked
 //! (`routes_questions.gd`), in the same order.
 
-mod forms;
+pub mod forms;
 mod questions;
 
 use crate::asking::{Answers, Asking, Inputs};
@@ -150,7 +150,7 @@ fn the_grid_reaches_what_a_walk_does(now: CityNow<'_>, seed: i64) {
 }
 
 /// The ground of `day`, with the calm areas used up and the park fenced that the old game's side chose.
-fn dawn(map: &CityMap, seed: i64, day: i64, walks: &[Option<TutorialRoute>]) -> Today {
+pub fn dawn(map: &CityMap, seed: i64, day: i64, walks: &[Option<TutorialRoute>]) -> Today {
     let mut state = CityState::new();
     state.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
     let act = tuning::act_for_day(day);

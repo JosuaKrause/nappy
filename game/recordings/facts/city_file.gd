@@ -6,11 +6,35 @@ const _LAID: Array[Fixture.Kind] = [Fixture.Kind.STREET_TREE, Fixture.Kind.STREE
 	Fixture.Kind.RELAY_BOX, Fixture.Kind.NEWS_BOXES, Fixture.Kind.BIKE_STAND, Fixture.Kind.BICYCLE, Fixture.Kind.BIN]
 
 
-## The city of `seed_value` on the game's sizes with those of `asked` in their place.
-func made(seed_value: int, asked: Dictionary) -> CityMap:
-	var sizes := CitySizes.read(asked)
+## What the city of an uneven seed asks of its sizes: streets whose tiles are of another size than its blocks'.
+const UNEVEN := {"block": "10x10", "streets-up": "80,128", "streets-across": "72,96"}
+
+
+## The word for the sizes of the city of `seed_value`. Every third is uneven, by its seed, so that every script that makes a
+## seed's city makes the same one.
+func sizes_of(seed_value: int) -> String:
+	return "uneven" if seed_value % 3 == 2 else "even"
+
+
+func made(seed_value: int) -> CityMap:
+	var sizes := CitySizes.read(UNEVEN if sizes_of(seed_value) == "uneven" else {})
 	assert(sizes.refusal() == "", sizes.refusal())
 	return CityGenerator.generate(seed_value, StreetLattice.new(sizes))
+
+
+## Writes the city into `folder`, where the scripts of a set share its file. One that is there already has to say the same:
+## another city ends the program with an error.
+func keep(map: CityMap, seed_value: int, folder: String) -> void:
+	var path := folder.path_join("city-%d.json" % seed_value)
+	var text := written(map, seed_value)
+	if FileAccess.file_exists(path):
+		if FileAccess.get_file_as_string(path) != text:
+			printerr("%s is of another city than the one made here" % path)
+			OS.crash("two cities of one seed")
+		return
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 ## The whole file of `map`, the city `seed_value` was asked for.

@@ -1,16 +1,18 @@
 extends RefCounted
 ## What the old game answers of ground a body shuts (`ShutGround`) and of a picture's box beside a vehicle's
-## (`DrawnBoxes.Drawn`), for `game/crates/facts/tests/old_game`. Asked by `ask.gd`.
+## (`DrawnBoxes.Drawn`), for `game/crates/facts/tests/old_game`. 
 
 const Asking := preload("../base/asking.gd")
 const Inputs := Asking.Inputs
 const Answers := Asking.Answers
 
 
-func ask_all(asking: Asking) -> void:
+func record(folder: String, is_large: bool) -> void:
+	var asking := Asking.new(folder.path_join("places.answers"), 20000 if is_large else 40)
 	asking.ask("shut ground", _shut_ground)
 	asking.ask("tiles of shut ground", _tiles, 10)
 	asking.ask("pictures' boxes", _boxes)
+	asking.close()
 
 
 ## Up to three discs and two rectangles, near enough to meet and with parts of a pixel.

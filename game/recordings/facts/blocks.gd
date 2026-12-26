@@ -1,5 +1,6 @@
 extends RefCounted
-## The questions `ask_blocks.gd` has asked of the old game, and how its answers are written.
+## What the old game answers of the blocks and their run through the days, the parks, their playgrounds and furniture, the
+## tutorial's ground and the fixtures, over cities it generates and parks drawn here.
 ##
 ## A file is a row of cases. A case starts with `= name`; its lines with `> ` are what is asked, the others what the
 ## old game answered. A number with a point is its bytes in hex, never decimals.
@@ -34,9 +35,11 @@ class Trace extends RunTrace:
 		lines.append("trace %s %s" % [kind, text])
 
 
-func ask_all(folder: String, seeds: int, invented: int, small: bool) -> void:
-	_probes = 6 if small else 24
-	_parks_a_city = 3 if small else 1000
+func record(folder: String, is_large: bool) -> void:
+	var seeds := 20 if is_large else 1
+	var invented := 200 if is_large else 2
+	_probes = 24 if is_large else 6
+	_parks_a_city = 1000 if is_large else 3
 	_rng.seed = 4242
 	var parks := Lines.new(folder.path_join("parks.answers"))
 	var blocks := Lines.new(folder.path_join("blocks.answers"))

@@ -1,4 +1,4 @@
-extends "res://game/recordings/facts/plans.gd"
+extends "plans.gd"
 ## What the day's plan asks of the city's map, asked on generated cities over several of their days, and plans of rows
 ## changed as seals, walls and a later day change them.
 ##
@@ -7,9 +7,8 @@ extends "res://game/recordings/facts/plans.gd"
 ## the form of `plans.gd` with the row's change after its level and no `|`; the plans of a day are numbered from 0 in
 ## the order asked, and later lines name one by that number. Numbers are written by their bits, as in `plans.gd`.
 
-const CityFile := preload("res://game/recordings/facts/city_file.gd")
+const CityFile := preload("city_file.gd")
 
-const UNEVEN := {"block": "10x10", "streets-up": "80,128", "streets-across": "72,96"}
 const DAYS: Array[int] = [1, 4, 9, 12, 14]
 const PLANS_A_DAY := 24
 
@@ -17,23 +16,17 @@ var _rows: EventCatalogue
 var _plans: Array[EventPlan] = []
 
 
-## `folder` takes `rules.answers` and, with `write_cities`, a file for each city.
-func ask_of_cities(folder: String, first_seed: int, seeds: int, write_cities: bool) -> void:
-	_file = FileAccess.open(folder.path_join("rules.answers"), FileAccess.WRITE)
-	var writer: CityFile = CityFile.new()
-	for number in seeds:
-		var seed_value := first_seed + number
-		var uneven := number % 3 == 2
-		var map := writer.made(seed_value, UNEVEN if uneven else {})
-		if write_cities:
-			var city := FileAccess.open(folder.path_join("city-%d.json" % seed_value), FileAccess.WRITE)
-			city.store_string(writer.written(map, seed_value))
-			city.close()
+func record(folder: String, is_large: bool) -> void:
+	_file = FileAccess.open(folder.path_join("plan_rules.answers"), FileAccess.WRITE)
+	var writer := CityFile.new()
+	for seed_value: int in range(1, 25) if is_large else [4242]:
+		var map := writer.made(seed_value)
+		writer.keep(map, seed_value, folder)
 		_rows = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), map.lattice())
 		_rng.seed = 9100 + seed_value
-		_say_line(["city", str(seed_value), "uneven" if uneven else "even"])
+		_say_line(["city", str(seed_value), writer.sizes_of(seed_value)])
 		for day in DAYS:
-			_ask_of_a_day(map, day, seeds == 1)
+			_ask_of_a_day(map, day, not is_large)
 	_file.close()
 
 

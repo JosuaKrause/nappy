@@ -3,9 +3,9 @@
 //!
 //! They stand in one test program since they read the same cities and the same kinds of files.
 
+mod a_whole_dawn;
 mod asking;
 mod blocks;
-mod city;
 mod days;
 mod files;
 mod places;
@@ -13,3 +13,4 @@ mod plans;
 mod routes;
 mod run;
 mod streets;
+mod the_city;
