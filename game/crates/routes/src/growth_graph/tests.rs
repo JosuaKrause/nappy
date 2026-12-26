@@ -67,6 +67,39 @@ fn a_parks_street_is_let_in_before_the_main_road_and_its_ground_never() {
     );
 }
 
+/// A court may lie over a junction of the lattice, with its archway opening straight into the box, which is then among
+/// the area's ground. A box is out for no park, so the routes still step onto it, while the same ground on a sidewalk is
+/// kept off.
+#[test]
+fn a_junctions_box_is_stepped_on_though_it_is_a_parks_ground() {
+    let map = streets(4, Cell::new(5, 5)).finish();
+    let today = painted(&map, 3, &[]);
+    let grid = Rc::new(ReachabilityGrid::build(
+        on(&map, &today),
+        Some(Mover::ground()),
+    ));
+    let count = grid.node_count() as usize;
+    let mut graph = GrowthGraph::new(on(&map, &today), grid, vec![false; count], false);
+    let a_box = map.lattice().box_rect(Cell::new(7, 7));
+    let a_sidewalk = map
+        .street_network()
+        .by_key(key(7, 7, false))
+        .expect("a street")
+        .tile_rect()
+        .position;
+    let a_sidewalk = graph.node_at(a_sidewalk).expect("open ground");
+    let mut is_ground = vec![false; count];
+    for node in graph.nodes_in(a_box).chain([a_sidewalk]) {
+        is_ground[node] = true;
+    }
+    graph.keep_off_a_park(&is_ground, &[]);
+    let ways = graph.ways();
+    for node in graph.nodes_in(a_box) {
+        assert!(!ways.onto(node).is_empty(), "{node}");
+    }
+    assert!(ways.onto(a_sidewalk).is_empty());
+}
+
 #[test]
 fn the_street_a_destination_stands_on_is_open_to_it_from_the_start() {
     assert_eq!(steps_onto(LetIn::Nothing, true), [true, false, false, true]);
