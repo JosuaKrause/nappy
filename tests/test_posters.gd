@@ -86,6 +86,8 @@ func run(t: TestRunner) -> void:
 	_test_the_dawn_leaves_the_wall_places_bare_and_moves_no_other_sheet(t)
 	_test_a_dawn_pastes_over_a_sheet_on_a_wall_place(t)
 	await _test_a_crew_pastes_a_wall_place_like_any_cell(t)
+	_test_the_dawn_leaves_the_wall_behind_a_heap_bare_and_moves_no_other_sheet(t)
+	await _test_a_crew_pastes_no_sheet_behind_a_body(t)
 
 # ----------------------------------------------------------------- the rig ---
 
@@ -1178,6 +1180,50 @@ func _test_the_dawn_leaves_the_wall_places_bare_and_moves_no_other_sheet(t: Test
 	plain.release()
 	at_none.release()
 	at_eight.release()
+
+## The same of the walls a large garbage heap comes to lean on (`PosterWalls.leave_bare()`): no dawn hangs a first sheet
+## there, and every other cell holds the sheet it holds with none left bare.
+func _test_the_dawn_leaves_the_wall_behind_a_heap_bare_and_moves_no_other_sheet(t: TestRunner) -> void:
+	var plain := _DrawnWalls.new(1)
+	var leaving := _DrawnWalls.new(1)
+	var heaps: Array[Vector2i] = []
+	for wall in range(0, leaving.tiles.size(), 3):
+		heaps.append(leaving.tiles[wall][0] as Vector2i)
+	leaving.walls.leave_bare(heaps)
+	var hung := 0
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		plain.dawn(day)
+		leaving.dawn(day)
+	var wanted: Dictionary = plain.run.posters().cells().duplicate()
+	for tile in heaps:
+		hung += int(wanted.erase(tile))
+	t.check(hung > 0, "with none left bare the dawns do hang sheets there (%d)" % hung)
+	t.check(leaving.run.posters().cells() == wanted, "left bare, those cells hold none and every other its own")
+	plain.release()
+	leaving.release()
+
+## **A crew leaves out a cell something solid stands before**, a garbage heap or whatever else: she could not get to the sheet.
+func _test_a_crew_pastes_no_sheet_behind_a_body(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var run := _longest_run(4)
+	t.check(run.size() >= 3, "the opened city has a wall of three cells (%d)" % run.size())
+	if run.size() < 3:
+		_close()
+		return
+	_run.posters().reset()
+	GivenRun.pasted_through(_run, DAY)
+	_map.obstruct_tiles(1, [run[1]] as Array[Vector2i])
+	var at := _map.tile_to_world(run[0])
+	RunCity.events(_city).use_controls(null)
+	var crew := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("poster_crew"), at)
+	_her.teleport_to(at + Vector2(0.0, 3.0 * Tuning.TILE_SIZE))
+	var pasted := await _wait_until(t, func() -> bool: return _run.posters().cells().size() >= 2,
+			PosterWalls.FIRST_PASTE_AFTER + 2.0 * PosterWalls.PASTE_EVERY)
+	t.check(pasted and _run.posters().has_sheet(run[0]) and not _run.posters().has_sheet(run[1]),
+			"the crew pastes its own cell and the one past the body, and none behind it (%s)" % [_run.posters().cells().keys()])
+	RunCity.events(_city).retire(crew)
+	_map.release_obstruction(1)
+	_close()
 
 ## **A sheet already on a wall place is pasted over by a dawn like any cell's**: the rule keeps the
 ## first sheet off the cell and nothing more, so a sheet a crew hung there is covered, torn or

@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_the_row_stops_her_and_the_pavement_does_not(t)
 	_test_the_row_stops_her_at_a_diagonal_from_every_offset(t)
 	_test_holding_a_diagonal_never_gets_her_past_the_row(t)
+	_test_a_large_heap_stops_her_and_the_sidewalk_past_it_does_not(t)
 
 func _prop(t: TestRunner, kind: Prop.Kind, at := Vector2.ZERO) -> Prop:
 	var prop := Prop.new()
@@ -230,3 +231,25 @@ func _test_holding_a_diagonal_never_gets_her_past_the_row(t: TestRunner) -> void
 					% [side, step])
 			player.free()
 	holder.free()
+
+## A large heap against the house over its street (`GarbageSacks.Placed.body()`): she is stopped walking along the wall, and
+## along the middle of what the heap leaves of its sidewalk she passes it, whichever way her stroller is turned. No ground
+## between the heap and its wall takes her in.
+func _test_a_large_heap_stops_her_and_the_sidewalk_past_it_does_not(t: TestRunner) -> void:
+	var at := Vector2(400.0, 400.0)
+	var site := GarbageSacks.Site.new(Vector2i.ZERO, Vector2i.UP, true, 0, false)
+	var placed := GarbageSacks.Placed.new(site, TrashKit.heap(TrashKit.LARGE_HEAP, false), at)
+	var heap := Prop.new()
+	heap.dress_as_garbage(null, placed)
+	t.add_child(heap)
+	t.check(heap.body_shape() != null, "a large heap has a body")
+	var wall := at.y - TrashKit.from_the_wall(placed.picture())
+	var out := wall
+	for rect in placed.body():
+		out = maxf(out, rect.end.y)
+	var curb := wall + Lattices.game().across().sidewalk_px()
+	for heading: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+		var from := at - heading * RUN_UP
+		t.check(_walk(t, Vector2(from.x, wall + Tuning.PLAYER_BODY_RADIUS), heading, RUN_UP * 2.0) < RUN_UP, "it stops her at the wall")
+		t.check(_walk(t, Vector2(from.x, (out + curb) * 0.5), heading, RUN_UP * 2.0) >= RUN_UP * 2.0, "and lets her past at the curb")
+	heap.free()
