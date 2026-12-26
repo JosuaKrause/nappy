@@ -135,3 +135,6 @@ fn low_edge(crossed: &StreetSection, road: i64) -> f64 {
 fn index_32(index: i64) -> i32 {
     i32::try_from(index).expect("a city has few streets")
 }
+
+#[cfg(test)]
+mod tests;

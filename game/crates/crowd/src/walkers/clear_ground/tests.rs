@@ -219,3 +219,19 @@ fn the_edge_of_the_map_ends_a_run() {
     .size_in_tiles();
     assert_eq!(run(Cell::new(across, size.y - 3), Cell::DOWN), 2);
 }
+
+#[test]
+fn the_maps_first_column_is_clear_like_any_other() {
+    let map = crate::walkers::tests::bare_streets();
+    let today = facts::Today::new(&map);
+    let mut clear = ClearGround::default();
+    clear.refresh(facts::CityNow {
+        map: &map,
+        today: &today,
+    });
+    let from = base::Cell::new(0, 29);
+    assert_eq!(
+        clear.clear_run(ClearGround::WALKER, from, base::Cell::DOWN, 1),
+        1
+    );
+}
