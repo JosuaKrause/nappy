@@ -14,3 +14,6 @@
   and walls change them. `game/recordings/facts/ask_plan_rules.sh --help` says how it is run; `facts`'s test
   `old_game_plans` reads it, and `plan-rules.sha256` is the checksum of the large set's answers, 24 cities. The old
   game's script errors in such a run are its own: it gives no narrow target where it has no region plan.
+- `run.sh` (with `run.gd` and `asking.gd`) records long random sequences of the calls made on a run: its days,
+  nerves, save and checkpoint, clocks and loss causes. `game/recordings/facts/run.sh --help` says how it is run;
+  `facts`'s test `run_old_game` reads it, and `run.sha256` is the checksum of the large set of 40 runs of 400 calls.
