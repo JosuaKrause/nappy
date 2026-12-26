@@ -1,6 +1,6 @@
 # golden-magpie — Does the modelled mother move as she should, and may the modelled stroller stay? · 2026-12-14
 
-Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, which puts her on a busy street and lets nothing end the day. Walk her round in all eight directions, stop, turn back and forth, and run. She and the stroller are drawn from the models, with the chins and the place of her head you said yes to.
+Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, which puts her on a busy street and lets nothing end the day. Walk her right round, by the keys and on a stick, stop, turn back and forth, and run. She and the stroller are drawn from the models, with the chins and the place of her head you said yes to.
 
 **That she stays is settled, as I read you:** "I like the new player model" (inbox #2388 in jolly-otter), said of her with her back upright from the side. Her back, before and after:
 

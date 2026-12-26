@@ -1,0 +1,11 @@
+gd files 1079 lines of code 198368 suites 571 lines 137066 t.check/close 16023
+values only                 264   36257 e.g. test_acts test_archway_tint_end test_atlas_ground test_atlas_library test_atlas_packer
+generated city              131   54587 e.g. test_balance test_barrier_stays test_blocks test_building_shadows test_burnt_door
+nodes and frames            106   22361 e.g. test_atlas_decoration test_atlas_loading test_baby_world test_badge_model test_blackout
+nodes, no frames             30    7657 e.g. test_atlas_leaf_consumers test_atlas_stroller_crowd test_bollards test_camera_focus test_camera_view
+boots the whole game         21    9668 e.g. test_atlas_boot test_boot_handing test_camera_start test_day_loop test_escape_invisible_wall
+plays a scene recipe         14    4290 e.g. test_city_map test_crowd_coverage test_crowd_field test_day_director test_recipe_city_builder
+reads the source text         5    2246 e.g. test_atlas_events test_auto_screenshot test_draw_layers test_events_catalogue test_presentation_mode
+highest layer named {'data': 34, 'model': 106, 'view': 47, 'world': 75, 'simulation': 219, 'root': 28, 'flow': 18, 'observers': 17}
+dev/tool subject 30
+art subject 77

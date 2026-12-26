@@ -1,0 +1,343 @@
+names taken across the cut: 3023 ; from a contract: 1977 ; contracts naming what is not below them: 48 ; part from part: 998
+   of those, by the root and the rigs, which may name everything: 202
+base                    35 files   2492 lines 
+rows                    55 files   7868 lines 
+facts                   63 files   7297 lines 
+paint                   21 files   1382 lines 
+ports                   32 files   1512 lines 
+city-making              2 files   1249 lines  takes from: routes 2, closures-and-regions 2
+city-dressing           14 files   1566 lines  takes from: routes 1
+routes                   4 files   1706 lines  takes from: closures-and-regions 2, seals 1
+closures-and-regions     5 files    860 lines  takes from: routes 3, city-making 1, seals 1
+seals                    1 files   1049 lines  takes from: street-judge 3, routes 1, closures-and-regions 1
+street-judge            26 files   2255 lines  takes from: dawn-phases 10, closures-and-regions 3, dawn-draws 1
+escape-building          7 files   1528 lines  takes from: seals 1, finding-the-way 1
+finding-the-way          8 files   1154 lines  takes from: dawn-phases 1
+her                      7 files   1029 lines  takes from: figures 3
+events-sent-to-her      12 files   2658 lines  takes from: street-judge 11, dawn-draws 10, dawn-phases 7, the-event-manager 7, finding-the-way 6, an-event 5, routes 4, picture-tables 4, her 3, events-that-drive-or-leave 2, closures-and-regions 2
+the-event-manager       12 files   2290 lines  takes from: events-sent-to-her 13, an-event 12, street-judge 7, dawn-phases 6, dawn-draws 5, houses 4, her 4, routes 3, picture-tables 3, escape-building 3, finding-the-way 2, city-dressing 1, street-things 1, seals 1, resistance 1, crowd-keeper 1, events-that-drive-or-leave 1, looks-of-vehicles-and-barriers 1
+resistance               8 files   2981 lines  takes from: dawn-phases 7, finding-the-way 6, the-cordon 5, street-judge 5, dawn-draws 4, an-event 3, houses 3, events-sent-to-her 3, her 2, the-event-manager 2, city-making 2, picture-tables 2, closures-and-regions 2, street-things 1
+the-cordon              11 files   1750 lines  takes from: resistance 4, park-people 4, finding-the-way 3, the-event-manager 1, picture-tables 1, her 1, an-event 1, closures-and-regions 1, figures 1
+figures                 10 files    737 lines  takes from: walkers 2, hints 2, crowd-keeper 1, cars 1, finding-the-way 1, park-people 1
+atlas-and-ground         9 files   1264 lines  takes from: city-dressing 3, water-and-edge 3, street-things 1, shadows 1
+water-and-edge           7 files    507 lines  takes from: street-things 2, houses 1
+houses                   9 files   2415 lines  takes from: city-dressing 3, shadows 3, street-things 2, atlas-and-ground 1, the-event-manager 1
+shadows                  3 files    524 lines  takes from: houses 1
+street-things           14 files   1988 lines  takes from: houses 8, city-dressing 8, atlas-and-ground 6, park-people 4, routes 3, water-and-edge 3, closures-and-regions 3, shadows 2, finding-the-way 1, the-event-manager 1
+park-people              7 files    896 lines  takes from: street-things 3, water-and-edge 1, closures-and-regions 1
+saves-and-counts         4 files    584 lines  takes from: routes 1, day-flow 1
+the-run-log              6 files   1132 lines  takes from: frame-figures 6, day-flow 4, routes 3, resistance 2, her 2, the-event-manager 2, an-event 1
+frame-figures           20 files   2025 lines  takes from: street-things 8, crowd-keeper 5, her 5, the-event-manager 5, an-event 3, day-flow 3, atlas-and-ground 3, the-run-log 2, routes 1, houses 1, park-people 1, events-sent-to-her 1, water-and-edge 1, resistance 1
+controls                 8 files    611 lines  takes from: her 1, screens 1
+the-game                 2 files   1723 lines  takes from: hints 19, day-flow 17, screens 11, rigs 9, frame-figures 7, controls 7, the-event-manager 5, her 4, escape-building 4, saves-and-counts 4, houses 3, resistance 3, city-dressing 3, routes 2, water-and-edge 2, the-run-log 2, crowd-keeper 2, city-making 1, atlas-and-ground 1, street-things 1, looks-of-vehicles-and-barriers 1, scene-recipes 1, the-cordon 1, figures 1, finding-the-way 1, an-event 1
+walkers                 14 files   2670 lines  takes from: cars 12, crowd-keeper 2, finding-the-way 2
+cars                    10 files   1498 lines  takes from: walkers 7, finding-the-way 4, crowd-keeper 3, routes 1, water-and-edge 1
+an-event                15 files   2144 lines  takes from: events-that-chase 7, events-that-drive-or-leave 6, picture-tables 6, finding-the-way 5, looks-of-people-and-animals 4, the-event-manager 2, houses 2, walkers 1, crowd-keeper 1, looks-of-vehicles-and-barriers 1
+events-that-chase        9 files    974 lines  takes from: an-event 14, finding-the-way 6, events-that-drive-or-leave 6, picture-tables 2, walkers 2, cars 1
+events-that-drive-or-leave   5 files   1162 lines  takes from: an-event 8, finding-the-way 7, events-that-chase 6, cars 5, her 1
+looks-of-vehicles-and-barriers  12 files   1345 lines  takes from: picture-tables 17, looks-of-people-and-animals 9, houses 4, an-event 2, escape-building 1, dawn-phases 1, events-that-chase 1
+picture-tables           7 files   1136 lines  takes from: looks-of-people-and-animals 14, looks-of-vehicles-and-barriers 10, an-event 3, houses 1, the-event-manager 1, events-that-chase 1
+dawn-draws              15 files   1650 lines  takes from: dawn-phases 9, street-judge 4, city-dressing 1
+scene-recipes            6 files   2790 lines  takes from: street-things 5, rigs 5, city-dressing 4, houses 4, dawn-phases 4, street-judge 4, routes 3, closures-and-regions 3, day-flow 3, resistance 3, crowd-keeper 2, events-sent-to-her 2, her 2, the-event-manager 2, controls 2, city-making 1, escape-building 1, picture-tables 1, dawn-draws 1, an-event 1, seals 1
+crowd-keeper             7 files   1627 lines  takes from: walkers 10, cars 7, figures 4, finding-the-way 3, her 2
+dawn-phases             29 files   1847 lines  takes from: dawn-draws 21, street-judge 19, closures-and-regions 4, routes 2, city-making 1
+day-flow                19 files   1522 lines  takes from: her 11, the-event-manager 6, crowd-keeper 5, routes 3, hints 3, houses 2, resistance 2, street-things 1, water-and-edge 1, figures 1, walkers 1, cars 1, escape-building 1, closures-and-regions 1
+hints                   29 files   2118 lines  takes from: routes 15, the-event-manager 7, looks-of-people-and-animals 7, an-event 5, picture-tables 4, her 3, street-things 2, figures 2, resistance 1
+looks-of-people-and-animals  15 files   1609 lines  takes from: picture-tables 17, an-event 7, finding-the-way 1, the-event-manager 1, events-that-chase 1
+rigs                    12 files   2384 lines  takes from: her 7, day-flow 5, controls 4, an-event 4, the-event-manager 4, resistance 3, escape-building 2, street-things 2, crowd-keeper 2, frame-figures 1, the-run-log 1
+screens                 22 files   2041 lines  takes from: controls 19, her 5, hints 4, an-event 3, houses 1, picture-tables 1, the-event-manager 1, events-sent-to-her 1, crowd-keeper 1, escape-building 1
+CONTRACT UPWARD
+    base PursuitSpec -> rows TakeSpec x3
+    facts BodyStance -> street-judge WalkGround x1
+    facts CityFixtures -> city-dressing StreetFixturePlan x1
+    facts CityFixtures -> city-dressing StreetTrees x1
+    facts CityMap -> closures-and-regions ClosurePlanner x4
+    facts Corridor -> routes RouteTree x1
+    facts Corridor -> ports PlacementView x7
+    facts DayEvents -> dawn-phases CalmAreas x2
+    facts Location -> ports PlacementView x1
+    facts LocationFit -> dawn-phases EventScheduler x2
+    facts LocationFit -> street-judge PlanBuilder x2
+    facts LocationFit -> street-judge RowGround x2
+    facts LocationOffer -> dawn-draws SteppedWork x1
+    facts ParkClosure -> closures-and-regions ClosurePlanner x1
+    facts RoadClosure -> routes TutorialRoute x2
+    facts RunCalendar -> ports EventBus x7
+    facts RunState -> ports EventBus x3
+    paint FrontDrawer -> houses HouseFront x1
+    paint RoofDrawer -> houses Building x3
+    paint ShadowDrawer -> shadows BuildingShadows x2
+    paint ShadowDrawer -> shadows ShadeArea x2
+    paint WorldContext -> park-people ParkFigure x2
+    ports CrosswalkWish -> finding-the-way GiveWay x4
+    ports CrosswalkWish -> finding-the-way WayPastHer x1
+    ports DayStreets -> routes RouteTree x3
+    ports DayStreets -> routes TutorialRoute x3
+    ports DayStreets -> finding-the-way SpawnSiting x3
+    ports DayStreets -> closures-and-regions FireStreets x4
+    ports DoorHolds -> walkers WalkerDoorHold x2
+    ports EventBus -> routes TutorialRoute x1
+    ports EventReports -> an-event EventInstance x6
+    ports ExcitementSource -> paint SourceRim x3
+    ports HerOnTheStreet -> finding-the-way WayPastHer x1
+    ports Sitting -> atlas-and-ground GroundRecipe x2
+    ports Sitting -> paint AtlasLibrary x3
+    ports WarningBoard -> an-event AskedAgain x1
+    ports WarningBoard -> the-event-manager EventWorld x2
+    ports WarningBoard -> finding-the-way SpawnSiting x7
+    ports WarningBoard -> her Stroller x5
+    ports WarningBoard -> the-event-manager EventSpawner x1
+    ports WarningBoard -> an-event EventInstance x2
+    ports WarningBoard -> events-sent-to-her PendingWarning x5
+    ports WarningBoard -> picture-tables EventFootprints x1
+    ports WhereSheIs -> her Stroller x1
+    rows CityKit -> city-dressing GraffitiLook x5
+    rows PlacementDensity -> ports PlacementView x1
+    rows TreePictures -> paint AtlasTable x1
+    rows VehicleKit -> ports VehicleDoor x2
+  1 EventInstance           an-event                48 6%
+  2 Stroller                her                     30 9%
+  3 TutorialRoute           routes                  27 13%
+  4 EventPictures           picture-tables          26 16%
+  5 Navigator               finding-the-way         22 19%
+  6 EventManager            the-event-manager       19 21%
+  7 EventFootprints         picture-tables          16 23%
+  8 RouteTree               routes                  14 25%
+  9 RowGround               street-judge            14 27%
+ 10 EventScheduler          dawn-phases             13 28%
+ 11 PlanBuilder             street-judge            12 30%
+ 12 ClosurePlanner          closures-and-regions    11 31%
+ 13 DayLocations            dawn-draws              10 32%
+ 14 EventDrawer             picture-tables          10 34%
+ 15 Crowd                   crowd-keeper             9 35%
+ 16 EventBehaviour          an-event                 9 36%
+ 17 ThoughtPicture          looks-of-people-and-animals   9 37%
+ 18 UnitDraw                dawn-draws               8 38%
+ 19 SpawnSiting             finding-the-way          8 39%
+ 20 ScreenOrientation       controls                 8 40%
+ 21 CityFronts              houses                   7 41%
+ 22 DayReach                dawn-draws               7 42%
+ 23 FireStreets             closures-and-regions     7 43%
+ 24 GiveWay                 finding-the-way          7 44%
+ 25 EventLook               looks-of-people-and-animals   7 44%
+ 26 Baby                    her                      6 45%
+ 27 StreetInvalidation      street-judge             6 46%
+ 28 CrowdAgent              crowd-keeper             6 47%
+ 29 ResistanceDirector      resistance               5 47%
+ 30 DayController           day-flow                 5 48%
+ 31 CarStrategy             cars                     5 49%
+ 32 ViewBag                 dawn-phases              5 49%
+ 33 RuleAsk                 dawn-phases              5 50%
+ 34 EventRouteWalk          events-that-drive-or-leave   5 51%
+ 35 SpreadLook              looks-of-people-and-animals   5 51%
+ 36 Building                houses                   4 52%
+ 37 SealPlanner             seals                    4 52%
+ 38 WayOn                   events-that-drive-or-leave   4 53%
+ 39 PendingWarning          events-sent-to-her       4 53%
+ 40 WalkEvents              events-sent-to-her       4 54%
+ 41 SceneryGround           atlas-and-ground         4 54%
+ 42 CityEdge                water-and-edge           4 55%
+ 43 GroundTiles             city-dressing            4 55%
+ 44 CityDressing            houses                   4 56%
+ 45 ParkFigure              park-people              4 56%
+ 46 LampShine               houses                   4 57%
+ 47 LaneMover               walkers                  4 57%
+ 48 WayPastHer              finding-the-way          4 58%
+ 49 PeopleOnTheRoad         cars                     4 58%
+ 50 GapInTheTraffic         cars                     4 59%
+ 51 CityGenerator           city-making              4 59%
+ 52 RuledLocationGround     dawn-draws               4 60%
+ 53 FixtureGroundRule       street-judge             4 60%
+ 54 PlanBoxes               street-judge             4 61%
+ 55 EventDeparture          events-that-drive-or-leave   4 61%
+ 56 EventBarrierPost        events-that-chase        4 62%
+ 57 TouchInput              controls                 4 62%
+ 58 CalmAreas               dawn-phases              3 63%
+ 59 EventsAhead             events-sent-to-her       3 63%
+ 60 EventSurroundings       an-event                 3 63%
+ 61 MastSites               dawn-phases              3 64%
+ 62 City                    street-things            3 64%
+ 63 RegionPlanner           closures-and-regions     3 64%
+ 64 GarbageSacks            city-dressing            3 65%
+ 65 LampLight               street-things            3 65%
+ 66 Prop                    street-things            3 66%
+ 67 HeldGround              walkers                  3 66%
+ 68 WalkOver                walkers                  3 66%
+ 69 LaneBerth               finding-the-way          3 67%
+ 70 TrafficIndex            cars                     3 67%
+ 71 CarTurn                 cars                     3 67%
+ 72 HintWatch               hints                    3 68%
+ 73 PosterWalls             the-event-manager        3 68%
+ 74 DoorClearanceRule       street-judge             3 69%
+ 75 EventSpawner            the-event-manager        3 69%
+ 76 EventWorld              the-event-manager        3 69%
+ 77 WayConfirmation         dawn-phases              3 70%
+ 78 LongTurn                cars                     3 70%
+ 79 EventFlock              events-that-chase        3 70%
+ 80 BuildingFacade          houses                   3 71%
+ 81 EventTrail              an-event                 3 71%
+ 82 HandPlaces              resistance               3 72%
+ 83 TouchControls           controls                 3 72%
+ 84 RunFlow                 day-flow                 2 72%
+ 85 PosterArt               street-things            2 72%
+ 86 FinalePlanner           escape-building          2 73%
+ 87 EventDirector           events-sent-to-her       2 73%
+ 88 AskedAgain              an-event                 2 73%
+ 89 RoadsToAFront           dawn-phases              2 73%
+ 90 PlacementUnit           dawn-draws               2 74%
+ 91 ShadeArea               shadows                  2 74%
+ 92 RoofShadows             shadows                  2 74%
+ 93 StreetLamps             the-event-manager        2 75%
+ 94 RoofSilhouettes         houses                   2 75%
+ 95 TutorialWalks           routes                   2 75%
+ 96 BuildingShadows         shadows                  2 75%
+ 97 ParkPeople              park-people              2 76%
+ 98 TrashKit                city-dressing            2 76%
+ 99 Litter                  city-dressing            2 76%
+100 SceneryResidency        atlas-and-ground         2 76%
+101 SouthWaterTile          water-and-edge           2 77%
+102 CityDecals              street-things            2 77%
+103 FixtureSprite           street-things            2 77%
+104 LanePlaces              walkers                  2 77%
+105 ClearGround             walkers                  2 78%
+106 CarFreeStart            cars                     2 78%
+107 CrowdField              walkers                  2 78%
+108 WalkerDoorHold          walkers                  2 78%
+109 CarEntryHold            cars                     2 79%
+110 WalkerStrategy          walkers                  2 79%
+111 CrowdPockets            crowd-keeper             2 79%
+112 ThoughtBubble           figures                  2 79%
+113 CameraHandover          her                      2 80%
+114 ClosureMarker           street-things            2 80%
+115 ParkFenceMarker         street-things            2 80%
+116 ContactPoint            resistance               2 80%
+117 WalkGround              street-judge             2 81%
+118 DayUnits                dawn-draws               2 81%
+119 SteppedWork             dawn-draws               2 81%
+120 LocationGround          dawn-draws               2 81%
+121 EventStreaming          the-event-manager        2 82%
+122 DawnMasts               dawn-phases              2 82%
+123 EventCarDriving         events-that-drive-or-leave   2 82%
+124 ChaseWay                finding-the-way          2 82%
+125 EventInvestigation      events-that-chase        2 83%
+126 FigureLook              looks-of-people-and-animals   2 83%
+127 EventOfficer            events-that-chase        2 83%
+128 RoadblockLook           looks-of-vehicles-and-barriers   2 83%
+129 TrailingBack            events-that-chase        2 84%
+130 EventVehicleLook        looks-of-vehicles-and-barriers   2 84%
+131 HouseFront              houses                   2 84%
+132 EventScenery            the-event-manager        2 84%
+133 LeafBlowerLook          looks-of-people-and-animals   2 85%
+134 LooseDogLook            looks-of-people-and-animals   2 85%
+135 DogWalkerLook           looks-of-people-and-animals   2 85%
+136 PursuerPose             picture-tables           2 85%
+137 PushingFigure           figures                  2 86%
+138 CarriedPoles            the-cordon               2 86%
+139 ControlsMode            controls                 2 86%
+140 ButtonGeometry          controls                 2 86%
+141 BurstRecorder           frame-figures            1 86%
+142 TelemetryPictureWriter  frame-figures            1 87%
+143 TelemetryShots          frame-figures            1 87%
+144 TelemetryViewportScreen frame-figures            1 87%
+145 TelemetryScreen         frame-figures            1 87%
+146 DayWorld                day-flow                 1 87%
+147 EventSources            the-event-manager        1 87%
+148 FrameWatch              frame-figures            1 87%
+149 Graffiti                city-dressing            1 87%
+150 InteriorMapPlan         escape-building          1 88%
+151 DawnContext             dawn-phases              1 88%
+152 BuildingPlan            escape-building          1 88%
+153 EncounterWatch          events-sent-to-her       1 88%
+154 SetOffWatch             events-sent-to-her       1 88%
+155 SitingMaker             events-sent-to-her       1 88%
+156 PlacementPictures       picture-tables           1 88%
+157 EventExcitement         an-event                 1 88%
+158 BuildingFire            looks-of-vehicles-and-barriers   1 89%
+159 RoadToAStop             events-sent-to-her       1 89%
+160 PlansWithinReach        events-sent-to-her       1 89%
+161 GraffitiLook            city-dressing            1 89%
+162 WindowDeal              city-dressing            1 89%
+163 GraffitiPlaces          city-dressing            1 89%
+164 ParkThing               park-people              1 89%
+165 GroundRecipe            atlas-and-ground         1 89%
+166 ParkTrees               park-people              1 90%
+167 TakenGround             city-dressing            1 90%
+168 RoomRunner              houses                   1 90%
+169 QuayLantern             water-and-edge           1 90%
+170 GroundLayers            atlas-and-ground         1 90%
+171 GroundPaving            atlas-and-ground         1 90%
+172 PublicFront             houses                   1 90%
+173 QuayRail                water-and-edge           1 90%
+174 SeaWallSplash           water-and-edge           1 91%
+175 FountainWater           water-and-edge           1 91%
+176 LaneRun                 walkers                  1 91%
+177 ParkPersonClock         park-people              1 91%
+178 HintSign                hints                    1 91%
+179 HintPicture             hints                    1 91%
+180 LaneStrategy            walkers                  1 91%
+181 CurbPlaces              walkers                  1 91%
+182 PanTimetable            figures                  1 92%
+183 CarStrike               cars                     1 92%
+184 WalkerLook              figures                  1 92%
+185 AgentLook               figures                  1 92%
+186 CarLook                 figures                  1 92%
+187 Blackout                the-event-manager        1 92%
+188 StrollerFocus           crowd-keeper             1 92%
+189 RunSession              the-run-log              1 92%
+190 TelemetryMap            the-run-log              1 93%
+191 TrafficLight            street-things            1 93%
+192 SceneryWater            atlas-and-ground         1 93%
+193 StreetFillingSprite     street-things            1 93%
+194 RouteLineGround         street-judge             1 93%
+195 RouteGroundRule         street-judge             1 93%
+196 UnitBags                dawn-draws               1 93%
+197 WholeWalkBag            dawn-draws               1 93%
+198 UnitFills               dawn-draws               1 94%
+199 MarbleDraw              dawn-draws               1 94%
+200 ParkGroundRule          street-judge             1 94%
+201 RoomAsk                 street-judge             1 94%
+202 CheckpointController    the-event-manager        1 94%
+203 LeadGrowth              her                      1 94%
+204 DawnDraw                dawn-phases              1 94%
+205 EventGrab               events-that-chase        1 94%
+206 EventPursuit            events-that-chase        1 95%
+207 EventLooks              picture-tables           1 95%
+208 EventDoorQueue          events-that-chase        1 95%
+209 EventBump               an-event                 1 95%
+210 CrashLook               looks-of-vehicles-and-barriers   1 95%
+211 BoomLook                looks-of-vehicles-and-barriers   1 95%
+212 PursuerLook             looks-of-people-and-animals   1 95%
+213 CheckpointLook          looks-of-vehicles-and-barriers   1 95%
+214 SidewalkFillingLook     looks-of-vehicles-and-barriers   1 96%
+215 RankLook                looks-of-people-and-animals   1 96%
+216 FireLook                looks-of-vehicles-and-barriers   1 96%
+217 FlockLook               looks-of-people-and-animals   1 96%
+218 ChargingDogLook         looks-of-people-and-animals   1 96%
+219 StreetLoopLook          looks-of-vehicles-and-barriers   1 96%
+220 ModelledVehicle         looks-of-vehicles-and-barriers   1 96%
+221 VehicleLamps            looks-of-people-and-animals   1 96%
+222 BuildingRooms           escape-building          1 97%
+223 RoadblockPieces         dawn-phases              1 97%
+224 Rant                    picture-tables           1 97%
+225 ParentFigure            figures                  1 97%
+226 CarryingFigure          figures                  1 97%
+227 DroppingArm             resistance               1 97%
+228 WalkFieldRepair         finding-the-way          1 97%
+229 WalkerFigure            figures                  1 97%
+230 ParkPersonLook          park-people              1 98%
+231 ParkCordon              the-cordon               1 98%
+232 ParkCordonGround        the-cordon               1 98%
+233 WalkField               finding-the-way          1 98%
+234 KeptWalkField           the-cordon               1 98%
+235 MarkReach               dawn-phases              1 98%
+236 RuledRoadblockGround    dawn-phases              1 98%
+237 NarrowTargetPool        closures-and-regions     1 98%
+238 ViewShake               her                      1 99%
+239 CrowdExcitement         crowd-keeper             1 99%
+240 InteriorScene           escape-building          1 99%
+241 SeenCase                hints                    1 99%
+242 WalkThroughHutWatcher   hints                    1 99%
+243 BackToRouteWatcher      hints                    1 99%
+244 HintKind                hints                    1 99%
+245 HelpText                screens                  1 100%
+Counter({'held or handed': 402, 'a function or a constant of its class alone': 207, 'held, and made there': 118, 'made there, used at once': 69})

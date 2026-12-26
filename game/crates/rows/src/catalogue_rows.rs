@@ -11,7 +11,6 @@ use std::rc::Rc;
 
 use base::VehicleFootprint;
 
-use crate::body_piece::BodyPiece;
 use crate::body_spec::Span;
 use crate::car_crash;
 use crate::event_catalogue::*;
@@ -34,6 +33,8 @@ use crate::{
 pub(crate) struct Writing<'a> {
     pub(crate) lattice: &'a Rc<StreetLattice>,
     pub(crate) chargers: &'a ChargerTiming,
+    /// Built once and before the others: what an explosion leaves is the very row `by_id()` answers.
+    pub(crate) lane_crater: &'a Rc<EventDef>,
 }
 
 impl Writing<'_> {
@@ -1091,13 +1092,13 @@ pub(crate) fn finale_explosion(writing: Writing) -> Rc<EventDef> {
     row.warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX).warned_first();
     row.set_off_within = FINALE_EXPLOSION_SET_OFF_WITHIN;
     row.duration = FINALE_EXPLOSION_SECONDS;
-    row.aftermath = Aftermath::none().then(&build_lane_crater(writing));
+    row.aftermath = Aftermath::none().then(writing.lane_crater);
     row.thought = ThoughtSpec::none();
     row.build()
 }
 
-pub(crate) fn build_lane_crater(writing: Writing) -> Rc<EventDef> {
-    let mut row = writing.row("lane_crater");
+pub(crate) fn build_lane_crater(lattice: &Rc<StreetLattice>) -> Rc<EventDef> {
+    let mut row = EventDraft::new("lane_crater", lattice);
     row.scripted_on(0, 4);
     row.look = LookSpec::of(Look::LaneCrater);
     row.body = BodySpec::solid(GroundShape::point(16.0)).unmet().parked();
@@ -1266,7 +1267,7 @@ pub(crate) fn build(writing: Writing) -> Vec<Rc<EventDef>> {
         policeman_giving_chase(writing),
         guardsman_giving_chase(writing),
         finale_explosion(writing),
-        build_lane_crater(writing),
+        Rc::clone(writing.lane_crater),
         impact_crater(writing),
         masked_pursuer(writing),
         basement_steam(writing),

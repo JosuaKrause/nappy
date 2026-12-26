@@ -1,6 +1,13 @@
 //! Replaces `src/dev/dev_flags.gd`.
 
-use base::{Json, OrderedMap, Vec2};
+mod godot_words;
+#[cfg(test)]
+mod tests;
+
+use crate::{charger_timing, day_spec};
+use base::floats::{clampf, maxf};
+use base::{Json, OrderedMap, Vec2, city_sizes, ground_rule, tuning, words};
+use godot_words::{is_valid_float, is_valid_int, to_float, to_int, uri_decode};
 
 /// The query parameter names `live_debug_requested()`'s bundle answers to, but for the settings a run is
 /// started on, whose names are `_settings()`' alone (`_is_a_live_debug_name()`). `GameSave::_uses_save()` reads
@@ -158,7 +165,7 @@ pub const RIG_QUIT_CEILING_SECONDS: f64 = 240.0;
 pub struct DevFlags {
     /// The command line as given, every word, gated or not — read directly only for the flags that answer on a
     /// release build (`--debug`, `--skip`, `--no-telemetry`). Starts as `PackedStringArray()`.
-    given: f64,
+    given: Vec<String>,
     /// The page's query string (`window.location.search`), or "" off the web. Starts as `""`.
     query: String,
     /// Whether this is a debug build, the gate on the command-line half. Starts as `false`.
@@ -179,7 +186,13 @@ impl DevFlags {
         movie: bool,
         recipe: Option<&Json>,
     ) -> Self {
-        todo!()
+        Self {
+            given: args.to_vec(),
+            query: query.to_string(),
+            debug_build,
+            movie,
+            recipe: if debug_build { recipe.cloned() } else { None },
+        }
     }
 
     /// Whether the command-line half is readable at all: a debug build. A release build answers no flag of that
@@ -193,7 +206,11 @@ impl DevFlags {
     /// The command line, or nothing at all outside a debug build — the one choke point every gated getter below
     /// reads through, and what `RunConfig::dev_flag_words()` answers.
     pub fn active_args(&self) -> Vec<String> {
-        todo!()
+        if self.debug_build {
+            self.given.clone()
+        } else {
+            Vec::new()
+        }
     }
 
     /// Whether the developer readout was asked for — `?debug=1` or `--debug`, read without `enabled()`'s gate.
@@ -203,7 +220,7 @@ impl DevFlags {
     /// behind the debug build alone (docs/TELEMETRY.md), since a stranger's browser collecting a trace is a
     /// different question from a stranger's browser reading a day number back.
     pub fn readout_requested(&self) -> bool {
-        todo!()
+        has(&self.given, "--debug") || readout_from_query(&self.query)
     }
 
     /// The gate for the release-safe bundle: the flags that choose where a run starts or how it is drawn
@@ -216,18 +233,19 @@ impl DevFlags {
     /// a debug build whatever the page says, and on a release page once `readout_requested()` holds, so a
     /// release page nobody asked `?debug=1` of reads exactly as an ordinary one.
     pub fn live_debug_requested(&self) -> bool {
-        todo!()
+        self.enabled() || self.readout_requested()
     }
 
     /// Whether the page's query named one of `live_debug_requested()`'s parameters while the bundle is open, as
     /// against merely being allowed to. `false` on a release page nobody asked `?debug=1` of, and off the web.
     pub fn web_debug_flag_used(&self) -> bool {
-        todo!()
+        self.live_debug_requested()
+            && pairs(&self.query).any(|(name, _)| is_a_live_debug_name(name))
     }
 
     /// `--no-telemetry`, the player-facing opt-out: read on every build. See the class doc.
     pub fn no_telemetry(&self) -> bool {
-        todo!()
+        has(&self.given, "--no-telemetry")
     }
 
     /// The validated `--skip`/`?skip=` words, read without `enabled()`'s gate but **honoured only while
@@ -236,7 +254,7 @@ impl DevFlags {
     /// shadows, and `motion` the crowd's own ticks; nothing else moves, so a frame reading differs from an
     /// ordinary run by the drawing and motion named and nothing more.
     pub fn skip_words(&self) -> Vec<String> {
-        todo!()
+        self.skip_words_reporting(&mut Vec::new())
     }
 
     /// `--seed N` regenerates a specific city, so a layout bug can be looked at twice: the command line is
@@ -244,24 +262,38 @@ impl DevFlags {
     /// wherever `readout_requested()` holds, and only for a positive integer. `0` is "not given", which is also
     /// the game's own fresh seed per run. A recipe's seed wins over both.
     pub fn seed_override(&self) -> i64 {
-        todo!()
+        self.seed_override_reporting(&mut Vec::new())
     }
 
     /// `--day N` (or `?day=N` in the open bundle) starts on a later day, clamped into the run. `1` is the
     /// default. A recipe's own day wins.
     pub fn day_override(&self) -> i64 {
-        todo!()
+        if let Some(recipe) = self.recipe_data() {
+            return match recipe_setup(recipe).and_then(|setup| setup.get(&"day".to_string())) {
+                Some(day) => value_to_int(day),
+                None => 1,
+            };
+        }
+        if let Some(word) = self.word_at("--day", 1) {
+            return clamp_day(to_int(word));
+        }
+        if self.live_debug_requested()
+            && let Some(value) = values(&self.query, "day").next()
+        {
+            return clamp_day(to_int(value));
+        }
+        1
     }
 
     /// `--spawn <target>`, the raw word, or "". What a target means reads the live city's parts, so that lookup
     /// is `DevRig::for_spawn_target()`'s.
     pub fn spawn_target(&self) -> String {
-        todo!()
+        self.word_after("--spawn")
     }
 
     /// `--follow <event id>`, the raw id, or "".
     pub fn follow_target(&self) -> String {
-        todo!()
+        self.word_after("--follow")
     }
 
     /// `--route mark,task,calm,home`, the ordered target words `RouteRig` walks to in turn, split on commas
@@ -271,7 +303,11 @@ impl DevFlags {
     /// the rig, built with the city section, which presses that section's first brief itself: a run booted into
     /// the building follows on to a city exit.
     pub fn route_targets(&self) -> Vec<String> {
-        todo!()
+        self.word_after("--route")
+            .split(',')
+            .filter(|word| !word.is_empty())
+            .map(str::to_string)
+            .collect()
     }
 
     /// `--force <event id> [seconds]`, the raw id, or "". **The flag for checking one row rather than one
@@ -280,25 +316,28 @@ impl DevFlags {
     /// question is what the row does when it reaches her. `--seed` and `--day` still decide the city and the
     /// act, so everything around the row is the ordinary game.
     pub fn forced_row(&self) -> String {
-        todo!()
+        self.word_after("--force")
     }
 
     /// Seconds between two forced rows — `--force`'s optional second word when it is a number, else
     /// `FORCED_INTERVAL_DEFAULT`, never below half a second.
     pub fn forced_interval(&self) -> f64 {
-        todo!()
+        match self.word_at("--force", 2) {
+            Some(word) if is_valid_float(word) => maxf(to_float(word), 0.5),
+            _ => FORCED_INTERVAL_DEFAULT,
+        }
     }
 
     /// `--pelican`: every cyclist the day sends is drawn as the pelican, so the drawing can be looked at on
     /// demand. A picture only: the riders, their warnings and their fields are the run's own.
     pub fn pelican(&self) -> bool {
-        todo!()
+        self.given_on_debug("--pelican")
     }
 
     /// `--meters <sleepiness> <excitement>` (or `?meters=sleepiness,excitement` in the open bundle), clamped
     /// into range, or `(-1, -1)` for "not given". It only seeds `Baby`'s starting numbers.
     pub fn meters_override(&self) -> Vec2 {
-        todo!()
+        self.meters_override_reporting(&mut Vec::new())
     }
 
     /// `--chargers <warning> <reach>` (or `?chargers=warning,reach` in the open bundle): every charger warns
@@ -306,7 +345,7 @@ impl DevFlags {
     /// of the shipped timing (`ChargerTiming`, `EventCatalogue::shipped_charger_timing()`), so other numbers
     /// can be played on the released page without a rebuild (minty-dolphin #834). `(-1, -1)` for "not given".
     pub fn charger_timing_override(&self) -> Vec2 {
-        todo!()
+        self.charger_timing_override_reporting(&mut Vec::new())
     }
 
     /// **The settings the run was asked to start on** (`_settings()`), each one's name to the words it was
@@ -314,7 +353,24 @@ impl DevFlags {
     /// 0.643 1`) are joined by a comma, as the page writes them. What the words mean and whether they are
     /// refused are for the object that holds the setting (`CitySizes::read()`, `GroundRule::read()`).
     pub fn settings_asked(&self) -> OrderedMap<String, String> {
-        todo!()
+        let mut asked = OrderedMap::new();
+        let args = self.active_args();
+        let settings = city_sizes::SETTINGS.iter().chain(ground_rule::SETTINGS);
+        for &(setting, _) in settings {
+            if let Some(at) = index_of(&args, &format!("--{setting}")) {
+                let given: Vec<&str> = args[at + 1..]
+                    .iter()
+                    .take_while(|word| !word.starts_with("--"))
+                    .map(String::as_str)
+                    .collect();
+                asked.insert(setting.to_string(), given.join(","));
+            } else if self.live_debug_requested() {
+                for value in values(&self.query, setting) {
+                    asked.insert(setting.to_string(), uri_decode(value));
+                }
+            }
+        }
+        asked
     }
 
     /// `--step-rate <sideways> <up-and-down>` (or `?steprate=sideways,up-and-down` in the open bundle): how
@@ -323,12 +379,12 @@ impl DevFlags {
     /// rebuild (inbox #2514 and #2515). Only the drawing: nobody goes faster or slower for it. `(1, 1)` for
     /// "not given".
     pub fn step_rate(&self) -> Vec2 {
-        todo!()
+        self.step_rate_reporting(&mut Vec::new())
     }
 
     /// `--overview` frames the whole city at once.
     pub fn overview_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--overview")
     }
 
     /// `--blackout` (or `?blackout=1` in the open bundle) stands in for the last night's sabotage, for the
@@ -336,14 +392,14 @@ impl DevFlags {
     /// station, on whatever day is running. No task, ending or save sees a sabotage, which keeps it a way to
     /// photograph the moment rather than a way to reach the good ending.
     pub fn blackout_requested(&self) -> bool {
-        todo!()
+        self.switch_given("--blackout", "blackout")
     }
 
     /// `--escape-bag A|B|C|D|E|F|G` (or `?escapebag=` in the open bundle): which of `DaySpec::ESCAPE_BAGS` the
     /// escape's city is drawn from, `DaySpec::DEFAULT_ESCAPE_BAG` when none is given. It chooses what stands on
     /// the escape's streets, to play the measured bags against each other.
     pub fn escape_bag(&self) -> String {
-        todo!()
+        self.escape_bag_reporting(&mut Vec::new())
     }
 
     /// `--building-flash-gap S` (or `?buildingflashgap=S` in the open bundle): the least gap in seconds between
@@ -351,7 +407,7 @@ impl DevFlags {
     /// at least zero answers) for none, the building's own timing. `0.4` is the gap the city's flashes keep
     /// (`FlashRhythm::LEAST_GAP`), so the two can be played side by side.
     pub fn building_flash_gap(&self) -> f64 {
-        todo!()
+        self.building_flash_gap_reporting(&mut Vec::new())
     }
 
     /// `--lead-grows ACROSS [DOWN]`: how much further the camera leads her once she has kept going one way, in
@@ -360,7 +416,7 @@ impl DevFlags {
     /// the growing lead out. Neither may be longer than the longest that keeps things from appearing in her
     /// view.
     pub fn lead_growth(&self) -> Vec2 {
-        todo!()
+        self.lead_growth_reporting(&mut Vec::new())
     }
 
     /// `--ground-mode 1|2|3` (or `?groundmode=` in the open bundle): how a needed nearby ground region is
@@ -369,14 +425,17 @@ impl DevFlags {
     /// (2026-10-03, tawny-stork; mode 2 the default after a phone test, inbox #510 in quiet-yak: "mode 2 felt
     /// to have the fewest stutters"). It chooses how the ground is drawn, not what is drawn.
     pub fn ground_mode(&self) -> i64 {
-        todo!()
+        self.ground_mode_reporting(&mut Vec::new())
     }
 
     /// `--start-escape` (or `?escape=1` in the open bundle) skips the title and a day's city and starts `main`
     /// straight in the escape, whose two sections are days of their own: none of an ordinary day's rows from
     /// the event director (`DaySpec::director_sends()`) and no crowd. A recipe of kind `escape` does the same.
     pub fn start_escape(&self) -> bool {
-        todo!()
+        if let Some(recipe) = self.recipe_data() {
+            return recipe.get(&"kind".to_string()).and_then(Json::as_str) == Some("escape");
+        }
+        self.switch_given("--start-escape", "escape")
     }
 
     /// `--start-escape`'s own optional word — `stairwell:left`, `stairwell:right`, `lobby`, `basement`,
@@ -386,14 +445,26 @@ impl DevFlags {
     /// `main._escape_part_for()`'s. Read only right after `--start-escape`, and never a word that starts with
     /// `--`, so the next flag is not swallowed.
     pub fn start_escape_at(&self) -> String {
-        todo!()
+        if let Some(recipe) = self.recipe_data() {
+            return recipe_setup(recipe)
+                .and_then(|setup| setup.get(&"progression".to_string()))
+                .and_then(Json::as_record)
+                .and_then(|progression| progression.get(&"escape_part".to_string()))
+                .map_or_else(|| "city".to_string(), value_to_text);
+        }
+        let word = self.word_after("--start-escape");
+        if word.starts_with("--") {
+            String::new()
+        } else {
+            word
+        }
     }
 
     /// `--day-length N` (or `?daylength=N` in the open bundle) compresses every day and every escape section to
     /// `N` seconds, so dusk and the timeout loss can be looked at without the whole three minutes. `-1.0` is
     /// "not given"; `RunConfig::day_length_for()` falls back to the day's own.
     pub fn day_length_override(&self) -> f64 {
-        todo!()
+        self.day_length_override_reporting(&mut Vec::new())
     }
 
     /// `--daylight SHARE` starts a day with that share of its light and of its clock left, `1` at dawn and
@@ -401,40 +472,58 @@ impl DevFlags {
     /// `1.0` is "not given"; a value that is no number over 0 and up to 1 is refused with a warning and read as
     /// that.
     pub fn daylight(&self) -> f64 {
-        todo!()
+        self.daylight_reporting(&mut Vec::new())
     }
 
     /// `--zoom <factor>`: the gameplay camera's zoom relative to its normal one, so `0.5` shows twice as much
     /// of the world each way with everything else exactly as a player sees it. `1.0` is "not given".
     pub fn zoom_override(&self) -> f64 {
-        todo!()
+        self.zoom_override_reporting(&mut Vec::new())
     }
 
     /// The bare parsing of a `--zoom` value. Anything that is not a positive number refuses the whole flag, a
     /// warning and the normal zoom, rather than being clamped into one: a capture at a zoom nobody asked for is
     /// a picture of the wrong thing that says nothing about it.
     pub fn parse_zoom(raw: &str) -> f64 {
-        todo!()
+        zoom(raw, &mut Vec::new())
     }
 
     /// `--ending bad|neutral|good` (or `?ending=` in the open bundle), the raw word, or "". Mapping it onto
     /// `game_enums::Ending` is `main._show_an_ending_for_a_rig()`'s. The screen is drawn over a day already
     /// running: it neither ends nor saves a run.
     pub fn ending_override(&self) -> String {
-        todo!()
+        if let Some(word) = self.word_at("--ending", 1) {
+            return word.to_string();
+        }
+        if self.live_debug_requested() {
+            return values(&self.query, "ending")
+                .next()
+                .unwrap_or_default()
+                .to_string();
+        }
+        String::new()
     }
 
     /// `--reloaded` marks the run as resumed from a save written mid-walk, as a real resume does
     /// (`RunFacts::note_a_reload_mid_day()`), so that `--ending` draws the screen with the line that says the
     /// run's total time is short. Command line only, and it neither writes nor reads a save.
     pub fn reloaded_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--reloaded")
     }
 
     /// `--controls joystick|joystick-left|joystick-right|tap` (or `?controls=` in the open bundle), the raw
     /// word, or "". `ControlsMode::from_word()` and `side_from_word()` say what it means.
     pub fn controls_word(&self) -> String {
-        todo!()
+        if let Some(word) = self.word_at("--controls", 1) {
+            return word.to_string();
+        }
+        if !self.live_debug_requested() {
+            return String::new();
+        }
+        values(&self.query, "controls")
+            .next()
+            .unwrap_or_default()
+            .to_string()
     }
 
     /// `--layers 1,3` (or `?layers=1,3` in the open bundle): which of the debug layers start on, so a rig
@@ -443,7 +532,7 @@ impl DevFlags {
     /// event's own route (`EventRouteLines`). `4`, the readout, defaults on already and is not part of this
     /// list.
     pub fn layers_override(&self) -> Vec<i64> {
-        todo!()
+        self.layers_override_reporting(&mut Vec::new())
     }
 
     /// `--invincible` (or `?invincible=1` in the open bundle): nothing ends the day but a win, the day clock
@@ -453,7 +542,7 @@ impl DevFlags {
     /// `DayController::set_invincible()` and `Baby::freeze_excitement()` are the two places the run hands it
     /// to.
     pub fn invincible(&self) -> bool {
-        todo!()
+        self.switch_given("--invincible", "invincible")
     }
 
     /// `--no-focus-pause` (or `?nofocuspause=1`, a debug web build only) turns off the pause the window losing
@@ -463,26 +552,34 @@ impl DevFlags {
     /// away from behind another window stays a developer question, so this is the debug build's alone, query
     /// included.
     pub fn no_focus_pause(&self) -> bool {
-        todo!()
+        if !self.enabled() {
+            return false;
+        }
+        has(&self.given, "--no-focus-pause")
+            || has(&self.given, "--screenshot")
+            || values(&self.query, "nofocuspause").any(|value| value == "1")
     }
 
     /// `--no-save` (or `?nosave=1`, a debug web build only): the flag whose whole job is to be *a* flag when no
     /// other is wanted, so a plain playtest session run from a shared checkout never touches `user://`'s real
     /// save. Every other dev flag already keeps a run off the save by being one — see `GameSave::_uses_save()`.
     pub fn no_save(&self) -> bool {
-        todo!()
+        if !self.enabled() {
+            return false;
+        }
+        has(&self.given, "--no-save") || values(&self.query, "nosave").any(|value| value == "1")
     }
 
     /// `--spikes` turns on the run log's own `spike` line — see `TelemetryObserver`. Off by default, since the
     /// line can be noisy (2026-09-14, the player: "make that toggleable separately though since it can be quite
     /// noisy"); honoured only while a run is being traced.
     pub fn spikes_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--spikes")
     }
 
     /// `--frame-trace`: buffered post-draw measurements, available with the ordered run log disabled.
     pub fn frame_trace_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--frame-trace")
     }
 
     /// `--frame-record` (or `?framerecord=1` in the open bundle): every frame's time by system for the last few
@@ -490,7 +587,7 @@ impl DevFlags {
     /// costs; on the page a button saves the record through the browser's download, and on the desktop it is
     /// written on scene exit (see `FrameRecorder`).
     pub fn frame_record_requested(&self) -> bool {
-        todo!()
+        self.switch_given("--frame-record", "framerecord")
     }
 
     /// `--polygon-shadows` (or `?polygonshadows=1` in the open bundle): every shadow that is drawn from the
@@ -500,12 +597,12 @@ impl DevFlags {
     /// them. One build can then be read both ways on the same seed and stretch, a frame record each, which is
     /// how a phone says what the shadow page buys.
     pub fn polygon_shadows_requested(&self) -> bool {
-        todo!()
+        self.switch_given("--polygon-shadows", "polygonshadows")
     }
 
     /// `--quit-when-still` is present at all — whether `StillWatch` is built.
     pub fn quit_when_still_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--quit-when-still")
     }
 
     /// `--quit-when-still [seconds]`: how long she must stay within a few pixels of one spot, once armed,
@@ -513,42 +610,45 @@ impl DevFlags {
     /// (2026-09-23: "if the player doesn't move for a second or so"); the optional value is read only when it
     /// is a number, so `--quit-when-still --seed 4242` does not swallow the next flag as a duration.
     pub fn quit_when_still_seconds(&self) -> f64 {
-        todo!()
+        match self.word_at("--quit-when-still", 1) {
+            Some(word) if is_valid_float(word) => maxf(0.1, to_float(word)),
+            _ => QUIT_WHEN_STILL_DEFAULT,
+        }
     }
 
     /// `--touch` answers the touch hardware question yes on a debug build (`TouchInput::available()`), so a
     /// touch-only screen can be photographed on a machine with no touchscreen.
     pub fn touch_forced(&self) -> bool {
-        todo!()
+        self.given_on_debug("--touch")
     }
 
     /// `--steady-camera` has her camera look from the tick's own place instead of the eased, interpolated one a
     /// screen draws (`Stroller::use_a_steady_camera()`), so a window shows what a headless run plays.
     pub fn steady_camera_forced(&self) -> bool {
-        todo!()
+        self.given_on_debug("--steady-camera")
     }
 
     /// `--web` answers the quit question as the web export does (`QuitOption::available()`) on a debug build,
     /// so the hidden-`Q` shape can be looked at without exporting. It changes what a screen shows, never what
     /// quitting does.
     pub fn web_preview(&self) -> bool {
-        todo!()
+        self.given_on_debug("--web")
     }
 
     /// `--title` photographs the title screen; `--no-title` skips it for a run that drives nothing (a
     /// screenshot rig and a `--route` walk skip it without being asked).
     pub fn title_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--title")
     }
 
     pub fn no_title_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--no-title")
     }
 
     /// `--screenshot <path>`'s path, or "" — read by `RunConfig::screenshot_rig()` and `AutoScreenshot`, which
     /// owns the capture.
     pub fn screenshot_path(&self) -> String {
-        todo!()
+        self.word_after("--screenshot")
     }
 
     /// PLAYTEST-139: "the trailer will be a set of paths in pre determined seeds with fixed events so we can
@@ -560,13 +660,13 @@ impl DevFlags {
     /// --fixed-fps` a frame however long a frame takes to save, so nobody can be playing it. A debug build's
     /// only, like every flag here.
     pub fn recording(&self) -> bool {
-        todo!()
+        self.enabled() && self.movie
     }
 
     /// `--player-view` draws the frame a player sees: the release build's own HUD, and the developer readout
     /// off unless `--debug` asks for it.
     pub fn player_view_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--player-view")
     }
 
     /// `--parent mother|father`: which presentation the run shows, instead of the roll `RunState::start_run()`
@@ -574,36 +674,36 @@ impl DevFlags {
     /// the same, since a shot of the wrong parent that said nothing would be the one failure the shot list
     /// exists to rule out. A recipe's own parent wins.
     pub fn parent_override(&self) -> String {
-        todo!()
+        self.parent_override_reporting(&mut Vec::new())
     }
 
     /// `--hard`: the fresh run begins in hard mode, and the title's Hard Mode checkbox opens checked.
     pub fn hard_mode_requested(&self) -> bool {
-        todo!()
+        self.given_on_debug("--hard")
     }
 
     /// `--nerves N`: the fresh run begins with `N` nerves instead of `tuning::STARTING_NERVES`, so a rig
     /// reaches what the last nerve does on the first loss. `0` for "not given".
     pub fn nerves_override(&self) -> i64 {
-        todo!()
+        self.nerves_override_reporting(&mut Vec::new())
     }
 
     /// The bare parsing of a `--nerves` value: anything but a whole number from 1 to `tuning::STARTING_NERVES`
     /// is refused with `push_warning` and treated as "not given".
     pub fn parse_nerves(raw: &str) -> i64 {
-        todo!()
+        nerves(raw, &mut Vec::new())
     }
 
     /// `--tasks N`: the fresh run begins with `N` tasks of the resistance counted, so a late day can be looked
     /// at with any count. `-1` for "not given", since `0` is a count.
     pub fn tasks_override(&self) -> i64 {
-        todo!()
+        self.tasks_override_reporting(&mut Vec::new())
     }
 
     /// The bare parsing of a `--tasks` value: anything but a whole number from 0 to `MOST_TASKS` is refused
     /// with `push_warning` and treated as "not given" (`-1`).
     pub fn parse_tasks(raw: &str) -> i64 {
-        todo!()
+        tasks(raw, &mut Vec::new())
     }
 
     /// `--zoom-out <seconds> [delay]` pulls the camera back from her to the whole city over `seconds`, after
@@ -611,72 +711,629 @@ impl DevFlags {
     /// positive number refuses the whole flag the way `parse_zoom()` refuses a malformed `--zoom`.
     /// `ZoomOutCamera` is what moves.
     pub fn zoom_out_seconds(&self) -> f64 {
-        todo!()
+        self.zoom_out_seconds_reporting(&mut Vec::new())
     }
 
     /// `--zoom-out`'s optional second value: seconds held on her before the camera moves, read only when it is
     /// a number, so `--zoom-out 4 --seed 1` does not swallow the next flag.
     pub fn zoom_out_delay(&self) -> f64 {
-        todo!()
+        match self.word_at("--zoom-out", 2) {
+            Some(word) if is_valid_float(word) => maxf(0.0, to_float(word)),
+            _ => 0.0,
+        }
     }
 
     /// `--caption <text>`: one line of on-screen text for a trailer shot, or "". See `TrailerText`.
     pub fn caption_text(&self) -> String {
-        todo!()
+        self.word_after("--caption")
     }
 
     /// `--title-card <text>`: the game's name, large and centred over the shot, or "".
     pub fn title_card_text(&self) -> String {
-        todo!()
+        self.word_after("--title-card")
     }
 
     /// `--recipe <path>`: the authored scene to boot, or "".
     pub fn recipe_path(&self) -> String {
-        todo!()
+        self.word_after("--recipe")
     }
 
     /// `--recipe-mode free|scripted`, `free` by default: a free-play recipe keeps real controls and no
     /// recording deadline; a scripted one plays itself and is a rig.
     pub fn recipe_mode(&self) -> String {
-        todo!()
+        let mode = self.word_after("--recipe-mode");
+        if mode.is_empty() {
+            "free".to_string()
+        } else {
+            mode
+        }
     }
 
     pub fn recipe_scripted(&self) -> bool {
-        todo!()
+        !self.recipe_path().is_empty() && self.recipe_mode() == "scripted"
     }
 
     /// `--recipe-validate`: quit once the recipe has been installed and its manifest written.
     pub fn recipe_validate(&self) -> bool {
-        todo!()
+        self.given_on_debug("--recipe-validate")
     }
 
     /// `--recipe-manifest <path>`, where the recipe's manifest is written, or "".
     pub fn recipe_manifest_path(&self) -> String {
-        todo!()
+        self.word_after("--recipe-manifest")
     }
 
     /// `--recipe-draft <path>`, where a drafted recipe is written, or "".
     pub fn recipe_draft_path(&self) -> String {
-        todo!()
+        self.word_after("--recipe-draft")
     }
 
     /// Whether this run is a rig rather than a person at the keyboard: a flag on `RIG_FLAGS`, a movie
     /// recording, or a scripted recipe.
     pub fn is_rig(&self) -> bool {
-        todo!()
+        let args = self.active_args();
+        RIG_FLAGS.iter().any(|flag| has(&args, flag)) || self.recording() || self.recipe_scripted()
     }
 
     /// Pure: seconds until a rig quits itself. `after` is `--after`'s own value (a screenshot or timed-trace
     /// rig's wait, the common case) or `-1.0` for "not given"; `day_length` is the longest a rig with no such
     /// bound can run, the day it plays, since nothing else ends it sooner.
     pub fn rig_quit_seconds_from(after: f64, day_length: f64) -> f64 {
-        todo!()
+        let script = if after >= 0.0 { after } else { day_length };
+        clampf(
+            script + RIG_QUIT_MARGIN_SECONDS,
+            RIG_QUIT_MARGIN_SECONDS,
+            RIG_QUIT_CEILING_SECONDS,
+        )
     }
 
     /// `--after`'s own value, or `-1.0` for "not given or not a number" — the sentinel
     /// `rig_quit_seconds_from()` reads as "fall back to the day's own length". `AutoScreenshot` waits this long
     /// before its capture, through `RunConfig::rig_after()`, or its own default when not given.
     pub fn rig_after(&self) -> f64 {
-        todo!()
+        match self.word_at("--after", 1) {
+            Some(word) if is_valid_float(word) => to_float(word),
+            _ => -1.0,
+        }
     }
+}
+
+/// What a `_reporting` function adds to `refused`: one line for a value that is not what its flag takes, as the old game
+/// warned on the console. The shell prints them; `RunConfig::refused_flags()` hands them on.
+impl DevFlags {
+    /// The word `after` places behind the first `flag` on the gated command line, `after` being 1 for the flag's own word.
+    fn word_at(&self, flag: &str, after: usize) -> Option<&str> {
+        if !self.debug_build {
+            return None;
+        }
+        let at = index_of(&self.given, flag)?;
+        self.given.get(at + after).map(String::as_str)
+    }
+
+    /// The word after `flag` on the gated command line, or "" when the flag or its word is missing.
+    fn word_after(&self, flag: &str) -> String {
+        self.word_at(flag, 1).unwrap_or_default().to_string()
+    }
+
+    /// Whether `flag` is on the gated command line.
+    fn given_on_debug(&self, flag: &str) -> bool {
+        self.debug_build && has(&self.given, flag)
+    }
+
+    /// Whether an on/off switch was given: the command line's `flag`, or the page's `key=1` while the bundle is open,
+    /// and only the value `1` there.
+    fn switch_given(&self, flag: &str, key: &str) -> bool {
+        if self.given_on_debug(flag) {
+            return true;
+        }
+        self.live_debug_requested() && values(&self.query, key).any(|value| value == "1")
+    }
+
+    /// The recipe's record, or `None` for no recipe or an empty one, which the old game treats alike.
+    fn recipe_data(&self) -> Option<&OrderedMap<String, Json>> {
+        self.recipe
+            .as_ref()
+            .and_then(Json::as_record)
+            .filter(|record| !record.is_empty())
+    }
+
+    pub(crate) fn skip_words_reporting(&self, refused: &mut Vec<String>) -> Vec<String> {
+        if !self.readout_requested() {
+            return Vec::new();
+        }
+        let from_args = index_of(&self.given, "--skip")
+            .and_then(|at| self.given.get(at + 1))
+            .map_or("", String::as_str);
+        let raw = if from_args.is_empty() {
+            values(&self.query, "skip").next().unwrap_or_default()
+        } else {
+            from_args
+        };
+        if raw.is_empty() {
+            return Vec::new();
+        }
+        let mut found: Vec<String> = Vec::new();
+        for word in raw.split(',') {
+            if !SKIP_KNOWN_WORDS.contains(&word) {
+                refused.push(format!(
+                    "--skip: unknown word '{word}', ignoring the whole flag"
+                ));
+                return Vec::new();
+            }
+            if !found.iter().any(|known| known == word) {
+                found.push(word.to_string());
+            }
+        }
+        found
+    }
+
+    pub(crate) fn seed_override_reporting(&self, refused: &mut Vec<String>) -> i64 {
+        if let Some(recipe) = self.recipe_data() {
+            return recipe.get(&"seed".to_string()).map_or(1, value_to_int);
+        }
+        if let Some(word) = self.word_at("--seed", 1) {
+            return to_int(word);
+        }
+        // The page's own seed asks for the page's own `?debug=1`, whatever the command line says.
+        if !readout_from_query(&self.query) {
+            return 0;
+        }
+        let Some(value) = values(&self.query, "seed").next() else {
+            return 0;
+        };
+        if is_valid_int(value) && to_int(value) > 0 {
+            return to_int(value);
+        }
+        refused.push(format!(
+            "?seed: '{value}' is not a positive integer, ignoring"
+        ));
+        0
+    }
+
+    pub(crate) fn meters_override_reporting(&self, refused: &mut Vec<String>) -> Vec2 {
+        let not_given = Vec2::new(-1.0, -1.0);
+        let meter = |word: &str| clampf(to_float(word), 0.0, tuning::METER_MAX);
+        if let (Some(sleep), Some(excitement)) =
+            (self.word_at("--meters", 1), self.word_at("--meters", 2))
+        {
+            return Vec2::new(meter(sleep), meter(excitement));
+        }
+        if !self.live_debug_requested() {
+            return not_given;
+        }
+        let Some(value) = values(&self.query, "meters").next() else {
+            return not_given;
+        };
+        let parts: Vec<&str> = value.split(',').collect();
+        if let [sleep, excitement] = parts[..]
+            && is_valid_float(sleep)
+            && is_valid_float(excitement)
+        {
+            return Vec2::new(meter(sleep), meter(excitement));
+        }
+        refused.push(format!(
+            "?meters: '{value}' is not two comma-separated numbers, ignoring"
+        ));
+        not_given
+    }
+
+    pub(crate) fn charger_timing_override_reporting(&self, refused: &mut Vec<String>) -> Vec2 {
+        let not_given = Vec2::new(-1.0, -1.0);
+        if let (Some(warning), Some(reach)) =
+            (self.word_at("--chargers", 1), self.word_at("--chargers", 2))
+        {
+            return charger(warning, reach, refused);
+        }
+        if !self.live_debug_requested() {
+            return not_given;
+        }
+        let Some(value) = values(&self.query, "chargers").next() else {
+            return not_given;
+        };
+        let parts: Vec<&str> = value.split(',').collect();
+        if let [warning, reach] = parts[..] {
+            return charger(warning, reach, refused);
+        }
+        refused.push(format!(
+            "?chargers: '{value}' is not two comma-separated numbers, ignoring"
+        ));
+        not_given
+    }
+
+    pub(crate) fn step_rate_reporting(&self, refused: &mut Vec<String>) -> Vec2 {
+        if let (Some(sideways), Some(up_and_down)) = (
+            self.word_at("--step-rate", 1),
+            self.word_at("--step-rate", 2),
+        ) {
+            return rate(sideways, up_and_down, refused);
+        }
+        if !self.live_debug_requested() {
+            return Vec2::ONE;
+        }
+        let Some(value) = values(&self.query, "steprate").next() else {
+            return Vec2::ONE;
+        };
+        let parts: Vec<&str> = value.split(',').collect();
+        if let [sideways, up_and_down] = parts[..] {
+            return rate(sideways, up_and_down, refused);
+        }
+        refused.push(format!(
+            "?steprate: '{value}' is not two comma-separated numbers, ignoring"
+        ));
+        Vec2::ONE
+    }
+
+    pub(crate) fn escape_bag_reporting(&self, refused: &mut Vec<String>) -> String {
+        if let Some(word) = self.word_at("--escape-bag", 1) {
+            return bag_named(word, refused);
+        }
+        if self.live_debug_requested()
+            && let Some(value) = values(&self.query, "escapebag").next()
+        {
+            return bag_named(value, refused);
+        }
+        day_spec::DEFAULT_ESCAPE_BAG.to_string()
+    }
+
+    pub(crate) fn building_flash_gap_reporting(&self, refused: &mut Vec<String>) -> f64 {
+        if let Some(word) = self.word_at("--building-flash-gap", 1) {
+            return flash_gap(word, refused);
+        }
+        if self.live_debug_requested()
+            && let Some(value) = values(&self.query, "buildingflashgap").next()
+        {
+            return flash_gap(value, refused);
+        }
+        0.0
+    }
+
+    pub(crate) fn lead_growth_reporting(&self, refused: &mut Vec<String>) -> Vec2 {
+        let games = Vec2::new(
+            tuning::CAMERA_LEAD_GROWS_ACROSS,
+            tuning::CAMERA_LEAD_GROWS_DOWN,
+        );
+        let Some(across) = self.word_at("--lead-grows", 1) else {
+            return games;
+        };
+        if !is_a_reach(across, tuning::CAMERA_LEAD_GROWS_ACROSS_MOST) {
+            refused.push(format!(
+                "--lead-grows: '{across}' is not a number of px from 0 to {}, ignoring the flag",
+                tuning::CAMERA_LEAD_GROWS_ACROSS_MOST.round() as i64
+            ));
+            return games;
+        }
+        match self.word_at("--lead-grows", 2) {
+            Some(down) if is_valid_float(down) => {
+                if !is_a_reach(down, tuning::CAMERA_LEAD_GROWS_DOWN) {
+                    refused.push(format!(
+                        "--lead-grows: '{down}' down is not a number of px from 0 to {}, ignoring the flag",
+                        tuning::CAMERA_LEAD_GROWS_DOWN.round() as i64
+                    ));
+                    return games;
+                }
+                Vec2::new(to_float(across), to_float(down))
+            }
+            _ => {
+                if to_float(across) > 0.0 {
+                    Vec2::new(to_float(across), games.y())
+                } else {
+                    Vec2::ZERO
+                }
+            }
+        }
+    }
+
+    pub(crate) fn ground_mode_reporting(&self, refused: &mut Vec<String>) -> i64 {
+        if let Some(word) = self.word_at("--ground-mode", 1) {
+            return mode_of(word, refused);
+        }
+        if self.live_debug_requested()
+            && let Some(value) = values(&self.query, "groundmode").next()
+        {
+            return mode_of(value, refused);
+        }
+        GROUND_MODE_DEFAULT
+    }
+
+    pub(crate) fn day_length_override_reporting(&self, refused: &mut Vec<String>) -> f64 {
+        if let Some(word) = self.word_at("--day-length", 1) {
+            return maxf(1.0, to_float(word));
+        }
+        if self.live_debug_requested()
+            && let Some(value) = values(&self.query, "daylength").next()
+        {
+            if is_valid_float(value) && to_float(value) > 0.0 {
+                return maxf(1.0, to_float(value));
+            }
+            refused.push(format!(
+                "?daylength: '{value}' is not a positive number, ignoring"
+            ));
+        }
+        -1.0
+    }
+
+    pub(crate) fn daylight_reporting(&self, refused: &mut Vec<String>) -> f64 {
+        let Some(share) = self.word_at("--daylight", 1) else {
+            return 1.0;
+        };
+        if is_valid_float(share) && to_float(share) > 0.0 && to_float(share) <= 1.0 {
+            return to_float(share);
+        }
+        refused.push(format!(
+            "--daylight: '{share}' is not over 0 and up to 1, ignoring"
+        ));
+        1.0
+    }
+
+    pub(crate) fn zoom_override_reporting(&self, refused: &mut Vec<String>) -> f64 {
+        match self.word_at("--zoom", 1) {
+            Some(word) => zoom(word, refused),
+            None => 1.0,
+        }
+    }
+
+    pub(crate) fn layers_override_reporting(&self, refused: &mut Vec<String>) -> Vec<i64> {
+        if let Some(word) = self.word_at("--layers", 1) {
+            return layers(word, refused);
+        }
+        if !self.live_debug_requested() {
+            return Vec::new();
+        }
+        layers(
+            values(&self.query, "layers").next().unwrap_or_default(),
+            refused,
+        )
+    }
+
+    pub(crate) fn parent_override_reporting(&self, refused: &mut Vec<String>) -> String {
+        if let Some(recipe) = self.recipe_data() {
+            return recipe_setup(recipe)
+                .and_then(|setup| setup.get(&"parent".to_string()))
+                .map_or_else(|| "mother".to_string(), value_to_text);
+        }
+        let Some(raw) = self.word_at("--parent", 1) else {
+            return String::new();
+        };
+        if raw == "mother" || raw == "father" {
+            return raw.to_string();
+        }
+        refused.push(format!(
+            "--parent: '{raw}' is neither mother nor father, ignoring the flag"
+        ));
+        String::new()
+    }
+
+    pub(crate) fn nerves_override_reporting(&self, refused: &mut Vec<String>) -> i64 {
+        self.word_at("--nerves", 1)
+            .map_or(0, |word| nerves(word, refused))
+    }
+
+    pub(crate) fn tasks_override_reporting(&self, refused: &mut Vec<String>) -> i64 {
+        self.word_at("--tasks", 1)
+            .map_or(-1, |word| tasks(word, refused))
+    }
+
+    pub(crate) fn zoom_out_seconds_reporting(&self, refused: &mut Vec<String>) -> f64 {
+        let Some(raw) = self.word_at("--zoom-out", 1) else {
+            return -1.0;
+        };
+        if !is_valid_float(raw) || to_float(raw) <= 0.0 {
+            refused.push(format!(
+                "--zoom-out: '{raw}' is not a positive number of seconds, ignoring"
+            ));
+            return -1.0;
+        }
+        to_float(raw)
+    }
+}
+
+fn index_of(args: &[String], word: &str) -> Option<usize> {
+    args.iter().position(|arg| arg == word)
+}
+
+fn has(args: &[String], word: &str) -> bool {
+    index_of(args, word).is_some()
+}
+
+/// The parameters of a query string, each a name and its value, or `None` where it has no `=`.
+fn pairs(query: &str) -> impl Iterator<Item = (&str, Option<&str>)> {
+    query
+        .strip_prefix('?')
+        .unwrap_or(query)
+        .split('&')
+        .map(|parameter| match parameter.split_once('=') {
+            Some((name, value)) => (name, Some(value)),
+            None => (parameter, None),
+        })
+}
+
+/// The values the page's query gives under `key`, in the order they stand in it.
+fn values<'a>(query: &'a str, key: &'a str) -> impl Iterator<Item = &'a str> {
+    pairs(query).filter_map(move |(name, value)| value.filter(|_| name == key))
+}
+
+fn readout_from_query(query: &str) -> bool {
+    values(query, "debug").any(|value| value == "1")
+}
+
+/// Whether `name` is a parameter of the bundle. A setting is asked of the list the page is read by, so none can be read
+/// off a page that still plays the player's save.
+fn is_a_live_debug_name(name: &str) -> bool {
+    LIVE_DEBUG_QUERY_KEYS.contains(&name)
+        || city_sizes::SETTINGS
+            .iter()
+            .chain(ground_rule::SETTINGS)
+            .any(|&(setting, _)| setting == name)
+}
+
+fn clamp_day(day: i64) -> i64 {
+    day.clamp(1, tuning::RUN_LENGTH_DAYS)
+}
+
+/// The record under a recipe's `setup`, where it has one.
+fn recipe_setup(recipe: &OrderedMap<String, Json>) -> Option<&OrderedMap<String, Json>> {
+    recipe.get(&"setup".to_string()).and_then(Json::as_record)
+}
+
+/// `int(value)` of a recipe's value.
+fn value_to_int(value: &Json) -> i64 {
+    match value {
+        Json::Number(number) => *number as i64,
+        Json::Whole(number) => *number,
+        Json::Text(text) => to_int(text),
+        Json::Bool(yes) => i64::from(*yes),
+        Json::Null | Json::List(_) | Json::Record(_) => 0,
+    }
+}
+
+/// `str(value)` of a recipe's value.
+fn value_to_text(value: &Json) -> String {
+    match value {
+        Json::Number(number) => words::float(*number),
+        Json::Whole(number) => number.to_string(),
+        Json::Text(text) => text.clone(),
+        Json::Bool(yes) => yes.to_string(),
+        Json::Null => "<null>".to_string(),
+        Json::List(_) | Json::Record(_) => String::new(),
+    }
+}
+
+/// A warning and a radius factor. A warning under `tuning::OFFSCREEN_WARNING_MIN`, the heads-up every charger's warning
+/// is held to (`EventDef::validate()`), or a factor outside `charger_timing::LEAST_REACH` to `MOST_REACH` refuses the
+/// whole flag rather than being clamped: a run played at numbers nobody asked for would be judged as the asked ones.
+fn charger(warning: &str, reach: &str, refused: &mut Vec<String>) -> Vec2 {
+    if is_valid_float(warning)
+        && is_valid_float(reach)
+        && to_float(warning) >= tuning::OFFSCREEN_WARNING_MIN
+        && to_float(reach) >= charger_timing::LEAST_REACH
+        && to_float(reach) <= charger_timing::MOST_REACH
+    {
+        return Vec2::new(to_float(warning), to_float(reach));
+    }
+    refused.push(format!(
+        "--chargers: '{warning} {reach}' is not a warning of {:.1}s or more and a radius factor from \
+         {:.2} to {:.2}, ignoring the flag",
+        tuning::OFFSCREEN_WARNING_MIN,
+        charger_timing::LEAST_REACH,
+        charger_timing::MOST_REACH
+    ));
+    Vec2::new(-1.0, -1.0)
+}
+
+/// The two step rates. One outside `STEP_RATE_LEAST` to `STEP_RATE_MOST` refuses the whole flag rather than being
+/// clamped, as `--chargers`' numbers do.
+fn rate(sideways: &str, up_and_down: &str, refused: &mut Vec<String>) -> Vec2 {
+    if is_valid_float(sideways) && is_valid_float(up_and_down) {
+        let rate = Vec2::new(to_float(sideways), to_float(up_and_down));
+        let taken = |part: f64| (STEP_RATE_LEAST..=STEP_RATE_MOST).contains(&part);
+        if taken(rate.x()) && taken(rate.y()) {
+            return rate;
+        }
+    }
+    refused.push(format!(
+        "--step-rate: '{sideways} {up_and_down}' is not two numbers from {STEP_RATE_LEAST:.2} to \
+         {STEP_RATE_MOST:.2}, ignoring the flag"
+    ));
+    Vec2::ONE
+}
+
+/// A bag's letter in either case. Anything else refuses the whole flag and answers the default: a measurement of a bag
+/// nobody asked for that said nothing about it would compare the wrong thing.
+fn bag_named(raw: &str, refused: &mut Vec<String>) -> String {
+    let upper = raw.to_uppercase();
+    if day_spec::ESCAPE_BAGS.iter().any(|&(name, _)| name == upper) {
+        return upper;
+    }
+    let names: Vec<&str> = day_spec::ESCAPE_BAGS
+        .iter()
+        .map(|&(name, _)| name)
+        .collect();
+    refused.push(format!(
+        "--escape-bag: '{raw}' is not one of {}, ignoring the flag",
+        names.join(", ")
+    ));
+    day_spec::DEFAULT_ESCAPE_BAG.to_string()
+}
+
+/// A number of seconds, zero or more. Anything else refuses the whole flag and answers no gap: a comparison played with a
+/// gap nobody asked for would say nothing about the one that was.
+fn flash_gap(raw: &str, refused: &mut Vec<String>) -> f64 {
+    if is_valid_float(raw) && to_float(raw) >= 0.0 {
+        return to_float(raw);
+    }
+    refused.push(format!(
+        "--building-flash-gap: '{raw}' is not a number of seconds, zero or more, ignoring the flag"
+    ));
+    0.0
+}
+
+fn is_a_reach(word: &str, most: f64) -> bool {
+    is_valid_float(word) && to_float(word) >= 0.0 && to_float(word) <= most
+}
+
+fn mode_of(raw: &str, refused: &mut Vec<String>) -> i64 {
+    if raw == "1" || raw == "2" || raw == "3" {
+        return to_int(raw);
+    }
+    refused.push(format!(
+        "--ground-mode: '{raw}' is not 1, 2 or 3, ignoring the flag"
+    ));
+    GROUND_MODE_DEFAULT
+}
+
+/// Anything that is not a positive number refuses the whole flag, the normal zoom, rather than being clamped into one: a
+/// capture at a zoom nobody asked for is a picture of the wrong thing that says nothing about it.
+fn zoom(raw: &str, refused: &mut Vec<String>) -> f64 {
+    if !is_valid_float(raw) || to_float(raw) <= 0.0 {
+        refused.push(format!(
+            "--zoom: '{raw}' is not a positive number, ignoring the flag"
+        ));
+        return 1.0;
+    }
+    to_float(raw)
+}
+
+/// A malformed entry (not a number, or outside the valid indices, `4` included) is dropped rather than failing the
+/// whole flag: a rig's one typo should not turn off the layers it did ask for.
+fn layers(raw: &str, refused: &mut Vec<String>) -> Vec<i64> {
+    let mut found = Vec::new();
+    if raw.is_empty() {
+        return found;
+    }
+    for word in raw.split(',') {
+        if !is_valid_int(word) {
+            refused.push(format!("--layers: ignoring non-numeric entry '{word}'"));
+            continue;
+        }
+        let n = to_int(word);
+        if !(1..=7).contains(&n) || n == 4 {
+            refused.push(format!("--layers: ignoring out-of-range entry '{n}'"));
+            continue;
+        }
+        if !found.contains(&n) {
+            found.push(n);
+        }
+    }
+    found
+}
+
+fn nerves(raw: &str, refused: &mut Vec<String>) -> i64 {
+    if is_valid_int(raw) && to_int(raw) >= 1 && to_int(raw) <= tuning::STARTING_NERVES {
+        return to_int(raw);
+    }
+    refused.push(format!(
+        "--nerves: '{raw}' is not a whole number from 1 to {}, ignoring the flag",
+        tuning::STARTING_NERVES
+    ));
+    0
+}
+
+fn tasks(raw: &str, refused: &mut Vec<String>) -> i64 {
+    if is_valid_int(raw) && to_int(raw) >= 0 && to_int(raw) <= MOST_TASKS {
+        return to_int(raw);
+    }
+    refused.push(format!(
+        "--tasks: '{raw}' is not a whole number from 0 to {MOST_TASKS}, ignoring the flag"
+    ));
+    -1
 }

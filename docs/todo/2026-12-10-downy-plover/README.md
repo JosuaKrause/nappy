@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # downy-plover — A test audit, and the audit as a skill · filed 2026-12-10
 

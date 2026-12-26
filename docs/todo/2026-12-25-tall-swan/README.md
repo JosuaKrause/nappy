@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tall-swan — A barricade left from an earlier day stands under a crane · filed 2026-12-25
 

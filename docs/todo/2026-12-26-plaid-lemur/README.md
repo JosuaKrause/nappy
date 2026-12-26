@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # plaid-lemur — The web template's build lock holds on this machine · filed 2026-12-26
 
