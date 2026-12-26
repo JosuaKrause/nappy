@@ -1,0 +1,55 @@
+{
+ "what_this_is": "Medians in ms a step in headless Chrome 159 on a PC, nothing drawn: the crowd bucket of the game's frame record on day 1, seed 3210610068, by the 198 to 202 people without cars and the 234 with them, and right after it the slice of 200 people on the same export. The fifth was the first try, on a busier machine.",
+ "turns": [
+  {
+   "load": "15.49 21.89 20.27",
+   "crowd_200_without_cars_ms": 6.4,
+   "ticks_without_cars": 561,
+   "crowd_200_with_34_cars_ms": 10.2,
+   "ticks_with_cars": 1317,
+   "slice_200_ms": 2.74,
+   "slice_in_100_without_cars": 43,
+   "slice_in_100_with_cars": 27
+  },
+  {
+   "load": "14.03 19.26 19.51",
+   "crowd_200_without_cars_ms": 6.1,
+   "ticks_without_cars": 566,
+   "crowd_200_with_34_cars_ms": 9.8,
+   "ticks_with_cars": 1319,
+   "slice_200_ms": 2.84,
+   "slice_in_100_without_cars": 47,
+   "slice_in_100_with_cars": 29
+  },
+  {
+   "load": "12.48 16.90 18.61",
+   "crowd_200_without_cars_ms": 5.8,
+   "ticks_without_cars": 564,
+   "crowd_200_with_34_cars_ms": 9.9,
+   "ticks_with_cars": 1318,
+   "slice_200_ms": 2.8,
+   "slice_in_100_without_cars": 48,
+   "slice_in_100_with_cars": 28
+  },
+  {
+   "load": "10.96 15.04 17.72",
+   "crowd_200_without_cars_ms": 5.8,
+   "ticks_without_cars": 562,
+   "crowd_200_with_34_cars_ms": 10,
+   "ticks_with_cars": 1319,
+   "slice_200_ms": 2.875,
+   "slice_in_100_without_cars": 50,
+   "slice_in_100_with_cars": 29
+  },
+  {
+   "load": "19.02 22.90 19.46",
+   "crowd_200_without_cars_ms": 7.1,
+   "ticks_without_cars": 562,
+   "crowd_200_with_34_cars_ms": 12.1,
+   "ticks_with_cars": 1329,
+   "slice_200_ms": 3.925,
+   "slice_in_100_without_cars": 55,
+   "slice_in_100_with_cars": 32
+  }
+ ]
+}

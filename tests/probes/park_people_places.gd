@@ -33,13 +33,14 @@ func run(t: TestRunner) -> void:
 		rng.seed = seed_value
 		city.start_day(state, 1, rng, DaySpec.for_day(1))
 		city.people_the_parks(nobody_spoiled)
-		var kinds := [0, 0, 0]
+		var kinds: Array[int] = []
+		kinds.resize(ParkPeople.Pose.size())
 		var all := PackedStringArray()
 		for figure in city.park_people_within(Rect2(Vector2.ZERO, city.map().world_size())):
 			kinds[figure.look().kind()] += 1
 			all.append("%d %s %s" % [figure.look().kind(), figure.position, figure.coat()])
 		_count_the_doubles(city, seed_value)
-		print("PARK_PEOPLE %d sitting, standing, children %s hash %d" % [seed_value, kinds, hash("\n".join(all))])
+		print("PARK_PEOPLE %d sitting, standing, in the sand, swinging, pushing %s hash %d" % [seed_value, kinds, hash("\n".join(all))])
 		city.free()
 	t.check(true, "printed")
 
@@ -51,7 +52,7 @@ func _count_the_doubles(city: City, seed_value: int) -> void:
 	var nearest_pair: Array[float] = [INF, INF]
 	var by_park := {}
 	for figure in city.park_people_within(Rect2(Vector2.ZERO, city.map().world_size())):
-		var kind := 1 if figure.look().kind() == ParkPeople.Pose.CHILD else 0
+		var kind := 1 if figure.look().is_a_child() else 0
 		# The block a park of several is kept under, so its people are counted as one park's.
 		var block := city.map().anchor_of(city.map().lattice().block_of(city.map().world_to_tile(figure.position)))
 		if not by_park.has(block):

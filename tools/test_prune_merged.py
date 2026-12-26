@@ -263,6 +263,55 @@ class RetirementTests(unittest.TestCase):
         self.env["FIXTURE_OPEN"] = "1"
         self.kept(self.prune("feature/probe"), "open PR")
 
+    def closed_with_rollup(self, state: str = "MERGED", base: str = "main", *, holds: bool = True) -> None:
+        """The probe's pull request is closed; #77 is a pull request whose head has the probe's in its history."""
+        tree = f"{self.head}^{{tree}}"
+        parents = ["-p", self.base, *(["-p", self.head] if holds else [])]
+        rollup = self.run_git("commit-tree", tree, *parents, "-m", "rollup", cwd=self.repo).strip()
+        self.env.update(FIXTURE_STATE="CLOSED", FIXTURE_ROLLUP=f"{state} {base} {rollup}")
+        self.write_executable(
+            "gh",
+            '#!/bin/sh\nif [ "$2" = list ]; then echo "$FIXTURE_OPEN"; '
+            'elif [ "$3" = 77 ]; then echo "$FIXTURE_ROLLUP"; '
+            'else echo "$FIXTURE_STATE $FIXTURE_HEAD 123"; fi\n',
+        )
+
+    def test_a_part_of_a_merged_rollup_is_retired_as_a_merged_one(self) -> None:
+        self.closed_with_rollup()
+        self.kept(self.prune("feature/probe"), "is CLOSED, not MERGED")
+        result = self.prune("--in-rollup", "77", "feature/probe")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("merged with the rollup #77", result.stdout)
+        self.assertFalse(self.tree.exists())
+        for repository in (self.repo, self.remote):
+            self.assertEqual(self.run_git("branch", "--list", "feature/probe", cwd=repository), "")
+
+    def test_a_part_the_rollup_does_not_prove_stays(self) -> None:
+        for state, base, holds, reason in [
+            ("OPEN", "main", True, "not MERGED into main"),
+            ("CLOSED", "main", True, "not MERGED into main"),
+            ("MERGED", "other", True, "not MERGED into main"),
+            ("MERGED", "main", False, "is not in the rollup #77"),
+        ]:
+            with self.subTest(state=state, base=base, holds=holds):
+                self.closed_with_rollup(state, base, holds=holds)
+                self.kept(self.prune("--in-rollup", "77", "feature/probe"), reason)
+        self.env["FIXTURE_STATE"] = "OPEN"
+        self.kept(self.prune("--in-rollup", "77", "feature/probe"), "is OPEN, not MERGED")
+
+    def test_a_part_left_on_the_remote_alone_is_retired_only_with_its_rollup(self) -> None:
+        self.closed_with_rollup()
+        self.run_git("worktree", "remove", "--force", str(self.tree), cwd=self.repo)
+        self.run_git("branch", "-D", "feature/probe", cwd=self.repo)
+        alone = self.prune("feature/probe")
+        self.assertNotEqual(alone.returncode, 0)
+        self.assertIn("no local branch", alone.stdout)
+        result = self.prune("--in-rollup", "77", "feature/probe")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.run_git("branch", "--list", "feature/probe", cwd=self.remote), "")
+        again = self.prune("--in-rollup", "77", "feature/probe")
+        self.assertIn("no branch left", again.stdout)
+
     def test_unpushed_work_stays(self) -> None:
         self.run_git("commit", "--allow-empty", "-qm", "unpushed", cwd=self.tree)
         local = self.run_git("rev-parse", "HEAD", cwd=self.tree)
@@ -324,6 +373,9 @@ class RetirementTests(unittest.TestCase):
             ("--apply",),
             ("--all", "--apply", "--dry-run"),
             ("--help", "--bogus"),
+            ("--in-rollup", "feature/probe"),
+            ("feature/probe", "--in-rollup"),
+            ("--all", "--in-rollup", "77"),
         ]:
             self.assertNotEqual(self.prune(*args).returncode, 0)
         self.assertFalse(sentinel.exists())

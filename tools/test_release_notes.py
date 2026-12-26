@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +21,9 @@ from types import ModuleType
 from typing import Any
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+
+import lib_rollup  # noqa: E402
 
 DATE = "2026-01-01T12:00:00+0000"
 
@@ -307,6 +311,24 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn("- [game]x glued to its text (#2)", out)
         self.assertIn("- [game]: colon after the bracket (#3)", out)
         self.assertIn("- [game]\n", out)
+
+    def test_a_rollup_gets_a_bullet_for_each_of_its_parts(self) -> None:
+        self.commit("src/a.gd", "root game commit (#1)")
+        self.tag("v0.0.0")
+        rows = [
+            lib_rollup.Row(2, "[tooling] a tool", "a" * 40, "https://x"),
+            lib_rollup.Row(3, "a guard moves", "b" * 40, "https://x"),
+        ]
+        message = f"[game] Rollup: two things (#9)\n\nTwo.\n\n{lib_rollup.table(rows)}\n\n# [game] no part (#4)"
+        self.commit("src/b.gd", message)
+        self.commit("src/c.gd", "[game] Rollup: by hand, with no table (#10)")
+        self.tag("v0.1.0")
+        game, tooling = self.notes("v0.1.0").split("## Tooling and docs")
+        self.assertIn("- a guard moves (#3, with #9)", game)
+        self.assertIn("- Rollup: by hand, with no table (#10)", game)
+        self.assertNotIn("two things", game + tooling)
+        self.assertNotIn("#4", game + tooling)
+        self.assertEqual(tooling.strip().split("\n")[0], "- a tool (#2, with #9)")
 
     # ------------------------------------------------------------------------------- repo slug ---
 

@@ -37,7 +37,8 @@
 # (auto-merge off, or not approved) or was closed is reported at once and not polled. Exits 0 when
 # every PR is MERGED (a PR already merged at the start is reported at once), and non-zero, naming
 # each failed PR and its reason (a red check, a conflict with main, closed unmerged, auto-merge
-# off, not approved, its tests not asked for, or the cap ran out). For each merged PR it prints the prune command, and once
+# off, not approved, its tests not asked for, or the cap ran out). For each merged PR it prints the prune command
+# (for a rollup, the one that closes and retires its parts), and once
 # they are done, main's CI run on the last merge commit (or how to find it).
 #
 # Bash 3.2-safe, like the rest of tools/ -- see tools/lint.sh's own header.
@@ -293,7 +294,10 @@ report_main_run() {
 finish() {
     local i
     for ((i = 0; i < ${#merged[@]}; i++)); do
-        echo "merged #${merged[$i]}: tools/prune-merged.sh ${merged_branches[$i]}"
+        case "${merged_branches[$i]}" in
+            rollup-*) echo "merged #${merged[$i]}, a rollup: uv run python tools/rollup.py finish --role <its role> ${merged[$i]}" ;;
+            *) echo "merged #${merged[$i]}: tools/prune-merged.sh ${merged_branches[$i]}" ;;
+        esac
     done
     for ((i = 0; i < ${#failures[@]}; i++)); do echo "failed ${failures[$i]}"; done
     report_main_run

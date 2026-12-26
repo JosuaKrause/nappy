@@ -54,6 +54,7 @@ ENTRY_POINTS = (
     "convert-queue-edits.py",
     "release-notes.py",
     "release-tags.py",
+    "rollup.py",
     "assemble-site.py",
     "inbox.py",
     "agent-stats.py",
