@@ -842,18 +842,50 @@ fn the_escape_has_no_fence_that_the_last_day_chose_or_that_an_act_gone_by_left()
 }
 
 /// A court's passage opens onto the street alone, so a mark stands at that end. Once the court is taken and is no
-/// courtyard any more, the passage's inner end opens onto walked ground too and has a mark, while the marks of the city
-/// as laid stay what they were.
+/// courtyard any more, the passage's inner end opens onto walked ground too and has a mark, in the passage and not in
+/// what was the court, while the marks of the city as laid stay what they were. Asked of a court above its passage and
+/// of one below, since a step is tried in one order.
 #[test]
 fn the_chalk_marks_follow_the_ground_a_dawn_repaints() {
     let lot = game_lattice().block_rect(A);
-    let passage = CellRect::at(lot.position + Cell::new(3, 0), Cell::new(1, 4));
-    let court = CellRect::at(lot.position + Cell::new(2, 4), Cell::new(5, 4));
+    let long = Cell::new(1, 4);
+    let from_above = CellRect::at(lot.position + Cell::new(3, 0), long);
+    let from_below = CellRect::at(Cell::new(lot.position.x + 3, lot.end().y - 4), long);
+    let first = from_above.position;
+    marks_as_a_court_is_taken(
+        from_above,
+        first + Cell::new(-1, 4),
+        first + Cell::DOWN,
+        first + Cell::new(0, 2),
+    );
+    let last = from_below.end() - Cell::ONE;
+    marks_as_a_court_is_taken(
+        from_below,
+        last + Cell::new(-1, -7),
+        last + Cell::UP,
+        last + Cell::new(0, -2),
+    );
+}
+
+/// The marks of a court at `court`, which `passage` leads to, before and after it is taken.
+fn marks_as_a_court_is_taken(
+    passage: CellRect,
+    court: Cell,
+    at_the_street: Cell,
+    at_the_court: Cell,
+) {
+    let court = CellRect::at(court, Cell::new(4, 4));
     let map = three_parks_and(|draft| {
         carved(draft, A, BlockPurpose::Courtyard, |layout| {
             layout.carve_open_ground(court);
             layout.carve_passage(passage);
         });
+        let lot = game_lattice().block_rect(A);
+        let below = Cell::new(lot.position.x, lot.end().y);
+        draft.fill_rect(
+            CellRect::at(below, Cell::new(lot.size.x, 3)),
+            TileType::Sidewalk,
+        );
         draft.fill_rect(lot, TileType::Building);
         draft.fill_rect(court, TileType::Courtyard);
         draft.fill_rect(passage, TileType::Alley);
@@ -874,9 +906,9 @@ fn the_chalk_marks_follow_the_ground_a_dawn_repaints() {
         };
         ChalkMarks::of(now).tiles().to_vec()
     };
-    let at_the_street = passage.position + Cell::DOWN;
-    let at_the_court = passage.position + Cell::new(0, 2);
     assert_eq!(marks_on(1), [at_the_street]);
-    assert_eq!(marks_on(4), [at_the_street, at_the_court]);
+    let mut taken = marks_on(4);
+    taken.sort_by_key(|tile| (*tile != at_the_street, tile.y));
+    assert_eq!(taken, [at_the_street, at_the_court]);
     assert_eq!(map.chalk_marks().tiles(), [at_the_street]);
 }
