@@ -409,8 +409,7 @@ func _stand_the_parts() -> void:
 	if picture.is_empty():
 		_keep_the_mark_node()
 		return
-	_parts = _drawer.scenery(picture, EventPictures.native_size(picture), Vector2.ZERO, "",
-			Rect2(), mirrored)
+	_parts = _drawer.scenery(picture, mirrored)
 	_parts.name = "Parts"
 	event.add_child(_parts)
 	_keep_the_mark_node()

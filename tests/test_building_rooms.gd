@@ -90,11 +90,17 @@ func _test_the_basement_lies_under_her(t: TestRunner) -> void:
 func _test_every_vent_stands_on_a_grate_of_the_picture(t: TestRunner) -> void:
 	var map := InteriorMap.build()
 	var picture := BakedRegions.picture(AtlasLibrary.new().page_image(BuildingRooms.GROUP), &"illustrated/escape-basement/basement")
-	var first := map.tile_to_world(map.waypoint("basement") - InteriorMap.BASEMENT_ENTRY_LOCAL) - Vector2.ONE * Tuning.TILE_SIZE * 0.5
+	var world := WorldContext.new()
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BuildingRooms.GROUP)
+	BuildingRooms.new(world, atlas).lay_basement(map.tile_to_world(map.waypoint("basement") - InteriorMap.BASEMENT_ENTRY_LOCAL)
+			- Vector2.ONE * Tuning.TILE_SIZE * 0.5)
+	var room := _on(world, DrawLayer.Layer.BUILDINGS)[0]
+	var corner := room.position + room.offset
 	var vents := map.vent_sites()
 	for tile in map.basement_walk():
 		var at := map.tile_to_world(tile)
-		var middle := Vector2i(at - first - _BASEMENTS_CORNER)
+		var middle := Vector2i(at - corner)
 		var steps := 0.0
 		for y in range(-9, 9):
 			for x in range(-11, 10):
@@ -103,9 +109,7 @@ func _test_every_vent_stands_on_a_grate_of_the_picture(t: TestRunner) -> void:
 		var step := steps / (18.0 * 21.0)
 		t.check((step > 0.06) == vents.has(at),
 				"a grate lies where a vent blows and nowhere else on the way out (%s: %.3f from pixel to pixel)" % [tile, step])
-
-## Where the basement's picture begins, from its first tile's corner.
-const _BASEMENTS_CORNER := Vector2(-9.0, -118.0)
+	world.free()
 
 ## **The fire as the building stands it**, the real event and its look over real frames in the building's own scene,
 ## seen by the engine's order: at the same height, in one y-sorted parent, by the feet.

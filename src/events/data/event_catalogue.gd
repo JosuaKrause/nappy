@@ -20,7 +20,7 @@ const BURNT_SHELL_ID := "burnt_shell"
 const CAR_ACCIDENT_GAPS_ARE_LETHAL := false
 ## What a car crash emits, per second at the middle of its own band: the one seal that makes any
 ## noise at all, and the one place *a closure is silent* (`docs/CITY.md`) does not hold. Its body
-## is the two cars only (`EventCatalogue._car_accident_parts`), so the picture's own gaps are
+## is the two cars and whoever stands there (`CarCrash`), so the picture's own gaps are
 ## walkable ground and this is what stands in the way instead.
 ##
 ## **Set by the walk, not derived.** `tests/probes/m118_crash_gap.gd` walks the sidewalk gap and the
@@ -38,10 +38,10 @@ const CAR_ACCIDENT_GAPS_ARE_LETHAL := false
 ## `CAR_ACCIDENT_GAPS_ARE_LETHAL` is the other reading, left switchable.
 const CAR_ACCIDENT_INTENSITY := 64.0
 ## The radius that would end the day under `CAR_ACCIDENT_GAPS_ARE_LETHAL`, measured from the scene's
-## own centre. Above the cars' own reach on the widest road (56px on one of 128) plus her 14px body, so
+## own centre. Above how far the cars reach from it, corners included, plus her 14px body, so
 ## she can reach the thing that kills (`EventDef.validate()` refuses a lethal row whose body holds her
 ## outside its own inner radius), and inside the 96px the crash is heard within.
-const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 76.0
+const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 90.0
 ## **How long a charger that waits for her warns before he charges**, in seconds, while she stays
 ## inside his one radius (`PursuitSpec.warns_for()`, `EventInstance.warns_by_radius()`; inbox #788 in
 ## minty-lemur), and how long a door's guard warns once she has crossed its line
@@ -2308,6 +2308,7 @@ func _roadblock_draft(id: String, span: BodySpec.Span, picture: EventDef.Look) -
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round()
 			.going_on()
+			.keeping_off_tree_pits()
 			.as_a_spread(), span))
 	# `GOES_ON` and not `PARKS`: his guard leaves his post and gives chase, and `validate()` refuses
 	# `PARKS` for a row that chases. The concrete band turns cars by its tiles.
@@ -2966,20 +2967,15 @@ func _fallen_tree() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A hard seal: two cars locked together across the carriageway, debris between them and an
-## onlooker on each sidewalk. Same single-copy geometry as `fallen_tree`: one continuous scene
-## rather than a repeated segment. Smoke puffs up off the wreck over two frames
-## (`EventPictures.CAR_ACCIDENT_B` and its vertical sibling) that stand on the same contacts, so the
-## parts below hold for both.
+## A hard seal: two cars locked together across the road, their drivers arguing beside them and somebody looking on from each
+## sidewalk (`CarCrash`, which has where each of them stands and what they are solid on).
 ##
 ## **The one seal that is solid only in parts, and the one that emits** (PLAYTEST-63). Its shape is
-## the whole-street band (`BodySpec.Span.WHOLE_STREET`, so one scene on a street of any width, its two
-## cars read off the picture and fitted to the road of the street it stands on until the crash is made of
-## cars of its own, step K of the plan): what the picture is fitted to, what the field is stated over, and the disc
-## every planner clears the street by. `BodySpec.in_pieces()` puts a body under each car and leaves the debris
-## and the two sidewalks open. The price of walking through one of those gaps is the field, not a
-## wall: see `CAR_ACCIDENT_INTENSITY`, which overturns *a closure is silent* for this row alone
-## (`docs/CITY.md`, "A closure is silent").
+## the whole-street band (`BodySpec.Span.WHOLE_STREET`): what the field is stated over, and the disc
+## every planner clears the street by. `BodySpec.in_pieces()` puts a body under each car, and
+## `BodySpec.with_people_beside()` one under everybody round them, which leaves a way past on both sidewalks. The price
+## of walking there is the field, not a wall: see `CAR_ACCIDENT_INTENSITY`, which overturns *a closure is silent* for this
+## row alone (`docs/CITY.md`, "A closure is silent").
 ##
 ## **The field is stated over the band and not over the cars.** inner radius is
 ## `GroundShape.BAND_RADIUS`, the band's own surface (a segment's field is priced from its spine),
@@ -2992,7 +2988,8 @@ func _car_accident() -> EventDef:
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.CAR_ACCIDENT))
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
-			.in_pieces(_car_accident_parts())
+			.in_pieces(CarCrash.cars())
+			.with_people_beside(CarCrash.people())
 			.walked_round()
 			.parked()
 			.as_a_spread(), BodySpec.Span.WHOLE_STREET))
@@ -3010,48 +3007,6 @@ func _car_accident() -> EventDef:
 	# way leads into it; never timed and never crossed for (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().called(&"crash"))
 	return row.build()
-
-## Where the two cars stand, read off the two authored pictures at the scale they were drawn for, a
-## street of 192px over a 200px picture, so a pixel of art is 0.96px of ground and the picture's centre
-## is the scene's centre.
-##
-## `car_accident.svg` (north-south street): the cars are drawn at x 63–91 and 92–120, and
-## `car_accident_shadow.svg` puts their ground contacts at 77 and 106, which agree (an end-on car is
-## drawn directly above its own patch of road). That is −22.1px and +5.8px from the centre.
-##
-## `car_accident_vertical.svg` (east-west street): the cars are side views, so their drawn bodies sit
-## **above** the road they stand on and only the shadow art says where that is: contacts at y 88 and
-## 110, which is −11.5px and +9.6px from the centre.
-##
-## 14px of radius apiece: a car is drawn 28px wide, 26.9px of ground at this scale, and the round
-## number makes the two bodies meet rather than leaving a one-pixel slot between them on the
-## north-south picture. Debris and onlookers carry no body: they are what the gaps are.
-##
-## **The pair stands on the middle of the road, fitted to the road of the street it stands on**
-## (`BodyPiece.read_over_a_road_of()`): the crash shuts the road, one car on each lane. The pair is
-## read as the art spaces the two cars, about the middle between them (`CAR_ACCIDENT_PAIR_MIDDLE`,
-## where the art draws them a little off the road's middle), over a road of 64px; on a road of 128px
-## the two stand twice as far from its middle and are twice as large, so they cover both lanes and
-## the tile between, and leave a strip of the road beside each curb under the 28px she needs, as they
-## do on 64. The sidewalks keep the lane a walker passes on. The picture is fitted to the whole
-## street rather than its road (`SpreadLook._draw_wide_scene()`), so on a street of 240 or 288px the
-## drawn cars stand inside the bodies rather than on them, until the crash is made of cars of its own
-## (step K of the plan).
-func _car_accident_parts() -> Array[BodyPiece]:
-	var middle := CAR_ACCIDENT_PAIR_MIDDLE
-	return [
-		BodyPiece.at(-22.1 - middle.x, -11.5 - middle.y, GroundShape.point(14.0))
-				.read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
-		BodyPiece.at(5.8 - middle.x, 9.6 - middle.y, GroundShape.point(14.0))
-				.read_over_a_road_of(CAR_ACCIDENT_READ_OVER_ROAD),
-	] as Array[BodyPiece]
-
-## The middle between the art's two cars, from the picture's centre, in px: `x` on the north-south picture and `y`
-## on the east-west one (`_car_accident_parts()`).
-const CAR_ACCIDENT_PAIR_MIDDLE := Vector2((-22.1 + 5.8) * 0.5, (-11.5 + 9.6) * 0.5)
-
-## The road the crash's two pictures are drawn over, in px: a street of 192px, its sidewalks and road a third each.
-const CAR_ACCIDENT_READ_OVER_ROAD := 64.0
 
 ## Half of a soft seal: a dumpster across its sidewalk, facing `scaffolding` on the other: on the lower sidewalk of a street
 ## running across the screen and the right one of a street running up.

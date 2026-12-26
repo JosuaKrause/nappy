@@ -57,7 +57,7 @@ const RESIDENT_GROUPS: Array[StringName] = [
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck",
-	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, SidewalkPeople.PAGE,
+	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, CarCrash.PAGE, SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
 	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
@@ -984,6 +984,10 @@ func _build_the_city(dark_from_the_start := false) -> void:
 func _todays_mark() -> Vector2:
 	return _resistance.mark_on_offer() if _resistance else Vector2.INF
 
+## Whether the baby she carries is asleep, false before there is one.
+func _the_babys_sleep() -> bool:
+	return is_instance_valid(_baby) and _baby.is_asleep()
+
 ## **The boot's simulation builder**, made the first time a world needs one: equipped with this
 ## boot's trace, atlas and frame timing, the bus, the torn posters' textures, the drawn view of
 ## the screen (one object, handed to the builder for the events and to the crowd's view), the
@@ -997,6 +1001,8 @@ func _simulation_builder() -> SimulationBuilder:
 	# The thought bubble that hints at the chalk mark asks the resistance where today's mark is, and
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
+	# The thought about the walk home asks whether the baby sleeps, of whichever one she carries then.
+	_simulations.use_the_babys_sleep(_the_babys_sleep)
 	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),

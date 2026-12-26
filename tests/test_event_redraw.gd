@@ -246,12 +246,10 @@ func _test_the_caret_strength_is_in_the_key(t: TestRunner) -> void:
 
 # ---------------------------------------------------------- the idle animations ---
 
-## The crash's smoke, the busker's strum, a café sitter's lean and a poster
-## crew's brush alternate two frames off `idle_is_stepping()` while
-## standing perfectly still. They keep their owner's key stable because their small moving layers (`EventScenery`) own each swap.
+## The busker's strum and a poster crew's brush alternate two frames off `idle_is_stepping()` while standing perfectly still.
+## They keep their owner's key stable because their small moving layers (`EventScenery`) own each swap.
 func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 	var periods := {
-		"car_accident": EventPictures.CAR_ACCIDENT_SMOKE_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 		"poster_crew": EventPictures.POSTER_CREW_PASTE_PERIOD,
 	}
@@ -276,13 +274,6 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 		t.check(swaps >= 2, "%s swapped frames at least twice while live (%d)" % [id, swaps])
 		t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
 		event.free()
-	# The crash's two frames stand on the same ground contacts, so the second frame keeps the shadow.
-	for vertical: bool in [false, true]:
-		var a := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, vertical)
-		var b := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, vertical, true)
-		t.check(a != b, "the crash has its own second frame (vertical %s)" % vertical)
-		t.check(EventPictures.wide_scene_shadow(b) == EventPictures.wide_scene_shadow(a),
-				"and it draws the first frame's shadow (vertical %s)" % vertical)
 
 ## A blow of steam stands still and is another picture ten times a second as it comes up and twenty while it blows: it is drawn
 ## again as often, and not on the ticks between.

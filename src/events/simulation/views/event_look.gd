@@ -188,17 +188,6 @@ const SWELL_STEPS := 128.0
 func _picture_never_settles() -> bool:
 	return not event.birds().is_empty()
 
-## Which of its two idle frames the event's own picture shows right now, for the key: false for a
-## look whose own canvas draws no idle frame. **Only the looks that actually read an idle timer
-## carry one.** `idle_is_stepping()` is a function of the clock alone and knows nothing about the
-## row asking, so handing it to every instance would flip every seal's key twice a second for an
-## animation it does not have — the gate would then be paying its whole cost and buying nothing. And
-## a frame its own moving layers show (`EventScenery`: the crash's smoke,
-## a café sitter's lean, the busker's strum, a poster crew's brush) is left out too, since swapping
-## it redraws those layers and nothing of the owner's.
-func _idle_frame_in_key() -> bool:
-	return false
-
 ## Whether the stride is in its stepping half, for the key (`gait_is_stepping()`). A look that draws
 ## one picture through the whole stride leaves it out.
 func _stride_in_key() -> bool:
@@ -243,7 +232,6 @@ func _picture_key() -> Vector4i:
 	if caret > 0:
 		swell = _share_of_its_peak_now()
 		flashed_off = _mark_is_flashed_off(event.is_telegraphing())
-	var idle := _idle_frame_in_key()
 	var flags := 0
 	flags = flags * 2 + (1 if event.is_gone() else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
@@ -254,7 +242,6 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_chatting() else 0)
 	flags = flags * 2 + (1 if event.has_stopped_her() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_inside() else 0)
-	flags = flags * 2 + (1 if idle else 0)
 	flags = flags * 2 + (1 if event.is_raised() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
 	flags = flags * 2 + (1 if EventPictures.gate_runs_north_south(event.facing_now()) else 0)
@@ -672,7 +659,7 @@ func _draw_mark(canvas: CanvasItem) -> void:
 	# pulsing event would read as flickering in and out of existence.
 	var scale := 0.55 + 0.45 * swell
 	var width := EventPictures.MARK_WIDTH * scale
-	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
+	var at := _mark_foot() - Vector2(0.0, EventPictures.MARK_HEIGHT + 10.0 * swell)
 	var tips: Array[Vector2] = [at]
 	if event.source().caret_strength() == 2:
 		# Doubled, so lethal reads at a glance and never has to be told apart by hue. Filled, the
@@ -686,6 +673,11 @@ func _draw_mark(canvas: CanvasItem) -> void:
 	for tip in tips:
 		_drawer.caret(canvas, tip, width, _mark_colour(), warning)
 
+## The place on the ground, in the event's own space, that the caret stands over: its own node's, lowered with a picture
+## that is drawn below it (`_picture_drop_now()`).
+func _mark_foot() -> Vector2:
+	return Vector2(0.0, _picture_drop_now())
+
 ## The rectangle, in the event's own space, the caret `_draw_mark()` would draw this frame — its one
 ## or two chevrons at their swell, outline included — or an empty one when no mark is wanted. The
 ## same arithmetic the drawing does, so a test can ask what is actually drawn.
@@ -694,12 +686,12 @@ func mark_rect() -> Rect2:
 		return Rect2()
 	var swell := _share_of_its_peak_now()
 	var width := EventPictures.MARK_WIDTH * (0.55 + 0.45 * swell)
-	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
+	var at := _mark_foot() - Vector2(0.0, EventPictures.MARK_HEIGHT + 10.0 * swell)
 	var top := at.y - width * 0.8
 	if event.source().caret_strength() == 2:
 		top -= width * 0.85
 	var outline := 1.0
-	return Rect2(-width - outline, top - outline, (width + outline) * 2.0,
+	return Rect2(at.x - width - outline, top - outline, (width + outline) * 2.0,
 			at.y + width * 0.5 + outline - (top - outline))
 
 ## The rectangle, in the event's own space, of what it draws this frame: its picture (the box of
@@ -982,7 +974,7 @@ func _update_scenery() -> void:
 	pass
 
 ## Whether anything of the event is shown: it is drawn at all (not `--skip events`) and it is not
-## gone. What a drawing node of its own (a slice, the scenery behind one) is shown by.
+## gone. What a drawing node of its own (a slice, a figure's layers) is shown by.
 func _shows_anything() -> bool:
 	return not (_skip_draw or event.is_gone())
 
