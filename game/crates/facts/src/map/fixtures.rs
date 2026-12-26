@@ -47,7 +47,7 @@ pub struct CityFixtures {
     /// Every tile the day is refused, as a set.
     refused: CellSet,
     /// The fixtures with a foot, in the order they were handed in, and which of them a box near it can meet: each
-    /// is kept by the ground of all its answers (`_ground_asked_of()`).
+    /// is kept by the ground of all its answers (`ground_asked_of()`).
     footed: Vec<Fixture>,
     near: RectBuckets,
     /// The ground of every street tree's pit (`has_a_pit_under()`).
@@ -204,7 +204,7 @@ impl CityFixtures {
 
     /// How far a figure `radius` px round at `place` on a sidewalk steps aside for a fixture's body, in px and
     /// toward the houses: as far as carries it past the foot while it is beside it, rising to that over
-    /// `_STEPS_ASIDE_OVER` px along before it and falling again after it. Zero away from a body, and off its
+    /// `STEPS_ASIDE_OVER` px along before it and falling again after it. Zero away from a body, and off its
     /// sidewalk. It follows from the place alone, so a figure on a route is as far aside whichever way it comes.
     pub fn step_aside(&self, place: Vec2, radius: f64) -> Vec2 {
         let mut aside = Vec2::ZERO;

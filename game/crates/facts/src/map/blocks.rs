@@ -6,7 +6,7 @@
 
 use crate::below::*;
 
-/// What stands at a quiet square's centre (`_monument_kind`): nothing, a statue or a fountain.
+/// What stands at a quiet square's centre (`BlockLayout::monument()`): nothing, a statue or a fountain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub enum Monument {
     #[default]
@@ -33,9 +33,9 @@ pub struct BlockLayout {
     /// court has).
     passages: Vec<CellRect>,
     /// The footing of the statue or the fountain at a quiet square's centre: the tiles its base stands on, solid
-    /// for the whole run (`CityMap.index_posts()` records them with the precincts' posts).
+    /// for the whole run (the city map records them with the precincts' posts).
     monument: CellRect,
-    /// Which of the two stands on `_monument`; `Monument.NONE` where the block has no footing.
+    /// Which of the two stands on the footing; `Monument::None` where the block has no footing.
     monument_kind: Monument,
 }
 
@@ -45,12 +45,12 @@ impl BlockLayout {
         Self::default()
     }
 
-    /// The same carves as a layout of its own (`CityMap.copy()`).
+    /// The same carves as a layout of its own (`CityMap::copy()`).
     pub fn copy(&self) -> Self {
         self.clone()
     }
 
-    /// The block's open ground (`_open_rect`), empty for a plain built block.
+    /// The block's open ground, empty for a plain built block.
     pub fn open_ground(&self) -> CellRect {
         self.open_rect
     }
@@ -65,7 +65,7 @@ impl BlockLayout {
         self.open_rect = rect;
     }
 
-    /// The playground inside a park (`_playground`), empty on any other block.
+    /// The playground inside a park, empty on any other block.
     pub fn playground_rect(&self) -> CellRect {
         self.playground
     }
@@ -80,7 +80,7 @@ impl BlockLayout {
         self.playground = rect;
     }
 
-    /// The market plaza of a commercial block (`_square`), empty on any other block.
+    /// The market plaza of a commercial block, empty on any other block.
     pub fn square_rect(&self) -> CellRect {
         self.square
     }
@@ -95,7 +95,7 @@ impl BlockLayout {
         self.square = rect;
     }
 
-    /// The through-alley (`_alley`), empty on a block with none.
+    /// The through-alley, empty on a block with none.
     pub fn alley_rect(&self) -> CellRect {
         self.alley
     }
@@ -110,7 +110,7 @@ impl BlockLayout {
         self.alley = rect;
     }
 
-    /// The archways from a courtyard to the streets (`_passages`), in the order they were cut: empty on a block
+    /// The archways from a courtyard to the streets, in the order they were cut: empty on a block
     /// with none, one rect on a court with one way in and two on a court with two. Every reader of a court's ways
     /// in asks this list, never for "the" archway.
     pub fn passage_rects(&self) -> Vec<CellRect> {
@@ -122,7 +122,7 @@ impl BlockLayout {
         self.passages.push(rect);
     }
 
-    /// The footing of the statue or the fountain at a quiet square's centre (`_monument`), empty on any other
+    /// The footing of the statue or the fountain at a quiet square's centre, empty on any other
     /// block.
     pub fn monument_rect(&self) -> CellRect {
         self.monument
@@ -133,7 +133,7 @@ impl BlockLayout {
         has_ground(self.monument)
     }
 
-    /// Which of the two stands on the footing (`_monument_kind`), `Monument.NONE` where there is none.
+    /// Which of the two stands on the footing, `Monument::None` where there is none.
     pub fn monument(&self) -> Monument {
         self.monument_kind
     }
@@ -160,7 +160,7 @@ pub struct BlockPlan {
 
 impl BlockPlan {
     /// The same arc as a plan of its own: its own steps, so a step written on one plan is not written on the other
-    /// (`CityMap.copy()`).
+    /// (`CityMap::copy()`).
     pub fn copy(&self) -> Self {
         self.clone()
     }
@@ -172,9 +172,11 @@ impl BlockPlan {
         }
     }
 
-    /// Appends a step. Returns self so a whole arc reads as one expression at the call site. The day is pushed
-    /// forward to at least the previous step's, here rather than at the call sites, because "an arc never goes
-    /// backwards in time" is a property of arcs and not a rule each caller should have to remember.
+    /// This arc with a step added: a new plan, and this one stays as it is, so a whole arc reads as one expression
+    /// at the call site and a caller who drops the answer loses the step. The day is pushed forward to at least the
+    /// previous step's, here rather than at the call sites, because "an arc never goes backwards in time" is a
+    /// property of arcs and not a rule each caller should have to remember.
+    #[must_use]
     pub fn then(&self, purpose: BlockPurpose, from_day: i64, cause: BlockCause) -> Self {
         let earliest = self
             .steps
@@ -194,15 +196,21 @@ impl BlockPlan {
         self.steps.len() as i64
     }
 
-    /// The step at `index` of the arc, 0 being what the block starts as.
+    /// The step at `index` of the arc, 0 being what the block starts as. An index of the arc only.
     pub fn step_at(&self, index: i64) -> PlanStep {
-        // An index from the end, as the old array reads a negative one.
+        self.step_if_any(index)
+            .expect("an index of this arc")
+            .clone()
+    }
+
+    /// The step at `index`, a negative one counted from the end as the old array counts it; none past either end.
+    fn step_if_any(&self, index: i64) -> Option<&PlanStep> {
         let at = if index < 0 {
             index + self.step_count()
         } else {
             index
         };
-        self.steps[at as usize].clone()
+        usize::try_from(at).ok().and_then(|at| self.steps.get(at))
     }
 
     /// The arc's steps in order, as a list of its own: adding to it adds nothing to the arc.
@@ -216,7 +224,7 @@ impl BlockPlan {
         self.steps.push(step.clone());
     }
 
-    /// The day this park is the swing park's, or 0 on a block that is not (see `_forced_open_on`).
+    /// The day this park is the swing park's, or 0 on a block that is not.
     pub fn forced_open_day(&self) -> i64 {
         self.forced_open_on
     }
@@ -342,12 +350,17 @@ impl CityState {
         )
     }
 
-    /// Reads what `to_data()` gives, an old save's as well. A number may come with a point.
+    /// Reads what `to_data()` gives, an old save's as well. A number may come with a point, and one no whole number
+    /// holds (`1e30`) is read as the least one, as the old game's `int()` answers it.
+    ///
+    /// A stage from before the start of its arc, which only a broken save holds, is kept as it is: -1 and on count
+    /// from the end of the arc, as the old array does; further back there is no step, the block reads as
+    /// [`BlockPurpose::Park`] (the answer the old game gives after it reports the error) and takes none.
     pub fn restore(&mut self, data: &Json) {
         let read = |key: &str| {
             let mut map = OrderedMap::new();
             for raw in data.get(key).and_then(Json::as_list).unwrap_or_default() {
-                let number = |name: &str| raw.get(name).and_then(Json::as_i64);
+                let number = |name: &str| raw.get(name).and_then(whole_of);
                 // An entry without all three is left out; the old script stops on it.
                 if let (Some(x), Some(y), Some(value)) = (number("x"), number("y"), number("v")) {
                     map.insert(Cell::new(x as i32, y as i32), value);
@@ -377,8 +390,7 @@ impl CityState {
         if self.open_today.has(&block) {
             return BlockPurpose::Park;
         }
-        plan.step_at(self.index_of(block).min(plan.step_count() - 1))
-            .purpose
+        purpose_at(plan, self.index_of(block).min(plan.step_count() - 1))
     }
 
     /// Advances every block as far as its scheduled steps allow. Called once at the start of a day, before anything
@@ -404,7 +416,7 @@ impl CityState {
 
     /// The park day 12 sent her to is taken, now — she has reached its swing. It stops being forced open, and its
     /// arc takes its `REQUISITIONED` step if that is the step it is waiting on, whatever the step's own cause or
-    /// day: a step scheduled for day 13 is taken a day early, and the step `CityGenerator._plan_the_swing_park()`
+    /// day: a step scheduled for day 13 is taken a day early, and the step the old generator's `_plan_the_swing_park()`
     /// gave a park whose arc had none waits for exactly this (`BlockCause.TAKEN`).
     pub fn take(
         &mut self,
@@ -443,19 +455,23 @@ impl CityState {
         let Some(plan) = plans.get(&block) else {
             return false;
         };
-        let next = self.index_of(block) + 1;
-        if next >= plan.step_count() || plan.step_at(next).purpose != purpose {
+        let next = self.next_index(block);
+        if next >= plan.step_count()
+            || plan
+                .step_if_any(next)
+                .is_none_or(|step| step.purpose != purpose)
+        {
             return false;
         }
         self.advance(plans, block, day, cause, trace);
         true
     }
 
-    /// The purpose `block`'s arc is waiting to become next, or `-1` at the end of its arc.
+    /// The purpose `block`'s arc is waiting to become next, `None` at the end of its arc.
     pub fn next_purpose(&self, plans: &BlockPlans, block: Cell) -> Option<BlockPurpose> {
         let plan = plans.get(&block)?;
-        let next = self.index_of(block) + 1;
-        (next < plan.step_count()).then(|| plan.step_at(next).purpose)
+        let next = self.next_index(block);
+        (next < plan.step_count()).then(|| purpose_at(plan, next))
     }
 
     /// A cause fired at a block. Advances its arc if the next step was waiting for exactly that cause and the day
@@ -493,6 +509,24 @@ impl CityState {
     }
 }
 
+/// The old `int()` of a number of the save: cut toward zero, and the least whole number for one that no whole
+/// number holds, which `as` would read as the largest.
+fn whole_of(value: &Json) -> Option<i64> {
+    if let Json::Whole(whole) = value {
+        return Some(*whole);
+    }
+    let number = value.as_f64()?;
+    let holds = number >= i64::MIN as f64 && number < i64::MAX as f64;
+    Some(if holds { number as i64 } else { i64::MIN })
+}
+
+/// The purpose of the step at `index`, and the park where there is none: the first of the purposes, which the old
+/// function answered after its error.
+fn purpose_at(plan: &BlockPlan, index: i64) -> BlockPurpose {
+    plan.step_if_any(index)
+        .map_or(BlockPurpose::Park, |step| step.purpose)
+}
+
 /// Whether a carve is there: a rect with ground both ways.
 fn has_ground(rect: CellRect) -> bool {
     rect.size.x > 0 && rect.size.y > 0
@@ -513,13 +547,17 @@ impl CityState {
         self.stage.get(&block).copied().unwrap_or(0)
     }
 
+    /// The index of the step after the one `block` has reached; a whole number wraps here as the old one does.
+    fn next_index(&self, block: Cell) -> i64 {
+        self.index_of(block).wrapping_add(1)
+    }
+
     fn can_advance(&self, plan: &BlockPlan, block: Cell, day: i64, cause: BlockCause) -> bool {
-        let next = self.index_of(block) + 1;
-        if next >= plan.step_count() {
-            return false;
-        }
-        let step = plan.step_at(next);
-        step.cause == cause && day >= step.from_day
+        let next = self.next_index(block);
+        next < plan.step_count()
+            && plan
+                .step_if_any(next)
+                .is_some_and(|step| step.cause == cause && day >= step.from_day)
     }
 
     fn advance(
@@ -531,7 +569,7 @@ impl CityState {
         trace: &mut RunTrace,
     ) {
         let was = self.purpose_of(plans, block);
-        self.stage.insert(block, self.index_of(block) + 1);
+        self.stage.insert(block, self.next_index(block));
         self.changed_on.insert(block, day);
         trace.note(
             "arc",
