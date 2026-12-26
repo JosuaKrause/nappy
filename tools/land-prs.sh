@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Turns on auto-merge for a queue of already-authorized pull requests, or merges one that could
-# merge right now, and stops. It does not wait: GitHub merges each PR once its checks are green and
+# Turns on auto-merge for a queue of already-authorized pull requests and asks GitHub for each one's
+# tests, or merges one that could merge right now, and stops. It does not wait: GitHub merges each PR once its checks are green and
 # its approval is in, and a later check confirms that it did (inbox #1068 in gentle-walrus).
 #
 #   1. per PR, before anything is merged: a closed PR stops the run, a PR already merged is
@@ -13,7 +13,10 @@
 #      --squash directly, since GitHub refuses to enable auto-merge on a PR that could merge right
 #      now ("Pull request is in clean status (enablePullRequestAutoMerge)") -- the same direct merge
 #      is the fallback if auto-merge is attempted anyway and fails with that error
-#   3. print, for every PR, what happened and the check that confirms it: the PR shows MERGED, and
+#   3. tools/request-ci.sh <n>             (asks for its tests, which nothing else starts; a head whose
+#      `test` is green or whose run is under way is left alone, and one not approved yet is not
+#      asked for, since it could not merge)
+#   4. print, for every PR, what happened and the check that confirms it: the PR shows MERGED, and
 #      then tools/prune-merged.sh <branch> retires the worktree and branch. This script neither
 #      polls for the merge nor pulls main nor prunes; the caller runs tools/await-merge.sh <the
 #      PRs> in the background for the confirmation (the committing skill says how, inbox #1070 in gentle-walrus)
@@ -35,12 +38,12 @@
 # blocks the merge until a new approval, and an auto-merge left on is safe against a later push.
 #
 # Why every failing check, not just gh pr checks --required: main's ruleset requires a check
-# named exactly "test" (see .github/workflows/ci.yml), which needs both "gates" and "shards" and
-# only appears once they are underway -- gh pr checks --required reports nothing before that. Any
-# check going red fails "test" too, so looking at every check catches the failure as soon as it
-# happens instead of waiting for "test" to summarise it.
+# named exactly "test" (see .github/workflows/ci.yml), which is the last job of a run that was asked
+# for and does not exist before. Any check going red fails "test" too, so looking at every check
+# catches the failure as soon as it happens instead of waiting for "test" to summarise it. A run that
+# was canceled reads as red here: ask for a new one with tools/request-ci.sh --again, then land.
 #
-# This script enables auto-merge and merges pull requests. It never pushes a commit of its own, so
+# This script enables auto-merge, asks for tests and merges pull requests. It never pushes a commit of its own, so
 # there is no push path here to give one.
 #
 # Every GitHub call -- every gh pr view/gh pr checks, git fetch, and every gh pr merge -- mints its
@@ -58,8 +61,9 @@ usage() {
     cat <<'EOF'
 usage: tools/land-prs.sh [--help|-h] [--dry-run] <pr-number> [<pr-number>...]
 
-Turns on auto-merge for a queue of already-authorized pull requests, in order, and stops: it does
-not wait for them to merge. A PR whose mergeStateStatus already reads CLEAN is merged directly
+Turns on auto-merge for a queue of already-authorized pull requests, in order, asks GitHub for the
+tests of each (tools/request-ci.sh: nothing else starts a pull request's tests), and stops: it does
+not wait for them to merge. A PR that is not approved yet gets auto-merge and no tests, and says so. A PR whose mergeStateStatus already reads CLEAN is merged directly
 (gh pr merge <n> --squash), since GitHub refuses to enable auto-merge on a PR that could merge
 right now; any other gets auto-merge (gh pr merge <n> --squash --auto), with the direct merge as
 the fallback if that still fails with GitHub's "clean status" error. GitHub then merges the PR once
@@ -85,7 +89,7 @@ This script enables auto-merge and merges pull requests -- run it only where mer
 named on the command line is already authorized, per the committing skill's permission rule.
 
   --dry-run           Report the plan and each PR's current state, mergeability and check status;
-                      touches nothing -- no gh pr merge.
+                      touches nothing -- no gh pr merge, no tests asked for.
 
   tools/land-prs.sh 323 324
   tools/land-prs.sh --dry-run 323 324
@@ -161,6 +165,8 @@ command -v jq  >/dev/null 2>&1 || { echo "jq not found" >&2; exit 1; }
 
 # shellcheck source=tools/lib_old_queue.sh
 source "$root/tools/lib_old_queue.sh"
+# shellcheck source=tools/lib_pr_tests.sh
+source "$root/tools/lib_pr_tests.sh"
 
 # The old queue files PR $1 edited that main has as files (tools/lib_old_queue.sh), or nothing.
 # Fetches main and the PR's head into a ref of its own, removed again afterwards.
@@ -213,7 +219,7 @@ if [[ "$dry_run" -eq 1 ]]; then
     for n in "${prs[@]}"; do
         echo
         echo "== PR #$n =="
-        if ! pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName,title,autoMergeRequest)"; then
+        if ! pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName,title,autoMergeRequest,statusCheckRollup)"; then
             echo "  gh pr view $n failed: $pr_json" >&2
             continue
         fi
@@ -242,9 +248,10 @@ if [[ "$dry_run" -eq 1 ]]; then
         else
             echo "  checks:     none red right now"
         fi
+        echo "  tests:      $(pr_tests_state "$pr_json") (none: nobody asked for them on this head)"
     done
     echo
-    echo "dry run: nothing changed -- no gh pr merge, no waiting, no pull, no tools/prune-merged.sh"
+    echo "dry run: nothing changed -- no gh pr merge, no tests asked for, no waiting, no pull, no tools/prune-merged.sh"
     echo "a real run ends by naming the next command: tools/await-merge.sh ${prs[*]} (in the background)"
     exit 0
 fi
@@ -258,7 +265,7 @@ report=()
 for n in "${prs[@]}"; do
     echo
     echo "== PR #$n =="
-    pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName)" \
+    pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName,reviewDecision)" \
         || refuse "gh pr view $n failed: $pr_json"
     state="$(pr_field "$pr_json" state)"
     url="$(pr_field "$pr_json" url)"
@@ -309,8 +316,14 @@ $failing"
             else
                 refuse "PR #$n: gh pr merge --squash --auto failed: $merge_out"
             fi
+        elif [[ "$(pr_field "$pr_json" reviewDecision)" != APPROVED ]]; then
+            echo "not approved yet, so its tests are not asked for: land it again once it is"
+            report+=("$n $branch auto-merge on, NOT approved, its tests not asked for")
         else
-            report+=("$n $branch auto-merge on")
+            # Reads the role from NAPPY_AGENT_ROLE as this script does, so each call has its own token.
+            "$root/tools/request-ci.sh" "$n" \
+                || stop_with_auto_merge_off "$n" "PR #$n ($url): its tests could not be asked for (above)"
+            report+=("$n $branch auto-merge on, its tests asked for")
         fi
     fi
 done

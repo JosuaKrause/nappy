@@ -19,17 +19,22 @@
 # unfinished job of the PR's latest `ci.yml` run, its start time (now, for a queued one) plus the
 # duration the same-named job took in the recent successful `ci.yml` runs on main, the shortest of
 # the last three so the estimate undershoots; the latest of those over all jobs, minus one minute.
-# A job with no match takes the shortest duration among the run's jobs that do match; no estimate at all means polling from
+# The shards take turns, six at once on a pull request, so their share is what is left of them all
+# divided by six, or the longest one where that is more. A job with no match takes the shortest duration among the run's jobs that do match; no estimate at all means polling from
 # now. A job GitHub has not created yet (a matrix that waits on `plan`) is not counted, which only
 # undershoots further. A batch waits for the latest PR's estimate. The numbers (three runs, one
 # minute, 20 seconds, 30 minutes) are the filer's proposal, not the player's.
+#
+# Nothing starts a pull request's tests but tools/request-ci.sh, which tools/land-prs.sh calls, so
+# one whose head shows no run for three minutes (NO_RUN_SECONDS) is reported as never asked for
+# instead of being waited on: a commit pushed after the ask is the usual way there.
 #
 # Quiet by default (inbox #1072 in gentle-walrus): the estimate on one line, then one result line
 # per PR and main's CI run; --verbose keeps the per-event lines. Every PR is confirmed: one failing PR does not end the script. A PR that cannot merge on its own
 # (auto-merge off, or not approved) or was closed is reported at once and not polled. Exits 0 when
 # every PR is MERGED (a PR already merged at the start is reported at once), and non-zero, naming
 # each failed PR and its reason (a red check, a conflict with main, closed unmerged, auto-merge
-# off, not approved, or the cap ran out). For each merged PR it prints the prune command, and once
+# off, not approved, its tests not asked for, or the cap ran out). For each merged PR it prints the prune command, and once
 # they are done, main's CI run on the last merge commit (or how to find it).
 #
 # Bash 3.2-safe, like the rest of tools/ -- see tools/lint.sh's own header.
@@ -41,7 +46,11 @@ MARGIN_SECONDS=60
 DEFAULT_MAX_POLL_MINUTES=30
 WORKFLOW_PATH=".github/workflows/ci.yml"
 REPO="JosuaKrause/nappy"
-VIEW_FIELDS="state,headRefName,url,mergeable,mergeStateStatus,autoMergeRequest,reviewDecision"
+VIEW_FIELDS="state,headRefName,url,mergeable,mergeStateStatus,autoMergeRequest,reviewDecision,statusCheckRollup"
+# How many shards of a pull request's run go side by side (`max-parallel` in ci.yml).
+PR_SHARDS_AT_ONCE=6
+# How long a head may show no run before it counts as never asked for: GitHub's list lags the ask.
+NO_RUN_SECONDS="${AWAIT_MERGE_NO_RUN_SECONDS:-180}"
 
 # Per-poll and per-event progress lines: printed only with --verbose, so a run that is read costs
 # little (inbox #1072 in gentle-walrus). The result lines at the end are always printed.
@@ -53,8 +62,8 @@ usage: tools/await-merge.sh [--help|-h] [--estimate-only] [--verbose] [--max-pol
 
 Waits for pull requests whose auto-merge is on (tools/land-prs.sh) to merge. It computes when their
 CI should end (for each unfinished job of the PR's latest ci.yml run, its start plus that job's
-shortest duration in the last three successful ci.yml runs on main; the latest over all jobs, minus
-one minute), sleeps until then, and polls every 20 seconds until every PR is MERGED. A batch waits
+shortest duration in the last three successful ci.yml runs on main, the shards six at once; the
+latest over all jobs, minus one minute), sleeps until then, and polls every 20 seconds until every PR is MERGED. A batch waits
 for the latest PR's estimate. Only reads GitHub.
 
 Quiet by default, so reading its output costs little: one line for the estimate at the start,
@@ -64,7 +73,7 @@ printing the tools/prune-merged.sh command for each and then main's CI run on th
 (the check that PRs touching different files are not wrong together); a PR already merged at the
 start is reported at once. A PR with auto-merge off, or not approved, is reported at once and not
 polled. Exits non-zero, naming each failed PR and the reason (a red check, a conflict with main,
-closed unmerged, auto-merge off, not approved, the cap ran out).
+closed unmerged, auto-merge off, not approved, no tests asked for on its head, the cap ran out).
 
   --estimate-only     Print each PR's estimate and the time the wait would end, and exit.
   --verbose           Also print every event as it happens (per-poll lines), for debugging.
@@ -122,6 +131,9 @@ fi
 command -v gh >/dev/null 2>&1 || { echo "gh not found" >&2; exit 1; }
 command -v jq >/dev/null 2>&1 || { echo "jq not found" >&2; exit 1; }
 
+# shellcheck source=tools/lib_pr_tests.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_pr_tests.sh"
+
 # The GitHub CLI's own standard error (its error text, and the "hint:" block version 2.107 prints
 # after a successful `gh pr view`) goes to this file, never into the JSON it printed on standard
 # output.
@@ -170,13 +182,19 @@ estimate_finish_epoch() {
     run_id="$(jq -r --arg p "$WORKFLOW_PATH" '[.workflow_runs[] | select(.path == $p)][0].id // empty' <<<"$runs")"
     [[ -n "$run_id" ]] || return 0
     jobs="$(gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" 2>/dev/null)" || return 0
-    jq -r --argjson h "$history" --argjson now "$now" --argjson margin "$MARGIN_SECONDS" '
+    jq -r --argjson h "$history" --argjson now "$now" --argjson margin "$MARGIN_SECONDS" \
+        --argjson atonce "$PR_SHARDS_AT_ONCE" '
         ([.jobs[] | $h[.name] | select(. != null)] | min) as $fallback
         | [.jobs[] | select(.status != "completed")
             | ((if .status == "in_progress" and .started_at != null
                 then (.started_at | fromdateiso8601) else $now end) as $start
               | ($h[.name] // $fallback) as $dur
-              | if $dur == null then empty else $start + $dur end)]
+              | if $dur == null then empty
+                else {shard: (.name | startswith("shards (")), end: ($start + $dur)} end)]
+        | ([.[] | select(.shard) | [.end - $now, 0] | max]
+            | if length == 0 then []
+              else [$now + ([max, (add / $atonce | floor)] | max)] end) as $shards
+        | ([.[] | select(.shard | not) | .end] + $shards)
         | if length == 0 then empty else (max - $margin) end' <<<"$jobs"
 }
 
@@ -331,6 +349,11 @@ while true; do
         if [[ -n "$reason" ]]; then
             note "PR #$n cannot merge on its own: $reason ($url)" >&2
             failures+=("#$n $reason")
+            continue
+        fi
+        if [[ "$(pr_tests_state "$info")" == none && "$(($(date +%s) - now))" -ge "$NO_RUN_SECONDS" ]]; then
+            note "PR #$n has no run of its tests on its head ($url)" >&2
+            failures+=("#$n its tests were not asked for on its head (tools/land-prs.sh $n)")
             continue
         fi
         still+=("$n"); still_branches+=("$branch")
