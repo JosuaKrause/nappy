@@ -89,9 +89,17 @@ fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
     let on_the_sidewalk = city.tile_to_world(Cell::new(6, 1));
     let on_the_road = city.tile_to_world(Cell::new(12, 2));
     for place in [on_the_sidewalk, on_the_road] {
-        moves.proposed.join(MoveProposal::new(false), place);
+        let mut keeps_on = MoveProposal::new(false);
+        // Whoever has no width is in nobody's way, and one who never moved is walked round by a plan.
+        keeps_on.use_body_radius(8.0);
+        let who = moves.proposed.join(keeps_on, place - Vec2::new(1.0, 0.0));
+        moves.keepers.gather(&moves.proposed);
+        let keeps_on = moves.proposed.the_move_mut(who).expect("it joined");
+        keeps_on.propose(place);
+        keeps_on.commit();
     }
-    let mut walker = a_body_at(on_the_sidewalk - Vec2::new(12.0, 0.0), &mut moves);
+    // A little beside him, since whoever comes straight on is only held back.
+    let mut walker = a_body_at(on_the_sidewalk - Vec2::new(12.0, 3.0), &mut moves);
     let mut car = a_body_at(on_the_road - Vec2::new(60.0, 0.0), &mut moves);
     for (body, seconds) in [(&walker, 0.1), (&car, 0.5)] {
         let step = body.now.velocity * seconds;

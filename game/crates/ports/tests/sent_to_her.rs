@@ -7,7 +7,8 @@
 use base::{Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetLattice, Vec2, tuning};
 use facts::{
     BodyOwner, CityDraft, Corridor, EventId, EventPlan, FireStreets, FoundCorridor, Gates,
-    GrownRoutes, Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteTree, RunState,
+    GrownRoutes, Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch, RouteTree,
+    RunState,
 };
 use ports::{
     AroundHer, AskedAgain, Comes, ComesBy, DaysPlans, DrawnStreet, EventNow, EventWord, FakeCity,
@@ -487,10 +488,20 @@ impl Street {
             .finish();
         let grid = Rc::new(ReachabilityGrid::build(&map, None));
         let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), &map);
+        // Her one route, from its far end to her: the whole of the sidewalk she is on.
+        let on_it = |x| Cell::new(x, 2);
+        let mut route: Vec<Cell> = (0..80)
+            .rev()
+            .map(|x| map.route_cells().cell_of(on_it(x)))
+            .collect();
+        route.dedup();
         let grown = GrownRoutes {
-            branches: Vec::new(),
+            branches: vec![RouteBranch {
+                area: Cell::default(),
+                routes: vec![route],
+            }],
             parents: OrderedMap::new(),
-            branches_of_node: OrderedMap::new(),
+            branches_of_node: (0..80).map(|x| (grid.node_at(on_it(x)), vec![0])).collect(),
             home_nodes: Vec::new(),
             home_street: None,
             streets: Vec::new(),
@@ -740,9 +751,7 @@ fn a_plan_left_behind_is_laid_again_with_the_route_and_the_role_of_its_new_place
     let walker = street.row(WALKS_A_BEAT);
     let [first, second] = street.two_places_for(&walker);
     let mut sender = Sender::default();
-    let id = street
-        .plans
-        .add(EventPlan::new(&walker, Vec2::new(f64::INFINITY, 0.0), &[]));
+    let id = street.plans.add(EventPlan::new(&walker, Vec2::INF, &[]));
     sender.on_her_way.push(id);
     sender.site_what_is_on_her_way(&mut street.around());
     assert_eq!(street.plans.plan(id).placed_at(), first.placed_at());
@@ -776,9 +785,7 @@ fn a_place_no_unit_has_drawn_is_offered_her_walk_before_one_that_was_left_empty(
     // The nearer one was drawn, and nothing stands there.
     street.book.places[0].0.record(None);
     let mut sender = Sender::default();
-    let id = street
-        .plans
-        .add(EventPlan::new(&walker, Vec2::new(f64::INFINITY, 0.0), &[]));
+    let id = street.plans.add(EventPlan::new(&walker, Vec2::INF, &[]));
     assert!(sender.lay_ahead(id, &mut street.around()));
     assert_eq!(street.plans.plan(id).placed_at(), farther.placed_at());
 }
@@ -899,9 +906,7 @@ fn what_she_never_met_is_lit_once_and_its_ground_given_back() {
         .expect("the days owe her some")
         .clone();
     street.two_places_for(&fire);
-    let id = street
-        .plans
-        .add(EventPlan::new(&fire, Vec2::new(f64::INFINITY, 0.0), &[]));
+    let id = street.plans.add(EventPlan::new(&fire, Vec2::INF, &[]));
     let mut sender = Sender::default();
     assert_eq!(
         sender.light_what_she_never_met(&mut street.around()),
