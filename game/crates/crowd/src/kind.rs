@@ -5,6 +5,9 @@ use base::{Cell, Color, GroundShape, Random, Vec2};
 use facts::{CityNow, HeldFor, Mover, Moves, WorldMap};
 use ports::{CrowdSeen, HerOnTheStreet, LaneBody, LaneNow, PastHerAnswer, RoadBefore, Streets};
 
+#[cfg(test)]
+mod tests;
+
 /// What sets a walker and a car apart: the body asks this at the points where the two differ. The body is lent for the
 /// call, so a kind keeps its own state and never the body. What a kind has nothing to say to has a body here that says
 /// nothing.

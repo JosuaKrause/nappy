@@ -4,20 +4,31 @@
 use super::*;
 use crate::walkers::Kit;
 use crate::{Arcs, Curbs};
-use base::{CitySizes, StreetId};
+use base::{CitySizes, GroundShape, HerGround, StreetId};
 use facts::{CityDraft, GateState, Gates, Moves, Today, TrafficSignals};
-use ports::{FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, PastHer, Pockets};
+use ports::{
+    AllThatLands, FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, Gives, HerOnTheStreet, Landed,
+    LaneNow, PastHer, PastHerAnswer, Pockets, RoadBefore,
+};
 use rows::EventCatalogue;
 
 /// Sidewalks and roads round blocks of buildings.
 pub(super) fn bare_streets() -> (StreetLattice, CityMap) {
-    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    streets_of(&CitySizes::of_the_game(), false)
+}
+
+/// Streets of these sizes; `painted` lays a crosswalk where a road runs over the other street's sidewalk.
+pub(super) fn streets_of(sizes: &CitySizes, painted: bool) -> (StreetLattice, CityMap) {
+    let lattice = StreetLattice::new(sizes, None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
         let at = lattice.offsets_at(tile);
-        let is_road = at.x >= 0 && lattice.up().is_road(i64::from(at.x))
-            || at.y >= 0 && lattice.across().is_road(i64::from(at.y));
-        if is_road {
+        let on_the_road_up = at.x >= 0 && lattice.up().is_road(i64::from(at.x));
+        let on_the_road_across = at.y >= 0 && lattice.across().is_road(i64::from(at.y));
+        let is_paint = painted && at.x >= 0 && at.y >= 0 && on_the_road_up != on_the_road_across;
+        if is_paint {
+            draft.set_tile(tile, TileType::Crossing);
+        } else if on_the_road_up || on_the_road_across {
             draft.set_tile(tile, TileType::Road);
         } else if at.x >= 0 || at.y >= 0 {
             draft.set_tile(tile, TileType::Sidewalk);
@@ -40,6 +51,7 @@ struct Street {
     focus: Option<Vec2>,
     camera: Option<a_shot::Camera>,
     view: ports::CrowdView,
+    lands: Option<AllThatLands>,
     kit: Kit,
     keeper: Keeper,
 }
@@ -65,7 +77,7 @@ macro_rules! around {
                 .camera
                 .as_ref()
                 .map(|camera| camera as &dyn CameraWay),
-            lands: None,
+            lands: $street.lands.as_ref(),
             makes: &$street.kit,
         }
     };
@@ -73,11 +85,19 @@ macro_rules! around {
 
 mod a_shot;
 mod day;
+mod morning;
 mod she;
+mod spy;
+mod still;
+mod told;
 
 impl Street {
     fn new() -> Self {
         let (lattice, map) = bare_streets();
+        Self::on(lattice, map)
+    }
+
+    fn on(lattice: StreetLattice, map: CityMap) -> Self {
         let rows = EventCatalogue::new(
             &EventCatalogue::shipped_charger_timing(),
             &Rc::new(lattice.clone()),
@@ -97,6 +117,7 @@ impl Street {
             focus: None,
             camera: None,
             view: ports::CrowdView::default(),
+            lands: None,
             kit,
             keeper,
             map,
