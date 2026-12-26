@@ -16,8 +16,9 @@ it can go**, and only pictures and clips ever go. What a folder has to prove (`l
    step, current document, open item, other folder's script or data, or open pull request names it.
 
 And a person has read it: `tools/evidence-deletion-read.tsv` has a line for each capture that goes, with its
-files, commit, command and what the papers say of who saw it, which no search can settle. A line is checked
-against the folder and holds only while the folder and what is written about it stay as they were read.
+files, commit, command and what the papers say of who saw it, which no search can settle, and the reader has
+looked at the pictures' own build lines. A line is checked against the folder and holds only while the folder
+and what is written about it stay as they were read.
 
 Records keep nothing: a deleted picture they link gets its link by commit.
 
@@ -135,11 +136,13 @@ def names_and_texts(folder: Folder) -> list[tuple[str, str]]:
 
 
 def versions(folder: Folder) -> dict[str, str]:
-    """The commits that a clean version in the folder names, each with the file or run that names it."""
+    """The commits that a clean version in the folder names, each with that version and the file it stands in, a
+    log before a paper and a paper before a file's name."""
     found: dict[str, str] = {}
-    for path, text in names_and_texts(folder):
+    texts_first = sorted(folder.texts.items(), key=lambda item: (item[0].endswith(".md"), item[0]))
+    for path, text in [*texts_first, *names_and_texts(folder)]:
         for match in VERSION.finditer(text):
-            found.setdefault(match.group(1), path)
+            found.setdefault(match.group(1), f"`{match.group(0)}` in {path}")
     return found
 
 
@@ -169,10 +172,8 @@ def lacking(folder: Folder, known: Known) -> list[str]:
     if folder.name in known.held:
         found.append(f"4: {known.held[folder.name]}")
     written = papers(folder)
-    if not written:
-        found.append("1: it has no paper")
-    elif not COMMAND.search(written):
-        found.append("1: its papers write no command that draws the game")
+    if not COMMAND.search(written):
+        found.append(f"1: {'its papers write no command that draws the game' if written else 'it has no paper'}")
     scripts = [f.path for f in folder.files if suffix(f.path) in SCRIPTS]
     if scripts:
         found.append(f"1: what its script {scripts[0]} reads is not known")
@@ -226,7 +227,8 @@ def names_in(text: str, folders: Iterable[str]) -> set[str]:
     return {
         name
         for name in folders
-        if (name in tokens if DATED.search(name) else f"evidence/{name}" in text) or (starts and name.startswith(starts))
+        if (name in tokens if DATED.search(name) else f"evidence/{name}" in text)
+        or (starts and name.startswith(starts))
     }
 
 
@@ -441,7 +443,7 @@ PROOFS = {
     "2": "a clean checkout",
     "3": "that nobody was asked about it",
     "4": "that it is old and nothing needs it",
-    "read": "the reading: the search finds nothing against it, and nobody has found all of it proven",
+    "read": "the reading, by a person who found all of it proven",
 }
 
 
@@ -453,7 +455,7 @@ def render(found: Survey) -> str:
         "# The evidence that can be made again: the table",
         "",
         f"**{gone:.1f} MB in {gone_count} files go, {size - gone:.1f} MB in {count - gone_count} files stay. "
-        "Nothing you gave and nothing you were asked about is among what goes.**",
+        "Nothing you gave is among what goes, and nothing that any text still shows you were asked about.**",
         "",
         "Everything stays unless its folder proves that it can go, and only pictures and clips go. Nothing is "
         "deleted by this table. It is read from commit "
@@ -464,39 +466,40 @@ def render(found: Survey) -> str:
         "",
         "## Folders with files that go, and what proves it",
         "",
-        "One line for each capture. No playtest, review item, inbox note or text of the page of pictures names "
-        "any of these folders, and nothing else needs one; the last column is what a reader found.",
+        "One line for each capture. No playtest, review item, inbox note or text of the page of pictures that "
+        "is left names any of these folders, and nothing else needs one; the last column is what a reader found.",
         "",
-        "| folder | files that go | MB | 1: the commit, and the command | 2: the clean version is in | 3: read |",
+        "| folder | files that go | MB | 1: the commit, and the command | 2: the clean version | 3: read |",
         "|---|---|---:|---|---|---|",
     ]
     folders = {folder.name: folder for folder in found.folders}
     for name in found.goes:
         for reading in found.known.readings[name]:
             mb, files = total(proven(folders[name], [reading]))
-            clean = next(p for c, p in versions(folders[name]).items() if reading.commit.startswith(c))
+            clean = next(says for c, says in versions(folders[name]).items() if reading.commit.startswith(c))
             patterns = ", ".join(f"`{pattern}`" for pattern in reading.goes)
             out.append(
                 f"| {name} | {files}: {cell(patterns)} | {mb:.1f} | {reading.commit}, `{cell(reading.command)}` | "
-                f"`{clean}` | {cell(reading.found)} |"
+                f"{cell(clean)} | {cell(reading.found)} |"
             )
 
     kept = [folder for folder in found.folders if folder.name not in found.goes]
-    first: dict[str, list[Folder]] = {}
-    for folder in kept:
-        first.setdefault(min(lack.split(":")[0] for lack in found.lacks[folder.name]), []).append(folder)
     out += [
         "",
         "## What the folders that stay lack",
         "",
-        "Each folder is counted once, under the first proof it lacks; most lack more than one.",
+        "A folder is counted under every proof it lacks. The last two columns are the folders that lack this one "
+        "alone, the reading aside, which a folder is given once it lacks nothing else.",
         "",
-        "| the first proof it lacks | folders | MB |",
-        "|---|---:|---:|",
+        "| the proof | folders that lack it | MB | that lack it alone | MB |",
+        "|---|---:|---:|---:|---:|",
     ]
-    for proof, lacking_it in sorted(first.items()):
-        mb, _ = total(f for folder in lacking_it for f in folder.files)
-        out.append(f"| {proof}: {PROOFS[proof]} | {len(lacking_it)} | {mb:.1f} |")
+    lacks = {folder.name: {lack.split(":")[0] for lack in found.lacks[folder.name]} for folder in kept}
+    for proof, words in PROOFS.items():
+        lacking_it = [folder for folder in kept if proof in lacks[folder.name]]
+        alone = [folder for folder in lacking_it if lacks[folder.name] <= {proof, "read"}]
+        sizes = [total(f for folder in some for f in folder.files)[0] for some in (lacking_it, alone)]
+        out.append(f"| {proof}: {words} | {len(lacking_it)} | {sizes[0]:.1f} | {len(alone)} | {sizes[1]:.1f} |")
     out += ["", "## Folders that stay", "", "The largest first.", "", "| folder | MB | files | lacks |"]
     out.append("|---|---:|---:|---|")
     for folder in sorted(kept, key=lambda folder: (-total(folder.files)[0], folder.name)):
