@@ -5,7 +5,7 @@
 #
 #   tools/game.sh check            # what has to hold before a part is handed in
 #   tools/game.sh check walkers    # the same for one crate
-#   tools/game.sh test walkers     # its tests alone
+#   tools/game.sh test crowd     # its tests alone
 #
 # **What is unpacked is what was checked.** game/rust-toolchain.sha256 names every archive with its checksum;
 # each is downloaded, held to it and unpacked here, and no installer fetches anything of its own. The
@@ -49,7 +49,7 @@ The first use installs Rust into NAPPY_RUST_TOOLS (default: nappy-rust in XDG_CA
 bounds how many compilers run side by side.
 
   tools/game.sh check
-  tools/game.sh test walkers
+  tools/game.sh test crowd
 USAGE
 }
 

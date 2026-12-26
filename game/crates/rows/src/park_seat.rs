@@ -47,6 +47,18 @@ pub fn drawn(way: &str) -> Rect {
     of(DRAWN, way)
 }
 
+/// The middle of the bench on each of its pictures, and on that of the shadow it throws empty.
+pub const BENCH_GROUND: Vec2 = Vec2::new(25.0, 34.0);
+pub const BENCH_SHADOW_GROUND: Vec2 = Vec2::new(36.0, 15.0);
+
+/// The bench facing `way`, and its shadow while nobody sits on it; somebody's shadow has the bench's in it.
+pub fn bench_picture(way: &str) -> String {
+    format!("illustrated/park-benches/bench_{way}")
+}
+pub fn bench_shadow(way: &str) -> String {
+    format!("illustrated/long-shadows/bench_{way}")
+}
+
 /// The rect of `table` for `way`, one of `FACES`.
 fn of(table: &[(&str, Rect)], way: &str) -> Rect {
     table
