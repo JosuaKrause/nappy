@@ -2,7 +2,9 @@
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/events/simulation/views/event_pictures.gd`.
 
-use crate::{barrier_kit, car_crash, event_def, sidewalk_filling, sidewalk_people, site_crew};
+use crate::{
+    PictureSizes, barrier_kit, car_crash, event_def, sidewalk_filling, sidewalk_people, site_crew,
+};
 use base::{OrderedMap, Rect, Vec2};
 
 pub const CAT_CROUCHED: &str = "events/cat_crouched";
@@ -21,7 +23,7 @@ pub const MOUSE_B: &str = "events/mouse_b";
 pub const PROTESTER: &str = "events/protester";
 
 /// The eight pointing poses, one per 45° bearing sector — see `protester_texture()`. Ordered clockwise from
-/// north to match `RunTrace::compass()`'s own bearing convention.
+/// north to match `run_trace::compass()`'s own bearing convention.
 pub const PROTESTER_POINT_N: &str = "events/protester_point_n";
 
 pub const PROTESTER_POINT_NE: &str = "events/protester_point_ne";
@@ -674,13 +676,13 @@ pub fn largest_mark_rect() -> Rect {
 /// A picture's own size, answered from the region table with nothing acquired and no texture loaded — what the
 /// layout arithmetic around a spread, a café rank, a protest rank or a badge needs, as a `Vec2` like a
 /// texture's `get_size()`.
-pub fn native_size(picture: &'static str) -> Vec2 {
+pub fn native_size(sizes: &PictureSizes, picture: &str) -> Vec2 {
     todo!()
 }
 
 /// Where the held passer-by's feet stand from the man's when the view `view` is drawn `mirrored` (a west sector
 /// mirrors its east-authored partner about the man's feet, so the x of the offset turns).
-pub fn held_feet(view: &'static str, mirrored: bool) -> Vec2 {
+pub fn held_feet(view: &str, mirrored: bool) -> Vec2 {
     todo!()
 }
 
@@ -733,7 +735,7 @@ pub fn lies_where_it_ran(look: event_def::Look) -> bool {
 /// `PROTESTER`: a chalk mark is findable without pointing, and the other tasks need it
 /// (M65-a-protester-points-at-the-objective).
 ///
-/// The bearing is `RunTrace::compass()`'s own arithmetic — clockwise from north (`-y`), through east (`+x`) at
+/// The bearing is `run_trace::compass()`'s own arithmetic — clockwise from north (`-y`), through east (`+x`) at
 /// 90° — rounded to the nearest of the eight 45° sectors the poses were drawn for.
 pub fn protester_texture(from: Vec2, objective: Vec2) -> String {
     todo!()

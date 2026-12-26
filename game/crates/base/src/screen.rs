@@ -1,6 +1,7 @@
 //! The size the screen is drawn for, and how a turned phone maps onto it.
 //!
-//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/ui/screen_orientation.gd`, `src/ui/button_geometry.gd`.
+//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/ui/screen_orientation.gd`, `src/ui/button_geometry.gd`,
+//! `src/ui/touch_controls.gd`.
 
 use crate::{Rect, Vec2};
 
@@ -39,3 +40,20 @@ pub fn margin_rect(drawn: Rect) -> Rect {
 pub fn contains(point: Vec2, center: Vec2, visual_radius: f64) -> bool {
     todo!()
 }
+
+/// How soon a second press has to land to read as a double, in seconds.
+pub const DOUBLE_TAP_SECONDS: f64 = 0.35;
+
+/// The two fixed points `Mode::JOYSTICK` aims from — see the class doc's own paragraph on why the two modes
+/// disagree here. *(2026-09-06, the player: "define two points equally apart from the border on each side (same
+/// distance from top/bottom/and its own side)".)* M83 put each the same distance from the top, the bottom and
+/// its own side, which made that distance 360 in the 1280x720 design box — `(360, 360)` and `(920, 360)`.
+/// *(2026-09-07: "Move the center of the focal points 1/3 towards the sides and 1/3 towards the bottom of the
+/// screen.")* A third of the remaining gap to each edge is 120px, so `(240, 480)` and `(1040, 480)`. The title
+/// draws its two joystick buttons on these same points, so the button pressed is where that side's ring
+/// appears. Authored in **design space**, not world space: they are a fixed place on the glass, not a place in
+/// the city, so they have to make the same design→presented→world trip a raw touch's own position does — see
+/// `_on_tap()`'s own doc.
+pub const FOCUS_LEFT: Vec2 = Vec2::new(240.0, 480.0);
+
+pub const FOCUS_RIGHT: Vec2 = Vec2::new(1040.0, 480.0);

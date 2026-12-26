@@ -1,7 +1,6 @@
 //! Shared enums.
 //!
-//! These live outside the autoloads because autoload names cannot also be `class_name` types, and
-//! signals/exports need real types to annotate.
+//! What more than one part has to tell apart: the day's phase, a tile's kind, what a block is for.
 //!
 //! Replaces `src/game_enums.gd`.
 

@@ -79,7 +79,7 @@ impl ThoughtSpec {
     }
 
     /// The key of what she calls the thing, empty where the row has not said (`called()`).
-    pub fn called_as(&self) -> String {
+    pub fn called_as(&self) -> &'static str {
         todo!()
     }
 

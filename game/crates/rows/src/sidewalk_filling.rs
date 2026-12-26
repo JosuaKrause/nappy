@@ -89,7 +89,7 @@ impl SidewalkFilling {
     }
 
     /// The row named `thing`.
-    pub fn of(thing: &'static str) -> Self {
+    pub fn of(thing: &str) -> Self {
         todo!()
     }
 
@@ -138,7 +138,7 @@ impl SidewalkFilling {
     }
 
     /// The picture that stands for it at any size, in a badge or a thought.
-    pub fn icon(&self) -> String {
+    pub fn icon(&self) -> &'static str {
         todo!()
     }
 
@@ -148,7 +148,7 @@ impl SidewalkFilling {
     }
 
     /// Every picture it is drawn from and the one that stands for it, shadows and people apart.
-    pub fn pictures(&self) -> &[&'static str] {
+    pub fn pictures(&self) -> Vec<String> {
         todo!()
     }
 }

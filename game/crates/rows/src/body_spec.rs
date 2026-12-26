@@ -172,8 +172,7 @@ pub const NARROWEST_HALF_RUN: f64 = 11.0;
 #[derive(Clone, Debug)]
 pub struct BodySpec {
     /// The ground shape its shadow and its solid body are both derived from, or `None` for a row with no
-    /// picture. A plain `var`, since `GroundShape` is a `RefCounted` and cannot export; nothing changes a shape
-    /// in place, so a value shares it.
+    /// picture.
     shape: Option<GroundShape>,
     /// Whether anything stops her here: a footprint has a shape and no body. Starts as `false`.
     solid: bool,
@@ -417,7 +416,7 @@ impl BodySpec {
 
     /// Its ground shape: the datum its shadow and its solid body are both derived from, or `None` for a row
     /// with no picture.
-    pub fn ground_shape(&self) -> GroundShape {
+    pub fn ground_shape(&self) -> Option<GroundShape> {
         todo!()
     }
 
@@ -471,7 +470,7 @@ impl BodySpec {
 
     /// Its ground as seen on a street running up the screen where `runs_up`, and on one running across
     /// otherwise: the same shape on both for every body but a vehicle's.
-    pub fn shape_on(&self, runs_up: bool) -> GroundShape {
+    pub fn shape_on(&self, runs_up: bool) -> Option<GroundShape> {
         todo!()
     }
 

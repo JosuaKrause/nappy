@@ -13,7 +13,7 @@ use base::Vec2;
 /// Data, with no scene: the pictures are named and never loaded.
 #[derive(Clone, Debug)]
 pub struct PlacePerson {
-    named: &'static str,
+    named: String,
     middle: Vec2,
     shown: Vec<i64>,
     step: f64,
@@ -29,7 +29,7 @@ impl PlacePerson {
     ///
     /// Where a caller has none of its own: `begins` is `0`.
     pub fn new(
-        named: &'static str,
+        named: String,
         middle_of_the_ground: Vec2,
         shown_in_a_round: &[i64],
         step: f64,
@@ -69,7 +69,7 @@ impl PlacePerson {
     }
 
     /// Every picture of theirs, shadows apart.
-    pub fn pictures(&self) -> Vec<&'static str> {
+    pub fn pictures(&self) -> Vec<String> {
         todo!()
     }
 

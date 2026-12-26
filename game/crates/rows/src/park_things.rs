@@ -302,7 +302,7 @@ pub const REEDS: &[(&str, Vec2)] = &[
 /// The picture of the thing called `thing`, one of `GROUND`'s names that is a picture's own: `statue`,
 /// `park_lamp`, `park_lamp_lit`, `park_lamp_glass` (the lit glass alone, to lay over the lit lamp in its own
 /// color), `pond`, `round_wide`.
-pub fn picture(thing: &'static str) -> String {
+pub fn picture(thing: &str) -> String {
     todo!()
 }
 
@@ -335,17 +335,17 @@ pub fn hedge_shadow(links: i64, low: bool, long: f64, under_a_corner: bool) -> S
 }
 
 /// The moving water of `fountain` or `fountain_large`, laid over it.
-pub fn water(fountain: &'static str, frame: i64) -> String {
+pub fn water(fountain: &str, frame: i64) -> String {
     todo!()
 }
 
 /// One picture of the breath of wind `breath`, laid over the pond.
-pub fn ripple(breath: &'static str, frame: i64) -> String {
+pub fn ripple(breath: &str, frame: i64) -> String {
     todo!()
 }
 
 /// The opening of the wide round toward `side` (`n`, `s`, `w`, `e`), laid over it where a path meets it.
-pub fn opening(side: &'static str) -> String {
+pub fn opening(side: &str) -> String {
     todo!()
 }
 
@@ -353,41 +353,41 @@ pub fn opening(side: &'static str) -> String {
 /// length from post to post: `first` with its ground point at the western or northern end of the gap and `last`
 /// with its own at the other end; between them `middle`, laid by its western or northern end as often as it
 /// fits and then cut; and over them `path`, where the path leaves it, at the path's middle.
-pub fn way_in(side: &'static str, part: &'static str) -> String {
+pub fn way_in(side: &str, part: &str) -> String {
     todo!()
 }
 
 /// The clump of reeds `clump`, a thing of its own that stands before whoever is north of it.
-pub fn reeds(clump: &'static str) -> String {
+pub fn reeds(clump: &str) -> String {
     todo!()
 }
 
 /// What the thing `thing` of `FEET` is drawn over, from its ground point; a tree's is `tree_drawn()`.
-pub fn drawn(thing: &'static str) -> Rect {
+pub fn drawn(thing: &str) -> Rect {
     todo!()
 }
 
 /// What the tree `kind` of `TREES` is drawn over, from its ground point.
-pub fn tree_drawn(kind: &'static str) -> Rect {
+pub fn tree_drawn(kind: &str) -> Rect {
     todo!()
 }
 
 /// Whether the picture of the tree `kind` lies over the point `at` from its ground point, crown and trunk
 /// alike.
-pub fn tree_covers(kind: &'static str, at: Vec2) -> bool {
+pub fn tree_covers(kind: &str, at: Vec2) -> bool {
     todo!()
 }
 
-pub fn shadow(thing: &'static str) -> String {
+pub fn shadow(thing: &str) -> String {
     todo!()
 }
 
 /// The ground point on the picture `region`, in px from its top left corner.
-pub fn ground(region: &'static str) -> Vec2 {
+pub fn ground(region: &str) -> Vec2 {
     todo!()
 }
 
 /// The ground point on the shadow `region`.
-pub fn shadow_ground(region: &'static str) -> Vec2 {
+pub fn shadow_ground(region: &str) -> Vec2 {
     todo!()
 }

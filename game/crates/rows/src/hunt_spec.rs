@@ -28,8 +28,8 @@ pub enum Rung {
 /// value: built once by a factory, never changed, held by the cold row and by its heated copy alike.
 ///
 /// Its numbers are the row's; when it starts and how far off it notices her are the rung's
-/// (`EventDef::HEAT_INVESTIGATES_LEVEL` and `EventDef::HEAT_INVESTIGATE_WITHIN` for `PRESSES`,
-/// `EventDef::HEAT_HUNTS_LEVEL` and `EventDef::HEAT_HUNTS_WITHIN` for `HUNTS`).
+/// (`event_def::HEAT_INVESTIGATES_LEVEL` and `event_def::HEAT_INVESTIGATE_WITHIN` for `PRESSES`,
+/// `event_def::HEAT_HUNTS_LEVEL` and `event_def::HEAT_HUNTS_WITHIN` for `HUNTS`).
 #[derive(Clone, Debug)]
 pub struct HuntSpec {
     /// Starts as `Rung::Hunts`.
@@ -144,7 +144,7 @@ impl HuntSpec {
     }
 
     /// How the hunting copy pursues her, or `None` for a vehicle that lets men out.
-    pub fn pursuit(&self) -> &PursuitSpec {
+    pub fn pursuit(&self) -> Option<&PursuitSpec> {
         todo!()
     }
 
@@ -170,12 +170,12 @@ impl HuntSpec {
     }
 
     /// How the men it lets out take a passer-by, or `None` when they come for her.
-    pub fn take(&self) -> &TakeSpec {
+    pub fn take(&self) -> Option<&TakeSpec> {
         todo!()
     }
 
     /// What the counter calls the men it lets out, or "" when it calls them by their row.
-    pub fn its_men_counted_as(&self) -> String {
+    pub fn its_men_counted_as(&self) -> &'static str {
         todo!()
     }
 

@@ -30,7 +30,8 @@ pub const OVER_OFFSET: Vec2 = Vec2::new(4.0, 0.0);
 /// How many ways a sheet is torn.
 pub const TEARS: i64 = city_kit::TEARS;
 
-/// The sheet of `kind` as `PosterState` holds it: whole, or torn the `tear`th way. The wanted notice has both
+/// The sheet of `kind` as `PosterState` holds it: whole for a `tear` of -1
+/// (`PosterState.INTACT`), or torn the `tear`th way. The wanted notice has both
 /// faces crossed out once the neighbor was taken.
 pub fn part_for(kind: i64, tear: i64, neighbor_taken: bool) -> city_kit::Part {
     todo!()

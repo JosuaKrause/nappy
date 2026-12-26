@@ -1,6 +1,7 @@
 //! Names of pictures and of the sheets they are on, and the few sizes that go with them, which more than one part asks for.
 //!
-//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/player/hints/thought_bubble.gd`, `src/ui/help_text.gd`, `src/interior/building_rooms.gd`, `src/city/fixture_sprite.gd`, `src/city/park_figure.gd`, `src/resistance/carried_poles.gd`, `src/routes/closure_marker.gd`, `src/routes/park_fence_marker.gd`, `src/city/prop.gd`, `src/city/city.gd`, `src/city/poster_walls.gd`, `src/resistance/contact_point.gd`, `src/telemetry/telemetry_map.gd`, `src/player/hints/back_to_route_watcher.gd`, `src/player/hints/walk_through_hut_watcher.gd`, `src/events/model/way_confirmation.gd`.
+//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/player/hints/thought_bubble.gd`, `src/ui/help_text.gd`, `src/interior/building_rooms.gd`, `src/city/fixture_sprite.gd`, `src/city/park_figure.gd`, `src/resistance/carried_poles.gd`, `src/routes/closure_marker.gd`, `src/routes/park_fence_marker.gd`, `src/city/prop.gd`, `src/city/city.gd`, `src/city/poster_walls.gd`, `src/resistance/contact_point.gd`, `src/telemetry/telemetry_map.gd`, `src/player/hints/back_to_route_watcher.gd`, `src/player/hints/walk_through_hut_watcher.gd`, `src/events/model/way_confirmation.gd`,
+//! `src/city/graffiti_places.gd`, `src/events/simulation/event_instance.gd`, `src/player/pushing_figure.gd`.
 
 use base::{Color, Rect, her_numbers, tuning};
 
@@ -91,3 +92,18 @@ pub const HUT: &str = "hut";
 /// Every how many tiles of the way the units round it are drawn: every tile of the way is then within half this
 /// of one drawn round.
 pub const STEP: i64 = 8;
+
+/// The most pixels a sign is shifted along the wall either way, a whole number, so tags do not sit in line: a
+/// sign stands on the bare wall between two parts, which leaves it no more.
+pub const MOST_SHIFT: i64 = 2;
+
+/// `logged_name()` for a row id and a pelican choice that may not have an instance yet — a warning still up
+/// (`PendingWarning::logged_name()`).
+pub fn named_for_the_log(id: &str, pelican: bool) -> String {
+    todo!()
+}
+
+/// The region of the stroller facing `sector` with its wheels as they start.
+pub fn stroller_region(sector: i64) -> String {
+    todo!()
+}

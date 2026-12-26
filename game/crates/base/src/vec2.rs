@@ -65,7 +65,7 @@ impl Vec2 {
     }
 
     /// The same way, one long; [`Vec2::ZERO`] stays so. Each part is divided by the length, never multiplied by
-    /// one over it.
+    /// one over it. A way that is not finite gives [`Vec2::ZERO`].
     pub fn normalized(self) -> Self {
         todo!()
     }
@@ -114,7 +114,7 @@ impl Vec2 {
         todo!()
     }
 
-    /// The same way, no longer than `longest`.
+    /// The same way, no longer than `longest`: where it is longer, `self / length * longest` in this order.
     pub fn limit_length(self, longest: f64) -> Self {
         todo!()
     }
@@ -124,12 +124,13 @@ impl Vec2 {
         todo!()
     }
 
-    /// `by` px nearer to `other`, and exactly there once it is that near (or within `0.00001`).
+    /// `by` px nearer to `other`, and exactly there once it is that near (or within `0.00001`): `self + d / length * by`
+    /// with `d` the way there.
     pub fn move_toward(self, other: Self, by: f64) -> Self {
         todo!()
     }
 
-    /// This way as far as it runs along `other`.
+    /// This way as far as it runs along `other`: `other * (self.dot(other) / other.length_squared())`.
     pub fn project(self, other: Self) -> Self {
         todo!()
     }
@@ -159,6 +160,8 @@ impl Vec2 {
         todo!()
     }
 
+    /// Each part to the nearest multiple of `step`'s: widened to 64 bits, snapped by `floats::snappedf` and narrowed again,
+    /// since the engine snaps in 64 alone. In 32 bits the last digit comes out otherwise.
     pub fn snapped(self, step: Self) -> Self {
         todo!()
     }
@@ -175,7 +178,7 @@ impl Vec2 {
         todo!()
     }
 
-    /// Both parts the same or nearer than Godot's `CMP_EPSILON` share of the first: `Math::is_equal_approx` in 32 bits.
+    /// Both parts one number, or nearer than the **greater** of `CMP_EPSILON` and that share of the first's size, in 32 bits.
     pub fn is_equal_approx(self, other: Self) -> bool {
         todo!()
     }

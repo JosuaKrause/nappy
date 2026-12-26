@@ -56,8 +56,8 @@ pub const CHARGER_WARNING: f64 = 1.75;
 
 /// **How far every charger notices her against the radius its row is written with**: a factor on every written
 /// notice radius (`ChargerTiming::notice()`), the waiting dog's 130px, the alley robber's 180px (and every man
-/// drawn as him), the hunting roadblock's guard's and the hunting vans' `EventDef::HEAT_HUNTS_WITHIN` and the
-/// investigating patrol's `EventDef::HEAT_INVESTIGATE_WITHIN`, since the player found 180px way too small for a
+/// drawn as him), the hunting roadblock's guard's and the hunting vans' `event_def::HEAT_HUNTS_WITHIN` and the
+/// investigating patrol's `event_def::HEAT_INVESTIGATE_WITHIN`, since the player found 180px way too small for a
 /// charger to notice her within, in general (curly-moose #803). Played with `CHARGER_WARNING`, and as wide as
 /// that warning lets it be: the warning still runs out with her out of his radius in every walk
 /// `tests/probes/charger_warning.gd` takes. The run plays it through `ChargerTiming`, so `--chargers` can try
@@ -220,13 +220,13 @@ pub const VAN_BODY_HALF_LENGTH: f64 = 10.0;
 /// decay). Measured (`tests/probes/brisk_marmot_van_cost.gd`).
 pub const VAN_PEAK: f64 = 9.5;
 
-/// The van's telegraph, over the 3.1s `tuning::validate_event()` asks of a row at this speed and field. The van
+/// The van's telegraph, over the 3.1s `tuning::unfair_warning_for()` asks of a row at this speed and field. The van
 /// that is sent is warned of by its badge instead (`SentAhead::warned_first()`).
 pub const VAN_TELEGRAPH: f64 = 4.4;
 
 /// The lowered boom's body is the arm: a capsule laid across the street (`BodySpec::across_its_street()`), its
 /// spine reaching from either side of the gate's ground point to the rounding's start and rounded by 12px, so
-/// it reaches half the road either way (`BodySpec::Span::ROAD`): 48px on a road of 96px, with a spine 36px
+/// it reaches half the road either way (`BodySpec::Span::Road`): 48px on a road of 96px, with a spine 36px
 /// either side (64 and 52 on a road of 128). **Flat along the arm**: her centre stands at most 38px off the
 /// street's middle between the two huts' bodies on a street running across (each stands 84px off and reaches
 /// 32, and her body is 14px; 58px on a street running up, its huts 104px off), so every point she can press the
@@ -238,6 +238,15 @@ pub const VAN_TELEGRAPH: f64 = 4.4;
 /// roads has a picture of its own (`BarrierKit::boom()`).
 pub const CHECKPOINT_BOOM_RADIUS: f64 = 12.0;
 
+/// Which of the men on foot gets out of a vehicle: what tells one of `EventCatalogue::man_out_of()`'s rows from another.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct ManOutOf {
+    row: &'static str,
+    catch_is_a_stop: bool,
+    keeps_his_least_gap: bool,
+    warns_by_his_hand_alone: bool,
+}
+
 /// Every event in the game, defined in code: reviewable in a diff, validated on load, and assertable over the
 /// whole catalogue in a test. See docs/EVENTS.md for the catalogue table and the reasoning behind each row.
 #[derive(Clone, Debug)]
@@ -248,21 +257,21 @@ pub struct EventCatalogue {
     /// How the city's streets are laid out: what every row that is measured by a street is built from.
     lattice: Rc<StreetLattice>,
     all: Vec<Rc<EventDef>>,
-    /// Derived rows, keyed `"<id>|<level>"`. See `heated()`.
-    hot: OrderedMap<&'static str, EventDef>,
+    /// Every row at every level of heat it answers to, keyed by its id and the level. See `heated()`.
+    hot: OrderedMap<(&'static str, i64), Rc<EventDef>>,
     /// The building's three derived rows, built once. See `building_fire()`, `explosion_outside()` and
     /// `building_rat()`.
-    building_fire: Option<EventDef>,
-    building_rat: Option<EventDef>,
-    explosion_outside: Option<EventDef>,
-    escape_van: Option<EventDef>,
-    lesson_dog: Option<EventDef>,
-    task_guard: Option<EventDef>,
+    building_fire: Rc<EventDef>,
+    building_rat: Rc<EventDef>,
+    explosion_outside: Rc<EventDef>,
+    escape_van: Rc<EventDef>,
+    lesson_dog: Rc<EventDef>,
+    task_guard: Rc<EventDef>,
     /// Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id, whether his
     /// catch is a stop, whether he keeps his least gap and whether he warns by his raised hand alone. See
     /// `man_out_of()`.
-    men_out_of_vehicles: OrderedMap<&'static str, EventDef>,
-    task_guard_sent: Option<EventDef>,
+    men_out_of_vehicles: OrderedMap<ManOutOf, Rc<EventDef>>,
+    task_guard_sent: Rc<EventDef>,
     /// **What an explosion leaves in the road, one lane wide**, and it stays there for the rest of the sequence
     /// like `impact_crater`: `duration` 0, silent, solid, and its radii `barricade`'s for the same reason as
     /// that row's.
@@ -280,16 +289,19 @@ pub struct EventCatalogue {
     /// **The body is the picture**, as `impact_crater`'s: `point(16)` is half the picture's width, so the
     /// ground she cannot walk on is the hole she can see. Built once, so the row the explosion leaves
     /// (`Aftermath::then()`) is this catalogue's own `lane_crater`, the very row `by_id()` answers.
-    the_lane_crater: Option<EventDef>,
+    the_lane_crater: Rc<EventDef>,
 }
 
 impl EventCatalogue {
-    /// **A catalogue whose every row is built from `chargers`**, each row built and validated on the first ask.
-    /// The composition root (`main.configure()`) makes the run's once, from `RunConfig::charger_timing()`, and
-    /// hands it to every reader of a row, since a run can play its chargers at another timing (`--chargers`,
-    /// `?chargers=`) and a reader that made its own would play those rows at the wrong one. A suite makes one
-    /// at a timing of its own to ask what it builds. `lattice` is how the streets of the run's city are laid
-    /// out, the one its maps are made with, since a band across a street is as wide as the street.
+    /// Builds every row there is, the ones made out of another included: the heated, the man out of each vehicle in each
+    /// of his ways, the building's, the lesson's and the task's. **Nothing is made on being asked**, so a catalogue is
+    /// only read afterwards and every question answers the same `Rc`. The composition root makes the run's once, from
+    /// `RunConfig::charger_timing()`, and hands it to every reader of a row: one that made its own would play the chargers at
+    /// another timing. `lattice` is how the streets of the run's city are laid out, the one its map is made with, since a
+    /// band across a street is as wide as the street. The explosion is handed the catalogue's own crater,
+    /// so the row it leaves is the row `by_id()` answers.
+    ///
+    /// It stops the program on a row that `EventDef::validate()` has anything to say of.
     pub fn new(chargers: &ChargerTiming, lattice: &Rc<StreetLattice>) -> Self {
         todo!()
     }
@@ -324,8 +336,7 @@ impl EventCatalogue {
     }
 
     /// Every heat level a run can reach. Progress runs 0..`RESISTANCE_GOAL`; a task completed past the goal
-    /// adds nothing, because full heat is the qualification rather than the last errand. A function rather than
-    /// a `const`, because an autoload's constant is not available at parse time.
+    /// adds nothing, because full heat is the qualification rather than the last errand.
     pub fn heat_levels() -> i64 {
         todo!()
     }
@@ -496,7 +507,7 @@ impl EventCatalogue {
     /// whatever she does, and first shows that he is about to: he stands where he got out in his alert pose
     /// (`PursuitSpec::stands_for_its_notice()`) for `tuning::WARNING_ALONE_MAX`, the second an off-screen
     /// charger's badge is up alone, his lunge never firing early, and then he chases under the pursuit contract
-    /// (`tuning::validate_pursuit()`, which `all()` holds this copy to on load). Every other number is his own
+    /// (`tuning::unfair_in_pursuit()`, which `all()` holds this copy to on load). Every other number is his own
     /// row's.
     ///
     /// **Out of a vehicle whose hunt keeps his least gap** (`EventDef::keeps_its_mens_least_gap()`, the

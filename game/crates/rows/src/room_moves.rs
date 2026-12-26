@@ -235,17 +235,17 @@ pub fn glass_of(look: city_kit::WindowLook, barred: bool) -> Piece {
 /// window's picture.
 #[derive(Clone, Debug)]
 pub struct Piece {
-    picture: &'static str,
+    picture: String,
     part: Rect,
     corner: Vec2,
 }
 
 impl Piece {
-    pub fn new(picture_of_it: &'static str, part_of_it: Rect, corner_on_the_window: Vec2) -> Self {
+    pub fn new(picture_of_it: String, part_of_it: Rect, corner_on_the_window: Vec2) -> Self {
         todo!()
     }
 
-    pub fn picture(&self) -> &'static str {
+    pub fn picture(&self) -> &str {
         todo!()
     }
 

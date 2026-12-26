@@ -160,22 +160,22 @@ pub fn names() -> Vec<&'static str> {
 }
 
 /// The source of picture `picture`.
-pub fn source_of(picture: &'static str) -> i64 {
+pub fn source_of(picture: &str) -> i64 {
     todo!()
 }
 
 /// How big picture `picture` is, in px.
-pub fn size_of(picture: &'static str) -> Vec2 {
+pub fn size_of(picture: &str) -> Vec2 {
     todo!()
 }
 
 /// The part of curb `picture` that takes the route's yellow.
-pub fn tinted_part(picture: &'static str) -> CellRect {
+pub fn tinted_part(picture: &str) -> CellRect {
     todo!()
 }
 
 /// The source of `picture` with the route's yellow on it: a source of its own for a curb, and the picture's
 /// plain one for everything a route does not tint.
-pub fn tinted_source_of(picture: &'static str) -> i64 {
+pub fn tinted_source_of(picture: &str) -> i64 {
     todo!()
 }
