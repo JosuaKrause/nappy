@@ -1,17 +1,18 @@
 # Handover: the army truck at real size (second builder, 2026-12-26)
-Branch art-the-army-truck-at-real-size, no pull request yet. Main merged at 96ca4feb2; main is at cce8274bc or later: merge again.
+Branch art-the-army-truck-at-real-size, no pull request yet. The end of the brief lifts the search for 288 trucks against 257. Main merged at 96ca4feb2; main is at cce8274bc or later: merge again.
 Work folder /home/krause/.cache/nappy-tmp/work/army-truck (nothing on /mnt/d): army_run.sh LOG suites, army_probe.sh WORKTREE LOG PROBE,
 army_col.sh 0|1 (1 = with the traffic), army_movie.sh NAME FRAMES flags (records from army-truck-main), rec/ (scenes, cut.py, sheet.py).
 ## Done
 Merge (four conflicts: main.gd, event_pictures.gd, event_car_driving.gd, road_share.gd; the ground lives on DrivenWay now, RoadShare's
 long cars take no ground argument). Record golden-pelican-silky-goose with every number; curly-egret closed. Two clips in the evidence folder.
-Escape: counts stay as they are (the player), observers' log line 101 is 68 rows. Walked 12 seeds, both ways: no truck ended a walk.
+Escape: counts stay as they are (the player), observers' log recorded again. Walked 12 seeds, both ways: no truck ended a walk.
 ## Suites
 Green after the merge: test_road_share, test_long_car_in_traffic, test_way_past_her_unchanged, test_crowd_yields, test_event_departure,
 test_modelled_vehicle, test_event_views, test_atlas_events, test_event_vehicle_wheels; check.sh; lint.sh.
-test_observers was red only at line 101; the log was edited by hand from 61 to 68 rows and the suite was NOT run again.
-NOT run after the merge: test_resistance_happenings, test_no_pop_in, test_event_director, test_event_route_walk, test_events_catalogue,
-test_events_solid, test_events_placement, test_danger*, test_hint_pictures, test_scene_recipe_*, test_finale_*, tools/cost-table.sh --check.
+Green too: test_observers (its log has the escape's seven more trucks in lines 101 and 102), test_resistance_happenings, test_no_pop_in,
+test_hint_pictures; check_test_only_members, check_field_reads, check_layers.
+NOT run after the merge: test_event_director, test_event_route_walk, test_events_catalogue,
+test_events_solid, test_events_placement, test_danger*, test_scene_recipe_*, test_finale_*, tools/cost-table.sh --check.
 ## Open
 1. Among the traffic, she at the curb: in 8 of 24 columns, all northward, trucks stand in her view for about 9 truck-seconds, NOT at a
    junction's line, up to 718 points land. Cause unknown; do not write "red light" without showing it. The record has the word OPEN there.
