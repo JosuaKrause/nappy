@@ -15,8 +15,10 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
 - A crate from outside stands in `Cargo.toml` in one version, and one crate alone may name it: `libm` and `indexmap`
   are `base`'s, `wasm-bindgen`, `js-sys` and `web-sys` the `shell`'s.
 - **What meets each name** one part of the old game takes from another is a line of `contracts.tsv`, and which part
-  answers for which old script a line of `parts-of-the-old-game.tsv`. `tools/game_contracts.py` holds both to the old
-  scripts and to the contracts' source.
+  answers for which old script a line of `parts-of-the-old-game.tsv`. **What meets each call**, every function, field
+  and signal one part asks of another, is a line of the three lists in `calls/`: a head, or why nobody asks it any
+  more. `tools/game_contracts.py` holds all of them to the old scripts and to the contracts' source. **A part that
+  needs one more head adds it to the contract with its line here**; changing or taking away one is the keeper's.
 - **The order of a step** is one list, `ports::CITY_STEP`, and what of a step is compared with the old game another,
   `ports::fingerprint`.
 

@@ -464,13 +464,14 @@ class Fills:
     ITEM = re.compile(r"\s*pub (?:struct|enum|trait|type|fn|const) (\w+)")
     OPEN_FIELD = re.compile(r"\bpub struct (\w+)[^{;(]*\{\s*(?:#\[[^\]]*\]\s*)*pub\b")
 
-    def __init__(self, root: Path, game: old_game.OldGame, part_of: dict[str, str]) -> None:
+    def __init__(self, root: Path, game: old_game.OldGame) -> None:
         self._crates = {crate: names_of(root / "game" / "crates" / crate) for crate in CONTRACTS}
-        self._game, self._part_of = game, part_of
+        self._game = game
         # What answers for each class, as `crate::Type` and `crate::module`, the surest first.
         self._holders: dict[str, dict[str, None]] = collections.defaultdict(dict)
         self._heads: dict[str, dict[str, None]] = collections.defaultdict(dict)
         self._open: set[str] = set()
+        self._made_by_the_root: set[str] = set()
         by_path = {script.path: name for name, script in game.scripts.items() if not script.outer}
         for name in game.scripts:
             self._of_the_same_name(name)
@@ -479,7 +480,9 @@ class Fills:
                 self._replaced(crate, path, by_path)
         for line in lines(root / "game" / "contracts.tsv"):
             for head in line.met_by:
-                if head.split("::")[0] in CONTRACTS:
+                if head == f"the-game::{line.name.takes}":
+                    self._made_by_the_root.add(line.name.takes)
+                elif head.split("::")[0] in CONTRACTS:
                     self._heads[line.name.takes][head] = None
                     self._holders[line.name.takes][head.rpartition("::")[0] if head.count("::") > 1 else head] = None
 
@@ -522,7 +525,9 @@ class Fills:
             own = [holder for holder in self._holders[owner] if holder.endswith(f"::{word}")]
             made = [f"{holder}::new" for holder in own if self._has(holder, "new")]
             # What is a plain value is made by naming its fields.
-            return (made or [holder for holder in own if holder in self._open] or [""])[0]
+            made += [holder for holder in own if holder in self._open]
+            made += [f"the-game::{owner}"] if owner in self._made_by_the_root else []
+            return (made or [""])[0]
         kind, _, value = member.rpartition(".")
         if kind:
             holders = [holder for holder in self._holders[owner] if holder.endswith(f"::{kind}")]
@@ -572,7 +577,7 @@ def write_calls(root: Path) -> None:
         for call, answer in sorted(answers.items())
         if not answer.startswith(AWAY.strip())
     }
-    fills = Fills(root, game, part_of)
+    fills = Fills(root, game)
     written: dict[str, list[tuple[str, Call]]] = {name: [] for name in LISTS}
     for call, asked in wanted.items():
         part = part_of.get(call.owner.split(".")[0], UNTOLD)

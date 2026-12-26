@@ -11,7 +11,7 @@ the-event-manager	?	x	unknown	3	src/city/poster_walls.gd:487	away: a cell of its
 ## atlas-and-ground
 street-things	GroundLayers	build_tile_set	calls	1	src/city/city.gd:2217
 street-things	GroundPaving	MOUNTAIN_HIGH_PX	reads	1	src/city/city.gd:2289	rows::city_edge_sizes::MOUNTAIN_HIGH_PX
-street-things	GroundRecipe	new	makes	1	src/city/city.gd:230
+street-things	GroundRecipe	new	makes	1	src/city/city.gd:230	the-game::GroundRecipe
 frame-figures	SceneryGround	Mode.ONE	reads	1	src/telemetry/frame_recorder.gd:71
 street-things	SceneryGround	Mode.ONE	reads	1	src/city/city.gd:162
 street-things	SceneryGround	bounds	calls	3	src/city/city_decals.gd:96	base::scenery_regions::bounds
@@ -27,7 +27,7 @@ street-things	SceneryGround	use_mode	calls	1	src/city/city.gd:421
 frame-figures	SceneryResidency	BUDGET_USEC	reads	1	src/telemetry/frame_recorder.gd:328	base::work_budgets::BUDGET_USEC
 street-things	SceneryResidency	LOAD_MARGIN	reads	1	src/city/city.gd:2106
 street-things	SceneryResidency	lock_to_frames	calls	1	src/city/city.gd:418
-street-things	SceneryResidency	new	makes	1	src/city/city.gd:416
+street-things	SceneryResidency	new	makes	1	src/city/city.gd:416	the-game::SceneryResidency
 street-things	SceneryResidency	register	calls	13	src/city/city.gd:619
 street-things	SceneryResidency	setup	calls	1	src/city/city.gd:419
 street-things	SceneryResidency	update	calls	4	src/city/city.gd:475
@@ -84,7 +84,7 @@ crowd-keeper	GapInTheTraffic	new	makes	1	src/crowd/crowd.gd:399
 crowd-keeper	GapInTheTraffic	refresh	calls	1	src/crowd/crowd.gd:796
 events-that-drive-or-leave	LongTurn	BACK	reads	1	src/events/simulation/behaviours/trailing_back.gd:45	base::crowd_numbers::BACK
 events-that-drive-or-leave	LongTurn	is_for	calls	2	src/events/simulation/behaviours/event_car_driving.gd:166	base::crowd_numbers::is_for
-events-that-drive-or-leave	LongTurn	new	makes	1	src/events/simulation/way_on.gd:503
+events-that-drive-or-leave	LongTurn	new	makes	1	src/events/simulation/way_on.gd:503	the-game::LongTurn
 events-that-drive-or-leave	LongTurn	points	calls	1	src/events/simulation/way_on.gd:526
 crowd-keeper	PeopleOnTheRoad	ASKED_EVERY	reads	2	src/crowd/crowd.gd:883
 crowd-keeper	PeopleOnTheRoad	ask	calls	1	src/crowd/crowd.gd:886
@@ -107,7 +107,7 @@ street-things	GarbageSacks	LARGE_DAY	reads	1	src/city/city.gd:1828
 dawn-draws	GarbageSacks	alley_pile_tiles	calls	1	src/events/model/ruled_location_ground.gd:204
 street-things	GarbageSacks	before_a_large_heap	calls	1	src/city/city.gd:1841
 street-things	GarbageSacks	make_way_for	calls	1	src/city/city.gd:1851	ports::Dressing::make_way_for
-street-things	GarbageSacks	new	makes	1	src/city/city.gd:1830
+street-things	GarbageSacks	new	makes	1	src/city/city.gd:1830	the-game::GarbageSacks
 street-things	GarbageSacks	put_out	calls	1	src/city/city.gd:1832
 street-things	GarbageSacks	site_at	calls	1	src/city/city.gd:1865
 street-things	GarbageSacks	sites_on	calls	1	src/city/city.gd:1861
@@ -197,7 +197,7 @@ street-things	Litter.Placed	position	reads writes	5	src/city/city.gd:2202
 street-things	Litter.Placed	texture_index	reads writes	3	src/city/city.gd:2203
 houses	RoomMover	kind	calls	2	src/city/building.gd:1102
 houses	RoomMover	piece	calls	1	src/city/building.gd:1157
-street-things	TakenGround	new	makes	2	src/city/city.gd:1831
+street-things	TakenGround	new	makes	2	src/city/city.gd:1831	the-game::TakenGround
 street-things	TrashKit	ATLAS_GROUP	reads	3	src/city/city.gd:491	rows::trash_kit::ATLAS_GROUP
 street-things	TrashKit	covers	calls	1	src/city/prop.gd:158	rows::trash_kit::covers
 street-things	TrashKit	ground_point	calls	1	src/city/prop.gd:175	rows::trash_kit::ground_point
@@ -215,7 +215,7 @@ houses	WindowDeal	look_at	calls	2	src/city/building.gd:1155	maybe: ports::Window
 houses	WindowDeal	mover_at	calls	3	src/city/building.gd:1102	maybe: ports::Windows::mover_at
 houses	WindowDeal	moving_in_bay	calls	1	src/city/building.gd:1128
 houses	WindowDeal	moving_windows	calls	2	src/city/building.gd:1101
-houses	WindowDeal	new	makes	1	src/city/building.gd:1116
+houses	WindowDeal	new	makes	1	src/city/building.gd:1116	the-game::WindowDeal
 
 ## city-making
 closures-and-regions	CityGenerator	swing_park	calls	1	src/routes/narrow_target_pool.gd:49	facts::map::city_map::CityMap::swing_park
@@ -281,7 +281,7 @@ screens	CrowdExcitement	set_her_at	calls	1	src/ui/excitement_halo.gd:253
 frame-figures	CrowdExcitement	wall_grid	calls	1	src/dev/debug_layers.gd:233
 cars	CrowdPockets	holds	calls	2	src/crowd/car_strategy.gd:395	ports::Pockets::holds
 cars	CrowdPockets	may_hold	calls	2	src/crowd/car_strategy.gd:393	ports::Pockets::may_hold
-day-flow	StrollerFocus	new	makes	1	src/day/world_simulation.gd:83
+day-flow	StrollerFocus	new	makes	1	src/day/world_simulation.gd:83	the-game::StrollerFocus
 
 ## day-flow
 day-flow	AuthoredScene	city_map	answered	1	src/run/run_flow.gd:166	maybe: facts::src::city_map
@@ -340,7 +340,7 @@ crowd-keeper	AgentLook	restart	calls	1	src/crowd/crowd_agent.gd:307
 crowd-keeper	AgentLook	shadow_outlines	calls	2	src/crowd/crowd_agent.gd:364
 crowd-keeper	AgentLook	show_between_ticks	calls	1	src/crowd/crowd_agent.gd:229	maybe: base::DrawnStep::show_between_ticks
 crowd-keeper	CarLook	new	makes	1	src/crowd/crowd_agent.gd:301
-her	CarryingFigure	new	makes	1	src/player/stroller.gd:181
+her	CarryingFigure	new	makes	1	src/player/stroller.gd:181	the-game::CarryingFigure
 crowd-keeper	PanTimetable	CARS_IN_VIEW	reads	1	src/crowd/crowd.gd:1950
 crowd-keeper	PanTimetable	is_unseen	calls	1	src/crowd/crowd.gd:1931	ports::PanOverTheCity::is_unseen
 crowd-keeper	PanTimetable	new	makes	1	src/crowd/crowd.gd:1822
@@ -365,7 +365,7 @@ her	ParentFigure	way_after	calls	1	src/player/stroller.gd:1439
 her	ParentFigure	way_facing	calls	2	src/player/stroller.gd:1056
 her	PushingFigure	is	asks	1	src/player/stroller.gd:1405
 her	PushingFigure	is_stroller_farther	calls	1	src/player/stroller.gd:1368
-her	PushingFigure	new	makes	2	src/player/stroller.gd:171
+her	PushingFigure	new	makes	2	src/player/stroller.gd:171	the-game::PushingFigure
 her	PushingFigure	stroller_foot	calls	1	src/player/stroller.gd:1408
 her	PushingFigure	stroller_picture	calls	1	src/player/stroller.gd:1407
 her	PushingFigure	stroller_place	calls	2	src/player/stroller.gd:1056
@@ -375,8 +375,8 @@ looks-of-vehicles-and-barriers	StandingMotion	follow	calls	3	src/events/simulati
 the-cordon	StandingMotion	follow	calls	1	src/resistance/cordon_officer.gd:153
 looks-of-people-and-animals	StandingMotion	keep_the_head_still	calls	1	src/events/simulation/views/pursuer_look.gd:80
 looks-of-vehicles-and-barriers	StandingMotion	keep_the_head_still	calls	2	src/events/simulation/views/roadblock_look.gd:258
-looks-of-people-and-animals	StandingMotion	new	makes	1	src/events/simulation/views/event_look.gd:496
-the-cordon	StandingMotion	new	makes	1	src/resistance/cordon_officer.gd:28
+looks-of-people-and-animals	StandingMotion	new	makes	1	src/events/simulation/views/event_look.gd:496	the-game::StandingMotion
+the-cordon	StandingMotion	new	makes	1	src/resistance/cordon_officer.gd:28	the-game::StandingMotion
 looks-of-people-and-animals	StandingMotion	take_seed	calls	1	src/events/simulation/views/event_look.gd:497
 the-cordon	StandingMotion	take_seed	calls	1	src/resistance/cordon_officer.gd:52
 day-flow	ThoughtBubble	CLOUD	reads	1	src/day/loss_hold.gd:227	rows::picture_names::CLOUD
@@ -400,26 +400,26 @@ crowd-keeper	WalkerLook	new	makes	2	src/crowd/crowd_agent.gd:293
 ## frame-figures
 the-run-log	BurstRecorder	Clock	reads	1	src/autoload/telemetry.gd:353
 the-run-log	BurstRecorder	cancel	calls	2	src/autoload/telemetry.gd:237
-the-run-log	BurstRecorder	new	makes	1	src/autoload/telemetry.gd:353
+the-run-log	BurstRecorder	new	makes	1	src/autoload/telemetry.gd:353	the-game::BurstRecorder
 the-run-log	BurstRecorder	start	calls	1	src/autoload/telemetry.gd:401
 the-run-log	BurstRecorder.Clock	new	makes	1	src/autoload/telemetry.gd:353
-the-run-log	FrameWatch	new	makes	1	src/telemetry/telemetry_observer.gd:270
+the-run-log	FrameWatch	new	makes	1	src/telemetry/telemetry_observer.gd:270	the-game::FrameWatch
 the-run-log	FrameWatch	restart	calls	1	src/telemetry/telemetry_observer.gd:364
 the-run-log	FrameWatch	watch	calls	1	src/telemetry/telemetry_observer.gd:459
 the-run-log	TelemetryPictureWriter	finish	calls	2	src/autoload/telemetry.gd:321
-the-run-log	TelemetryPictureWriter	new	makes	1	src/autoload/telemetry.gd:315
+the-run-log	TelemetryPictureWriter	new	makes	1	src/autoload/telemetry.gd:315	the-game::TelemetryPictureWriter
 the-run-log	TelemetryPictureWriter	write	calls	2	src/autoload/telemetry.gd:445
 the-run-log	TelemetryScreen	can_draw	calls	3	src/autoload/telemetry.gd:363
 the-run-log	TelemetryScreen	drawn	calls	1	src/autoload/telemetry.gd:454
 the-run-log	TelemetryScreen	picture	calls	1	src/autoload/telemetry.gd:455
 the-run-log	TelemetryShots	allows	calls	1	src/autoload/telemetry.gd:361
-the-run-log	TelemetryShots	new	makes	1	src/autoload/telemetry.gd:306
+the-run-log	TelemetryShots	new	makes	1	src/autoload/telemetry.gd:306	the-game::TelemetryShots
 the-run-log	TelemetryShots	next_name	calls	2	src/autoload/telemetry.gd:366
 the-run-log	TelemetryShots	restart_names	calls	1	src/autoload/telemetry.gd:162
 the-run-log	TelemetryShots	restart_schedule	calls	3	src/autoload/telemetry.gd:161
 the-run-log	TelemetryShots	take	calls	1	src/autoload/telemetry.gd:365
 the-run-log	TelemetryShots	take_asked	calls	1	src/autoload/telemetry.gd:391
-the-run-log	TelemetryViewportScreen	new	makes	1	src/autoload/telemetry.gd:311
+the-run-log	TelemetryViewportScreen	new	makes	1	src/autoload/telemetry.gd:311	the-game::TelemetryViewportScreen
 
 ## her
 screens	Baby	condition	calls	1	src/ui/hud.gd:452
@@ -566,7 +566,7 @@ street-things	Building	lot_rect	calls	12	src/city/city.gd:732	maybe: facts::City
 street-things	Building	mark_as_her_building	calls	1	src/city/city.gd:954
 street-things	Building	mark_courtyard_seams	calls	1	src/city/city.gd:1199
 street-things	Building	mark_covered_ground_cols	calls	2	src/city/city.gd:971
-street-things	Building	new	makes	1	src/city/city.gd:934
+street-things	Building	new	makes	1	src/city/city.gd:934	the-game::Building
 street-things	Building	position	reads writes	2	src/city/city.gd:938
 street-things	Building	reach_over_the_sidewalk	calls	1	src/city/city.gd:977
 street-things	Building	relight	calls	1	src/city/city.gd:740
@@ -636,7 +636,7 @@ the-event-manager	CityFronts	house_doors	calls	1	src/events/simulation/day_plann
 the-event-manager	CityFronts	is_a_front	calls	2	src/city/poster_walls.gd:251
 resistance	CityFronts	mark_the_burnt_frontage	calls	1	src/resistance/resistance_director.gd:857
 street-things	CityFronts	mark_the_burnt_frontage	calls	1	src/city/city.gd:1797
-an-event	CityFronts	new	makes	1	src/events/simulation/event_surroundings.gd:267
+an-event	CityFronts	new	makes	1	src/events/simulation/event_surroundings.gd:267	the-game::CityFronts
 street-things	CityFronts	over	calls	1	src/city/city.gd:461
 resistance	CityFronts	present_block	calls	1	src/resistance/happenings.gd:464
 resistance	CityFronts	seal_home_door	calls	1	src/resistance/happenings.gd:365
@@ -650,20 +650,20 @@ looks-of-vehicles-and-barriers	LampShine	laid_material	calls	1	src/events/simula
 street-things	LampShine	modulate	writes	1	src/city/lamp_light.gd:28
 street-things	LampShine	name	writes	3	src/city/lamp_light.gd:15
 water-and-edge	LampShine	name	writes	1	src/city/city_edge.gd:136
-street-things	LampShine	new	makes	3	src/city/lamp_light.gd:14
-water-and-edge	LampShine	new	makes	1	src/city/city_edge.gd:135
+street-things	LampShine	new	makes	3	src/city/lamp_light.gd:14	the-game::LampShine
+water-and-edge	LampShine	new	makes	1	src/city/city_edge.gd:135	the-game::LampShine
 street-things	LampShine	visible	writes	3	src/city/lamp_light.gd:33
 water-and-edge	LampShine	visible	writes	2	src/city/city_edge.gd:137
 street-things	PublicFront	dealt	calls	1	src/city/city.gd:1286
-street-things	RoofSilhouettes	new	makes	1	src/city/city.gd:929
+street-things	RoofSilhouettes	new	makes	1	src/city/city.gd:929	the-game::RoofSilhouettes
 shadows	RoofSilhouettes	shadow_of	calls	1	src/city/roof_shadows.gd:48	paint::RoofOutlines::shadow_of
 street-things	RoomRunner	begins_in	calls	1	src/city/city.gd:1002
-street-things	RoomRunner	new	makes	1	src/city/city.gd:1002
+street-things	RoomRunner	new	makes	1	src/city/city.gd:1002	the-game::RoomRunner
 
 ## looks-of-people-and-animals
-picture-tables	ChargingDogLook	new	makes	1	src/events/simulation/views/event_looks.gd:37
+picture-tables	ChargingDogLook	new	makes	1	src/events/simulation/views/event_looks.gd:37	the-game::ChargingDogLook
 picture-tables	DogWalkerLook	box	calls	1	src/events/simulation/views/event_pictures.gd:261
-picture-tables	DogWalkerLook	new	makes	1	src/events/simulation/views/event_looks.gd:33
+picture-tables	DogWalkerLook	new	makes	1	src/events/simulation/views/event_looks.gd:33	the-game::DogWalkerLook
 looks-of-vehicles-and-barriers	EventLook	_body	reads	9	src/events/simulation/views/boom_look.gd:66
 looks-of-vehicles-and-barriers	EventLook	_body_shadow_outlines	calls	1	src/events/simulation/views/roadblock_look.gd:541
 looks-of-vehicles-and-barriers	EventLook	_cast_modelled	calls	2	src/events/simulation/views/checkpoint_look.gd:25
@@ -716,7 +716,7 @@ an-event	EventLook	enter_tree	calls	1	src/events/simulation/event_instance.gd:21
 looks-of-vehicles-and-barriers	EventLook	event	reads	102	src/events/simulation/views/boom_look.gd:25
 an-event	EventLook	face	calls	1	src/events/simulation/event_instance.gd:389
 looks-of-people-and-animals	EventLook	move_nodes	answered	6	src/events/simulation/views/event_look.gd:113
-picture-tables	EventLook	new	makes	1	src/events/simulation/views/event_looks.gd:75
+picture-tables	EventLook	new	makes	1	src/events/simulation/views/event_looks.gd:75	the-game::EventLook
 an-event	EventLook	redraw_if_the_picture_changed	calls	2	src/events/simulation/event_instance.gd:728
 an-event	EventLook	release_nodes	calls	1	src/events/simulation/event_instance.gd:2164
 looks-of-vehicles-and-barriers	EventLook	release_nodes	calls	2	src/events/simulation/views/fire_look.gd:96
@@ -729,16 +729,16 @@ looks-of-people-and-animals	EventLook	shadow_polygons	answered	1	src/events/simu
 an-event	EventLook	stand_as	calls	2	src/events/simulation/event_instance.gd:390
 an-event	EventLook	stand_its_shadow	calls	1	src/events/simulation/event_instance.gd:470
 an-event	FigureLook	followers	calls	1	src/events/simulation/behaviours/event_behaviours.gd:185	rows::look_boxes::followers
-picture-tables	FigureLook	new	makes	1	src/events/simulation/views/event_looks.gd:27
-picture-tables	FlockLook	new	makes	1	src/events/simulation/views/event_looks.gd:50
+picture-tables	FigureLook	new	makes	1	src/events/simulation/views/event_looks.gd:27	the-game::FigureLook
+picture-tables	FlockLook	new	makes	1	src/events/simulation/views/event_looks.gd:50	the-game::FlockLook
 picture-tables	LeafBlowerLook	box	calls	1	src/events/simulation/views/event_pictures.gd:259
-picture-tables	LeafBlowerLook	new	makes	1	src/events/simulation/views/event_looks.gd:39
+picture-tables	LeafBlowerLook	new	makes	1	src/events/simulation/views/event_looks.gd:39	the-game::LeafBlowerLook
 picture-tables	LooseDogLook	box	calls	1	src/events/simulation/views/event_pictures.gd:263
-picture-tables	LooseDogLook	new	makes	1	src/events/simulation/views/event_looks.gd:35
-picture-tables	PursuerLook	new	makes	1	src/events/simulation/views/event_looks.gd:48
-picture-tables	RankLook	new	makes	1	src/events/simulation/views/event_looks.gd:63
+picture-tables	LooseDogLook	new	makes	1	src/events/simulation/views/event_looks.gd:35	the-game::LooseDogLook
+picture-tables	PursuerLook	new	makes	1	src/events/simulation/views/event_looks.gd:48	the-game::PursuerLook
+picture-tables	RankLook	new	makes	1	src/events/simulation/views/event_looks.gd:63	the-game::RankLook
 picture-tables	RatLook	BOX	reads	1	src/events/simulation/views/event_pictures.gd:267	rows::look_boxes::BOX
-picture-tables	RatLook	new	makes	1	src/events/simulation/views/event_looks.gd:29
+picture-tables	RatLook	new	makes	1	src/events/simulation/views/event_looks.gd:29	the-game::RatLook
 looks-of-vehicles-and-barriers	SpreadLook	_attach_the_slices	calls	1	src/events/simulation/views/roadblock_look.gd:385
 looks-of-people-and-animals	SpreadLook	_draw_the_spread	answered	2	src/events/simulation/views/spread_look.gd:12
 looks-of-vehicles-and-barriers	SpreadLook	_drawn_by_its_slices	calls	2	src/events/simulation/views/boom_look.gd:30
@@ -753,7 +753,7 @@ looks-of-people-and-animals	SpreadLook	draw_the_slice	answered	3	src/events/simu
 looks-of-people-and-animals	SpreadLook	draw_the_slice_front	answered	1	src/events/simulation/views/spread_look.gd:177
 an-event	SpreadLook	is	asks	2	src/events/simulation/event_instance.gd:391
 an-event	SpreadLook	letting_go_of_the_slices	listens	1	src/events/simulation/event_instance.gd:392
-picture-tables	SpreadLook	new	makes	1	src/events/simulation/views/event_looks.gd:54
+picture-tables	SpreadLook	new	makes	1	src/events/simulation/views/event_looks.gd:54	the-game::SpreadLook
 looks-of-vehicles-and-barriers	SpreadLook	release_nodes	calls	1	src/events/simulation/views/roadblock_look.gd:572
 looks-of-vehicles-and-barriers	SpreadLook	rim_holder	calls	1	src/events/simulation/views/roadblock_look.gd:585
 looks-of-vehicles-and-barriers	SpreadLook.Slice	add_front	calls	1	src/events/simulation/views/crash_look.gd:73
@@ -762,15 +762,15 @@ looks-of-vehicles-and-barriers	SpreadLook.Slice	is_inside_tree	calls	2	src/event
 looks-of-vehicles-and-barriers	SpreadLook.Slice	queue_redraw	calls	1	src/events/simulation/views/crash_look.gd:110
 looks-of-vehicles-and-barriers	SpreadLook.Slice	redraw_front	calls	1	src/events/simulation/views/crash_look.gd:116
 picture-tables	SteamLook	BOX	reads	1	src/events/simulation/views/event_pictures.gd:265	rows::BOX
-picture-tables	SteamLook	new	makes	1	src/events/simulation/views/event_looks.gd:31
+picture-tables	SteamLook	new	makes	1	src/events/simulation/views/event_looks.gd:31	the-game::SteamLook
 hints	ThoughtPicture	before_the_middle	calls	1	src/player/hints/hint_pictures.gd:152
 hints	ThoughtPicture	beside	calls	1	src/player/hints/hint_pictures.gd:151
 picture-tables	ThoughtPicture	beside	calls	1	src/events/simulation/views/event_pictures.gd:819
 hints	ThoughtPicture	is_empty	calls	1	src/player/hints/hint_pictures.gd:74
 hints	ThoughtPicture	names	calls	1	src/player/hints/hint_pictures.gd:97
-an-event	ThoughtPicture	new	makes	1	src/events/simulation/event_instance.gd:2578
-hints	ThoughtPicture	new	makes	10	src/player/hints/hint_pictures.gd:149
-picture-tables	ThoughtPicture	new	makes	2	src/events/simulation/views/event_pictures.gd:809
+an-event	ThoughtPicture	new	makes	1	src/events/simulation/event_instance.gd:2578	the-game::ThoughtPicture
+hints	ThoughtPicture	new	makes	10	src/player/hints/hint_pictures.gd:149	the-game::ThoughtPicture
+picture-tables	ThoughtPicture	new	makes	2	src/events/simulation/views/event_pictures.gd:809	the-game::ThoughtPicture
 picture-tables	ThoughtPicture	overlaid	calls	1	src/events/simulation/views/event_pictures.gd:810
 hints	ThoughtPicture	rect	calls	1	src/player/hints/hint_pictures.gd:102
 hints	ThoughtPicture	size	calls	1	src/player/hints/hint_pictures.gd:96	ports::ThoughtSeen::size
@@ -779,26 +779,26 @@ looks-of-vehicles-and-barriers	VehicleLamps	of	calls	1	src/events/simulation/vie
 looks-of-vehicles-and-barriers	VehicleLamps	shining_at	calls	1	src/events/simulation/views/event_vehicle_look.gd:148
 
 ## looks-of-vehicles-and-barriers
-picture-tables	BoomLook	new	makes	1	src/events/simulation/views/event_looks.gd:72
+picture-tables	BoomLook	new	makes	1	src/events/simulation/views/event_looks.gd:72	the-game::BoomLook
 the-event-manager	BuildingFire	middle	calls	1	src/events/simulation/event_spawner.gd:461
 the-event-manager	BuildingFire	new	makes	1	src/events/simulation/event_spawner.gd:461
-picture-tables	CheckpointLook	new	makes	1	src/events/simulation/views/event_looks.gd:70
-picture-tables	CrashLook	new	makes	1	src/events/simulation/views/event_looks.gd:56
-picture-tables	EventVehicleLook	new	makes	1	src/events/simulation/views/event_looks.gd:44
+picture-tables	CheckpointLook	new	makes	1	src/events/simulation/views/event_looks.gd:70	the-game::CheckpointLook
+picture-tables	CrashLook	new	makes	1	src/events/simulation/views/event_looks.gd:56	the-game::CrashLook
+picture-tables	EventVehicleLook	new	makes	1	src/events/simulation/views/event_looks.gd:44	the-game::EventVehicleLook
 picture-tables	EventVehicleLook	parked_picture_box	calls	1	src/events/simulation/placement_pictures.gd:42
-picture-tables	FireLook	new	makes	1	src/events/simulation/views/event_looks.gd:68
+picture-tables	FireLook	new	makes	1	src/events/simulation/views/event_looks.gd:68	the-game::FireLook
 picture-tables	ModelledVehicle	canvas_margins	calls	1	src/events/simulation/views/event_pictures.gd:1096	maybe: rows::VehicleKit::canvas_margins rows::event_pictures::canvas_margins
 picture-tables	ModelledVehicle	icon	calls	1	src/events/simulation/views/event_pictures.gd:695
 picture-tables	ModelledVehicle	icon_wheels	calls	1	src/events/simulation/views/event_pictures.gd:773
-picture-tables	ModelledVehicle	new	makes	1	src/events/simulation/views/event_pictures.gd:582
+picture-tables	ModelledVehicle	new	makes	1	src/events/simulation/views/event_pictures.gd:582	the-game::ModelledVehicle
 picture-tables	ModelledVehicle	pictures	calls	1	src/events/simulation/views/event_pictures.gd:935
 picture-tables	ModelledVehicle	shadow_box	calls	1	src/events/simulation/event_footprints.gd:185
 picture-tables	ModelledVehicle	standing_size	calls	1	src/events/simulation/event_footprints.gd:32
 an-event	RoadblockLook	band_rim_holder	calls	1	src/events/simulation/event_instance.gd:2113
 an-event	RoadblockLook	is	asks	1	src/events/simulation/event_instance.gd:2113
-picture-tables	RoadblockLook	new	makes	1	src/events/simulation/views/event_looks.gd:65
-picture-tables	SidewalkFillingLook	new	makes	1	src/events/simulation/views/event_looks.gd:59
-picture-tables	StreetLoopLook	new	makes	1	src/events/simulation/views/event_looks.gd:61
+picture-tables	RoadblockLook	new	makes	1	src/events/simulation/views/event_looks.gd:65	the-game::RoadblockLook
+picture-tables	SidewalkFillingLook	new	makes	1	src/events/simulation/views/event_looks.gd:59	the-game::SidewalkFillingLook
+picture-tables	StreetLoopLook	new	makes	1	src/events/simulation/views/event_looks.gd:61	the-game::StreetLoopLook
 
 ## paint
 atlas-and-ground	AtlasLibrary	MAX_ATLAS_SIDE	reads	1	src/visuals/ground_layers.gd:161
@@ -1219,7 +1219,7 @@ street-things	ParkFigure	dress	calls	1	src/city/city.gd:1995
 frame-figures	ParkFigure	is	asks	1	src/telemetry/frame_recorder.gd:211
 street-things	ParkFigure	is_gone	calls	1	src/city/city.gd:2010	maybe: ports::GuardNow::is_gone
 the-cordon	ParkFigure	look	calls	1	src/resistance/park_cordon.gd:1161
-street-things	ParkFigure	new	makes	1	src/city/city.gd:1994
+street-things	ParkFigure	new	makes	1	src/city/city.gd:1994	the-game::ParkFigure
 street-things	ParkFigure	position	reads	1	src/city/city.gd:2010
 the-cordon	ParkFigure	position	reads	4	src/resistance/park_cordon.gd:1106
 street-things	ParkFigure	queue_free	calls	1	src/city/city.gd:2028
@@ -1265,7 +1265,7 @@ looks-of-people-and-animals	EventDrawer	hold	calls	2	src/events/simulation/views
 looks-of-vehicles-and-barriers	EventDrawer	lay	calls	1	src/events/simulation/views/fire_look.gd:126
 looks-of-people-and-animals	EventDrawer	let_go	calls	2	src/events/simulation/views/event_look.gd:948
 looks-of-vehicles-and-barriers	EventDrawer	material_of	calls	1	src/events/simulation/views/street_loop_look.gd:25
-an-event	EventDrawer	new	makes	1	src/events/simulation/event_surroundings.gd:224
+an-event	EventDrawer	new	makes	1	src/events/simulation/event_surroundings.gd:224	the-game::EventDrawer
 looks-of-people-and-animals	EventDrawer	paint	calls	5	src/events/simulation/views/event_look.gd:914
 looks-of-vehicles-and-barriers	EventDrawer	paint	calls	12	src/events/simulation/views/boom_look.gd:31
 looks-of-people-and-animals	EventDrawer	paint_band	calls	1	src/events/simulation/views/spread_look.gd:348
@@ -1394,7 +1394,7 @@ looks-of-people-and-animals	EventScenery	name	writes	1	src/events/simulation/vie
 looks-of-people-and-animals	EventScenery	queue_free	calls	1	src/events/simulation/views/figure_look.gd:405
 looks-of-people-and-animals	EventScenery	set_frame	calls	1	src/events/simulation/views/figure_look.gd:459
 looks-of-people-and-animals	EventScenery	visible	reads writes	4	src/events/simulation/views/figure_look.gd:450
-the-event-manager	PlacementPictures	new	makes	1	src/events/simulation/event_manager.gd:212
+the-event-manager	PlacementPictures	new	makes	1	src/events/simulation/event_manager.gd:212	the-game::PlacementPictures
 looks-of-people-and-animals	PursuerPose	of	calls	1	src/events/simulation/views/pursuer_look.gd:56
 looks-of-vehicles-and-barriers	PursuerPose	of	calls	1	src/events/simulation/views/roadblock_look.gd:241
 
@@ -1617,7 +1617,7 @@ houses	RoofShadows	Roof	reads	1	src/city/building.gd:689
 houses	RoofShadows	Thing	reads	2	src/city/building.gd:698
 street-things	RoofShadows	add	calls	1	src/city/city.gd:987
 street-things	RoofShadows	forget	calls	1	src/city/city.gd:738
-street-things	RoofShadows	new	makes	1	src/city/city.gd:929
+street-things	RoofShadows	new	makes	1	src/city/city.gd:929	the-game::RoofShadows
 houses	RoofShadows	on_roof	calls	1	src/city/building.gd:708	paint::Shades::on_roof
 houses	RoofShadows.Roof	new	makes	1	src/city/building.gd:689
 houses	RoofShadows.Thing	new	makes	2	src/city/building.gd:698
@@ -1625,7 +1625,7 @@ houses	ShadeArea	corners	calls	2	src/city/roof_silhouettes.gd:128
 houses	ShadeArea	is_empty	calls	1	src/city/building.gd:1717
 houses	ShadeArea	lay	calls	3	src/city/roof_silhouettes.gd:76
 houses	ShadeArea	moved	calls	1	src/city/building.gd:708
-houses	ShadeArea	new	makes	4	src/city/building.gd:916
+houses	ShadeArea	new	makes	4	src/city/building.gd:916	the-game::ShadeArea
 houses	ShadeArea	size_of	calls	2	src/city/roof_silhouettes.gd:85
 
 ## street-things
@@ -1646,8 +1646,8 @@ frame-figures	FixtureSprite	is	asks	1	src/telemetry/frame_recorder.gd:211
 park-people	LampLight	draw_near	calls	2	src/city/park_thing.gd:129
 water-and-edge	LampLight	draw_near	calls	3	src/city/city_edge.gd:212
 park-people	LampLight	is_lit	calls	1	src/city/park_thing.gd:172
-park-people	LampLight	new	makes	1	src/city/park_thing.gd:66
-water-and-edge	LampLight	new	makes	2	src/city/city_edge.gd:144
+park-people	LampLight	new	makes	1	src/city/park_thing.gd:66	the-game::LampLight
+water-and-edge	LampLight	new	makes	2	src/city/city_edge.gd:144	the-game::LampLight
 park-people	LampLight	shine	calls	1	src/city/park_thing.gd:114
 water-and-edge	LampLight	shine	calls	2	src/city/city_edge.gd:196
 hints	ParkFenceMarker	MOUNTED_SIGN	reads	2	src/player/hints/hint_pictures.gd:152	rows::picture_names::MOUNTED_SIGN
@@ -1671,7 +1671,7 @@ frame-figures	TrafficLight	is	asks	1	src/telemetry/frame_recorder.gd:217
 ## the-cordon
 resistance	CarriedPoles	ATLAS_GROUP	reads	1	src/resistance/happenings.gd:120	rows::picture_names::ATLAS_GROUP
 resistance	KeptWalkField	lay	calls	2	src/resistance/resistance_director.gd:2557	ports::KeptWalk::lay
-resistance	KeptWalkField	new	makes	2	src/resistance/resistance_director.gd:2614
+resistance	KeptWalkField	new	makes	2	src/resistance/resistance_director.gd:2614	the-game::KeptWalkField
 resistance	ParkCordon	clear	calls	2	src/resistance/happenings.gd:220
 resistance	ParkCordon	new	makes	1	src/resistance/happenings.gd:507
 resistance	ParkCordon	tick	calls	1	src/resistance/happenings.gd:250
@@ -1680,7 +1680,7 @@ resistance	ParkCordon	use_ground	calls	1	src/resistance/happenings.gd:511
 resistance	ParkCordon	use_hands	calls	1	src/resistance/happenings.gd:512
 resistance	ParkCordon	use_trace	calls	1	src/resistance/happenings.gd:509
 resistance	ParkCordonGround	forget	calls	1	src/resistance/happenings.gd:264
-resistance	ParkCordonGround	new	makes	1	src/resistance/happenings.gd:188
+resistance	ParkCordonGround	new	makes	1	src/resistance/happenings.gd:188	the-game::ParkCordonGround
 resistance	ParkCordonGround	outside	calls	1	src/resistance/happenings.gd:300
 
 ## the-run-log
@@ -1715,7 +1715,7 @@ crowd-keeper	CurbPlaces	new	makes	1	src/crowd/crowd.gd:397
 crowd-keeper	CurbPlaces	refresh	calls	1	src/crowd/crowd.gd:794
 cars	HeldGround	covers	calls	1	src/crowd/car_entry_hold.gd:41
 day-flow	HeldGround	covers	calls	1	src/day/opening_shot.gd:262
-day-flow	HeldGround	new	makes	1	src/day/opening_shot.gd:283
+day-flow	HeldGround	new	makes	1	src/day/opening_shot.gd:283	the-game::HeldGround
 crowd-keeper	LaneMover	ENTRY_PICTURE_ROOM	reads	3	src/crowd/crowd_agent.gd:107
 crowd-keeper	LaneMover	Kind.CAR	reads	15	src/crowd/crowd.gd:506
 crowd-keeper	LaneMover	Kind.WALKER	reads	12	src/crowd/crowd.gd:505
@@ -2001,30 +2001,30 @@ street-things	CityEdge	full_dark	calls	1	src/city/city.gd:862
 street-things	CityEdge	has_lanterns	calls	1	src/city/city.gd:864
 frame-figures	CityEdge	is	asks	1	src/telemetry/frame_recorder.gd:211
 street-things	CityEdge	layer	calls	1	src/city/city.gd:861
-street-things	CityEdge	new	makes	1	src/city/city.gd:858
+street-things	CityEdge	new	makes	1	src/city/city.gd:858	the-game::CityEdge
 street-things	CityEdge	position	writes	1	src/city/city.gd:860
 street-things	CityEdge	shine	calls	2	src/city/city.gd:865
 street-things	CityEdge	use_power	calls	1	src/city/city.gd:867	maybe: facts::TrafficSignals::use_power
-park-people	FountainWater	new	makes	1	src/city/park_thing.gd:74
+park-people	FountainWater	new	makes	1	src/city/park_thing.gd:74	the-game::FountainWater
 park-people	FountainWater	run_near	calls	1	src/city/park_thing.gd:131
 street-things	QuayLantern	ANCHOR_BELOW_EDGE	reads	1	src/city/city.gd:813
 street-things	QuayLantern	covered_area	calls	1	src/city/city.gd:815
 street-things	QuayLantern	dress	calls	1	src/city/city.gd:812
-street-things	QuayLantern	new	makes	1	src/city/city.gd:811
+street-things	QuayLantern	new	makes	1	src/city/city.gd:811	the-game::QuayLantern
 street-things	QuayLantern	position	reads writes	2	src/city/city.gd:813
 street-things	QuayLantern	shine	calls	2	src/city/city.gd:817
 street-things	QuayRail	FOOT_BELOW_EDGE	reads	1	src/city/city.gd:800
 street-things	QuayRail	dress	calls	1	src/city/city.gd:799
-street-things	QuayRail	new	makes	1	src/city/city.gd:798
+street-things	QuayRail	new	makes	1	src/city/city.gd:798	the-game::QuayRail
 street-things	QuayRail	position	writes	1	src/city/city.gd:800
 atlas-and-ground	SeaWallSplash	configure	calls	1	src/city/scenery_ground.gd:261
 atlas-and-ground	SeaWallSplash	draw_through	calls	1	src/city/scenery_ground.gd:259
 atlas-and-ground	SeaWallSplash	is	asks	1	src/city/scenery_ground.gd:66
-atlas-and-ground	SeaWallSplash	new	makes	1	src/city/scenery_ground.gd:257
+atlas-and-ground	SeaWallSplash	new	makes	1	src/city/scenery_ground.gd:257	the-game::SeaWallSplash
 atlas-and-ground	SeaWallSplash	use_tile	calls	1	src/city/scenery_ground.gd:258
 atlas-and-ground	SouthWaterTile	get_texture	calls	1	src/city/scenery_water.gd:38
 atlas-and-ground	SouthWaterTile	keep_drawing	calls	3	src/city/scenery_ground.gd:60
-atlas-and-ground	SouthWaterTile	new	makes	1	src/city/scenery_ground.gd:73
+atlas-and-ground	SouthWaterTile	new	makes	1	src/city/scenery_ground.gd:73	the-game::SouthWaterTile
 atlas-and-ground	SouthWaterTile	pieces_of	calls	1	src/city/scenery_water.gd:42
 atlas-and-ground	SouthWaterTile	region_for	calls	1	src/city/scenery_water.gd:43
 atlas-and-ground	SouthWaterTile	set_clock	calls	2	src/city/scenery_ground.gd:59

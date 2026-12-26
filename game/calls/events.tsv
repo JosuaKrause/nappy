@@ -540,7 +540,7 @@ events-sent-to-her	CalmAreas	unused_ground	calls	1	src/events/simulation/siting_
 the-event-manager	DawnContext	events	calls	3	src/events/simulation/day_planner.gd:259
 the-event-manager	DawnContext	ground	calls	1	src/events/simulation/day_planner.gd:279
 the-event-manager	DawnContext	locations	calls	1	src/events/simulation/day_planner.gd:278
-the-event-manager	DawnContext	new	makes	2	src/events/simulation/day_planner.gd:247
+the-event-manager	DawnContext	new	makes	2	src/events/simulation/day_planner.gd:247	the-game::DawnContext
 the-event-manager	DawnContext	unit_draw	calls	1	src/events/simulation/day_planner.gd:280
 the-event-manager	DawnContext	use_mast_sites	calls	1	src/events/simulation/day_planner.gd:253
 the-event-manager	DawnContext	use_the_doors	calls	1	src/events/simulation/day_planner.gd:250
@@ -606,12 +606,12 @@ resistance	WayConfirmation	new	makes	1	src/resistance/resistance_director.gd:301
 the-event-manager	EncounterWatch	caught_by	calls	1	src/events/simulation/event_manager.gd:479
 the-event-manager	EncounterWatch	count_under	calls	2	src/events/simulation/event_manager.gd:330
 the-event-manager	EncounterWatch	end_day	calls	1	src/events/simulation/event_manager.gd:466	maybe: ports::SendsToHer::end_day ports::LivesADay::end_day
-the-event-manager	EncounterWatch	new	makes	1	src/events/simulation/event_manager.gd:124
+the-event-manager	EncounterWatch	new	makes	1	src/events/simulation/event_manager.gd:124	the-game::EncounterWatch
 the-event-manager	EncounterWatch	tick	calls	1	src/events/simulation/event_manager.gd:489
 resistance	EventDirector	ON_HER_WAY_AFTER	reads	2	src/resistance/happenings.gd:390	rows::event_rules::ON_HER_WAY_AFTER
 resistance	EventDirector	ON_HER_WAY_LOOK	reads	1	src/resistance/happenings.gd:395	rows::event_rules::ON_HER_WAY_LOOK
 resistance	EventDirector	is_under_way	calls	1	src/resistance/happenings.gd:242
-the-event-manager	EventDirector	new	makes	1	src/events/simulation/event_manager.gd:213
+the-event-manager	EventDirector	new	makes	1	src/events/simulation/event_manager.gd:213	the-game::EventDirector
 the-event-manager	EventDirector	route_row	calls	1	src/events/simulation/event_manager.gd:1051
 the-event-manager	EventDirector	use_way_on	calls	1	src/events/simulation/event_manager.gd:361
 the-event-manager	EventDirector	way_on	calls	1	src/events/simulation/event_manager.gd:1059	maybe: facts::TutorialRoute::way_on facts::Bend::way_on
@@ -626,7 +626,7 @@ the-event-manager	EventsAhead	force	calls	1	src/events/simulation/event_manager.
 the-event-manager	EventsAhead	has_director	calls	5	src/events/simulation/event_manager.gd:755
 the-event-manager	EventsAhead	let_the_officers_out	calls	1	src/events/simulation/event_manager.gd:774	ports::SendsToHer::let_the_officers_out
 the-event-manager	EventsAhead	light_what_she_never_met	calls	1	src/events/simulation/event_manager.gd:1119
-the-event-manager	EventsAhead	new	makes	1	src/events/simulation/event_manager.gd:118
+the-event-manager	EventsAhead	new	makes	1	src/events/simulation/event_manager.gd:118	the-game::EventsAhead
 the-event-manager	EventsAhead	owe_the_return	calls	1	src/events/simulation/event_manager.gd:280
 the-event-manager	EventsAhead	owed_ahead	calls	1	src/events/simulation/event_manager.gd:1036
 the-event-manager	EventsAhead	place_what_is_owed_ahead	calls	1	src/events/simulation/event_manager.gd:759
@@ -663,16 +663,16 @@ the-event-manager	RoadToAStop	short_of_paving	calls	1	src/events/simulation/even
 the-event-manager	RoadToAStop	straight	calls	1	src/events/simulation/event_spawner.gd:470
 the-event-manager	RoadToAStop	way_down	calls	1	src/events/simulation/event_spawner.gd:449
 the-event-manager	SetOffWatch	clear	calls	1	src/events/simulation/event_manager.gd:465
-the-event-manager	SetOffWatch	new	makes	1	src/events/simulation/event_manager.gd:121
+the-event-manager	SetOffWatch	new	makes	1	src/events/simulation/event_manager.gd:121	the-game::SetOffWatch
 the-event-manager	SetOffWatch	watch	calls	1	src/events/simulation/event_manager.gd:691
-the-event-manager	SitingMaker	new	makes	1	src/events/simulation/event_manager.gd:119
+the-event-manager	SitingMaker	new	makes	1	src/events/simulation/event_manager.gd:119	the-game::SitingMaker
 the-event-manager	WalkEvents	add	calls	1	src/events/simulation/event_streaming.gd:107	ports::DaysPlans::add
 the-event-manager	WalkEvents	clear	calls	1	src/events/simulation/event_streaming.gd:154
 resistance	WalkEvents	ground	calls	2	src/resistance/resistance_director.gd:486
 the-cordon	WalkEvents	is_clear_at	calls	1	src/resistance/park_cordon.gd:639
 resistance	WalkEvents	locations	calls	1	src/resistance/resistance_director.gd:1994
-resistance	WalkEvents	new	makes	1	src/resistance/resistance_director.gd:345
-the-event-manager	WalkEvents	new	makes	1	src/events/simulation/event_manager.gd:54
+resistance	WalkEvents	new	makes	1	src/resistance/resistance_director.gd:345	the-game::WalkEvents
+the-event-manager	WalkEvents	new	makes	1	src/events/simulation/event_manager.gd:54	the-game::WalkEvents
 resistance	WalkEvents	placed_and_unspent	calls	1	src/resistance/resistance_director.gd:1961
 the-event-manager	WalkEvents	placed_and_unspent	calls	5	src/events/simulation/event_streaming.gd:241
 resistance	WalkEvents	placed_within	calls	1	src/resistance/resistance_director.gd:2008
@@ -696,7 +696,7 @@ looks-of-vehicles-and-barriers	EventBarrierPost	is	asks	1	src/events/simulation/
 an-event	EventBarrierPost	is_spent	calls	1	src/events/simulation/event_instance.gd:2738	maybe: facts::PlanToday::is_spent
 an-event	EventBarrierPost	keep_the_body	calls	2	src/events/simulation/event_instance.gd:859
 an-event	EventBarrierPost	leave_the_body	calls	1	src/events/simulation/event_instance.gd:893
-an-event	EventBarrierPost	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:115
+an-event	EventBarrierPost	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:115	the-game::EventBarrierPost
 events-that-drive-or-leave	EventBarrierPost	send_the_far_guard_off	calls	1	src/events/simulation/behaviours/event_departure.gd:120
 looks-of-vehicles-and-barriers	EventBarrierPost	sides_still_posted	calls	2	src/events/simulation/views/roadblock_look.gd:223
 events-that-drive-or-leave	EventBarrierPost	stand_as_the_barrier	calls	1	src/events/simulation/behaviours/event_departure.gd:241
@@ -708,7 +708,7 @@ looks-of-vehicles-and-barriers	EventBarrierPost	which_way_the_far_guard_walks	ca
 an-event	EventFlock	bird_outer	calls	3	src/events/simulation/event_instance.gd:1403
 an-event	EventFlock	birds	calls	1	src/events/simulation/event_instance.gd:1420
 an-event	EventFlock	build	calls	1	src/events/simulation/event_instance.gd:468
-an-event	EventFlock	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:149
+an-event	EventFlock	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:149	the-game::EventFlock
 an-event	EventFlock	offsets	calls	1	src/events/simulation/event_instance.gd:1410
 an-event	EventFlock	velocities	calls	1	src/events/simulation/event_instance.gd:1416
 an-event	EventFlock.Bird	at	calls	1	src/events/simulation/event_instance.gd:1923
@@ -721,19 +721,19 @@ an-event	EventFlock.Bird	speed	reads	1	src/events/simulation/event_instance.gd:1
 an-event	EventGrab	held	calls	2	src/events/simulation/event_instance.gd:2667
 an-event	EventGrab	is_holding	calls	1	src/events/simulation/event_instance.gd:2658
 an-event	EventGrab	let_out_of	calls	1	src/events/simulation/event_instance.gd:1072
-an-event	EventGrab	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:109
+an-event	EventGrab	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:109	the-game::EventGrab
 an-event	EventInvestigation	all_back	calls	1	src/events/simulation/event_instance.gd:1529
 an-event	EventInvestigation	is_quiet_for_its_man	calls	1	src/events/simulation/event_instance.gd:1043
 an-event	EventInvestigation	its_officers	calls	1	src/events/simulation/event_instance.gd:1081
 an-event	EventInvestigation	let_out	calls	1	src/events/simulation/event_instance.gd:1063
-an-event	EventInvestigation	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:122
+an-event	EventInvestigation	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:122	the-game::EventInvestigation
 an-event	EventInvestigation	officers_owed	calls	1	src/events/simulation/event_instance.gd:1056	maybe: ports::VehicleNow::officers_owed
 events-that-drive-or-leave	EventInvestigation	runs_its_route	calls	1	src/events/simulation/behaviours/event_car_driving.gd:533
 an-event	EventInvestigation	stands_for_her	calls	1	src/events/simulation/event_instance.gd:1051
 an-event	EventInvestigation	take_its_car	calls	1	src/events/simulation/behaviours/event_behaviours.gd:130
 an-event	EventOfficer	has_stopped_her	calls	1	src/events/simulation/event_instance.gd:1172
 an-event	EventOfficer	let_out_of	calls	1	src/events/simulation/event_instance.gd:1070
-an-event	EventOfficer	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:106
+an-event	EventOfficer	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:106	the-game::EventOfficer
 an-event	EventOfficer	stopped_for	calls	1	src/events/simulation/event_instance.gd:1695
 an-event	EventOfficer	take_its_departure	calls	1	src/events/simulation/behaviours/event_behaviours.gd:142
 events-that-drive-or-leave	EventOfficer	walk_back	calls	1	src/events/simulation/behaviours/event_departure.gd:221
@@ -741,7 +741,7 @@ an-event	EventOfficer	walks_back	calls	1	src/events/simulation/event_instance.gd
 events-that-drive-or-leave	EventOfficer	walks_back	calls	2	src/events/simulation/behaviours/event_departure.gd:121
 an-event	EventPursuit	forget_her_run	calls	1	src/events/simulation/event_instance.gd:2682
 an-event	EventPursuit	is_at_her	calls	1	src/events/simulation/event_instance.gd:2652
-an-event	EventPursuit	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:155
+an-event	EventPursuit	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:155	the-game::EventPursuit
 an-event	EventPursuit	pause_a_held_notice	calls	1	src/events/simulation/event_instance.gd:1665
 an-event	EventPursuit	was_set_on_her	calls	1	src/events/simulation/event_instance.gd:1227
 
@@ -749,7 +749,7 @@ an-event	EventPursuit	was_set_on_her	calls	1	src/events/simulation/event_instanc
 an-event	EventCarDriving	check	calls	1	src/events/simulation/event_instance.gd:821
 an-event	EventCarDriving	closes_on	calls	1	src/events/simulation/event_instance.gd:2743
 an-event	EventCarDriving	gap_to_her	calls	2	src/events/simulation/event_instance.gd:465
-an-event	EventCarDriving	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:125
+an-event	EventCarDriving	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:125	the-game::EventCarDriving
 an-event	EventCarDriving	note_the_pose	calls	1	src/events/simulation/event_instance.gd:811
 events-that-chase	EventCarDriving	stand_for_her	calls	1	src/events/simulation/behaviours/event_investigation.gd:109
 an-event	EventCarDriving	strikes	calls	1	src/events/simulation/event_instance.gd:1949
@@ -763,7 +763,7 @@ an-event	EventDeparture	for_a_completed_task	calls	1	src/events/simulation/event
 an-event	EventDeparture	go_on_by	calls	1	src/events/simulation/event_instance.gd:66
 an-event	EventDeparture	is_facing_her	calls	1	src/events/simulation/event_instance.gd:1168
 an-event	EventDeparture	leave	calls	1	src/events/simulation/event_instance.gd:851
-an-event	EventDeparture	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:136
+an-event	EventDeparture	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:136	the-game::EventDeparture
 events-that-chase	EventDeparture	reset	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:190
 an-event	EventDeparture	speed	calls	2	src/events/simulation/event_instance.gd:753
 an-event	EventDeparture	stands_facing_her_first	calls	1	src/events/simulation/event_instance.gd:2495
@@ -777,14 +777,14 @@ an-event	EventRouteWalk	go_in_at	calls	1	src/events/simulation/event_instance.gd
 an-event	EventRouteWalk	go_on_by	calls	1	src/events/simulation/event_instance.gd:65
 an-event	EventRouteWalk	length	calls	1	src/events/simulation/event_instance.gd:1465
 an-event	EventRouteWalk	let_go_of_the_hut	calls	1	src/events/simulation/event_instance.gd:2159
-an-event	EventRouteWalk	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:118
+an-event	EventRouteWalk	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:118	the-game::EventRouteWalk
 an-event	EventRouteWalk	step_aside_by	calls	1	src/events/simulation/behaviours/event_behaviours.gd:188
 events-sent-to-her	WayOn	begin_a_sweep	calls	1	src/events/simulation/event_director.gd:1714
 events-sent-to-her	WayOn	driven	calls	2	src/events/simulation/event_director.gd:1994	ports::LaysLegs::driven
 events-sent-to-her	WayOn	end_a_sweep	calls	1	src/events/simulation/event_director.gd:1724
 events-sent-to-her	WayOn	leg_out_by	calls	1	src/events/simulation/event_director.gd:2037	ports::LaysLegs::leg_out_by
-events-sent-to-her	WayOn	new	makes	1	src/events/simulation/event_director.gd:1765
-the-event-manager	WayOn	new	makes	1	src/events/simulation/event_manager.gd:361
+events-sent-to-her	WayOn	new	makes	1	src/events/simulation/event_director.gd:1765	the-game::WayOn
+the-event-manager	WayOn	new	makes	1	src/events/simulation/event_manager.gd:361	the-game::WayOn
 events-sent-to-her	WayOn	next_leg	calls	4	src/events/simulation/event_director.gd:1995	ports::LaysLegs::next_leg
 events-sent-to-her	WayOn	through	calls	1	src/events/simulation/road_to_a_stop.gd:42
 events-sent-to-her	WayOn	use_the_days_rule	calls	1	src/events/simulation/event_director.gd:1758
@@ -842,12 +842,12 @@ events-that-chase	Navigator	makes_ground	calls	1	src/events/simulation/behaviour
 events-that-drive-or-leave	Navigator	makes_ground	calls	1	src/events/simulation/behaviours/event_departure.gd:226	facts::map::crowd_lanes::makes_ground
 an-event	Navigator	move_to	calls	3	src/events/simulation/behaviours/event_bump.gd:79	ports::WayFinder::move_to
 events-that-drive-or-leave	Navigator	move_to	calls	1	src/events/simulation/behaviours/event_route_walk.gd:145	ports::WayFinder::move_to
-an-event	Navigator	new	makes	1	src/events/simulation/event_surroundings.gd:197
-crowd-keeper	Navigator	new	makes	1	src/crowd/crowd.gd:402
-escape-building	Navigator	new	makes	1	src/interior/interior_scene.gd:251
-events-sent-to-her	Navigator	new	makes	2	src/events/simulation/event_director.gd:224
-resistance	Navigator	new	makes	2	src/resistance/happenings.gd:185
-street-things	Navigator	new	makes	1	src/city/city.gd:415
+an-event	Navigator	new	makes	1	src/events/simulation/event_surroundings.gd:197	the-game::Navigator
+crowd-keeper	Navigator	new	makes	1	src/crowd/crowd.gd:402	the-game::Navigator
+escape-building	Navigator	new	makes	1	src/interior/interior_scene.gd:251	the-game::Navigator
+events-sent-to-her	Navigator	new	makes	2	src/events/simulation/event_director.gd:224	the-game::Navigator
+resistance	Navigator	new	makes	2	src/resistance/happenings.gd:185	the-game::Navigator
+street-things	Navigator	new	makes	1	src/city/city.gd:415	the-game::Navigator
 events-sent-to-her	Navigator	passable_at	calls	1	src/events/simulation/event_director.gd:1554	ports::WayFinder::passable_at
 events-that-chase	Navigator	path	calls	1	src/events/simulation/behaviours/event_officer.gd:124	ports::WayFinder::path
 the-cordon	Navigator	path	calls	1	src/resistance/park_cordon.gd:935	ports::WayFinder::path
@@ -915,9 +915,9 @@ events-sent-to-her	SpawnSiting	is_open_way	calls	3	src/events/simulation/pending
 resistance	SpawnSiting	is_open_where_legal	calls	1	src/resistance/neighbor_starts.gd:96	ports::WhereToStart::is_open_where_legal
 events-sent-to-her	SpawnSiting	just_out_of_sight	calls	2	src/events/simulation/pending_warning.gd:191	ports::WhereToStart::just_out_of_sight
 resistance	SpawnSiting	lead_up_a_lane	calls	1	src/resistance/happenings.gd:559
-events-sent-to-her	SpawnSiting	new	makes	2	src/events/simulation/events_ahead.gd:314
-resistance	SpawnSiting	new	makes	2	src/resistance/happenings.gd:506
-the-event-manager	SpawnSiting	new	makes	1	src/events/simulation/event_manager.gd:214
+events-sent-to-her	SpawnSiting	new	makes	2	src/events/simulation/events_ahead.gd:314	the-game::SpawnSiting
+resistance	SpawnSiting	new	makes	2	src/resistance/happenings.gd:506	the-game::SpawnSiting
+the-event-manager	SpawnSiting	new	makes	1	src/events/simulation/event_manager.gd:214	the-game::SpawnSiting
 events-sent-to-her	SpawnSiting	over	calls	3	src/events/simulation/pending_warning.gd:282
 events-sent-to-her	SpawnSiting	start_out_of_sight	calls	1	src/events/simulation/events_ahead.gd:390	ports::WhereToStart::start_out_of_sight
 resistance	SpawnSiting	start_out_of_sight	calls	2	src/resistance/resistance_director.gd:1372	ports::WhereToStart::start_out_of_sight
@@ -950,10 +950,10 @@ events-that-drive-or-leave	WayPastHer	holds_before_the_junction	calls	3	src/even
 crowd-keeper	WayPastHer	is_worked_out	calls	1	src/crowd/crowd.gd:894	maybe: ports::PastHerAnswer::is_worked_out
 cars	WayPastHer	may_set_off	calls	1	src/crowd/car_strategy.gd:499	ports::PastHer::may_set_off
 events-that-drive-or-leave	WayPastHer	may_set_off	calls	1	src/events/simulation/behaviours/event_car_driving.gd:253	ports::PastHer::may_set_off
-cars	WayPastHer	new	makes	4	src/crowd/car_strategy.gd:108
-crowd-keeper	WayPastHer	new	makes	2	src/crowd/crowd.gd:415
-events-that-drive-or-leave	WayPastHer	new	makes	3	src/events/simulation/behaviours/event_car_driving.gd:104
-walkers	WayPastHer	new	makes	2	src/crowd/lane_strategy.gd:386
+cars	WayPastHer	new	makes	4	src/crowd/car_strategy.gd:108	the-game::WayPastHer
+crowd-keeper	WayPastHer	new	makes	2	src/crowd/crowd.gd:415	the-game::WayPastHer
+events-that-drive-or-leave	WayPastHer	new	makes	3	src/events/simulation/behaviours/event_car_driving.gd:104	the-game::WayPastHer
+walkers	WayPastHer	new	makes	2	src/crowd/lane_strategy.gd:386	the-game::WayPastHer
 cars	WayPastHer	of	calls	1	src/crowd/car_strategy.gd:574	ports::PastHer::of
 events-that-drive-or-leave	WayPastHer	of	calls	1	src/events/simulation/behaviours/event_car_driving.gd:418	ports::PastHer::of
 cars	WayPastHer	pace	calls	2	src/crowd/car_strategy.gd:487
@@ -1439,8 +1439,8 @@ hints	PosterWalls	PRESS_TO_TEAR	reads	1	src/player/hints/turn_back_watcher.gd:59
 events-sent-to-her	PosterWalls	fronts	calls	1	src/events/simulation/siting_maker.gd:32
 day-flow	PosterWalls	use_player	calls	1	src/day/world_simulation.gd:85
 street-things	StreetLamps	glowing	listens	4	src/city/city.gd:700
-houses	StreetLamps	new	makes	1	src/city/city_dressing.gd:55
-street-things	StreetLamps	new	makes	1	src/city/city.gd:181
+houses	StreetLamps	new	makes	1	src/city/city_dressing.gd:55	the-game::StreetLamps
+street-things	StreetLamps	new	makes	1	src/city/city.gd:181	the-game::StreetLamps
 street-things	StreetLamps	powered	listens	1	src/city/city.gd:867
 street-things	StreetLamps	strength	calls	3	src/city/city.gd:818
 street-things	StreetLamps	switch_power	calls	1	src/city/city.gd:752

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for tools/game_contracts.py: an old game of four scripts and its contracts, and one break at a time.
+"""Tests for tools/game_contracts.py: an old game of a few scripts and its contracts, and one break at a time.
 
 Run directly, or through `tools/pycheck.sh`:
 
@@ -90,6 +90,104 @@ class ContractsTest(unittest.TestCase):
     def test_a_script_in_no_part_fails(self) -> None:
         table = FILES["game/parts-of-the-old-game.tsv"].replace("Place\tbase\n", "")
         self.assertIn("parts-of-the-old-game.tsv: Place is in no part", self.failures(parts_of_the_old_game=table))
+
+
+CALLS = {
+    **FILES,
+    "src/walker.gd": (
+        "class_name Walker\nvar _car: Car\n\nfunc step() -> void:\n\tif _car.room_ahead(1) > Place.WIDE:\n"
+        "\t\t_car.room_ahead(2)\n\t_car.slow_down()\n"
+    ),
+    "src/car.gd": (
+        "class_name Car\nfunc room_ahead(_lane: int) -> float:\n\treturn 0.0\nfunc slow_down() -> void:\n\tpass\n"
+    ),
+    "src/place.gd": "class_name Place\nconst WIDE := 3.0\n",
+    "game/crates/base/src/lib.rs": "pub mod place;\n",
+    "game/crates/base/src/place.rs": "pub const WIDE: f64 = 3.0;\n",
+}
+ROOM = "walkers\tCar\troom_ahead\tcalls\t2\tsrc/walker.gd:5\tports::Traffic::room_ahead\n"
+SLOW = "walkers\tCar\tslow_down\tcalls\t1\tsrc/walker.gd:7\taway: a car slows down by itself\n"
+WIDE = "walkers\tPlace\tWIDE\treads\t1\tsrc/walker.gd:5\tbase::place::WIDE\n"
+
+
+class CallsTest(unittest.TestCase):
+    """What one part asks of another by call, and each way its list can be wrong."""
+
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for path, text in CALLS.items():
+            self.put(path, text)
+
+    def put(self, path: str, text: str) -> None:
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+
+    def failures(self, seen: str, tables: str = WIDE, open_pass: bool = False) -> list[str]:
+        self.put("game/calls/her-crowd-and-seen.tsv", seen)
+        self.put("game/calls/tables.tsv", tables)
+        return tool.check_calls(self.root, open_pass)
+
+    def test_a_list_with_an_answer_for_every_call_passes(self) -> None:
+        self.assertEqual(self.failures(ROOM + SLOW), [])
+
+    def test_a_call_with_no_line_fails_even_where_open_ones_pass(self) -> None:
+        for open_pass in (False, True):
+            said = self.failures(ROOM, open_pass=open_pass)
+            self.assertEqual(
+                said, ["calls: no line for walkers, which asks Car for slow_down at src/walker.gd:7"], open_pass
+            )
+
+    def test_an_open_line_fails_unless_open_ones_pass(self) -> None:
+        for answer in ("", "maybe: ports::Traffic::room_ahead"):
+            line = SLOW.replace("away: a car slows down by itself", answer)
+            self.assertEqual(len(self.failures(ROOM + line)), 1, answer)
+            self.assertEqual(self.failures(ROOM + line, open_pass=True), [], answer)
+
+    def test_a_head_no_other_crate_can_name_fails_even_where_open_ones_pass(self) -> None:
+        self.put(
+            "game/crates/ports/src/road.rs",
+            "pub struct Traffic {\n    room: f64,\n    pub lanes: u32,\n}\n"
+            "impl Traffic {\n    fn closed(&self) {}\n    pub(crate) fn within(&self) {}\n"
+            "    pub fn open(&self) {}\n}\n",
+        )
+        for name, fails in (("room", 1), ("closed", 1), ("within", 1), ("gone", 1), ("lanes", 0), ("open", 0)):
+            line = ROOM.replace("::room_ahead", f"::{name}")
+            self.assertEqual(len(self.failures(line + SLOW, open_pass=True)), fails, name)
+
+    def test_a_line_for_no_call_a_second_line_and_a_bare_away_fail(self) -> None:
+        extra = ROOM.replace("room_ahead", "length", 1)
+        for lines, says in (
+            (ROOM + SLOW + extra, "the old game does not"),
+            (ROOM + SLOW + SLOW, "a second line"),
+            (ROOM + SLOW.replace(" a car slows down by itself", ""), "no reason"),
+        ):
+            said = self.failures(lines, open_pass=True)
+            self.assertEqual(len(said), 1, says)
+            self.assertIn(says, said[0])
+
+    def test_the_lists_are_written_with_what_has_the_same_name_and_keep_an_answer(self) -> None:
+        """`slow_down` has no head of its name, so it is open until somebody answers it."""
+        tool.write_calls(self.root)
+        self.assertIn(ROOM, self.read("her-crowd-and-seen"))
+        self.assertIn("slow_down\tcalls\t1\tsrc/walker.gd:7\n", self.read("her-crowd-and-seen"))
+        self.assertIn(WIDE, self.read("tables"))
+        self.failures(ROOM.replace("ports::Traffic::room_ahead", "ports::Traffic") + SLOW)
+        tool.write_calls(self.root)
+        self.assertIn(ROOM.replace("ports::Traffic::room_ahead", "ports::Traffic"), self.read("her-crowd-and-seen"))
+        self.assertIn(SLOW, self.read("her-crowd-and-seen"))
+
+    def test_a_head_is_given_to_the_other_parts_line_and_a_reason_is_not(self) -> None:
+        self.put("src/place.gd", CALLS["src/walker.gd"].replace("Walker", "Bus").replace("Place.WIDE", "1.0"))
+        self.put("game/parts-of-the-old-game.tsv", "Walker\twalkers\nCar\tcars\nBus\tbuses\nlamp\tthe-game\n")
+        self.failures(ROOM.replace("ports::Traffic::room_ahead", "ports::Traffic") + SLOW, "")
+        tool.write_calls(self.root)
+        written = self.read("her-crowd-and-seen")
+        self.assertIn("buses\tCar\troom_ahead\tcalls\t2\tsrc/place.gd:5\tports::Traffic\n", written)
+        self.assertIn("buses\tCar\tslow_down\tcalls\t1\tsrc/place.gd:7\n", written)
+
+    def read(self, name: str) -> str:
+        return (self.root / "game" / "calls" / f"{name}.tsv").read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":

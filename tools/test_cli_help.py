@@ -90,6 +90,7 @@ ENTRY_POINTS = (
     "check_field_reads.py",
     "field_answers.py",
     "field_to_method.py",
+    "game_contracts.py",
     "compare-placement-rows.py",
     "dead_code.py",
     "machine-quiet.py",

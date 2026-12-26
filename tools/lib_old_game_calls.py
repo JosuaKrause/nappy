@@ -14,6 +14,8 @@ function's answer, through what a class extends and through chains. What a class
 itself that a class it extends answers; one on its own part's class where another part's class overrides it
 (`answered`); and a script reached by its path in a `preload`.
 
+A function handed on as a value stands where it is handed on; the `call()` that runs it says nothing of whose it is.
+
 A member whose class cannot be told is a `Doubt` with its line and never dropped. `ENGINE_TOO` is what keeps the
 engine's members out of the doubts: names the engine has as well as a script.
 """
