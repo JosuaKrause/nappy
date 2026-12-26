@@ -1,6 +1,9 @@
 //! Single steps among made-up things, each with the old game's answer by its digits, asked of its engine: every one is a
-//! place where one rule of the solver or of the walk along what she meets decides where she ends. None hangs on the
-//! order in which several things are gone through.
+//! place where one rule of the solver or of the walk along what she meets decides where she ends.
+//!
+//! Two hang on the order in which several things are gone through, [`into_two_things_at_once`] and
+//! [`among_a_pole_a_box_and_a_row_she_ends_on_the_old_games_digit`]: their digits are the old game's in one order of the
+//! things, and they hold the order the port goes through its list in as well.
 
 use super::*;
 use base::GroundShape;

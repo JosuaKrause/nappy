@@ -62,3 +62,44 @@ fn it_swings_across_and_down_each_at_its_own_pace() {
         assert!(at(sooner).y() * at(later).y() < 0.0);
     }
 }
+
+/// The old game's shake by its digits, asked of its engine by a probe that is not checked in: one begun, a weaker one that
+/// does not cut in, one as strong begun anew, its end. The page's sines may differ from the old machine's in a last digit,
+/// so each is held to a hundred thousandth of a px.
+#[test]
+fn it_swings_and_dies_away_as_the_old_games_did() {
+    let old = |x: u32, y: u32| Vec2 {
+        x: f32::from_bits(x),
+        y: f32::from_bits(y),
+    };
+    let asked = [
+        (1, old(0x4023_b512, 0x3fd1_7a24)),
+        (3, old(0xbfdc_ed4a, 0xbfe8_13f3)),
+        (4, old(0xbf1a_afe8, 0xbf0b_7b10)),
+        (7, old(0xbf04_4f74, 0x3d2e_accb)),
+        (8, old(0x4023_b512, 0x3fd1_7a24)),
+        (15, old(0xbebd_7651, 0xbee2_1bc6)),
+        (21, Vec2::ZERO),
+    ];
+    let mut shake = ViewShake::still();
+    shake.start(2.0);
+    for step in 1..=21 {
+        if step == 4 {
+            shake.start(0.2);
+        }
+        if step == 8 {
+            shake.start(1.0);
+        }
+        let off = shake.step(STEP);
+        if let Some((_, was)) = asked.iter().find(|row| row.0 == step) {
+            assert!(off.distance_to(*was) < 1e-5, "step {step}: {off:?}");
+        }
+    }
+    // Half over, it is a quarter as wide: one of that strength is no stronger and does not cut in.
+    let mut half_over = ViewShake::still();
+    half_over.start(1.0);
+    half_over.step(SECONDS * 0.5);
+    half_over.start(0.25);
+    let after = half_over.step(STEP);
+    assert!(after.distance_to(old(0xbf02_1239, 0xbec8_6451)) < 1e-5);
+}
