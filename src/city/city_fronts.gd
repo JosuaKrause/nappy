@@ -120,6 +120,34 @@ func doorways() -> Array[Rect2]:
 			found.append(Rect2(x - _DOORWAY.x * 0.5, building.position.y, _DOORWAY.x, _DOORWAY.y))
 	return found
 
+## **Where she stands to tear a sheet that hangs today**, world rects: a strip up the middle of the sidewalk tile in front of
+## each (`PosterWalls`), since with that free, half the tile and all of the next are hers to stand on. Asked once the dawn has
+## pasted. A place with no sheet on it, or a torn one, is not among them: who pastes one later keeps off a wall that something
+## stands before (`SitedGround.takes()`, `PosterWalls._job_for()`).
+func sheet_ground() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if _run == null:
+		return found
+	for building in _buildings:
+		for place in building.sheet_places():
+			var tile := front_tile(_map, building, place)
+			if is_a_front(_map, tile) and _run.posters().has_intact_sheet(tile):
+				var ground := _map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
+				found.append(ground.grow_individual(1.0 - ground.size.x * 0.5, 0.0, 1.0 - ground.size.x * 0.5, 0.0))
+	return found
+
+## The sidewalk tile `place` on the front of `building` hangs over, which names the sheet's cell (`PosterWalls`); no front where
+## `is_a_front()` says so.
+static func front_tile(map: CityMap, building: Building, place: Building.SheetPlace) -> Vector2i:
+	return map.world_to_tile(Vector2(building.front_x(place.at().x), building.position.y + Building.TILE * 0.5))
+
+## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
+## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
+## can face an alley, a park or a courtyard instead, and nobody pastes or tears from there.
+static func is_a_front(map: CityMap, tile: Vector2i) -> bool:
+	return map.pavement_inward(tile) == Vector2i.UP \
+			and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING
+
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:
 	if _map == null:

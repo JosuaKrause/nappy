@@ -2014,7 +2014,7 @@ table above are silent, `CRASH` included — the two cars it leaves in the road 
 crash right now has a full bounding box even though there are gaps in the sprite. the bounding box
 should only be the crashed cars but it should emanate an excitement field that prevents the player
 from walking past it".)* That row is a `SealPlanner` scene rather than a `RoadClosure` — see
-"Sealing the tree" — and it is now solid only where its two cars are, so the debris and the
+"Sealing the tree" — and it is solid only where its two cars are and under whoever stands there, so the
 pavements either side of them are ground she can walk. What closes them is
 `EventCatalogue.CAR_ACCIDENT_INTENSITY`, a field over the scene's own band that costs more than half the
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
@@ -2189,13 +2189,18 @@ tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; 
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
-van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **The burst water main, the longest thing that shuts a
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **Whoever looks on at a crash keeps out of
+the ways she has to go in or out by**: before the mouth of an alley or an archway, behind which are every chalk mark and the
+calm of a courtyard, and before the power station's door, he leaves her own width free in one piece, or the crash is laid on
+the nearest tile where he does, and where its street has none another picture seals it
+(`SealPlanner._has_somebody_in_a_way_in()`). He may stand before a house's door, since nobody goes in there. **The burst water main, the longest thing that shuts a
 street in one piece, and the fence round street works stand clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
 no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
-another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
+another of the day's hard pictures that leaves them open, moved along the street to where it does as the main would be, but for
+the fallen tree, which lies at its pit: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
-day draws one. Only where none does the main stands before one. **It never stands in a tree's pit, on a fixture or in a body of the
+day draws one. Only where none does the main, or the fence, stand before one. **Neither ever stands in a tree's pit, on a fixture or in a body of the
 region's wall**: where its street has no room for it at all, another picture of the day stands there, one that shuts the whole street
 before a pair on its two sidewalks, and where none of them has a place the street carries no seal (`SealPlanner._in_its_place()`).
 **A thing whose
@@ -2314,8 +2319,8 @@ junction box at the street's other end, as a seal at a street's middle can on an
 street with an end cell at one end and a route through the box and into the street at
 the other. **A street where no picture of the day stands clear of even the end cells carries no
 seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
-cells from, or a pedestrian street with an end cell at each end before the burnt-out cars come on day 4, since its two pictures until
-then, the burst water main and the works fence, are both too long to stand between the two. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
+cells from. A pedestrian street with an end cell at each end is sealed before the burnt-out cars come on day 4 too: of its two pictures
+until then the burst water main is too long to stand between the two cells, and the fence round street works is not. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
 
@@ -2739,8 +2744,17 @@ rather than smuggled in.
   body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
   their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
   or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
-  behind it. They
-  have no body, a large heap neither: she walks through them. The mouse in the alley (`alley_mouse`) prefers a tile beside
+  behind it. **A sack
+  and a small heap have no body, and she walks over them; the large heap, as high as her shoulder, stops her**, on the ground
+  its sacks and chair cover and on to the wall (`GarbageSacks.Placed.body()`), and it is on the map's record of solid bodies
+  like whatever the day stands, so the crowd, whoever chases her, the red arrow and a task's place go by it. So more keeps it
+  off a place (`TakenGround.lets_a_body_stand()`): the way past it, from its front to the curb and two tiles past either end,
+  is free of whoever stands there, nobody's beat goes over it, a fixture leaves the way it leaves past any body of the day,
+  and no sheet she can tear hangs behind it. It looks for a place further along its wall than a sack does, and is a small
+  heap where it finds none. While the day runs none comes to stand anywhere, and one in the way of what is put down is a small
+  one from then on. No heap keeps the guard of day 13's task from a place (`Mover.put_down()`); the ways to the day's
+  roadblocks go round the heaps, so he may wait at another place than he would with no garbage about.
+  The mouse in the alley (`alley_mouse`) prefers a tile beside
   a pile, as extra copies in the scheduler's own candidate roll rather than as a new placement rule.
 - **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
   every window above is boarded or broken, with nobody behind it: services gone the same day the block itself went dark.
@@ -3384,6 +3398,10 @@ Top-down camera with a fake vertical extrusion:
   none. Nothing takes a sheet down but her: pushing against the wall tears it (`docs/MECHANICS.md`,
   "Tearing a poster down"), and a torn sheet stays torn until a crew or a dawn pastes that wall
   again, when the whole wall is pasted, its torn sheets included.
+  **Where a large garbage heap comes to lean on the wall by the last day the dawns hang no first sheet, from the first poster
+  day on** (`PosterWalls.leave_bare()`, `GarbageSacks.before_a_large_heap()`), as on a wall place of the tags below: she could not
+  get to it. No other cell's sheet moves for it. A crew is sited before no wall that something solid stands before, and leaves
+  such a cell out of the wall it pastes.
 - **The resistance's tags are sprayed on those places too, a few more for each task the
   resistance has done** (`Graffiti`, `GraffitiPlaces`; the player's ask that graffiti on buildings
   and posters grow with the player's progress, inbox #2259 and #2268 in fluffy-finch). A tag is one

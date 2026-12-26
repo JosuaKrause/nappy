@@ -1011,7 +1011,7 @@ rank and the firefight are drawn the same way, one slice a figure at its own fee
 of its front one.
 
 **A row may be solid in parts, and one is.** `BodySpec.in_pieces()` declares a list of pieces — each an
-offset along the scene's own spread axis and a `GroundShape` of its own — and a live event puts
+ground of its own on each kind of street (`BodyPiece`) — and a live event puts
 down one collision shape (its body, `EventBody`), one shadow patch (its look) and one entry in the
 per-tile solid record (`EventSpawner.footprint_of()`) per piece.
 Every other row declares none, which means one piece at the origin carrying `shape`: exactly the
@@ -1023,12 +1023,14 @@ actually *solid*, and the two are the same number for all but the crash.
 **The crash is the row it exists for.** *(2026-09-12: "a car crash right now has a full bounding box
 even though there are gaps in the sprite. the bounding box should only be the crashed cars but it
 should emanate an excitement field that prevents the player from walking past it".)* `car_accident`
-draws two cars locked across the carriageway with debris between them and an onlooker on each
-pavement, and it closes the whole street, 240px or 288px; its bodies are the two cars alone, spaced as the two
-authored pictures space them and fitted to the road of the street they stand on
-(`BodyPiece.read_over_a_road_of()`), one on each lane, so the debris beside them and both pavements are
-ground she can walk. What stands in the gaps instead is a field —
-`EventCatalogue.CAR_ACCIDENT_INTENSITY`, stated over the scene's own band so the whole footprint is charged
+draws two cars locked across the road, their drivers arguing beside them and an onlooker on each
+sidewalk, and it closes the whole street, 240px or 288px; its bodies are the two cars, each on the ground its
+model stands on (`CarCrash.cars()`), which shut the road, so both sidewalks are ground she can walk. **Whoever stands
+beside them is solid too** (`BodySpec.with_people_beside()`): she walks round him, and so does the crowd, since he takes the
+tile under his feet. The onlooker takes his sidewalk's lane along the houses and leaves the one along the curb, never in a way she has to go in or
+out by (`docs/CITY.md`, "Sealing the tree"), and what is
+asked of the crash's own reach knows nothing of him.
+What stands in the gaps instead is a field — `EventCatalogue.CAR_ACCIDENT_INTENSITY`, stated over the scene's own band so the whole footprint is charged
 at the full rate and the shoulder outside it is short. **It is the one seal that emits at all**, and
 it is the one place `docs/CITY.md`'s *a closure is silent* does not hold; squeezing past costs more
 than half the meter, and the same on every street, since she walks across the band and not along it;
@@ -1038,7 +1040,7 @@ than half the meter, and the same on every street, since she walks across the ba
 A `BodyStance` (`BodyStance.of()` for a body built at a point, `of_plan()` for a planned one) is how
 a body stands on its street, derived once, and lays its pieces out (`pieces()` where it stands,
 `pieces_at()` round another point: one `StandingPiece` per `BodySpec.pieces()` entry, which is one
-piece carrying `shape` for every row but the crash, at the offset and along the axis the instance
+piece carrying `shape` for every row but the crash, at the place and along the axis the instance
 itself draws them). The row's solid footprint (`EventFootprints.solid_footprint_of()`, a
 `Footprint`) is built from the stance's `pieces_at()` and builds the instance's physics body
 (`Footprint.body()`), and `EventSpawner.footprint_of()` rasterises the stance's `pieces()` at
@@ -1459,20 +1461,19 @@ answers it for a `SIDEWALK` one, with no second lookup for either. A junction (b
 coordinates inside a corridor band) and ground off any corridor at all (a square, a park, a
 courtyard) both keep the default lay along local X: neither has one street to be wrong about.
 
-The fallen tree and the car accident each have one complete street scene picture,
-fitted to the obstructed span. On the screen each is cut into slices, one a tile of its run, each
+The fallen tree has one complete street scene picture,
+fitted to the obstructed span. On the screen it is cut into slices, one a tile of its run, each
 a node standing at its own feet and drawing the part of the picture over its own band
 (`SpreadLook._wide_scene_band()`), so a scene lying across an east-west street, its length running
 down the screen, sorts against her
-band by band; the shadow goes down whole with the first. The fallen tree's slices draw their part
-of its one picture (`SpreadLook._draw_wide_scene()`). The crash is drawn as
-`EventScenery` layers of their cropped static and moving spans, one scenery behind each slice
-holding the part of every span inside its band, placed with the same extent and anchor;
-`_draw_wide_scene()` draws their complete picture only on the halo's own canvas. An upright part
+band by band; the shadow goes down whole with the first (`SpreadLook._draw_wide_scene()`). An upright part
 standing over a nearer band's ground, a tree's crown, sorts with the band its
 screen rows fall in. On an east–west street, its vertical
-image and its shadow are centred on the event's ground point; the bottom-centred anchor
-used for an upright person would shift the whole scene onto the northern pavement.
+image (and its shadow, for the fallen tree, which draws one — see
+`look()` above) is centred on the event's ground point; the bottom-centred anchor
+used for an upright person would shift the whole scene onto the northern pavement. The car accident is drawn from its
+models, the two cars and each person a node at its own feet (`CrashLook`), and the burst water main from its own,
+each of its parts a node too (`StreetLoopLook`).
 
 ### Which lane of the pavement
 
@@ -2086,8 +2087,10 @@ sidewalk's people by what their pictures show, so where a picture reaches past t
 to be, up to a tenth of him can still be covered. **Not judged, and so what can be covered**: the guards of
 the region wall's roadblocks, whom a seal's vehicle can cover wholly (the wall and the seals are each
 placed by a planner of their own, and these guards are cold: they never notice her, catch her or cost her
-anything); the guard at a checkpoint's hut; the region wall's doors; the truck crane of a shut street, which
-is the closure's and no plan; and what is put down while she walks by the resistance or a fire's engine.
+anything); the guard at a checkpoint's hut; the region wall's doors; the crash's two drivers and two onlookers,
+whom nothing covers since the street a crash shuts has no other event in it; and what is put down while she
+walks by the resistance or a fire's engine. The truck crane of a shut street is not asked about as a vehicle
+that could cover somebody: it is the closure's and no plan, and stands on closed ground where nobody is put.
 
 **The day's density is the declared table** (`PlacementDensity`; "The density, and why it is a
 declared table", below): for each view, kind of ground and act, how many events a unit's bag holds
@@ -2883,7 +2886,7 @@ are solid", and `docs/CITY.md`, "A closure is silent".
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |
 | `fallen_tree` | SCRIPTED | day 1 | Placed fresh every morning as a **hard seal**: a tapered trunk down kerb to kerb, branching roots at one end and an irregular crown at the other. `obstructs_within()` half the street it lies across, 120px of a 240px street and 144 of a 288px one, so `SealPlanner._hard_positions` places one body spanning it edge to edge. Each street axis has its own continuous scene, selected by `EventPictures.wide_scene_texture`. The picture spans equally to either side of the ground point across the street. On an east–west street its vertical extent is centred on that point too; on a north–south street its bottom edge meets the ground point. |
-| `car_accident` | SCRIPTED | day 2 | A **hard seal**, sealing streets from day 2 (its picture's own first day, `SealPlanner.Candidate`; the row is act I's) so day 1 stays light (minty-dolphin #834): two cars locked together across the carriageway, glass between them, smoke puffing up off the wreck in two alternating frames, and an onlooker on each pavement. The cars follow the street: end views next to one another on a north–south street, side views arranged across an east–west street. Both pictures keep the people upright. Separate shadows ground each car and onlooker without darkening the space between them. The scene closes the whole street the way `fallen_tree` does, and is **solid only at the two cars**, spaced as each picture's own ground contacts are and fitted to the road they stand on (21px of radius apiece on a road of 96px, 28px on one of 128), so the debris and both pavements are walkable. What closes them is the field: `EventCatalogue.CAR_ACCIDENT_INTENSITY`, the only seal that emits, at inner radius `GroundShape.BAND_RADIUS` over the scene's own band with a 72px shoulder. Squeezing past costs more than half the meter (`tests/test_seals.gd`). It seals no pedestrian street, where its walkable pavements would be a way through (`SealPlanner._closes_a_precinct()`). |
+| `car_accident` | SCRIPTED | day 2 | A **hard seal**, sealing streets from day 2 (its picture's own first day, `SealPlanner.Candidate`; the row is act I's) so day 1 stays light (minty-dolphin #834): two cars nose to nose on the road, each lying along the street it drove on ("a vertical car crash is incorrect", PLAYTEST-50 5), steam rising off them, glass and the marks of their wheels on the road, their two drivers out of their cars and arguing beside them, and an onlooker on each sidewalk, one filming with a phone, one with a hand to the mouth. Everybody goes by one clock of the scene's own in a round of 9.8 seconds, and no two crashes go in step. The scene closes the whole street the way `fallen_tree` does, and is **solid only at the two cars and under each of the four people** (`CarCrash.cars()`, `CarCrash.people()`): the ground of the cars is 102 by 82px on a street running up and 126 by 66 on one running across, which leaves 13 and 15px of the road at each curb where she needs 28, and the onlookers stand on the side of the houses, so each sidewalk keeps a way past of 28px or more, on the curb's side ("the car crash single pedestrian lane on each side is fine", amber-lemur). What closes that is the field: `EventCatalogue.CAR_ACCIDENT_INTENSITY`, the only seal that emits, at inner radius `GroundShape.BAND_RADIUS` over the scene's own band with a 72px shoulder. Squeezing past costs more than half the meter (`tests/test_seals.gd`). It seals no pedestrian street, where its walkable sidewalks would be a way through (`SealPlanner._closes_a_precinct()`). |
 | `skip` / `scaffolding` | SCRIPTED | day 1 | A **soft seal**: a dumpster on one sidewalk facing a scaffold on the other — the two-obstacles-facing-each-other reading of a soft seal, drawn as two different pictures rather than one row twice. Each fills its sidewalk from the houses to the curb (`SidewalkFilling`). On a street running across the scaffold is always on the upper sidewalk, where the front it stands against shows, and the dumpster on the lower one (inbox #2752 in calm-gecko), but every second such street has a dumpster on both, the upper one with its chute below a window; on a street running up the scaffold is on the left. |
 | `burst_water_main` | SCRIPTED | day 1 | A **hard seal**: a hole in the middle of the street, washed out by an old main that came apart at a joint and still shoots water into it, and a row of barricades from house to house on either side (`StreetLoop`). Solid from the one row to the other, a rectangle as wide as its street, 226px along a street running across and 146px along one running up. It stands before no house's door and across no alley's mouth where its street has another place for it (`docs/CITY.md`, "Sealing the tree"). |
 | `works_fence` | SCRIPTED | day 1 | A **hard seal**, act I's second picture solid all across: a municipal works fence closing the street wall to wall while it is paved anew, two rows of steel mesh panels on concrete feet with orange banners and the plate STREET CLOSED, and between them the new stones, the bed of sand and the tools (`StreetLoop`). Solid from the one row to the other, a rectangle as wide as its street, 144px along a street running across and 93px along one running up. It stands before no house's door and across no alley's mouth where its street has another place for it, as the burst main does. Offered on pedestrian streets only (`SealPlanner.Candidate`'s `pedestrian_streets_only`), where with the burst main it is one of the two pictures a precinct has on days 1 to 3 (`SealPlanner._closes_a_precinct()`); every other street's draw is as it was. |

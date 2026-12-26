@@ -1416,7 +1416,7 @@ func validate() -> bool:
 	# `obstructs_within()`, the disc bound, and none knows a piece list exists, so a piece reaching
 	# past it would be ground nothing ever cleared. Pieces inside the shape can only remove
 	# obstruction, which can only add reachable ground. (A piece has a shape by construction:
-	# `BodyPiece.at()` takes it.)
+	# `BodyPiece` is made with it.)
 	for piece in _body.declared_pieces():
 		if piece.reach() > obstructs_within() + 0.001:
 			push_error(("event '%s' has a solid part reaching %.1fpx, past the %.1fpx its own shape "

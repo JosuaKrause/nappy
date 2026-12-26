@@ -57,7 +57,7 @@ const RESIDENT_GROUPS: Array[StringName] = [
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck",
-	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, SidewalkPeople.PAGE,
+	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, CarCrash.PAGE, SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
 	&"burst_water_main_paved_up", &"burst_water_main_still", &"works_fence",
 ]

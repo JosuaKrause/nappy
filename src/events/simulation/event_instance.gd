@@ -630,11 +630,9 @@ func _build_halo() -> EntityHalo:
 	holder.add_child(halo)
 	halo.position = global_position - holder.global_position
 	# **First child, so first of the behind-parent drawers.** The rim opts into
-	# `show_behind_parent`, and so does the scenery a crash's slice holds
-	# (`SpreadLook`); siblings that do are painted in tree order, so a rim after that scenery, which
-	# `_ready()` builds long before any pick, would paint over the pictures it is meant to outline.
-	# A figure's layers and a café sitter's stand in front of their holder, so the rim is behind them
-	# in any order.
+	# `show_behind_parent`; siblings that do are painted in tree order, so a rim after one that is
+	# built before any pick would paint over the picture it is meant to outline. A figure's layers
+	# stand in front of their holder, so the rim is behind them in any order.
 	holder.move_child(halo, 0)
 	return halo
 

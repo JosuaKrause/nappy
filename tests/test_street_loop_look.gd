@@ -4,6 +4,8 @@ extends RefCounted
 ## moment of the event's own clock; the atlas is real, as the node's material is the page's.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
+const EastWestStreet := preload("res://tests/east_west_street.gd")
+const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 const ROW := "burst_water_main"
 const FENCE := "works_fence"
 const PAGES: Array[StringName] = [&"events", &"shadows", &"burst_water_main_across", &"burst_water_main_up",
@@ -44,6 +46,11 @@ func _water(event: EventInstance) -> StreetLoopLook.Laid:
 ## The picture of its water that shows.
 func _picture_on(event: EventInstance) -> String:
 	return _pictures_on(event, _water(event))[0]
+
+## `row_id` stood on a street that runs up the screen or across it.
+func _stood_on(runs_up: bool, under: Node2D, row_id: String, atlas: AtlasLibrary) -> EventInstance:
+	var street: WorldMap = NorthSouthStreet.new() if runs_up else EastWestStreet.new()
+	return await DrawnEvent.stand(under, Shipped.rows().by_id(row_id), not runs_up, atlas, street)
 
 func _frames(t: TestRunner) -> void:
 	for i in 3:
@@ -108,10 +115,10 @@ const TO_A_SIDEWALK := 76.0
 ## across each trestle is: wherever she stands beside a row, what stands further away than her feet is drawn before her and what
 ## stands nearer after her.
 func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: TestRunner, atlas: AtlasLibrary) -> void:
-	for vertical: bool in [false, true]:
+	for runs_up: bool in [false, true]:
 		var under := Node2D.new()
 		t.add_child(under)
-		var event: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(ROW), vertical, atlas)
+		var event: EventInstance = await _stood_on(runs_up, under, ROW, atlas)
 		var ground := event.stance().parked_ground()
 		var nodes := _nodes(event)
 		var pictures := {}
@@ -128,8 +135,7 @@ func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: T
 				t.check(ground.encloses(box), "and lies on the ground it shuts (%s on %s)" % [box, ground])
 			else:
 				t.check(ground.grow(3.0).intersects(box), "a row stands at the ground's end")
-		# Its ground is wider than it is long on a street that runs up.
-		if ground.size.x > ground.size.y:
+		if runs_up:
 			t.check(nodes[2].global_position.y < middle and nodes[2].global_position.y > ground.position.y, "one row stands above the hole")
 			t.check(nodes[3].global_position.y > middle and nodes[3].global_position.y < ground.end.y, "and one below it")
 		else:
@@ -168,17 +174,19 @@ func _shadows_of(event: EventInstance) -> int:
 	return found
 
 ## The fence round street works has nothing that moves, so its clock draws nothing again, and it casts one shadow where the main casts none.
-## On a street running across each of its posts is before or behind her by where it stands, and the works between them lie under her.
+## On a street running across each of its posts is before or behind her by where it stands, and the works between them lie under her. On
+## one running up it is one part, sorted nearer the camera than she can come from above and further from it than she can come from
+## below: she is behind it on the one side and before it on the other.
 func _test_the_fence_stands_still_and_casts_its_shadow(t: TestRunner, atlas: AtlasLibrary) -> void:
-	for vertical: bool in [false, true]:
+	for runs_up: bool in [false, true]:
 		var under := Node2D.new()
 		t.add_child(under)
-		var main: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(ROW), vertical, atlas)
+		var main: EventInstance = await _stood_on(runs_up, under, ROW, atlas)
 		t.check(_shadows_of(main) == 0, "the burst main casts no shadow")
 		under.remove_child(main)
 		main.free()
 		await _frames(t)
-		var event: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(FENCE), vertical, atlas)
+		var event: EventInstance = await _stood_on(runs_up, under, FENCE, atlas)
 		t.check(_shadows_of(event) == 1, "the fence casts one shadow (%d)" % _shadows_of(event))
 		var nodes := _nodes(event)
 		var drawn := DrawnEvent.drawer_of(event).draws.size()
@@ -187,10 +195,14 @@ func _test_the_fence_stands_still_and_casts_its_shadow(t: TestRunner, atlas: Atl
 			await _frames(t)
 		t.check(DrawnEvent.drawer_of(event).draws.size() == drawn, "a quarter second later nothing of it was drawn again")
 		var middle := event.body_position().y
-		if nodes.size() > 1:
+		t.check((nodes.size() == 1) == runs_up, "it is in pieces where it goes away from the camera and nowhere else (%d)" % nodes.size())
+		if not runs_up:
 			for feet: float in [middle - TO_A_SIDEWALK, middle + TO_A_SIDEWALK]:
 				t.check(nodes[0].global_position.y < feet, "the works lie under her")
 				_the_rows_stand_round_her(t, event, nodes.slice(1), feet)
-		t.check((nodes.size() > 1) == (event.stance().parked_ground().size.x < event.stance().parked_ground().size.y),
-				"it is in pieces where it goes away from the camera (%d)" % nodes.size())
+		else:
+			var stops_her := event.stance().parked_ground().grow(Tuning.PLAYER_BODY_RADIUS)
+			var foot := nodes[0].global_position.y
+			t.check(foot > stops_her.position.y, "she is behind it where it stops her from above (%.1f, she at %.1f)" % [foot, stops_her.position.y])
+			t.check(foot < stops_her.end.y, "and before it where it stops her from below (%.1f, she at %.1f)" % [foot, stops_her.end.y])
 		under.free()

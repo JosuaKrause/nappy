@@ -131,6 +131,15 @@ PLAY_FLOORS = (
     *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
     *(f"play_edge_{side}" for side in "nsew"),
 )
+CAR_CRASH = "sunny-trout-the-crash-in-the-game-2026-12-24"
+# `blue_driver_north-south_0.png` is `up_blue_000.png` in the game: the kind of street, who, and which picture.
+CRASH_PEOPLE = (
+    ("_driver", ""),
+    (r"^(\w+)_north-south_(\d)\.png$", r"up_\1_00\2.png"),
+    (r"^(\w+)_east-west_(\d)\.png$", r"across_\1_00\2.png"),
+)
+# What lies on the road is flat and casts nothing, so its shadow is not taken.
+CRASH_CARS = ((r"^crash_", ""), (r"_steam_(\d\d)\.png$", r"_steam_0\1.png"))
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -1250,6 +1259,24 @@ FAMILIES: tuple[Family, ...] = (
             ),
         ),
         ("sidewalk-fillings/crew/*.png",),
+    ),
+    # Two scripts: the cars with what lies on the road and the steam, and the four people round them.
+    Family(
+        "car-crash",
+        "the car crash: its two cars, the road round them, their steam, and the four people beside them",
+        (
+            Blender(_record(CAR_CRASH, "render.py"), (*_out("crash"), "--samples", "16"), card=True),
+            Blender(_record(CAR_CRASH, "people.py"), (*_out("crash-people"), "--at", "real")),
+        ),
+        (
+            *(
+                Take(f"crash/crash_{which}.png", "car-crash", CRASH_CARS)
+                for which in ("up", "across", "*_road", "up_shadow", "across_shadow", "*_steam_??")
+            ),
+            Take("crash-people/*.png", "car-crash/people", CRASH_PEOPLE),
+            Take("crash-people/shadow/*.png", "car-crash/people", (*CRASH_PEOPLE, (r"\.png$", "_shadow.png"))),
+        ),
+        ("car-crash/*.png", "car-crash/people/*.png"),
     ),
     # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
     # pixels by a step or two.

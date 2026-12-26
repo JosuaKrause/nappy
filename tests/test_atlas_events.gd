@@ -117,6 +117,8 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		for picture in EventPictures.family_sources(look):
 			var driving := VehicleKit.driving_as(look)
 			pages[picture] = driving.page() if driving != null else EventPictures.ATLAS_GROUP
+			if look == EventDef.Look.CAR_ACCIDENT:
+				pages[picture] = CarCrash.PAGE
 		for standing in VehicleKit.standing_as(look):
 			for picture in standing.standing_pictures():
 				pages[picture] = standing.page()
@@ -177,6 +179,8 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:
 			pages.append(SidewalkFilling.PAGE)
+		if def.picture() == EventDef.Look.CAR_ACCIDENT:
+			pages.append(CarCrash.PAGE)
 		if not BarrierKit.drawn_as(def.picture()).is_empty():
 			pages.append(BarrierKit.PAGE)
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"

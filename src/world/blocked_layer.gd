@@ -26,6 +26,8 @@ var _closed := {}
 var _soft_sealed := {}
 ## Tile -> how many stationary solid bodies stand on it.
 var _bodies := {}
+## Tile -> how many of them stay when a figure is put down there (`Mover.BODIES_THAT_STAY`).
+var _staying := {}
 ## Lane tile -> how many stationary solid bodies shut that lane there, of the streets running up the
 ## screen and of those running across it.
 var _lanes_up := {}
@@ -33,6 +35,8 @@ var _lanes_across := {}
 ## Tile -> how many stationary solid bodies keep the crowd's walkers off it: those standing on it, and those that shut
 ## the sidewalk lane it names to walkers (`Mover.WALKER_GROUND`).
 var _walker_ground := {}
+## Owner id -> true for a body that gives way to a figure put down on it.
+var _giving_way: Dictionary[int, bool] = {}
 ## Owner id -> the lanes it recorded as shut.
 var _shut_by: Dictionary[int, ShutLanes] = {}
 ## Owner id -> the tiles it recorded, so `release()` gives exactly those back.
@@ -50,6 +54,8 @@ func copy() -> BlockedLayer:
 	twin._closed = _closed.duplicate()
 	twin._soft_sealed = _soft_sealed.duplicate()
 	twin._bodies = _bodies.duplicate()
+	twin._staying = _staying.duplicate()
+	twin._giving_way = _giving_way.duplicate()
 	twin._lanes_up = _lanes_up.duplicate()
 	twin._lanes_across = _lanes_across.duplicate()
 	twin._walker_ground = _walker_ground.duplicate()
@@ -99,7 +105,8 @@ func blocks(tile: Vector2i, layers: int) -> bool:
 			or (layers & Mover.BODIES != 0 and _bodies.has(tile)) \
 			or (layers & Mover.LANES_UP != 0 and _lanes_up.has(tile)) \
 			or (layers & Mover.LANES_ACROSS != 0 and _lanes_across.has(tile)) \
-			or (layers & Mover.WALKER_GROUND != 0 and _walker_ground.has(tile))
+			or (layers & Mover.WALKER_GROUND != 0 and _walker_ground.has(tile)) \
+			or (layers & Mover.BODIES_THAT_STAY != 0 and _staying.has(tile))
 
 ## Writes `value` into `ground` (a flat grid `width` wide and `height` deep, indexed
 ## `y * width + x`) at every tile this record holds in `layers`: how a flood lays the record out once
@@ -115,6 +122,8 @@ func lay_out(ground: PackedInt32Array, width: int, height: int, layers: int,
 		records.append(_soft_sealed)
 	if layers & Mover.BODIES != 0:
 		records.append(_bodies)
+	if layers & Mover.BODIES_THAT_STAY != 0:
+		records.append(_staying)
 	for layer in records:
 		for tile: Vector2i in layer:
 			if tile.x >= 0 and tile.y >= 0 and tile.x < width and tile.y < height:
@@ -133,18 +142,26 @@ func tiles_of(layers: int) -> Dictionary:
 	if layers & Mover.BODIES != 0:
 		for tile: Vector2i in _bodies:
 			found[tile] = true
+	if layers & Mover.BODIES_THAT_STAY != 0:
+		for tile: Vector2i in _staying:
+			found[tile] = true
 	return found
 
 # --------------------------------------------------------------------- bodies ---
 
 ## Records one body's tiles, and the lanes it shuts, under `owner`, an `Object.get_instance_id()` the
 ## caller hands back later. Re-recording the same owner replaces its old tiles, so a body that moved or a
-## plan recorded again on a second day cannot leave tiles behind.
-func obstruct(owner: int, tiles: Array[Vector2i], shut: ShutLanes) -> void:
+## plan recorded again on a second day cannot leave tiles behind. One that `gives_way` goes from under a figure put down on
+## it, so whoever chooses the figure's place overlooks it (`Mover.put_down()`).
+func obstruct(owner: int, tiles: Array[Vector2i], shut: ShutLanes, gives_way := false) -> void:
 	release(owner)
 	if tiles.is_empty():
 		return
 	_count_in(_bodies, tiles)
+	if gives_way:
+		_giving_way[owner] = true
+	else:
+		_count_in(_staying, tiles)
 	_count_in(_lanes_up, shut.up())
 	_count_in(_lanes_across, shut.across())
 	_count_in(_walker_ground, tiles)
@@ -176,6 +193,8 @@ func release(owner: int) -> void:
 		return
 	var tiles: Array[Vector2i] = _owners[owner]
 	_count_out(_bodies, tiles)
+	if not _giving_way.erase(owner):
+		_count_out(_staying, tiles)
 	_count_out(_lanes_up, _shut_by[owner].up())
 	_count_out(_lanes_across, _shut_by[owner].across())
 	_count_out(_walker_ground, tiles)
@@ -186,6 +205,8 @@ func release(owner: int) -> void:
 ## Clears every body, at the start of a day.
 func clear_bodies() -> void:
 	_bodies.clear()
+	_staying.clear()
+	_giving_way.clear()
 	_lanes_up.clear()
 	_lanes_across.clear()
 	_walker_ground.clear()
