@@ -12,7 +12,8 @@
 #
 # The order: the boot check first, since it bakes the atlases and imports the project for all the
 # rest; the runner's fixtures alone, since one writes a script that does not compile under src/; then
-# the text checks in one lane beside the lanes of Godot runs, which take the shards one by one. The
+# the checks that need no Godot, a lane for each of the two jobs, beside the lanes of Godot runs, which
+# take the shards one by one. The
 # suites run as CI's shards do, through `tools/test.sh --shard I/N --shuffle SEED`, so each process
 # is a twelfth of the suite and its memory is given back when it ends.
 #
@@ -36,7 +37,7 @@ with what passed, what failed (with its log) and what it did not run. Exits 0 on
 it ran passed; a part it could not run is named and does not fail it.
 
   --jobs N          Godot processes side by side for the suites: default 2. The checks that need no
-                    Godot run beside them in one more process.
+                    Godot run beside them in two more processes.
   --shards N        How many parts the suites are cut into, each one process: default the count CI
                     uses. More parts are shorter ones.
   --only PARTS      Only these: gates, hooks, cost-table, game, shards, browser (CI's job names).
@@ -211,9 +212,8 @@ gates() {
     step gates "a deleted model's item" uv run python tools/ci_model_items.py --base origin/main --pr "$pr"
     step gates "the architecture questions" uv run python tools/ci_pr_questions.py --base origin/main --pr "$pr"
 }
-text_lane() {
-    if wanted gates; then gates; fi
-    if wanted hooks; then step hooks "the hooks that name the rules" ./tools/test_rules_hooks.sh; fi
+hooks() {
+    step hooks "the hooks that name the rules" ./tools/test_rules_hooks.sh
 }
 
 # Takes the piece of work $1 for the lane that asks, once: fails when another has it. A file made with
@@ -259,7 +259,7 @@ if [[ "$list" -eq 1 ]]; then
     step game "boot" ./tools/check.sh
     step game "fixtures" ./tools/test_runner_fixtures.sh
     gates
-    step hooks "hooks" ./tools/test_rules_hooks.sh
+    hooks
     step cost-table "cost table" ./tools/cost-table.sh --check
     step shards "every shard" ./tools/test.sh --shard "I/$shards" --shuffle SEED
     browser_part
@@ -283,8 +283,8 @@ if [[ "$booted" -eq 0 ]]; then
 fi
 
 lanes=()
-text_lane &
-lanes+=("$!")
+if wanted gates; then gates & lanes+=("$!"); fi
+if wanted hooks; then hooks & lanes+=("$!"); fi
 for ((lane = 0; lane < jobs; lane++)); do
     godot_lane &
     lanes+=("$!")
