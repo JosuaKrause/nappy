@@ -1,7 +1,7 @@
 //! Her: what the others read of her, and what is told to her.
 
 use crate::{AllThatLands, Landed, Told};
-use base::{GroundShape, HerGround, Rect, Vec2};
+use base::{GroundShape, HerGround, Rect, Vec2, eight_direction, sixteen_direction};
 use facts::{CityNow, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
@@ -342,8 +342,14 @@ impl HerFigure {
     /// The way it is drawn in for somebody turned to `facing`, with the one it was drawn in, `None` for one put down anew:
     /// of eight or of sixteen, and kept until she has turned well past it.
     pub fn way_after(self, last: Option<u8>, facing: Vec2) -> u8 {
-        let _ = (self, last, facing);
-        todo!()
+        let way = match (self.is_carrying, last) {
+            (false, None) => sixteen_direction::nearest(facing),
+            (false, Some(last)) => sixteen_direction::update(i64::from(last), facing),
+            (true, None) => eight_direction::nearest(facing),
+            // The eight keep a way for a heading of no length, the sixteen have no such rule.
+            (true, Some(last)) => eight_direction::update(i64::from(last), facing, 0.0),
+        };
+        way as u8
     }
 }
 
@@ -529,3 +535,6 @@ impl HerNow {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
