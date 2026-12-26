@@ -4,8 +4,9 @@
 each thing in it is for, in the running game (`docs/evidence/curly-walrus-the-escapes-basement-in-the-game-2026-12-25/`). It is one more
 room of `BuildingRooms` (`src/interior/building_rooms.gd`), which the hallways and stairwells go through (the record
 curly-walrus-sunny-ferret): one picture under her in place of the floor, the brick walls, the stair, the exit's door, the grates, the
-puddle, the debris and the rat, and the rat that sits by the wall as a loop on top of it. The drawings it replaces are deleted, and with them the map's
-decals and the code that laid the grates, since nothing else used either.
+puddle, the debris and the rat, and the rat that sits by the wall as a loop on top of it. The drawings it replaces are in the archive
+(`docs/evidence/archive/rejected-graphics/the-escapes-basement-2026-12-25/`). The map's decals and the code that laid the grates are
+gone, since nothing else used either.
 
 **Nothing of play moved**: the map's floor and ways, the three vents (**three, one at each narrow place; the brief for this spoke of
 two**), their periods, their warning, their body and cost, the exit, and the crossing animal's place, way, speed and fright. What lies on the floor
