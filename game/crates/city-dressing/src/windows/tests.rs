@@ -11,7 +11,7 @@ fn ask(columns: u32, floors: u32) -> WindowsAsk {
         floors,
         windows,
         to_the_west: Vec::new(),
-        has_rooms: true,
+        may_move: true,
     }
 }
 
@@ -136,7 +136,7 @@ fn a_house(line: &str) -> Vec<String> {
         floors,
         windows,
         to_the_west,
-        has_rooms: moving == 1,
+        may_move: moving == 1,
     };
     let mut draws = Random::new(base::hash::hash_text(&format!("deal:{number}")));
     let mut deals = WindowDeals::new();
@@ -179,8 +179,8 @@ fn a_house(line: &str) -> Vec<String> {
     lines.push(format!("east {number} {}", east.join(" ")));
     for &cell in &moving {
         let mut pieces = Vec::new();
-        for seconds in SECONDS {
-            for lit in [true, true, false] {
+        for lit in [true, false, true] {
+            for seconds in SECONDS {
                 pieces.push(seen(deals.mover_at(0, cell, lit, seconds)));
             }
         }
@@ -253,12 +253,12 @@ fn an_ask(number: i64) -> String {
 }
 
 #[test]
-fn a_house_with_no_rooms_moves_nothing_and_draws_nothing_for_it() {
+fn a_house_where_nothing_may_move_moves_nothing_and_draws_nothing_for_it() {
     let mut with = ask(6, 4);
     let mut draws = Random::new(11);
     let mut deals = WindowDeals::new();
     deals.deal(0, &with, &mut draws);
-    with.has_rooms = false;
+    with.may_move = false;
     let mut fewer = Random::new(11);
     deals.deal(1, &with, &mut fewer);
     assert!(!deals.moving_windows(0).is_empty());

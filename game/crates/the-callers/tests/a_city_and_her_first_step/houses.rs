@@ -114,10 +114,10 @@ pub fn put_up(
                 .cells()
                 .map(|c| (c, WindowPlace::Open))
                 .collect(),
-            to_the_west,
             // `_rooms_move and _has_rooms()`: neither the power station nor a yard.
-            has_rooms: map.starting_purpose(block) != BlockPurpose::BigBuilding
+            may_move: map.starting_purpose(block) != BlockPurpose::BigBuilding
                 && !map.front_yard_lots().contains(lot),
+            to_the_west,
         };
         windows.deal(number, &asked, &mut draws);
         let share = |cell: Cell| cell.y as usize * bays as usize + cell.x as usize;

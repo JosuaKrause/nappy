@@ -280,9 +280,9 @@ func _window_case(number: int) -> PackedStringArray:
 	lines.append("east %d %s" % [number, " ".join(east)])
 	for cell in deal.moving_windows():
 		var pieces: PackedStringArray = []
-		# Asked in this order, since a light remembers what it was last told.
-		for seconds in SECONDS:
-			for lit: bool in [true, true, false]:
+		# Asked in this order, since a light remembers what it was last told and counts its changes from there.
+		for lit: bool in [true, false, true]:
+			for seconds in SECONDS:
 				pieces.append(_piece(deal.mover_at(cell).piece(cell, lit, seconds)))
 		lines.append("pieces %d %s %d %d" % [number, _cell(cell), pieces.size(), ";".join(pieces).hash()])
 	return lines

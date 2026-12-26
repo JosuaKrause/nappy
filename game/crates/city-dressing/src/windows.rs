@@ -237,7 +237,7 @@ impl Deal {
                 );
             }
         }
-        if asked.has_rooms {
+        if asked.may_move {
             deal.let_rooms_move(floors, draws);
         }
         deal

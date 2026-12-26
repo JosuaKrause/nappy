@@ -8,8 +8,8 @@ window 0 5,0 window_lit_living_lamp window_dark_living_lamp 5,0 0
 window 0 6,0 window_lit_living_books window_dark_living_books 5,0 0
 movers 0 2,0:2 3,0:5
 east 0 
-pieces 0 2,0 27 2032758084
-pieces 0 3,0 27 4235992866
+pieces 0 2,0 27 4224277252
+pieces 0 3,0 27 2235753080
 house 1 7 6 1|0,0,0 1,0,1 2,0,0 4,0,0 5,0,2 6,0,2 0,1,0 1,1,0 2,1,0 3,1,2 4,1,2 5,1,0 6,1,0 0,2,1 1,2,0 2,2,2 3,2,0 5,2,2 6,2,1 0,3,2 2,3,0 3,3,0 4,3,0 5,3,0 6,3,0 0,4,1 1,4,2 2,4,0 3,4,1 4,4,0 5,4,0 6,4,2 0,5,1 1,5,0 2,5,0 3,5,0 4,5,0 5,5,0 6,5,0|0,3 2,0
 then 1 0 3401089771
 window 1 0,0 window_lit_cat window_dark_cat 0,0 0
@@ -53,19 +53,19 @@ window 1 5,5 window_lit_living_lamp window_dark_living_lamp 5,5 0
 window 1 6,5 window_lit_living_books window_dark_living_books 5,5 0
 movers 1 0,1:0 1,1:0 2,1:2 0,2:4 1,2:4 5,3:4 6,3:4 4,3:2 2,4:2 5,5:3 6,5:3 3,5:1 2,0:5
 east 1 3,4 5,3
-pieces 1 0,1 27 1042158532
-pieces 1 1,1 27 1320788822
-pieces 1 2,1 27 186554184
+pieces 1 0,1 27 3581582084
+pieces 1 1,1 27 2557731798
+pieces 1 2,1 27 993242536
 pieces 1 0,2 27 4235992866
 pieces 1 1,2 27 4235992866
 pieces 1 5,3 27 4235992866
 pieces 1 6,3 27 4235992866
-pieces 1 4,3 27 3247449076
-pieces 1 2,4 27 3447612978
+pieces 1 4,3 27 909246644
+pieces 1 2,4 27 2767973042
 pieces 1 5,5 27 4235992866
-pieces 1 6,5 27 2330858420
-pieces 1 3,5 27 712407710
-pieces 1 2,0 27 4235992866
+pieces 1 6,5 27 4022945908
+pieces 1 3,5 27 3120163870
+pieces 1 2,0 27 3216819133
 house 2 4 6 1|2,0,1 0,1,0 1,1,0 2,1,0 1,2,1 2,2,0 3,2,0 0,3,0 1,3,0 2,3,2 3,3,0 0,4,1 1,4,1 2,4,0 3,4,0 0,5,1 1,5,0 2,5,0 3,5,0|0,4 4,5 5,3
 then 2 2 996234098
 window 2 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
@@ -89,11 +89,11 @@ window 2 2,5 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 2,
 window 2 3,5 window_lit_bathroom_washing window_dark_bathroom_washing 3,5 0
 movers 2 2,2:1 3,3:2 2,4:1 3,5:2 3,2:5
 east 2 3,2 5,2 2,5
-pieces 2 2,2 27 1639547920
-pieces 2 3,3 27 150427900
-pieces 2 2,4 27 106503126
-pieces 2 3,5 27 3530423656
-pieces 2 3,2 27 4235992866
+pieces 2 2,2 27 599261776
+pieces 2 3,3 27 3113117372
+pieces 2 2,4 27 4111799638
+pieces 2 3,5 27 1936090216
+pieces 2 3,2 27 810958056
 house 3 3 6 1|0,0,0 1,0,0 2,0,0 0,1,1 1,1,0 2,1,0 1,2,0 2,2,0 0,3,0 1,3,0 2,3,2 0,4,2 1,4,0 2,4,0 0,5,1 1,5,0 2,5,0|1,5 3,0 4,3
 then 3 1 3859456329
 window 3 0,0 window_lit_cooler window_dark_cooler 0,0 0
@@ -115,9 +115,9 @@ window 3 1,5 window_lit_cat window_dark_cat 1,5 0
 window 3 2,5 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,5 0
 movers 3 2,0:2 2,2:2 2,4:2
 east 3 0,2 2,2 4,2
-pieces 3 2,0 27 3131769078
-pieces 3 2,2 27 3109494382
-pieces 3 2,4 27 3447612978
+pieces 3 2,0 27 1617342838
+pieces 3 2,2 27 1457283694
+pieces 3 2,4 27 2767973042
 house 4 7 4 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,0 0,1,0 2,1,0 3,1,0 4,1,0 5,1,0 6,1,1 0,2,0 1,2,0 2,2,2 3,2,1 4,2,2 5,2,0 6,2,0 1,3,0 2,3,2 3,3,1 4,3,0 5,3,0 6,3,0|0,2 1,1 2,3
 then 4 1 3770255772
 window 4 0,0 window_lit_cat window_dark_cat 0,0 0
@@ -147,13 +147,13 @@ window 4 5,3 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mir
 window 4 6,3 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 6,3 0
 movers 4 2,0:1 0,2:0 1,2:0 5,2:2 3,3:3 4,3:3 6,3:1
 east 4 3,1
-pieces 4 2,0 27 2176414912
-pieces 4 0,2 27 1496731476
-pieces 4 1,2 27 3944376908
-pieces 4 5,2 27 2075062608
+pieces 4 2,0 27 2545436608
+pieces 4 0,2 27 580552916
+pieces 4 1,2 27 3173847916
+pieces 4 5,2 27 3288569456
 pieces 4 3,3 27 4235992866
 pieces 4 4,3 27 4235992866
-pieces 4 6,3 27 2029859294
+pieces 4 6,3 27 242927390
 house 5 9 6 1|0,0,0 1,0,0 3,0,0 4,0,0 5,0,0 6,0,0 7,0,0 0,1,1 1,1,2 2,1,0 3,1,0 4,1,0 5,1,0 6,1,2 7,1,2 8,1,0 0,2,1 1,2,0 2,2,0 4,2,0 5,2,1 6,2,0 7,2,0 8,2,0 0,3,0 1,3,2 2,3,0 3,3,0 4,3,0 5,3,0 6,3,0 7,3,0 8,3,2 0,4,0 1,4,0 2,4,2 3,4,0 4,4,2 5,4,0 6,4,0 7,4,0 8,4,0 0,5,2 1,5,0 2,5,1 3,5,1 4,5,0 5,5,0 6,5,2 7,5,0 8,5,1|2,2
 then 5 2 3652111885
 window 5 0,0 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,0 0
@@ -209,16 +209,16 @@ window 5 7,5 window_lit_flowers window_dark_flowers 7,5 0
 window 5 8,5 window_lit_blind window_dark_blind 8,5 0
 movers 5 4,0:2 2,1:1 3,1:2 4,2:2 2,2:2 2,3:1 3,3:2 5,4:3 6,4:3 3,5:2
 east 5 
-pieces 5 4,0 27 627987356
-pieces 5 2,1 27 1506393120
-pieces 5 3,1 27 2693988568
-pieces 5 4,2 27 206892020
-pieces 5 2,2 27 1972794268
-pieces 5 2,3 27 2140986338
-pieces 5 3,3 27 1131699476
+pieces 5 4,0 27 562786908
+pieces 5 2,1 27 3932712416
+pieces 5 3,1 27 2446807384
+pieces 5 4,2 27 982347956
+pieces 5 2,2 27 186334428
+pieces 5 2,3 27 2046363170
+pieces 5 3,3 27 3377646932
 pieces 5 5,4 27 4235992866
-pieces 5 6,4 27 3712299224
-pieces 5 3,5 27 2260441966
+pieces 5 6,4 27 3030235672
+pieces 5 3,5 27 2497520942
 house 6 5 1 1|1,0,0 2,0,0 3,0,0 4,0,0|0,2
 then 6 1 955568087
 window 6 1,0 window_lit_shutters window_dark_shutters 1,0 0
@@ -227,7 +227,7 @@ window 6 3,0 window_lit_bedroom_drawers window_dark_bedroom_drawers 3,0 0
 window 6 4,0 window_lit_bedroom_bed window_dark_bedroom_bed 3,0 0
 movers 6 2,0:2
 east 6 
-pieces 6 2,0 27 117576172
+pieces 6 2,0 27 314148460
 house 7 9 2 0|0,0,0 1,0,1 2,0,1 3,0,1 4,0,0 5,0,0 6,0,0 8,0,0 0,1,1 2,1,0 3,1,1 4,1,0 5,1,0 6,1,0 7,1,0 8,1,0|0,3
 then 7 1 2485680354
 window 7 0,0 window_lit_bathroom_shower window_dark_bathroom_shower 0,0 0
@@ -270,10 +270,10 @@ window 8 3,3 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 3,
 window 8 4,3 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 3,3 0
 movers 8 2,0:1 2,2:1 3,3:4 4,3:4
 east 8 3,4
-pieces 8 2,0 27 4111845830
-pieces 8 2,2 27 608726138
+pieces 8 2,0 27 1588363590
+pieces 8 2,2 27 3276308026
 pieces 8 3,3 27 4235992866
-pieces 8 4,3 27 2271738064
+pieces 8 4,3 27 940796816
 house 9 8 2 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,2 6,0,0 7,0,0 0,1,0 1,1,2 2,1,2 3,1,0 4,1,0 5,1,0 6,1,2 7,1,0|
 then 9 1 2141105441
 window 9 0,0 window_lit_cooler window_dark_cooler 0,0 0
@@ -294,9 +294,9 @@ window 9 6,1 window_lit_blind window_dark_blind 6,1 0
 window 9 7,1 window_lit_kitchen_table window_dark_kitchen_table 7,1 0
 movers 9 7,0:2 4,1:1 4,0:5
 east 9 0,2
-pieces 9 7,0 27 2950112966
-pieces 9 4,1 27 1840615380
-pieces 9 4,0 27 4235992866
+pieces 9 7,0 27 1505193286
+pieces 9 4,1 27 2609566100
+pieces 9 4,0 27 770301040
 house 10 8 5 1|0,0,0 1,0,0 2,0,0 3,0,0 5,0,1 6,0,0 7,0,2 0,1,0 1,1,0 2,1,1 3,1,1 4,1,2 5,1,0 6,1,0 7,1,0 0,2,1 1,2,0 2,2,0 3,2,0 4,2,1 5,2,0 0,3,0 4,3,1 6,3,0 7,3,0 0,4,1 1,4,0 2,4,0 3,4,2 4,4,1 5,4,2 6,4,0 7,4,0|1,1 3,4 4,4
 then 10 1 2703330574
 window 10 0,0 window_lit_cooler window_dark_cooler 0,0 0
@@ -334,16 +334,16 @@ window 10 6,4 window_lit_shutters window_dark_shutters 6,4 0
 window 10 7,4 window_lit_kitchen_stove window_dark_kitchen_stove 7,4 0
 movers 10 6,1:2 7,1:1 1,2:4 2,2:4 0,2:2 6,3:2 1,4:4 2,4:4 7,4:1 6,0:5
 east 10 1,1 4,1
-pieces 10 6,1 27 1663954920
-pieces 10 7,1 27 3944070176
+pieces 10 6,1 27 863016104
+pieces 10 7,1 27 4192513376
 pieces 10 1,2 27 4235992866
-pieces 10 2,2 27 4179453678
-pieces 10 0,2 27 1820267464
-pieces 10 6,3 27 3722462898
+pieces 10 2,2 27 690069166
+pieces 10 0,2 27 187014184
+pieces 10 6,3 27 2831047474
 pieces 10 1,4 27 4235992866
-pieces 10 2,4 27 2897798770
-pieces 10 7,4 27 1149693982
-pieces 10 6,0 27 4235992866
+pieces 10 2,4 27 3309737842
+pieces 10 7,4 27 254569630
+pieces 10 6,0 27 3568301405
 house 11 7 2 1|0,0,2 1,0,1 2,0,0 3,0,0 4,0,0 5,0,0 6,0,0 0,1,0 1,1,1 2,1,2 3,1,0 4,1,0 5,1,0 6,1,0|1,3
 then 11 0 174709600
 window 11 0,0 window_lit_kitchen_table window_dark_kitchen_table 0,0 0
@@ -364,9 +364,9 @@ movers 11 3,0:4 4,0:4 1,1:2 0,1:1 1,0:5
 east 11 
 pieces 11 3,0 27 4235992866
 pieces 11 4,0 27 4235992866
-pieces 11 1,1 27 1071569132
-pieces 11 0,1 27 3938333252
-pieces 11 1,0 27 4235992866
+pieces 11 1,1 27 4178220396
+pieces 11 0,1 27 2600258052
+pieces 11 1,0 27 3146552093
 house 12 5 6 1|0,0,0 1,0,0 2,0,2 3,0,0 4,0,2 0,1,0 1,1,2 2,1,2 3,1,0 4,1,2 0,2,0 1,2,1 2,2,0 3,2,0 4,2,0 0,3,0 1,3,1 2,3,2 3,3,0 4,3,0 1,4,0 2,4,1 3,4,0 4,4,0 0,5,0 1,5,0 2,5,0|0,5 3,1 4,3 5,1
 then 12 0 3183523230
 window 12 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
@@ -398,9 +398,9 @@ window 12 1,5 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirr
 window 12 2,5 window_lit_bathroom_towels window_dark_bathroom_towels 2,5 0
 movers 12 0,2:0 1,2:0 2,4:2 0,5:4 1,5:4
 east 12 
-pieces 12 0,2 27 3700698154
-pieces 12 1,2 27 3964383432
-pieces 12 2,4 27 3044949236
+pieces 12 0,2 27 2582637034
+pieces 12 1,2 27 2331205192
+pieces 12 2,4 27 650655412
 pieces 12 0,5 27 4235992866
 pieces 12 1,5 27 4235992866
 house 13 6 4 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,2 5,0,0 0,1,0 2,1,0 3,1,0 4,1,0 5,1,0 0,2,0 1,2,1 2,2,2 3,2,1 4,2,0 0,3,0 1,3,0 2,3,0 3,3,0 5,3,0|1,0
@@ -428,13 +428,13 @@ window 13 3,3 window_lit_cat window_dark_cat 3,3 0
 window 13 5,3 window_lit_cooler window_dark_cooler 5,3 0
 movers 13 0,0:1 3,2:0 4,2:0 0,2:2 1,3:4 2,3:4 0,1:5
 east 13 
-pieces 13 0,0 27 327293090
-pieces 13 3,2 27 1382740010
-pieces 13 4,2 27 2900518566
-pieces 13 0,2 27 4012279974
-pieces 13 1,3 27 3405200530
+pieces 13 0,0 27 2351834146
+pieces 13 3,2 27 4059739626
+pieces 13 4,2 27 3733230118
+pieces 13 0,2 27 3585998630
+pieces 13 1,3 27 42402194
 pieces 13 2,3 27 4235992866
-pieces 13 0,1 27 4235992866
+pieces 13 0,1 27 1358525796
 house 14 3 1 1|0,0,1 1,0,0|
 then 14 0 2300219833
 window 14 0,0 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 0,0 0
@@ -453,7 +453,7 @@ window 15 6,0 window_lit_cooler window_dark_cooler 6,0 0
 window 15 7,0 window_lit_blind window_dark_blind 7,0 0
 movers 15 4,0:1
 east 15 
-pieces 15 4,0 27 2850245242
+pieces 15 4,0 27 880159738
 house 16 1 1 0|0,0,0|
 then 16 0 3867147961
 window 16 0,0 window_lit_kitchen_stove window_dark_kitchen_stove 0,0 0
@@ -506,11 +506,11 @@ window 17 6,4 window_lit_shutters window_dark_shutters 6,4 0
 window 17 8,4 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 8,4 0
 movers 17 8,1:2 0,1:1 0,3:1 8,3:2 3,4:2
 east 17 1,2 3,2
-pieces 17 8,1 27 963735120
-pieces 17 0,1 27 178652482
-pieces 17 0,3 27 759223270
-pieces 17 8,3 27 1096782672
-pieces 17 3,4 27 3565759270
+pieces 17 8,1 27 3361473424
+pieces 17 0,1 27 3256223042
+pieces 17 0,3 27 3963913062
+pieces 17 8,3 27 3623034160
+pieces 17 3,4 27 2072552614
 house 18 8 1 1|0,0,1 1,0,0 2,0,2 3,0,0 4,0,0 5,0,1 6,0,0 7,0,2|
 then 18 0 3292814793
 window 18 0,0 window_lit_bedroom_airing window_dark_bedroom_airing 0,0 0
@@ -523,9 +523,9 @@ window 18 6,0 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirror
 window 18 7,0 window_lit_cat window_dark_cat 7,0 0
 movers 18 0,0:4 1,0:4 6,0:1
 east 18 
-pieces 18 0,0 27 2766589530
+pieces 18 0,0 27 4056371290
 pieces 18 1,0 27 4235992866
-pieces 18 6,0 27 1684158100
+pieces 18 6,0 27 155040852
 house 19 6 1 1|0,0,0 1,0,0 2,0,1 3,0,0 4,0,1 5,0,2|
 then 19 2 4078460465
 window 19 0,0 window_lit_cooler window_dark_cooler 0,0 0
@@ -536,7 +536,7 @@ window 19 4,0 window_lit_blind window_dark_blind 4,0 0
 window 19 5,0 window_lit_cat window_dark_cat 5,0 0
 movers 19 2,0:1
 east 19 
-pieces 19 2,0 27 801807326
+pieces 19 2,0 27 4175941982
 house 20 6 2 1|0,0,0 1,0,2 2,0,2 4,0,0 5,0,0 0,1,2 1,1,0 2,1,0 3,1,0 5,1,0|0,4 1,3
 then 20 1 3331514908
 window 20 0,0 window_lit_living_lamp window_dark_living_lamp 0,0 0
@@ -551,7 +551,7 @@ window 20 3,1 window_lit_cooler window_dark_cooler 3,1 0
 window 20 5,1 window_lit_cooler window_dark_cooler 5,1 0
 movers 20 2,1:2
 east 20 
-pieces 20 2,1 27 2735358522
+pieces 20 2,1 27 257256506
 house 21 4 5 1|1,0,0 2,0,1 3,0,2 0,1,2 1,1,0 2,1,1 3,1,0 0,2,1 1,2,0 2,2,0 3,2,0 0,3,2 1,3,0 2,3,1 3,3,2 1,4,0 2,4,0 3,4,0|4,1
 then 21 2 3223516854
 window 21 1,0 window_lit_shutters window_dark_shutters 1,0 0
@@ -574,10 +574,10 @@ window 21 2,4 window_lit_bathroom_shower window_dark_bathroom_shower 2,4 0
 window 21 3,4 window_lit_kitchen_stove window_dark_kitchen_stove 3,4 0
 movers 21 2,0:2 0,2:1 1,3:2 3,4:1
 east 21 4,1
-pieces 21 2,0 27 170430778
-pieces 21 0,2 27 4233624226
-pieces 21 1,3 27 1388476180
-pieces 21 3,4 27 712407710
+pieces 21 2,0 27 123201210
+pieces 21 0,2 27 2013626274
+pieces 21 1,3 27 1716639156
+pieces 21 3,4 27 3120163870
 house 22 3 6 1|0,0,0 1,0,1 2,0,0 1,1,2 0,2,0 1,2,0 2,2,0 0,3,2 2,3,0 0,4,0 1,4,0 2,4,2 0,5,0 1,5,0|0,5 2,0
 then 22 2 134970567
 window 22 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
@@ -596,10 +596,10 @@ window 22 0,5 window_lit_living_doorway_mirrored window_dark_living_doorway_mirr
 window 22 1,5 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,5 0
 movers 22 2,0:2 2,3:2 0,5:0 1,5:0
 east 22 0,2 3,2
-pieces 22 2,0 27 2698975046
-pieces 22 2,3 27 2693988568
-pieces 22 0,5 27 3556669494
-pieces 22 1,5 27 628869736
+pieces 22 2,0 27 3484192966
+pieces 22 2,3 27 2446807384
+pieces 22 0,5 27 1419582710
+pieces 22 1,5 27 144093480
 house 23 3 2 1|0,0,0 1,0,0 2,0,0 0,1,0 1,1,0|1,4
 then 23 2 3911395113
 window 23 0,0 window_lit_cooler window_dark_cooler 0,0 0
@@ -609,7 +609,7 @@ window 23 0,1 window_lit_cooler window_dark_cooler 0,1 0
 window 23 1,1 window_lit_flowers window_dark_flowers 1,1 0
 movers 23 2,0:2
 east 23 0,2
-pieces 23 2,0 27 1250177014
+pieces 23 2,0 27 3194537910
 house 24 8 3 1|0,0,0 1,0,0 2,0,1 3,0,0 5,0,1 0,1,2 1,1,0 2,1,1 3,1,2 4,1,0 5,1,2 6,1,0 7,1,1 0,2,1 1,2,0 2,2,0 3,2,1 4,2,1 5,2,0 6,2,0 7,2,0|
 then 24 1 3015875933
 window 24 0,0 window_lit_kitchen_table window_dark_kitchen_table 0,0 0
@@ -635,10 +635,10 @@ window 24 6,2 window_lit_flowers window_dark_flowers 6,2 0
 window 24 7,2 window_lit_cooler window_dark_cooler 7,2 0
 movers 24 1,1:4 2,1:4 4,1:2 0,2:1
 east 24 
-pieces 24 1,1 27 2799778228
+pieces 24 1,1 27 246969396
 pieces 24 2,1 27 4235992866
-pieces 24 4,1 27 1299916760
-pieces 24 0,2 27 3550616472
+pieces 24 4,1 27 661198232
+pieces 24 0,2 27 2763172312
 house 25 4 2 1|0,0,0 1,0,1 2,0,0 3,0,2 0,1,0 1,1,0 3,1,0|
 then 25 0 1797012271
 window 25 0,0 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 0,0 0
@@ -650,7 +650,7 @@ window 25 1,1 window_lit_cooler window_dark_cooler 1,1 0
 window 25 3,1 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 3,1 0
 movers 25 2,0:1
 east 25 
-pieces 25 2,0 27 2268557548
+pieces 25 2,0 27 1007113132
 house 26 4 6 1|0,0,0 1,0,0 2,0,2 3,0,0 0,1,0 1,1,0 2,1,0 3,1,0 0,2,2 1,2,0 2,2,0 3,2,0 0,3,0 1,3,0 2,3,0 3,3,0 0,4,0 1,4,0 2,4,0 3,4,0 0,5,0 1,5,0 2,5,2 3,5,0|2,0 3,3 5,5
 then 26 0 1901623486
 window 26 0,0 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 0,0 0
@@ -679,12 +679,12 @@ window 26 2,5 window_lit_kitchen_table window_dark_kitchen_table 2,5 0
 window 26 3,5 window_lit_cooler window_dark_cooler 3,5 0
 movers 26 0,0:2 1,1:1 1,4:1 0,5:2 2,2:1 1,0:5
 east 26 
-pieces 26 0,0 27 3686732480
-pieces 26 1,1 27 295316024
-pieces 26 1,4 27 2926152486
-pieces 26 0,5 27 674363110
-pieces 26 2,2 27 482984620
-pieces 26 1,0 27 4235992866
+pieces 26 0,0 27 3846665216
+pieces 26 1,1 27 3170632312
+pieces 26 1,4 27 2791832166
+pieces 26 0,5 27 1448228838
+pieces 26 2,2 27 2220857196
+pieces 26 1,0 27 2363076098
 house 27 4 1 1|0,0,0 1,0,0 2,0,2 3,0,0|0,0
 then 27 0 1212339922
 window 27 0,0 window_lit_cooler window_dark_cooler 0,0 0
@@ -703,9 +703,9 @@ window 28 4,0 window_lit_kitchen_stove window_dark_kitchen_stove 4,0 0
 window 28 6,0 window_lit_flowers window_dark_flowers 6,0 0
 movers 28 0,0:0 1,0:0 3,0:5
 east 28 
-pieces 28 0,0 27 1634822892
-pieces 28 1,0 27 1589808648
-pieces 28 3,0 27 4235992866
+pieces 28 0,0 27 2929555404
+pieces 28 1,0 27 2549485448
+pieces 28 3,0 27 2636020029
 house 29 4 6 1|0,0,0 1,0,1 2,0,1 3,0,0 1,1,0 3,1,0 0,2,1 1,2,2 2,2,0 3,2,2 0,3,0 1,3,0 2,3,0 3,3,2 0,4,2 1,4,0 2,4,0 0,5,1 1,5,0 2,5,0 3,5,0|
 then 29 0 378089544
 window 29 0,0 window_lit_bedroom_airing window_dark_bedroom_airing 0,0 0
@@ -734,7 +734,7 @@ east 29
 pieces 29 0,0 27 4235992866
 pieces 29 1,0 27 4235992866
 pieces 29 0,5 27 4235992866
-pieces 29 1,5 27 2410906902
+pieces 29 1,5 27 3325887382
 house 30 8 1 1|2,0,0 3,0,0 4,0,0 5,0,0 6,0,0 7,0,0|
 then 30 0 2307272061
 window 30 2,0 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 2,0 0
@@ -745,8 +745,8 @@ window 30 6,0 window_lit_blind window_dark_blind 6,0 0
 window 30 7,0 window_lit_cooler window_dark_cooler 7,0 0
 movers 30 3,0:2 2,0:5
 east 30 
-pieces 30 3,0 27 3073396820
-pieces 30 2,0 27 4235992866
+pieces 30 3,0 27 3723480724
+pieces 30 2,0 27 330134283
 house 31 7 5 0|0,0,2 2,0,1 3,0,0 5,0,2 0,1,0 2,1,1 3,1,2 4,1,1 5,1,0 6,1,0 0,2,1 1,2,0 2,2,1 3,2,2 4,2,2 5,2,2 6,2,0 0,3,1 1,3,0 2,3,0 3,3,2 4,3,1 5,3,1 6,3,0 0,4,1 1,4,0 2,4,1 3,4,0 4,4,0 6,4,2|0,1 1,3 2,1
 then 31 1 2518613965
 window 31 0,0 window_lit_blind window_dark_blind 0,0 0
@@ -798,7 +798,7 @@ window 32 6,1 window_lit_cooler window_dark_cooler 6,1 0
 window 32 7,1 window_lit_cat window_dark_cat 7,1 0
 movers 32 2,0:2
 east 32 
-pieces 32 2,0 27 2734263164
+pieces 32 2,0 27 2395070396
 house 33 3 6 0|0,0,0 1,0,2 2,0,0 0,1,0 1,1,0 2,1,0 0,2,0 1,2,0 2,2,0 0,3,0 1,3,0 2,3,2 0,4,1 1,4,0 2,4,0 0,5,0 1,5,0 2,5,1|1,3 2,0 3,5 4,4 5,4
 then 33 1 1865766284
 window 33 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
@@ -831,8 +831,8 @@ window 34 0,4 window_lit_cat window_dark_cat 0,4 0
 window 34 0,5 window_lit_bathroom_shower window_dark_bathroom_shower 0,5 0
 movers 34 0,2:2 0,3:5
 east 34 2,2 3,5
-pieces 34 0,2 27 3044949236
-pieces 34 0,3 27 4235992866
+pieces 34 0,2 27 650655412
+pieces 34 0,3 27 810958056
 house 35 9 4 0|0,0,1 1,0,0 2,0,0 3,0,1 4,0,0 5,0,0 6,0,0 7,0,0 8,0,2 0,1,1 2,1,0 3,1,0 4,1,0 5,1,0 6,1,0 7,1,0 8,1,1 0,2,0 1,2,0 2,2,2 3,2,2 4,2,0 5,2,0 6,2,0 7,2,1 8,2,2 0,3,0 1,3,0 2,3,0 3,3,2 4,3,1 5,3,0 7,3,1 8,3,0|
 then 35 1 1914208486
 window 35 0,0 window_lit_kitchen_stove window_dark_kitchen_stove 0,0 0
@@ -886,8 +886,8 @@ movers 36 0,0:3 1,0:3 2,2:1 2,1:5
 east 36 2,1 1,5
 pieces 36 0,0 27 4235992866
 pieces 36 1,0 27 4235992866
-pieces 36 2,2 27 106503126
-pieces 36 2,1 27 4235992866
+pieces 36 2,2 27 4111799638
+pieces 36 2,1 27 2136068212
 house 37 7 1 0|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,2 6,0,0|
 then 37 1 547352634
 window 37 0,0 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 0,0 0
@@ -931,27 +931,27 @@ window 39 7,0 window_lit_kitchen_table window_dark_kitchen_table 7,0 0
 window 39 8,0 window_lit_bathroom_mirror window_dark_bathroom_mirror 8,0 0
 movers 39 4,0:2 5,0:4 6,0:4
 east 39 
-pieces 39 4,0 27 1223433436
-pieces 39 5,0 27 3648491344
+pieces 39 4,0 27 1676679260
+pieces 39 5,0 27 101348432
 pieces 39 6,0 27 4235992866
-houses 99 1370 3641679284
-houses 199 2418 846944353
-houses 299 2361 1145189730
-houses 399 2583 3907903303
-houses 499 2248 2745558182
-houses 599 2524 163016308
-houses 699 2367 1837531978
-houses 799 2217 177227755
-houses 899 2228 4234803831
-houses 999 2357 1145651902
-houses 1099 2244 1945837995
-houses 1199 2001 3524552393
-houses 1299 2288 2816561738
-houses 1399 2306 43373697
-houses 1499 2573 638578692
-houses 1599 2470 293626834
-houses 1699 2119 634544664
-houses 1799 2286 1023896344
-houses 1899 2272 303808410
-houses 1999 2209 553951630
-houses 2039 904 94618154
+houses 99 1370 2197443416
+houses 199 2418 2856678703
+houses 299 2361 908491714
+houses 399 2583 2298224419
+houses 499 2248 3450037944
+houses 599 2524 162426817
+houses 699 2367 1679970612
+houses 799 2217 1751755107
+houses 899 2228 315093435
+houses 999 2357 460478873
+houses 1099 2244 490826316
+houses 1199 2001 4091703896
+houses 1299 2288 3763731844
+houses 1399 2306 3435935574
+houses 1499 2573 4233997572
+houses 1599 2470 837197428
+houses 1699 2119 2930811954
+houses 1799 2286 3172858338
+houses 1899 2272 2731310640
+houses 1999 2209 1322807716
+houses 2039 904 2329529952
