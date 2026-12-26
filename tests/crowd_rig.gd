@@ -1760,10 +1760,12 @@ func _test_held_cars_come_to_a_crosswalk_one_at_a_time(t: TestRunner) -> void:
 		t.check(car.is_out_of_sight() and not VehicleTouch.moves(car.speed()) and before > 0.0 and before < 100.0
 				and car.heading() == Vector2.UP,
 				"it stands out of her sight, short of the crosswalk (%.0f px) and on its way to it" % before)
+		# The car is parked again once it has left the box, and the lane it came by stays.
+		var lane_at := car.position.x
 		var on_its_way := func() -> int:
 			var count := 0
 			for other in _cars_besides([]):
-				count += int(absf(other.position.x - car.position.x) < 1.0 and other.position.y > crosswalk.y)
+				count += int(absf(other.position.x - lane_at) < 1.0 and other.position.y > crosswalk.y)
 			return count
 		crowd.send_cars_by(true)
 		_advance(3.0)
@@ -1779,7 +1781,8 @@ func _test_held_cars_come_to_a_crosswalk_one_at_a_time(t: TestRunner) -> void:
 		_advance(12.0)
 		t.check(on_its_way.call() == 0, "told that none is to follow, the one on its way is the last")
 		crowd.let_cars_in()
-		_advance(Crowd.LET_IN_OVER)
+		# The gap between two of them is rounded up to a tick each time, so the last is a little late.
+		_advance(Crowd.LET_IN_OVER + 3.0)
 		t.check(_cars_on_the_road() == all, "and every car of the day is on the road again, no more (%d of %d)" % [_cars_on_the_road(), all])
 	crowd.let_cars_in()
 

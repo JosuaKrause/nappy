@@ -1808,7 +1808,7 @@ route's lessons are placed at dawn on the way to its park, and placement off the
 the scripted rows, handed the route in the dawn's context (`DawnContext.tutorial_route()`, from
 `DayStreets.tutorial_route()`). The progression is the player's: (1) get to the park, (2) a truck
 across her whole sidewalk, so that it is plain at once that she has to cross (grassy-pelican #2812), (3) a noise
-with little room, (4) crossing the road with cars, (5) crossing it again where no van says to, (6) timing the
+with little room, (4) crossing the road with cars, (5) crossing once more where no van says to, (6) timing the
 yeller, then the park (gentle-owl #1253; minty-dolphin #834 puts the yeller last). Crossing with no cars about, which
 comes before crossing with cars, is (2)'s too: the first van's crossing has none. Day 2 adds its own (the last
 bullet). No lesson of day 1 is a noise that stands still: what noise costs is taught by the dog walker and the yeller.
@@ -1839,8 +1839,9 @@ bullet). No lesson of day 1 is a noise that stands still: what noise costs is ta
   down: there she would stand at its ramp before the thought came. (4) is the delivery van, in any of its three
   vehicles, silent too, so the lesson is the crossing, and this one has cars ("cars only spawn on the second crossing tutorial or if she leaves the tutorial route", inbox #1253 in gentle-owl).
   None is about at the first van or while the dog walker is before her. **Before she is at the curb of the second van's street one has come toward that crosswalk in her
-  picture**, or stands before it for her (`CarFreeStart`; `docs/MECHANICS.md`, "The car-free start"), so she sees a car come before she has to cross. (5) has the ordinary
-  traffic and nothing that sends her over: she looks for the cars on her own. (6) is the yeller, his beat on her sidewalk,
+  picture**, one at a time for as long as she stands there (`CarFreeStart`; `docs/MECHANICS.md`, "The car-free start"), so she sees a car come before she has to cross. No other drives on
+  that street until she is past it. (5) has nothing that sends her over, and the ordinary traffic comes in only as she reaches it, so on most days no car is in her
+  picture there yet and it is one more crossing rather than a lesson of its own. (6) is the yeller, his beat on her sidewalk,
   for her to time her pass; whether timing it costs less than walking past untimed is not measured.
   His slot starts at the junction she comes onto his street at, lesson (5)'s crossing, so
   wherever he stands his beat reaches that crossing; kept off it, his beat leaves the sidewalk only at

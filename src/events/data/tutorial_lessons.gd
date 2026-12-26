@@ -10,7 +10,7 @@ extends RefCounted
 ## **Day 1's layout** is the progression the player gave *(gentle-owl #1253; what stands first, grassy-pelican
 ## #2812)*: on its four lesson streets (2) a van that shuts her sidewalk is street 0's, (3) the dog walker's is
 ## street 1's, (4) crossing with cars is street 2's and (6) timing the yeller street 3's, the last before the
-## park. (5), crossing with cars where no van says to, is the junction at the far end of (4)'s street, not a street.
+## park. (5), crossing where no van says to, as the ordinary traffic comes in, is the junction at the far end of (4)'s street, not a street.
 ## The crossing with no cars is (2)'s: at (4)'s one car at a time comes, and the others past its street (`CarFreeStart`).
 ## **Each of the four stands on the sidewalk she comes onto its street by, and the route's line crosses
 ## there** (`TAKES_THE_SIDEWALK_SHE_COMES_BY`): a player who keeps to her sidewalk meets every lesson on it,
@@ -25,7 +25,7 @@ extends RefCounted
 
 ## The lessons along a route, numbered as the progression numbers them: (1) get to the park is the
 ## walk itself, then (2) a shut sidewalk, answered on the other one with no cars about, (3) a noise source with little room, (4)
-## crossing the road with cars, (5) crossing it again with no van to send her, and (6) timing the yeller. Day 2's own
+## crossing the road with cars, (5) crossing once more with no van to send her, and (6) timing the yeller. Day 2's own
 ## are (7) a pinch on her sidewalk she squeezes past and (8) crossing where the cars drive, at the
 ## start of a street whose arrival sidewalk a row shuts, as (4) does. Each stands on a
 ## lesson street of its own (`Layout.street_of()`) but day 1's (5), which is a junction: the far end
