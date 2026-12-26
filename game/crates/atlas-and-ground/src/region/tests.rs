@@ -208,3 +208,18 @@ fn what_lies_over_a_tile_is_drawn_after_its_floor_from_its_own_place_in_its_pict
     assert_eq!(last.on, on);
     assert_eq!(last.part.position, Vec2::new(6.0, 0.0));
 }
+
+#[test]
+fn past_the_origin_a_floors_picture_counts_from_the_repeat_before_it() {
+    let sheet = a_sheet();
+    let mut region = Region::default();
+    region.lay(
+        Rect::new(-8.0, -1.0, 8.0, 1.0),
+        tiles::SIDEWALK,
+        0,
+        Vec2::ZERO,
+        &sheet,
+    );
+    let parts: Vec<Rect> = region.pieces.iter().map(|piece| piece.part).collect();
+    assert_eq!(parts, [Rect::new(24.0, 31.0, 8.0, 1.0)]);
+}
