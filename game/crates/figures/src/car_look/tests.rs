@@ -487,3 +487,12 @@ fn what_comes_out_of_the_dark_first_is_the_southmost_of_the_car_however_it_heads
         assert!(shown(south - 1.0), "{heading:?}");
     }
 }
+
+#[test]
+fn a_taxis_body_is_yellow_whatever_paint_it_rolled() {
+    let rig = Rig::new();
+    let mut seen = car();
+    seen.dress = dress(true);
+    let tints: Vec<Color> = rig.pictures(&seen)[1..].iter().map(|one| one.2).collect();
+    assert_eq!(tints, [palette::TAXI_PAINT, Color::WHITE, Color::WHITE]);
+}

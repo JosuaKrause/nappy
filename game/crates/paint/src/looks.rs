@@ -65,11 +65,20 @@ pub fn cast(shadows: &[Shadow], feet: Vec2, pictures: &dyn Pictures, list: &mut 
             ));
         }
     }
-    if let Some(circle) = pictures.find(SHADOW_OVAL_PICTURE) {
-        for shadow in shadows {
-            if let Shadow::Oval(on) = *shadow {
-                lay(Shape::picture(circle, on));
-            }
+    // The circle is looked up by its name for a thing that has an oval alone: it costs more than all else here, and no
+    // body that walks has one.
+    let mut ovals = shadows
+        .iter()
+        .filter_map(|shadow| match *shadow {
+            Shadow::Oval(on) => Some(on),
+            Shadow::Rendered(..) => None,
+        })
+        .peekable();
+    if ovals.peek().is_some()
+        && let Some(circle) = pictures.find(SHADOW_OVAL_PICTURE)
+    {
+        for on in ovals {
+            lay(Shape::picture(circle, on));
         }
     }
 }
