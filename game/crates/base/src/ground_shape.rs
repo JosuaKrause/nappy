@@ -578,3 +578,6 @@ fn left_of(way: Vec2) -> Vec2 {
         y: way.x,
     }
 }
+
+#[cfg(test)]
+mod tests;

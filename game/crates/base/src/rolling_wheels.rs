@@ -87,3 +87,6 @@ pub fn drawing(travelled: f64, amplitude: f64) -> i64 {
 fn stretch(travelled: f64) -> i64 {
     floori(travelled / STEP)
 }
+
+#[cfg(test)]
+mod tests;

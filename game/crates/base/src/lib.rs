@@ -71,6 +71,8 @@ mod street_lattice;
 pub mod street_section;
 mod street_side;
 mod stride;
+#[cfg(test)]
+mod test_lattices;
 mod tile_axis;
 mod tile_grid;
 pub mod tuning;

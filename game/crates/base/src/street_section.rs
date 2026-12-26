@@ -393,3 +393,6 @@ fn shared_out(wide: i64, tiles: i64) -> Vec<i64> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;
