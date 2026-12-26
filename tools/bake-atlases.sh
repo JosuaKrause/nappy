@@ -12,7 +12,8 @@
 # tools/bake-without-godot/ (a Cargo workspace of its own, run on our machines only) reads the same
 # membership file and writes the pages and regions.json into build/bake-without-godot/, every time.
 # It writes no bake manifest and no .import sidecar. tools/compare-bakes.py lays its pictures beside
-# Godot's. It is built and tested with the pinned Rust tools/game.sh installs (its version is read
+# Godot's. Past Godot's pictures it puts on the ground's page those the old game puts together as it
+# starts: the grass with its clumps, the curbs in the route's yellow, the mountain above its foot. It is built and tested with the pinned Rust tools/game.sh installs (its version is read
 # from there), and with the machine's `cargo` where that is not there.
 #
 # tools/check.sh, tools/test.sh, tools/run.sh and tools/export-web.sh all call this before they

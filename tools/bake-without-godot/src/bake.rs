@@ -5,6 +5,9 @@
 //! order, a newline at the end). The pages are the same pixels for a picture that is a PNG; a picture
 //! drawn from an SVG differs as far as `resvg` and `ThorVG` differ (`svg.rs`). Godot's `.import`
 //! sidecars and its `bake_manifest.json` are Godot's own and are not written.
+//!
+//! **Past Godot's pictures the ground's page holds those the old game puts together as it starts**
+//! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
@@ -13,8 +16,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
+use crate::composed::{self, Composed};
 use crate::membership::{self, Group};
-use crate::pack::{self, MAX_ATLAS_SIDE, Rect, Size};
+use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
 use crate::picture::{Picture, write_png};
 use crate::{shadow, svg};
 
@@ -292,46 +296,43 @@ fn bake_group(
         .zip(&labels)
         .map(|(picture, label)| {
             if group.extrude || group.whole.contains(label) {
-                Rect {
-                    x: 0,
-                    y: 0,
-                    w: picture.width,
-                    h: picture.height,
-                }
+                whole(picture)
             } else {
                 cut_of(picture)
             }
         })
         .collect();
-    let sizes: Vec<Size> = cuts.iter().map(|c| Size { w: c.w, h: c.h }).collect();
-    let layout = pack::plan(&sizes);
-    if !layout.fits {
-        return Err(layout.overflow.map_or_else(
-            || {
-                format!(
-                    "group {name} packs to {}x{}, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
-                    layout.size.w, layout.size.h
-                )
-            },
-            |index| {
-                format!(
-                    "member {} is {}x{} including its own border, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
-                    labels[index], sizes[index].w, sizes[index].h
-                )
-            },
+    let layout = lay_out(name, &cuts, &labels)?;
+    let composed = if name == composed::GROUP {
+        let by_name = |wanted: &str| {
+            let index = names.iter().position(|region| region == wanted)?;
+            pictures.get(index)
+        };
+        composed::make(root, by_name, svg_mode)?
+    } else {
+        Composed::default()
+    };
+    // What is composed stands under the group's own pictures, so that those lie as Godot lays them.
+    let made_cuts: Vec<Rect> = composed.pictures.iter().map(|(_, p)| whole(p)).collect();
+    let made_labels: Vec<String> = composed
+        .pictures
+        .iter()
+        .map(|(n, _)| n.join(" and "))
+        .collect();
+    let made = lay_out(name, &made_cuts, &made_labels)?;
+    let size = Size {
+        w: layout.size.w.max(made.size.w),
+        h: layout.size.h + made.size.h,
+    };
+    if size.h > MAX_ATLAS_SIDE {
+        return Err(format!(
+            "group {name} packs to {}x{} with what is composed, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
+            size.w, size.h
         ));
     }
 
-    let mut page = Picture::new(layout.size.w, layout.size.h);
-    for (index, picture) in pictures.iter().enumerate() {
-        let region = &names[index];
-        if regions.contains_key(region) {
-            return Err(format!(
-                "two members share the region name '{region}': {}",
-                labels[index]
-            ));
-        }
-        let (cut, rect) = (cuts[index], layout.regions[index]);
+    let mut page = Picture::new(size.w, size.h);
+    let mut lay = |region: &str, picture: &Picture, cut: Rect, rect: Rect| -> Result<(), String> {
         page.blit(picture, cut, rect.x, rect.y);
         if group.extrude {
             extrude(&mut page, picture, rect);
@@ -345,9 +346,30 @@ fn bake_group(
         if (cut.x, cut.y) != (0, 0) {
             record["at"] = json!([cut.x, cut.y]);
         }
-        regions.insert(region.clone(), record);
+        add(regions, region, record)
+    };
+    for (index, picture) in pictures.iter().enumerate() {
+        lay(&names[index], picture, cuts[index], layout.regions[index])?;
     }
-    let count = pictures.len();
+    for (index, (names, picture)) in composed.pictures.iter().enumerate() {
+        let mut rect = made.regions[index];
+        rect.y += layout.size.h;
+        for region in names {
+            lay(region, picture, made_cuts[index], rect)?;
+        }
+    }
+    for alias in composed.aliases {
+        let mut record = regions
+            .get(&alias.of)
+            .cloned()
+            .ok_or_else(|| format!("{} is no picture of group {name}", alias.of))?;
+        if let Some(high) = alias.high {
+            record["rect"][3] = json!(high);
+            record["size"][1] = json!(high);
+        }
+        add(regions, &alias.name, record)?;
+    }
+    let count = pictures.len() + composed.pictures.len();
     let page = if group.by_number {
         by_number(name, &page, regions)?
     } else {
@@ -359,6 +381,48 @@ fn bake_group(
         }
     };
     Ok((page, count))
+}
+
+/// All of a picture's canvas.
+fn whole(picture: &Picture) -> Rect {
+    Rect {
+        x: 0,
+        y: 0,
+        w: picture.width,
+        h: picture.height,
+    }
+}
+
+/// Where the parts of the pictures that `cuts` name go on a page of their own, `labels` naming each.
+fn lay_out(name: &str, cuts: &[Rect], labels: &[String]) -> Result<Layout, String> {
+    let sizes: Vec<Size> = cuts.iter().map(|c| Size { w: c.w, h: c.h }).collect();
+    let layout = pack::plan(&sizes);
+    if layout.fits {
+        return Ok(layout);
+    }
+    Err(layout.overflow.map_or_else(
+        || {
+            format!(
+                "group {name} packs to {}x{}, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
+                layout.size.w, layout.size.h
+            )
+        },
+        |index| {
+            format!(
+                "member {} is {}x{} including its own border, over the {MAX_ATLAS_SIDE}px phone-safe canvas side",
+                labels[index], sizes[index].w, sizes[index].h
+            )
+        },
+    ))
+}
+
+/// Writes a picture's record under its name, which no other picture of any page may have.
+fn add(regions: &mut Map<String, Value>, region: &str, record: Value) -> Result<(), String> {
+    if regions.contains_key(region) {
+        return Err(format!("two members share the region name '{region}'"));
+    }
+    regions.insert(region.to_owned(), record);
+    Ok(())
 }
 
 /// Repeats a picture's edge pixels into the border round its region, the corners too.

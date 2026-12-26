@@ -3,11 +3,14 @@
 //! The operations are the ones `tools/bake_atlases.gd` asks of Godot's `Image`: the PNG reader,
 //! `fix_alpha_edges()`, `get_used_rect()`, `blit_rect()` (a plain copy, no blending) and the PNG
 //! writer. They are copied from what Godot does, so that a picture that is already a PNG comes out
-//! of the bake pixel for pixel as Godot lays it.
+//! of the bake pixel for pixel as Godot lays it. So are `blend_rect()` and `get_pixel()` with
+//! `set_pixel()`, which the pictures the old game puts together are made with (`composed.rs`).
 
 use std::fs::File;
 use std::io::{BufWriter, Cursor};
 use std::path::Path;
+
+use base::Color;
 
 use crate::pack::{Rect, Size};
 
@@ -138,6 +141,63 @@ impl Picture {
         })
     }
 
+    /// Godot's `Image.blend_rect()`: `from`'s rectangle `source` laid over what is here, from `(x, y)`
+    /// on, what falls outside either left out. A pixel of `from` that is quite clear changes nothing.
+    pub fn blend(&mut self, from: &Self, source: Rect, x: i32, y: i32) {
+        for row in 0..source.h {
+            for column in 0..source.w {
+                let (sx, sy) = (source.x + column, source.y + row);
+                let (tx, ty) = (x + column, y + row);
+                if !from.has(sx, sy) || !self.has(tx, ty) {
+                    continue;
+                }
+                let over = from.pixel(sx, sy);
+                if over.a != 0.0 {
+                    let under = self.pixel(tx, ty);
+                    self.set_pixel(tx, ty, blended(under, over));
+                }
+            }
+        }
+    }
+
+    /// Gives every pixel of `part` to `how`, and writes what it answers back where it answers.
+    pub fn change(&mut self, part: Rect, how: impl Fn(Color) -> Option<Color>) {
+        for y in part.y..part.y + part.h {
+            for x in part.x..part.x + part.w {
+                if !self.has(x, y) {
+                    continue;
+                }
+                if let Some(color) = how(self.pixel(x, y)) {
+                    self.set_pixel(x, y, color);
+                }
+            }
+        }
+    }
+
+    const fn has(&self, x: i32, y: i32) -> bool {
+        x >= 0 && y >= 0 && x < self.width && y < self.height
+    }
+
+    /// `get_pixel()`: each byte divided by 255 in 64 bits and kept in 32.
+    fn pixel(&self, x: i32, y: i32) -> Color {
+        let here = self.at(x, y);
+        let part = |i: usize| (f64::from(self.data[here + i]) / 255.0) as f32;
+        Color {
+            r: part(0),
+            g: part(1),
+            b: part(2),
+            a: part(3),
+        }
+    }
+
+    /// `set_pixel()`: each part times 255, held to a byte and cut off, not rounded.
+    fn set_pixel(&mut self, x: i32, y: i32, color: Color) {
+        let here = self.at(x, y);
+        for (i, part) in [color.r, color.g, color.b, color.a].into_iter().enumerate() {
+            self.data[here + i] = (f64::from(part) * 255.0).clamp(0.0, 255.0) as u8;
+        }
+    }
+
     /// Copies `from`'s rectangle `source` to `(x, y)` here, what falls outside either left out.
     pub fn blit(&mut self, from: &Self, source: Rect, x: i32, y: i32) {
         for row in 0..source.h {
@@ -155,6 +215,22 @@ impl Picture {
             let start = from.at(source.x + first, sy);
             self.data[to..to + length].copy_from_slice(&from.data[start..start + length]);
         }
+    }
+}
+
+/// Godot's `Color.blend()`, in 32 bits.
+fn blended(under: Color, over: Color) -> Color {
+    let rest = 1.0 - over.a;
+    let a = under.a * rest + over.a;
+    if a == 0.0 {
+        return Color::with_alpha(0.0, 0.0, 0.0, 0.0);
+    }
+    let part = |below: f32, above: f32| (below * under.a * rest + above * over.a) / a;
+    Color {
+        r: part(under.r, over.r),
+        g: part(under.g, over.g),
+        b: part(under.b, over.b),
+        a,
     }
 }
 

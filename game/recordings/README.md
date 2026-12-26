@@ -33,6 +33,9 @@ classes, and change nothing of it.
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
+- **`bake/`** asks for the pictures the old game puts together as it starts, the grass with its clumps and the curbs
+  in the route's yellow, which the bake without Godot makes. `bake/ask.sh --help` says how it is run; they stand as
+  PNGs in `tools/bake-without-godot/tests/fixtures/composed/`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
 beside the module that answers it, under one name. Where
