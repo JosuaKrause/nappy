@@ -119,7 +119,7 @@ impl StreetLoop {
     /// page: the hole with its water, one panel of the fence with its banner and its plate. Those lay every
     /// picture as it is on its page, and no picture of numbers is one that can be laid so.
     pub fn icon(&self) -> &str {
-        todo!()
+        &self.icon
     }
 
     /// Every picture it is drawn from in the street.
