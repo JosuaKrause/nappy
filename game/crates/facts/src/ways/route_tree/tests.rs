@@ -155,7 +155,7 @@ fn a_street_that_holds_only_the_end_of_a_route_is_not_on_the_tree() {
 /// tiles would take its street off the tree.
 #[test]
 #[cfg(debug_assertions)]
-#[should_panic(expected = "a cell a route runs through")]
+#[should_panic(expected = "that a route runs through")]
 fn an_end_tile_that_a_route_runs_through_is_refused() {
     let map = streets(&game_lattice()).finish();
     let plain = the_plain_route(&map);

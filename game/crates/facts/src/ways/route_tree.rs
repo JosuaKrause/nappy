@@ -33,7 +33,8 @@ pub struct GrownRoutes {
     /// each as its cells from its far end toward the doorstep.
     pub adopted: Vec<Vec<Cell>>,
     /// The tiles of the cells where a route to a park ends and that no route runs through. `RouteTree` tells the
-    /// streets of the tree by it, so a cell one route ends at and another walks on over is not among them.
+    /// streets of the tree by it, so a cell one area's route ends at and another's walks on over is not among
+    /// them. A way of `adopted` that only passes a cell is no such route and leaves it as it was.
     pub end_tiles: CellSet,
 }
 
@@ -71,10 +72,11 @@ impl RouteTree {
                 .iter()
                 .flat_map(|branch| &branch.routes)
                 .flat_map(|route| route.iter().skip(1))
+                .filter(|cell| street_under(map, **cell).is_some())
                 .all(|cell| !grown
                     .end_tiles
                     .has(&map.route_cells().rect_of(*cell).position)),
-            "a cell a route runs through is among the end tiles"
+            "a cell of a street that a route runs through is among the end tiles"
         );
         // A node only ended at is told by its cell among the end tiles. On a street that is exact: the whole of a cell
         // there can be walked, so it is one node.
