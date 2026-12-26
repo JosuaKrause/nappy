@@ -2,7 +2,8 @@
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/city/building.gd`, `src/routes/seal_planner.gd`.
 
-use crate::StreetLattice;
+use crate::front_grid::TILE;
+use crate::{StreetLattice, Vec2, tuning};
 
 /// **How far a touch at a door reaches from the door's point** (`CityFronts::way_in_behind()`): the whole tile
 /// of sidewalk in front of the door, its bottom corners included, for day 8's burnt building and the last
@@ -17,7 +18,8 @@ use crate::StreetLattice;
 /// storefront pair, a portico on an even-width front) covers the frontage lane a tile either side of the line,
 /// less those two tiles' outer far corners.
 pub fn door_reach(lattice: &StreetLattice) -> f64 {
-    todo!()
+    let down = door_over_frontage(lattice) + lattice.across().frontage_tile_px() * 0.5;
+    Vec2::new(TILE * 0.5, down).length()
 }
 
 /// How far a door's point stands over the middle of the frontage-lane tile below it: that tile's upper half,
@@ -25,7 +27,7 @@ pub fn door_reach(lattice: &StreetLattice) -> f64 {
 /// street's, so a door's point cannot move out of `door_reach()`, and the same on every front, since neither is
 /// a size of its bays or floors.
 pub fn door_over_frontage(lattice: &StreetLattice) -> f64 {
-    todo!()
+    lattice.across().frontage_tile_px() * 0.5 + WAY_IN_HEIGHT
 }
 
 /// The widest body the mouth of an alley running up the screen where `vertical`, and across it where not,
@@ -33,5 +35,10 @@ pub fn door_over_frontage(lattice: &StreetLattice) -> f64 {
 /// mouth row is never wider (`_widest_that_fits_a_mouth()`) and the region wall's mouth body is cut to exactly
 /// this (`RegionPlanner::_alley_mouth_wall_body`).
 pub fn alley_mouth_body_reach(lattice: &StreetLattice, vertical: bool) -> f64 {
-    todo!()
+    let tile = lattice.sizes().tile();
+    let side = if vertical { tile.x } else { tile.y };
+    (tuning::ALLEY_WIDTH_TILES * i64::from(side)) as f64 / 2.0
 }
+
+/// How far up a door its point is.
+const WAY_IN_HEIGHT: f64 = TILE * 0.5;
