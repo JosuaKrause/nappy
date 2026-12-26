@@ -245,3 +245,67 @@ fn between_two_steps_the_bubble_is_over_where_she_is_drawn() {
     assert_eq!(foot, Vec2::new(5.0, 60.0));
     assert!(list.drawn().iter().all(|drawn| drawn.feet == 110.0));
 }
+
+#[test]
+fn a_part_of_a_layer_that_does_not_begin_at_the_corner_is_taken_from_the_layers_own_px() {
+    // A coat from 60 px in: what is kept of 200 px begins at 57.5, so the coat is taken from its own start.
+    let mut thought = thought(200.0, 40.0, None);
+    thought.layers = vec![("coat", Rect::new(60.0, 0.0, 100.0, 40.0), Color::WHITE)];
+    let drawn = laid(&her(), &thought);
+    assert_eq!(drawn.len(), 2);
+    assert!(near(drawn[1].1.size.x(), 33.0), "{:?}", drawn[1].1);
+    // 82.5 of the coat's 100 px are kept, from its first.
+    let part = drawn[1].2;
+    assert!(
+        part.size.x() > 0.0 && near(part.position.x(), 0.0),
+        "{part:?}"
+    );
+    assert!(near(part.size.x(), 82.5), "{part:?}");
+}
+
+#[test]
+fn what_is_both_too_wide_and_too_tall_for_the_least_scale_is_laid_whole() {
+    let drawn = laid(&her(), &thought(200.0, 60.0, None));
+    let size = drawn[1].1.size;
+    assert!(near(size.x(), 34.0) && near(size.y(), 10.2), "{size:?}");
+}
+
+#[test]
+fn a_sign_lies_on_whole_px() {
+    // A seat of 14 beside a box of 28 puts the sign's corner on a half px.
+    let thought = thought(21.0, 20.0, sign("question", 0, false, false));
+    let drawn = laid(&her(), &thought);
+    let corner = drawn[3].1.position;
+    assert_eq!(corner, corner.round());
+}
+
+#[test]
+fn a_sign_turned_half_round_takes_the_seat_it_takes_unturned() {
+    let seat = |turns| {
+        let thought = thought(52.0, 40.0, sign("slim", turns, false, false));
+        let drawn = laid(&her(), &thought);
+        (drawn[1].1, drawn[3].1.size)
+    };
+    assert_eq!(seat(2), seat(0));
+    assert_eq!(seat(3), seat(1));
+}
+
+#[test]
+fn a_sign_the_table_has_not_leaves_the_picture_alone_on_the_paper() {
+    let alone = laid(&her(), &thought(20.0, 10.0, None));
+    let drawn = laid(&her(), &thought(20.0, 10.0, sign("gone", 0, false, false)));
+    assert_eq!(drawn, alone);
+}
+
+#[test]
+fn past_full_dark_it_is_gone_and_no_darker() {
+    let mut seen = her();
+    seen.in_the_dark = 1.5;
+    let drawn = laid(&seen, &thought(20.0, 10.0, None));
+    assert!(drawn.iter().all(|one| {
+        one.3
+            == Color::WHITE
+                .faded_to(0.0)
+                .lerp(Color::new(0.0, 0.0, 0.0).faded_to(0.0), 1.0)
+    }));
+}

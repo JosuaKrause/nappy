@@ -202,3 +202,178 @@ fn a_head_that_is_kept_still_looks_ahead() {
         assert_eq!(motion.now().looks, LooksTo::Ahead);
     }
 }
+
+/// What a stand begins with, for many people.
+fn everybody() -> impl Iterator<Item = StandingMotion> {
+    (0..PEOPLE * 16).map(somebody)
+}
+
+#[test]
+fn everybody_breathes_at_a_pace_of_their_own_and_blinks_by_no_part_of_it() {
+    let paces: Vec<f64> = everybody().map(|motion| motion.breath).collect();
+    let range = park_person_clock::BREATH;
+    let least = paces.iter().copied().fold(f64::INFINITY, f64::min);
+    let most = paces.iter().copied().fold(0.0, f64::max);
+    assert!(least >= range.x() && most <= range.y());
+    assert!(most - least > 0.9 * (range.y() - range.x()));
+    // A wait for the eyes that stood at the same share of its range as the pace would be drawn off the same row.
+    let apart = everybody()
+        .filter(|motion| {
+            let pace = (motion.breath - range.x()) / (range.y() - range.x());
+            let blinks = park_person_clock::BETWEEN_BLINKS;
+            let eyes = (motion.eyes_in - blinks.x()) / (blinks.y() - blinks.x());
+            (pace - eyes).abs() > 0.1
+        })
+        .count();
+    assert!(apart * 2 > PEOPLE * 16, "{apart}");
+}
+
+#[test]
+fn a_stand_begins_with_waits_within_their_bounds_and_to_either_side() {
+    let (mut legs, mut sides) = ([false; 2], [false; 2]);
+    for mut motion in everybody() {
+        for _ in 0..3 {
+            motion.begin();
+            legs[usize::from(motion.next_leg == StandsOn::Right)] = true;
+            sides[usize::from(motion.next_side == LooksTo::Right)] = true;
+            let breath_in = motion.breath * park_person_clock::BREATH_IN_SHARE;
+            assert!(motion.breath_in >= 0.0 && motion.breath_in <= breath_in);
+            assert!(motion.weight_in <= park_person_clock::ON_ONE_LEG.y());
+            assert!(motion.look_in <= park_person_clock::BETWEEN_TURNS.y());
+        }
+    }
+    assert_eq!((legs, sides), ([true; 2], [true; 2]));
+}
+
+/// How long each state that `shown` tells lasted, for the states between the first change and the last, watched finely.
+fn lasted<T: PartialEq + Copy>(
+    mut motion: StandingMotion,
+    shown: impl Fn(StandsNow) -> T,
+) -> Vec<(T, f64)> {
+    const FINE: f64 = 0.002;
+    let mut found = Vec::new();
+    let mut was = shown(motion.now());
+    let mut since = None;
+    for step in 1..(WATCHED / FINE) as u32 {
+        motion.run_on(FINE);
+        let now = shown(motion.now());
+        if now != was {
+            let at = f64::from(step) * FINE;
+            if let Some(since) = since {
+                found.push((was, at - since));
+            }
+            (was, since) = (now, Some(at));
+        }
+    }
+    found
+}
+
+fn is_about(seconds: f64, wanted: f64) -> bool {
+    (seconds - wanted).abs() < 0.005
+}
+
+fn is_within(seconds: f64, ends: Vec2) -> bool {
+    seconds > ends.x() - 0.005 && seconds < ends.y() + 0.005
+}
+
+#[test]
+fn the_chest_is_up_and_out_for_their_shares_of_one_breath() {
+    for number in 0..PEOPLE {
+        let breath = somebody(number).breath;
+        for (is_out, seconds) in lasted(somebody(number), |now| now.breathes_out) {
+            let share = if is_out {
+                1.0 - park_person_clock::BREATH_IN_SHARE
+            } else {
+                park_person_clock::BREATH_IN_SHARE
+            };
+            assert!(is_about(seconds, breath * share), "{is_out} {seconds}");
+        }
+    }
+}
+
+#[test]
+fn from_one_leg_to_the_other_goes_by_way_of_both_for_a_set_while() {
+    for number in 0..PEOPLE {
+        let weights = lasted(somebody(number), |now| now.weight);
+        assert!(weights.len() > 4);
+        for (weight, seconds) in weights {
+            if weight == StandsOn::Both {
+                assert!(
+                    is_about(seconds, park_person_clock::ON_BOTH_LEGS),
+                    "{seconds}"
+                );
+            } else {
+                assert!(
+                    is_within(seconds, park_person_clock::ON_ONE_LEG),
+                    "{seconds}"
+                );
+            }
+        }
+        let legs: Vec<StandsOn> = lasted(somebody(number), |now| now.weight)
+            .into_iter()
+            .map(|one| one.0)
+            .filter(|&weight| weight != StandsOn::Both)
+            .collect();
+        assert!(legs.windows(2).all(|two| two[0] != two[1]), "{legs:?}");
+    }
+}
+
+#[test]
+fn a_turned_head_is_held_a_while_and_goes_to_the_other_side_next() {
+    for number in 0..PEOPLE {
+        let looks = lasted(somebody(number), |now| now.looks);
+        let mut sides = Vec::new();
+        for (to, seconds) in looks {
+            if to == LooksTo::Ahead {
+                assert!(
+                    is_within(seconds, park_person_clock::BETWEEN_TURNS),
+                    "{seconds}"
+                );
+            } else {
+                assert!(
+                    is_within(seconds, park_person_clock::HELD_TURN),
+                    "{seconds}"
+                );
+                sides.push(to);
+            }
+        }
+        assert!(sides.windows(2).all(|two| two[0] != two[1]), "{sides:?}");
+    }
+}
+
+#[test]
+fn from_one_blink_to_the_next_is_one_wait() {
+    let mut intervals = 0;
+    for number in 0..PEOPLE {
+        let eyes = lasted(somebody(number), |now| now.has_its_eyes_shut);
+        for two in eyes.as_chunks::<2>().0 {
+            let whole = two[0].1 + two[1].1;
+            assert!(
+                is_within(whole, park_person_clock::BETWEEN_BLINKS),
+                "{whole}"
+            );
+            intervals += 1;
+        }
+    }
+    assert!(intervals > 50);
+}
+
+#[test]
+fn a_clock_that_goes_back_lets_no_time_pass() {
+    for number in 0..PEOPLE {
+        let mut told = somebody(number);
+        let mut followed = somebody(number);
+        told.begin();
+        followed.follow(true, 100.0);
+        assert!(!followed.follow(true, 50.0));
+        told.run_on(10.0);
+        followed.follow(true, 60.0);
+        assert_eq!(how(&told), how(&followed));
+        told.run_on(1.0);
+        followed.follow(true, 61.0);
+        assert_eq!(
+            (how(&told), told.breath_in),
+            (how(&followed), followed.breath_in)
+        );
+    }
+}
