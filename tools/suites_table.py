@@ -9,7 +9,6 @@ This script fills what can be counted and guesses the rest; a reader judges. `--
 from __future__ import annotations
 
 import argparse
-import datetime
 import re
 import sys
 from collections import Counter
@@ -22,10 +21,6 @@ import layer_map
 ROOT = Path(__file__).resolve().parent.parent
 
 NOT_JUDGED = "not judged yet"
-
-# The last day a row may still say NOT_JUDGED; None lets such rows pass without limit. No date is
-# set: whoever wants the table finished sets one.
-NOT_JUDGED_PASSES_UNTIL: datetime.date | None = None
 
 KINDS = (
     "carried over",
@@ -176,7 +171,8 @@ How a row is judged. Read the suite's opening comment, its func names and the te
   why      The rule, not the file: "a car brakes for her on a crosswalk", not "tests cars". A name
            the player would not know gets its clause. Present tense.
 A row whose why is "{NOT_JUDGED}" carries the script's first guess in part, also and becomes; --fill
-refreshes those guesses and never touches a judged row's part, also, becomes or why.
+refreshes those guesses and never touches a judged row's part, also, becomes or why. --check fails
+on such a row, so a new suite is judged in the change that adds it.
 
 --apply FILE takes one row a line, `suite|part|also|becomes|why`, with - for no other part.
 """
@@ -366,7 +362,7 @@ def apply(root: Path, judgments: str) -> list[str]:
     return []
 
 
-def check(root: Path, today: datetime.date, passes_until: datetime.date | None) -> list[str]:
+def check(root: Path) -> list[str]:
     rows, problems = read_table(root)
     if not rows:
         return problems or ["the table has no rows"]
@@ -378,9 +374,7 @@ def check(root: Path, today: datetime.date, passes_until: datetime.date | None) 
     problems += [f"{suite}: more than one row" for suite, n in sorted(seen.items()) if n > 1]
     for row in rows:
         problems += row_problems(row, parts)
-    waiting = sum(not row.judged() for row in rows)
-    if waiting and passes_until is not None and today > passes_until:
-        problems.append(f"{waiting} rows are {NOT_JUDGED}, which passed until {passes_until}")
+    problems += [f"{row.suite}: {NOT_JUDGED}" for row in rows if not row.judged()]
     return problems
 
 
@@ -422,7 +416,7 @@ def parser() -> argparse.ArgumentParser:
         allow_abbrev=False,
     )
     mode = p.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="fail on a missing or stray row or a wrong cell")
+    mode.add_argument("--check", action="store_true", help="fail on a missing, stray or unjudged row or a wrong cell")
     mode.add_argument("--fill", action="store_true", help="add and drop rows, recount, guess the rows not judged")
     mode.add_argument("--summary", action="store_true", help="count the judged rows by kind")
     mode.add_argument("--apply", metavar="FILE", type=Path, help="write the judged rows of FILE into the table")
@@ -447,7 +441,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     problems: list[str] = []
     if args.check:
-        problems = check(root, datetime.date.today(), NOT_JUDGED_PASSES_UNTIL)
+        problems = check(root)
     elif args.apply:
         if not args.apply.is_file():
             parser().error(f"no file {args.apply}")

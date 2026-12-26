@@ -3,14 +3,11 @@
 
 from __future__ import annotations
 
-import datetime
 import tempfile
 import unittest
 from pathlib import Path
 
 import suites_table as st
-
-TODAY = datetime.date(2030, 1, 2)
 
 
 class SuitesTableTests(unittest.TestCase):
@@ -36,14 +33,16 @@ class SuitesTableTests(unittest.TestCase):
         st.write_table(self.root, rows)
         return rows
 
-    def check(self, passes_until: datetime.date | None = None) -> list[str]:
-        return st.check(self.root, TODAY, passes_until)
+    def check(self) -> list[str]:
+        return st.check(self.root)
+
+    def judge(self) -> None:
+        self.assertEqual(st.apply(self.root, "test_baby_wakes.gd|her|-|carried over|The baby wakes."), [])
 
     def test_fill_counts_and_guesses(self) -> None:
         (row,) = self.fill()
         self.assertEqual((row.lines, row.checks, row.part, row.becomes), (3, 2, "her", "carried over"))
         self.assertFalse(row.judged())
-        self.assertEqual(self.check(), [])
 
     def test_fill_keeps_a_judged_row_and_recounts_it(self) -> None:
         self.fill()
@@ -55,6 +54,7 @@ class SuitesTableTests(unittest.TestCase):
 
     def test_a_suite_without_a_row_and_a_row_without_a_suite_fail(self) -> None:
         self.fill()
+        self.judge()
         self.write("tests/test_new.gd", "func run(t):\n\tpass\n")
         (self.root / "tests" / "test_baby_wakes.gd").unlink()
         self.assertEqual(
@@ -82,14 +82,17 @@ class SuitesTableTests(unittest.TestCase):
         )
 
     def test_a_row_given_twice_fails(self) -> None:
-        (row,) = self.fill()
+        self.fill()
+        self.judge()
+        (row,) = st.read_table(self.root)[0]
         st.write_table(self.root, [row, row])
         self.assertEqual(self.check(), ["test_baby_wakes.gd: more than one row"])
 
-    def test_a_row_not_judged_passes_until_the_date(self) -> None:
+    def test_a_row_not_judged_fails(self) -> None:
         self.fill()
-        self.assertEqual(self.check(passes_until=TODAY), [])
-        self.assertEqual(len(self.check(passes_until=TODAY - datetime.timedelta(days=1))), 1)
+        self.assertEqual(self.check(), ["test_baby_wakes.gd: not judged yet"])
+        self.judge()
+        self.assertEqual(self.check(), [])
 
     def test_apply_writes_nothing_when_a_line_is_wrong(self) -> None:
         self.fill()
@@ -106,7 +109,7 @@ class SuitesTableTests(unittest.TestCase):
         self.assertEqual(st.digest(self.root, [], 100), "")
 
     def test_the_checked_in_table_passes(self) -> None:
-        self.assertEqual(st.check(st.ROOT, datetime.date.today(), st.NOT_JUDGED_PASSES_UNTIL), [])
+        self.assertEqual(st.check(st.ROOT), [])
 
 
 if __name__ == "__main__":
