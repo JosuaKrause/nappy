@@ -9,3 +9,16 @@
   the street, numbers as their bits: `game/recordings/rows/street.sh` from the repository's root, on a checkout whose
   project is imported. It writes `tests/street_answers.txt` of the crate, checked in, which `tests/old_game_street.rs`
   compares. The comparisons of what waits for another crate's body are ignored by name until it is written.
+- `asking.gd` (run by `days.gd`, run by `days.sh`) writes the days' specs, the run's settings and dev flags, the
+  tutorial's lessons, the resistance's steps and the texts: `game/recordings/rows/days.sh`, after the project has been
+  imported (`GODOT` names Godot). It writes `tests/old_game_days/answers.txt`, checked in, which
+  `tests/old_game_days.rs` and `dev_flags`' word readers compare line by line.
+- `event_rows.gd` (run by `ask.gd`, run by `ask.sh`) asks every row of the catalogue, and every row made out of one, all
+  its parts' questions, and what stands beside the rows: the pictures' names and boxes, the density, the stances. With
+  the sheets baked and the project imported, `game/recordings/rows/ask.sh event_rows`. It writes
+  `tests/event_rows/answers/` of the crate, checked in, which `tests/event_rows` compares, and `figure_boxes.json`
+  here. A number that is not whole is written as the hex digits of its 64 bits.
+- `picture_sizes.py` writes `data/picture_sizes.json` of the crate, how big every picture is. **When a picture was
+  added, taken away or changed**: bake the sheets (`tools/bake-atlases.sh`); where it is one of a figure rendered from a
+  model, run `ask.sh event_rows` for its boxes; then `python3 game/recordings/rows/picture_sizes.py`. `--check` says
+  whether the file is what it would write.

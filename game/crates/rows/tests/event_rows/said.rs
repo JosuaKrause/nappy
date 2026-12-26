@@ -178,6 +178,7 @@ impl Say for TakeSpec {
 }
 
 /// What is written down already, as one of a list of things of several kinds.
+#[derive(Clone)]
 pub struct Said(pub String);
 
 impl Say for Said {
@@ -243,8 +244,9 @@ impl Tables {
         self.line(question, vec![answer.say()]);
     }
 
-    /// Lays this side's answers beside the old game's in `written` and names every answer that is another.
-    pub fn hold_to(&self, written: &str) {
+    /// Lays this side's answers beside the old game's in `written` and names every answer that is another. The questions
+    /// that begin with one of `left_out` are asked and not held to.
+    pub fn hold_to(&self, written: &str, left_out: &[&str]) {
         let mut faults = Vec::new();
         let old = in_tables(written.lines().map(|line| {
             let mut cells = line.split('\t').map(str::to_owned);
@@ -253,7 +255,15 @@ impl Tables {
         }));
         let ours = in_tables(self.lines.iter().cloned());
         assert!(!old.is_empty(), "the old game's answers are there");
+        let is_left_out = |question: &str| {
+            left_out
+                .iter()
+                .any(|begins| question.contains(&format!(" / {begins}")))
+        };
         for (question, answer) in &old {
+            if is_left_out(question) {
+                continue;
+            }
             match ours.get(question) {
                 None => faults.push(format!("{question}: not asked here, there {answer}")),
                 Some(here) if here != answer => {
