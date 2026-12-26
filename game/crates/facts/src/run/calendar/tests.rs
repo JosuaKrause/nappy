@@ -7,7 +7,7 @@ use crate::record::record;
 
 fn run_of(seed: i64) -> RunState {
     let mut run = RunState::new();
-    run.start_run(seed, &mut Vec::new());
+    run.start_run(seed);
     run
 }
 
@@ -16,7 +16,7 @@ fn finish(run: &mut RunState, result: DayResult) -> bool {
 }
 
 fn begin(run: &mut RunState) {
-    run.begin_day(&mut Vec::new(), &mut RunTrace::new());
+    run.begin_day(&mut RunTrace::new());
 }
 
 fn section(which: rows::day_spec::Section) -> DaySpec {
@@ -510,7 +510,7 @@ fn every_line_of_the_log_is_the_old_logs() {
     run.choose_mode(false, &mut trace);
     lines(&mut trace);
     run.header_mut().set_day(4);
-    run.begin_day(&mut Vec::new(), &mut trace);
+    run.begin_day(&mut trace);
     assert_eq!(
         lines(&mut trace),
         [(

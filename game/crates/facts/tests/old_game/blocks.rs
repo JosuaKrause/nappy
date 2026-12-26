@@ -776,7 +776,7 @@ fn the_fixtures_answer_as_the_old_games_do() {
         ));
         out.push(format!(
             "stand_on {}",
-            list(rects.iter().map(|&g| flag(fixtures.stand_on(g, grid))))
+            list(rects.iter().map(|&g| flag(fixtures.stand_on(g))))
         ));
         out.push(format!(
             "hides {}",

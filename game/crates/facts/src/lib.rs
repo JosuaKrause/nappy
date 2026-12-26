@@ -20,9 +20,6 @@
 //! | `map`, `moves` | the city, its ground today, its parks and fixtures; who means to step where |
 //! | `ways` | what can be reached, closures, the regions' walls and doors, the day's routes |
 //! | `plan`, `run`, `record` | an event's plan, where a body stands, the run's state, and the form of each result in a file |
-//!
-//! While the bodies are being written the crate allows what an empty body leaves unused; that line goes with the last
-//! `todo!()`.
 // A place on a street is told by what the old code tells it by.
 #![allow(clippy::too_many_arguments)]
 

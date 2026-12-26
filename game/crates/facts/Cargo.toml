@@ -10,9 +10,5 @@ publish.workspace = true
 base.workspace = true
 rows.workspace = true
 
-[features]
-# The sines of the machine the old game's answers were made on, for the comparison with them.
-old-game-angles = ["base/old-game-angles"]
-
 [lints]
 workspace = true

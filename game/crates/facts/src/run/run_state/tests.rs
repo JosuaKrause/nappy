@@ -210,7 +210,7 @@ fn the_clocks_are_written_as_they_are_shown() {
 fn a_fresh_run_on_a_seed_is_a_normal_run_on_day_one() {
     let mut run = loaded("written");
     run.restore_mode(true);
-    run.start_run(7, &mut Vec::new());
+    run.start_run(7);
     let father = run.header().parent_is_father();
     assert_eq!(run.header().run_seed(), 7);
     assert_eq!(
@@ -219,7 +219,7 @@ fn a_fresh_run_on_a_seed_is_a_normal_run_on_day_one() {
     );
     assert!(!run.in_hard_mode() && run.checkpoint().is_none());
     assert!(run.resistance().completed_steps().is_empty());
-    run.start_run(7, &mut Vec::new());
+    run.start_run(7);
     assert_eq!(
         run.header().parent_is_father(),
         father,
@@ -246,7 +246,7 @@ fn a_run_written_as_a_result_reads_back_as_its_data() {
 /// A run with something in every part that the save holds, the dawn's photograph and what came after it both.
 fn spent() -> RunState {
     let mut run = RunState::new();
-    run.start_run(4242, &mut Vec::new());
+    run.start_run(4242);
     run.header_mut().set_day(9);
     run.header_mut().set_nerves(2);
     run.header_mut().set_ending(Ending::Neutral);
@@ -303,9 +303,9 @@ fn a_run_begun_over_a_spent_one_is_the_run_begun_new() {
     let mut over = spent();
     over.restore_mode(true);
     over.restore_checkpoint(Some(&record([("state", Json::Null)])));
-    over.start_run(7, &mut Vec::new());
+    over.start_run(7);
     let mut new = RunState::new();
-    new.start_run(7, &mut Vec::new());
+    new.start_run(7);
     assert_eq!(over, new);
 }
 
@@ -346,7 +346,7 @@ fn the_parent_is_the_father_when_the_runs_own_stream_draws_one() {
     let mut seen = [false, false];
     for seed in 0..40 {
         let mut run = RunState::new();
-        run.start_run(seed, &mut Vec::new());
+        run.start_run(seed);
         let drawn = run.run_rng("player-presentation").randi_range(0, 1);
         assert_eq!(run.header().parent_is_father(), drawn == 1, "seed {seed}");
         seen[usize::from(run.header().parent_is_father())] = true;

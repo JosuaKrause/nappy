@@ -102,7 +102,7 @@ pub trait WorldMap {
     /// Whether the way from `from` to `to` meets the closed part of `tile`, a tile `ground_lets()` refuses a mover
     /// stopped by `layers`: the whole tile, unless a map's ground is closed over only part of a tile (the flights of
     /// the escape's building), where a line through the open part of it passes.
-    fn ground_stops(&self, tile: Cell, layers: i64, from: Vec2, to: Vec2) -> bool {
+    fn ground_stops(&self, _tile: Cell, _layers: i64, _from: Vec2, _to: Vec2) -> bool {
         true
     }
 
@@ -196,13 +196,13 @@ pub trait WorldMap {
     }
 
     /// Street ground: sidewalk, carriageway or crossing.
-    fn is_street(&self, tile: Cell) -> bool {
+    fn is_street(&self, _tile: Cell) -> bool {
         false
     }
 
     /// Whether a car on `tile` is on the carriageway, where a car that drives at her strikes her
     /// (`EventCarDriving._on_the_carriageway()`). Open ground is open to a car everywhere.
-    fn is_carriageway(&self, tile: Cell) -> bool {
+    fn is_carriageway(&self, _tile: Cell) -> bool {
         false
     }
 
@@ -214,49 +214,49 @@ pub trait WorldMap {
     }
 
     /// Whether `tile` is a zebra's paint.
-    fn is_crossing(&self, tile: Cell) -> bool {
+    fn is_crossing(&self, _tile: Cell) -> bool {
         false
     }
 
     /// Which way is away from the carriageway from a sidewalk tile, as a unit tile step; zero where there is no
     /// single answer, and everywhere off a sidewalk.
     /// Old name: `pavement_inward`.
-    fn sidewalk_inward(&self, tile: Cell) -> Cell {
+    fn sidewalk_inward(&self, _tile: Cell) -> Cell {
         Cell::ZERO
     }
 
     /// How far into a street's corridor `tile` lies on each axis — `x` across a north-south street, `y` across an
     /// east-west one, `-1` where the tile is in no corridor on that axis. A tile in both is a junction; a tile in
     /// neither is off the streets (a square, a park, a courtyard, a building).
-    fn corridor_offsets(&self, tile: Cell) -> Cell {
+    fn corridor_offsets(&self, _tile: Cell) -> Cell {
         Cell::new(-1, -1)
     }
 
     /// The junction box `tile` stands in, or `(-1, -1)` where it stands in none.
-    fn junction_box_at(&self, tile: Cell) -> Cell {
+    fn junction_box_at(&self, _tile: Cell) -> Cell {
         Cell::new(-1, -1)
     }
 
     /// The kind of street a tile lies on, looking along `vertical`'s axis: a car gives way at a zebra on anything
     /// but the main road. `MAIN` where there is no street, so nothing gives way there.
-    fn street_kind_at(&self, vertical: bool, tile: Cell) -> StreetKind {
+    fn street_kind_at(&self, _vertical: bool, _tile: Cell) -> StreetKind {
         StreetKind::Main
     }
 
     /// The alley `tile` lies in, as a tile rect, or an empty rect where it lies in none.
-    fn alley_at(&self, tile: Cell) -> CellRect {
+    fn alley_at(&self, _tile: Cell) -> CellRect {
         CellRect::new(0, 0, 0, 0)
     }
 
     /// The lot of the building whose frontage `tile` lies in, as a tile rect, or an empty rect.
-    fn lot_at(&self, tile: Cell) -> CellRect {
+    fn lot_at(&self, _tile: Cell) -> CellRect {
         CellRect::new(0, 0, 0, 0)
     }
 
     /// `+1` where `world_position` is on a flight of stairs descending east, `-1` descending west, `0` off a
     /// flight: what the stroller turns a sideways press along (`Stroller._physics_process()`). Only the building
     /// has stairs.
-    fn slope_dir_at(&self, world_position: Vec2) -> i64 {
+    fn slope_dir_at(&self, _world_position: Vec2) -> i64 {
         0
     }
 
@@ -310,7 +310,7 @@ impl WorldMap for OpenGround {
         Cell::ZERO
     }
 
-    fn is_walkable(&self, tile: Cell) -> bool {
+    fn is_walkable(&self, _tile: Cell) -> bool {
         true
     }
 
@@ -322,15 +322,15 @@ impl WorldMap for OpenGround {
         &[1]
     }
 
-    fn ground_lets(&self, tile: Cell, layers: i64) -> bool {
+    fn ground_lets(&self, _tile: Cell, _layers: i64) -> bool {
         true
     }
 
-    fn is_open_to_sight(&self, x: i64, y: i64) -> bool {
+    fn is_open_to_sight(&self, _x: i64, _y: i64) -> bool {
         true
     }
 
-    fn is_carriageway(&self, tile: Cell) -> bool {
+    fn is_carriageway(&self, _tile: Cell) -> bool {
         true
     }
 }

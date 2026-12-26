@@ -314,7 +314,7 @@ impl TrafficSignals {
     /// because there is one main road and it runs north to south. Kept as a function rather than folded away
     /// because everything below reads better stated over an arm than over an axis, and because a city with a second
     /// spine would change this and nothing else.
-    pub fn main_arm_is_vertical(&self, junction: Cell) -> bool {
+    pub fn main_arm_is_vertical(&self, _junction: Cell) -> bool {
         true
     }
 

@@ -99,8 +99,8 @@ fn call(
         y: at(1) as i32,
     };
     match op {
-        "start_run" => run.start_run(at(0), news),
-        "begin_day" => run.begin_day(news, trace),
+        "start_run" => run.start_run(at(0)),
+        "begin_day" => run.begin_day(trace),
         "finish_day" => {
             let spec = (at(1) != 0).then(|| {
                 DaySpec::for_section(at(1), 180.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG)

@@ -271,9 +271,8 @@ impl RunState {
         format!("{}:{:02}", total_seconds / 60, total_seconds % 60)
     }
 
-    /// Begin a fresh run. Pass a seed to reproduce a previous city, or it is always handed in: whoever begins a run draws it.
-    /// The old default of `seed_value`: `0`.
-    pub fn start_run(&mut self, seed_value: i64, news: &mut Vec<RunNews>) {
+    /// Begins a fresh run on the seed `seed_value`, which whoever begins it draws or is given.
+    pub fn start_run(&mut self, seed_value: i64) {
         self.header.use_seed(seed_value);
         let father = self.run_rng("player-presentation").randi_range(0, 1) == 1;
         self.header.set_parent_is_father(father);

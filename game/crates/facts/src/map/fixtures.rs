@@ -160,7 +160,7 @@ impl CityFixtures {
 
     /// Whether `ground` lies over a street tree's pit or a fixture's foot: what covers a closed street from house
     /// to house is asked.
-    pub fn stand_on(&self, ground: Rect, grid: &TileGrid) -> bool {
+    pub fn stand_on(&self, ground: Rect) -> bool {
         let piece = StandingPiece::new(
             ground.center(),
             &GroundShape::rect(ground.size * 0.5),

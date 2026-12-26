@@ -427,16 +427,13 @@ fn ground_stands_on_a_pit_or_on_a_foot() {
         ],
         &grid,
     );
+    assert!(owner.stand_on(Rect::new(710.0, 30.0, 40.0, 30.0)), "a pit");
     assert!(
-        owner.stand_on(Rect::new(710.0, 30.0, 40.0, 30.0), &grid),
-        "a pit"
-    );
-    assert!(
-        owner.stand_on(Rect::new(40.0, 30.0, 35.0, 30.0), &grid),
+        owner.stand_on(Rect::new(40.0, 30.0, 35.0, 30.0)),
         "a foot by 1 px"
     );
     assert!(
-        !owner.stand_on(Rect::new(40.0, 30.0, 33.0, 30.0), &grid),
+        !owner.stand_on(Rect::new(40.0, 30.0, 33.0, 30.0)),
         "1 px short"
     );
 }

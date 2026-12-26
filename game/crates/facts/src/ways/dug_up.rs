@@ -38,9 +38,7 @@ impl RoadDugUp {
         let mut beside_a_door = None;
         for middle in places(closure, map) {
             let taken = tiles_under(&filling, middle, closure, map);
-            if map
-                .fixtures()
-                .stand_on(filling.ground_at(middle), map.grid())
+            if map.fixtures().stand_on(filling.ground_at(middle))
                 || !is_in_nobodys_way(&taken, closure, map)
             {
                 continue;

@@ -386,7 +386,7 @@ fn has_room_for_a_crane(map: &CityMap, street: &Segment) -> bool {
     if map.is_a_precinct(street) || ground.position.x() < left || ground.end().x() > right {
         return false;
     }
-    !map.fixtures().stand_on(ground, grid)
+    !map.fixtures().stand_on(ground)
         && !map
             .rect_tiles(street.tile_rect())
             .into_iter()

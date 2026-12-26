@@ -48,13 +48,6 @@ fn streets(blocks: i32, main_road: i64, precinct: Option<(i64, i64)>) -> CityDra
     draft
 }
 
-/// A tile on the second street running up, `offset` tiles across it and `down` tiles past the first junction.
-fn on_the_street_up(lattice: &StreetLattice, offset: i64, down: i64) -> Cell {
-    let x = lattice.up().start_of(1) + offset;
-    let y = lattice.across().start_of(1) + lattice.across().width() + down;
-    Cell::new(x as i32, y as i32)
-}
-
 #[test]
 fn the_traffic_beside_a_sidewalk_is_its_own_lanes() {
     let lattice = lattice();

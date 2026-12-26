@@ -87,7 +87,7 @@ impl RunState {
     }
 
     /// Begin an attempt at today — the first try of a day, or a retry bought with a nerve.
-    pub fn begin_day(&mut self, news: &mut Vec<RunNews>, trace: &mut RunTrace) {
+    pub fn begin_day(&mut self, trace: &mut RunTrace) {
         // The package is put down first, so what a loss gives back is a pram that is not yet heavy rather than whatever
         // the last attempt ended carrying.
         self.resistance_mut().put_down_package();
