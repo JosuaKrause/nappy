@@ -1,6 +1,7 @@
 //! `crowd.gd`: the day's start, the step, the box rule, she and the bodies.
 use base::{
-    Cell, Color, OrderedMap, Rect, Vec2, VehicleFootprint, crowd_numbers as numbers, tuning,
+    Cell, Color, OrderedMap, Rect, StreetId, Vec2, VehicleFootprint, crowd_numbers as numbers,
+    tuning,
 };
 use facts::{CarOnTheRoad, CityNow, GateId, Moves, WorldMap as _};
 use ports::*;
@@ -22,6 +23,9 @@ pub struct Keeper {
     asks_of_the_people: usize,
     struck: Option<CarId>,
     map: Rc<facts::CityMap>,
+    /// The crosswalk cars are brought to, and the one that waits before it.
+    brought_to: Option<(StreetId, Cell)>,
+    waits: Option<CrowdId>,
 }
 pub struct NoPockets;
 impl Pockets for NoPockets {
@@ -411,6 +415,43 @@ impl CarsMakeWay for Keeper {
     }
     fn let_cars_in(&mut self) {
         self.traffic.let_entries_in();
+        self.brought_to = None;
+        self.waits = None;
+    }
+    // `Crowd.wait_with_a_car_at()` and the `_bring_a_car()` of the same step: where it is put down is the crowd's own
+    // (`CarsComingBy`), here the middle of the street.
+    fn wait_with_a_car_at(
+        &mut self,
+        around: &mut AroundTheCrowd<'_>,
+        street: StreetId,
+        junction: Cell,
+    ) {
+        self.brought_to = Some((street, junction));
+        let Some(segment) = around.city.map.street_network().by_key(street) else {
+            return;
+        };
+        let toward = junction - segment.other_end(junction);
+        let down = SetDown::Here {
+            place: around.city.grid().rect_of(segment.tile_rect()).center(),
+            heading: Vec2::new(f64::from(toward.x), f64::from(toward.y)),
+            speed: Some(tuning::CAR_SPEED.x()),
+        };
+        let id = CrowdId::Car(CarId(self.bodies.len() as u32));
+        let made = {
+            let mut s = streets!(self, around);
+            around.makes.make(id, 0, down, &mut s)
+        };
+        if let Ok(mut car) = made {
+            car.has_stood_its_time_already();
+            self.waits = Some(id);
+            self.bodies.push(car);
+        }
+    }
+    fn send_cars_by(&mut self, another_follows: bool) {
+        self.waits = None;
+        if !another_follows {
+            self.brought_to = None;
+        }
     }
 }
 impl Crowd for Keeper {
