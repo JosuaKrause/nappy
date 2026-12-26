@@ -37,7 +37,7 @@ priority: now
 **Entries without the line, of which a part waits:**
 - curly-walrus (everything in the game gets a model), brisk-toad (further models), sandy-penguin (the city at people's scale), mossy-toad (what the fronts still only paint), crisp-chipmunk (the people still drawn by hand), downy-puffin and bouncy-lark (the parents' pictures), quiet-gecko (the water towers), golden-magpie (the parents' long shadows), pebbly-squirrel (the graffiti's signs) and velvet-magpie (what a thing blocks is taken from its model): the models and pictures go on. A picture under a name the game has reaches it by itself; one that needs a change of the code waits.
 - fluffy-bison (loose ends the last reviews named) and minty-walrus (tools that leave stale pictures or classes): what is about the game's code waits, what is about a skill or a tool does not.
-- curly-egret (day 13's army trucks), pebbly-raven (the children at the playground) and snowy-chipmunk (the harbor's water) are each finished by a pull request that still goes into the old game: #2899, #2888 and #2838.
+- curly-egret (day 13's army trucks) is finished by a pull request that still goes into the old game: #2899.
 
 **Two entries with the line have one pull request that still goes into the old game:** golden-pelican (real-size vehicles) #2899, the army truck, and sandy-walrus (the tutorial's cars) #2891, the cars at the second crossing. What those leave open waits.
 
@@ -47,7 +47,7 @@ priority: now
 
 ## How long the start takes, measured
 
-On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. This is what step 1 is measured against.
+On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. Step 1 is measured under the same limits, against the later moment named under the table.
 
 | What | Seconds |
 |---|---|
@@ -57,7 +57,7 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 | the rest of the start, until the loading screen is gone | 11 more |
 | in all | 53.7 |
 
-**Its limits:** it is no phone's figure (a slowed desktop processor is not a phone, and the graphics were drawn by the processor, with no graphics card), and it is one run. Without the two limits the same page's loading screen is gone after 7.8 s. Of the game's file, 16.2 MB of 21.4 MB uncompressed were picture sheets, which a page needs whatever runs it, though not at once.
+**Its limits:** it is no phone's figure (a slowed desktop processor is not a phone, and the graphics were drawn by the processor, with no graphics card), and it is one run. **It ends before the day is planned:** under the same limits she could walk about 30 s after the loading screen had gone (two later runs, on a busy computer), and that later moment is the old wait step 1 is held to (plan.md, section 9). Without the two limits the same page's loading screen is gone after 7.8 s. Of the game's file, 16.2 MB of 21.4 MB uncompressed were picture sheets, which a page needs whatever runs it, though not at once.
 
 **The band `now`** is the filer's proposal, the player having named none.
 
