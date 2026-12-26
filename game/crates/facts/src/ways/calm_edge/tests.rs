@@ -10,7 +10,12 @@ const ACROSS_A_BLOCK: i64 = 2;
 const SIDES: [Cell; 4] = [Cell::LEFT, Cell::RIGHT, Cell::UP, Cell::DOWN];
 
 fn corners() -> [Cell; 4] {
-    [BLOCK, BLOCK + Cell::RIGHT, BLOCK + Cell::DOWN, BLOCK + Cell::ONE]
+    [
+        BLOCK,
+        BLOCK + Cell::RIGHT,
+        BLOCK + Cell::DOWN,
+        BLOCK + Cell::ONE,
+    ]
 }
 
 /// How many cells the edge of a one-block park holds: those along its four sides.
@@ -108,9 +113,7 @@ fn openings(edge: &CalmEdge) -> Vec<Opening> {
 }
 
 fn touching_tiles(map: &CityMap, edge: &CalmEdge) -> Vec<Cell> {
-    let around = game_lattice()
-        .with_the_streets_round(block_rect())
-        .grow(2);
+    let around = game_lattice().with_the_streets_round(block_rect()).grow(2);
     map.rect_tiles(around)
         .into_iter()
         .filter(|&tile| edge.touches(tile))
@@ -130,12 +133,16 @@ fn the_edge_of_a_block_park_is_the_sidewalk_along_its_four_sides() {
         .collect();
     assert_eq!(cells.len(), edge_cells());
     let lattice = game_lattice();
-    assert!(touching
-        .iter()
-        .all(|&tile| lattice.junction_at(tile) == Cell::new(-1, -1)));
-    assert!(touching
-        .iter()
-        .all(|&tile| map.laid_tile(tile) == TileType::Sidewalk));
+    assert!(
+        touching
+            .iter()
+            .all(|&tile| lattice.junction_at(tile) == Cell::new(-1, -1))
+    );
+    assert!(
+        touching
+            .iter()
+            .all(|&tile| map.laid_tile(tile) == TileType::Sidewalk)
+    );
     let west = rect.position.x - 1;
     let row = rect.position.y + 3;
     assert!(edge.touches(Cell::new(west, row)) && edge.touches(Cell::new(west - 1, row)));
@@ -284,10 +291,12 @@ fn a_court_of_four_blocks_ends_no_route_at_the_junction_it_took_in() {
             assert!(edge.end_cells_at(junction).is_empty(), "{junction:?}");
         }
         let network = draft.laid().street_network();
-        assert!(network
-            .at_junction(middle)
-            .iter()
-            .all(|street| !draft.laid().has_street(street.key())));
+        assert!(
+            network
+                .at_junction(middle)
+                .iter()
+                .all(|street| !draft.laid().has_street(street.key()))
+        );
     }
 }
 
@@ -303,12 +312,14 @@ fn a_court_opening_into_a_junction_box_ends_a_route_there_if_it_has_a_street() {
         .route_cells()
         .cell_of(Cell::new(around.position.x, court_end.y));
     assert!(edge.streets().is_empty() && !edge.junctions().contains(&junction));
-    assert!(draft
-        .laid()
-        .route_cells()
-        .rect_of(archway_cell)
-        .grow(1)
-        .intersects(around));
+    assert!(
+        draft
+            .laid()
+            .route_cells()
+            .rect_of(archway_cell)
+            .grow(1)
+            .intersects(around)
+    );
     assert_eq!(edge.end_cells_at(junction), [archway_cell]);
     let keys: Vec<StreetId> = draft
         .laid()
@@ -377,9 +388,11 @@ fn a_long_park_with_a_way_in_where_a_street_ends_against_it() {
     assert_eq!(edge.ways_in().len(), 1);
     let threshold = threshold(map, middle_of(map, rect, Cell::DOWN), Cell::DOWN);
     let against_it = BLOCK + Cell::ONE;
-    assert!(game_lattice()
-        .box_rect(against_it)
-        .intersects(map.route_cells().rect_of(threshold)));
+    assert!(
+        game_lattice()
+            .box_rect(against_it)
+            .intersects(map.route_cells().rect_of(threshold))
+    );
     for junction in [against_it, BLOCK + Cell::DOWN, BLOCK + Cell::new(2, 1)] {
         assert_eq!(edge.end_cells_at(junction), [threshold], "{junction:?}");
     }
@@ -396,9 +409,8 @@ fn the_edge_is_the_same_whatever_the_block_is_today() {
     let taken = CalmEdge::of(draft.laid(), rect);
     assert!(taken.cells() == calm.cells() && taken.frontage() == calm.frontage());
     assert_eq!(taken.junctions(), calm.junctions());
-    let strips = |edge: &CalmEdge| -> Vec<CellRect> {
-        openings(edge).iter().map(Opening::strip).collect()
-    };
+    let strips =
+        |edge: &CalmEdge| -> Vec<CellRect> { openings(edge).iter().map(Opening::strip).collect() };
     assert_eq!(strips(&taken), strips(&calm));
     assert_eq!(taken.ways_in().len(), 2);
 }
