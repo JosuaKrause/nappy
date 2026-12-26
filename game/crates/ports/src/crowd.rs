@@ -4,7 +4,7 @@
 //! each the crowd chooses and moves while the event only asks. Below them stand the traits between `walkers`, `cars`
 //! and `crowd-keeper`; no other part names those.
 
-use crate::{CarId, CrowdId, WalkerId};
+use crate::{CarId, CrowdId, HerOnTheStreet, WalkerId};
 use base::{Cell, Color, HerGround, Rect, StreetLane, Vec2, VehicleFootprint};
 use facts::{DrivenWay, GateId, Mover, WorldMap};
 
@@ -289,17 +289,16 @@ pub struct TurnNow {
 /// What she means to a car, worked out in one place for the crowd's cars and the events'. `finding-the-way` implements
 /// it. Replaces `src/world/way_past_her.gd`.
 pub trait PastHer {
-    /// How a car that drives goes on.
+    /// How a car that drives goes on, on a road this many px wide.
     fn of(
         &self,
         way: &DrivenWay,
         brakes: Brakes,
-        her: &HerGround,
-        going: Vec2,
+        her: &HerOnTheStreet,
         road_px: f64,
     ) -> PastHerAnswer;
     /// Whether one that stands may set off: neither where she is nor where she walks does its way touch her.
-    fn may_set_off(&self, way: &DrivenWay, her: &HerGround, going: Vec2, road_px: f64) -> bool;
+    fn may_set_off(&self, way: &DrivenWay, her: &HerOnTheStreet, road_px: f64) -> bool;
     /// How far over toward the middle a vehicle keeps for her inside its lane, in px.
     fn berth_beside(&self, asked: &BerthAsk) -> f64;
 }
@@ -591,10 +590,10 @@ impl CurbLines for FakeTraffic {
 pub struct FakePastHer(pub PastHerAnswer);
 
 impl PastHer for FakePastHer {
-    fn of(&self, _: &DrivenWay, _: Brakes, _: &HerGround, _: Vec2, _: f64) -> PastHerAnswer {
+    fn of(&self, _: &DrivenWay, _: Brakes, _: &HerOnTheStreet, _: f64) -> PastHerAnswer {
         self.0
     }
-    fn may_set_off(&self, _: &DrivenWay, _: &HerGround, _: Vec2, _: f64) -> bool {
+    fn may_set_off(&self, _: &DrivenWay, _: &HerOnTheStreet, _: f64) -> bool {
         self.0.may_set_off
     }
     fn berth_beside(&self, _asked: &BerthAsk) -> f64 {

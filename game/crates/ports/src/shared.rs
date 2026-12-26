@@ -1,0 +1,317 @@
+//! Rules two parts have to work out alike, taken over from the old contract scripts: the boxes of junctions, the
+//! crosswalks that are hers, what a source will have netted her, the mark over her head, a warning's clock. Each stands
+//! here once, since two copies that differ in a last digit would let two parts disagree about one moment.
+
+use crate::{Alert, BabyNow, HerNow, LiveEvents, SourceId};
+use base::{HerGround, Rect, Vec2};
+use facts::WorldMap;
+
+/// The junction boxes along a street, by their number from its beginning. Replaces `src/crowd/junction_boxes.gd`:
+/// positions in px along the street, `forward` for one that goes the way they grow.
+pub mod junction_boxes {
+    use base::StreetSection;
+
+    /// The middle of box `index`.
+    pub fn center(crossing: &StreetSection, index: i32) -> f64 {
+        let _ = (crossing, index);
+        todo!()
+    }
+
+    /// The box `along` lies in, `None` between two.
+    pub fn holding(crossing: &StreetSection, along: f64) -> Option<i32> {
+        let _ = (crossing, along);
+        todo!()
+    }
+
+    /// The next box whose near edge is not passed yet.
+    pub fn ahead(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
+        let _ = (crossing, along, forward);
+        todo!()
+    }
+
+    /// The next box that lies wholly past `along`, the one it stands in left out.
+    pub fn past(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
+        let _ = (crossing, along, forward);
+        todo!()
+    }
+
+    /// The last box left behind.
+    pub fn behind(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
+        let _ = (crossing, along, forward);
+        todo!()
+    }
+
+    /// Where one that goes so comes into box `index`.
+    pub fn entry(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
+        let _ = (crossing, index, forward);
+        todo!()
+    }
+
+    /// Where it leaves it.
+    pub fn exit(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
+        let _ = (crossing, index, forward);
+        todo!()
+    }
+
+    /// The last place short of box `index` that keeps its crosswalk free.
+    pub fn short_of(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
+        let _ = (crossing, index, forward);
+        todo!()
+    }
+}
+
+/// What she is to a vehicle: the ground she stands on, where she goes, and the crosswalks she may go over. Made once a
+/// step for all cars by [`CrosswalkWish::her_on_the_street`]. Replaces `src/world/her_on_the_street.gd`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HerOnTheStreet {
+    pub ground: HerGround,
+    pub going: Vec2,
+    pub crossings: Vec<HerCrossing>,
+    /// The horn the road she is by needs, in seconds.
+    pub horn_seconds: f64,
+}
+
+impl HerOnTheStreet {
+    /// Whether she could come onto `way` before a horn is over: what lets a car far from her ask nothing more.
+    pub fn is_near(&self, way: Rect) -> bool {
+        let _ = way;
+        todo!()
+    }
+}
+
+/// A crosswalk near her, as ground she may go over: from when it is hers, until she is at a curb. Replaces
+/// `src/world/her_crossing.gd`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HerCrossing {
+    pub ground: Rect,
+    /// The road it lies over runs up the picture.
+    pub road_runs_up: bool,
+    /// Seconds until it is hers for a car that drives over it, and for one that turns onto it; 0 for now, infinite for
+    /// never.
+    pub hers_in: f64,
+    pub hers_in_for_a_turn: f64,
+    /// She walks at it or stands at its curb turned to it, and she is on her way onto it.
+    pub wants_to_cross: bool,
+    pub steps_out: bool,
+}
+
+/// Follows her along the curbs, once a step, and says which crosswalks are hers: the one answer for the crowd's cars and
+/// the events'. `crowd-keeper` keeps it and lets it follow her in the crowd's step before the cars are told of her, so
+/// the events' cars, which step earlier, read the one of the step before. Replaces `src/world/crosswalk_wish.gd`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CrosswalkWish {
+    /// The curb she stands at, how long, and how long she has not moved: what the first seconds of a turn are counted from.
+    at_the_curb: f64,
+    still: f64,
+    crossings: Vec<HerCrossing>,
+}
+
+impl CrosswalkWish {
+    /// One step of `delta` seconds.
+    pub fn follow(&mut self, delta: f64, her: &HerNow, world: &dyn WorldMap) {
+        let _ = (delta, her, world, self.at_the_curb, self.still);
+        todo!()
+    }
+
+    pub fn forget(&mut self) {
+        *self = Self::default();
+    }
+
+    /// What she is to a vehicle now.
+    pub fn her_on_the_street(&self, her: &HerNow, world: &dyn WorldMap) -> HerOnTheStreet {
+        let _ = (her, world, &self.crossings);
+        todo!()
+    }
+}
+
+/// A source of excitement as its owner knows it: what it gives where, and later. Implemented by an event's core and by
+/// a body of the crowd, so that the sums below stand once.
+pub trait Gives {
+    /// What it gives at `at` when it will be `after` seconds older and gone on as it goes, a second, walls counted.
+    fn gives_at(&self, world: &dyn WorldMap, at: Vec2, after: f64) -> f64;
+    /// How long it still gives anything, in seconds.
+    fn horizon(&self) -> f64;
+    /// Whether its own way brings its deadly reach over somebody who stands still at `at`.
+    fn strikes(&self, at: Vec2) -> bool;
+}
+
+/// What one source has put on her meter, kept beside the source by its owner.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Landed {
+    /// In the window the halo is colored by, and since it exists.
+    pub lately: f64,
+    pub ever: f64,
+}
+
+/// What the source will have netted her when it is over, if both go on as they do. Every caret and every halo is this
+/// number. Replaces `ExcitementSource.expected_impact_at()`; the steps of its sum are part of what is compared, so its
+/// body keeps the old order of adding.
+pub fn expected_impact(
+    source: &dyn Gives,
+    landed: Landed,
+    her: &HerNow,
+    baby: &BabyNow,
+    world: &dyn WorldMap,
+) -> f64 {
+    let _ = (source, landed, her, baby, world);
+    todo!()
+}
+
+/// A source's share of what was landed, with its share of the decay taken off. Replaces `ExcitementSource.net_landed()`.
+pub fn net_landed(landed: f64, total_landed: f64, decay: f64) -> f64 {
+    let _ = (landed, total_landed, decay);
+    todo!()
+}
+
+/// The mark over her head that the events raise for the ground she stands on: only for what ends the day, and
+/// [`Alert::Now`] only where it comes nearer. The crowd's cars raise their own. Replaces
+/// `WarningBoard.warn_about_the_ground_she_is_on()`.
+pub fn mark_over_her(events: &dyn LiveEvents, her: &HerNow) -> (Alert, Option<SourceId>) {
+    let _ = (events, her);
+    todo!()
+}
+
+/// How far somebody of the crowd whose middle is `distance` from hers has to be moved to stand clear of her, in px: 0
+/// for one neither in `reach` nor `touched`. Replaces `Bump.overlap()`.
+pub fn bump_overlap(distance: f64, touched: bool, reach: f64) -> f64 {
+    let _ = (distance, touched, reach);
+    todo!()
+}
+
+/// The way two who stand in each other are moved apart, of length 1; `heading` decides where they stand on one place.
+/// Replaces `Bump.direction()`.
+pub fn bump_direction(away: Vec2, heading: Vec2) -> Vec2 {
+    let _ = (away, heading);
+    todo!()
+}
+
+/// A warning's own clock, stated on the clock of what it warns of, so that nothing has to count it. Replaces
+/// `src/events/simulation/warning.gd`.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct WarningClock {
+    /// When it began, `None` for one that does not run, and how long it lasts.
+    pub began: Option<f64>,
+    pub lasts: f64,
+}
+
+impl WarningClock {
+    pub fn start(&mut self, now: f64, lasts: f64) {
+        *self = Self {
+            began: Some(now),
+            lasts,
+        };
+    }
+    /// Seconds left at `now`, 0 for one that is over or never ran.
+    pub fn left(&self, now: f64) -> f64 {
+        self.began
+            .map_or(0.0, |began| (self.lasts - (now - began)).max(0.0))
+    }
+    /// Whether it ran and is over.
+    pub fn has_run(&self, now: f64) -> bool {
+        self.began.is_some_and(|began| now - began >= self.lasts)
+    }
+    /// It stands still for this long.
+    pub fn hold(&mut self, seconds: f64) {
+        self.began = self.began.map(|began| began + seconds);
+    }
+}
+
+/// What the crowd takes for seen. The picture between two steps, the one on the screen and the square round the
+/// camera differ, and each has its question. Made by the root from the camera and the screen. Replaces
+/// `src/crowd/crowd_view.gd`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CrowdView {
+    pub drawn: Rect,
+    pub shown: Rect,
+    pub square: Rect,
+}
+
+/// The way a camera takes that is not hers, as an opening picture's. Whoever sets a car down asks whether it would
+/// drive into the picture. Implemented by `day-flow`. Replaces `src/world/camera_way.gd`.
+pub trait CameraWay {
+    fn point_at(&self, moment: f64) -> Vec2;
+    fn ends_at(&self) -> f64;
+    fn lets_a_car_drive(&self, from: Vec2, velocity: Vec2, since: f64, until: f64) -> bool;
+}
+
+/// A camera that stands still and minds no car.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FakeCameraWay(pub Vec2);
+
+impl CameraWay for FakeCameraWay {
+    fn point_at(&self, _moment: f64) -> Vec2 {
+        self.0
+    }
+    fn ends_at(&self) -> f64 {
+        0.0
+    }
+    fn lets_a_car_drive(&self, _from: Vec2, _velocity: Vec2, _since: f64, _until: f64) -> bool {
+        true
+    }
+}
+
+/// A door of a vehicle, from its look and the way it is turned: where one gets out, and which picture shows it how far
+/// open. Replaces `src/events/simulation/vehicle_door.gd`; its numbers are a table beside the sheets' sizes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VehicleDoor {
+    /// From the vehicle's middle to the door, and the way out.
+    pub at: Vec2,
+    pub out: Vec2,
+    /// The picture shows this side of the vehicle.
+    pub is_in_view: bool,
+    pub pictures: u32,
+    /// Seconds until somebody is through.
+    pub through_after: f64,
+}
+
+/// What a day's summary, a brief, an ending says. The words are made here from the run and a screen lays them out.
+/// Replaces `src/ui/summary_model.gd`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Summary {
+    pub heading: String,
+    pub title: String,
+    pub is_the_title_a_sentence: bool,
+    pub note: String,
+    pub body: String,
+    pub brief: String,
+    pub offers_to_continue: bool,
+    pub tells_of_a_loss: bool,
+}
+
+/// A press that began on a button of one screen and may not press what the next one lays under the same finger.
+/// Replaces `src/ui/release_latch.gd`.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ReleaseLatch {
+    held: Option<(Vec2, f64)>,
+}
+
+impl ReleaseLatch {
+    pub fn arm(&mut self, center: Vec2, radius: f64) {
+        self.held = Some((center, radius));
+    }
+    /// The finger is here now; once it has left the circle the latch is open.
+    pub fn update(&mut self, finger: Vec2) {
+        self.held = self
+            .held
+            .filter(|(center, radius)| center.distance_to(finger) <= *radius);
+    }
+    pub fn holds(&self) -> bool {
+        self.held.is_some()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::WarningClock;
+
+    #[test]
+    fn a_warning_that_is_held_is_over_as_much_later() {
+        let mut clock = WarningClock::default();
+        assert!(!clock.has_run(100.0), "one that never began is never over");
+        clock.start(10.0, 2.0);
+        clock.hold(0.5);
+        assert!(!clock.has_run(12.25));
+        assert!((clock.left(12.25) - 0.25).abs() < 1e-12);
+        assert!(clock.has_run(12.5));
+    }
+}

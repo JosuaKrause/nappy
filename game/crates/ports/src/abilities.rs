@@ -5,8 +5,8 @@
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
 
 use crate::{
-    ChaseWays, EventPhase, Fronts, HerNow, HerOrder, HoldsGround, HutLines, InView, LaysLegs,
-    MayGoOn, PassersBy, PastHer, Told, Turns, WayFinder,
+    BabyNow, ChaseWays, EventPhase, Fronts, HerNow, HerOnTheStreet, HerOrder, HoldsGround,
+    HutLines, InView, LaysLegs, MayGoOn, PassersBy, PastHer, Told, Turns, WayFinder,
 };
 use base::{GroundShape, Random, Vec2};
 use facts::EventSave;
@@ -135,6 +135,9 @@ pub trait EventCore {
 /// What an event's step is lent: her, the ground, the crowd it may ask, and two lists to tell by.
 pub struct AroundAnEvent<'a> {
     pub her: &'a HerNow,
+    /// What she is to a vehicle, and what has landed on her meter.
+    pub on_the_street: &'a HerOnTheStreet,
+    pub baby: &'a BabyNow,
     pub rows: &'a EventCatalogue,
     pub ground: &'a mut dyn HoldsGround,
     pub view: &'a dyn InView,

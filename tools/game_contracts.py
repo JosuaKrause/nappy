@@ -113,12 +113,14 @@ def rows(path: Path, columns: int) -> list[tuple[int, list[str]]]:
 def taken(source: Path, part_of: dict[str, str]) -> set[Name]:
     """Every name a part takes from another part."""
     codes, by_path = scripts(source), files(source)
+    # A script with no class of its own is reached by its path alone: `main` is also a word for a street.
+    classes = {name for path, name in by_path.items() if name in NAMED.values() or name != Path(path).stem}
     found = set()
     for script, code in codes.items():
         part = part_of.get(script, "")
         if not part or part in CONTRACTS or part in NAMES_EVERYBODY:
             continue
-        words = set(WORD.findall(TEXT.sub('""', code))) & codes.keys()
+        words = set(WORD.findall(TEXT.sub('""', code))) & classes
         words |= {by_path[path] for path in SCRIPT_PATH.findall(code) if path in by_path}
         for word in words - {script}:
             there = part_of.get(word, "")
