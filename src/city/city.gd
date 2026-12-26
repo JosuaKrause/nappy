@@ -974,6 +974,7 @@ func _spawn_buildings() -> void:
 		building.reach_over_the_sidewalk(_roof_reach_over(building))
 	_dress_the_public_buildings(buildings)
 	_map.restore_edges(edges)
+	_deal_the_fronts_that_may_fall(buildings)
 	_let_rooms_move(buildings)
 	for i in buildings.size():
 		var building := buildings[i]
@@ -998,6 +999,30 @@ func _spawn_buildings() -> void:
 		_atlas.acquire(RoomMoves.ATLAS_GROUP)
 		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()))
 		add_child(_room_runner)
+
+## **Picks one house above every street running across whose front can fall one day** and has its door and its fire escapes dealt so that
+## the front can carry it (`Building.deal_for_a_fall()`). Without it such a front is so rare that a wall seldom falls there. It is
+## decided once, here, before any of them has a window, so nothing on a front changes in the run; a house of shops is never picked, so a street with
+## nothing else above it has none. By the street alone, so that every day of a run finds the same house.
+func _deal_the_fronts_that_may_fall(buildings: Array[Building]) -> void:
+	var by_foot: Dictionary[int, Array] = {}
+	for building in buildings:
+		by_foot.get_or_add(roundi(building.position.y), []).append(building)
+	for segment in _map.street_network().segments():
+		if not segment.horizontal or not _map.has_street(segment.key()):
+			continue
+		var street := _map.tile_rect_to_world(segment.tile_rect()).grow_individual(-80.0, 0.0, -80.0, 0.0)
+		var offered: Array[Vector2i] = []
+		var above: Array = by_foot.get(roundi(street.position.y), [])
+		for n in above.size():
+			var building: Building = above[n]
+			for bay in building.piers_to_fall_at():
+				var x := building.position.x + (bay - building.bays() * 0.5) * CityKit.BAY
+				if x > street.position.x and x < street.end.x:
+					offered.append(Vector2i(n, bay))
+		if not offered.is_empty():
+			var pick := offered[posmod(hash("fall:%d:%s" % [_map.city_seed(), segment.key()]), offered.size())]
+			(above[pick.x] as Building).deal_for_a_fall(pick.y)
 
 ## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.
 func _let_rooms_move(buildings: Array[Building]) -> void:

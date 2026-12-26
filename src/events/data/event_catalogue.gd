@@ -3104,17 +3104,16 @@ func _burnt_out_car() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A hard seal, acts II-IV: rubble spilled frontage to frontage. Single-copy geometry like
-## `fallen_tree`, but drawn with `SpreadLook._draw_spread`'s ordinary repeated-segment behaviour
-## rather than one stretched picture: `collapsed_frontage.svg` is a small debris segment, styled
-## beside `rubble.svg` (`_burnt_shell`'s picture) rather than sharing it, since a row may not draw
-## another row's picture.
+## A hard seal, acts II-IV: the front of a house, or a wall of its side, that fell into the street and shuts it from house to house, with
+## the house it fell off broken open beside it (`WallFall`, `StreetLoop`). Which wall of which house, and with it the color of the
+## bricks, is the planner's (`SealPlanner.plan_day()`); the row by itself is a heap with no house.
 func _collapsed_frontage() -> EventDef:
 	var row := _draft("collapsed_frontage")
 	row.scripted_on(0, 2)
-	row.look(LookSpec.of(EventDef.Look.COLLAPSED_FRONTAGE))
-	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
-			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
+	# Its shadow is a part of its picture.
+	row.look(LookSpec.of(EventDef.Look.COLLAPSED_FRONTAGE).casting_no_shadow())
+	row.body(BodySpec.filling_a_street(WallFall.heap_of(WallFall.Side.NORTH, 1), _lattice.across().width_px(), _lattice.up().width_px()) \
+			.walked_round().parked())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands

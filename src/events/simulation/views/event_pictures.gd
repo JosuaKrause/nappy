@@ -82,7 +82,6 @@ const FALLEN_TREE := "events/fallen_tree"
 ## its long side lies along the kerb either way (`FigureLook`). The side view is its badge.
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
-const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
 const WORKS_FENCE := "events/works_fence"
 ## Directional siblings for the two whole-street scenes. Upright props are authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
@@ -736,7 +735,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.FIREFIGHT: return GUNMAN
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CarCrash.on(true).picture()
-		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
@@ -882,7 +880,7 @@ const VEHICLE_PAGES: Array[StringName] = [
 	BarrierKit.PAGE, CarCrash.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still",
+	&"burst_water_main_paved_up", &"burst_water_main_still", StreetLoop.FALLS_PAGE,
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1021,10 +1019,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CAR_ACCIDENT:
 			for runs_up: bool in [false, true]:
 				_collect(sources, CarCrash.on(runs_up).pictures())
-		EventDef.Look.BURST_MAIN:
-			_collect(sources, StreetLoop.drawn_as(look).pictures())
-		EventDef.Look.COLLAPSED_FRONTAGE:
-			_collect(sources, [COLLAPSED_FRONTAGE])
+		EventDef.Look.BURST_MAIN, EventDef.Look.COLLAPSED_FRONTAGE:
+			_collect(sources, StreetLoop.pictures_of(look))
 		EventDef.Look.WORKS_FENCE:
 			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.FOOD_CART:

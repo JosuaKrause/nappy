@@ -18,6 +18,8 @@ from pieces import Scene  # noqa: E402
 from street import ACROSS_WALL  # noqa: E402
 
 WALLS = ("b08a5c", "a3746a", "83715f", "9a7a50", "9a6a55", "937c68")  # `Palette._WALLS`, the bricks of the houses
+# Two walls no house has, a light and a dark one: what `layers.py` tells the bricks of a picture from the rest of it by.
+WALLS += ("c0a080", "604838")
 SIDES = ("north", "south", "west", "east")
 
 

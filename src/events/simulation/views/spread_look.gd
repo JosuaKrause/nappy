@@ -13,8 +13,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas)
-		EventDef.Look.COLLAPSED_FRONTAGE:
-			_draw_the_spread(canvas)
 
 ## Told just before the slices are freed, so whatever stands behind one (the event's rim) is given
 ## back first by its owner.
@@ -91,8 +89,6 @@ func _spread_picture() -> String:
 	match _look.picture():
 		EventDef.Look.BARRICADE:
 			return EventPictures.BARRICADE_PILE
-		EventDef.Look.COLLAPSED_FRONTAGE:
-			return EventPictures.COLLAPSED_FRONTAGE
 	return ""
 
 ## The whole spread of the event's look on `canvas` (`_draw_spread()`).

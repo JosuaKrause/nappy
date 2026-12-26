@@ -333,11 +333,17 @@ static func _rows_on(candidate: Candidate, segment: StreetNetwork.Segment) -> Ar
 ##
 ## **A street kept open for the fire's engine** (`fires`, `FireStreets.keeps_open()`) is sealed with a soft picture alone,
 ## whose bodies stand on the two sidewalks and leave the road free, and left unsealed where none of those has a site on it.
+##
+## **A house front that fell lies before a house that lost it** (`falls`, what the standing houses offer, `CityFronts.falls()`): on a street
+## it is drawn for it takes the first of the street's walls that has room, and a street with none is shut by another picture that shuts it
+## whole (`_a_fall_on()`, `_instead_of_a_fall()`), so the same streets are shut either way. With none handed its heap lies in the middle
+## of the street, before no house.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: RouteSource,
 		rng: RandomNumberGenerator, skip: Dictionary = {},
 		held: HeldStreets = null, tutorial: TutorialRoute = null,
 		doors: Array[EventPlan] = [], wall: Array[EventPlan] = [],
-		windows: FrontPlaces = null, house_doors: FrontPlaces = null, fires: FireStreets = null) -> Array[EventPlan]:
+		windows: FrontPlaces = null, house_doors: FrontPlaces = null, fires: FireStreets = null,
+		falls: FallPlaces = null) -> Array[EventPlan]:
 	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
 	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
 	# itself is, rather than trusting a caller to clear it first.
@@ -419,6 +425,18 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 				on_a_precinct)
 		if not candidate:
 			continue
+		if falls != null and _is_a_fall(rows, candidate):
+			var fallen := _a_fall_on(rows, map, segment, candidate, day, falls, trees, route, region, house_doors)
+			if fallen != null:
+				if not _is_closed(map, key):
+					planned.append_array(fallen.bodies())
+					if held != null:
+						for why in fallen.holds_its_street_for():
+							held.hold(key, why)
+				continue
+			candidate = _instead_of_a_fall(rows, pictures, day, segment, lined.has(key), on_a_precinct)
+			if not candidate:
+				continue
 		candidate = _picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
 				on_a_precinct, trees, not spec.seals_off_the_main_road(), route, region, keeps_the_road)
 		# A street closed for the day (`_is_closed()`) has its barriers and nothing else. The picture is drawn for it all the same (a
@@ -437,6 +455,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			var offered := _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct)
 			var in_turn := _quiet_ones(rows, offered)
 			in_turn.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
+			in_turn = in_turn.filter(func(other: Candidate) -> bool: return not _is_a_fall(rows, other))
 			var has_room := not sited.bodies().any(func(body: EventPlan) -> bool:
 				return _has_no_room_for(map, body, trees, region))
 			if not has_room:
@@ -823,6 +842,40 @@ static func _pick_candidate(rows: EventCatalogue, pictures: Array[Candidate], da
 		return null
 	return eligible[rng.randi_range(0, eligible.size() - 1)]
 
+## Whether `candidate` is a house front that fell. It never takes another picture's place, since it needs a house of its own.
+static func _is_a_fall(rows: EventCatalogue, candidate: Candidate) -> bool:
+	return candidate.def_ids.any(func(id: String) -> bool:
+		return rows.by_id(id) != null and rows.by_id(id).look().picture() == EventDef.Look.COLLAPSED_FRONTAGE)
+
+## **The first wall of `falls` that can lie in `segment` today**, or null: with room for its heap, off the walk's ground, before no
+## house's door and across no alley's mouth. Which side of the street is asked first is drawn from the street and the day, so that every side
+## comes up as often as its streets do, and takes no number of the day's own draw.
+static func _a_fall_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, candidate: Candidate, day: int,
+		falls: FallPlaces, trees: Dictionary, route: RouteSource, standing: Array[EventPlan], house_doors: FrontPlaces) -> SitedSeal:
+	var mouths := _mouths_onto(map, segment)
+	for fall in falls.on(segment.key(), absi(hash("fall:%d:%d:%s" % [map.city_seed(), day, segment.key()]))):
+		var body := EventPlan.new(_row_of_a_fall(rows.by_id(candidate.def_ids[0]), fall), fall.middle())
+		if not route.walks_the_street(segment, _tile_along(map, segment, body)) \
+				and _may_stand_moved(map, segment, body, trees, route, standing, []) \
+				and not _shuts_a_way_in(map, segment, body, house_doors, mouths):
+			return SitedSeal.new(segment, candidate, [body] as Array[EventPlan])
+	return null
+
+## The seal's row of `row` that lies as the heap of `fall`.
+static func _row_of_a_fall(row: EventDef, fall: WallFall) -> EventDef:
+	var draft := sealed_draft(row, true)
+	draft.body(BodySpec.filling_a_street(fall.heap(), row.lattice().across().width_px(), row.lattice().up().width_px()) \
+			.walked_round().parked())
+	return draft.build()
+
+## The picture that shuts `segment` where a fall was drawn for it and no wall can lie there: one of the day's other quiet pictures that
+## shut the whole street, by the street and the day alone; null for a day with none.
+static func _instead_of_a_fall(rows: EventCatalogue, pictures: Array[Candidate], day: int, segment: StreetNetwork.Segment,
+		street_has_trees: bool, on_a_precinct: bool) -> Candidate:
+	var others := _quiet_ones(rows, pictures.filter(func(other: Candidate) -> bool:
+		return not _is_a_fall(rows, other) and offers(rows, other, day, street_has_trees, on_a_precinct)))
+	return others[posmod(hash("fall:%d:%s" % [day, segment.key()]), others.size())] if not others.is_empty() else null
+
 ## Whether `candidate` leaves the road of a street that has one free: a pair on the two sidewalks.
 static func _leaves_the_road_free(candidate: Candidate) -> bool:
 	return candidate.strength == Strength.SOFT
@@ -1039,7 +1092,7 @@ static func _others_offered(rows: EventCatalogue, map: CityMap, segment: StreetN
 		day: int, street_has_trees: bool, on_a_precinct: bool, keeps_the_road := false) -> Array[Candidate]:
 	var pictures: Array[Candidate] = []
 	for other in candidates():
-		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct) \
+		if other.id != candidate.id and not _is_a_fall(rows, other) and offers(rows, other, day, street_has_trees, on_a_precinct) \
 				and (not keeps_the_road or _leaves_the_road_free(other)):
 			pictures.append(other)
 	pictures.sort_custom(func(a: Candidate, b: Candidate) -> bool:

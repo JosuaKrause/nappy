@@ -111,6 +111,74 @@ func house_doors() -> FrontPlaces:
 			found.add(Vector2(building.house_door(), building.position.y))
 	return found
 
+## How far the middle of a heap stays from the crossings at the ends of its street, in px, and how far apart the places are that are
+## asked of a wall beside a street running up, from the house's near end upward.
+const _FROM_A_CROSSING := 80.0
+const _STEP_UP_A_WALL := 16.0
+
+## **Every wall that could fall into a street today** (`WallFall`), over every house that stands, by the street it would lie in: none
+## of a house whose wall already lies in a street that is closed for it.
+func falls() -> FallPlaces:
+	var found := FallPlaces.new()
+	if _map == null:
+		return found
+	var by_row: Dictionary[int, Array] = {}
+	var by_column: Dictionary[int, Array] = {}
+	for building in _buildings:
+		if building.has_lost(FallenWall.Kind.WALL):
+			continue
+		var lot := _map.tile_rect_to_world(building.lot_rect())
+		for line: float in [lot.position.y, lot.end.y]:
+			by_row.get_or_add(roundi(line), []).append(building)
+		for line: float in [lot.position.x, lot.end.x]:
+			by_column.get_or_add(roundi(line), []).append(building)
+	for segment in _map.street_network().segments():
+		if not _map.has_street(segment.key()):
+			continue
+		var street := _map.tile_rect_to_world(segment.tile_rect())
+		var inner := street.grow_individual(-_FROM_A_CROSSING, 0.0, -_FROM_A_CROSSING, 0.0) if segment.horizontal \
+				else street.grow_individual(0.0, -_FROM_A_CROSSING, 0.0, -_FROM_A_CROSSING)
+		var near: Array = (by_row if segment.horizontal else by_column).get(roundi(street.position.y if segment.horizontal else street.position.x), [])
+		var far: Array = (by_row if segment.horizontal else by_column).get(roundi(street.end.y if segment.horizontal else street.end.x), [])
+		for building: Building in near:
+			_add_the_falls_of(building, WallFall.Side.SOUTH if segment.horizontal else WallFall.Side.EAST, inner, segment.key(), found)
+		for building: Building in far:
+			_add_the_falls_of(building, WallFall.Side.NORTH if segment.horizontal else WallFall.Side.WEST, inner, segment.key(), found)
+	return found
+
+## Adds the places at which the `side` of `building` could fall into the street `key`, their heaps' middles within `inner`.
+func _add_the_falls_of(building: Building, side: WallFall.Side, inner: Rect2, key: Vector3i, found: FallPlaces) -> void:
+	var lot := _map.tile_rect_to_world(building.lot_rect())
+	var middle := inner.get_center()
+	var places: Array[Vector2] = []
+	match side:
+		WallFall.Side.SOUTH:
+			if is_equal_approx(lot.end.y, inner.position.y):
+				places.append(Vector2(building.where_its_front_may_fall(), middle.y))
+		WallFall.Side.NORTH:
+			if is_equal_approx(lot.position.y, inner.end.y):
+				places.append(Vector2(clampf(lot.get_center().x, inner.position.x, inner.end.x), middle.y))
+		_:
+			if is_equal_approx(lot.end.x if side == WallFall.Side.EAST else lot.position.x, inner.position.x if side == WallFall.Side.EAST else inner.end.x):
+				var y := minf(lot.end.y - 58.0, inner.end.y)
+				while y > maxf(lot.position.y, inner.position.y):
+					places.append(Vector2(middle.x, y))
+					y -= _STEP_UP_A_WALL
+	for place in places:
+		if inner.has_point(place) and (side == WallFall.Side.SOUTH or building.can_lose(side, place)):
+			found.add(key, WallFall.new(building.lot_rect(), side, place, building.floors(), building.bricks()))
+
+## **Shows the houses whose walls of the kind `kind` lie in the streets today, broken open**, and every house that lost one before
+## whole again: `fallen` are those walls (`falls()`). Asked at every dawn, with none on a day that has none.
+func show_the_fallen(fallen: Array[WallFall], kind: FallenWall.Kind) -> void:
+	for building in _buildings:
+		if building.has_lost(kind):
+			building.stand_whole()
+	for fall in fallen:
+		for building in _buildings:
+			if building.lot_rect() == fall.lot_of_the_house():
+				building.lose_a_wall(fall, kind)
+
 ## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put
 ## down for looks stands on (`TakenGround`).
 func doorways() -> Array[Rect2]:

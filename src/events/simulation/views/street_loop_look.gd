@@ -6,8 +6,8 @@ extends EventLook
 ## drawn again when its clock is at another picture; what stands still is drawn once. Only one in view turns its pictures.
 ##
 ## **Its picture is on those nodes alone**, so a row drawn so is a silent one: a halo and the picture of what ended a day are
-## traced from the event's own drawing, and here there is none. It has no shadow either ("don't draw a shadow for water main
-## breaks", PLAYTEST-66).
+## traced from the event's own drawing, and here there is none. A shadow is a part of its own where the thing has one: a fallen
+## front does and the burst water main does not ("don't draw a shadow for water main breaks", PLAYTEST-66).
 
 
 ## A node one part of it is on.
@@ -22,6 +22,9 @@ class Laid extends Node2D:
 		_part = part
 		_picture = part.picture_at(0.0)
 		material = drawer.material_of(_picture)
+		modulate = part.color()
+		if part.is_a_shadow():
+			DrawLayer.draw_on(self, DrawLayer.Layer.SHADOWS)
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 	## Shows the picture at `seconds` on the thing's own clock, drawn again only when it is another one.

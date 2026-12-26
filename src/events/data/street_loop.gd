@@ -35,6 +35,8 @@ class Part extends RefCounted:
 	var _pictures: Array[String]
 	var _middle: Vector2
 	var _piece: StreetFilling.Piece
+	var _color := Color.WHITE
+	var _is_a_shadow := false
 
 	func _init(pictures_of_it: Array[String], on_the_picture: Vector2, piece_of_it: StreetFilling.Piece) -> void:
 		_pictures = pictures_of_it
@@ -43,6 +45,22 @@ class Part extends RefCounted:
 
 	func pictures() -> Array[String]:
 		return _pictures
+
+	## The same part laid in `color`, which its picture is multiplied by.
+	func in_the_color(color: Color) -> Part:
+		_color = color
+		return self
+
+	## The same part as the shadow the thing casts, laid on the ground under everything that stands there.
+	func as_a_shadow() -> Part:
+		_is_a_shadow = true
+		return in_the_color(Palette.SHADOW)
+
+	func color() -> Color:
+		return _color
+
+	func is_a_shadow() -> bool:
+		return _is_a_shadow
 
 	## The picture at `seconds` on the thing's own clock, from 0.
 	func picture_at(seconds: float) -> String:
@@ -102,11 +120,28 @@ func _init(look_of_it: EventDef.Look, long_across: float, long_up: float, loops:
 	_loops = loops
 
 
+## A fallen house front (`WallFall`): how long its heap is along a street running across and along one running up, less the bricks that
+## lie loose round it, which she steps over; where the middle of the street lies on each heap's picture and on its shadow's, by the wall
+## that fell; and how far below that it is sorted. The page all pictures of a fall are on, a house's gap among them.
+const FALLS_PAGE := &"house_falls"
+const _FALLS_FOLDER := "illustrated/house-falls/"
+const _HEAP_ACROSS := 128.0
+const _HEAP_UP := 84.0
+const _HEAP_FOOT_ACROSS := 118.0
+const _HEAP_FOOT_UP := 24.0
+const _HEAPS := {
+	WallFall.Side.NORTH: [Vector2(89.0, 124.0), Vector2(90.0, 122.0)],
+	WallFall.Side.SOUTH: [Vector2(88.0, 139.0), Vector2(89.0, 122.0)],
+	WallFall.Side.WEST: [Vector2(146.0, 71.0), Vector2(148.0, 55.0)],
+	WallFall.Side.EAST: [Vector2(146.0, 71.0), Vector2(157.0, 55.0)],
+}
+const _COLORS_OF_BRICK := 6
+
 static var _every: Dictionary[StringName, StreetLoop] = _make_all()
 
 
 static func _make_all() -> Dictionary[StringName, StreetLoop]:
-	return {
+	var every: Dictionary[StringName, StreetLoop] = {
 		&"burst_water_main": StreetLoop.new(EventDef.Look.BURST_MAIN, _MAIN_ACROSS, _MAIN_UP, [
 			_main("across", Vector2(86.0, 67.0), false),
 			_main("up", Vector2(63.0, 63.0), true),
@@ -114,6 +149,30 @@ static func _make_all() -> Dictionary[StringName, StreetLoop]:
 			_main("paved_up", Vector2(79.0, 64.0), true),
 		]),
 	}
+	for wall: WallFall.Side in _HEAPS:
+		for bricks in _COLORS_OF_BRICK:
+			every[WallFall.heap_of(wall, bricks)] = _a_heap(wall, bricks)
+	return every
+
+
+## The heap of a fallen `wall` in the color `bricks`. It fits only a street that runs before that wall; on the other kind it is the heap
+## of the wall that would face it there, so that a row nobody has a house for still shuts either street.
+static func _a_heap(wall: WallFall.Side, bricks: int) -> StreetLoop:
+	var is_across := wall in [WallFall.Side.NORTH, WallFall.Side.SOUTH]
+	var across := _heap_of(wall if is_across else WallFall.Side.NORTH, bricks, _HEAP_FOOT_ACROSS)
+	var up := _heap_of(WallFall.Side.WEST if is_across else wall, bricks, _HEAP_FOOT_UP)
+	return StreetLoop.new(EventDef.Look.COLLAPSED_FRONTAGE, _HEAP_ACROSS, _HEAP_UP, [across, up, across, up])
+
+
+## Its shadow, its bricks in the color of the wall they come off, and over them everything that is no brick.
+static func _heap_of(wall: WallFall.Side, bricks: int, foot: float) -> Loop:
+	var named := "heap_front_" + WallFall.word_for(wall)
+	var middle: Vector2 = _HEAPS[wall][0]
+	return Loop.new([
+		Part.new([_FALLS_FOLDER + named + "_shadow"], _HEAPS[wall][1] as Vector2, _whole(0.0)).as_a_shadow(),
+		Part.new([_FALLS_FOLDER + named + "_bricks"], middle, _whole(foot)).in_the_color(Palette.building_wall(bricks)),
+		Part.new([_FALLS_FOLDER + named + "_rest"], middle, _whole(foot)),
+	])
 
 
 ## The burst water main on the street `named`: the hole it washed out, whose picture has the middle of the shut ground at
@@ -157,7 +216,18 @@ static func of(thing: StringName) -> StreetLoop:
 	return _every[thing]
 
 
-## The row the game draws `look_of_it` from, or null for a look that is drawn another way.
+## Every picture `look_of_it` is drawn from in the street, whichever of its rows stands there.
+static func pictures_of(look_of_it: EventDef.Look) -> Array[String]:
+	var found: Array[String] = []
+	for loop: StreetLoop in _every.values():
+		if loop._look == look_of_it:
+			for named in loop.pictures():
+				if not named in found:
+					found.append(named)
+	return found
+
+
+## The row the game draws `look_of_it` from, the first of them where it has several, or null for a look that is drawn another way.
 static func drawn_as(look_of_it: EventDef.Look) -> StreetLoop:
 	for thing in _every:
 		if _every[thing]._look == look_of_it:
@@ -179,7 +249,7 @@ func on_a_street(runs_up: bool, is_paved: bool) -> Loop:
 ## The picture that stands for it in a thought bubble and in a badge: the hole with its water, in its colors on the events'
 ## own page. Those lay every picture as it is on its page, and no picture of numbers is one that can be laid so.
 func icon() -> String:
-	return _FOLDER + "icon"
+	return (_FALLS_FOLDER if _look == EventDef.Look.COLLAPSED_FRONTAGE else _FOLDER) + "icon"
 
 
 ## Every picture it is drawn from in the street.

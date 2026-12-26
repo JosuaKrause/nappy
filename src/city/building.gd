@@ -997,6 +997,9 @@ func _apply_residence(resident: bool) -> void:
 	else:
 		_clear_roof_layers()
 		_clear_roof_objects()
+		if _fallen_wall != null:
+			_fallen_wall.free()
+			_fallen_wall = null
 		_windows.clear()
 		_roof_furniture.clear()
 		_roof_shade = ShadeArea.new()
@@ -1013,6 +1016,126 @@ func _scenery_bounds() -> Rect2:
 			_footprint.y + extension * TILE + TILE * 2),
 			_footprint + Vector2(TILE * 2, extension * TILE + TILE * 3))
 
+## The wall of this house that lies in the street today, or null; and the kind it is of, whether people lived behind it.
+var _fall: WallFall = null
+var _fall_kind := FallenWall.Kind.FRONT
+var _fallen_wall: FallenWall = null
+## The pier, by the bay east of it, about which its front may fall one day, or -1: the two bays at it hold windows alone and the two
+## beside those no door (`deal_for_a_fall()`).
+var _falls_at := -1
+
+## **Deals this front so that it can fall about the pier west of bay `bay`**, before it enters the tree and so before its windows and
+## its door are dealt: its door stands in another bay than the four at the pier, and no fire escape hangs over them.
+func deal_for_a_fall(bay: int) -> void:
+	_falls_at = bay
+
+## Whether bay `bay` is one its front keeps free of a door and a fire escape, since it may fall there.
+func _is_kept_bare(bay: int) -> bool:
+	return _falls_at >= 0 and bay >= _falls_at - 2 and bay <= _falls_at + 1
+
+## The bays west of which there is a pier this front could be dealt to fall about: both bays at it in the open, on a house with rooms
+## and a door of its own that has another bay for the door. None on a house of shops, a public building, hers and one of a single
+## floor's height.
+func piers_to_fall_at() -> Array[int]:
+	var found: Array[int] = []
+	if not _may_fall() or _district == GameEnums.BlockPurpose.COMMERCIAL:
+		return found
+	var open := _open_bays()
+	for bay in range(2, bays() - 1):
+		if range(bay - 2, bay + 2).all(func(one: int) -> bool: return one in open) \
+				and open.any(func(one: int) -> bool: return one < bay - 2 or one > bay + 1):
+			found.append(bay)
+	return found
+
+## Whether a wall of this house may fall at all: not of hers, a public building in stone, the power station or a yard, and not one
+## that burnt, which day 8's task leads to.
+func _may_fall() -> bool:
+	return _has_rooms() and _stone == null and not _is_home_building and _condition != Condition.BURNT \
+			and _district != GameEnums.BlockPurpose.CIVIC
+
+## Whether its `side` can fall into the street with its heap's middle at `middle`, in the world: gap and heap both lie on this house
+## (`docs/VISUALS.md`, "A fallen house front") and nothing on its roof stands in the gap or right before it. A south wall falls only
+## about the pier it was dealt for (`where_its_front_may_fall()`).
+func can_lose(side: WallFall.Side, middle: Vector2) -> bool:
+	if not _may_fall():
+		return false
+	var lot := Rect2(global_position - Vector2(_footprint.x * 0.5, _footprint.y), _footprint)
+	if side == WallFall.Side.NORTH:
+		return middle.x > lot.position.x + 74.0 and middle.x < lot.end.x - 74.0 \
+				and not _has_a_unit_in(Rect2(middle.x - 88.0, lot.position.y - 96.0, 176.0, 192.0))
+	var gap := middle.y - wall_tiles() * TILE
+	if gap - _HALF_A_GAP < lot.position.y - 16.0 or middle.y + _HALF_A_GAP > lot.end.y:
+		return false
+	var west := lot.position.x if side == WallFall.Side.WEST else lot.end.x - 80.0
+	return not _has_a_unit_in(Rect2(west, gap - _HALF_A_GAP, 80.0, _HALF_A_GAP * 2.0 + 70.0))
+
+## Half the length of the gap a side wall leaves, and of its heap.
+const _HALF_A_GAP := 58.0
+
+func _has_a_unit_in(part: Rect2) -> bool:
+	return _roof_layout().any(func(unit: Dictionary) -> bool: return part.has_point(global_position + _foot_of(unit)))
+
+## The world x its front may fall about, or INF for a front that may not.
+func where_its_front_may_fall() -> float:
+	if _falls_at < 0 or not _may_fall():
+		return INF
+	for level in _floors():
+		for bay: int in [_falls_at - 1, _falls_at]:
+			if not _draws_window_at(level, bay):
+				return INF
+	return global_position.x + _bay_west_x(_falls_at)
+
+## The number of the color of its bricks (`Palette.building_wall()`).
+func bricks() -> int:
+	return _variant if _tint_variant < 0 else _tint_variant
+
+## How many whole floors its wall has.
+func floors() -> int:
+	return _floors()
+
+## Shows the house without the wall of `fall`, one of the kind `kind`: broken open where it stood. Its body stays as it is.
+func lose_a_wall(fall: WallFall, kind: FallenWall.Kind) -> void:
+	_fall = fall
+	_fall_kind = kind
+	_show_the_fall()
+
+## Whether a wall of the kind `kind` lies in the street before it today.
+func has_lost(kind: FallenWall.Kind) -> bool:
+	return _fall != null and _fall_kind == kind
+
+## Shows the house whole again; nothing on one that is.
+func stand_whole() -> void:
+	if _fall != null:
+		_fall = null
+		_show_the_fall()
+
+func _show_the_fall() -> void:
+	if not is_inside_tree() or not _residence.is_resident():
+		return
+	_lay_the_fallen_wall()
+	queue_redraw()
+
+## Lays what is left of a fallen wall: the gap in the roof under whatever stands on the roof, and an open front over the front.
+func _lay_the_fallen_wall() -> void:
+	if _fallen_wall != null:
+		_fallen_wall.free()
+		_fallen_wall = null
+	if _fall == null:
+		return
+	var empty: Array[Vector2] = []
+	for level in range(1, _floors()):
+		for bay: int in [_falls_at - 2, _falls_at + 1]:
+			if _is_beside_the_break(bay) and _draws_window_at(level, bay):
+				empty.append(_ground_point_in(bay, level) + Vector2(_west(), -CityKit.FLOOR))
+	_fallen_wall = FallenWall.new(_fall, _fall_kind, global_position, _footprint, empty, _atlas)
+	add_child(_fallen_wall)
+	if _fall.side() != WallFall.Side.SOUTH:
+		move_child(_fallen_wall, 0)
+
+## Whether bay `bay` is one of the two beside its open front, whose windows have nothing left in them and boards before the lowest.
+func _is_beside_the_break(bay: int) -> bool:
+	return _fall != null and _fall.side() == WallFall.Side.SOUTH and (bay == _falls_at - 2 or bay == _falls_at + 1)
+
 func _prepare_scenery() -> void:
 	if _scenery_clock:
 		_vent_timer = fmod(_scenery_clock.elapsed(), VENT_FRAME_INTERVAL)
@@ -1020,6 +1143,7 @@ func _prepare_scenery() -> void:
 	_build_windows()
 	_build_roof_furniture()
 	_build_roof_layers()
+	_lay_the_fallen_wall()
 	_take_the_shade()
 	set_process(_has_vent)
 	queue_redraw()
@@ -1257,7 +1381,7 @@ func _build_fire_escape_extras(bay_count: int) -> void:
 
 ## Whether an escape beginning at bay `first` has no other house's roof under it.
 func _escape_hangs_clear_at(first: int) -> bool:
-	return range(first, first + FIRE_ESCAPE_BAYS).all(_bay_is_uncovered)
+	return range(first, first + FIRE_ESCAPE_BAYS).all(func(bay: int) -> bool: return _bay_is_uncovered(bay) and not _is_kept_bare(bay))
 
 ## The fewest bays a front needs to even try for a second escape, where two stand `gap` bays apart at least.
 static func _second_escape_min_bays(gap: int) -> int:
@@ -1299,7 +1423,7 @@ static func _roll_pots(landing_floors: Array[int], rng: RandomNumberGenerator) -
 func _build_entrance() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("door:%d:%d:%d" % [_variant, int(global_position.x), int(global_position.y)])
-	_door_bay = _door_bay_from(bays(), _open_bays(), rng)
+	_door_bay = _door_bay_from(bays(), _open_bays().filter(func(bay: int) -> bool: return not _is_kept_bare(bay)), rng)
 
 ## The door's bay, of the `bay_count` the front has: an interior one of the `open_bays` where there is one,
 ## else any of them. An escape's landing hangs over a door as over a window, so it is asked nothing of. One
@@ -2129,6 +2253,8 @@ func _civic_entrance_bays() -> Array[int]:
 func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 	if bay == _neighbor_window_bay and level == neighbor_window_floor():
 		return CityKit.WindowLook.SEALED
+	if _fall != null and _fall.side() == WallFall.Side.SOUTH and _is_kept_bare(bay):
+		return CityKit.WindowLook.BOARDED if level == 0 and _is_beside_the_break(bay) else CityKit.WindowLook.BROKEN
 	var index := _index_of(Vector2i(bay, level))
 	var tall := _is_tall(bay, level)
 	if _condition == Condition.BURNT:

@@ -45,7 +45,6 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 		EventDef.Look.BIRDS, EventDef.Look.SQUIRRELS:
 			return FlockLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.BARRICADE, \
-				EventDef.Look.COLLAPSED_FRONTAGE, \
 				EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
 			return SpreadLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.CAR_ACCIDENT:
@@ -53,7 +52,7 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 		EventDef.Look.CAFE, EventDef.Look.SKIP, EventDef.Look.SCAFFOLDING, EventDef.Look.ROADWORKS, \
 				EventDef.Look.STALL:
 			return SidewalkFillingLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.BURST_MAIN:
+		EventDef.Look.BURST_MAIN, EventDef.Look.COLLAPSED_FRONTAGE:
 			return StreetLoopLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT:
 			return RankLook.new(event, look, body, drawer, skip_draw, drawn_view)
