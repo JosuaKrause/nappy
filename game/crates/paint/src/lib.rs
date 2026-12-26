@@ -8,10 +8,12 @@
 //! **What is not here:** loading a sheet and letting go of it (the shell), the shaders' text and the calls (the
 //! painter), breaking a text into lines (the text's part).
 
+pub mod card;
 pub mod cut;
 mod harbor;
 mod lamp;
 mod layer;
+mod letters;
 mod list;
 mod looks;
 mod now;
@@ -22,10 +24,12 @@ mod shine;
 pub use harbor::{Harbor, HarborPicture};
 pub use lamp::LampLight;
 pub use layer::Layer;
+pub use letters::{FakeLetters, Letter, Letters};
 pub use list::{DrawList, Drawn, Shape, Turn};
 pub use looks::{
-    FakeLook, HALO_PLACES, HaloNow, Look, Overhangs, SHADOW_WAYS, Shadow, caret, carets,
-    carets_rect, cast, slice_feet, trace_halo,
+    FakeLook, HALO_COMES_IN, HALO_GOES_IN, HALO_MOST, HALO_PLACES, HaloNow, Look, Overhangs,
+    SHADOW_OVAL_PICTURE, SHADOW_WAYS, Shadow, caret, carets, carets_rect, cast, slice_feet,
+    trace_halo,
 };
 pub use now::{
     LAMPS_GLOW_AT_FIRST, LAMPS_GLOW_STEPS, LAMPS_LIT_BELOW, PictureNow, light_of_the_day,
