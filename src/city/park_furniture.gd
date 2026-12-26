@@ -122,8 +122,12 @@ class Standing extends RefCounted:
 
 	## The ground its foot stands on.
 	func foot() -> Rect2:
-		var foot: Rect2 = ParkBin.FOOT if _thing == BIN else ParkThings.FEET[_thing]
-		return Rect2(_at + foot.position, foot.size)
+		return _foot_of(_thing, _at)
+
+	## The ground the foot of a `thing` at `at` stands on, which a tree's try asks before there is a tree.
+	static func _foot_of(thing: StringName, at: Vector2) -> Rect2:
+		var foot: Rect2 = ParkBin.FOOT if thing == BIN else ParkThings.FEET[thing]
+		return Rect2(at + foot.position, foot.size)
 
 	## Whether it is too high for whoever chases her to run over: a fountain, a statue and a slide. He runs between the swings'
 	## legs.
@@ -345,6 +349,9 @@ func _first_between(from: Vector2, to: Vector2) -> Standing:
 ## beside it may go anywhere but over it.
 static func _comes_near(thing: Standing, from: Vector2, to: Vector2) -> bool:
 	var foot := thing.walked_round()
+	# A walk whose own box stays clear of the foot comes near none of its edges, and most do.
+	if not Rect2(from, to - from).abs().grow(_BESIDE_A_BENCH + 1.0).intersects(foot):
+		return false
 	if foot.has_point(from):
 		return true
 	var near := foot.grow(_BESIDE_A_BENCH)
@@ -506,8 +513,12 @@ func _take_one(bench: Bench, apart: float) -> void:
 		_drawn.append(bench.drawn())
 
 func _is_drawn_over(ground: Rect2) -> bool:
+	return _lies_over(_drawn, ground)
+
+## Whether one of `pictures` lies over `ground` or nearer it than `ROOM`.
+static func _lies_over(pictures_of: Array[Rect2], ground: Rect2) -> bool:
 	var roomy := ground.grow(ROOM)
-	return _drawn.any(func(other: Rect2) -> bool: return other.intersects(roomy))
+	return pictures_of.any(func(other: Rect2) -> bool: return other.intersects(roomy))
 
 ## Whether `bench` leaves her way past the playground's pieces and what stands in the middle, and hides nothing of the middle.
 func _clears_the_rest(bench: Bench) -> bool:
@@ -616,7 +627,7 @@ func _may_stand(thing: Standing, beside: Bench = null) -> bool:
 # ---------------------------------------------------------------------------------- the trees ---
 
 func _plant_the_trees(rng: RandomNumberGenerator) -> void:
-	# The solids' feet, read once: every try of every tree asks all of them.
+	# The solids' feet, read once: every group picks those near it.
 	var taken: Array[Rect2] = []
 	for thing in _solids:
 		taken.append(thing.foot())
@@ -637,36 +648,68 @@ func _plant_the_trees(rng: RandomNumberGenerator) -> void:
 
 ## Plants a group round `middle` of one of `kinds`, the park never having more than `owed`. Whether one tree of it stands.
 ## `taken` holds the feet of everything solid.
+##
+## Most tries are refused, so what a try can reach is picked out once for the group, the feet, the pictures and the lamps,
+## and a try makes its tree only once its trunk has room.
 func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[StringName], owed: int, taken: Array[Rect2]) -> bool:
 	var kind := kinds[rng.randi_range(0, kinds.size() - 1)]
 	var many := rng.randi_range(_IN_A_GROUP.x, _IN_A_GROUP.y)
 	var bush := rng.randf() < _BUSHES
+	var sorts: Array[StringName] = [kind]
+	if bush:
+		sorts.append(&"bush")
+	var reach := _reach_of_a_group(middle, sorts)
+	var feet: Array[Rect2] = []
+	feet.assign(taken.filter(func(foot: Rect2) -> bool: return foot.intersects(reach.grow(ParkLayout.HER_WAY))))
+	var pictured: Array[Rect2] = []
+	pictured.assign(_drawn.filter(func(drawn: Rect2) -> bool: return drawn.intersects(reach.grow(ROOM))))
+	var lamps: Array[Standing] = []
+	lamps.assign(_lamps.filter(func(lamp: Standing) -> bool:
+		return lamp.drawn().intersects(reach) or lamp.foot().grow(ROOM).intersects(reach)))
+	var inside := _layout.lawn().grow(-_TRUNK_INSET)
 	var planted := 0
 	for _try in many * _TREE_TRIES:
 		if planted == many or _trees.size() == owed:
 			break
 		var at := (middle + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * _GROUP_REACH).round()
-		var tree := Planted.new(at, &"bush" if bush and planted == many - 1 else kind)
-		if _may_be_planted(tree, taken):
+		var named := &"bush" if bush and planted == many - 1 else kind
+		var foot := Standing._foot_of(named, at)
+		if not inside.has_point(at) or not _leaves_her_way_between(foot, feet):
+			continue
+		var tree := Planted.new(at, named)
+		if _may_be_planted(tree, pictured, lamps):
 			_trees.append(tree)
 			_solids.append(tree)
-			taken.append(tree.foot())
+			taken.append(foot)
+			feet.append(foot)
 			planted += 1
 	return planted > 0
 
-func _may_be_planted(tree: Planted, taken: Array[Rect2]) -> bool:
-	var lawn := _layout.lawn()
-	if not lawn.grow(-_TRUNK_INSET).has_point(tree.at()):
-		return false
-	var her_way := tree.foot().grow(ParkLayout.HER_WAY)
-	for foot in taken:
+## The ground every tree of a group round `middle`, of one of `kinds`, stands on and is drawn over, wherever in the group
+## it is tried.
+static func _reach_of_a_group(middle: Vector2, kinds: Array[StringName]) -> Rect2:
+	var covered := ParkThings.tree_drawn(kinds[0])
+	for kind in kinds:
+		covered = covered.merge(ParkThings.tree_drawn(kind)).merge(ParkThings.FEET[kind])
+	# A px more than the group reaches, for the rounding of a place.
+	var out := _GROUP_REACH + Vector2.ONE
+	return Rect2(middle - out + covered.position, out * 2.0 + covered.size)
+
+static func _leaves_her_way_between(trunk: Rect2, feet: Array[Rect2]) -> bool:
+	var her_way := trunk.grow(ParkLayout.HER_WAY)
+	for foot in feet:
 		if foot.intersects(her_way):
 			return false
+	return true
+
+## Whether `tree`, whose trunk has room, may stand where it is: what of it is drawn stands clear of `pictured` and hides
+## nothing of `lamps`, both picked out for its group, and keeps off the gravel and the open lawn.
+func _may_be_planted(tree: Planted, pictured: Array[Rect2], lamps: Array[Standing]) -> bool:
 	# A bush's foot reaches a px nearer the viewer than its picture.
 	var crown := tree.drawn().merge(tree.foot())
 	# A crown behind a lamp hides nothing of it.
-	if _lamps.any(func(lamp: Standing) -> bool: return lamp.at().y < tree.at().y and lamp.drawn().intersects(crown) \
+	if lamps.any(func(lamp: Standing) -> bool: return lamp.at().y < tree.at().y and lamp.drawn().intersects(crown) \
 			or lamp.foot().grow(ROOM).intersects(tree.foot())):
 		return false
-	return lawn.grow(_OVER_THE_SIDEWALK).encloses(crown) and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) \
-			and not _is_drawn_over(crown)
+	return _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(crown) and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) \
+			and not _lies_over(pictured, crown)
