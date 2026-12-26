@@ -7,8 +7,8 @@
   bytes of a `float` in hex and four bytes for each part of a place.
 - `street.sh` (which runs `street.gd` and `street_asking.gd`) writes every value and answer of what stands and burns in
   the street, numbers as their bits: `game/recordings/rows/street.sh` from the repository's root, on a checkout whose
-  project is imported. It writes `tests/street_answers.txt` of the crate, checked in, which `tests/old_game_street.rs`
-  compares. The comparisons of what waits for another crate's body are ignored by name until it is written.
+  project is imported. It writes `tests/street_answers.txt` of the crate, checked in, which `tests/old_game_street/`
+  compares.
 - `asking.gd` (run by `days.gd`, run by `days.sh`) writes the days' specs, the run's settings and dev flags, the
   tutorial's lessons, the resistance's steps and the texts: `game/recordings/rows/days.sh`, after the project has been
   imported (`GODOT` names Godot). It writes `tests/old_game_days/answers.txt`, checked in, which

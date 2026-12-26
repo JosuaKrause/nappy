@@ -29,6 +29,10 @@ Thumbs.db
 .idea/
 .vscode/
 
+# The old game's answers about the city's kits, line by line: large, made again by
+# game/recordings/rows/kits.gd, and compared where it is there.
+/game/recordings/rows/kits.txt
+
 # Python tooling environment, managed by uv from pyproject.toml and uv.lock.
 .venv/
 __pycache__/

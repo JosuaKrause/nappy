@@ -332,7 +332,7 @@ fn own_footprint_of(sizes: &PictureSizes, row: &EventDef) -> Rect {
         for (sector, way) in EIGHT_WAYS.iter().enumerate() {
             let heading = Vec2::from_angle(angles::TAU * sector as f64 / EIGHT_WAYS.len() as f64);
             let below = ground.southern_reach(heading);
-            covers = covers.merge(shadow_box(sizes, &vehicle, way, below));
+            covers = covers.merge(shadow_box(sizes, vehicle, way, below));
         }
     }
     covers = covers.grow(ROOM_FOR_BOB_AND_RIM);

@@ -4,9 +4,7 @@
 //! `game/recordings/rows/street.sh` asks it again. Each test here asks the new game the same questions in the same
 //! words and lays the answers beside the old ones, naming every difference.
 
-#[path = "old_game_street/answers.rs"]
 mod answers;
-#[path = "old_game_street/asking.rs"]
 mod asking;
 
 use answers::Answers;
@@ -93,7 +91,6 @@ fn trash_kit() {
 }
 
 #[test]
-#[ignore = "needs how far the city has fallen apart, base::tuning::degradation_for's body"]
 fn trash_by_day() {
     let mut told = Answers::default();
     asking::trash_by_day(&mut told);

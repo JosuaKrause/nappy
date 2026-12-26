@@ -2,6 +2,7 @@
 
 use crate::event_def;
 use base::{OrderedMap, Vec2, rolling_wheels};
+use std::sync::LazyLock;
 
 /// The pictures of a sliding door on its way open, one after another. `VehicleDoor` says when each shows.
 pub const SLIDE_PICTURES: i64 = 3;
@@ -128,6 +129,10 @@ fn margins_of(rows: &[(&'static str, f64)]) -> OrderedMap<&'static str, f64> {
     }
     margins
 }
+
+/// The table, made at its first ask and lent from then on: a figure's picture is asked of it as the figure is
+/// drawn.
+static EVERY: LazyLock<Vec<VehicleKit>> = LazyLock::new(every);
 
 /// Every vehicle, in the order the old table holds them.
 fn every() -> Vec<VehicleKit> {
@@ -497,33 +502,32 @@ impl VehicleKit {
     }
 
     /// The row named `vehicle`, or `None` where the table has none.
-    pub fn of(vehicle: &str) -> Option<Self> {
-        Self::all().into_iter().find(|kit| kit.name == vehicle)
+    pub fn of(vehicle: &str) -> Option<&'static Self> {
+        Self::all().iter().find(|kit| kit.name == vehicle)
     }
 
     /// The vehicle the game draws a car that drives and looks like `look` from, or `None` for a look that is
     /// drawn another way.
-    pub fn driving_as(look_of_it: event_def::Look) -> Option<Self> {
+    pub fn driving_as(look_of_it: event_def::Look) -> Option<&'static Self> {
         // The old table by look keeps the last row of a look.
         Self::all()
-            .into_iter()
+            .iter()
             .rfind(|kit| kit.is_drawn_driving && kit.look == look_of_it)
     }
 
     /// The vehicles the game draws as they stand from a look of theirs, the one that stands for it first; none
     /// for a look that drives or is drawn another way. What stands beside a vehicle in pictures of its own is
     /// one of them.
-    pub fn standing_as(look_of_it: event_def::Look) -> Vec<VehicleKit> {
+    pub fn standing_as(look_of_it: event_def::Look) -> impl Iterator<Item = &'static VehicleKit> {
         Self::all()
-            .into_iter()
-            .filter(|kit| kit.look == look_of_it && !kit.drives)
-            .collect()
+            .iter()
+            .filter(move |kit| kit.look == look_of_it && !kit.drives)
     }
 
     /// Every vehicle rendered from a model. The delivery row has three bodies, one of which the game picks by
     /// where it parks, and the burnt-out cars are four wrecks of one row.
-    pub fn all() -> Vec<VehicleKit> {
-        every()
+    pub fn all() -> &'static [VehicleKit] {
+        &EVERY
     }
 
     /// The vehicle's name, which its pictures are named by, and its ground in `VehicleFootprint::of()`.
