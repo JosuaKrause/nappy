@@ -13,6 +13,7 @@ extends RefCounted
 const TILE := Tuning.TILE_SIZE
 
 var _patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
+var _convoy := Shipped.rows().by_id("military_convoy").as_sent_ahead()
 var _walker := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 
 func run(t: TestRunner) -> void:
@@ -25,6 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_the_days_rule_asks_a_live_leg_and_not_a_leaving_one(t)
 	_test_what_a_car_may_drive(t)
 	_test_a_car_drives_round_a_body_in_its_lane(t)
+	_test_a_long_one_goes_round_nothing(t)
 	_test_a_car_takes_the_other_lane_of_a_road_of_three(t)
 	_test_a_corner_is_a_circle_on_the_ground(t)
 	_test_a_car_keeps_its_nose_off_the_far_curb_round_a_corner(t)
@@ -232,8 +234,7 @@ func _test_the_days_rule_asks_a_live_leg_and_not_a_leaving_one(t: TestRunner) ->
 			"and a leaving one goes straight on, the day not asked (%s)" % leaving)
 
 ## A car may drive a stretch of plain carriageway, and not over a precinct's paving, over a street a
-## calm zone absorbed (park ground, which the convoy's mover, a figure's, would cross, so only
-## `is_carriageway()` refuses it), into a closure, off the map or past a body.
+## calm zone absorbed (park ground over both its lanes), into a closure, off the map or past a body.
 func _test_what_a_car_may_drive(t: TestRunner) -> void:
 	var south := _lane(0, Vector2i.DOWN)
 	var leg := PackedVector2Array([Vector2(south, 7.5 * TILE), Vector2(south, 12.5 * TILE)])
@@ -243,10 +244,11 @@ func _test_what_a_car_may_drive(t: TestRunner) -> void:
 	StreetLayout.lay(paved)
 	t.check(_way_on(paved).driven(_patrol, leg).is_empty(), "a precinct's paving is not")
 	var park := _lattice()
-	park.fill_rect(Rect2i(Vector2i(int(south / TILE), 10), Vector2i.ONE), GameEnums.TileType.PARK)
-	var convoy := Shipped.rows().by_id("military_convoy").as_sent_ahead()
-	t.check(_way_on(_lattice()).driven(convoy, leg) == leg
-			and _way_on(park).driven(convoy, leg).is_empty(), "nor a street a park took")
+	for lane: Vector2i in [Vector2i.DOWN, Vector2i.UP]:
+		park.fill_rect(Rect2i(Vector2i(int(_lane(0, lane) / TILE), 10), Vector2i.ONE), GameEnums.TileType.PARK)
+	for car: EventDef in [_patrol, _convoy]:
+		t.check(_way_on(_lattice()).driven(car, leg) == leg
+				and _way_on(park).driven(car, leg).is_empty(), "nor is a street a park took (%s)" % car.id())
 	var closed := _lattice()
 	closed.close_streets([FakeClosure.over_set({Vector2i(int(south / TILE), 10): true,
 			Vector2i(int(_lane(0, Vector2i.UP) / TILE), 10): true})] as Array[RoadClosure])
@@ -287,6 +289,73 @@ func _test_a_car_drives_round_a_body_in_its_lane(t: TestRunner) -> void:
 	var beside: Array[Vector2i] = [Vector2i(int(north / TILE), 10)]
 	map.obstruct_tiles(2, beside)
 	t.check(way_on.driven(_patrol, leg).is_empty(), "and none with the other lane taken beside it")
+
+## **The army truck is taken round no hole**: one in its lane refuses it the way where the patrol car goes round, one in the
+## other lane is no matter, and it goes on by a way out of the next box that leads past none. A hole its turn at a box comes
+## over, off the line of its middle, refuses it that turn. On the game's own streets, which its turns are laid for.
+func _test_a_long_one_goes_round_nothing(t: TestRunner) -> void:
+	var fresh := func() -> CityMap: return _laid(Lattices.game(), 5)
+	var map: CityMap = fresh.call()
+	var up := map.lattice().up()
+	var lane := func(way: float) -> float: return CrowdLanes.lane_centre(up, 2, CrowdLanes.road_lane(up, way))
+	var south: float = lane.call(1.0)
+	var north: float = lane.call(-1.0)
+	var box := Vector2i(2, 2)
+	var middle := Vector2(JunctionBoxes.centre(up, box.x), JunctionBoxes.centre(map.lattice().across(), box.y))
+	var leg := PackedVector2Array([Vector2(south, middle.y - 600.0), Vector2(south, middle.y - 200.0)])
+	var hole := func(on: CityMap, at: Vector2) -> void: on.obstruct_tiles(1, [on.world_to_tile(at)] as Array[Vector2i])
+	hole.call(map, Vector2(south, middle.y - 400.0))
+	t.check(_way_on(map).driven(_convoy, leg).is_empty() and _way_on(map).driven(_patrol, leg).size() == 6,
+			"a hole in its lane refuses the truck a way the patrol car takes round it")
+	map = fresh.call()
+	hole.call(map, Vector2(north, middle.y - 400.0))
+	t.check(_way_on(map).driven(_convoy, leg) == leg, "one in the other lane is no matter")
+	for vertical: bool in [true, false]:
+		for way: float in [1.0, -1.0]:
+			var street := up if vertical else map.lattice().across()
+			var its_line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, way))
+			var others := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, -way))
+			var along := (middle.y if vertical else middle.x) - 400.0
+			var at := func(line: float, on: float) -> Vector2: return Vector2(line, along + on * way) if vertical else Vector2(along + on * way, line)
+			var drives := PackedVector2Array([at.call(its_line, -200.0), at.call(its_line, 200.0)])
+			var which := "on a street %s, driven %s" % ["up" if vertical else "across", "on" if way > 0.0 else "back"]
+			map = fresh.call()
+			hole.call(map, at.call(others, 0.0))
+			t.check(_way_on(map).driven(_convoy, drives) == drives, "%s: past a hole in the other lane" % which)
+			hole.call(map, at.call(its_line, 0.0))
+			t.check(_way_on(map).driven(_convoy, drives).is_empty(), "%s: never round one in its own" % which)
+	map = fresh.call()
+	hole.call(map, leg[1] + Vector2(0.0, 40.0))
+	t.check(_way_on(map).driven(_convoy, leg).is_empty() and _way_on(map).driven(_patrol, leg) == leg,
+			"one just past the end of the way is under the truck's nose there")
+	map = fresh.call()
+	hole.call(map, Vector2(south, middle.y + 400.0))
+	var on := _way_on(map).next_leg(_convoy, leg[0], Vector2.DOWN, Vector2.INF)
+	t.check(on.size() > 2 and absf(on[-1].x - south) > 60.0, "with one past the next box it turns there (%s)" % [on.slice(-2)])
+	map = fresh.call()
+	var way_on := _way_on(map)
+	var turn := way_on.leg_out_by(_convoy, leg[0], Vector2.DOWN, Vector2.LEFT, Vector2.INF)
+	t.check(turn.size() > 2, "fixture: it turns right at the box")
+	# The tiles under the corners of its body on its way round, but for those its middle goes over.
+	var ground := _convoy.turns_on()
+	var back := TrailingBack.new(map.lattice().ground_rule().drawn())
+	var under_its_middle: Dictionary[Vector2i, bool] = {}
+	var beside: Dictionary[Vector2i, bool] = {}
+	for i in range(2, turn.size() - 1):
+		var at := turn[i - 1].lerp(turn[i], 0.5)
+		under_its_middle[map.world_to_tile(at)] = true
+		for corner: Vector2 in [Vector2(0.9, 0.9), Vector2(0.9, -0.9), Vector2(-0.9, 0.9), Vector2(-0.9, -0.9)]:
+			beside[map.world_to_tile(at + ground.place_in_it(back.facing(turn, i, turn[i - 1].distance_to(at)), corner))] = true
+	var asked := 0
+	var held := 0
+	for tile: Vector2i in beside.keys():
+		if under_its_middle.has(tile) or absf(map.tile_to_world(tile).x - south) < 40.0 or not map.is_carriageway(tile):
+			continue
+		asked += 1
+		map.obstruct_tiles(1, [tile] as Array[Vector2i])
+		held += int(way_on.leg_out_by(_convoy, leg[0], Vector2.DOWN, Vector2.LEFT, Vector2.INF).is_empty())
+		map.release_obstruction(1)
+	t.check(asked > 2 and held == asked, "a hole its body comes over in that turn refuses it (%d of %d)" % [held, asked])
 
 ## **On a road three tiles wide the way round is the other lane and not the tile beside**: down the first street up,
 ## whose lanes run along 88 and 136 from tile 2 and tile 4, round a body on tile 2, and round one that stands on the

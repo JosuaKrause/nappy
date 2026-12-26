@@ -1,8 +1,8 @@
 # A car that drives is a body that moves, and its strike is not the body
 
 Read this before touching `VehicleSpec`, `EventCarDriving`, `EventInvestigation`, the patrol
-car (`police_patrol` and every copy of it), the fire engine (`fire_truck`) or the unmarked van
-(`abduction` and `escape_van()`).
+car (`police_patrol` and every copy of it), the fire engine (`fire_truck`), the army truck (`military_convoy`) or the
+unmarked van (`abduction` and `escape_van()`).
 
 `VehicleSpec` makes the only bodies that move, and it answers the pin the mobile exemption is
 for by **never moving into her**: every event's step is proposed, checked and then committed
@@ -26,13 +26,13 @@ route is beside the route by that much, so whatever asks where on its route it i
 (`EventRouteWalk._on_its_route()`). It holds at a red light, and **never inside a junction box** for
 somebody it can wait for before it: it holds at the box's entry line, since a car standing there holds up the crossing street
 (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). **The long car** (the fire
-engine) waits at that line for the crowd's cars too, and behind them in its lane, while everybody not before it there makes way (`RoadShare`, **crowd-traffic**). One already in the
+engine, the army truck) waits at that line for the crowd's cars too, and behind them in its lane, while everybody not before it there makes way (`RoadShare`, **crowd-traffic**). One already in the
 box drives on past somebody who only stands at the curb, and stands where it is for one who steps out in front of it. **No
 branch by street, corner or distance belongs here**: a car asked about every crosswalk of its street stands blocks away for
 her, and one asked about the first corner alone stands in the box of the second. One that is leaving (`EventDeparture`) asks nothing: it
 cannot end the day.
 
-## Seven traps
+## Eight traps
 
 - **A strike stated over the touch alone never fires**, because the body stops her first — the
   same switched-off kill as a lethal radius inside a body. The lead past the touch is what keeps it
@@ -68,7 +68,10 @@ cannot end the day.
   it was going instead, a car that has stood, so it waits while she is in its way. Any car leaving
   is gone only once she could not be watching, and a sent car leaves on through roads from box to
   box (`EventDeparture`, `WayOn.leg_to_leave_by()`); it turns round only where a body put down on its
-  road since its leg was built leaves it no leg, and falls to the way out every event has.
+  road since its leg was built leaves it no leg, and falls to the way out every event has; one longer than a road is wide stands there instead.
+- **A long car is sent only where the whole of it fits.** It is taken round no hole (`WayOn.driven()`): it would swing over the sidewalk to change its
+  lane beside one. So whatever opens a hole in the road waits while a car has yet to drive over the place, and counts as there from its
+  badge on (`SetOffWatch`).
 - **A car that stops where it noticed her stops in junction boxes**, standing in the crossing
   traffic's way for a whole chase. One that notices her with any of its body on a junction drives on
   until it is clear of the box (`EventInvestigation._stands_in_a_junction()`). A test on a hand-made

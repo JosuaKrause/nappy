@@ -300,9 +300,9 @@ rows with only one or two pictures still mirror a plain side view east/west (`mo
 the whole-street seal scenes and the moving-van pair still pick an east-west/vertical pair from the
 street axis without rotating the pixels.
 
-**Some vehicles have wheels of their own.** The police car's and the fire engine's are rendered from their models
+**Some vehicles have wheels of their own.** The police car's, the fire engine's and the army truck's are rendered from their models
 and turn (`RollingWheels`; "The modelled police car" below). The unmarked van,
-riot van, army truck and lorry (`EventPictures.WHEELS_BY_LOOK`) each have a
+riot van and lorry (`EventPictures.WHEELS_BY_LOOK`) each have a
 `<picture>_wheels.svg` beside every one of their five views — `unmarked_van_wheels.svg` beside
 `unmarked_van.svg`, `unmarked_van_front_wheels.svg` beside `unmarked_van_front.svg`, and so on — on the
 same canvas and bottom-centre anchor, holding the tyres alone; the view's own picture is the body.
@@ -310,7 +310,7 @@ While such a vehicle covers ground, `EventLook.current_bob()` is `WheelBob.lift(
 1px rise and fall a crowd car rides, in place of the taller stride bob a walking event takes;
 `_draw()` and `EntityHalo` lift the drawing by it, and `_draw_eight_view()` draws the wheels and
 the shadow back down by it, so only the body moves. The wheels go over the body, except the end
-views of the 34×50 vans, army truck and lorry (`WHEELS_BEHIND_THE_BODY`), whose tyres
+views of the 34×50 vans and lorry (`WHEELS_BEHIND_THE_BODY`), whose tyres
 along both flanks were always under the body's edge — at rest every split view is the same picture
 it was before the split. The screen-edge badge draws `EventPictures.silhouette_of()`'s wheels over
 `icon_for()`'s side body in the same rectangle. The riot van and the lorry are parked, so their bodies
@@ -347,7 +347,7 @@ never bob. The delivery and ice-cream vans never move either and keep their tyre
 | Door guard | The modelled guard (`ModelledFigure.guard()`), running from his first frame, since he charges at once (`PursuerPose.of()`); his arm out once he is within his 38px lunge of her. His warning is drawn before he exists, at the huts: while her walk across a door's line is warning her (for every charger's warning, `ChargerTiming.warning()`; `CheckpointController.warn_at_the_doors()`), the guard standing at the hut across the road raises his hand, palm out (`EventInstance.is_its_guard_warning()`, `CheckpointLook._draw_its_guard()`). He is in the world only once she has crossed a door's line, so the guards standing at the huts' posts stand for his rest, *proposed, not asked for*. His badge is `lunge_east`. The masked man and the guardsman a vehicle lets out share his pictures and his raised hand; the van's guard a task sends and the guardsman a torn poster sends arrive charging and never raise it. See "The modelled guard" below. |
 | Guardsman on foot | The modelled guard, posed as the door guard is, for `guardsman_giving_chase`, the same pursuer from day 9; standing through a stop, and walking once his chase is over. The one a vehicle lets out first stands where he got out with his hand raised, for the second before he charges; the one a torn poster sends arrives charging and never shows it. His badge silhouette is `lunge_south-east`, the one picture of the guard no other look's badge already stands for. |
 | Night raid | the pictures of its model under `art/illustrated/event-vehicles/`, `riot_van`, parked on its real footprint; its page is held on the day of the raid alone. |
-| Army truck | `army_truck_{front,back,side,front_diagonal,back_diagonal}.svg` (`side` is the existing `army_truck.svg`) and each view's `_wheels.svg`, the tyres the body rides over — see the paragraph above the table: `military_convoy` is mobile and follows its own street route, so `EventLook._draw_eight_view()` reads its actual travel heading, `side_faces_west` set since its `side` picture is west-authored. The old `army_truck_end.svg`, drawn for both north and south headings alike, is superseded by the two-way `front`/`back` split and stays on disk unbound. |
+| Army truck | `art/illustrated/event-vehicles/army_truck_{east,south-east,south,south-west,west,north-west,north,north-east}.png`, each with its `_wheels.png`, and with `_wheels_1.png` and `_wheels_2.png` in the six ways that show its wheels turn; its long shadow is `art/illustrated/long-shadows/army_truck_<way>.png` on the same page, `vehicle_army_truck`. `military_convoy` is drawn from it in all eight ways, none mirrored. |
 | Barricade | `barricade_pile.svg`: repeated improvised debris across the obstruction. |
 | Protest | `protester_{view}.svg`, its view read from the rank's own site facing, whenever there is nothing to point at — a mark step or no step at all, `protester_texture()`'s own `PROTESTER` sentinel. The eight `protester_point_*` poses stay exactly as M65 bound them: unmirrored, selected by bearing to the resistance's own objective rather than by this family's view table, and single — they never gained a `_b` frame. The plain rank does: `protester_{view}_b.svg` is its own stride frame, alternated by `gait_is_stepping()`; the row never actually moves today, so it is never reached in play, the same as the leaf blower's above. The old unsuffixed `protester.svg` is both that sentinel and the badge silhouette, so it stays live on both counts. |
 | Firefight | `gunman.svg`: mirrored figures form both sides; muzzle flashes are drawn circles, each on its gunman's slice front (`SpreadLook.Front`), redrawn on every frame while the gunmen and their shadow wait for the picture's key. The `gunman_{front,back,front_diagonal,back_diagonal}.svg` views stay unbound: the two shooters face along a fixed local axis by construction (the line between them), which the side view already draws, and `gunman_side.svg` is the same picture as `gunman.svg` — there is no heading a firefight's own composite could ever turn to reach the other three. |
@@ -655,9 +655,9 @@ The event vehicles as modelled, 25 px to a metre beside her, stand in the game's
 van, the army truck, the riot van, the delivery row's delivery van, boxy truck and parked mail truck,
 the moving van with its ramp down, the ice cream truck with its seller, the three crews' repair vans with
 their sites, their workers and their cones, the truck that backs across a sidewalk, and four burnt-out cars.
-**The ones that stand are drawn from them**, as each event's body names them (`BodySpec.vehicles()`); the unmarked
-van and the army truck, which drive, are drawn from their look's picture in the table above until the step of
-golden-pelican's plan that brings them to real size takes their rows.
+**The ones that stand are drawn from them**, as each event's body names them (`BodySpec.vehicles()`), and so is the army truck,
+which drives (`VehicleSpec.on_the_ground_of()`); the unmarked van is drawn from its look's picture in the table above
+until the step of golden-pelican's plan that brings it to real size takes its row.
 
 `VehicleKit` (`src/events/data/vehicle_kit.gd`) is their table, one row a vehicle: the names of its
 pictures, its page, the point its shadow is laid by, and where its doors and the person who moves in it lie
@@ -678,8 +678,9 @@ beside her and beside today's picture. The cable crew's and the power crew's van
 
 Each family has a page. `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`, `vehicle_repair_van`,
 `vehicle_backing_truck` and `vehicle_burnt_out_cars` are held on every day (`EventPictures.VEHICLE_PAGES`),
-`vehicle_riot_van` on the day of the raid alone (`ResistanceHappenings.pages_of()`), and
-`vehicle_unmarked_van` and `vehicle_army_truck` are read by nothing until their rows are drawn from them. The long shadow is on the
+`vehicle_riot_van` on the day of the raid alone and `vehicle_army_truck` on days 13 and 14 (`ResistanceHappenings.pages_of()`) and in
+the escape (`main.ESCAPE_ONLY_GROUPS`), and
+`vehicle_unmarked_van` is read by nothing until its row is drawn from it. The long shadow is on the
 vehicle's page and `GroundShadow` holds only the shadow page, so what draws a vehicle holds its page for as
 long as its shadow is drawn.
 
@@ -1053,7 +1054,7 @@ named by an `EventPictures` constant that nothing draws.
 | Assets | Why nothing binds them |
 |---|---|
 | `art/crowd/car_end_{body,trim}.svg` (30×46) | The crowd car's foreshortened top-down end view, superseded by the standing `car_{front,back}_*` views the eight sectors draw. |
-| `art/events/{unmarked_van,army_truck}_end.svg` | Each family's single end view, drawn for north and south headings alike, superseded by its `_front`/`_back` pair. |
+| `art/events/unmarked_van_end.svg` | The van's single end view, drawn for north and south headings alike, superseded by its `_front`/`_back` pair. |
 | `art/events/gunman_{front,back,side,front_diagonal,back_diagonal}.svg` (30×26) | A firefight's two shooters face along the fixed axis between them, which `gunman.svg` already draws; `gunman_side.svg` is the same picture as `gunman.svg`. |
 | `art/events/explosion_preview.svg` (40×40) | The explosion's badge draws `explosion.svg`, and nothing else draws an explosion. |
 | `art/props/impact_crater_3x3.svg` (96×96, centre anchor (48, 48)) | The explosion leaves the one-lane crater (`impact_crater_1x1.svg`, `lane_crater`) and the seals stand the 2x2 one (`impact_crater_2x2.svg`, `impact_crater`); no row leaves a crater three tiles across. |

@@ -187,6 +187,7 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 		checked += 1
 		var name := StringName(icon)
 		var pages := PAGES.duplicate()
+		pages.append_array(ResistanceHappenings.every_days_pages())
 		for standing in VehicleKit.standing_as(def.picture()):
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:

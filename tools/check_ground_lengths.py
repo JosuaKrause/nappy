@@ -249,7 +249,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/release_latch.gd", "update"): HOLD,
     ("src/world/road_share.gd", "room_along"): BODY,
     ("src/world/road_share.gd", "_reaches"): BODY,
-    ("src/world/road_share.gd", "_drives_into"): BODY,
+    ("src/world/road_share.gd", "drives_into"): BODY,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
     ("src/world/separation_pass.gd", "has_a_changed_one_near"): FAR,

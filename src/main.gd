@@ -26,7 +26,7 @@ const TITLE_SCREEN := preload("res://scenes/ui/title_screen.tscn")
 const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 
 ## Every baked atlas page an ordinary day can draw, taken at boot and held for the life of the process. A
-## page only one day draws is held for that day alone (`_hold_the_days_own_pages()`).
+## page only one day draws, or the last two, is held for those alone (`_hold_the_days_own_pages()`).
 ##
 ## *(PLAYTEST-109: "we probably could preload everything. or at least load everything needed for a
 ## day during the day brief. and everything that might always be needed at startup" · "don't
@@ -67,10 +67,10 @@ const RESIDENT_GROUPS: Array[StringName] = [
 ## **godot** skill, "Passing an untyped Array into an Array[T] parameter leaks at shutdown".
 const NO_FURTHER_GROUPS: Array[StringName] = []
 ## And what a boot into the escape holds on top of them: the building's pictures, which no day
-## enters a building to draw.
-const ESCAPE_ONLY_GROUPS: Array[StringName] = [&"interior"]
+## enters a building to draw, and the army's trucks, which no day before the army comes draws.
+const ESCAPE_ONLY_GROUPS: Array[StringName] = [&"interior", &"vehicle_army_truck"]
 ## And what one that opens in the building holds until she has walked out of it: the modelled rooms.
-const BUILDING_ONLY_GROUPS: Array[StringName] = [&"interior", BuildingRooms.GROUP]
+const BUILDING_ONLY_GROUPS: Array[StringName] = [&"interior", BuildingRooms.GROUP, &"vehicle_army_truck"]
 
 @onready var _status: Label = $CanvasLayer/Status
 @onready var _status_layer: CanvasLayer = $CanvasLayer
@@ -81,6 +81,9 @@ var config: RunConfig
 
 ## `--start-escape`, kept in a member so a test can set it directly and check the release shape.
 var _escape_scene_requested := false
+
+## What this boot holds on top of `RESIDENT_GROUPS` (`_hold_every_page_a_day_draws()`).
+var _held_on_top := NO_FURTHER_GROUPS
 
 ## The run's way through its screens — which screen is up, what its continue leads to, how this
 ## boot came to the run, and the day being walked — see `RunFlow`. Its `authored` configuration is
@@ -2062,10 +2065,11 @@ func _retire_the_boot_camera() -> void:
 ## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
 ## another day, and the garbage's (`TrashKit.is_out_on()`), inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
 ## end of the day before. The table of the officers' hands is read with their page and handed to the resistance,
-## so the touch that sends for them reads nothing.
+## so the touch that sends for them reads nothing. What the boot itself holds on top stays: the escape's trucks, whatever
+## day its run is on.
 func _hold_the_days_own_pages() -> void:
 	var atlas := _sitting.atlas()
-	var today := ResistanceHappenings.pages_of(_run.header().day())
+	var today := ResistanceHappenings.pages_of(_run.header().day()) + _held_on_top
 	for group in ResistanceHappenings.every_days_pages():
 		if group in today:
 			atlas.hold_for_the_process(group)
@@ -2103,6 +2107,7 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName], c
 	atlas.claim_the_loading_moments(moment)
 	for group in RESIDENT_GROUPS:
 		atlas.hold_for_the_process(group)
+	_held_on_top = also
 	for group in also:
 		atlas.hold_for_the_process(group)
 	var parent := Stroller.parent_atlas(_run.header().parent_is_father(), carrying)

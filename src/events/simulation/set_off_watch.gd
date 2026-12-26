@@ -31,6 +31,10 @@ extends RefCounted
 ## of sight when the badge has run and it goes off. A thing that comes at her from its place is
 ## seen coming, and is held to the plain check.
 ##
+## **What leaves a hole in the road goes off under nobody's wheels** (the escape city's explosion): it waits while a car that
+## drives has yet to come over the place, or stands there (`_is_driven_over()`), and from its badge on the hole counts as
+## there (`EventStreaming.keep_the_ground_for()`), so no way is laid over it in that second.
+##
 ## Handed the world the events stand in (`EventWorld`: where she can see), the streaming that brings
 ## a plan into the world and says whether it may come (`EventStreaming`), the board its warning goes
 ## up on (`WarningBoard`) and the walk's plans (`WalkEvents`).
@@ -73,7 +77,7 @@ func watch(here: Vector2) -> void:
 				if _streaming.may_set_off(plan):
 					_set_off(plan, here)
 		elif _streaming.may_set_off(plan) \
-				and here.distance_to(plan.placed_at()) <= _how_near(plan.row()):
+				and here.distance_to(plan.placed_at()) <= _how_near(plan.row()) and not _is_driven_over(plan):
 			_set_off(plan, here)
 	_was = here
 
@@ -96,6 +100,14 @@ func _how_near(row: EventDef) -> float:
 	if not _near.has(row):
 		_near[row] = _works_out_how_near(row)
 	return _near[row]
+
+## Whether what `plan` leaves where it goes off would lie on the way of a car that drives, or under one.
+func _is_driven_over(plan: EventPlan) -> bool:
+	var left := plan.row().left_behind()
+	if left == null or left.ground_shape() == null:
+		return false
+	var reach := left.ground_shape().reach()
+	return _world.instances().any(func(instance: EventInstance) -> bool: return instance.drives_over(plan.placed_at(), reach))
 
 ## Whether her step from the tick before to `here` is one onto the ground that sends `plan`: no longer
 ## than a tile, so a door that put her there is not a walk.
@@ -121,7 +133,10 @@ func _set_off(plan: EventPlan, here: Vector2) -> void:
 	if warning == null:
 		return
 	_warned[plan] = true
-	warning.when_withdrawn(func() -> void: _warned.erase(plan))
+	_streaming.keep_the_ground_for(plan)
+	warning.when_withdrawn(func() -> void:
+			_warned.erase(plan)
+			_streaming.give_back_the_ground_for(plan))
 
 ## **How far the view can come toward a place while `row`'s badge is up alone**, in px, for a thing
 ## that comes all at once (`EventDef.comes_all_at_once()`): `PendingWarning.reach_with_the_growth()`.

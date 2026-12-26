@@ -51,11 +51,6 @@ const UNMARKED_VAN_FRONT := "events/unmarked_van_front"
 const UNMARKED_VAN_BACK := "events/unmarked_van_back"
 const UNMARKED_VAN_FRONT_DIAGONAL := "events/unmarked_van_front_diagonal"
 const UNMARKED_VAN_BACK_DIAGONAL := "events/unmarked_van_back_diagonal"
-const ARMY_TRUCK := "events/army_truck"
-const ARMY_TRUCK_FRONT := "events/army_truck_front"
-const ARMY_TRUCK_BACK := "events/army_truck_back"
-const ARMY_TRUCK_FRONT_DIAGONAL := "events/army_truck_front_diagonal"
-const ARMY_TRUCK_BACK_DIAGONAL := "events/army_truck_back_diagonal"
 const FLAME := "events/flame"
 const RUBBLE := "events/rubble"
 ## The disc under a guard of a roadblock where his long shadow cannot be drawn (`--polygon-shadows`): as
@@ -520,7 +515,7 @@ const SCHOOLCHILD_B_BY_VIEW_B := {
 }
 ## The vehicle-scale families below share the same five-view shape as every family above, but not
 ## all of them share its mirror convention: `docs/evidence/svg-vehicles-2026-09-10/README.md` — "the
-## existing delivery van, unmarked van, riot van, army truck and moving van side
+## existing delivery van, unmarked van, riot van and moving van side
 ## pictures visibly place the cab at the left" — so their single `"side"` picture is authored facing
 ## **west**, backwards from every side picture above. `EventLook._draw_eight_view()`'s own
 ## `side_faces_west` parameter is the one bit that reads, per family, from `facings.csv`'s
@@ -532,13 +527,6 @@ const UNMARKED_VAN_BY_VIEW := {
 	"side": UNMARKED_VAN,
 	"front_diagonal": UNMARKED_VAN_FRONT_DIAGONAL,
 	"back_diagonal": UNMARKED_VAN_BACK_DIAGONAL,
-}
-const ARMY_TRUCK_BY_VIEW := {
-	"front": ARMY_TRUCK_FRONT,
-	"back": ARMY_TRUCK_BACK,
-	"side": ARMY_TRUCK,
-	"front_diagonal": ARMY_TRUCK_FRONT_DIAGONAL,
-	"back_diagonal": ARMY_TRUCK_BACK_DIAGONAL,
 }
 
 ## **The vehicles that move roll on wheels that stay on the ground** (PLAYTEST-56). Each of these
@@ -554,16 +542,8 @@ const UNMARKED_VAN_WHEELS_BY_VIEW := {
 	"front_diagonal": "events/unmarked_van_front_diagonal_wheels",
 	"back_diagonal": "events/unmarked_van_back_diagonal_wheels",
 }
-const ARMY_TRUCK_WHEELS_BY_VIEW := {
-	"front": "events/army_truck_front_wheels",
-	"back": "events/army_truck_back_wheels",
-	"side": "events/army_truck_wheels",
-	"front_diagonal": "events/army_truck_front_diagonal_wheels",
-	"back_diagonal": "events/army_truck_back_diagonal_wheels",
-}
 const WHEELS_BY_LOOK := {
 	EventDef.Look.UNMARKED_VAN: UNMARKED_VAN_WHEELS_BY_VIEW,
-	EventDef.Look.ARMY_TRUCK: ARMY_TRUCK_WHEELS_BY_VIEW,
 }
 ## The wheels pictures drawn under their body rather than over it: the end views of the 34x50
 ## trucks and vans, whose tyres stand out along both flanks and whose body was always drawn over
@@ -571,7 +551,6 @@ const WHEELS_BY_LOOK := {
 ## when it was part of the one picture — so a vehicle at rest is the same pixels either way.
 const WHEELS_BEHIND_THE_BODY: Array[String] = [
 	"events/unmarked_van_front_wheels", "events/unmarked_van_back_wheels",
-	"events/army_truck_front_wheels", "events/army_truck_back_wheels",
 ]
 
 ## The pictures of the model `look` is drawn from while it drives, or null for a look that is drawn another way: the row
@@ -727,7 +706,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.POSTER_CREW_SQUARE: return POSTER_CREW_SQUARE
 		EventDef.Look.UNMARKED_VAN: return UNMARKED_VAN
 		EventDef.Look.ROBBER: return ROBBER_AT_HER
-		EventDef.Look.ARMY_TRUCK: return ARMY_TRUCK
 		EventDef.Look.BARRICADE: return BARRICADE_PILE
 		EventDef.Look.PROTEST: return PROTESTER
 		EventDef.Look.FIREFIGHT: return GUNMAN
@@ -871,7 +849,7 @@ static func largest_mark_rect() -> Rect2:
 ## The one baked page everything in this file draws from.
 const ATLAS_GROUP := &"events"
 ## The pages of the vehicles that stand and may come on any day (`VehicleKit`), held as long as the two above; the raid's
-## van has its page on its own day alone (`ResistanceHappenings.pages_of()`). The street's kit is the fence round street works'.
+## van has its page on its own day alone and the army's truck from the day the army comes (`ResistanceHappenings.pages_of()`). The street's kit is the fence round street works'.
 const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
 	&"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck", SidewalkFilling.PAGE, SiteCrew.PAGE,
@@ -995,8 +973,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [POSTER_CREW_SQUARE_BY_VIEW])
 		EventDef.Look.UNMARKED_VAN:
 			_collect_views(sources, [UNMARKED_VAN_BY_VIEW, UNMARKED_VAN_WHEELS_BY_VIEW])
-		EventDef.Look.ARMY_TRUCK:
-			_collect_views(sources, [ARMY_TRUCK_BY_VIEW, ARMY_TRUCK_WHEELS_BY_VIEW])
 		EventDef.Look.BARRICADE:
 			_collect(sources, [BARRICADE_PILE])
 		EventDef.Look.PROTEST:
@@ -1052,7 +1028,7 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## the art rather than of the geometry.** `is_mirrored()` mirrors exactly the three west sectors on
 ## the assumption every family's `"side"` picture is authored facing east, which holds for most —
 ## every person/animal/rider family bound before this one
-## — but not for `unmarked_van` and `army_truck`, whose side pictures
+## — but not for `unmarked_van`, whose side pictures
 ## place the cab at the left (`docs/evidence/svg-vehicles-2026-09-10/README.md`). Passing `true`
 ## flips the mirror flag for the `"side"` view alone; every diagonal and front/back view already
 ## mirrors the same way regardless, since each is authored facing its own specific compass point
@@ -1101,10 +1077,11 @@ static func canvas_margins(look: EventDef.Look) -> Dictionary:
 			return {}
 
 ## Whether `look` is a body whose picture is anchored over it by `EventLook.body_anchor()`: the
-## patrol car's, the fire engine's and the unmarked van's, the looks of a car that drives
+## patrol car's, the fire engine's, the army truck's and the unmarked van's, the looks of a car that drives
 ## (`EventDef.drives()`).
 static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.POLICE_CAR or look == EventDef.Look.FIRE_ENGINE \
+			or look == EventDef.Look.ARMY_TRUCK \
 			or look == EventDef.Look.UNMARKED_VAN
 
 ## **Whether what a look trails (`LookSpec.trailing()`) is strung out behind it along whichever

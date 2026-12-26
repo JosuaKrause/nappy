@@ -423,6 +423,12 @@ func _test_no_boot_loads_a_page_on_a_library_of_its_own(t: TestRunner) -> void:
 	t.check(unmanaged.is_empty(), "no page was loaded on a library of a node's own (%s)"
 			% " | ".join(unmanaged.slice(0, 3)))
 
+	# Day 14's own hold of it is the played days'; these boots are of day 1 and of the escape.
+	var the_trucks := lines.filter(func(line: String) -> bool:
+			return VehicleKit.of(&"army_truck").page() in line and " loaded in the " in line)
+	t.check(the_trucks.size() == 1 and ("loaded in the %s" % AtlasLibrary.MOMENT_ESCAPE) in str(the_trucks[0]),
+			"the army trucks' page is no early day's, and the escape's boot reads it (%s)" % [the_trucks])
+
 	run_log.free()
 	seat.end()
 	save.free()
@@ -479,29 +485,29 @@ func _sittings_in(home: Node) -> Array[Node]:
 			sittings.append(child)
 	return sittings
 
-## Raises the screen-edge badge a danger out of sight and closing on her, the military convoy created
+## Raises the screen-edge badge a danger out of sight and closing on her, the fire engine created
 ## under its warning (`EventInstance.arrive_from_its_warning()`, as `EventManager.spawn_warned()`
 ## creates it), brings: the booted edge, once the day is on screen, is pointed at a stand-in event source
-## (`DangerEdge.setup()`, as the escape points it at the building's), and the convoy is walked
-## toward her until the edge has drawn. The badge draws the convoy's silhouette from the library
+## (`DangerEdge.setup()`, as the escape points it at the building's), and the car is walked
+## toward her until the edge has drawn. The badge draws the car's silhouette from the library
 ## it was handed, so that picture is among what the sitting's recording library was asked for.
 func _raise_a_badge(t: TestRunner, main: MAIN_SCRIPT, edge: DangerEdge, player: Stroller,
 		recording: RecordingAtlas, where: String) -> void:
 	# The edge is drawn once the day is on screen; the title stands over it until it is tapped.
 	if not edge.is_visible_in_tree():
 		await _press_tap(t, main)
-	var row := Shipped.rows().by_id("military_convoy")
+	var row := Shipped.rows().by_id("fire_truck")
 	var source := StandIns.Source.new(Shipped.rows(), EventSurroundings.new())
 	source.visible_view().look_from(player.global_position)
 	t.add_child(source)
-	var convoy := StandIns.Coming.new(row, EventFootprints.drawn_box_of(row, true))
-	convoy.position = player.global_position + Vector2(0.0, -421.0)
-	convoy.arrive_from_its_warning()
-	source.bring(convoy)
+	var car := StandIns.Coming.new(row, EventFootprints.drawn_box_of(row, true))
+	car.position = player.global_position + Vector2(0.0, -421.0)
+	car.arrive_from_its_warning()
+	source.bring(car)
 	edge.setup(source, player)
 	recording.pictures_asked()
 	for _i in 30:
-		convoy.position.y += 8.0
+		car.position.y += 8.0
 		await t.get_tree().process_frame
 	var picture := StringName(EventPictures.icon_for(row.picture()))
 	t.check(recording.pictures_asked().has(picture),

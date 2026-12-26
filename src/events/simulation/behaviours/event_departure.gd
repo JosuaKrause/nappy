@@ -15,7 +15,9 @@ extends EventBehaviour
 ## **A row whose route is worked out as it goes leaves by legs of the same** (`go_on_by()`, a row the
 ## director sent ahead of her): a car drives on through roads from junction box to junction box,
 ## turning at a box as a live one does, and a walker walks straight on, each leg its `WayOn` gives,
-## until it is out of her sight; only where it gives none does it fall to the way out every event has.
+## until it is out of her sight; only where it gives none does it fall to the way out every event has. **A vehicle longer than a
+## road is wide (`LongTurn`) never falls to that**, which would turn it on the spot and over the sidewalks: with no leg it stands
+## where it is, silent, until one is there or she is gone.
 
 ## The most it may spend on the way out. A backstop rather than a timing: with no player to be out
 ## of sight of — a headless rig, a streamed-out day — nothing else would ever end it. **Not a
@@ -295,6 +297,8 @@ func _walk_the_way(step: float) -> void:
 			left = _walk_points(false, left)
 			if left <= 0.0:
 				return
+		if _row.drives() and LongTurn.is_for(_row.turns_on()):
+			return
 	if _way_on.is_empty() and her != Vector2.INF:
 		_way_on = way_out_from(_figure.place())
 	left = _walk_points(true, left)

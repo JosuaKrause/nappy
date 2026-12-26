@@ -20,6 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_a_warning_with_nowhere_to_put_it_is_withdrawn(t)
 	_test_a_scar_is_recorded_once_however_often_it_streams_in(t)
 	_test_a_drawn_body_is_told_to_whoever_listens(t)
+	_test_a_truck_put_on_the_road_is_told_to_whoever_listens(t)
 	_test_a_van_spawned_with_no_plan_heads_with_its_lane(t)
 	_test_the_pelican_bag_is_the_handed_runs(t)
 	_test_a_door_says_what_it_does_to_her_and_moves_nobody(t)
@@ -105,6 +106,24 @@ func _test_streaming_carries_a_plan_out_and_back_on_its_own(t: TestRunner) -> vo
 	streaming.clear()
 	t.check(not plan.is_in_the_world() and parts.walk.plans().is_empty(),
 			"cleared, the day's plan is gone")
+	parts.free_all()
+
+## **An army truck put on the road is told on as well** (`EventSpawner.use_body_listener()`), by the tiles under the whole of
+## it the way it faces, so a car of the crowd that drives there is taken away; a cat that runs is not.
+func _test_a_truck_put_on_the_road_is_told_to_whoever_listens(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var parts := _parts(t, map)
+	var told: Array[Vector2i] = []
+	parts.spawner.use_body_listener(func(tiles: Array[Vector2i]) -> void: told.append_array(tiles))
+	var up := map.lattice().up()
+	var at := Vector2(CrowdLanes.lane_centre(up, 3, CrowdLanes.road_lane(up, 1.0)), 1500.0)
+	parts.spawner.spawn(Shipped.rows().by_id("cat_dash"), at, PackedVector2Array([at, at + Vector2(200.0, 0.0)]))
+	t.check(told.is_empty(), "a cat is told to nobody")
+	parts.spawner.spawn_warned(Shipped.rows().by_id("military_convoy"), PackedVector2Array([at, at + Vector2.DOWN * 600.0]))
+	var half := VehicleFootprint.of(&"army_truck").half_length(true)
+	t.check(map.world_to_tile(at) in told and map.world_to_tile(at + Vector2.DOWN * (half - 4.0)) in told
+			and map.world_to_tile(at - Vector2.DOWN * (half - 4.0)) in told
+			and not map.world_to_tile(at + Vector2.DOWN * (half + 60.0)) in told, "a truck is, from its nose to its tail (%s)" % [told])
 	parts.free_all()
 
 ## **A body a draw stands is told on, tile for tile** (`EventStreaming.use_body_listener()`): the
