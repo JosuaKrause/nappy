@@ -9,6 +9,10 @@
 [cases] right setters, getters and notifications: [10, 10, 10, 10, "grand,grand", 1010, 1010, 1010, 1010, "grand,child,grand,child", 1010, 1010, 1010, 1010, "grand,grand"]
 [cases] right _get and _set: ["made up nowhere", 0, "made up nowhere", 1]
 [cases] right an iterator and _to_string: [0, 1, "counts to 2", 0, 1, 2, "counts to 3"]
+[cases] right a script with a script on it: ["the script on it", "its own static", "the script on it", "its own static"]
+[cases] right a script put on a script: ["the script on it", "its own static", "the script on it", "its own static"]
+[cases] right a script put on a native class: ["the script on it", <null>, "the script on it", <null>]
+[cases] right a script put on an object of the page: ["the script on it", 7, "the script on it", 7]
 [cases] right its last reference dropped in its own call: ["still answers", "still answers", "still answers"]
 [cases] right a method called while it is freed: ["last words", "last words"]
 [cases] right freed in its own call: [7, 7, 7]
@@ -24,5 +28,5 @@
 [cases] right what it gives back: ["went", "went", "went"]
 [cases] right _ready with what is set at it, and _process: ["onready based,ready based,onready based,ready based,onready based,ready based", false, "onready based,onready on top,ready on top,onready based,onready on top,ready on top,onready based,onready on top,ready on top", true, "onready based,ready based,onready based,ready based,onready based,ready based", false]
 [cases] right connected to a signal, and deferred: [6, 18]
-[cases] 26 asked, 0 wrong
+[cases] 30 asked, 0 wrong
 [cases] done

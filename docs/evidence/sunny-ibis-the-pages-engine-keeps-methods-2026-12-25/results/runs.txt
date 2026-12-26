@@ -1,4 +1,4 @@
-The runs in the order they were made, with the machine's load over 1 and 5 minutes. stock: today's engine; kept: the patch built in;
+The runs in the order they were made, with the machine's load over 1 and 5 minutes. stock: today's engine; kept: the patch before its mend;
 first: the patch as the investigation measured it; hot: kept, and the interpreter's file built with -O3.
 stock a1 0 load 7.89 17.62
 kept a1 0 load 7.38 14.82
@@ -28,3 +28,21 @@ kept a4 0 load 7.07 7.70
 stock a4 0 load 7.95 8.04
 stock b4 0 load 7.50 7.95
 kept b4 0 load 6.74 7.67
+
+The mended patch, built in (kept here) against today's engine (results/times.txt):
+stock a1 0 load 9.36 7.79
+kept a1 0 load 7.45 7.75
+kept b1 0 load 5.92 7.29
+stock b1 0 load 6.67 7.08
+kept a2 0 load 8.83 7.41
+stock a2 0 load 7.77 7.59
+stock b2 0 load 10.20 8.46
+kept b2 0 load 9.72 8.76
+stock a3 0 load 8.48 8.72
+kept a3 0 load 9.51 8.95
+kept b3 0 load 9.53 8.94
+stock b3 0 load 12.14 10.23
+kept a4 0 load 9.38 9.77
+stock a4 0 load 9.65 9.88
+stock b4 0 load 8.10 9.37
+kept b4 0 load 6.71 8.63

@@ -25,39 +25,44 @@ The three errors a replay counts are the test page's own, which has no icon and 
 
 ## A wrong answer would be found
 
-`tools/web-template/patches/cases/` asks for every way a method's name can come to mean another function.
+`tools/web-template/patches/cases/` asks for the known ways a method's name can come to mean another function.
 
-- **The stock engine and the patched one give the same answers**, 26 of 26 right (`results/answers.txt`, the patched one's; the
-  stock one's is the same to the byte). Godot's own Linux release gives them too.
-- **The patch as the investigation first measured it gives two wrong ones** (`results/answers-of-the-first-form.txt`): a script that no
-  longer compiles went on answering, and an object whose script has a `free()` of its own that had been used as a setter was not
-  freed. The game does neither. The patch that is built in gets both right.
+- **The stock engine and the patched one give the same answers**, 30 of 30 right (`results/answers.txt`, the patched one's; the
+  stock one's is the same to the byte).
+- **The patch as the investigation first measured it gives six wrong ones** (`results/answers-of-the-first-form.txt`), of three kinds: a
+  script that no longer compiles went on answering; an object whose script has a `free()` of its own that had been used as a setter was
+  not freed; and a class of Godot's that answers its own calls (a script, a native class as a value, an object of the page) was passed
+  over for the script on it, in four cases. The third was found by the review of pull request 2862, in this patch too, and mended. The
+  game does none of the three.
 
 ## What it saves
 
-**With the cars in a tick is about 11 in 100 cheaper and a picture 8; without them a tick is about 9.** Eight pairs of runs of day 1,
-both walks, each walk with either engine first (`results/times.txt`, `results/runs.txt`).
+**With the cars in a tick is about 10 in 100 cheaper, 8 without the one disturbed pair.** Eight pairs of runs of day 1 with the patch as it is
+built in, each walk twice with either engine first (`results/times.txt`, `results/runs.txt`), ms, the machine's load 6 to 12:
 
-| 200 people and 34 cars, ms | today's engine | with the patch | the eight pairs |
-|---|---|---|---|
-| a tick | 16.14 | 14.38 | 0.85 to 0.92 |
-| of it the crowd | 10.64 | 9.44 | 0.84 to 0.91 |
-| of it the events | 2.90 | 2.52 | 0.84 to 0.89 |
-| a picture | 6.47 | 5.93 | 0.87 to 0.97 |
+| | today's engine | with the patch | share | the eight pairs |
+|---|---|---|---|---|
+| a tick, 200 people and 34 cars | 16.63 | 15.01 | 0.90 | 0.77 to 0.98 |
+| a picture, with the cars | 6.67 | 6.37 | 0.95 | 0.79 to 1.09 |
+| a tick, 200 people alone | 11.51 | 10.31 | 0.90 | 0.85 to 0.96 |
+| a picture, without the cars | 6.38 | 6.77 | **1.06** | 0.97 to 1.13 |
 
-- **The order does not matter**: the tick's four pairs with the patch first give 0.85 to 0.92, the four with today's engine first 0.87 to 0.90.
-- **Without the cars** the pairs give 0.86 to 0.92, but for one of 0.70 in which today's engine was slowed by
-  something else (walk a, fourth round). The table's mean of 0.87 has that pair in it.
-- **Without the cars a picture shows no saving in the sum**: its script parts are cheaper, and the wait after it is about 1 ms longer in every
-  pair. Work and picture together then end inside a 60th of a second, so it reads as idle time until the browser's next picture. That was
+- **One pair is disturbed** (walk a, second round): today's engine ran slower than in any other run with the cars, 18.36 ms a tick. Without
+  that pair a tick with the cars is 0.92 and a picture 0.98.
+- **Without the cars a picture is 0.4 ms longer.** The page's wait after a picture grows from 0.40 to 1.11 ms, and the scripts' part is
+  shorter. Work and picture together then end inside a 60th of a second, so it reads as idle time until the browser's next picture. That was
   not looked into.
+- **Before the mend** eight other pairs, on a quieter machine, gave 16.14 to 14.38 ms for a tick with the cars (0.89), 11.65 to 10.13
+  without (0.87, and 0.90 without a pair in which today's engine was slowed by something else), and 6.47 to 5.93 and 6.47 to 6.82 for a
+  picture (`results/times-before-the-mend.txt`). The mend adds one look at a flag to a kept call. Whether it costs anything was not
+  measured apart: the two sets of runs do not tell it from the machine.
 - **The investigation's 13 in 100 is not reached here** (`docs/evidence/sunny-ibis-the-same-code-faster-2026-12-25/`: two pairs, the
-  patch first in both, on an earlier commit of the game). Its patch and this one cost the same (`results/times-first-form.txt`: 1.00).
-- **The download grows by 866 bytes** packed, 928 unpacked (`results/sizes.txt`).
+  patch first in both, on an earlier commit of the game). Its patch and this one before the mend cost the same (`results/times-first-form.txt`: 1.00).
+- **The download stays as large**: 1,136 bytes more unpacked, 752 fewer packed (`results/sizes.txt`).
 
 ## The interpreter built for speed, not built in
 
-`gdscript_vm.cpp` alone with `-O3` in place of `-Os`, on top of the patch: 2 in 100 off the tick with the cars in and 3 without, four
+`gdscript_vm.cpp` alone with `-O3` in place of `-Os`, on top of the patch before its mend: 2 in 100 off the tick with the cars in and 3 without, four
 pairs, for 7,107 bytes more to download (`results/times-interpreter-for-speed.txt`). A picture gains nothing. It needs a second change
 to the engine's source, in its build file.
 

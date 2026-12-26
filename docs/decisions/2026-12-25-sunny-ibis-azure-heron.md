@@ -1,8 +1,9 @@
 # sunny-ibis — The page's own engine keeps which function a method's name means · 2026-12-25
 
-**It waits for the player's word.** Of an engine patch they said: "I wouldn't go to hack the engine just yet." (#700 in velvet-marten), of
-another patch, for the renderer. Nothing they have said since was found that lifts it. That we carry this one until Godot has its own is the orchestrating session's
-pick, for the lag on their phone (inbox #2808 in grassy-pelican).
+**The player said yes to this one patch**, on 2026-12-26, asked whether it goes into the web version at `/rc/`: "Out it in the web version and I can
+measure" (read: put it in). Before, of another patch, for the renderer, they had said: "I wouldn't go to hack the engine just yet." (#700 in
+velvet-marten). That is lifted for this change alone. We carry it until Godot has its own; why at all is the lag on their phone (inbox #2808
+in grassy-pelican), and what it brings there is theirs to measure.
 
 **Built.** The release page's Godot has one patch (`tools/web-template/patches/`). Stock Godot searches a script, and every script above it, for a
 method's name at each call. The patch keeps the function by script and name in one table. `tools/web-template/README.md` says what it
@@ -10,14 +11,17 @@ rests on, what to do at a Godot update and how to leave it out. The editor, the 
 
 **Measured** ([the evidence](../evidence/sunny-ibis-the-pages-engine-keeps-methods-2026-12-25/README.md)), on one desktop's page in headless Chrome, none of it on a phone:
 
-- With the cars in a tick is about 11 in 100 cheaper (8 to 15, eight pairs in both orders), a picture 8. Without them a tick is about 9.
-- The download grows by 866 bytes.
+- With the cars in a tick is about 10 in 100 cheaper (16.63 to 15.01 ms, eight pairs in both orders), 8 without one disturbed pair; a picture 5
+  (6.67 to 6.37 ms), 2 without that pair. Without the cars a tick is 10 cheaper (11.51 to 10.31) and a picture 6 longer (6.38 to 6.77), all of it wait.
+- The download stays as large.
 - Five replays, of days 1, 3, 9 and 13, are the same on every tick with and without it.
 
 **When it forgets.** The search reads a script's functions, its base and whether it is valid. The whole table is emptied wherever one of
 them is written and wherever a function or a script is freed. The form the investigation measured emptied it at a clear, a free and a
-compile only, and read against the source it had two faults, which `tools/web-template/patches/cases/` shows: a script that no longer
-compiles went on answering, and an object whose script has a `free()` of its own, once used as a setter, was not freed by `free()`.
+compile only, and it had three faults, which `tools/web-template/patches/cases/` shows: a script that no longer
+compiles went on answering, and an object whose script has a `free()` of its own, once used as a setter, was not freed by `free()`; and a class that
+answers its own calls (a script, a native class as a value, an object of the page) was passed over for the script on it. The third stood in this
+patch too until the review found it: an instance now knows whether its owner is such a class, and the build refuses a source with another one.
 A function also takes itself out of its script's list as it is freed; that empties the table too now, so where it happens no longer matters.
 
 **What CI sees.** The browser check starts days, wins one and saves, but would miss a wrong function that ends no day. So the same job
