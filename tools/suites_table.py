@@ -150,7 +150,8 @@ HELP_HOW_TO_JUDGE = f"""
 The table is game/suites.tsv: one row for each tests/test_*.gd, tab separated:
   suite    the file's name
   lines    its lines that are neither blank nor a comment        (filled by --fill)
-  checks   the check() and close_to() calls written in it        (filled by --fill)
+  checks   the check() and close_to() calls written in it        (filled by --fill); a suite whose
+           cases are in a rig file (tests/*_rig.gd) counts 0, and is judged by the rig's funcs
   part     the one part (a folder of game/crates/) or contract that answers for the row
   also     other parts whose rules it touches, comma separated, or -
   becomes  one of: {", ".join(KINDS)}
