@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_what_was_told_is_let_go(t)
 	_test_the_road_it_is_about_to_drive(t)
 	_test_several_long_cars_at_once(t)
+	_test_who_goes_first_is_settled_once(t)
 
 func _car(at: Vector2, heading: Vector2) -> RoadShare.Car:
 	return RoadShare.Car.new(at, heading, VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(heading))
@@ -160,3 +161,33 @@ func _test_several_long_cars_at_once(t: TestRunner) -> void:
 	t.check(share.is_clear_of_it(Vector2(400.0, -120.0), Vector2.UP, truck.half_extents(Vector2.UP), 8.0), "one that asks no more is forgotten, with no crowd to count its ticks")
 	share.leaves(behind)
 	t.check(share.is_clear_of_it(Vector2.ZERO, Vector2.RIGHT, half, 0.0), "and one that is gone at once")
+
+## Two that come toward each other: who goes first is settled by the first word on it, for both of them the same, and stands while
+## either still sees the other come; past each other they have settled nothing.
+func _test_who_goes_first_is_settled_once(t: TestRunner) -> void:
+	var share := RoadShare.new()
+	var truck := VehicleFootprint.of(&"army_truck")
+	var one := share.joins()
+	var other := share.joins()
+	var ask := func(who: int, at: float, heading: Vector2) -> int:
+		var from := Vector2(at, 24.0 * heading.x)
+		var way := DrivenWay.new(truck)
+		way.goes_straight(from, heading, 100.0)
+		share.asks(RoadShare.Car.new(from, heading, truck.half_extents(heading)), way, who)
+		return share.comes_the_other_way(from, heading, 1000.0, who)
+	ask.call(one, 0.0, Vector2.RIGHT)
+	t.check(ask.call(other, 900.0, Vector2.LEFT) == one and ask.call(one, 0.0, Vector2.RIGHT) == other, "each sees the other come")
+	t.check(share.goes_first(one, other) == 0, "nothing is settled between them")
+	share.settles_who_goes_first(one, other, other)
+	share.settles_who_goes_first(other, one, one)
+	t.check(share.goes_first(one, other) == other and share.goes_first(other, one) == other, "the first word stands, for both")
+	for i in 40:
+		ask.call(one, 0.0, Vector2.RIGHT)
+		ask.call(other, 900.0 - 10.0 * i, Vector2.LEFT)
+	t.check(share.goes_first(one, other) == other, "for as long as they come toward each other")
+	share.is_to_go_over(true, one)
+	t.check(share.goes_over(one) and not share.goes_over(other), "one that is to go over the middle says so")
+	for i in 20:
+		ask.call(one, 0.0, Vector2.RIGHT)
+		ask.call(other, -300.0 - 10.0 * i, Vector2.LEFT)
+	t.check(share.goes_first(one, other) == 0, "and past each other it is over")

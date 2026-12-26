@@ -15,7 +15,9 @@ extends RefCounted
 ## **There may be several of the event's long cars at once** (day 13's three trucks), each under a number of its own
 ## (`joins()`). They stand behind each other as they do behind the crowd's, and the crowd makes way for each. **Two that meet at
 ## a junction go through it one after the other**: a box one of them takes is no other's until its tail is out of it, whoever
-## comes to it first (`is_free_for()`), but for the one that drives into it behind the first, by the same street.
+## comes to it first (`is_free_for()`), but for the one that drives into it behind the first, by the same street. **Two that
+## come toward each other down one street, where she leaves no room for both, settle once which goes first**
+## (`settles_who_goes_first()`), and both keep to it until they are past each other.
 
 ## What a car that holds a box holds it on: the street up the screen, the one across it, or both (their sum) in a turn.
 const HELD_UP := 1
@@ -63,6 +65,8 @@ class LongCar extends RefCounted:
 	## The junctions it takes, each with the way it drives into it, and those it took on its last ask.
 	var _boxes: Dictionary[Vector2i, Vector2] = {}
 	var _had: Dictionary[Vector2i, Vector2] = {}
+	## Whether it is to go over the middle of its street.
+	var _goes_over := false
 	## For how many of the crowd's ticks it is still told, and how many asks of the others' it has let pass.
 	var _asked := _TELLS_FOR
 	var _silent_for := 0
@@ -105,6 +109,12 @@ class LongCar extends RefCounted:
 	func is_held() -> bool:
 		return _is_held
 
+	func go_over(is_to: bool) -> void:
+		_goes_over = is_to
+
+	func goes_over() -> bool:
+		return _goes_over
+
 	## One of the crowd's ticks has gone by; whether it is still told after it.
 	func is_told_on() -> bool:
 		_asked -= 1
@@ -120,8 +130,30 @@ class LongCar extends RefCounted:
 		return _way.pieces().any(func(piece: DrivenWay.Piece) -> bool:
 				return RoadShare._reaches(piece, _way.vehicle().half_extents(piece.heading()), there) <= piece.length())
 
+## Two of them that come toward each other: the number of the one that goes first, and for how many asks of theirs neither has
+## seen the other come.
+class Meeting extends RefCounted:
+	var _first: int
+	var _unseen := 0
+
+	func _init(first_is: int) -> void:
+		_first = first_is
+
+	func first() -> int:
+		return _first
+
+	func is_seen() -> void:
+		_unseen = 0
+
+	## One of the two has asked; whether they still come toward each other.
+	func is_still_on() -> bool:
+		_unseen += 1
+		return _unseen <= 2 * _TELLS_FOR
+
 var _joined := 0
 var _long: Dictionary[int, LongCar] = {}
+## Whose meeting is settled, by the numbers of the two, the smaller first.
+var _meetings: Dictionary[Vector2i, Meeting] = {}
 var _taken: Dictionary[Vector2i, bool] = {}
 ## The boxes it comes to behind others, each with the way those before it drive into it.
 var _cleared: Dictionary[Vector2i, Vector2] = {}
@@ -142,6 +174,9 @@ func asks(it: Car, way: DrivenWay, who: int = 0) -> void:
 	for other: int in _long.keys():
 		if other != who and not _long[other].is_still_there(_long.size()):
 			_long.erase(other)
+	for two: Vector2i in _meetings.keys():
+		if (two.x == who or two.y == who) and not _meetings[two].is_still_on():
+			_meetings.erase(two)
 	if _long.has(who):
 		_long[who].asks_on(it, way)
 	else:
@@ -161,10 +196,12 @@ func takes(box: Vector2i, heading := Vector2.ZERO, who: int = 0) -> void:
 	if _long.has(who):
 		_long[who].takes(box, heading)
 
-## The nearest of the event's other long cars that comes the other way down the same street, within `within` px before `at`, seen
-## by `who` that faces `heading`, or is beside it; null for none. One whose way turns into that street counts as there already.
-func comes_the_other_way(at: Vector2, heading: Vector2, within: float, who: int) -> Car:
-	var nearest: Car = null
+## The number of the nearest of the event's other long cars that comes the other way down the same street, within `within` px
+## before `at`, seen by `who` that faces `heading`, or is beside it; 0 for none. One whose way turns into that street counts as
+## there already (`seen_coming()`).
+func comes_the_other_way(at: Vector2, heading: Vector2, within: float, who: int) -> int:
+	var nearest := 0
+	var nearest_off := INF
 	for other: int in _long:
 		if other == who:
 			continue
@@ -172,9 +209,50 @@ func comes_the_other_way(at: Vector2, heading: Vector2, within: float, who: int)
 		var off := car.at() - at
 		if car.heading().dot(heading) < -_THE_SAME_WAY and off.dot(heading) < within \
 				and off.dot(heading) > -2.0 * car.reach_along(heading) and absf(off.dot(heading.orthogonal())) < 2.0 * _OVER_A_ROAD \
-				and (nearest == null or off.dot(heading) < (nearest.at() - at).dot(heading)):
-			nearest = car
+				and off.dot(heading) < nearest_off:
+			nearest = other
+			nearest_off = off.dot(heading)
+	if _meetings.has(_the_two(who, nearest)):
+		_meetings[_the_two(who, nearest)].is_seen()
 	return nearest
+
+## The numbers of the others that drive along `heading` down the same street as `who` at `at`, within `within` px of it: those
+## `before` it, or those behind it.
+func those_going_its_way(at: Vector2, heading: Vector2, within: float, before: bool, who: int) -> Array[int]:
+	var found: Array[int] = []
+	for other: int in _long:
+		var off := _long[other].car().at() - at
+		var ahead := off.dot(heading) * (1.0 if before else -1.0)
+		if other != who and _long[other].car().heading().dot(heading) > _THE_SAME_WAY and ahead > 0.0 and ahead < within \
+				and absf(off.dot(heading.orthogonal())) < _OVER_A_ROAD:
+			found.append(other)
+	return found
+
+## The long car `other` as one that faces `heading` sees it come: where it is, or where its way turns into that one's street.
+func seen_coming(other: int, heading: Vector2) -> Car:
+	return _long[other].comes_to(heading)
+
+## **Of `who` and `other`, that come toward each other, `first` goes first**, whatever either does from here on, until neither
+## sees the other come any more. Settled once: a second word on it changes nothing.
+func settles_who_goes_first(who: int, other: int, first: int) -> void:
+	if not _meetings.has(_the_two(who, other)):
+		_meetings[_the_two(who, other)] = Meeting.new(first)
+
+## The number of the one of `who` and `other` that goes first, 0 while that is not settled.
+func goes_first(who: int, other: int) -> int:
+	return _meetings[_the_two(who, other)].first() if _meetings.has(_the_two(who, other)) else 0
+
+static func _the_two(who: int, other: int) -> Vector2i:
+	return Vector2i(mini(who, other), maxi(who, other))
+
+## The long car `who` is to go over the middle of its street from here on, or is not.
+func is_to_go_over(goes_over: bool, who: int) -> void:
+	if _long.has(who):
+		_long[who].go_over(goes_over)
+
+## Whether the long car `who` is to go over the middle of its street.
+func goes_over(who: int) -> bool:
+	return _long.has(who) and _long[who].goes_over()
 
 ## How much room, in px before and behind it, one of them is made with to the others.
 const KEEPS_FROM_ANOTHER := 200.0

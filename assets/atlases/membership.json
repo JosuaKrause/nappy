@@ -13698,7 +13698,7 @@
       ]
     },
     "vehicle_army_truck": {
-      "lifetime": "held for the life of the process: the army trucks drive from day 13 on and in the escape, and a page only some days draw is never read while she walks",
+      "lifetime": "held on days 13 and 14 and in the escape alone, from the start of the day or the boot on: the army trucks drive on no other day, and a page is never read while she walks",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"
