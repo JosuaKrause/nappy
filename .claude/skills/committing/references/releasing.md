@@ -58,7 +58,9 @@ deployed from, not the push's first parent, since a push whose deploy failed or 
 published nothing), the root is published alone, `rc/` forwarding to it,
 and the `assemble` job's summary says so, though the run shows `main`'s job red; on any other push
 the root is the one already live, so nothing new is published and the last build of `main` that
-worked stays at `/rc/`.
+worked stays at `/rc/`. **The page of the new game in Rust
+stands beside it at `/rc/next/`**, built by a job of its own (`build-new-game`) that nothing waits for the
+success of: where it fails, that page is missing and all else is published.
 
 **Publishing is a separate, deliberate act, and it needs its own go-ahead from the player in the
 current session**; the standing merge permission is not release permission. **Moving the root
