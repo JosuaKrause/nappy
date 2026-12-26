@@ -160,7 +160,133 @@ func run(of: RunState) -> Array[String]:
 	return [_named("data", _text(JSON.stringify(of.run_parts().run_data())))]
 
 
+## `HOUSE_DOORS_FORM` and `UPPER_WINDOWS_FORM`: the places along the houses' fronts, under `name`.
+func front_places(name: String, of: FrontPlaces) -> Array[String]:
+	return [_named(name, _list(of._feet, _place))]
+
+
+## `LOCATIONS_FORM`: the day's locations as dawn left them, before a unit draws, with what a draw is handed beside them.
+## `plans` are the day's plans, the list a location's and a draw's plans are named by, by their places in it.
+func locations(of: Array[Location], draw: UnitDraw, plans: Array[EventPlan], day_seed: int) -> Array[String]:
+	var found: Array[String] = []
+	for location in of:
+		found.append(_location(location, plans))
+	var among: Array[int] = []
+	for plan in draw._dawn:
+		among.append(_place_among(plan, plans))
+	return [
+		_named("day_seed", _whole(day_seed)),
+		_named("locations", "[%s]" % ",".join(found)),
+		_named("judged_among", _list(among, _whole)),
+		_named("rows", _list(draw._drawing._rows.keys(), _text)),
+	]
+
+
+## The row of a plan and all else a plan is (`PLAN_FORM`), for a unit's rows, none of which has a gate.
+func unit_row(plan: EventPlan, day: int) -> String:
+	return _placement(plan, [] as Array[GateState], day)
+
+
+## `DRAWN_UNIT_FORM`: one unit and what its draw placed. `rows` are the rows written by `unit_row()` as the draw ended,
+## `holds` which of them each of its locations got.
+func drawn_unit(unit: PlacementUnit, units: DayUnits, all: Array[Location], rows: Array[String],
+		holds: Array[String]) -> String:
+	var places: Array[int] = []
+	for location in unit.locations():
+		places.append(all.find(location))
+	var order := units.all()
+	var touching: Array[int] = []
+	for other in units.touching(unit):
+		touching.append(order.find(other))
+	return "{%s}" % ",".join([
+		_named("name", _text(unit.name())),
+		_named("kind", _text(str(PlacementGround.Kind.find_key(unit.kind())))),
+		_named("tiles", _cells(unit.tiles())),
+		_named("rank", _whole(unit._ranking())),
+		_named("view", _text(str(PlacementView.View.find_key(unit.view())))),
+		_named("locations", _list(places, _whole)),
+		_named("touching", _list(touching, _whole)),
+		_named("rows", "[%s]" % ",".join(rows)),
+		_named("holds", "[%s]" % ",".join(holds)),
+	])
+
+
+## `DRAWS_FORM`: every unit's draw, `units` written by `drawn_unit()` in the day's order, `order` the places of the
+## units as they drew, and the ground the walk's reach holds shut before the first draw and after the last.
+func draws(units: Array[String], order: Array[int], shut_by_dawn: Array, shut: Array) -> Array[String]:
+	return [
+		_named("units", "[%s]" % ",".join(units)),
+		_named("order", _list(order, _whole)),
+		_named("shut_by_dawn", _list(shut_by_dawn, _cell)),
+		_named("shut", _list(shut, _cell)),
+	]
+
+
+## `TAGS_FORM`: the places the run's tags may take, and the walls' cells they were chosen from.
+func tags(cells: Array[Vector2i], door: Vector2i, places: GraffitiPlaces) -> Array[String]:
+	var found: Array[String] = []
+	for index in places.size():
+		var look := places.look(index)
+		found.append("{%s}" % ",".join([
+			_named("tile", _cell(places._tiles[index])),
+			_named("sign", _text(str(GraffitiLook.Sign.find_key(look.which_sign())))),
+			_named("pair", _whole(look.pair())),
+			_named("shift", _bits(look.shift())),
+		]))
+	return [
+		_named("cells", _list(cells, _cell)),
+		_named("door", _cell(door)),
+		_named("places", "[%s]" % ",".join(found)),
+	]
+
+
+## `DRESSING_FORM`: the ground the day's garbage keeps off, and what lies on the city once it is put out.
+func dressing(kept_free: Array[Rect2], kept_open: Array[Rect2], sacks: Array, litter: Array[Litter.Placed],
+		tags_standing: int) -> Array[String]:
+	var found: Array[String] = []
+	for placed: GarbageSacks.Placed in sacks:
+		found.append("{%s}" % ",".join([
+			_named("picture", _text(str(placed.picture()))),
+			_named("at", _place(placed.at())),
+			_named("tile", _cell(placed.site().tile())),
+			_named("stops_her", _yes(placed.stops_her())),
+		]))
+	var loose: Array[String] = []
+	for piece in litter:
+		loose.append("[%s,%s]" % [_text(str(Litter.TEXTURES[piece.texture_index])), _place(piece.position)])
+	return [
+		_named("kept_free", _list(kept_free, _area)),
+		_named("kept_open", _list(kept_open, _area)),
+		_named("sacks", "[%s]" % ",".join(found)),
+		_named("litter", "[%s]" % ",".join(loose)),
+		_named("tags_standing", _whole(tags_standing)),
+	]
+
+
 # --------------------------------------------------------------------- pieces ---
+
+## `LOCATION_FORM`.
+func _location(location: Location, plans: Array[EventPlan]) -> String:
+	var segment := location.segment()
+	return "{%s}" % ",".join([
+		_named("kind", _text(str(Location.Kind.find_key(location.kind())))),
+		_named("street", _segment(segment) if segment != null else "null"),
+		_named("section", _whole(location._section)),
+		_named("tiles", _cells(location.tiles())),
+		_named("whole", _cells(location._whole)),
+		_named("center", _place(location.centre())),
+		_named("view", _text(str(PlacementView.View.find_key(location.view())))),
+		_named("available", _yes(location.is_available())),
+		_named("plan", _whole(_place_among(location._plan, plans)) if location._plan != null else "null"),
+	])
+
+
+## The place of `plan` in the day's plans; the recording stops where it is none of them.
+func _place_among(plan: EventPlan, plans: Array[EventPlan]) -> int:
+	var at := plans.find(plan)
+	if at < 0:
+		_rows.call("fail", "a plan dawn put on the ground is not among the day's plans: %s" % plan.row_id())
+	return at
 
 ## What `map` holds streets for, without what is held under a park fence's key: its third number is 2 or 3, which is
 ## no street's, so nothing it is held for is ever found.

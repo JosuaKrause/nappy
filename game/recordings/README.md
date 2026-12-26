@@ -14,14 +14,15 @@ classes, and change nothing of it.
   ([facts/README.md](facts/README.md)).
 - **`dawn/record.sh`** (with `record.gd`, `played_run.gd`, `dawn_file.gd` and `row_form.gd`) makes runs in the old game
   as `main` makes them and writes what each dawn gives, a file a result, in the forms of `facts/src/record/`:
-  `<result>-<seed>.json` for the city and `<result>-<seed>-<day>.json` for the rest, the city by `facts/city_file.gd`.
+  `<result>-<seed>.json` for what a run has once (the city, by `facts/city_file.gd`, and the places of its tags) and
+  `<result>-<seed>-<day>.json` for the rest.
   `dawn/record.sh --help` says how it is run. Each set is recorded twice and kept only where both are the same bytes.
   The small set is `crates/facts/tests/old_game/dawns/`, three days of each of two seeds, one of them on streets
-  of other sizes; the tests (`tests/old_game/dawns.rs` of `facts`) read another folder's with `DAWN_ANSWERS`. The
-  large set is the cities of the 200 seeds of `tests/test_generator.gd` and all fourteen days of 20 runs, 14 on seeds
-  of those and 6 on other sizes, outside the repository, with its checksums in `dawn/large.sha256`; `came.list` in it
-  counts what its days hold. Both recordings of the large set took 101 minutes where several Godot runs shared the
-  machine, those of the small set 12.
+  of other sizes; the tests (`tests/old_game/dawns.rs` of `facts`) read another folder's with `DAWN_ANSWERS`. They
+  hold that every day has every file, that each file is the one recorded under its name (`files.list`) and that its
+  fields are its form's. The large set is the cities of the 200 seeds of `tests/test_generator.gd` and all fourteen
+  days of 20 runs, 14 on seeds of those and 6 on other sizes, outside the repository, with its checksums in
+  `dawn/large.sha256`; `came.list` in it counts what its days hold.
 
 **What the files of `dawn/` hold that their names do not say:**
 
@@ -30,10 +31,23 @@ classes, and change nothing of it.
   stepped to the day.
 - `lesson-walk` is there for the days that have one and for no other.
 - `today-painted` is the ground as `repaint()` leaves it: it still holds the day before's held streets, soft seals and
-  tree pits, which the repaint clears none of; `today-closed` still holds its soft seals.
+  tree pits, which the repaint clears none of; `today-closed` still holds its soft seals and its seals' tree pits.
+- `house-doors` and `upper-windows` are what the houses say once they stand, as the walls and doors and the seals are
+  handed them.
+- `locations` is what the draw of the day's units starts from. `draws` is every unit's draw: the recorder's walk has no
+  end to its reach, so all of them draw as the day starts. A unit's rows are the same in whatever order they draw.
+- `dressing` is what lies on the city once the day is planned and every unit drawn. The plans it gives way to are the
+  `day-plan`'s and then each unit's rows of `draws`, in the order of `order`; the recorder stops where they and the
+  kept ground do not make the same sacks again. In a game she plays, far units draw later and the garbage gives way to
+  each as it does.
 - A run is a day won after the other: she touches the resistance's steps on every day, on every other day or never,
   settles on calm ground and goes home. Nothing ticks, and every event of a day is put in the world at its start, which
   is where a mark on the city is left.
+
+**What of a dawn has no file of its own.** `seals`: its answer is the plans of `day-plan` that are seals. `street-judge`
+and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone. The resistance's dawn: its wishes
+and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
+`day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the

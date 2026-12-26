@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Records the old game's dawns (the city, the ground at three moments, the lesson walk, the routes, the region's walls,
-# the fire streets, the closures, the day's plan and the run) as files in the forms of the crate `facts`.
+# Records the old game's dawns (the city, the ground at three moments, the lesson walk, the routes, the houses' doors
+# and windows, the region's walls, the fire streets, the closures, the day's plan, its units' draws, what lies on the
+# streets and the run) as files in the forms of the crate `facts`.
 #
 #   game/recordings/dawn/record.sh small             # the small set, checked in beside the tests of `facts`
 #   game/recordings/dawn/record.sh large <folder>    # the large set into a folder outside the repository
@@ -45,7 +46,7 @@ record() {
     local into="$1" log="$scratch/godot.log"
     mkdir -p "$into"
     if ! "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/dawn/record.gd -- \
-            "$set_name" "$into" >"$log" 2>&1 || grep -qE '^(SCRIPT )?ERROR' "$log"; then
+            "$set_name" "$into" --no-save >"$log" 2>&1 || grep -qE '^(SCRIPT )?ERROR' "$log"; then
         grep -E -A4 'ERROR|FAULT' "$log" | head -60 >&2
         echo "record.sh: the recording failed" >&2
         exit 1
@@ -71,7 +72,7 @@ if [[ "$set_name" == "large" ]]; then
         export LC_ALL=C
         while read -r seed _; do
             if [[ -e "run-$seed-1.json" ]]; then
-                printf '%s  run-%s\n' "$(sha256sum -- "city-$seed.json" ./*-"$seed"-*.json | sha256sum | cut -c1-64)" "$seed"
+                printf '%s  run-%s\n' "$(sha256sum -- "city-$seed.json" "tags-$seed.json" ./*-"$seed"-*.json | sha256sum | cut -c1-64)" "$seed"
             else
                 sha256sum -- "city-$seed.json"
             fi

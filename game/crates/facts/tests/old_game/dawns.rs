@@ -1,12 +1,13 @@
-//! The files the old game wrote of its dawns (`game/recordings/dawn/`), read back: every one holds its form's fields, in
-//! the form's order and no other, and is written by `base`'s JSON to the letter. Every city is read into a `CityMap` and
-//! every run into a `RunState`, which write the same file again; no other result has a reader yet.
+//! The files the old game wrote of its dawns (`game/recordings/dawn/`), read back: the set is whole, every file is the
+//! one recorded under its name, holds its form's fields, in the form's order and no other, and is written by `base`'s
+//! JSON to the letter. Every city is read into a `CityMap` and every run into a `RunState`, which write the same file
+//! again; no other result has a reader yet.
 
 use crate::files::{dawn_results, dawn_text};
-use base::{CitySizes, Json, OrderedMap, StreetLattice};
+use base::{CitySizes, Json, OrderedMap, StreetLattice, hash::hash_text};
 use facts::record::{
-    CITY_FORM, Dawn, FileHead, Form, RESULTS, RUN_FORM, Reading, Recorded, TODAY_FORM,
-    TODAY_MOMENTS, Written, read_file, write_file,
+    CITY_FORM, Dawn, FileHead, Form, LESSON_WALK_FORM, RESULTS, RUN_FORM, Reading, Recorded,
+    TAGS_FORM, TODAY_FORM, TODAY_MOMENTS, Written, read_file, write_file,
 };
 use facts::{CityMap, RunState};
 use rows::EventCatalogue;
@@ -129,6 +130,90 @@ fn sizes_of_the_seeds() -> Vec<(i64, CitySizes)> {
             (seed.parse().expect("a seed"), CitySizes::read(&asked))
         })
         .collect()
+}
+
+/// What the files of the names `names` lack to be a whole set over the seeds `seeds` of its list: each seed its city,
+/// each seed with a day its tags, and each day that has any file every result of a day. A lesson walk is there for the
+/// days that have one alone.
+fn missing(names: &[String], seeds: &[i64]) -> Vec<String> {
+    let found: BTreeSet<(String, i64, i64)> = names.iter().map(|name| named(name)).collect();
+    let days: BTreeSet<(i64, i64)> = found
+        .iter()
+        .filter(|(_, _, day)| *day != 0)
+        .map(|(_, seed, day)| (*seed, *day))
+        .collect();
+    let mut wanted: Vec<(&str, i64, i64)> = Vec::new();
+    for &seed in seeds {
+        wanted.push((CITY_FORM.name, seed, 0));
+    }
+    let played: BTreeSet<i64> = days.iter().map(|(seed, _)| *seed).collect();
+    for seed in played {
+        wanted.push((CITY_FORM.name, seed, 0));
+        wanted.push((TAGS_FORM.name, seed, 0));
+    }
+    let of_a_day = RESULTS
+        .iter()
+        .map(|form| form.name)
+        .filter(|name| {
+            ![
+                CITY_FORM.name,
+                TAGS_FORM.name,
+                TODAY_FORM.name,
+                LESSON_WALK_FORM.name,
+            ]
+            .contains(name)
+        })
+        .chain(TODAY_MOMENTS);
+    for result in of_a_day {
+        wanted.extend(days.iter().map(|&(seed, day)| (result, seed, day)));
+    }
+    wanted
+        .into_iter()
+        .filter(|&(result, seed, day)| !found.contains(&(result.to_owned(), seed, day)))
+        .map(|(result, seed, day)| format!("{result}, seed {seed}, day {day}"))
+        .collect()
+}
+
+#[test]
+fn a_set_lacks_what_one_of_its_days_lacks() {
+    let mut names: Vec<String> = RESULTS
+        .iter()
+        .map(|form| form.name)
+        .filter(|name| ![CITY_FORM.name, TAGS_FORM.name, TODAY_FORM.name].contains(name))
+        .chain(TODAY_MOMENTS)
+        .map(|result| format!("{result}-7-3.json"))
+        .collect();
+    names.extend(["city-7.json".to_owned(), "tags-7.json".to_owned()]);
+    assert_eq!(missing(&names, &[7]), Vec::<String>::new());
+    assert_eq!(missing(&names, &[7, 8]), ["city, seed 8, day 0"]);
+    names.retain(|name| name != "closures-7-3.json" && name != "lesson-walk-7-3.json");
+    names.retain(|name| name != "tags-7.json");
+    assert_eq!(
+        missing(&names, &[7]),
+        ["tags, seed 7, day 0", "closures, seed 7, day 3"]
+    );
+}
+
+#[test]
+fn every_seed_and_day_has_every_result() {
+    let seeds: Vec<i64> = sizes_of_the_seeds().iter().map(|(seed, _)| *seed).collect();
+    assert_eq!(missing(&dawn_results(), &seeds), Vec::<String>::new());
+}
+
+#[test]
+fn every_file_is_the_one_recorded_under_its_name() {
+    let recorded: Vec<(String, i64)> = dawn_text("files.list")
+        .lines()
+        .map(|line| {
+            let (name, hash) = line.split_once(' ').expect("a name and its hash");
+            (name.to_owned(), hash.parse().expect("a hash is a number"))
+        })
+        .collect();
+    let names: Vec<&str> = recorded.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(names, dawn_results(), "the files of the set");
+    for (name, hash) in &recorded {
+        assert_eq!(hash_text(&dawn_text(name)), *hash, "{name}");
+    }
 }
 
 #[test]

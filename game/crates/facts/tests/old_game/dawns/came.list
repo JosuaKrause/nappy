@@ -1,23 +1,28 @@
-closure CORDON 4
+a burning building 1
+closure CORDON 2
 closure CRANE 1
-closure CRASH 2
-closure FALLEN_TREE 1
-closure RUBBLE 3
-days with a region door 2
-days with a region wall 2
+closure CRASH 1
+closure FALLEN_TREE 2
+closure PARK 8
+closure ROADWORKS 1
+closure RUBBLE 2
+days a house may burn 1
+days with a region door 3
+days with a region wall 3
 lesson walks 2
-seal barricade 30
-seal burnt_out_car 334
-seal burst_water_main 82
-seal cafe_tables 194
-seal car_accident 60
-seal collapsed_frontage 43
-seal construction 128
-seal delivery_van 145
-seal fallen_tree 3
-seal market_stall 205
-seal moving_van 176
-seal scaffolding 61
-seal skip 123
-seal works_fence 7
-steps touched 8
+sacks and heaps 2547
+seal barricade 11
+seal burnt_out_car 174
+seal burst_water_main 93
+seal cafe_tables 159
+seal car_accident 55
+seal collapsed_frontage 24
+seal construction 137
+seal delivery_van 125
+seal fallen_tree 7
+seal market_stall 202
+seal moving_van 171
+seal scaffolding 63
+seal skip 121
+seal works_fence 4
+steps touched 6

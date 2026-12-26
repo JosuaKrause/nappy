@@ -4,10 +4,15 @@ extends RefCounted
 ## `DayDirector` and ended as a day won, so the next dawn is made from what the run has done: the steps she touched,
 ## the calm ground she settled on, the one-shots it spent and the marks its events left.
 ##
-## Each result is written where the next one reads it, not at the end of the day. Four stand-ins of the game's own
+## Each result is written where the next one reads it, not at the end of the day. Five stand-ins of the game's own
 ## classes are what look in, each doing what its class does and saying that it was asked: the tutorial's walks (asked
 ## once the ground is repainted), the day's streets (told the routes, the region, the fires and the closures, and asked
-## for the fire streets before and after the seals) and the day planner (which answers the day's plan).
+## for the fire streets before and after the seals), the day planner (which answers the day's plan), the bags of the
+## day's units (asked as each unit starts its draw) and the listener told of each row put down (asked before the
+## garbage makes way for it).
+##
+## **Every unit of a day is drawn at its start**, since the stream radius is without end, in the order a walk would take
+## them in were she everywhere at once. What each unit draws is the same in whatever order (`UnitDraw`).
 ##
 ## **Nothing ticks.** The city and all that stands in it are processed by no frame, so what a run does is what its days'
 ## starts and ends do. Every event of a day is put in the world at its start (`EventManager.stream_within(INF)`), which
@@ -53,8 +58,19 @@ class Planner extends DayPlanner:
 	func plan(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[String]) -> DayPlanner.Plan:
 		on_start.call()
 		var made := super(spec, rng, consumed)
-		on_planned.call(made)
+		# The seed a day's units are drawn from (`DawnContext.day_seed()`).
+		on_planned.call(made, rng.seed)
 		return made
+
+
+class Bags extends UnitBags:
+	var inner: UnitBags
+	var on_asked := Callable()
+
+	## Overrides UnitBags.bag_for.
+	func bag_for(unit: PlacementUnit) -> ViewBag:
+		on_asked.call(unit)
+		return inner.bag_for(unit)
 
 
 ## The city that stands, answered as the day's world, she put down where `main` puts her: just out of her door.
@@ -101,6 +117,19 @@ var _rows: RowForm
 var _file: DawnFile
 var _planning := false
 var _fire_asks := 0
+## The day's plan while its units draw, and null where the day's files are not written.
+var _plan: DayPlanner.Plan
+## The houses' doors and upper windows as the region plan was handed them.
+var _fronts_handed: Array = []
+## The units in the order they drew, and of each the rows it drew and which of them each of its places got, written.
+var _order: Array[PlacementUnit] = []
+var _drawn := {}
+## Dawn's plans as the planner answered them: the walk takes the same list and adds what the units draw to it.
+var _dawn_plans: Array[EventPlan] = []
+## What stood on each location before a unit drew.
+var _at_dawn: Array[EventPlan] = []
+var _shut_by_dawn: Array = []
+var _dressed := false
 
 
 ## Makes the run of `seed_value` on the game's sizes with those of `asked` in their place, and writes its city into
@@ -164,6 +193,12 @@ func open(tree: SceneTree, folder: String, seed_value: int, asked: Dictionary, w
 	var events := _simulation.events()
 	# No clock the game reads by the time a machine takes: the events' work ahead has a budget of it.
 	events.use_clock(func() -> int: return 0, func() -> int: return 0)
+	# As the builder has it, the garbage makes way for a row put down; the recorder looks before it does.
+	events.use_row_listener(_on_a_row_put_down)
+	var posters := _simulation.poster_walls()
+	var door := _city.map().home_tile()
+	_store("tags-%d.json" % _seed, _file.file("tags", _seed, 0,
+			_file.tags(posters.cells_for_tags(), door, posters._graffiti._places)))
 	var planner := Planner.new(events.world)
 	planner.on_start = _on_planning_starts
 	planner.on_planned = _on_planned
@@ -216,6 +251,8 @@ func open(tree: SceneTree, folder: String, seed_value: int, asked: Dictionary, w
 func play(day: int) -> void:
 	_day = day
 	_writes = _write_days.is_empty() or _write_days.has(day)
+	_plan = null
+	_dressed = false
 	_record("run", _file.run(_run))
 	var director := DayDirector.new(_run.calendar(), _run.facts(), _run.attempt_spend())
 	director.use_the_world(null, _resistance, _clock)
@@ -226,6 +263,8 @@ func play(day: int) -> void:
 	var errors := director.start(spec)
 	for error in errors:
 		faults.append("seed %d day %d: %s" % [_seed, day, error])
+	_finish_the_draws()
+	_record_the_dressing()
 	if _policy == "all" or (_policy == "every other day" and day % 2 == 1):
 		_touch_the_steps_on_offer()
 	_settle()
@@ -259,6 +298,10 @@ func _on_streets_begun() -> void:
 		_record("lesson-walk", _file.lesson_walk(walk))
 		_count("lesson walks")
 	_record("routes", _file.routes(_streets.route_tree()))
+	var fronts := _city.fronts()
+	_fronts_handed = [fronts.house_doors()._feet, fronts.upper_windows()._feet]
+	_record("house-doors", _file.front_places("doors", fronts.house_doors()))
+	_record("upper-windows", _file.front_places("windows", fronts.upper_windows()))
 	_record("region-plan", _file.region_plan(_streets.region_plan(), _day))
 	var fires := _streets.fire_streets()
 	_record("fires", _file.fires(fires))
@@ -276,6 +319,9 @@ func _on_streets_begun() -> void:
 func _on_planning_starts() -> void:
 	_planning = true
 	_fire_asks = 0
+	var fronts := _city.fronts()
+	if _fronts_handed != [fronts.house_doors()._feet, fronts.upper_windows()._feet]:
+		faults.append("seed %d day %d: the seals are handed other doors or windows than the region plan" % [_seed, _day])
 
 
 func _on_fire_streets_asked() -> void:
@@ -288,7 +334,7 @@ func _on_fire_streets_asked() -> void:
 		_record("today-sealed", _file.today(_city.map()))
 
 
-func _on_planned(plan: DayPlanner.Plan) -> void:
+func _on_planned(plan: DayPlanner.Plan, day_seed: int) -> void:
 	_planning = false
 	if _fire_asks != 2:
 		faults.append("seed %d day %d: the planner asked for the fire streets %d times, not twice"
@@ -299,6 +345,134 @@ func _on_planned(plan: DayPlanner.Plan) -> void:
 			_count("seal %s" % placed.row_id())
 		if placed.row_id() == "burning_building":
 			_count("a burning building")
+	_watch_the_draws(plan, day_seed)
+
+
+## Writes what a unit's draw of `plan` starts from, and has the draws of this day looked at as they happen. No unit has
+## drawn yet: the walk's start, after this, draws them.
+func _watch_the_draws(plan: DayPlanner.Plan, day_seed: int) -> void:
+	_order.clear()
+	_drawn.clear()
+	_at_dawn.clear()
+	var draw := plan.unit_draw()
+	if draw == null:
+		faults.append("seed %d day %d: a day with no units to draw" % [_seed, _day])
+		return
+	if not _writes:
+		return
+	_plan = plan
+	_dawn_plans = plan.placements().duplicate()
+	for unit in draw.units().all():
+		if unit.is_drawn():
+			faults.append("seed %d day %d: %s drew before the walk started" % [_seed, _day, unit.name()])
+	var all := plan.locations().all()
+	for location in all:
+		_at_dawn.append(location._plan)
+	_record("locations", _file.locations(all, draw, plan.placements(), day_seed))
+	var bags := Bags.new()
+	bags.inner = draw._bags
+	bags.on_asked = _on_a_unit_draws
+	draw._bags = bags
+
+
+## A unit starts its draw: the one before it has recorded its own.
+func _on_a_unit_draws(unit: PlacementUnit) -> void:
+	if _order.is_empty():
+		_shut_by_dawn = _simulation.events()._walk_events.reach().shut().keys()
+	else:
+		_take_the_draw(_order.back())
+	if not unit.beats().is_empty():
+		faults.append("seed %d day %d: %s draws round a beat her walk laid" % [_seed, _day, unit.name()])
+	_order.append(unit)
+
+
+## Writes down what `unit` has just drawn.
+func _take_the_draw(unit: PlacementUnit) -> void:
+	var rows := unit.drawn()
+	var written: Array[String] = []
+	for row in rows:
+		written.append(_file.unit_row(row, _day))
+	var all := _plan.locations().all()
+	var holds: Array[String] = []
+	for location in unit.locations():
+		var held: EventPlan = location._plan
+		if held == null or held == _at_dawn[all.find(location)]:
+			holds.append("null")
+			continue
+		var at := rows.find(held)
+		if at < 0:
+			faults.append("seed %d day %d: %s holds a plan it did not draw" % [_seed, _day, unit.name()])
+		holds.append(str(at))
+	_drawn[unit.name()] = [written, holds]
+
+
+## Writes the draws of the day, once the walk has started.
+func _finish_the_draws() -> void:
+	if _plan == null or _order.is_empty():
+		if _plan != null:
+			faults.append("seed %d day %d: no unit drew at the walk's start" % [_seed, _day])
+		return
+	_take_the_draw(_order.back())
+	var units := _plan.unit_draw().units()
+	var all := _plan.locations().all()
+	var written: Array[String] = []
+	for unit in units.all():
+		if not _drawn.has(unit.name()):
+			faults.append("seed %d day %d: %s did not draw" % [_seed, _day, unit.name()])
+			return
+		written.append(_file.drawn_unit(unit, units, all, _drawn[unit.name()][0], _drawn[unit.name()][1]))
+	# The walk's plans are dawn's and then each unit's in the order drawn, which is what the garbage was handed.
+	var walk := _simulation.events().plans()
+	var expected := _plans_of_the_walk()
+	if walk.size() < expected.size() or walk.slice(0, expected.size()) != expected:
+		faults.append("seed %d day %d: the walk's plans are not dawn's and then the units'" % [_seed, _day])
+	var order: Array[int] = []
+	var every := units.all()
+	for unit in _order:
+		order.append(every.find(unit))
+	_record("draws", _file.draws(written, order, _shut_by_dawn, _simulation.events()._walk_events.reach().shut().keys()))
+
+
+## Dawn's plans and then what each unit drew, in the order the units drew.
+func _plans_of_the_walk() -> Array[EventPlan]:
+	var found: Array[EventPlan] = _dawn_plans.duplicate()
+	for unit in _order:
+		found.append_array(unit.drawn())
+	return found
+
+
+## A row is put down after dawn: the garbage is written as it was put out, and then makes way, as the builder has it.
+func _on_a_row_put_down(plan: EventPlan) -> void:
+	if _city._sacks != null:
+		_record_the_dressing()
+	_city.make_way_for(plan)
+
+
+## Writes what lies on the city, once a day. The ground it keeps off and the walk's plans make the same sacks again, or
+## the recording stops.
+func _record_the_dressing() -> void:
+	if _dressed or _plan == null:
+		return
+	_dressed = true
+	var fronts := _city.fronts()
+	var kept_free: Array[Rect2] = fronts.doorways() + _city._ground_shut_off
+	var kept_open: Array[Rect2] = []
+	if _day >= GarbageSacks.LARGE_DAY:
+		kept_open = fronts.sheet_ground()
+	var sacks := _city._garbage.keys()
+	var map := _city.map()
+	var again := GarbageSacks.new(map, _day, TakenGround.new(map, _plans_of_the_walk(), kept_free, kept_open))
+	var made: Array = []
+	for placed in again.put_out(_city._garbage_sites()):
+		made.append([placed.picture(), placed.at()])
+	var stood: Array = []
+	for placed: GarbageSacks.Placed in sacks:
+		stood.append([placed.picture(), placed.at()])
+	if made != stood:
+		faults.append("seed %d day %d: the sacks do not follow from the plans and the ground kept" % [_seed, _day])
+	var tags_standing: int = _simulation.poster_walls()._graffiti.standing()
+	_record("dressing", _file.dressing(kept_free, kept_open, sacks, _city._decals._placed, tags_standing))
+	_count("sacks and heaps", sacks.size())
 
 
 # ------------------------------------------------------------------- the day's end ---
@@ -351,6 +525,6 @@ func _store(file_name: String, text: String) -> void:
 	file.close()
 
 
-func _count(what: String) -> void:
+func _count(what: String, more := 1) -> void:
 	if _writes:
-		came[what] = int(came.get(what, 0)) + 1
+		came[what] = int(came.get(what, 0)) + more

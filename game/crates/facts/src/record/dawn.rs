@@ -6,13 +6,19 @@
 //! | `today-painted` | the city, the run's blocks (`CityState`), what she used | `Today::repaint()`, here | `Today` |
 //! | `lesson-walk` | the city, the day | `routes` | `TutorialRoute` |
 //! | `routes` | `today-painted`, the lesson walk | `routes` | `RouteTree` with its `Corridor` |
-//! | `region-plan` | `today-painted`, the routes | `closures-and-regions`, with `plan::barriers` | `RegionPlan` |
+//! | `house-doors` | the city's buildings as the day dresses them | `houses` | `base::FrontPlaces` |
+//! | `upper-windows` | the city's buildings as the day dresses them | `houses` | `base::FrontPlaces` |
+//! | `region-plan` | `today-painted`, the routes, the houses' doors | `closures-and-regions`, with `plan::barriers` | `RegionPlan` |
 //! | `fires` | `today-painted`, the routes, the walls and doors | `closures-and-regions` | `FireStreets` |
 //! | `closures` | `today-painted` and all of the above | `closures-and-regions` | `Vec<RoadClosure>` |
 //! | `today-closed` | the closures taken out, their streets, the walls', the doors' and the home's held | `Today`, here | `Today` |
-//! | (no file: in the day's plan) the seals | `today-closed` and all of the above | `seals` | plans in the `DayPlan` |
+//! | (no file: in the day's plan) the seals | `today-closed`, the houses' doors and windows, all of the above | `seals` | plans in the `DayPlan` |
 //! | `today-sealed` | the seals' streets held, their soft tiles marked | `Today`, here | `Today` |
 //! | `day-plan` | `today-sealed` and all of the above, the resistance's wishes | `dawn-phases` | `DayPlan` |
+//! | `locations` | the day's plan as dawn answers it | `dawn-phases` | `plan::Location`, one each |
+//! | `draws` | `locations`, the day's plan, the routes | `dawn-draws` | plans in the `DayPlan` |
+//! | `tags` | the walls' cells, once a run | `city-dressing` | the part's own |
+//! | `dressing` | the day's plan, the draws, the houses' doorways, the closures' ground | `city-dressing` | the part's own |
 //! | `run` | | `day-flow` | `RunState` |
 //!
 //! **`today` is written once for each moment it is read at** (`TODAY_MOMENTS`), since a part that read the ground from after
