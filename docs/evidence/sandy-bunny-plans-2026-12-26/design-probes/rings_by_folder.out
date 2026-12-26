@@ -1,0 +1,26 @@
+ring 0
+    37 scripts   4457 lines  events/model
+    19 scripts   4478 lines  routes
+    18 scripts   1211 lines  events/model/street_rules
+    16 scripts    799 lines  events/model/dawn_phases
+    11 scripts   3503 lines  city
+     1 scripts     85 lines  crowd
+     1 scripts    358 lines  world
+ring 1
+    26 scripts   6676 lines  events/simulation
+    25 scripts   3451 lines  events/simulation/views
+    20 scripts   2146 lines  events/simulation/behaviours
+     7 scripts   3982 lines  resistance
+     1 scripts    358 lines  city
+ring 2
+    20 scripts   5184 lines  crowd
+ring 3
+     8 scripts    915 lines  city
+     4 scripts    204 lines  world
+ring 4
+     6 scripts   2781 lines  events/data
+     4 scripts    470 lines  events/data/parts
+     1 scripts    277 lines  day
+ring 5
+     3 scripts   1998 lines  dev
+     2 scripts    712 lines  city

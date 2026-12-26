@@ -7,7 +7,7 @@ use std::rc::Rc;
 use crate::catalogue_rows::{self, Writing};
 use crate::event_def::Look;
 use crate::pursuit_spec::Start;
-use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, PursuitSpec, TakeSpec, WarningSpec};
+use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, TakeSpec, WarningSpec};
 use base::GroundShape;
 
 /// The id of the burnt-shell row, and the `run.attempt_spend().scars()` id day 3's fire leaves
@@ -244,6 +244,36 @@ pub const VAN_TELEGRAPH: f64 = 4.4;
 /// roads has a picture of its own (`BarrierKit::boom()`).
 pub const CHECKPOINT_BOOM_RADIUS: f64 = 12.0;
 
+/// Which man gets out of a vehicle: what tells one of [`EventCatalogue::man_out_of`]'s rows from another.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct ManOutOf {
+    on_foot: &'static str,
+    catch_is_a_stop: bool,
+    keeps_his_least_gap: bool,
+    warns_by_his_hand_alone: bool,
+    takes_a_passer_by: bool,
+    counted_as: &'static str,
+    catch_named_as: &'static str,
+}
+
+impl ManOutOf {
+    fn of(on_foot: &EventDef, vehicle: &EventDef) -> Self {
+        Self {
+            on_foot: on_foot.id(),
+            catch_is_a_stop: vehicle.presses_by_its_men(),
+            keeps_his_least_gap: vehicle.keeps_its_mens_least_gap(),
+            warns_by_his_hand_alone: vehicle.its_man_warns_by_his_raised_hand_alone(),
+            takes_a_passer_by: vehicle.takes_a_passer_by_by().is_some(),
+            counted_as: vehicle.counts_its_men_as(),
+            catch_named_as: if vehicle.names_its_mens_catch() {
+                vehicle.id()
+            } else {
+                ""
+            },
+        }
+    }
+}
+
 /// Every event in the game, defined in code: reviewable in a diff, validated on load, and assertable over the
 /// whole catalogue in a test. See docs/EVENTS.md for the catalogue table and the reasoning behind each row.
 #[derive(Clone, Debug)]
@@ -264,28 +294,9 @@ pub struct EventCatalogue {
     escape_van: Rc<EventDef>,
     lesson_dog: Rc<EventDef>,
     task_guard: Rc<EventDef>,
-    /// Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id, whether his
-    /// catch is a stop, whether he keeps his least gap and whether he warns by his raised hand alone. See
-    /// `man_out_of()`.
+    /// The pursuer on foot as he gets out of each vehicle there is. See `man_out_of()`.
+    men_out_of_vehicles: OrderedMap<ManOutOf, Rc<EventDef>>,
     task_guard_sent: Rc<EventDef>,
-    /// **What an explosion leaves in the road, one lane wide**, and it stays there for the rest of the sequence
-    /// like `impact_crater`: `duration` 0, silent, solid, and its radii `barricade`'s for the same reason as
-    /// that row's.
-    ///
-    /// **One lane, so the trucks come past it** *(minty-lemur #785: what she meets in the escape is trucks
-    /// first, then explosions; craters already there when she walks towards them; PLAYTEST-50: impact craters
-    /// of various sizes, 1x1, 2x2 and 3x3 tiles)*. A burst goes off on a road tile, the middle of one lane of
-    /// its street's two, and `impact_crater_1x1.svg` is 32px across, so `point(16)` covers the middle of that
-    /// lane's tile and of no other (`GroundShape::tiles_under()`): the other lane stays a car's, and a truck
-    /// sent down her street drives round the hole in it (`WayOn::driven()`) where a crater across the whole
-    /// road would refuse every truck for the streets either side of it. She walks round it as round any body.
-    /// The 2x2 crater stays where no truck drives: across the streets the escape seals (`SealPlanner`'s
-    /// `finale_craters`, `impact_crater`).
-    ///
-    /// **The body is the picture**, as `impact_crater`'s: `point(16)` is half the picture's width, so the
-    /// ground she cannot walk on is the hole she can see. Built once, so the row the explosion leaves
-    /// (`Aftermath::then()`) is this catalogue's own `lane_crater`, the very row `by_id()` answers.
-    the_lane_crater: Rc<EventDef>,
 }
 
 impl EventCatalogue {
@@ -300,7 +311,9 @@ impl EventCatalogue {
     /// It stops the program on a row that `EventDef::validate()` has anything to say of.
     pub fn new(chargers: &ChargerTiming, lattice: &Rc<StreetLattice>) -> Self {
         let lattice = Rc::clone(lattice);
+        let lane_crater = catalogue_rows::build_lane_crater(&lattice);
         let writing = Writing {
+            lane_crater: &lane_crater,
             lattice: &lattice,
             chargers,
         };
@@ -355,17 +368,30 @@ impl EventCatalogue {
         sent_draft.id = "task_guard_sent";
         sent_draft.warning = sent.warning().badged_for(tuning::WARNING_ALONE_MAX);
         sent_draft.counts_charges_as = "task_guard";
-        let the_lane_crater = catalogue_rows::build_lane_crater(writing);
+        let escape_van = van.build();
+        let mut men_out_of_vehicles = OrderedMap::new();
+        let on_foot = ["policeman_giving_chase", "guardsman_giving_chase"].map(find);
+        for vehicle in all.iter().chain(hot.values()).chain([&escape_van]) {
+            if !vehicle.investigates() && vehicle.takes_a_passer_by_by().is_none() {
+                continue;
+            }
+            for man in &on_foot {
+                let which = ManOutOf::of(man, vehicle);
+                if men_out_of_vehicles.get(&which).is_none() {
+                    men_out_of_vehicles.insert(which, Self::out_of(man, vehicle));
+                }
+            }
+        }
         Self {
             chargers: chargers.clone(),
             building_fire: fire.build(),
             building_rat: rat.build(),
             explosion_outside: bang.build(),
-            escape_van: van.build(),
+            escape_van,
+            men_out_of_vehicles,
             lesson_dog: lesson.build(),
             task_guard: guard.build(),
             task_guard_sent: sent_draft.build(),
-            the_lane_crater,
             all,
             hot,
             lattice,
@@ -634,20 +660,10 @@ impl EventCatalogue {
     ///
     /// A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
     pub fn man_out_of(&self, vehicle: &EventDef, spec: &DaySpec) -> Rc<EventDef> {
-        let named = if vehicle.names_its_mens_catch() {
-            vehicle.id()
-        } else {
-            ""
-        };
-        Self::out_of(
-            &self.on_foot_on(spec),
-            vehicle.presses_by_its_men(),
-            vehicle.keeps_its_mens_least_gap(),
-            vehicle.its_man_warns_by_his_raised_hand_alone(),
-            vehicle.takes_a_passer_by_by().as_ref(),
-            vehicle.counts_its_men_as(),
-            named,
-        )
+        let on_foot = self.on_foot_on(spec);
+        self.men_out_of_vehicles
+            .get(&ManOutOf::of(&on_foot, vehicle))
+            .map_or_else(|| Self::out_of(&on_foot, vehicle), Rc::clone)
     }
 
     /// **Day 13's task guard, sent at her from out of her view**
@@ -664,27 +680,14 @@ impl EventCatalogue {
 }
 
 impl EventCatalogue {
-    fn writing(&self) -> Writing<'_> {
-        Writing {
-            lattice: &self.lattice,
-            chargers: &self.chargers,
-        }
-    }
-
     /// The man a vehicle lets out, made from the man on foot with what the vehicle's row says of him.
     #[allow(clippy::too_many_arguments)] // one line each of what a vehicle says of its man
-    fn out_of(
-        on_foot: &Rc<EventDef>,
-        stops: bool,
-        keeps_his_gap: bool,
-        hand_alone: bool,
-        take: Option<&TakeSpec>,
-        counted_as: &'static str,
-        named_as: &'static str,
-    ) -> Rc<EventDef> {
+    /// The man `vehicle` lets out, made from the pursuer on foot.
+    fn out_of(on_foot: &EventDef, vehicle: &EventDef) -> Rc<EventDef> {
+        let which = ManOutOf::of(on_foot, vehicle);
         let mut draft = on_foot.redraft();
         let warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX);
-        draft.warning = if hand_alone {
+        draft.warning = if which.warns_by_his_hand_alone {
             warning.by_the_raised_hand_alone()
         } else {
             warning
@@ -694,26 +697,26 @@ impl EventCatalogue {
             .expect("a man on foot pursues")
             .starting_by(Start::SetsOffBesideHer)
             .standing();
-        if stops {
+        if which.catch_is_a_stop {
             draft.lethal = LethalSpec::none();
             chase = chase.stopping_her_for(OFFICER_STOP_EXCITEMENT);
         }
-        if let Some(take) = take {
+        if let Some(take) = vehicle.takes_a_passer_by_by() {
             draft.lethal = LethalSpec::none();
             draft.body = on_foot.body().walked_into();
-            chase = chase.after_a_passer_by(take);
+            chase = chase.after_a_passer_by(&take);
         }
-        if keeps_his_gap {
+        if which.keeps_his_least_gap {
             chase = chase.let_out_no_nearer_than(base::pursuit::least_gap_beside_her(
                 on_foot.standoff_reach(),
             ));
         }
         draft.pursuit = Some(chase);
-        if !counted_as.is_empty() {
-            draft.counts_charges_as = counted_as;
+        if !which.counted_as.is_empty() {
+            draft.counts_charges_as = which.counted_as;
         }
-        if !named_as.is_empty() {
-            draft.catch_named_as = named_as;
+        if !which.catch_named_as.is_empty() {
+            draft.catch_named_as = which.catch_named_as;
         }
         draft.build()
     }

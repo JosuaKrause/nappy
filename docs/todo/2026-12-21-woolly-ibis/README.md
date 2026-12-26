@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # woolly-ibis — The route rig walks in a loop at a checkpoint's hut, and a probe calls open streets shut · filed 2026-12-21
 

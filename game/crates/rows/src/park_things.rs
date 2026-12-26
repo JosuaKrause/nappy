@@ -341,7 +341,8 @@ pub fn gatepost_at(links: i64, long: f64) -> Vec2 {
     } else {
         POST_FROM_THE_GAP_ACROSS
     };
-    toward * (long * 0.5 - from_the_gap)
+    // The old length is a whole number of px, so a fraction is cut off.
+    toward * ((long as i64) as f64 * 0.5 - from_the_gap)
 }
 
 /// What the hedge on that tile throws on its own tile and on those beside it. No two pieces' lie over each

@@ -378,12 +378,20 @@ pub const BODY_CHANGE_FORM: Form = Form {
             W::YesNo,
             "spans() is ROAD and the catalogue's is not",
         ),
+        field(
+            "vehicle",
+            W::Maybe(&W::Text),
+            "the one of vehicles(), where the catalogue's row may be any of several: a car of a row of burnt-out cars; null where they are the same",
+        ),
     ],
 };
 
-/// The row a plan stands with. A seal, a wall, a door and a heated row are copies that keep the id, so the row is
-/// made again: `by_id(id)`, `heated(level)`, then its redraft with every part below put in. **The recorder stops on a row
-/// that still differs from what this makes again**, so that a change nobody named here is found at the first file.
+/// The row a plan stands with. A seal, a wall, a door, a heated row and a row with the notice of its day are copies that
+/// keep the id, so the row is made again: `by_id(id)`, `heated(level)`, `for_day(day)` where `notice_of_the_day` says so,
+/// with the day of the file, then its redraft with every part below put in. **The recorder stops on a row that still
+/// differs from what this makes again**, so that a change nobody named here is found at the first file. It compares the
+/// two as they stand at the plan's place (`EventDef.on_the_street_at()`): a row read off a plan is already fitted to its
+/// street, and a seal moved along its street is made from such a row.
 pub const ROW_FORM: Form = Form {
     name: "row",
     old: "EventDef",
@@ -393,6 +401,11 @@ pub const ROW_FORM: Form = Form {
             "level",
             W::Whole,
             "the level whose EventCatalogue.at_heat() copy it is or was redrafted from, 0 for none",
+        ),
+        field(
+            "notice_of_the_day",
+            W::YesNo,
+            "notice() is that of for_day(day) and not the catalogue's",
         ),
         field("lane", W::Named("EventDef.Pavement"), "sidewalk_lane()"),
         field(

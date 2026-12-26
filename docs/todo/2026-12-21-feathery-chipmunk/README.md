@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # feathery-chipmunk — In the morning nobody is on a precinct's middle lanes · filed 2026-12-21
 
