@@ -1,7 +1,7 @@
 extends "city_file.gd"
 ## A day's routes and a lesson day's walk as JSON, in the forms `ROUTES_FORM` and `LESSON_WALK_FORM` of
 ## `game/crates/facts/src/record/forms.rs`: what the new game's part `routes` will hand to `RouteTree::grown()` and
-## `TutorialRoute::laid()`.
+## `TutorialRoute::laid()`. A walk is written without the form's `slots`, which `walk()` leaves out.
 
 
 func routes(tree: RouteTree) -> String:

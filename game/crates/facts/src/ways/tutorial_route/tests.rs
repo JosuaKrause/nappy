@@ -308,6 +308,26 @@ fn an_end_cell_beside_the_last_box_is_stepped_out_to_across_it() {
     }
 }
 
+/// The end cell under the middle of the box, with ground of the box past it on both sides.
+#[test]
+fn an_end_cell_under_the_last_box_is_stepped_out_to_along_it() {
+    let map = draft().finish();
+    let mut laid = first_walk(&map);
+    let last_box = map.lattice().box_rect(Cell::new(3, 3));
+    let end = CellRect::new(last_box.position.x + 2, last_box.end().y, 2, 2);
+    laid.units.last_mut().expect("it has units").rect = end;
+    let route = TutorialRoute::laid(laid, &map);
+    assert!(end.end().x < last_box.end().x);
+    for tile in last_box.cells() {
+        let toward = match tile.x {
+            x if x < end.position.x => Cell::RIGHT,
+            x if x >= end.end().x => Cell::LEFT,
+            _ => Cell::DOWN,
+        };
+        assert_eq!(route.way_to_park(tile), toward, "{tile:?}");
+    }
+}
+
 #[test]
 fn a_walk_with_no_end_cell_stops_in_its_last_box() {
     let map = draft().finish();
