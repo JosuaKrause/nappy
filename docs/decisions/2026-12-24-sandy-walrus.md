@@ -34,4 +34,4 @@ The first street always runs across the screen, where the picture reaches furthe
 
 - "tutorial's first obstacle is a truck, new -- yes that's good" (inbox #2881 in plush-hedgehog): said of the picture of day 1's first street, under the question "is it clear at once that she has to cross there?". A yes: the van stays as built.
 
-The review item that asked it closes with this. Its other questions are not answered by those words and stay as built, open to what they find when playing: whether there is time to cross at the crosswalk, whether the delivery van two streets on reads as the same lesson once more or as too much of it, and whether a thing that is loud and stands still is missed.
+The review item sandy-walrus keeps its other questions, which those words do not answer: whether there is time to cross at the crosswalk, whether the delivery van two streets on reads as the same lesson once more or as too much of it, and whether a thing that is loud and stands still is missed.

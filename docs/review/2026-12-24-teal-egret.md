@@ -7,5 +7,4 @@ day 13 or 14 (the army's), and walk up to a checkpoint from day 9 on, on a stree
   the guard behind it at once, also at dusk?
 - **The signal beside the boom** is red until the arm is up and then goes dark. Do you miss a green, or is dark better?
 
-The boom itself is answered ("Boom looks correct now", inbox #2882 in plush-hedgehog). Still open and not part of this: the men at their posts
-stand perfectly still.
+Still open and not part of this: the men at their posts stand perfectly still.

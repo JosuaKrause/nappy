@@ -250,6 +250,8 @@ that every generated image is correct.
   refuses a figure made new or modelled again without one. The player's are that living things move in
   some way, some things that do not live too (inbox #2880 in plush-hedgehog), and that a figure with no motion looks wrong
   (inbox #2418 in speckled-marmot).
+- **That an idle motion is that of somebody who only waits, and that somebody at work moves their hands as the
+  work takes** ("Whoever lives moves") is the orchestrator's, open to the player's correction.
 - **That the parts and what each does are written as a list in the model's record, that the sheet
   beside the photo is checked against that list, and that the finished model is asked whether it would
   work** ("Rendered from a model") are the orchestrator's way of doing it, open to the player's

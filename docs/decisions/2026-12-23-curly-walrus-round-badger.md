@@ -66,7 +66,6 @@ of all days.
 - "yes" (inbox #2869 in plush-hedgehog), to "New: the fence round street works, in the running game": the pictures from the running game are approved, and the game draws them as shown.
 - "what is the barrier in the lst picture? is that a new one? it looks like an old one" (inbox #2847 in gentle-sparrow): it was the old drawing; the game draws the model now.
 
-The review item crisp-beaver, walk past the works fence on a pedestrian street, closes with this yes. What it asked beside
-that was not put to them with the pictures and is not answered: whether another picture would serve the pedestrian streets
-better, and whether the fence should stand on every street. The fence stays on pedestrian streets, the pick open to their
-overturn.
+The review item crisp-beaver, walk past the works fence on a pedestrian street, keeps what this yes does not answer: whether
+the fence should stand on every street, and what else the pedestrian streets should get. The fence stays on pedestrian streets
+meanwhile, the pick open to their overturn.

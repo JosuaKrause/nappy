@@ -48,7 +48,7 @@ half its size and drawn twice as large, which changes no pixel to be seen and sa
 
 **The rooms in the running game:**
 
-- 2026-12-26: "New: the escape's new rooms, in the running game -- cool" (inbox #2872 in plush-hedgehog), of the clips of the fire on the way down, the hallway and the chase down the right stairs. An approval of the rooms as they are in the game. The page asked beside it whether it is all right that running down is the only way out there and that going back into the hallway hardly works any more; that they did not answer by itself, and it stays as built, not asked again unless they bring it up from playing.
+- 2026-12-26: "New: the escape's new rooms, in the running game -- cool" (inbox #2872 in plush-hedgehog), of the clips of the fire on the way down, the hallway and the chase down the right stairs. An approval of the rooms as they are in the game. The page asked beside it whether it is all right that running down is the only way out there and that going back into the hallway hardly works any more; that they did not answer by itself; it stays as built, and the review item curly-walrus-cozy-lark asks it.
 
 **The hallways:**
 

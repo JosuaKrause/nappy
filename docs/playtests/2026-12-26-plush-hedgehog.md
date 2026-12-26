@@ -64,7 +64,7 @@ does not record what they answered.
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
-   An approval of the rooms as they are in the game. The question on the way out was not answered by itself; it stays as built (running down), and is not asked again unless they bring it up from playing.
+   An approval of the rooms as they are in the game. The question on the way out was not answered by itself; it stays as built (running down), and the review item curly-walrus-cozy-lark asks it.
 
 ## #2873
 
@@ -274,16 +274,15 @@ does not record what they answered.
 
    A standing permission for one thing: when a brief's `Items:` line names an item that its own branch has deleted because it is built, the orchestrating session points that line at the record that replaced it. Nothing else of a brief, no hook, no permission setting. To be written into orchestrating, beside the sentence that has the agent correct the line itself.
 
-## The review items these answers close
+## The review items these answers touch
 
-The assistant's, not the player's words. Each of these asked about something the notes above approve, and leaves with this filing;
-what was asked beside that and not answered stands in the record of the work.
+The assistant's, not the player's words. Two review items asked nothing beyond what the notes above answer, and leave with this
+filing:
 
-- `docs/review/2026-12-24-sandy-walrus.md`, day 1's first minute, a truck first: #2881.
-- `docs/review/2026-12-24-breezy-plover.md`, walking round the large heaps: #2875.
 - `docs/review/2026-12-24-jolly-wombat.md`, the air out of the leaf blower: #2879.
-- `docs/review/2026-11-01-crisp-beaver.md`, the works fence on a pedestrian street: #2869.
 - `docs/review/2026-12-14-sunny-trout.md`, walking past the car crash: #2873.
 
-Two more lose the questions the notes answer and stay for the rest: `docs/review/2026-12-24-teal-egret.md` (the boom, #2882) and
-`docs/review/2026-12-23-curly-walrus-cozy-lark.md` (the escape's rooms, #2872).
+The others lose the questions the notes answer and stay for the rest: `docs/review/2026-12-24-sandy-walrus.md` (day 1's truck,
+#2881), `docs/review/2026-12-24-breezy-plover.md` (the large heaps, #2875), `docs/review/2026-11-01-crisp-beaver.md` (the works
+fence, #2869), `docs/review/2026-12-24-teal-egret.md` (the boom, #2882) and `docs/review/2026-12-23-curly-walrus-cozy-lark.md`
+(the escape's rooms, #2872).
