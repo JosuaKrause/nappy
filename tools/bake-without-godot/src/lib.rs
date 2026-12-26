@@ -3,6 +3,7 @@
 pub mod bake;
 pub mod composed;
 pub mod membership;
+pub mod outlines;
 pub mod pack;
 pub mod picture;
 pub mod shadow;
