@@ -243,7 +243,11 @@ impl HerLook {
         let stroller = (0..sixteen_direction::WAYS.len() as i64)
             .map(|way| {
                 let name = rows::picture_names::stroller_region(way);
+                let is_seen_from_an_end = SEEN_FROM_AN_END.contains(&(way as usize));
                 [0.0, 1.0, 2.0].map(|steps| {
+                    if is_seen_from_an_end && steps > 0.0 {
+                        return None;
+                    }
                     finder.find(&rolling_wheels::rolled(&name, steps * rolling_wheels::STEP))
                 })
             })
@@ -515,5 +519,7 @@ impl HerPicture for HerLook {
     }
 }
 
+#[cfg(test)]
+mod old_game;
 #[cfg(test)]
 mod tests;

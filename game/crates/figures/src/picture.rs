@@ -47,3 +47,6 @@ impl<'a> Finder<'a> {
         self.missing
     }
 }
+
+#[cfg(test)]
+mod tests;
