@@ -126,6 +126,10 @@ pub struct RoadClosure {
 }
 
 impl RoadClosure {
+    /// How often a street that takes a crane is said to be closed by one, once the planner has accepted it and its kind is not
+    /// a fallen tree.
+    pub const CRANE_OFFER: f64 = 0.8;
+
     /// `kind` closing the whole of `street`. Which streets offer a crane is `takes_a_crane()`.
     pub fn of_a_street(kind: ClosureKind, street: Segment) -> Self {
         Self {
@@ -335,9 +339,6 @@ impl RoadClosure {
     }
 }
 
-/// Clearance from an open end of a fence to its post's middle, keeping the foot and outline on the run's own
-/// ground.
-const POST_HALF: f64 = 4.6;
 /// How wide, in tiles, the strip of the block north of a crane's street is that has to be building lots whole: what
 /// of the crane stands over the house is no wider. Centered on the street's middle.
 const CRANE_REACH_TILES: f64 = 7.0;
@@ -405,6 +406,10 @@ fn crane_ground(street: &Segment, lattice: &StreetLattice) -> CellRect {
 
 /// The fence's own answers. The ones a street's closure answers too are `RoadClosure`'s.
 impl ParkFence {
+    /// Clearance from an open end of a fence to its post's middle, keeping the foot and outline on the run's own
+    /// ground.
+    pub const POST_HALF: f64 = 4.6;
+
     /// The fence along one stretch of a way in of the park anchored at `anchor`, whose ground is `area`.
     fn along(map: &CityMap, anchor: Cell, area: CellRect, opening: &Opening) -> Self {
         let outward = opening.outward();
@@ -510,12 +515,12 @@ impl ParkFence {
         let from = if self.joined_start {
             self.from_along
         } else {
-            self.from_along + POST_HALF
+            self.from_along + Self::POST_HALF
         };
         let to = if self.joined_end {
             self.to_along
         } else {
-            self.to_along - POST_HALF
+            self.to_along - Self::POST_HALF
         };
         vec![self.point(map, from), self.point(map, to)]
     }

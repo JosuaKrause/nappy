@@ -1256,7 +1256,9 @@ impl CityMap {
             ..crossing.start_of(span.to_block + 1) + crossing.road_start()
     }
 
-    fn stretch(&self) -> Option<&Stretch> {
+    /// The stretch of street a scene recipe builds in place of a whole city, `None` for a city: what stands on it, and that
+    /// nothing outside it is laid or drawn.
+    pub fn stretch(&self) -> Option<&Stretch> {
         self.facts.scene.as_ref()?.stretch.as_ref()
     }
 

@@ -5,7 +5,7 @@
 
 use crate::event_def;
 use crate::{PictureSizes, event_pictures};
-use base::{Rect, Vec2, angles, eight_direction, floats::deg_to_rad};
+use base::{Rect, Vec2, angles, eight_direction, floats, floats::deg_to_rad};
 
 /// How far ahead of him the dog walks, in px of a street running across, which the camera shortens the other ways.
 const AHEAD: f64 = 27.0;
@@ -23,6 +23,18 @@ const BLOWER: &[(&str, Vec2)] = &[
     ),
     ("illustrated/sweeper/air_east_0", Vec2::new(61.0, 46.0)),
 ];
+
+/// Half as wide as somebody of the crowd is drawn, and how high he stands over his place.
+const WALKER_HALF_WIDTH: f64 = 9.0;
+const WALKER_HEIGHT: f64 = 38.0;
+
+/// The car's pictures its clearance is measured on: the straight views alone, since none comes in mid-turn.
+const CAR_FROM_THE_FRONT: &str = "illustrated/crowd-car/car_front_body";
+const CAR_FROM_THE_SIDE: &str = "illustrated/crowd-car/car_side_body";
+
+/// How far south of a car's middle its picture ends on a street that runs up: where its nearest tire touches the road, and
+/// the empty rows under that.
+const CAR_REACHES_SOUTH: f64 = 22.54 + 2.0;
 
 /// Where each child of the pack runs, behind the first and beside its line.
 const PACK_SLOTS: &[Vec2] = &[
@@ -62,6 +74,22 @@ pub fn loose_dog_look_box(trails: f64) -> Rect {
     Rect::new(-trails, -trails, trails * 2.0, trails * 2.0)
 }
 
+/// How far the picture of somebody of the crowd, or of a car, reaches past its place along the street it goes on, in px:
+/// sideways, or up the picture on one that runs up. Whoever is set down leaves so much inside the map, so the draws of a
+/// morning go by it, and what is seen whole of a walker is measured by it. The crowd is handed `sizes` when it is made. The
+/// old `AgentLook.entry_clearance()` of the two looks of the crowd.
+pub fn crowd_picture_clearance(sizes: &PictureSizes, is_a_car: bool, runs_up: bool) -> f64 {
+    match (is_a_car, runs_up) {
+        (false, false) => WALKER_HALF_WIDTH,
+        (false, true) => WALKER_HEIGHT,
+        (true, false) => event_pictures::native_size(sizes, CAR_FROM_THE_SIDE).x() * 0.5,
+        (true, true) => {
+            let high = event_pictures::native_size(sizes, CAR_FROM_THE_FRONT).y();
+            floats::maxf(CAR_REACHES_SOUTH, high - CAR_REACHES_SOUTH)
+        }
+    }
+}
+
 /// The box one picture fills about its feet, in px.
 pub const BOX: Rect = Rect::new(-15.0, -15.0, 30.0, 25.0);
 
@@ -91,3 +119,6 @@ fn beside_him(sector: usize) -> Vec2 {
 fn ground_seen(way: Vec2) -> f64 {
     1.0 / Vec2::new(way.x(), way.y() / angles::sin(deg_to_rad(40.0))).length()
 }
+
+#[cfg(test)]
+mod tests;

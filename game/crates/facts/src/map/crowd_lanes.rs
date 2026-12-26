@@ -253,6 +253,22 @@ pub struct LaneRun {
     pub direction: f64,
 }
 
+impl LaneRun {
+    /// The world point `along` px along its street and `across` px across it.
+    pub fn point(self, along: f64, across: f64) -> Vec2 {
+        if self.vertical {
+            Vec2::new(across, along)
+        } else {
+            Vec2::new(along, across)
+        }
+    }
+
+    /// The way it goes, a unit step.
+    pub fn heading(self) -> Vec2 {
+        self.point(self.direction, 0.0)
+    }
+}
+
 /// Every lane the cars drive in along one axis whose line lies between two places across it, both ways of each street,
 /// in the order of the streets. The old `LaneRun.of_the_cars()`.
 pub fn lanes_of_the_cars(

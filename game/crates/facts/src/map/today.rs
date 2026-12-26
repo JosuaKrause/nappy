@@ -98,7 +98,8 @@ pub struct DawnWishes {
 /// 4. `clear_day_obstructions()`, before the day's plan is made, which reads the ground without yesterday's bodies.
 /// 5. `clear_day_holds()`, then `hold_segment()` for the streets of the closures, the walls, the doors and the home.
 /// 6. `clear_day_soft_seals()`, then the seals: `seal_soft_tile()`, `hold_segment()` and `set_seal_tree_pits()`.
-/// 7. The bodies of the day are stood: `obstruct_body()` and `obstruct_tiles()`.
+/// 7. The day's events are planned on all of that, and the bodies of the day are stood: `obstruct_body()` and
+///    `obstruct_tiles()`.
 ///
 /// While she walks, bodies are stood and released, and `recompute_calm()` follows a block whose purpose changes.
 ///
@@ -561,6 +562,11 @@ impl Today {
     /// The tiles of the streets closed today, as a set (`_closed_tiles`).
     pub fn closed_tile_set(&self) -> &CellSet {
         self.blocked.todays_closed_tiles()
+    }
+
+    /// The tiles as they stand ([`WorldMap::walk_tiles`]), for whoever answers as a [`WorldMap`] over a map and a day it owns.
+    pub fn walk_tiles(&self) -> &[u8] {
+        &self.tiles
     }
 
     pub fn is_closed(&self, tile: Cell) -> bool {
