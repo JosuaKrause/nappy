@@ -14,7 +14,7 @@ if (args.length < 4 || args.length > 5 || args.some(arg => arg.startsWith('-')))
 const [built, root, out, chrome, profile] = args;
 
 const page = `<!doctype html><title>painter</title><canvas width="1280" height="720"></canvas><img src="/until-done"><script type="module">
-import init, { Page } from '/built/painter_page.js';
+import init, { Page, read_table } from '/built/painter_page.js';
 const tell = text => fetch('/told', { method: 'POST', body: text });
 const text = async path => (await fetch(path)).text();
 const bitmap = async path => createImageBitmap(await (await fetch(path)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
@@ -22,9 +22,12 @@ try {
   await init();
   const canvas = document.querySelector('canvas');
   const table = await text('/root/assets/atlases/baked/regions.json');
+  const before = performance.now();
+  read_table(table);
+  await tell('the table read: ' + (performance.now() - before).toFixed(0) + ' ms');
   const begun = performance.now();
   const page = new Page(canvas, table, await text('/root/game/recordings/painter/scenes.json'));
-  await tell('the table read and the programs made: ' + (performance.now() - begun).toFixed(0) + ' ms');
+  await tell('the table read again and the programs made: ' + (performance.now() - begun).toFixed(0) + ' ms');
   for (let n = 0, name; (name = page.sheet(n)) !== undefined; n++) page.add_sheet(n, await bitmap('/root/assets/atlases/baked/' + name + '.png'));
   page.add_noise(await bitmap('/root/assets/shaders/harbor_noise.png'));
   const gl = canvas.getContext('webgl2');

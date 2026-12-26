@@ -24,6 +24,12 @@ pub struct Page {
     scenes: Json,
 }
 
+/// Reads the table and throws it away, to be timed alone.
+#[wasm_bindgen]
+pub fn read_table(text: &str) -> bool {
+    Table::read(text).is_ok()
+}
+
 fn fault(what: &str) -> JsValue {
     JsValue::from_str(what)
 }
