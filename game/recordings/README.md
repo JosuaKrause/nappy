@@ -12,6 +12,9 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`houses/`** has every house of three made cities drawn into a list on four days, and asks for the rooms that run, the
+  shade on roofs and ground, and the outlines of what stands on a roof. Its small set stands in
+  `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
@@ -25,3 +28,13 @@ another last digit. With `old-game-angles`, on the machine that answered, it is 
 check runs, each question of `base` in which `libm` differs says how many cases of the small set may have floats a last
 digit of 32 bits off; every other case and every byte that is no float is the same. A large set passes only with the
 feature.
+
+## Pictures
+
+- **`painter/`** has ten lists of what is drawn (`scenes.json`), which `draw.gd` draws with the old game's own sheets, shaders,
+  halo, caret, shade and harbor, and `tools/painter-page/` with the crate `painter` in a headless Chrome. `painter/compare.sh`
+  runs both by software, or with `--card` both by the graphics card as a player sees them, and lays them side by side; it says
+  how many px differ and nothing passes or fails by it, since where a px of the canvas lies on the line between two of a sheet
+  each machine takes the one or the other.
+- **`paint/`** asks how the old game cuts shade, draws a caret and eases a halo; its answers stand in
+  `crates/paint/tests/old_game/` and are part of that crate's tests.
