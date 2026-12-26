@@ -319,6 +319,26 @@ fn a_body_is_stood_and_given_back() {
 }
 
 #[test]
+fn a_body_given_with_its_lanes_is_stood_and_a_walled_alley_is_its_rect() {
+    let map = streets_with_a_park();
+    let tile = Cell::new(1, 1);
+    let owner = BodyOwner::Garbage(1);
+    let mut today = Today::new(&map);
+    let shut = ShutLanes::under(map.lattice(), &[tile]);
+    today.obstruct_body(owner, &[tile], &shut);
+    assert!(today.blocked().todays_body_tiles().has(&tile));
+    today.release_obstruction(owner);
+    assert!(!today.blocked().todays_body_tiles().has(&tile));
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let alleys = [CellRect::new(4, 4, 2, 8)];
+    assert!(now.is_in_walled_alley(Cell::new(5, 11), &alleys));
+    assert!(!now.is_in_walled_alley(Cell::new(6, 11), &alleys));
+}
+
+#[test]
 fn a_route_search_is_handed_the_absent_streets_with_todays_closed_ones() {
     let lattice = game_lattice();
     let absent = Segment::new(&lattice, Cell::new(3, 3), true).key();
