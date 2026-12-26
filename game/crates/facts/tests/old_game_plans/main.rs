@@ -6,7 +6,9 @@
 
 use std::rc::Rc;
 
-use base::{Cell, CellRect, CitySizes, GroundRule, Rect, StreetKind, StreetLattice, TileGrid, Vec2};
+use base::{
+    Cell, CellRect, CitySizes, GroundRule, Rect, StreetKind, StreetLattice, TileGrid, Vec2,
+};
 use facts::*;
 use rows::EventCatalogue;
 
@@ -90,7 +92,11 @@ impl WorldMap for AskedMap {
     }
     fn street_kind_at(&self, vertical: bool, tile: Cell) -> StreetKind {
         let asked = self.at(tile);
-        if if vertical { asked.paved_up } else { asked.paved_across } {
+        if if vertical {
+            asked.paved_up
+        } else {
+            asked.paved_across
+        } {
             StreetKind::Pedestrian
         } else {
             StreetKind::Ordinary
@@ -133,7 +139,13 @@ fn ground(value: &ShutGround) -> String {
 
 /// An old answer as this side says it: a ground's words made a ground, everything else as it stands.
 fn as_said(old: &str) -> String {
-    const GROUNDS: [&str; 5] = ["shut_ground", "body_ground", "standing_ground", "covers", "ground_of"];
+    const GROUNDS: [&str; 5] = [
+        "shut_ground",
+        "body_ground",
+        "standing_ground",
+        "covers",
+        "ground_of",
+    ];
     let (name, mut words) = old.split_once('=').expect("an answer has a name");
     if !GROUNDS.contains(&name) {
         return old.to_string();
@@ -196,7 +208,10 @@ fn say_the_plan(said: &mut Said, plan: &EventPlan) {
     said.say("stands_on_its_ground", yes(plan.stands_on_its_ground()));
     said.say("shuts_a_rectangle", yes(plan.shuts_a_rectangle()));
     said.say("fixed_part", yes(plan.is_a_fixed_part()));
-    said.say("counts_against_the_line", yes(plan.counts_against_the_line()));
+    said.say(
+        "counts_against_the_line",
+        yes(plan.counts_against_the_line()),
+    );
     said.say("walks_a_beat", yes(plan.walks_a_beat()));
     said.say("keeps_its_field_clear", yes(plan.keeps_its_field_clear()));
     said.say("keeps_ground_clear", yes(plan.keeps_ground_clear_of_it()));
@@ -205,7 +220,10 @@ fn say_the_plan(said: &mut Said, plan: &EventPlan) {
     said.say("rests_for", bits(plan.rests_for()));
     said.say("bounds", area(plan.bounds()));
     said.say("reach_box", area(plan.reach_box(40.0)));
-    said.say("flock_ground", area(plan.flock_ground(EventPlan::AMBIENT_ROOM)));
+    said.say(
+        "flock_ground",
+        area(plan.flock_ground(EventPlan::AMBIENT_ROOM)),
+    );
     said.say("shut_ground", ground(plan.shut_ground()));
     said.say("body_ground", ground(plan.body_ground()));
     said.say("standing_ground", ground(&plan.standing_ground()));
@@ -236,8 +254,14 @@ fn say_round_it(said: &mut Said, plan: &EventPlan, asked: &str) {
 fn say_the_stance(said: &mut Said, map: &AskedMap, plan: &EventPlan) {
     let stance = BodyStance::of_plan(map, plan);
     said.say("center", place(stance.center()));
-    said.say("lies", yes(stance.lies_vertically()).to_string() + yes(stance.runs_up()));
-    said.say("sidewalk_place", (stance.sidewalk_place() as i64).to_string());
+    said.say(
+        "lies",
+        yes(stance.lies_vertically()).to_string() + yes(stance.runs_up()),
+    );
+    said.say(
+        "sidewalk_place",
+        (stance.sidewalk_place() as i64).to_string(),
+    );
     said.say("parked_ground", area(stance.parked_ground()));
     said.say("footprint", area(stance.footprint()));
     said.say("backs_in_over", area(stance.backs_in_over()));
@@ -245,18 +269,37 @@ fn say_the_stance(said: &mut Said, map: &AskedMap, plan: &EventPlan) {
     said.say("covers", ground(&stance.ground_it_covers()));
     said.say("spine", place(stance.spine_along(plan.faces())));
     let none = || "-".to_string();
-    said.say("filling", stance.filling_picture().map_or_else(none, |one| one.picture()));
-    said.say("loop", stance.street_loop().map_or_else(none, |one| one.shadow().to_string()));
+    said.say(
+        "filling",
+        stance
+            .filling_picture()
+            .map_or_else(none, |one| one.picture()),
+    );
+    said.say(
+        "loop",
+        stance
+            .street_loop()
+            .map_or_else(none, |one| one.shadow().to_string()),
+    );
     for piece in stance.pieces() {
         let shape = piece.ground_shape();
         let stands = place(piece.center()) + &place(piece.axis());
-        said.say("piece", stands + yes(shape.is_rect()) + &bits(shape.reach()));
+        said.say(
+            "piece",
+            stands + yes(shape.is_rect()) + &bits(shape.reach()),
+        );
     }
     for piece in stance.round_the_origin() {
-        said.say("round_the_origin", place(piece.center()) + &place(piece.axis()));
+        said.say(
+            "round_the_origin",
+            place(piece.center()) + &place(piece.axis()),
+        );
     }
     let lanes = stance.lanes_beside_it_she_cannot_pass(map);
-    let lanes: String = lanes.iter().map(|lane| format!("{},{};", lane.x, lane.y)).collect();
+    let lanes: String = lanes
+        .iter()
+        .map(|lane| format!("{},{};", lane.x, lane.y))
+        .collect();
     said.say("lanes", lanes);
     let shut = ground_of(map, plan, plan.body_at(), plan.blocking_radius());
     said.say("ground_of", ground(&shut));
@@ -269,7 +312,8 @@ fn say_the_stance(said: &mut Said, map: &AskedMap, plan: &EventPlan) {
 #[test]
 fn a_plan_answers_as_the_old_game_did() {
     let small = include_str!("answers.txt").to_string();
-    let answers = std::env::var("PLAN_ANSWERS").map_or(small, |path| std::fs::read_to_string(path).unwrap());
+    let answers =
+        std::env::var("PLAN_ANSWERS").map_or(small, |path| std::fs::read_to_string(path).unwrap());
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
     let mut before: Vec<EventPlan> = Vec::new();
@@ -300,7 +344,10 @@ fn a_plan_answers_as_the_old_game_did() {
                 let map = AskedMap {
                     lattice: Rc::clone(&lattice),
                     rule: lattice.ground_rule(),
-                    tiles: words[8..10].iter().map(|word| AskedTile::read(word)).collect(),
+                    tiles: words[8..10]
+                        .iter()
+                        .map(|word| AskedTile::read(word))
+                        .collect(),
                 };
                 say_the_plan(&mut said, &plan);
                 for round in words.iter().filter(|word| word.starts_with("round=")) {
@@ -319,12 +366,25 @@ fn a_plan_answers_as_the_old_game_did() {
             }
         };
         // Whether it ends at its house's corners is asked of the whole map, whose own proof asks it.
-        let asked: Vec<&&str> = asked.iter().filter(|word| !word.starts_with("corners=")).collect();
-        assert_eq!(asked.len(), said.0.len(), "line {}: how much is answered", number + 1);
+        let asked: Vec<&&str> = asked
+            .iter()
+            .filter(|word| !word.starts_with("corners="))
+            .collect();
+        assert_eq!(
+            asked.len(),
+            said.0.len(),
+            "line {}: how much is answered",
+            number + 1
+        );
         for (old, new) in asked.iter().zip(&said.0) {
             let old = &as_said(old);
             if old != new {
-                differ.push(format!("line {} {} {}: the old game {old}, here {new}", number + 1, words[1], words[2]));
+                differ.push(format!(
+                    "line {} {} {}: the old game {old}, here {new}",
+                    number + 1,
+                    words[1],
+                    words[2]
+                ));
             }
         }
     }

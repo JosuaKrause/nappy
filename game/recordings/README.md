@@ -21,3 +21,10 @@ before what it is called on: in `i.rect().grow(i.number())` the number is drawn 
 
 **What goes through a sine or its siblings** is compared only in a build with `old-game-angles`, on the machine that
 answered: another machine's library may give another last digit.
+
+- **`facts/ask_plans.gd`** asks what a plan of an event answers, with the ground of its body and the rules of placing, for
+  plans put down over generated cities (it loads `plans.gd`). The pictures are baked first (`tools/bake-atlases.sh`), then
+  `godot --headless --path . --script res://game/recordings/facts/ask_plans.gd -- <file> <cities> <plans in each>`. The
+  small set is two cities of 30 plans, `crates/facts/tests/old_game_plans/answers.txt`; the large one is 20 of 1,500, whose
+  checksum is `facts/plans.sha256`, and `PLAN_ANSWERS=<file>` hands it to the test `old_game_plans`. The plans are drawn by
+  the script and are not those of a dawn.
