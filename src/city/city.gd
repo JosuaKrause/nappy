@@ -1566,6 +1566,10 @@ func tint_the_route(route: RouteSource) -> void:
 func prepare_scenery_in(view: Rect2) -> void:
 	scenery.update(view, true)
 
+## How many of the harbor's pictures this frame has the renderer draw (`SceneryGround.water_pictures()`), for the frame record.
+func water_pictures() -> int:
+	return scenery_ground.water_pictures()
+
 ## Whether a kerb tile is on today's tinted walk.
 func _is_on_the_tinted_route(tile: Vector2i) -> bool:
 	return _tinted_route != null and _tinted_route.marks_the_kerb_at(tile)

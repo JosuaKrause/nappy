@@ -3119,8 +3119,8 @@ an invisible wall.
   the boundary wall is still what stops her, now with a rail to show where it is. The rail runs past
   each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
   at the stone the bridge comes ashore on; a lantern stands opposite the axis of every street and the middle of every
-  block. Water has its own surfaces, drawn from one live tile of drifting
-  lines and absent from the static ground sheet and its regions; the bulkhead and bridge remain in the
+  block. Water has its own surfaces, drawn from the harbor's live
+  pictures (`HarborWater`) and absent from the static ground sheet and its regions; the bulkhead and bridge remain in the
   static ground, the bulkhead row being the opaque sea wall, and the water begins at its foot, on
   the row south of it, so it never meets the promenade.
 - **A band runs the full width of the map, and there is nothing at a corner.** North and south own

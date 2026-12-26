@@ -250,10 +250,10 @@ src/
 	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
 	                      feet; the pieces are one picture from wall to wall, with its long shadow
 	crane_load_sprite.gd  what hangs from the crane of a closed street, or its shadow: a loop that turns only in view
-	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
-	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
-	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
-	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
+	harbor_water.gd       the harbor's live water, its splash and the wet stone, on the city clock, drawn while in view
+	harbor_waves.gd       the waves that water is worked out from
+	scenery_water.gd      separate south-water surface: its cells drawn from the harbor's pictures
+	sea_wall_splash.gd    the strips over the wall's foot that draw the water, its splash and the wet stone
 	ground_tiles.gd       which ground tile a cell gets
 	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places, at the swings and in the sand, and where
 	                      a way in may lead (`Playground`)
@@ -1178,7 +1178,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
 assets/                   what the engine still reads at runtime, and only that
-  shaders/                the excitement halo's silhouette rim and the south water's Voronoi lines;
+  shaders/                the excitement halo's silhouette rim and the harbor's water;
                           both boot paths issue real transparent canvas draws before play because
                           Compatibility has no shader-precompile call
   atlases/membership.json which picture belongs on which atlas page, with each group's
@@ -1949,7 +1949,7 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
   between the load and retention boundaries. State edits and leaving retention cancel them.
   In every mode the safety guard completes a region synchronously. The camera's transformed viewport determines coverage, including rotation
   and overview; lifecycle relocations prepare their destination before play. A city clock drives
-  the south water's one tile, which every resident water surface draws from, and restores
+  the harbor's water, which every resident water surface draws from, and restores
   returning roof animation phases.
 - Buildings: `StaticBody2D` whose collision is the whole lot, plus a `_draw()` that
   assembles that same lot out of 32px tiles — a front wall (the southern `Building.height()` px) and a
