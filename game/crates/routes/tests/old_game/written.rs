@@ -229,3 +229,26 @@ pub fn hold(found: &Json, old: &Json, at: &str) {
         _ => assert_eq!(found, old, "{at}"),
     }
 }
+
+/// `value` as the old game's script writes it: no spaces, whole numbers without a point, the fields in their order.
+pub fn as_the_old_writes(value: &Json) -> String {
+    whole_numbers(value).write("", false)
+}
+
+/// A tree holds whole numbers only, which the text of a parsed one has lost track of.
+fn whole_numbers(value: &Json) -> Json {
+    match value {
+        Json::Number(number) => {
+            assert_eq!(number.fract(), 0.0, "a tree holds whole numbers");
+            Json::Whole(*number as i64)
+        }
+        Json::List(of) => Json::List(of.iter().map(whole_numbers).collect()),
+        Json::Record(fields) => Json::Record(
+            fields
+                .iter()
+                .map(|(name, value)| (name.clone(), whole_numbers(value)))
+                .collect(),
+        ),
+        Json::Null | Json::Bool(_) | Json::Whole(_) | Json::Text(_) => value.clone(),
+    }
+}
