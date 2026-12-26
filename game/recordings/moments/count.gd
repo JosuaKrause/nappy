@@ -14,6 +14,8 @@ extends Node
 ## - `behaviour:<name> <id>`: one of the things an event does, seen doing it near her.
 ## - `car:<state>`, `walker:<state>`, `her:<state>`, `baby:<state>`, `flow:<mode>`, `seal:near`,
 ##   `wall:near`, `door:near`: states asked each step.
+## - `escape:<section>:row:<id>:<phase>`: a row again while she is in the escape, 1 its building,
+##   2 its city, for the moments of its rooms.
 ##
 ## **It only reads.** A private variable is read by `get()`, so nothing of the game is changed for it.
 ##
@@ -24,6 +26,7 @@ extends Node
 ## - `MOMENTS_LOG`: a run log to read in place of a run.
 
 const MAIN := preload("res://scenes/main.tscn")
+const MainScript := preload("res://src/main.gd")
 const LIST := "res://game/recordings/moments.tsv"
 const NEAR_PX := 480.0
 ## A warning is given from far off, so a warning counts from this far.
@@ -47,7 +50,9 @@ static var _loaded := false
 static var _met_file: FileAccess
 static var _facts_file: FileAccess
 
-var _main: Node
+var _main: MainScript
+## The escape section she is in (`DaySpec.Section`), 0 on a day.
+var _section := 0
 var _cap := 0
 var _event_managers: Array[Node] = []
 var _crowds: Array[Node] = []
@@ -79,8 +84,7 @@ func _ready() -> void:
 	var heard := Heard.new()
 	heard.tell = _see
 	heard.begin_run(0)
-	_main = MAIN.instantiate()
-	@warning_ignore("unsafe_method_access")
+	_main = MAIN.instantiate() as MainScript
 	_main.use_run_log(heard)
 	add_child(_main)
 
@@ -231,6 +235,7 @@ func _physics_process(_delta: float) -> void:
 	var run: RunState = _main.get("_run") as RunState
 	if run != null:
 		_day = run.header().day()
+		_section = run.facts().escape_section()
 	var flow: RunFlow = _main.get("_flow") as RunFlow
 	if flow != null:
 		_see("flow:%s" % str(RunFlow.Mode.keys()[flow.mode()]).to_lower())
@@ -326,6 +331,8 @@ func _ask_about_events(events: EventManager, at: Vector2) -> void:
 				and composed.barrier_post().is_spent():
 			phase = "spent"
 		_see("row:%s:%s" % [id, phase])
+		if _section != 0:
+			_see("escape:%d:row:%s:%s" % [_section, id, phase])
 		if instance.is_drawn_as_a_pelican():
 			_see("row:pelican:%s" % phase)
 		if reaches and instance.current_intensity() > 0.0:

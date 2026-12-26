@@ -209,9 +209,9 @@ escape_lost_building	the escape's building is lost and begun again	src/main.gd	^
 escape_lost_city	the escape's city is lost and begun again	src/main.gd	^signal:escape_lost 2 	escape-building,day-flow
 escape_out_tunnel	she gets out by the tunnel	src/city/city_exit.gd	^signal:escape_out 0$	escape-building
 escape_out_bridge	she gets out by the bridge	src/city/city_exit.gd	^signal:escape_out 1$	escape-building
-room_building_walked	the building's stairwells and halls are walked (by rules only)	src/finale/building_plan.gd	^signal:escape_begun 	escape-building
-room_fire_in_shaft	the fire that shuts a stair shaft is met (by rules only)	src/finale/building_plan.gd	^row:burning_building:	escape-building
-room_rat_in_basement	the rat in the basement is met (by rules only)	src/finale/building_plan.gd	^row:alley_mouse:active$	escape-building
+room_building_walked	the building's stairwells and halls are walked (by rules only)	src/finale/building_plan.gd	^escape:1:row:	escape-building
+room_fire_in_shaft	the fire that shuts a stair shaft is met (by rules only)	src/finale/building_plan.gd	^escape:1:row:burning_building:	escape-building
+room_rat_in_basement	the rat in the basement is met (by rules only)	src/finale/building_plan.gd	^escape:1:row:alley_mouse:	escape-building
 room_masked_man_on_stairs	the masked man is set off on the stairs (by rules only)	src/finale/building_plan.gd	^behaviour:set_off_run masked_pursuer$	escape-building
 room_carrying	she carries the baby in her arms (by rules only)	src/finale/building_plan.gd	^her:carrying$	escape-building
 does_barrier_post	a roadblock's guard walks out from his barrier	src/events/simulation/behaviours/	^behaviour:barrier_post 	events-that-chase
