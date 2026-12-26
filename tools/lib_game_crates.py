@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
 """Holds the crates of the new game (game/) to what each may name and use. `tools/game.sh check` runs it.
 
-What a crate may name, read from every Cargo.toml:
+**It says what is allowed, and all else is red**, so that a way nobody thought of needs no rule of its own. It is
+there against a slip and not against somebody who wants to get past it; game/README.md says what it does not hold.
+
+What a crate may name:
 
 - a contract names only the contracts before it, and `paint` does not name `ports`;
-- a part names contracts and no other part, for its code, its tests and its build alike, so that it is written
-  and tested alone. The four in `NAMES_PARTS` are the exception: they need a game that runs;
+- a part names contracts and no other part, for its code and its tests alike, so that it is written and tested
+  alone. The four in `NAMES_PARTS` are the exception: they need a game that runs;
 - a crate from outside stands in `OUTSIDE`, beside the one crate that may name it;
-- a dependency is written `name.workspace = true` and the folder is the crate's name, so that a name says which
-  crate is meant.
+- a Cargo.toml holds the tables and keys of `CRATE_KEYS` and `WORKSPACE_KEYS`, and a dependency is written
+  `name.workspace = true`, the folder being the crate's name, so that a name says which crate is meant;
+- a file of Rust stands under src/ or tests/ of its crate and is reached by a plain `mod`; `include_str!` and
+  `include_bytes!` read a file of the same crate, named in one string;
+- a file that sets a tool (one with a dot in front, or a .toml) is one of `SETTINGS`. What git ignores and nobody
+  committed is let be, since that is what a file manager or an editor leaves (`.DS_Store`, `*.swp`).
 
-What a crate may use is clippy's to catch, by the lints game/Cargo.toml switches on. Three things are left:
+What a crate may use is the compiler's and clippy's to catch, by the lints of game/Cargo.toml, which stand at
+`forbid`. Left to this script:
 
-- every crate takes those lints, and none lets one of them pass by an `allow`;
+- every crate takes those lints. The shell has them in its own manifest, clippy's at `deny`, since wasm-bindgen's
+  code does not compile under `forbid`; what it may let pass is `SHELL_ALLOWS`;
 - `base` and `shell` each have a clippy.toml of their own, without the floats and without the clock, which is
   otherwise the workspace's;
 - a field is `pub` only on a plain value, which is a struct that derives `Clone`: what can be copied has nothing
@@ -22,7 +31,9 @@ What a crate may use is clippy's to catch, by the lints game/Cargo.toml switches
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import subprocess
 import sys
 import tomllib
 from collections.abc import Iterator
@@ -50,21 +61,46 @@ OUTSIDE = {
     "wasm-bindgen": "shell",
     "web-sys": "shell",
 }
-DEPENDENCIES = ("dependencies", "dev-dependencies", "build-dependencies")
+DEPENDENCIES = ("dependencies", "dev-dependencies")
 # What a crate may say of a dependency beside `workspace`.
 SAID_OF_A_DEPENDENCY = {"workspace", "features", "default-features", "optional"}
 
-# The lints of the workspace as they have to stand, `unsafe_code` so that no `allow` can undo it.
+INHERITED = ("version", "edition", "rust-version", "publish")
+# The tables and keys a manifest may hold; None where the keys are names, which are looked at on their own.
+CRATE_KEYS: dict[str, set[str] | None] = {
+    "package": {"name", "description", *INHERITED},
+    "lib": {"crate-type"},
+    "features": None,
+    "dependencies": None,
+    "dev-dependencies": None,
+    "lints": None,
+}
+WORKSPACE_KEYS: dict[str, set[str] | None] = {
+    "workspace": {"members", "resolver", "package", "dependencies", "lints"},
+    "profile": {"release"},
+}
+# The files that set a tool, by their place under game/; a crate's own Cargo.toml beside them.
+SETTINGS = {
+    ".gdignore",
+    ".gitignore",
+    "Cargo.toml",
+    "clippy.toml",
+    "rustfmt.toml",
+    "crates/base/clippy.toml",
+    "crates/shell/clippy.toml",
+}
+
+# The lints as they have to stand: the workspace's, and the shell's own.
 LINTS = {
     "rust": {"unsafe_code": "forbid"},
-    "clippy": {"disallowed_methods": "deny", "disallowed_types": "deny", "partial_pub_fields": "deny"},
+    "clippy": {"disallowed_methods": "forbid", "disallowed_types": "forbid", "partial_pub_fields": "forbid"},
+    "cargo": {"unused_dependencies": "allow"},
 }
-# The lints an `allow` may not name: those three, and the groups that hold them.
-GUARDED = re.compile(
-    r"clippy::(?:disallowed_methods|disallowed_types|partial_pub_fields|all|style|restriction)\b|\bwarnings\b"
-)
+SHELL_LINTS = LINTS | {"clippy": dict.fromkeys(LINTS["clippy"], "deny")}
+# What the shell's own code may let pass, since nothing there stands at `forbid` for clippy.
+SHELL_ALLOWS = {"dead_code", "clippy::too_many_arguments", "clippy::too_many_lines"}
 # What the clippy.toml of a crate leaves out of the workspace's, by the start of a path.
-OWN_CLIPPY = {"base": ("f32::", "f64::"), "shell": ("std::time::",)}
+OWN_CLIPPY = {"base": ("f32::", "f64::"), "shell": ("std::time::", "std::fs::Metadata::")}
 CLIPPY_LISTS = ("disallowed-types", "disallowed-methods")
 
 
@@ -90,13 +126,45 @@ def may_name(crate: str, other: str, crates: set[str]) -> str:
     return f"{other} is a part, and a part names contracts only"
 
 
-def listed(manifest: dict[str, Any]) -> Iterator[tuple[str, str, Any]]:
-    """Each dependency of a manifest: the table it stands in, its name, and what is said of it."""
-    tables = [("", manifest)] + [(f"target.{name}.", table) for name, table in manifest.get("target", {}).items()]
-    for where, table in tables:
-        for kind in DEPENDENCIES:
-            for name, value in table.get(kind, {}).items():
-                yield f"{where}{kind}", name, value
+def unknown_keys(manifest: dict[str, Any], known: dict[str, set[str] | None]) -> Iterator[str]:
+    """The tables and keys of a manifest that are not on the list of known ones."""
+    for table, value in manifest.items():
+        if table not in known:
+            yield f"[{table}]"
+            continue
+        keys = known[table]
+        for key in value:
+            if keys is not None and key not in keys:
+                yield f"{key} in [{table}]"
+
+
+def ignored(game: Path, places: list[str]) -> set[str]:
+    """Those of `places` that git ignores, which never holds for a committed file; none outside a checkout."""
+    if not places:
+        return set()
+    command = ["git", "-C", str(game), "check-ignore", "-z", "--stdin"]
+    asked = subprocess.run(command, input="\0".join(places), capture_output=True, text=True, check=False)
+    return set(asked.stdout.split("\0"))
+
+
+def check_settings(game: Path) -> list[str]:
+    """Each file or folder that sets a tool and is not a known one, and each link, which could lead anywhere."""
+    failures = []
+    strays = []
+    # What is compiled stands in target/, thousands of files that are nobody's to write.
+    tops = [path for path in game.iterdir() if path.name != "target"]
+    for path in sorted(path for top in tops for path in (top, *top.rglob("*"))):
+        place = path.relative_to(game)
+        if path.is_symlink():
+            failures.append(f"{place}: a link may lead out of its crate")
+        elif path.name.startswith(".") or path.suffix == ".toml":
+            manifest = len(place.parts) == 3 and place.parts[0] == "crates" and path.name == "Cargo.toml"
+            if not manifest and place.as_posix() not in SETTINGS:
+                strays.append(place.as_posix())
+    let_be = ignored(game, strays)
+    known = ", ".join(sorted(SETTINGS))
+    failures += [f"{place}: no file but {known} sets a tool" for place in strays if place not in let_be]
+    return failures
 
 
 def without(lists: dict[str, Any], left_out: tuple[str, ...]) -> dict[str, Any]:
@@ -110,9 +178,10 @@ def without(lists: dict[str, Any], left_out: tuple[str, ...]) -> dict[str, Any]:
 
 def check_workspace(game: Path) -> list[str]:
     """What is wrong with game/Cargo.toml and the two clippy.toml that stand in for the workspace's."""
-    failures = []
-    workspace = read(game / "Cargo.toml").get("workspace", {})
-    if workspace.get("members") != ["crates/*"] or "exclude" in workspace:
+    manifest = read(game / "Cargo.toml")
+    failures = [f"Cargo.toml: {key} is nothing this check knows" for key in unknown_keys(manifest, WORKSPACE_KEYS)]
+    workspace = manifest.get("workspace", {})
+    if workspace.get("members") != ["crates/*"]:
         failures.append('Cargo.toml: the members are ["crates/*"], all of them')
     for name, value in workspace.get("dependencies", {}).items():
         if name in OUTSIDE:
@@ -122,10 +191,8 @@ def check_workspace(game: Path) -> list[str]:
                 failures.append(f'Cargo.toml: {name} is from outside and is held to one version, as "=1.2.3"')
         elif value != {"path": f"crates/{name}"}:
             failures.append(f'Cargo.toml: {name} is {{ path = "crates/{name}" }}, or it is not on the plan\'s list')
-    for tool, lints in LINTS.items():
-        for lint, level in lints.items():
-            if workspace.get("lints", {}).get(tool, {}).get(lint) != level:
-                failures.append(f'Cargo.toml: the lint {tool}::{lint} has to stand at "{level}"')
+    if workspace.get("lints") != LINTS:
+        failures.append(f"Cargo.toml: the lints have to stand as {LINTS}")
     everybody = read(game / "clippy.toml")
     for crate, left_out in OWN_CLIPPY.items():
         path = game / "crates" / crate / "clippy.toml"
@@ -142,19 +209,25 @@ def check_manifest(folder: Path, crates: set[str]) -> list[str]:
     failures = []
     crate = folder.name
     manifest = read(folder / "Cargo.toml")
-    if manifest.get("package", {}).get("name") != crate:
+    failures += [f"{key} is nothing this check knows" for key in unknown_keys(manifest, CRATE_KEYS)]
+    package = manifest.get("package", {})
+    if package.get("name") != crate:
         failures.append(f"the package has to be named as its folder, {crate}")
-    if manifest.get("lints") != {"workspace": True}:
+    for key in INHERITED:
+        if package.get(key) != {"workspace": True}:
+            failures.append(f"{key}.workspace = true has to stand in [package]")
+    if crate == "shell":
+        if manifest.get("lints") != SHELL_LINTS:
+            failures.append(f"the shell's lints have to stand as {SHELL_LINTS}")
+    elif manifest.get("lints") != {"workspace": True}:
         failures.append("it has to take the workspace's lints: [lints] with workspace = true, and nothing else")
-    for table, name, value in listed(manifest):
+    named = [(table, *item) for table in DEPENDENCIES for item in manifest.get(table, {}).items()]
+    for table, name, value in named:
         reason = may_name(crate, name, crates)
         if reason:
             failures.append(f"[{table}] {reason}")
         elif not isinstance(value, dict) or value.get("workspace") is not True or set(value) - SAID_OF_A_DEPENDENCY:
             failures.append(f"[{table}] {name} has to be written {name}.workspace = true")
-    for path in (folder / "clippy.toml", folder / ".clippy.toml"):
-        if path.exists() and (crate not in OWN_CLIPPY or path.name != "clippy.toml"):
-            failures.append(f"{path.name}: only {' and '.join(OWN_CLIPPY)} have one, clippy.toml by name")
     return [f"crates/{crate}/Cargo.toml: {failure}" for failure in failures]
 
 
@@ -232,11 +305,11 @@ def fields(body: str) -> Iterator[str]:
         at += 1
 
 
-TOKEN = re.compile(r"#!?\s*\[|\bpub\b(?:\s*\([^)]*\))?|\bstruct\s+(\w+)|\S")
+TOKEN = re.compile(r"#\s*!?\s*\[|\bpub\b(?:\s*\([^)]*\))?|\b(?:struct|union)\s+(\w+)|\S")
 
 
 def structs(code: str) -> Iterator[tuple[int, str, str, str]]:
-    """Each struct with a body: where it starts, its name, its attributes and its body."""
+    """Each struct or union with a body: where it starts, its name, its attributes and its body."""
     attributes = ""
     at = 0
     while match := TOKEN.search(code, at):
@@ -248,9 +321,15 @@ def structs(code: str) -> Iterator[tuple[int, str, str, str]]:
         if match.group().startswith("pub"):
             continue
         if name := match.group(1):
+            # A bracket before the body belongs to a bound: `<T: Fn(u8)>`, or anything after `where` but `{`.
             i = at
-            while i < len(code) and code[i] not in "{(;":
-                i = closing(code, i) + 1 if code[i] == "<" else i + 1
+            opens = "{(;"
+            while i < len(code) and code[i] not in opens:
+                if where := WHERE.match(code, i):
+                    opens = "{;"
+                    i = where.end()
+                else:
+                    i = closing(code, i) + 1 if code[i] in "<([" else i + 1
             if i < len(code) and code[i] != ";":
                 end = closing(code, i)
                 yield match.start(), name, attributes, code[i + 1 : end]
@@ -258,21 +337,45 @@ def structs(code: str) -> Iterator[tuple[int, str, str, str]]:
         attributes = ""
 
 
-ATTRIBUTE = re.compile(r"#!?\s*\[")
+WHERE = re.compile(r"\bwhere\b")
+ATTRIBUTE = re.compile(r"#\s*!?\s*\[")
 LETS_PASS = re.compile(r"\b(?:allow|expect|warn)\s*\(([^)]*)\)")
+OTHER_FILE = re.compile(r"\bpath\s*=")
+INCLUDE = re.compile(r"\binclude(?:_str|_bytes)?\b")
+OWN_DATA = re.compile(r'include_(?:str|bytes)!\(\s*"([^"\\]+)"\s*,?\s*\)')
 DERIVES_CLONE = re.compile(r"\bderive\s*\([^)]*\bClone\b")
 OPEN_FIELD = re.compile(r"pub\s+\w")
 
 
-def check_source(text: str) -> list[tuple[int, str]]:
-    """What a file of Rust breaks that clippy does not see, each with its line."""
+def let_pass(listed: str, crate: str) -> str:
+    """What an `allow` names that may not be let pass, or nothing. Under `forbid` the compiler sees to the rest."""
+    for item in listed.split(","):
+        lint = item.strip()
+        if lint == "warnings":
+            return lint
+        if crate == "shell" and lint and not lint.startswith("reason") and lint not in SHELL_ALLOWS:
+            return lint
+    return ""
+
+
+def check_source(text: str, path: Path = Path("src/lib.rs"), crate: str = "") -> list[tuple[int, str]]:
+    """What a file of Rust breaks that clippy does not see, each with its line. `path` is its place in the crate."""
     code = code_alone(text)
     found = []
+    if path.parts[0] not in ("src", "tests"):
+        found.append((0, "a file of Rust stands under src/ or tests/ of its crate"))
     for match in ATTRIBUTE.finditer(code):
         attribute = code[match.start() : closing(code, match.end() - 1) + 1]
+        if OTHER_FILE.search(attribute):
+            found.append((match.start(), "a file of Rust is reached by a plain `mod`, not by a path"))
         for passed in LETS_PASS.finditer(attribute):
-            if guarded := GUARDED.search(passed.group(1)):
-                found.append((match.start(), f"{guarded.group()} may not be let pass: the rule has no exception here"))
+            if lint := let_pass(passed.group(1), crate):
+                found.append((match.start(), f"{lint} may not be let pass here"))
+    for match in INCLUDE.finditer(code):
+        data = OWN_DATA.match(text, match.start())
+        # Counted from the crate's folder: a place above it starts with "..".
+        if not data or os.path.normpath(path.parent / data.group(1)).startswith(("..", "/")):
+            found.append((match.start(), "only include_str! and include_bytes! of a file of this crate, in one string"))
     for at, name, attributes, body in structs(code):
         if any(OPEN_FIELD.match(field) for field in fields(body)) and not DERIVES_CLONE.search(attributes):
             found.append((at, f"{name} has an open field and is no plain value: close its fields, or derive Clone"))
@@ -283,13 +386,13 @@ def check(game: Path, only: str = "") -> list[str]:
     """Every failure of the workspace and its crates, or of one crate beside the workspace's own."""
     folders = sorted(path.parent for path in (game / "crates").glob("*/Cargo.toml"))
     crates = {folder.name for folder in folders}
-    failures = check_workspace(game)
+    failures = check_settings(game) + check_workspace(game)
     for folder in folders:
         if only and folder.name != only:
             continue
         failures += check_manifest(folder, crates)
         for path in sorted(folder.rglob("*.rs")):
-            for line, message in check_source(path.read_text(encoding="utf-8")):
+            for line, message in check_source(path.read_text(encoding="utf-8"), path.relative_to(folder), folder.name):
                 failures.append(f"{path.relative_to(game)}:{line}: {message}")
     return failures
 

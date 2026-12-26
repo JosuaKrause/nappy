@@ -740,13 +740,13 @@ class PrQuestionsTests(unittest.TestCase):
         with self.assertRaises(lib_ci.CiError):
             ci_pr_questions.questions("## Something else\n\n1. one\n")
 
-    def test_a_pr_outside_src_tests_and_tools_answers_nothing(self) -> None:
+    def test_a_pr_outside_the_code_answers_nothing(self) -> None:
         failures, passed = self.run_check("", [modified("docs/CITY.md"), modified(".github/workflows/ci.yml")])
         self.assertEqual(failures, [])
-        self.assertIn("nothing under src/, tests/ or tools/", passed)
+        self.assertIn("nothing under src/, tests/, tools/ or game/", passed)
 
-    def test_tools_and_tests_are_in_scope_as_well_as_src(self) -> None:
-        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd"):
+    def test_tools_tests_and_the_new_game_are_in_scope_as_well_as_src(self) -> None:
+        for path in ("tools/lint.sh", "tests/test_x.gd", "src/main.gd", "game/crates/her/src/lib.rs"):
             with self.subTest(path=path):
                 self.assertNotEqual(self.run_check("", [modified(path)])[0], [])
 

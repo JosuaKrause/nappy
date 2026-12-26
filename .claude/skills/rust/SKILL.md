@@ -54,9 +54,9 @@ list for what it wants to tell. That is what lets the compiler accept a game in 
 everybody.
 
 - **Nothing that is kept between steps holds a reference.** What is lent for one call may be a struct made
-  only of borrows, with its fields open, as `ports` lends `AroundHer<'a>`, and a part may write a small one of
-  its own. Where the old code keeps an object, keep its number (`EventId`, `CarId`) and ask for it at each
-  step.
+  only of borrows, with its fields open: `ports` lends what a part may ask about the others in this way, and a
+  part may write a small one of its own. Where the old code keeps an object, keep its number (an event's is
+  `EventId`) and ask for it at each step.
 - **`emit()` runs its listeners before the next line, and a list is read later.** Look at what the listener
   changes. Where nothing after it in the step reads that, what happened is a value on the list that was handed
   in, in the order the old code emits. Where the rest of the function or a later part of the step reads it
@@ -107,9 +107,11 @@ Places are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, 
 - **`as` never fails**: -1 as `usize` is an enormous index, and a float past the end becomes the largest
   number. An index of -1 is the last element in GDScript and must be written out here.
 - **`round()` goes away from zero at a half in both**; `round_ties_even()` does not.
+- **A number of more than 15 digits, or with a large exponent, can be read a last digit off by Godot**: read
+  texts with `base`'s reader, and write such a literal by its bits.
 - **`clamp` panics when the ends are the wrong way round, of floats and of whole numbers**, and GDScript's
   does not: `clampi(i, 0, list.size() - 1)` on an empty list is such a case, -1 for an `i` of 0 and 0 for one
-  below. Use `base`'s; where it has none, it is an `if` for the least, then one for the most. **`signum()` of
+  below. Use `base`'s; where it has none, it is an `if` for the least, `else if` for the most. **`signum()` of
   0.0 is 1.0**, and `signf()` gives 0. `is_equal_approx()` and `is_zero_approx()` have a tolerance: `==` is
   not the port.
 - **The `sum()` of no floats is -0.0**, and a log shows it. Start a `fold` from 0.0, or write the loop.
@@ -133,6 +135,8 @@ Places are in its module `vec2`, draws in `random`, then `sort`, `ordered_map`, 
 - **A loop over a list sees what happens to it**: in GDScript one that takes an entry out skips the one after,
   and one that puts an entry on visits that too. Carry both over by index, with the length asked anew at each
   turn; `range(n)` asks once.
+- **A call's arguments are worked out before what it is called on** (`a().f(b())` runs `b` first), in Rust
+  after it: where both draw or change something, write them as two lines in the old order.
 - **The same draws, in the same order, from the same generator.** A chain of `filter` and `map` draws entry by
   entry where the old code draws for all of them first; `any()` stops early; a condition whose halves change
   places draws at other times. Which asks draw nothing or twice (`randi_range(3, 3)`, `randf()`) is `base`'s

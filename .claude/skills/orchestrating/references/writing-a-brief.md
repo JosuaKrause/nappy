@@ -56,8 +56,8 @@ it was told at spawn time.
   agent exactly which lines are theirs.
 - **A paragraph on the other live agents** and the files they own, written by hand from the
   briefs' fences (they are prose, so nothing generates it).
-- **The layer its work belongs to**, and for a pull request that changes `src/`, `tests/` or
-  `tools/` the ask for the architecture questions' answers (**pr-review**'s
+- **The layer its work belongs to**, and for a pull request that changes `src/`, `tests/`,
+  `tools/` or `game/` the ask for the architecture questions' answers (**pr-review**'s
   `references/architecture-questions.md`) in the report and the description.
 - **Whether the change owes the whole local run** (**verify**, "What runs where": it reaches what every
   suite loads). An agent left to judge it will run the whole thing to be safe. A change that is large
