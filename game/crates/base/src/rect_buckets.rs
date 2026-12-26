@@ -48,3 +48,6 @@ fn cells_under(rect: Rect) -> impl Iterator<Item = Cell> {
     let from = cell_of(rect.position);
     CellRect::at(from, cell_of(rect.end()) + Cell::ONE - from).cells()
 }
+
+#[cfg(test)]
+mod tests;

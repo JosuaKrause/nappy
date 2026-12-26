@@ -31,7 +31,7 @@ pub(super) fn is_valid_int(text: &str) -> bool {
     !digits.is_empty() && digits.chars().all(|letter| letter.is_ascii_digit())
 }
 
-/// `text.is_valid_float()`: a sign, digits with at most one point, and an exponent after `e`.
+/// `text.is_valid_float()`: a sign, digits with at most one point, and an exponent after `e` or `E`.
 pub(super) fn is_valid_float(text: &str) -> bool {
     let rest = text.strip_prefix(['+', '-']).unwrap_or(text);
     let mut exponent_found = false;
@@ -48,7 +48,7 @@ pub(super) fn is_valid_float(text: &str) -> bool {
                     numbers_found = true;
                 }
             }
-            'e' if numbers_found && !exponent_found => exponent_found = true,
+            'e' | 'E' if numbers_found && !exponent_found => exponent_found = true,
             '.' if !period_found && !exponent_found => period_found = true,
             '+' | '-' if exponent_found && !exponent_values_found && !sign_found => {
                 sign_found = true;
@@ -66,7 +66,7 @@ const POWERS_OF_TEN: [f64; 9] = [1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e
 const MOST_DIGITS: usize = 18;
 
 /// `float(text)`: the number at the start of `text`, after any blanks, as the engine's own reader makes it (the first 18
-/// digits of it, scaled by powers of ten), or `0.0` where there is none.
+/// digits of it, scaled by powers of ten), or zero, signed as the text is, where there is none.
 pub(super) fn to_float(text: &str) -> f64 {
     let mut letters = text.trim_start().chars().peekable();
     let negative = match letters.peek() {
@@ -93,7 +93,7 @@ pub(super) fn to_float(text: &str) -> f64 {
         letters.next();
     }
     if digits.is_empty() {
-        return 0.0;
+        return if negative { -0.0 } else { 0.0 };
     }
     let read = digits.len();
     let point = point_at.unwrap_or(read);
@@ -143,29 +143,46 @@ pub(super) fn to_float(text: &str) -> f64 {
     if negative { -value } else { value }
 }
 
-/// `text.uri_decode()`: `%` and two hexadecimal digits as one byte, `+` as a blank.
+/// `text.uri_decode()`: `+` as a blank, and `%` with two characters after it that are digits or capitals as one byte,
+/// read as a hexadecimal number as far as it is one. A `%` with two characters after it that are not such is left out,
+/// and a byte of zero ends the text. A `%` with fewer than two characters after it stays.
 pub(super) fn uri_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut decoded = Vec::with_capacity(bytes.len());
     let mut at = 0;
-    while at < bytes.len() {
-        let byte = bytes[at];
-        let hex = |offset: usize| {
-            bytes
-                .get(at + offset)
-                .and_then(|&b| char::from(b).to_digit(16))
-        };
-        if byte == b'%'
-            && let (Some(high), Some(low)) = (hex(1), hex(2))
-        {
-            decoded.push((high * 16 + low) as u8);
-            at += 3;
-            continue;
-        }
-        decoded.push(if byte == b'+' { b' ' } else { byte });
+    while let Some(&byte) = bytes.get(at) {
         at += 1;
+        match byte {
+            b'%' => match (bytes.get(at), bytes.get(at + 1)) {
+                (Some(&first), Some(&second)) => {
+                    let capital = |b: u8| b.is_ascii_digit() || b.is_ascii_uppercase();
+                    if capital(first) && capital(second) {
+                        decoded.push(hex_pair(first, second));
+                        at += 2;
+                    }
+                }
+                _ => decoded.push(byte),
+            },
+            b'+' => decoded.push(b' '),
+            _ => decoded.push(byte),
+        }
     }
-    String::from_utf8_lossy(&decoded).into_owned()
+    let end = decoded
+        .iter()
+        .position(|&b| b == 0)
+        .unwrap_or(decoded.len());
+    String::from_utf8_lossy(&decoded[..end]).into_owned()
+}
+
+/// The two characters read as a hexadecimal number from the left, up to the first that is no digit of one.
+fn hex_pair(first: u8, second: u8) -> u8 {
+    let Some(high) = char::from(first).to_digit(16) else {
+        return 0;
+    };
+    match char::from(second).to_digit(16) {
+        Some(low) => (high * 16 + low) as u8,
+        None => high as u8,
+    }
 }
 
 #[cfg(test)]

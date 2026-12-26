@@ -41,4 +41,4 @@ pub fn alley_mouth_body_reach(lattice: &StreetLattice, vertical: bool) -> f64 {
 }
 
 /// How far up a door its point is.
-const WAY_IN_HEIGHT: f64 = TILE * 0.5;
+pub(crate) const WAY_IN_HEIGHT: f64 = TILE * 0.5;

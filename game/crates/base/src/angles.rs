@@ -72,6 +72,11 @@ pub(crate) fn log10_32(value: f32) -> f32 {
     source::log10_32(value)
 }
 
+#[cfg(all(feature = "old-game-angles", target_family = "wasm"))]
+compile_error!(
+    "the page has its own angles: old-game-angles is for a run held to a recording, on Linux"
+);
+
 /// What the page and the tests ask: the same code on every device.
 #[cfg(not(feature = "old-game-angles"))]
 mod source {

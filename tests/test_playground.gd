@@ -9,7 +9,8 @@ func run(t: TestRunner) -> void:
 	_test_she_gets_between_any_two_pieces(t)
 	_test_a_mat_lies_at_the_slides_end_alone(t)
 	_test_the_floor_is_open_where_a_way_in_leads(t)
-	_test_the_children_are_in_the_sand_or_beside_the_swings(t)
+	_test_the_children_are_in_the_sand(t)
+	_test_one_is_on_a_seat_and_one_behind_it(t)
 
 func _of(size: Vector2) -> Playground:
 	return Playground.new(Rect2(Vector2(1000.0, 2000.0), size))
@@ -63,23 +64,32 @@ func _test_the_floor_is_open_where_a_way_in_leads(t: TestRunner) -> void:
 			for piece in there.pieces():
 				t.check(not piece.foot().intersects(walked), "a way in from %s on %s leads past the %s" % [side, size, piece.thing()])
 
-## Every pixel of what a kneeling child digs, whichever way it plays, is on the sand of the sandbox inside its planks; and a child
-## by the swings is on the floor and off the ground they cover.
-func _test_the_children_are_in_the_sand_or_beside_the_swings(t: TestRunner) -> void:
+## Every pixel of what a kneeling child digs, whichever way it plays, is on the sand of the sandbox inside its planks; and where
+## there is no sandbox nobody kneels.
+func _test_the_children_are_in_the_sand(t: TestRunner) -> void:
 	var planks := 3.0
+	t.check(_of(Vector2(96.0, 96.0)).children().is_empty(), "nobody kneels where there is no sand")
+	var there := _of(Vector2(256.0, 192.0))
+	var sandbox := there.pieces()[-1]
+	t.check(there.children().size() >= 2, "two children or more have a place in the sand")
+	for spot in there.children():
+		t.check(spot.play() == Playground.Play.IN_THE_SAND, "who is in the sandbox plays in the sand")
+		for play in ParkPersonClock.PLAYS:
+			var picture := Image.load_from_file(ProjectSettings.globalize_path(
+					"res://art/illustrated/park-people/child_%s_%s_left.png" % [spot.way(), play]))
+			var digs := Rect2(picture.get_used_rect())
+			digs.position += spot.at() - (ParkPersonLook.GROUND[ParkPeople.Pose.CHILD] as Vector2)
+			t.check(digs.has_area() and sandbox.foot().grow(-planks).encloses(digs), "what it digs %s to the %s is sand" % [play, spot.way()])
+
+## **At every playground's swings one swings and one pushes** (inbox #2847 in gentle-sparrow: "the kids in the playground are just
+## staying."): who swings is on the ground the swings cover, and who pushes on the floor right behind the same seat, off it.
+func _test_one_is_on_a_seat_and_one_behind_it(t: TestRunner) -> void:
 	for size: Vector2 in [Vector2(256.0, 192.0), Vector2(96.0, 96.0)]:
 		var there := _of(size)
-		var last := there.pieces()[-1]
-		t.check(there.children().size() >= 2, "two children or more have a place on %s" % size)
-		for spot in there.children():
-			t.check(spot.is_on_foot() == (last.thing() == &"swing"), "a child kneels where there is sand and nowhere else")
-			if spot.is_on_foot():
-				t.check(Rect2(Vector2(1000.0, 2000.0), size).has_point(spot.at()) and not last.foot().has_point(spot.at()),
-						"and stands beside the swings")
-				continue
-			for play in ParkPersonClock.PLAYS:
-				var picture := Image.load_from_file(ProjectSettings.globalize_path(
-						"res://art/illustrated/park-people/child_%s_%s_left.png" % [spot.way(), play]))
-				var digs := Rect2(picture.get_used_rect())
-				digs.position += spot.at() - (ParkPersonLook.GROUND[ParkPeople.Pose.CHILD] as Vector2)
-				t.check(digs.has_area() and last.foot().grow(-planks).encloses(digs), "what it digs %s to the %s is sand" % [play, spot.way()])
+		var foot := there.pieces()[0].foot()
+		var two := there.at_the_swings()
+		t.check(two.map(func(spot: Playground.Spot) -> Playground.Play: return spot.play())
+				== [Playground.Play.SWINGS, Playground.Play.PUSHES], "one swings and one pushes on %s" % size)
+		t.check(foot.has_point(two[0].at()) and two[0].at() == Playground.seat_at(there.place_of(&"swing")), "one is at the seat")
+		t.check(Rect2(Vector2(1000.0, 2000.0), size).has_point(two[1].at()) and not foot.has_point(two[1].at())
+				and two[1].at().x == two[0].at().x and two[1].at().y < foot.position.y, "and one behind it, on the floor")

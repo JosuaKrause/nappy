@@ -1,4 +1,6 @@
 //! A color of four 32-bit floats, as Godot's `Color`.
+//!
+//! Follows the engine's `core/math/color.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 /// Red, green, blue and how solid it is, each from 0 to 1. A tint may go over 1 (`palette::act_tint()`).
 #[derive(Clone, Copy, Debug, PartialEq)]

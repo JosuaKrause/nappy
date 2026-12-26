@@ -2,7 +2,7 @@
 
 use crate::{PlacePerson, event_def, sidewalk_people, site_crew};
 use base::{OrderedMap, Vec2};
-use std::rc::Rc;
+use std::sync::{Arc, LazyLock};
 
 /// The four sidewalks: above and below the road of a street running across the screen, left and right of one
 /// running up.
@@ -111,18 +111,18 @@ impl SidewalkFilling {
     }
 
     /// The row named `thing`.
-    pub fn of(thing: &str) -> Self {
-        every()
-            .into_iter()
+    pub fn of(thing: &str) -> &'static Self {
+        EVERY
+            .iter()
             .find(|(name, _)| *name == thing)
             .map(|(_, row)| row)
             .expect("a filling is asked for by a name of the table")
     }
 
     /// The row the game draws `look_of_it` from, or `None` for a look that is drawn another way.
-    pub fn drawn_as(look_of_it: event_def::Look) -> Option<Self> {
-        every()
-            .into_iter()
+    pub fn drawn_as(look_of_it: event_def::Look) -> Option<&'static Self> {
+        EVERY
+            .iter()
             .map(|(_, row)| row)
             .find(|row| row.look == look_of_it)
     }
@@ -205,9 +205,12 @@ impl SidewalkFilling {
     pub fn people(&self) -> Vec<PlacePerson> {
         // The old list leaves out a person it already holds, which is the same object: a picture that stands on
         // two places shares its people, and two pictures made alike do not.
-        let mut counted: Vec<&Rc<[PlacePerson]>> = Vec::new();
+        let mut counted: Vec<&Arc<[PlacePerson]>> = Vec::new();
         for picture in self.pictures.values().chain(self.pictures_turned.values()) {
-            if !counted.iter().any(|held| Rc::ptr_eq(held, &picture.people)) {
+            if !counted
+                .iter()
+                .any(|held| Arc::ptr_eq(held, &picture.people))
+            {
                 counted.push(&picture.people);
             }
         }
@@ -236,6 +239,9 @@ impl SidewalkFilling {
         found
     }
 }
+
+/// The table, made at its first ask and lent from then on.
+static EVERY: LazyLock<Vec<(&'static str, SidewalkFilling)>> = LazyLock::new(every);
 
 /// Every row by its name, in the order the old table holds them, which is the order `drawn_as()` asks them in.
 fn every() -> Vec<(&'static str, SidewalkFilling)> {
@@ -420,17 +426,18 @@ fn places(held: &[(Place, Picture)]) -> OrderedMap<Place, Picture> {
     map
 }
 
-/// Its picture on one sidewalk, with the point of each canvas that lies on the middle of its ground.
+/// Its picture on one sidewalk, with the point of each canvas that lies on the middle of its ground. A copy
+/// shares the table's name and people.
 #[derive(Clone, Debug)]
 pub struct Picture {
-    named: String,
+    named: Arc<str>,
     middle: Vec2,
     middle_of_the_shadow: Vec2,
     /// Starts as `false`.
     leans: bool,
     /// Starts as `false`.
     hangs: bool,
-    people: Rc<[PlacePerson]>,
+    people: Arc<[PlacePerson]>,
     /// Starts as `false`.
     is_left_alone_at_times: bool,
 }
@@ -438,12 +445,12 @@ pub struct Picture {
 impl Picture {
     pub fn new(named: &'static str, on_the_picture: Vec2, on_the_shadow: Vec2) -> Self {
         Self {
-            named: format!("{FOLDER}{named}"),
+            named: format!("{FOLDER}{named}").into(),
             middle: on_the_picture,
             middle_of_the_shadow: on_the_shadow,
             leans: false,
             hangs: false,
-            people: Rc::from([]),
+            people: Arc::from([]),
             is_left_alone_at_times: false,
         }
     }
@@ -467,7 +474,7 @@ impl Picture {
     /// The same picture with those people on it, in the order they are drawn.
     pub fn with(self, people: &[PlacePerson]) -> Self {
         Self {
-            people: Rc::from(people),
+            people: Arc::from(people),
             ..self
         }
     }
@@ -501,7 +508,7 @@ impl Picture {
     }
 
     pub fn picture(&self) -> String {
-        self.named.clone()
+        self.named.to_string()
     }
 
     pub fn shadow(&self) -> String {

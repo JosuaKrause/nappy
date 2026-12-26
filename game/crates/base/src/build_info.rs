@@ -27,3 +27,6 @@ impl BuildInfo {
         format!("{} ({})", self.version, self.commit)
     }
 }
+
+#[cfg(test)]
+mod tests;

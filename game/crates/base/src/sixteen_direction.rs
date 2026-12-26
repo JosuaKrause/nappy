@@ -8,7 +8,7 @@ use crate::floats::{angle_difference, deg_to_rad, rad_to_deg, roundi};
 use crate::whole::posmod;
 
 /// How far each sector is from the next.
-const SECTOR_DEGREES: f64 = 360.0 / 16.0;
+pub(crate) const SECTOR_DEGREES: f64 = 360.0 / 16.0;
 
 /// The name each way's pictures carry, in the sectors' order; the eight's own names among them
 /// (`GroundShadow::WAYS`).

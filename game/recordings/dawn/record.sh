@@ -6,7 +6,7 @@
 #   game/recordings/dawn/record.sh large <folder>    # the large set into a folder outside the repository
 #
 # Each set is recorded twice and has to come out the same twice, byte for byte, or nothing is kept. `small` writes
-# game/crates/facts/tests/old_game_dawn/answers/; `large` writes <folder>, which has to be empty or not there, and
+# game/crates/facts/tests/old_game/dawns/; `large` writes <folder>, which has to be empty or not there, and
 # large.sha256 beside this script: a line for each city no run is played on, and one for each run, the checksum of the
 # checksums of its files (<folder>/files.sha256 has them one by one). The sheets have to be baked and the project
 # imported (tools/check.sh does both). Godot is started twice, without a window; GODOT names it, `godot` by default.
@@ -22,7 +22,7 @@ case "${1:-}" in
 esac
 set_name="${1:-}"
 case "$set_name" in
-    small) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; folder="$root/game/crates/facts/tests/old_game_dawn/answers" ;;
+    small) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; folder="$root/game/crates/facts/tests/old_game/dawns" ;;
     large) [[ $# -eq 2 ]] || { usage >&2; exit 2; }; folder="$2" ;;
     *) usage >&2; exit 2 ;;
 esac

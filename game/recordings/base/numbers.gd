@@ -256,7 +256,7 @@ func _words(a: Asking) -> void:
 
 const PIECES: Array[String] = ["{", "}", "[", "]", ":", ",", "\"a\"", "1", "-", "true", "nul", "\"\\u00e9\"",
 	"\"\\ud83c\\udf7c\"", "\"\\ud83c\"", "\"\\udf7c\"", "\"\\u12", "\"\\x\"", "\n", " ", "é", "\"b\n\"",
-	"\"\\/\\b\\f\\r\\t\\n\"", "1.5e", "\""]
+	"\"\\/\\b\\f\\r\\t\\n\"", "1.5e", "\"", "\"\\u0000x\""]
 
 
 func _read(text: String, o: Answers) -> void:

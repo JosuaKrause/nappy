@@ -5,7 +5,7 @@ use crate::floats::is_equal_approx;
 use crate::sort::sort_custom;
 
 /// How far a front's foot may lie from a line and still stand on it, in px.
-const SAME_LINE: f64 = 3.0;
+pub(crate) const SAME_LINE: f64 = 3.0;
 
 /// **Places along the fronts of the houses that stand**, each by the point of its front's ground line below its
 /// middle: the windows a dumpster's chute can hang from (`CityFronts::upper_windows()`), or the doors people go
@@ -42,3 +42,6 @@ impl FrontPlaces {
         found
     }
 }
+
+#[cfg(test)]
+mod tests;

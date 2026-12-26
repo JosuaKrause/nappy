@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::map::today::drawn::{game_lattice, houses, streets};
-use base::{StreetSizes, Vec2};
+use base::{Rect, StreetSide, StreetSizes, Vec2};
 
 const AT: Cell = Cell::new(3, 4);
 
@@ -102,6 +102,19 @@ fn a_tree_on_its_ground_keeps_a_crane_away_and_one_beside_it_does_not() {
     assert!(!RoadClosure::takes_a_crane(draft.laid(), &segment));
     plant(&mut draft, &lattice, middle + Vec2::new(300.0, -96.0));
     assert!(RoadClosure::takes_a_crane(draft.laid(), &segment));
+}
+
+#[test]
+fn a_fixtures_foot_on_its_ground_keeps_a_crane_away() {
+    let lattice = game_lattice();
+    let segment = street(&lattice, true);
+    let mut draft = city(&lattice);
+    let middle = RoadClosure::of_a_street(ClosureKind::Crane, segment).cause_center(draft.laid());
+    let foot = Rect::at(middle + Vec2::new(100.0, -100.0), Vec2::new(8.0, 8.0));
+    let side = StreetSide::new(&lattice, segment.key(), 0);
+    let lamp = Fixture::on_a_side(FixtureKind::StreetLamp, foot, &side, Cell::RIGHT);
+    draft.lay_fixtures(CityFixtures::new(&[lamp], lattice.grid()));
+    assert!(!RoadClosure::takes_a_crane(draft.laid(), &segment));
 }
 
 #[test]
@@ -252,4 +265,90 @@ fn a_court_is_fenced_at_its_archway_with_a_post_at_each_end() {
     assert!(
         (f64::from(ends[1].x - ends[0].x) - (run.barrier_width(&map) - 2.0 * 4.6)).abs() < 1e-3
     );
+}
+
+#[test]
+fn each_kind_has_its_name_its_first_day_its_share_and_who_offers_it() {
+    use ClosureKind::{Cordon, Crane, Crash, FallenTree, Park, Roadworks, Rubble};
+    let rows: Vec<(ClosureKind, &str, i64, f64, bool)> = CLOSURE_KINDS
+        .iter()
+        .map(|row| {
+            (
+                row.kind,
+                RoadClosure::display_name(row.kind),
+                row.first_day,
+                row.weight,
+                RoadClosure::offered_by_street(row.kind),
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            (Roadworks, "Roadworks", 1, 1.0, false),
+            (FallenTree, "Fallen tree", 1, 0.6, true),
+            (Crash, "Accident", 1, 0.8, false),
+            (Cordon, "Cordoned off", 4, 1.4, false),
+            (Rubble, "Collapsed", 12, 1.6, false),
+            (Park, "Park closed", 1, 0.0, false),
+            (Crane, "Crane", 1, 0.0, true),
+        ]
+    );
+}
+
+#[test]
+fn a_cordon_is_first_drawn_on_day_four() {
+    assert!(!RoadClosure::kinds_on(3).contains(&ClosureKind::Cordon));
+    assert!(RoadClosure::kinds_on(4).contains(&ClosureKind::Cordon));
+}
+
+/// A crane's arm stands over seven tiles centered on the street's middle, so over the four columns before it and the
+/// four after it.
+#[test]
+fn the_ground_under_a_cranes_arm_ends_four_tiles_either_side_of_the_middle() {
+    let lattice = game_lattice();
+    let ground = street(&lattice, true).tile_rect();
+    let middle = ground.position.x + ground.size.x / 2;
+    for (aside, takes) in [(-5, true), (-4, false), (3, false), (4, true)] {
+        let mut draft = city(&lattice);
+        draft.set_tile(
+            Cell::new(middle + aside, ground.position.y - 3),
+            TileType::Alley,
+        );
+        assert_eq!(
+            RoadClosure::takes_a_crane(draft.laid(), &street(&lattice, true)),
+            takes,
+            "open ground {aside} tiles from the middle"
+        );
+    }
+}
+
+#[test]
+fn a_street_along_the_north_edge_of_the_city_takes_no_crane() {
+    let lattice = game_lattice();
+    let segment = Segment::new(&lattice, Cell::new(3, 0), true);
+    assert!(!RoadClosure::takes_a_crane(city(&lattice).laid(), &segment));
+}
+
+#[test]
+fn ground_of_no_building_lot_under_the_arm_keeps_a_crane_away() {
+    let lattice = game_lattice();
+    let draft = houses(&lattice);
+    assert!(!RoadClosure::takes_a_crane(
+        draft.laid(),
+        &street(&lattice, true)
+    ));
+}
+
+#[test]
+fn a_closure_covers_its_own_tiles_and_fits_only_a_window_that_holds_them_all() {
+    let lattice = game_lattice();
+    let segment = street(&lattice, true);
+    let closure = RoadClosure::of_a_street(ClosureKind::Roadworks, segment);
+    let ground = segment.tile_rect();
+    assert!(closure.covers_tile(ground.position));
+    assert!(!closure.covers_tile(ground.position - Cell::ONE));
+    assert!(!closure.covers_tile(ground.end()));
+    assert!(closure.fits_within(ground));
+    assert!(!closure.fits_within(CellRect::at(ground.position, ground.size - Cell::new(1, 0))));
 }

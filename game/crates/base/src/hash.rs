@@ -1,6 +1,8 @@
 //! Godot's `hash()`, which turns a name into a seed all over the old game.
 //!
 //! Every answer lies from 0 to 4,294,967,295 and is given as the `i64` a script reads.
+//!
+//! Follows the engine's `core/templates/hashfuncs.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::{Cell, Vec2};
 

@@ -11,6 +11,12 @@ func _init(rows: RefCounted = null) -> void:
 	_rows = rows
 
 
+## The city of `seed_value` on the game's own sizes, whatever the seed: the cities no run is played on are those of
+## `tests/test_generator.gd`, not those `made()` gives a seed for the other questions.
+func on_the_games_sizes(seed_value: int) -> CityMap:
+	return CityGenerator.generate(seed_value, StreetLattice.new(CitySizes.read({})))
+
+
 ## The whole file of `result` for the run `seed_value` on `day`, `fields` in the form's order.
 func file(result: String, seed_value: int, day: int, fields: Array[String]) -> String:
 	return "{\"form\":1,\"result\":\"%s\",\"seed\":%d,\"day\":%d,\"value\":{%s}}" % [result, seed_value, day,

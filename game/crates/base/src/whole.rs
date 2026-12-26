@@ -3,6 +3,8 @@
 //! GDScript's `int` is 64 bits wide and wraps in silence. Here a sum or a product that does not fit stops a test, so
 //! the few places that mean to wrap say so with one of these. `+`, `-`, `*`, `/` and `%` are the same in both
 //! languages otherwise: `/` cuts toward zero and `%` has the sign of what is divided.
+//!
+//! Follows the engine's `core/math/math_funcs.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 /// `a + b`, wrapped to 64 bits.
 pub const fn wrapping_add(a: i64, b: i64) -> i64 {

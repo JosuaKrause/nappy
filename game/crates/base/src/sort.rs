@@ -1,4 +1,6 @@
 //! Godot's sort, which leaves equal entries in an order of its own.
+//!
+//! Follows the engine's `core/templates/sort_array.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 /// `Array.sort_custom()`: sorts `items` so that `comes_first(a, b)` holds for no later `a` and earlier `b`.
 ///

@@ -7,27 +7,26 @@
 #   tools/game.sh check walkers    # the same for one crate
 #   tools/game.sh test walkers     # its tests alone
 #
-# **Everything downloaded is pinned.** The installer (rustup-init) is held to a checksum per machine,
-# and Rust's own list of the version's files to another; that list names a checksum for every file, which
-# the installer holds each download to. rustup is used to install and never afterwards: the programs
-# are started from their folder, so no profile, PATH or other Rust of the machine takes part.
+# **What is unpacked is what was checked.** game/rust-toolchain.sha256 names every archive with its checksum;
+# each is downloaded, held to it and unpacked here, and no installer fetches anything of its own. The
+# folder's name carries the checksum of that list, so another list is another installation.
 #
 # **Two that start at once install once.** The kernel's own lock on a file (flock, asked through
 # Python, since a Mac has no `flock` program) keeps the second waiting, and is given back when its
-# holder ends, however it ends. `mkdir` is not a lock here: the one of uutils (Ubuntu's since 25.10)
+# last holder ends, however it ends; what the installation starts holds it too, and stops when this script
+# is gone (`watched`). `mkdir` is not a lock here: the one of uutils (Ubuntu's since 25.10)
 # looks first and makes the folder then, and lets two through. The installation is made under
 # another name and renamed when it is whole, so half of one is never taken for one.
+#
+# **No setting of the machine takes part.** Cargo looks for a .cargo/config.toml in every folder above the one it
+# is started in, and for its variables, and either can switch the lints off. So it is started in `/`,
+# with none of those variables but the few named below.
 #
 # Bash 3.2-safe, like the rest of tools/.
 set -uo pipefail
 
 RUST=1.101.0
-RUST_LIST_SHA256=b750ac42a1da37e4f7cb272b27926dccfd7832a5c502ec5706a4bb9c6e1f441f
-RUSTUP=1.29.4
-RUSTUP_SHA256_X86_64_UNKNOWN_LINUX_GNU=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
-RUSTUP_SHA256_AARCH64_APPLE_DARWIN=217d1f3386b158fa54c14e234bf59b060abfb955d511e2603e94ace0467796f8
-RUSTUP_SHA256_X86_64_APPLE_DARWIN=f97e49b1b02ec47930267463c8f1167971e1cef8b664ef98eabb891cdd420d40
-DOWNLOADS=https://static.rust-lang.org
+DOWNLOADS=https://static.rust-lang.org/dist
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$root/tools/lib_platform.sh"
@@ -39,7 +38,7 @@ usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | page
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
   check              The format, what each crate may name and use (tools/lib_game_crates.py), clippy
-                     with every warning an error, and all tests. Goes on after a failure and ends
+                     with every warning an error, for this machine and for the browser, and all tests. Goes on after a failure and ends
                      with what failed.
   check CRATE        The same for one crate, a folder under game/crates/.
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
@@ -92,7 +91,14 @@ if [[ "$1" == page ]]; then
 fi
 
 tools="${NAPPY_RUST_TOOLS:-${XDG_CACHE_HOME:-$HOME/.cache}/nappy-rust}"
-installed="$tools/rust-$RUST"
+case "$tools" in
+    /*) ;;
+    *) echo "tools/game.sh: NAPPY_RUST_TOOLS has to be a whole path, from / on: $tools" >&2; exit 2 ;;
+esac
+archives="$root/game/rust-toolchain.sha256"
+sha256() { shasum -a 256 "$1" | awk '{print $1}'; }
+pins="$(sha256 "$archives")"
+installed="$tools/rust-$RUST-${pins:0:12}"
 
 # This machine's name in Rust's own words, or a refusal.
 host_triple() {
@@ -106,34 +112,42 @@ host_triple() {
     esac
 }
 
-# Downloads $1 to $2 and holds it to the checksum $3.
-fetch() {
-    local got
-    curl --fail --silent --show-error --location --retry 3 -o "$2" "$1" || return 1
-    got="$(shasum -a 256 "$2" | awk '{print $1}')"
-    [[ "$got" == "$3" ]] && return 0
-    echo "tools/game.sh: $1 is not what it should be: its SHA-256 is $got, and $3 was expected" >&2
-    return 1
+# Runs a command, and stops it when this script is gone, a kill that no trap sees included.
+watched() {
+    python3 -c 'import os, subprocess, sys, time
+child = subprocess.Popen(sys.argv[2:], close_fds=False)
+while child.poll() is None:
+    if os.getppid() != int(sys.argv[1]):
+        child.kill()
+        child.wait()
+        sys.exit(1)
+    time.sleep(0.1)
+sys.exit(child.returncode if child.returncode >= 0 else 1)' "$$" "$@"
 }
 
 install_rust() {
-    local host="$1" pin new="$tools/unfinished"
-    pin="RUSTUP_SHA256_$(printf '%s' "$host" | tr 'a-z-' 'A-Z_')"
+    local host="$1" new="$tools/unfinished" machine sum path got
     source "$root/tools/lib_disk_headroom.sh"
     headroom_preflight tools/game.sh "$tools" "" rust-toolchain || return 1
     echo "tools/game.sh: installing Rust $RUST into $installed (once for this machine)" >&2
-    # What an interrupted installation left; nobody else is at it, since the lock is held.
+    # What a killed installation left. Nothing of it runs any more: it would hold the lock.
     rm -rf "$new"
-    mkdir -p "$new/cargo" "$new/rustup" || return 1
-    fetch "$DOWNLOADS/dist/channel-rust-$RUST.toml" "$new/list.toml" "$RUST_LIST_SHA256" || return 1
-    fetch "$DOWNLOADS/rustup/archive/$RUSTUP/$host/rustup-init" "$new/rustup-init" "${!pin}" || return 1
-    chmod +x "$new/rustup-init"
-    env -u RUSTUP_TOOLCHAIN RUSTUP_HOME="$new/rustup" CARGO_HOME="$new/cargo" RUSTUP_INIT_SKIP_PATH_CHECK=yes \
-        "$new/rustup-init" -y --quiet --no-modify-path --profile minimal --default-host "$host" \
-        --default-toolchain "$RUST" --component clippy,rustfmt --target wasm32-unknown-unknown >&2 || return 1
-    mv "$new/rustup/toolchains/$RUST-$host" "$new/rust" || return 1
-    "$new/rust/bin/cargo" --version >/dev/null || return 1
-    rm -rf "$new/rustup" "$new/cargo" "$new/rustup-init"
+    mkdir -p "$new" || return 1
+    while read -r machine sum path; do
+        [[ "$machine" == "$host" || "$machine" == every ]] || continue
+        watched curl --fail --silent --show-error --location --retry 3 -o "$new/archive" "$DOWNLOADS/$path" || return 1
+        got="$(sha256 "$new/archive")"
+        if [[ "$got" != "$sum" ]]; then
+            echo "tools/game.sh: $path is not what it should be: its SHA-256 is $got, and $sum was expected" >&2
+            return 1
+        fi
+        # An archive holds a folder of its name, and in it one for its component, whose content goes together.
+        watched tar -xJf "$new/archive" --strip-components=2 -C "$new" || return 1
+        rm "$new/archive"
+    done < "$archives"
+    for program in rustc cargo cargo-clippy cargo-fmt; do
+        watched env PATH="$new/bin:$PATH" "$new/bin/$program" --version >/dev/null || return 1
+    done
     mv "$new" "$installed"
 }
 
@@ -147,21 +161,34 @@ if [[ ! -d "$installed" ]]; then
     python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' || exit 1
     # Looked at again: whoever held the lock may have installed it.
     if [[ ! -d "$installed" ]]; then
-        install_rust "$host" 9>&- || { echo "tools/game.sh: Rust $RUST could not be installed" >&2; exit 1; }
+        install_rust "$host" || { echo "tools/game.sh: Rust $RUST could not be installed" >&2; exit 1; }
     fi
     exec 9>&-
 fi
 
-export PATH="$installed/rust/bin:$PATH" CARGO_HOME="$tools/cargo"
-unset RUSTC RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTUP_TOOLCHAIN
-cd "$root/game" || exit 1
+export PATH="$installed/bin:$PATH"
+for variable in $(compgen -e); do
+    case "$variable" in
+        CARGO_BUILD_JOBS|CARGO_TERM_*|RUST_BACKTRACE) ;;
+        CARGO*|RUST*|CLIPPY*|__CARGO*) unset "$variable" ;;
+    esac
+done
+export CARGO_HOME="$tools/cargo"
+for config in /.cargo/config /.cargo/config.toml "$CARGO_HOME/config" "$CARGO_HOME/config.toml"; do
+    [[ ! -e "$config" ]] || { echo "tools/game.sh: $config would change what is checked; remove it" >&2; exit 1; }
+done
+cd / || exit 1
+manifest="$root/game/Cargo.toml"
 
 # `rust` and not `cargo`: a function of that name would call itself.
-rust() { "$installed/rust/bin/cargo" "$@"; }
+rust() {
+    local command="$1"
+    shift
+    "$installed/bin/cargo" "$command" --manifest-path "$manifest" "$@"
+}
 
 if [[ "$1" == test ]]; then
-    rust test --locked --package "$crate" ${name:+"$name"}
-    exit
+    exec "$installed/bin/cargo" test --manifest-path "$manifest" --locked --package "$crate" ${name:+"$name"}
 fi
 
 failed=""
@@ -180,7 +207,10 @@ else
 fi
 step "the format" rust fmt "${formatted[@]}" --check
 step "what each crate may name and use" uv run --project "$root" python "$root/tools/lib_game_crates.py" ${crate:+"$crate"}
-step "clippy" rust clippy --quiet --locked --no-deps --all-targets "${crates[@]}" -- --deny warnings
+lint=(rust clippy --quiet --locked --no-deps --all-targets "${crates[@]}")
+step "clippy" "${lint[@]}" -- --deny warnings
+# Code that is compiled for the browser alone is seen here and nowhere else.
+step "clippy for the browser" "${lint[@]}" --target wasm32-unknown-unknown -- --deny warnings
 # A crate with no test says so in six lines, twice; those are left out.
 tests() {
     rust test --quiet --locked "$@" 2>&1 \

@@ -64,6 +64,18 @@ matters least for what nobody sees (inbox #2389 in jolly-otter).
 
 ---
 
+## The game moves to Rust, and the old one stands still
+
+**The whole game is written again in Rust, in `game/`, beside the Godot game that ships from `src/`**
+(inbox #2897 in calm-ibis). Until the new one takes its place, **nothing new comes into how the old one
+plays**. What is still changed there is a pull request that was nearly ready when the player decided, a
+bad fault, and what the move itself needs and that changes nothing in play; models, pictures, sounds to
+listen to and plans go on. Every other change to how the game plays is filed for the game in Rust, and
+the other open pull requests wait for it. **orchestrating**, "The move to Rust", has the rest; **rust** has
+the rules of the new code.
+
+---
+
 ## The rules load themselves
 
 The rules live in `.claude/skills/`, one per kind of work. **A `PreToolUse` hook,
@@ -102,7 +114,17 @@ matters is the moment somebody is about to touch the file.
 | any `*.gd`, `*.tscn` or `*.gdshader`, `project.godot` | **godot** |
 | `src/**/*.gd` | **designing-classes** |
 | any `*.svg` | **svg-art** |
-| `src/**`, `tests/**`, outside a sub-agent | **orchestrating** |
+| `game/**/*.rs`, `game/**/*.toml` | **rust** |
+| `game/crates/an-event/**`, `game/crates/events-that-chase/**`, `game/crates/events-that-drive-or-leave/**`, `game/crates/events-sent-to-her/**`, `game/crates/the-event-manager/**`, `game/crates/dawn-draws/**`, `game/crates/dawn-phases/**`, `game/crates/street-judge/**`, `game/crates/picture-tables/**`, `game/crates/looks-of-people-and-animals/**`, `game/crates/looks-of-vehicles-and-barriers/**`, `game/crates/rows/**`, `game/crates/facts/**`, `game/crates/ports/**` | **events** |
+| `game/crates/city-making/**`, `game/crates/city-dressing/**`, `game/crates/routes/**`, `game/crates/closures-and-regions/**`, `game/crates/seals/**`, `game/crates/houses/**`, `game/crates/shadows/**`, `game/crates/street-things/**`, `game/crates/water-and-edge/**`, `game/crates/atlas-and-ground/**`, `game/crates/park-people/**`, `game/crates/the-event-manager/**`, `game/crates/scene-recipes/**`, `game/crates/base/**`, `game/crates/rows/**`, `game/crates/facts/**`, `game/crates/paint/**` | **city** |
+| `game/crates/walkers/**`, `game/crates/cars/**`, `game/crates/crowd-keeper/**`, `game/crates/figures/**`, `game/crates/street-things/**`, `game/crates/facts/**`, `game/crates/ports/**` | **crowd-traffic** |
+| `game/crates/screens/**`, `game/crates/hints/**`, `game/crates/controls/**`, `game/crates/text-and-menus/**`, `game/crates/her/**`, `game/crates/figures/**`, `game/crates/crowd-keeper/**`, `game/crates/looks-of-people-and-animals/**`, `game/crates/picture-tables/**`, `game/crates/paint/**` | **cues** |
+| `game/crates/the-run-log/**`, `game/crates/saves-and-counts/**`, `game/crates/frame-figures/**` | **telemetry** |
+| `game/crates/base/**`, `game/crates/rows/**`, `game/crates/facts/**`, `game/crates/her/**`, `game/crates/dawn-draws/**`, `game/crates/dawn-phases/**`, `game/crates/street-things/**` | **balance** |
+| `game/crates/rows/**`, `game/crates/rigs/**`, `game/crates/runner-and-comparer/**` | **cli-tools** |
+| `game/crates/*/tests/**`, `game/crates/*/tests.rs` | **writing-tests** |
+| `game/**/*.rs` | **designing-classes** |
+| `src/**`, `tests/**`, `game/**`, outside a sub-agent | **orchestrating** |
 | spawning a sub-agent (the `Agent`/`Task` tool, not a path) | **orchestrating** |
 
 **And one is named before anything at all.** `.claude/hooks/session-rules.sh` (`SessionStart`) names
@@ -128,7 +150,7 @@ rather than a place:
 | build a worksheet for the player to answer the review items in | **review-answers** |
 | ask the player a question — never in a dialog; the orchestrating session's go on the board, a question about an inbox note included — or read or write the Nappy board | **board** |
 | start a session, or capture, read, ask on or file a note | **inbox** |
-| change anything under `src/` | **verify** |
+| change anything under `src/` or `game/` | **verify** |
 | **end a session** | **session-cleanup** |
 
 **A manual sequence done a second time becomes a script** (woolly-finch 23); **using-tools** says
@@ -257,7 +279,7 @@ file being moved.
 ## Names are content, never identifiers
 
 The mother and the baby have names — `docs/NARRATIVE.md` is the one place that says what they are.
-**Nothing in `src/` may be named after them.** No `hal.gd`, no `var wren`, no `WREN_CRY_THRESHOLD`.
+**Nothing in `src/` or `game/` may be named after them.** No `hal.gd`, no `var wren`, no `WREN_CRY_THRESHOLD`.
 
 **Why:** a name can change at any time, and a name that has reached an identifier changes with a
 rename across every file that mentions it — a diff nobody can review for anything else, on a

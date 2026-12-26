@@ -25,9 +25,9 @@ pub const SECTOR_DEGREES: f64 = 22.5;
 
 pub const HYSTERESIS_DEGREES: f64 = 5.0;
 
-const DIAGONAL: f64 = std::f64::consts::FRAC_1_SQRT_2;
+pub(crate) const DIAGONAL: f64 = std::f64::consts::FRAC_1_SQRT_2;
 
-const WAYS: &[Vec2] = &[
+pub(crate) const WAYS: &[Vec2] = &[
     Vec2::new(1.0, 0.0),
     Vec2::new(DIAGONAL, DIAGONAL),
     Vec2::new(0.0, 1.0),

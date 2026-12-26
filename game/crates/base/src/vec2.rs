@@ -4,6 +4,8 @@
 //! narrowed: the two parts are `f32`, every answer that is one number is `f64`, and a factor handed in as `f64` is
 //! narrowed to `f32` before it is used. The old game's places come out to the bit only while that holds. A part
 //! never works on `x` and `y` by itself where a method here does it.
+//!
+//! Follows the engine's `core/math/vector2.cpp`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::{angles, floats};
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};

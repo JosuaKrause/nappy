@@ -3,6 +3,7 @@
 
 disallowed-types = [
     { path = "std::collections::HashMap", reason = "its order differs from run to run: use base's ordered map or a BTreeMap" },
+    { path = "std::hash::RandomState", reason = "it differs from run to run" },
     { path = "std::collections::HashSet", reason = "its order differs from run to run: use base's ordered set or a BTreeSet" },
 ]
 
@@ -33,6 +34,8 @@ disallowed-methods = [
     { path = "f32::sinh", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::tan", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::tanh", reason = "its last digit differs between machines: use base's own" },
+    { path = "f32::to_degrees", reason = "its last digit differs between machines: use base's own" },
+    { path = "f32::to_radians", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::algebraic_add", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::algebraic_sub", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::algebraic_mul", reason = "its last digit differs between machines: use base's own" },
@@ -64,6 +67,8 @@ disallowed-methods = [
     { path = "f64::sinh", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::tan", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::tanh", reason = "its last digit differs between machines: use base's own" },
+    { path = "f64::to_degrees", reason = "its last digit differs between machines: use base's own" },
+    { path = "f64::to_radians", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::algebraic_add", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::algebraic_sub", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::algebraic_mul", reason = "its last digit differs between machines: use base's own" },

@@ -3,31 +3,25 @@
 The scripts that ask the old game, so that the new one can be held to it. They run in Godot, on the old game's own
 classes, and change nothing of it.
 
-- **`base/`** asks the functions the crate `base` answers for. `base/ask.sh --help` says how it is run. Its small set of
-  answers stands in `crates/base/tests/old_game/answers/` and is part of that crate's tests; a large one goes to a folder
-  outside the repository, and `base/large.sha256` holds its checksums.
-- **`facts/places.gd`** asks what `facts` answers for ground a body shuts and for a picture's box beside a vehicle's,
-  with the inputs of `base/asking.gd`. It is run from the repository's root as
-  `godot --headless --path . --script res://game/recordings/facts/ask.gd -- places <file> <cases>`. The small set, of 40
-  cases, is `crates/facts/tests/old_game/answers/places.answers`; the tests read another folder's with
-  `OLD_GAME_ANSWERS` set to it. `facts/large.sha256` is the checksum of the answers to 20000 cases.
-- **`facts/cities.gd`** makes cities, writes each as `city-<seed>.json` in the form of `facts` (`CITY_FORM`), which
-  `CityMap::of_a_file()` reads for any proof that begins with a made city, and asks what the game asks of a city's map.
-  It is run from the repository's root as
-  `godot --headless --path . --script res://game/recordings/facts/cities.gd -- <folder> <first seed> <seeds> <cases>`;
-  the folder has to be there. The small set, seed 4242 with 40 cases, stands beside the other answers of `facts`; the
-  tests (`crates/facts/tests/the_city/`) read another folder's with `OLD_GAME_ANSWERS`. `facts/large-cities.sha256`
-  holds the checksums of seeds 1 to 24 with 5000 cases.
-
+- **`base/`** asks the functions the crate `base` answers for, and every constant of it by name. `base/ask.sh --help`
+  says how it is run. Its small set of answers stands in `crates/base/tests/old_game/answers/` and is part of that
+  crate's tests; a large one goes to a folder outside the repository, and `base/large.sha256` holds its checksums.
+  `cities.cuts` beside them holds what no question makes up: the outlines the old game cuts in cities it builds, with
+  the engine's answers.
+- **`rows/`** asks for the event rows, their pictures, the days, the city's kits and what stands in the street
+  ([rows/README.md](rows/README.md)).
+- **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
+  ([facts/README.md](facts/README.md)).
 - **`dawn/record.sh`** (with `record.gd`, `played_run.gd`, `dawn_file.gd` and `row_form.gd`) makes runs in the old game
   as `main` makes them and writes what each dawn gives, a file a result, in the forms of `facts/src/record/`:
   `<result>-<seed>.json` for the city and `<result>-<seed>-<day>.json` for the rest, the city by `facts/city_file.gd`.
   `dawn/record.sh --help` says how it is run. Each set is recorded twice and kept only where both are the same bytes.
-  The small set is `crates/facts/tests/old_game_dawn/answers/`, three days of each of two seeds, one of them on streets
-  of other sizes; the tests read another folder's with `DAWN_ANSWERS`. The large set is the cities of the 200 seeds of
-  `tests/test_generator.gd` and all fourteen days of 20 runs, 14 on seeds of those and 6 on other sizes, outside the
-  repository, with its checksums in `dawn/large.sha256`; `came.list` in it counts what its days hold. Both recordings of the large set
-  took 101 minutes where several Godot runs shared the machine, those of the small set 12.
+  The small set is `crates/facts/tests/old_game/dawns/`, three days of each of two seeds, one of them on streets
+  of other sizes; the tests (`tests/old_game/dawns.rs` of `facts`) read another folder's with `DAWN_ANSWERS`. The
+  large set is the cities of the 200 seeds of `tests/test_generator.gd` and all fourteen days of 20 runs, 14 on seeds
+  of those and 6 on other sizes, outside the repository, with its checksums in `dawn/large.sha256`; `came.list` in it
+  counts what its days hold. Both recordings of the large set took 101 minutes where several Godot runs shared the
+  machine, those of the small set 12.
 
 **What the files of `dawn/` hold that their names do not say:**
 
@@ -41,19 +35,15 @@ classes, and change nothing of it.
   settles on calm ground and goes home. Nothing ticks, and every event of a day is put in the world at its start, which
   is where a mark on the city is left.
 
-**A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
-sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
-again and never edited.
+**A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
+both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
+small set is asked again and never edited.
 
 **An input is drawn in a line of its own where a call hangs on another call.** A script works out what a call is handed
 before what it is called on: in `i.rect().grow(i.number())` the number is drawn first.
 
-**What goes through a sine or its siblings** is compared only in a build with `old-game-angles`, on the machine that
-answered: another machine's library may give another last digit.
-
-- **`facts/ask_plans.gd`** asks what a plan of an event answers, with the ground of its body and the rules of placing, for
-  plans put down over generated cities (it loads `plans.gd`). The pictures are baked first (`tools/bake-atlases.sh`), then
-  `godot --headless --path . --script res://game/recordings/facts/ask_plans.gd -- <file> <cities> <plans in each>`. The
-  small set is two cities of 30 plans, `crates/facts/tests/old_game_plans/answers.txt`; the large one is 20 of 1,500, whose
-  checksum is `facts/plans.sha256`, and `PLAN_ANSWERS=<file>` hands it to the test `old_game_plans`. The plans are drawn by
-  the script and are not those of a dawn.
+**What goes through a sine or its siblings** is compared in every build, in two ways, since another library may give
+another last digit. With `old-game-angles`, on the machine that answered, it is held to every bit. Without it, as the
+check runs, each question of `base` in which `libm` differs says how many cases of the small set may have floats a last
+digit of 32 bits off; every other case and every byte that is no float is the same. A large set passes only with the
+feature.

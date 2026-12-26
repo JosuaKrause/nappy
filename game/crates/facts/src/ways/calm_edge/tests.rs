@@ -414,3 +414,216 @@ fn the_edge_is_the_same_whatever_the_block_is_today() {
     assert_eq!(strips(&taken), strips(&calm));
     assert_eq!(taken.ways_in().len(), 2);
 }
+
+#[test]
+fn the_ground_beside_a_tile_is_found_east_west_north_and_south() {
+    let draft = streets(&game_lattice());
+    let tile = block_rect().position - Cell::new(2, 2);
+    let edge = CalmEdge::of(draft.laid(), CellRect::at(tile, Cell::ONE));
+    let around: Vec<Cell> = [Cell::RIGHT, Cell::LEFT, Cell::UP, Cell::DOWN]
+        .into_iter()
+        .map(|step| tile + step)
+        .collect();
+    assert_eq!(edge.frontage(), around);
+}
+
+/// Stands a statue's footing on each of `tiles`.
+fn stop(draft: &mut CityDraft, tiles: &[Cell]) {
+    for (i, &tile) in tiles.iter().enumerate() {
+        let mut layout = BlockLayout::new();
+        layout.carve_monument(CellRect::at(tile, Cell::ONE), Monument::Statue);
+        draft.carve_block(Cell::new(i as i32, 0), layout);
+    }
+    draft.index_posts();
+}
+
+fn strips_on(way: &CalmEntrance, out: Cell) -> Vec<(CellRect, bool, bool)> {
+    way.openings_on(out)
+        .iter()
+        .map(|opening| {
+            (
+                opening.strip(),
+                opening.start_turns_a_corner(),
+                opening.end_turns_a_corner(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_way_in_goes_on_round_the_corners_and_names_its_stretches_from_north_to_south() {
+    let rect = block_rect();
+    let middle = rect.position.y + rect.size.y / 2;
+    let mut draft = park();
+    stop(&mut draft, &[Cell::new(rect.position.x, middle)]);
+    let edge = CalmEdge::of(draft.laid(), rect);
+    assert_eq!(edge.ways_in().len(), 1);
+    let north = CellRect::new(
+        rect.position.x,
+        rect.position.y,
+        1,
+        middle - rect.position.y,
+    );
+    let south = CellRect::new(rect.position.x, middle + 1, 1, rect.end().y - middle - 1);
+    assert_eq!(
+        strips_on(&edge.ways_in()[0], Cell::LEFT),
+        [(north, true, false), (south, false, true)]
+    );
+}
+
+#[test]
+fn two_ways_in_are_named_in_the_reading_order_of_their_first_tiles() {
+    let rect = block_rect();
+    let middle = rect.position + Cell::new(rect.size.x / 2, rect.size.y / 2);
+    let mut draft = park();
+    stop(
+        &mut draft,
+        &[
+            Cell::new(rect.position.x, middle.y),
+            Cell::new(middle.x, rect.end().y - 1),
+        ],
+    );
+    let edge = CalmEdge::of(draft.laid(), rect);
+    let ways = edge.ways_in();
+    assert_eq!(ways.len(), 2);
+    assert!(!ways[0].openings_on(Cell::UP).is_empty());
+    assert!(ways[1].openings_on(Cell::UP).is_empty());
+    assert_eq!(ways[1].openings_on(Cell::DOWN).len(), 1);
+}
+
+#[test]
+fn a_stretch_that_does_not_reach_the_corner_turns_none() {
+    let rect = block_rect();
+    let mut draft = park();
+    // The sidewalk east of the north-east corner tile is a wall: the corner is open to the north alone.
+    draft.set_tile(Cell::new(rect.end().x, rect.position.y), TileType::Building);
+    let edge = CalmEdge::of(draft.laid(), rect);
+    let north = openings(&edge)
+        .into_iter()
+        .find(|opening| opening.outward() == Cell::UP)
+        .expect("the north side is open");
+    assert!(north.start_turns_a_corner() && !north.end_turns_a_corner());
+}
+
+/// The court of the block, `inset` tiles in from its sides, with its archway two tiles wide going south.
+fn court(inset: i32) -> (CityDraft, CellRect) {
+    let mut draft = streets(&game_lattice());
+    let block = block_rect();
+    draft.fill_rect(block, TileType::Building);
+    let court = block.grow(-inset);
+    let archway = CellRect::new(
+        court.position.x + 1,
+        court.end().y,
+        2,
+        block.end().y - court.end().y,
+    );
+    draft.fill_rect(court, TileType::Courtyard);
+    draft.fill_rect(archway, TileType::Alley);
+    (draft, court)
+}
+
+#[test]
+fn the_tile_a_route_goes_on_to_is_in_another_cell_than_the_one_it_ends_on() {
+    for inset in [1, 2, 3, 4] {
+        let (draft, court) = court(inset);
+        let map = draft.laid();
+        let edge = CalmEdge::of(map, court);
+        for &cell in edge.cells() {
+            let inside = edge.tile_inside_from(cell);
+            if inside != Cell::new(-1, -1) {
+                assert!(court.has_cell(inside), "{inset}");
+                assert_ne!(map.route_cells().cell_of(inside), cell, "{inset}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_court_one_tile_inside_its_block_ends_no_route_at_the_corners() {
+    let (draft, court) = court(1);
+    let edge = CalmEdge::of(draft.laid(), court);
+    for corner in corners() {
+        assert!(edge.end_cells_at(corner).is_empty(), "{corner:?}");
+    }
+}
+
+#[test]
+fn of_two_ways_in_as_near_to_a_junction_the_first_ends_the_route() {
+    let mut draft = streets(&game_lattice());
+    let rect = game_lattice().blocks_rect(CellRect::at(BLOCK, Cell::new(2, 1)));
+    draft.fill_rect(rect, TileType::Park);
+    draft.mark_street_absent(StreetId {
+        junction: Cell::new(BLOCK.x + 1, BLOCK.y),
+        runs_up: true,
+    });
+    let against_it = BLOCK + Cell::ONE;
+    let around = game_lattice().box_rect(against_it);
+    let row = rect.end().y;
+    let cell_at = |x: i32| draft.laid().route_cells().cell_of(Cell::new(x, row));
+    let cell_rect = |cell: Cell| draft.laid().route_cells().rect_of(cell);
+    // A cell of sidewalk as far before the box as another is past it.
+    let west = cell_rect(cell_at(around.position.x - 7));
+    let gap = around.position.x - west.end().x;
+    let east = cell_rect(cell_at(around.end().x + gap));
+    assert_eq!(east.position.x - around.end().x, gap);
+    let in_front = [cell_at(west.position.x), cell_at(east.position.x)];
+    let mut shut: Vec<CellRect> = SIDES
+        .iter()
+        .filter(|&&out| out != Cell::DOWN)
+        .map(|&out| side(rect, out))
+        .collect();
+    let y = rect.end().y - 1;
+    let mut from = rect.position.x;
+    for open in [west, east] {
+        shut.push(CellRect::new(from, y, open.position.x - from, 1));
+        from = open.end().x;
+    }
+    shut.push(CellRect::new(from, y, rect.end().x - from, 1));
+    for (i, solid) in shut.into_iter().enumerate() {
+        let mut layout = BlockLayout::new();
+        layout.carve_monument(solid, Monument::Statue);
+        draft.carve_block(Cell::new(i as i32, 0), layout);
+    }
+    draft.index_posts();
+    let edge = CalmEdge::of(draft.laid(), rect);
+    assert_eq!(edge.ways_in().len(), 2);
+    assert_eq!(edge.end_cells_at(against_it), [in_front[0]]);
+}
+
+#[test]
+fn the_stretches_of_a_side_are_named_from_west_to_east_though_the_way_in_goes_round_from_the_east()
+{
+    let rect = block_rect();
+    let middle = rect.position.x + rect.size.x / 2;
+    let mut draft = park();
+    stop(&mut draft, &[Cell::new(middle, rect.position.y)]);
+    let edge = CalmEdge::of(draft.laid(), rect);
+    assert_eq!(edge.ways_in().len(), 1);
+    let west = CellRect::new(
+        rect.position.x,
+        rect.position.y,
+        middle - rect.position.x,
+        1,
+    );
+    let east = CellRect::new(middle + 1, rect.position.y, rect.end().x - middle - 1, 1);
+    assert_eq!(
+        strips_on(&edge.ways_in()[0], Cell::UP),
+        [(west, true, false), (east, false, true)]
+    );
+}
+
+/// A court as high as its block and a column in from each side of it, with a way out through the column east of it.
+#[test]
+fn a_side_that_lies_on_no_streets_line_ends_no_route_at_the_corner() {
+    let block = block_rect();
+    let court = block.grow_individual(-1, 0, -1, 0);
+    let mut draft = streets(&game_lattice());
+    draft.fill_rect(block, TileType::Building);
+    draft.fill_rect(court, TileType::Courtyard);
+    let way = Cell::new(court.end().x, court.position.y + court.size.y / 2);
+    draft.set_tile(way, TileType::Alley);
+    let edge = CalmEdge::of(draft.laid(), court);
+    let archway = draft.laid().route_cells().cell_of(way);
+    let ends = edge.end_cells_at(BLOCK + Cell::RIGHT);
+    assert!(!ends.is_empty() && !ends.contains(&archway), "{ends:?}");
+}

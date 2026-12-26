@@ -274,7 +274,6 @@ fn ask(sizes: &PictureSizes, row: &Rc<EventDef>) -> Answers {
             comes_for_her_one_in,
             charges_counted_as,
             loss_named_as,
-            validate,
             minimum_telegraph,
             ahead_of_player_lead,
             nearest_crouch,
@@ -471,6 +470,8 @@ fn ask(sizes: &PictureSizes, row: &Rc<EventDef>) -> Answers {
         "pursuit.take",
         row.pursuit().and_then(|part| part.take()).say(),
     );
+    // The old game answers yes or no and reports what is wrong, ours answers what is wrong.
+    say("row.validate", row.validate().is_empty().say());
     say(
         "row.is_of_kind",
         all(EVENT_KINDS, |kind| row.is_of_kind(kind)),

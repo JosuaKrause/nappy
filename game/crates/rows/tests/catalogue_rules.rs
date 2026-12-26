@@ -5,7 +5,7 @@
 //! `tests/test_acts.gd`, `test_events_costs.gd`, `test_events_emission.gd`, `test_events_solid.gd` and
 //! `test_take_spec.gd`.
 
-use base::floats::maxf;
+use base::floats::{is_equal_approx, maxf};
 use base::{
     CitySizes, EventKind, StreetLattice, TileType, VehicleFootprint, crowd_numbers, tuning,
 };
@@ -267,7 +267,8 @@ fn a_solid_thing_that_ends_the_day_can_still_be_reached() {
     }
     assert!(asked > 0);
     let truck = VehicleFootprint::of("backing_truck").half_width(false);
-    assert_eq!(BodySpec::vehicle(&["backing_truck"]).nearest_side(), truck);
+    let nearest = BodySpec::vehicle(&["backing_truck"]).nearest_side();
+    assert!(is_equal_approx(nearest, truck), "beside it she is nearest");
 }
 
 #[test]

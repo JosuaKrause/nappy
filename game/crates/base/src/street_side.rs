@@ -182,3 +182,6 @@ impl StreetSide {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

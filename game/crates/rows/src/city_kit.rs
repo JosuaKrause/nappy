@@ -1464,4 +1464,7 @@ fn pair_of(pair: i64) -> i64 {
 }
 
 #[cfg(test)]
+pub(crate) mod drawn_art;
+
+#[cfg(test)]
 mod tests;

@@ -4,6 +4,8 @@
 //! same**: `f64::max` and `f64::min` differ for a number that is none and may differ in the sign of a zero, and
 //! `as i64` holds a number too large where the engine's cast does not promise anything. `f64::sqrt`, `abs`, `floor`
 //! and `ceil` are exact in both and are used as they are.
+//!
+//! Follows the engine's `core/math/math_funcs.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::angles::TAU;
 

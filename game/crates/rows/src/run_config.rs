@@ -488,12 +488,12 @@ impl RunConfig {
     /// shipped timing (`EventCatalogue::shipped_charger_timing()`). `main` builds the run's catalogue from it
     /// at boot (`EventCatalogue::of_run()`) and hands that down.
     pub fn charger_timing(&self) -> ChargerTiming {
-        if self.charger_timing_override.x < 0.0 {
+        if self.charger_timing_override.x() < 0.0 {
             return EventCatalogue::shipped_charger_timing();
         }
         ChargerTiming::of(
-            f64::from(self.charger_timing_override.x),
-            f64::from(self.charger_timing_override.y),
+            self.charger_timing_override.x(),
+            self.charger_timing_override.y(),
         )
     }
 

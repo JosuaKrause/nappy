@@ -530,7 +530,7 @@ pub fn vehicle_kit(told: &mut Answers) {
     let all = VehicleKit::all();
     let names: Vec<&str> = all.iter().map(VehicleKit::name).collect();
     told.put("vehicle all".to_owned(), names);
-    for kit in &all {
+    for kit in all {
         let at = format!("vehicle {}", kit.name());
         told.put(
             format!("{at} of"),
@@ -584,9 +584,9 @@ pub fn vehicle_kit(told: &mut Answers) {
                 driving.name(),
             );
         }
-        let standing = VehicleKit::standing_as(look);
+        let standing: Vec<_> = VehicleKit::standing_as(look).collect();
         if !standing.is_empty() {
-            let names: Vec<&str> = standing.iter().map(VehicleKit::name).collect();
+            let names: Vec<&str> = standing.iter().map(|kit| kit.name()).collect();
             told.put(format!("vehicle standing_as {}", named(look)), names);
         }
     }

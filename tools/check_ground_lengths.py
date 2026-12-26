@@ -152,6 +152,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/dev/walk_plan.gd", "_plan_turns"): RIG,
     ("src/dev/walk_plan.gd", "_pressed_for"): HEADING,
     ("src/dev/walk_plan.gd", "_settled"): RIG,
+    ("src/dev/walking_slice.gd", "_place_on_the_way"): "a trial's camera, its way in the screen's px",
     ("src/events/model/shut_ground.gd", "is_within"): DAWN,
     ("src/events/model/shut_ground.gd", "overlaps"): DAWN,
     ("src/events/model/shut_ground.gd", "_reaches_into"): DAWN,

@@ -55,3 +55,6 @@ fn of(table: &[(&str, Rect)], way: &str) -> Rect {
         .expect("a bench faces one of the four ways")
         .1
 }
+
+#[cfg(test)]
+mod tests;

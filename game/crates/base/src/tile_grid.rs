@@ -152,3 +152,6 @@ impl TileGrid {
         )
     }
 }
+
+#[cfg(test)]
+mod tests;

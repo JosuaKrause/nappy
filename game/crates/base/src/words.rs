@@ -1,4 +1,6 @@
 //! Numbers written as Godot writes them: names that are hashed into a seed, log lines and what is on the screen.
+//!
+//! Follows the engine's `core/string/ustring.cpp`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::{Cell, CellRect, SideId, StreetId, Vec2};
 use crate::{angles, json};

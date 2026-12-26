@@ -19,6 +19,9 @@
 REGENERABLE_IGNORED=".godot/ .venv/ __pycache__/ .mypy_cache/ .ruff_cache/ .DS_Store
   assets/atlases/baked/ build/web-template-work/ build/.gdignore override.cfg game/target/"
 
+# And what `tools/bake-atlases.sh --without-godot` compiles.
+REGENERABLE_IGNORED="$REGENERABLE_IGNORED tools/bake-without-godot/target/ build/bake-without-godot/"
+
 # Sort the ignored files in worktree $1 into regenerable cache roots ("cache<TAB>root") and
 # anything else ("keep<TAB>path"); $2 is further entries to allow, in REGENERABLE_IGNORED's own
 # form ("" for none).

@@ -212,7 +212,7 @@ pub struct BlockedLayer {
     shut_by: OrderedMap<BodyOwner, ShutLanes>,
     /// Owner id -> the tiles it recorded, so `release()` gives exactly those back.
     owners: OrderedMap<BodyOwner, Vec<Cell>>,
-    /// Bumped whenever a tile enters or leaves `_bodies` or the lanes they shut — a version a reader only compares
+    /// Bumped whenever a tile enters or leaves `bodies` or the lanes they shut — a version a reader only compares
     /// with the one its own answer was built from (the red arrow's sweeps, a figure's walk to her).
     body_version: i64,
 }

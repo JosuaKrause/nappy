@@ -1,49 +1,39 @@
 extends RefCounted
-## `SceneryWater`, the surface that draws a region's open-water cells: each cell's own rectangle on the map's grid is
-## cut where it crosses the edge of the south water's tile, and each part is drawn from the part of that tile it
-## covers. The surface lays its parts straight on its canvas, so what is read is what it asks of the tile it is
-## handed (`use_tile()`); that the parts and regions the tile answers meet with no seam is
-## `tests/test_south_water_tile.gd`'s.
+## `SceneryWater`, the surface that draws a region's open-water cells: each cell's own rectangle on the map's grid is drawn from the place
+## in the harbor's picture that it covers in the world, and past the picture's southern end, which only a view that is not hers reaches,
+## from the picture the other way up, so that the water goes on without an edge. The surface lays its pieces straight on its canvas, so what
+## is read is what it asks of the water it is handed (`use_water()`).
 
-## The south water's tile, keeping what a surface asks of it.
-class AskedTile extends SouthWaterTile:
-	var cut: Array[Rect2] = []
-	var drawn: Array[Rect2] = []
+## The harbor's water, keeping what a surface asks of it.
+class AskedWater extends HarborWater:
+	var asked: Array[Rect2] = []
 
-	## Overrides SouthWaterTile.pieces_of.
-	func pieces_of(rect: Rect2) -> Array[Rect2]:
-		cut.append(rect)
-		return super(rect)
-
-	## Overrides SouthWaterTile.region_for.
+	## Overrides HarborWater.region_for.
 	func region_for(piece: Rect2) -> Rect2:
-		drawn.append(piece)
+		asked.append(piece)
 		return super(piece)
 
 func run(t: TestRunner) -> void:
-	await _test_a_cell_is_drawn_in_the_parts_its_rectangle_is_cut_into(t)
+	await _test_a_cell_is_drawn_from_its_place(t)
 
-func _test_a_cell_is_drawn_in_the_parts_its_rectangle_is_cut_into(t: TestRunner) -> void:
-	# Columns of 40 px and rows of 36: the water tile's edge at 384 px lies inside column 9 and row 10.
+func _test_a_cell_is_drawn_from_its_place(t: TestRunner) -> void:
+	# Columns of 40 px and rows of 36, the water's first row being row 3: the picture's end, 200 px down, lies inside row 8.
 	var grid := TileGrid.new(TileAxis.new([40] as Array[int]), TileAxis.new([36] as Array[int]))
-	var cells: Array[Vector2i] = [Vector2i(2, 3), Vector2i(9, 3), Vector2i(9, 10)]
-	var tile := AskedTile.new()
-	t.add_child(tile)
-	var water := SceneryWater.new()
-	water.use_tile(tile)
-	water.configure(cells, grid)
+	var foot := 108.0
+	var water := AskedWater.new(foot)
 	t.add_child(water)
+	var surface := SceneryWater.new()
+	surface.use_water(water)
+	surface.configure([Vector2i(2, 3), Vector2i(-1, 4), Vector2i(2, 8), Vector2i(2, 9)] as Array[Vector2i], grid)
+	t.add_child(surface)
 	await t.get_tree().process_frame
-	var rects: Array[Rect2] = []
-	for cell in cells:
-		rects.append(grid.rect_of(Rect2i(cell, Vector2i.ONE)))
-	t.check(tile.cut == rects, "each cell's own rectangle is what is cut (%s)" % [tile.cut])
-	var side := float(SouthWaterTile.side())
-	var expected: Array[Rect2] = [rects[0],
-			Rect2(360.0, 108.0, side - 360.0, 36.0), Rect2(side, 108.0, 400.0 - side, 36.0),
-			Rect2(360.0, 360.0, side - 360.0, side - 360.0), Rect2(side, 360.0, 400.0 - side, side - 360.0),
-			Rect2(360.0, side, side - 360.0, 396.0 - side), Rect2(side, side, 400.0 - side, 396.0 - side)]
-	t.check(tile.drawn == expected, "and it is drawn in those parts: one, two across the tile's edge and four over"
-			+ " its corner (%s)" % [tile.drawn])
+	var end := foot + HarborWater.DEEP
+	var expected: Array[Rect2] = [Rect2(80.0, 108.0, 40.0, 36.0), Rect2(-40.0, 144.0, 40.0, 36.0),
+			Rect2(80.0, 288.0, 40.0, end - 288.0), Rect2(80.0, end - (324.0 - end), 40.0, 324.0 - end),
+			Rect2(80.0, end - (360.0 - end), 40.0, 36.0)]
+	t.check(water.asked == expected, "each cell is drawn from where it lies, cut at the picture's end and turned past it (%s)" % [water.asked])
+	var region := water.region_for(Rect2(-40.0, 144.0, 40.0, 36.0))
+	t.check(region == Rect2(HarborWater.AROUND - 40.0, HarborWater.UP + 36.0, 40.0, 36.0),
+			"west of the world's edge the picture comes round (%s)" % region)
+	surface.free()
 	water.free()
-	tile.free()

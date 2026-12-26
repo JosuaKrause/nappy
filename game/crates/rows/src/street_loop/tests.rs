@@ -172,3 +172,10 @@ fn a_look_drawn_from_a_loop_finds_its_row() {
     );
     assert!(StreetLoop::drawn_as(event_def::Look::Cat).is_none());
 }
+
+#[test]
+fn an_ask_hands_out_the_tables_own_row() {
+    let row = StreetLoop::of("works_fence");
+    let drawn = StreetLoop::drawn_as(event_def::Look::WorksFence).expect("it is drawn so");
+    assert!(std::ptr::eq(row, drawn));
+}

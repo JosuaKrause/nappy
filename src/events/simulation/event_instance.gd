@@ -1064,12 +1064,19 @@ func let_out(officer: EventInstance) -> void:
 		officer.walk_back_to(self)
 
 ## Starts this man's trail back to `vehicle`, the one that let him out
-## (`EventOfficer.let_out_of()`); nothing for an event that is no man on foot.
+## (`EventOfficer.let_out_of()`), and turns him to the one he is after
+## (`EventPursuit.face_the_one_he_is_after()`), or away from the vehicle where there is nobody, so that his
+## first drawn frame looks where the next ones do; nothing for an event that is no man on foot.
 func walk_back_to(vehicle: EventInstance) -> void:
 	if _composed.on_foot():
 		_composed.on_foot().let_out_of(vehicle)
+		if global_position != vehicle.global_position:
+			_heading = vehicle.global_position.direction_to(global_position)
 	if _composed.grab():
 		_composed.grab().let_out_of(vehicle.row_id())
+	if _composed.pursuit():
+		_composed.pursuit().face_the_one_he_is_after()
+		_look.face(_heading)
 
 ## **One of its men has stopped her: every man it let out walks back to it** (inbox #669 in
 ## coral-lark), so a vehicle that let out more than one man whose catch is a stop costs her once,

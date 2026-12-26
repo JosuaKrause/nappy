@@ -6,7 +6,7 @@ use crate::floats::{clampf, maxf};
 use crate::{Vec2, tuning};
 
 /// How much of its length her follow's look-ahead has running up or down the screen.
-const OBLIQUE_Y: f64 = 0.7;
+pub(crate) const OBLIQUE_Y: f64 = 0.7;
 
 /// The baby's own three, which ride over the pram rather than over her. See `Baby::Cue`.
 pub const BABY_ZZZ: &str = "props/baby_zzz";

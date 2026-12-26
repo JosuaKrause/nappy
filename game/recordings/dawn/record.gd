@@ -59,7 +59,7 @@ func _small_runs() -> Array[Array]:
 func _record(set_name: String, folder: String) -> void:
 	# Loaded here and not above: the game's own classes name its autoloads, which are not there before.
 	var run_script: GDScript = load("res://game/recordings/dawn/played_run.gd")
-	var city_script: GDScript = load("res://game/recordings/facts/city_file.gd")
+	var city_script: GDScript = load("res://game/recordings/dawn/dawn_file.gd")
 	if not run_script.can_instantiate() or not city_script.can_instantiate():
 		quit(1)
 		return
@@ -102,11 +102,7 @@ func _record(set_name: String, folder: String) -> void:
 			var seed_value := FIRST_SEED + index * SEED_STEP
 			if played.has(seed_value):
 				continue
-			var map: Variant = writer.call("made", seed_value, {})
-			var refused := str(writer.call("refusal", map))
-			if refused != "":
-				faults.append("seed %d: %s" % [seed_value, refused])
-				break
+			var map: Variant = writer.call("on_the_games_sizes", seed_value)
 			var file := FileAccess.open(folder.path_join("city-%d.json" % seed_value), FileAccess.WRITE)
 			file.store_string(str(writer.call("written", map, seed_value)))
 			file.close()

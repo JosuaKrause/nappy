@@ -77,3 +77,6 @@ impl TakeSpec {
         self.gives_up_after
     }
 }
+
+#[cfg(test)]
+mod tests;

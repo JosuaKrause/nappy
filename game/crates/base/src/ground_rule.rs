@@ -110,3 +110,6 @@ impl GroundRule {
         format!("{} {}", fixed(self.speeds, 3), fixed(self.distances, 3))
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -1015,7 +1015,7 @@ impl DevFlags {
             }
             _ => {
                 if to_float(across) > 0.0 {
-                    Vec2::new(to_float(across), f64::from(games.y))
+                    Vec2::new(to_float(across), games.y())
                 } else {
                     Vec2::ZERO
                 }
@@ -1225,9 +1225,8 @@ fn charger(warning: &str, reach: &str, refused: &mut Vec<String>) -> Vec2 {
 fn rate(sideways: &str, up_and_down: &str, refused: &mut Vec<String>) -> Vec2 {
     if is_valid_float(sideways) && is_valid_float(up_and_down) {
         let rate = Vec2::new(to_float(sideways), to_float(up_and_down));
-        let least = STEP_RATE_LEAST as f32;
-        let most = STEP_RATE_MOST as f32;
-        if rate.x >= least && rate.x <= most && rate.y >= least && rate.y <= most {
+        let taken = |part: f64| (STEP_RATE_LEAST..=STEP_RATE_MOST).contains(&part);
+        if taken(rate.x()) && taken(rate.y()) {
             return rate;
         }
     }

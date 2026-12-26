@@ -967,17 +967,19 @@ pub fn pursuit_speed_ceiling() -> f64 {
 ///   running may shake it off while it is still offscreen. One that sets off beside her
 ///   (`PursuitSpec::Start::SetsOffBesideHer`) stands with its warning up for its notice and is owed the
 ///   badge's heads-up, `OFFSCREEN_WARNING_MIN`, rather than an approach she never sees.
+/// - **The chase outlasts being outrun**: one no longer than `PURSUIT_SHAKEN_OFF` ends before anything she does
+///   can end it.
 /// - **A pursuer that waited for her warns inside its one radius for its `PursuitSpec::warns_for()` and charges
 ///   if she is still inside once that has run** (`EventInstance::warns_by_radius()`; inbox #788 in
 ///   minty-lemur). Leaving the radius first is never charged, and once charged walking loses and running wins
 ///   by the speed clauses above. `tests/test_events_pursuit.gd` walks it.
-/// - **A pursuer put down beside her keeps a least gap** (`pursuit::least_gap_beside_her()`) when its
-///   vehicle says so, and her answer to his raised hand is possible inside his notice: she can be running away
-///   at full speed by the time it is over.
 /// - **It stands off inside its own field.** A pursuer holding a stand-off outside `outer_radius` emits nothing
 ///   at her for the whole of the phase that is supposed to *be* the warning: no meter, no `!` over her head,
 ///   and a telemetry entry that cannot say what raised the mark. This one was found by walking a rig rather
 ///   than by reading it.
+/// - **A pursuer put down beside her keeps a least gap** (`pursuit::least_gap_beside_her()`) when its
+///   vehicle says so, and her answer to his raised hand is possible inside his notice: she can be running away
+///   at full speed by the time it is over.
 /// - **It notices her from outside its own stand-off**, or the notice is spent somewhere it was never going to
 ///   move from and the telegraph is a formality. (Only a row that waits for her, `EventDef::waits_for_her()`.)
 /// - **It cannot notice her from outside its own field.** What she is owed before a lethal thing starts making
@@ -998,8 +1000,8 @@ pub fn pursuit_speed_ceiling() -> f64 {
 /// two-tenths-of-a-second window. See `pursuit::standoff()`. The rig in `tests/test_events_pursuit.gd` that
 /// has to accelerate is what checks the half this cannot.
 ///
-/// Answers the first clause `chase` breaks, in the order above but for the notice, which is asked before the
-/// chase's length against being outrun, as the one sentence the log is told, and nothing for a fair one.
+/// Answers the first clause `chase` breaks, in the order above, as the one sentence the log is told, and nothing
+/// for a fair one.
 pub fn unfair_in_pursuit(chase: &Chase) -> Vec<String> {
     first_unfair_clause(chase).into_iter().collect()
 }

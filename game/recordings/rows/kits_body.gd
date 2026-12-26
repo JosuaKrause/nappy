@@ -103,6 +103,10 @@ func _constants() -> void:
 			ParkThings.NORTH, ParkThings.SOUTH, ",".join(PackedStringArray(ParkThings.BREATHS)),
 			",".join(PackedStringArray(ParkThings.TREES))])
 
+func _shape(shape: GroundShape) -> String:
+	return "%s %s %s %s %s" % [_b(shape.is_rect()), _b(shape.is_segment()), _n(shape.spine_half_length()),
+			_n(shape.rounding_radius()), _n(shape.reach())]
+
 func _fixtures() -> void:
 	var ways: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]
 	var laid := ""
@@ -129,10 +133,36 @@ func _fixtures() -> void:
 				_r(made.foot()), _r(made.hides()), _v(made.lies_along()), _b(made.body() == null), _b(made.side() == null)])))
 	var plain := Fixture.new(Fixture.Kind.STREET_TREE, Vector2(3.0, 4.0), Vector2i(1, 2), Vector3i(5, 6, 1), Vector2(7.0, 8.0))
 	_put("plain", " ".join(PackedStringArray([_v(plain.place()), str(plain.street()), _b(plain.is_on(Vector3i(5, 6, 1))),
-			_b(plain.is_on(Vector3i(5, 6, 0))), _v(plain.refused_extent()), _v(plain.lies_along())])))
+			_b(plain.is_on(Vector3i(5, 6, 0))), _v(plain.refused_extent()), _v(plain.lies_along()), str(plain.kind()),
+			str(plain.tile()), _b(plain.is_on_a_street()), str(plain.faces()), _r(plain.foot()), _r(plain.hides()),
+			_b(plain.body() == null), _b(plain.side() == null)])))
+	_fixtures_on_a_side()
 	for i: int in 101:
 		var roll := i / 100.0
 		_put("cool %d" % i, "%d %d" % [CoolingMachines.cage(roll), CoolingMachines.kind(roll)])
+
+## A fixture of every placed kind on both sides of a street each way, turned each way.
+func _fixtures_on_a_side() -> void:
+	var lattice := StreetLattice.new(CitySizes.of_the_game())
+	for up: bool in [false, true]:
+		var section := lattice.up() if up else lattice.across()
+		for curb: int in section.curb_lanes():
+			var side := StreetSide.new(lattice, Vector3i(2, 3, 1 if up else 0), curb)
+			for k: int in Fixture.Kind.values():
+				var row := FixtureKinds.of(k)
+				if row == null:
+					continue
+				var along := (side.ground().position.y if up else side.ground().position.x) + 41.3
+				var foot := side.foot_at(along, row.foot(up), row.behind_the_road(up))
+				for facing: Vector2i in [Vector2i.DOWN, Vector2i.LEFT]:
+					var made := Fixture.on_a_side(k, foot, side, facing)
+					var body := made.body()
+					var body_of := "none" if body == null else "%s %s %s" % [_b(body.is_segment()),
+							_n(body.spine_half_length()), _n(body.rounding_radius())]
+					_put("on_a_side %d %s %d %d,%d" % [k, _b(up), curb, facing.x, facing.y], " ".join(PackedStringArray([
+							str(made.kind()), _v(made.place()), str(made.tile()), str(made.street()), _b(made.is_on_a_street()),
+							str(made.faces()), _v(made.refused_extent()), _r(made.foot()), _r(made.hides()),
+							_v(made.lies_along()), body_of, _b(made.side() == side)])))
 
 func _kits() -> void:
 	for name: StringName in GroundKit.names():
@@ -163,8 +193,13 @@ func _rooms() -> void:
 			for look: WindowRooms.Look in of_it:
 				var stand := RoomMoves.stands_as(look)
 				text += "%d,%d>%d,%d " % [look.lit(), look.dark(), stand.lit(), stand.dark()]
-			text += "loop=%d light=%s of_the_kind=%d" % [RoomMoves.loop_in(of_it), _b(RoomMoves.has_a_light(of_it)),
-					WindowRooms.of_the_kind_of(of_it).size()]
+			var of_the_kind := ""
+			for other: WindowRooms.Room in WindowRooms.of_the_kind_of(of_it):
+				for look: WindowRooms.Look in other.looks():
+					of_the_kind += "%d,%d;" % [look.lit(), look.dark()]
+				of_the_kind += "/"
+			text += "loop=%d light=%s of_the_kind=%s" % [RoomMoves.loop_in(of_it), _b(RoomMoves.has_a_light(of_it)),
+					of_the_kind]
 			_put("%s %d" % [entry[0], i], text)
 	for look: int in CityKit.WindowLook.values():
 		_put("turn %d" % look, _n(RoomMoves.turn_of(look)))
@@ -172,7 +207,8 @@ func _rooms() -> void:
 			var seen: PackedStringArray = []
 			for step: int in range(-3, 110):
 				var piece := RoomMoves.piece_at(look, barred, step * 0.125 + 0.01)
-				seen.append("-" if piece == null else "%s@%s" % [String(piece.picture()).get_file(), _v(piece.corner())])
+				seen.append("-" if piece == null else "%s@%s@%s" % [String(piece.picture()).get_file(), _v(piece.corner()),
+						_r(piece.part())])
 			if RoomMoves.turn_of(look) > 0.0:
 				_put("pieces %d %s" % [look, _b(barred)], " ".join(seen))
 			if not barred or CityKit.has_bars(look) or look == CityKit.WindowLook.BOARDED:
@@ -185,8 +221,9 @@ func _trees_and_park() -> void:
 	for variant: int in range(-3, 5):
 		_put("tree %d" % variant, " ".join(PackedStringArray([String(TreePictures.region(variant)),
 				_v(TreePictures.drawn_size(variant, 1.37)), _v(TreePictures.street_tree_size(variant)),
-				_v(TreePictures.trunk_size(variant, 0.83))])))
-	_put("canopy", _n(TreePictures.widest_canopy()))
+				_v(TreePictures.trunk_size(variant, 0.83)), _shape(TreePictures.shape(variant, 1.37)),
+				_shape(TreePictures.street_tree_shape(variant))])))
+	_put("canopy", _n(TreePictures.widest_canopy()) + " " + _n(TreePictures.widest_reach()))
 	for links: int in [1, 2, 4, 8, 3, 12, 10, 9, 6, 5]:
 		for low: bool in [false, true]:
 			for long: int in [32, 30, 40]:
@@ -197,7 +234,7 @@ func _trees_and_park() -> void:
 				text.append(String(ParkThings.hedge_shadow(links, low, long, true)))
 				_put("hedge %d %s %d" % [links, _b(low), long], " ".join(text))
 		if links in [1, 2, 4, 8]:
-			_put("post %d" % links, _v(ParkThings.gatepost_at(links)) + " " + _v(ParkThings.gatepost_at(links, 41.3)))
+			_put("post %d" % links, _v(ParkThings.gatepost_at(links)) + " " + _v(ParkThings.gatepost_at(links, 41)))
 	for frame: int in range(0, 14):
 		_put("water %d" % frame, "%s %s %s" % [ParkThings.water(&"fountain", frame), ParkThings.water(&"fountain_large", frame), ParkThings.ripple(&"c", frame)])
 	for side: StringName in [&"n", &"s", &"w", &"e"]:
@@ -225,7 +262,7 @@ func _trees_and_park() -> void:
 
 func _people() -> void:
 	var shown: Array[int] = [0, 2, 1, 2]
-	for begins: int in [0, 3, 7]:
+	for begins: int in [-3, 0, 3, 7]:
 		var plain := PlacePerson.new("some/one", Vector2(12.0, 30.5), shown, 0.4, begins)
 		var with := PlacePerson.new("some/one", Vector2(12.0, 30.5), shown, 0.4, begins).with_shadows(Vector2(4.0, 5.0))
 		var text: PackedStringArray = []

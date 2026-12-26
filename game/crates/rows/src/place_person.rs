@@ -107,3 +107,6 @@ impl PlacePerson {
         format!("{}_{which:03}", self.named)
     }
 }
+
+#[cfg(test)]
+mod tests;

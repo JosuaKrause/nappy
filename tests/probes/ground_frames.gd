@@ -176,7 +176,7 @@ func _distribution(values: Array[int]) -> Dictionary:
 func _hashes() -> Dictionary:
 	var hashes := {}
 	for path: String in ["src/city/scenery_ground.gd", "src/city/scenery_residency.gd",
-			"src/city/city.gd", "src/city/scenery_water.gd", "src/city/south_water_tile.gd",
+			"src/city/city.gd", "src/city/scenery_water.gd", "src/city/harbor_water.gd",
 			"src/city/scenery_region.gd", "tests/probes/ground_frames.gd"]:
 		hashes[path] = FileAccess.get_sha256("res://" + path)
 	return hashes

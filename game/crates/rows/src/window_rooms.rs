@@ -10,6 +10,7 @@
 //! Replaces `src/city/window_rooms.gd`.
 
 use crate::{city_kit, cooling_machines};
+use std::sync::LazyLock;
 
 /// What kind of room a window shows. `COVERED` is a window whose room does not tell, behind a blind, curtains
 /// or shutters, and `COOLED` one with a cooling machine in it.
@@ -241,38 +242,48 @@ const STAYS: &[(Kind, f64)] = &[
     (Kind::Cooled, cooling_machines::FLOORS),
 ];
 
+/// A table of rooms made up, by kind.
+type Table = Vec<(Kind, Vec<Room>)>;
+
+/// The three tables, each made once: a city deals thousands of windows from them.
+static PLAIN_ROOMS: LazyLock<Table> = LazyLock::new(|| table_of(ROOMS));
+static MIRRORED_ROOMS: LazyLock<Table> = LazyLock::new(|| table_of(MIRRORED));
+static TALL: LazyLock<Vec<Room>> = LazyLock::new(|| made(TALL_ROOMS));
+
 /// Every room of a kind. **`mirrored` are the same rooms in the same order the other way round**, for the homes
 /// on the other side of a house's stairs; a covered window and one with a machine have no side.
-pub fn rooms(kind: Kind, mirrored: bool) -> Vec<Room> {
-    let other = MIRRORED.iter().find(|(of, _)| *of == kind);
-    let (_, rows) = match other {
-        Some(row) if mirrored => row,
-        _ => ROOMS
+pub fn rooms(kind: Kind, mirrored: bool) -> &'static [Room] {
+    let of_the_side = |table: &'static Table| {
+        table
             .iter()
             .find(|(of, _)| *of == kind)
-            .expect("every kind has its rooms"),
+            .map(|(_, rooms)| rooms.as_slice())
     };
-    made(rows)
+    mirrored
+        .then(|| of_the_side(&MIRRORED_ROOMS))
+        .flatten()
+        .or_else(|| of_the_side(&PLAIN_ROOMS))
+        .expect("every kind has its rooms")
 }
 
 /// The rooms of the same kind and the same way round as the one whose windows show `looks`, that one among
-/// them.
-pub fn of_the_kind_of(looks: &[Look]) -> Vec<Room> {
-    for &(_, rows) in ROOMS.iter().chain(MIRRORED) {
-        let rooms_of_it = made(rows);
-        let found = rooms_of_it.iter().any(|room| {
-            room.looks().len() == looks.len() && room.looks()[0].dark() == looks[0].dark()
-        });
-        if found {
-            return rooms_of_it;
-        }
-    }
-    Vec::new()
+/// them; none where no room shows them.
+pub fn of_the_kind_of(looks: &[Look]) -> &'static [Room] {
+    PLAIN_ROOMS
+        .iter()
+        .chain(MIRRORED_ROOMS.iter())
+        .map(|(_, rooms)| rooms.as_slice())
+        .find(|rooms| {
+            rooms.iter().any(|room| {
+                room.looks().len() == looks.len() && room.looks()[0].dark() == looks[0].dark()
+            })
+        })
+        .unwrap_or(&[])
 }
 
 /// The rooms with tall windows, which stand on upper floors alone.
-pub fn tall_rooms() -> Vec<Room> {
-    made(TALL_ROOMS)
+pub fn tall_rooms() -> &'static [Room] {
+    &TALL
 }
 
 /// The share of a column's windows, over each other, that show the column's kind of room, 0 to 1.
@@ -328,6 +339,13 @@ impl Room {
     }
 }
 
+fn table_of(rows_by_kind: &[(Kind, &[&[&[city_kit::WindowLook]]])]) -> Table {
+    rows_by_kind
+        .iter()
+        .map(|&(kind, rows)| (kind, made(rows)))
+        .collect()
+}
+
 /// The rooms of a table's rows.
 fn made(rows: &[&[&[city_kit::WindowLook]]]) -> Vec<Room> {
     rows.iter()
@@ -337,3 +355,6 @@ fn made(rows: &[&[&[city_kit::WindowLook]]]) -> Vec<Room> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

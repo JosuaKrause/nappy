@@ -254,13 +254,20 @@ pub fn narrow_target_tiles(
 /// The day's narrow target as its planning protects it: the tiles of day 9's door, day 12's swing or the power station's
 /// front door; empty on every other day. The old `ResistanceDirector.target_ground()`, which is why the day's planner names
 /// no part of the resistance.
+///
+/// With no region plan there is no ground on any day, though a swing and the station's door need none: the old line
+/// that reads the walled alleys of no plan ends in an error, and nothing after it runs. The day's planning always
+/// has a plan.
 pub fn target_ground(map: CityNow<'_>, day: i64, region_plan: Option<&RegionPlan>) -> Vec<Cell> {
     let Some(step) = narrow_target_on(day) else {
         return Vec::new();
     };
-    let walled = region_plan.map_or(&[][..], RegionPlan::walled_alleys);
+    let Some(region_plan) = region_plan else {
+        return Vec::new();
+    };
+    let walled = region_plan.walled_alleys();
     let allow_held = stands_on_held_ground(step.clone());
-    narrow_target_tiles(&step, map, region_plan)
+    narrow_target_tiles(&step, map, Some(region_plan))
         .into_iter()
         .filter(|&tile| is_legal_ground(map, tile, walled, allow_held))
         .collect()

@@ -9,7 +9,9 @@ use crate::{
     pursuit_spec,
 };
 use base::StreetSection;
-use base::{EventKind, GroundShape, StreetLattice, TileType, Vec2, VehicleFootprint, tuning};
+use base::{
+    EventKind, GroundShape, StreetLattice, TileType, Vec2, VehicleFootprint, angles, tuning,
+};
 use std::cell::OnceCell;
 use std::rc::Rc;
 
@@ -1536,7 +1538,9 @@ impl EventDef {
         let mut total = 0.0;
         for i in 0..count {
             let angle = std::f64::consts::TAU * i as f64 / count as f64;
-            let bird = Vec2::from_angle(angle) * self.draft.flock.spread() * 0.65;
+            let bird = Vec2::new(angles::cos(angle), angles::sin(angle))
+                * self.draft.flock.spread()
+                * 0.65;
             total += self.bird_emission_at(bird.distance_to(at), share, outer);
         }
         total

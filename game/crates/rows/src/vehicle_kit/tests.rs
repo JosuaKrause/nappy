@@ -68,7 +68,7 @@ fn every_row_has_a_name_of_its_own() {
 fn every_picture_is_there_and_on_the_vehicles_page() {
     for vehicle in VehicleKit::all() {
         let members = members_of(vehicle.page());
-        for name in named_by(&vehicle) {
+        for name in named_by(vehicle) {
             assert!(test_art::exists(&name), "{name}");
             assert!(
                 members.contains(&name),
@@ -195,4 +195,12 @@ fn a_driving_one_heads_every_way_and_rolls_but_where_it_is_seen_from_an_end() {
             }
         }
     }
+}
+
+#[test]
+fn an_ask_hands_out_the_tables_own_row() {
+    let row = VehicleKit::of("fire_truck").expect("the table has the fire truck");
+    let drawn = VehicleKit::driving_as(crate::event_def::Look::FireEngine).expect("it drives");
+    assert!(std::ptr::eq(row, drawn));
+    assert!(VehicleKit::all().iter().any(|kit| std::ptr::eq(kit, row)));
 }

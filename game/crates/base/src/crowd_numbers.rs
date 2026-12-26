@@ -7,7 +7,7 @@ use crate::floats::minf;
 use crate::{Cell, StreetSection, Vec2, VehicleFootprint, tuning, vehicle_footprint};
 
 /// How long a vehicle is on the ground, in px, from which it turns with its back wheels behind.
-const LONGER_THAN: f64 = 128.0;
+pub(crate) const LONGER_THAN: f64 = 128.0;
 
 /// Speed of the deflection a contact gives the player. Well under `tuning::WALK_SPEED`, so a bump knocks her
 /// off her line without steering her.

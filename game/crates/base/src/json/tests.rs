@@ -46,3 +46,9 @@ fn a_fault_names_its_line() {
     let fault = Json::parse("{\n\"a\": 1,\n\"b\" 2}").expect_err("a colon is missing");
     assert_eq!((fault.line, fault.what.as_str()), (2, "Expected ':'"));
 }
+
+#[test]
+fn a_character_zero_written_out_stands_as_the_replacement_character() {
+    let read = Json::parse("\"\\u0000x\"").expect("a text");
+    assert_eq!(read, Json::Text("\u{fffd}x".to_string()));
+}

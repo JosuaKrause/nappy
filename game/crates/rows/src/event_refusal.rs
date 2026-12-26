@@ -591,3 +591,6 @@ impl EventDef {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;

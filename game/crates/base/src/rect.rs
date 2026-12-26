@@ -1,4 +1,6 @@
 //! A rectangle in px and a rectangle of tiles: Godot's `Rect2` and `Rect2i`, with the same edges counted in and out.
+//!
+//! Follows the engine's `core/math/rect2.h`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::{Cell, Vec2};
 

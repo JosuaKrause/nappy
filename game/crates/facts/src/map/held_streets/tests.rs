@@ -104,3 +104,34 @@ fn a_copy_and_a_clear_are_independent() {
     twin.hold(b(), HeldFor::Wall);
     assert!(!held.has(b()));
 }
+
+#[test]
+fn each_reason_is_its_own() {
+    let reasons = [
+        HeldFor::Closure,
+        HeldFor::Wall,
+        HeldFor::Door,
+        HeldFor::Home,
+        HeldFor::Seal,
+        HeldFor::Noise,
+    ];
+    for given in reasons {
+        let mut held = HeldStreets::default();
+        held.hold(a(), given);
+        for asked in reasons {
+            assert_eq!(
+                held.is_for(a(), asked),
+                given == asked,
+                "{given:?} {asked:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_street_nobody_holds_is_neither_crossable_nor_barred() {
+    let mut held = HeldStreets::default();
+    assert!(!held.is_crossable(a()) && !held.has_a_body_across(a()));
+    held.hold(b(), HeldFor::Door);
+    assert!(!held.is_crossable(a()));
+}

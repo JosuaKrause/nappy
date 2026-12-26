@@ -126,8 +126,7 @@ pub struct RoadClosure {
 }
 
 impl RoadClosure {
-    /// The furthest a crane stands from the building it works on, in tiles, is `Tuning`'s; which streets offer it is
-    /// `takes_a_crane()`.
+    /// `kind` closing the whole of `street`. Which streets offer a crane is `takes_a_crane()`.
     pub fn of_a_street(kind: ClosureKind, street: Segment) -> Self {
         Self {
             kind,
@@ -386,7 +385,7 @@ fn has_room_for_a_crane(map: &CityMap, street: &Segment) -> bool {
     if map.is_a_precinct(street) || ground.position.x() < left || ground.end().x() > right {
         return false;
     }
-    !map.fixtures().stand_on(ground, grid)
+    !map.fixtures().stand_on(ground)
         && !map
             .rect_tiles(street.tile_rect())
             .into_iter()

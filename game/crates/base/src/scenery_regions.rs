@@ -6,7 +6,7 @@ use crate::floats::floori;
 use crate::{Cell, CellRect, Rect, TileGrid};
 
 /// How many tiles a square of the ground has each way.
-const CHUNK_TILES: i32 = 8;
+pub(crate) const CHUNK_TILES: i32 = 8;
 
 pub fn key_for(tile: Cell) -> Cell {
     let along = |tile: i32| floori(f64::from(tile) / f64::from(CHUNK_TILES)) as i32;

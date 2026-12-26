@@ -92,3 +92,10 @@ fn the_dumpster_has_its_chute_only_turned_to_a_house() {
         assert!(!dumpster.at(Place::Lower, toward).leans_on_a_front());
     }
 }
+
+#[test]
+fn an_ask_hands_out_the_tables_own_row() {
+    let row = SidewalkFilling::of("market_stall");
+    let drawn = SidewalkFilling::drawn_as(crate::event_def::Look::Stall).expect("it is drawn so");
+    assert!(std::ptr::eq(row, drawn));
+}

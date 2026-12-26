@@ -441,3 +441,6 @@ impl StreetLattice {
 fn cell(x: i64, y: i64) -> Cell {
     Cell::new(x as i32, y as i32)
 }
+
+#[cfg(test)]
+mod tests;

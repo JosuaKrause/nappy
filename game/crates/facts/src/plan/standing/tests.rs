@@ -37,3 +37,32 @@ fn a_vehicle_hides_only_who_stands_further_up_the_screen() {
     assert!(!person.is_hidden_by(&over(0.5, 21.0)), "as much as it may");
     assert!(!person.is_hidden_by(&over(1.0, 20.0)), "drawn no later");
 }
+
+#[test]
+fn a_piece_on_the_road_shuts_its_lane_to_cars_unless_it_leaves_it_open() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let street = Segment::new(&lattice, Cell::new(3, 3), true);
+    let middle = lattice.grid().rect_of(street.tile_rect()).center();
+    let piece = StandingPiece::new(middle, &GroundShape::point(24.0), Vec2::RIGHT);
+    let shut_by = |piece: &StandingPiece| {
+        let mut shut = ShutLanes::new(&lattice);
+        piece.shut_lanes(&mut shut);
+        shut.up().is_empty() && shut.across().is_empty()
+    };
+    assert!(!shut_by(&piece));
+    assert!(shut_by(&piece.leaves_its_lane_open()));
+    assert_eq!((piece.center(), piece.axis()), (middle, Vec2::RIGHT));
+    assert_eq!(piece.ground_shape(), &GroundShape::point(24.0));
+}
+
+#[test]
+fn a_picture_says_where_it_is_and_how_it_sorts() {
+    let bounds = Rect::new(1.0, 2.0, 3.0, 4.0);
+    let drawn = DrawnBox::new(bounds, 7.0, 0.5);
+    assert_eq!((drawn.bounds(), drawn.sorts_at()), (bounds, 7.0));
+    let beside = DrawnBox::new(Rect::new(4.0, 2.0, 3.0, 4.0), 9.0, 0.0);
+    assert!(
+        !DrawnBox::new(bounds, 7.0, 0.0).is_hidden_by(&beside),
+        "side by side"
+    );
+}

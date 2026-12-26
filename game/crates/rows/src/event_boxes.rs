@@ -93,7 +93,8 @@ pub fn drawn_box_of(sizes: &PictureSizes, row: &EventDef, spread_vertical: bool)
     }
     if row.is_after_a_passer_by() {
         let reach = row
-            .takes_a_passer_by_by()
+            .pursuit()
+            .and_then(|chase| chase.take())
             .expect("whoever is after a passer-by takes one")
             .contact();
         covers = covers.merge(event_pictures::held_passer_by_box(sizes, reach));
@@ -331,7 +332,7 @@ fn own_footprint_of(sizes: &PictureSizes, row: &EventDef) -> Rect {
         for (sector, way) in EIGHT_WAYS.iter().enumerate() {
             let heading = Vec2::from_angle(angles::TAU * sector as f64 / EIGHT_WAYS.len() as f64);
             let below = ground.southern_reach(heading);
-            covers = covers.merge(shadow_box(sizes, &vehicle, way, below));
+            covers = covers.merge(shadow_box(sizes, vehicle, way, below));
         }
     }
     covers = covers.grow(ROOM_FOR_BOB_AND_RIM);

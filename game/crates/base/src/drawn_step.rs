@@ -58,3 +58,6 @@ impl DrawnStep {
         covered - last_tick * (1.0 - into)
     }
 }
+
+#[cfg(test)]
+mod tests;

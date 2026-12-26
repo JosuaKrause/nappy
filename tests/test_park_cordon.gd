@@ -42,6 +42,8 @@ const WHOLE_PARK_VIEW := 4.0
 const STEP := 1.0 / 60.0
 ## How long a check waits for the cordon to close before calling it stuck.
 const PATIENCE := 40.0
+## How long the one person of `SlowToGetUp` sits on, longer than anybody's turn would otherwise take to come.
+const KEPT_SEATED := 3.0
 ## How long she stands at the swing before she walks out in the walking check: time to see the
 ## officers and decide, on top of the walk itself.
 const REACTION := 2.0
@@ -88,6 +90,7 @@ func run(t: TestRunner) -> void:
 	_test_no_tape_goes_up_through_one_of_the_parks_people(t)
 	_test_the_parks_people_are_walked_out_through_the_gap(t)
 	_test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t)
+	_test_who_may_not_get_up_yet_is_waited_for(t)
 	_test_on_a_four_block_park_the_last_gap_waits_for_the_parks_people(t)
 	_test_a_person_walked_out_never_ends_in_her_view(t)
 	_test_the_way_out_never_crosses_ground_the_day_shut_beside_the_gap(t)
@@ -359,6 +362,26 @@ class SitingBarredBesideThePark extends SpawnSiting:
 			if not _park.has_point(tile) and _park.grow(_band).has_point(tile):
 				return false
 		return super(rule, asked, at)
+
+## One of the park's people who may not get up for a while, as a child on a swing may not until the seat hangs low.
+class SlowToGetUp extends ParkFigure:
+	## Overrides ParkFigure.gets_up_in.
+	func gets_up_in(after: float) -> float:
+		return after + KEPT_SEATED
+
+## A world whose park holds the one person it is handed.
+class WorldWithOnePerson extends WorldContext:
+	var _person: ParkFigure
+
+	func _init(person: ParkFigure) -> void:
+		_person = person
+
+	## Overrides WorldContext.park_people_within.
+	func park_people_within(area: Rect2) -> Array[ParkFigure]:
+		var found: Array[ParkFigure] = []
+		if not _person.is_gone() and area.has_point(_person.position):
+			found.append(_person)
+		return found
 
 ## The table of the officers' hands, counting how often a hand's place is asked of it.
 class AskedHands extends HandPlaces:
@@ -985,6 +1008,34 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 ## before the close, so the gap's wait for them is held by the four-block park's case below.
 func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRunner) -> void:
 	_the_parks_own_people_walk_out(t, 0, 1.0)
+
+## **Nobody is walked out before they may get up** (`ParkFigure.gets_up_in()`, which a child on a swing puts off until the seat
+## hangs low): the one person of a park, in her view, is still where they were until the moment they give, and gets up then. The
+## park is drawn on streets in a bare world, with no city, no day and no events handed in.
+func _test_who_may_not_get_up_yet_is_waited_for(t: TestRunner) -> void:
+	var map := _a_swing_park()
+	var park := CityGenerator.swing_park(map)
+	var at := CordonInTheWorld.park_ground(map, park).get_center()
+	var library := AtlasLibrary.new()
+	var person := SlowToGetUp.new()
+	person.dress(library, ParkPeople.Placed.new(at, Color.WHITE,
+			ParkPersonLook.new(ParkPeople.Pose.STANDING, ParkPersonLook.GROWN_UPS[0], ParkPersonLook.SOUTH), 7))
+	var world := WorldWithOnePerson.new(person)
+	t.add_child(world)
+	world.add_child(person)
+	var navigator := Navigator.new(map)
+	var view := VisibleView.new()
+	view.look(Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+	var siting := SpawnSiting.new(map, navigator, func() -> VisibleView: return view)
+	var cordon := ParkCordon.new(Shipped.rows(), map, navigator, null, world, library, park, siting)
+	var waited := 0.0
+	while waited < KEPT_SEATED + 1.0 and not person.is_gone():
+		cordon.tick(STEP, Vector2.INF)
+		waited += STEP
+	t.check(person.is_gone() and absf(waited - KEPT_SEATED) <= STEP * 2.0,
+			"they get up when they may, %.1fs on, and not before (%.2fs)" % [KEPT_SEATED, waited])
+	cordon.clear()
+	world.free()
 
 ## **On a four-block park the last gap waits for the park's people** (`FOUR_BLOCK_PARK_BLOCK`): some
 ## twenty people, all of them in a view widened to take in the whole park (`WHOLE_PARK_VIEW`, a

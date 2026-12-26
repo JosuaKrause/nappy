@@ -7,8 +7,10 @@ use rows::barrier_kit::Force;
 use rows::event_pictures::*;
 use rows::picture_sizes::LOOKS;
 use rows::{
-    PictureSizes, PlacementView, distant_flash, event_boxes, event_rules, look_boxes,
-    picture_names, placement_density, placement_ground, poster_art, seen_case, sidewalk_people,
+    PictureSizes, PlacementView, city_edge_sizes, distant_flash, event_boxes, event_catalogue,
+    event_def, event_rules, event_scenery_parts, look_boxes, park_person_clock, picture_names,
+    picture_sizes, placement_density, placement_ground, poster_art, seen_case, sidewalk_people,
+    sidewalk_stance,
 };
 
 const DAYS: i64 = 14;
@@ -167,6 +169,7 @@ pub fn ask_all(tables: &mut Tables, sizes: &PictureSizes) {
     tables.answer("steam_box", look_boxes::STEAM_LOOK_BOX);
     ask_the_guards(tables);
     ask_the_rest(tables);
+    ask_what_other_parts_read(tables);
 }
 
 fn ask_the_looks(tables: &mut Tables) {
@@ -355,4 +358,307 @@ fn ask_the_rest(tables: &mut Tables) {
             tables.answer(&format!("shown({there}, {i})"), shown);
         }
     }
+}
+
+/// The numbers and names that only other parts read, each by the name the old game has it under.
+fn ask_what_other_parts_read(tables: &mut Tables) {
+    tables.begin("the numbers", &["answer"]);
+    tables.answer(
+        "EventScheduler.WALL_WORTH_OF_COST",
+        event_rules::WALL_WORTH_OF_COST,
+    );
+    tables.answer(
+        "EventScheduler.EVENT_SPACING_ANY",
+        event_rules::EVENT_SPACING_ANY,
+    );
+    tables.answer(
+        "EventScheduler.EVENT_SPACING_SAME",
+        event_rules::EVENT_SPACING_SAME,
+    );
+    tables.answer("DawnMasts.SILENCED_MAST", event_rules::SILENCED_MAST);
+    tables.answer(
+        "DawnDraw.ROUTES_STAY_ON_THE_RUN",
+        event_rules::ROUTES_STAY_ON_THE_RUN,
+    );
+    tables.answer(
+        "EventDirector.ON_HER_WAY_AFTER",
+        event_rules::ON_HER_WAY_AFTER,
+    );
+    tables.answer(
+        "EventDirector.ON_HER_WAY_LOOK",
+        event_rules::ON_HER_WAY_LOOK,
+    );
+    tables.answer(
+        "CityEdge.TUNNEL_DEPTH_TILES",
+        city_edge_sizes::TUNNEL_DEPTH_TILES,
+    );
+    tables.answer("CityEdge.DARK_FROM_PX", city_edge_sizes::DARK_FROM_PX);
+    tables.answer("CityEdge.BRIDGE_DECK_PX", city_edge_sizes::BRIDGE_DECK_PX);
+    tables.answer("CityEdge.ROOF_PX", city_edge_sizes::ROOF_PX);
+    tables.answer(
+        "GroundPaving.MOUNTAIN_HIGH_PX",
+        city_edge_sizes::MOUNTAIN_HIGH_PX,
+    );
+    tables.answer("ParkPersonClock.BLINK", park_person_clock::BLINK);
+    tables.answer(
+        "ParkPersonClock.BETWEEN_BLINKS",
+        park_person_clock::BETWEEN_BLINKS,
+    );
+    tables.answer("ParkPersonClock.HELD_TURN", park_person_clock::HELD_TURN);
+    tables.answer(
+        "ParkPersonClock.BETWEEN_TURNS",
+        park_person_clock::BETWEEN_TURNS,
+    );
+    tables.answer("ParkPersonClock.BREATH", park_person_clock::BREATH);
+    tables.answer(
+        "ParkPersonClock.BREATH_IN_SHARE",
+        park_person_clock::BREATH_IN_SHARE,
+    );
+    tables.answer("ParkPersonClock.ON_ONE_LEG", park_person_clock::ON_ONE_LEG);
+    tables.answer(
+        "ParkPersonClock.ON_BOTH_LEGS",
+        park_person_clock::ON_BOTH_LEGS,
+    );
+    tables.answer("EventInstance.PELICAN_NAME", picture_names::PELICAN_NAME);
+    tables.answer("ThoughtBubble.FOOT_HEIGHT", picture_names::FOOT_HEIGHT);
+    tables.answer("ThoughtBubble.CLOUD", picture_names::CLOUD);
+    tables.answer("HelpText.CONTROLS_GROUP", picture_names::CONTROLS_GROUP);
+    tables.answer("BuildingRooms.GROUP", picture_names::GROUP);
+    tables.answer("FixtureSprite.GROUP", picture_names::FIXTURE_SPRITE_GROUP);
+    tables.answer("ParkFigure.CROWD_ATLAS", picture_names::CROWD_ATLAS);
+    tables.answer("CarriedPoles.ATLAS_GROUP", picture_names::ATLAS_GROUP);
+    tables.answer("CarriedPoles.EMPTY", picture_names::EMPTY);
+    tables.answer("CarriedPoles.HOLDING", picture_names::HOLDING);
+    tables.answer("ClosureMarker.FENCE_ACROSS", picture_names::FENCE_ACROSS);
+    tables.answer("ParkFenceMarker.MOUNTED_SIGN", picture_names::MOUNTED_SIGN);
+    tables.answer(
+        "Prop.MONUMENT_FOOTING_RADIUS",
+        picture_names::MONUMENT_FOOTING_RADIUS,
+    );
+    tables.answer("City.SEALED_DOOR_SCAR", picture_names::SEALED_DOOR_SCAR);
+    tables.answer("PosterWalls.PRESS_TO_TEAR", picture_names::PRESS_TO_TEAR);
+    tables.answer("PosterWalls.PRESS_REACH", picture_names::PRESS_REACH);
+    tables.answer("ContactPoint.MARK", picture_names::MARK);
+    tables.answer("TelemetryMap.CORRIDOR_MARK", picture_names::CORRIDOR_MARK);
+    tables.answer("BackToRouteWatcher.SHUT_WAY", picture_names::SHUT_WAY);
+    tables.answer("WalkThroughHutWatcher.HUT", picture_names::HUT);
+    tables.answer("WayConfirmation.STEP", picture_names::STEP);
+    tables.answer("GraffitiPlaces.MOST_SHIFT", picture_names::MOST_SHIFT);
+    tables.answer("PosterArt.UNDER_OFFSET", poster_art::UNDER_OFFSET);
+    tables.answer("PosterArt.OVER_OFFSET", poster_art::OVER_OFFSET);
+    tables.answer("PosterState.INTACT", poster_art::INTACT);
+    tables.answer("EntityHalo.HALO_MARGIN", picture_sizes::HALO_MARGIN);
+    tables.answer("EventSceneryParts.LAYERS", layers());
+    tables.answer(
+        "EventCatalogue.BURNT_SHELL_ID",
+        event_catalogue::BURNT_SHELL_ID,
+    );
+    tables.answer(
+        "EventCatalogue.CAR_ACCIDENT_GAPS_ARE_LETHAL",
+        event_catalogue::CAR_ACCIDENT_GAPS_ARE_LETHAL,
+    );
+    tables.answer(
+        "EventCatalogue.CAR_ACCIDENT_INTENSITY",
+        event_catalogue::CAR_ACCIDENT_INTENSITY,
+    );
+    tables.answer(
+        "EventCatalogue.CAR_ACCIDENT_LETHAL_INNER_RADIUS",
+        event_catalogue::CAR_ACCIDENT_LETHAL_INNER_RADIUS,
+    );
+    tables.answer(
+        "EventCatalogue.CHARGER_WARNING",
+        event_catalogue::CHARGER_WARNING,
+    );
+    tables.answer(
+        "EventCatalogue.CHARGER_REACH",
+        event_catalogue::CHARGER_REACH,
+    );
+    tables.answer(
+        "EventCatalogue.CHECKPOINT_DETAIN_REACH",
+        event_catalogue::CHECKPOINT_DETAIN_REACH,
+    );
+    tables.answer(
+        "EventCatalogue.CHECKPOINT_DETAIN_SECONDS",
+        event_catalogue::CHECKPOINT_DETAIN_SECONDS,
+    );
+    tables.answer(
+        "EventCatalogue.FINALE_EXPLOSION_INTERVAL",
+        event_catalogue::FINALE_EXPLOSION_INTERVAL,
+    );
+    tables.answer(
+        "EventCatalogue.FINALE_EXPLOSION_HEARD_WITHIN",
+        event_catalogue::FINALE_EXPLOSION_HEARD_WITHIN,
+    );
+    tables.answer(
+        "EventCatalogue.FINALE_EXPLOSION_SECONDS",
+        event_catalogue::FINALE_EXPLOSION_SECONDS,
+    );
+    tables.answer(
+        "EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN",
+        event_catalogue::FINALE_EXPLOSION_SET_OFF_WITHIN,
+    );
+    tables.answer(
+        "EventCatalogue.FINALE_EXPLOSION_FELT_WITHIN",
+        event_catalogue::FINALE_EXPLOSION_FELT_WITHIN,
+    );
+    tables.answer(
+        "EventCatalogue.FINALE_STEAM_BLOWS_FOR",
+        event_catalogue::FINALE_STEAM_BLOWS_FOR,
+    );
+    tables.answer(
+        "EventCatalogue.OFFICER_STOP_EXCITEMENT",
+        event_catalogue::OFFICER_STOP_EXCITEMENT,
+    );
+    tables.answer("EventCatalogue.PERSON_BODY", event_catalogue::PERSON_BODY);
+    tables.answer(
+        "EventCatalogue.STEAM_VENT_BODY",
+        event_catalogue::STEAM_VENT_BODY,
+    );
+    tables.answer(
+        "EventCatalogue.MASKED_MAN_REACH",
+        event_catalogue::MASKED_MAN_REACH,
+    );
+    tables.answer(
+        "EventCatalogue.MASKED_PURSUER_CATCH",
+        event_catalogue::MASKED_PURSUER_CATCH,
+    );
+    tables.answer(
+        "EventCatalogue.MASKED_PURSUER_BADGE_ALONE",
+        event_catalogue::MASKED_PURSUER_BADGE_ALONE,
+    );
+    tables.answer(
+        "EventCatalogue.MASKED_PURSUER_STARTS_WITHIN",
+        event_catalogue::MASKED_PURSUER_STARTS_WITHIN,
+    );
+    tables.answer("EventCatalogue.MAST_BODY", event_catalogue::MAST_BODY);
+    tables.answer(
+        "EventCatalogue.LOOSE_LEAD_REACH",
+        event_catalogue::LOOSE_LEAD_REACH,
+    );
+    tables.answer(
+        "EventCatalogue.SCHOOLCHILDREN_TRAIL",
+        event_catalogue::SCHOOLCHILDREN_TRAIL,
+    );
+    tables.answer("EventCatalogue.CHASE_TRAIL", event_catalogue::CHASE_TRAIL);
+    tables.answer(
+        "EventCatalogue.TASK_GUARD_CHASES_FOR_GROUND",
+        event_catalogue::TASK_GUARD_CHASES_FOR_GROUND,
+    );
+    tables.answer(
+        "EventCatalogue.NEIGHBOR_WALK_SPEED",
+        event_catalogue::NEIGHBOR_WALK_SPEED,
+    );
+    tables.answer(
+        "EventCatalogue.SQUIRRELS_NOTICE_SECONDS",
+        event_catalogue::SQUIRRELS_NOTICE_SECONDS,
+    );
+    tables.answer(
+        "EventCatalogue.MOUSE_HOLDS_FOR_GROUND",
+        event_catalogue::MOUSE_HOLDS_FOR_GROUND,
+    );
+    tables.answer(
+        "EventCatalogue.NEIGHBOR_RUN_SPEED",
+        event_catalogue::NEIGHBOR_RUN_SPEED,
+    );
+    tables.answer(
+        "EventCatalogue.VAN_BODY_RADIUS",
+        event_catalogue::VAN_BODY_RADIUS,
+    );
+    tables.answer(
+        "EventCatalogue.VAN_BODY_HALF_LENGTH",
+        event_catalogue::VAN_BODY_HALF_LENGTH,
+    );
+    tables.answer("EventCatalogue.VAN_PEAK", event_catalogue::VAN_PEAK);
+    tables.answer(
+        "EventCatalogue.VAN_TELEGRAPH",
+        event_catalogue::VAN_TELEGRAPH,
+    );
+    tables.answer(
+        "EventCatalogue.CHECKPOINT_BOOM_RADIUS",
+        event_catalogue::CHECKPOINT_BOOM_RADIUS,
+    );
+    tables.answer("EventDef.HEAT_HUNTS_LEVEL", event_def::HEAT_HUNTS_LEVEL);
+    tables.answer("EventDef.HEAT_HUNTS_WITHIN", event_def::HEAT_HUNTS_WITHIN);
+    tables.answer(
+        "EventDef.HEAT_INVESTIGATES_LEVEL",
+        event_def::HEAT_INVESTIGATES_LEVEL,
+    );
+    tables.answer(
+        "EventDef.HEAT_INVESTIGATE_WITHIN",
+        event_def::HEAT_INVESTIGATE_WITHIN,
+    );
+    tables.answer(
+        "EventDef.HEAT_PRESSES_INTENSITY",
+        event_def::HEAT_PRESSES_INTENSITY,
+    );
+    tables.answer(
+        "EventDef.HEAT_PRESSES_POPULATION",
+        event_def::HEAT_PRESSES_POPULATION,
+    );
+    tables.answer("SidewalkStance.HER_WIDTH", sidewalk_stance::HER_WIDTH);
+    tables.answer("SidewalkStance.BEHIND_PX", sidewalk_stance::BEHIND_PX);
+    tables.answer(
+        "SidewalkStance.CLEAR_OF_THE_CURB_PX",
+        sidewalk_stance::CLEAR_OF_THE_CURB_PX,
+    );
+    tables.answer(
+        "SidewalkStance.CLEAR_OF_THE_ROOF_PX",
+        sidewalk_stance::CLEAR_OF_THE_ROOF_PX,
+    );
+    tables.answer(
+        "EventFootprints.GUARD_POST_BESIDE",
+        event_boxes::GUARD_POST_BESIDE,
+    );
+    tables.answer(
+        "EventFootprints.GUARD_POST_BEHIND",
+        event_boxes::GUARD_POST_BEHIND,
+    );
+    tables.answer(
+        "EventFootprints.GUARD_POST_BEFORE",
+        event_boxes::GUARD_POST_BEFORE,
+    );
+    tables.answer(
+        "PlacementDensity.EVENTS_PER_HUNDRED",
+        placement_density::EVENTS_PER_HUNDRED,
+    );
+    tables.answer(
+        "PlacementDensity.MOMENTS_PER_ACT",
+        placement_density::MOMENTS_PER_ACT,
+    );
+    tables.answer(
+        "InteriorScene.FINALE_DISTANT_FLASH_MAX_SECONDS",
+        distant_flash::FINALE_DISTANT_FLASH_MAX_SECONDS,
+    );
+    tables.answer(
+        "InteriorScene.FINALE_DISTANT_FLASH_MIN_SECONDS",
+        distant_flash::FINALE_DISTANT_FLASH_MIN_SECONDS,
+    );
+    tables.answer(
+        "InteriorScene.FINALE_DISTANT_FLASH_SHAPE_B",
+        distant_flash::FINALE_DISTANT_FLASH_SHAPE_B,
+    );
+}
+
+/// The figures drawn in parts, each part as the old list holds it.
+fn layers() -> Vec<(&'static str, Vec<[Said; 6]>)> {
+    event_scenery_parts::LAYERS
+        .iter()
+        .map(|&(figure, parts)| {
+            let said = parts
+                .iter()
+                .map(|&(name, x, y, width, height, moves)| {
+                    [
+                        name.say(),
+                        x.to_string(),
+                        y.to_string(),
+                        width.to_string(),
+                        height.to_string(),
+                        moves.say(),
+                    ]
+                    .map(Said)
+                })
+                .collect();
+            (figure, said)
+        })
+        .collect()
 }

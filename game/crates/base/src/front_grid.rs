@@ -95,3 +95,6 @@ impl FrontGrid {
         floori(row as f64 / self.floor_tiles as f64)
     }
 }
+
+#[cfg(test)]
+mod tests;

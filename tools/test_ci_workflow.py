@@ -5,7 +5,7 @@ cannot be tried here; these cases hold the workflow to the shape that is safe un
 
 - a push to a branch and an opened pull request start nothing; a push to main and the label
   `run-tests` run everything; any other label reports no check named `test`
-- `test` passes only when every job that ran passed, and skips count for a docs-only change alone
+- `test` passes only when every job that ran passed, and skips count for a change to docs and the new game alone
 - main takes twelve shards at once and is never canceled by a newer commit, a pull request six
 - tools/ci-local.sh has a step for every script CI runs
 - tools/request-ci.sh asks, or leaves alone, as the head stands; tools/land-prs.sh asks by itself;
@@ -94,7 +94,7 @@ class WhenItRunsTests(unittest.TestCase):
                 self.assertLessEqual(set(push.get("branches", [])), {"main"}, path.name)
 
     def asked_jobs(self, event: dict[str, Any]) -> set[str]:
-        """The jobs an event runs, taking every job as passed and the change as not docs-only."""
+        """The jobs an event runs, taking every job as passed and the change as one the Godot game may read."""
         running: set[str] = set()
         for name, job in JOBS.items():
             condition = str(job.get("if", "true"))
@@ -148,18 +148,18 @@ NEEDED = tuple(name for name in JOBS if name != "test")
 
 class WhatTestSaysTests(unittest.TestCase):
     def closing(
-        self, asked: str = "true", docs_only: str = "false", **results: str
+        self, asked: str = "true", skips_old_game: str = "false", **results: str
     ) -> subprocess.CompletedProcess[str]:
         step = JOBS["test"]["steps"][0]
-        env = {"PATH": os.environ["PATH"], "ASKED": asked, "DOCS_ONLY": docs_only}
+        env = {"PATH": os.environ["PATH"], "ASKED": asked, "SKIPS_OLD_GAME": skips_old_game}
         for key, value in step["env"].items():
             job = re.search(r"needs\.([\w-]+)\.result", str(value))
             if job:
                 env[key] = results.get(job[1].replace("-", "_"), "success")
         return subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, text=True, check=False)
 
-    def verdict(self, asked: str = "true", docs_only: str = "false", **results: str) -> int:
-        return self.closing(asked, docs_only, **results).returncode
+    def verdict(self, asked: str = "true", skips_old_game: str = "false", **results: str) -> int:
+        return self.closing(asked, skips_old_game, **results).returncode
 
     def test_a_run_nobody_asked_for_ends_well_and_says_so(self) -> None:
         skipped = {job.replace("-", "_"): "skipped" for job in NEEDED}
@@ -182,11 +182,17 @@ class WhatTestSaysTests(unittest.TestCase):
                 got = self.verdict(**{job.replace("-", "_"): result})
                 self.assertNotEqual(got, 0, (job, result))
 
-    def test_a_docs_only_change_may_skip_the_game_and_nothing_else(self) -> None:
+    def test_a_change_the_old_game_does_not_read_may_skip_its_tests_and_nothing_else(self) -> None:
         skipped = {"game": "skipped", "plan": "skipped", "shards": "skipped", "browser": "skipped"}
-        self.assertEqual(self.verdict(docs_only="true", costs="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(docs_only="true", gates="skipped", **skipped), 0)
-        self.assertNotEqual(self.verdict(docs_only="true", shards="failure"), 0)
+        self.assertEqual(self.verdict(skips_old_game="true", costs="skipped", **skipped), 0)
+        self.assertNotEqual(self.verdict(skips_old_game="true", gates="skipped", **skipped), 0)
+        self.assertNotEqual(self.verdict(skips_old_game="true", rust="skipped", **skipped), 0)
+        self.assertNotEqual(self.verdict(skips_old_game="true", shards="failure"), 0)
+
+    def test_the_old_games_jobs_are_skipped_by_that_flag_alone(self) -> None:
+        for name in ("game", "plan", "shards", "browser"):
+            self.assertEqual(JOBS[name]["if"], "needs.classify.outputs.skips_old_game != 'true'", name)
+        self.assertEqual(JOBS["classify"]["outputs"]["skips_old_game"], "${{ steps.classify.outputs.skips_old_game }}")
 
 
 class LocalRunTests(unittest.TestCase):

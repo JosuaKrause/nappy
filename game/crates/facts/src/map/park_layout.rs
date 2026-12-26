@@ -393,7 +393,7 @@ impl ParkLayout {
     }
 
     /// Where something with the foot `foot` may stand `off` px beside `way`: along each of its straight lengths, on
-    /// both sides, a place every `_STEP` px that is on no gravel and no playground.
+    /// both sides, a place every `STEP` px that is on no gravel and no playground.
     pub fn beside(&self, way: &ParkWay, foot: Rect, off: f64) -> Vec<Vec2> {
         let mut found = Vec::new();
         let along = way.toward().to_vec2().abs();

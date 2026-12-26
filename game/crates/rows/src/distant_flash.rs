@@ -26,3 +26,6 @@ pub fn distant_flash_wait(u: f64) -> f64 {
     FINALE_DISTANT_FLASH_MIN_SECONDS
         + span * (1.0 - angles::pow(1.0 - u, 1.0 / FINALE_DISTANT_FLASH_SHAPE_B)).sqrt()
 }
+
+#[cfg(test)]
+mod tests;

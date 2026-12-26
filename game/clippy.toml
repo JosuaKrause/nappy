@@ -4,12 +4,18 @@
 
 disallowed-types = [
     { path = "std::collections::HashMap", reason = "its order differs from run to run: use base's ordered map or a BTreeMap" },
+    { path = "std::hash::RandomState", reason = "it differs from run to run" },
     { path = "std::collections::HashSet", reason = "its order differs from run to run: use base's ordered set or a BTreeSet" },
     { path = "std::time::Instant", reason = "the game counts steps; only the shell reads a clock" },
     { path = "std::time::SystemTime", reason = "the game counts steps; only the shell reads a clock" },
 ]
 
 disallowed-methods = [
+    { path = "std::time::SystemTime::elapsed", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::time::SystemTime::duration_since", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::fs::Metadata::modified", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::fs::Metadata::accessed", reason = "the game counts steps; only the shell reads a clock" },
+    { path = "std::fs::Metadata::created", reason = "the game counts steps; only the shell reads a clock" },
     { path = "f32::acos", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::acosh", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::asin", reason = "its last digit differs between machines: use base's own" },
@@ -36,6 +42,8 @@ disallowed-methods = [
     { path = "f32::sinh", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::tan", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::tanh", reason = "its last digit differs between machines: use base's own" },
+    { path = "f32::to_degrees", reason = "its last digit differs between machines: use base's own" },
+    { path = "f32::to_radians", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::algebraic_add", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::algebraic_sub", reason = "its last digit differs between machines: use base's own" },
     { path = "f32::algebraic_mul", reason = "its last digit differs between machines: use base's own" },
@@ -67,6 +75,8 @@ disallowed-methods = [
     { path = "f64::sinh", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::tan", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::tanh", reason = "its last digit differs between machines: use base's own" },
+    { path = "f64::to_degrees", reason = "its last digit differs between machines: use base's own" },
+    { path = "f64::to_radians", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::algebraic_add", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::algebraic_sub", reason = "its last digit differs between machines: use base's own" },
     { path = "f64::algebraic_mul", reason = "its last digit differs between machines: use base's own" },

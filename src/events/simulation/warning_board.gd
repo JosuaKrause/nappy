@@ -193,8 +193,8 @@ func run(delta: float, here: Vector2) -> void:
 ## the way a crowd car's horn does, while it is closing on her in its lane. **The one lethal thing
 ## that raises neither level through its telegraph is the man an unmarked van lets out** (the escape
 ## van's included, `EventInstance.is_warning_by_his_raised_hand_alone()`): while his hand is up he is
-## skipped, so the man who comes for her and the man who takes a passer-by look alike, and he raises
-## `NOW` like any pursuer from his first charging frame.
+## skipped, whomever he is after, which the way he looks says, and he raises `NOW` like any pursuer
+## from his first charging frame.
 ##
 ## **Raising it for any telegraphing event whose radius reaches her is the mistake to avoid.** Most
 ## of the catalogue does not end the day, and for those the mark would mean *a number is about to

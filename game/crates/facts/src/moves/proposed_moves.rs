@@ -9,7 +9,16 @@ use crate::below::*;
 /// One mover's move for one tick: proposed, checked, then committed. Every mover that walks or drives a world — an
 /// event's figure or car (`EventInstance`), a crowd walker or car (`LaneMover`), day 12's cordon officers
 /// (`ParkCordon`) — keeps one of its own, and puts it on its map's list of moves (`WorldMap.list_move()`, a
-/// `ProposedMoves`) for as long as it stands in that world. Each tick it steps in three parts:  1.
+/// `ProposedMoves`) for as long as it stands in that world. Each tick it steps in three parts:
+///
+/// 1. **Propose** (`propose()`): the move is opened at the pose the mover stands at, and says where it would go.
+/// 2. **Check**: the mover's own checker passes the proposal or changes it: the navigator's swept step for a
+///    figure, a car's own checks for an event's car, the crowd's hold on a step into a tile its body may not stand
+///    on.
+/// 3. **Commit** (`commit()`): the pose the mover stands at from now, which it acts on only once it is committed.
+///
+/// Only a crowd body's move is changed between its proposal and its check, by the pass that keeps it off whoever
+/// keeps its course (`SeparationPass`): the crowd gives way, and an event's figure keeps its course and its timing.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MoveProposal {
     /// The pose the move was opened at: where the mover stood when it was proposed, and once committed, where it
@@ -21,7 +30,7 @@ pub struct MoveProposal {
     open: bool,
     /// How far its mover's body reaches round its centre, in px: the circle that holds the whole body
     /// (`GroundShape.reach()` for a crowd body, the radius an event walks or drives through the navigator at, a
-    /// cordon officer's figure), or round each of the places its body is made up of (`_places`).
+    /// cordon officer's figure), or round each of the places its body is made up of (`places`).
     radius: f64,
     /// Where from its centre the circles of that radius lie that make up its body: the one round its centre for all
     /// but a vehicle at its real size, which is much longer than it is wide.

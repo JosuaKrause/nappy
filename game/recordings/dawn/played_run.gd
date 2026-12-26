@@ -125,10 +125,6 @@ func open(tree: SceneTree, folder: String, seed_value: int, asked: Dictionary, w
 	_run = RunState.new()
 	_run.start_run(_seed)
 	_map = CityGenerator.generate(_run.header().run_seed(), lattice)
-	var refused := _file.refusal(_map)
-	if refused != "":
-		faults.append("seed %d: %s" % [_seed, refused])
-		return
 	_store("city-%d.json" % _seed, _file.written(_map, _seed))
 
 	_host = Node.new()

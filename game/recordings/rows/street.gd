@@ -1,6 +1,6 @@
 extends SceneTree
 ## Asks the old game every value and every answer of what stands and burns in the street, and writes them down for
-## `game/crates/rows/tests/old_game_street.rs` to give the same. `street.sh` beside it runs this and says how.
+## `game/crates/rows/tests/old_game_street/` to give the same. `street.sh` beside it runs this and says how.
 
 
 func _initialize() -> void:

@@ -11,8 +11,10 @@ var _rng := RandomNumberGenerator.new()
 var _line := PackedStringArray()
 
 
-func ask(path: String, cities: int, plans_in_each: int) -> void:
-	_file = FileAccess.open(path, FileAccess.WRITE)
+func record(folder: String, is_large: bool) -> void:
+	var cities := 20 if is_large else 2
+	var plans_in_each := 1500 if is_large else 30
+	_file = FileAccess.open(folder.path_join("plans.answers"), FileAccess.WRITE)
 	var lattice := StreetLattice.new(CitySizes.of_the_game())
 	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
 	_line = PackedStringArray(["marks", "near=" + _float(MarkReach.near(lattice))])
