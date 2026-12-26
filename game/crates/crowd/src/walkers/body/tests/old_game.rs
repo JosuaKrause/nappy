@@ -10,11 +10,12 @@ use crate::walkers::{ClearGround, Curbs, Field, Huts, Kit, Walker};
 use base::{Cell, CitySizes, Json, OrderedMap, Rect, StreetId, StreetLattice, Vec2, tuning};
 use facts::{
     BodyOwner, CityMap, CityNow, CityState, ClosureKind, DawnWishes, GateId, HeldFor, MoveId,
-    MoveProposal, Moves, RoadClosure, RoadDugUp, RoadShare, Today, TrafficSignals, WorldMap,
+    MoveProposal, Moves, RoadClosure, RoadDugUp, RoadShare, Today, TrafficSignals,
 };
 use ports::{
-    ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, CurbLines, FakeField, FakePastHer, FakeWays,
-    HutLines, LaneBodyNow, LaneKey, RoadBefore, Seat, SetDown, Streets, Traffic, WalkOver, WalkerId,
+    ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, CurbLines, FakeField, FakePastHer,
+    FakeWays, HutLines, LaneBodyNow, LaneKey, RoadBefore, Seat, SetDown, Streets, Traffic,
+    WalkOver, WalkerId,
 };
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -137,12 +138,13 @@ impl Written {
         while self.0.len() % 8 != 0 {
             self.0.push(0);
         }
-        let words = self.0.chunks_exact(8);
-        words.fold(1_469_598_103_934_665_603, |made: i64, word| {
-            let word = i64::from_le_bytes(word.try_into().expect("eight bytes"));
-            let made = (made ^ word).wrapping_mul(1_099_511_628_211);
-            made ^ ((made >> 29) & 0x7_ffff_ffff)
-        })
+        let (words, _) = self.0.as_chunks::<8>();
+        words
+            .iter()
+            .fold(1_469_598_103_934_665_603, |made: i64, word| {
+                let made = (made ^ i64::from_le_bytes(*word)).wrapping_mul(1_099_511_628_211);
+                made ^ ((made >> 29) & 0x7_ffff_ffff)
+            })
     }
 }
 
@@ -296,12 +298,18 @@ fn ground(read: &mut Read, map: &CityMap, day: i64) -> Today {
         let kind = KINDS[read.count()];
         if kind != ClosureKind::Park {
             let street = map.street_network().by_key(read.street());
-            let street = street.expect("a street").clone();
+            let street = *street.expect("a street");
             closures.push(RoadClosure::of_a_street(kind, street));
         }
     }
     let dug_up: Vec<RoadDugUp> = (0..read.count())
-        .map(|_| RoadDugUp::new(rows::street_filling::roadworks(true), Vec2::ZERO, &read.cells()))
+        .map(|_| {
+            RoadDugUp::new(
+                rows::street_filling::roadworks(true),
+                Vec2::ZERO,
+                &read.cells(),
+            )
+        })
         .collect();
     today.close_streets(map, &closures, &dug_up);
     let closed = read.cells();
@@ -322,11 +330,10 @@ fn ground(read: &mut Read, map: &CityMap, day: i64) -> Today {
         let owner = BodyOwner::Garbage(owner);
         let gives_way = read.yes();
         let tiles = read.cells();
-        let (up, across, walkers) = (read.cells(), read.cells(), read.cells());
-        // A walker asks for no lane of the cars: those the body shuts to him and its tiles are what he meets.
+        // The lanes it shuts to the cars, up and across, which no walker asks for, and those to walkers.
+        let (_, _, walkers) = (read.cells(), read.cells(), read.cells());
         let mut lanes = base::ShutLanes::new(map.lattice());
         lanes.shut_to_walkers(&walkers);
-        let _ = (up, across);
         if gives_way {
             today.obstruct_tiles(owner, &tiles, true);
         } else {
@@ -563,7 +570,9 @@ fn holds_to(name: &str, met: &mut Met) -> Result<(), String> {
             if has_all {
                 let theirs = Walked::read(read);
                 if ours.bytes() != theirs.bytes() {
-                    return said(format!("walker {number}\n ours   {ours:?}\n theirs {theirs:?}"));
+                    return said(format!(
+                        "walker {number}\n ours   {ours:?}\n theirs {theirs:?}"
+                    ));
                 }
             }
             ours.write(&mut all);
@@ -577,11 +586,7 @@ fn holds_to(name: &str, met: &mut Met) -> Result<(), String> {
 }
 
 /// What the walkers are told once they have stepped, as `_told()` of `walks.gd` says it.
-fn tell(
-    read: &mut Read,
-    bodies: &mut [Body],
-    streets: &mut Streets<'_>,
-) -> Result<usize, String> {
+fn tell(read: &mut Read, bodies: &mut [Body], streets: &mut Streets<'_>) -> Result<usize, String> {
     let count = read.count();
     for _ in 0..count {
         let who = read.count();
@@ -732,6 +737,18 @@ fn walkers_walk_as_in_the_old_game() {
         .iter()
         .filter_map(|name| holds_to(name, &mut met).err())
         .collect();
-    println!("{met:?}");
     assert!(apart.is_empty(), "{}", apart.join("\n"));
+    println!("{met:?}");
+    let came_up = [
+        met.seen,
+        met.on_a_plan,
+        met.found_a_gap,
+        met.found_none,
+        met.inside_a_hut,
+        met.off_his_line,
+        met.near_a_figure,
+        met.set_down_anew,
+        met.told,
+    ];
+    assert!(came_up.iter().all(|times| *times > 0), "{met:?}");
 }
