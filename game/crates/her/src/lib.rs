@@ -1,7 +1,7 @@
 //! Her step, the baby's meter and the camera.
 //!
 //! The root calls, in the order of [`ports::CITY_STEP`]: [`Her::step`], [`Baby::step`], [`Her::note_the_camera`]; carries
-//! orders out through [`ports::TakesOrders`]; and once everything of the step is done calls [`Her::end_the_step`].
+//! orders out through [`ports::TakesOrders`]; and calls [`Her::end_the_step`] at [`ports::StepPart::CameraDrawnTo`].
 
 mod baby;
 mod camera;

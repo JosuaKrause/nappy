@@ -247,7 +247,8 @@ impl Her {
         self.camera.note();
     }
 
-    /// The end of the step, after every order is carried out: the camera eases once more, toward where she is now.
+    /// After every order of the step is carried out the camera eases once more, toward where she is now
+    /// ([`ports::StepPart::CameraDrawnTo`]).
     pub fn end_the_step(&mut self) {
         self.camera.end_the_step(self.delta);
     }

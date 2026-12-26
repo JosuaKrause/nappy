@@ -33,7 +33,9 @@ pub struct HerNow {
     pub stroller: Option<GroundShape>,
     /// What holds, leads and hides her now.
     pub hold: HerHold,
-    /// A door holds her, on her way in or before the boom: a man who would stop her waits outside.
+    /// A hut has her inside and looks her over: a man who would stop her waits outside, and nobody bumps into her. **The
+    /// events' manager fills it**, whose checkpoints alone know, in the value it hands round
+    /// ([`crate::EventsPart::TellWhereSheIs`]). As `her` makes it and as every other part has it, it is `false`.
     pub is_held_at_a_door: bool,
     /// The baby is on her arm and not in the stroller, as in the escape.
     pub is_carrying: bool,
@@ -119,6 +121,8 @@ pub enum HerOrder {
     },
     /// She goes out of the picture, into a hut.
     HideForInspection,
+    /// She comes out of the hut and stands. **Whoever gives this order tells [`crate::Told::LetOutOfTheHold`] with it**, the
+    /// events' manager at its doors: the on-screen controls hear of it by that line alone.
     ShowAfterInspection,
     /// The camera looks here in place of ahead of her.
     FocusCameraOn(Vec2),
