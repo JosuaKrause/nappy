@@ -277,6 +277,11 @@ pub struct Step {
 }
 
 impl Step {
+    /// What it sends her to.
+    pub fn target_kind(&self) -> TargetKind {
+        self.target_kind
+    }
+
     /// Makes her walk lay the rigged row just ahead of her.
     pub fn lay_the_rigged_row_just_ahead(&mut self) {
         self.lays_its_rigged_row_just_ahead = true;

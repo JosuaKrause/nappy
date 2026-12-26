@@ -39,7 +39,7 @@ pub struct Inputs {
 }
 
 impl Inputs {
-    fn of(name: &str) -> Self {
+    pub fn of(name: &str) -> Self {
         let seed = name.chars().fold(5381_u32, |hash, letter| {
             hash.wrapping_mul(33).wrapping_add(u32::from(letter))
         });

@@ -175,3 +175,6 @@ impl InteriorTile {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

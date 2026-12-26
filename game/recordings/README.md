@@ -11,6 +11,13 @@ classes, and change nothing of it.
   `godot --headless --path . --script res://game/recordings/facts/ask.gd -- places <file> <cases>`. The small set, of 40
   cases, is `crates/facts/tests/old_game/answers/places.answers`; the tests read another folder's with
   `OLD_GAME_ANSWERS` set to it. `facts/large.sha256` is the checksum of the answers to 20000 cases.
+- **`facts/cities.gd`** makes cities, writes each as `city-<seed>.json` in the form of `facts` (`CITY_FORM`), which
+  `CityMap::of_a_file()` reads for any proof that begins with a made city, and asks what the game asks of a city's map.
+  It is run from the repository's root as
+  `godot --headless --path . --script res://game/recordings/facts/cities.gd -- <folder> <first seed> <seeds> <cases>`;
+  the folder has to be there. The small set, seed 4242 with 40 cases, stands beside the other answers of `facts`; the
+  tests (`crates/facts/tests/the_city/`) read another folder's with `OLD_GAME_ANSWERS`. `facts/large-cities.sha256`
+  holds the checksums of seeds 1 to 24 with 5000 cases.
 
 **A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
 sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
@@ -21,3 +28,10 @@ before what it is called on: in `i.rect().grow(i.number())` the number is drawn 
 
 **What goes through a sine or its siblings** is compared only in a build with `old-game-angles`, on the machine that
 answered: another machine's library may give another last digit.
+
+- **`facts/ask_plans.gd`** asks what a plan of an event answers, with the ground of its body and the rules of placing, for
+  plans put down over generated cities (it loads `plans.gd`). The pictures are baked first (`tools/bake-atlases.sh`), then
+  `godot --headless --path . --script res://game/recordings/facts/ask_plans.gd -- <file> <cities> <plans in each>`. The
+  small set is two cities of 30 plans, `crates/facts/tests/old_game_plans/answers.txt`; the large one is 20 of 1,500, whose
+  checksum is `facts/plans.sha256`, and `PLAN_ANSWERS=<file>` hands it to the test `old_game_plans`. The plans are drawn by
+  the script and are not those of a dawn.
