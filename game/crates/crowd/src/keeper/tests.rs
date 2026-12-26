@@ -6,7 +6,7 @@ use crate::walkers::Kit;
 use crate::{Arcs, Curbs};
 use base::{CitySizes, StreetId};
 use facts::{CityDraft, GateState, Gates, Moves, Today, TrafficSignals};
-use ports::{FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, Pockets};
+use ports::{FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, PastHer, Pockets};
 use rows::EventCatalogue;
 
 /// Sidewalks and roads round blocks of buildings.
@@ -36,7 +36,9 @@ struct Street {
     huts: FakeCrowd,
     ways: FakeWays,
     turns: Arcs,
-    past_her: FakePastHer,
+    past_her: Box<dyn PastHer>,
+    focus: Option<Vec2>,
+    camera: Option<a_shot::Camera>,
     view: ports::CrowdView,
     kit: Kit,
     keeper: Keeper,
@@ -56,15 +58,21 @@ macro_rules! around {
             huts: &mut $street.huts,
             ways: &$street.ways,
             turns: &$street.turns,
-            past_her: &$street.past_her,
+            past_her: &*$street.past_her,
             view: &$street.view,
-            focus: None,
-            shot: None,
+            focus: $street.focus.as_ref(),
+            shot: $street
+                .camera
+                .as_ref()
+                .map(|camera| camera as &dyn CameraWay),
             lands: None,
             makes: &$street.kit,
         }
     };
 }
+
+mod a_shot;
+mod she;
 
 impl Street {
     fn new() -> Self {
@@ -84,7 +92,9 @@ impl Street {
             huts: FakeCrowd::default(),
             ways: FakeWays::default(),
             turns: Arcs::new(&lattice),
-            past_her: FakePastHer::default(),
+            past_her: Box::new(FakePastHer::default()),
+            focus: None,
+            camera: None,
             view: ports::CrowdView::default(),
             kit,
             keeper,
@@ -94,6 +104,33 @@ impl Street {
 
     fn body(&mut self, id: CrowdId, place: Vec2, heading: Vec2) -> FakeLaneBody {
         FakeLaneBody::standing(id, place, heading, &mut self.moves)
+    }
+
+    /// One of the real bodies of the crowd, as the keeper has it made.
+    fn stands(&mut self, is_a_car: bool, place: Vec2, heading: Vec2, speed: f64) -> usize {
+        let down = SetDown::Here {
+            place,
+            heading,
+            speed: Some(speed),
+        };
+        let keeper = &mut self.keeper;
+        let made = keeper.make(&mut around!(self), is_a_car, 1, down);
+        keeper.bodies.push(made.expect("a lane takes it"));
+        keeper.sort_by_kind();
+        keeper.bodies.len() - 1
+    }
+
+    /// The line of the first lane of a street on foot, or of the lane in which cars go right, and the middle of a block of it.
+    fn in_a_lane(&self, is_a_car: bool) -> Vec2 {
+        let street = self.map.lattice().across();
+        let line = if is_a_car {
+            CrowdLanes::lane_center(street, 4, CrowdLanes::road_lane(street, 1.0))
+        } else {
+            let lanes = street.sidewalk_lanes();
+            CrowdLanes::walker_lane_center(street, 4, lanes[0], lanes)
+        };
+        let up = self.map.lattice().up();
+        Vec2::new((up.middle_px(3) + up.middle_px(4)) * 0.5, line)
     }
 
     fn push(&mut self, body: FakeLaneBody) {

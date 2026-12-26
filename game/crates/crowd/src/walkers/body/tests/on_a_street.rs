@@ -344,6 +344,8 @@ fn who_is_pushed_against_shut_ground_stays_before_it() {
     assert_eq!(body.now().place.x(), from.x());
     let taken = from.y() - body.now().place.y();
     assert!((0.0..32.0).contains(&taken), "he was moved by {taken} px");
+    let posts = facts::Mover::of(super::super::PUSHED).is_blocked_by(facts::Mover::POSTS);
+    assert!(!posts, "the crowd walks between the posts of a precinct");
 }
 
 #[test]
@@ -393,4 +395,14 @@ fn a_body_put_down_right_before_him_is_never_walked_into_and_between_two_he_turn
         way = body.now().heading;
     }
     assert!(turns > 3, "he turned {turns} times in 20 seconds");
+}
+
+#[test]
+fn a_body_is_out_of_view_once_its_nose_is() {
+    let field = FakeField(Rect::at(Vec2::ZERO, Vec2::ONE * 200.0));
+    let is_out = |off: f64| {
+        let at = field.center() + Vec2::new(base::tuning::OUT_OF_SIGHT + off, 0.0);
+        crate::walkers::is_out_of_view(at, 44.0, &field, &CrowdView::default())
+    };
+    assert!(!is_out(43.0) && is_out(45.0));
 }
