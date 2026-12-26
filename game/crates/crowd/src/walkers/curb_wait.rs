@@ -23,7 +23,8 @@ const LOOKS_EVERY: u32 = 6;
 const KEEPS_ON_FOR: u32 = 5;
 /// The most px anybody covers in a step, by which he counts the steps to the curb.
 const A_STEP: f64 = 5.0;
-const APART: f64 = 4.0;
+/// How far beside his file's line one stands at the most, to either side.
+pub(super) const APART: f64 = 4.0;
 /// How he makes room for her at his place: so far from her, for so many seconds, no nearer the curb than that, nor than
 /// so far behind the one before him.
 const CLEAR_OF_THEM: f64 = 24.0;

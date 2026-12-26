@@ -136,3 +136,6 @@ impl CurbLines for Curbs {
         self.holds.clear();
     }
 }
+
+#[cfg(test)]
+mod tests;

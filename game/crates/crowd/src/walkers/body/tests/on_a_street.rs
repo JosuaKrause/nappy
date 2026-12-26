@@ -1,41 +1,50 @@
 //! One walker on a drawn street, with the cars, the lights and the places at a curb played by the fakes of `ports`: what
-//! he does at a road, how whatever he holds there is given back, and how he meets ground that is shut.
+//! he does at a road, how whatever he holds there is given back, and how he meets ground that is shut and figures that
+//! keep their course.
 
 use super::super::super::tests::bare_streets;
 use super::super::Body;
+use super::old_game::TheirCars;
 use crate::walkers::{ClearGround, Field, Huts, Kit, Walker};
 use base::{Cell, Rect, Vec2};
-use facts::{BodyOwner, CityMap, CityNow, CrowdLanes, Moves, Today, TrafficSignals, WorldMap};
+use facts::{
+    BodyOwner, CityMap, CityNow, CrowdLanes, MoveId, MoveProposal, Moves, Today, TrafficSignals,
+    WorldMap,
+};
 use ports::{
     ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, FakeField, FakePastHer, FakeTraffic,
-    FakeWays, SetDown, Streets, WalkerId,
+    FakeWays, SetDown, Streets, Traffic, WalkerId,
 };
 use std::rc::Rc;
 
-const STEP: f64 = 1.0 / 30.0;
+pub(super) const STEP: f64 = 1.0 / 30.0;
+/// How wide a figure of an event is, round: `EventInstance.FIGURE_RADIUS`.
+const FIGURE: f64 = 9.0;
 /// The road he comes to and the street he walks along, by their numbers.
 const ROAD: i64 = 4;
 const STREET: i64 = 4;
-const PACE: f64 = 60.0;
+pub(super) const PACE: f64 = 60.0;
 
-struct Street {
-    map: CityMap,
-    today: Today,
-    kit: Kit,
+pub(super) struct Street {
+    pub(super) map: CityMap,
+    pub(super) today: Today,
+    pub(super) kit: Kit,
     /// The cars, and the places at the curbs with their lights.
-    cars: FakeTraffic,
-    curbs: FakeTraffic,
-    huts: Huts,
-    field: Field,
-    clear: ClearGround,
-    moves: Moves,
-    lights: TrafficSignals,
-    is_seen: bool,
+    pub(super) cars: FakeTraffic,
+    pub(super) curbs: FakeTraffic,
+    pub(super) huts: Huts,
+    pub(super) field: Field,
+    pub(super) clear: ClearGround,
+    pub(super) moves: Moves,
+    pub(super) lights: TrafficSignals,
+    pub(super) is_seen: bool,
 }
 
 impl Street {
-    fn new() -> Self {
-        let map = bare_streets();
+    pub(super) fn new() -> Self {
+        Self::on(bare_streets())
+    }
+    pub(super) fn on(map: CityMap) -> Self {
         let today = Today::new(&map);
         let mut field = Field::new(&map);
         let city = CityNow {
@@ -58,16 +67,40 @@ impl Street {
         }
     }
     /// The curb's edge, for somebody who goes right along the upper sidewalk's first lane, and so many px before it.
-    fn at(map: &CityMap, before: f64) -> Vec2 {
-        let (road, street) = (map.lattice().up(), map.lattice().across());
+    pub(super) fn at(map: &CityMap, before: f64) -> Vec2 {
+        Self::at_going(map, Vec2::RIGHT, before)
+    }
+    /// The same for somebody who goes `heading`, right or down: so many px before the road, on the first lane of the
+    /// sidewalk of the street he walks along.
+    pub(super) fn at_going(map: &CityMap, heading: Vec2, before: f64) -> Vec2 {
+        let runs_up = heading.x() == 0.0;
+        let (street, road) = (
+            map.lattice().streets(runs_up),
+            map.lattice().cross_streets(runs_up),
+        );
         let lanes = street.sidewalk_lanes();
         let line = CrowdLanes::walker_lane_center(street, STREET, lanes[0], lanes);
-        Vec2::new(road.middle_px(ROAD) - road.road_px() * 0.5 - before, line)
+        let along = road.middle_px(ROAD) - road.road_px() * 0.5 - before;
+        if runs_up {
+            Vec2::new(line, along)
+        } else {
+            Vec2::new(along, line)
+        }
     }
     fn short_of_the_curb(&self, body: &Body) -> f64 {
         Self::at(&self.map, 0.0).x() - body.core.lane.place.x()
     }
-    fn with<T>(&mut self, act: impl FnOnce(&mut Streets<'_>) -> T) -> T {
+    pub(super) fn with<T>(&mut self, act: impl FnOnce(&mut Streets<'_>) -> T) -> T {
+        let mut cars = std::mem::take(&mut self.cars);
+        let made = self.with_cars(&mut cars, act);
+        self.cars = cars;
+        made
+    }
+    fn with_cars<T>(
+        &mut self,
+        cars: &mut dyn Traffic,
+        act: impl FnOnce(&mut Streets<'_>) -> T,
+    ) -> T {
         let city = CityNow {
             map: &self.map,
             today: &self.today,
@@ -83,7 +116,7 @@ impl Street {
         let (past_her, ways) = (FakePastHer::default(), FakeWays::default());
         let pockets = FakeField(Rect::default());
         act(&mut Streets {
-            traffic: &mut self.cars,
+            traffic: cars,
             curbs: &mut self.curbs,
             huts: &mut self.huts,
             past_her: &past_her,
@@ -99,25 +132,54 @@ impl Street {
         })
     }
     /// A walker so far before the curb who heeds a red light, or does not.
-    fn walker(&mut self, before: f64, heeds: bool) -> Body {
+    pub(super) fn walker(&mut self, before: f64, heeds: bool) -> Body {
+        self.walker_going(Vec2::RIGHT, before, heeds)
+    }
+    pub(super) fn walker_going(&mut self, heading: Vec2, before: f64, heeds: bool) -> Body {
+        let place = Self::at_going(
+            &self.map,
+            Vec2::new(heading.x().abs(), heading.y().abs()),
+            before,
+        );
+        self.walker_at(1, place, heading, heeds)
+    }
+    pub(super) fn walker_at(
+        &mut self,
+        number: u32,
+        place: Vec2,
+        heading: Vec2,
+        heeds: bool,
+    ) -> Body {
         let seed = (1..)
             .find(|seed| {
                 let share = (base::hash::hash_whole(*seed) % 1000) as f64 / 1000.0;
                 (share < base::tuning::CROWD_WAITS_AT_RED) == heeds
             })
             .expect("some seed");
-        let who = WalkerId(1);
+        let who = WalkerId(number);
         let kind = Box::new(Walker::new(who, self.kit.curb_grounds(), seed));
         let lattice = Rc::new(self.map.lattice().clone());
         let down = SetDown::Here {
-            place: Self::at(&self.map, before),
-            heading: Vec2::RIGHT,
+            place,
+            heading,
             speed: Some(PACE),
         };
         self.with(|streets| Body::new(CrowdId::Walker(who), kind, &lattice, seed, down, streets))
             .expect("a sidewalk's lane takes him")
     }
-    fn goes_for(&mut self, body: &mut Body, seconds: f64) {
+    /// Somebody nobody sees, so far before the curb, who goes on by a plan.
+    pub(super) fn on_a_plan(&mut self, before: f64) -> Body {
+        self.is_seen = false;
+        let mut body = self.walker(before, true);
+        for _ in 0..30 {
+            self.goes_for(&mut body, STEP);
+            if body.core.plan.is_laid() {
+                return body;
+            }
+        }
+        panic!("he goes by no plan");
+    }
+    pub(super) fn goes_for(&mut self, body: &mut Body, seconds: f64) {
         for _ in 0..(seconds / STEP).round() as u32 {
             let inside = self.field.well_inside();
             self.with(|streets| {
@@ -297,11 +359,7 @@ fn whatever_is_written_to_somebody_on_a_plan_ends_it() {
     ];
     for (what, write) in writes {
         let mut street = Street::new();
-        street.is_seen = false;
-        let mut body = street.walker(200.0, true);
-        while !body.core.plan.is_laid() {
-            street.goes_for(&mut body, STEP);
-        }
+        let mut body = street.on_a_plan(200.0);
         street.with(|streets| write(&mut body, streets));
         assert!(!body.core.plan.is_laid(), "{what}");
     }
@@ -345,36 +403,298 @@ fn who_stepped_aside_on_his_way_comes_back_to_his_line() {
 /// He has looked ahead from his tile already, so what is put down before him is met at the tile's edge.
 #[test]
 fn a_body_put_down_right_before_him_is_never_walked_into_and_between_two_he_turns_each_time() {
+    for going in [Vec2::RIGHT, Vec2::DOWN] {
+        let mut street = Street::new();
+        let mut body = street.walker_going(going, 200.0, true);
+        street.goes_for(&mut body, STEP);
+        let grid = street.map.lattice().grid().clone();
+        let here = grid.tile_at(body.now().place);
+        let runs_up = going == Vec2::DOWN;
+        let (on, beside) = if runs_up {
+            (Cell::DOWN, Cell::RIGHT)
+        } else {
+            (Cell::RIGHT, Cell::DOWN)
+        };
+        let shut: Vec<Cell> = [-2, 1]
+            .iter()
+            .flat_map(|ahead| (0..2).map(move |row| here + on * *ahead + beside * row))
+            .collect();
+        street
+            .today
+            .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+        let along = |place: Vec2| if runs_up { place.y() } else { place.x() };
+        let index = i64::from(if runs_up { here.y } else { here.x });
+        let crossing = street.map.lattice().cross_streets(runs_up);
+        let edge = crossing.px_of(index + 1);
+        let (mut turns, mut way) = (0, body.now().heading);
+        for _ in 0..600 {
+            street.goes_for(&mut body, STEP);
+            let place = body.now().place;
+            assert!(
+                !shut.contains(&grid.tile_at(place)),
+                "he stands in it at {place:?}"
+            );
+            assert!(
+                along(place) <= edge - 1.0,
+                "a px short of it, not at {place:?} going {going:?}"
+            );
+            turns += u32::from(body.now().heading != way);
+            way = body.now().heading;
+        }
+        assert!(turns > 3, "he turned {turns} times in 20 seconds");
+    }
+}
+
+/// His first step is counted along the way his picture is turned, so it is turned as he is set down, seen or not.
+#[test]
+fn a_walker_is_turned_the_way_he_goes_as_soon_as_he_is_there() {
+    for (going, seen) in [(Vec2::LEFT, true), (Vec2::UP, false), (Vec2::RIGHT, true)] {
+        let mut street = Street::new();
+        street.is_seen = seen;
+        let body = street.walker_going(going, 200.0, true);
+        let way = base::eight_direction::way(i64::from(body.seen().way));
+        assert_eq!(way, going);
+        assert!(!body.seen().is_standing);
+    }
+}
+
+/// What a look at the traffic is told: for how long he has waited while the light has been his.
+#[test]
+fn he_has_waited_only_for_as_long_as_the_light_has_been_his() {
+    let mut street = Street::new();
+    let mut cars = TheirCars::default();
+    street.curbs.is_red = true;
+    let mut body = street.walker(60.0, false);
+    let mut goes = |street: &mut Street, cars: &mut TheirCars, seconds: f64| {
+        cars.asked.borrow_mut().clear();
+        for _ in 0..(seconds / STEP).round() as u32 {
+            street.with_cars(cars, |streets| body.step(streets, STEP));
+        }
+        let asked = cars.asked.borrow();
+        asked
+            .iter()
+            .map(|(_, asked)| asked.has_waited)
+            .collect::<Vec<f64>>()
+    };
+    let at_red = goes(&mut street, &mut cars, 4.0);
+    assert!(at_red.len() > 3, "who does not heed it looks at red too");
+    assert!(at_red.iter().all(|waited| *waited == 0.0), "{at_red:?}");
+    street.curbs.is_red = false;
+    let at_green = goes(&mut street, &mut cars, 4.0);
+    let longest = at_green.last().copied().unwrap_or(0.0);
+    assert!((longest - 4.0).abs() < 0.3, "{at_green:?}");
+    assert!(at_green.windows(2).all(|two| two[1] > two[0]));
+    street.curbs.is_red = true;
+    let again = goes(&mut street, &mut cars, 2.0);
+    assert!(again.iter().all(|waited| *waited == 0.0), "{again:?}");
+}
+
+/// Nobody who goes on by a plan is asked about a hut, so none is laid while one is before him.
+#[test]
+fn no_plan_is_laid_while_a_hut_is_before_him() {
+    let mut street = Street::new();
+    let mut body = street.on_a_plan(400.0);
+    body.see_a_hut_ahead(Some((facts::GateId(0), 500.0)));
+    for _ in 0..30 {
+        street.goes_for(&mut body, STEP);
+        assert!(!body.core.plan.is_laid());
+    }
+    body.see_a_hut_ahead(None);
+    let mut has_one = false;
+    for _ in 0..3 {
+        street.goes_for(&mut body, STEP);
+        has_one |= body.core.plan.is_laid();
+    }
+    assert!(has_one, "with the hut gone he goes by plans again");
+}
+
+#[test]
+fn who_is_seen_goes_by_no_plan_and_what_changes_no_step_leaves_one() {
     let mut street = Street::new();
     let mut body = street.walker(200.0, true);
+    street.goes_for(&mut body, 1.0);
+    assert!(!body.core.plan.is_laid(), "he is in the picture");
+    street.is_seen = false;
+    street.goes_for(&mut body, 2.0 * STEP);
+    assert!(body.core.plan.is_laid());
+    body.be_touched(true);
+    body.startle(ports::Burst {
+        intensity: 1.0,
+        seconds: 1.0,
+        inner: 1.0,
+        outer: 2.0,
+    });
+    body.see_a_hut_ahead(None);
+    street.with(|streets| body.keep_in_the_huts_line(streets, STEP));
+    assert!(body.core.plan.is_laid());
+    street.is_seen = true;
     street.goes_for(&mut body, STEP);
-    let grid = street.map.lattice().grid().clone();
-    let here = grid.tile_at(body.now().place);
-    let across_the_sidewalk =
-        |x: i32| -> Vec<Cell> { (0..2).map(|row| Cell::new(x, here.y + row)).collect() };
-    let shut = [
-        across_the_sidewalk(here.x - 2),
-        across_the_sidewalk(here.x + 1),
-    ]
-    .concat();
-    street
-        .today
-        .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
-    let edge = street.map.lattice().up().px_of(i64::from(here.x) + 1);
-    let (mut turns, mut way) = (0, body.now().heading);
-    for _ in 0..600 {
-        street.goes_for(&mut body, STEP);
-        let place = body.now().place;
-        assert!(
-            !shut.contains(&grid.tile_at(place)),
-            "he stands in it at {place:?}"
-        );
-        assert!(
-            place.x() <= edge - 1.0,
-            "a px short of it, not at {place:?}"
-        );
-        turns += u32::from(body.now().heading != way);
-        way = body.now().heading;
+    assert!(
+        !body.core.plan.is_laid(),
+        "over as he comes into the picture"
+    );
+}
+
+/// A figure that keeps its course, `before` px before the road on his lane; one that is walked round is an object.
+fn a_figure(street: &mut Street, before: f64, is_walked_round: bool) -> (MoveId, Vec2) {
+    let at = Street::at(&street.map, before);
+    let mut figure = MoveProposal::new(false);
+    figure.use_body_radius(FIGURE);
+    figure.be_walked_round(is_walked_round);
+    (street.moves.proposed.join(figure, at), at)
+}
+
+/// How near the walker's middle comes to the figure's while he walks past it.
+fn walks_at(street: &mut Street, body: &mut Body, at: Vec2) -> f64 {
+    let mut closest = f64::INFINITY;
+    let mut has_passed = false;
+    for _ in 0..180 {
+        street.goes_for(body, STEP);
+        closest = closest.min(body.now().place.distance_to(at));
+        has_passed |= body.now().place.x() >= at.x() + 32.0;
     }
-    assert!(turns > 3, "he turned {turns} times in 20 seconds");
+    assert!(has_passed, "he gets past it");
+    closest
+}
+
+#[test]
+fn he_walks_round_a_standing_thing_and_through_somebody_who_came_to_stand() {
+    // A thing that was stood there and never moved: a parked van, a stall.
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    let (_, at) = a_figure(&mut street, 100.0, true);
+    let touching = body.shape().reach() + FIGURE;
+    let closest = walks_at(&mut street, &mut body, at);
+    assert!(closest >= touching - 0.5, "{closest} of {touching}");
+    // A person or an animal that walked there and has stood since.
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    let (figure, at) = a_figure(&mut street, 100.0, false);
+    let from = at - Vec2::new(0.0, 6.0);
+    let place = |street: &mut Street, place: Vec2| {
+        let the_move = street.moves.proposed.the_move_mut(figure);
+        the_move.expect("it is listed").place(place);
+    };
+    place(&mut street, from);
+    street.goes_for(&mut body, STEP);
+    place(&mut street, at);
+    let closest = walks_at(&mut street, &mut body, at);
+    assert!(closest < touching - 1.0, "{closest} of {touching}");
+}
+
+/// Whoever goes on by a plan was asked nothing, so a figure that comes or changes near him ends it at once.
+#[test]
+fn a_figure_that_comes_near_one_on_a_plan_takes_him_off_it() {
+    let mut street = Street::new();
+    let mut body = street.on_a_plan(400.0);
+    let inside = street.field.well_inside();
+    let at = body.now().place;
+    let mut figure = MoveProposal::new(false);
+    figure.use_body_radius(FIGURE);
+    figure.be_walked_round(true);
+    street
+        .moves
+        .proposed
+        .join(figure, at + Vec2::new(30.0, 0.0));
+    let went = street.with(|streets| body.goes_on_quietly(streets, STEP, inside));
+    assert!(!went, "he takes the whole step himself");
+}
+
+/// Two who wait at one curb stand apart from each other, and one makes room for her as she comes past.
+#[test]
+fn two_stand_apart_and_one_makes_room_for_her() {
+    let mut street = Street::new();
+    street.cars.is_full = true;
+    let at = Street::at(&street.map, 60.0);
+    let mut one = street.walker_at(1, at, Vec2::RIGHT, true);
+    let mut other = street.walker_at(2, at - Vec2::new(40.0, 0.0), Vec2::RIGHT, true);
+    for _ in 0..150 {
+        street.goes_for(&mut one, STEP);
+        street.goes_for(&mut other, STEP);
+    }
+    let apart = one.now().place.distance_to(other.now().place);
+    assert!(
+        apart >= one.shape().reach() + other.shape().reach(),
+        "{apart}"
+    );
+    // She walks down the picture past him, along the curb.
+    let stood = one.now().place;
+    let mut her = stood - Vec2::new(0.0, 70.0);
+    let mut farthest: f64 = 0.0;
+    for _ in 0..60 {
+        her += Vec2::new(0.0, 90.0 * STEP);
+        street.with(|streets| one.make_way_for(streets, her, Vec2::new(0.0, 90.0)));
+        street.goes_for(&mut one, STEP);
+        farthest = farthest.max((one.now().place.x() - stood.x()).abs());
+    }
+    assert!(farthest >= 12.0, "he went {farthest} px out of her way");
+    street.goes_for(&mut one, 3.0);
+    assert!(one.now().place.distance_to(stood) < 1.0, "and back");
+}
+
+/// Her bump pushes him and has him step aside. A little over the curb he has not stepped onto the road and stands on;
+/// far over it he has, and gives his place back.
+#[test]
+fn one_pushed_far_over_the_curb_is_on_the_road_and_one_pushed_a_little_is_not() {
+    for (over, is_on_it) in [(10.0, false), (20.0, true)] {
+        let mut street = Street::new();
+        let mut body = street.waits(60.0);
+        let by = street.short_of_the_curb(&body) + over;
+        street.with(|streets| {
+            body.be_pushed(streets, Vec2::new(by, 0.0));
+            body.step_aside(streets, Vec2::DOWN, 20.0, 0.5);
+        });
+        street.goes_for(&mut body, 0.3);
+        assert_eq!(street.cars.on_the_road.is_empty(), !is_on_it, "{over}");
+        assert_eq!(street.curbs.waiting.is_empty(), is_on_it, "{over}");
+    }
+}
+
+#[test]
+fn one_waiting_who_is_bumped_from_behind_steps_to_the_side_and_not_onto_the_road() {
+    let mut street = Street::new();
+    let mut body = street.waits(60.0);
+    let stood = body.now().place;
+    street.with(|streets| body.step_aside(streets, Vec2::RIGHT, 20.0, 0.5));
+    let mut farthest: f64 = 0.0;
+    for _ in 0..90 {
+        street.goes_for(&mut body, STEP);
+        farthest = farthest.max((body.now().place.y() - stood.y()).abs());
+        assert!(street.short_of_the_curb(&body) > 0.0);
+    }
+    assert!(farthest > 14.0, "he went {farthest} px to the side");
+    assert!(body.now().place.distance_to(stood) < 0.01, "and comes back");
+}
+
+/// The gap was for one place and one time: pushed before he is on the road, he looks again.
+#[test]
+fn one_who_set_out_and_is_bumped_before_the_road_looks_again() {
+    let mut street = Street::new();
+    let mut body = street.waits(60.0);
+    street.cars.is_full = false;
+    while street.cars.on_the_road.is_empty() {
+        street.goes_for(&mut body, STEP);
+    }
+    assert!(
+        street.short_of_the_curb(&body) > 0.0,
+        "the case needs him before it"
+    );
+    street.cars.is_full = true;
+    street.with(|streets| body.step_aside(streets, Vec2::DOWN, 20.0, 0.5));
+    assert!(street.cars.on_the_road.is_empty());
+    street.goes_for(&mut body, 3.0);
+    assert!(street.short_of_the_curb(&body) > 0.0, "and waits");
+}
+
+#[test]
+fn one_told_to_make_way_on_the_road_keeps_his_pace() {
+    let mut street = Street::new();
+    let mut body = street.walker(10.0, true);
+    while street.short_of_the_curb(&body) > -10.0 {
+        street.goes_for(&mut body, STEP);
+    }
+    street.with(|streets| body.step_aside(streets, Vec2::LEFT, 20.0, 0.8));
+    let at = body.now().place;
+    street.goes_for(&mut body, 0.5);
+    assert!(body.now().place.x() > at.x() + 0.4 * PACE);
 }
