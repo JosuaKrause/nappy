@@ -132,7 +132,7 @@ pub struct RunConfig {
     reloaded_requested: bool,
     /// `--escape-bag`: the bag the escape's city is drawn from (`DaySpec::ESCAPE_BAGS`). Starts as
     /// `day_spec::DEFAULT_ESCAPE_BAG`.
-    escape_bag: f64,
+    escape_bag: String,
     /// `--building-flash-gap`: the least seconds between two flashes of the escape building's windows. Starts
     /// as `0.0`.
     building_flash_gap: f64,

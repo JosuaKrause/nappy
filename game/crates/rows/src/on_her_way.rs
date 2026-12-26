@@ -31,7 +31,7 @@ pub struct OnHerWay {
 impl OnHerWay {
     /// Her walk sites the row on a tile of its own ground.
     pub fn on_its_ground() -> Self {
-        todo!()
+        Self { at_a_front: false }
     }
 
     /// Her walk sites the row at a building's front, which it pastes (`pastes_a_front()`).

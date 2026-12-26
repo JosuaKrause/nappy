@@ -25,18 +25,21 @@ pub struct FlockSpec {
 impl FlockSpec {
     /// A row that is one body.
     pub fn none() -> Self {
-        todo!()
+        Self { count: 0, spread: 0.0, on_the_ground: false }
     }
 
     /// `count` creatures wheeling inside `spread` px of the row's middle.
     pub fn of(count: i64, spread: f64) -> Self {
-        todo!()
+        debug_assert!(count > 0 && spread > 0.0, "a flock is bodies and a spread; one body is none()");
+        Self { count, spread, on_the_ground: false }
     }
 
     /// **The same flock kept to the ground**: animals that run rather than fly (the squirrels). A new value;
     /// this one is unchanged.
     pub fn on_the_ground(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.on_the_ground = true;
+        next
     }
 
     /// Whether its creatures keep to the ground (`on_the_ground()`): no lift, no climb, standing through the

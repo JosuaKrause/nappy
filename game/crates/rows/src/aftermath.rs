@@ -29,7 +29,7 @@ pub struct Aftermath {
 impl Aftermath {
     /// **No aftermath**: no scar, nothing left where it goes off, nothing called in.
     pub fn none() -> Self {
-        todo!()
+        Self { scar: "", on_finish: None, on_sight: "" }
     }
 
     /// The same aftermath leaving the scar `id` on the run.
@@ -55,7 +55,7 @@ impl Aftermath {
 
     /// The id of the row it leaves where it goes off (`then()`), or "" for none.
     pub fn leaves_behind(&self) -> &'static str {
-        todo!()
+        self.on_finish.as_ref().map_or("", |row| row.id())
     }
 
     /// The row it leaves where it goes off (`then()`), or `None` for none.
@@ -76,6 +76,6 @@ impl Aftermath {
 
     /// Whether the scar it leaves is the one `scar_id` names.
     pub fn leaves_the_scar(&self, scar_id: &str) -> bool {
-        todo!()
+        self.scar == scar_id
     }
 }

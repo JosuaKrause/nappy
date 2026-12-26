@@ -34,29 +34,31 @@ pub struct BodyPiece {
 impl BodyPiece {
     /// The one piece of a row that declares none: `shape` at the origin, its spine the row's.
     pub fn whole(shape: GroundShape) -> Self {
-        todo!()
+        let mut made = Self::made(Vec2::ZERO, shape, Vec2::ZERO, shape);
+        made.lies_as_its_street = true;
+        made
     }
 
     /// A piece solid on the rectangle `up` on a street running up the screen and `across` on one running across
     /// it, both as seen, from the scene's middle.
     pub fn covering(up: Rect, across: Rect) -> Self {
-        todo!()
+        Self::made(up.center(), GroundShape::rect(up.size * 0.5), across.center(), GroundShape::rect(across.size * 0.5))
     }
 
     /// Somebody who stands at `up` on a street running up the screen and at `across` on one running across it,
     /// solid `radius` round his feet.
     pub fn somebody_at(up: Vec2, across: Vec2, radius: f64) -> Self {
-        todo!()
+        Self::made(up, GroundShape::point(radius), across, GroundShape::point(radius))
     }
 
     /// Where its middle is from the scene's, on a street running up the screen where `runs_up`.
     pub fn middle_on(&self, runs_up: bool) -> Vec2 {
-        todo!()
+        if runs_up { self.middle_up } else { self.middle_across }
     }
 
     /// The `GroundShape` it collides and casts its shadow as there.
     pub fn shape_on(&self, runs_up: bool) -> GroundShape {
-        todo!()
+        if runs_up { self.shape_up } else { self.shape_across }.expect("a piece is made with its shapes")
     }
 
     /// Whether its spine is the row's own on its street (`whole()`). Any other lies as it is seen.
@@ -67,6 +69,26 @@ impl BodyPiece {
     /// The furthest it reaches from the scene's own middle, on the worse of the two streets: what
     /// `BodySpec::solid_reach()` maximises and what `EventDef::validate()` holds inside the body's own reach.
     pub fn reach(&self) -> f64 {
-        todo!()
+        base::floats::maxf(self.reach_on(true), self.reach_on(false))
+    }
+}
+
+impl BodyPiece {
+    fn made(up: Vec2, shape_up: GroundShape, across: Vec2, shape_across: GroundShape) -> Self {
+        Self {
+            middle_up: up,
+            shape_up: Some(shape_up),
+            middle_across: across,
+            shape_across: Some(shape_across),
+            lies_as_its_street: false,
+        }
+    }
+
+    fn reach_on(&self, runs_up: bool) -> f64 {
+        let shape = self.shape_on(runs_up);
+        if shape.is_rect() {
+            return (self.middle_on(runs_up).abs() + shape.rect_half_extents()).length();
+        }
+        self.middle_on(runs_up).length() + shape.reach()
     }
 }

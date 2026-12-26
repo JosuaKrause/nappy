@@ -169,7 +169,7 @@ impl FieldSpec {
     /// How far into a beat of its pulse it is at `age`, 0 to 1: quietest at 0 and loudest at 0.5. 0 for a field
     /// that does not pulse.
     pub fn into_a_beat(&self, age: f64) -> f64 {
-        todo!()
+        if self.pulse > 0.0 { base::floats::fposmod(age / self.pulse, 1.0) } else { 0.0 }
     }
 
     /// Whether what it lands on her ignores every wall between, where every other field stops at one.
@@ -199,7 +199,20 @@ impl FieldSpec {
     ///
     /// Where a caller has none of its own: `beat` is `-1.0`.
     pub fn peak_through(&self, age: f64, into_its_burst: f64, lasts: f64, beat: f64) -> f64 {
-        todo!()
+        let mut value = self.peak;
+        if !base::floats::is_equal_approx(self.swell, 1.0) && lasts > 0.0 {
+            let through = base::floats::clampf(into_its_burst / lasts, 0.0, 1.0);
+            value *= base::floats::lerpf(1.0, self.swell, through);
+        }
+        if self.pulse > 0.0 {
+            if beat >= 0.0 {
+                value *= beat;
+            } else {
+                let phase = std::f64::consts::TAU * self.into_a_beat(age);
+                value *= 0.25 + 0.75 * (0.5 - 0.5 * base::angles::cos(phase));
+            }
+        }
+        value
     }
 
     /// What the field gives at a distance from its centre: the field, and the core over the top of it where
@@ -213,20 +226,29 @@ impl FieldSpec {
     ///
     /// Where a caller has none of its own: `at_intensity` is `-1.0`.
     pub fn emission_at_distance(&self, at_distance: f64, at_intensity: f64) -> f64 {
-        todo!()
+        let peak = if at_intensity < 0.0 { self.peak } else { at_intensity };
+        let field = base::field::falloff(at_distance, peak, self.inner, self.outer);
+        if self.core_rate <= 0.0 {
+            return field;
+        }
+        let mut core = self.core_rate;
+        if at_intensity >= 0.0 && self.peak > 0.0 {
+            core *= at_intensity / self.peak;
+        }
+        base::floats::maxf(field, base::field::falloff(at_distance, core, self.inner, self.core_reach))
     }
 
     /// What one of a flock's birds emits at `at_distance` from the bird, carrying `share` of the peak over a
     /// field that ends at `outer`: its own core edge and its own drop-off. Each bird is its own point, so a
     /// flock is priced as the sum of these, by the row and by its live event alike.
     pub fn bird_emission_at(&self, at_distance: f64, share: f64, outer: f64) -> f64 {
-        todo!()
+        base::field::falloff(at_distance, share, self.inner, outer)
     }
 
     /// How far from the centre the field still emits more than `rate`, over both parts of it: the field itself,
     /// and the core where it has one (a cored row's loud part can outlive its quiet one).
     pub fn reach_above(&self, rate: f64) -> f64 {
-        todo!()
+        base::floats::maxf(Self::band_crossing(self.peak, self.inner, self.outer, rate), Self::band_crossing(self.core_rate, self.inner, self.core_reach, rate))
     }
 
     /// A straight-line distance from the centre beyond which the field is exactly zero, whatever its rate,
@@ -243,5 +265,24 @@ impl FieldSpec {
     /// figure nothing can be past and still charge her.
     pub fn silent_beyond(&self) -> f64 {
         self.silent
+    }
+}
+
+impl FieldSpec {
+    fn made(mut self) -> Self {
+        let mut level = base::floats::maxf(self.inner, self.outer);
+        if self.core_rate > 0.0 {
+            level = base::floats::maxf(level, self.core_reach);
+        }
+        self.silent = (level + 1.0) / (1.0 - base::tuning::FIELD_ECCENTRICITY_MAX);
+        self
+    }
+
+    fn band_crossing(rate_at_centre: f64, inner: f64, outer: f64, rate: f64) -> f64 {
+        if rate_at_centre <= rate || outer <= inner {
+            return 0.0;
+        }
+        let left = 1.0 - rate / rate_at_centre;
+        inner + left.sqrt() * (outer - inner)
     }
 }

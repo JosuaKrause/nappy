@@ -54,7 +54,7 @@ impl WarningSpec {
     /// A warning that lasts `seconds`: announced, moving through it, not warned of first, with the default
     /// notice.
     pub fn lasting(seconds: f64) -> Self {
-        Self { seconds, holds_still: false, announced: true, warned_first: false, badge_notice: tuning::OFFSCREEN_NOTICE, by_the_raised_hand_alone: false, seen_until_within: -1.0 }
+        Self { seconds, holds_still: false, announced: true, warned_first: false, badge_notice: base::tuning::OFFSCREEN_NOTICE, by_the_raised_hand_alone: false, seen_until_within: -1.0 }
     }
 
     /// The same warning, holding still through its telegraph.
@@ -98,13 +98,20 @@ impl WarningSpec {
     /// is loud a moment later. The two numbers are one setting. The dog the director sends her on day 1's
     /// tutorial street is the one that asks for it.
     pub fn from_the_moment_she_sees_it(&self, seconds: f64, near: f64) -> Self {
-        todo!()
+        debug_assert!(seconds > 0.0, "a warning is a stretch of time");
+        debug_assert!(near >= 0.0, "how near is a distance");
+        let mut next = self.clone();
+        next.seconds = seconds;
+        next.seen_until_within = near;
+        next
     }
 
     /// The same warning, no longer than `seconds`: the copy warned first has its badge cut to
     /// `tuning::WARNING_ALONE_MAX`.
     pub fn cut_to(&self, seconds: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.seconds = self.seconds.min(seconds);
+        next
     }
 
     /// How long its telegraph lasts, in seconds.

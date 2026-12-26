@@ -150,7 +150,9 @@ impl PursuitSpec {
 
     /// The same pursuer, coming after a passer-by as `take` says instead of after her.
     pub fn after_a_passer_by(&self, take: &TakeSpec) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.take = Some(take.clone());
+        next
     }
 
     /// The same pursuer whose catch is a stop costing her `points` of the excitement meter.

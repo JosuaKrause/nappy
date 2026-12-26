@@ -26,12 +26,15 @@ pub struct HoldSpec {
 impl HoldSpec {
     /// A row that holds nobody.
     pub fn none() -> Self {
-        todo!()
+        Self { seconds: 0.0, past_its_edge: 0.0, again: false }
     }
 
     /// A hold of `seconds`, from no distance past the row's edge yet (`from()` sets it).
     pub fn for_seconds(seconds: f64) -> Self {
-        todo!()
+        debug_assert!(seconds > 0.0, "a hold lasts; a row that holds nobody is none()");
+        let mut next = Self::none();
+        next.seconds = seconds;
+        next
     }
 
     /// The same hold, starting when she is within `past_its_edge` px of the row's solid edge.

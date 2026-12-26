@@ -23,7 +23,7 @@ impl SentAhead {
     /// **Created at once just ahead of her, coming toward her** (the dog walker down her sidewalk, the patrol
     /// down the carriageway lane that drives toward her): no warning first, and never from behind her.
     pub fn at_once() -> Self {
-        todo!()
+        Self { warned: false }
     }
 
     /// **Warned of first in the lane beside her** (the convoy): its badge alone for its own second, then
