@@ -432,3 +432,140 @@ fn the_shade_of_the_ground_is_drawn_on_the_ground_where_it_is_seen() {
     assert_eq!(seen[0].tint.a, shade::HOUSES_SHADE as f32);
     assert!(drawn(Rect::new(3000.0, 3000.0, 100.0, 100.0)).is_empty());
 }
+
+/// A roof of the power station is over its hall alone: its yard catches nothing and reaches nowhere.
+#[test]
+fn a_roof_over_part_of_its_lot_catches_there_alone() {
+    let tall = roof((18, 10, 6, 10), 4, &[]);
+    let mut low = roof((10, 10, 8, 10), 1, &[]);
+    low.hall = (2, 6);
+    low.reaches_out = vec![12.0; 8];
+    let shade = over(&[low, tall]);
+    let lit = shade.on_roof(CellRect::new(10, 10, 8, 10));
+    assert!(
+        lit.is_empty(),
+        "the yard lies beside the higher house: {lit:?}"
+    );
+    let thing = roof(
+        (18, 10, 6, 10),
+        4,
+        &[(18.0 * TILE + 8.0, 10.0 * TILE - 4.0)],
+    );
+    let mut yard = roof((10, 9, 8, 10), 1, &[]);
+    yard.hall = (0, 4);
+    yard.reaches_out = vec![12.0; 8];
+    let there = on(&[yard, thing], 0);
+    assert!(
+        there.bounds().end().x() <= 14.0 * TILE + 0.1,
+        "{:?}",
+        there.bounds()
+    );
+}
+
+/// Where a roof runs up the wall behind it, its columns of one depth are one stretch and another depth another, and it
+/// has no edge to reach past but its lot's first row.
+#[test]
+fn a_roof_that_runs_up_a_wall_catches_on_all_of_it_and_no_more() {
+    let mut low = roof((10, 10, 8, 10), 1, &[]);
+    low.goes_on = vec![0, 0, 2, 2, 0, 0, 0, 0];
+    low.reaches_out = vec![12.0; 8];
+    let tall = roof((18, 6, 6, 14), 4, &[]);
+    let beside = roof((4, 10, 6, 10), 4, &[]);
+    let there = on(&[low.clone(), tall, beside], 0);
+    assert_eq!(there.bounds().end().x(), 18.0 * TILE);
+    assert!(there.bounds().position.y() >= 10.0 * TILE - 12.0);
+    // The rows it runs up catch what a thing north of them throws.
+    let thing = roof((12, 2, 2, 6), 2, &[(12.0 * TILE + 40.0, 8.0 * TILE - 20.0)]);
+    let caught = on(&[low.clone(), thing.clone()], 0);
+    assert_eq!(times(&caught, 12.0 * TILE + 5.0, 8.0 * TILE + 45.0), 1);
+    low.goes_on = vec![0; 8];
+    let flat = on(&[low, thing], 0);
+    assert_eq!(times(&flat, 12.0 * TILE + 5.0, 8.0 * TILE + 45.0), 0);
+}
+
+#[test]
+fn only_a_roof_right_at_the_foot_of_a_front_is_shaded_by_it() {
+    let tall = roof((10, 4, 8, 6), 4, &[]);
+    let farther = roof((10, 12, 3, 2), 1, &[]);
+    assert!(on(&[tall.clone(), farther], 1).is_empty());
+    let past_the_end = roof((18, 10, 3, 2), 1, &[]);
+    assert!(on(&[tall, past_the_end], 1).is_empty());
+}
+
+#[test]
+fn a_roof_some_way_off_still_catches_and_stops() {
+    let tall = roof((10, 10, 8, 10), 4, &[(330.0, 400.0)]);
+    let across = roof((2, 10, 6, 10), 4, &[]);
+    let fell = street(&[tall, across]);
+    assert!(area(&fell) < WHOLE - 1.0, "{}", area(&fell));
+}
+
+/// A thing's shadow runs on over a higher piece of its own roof, and over a covered front of another house.
+#[test]
+fn what_is_one_roof_or_covers_a_front_stops_no_shadow() {
+    let west = roof((4, 10, 6, 10), 3, &[]);
+    let east = roof((10, 10, 8, 10), 1, &[(350.0, 400.0)]);
+    let (mut high, mut low) = (west, east);
+    assert!(area(&on(&[low.clone(), high.clone()], 1)) == 0.0);
+    (low.piece_of, high.piece_of) = (Some(1), Some(1));
+    assert!(area(&on(&[low, high], 1)) > 100.0);
+    let edge = 17.0 * TILE;
+    let north = roof((10, 10, 8, 10), 3, &[(450.0, edge - 20.0)]);
+    let mut south = roof((10, 20, 8, 10), 2, &[]);
+    south.goes_on = vec![3; 8];
+    let roofs = [north.clone(), south.clone()];
+    assert_eq!(times(&on(&roofs, 1), 395.3, edge + 35.2), 1);
+    assert!(street(&roofs).is_empty());
+    // A roof that covers only a part of the front leaves the rest of it to be fallen down.
+    assert_eq!(times(&on(&roofs, 1), 395.3, edge + 60.2), 0);
+    south.goes_on = vec![2; 8];
+    let roofs = [north, south];
+    assert_eq!(times(&on(&roofs, 1), 395.3, edge + 60.2), 1);
+}
+
+/// Two things that fall onto one lower roof both lie on it.
+#[test]
+fn all_that_falls_on_a_lower_roof_lies_on_it() {
+    let tall = roof((10, 10, 8, 10), 4, &[(350.0, 360.0), (350.0, 420.0)]);
+    let low = roof((4, 10, 6, 10), 1, &[]);
+    let there = on(&[tall, low], 1);
+    for foot in [360.0, 420.0] {
+        assert_eq!(times(&there, 285.3, foot + 55.2 + 3.0 * TILE), 1, "{foot}");
+    }
+}
+
+/// A roof drawn up over the front behind it takes no shade from the tiles it covers itself.
+#[test]
+fn a_roof_is_not_shaded_by_the_wall_it_covers() {
+    let mut low = roof((10, 10, 8, 10), 1, &[]);
+    low.goes_on = vec![3; 8];
+    let north = roof((10, 4, 8, 6), 4, &[]);
+    let there = on(&[low, north], 0);
+    assert!(there.bounds().position.y() >= 7.0 * TILE);
+    assert_eq!(times(&there, 12.0 * TILE + 3.0, 8.0 * TILE + 3.0), 0);
+}
+
+/// `work_ahead` does no more than it is told, and only what lies near: a square or a roof that the area only touches the
+/// edge of is left alone.
+#[test]
+fn work_ahead_does_what_it_is_told_and_what_is_near() {
+    let roofs = [roof((10, 10, 4, 4), 1, &[]), roof((200, 10, 4, 4), 1, &[])];
+    let all = Rect::new(-1e4, -1e4, 2e4, 2e4);
+    let square = f64::from(16 * 32);
+    let one = over(&roofs);
+    assert_eq!(one.work_ahead(all, 1), 1);
+    assert_eq!(one.work_ahead(all, 3), 3);
+    let near = over(&roofs);
+    let within = Rect::new(0.0, 0.0, square, square);
+    assert_eq!(
+        near.work_ahead(within, usize::MAX),
+        2,
+        "one square, one roof"
+    );
+    assert_eq!(
+        near.work_ahead(Rect::new(0.0, 0.0, square + 1.0, square), usize::MAX),
+        1
+    );
+    let one_tile = Rect::new(9.0 * TILE + 2.0, 11.0 * TILE + 2.0, 10.0, 10.0);
+    assert_eq!(over(&roofs).on_the_ground(one_tile).0.len(), 1);
+}

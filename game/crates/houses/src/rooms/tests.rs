@@ -1,10 +1,11 @@
 //! Which rooms run of all that could.
 
 use super::{MOST_ROOMS, Rooms};
-use crate::a_city::{ACity, BLOCK, DealtWindows, no_sizes};
+use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, no_sizes};
 use crate::house::Light;
 use crate::put_up::{Standing, put_up};
 use base::{Cell, Rect, Vec2};
+use paint::{DrawList, PictureNow};
 use rows::room_moves::Kind;
 
 const DAY: Light = Light {
@@ -40,6 +41,7 @@ fn no_more_rooms_with_a_loop_run_at_once_than_that_and_a_light_is_none() {
     let lights = rooms.running.iter().filter(|(_, cell)| cell.x == 4);
     assert_eq!(lights.count(), 2);
     assert_eq!(rooms.running.len(), MOST_ROOMS + 2);
+    assert_eq!(MOST_ROOMS, 6, "no more than six rooms move at once");
 }
 
 #[test]
@@ -123,4 +125,63 @@ fn a_room_that_left_the_view_is_dropped_and_none_beside_the_screen_runs_before_o
     let far = Rect::new(-9000.0, -9000.0, 10.0, 10.0);
     rooms.follow(&houses, DAY, 2.0, far);
     assert!(rooms.running.is_empty());
+}
+
+#[test]
+fn the_clock_going_back_is_a_time_to_look_and_an_hour_holds_every_citys_start() {
+    let (houses, lot) = a_house(&[Kind::Pot]);
+    let mut rooms = Rooms::of(7);
+    let far = Rect::new(-9000.0, -9000.0, 10.0, 10.0);
+    rooms.follow(&houses, DAY, 100.0, far);
+    rooms.follow(&houses, DAY, 5.0, lot.grow(20.0));
+    assert_eq!(rooms.running.len(), 1);
+    let late = (0..60).filter(|seed| Rooms::of(*seed).began > 1800.0);
+    assert!((15..45).contains(&late.count()));
+}
+
+/// Of more rooms than run, those on the screen run before those beside it, and a room with a window on the screen counts
+/// as on it, in every window it has.
+#[test]
+fn rooms_on_the_screen_run_before_those_beside_it() {
+    let mut city = ACity::new(7);
+    let size = city.block(BLOCK).size;
+    let lot = city.lot(BLOCK, (0, 0), (size.x, size.y));
+    let map = city.map();
+    let bays = size.x / 2;
+    let mut windows = DealtWindows {
+        moves: (0..bays)
+            .map(|bay| (Cell::new(bay, 1), Kind::Pot))
+            .collect(),
+        lit_with: vec![(Cell::new(bays - 1, 1), Cell::new(0, 1))],
+        ..DealtWindows::default()
+    };
+    let houses = put_up(&map, &map, &no_sizes(), &mut windows);
+    let ground = map.grid().rect_of(lot);
+    let from = ground.end().x() - 3.0 * 64.0 + 1.0;
+    let east = Rect::new(from, ground.position.y(), 3.0 * 64.0, ground.size.y());
+    let mut rooms = Rooms::of(7);
+    rooms.follow(&houses, DAY, 0.0, east);
+    let running: Vec<i32> = rooms.running.iter().map(|(_, cell)| cell.x).collect();
+    for on_screen in [bays - 3, bays - 2, bays - 1, 0] {
+        assert!(running.contains(&on_screen), "{running:?}");
+    }
+}
+
+#[test]
+fn what_is_seen_in_a_room_is_asked_at_the_citys_own_second() {
+    let (houses, lot) = a_house(&[Kind::Pot]);
+    let windows = DealtWindows {
+        is_seen_moving: true,
+        ..DealtWindows::default()
+    };
+    let mut rooms = Rooms::of(7);
+    rooms.follow(&houses, DAY, 0.0, lot.grow(20.0));
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        seconds: 5.0,
+        ..PictureNow::default()
+    });
+    let pictures = AllPictures::default();
+    rooms.draw(0, &houses[0].house, DAY, &windows, &pictures, &mut list);
+    assert_eq!(windows.asked_at.get(), rooms.began + 5.0);
 }

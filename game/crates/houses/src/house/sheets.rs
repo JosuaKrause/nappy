@@ -239,7 +239,7 @@ impl House {
 /// Puts into `found` the sheets that fit side by side on the bare brick from `from` to `to`, as a crew pastes them: so far from
 /// middle to middle or a little more that each hangs over a tile column of its own, and the row of them in the middle of the
 /// wall where their columns stay theirs. One alone, as between two windows, hangs in the middle.
-fn sheets_along(from: f64, to: f64, found: &mut Vec<SheetPlace>) {
+pub(super) fn sheets_along(from: f64, to: f64, found: &mut Vec<SheetPlace>) {
     let half = city_kit::WALL_FOR_A_SHEET * 0.5;
     let mut middles: Vec<f64> = Vec::new();
     for column in ((from + half) / TILE).floor() as i64..(to / TILE).ceil() as i64 {

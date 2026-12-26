@@ -31,7 +31,12 @@ pub(crate) struct ACity {
 impl ACity {
     /// Sidewalk everywhere between the blocks, no lot yet, her door's notch in the south of her block.
     pub(crate) fn new(seed: i64) -> Self {
-        let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+        Self::sized(seed, &OrderedMap::new())
+    }
+
+    /// The same on streets and blocks of the sizes a run was started on.
+    pub(crate) fn sized(seed: i64, asked: &OrderedMap<String, String>) -> Self {
+        let lattice = StreetLattice::new(&CitySizes::read(asked), None);
         let mut facts = CityFacts::nothing_laid(lattice.map_tiles());
         facts.seed = seed;
         facts.tiles.fill(TileType::Sidewalk as u8);
@@ -156,6 +161,10 @@ pub(crate) struct DealtWindows {
     /// The windows that show a look of their own, and the one whose room lights with another.
     pub(crate) tall: Vec<Cell>,
     pub(crate) lit_with: Vec<(Cell, Cell)>,
+    /// What every window shows, dark and lit, where a test wants another than the doorway.
+    pub(crate) shows: Option<WindowLook>,
+    /// The second of the city's time at which it was last asked what is seen.
+    pub(crate) asked_at: Counter<f64>,
     /// Whether what moves behind a window is seen.
     pub(crate) is_seen_moving: bool,
 }
@@ -186,6 +195,9 @@ impl Windows for DealtWindows {
         here.map(|(cell, kind)| (cell.y, *kind)).collect()
     }
     fn look_at(&self, _house: u32, _window: Cell, is_lit: bool) -> Option<WindowLook> {
+        if self.shows.is_some() {
+            return self.shows;
+        }
         Some(if is_lit {
             WindowLook::LitLivingDoorway
         } else {
@@ -199,7 +211,8 @@ impl Windows for DealtWindows {
         let room = self.lit_with.iter().find(|(there, _)| *there == window);
         room.map_or(window, |(_, other)| *other)
     }
-    fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, _seconds: f64) -> Option<Piece> {
+    fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, seconds: f64) -> Option<Piece> {
+        self.asked_at.set(seconds);
         let piece = || Piece::new("a_mover".to_owned(), Rect::default(), Vec2::new(3.0, 5.0));
         self.is_seen_moving.then(piece)
     }
@@ -233,3 +246,13 @@ pub(crate) const DAY_LIGHT: Light = Light {
     has_power: true,
     share: 0.12,
 };
+
+/// The sizes of the game's pictures, as the bake wrote them.
+pub(crate) fn baked_sizes() -> PictureSizes {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
+    let file = std::fs::read_to_string(file).expect("the bake's own file");
+    PictureSizes::read(&Json::parse(&file).expect("JSON")).expect("sizes")
+}

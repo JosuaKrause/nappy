@@ -279,3 +279,30 @@ fn the_stations_hall_alone_covers_the_wall_behind_it() {
             .all(|covered| !covered)
     );
 }
+
+/// Each district builds houses of its own heights, a civic one three floors where the lot is deep enough for them and
+/// three rows of roof.
+#[test]
+fn each_district_builds_its_own_heights() {
+    let heights = |purpose, deep| {
+        let mut all: Vec<i64> = (0..40)
+            .flat_map(|seed| {
+                let mut city = ACity::new(seed);
+                city.is_a(BLOCK, purpose);
+                city.lot(BLOCK, (0, 0), (4, deep));
+                let houses = standing_on(&city.map());
+                [houses[0].house.floors()]
+            })
+            .collect();
+        all.sort_unstable();
+        all.dedup();
+        all
+    };
+    assert_eq!(heights(BlockPurpose::Residential, 14), [2, 3]);
+    assert_eq!(heights(BlockPurpose::Commercial, 14), [2, 3]);
+    assert_eq!(heights(BlockPurpose::Industrial, 14), [1, 2]);
+    assert_eq!(heights(BlockPurpose::Civic, 14), [3]);
+    assert_eq!(heights(BlockPurpose::BoardedUp, 14), [1]);
+    assert_eq!(heights(BlockPurpose::Civic, 6), [1]);
+    assert_eq!(heights(BlockPurpose::Civic, 7), [2]);
+}

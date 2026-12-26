@@ -1,14 +1,17 @@
 //! The rolls and the measures of one house that others rest on.
 
-use super::{Condition, House, Light, Station, Whose, door_bay_from, escapes_from, window_at};
-use crate::a_city::{DAY_LIGHT, DealtWindows, a_house, no_sizes, settled};
-use crate::house::sheets::SheetPlace;
+use super::{
+    Condition, House, Light, Plot, Station, Whose, door_bay_from, escapes_from, window_at,
+};
+use crate::a_city::{DAY_LIGHT, DealtWindows, a_house, baked_sizes, no_sizes, settled};
+use crate::house::sheets::{SheetPlace, sheets_along};
 use crate::laid::Laid;
 use crate::roof_units::TILE;
-use base::{BlockPurpose, Cell, Random, Vec2};
+use crate::stone::Look;
+use base::{BlockPurpose, Cell, CellRect, FrontGrid, Random, Rect, Vec2, tuning};
 use facts::{PosterCell, PosterState};
 use ports::{HungNow, TagNow, WindowPlace};
-use rows::city_kit::{self, BAY, Door, Escape, GraffitiSign, Ground, Trade, WindowLook};
+use rows::city_kit::{self, BAY, Cage, Door, Escape, GraffitiSign, Ground, Trade, WindowLook};
 use rows::poster_art::Kind as Kind_;
 use rows::room_moves::Kind;
 
@@ -387,7 +390,12 @@ fn a_houses_door_is_what_the_day_has_made_of_it() {
         door(&house, false),
         city_kit::door(Door::Black, true, false).picture()
     );
-    for (variant, which) in [(0, Door::Green), (14, Door::Blue), (-7, Door::Blue)] {
+    for (variant, which) in [
+        (0, Door::Green),
+        (6, Door::Green),
+        (14, Door::Blue),
+        (-7, Door::Blue),
+    ] {
         let other = four_bays(BlockPurpose::Residential, variant);
         assert_eq!(
             door(&other, true),
@@ -941,4 +949,732 @@ fn what_is_sprayed_lies_under_or_over_the_sheets() {
     assert!(hung(shop(), Ground::Glass, true, false).is_empty());
     let on_glass = hung(shop(), Ground::Glass, false, true);
     assert_eq!(on_glass.len(), 2, "{on_glass:?}");
+}
+
+/// A house `wide` px wide, as one on a lot laid over a street is: not a whole count of cells.
+fn narrow_of_cells(wide: f64) -> House {
+    let plot = Plot {
+        lot: CellRect::new(10, 10, 8, 10),
+        world: Rect::new(320.0, 320.0, wide, 320.0),
+        variant: 1,
+        district: BlockPurpose::Residential,
+        height: 128.0,
+    };
+    House::on(plot, FrontGrid::new(2, 2))
+}
+
+/// Bays are whole, the last column of roof ends at the house's east edge, and a wall leaves a row of roof.
+#[test]
+fn a_house_that_ends_inside_a_cell_keeps_within_its_edges() {
+    let house = dealt(narrow_of_cells(243.0));
+    assert_eq!((house.bays(), house.columns()), (3, 8));
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let roof = house.dressed(DAY_LIGHT, &size).roof;
+    assert!(roof.iter().all(|piece| piece.on.end().x() <= 121.5));
+    assert!(roof.iter().any(|piece| piece.on.end().x() == 121.5));
+    assert!(!house.has_a_window_at(1, 3) && house.has_a_window_at(1, 2));
+    let tall = a_house((4, 4), 3, BlockPurpose::Residential, 1);
+    assert_eq!((tall.wall_rows(), tall.roof_rows()), (3, 1));
+}
+
+/// A third of the landings have pots, a second escape may hang where the first left room, and the first anywhere along
+/// the front; never before a bay that is covered.
+#[test]
+fn escapes_hang_anywhere_in_the_open_and_a_third_of_their_landings_have_pots() {
+    let (mut pots, mut landings, mut at_the_last, mut second) = (0, 0, 0, 0);
+    for variant in 0..900 {
+        let wide = || a_house((16, 10), 3, BlockPurpose::Residential, variant);
+        for escape in &dealt(wide()).escapes {
+            pots += escape.pots.iter().filter(|pot| **pot).count();
+            landings += escape.pots.len();
+            at_the_last += usize::from(escape.bay == 6);
+        }
+        let mut house = wide();
+        cover(
+            &mut house,
+            &[0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 0, 0, 0, 0],
+        );
+        let house = dealt(house);
+        second += usize::from(house.escapes.len() == 2);
+        assert!(
+            house
+                .escapes
+                .iter()
+                .all(|it| [0, 1, 2, 6].contains(&it.bay))
+        );
+    }
+    let share = pots as f64 / landings as f64;
+    assert!((0.28..0.39).contains(&share), "{share}");
+    assert!(at_the_last > 10 && second > 10, "{at_the_last} {second}");
+}
+
+#[test]
+fn shops_are_dealt_in_a_shuffled_order_two_bays_each() {
+    let mut firsts = [0; 5];
+    for variant in 0..80 {
+        let house = dealt(a_house((10, 10), 3, BlockPurpose::Commercial, variant));
+        assert_eq!(house.shops.len(), 2);
+        firsts[house.shops[0].goods as usize] += 1;
+    }
+    assert!(firsts.iter().all(|times| *times > 4), "{firsts:?}");
+}
+
+/// A part of a front that a roof cuts into has no window on the floors it cuts, and nothing that needs a whole bay.
+#[test]
+fn a_column_covered_in_part_has_windows_over_the_roof_that_cuts_it() {
+    for variant in 0..20 {
+        let mut house = four_bays(BlockPurpose::Residential, variant);
+        house.covers.covered = vec![false; 8];
+        house.covers.partly = vec![(1, 16.0)];
+        house.covers.rows = vec![(0, 0); 8];
+        house.covers.rows[1] = (0, 2);
+        let house = dealt(house);
+        assert!(!house.has_a_window_at(0, 0) && house.has_a_window_at(1, 0));
+        assert!(house.has_a_window_at(0, 1) || house.drawn_door_bay() == Some(1));
+        assert_ne!(house.drawn_door_bay(), Some(0));
+    }
+}
+
+/// A roof runs up the wall behind it as high as its own house: all of it where the two are one roof or the one behind is
+/// no higher.
+#[test]
+fn a_roof_runs_up_a_wall_as_far_as_its_own_house_is_high() {
+    let low = a_house((8, 10), 1, BlockPurpose::Residential, 1);
+    let high = a_house((8, 10), 3, BlockPurpose::Residential, 1);
+    assert_eq!(low.rows_up_the_wall_of(&high, false), 2);
+    assert_eq!(low.rows_up_the_wall_of(&high, true), 6);
+    assert_eq!(high.rows_up_the_wall_of(&low, false), 2);
+    let mut odd = low.clone();
+    odd.height = 3.0 * TILE;
+    assert_eq!(low.rows_up_the_wall_of(&odd, false), 3);
+}
+
+/// The relief with the eagle wants an even roof; a way in is in the middle pair of bays.
+#[test]
+fn a_public_house_has_its_way_in_in_the_middle_and_the_eagle_only_on_an_even_roof() {
+    let public = |tiles| a_house((tiles, 10), 3, BlockPurpose::Civic, 3);
+    let firsts = [4, 10, 12, 14].map(|tiles| public(tiles).civic_entrance());
+    assert_eq!(firsts, [Some(0), Some(1), Some(2), Some(2)]);
+    assert_eq!(public(2).civic_entrance(), None);
+    let mut house = dealt(public(12));
+    assert!(house.looks_it_may_wear().contains(&Look::Eagle));
+    house.covers.reach = vec![11.0; 12];
+    assert!(house.looks_it_may_wear().contains(&Look::Eagle));
+    house.covers.reach[5] = 0.0;
+    assert!(!house.looks_it_may_wear().contains(&Look::Eagle));
+    house.covers.reach = vec![0.0; 12];
+    house.covers.goes_on = vec![0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0];
+    assert!(!house.looks_it_may_wear().contains(&Look::Eagle));
+    house.covers.goes_on = Vec::new();
+    house.covers.seamless = vec![false; 12];
+    house.covers.seamless[4] = true;
+    assert!(!house.looks_it_may_wear().contains(&Look::Eagle));
+}
+
+/// The way into a public building is between its two bays, both are doorways, and no chute hangs over either, portico
+/// or none.
+#[test]
+fn a_public_buildings_way_in_takes_two_bays() {
+    let public = || a_house((12, 10), 3, BlockPurpose::Civic, 3);
+    let house = dealt(public());
+    let [third, fourth] = [2, 3].map(|bay| house.middle_of_bay(bay));
+    assert_eq!(house.way_in(0.0).x(), third + BAY * 0.5);
+    assert!(house.ways_in().contains(&third) && house.ways_in().contains(&fourth));
+    let mut covered = public();
+    cover(&mut covered, &[0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0]);
+    let covered = dealt(covered);
+    assert!(!covered.portico_is_drawn());
+    let from = covered.windows_to_hang_from();
+    assert!(!from.is_empty() && !from.contains(&third) && !from.contains(&fourth));
+    let low = dealt(a_house((12, 6), 1, BlockPurpose::Residential, 1));
+    assert!(
+        low.windows_to_hang_from().is_empty(),
+        "no floor over the ground one"
+    );
+    let door = low.drawn_door_bay().expect("a door");
+    assert!(!low.has_a_window_at(0, door));
+}
+
+/// What hangs behind a fire escape or in stone is told to be bare of what stands out of its opening.
+#[test]
+fn a_window_behind_a_landing_or_in_stone_keeps_to_its_opening() {
+    let (mut landings, mut stone) = (0, 0);
+    for variant in 0..200 {
+        for district in [BlockPurpose::Residential, BlockPurpose::Civic] {
+            let mut windows = DealtWindows::default();
+            let mut house = a_house((12, 10), 3, district, variant);
+            house.wear(Look::Framed);
+            let house = settled(house, &mut windows);
+            for (cell, place) in &windows.asked[0].1.windows {
+                let (bay, level) = (i64::from(cell.x), i64::from(cell.y));
+                let behind = level > 0
+                    && house
+                        .escapes
+                        .iter()
+                        .any(|it| bay == it.bay || bay == it.bay + 1);
+                let kept = house
+                    .stone
+                    .as_ref()
+                    .is_some_and(|it| it.keeps_to_its_opening(*cell));
+                let wanted = if behind || kept {
+                    WindowPlace::BehindALanding
+                } else {
+                    WindowPlace::Open
+                };
+                assert_eq!(*place, wanted, "{district:?} {variant} {cell:?}");
+                landings += usize::from(behind);
+                stone += usize::from(kept);
+            }
+        }
+    }
+    assert!(landings > 0 && stone > 0);
+}
+
+/// No window in stone or beside a corner's stones takes boards.
+#[test]
+fn a_window_in_stone_takes_no_boards() {
+    let (mut in_stone, mut beside) = (0, 0);
+    for variant in 0..200 {
+        let mut house = a_house((12, 10), 3, BlockPurpose::Civic, variant);
+        house.wear(Look::Framed);
+        let mut house = dealt(house);
+        house.today.condition = Condition::Boarded;
+        let stone = house.stone.clone().expect("a public building");
+        for (level, bay) in windows_of(&house) {
+            let window = window_at(bay, level);
+            let is_in = stone.is_in_stone(window);
+            let is_beside = stone.is_beside_corner_stones(window);
+            if is_in || is_beside {
+                assert_eq!(house.window_look(bay, level, false), WindowLook::Broken);
+                in_stone += usize::from(is_in);
+                beside += usize::from(!is_in);
+            }
+        }
+        assert_eq!(house.pipe_ends().is_empty(), stone.has_corner_stones());
+    }
+    assert!(in_stone > 0 && beside > 0, "{in_stone} {beside}");
+}
+
+/// A burnt window on the top floor has the ledge's soot over it, and a burnt house of one floor its door and shops
+/// under the ledge.
+#[test]
+fn what_is_burnt_under_the_ledge_is_drawn_so() {
+    let mut house = dealt(four_bays(BlockPurpose::Residential, 1));
+    house.today.condition = Condition::Burnt;
+    let looks = [0, 1, 2].map(|level| house.window_look(0, level, false));
+    let soot = WindowLook::BurntUnderTheLedge;
+    assert_eq!(looks, [WindowLook::Burnt, WindowLook::Burnt, soot]);
+    let mut tall = DealtWindows {
+        tall: vec![Cell::new(0, 1), Cell::new(0, 2)],
+        ..DealtWindows::default()
+    };
+    let mut house = settled(four_bays(BlockPurpose::Residential, 1), &mut tall);
+    house.today.condition = Condition::Burnt;
+    let looks = [1, 2].map(|level| house.window_look(0, level, false));
+    let tall = [WindowLook::TallBurnt, WindowLook::TallBurntUnderTheLedge];
+    assert_eq!(looks, tall);
+    for floors in [1, 3] {
+        let mut house = dealt(a_house((8, 10), floors, BlockPurpose::Commercial, 1));
+        house.today.condition = Condition::Burnt;
+        let under = floors == 1;
+        let row = |part: city_kit::Part| format!("{part:?}");
+        assert_eq!(
+            row(house.shop_at(0, true)),
+            row(city_kit::burnt_shop(under))
+        );
+        let door = city_kit::door(Door::Burnt, false, under);
+        assert_eq!(row(house.door(true)), row(door));
+    }
+    let [under, open] = [true, false].map(|under| format!("{:?}", city_kit::burnt_shop(under)));
+    assert_ne!(under, open);
+}
+
+#[test]
+fn a_shop_shows_its_awning_and_is_dark_without_power() {
+    let mut awnings = 0;
+    for variant in 0..30 {
+        let house = dealt(a_house((24, 10), 3, BlockPurpose::Commercial, variant));
+        for first in house.drawn_shops() {
+            let shop = house.shops[(first / 2) as usize];
+            let trade = house.trade_at(first);
+            assert_eq!(trade == Trade::Awning, shop.has_an_awning);
+            awnings += usize::from(shop.has_an_awning);
+            assert_ne!(
+                house.shop_at(first, true).picture(),
+                house.shop_at(first, false).picture()
+            );
+        }
+    }
+    assert!(awnings > 0);
+}
+
+/// One house has one cage round its machines, the one its windows were dealt, and her wall and a burnt roof have their
+/// own colors.
+#[test]
+fn a_house_wears_its_own_cage_and_colors() {
+    let mut windows = DealtWindows {
+        shows: Some(WindowLook::DarkCooler),
+        ..DealtWindows::default()
+    };
+    let house = settled(four_bays(BlockPurpose::Residential, 2), &mut windows);
+    let ground: Vec<String> = shown(&house)
+        .into_iter()
+        .filter(|name| name.starts_with("window") && name.ends_with("_box"))
+        .collect();
+    assert!(!ground.is_empty(), "{:?}", shown(&house));
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let tint = |house: &House| house.dressed(DAY_LIGHT, &size).roof[0].tint;
+    let wall = |house: &House| house.front(DAY_LIGHT).color;
+    let mut burnt = house.clone();
+    burnt.today.condition = Condition::Burnt;
+    assert_ne!(tint(&house), tint(&burnt));
+    assert_ne!(wall(&house), wall(&burnt));
+    let hers = house.clone().belonging_to(Whose::Hers(Vec2::ZERO));
+    assert_ne!(wall(&house), wall(&hers));
+    assert_eq!(tint(&house), tint(&hers));
+}
+
+/// The ledge stops where the next roof runs on with no seam, but for the part of a column it covers only partly.
+#[test]
+fn a_front_has_no_ledge_under_a_seamless_roof() {
+    let mut house = dealt(four_bays(BlockPurpose::Residential, 1));
+    let stretches = |house: &House| house.front(DAY_LIGHT).ledge;
+    assert_eq!(stretches(&house), [Vec2::new(0.0, 256.0)]);
+    house.covers.seamless = vec![false, false, true, true, false, false, false, false];
+    let cut = [Vec2::new(0.0, 64.0), Vec2::new(128.0, 256.0)];
+    assert_eq!(stretches(&house), cut);
+    house.covers.partly = vec![(3, -12.0)];
+    let part = [
+        Vec2::new(0.0, 64.0),
+        Vec2::new(96.0, 116.0),
+        Vec2::new(128.0, 256.0),
+    ];
+    assert_eq!(stretches(&house), part);
+}
+
+/// A column whose roof goes on only part of the way is drawn shifted by that much past its own rows, with the north edge
+/// over the rest of its last row, and nothing stands there.
+#[test]
+fn a_roof_that_goes_on_over_part_of_a_column_is_shifted_there() {
+    let mut house = a_house((6, 5), 1, BlockPurpose::Residential, 1);
+    house.covers.goes_on = vec![0, 0, 2, 2, 0, 0];
+    let whole = lips(&house, "buildings/roof");
+    house.covers.shifts = vec![(2, 10.0)];
+    let shifted = lips(&house, "buildings/roof");
+    let moved: Vec<(f64, f64)> = shifted
+        .iter()
+        .zip(&whole)
+        .filter(|(one, other)| one != other)
+        .map(|(one, other)| (one.0 - other.0, one.1))
+        .collect();
+    assert_eq!(moved, [(10.0, -192.0), (10.0, -224.0)]);
+    let north = lips(&house, "buildings/roof_edge_n");
+    assert!(north.contains(&(-32.0, -160.0, 32.0)), "{north:?}");
+    assert_eq!(north.len(), 5);
+    assert!(!house.roof_interior().contains(&Cell::new(2, 2)));
+    assert!(house.roof_interior().contains(&Cell::new(3, 2)));
+    assert!(lips(&house, "buildings/roof_edge_s").is_empty());
+}
+
+/// The side of a taller column next to a reach starts at its end, on either hand, and a reach is the roof's color.
+#[test]
+fn a_taller_column_steps_up_on_either_hand() {
+    let mut house = reaching([11.0, 11.0, 11.0, 11.0, 0.0, 0.0]);
+    house.covers.goes_on = vec![0, 0, 0, 0, 2, 2];
+    let west: Vec<(f64, f64, f64)> = lips(&house, "buildings/roof_edge_w")
+        .into_iter()
+        .filter(|lip| lip.0 == 32.0 && lip.1 < -160.0)
+        .collect();
+    assert_eq!(west, [(32.0, -192.0, 21.0), (32.0, -224.0, 32.0)]);
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let roof = house.dressed(DAY_LIGHT, &size).roof;
+    let colored = roof
+        .iter()
+        .filter(|piece| piece.picture == "buildings/roof");
+    assert!(colored.clone().count() > 15);
+    assert!(
+        colored
+            .map(|piece| piece.tint)
+            .all(|tint| tint == roof[0].tint)
+    );
+    // A station's yard is no column to step down to.
+    let mut station = reaching([11.0; 6]);
+    station.dress_as_the_power_station(Station {
+        door: 1,
+        yard: (4, 2),
+    });
+    station.covers.goes_on = vec![0, 0, 0, 2, 0, 0];
+    assert!(lips(&station, "buildings/roof_edge_e").contains(&(0.0, -192.0, 32.0)));
+}
+
+/// What a house's roof tells the light is what stands on it: each thing at the middle of its cells, a duct with its
+/// links, and the power station's two stacks.
+#[test]
+fn a_roof_tells_the_light_where_each_thing_stands() {
+    let (mut wide, mut ducts) = (0, 0);
+    for variant in 0..40 {
+        for district in [BlockPurpose::Residential, BlockPurpose::Industrial] {
+            let mut house = a_house((12, 12), 3, district, variant);
+            let mut windows = DealtWindows::default();
+            house.settle(0, Vec::new(), &mut windows, &baked_sizes());
+            for (unit, thing) in house.units.iter().zip(house.as_a_roof(None).things) {
+                let from_the_west = thing.foot.x() - house.place.x() - house.west();
+                let middle = f64::from(unit.cell.x) * TILE + unit.cells.len() as f64 * TILE * 0.5;
+                assert_eq!(from_the_west, middle);
+                assert_eq!(thing.links, unit.links);
+                wide += usize::from(unit.cells.len() == 2);
+                ducts += usize::from(unit.links.is_some());
+            }
+        }
+    }
+    assert!(wide > 0 && ducts > 0);
+    let mut station = a_house((14, 12), 3, BlockPurpose::BigBuilding, 1);
+    station.dress_as_the_power_station(Station {
+        door: 1,
+        yard: (12, 2),
+    });
+    let roof = dealt(station).as_a_roof(None);
+    let feet: Vec<(f64, f64)> = roof
+        .things
+        .iter()
+        .map(|thing| (thing.foot.x(), thing.foot.y()))
+        .collect();
+    assert_eq!(feet, [(624.0, 448.0), (464.0, 480.0)]);
+}
+
+/// Where sheets go on a bare stretch of wall: as far apart as a crew pastes them, spread evenly, moved on toward the
+/// middle of the stretch without leaving their columns; one alone hangs in the middle; a sign needs more wall beside it.
+#[test]
+fn sheets_are_spread_over_a_bare_stretch_of_wall() {
+    let along = |from, to| {
+        let mut found = Vec::new();
+        sheets_along(from, to, &mut found);
+        let places = found
+            .iter()
+            .map(|place| (place.at.x(), place.takes_a_sign()));
+        places.collect::<Vec<(f64, bool)>>()
+    };
+    assert_eq!(
+        along(0.0, 100.0),
+        [(23.0, true), (50.0, true), (76.0, true)]
+    );
+    assert_eq!(along(0.0, 60.0), [(18.0, true), (42.0, true)]);
+    assert_eq!(
+        along(20.0, 100.0),
+        [(31.0, false), (55.0, true), (79.0, true)]
+    );
+    assert_eq!(along(0.0, 40.0), [(20.0, true)]);
+    assert_eq!(along(0.0, 22.0), [(11.0, false)]);
+    assert_eq!(along(0.0, 21.0), []);
+}
+
+/// A sheet keeps off the rain pipe down a house's end.
+#[test]
+fn a_sheet_keeps_off_the_pipe_at_the_end() {
+    let mut met = 0;
+    for variant in 0..120 {
+        let mut windows = DealtWindows::default();
+        let house = settled(
+            a_house((11, 10), 3, BlockPurpose::Residential, variant),
+            &mut windows,
+        );
+        let last = house.sheet_places().last().copied();
+        let window = city_kit::window(house.window_look(4, 0, false), true, Cage::Box);
+        if !house.has_a_window_at(0, 4) {
+            continue;
+        }
+        let has_a_pipe = house.pipe_ends().contains(&true);
+        let from = 320.0 - window.bare_east();
+        let to = if has_a_pipe { 352.0 - 9.0 } else { 352.0 };
+        let middle = ((from + to) * 0.5_f64).round();
+        if to - from >= 22.0 && to - from < 46.0 {
+            assert_eq!(last.expect("a place").at.x(), middle, "{variant}");
+            met += usize::from(has_a_pipe);
+        }
+    }
+    assert!(met > 0);
+}
+
+/// Sheets on the boards of a boarded house take the place of the wall's beside them where both fall in one column, and
+/// all are told from the west.
+#[test]
+fn the_places_of_a_boarded_front_are_told_from_the_west() {
+    let mut over_a_window = 0;
+    for variant in 0..60 {
+        let mut house = dealt(a_house((24, 10), 3, BlockPurpose::Residential, variant));
+        house.today.condition = Condition::Boarded;
+        let places = house.sheet_places();
+        assert!(
+            places
+                .windows(2)
+                .all(|pair| pair[0].at.x() < pair[1].at.x())
+        );
+        let mut columns: Vec<i64> = places.iter().map(SheetPlace::column).collect();
+        let all = columns.len();
+        columns.dedup();
+        assert_eq!(columns.len(), all, "{variant}");
+        over_a_window += places
+            .iter()
+            .filter(|it| it.ground == Ground::Boards)
+            .count();
+    }
+    assert!(over_a_window > 100);
+}
+
+#[test]
+fn what_is_pasted_and_sprayed_is_what_the_walls_say() {
+    let house = || dealt(a_house((24, 10), 3, BlockPurpose::Civic, 9));
+    let places = house().sheet_places();
+    let roomy = places
+        .iter()
+        .position(|it| it.room.is_some_and(|room| room > 1.5) && it.ground == Ground::Wall)
+        .expect("wall with room for a sign");
+    let column = places[roomy].column();
+    let at = places[roomy].at;
+    let mut shifted = house();
+    let sprayed = |shift| TagNow {
+        sign: GraffitiSign::ClosedEye,
+        picture: 1,
+        shift,
+    };
+    let spray = |house: &mut House, shift| {
+        house.today.hung = HungNow {
+            under: vec![(column, sprayed(shift))],
+            ..HungNow::default()
+        };
+        house.on_the_wall()[0].at.x() - at.x()
+    };
+    assert_eq!(spray(&mut shifted, 1.0), 1.0);
+    let room = places[roomy].room.expect("bare wall");
+    assert_eq!(spray(&mut shifted, 500.0), room);
+    assert_eq!(spray(&mut shifted, -500.0), -room);
+    let mut pasted = house();
+    let mut wanted = sheet(PosterState::NONE, 1);
+    wanted.kind = Kind_::Wanted as i64;
+    let mut hung = HungNow {
+        posters: [2, 3, 4]
+            .map(|line: usize| (places[line].column(), wanted))
+            .to_vec(),
+        ..HungNow::default()
+    };
+    pasted.today.hung = hung.clone();
+    let before = names(&pasted.on_the_wall());
+    assert_eq!(before.len(), 3, "nothing under any of them");
+    hung.neighbor_was_taken = true;
+    pasted.today.hung = hung;
+    assert_ne!(names(&pasted.on_the_wall()), before);
+}
+
+/// The roof under a notched edge ends so far past the lot as the edge's teeth stand over its last row.
+#[test]
+fn a_notched_roof_reaches_less_far_than_a_plain_one() {
+    let mut house = a_house((12, 10), 3, BlockPurpose::Civic, 3);
+    house.wear(Look::Eagle);
+    house.covers.reach = vec![30.0; 12];
+    let house = dealt(house);
+    assert!(
+        house
+            .stone
+            .as_ref()
+            .is_some_and(crate::stone::Stone::is_notched)
+    );
+    let over = city_kit::NOTCHES_OVER_THE_ROOF;
+    let past: Vec<(f64, f64, f64)> = lips(&house, "buildings/roof")
+        .into_iter()
+        .filter(|piece| piece.1 < -320.0)
+        .collect();
+    assert_eq!(past.len(), 12);
+    assert!(
+        past.iter()
+            .all(|piece| (piece.1, piece.2) == (-320.0 - (30.0 - over), 30.0 - over))
+    );
+}
+
+/// A thing on a roof is drawn at its scale, and a run of duct as its links say: up and down, across, and to the sides
+/// that have no neighbor no farther than the joint.
+#[test]
+fn a_thing_on_a_roof_is_drawn_at_its_scale_and_a_duct_as_it_is_linked() {
+    let size = |_: &str| Vec2::new(60.0, 30.0);
+    let mut house = dealt(a_house((8, 10), 1, BlockPurpose::Industrial, 1));
+    let entry = |name: &str, x| (name.to_owned(), Cell::new(x, 1));
+    house
+        .furnish(&[entry("exhaust_fan", 1)], &no_sizes())
+        .expect("a fan");
+    let fan = house.dressed(DAY_LIGHT, &size).units;
+    assert_eq!(fan[0].on.size, Vec2::new(40.0, 20.0));
+    let mut sections = |name: &str| {
+        house
+            .furnish(&[entry(name, 2)], &no_sizes())
+            .expect("a run");
+        let pieces = house.dressed(DAY_LIGHT, &size).units;
+        let foot = house.units[0].cell.x * 32 + 16;
+        let foot = Vec2::new(house.west() + f64::from(foot), 0.0);
+        let rects = pieces.iter().take_while(|_| true).map(|piece| {
+            let at = piece.on.position;
+            (at.x() - foot.x(), piece.on.size.x(), piece.on.size.y())
+        });
+        rects.collect::<Vec<(f64, f64, f64)>>()
+    };
+    let across = sections("duct_straight");
+    assert_eq!(across, [(-16.0, 32.0, 20.0), (16.0, 32.0, 20.0)]);
+    let corner = sections("duct_corner");
+    assert_eq!(corner, [(-5.0, 10.0, 32.0), (-16.0, 21.0, 20.0)]);
+}
+
+#[test]
+fn the_power_station_is_drawn_as_a_hall_beside_its_yard() {
+    let station = |rows_of_wall: i64, yard| {
+        let mut station = a_house((14, 12), 3, BlockPurpose::BigBuilding, 1);
+        station.height = rows_of_wall as f64 * TILE;
+        station.dress_as_the_power_station(Station { door: 6, yard });
+        dealt(station)
+    };
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let count = |pieces: &[super::Piece], name: &str| {
+        let these = pieces.iter().filter(|piece| piece.picture.ends_with(name));
+        these.count()
+    };
+    let mut house = station(4, (10, 4));
+    house.today.day = tuning::POWER_STATION_DAY;
+    let dressed = house.dressed(DAY_LIGHT, &size);
+    assert_eq!(count(&dressed.front, "station_base"), 10);
+    assert_eq!(count(&dressed.front, "station_wall"), 30);
+    assert_eq!(count(&dressed.front, "station_clerestory_lit"), 10);
+    assert_eq!(count(&dressed.front, "wall_edge_w"), 8);
+    assert_eq!(count(&dressed.front, "wall_edge_e"), 8);
+    assert_eq!(count(&dressed.roof, "roof_edge_s"), 10);
+    assert_eq!(count(&dressed.front, "station_door"), 1);
+    assert_eq!(dressed.yard.len(), 4 * 12 + 1);
+    assert!(!dressed.yard.last().expect("its yard").is_mirrored);
+    let dark = Light {
+        has_power: false,
+        ..DAY_LIGHT
+    };
+    let off = house.dressed(dark, &size).front;
+    assert_eq!(count(&off, "station_clerestory"), 10);
+    house.today.day -= 1;
+    let other = house.dressed(DAY_LIGHT, &size).front;
+    assert_eq!(count(&other, "station_clerestory_lit"), 0);
+    let low = station(2, (0, 4));
+    let dressed = low.dressed(DAY_LIGHT, &size);
+    assert_eq!(count(&dressed.front, "clerestory"), 0);
+    assert!(dressed.yard.last().expect("its yard").is_mirrored);
+}
+
+/// What a fire keeps from, the tall windows and the ones in stone are those of the front as it stands; where it would
+/// keep from all of them it keeps from none.
+#[test]
+fn a_fire_is_told_what_kind_each_window_is() {
+    let mut tall = DealtWindows {
+        tall: vec![Cell::new(0, 1)],
+        ..DealtWindows::default()
+    };
+    let house = settled(four_bays(BlockPurpose::Residential, 1), &mut tall);
+    let told = |house: &House| house.parts(DAY_LIGHT, &no_sizes()).expect("a front");
+    assert_eq!(told(&house).tall, [Cell::new(0, 1)]);
+    assert!(told(&house).in_stone.is_empty());
+    let mut bars = DealtWindows {
+        shows: Some(WindowLook::DarkCooler),
+        ..DealtWindows::default()
+    };
+    let cooled = settled(four_bays(BlockPurpose::Residential, 2), &mut bars);
+    let kept = told(&cooled).kept_from_fire;
+    let wanted: Vec<Cell> = windows_of(&cooled)
+        .into_iter()
+        .filter(|(level, bay)| {
+            let look = cooled.window_look(*bay, *level, false);
+            rows::kit_fire::leaves_out(look, *level == 0)
+        })
+        .map(|(level, bay)| window_at(bay, level))
+        .collect();
+    assert_eq!(kept.len(), wanted.len());
+    assert!(
+        !kept.is_empty() && kept.len() < told(&cooled).windows.len(),
+        "{kept:?}"
+    );
+    let low = settled(a_house((8, 6), 1, BlockPurpose::Residential, 2), &mut bars);
+    let all = windows_of(&low)
+        .iter()
+        .all(|(level, _)| rows::kit_fire::leaves_out(WindowLook::DarkCooler, *level == 0));
+    assert!(!all || told(&low).kept_from_fire.is_empty());
+    let mut public = a_house((12, 10), 3, BlockPurpose::Civic, 3);
+    public.wear(Look::Framed);
+    let public = dealt(public);
+    let stone = public.stone.clone().expect("stone");
+    let in_stone: Vec<Cell> = told(&public).in_stone;
+    assert!(!in_stone.is_empty() && in_stone.iter().all(|cell| stone.is_in_stone(*cell)));
+    let over = window_at(2, 1);
+    let at = told(&public).windows;
+    let (_, at) = at
+        .iter()
+        .find(|(cell, _)| *cell == over)
+        .expect("over the way in");
+    assert_eq!(*at, Vec2::new(128.0, -64.0) + stone.shift_of_a_window(over));
+}
+
+/// The stretches of a front that no roof covers to its head, and where each thing on the roof stands along it.
+#[test]
+fn a_fire_is_told_the_open_stretches_of_a_wall() {
+    let mut house = four_bays(BlockPurpose::Residential, 1);
+    cover(&mut house, &[0, 0, 6, 6, 2, 2, 0, 0]);
+    let house = dealt(house);
+    let told = house.parts(DAY_LIGHT, &no_sizes()).expect("a front");
+    assert_eq!(told.open_wall, [(0.0, 64.0), (128.0, 256.0)]);
+    let along: Vec<f64> = told.roof_units.iter().map(|unit| unit.1).collect();
+    let cells = house.units.iter().flat_map(|unit| &unit.cells);
+    let wanted: Vec<f64> = cells.map(|cell| f64::from(cell.x) * TILE).collect();
+    assert_eq!(along, wanted);
+}
+
+/// Shifted the other way, a column's roof shows its edge at its east end.
+#[test]
+fn a_roof_shifted_to_the_west_shows_its_edge_to_the_east() {
+    let mut house = a_house((6, 5), 1, BlockPurpose::Residential, 1);
+    house.covers.goes_on = vec![0, 0, 2, 2, 0, 0];
+    house.covers.shifts = vec![(2, -10.0)];
+    let north = lips(&house, "buildings/roof_edge_n");
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let part = house
+        .dressed(DAY_LIGHT, &size)
+        .roof
+        .into_iter()
+        .filter(|piece| piece.picture == "buildings/roof_edge_n")
+        .find_map(|piece| piece.part)
+        .expect("a part of a lip");
+    assert_eq!((part.position.x(), part.size.x()), (22.0, 10.0));
+    assert!(north.contains(&(-10.0, -160.0, 32.0)), "{north:?}");
+}
+
+/// A torn sheet hangs torn beside a whole one, and a boarded shop takes the tag's own sign on its boards.
+#[test]
+fn a_front_draws_a_torn_sheet_torn_and_sprays_a_boarded_shop() {
+    let mut house = dealt(a_house((24, 10), 3, BlockPurpose::Commercial, 9));
+    let column = house.sheet_places()[1].column();
+    let mut torn = sheet(PosterState::NONE, 1);
+    let drawn = |house: &mut House, hung: HungNow| {
+        house.today.hung = hung;
+        names(&house.on_the_wall())
+    };
+    let pasted = |cell| HungNow {
+        posters: vec![(column, cell)],
+        ..HungNow::default()
+    };
+    let whole = drawn(&mut house, pasted(torn));
+    torn.tear = 1;
+    let ragged = drawn(&mut house, pasted(torn));
+    assert_ne!(whole, ragged);
+    assert!(ragged[0].contains("torn"), "{ragged:?}");
+    house.today.condition = Condition::Boarded;
+    let column = house.sheet_places()[1].column();
+    let tag = TagNow {
+        sign: GraffitiSign::ClosedEye,
+        picture: 2,
+        shift: 0.0,
+    };
+    let sprayed = HungNow {
+        over: vec![(column, tag)],
+        ..HungNow::default()
+    };
+    let boards = drawn(&mut house, sprayed);
+    assert_eq!(boards, ["sign_closed_eye_2_boards"]);
 }

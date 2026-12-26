@@ -331,3 +331,122 @@ fn a_bay_at_an_alley_has_no_stone() {
         }
     }
 }
+
+/// How many of many public buildings have each thing that only some have.
+#[test]
+fn heavy_windows_balustrades_and_small_reliefs_are_on_some_buildings() {
+    let (mut heavy, mut balustrades, mut figures) = (0, 0, 0);
+    for roll in 0..400 {
+        let house = stone(Look::Framed, roll, 6, 3);
+        let level = house.stone_floors().max(1);
+        let is_heavy = (0..6)
+            .filter(|bay| house.surround_at(window_at(*bay, level), false).is_some())
+            .count()
+            >= 2;
+        heavy += usize::from(is_heavy);
+        balustrades += usize::from(house.line_over_the_stone() == super::StoneStrip::Balustrade);
+        assert!(
+            house.line_over_the_stone() != super::StoneStrip::Balustrade
+                || is_heavy && house.stone_floors() > 0
+        );
+        let small = house.in_the_wall(false);
+        figures += usize::from(small.iter().any(|one| {
+            name(one).contains("roundel")
+                && house.leaves_a_window_at(window_at(cell_of(one).0, cell_of(one).1))
+        }));
+    }
+    assert!((200..280).contains(&heavy), "{heavy}");
+    assert!((60..140).contains(&balustrades), "{balustrades}");
+    assert!(figures > 100, "{figures}");
+}
+
+#[test]
+fn surrounds_stand_where_the_look_and_the_stone_want_them() {
+    let (mut garlands, mut heavy_over_the_way_in) = (0, 0);
+    for roll in 0..300 {
+        let face = stone(Look::Face, roll, 6, 3);
+        assert!(face.surround_at(window_at(2, 1), false).is_some());
+        for look in [Look::Vase, Look::Framed] {
+            let house = stone(look, roll, 6, 3);
+            let at = |bay, level| house.surround_at(window_at(bay, level), false).is_some();
+            if house.stone_floors() < 2 {
+                assert!((0..6).all(|bay| !at(bay, 0)), "{roll}");
+                assert!(!at(2, 1) && !at(3, 1), "{roll}");
+            } else {
+                garlands += usize::from(at(1, 0));
+                assert!(!at(0, 0) && !at(5, 0));
+                heavy_over_the_way_in += usize::from(at(2, 2));
+            }
+        }
+    }
+    assert!(garlands > 0 && heavy_over_the_way_in > 0);
+}
+
+/// A relief that fills a bay is on one window of a taller, wide enough front, from any bay along it, never beside two
+/// floors of corner stones, and takes that window's surround with it.
+#[test]
+fn a_big_relief_takes_a_window_and_its_surround() {
+    let mut bays = [0; 6];
+    for roll in 0..1500 {
+        let house = stone(Look::Vase, roll, 6, 3);
+        for bay in 0..6 {
+            let window = window_at(bay, 1);
+            if !house.leaves_a_window_at(window) && bay != 2 && bay != 3 {
+                bays[bay as usize] += 1;
+                assert!(house.surround_at(window, false).is_none(), "{roll} {bay}");
+                let at_an_end = bay == 0 || bay == 5;
+                assert!(!(house.has_corner_stones() && house.stone_floors() > 1 && at_an_end));
+            }
+        }
+        assert!(
+            stone(Look::Vase, roll, 3, 3)
+                .in_the_wall(false)
+                .iter()
+                .all(|one| !name(one).contains("relief_bay"))
+        );
+    }
+    assert!([0, 1, 4, 5].iter().all(|bay| bays[*bay] > 8), "{bays:?}");
+}
+
+#[test]
+fn horns_over_a_window_have_bare_wall_over_it_too() {
+    let mut met = 0;
+    for roll in 0..600 {
+        let house = stone(Look::Vase, roll, 6, 3);
+        for one in house.in_the_wall(false) {
+            if name(&one).contains("horns") && (one.at.x() / BAY).fract() != 0.0 {
+                let (bay, level) = cell_of(&one);
+                let over = window_at(bay, level + 1);
+                assert!(house.surround_at(over, false).is_none(), "{roll}");
+                assert!(level + 1 < 3);
+                met += 1;
+            }
+        }
+    }
+    assert!(met > 0);
+}
+
+/// The relief over a portico and the piers beside it need floors over the ground; the piers stand on each, the lowest of
+/// them its own.
+#[test]
+fn an_oxs_piers_stand_on_every_floor_over_the_ground() {
+    let tall = stone(Look::Ox, 1, 6, 4).in_the_wall(false);
+    let piers: Vec<(i64, i64, &str)> = tall
+        .iter()
+        .filter(|one| name(one).contains("pier"))
+        .map(|one| (cell_of(one).0, cell_of(one).1, name(one)))
+        .collect();
+    let floors: Vec<(i64, i64)> = piers.iter().map(|one| (one.0, one.1)).collect();
+    assert_eq!(floors, [(2, 1), (4, 1), (2, 2), (4, 2), (2, 3), (4, 3)]);
+    assert_eq!(piers[0].2, piers[1].2);
+    assert_ne!(piers[0].2, piers[2].2);
+    assert!(stone(Look::Ox, 1, 6, 1).in_the_wall(false).is_empty());
+}
+
+/// The sides of a notched edge end where its corners take over.
+#[test]
+fn the_sides_of_the_notched_edge_end_at_its_corners() {
+    let edge = stone(Look::Eagle, 1, 6, 3).round_the_roof(-192.0, -333.0, false);
+    let sides = edge.iter().filter(|one| name(one).ends_with("side_west"));
+    assert_eq!(sides.count(), 4);
+}

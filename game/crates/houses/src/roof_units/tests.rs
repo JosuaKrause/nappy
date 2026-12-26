@@ -233,3 +233,80 @@ fn a_wrong_fixture_refuses_the_whole_list() {
     );
     assert_eq!(refused(BlockPurpose::Park, &[good]), Some(vec![elsewhere]));
 }
+
+/// Over many roofs each district shows each of its things, a lived-on roof water tanks more than any other; a share of
+/// the free cells rounded to the nearest is filled, a duct's cells among them.
+#[test]
+fn each_district_rolls_its_own_things_at_its_own_share() {
+    let tally = |district| {
+        let mut met: Vec<(Furniture, usize)> = Vec::new();
+        for seed in 0..300 {
+            for unit in on(district, &interior(6, 5), seed) {
+                match met.iter_mut().find(|(kind, _)| *kind == unit.kind) {
+                    Some(there) => there.1 += 1,
+                    None => met.push((unit.kind, 1)),
+                }
+            }
+        }
+        met.sort_unstable();
+        met
+    };
+    let kinds = |district| {
+        tally(district)
+            .into_iter()
+            .map(|it| it.0)
+            .collect::<Vec<_>>()
+    };
+    use Furniture::*;
+    assert_eq!(
+        kinds(BlockPurpose::Residential),
+        [Vent, WaterTank, ServiceBulkhead, ExhaustFan, PipeManifold]
+    );
+    assert_eq!(
+        kinds(BlockPurpose::Industrial),
+        [
+            Vent,
+            HvacA,
+            HvacB,
+            DuctRun,
+            VentStack,
+            ExhaustFan,
+            PipeManifold
+        ]
+    );
+    assert_eq!(
+        kinds(BlockPurpose::Civic),
+        [SkylightA, SkylightB, ServiceBulkhead]
+    );
+    let lived = tally(BlockPurpose::Residential);
+    let tanks = lived[1].1;
+    assert!(
+        lived.iter().all(|it| it.0 == WaterTank || it.1 < tanks),
+        "{lived:?}"
+    );
+    // 30 cells: four and a half of them on a lived-on roof, rounded up; twelve on a works'.
+    assert_eq!(on(BlockPurpose::Residential, &interior(6, 5), 1).len(), 5);
+    for seed in 0..40 {
+        let units = on(BlockPurpose::Industrial, &interior(6, 5), seed);
+        let cells: usize = units.iter().map(|unit| unit.cells.len()).sum();
+        let count = units.len();
+        assert!(count <= 12 && cells >= 12, "{count} {cells}");
+    }
+}
+
+/// A wide thing with no room beside it gives way to a narrow one of its district, of either kind where there are two.
+#[test]
+fn a_column_takes_the_narrow_things_alone() {
+    let mut met = Vec::new();
+    for seed in 0..100 {
+        for unit in on(BlockPurpose::Industrial, &interior(1, 3), seed) {
+            assert_eq!(unit.cells.len(), 1);
+            if unit.kind == Furniture::HvacB {
+                met.push(seed);
+            }
+        }
+    }
+    assert!(!met.is_empty());
+    let wide = on(BlockPurpose::Civic, &interior(6, 1), 3);
+    assert!(wide.iter().any(|unit| unit.cells.len() == 2));
+}

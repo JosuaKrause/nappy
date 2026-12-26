@@ -1,7 +1,7 @@
 //! Where her door stands and what of it one goes through.
 
 use super::HomeDoor;
-use crate::a_city::ACity;
+use crate::a_city::{ACity, AllPictures};
 use crate::put_up::her_door_span;
 use rows::city_kit;
 
@@ -50,4 +50,36 @@ fn her_door_shows_what_the_run_and_the_city_have_made_of_it() {
     assert_eq!(shows(&door, true), part(true, true, false));
     door.begin_the_day(&facts::RunState::new());
     assert_eq!(shows(&door, true), part(false, false, false));
+}
+
+/// The shadow of her gardens lies at their west end, on the ground, and the door sorts by its own foot.
+#[test]
+fn her_gardens_shadow_lies_west_of_her_steps_and_her_door_stands_on_its_foot() {
+    let mut city = ACity::new(1);
+    let notch = city.facts.home_rect;
+    let west = base::CellRect::new(notch.position.x - 2, notch.position.y, 2, 1);
+    city.facts.front_yards = vec![west];
+    let map = city.map();
+    let door = HomeDoor::of(&map).expect("a door");
+    let pictures = AllPictures::default();
+    let mut list = paint::DrawList::default();
+    list.begin(paint::PictureNow {
+        view: base::Rect::new(-1e4, -1e4, 2e4, 2e4),
+        ..paint::PictureNow::default()
+    });
+    door.draw(&pictures, &mut list);
+    let [shadow, front] = list.drawn() else {
+        panic!("a shadow and a door: {:?}", list.drawn());
+    };
+    let steps = map.grid().rect_of(map.home_tile_rect());
+    assert_eq!(shadow.layer, paint::Layer::GroundMarks);
+    assert!(shadow.feet == steps.end().y() && front.feet == steps.position.y());
+    let paint::Shape::Picture { on, .. } = shadow.what else {
+        panic!("a picture");
+    };
+    let part = city_kit::her_gardens_shadow();
+    assert_eq!(
+        on.position.x() + part.ground_point().x(),
+        steps.center().x() - 160.0
+    );
 }

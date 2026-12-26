@@ -1,8 +1,8 @@
 //! What is kept of a house's pictures between two of the city's.
 
 use super::{Kept, ROTOR_TURNS_EVERY};
-use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, no_sizes};
-use crate::house::{House, Light, VENT_ROTOR, VENT_ROTOR_B};
+use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, a_house, baked_sizes, no_sizes};
+use crate::house::{House, Light, Station, VENT_ROTOR, VENT_ROTOR_B, Whose};
 use crate::put_up::put_up;
 use base::{BlockPurpose, Cell};
 use paint::{FakeShades, Shade, Shape, shade};
@@ -88,4 +88,74 @@ fn the_shade_lies_on_the_roof_and_under_the_front() {
     let last_of_the_roof = drawn.iter().rposition(|it| is(it, "buildings/roof"));
     let first_of_the_front = drawn.iter().position(|it| is(it, "house-fronts/"));
     assert!(last_of_the_roof < shade && shade < first_of_the_front);
+}
+
+/// The rotor shows each of its two pictures for one second and two fifths.
+#[test]
+fn a_rotor_turns_about_once_in_a_second_and_a_half() {
+    let house = a_works();
+    let pictures = AllPictures::default();
+    let mut kept = Kept::of(&house, &no_sizes());
+    kept.bring_up_to_date(&house, DAY, &FakeShades::default(), &pictures);
+    let mut is_second = |seconds| {
+        kept.drawn_at(seconds).iter().any(|one| match one.what {
+            Shape::Picture { picture, .. } => pictures.name_of(picture) == VENT_ROTOR_B,
+            _ => false,
+        })
+    };
+    assert!(!is_second(1.39) && is_second(1.41) && is_second(2.79) && !is_second(2.81));
+}
+
+/// A front yard lies on the ground under what stands, and no roof's shade lies on it.
+#[test]
+fn a_yard_lies_on_the_ground_without_a_roofs_shade() {
+    let yard = a_house((2, 1), 1, BlockPurpose::Residential, 1)
+        .belonging_to(Whose::HerYard { is_east: false });
+    let pictures = AllPictures::default();
+    let mut dark = Shade::default();
+    dark.lay(shade::corners(base::Rect::new(0.0, 0.0, 9.0, 9.0)));
+    let mut kept = Kept::of(&yard, &no_sizes());
+    kept.bring_up_to_date(&yard, DAY, &FakeShades(dark), &pictures);
+    let drawn = kept.drawn_at(0.0);
+    assert!(
+        !drawn
+            .iter()
+            .any(|one| matches!(one.what, Shape::Outline(_)))
+    );
+}
+
+/// What is looked at to tell whether a house is in view holds all of it: a tile round its lot, the walls its roof runs up
+/// and two tiles more, and what stands on its roof.
+#[test]
+fn a_house_is_looked_for_as_far_as_it_is_drawn() {
+    let mut house = a_house((8, 10), 1, BlockPurpose::Residential, 1);
+    house.covers.goes_on = vec![0, 4, 4, 0, 0, 0, 0, 0];
+    let lot = base::Rect::new(320.0, 320.0, 256.0, 320.0);
+    let bounds = Kept::of(&house, &no_sizes()).bounds();
+    let round = lot.grow_individual(32.0, 4.0 * 32.0 + 64.0, 32.0, 32.0);
+    assert_eq!(bounds, round);
+    // Something tall at the roof's far end stands higher than that.
+    let mut windows = DealtWindows::default();
+    house.covers.goes_on = Vec::new();
+    house.settle(0, Vec::new(), &mut windows, &baked_sizes());
+    let north = house
+        .units
+        .iter()
+        .map(|unit| unit.cell.y)
+        .max()
+        .expect("units");
+    let sizes = baked_sizes();
+    let bounds = Kept::of(&house, &sizes).bounds();
+    for thing in house.as_a_roof(None).things {
+        let size = rows::event_pictures::native_size(&sizes, thing.picture) * thing.scale;
+        let corner = thing.foot - base::Vec2::new(size.x() * 0.5, size.y());
+        assert!(bounds.encloses(base::Rect::at(corner, size)), "{north}");
+    }
+    let mut stack = a_house((14, 6), 1, BlockPurpose::BigBuilding, 1);
+    stack.dress_as_the_power_station(Station {
+        door: 1,
+        yard: (12, 2),
+    });
+    let lot = base::Rect::new(320.0, 320.0, 448.0, 192.0);
+    assert!(Kept::of(&stack, &sizes).bounds().position.y() < lot.position.y() - 64.0);
 }
