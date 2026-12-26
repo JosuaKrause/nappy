@@ -1,37 +1,72 @@
 //! What a day shuts, walls and keeps open: the heads of step 3, which comes with `seals`.
 //!
 //! Replaces `src/routes/closure_planner.gd` (`plan_day()`), `src/routes/closure_draw.gd`,
-//! `src/routes/fire_streets.gd`, `src/routes/narrow_target_pool.gd` and the day half of
-//! `src/routes/region_planner.gd`.
+//! `src/routes/fire_streets.gd` and the day half of `src/routes/region_planner.gd`.
+//!
+//! **The root asks them in this order**, on the ground of the second step of a dawn (`facts::Today`): the walls and
+//! doors, then the streets a house may burn on, which keep clear of both, then the closures, which keep clear of all
+//! of it. They are asked only on a day that closes its streets (`DaySpec::closes_the_streets()`); a section of the
+//! escape has no wall, no door, no closure and no street kept open for a fire.
+//!
+//! What else they need stands in the contracts: the bodies of a wall in `facts::plan::barriers`, what has to stay
+//! within reach in `facts::plan::placing::places_to_reach_today()`, the sweep in `facts::ReachabilityGrid`, a park's
+//! fence in `facts::RoadClosure::fence()`.
 
-use base::{Cell, Random};
-use facts::{CityNow, FireStreets, RegionPlan, RoadClosure, RouteTree};
+use base::{FrontPlaces, Random, RunTrace};
+use facts::{CityMap, CityNow, FireStreets, RegionPlan, RoadClosure, RouteTree, Today};
+use rows::{DaySpec, EventCatalogue};
 
-/// The streets the day closes. The old game's `ClosurePlanner.plan_day()`.
-pub fn plan_closures(
-    city: CityNow<'_>,
-    day: u32,
-    tree: &RouteTree,
-    draws: &mut Random,
-) -> Vec<RoadClosure> {
-    let _ = (city, day, tree, draws);
-    todo!("ClosurePlanner.plan_day(), step 3")
+/// The day whose streets are planned, lent for one call.
+#[derive(Clone, Copy)]
+pub struct DayToPlan<'a> {
+    /// Which kind of day it is. Its number does not tell: no wall stands on some walks, and the escape is no day 15.
+    pub spec: &'a DaySpec,
+    /// The routes of the day, grown once at dawn: everything shut is shut off them.
+    pub tree: &'a RouteTree,
 }
 
-/// The day's wall and doors, from the regions and the day's routes. The old game's `RegionPlanner.plan_day()`.
-pub fn plan_walls_and_doors(city: CityNow<'_>, day: u32, tree: &RouteTree) -> RegionPlan {
-    let _ = (city, day, tree);
+/// The day's wall and doors, from the regions and the day's routes; none on a day whose wall does not stand
+/// (`DaySpec::region_wall_stands()`). `rows` has the barrier, the huts and the gate; a wall keeps clear of
+/// `house_doors` (`ports::Fronts::house_doors()`), which a scene that is only checked has none of. The old game's
+/// `RegionPlanner.plan_day()`.
+pub fn plan_walls_and_doors(
+    day: DayToPlan<'_>,
+    rows: &EventCatalogue,
+    city: CityNow<'_>,
+    house_doors: Option<&FrontPlaces>,
+) -> RegionPlan {
+    let _ = (day.spec, day.tree, rows, city, house_doors);
     todo!("RegionPlanner.plan_day(), step 3 with seals")
 }
 
-/// The street kept open for the fire engine. The old game's `FireStreets.plan_day()`.
-pub fn plan_fire_streets(city: CityNow<'_>, day: u32, tree: &RouteTree) -> FireStreets {
-    let _ = (city, day, tree);
+/// The streets a house may burn on and those kept open for its engine, clear of the walls and doors of `region`; none
+/// on a day no row of `rows` burns a front and calls a car. Rolls nothing. The old game's `FireStreets.plan_day()`.
+pub fn plan_fire_streets(
+    day: DayToPlan<'_>,
+    rows: &EventCatalogue,
+    city: CityNow<'_>,
+    region: &RegionPlan,
+) -> FireStreets {
+    let _ = (day.spec, day.tree, rows, city, region);
     todo!("FireStreets.plan_day(), step 3")
 }
 
-/// Where the narrow task may put its contact. The old game's `NarrowTargetPool.tiles()`, asked by the resistance.
-pub fn narrow_target_tiles(city: CityNow<'_>, plan: &RegionPlan) -> Vec<Cell> {
-    let _ = (city, plan);
-    todo!("NarrowTargetPool.tiles(), with the resistance in step 4")
+/// The streets the day closes, and after them the fence round the park that is fenced (`Today::fenced_park_block()`),
+/// which counts as none of the day's. No street of `region`'s walls and doors is closed, and none `fires` keeps open.
+///
+/// **It writes on `today` which pits its fallen trees leave empty** (`Today::set_closure_tree_pits()`), none on a day
+/// that closes nothing; the streets themselves are closed by the root (`Today::close_streets()`). `draws` is the day's
+/// own stream, and `trace` is told of a street that could not be closed after all. The old game's
+/// `ClosurePlanner.plan_day()`.
+pub fn plan_closures(
+    day: DayToPlan<'_>,
+    map: &CityMap,
+    today: &mut Today,
+    region: &RegionPlan,
+    fires: &FireStreets,
+    draws: &mut Random,
+    trace: &mut RunTrace,
+) -> Vec<RoadClosure> {
+    let _ = (day.spec, day.tree, map, today, region, fires, draws, trace);
+    todo!("ClosurePlanner.plan_day(), step 3")
 }

@@ -2,7 +2,7 @@
 //! Replaces `src/city/taken_ground.gd`.
 
 use base::{GroundShape, Rect, RectBuckets, Vec2};
-use facts::{CityNow, EventPlan, PlanId, ShutGround, StandingPiece};
+use facts::{ChalkMarks, CityNow, EventPlan, PlanId, ShutGround, StandingPiece};
 use ports::{DaysPlans, WhatComesToStand};
 
 /// How much clear ground is kept round a thing, in px.
@@ -31,6 +31,17 @@ impl PlansNow for AsWalked<'_> {
     fn unspent(&self, id: PlanId) -> Option<&EventPlan> {
         (!self.0.today(id).is_spent()).then(|| self.0.plan(id))
     }
+}
+
+/// What the ground is asked on: the city, the plans as they stand and where a chalk mark may stand today. Lent for one
+/// call.
+#[derive(Clone, Copy)]
+pub(crate) struct Asked<'a> {
+    pub(crate) city: CityNow<'a>,
+    pub(crate) plans: &'a dyn PlansNow,
+    /// The marks of the day (`ChalkMarks::of()`) and never the laid city's: a dawn's repaint moves some of them. They
+    /// are made once a day, since that goes through every alley.
+    pub(crate) marks: &'a ChalkMarks,
 }
 
 /// What was told after dawn: a plan by its number, or a thing with none, kept as it stood.
@@ -120,7 +131,8 @@ impl TakenGround {
         }
     }
 
-    pub(crate) fn is_free(&self, city: CityNow<'_>, plans: &dyn PlansNow, ground: Rect) -> bool {
+    pub(crate) fn is_free(&self, on: Asked<'_>, ground: Rect) -> bool {
+        let Asked { city, plans, .. } = on;
         let asked = ground.grow(CLEAR);
         if self
             .kept_free_near
@@ -149,13 +161,8 @@ impl TakenGround {
             .any(|(told, around)| around.intersects(asked) && takes(told.unspent(plans), &body))
     }
 
-    pub(crate) fn lets_a_body_stand(
-        &self,
-        city: CityNow<'_>,
-        plans: &dyn PlansNow,
-        body: &[Rect],
-        way_past: Rect,
-    ) -> bool {
+    pub(crate) fn lets_a_body_stand(&self, on: Asked<'_>, body: &[Rect], way_past: Rect) -> bool {
+        let Asked { city, plans, .. } = on;
         let mut pieces = Vec::new();
         for &rect in body {
             pieces.push(as_a_piece(rect));
@@ -187,11 +194,7 @@ impl TakenGround {
             .chain(self.later.iter().map(|(told, _)| told.unspent(plans)))
             .any(|plan| keeps_a_body_off(plan, body, way_past))
     }
-
-    pub(crate) fn hides_a_mark(&self, city: CityNow<'_>, picture: Rect) -> bool {
-        city.map.chalk_marks().is_hidden_by(picture)
-    }
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

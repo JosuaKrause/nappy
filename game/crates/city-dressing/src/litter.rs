@@ -3,7 +3,7 @@
 use base::hash::hash_text;
 use base::tuning::degradation_for;
 use base::{Cell, Json, Random, Rect, TileType, Vec2};
-use facts::{CityNow, WorldMap};
+use facts::{ChalkMarks, CityNow, WorldMap};
 
 /// The pictures of litter, the two drifts last.
 pub(crate) const PICTURES: [&str; 10] = [
@@ -27,8 +27,8 @@ const DENSITY_SHARE: f64 = 0.05;
 const JITTER: f64 = 8.0;
 const WIDEST: f64 = 11.0;
 
-/// Every piece of litter of this day: its picture, and where it lies.
-pub(crate) fn placed(city: CityNow<'_>, day: i64) -> Vec<(&'static str, Vec2)> {
+/// Every piece of litter of this day: its picture, and where it lies. None hides a mark of `marks`, the day's own.
+pub(crate) fn placed(city: CityNow<'_>, day: i64, marks: &ChalkMarks) -> Vec<(&'static str, Vec2)> {
     let mut found = Vec::new();
     let density = degradation_for(day) * DENSITY_SHARE;
     if density <= 0.0 {
@@ -62,7 +62,7 @@ pub(crate) fn placed(city: CityNow<'_>, day: i64) -> Vec<(&'static str, Vec2)> {
                     + Vec2::new(f64::from(edge.x), f64::from(edge.y)) * reach;
             }
             let around = Rect::at(at, Vec2::ZERO).grow(WIDEST);
-            if !city.map.chalk_marks().is_hidden_by(around) {
+            if !marks.is_hidden_by(around) {
                 found.push((PICTURES[picture], at));
             }
         }

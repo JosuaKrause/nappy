@@ -2,7 +2,7 @@
 //! solid. Replaces `src/city/garbage_sacks.gd`, with the sizes of `src/city/trash_kit.gd` that only this asks.
 
 use crate::litter::place_of;
-use crate::taken::{CLEAR, PlansNow, TakenGround, keeps_a_body_off};
+use crate::taken::{Asked, CLEAR, TakenGround, keeps_a_body_off};
 use base::hash::hash_text;
 use base::tuning::{DEGRADATION_FIRST_DAY, degradation_for};
 use base::{Cell, GroundShape, Json, OrderedMap, Random, Rect, TileGrid, TileType, Vec2};
@@ -223,33 +223,27 @@ impl Sacks {
     }
 
     /// Puts out the piles first, then the single sacks, each where there is room; the numbers of what now stands.
-    pub(crate) fn put_out(
-        &mut self,
-        city: CityNow<'_>,
-        plans: &dyn PlansNow,
-        sites: &[Site],
-    ) -> Vec<usize> {
+    pub(crate) fn put_out(&mut self, on: Asked<'_>, sites: &[Site]) -> Vec<usize> {
         let mut found = Vec::new();
         for piles in [true, false] {
             for site in sites.iter().filter(|site| site.pile == piles) {
-                found.extend(self.stand(city, plans, *site, true));
+                found.extend(self.stand(on, *site, true));
             }
         }
         found
     }
 
-    /// Moves aside every thing where `plan`, told as `what`, will stand, and lays nothing there from now on. The numbers of those taken
-    /// away and of those that stand anew.
+    /// Moves aside every thing where `plan`, told as `what`, will stand, and lays nothing there from now on. The numbers
+    /// of those taken away and of those that stand anew.
     pub(crate) fn make_way_for(
         &mut self,
-        city: CityNow<'_>,
-        plans: &dyn PlansNow,
+        on: Asked<'_>,
         what: WhatComesToStand<'_>,
         plan: &EventPlan,
     ) -> (Vec<usize>, Vec<usize>) {
         self.taken.add(what, plan);
         let unspent = match what {
-            WhatComesToStand::Plan(id) => plans.unspent(id),
+            WhatComesToStand::Plan(id) => on.plans.unspent(id),
             WhatComesToStand::WithNoPlan(plan) => Some(plan),
         };
         let mut moved: Vec<usize> = Vec::new();
@@ -288,18 +282,13 @@ impl Sacks {
         }
         let new: Vec<usize> = was
             .into_iter()
-            .filter_map(|site| self.stand(city, plans, site, false))
+            .filter_map(|site| self.stand(on, site, false))
             .collect();
         (moved, new)
     }
 
-    fn stand(
-        &mut self,
-        city: CityNow<'_>,
-        plans: &dyn PlansNow,
-        site: Site,
-        may_stop_her: bool,
-    ) -> Option<usize> {
+    fn stand(&mut self, on: Asked<'_>, site: Site, may_stop_her: bool) -> Option<usize> {
+        let city = on.city;
         for name in site.pictures(self.day, may_stop_her) {
             let shifts: &[i32] = if thing(name).solid.is_empty() {
                 &SHIFTS
@@ -321,7 +310,7 @@ impl Sacks {
                     name,
                     at: leant_on(city, site.wall, tile, name),
                 };
-                if self.has_room(city, plans, &placed) {
+                if self.has_room(on, &placed) {
                     let at = self.out.len();
                     self.out.push(Some(placed));
                     let cell = cell_of(placed.at);
@@ -339,7 +328,8 @@ impl Sacks {
         None
     }
 
-    fn has_room(&self, city: CityNow<'_>, plans: &dyn PlansNow, placed: &Placed) -> bool {
+    fn has_room(&self, on: Asked<'_>, placed: &Placed) -> bool {
+        let city = on.city;
         let ground = placed.ground();
         let wall = placed.site.wall;
         if wall != Cell::ZERO {
@@ -372,15 +362,12 @@ impl Sacks {
                 return false;
             }
         }
-        self.taken.is_free(city, plans, ground)
-            && !self.taken.hides_a_mark(city, placed.seen())
+        self.taken.is_free(on, ground)
+            && !on.marks.is_hidden_by(placed.seen())
             && (!placed.stops_her()
-                || self.taken.lets_a_body_stand(
-                    city,
-                    plans,
-                    &placed.body(),
-                    way_past(city, placed),
-                ))
+                || self
+                    .taken
+                    .lets_a_body_stand(on, &placed.body(), way_past(city, placed)))
     }
 
     fn near_ground(&self, area: Rect) -> Vec<usize> {

@@ -3,7 +3,7 @@
 use super::*;
 use crate::Dressing;
 use crate::fixtures::tests::recorded;
-use crate::taken::AtDawn;
+use crate::taken::{AtDawn, tests::on};
 use ports::Dressing as _;
 use std::rc::Rc;
 
@@ -34,7 +34,7 @@ fn a_heap_whose_place_is_taken_moves_the_nearest_way_along_its_wall() {
     let day = base::tuning::RUN_LENGTH_DAYS;
     let stand = |site: Site, kept: &[Rect]| {
         let mut sacks = Sacks::new(day, TakenGround::new(&[], kept, &[]));
-        sacks.put_out(city, &none, &[site]);
+        sacks.put_out(on(city, &none), &[site]);
         sacks.placed().map(|(_, one)| *one).next()
     };
     let along = |site: &Site, by: i32| Site {
@@ -81,7 +81,7 @@ fn no_large_heap_stands_on_ground_kept_open_from_their_first_day() {
     let mut today = draft.so_far().today.clone();
     let all = [Rect::at(Vec2::ZERO, Vec2::new(100_000.0, 100_000.0))];
     let mut heaps = |kept_open: &[Rect]| {
-        let mut dressing = Dressing::new(Rc::clone(&map));
+        let mut dressing = Dressing::new(Rc::clone(&map), Rc::clone(&map));
         dressing.lay_the_day(&mut today, LARGE_DAY, &[], &[], kept_open);
         dressing
             .laid()

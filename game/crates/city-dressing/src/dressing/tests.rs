@@ -7,12 +7,17 @@ use facts::map::city_draft::{AuthoredScene, Stretch};
 use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
 use rows::EventCatalogue;
 
+/// The dressing of a run, whose one map is the whole city.
+fn of_a_run(map: &Rc<CityMap>) -> Dressing {
+    Dressing::new(Rc::clone(map), Rc::clone(map))
+}
+
 #[test]
 fn a_late_day_lays_more_than_an_early_one_and_its_solid_heaps_are_on_the_ground() {
     let (map, draft) = recorded(4242, false);
     let map = Rc::new(map);
     let mut today = draft.so_far().today.clone();
-    let mut dressing = Dressing::new(Rc::clone(&map));
+    let mut dressing = of_a_run(&map);
     dressing.lay_the_day(&mut today, 1, &[], &[], &[]);
     assert!(
         dressing.laid().is_empty(),
@@ -22,7 +27,11 @@ fn a_late_day_lays_more_than_an_early_one_and_its_solid_heaps_are_on_the_ground(
     let early = dressing.laid().len();
     dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
     assert!(dressing.laid().len() > early && early > 0);
-    let sacks = dressing.sacks.as_ref().expect("the day has its sacks");
+    let sacks = &dressing
+        .garbage
+        .as_ref()
+        .expect("the day has its garbage")
+        .sacks;
     let heaps: Vec<_> = sacks.placed().filter(|(_, one)| one.stops_her()).collect();
     assert!(!heaps.is_empty(), "large heaps stand on the last day");
     let now = CityNow {
@@ -87,8 +96,12 @@ fn kept(city: CityNow<'_>, every: i32, size: Vec2) -> Vec<Rect> {
 
 /// Each thing that is out, in the order it was stood: its number, its name, its place and its site's tile.
 fn things(dressing: &Dressing) -> Vec<(bool, Vec<Cell>, String)> {
-    let grid = dressing.map.grid();
-    let sacks = dressing.sacks.as_ref().expect("the day has its sacks");
+    let grid = dressing.shown.grid();
+    let sacks = &dressing
+        .garbage
+        .as_ref()
+        .expect("the day has its garbage")
+        .sacks;
     sacks
         .placed()
         .map(|(_, thing)| {
@@ -135,7 +148,11 @@ fn plans(
 }
 
 fn places_of(dressing: &Dressing) -> Vec<Vec2> {
-    let sacks = dressing.sacks.as_ref().expect("the day has its sacks");
+    let sacks = &dressing
+        .garbage
+        .as_ref()
+        .expect("the day has its garbage")
+        .sacks;
     sacks.placed().map(|(_, thing)| thing.at).collect()
 }
 
@@ -148,7 +165,7 @@ fn lines_of(things: &[(bool, Vec<Cell>, String)]) -> Vec<String> {
 fn the_days_of(map: &Rc<CityMap>, today: &Today, seed: i64, rows: &EventCatalogue) -> Vec<String> {
     let mut lines = Vec::new();
     for day in [1_u32, 5, 9, 14] {
-        let mut ground = Dressing::new(Rc::clone(map));
+        let mut ground = of_a_run(map);
         let mut now = today.clone();
         let city = CityNow { map, today: &now };
         let size = map.size_in_tiles();
@@ -190,7 +207,7 @@ fn the_days_of(map: &Rc<CityMap>, today: &Today, seed: i64, rows: &EventCatalogu
         }
 
         let made = plans(rows, &out, &places_of(&ground));
-        let mut at_dawn = Dressing::new(Rc::clone(map));
+        let mut at_dawn = of_a_run(map);
         let mut dawn = today.clone();
         at_dawn.lay_the_day(&mut dawn, day_long, &made, &kept_free, &kept_open);
         let written = lines_of(&things(&at_dawn));
@@ -230,7 +247,7 @@ fn the_tags_of(map: &Rc<CityMap>, today: &Today, seed: i64) -> Vec<String> {
     let home = map.home_tile_rect();
     let door = Cell::new(home.position.x, home.end().y);
     let mut draws = Random::new(base::hash::hash_text(&format!("graffiti-ask:{seed}")));
-    let mut dressing = Dressing::new(Rc::clone(map));
+    let mut dressing = of_a_run(map);
     dressing.lay_the_tags(GraffitiPlaces::of(&cells, door, &mut draws));
     let mut lines = vec![format!("cells {seed} {} {}", cells.len(), cells_of([door]))];
     for progress in [0, 1, 2, 5, 8, 9] {
@@ -276,7 +293,7 @@ fn the_old_game_lays_the_same_on_three_cities_on_four_days() {
             today: &today,
         };
         let free = kept(city, 23, Vec2::new(32.0, 40.0));
-        let heaps = Dressing::new(Rc::clone(&map)).before_a_large_heap(&today, &free);
+        let heaps = of_a_run(&map).before_a_large_heap(&today, &free);
         let hash = base::hash::hash_text(&cells_of(heaps.iter().copied()));
         ours.push(format!("before {seed} {} {hash}", heaps.len()));
         ours.extend(the_tags_of(&map, &today, seed));
@@ -329,7 +346,7 @@ fn a_scene_lays_what_it_lists_and_nothing_of_the_days_own() {
     });
     let scene = Rc::new(draft.finish());
     let mut today = today.clone();
-    let mut dressing = Dressing::new(Rc::clone(&scene));
+    let mut dressing = Dressing::new(Rc::clone(&scene), Rc::new(scene.whole_city()));
     assert!(dressing.before_a_large_heap(&today, &[]).is_empty());
     dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
     let names: Vec<&str> = dressing
@@ -353,7 +370,7 @@ fn what_lies_where_a_plan_is_laid_after_dawn_gives_way() {
     let row = rows.by_id("market_stall").expect("a row of the catalogue");
     let map = Rc::new(map);
     let mut today = draft.so_far().today.clone();
-    let mut dressing = Dressing::new(Rc::clone(&map));
+    let mut dressing = of_a_run(&map);
     dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
     let places = places_of(&dressing);
     let stands = EventPlan::as_it_stands(&row, places[0], Vec2::RIGHT);
@@ -364,4 +381,53 @@ fn what_lies_where_a_plan_is_laid_after_dawn_gives_way() {
     let now = places_of(&dressing);
     assert!(!now.contains(&places[0]) && !now.contains(&places[1]));
     assert!(!dressing.laid().iter().any(|&(_, at)| at == places[0]));
+}
+
+/// Yesterday's garbage knows yesterday's plans by their numbers. A day whose plans are being made, one told after
+/// another before anything is laid, has none of it in the way.
+#[test]
+fn a_day_begins_with_yesterdays_garbage_gone_and_its_plans_are_told_one_by_one() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = of_a_run(&map);
+    dressing.lay_the_tags(GraffitiPlaces::of(
+        &[Cell::new(40, 40)],
+        Cell::new(3, 4),
+        &mut Random::new(1),
+    ));
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS - 1, &[], &[], &[]);
+    let yesterday: Vec<EventPlan> = places_of(&dressing)
+        .into_iter()
+        .step_by(4)
+        .map(|at| EventPlan::new(&row, at, &[]))
+        .collect();
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS - 1, &yesterday, &[], &[]);
+    let heaps = places_of(&dressing);
+    assert!(!today_is_clear(&map, &today) && !dressing.laid().is_empty());
+
+    dressing.begin_the_day(&mut today);
+    assert!(today_is_clear(&map, &today), "the ground is given back");
+    assert!(dressing.laid().is_empty());
+    assert!(dressing.has_a_place_at(Cell::new(40, 40)), "the tags stay");
+    let mut plans = FakePlans::default();
+    for &at in heaps.iter().take(40) {
+        let id = plans.add(EventPlan::new(&row, at, &[]));
+        dressing.make_way_for(WhatComesToStand::Plan(id), &plans, &mut today);
+    }
+    assert!(dressing.laid().is_empty() && today_is_clear(&map, &today));
+
+    let mut anew = of_a_run(&map);
+    let mut ground = draft.so_far().today.clone();
+    for (laid, now) in [(&mut dressing, &mut today), (&mut anew, &mut ground)] {
+        laid.lay_the_day(now, RUN_LENGTH_DAYS, &[], &[], &[]);
+    }
+    assert_eq!(dressing.laid(), anew.laid(), "yesterday leaves nothing");
+}
+
+fn today_is_clear(map: &CityMap, today: &Today) -> bool {
+    CityNow { map, today }.obstructed_tiles().is_empty()
 }

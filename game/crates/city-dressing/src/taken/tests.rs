@@ -9,6 +9,15 @@ use ports::FakePlans;
 use rows::EventCatalogue;
 use std::rc::Rc;
 
+/// The ground asked on the city as it is laid, whose marks are the map's own.
+pub(crate) fn on<'a>(city: CityNow<'a>, plans: &'a dyn PlansNow) -> Asked<'a> {
+    Asked {
+        city,
+        plans,
+        marks: city.map.chalk_marks(),
+    }
+}
+
 /// Somewhere in the middle of the city where nothing stands, and the ground of a market stall there.
 fn a_free_place(city: CityNow<'_>, taken: &TakenGround) -> (Vec2, Rect) {
     let size = city.map.size_in_tiles();
@@ -23,8 +32,8 @@ fn a_free_place(city: CityNow<'_>, taken: &TakenGround) -> (Vec2, Rect) {
             )
         })
         .find(|&(_, ground)| {
-            taken.is_free(city, &none, ground)
-                && taken.lets_a_body_stand(city, &none, &[ground], ground)
+            taken.is_free(on(city, &none), ground)
+                && taken.lets_a_body_stand(on(city, &none), &[ground], ground)
         })
         .expect("a city has free ground")
 }
@@ -55,34 +64,34 @@ fn ground_is_taken_by_what_is_kept_and_by_a_plan_until_it_is_spent() {
 
     let kept = TakenGround::new(&[], &[beside], &[]);
     assert!(
-        !kept.is_free(city, &none, ground),
+        !kept.is_free(on(city, &none), ground),
         "kept free, with room round it"
     );
 
     let open = TakenGround::new(&[], &[], &[beside]);
     assert!(
-        open.is_free(city, &none, ground),
+        open.is_free(on(city, &none), ground),
         "kept open only for a body"
     );
-    assert!(!open.lets_a_body_stand(city, &none, &[ground], ground));
+    assert!(!open.lets_a_body_stand(on(city, &none), &[ground], ground));
 
     let plans = [a_stall(map.lattice(), at)];
     let dawn = TakenGround::new(&plans, &[], &[]);
-    assert!(!dawn.is_free(city, &AtDawn(&plans), ground));
-    assert!(!dawn.lets_a_body_stand(city, &AtDawn(&plans), &[ground], ground));
+    assert!(!dawn.is_free(on(city, &AtDawn(&plans)), ground));
+    assert!(!dawn.lets_a_body_stand(on(city, &AtDawn(&plans)), &[ground], ground));
 
     let mut walked = FakePlans::default();
     let id = walked.add(plans[0].clone());
     let mut later = TakenGround::new(&[], &[], &[]);
     later.add(WhatComesToStand::Plan(id), &plans[0]);
-    assert!(!later.is_free(city, &AsWalked(&walked), ground));
+    assert!(!later.is_free(on(city, &AsWalked(&walked)), ground));
     walked.today_mut(id).spend();
-    assert!(later.is_free(city, &AsWalked(&walked), ground), "spent");
-    assert!(later.lets_a_body_stand(city, &AsWalked(&walked), &[ground], ground));
+    assert!(later.is_free(on(city, &AsWalked(&walked)), ground), "spent");
+    assert!(later.lets_a_body_stand(on(city, &AsWalked(&walked)), &[ground], ground));
 
     let mut no_plan = TakenGround::new(&[], &[], &[]);
     no_plan.add(WhatComesToStand::WithNoPlan(&plans[0]), &plans[0]);
-    assert!(!no_plan.is_free(city, &none, ground));
+    assert!(!no_plan.is_free(on(city, &none), ground));
 }
 
 #[test]
@@ -106,8 +115,8 @@ fn a_body_keeps_off_the_way_of_somebody_who_walks() {
     )];
     let dawn = TakenGround::new(&plans, &[], &[]);
     assert!(
-        dawn.is_free(city, &AtDawn(&plans), ground),
+        dawn.is_free(on(city, &AtDawn(&plans)), ground),
         "he only passes"
     );
-    assert!(!dawn.lets_a_body_stand(city, &AtDawn(&plans), &[ground], ground));
+    assert!(!dawn.lets_a_body_stand(on(city, &AtDawn(&plans)), &[ground], ground));
 }

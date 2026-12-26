@@ -3,29 +3,48 @@
 
 use crate::graffiti::{Graffiti, GraffitiPlaces};
 use crate::sacks::{self, Sacks};
-use crate::taken::{AsWalked, AtDawn, TakenGround};
+use crate::taken::{AsWalked, Asked, AtDawn, TakenGround};
 use crate::{ground, litter};
 use base::{Cell, Rect, Vec2};
-use facts::{BodyOwner, CityMap, CityNow, EventPlan, Today, WorldMap};
+use facts::{BodyOwner, ChalkMarks, CityMap, CityNow, EventPlan, Today, WorldMap};
 use ports::{DaysPlans, TagNow, WhatComesToStand};
 use std::rc::Rc;
 
 /// The day's sacks and litter, and the run's tags.
+///
+/// **A day has two moments here, in this order**: `begin_the_day()` takes away what yesterday left, and `lay_the_day()`
+/// lays today's once the day's plans are placed. Whoever makes the plans tells each at once
+/// (`ports::Dressing::make_way_for()`), which between the two finds nothing that could be in its way.
 pub struct Dressing {
-    map: Rc<CityMap>,
+    shown: Rc<CityMap>,
+    whole: Rc<CityMap>,
     graffiti: Graffiti,
-    sacks: Option<Sacks>,
+    garbage: Option<Garbage>,
     litter: Vec<(&'static str, Vec2)>,
     /// The litter and then the sacks, kept as `laid()` answers.
     laid: Vec<(&'static str, Vec2)>,
 }
 
+/// The garbage of a day that is laid.
+struct Garbage {
+    sacks: Sacks,
+    /// Where a chalk mark may stand today, on the ground she walks.
+    marks: ChalkMarks,
+    /// The numbers of those outside what an authored scene shows: they keep their ground from the next one, and are
+    /// neither drawn nor solid.
+    unseen: Vec<usize>,
+}
+
 impl Dressing {
-    pub fn new(map: Rc<CityMap>) -> Self {
+    /// **An authored scene hands two maps of its city**: `shown`, with the scene's edges, which is what she walks in and
+    /// where the litter lies; and `whole`, that map's `CityMap::whole_city()`, on which a day's garbage is laid. Where
+    /// the scene ends is no wall, and garbage laid on `shown` would lean on it. In a run both are the one map there is.
+    pub fn new(shown: Rc<CityMap>, whole: Rc<CityMap>) -> Self {
         Self {
-            map,
+            shown,
+            whole,
             graffiti: Graffiti::default(),
-            sacks: None,
+            garbage: None,
             litter: Vec::new(),
             laid: Vec::new(),
         }
@@ -50,9 +69,27 @@ impl Dressing {
         self.graffiti.standing()
     }
 
-    /// Lays the litter and the sacks of `day` on the city, once the day's plans are placed: nothing lies on a plan,
-    /// before a way into a house (`kept_free`) or, for what is solid, on the wall where sheets are pasted
-    /// (`kept_open`, which counts from the day the large heaps come).
+    /// Takes away yesterday's garbage with its solid ground on `today`, and yesterday's litter; the tags stay. **The root
+    /// calls it as a day begins, with the clearing of yesterday's bodies (`Today::clear_day_obstructions()`) and before
+    /// the first plan of the day is made**: yesterday's garbage knows yesterday's plans by their numbers, and a plan of
+    /// today that it is told of would be asked under a number of the other list.
+    pub fn begin_the_day(&mut self, today: &mut Today) {
+        if let Some(garbage) = self.garbage.take() {
+            for (at, _) in garbage.sacks.placed() {
+                today.release_obstruction(BodyOwner::Garbage(at as u32));
+            }
+        }
+        self.litter.clear();
+        self.laid.clear();
+    }
+
+    /// Lays the litter and the garbage of `day` on the city, once `today` is painted for it and the day's `plans` are
+    /// placed. Asked again it lays them anew.
+    ///
+    /// **`kept_free` is all the ground no garbage touches**: the ways into the houses (`ports::Fronts::doorways()`)
+    /// *and* what shuts the streets today, the ground under each barrier, each crane and each road that is dug up.
+    /// Without the second, sacks lie under the barriers of a closed street. `kept_open` is the wall where sheets are
+    /// pasted (`ports::Fronts::sheet_ground()`), which only what is solid keeps off, from the day the large heaps come.
     pub fn lay_the_day(
         &mut self,
         today: &mut Today,
@@ -61,53 +98,63 @@ impl Dressing {
         kept_free: &[Rect],
         kept_open: &[Rect],
     ) {
-        self.take_away_the_sacks(today);
+        self.begin_the_day(today);
         let kept_open = if day >= sacks::LARGE_DAY {
             kept_open
         } else {
             &[]
         };
-        let mut sacks = Sacks::new(day, TakenGround::new(plans, kept_free, kept_open));
-        let city = CityNow {
-            map: &self.map,
+        let shown = CityNow {
+            map: &self.shown,
             today,
         };
-        let stretch = city.map.stretch();
+        let marks = ChalkMarks::of(shown);
+        let stretch = self.shown.stretch();
+        self.litter = match stretch {
+            Some(stretch) => litter::scene_litter(&stretch.litter),
+            None => litter::placed(shown, day, &marks)
+                .into_iter()
+                .filter(|&(_, at)| shows(&self.shown, at))
+                .collect(),
+        };
+        let city = CityNow {
+            map: &self.whole,
+            today,
+        };
+        // In a run the map she walks in is the whole city, and so are its marks.
+        let of_the_whole = (!Rc::ptr_eq(&self.shown, &self.whole)).then(|| ChalkMarks::of(city));
         let sites = match stretch {
             Some(stretch) => sacks::scene_sites(city, &stretch.props),
             None => sacks::sites_on(city, day),
         };
-        let out = sacks.put_out(city, &AtDawn(plans), &sites);
-        self.litter = match stretch {
-            Some(stretch) => litter::scene_litter(&stretch.litter),
-            None => litter::placed(city, day)
-                .into_iter()
-                .filter(|&(_, at)| !city.map.is_void(city.world_to_tile(at)))
-                .collect(),
+        let mut sacks = Sacks::new(day, TakenGround::new(plans, kept_free, kept_open));
+        let on = Asked {
+            city,
+            plans: &AtDawn(plans),
+            marks: of_the_whole.as_ref().unwrap_or(&marks),
+        };
+        let out = sacks.put_out(on, &sites);
+        let mut garbage = Garbage {
+            sacks,
+            marks,
+            unseen: Vec::new(),
         };
         for at in out {
-            write_on(today, &self.map, &sacks, at);
+            garbage.write_on(today, &self.whole, at);
         }
-        self.sacks = Some(sacks);
+        self.garbage = Some(garbage);
         self.list();
     }
 
-    fn take_away_the_sacks(&mut self, today: &mut Today) {
-        if let Some(sacks) = self.sacks.take() {
-            for (at, _) in sacks.placed() {
-                today.release_obstruction(BodyOwner::Garbage(at as u32));
-            }
-        }
-    }
-
     /// The tiles under the large heaps the last day of the run would put along the front walls, were nothing planned:
-    /// ground a day's plan is asked to keep off.
+    /// ground a day's plan is asked to keep off. Here `kept_free` is the ways into the houses alone, since it is asked
+    /// once, as the city is built, before any street is shut.
     pub fn before_a_large_heap(&self, today: &Today, kept_free: &[Rect]) -> Vec<Cell> {
-        if self.map.stretch().is_some() {
+        if self.shown.has_stretch() {
             return Vec::new();
         }
         let city = CityNow {
-            map: &self.map,
+            map: &self.shown,
             today,
         };
         let last = base::tuning::RUN_LENGTH_DAYS;
@@ -116,7 +163,12 @@ impl Dressing {
             .filter(|site| site.pile && site.wall == Cell::UP)
             .collect();
         let mut heaps = Sacks::new(last, TakenGround::new(&[], kept_free, &[]));
-        heaps.put_out(city, &AtDawn(&[]), &piles);
+        let on = Asked {
+            city,
+            plans: &AtDawn(&[]),
+            marks: &ChalkMarks::of(city),
+        };
+        heaps.put_out(on, &piles);
         heaps
             .placed()
             .filter(|(_, placed)| placed.stops_her())
@@ -126,29 +178,40 @@ impl Dressing {
 
     fn list(&mut self) {
         self.laid.clone_from(&self.litter);
-        if let Some(sacks) = &self.sacks {
-            let map = &self.map;
+        if let Some(garbage) = &self.garbage {
             self.laid.extend(
-                sacks
+                garbage
+                    .sacks
                     .placed()
-                    .filter(|(_, placed)| !map.is_void(map.grid().tile_at(placed.at)))
+                    .filter(|(at, _)| !garbage.unseen.contains(at))
                     .map(|(_, placed)| (placed.picture(), placed.at)),
             );
         }
     }
 }
 
-/// A solid heap is ground nobody walks through while it stands.
-fn write_on(today: &mut Today, map: &CityMap, sacks: &Sacks, at: usize) {
-    let Some((_, placed)) = sacks.placed().find(|&(other, _)| other == at) else {
-        return;
-    };
-    if placed.stops_her() && !map.is_void(map.grid().tile_at(placed.at)) {
-        today.obstruct_tiles(
-            BodyOwner::Garbage(at as u32),
-            &placed.tiles_under(map.grid()),
-            true,
-        );
+/// Whether `at` is in what `map` shows of its city: the stretch of a scene that lays one, whether or not its edges
+/// stand, or the window of one that shows its city through a window.
+fn shows(map: &CityMap, at: Vec2) -> bool {
+    let tile = map.grid().tile_at(at);
+    if map.has_stretch() {
+        return map.in_stretch(tile);
+    }
+    !map.shows_a_part() || map.scene().is_none_or(|scene| scene.window.has_cell(tile))
+}
+
+impl Garbage {
+    /// Has the thing `at` be seen on the ground that `map` shows. A solid heap there is ground nobody walks through.
+    fn write_on(&mut self, today: &mut Today, map: &CityMap, at: usize) {
+        let Some((_, placed)) = self.sacks.placed().find(|&(other, _)| other == at) else {
+            return;
+        };
+        if !shows(map, placed.at) {
+            self.unseen.push(at);
+        } else if placed.stops_her() {
+            let tiles = placed.tiles_under(map.grid());
+            today.obstruct_tiles(BodyOwner::Garbage(at as u32), &tiles, true);
+        }
     }
 }
 
@@ -171,19 +234,24 @@ impl ports::Dressing for Dressing {
         plans: &dyn DaysPlans,
         today: &mut Today,
     ) {
-        let Some(sacks) = &mut self.sacks else {
+        let Some(garbage) = &mut self.garbage else {
             return;
         };
-        let city = CityNow {
-            map: &self.map,
-            today,
+        let on = Asked {
+            city: CityNow {
+                map: &self.shown,
+                today,
+            },
+            plans: &AsWalked(plans),
+            marks: &garbage.marks,
         };
-        let (gone, new) = sacks.make_way_for(city, &AsWalked(plans), what, what.plan(plans));
+        let (gone, new) = garbage.sacks.make_way_for(on, what, what.plan(plans));
         for &at in &gone {
             today.release_obstruction(BodyOwner::Garbage(at as u32));
         }
+        garbage.unseen.retain(|at| !gone.contains(at));
         for at in new {
-            write_on(today, &self.map, sacks, at);
+            garbage.write_on(today, &self.shown, at);
         }
         if !gone.is_empty() {
             self.list();
