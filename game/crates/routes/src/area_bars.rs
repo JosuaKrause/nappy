@@ -155,6 +155,3 @@ impl AreaBars {
         true
     }
 }
-
-#[cfg(test)]
-mod tests;

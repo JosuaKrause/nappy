@@ -11,6 +11,7 @@ use rows::tutorial_lessons::Layout;
 const NEAR_SIDE_COST: i64 = 10_000;
 
 /// A lesson walk's streets as its line is laid on them.
+#[derive(Clone)]
 pub(crate) struct LineGround<'a> {
     pub map: &'a CityMap,
     pub home: &'a Segment,
@@ -69,7 +70,9 @@ impl LineGround<'_> {
             let before = index.checked_sub(1);
             let arriving = match before {
                 Some(before) => self.streets[before].corner_at(sides[before], junction),
-                None => self.home.corner_at(self.map.side_of_the_door(), junction),
+                None => self
+                    .home
+                    .corner_at(self.map.side_of_the_door(self.home), junction),
             };
             if self.layout.is_crossed_onto(index as i64) {
                 if side_at(street, arriving) == *side {
@@ -155,6 +158,3 @@ fn side_at(street: &Segment, corner: Cell) -> i64 {
         corner.x
     })
 }
-
-#[cfg(test)]
-mod tests;

@@ -6,6 +6,8 @@
 //! drawn comes from a stream of its own, by the city's seed and the day.
 
 mod area_bars;
+#[cfg(test)]
+mod drawn;
 mod found_corridor;
 mod growing;
 mod growth_graph;

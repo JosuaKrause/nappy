@@ -42,6 +42,3 @@ impl LessonRoutes for LaidWalks {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

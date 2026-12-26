@@ -337,11 +337,10 @@ impl CityMap {
             .expect("the generator puts the home where its doorstep is on a street")
     }
 
-    /// The side of the doorstep's street her front door is on, as a place in `StreetLattice::sidewalk_bands()`: 0 for the
+    /// The side of `home`, the doorstep's street, her front door is on, as a place in `StreetLattice::sidewalk_bands()`: 0 for the
     /// upper or the left sidewalk.
-    pub fn side_of_the_door(&self) -> i64 {
+    pub fn side_of_the_door(&self, home: &Segment) -> i64 {
         let door = self.home_tile_rect().center();
-        let home = self.home_street();
         let street = home.tile_rect().center();
         let is_on_the_first = if home.is_horizontal() {
             door.y < street.y

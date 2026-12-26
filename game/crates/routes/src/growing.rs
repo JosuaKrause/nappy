@@ -37,13 +37,25 @@ const LONGEST_WALK: i64 = 20_000;
 /// **Its routes run up to and along the parks and may take an alley**, unlike a day's: it is a witness of what can be
 /// reached, and one grown by a day's rules would move every barrier of every city.
 pub fn routes_for_the_run(city: CityNow<'_>) -> RouteTree {
-    grow(city, REFERENCE_DAY, None, true)
+    grow(
+        city,
+        REFERENCE_DAY,
+        None,
+        true,
+        draws_of(city, REFERENCE_DAY),
+    )
 }
 
 /// The routes of `day` on the ground as `city` has it, before its closures are chosen. `tutorial` is the walk of a
 /// lesson day: its park's branch is that walk, and no other branch uses the walk's ground past its first street.
 pub fn routes_for_day(city: CityNow<'_>, day: i64, tutorial: Option<&TutorialRoute>) -> RouteTree {
-    grow(city, day, tutorial, false)
+    grow(city, day, tutorial, false, draws_of(city, day))
+}
+
+/// The stream of the routes alone, so that whoever draws a day's map later gets the tree the day was planned on.
+fn draws_of(city: CityNow<'_>, day: i64) -> Random {
+    let seed = city.map.city_seed();
+    Random::new(hash_text(&format!("routes:{seed}:{day}")))
 }
 
 fn grow(
@@ -51,9 +63,9 @@ fn grow(
     day: i64,
     tutorial: Option<&TutorialRoute>,
     is_the_witness: bool,
+    mut draws: Random,
 ) -> RouteTree {
     let map = city.map;
-    let mut draws = Random::new(hash_text(&format!("routes:{}:{day}", map.city_seed())));
     let door = map.grid().tile_at(map.doorstep_world_position());
     let home = map.street_network().segment_containing(door);
     // Without the posts of a precinct: they stand in her way and not in a route's.

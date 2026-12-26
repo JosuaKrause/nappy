@@ -642,7 +642,7 @@ impl TutorialRoute {
             };
             let mut corners = Vec::new();
             if index == 0 {
-                corners.push(home.corner_at(map.side_of_the_door(), *junction));
+                corners.push(home.corner_at(map.side_of_the_door(home), *junction));
             } else {
                 corners.push(side_of(index - 1));
             }
