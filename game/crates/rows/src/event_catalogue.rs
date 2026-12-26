@@ -327,12 +327,12 @@ impl EventCatalogue {
     /// **How this catalogue plays every charger's warning and notice**: what its rows are built from, and what
     /// a door's crossing warns for (`EventManager` hands `CheckpointController` its `warning()`).
     pub fn charger_timing(&self) -> ChargerTiming {
-        todo!()
+        self.chargers.clone()
     }
 
     /// How the streets these rows stand on are laid out: the lattice a map for them is made with.
     pub fn lattice(&self) -> &Rc<StreetLattice> {
-        todo!()
+        &self.lattice
     }
 
     /// Every heat level a run can reach. Progress runs 0..`RESISTANCE_GOAL`; a task completed past the goal

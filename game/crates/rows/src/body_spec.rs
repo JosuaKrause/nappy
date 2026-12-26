@@ -230,12 +230,12 @@ impl BodySpec {
     /// A shape drawn and cast as a shadow, with nothing solid under it: a row with a look that stops nobody, a
     /// car that drives.
     pub fn footprint(shape: GroundShape) -> Self {
-        todo!()
+        Self { shape: Some(shape), solid: false, shape_up: None, vehicles: Default::default(), fills_as: "", loops_as: "", row_on_the_road: "", pieces: Default::default(), people_beside: Default::default(), solid_when: SolidWhen::Always, stands_as: StandsAs::Undeclared, when_it_stops: WhenItStops::Undeclared, lie: Lie::AsItFaces, is_walked_into: false, keeps_off_tree_pits: false, span: Span::None, laid: Default::default(), solid_reach: 0.0 }.made()
     }
 
     /// A solid body of `shape`: she is stopped by it, and its reach is the shape's.
     pub fn solid(shape: GroundShape) -> Self {
-        todo!()
+        Self { shape: Some(shape), solid: true, shape_up: None, vehicles: Default::default(), fills_as: "", loops_as: "", row_on_the_road: "", pieces: Default::default(), people_beside: Default::default(), solid_when: SolidWhen::Always, stands_as: StandsAs::Undeclared, when_it_stops: WhenItStops::Undeclared, lie: Lie::AsItFaces, is_walked_into: false, keeps_off_tree_pits: false, span: Span::None, laid: Default::default(), solid_reach: 0.0 }.made()
     }
 
     /// **A solid vehicle on the ground its model stands on** (`VehicleFootprint::of()`), a rectangle as seen on
@@ -275,7 +275,9 @@ impl BodySpec {
     /// which the sidewalk holds the front, and the burnt-out cars of a hard seal. What the day's rules clear
     /// for it stays its own shape's.
     pub fn drawn_as(&self, these: &[&'static str]) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.vehicles = these.to_vec();
+        next.made()
     }
 
     /// **The same parked vehicle with a row of things on the road beside the curb**, along its street side: the
@@ -283,7 +285,9 @@ impl BodySpec {
     /// stopped by the row as by the vehicle; a car's lane stays open, since its line and its sides pass the row
     /// (`StandingPiece::leaves_its_lane_open()`).
     pub fn with_a_row_on_the_road(&self, named: &'static str) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.row_on_the_road = named;
+        next.made()
     }
 
     /// The same body standing as `shape`, every other thing it says kept (solid stays solid, a footprint a
@@ -291,14 +295,24 @@ impl BodySpec {
     /// an alley's mouth wall), and a row of a different shape. A body given a shape of its own takes its length
     /// from no street.
     pub fn reshaped(&self, shape: GroundShape) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.shape = Some(shape);
+        next.shape_up = None;
+        next.vehicles = Default::default();
+        next.fills_as = "";
+        next.loops_as = "";
+        next.row_on_the_road = "";
+        next.span = Span::None;
+        next.made()
     }
 
     /// The same body, as long as the street it stands on is wide, in the way `span` says (`on_a_street_of()`):
     /// the shape it carries is the one for the street it is written for, and a plan fits it to the street it
     /// stands on.
     pub fn spanning(&self, span: Span) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.span = span;
+        next.made()
     }
 
     /// **The same body at the length a street of `street`'s width gives it**: a band of half the street less a
@@ -317,7 +331,7 @@ impl BodySpec {
 
     /// Which part of its street it takes its length from.
     pub fn spans(&self) -> Span {
-        todo!()
+        self.span.clone()
     }
 
     /// Whether it takes its length from the road alone (`Span::Road`: a door's boom, the road's barrier of a
@@ -329,7 +343,9 @@ impl BodySpec {
 
     /// The same body solid in `pieces` only, inside its own shape and nowhere else.
     pub fn in_pieces(&self, pieces: &[BodyPiece]) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.pieces = pieces.to_vec();
+        next.made()
     }
 
     /// **The same body with somebody standing at each of `people` beside it**: she is stopped by them as by it,
@@ -337,75 +353,103 @@ impl BodySpec {
     /// (`EventSpawner::footprint_of()`). What is asked of the body's own reach (`solid_reach()`) knows nothing
     /// of them.
     pub fn with_people_beside(&self, people: &[BodyPiece]) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.people_beside = people.to_vec();
+        next.made()
     }
 
     /// The same body, solid once its notice ends rather than from its first frame.
     pub fn once_it_starts(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.solid_when = SolidWhen::OnceItStarts;
+        next.made()
     }
 
     /// The same body, a boom's: solid only while it is lowered.
     pub fn while_lowered(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.solid_when = SolidWhen::WhileLowered;
+        next.made()
     }
 
     /// The same body, somebody a walker walks through while it stands.
     pub fn walked_through(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.stands_as = StandsAs::Somebody;
+        next.made()
     }
 
     /// The same body, something a walker walks round while it stands.
     pub fn walked_round(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.stands_as = StandsAs::Something;
+        next.made()
     }
 
     /// The same body, nothing a walker meets on the ground.
     pub fn unmet(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.stands_as = StandsAs::Nothing;
+        next.made()
     }
 
     /// The same body, parked once it stands.
     pub fn parked(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.when_it_stops = WhenItStops::Parks;
+        next.made()
     }
 
     /// The same body, going on once it stands.
     pub fn going_on(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.when_it_stops = WhenItStops::GoesOn;
+        next.made()
     }
 
     /// The same body, of somebody who walks and is no danger to touch: **she bumps into him as into a walker of
     /// the crowd** (`EventBump`), moved apart and startled, and he is never solid.
     pub fn walked_into(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.is_walked_into = true;
+        next.made()
     }
 
     /// **The same body, one that keeps off a street tree's pit as it keeps off a fixture's foot**
     /// (`FixtureGroundRule`): a roadblock's barriers, which would otherwise stand round a trunk at the curb. A
     /// parked vehicle keeps off both without saying so.
     pub fn keeping_off_tree_pits(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.keeps_off_tree_pits = true;
+        next.made()
     }
 
     /// The same body, drawn as a spread across its street.
     pub fn as_a_spread(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.lie = Lie::Spread;
+        next.made()
     }
 
     /// The same body, standing along its street without being drawn as a spread.
     pub fn along_its_street(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.lie = Lie::Along;
+        next.made()
     }
 
     /// The same body, lying across its street.
     pub fn across_its_street(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.lie = Lie::Across;
+        next.made()
     }
 
     /// The same body, a vehicle parked along its street, headed the way its lane's traffic goes.
     pub fn parked_along_its_street(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.lie = Lie::ParkedAlong;
+        next.made()
     }
 
     /// Whether it has a body at all: something she is stopped by, rather than a figure she walks up to or a
@@ -417,20 +461,20 @@ impl BodySpec {
     /// Its ground shape: the datum its shadow and its solid body are both derived from, or `None` for a row
     /// with no picture.
     pub fn ground_shape(&self) -> Option<GroundShape> {
-        todo!()
+        self.shape.clone()
     }
 
     /// Whether it is solid on the rectangle its model covers as seen on its street: a parked vehicle
     /// (`vehicle()`), what fills its sidewalk (`filling_a_sidewalk()`) or what shuts its whole street
     /// (`filling_a_street()`).
     pub fn stands_on_its_ground(&self) -> bool {
-        todo!()
+        self.shape_up.is_some()
     }
 
     /// What it stands as where it fills its sidewalk, by its name in `SidewalkFilling`; empty for every other
     /// body.
     pub fn fills_as(&self) -> &'static str {
-        todo!()
+        self.fills_as
     }
 
     /// Whether it fills its sidewalk and keeps to its house (`SidewalkFilling::keeps_to_its_house()`).
@@ -448,18 +492,18 @@ impl BodySpec {
     /// What it stands as where it shuts its street from house to house, by its name in `StreetLoop`; empty for
     /// every other body.
     pub fn loops_as(&self) -> &'static str {
-        todo!()
+        self.loops_as
     }
 
     /// The vehicles it may be drawn as, by the names of `VehicleFootprint`, one of them once it stands on a
     /// street (`EventDef::on_the_street_at()`); empty for every body that is no vehicle's.
     pub fn vehicles(&self) -> &[&'static str] {
-        todo!()
+        &self.vehicles
     }
 
     /// What stands on the road along its street side, by its name in `VehicleFootprint`; empty for none.
     pub fn row_on_the_road(&self) -> &'static str {
-        todo!()
+        self.row_on_the_road
     }
 
     /// How far its body reaches from its middle along its street, one running up the screen where `runs_up`:
@@ -492,7 +536,7 @@ impl BodySpec {
     /// comes to rest (`EventDef::validate()`'s lethal-radius check) asks this; anything clearing or spacing
     /// ground asks `obstructs_within()`.
     pub fn solid_reach(&self) -> f64 {
-        todo!()
+        self.solid_reach
     }
 
     /// **How near its middle her own middle can come, less her body**: `solid_reach()` for every body but a
@@ -540,22 +584,22 @@ impl BodySpec {
     /// carrying its shape. The one form a live event's body (`EventBody`), its shadow and `BodyStance`'s layout
     /// of a body (`pieces_at()`) are built from.
     pub fn pieces(&self) -> &[BodyPiece] {
-        todo!()
+        &self.laid
     }
 
     /// The pieces it declared, none for a body that is one piece at the origin.
     pub fn declared_pieces(&self) -> Vec<BodyPiece> {
-        todo!()
+        self.pieces.clone()
     }
 
     /// Who stands beside it and stops her, each a piece at his feet; nobody for almost every row.
     pub fn people_beside(&self) -> &[BodyPiece] {
-        todo!()
+        &self.people_beside
     }
 
     /// When its body is solid to her: from its first frame, once it starts, or while a boom's arm is down.
     pub fn solid_from(&self) -> SolidWhen {
-        todo!()
+        self.solid_when.clone()
     }
 
     /// Whether it is a door's boom, solid only while lowered.
@@ -576,7 +620,7 @@ impl BodySpec {
 
     /// Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
     pub fn is_bumped_into(&self) -> bool {
-        todo!()
+        self.is_walked_into
     }
 
     /// Whether it says what a walker takes it for (every row does; `EventDef::validate()` asks).
@@ -598,7 +642,7 @@ impl BodySpec {
     /// How it lies on its street: as a spread across it, along it, across it, parked along it with its lane's
     /// traffic, or as it faces.
     pub fn lies(&self) -> Lie {
-        todo!()
+        self.lie.clone()
     }
 
     /// **How wide its body's picture is drawn along its run, in px**: twice its reach, **floored at**

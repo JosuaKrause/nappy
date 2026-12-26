@@ -34,17 +34,23 @@ impl Aftermath {
 
     /// The same aftermath leaving the scar `id` on the run.
     pub fn scarring(&self, id: &'static str) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.scar = id;
+        next
     }
 
     /// The same aftermath spawning `row` where this one goes off.
     pub fn then(&self, row: &Rc<EventDef>) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.on_finish = Some(row.clone());
+        next
     }
 
     /// The same aftermath calling in row `id` the moment this one is first seen.
     pub fn calling_in(&self, id: &'static str) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.on_sight = id;
+        next
     }
 
     /// The id of the row it leaves where it goes off (`then()`), or "" for none.
@@ -54,18 +60,18 @@ impl Aftermath {
 
     /// The row it leaves where it goes off (`then()`), or `None` for none.
     pub fn left_behind(&self) -> Option<Rc<EventDef>> {
-        todo!()
+        self.on_finish.clone()
     }
 
     /// The id of the row it calls in the moment it is first seen (`calling_in()`), or "" for one that calls
     /// none.
     pub fn calls_in(&self) -> &'static str {
-        todo!()
+        self.on_sight
     }
 
     /// The id of the scar it leaves on the run (`scarring()`), or "" for none.
     pub fn scar_id(&self) -> &'static str {
-        todo!()
+        self.scar
     }
 
     /// Whether the scar it leaves is the one `scar_id` names.

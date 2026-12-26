@@ -182,27 +182,27 @@ impl VehicleKit {
 
     /// The vehicle's name, which its pictures are named by, and its ground in `VehicleFootprint::of()`.
     pub fn name(&self) -> &'static str {
-        todo!()
+        self.name
     }
 
     /// The look of the row that is drawn with it.
     pub fn look(&self) -> event_def::Look {
-        todo!()
+        self.look.clone()
     }
 
     /// The atlas group that holds its pictures and its shadows.
     pub fn page(&self) -> &'static str {
-        todo!()
+        self.page
     }
 
     /// Whether it drives, its body and its wheels apart, or only stands, in one picture.
     pub fn drives(&self) -> bool {
-        todo!()
+        self.drives
     }
 
     /// The ways it has pictures for, as words of `EIGHT_WAYS`.
     pub fn headings(&self) -> Vec<&'static str> {
-        todo!()
+        self.ways.clone()
     }
 
     /// The picture that stands for it at any size, in a badge or a thought: its side.
@@ -249,12 +249,12 @@ impl VehicleKit {
 
     /// The point of `shadow()`'s canvas that lies on the middle of the vehicle's ground line.
     pub fn ground_point_on_the_shadow(&self) -> Vec2 {
-        todo!()
+        self.ground_point_on_the_shadow
     }
 
     /// The empty rows below what each view draws, by view, as `ModelledVehicle` takes them.
     pub fn canvas_margins(&self) -> &OrderedMap<&'static str, f64> {
-        todo!()
+        &self.canvas_margins
     }
 
     /// The round of the person who works at it, one step after another and then over again, where it is a set

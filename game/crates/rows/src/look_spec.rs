@@ -105,32 +105,44 @@ impl LookSpec {
 
     /// The same look, standing in `picture` while it warns.
     pub fn warning_as(&self, picture: WarningPicture) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.warning_picture = picture;
+        next
     }
 
     /// The same look with no shadow put down under its body.
     pub fn casting_no_shadow(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.casts_a_shadow = false;
+        next
     }
 
     /// The same look drawing something it trails up to `reach` px behind its body.
     pub fn trailing(&self, reach: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.trails_behind = reach;
+        next
     }
 
     /// The same look, a rider of it drawn as the pelican about one time in 400.
     pub fn maybe_a_pelican(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.may_be_a_pelican = true;
+        next
     }
 
     /// The same look, the sky lighting up as it goes off.
     pub fn flashing_as_it_goes_off(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.flashes = true;
+        next
     }
 
     /// The same look, its picture drawn only in its screen-edge badge and nothing of it in the world.
     pub fn drawn_only_in_its_badge(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.only_in_its_badge = true;
+        next
     }
 
     /// The same look, drawn in one of `count` pictures of the same thing.
@@ -147,12 +159,14 @@ impl LookSpec {
     /// (`PlanBuilder::parked_heading()`): the man with the leaf blower, who sweeps the tube over the sidewalk
     /// ahead of him and not over the road.
     pub fn facing_along_its_street(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.along_its_street = true;
+        next
     }
 
     /// The picture it is drawn as, which is the silhouette its badge carries (`EventPictures::icon_for()`).
     pub fn picture(&self) -> event_def::Look {
-        todo!()
+        self.picture.clone()
     }
 
     /// **Whether anything of it is drawn in the world**: not for a row with no picture
@@ -167,28 +181,28 @@ impl LookSpec {
     /// The picture it stands in while it warns, whose largest decides whether its warning would stand in her
     /// view.
     pub fn warning_picture(&self) -> WarningPicture {
-        todo!()
+        self.warning_picture.clone()
     }
 
     /// Whether a shadow is put down under its body.
     pub fn casts_a_shadow(&self) -> bool {
-        todo!()
+        self.casts_a_shadow
     }
 
     /// How far behind its body, in px, it draws something it trails: 0 for a look that trails nothing.
     pub fn trails_behind(&self) -> f64 {
-        todo!()
+        self.trails_behind
     }
 
     /// Whether a rider of it may be the run's one pelican: the cyclist, which is the only row that draws from
     /// the run's pelican bag.
     pub fn may_be_drawn_as_a_pelican(&self) -> bool {
-        todo!()
+        self.may_be_a_pelican
     }
 
     /// Whether the sky lights up as it goes off: the escape city's explosion.
     pub fn flashes_as_it_goes_off(&self) -> bool {
-        todo!()
+        self.flashes
     }
 
     /// **Which of its pictures a thing of this look standing on `tile` is drawn in**: a number from 0 to one
@@ -202,7 +216,7 @@ impl LookSpec {
 
     /// Whether it stands facing along its street.
     pub fn faces_along_its_street(&self) -> bool {
-        todo!()
+        self.along_its_street
     }
 
     /// The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).

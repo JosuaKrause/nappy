@@ -106,17 +106,17 @@ impl RouteSpec {
 
     /// Whether it moves along a route of its own.
     pub fn moves(&self) -> bool {
-        todo!()
+        self.moves
     }
 
     /// How fast it moves, in px/s, or 0 for a row that stays where it is placed.
     pub fn speed(&self) -> f64 {
-        todo!()
+        self.speed
     }
 
     /// How its route is built.
     pub fn kind(&self) -> Kind {
-        todo!()
+        self.kind.clone()
     }
 
     /// The most tiles a route runs along its street, one running up the screen or one across it.
@@ -126,11 +126,11 @@ impl RouteSpec {
 
     /// Whether it walks its route to and fro rather than once.
     pub fn paces_a_beat(&self) -> bool {
-        todo!()
+        self.paces
     }
 
     /// Whether it stops where its route ends and stands there for the rest of the day.
     pub fn parks_where_it_arrives(&self) -> bool {
-        todo!()
+        self.parks
     }
 }

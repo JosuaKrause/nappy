@@ -36,31 +36,35 @@ impl HoldSpec {
 
     /// The same hold, starting when she is within `past_its_edge` px of the row's solid edge.
     pub fn from(&self, past_its_edge: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.past_its_edge = past_its_edge;
+        next
     }
 
     /// The same hold, armed again once she has been let out and has walked away.
     pub fn again(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.again = true;
+        next
     }
 
     /// Whether it holds her at all.
     pub fn detains_her(&self) -> bool {
-        todo!()
+        self.seconds > 0.0
     }
 
     /// How long a hold lasts, in seconds, or 0 for a row that holds nobody.
     pub fn detains_for(&self) -> f64 {
-        todo!()
+        self.seconds
     }
 
     /// How far past the row's solid edge she has to come for a hold to start, in px.
     pub fn past_its_edge(&self) -> f64 {
-        todo!()
+        self.past_its_edge
     }
 
     /// Whether it is armed again once she has been let out and has walked away.
     pub fn detains_again(&self) -> bool {
-        todo!()
+        self.again
     }
 }

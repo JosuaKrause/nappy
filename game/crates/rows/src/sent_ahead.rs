@@ -29,11 +29,11 @@ impl SentAhead {
     /// **Warned of first in the lane beside her** (the convoy): its badge alone for its own second, then
     /// created just out of sight up the lane ahead of her, as day 13's column is, driving toward her.
     pub fn warned_first() -> Self {
-        todo!()
+        Self { warned: true }
     }
 
     /// Whether it is warned of first.
     pub fn is_warned_first(&self) -> bool {
-        todo!()
+        self.warned
     }
 }

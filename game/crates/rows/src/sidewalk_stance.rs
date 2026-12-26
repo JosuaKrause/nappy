@@ -96,18 +96,18 @@ impl SidewalkStance {
 
     /// Where the middle of the body is, in px from the street's low edge.
     pub fn middle_px(&self) -> f64 {
-        todo!()
+        self.middle
     }
 
     /// How much is free between the body and the low edge of its sidewalk, the one up the screen or to the
     /// left, in px; under zero where the body reaches past it.
     pub fn free_low(&self) -> f64 {
-        todo!()
+        self.free_low
     }
 
     /// The same toward the high edge, down the screen or to the right.
     pub fn free_high(&self) -> f64 {
-        todo!()
+        self.free_high
     }
 
     /// The wider of the two strips the body leaves, in px.
@@ -128,7 +128,7 @@ impl SidewalkStance {
     /// on the upper sidewalk, the one at the curb on the lower. A body that leaves a lane she fits through
     /// (`EventDef::leaves_a_lane()`) shuts none.
     pub fn lanes_she_cannot_pass(&self) -> Vec<i64> {
-        todo!()
+        self.lanes_shut.clone()
     }
 
     /// **How far up the screen its solid body reaches past its footprint**: on a street running across, all a
@@ -136,11 +136,11 @@ impl SidewalkStance {
     /// since its drawn body hides that strip and nobody is to squeeze through where nothing shows a way. 0 for
     /// every other body.
     pub fn hidden_behind(&self) -> f64 {
-        todo!()
+        self.hidden_behind
     }
 
     /// How far the body stands from the middle of the tile it was placed on, in px.
     pub fn moved_px(&self) -> f64 {
-        todo!()
+        self.moved
     }
 }

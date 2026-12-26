@@ -59,92 +59,111 @@ impl FieldSpec {
     /// A field peaking at `peak` per second at its centre, holding out to `inner` and fallen to nothing at
     /// `outer`, on the catalogue's own curve.
     pub fn of(peak: f64, inner: f64, outer: f64) -> Self {
-        todo!()
+        Self { peak, inner, outer, core_rate: 0.0, core_reach: 0.0, pulse: 0.0, swell: 1.0, passes_walls: false, one_barrier: false, from_its_centre: false, silent: 0.0 }.made()
     }
 
     /// The same field with a louder core: `rate` per second out to its inner radius, fallen to nothing at
     /// `reach`.
     pub fn with_a_core(&self, rate: f64, reach: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.core_rate = rate;
+        next.core_reach = reach;
+        next.made()
     }
 
     /// The same field beating once every `seconds`.
     pub fn pulsing_every(&self, seconds: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.pulse = seconds;
+        next.made()
     }
 
     /// The same field whose peak reaches `multiplier` times itself by the end of the row's duration.
     pub fn swelling_by(&self, multiplier: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.swell = multiplier;
+        next.made()
     }
 
     /// The same field reaching her through every wall.
     pub fn through_walls(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.passes_walls = true;
+        next.made()
     }
 
     /// The same field counted as one barrier with the others of its kind.
     pub fn as_one_barrier(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.one_barrier = true;
+        next.made()
     }
 
     /// The same field priced from its centre rather than its body.
     pub fn from_its_centre(self) -> Self {
-        todo!()
+        let mut next = self;
+        next.from_its_centre = true;
+        next.made()
     }
 
     /// The same field at another peak rate: the copy the resistance's heat makes of a pressing row.
     pub fn at_peak(&self, rate: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.peak = rate;
+        next.made()
     }
 
     /// The same field holding at full out to `inner` before it starts to fall.
     pub fn holding_to(&self, inner: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.inner = inner;
+        next.made()
     }
 
     /// The same field reaching out to `outer`: the copy the resistance's heat makes of a hunting row, widened
     /// to where it notices her.
     pub fn reaching(&self, outer: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.outer = outer;
+        next.made()
     }
 
     /// Whether it is a field at all (a peak above zero): a silent body bills nothing round it, so standing
     /// clear of it is standing clear of its body.
     pub fn has_a_field(&self) -> bool {
-        todo!()
+        self.peak > 0.0
     }
 
     /// The peak rate at its centre, before a swell, a pulse or a phase moves it, or 0 for a row with no field:
     /// what the share it emits now is measured against.
     pub fn peak(&self) -> f64 {
-        todo!()
+        self.peak
     }
 
     /// How far from its centre its core reaches (its inner radius): the span a dog walker's dog is led ahead at
     /// is a share of it.
     pub fn core_within(&self) -> f64 {
-        todo!()
+        self.inner
     }
 
     /// How far from its centre it reaches her at all (its outer radius): where the badge measures the gap to.
     pub fn heard_within(&self) -> f64 {
-        todo!()
+        self.outer
     }
 
     /// The rate of the louder core, or 0 for a field with none.
     pub fn core_rate(&self) -> f64 {
-        todo!()
+        self.core_rate
     }
 
     /// Where the louder core has fallen to nothing, or 0 for a field with none.
     pub fn core_reach(&self) -> f64 {
-        todo!()
+        self.core_reach
     }
 
     /// How many seconds one beat of its pulse lasts, or 0 for a field that does not pulse.
     pub fn pulses_every(&self) -> f64 {
-        todo!()
+        self.pulse
     }
 
     /// How far into a beat of its pulse it is at `age`, 0 to 1: quietest at 0 and loudest at 0.5. 0 for a field
@@ -155,17 +174,17 @@ impl FieldSpec {
 
     /// Whether what it lands on her ignores every wall between, where every other field stops at one.
     pub fn passes_walls(&self) -> bool {
-        todo!()
+        self.passes_walls
     }
 
     /// Whether several of it count as the strongest one only.
     pub fn counts_as_one_barrier(&self) -> bool {
-        todo!()
+        self.one_barrier
     }
 
     /// Whether it is priced from its centre rather than from the body it stands in.
     pub fn is_priced_from_its_centre(&self) -> bool {
-        todo!()
+        self.from_its_centre
     }
 
     /// **The peak of the field at its centre**, before a phase damps it: its peak, swelled toward its
@@ -223,6 +242,6 @@ impl FieldSpec {
     /// **Not the row's `field_reach()`**, which is the field's own extent for the planners; this is the looser
     /// figure nothing can be past and still charge her.
     pub fn silent_beyond(&self) -> f64 {
-        todo!()
+        self.silent
     }
 }

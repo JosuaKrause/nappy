@@ -42,21 +42,21 @@ impl FlockSpec {
     /// Whether its creatures keep to the ground (`on_the_ground()`): no lift, no climb, standing through the
     /// event's beat and leaving in a file behind the group's middle.
     pub fn keeps_to_the_ground(&self) -> bool {
-        todo!()
+        self.on_the_ground
     }
 
     /// Whether it is a flock of bodies wheeling over one place.
     pub fn is_a_flock(&self) -> bool {
-        todo!()
+        self.count > 0
     }
 
     /// How many creatures it is, or 0 for a row that is one body.
     pub fn count(&self) -> i64 {
-        todo!()
+        self.count
     }
 
     /// How far from the middle the creatures spread, in px.
     pub fn spread(&self) -> f64 {
-        todo!()
+        self.spread
     }
 }

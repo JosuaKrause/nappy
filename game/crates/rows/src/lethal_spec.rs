@@ -31,7 +31,7 @@ impl LethalSpec {
 
     /// A place that ends her day at the core of its own field.
     pub fn at_its_core() -> Self {
-        todo!()
+        Self { ends_the_day: true, reach: 0.0 }
     }
 
     /// A place that ends her day within `reach`, in px, where that is not its field's own core.
@@ -41,7 +41,7 @@ impl LethalSpec {
 
     /// Whether walking into its reach ends her day.
     pub fn ends_the_day(&self) -> bool {
-        todo!()
+        self.ends_the_day
     }
 
     /// The distance its catch is measured from, given the `core` of the field it stands in: its own reach where

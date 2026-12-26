@@ -46,28 +46,28 @@ impl TakeSpec {
     /// How near the place he gets out a passer-by must stand, whole in her view, for the van to stop for him,
     /// in px.
     pub fn stops_within(&self) -> f64 {
-        todo!()
+        self.stops_within
     }
 
     /// How near him, when his second ends, a passer-by must stand for him to run at it, and how far from him
     /// the one he runs at may get before they are no longer his, in px.
     pub fn grabs_within(&self) -> f64 {
-        todo!()
+        self.grabs_within
     }
 
     /// How fast he runs at a passer-by, in px/s. The walk back with the one he holds is his own departure pace
     /// (`EventDef::departure_speed()`).
     pub fn runs_at(&self) -> f64 {
-        todo!()
+        self.runs_at
     }
 
     /// How near him a passer-by is when he has it, in px.
     pub fn contact(&self) -> f64 {
-        todo!()
+        self.contact
     }
 
     /// How long he runs at a passer-by before he walks back with nobody, in seconds.
     pub fn gives_up_after(&self) -> f64 {
-        todo!()
+        self.gives_up_after
     }
 }

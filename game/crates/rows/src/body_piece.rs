@@ -61,7 +61,7 @@ impl BodyPiece {
 
     /// Whether its spine is the row's own on its street (`whole()`). Any other lies as it is seen.
     pub fn lies_as_its_street(&self) -> bool {
-        todo!()
+        self.lies_as_its_street
     }
 
     /// The furthest it reaches from the scene's own middle, on the worse of the two streets: what

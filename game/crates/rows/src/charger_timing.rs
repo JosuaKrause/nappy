@@ -36,14 +36,14 @@ pub struct ChargerTiming {
 impl ChargerTiming {
     /// A timing warning for `warning` seconds with every notice radius at `reach` times its written one.
     pub fn of(warning: f64, reach: f64) -> Self {
-        todo!()
+        Self { warning, reach }
     }
 
     /// **How long a charger warns before it charges**, in seconds: a charger that waits for her, from the frame
     /// it notices her inside its one radius, and a door's guard, from the frame she crosses its line. Back out
     /// first, nothing comes; still in when it has run, he charges.
     pub fn warning(&self) -> f64 {
-        todo!()
+        self.warning
     }
 
     /// **The radius a charger written to notice her within `written` px notices her within**, in px.

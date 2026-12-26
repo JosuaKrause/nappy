@@ -36,11 +36,11 @@ impl OnHerWay {
 
     /// Her walk sites the row at a building's front, which it pastes (`pastes_a_front()`).
     pub fn at_a_front() -> Self {
-        todo!()
+        Self { at_a_front: true }
     }
 
     /// Whether her walk stands the row at a building's front it pastes.
     pub fn pastes_a_front(&self) -> bool {
-        todo!()
+        self.at_a_front
     }
 }
