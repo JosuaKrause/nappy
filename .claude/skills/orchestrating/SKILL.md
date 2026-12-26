@@ -311,7 +311,7 @@ know**: its task, its own read-first items, the layer its work belongs to, for w
 `tests/` or `tools/` the ask for the architecture questions' answers, **the GitHub role the agent
 acts as** (always, since an agent with no role named has nothing to check `status` against; which
 role is **committing**'s), its fence, whether the evidence is a still or a burst, whether the
-capture may be invincible, whether this is a local-full-run case, and a paragraph on the other live
+capture may be invincible, whether the change owes the whole local run, and a paragraph on the other live
 agents and the files they own. **Every brief, a review, measure or design brief included, carries the
 agent contract's rule on Workflows and helper agents** ("Scope" there): no Workflow unless the brief
 names one, with where the player's opt-in is recorded, and helpers only in the structure that
@@ -335,6 +335,9 @@ while the brief has no such line; a brief that works on no model but edits one o
 `Items: none, <reason>`. `references/writing-a-brief.md` has the exact form. The hook sees
 edits alone, so **the orchestrating session reads the item itself, whole, before it shows the model to the
 player or asks about it** (**playtest-feedback**, "Every model has a work item of its own").
+
+**Where a brief's item is gone because the brief's own branch built it and deleted it, the orchestrating session
+also points the `Items:` line at the record that replaced it**, and changes nothing else of the brief (inbox #2895 in plush-hedgehog).
 
 Every later `SendMessage` that changes the agent's scope or task is appended to the brief under
 `## Amendment <ISO date>`, so the file on disk stays what the agent was actually told. **Any agent
@@ -418,7 +421,9 @@ before spawning:
   reaches every agent of the session and the harness then refuses each one's commands in its own
   worktree, reads included. It writes on a branch from the main checkout, by absolute paths
   (`references/worktrees-and-disk.md`, "The session stays in the main checkout").
-- **A push that starts no CI run is diagnosed, not waited on**: `references/recovery.md` says how.
+- **A push starts no CI run**, so nobody waits for one: a builder verifies locally and hands back, and
+  GitHub's run is asked for by landing (**committing**, "Merging"). An ask that starts none is
+  diagnosed: `references/recovery.md` says how.
 - **A plan's steps are not parallel agents on one pull request.** Each step is its own pull
   request and its own brief ("The task description is the contract"); steps that neither share a
   file nor build on another step's change start together, and a step that shares a file or builds

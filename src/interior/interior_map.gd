@@ -289,6 +289,9 @@ static func _build_lobby(f: InteriorMapPlan, origin: Vector2i) -> void:
 ## puts her down on, and a gate on a threshold is a gate she arrives inside.
 const BASEMENT_NARROWS: Array[Vector2i] = [Vector2i(4, 9), Vector2i(3, 6), Vector2i(2, 3)]
 
+## The corridor cell the entry stair arrives at, local to the basement's own origin.
+const BASEMENT_ENTRY_LOCAL := Vector2i(2, 11)
+
 ## The column of band B whose **south** row is never laid, so the band pinches to its wall row
 ## there. Band B runs east-west between the two jogs, so a walk from one to the other has to pass
 ## this column whichever row it is on. The south row rather than the north, because the north row
@@ -298,17 +301,15 @@ const BASEMENT_PINCH := 3
 ## Three short east-west stretches, each two rows deep like a hallway with its own brick wall
 ## along its north edge, stacked and jogged so the corridor "runs north, jogs, runs north again"
 ## the way the sketch draws it (`escape-basement-sketch-01.jpg`) — entry at the bottom, exit at the
-## top. Connected by narrow one-tile jogs rather than by widening a single band, which is where the
-## sketch's debris, rat and puddles sit, and pinched once across band B so that the corridor offers
-## three one-tile gates rather than two — see `BASEMENT_NARROWS`.
+## top. Connected by narrow one-tile jogs rather than by widening a single band, and pinched once across band B so that the corridor offers
+## three one-tile gates rather than two — see `BASEMENT_NARROWS`. Its walls, its stair, its exit and everything that lies on
+## its floor are in its picture (`BuildingRooms.lay_basement()`).
 static func _build_basement(f: InteriorMapPlan, origin: Vector2i) -> void:
 	# Band A, nearest the entry.
 	_lay_basement_band(f, origin, 0, 10, 4)
 	# The jog right, into band B.
 	for y: int in [8, 9]:
 		f.paint_floor(origin + Vector2i(4, y), InteriorTile.Kind.BASEMENT_FLOOR)
-	# This is an open mouth between the two bands, not a brick wall across a walkable passage.
-	f.open_wall(origin + Vector2i(4, 10))
 	# Band B, shifted two east of band A — the sketch's rightward jog — pinched to its wall row at
 	# one column. **Laid with the gap rather than laid and then cut**: a band that was built whole
 	# and had a cell taken out of it afterwards is the shape this repository refuses everywhere
@@ -317,8 +318,6 @@ static func _build_basement(f: InteriorMapPlan, origin: Vector2i) -> void:
 	# The jog left, into band C.
 	for y: int in [2, 3, 4, 5]:
 		f.paint_floor(origin + Vector2i(2, y), InteriorTile.Kind.BASEMENT_FLOOR)
-	# The second jog enters band B through another open mouth.
-	f.open_wall(origin + Vector2i(2, 6))
 	# Band C, back under band A's own columns — the sketch's leftward jog, and the exit's band.
 	_lay_basement_band(f, origin, 0, 0, 4)
 	for narrow in BASEMENT_NARROWS:
@@ -327,36 +326,27 @@ static func _build_basement(f: InteriorMapPlan, origin: Vector2i) -> void:
 	# The entry: the lobby's own door, the stair she came down, and band A's floor — one straight
 	# column, north from the door, seen from the front. *(Playtest 55, sketching the basement:
 	# "basement starts at the bottom (horizontal lines indicate a small stair leading down)".)*
-	# One cell rather than a run of them, because `stair_down.svg` draws a complete flight inside
-	# its own tile — widest tread at the near edge, narrowest at the far one — so two of them
-	# stacked read as two stairs rather than as one longer flight.
+	# One cell: the flight in the basement's picture falls over it, down from the landing on the door's own tile.
 	_add_door(f, "basement:entry", origin + Vector2i(2, 13), "lobby:basement")
 	f.paint_floor(origin + Vector2i(2, 12), InteriorTile.Kind.STAIR_DOWN)
 
 	f.exit_on(origin + Vector2i(1, 0))
 	f.paint_floor(f.exit_position(), InteriorTile.Kind.EMERGENCY_EXIT)
 
-	f.paint_decal(origin + Vector2i(3, 11), InteriorTile.Kind.PUDDLE)
-	f.paint_decal(origin + Vector2i(5, 7), InteriorTile.Kind.DEBRIS)
-	# One cell further up its jog than the other two decals sit in theirs, so the rat is not drawn
-	# under the steam vent that stands on this jog's own gate (`BASEMENT_NARROWS`).
-	f.paint_decal(origin + Vector2i(2, 2), InteriorTile.Kind.RAT)
-
-	# The corridor cell the entry stair arrives at, for the same reason the lobby's is not its own
+	# The cell the entry stair arrives at, for the same reason the lobby's is not its own
 	# notch: the entry door's tile would teleport her back up to the lobby on the first frame.
-	f.add_waypoint("basement", origin + Vector2i(2, 11))
+	f.add_waypoint("basement", origin + BASEMENT_ENTRY_LOCAL)
 
-## One two-row band of basement floor, brick-walled along its own north edge (`wall_row`), from
+## One two-row band of basement floor, `wall_row` the one along its brick wall, from
 ## `x_min` to `x_max` inclusive, all local to `origin`. `pinch_column` is a column whose south row
 ## is never laid at all, so the band is one tile wide there — see `BASEMENT_NARROWS`; `-1`, the
 ## default, lays the band whole.
 static func _lay_basement_band(f: InteriorMapPlan, origin: Vector2i, x_min: int, wall_row: int,
 		x_max: int, pinch_column := -1) -> void:
 	for x in range(x_min, x_max + 1):
-		f.paint_floor(origin + Vector2i(x, wall_row), InteriorTile.Kind.BASEMENT_FLOOR_EDGE_N)
+		f.paint_floor(origin + Vector2i(x, wall_row), InteriorTile.Kind.BASEMENT_FLOOR)
 		if x != pinch_column:
-			f.paint_floor(origin + Vector2i(x, wall_row + 1), InteriorTile.Kind.BASEMENT_FLOOR_EDGE_S)
-		f.paint_wall(origin + Vector2i(x, wall_row), InteriorTile.Kind.BRICK_WALL)
+			f.paint_floor(origin + Vector2i(x, wall_row + 1), InteriorTile.Kind.BASEMENT_FLOOR)
 
 # ---------------------------------------------------------------------------------- doors ---
 

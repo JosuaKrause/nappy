@@ -4,7 +4,7 @@ extends EventLook
 ## mouse, the cat, the yeller, the neighbor, the
 ## cyclist, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
-## after him, and the single pictures that stand on a spot (a food cart, a vent's steam, a
+## after him, and the single pictures that stand on a spot (a food cart, a
 ## crater, a loudspeaker mast).
 
 ## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
@@ -112,10 +112,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_crater(canvas)
 		EventDef.Look.LANE_CRATER:
 			_draw_at_anchor(canvas, EventPictures.LANE_CRATER, EventPictures.LANE_CRATER_ANCHOR)
-		EventDef.Look.STEAM:
-			_draw_simple(EventPictures.STEAM_B
-					if idle_is_stepping(EventPictures.STEAM_BILLOW_PERIOD) \
-							else EventPictures.STEAM, canvas)
 		EventDef.Look.LOUDSPEAKER_MAST:
 			_draw_mast(canvas)
 
@@ -461,12 +457,3 @@ func _update_scenery() -> void:
 	_parts.visible = _shows_anything()
 	_mark.visible = _parts.visible
 	_parts.set_frame(idle_is_stepping(_parts_period()))
-
-## The steam's billow, which is the whole cloud. The busker's strum and a poster crew's brush are
-## not in the key: their layers show them, and a view with no layers has one picture for both
-## frames.
-##
-## Overrides EventLook._idle_frame_in_key.
-func _idle_frame_in_key() -> bool:
-	return _look.picture() == EventDef.Look.STEAM \
-			and idle_is_stepping(EventPictures.STEAM_BILLOW_PERIOD)
