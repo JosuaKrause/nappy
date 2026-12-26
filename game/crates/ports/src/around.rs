@@ -1,7 +1,11 @@
 //! The smaller seams: house fronts, the lamps, the cordon and the hands that carry it, a part's day, and the page.
 
 use base::{Cell, CellRect, FrontPlaces, Random, Rect, Vec2};
-use rows::{DaySpec, city_kit::Cage, room_moves};
+use rows::{
+    DaySpec,
+    city_kit::{Cage, WindowLook},
+    room_moves,
+};
 
 /// A part that lives a day. The root begins and ends each in the order it lists them, where the old day's flow named
 /// every one of them. The lent things of a day's beginning are the part's own business and handed to its maker.
@@ -125,13 +129,24 @@ pub trait Windows {
     /// that the house beside it, which is dealt next, shows something else.
     fn moving_windows(&self, house: u32) -> Vec<Cell>;
     fn moving_in_column(&self, house: u32, column: i32) -> Vec<(i32, room_moves::Kind)>;
-    /// The picture of the window in this column and floor, by day or lit; `None` for a wall.
-    fn look_at(&self, house: u32, window: Cell, is_lit: bool) -> Option<&'static str>;
+    /// What was dealt to the window in this column and floor, by day or lit, as the kit lays it
+    /// ([`rows::city_kit::window`]); `None` for a wall. The house compares it with the look the window has now, since only
+    /// one that still shows its room moves.
+    fn look_at(&self, house: u32, window: Cell, is_lit: bool) -> Option<WindowLook>;
     fn is_tall(&self, house: u32, window: Cell) -> bool;
     /// The window whose lamp this one shares.
     fn lights_with(&self, house: u32, window: Cell) -> Cell;
-    /// Who moves in the room now: the picture's name and how far along the room, 0 to 1.
-    fn mover_at(&self, house: u32, window: Cell, clock: f64) -> Option<(&'static str, f64)>;
+    /// What lies over this window now, `seconds` into the city's own time, by what moves in its room; `None` where the
+    /// window is as the front has it. A loop is seen in a lit window alone. Where only the light goes on and off, the piece
+    /// is the glass of the window's other look, so it hangs on `is_lit` too. Which kind moves there is
+    /// [`Windows::moving_in_column`].
+    fn mover_at(
+        &self,
+        house: u32,
+        window: Cell,
+        is_lit: bool,
+        seconds: f64,
+    ) -> Option<room_moves::Piece>;
 }
 
 /// What a house has windows dealt for.
@@ -551,7 +566,7 @@ impl Windows for FakeStill {
     fn moving_in_column(&self, _house: u32, _column: i32) -> Vec<(i32, room_moves::Kind)> {
         Vec::new()
     }
-    fn look_at(&self, _house: u32, _window: Cell, _is_lit: bool) -> Option<&'static str> {
+    fn look_at(&self, _house: u32, _window: Cell, _is_lit: bool) -> Option<WindowLook> {
         None
     }
     fn is_tall(&self, _house: u32, _window: Cell) -> bool {
@@ -560,7 +575,13 @@ impl Windows for FakeStill {
     fn lights_with(&self, _house: u32, window: Cell) -> Cell {
         window
     }
-    fn mover_at(&self, _house: u32, _window: Cell, _clock: f64) -> Option<(&'static str, f64)> {
+    fn mover_at(
+        &self,
+        _house: u32,
+        _window: Cell,
+        _is_lit: bool,
+        _seconds: f64,
+    ) -> Option<room_moves::Piece> {
         None
     }
 }

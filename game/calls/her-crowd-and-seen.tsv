@@ -58,11 +58,11 @@ street-things	GarbageSacks	put_out	calls	1	src/city/city.gd:1836	away: city-dres
 street-things	GarbageSacks	site_at	calls	1	src/city/city.gd:1869	away: city-dressing lays its heaps and litter itself and answers with what is laid
 street-things	GarbageSacks	sites_on	calls	1	src/city/city.gd:1865	away: city-dressing lays its heaps and litter itself and answers with what is laid
 street-things	GarbageSacks.Placed	at	calls	3	src/city/city.gd:1873	ports::Dressing::laid
-street-things	GarbageSacks.Placed	body	calls	1	src/city/prop.gd:58	facts::Today::obstruct_tiles
+street-things	GarbageSacks.Placed	body	calls	1	src/city/prop.gd:58	ports::SolidThings::solid_within facts::Today::obstruct_tiles
 street-things	GarbageSacks.Placed	get_instance_id	calls	2	src/city/city.gd:1880	away: city-dressing lays its heaps and litter itself and answers with what is laid
-street-things	GarbageSacks.Placed	picture	calls	1	src/city/prop.gd:56	ports::TagNow::picture
+street-things	GarbageSacks.Placed	picture	calls	1	src/city/prop.gd:56	ports::Dressing::laid
 street-things	GarbageSacks.Placed	site	calls	1	src/city/prop.gd:55	away: city-dressing lays its heaps and litter itself and answers with what is laid
-street-things	GarbageSacks.Placed	stops_her	calls	1	src/city/city.gd:1879	facts::Today::obstruct_tiles
+street-things	GarbageSacks.Placed	stops_her	calls	1	src/city/city.gd:1879	ports::SolidThings::solid_within facts::Today::obstruct_tiles
 street-things	GarbageSacks.Placed	tiles_under	calls	1	src/city/city.gd:1880	facts::Today::obstruct_tiles
 street-things	GarbageSacks.Site	is_a_pile	calls	1	src/city/prop.gd:55	away: city-dressing lays its heaps and litter itself and answers with what is laid
 the-event-manager	Graffiti	has_a_place_at	calls	1	src/city/poster_walls.gd:378
@@ -141,7 +141,7 @@ street-things	Litter	placed	calls	1	src/city/city.gd:2221	away: city-dressing la
 street-things	Litter.Placed	new	makes	1	src/city/city.gd:2216	away: city-dressing lays its heaps and litter itself and answers with what is laid
 street-things	Litter.Placed	position	reads writes	5	src/city/city.gd:2217	ports::Dressing::laid
 street-things	Litter.Placed	texture_index	reads writes	3	src/city/city.gd:2218	ports::Dressing::laid
-houses	RoomMover	kind	calls	2	src/city/building.gd:1102	ports::Windows::mover_at
+houses	RoomMover	kind	calls	2	src/city/building.gd:1102	ports::Windows::moving_in_column
 houses	RoomMover	piece	calls	1	src/city/building.gd:1157	ports::Windows::mover_at
 street-things	TakenGround	new	makes	2	src/city/city.gd:1835	the-game::TakenGround
 street-things	TrashKit	ATLAS_GROUP	reads	3	src/city/city.gd:491	rows::trash_kit::ATLAS_GROUP
@@ -158,7 +158,7 @@ houses	WindowDeal	cage	calls	2	src/city/building.gd:1546	ports::Windows::cage
 houses	WindowDeal	is_tall	calls	1	src/city/building.gd:2153	ports::Windows::is_tall
 houses	WindowDeal	lights_with	calls	2	src/city/building.gd:1098	ports::Windows::lights_with
 houses	WindowDeal	look_at	calls	2	src/city/building.gd:1155	ports::Windows::look_at
-houses	WindowDeal	mover_at	calls	3	src/city/building.gd:1102	ports::Windows::mover_at
+houses	WindowDeal	mover_at	calls	3	src/city/building.gd:1102	ports::Windows::mover_at ports::Windows::moving_in_column
 houses	WindowDeal	moving_in_bay	calls	1	src/city/building.gd:1128	ports::Windows::moving_in_column
 houses	WindowDeal	moving_windows	calls	2	src/city/building.gd:1101	ports::Windows::moving_windows
 houses	WindowDeal	new	makes	1	src/city/building.gd:1116	the-game::WindowDeal

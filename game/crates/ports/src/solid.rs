@@ -1,17 +1,22 @@
 //! What is solid near her.
 //!
 //! **Who fills the list, and on which step** (task 3 of stage 0). Her slide is handed one [`SolidNearHer`] a step, made
-//! by the root right before [`crate::StepPart::Her`] from five owners, each asked for what lies within reach of the
-//! place she stands at. All five answer with where their things stood **after the step before**, as the old game's
+//! by the root right before [`crate::StepPart::Her`] from six owners, each asked for what lies within reach of the
+//! place she stands at. All six answer with where their things stood **after the step before**, as the old game's
 //! bodies did: the events and the cordon step after her, so she slides along where they were.
 //!
 //! | Owner | What | When it changes |
 //! |---|---|---|
 //! | the city (houses, the sea wall, the edge) | outlines and rectangles | never in a day; a door opened for the escape |
 //! | street things (props, closure markers, street fillings) | rectangles, round posts | at dawn, and when the ground is filled anew |
+//! | the garbage (`city-dressing`: a large heap, which alone of all garbage stops her) | rectangles, each drawn out to the wall the heap leans on | at dawn, and when a heap gives way to a plan |
 //! | the parks (trees by their trunk, benches, the fence, the fountain) | round trunks, rectangles | at dawn |
 //! | the live events | an event's solid part, turned with it | each events' step; none for one hidden or on its way out |
 //! | the cordon (tape and poles, the officers) | capsules between two poles, discs | each step of the resistance |
+//!
+//! `city-dressing` answers for its heaps itself, since [`crate::Dressing::laid`] gives the street things a picture and a
+//! place and not the wall. What it writes of a heap on [`facts::Today`] is for the crowd and for whoever chases her; her
+//! slide does not read that.
 //!
 //! The crowd is in none of them: `Crowd` moves her and a walker apart by itself. The escape's building hands its walls
 //! and shut doors in the first owner's place and has no other.
@@ -47,6 +52,7 @@ pub enum SolidShape {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SolidOf {
     City,
+    /// A prop, a marker of a closure, a filling, a heap of garbage.
     StreetThing,
     Park,
     Event(facts::EventId),

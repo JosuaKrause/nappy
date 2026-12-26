@@ -1,4 +1,10 @@
 //! **The seam "the generator's checks"**: what the city's maker asks of a half-made city before it goes on or keeps it.
+//!
+//! **What the maker gives back is a [`CityDraft`] and no finished city.** The street trees and the lamps of the crossings
+//! come last, and they are `city-dressing`'s, which asks the lessons' routes for them. So the root finishes the city that
+//! was accepted: it asks `city-dressing` with [`CityDraft::so_far`], lays what it answers with
+//! ([`CityDraft::lay_fixtures`]) and calls [`CityDraft::finish`]. No check reads a fixture and none takes a draw from the
+//! city's stream, so a seed gives the same city.
 
 use base::{OrderedMap, Random, StreetId};
 use facts::{CityDraft, CityNow, LessonWalk, RouteTree, TutorialRoute};
