@@ -151,6 +151,8 @@ The table is game/suites.tsv: one row for each tests/test_*.gd, tab separated:
   also     other parts whose rules it touches, comma separated, or -
   becomes  one of: {", ".join(KINDS)}
   why      one plain sentence naming the rule the suite holds, or the fact of Godot it was about
+           After it, where the suite is carried over in the new game: `Carried:` with the test's path
+           under game/crates/, and `Owed by` with each case still missing and the part that owes it.
 
 How a row is judged. Read the suite's opening comment, its func names and the texts of its checks
 (--digest prints the first two); read more only where those do not say it.

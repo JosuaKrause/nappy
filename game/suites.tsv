@@ -1,6 +1,6 @@
 suite	lines	checks	part	also	becomes	why
-test_acts.gd	34	7	rows	-	carried over	The catalogue's rows come in only in their acts, and the protest swells over its life.
-test_archway_tint_end.gd	156	12	routes	city-dressing	carried over	The yellow curb to a courtyard ends at the far side of its archway on a street no other route runs on.
+test_acts.gd	34	7	rows	-	carried over	The catalogue's rows come in only in their acts, and the protest swells over its life. Carried: `rows/tests/catalogue_rules.rs`.
+test_archway_tint_end.gd	156	12	routes	city-dressing,facts	carried over	The yellow curb to a courtyard ends at the far side of its archway on a street no other route runs on. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
 test_atlas_boot.gd	409	40	shell	painter,day-flow	browser	A boot holds its own parent's picture sheet and never the other, and no day loads a sheet outside a loading moment.
 test_atlas_decoration.gd	98	9	bake	street-things	carried over	Every prop and street decoration is baked with its shadow, and the street tree's footprint covers every picture of it.
 test_atlas_events.gd	219	26	bake	picture-tables,the-event-manager	carried over	Every picture an event can draw is on its baked page, and a day's pages are held while the day lives.
@@ -14,16 +14,16 @@ test_auto_screenshot.gd	457	64	rigs	an-event,frame-figures	carried over	The scri
 test_baby_world.gd	57	7	her	-	without the tree	The baby's meter answers from the world she was last handed, and stays neutral with none.
 test_badge_model.gd	258	22	screens	events-sent-to-her,an-event,picture-tables	carried over	A screen-edge badge goes to each warned danger out of sight, comes down once it is seen, and is ranked by arrival.
 test_balance.gd	138	7	her	day-flow,walkers,the-event-manager	whole-day run	A calm park settles her and the arterial never does, on the city, crowd and events of each day.
-test_barrier_kit.gd	169	12	rows	picture-tables	carried over	Every picture of the police and army barriers is on its sheet with its shadow, leaves a man his place and leaves no gap when the boom is down.
+test_barrier_kit.gd	169	12	rows	picture-tables,bake	carried over	Every picture of the barriers is on its sheet with its shadow; the reads of pixels (a man's boots, the sign's face, the boom's gap, nothing in the road, the counterweight) are still to be carried over.
 test_barrier_stays.gd	568	77	events-that-chase	looks-of-vehicles-and-barriers,an-event	without the tree	The barrier a roadblock's guard walks out of stays standing, solid and at its place, however his chase ends.
 test_blackout.gd	132	18	the-event-manager	-	without the tree	On the last night, once the sabotage is done and she is far from the power station, every light and mast goes off at once and a retry gives it back.
 test_blast_light.gd	58	6	screens	an-event,her,houses	without the tree	An explosion lights the sky of the escape city and shakes her view by how near it is.
 test_blocks.gd	630	74	city-dressing	city-making,street-things	carried over	Every block's purpose only moves forward along its arc, enough calm survives the run and walkable ground never changes.
-test_body_stance.gd	497	64	facts	-	carried over	A body built at a point stands on its street with its center, lie, shown side and pieces, the roadblock at its curb.
+test_body_stance.gd	497	64	facts	-	carried over	A body built at a point stands on its street with its center, lie, shown side and pieces, the roadblock at its curb. Carried: `facts/src/plan/body_stance/tests.rs`.
 test_bollards.gd	201	11	street-things	her,slide	without the tree	The posts of a car-free street shut its middle to her and leave the sidewalks beside them open.
 test_boom_look.gd	163	10	looks-of-vehicles-and-barriers	an-event	without the tree	A checkpoint's boom rises and lowers picture by picture, its arm sorting between the lanes and its counterweight before the booth.
 test_boot_handing.gd	166	15	the-game	crowd-keeper,controls	whole-day run	The crowd, the day's director and the escape are handed what they read only once it exists, so nothing meets her behind the title.
-test_build_info.gd	16	3	base	saves-and-counts	carried over	Only the channel baked for /rc/ names the release candidate, which the page counter and the save's file name read.
+test_build_info.gd	16	3	base	saves-and-counts	carried over	Only the channel baked for /rc/ names the release candidate, which the page counter and the save's file name read. Carried: `base/src/build_info/tests.rs`. A working tree's exported channel is not asked, since the build words are handed in.
 test_building_fire.gd	346	41	looks-of-vehicles-and-barriers	houses,picture-tables	carried over	A burning building's flames and smoke stand in its windows, openings and roof, covered parts left out.
 test_building_plan.gd	109	11	escape-building	-	carried over	The escape's building places the rat, the steam vents, the masked man and the outside explosions so that none lands on his stairs.
 test_building_rooms.gd	178	21	escape-building	her	without the tree	The escape building's modelled rooms lie under her and sort with her, and the fire on the stairs lights and shows before and behind rightly.
@@ -32,8 +32,8 @@ test_building_way_out.gd	54	11	escape-building	-	carried over	The escape buildin
 test_bump.gd	21	10	ports	her,walkers	carried over	A contact with her begins and lasts by one geometry, and somebody walking is moved out of her way.
 test_burnt_door.gd	118	12	resistance	houses	without the tree	The burnt-building task, its red arrow and its acceptance point all stand on the building's door.
 test_burst_capture.gd	301	26	frame-figures	the-run-log	without the tree	The capture keys record one burst at a time under unique names, and a release build ignores them.
-test_calm_areas.gd	80	14	dawn-phases	-	carried over	Dawn works out once which ground each calm area is, which she has used this act and which the swing day sets aside.
-test_calm_edge.gd	279	46	facts	-	carried over	The cells that count as touching a calm area are exactly the walkable ground along its edge.
+test_calm_areas.gd	80	14	facts	dawn-phases	carried over	Dawn works out once which ground each calm area is, which she has used this act and which the swing day sets aside. Carried: `facts/src/plan/day_events/tests.rs`.
+test_calm_edge.gd	279	46	facts	-	carried over	The cells that count as touching a calm area are exactly the walkable ground along its edge. Carried: `facts/src/ways/calm_edge/tests.rs`.
 test_camera_focus.gd	16	3	ports	crowd-keeper	without the tree	The crowd follows where the opening shot's camera looks and keeps the last place once the camera is gone.
 test_camera_handover.gd	55	5	her	-	gone	Godot stops a camera processing once it loses the view, and these checks hold only the game's way round that.
 test_camera_start.gd	161	21	her	controls	whole-day run	The first frame of a run shows her, never the map's top left corner, on a portrait phone too.
@@ -52,7 +52,7 @@ test_car_turns_round_beside_her.gd	121	7	cars	crowd-keeper	without the tree	A ca
 test_car_views.gd	757	84	figures	cars	without the tree	A car shows the picture of the way it heads, holding it at a boundary, while stopped and through a turn.
 test_carried_poles.gd	30	2	the-cordon	resistance	carried over	Every picture of an officer carrying the barrier's poles is baked and has its place in the hand table.
 test_carrying_figure.gd	128	11	figures	her	carried over	The parent carrying the baby has every picture baked and steps as the one pushing does.
-test_chalk_marks.gd	28	7	facts	resistance	carried over	A chalk mark stands only on a tile she can see it on, in a through alley or behind a courtyard passage.
+test_chalk_marks.gd	28	7	facts	resistance	carried over	A chalk mark stands only on a tile she can see it on, in a through alley or behind a courtyard passage. Carried: `facts/src/map/marks_and_lights/tests.rs`. Not carried there: that a mark is worked out once and anew when a tile changes, which belongs to the cache of `facts`' city map.
 test_charging_dog_look.gd	108	8	looks-of-people-and-animals	an-event	without the tree	The dog that comes at her turns to her as it stands up, is drawn running from its first frame, leaves at a trot and barks only while it warns.
 test_checkpoint_look.gd	82	5	looks-of-vehicles-and-barriers	looks-of-people-and-animals	without the tree	A checkpoint's guard shifts while he stands, raises his hand as he warns her and is not drawn while he is inside with her.
 test_checkpoints.gd	1830	231	the-event-manager	an-event,street-things,closures-and-regions	without the tree	A region door's huts and boom stand solid on their ground, hold and release her and stop cars at the gate.
@@ -61,35 +61,35 @@ test_city_buildings.gd	842	72	houses	city-making,street-things	without the tree	
 test_city_decals.gd	37	3	street-things	city-dressing	carried over	A new day lays no litter at the view of the day before.
 test_city_decay.gd	198	26	city-dressing	houses,city-making	carried over	Cracks, litter and shuttered fronts grow with the days, and none of it changes where she can walk.
 test_city_edge.gd	101	17	water-and-edge	houses	without the tree	The two ways out of the city are drawn over and under cars and warnings so that the bridge goes on past her.
-test_city_fixtures.gd	244	44	facts	city-dressing,city-making	carried over	The city's fixtures, street trees and crossing lamps are found by kind, street and nearest, and refuse the ground under them.
+test_city_fixtures.gd	244	44	facts	city-dressing,city-making	carried over	The city's fixtures, street trees and crossing lamps are found by kind, street and nearest, and refuse the ground under them. Carried: `facts/src/map/fixtures/tests.rs`. Owed by `city-making`: a generated or recipe city holds what its placers laid, laid once and shared by a copy, and which kinds the game lays. The read-only lists are held by the types.
 test_city_ground_water.gd	82	11	water-and-edge	atlas-and-ground	without the tree	Every cell south of the sea wall is water and none of the bridge's.
-test_city_kit.gd	724	87	rows	houses,city-dressing	carried over	Every part of a house front has its picture and its measured place, and no picture is unused.
-test_city_map.gd	526	51	facts	city-making,closures-and-regions	carried over	A copy of a city map answers every question as its source does, and neither one's changes reach the other.
-test_city_map_blocked_segments.gd	28	4	facts	routes	carried over	A route search is handed the streets the city never had plus those closed today.
+test_city_kit.gd	724	87	rows	houses,city-dressing	carried over	Every part of a house front has its picture and its measured place, and no picture is unused. Carried: `rows/src/city_kit/tests.rs`.
+test_city_map.gd	526	51	facts	city-making,closures-and-regions	carried over	A copy of a city map answers every question as its source does, and neither one's changes reach the other. Carried: a city through a file and back, `facts/src/map/city_map/tests.rs`; today's record, closures, fence and scene edges, `facts/src/map/today/tests.rs`. That a copy is independent is held by the types.
+test_city_map_blocked_segments.gd	28	4	facts	routes	carried over	A route search is handed the streets the city never had plus those closed today. Carried: `facts/src/map/today/tests.rs`.
 test_city_map_cache.gd	46	6	city-making	facts	carried over	The cache the test rigs share hands each caller a seed's own city that no other caller can change, made once.
-test_city_map_calm_reach.gd	54	6	facts	-	carried over	Whether a walk reached a calm tile outside a rectangle answers as asking every calm tile would.
-test_city_map_ground.gd	85	17	facts	-	carried over	Sidewalk, road and crosswalk are street ground, and the home block's tiles are its whole block and no more.
-test_city_map_kerb.gd	55	13	base	facts	carried over	A thing that spans the street, such as the roadblock, stands at the curb beside the lane it was placed in.
-test_city_map_stepping_out.gd	31	5	facts	her	carried over	Stepping out of her door puts her in the notch under it, straight up from the doorstep.
+test_city_map_calm_reach.gd	54	6	facts	-	carried over	Whether a walk reached a calm tile outside a rectangle answers as asking every calm tile would. Carried: `facts/src/map/today/tests.rs`.
+test_city_map_ground.gd	85	17	facts	-	carried over	Sidewalk, road and crosswalk are street ground, and the home block's tiles are its whole block and no more. Carried: `facts/src/map/city_map/tests.rs`.
+test_city_map_kerb.gd	55	13	base	facts	carried over	A thing that spans the street, such as the roadblock, stands at the curb beside the lane it was placed in. Carried: `base/src/street_lattice/tests.rs`.
+test_city_map_stepping_out.gd	31	5	facts	her	carried over	Stepping out of her door puts her in the notch under it, straight up from the doorstep. Carried: `facts/src/map/city_map/tests.rs`.
 test_city_park_people.gd	291	27	park-people	street-things	without the tree	Every dressed park has people, clear of its trees and swings and of ground the day has spoiled.
 test_city_quay.gd	94	15	water-and-edge	street-things	without the tree	A guard rail and lanterns run along the sea wall on the coping, changing no tile.
 test_city_roof_shadows.gd	150	13	shadows	houses,street-things	without the tree	Every roof with something on it casts a shadow, redrawn when the roof is furnished anew, and her front gardens take none.
 test_city_signal_lights.gd	107	5	street-things	seals	without the tree	A day of the region wall takes down the traffic lights the wall replaces and shows its doors.
-test_city_sizes.gd	57	11	base	-	carried over	The city's size settings change only their own size, and a choice no city stands on is refused by name.
-test_city_state.gd	27	4	facts	day-flow	carried over	A block takes its next step on the day it is scheduled or caused, not a day later.
+test_city_sizes.gd	57	11	base	-	carried over	The city's size settings change only their own size, and a choice no city stands on is refused by name. Carried: `base/src/city_sizes/tests.rs`.
+test_city_state.gd	27	4	facts	day-flow	carried over	A block takes its next step on the day it is scheduled or caused, not a day later. Carried: `facts/src/map/blocks/tests.rs`.
 test_city_world.gd	147	21	her	street-things,park-people	without the tree	What stands in the city charges her baby where she is, and calm ground fills her sleepiness faster than the street.
 test_clear_ground.gd	138	31	walkers	-	carried over	A tile is clear for a kind of walker or car until something shuts it, and forgets the answer when the ground changes.
 test_closed_street_garbage.gd	49	2	city-dressing	street-things	carried over	No garbage lies under the barriers or the dug-up road of a closed street.
 test_closure_draw.gd	104	13	closures-and-regions	-	carried over	A day's number and kinds of street closures are drawn so each act plans its quota.
 test_closure_marker.gd	62	9	street-things	closures-and-regions	carried over	A closure's cause lies across the street it shuts and is centered on it, whichever way the street runs.
-test_closure_planner.gd	95	8	closures-and-regions	routes	carried over	At least two calm areas stay open and reachable however many used ones are shut.
-test_cooling_machines.gd	22	4	rows	houses	carried over	Houses deal their cooling machines by shares that always answer, the two cages the player likes most the commonest.
+test_closure_planner.gd	95	8	closures-and-regions	routes,facts	carried over	At least two calm areas stay open and reachable however many used ones are shut. Carried: the four cases of the calm to shut, `facts/src/map/today/tests.rs`. Owed by `closures-and-regions`: the invariant cases.
+test_cooling_machines.gd	22	4	rows	houses	carried over	Houses deal their cooling machines by shares that always answer, the two cages the player likes most the commonest. Carried: the tests of `rows`.
 test_cordon_officer.gd	159	7	the-cordon	resistance	without the tree	A cordon officer walks while he covers ground and stands while he does not, carrying the poles, with his own shadow.
 test_cordon_pole.gd	49	6	the-cordon	-	without the tree	A cordon barrier pole let go falls from the officer's hand to stand at its place.
 test_cordon_ribbon.gd	61	7	the-cordon	-	without the tree	The cordon's loose tape is seen while it runs and lies under her wheels where somebody crosses it.
 test_cordon_stringer.gd	64	8	the-cordon	resistance	without the tree	An officer lets a pole go just before its place, never with an empty hand, and two officers never put two poles at one place.
 test_cordon_trail.gd	37	9	the-cordon	-	carried over	A cordon officer who stopped short of his round comes on the way the round went, keeping his distance behind.
-test_corridor.gd	50	11	facts	routes	carried over	Each street is told as on the routes, beside them or elsewhere, by the cells the day's routes run through.
+test_corridor.gd	50	11	facts	routes	carried over	Each street is told as on the routes, beside them or elsewhere, by the cells the day's routes run through. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
 test_crane_load_sprite.gd	55	5	street-things	-	without the tree	What hangs from the crane goes round its pictures and keeps its place.
 test_crash_look.gd	96	8	looks-of-vehicles-and-barriers	an-event,picture-tables	without the tree	A car crash's cars and people stand at their own feet and are redrawn only as each moves, with the caret over the cars.
 test_crosswalk_step_out.gd	49	3	cars	facts	carried over	No step off a crosswalk's curb is into a car that is still driving when she runs to meet it.
@@ -104,7 +104,7 @@ test_crowd_contributions.gd	222	16	crowd-keeper	her	carried over	What the crowd 
 test_crowd_coverage.gd	309	24	crowd-keeper	walkers,scene-recipes	carried over	The whole-city view stands an ordinary day's crowd in every quarter and leaves the player's field as it is.
 test_crowd_field.gd	71	5	crowd-keeper	walkers	carried over	The crowd comes in at the ends of streets around her and unpacks in the morning with its headways.
 test_crowd_gates.gd	46	1	crowd-keeper	her	without the tree	A raised boom stays up for her while she stands under the arm of its own street.
-test_crowd_lanes.gd	41	3	facts	walkers	carried over	The traffic beside a sidewalk goes its lane's way, and a tile with no curb has none.
+test_crowd_lanes.gd	41	3	facts	walkers	carried over	The traffic beside a sidewalk goes its lane's way, and a tile with no curb has none. Carried: `facts/src/map/crowd_lanes/tests.rs`.
 test_crowd_on_streets.gd	409	26	crowd-keeper	cars,walkers	without the tree	Cars take junctions in turn, warn and strike only on the road and follow the lights.
 test_crowd_on_the_players_streets.gd	668	48	crowd-keeper	walkers,cars	without the tree	The crowd keeps to its places on streets whose tiles are wider than a block's.
 test_crowd_on_two_widths.gd	319	31	crowd-keeper	walkers,cars	carried over	Lanes, road directions and entries are right where streets of each direction differ in width.
@@ -128,12 +128,12 @@ test_day6_yeller_met.gd	158	2	events-sent-to-her	her,dawn-draws	without the tree
 test_day7_van.gd	222	13	events-sent-to-her	her,an-event	without the tree	Day 7's mark puts a second van on her way from a rigged marble bag.
 test_day_controller.gd	330	35	day-flow	routes	without the tree	The day's clock tells a new second once, the escape clock every frame, and a day is won or lost at the right goal.
 test_day_director.gd	850	82	day-flow	routes,the-event-manager,an-event	without the tree	A walk starts in one order and a day ends in one place, with its cause, nerve cost and calendar step.
-test_day_events.gd	63	11	facts	dawn-phases	carried over	The day's planned rows know which calm areas each one spoils and whether one is a chase.
+test_day_events.gd	63	11	facts	dawn-phases	carried over	The day's planned rows know which calm areas each one spoils and whether one is a chase. Carried: `facts/src/plan/day_events/tests.rs`.
 test_day_locations.gd	449	64	dawn-draws	-	carried over	Every street is laid out into three sections of two sidewalk locations, taken and closed as events are assigned to them.
-test_day_loop.gd	522	107	day-flow	the-run-log,screens	without the tree	A day ends in one of four ways, won only home during the return, and nerves, endings and the summary follow; one case boots the game.
+test_day_loop.gd	522	107	day-flow	the-run-log,screens,facts	without the tree	A day ends in one of four ways, won only home during the return, and nerves, endings and the summary follow; one case boots the game. Carried: the calendar's cases, `facts/src/run/calendar/tests.rs`; what boots the game stays with `day-flow`.
 test_day_reach.gd	472	64	dawn-draws	-	carried over	Where she can get from home is flooded once, shut further by each body drawn, with a shortest way back.
 test_day_spec.gd	80	19	rows	dawn-phases	carried over	The day's facts say whether the region wall stands, whether guards walk the city and which event bag it draws from.
-test_day_streets.gd	80	17	ports	routes	carried over	Today's streets answer the closures and the walled region dawn left, each replaced by one write.
+test_day_streets.gd	80	17	ports	routes,facts	carried over	Today's streets answer the closures and the walled region dawn left, each replaced by one write. Carried: the closures in words and the siting region, `facts/src/ways/day_streets/tests.rs`. Owed by `ports`: the rest.
 test_day_units.gd	276	31	dawn-draws	-	carried over	The day's locations are grouped into units that know which of them touch, the undrawn ones nearest first.
 test_day_world.gd	32	3	day-flow	-	gone	A city world holds all five of its parts or is refused, which in Rust a type holds, so a half city does not compile.
 test_debug_hitboxes.gd	50	2	frame-figures	her,street-things	without the tree	The debug view draws every solid body a real day builds.
@@ -147,7 +147,7 @@ test_door_opening.gd	213	24	day-flow	-	without the tree	Her street door opens, h
 test_door_step_out.gd	121	20	day-flow	-	without the tree	The game walks her down out of her door, turns her to the route's way and hands her back.
 test_doorstep_hold.gd	40	8	day-flow	-	carried over	The ground below her door is kept from the crowd while she stands on it and given back once when she leaves.
 test_draw_layers.gd	282	35	paint	looks-of-people-and-animals	check of the Rust	Everything drawn sits on its layer in the reason's order and long footprints sort by slices at their feet; the scan for a stray z_index is Godot's.
-test_drawn_step.gd	34	7	base	figures	without the tree	A figure's stride counts the ground covered and is drawn between two steps, so its legs neither jump nor slide.
+test_drawn_step.gd	34	7	base	figures	without the tree	A figure's stride counts the ground covered and is drawn between two steps, so its legs neither jump nor slide. Carried: `base/src/drawn_step/tests.rs`. How far into a tick the engine draws a body is Godot's and is not carried.
 test_drawn_view.gd	352	38	ports	crowd-keeper,figures,screens	without the tree	Nothing off screen is redrawn, and every warning cue is back on the frame it can be seen.
 test_dropping_arm.gd	38	6	resistance	the-cordon	carried over	The arm drops a cordon pole and has the next one ready by the next place, staying empty after the last.
 test_encounters.gd	593	69	events-sent-to-her	an-event,her,controls	without the tree	What counts as seeing, meeting and running from an event, once a bout, for the page's counter.
@@ -170,8 +170,8 @@ test_event_manager_fire.gd	493	55	the-event-manager	an-event,events-sent-to-her,
 test_event_manager_units.gd	767	52	the-event-manager	dawn-draws,dawn-phases	without the tree	A unit of the day draws as she comes near, and two walks or two starts of a day stand the same things.
 test_event_moves.gd	188	21	an-event	the-event-manager	without the tree	What the events hand the crowd's separation pass follows each figure and leaves when it goes.
 test_event_parts.gd	458	49	the-event-manager	an-event,her,events-sent-to-her	without the tree	Streaming, warnings, scars and doors each work alone over one shared world, as the manager makes them.
-test_event_phase.gd	633	108	an-event	picture-tables,city-making,events-sent-to-her	without the tree	An event's phase moves only one way through notice, warning and active, its clock keeping its place through a stream-out.
-test_event_plan.gd	365	85	facts	seals	carried over	One placed event tells its bodies, the ground it shuts and where a walker is held, a region door never blocking the way.
+test_event_phase.gd	633	108	an-event	picture-tables,city-making,events-sent-to-her	without the tree	An event's phase moves only one way through notice, warning and active, its clock keeping its place through a stream-out. Owed with it by `an-event`: a loose dog's pass costs more than a dog walker's.
+test_event_plan.gd	365	85	facts	an-event	carried over	One placed event tells its bodies, the ground it shuts and where a walker is held, a region door never blocking the way. Carried: `facts/src/plan/event_plan/tests.rs`. Held by `facts/src/plan/plan_today`: what a plan says of its live event. Owed by `an-event`: whether its field reaches a point, asked of the live event.
 test_event_redraw.gd	408	40	picture-tables	an-event,looks-of-people-and-animals,events-that-chase	without the tree	An event's picture is rebuilt exactly when its pose, step, flash, caret or fire changes.
 test_event_reports.gd	72	2	ports	an-event,the-event-manager	carried over	Each thing an event tells of goes out as its own message with its arguments and no other.
 test_event_route_lines.gd	79	8	frame-figures	an-event	carried over	The debug view draws the way each live event walks and none for one that stands or is gone.
@@ -186,16 +186,16 @@ test_event_trail.gd	84	9	an-event	-	carried over	The ground an event covered is 
 test_event_vehicle_lamps.gd	113	10	looks-of-vehicles-and-barriers	picture-tables	without the tree	A vehicle on a call draws its lamps over its body, redrawn as they change and not while its clock stands.
 test_event_vehicle_wheels.gd	144	11	looks-of-vehicles-and-barriers	picture-tables,an-event	without the tree	An event vehicle's wheels and bob step with the road it covers and it is redrawn once a step.
 test_event_views.gd	1507	165	picture-tables	an-event,the-event-manager,looks-of-people-and-animals	without the tree	Each event shows its picture for the way it faces, holding it at a boundary, with its state's own posture.
-test_events_catalogue.gd	965	148	rows	dawn-phases,picture-tables,hints,seals	carried over	Every catalogue row is fair and drawable: it fits its ground, warns long enough and shares no picture with another.
+test_events_catalogue.gd	965	148	rows	seals,facts,the-event-manager	carried over	Every catalogue row is fair and drawable: it fits its ground, warns long enough and shares no picture with another. Carried: the tests of `rows`, its three cover cases (the roadblock, the closing one, nothing past the fronts) in `facts/src/plan/body_stance/tests.rs`. Owed: the sealed copies of a row keep its body, by `seals`; the manager picks the row or its warned copy, by `the-event-manager`. A solid body with no shape and a deep copy of a resource are held by the types.
 test_events_chat.gd	211	26	an-event	her,the-event-manager	without the tree	A person who starts a conversation holds her once within reach, charging by how the baby is.
-test_events_costs.gd	119	24	rows	an-event,her	carried over	Running pays against exactly the one thing that follows her, and nothing is cheaper walked through than round.
-test_events_emission.gd	43	11	rows	an-event	carried over	A catalogue row's field pulses and has a louder core inside a quieter field as its settings say.
+test_events_costs.gd	119	24	rows	an-event,her,facts	carried over	Running pays against exactly the one thing that follows her, and nothing is cheaper walked through than round. Carried: `rows/tests/catalogue_rules.rs`. Owed by `facts`: which plan keeps its field clear.
+test_events_emission.gd	43	11	rows	an-event	carried over	A catalogue row's field pulses and has a louder core inside a quieter field as its settings say. Carried: `rows/tests/catalogue_rules.rs`.
 test_events_fire.gd	280	35	events-sent-to-her	an-event,the-event-manager	without the tree	Day 3's fire is put in front of her along the way she walks, follows her until it is real, and the engine parks at it.
-test_events_placement.gd	1147	90	dawn-phases	routes,street-judge,closures-and-regions	carried over	A lethal row is a wall off the routes, a route-aimed row can be passed, and no beat or pin leaves her without a way.
-test_events_pursuit.gd	1297	157	events-that-chase	an-event,events-sent-to-her,her	without the tree	A chase can be answered by walking or running away, a pursuer leaves room and stops at walls, and reaches her in time.
+test_events_placement.gd	1147	90	dawn-phases	routes,street-judge,closures-and-regions,rows	carried over	A lethal row is a wall off the routes, a route-aimed row can be passed, and no beat or pin leaves her without a way. Carried: a lethal row's line reach, in `rows`.
+test_events_pursuit.gd	1297	157	events-that-chase	an-event,events-sent-to-her,her,rows	without the tree	A chase can be answered by walking or running away, a pursuer leaves room and stops at walls, and reaches her in time. Carried: the cases about rows alone, in `rows`. Owed by `events-that-chase`: the chase and answer rigs and the walk into a raised hand.
 test_events_scenery.gd	192	27	an-event	-	without the tree	A flock is birds that flush, squirrels run off before her, a mobile row follows its path and a crouching one holds till it bolts.
-test_events_scheduler.gd	1368	150	dawn-phases	an-event,city-making,dawn-draws	without the tree	The same seed plans the same day, with one-shots once a run, calm left alone and every warning long enough.
-test_events_solid.gd	49	7	rows	an-event	carried over	Everything in the catalogue that stands still is solid and whoever walks is bumped into, while a lethal thing stays reachable.
+test_events_scheduler.gd	1368	150	dawn-phases	an-event,city-making,dawn-draws,rows	without the tree	The same seed plans the same day, with one-shots once a run, calm left alone and every warning long enough. Carried: successors and the fire engine's warning, in `rows`. Owed by `dawn-phases`: which days offer hunters and masts.
+test_events_solid.gd	49	7	rows	an-event	carried over	Everything in the catalogue that stands still is solid and whoever walks is bumped into, while a lethal thing stays reachable. Carried: `rows/tests/catalogue_rules.rs`.
 test_events_start_clearance.gd	146	12	dawn-phases	closures-and-regions,dawn-draws,street-things	without the tree	No lethal row or body stands within reach of where she steps out on any day.
 test_excitement_source.gd	452	49	ports	an-event,crowd-keeper	without the tree	Each thing that excites the baby keeps its own sum and tells the first landing once, and its warning mark reads where it stands.
 test_fake_event.gd	40	6	an-event	-	gone	A test's fake event copies every answer it gives, which in Rust is a value the compiler copies whole.
@@ -217,9 +217,9 @@ test_frame_record.gd	599	67	frame-figures	an-event,park-people	without the tree	
 test_frame_record_wiring.gd	248	30	frame-figures	screens,crowd-keeper	whole-day run	In a booted game every timed system reports into the frame record.
 test_frame_trace.gd	58	11	frame-figures	-	carried over	The frame trace keeps each interval's own counts, bounded, without pause gaps hiding a stall.
 test_front_graffiti.gd	79	8	city-dressing	houses	without the tree	The resistance's tags on a front lie on whatever is behind their place, round its sheets.
-test_front_grid.gd	32	9	base	houses	carried over	A front is divided into whole bays and floors of any tile size.
+test_front_grid.gd	32	9	base	houses	carried over	A front is divided into whole bays and floors of any tile size. Carried: `base/src/front_grid/tests.rs`.
 test_front_grid_readers.gd	361	21	houses	street-things,city-dressing	carried over	Windows, door, shops, fire escapes and tags stand in the whole bays and floors of a front of any size.
-test_front_places.gd	11	4	base	city-dressing	carried over	The windows a dumpster's chute can hang from are found by nearness, on its own line, in order.
+test_front_places.gd	11	4	base	city-dressing	carried over	The windows a dumpster's chute can hang from are found by nearness, on its own line, in order. Carried: `base/src/front_places/tests.rs`.
 test_full_run_a.gd	4	0	the-game	-	whole-day run	Fourteen days of seed 4242 plan and play through every real piece.
 test_full_run_b.gd	4	0	the-game	-	whole-day run	Fourteen days of seed 90210 plan and play through every real piece.
 test_full_run_c.gd	4	0	the-game	-	whole-day run	Fourteen days of seed 1234568 plan and play through every real piece.
@@ -234,19 +234,19 @@ test_ground_floor.gd	594	65	houses	-	without the tree	A front with a house close
 test_ground_layers.gd	124	15	bake	atlas-and-ground	carried over	The one ground sheet is composed with varied grass and curbs tinted along the road alone.
 test_ground_paving.gd	270	26	atlas-and-ground	city-making	carried over	Crosswalk bars, curbs and road lines lie whole on their tiles on roads of every width.
 test_ground_pieces.gd	24	4	atlas-and-ground	-	carried over	Every kind of ground has a floor picture, and a route's tinted curb is paved as the curb it tints.
-test_ground_rule.gd	28	10	base	facts	carried over	Each kind of length is shortened by its own share, and an unknown setting is refused by name.
+test_ground_rule.gd	28	10	base	facts	carried over	Each kind of length is shortened by its own share, and an unknown setting is refused by name. Carried: `base/src/ground_rule/tests.rs`. Owed by `facts`: a map hands out its lattice's rule.
 test_ground_shadow.gd	190	32	shadows	paint	without the tree	An object's contact shadow is drawn on the shadow layer and redrawn only when what casts it changes.
 test_ground_tiles.gd	57	4	city-dressing	atlas-and-ground	carried over	Each sidewalk tile's curb is that of its own street, and cracks keep off painted road.
 test_halo.gd	1111	109	screens	crowd-keeper,an-event,the-event-manager	without the tree	Only the loudest live sources in reach join the halo, with shares that decay and add up to what the bar gained.
 test_halo_behind.gd	62	4	paint	an-event	without the tree	A crash's rim sits behind its cars and is given back when its slices go.
 test_heaps_in_the_city.gd	32	7	city-dressing	street-things	without the tree	A large garbage heap's tiles are on the map's solid ground while it stands and off it when it goes.
-test_heat.gd	659	94	rows	an-event,her,street-judge	without the tree	Every row stays fair at every step of the heat the resistance adds, and the patrol, raid and roadblock turn harsher at their thresholds.
+test_heat.gd	659	94	rows	an-event,her,street-judge	without the tree	Every row stays fair at every step of the heat the resistance adds, and the patrol, raid and roadblock turn harsher at their thresholds. Carried: the cases about rows alone, in `rows`. Owed by `an-event`: the patrol and the vans as live events, patrolling, stopping, letting men out and streaming.
 test_held_ground.gd	19	4	walkers	cars	carried over	A hold keeps off the crowd's cars everything that could drive into its area.
 test_held_restart.gd	233	26	screens	controls,day-flow	browser	A held restart fires the instant its disc fills, survives the emulated mouse click and ignores a second finger.
-test_held_streets.gd	71	14	facts	crowd-keeper,closures-and-regions	carried over	A held street is held for named reasons, and only a region door or a home street lets the crowd across.
+test_held_streets.gd	71	14	facts	crowd-keeper,closures-and-regions	carried over	A held street is held for named reasons, and only a region door or a home street lets the crowd across. Carried: `facts/src/map/held_streets/tests.rs`.
 test_her_place.gd	98	21	hints	her	carried over	Where she stands to a thing's street is read as her side, crossing it or across it.
 test_her_way.gd	85	12	hints	-	carried over	The stretch of sidewalk she walks next is her own for ten tiles, ending where the street shuts or the route turns.
-test_hint_ledger.gd	90	27	facts	hints	carried over	A hint is shown a few times a run, a lost attempt gives its shows back, and the count is saved.
+test_hint_ledger.gd	90	27	facts	hints	carried over	A hint is shown a few times a run, a lost attempt gives its shows back, and the count is saved. Carried: `facts/src/run/shown/tests.rs`.
 test_hint_pictures.gd	158	30	hints	looks-of-people-and-animals,resistance,street-things	carried over	Each hint shows the in-game picture of what it is about, and a subject's own wins over the fixed one.
 test_hint_signs.gd	57	14	hints	-	carried over	Each hint's one sign is the question mark, the sound lines or an arrow turned the way it names.
 test_hint_watch.gd	1295	111	hints	her,looks-of-people-and-animals,routes	without the tree	One hint at a time, the higher replacing the lower, counted to its limit and held under the exclamation mark.
@@ -263,7 +263,7 @@ test_invincible.gd	191	27	her	day-flow	without the tree	The invincible playtest 
 test_junction_boxes.gd	38	5	ports	facts,cars	carried over	The junction box ahead of or behind a place on a street is found by the lattice.
 test_kept_road_rule.gd	23	4	street-judge	closures-and-regions	carried over	Nothing shuts the road of the street kept open for the fire engine.
 test_kept_walk_field.gd	116	14	the-cordon	-	carried over	The neighbor's walk field is swept once and only repaired when more ground shuts, equal to a fresh sweep.
-test_kit_fire.gd	282	21	rows	looks-of-vehicles-and-barriers,houses	carried over	Every loop of a fire in a front's windows has its pictures and sits in its opening behind the bars.
+test_kit_fire.gd	282	21	rows	looks-of-vehicles-and-barriers,houses,bake	carried over	Every loop of a fire has its pictures; the reads of pixels (the fire in its opening, behind the bars) are still to be carried over.
 test_lane_berth.gd	103	16	cars	her	carried over	A car keeps to the far side of its lane for somebody at the curb and comes back.
 test_lane_mover.gd	440	21	walkers	cars	without the tree	A walker or car recycled into a street is never put inside a body and rolls its way anew.
 test_lane_places.gd	106	14	walkers	crowd-keeper	carried over	The places a lane can take a walker or car are worked out once a day around what is shut.
@@ -273,16 +273,16 @@ test_leaf_blower_look.gd	71	7	looks-of-people-and-animals	an-event	without the t
 test_leash.gd	40	2	looks-of-people-and-animals	-	carried over	The leash's ends meet the hand and the collar in every picture of every way.
 test_long_car_in_traffic.gd	108	9	events-that-drive-or-leave	an-event,cars	without the tree	A long event car waits behind cars and before a box in use, and holds the junction while it goes through.
 test_long_turn.gd	79	6	cars	events-that-drive-or-leave,events-that-chase	carried over	A truck longer than the road is wide turns without coming over a sidewalk.
-test_look_spec.gd	60	7	rows	an-event	carried over	A thing on a tile is drawn in one of its look's pictures, always the same for that tile.
+test_look_spec.gd	60	7	rows	an-event	carried over	A thing on a tile is drawn in one of its look's pictures, always the same for that tile. Carried: `rows/src/look_spec/tests.rs`.
 test_loose_dog_arrives.gd	145	7	events-sent-to-her	her,the-event-manager	without the tree	A loose dog sent from behind her reaches and passes her or is retired out of sight, never left off screen.
-test_loss_cause.gd	59	20	facts	the-run-log,saves-and-counts	carried over	The cause a day was lost by, a car, an event, crying or the pelican, is named for the log and the page counter.
+test_loss_cause.gd	59	20	facts	the-run-log,saves-and-counts	carried over	The cause a day was lost by, a car, an event, crying or the pelican, is named for the log and the page counter. Carried: `facts/src/run/day_end/tests.rs`.
 test_loss_focus.gd	158	28	day-flow	her	without the tree	A lost day keeps a full halo on its cause and takes down every other rim, caret, badge and mark.
 test_loss_hold.gd	330	57	day-flow	screens,figures	without the tree	A lost day's beat zooms in on the cause with her, holds and gives the view back, and no press skips it.
 test_loss_lines.gd	47	7	rows	the-cordon	carried over	Every way a day can end has its own line on the loss screen.
 test_main.gd	2048	282	the-game	day-flow,screens,controls	whole-day run	A boot builds its city, day and screens as configured and pauses and returns on lost focus.
 test_main_road_open_rule.gd	24	6	street-judge	-	carried over	Nothing that closes ground stands on the main road's carriageway.
 test_marble_draw.gd	604	60	dawn-draws	dawn-phases	carried over	A marble drawn lands where the unit can lay it, a larger one first, and one that does not fit is refused.
-test_mark_reach.gd	15	3	dawn-phases	-	carried over	How far round a read mark its task is looked for is set in blocks and streets, taking the wider street.
+test_mark_reach.gd	15	3	facts	dawn-phases	carried over	How far round a read mark its task is looked for is set in blocks and streets, taking the wider street. Carried: `facts/src/plan/placing/tests.rs`. The widest reach is the last ring and has no function of its own.
 test_mast_place.gd	25	6	dawn-phases	-	carried over	Masts, the two day 11 adds included, do not count against her free line.
 test_masts.gd	294	42	dawn-phases	an-event,the-event-manager,closures-and-regions	without the tree	The masts stand at fixed sites and speak together on one clock, and silencing keeps their ids.
 test_meters.gd	505	71	her	crowd-keeper,street-things	without the tree	The baby's meters fill and spill by the rules, so one calm stretch wins a day and the street alone does not.
@@ -293,7 +293,7 @@ test_morning_fade.gd	42	7	day-flow	-	without the tree	The morning fade shows wha
 test_morning_fade_clock.gd	67	11	day-flow	-	carried over	The morning fade goes to black and up through morning colors, and a skip lands on the normal picture.
 test_move_poses.gd	162	9	facts	crowd-keeper,the-cordon	whole-day run	Between steps, what every pass reads as a mover's move is where the mover stands.
 test_moving_windows.gd	254	27	houses	-	without the tree	What moves behind windows shows only where the house's power, soot, boards and light allow.
-test_narrow_target_pool.gd	26	2	closures-and-regions	resistance	carried over	A narrow task's contact stands at a region door, never one on a street along her home block.
+test_narrow_target_pool.gd	26	2	facts	resistance,closures-and-regions	carried over	A narrow task's contact stands at a region door, never one on a street along her home block. Carried: `facts/src/plan/placing/tests.rs`.
 test_navigator_fallbacks.gd	75	3	finding-the-way	crowd-keeper	without the tree	A crowd handed no navigator still moves walkers aside by one over its map.
 test_navigator_path_round.gd	58	9	finding-the-way	-	carried over	A walker keeping off a rectangle goes round it, or along its edge where no way is.
 test_navigator_path_within.gd	100	13	finding-the-way	-	carried over	A way asked no longer than a bound is found whenever one fits it.
@@ -313,19 +313,19 @@ test_park_cordon_seeds_a.gd	4	0	the-cordon	-	without the tree	On every park size
 test_park_cordon_seeds_b.gd	4	0	the-cordon	-	without the tree	The second third of the cordon's seed sweep: the last gap never strands her and she sees them in time.
 test_park_cordon_seeds_c.gd	4	0	the-cordon	-	without the tree	The last third of the cordon's seed sweep and the largest calm zone: no stranding and time to leave.
 test_park_figure.gd	122	10	park-people	-	without the tree	A park person is redrawn only when seen to change and nothing of them is left once gone.
-test_park_furniture.gd	302	28	facts	park-people	carried over	A park's benches, trash cans, lamps, beds and trees stand off her ways and by its paths at every size.
+test_park_furniture.gd	302	28	facts	park-people	carried over	A park's benches, trash cans, lamps, beds and trees stand off her ways and by its paths at every size. Carried: `facts/src/map/park_furniture/tests.rs`.
 test_park_ground_rule.gd	58	11	street-judge	-	carried over	What a day stands in a park leaves her way past every bench and stands where no tree hides it.
 test_park_kit.gd	63	4	park-people	rows	carried over	Every picture of the park bench and who sits on it is installed and named.
 test_park_lanes.gd	173	4	park-people	her,slide	without the tree	She gets through the narrowest way between two solid things in a park.
-test_park_layout.gd	193	16	facts	park-people	carried over	Every open park gets paths from its ways in, an open place and a playground beside a path.
+test_park_layout.gd	193	16	facts	park-people	carried over	Every open park gets paths from its ways in, an open place and a playground beside a path. Carried: `facts/src/map/park_layout/tests.rs`.
 test_park_leaver.gd	73	8	the-cordon	park-people	without the tree	A person walking out of a closed park steps and casts the shadow of who they are.
 test_park_people.gd	209	17	park-people	-	carried over	Every park's people stand on their own ground clear of its things, the same every time.
 test_park_person_clock.gd	146	9	park-people	-	carried over	A park's people blink, breathe and shift on their own clocks, never two in step.
 test_park_person_look.gd	174	5	park-people	-	without the tree	A park person's pictures put the head on the shoulders and lift with a breath.
 test_park_return.gd	208	25	the-cordon	resistance,day-flow	whole-day run	After day 12's park is taken, winning or losing the walk home reaches the next morning with no cordon standing.
-test_park_seat.gd	33	3	rows	park-people	carried over	A park bench is solid exactly where its model was built and is drawn within its picture.
+test_park_seat.gd	33	3	rows	park-people	carried over	A park bench is solid exactly where its model was built and is drawn within its picture. Carried: the tests of `rows`.
 test_park_thing.gd	110	20	park-people	street-things,water-and-edge	without the tree	A thing in a park stands on its foot with its shadow, solid where drawn, its lamp lit as told.
-test_park_things.gd	147	8	rows	street-things,park-people	carried over	Every thing standing or lying in a park has its picture, place and solid foot as rendered.
+test_park_things.gd	147	8	rows	street-things,park-people	carried over	Every thing standing or lying in a park has its picture, place and solid foot as rendered. Carried: the tests of `rows`.
 test_park_trunks.gd	72	2	park-people	her,slide	without the tree	She walks round a park's tree trunk and is never held by it.
 test_parked_vehicle_look.gd	109	11	looks-of-vehicles-and-barriers	an-event	without the tree	A parked vehicle shows its heading's picture on its ground with its shadow, and whoever works there goes through his round.
 test_passers_by.gd	43	9	ports	an-event,crowd-keeper	carried over	The man a van lets out is answered by the crowd of the day, asked each time.
@@ -334,17 +334,17 @@ test_pause.gd	1000	161	screens	day-flow,controls	whole-day run	The title and pau
 test_pelican.gd	418	52	the-event-manager	picture-tables,an-event,her	without the tree	One shared bag per run gives at most one pelican among 399 cyclists, the same after a lost day or resumed save.
 test_pending_warning.gd	348	36	events-sent-to-her	finding-the-way,picture-tables,the-event-manager	carried over	A thing coming down her line is created at a place with a way to her, never behind a barrier or too close.
 test_performance.gd	47	12	frame-figures	the-run-log	carried over	The frame's cost is written to the log and the readout under the same names.
-test_place_person.gd	29	5	rows	looks-of-people-and-animals	carried over	Somebody who stays at one place shows their pictures in a round, those behind starting later.
-test_placement_density.gd	54	4	rows	dawn-draws	carried over	The table of how many events a day draws has every cell, never falls from the first act to the last and owes each day moments.
+test_place_person.gd	29	5	rows	looks-of-people-and-animals	carried over	Somebody who stays at one place shows their pictures in a round, those behind starting later. Carried: the tests of `rows`.
+test_placement_density.gd	54	4	rows	dawn-draws	carried over	The table of how many events a day draws has every cell, never falls from the first act to the last and owes each day moments. Carried: `rows/src/placement_density/tests.rs`.
 test_placement_pictures.gd	78	10	picture-tables	-	carried over	The boxes a placement asks about are those of the pictures actually drawn, so a parked vehicle covers who stands above it.
 test_placement_unit.gd	123	23	dawn-draws	-	carried over	The same seed and tiles give a unit the same stream and draw order on every start of the day.
 test_plan_boxes.gd	79	8	street-judge	-	carried over	A plan can matter to a stretch of ground only if its box is within reach, kept up to date as it moves.
 test_plan_builder.gd	169	19	street-judge	finding-the-way,dawn-phases	carried over	A recipe places a row only where the day's spacing leaves room, and vehicles face their lane's way.
 test_player_presentation.gd	67	7	figures	her	without the tree	The parent drawn is the run's own seeded choice throughout, with every pose's pictures baked.
-test_playground.gd	67	12	facts	park-people	carried over	A playground holds the largest set of pieces it has room for, with ways between them and the children by them.
+test_playground.gd	67	12	facts	park-people	carried over	A playground holds the largest set of pieces it has room for, with ways between them and the children by them. Carried: `facts/src/map/park_furniture/tests.rs`. Owed by a suite of the pictures (`park-people`): that what a kneeling child digs is on the sand, read from the child's picture.
 test_playground_lanes.gd	115	4	slide	her,facts	without the tree	She walks between all pieces of a playground with the stroller without being held fast, and touching the swings stops her.
 test_police_car.gd	937	85	events-that-drive-or-leave	an-event,her	without the tree	The police car is solid in every state and lethal only ahead while it drives, with its warning.
-test_posters.gd	976	93	the-event-manager	street-things,houses,city-dressing	without the tree	Posters fill the walls day by day from the seed, a push tears one, and a save and a lost day give them back.
+test_posters.gd	976	93	the-event-manager	street-things,houses,city-dressing,facts	without the tree	Posters fill the walls day by day from the seed, a push tears one, and a save and a lost day give them back. Carried: the walls' state cases, `facts/src/run/shown/tests.rs`.
 test_power_station.gd	344	42	city-making	houses,closures-and-regions	carried over	Every city has one power station away from home's region, a walk from home, with its door on a street.
 test_precinct_posts.gd	69	10	facts	finding-the-way,street-things	carried over	The posts of a car-free street block everything but her body, everywhere the map is stepped or flooded.
 test_prediction_reuse.gd	765	58	crowd-keeper	an-event,her	without the tree	Reusing a warning's projection within a step answers exactly as working it out again.
@@ -352,19 +352,19 @@ test_presentation_mode.gd	333	108	the-game	frame-figures,atlas-and-ground	browse
 test_protest.gd	90	9	picture-tables	an-event	without the tree	A protester points at the protest's objective in one of eight poses, and stands plain with none.
 test_public_front.gd	156	23	houses	-	carried over	Stone on a public building stands only where it fits, and no two parts beside each other are alike while another is left.
 test_pursuer_look.gd	198	10	looks-of-people-and-animals	picture-tables	without the tree	A man after her shows the pose for what he is doing and the way he faces, redrawn only when it changes.
-test_pursuer_on_foot.gd	1126	95	events-that-chase	an-event,the-event-manager	without the tree	A torn poster's marble sends a policeman or guardsman at once from off screen, outrun only by running.
+test_pursuer_on_foot.gd	1126	95	events-that-chase	an-event,the-event-manager,rows	without the tree	A torn poster's marble sends a policeman or guardsman at once from off screen, outrun only by running. Carried: the cases about rows alone, in `rows`. Owed by `events-that-chase`: the chase and answer rigs and the walk into a raised hand.
 test_pushing_figure.gd	187	27	figures	her	carried over	The parent and stroller show the picture the ground covered comes to, standing, walking and running.
 test_quiet_ground_rule.gd	35	10	street-judge	-	carried over	No row that counts against her line is loud on the ground kept quiet.
 test_quit_option.gd	17	5	screens	-	carried over	The web preview, with no quit button, needs both a debug build and its flag.
 test_rant.gd	63	6	picture-tables	-	carried over	The shouting old man rants while his noise is loud and mutters between, the same when asked twice.
 test_rat_look.gd	71	5	looks-of-people-and-animals	-	without the tree	The escape basement's rat is drawn running the way it goes and sniffing while it waits.
-test_reachability_grid.gd	240	26	facts	city-making	carried over	The coarse grid of street cells reaches exactly the ground a tile by tile walk reaches.
+test_reachability_grid.gd	240	26	facts	city-making	carried over	The coarse grid of street cells reaches exactly the ground a tile by tile walk reaches. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
 test_recipe_city_builder.gd	234	28	scene-recipes	-	recipe	A recipe builds only its stretch of city, refusing a tree moved across the road or a precinct across the main road.
 test_recipe_city_context.gd	47	8	scene-recipes	city-making	recipe	A recipe's saved city context restores to a map and saves again as the same.
 test_recipe_city_drawing.gd	283	34	scene-recipes	street-things,houses	recipe	The city draws the maps the power station recipes build as their examples show them.
 test_recipe_crowd_watch.gd	51	6	scene-recipes	-	carried over	A recipe's crowd observation keeps what moved of each kind at once, and says why when nobody did.
 test_recipe_roofs.gd	120	20	houses	scene-recipes	recipe	A recipe's authored roof units are drawn where written, and a malformed recipe fails before building.
-test_rect_buckets.gd	47	5	base	-	carried over	The box lookup finds every rectangle a box can meet, as asking each would.
+test_rect_buckets.gd	47	5	base	-	carried over	The box lookup finds every rectangle a box can meet, as asking each would. Carried: `base/src/rect_buckets/tests.rs`.
 test_regions.gd	1015	86	closures-and-regions	seals,routes	carried over	The city's junctions split into regions, and from its day the wall shuts the borders but the day's doors.
 test_remembered_park.gd	118	8	dawn-phases	routes	carried over	After she sleeps in the first park, day 2 spoils it with something in sight of her way there.
 test_repeatable_day.gd	132	6	the-game	her,an-event	whole-day run	Two runs of one day walked alike stand every event in the same place, whatever the frame rate.
@@ -387,9 +387,9 @@ test_resistance_steps.gd	675	127	resistance	rows,picture-tables	carried over	The
 test_resistance_traps.gd	746	83	resistance	finding-the-way,an-event,picture-tables	without the tree	A look-alike carries the task to whom she reaches, and a robber set on her comes from off screen with warning.
 test_return_patrols.gd	268	24	events-sent-to-her	routes	carried over	Acts III and IV owe patrols from their own bag, never twice a day, sited driving toward her.
 test_rig_press.gd	105	10	rigs	-	without the tree	A rig shuts out real input while its own injected presses still reach the game.
-test_road_closure_crane.gd	65	9	facts	closures-and-regions	carried over	A crane stands on a closed street only where no way in, tree pit, lamp or short stretch is in its way.
-test_road_dug_up.gd	100	10	facts	closures-and-regions	carried over	A street closed for roadworks is dug up wall to wall between its barriers, clear of doors, alleys and archways.
-test_road_share.gd	89	23	facts	cars,events-that-drive-or-leave	carried over	An event's car goes only as far as the road is free of the crowd's cars, and each forgets what it was told.
+test_road_closure_crane.gd	65	9	facts	closures-and-regions	carried over	A crane stands on a closed street only where no way in, tree pit, lamp or short stretch is in its way. Carried: `facts/src/ways/road_closure/tests.rs`.
+test_road_dug_up.gd	100	10	facts	closures-and-regions	carried over	A street closed for roadworks is dug up wall to wall between its barriers, clear of doors, alleys and archways. Carried: `facts/src/ways/dug_up/tests.rs`.
+test_road_share.gd	89	23	facts	cars,events-that-drive-or-leave	carried over	An event's car goes only as far as the road is free of the crowd's cars, and each forgets what it was told. Carried: `facts/src/moves/roads_shared/tests.rs`.
 test_road_to_a_stop.gd	120	21	events-sent-to-her	city-making,dawn-phases,events-that-chase	carried over	A car sent to a place comes by a road it can drive, round the corner past a shut crossing.
 test_roadblock_far_guard.gd	49	6	events-that-chase	an-event	carried over	The far guard stands posted until sent off and then faces away from her.
 test_roadblock_look.gd	266	28	looks-of-vehicles-and-barriers	picture-tables,an-event,looks-of-people-and-animals	without the tree	Each posted roadblock guard sorts at his own feet and is drawn from his post as his partner sets off.
@@ -397,23 +397,23 @@ test_roadblock_men.gd	123	3	looks-of-vehicles-and-barriers	seals,an-event	withou
 test_roadblock_phase.gd	233	12	dawn-phases	dawn-draws	carried over	Dawn draws roadblocks on route-side sections, farthest first, until every route tile has one near.
 test_roadblock_pieces.gd	53	3	dawn-phases	-	carried over	A roadblock's pieces cover the whole ground its body closes, each on its part of the street.
 test_roads_to_a_front.gd	154	16	dawn-phases	events-sent-to-her,her	carried over	A car called to a burning front has a road long enough for its warning and a place to stop clear of it.
-test_rolling_wheels.gd	101	9	base	looks-of-vehicles-and-barriers	carried over	A vehicle's spoked wheels and its bob show the step that fits the ground it has covered.
+test_rolling_wheels.gd	101	9	base	looks-of-vehicles-and-barriers	carried over	A vehicle's spoked wheels and its bob show the step that fits the ground it has covered. Carried: `base/src/rolling_wheels/tests.rs`.
 test_roof_entities.gd	406	48	houses	shadows	without the tree	Roof units stand at their feet on their building and sort with it where they reach the street.
 test_roof_reach.gd	88	11	houses	-	without the tree	A roof runs on over the sidewalk behind its building as picture only, blocking nothing.
 test_roof_shadows.gd	280	36	shadows	houses	carried over	A shadow on a roof falls onto the lower roof or the street by the height it drops.
 test_roof_silhouettes.gd	78	10	shadows	houses	carried over	A thing on a roof casts its own picture's outline along the light.
 test_roofs_over.gd	119	13	houses	figures	without the tree	A building sorts with figures at its foot, under one in front and over one behind, its warnings above it.
-test_room_moves.gd	91	8	rows	city-dressing,houses	carried over	What moves behind a window stays inside the glass, and a room's light goes on and off by the day's rule.
+test_room_moves.gd	91	8	rows	city-dressing,houses	carried over	What moves behind a window stays inside the glass (`rows`, carried in its tests); when a room's light goes on and off, its two cases, is `city-dressing`'s with `LightTurns`, which owes them.
 test_route_bag.gd	537	47	events-sent-to-her	dawn-phases,street-things,her	without the tree	What she meets on her route comes from a queue of marble bags, a rig keeping its marble and losing none.
 test_route_building.gd	77	7	rigs	escape-building	whole-day run	The scripted walk follows the route from the escape building to a city exit with nobody touching it.
-test_route_cells.gd	95	12	facts	routes	carried over	Every tile lies in exactly one route cell and no cell spans two kinds of ground.
+test_route_cells.gd	95	12	facts	routes	carried over	Every tile lies in exactly one route cell and no cell spans two kinds of ground. Carried: `facts/src/map/route_cells/tests.rs`.
 test_route_line_ground.gd	517	79	street-judge	-	carried over	Her free line survives on the sidewalks to and from a route's junction, a refused body never cutting it.
 test_route_line_rule.gd	51	10	street-judge	-	carried over	A candidate that cuts her line is refused, asked a route piece at a time.
 test_route_lines.gd	167	25	frame-figures	routes	without the tree	The debug layer of the day's routes exists only in a debug or readout build and draws them.
 test_route_rig.gd	1494	140	rigs	her,street-things,resistance	whole-day run	The scripted walk plans and walks a route on a real city, cutting and dodging as written, and its walk notices any change of placement.
 test_route_rules.gd	355	51	street-judge	closures-and-regions,dawn-phases,routes	carried over	No body closes a route sidewalk, a beat's opening or a route's ground.
-test_route_tree.gd	821	84	routes	city-making	carried over	A day's routes reach their calm areas and no route crosses or runs beside another.
-test_route_tree_seven_and_six.gd	5	0	routes	-	carried over	Every rule of the day's routes holds with roads of different widths each way.
+test_route_tree.gd	821	84	routes	city-making,facts	carried over	A day's routes reach their calm areas and no route crosses or runs beside another. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
+test_route_tree_seven_and_six.gd	5	0	routes	facts	carried over	Every rule of the day's routes holds with roads of different widths each way. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
 test_routes_closures_a.gd	19	0	closures-and-regions	routes	carried over	Street closures keep every day's count, ground and sameness for a seed on the first six cities.
 test_routes_closures_b.gd	14	0	closures-and-regions	routes	carried over	Street closures keep every day's count and ground on the last six cities.
 test_routes_closures_c.gd	13	0	closures-and-regions	routes	carried over	A wall falls only where access streets and the routes allow.
@@ -423,11 +423,11 @@ test_routes_lattice.gd	149	19	closures-and-regions	city-making	carried over	The 
 test_row_ground.gd	309	35	street-judge	-	carried over	Each row is offered only the tiles it may stand on, weighted by role.
 test_ruled_location_ground.gd	516	48	dawn-draws	street-judge,dawn-phases,city-dressing	carried over	The judge takes the first allowed tile or the roomiest, builds a route inside its run and weighs by ground alone.
 test_ruled_roadblock_ground.gd	55	8	dawn-phases	street-judge	carried over	A roadblock's body is touched from every tile within a tile and a half of its disc.
-test_run_checkpoints.gd	607	88	saves-and-counts	day-flow,screens	whole-day run	Spending the last nerve returns a normal run to its latest checkpoint with everything saved there restored.
+test_run_checkpoints.gd	607	88	saves-and-counts	day-flow,screens,facts	whole-day run	Spending the last nerve returns a normal run to its latest checkpoint with everything saved there restored. Carried: the calendar's cases, `facts/src/run/calendar/tests.rs`; what boots the game stays with `saves-and-counts`.
 test_run_config.gd	660	104	the-game	atlas-and-ground,the-event-manager,her	whole-day run	What a run is started with is read once at boot by the build's rules and handed to the world, day, baby and escape clock.
 test_run_flow.gd	336	35	day-flow	-	whole-day run	Each screen's continue leads to its step and leads nowhere with no screen up.
-test_run_state.gd	188	13	facts	saves-and-counts	carried over	The run's state saves and loads through one list of its parts, a save main wrote still loads, and a lost day gives back the same.
-test_save.gd	1405	320	saves-and-counts	screens,street-things	carried over	A run saves and loads every field, waits its writes, and keeps its own slot under a release candidate.
+test_run_state.gd	188	13	facts	saves-and-counts	carried over	The run's state saves and loads through one list of its parts, a save main wrote still loads, and a lost day gives back the same. Carried: `facts/src/run/run_state/tests.rs`. Not held: that every part a run declares is on its list and writes its own key, which read the engine's property list, so a part left out of one walk is not noticed.
+test_save.gd	1405	320	saves-and-counts	screens,street-things,facts	carried over	A run saves and loads every field, waits its writes, and keeps its own slot under a release candidate. Carried: the state cases for the walls and the pelican bag, `facts/src/run/shown/tests.rs`.
 test_save_wiring.gd	561	90	saves-and-counts	screens,day-flow,controls	whole-day run	Focus loss writes nothing, a resumed boot charges its nerve and the title leads to the brief or the ending.
 test_scene_recipe.gd	242	41	scene-recipes	closures-and-regions,routes	recipe	A recipe is accepted or refused by its schema, closures, pins and crane places.
 test_scene_recipe_activity.gd	151	1	scene-recipes	houses,street-things,crowd-keeper	recipe	A booted recipe installs only its authored subjects while the crowd runs as in play.
@@ -449,7 +449,7 @@ test_scripted_phase.gd	140	11	dawn-phases	dawn-draws	carried over	A scripted row
 test_sea_wall_splash.gd	53	8	water-and-edge	-	without the tree	The water splashed up the sea wall lies at the foot of the wall's cells.
 test_sea_wall_water.gd	100	15	water-and-edge	-	carried over	The water risen up the sea wall is the south water's own pattern on its own clock.
 test_seals.gd	2340	189	seals	routes,closures-and-regions,street-judge	carried over	Every street off the day's routes carries a seal, and no seal cuts her way or stands on the routes, doorstep or main road.
-test_seeded_order.gd	47	6	base	-	carried over	An order drawn from names is even across streets and corners and the same every time.
+test_seeded_order.gd	47	6	base	-	carried over	An order drawn from names is even across streets and corners and the same every time. Carried: `base/src/seeded_order/tests.rs`.
 test_seen_things.gd	669	95	hints	an-event,picture-tables,looks-of-people-and-animals	carried over	A thing ahead is named once, only when wholly in view, by the case it is to her way.
 test_sent_down_her_line.gd	102	4	events-sent-to-her	the-event-manager	without the tree	A dog walker or loose dog sent down her line is created already past its warning time.
 test_sent_rows_keep_to_the_road.gd	530	7	an-event	closures-and-regions,events-that-drive-or-leave,her	without the tree	A row sent ahead of her keeps to its ground, never stops long, spins or vanishes while she sees it.
@@ -457,46 +457,46 @@ test_sentence_lines.gd	143	11	text-and-menus	screens	carried over	A screen's pro
 test_sentence_lines_render.gd	89	2	text-and-menus	screens	without the tree	A screen's text is drawn on exactly the lines it was broken into, none wrapped again.
 test_set_off_watch.gd	238	29	events-sent-to-her	the-event-manager,her,an-event	carried over	A step onto a set-off place sends the masked man or raises an explosion's badge, which waits while it could be seen.
 test_shade_area.gd	66	10	shadows	-	carried over	A patch of shade darkens no spot twice, whatever is laid on it or cut from it.
-test_shapes.gd	494	111	base	slide,shadows	without the tree	One shape per object gives both its solid body and its shadow, with reach and distance computed alike.
-test_shared_bag.gd	108	14	base	dawn-draws	carried over	A marble bag that stands in several bags is one bag wherever it is drawn from.
+test_shapes.gd	494	111	base	slide,shadows,rows,seals,cars,an-event	without the tree	One shape per object gives both its solid body and its shadow, with reach and distance computed alike. Carried: `base/src/ground_shape/tests.rs`, and the catalogue's rows against their shapes in `rows`. Owed: the sealed candidates against their shapes, by `seals`; the body in the world, the hard seal, the building's body and the car's strike box, by the parts that stop her, the events and the cars; the shadow picture, by `shadows`. The engine's collision resource is not carried.
+test_shared_bag.gd	108	14	base	dawn-draws	carried over	A marble bag that stands in several bags is one bag wherever it is drawn from. Carried: `base/src/marble_bag/tests.rs`. A bag as a marble of another, which no caller does, is not carried.
 test_shared_ground_rule.gd	114	15	street-judge	dawn-phases	carried over	No row is put down within the spacing of what stands or in the end of a parked vehicle.
 test_shot_events.gd	119	13	the-event-manager	an-event,dawn-draws	without the tree	Events the opening shot shows leave no trace in plans, reports or draws.
-test_shut_ground.gd	24	9	facts	street-judge	carried over	A planned body leaves her the widest gap of the strip it stands in.
-test_shut_lanes.gd	133	19	base	cars	carried over	Something standing in the road shuts the lanes it covers to cars, on streets of every width.
+test_shut_ground.gd	24	9	facts	street-judge	carried over	A planned body leaves her the widest gap of the strip it stands in. Held in part by a recording compared in `facts`; the rest of its cases are not carried yet.
+test_shut_lanes.gd	133	19	base	cars,facts	carried over	Something standing in the road shuts the lanes it covers to cars, on streets of every width. Carried: `base/src/shut_lanes/tests.rs`. Owed by `facts`: what a map keeps of shut lanes and gives back.
 test_shut_streets.gd	100	16	hints	-	carried over	A street is shut to her when both sidewalks are blocked or a seal's noise lies over it.
-test_sidewalk_filling.gd	96	14	rows	picture-tables	carried over	What fills a sidewalk is as wide as the sidewalk, solid where drawn, and a dumpster keeps clear of the corner.
+test_sidewalk_filling.gd	96	14	rows	picture-tables,bake	carried over	What fills a sidewalk is as wide as it; how far each picture is drawn, a read of pixels, is still to be carried over.
 test_sidewalk_filling_look.gd	60	7	looks-of-vehicles-and-barriers	an-event	without the tree	A filled sidewalk draws its people on it, moving by the event's clock, which a paused game stops.
-test_sidewalk_is_shut.gd	417	34	seals	dawn-phases,street-judge,an-event	without the tree	What shuts a sidewalk shuts it and what leaves a lane leaves one, for every row on streets of both directions.
-test_sidewalk_people.gd	42	5	rows	looks-of-people-and-animals	carried over	People at the restaurant tables and the market stall all go round in the same time and never in step.
+test_sidewalk_is_shut.gd	417	34	seals	dawn-phases,street-judge,an-event,rows	without the tree	What shuts a sidewalk shuts it and what leaves a lane leaves one, for every row on streets of both directions. Carried: every row loading on the player's streets, in `rows`. Owed by `seals`: a wall by its body shuts its sidewalk, a row that says it leaves a lane leaves one, the crash leaves each sidewalk a lane, a person shuts it by noise, the cones beside the repair van, the truck that reaches the curb.
+test_sidewalk_people.gd	42	5	rows	looks-of-people-and-animals,bake	carried over	People at the restaurant tables and the market stall all go round in the same time and never in step. Carried: `rows/src/sidewalk_people/tests.rs`. That the pictures are on their sheet is `bake`'s.
 test_simulation_builder.gd	570	46	the-game	the-event-manager,crowd-keeper	without the tree	The posters, events, crowd and blackout of a world are built once, each handed what it reads.
 test_site_crew.gd	28	5	rows	looks-of-people-and-animals	carried over	The two who work at a dug-up sidewalk go round in the same time and the digger never stands still for long.
 test_sited_ground.gd	129	15	events-sent-to-her	dawn-phases,street-judge,city-making	carried over	A row her walk lays is offered only the tiles that suit it, the scan done once.
-test_sixteen_direction.gd	36	5	base	figures	carried over	Sixteen headings each stand for the nearest way and hold at a boundary.
+test_sixteen_direction.gd	36	5	base	figures,shadows	carried over	Sixteen headings each stand for the nearest way and hold at a boundary. Carried: `base/src/sixteen_direction/tests.rs`. Owed by `shadows`: the names of the even ways' pictures.
 test_soft_arrival.gd	54	6	shell	screens	without the tree	What is held back as a day begins comes in together after a moment, and the rest is there at once.
 test_south_water_tile.gd	60	8	water-and-edge	-	carried over	The south water's repeating picture meets itself and the ground's chunks with no seam.
 test_spawn_siting.gd	374	65	finding-the-way	an-event,seals	carried over	A chaser sent at her starts on legal ground out of sight with a clear run.
 test_spent_park.gd	812	72	closures-and-regions	routes,dawn-phases	carried over	A used calm area is spoiled by what is placed in it and off the routes, and once a run one is fenced instead.
 test_standing_motion.gd	139	11	figures	park-people	carried over	A person standing breathes, shifts weight and turns their head, never two in step.
 test_still_watch.gd	282	30	rigs	city-making,day-flow,her	without the tree	A rig takes its picture once she has moved and then stands still, not while held or at a red light.
-test_street_filling.gd	139	7	rows	looks-of-vehicles-and-barriers	carried over	What fills a whole street is cut into pieces that show all of it once and stand at their feet.
+test_street_filling.gd	139	7	rows	looks-of-vehicles-and-barriers,bake	carried over	What fills a street is cut into pieces; the reads of pixels (every pixel shown once, pieces on their feet, the sign whole) are still to be carried over.
 test_street_filling_sprite.gd	37	2	street-things	-	without the tree	The pieces of a thing filling a whole street show its one picture with one long shadow.
 test_street_fixture_art.gd	123	8	bake	street-things	carried over	Every picture of the street's fixtures is listed for the sheets with its shadow, under the names the drawing asks for.
 test_street_fixture_plan.gd	232	28	city-dressing	routes	carried over	Street lamps and walk lights stand at crossings and along the sides, the same for the same city.
 test_street_invalidation.gd	385	53	street-judge	dawn-phases	carried over	A candidate any rule refuses has no room, and a day and the escape each compose their own rules.
 test_street_lamps.gd	59	11	the-event-manager	-	carried over	The street lamps come on below a share of daylight, grow to dusk and go out with the power.
-test_street_lattice.gd	419	95	base	-	carried over	Every street, block, junction box, lane and sidewalk lies where the lattice's widths put it.
+test_street_lattice.gd	419	95	base	walkers,cars	carried over	Every street, block, junction box, lane and sidewalk lies where the lattice's widths put it. Carried: `base/src/street_lattice/tests.rs` and `base/src/street_section/tests.rs`. Owed by `walkers` and `cars`: where each goes down a lane.
 test_street_layout.gd	26	8	city-making	-	carried over	Road, crosswalk and sidewalk tiles are painted right where the streets of each direction differ in width.
-test_street_loop.gd	162	25	rows	picture-tables	carried over	What shuts a street from house to house, the burst water main or the works fence, shows every picture of its round.
+test_street_loop.gd	162	25	rows	picture-tables,bake	carried over	What shuts a street shows its round; the reads of pixels (the trestles' legs, the fence's cut) are still to be carried over.
 test_street_loop_look.gd	173	23	looks-of-vehicles-and-barriers	an-event	without the tree	A burst main or works fence stands round her with its pictures on the event's clock, two never in step.
-test_street_network.gd	71	11	facts	routes	carried over	The count of separate routes from home to a calm area ignores closed streets and stops at its cap.
-test_street_side.gd	75	10	base	-	carried over	A sidewalk knows its ground, the way to its road and its tiles from either end.
+test_street_network.gd	71	11	facts	routes	carried over	The count of separate routes from home to a calm area ignores closed streets and stops at its cap. Carried: `facts/src/map/street_network/tests.rs`.
+test_street_side.gd	75	10	base	-	carried over	A sidewalk knows its ground, the way to its road and its tiles from either end. Carried: `base/src/street_side/tests.rs`.
 test_street_spots.gd	205	22	city-dressing	city-making	carried over	A sidewalk side holds one mailbox or other solid thing in its third or fourth tile, clear of openings and trees.
 test_streets_coming_in.gd	66	5	crowd-keeper	walkers	carried over	Streets the crowd's box newly reaches are owed their walkers once.
 test_stroller.gd	807	96	her	figures	without the tree	She and the stroller face the way she walks with hysteresis at the boundary, at the size the rules take her for.
 test_stroller_focus.gd	10	2	her	crowd-keeper	carried over	The crowd follows where she stands now, asked each time.
 test_stroller_ground.gd	178	14	her	base	without the tree	She covers the ground up the screen as fast by ground distance as across it, speeding up and stopping alike.
 test_summary_model.gd	152	32	ports	screens,day-flow	carried over	The summary and brief screens say the day won or lost, the nerves left, the resistance tally and the ending.
-test_take_spec.gd	26	7	rows	walkers,an-event	carried over	The man who takes a passer-by out of a van has distances and times that keep his errand fair to her.
+test_take_spec.gd	26	7	rows	walkers,an-event	carried over	The man who takes a passer-by out of a van has distances and times that keep his errand fair to her. Carried: `rows/tests/catalogue_rules.rs`, with the radii of his and a walker's body written out.
 test_taken_ground.gd	71	22	city-dressing	dawn-phases	carried over	A piece of ground counts as taken by a day's plan, a fixture or a way into a house.
 test_telemetry.gd	825	146	the-run-log	frame-figures,picture-tables,routes	without the tree	The run log writes its lines and pictures in its format and never changes the run it records.
 test_telemetry_observer.gd	689	48	the-run-log	an-event,her,day-flow	without the tree	The observer logs a stuck walk, the trail, the events met and the escape's sections, and nothing else changes.
@@ -505,41 +505,41 @@ test_texts_catalogue.gd	258	22	rows	-	check of the Rust	Every sentence shown on 
 test_thought_bubble.gd	311	62	figures	hints	without the tree	The thought bubble draws its frame, then the hint's picture inside it at one scale, cut if too big.
 test_thought_picture.gd	42	8	looks-of-people-and-animals	-	carried over	A thought's picture lays its parts over one canvas or side by side on one ground line.
 test_thought_way.gd	25	5	hints	-	carried over	The way a thought names is one of four screen steps or none.
-test_through_roads.gd	76	10	facts	cars	carried over	A stretch of road is a through road only if a car can drive on from it without turning round.
-test_tile_axis.gd	56	10	base	-	carried over	A place on an axis of uneven tiles lies in the tile that holds it.
-test_tile_grid.gd	98	26	base	-	carried over	Tiles, their places and their rectangles answer alike on a grid of uneven tiles.
+test_through_roads.gd	76	10	facts	cars	carried over	A stretch of road is a through road only if a car can drive on from it without turning round. Carried: `facts/src/map/marks_and_lights/tests.rs`.
+test_tile_axis.gd	56	10	base	-	carried over	A place on an axis of uneven tiles lies in the tile that holds it. Carried: `base/src/tile_axis/tests.rs`.
+test_tile_grid.gd	98	26	base	-	carried over	Tiles, their places and their rectangles answer alike on a grid of uneven tiles. Carried: `base/src/tile_grid/tests.rs` and, for what a shape covers, `base/src/ground_shape/tests.rs`.
 test_touch.gd	1161	165	controls	her,screens	browser	The pause button and touches press the same actions as keys, shown only when they should be.
 test_traffic_index.gd	93	32	cars	-	carried over	Cars are found lane by lane and hold junction boxes, a new car claiming its room until the next step.
 test_traffic_light.gd	124	12	street-things	-	without the tree	A signal head shows the picture of its way and lamp, dark with the power out.
-test_traffic_signals.gd	162	18	facts	crowd-keeper	carried over	A signalled main road junction holds its traffic through each cycle, and a dark one decides nothing.
+test_traffic_signals.gd	162	18	facts	crowd-keeper	carried over	A signalled main road junction holds its traffic through each cycle, and a dark one decides nothing. Carried: `facts/src/map/marks_and_lights/tests.rs`.
 test_trailer_flags.gd	148	28	rigs	-	without the tree	The trailer's --parent flag, zoom-out move and fading captions run by the clock handed them.
 test_trash_kit.gd	40	9	city-dressing	bake	carried over	Every garbage picture stands on its ground point and reaches no sheet or way into a house.
-test_tuning_fairness.gd	283	29	base	cars,walkers	carried over	The traffic and event numbers stay fair to her: the horn and warnings give time to cross.
-test_tuning_fairness_table_128.gd	4	0	base	cars	carried over	The traffic fairness contract holds for a car's way beside and in front of her on a 128px road up the screen.
-test_tuning_fairness_table_64.gd	4	0	base	cars	carried over	The traffic fairness contract holds for a car's way on a 64px road, narrower than any of the game's.
-test_tuning_fairness_table_96.gd	4	0	base	cars	carried over	The traffic fairness contract holds for a car's way on a 96px road across the screen.
+test_tuning_fairness.gd	283	29	base	cars,walkers,events-sent-to-her,city-making	carried over	The traffic and event numbers stay fair to her: the horn and warnings give time to cross. Carried: the arithmetic, `base/src/tuning/tests.rs`. Owed: the warning a driven car gives, measured, by `cars` and the events' parts; the door's shares, getting round a body and the lanes a walker makes way by and a checkpoint holds, by `walkers`; the return patrols' interval, by the events' parts; a calm area for every day of an act, by the city's parts.
+test_tuning_fairness_table_128.gd	4	0	cars	base	carried over	The traffic fairness contract holds for a car's way beside and in front of her on a 128px road up the screen. Not in `base`: it asks a car's own decision, so `cars` owes it.
+test_tuning_fairness_table_64.gd	4	0	cars	base	carried over	The traffic fairness contract holds for a car's way on a 64px road, narrower than any of the game's. Not in `base`: it asks a car's own decision, so `cars` owes it.
+test_tuning_fairness_table_96.gd	4	0	cars	base	carried over	The traffic fairness contract holds for a car's way on a 96px road across the screen. Not in `base`: it asks a car's own decision, so `cars` owes it.
 test_turn_back_cloud.gd	101	3	hints	her,figures,looks-of-people-and-animals	without the tree	The turn-back cloud's arrow and words are those of the press that stands, under or after the mark.
 test_turn_here_watcher.gd	143	23	hints	an-event,routes,picture-tables	carried over	The turn-here thought asks at a far corner when both sidewalks ahead are blocked, once per walk on the way out.
 test_turns.gd	825	80	cars	crowd-keeper	without the tree	A car turns a corner and turns round on an arc from lane to lane without hitting what stands there.
-test_tutorial_dog.gd	227	24	events-sent-to-her	an-event	carried over	The dog is the lesson on day 3 only, met by routing into it on later days.
+test_tutorial_dog.gd	227	24	events-sent-to-her	an-event,rows	carried over	The dog is the lesson on day 3 only, met by routing into it on later days. Carried: the notice, in `rows`.
 test_tutorial_dog_walkers.gd	34	3	events-sent-to-her	routes	carried over	Day 1 asks her to get past a dog walker twice before her door, walking or running.
-test_tutorial_ground.gd	251	46	facts	routes	carried over	The first days' walks are laid out from the main road, the seed and home, as the tutorial's design table says.
+test_tutorial_ground.gd	251	46	facts	routes	carried over	The first days' walks are laid out from the main road, the seed and home, as the tutorial's design table says. Carried: `facts/src/map/tutorial_ground/tests.rs`.
 test_tutorial_park_squirrels.gd	53	4	dawn-phases	closures-and-regions,routes	carried over	Day 1's tutorial park always has its group of squirrels and no other park's group moves.
-test_tutorial_route.gd	939	153	routes	-	carried over	A hand-laid tutorial route knows its side streets, kept ground and steps along it.
+test_tutorial_route.gd	939	153	routes	facts	carried over	A hand-laid tutorial route knows its side streets, kept ground and steps along it. Not carried yet: the questions it asks are written in `facts`, with no test and no comparison with the old game.
 test_unit_draw.gd	575	56	dawn-draws	dawn-phases,street-judge	carried over	A day's units draw each after the lower touching ones, the same in any order they are asked.
 test_unit_draw_in_steps.gd	44	4	dawn-draws	-	carried over	A unit drawn in steps places what it places drawn whole.
 test_unit_fills.gd	260	25	dawn-draws	dawn-phases,street-judge	carried over	Each view's and ground's bag holds its events in a hundred marbles, weighted and refused by role.
 test_unit_room.gd	116	20	dawn-draws	-	carried over	A unit has room for a whole street, then sections and small marbles, by the player's sizes.
-test_unshortened_ground.gd	58	14	base	-	carried over	A step on the ground shortened up the screen covers the distance asked along its heading.
+test_unshortened_ground.gd	58	14	base	-	carried over	A step on the ground shortened up the screen covers the distance asked along its heading. Carried: `base/src/unshortened_ground/tests.rs`.
 test_unused_calm_rule.gd	17	5	street-judge	-	carried over	No field reaches calm ground she has not used.
 test_van_crew_clock.gd	60	9	looks-of-vehicles-and-barriers	-	carried over	A van's seller and worker go through their rounds, each step pictured and each van on its own clock.
 test_van_takes_a_passer_by.gd	105	11	an-event	crowd-keeper	whole-day run	The walker the crowd gives up is the one the man takes into the van, in the same coat.
 test_vehicle_door.gd	164	41	ports	an-event,looks-of-vehicles-and-barriers	carried over	A vehicle that lets men out has a door within its cover that opens and shuts, the man clear before it drives off.
-test_vehicle_footprint.gd	48	8	base	cars	carried over	A vehicle's ground is one rectangle seen shorter up the screen, as big as its picture at every heading.
+test_vehicle_footprint.gd	48	8	base	cars,bake	carried over	A vehicle's ground is one rectangle seen shorter up the screen, as big as its picture at every heading. Carried: `base/src/vehicle_footprint/tests.rs`. Owed by `bake`: the table's length and width against the car's pictures.
 test_vehicle_kit.gd	153	16	rows	looks-of-vehicles-and-barriers	carried over	Every vehicle's pictures, shadow and box at its real size are on the vehicle sheets and match the render.
 test_vehicle_lamps.gd	175	11	looks-of-vehicles-and-barriers	picture-tables	carried over	A vehicle's lamps light in order without harming whoever flashing harms.
-test_vehicle_spec.gd	11	3	rows	events-that-drive-or-leave	carried over	Only the kinds of car that answer a call are called out.
-test_vehicle_touch.gd	82	10	base	cars,her	carried over	How soon she could be where a vehicle passes, when it is past and when she stays clear.
+test_vehicle_spec.gd	11	3	rows	events-that-drive-or-leave	carried over	Only the kinds of car that answer a call are called out. Carried: `rows/src/vehicle_spec/tests.rs`.
+test_vehicle_touch.gd	82	10	base	cars,her	carried over	How soon she could be where a vehicle passes, when it is past and when she stays clear. Carried: `base/src/vehicle_there/tests.rs` and `base/src/her_ground/tests.rs`.
 test_view_bag.gd	111	15	dawn-phases	-	carried over	Each view's bag draws without putting back, refused marbles staying and weighed by location.
 test_view_shake.gd	53	9	her	-	carried over	A blast nearby shakes her view a little, less with distance, and dies away.
 test_visible_view.gd	317	40	ports	controls,an-event,screens	without the tree	One answer says what she can see, which the joystick's covered corners take from, for every visible question.
@@ -556,7 +556,7 @@ test_walk_siting_spec.gd	345	37	events-sent-to-her	the-event-manager,street-judg
 test_walker_door_hold.gd	35	7	walkers	-	carried over	A checkpoint hut takes one walker at a time, the others waiting in line.
 test_walker_figure.gd	239	30	figures	-	without the tree	A walker shows the frame the ground covered comes to, in one of two walks, both layers of one view.
 test_walker_views.gd	414	49	figures	crowd-keeper,her	without the tree	A walker shows the picture of the way it faces, holding it at a boundary or standing.
-test_wall_shield.gd	316	55	facts	crowd-keeper	carried over	Excitement does not reach her through a wall.
+test_wall_shield.gd	316	55	facts	crowd-keeper	carried over	Excitement does not reach her through a wall. Carried: the wall cases and the depth, `facts/src/map/world_map/tests.rs`. Owed by `crowd-keeper` and the looks' parts: the halo, a crowd's body and the caret behind a wall.
 test_warning_board.gd	109	12	ports	finding-the-way,an-event,the-event-manager	carried over	A chaser sent at her comes only from out of sight with a way to her, and is owed until such a start exists.
 test_way_across_rule.gd	51	10	street-judge	-	carried over	A candidate that shuts every way across the street is refused, asked a route piece at a time.
 test_way_back.gd	214	20	hints	-	carried over	From a barrier she is shown the open street back to the box she came from, or none.
@@ -570,6 +570,6 @@ test_weighted_field.gd	85	7	rigs	-	carried over	The rig's weighted sweep finds t
 test_where_she_is.gd	71	12	ports	an-event,the-event-manager	carried over	Every live event hears where she is from one object, including one made after the word was told.
 test_whole_walk_bag.gd	55	6	dawn-draws	dawn-phases	carried over	A whole walk draws from one bag, so a marble one unit refuses stays for the next.
 test_window_deal.gd	242	20	city-dressing	houses	carried over	A house's windows show what may stand beside and over each other, the same as lights go on and off.
-test_window_rooms.gd	137	14	rows	houses	carried over	A house's windows are dealt from rooms of its kind, keeping their room as lights go on and off.
-test_world_passability.gd	794	86	finding-the-way	an-event,street-things	without the tree	Whoever moves is stopped by the walls and bodies of its own kind, swept so no long frame tunnels.
+test_window_rooms.gd	137	14	rows	houses	carried over	A house's windows are dealt from rooms of its kind, keeping their room as lights go on and off. Carried: the tests of `rows`.
+test_world_passability.gd	794	86	finding-the-way	an-event,street-things,facts	without the tree	Whoever moves is stopped by the walls and bodies of its own kind, swept so no long frame tunnels. Carried: the cases of a line, a step and who may stand where, `facts/src/map/world_map/tests.rs`; the navigator's, the events' and the city's stay with their parts.
 test_wrong_way_on_the_walk.gd	23	3	hints	routes	whole-day run	No tick of the real walk from her door to the tutorial park calls it the wrong way.
