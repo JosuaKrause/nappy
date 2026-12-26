@@ -359,7 +359,7 @@ impl EventPlan {
         todo!()
     }
 
-    /// Whether a row is one the zero-cost line has to get past — the reading settled, stated once here
+    /// Whether a row is one the zero-cost line has to get past, stated once here
     /// and read by every rule in this section. A line along a route is a walk from the doorstep to the calm that
     /// never enters a placed row's reach.
     pub fn counts_against_the_line(&self) -> bool {
