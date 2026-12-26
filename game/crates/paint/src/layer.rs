@@ -43,3 +43,6 @@ impl Layer {
         matches!(self, Self::Buildings | Self::Entities)
     }
 }
+
+#[cfg(test)]
+mod tests;

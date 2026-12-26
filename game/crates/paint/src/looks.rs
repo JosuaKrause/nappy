@@ -1,7 +1,8 @@
 //! What a look is, and the shapes every look shares: a shadow, a halo, a caret, a slice.
 
-use crate::{DrawList, Drawn, Layer, Pictures, Shape};
-use base::{Color, Rect, Vec2, floats, palette};
+use crate::{DrawList, Drawn, Layer, Pictures, Shape, Shine};
+use base::{Color, Rect, Vec2, angles, floats, palette};
+use rows::picture_sizes::HALO_MARGIN;
 
 /// Draws one kind of thing from a value and nothing else. `Seen` is made once a step by whoever owns the thing
 /// (`EventSeen`, `CrowdSeen` and their like in `ports`); a look holds the numbers of its pictures and no state of the
@@ -98,11 +99,43 @@ pub struct HaloNow {
     pub strength: f64,
 }
 
+/// The seconds a halo takes to its full strength, and away from it.
+pub const HALO_COMES_IN: f64 = 0.3;
+pub const HALO_GOES_IN: f64 = 0.8;
+/// How solid one of the [`HALO_PLACES`] is at full strength. They lie on each other, so the rim is more solid near the
+/// thing than at its outer edge.
+pub const HALO_MOST: f64 = 0.75;
+
 impl HaloNow {
     /// Goes toward `wanted` for `delta` seconds: 0.3 s to its full strength and 0.8 s away, the color at the same rate.
     pub fn ease_toward(&mut self, wanted: HaloNow, delta: f64) {
-        let _ = (wanted, delta);
-        todo!()
+        let color_is_there = [
+            (self.color.r, wanted.color.r),
+            (self.color.g, wanted.color.g),
+            (self.color.b, wanted.color.b),
+        ]
+        .into_iter()
+        .all(|(now, then)| floats::is_equal_approx(f64::from(now), f64::from(then)));
+        // Near enough is there: a hair over nothing would be drawn for good.
+        if color_is_there && floats::is_equal_approx(self.strength, wanted.strength) {
+            *self = Self {
+                color: wanted.color.faded_to(f64::from(self.color.a)),
+                ..wanted
+            };
+            return;
+        }
+        let seconds = if wanted.strength > self.strength {
+            HALO_COMES_IN
+        } else {
+            HALO_GOES_IN
+        };
+        let by = delta / seconds;
+        let nearer =
+            |now: f32, then: f32| floats::move_toward(f64::from(now), f64::from(then), by) as f32;
+        self.strength = floats::move_toward(self.strength, wanted.strength, by);
+        self.color.r = nearer(self.color.r, wanted.color.r);
+        self.color.g = nearer(self.color.g, wanted.color.g);
+        self.color.b = nearer(self.color.b, wanted.color.b);
     }
 }
 
@@ -111,8 +144,61 @@ impl HaloNow {
 /// is never the wrong shape and says nothing about a reach (**cues**). `number` tells one halo from the next.
 /// Replaces `src/ui/entity_halo.gd`.
 pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) {
-    let _ = (glow, number, from, list);
-    todo!()
+    if glow.strength <= 0.0 {
+        return;
+    }
+    let tint = glow.color.faded_to(glow.strength * HALO_MOST);
+    let to = list.drawn().len();
+    for place in 0..HALO_PLACES {
+        let angle = std::f64::consts::TAU * place as f64 / HALO_PLACES as f64;
+        let by = Vec2::new(angles::cos(angle), angles::sin(angle)) * HALO_MARGIN;
+        for line in from..to {
+            let Some(what) = traced(&list.drawn()[line], by) else {
+                continue;
+            };
+            let Drawn {
+                feet, is_smooth, ..
+            } = list.drawn()[line];
+            list.add(Drawn {
+                is_smooth,
+                ..Drawn::new(Layer::Halo, feet, what)
+                    .tinted(tint)
+                    .shining(Shine::Halo(number))
+            });
+        }
+    }
+}
+
+/// The same `by` farther on, for a picture of the thing itself: its caret, its shadow and the light it gives have no rim.
+fn traced(drawn: &Drawn, by: Vec2) -> Option<Shape> {
+    if drawn.layer == Layer::Shadows || drawn.shine == Shine::Light {
+        return None;
+    }
+    let mut what = match &drawn.what {
+        Shape::Picture { .. }
+        | Shape::Part { .. }
+        | Shape::Tiled { .. }
+        | Shape::Slanted { .. } => drawn.what.clone(),
+        Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Harbor { .. }
+        | Shape::Text { .. } => return None,
+    };
+    match &mut what {
+        Shape::Picture { on, .. } | Shape::Part { on, .. } => on.position += by,
+        Shape::Tiled { on, anchor, .. } => {
+            on.position += by;
+            *anchor += by;
+        }
+        Shape::Slanted { at, .. } => *at += by,
+        Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Harbor { .. }
+        | Shape::Text { .. } => {}
+    }
+    Some(what)
 }
 
 /// The one caret, over whatever has one: a triangle whose point is half of `width` under `at`. Hollow while the thing

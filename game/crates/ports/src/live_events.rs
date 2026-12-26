@@ -5,7 +5,7 @@
 //! draws is another value, [`EventSeen`]. What the manager itself does with an event is [`crate::LiveEvent`]. Replaces what the 45 scripts that name `EventInstance` read of it, and what
 //! `EventManager` gave out.
 
-use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
+use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2, floats::maxf};
 use facts::{
     BodyOwner, BodyStance, CityNow, EventId, EventPlan, Gates, Moves, PlanId, PlanToday, WorldMap,
 };
@@ -570,9 +570,29 @@ pub struct FarGuardSeen {
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
 /// `EventTrail.place_back()`.
+///
+/// **A trail is empty only until its event's first step, and holds two places from then on.** The old one then goes
+/// straight back behind its event's heading, which this is not handed: whoever asks with an empty trail does that
+/// itself, and is answered the world's corner here.
 pub fn place_back(trail: &[Vec2], back: f64) -> Vec2 {
-    let _ = (trail, back);
-    todo!()
+    let Some((&newest, older)) = trail.split_last() else {
+        return Vec2::ZERO;
+    };
+    let mut left = maxf(back, 0.0);
+    let mut from = newest;
+    for &to in older.iter().rev() {
+        let span = from.distance_to(to);
+        if left <= span {
+            return from.lerp(to, left / span);
+        }
+        left -= span;
+        from = to;
+    }
+    match trail {
+        [oldest, next, ..] => *oldest + next.direction_to(*oldest) * left,
+        // One place has no line to go on along.
+        _ => from,
+    }
 }
 
 impl EventSeen {

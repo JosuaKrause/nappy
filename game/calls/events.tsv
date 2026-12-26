@@ -311,7 +311,7 @@ the-event-manager	WayOn	end_a_sweep	calls	1	src/events/simulation/event_director
 the-event-manager	WayOn	leg_out_by	calls	1	src/events/simulation/event_director.gd:2037	ports::LaysLegs::leg_out_by
 the-event-manager	WayOn	new	makes	2	src/events/simulation/event_director.gd:1765	the-game::WayOn
 the-event-manager	WayOn	next_leg	calls	4	src/events/simulation/event_director.gd:1995	ports::LaysLegs::next_leg
-the-event-manager	WayOn	through	calls	1	src/events/simulation/road_to_a_stop.gd:42
+the-event-manager	WayOn	through	calls	1	src/events/simulation/road_to_a_stop.gd:42	ports::Turns::turn_into_an_arm ports::Turns::places_of_a_long_turn
 the-event-manager	WayOn	use_the_days_rule	calls	1	src/events/simulation/event_director.gd:1758
 
 ## closures-and-regions
