@@ -57,7 +57,7 @@ impl PanOverTheCity for Timetable {
 }
 
 /// A car that goes right in the lane of [`Street::in_a_lane`], from `along` at the moment `since`.
-fn car(street: &Street, along: f64, since: f64, speed: f64) -> PannedCar {
+pub(super) fn car(street: &Street, along: f64, since: f64, speed: f64) -> PannedCar {
     let lanes = street.map.lattice().across();
     PannedCar {
         lane: LaneRun {
@@ -77,7 +77,7 @@ fn car(street: &Street, along: f64, since: f64, speed: f64) -> PannedCar {
 
 impl Street {
     /// The shot's cars are seated over the middle of [`Street::in_a_lane`]'s block, each given how far left of it it is.
-    fn seats(&mut self, cars: &[PannedCar]) {
+    pub(super) fn seats(&mut self, cars: &[PannedCar]) {
         let at = self.in_a_lane(true);
         self.camera = Some(Camera { at, now: 0.0 });
         self.focus = Some(at);

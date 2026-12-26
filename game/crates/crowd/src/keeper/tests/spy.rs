@@ -23,6 +23,8 @@ pub(super) struct Spy {
     pub seats: bool,
     /// What it gives wherever it is asked.
     pub gives: f64,
+    /// What its picture covers, its place alone with `None`.
+    pub picture: Option<Rect>,
     /// Whether it waits for people once it has been told of its junction, as a car does that finds somebody there.
     pub then_waits: bool,
 }
@@ -39,6 +41,7 @@ impl Spy {
             asks: true,
             seats: true,
             gives: 0.0,
+            picture: None,
             then_waits: false,
         }
     }
@@ -83,7 +86,8 @@ impl CrowdBody for Spy {
         CrowdBody::shape(&self.body)
     }
     fn picture_box(&self) -> Rect {
-        CrowdBody::picture_box(&self.body)
+        let own = CrowdBody::picture_box(&self.body);
+        self.picture.unwrap_or(own)
     }
     fn landed(&self) -> Landed {
         CrowdBody::landed(&self.body)
