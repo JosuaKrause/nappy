@@ -39,6 +39,11 @@ extends Node
 ## its obsolete second keeps it up past the count), gives its show back to the ledger. A bubble that
 ## flashes (she turns at once from a barrier a step from the junction it opens from, or the way-back bubble is
 ## replaced a tick later by the crosswalk's, which pre-empts) leaves the lesson its three shows.
+##
+## **A lesson whose show stays counted through a lost day** (`HintWatcher.stays_through_a_lost_day()`) is
+## counted the other way round: nothing as its bubble goes up, and its show once the bubble has stood that
+## second without having become obsolete, so that nothing she barely saw, a walk that ends inside the second
+## included, is ever left in the count.
 
 ## How long a bubble stays up, in seconds.
 const SHOW_SECONDS := 4.0
@@ -103,6 +108,9 @@ var _reported_thing := 0
 var _reported_called := &""
 ## The id the showing bubble's show is counted under in the ledger (`HintWatcher.counted_as()`).
 var _counted := &""
+## Whether the showing bubble's show is in the ledger: from the moment it goes up, or, for a lesson whose
+## show stays through a lost day, from the moment she has seen it.
+var _is_counted := false
 
 ## Hands the watch the bus it reports what the cloud says on.
 func use_bus(bus: _BUS) -> void:
@@ -277,7 +285,8 @@ func _put_up(watcher: HintWatcher) -> void:
 		_showing.cloud_down()
 	var id := HintKind.id_of(watcher.kind())
 	var counted := watcher.counted_as()
-	var shows := _ledger.record_show(counted)
+	_is_counted = not watcher.stays_through_a_lost_day()
+	var shows := _ledger.record_show(counted) if _is_counted else 0
 	watcher.shown()
 	_counted = counted
 	_showing = watcher
@@ -290,7 +299,8 @@ func _put_up(watcher: HintWatcher) -> void:
 	_shown_direction = _shown_way.direction()
 	_raise_the_bubble()
 	var about := watcher.about()
-	_trace.note("cue", "thought bubble: %s (show %d)%s" % [counted, shows,
+	_trace.note("cue", "thought bubble: %s (%s)%s" % [counted,
+			"show %d" % shows if _is_counted else "counted once seen",
 			"" if about == &"" else ", case %s" % about])
 
 ## Stands the bubble on: down when its time is out or, once it is obsolete, its second is; with the
@@ -305,6 +315,7 @@ func _keep_showing(frame: HintFrame) -> void:
 		return
 	var arrow_untrue := _showing.is_over(frame)
 	_follow_the_obsolescence(arrow_untrue or _showing.is_obsolete(frame), frame.delta())
+	_count_once_seen()
 	var left := _time_left()
 	if left <= 0.0:
 		_end_early()
@@ -315,6 +326,16 @@ func _keep_showing(frame: HintFrame) -> void:
 		_shown_sign = _signs.of(_showing.kind(), way)
 	_raise_the_bubble()
 	_fade(left)
+
+## Counts the show of a lesson that is counted only once seen, when its bubble has stood
+## `_counted_after` seconds; one that became obsolete first is not seen, unless it stops being
+## obsolete again.
+func _count_once_seen() -> void:
+	if _is_counted or _obsolete_for >= 0.0 or _show_seconds - _left < _counted_after:
+		return
+	_is_counted = true
+	var shows := _ledger.record_show(_counted, true)
+	_trace.note("cue", "thought bubble: %s seen (show %d)" % [_counted, shows])
 
 ## Starts the bubble's obsolete second when she does what it asks, gives its time back when she stops
 ## doing it before the fade has begun, and counts the second on.
@@ -352,9 +373,9 @@ func _fade(left: float) -> void:
 ## given back to its watcher: she did what the thought asked, and the thing is not offered again.
 func _end_early() -> void:
 	if _stood_when_obsolete < _counted_after:
-		_ledger.refund_show(_counted)
-		_trace.note("cue", "thought bubble: %s taken down after %.2f s, its show given back" % [
-				_counted, _stood_when_obsolete])
+		_trace.note("cue", "thought bubble: %s taken down after %.2f s, %s" % [_counted, _stood_when_obsolete,
+				"its show given back" if _is_counted else "not counted"])
+		_give_the_show_back()
 	_take_down()
 
 ## Gives the showing bubble's show back to the ledger, and its thing back to its watcher, if it goes before it has stood
@@ -364,9 +385,15 @@ func _give_back_if_barely_seen(how: String) -> void:
 	var stood := _show_seconds - _left
 	if stood >= _counted_after:
 		return
-	_ledger.refund_show(_counted)
+	_trace.note("cue", "thought bubble: %s %s after %.2f s, %s" % [_counted, how, stood,
+			"its show given back" if _is_counted else "not counted"])
+	_give_the_show_back()
 	_showing.show_given_back()
-	_trace.note("cue", "thought bubble: %s %s after %.2f s, its show given back" % [_counted, how, stood])
+
+## Refunds the showing bubble's show where it is in the ledger: one not counted yet has nothing to give back.
+func _give_the_show_back() -> void:
+	if _is_counted:
+		_ledger.refund_show(_counted)
 
 func _take_down() -> void:
 	if _showing != null:

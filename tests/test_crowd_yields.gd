@@ -394,13 +394,13 @@ func _test_a_car_keeps_out_of_a_box_an_events_car_takes(t: TestRunner, crowd: Cr
 	var entered := false
 	var told := INF
 	for _tick in int(6.0 / STEP):
-		share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(), VehicleFootprint.of(&"fire_truck"))
+		share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(VehicleFootprint.of(&"fire_truck")))
 		share.takes(box)
 		crowd.step(STEP)
 		entered = entered or car.junction_occupied() == box
-		var way := DrivenWay.new()
+		var way := DrivenWay.new(VehicleFootprint.of(VehicleFootprint.CROWD_CAR))
 		way.goes_straight(car.position + Vector2.UP * 200.0, Vector2.DOWN, 200.0)
-		told = share.room_along(way, VehicleFootprint.of(VehicleFootprint.CROWD_CAR), 200.0)
+		told = share.room_along(way, 200.0)
 	t.check(not entered and car.speed() < 1.0, "a car stands at the line of a box an event's car takes")
 	t.check(told < 200.0, "and that car is told where it stands")
 	for _tick in int(4.0 / STEP):
@@ -413,7 +413,7 @@ func _test_a_car_keeps_out_of_a_box_an_events_car_takes(t: TestRunner, crowd: Cr
 		car = _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, block.x, lane, map.grid().rows().middle_of(block.y + 1), 1.0)
 		entered = false
 		for _tick in int(6.0 / STEP):
-			share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(), VehicleFootprint.of(&"fire_truck"))
+			share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(VehicleFootprint.of(&"fire_truck")))
 			share.clears(box, along)
 			crowd.step(STEP)
 			entered = entered or car.junction_occupied() == box

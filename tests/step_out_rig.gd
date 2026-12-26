@@ -173,7 +173,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 			if into < 0.0 or into > 1.0:
 				break
 		crowd._physics_process(TICK)
-		if not have_met and _touch.side_touched(car.position, car.heading(), her.ground()) == VehicleTouch.Touched.FRONT_OR_SIDE:
+		if not have_met and _touch.there(car.position, car.heading()).side_touched(her.ground()) == VehicleTouch.Touched.FRONT_OR_SIDE:
 			have_met = true
 			if car.speed() >= 1.0:
 				met["touched"] = car.speed()

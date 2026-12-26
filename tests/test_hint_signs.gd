@@ -10,6 +10,7 @@ const WITH_NO_SIGN: Array[HintKind.Kind] = [
 	HintKind.Kind.USE_ZEBRA,
 	HintKind.Kind.WAY_TO_PARK,
 	HintKind.Kind.WALK_THROUGH_HUT,
+	HintKind.Kind.HEAD_HOME,
 ]
 
 func run(t: TestRunner) -> void:

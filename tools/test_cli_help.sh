@@ -191,6 +191,11 @@ if [[ -e "$work_dir/measured-command-ran" ]]; then
     echo "FAIL measure-disk-peak.sh ran its command on invalid arguments" >&2
     failures=$((failures + 1))
 fi
+assert_exit "check-web-engine.sh --help" zero ./tools/check-web-engine.sh --help
+assert_exit "check-web-engine.sh -h" zero ./tools/check-web-engine.sh -h
+assert_exit "check-web-engine.sh unknown" nonzero ./tools/check-web-engine.sh --not-a-flag
+assert_exit "check-web-engine.sh missing value" nonzero ./tools/check-web-engine.sh --browser
+assert_exit "check-web-engine.sh without a browser" nonzero ./tools/check-web-engine.sh --output "$work_dir/engine-check"
 assert_exit "browser-check.mjs help" zero node ./tools/web-template/browser-check.mjs --help
 assert_exit "browser-check.mjs unknown" nonzero node ./tools/web-template/browser-check.mjs --not-a-flag
 assert_exit "browser-check.mjs missing value" nonzero node ./tools/web-template/browser-check.mjs --export
@@ -227,7 +232,7 @@ fi
 template_repo="$work_dir/template-repo"
 mkdir -p "$template_repo/tools/web-template"
 cp tools/build-web-template.sh "$template_repo/tools/"
-cp tools/web-template/profile.args tools/web-template/pins.env "$template_repo/tools/web-template/"
+cp -R tools/web-template/profile.args tools/web-template/pins.env tools/web-template/patches "$template_repo/tools/web-template/"
 template_key="$("$template_repo/tools/build-web-template.sh" --key)"
 checks=$(( checks + 1 ))
 if [[ -e "$template_repo/build" ]] || "$template_repo/tools/build-web-template.sh" --verify >/dev/null 2>&1; then

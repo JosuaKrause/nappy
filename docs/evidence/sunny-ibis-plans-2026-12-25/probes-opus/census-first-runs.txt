@@ -1,0 +1,60 @@
+== census-a-pt.json ticks 2150 pair us 0.18
+  c.a crosswalk not under its way                                 5504
+  c.a crosswalk she does not want                                 5515
+  c.a crosswalk she wants                                         1171
+  flat same                                                       6330
+  l.asks for nothing, drives straight                              629
+  l.asks for nothing, stands straight                              232
+  l.asks for something                                            1405
+  l.said nothing                                                  4064
+  q.drives asked only to set off                                    94
+  q.drives straight gets nothing                                  3856
+  q.drives straight gets something                                1019
+  q.near but nothing to ask                                       1167
+  q.queues                                                        1135
+  q.stands asked only to set off                                    33
+  q.stands straight gets nothing                                  1069
+  q.stands straight gets something                                 386
+  s.drives asked to set off                                        471
+  s.drives asked to set off, at its own speed                      564
+  s.drives asked to set off, at its own speed: may not             123
+  s.drives asked to set off: may not                               190
+  s.stands asked to set off                                        384
+  s.stands asked to set off: may not                               167
+  shaped same                                                     6330
+  t.question flat                                 6330 times     49.4 us each
+  t.question shaped                               6330 times     66.5 us each
+  t.question today                                6330 times    148.0 us each
+  t.shaped way laid from today's                  6330 times     11.6 us each
+  t.the cheap look                                6330 times     13.2 us each
+  t.way                                           6330 times     23.1 us each
+== census-b-pt.json ticks 1918 pair us 0.19
+  c.a crosswalk not under its way                                 5097
+  c.a crosswalk she does not want                                 5542
+  c.a crosswalk she wants                                          897
+  flat same                                                       5492
+  l.asks for nothing, drives straight                              826
+  l.asks for nothing, stands straight                              177
+  l.asks for something                                            1215
+  l.said nothing                                                  3274
+  q.drives asked only to set off                                    38
+  q.drives straight gets nothing                                  3577
+  q.drives straight gets something                                 943
+  q.near but nothing to ask                                        796
+  q.queues                                                         745
+  q.stands asked only to set off                                    24
+  q.stands straight gets nothing                                   700
+  q.stands straight gets something                                 272
+  s.drives asked to set off                                        601
+  s.drives asked to set off, at its own speed                      490
+  s.drives asked to set off, at its own speed: may not              70
+  s.drives asked to set off: may not                                76
+  s.stands asked to set off                                        336
+  s.stands asked to set off: may not                                83
+  shaped same                                                     5492
+  t.question flat                                 5492 times     41.9 us each
+  t.question shaped                               5492 times     55.4 us each
+  t.question today                                5492 times    118.7 us each
+  t.shaped way laid from today's                  5492 times      8.1 us each
+  t.the cheap look                                5492 times     11.0 us each
+  t.way                                           5492 times     16.1 us each

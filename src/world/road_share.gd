@@ -48,9 +48,8 @@ class Car extends RefCounted:
 var _asked := 0
 ## The event's car itself, for as long as it asks.
 var _it: Car = null
-## The way it drives from where it is, and its ground.
+## The way it drives from where it is.
 var _way: DrivenWay = null
-var _ground: VehicleFootprint = null
 ## Whether a red light holds it at the junction before it, or she does.
 var _is_held := false
 var _taken: Dictionary[Vector2i, bool] = {}
@@ -62,12 +61,11 @@ var _held: Dictionary = {}
 
 # -------------------------------------------------------------------------- the event's car ---
 
-## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it and `ground` under it.
-func asks(it: Car, way: DrivenWay, ground: VehicleFootprint) -> void:
+## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it.
+func asks(it: Car, way: DrivenWay) -> void:
 	_asked = _TELLS_FOR
 	_it = it
 	_way = way
-	_ground = ground
 
 ## A red light holds it at the junction before it, or she does, or nothing does any more.
 func is_held(held: bool) -> void:
@@ -88,10 +86,11 @@ func is_in_the_way_in(box: Vector2i, vertical: bool, turns: bool) -> bool:
 	var axes := int(_held.get(box, 0))
 	return axes != 0 if turns else axes & (HELD_ACROSS if vertical else HELD_UP) != 0
 
-## **How far along `way` a vehicle of `ground` gets before it is in one of the crowd's cars**, in px, looking `sees` px down
+## **How far along `way` its vehicle gets before it is in one of the crowd's cars**, in px, looking `sees` px down
 ## it, as those cars stand now; `INF` where it is in none. One that is behind its middle where it stands is no matter: that
 ## one waits for it.
-func room_along(way: DrivenWay, ground: VehicleFootprint, sees: float) -> float:
+func room_along(way: DrivenWay, sees: float) -> float:
+	var ground := way.vehicle()
 	var pieces := way.pieces()
 	if pieces.is_empty():
 		return INF
@@ -163,7 +162,7 @@ func comes_over(from: Vector2, heading: Vector2) -> bool:
 ## Whether the way before the event's car leads over the ground of `there`.
 func _drives_into(there: Car) -> bool:
 	return _way.pieces().any(func(piece: DrivenWay.Piece) -> bool:
-			return _reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length())
+			return _reaches(piece, _way.vehicle().half_extents(piece.heading()), there) <= piece.length())
 
 ## Half of the widest road there is, and half of somebody on foot, in px.
 const _OVER_A_ROAD := 64.0
