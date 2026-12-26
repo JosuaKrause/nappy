@@ -395,6 +395,16 @@ impl CourseKeeper {
         keeper
     }
 
+    /// Where its part of the body stood when last gathered: a walker that gives way to it goes round this place.
+    pub fn at(&self) -> Vec2 {
+        self.at
+    }
+
+    /// How far it moved between the last two gatherings, one tick apart: its heading and speed per tick.
+    pub fn step(&self) -> Vec2 {
+        self.step
+    }
+
     /// Where its part of the body stands, by its move's committed pose.
     fn place_of(&self, the_move: &MoveProposal) -> Vec2 {
         the_move.stands_at() + the_move.body_places()[self.which as usize]

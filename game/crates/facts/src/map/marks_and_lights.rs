@@ -100,16 +100,22 @@ impl ChalkMarks {
     /// Half as wide and half as deep as a mark is drawn, in px.
     pub const HALF_EXTENT: Vec2 = Vec2::new(16.0, 16.0);
 
+    /// The marks of the city as it is laid, before the first day: what `CityMap.chalk_marks()` hands out.
     pub fn new(map: &CityMap) -> Self {
-        // The city as it is laid, before the first day: no purpose change moves an alley or a courtyard's passage,
-        // and the marks are made once.
         let today = Today::new(map);
-        let now = CityNow { map, today: &today };
+        Self::of(CityNow { map, today: &today })
+    }
+
+    /// The marks of the ground as `now` has it. **A day's repaint moves some of them**: a courtyard that becomes
+    /// another block makes further ends of passages mouths, and the old game makes its marks again after any tile
+    /// changes, so whoever places or hides one on a day asks this and not the laid city's.
+    pub fn of(now: CityNow<'_>) -> Self {
+        let map = now.map;
         let mut tiles = Vec::new();
         let mut by_mouth = OrderedMap::new();
         let mut set = CellSet::new();
         let mut pictures = Vec::new();
-        for &mouth in today.tiles_of_type(TileType::Alley) {
+        for &mouth in now.today.tiles_of_type(TileType::Alley) {
             if !is_a_mouth(now, mouth) {
                 continue;
             }
@@ -174,9 +180,9 @@ pub enum SignalPhase {
 /// the light.
 #[derive(Clone, Debug)]
 pub struct TrafficSignals {
-    /// The junctions with lights standing on them (`has_lights()`), read off the map once: the old class asks the map
-    /// it holds.
-    with_lights: CellSet,
+    /// The corridor the main road runs down (`CityMap.main_road_corridor()`), which decides every junction that has
+    /// lights: the old class asks the map it holds.
+    main_road: i64,
     /// Every light of the city (`heads()`), read off the map once.
     heads: Vec<SignalHead>,
     /// Simulated seconds since the day began (`Crowd.start_day()` sets it back to zero).
@@ -216,7 +222,7 @@ impl TrafficSignals {
     pub fn new(map: &CityMap) -> Self {
         let lattice = map.lattice();
         let mut signals = Self {
-            with_lights: CellSet::new(),
+            main_road: map.main_road_corridor(),
             heads: Vec::new(),
             elapsed: 0.0,
             powered: true,
@@ -227,10 +233,9 @@ impl TrafficSignals {
         for x in 0..count.x {
             for y in 0..count.y {
                 let junction = Cell::new(x, y);
-                if !map.is_main_road(true, i64::from(junction.x)) {
+                if !signals.has_lights(junction) {
                     continue;
                 }
-                signals.with_lights.insert(junction);
                 for heading in HEADINGS {
                     let at = place_of(lattice, junction, heading);
                     if map.is_walkable(map.grid().tile_at(at)) {
@@ -284,9 +289,10 @@ impl TrafficSignals {
     /// Whether a junction has lights standing on it at all: one of the two corridors crossing there is a main road.
     /// Every junction on the spine has them and no other one does, which is what makes the lights a property of the
     /// street rather than a scattering of them. A fact about the lattice, so the blackout does not change it — see
-    /// `is_signalled()` for the question the traffic asks.
+    /// `is_signalled()` for the question the traffic asks. A junction past the ends of the city, on the same
+    /// corridor, answers as those on it: the question is of the corridor alone.
     pub fn has_lights(&self, junction: Cell) -> bool {
-        self.with_lights.has(&junction)
+        i64::from(junction.x) == self.main_road
     }
 
     /// Every head of the city, junction by junction down each street with lights and one to each of `HEADINGS`, but
