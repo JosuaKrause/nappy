@@ -139,7 +139,8 @@ pub trait LaneKind {
     fn is_clear_of_crossing_traffic(&self, _body: &dyn LaneBody, _streets: &Streets<'_>) -> bool {
         true
     }
-    fn can_go_on_from_here(&self, _body: &dyn LaneBody, _streets: &Streets<'_>) -> bool {
+    /// Of the ground alone, which stands still, so that a survey ([`crate::Places`]) asks it too.
+    fn can_go_on_from_here(&self, _city: CityNow<'_>, _lane: &LaneNow) -> bool {
         true
     }
     /// What it does once it is set down: it goes behind the last of its lane, and takes its place and the box it stands
@@ -173,7 +174,24 @@ pub trait LaneKind {
         streets: &mut Streets<'_>,
         delta: f64,
     );
-    fn after_the_step(&mut self, _covered: Vec2) {}
+    /// The way it is turned on the arc of its turn, and the share of its speed it is seen at there, since the camera
+    /// shortens what runs up the picture. Asked only while [`LaneNow::is_in_the_arc`]: the kind holds the arc, the body
+    /// its value.
+    fn heading_in_the_arc(&self) -> Vec2 {
+        Vec2::default()
+    }
+    fn pace_seen_in_the_arc(&self) -> f64 {
+        1.0
+    }
+    /// After its step, before it looks ahead. `covered` is the ground the step took it over, nothing for one held where it
+    /// stands.
+    fn after_the_step(
+        &mut self,
+        _body: &mut dyn LaneBody,
+        _streets: &mut Streets<'_>,
+        _covered: Vec2,
+    ) {
+    }
     /// It looks ahead from a new tile; and nothing was found there.
     fn on_a_new_look(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _at: Cell) {}
     fn on_a_clear_road(&mut self) {}
@@ -189,12 +207,14 @@ pub trait LaneKind {
     fn on_turned_round(&mut self, body: &mut dyn LaneBody, streets: &mut Streets<'_>);
     /// The body is on its lane's line again.
     fn forget_the_detour(&mut self) {}
-    /// How many steps like the last one it is sure to take while nobody sees it, and how many of those need nothing of
-    /// it. A walker far off goes on by that ([`CrowdBody::goes_on_quietly`]).
-    fn steps_ahead(&mut self, _lane: &LaneNow, _streets: &Streets<'_>, _delta: f64) -> u32 {
+    /// How many steps like the last one it may take unasked while nobody sees it, and how many of those need nothing of
+    /// it. The body cuts the first number to the ground it knows and to the figures of the events on its way
+    /// (`Body::lay_a_plan`), so what is said here is what the kind alone knows: 0 where anything of its own runs down or
+    /// waits, else as many as may be. A walker far off goes on by that (`ports::CrowdBody::goes_on_quietly`).
+    fn steps_ahead(&mut self, _lane: &LaneNow, _streets: &Streets<'_>) -> u32 {
         0
     }
-    fn is_quiet_for(&self) -> u32 {
+    fn is_quiet_for(&self, _lane: &LaneNow, _streets: &Streets<'_>) -> u32 {
         0
     }
     fn let_steps_pass(&mut self, _steps: u32) {}
