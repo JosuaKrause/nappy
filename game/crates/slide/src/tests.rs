@@ -1,6 +1,8 @@
 //! How she goes along things, with the numbers of the city: a body of 14 px, the stroller's of 8 px before it, and 4 px a
 //! step at a walk.
 
+mod old_steps;
+
 use super::*;
 use base::{her_numbers::PRAM_BODY_RADIUS, tuning::PLAYER_BODY_RADIUS};
 use ports::{Solid, SolidShape};

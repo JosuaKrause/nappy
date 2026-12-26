@@ -75,3 +75,83 @@ fn forgotten_it_begins_anew() {
     growth.forget();
     assert_eq!(growth.offset(), Vec2::ZERO);
 }
+
+/// How long her walk takes over `px`.
+fn walking(px: f64) -> f64 {
+    px / tuning::WALK_SPEED
+}
+
+/// Half grown: gone east for 138 of the 276 px it is whole after.
+fn half_grown() -> LeadGrowth {
+    let mut growth = growing();
+    growth.step(EAST, walking(138.0));
+    growth
+}
+
+#[test]
+fn a_way_is_let_go_in_the_time_of_138_px_of_her_walk() {
+    let mut let_go = growing();
+    let_go.step(EAST, walking(276.0));
+    let_go.step(Vec2::ZERO, walking(69.0));
+    let left = let_go.offset().distance_to(half_grown().offset());
+    assert!(left < 0.01, "{left}");
+}
+
+#[test]
+fn nothing_drains_until_she_has_gone_another_way_for_four_tenths_of_a_second() {
+    let mut growth = half_grown();
+    let before = growth.offset();
+    growth.step(Vec2::ZERO, 0.39);
+    assert_eq!(growth.offset(), before);
+    growth.step(Vec2::ZERO, 0.02);
+    assert!(growth.offset().x() < before.x());
+    // At four tenths to the step, it drains.
+    let mut growth = half_grown();
+    growth.step(Vec2::ZERO, 0.4);
+    assert!(growth.offset().x() < before.x());
+}
+
+#[test]
+fn ten_degrees_either_side_is_still_the_way_she_goes() {
+    let gone = |degrees: f64| {
+        let mut growth = half_grown();
+        growth.step(EAST.rotated(degrees * std::f64::consts::PI / 180.0), 0.1);
+        growth.offset() != half_grown().offset()
+    };
+    assert!(gone(9.0) && gone(-9.0));
+    assert!(!gone(11.0) && !gone(-11.0));
+}
+
+/// The old game's growing lead by its digits at the end of each leg of a walk, up to the left first: asked of its engine
+/// by a probe that is not checked in. A jitter at the whole, a stop held and one begun anew, one of four tenths in a
+/// single step, a turn, a way right round and one square to it.
+#[test]
+fn over_a_walk_of_twelve_legs_it_leads_as_the_old_games_did() {
+    let up_left = Vec2::new(-0.6, -0.8);
+    let jitter = Vec2::new(-0.52, -0.854).normalized();
+    let legs: [(usize, Vec2, f64, u32, u32); 12] = [
+        (20, up_left, STEP, 0xc01e_12b4, 0xbfce_1497),
+        (60, up_left, STEP, 0xc210_0000, 0xc1bb_bbbc),
+        (1, jitter, STEP, 0xc20a_20a5, 0xc1bf_e7d8),
+        (9, Vec2::ZERO, STEP, 0xc20a_20a5, 0xc1bf_e7d8),
+        (1, up_left, STEP, 0xc20f_f411, 0xc1bb_c47c),
+        (9, Vec2::ZERO, STEP, 0xc20f_f411, 0xc1bb_c47c),
+        (1, Vec2::ZERO, 0.4, 0xc1ad_2389, 0xc161_d5fe),
+        (1, up_left, STEP, 0xc1b4_c91f, 0xc16b_b0de),
+        (20, EAST, STEP, 0xc027_6cba, 0xc017_ef40),
+        (30, EAST * -1.0, STEP, 0xc200_7d54, 0),
+        (60, EAST * -1.0, STEP, 0xc270_0000, 0),
+        (30, SOUTH, STEP, 0xc1a9_f0db, 0x4104_ff3e),
+    ];
+    let mut growth = growing();
+    for (leg, (steps, way, delta, x, y)) in legs.into_iter().enumerate() {
+        for _ in 0..steps {
+            growth.step(way, delta);
+        }
+        let old = Vec2 {
+            x: f32::from_bits(x),
+            y: f32::from_bits(y),
+        };
+        assert_eq!(growth.offset(), old, "leg {leg}");
+    }
+}

@@ -8,8 +8,12 @@
 //!
 //! **One thing of the engine is not here: the order in which several things she touches at once are gone through.** It is
 //! its own search's, and nobody hands it in; the list's order stands in its place. It matters where two things press on her
-//! together, in a gap too narrow for her or among things that overlap: there a step ends up to 1.3 px elsewhere, and which
-//! way she comes out can hang on it.
+//! together, in a gap too narrow for her or among things that overlap: there a step may end elsewhere, and which way she
+//! comes out can hang on it. In the walks measured a step was up to 2.1 px off in a street of a city and 4.1 px on a
+//! made-up sidewalk far fuller than the game's, and neither set of walks has her deeper in a thing, stuck or thrown for
+//! it.
+//!
+//! Past 32 touches in one look the two differ too: the engine keeps the deepest of them, here the first ones count.
 //!
 //! What a step does, in this order: she is moved out of whatever she stands in, a part of the way each time; she goes as
 //! far as nothing is in the way; what is left of the way is laid along what she met. Four times at most.

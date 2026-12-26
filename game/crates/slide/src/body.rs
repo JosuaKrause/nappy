@@ -253,7 +253,8 @@ impl<'a> Body<'a> {
 fn round(half: f64, radius: f64) -> (Form<'static>, f64) {
     let reach = half + radius;
     if half <= 0.0 {
-        return (Form::Disc(radius), reach);
+        // The engine keeps a disc's radius in 32 bits.
+        return (Form::Disc(f64::from(radius as f32)), reach);
     }
     let height = f64::from((reach * 2.0) as f32);
     let between = (height * 0.5 - f64::from(radius as f32)) as f32;
