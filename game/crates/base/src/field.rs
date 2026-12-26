@@ -8,11 +8,17 @@
 
 pub const FIELD_ECCENTRICITY_SPEED: f64 = 500.0;
 
+use crate::floats::minf;
+use crate::tuning;
+
 /// Eccentricity of a moving emitter's field kernel, from its own speed: zero at a standstill, the plain disc
 /// every field always was, rising with speed and capped at `tuning::FIELD_ECCENTRICITY_MAX` so nothing ever
 /// flattens to a line (the numbers and why they are what they are: `FIELD_ECCENTRICITY_SPEED`).
 pub fn eccentricity(speed: f64) -> f64 {
-    todo!()
+    minf(
+        tuning::FIELD_ECCENTRICITY_MAX,
+        speed / FIELD_ECCENTRICITY_SPEED,
+    )
 }
 
 /// The moving field's growth over its resting disc: `L(e) = R / (1 − e)`, so a field at the catalogued radius
@@ -26,7 +32,7 @@ pub fn eccentricity(speed: f64) -> f64 {
 /// `GroundShape::_eccentric_field_outline()` both go through it, so a future change to the growth curve cannot
 /// update one and miss the other.
 pub fn scale(e: f64) -> f64 {
-    todo!()
+    1.0 / (1.0 - e)
 }
 
 /// Excitement contribution of a source of `intensity` at distance `d` — `d` is
@@ -58,5 +64,12 @@ pub fn scale(e: f64) -> f64 {
 ///
 /// See docs/MECHANICS.md.
 pub fn falloff(d: f64, intensity: f64, inner_radius: f64, outer_radius: f64) -> f64 {
-    todo!()
+    if d <= inner_radius {
+        return intensity;
+    }
+    if d >= outer_radius {
+        return 0.0;
+    }
+    let t = (d - inner_radius) / (outer_radius - inner_radius);
+    intensity * (1.0 - t * t)
 }
