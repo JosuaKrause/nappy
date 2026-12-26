@@ -9,6 +9,8 @@ mod car_look;
 mod crowd_look;
 mod her_look;
 #[cfg(test)]
+mod modelled_old_game;
+#[cfg(test)]
 mod old_game;
 mod pan_timetable;
 mod picture;
