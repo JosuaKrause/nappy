@@ -83,6 +83,13 @@ pub struct TrafficSignals {
 }
 
 impl TrafficSignals {
+    /// Whether whoever comes along a street that runs up the screen (`vertical`), or across it, has to stop at the
+    /// crossroads `junction` now: a light decides it and shows no green. **Amber is not green.** The old `GiveWay.is_red()`,
+    /// which was handed the signals.
+    pub fn is_red(&self, junction: Cell, vertical: bool) -> bool {
+        todo!()
+    }
+
     /// Whether the lights have power (see `_powered`).
     pub fn is_powered(&self) -> bool {
         todo!()
