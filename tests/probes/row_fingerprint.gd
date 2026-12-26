@@ -257,8 +257,8 @@ func _text(value: Variant) -> String:
 				shape.spine_half_length(), shape.rect_half_extents()]
 	if value is BodyPiece:
 		var piece := value as BodyPiece
-		return "P(%.4f,%.4f,%s)" % [
-				piece.offset_for(false), piece.offset_for(true), _text(piece.ground_shape())]
+		return "P(%s,%s,%s,%s)" % [piece.middle_on(true), piece.middle_on(false),
+				_text(piece.shape_on(true)), _text(piece.shape_on(false))]
 	if value is Array:
 		return "[" + ",".join((value as Array).map(func(v: Variant) -> String: return _text(v))) + "]"
 	if value is Dictionary:
