@@ -43,7 +43,10 @@ impl<'a> Finder<'a> {
         Some(Picture { id, region })
     }
 
-    pub(crate) fn missing(self) -> Vec<String> {
+    /// Each name once, however often it was asked: a mirrored way asks for the pictures of another.
+    pub(crate) fn missing(mut self) -> Vec<String> {
+        self.missing.sort_unstable();
+        self.missing.dedup();
         self.missing
     }
 }

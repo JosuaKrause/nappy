@@ -5,103 +5,8 @@
 //! Her shadows are compared as ovals before `paint::cast` lays them.
 
 use super::*;
-use paint::{PictureId, Region, Shape, SheetId};
-use std::path::PathBuf;
-
-/// The old game's table of her pictures: its names, and where each one's part lies.
-struct OldSheets(Vec<(String, Region)>);
-
-impl Pictures for OldSheets {
-    fn find(&self, name: &str) -> Option<PictureId> {
-        let line = self.0.binary_search_by(|(here, _)| here.as_str().cmp(name));
-        line.ok()
-            .and_then(|line| u32::try_from(line).ok())
-            .map(PictureId)
-    }
-    fn region(&self, picture: PictureId) -> Region {
-        self.0[picture.0 as usize].1
-    }
-    fn name(&self, picture: PictureId) -> &str {
-        &self.0[picture.0 as usize].0
-    }
-    fn of_the_ground(&self, _source: i64, _which: u32) -> Option<PictureId> {
-        None
-    }
-}
-
-fn answers() -> PathBuf {
-    std::env::var("OLD_GAME_ANSWERS").map_or_else(
-        |_| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-        PathBuf::from,
-    )
-}
-
-fn sheets() -> OldSheets {
-    let text = std::fs::read_to_string(answers().join("names.txt")).expect("the names");
-    let lines = text.lines().map(|line| {
-        let mut words = line.split(' ');
-        let name = words.next().expect("a name").to_owned();
-        let numbers: Vec<f64> = words.map(|word| word.parse().expect("a number")).collect();
-        let [wide, high, at_x, at_y, part_wide, part_high] = numbers[..] else {
-            panic!("six numbers for {name}");
-        };
-        let region = Region {
-            sheet: SheetId(0),
-            rect: Rect::new(0.0, 0.0, part_wide, part_high),
-            at: Vec2::new(at_x, at_y),
-            size: Vec2::new(wide, high),
-            is_by_number: false,
-        };
-        (name, region)
-    });
-    OldSheets(lines.collect())
-}
-
-/// The recording, read from the front.
-struct Reader(Vec<u8>, usize);
-
-impl Reader {
-    fn take<const N: usize>(&mut self) -> [u8; N] {
-        let bytes = self.0[self.1..self.1 + N]
-            .try_into()
-            .expect("so many bytes");
-        self.1 += N;
-        bytes
-    }
-    fn byte(&mut self) -> u8 {
-        self.take::<1>()[0]
-    }
-    fn line(&mut self) -> usize {
-        usize::from(u16::from_le_bytes(self.take()))
-    }
-    fn part(&mut self) -> f32 {
-        f32::from_le_bytes(self.take())
-    }
-    fn number(&mut self) -> f64 {
-        f64::from_le_bytes(self.take())
-    }
-    fn place(&mut self) -> Vec2 {
-        let x = self.part();
-        Vec2::new(f64::from(x), f64::from(self.part()))
-    }
-    fn rect(&mut self) -> Rect {
-        let position = self.place();
-        Rect::at(position, self.place())
-    }
-    fn color(&mut self) -> Color {
-        Color {
-            r: self.part(),
-            g: self.part(),
-            b: self.part(),
-            a: self.part(),
-        }
-    }
-    /// A picture's name by its line, and where its foot is.
-    fn picture<'a>(&mut self, sheets: &'a OldSheets) -> (&'a str, Vec2) {
-        let line = self.line();
-        (&sheets.0[line].0, self.place())
-    }
-}
+use crate::old_game::{OldSheets, Reader, sheets};
+use paint::Shape;
 
 /// A picture as it is drawn: its name, the ground it lies on by bits, its tint by bits, its layer and its feet.
 type Line = (String, [u64; 4], [u32; 4], Layer, u64);
@@ -155,13 +60,10 @@ fn lines(sheets: &OldSheets, list: &DrawList) -> Vec<Line> {
 
 #[test]
 fn the_old_game_draws_her_the_same() {
-    let sheets = sheets();
+    let sheets = sheets("names.txt");
     let look = HerLook::new(&sheets);
     assert_eq!(look.missing(), [] as [String; 0]);
-    let mut read = Reader(
-        std::fs::read(answers().join("her.bin")).expect("the answers"),
-        0,
-    );
+    let mut read = Reader::of("her.bin");
     let asked = [
         Rect::new(-4.0, -48.0, 8.0, 8.0),
         Rect::new(24.0, -20.0, 10.0, 10.0),
@@ -169,7 +71,7 @@ fn the_old_game_draws_her_the_same() {
         Rect::new(60.0, -20.0, 10.0, 10.0),
     ];
     let (mut ticks, mut differing) = (0_u32, Vec::new());
-    while read.1 < read.0.len() {
+    while read.has_more() {
         let flags = read.byte();
         let way = read.byte();
         let cue = [

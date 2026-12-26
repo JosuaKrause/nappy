@@ -19,7 +19,7 @@ root="$(cd "$here/../../.." && pwd)"
 small="$root/game/crates/figures/tests/old_game/answers"
 
 # Each is a script beside this one that says what it asks.
-subjects=(her)
+subjects=(her crowd thought pan)
 
 usage() { sed -n '2,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
@@ -50,7 +50,12 @@ for time in first second; do
     for subject in "${subjects[@]}"; do
         echo "== $subject, the $time time"
         "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/figures/ask.gd -- \
-            --no-save "$subject" "$asked/$time" "$size"
+            --no-save "$subject" "$asked/$time" "$size" 2>&1 | tee "$asked/$time.log"
+        # A script that fails ends its own function and Godot leaves with 0, so what it prints is read.
+        if grep -q 'SCRIPT ERROR\|^ERROR' "$asked/$time.log"; then
+            echo "ask.sh: the old game reported an error for $subject; nothing was written down (see $asked)" >&2
+            exit 1
+        fi
     done
 done
 if ! diff -rq "$asked/first" "$asked/second"; then
