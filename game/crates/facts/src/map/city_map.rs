@@ -20,6 +20,14 @@ pub struct PrecinctSpan {
     pub to_block: i64,
 }
 
+impl PrecinctSpan {
+    /// Whether the precinct crosses the main road `main_road`, which runs up the screen. The old game's
+    /// `CityGenerator.lies_across_the_main_road()`.
+    pub fn lies_across(self, main_road: i64) -> bool {
+        !self.runs_up && self.from_block < main_road && main_road <= self.to_block
+    }
+}
+
 /// The two blocks of the power station and its front door, once the generator has placed it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PowerStation {
@@ -138,6 +146,24 @@ impl CityMap {
 
     /// The region the home is in. The old game's `RegionPlanner.home_region()`.
     pub fn home_region(&self) -> i64 {
+        todo!()
+    }
+
+    /// The block whose arc makes it the park with the swing of day 12; none where the city plans none. The old game's
+    /// `CityGenerator.swing_park()`.
+    pub fn swing_park(&self) -> Option<Cell> {
+        todo!()
+    }
+
+    /// The three points a street door on `segment` stands its bodies at: a hut on each sidewalk and the gate between
+    /// them, at the end its wall stands (`wall_stands_at_a()`). The old game's `RegionPlanner.door_positions()`.
+    pub fn door_positions(&self, segment: &Segment) -> [Vec2; 3] {
+        todo!()
+    }
+
+    /// Every point a street door could ever stand at, over all the boundary's streets. The old game's
+    /// `MastSites.possible_door_points()`.
+    pub fn possible_door_points(&self) -> Vec<Vec2> {
         todo!()
     }
 

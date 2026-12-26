@@ -420,3 +420,11 @@ impl Bend {
         todo!()
     }
 }
+
+/// The two lesson walks of a city, whatever day it is: what the ground marks for the whole run. The old game's
+/// `TutorialWalks`, which the part `routes` lays.
+#[derive(Clone, Debug)]
+pub struct TutorialWalks {
+    pub first: TutorialRoute,
+    pub second: TutorialRoute,
+}

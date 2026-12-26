@@ -1,0 +1,91 @@
+# facts
+cars	TutorialRoute	trait	facts: TutorialRoute
+city-dressing	TutorialWalks	made	facts: TutorialWalks
+city-making	ClosurePlanner	trait	facts: CityMap::home_street, CityNow::calm_areas, CalmArea
+city-making	RegionPlanner	moved	facts: CityMap::ground_region_of, CityMap::home_region, CityDraft::record_junction_regions
+city-making	RouteTree	trait	facts: RouteTree
+city-making	TutorialRoute	made	facts: TutorialRoute
+closures-and-regions	CityGenerator	moved	facts: CityMap::swing_park
+closures-and-regions	RouteTree	trait	facts: RouteTree
+closures-and-regions	SealPlanner	moved	facts: RegionPlan, alley_mouth_body_reach
+closures-and-regions	TutorialRoute	moved	facts: CityMap::is_a_precinct
+dawn-draws	EventScheduler	moved	facts: role_for, blocked_by, owed_to_her_walk
+dawn-phases	CityGenerator	moved	facts: CityMap::swing_park
+dawn-phases	ClosurePlanner	moved	facts: CityMap::calm_area_rect, CityMap::home_street
+dawn-phases	FireStreets	trait	facts: FireStreets
+dawn-phases	RegionPlanner	moved	facts: CityMap::boundary_segments, CityMap::door_positions
+dawn-phases	TutorialRoute	trait	facts: TutorialRoute
+day-flow	ClosurePlanner	moved	facts: CityMap::calm_area_rect, CityMap::home_street
+day-flow	TutorialRoute	trait	facts: TutorialRoute, WalkPlace
+escape-building	SealPlanner	moved	facts: runs_through
+events-sent-to-her	CalmAreas	trait	facts: CalmAreas
+events-sent-to-her	DawnMasts	moved	facts: added_mast_id
+events-sent-to-her	EventScheduler	moved	facts: EVENT_SPACING_ANY
+events-sent-to-her	FireStreets	trait	facts: FireStreets
+events-sent-to-her	MastSites	moved	facts: a_mast_may_stand, CityMap::possible_door_points, MastSite
+events-sent-to-her	RouteTree	trait	facts: RouteTree
+events-sent-to-her	TutorialRoute	trait	facts: TutorialRoute
+finding-the-way	EventScheduler	moved	facts: ground_of
+frame-figures	RouteTree	trait	facts: RouteTree
+hints	TutorialRoute	trait	facts: TutorialRoute, Bend
+park-people	ClosurePlanner	moved	facts: CityMap::calm_area_rect, CityMap::home_street
+resistance	CityGenerator	moved	facts: CityMap::swing_park
+resistance	ClosurePlanner	moved	facts: CityMap::calm_area_rect, CityMap::home_street
+resistance	DawnMasts	moved	facts: added_mast_id
+resistance	EventScheduler	moved	facts: clearance_around_her
+resistance	MarkReach	moved	facts: mark_reach, mark_rings
+resistance	MastSites	moved	facts: a_mast_may_stand, CityMap::possible_door_points, MastSite
+resistance	NarrowTargetPool	moved	facts: narrow_target_tiles
+resistance	PlanBuilder	trait	facts: unplanned_heading, park_along
+resistance	RuledRoadblockGround	moved	facts: tiles_touching
+routes	ClosurePlanner	trait	facts: CityMap::home_street, CityNow::calm_areas, CalmArea
+routes	SealPlanner	moved	facts: alley_mouth_rect
+saves-and-counts	TutorialRoute	trait	facts: WalkPlace
+scene-recipes	CalmAreas	trait	facts: CalmAreas
+scene-recipes	CityGenerator	moved	facts: PrecinctSpan::lies_across, CityDraft
+scene-recipes	ClosurePlanner	moved	facts: CityMap::home_street, CityNow::calm_areas, places_to_reach_today
+scene-recipes	DawnMasts	moved	facts: added_mast_id
+scene-recipes	DayPlanner	moved	facts: DayPlan
+scene-recipes	EventScheduler	moved	facts: DayPlan
+scene-recipes	MastSites	moved	facts: a_mast_may_stand, CityMap::possible_door_points, MastSite
+scene-recipes	RegionPlanner	moved	facts: RegionPlan, CityMap::region_has_calm
+scene-recipes	RouteTree	trait	facts: RouteTree
+scene-recipes	SealPlanner	made	facts: DayPlan
+scene-recipes	StreetInvalidation	moved	facts: room_around
+scene-recipes	TutorialRoute	moved	facts: CityMap::is_a_precinct
+seals	FireStreets	trait	facts: FireStreets
+seals	PlanBuilder	moved	facts: park_along
+seals	RowGround	moved	facts: ends_at_its_corners
+seals	TutorialRoute	trait	facts: TutorialRoute::mouth_key, CityMap::is_a_precinct
+street-judge	ClosurePlanner	moved	facts: CityMap::calm_area_rect, CityMap::home_street
+street-judge	EventScheduler	moved	facts: leaves_no_line_along_a_sidewalk, ground_of, EVENT_SPACING_ANY, EVENT_SPACING_SAME
+street-judge	FireStreets	trait	facts: FireStreets
+street-things	ClosurePlanner	moved	facts: RoadClosure, CityMap::calm_area_rect
+street-things	FireStreets	moved	facts: FireStreets
+street-things	RegionPlanner	moved	facts: RegionPlan, CityMap::region_has_calm
+street-things	RouteTree	made	facts: RouteTree
+street-things	TutorialRoute	trait	facts: TutorialRoute
+street-things	TutorialWalks	trait	facts: TutorialWalks
+the-cordon	ClosurePlanner	moved	facts: CityMap::calm_area_rect, CityMap::home_street
+the-event-manager	CalmAreas	trait	facts: CalmAreas
+the-event-manager	EventScheduler	made	facts: DayPlan
+the-event-manager	MastSites	trait	facts: a_mast_may_stand, CityMap::possible_door_points, MastSite
+the-event-manager	PlanBuilder	trait	facts: unplanned_heading
+the-event-manager	ResistanceDirector	moved	facts: target_ground
+the-event-manager	RouteTree	trait	facts: RouteTree
+the-event-manager	SealPlanner	moved	facts: DayPlan
+the-event-manager	StreetInvalidation	moved	facts: room_around
+the-game	CityGenerator	moved	facts: CityMap
+the-game	TutorialRoute	trait	facts: TutorialRoute
+the-game	TutorialWalks	made	facts: TutorialWalks
+the-run-log	RouteTree	trait	facts: RouteTree
+facts	WalkGround	upward	facts: BodyStance (asks `WorldMap`)
+facts	StreetFixturePlan	upward	facts: CityDraft::lay_fixtures
+facts	StreetTrees	upward	facts: CityDraft::lay_fixtures
+facts	ClosurePlanner	upward	facts: CityMap::calm_area_rect, DawnWishes
+facts	RouteTree	upward	facts: FoundCorridor
+facts	PlacementView	upward	rows: PlacementView
+facts	CalmAreas	upward	facts: CalmAreas
+facts	EventScheduler	upward	facts: role_for
+facts	TutorialRoute	upward	facts: CityMap::is_a_precinct
+facts	EventBus	upward	facts: RunNews

@@ -263,6 +263,12 @@ pub struct CityNow<'a> {
 }
 
 impl CityNow<'_> {
+    /// Today's calm ground as areas, each with its ground and the streets it is entered from, in the order of
+    /// `Today::calm_blocks_now()`. The old game's `ClosurePlanner.calm_areas()`.
+    pub fn calm_areas(&self) -> Vec<CalmArea> {
+        todo!()
+    }
+
     /// Whether the street segment a tile stands on is held today. False for a tile inside a junction or a block
     /// interior, where `StreetNetwork.segment_containing` names no segment at all.
     pub fn is_held_at(&self, tile: Cell) -> bool {

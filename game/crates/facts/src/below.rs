@@ -15,6 +15,7 @@ pub use rows::{
     event_def::SpawnMode,
     fixture::Kind as FixtureKind,
     placement_ground::Kind as PlacementKind,
+    resistance_steps::Step,
     sidewalk_filling::{Picture as SidewalkFillingPicture, Place as SidewalkFillingPlace},
     street_filling::Picture as StreetFillingPicture,
     street_loop::Loop as StreetLoopId,
