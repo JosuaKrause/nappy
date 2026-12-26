@@ -74,9 +74,6 @@ impl CarFreeStart {
         }
         holds
     }
-    pub fn is_over(&self) -> bool {
-        self.is_over
-    }
     fn is_on_any(rects: &[Rect], at: Vec2) -> bool {
         rects.iter().any(|rect| rect.has_point(at))
     }

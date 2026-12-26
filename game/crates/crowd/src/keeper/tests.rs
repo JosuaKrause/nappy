@@ -10,7 +10,7 @@ use ports::{FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, PastHer, Pockets};
 use rows::EventCatalogue;
 
 /// Sidewalks and roads round blocks of buildings.
-fn bare_streets() -> (StreetLattice, CityMap) {
+pub(super) fn bare_streets() -> (StreetLattice, CityMap) {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -72,6 +72,7 @@ macro_rules! around {
 }
 
 mod a_shot;
+mod day;
 mod she;
 
 impl Street {

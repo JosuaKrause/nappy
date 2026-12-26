@@ -41,12 +41,6 @@
 //!
 //! The keeper has two streams besides, handed in by the root: that of an opening shot's cars and that of the walkers a shot
 //! comes to.
-#![allow(
-    dead_code,
-    unused_variables,
-    reason = "the skeleton of three builders: goes with the last of their bodies"
-)]
-
 mod cars;
 mod keeper;
 pub mod kind;

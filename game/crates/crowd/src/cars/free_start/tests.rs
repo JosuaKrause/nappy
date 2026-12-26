@@ -14,7 +14,6 @@ fn it_holds_once_and_lets_in_once() {
     assert_eq!(start.hold_now(), SaysOfCars::Hold);
     assert_eq!(start.watch_her(Vec2::new(50.0, 20.0)), SaysOfCars::Nothing);
     assert_eq!(start.watch_her(Vec2::new(105.0, 20.0)), SaysOfCars::LetIn);
-    assert!(start.is_over());
     assert_eq!(start.watch_her(Vec2::new(50.0, 20.0)), SaysOfCars::Nothing);
     assert_eq!(start.hold_now(), SaysOfCars::Nothing);
 }

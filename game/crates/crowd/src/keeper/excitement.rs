@@ -116,7 +116,7 @@ impl Excitement {
     ) -> f64 {
         let its_place = body.place + body.velocity * after;
         let sample = at - (its_place - body.place);
-        let silent = self.reach() / (1.0 - tuning::FIELD_ECCENTRICITY_MAX);
+        let silent = self.silent_beyond();
         if body.place.distance_squared_to(sample) > silent * silent {
             return 0.0;
         }
@@ -159,6 +159,18 @@ impl Excitement {
             Some(burst) if self.is_startled() => maxf(own, burst.outer),
             Some(_) | None => own,
         }
+    }
+    /// Nothing of it comes to her in the seconds the sums look ahead: she is farther than it is felt and than both can
+    /// close in that time, with a px over for the places' rounding.
+    pub fn is_out_of_reach(&self, body: &LaneBodyNow, at: Vec2, her_velocity: Vec2) -> bool {
+        let closing =
+            (body.velocity.length() + her_velocity.length()) * tuning::EXPECTED_IMPACT_HORIZON;
+        let far = self.silent_beyond() + closing + 1.0;
+        body.place.distance_squared_to(at) > far * far
+    }
+    /// From how far off nothing of a body that stands is felt, however it is turned.
+    fn silent_beyond(&self) -> f64 {
+        self.reach() / (1.0 - tuning::FIELD_ECCENTRICITY_MAX)
     }
     /// It gives for as long as it is there.
     pub fn horizon(&self) -> f64 {

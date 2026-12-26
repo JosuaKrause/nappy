@@ -567,6 +567,13 @@ pub trait Gives {
         let _ = at;
         0.0
     }
+    /// Whether it gives nothing to her, who is at `at` and goes on at `velocity`, now and at every moment the sums look
+    /// ahead to ([`tuning::EXPECTED_IMPACT_HORIZON`]), however it and she close in on each other: then the sums leave it
+    /// out without asking moment by moment. `false` where it cannot tell, and it is asked.
+    fn is_out_of_reach(&self, at: Vec2, velocity: Vec2) -> bool {
+        let _ = (at, velocity);
+        false
+    }
 }
 
 /// A source that gives the same everywhere for as long as it lasts.
@@ -844,6 +851,9 @@ pub fn add_what_it_will_give(
     world: &dyn WorldMap,
     series: &mut [f64],
 ) {
+    if source.is_out_of_reach(her.place, her.velocity) {
+        return;
+    }
     if stays_as_it_is(source, her.velocity) {
         // What it gives now, held for every moment: a named approximation, as its gain of 0 is.
         let rate = source.gives_at(world, her.place, 0.0);

@@ -324,3 +324,24 @@ fn it_goes_behind_the_last_car_of_its_lane() {
         assert_eq!(body.stood_along, [(own - 5.0 - least) * direction]);
     }
 }
+
+/// A car too slow to strike counts its horn from its middle, not its nose: rolling to a stand beside her it is silent,
+/// where from its nose it would sound at every stop. So does one that slow that speeds up with only its horn's band over
+/// her, a queue car inching into a gap beside her.
+#[test]
+fn a_car_that_rolls_beside_her_is_silent() {
+    let (mut car, mut lane) = coming_to_it(false, 1.0, 400.0);
+    let half_long = car.sizes.streets.car.half_length(false);
+    let half_wide = car.sizes.streets.car.half_width(false);
+    let seconds = 2.0;
+    lane.speed = tuning::CAR_STRIKE_MIN_SPEED * 0.5;
+    let reaches = lane.speed * seconds;
+    assert!(reaches < half_long - 2.0, "{reaches} {half_long}");
+    let beside = |ahead: f64, across: f64| lane.place + Vec2::new(ahead, -across);
+    assert!(!car.sounds_it(&lane, beside(half_long - 2.0, half_wide + 4.0), seconds));
+    assert!(car.sounds_it(&lane, beside(reaches - 1.0, half_wide + 4.0), seconds));
+    car.speeding_up = true;
+    assert!(!car.sounds_it(&lane, beside(half_long - 2.0, half_wide + 4.0), seconds));
+    // In its path it counts the way it covers speeding up, from its nose.
+    assert!(car.sounds_it(&lane, beside(half_long - 2.0, 0.0), seconds));
+}

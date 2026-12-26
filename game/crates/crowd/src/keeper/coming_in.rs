@@ -7,6 +7,9 @@ use base::{Cell, OrderedMap, Random, TileType};
 use facts::{CityNow, CrowdLanes, WorldMap};
 use ports::{CrowdField, Seat};
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Clone, Debug)]
 pub struct StreetsComingIn {
     walkers: i64,

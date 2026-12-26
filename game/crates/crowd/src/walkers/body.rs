@@ -1438,6 +1438,11 @@ impl Gives for Body {
     fn goes_at(&self) -> Vec2 {
         self.core.now.velocity
     }
+    fn is_out_of_reach(&self, at: Vec2, velocity: Vec2) -> bool {
+        self.core
+            .excitement
+            .is_out_of_reach(&self.core.now, at, velocity)
+    }
 }
 
 impl CrowdBody for Body {
