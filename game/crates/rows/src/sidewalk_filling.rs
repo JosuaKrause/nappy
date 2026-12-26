@@ -51,7 +51,7 @@ pub struct SidewalkFilling {
     pictures_turned: OrderedMap<Place, Picture>,
     /// The picture that stands for it where nobody could move, or empty for the one of the upper sidewalk.
     /// Starts as `""`.
-    whole: &'static str,
+    whole: String,
     /// How far what is drawn of it stands from the middle of its ground, in px: to either side on a street
     /// running across, and toward the top and the bottom of the screen on one running up. Starts as `0.0`.
     drawn_across: f64,
@@ -138,7 +138,7 @@ impl SidewalkFilling {
     }
 
     /// The picture that stands for it at any size, in a badge or a thought.
-    pub fn icon(&self) -> &'static str {
+    pub fn icon(&self) -> String {
         todo!()
     }
 
@@ -156,7 +156,7 @@ impl SidewalkFilling {
 /// Its picture on one sidewalk, with the point of each canvas that lies on the middle of its ground.
 #[derive(Clone, Debug)]
 pub struct Picture {
-    named: &'static str,
+    named: String,
     middle: Vec2,
     middle_of_the_shadow: Vec2,
     /// Starts as `false`.

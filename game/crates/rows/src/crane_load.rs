@@ -35,7 +35,7 @@ pub fn lasts() -> f64 {
 /// The pictures of one loop and where the middle of the street lies on them.
 #[derive(Clone, Debug)]
 pub struct Loop {
-    named: &'static str,
+    named: String,
     page: &'static str,
     middle: Vec2,
 }

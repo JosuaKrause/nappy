@@ -206,7 +206,7 @@ impl VehicleKit {
     }
 
     /// The picture that stands for it at any size, in a badge or a thought: its side.
-    pub fn icon(&self) -> &'static str {
+    pub fn icon(&self) -> String {
         todo!()
     }
 

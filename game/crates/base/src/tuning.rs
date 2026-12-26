@@ -167,7 +167,7 @@ pub const OFFICER_STOP_SECONDS: f64 = 1.0;
 /// **How fast everything that comes after her goes**, in px/s (`charging_dog`, `alley_robbery`, the hunting
 /// roadblock's guard, the man an investigating patrol lets out, the masked man on the stairs): **halfway
 /// between her walk and her run**, 175.5, so walking away loses ground as fast as running away gains it, which
-/// is what makes the two answers read as opposites. `validate_pursuit` allows the band `WALK_SPEED +
+/// is what makes the two answers read as opposites. `unfair_in_pursuit` allows the band `WALK_SPEED +
 /// PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 144 to 207 — and a second speed inside it would be
 /// a second answer to "can I outrun this", which is the one question a pursuit is allowed to ask.
 pub const PURSUER_SPEED: f64 = (WALK_SPEED + RUN_SPEED) * 0.5;
@@ -823,7 +823,7 @@ pub const PURSUIT_MIN_NOTICE: f64 = 1.5;
 /// unteachable.
 ///
 /// The contract it used to carry is unaffected, because it never rested here — it rests on the speed clauses in
-/// `validate_pursuit`. A pursuer is faster than a walk and slower than a run by `PURSUIT_MIN_MARGIN` on both
+/// `unfair_in_pursuit`. A pursuer is faster than a walk and slower than a run by `PURSUIT_MIN_MARGIN` on both
 /// sides, so **walking away still cannot end it** (she is never running, so this timer never starts) and
 /// **running away always can**.
 ///
@@ -1153,7 +1153,7 @@ pub fn unfair_warning_before_it_is_there(id: &str, warning: f64, minimum: f64) -
 }
 
 /// Shortest telegraph an event with this geometry may have and still be fair. Kept separate from
-/// validate_event() so tests can check the contract without tripping the error it raises.
+/// unfair_warning_for() so tests can check the contract without tripping the error it raises.
 ///
 /// A stationary event only has to be walked out of, so the escape distance is the falloff band. An event
 /// travelling FASTER than the player sweeps its whole outer radius across the street instead — you cannot
