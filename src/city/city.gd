@@ -1559,13 +1559,13 @@ func tint_the_route(route: RouteSource) -> void:
 ## building within it prepared now: the day's start asks it round where she is put down, so the
 ## first frame there draws a whole street.
 ##
-## How many of the harbor's pictures this frame has the renderer draw (`SceneryGround.water_pictures()`), for the frame record.
-func water_pictures() -> int:
-	return scenery_ground.water_pictures()
-
 ## Overrides CityDressing.prepare_scenery_in.
 func prepare_scenery_in(view: Rect2) -> void:
 	scenery.update(view, true)
+
+## How many of the harbor's pictures this frame has the renderer draw (`SceneryGround.water_pictures()`), for the frame record.
+func water_pictures() -> int:
+	return scenery_ground.water_pictures()
 
 ## Whether a kerb tile is on today's tinted walk.
 func _is_on_the_tinted_route(tile: Vector2i) -> bool:

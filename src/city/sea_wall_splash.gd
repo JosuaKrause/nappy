@@ -49,5 +49,5 @@ func wall_cells() -> Array[Vector2i]:
 func _draw() -> void:
 	for tile in _cells:
 		var strip := Rect2(_grid.start_of(tile).x, _water.foot() - HarborWater.UP, _grid.size_of(tile).x, HarborWater.UP)
-		_drawer.draw(self, _water.stone(), strip, _water.region_for(strip))
+		_drawer.draw(self, _water.picture(), strip, _water.stone_region_for(strip))
 		_drawer.draw(self, _water.picture(), strip, _water.region_for(strip))

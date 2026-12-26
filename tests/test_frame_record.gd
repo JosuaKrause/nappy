@@ -33,6 +33,7 @@ func run(t: TestRunner) -> void:
 	_test_the_readout_says_the_view(t)
 	_test_the_environment_carries_the_view_and_the_clock(t)
 	_test_a_sittings_recorders_write_one_file(t)
+	await _test_a_frame_says_how_much_of_the_harbor_it_drew(t)
 	_test_the_report_round_trips(t)
 	_test_the_summary_reads_the_frames_without_the_route_rig(t)
 	_test_the_record_charges_its_ledger(t)
@@ -691,6 +692,35 @@ func _test_a_sittings_recorders_write_one_file(t: TestRunner) -> void:
 			and FileAccess.get_file_as_string(kept).contains("nappy-frame-record"),
 			"and the next recorder of the sitting rewrites the file it keeps")
 	rig.free_all()
+
+## The page's frame record is where the harbor's cost on a phone is read, so each frame's row says how many of its pictures that frame drew.
+func _test_a_frame_says_how_much_of_the_harbor_it_drew(t: TestRunner) -> void:
+	var rig := _rig(t, FrameRecord.new())
+	var crowd := Crowd.new()
+	var events := FakeEventManager.new()
+	var her := Stroller.new()
+	var told := [0]
+	var water := func() -> int:
+		told[0] += 1
+		return told[0]
+	rig.recorder.free()
+	rig.recorder = FrameRecorder.new()
+	t.add_child(rig.recorder)
+	rig.recorder.setup(_no, _yes, events, crowd, SceneryGround.Mode.ONE, water, her, null, RunState.new(), rig.sitting, _SCRATCH_RECORDERS)
+	for frame in 4:
+		await t.get_tree().process_frame
+	var said: Array[int] = []
+	for row in rig.recorder.ledger.rows():
+		said.append(row[FrameLedger.FIRST_COUNTER + FrameLedger.WATER_PICTURES])
+	t.check(said.size() >= 2 and said == range(said[0], said[0] + said.size()),
+			"each frame's row carries what the water answered on it (%s)" % [said])
+	rig.free_all()
+	her.free()
+	events.free()
+	crowd.free()
+
+func _yes() -> bool:
+	return true
 
 ## The answer of a screen that is not up.
 func _no() -> bool:

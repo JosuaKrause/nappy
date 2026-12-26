@@ -1,6 +1,6 @@
 extends RefCounted
 ## `SeaWallSplash`, the water risen up the sea wall's face: over each of its cells it lays the wetted stone and over that the water, each in
-## a strip that ends at the wall's foot, from the place in the harbor's pictures that the strip has in the world, on a grid whose rows are
+## a strip that ends at the wall's foot, from the place in the harbor's picture that the strip has in the world, on a grid whose rows are
 ## not 32 px high and do not start on a whole number of them. Which cells a region stands a splash over is
 ## `tests/test_city_ground_water.gd`'s, the pictures are `tests/test_harbor_water.gd`'s, and what it looks like is judged by eye.
 
@@ -29,8 +29,10 @@ func _test_the_strips_lie_at_the_walls_foot(t: TestRunner) -> void:
 	for n in shown.size():
 		var strip := strips[n / 2]
 		t.check(shown[n].rect == strip, "a strip is as wide as its cell and ends at the wall's foot (%s)" % shown[n].rect)
-		t.check(shown[n].source == Rect2(strip.position.x, 0.0, strip.size.x, up), "it shows its own place in the picture (%s)" % shown[n].source)
-		t.check(shown[n].texture == (water.stone() if n % 2 == 0 else water.picture()), "the water lies over the stone it wetted")
+		var row := float(HarborWater.STONE_ROW) if n % 2 == 0 else 0.0
+		t.check(shown[n].source == Rect2(strip.position.x, row, strip.size.x, up),
+				"it shows its own place in the picture, the water over the stone it wetted (%s)" % shown[n].source)
+		t.check(shown[n].texture == water.picture(), "of the harbor's one picture")
 	t.check(splash.material == water.laying(), "laid the way the pictures' colors are kept")
 	splash.free()
 	water.free()

@@ -54,13 +54,11 @@ var _water: HarborWater = null
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	if _water != null:
-		_water.set_clock(_elapsed)
 
-## Tells the ground that the player sees `view` of the world: the harbor's water is drawn only while the view reaches it.
+## Tells the ground that the player sees `view` of the world on this frame: what of the harbor's water it shows is drawn for it.
 func look(view: Rect2) -> void:
 	if _water != null:
-		_water.look(view)
+		_water.show_to(view, _elapsed)
 
 ## How many of the harbor's pictures this frame has the renderer draw, which the frame record writes down.
 func water_pictures() -> int:

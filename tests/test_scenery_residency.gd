@@ -276,18 +276,40 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 		if child is HarborWater:
 			waters.append(child)
 	t.check(waters.size() == 1, "the ground stands one water for every chunk (%d)" % waters.size())
-	t.check(await _water_drawn(t, scene) > 0, "the water is drawn while the view is at the shore")
+	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.position = shore.get_center()
+	scene.world.add_child(camera)
+	camera.make_current()
+	t.check(await _water_drawn(t, scene, 8) >= HarborWater.SIZES.size(), "the water is drawn on while the view stands at the shore")
 	# Far to the north the shore is released, and the water is drawn no more.
-	scene.scenery.update(_view(Vector2(map.world_size().x * 0.5, 0.0)), true)
-	t.check(GroundCells.used_cells(scene.ground).size() > 0 and await _water_drawn(t, scene) == 0, "far from the shore no water is drawn")
+	camera.position.y = 0.0
+	camera.reset_smoothing()
+	scene.scenery.update(_view(camera.position), true)
+	t.check(GroundCells.used_cells(scene.ground).size() > 0 and await _water_drawn(t, scene, 6) == 0, "far from the shore no water is drawn")
 	_free(scene)
 
-## How many pictures of the water a few frames draw.
-func _water_drawn(t: TestRunner, scene: Scene) -> int:
+## Counts the pictures of the water each frame draws, once the residency has seen the frame's view, as the frame record does.
+class WaterCount extends Node:
+	var ground: SceneryGround
 	var drawn := 0
-	for frame in 6:
-		await t.get_tree().process_frame
-		drawn += scene.ground.water_pictures()
+
+	func _init(of: SceneryGround) -> void:
+		ground = of
+		# After the residency, which works once the camera has moved.
+		process_priority = 2000
+
+	func _process(_delta: float) -> void:
+		drawn += ground.water_pictures()
+
+## How many pictures of the water `frames` draw, the first of them left out, which prepares the view.
+func _water_drawn(t: TestRunner, scene: Scene, frames: int) -> int:
+	await _frames(t, 2)
+	var count := WaterCount.new(scene.ground)
+	scene.world.add_child(count)
+	await _frames(t, frames)
+	var drawn := count.drawn
+	count.free()
 	return drawn
 
 func _test_roof_phase(t: TestRunner, seed_value: int) -> void:

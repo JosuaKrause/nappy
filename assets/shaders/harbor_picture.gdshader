@@ -6,10 +6,11 @@ render_mode blend_disabled;
 
 uniform float around;
 uniform float back_step;
+uniform float wall_row;
 // The water's clock, taken round before it grows large (`HarborWater.NOW_ROUND`).
 uniform float now;
-uniform sampler2D wall : filter_linear, repeat_enable;
-uniform sampler2D field : filter_linear, repeat_enable;
+// The water's surface in its first rows, the water at the wall from the row `wall_row` down.
+uniform sampler2D waves : filter_linear, repeat_enable;
 uniform sampler2D foam : filter_linear, repeat_enable;
 uniform sampler2D noise : filter_linear, repeat_enable;
 
@@ -23,6 +24,11 @@ uniform vec3 white : source_color;
 // The bursts of a splash in the air at once, and the seconds between two.
 const int BURSTS = 14;
 const float APART = 0.1;
+// The most the noise quickens a burst, the parts of one that are seen, and how torn it may be before even the noise's most, 3, leaves nothing.
+const float ROUGHEST = 1.7;
+const float LEAST_PART = -0.2;
+const float MOST_PART = 1.15;
+const float MOST_TORN = 3.3;
 
 float past(float value, float line) {
 	return clamp((value - line) / max(fwidth(value), 1e-4) + 0.5, 0.0, 1.0);
@@ -33,8 +39,7 @@ float noise_at(vec2 where, int which) {
 }
 
 vec4 surface(float x, float s) {
-	vec2 size = vec2(textureSize(field, 0));
-	return texture(field, vec2(x / around, (clamp(s, 0.0, size.y * 2.0 - 2.0) * 0.5 + 0.5) / size.y));
+	return textureLod(waves, vec2(x / around, (max(s, 0.0) * 0.5 + 0.5) / float(textureSize(waves, 0).y)), 0.0);
 }
 
 float standing(vec4 there) {
@@ -60,7 +65,7 @@ vec3 water(float x, float y) {
 	float crest = sharp + 0.16 * lace;
 	color = mix(color, pale, past(crest, 0.54));
 	color = mix(color, white, past(crest, 0.74));
-	float shown = texture(foam, vec2(x / around, s * 0.5 / float(textureSize(foam, 0).y))).r;
+	float shown = textureLod(foam, vec2(x / around, s * 0.5 / float(textureSize(foam, 0).y)), 0.0).r;
 	shown = s < 60.0 ? shown * (1.0 + 0.55 * lace) : 0.0;
 	color = mix(color, max(color, sky), past(shown, 0.20));
 	color = mix(color, pale, past(shown, 0.34));
@@ -72,24 +77,34 @@ vec3 water(float x, float y) {
 // the wall in bursts, every place of it at its own speed; each is a sheet that is torn the more the farther up and the longer it flies.
 // Under the water's own edge, which is at `edge`, only what falls out before the wall is seen, and soon nothing.
 vec2 splash(float x, float up, float edge) {
-	float rows = float(textureSize(wall, 0).y);
+	float rows = float(textureSize(waves, 0).y);
 	vec2 most = vec2(0.0);
 	float since = fract(now / APART) * APART;
 	float first = floor(now / APART);
 	for (int i = 0; i < BURSTS; i++) {
 		float age = since + float(i) * APART;
-		vec2 left = texture(wall, vec2(x / around, (age / back_step + 0.5) / rows)).rg;
+		vec2 left = textureLod(waves, vec2(x / around, (wall_row + age / back_step + 0.5) / rows), 0.0).rg;
+		float from = (left.r - 0.5) * HIGH + LEVEL;
+		float risen = up - from + 0.5 * FALL * age * age;
+		// What is seen of no burst, however rough the noise makes it here, is most of them, and is left out before the noise is read.
+		float fastest = thrown(left.g * RISES, ROUGHEST);
+		float least_gone = age * FALL / max(2.0 * fastest, 0.01);
+		if (fastest == 0.0 || risen > MOST_PART * fastest * (age + 0.04) || risen < LEAST_PART * fastest * (age + 0.04)
+				|| 1.1 * least_gone * least_gone - 0.9 > MOST_TORN) {
+			continue;
+		}
 		float burst = first - float(i);
 		float rough = 1.0 + 0.18 * noise_at(vec2(x * 0.3, burst * 5.0), 1) + 0.10 * noise_at(vec2(x, burst * 3.0 + 40.0), 1);
-		float speed = thrown(left.g * RISES, clamp(rough, 0.4, 1.7));
-		float from = (left.r - 0.5) * HIGH + LEVEL;
+		float speed = thrown(left.g * RISES, clamp(rough, 0.4, ROUGHEST));
 		// Which part of the burst is here now: 1 what left the wall fastest, under 0 what falls before the water.
-		float part = (up - from + 0.5 * FALL * age * age) / max(speed * (age + 0.04), 0.01);
-		if (speed > 0.0 && part > -0.2 && part < 1.15) {
-			float torn = noise_at(vec2(x + burst * 37.0, part * speed * 0.42 + burst * 17.0), 1);
+		float part = risen / max(speed * (age + 0.04), 0.01);
+		if (part > LEAST_PART && part < MOST_PART) {
 			float gone = age * FALL / (2.0 * speed);
 			float line = -0.9 + 2.0 * part * part + 1.1 * gone * gone + 0.28 * max(edge - up - 1.0, 0.0);
-			most = max(most, clamp(vec2(torn - line, torn - line - 0.55) * 1.8 + 0.5, 0.0, 1.0));
+			if (line < MOST_TORN) {
+				float torn = noise_at(vec2(x + burst * 37.0, part * speed * 0.42 + burst * 17.0), 1);
+				most = max(most, clamp(vec2(torn - line, torn - line - 0.55) * 1.8 + 0.5, 0.0, 1.0));
+			}
 		}
 	}
 	return most;

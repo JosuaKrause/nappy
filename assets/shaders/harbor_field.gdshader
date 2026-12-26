@@ -1,7 +1,8 @@
 shader_type canvas_item;
 render_mode blend_disabled;
 // The water's surface, a texel for 2 by 2 px of it: how high it stands (red), how far it is moved away from the wall (green), how it
-// tilts toward the viewer (blue) and how sharply its crests are drawn together (alpha). The first row is the wall's foot.
+// tilts toward the viewer (blue) and how sharply its crests are drawn together (alpha). The first row is the wall's foot. Under it in the
+// same picture lies what `harbor_wall.gdshader` draws.
 #include "harbor_waves.gdshaderinc"
 
 // The waves, one sum: how fast the phase of each grows along the wall and out from it, both together, and how high it is.
@@ -9,8 +10,6 @@ const int WAVES = 27;
 uniform vec4 wave[27];
 // Where each stands now, kept small by the caller.
 uniform float phase[27];
-
-uniform float around;
 
 void fragment() {
 	vec2 at = FRAGCOORD.xy;

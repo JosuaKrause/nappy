@@ -1,7 +1,7 @@
 extends RefCounted
 ## Evidence probe for the harbor's water (`HarborWater`): the real game booted, her put down on the promenade at the places below, the
 ## crowd, the day's events and the street trees taken off, and the running game taken every third tick of 60 a second, so that a clip of
-## the pictures at 50 ms each runs at the game's own pace. She walks east. Not a suite: it draws rather than asserts.
+## the pictures at 50 ms each runs at the game's own pace. She stands still. Not a suite: it draws rather than asserts.
 ##
 ##     SHOTS=<folder> ONLY=bridge|corner|dusk CLIP=96 godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/harbor_water_shots.gd

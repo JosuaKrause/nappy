@@ -95,6 +95,9 @@ func _process(_delta: float) -> void:
 		if _pending or next.size != _view.size \
 				or next.get_center().distance_to(_view.get_center()) >= 16.0:
 			update(next)
+		else:
+			# The harbor's water is drawn for the view as it is on each frame.
+			_ground.look(next)
 
 func _camera_view() -> Rect2:
 	var viewport := _world.get_viewport()

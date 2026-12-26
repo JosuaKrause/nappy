@@ -16,7 +16,7 @@ var _building: Building
 ## its own, and stands each unit for real.
 var _roof := RecordingRoofDrawer.new()
 var _water: SceneryWater
-## The south water's tile the fixture's water draws from, on a clock that pauses with the fixtures.
+## The harbor's water the fixture's surface draws from, on a clock that pauses with the fixtures.
 var _harbor: HarborWater
 var _events: Array[EventInstance] = []
 ## What each event's drawer saw built, by event.
@@ -58,6 +58,9 @@ func _ready() -> void:
 		_watch(layer, "roof_rotor")
 	_event("busker", false, Vector2(670, 400), 2.0)
 	_event("busker", true, Vector2(1100, 400), 2.0)
+	var steps := EventSteps.new()
+	steps.events = _events
+	_fixtures.add_child(steps)
 	_watch_the_events()
 	_water = SceneryWater.new()
 	_water.position = Vector2(40, 495)
@@ -69,7 +72,6 @@ func _ready() -> void:
 			cells.append(Vector2i(x, y))
 	_harbor = HarborWater.new(0.0)
 	_fixtures.add_child(_harbor)
-	_harbor.look(Rect2(0.0, -32.0, 640.0, 200.0))
 	var clock := WaterClock.new()
 	clock.name = "WaterClock"
 	clock.water = _harbor
@@ -91,12 +93,22 @@ func _exit_tree() -> void:
 ## The water's clock as the ground keeps it: advanced on its own process frames, which pause with
 ## the fixtures, and handed to the water.
 class WaterClock extends Node:
+	## The view of the player's that the fixture's cells lie in.
+	const VIEW := Rect2(0.0, -192.0, 640.0, 360.0)
 	var water: HarborWater
 	var elapsed := 0.0
 
 	func _process(delta: float) -> void:
 		elapsed += delta
-		water.set_clock(elapsed)
+		water.show_to(VIEW, elapsed)
+
+## Steps the events on the physics tick, as their manager does, which pauses with the fixtures.
+class EventSteps extends Node:
+	var events: Array[EventInstance]
+
+	func _physics_process(delta: float) -> void:
+		for event in events:
+			event.step(delta)
 
 ## The turning rotor of every vent the building was told to stand.
 func _rotors() -> Array[SceneryLayer]:
@@ -232,10 +244,10 @@ func _finish(duration: float) -> void:
 	print("SCENERY_RUNTIME " + JSON.stringify(metadata.duplicate().merged({"frames": _frames.size()}, true)))
 	get_tree().quit(0 if static_held and animated and before == paused and resumed != paused else 1)
 
-## Where the water is in its animation: the clock its tile's shader is drawing with.
+## Where the water is in its animation: the clock the shader of its picture is drawing with.
 func _ripple_clock() -> float:
-	var lines := (_harbor.get_child(0) as CanvasItem).material as ShaderMaterial
-	return float(lines.get_shader_parameter("elapsed"))
+	var picture := (_harbor.get_node("Picture/Picture0") as CanvasItem).material as ShaderMaterial
+	return float(picture.get_shader_parameter("now"))
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("292f35"))
@@ -244,7 +256,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 25)
 	for label: Array in [[Vector2(40, 80), "Roof vent · 1.7x"],
 			[Vector2(475, 110), "Street musician, on both kinds of street · 2x"],
-			[Vector2(40, 478), "South water, one live tile · 1.3x"],
+			[Vector2(40, 478), "The harbor's live water · 1.3x"],
 			[Vector2(475, 610), "Only small details change their drawing."],
 			[Vector2(475, 642), "Source artwork, timing and body geometry retained."]]:
 		draw_string(font, label[0], label[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19)
