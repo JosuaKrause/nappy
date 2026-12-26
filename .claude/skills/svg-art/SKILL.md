@@ -21,6 +21,7 @@ description: Create, revise and visually review the repository's SVG game graphi
 - **Look before designing**: the existing SVG, a rendered image of it, and its binding in
   `docs/GRAPHICS.md`.
 - **World position, visible bounds and collision are three things.** Art never repairs physics.
+- **Whoever lives moves, and some things that do not** (**illustrated-png**, "Whoever lives moves").
 - **A side view and an end view are separate drawings**; rotating one does not make the other.
 - **Open and inspect every rendered image.** A command that succeeded only wrote a file.
 - **A new picture needs its line in `assets/atlases/membership.json`**, or nothing can draw it.

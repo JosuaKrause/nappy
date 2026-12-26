@@ -1216,6 +1216,11 @@ tools/
   reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk, stripped, faces and plates covered
   remove-checkerboard.py  extract painted pixels from a checkerboard-background PNG
   export-web.sh           headless Web export into build/web/ -- release by default, or `debug`
+  build-web-template.sh   the release page's own build of Godot, without threads and unused modules and with
+                          one patch: a script's instance keeps which function a method's name means.
+                          The editor, the suites and the debug page run the stock engine
+  web-template/           its pins, options, patch and README, and browser-check.mjs, which plays the export
+  check-web-engine.sh     asks that engine who answers a method's name and fails on a wrong answer
   serve-web.sh            export-web.sh debug, then serve build/web/ over plain HTTP and print the URL
   release.sh              cut a release tag, which publishes its GitHub Release
   release-tags.py         the one reader of version tags, and what a deploy publishes
