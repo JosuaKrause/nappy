@@ -2,7 +2,7 @@ class_name CordonOfficer
 extends Node2D
 ## One of day 12's cordon officers (`ParkCordon`), drawn as the policeman on foot
 ## (`ModelledFigure.policeman()`): walking by the ground he covers while he walks, stepping between two ticks
-## as the crowd's walkers do, and standing while he stands, over the long shadow of the same pose. Never his run or his lunge: those are the chase, and
+## as the crowd's walkers do, and standing with a small motion while he stands (`StandingMotion`), over the long shadow of the same pose. Never his run or his lunge: those are the chase, and
 ## these men chase nobody.
 ##
 ## **A figure, not an event.** He is not in the catalogue, carries no field, no caret and no
@@ -23,6 +23,11 @@ var _sector := EightDirection.nearest(Vector2.DOWN)
 ## The ground he has covered, in px.
 var _step := DrawnStep.new()
 var _moving := false
+## What he does while he stands, by waits of his own, how long he has been out, in seconds, and the picture of it he was last
+## drawn in (`ModelledFigure.standing_step()`).
+var _motion := StandingMotion.new()
+var _out_for := 0.0
+var _stood_in := 0
 ## What he carries, his arm that drops it and the arm's state as last drawn; null for one with free hands.
 var _carried: CarriedPoles = null
 var _arm: DroppingArm = null
@@ -44,6 +49,7 @@ func _ready() -> void:
 	reset_physics_interpolation()
 	_stood_at = position
 	_stands_at = position
+	_motion.take_seed(hash(position))
 	_shadow = GroundShadow.under(self, _atlas)
 	_cast_shadow()
 
@@ -137,12 +143,19 @@ func _off() -> Vector2:
 # ----------------------------------------------------------------- drawing ---
 
 ## **While he walks he is drawn anew in every drawn frame**, in the picture of the step that belongs where the
-## engine draws him now, as the crowd's walkers are (`CrowdAgent._process()`).
-func _process(_delta: float) -> void:
+## engine draws him now, as the crowd's walkers are (`CrowdAgent._process()`). While he stands he is drawn anew when his
+## motion has come to another picture; one who carries poles stands as he is, since he has no other picture with them.
+func _process(delta: float) -> void:
 	if _arm and _arm.state() != _arm_was:
 		_arm_was = _arm.state()
 		queue_redraw()
+	_out_for += maxf(delta, 0.0)
+	_motion.follow(not _moving, _out_for)
 	if not _moving:
+		var stands := _figure.standing_step(_sector, _motion)
+		if stands != _stood_in and _carried == null:
+			_stood_in = stands
+			queue_redraw()
 		return
 	_step.show_between_ticks(DrawnStep.into_the_tick(self))
 	_cast_shadow()
@@ -166,7 +179,7 @@ func _draw() -> void:
 		return
 	var pose := _pose()
 	var ground := _step.shown()
-	Sprites.draw_standing(self, _atlas.region(StringName(_figure.picture(pose, _sector, ground))),
+	Sprites.draw_standing(self, _atlas.region(StringName(_figure.picture(pose, _sector, ground, _motion))),
 			_figure.off_his_ground(pose, _sector, ground) + _figure.foot(), Vector2.ZERO,
 			_figure.is_mirrored(pose, _sector))
 

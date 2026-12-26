@@ -7,6 +7,10 @@ extends RefCounted
 ## for what is done on the spot (`Gait.in_place()`) seconds that come to every part of its round.
 const _TIMES := 200
 const _FURTHER := 1.01
+## How long somebody who stands is watched, and how often he is asked, in seconds: a blink-long moment is not missed and
+## every way of standing comes up.
+const _STANDS_FOR := 1200.0
+const _STANDS_STEP := 0.25
 
 ## Every picture of `figure`, in every pose he has and every way. A pose he has is one the page holds a
 ## picture of; which those are is `tests/test_modelled_figure.gd`'s.
@@ -27,4 +31,12 @@ static func of(figure: ModelledFigure, pose: ModelledFigure.Pose, sector := -1) 
 		for n in _TIMES:
 			var picture := figure.picture(pose, facing, n * _FURTHER)
 			found[picture] = picture
+	if pose == ModelledFigure.Pose.STANDING:
+		var stands := StandingMotion.new()
+		for n in int(_STANDS_FOR / _STANDS_STEP):
+			stands.run_on(_STANDS_STEP)
+			for facing in 8:
+				if sector < 0 or facing == sector:
+					var picture := figure.picture(pose, facing, 0.0, stands)
+					found[picture] = picture
 	return found

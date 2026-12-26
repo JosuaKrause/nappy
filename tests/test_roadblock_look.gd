@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	await _test_each_posted_guard_stands_over_the_shadow_of_the_way_he_faces(t)
 	await _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t)
 	await _test_a_guard_runs_reaches_and_leaves_at_the_jog_with_his_partner(t)
+	await _test_two_posted_guards_move_and_never_in_step(t)
 
 func _atlas() -> AtlasLibrary:
 	var atlas := AtlasLibrary.new()
@@ -226,3 +227,40 @@ func _pose_drawn(t: TestRunner, instance: EventInstance, canvas: Node2D, man: Mo
 		if ModelledPictures.of(man, pose).has(drawn[0]["picture"]):
 			return pose
 	return -1
+
+## **The men at a barrier are no statues** (inbox #2880, said of them), **and two who stand at one barrier are not in step**:
+## neither is seen in one picture for longer than a breath, and most changes of the one fall where the other has none. Where
+## they stand is where they stood.
+func _test_two_posted_guards_move_and_never_in_step(t: TestRunner) -> void:
+	for day in DAYS:
+		var atlas := _atlas()
+		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("roadblock"), true, atlas, null, DrawnEvent.AT,
+				Vector2.RIGHT, null, null, day)
+		var posted := _posted_guards(instance)
+		var stood := {}
+		var shows := {}
+		var changed_at := {-1: [], 1: []}
+		var moved := 0
+		for side: int in posted:
+			stood[side] = posted[side].global_position
+		# Six ticks to a frame drawn: a tenth of a second, 30 seconds of it.
+		for frame in 300:
+			for tick in 6:
+				instance.step(STEP)
+			await t.get_tree().process_frame
+			for entry in DrawnEvent.shown(instance):
+				for side: int in posted:
+					if entry["canvas"] == posted[side] and entry["picture"] != shows.get(side, ""):
+						shows[side] = entry["picture"]
+						(changed_at[side] as Array).append(frame)
+			for side: int in posted:
+				moved += int(posted[side].global_position != stood[side])
+		var together := 0
+		for frame: int in changed_at[-1]:
+			together += int((changed_at[1] as Array).has(frame))
+		var fewest := mini((changed_at[-1] as Array).size(), (changed_at[1] as Array).size())
+		t.check(fewest > 10, "day %d: each of the two moves while he stands (%s)" % [day, changed_at])
+		t.check(2 * together < fewest, "day %d: and they are not in step (%d of %d changes together)" % [day, together, fewest])
+		t.check(moved == 0, "day %d: and neither leaves his place" % day)
+		instance.free()
+		_let_go_of(atlas)

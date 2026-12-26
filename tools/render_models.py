@@ -190,8 +190,8 @@ def _parent_carrying(name: str) -> Family:
 
 def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
-    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
-    `takes` are what a further record adds to him."""
+    walks in 8 pictures, the later record's puts the game's walks, of 32 with 16 shadows, over those, and the last
+    stands him with a small motion. `also` and `takes` are what a further record adds to him."""
     return Family(
         name,
         holds,
@@ -201,6 +201,7 @@ def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), tak
                 _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
                 ("--man", name, "--only", "pictures", *_out(name)),
             ),
+            Blender(_record("jolly-penguin-the-guards-who-stand-2026-12-25", "stands.py"), ("--man", name, *_out(name))),
             *also,
         ),
         (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows"), *takes),

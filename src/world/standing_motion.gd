@@ -1,10 +1,13 @@
 class_name StandingMotion
 extends RefCounted
-## **What somebody of the crowd does while they stand still**: a slow breath, now and then the weight on
+## **What somebody who stands does while they stand still**, somebody of the crowd or a man at a barrier: a slow breath, now and then the weight on
 ## one leg and the head turned a little to a side, so nobody who waits is a statue and no two who wait
 ## side by side move in step *(inbox #2418 in speckled-marmot: "all of them should have some motion or
 ## animation. even if it's just a blink or something. it looks weird if there is no motion at all")*.
-## No blink: the crowd's person wears dark glasses.
+## And now and then the eyes shut for a moment.
+## *(inbox #2880: "it's a general rule that living entities should have some form of movement or animation", of the men at the
+## barriers.)* Which of the four somebody has pictures of is their figure's (`WalkerFigure`, `ModelledFigure`):
+## the crowd's person wears dark glasses, so nobody of them is seen to blink.
 ##
 ## **It begins from the pose a walk stops in and is told the time and nothing else** (`begin()`,
 ## `run_on()`): where she is never reaches it, since a head that turned as she came near would be a
@@ -26,6 +29,8 @@ const STANDS_FIRST := 1.0
 
 ## Every wait is drawn from it: the person's own, seeded by `take_seed()`.
 var _chance := RandomNumberGenerator.new()
+## The same for the eyes, apart from the rest, so that whoever has no eyes to be seen moves as if there were none.
+var _eyes_chance := RandomNumberGenerator.new()
 
 ## A breath in and out, this person's own for as long as they keep their seed, in seconds.
 var _breath := ParkPersonClock.BREATH.x
@@ -33,6 +38,7 @@ var _breath := ParkPersonClock.BREATH.x
 var _breathes_out := false
 var _weight := Weight.ON_BOTH
 var _look := Look.AHEAD
+var _eyes_shut := false
 ## The leg and the side that come next, each the other one than the last.
 var _next_leg := Weight.ON_LEFT
 var _next_side := Look.LEFT
@@ -41,6 +47,7 @@ var _next_side := Look.LEFT
 var _breath_in := 0.0
 var _weight_in := 0.0
 var _look_in := 0.0
+var _eyes_in := 0.0
 
 func _init() -> void:
 	take_seed(0)
@@ -49,6 +56,7 @@ func _init() -> void:
 ## same number.
 func take_seed(number: int) -> void:
 	_chance.seed = hash([number, "stands"])
+	_eyes_chance.seed = hash([number, "blinks"])
 	_breath = _between(ParkPersonClock.BREATH)
 	begin()
 
@@ -63,13 +71,37 @@ func begin() -> void:
 	_next_side = Look.LEFT if _chance.randf() < 0.5 else Look.RIGHT
 	_breath_in = _chance.randf_range(0.0, _breath * ParkPersonClock.BREATH_IN_SHARE)
 	_weight_in = _chance.randf_range(STANDS_FIRST, ParkPersonClock.ON_ONE_LEG.y)
+	_eyes_shut = false
+	_eyes_in = _until_the_next_blink()
 	_look_in = _chance.randf_range(Tuning.BUMP_STEP_ASIDE_TIME, ParkPersonClock.BETWEEN_TURNS.y)
+
+## Whether somebody asked about by `follow()` stood the last time, and when that was.
+var _stood := false
+var _followed_to := 0.0
+## Whether the head is kept as it is (`keep_the_head_still()`).
+var _keeps_the_head_still := false
+
+## `begin()` and `run_on()` for somebody who is looked at now and then, not on every tick: whether they `stand` at `now`,
+## in seconds of whichever clock they live by. The first ask that finds them standing begins the stand, and one for a
+## moment already told changes nothing.
+func follow(stands: bool, now: float) -> void:
+	if stands and _stood:
+		run_on(maxf(now - _followed_to, 0.0))
+	elif stands:
+		begin()
+	_stood = stands
+	_followed_to = now
+
+## Whether the head looks ahead whatever its turn: of somebody who has noticed her, whose look aside would say something.
+func keep_the_head_still(kept: bool) -> void:
+	_keeps_the_head_still = kept
 
 ## The person stands `seconds` longer.
 func run_on(seconds: float) -> void:
 	_breath_in -= seconds
 	_weight_in -= seconds
 	_look_in -= seconds
+	_eyes_in -= seconds
 	while _breath_in <= 0.0:
 		_breathes_out = not _breathes_out
 		_breath_in += _breath * (1.0 - ParkPersonClock.BREATH_IN_SHARE if _breathes_out
@@ -78,6 +110,9 @@ func run_on(seconds: float) -> void:
 		_shift_the_weight()
 	while _look_in <= 0.0:
 		_turn_the_head()
+	while _eyes_in <= 0.0:
+		_eyes_shut = not _eyes_shut
+		_eyes_in += ParkPersonClock.BLINK if _eyes_shut else _until_the_next_blink() - ParkPersonClock.BLINK
 
 ## Whether the breath is let out, the chest a pixel lower.
 func breathes_out() -> bool:
@@ -87,7 +122,14 @@ func weight() -> Weight:
 	return _weight
 
 func look() -> Look:
-	return _look
+	return Look.AHEAD if _keeps_the_head_still else _look
+
+## Whether the eyes are shut, a moment of `ParkPersonClock.BLINK`.
+func eyes_shut() -> bool:
+	return _eyes_shut
+
+func _until_the_next_blink() -> float:
+	return _eyes_chance.randf_range(ParkPersonClock.BETWEEN_BLINKS.x, ParkPersonClock.BETWEEN_BLINKS.y)
 
 ## Onto one leg, and from it to the other by way of both.
 func _shift_the_weight() -> void:

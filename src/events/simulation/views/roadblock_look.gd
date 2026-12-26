@@ -233,7 +233,7 @@ func _draw_the_chaser(canvas: CanvasItem) -> void:
 	if not _has_a_chaser():
 		return
 	select_view(event.facing_now())
-	_draw_a_guard(canvas, Vector2.ZERO, _chasers_pose(), _view_sector, event.path_travelled())
+	_draw_a_guard(canvas, Vector2.ZERO, _chasers_pose(), _view_sector, event.path_travelled(), _chasers_motion)
 
 ## What the guard who set off is doing (`PursuerPose`). His chase over, he leaves at the jog: he goes at the
 ## pace he chased her at (`EventDeparture`), which is no walk.
@@ -248,12 +248,25 @@ func current_bob() -> float:
 
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
-	return _guard.step(_chasers_pose(), event.path_travelled()) if _has_a_chaser() else 0
+	if not _has_a_chaser():
+		return 0
+	var pose := _chasers_pose()
+	var step := _guard.step(pose, event.path_travelled()) * ModelledFigure.STANDS_STEP
+	var stands := pose == ModelledFigure.Pose.STANDING
+	if stands and _chasers_motion == null:
+		_chasers_motion = _motion_of(0)
+		_chasers_motion.keep_the_head_still(true)
+	if _chasers_motion != null:
+		_chasers_motion.follow(stands, event.clock())
+	return step + (_guard.standing_step(_view_sector, _chasers_motion) if stands else 0)
 
-## One guard on `canvas` with his feet at `at`, in `pose` facing `sector` after `ground` px, and his long
-## shadow, cast to the shadow node of his own node where he stands on one.
+## What the man who set off does where he stands again, his head on her.
+var _chasers_motion: StandingMotion
+
+## One guard on `canvas` with his feet at `at`, in `pose` facing `sector` after `ground` px, standing as `stands` says, and
+## his long shadow, cast to the shadow node of his own node where he stands on one.
 func _draw_a_guard(canvas: CanvasItem, at: Vector2, pose: ModelledFigure.Pose, sector: int,
-		ground: float) -> void:
+		ground: float, stands: StandingMotion = null) -> void:
 	var his := canvas as StandingGuard
 	if his != null and his.shadow != null:
 		his.shadow.begin_cast()
@@ -261,7 +274,7 @@ func _draw_a_guard(canvas: CanvasItem, at: Vector2, pose: ModelledFigure.Pose, s
 		his.shadow.end_cast()
 	else:
 		_cast_modelled(canvas, _guard, pose, sector, ground, at, EventPictures.GUARD_SHADOW_RADIUS)
-	_draw_modelled(canvas, _guard, pose, sector, ground, at)
+	_draw_modelled(canvas, _guard, pose, sector, ground, at, stands)
 
 ## A node of the look's own with its shadow on the shadows' layer, null where it is filled in place.
 class ShadowedNode extends Node2D:
@@ -418,7 +431,7 @@ var _posted_shown := false
 ## (`PursuitSpec.is_drawn_over_the_street()`), so whoever stood in front of him goes under him from
 ## that frame and whoever stood behind him stays behind.
 ##
-## **Guards who do not move cost nothing on a frame**: which sides are posted is read off a key
+## **A guard who stands is drawn anew only when his picture changes** (`_stand_the_guards()`): which sides are posted is read off a key
 ## that changes only when one sets off or the far one walks away, and their feet are worked out
 ## then; the nodes are written to only when the body's place or whether they are shown changes.
 func _move_the_posted_guards(at: Vector2, shown: bool, redraw: bool) -> void:
@@ -439,8 +452,28 @@ func _move_the_posted_guards(at: Vector2, shown: bool, redraw: bool) -> void:
 		if settled:
 			_posted_at = at
 			_posted_shown = shown
-	if redraw:
-		for side: int in _posted:
+	_stand_the_guards(redraw)
+
+## What each posted guard does while he stands, by his side: a motion of his own, so that the two never move in step.
+var _motions: Dictionary[int, StandingMotion] = {}
+
+## The picture each was last asked to be drawn in (`ModelledFigure.standing_step()`).
+var _stood_in: Dictionary[int, int] = {}
+
+## **Each posted guard breathes, shifts his weight and looks a little aside while he stands** (`StandingMotion`), told the time
+## and never where she is, and his node is drawn anew when his picture is another one, or when asked. Off the screen
+## it waits. Once his partner has set off after her he looks nowhere but ahead.
+func _stand_the_guards(redraw: bool) -> void:
+	if _picture_is_stale:
+		return
+	for side: int in _posted:
+		if not _motions.has(side):
+			_motions[side] = _motion_of(side)
+		_motions[side].follow(true, event.clock())
+		_motions[side].keep_the_head_still(_barrier_post.chaser_side() != 0)
+		var stands := _guard.standing_step(_posted_sector(side), _motions[side])
+		if redraw or stands != _stood_in.get(side, -1):
+			_stood_in[side] = stands
 			_posted[side].queue_redraw()
 
 ## What changes which sides are posted, asked exactly as `EventBarrierPost.sides_still_posted()`
@@ -486,8 +519,11 @@ func _roadblock_band_at() -> Vector2:
 ## One guard standing his feet at `feet` in `canvas`, posted on `side` of the band, facing out from
 ## it.
 func _draw_posted_guard(canvas: CanvasItem, feet: Vector2, side: int) -> void:
-	var sector := EightDirection.nearest(EventFootprints.guard_post_heading(event.runs_vertically(), side))
-	_draw_a_guard(canvas, feet, ModelledFigure.Pose.STANDING, sector, 0.0)
+	_draw_a_guard(canvas, feet, ModelledFigure.Pose.STANDING, _posted_sector(side), 0.0, _motions.get(side))
+
+## Which way the guard posted on `side` faces.
+func _posted_sector(side: int) -> int:
+	return EightDirection.nearest(EventFootprints.guard_post_heading(event.runs_vertically(), side))
 
 ## The guard posted on `side`, on his own node, at its origin: what his node asks of the look that
 ## made it each time it is drawn.
