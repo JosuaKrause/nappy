@@ -1562,7 +1562,7 @@ impl EventDef {
 
     /// The row it leaves where it ends (`Aftermath::left_behind()`), or `None` for a row that leaves nothing:
     /// the catalogue's own row, the one `EventCatalogue::by_id()` answers for its id.
-    pub fn left_behind(self: &Rc<Self>) -> Option<Rc<Self>> {
+    pub fn left_behind(&self) -> Option<Rc<Self>> {
         todo!()
     }
 

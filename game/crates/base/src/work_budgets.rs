@@ -16,4 +16,3 @@ pub const WORK_AHEAD_BUDGET_USEC: i64 = 2000;
 /// dumped whole into one frame. *(2026-10-03, the player, on keeping it for ground mode 1: "if we keep the 2ms
 /// budget then it also should apply to the next frame and so on".)*
 pub const BUDGET_USEC: i64 = 2000;
-

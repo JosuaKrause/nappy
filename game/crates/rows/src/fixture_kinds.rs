@@ -178,7 +178,7 @@ impl Row {
     /// The region it is drawn as, turned toward `way`, lit or not; lit only for a kind that lights up.
     ///
     /// Where a caller has none of its own: `lit` is `false`.
-    pub fn picture(&self, way: Cell, lit: bool) -> &'static str {
+    pub fn picture(&self, way: Cell, lit: bool) -> String {
         todo!()
     }
 
@@ -203,7 +203,7 @@ impl Row {
     }
 
     /// The region of the long shadow it casts, turned toward `way`.
-    pub fn shadow(&self, way: Cell) -> &'static str {
+    pub fn shadow(&self, way: Cell) -> String {
         todo!()
     }
 
