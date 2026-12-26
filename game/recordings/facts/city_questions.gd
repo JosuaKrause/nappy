@@ -15,11 +15,14 @@ const _NOWHERE := Vector3i(-99, -99, -99)
 func ask_all(asking: Asking, map: CityMap, seed_value: int) -> void:
 	var ask := func(name: String, question: Callable, rarer := 1) -> void:
 		asking.ask("%s %d" % [name, seed_value], question.bind(map), rarer)
-	ask.call("the whole city", _whole, 1000000)
+	# What draws no input is asked once.
+	var ask_once := func(name: String, question: Callable) -> void:
+		asking.ask("%s %d" % [name, seed_value], question.bind(map), 1000000, 1)
+	ask_once.call("the whole city", _whole)
 	ask.call("a tile", _tile)
 	ask.call("a block", _block, 10)
-	ask.call("a park", _park, 1000000)
-	ask.call("a calm edge", _calm_edge, 1000000)
+	ask_once.call("a park", _park)
+	ask_once.call("a calm edge", _calm_edge)
 	ask.call("a street", _street, 10)
 	ask.call("a kind of street", _kind)
 	ask.call("a place", _place, 10)
@@ -29,7 +32,7 @@ func ask_all(asking: Asking, map: CityMap, seed_value: int) -> void:
 	_fill_the_day(map, seed_value)
 	ask.call("a line today", _line)
 	ask.call("a tile today", _tile_today)
-	ask.call("the ground today", _ground_today, 1000000)
+	ask_once.call("the ground today", _ground_today)
 
 
 ## The ground of day 13, when the arcs of its blocks are far on.
