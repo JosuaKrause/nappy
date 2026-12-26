@@ -3,7 +3,7 @@
 
 #[allow(
     dead_code,
-    reason = "the reader is written for `base`, which asks more kinds of answers"
+    reason = "a copy of the reader written for `base`, which asks more kinds of answers"
 )]
 mod asking;
 mod the_city;
