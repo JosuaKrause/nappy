@@ -86,6 +86,37 @@ fn an_area_that_leaves_one_reachable_stays_open() {
 }
 
 #[test]
+fn a_park_that_is_the_only_way_on_stays_open() {
+    let lattice = game_lattice();
+    let walled = parks(&[A, B, C], false);
+    let second = lattice.block_rect(B);
+    let third = lattice.block_rect(C);
+    let top = lattice.block_rect(A).position.y;
+    // A stretch of sidewalk beyond the second park, reached from the doorstep only across it.
+    let beyond = CellRect::new(
+        second.end().x - 2,
+        top - 3,
+        third.end().x - second.end().x + 2,
+        3,
+    );
+    let map = {
+        let mut draft =
+            CityDraft::of_facts(walled.facts().clone(), &lattice, lattice.ground_rule());
+        // The strip above the second park is gone, so what lies beyond it hangs on the park.
+        draft.fill_rect(
+            CellRect::new(second.position.x + 2, top - 3, second.size.x - 4, 3),
+            TileType::Building,
+        );
+        draft.fill_rect(beyond, TileType::Sidewalk);
+        draft.finish()
+    };
+    let (today, lines) = dawn(&map, &wishes(&[B], 1, None));
+    assert!(today.shut_calm().is_empty());
+    assert_eq!(lines.len(), 1);
+    assert!(lines[0].contains("would cut"), "{lines:?}");
+}
+
+#[test]
 fn of_two_used_areas_only_the_first_is_shut() {
     let map = parks(&[A, B, C], true);
     let (today, _) = dawn(&map, &wishes(&[A, B], 1, None));

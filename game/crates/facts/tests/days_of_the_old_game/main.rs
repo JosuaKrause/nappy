@@ -303,10 +303,10 @@ fn city(old: &mut Old<'_>, lattice: &StreetLattice) -> (CityMap, Vec<Cell>) {
 }
 
 /// The two dawns the old game made, and what the second left of the ground.
-fn dawn<'a>(
+fn dawn(
     old: &mut Old<'_>,
     faults: &mut Faults,
-    map: &'a CityMap,
+    map: &CityMap,
     state: &CityState,
     day: i64,
 ) -> Today {

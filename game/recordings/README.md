@@ -18,6 +18,12 @@ classes, and change nothing of it.
   the folder has to be there. The small set, seed 4242 with 40 cases, stands beside the other answers of `facts`; the
   tests (`crates/facts/tests/the_city/`) read another folder's with `OLD_GAME_ANSWERS`. `facts/large-cities.sha256`
   holds the checksums of seeds 1 to 24 with 5000 cases.
+- **`facts/days.gd`** asks what `facts` answers for what a day changes in the city: the ground a dawn paints and shuts,
+  the calm areas' edges and fences, closed streets, roads dug up and the flood round them, over cities it generates. Run
+  from the repository's root as `godot --headless --path . --script res://game/recordings/facts/ask.gd -- days <file>
+  <cities>`, on an imported project. The checked-in set of 8 cities is
+  `crates/facts/tests/days_of_the_old_game/answers/days.answers`; `OLD_GAME_ANSWERS` names a folder with another, and
+  `facts/days.sha256` is the checksum of the answers for 40.
 
 **A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
 sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
