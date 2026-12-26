@@ -93,72 +93,44 @@ choices is in [the brisk-koala evidence](evidence/brisk-koala-figure-parts-2026-
 
 ### City ground and buildings
 
-South water is a blue base crossed by the white outlines of the Voronoi regions of randomly placed
-centroids, each centroid's intensity oscillating so the outlines drift (amber-puffin).
-`assets/shaders/south_water.gdshader` draws them into one live square tile of sixteen cells of
-24 world pixels (`SouthWaterTile`, a texel a world pixel), redrawn every frame while a water surface stands and
-not at all otherwise. Each `SceneryWater` surface, on its own canvas absent from the static ground
-TileSet and composed sheet, repeats that tile over its cells in world coordinates, so the chunks the
-ground streams in meet without a seam; only the tile runs the shader, so the water costs one
-textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
-screen size. Every other water keeps its own drawing; the burst water main's is in the pictures of its model.
-The whole pattern slides north, toward the sea wall, at five world pixels a second on the mean (`SouthWaterTile.INFLOW`),
-and the slide follows a sine, so that the water pushes in and then eases off: once in every five seconds
-(`SURGE_PERIOD`) it comes to a stop, and halfway to the next it runs at twice the mean, never back (`SURGE`). The
-distance slid is worked out whole from the clock (`slid()`), so it has no jump at any clock value.
+The harbor's water south of the sea wall and its splash up the wall are worked out by the renderer while the game runs, and no
+picture of them is stored. `HarborWater` (`src/city/harbor_water.gd`) holds four small pictures, each drawn from the ones before it by
+shaders (`assets/shaders/harbor_*.gdshader`), 1280 world pixels of wall wide, where they come round. What the six shaders draw:
 
-The water rises against the sea wall as a whole, blue and white together: `SeaWallSplash`
-(`src/city/sea_wall_splash.gd`) lays a strip over the foot of each wall cell that has a `SceneryWater` cell directly
-south of it and draws the water's own tile there in the same world coordinates, so an outline crosses the
-waterline without a seam. Where the water ends on the stone is one picture for all strips, `SeaWallWater`
-(`src/city/sea_wall_water.gd`), a repeat of the tile wide, made by the tile for the wall's foot
-(`SouthWaterTile.risen_from()`) and drawn on its clock.
+- **Wall** says how high the water stands at the wall and how fast it rises there, now and at 41 moments back, from the waves alone
+  (`HarborWaves`, 27 of them, none of which come round together, so nothing repeats in time).
+- **Field**, in one picture with the wall, is the water's surface, a texel for 2 by 2 px, and **foam** what the splash left on it near the wall.
+- **Picture** is the water in its six colors (`HarborWater.COLORS`) and the splash, a texel a world pixel, 200 px south of the wall's foot,
+  which is further than her view reaches, and 28 px up the wall. The whole water rises there, blue and white. Ten times a second every place of the wall
+  throws a burst as fast as the water rises there, so a wave that comes in at a slant throws its splash along the wall from one end to the
+  other as it runs along it, highest where it is highest, and between two waves the wall is calm.
+- **Mark** remembers when water or splash was last drawn on each px of the wall, and **stone**, in one picture with the water, is how
+  dark that leaves it: 0.35 at most, drying in twenty seconds, slower the drier it is. Stone she comes to only now is written as the waves mostly leave it.
 
-- **The edge** is the upper outline of the pattern's cells whose centroid sits in the water or at most half a cell above
-  the waterline, wherever in the pattern the wall's foot falls. The cells are taken as they stand without the slide, so the
-  edge keeps its notches in place while the outlines under it move. It is squeezed so that
-  none passes 8 world pixels (`REACH`, a quarter of a ground cell), and two long waves along the wall lift and
-  lower it between a quarter of its height and the whole. It comes down to the waterline here and there. Where a cell
-  leans out over a hollow it falls straight down, and the column of two pixels that holds the fall stands at the mean across it,
-  so that it does not jump as the fall moves past.
-- **The splash** is white over the edge. It begins in the moment a white line of the water touches the edge from below, a frame or two
-  after at most: where three neighboring pixels of the water's own drawing, side by side right under the edge, are all white. So
-  a level line makes one, as wide as the stretch that touches, and an upright line makes none, and a line that lies at the edge for
-  many frames makes one. It is up faster than down. Its height follows the edge's at each place, from 2.5 pixels where the
-  edge is at the waterline (`SPLASH_LEAST`) to 10.5 over the highest edge there can be (`SPLASH_MOST`).
-- **The splashes come in surges** with the slide, on the same sine (`pushing()`). How far the water pushes as a line touches
-  says how tall and how long its splash is: one that begins where the slide is fastest is whole and stands 2 seconds, and
-  one that begins where the water has all but stopped stands about a third as tall (`SPLASH_EASE_SIZE`) and about 1 second,
-  from `SPLASH_SECONDS`, 1.6, times `SPLASH_PUSH_STAY` and `SPLASH_EASE_STAY`. None is lower than one at the waterline, so
-  every line that touches is seen to splash, and which lines splash does not depend on the surge.
-- **The wet stone** is wherever water or splash was: each pixel of the wall is dark from the moment one was last drawn on it, and
-  dries in twenty seconds (`WET_SECONDS`), slower the drier it is, so that only a fresh mark is near the most, 0.35 of black
-  (`WET_DARKNESS`). Marks that lie over one another are no darker than one. Along the water, where lines come often, the stone is wet
-  nearly all the time; higher up single splashes leave single marks.
-
-The cells are stated once, in `assets/shaders/south_water_cells.gdshaderinc` (where each centroid sits, how it breathes,
-how wide an outline is, how the pattern slides), and the tile's shader and the edge's both read it. `SeaWallWater` keeps four
-small records beside its picture, all drawn each frame: the edge and its splash now; when no line lay at the edge last and when the
-last one came, read from the tile; and when each pixel of the picture last had water or splash on it, read from the picture. The last
-three are never cleared, so a pixel nothing is written to keeps its moment, which is the water's clock's, so a pause holds it
-still. A strip reads the tile and the picture once a pixel. The boot draws each of the wall's shaders once
-(`SeaWallSplash.warm_materials()`), so that none is compiled as she comes to the shore. The driver writes a function out again at
-every place that calls it, and the boot waits while it compiles that, so the search for the edge is one loop with one call in it, and
-one shader draws both records of the lines. The strips are
+**It is drawn only while the player's view reaches it**, and in the middle of the city nothing of it is worked out. The residency tells it
+the view of every frame, once the camera has moved (`HarborWater.show_to()`). A moment of the water is drawn half on one frame and half on
+the next: 20 moments a second at 60 frames a second, 15 at 30, and one every second frame where frames are longer. It is drawn over the view, 12 px
+round it, and as far on as the view will move until the next moment is laid; where the view still leaves that, a whole moment is drawn on that
+frame, so no sea is missing at an edge at any pace of the frames.
+Every `SceneryWater` surface (the open water's cells of a region) and `SeaWallSplash` strip (over the foot of each wall cell that has open water
+directly south of it) lays the pictures from the place it has in the world, so the chunks the ground streams in meet without a seam. The strips are
 children of the region that lays the wall, so they draw over the wall's tile and under the bridge, the guard rail and
 the lanterns. The wall and the water run the map's full width, so every wall cell has a strip but the bridge's columns,
-the grass and forest bands at the corners included.
+the grass and forest bands at the corners included. The clock is the city's, so a pause holds it still, and the day's light dims it as it
+does the ground. The pictures are made with the map and the boot draws each shader, and the blend they are laid with, once (`HarborWater.warm_materials()`), so nothing is
+made or compiled as she comes to the shore. They have eight bits a channel, which every browser that runs the game can draw into.
+The one stored part is `assets/shaders/harbor_noise.png`, numbers the shaders read and no picture, which the engine imports itself. How the
+waves and the noise were chosen, what the water costs and clips of it are in
+[its evidence folder](evidence/curly-walrus-the-harbors-water-in-a-shader-2026-12-25/README.md). Every other water keeps its own drawing;
+the burst water main's is in the pictures of its model.
 
 The sea wall, the bridge and other ground stay still. `art/illustrated/city-edge/sea_wall.png` is the sea wall, an opaque
 picture that comes round every 320 px: the coping at the promenade's level in its rows 0 to 6 and the
 wall's face below, three courses of cut stone going green at the foot, with a ladder, mooring rings and a drain. The water
 surfaces start on the row south of it, at the wall's foot.
-The tile's clock is the city clock, which pauses with gameplay. Roof rotors and the moving arms of the street musician and the poster crew likewise have separate retained
+Roof rotors and the moving arms of the street musician and the poster crew likewise have separate retained
 canvases, with their pixels absent from the static layers. [Runtime bursts](evidence/m159-scenery-animation-2026-09-26/README.md)
-show a rotor and the water; [the south water in play](evidence/amber-puffin-in-the-game-2026-11-25/README.md)
-shows the water beside the earlier one, and
-[the sea wall](evidence/coral-osprey-south-water-wall-2026-12-03/README.md) shows the wall and the cells at
-24 and 32 pixels.
+show a rotor.
 
 | Assets | Runtime binding and behaviour |
 |---|---|
@@ -170,6 +142,7 @@ shows the water beside the earlier one, and
 | `art/props/tree_pit.svg` | `src/city/city_decals.gd` draws this tile-sized bed centered beneath the street tree, below buildings and upright entities. `src/city/street_trees.gd` decides placement on the residential/commercial street-tree runs. `City.refresh_street_trees()` refreshes both layers; a pit a fallen tree took is hidden for the day. |
 | `art/props/bollard.svg` | `src/city/prop.gd` draws perimeter bollards, on `street_kit`. |
 | `art/illustrated/park-people/`: `{sitter,stander,child}_{way}_{pose}_{coat,trim_{who}}.png`, `head_{way}_{who}_{open,shut,left,right}.png`, `child_{way}_{digs,smooths}_left.png`, and `places.json` beside them | `ParkPersonLook` (`src/city/park_person_look.gd`), held by each of a park's people (`src/city/park_figure.gd`), placed by `ParkPeople` and stood by `City.people_the_parks()`, and by a child walking out of a closed park (`src/resistance/park_leaver.gd`). One canvas and one ground point for each kind: who sits 18×33 at (9, 22), who stands 22×35 at (11, 30), a child at play 30×22 at (15, 12) and on foot 16×21 at (8, 17), a head 16×18 at its middle (8, 7), the bench 32×31 at (16, 25). See "The park's people" below. |
+| `art/illustrated/park-swings/`: `swings_{0..31}_{coat,trim_{who}}.png`, `pushes_{0..6}_{coat,trim_{who}}.png`, `seat_{0..16}.png`, `swings_taken.png`, and `places.json` beside them | `ParkSwing` (`src/city/park_swing.gd`), laid by `ParkPersonLook` for who swings and who pushes, with the heads of `park-people/`; `swings_taken.png`, the frame and the other seat, by `ParkThing`. One canvas and one ground point for each kind: who swings 18×35 at (9, 32), who pushes 16×21 at (8, 17), the seat on its chains 12×40 at (6, 40). Their shadows are `art/illustrated/long-shadows/swings_*.png`. See "The park's people" below. |
 | `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), drawn by `ParkThing` while nobody sits there and by `ParkPersonLook` with who does: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that the city takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
 | `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds, the lamp and the playground's swings, slide, seesaw and sandbox (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
@@ -589,8 +562,8 @@ modelled pedestrian and from a child modelled beside it: `art/illustrated/park-p
 with no SVG. Four grown-ups (`ParkPersonLook.GROWN_UPS`: short brown hair, short gray hair, long hair, black
 curls) and two children (`CHILDREN`: short fair hair, brown pigtails), dealt in each park once the
 places are found (`ParkPeople`), so that the person of their kind nearest to anybody is never their own double and
-everybody is there once before anybody is there twice. A double further off is possible: a third child in a
-sandbox, which half of them have, looks like one of the other two
+everybody is there once before anybody is there twice. A double further off is possible: the two at a large
+playground's swings look like the two in its sandbox, and a third child there like one of them
 (`tests/probes/park_people_places.gd` counts them over thirty cities). None wears glasses, so that a blink shows.
 
 - **A person is three pictures, one over the other**: the coat in grays, the same for everybody and tinted
@@ -605,9 +578,14 @@ sandbox, which half of them have, looks like one of the other two
   a person keeps their time, and is run on to now on the first frame back in the view's margin.
 - **Who sits faces as their bench does, any of the four ways; who stands and who plays faces south, east or west.** Nobody
   who stands shows their back, so there is no picture of it. None is mirrored. A child kneels
-  in the sand of a sandbox, where all that it digs lies inside the planks, or stands on both feet beside the swings of a small
-  playground, where there is no sand (`Playground.children()`).
-- **The bench stays when the person gets up**; so do a child's pail and dug sand.
+  in the sand of a sandbox, where all that it digs lies inside the planks (`Playground.children()`), or is at the swings.
+- **At every playground's swings one child swings and another pushes it** (inbox #2847 in gentle-sparrow; `Playground.at_the_swings()`,
+  `ParkSwing`), from `art/illustrated/park-swings/`: the child, the western seat and its two chains are one movement, a pendulum of the
+  model's own length, 1.7 m from the beam to the seat, 2.6 seconds there and back, slow at both ends, in 32 pictures. The hands of the
+  one behind meet the back at the farthest point. Both take the time from one number of their own park, so no two parks swing in step.
+  While somebody has the seat, `ParkThing` draws the swings without it.
+- **The bench stays when the person gets up**; so do a child's pail and dug sand. A child on a swing gets up only once the seat hangs
+  straight down, so it steps off rather than drops, and the empty seat swings out and comes to rest within seconds, its shadow with it.
 - **On day 12 the cordon walks the swing park's people out**: a child on their own feet, in two steps and a stand from
   four sides, with the head they played with; a grown-up as the crowd's walker (`WalkerFigure`) in their own coat.
 - **The bench beside a path is 48px long and faces any of the four ways** (`ParkKit`, `art/illustrated/park-benches/`);
@@ -624,6 +602,9 @@ code to. The script and what the motions are is the
 [park's people's record](evidence/jolly-penguin-the-parks-people-move-2026-12-19/README.md); the captures, the
 placing compared and what it costs are in
 [their record in the game](evidence/jolly-penguin-park-people-in-the-game-2026-12-19/README.md).
+The two at the swings are `swinging.py`'s, in
+[their record](evidence/pebbly-raven-a-child-swings-2026-12-25/README.md), which lists what each part of a swing does and has the clips;
+`tests/test_park_swing.gd` holds the code to its `places.json`.
 The benches from four sides are `benches.py`'s, in
 [the benches' record](evidence/dappled-gecko-benches-as-pictures-2026-12-22/README.md).
 

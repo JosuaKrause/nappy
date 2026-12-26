@@ -89,8 +89,8 @@ var _least_gap := 0.0
 
 ## **Whom he comes after when it is not her**: a passer-by on a sidewalk (`TakeSpec`, `EventGrab`), or null
 ## for a man who comes for her. A mode of the pursuit, set when the man's copy is derived
-## (`EventCatalogue.man_out_of()`): after his notice he runs at the nearest passer-by, never at her, and
-## never ends her day or stops her.
+## (`EventCatalogue.man_out_of()`): after his notice he runs at the passer-by he chose as he got out, never
+## at her, and never ends her day or stops her.
 var _take: TakeSpec = null
 
 ## **A catch that is a stop rather than the end of the day**, in points of the excitement meter, or

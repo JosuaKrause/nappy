@@ -51,7 +51,6 @@ func _everybody() -> Array[ParkPersonLook]:
 		for way in WAYS:
 			for play in ParkPersonClock.PLAYS:
 				found.append(ParkPersonLook.new(ParkPeople.Pose.CHILD, who, way, play))
-			found.append(ParkPersonLook.new(ParkPeople.Pose.CHILD_ON_FOOT, who, way))
 	return found
 
 ## Every pose the clock can hold somebody like `look` in.
@@ -65,8 +64,6 @@ func _poses(look: ParkPersonLook) -> Array[StringName]:
 				found.append(StringName("to_cross_%d" % number))
 		ParkPeople.Pose.STANDING:
 			found.append_array(ParkPersonClock.ON_A_LEG)
-			found.append(ParkPersonClock.ON_BOTH)
-		ParkPeople.Pose.CHILD_ON_FOOT:
 			found.append(ParkPersonClock.ON_BOTH)
 		ParkPeople.Pose.CHILD:
 			for play in ParkPersonClock.PLAYS:
@@ -93,8 +90,6 @@ func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner) -> void:
 	var written := Places.heads()
 	var unlike: Array[String] = []
 	for look in _everybody():
-		if look.kind() == ParkPeople.Pose.CHILD_ON_FOOT:
-			continue  # its head is among those on foot, below
 		for pose in _poses(look):
 			var named := "%s_%s" % [look.way(), pose]
 			var arms := ""
@@ -117,7 +112,7 @@ func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) 
 	atlas.acquire(ParkThing.PARK_ATLAS)
 	var canvas := Node2D.new()
 	var group := {ParkPeople.Pose.SITTING: "sitter", ParkPeople.Pose.STANDING: "stander",
-			ParkPeople.Pose.CHILD: "child", ParkPeople.Pose.CHILD_ON_FOOT: "child"}
+			ParkPeople.Pose.CHILD: "child"}
 	var heads := Places.heads()
 	var middle := Places.ground_point("pictures", "head")
 	var off: Array[String] = []
@@ -137,8 +132,7 @@ func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) 
 				var named := "%s_%s_%s" % [group[look.kind()], look.way(), pose]
 				if look.kind() == ParkPeople.Pose.STANDING:
 					named += "_cup" if look.who() in ParkPersonLook.WITH_A_CUP else "_loose"
-				var ground := coat.position + Places.ground_point("pictures",
-						"foot" if look.kind() == ParkPeople.Pose.CHILD_ON_FOOT else group[look.kind()])
+				var ground := coat.position + Places.ground_point("pictures", group[look.kind()])
 				var wanted := ground + heads[named] + (Vector2.UP if up else Vector2.ZERO)
 				laid += 1
 				if trim.position != coat.position or head.position + middle != wanted:
@@ -159,7 +153,7 @@ func _test_every_picture_of_them_is_there_and_shown(t: TestRunner) -> void:
 	var shadow := GroundShadow.under(canvas, atlas)
 	var draw_all := func() -> void:
 		for look in _everybody():
-			look.draw_what_stays(canvas, drawer, atlas.region)
+			look.draw_what_stays(canvas, drawer, atlas.region, _poses(look)[0])
 			for pose in _poses(look):
 				for up: bool in [false, true]:
 					if up and (look.who() in ParkPersonLook.CHILDREN or ParkPersonClock.is_on_the_way(pose)):
@@ -176,7 +170,7 @@ func _test_every_picture_of_them_is_there_and_shown(t: TestRunner) -> void:
 	await t.get_tree().process_frame
 	# Each shadow on a frame of its own, since a shadow draws only the last it was given.
 	for look in _everybody():
-		look.cast_what_stays(shadow)
+		look.cast_what_stays(shadow, _poses(look)[0])
 		await t.get_tree().process_frame
 		if look.who() != ParkPersonLook.CHILDREN[0] and look.kind() == ParkPeople.Pose.CHILD:
 			continue

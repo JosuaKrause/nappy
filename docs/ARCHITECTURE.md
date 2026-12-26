@@ -253,12 +253,12 @@ src/
 	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
 	                      feet; the pieces are one picture from wall to wall, with its long shadow
 	crane_load_sprite.gd  what hangs from the crane of a closed street, or its shadow: a loop that turns only in view
-	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
-	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
-	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
-	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
+	harbor_water.gd       the harbor's live water, its splash and the wet stone, on the city clock, drawn while in view
+	harbor_waves.gd       the waves that water is worked out from
+	scenery_water.gd      separate south-water surface: its cells drawn from the harbor's pictures
+	sea_wall_splash.gd    the strips over the wall's foot that draw the water, its splash and the wet stone
 	ground_tiles.gd       which ground tile a cell gets
-	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places and where
+	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places, at the swings and in the sand, and where
 	                      a way in may lead (`Playground`)
 	park_furniture.gd     what stands in one park and where: its playground's pieces, its middle, its open lawn, benches, lamps, trash cans,
 	                      flower beds and trees (`ParkFurniture`)
@@ -285,6 +285,8 @@ src/
 	                      it; it steps away only when a cordon walks it out
 	park_person_look.gd   how one of them is drawn: the pictures of who they are and where each
 	                      lies, at rest, at play and, a child, on foot
+	park_swing.gd         the child on a playground's swing, who pushes it and the seat they move, as pictures
+	                      and as moments, and the empty seat swinging out (`ParkSwing`); pure
 	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
 	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
@@ -673,7 +675,7 @@ src/
 	                         door holds her; told once a tick by the manager, handed to every live
 	                         event, which hands it on to its behaviours and its excitement
 	  passers_by.gd         who in the crowd a man may take (`PassersBy`): the nearest walker to a place within
-	                         a reach and wholly inside her view, the walker he already runs at wherever it
+	                         a reach and wholly inside her view, the walker he is already after wherever it
 	                         walks, and the taking of one; answers nobody until the composition root hands it
 	                         the crowd's answers
 	  event_sources.gd      a day's live events as one set of things that charge her
@@ -1128,6 +1130,9 @@ src/
 	recipe_crowd_watch.gd a scene recipe's `crowd` observation: what moved in the picture over
 	                       the whole play, handed the counts tick by tick by the recipe's runtime
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
+	walking_trial.gd      ?debug=1&trial=walking: once the title is seen it takes the game off and times the trial's
+	                       walking people in the page's own engine, for the start page of `trials/`; no other boot loads it
+	walking_slice.gd      the part of the crowd's step that trial compares, on the game's own walkers
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)
   seeded_order.gd         an order of things drawn from their names, even over many cities, which an order by the raw hash of a text is not (SeededOrder)
@@ -1157,6 +1162,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
+  illustrated/park-swings/  the child on a playground's swing, who pushes it and the seat they move, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
   illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model
@@ -1175,7 +1181,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           header, the social card the deploy publishes, store and social-media
                           headers. The game itself loads none of them
 assets/                   what the engine still reads at runtime, and only that
-  shaders/                the excitement halo's silhouette rim and the south water's Voronoi lines;
+  shaders/                the excitement halo's silhouette rim and the harbor's water;
                           both boot paths issue real transparent canvas draws before play because
                           Compatibility has no shader-precompile call
   atlases/membership.json which picture belongs on which atlas page, with each group's
@@ -1322,7 +1328,7 @@ flags": "on the published site behind debug=1 we'd want some of the debug flags 
 invincible, etc.) so debugging the live build is easier".)* `RunConfig.is_live_debug()` — a debug
 build, or `?debug=1` (`RunConfig.asks_for_the_readout()`) — is the gate: `?day=`,
 `?invincible=1`, `?layers=`, `?controls=`, `?escape=1`, `?meters=`, `?chargers=`, `?steprate=`, `?daylength=`,
-`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, the settings a run is
+`?ending=`/`?blackout=1`, `?escapebag=`, `?buildingflashgap=`, `?groundmode=`, `?framerecord=1`, `?polygonshadows=1`, `?trial=walking` (the page's alone), the settings a run is
 started on (the city's sizes, `?block=`, `?tile=`, `?streets-up=`, `?streets-across=`, `?house-rows=`, `?archways=` and `?roof-reach=`, and
 `?up-the-screen=`) and `?dpr=<x>` each read it; the frame record is the one of them that hands
 over a file, through the browser's download when its page button is tapped.
@@ -1946,7 +1952,7 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
   between the load and retention boundaries. State edits and leaving retention cancel them.
   In every mode the safety guard completes a region synchronously. The camera's transformed viewport determines coverage, including rotation
   and overview; lifecycle relocations prepare their destination before play. A city clock drives
-  the south water's one tile, which every resident water surface draws from, and restores
+  the harbor's water, which every resident water surface draws from, and restores
   returning roof animation phases.
 - Buildings: `StaticBody2D` whose collision is the whole lot, plus a `_draw()` that
   assembles that same lot out of 32px tiles — a front wall (the southern `Building.height()` px) and a

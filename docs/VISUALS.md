@@ -60,7 +60,8 @@ What stays under `assets/` is what the engine itself reads at runtime: the gitig
 with `assets/atlases/baked/regions.json` beside them, `assets/atlases/membership.json`, `assets/ground_tileset.tres`,
 `assets/ground_layers.json` and `assets/shaders/`. The identity images — the wordmark, the
 stroller icon sizes and the social card — are `art/`'s too; the application icon is the
-repository root's own `icon.png`, which the engine does load.
+repository root's own `icon.png`, which the engine does load, as it does the noise the harbor's water is worked out
+from (`assets/shaders/harbor_noise.png`).
 
 A region changes no picture: it reports its source's own size, the empty part of its canvas
 included, so scale, offsets, mirroring,

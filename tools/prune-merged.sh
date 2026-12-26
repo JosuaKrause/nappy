@@ -5,6 +5,7 @@
 #
 #   tools/prune-merged.sh feature-fire-on-her-way
 #   tools/prune-merged.sh feature-a feature-b
+#   tools/prune-merged.sh --in-rollup 2904 feature-a feature-b
 #
 # Git cannot see a squash as a merge, so `git branch -d` refuses every such branch and `-D` would
 # delete one with unpushed work just as readily. This script is the committing skill's check made
@@ -12,6 +13,12 @@
 # local tip is equal to or an ancestor of the commit that pull request merged. The worktree goes
 # with `git worktree remove` and never `--force` or automatic unlocking, so a worktree with
 # uncommitted changes is refused by git itself and its branch is kept.
+#
+# A pull request that went into main inside a rollup (tools/rollup.py) is closed and not MERGED, so
+# `--in-rollup R` asks for another proof in its place: R is MERGED into main, and the closed pull
+# request's head is in the history of the head R merged. Everything else is checked as it always is.
+# GitHub deletes a merged branch by itself and a closed one never, so there a branch that is left on
+# the remote alone is retired too.
 #
 # Being that narrow is what lets `.claude/settings.json` allow this script outright, where Claude
 # Code's auto-mode classifier refuses a bare `git worktree remove` or `git branch -D`.
@@ -38,7 +45,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib_user_dir.sh"
 
 usage() {
     cat <<EOF
-usage: tools/prune-merged.sh [--dry-run] <branch> [<branch>...]
+usage: tools/prune-merged.sh [--dry-run] [--in-rollup <pr>] <branch> [<branch>...]
        tools/prune-merged.sh --all [--apply|--dry-run]
        tools/prune-merged.sh --help|-h
 
@@ -53,6 +60,10 @@ The worktree's own user:// folder (Nappy-agent-<name>, from its override.cfg; to
 is removed with it; the player's folder never is.
 Never unlocks or force-removes worktrees. Protects the main checkout and caller's worktree.
 
+  --in-rollup <pr>
+              The branches' pull requests are closed and went into main inside this merged one
+              (tools/rollup.py): each one's head has to be in the history <pr> merged. Takes a
+              branch that is left on the remote alone too.
   --all       Discover local branches and allocated worktree sizes; read-only by default.
   --apply     Retire eligible candidates from --all after checking state again.
   --dry-run   Report only; no fetch, ref changes, worktree pruning or deletions.
@@ -64,25 +75,32 @@ Applying also clears the registration of every unlocked worktree whose directory
 their worktree is gone. Run from the main checkout through the PR's own agent identity.
 
   tools/prune-merged.sh feature-fire-on-her-way
+  tools/prune-merged.sh --in-rollup 2904 art-the-escapes-basement
   tools/prune-merged.sh --all
   tools/prune-merged.sh --all --apply
 EOF
 }
 
 branches=()
-all=0 dry=0 apply=0 help=0
+all=0 dry=0 apply=0 help=0 rollup=""
 bad() { echo "$*" >&2; usage >&2; exit 2; }
-for arg in "$@"; do
-    case "$arg" in
+while [[ $# -gt 0 ]]; do
+    case "$1" in
         -h|--help) help=1 ;;
         --all) all=1 ;;
         --apply) apply=1 ;;
         --dry-run) dry=1 ;;
-        -*)        bad "unknown flag: $arg" ;;
-        *)         branches+=("$arg") ;;
+        --in-rollup)
+            [[ "${2:-}" =~ ^[1-9][0-9]*$ ]] || bad "--in-rollup needs the number of a pull request"
+            rollup="$2"
+            shift ;;
+        -*)        bad "unknown flag: $1" ;;
+        *)         branches+=("$1") ;;
     esac
+    shift
 done
 [[ $all -eq 0 || ${#branches[@]} -eq 0 ]] || bad "--all cannot name branches"
+[[ $all -eq 0 || -z "$rollup" ]] || bad "--in-rollup goes with branches, not with --all"
 [[ $apply -eq 0 || $all -eq 1 ]] || bad "--apply requires --all"
 [[ $apply -eq 0 || $dry -eq 0 ]] || bad "--apply and --dry-run conflict"
 [[ $help -eq 0 ]] || { usage; exit 0; }
@@ -111,12 +129,28 @@ refuse() { reason="$*"; return 1; }
 kib_of() {
     (cd "$1" && tr '\n' '\0' | xargs -0 du -sk 2>/dev/null) | awk '{s += $1} END {print s + 0}'
 }
-# Produce a candidate snapshot; every destructive stage checks it again.
+# Whether commit $1, the head of closed pull request $number, went into main with the rollup.
+in_rollup() {
+    local info rollup_state rollup_base rollup_head
+    info="$(agent_run gh pr view "$rollup" --json state,baseRefName,headRefOid \
+        -q '.state + " " + .baseRefName + " " + .headRefOid' 2>/dev/null)" \
+        || { refuse "cannot read the rollup #$rollup"; return 1; }
+    read -r rollup_state rollup_base rollup_head <<< "$info"
+    [[ "$rollup_state" == MERGED && "$rollup_base" == main ]] \
+        || { refuse "the rollup #$rollup is $rollup_state, into $rollup_base, not MERGED into main"; return 1; }
+    git cat-file -e "$rollup_head^{commit}" 2>/dev/null \
+        || { refuse "the rollup's head is unavailable locally; fetch PR #$rollup explicitly"; return 1; }
+    git merge-base --is-ancestor "$1" "$rollup_head" \
+        || { refuse "PR #$number's head is not in the rollup #$rollup"; return 1; }
+}
+# Produce a candidate snapshot; every destructive stage checks it again. $remote_gone says that this run
+# has deleted the remote branch, so that finding none left is no surprise.
 inspect() {
     local branch="$1" pr state open remote status brief owner ignored kept count
     reason="" path="" size=0 cache_kib=0
     [[ "$branch" != main && "$branch" != master ]] || { refuse "protected branch"; return 1; }
-    tip="$(git rev-parse --verify --quiet "refs/heads/$branch")" || { refuse "no local branch"; return 1; }
+    tip="$(git rev-parse --verify --quiet "refs/heads/$branch")" || tip=""
+    [[ -n "$tip" || -n "$rollup" ]] || { refuse "no local branch"; return 1; }
     open="$(agent_run gh pr list --head "$branch" --state open --json number -q length)" \
         || { refuse "cannot check open PRs"; return 1; }
     [[ "$open" == 0 ]] || { refuse "an open PR owns this branch"; return 1; }
@@ -124,16 +158,19 @@ inspect() {
         -q '.state + " " + .headRefOid + " " + (.number | tostring)' 2>/dev/null)" \
         || { refuse "no pull request found"; return 1; }
     read -r state merged_head number <<< "$pr"
-    [[ "$state" == MERGED ]] || { refuse "PR #$number is $state, not MERGED"; return 1; }
+    [[ "$state" == MERGED || ( "$state" == CLOSED && -n "$rollup" ) ]] \
+        || { refuse "PR #$number is $state, not MERGED"; return 1; }
     git cat-file -e "$merged_head^{commit}" 2>/dev/null \
         || { refuse "merged head unavailable locally; fetch PR #$number explicitly"; return 1; }
-    git merge-base --is-ancestor "$tip" "$merged_head" \
+    if [[ "$state" == CLOSED ]]; then in_rollup "$merged_head" || return 1; fi
+    [[ -z "$tip" ]] || git merge-base --is-ancestor "$tip" "$merged_head" \
         || { refuse "local work is not included in PR #$number"; return 1; }
     remote="$(agent_run git ls-remote --heads origin "refs/heads/$branch")" \
         || { refuse "cannot verify remote branch"; return 1; }
     remote_tip="$(printf '%s\n' "$remote" | cut -f1)"
     [[ -z "$remote_tip" || "$remote_tip" == "$merged_head" ]] \
         || { refuse "remote tip is not the merged head"; return 1; }
+    [[ -n "$tip$remote_tip$remote_gone" ]] || { refuse "no branch left, here or on the remote"; return 1; }
     path="$(worktree_of "$branch")"
     if [[ -n "$path" ]]; then
         [[ -d "$path" ]] || {
@@ -180,6 +217,7 @@ if [[ $all -eq 1 ]]; then
     done < <(git for-each-ref --format='%(refname:short)' refs/heads/)
 fi
 for branch in "${branches[@]+"${branches[@]}"}"; do
+    remote_gone=""
     if ! inspect "$branch"; then
         echo "keep $branch: $reason"
         [[ $all -eq 1 ]] || failed=1
@@ -200,6 +238,7 @@ for branch in "${branches[@]+"${branches[@]}"}"; do
             failed=1; continue
         fi
         echo "deleted origin/$branch"
+        remote_gone=yes
     fi
     if ! inspect "$branch" || [[ "$tip $merged_head $path" != "$expected_tip $expected_head $expected_path" ]]; then
         echo "keep $branch locally: state changed (${reason:-snapshot changed})" >&2
@@ -213,8 +252,8 @@ for branch in "${branches[@]+"${branches[@]}"}"; do
     fi
     remove_agent_user_dir "$user_dir_name" "${path##*/}"
     # Atomic compare-and-delete keeps an intervening local commit instead of losing it.
-    if git update-ref -d "refs/heads/$branch" "$expected_tip"; then
-        echo "deleted $branch (PR #$number merged)"
+    if [[ -z "$expected_tip" ]] || git update-ref -d "refs/heads/$branch" "$expected_tip"; then
+        echo "deleted $branch (PR #$number merged${rollup:+ with the rollup #$rollup})"
     else
         failed=1; continue
     fi
