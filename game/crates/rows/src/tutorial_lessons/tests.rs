@@ -41,6 +41,18 @@ fn a_row_that_takes_the_sidewalk_she_comes_by_stands_on_the_far_one() {
     assert!(taking > 0);
 }
 
+/// What stands on the sidewalk she comes by shuts it, so the line has to have crossed there.
+#[test]
+fn the_line_crosses_where_a_row_stands_on_the_sidewalk_she_comes_by() {
+    for walk in [TutorialWalk::First, TutorialWalk::Second] {
+        let layout = layout_for(walk);
+        let far = layout.slots().iter();
+        for slot in far.filter(|slot| slot.sidewalk() == Sidewalk::Far) {
+            assert!(layout.is_crossed_onto(slot.street()), "{}", slot.row_id());
+        }
+    }
+}
+
 #[test]
 fn every_street_of_a_lesson_that_takes_a_sidewalk_is_crossed_onto() {
     for walk in [TutorialWalk::First, TutorialWalk::Second] {

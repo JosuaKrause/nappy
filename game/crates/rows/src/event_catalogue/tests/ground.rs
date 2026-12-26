@@ -507,3 +507,25 @@ fn a_copy_of_a_row_keeps_its_weights_on_the_grounds() {
         }
     }
 }
+
+/// What shuts a street from house to house is as wide as the street it stands on, one running across and one running up,
+/// so that nobody walks round it and it stands in no house.
+#[test]
+fn a_row_that_fills_its_street_is_as_wide_as_that_street() {
+    for lattice in every_lattice() {
+        let mut found = 0;
+        for row in every(&catalogue_on(&lattice)) {
+            if row.body().loops_as().is_empty() {
+                continue;
+            }
+            found += 1;
+            for runs_up in [false, true] {
+                let shape = row.body().shape_on(runs_up).expect("it is solid");
+                let wide = lattice.streets(runs_up).width_px();
+                let across = shape.rect_half_extents().y() * 2.0;
+                assert!(is_equal_approx(across, wide), "{}: {across}", row.id());
+            }
+        }
+        assert_eq!(found, 3, "the water main, the fence and the fallen front");
+    }
+}
