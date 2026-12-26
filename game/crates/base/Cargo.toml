@@ -1,0 +1,19 @@
+[package]
+name = "base"
+description = "Places, shapes, the street lattice, random draws, hash, sort, the float helpers, the angles, and the game's numbers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+indexmap.workspace = true
+libm.workspace = true
+
+[features]
+# The angles from this Linux's own library in place of libm: for the runs that prove the new game against the old, and
+# never for the page. What it switches is src/angles.rs.
+old-game-angles = []
+
+[lints]
+workspace = true
