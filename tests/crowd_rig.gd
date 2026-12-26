@@ -88,6 +88,10 @@ const PARTS := {
 		"_test_the_morning_is_unpacked_before_the_first_frame",
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
+		"_test_held_cars_come_to_a_crosswalk_one_at_a_time",
+		"_test_somebody_at_the_curb_lets_the_waiting_car_go",
+		"_test_letting_the_cars_in_ends_the_crossing",
+		"_test_a_refused_place_for_a_car_is_not_asked_for_again_at_once",
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_a_car_let_in_on_the_tick_after_it_was_parked_is_in_the_traffic",
 		"_test_cars_seated_for_the_shot_come_into_its_picture_and_a_cut_parks_every_car_in_one",
@@ -1725,6 +1729,165 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 	_advance(Crowd.LET_IN_OVER + 2.0)
 	t.check(_cars_on_the_road() == all,
 			"let in, every parked car is back on the road (%d of %d)" % [_cars_on_the_road(), all])
+
+## The ordinary streets that run up the screen, the nearest the middle of the city first.
+func _streets_up_the_screen() -> Array:
+	var map := _city.map()
+	var middle := map.world_size() * 0.5
+	var streets := map.street_segments().filter(func(segment: StreetNetwork.Segment) -> bool:
+		return not segment.horizontal and map.street_kind_at(true, segment.tile_rect().get_center()) == GameEnums.StreetKind.ORDINARY)
+	streets.sort_custom(func(one: StreetNetwork.Segment, other: StreetNetwork.Segment) -> bool:
+		return map.tile_rect_to_world(one.tile_rect()).get_center().distance_squared_to(middle) \
+				< map.tile_rect_to_world(other.tile_rect()).get_center().distance_squared_to(middle))
+	return streets
+
+## The middle of the crosswalk over `segment` at its upper end.
+func _upper_crosswalk_of(segment: StreetNetwork.Segment) -> Vector2:
+	var ground := _city.map().tile_rect_to_world(segment.tile_rect())
+	return Vector2(ground.get_center().x, ground.position.y)
+
+## A day with her on the street before the crosswalk over `segment`, a little further from it than she sees, the cars held and
+## parked, and one asked to wait before it.
+func _a_car_waiting_before(segment: StreetNetwork.Segment) -> void:
+	var crowd := RunCity.crowd(_city)
+	_a_day_round(_upper_crosswalk_of(segment) + Vector2.UP * (Tuning.OUT_OF_SIGHT + 50.0))
+	crowd.hold_new_cars()
+	crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
+	crowd.wait_with_a_car_at(segment, segment.a)
+
+## **One of the held cars waits at the line before a crosswalk, out of her sight, drives over it once told to, and while another is to follow one
+## does, never two at once**: with the others held all the while, whoever of the crowd goes over there. They are the day's own cars, so
+## the day has as many as it had.
+func _test_held_cars_come_to_a_crosswalk_one_at_a_time(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var everywhere := Rect2(Vector2.ZERO, _city.map().world_size())
+	var streets := _streets_up_the_screen()
+	t.check(streets.size() >= 2, "the city has two ordinary streets to ask at (%d)" % streets.size())
+	for segment: StreetNetwork.Segment in streets.slice(0, 2):
+		var crosswalk := _upper_crosswalk_of(segment)
+		# She stands on the street before the crosswalk, a little further from it than she sees.
+		_a_day_round(crosswalk + Vector2.UP * (Tuning.OUT_OF_SIGHT + 50.0))
+		var all := _cars_on_the_road()
+		crowd.hold_new_cars()
+		crowd.park_cars_in(everywhere)
+		crowd.wait_with_a_car_at(segment, segment.a)
+		_advance(5.0)
+		var waits := _cars_besides([])
+		t.check(waits.size() == 1, "one car waits before the crosswalk at %s, and no other is on the road (%d)" % [segment.a, waits.size()])
+		if waits.size() != 1:
+			continue
+		var car := waits[0]
+		var before := car.position.y - crosswalk.y
+		t.check(car.is_out_of_sight() and not VehicleTouch.moves(car.speed()) and before > 0.0 and before < 100.0
+				and car.heading() == Vector2.UP,
+				"it stands out of her sight, short of the crosswalk (%.0f px) and on its way to it" % before)
+		# The car is parked again once it has left the box, and the lane it came by stays.
+		var lane_at := car.position.x
+		var on_its_way := func() -> int:
+			var count := 0
+			for other in _cars_besides([]):
+				count += int(absf(other.position.x - lane_at) < 1.0 and other.position.y > crosswalk.y)
+			return count
+		crowd.send_cars_by(true)
+		_advance(3.0)
+		t.check(car.position.y < crosswalk.y, "told to drive, it is over the crosswalk 3 s later, whoever comes to the curb")
+		var most := 0
+		var followed := false
+		for _n in 60:
+			_advance(0.2)
+			most = maxi(most, on_its_way.call())
+			followed = followed or on_its_way.call() > 0
+		t.check(followed and most == 1, "another follows it, and no two are on their way at once (%d at the most)" % most)
+		crowd.send_cars_by(false)
+		_advance(12.0)
+		t.check(on_its_way.call() == 0, "told that none is to follow, the one on its way is the last")
+		# She has turned back: asked for one that waits a second time.
+		var gone := _cars_besides([])
+		crowd.wait_with_a_car_at(segment, segment.a)
+		_advance(5.0)
+		waits = _cars_besides(gone)
+		t.check(waits.size() == 1 and waits[0].position.y > crosswalk.y and not VehicleTouch.moves(waits[0].speed()),
+				"asked for again, one more waits before it (%d)" % waits.size())
+		crowd.let_cars_in()
+		# The gap between two of them is rounded up to a tick each time, so the last is a little late.
+		_advance(Crowd.LET_IN_OVER + 3.0)
+		t.check(_cars_on_the_road() == all, "and every car of the day is on the road again, no more (%d of %d)" % [_cars_on_the_road(), all])
+	crowd.let_cars_in()
+
+## **Somebody who comes to that curb while the car waits does not step out before it, and it goes as soon as it is told to**: it counts
+## as having stood its time already (`LaneStrategy.has_stood_its_time_already()`). Held to the courtesy of a car that has only now come,
+## it would stand for them while she looks.
+func _test_somebody_at_the_curb_lets_the_waiting_car_go(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var segment: StreetNetwork.Segment = _streets_up_the_screen()[0]
+	var crosswalk := _upper_crosswalk_of(segment)
+	_a_car_waiting_before(segment)
+	_advance(0.5)
+	var waits := _cars_besides([])
+	t.check(waits.size() == 1, "one car waits before the crosswalk (%d)" % waits.size())
+	if waits.size() != 1:
+		crowd.let_cars_in()
+		return
+	var car := waits[0]
+	# On the sidewalk along the cross street beside the crosswalk, coming from the car's side of the road.
+	var across := _city.map().lattice().streets(false)
+	var line := CrowdLanes.walker_lane_centre(across, segment.a.y, across.road_end(), across.sidewalk_lanes())
+	var curb := crosswalk.x + _city.map().lattice().up().road_px() * 0.5
+	var walker: CrowdAgent = crowd.add_recipe_actor("at the curb", CrowdAgent.Kind.WALKER, Vector2(curb + 20.0, line),
+			Vector2.LEFT, 60.0, 1).actor
+	t.check(walker != null and line < crosswalk.y, "somebody of the crowd stands to cross there")
+	if walker != null:
+		_advance(1.5)
+		t.check(walker.position.x > curb and walker.position.x < curb + 40.0,
+				"they wait at the curb for it (%.0f px from the road)" % (walker.position.x - curb))
+		crowd.send_cars_by(false)
+		_advance(2.0)
+		t.check(car.position.y < crosswalk.y, "and told to drive, it is over the crosswalk 2 s later")
+	crowd.let_cars_in()
+
+## **Letting the cars in ends the crossing**: the car that waits before it drives, and no car is put down for it any more, though
+## another was still to follow.
+func _test_letting_the_cars_in_ends_the_crossing(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var segment: StreetNetwork.Segment = _streets_up_the_screen()[0]
+	var crosswalk := _upper_crosswalk_of(segment)
+	_a_car_waiting_before(segment)
+	_advance(5.0)
+	var waits := _cars_besides([])
+	t.check(waits.size() == 1, "one car waits before the crosswalk (%d)" % waits.size())
+	if waits.size() == 1:
+		var car := waits[0]
+		crowd.let_cars_in()
+		_advance(3.0)
+		t.check(car.position.y < crosswalk.y, "let in, the car that waited drives")
+		# The road cleared again, only a car put down for the crosswalk could be on it.
+		crowd.hold_new_cars()
+		crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
+		_advance(3.0)
+		t.check(_cars_on_the_road() == 0, "and none is put down for that crosswalk any more (%d)" % _cars_on_the_road())
+	crowd.let_cars_in()
+
+## **A place for a car that is refused is not asked for again at once**, only `Crowd.ASK_AGAIN_FOR_A_PLACE` later: a search costs a
+## tick's time, and a refusal lasts as long as she stands where no car can be put down.
+func _test_a_refused_place_for_a_car_is_not_asked_for_again_at_once(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var segment: StreetNetwork.Segment = _streets_up_the_screen()[0]
+	var crosswalk := _upper_crosswalk_of(segment)
+	_a_day_round(crosswalk + Vector2.UP * (Tuning.OUT_OF_SIGHT + 50.0))
+	crowd.hold_new_cars()
+	crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
+	# So far past the crosswalk that the street before it is out of the crowd's reach.
+	var focus := FakeCrowdFocus.new(crosswalk + Vector2.UP * 2000.0)
+	crowd.use_focus(focus)
+	crowd.wait_with_a_car_at(segment, segment.a)
+	_advance(STEP * 3.0)
+	t.check(_cars_on_the_road() == 0, "there is no place for a car")
+	focus.move_to(crosswalk + Vector2.UP * (Tuning.OUT_OF_SIGHT + 50.0))
+	_advance(STEP * 3.0)
+	t.check(_cars_on_the_road() == 0, "and it is not asked for again on the next ticks")
+	_advance(Crowd.ASK_AGAIN_FOR_A_PLACE)
+	t.check(_cars_on_the_road() == 1, "but a little later, and there is one now (%d)" % _cars_on_the_road())
+	crowd.let_cars_in()
 
 ## **Holding one patch parks the cars nobody can see inside it, at once and at every tick after, and
 ## no others**: a car in her view inside it keeps driving, every car outside it drives and

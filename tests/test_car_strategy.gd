@@ -23,6 +23,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_does_not_strike_somebody_who_runs_up_on_it_over_the_road(t)
 	_test_a_car_does_not_strike_somebody_who_runs_up_on_the_sidewalk_beside_it(t)
 	_test_a_vehicle_stops_a_car_in_its_own_lane_and_not_in_the_next(t)
+	_test_a_car_that_counts_as_having_stood_has_its_turn_at_that_junction_only(t)
 
 ## A crowd on a map of streets with one day started and emptied, and its first road lane, driving
 ## south.
@@ -63,6 +64,31 @@ func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float, on_the_road: 
 			"on_the_paint": map.is_crossing(map.world_to_tile(car.global_position))}
 	free_crowd(crowd)
 	return result
+
+## **A car that counts as having stood its time has its turn at once**, so the people at the curb let it go
+## (`LaneStrategy.has_its_turn()`), while one that has only now come has not; and at the next junction it has it no more.
+func _test_a_car_that_counts_as_having_stood_has_its_turn_at_that_junction_only(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var edge := map.grid().rows().start_of(_first_zebra_row(map, lane, 10))
+	crowd.use_focus(FakeCrowdFocus.new(Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane), edge)))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, edge - 100.0, 1.0, true,
+			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
+	var rules := car.lane().strategy()
+	var junction := car.junction_ahead()
+	crowd.step(STEP)
+	t.check(not rules.has_its_turn(), "a car that has only now come to a junction has not its turn there")
+	rules.has_stood_its_time_already()
+	crowd.step(STEP)
+	t.check(rules.has_its_turn(), "one that counts as having stood its time has it at once")
+	var frames := 0
+	while car.junction_ahead() == junction and frames < 600:
+		crowd.step(STEP)
+		frames += 1
+	crowd.step(STEP)
+	t.check(car.junction_ahead() != junction and not rules.has_its_turn(), "and at the next junction it has it no more")
+	free_crowd(crowd)
 
 ## A car that cannot stop short of the paint any more drives on across it and leaves it, however
 ## late she stepped up to the kerb: stopping would park it on the crossing.
