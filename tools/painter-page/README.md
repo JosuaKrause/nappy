@@ -5,3 +5,5 @@ times a list of 2,000. `game/recordings/painter/compare.sh` builds and runs it; 
 
 It stands outside `game/`, since no part may name the browser's crates and the page of the game is the `shell`'s.
 `src/card.rs` carries out what the painter writes (`paint::card`), which the shell needs as well.
+
+`draw.mjs --card` draws by the graphics card instead of by software, which is how a fault that only a card shows is seen.
