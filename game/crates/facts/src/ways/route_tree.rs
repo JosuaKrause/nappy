@@ -32,7 +32,8 @@ pub struct GrownRoutes {
     /// The ways taken into the tree beside its own branches, in the order taken,
     /// each as its cells from its far end toward the doorstep.
     pub adopted: Vec<Vec<Cell>>,
-    /// The tiles of the cells where a route to a park ends.
+    /// The tiles of the cells where a route to a park ends and that no route runs through. `RouteTree` tells the
+    /// streets of the tree by it, so a cell one route ends at and another walks on over is not among them.
     pub end_tiles: CellSet,
 }
 
@@ -64,6 +65,17 @@ impl RouteTree {
         corridor: Corridor,
         map: &CityMap,
     ) -> Self {
+        debug_assert!(
+            grown
+                .branches
+                .iter()
+                .flat_map(|branch| &branch.routes)
+                .flat_map(|route| route.iter().skip(1))
+                .all(|cell| !grown
+                    .end_tiles
+                    .has(&map.route_cells().rect_of(*cell).position)),
+            "a cell a route runs through is among the end tiles"
+        );
         // A node only ended at is told by its cell among the end tiles. On a street that is exact: the whole of a cell
         // there can be walked, so it is one node.
         let runs_through = |node: i64| !grown.end_tiles.has(&grid.any_tile_of(node));
@@ -190,14 +202,18 @@ impl RouteTree {
     /// Every junction a route passes through, and the junction at each end of every street the tree runs along:
     /// every box a walk along a route might cross, and no promise that it does. A junction is the only place a line
     /// may change from one sidewalk to the other, so a junction whose box is covered is a route cut in a way no
-    /// amount of ground on either side can answer:
+    /// amount of ground on either side can answer, and the day's rules refuse a row the ground that would close one.
+    ///
+    /// Neither half holds the other: a route can leave a street by a square or a courtyard's archway short of its far
+    /// box, and one that crosses a junction from ground on no street passes a box no street of the tree names.
     pub fn junctions(&self) -> Vec<Cell> {
         self.corridor.route_junctions().to_vec()
     }
 
-    /// The streets just outside the corridor: not on the tree, and meeting one that is at a junction. Kept
-    /// junction-based rather than moved to grid depth, on purpose, and this is the one place the milestone's own
-    /// "everything moves to cells" does not reach.
+    /// The streets just outside the corridor: not on the tree, and meeting one that is at a junction. Told by
+    /// junctions and not by grid depth, as `gaps()` is, so that every gap is on the rim: a street the tree crosses
+    /// at both ends can still lie several steps of the grid from it, where the shorter way there runs through a
+    /// park. A wall is placed against streets that meet at a junction.
     pub fn rim(&self) -> Vec<StreetId> {
         self.rim.clone()
     }
@@ -227,9 +243,9 @@ impl RouteTree {
         found
     }
 
-    /// How far off the corridor every reachable street is, counted in turnings — the junction-graph question
-    /// `node_depths()` answered before M69, kept for street ground specifically rather than replaced by the grid
-    /// everywhere. A street tile still answers at the grain of its whole street, not its own cell.
+    /// How far off the corridor every reachable street is, counted in turnings on the graph of junctions. Streets
+    /// have this beside `node_depths()` because she can be anywhere across one, on the side a route took or the
+    /// other, so a street tile answers at the grain of its whole street and not of its own cell.
     pub fn segment_depths(&self) -> OrderedMap<StreetId, i64> {
         self.corridor.found().segment_depth.clone()
     }

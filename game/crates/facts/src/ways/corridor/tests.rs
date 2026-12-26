@@ -28,12 +28,16 @@ fn street(map: &CityMap, key: StreetId) -> Segment {
     *map.street_network().by_key(key).expect("a street")
 }
 
-/// The case's route, with every other street a turning off and the nodes of `on_it` on the route.
+/// The case's route, with every other street a turning off, the nodes of `on_it` on the route and the box of junction
+/// (5, 5) two steps off it.
 fn corridor(map: &CityMap, on_it: &[CellRect]) -> Corridor {
     let grid = grid(map);
     let mut node_depth = vec![Corridor::DEEP as u8; grid.node_count() as usize];
     for tile in on_it.iter().flat_map(|ground| ground.cells()) {
         node_depth[grid.node_at(tile) as usize] = 0;
+    }
+    for tile in map.lattice().box_rect(Cell::new(5, 5)).cells() {
+        node_depth[grid.node_at(tile) as usize] = 2;
     }
     let mut segment_depth: OrderedMap<StreetId, i64> = map
         .street_network()
@@ -109,6 +113,17 @@ fn ground_beyond_the_streets_is_told_its_view() {
         corridor.view_of_ground(two(block.position + Cell::UP)),
         View::OnTheRoute
     );
+    // From inside a block down onto the route's street: the nearest tile is not the first one.
+    let above = map.lattice().block_rect(Cell::new(2, 1));
+    let over_its_edge = Cell::new(above.position.x, above.end().y - 1);
+    assert_eq!(
+        corridor.view_of_ground(two(over_its_edge)),
+        View::OnTheRoute
+    );
+    // Route-adjacent is one step off and no more.
+    let two_off = map.lattice().box_rect(Cell::new(5, 5)).position;
+    assert_eq!(corridor.depth(two_off), 2);
+    assert_eq!(corridor.view_of_ground(two(two_off)), View::OffTheRoute);
     assert_eq!(
         corridor.view_of_ground(CellRect::default()),
         View::OffTheRoute

@@ -151,6 +151,20 @@ fn a_street_that_holds_only_the_end_of_a_route_is_not_on_the_tree() {
     );
 }
 
+/// A cell that one route ends at and another walks on over is route ground of the second, and counting it among the end
+/// tiles would take its street off the tree.
+#[test]
+#[cfg(debug_assertions)]
+#[should_panic(expected = "a cell a route runs through")]
+fn an_end_tile_that_a_route_runs_through_is_refused() {
+    let map = streets(&game_lattice()).finish();
+    let plain = the_plain_route(&map);
+    let tree = tree(&map, std::slice::from_ref(&plain));
+    let mut grown = tree.found().clone();
+    grown.end_tiles = map.route_cells().rect_of(plain[1]).cells().collect();
+    RouteTree::grown(grown, Rc::clone(&tree.grid), tree.corridor.clone(), &map);
+}
+
 #[test]
 fn the_rim_is_the_streets_that_meet_the_tree_and_are_there() {
     let mut draft = streets(&game_lattice());
