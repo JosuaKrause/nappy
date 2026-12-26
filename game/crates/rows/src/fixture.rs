@@ -150,7 +150,7 @@ impl Fixture {
     /// The key of the street it stands on (`StreetNetwork::Segment::key()`). Asked only of one that stands on a
     /// street (`is_on_a_street()`): a thing in a junction's box has no key to give.
     pub fn street(&self) -> StreetId {
-        assert!(
+        debug_assert!(
             self.is_on_a_street,
             "a fixture in a junction's box stands on no street"
         );
@@ -207,3 +207,6 @@ impl Fixture {
 fn row_of(kind: Kind) -> fixture_kinds::Row {
     fixture_kinds::of(kind).expect("a street tree is planted and never placed by a foot")
 }
+
+#[cfg(test)]
+mod tests;

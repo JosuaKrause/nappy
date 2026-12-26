@@ -69,7 +69,7 @@ fn pictures() -> BTreeSet<String> {
     for (links, long) in rim_tiles() {
         for low in [false, true] {
             for turn in 0..3 {
-                named.insert(hedge(links, low, long as f64, turn));
+                named.insert(hedge(links, low, long, turn));
             }
         }
     }
@@ -106,9 +106,9 @@ fn shadows() -> BTreeSet<String> {
     }
     for low in [false, true] {
         for (links, long) in rim_tiles() {
-            named.insert(hedge_shadow(links, low, long as f64, false));
+            named.insert(hedge_shadow(links, low, long, false));
         }
-        let under = hedge_shadow(NORTH | SOUTH, low, tuning::TILE_SIZE as f64, true);
+        let under = hedge_shadow(NORTH | SOUTH, low, tuning::TILE_SIZE, true);
         named.insert(under);
     }
     named
@@ -216,10 +216,10 @@ fn a_tile_gets_the_piece_built_for_it() {
         } else {
             0
         };
-        let named = hedge(links, low, long as f64, turn);
+        let named = hedge(links, low, long, turn);
         let post_is_right = built
             .get("post")
-            .is_none_or(|post| gatepost_at(links, long as f64) == pair(Some(post)));
+            .is_none_or(|post| gatepost_at(links, long) == pair(Some(post)));
         if named != picture(piece) || !post_is_right {
             unlike.push(piece.clone());
         }
@@ -228,6 +228,15 @@ fn a_tile_gets_the_piece_built_for_it() {
         !hedges.is_empty() && unlike.is_empty(),
         "a tile gets the hedge that goes on where it does, its post at the way in (not {unlike:?})"
     );
+}
+
+/// The post stands half the tile's length from its middle, so a tile one px longer puts it half a px further out,
+/// an odd length too.
+#[test]
+fn a_gatepost_stands_half_the_tile_from_its_middle() {
+    for (links, further) in [(WEST, Vec2::new(0.5, 0.0)), (NORTH, Vec2::new(0.0, 0.5))] {
+        assert_eq!(gatepost_at(links, 41) - gatepost_at(links, 40), further);
+    }
 }
 
 #[test]

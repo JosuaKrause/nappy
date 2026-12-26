@@ -34,11 +34,11 @@ const KINDS: &[Kind] = &[
 
 /// Every room once: a covered window has no side, so its mirrored one is the same again.
 fn every_room() -> Vec<Room> {
-    let mut all = tall_rooms();
+    let mut all = tall_rooms().to_vec();
     for &kind in KINDS {
-        all.extend(rooms(kind, false));
+        all.extend_from_slice(rooms(kind, false));
         if !NO_SIDE.contains(&kind) {
-            all.extend(rooms(kind, true));
+            all.extend_from_slice(rooms(kind, true));
         }
     }
     all
@@ -193,6 +193,33 @@ fn a_kinds_rooms_are_of_its_kind() {
     }
 }
 
+/// A room's kind is answered with the rooms of that kind and of the same side of the stairs, so a house deals
+/// its neighbor's window from the same home. A tall room is in no table.
+#[test]
+fn a_room_is_answered_with_its_own_kind_and_side() {
+    let lit = |rooms: &[Room]| -> Vec<Vec<WindowLook>> {
+        rooms
+            .iter()
+            .map(|room| room.looks().iter().map(Look::lit).collect())
+            .collect()
+    };
+    for &kind in KINDS {
+        for mirrored in [false, true] {
+            let table = rooms(kind, mirrored);
+            for room in table {
+                assert_eq!(
+                    lit(of_the_kind_of(room.looks())),
+                    lit(table),
+                    "{kind:?}, mirrored: {mirrored}"
+                );
+            }
+        }
+    }
+    for room in tall_rooms() {
+        assert!(of_the_kind_of(room.looks()).is_empty());
+    }
+}
+
 /// A home on the other side of the stairs has the same rooms, so a kind's rooms come in the same order both ways.
 #[test]
 fn a_mirrored_room_is_the_same_the_other_way_round() {
@@ -204,7 +231,7 @@ fn a_mirrored_room_is_the_same_the_other_way_round() {
             mirrored.len(),
             "{kind:?} has as many rooms mirrored"
         );
-        for (one, other) in plain.iter().zip(&mirrored) {
+        for (one, other) in plain.iter().zip(mirrored) {
             let due = room_of(&places, &window(one.looks()[0].lit(), false));
             let shown = room_of(&places, &window(other.looks()[0].lit(), false));
             let wanted = if NO_SIDE.contains(&kind) {

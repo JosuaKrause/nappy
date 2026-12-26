@@ -314,9 +314,9 @@ pub fn picture(thing: &str) -> String {
 /// pictures, `turn` 0 to 2. An end of the high one leaves room for a gatepost (`gatepost_at()`).
 ///
 /// Where a caller has none of its own: `long` is `tuning::TILE_SIZE`, `turn` is `0`.
-pub fn hedge(links: i64, low: bool, long: f64, turn: i64) -> String {
+pub fn hedge(links: i64, low: bool, long: i64, turn: i64) -> String {
     let straight = links == WEST | EAST || links == NORTH | SOUTH;
-    let mut name = hedge_name(links, low, long as i64);
+    let mut name = hedge_name(links, low, long);
     if straight {
         let letter = ["a", "b", "c"][turn.rem_euclid(3) as usize];
         name = format!("{name}_{letter}");
@@ -328,7 +328,7 @@ pub fn hedge(links: i64, low: bool, long: f64, turn: i64) -> String {
 /// in, on the side the hedge does not go on.
 ///
 /// Where a caller has none of its own: `long` is `tuning::TILE_SIZE`.
-pub fn gatepost_at(links: i64, long: f64) -> Vec2 {
+pub fn gatepost_at(links: i64, long: i64) -> Vec2 {
     let toward = match links {
         WEST => Vec2::RIGHT,
         EAST => Vec2::LEFT,
@@ -341,8 +341,7 @@ pub fn gatepost_at(links: i64, long: f64) -> Vec2 {
     } else {
         POST_FROM_THE_GAP_ACROSS
     };
-    // The old length is a whole number of px, so a fraction is cut off.
-    toward * ((long as i64) as f64 * 0.5 - from_the_gap)
+    toward * (long as f64 * 0.5 - from_the_gap)
 }
 
 /// What the hedge on that tile throws on its own tile and on those beside it. No two pieces' lie over each
@@ -350,8 +349,8 @@ pub fn gatepost_at(links: i64, long: f64) -> Vec2 {
 /// gatepost's in it.
 ///
 /// Where a caller has none of its own: `long` is `tuning::TILE_SIZE`, `under_a_corner` is `false`.
-pub fn hedge_shadow(links: i64, low: bool, long: f64, under_a_corner: bool) -> String {
-    let mut name = hedge_name(links, low, long as i64);
+pub fn hedge_shadow(links: i64, low: bool, long: i64, under_a_corner: bool) -> String {
+    let mut name = hedge_name(links, low, long);
     if under_a_corner {
         name.push_str("_inner");
     }

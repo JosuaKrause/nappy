@@ -36,13 +36,14 @@ fn every_picture_is_there_and_lies_in_the_window() {
                 let seconds = (step as f64 + 0.5) * STEP;
                 let seen = |at: f64| {
                     piece_at(look, barred, at)
-                        .map(|piece| (piece.picture().to_owned(), piece.corner()))
+                        .map(|piece| (piece.picture().to_owned(), piece.part(), piece.corner()))
                 };
                 let piece = seen(seconds);
                 assert_eq!(piece, seen(seconds + length), "the turn begins again");
-                let Some((named, corner)) = piece else {
+                let Some((named, part, corner)) = piece else {
                     continue;
                 };
+                assert_eq!(part, Rect::default(), "{named} is laid whole");
                 used.insert(named.rsplit('/').next().expect("a name").to_owned());
                 if !window.encloses(Rect::at(corner, drawn_art::picture(&named).size())) {
                     astray.push(named);
@@ -62,6 +63,25 @@ fn every_picture_is_there_and_lies_in_the_window() {
         !used.is_empty() && idle.is_empty(),
         "every picture is seen in some turn (not {idle:?})"
     );
+}
+
+/// The pot's pictures each stand one step, so the turn begins with the first at its start and each step brings
+/// the next.
+#[test]
+fn a_turn_begins_at_its_start_and_each_picture_stands_its_steps() {
+    let pot = city_kit::WindowLook::LitKitchenStove;
+    let pictures = 24;
+    assert_eq!(turn_of(pot), f64::from(pictures) * STEP);
+    for step in 0..pictures {
+        for within in [0.0, 0.5] {
+            let piece = piece_at(pot, false, (f64::from(step) + within) * STEP);
+            let named = piece.expect("the pot always boils").picture();
+            assert!(
+                named.ends_with(&format!("/pot_{step:02}")),
+                "{named} at step {step}"
+            );
+        }
+    }
 }
 
 /// How many pixels of a window's two pictures differ by more than `least` outside the glass, or are not opaque

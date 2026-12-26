@@ -306,6 +306,14 @@ fn fixtures(out: &mut Lines) {
         b(plain.is_on(street(false))),
         v(plain.refused_extent()),
         v(plain.lies_along()),
+        (plain.kind() as i64).to_string(),
+        c(plain.tile()),
+        b(plain.is_on_a_street()),
+        c(plain.faces()),
+        r(plain.foot()),
+        r(plain.hides()),
+        b(plain.body().is_none()),
+        b(plain.side().is_none()),
     ];
     out.put("plain", fields.join(" "));
     fixtures_on_a_side(out);
@@ -459,12 +467,19 @@ fn rooms(out: &mut Lines) {
                 let (other_lit, other_dark) = (stand.lit() as i64, stand.dark() as i64);
                 write!(text, "{lit},{dark}>{other_lit},{other_dark} ").expect("writing to a text");
             }
+            let mut of_the_kind = String::new();
+            for other in window_rooms::of_the_kind_of(looks) {
+                for look in other.looks() {
+                    let (lit, dark) = (look.lit() as i64, look.dark() as i64);
+                    write!(of_the_kind, "{lit},{dark};").expect("writing to a text");
+                }
+                of_the_kind.push('/');
+            }
             write!(
                 text,
-                "loop={} light={} of_the_kind={}",
+                "loop={} light={} of_the_kind={of_the_kind}",
                 room_moves::loop_in(looks),
-                b(room_moves::has_a_light(looks)),
-                window_rooms::of_the_kind_of(looks).len()
+                b(room_moves::has_a_light(looks))
             )
             .expect("writing to a text");
             out.put(format!("{key} {i}"), text);
@@ -479,7 +494,7 @@ fn rooms(out: &mut Lines) {
                     let at = f64::from(step) * 0.125 + 0.01;
                     room_moves::piece_at(look, barred, at).map_or("-".to_owned(), |piece| {
                         let file = piece.picture().rsplit('/').next().unwrap_or("");
-                        format!("{file}@{}", v(piece.corner()))
+                        format!("{file}@{}@{}", v(piece.corner()), r(piece.part()))
                     })
                 })
                 .collect();
@@ -552,7 +567,7 @@ fn trees_and_park(out: &mut Lines, sizes: &PictureSizes) {
     out.put("canopy", widest);
     for links in [1, 2, 4, 8, 3, 12, 10, 9, 6, 5] {
         for low in [false, true] {
-            for long in [32.0, 30.0, 40.0] {
+            for long in [32, 30, 40] {
                 let mut text: Vec<String> = (-4..4)
                     .map(|turn| park_things::hedge(links, low, long, turn))
                     .collect();
@@ -565,8 +580,8 @@ fn trees_and_park(out: &mut Lines, sizes: &PictureSizes) {
         if [1, 2, 4, 8].contains(&links) {
             let value = format!(
                 "{} {}",
-                v(park_things::gatepost_at(links, 32.0)),
-                v(park_things::gatepost_at(links, 41.3))
+                v(park_things::gatepost_at(links, 32)),
+                v(park_things::gatepost_at(links, 41))
             );
             out.put(format!("post {links}"), value);
         }
@@ -649,7 +664,7 @@ fn trees_and_park(out: &mut Lines, sizes: &PictureSizes) {
 
 fn people(out: &mut Lines) {
     let shown = [0, 2, 1, 2];
-    for begins in [0, 3, 7] {
+    for begins in [-3, 0, 3, 7] {
         let made = || {
             PlacePerson::new(
                 "some/one".to_owned(),

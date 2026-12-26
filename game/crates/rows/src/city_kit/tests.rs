@@ -1443,3 +1443,21 @@ fn a_machine_in_the_wall_is_clear_of_the_windows() {
         "a machine stands under some windows and not under others"
     );
 }
+
+#[test]
+#[should_panic(expected = "no ground floor has such a window")]
+fn a_window_without_bars_is_not_on_a_ground_floor() {
+    window(WindowLook::TallBurnt, true, Cage::Box);
+}
+
+#[test]
+#[should_panic(expected = "no paint holds on glass")]
+fn no_sign_is_sprayed_on_glass() {
+    sprayed(&keys(SIGNS)[0], 0, Ground::Glass);
+}
+
+#[test]
+#[should_panic(expected = "a burnt door has boards of its own")]
+fn a_burnt_door_is_not_boarded_up() {
+    boarded_door(Door::Burnt);
+}

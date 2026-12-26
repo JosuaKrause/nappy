@@ -40,6 +40,22 @@ fn who_begins_later_is_that_many_steps_ahead() {
     }
 }
 
+/// Somebody who begins before the round is so many steps behind, and shows its end while the others show its
+/// start.
+#[test]
+fn who_begins_before_the_round_is_that_many_steps_behind() {
+    let (first, behind) = (somebody(0), somebody(-2));
+    for step in 0..ROUND.len() * 2 {
+        let now = (step as f64 + 0.5) * STEP;
+        assert_eq!(
+            behind.picture(now + 2.0 * STEP),
+            first.picture(now),
+            "two steps behind at step {step}"
+        );
+    }
+    assert_eq!(behind.picture(0.5 * STEP), "somebody_002");
+}
+
 #[test]
 fn every_picture_of_the_round_is_listed_once() {
     assert_eq!(

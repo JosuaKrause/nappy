@@ -15,6 +15,7 @@ use crate::{city_kit, window_rooms};
 use base::floats::floori;
 use base::whole::posmod;
 use base::{Rect, Vec2};
+use std::sync::LazyLock;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
@@ -199,6 +200,17 @@ const LOOPS: &[(city_kit::WindowLook, (&str, &str, Vec2))] = &[
     ),
 ];
 
+/// One loop made up: a piece for every step of its turn, `None` for the window as the front has it.
+struct Turn {
+    look: city_kit::WindowLook,
+    steps: Vec<Option<Piece>>,
+}
+
+/// Every loop, made once: what moves is asked in every frame for each window that moves, and an ask is a
+/// look-up.
+static TURNS: LazyLock<Vec<Turn>> = LazyLock::new(|| made(""));
+static TURNS_BEHIND_BARS: LazyLock<Vec<Turn>> = LazyLock::new(|| made("barred_"));
+
 fn kind_seen_in(look: city_kit::WindowLook) -> Option<Kind> {
     SEEN_IN
         .iter()
@@ -206,27 +218,31 @@ fn kind_seen_in(look: city_kit::WindowLook) -> Option<Kind> {
         .map(|&(_, kind)| kind)
 }
 
-/// The pictures' name, the turn and the corner of what loops in the window `look`.
-fn turn(look: city_kit::WindowLook) -> Option<(&'static str, &'static str, Vec2)> {
+/// The loops of `LOOPS`, with `prefix` before each picture's name.
+fn made(prefix: &str) -> Vec<Turn> {
     LOOPS
         .iter()
-        .find(|(of, _)| *of == look)
-        .map(|&(_, parts)| parts)
+        .map(|&(look, (name, turn, corner))| {
+            let mut words = turn.split(' ').filter(|word| !word.is_empty());
+            let mut steps = Vec::new();
+            while let Some(word) = words.next() {
+                let stands: usize = words
+                    .next()
+                    .and_then(|count| count.parse().ok())
+                    .expect("a count after each picture");
+                let piece = (word != "-").then(|| {
+                    let picture = format!("{FOLDER}{prefix}{name}{word}");
+                    Piece::new(picture, Rect::default(), corner)
+                });
+                steps.extend(std::iter::repeat_n(piece, stands));
+            }
+            Turn { look, steps }
+        })
+        .collect()
 }
 
-/// Each picture of a turn with how many steps it stands.
-fn steps_of(turn: &str) -> impl Iterator<Item = (&str, i64)> {
-    let mut words = turn.split(' ').filter(|word| !word.is_empty());
-    std::iter::from_fn(move || {
-        let word = words.next()?;
-        let stands = words.next()?.parse().expect("a count after each picture");
-        Some((word, stands))
-    })
-}
-
-/// How many steps a turn has.
-fn length_of(turn: &str) -> i64 {
-    steps_of(turn).map(|(_, stands)| stands).sum()
+fn turn_in(turns: &'static [Turn], look: city_kit::WindowLook) -> Option<&'static Turn> {
+    turns.iter().find(|turn| turn.look == look)
 }
 
 /// The kind that loops in a room whose windows show `looks`, or -1.
@@ -253,28 +269,16 @@ pub fn stands_as(look: window_rooms::Look) -> window_rooms::Look {
 /// How long one turn of what moves in the window with the lit picture `look` is, in seconds; 0 where nothing
 /// loops.
 pub fn turn_of(look: city_kit::WindowLook) -> f64 {
-    turn(look).map_or(0, |(_, turn, _)| length_of(turn)) as f64 * STEP
+    turn_in(&TURNS, look).map_or(0, |turn| turn.steps.len()) as f64 * STEP
 }
 
 /// What lies over the window with the lit picture `look` so many `seconds` into its loop, or `None` where it is
 /// as the front has it; `barred` behind the bars of a ground floor.
-pub fn piece_at(look: city_kit::WindowLook, barred: bool, seconds: f64) -> Option<Piece> {
-    let (name, turn, corner) = turn(look)?;
-    let at = posmod(floori(seconds / STEP), length_of(turn));
-    let mut past = 0;
-    let word = steps_of(turn).find(|&(_, stands)| {
-        past += stands;
-        at < past
-    });
-    let (word, _) = word.expect("a step inside the turn has its picture");
-    let prefix = if barred { "barred_" } else { "" };
-    (word != "-").then(|| {
-        Piece::new(
-            format!("{FOLDER}{prefix}{name}{word}"),
-            Rect::default(),
-            corner,
-        )
-    })
+pub fn piece_at(look: city_kit::WindowLook, barred: bool, seconds: f64) -> Option<&'static Piece> {
+    let turns: &'static [Turn] = if barred { &TURNS_BEHIND_BARS } else { &TURNS };
+    let steps = &turn_in(turns, look)?.steps;
+    let at = posmod(floori(seconds / STEP), steps.len() as i64);
+    steps[at as usize].as_ref()
 }
 
 /// The glass of the window picture `look`, which lies over the same window with its light the other way.
