@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # feathery-sparrow — His thought gives a player who follows the line time to act · filed 2026-12-08
 

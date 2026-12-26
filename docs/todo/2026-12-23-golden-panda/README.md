@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # golden-panda — The neighbor gives up with a way still open · filed 2026-12-23
 

@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # striped-swan — Checks the reviews found holding nothing, or failing on their own · filed 2026-12-25
 

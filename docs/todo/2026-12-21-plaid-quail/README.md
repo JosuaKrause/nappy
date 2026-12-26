@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # plaid-quail — Two checks of the door on day 4 count drawn frames and fail on a loaded machine · filed 2026-12-21
 

@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # sandy-lynx — The van of real size, and what it changes in the vehicles' table · filed 2026-12-19
 

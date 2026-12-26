@@ -1,0 +1,45 @@
+scripts 648 with class_name 643 code lines 85549
+  events          25222
+  city            16678
+  crowd            6460
+  dev              5872
+  routes           4905
+  resistance       4899
+  world            3468
+  player           3346
+  (src root)       3292
+  ui               3079
+  telemetry        2194
+  day              1387
+  run              1320
+  interior         1253
+  autoload         1082
+  visuals           763
+  finale            329
+rings: [103, 79, 20, 12, 11, 5, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] scripts in rings 261 lines in rings [14891, 16613, 5184, 1119, 3528, 2710, 1451, 321, 196, 163, 237, 356, 419, 176, 170, 1516, 911, 614, 466, 316, 304]
+named by the most scripts:
+   136 src/city/city_map.gd
+   101 src/game_enums.gd
+    88 src/events/model/event_plan.gd
+    84 src/events/data/event_def.gd
+    65 src/events/simulation/event_instance.gd
+    58 src/visuals/atlas_library.gd
+    44 src/ground_shape.gd
+    41 src/player/stroller.gd
+    39 src/city/street_lattice.gd
+    39 src/world/world_map.gd
+    38 src/run_trace.gd
+    38 src/palette.gd
+    37 src/world/mover.gd
+    36 src/day/day_spec.gd
+    34 src/routes/tutorial_route.gd
+    33 src/vehicle_footprint.gd
+    33 src/routes/street_network.gd
+    30 src/events/data/event_catalogue.gd
+    29 src/city/scenery_drawer.gd
+    29 src/events/simulation/views/event_pictures.gd
+    27 src/events/simulation/event_manager.gd
+    26 src/world/ground_shadow.gd
+    25 src/run/run_state.gd
+    25 src/frame_timing.gd
+    25 src/visuals/atlas_table.gd

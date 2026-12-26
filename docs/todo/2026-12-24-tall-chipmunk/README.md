@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tall-chipmunk — The trailer's park circle scene misses its last observation · filed 2026-12-24
 
