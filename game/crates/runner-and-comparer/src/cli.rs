@@ -1,7 +1,7 @@
 //! The command: what it takes, what it refuses, and what it answers with.
 
 use crate::bounds::Bounds;
-use crate::compare::{Asked, compare};
+use crate::compare::{Asked, Verdict, compare};
 use crate::fault::Fault;
 use crate::groups::{GROUPS, group_named, head_lines};
 use crate::head::MovedBy;
@@ -28,9 +28,11 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --whole FROM-TO    Writes these steps whole. May be given more than once.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
 
-Ends with 0 where two walks are the same or a walk was played, 1 where they differ, 2 where something is refused.
+Ends with 0 where two walks are the same or a walk was played, 1 where they differ, 2 where something is refused, and
+3 where nothing differs and not everything was compared: a file that ends before the walk, a group or a seam that both
+left empty.
 
-  tools/game.sh steps compare old/day-06.walk new/day-06.walk --without answers
+  tools/game.sh steps compare old/day-06.walk new/day-06.walk --without drawn
   tools/game.sh steps play old/day-06.walk new/day-06.walk --whole 809-814
 ";
 
@@ -38,6 +40,7 @@ Ends with 0 where two walks are the same or a walk was played, 1 where they diff
 const SAME: u8 = 0;
 const DIFFERS: u8 = 1;
 const REFUSED: u8 = 2;
+const NOT_PROVEN: u8 = 3;
 
 /// Why nothing came of it.
 enum Refusal {
@@ -84,11 +87,11 @@ fn answer(
     out: &mut dyn Write,
 ) -> Result<u8, Refusal> {
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    if words.iter().any(|word| matches!(*word, "--help" | "-h")) {
+        out.write_all(USAGE.as_bytes())?;
+        return Ok(SAME);
+    }
     match words[..] {
-        ["--help" | "-h", ..] | [_, "--help" | "-h", ..] => {
-            out.write_all(USAGE.as_bytes())?;
-            Ok(SAME)
-        }
         ["groups"] => {
             for line in head_lines() {
                 writeln!(out, "{line}")?;
@@ -181,21 +184,31 @@ fn compare_files(words: &[&str], out: &mut dyn Write) -> Result<u8, Refusal> {
         asked.bounds = Bounds::read(&text).map_err(|fault| fault.of_file(name))?;
     }
     let [left, right] = taken.files;
+    if left == right {
+        return Err(Refusal::Words(format!(
+            "LEFT and RIGHT are one file, which is the same as itself: {left}"
+        )));
+    }
     let mut left = open(left)?;
     let mut right = open(right)?;
     let report = compare(&mut left, &mut right, &asked)?;
     for (side, walk) in [("left ", &left), ("right", &right)] {
         writeln!(
             out,
-            "{side}  {}: {}, by {}, {} steps",
+            "{side}  {}: {}, by {}, {} of the walk's {} steps",
             walk.name(),
             walk.head().game,
             walk.head().moved_by.word(),
-            walk.steps()
+            walk.steps(),
+            walk.head().steps
         )?;
     }
     write!(out, "{report}")?;
-    Ok(if report.is_the_same() { SAME } else { DIFFERS })
+    Ok(match report.verdict() {
+        Verdict::Same => SAME,
+        Verdict::Differs => DIFFERS,
+        Verdict::NotProven => NOT_PROVEN,
+    })
 }
 
 fn play_file(
@@ -220,8 +233,16 @@ fn play_file(
     let [walk, to] = taken.files;
     let mut walk = open(walk)?;
     let file = File::create_new(to).map_err(|error| in_file(to, error))?;
-    let played = play(&mut walk, game, moved_by, whole, BufWriter::new(file))?;
-    writeln!(out, "{to}: {played} steps")?;
+    let played =
+        play(&mut walk, game, moved_by, whole, BufWriter::new(file)).inspect_err(|_| {
+            // It was made here a moment ago, and half of it would only stand in the way of the next try.
+            let _ = std::fs::remove_file(to);
+        })?;
+    writeln!(
+        out,
+        "{to}: {played} of the walk's {} steps",
+        walk.head().steps
+    )?;
     Ok(SAME)
 }
 

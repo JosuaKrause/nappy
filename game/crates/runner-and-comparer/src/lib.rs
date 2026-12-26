@@ -6,6 +6,7 @@
 //!
 //! What this crate gives its command ([`cli`]) is all it gives: no part and nothing of the page names it.
 
+mod answers;
 mod bounds;
 pub mod cli;
 mod compare;
@@ -23,8 +24,11 @@ mod step;
 mod toy;
 mod writer;
 
+pub use answers::Question;
 pub use bounds::Bounds;
-pub use compare::{Asked, Ended, Finding, First, Report, Tally, compare};
+pub use compare::{
+    Alone, Asked, AskedAt, Ended, Finding, First, Lack, Report, Tally, Verdict, compare,
+};
 pub use draws::draws_between;
 pub use fault::Fault;
 pub use groups::{GROUPS, group_named, head_lines};

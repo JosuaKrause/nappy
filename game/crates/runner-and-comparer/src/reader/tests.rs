@@ -20,9 +20,9 @@ fn refused(file: &[u8]) -> Option<String> {
     }
 }
 
-/// `records` behind a sound head, with the number of steps they are said to be and a sound sum.
+/// `records` behind a sound head of a walk of 9 steps, with the number of steps they are said to be and a sound sum.
 fn file_of(records: &[u8], steps: u32) -> Vec<u8> {
-    let text = head().text().expect("a head");
+    let text = head(9).text().expect("a head");
     let mut file = b"NWLK\x01\0\0\0".to_vec();
     file.extend(u32::try_from(text.len()).expect("short").to_le_bytes());
     file.extend(text.as_bytes());
@@ -68,7 +68,7 @@ fn assert_refused(file: &[u8], why: &str) {
 fn what_was_told_is_read() {
     let file = recorded(Toy::new(SMALL), 12, steps(5, 5));
     let mut walk = read("a file", &file).expect("a head");
-    assert_eq!(walk.head(), &head());
+    assert_eq!(walk.head(), &head(12));
     let mut step = Step::default();
     for number in 1..=12 {
         assert_eq!(walk.next(&mut step), Ok(true));
@@ -123,31 +123,43 @@ fn what_is_no_recorded_walk_is_said_to_be_none() {
 
 #[test]
 fn a_record_that_cannot_be_is_named_with_its_place() {
-    assert_eq!(refused(&file_of(&empty_step(7), 1)), None);
-    let two = |second| [empty_step(7), empty_step(second)].concat();
-    assert_eq!(refused(&file_of(&two(8), 2)), None);
-    assert_refused(&file_of(&two(9), 2), "step 7 is followed by 9");
-    assert_refused(&file_of(&two(7), 2), "step 7 is followed by 7");
-    assert_refused(&file_of(&two(8), 3), "says that it has 3 steps, and has 2");
+    assert_eq!(refused(&file_of(&empty_step(1), 1)), None);
+    let two = |second| [empty_step(1), empty_step(second)].concat();
+    assert_eq!(refused(&file_of(&two(2), 2)), None);
+    assert_refused(&file_of(&two(3), 2), "step 1 is followed by 3");
+    assert_refused(&file_of(&two(1), 2), "step 1 is followed by 1");
+    assert_refused(&file_of(&two(2), 3), "says that it has 3 steps, and has 2");
     assert_refused(&file_of(b"", 0), "it has no step");
-    let stray = [empty_step(7), b"X".to_vec()].concat();
-    assert_refused(&file_of(&stray, 1), "after step 7 stands the byte 88");
-    let mut odd = empty_step(7);
+    for first in [0, 2] {
+        assert_refused(
+            &file_of(&empty_step(first), 1),
+            &format!("its first step is {first}"),
+        );
+    }
+    let nine: Vec<u8> = (1..=9).flat_map(empty_step).collect();
+    assert_eq!(refused(&file_of(&nine, 9)), None);
+    assert_refused(
+        &file_of(&[nine, empty_step(10)].concat(), 10),
+        "a step 10, and its head says that the walk has 9",
+    );
+    let stray = [empty_step(1), b"X".to_vec()].concat();
+    assert_refused(&file_of(&stray, 1), "after step 1 stands the byte 88");
+    let mut odd = empty_step(1);
     odd[5] = 9;
     assert_refused(
         &file_of(&odd, 1),
-        "in \"given\" of step 7 stands the byte 9",
+        "in \"given\" of step 1 stands the byte 9",
     );
-    let many = step_with(7, "told", &[], 4_000_000_000);
+    let many = step_with(1, "told", &[], 4_000_000_000);
     assert_refused(&file_of(&many, 1), "4000000000 things");
-    let more = [file_of(&empty_step(7), 1), b"\n".to_vec()].concat();
+    let more = [file_of(&empty_step(1), 1), b"\n".to_vec()].concat();
     assert_refused(&more, "something follows its end");
 }
 
 #[test]
 fn a_word_has_its_own_number_and_stands_once_before_it_is_used() {
     let word = b"W\x06\xb6\x02\0\x01\0a";
-    let used = step_with(7, "told", b"\x06\xb6\x02\0\x06\xb6\x02\0", 1);
+    let used = step_with(1, "told", b"\x06\xb6\x02\0\x06\xb6\x02\0", 1);
     let sound = [word.to_vec(), used.clone()].concat();
     assert_eq!(refused(&file_of(&sound, 1)), None);
     assert_refused(
@@ -160,32 +172,67 @@ fn a_word_has_its_own_number_and_stands_once_before_it_is_used() {
     assert_refused(&file_of(&other, 1), "has the number 177671");
 }
 
+/// Two answers to a question of the word "a", asked by "a" in "a", or two prints.
+fn two_answers(kept: u8, first: &[u8], second: &[u8]) -> Vec<u8> {
+    let word = b"W\x06\xb6\x02\0\x01\0a".to_vec();
+    let mut step = step_with(1, "answers", &[first, second].concat(), 2);
+    let at = step.len() - first.len() - second.len() - 5;
+    step[at] = kept;
+    file_of(&[word, step].concat(), 1)
+}
+
+fn an_answer(seam: u8, line: u32, answer: f64) -> Vec<u8> {
+    let a = [6, 0xb6, 2, 0];
+    let mut thing = [&[seam][..], &a, &a, &[0; 4], &a, &[0; 48], &[0]].concat();
+    thing.extend(line.to_le_bytes());
+    thing.extend(answer.to_le_bytes());
+    thing
+}
+
 #[test]
 fn answers_that_do_not_stand_in_their_order_are_refused() {
-    let word = b"W\x06\xb6\x02\0\x01\0a".to_vec();
-    let answer = |seam: u8, line: u32, answer: f64| {
-        let mut thing = vec![seam, 6, 0xb6, 2, 0];
-        thing.extend([0; 48]);
-        thing.push(0);
-        thing.extend(line.to_le_bytes());
-        thing.extend(answer.to_le_bytes());
-        thing
-    };
-    let file = |first: Vec<u8>, second: Vec<u8>| {
-        let things = [first, second].concat();
-        file_of(
-            &[word.clone(), step_with(7, "answers", &things, 2)].concat(),
-            1,
-        )
-    };
-    assert_eq!(refused(&file(answer(1, 0, 1.0), answer(1, 1, 0.5))), None);
+    let file = |first: &[u8], second: &[u8]| two_answers(1, first, second);
+    let (one, two) = (an_answer(6, 0, 1.0), an_answer(6, 1, 0.5));
+    assert_eq!(refused(&file(&one, &two)), None);
+    assert_refused(&file(&two, &one), "the number 1 is not behind");
     assert_refused(
-        &file(answer(1, 1, 1.0), answer(1, 0, 0.5)),
+        &file(&an_answer(1, 0, 0.5), &an_answer(1, 0, 1.0)),
         "the number 1 is not behind",
     );
+    let prints = |first: u8, second: u8| {
+        two_answers(
+            3,
+            &[6, 0, 0, 0, 0, 0, 0, 0, 0, first],
+            &[6, 0, 0, 0, 0, 0, 0, 0, 0, second],
+        )
+    };
+    assert_eq!(refused(&prints(1, 2)), None);
+    assert_refused(&prints(2, 1), "the number 1 is not behind");
+    assert_refused(&prints(1, 1), "the number 1 is not behind");
+}
+
+#[test]
+fn an_answer_at_a_seam_that_is_none_is_refused() {
+    let file = two_answers(1, &an_answer(6, 0, 1.0), &an_answer(7, 0, 1.0));
+    assert_refused(&file, "an answer is of seam 7, and the last is 6");
+    let file = two_answers(3, &[6; 10], &[7; 10]);
+    assert_refused(&file, "an answer is of seam 7, and the last is 6");
+}
+
+/// A fingerprint over all answers says nothing where one game asked a question more, so no file has one.
+#[test]
+fn only_the_answers_are_kept_by_their_questions_and_never_as_one_fingerprint() {
+    let file = two_answers(0, &[6; 10], &[6; 10]);
+    assert_refused(&file, "in \"answers\" of step 1 stands the byte 0");
+    let mut other = step_with(1, "told", &[], 0);
+    let at = other
+        .iter()
+        .rposition(|byte| *byte == 1)
+        .expect("it is whole");
+    other[at] = 3;
     assert_refused(
-        &file(answer(1, 0, 0.5), answer(1, 0, 1.0)),
-        "the number 1 is not behind",
+        &file_of(&other, 1),
+        "in \"told\" of step 1 stands the byte 3",
     );
 }
 

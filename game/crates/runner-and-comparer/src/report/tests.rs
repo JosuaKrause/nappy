@@ -3,6 +3,7 @@
 use crate::bounds::Bounds;
 use crate::compare::{Asked, compare};
 use crate::groups::{GROUPS, place_of};
+use crate::head::MovedBy;
 use crate::toy::{SMALL, Said, Toy, read, recorded, steps};
 use ports::fingerprint::Value::{F32, F64};
 use std::ops::RangeInclusive;
@@ -33,11 +34,170 @@ fn assert_says(told: &str, all: &[&str]) {
 #[test]
 fn what_is_the_same_says_over_what() {
     let told = told(vec![], "", |_, _| {});
+    assert!(
+        told.starts_with("The same in all 12 steps.\nCompared, of the 12 steps the walk has:\n"),
+        "{told}"
+    );
     assert_says(
         &told,
-        &["The same in all 12 steps: given, her, ", ", answers."],
+        &[
+            "\n  \"walkers\": 48 things in 12 steps\n",
+            "\n  \"answers\": 36 questions both asked in 12 steps\n",
+            "\n    what is in view: 24 by both, 0 by the left alone, 0 by the right alone\n",
+            "\n    the way-finder: nobody asked (nobody looks for a way)\n",
+        ],
     );
-    assert_eq!(told.lines().count(), 1);
+    for group in &GROUPS {
+        assert_says(&told, &[&format!("\n  {:?}: ", group.name)]);
+    }
+}
+
+#[test]
+fn a_seam_is_said_to_be_asked_from_the_first_question_on() {
+    let of = || {
+        let asks_once = |step: u32, said: &mut Said| {
+            if step == 5 {
+                let mut one = said.answers()[0].clone();
+                one.seam = 6;
+                said.answers().push(one);
+            }
+        };
+        recorded(Toy::new(SMALL).changed_by(asks_once), STEPS, vec![])
+    };
+    let told = of_two(&of(), &of(), (0..GROUPS.len()).collect());
+    assert_says(&told, &["may it go on this way: 1 by both, 0 by"]);
+}
+
+/// A walk may leave them empty, and then what that says of it is told: whoever knows the walk sees that it is wrong.
+#[test]
+fn what_a_walk_left_empty_is_told_with_what_it_says() {
+    let quiet = |_: u32, said: &mut Said| said.of("warnings").clear();
+    let of = || recorded(Toy::new(SMALL).changed_by(quiet), STEPS, vec![]);
+    let told = of_two(&of(), &of(), (0..GROUPS.len()).collect());
+    assert_says(
+        &told,
+        &[
+            "The same in all 12 steps.",
+            "\"warnings\": 0 things in 0 steps (nothing is announced at the picture's edge)\n",
+        ],
+    );
+}
+
+fn of_two(left: &[u8], right: &[u8], groups: Vec<usize>) -> String {
+    let mut left = read("old", left).expect("a head");
+    let mut right = read("new", right).expect("a head");
+    let asked = Asked {
+        bounds: Bounds::default(),
+        before: 1,
+        groups,
+    };
+    compare(&mut left, &mut right, &asked)
+        .expect("both are sound")
+        .to_string()
+}
+
+#[test]
+fn what_was_not_compared_is_named_and_nothing_is_said_to_be_the_same() {
+    let everything = || (0..GROUPS.len()).collect::<Vec<_>>();
+    let changed =
+        |change: fn(u32, &mut Said)| recorded(Toy::new(SMALL).changed_by(change), STEPS, vec![]);
+    let cut = recorded(Toy::new(SMALL).ends_at(9), STEPS, vec![]);
+    let sound = recorded(Toy::new(SMALL), STEPS, vec![]);
+    let no_her = changed(|step, said| {
+        if step > 3 {
+            said.of("her").clear();
+        }
+    });
+    let none_told = changed(|_, said| said.of("told").clear());
+    let asks_nothing = changed(|_, said| said.answers().clear());
+    for (left, right, why) in [
+        (
+            &cut,
+            &cut,
+            "the walk has 12 steps, and both files end after step 9.",
+        ),
+        (
+            &no_her,
+            &no_her,
+            "\"her\" is empty in both in step 4, and every step has something of it.",
+        ),
+        (
+            &none_told,
+            &none_told,
+            "\"told\" is empty in both in every step, and every walk has something of it.",
+        ),
+        (
+            &asks_nothing,
+            &asks_nothing,
+            "the live events, a seam where neither game asked anything, and every walk does.",
+        ),
+        (
+            &sound,
+            &asks_nothing,
+            "what is in view, a seam where the games asked, and no question was asked by both.",
+        ),
+    ] {
+        let told = of_two(left, right, everything());
+        assert!(told.starts_with("Not proven: "), "{told}");
+        assert_says(&told, &[&format!("\n  Not compared: {why}\n")]);
+        assert!(!told.contains("The same"), "{told}");
+    }
+}
+
+#[test]
+fn what_only_one_game_asked_is_named() {
+    let asks_more = |step: u32, said: &mut Said| {
+        if step >= 5 {
+            let mut one = said.answers()[0].clone();
+            (one.asked, one.which) = ("share_seen", 77);
+            said.answers().push(one);
+        }
+    };
+    let prints = told(vec![], "", asks_more);
+    assert_says(
+        &prints,
+        &[
+            "The same in all 12 steps.",
+            "what is in view: 24 by both, 0 by the left alone, 8 by the right alone",
+            "is no difference and was compared with nothing. The first is in step 5.",
+            "--whole 5-5\n",
+        ],
+    );
+    assert_says(
+        &told(steps(6, 6), "", asks_more),
+        &[
+            "step 6, the right alone: seam 3, asked in \"Events\", asker \"event\", which asker 77, asked \"share_seen\", ",
+        ],
+    );
+    let old = recorded(Toy::new(SMALL).changed_by(asks_more), STEPS, steps(6, 6));
+    let new = recorded(Toy::new(SMALL), STEPS, steps(6, 6));
+    assert_says(
+        &of_two(&old, &new, (0..GROUPS.len()).collect()),
+        &["step 6, the left alone: seam 3"],
+    );
+}
+
+#[test]
+fn what_was_left_out_or_given_is_said_too() {
+    let mut old = recorded(Toy::new(SMALL), STEPS, vec![]);
+    let told = of_two(&old, &old, vec![place_of("her"), place_of("day")]);
+    assert_says(
+        &told,
+        &["Left out, as asked for: given, camera, baby, orders to her, "],
+    );
+    assert!(!told.contains("proves nothing"), "she walked: {told}");
+    let mut new = Vec::new();
+    let mut walk = read("old", &old).expect("a head");
+    let mut toy = Toy::new(SMALL);
+    crate::play(&mut walk, &mut toy, MovedBy::Places, vec![], &mut new).expect("it is played");
+    for _ in 0..2 {
+        let told = of_two(&old, &new, (0..GROUPS.len()).collect());
+        assert_says(
+            &told,
+            &["were put where a recording has them", "proves nothing"],
+        );
+        std::mem::swap(&mut old, &mut new);
+    }
 }
 
 #[test]
@@ -59,14 +219,11 @@ fn a_changed_number_is_told_with_its_bits_and_how_far_it_is_off() {
             "intensity: left 0.5 (3fe0000000000000), right -0.5 (bfe0000000000000), 1 apart\n",
             "gives her: left 0 (0000000000000000), right 1 (3ff0000000000000), 1 apart\n",
             "step 7, both: row \"cyclist\", place.x 1, ",
-            "\"events\": 5 of 12 steps differ, the first is 8",
+            "\"events\": 24 things in 12 steps; 5 of 12 steps differ, the first is 8\n",
             "    intensity: 5 values with other bits, at most 1 apart, in step 8",
         ],
     );
-    assert!(
-        !told.contains("walkers"),
-        "what is the same is not told of:\n{told}"
-    );
+    assert!(!told.contains("The same"), "{told}");
 }
 
 #[test]
@@ -139,8 +296,8 @@ fn what_a_bound_let_pass_is_told_beside_that_it_is_the_same() {
     assert_says(
         &told,
         &[
-            "The same in all 12",
-            "\"her\": 0 of 12 steps differ\n",
+            "The same within the bounds, in all 12 steps.",
+            "\"her\": 12 things in 12 steps\n",
             "place.x: 1 values with other bits, at most 1 apart, in step 8",
         ],
     );
@@ -182,11 +339,6 @@ fn what_is_too_much_to_tell_is_counted() {
 fn the_walk_that_ends_first_is_named() {
     let long = recorded(Toy::new(SMALL), STEPS, vec![]);
     let short = recorded(Toy::new(SMALL).ends_at(9), STEPS, vec![]);
-    let asked = Asked {
-        bounds: Bounds::default(),
-        before: 1,
-        groups: vec![0],
-    };
     for (left, right, says) in [
         (
             &long,
@@ -199,9 +351,7 @@ fn the_walk_that_ends_first_is_named() {
             "The left ends after step 9, and the right goes on for 3 more.",
         ),
     ] {
-        let mut left = read("old", left).expect("a head");
-        let mut right = read("new", right).expect("a head");
-        let report = compare(&mut left, &mut right, &asked).expect("both are sound");
-        assert_eq!(report.to_string(), format!("{says}\n"));
+        let told = of_two(left, right, vec![0]);
+        assert!(told.starts_with(&format!("{says}\nCompared, ")), "{told}");
     }
 }

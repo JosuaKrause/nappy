@@ -1,8 +1,10 @@
 //! Writes a recorded walk: a game tells each step into a [`StepBook`], and [`WalkWriter`] puts it into the file.
 
+use crate::answers::{Question, prints};
 use crate::fault::Fault;
 use crate::groups::{
-    A_QUESTION, AN_ANSWER, ANSWERS_NAME, GROUPS, NUMBERS_OF_A_QUESTION, is_always_whole, place_of,
+    A_QUESTION, AN_ANSWER, ANSWERS_NAME, GROUPS, NUMBERS_OF_A_QUESTION, SEAMS, kept_unasked,
+    place_of,
 };
 use crate::head::Head;
 use crate::md5::Md5;
@@ -23,6 +25,7 @@ pub(crate) const THE_END: u8 = b'E';
 pub(crate) const A_FINGERPRINT: u8 = 0;
 pub(crate) const A_WHOLE: u8 = 1;
 pub(crate) const UNSAID: u8 = 2;
+pub(crate) const BY_QUESTION: u8 = 3;
 
 /// What a game tells of one step. Each group is begun once, in any order, and its things follow in the order the game
 /// walks them.
@@ -98,26 +101,44 @@ impl StepBook {
         number
     }
 
-    /// What one of the seven seams was asked in this step, and its answer: `seam` is its line in the table of `ports`,
-    /// `asked` the function's name. The group `answers` has to be begun.
-    pub fn answer(&mut self, seam: u8, asked: &str, question: &[f64], answer: &[f64]) {
+    /// What one of the seven seams was asked in this step, and its answer. The group `answers` has to be begun.
+    ///
+    /// # Panics
+    /// Where it was not, or there is no such seam.
+    pub fn answer(&mut self, question: &Question<'_>, answer: &[f64]) {
         assert_eq!(
             GROUPS[self.telling].name, ANSWERS_NAME,
             "the answers were not begun"
         );
+        assert!(
+            usize::from(question.seam) < SEAMS.len(),
+            "there is no seam {}",
+            question.seam
+        );
+        // The two zeros are one place, so they are one question. An answer is held to its bits.
+        let said: Vec<f64> = question.numbers.iter().map(|one| one + 0.0).collect();
         let mut numbers = [0.0; NUMBERS_OF_A_QUESTION];
-        if question.len() <= NUMBERS_OF_A_QUESTION {
-            numbers[..question.len()].copy_from_slice(question);
+        if said.len() <= NUMBERS_OF_A_QUESTION {
+            numbers[..said.len()].copy_from_slice(&said);
         } else {
-            let (first, rest) = question.split_at(NUMBERS_OF_A_QUESTION - 1);
+            let (first, rest) = said.split_at(NUMBERS_OF_A_QUESTION - 1);
             let rest: Vec<Hashed> = rest.iter().map(|number| Hashed::Float(*number)).collect();
             numbers[..first.len()].copy_from_slice(first);
             numbers[first.len()] = hash_list(&rest) as f64;
         }
         let mut key = [0; A_QUESTION];
-        key[0] = seam;
-        key[1..5].copy_from_slice(&self.number_of(asked).to_le_bytes());
-        for (eight, number) in key[5..].as_chunks_mut::<8>().0.iter_mut().zip(numbers) {
+        key[0] = question.seam;
+        let words = [
+            self.number_of(&format!("{:?}", question.asked_in)),
+            self.number_of(question.asker),
+            question.which,
+            self.number_of(question.asked),
+        ];
+        let (fours, eights) = key[1..].split_at_mut(4 * words.len());
+        for (four, word) in fours.as_chunks_mut::<4>().0.iter_mut().zip(words) {
+            *four = word.to_le_bytes();
+        }
+        for (eight, number) in eights.as_chunks_mut::<8>().0.iter_mut().zip(numbers) {
             *eight = number.to_le_bytes();
         }
         let is_the_same = |last: &[f64]| {
@@ -195,7 +216,6 @@ pub struct WalkWriter<W: Write> {
     whole: Vec<RangeInclusive<u32>>,
     written_words: BTreeSet<u32>,
     steps: u32,
-    last: Option<u32>,
     /// The record that is being put together, kept for its room.
     record: Vec<u8>,
 }
@@ -210,7 +230,6 @@ impl<W: Write> WalkWriter<W> {
             whole,
             written_words: BTreeSet::new(),
             steps: 0,
-            last: None,
             record: Vec::new(),
         };
         let text = head.text()?;
@@ -225,13 +244,10 @@ impl<W: Write> WalkWriter<W> {
     /// Writes one step, which `tell` tells.
     ///
     /// # Panics
-    /// Where `tell` leaves a group out, or a step is not the one after the last.
+    /// Where `tell` leaves a group out, or a step is not the one after the last, the first being step 1.
     pub fn step(&mut self, number: u32, tell: impl FnOnce(&mut StepBook)) -> Result<(), Fault> {
-        if let Some(last) = self.last {
-            assert_eq!(number, last + 1, "the step after {last}");
-        }
-        self.last = Some(number);
-        self.steps += 1;
+        assert_eq!(number, self.steps + 1, "the step after {}", self.steps);
+        self.steps = number;
         self.book.start(number);
         tell(&mut self.book);
         self.book.finish();
@@ -240,16 +256,29 @@ impl<W: Write> WalkWriter<W> {
         self.record.push(A_STEP);
         self.record.extend(number.to_le_bytes());
         for (group, filled) in self.book.step.groups.iter().enumerate() {
-            if filled.kept == Kept::Unsaid {
-                self.record.push(UNSAID);
-            } else if is_asked_for || is_always_whole(group) {
-                self.record.push(A_WHOLE);
-                self.record.extend(filled.things.to_le_bytes());
-                self.record.extend(&filled.bytes);
-            } else {
-                self.record.push(A_FINGERPRINT);
-                self.record.extend(filled.things.to_le_bytes());
-                self.record.extend(filled.fingerprint());
+            let kept = match filled.kept {
+                Kept::Unsaid => Kept::Unsaid,
+                _ if is_asked_for => Kept::Whole,
+                _ => kept_unasked(group),
+            };
+            match kept {
+                Kept::Unsaid => self.record.push(UNSAID),
+                Kept::Whole => {
+                    self.record.push(A_WHOLE);
+                    self.record.extend(filled.things.to_le_bytes());
+                    self.record.extend(&filled.bytes);
+                }
+                Kept::Fingerprint => {
+                    self.record.push(A_FINGERPRINT);
+                    self.record.extend(filled.things.to_le_bytes());
+                    self.record.extend(filled.fingerprint());
+                }
+                Kept::ByQuestion => {
+                    let prints = prints(filled);
+                    self.record.push(BY_QUESTION);
+                    self.record.extend(length(prints.len())?.to_le_bytes());
+                    self.record.extend(prints.as_flattened());
+                }
             }
         }
         self.put_record()
@@ -268,7 +297,8 @@ impl<W: Write> WalkWriter<W> {
     /// The words that stand in what is about to be written whole, each before its first step.
     fn put_words(&mut self, is_asked_for: bool) -> Result<(), Fault> {
         for (group, filled) in self.book.step.groups.iter().enumerate() {
-            let is_whole = filled.kept == Kept::Whole && (is_asked_for || is_always_whole(group));
+            let is_whole =
+                filled.kept == Kept::Whole && (is_asked_for || kept_unasked(group) == Kept::Whole);
             for number in words_in(group, if is_whole { &filled.bytes } else { &[] }) {
                 if !self.written_words.insert(number) {
                     continue;
@@ -318,8 +348,8 @@ pub(crate) fn words_in(group: usize, bytes: &[u8]) -> impl Iterator<Item = u32> 
         })
 }
 
-fn length(bytes: usize) -> Result<u32, Fault> {
-    u32::try_from(bytes).map_err(|_| Fault::new("the head is too long"))
+fn length(many: usize) -> Result<u32, Fault> {
+    u32::try_from(many).map_err(|_| Fault::new("there is too much to write"))
 }
 
 #[cfg(test)]

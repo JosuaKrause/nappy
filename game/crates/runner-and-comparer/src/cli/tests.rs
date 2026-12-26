@@ -57,6 +57,8 @@ fn help_is_told_wherever_it_is_asked_and_nothing_else_is_done() {
         &["compare", "--help"],
         &["play", "-h"],
         &["groups", "--help"],
+        &["compare", "a", "b", "--help"],
+        &["play", "a", "b", "--by", "feet", "-h"],
     ] {
         let (code, out, err) = typed(words, None);
         assert_eq!((code, err.as_str()), (0, ""), "{words:?}");
@@ -121,6 +123,7 @@ fn what_is_not_understood_is_refused_with_the_usage() {
             &["compare", "a", "b", "--only", "her", "--without", "her"],
             "no group is left",
         ),
+        (&["compare", "a", "a"], "are one file"),
         (&["play", "a"], "play takes two files, not 1"),
         (
             &["play", "a", "b", "--by", "feet"],
@@ -142,13 +145,14 @@ fn what_is_not_understood_is_refused_with_the_usage() {
 fn a_file_that_is_not_there_or_is_none_is_refused_by_its_name() {
     let folder = Folder::new("none");
     let walk = folder.file("a.walk", &recorded(Toy::new(SMALL), 3, vec![]));
+    let other = folder.file("b.walk", &recorded(Toy::new(SMALL), 3, vec![]));
     let text = folder.file("text", b"her\tplace.z\t1\n");
     let gone = folder.place("gone");
     for (words, why) in [
         (["compare", &walk, &gone, "--before", "1"], &gone),
         (["compare", &walk, &text, "--before", "1"], &text),
-        (["compare", &walk, &walk, "--bounds", &gone], &gone),
-        (["compare", &walk, &walk, "--bounds", &text], &text),
+        (["compare", &walk, &other, "--bounds", &gone], &gone),
+        (["compare", &walk, &other, "--bounds", &text], &text),
     ] {
         let (code, out, err) = typed(&words, None);
         assert_eq!((code, out.as_str()), (2, ""), "{words:?}");
@@ -169,7 +173,8 @@ fn the_code_says_whether_they_are_the_same() {
     let new = folder.file("new.walk", &recorded(toy, 5, vec![]));
     let near = folder.file("near.tsv", b"her\tplace.x\t1\n");
     let code_of = |flags: &[&str]| typed(&[&["compare", &old, &new][..], flags].concat(), None).0;
-    assert_eq!(typed(&["compare", &old, &old], None).0, 0);
+    let again = folder.file("again.walk", &recorded(Toy::new(SMALL), 5, vec![]));
+    assert_eq!(typed(&["compare", &old, &again], None).0, 0);
     assert_eq!(code_of(&[]), 1);
     assert_eq!(code_of(&["--bounds", &near]), 0);
     assert_eq!(code_of(&["--without", "her"]), 0);
@@ -178,7 +183,7 @@ fn the_code_says_whether_they_are_the_same() {
     let (_, out, _) = typed(&["compare", &old, &new, "--before", "0"], None);
     assert!(
         out.starts_with(&format!(
-            "left   {old}: old, by keys, 5 steps\nright  {new}: "
+            "left   {old}: old, by keys, 5 of the walk's 5 steps\nright  {new}: "
         )),
         "{out}"
     );
@@ -222,7 +227,7 @@ fn a_walk_is_played_into_a_new_file() {
     ];
     let (code, out, err) = typed(&words, Some(&mut Toy::new(SMALL)));
     assert_eq!((code, err.as_str()), (0, ""));
-    assert_eq!(out, format!("{new}: 5 steps\n"));
+    assert_eq!(out, format!("{new}: 5 of the walk's 5 steps\n"));
     let bytes = std::fs::read(&new).expect("it was written");
     let mut walk = read("new", &bytes).expect("a head");
     assert_eq!(walk.head().moved_by.word(), "keys");
@@ -247,6 +252,40 @@ fn a_walk_is_played_into_a_new_file() {
     assert_eq!(std::fs::read(&new).expect("it is there"), bytes);
 }
 
+/// Nothing differs, and that is no yes: another code, for whoever asks the program and not a person.
+#[test]
+fn what_was_not_all_compared_has_a_code_of_its_own() {
+    let folder = Folder::new("not-proven");
+    let twice = |name: &str, toy: fn() -> Toy<'static>| {
+        ["old", "new"]
+            .map(|game| folder.file(&format!("{name}-{game}.walk"), &recorded(toy(), 5, vec![])))
+    };
+    let cut = twice("cut", || Toy::new(SMALL).ends_at(3));
+    let (code, out, err) = typed(&["compare", &cut[0], &cut[1]], None);
+    assert_eq!((code, err.as_str()), (3, ""), "{out}");
+    assert!(out.contains(", 3 of the walk's 5 steps\n"), "{out}");
+    let empty = twice("empty", || {
+        Toy::new(SMALL).changed_by(|_, said| said.of("walkers").clear())
+    });
+    assert_eq!(typed(&["compare", &empty[0], &empty[1]], None).0, 3);
+    let words = ["compare", &empty[0], &empty[1], "--without", "walkers"];
+    assert_eq!(typed(&words, None).0, 0, "it was not asked about");
+}
+
+/// Half a file would only refuse the next try, since what is there already stays as it is.
+#[test]
+fn where_a_walk_cannot_be_played_no_file_is_left() {
+    let folder = Folder::new("half");
+    let walk = recorded(Toy::new(SMALL), 5, vec![]);
+    let cut = folder.file("cut.walk", &walk[..walk.len() - 20]);
+    let new = folder.place("new.walk");
+    let words = ["play", &cut, &new];
+    let (code, _, err) = typed(&words, Some(&mut Toy::new(SMALL)));
+    assert_eq!(code, 2);
+    assert!(err.contains("cut short"), "{err}");
+    assert!(!std::fs::exists(&new).expect("the folder is there"));
+}
+
 #[test]
 fn without_a_game_nothing_is_played_and_nothing_written() {
     let folder = Folder::new("no-game");
@@ -265,26 +304,28 @@ fn the_groups_are_printed_as_a_head_has_them() {
     assert!(out.lines().eq(head_lines()));
 }
 
-/// Not a test but a measurement, since no crate of the game may read a clock: it writes and compares a day of 15 minutes
+/// Not a test but a measurement, since no crate of the game may read a clock: it writes and compares the longest day,
 /// as full as days get, once each for `time` to tell apart. `WALKS=FOLDER WALKS_DO=write|compare cargo test --release -p
 /// runner-and-comparer a_full_day -- --ignored`.
 #[test]
 #[ignore = "a measurement"]
 fn a_full_day_is_written_and_compared() {
-    use crate::toy::{LARGE, head, keys_at};
+    use crate::toy::{A_DAY, LARGE, head, keys_at};
     use crate::{Given, WalkWriter};
     let folder = std::env::var("WALKS").expect("WALKS names a folder");
     let what = std::env::var("WALKS_DO").expect("WALKS_DO says what is measured");
     let place = format!("{folder}/a-full-day.walk");
     if what == "compare" {
-        assert_eq!(typed(&["compare", &place, &place], None).0, 0);
+        // The same file by another name.
+        let other = format!("{folder}/./a-full-day.walk");
+        assert_eq!(typed(&["compare", &place, &other], None).0, 0);
         return;
     }
     let mut toy = Toy::new(LARGE);
-    toy.begin(&head()).expect("it knows no setting");
+    toy.begin(&head(A_DAY)).expect("it knows no setting");
     let to = std::io::BufWriter::new(std::fs::File::create(&place).expect("room for a file"));
-    let mut to = WalkWriter::new(to, &head(), vec![]).expect("a head");
-    for step in 1..=27_000 {
+    let mut to = WalkWriter::new(to, &head(A_DAY), vec![]).expect("a head");
+    for step in 1..=A_DAY {
         toy.step(&Given {
             keys: keys_at(step),
             her: None,

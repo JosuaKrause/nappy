@@ -35,7 +35,7 @@ fn the_same_game_makes_the_same_walk_either_way() {
         let wanted = Head {
             game: "new".to_string(),
             moved_by: by,
-            ..head()
+            ..head(STEPS)
         };
         assert_eq!(again.head(), &wanted);
     }
@@ -69,7 +69,7 @@ impl Game for Listens {
 
 /// A walk of one step whose `given` is `thing`, or says none.
 fn given_as(thing: Option<&[Value]>) -> Vec<u8> {
-    let mut to = WalkWriter::new(Vec::new(), &head(), vec![]).expect("a head");
+    let mut to = WalkWriter::new(Vec::new(), &head(1), vec![]).expect("a head");
     let tell = |book: &mut StepBook| {
         for group in &GROUPS {
             match thing {
@@ -106,7 +106,7 @@ fn the_game_is_handed_what_the_recording_says() {
     ]));
     let mut game = Listens::default();
     played(&walk, &mut game, MovedBy::Places);
-    assert_eq!(game.begun[0].seed, head().seed);
+    assert_eq!(game.begun[0].seed, head(1).seed);
     let given = game.given[0];
     assert_eq!(
         (given.keys.way, given.keys.runs),
@@ -197,7 +197,7 @@ fn from_a_walk_that_was_cut_comes_no_whole_file() {
 fn what_a_game_cannot_begin_is_refused_before_anything_is_written() {
     let other = Head {
         settings: "--force pelican 6".to_string(),
-        ..head()
+        ..head(1)
     };
     let mut to = WalkWriter::new(Vec::new(), &other, vec![]).expect("a head");
     let tell = |book: &mut StepBook| Listens::default().tell(book);
@@ -206,4 +206,49 @@ fn what_a_game_cannot_begin_is_refused_before_anything_is_written() {
     let (why, written) = refused(&walk, &mut Toy::new(SMALL));
     assert!(why.contains("it does not know --force pelican 6"), "{why}");
     assert!(written.is_empty());
+}
+
+/// The day ended in the resistance's step or by its clock, so she never took hers: the game is handed what it was in the
+/// step before, and what it says of that step is written.
+#[test]
+fn a_last_step_in_which_nothing_was_given_is_played() {
+    let walk = recorded(
+        Toy::new(SMALL).ends_before_her_at(STEPS),
+        STEPS,
+        steps(2, 2),
+    );
+    let mut game = Listens::default();
+    played(&walk, &mut game, MovedBy::Places);
+    assert_eq!(game.given.len(), STEPS as usize);
+    assert_eq!(game.given[38], game.given[39]);
+    assert_ne!(game.given[37], game.given[38]);
+    let again = played(
+        &walk,
+        &mut Toy::new(SMALL).ends_before_her_at(STEPS),
+        MovedBy::Places,
+    );
+    assert!(steps_of(&walk) == steps_of(&again));
+}
+
+#[test]
+fn a_step_in_which_nothing_was_given_is_refused_before_the_walks_last() {
+    let nothing_in = |at: u32, all: u32| {
+        let toy = Toy::new(SMALL).changed_by(move |step, said| {
+            if step == at {
+                said.of("given").clear();
+            }
+        });
+        recorded(toy, all, vec![])
+    };
+    for (walk, step) in [
+        (nothing_in(7, 9), 7),
+        (nothing_in(8, 9), 8),
+        (nothing_in(1, 1), 1),
+    ] {
+        let (why, _) = refused(&walk, &mut Listens::default());
+        assert!(
+            why.starts_with(&format!("a walk: step {step} does not say what was given")),
+            "{why}"
+        );
+    }
 }

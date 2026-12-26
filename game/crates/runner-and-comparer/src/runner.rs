@@ -1,9 +1,10 @@
 //! Plays a recorded walk again, with no screen, and writes what this game made of it.
 
 use crate::fault::Fault;
+use crate::groups::GIVEN_NAME;
 use crate::head::{Head, MovedBy};
 use crate::reader::WalkReader;
-use crate::step::Step;
+use crate::step::{Kept, Step};
 use crate::writer::{StepBook, WalkWriter};
 use base::Vec2;
 use ports::HerKeys;
@@ -24,7 +25,8 @@ pub trait Game {
     fn tell(&self, book: &mut StepBook);
 }
 
-/// What a step is handed.
+/// What a step is handed. In the last step of a recording, where the day ended before she took hers, it is what the step
+/// before was handed: a game whose day ends there too reads none of it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Given {
     /// The keys held in it. They are handed in either way, since the hints and the lessons read them.
@@ -65,10 +67,19 @@ pub fn play<R: Read, W: Write>(
     let mut step = Step::default();
     let mut played = 0;
     let mut goes_on = true;
+    let mut before = None;
     // Read to its end also where the game is done, since only there it says that it is whole.
     while walk.next(&mut step)? {
         if goes_on {
-            let given = given_in(&step, moved_by).map_err(|fault| fault.of_file(walk.name()))?;
+            let given = given_in(&step, moved_by)
+                .and_then(|given| match given.or(before) {
+                    Some(given) if step.things(GIVEN_NAME) > 0 || step.number() == head.steps => {
+                        Ok(given)
+                    }
+                    _ => Err(says_nothing(&step)),
+                })
+                .map_err(|fault| fault.of_file(walk.name()))?;
+            before = Some(given);
             goes_on = game.step(&given);
             written.step(step.number(), |book| game.tell(book))?;
             played += 1;
@@ -78,15 +89,21 @@ pub fn play<R: Read, W: Write>(
     Ok(played)
 }
 
-/// What the recording says was given in a step.
-fn given_in(step: &Step, moved_by: MovedBy) -> Result<Given, Fault> {
-    let refused = || {
-        Fault::new(format!(
-            "step {} does not say what was given in it, so it cannot be played from",
-            step.number()
-        ))
-    };
-    let thing = step.thing("given", 0).ok_or_else(refused)?;
+fn says_nothing(step: &Step) -> Fault {
+    Fault::new(format!(
+        "step {} does not say what was given in it, so it cannot be played from; only the walk's last step may be \
+         without, and not where it is the first",
+        step.number()
+    ))
+}
+
+/// What the recording says was given in a step, `None` where it was nothing.
+fn given_in(step: &Step, moved_by: MovedBy) -> Result<Option<Given>, Fault> {
+    if step.kept(GIVEN_NAME) == Kept::Whole && step.things(GIVEN_NAME) == 0 {
+        return Ok(None);
+    }
+    let refused = || says_nothing(step);
+    let thing = step.thing(GIVEN_NAME, 0).ok_or_else(refused)?;
     use Value::{F32, F64, U8};
     let [
         F32(keys_x),
@@ -108,7 +125,7 @@ fn given_in(step: &Step, moved_by: MovedBy) -> Result<Given, Fault> {
         return Err(refused());
     };
     let place = |x: f32, y: f32| Vec2 { x, y };
-    Ok(Given {
+    Ok(Some(Given {
         keys: HerKeys {
             way: place(keys_x, keys_y),
             runs: runs != 0,
@@ -122,7 +139,7 @@ fn given_in(step: &Step, moved_by: MovedBy) -> Result<Given, Fault> {
             camera: place(camera_x, camera_y),
             camera_margin,
         }),
-    })
+    }))
 }
 
 #[cfg(test)]

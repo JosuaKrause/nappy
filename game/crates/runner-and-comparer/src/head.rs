@@ -39,6 +39,8 @@ pub struct Head {
     pub seed: i64,
     pub day: u32,
     pub steps_a_second: u32,
+    /// How many steps the walk has, from its first to its end. A file may hold fewer, and is then no whole walk.
+    pub steps: u32,
     /// The dev flags the day was begun with, `-` for none.
     pub settings: String,
     /// The run as the day began, as the save writes it, `-` for a fresh one of that seed.
@@ -46,7 +48,7 @@ pub struct Head {
 }
 
 impl Head {
-    fn lines(&self) -> [(&'static str, String); 8] {
+    fn lines(&self) -> [(&'static str, String); 9] {
         [
             ("walk", self.walk.clone()),
             ("game", self.game.clone()),
@@ -54,6 +56,7 @@ impl Head {
             ("seed", self.seed.to_string()),
             ("day", self.day.to_string()),
             ("steps a second", self.steps_a_second.to_string()),
+            ("steps", self.steps.to_string()),
             ("settings", self.settings.clone()),
             ("run", self.run.clone()),
         ]
@@ -61,6 +64,7 @@ impl Head {
 
     /// The text of the head, the groups included.
     pub(crate) fn text(&self) -> Result<String, Fault> {
+        self.has_steps()?;
         let mut text = String::new();
         for (name, value) in self.lines() {
             if value.is_empty() || value.contains(['\t', '\n']) {
@@ -101,9 +105,11 @@ impl Head {
             seed: number("seed", &value_of("seed")?)?,
             day: number("day", &value_of("day")?)?,
             steps_a_second: number("steps a second", &value_of("steps a second")?)?,
+            steps: number("steps", &value_of("steps")?)?,
             settings: value_of("settings")?,
             run: value_of("run")?,
         };
+        head.has_steps()?;
         for wanted in head_lines() {
             let line = lines.next().unwrap_or_default();
             if line != wanted {
@@ -118,6 +124,15 @@ impl Head {
             )));
         }
         Ok(head)
+    }
+
+    fn has_steps(&self) -> Result<(), Fault> {
+        if self.steps == 0 {
+            return Err(Fault::new(
+                "`steps` of the head is 0, and a walk has one at the least",
+            ));
+        }
+        Ok(())
     }
 
     /// Two files can be compared only where they are the same walk: another day, another length of a step or other

@@ -1,12 +1,13 @@
 //! Reads a recorded walk step by step, and refuses a file that is not whole and sound with what is wrong and where.
 
+use crate::answers::A_PRINT;
 use crate::fault::Fault;
-use crate::groups::{ANSWERS_NAME, GROUPS, says_which};
+use crate::groups::{ANSWERS_NAME, GROUPS, SEAMS, says_which};
 use crate::head::Head;
 use crate::md5::Md5;
-use crate::step::{Filled, Kept, Step, bytes_of};
+use crate::step::{Filled, Kept, Step};
 use crate::writer::{
-    A_FINGERPRINT, A_STEP, A_WHOLE, A_WORD, FORM, MARK, THE_END, UNSAID, words_in,
+    A_FINGERPRINT, A_STEP, A_WHOLE, A_WORD, BY_QUESTION, FORM, MARK, THE_END, UNSAID, words_in,
 };
 use base::hash::hash_text;
 use std::collections::BTreeMap;
@@ -25,7 +26,6 @@ pub struct WalkReader<R: Read> {
     head: Head,
     words: BTreeMap<u32, String>,
     steps: u32,
-    last: Option<u32>,
     is_at_the_end: bool,
 }
 
@@ -43,7 +43,6 @@ impl<R: Read> WalkReader<R> {
             head,
             words: BTreeMap::new(),
             steps: 0,
-            last: None,
             is_at_the_end: false,
         })
     }
@@ -61,14 +60,14 @@ impl<R: Read> WalkReader<R> {
         self.steps
     }
 
-    /// The step that was read last.
-    pub(crate) fn last_step(&self) -> Option<u32> {
-        self.last
-    }
-
     /// The text of a word that stood before the steps read so far.
     pub fn word(&self, number: u32) -> Option<&str> {
         self.words.get(&number).map(String::as_str)
+    }
+
+    /// Every word that stood before the steps read so far, by its number.
+    pub(crate) fn words(&self) -> &BTreeMap<u32, String> {
+        &self.words
     }
 
     /// Reads the next step into `step`. False at the end of a file that is whole; one that is not is a fault, and what was
@@ -83,9 +82,9 @@ impl<R: Read> WalkReader<R> {
 
     fn read_records(&mut self, step: &mut Step) -> Result<bool, Fault> {
         loop {
-            let after = match self.last {
-                Some(last) => format!("after step {last}"),
-                None => "after its head".to_string(),
+            let after = match self.steps {
+                0 => "after its head".to_string(),
+                last => format!("after step {last}"),
             };
             match self.from.byte(&after)? {
                 A_WORD => self.read_word(&after)?,
@@ -130,18 +129,27 @@ impl<R: Read> WalkReader<R> {
 
     fn read_step(&mut self, step: &mut Step) -> Result<(), Fault> {
         let number = self.from.u32("at a step's number")?;
-        if let Some(last) = self.last
-            && last.checked_add(1) != Some(number)
-        {
-            return Err(Fault::new(format!("step {last} is followed by {number}")));
+        if number != self.steps + 1 {
+            return Err(Fault::new(match self.steps {
+                0 => format!("its first step is {number}, and a walk begins with step 1"),
+                last => format!("step {last} is followed by {number}"),
+            }));
+        }
+        if number > self.head.steps {
+            return Err(Fault::new(format!(
+                "it has a step {number}, and its head says that the walk has {}",
+                self.head.steps
+            )));
         }
         step.number = number;
         for (group, filled) in step.groups.iter_mut().enumerate() {
+            let is_answers = GROUPS[group].name == ANSWERS_NAME;
             let place = format!("in {:?} of step {number}", GROUPS[group].name);
             filled.things = 0;
             filled.bytes.clear();
             filled.kept = match self.from.byte(&place)? {
-                A_FINGERPRINT => Kept::Fingerprint,
+                A_FINGERPRINT if !is_answers => Kept::Fingerprint,
+                BY_QUESTION if is_answers => Kept::ByQuestion,
                 A_WHOLE => Kept::Whole,
                 UNSAID => Kept::Unsaid,
                 other => {
@@ -166,36 +174,53 @@ impl<R: Read> WalkReader<R> {
                 self.read_things(group, filled, &place)?;
             }
         }
-        self.last = Some(number);
-        self.steps += 1;
+        self.steps = number;
         Ok(())
     }
 
     fn read_things(&mut self, group: usize, filled: &mut Filled, place: &str) -> Result<(), Fault> {
-        let long = filled.things as usize * GROUPS[group].bytes();
+        let a_thing = if filled.kept == Kept::ByQuestion {
+            A_PRINT
+        } else {
+            GROUPS[group].bytes()
+        };
+        let long = filled.things as usize * a_thing;
         // Piece by piece, so that a count that was never written asks for no memory before the file ends.
         while filled.bytes.len() < long {
             let from = filled.bytes.len();
             filled.bytes.resize(long.min(from + (1 << 16)), 0);
             self.from.fill(&mut filled.bytes[from..], place)?;
         }
-        if let Some(number) =
-            words_in(group, &filled.bytes).find(|number| !self.words.contains_key(number))
+        if filled.kept == Kept::Whole
+            && let Some(number) =
+                words_in(group, &filled.bytes).find(|number| !self.words.contains_key(number))
         {
             return Err(Fault::new(format!(
                 "{place} stands the word {number}, whose text was not said before"
             )));
         }
         if GROUPS[group].name == ANSWERS_NAME {
-            let key = crate::groups::bytes_before(group, says_which(group));
-            let key_of = |thing| &bytes_of(group, &filled.bytes, thing)[..key];
-            if let Some(thing) =
-                (1..filled.things as usize).find(|thing| key_of(thing - 1) >= key_of(*thing))
-            {
-                return Err(Fault::new(format!(
-                    "{place} the number {thing} is not behind the one before it: each stands once, in the order of its \
-                     bytes"
-                )));
+            let key = if filled.kept == Kept::ByQuestion {
+                A_PRINT
+            } else {
+                crate::groups::bytes_before(group, says_which(group))
+            };
+            let mut before: &[u8] = &[];
+            for (thing, bytes) in filled.bytes.chunks_exact(a_thing).enumerate() {
+                if usize::from(bytes[0]) >= SEAMS.len() {
+                    return Err(Fault::new(format!(
+                        "{place} an answer is of seam {}, and the last is {}",
+                        bytes[0],
+                        SEAMS.len() - 1
+                    )));
+                }
+                if before >= &bytes[..key] {
+                    return Err(Fault::new(format!(
+                        "{place} the number {thing} is not behind the one before it: each stands once, in the order of \
+                         its bytes"
+                    )));
+                }
+                before = &bytes[..key];
             }
         }
         Ok(())

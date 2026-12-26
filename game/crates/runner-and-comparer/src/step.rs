@@ -11,6 +11,8 @@ pub enum Kept {
     Fingerprint,
     /// Every quantity of every thing.
     Whole,
+    /// A print for each question that was asked, of the answers alone.
+    ByQuestion,
     /// This game does not say it.
     Unsaid,
 }
@@ -18,10 +20,11 @@ pub enum Kept {
 #[derive(Clone, Debug)]
 pub(crate) struct Filled {
     pub kept: Kept,
+    /// How many things there are; questions, where `kept` is [`Kept::ByQuestion`].
     pub things: u32,
     /// Holds only where `kept` is [`Kept::Fingerprint`].
     pub print: [u8; 8],
-    /// The things one after another, where `kept` is [`Kept::Whole`].
+    /// The things one after another, where `kept` is [`Kept::Whole`]; the prints, where it is [`Kept::ByQuestion`].
     pub bytes: Vec<u8>,
 }
 
@@ -84,13 +87,16 @@ impl Step {
         if filled.kept != Kept::Whole || thing >= filled.things as usize {
             return None;
         }
-        let bytes = bytes_of(group, &filled.bytes, thing);
-        Some(
-            (0..GROUPS[group].quantities.len())
-                .map(|quantity| value_in(group, bytes, quantity))
-                .collect(),
-        )
+        Some(thing_of(group, filled, thing))
     }
+}
+
+/// Everything a thing of a whole group says.
+pub(crate) fn thing_of(group: usize, filled: &Filled, thing: usize) -> Vec<Value> {
+    let bytes = bytes_of(group, &filled.bytes, thing);
+    (0..GROUPS[group].quantities.len())
+        .map(|quantity| value_in(group, bytes, quantity))
+        .collect()
 }
 
 /// The bytes of one thing of a group.
@@ -179,3 +185,6 @@ pub(crate) fn bits(value: Value) -> u64 {
         Value::U8(value) => u64::from(value),
     }
 }
+
+#[cfg(test)]
+mod tests;

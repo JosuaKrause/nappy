@@ -1,8 +1,8 @@
 //! A comparison in words.
 
 use crate::bounds::apart;
-use crate::compare::{Finding, First, Report, Tally};
-use crate::groups::GROUPS;
+use crate::compare::{Finding, First, Lack, Report, Tally, Verdict};
+use crate::groups::{GROUPS, Owes, SEAMS, owes};
 use crate::step::bits;
 use ports::fingerprint::Value;
 use std::fmt;
@@ -10,13 +10,16 @@ use std::fmt;
 impl fmt::Display for Report {
     fn fmt(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (left, right) = self.steps;
-        if self.is_the_same() {
-            let groups: Vec<&str> = self
-                .tallies
-                .iter()
-                .map(|tally| GROUPS[tally.group].name)
-                .collect();
-            writeln!(to, "The same in all {left} steps: {}.", groups.join(", "))?;
+        match self.verdict() {
+            Verdict::Same if self.is_within_bounds() => {
+                writeln!(to, "The same within the bounds, in all {left} steps.")?;
+            }
+            Verdict::Same => writeln!(to, "The same in all {left} steps.")?,
+            Verdict::NotProven => writeln!(
+                to,
+                "Not proven: nothing that was compared differs, and not everything was compared."
+            )?,
+            Verdict::Differs => {}
         }
         if let Some(first) = &self.first {
             self.tell_first(first, to)?;
@@ -34,11 +37,52 @@ impl fmt::Display for Report {
                 last - left.min(right)
             )?;
         }
-        self.tell_the_rest(to)
+        self.tell_the_lacks(to)?;
+        self.tell_what_was_compared(to)
     }
 }
 
 impl Report {
+    /// Whether anything had other bits and was let pass.
+    fn is_within_bounds(&self) -> bool {
+        let mut gaps = self.tallies.iter().flat_map(|tally| &tally.gaps);
+        gaps.any(|gap| gap.values > 0)
+    }
+
+    /// What keeps the two from being the same though nothing differs. It is told beside a difference too.
+    fn tell_the_lacks(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for lack in self.lacks() {
+            match lack {
+                Lack::TheEnd(after) => writeln!(
+                    to,
+                    "  Not compared: the walk has {} steps, and both files end after step {after}.",
+                    self.walk
+                )?,
+                Lack::AStep { group, step } => writeln!(
+                    to,
+                    "  Not compared: {:?} is empty in both in step {step}, and every step has something of it.",
+                    GROUPS[group].name
+                )?,
+                Lack::AGroup(group) => writeln!(
+                    to,
+                    "  Not compared: {:?} is empty in both in every step, and every walk has something of it.",
+                    GROUPS[group].name
+                )?,
+                Lack::ASeam(seam) => writeln!(
+                    to,
+                    "  Not compared: {}, a seam where neither game asked anything, and every walk does.",
+                    SEAMS[seam].name
+                )?,
+                Lack::NothingShared(seam) => writeln!(
+                    to,
+                    "  Not compared: {}, a seam where the games asked, and no question was asked by both.",
+                    SEAMS[seam].name
+                )?,
+            }
+        }
+        Ok(())
+    }
+
     fn tell_first(&self, first: &First, to: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = GROUPS[first.group].name;
         writeln!(
@@ -84,7 +128,7 @@ impl Report {
                     let from = first.step.saturating_sub(3);
                     writeln!(
                         to,
-                        "  One of the files has it as a fingerprint, which does not say what in it differs. Write both \
+                        "  One of the files does not have it whole, so what in it differs is not said. Write both \
                          again with\n  --whole {from}-{} and compare them.",
                         first.step.saturating_add(2)
                     )?;
@@ -131,23 +175,33 @@ impl Report {
         }
     }
 
-    /// How each group fared, those that say something alone.
-    fn tell_the_rest(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+    /// How much of each group was compared and how it fared, every group by its name.
+    fn tell_what_was_compared(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
         let compared = self.steps.0.min(self.steps.1);
+        writeln!(to, "Compared, of the {} steps the walk has:", self.walk)?;
         for tally in &self.tallies {
-            let says_nothing = tally.differ == 0
-                && tally.asked_by_one == 0
-                && tally.gaps.iter().all(|gap| gap.values == 0);
-            if says_nothing {
-                continue;
-            }
+            let things = if tally.seams.is_empty() {
+                "things"
+            } else {
+                "questions both asked"
+            };
             write!(
                 to,
-                "{:?}: {} of {compared} steps differ",
-                GROUPS[tally.group].name, tally.differ
+                "  {:?}: {} {things} in {} steps",
+                GROUPS[tally.group].name, tally.things, tally.steps
             )?;
+            if tally.things == 0
+                && tally.differ == 0
+                && let Owes::Nothing(why) = owes(tally.group)
+            {
+                write!(to, " ({why})")?;
+            }
             if let Some(first) = tally.first {
-                write!(to, ", the first is {first}")?;
+                write!(
+                    to,
+                    "; {} of {compared} steps differ, the first is {first}",
+                    tally.differ
+                )?;
             }
             if tally.counts_differ > 0 {
                 write!(
@@ -159,15 +213,64 @@ impl Report {
             if tally.by_fingerprint > 0 {
                 write!(to, "; {} by the fingerprint alone", tally.by_fingerprint)?;
             }
-            if tally.asked_by_one > 0 {
-                write!(
-                    to,
-                    "; {} numbers of answers only one game asked for",
-                    tally.asked_by_one
-                )?;
-            }
             writeln!(to)?;
             self.tell_gaps(tally, to)?;
+            self.tell_who_asked(tally, to)?;
+        }
+        let left_out: Vec<&str> = (0..GROUPS.len())
+            .filter(|group| !self.tallies.iter().any(|tally| tally.group == *group))
+            .map(|group| GROUPS[group].name)
+            .collect();
+        if !left_out.is_empty() {
+            writeln!(to, "Left out, as asked for: {}.", left_out.join(", "))?;
+        }
+        if self.is_her_place_given {
+            writeln!(
+                to,
+                "She and the camera were put where a recording has them: that \"given\", \"camera\" and her place, way, pace \
+                 and stride\nin \"her\" are the same proves nothing."
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Who asked at each seam, and what one game alone asked.
+    fn tell_who_asked(&self, tally: &Tally, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (asked, seam) in tally.seams.iter().zip(&SEAMS) {
+            let nobody = asked.both + asked.only_left + asked.only_right == 0;
+            match seam.unasked {
+                Some(why) if nobody => {
+                    writeln!(to, "    {}: nobody asked ({why})", seam.name)?;
+                }
+                _ => writeln!(
+                    to,
+                    "    {}: {} by both, {} by the left alone, {} by the right alone",
+                    seam.name, asked.both, asked.only_left, asked.only_right
+                )?,
+            }
+        }
+        let Some(alone) = &tally.alone else {
+            return Ok(());
+        };
+        writeln!(
+            to,
+            "    What one game alone asked is no difference and was compared with nothing. The first is in step {}.",
+            alone.first
+        )?;
+        let Some(step) = alone.named_in else {
+            return writeln!(
+                to,
+                "    Which it is stands in a step both have whole: --whole {0}-{0}",
+                alone.first
+            );
+        };
+        for (is_the_left, thing) in &alone.named {
+            writeln!(
+                to,
+                "    step {step}, the {} alone: {}",
+                if *is_the_left { "left" } else { "right" },
+                self.thing(tally.group, thing)
+            )?;
         }
         Ok(())
     }

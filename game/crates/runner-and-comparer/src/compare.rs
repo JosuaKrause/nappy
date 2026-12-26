@@ -1,13 +1,16 @@
 //! Lays two recorded walks beside each other, step by step: where they first differ, and how far they differ after.
 
+use crate::answers::{Told, WHICH_QUESTION, beside, prints, questions, which_line};
 use crate::bounds::{Bounds, apart};
 use crate::fault::Fault;
-use crate::groups::{ANSWERS_NAME, GROUPS, bytes_before, says_which};
+use crate::groups::{
+    ANSWERS_NAME, GIVEN_NAME, GROUPS, Owes, SEAMS, bytes_before, owes, says_which,
+};
+use crate::head::MovedBy;
 use crate::pairing::{Pair, pair_up};
 use crate::reader::WalkReader;
-use crate::step::{Filled, Kept, Step, bits, bytes_of, value_in};
+use crate::step::{Filled, Kept, Step, bits, bytes_of, thing_of, value_in};
 use ports::fingerprint::Value;
-use std::cmp::Ordering;
 use std::collections::{BTreeMap, VecDeque};
 use std::io::Read;
 
@@ -25,6 +28,8 @@ pub struct Asked {
 /// What came out.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Report {
+    /// How many steps the walk has, as both heads say.
+    pub walk: u32,
     /// How many steps each file has.
     pub steps: (u32, u32),
     pub first: Option<First>,
@@ -32,13 +37,78 @@ pub struct Report {
     pub ended: Option<Ended>,
     /// One for each group that was compared.
     pub tallies: Vec<Tally>,
-    /// The texts of the words that are told of in `first`.
+    /// In one of the two she and the camera were put where a recording had them.
+    pub is_her_place_given: bool,
+    /// The texts of the words that are told of.
     pub words: BTreeMap<u32, String>,
 }
 
+/// What a comparison comes to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    /// Everything that was to be compared was, and nothing differs.
+    Same,
+    Differs,
+    /// Nothing differs, and something was not compared ([`Report::lacks`]).
+    NotProven,
+}
+
+/// What was to be compared and was not.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lack {
+    /// Both files end before the walk does, after this step.
+    TheEnd(u32),
+    /// Neither says anything of a group that every step has something of; the first such step.
+    AStep { group: usize, step: u32 },
+    /// Neither says anything of a group in any step, and every walk has something of it.
+    AGroup(usize),
+    /// Nobody asked anything at a seam where something is asked on every walk.
+    ASeam(usize),
+    /// Something was asked at a seam, and nothing by both.
+    NothingShared(usize),
+}
+
 impl Report {
-    pub fn is_the_same(&self) -> bool {
-        self.first.is_none() && self.ended.is_none()
+    pub fn verdict(&self) -> Verdict {
+        if self.first.is_some() || self.ended.is_some() {
+            Verdict::Differs
+        } else if self.lacks().is_empty() {
+            Verdict::Same
+        } else {
+            Verdict::NotProven
+        }
+    }
+
+    /// Everything that keeps two walks in which nothing differs from being the same.
+    pub fn lacks(&self) -> Vec<Lack> {
+        let mut lacks = Vec::new();
+        let last = self.steps.0.min(self.steps.1);
+        if self.ended.is_none() && last < self.walk {
+            lacks.push(Lack::TheEnd(last));
+        }
+        for tally in &self.tallies {
+            match owes(tally.group) {
+                Owes::EachStep => lacks.extend(tally.empty_in.map(|step| Lack::AStep {
+                    group: tally.group,
+                    step,
+                })),
+                Owes::TheWalk if tally.steps == 0 && tally.differ == 0 => {
+                    lacks.push(Lack::AGroup(tally.group));
+                }
+                Owes::TheWalk | Owes::Nothing(_) => {}
+            }
+            for (at, (asked, seam)) in tally.seams.iter().zip(&SEAMS).enumerate() {
+                if asked.both > 0 {
+                    continue;
+                }
+                if asked.only_left + asked.only_right > 0 {
+                    lacks.push(Lack::NothingShared(at));
+                } else if seam.unasked.is_none() {
+                    lacks.push(Lack::ASeam(at));
+                }
+            }
+        }
+        lacks
     }
 }
 
@@ -55,7 +125,7 @@ pub struct Ended {
 pub struct First {
     pub step: u32,
     pub group: usize,
-    /// How many things the group has in each.
+    /// How many things the group has in each; of the answers, how many questions.
     pub things: (u32, u32),
     /// What differs, the first thing first. No more than are read by a person.
     pub findings: Vec<Finding>,
@@ -81,7 +151,7 @@ pub enum Finding {
     Extra { right: usize, thing: Vec<Value> },
     /// The same thing, at another place in the order.
     Moved { left: usize, right: usize },
-    /// The group is a fingerprint in one of the files at least, so what in it differs they do not say.
+    /// The group is not whole in one of the files at least, so what in it differs they do not say.
     ByFingerprint,
 }
 
@@ -110,6 +180,12 @@ pub struct Before {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tally {
     pub group: usize,
+    /// How many things of the one were laid beside one of the other, the answers by their questions, and in how many
+    /// steps there was any.
+    pub things: u64,
+    pub steps: u32,
+    /// The first step in which neither has a thing.
+    pub empty_in: Option<u32>,
     /// How many steps differ, and the first that does.
     pub differ: u32,
     pub first: Option<u32>,
@@ -117,10 +193,32 @@ pub struct Tally {
     pub counts_differ: u32,
     /// In how many of them the fingerprints alone say so.
     pub by_fingerprint: u32,
-    /// Answers whose question one game alone asked. They are no difference.
-    pub asked_by_one: u64,
+    /// Who asked at each seam, of the answers; empty for every other group.
+    pub seams: Vec<AskedAt>,
+    /// The questions one game alone asked, where there are any. They are no difference, and nothing was compared of them.
+    pub alone: Option<Alone>,
     /// For each quantity, over every thing that stands at the same place of a whole group with as many things.
     pub gaps: Vec<Gap>,
+}
+
+/// How many questions were asked at a seam, each counted in every step that asks it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct AskedAt {
+    pub both: u64,
+    pub only_left: u64,
+    pub only_right: u64,
+}
+
+/// The questions that one game alone asked.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Alone {
+    /// The first step that has one.
+    pub first: u32,
+    /// Those of the first step that both files have whole, no more than are read by a person: whether the left asked it,
+    /// and the first line of its answer.
+    pub named: Vec<(bool, Vec<Value>)>,
+    /// The step of `named`.
+    pub named_in: Option<u32>,
 }
 
 /// How far a quantity was off.
@@ -146,22 +244,21 @@ pub fn compare<L: Read, R: Read>(
     left.head().is_the_same_walk(right.head())?;
     let mut tallies: Vec<Tally> = asked.groups.iter().map(|group| Tally::of(*group)).collect();
     let mut first = None;
-    let mut words = BTreeMap::new();
     let mut ended = None;
     // The last steps, the newest behind; the one that is read next takes the room of the oldest.
     let mut held: VecDeque<(Step, Step)> = vec![Default::default(); asked.before + 1].into();
     let mut held_steps = 0;
     loop {
         let mut now = held.pop_front().unwrap_or_default();
-        let last = left.last_step();
+        let last = left.steps();
         let goes_on = (left.next(&mut now.0)?, right.next(&mut now.1)?);
         match goes_on {
             (true, true) => {}
             (false, false) => break,
             (is_left_there, _) => {
-                ended = last.map(|after| Ended {
+                ended = Some(Ended {
                     is_the_left: !is_left_there,
-                    after,
+                    after: last,
                 });
                 // To their ends, since only there a file says that it is whole.
                 while left.next(&mut now.0)? {}
@@ -169,36 +266,50 @@ pub fn compare<L: Read, R: Read>(
                 break;
             }
         }
-        if now.0.number != now.1.number {
-            return Err(Fault::new(format!(
-                "the left begins at step {} and the right at step {}",
-                now.0.number, now.1.number
-            )));
-        }
         let mut differ = Vec::new();
         for tally in &mut tallies {
-            if !tally.judge(&now.0, &now.1, &asked.bounds)? {
+            if !tally.judge(&now.0, &now.1, left.head().steps, &asked.bounds)? {
                 differ.push(tally.group);
             }
         }
         held.push_back(now);
         if let (None, Some((group, also))) = (&first, differ.split_first()) {
             let from = held.len() - 1 - held_steps.min(asked.before);
-            let found = First::of(held.range(from..), *group, also, &asked.bounds);
-            for number in found.words() {
-                if let Some(text) = left.word(number).or_else(|| right.word(number)) {
-                    words.insert(number, text.to_string());
-                }
-            }
-            first = Some(found);
+            first = Some(First::of(held.range(from..), *group, also, &asked.bounds));
         }
         held_steps += 1;
     }
+    for (number, one) in left.words() {
+        if let Some(two) = right.word(*number)
+            && one != two
+        {
+            return Err(Fault::new(format!(
+                "the word {number} is {one:?} in the left and {two:?} in the right, so what one of them says is taken for \
+                 the other"
+            )));
+        }
+    }
+    let told = first.iter().flat_map(First::words).chain(
+        tallies
+            .iter()
+            .flat_map(|tally| &tally.alone)
+            .flat_map(Alone::words),
+    );
+    let words = told
+        .filter_map(|number| {
+            let text = left.word(number).or_else(|| right.word(number))?;
+            Some((number, text.to_string()))
+        })
+        .collect();
     Ok(Report {
+        walk: left.head().steps,
         steps: (left.steps(), right.steps()),
         first,
         ended,
         tallies,
+        is_her_place_given: [left.head(), right.head()]
+            .iter()
+            .any(|head| head.moved_by == MovedBy::Places),
         words,
     })
 }
@@ -207,39 +318,71 @@ impl Tally {
     fn of(group: usize) -> Self {
         Self {
             group,
+            things: 0,
+            steps: 0,
+            empty_in: None,
             differ: 0,
             first: None,
             counts_differ: 0,
             by_fingerprint: 0,
-            asked_by_one: 0,
+            seams: if GROUPS[group].name == ANSWERS_NAME {
+                vec![AskedAt::default(); SEAMS.len()]
+            } else {
+                Vec::new()
+            },
+            alone: None,
             gaps: vec![Gap::default(); GROUPS[group].quantities.len()],
         }
     }
 
-    /// Whether the group is the same in both, counted on.
-    fn judge(&mut self, left: &Step, right: &Step, bounds: &Bounds) -> Result<bool, Fault> {
+    /// Whether the group is the same in both, counted on. `last` is the walk's last step: the day may end in it before she
+    /// takes hers, and then nothing was given.
+    fn judge(
+        &mut self,
+        left: &Step,
+        right: &Step,
+        last: u32,
+        bounds: &Bounds,
+    ) -> Result<bool, Fault> {
         let (one, two) = (&left.groups[self.group], &right.groups[self.group]);
+        let name = GROUPS[self.group].name;
         for (filled, side) in [(one, "left"), (two, "right")] {
             if filled.kept == Kept::Unsaid {
                 return Err(Fault::new(format!(
                     "the {side} does not say {name:?} in step {step}: leave it out with --without {name:?}",
-                    name = GROUPS[self.group].name,
                     step = left.number
                 )));
             }
         }
-        let is_the_same = if one.kept == Kept::Whole && two.kept == Kept::Whole {
-            self.judge_whole(one, two, bounds, left.number)
+        let is_whole = one.kept == Kept::Whole && two.kept == Kept::Whole;
+        let compared_before = self.things;
+        let is_the_same = if name == ANSWERS_NAME {
+            if is_whole {
+                self.judge_questions(one, two, bounds, left.number)
+            } else {
+                self.judge_prints(one, two, left.number)
+            }
         } else {
-            let same = one.things == two.things && one.fingerprint() == two.fingerprint();
-            self.by_fingerprint += u32::from(!same);
-            same
+            self.things += u64::from(one.things.min(two.things));
+            if is_whole {
+                self.judge_whole(one, two, bounds, left.number)
+            } else {
+                one.things == two.things && one.fingerprint() == two.fingerprint()
+            }
         };
+        if self.things > compared_before {
+            self.steps += 1;
+        }
+        let may_be_empty = name == GIVEN_NAME && left.number == last;
+        if one.things == 0 && two.things == 0 && !may_be_empty {
+            self.empty_in = self.empty_in.or(Some(left.number));
+        }
         if !is_the_same {
             self.differ += 1;
             self.first = self.first.or(Some(left.number));
+            self.by_fingerprint += u32::from(!is_whole);
             // How many numbers the answers have hangs on who asked what, which is no difference.
-            if one.things != two.things && GROUPS[self.group].name != ANSWERS_NAME {
+            if one.things != two.things && name != ANSWERS_NAME {
                 self.counts_differ += 1;
             }
         }
@@ -247,30 +390,94 @@ impl Tally {
     }
 
     fn judge_whole(&mut self, one: &Filled, two: &Filled, bounds: &Bounds, step: u32) -> bool {
-        if one.things == two.things && one.bytes == two.bytes {
-            return true;
-        }
-        if GROUPS[self.group].name == ANSWERS_NAME {
-            let laid = answers_beside(self.group, one, two);
-            let mut is_the_same = true;
-            for pair in laid {
-                match pair {
-                    Pair::Both(left, right) => {
-                        is_the_same &= self.judge_thing(one, two, (left, right), bounds, step);
-                    }
-                    Pair::OnlyLeft(_) | Pair::OnlyRight(_) => self.asked_by_one += 1,
-                }
-            }
-            return is_the_same;
-        }
         if one.things != two.things {
             return false;
+        }
+        if one.bytes == two.bytes {
+            return true;
         }
         let mut is_the_same = true;
         for thing in 0..one.things as usize {
             is_the_same &= self.judge_thing(one, two, (thing, thing), bounds, step);
         }
         is_the_same
+    }
+
+    /// The answers of two whole steps, question by question.
+    fn judge_questions(&mut self, one: &Filled, two: &Filled, bounds: &Bounds, step: u32) -> bool {
+        let (left, right) = (questions(&one.bytes), questions(&two.bytes));
+        let mut is_the_same = true;
+        let mut alone = Vec::new();
+        for pair in beside(&left, &right, |one, two| one.question().cmp(two.question())) {
+            match pair {
+                Pair::Both(at, other) => {
+                    let (at, other) = (left[at], right[other]);
+                    self.ask(at.question()[0], pair, step);
+                    for line in lines_beside(at, other) {
+                        is_the_same &= match line {
+                            Pair::Both(at, other) => {
+                                self.judge_thing(one, two, (at, other), bounds, step)
+                            }
+                            Pair::OnlyLeft(_) | Pair::OnlyRight(_) => false,
+                        };
+                    }
+                }
+                Pair::OnlyLeft(at) => {
+                    self.ask(left[at].question()[0], pair, step);
+                    alone.push((true, thing_of(self.group, one, left[at].from)));
+                }
+                Pair::OnlyRight(at) => {
+                    self.ask(right[at].question()[0], pair, step);
+                    alone.push((false, thing_of(self.group, two, right[at].from)));
+                }
+            }
+        }
+        if let Some(all) = &mut self.alone
+            && all.named_in.is_none()
+            && !alone.is_empty()
+        {
+            alone.truncate(TOLD);
+            (all.named, all.named_in) = (alone, Some(step));
+        }
+        is_the_same
+    }
+
+    /// The same by the prints, one of the two not being whole.
+    fn judge_prints(&mut self, one: &Filled, two: &Filled, step: u32) -> bool {
+        let (left, right) = (prints(one), prints(two));
+        let mut is_the_same = true;
+        for pair in beside(&left, &right, |one, two| {
+            one[..WHICH_QUESTION].cmp(&two[..WHICH_QUESTION])
+        }) {
+            match pair {
+                Pair::Both(at, other) => {
+                    is_the_same &= left[at] == right[other];
+                    self.ask(left[at][0], pair, step);
+                }
+                Pair::OnlyLeft(at) => self.ask(left[at][0], pair, step),
+                Pair::OnlyRight(at) => self.ask(right[at][0], pair, step),
+            }
+        }
+        is_the_same
+    }
+
+    /// Counts a question by who asked it.
+    fn ask(&mut self, seam: u8, pair: Pair, step: u32) {
+        let seam = &mut self.seams[usize::from(seam)];
+        match pair {
+            Pair::Both(..) => {
+                seam.both += 1;
+                self.things += 1;
+                return;
+            }
+            Pair::OnlyLeft(_) => seam.only_left += 1,
+            Pair::OnlyRight(_) => seam.only_right += 1,
+        }
+        self.alone.get_or_insert(Alone {
+            first: step,
+            named: Vec::new(),
+            named_in: None,
+        });
     }
 
     fn judge_thing(
@@ -333,13 +540,31 @@ impl First {
             Some(Finding::Extra { right, .. }) => (Some(*right), Some(*right)),
             Some(Finding::ByFingerprint) | None => (None, None),
         };
-        let before = match which {
-            (Some(one), Some(two)) => steps
+        let is_answers = GROUPS[group].name == ANSWERS_NAME;
+        let before = match (which, findings.first()) {
+            // An answer is found again by its question, everything else by its place.
+            ((Some(at), _), Some(finding)) if is_answers => {
+                let has_it = if matches!(finding, Finding::Extra { .. }) {
+                    two
+                } else {
+                    one
+                };
+                let line = which_answer(group, has_it, at);
+                steps
+                    .iter()
+                    .map(|(left, right)| Before {
+                        step: left.number,
+                        left: answer_of(group, left, line),
+                        right: answer_of(group, right, line),
+                    })
+                    .collect()
+            }
+            ((Some(at), Some(other)), _) => steps
                 .iter()
                 .map(|(left, right)| Before {
                     step: left.number,
-                    left: left.thing_of(group, one),
-                    right: right.thing_of(group, two),
+                    left: left.thing_of(group, at),
+                    right: right.thing_of(group, other),
                 })
                 .collect(),
             _ => Vec::new(),
@@ -349,7 +574,11 @@ impl First {
         Self {
             step: left.number,
             group,
-            things: (one.things, two.things),
+            things: if is_answers {
+                (prints(one).len() as u32, prints(two).len() as u32)
+            } else {
+                (one.things, two.things)
+            },
             findings,
             more,
             also: also.to_vec(),
@@ -374,25 +603,48 @@ impl First {
         for before in &self.before {
             values.extend(before.left.iter().chain(&before.right).flatten());
         }
-        values
-            .into_iter()
-            .filter_map(|value| match value {
-                Value::Word(number) => Some(number),
-                _ => None,
-            })
-            .collect()
+        words_among(values)
     }
+}
+
+impl Alone {
+    /// The number of every word it tells of.
+    fn words(&self) -> Vec<u32> {
+        words_among(self.named.iter().flat_map(|(_, thing)| thing).copied())
+    }
+}
+
+fn words_among(values: impl IntoIterator<Item = Value>) -> Vec<u32> {
+    values
+        .into_iter()
+        .filter_map(|value| match value {
+            Value::Word(number) => Some(number),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Which line of which question stands at a place among the answers.
+fn which_answer(group: usize, answers: &Filled, at: usize) -> &[u8] {
+    &bytes_of(group, &answers.bytes, at)[..bytes_before(group, says_which(group))]
+}
+
+/// What a step has at a line of a question, `None` where it is not whole or nobody asked.
+fn answer_of(group: usize, step: &Step, line: &[u8]) -> Option<Vec<Value>> {
+    let answers = &step.groups[group];
+    let lines = if answers.kept == Kept::Whole {
+        answers.things as usize
+    } else {
+        0
+    };
+    (0..lines)
+        .find(|at| which_answer(group, answers, *at) == line)
+        .map(|at| thing_of(group, answers, at))
 }
 
 /// Every thing that differs between two whole groups.
 fn findings(group: usize, one: &Filled, two: &Filled, bounds: &Bounds) -> Vec<Finding> {
     let quantities = GROUPS[group].quantities.len();
-    let thing_of = |filled: &Filled, thing: usize| -> Vec<Value> {
-        let bytes = bytes_of(group, &filled.bytes, thing);
-        (0..quantities)
-            .map(|quantity| value_in(group, bytes, quantity))
-            .collect()
-    };
     let changed = |left: usize, right: usize| -> Vec<(usize, Value, Value)> {
         let (left, right) = (
             bytes_of(group, &one.bytes, left),
@@ -411,7 +663,7 @@ fn findings(group: usize, one: &Filled, two: &Filled, bounds: &Bounds) -> Vec<Fi
     };
     let is_answers = GROUPS[group].name == ANSWERS_NAME;
     let pairs = if is_answers {
-        answers_beside(group, one, two)
+        answers_beside(one, two)
     } else {
         let name = bytes_before(group, says_which(group));
         pair_up(
@@ -430,7 +682,6 @@ fn findings(group: usize, one: &Filled, two: &Filled, bounds: &Bounds) -> Vec<Fi
         match pair {
             Pair::Both(left, right) if changed(left, right).is_empty() => {}
             Pair::Both(left, right) => differ.push((Some(left), Some(right))),
-            Pair::OnlyLeft(_) | Pair::OnlyRight(_) if is_answers => {}
             Pair::OnlyLeft(left) => differ.push((Some(left), None)),
             Pair::OnlyRight(right) => differ.push((None, Some(right))),
         }
@@ -450,11 +701,11 @@ fn findings(group: usize, one: &Filled, two: &Filled, bounds: &Bounds) -> Vec<Fi
         }),
         (Some(left), None) => Some(Finding::Missing {
             left,
-            thing: thing_of(one, left),
+            thing: thing_of(group, one, left),
         }),
         (None, Some(right)) => Some(Finding::Extra {
             right,
-            thing: thing_of(two, right),
+            thing: thing_of(group, two, right),
         }),
         (None, None) => None,
     });
@@ -486,30 +737,30 @@ fn moved_among(
     moved
 }
 
-/// The answers of both, each beside the one to the same question. Both lists stand in the order of those bytes.
-fn answers_beside(group: usize, one: &Filled, two: &Filled) -> Vec<Pair> {
-    let key = bytes_before(group, says_which(group));
-    let (mut left, mut right) = (0, 0);
-    let mut pairs = Vec::new();
-    while left < one.things as usize || right < two.things as usize {
-        let of_left =
-            (left < one.things as usize).then(|| &bytes_of(group, &one.bytes, left)[..key]);
-        let of_right =
-            (right < two.things as usize).then(|| &bytes_of(group, &two.bytes, right)[..key]);
-        let order = match (of_left, of_right) {
-            (Some(one), Some(two)) => one.cmp(two),
-            (Some(_), None) => Ordering::Less,
-            (None, _) => Ordering::Greater,
-        };
-        match order {
-            Ordering::Equal => pairs.push(Pair::Both(left, right)),
-            Ordering::Less => pairs.push(Pair::OnlyLeft(left)),
-            Ordering::Greater => pairs.push(Pair::OnlyRight(right)),
-        }
-        left += usize::from(order != Ordering::Greater);
-        right += usize::from(order != Ordering::Less);
-    }
-    pairs
+/// The lines of the questions that both asked, each beside the same line of the other. What one alone asked is left out.
+fn answers_beside(one: &Filled, two: &Filled) -> Vec<Pair> {
+    let (left, right) = (questions(&one.bytes), questions(&two.bytes));
+    beside(&left, &right, |one, two| one.question().cmp(two.question()))
+        .into_iter()
+        .flat_map(|pair| match pair {
+            Pair::Both(at, other) => lines_beside(left[at], right[other]),
+            Pair::OnlyLeft(_) | Pair::OnlyRight(_) => Vec::new(),
+        })
+        .collect()
+}
+
+/// The lines of one question in both, by their places in the group.
+fn lines_beside(left: Told<'_>, right: Told<'_>) -> Vec<Pair> {
+    beside(left.lines, right.lines, |one, two| {
+        which_line(one).cmp(which_line(two))
+    })
+    .into_iter()
+    .map(|pair| match pair {
+        Pair::Both(one, two) => Pair::Both(left.from + one, right.from + two),
+        Pair::OnlyLeft(one) => Pair::OnlyLeft(left.from + one),
+        Pair::OnlyRight(two) => Pair::OnlyRight(right.from + two),
+    })
+    .collect()
 }
 
 #[cfg(test)]

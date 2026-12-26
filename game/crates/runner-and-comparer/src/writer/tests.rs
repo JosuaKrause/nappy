@@ -1,18 +1,20 @@
 use super::{StepBook, WalkWriter};
+use crate::answers::Question;
 use crate::groups::{GROUPS, place_of};
 use crate::step::{Kept, Step};
-use crate::toy::{LARGE, SMALL, Toy, head, read, recorded, steps};
+use crate::toy::{A_DAY, LARGE, SMALL, Size, Toy, head, read, recorded, steps};
+use ports::StepPart;
 use ports::fingerprint::Value::{self, F32, F64, I32, U8, U32, Word};
 use std::ops::RangeInclusive;
 
-/// A walk of one step, 241, in which every group is empty but those that `tell` tells; `tell` names them in `told`.
+/// A walk of one step in which every group is empty but those that `tell` tells; `tell` names them in `told`.
 fn one_step(
     whole: Vec<RangeInclusive<u32>>,
     told: &[&str],
     tell: impl FnOnce(&mut StepBook),
 ) -> Vec<u8> {
-    let mut to = WalkWriter::new(Vec::new(), &head(), whole).expect("a head");
-    to.step(241, |book| {
+    let mut to = WalkWriter::new(Vec::new(), &head(1), whole).expect("a head");
+    to.step(1, |book| {
         for group in GROUPS.iter().filter(|group| !told.contains(&group.name)) {
             book.does_not_say(group.name);
         }
@@ -20,6 +22,18 @@ fn one_step(
     })
     .expect("a list takes all");
     to.end().expect("a list takes all")
+}
+
+/// A question that an event asks in the events' step.
+fn of<'a>(seam: u8, asked: &'a str, numbers: &'a [f64]) -> Question<'a> {
+    Question {
+        seam,
+        asked_in: StepPart::Events,
+        asker: "event",
+        which: 0,
+        asked,
+        numbers,
+    }
 }
 
 fn step_of(file: &[u8]) -> Step {
@@ -52,13 +66,13 @@ fn a_step_stands_in_the_file_as_the_readme_says() {
         let word = book.word("a");
         book.thing(&[word, word]);
     });
-    let text = head().text().expect("a head");
+    let text = head(1).text().expect("a head");
     let mut wanted = b"NWLK\x01\0\0\0".to_vec();
     wanted.extend(u32::try_from(text.len()).expect("short").to_le_bytes());
     wanted.extend(text.as_bytes());
     // The hash of "a" is 33 * 5381 + 97 = 177,670.
     wanted.extend(b"W\x06\xb6\x02\0\x01\0a");
-    wanted.extend(b"S\xf1\0\0\0");
+    wanted.extend(b"S\x01\0\0\0");
     wanted.extend(b"\x02\x02"); // given, her
     wanted.extend(b"\x01\x01\0\0\0\0\0\x80\x3f\0\0\0\x40\0\0\0\0\0\0\x28\x40"); // camera
     wanted.extend(b"\x02\x02\x02"); // baby, day, orders to her
@@ -101,26 +115,33 @@ fn a_step_that_was_asked_for_is_whole() {
     }
 }
 
-/// A day of 15 minutes at 30 steps a second stays under 20 MB however full its streets are.
+/// The longest day with the fullest streets and 600 questions in each step stays under 45 MB, and without the questions
+/// under 3 MB.
 #[test]
 fn a_full_day_stays_small() {
-    let (short, long) = (
-        recorded(Toy::new(LARGE), 10, vec![]).len(),
-        recorded(Toy::new(LARGE), 20, vec![]).len(),
-    );
-    let a_day = short + (long - short) / 10 * 15 * 60 * 30;
-    assert!(a_day < 20_000_000, "{a_day} bytes");
+    let a_day_of = |size: Size| {
+        let long = |steps| recorded(Toy::new(size), steps, vec![]).len();
+        let (short, long) = (long(10), long(20));
+        short + (long - short) / 10 * A_DAY as usize
+    };
+    let all = a_day_of(LARGE);
+    assert!(all < 45_000_000, "{all} bytes");
+    let unasked = a_day_of(Size {
+        answers: 0,
+        ..LARGE
+    });
+    assert!(unasked < 3_000_000, "{unasked} bytes");
 }
 
 #[test]
 fn a_question_stands_once_and_again_where_its_answer_has_changed() {
-    let file = one_step(steps(241, 241), &["answers"], |book| {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(3, "sees", &[2.0, 5.0], &[1.0]);
-        book.answer(3, "sees", &[2.0, 5.0], &[1.0]);
-        book.answer(1, "step", &[1.0], &[7.5, 8.5]);
-        book.answer(3, "sees", &[2.0, 5.0], &[0.0]);
-        book.answer(1, "path", &[], &[]);
+        book.answer(&of(3, "sees", &[2.0, 5.0]), &[1.0]);
+        book.answer(&of(3, "sees", &[2.0, 5.0]), &[1.0]);
+        book.answer(&of(1, "step", &[1.0]), &[7.5, 8.5]);
+        book.answer(&of(3, "sees", &[2.0, 5.0]), &[0.0]);
+        book.answer(&of(1, "path", &[]), &[]);
     });
     let step = step_of(&file);
     let mut said: Vec<(u8, u8, u32, f64)> = Vec::new();
@@ -128,6 +149,9 @@ fn a_question_stands_once_and_again_where_its_answer_has_changed() {
         let thing = step.thing("answers", thing).expect("it is whole");
         let [
             U8(seam),
+            Word(_),
+            Word(_),
+            U32(_),
             Word(_),
             F64(_),
             F64(_),
@@ -162,10 +186,10 @@ fn a_question_stands_once_and_again_where_its_answer_has_changed() {
 
 #[test]
 fn an_answer_that_only_got_longer_has_changed() {
-    let file = one_step(steps(241, 241), &["answers"], |book| {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(1, "path", &[1.0], &[7.0]);
-        book.answer(1, "path", &[1.0], &[7.0, 8.0]);
+        book.answer(&of(1, "path", &[1.0]), &[7.0]);
+        book.answer(&of(1, "path", &[1.0]), &[7.0, 8.0]);
     });
     assert_eq!(step_of(&file).things("answers"), 2 + 3);
 }
@@ -173,13 +197,13 @@ fn an_answer_that_only_got_longer_has_changed() {
 /// What was asked in one step is asked anew in the next, whatever the answer was.
 #[test]
 fn a_question_stands_in_every_step_that_asks_it() {
-    let mut to = WalkWriter::new(Vec::new(), &head(), vec![]).expect("a head");
+    let mut to = WalkWriter::new(Vec::new(), &head(9), vec![]).expect("a head");
     for step in 1..=2 {
         let tell = |book: &mut StepBook| {
             for group in &GROUPS {
                 book.begin(group.name);
             }
-            book.answer(1, "path", &[1.0], &[7.0]);
+            book.answer(&of(1, "path", &[1.0]), &[7.0]);
         };
         to.step(step, tell).expect("a list takes all");
     }
@@ -187,31 +211,31 @@ fn a_question_stands_in_every_step_that_asks_it() {
     let mut walk = read("a file", &file).expect("a head");
     let mut step = Step::default();
     while walk.next(&mut step).expect("it is sound") {
-        assert_eq!(step.things("answers"), 2, "step {}", step.number());
+        assert_eq!(step.things("answers"), 1, "step {}", step.number());
     }
 }
 
 #[test]
 fn a_question_of_six_numbers_is_written_as_it_is() {
-    let file = one_step(steps(241, 241), &["answers"], |book| {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(1, "path", &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], &[]);
+        book.answer(&of(1, "path", &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]), &[]);
     });
     let thing = step_of(&file).thing("answers", 0).expect("it is whole");
-    assert_eq!(thing[2..8], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0].map(F64));
+    assert_eq!(thing[5..11], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0].map(F64));
 }
 
 #[test]
 fn a_long_question_is_told_from_another_by_its_last_number_too() {
     let numbers = |last: f64| [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, last];
-    let file = one_step(steps(241, 241), &["answers"], |book| {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(1, "walk", &numbers(7.0), &[1.0]);
-        book.answer(1, "walk", &numbers(8.0), &[0.0]);
+        book.answer(&of(1, "walk", &numbers(7.0)), &[1.0]);
+        book.answer(&of(1, "walk", &numbers(8.0)), &[0.0]);
     });
     let step = step_of(&file);
     assert_eq!(step.things("answers"), 4);
-    let turns = (0..4).map(|thing| step.thing("answers", thing).expect("whole")[8]);
+    let turns = (0..4).map(|thing| step.thing("answers", thing).expect("whole")[11]);
     assert!(turns.into_iter().all(|turn| turn == U8(0)), "two questions");
 }
 
@@ -262,10 +286,10 @@ fn a_word_has_a_text() {
 }
 
 #[test]
-#[should_panic(expected = "the step after 241")]
+#[should_panic(expected = "the step after 1")]
 fn no_step_is_skipped() {
-    let mut to = WalkWriter::new(Vec::new(), &head(), vec![]).expect("a head");
-    for step in [241, 243] {
+    let mut to = WalkWriter::new(Vec::new(), &head(9), vec![]).expect("a head");
+    for step in [1, 3] {
         let tell = |book: &mut StepBook| {
             for group in &GROUPS {
                 book.does_not_say(group.name);
@@ -277,15 +301,62 @@ fn no_step_is_skipped() {
 
 #[test]
 fn the_answers_stand_in_the_order_of_their_bytes() {
-    let file = one_step(steps(241, 241), &["answers"], |book| {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
         for number in [3.0, -1.0, 2.0, 0.5] {
-            book.answer(1, "step", &[number], &[number]);
+            book.answer(&of(1, "step", &[number]), &[number]);
         }
     });
     let step = step_of(&file);
     let bytes = &step.groups[place_of("answers")].bytes;
-    let things: Vec<&[u8]> = bytes.chunks(66).collect();
+    let things: Vec<&[u8]> = bytes.chunks(78).collect();
     assert_eq!(things.len(), 8);
     assert!(things.is_sorted());
+}
+
+/// The place 0 and the place -0 are one, so they ask the same; an answer of -0 is another than one of 0.
+#[test]
+fn the_two_zeros_ask_the_same_and_answer_differently() {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
+        book.begin("answers");
+        book.answer(&of(1, "path", &[0.0]), &[0.0]);
+        book.answer(&of(1, "path", &[-0.0]), &[0.0]);
+        book.answer(&of(1, "path", &[-0.0]), &[-0.0]);
+    });
+    let step = step_of(&file);
+    let turns: Vec<_> = (0..step.things("answers"))
+        .map(|thing| step.thing("answers", thing).expect("it is whole")[11])
+        .collect();
+    assert_eq!(turns, [U8(0), U8(0), U8(1), U8(1)]);
+    let long = |last: f64| [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, last];
+    let file = one_step(steps(1, 1), &["answers"], |book| {
+        book.begin("answers");
+        book.answer(&of(1, "walk", &long(0.0)), &[1.0]);
+        book.answer(&of(1, "walk", &long(-0.0)), &[1.0]);
+    });
+    assert_eq!(step_of(&file).things("answers"), 2, "also in a long one");
+}
+
+/// Its number is Godot's own `hash([1.0, 2.0])`, of a list of floats, behind the first five.
+#[test]
+fn the_rest_of_a_long_question_is_one_number() {
+    let file = one_step(steps(1, 1), &["answers"], |book| {
+        book.begin("answers");
+        book.answer(&of(1, "walk", &[1.0, 2.0, 3.0, 4.0, 5.0, 1.0, 2.0]), &[]);
+    });
+    let thing = step_of(&file).thing("answers", 0).expect("it is whole");
+    assert_eq!(
+        thing[5..11],
+        [1.0, 2.0, 3.0, 4.0, 5.0, 188_094_798.0].map(F64)
+    );
+}
+
+#[test]
+#[should_panic(expected = "there is no seam 7")]
+fn there_are_seven_seams() {
+    one_step(vec![], &["answers"], |book| {
+        book.begin("answers");
+        book.answer(&of(6, "may_take", &[]), &[]);
+        book.answer(&of(7, "may_take", &[]), &[]);
+    });
 }

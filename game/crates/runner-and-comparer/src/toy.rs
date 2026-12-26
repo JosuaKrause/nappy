@@ -6,10 +6,10 @@ use crate::groups::place_of;
 use crate::head::{Head, MovedBy};
 use crate::runner::{Game, Given, GivenHer};
 use crate::writer::{StepBook, WalkWriter};
-use crate::{GROUPS, WalkReader, draws_between};
+use crate::{GROUPS, Question, WalkReader, draws_between};
 use base::{Random, Vec2};
-use ports::HerKeys;
 use ports::fingerprint::Value::{self, F32, F64, I32, U8, U32, Word};
+use ports::{HerKeys, StepPart};
 use std::ops::RangeInclusive;
 
 /// The words the toy has for things.
@@ -55,11 +55,15 @@ pub const LARGE: Size = Size {
 pub struct Said {
     groups: Vec<Vec<Vec<Value>>>,
     answers: Vec<Answer>,
+    unsaid: Vec<&'static str>,
 }
 
 #[derive(Clone, Debug)]
 pub struct Answer {
     pub seam: u8,
+    pub asked_in: StepPart,
+    pub asker: &'static str,
+    pub which: u32,
     pub asked: &'static str,
     pub question: Vec<f64>,
     pub answer: Vec<f64>,
@@ -68,6 +72,10 @@ pub struct Answer {
 impl Said {
     pub fn of(&mut self, group: &str) -> &mut Vec<Vec<Value>> {
         &mut self.groups[place_of(group)]
+    }
+
+    pub fn does_not_say(&mut self, group: &'static str) {
+        self.unsaid.push(group);
     }
 
     pub fn answers(&mut self) -> &mut Vec<Answer> {
@@ -81,6 +89,8 @@ pub struct Toy<'a> {
     size: Size,
     step: u32,
     ends_at: Option<u32>,
+    /// The day ends before she takes the last step.
+    ends_before_her: bool,
     chance: Random,
     seed: i64,
     her: Vec2,
@@ -95,6 +105,7 @@ impl<'a> Toy<'a> {
             size,
             step: 0,
             ends_at: None,
+            ends_before_her: false,
             chance: Random::new(0),
             seed: 0,
             her: Vec2::new(100.0, 100.0),
@@ -118,6 +129,12 @@ impl<'a> Toy<'a> {
         self
     }
 
+    /// The same, in a part of the step before hers: nothing is given in it.
+    pub fn ends_before_her_at(mut self, step: u32) -> Self {
+        self.ends_before_her = true;
+        self.ends_at(step)
+    }
+
     /// Makes what it would say, to tell what the toy costs from what writing does.
     pub fn say_to_nobody(&self) {
         std::hint::black_box(self.said());
@@ -127,7 +144,9 @@ impl<'a> Toy<'a> {
         let mut said = Said {
             groups: vec![Vec::new(); GROUPS.len()],
             answers: Vec::new(),
+            unsaid: Vec::new(),
         };
+        let is_given = !(self.ends_before_her && self.ends_at == Some(self.step));
         let word = |at: usize| {
             Word(u32::try_from(base::hash::hash_text(WORDS[at])).expect("a hash has 32 bits"))
         };
@@ -150,6 +169,9 @@ impl<'a> Toy<'a> {
             F32(her.y),
             F64(12.0),
         ]];
+        if !is_given {
+            said.of("given").clear();
+        }
         *said.of("her") = vec![vec![
             F32(her.x),
             F32(her.y),
@@ -240,7 +262,11 @@ impl<'a> Toy<'a> {
         *said.of("draws") = vec![vec![word(5), U32(drawn)]];
         said.answers = (0..self.size.answers)
             .map(|at| Answer {
-                seam: 3,
+                // The two seams at which every walk asks.
+                seam: if at % 2 == 0 { 3 } else { 0 },
+                asked_in: StepPart::Events,
+                asker: "event",
+                which: at as u32,
                 asked: "sees",
                 question: vec![at as f64, step],
                 answer: vec![1.0],
@@ -268,6 +294,9 @@ impl Game for Toy<'_> {
 
     fn step(&mut self, given: &Given) -> bool {
         self.step += 1;
+        if self.ends_before_her && self.ends_at == Some(self.step) {
+            return false;
+        }
         self.given = *given;
         self.her = match given.her {
             Some(GivenHer { place, .. }) => place,
@@ -289,6 +318,10 @@ impl Game for Toy<'_> {
         }
         let said = self.said();
         for (group, things) in GROUPS.iter().zip(&said.groups) {
+            if said.unsaid.contains(&group.name) {
+                book.does_not_say(group.name);
+                continue;
+            }
             book.begin(group.name);
             for thing in things {
                 book.thing(thing);
@@ -296,12 +329,24 @@ impl Game for Toy<'_> {
         }
         // The answers are the last of the groups.
         for one in &said.answers {
-            book.answer(one.seam, one.asked, &one.question, &one.answer);
+            let question = Question {
+                seam: one.seam,
+                asked_in: one.asked_in,
+                asker: one.asker,
+                which: one.which,
+                asked: one.asked,
+                numbers: &one.question,
+            };
+            book.answer(&question, &one.answer);
         }
     }
 }
 
-pub fn head() -> Head {
+/// The steps of a whole day, whose clock runs `Tuning.DAY_LENGTH_SECONDS`, at 30 a second.
+pub const A_DAY: u32 = 210 * 30;
+
+/// The head of a walk of so many steps.
+pub fn head(steps: u32) -> Head {
     Head {
         walk: "day-06".to_string(),
         game: "old".to_string(),
@@ -309,6 +354,7 @@ pub fn head() -> Head {
         seed: 4242,
         day: 6,
         steps_a_second: 30,
+        steps,
         settings: "-".to_string(),
         run: "-".to_string(),
     }
@@ -326,9 +372,9 @@ pub fn keys_at(step: u32) -> HerKeys {
     }
 }
 
-/// A walk of `steps` steps as the toy records it.
+/// A walk of `steps` steps as the toy records it; one whose day ends sooner is shorter than its head says.
 pub fn recorded(mut toy: Toy<'_>, steps: u32, whole: Vec<RangeInclusive<u32>>) -> Vec<u8> {
-    let head = head();
+    let head = head(steps);
     toy.begin(&head).expect("it knows no setting");
     let mut to = WalkWriter::new(Vec::new(), &head, whole).expect("a head");
     for step in 1..=steps {
