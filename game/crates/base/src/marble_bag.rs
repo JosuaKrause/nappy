@@ -1,5 +1,6 @@
 //! Replaces `src/city/marble_bag.gd`.
 
+use crate::floats::roundi;
 use crate::{OrderedMap, Random};
 
 /// A random outcome drawn from a bag of marbles rather than rolled (PLAYTEST-125).
@@ -38,18 +39,43 @@ impl<T: Clone + PartialEq> MarbleBag<T> {
     /// `ordinary` fills every bag that is not put in front, and `pre_bag`, when it holds any marble, is drawn from
     /// first. `seed` is the bag's own stream.
     pub fn new(pre_bag: &[T], ordinary: &[T], seed: i64) -> Self {
-        todo!()
+        Self {
+            ordinary: ordinary.to_vec(),
+            queue: if pre_bag.is_empty() {
+                Vec::new()
+            } else {
+                vec![pre_bag.to_vec()]
+            },
+            random: Random::new(seed),
+            picked: None,
+            drawn: 0,
+        }
     }
 
     /// The marble the next draw takes, or `None` where there is no ordinary set to fill a bag with. The bag stays as it
     /// is but for the choice, which the next draw keeps.
     pub fn peek(&mut self) -> Option<T> {
-        todo!()
+        if self.queue.is_empty() {
+            if self.ordinary.is_empty() {
+                return None;
+            }
+            self.queue.push(self.ordinary.clone());
+        }
+        let picked = match self.picked {
+            Some(picked) => picked,
+            None => self.random_place(self.queue[0].len()),
+        };
+        self.picked = Some(picked);
+        Some(self.queue[0][picked].clone())
     }
 
     /// The next marble, taken out of its bag, or `None` where there is none (which counts as no draw).
     pub fn draw(&mut self) -> Option<T> {
-        todo!()
+        let marble = self.peek()?;
+        let picked = self.picked.take()?;
+        self.take_out(picked);
+        self.drawn += 1;
+        Some(marble)
     }
 
     /// Marbles drawn so far.
@@ -59,14 +85,18 @@ impl<T: Clone + PartialEq> MarbleBag<T> {
 
     /// Whether the last draw took the last marble of the last bag waiting.
     pub fn ran_empty(&self) -> bool {
-        todo!()
+        self.drawn > 0 && self.queue.is_empty()
     }
 
     /// Puts a bag of `size` in front: the `ensured` marbles, and the rest taken at random out of the bags that wait, the
     /// one being drawn from first and the ordinary set after it. Each marble taken leaves its bag for good, so what a
     /// rig brings forward is not met a second time.
     pub fn rig(&mut self, ensured: &[T], size: usize) {
-        todo!()
+        let mut bag = ensured.to_vec();
+        bag.extend(self.take_from_the_waiting(size.saturating_sub(ensured.len())));
+        if !bag.is_empty() {
+            self.queue.insert(0, bag);
+        }
     }
 
     /// The marbles in the bag being drawn from.
@@ -76,12 +106,48 @@ impl<T: Clone + PartialEq> MarbleBag<T> {
 
     /// Draws `count` marbles and throws them away: how a bag is brought back to where a run left it.
     pub fn skip(&mut self, count: i64) {
-        todo!()
+        for _ in 0..count {
+            self.draw();
+        }
     }
 
     /// Marbles still in the bag being drawn from.
     pub fn left(&self) -> usize {
         self.bag_in_front().len()
+    }
+
+    /// `count` marbles at random out of the bags that wait, fewer where they run out. The choice `peek()` made is
+    /// forgotten.
+    fn take_from_the_waiting(&mut self, count: usize) -> Vec<T> {
+        self.picked = None;
+        let mut taken = Vec::new();
+        // The fill an empty queue starts with is not the extra one, so such a queue may be filled twice.
+        let mut fills_left = if self.queue.is_empty() { 2 } else { 1 };
+        while taken.len() < count {
+            if self.queue.is_empty() {
+                if fills_left == 0 || self.ordinary.is_empty() {
+                    break;
+                }
+                self.queue.push(self.ordinary.clone());
+                fills_left -= 1;
+            }
+            let place = self.random_place(self.queue[0].len());
+            taken.push(self.take_out(place));
+        }
+        taken
+    }
+
+    /// The marble at `place` of the bag in front, which goes with its last marble.
+    fn take_out(&mut self, place: usize) -> T {
+        let marble = self.queue[0].remove(place);
+        if self.queue[0].is_empty() {
+            self.queue.remove(0);
+        }
+        marble
+    }
+
+    fn random_place(&mut self, len: usize) -> usize {
+        self.random.randi_range(0, len as i64 - 1) as usize
     }
 }
 
@@ -94,5 +160,16 @@ pub fn in_proportion<T: Clone + Eq + std::hash::Hash>(
     marbles_per_weight: f64,
     counts: &OrderedMap<T, i64>,
 ) -> Vec<T> {
-    todo!()
+    let mut marbles = Vec::new();
+    for (kind, weight) in weights.iter() {
+        let count = match counts.get(kind) {
+            Some(count) => *count,
+            None => roundi(weight * marbles_per_weight).max(1),
+        };
+        marbles.extend((0..count).map(|_| kind.clone()));
+    }
+    marbles
 }
+
+#[cfg(test)]
+mod tests;
