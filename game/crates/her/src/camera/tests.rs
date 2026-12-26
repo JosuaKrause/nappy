@@ -43,7 +43,7 @@ fn put_down_it_stands_on_her_until_her_first_step() {
     let mut camera = camera();
     walk(&mut camera, HOME, EAST, 50);
     camera.put_down(HOME);
-    assert_eq!((camera.place(), camera.margin()), (HOME, MARGIN_FLOOR));
+    assert_eq!((camera.place(), camera.margin()), (HOME, 6.5));
     let turning = Followed {
         went: Vec2::ZERO,
         has_stepped: false,
@@ -207,4 +207,35 @@ fn a_scene_can_begin_with_the_lead_at_rest() {
     camera.note();
     let lead = camera.place() - HOME;
     assert!(lead.y() < -tuning::CAMERA_LOOK_AHEAD_UP, "{lead:?}");
+}
+
+#[test]
+fn down_the_screen_it_leads_her_by_seven_tenths_of_what_it_does_across() {
+    let at_rest = |way: Vec2| {
+        let mut camera = camera();
+        camera.rest_the_lead(&going(HOME, way));
+        camera.note();
+        camera.place() - HOME
+    };
+    let (across, down) = (at_rest(EAST).x(), at_rest(NORTH * -1.0).y());
+    assert!((down - across * 0.7).abs() < 0.001, "{down} of {across}");
+}
+
+/// Under three tenths of her walk she is not going a way: the lead stays the one she has standing.
+#[test]
+fn only_from_three_tenths_of_her_walk_on_does_the_lead_grow() {
+    let led = |share: f64| {
+        let mut camera = camera();
+        let her = Followed {
+            went: EAST * tuning::WALK_SPEED * share,
+            ..going(HOME, EAST)
+        };
+        for _ in 0..300 {
+            step(&mut camera, &her);
+        }
+        camera.place().x() - HOME.x()
+    };
+    let standing = led(0.0);
+    assert!((led(0.29) - standing).abs() < 0.01, "{}", led(0.29));
+    assert!(led(0.31) > standing + 30.0, "{}", led(0.31));
 }

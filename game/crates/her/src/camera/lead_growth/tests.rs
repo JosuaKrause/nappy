@@ -75,3 +75,45 @@ fn forgotten_it_begins_anew() {
     growth.forget();
     assert_eq!(growth.offset(), Vec2::ZERO);
 }
+
+/// How long her walk takes over `px`.
+fn walking(px: f64) -> f64 {
+    px / tuning::WALK_SPEED
+}
+
+/// Half grown: gone east for 138 of the 276 px it is whole after.
+fn half_grown() -> LeadGrowth {
+    let mut growth = growing();
+    growth.step(EAST, walking(138.0));
+    growth
+}
+
+#[test]
+fn a_way_is_let_go_in_the_time_of_138_px_of_her_walk() {
+    let mut let_go = growing();
+    let_go.step(EAST, walking(276.0));
+    let_go.step(Vec2::ZERO, walking(69.0));
+    let left = let_go.offset().distance_to(half_grown().offset());
+    assert!(left < 0.01, "{left}");
+}
+
+#[test]
+fn nothing_drains_until_she_has_gone_another_way_for_four_tenths_of_a_second() {
+    let mut growth = half_grown();
+    let before = growth.offset();
+    growth.step(Vec2::ZERO, 0.39);
+    assert_eq!(growth.offset(), before);
+    growth.step(Vec2::ZERO, 0.02);
+    assert!(growth.offset().x() < before.x());
+}
+
+#[test]
+fn ten_degrees_either_side_is_still_the_way_she_goes() {
+    let gone = |degrees: f64| {
+        let mut growth = half_grown();
+        growth.step(EAST.rotated(degrees * std::f64::consts::PI / 180.0), 0.1);
+        growth.offset() != half_grown().offset()
+    };
+    assert!(gone(9.0) && gone(-9.0));
+    assert!(!gone(11.0) && !gone(-11.0));
+}
