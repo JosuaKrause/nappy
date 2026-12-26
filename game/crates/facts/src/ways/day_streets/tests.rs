@@ -1,8 +1,18 @@
 //! What a day's streets answer: the escape's walk, the streets a fire may be on, and the closures in words.
 
 use super::*;
+use crate::EventPlan;
 use crate::map::today::drawn::{game_lattice, streets};
-use base::Vec2;
+use base::{Disc, GroundShape, Vec2};
+use rows::{BodySpec, EventDraft};
+use std::rc::Rc;
+
+/// A body that reaches `radius` from its middle, put down at `at`.
+fn body(radius: f64, at: Vec2) -> EventPlan {
+    let mut draft = EventDraft::new("", &Rc::new(game_lattice()));
+    draft.body = BodySpec::solid(GroundShape::point(radius));
+    EventPlan::new(&draft.build(), at, &[])
+}
 
 fn segment(x: i32, y: i32, runs_across: bool) -> Segment {
     Segment::new(&game_lattice(), Cell::new(x, y), runs_across)
@@ -113,5 +123,33 @@ fn a_new_region_plan_takes_the_siting_region_with_it() {
     assert_eq!(
         day.siting_region().walled_alleys,
         [CellRect::new(4, 4, 2, 8)]
+    );
+}
+
+#[test]
+fn the_siting_region_holds_the_walls_bodies_and_then_the_doors() {
+    let draft = streets(&game_lattice());
+    let wall = Vec2::new(336.0, 112.0);
+    let first_door = Vec2::new(656.0, 304.0);
+    let second_door = Vec2::new(720.0, 304.0);
+    let mut plan = RegionPlan::new();
+    plan.add_door_plan(body(18.0, first_door));
+    plan.add_door_plan(body(24.0, second_door));
+    plan.add_wall_plan(body(40.0, wall));
+    let day = DayStreets::new(
+        draft.so_far(),
+        escape(&[], &[]),
+        None,
+        plan,
+        Vec::new(),
+        FireStreets::default(),
+    );
+    assert_eq!(
+        day.siting_region().discs,
+        [
+            Disc::new(wall, 40.0),
+            Disc::new(first_door, 18.0),
+            Disc::new(second_door, 24.0),
+        ]
     );
 }

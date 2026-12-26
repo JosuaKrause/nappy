@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::map::today::drawn::{game_lattice, houses, streets};
-use base::{StreetSizes, Vec2};
+use base::{Rect, StreetSide, StreetSizes, Vec2};
 
 const AT: Cell = Cell::new(3, 4);
 
@@ -102,6 +102,19 @@ fn a_tree_on_its_ground_keeps_a_crane_away_and_one_beside_it_does_not() {
     assert!(!RoadClosure::takes_a_crane(draft.laid(), &segment));
     plant(&mut draft, &lattice, middle + Vec2::new(300.0, -96.0));
     assert!(RoadClosure::takes_a_crane(draft.laid(), &segment));
+}
+
+#[test]
+fn a_fixtures_foot_on_its_ground_keeps_a_crane_away() {
+    let lattice = game_lattice();
+    let segment = street(&lattice, true);
+    let mut draft = city(&lattice);
+    let middle = RoadClosure::of_a_street(ClosureKind::Crane, segment).cause_center(draft.laid());
+    let foot = Rect::at(middle + Vec2::new(100.0, -100.0), Vec2::new(8.0, 8.0));
+    let side = StreetSide::new(&lattice, segment.key(), 0);
+    let lamp = Fixture::on_a_side(FixtureKind::StreetLamp, foot, &side, Cell::RIGHT);
+    draft.lay_fixtures(CityFixtures::new(&[lamp], lattice.grid()));
+    assert!(!RoadClosure::takes_a_crane(draft.laid(), &segment));
 }
 
 #[test]
