@@ -32,19 +32,28 @@ pub fn fixtures_for(
     lessons: &dyn LessonRoutes,
     sizes: &PictureSizes,
 ) -> CityFixtures {
+    with_corners_walked(city, &corners_of_the_first_walks(lessons), sizes)
+}
+
+/// The same, with the tiles the first walks go round given.
+fn with_corners_walked(
+    city: CityNow<'_>,
+    walked: &OrderedSet<Cell>,
+    sizes: &PictureSizes,
+) -> CityFixtures {
     let kinds = fixture_kinds::laid();
     let planted = trees::planted(city, sizes);
     let mut standing = Vec::new();
     if kinds.contains(&Kind::StreetTree) {
         standing.extend(planted.iter().cloned());
     }
-    standing.extend(laid_on(city, lessons, &planted, &kinds));
+    standing.extend(laid_on(city, walked, &planted, &kinds));
     CityFixtures::new(&standing, city.grid())
 }
 
 fn laid_on(
     city: CityNow<'_>,
-    lessons: &dyn LessonRoutes,
+    walked: &OrderedSet<Cell>,
     planted: &[Fixture],
     kinds: &[Kind],
 ) -> Vec<Fixture> {
@@ -53,7 +62,7 @@ fn laid_on(
         return found;
     }
     if kinds.contains(&Kind::StreetLamp) {
-        found.extend(lamps_at_crossings(city, lessons));
+        found.extend(lamps_at_crossings(city, walked));
     }
     if kinds.contains(&Kind::TrafficLight) {
         found.extend(traffic_lights(city));
@@ -275,9 +284,8 @@ fn add_a_lamp(
 
 /// At most one lamp at each junction of two ordinary streets, on a corner between two of its arms that no first lesson
 /// walks round.
-fn lamps_at_crossings(city: CityNow<'_>, lessons: &dyn LessonRoutes) -> Vec<Fixture> {
+fn lamps_at_crossings(city: CityNow<'_>, walked: &OrderedSet<Cell>) -> Vec<Fixture> {
     let mut found = Vec::new();
-    let walked = corners_of_the_first_walks(lessons);
     let count = StreetNetwork::junction_count();
     for y in 0..count.y {
         for x in 0..count.x {
@@ -285,7 +293,7 @@ fn lamps_at_crossings(city: CityNow<'_>, lessons: &dyn LessonRoutes) -> Vec<Fixt
             if !is_ordinary(city, junction) {
                 continue;
             }
-            let corners = corners_for_a_lamp(city, junction, &walked);
+            let corners = corners_for_a_lamp(city, junction, walked);
             if corners.is_empty() {
                 continue;
             }

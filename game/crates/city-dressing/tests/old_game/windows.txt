@@ -1,0 +1,957 @@
+house 0 7 1 1|0,0,0 1,0,0 2,0,0 3,0,0 5,0,2 6,0,1|
+then 0 0 4196908895
+window 0 0,0 window_lit_living_books_mirrored window_dark_living_books_mirrored 0,0 0
+window 0 1,0 window_lit_living_lamp_mirrored window_dark_living_lamp_mirrored 0,0 0
+window 0 2,0 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,0 0
+window 0 3,0 window_lit_bathroom_towels window_dark_bathroom_towels 3,0 0
+window 0 5,0 window_lit_living_lamp window_dark_living_lamp 5,0 0
+window 0 6,0 window_lit_living_books window_dark_living_books 5,0 0
+movers 0 2,0:2 3,0:5
+east 0 
+pieces 0 2,0 27 2032758084
+pieces 0 3,0 27 4235992866
+house 1 7 6 1|0,0,0 1,0,1 2,0,0 4,0,0 5,0,2 6,0,2 0,1,0 1,1,0 2,1,0 3,1,2 4,1,2 5,1,0 6,1,0 0,2,1 1,2,0 2,2,2 3,2,0 5,2,2 6,2,1 0,3,2 2,3,0 3,3,0 4,3,0 5,3,0 6,3,0 0,4,1 1,4,2 2,4,0 3,4,1 4,4,0 5,4,0 6,4,2 0,5,1 1,5,0 2,5,0 3,5,0 4,5,0 5,5,0 6,5,0|0,3 2,0
+then 1 0 3401089771
+window 1 0,0 window_lit_cat window_dark_cat 0,0 0
+window 1 1,0 window_lit_drawn window_dark_drawn 1,0 0
+window 1 2,0 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,0 0
+window 1 4,0 window_lit_bathroom_shower window_dark_bathroom_shower 4,0 0
+window 1 5,0 window_lit_blind window_dark_blind 5,0 0
+window 1 6,0 window_lit_shutters window_dark_shutters 6,0 0
+window 1 0,1 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,1 0
+window 1 1,1 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,1 0
+window 1 2,1 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,1 0
+window 1 3,1 window_lit_kitchen_stove window_dark_kitchen_stove 3,1 0
+window 1 4,1 window_lit_bathroom_mirror window_dark_bathroom_mirror 4,1 0
+window 1 5,1 window_lit_flowers window_dark_flowers 5,1 0
+window 1 6,1 window_lit_cat window_dark_cat 6,1 0
+window 1 0,2 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,2 0
+window 1 1,2 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 0,2 0
+window 1 2,2 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,2 0
+window 1 3,2 window_lit_kitchen_table window_dark_kitchen_table 3,2 0
+window 1 5,2 window_lit_bedroom_drawers window_dark_bedroom_drawers 5,2 0
+window 1 6,2 window_lit_bedroom_bed window_dark_bedroom_bed 5,2 0
+window 1 0,3 window_lit_cat window_dark_cat 0,3 0
+window 1 2,3 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 2,3 0
+window 1 3,3 window_lit_bathroom_mirror window_dark_bathroom_mirror 3,3 0
+window 1 4,3 window_lit_bathroom_washing window_dark_bathroom_washing 4,3 0
+window 1 5,3 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 5,3 0
+window 1 6,3 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 5,3 0
+window 1 0,4 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,4 0
+window 1 1,4 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,4 0
+window 1 2,4 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,4 0
+window 1 3,4 window_lit_kitchen_table window_dark_kitchen_table 3,4 0
+window 1 4,4 window_lit_bathroom_mirror window_dark_bathroom_mirror 4,4 0
+window 1 5,4 window_lit_bedroom_drawers window_dark_bedroom_drawers 5,4 0
+window 1 6,4 window_lit_bedroom_bed window_dark_bedroom_bed 5,4 0
+window 1 0,5 window_lit_living_shelves window_dark_living_shelves 0,5 0
+window 1 1,5 window_lit_living_doorway window_dark_living_doorway 0,5 0
+window 1 2,5 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,5 0
+window 1 3,5 window_lit_kitchen_stove window_dark_kitchen_stove 3,5 0
+window 1 4,5 window_lit_bathroom_shower window_dark_bathroom_shower 4,5 0
+window 1 5,5 window_lit_living_lamp window_dark_living_lamp 5,5 0
+window 1 6,5 window_lit_living_books window_dark_living_books 5,5 0
+movers 1 0,1:0 1,1:0 2,1:2 0,2:4 1,2:4 5,3:4 6,3:4 4,3:2 2,4:2 5,5:3 6,5:3 3,5:1 2,0:5
+east 1 3,4 5,3
+pieces 1 0,1 27 1042158532
+pieces 1 1,1 27 1320788822
+pieces 1 2,1 27 186554184
+pieces 1 0,2 27 4235992866
+pieces 1 1,2 27 4235992866
+pieces 1 5,3 27 4235992866
+pieces 1 6,3 27 4235992866
+pieces 1 4,3 27 3247449076
+pieces 1 2,4 27 3447612978
+pieces 1 5,5 27 4235992866
+pieces 1 6,5 27 2330858420
+pieces 1 3,5 27 712407710
+pieces 1 2,0 27 4235992866
+house 2 4 6 1|2,0,1 0,1,0 1,1,0 2,1,0 1,2,1 2,2,0 3,2,0 0,3,0 1,3,0 2,3,2 3,3,0 0,4,1 1,4,1 2,4,0 3,4,0 0,5,1 1,5,0 2,5,0 3,5,0|0,4 4,5 5,3
+then 2 2 996234098
+window 2 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
+window 2 0,1 window_lit_cat window_dark_cat 0,1 0
+window 2 1,1 window_lit_cooler window_dark_cooler 1,1 0
+window 2 2,1 window_lit_blind window_dark_blind 2,1 0
+window 2 1,2 window_lit_blind window_dark_blind 1,2 0
+window 2 2,2 window_lit_kitchen_stove window_dark_kitchen_stove 2,2 0
+window 2 3,2 window_lit_bathroom_towels window_dark_bathroom_towels 3,2 0
+window 2 0,3 window_lit_drawn window_dark_drawn 0,3 0
+window 2 1,3 window_lit_cooler window_dark_cooler 1,3 0
+window 2 2,3 window_lit_bathroom_mirror window_dark_bathroom_mirror 2,3 0
+window 2 3,3 window_lit_bathroom_washing window_dark_bathroom_washing 3,3 0
+window 2 0,4 window_lit_blind window_dark_blind 0,4 0
+window 2 1,4 window_lit_cooler window_dark_cooler 1,4 0
+window 2 2,4 window_lit_kitchen_stove window_dark_kitchen_stove 2,4 0
+window 2 3,4 window_lit_bathroom_mirror window_dark_bathroom_mirror 3,4 0
+window 2 0,5 window_lit_shutters window_dark_shutters 0,5 0
+window 2 1,5 window_lit_cooler window_dark_cooler 1,5 0
+window 2 2,5 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 2,5 0
+window 2 3,5 window_lit_bathroom_washing window_dark_bathroom_washing 3,5 0
+movers 2 2,2:1 3,3:2 2,4:1 3,5:2 3,2:5
+east 2 3,2 5,2 2,5
+pieces 2 2,2 27 1639547920
+pieces 2 3,3 27 150427900
+pieces 2 2,4 27 106503126
+pieces 2 3,5 27 3530423656
+pieces 2 3,2 27 4235992866
+house 3 3 6 1|0,0,0 1,0,0 2,0,0 0,1,1 1,1,0 2,1,0 1,2,0 2,2,0 0,3,0 1,3,0 2,3,2 0,4,2 1,4,0 2,4,0 0,5,1 1,5,0 2,5,0|1,5 3,0 4,3
+then 3 1 3859456329
+window 3 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 3 1,0 window_lit_flowers window_dark_flowers 1,0 0
+window 3 2,0 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,0 0
+window 3 0,1 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,1 0
+window 3 1,1 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,1 0
+window 3 2,1 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,1 0
+window 3 1,2 window_lit_drawn window_dark_drawn 1,2 0
+window 3 2,2 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,2 0
+window 3 0,3 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,3 0
+window 3 1,3 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 0,3 0
+window 3 2,3 window_lit_drawn window_dark_drawn 2,3 0
+window 3 0,4 window_lit_shutters window_dark_shutters 0,4 0
+window 3 1,4 window_lit_blind window_dark_blind 1,4 0
+window 3 2,4 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,4 0
+window 3 0,5 window_lit_cooler window_dark_cooler 0,5 0
+window 3 1,5 window_lit_cat window_dark_cat 1,5 0
+window 3 2,5 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,5 0
+movers 3 2,0:2 2,2:2 2,4:2
+east 3 0,2 2,2 4,2
+pieces 3 2,0 27 3131769078
+pieces 3 2,2 27 3109494382
+pieces 3 2,4 27 3447612978
+house 4 7 4 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,0 0,1,0 2,1,0 3,1,0 4,1,0 5,1,0 6,1,1 0,2,0 1,2,0 2,2,2 3,2,1 4,2,2 5,2,0 6,2,0 1,3,0 2,3,2 3,3,1 4,3,0 5,3,0 6,3,0|0,2 1,1 2,3
+then 4 1 3770255772
+window 4 0,0 window_lit_cat window_dark_cat 0,0 0
+window 4 1,0 window_lit_cooler window_dark_cooler 1,0 0
+window 4 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
+window 4 3,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 3,0 0
+window 4 4,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 3,0 0
+window 4 5,0 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 5,0 0
+window 4 0,1 window_lit_blind window_dark_blind 0,1 0
+window 4 2,1 window_lit_kitchen_table window_dark_kitchen_table 2,1 0
+window 4 3,1 window_lit_cat window_dark_cat 3,1 0
+window 4 4,1 window_lit_flowers window_dark_flowers 4,1 0
+window 4 5,1 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 5,1 0
+window 4 6,1 window_lit_drawn window_dark_drawn 6,1 0
+window 4 0,2 window_lit_living_shelves_film window_dark_living_shelves_film 0,2 0
+window 4 1,2 window_lit_living_doorway_film window_dark_living_doorway_film 0,2 0
+window 4 2,2 window_lit_kitchen_stove window_dark_kitchen_stove 2,2 0
+window 4 3,2 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 3,2 0
+window 4 4,2 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 3,2 0
+window 4 5,2 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 5,2 0
+window 4 6,2 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 6,2 0
+window 4 1,3 window_lit_shutters window_dark_shutters 1,3 0
+window 4 2,3 window_lit_kitchen_table window_dark_kitchen_table 2,3 0
+window 4 3,3 window_lit_living_lamp window_dark_living_lamp 3,3 0
+window 4 4,3 window_lit_living_books window_dark_living_books 3,3 0
+window 4 5,3 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 5,3 0
+window 4 6,3 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 6,3 0
+movers 4 2,0:1 0,2:0 1,2:0 5,2:2 3,3:3 4,3:3 6,3:1
+east 4 3,1
+pieces 4 2,0 27 2176414912
+pieces 4 0,2 27 1496731476
+pieces 4 1,2 27 3944376908
+pieces 4 5,2 27 2075062608
+pieces 4 3,3 27 4235992866
+pieces 4 4,3 27 4235992866
+pieces 4 6,3 27 2029859294
+house 5 9 6 1|0,0,0 1,0,0 3,0,0 4,0,0 5,0,0 6,0,0 7,0,0 0,1,1 1,1,2 2,1,0 3,1,0 4,1,0 5,1,0 6,1,2 7,1,2 8,1,0 0,2,1 1,2,0 2,2,0 4,2,0 5,2,1 6,2,0 7,2,0 8,2,0 0,3,0 1,3,2 2,3,0 3,3,0 4,3,0 5,3,0 6,3,0 7,3,0 8,3,2 0,4,0 1,4,0 2,4,2 3,4,0 4,4,2 5,4,0 6,4,0 7,4,0 8,4,0 0,5,2 1,5,0 2,5,1 3,5,1 4,5,0 5,5,0 6,5,2 7,5,0 8,5,1|2,2
+then 5 2 3652111885
+window 5 0,0 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,0 0
+window 5 1,0 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 0,0 0
+window 5 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 5 4,0 window_lit_bathroom_washing window_dark_bathroom_washing 4,0 0
+window 5 5,0 window_lit_living_lamp window_dark_living_lamp 5,0 0
+window 5 6,0 window_lit_living_books window_dark_living_books 5,0 0
+window 5 7,0 window_lit_blind window_dark_blind 7,0 0
+window 5 0,1 window_lit_cat window_dark_cat 0,1 0
+window 5 1,1 window_lit_blind window_dark_blind 1,1 0
+window 5 2,1 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 2,1 0
+window 5 3,1 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 3,1 0
+window 5 4,1 window_lit_bathroom_mirror window_dark_bathroom_mirror 4,1 0
+window 5 5,1 window_lit_drawn window_dark_drawn 5,1 0
+window 5 6,1 window_lit_shutters window_dark_shutters 6,1 0
+window 5 7,1 window_lit_drawn window_dark_drawn 7,1 0
+window 5 8,1 window_lit_cooler window_dark_cooler 8,1 0
+window 5 0,2 window_lit_blind window_dark_blind 0,2 0
+window 5 1,2 window_lit_flowers window_dark_flowers 1,2 0
+window 5 2,2 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,2 0
+window 5 4,2 window_lit_bathroom_washing window_dark_bathroom_washing 4,2 0
+window 5 5,2 window_lit_cat window_dark_cat 5,2 0
+window 5 6,2 window_lit_drawn window_dark_drawn 6,2 0
+window 5 7,2 window_lit_shutters window_dark_shutters 7,2 0
+window 5 8,2 window_lit_cooler window_dark_cooler 8,2 0
+window 5 0,3 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,3 0
+window 5 1,3 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,3 0
+window 5 2,3 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 2,3 0
+window 5 3,3 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 3,3 0
+window 5 4,3 window_lit_bathroom_mirror window_dark_bathroom_mirror 4,3 0
+window 5 5,3 window_tall_lit_bedroom_drawers window_tall_dark_bedroom_drawers 5,3 1
+window 5 6,3 window_tall_lit_bedroom_bed window_tall_dark_bedroom_bed 5,3 1
+window 5 7,3 window_lit_cat window_dark_cat 7,3 0
+window 5 8,3 window_lit_blind window_dark_blind 8,3 0
+window 5 0,4 window_lit_living_books_mirrored window_dark_living_books_mirrored 0,4 0
+window 5 1,4 window_lit_living_lamp_mirrored window_dark_living_lamp_mirrored 0,4 0
+window 5 2,4 window_lit_blind window_dark_blind 2,4 0
+window 5 3,4 window_lit_cooler window_dark_cooler 3,4 0
+window 5 4,4 window_lit_bathroom_shower window_dark_bathroom_shower 4,4 0
+window 5 5,4 window_lit_living_lamp window_dark_living_lamp 5,4 0
+window 5 6,4 window_lit_living_books window_dark_living_books 5,4 0
+window 5 7,4 window_lit_drawn window_dark_drawn 7,4 0
+window 5 8,4 window_lit_cooler window_dark_cooler 8,4 0
+window 5 0,5 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,5 0
+window 5 1,5 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,5 0
+window 5 2,5 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 2,5 0
+window 5 3,5 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 3,5 0
+window 5 4,5 window_lit_bathroom_towels window_dark_bathroom_towels 4,5 0
+window 5 5,5 window_lit_bedroom_drawers window_dark_bedroom_drawers 5,5 0
+window 5 6,5 window_lit_bedroom_bed window_dark_bedroom_bed 5,5 0
+window 5 7,5 window_lit_flowers window_dark_flowers 7,5 0
+window 5 8,5 window_lit_blind window_dark_blind 8,5 0
+movers 5 4,0:2 2,1:1 3,1:2 4,2:2 2,2:2 2,3:1 3,3:2 5,4:3 6,4:3 3,5:2
+east 5 
+pieces 5 4,0 27 627987356
+pieces 5 2,1 27 1506393120
+pieces 5 3,1 27 2693988568
+pieces 5 4,2 27 206892020
+pieces 5 2,2 27 1972794268
+pieces 5 2,3 27 2140986338
+pieces 5 3,3 27 1131699476
+pieces 5 5,4 27 4235992866
+pieces 5 6,4 27 3712299224
+pieces 5 3,5 27 2260441966
+house 6 5 1 1|1,0,0 2,0,0 3,0,0 4,0,0|0,2
+then 6 1 955568087
+window 6 1,0 window_lit_shutters window_dark_shutters 1,0 0
+window 6 2,0 window_lit_bathroom_washing window_dark_bathroom_washing 2,0 0
+window 6 3,0 window_lit_bedroom_drawers window_dark_bedroom_drawers 3,0 0
+window 6 4,0 window_lit_bedroom_bed window_dark_bedroom_bed 3,0 0
+movers 6 2,0:2
+east 6 
+pieces 6 2,0 27 117576172
+house 7 9 2 0|0,0,0 1,0,1 2,0,1 3,0,1 4,0,0 5,0,0 6,0,0 8,0,0 0,1,1 2,1,0 3,1,1 4,1,0 5,1,0 6,1,0 7,1,0 8,1,0|0,3
+then 7 1 2485680354
+window 7 0,0 window_lit_bathroom_shower window_dark_bathroom_shower 0,0 0
+window 7 1,0 window_lit_bedroom_drawers window_dark_bedroom_drawers 1,0 0
+window 7 2,0 window_lit_bedroom_bed window_dark_bedroom_bed 1,0 0
+window 7 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 7 4,0 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 4,0 0
+window 7 5,0 window_lit_drawn window_dark_drawn 5,0 0
+window 7 6,0 window_lit_cooler window_dark_cooler 6,0 0
+window 7 8,0 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 8,0 0
+window 7 0,1 window_lit_cat window_dark_cat 0,1 0
+window 7 2,1 window_lit_drawn window_dark_drawn 2,1 0
+window 7 3,1 window_lit_cooler window_dark_cooler 3,1 0
+window 7 4,1 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 4,1 0
+window 7 5,1 window_lit_flowers window_dark_flowers 5,1 0
+window 7 6,1 window_tall_lit_bedroom_drawers window_tall_dark_bedroom_drawers 6,1 1
+window 7 7,1 window_tall_lit_bedroom_bed window_tall_dark_bedroom_bed 6,1 1
+window 7 8,1 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 8,1 0
+movers 7 
+east 7 
+house 8 5 4 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 0,1,0 1,1,0 3,1,0 4,1,2 0,2,0 1,2,1 2,2,0 3,2,2 4,2,0 0,3,0 1,3,0 3,3,1 4,3,0|0,2 3,0
+then 8 0 1670724830
+window 8 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 8 1,0 window_lit_drawn window_dark_drawn 1,0 0
+window 8 2,0 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 2,0 0
+window 8 3,0 window_lit_flowers window_dark_flowers 3,0 0
+window 8 4,0 window_lit_cooler window_dark_cooler 4,0 0
+window 8 0,1 window_lit_cooler window_dark_cooler 0,1 0
+window 8 1,1 window_lit_blind window_dark_blind 1,1 0
+window 8 3,1 window_lit_shutters window_dark_shutters 3,1 0
+window 8 4,1 window_lit_drawn window_dark_drawn 4,1 0
+window 8 0,2 window_lit_cooler window_dark_cooler 0,2 0
+window 8 1,2 window_lit_drawn window_dark_drawn 1,2 0
+window 8 2,2 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 2,2 0
+window 8 3,2 window_lit_cat window_dark_cat 3,2 0
+window 8 4,2 window_lit_cooler window_dark_cooler 4,2 0
+window 8 0,3 window_tall_lit_living_shelves window_tall_dark_living_shelves 0,3 1
+window 8 1,3 window_tall_lit_living_doorway window_tall_dark_living_doorway 0,3 1
+window 8 3,3 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 3,3 0
+window 8 4,3 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 3,3 0
+movers 8 2,0:1 2,2:1 3,3:4 4,3:4
+east 8 3,4
+pieces 8 2,0 27 4111845830
+pieces 8 2,2 27 608726138
+pieces 8 3,3 27 4235992866
+pieces 8 4,3 27 2271738064
+house 9 8 2 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,2 6,0,0 7,0,0 0,1,0 1,1,2 2,1,2 3,1,0 4,1,0 5,1,0 6,1,2 7,1,0|
+then 9 1 2141105441
+window 9 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 9 1,0 window_lit_shutters window_dark_shutters 1,0 0
+window 9 2,0 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 2,0 0
+window 9 3,0 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 2,0 0
+window 9 4,0 window_lit_kitchen_table window_dark_kitchen_table 4,0 0
+window 9 5,0 window_lit_bedroom_drawers window_dark_bedroom_drawers 5,0 0
+window 9 6,0 window_lit_bedroom_bed window_dark_bedroom_bed 5,0 0
+window 9 7,0 window_lit_bathroom_washing window_dark_bathroom_washing 7,0 0
+window 9 0,1 window_lit_cooler window_dark_cooler 0,1 0
+window 9 1,1 window_lit_drawn window_dark_drawn 1,1 0
+window 9 2,1 window_lit_bedroom_drawers window_dark_bedroom_drawers 2,1 0
+window 9 3,1 window_lit_bedroom_bed window_dark_bedroom_bed 2,1 0
+window 9 4,1 window_lit_kitchen_stove window_dark_kitchen_stove 4,1 0
+window 9 5,1 window_lit_flowers window_dark_flowers 5,1 0
+window 9 6,1 window_lit_blind window_dark_blind 6,1 0
+window 9 7,1 window_lit_kitchen_table window_dark_kitchen_table 7,1 0
+movers 9 7,0:2 4,1:1 4,0:5
+east 9 0,2
+pieces 9 7,0 27 2950112966
+pieces 9 4,1 27 1840615380
+pieces 9 4,0 27 4235992866
+house 10 8 5 1|0,0,0 1,0,0 2,0,0 3,0,0 5,0,1 6,0,0 7,0,2 0,1,0 1,1,0 2,1,1 3,1,1 4,1,2 5,1,0 6,1,0 7,1,0 0,2,1 1,2,0 2,2,0 3,2,0 4,2,1 5,2,0 0,3,0 4,3,1 6,3,0 7,3,0 0,4,1 1,4,0 2,4,0 3,4,2 4,4,1 5,4,2 6,4,0 7,4,0|1,1 3,4 4,4
+then 10 1 2703330574
+window 10 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 10 1,0 window_lit_blind window_dark_blind 1,0 0
+window 10 2,0 window_lit_cat window_dark_cat 2,0 0
+window 10 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 10 5,0 window_lit_shutters window_dark_shutters 5,0 0
+window 10 6,0 window_lit_bathroom_towels window_dark_bathroom_towels 6,0 0
+window 10 7,0 window_lit_bathroom_mirror window_dark_bathroom_mirror 7,0 0
+window 10 0,1 window_lit_cooler window_dark_cooler 0,1 0
+window 10 1,1 window_lit_drawn window_dark_drawn 1,1 0
+window 10 2,1 window_lit_blind window_dark_blind 2,1 0
+window 10 3,1 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 3,1 0
+window 10 4,1 window_lit_living_shelves window_dark_living_shelves 4,1 0
+window 10 5,1 window_lit_living_doorway window_dark_living_doorway 4,1 0
+window 10 6,1 window_lit_bathroom_washing window_dark_bathroom_washing 6,1 0
+window 10 7,1 window_lit_kitchen_stove window_dark_kitchen_stove 7,1 0
+window 10 0,2 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 0,2 0
+window 10 1,2 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 1,2 0
+window 10 2,2 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 1,2 0
+window 10 3,2 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 3,2 0
+window 10 4,2 window_lit_shutters window_dark_shutters 4,2 0
+window 10 5,2 window_lit_flowers window_dark_flowers 5,2 0
+window 10 0,3 window_lit_cooler window_dark_cooler 0,3 0
+window 10 4,3 window_lit_blind window_dark_blind 4,3 0
+window 10 6,3 window_lit_bathroom_washing window_dark_bathroom_washing 6,3 0
+window 10 7,3 window_lit_cat window_dark_cat 7,3 0
+window 10 0,4 window_lit_cooler window_dark_cooler 0,4 0
+window 10 1,4 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 1,4 0
+window 10 2,4 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 1,4 0
+window 10 3,4 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 3,4 0
+window 10 4,4 window_lit_living_lamp window_dark_living_lamp 4,4 0
+window 10 5,4 window_lit_living_books window_dark_living_books 4,4 0
+window 10 6,4 window_lit_shutters window_dark_shutters 6,4 0
+window 10 7,4 window_lit_kitchen_stove window_dark_kitchen_stove 7,4 0
+movers 10 6,1:2 7,1:1 1,2:4 2,2:4 0,2:2 6,3:2 1,4:4 2,4:4 7,4:1 6,0:5
+east 10 1,1 4,1
+pieces 10 6,1 27 1663954920
+pieces 10 7,1 27 3944070176
+pieces 10 1,2 27 4235992866
+pieces 10 2,2 27 4179453678
+pieces 10 0,2 27 1820267464
+pieces 10 6,3 27 3722462898
+pieces 10 1,4 27 4235992866
+pieces 10 2,4 27 2897798770
+pieces 10 7,4 27 1149693982
+pieces 10 6,0 27 4235992866
+house 11 7 2 1|0,0,2 1,0,1 2,0,0 3,0,0 4,0,0 5,0,0 6,0,0 0,1,0 1,1,1 2,1,2 3,1,0 4,1,0 5,1,0 6,1,0|1,3
+then 11 0 174709600
+window 11 0,0 window_lit_kitchen_table window_dark_kitchen_table 0,0 0
+window 11 1,0 window_lit_bathroom_towels window_dark_bathroom_towels 1,0 0
+window 11 2,0 window_lit_cooler window_dark_cooler 2,0 0
+window 11 3,0 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 3,0 0
+window 11 4,0 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 3,0 0
+window 11 5,0 window_lit_flowers window_dark_flowers 5,0 0
+window 11 6,0 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 6,0 0
+window 11 0,1 window_lit_kitchen_stove window_dark_kitchen_stove 0,1 0
+window 11 1,1 window_lit_bathroom_washing window_dark_bathroom_washing 1,1 0
+window 11 2,1 window_lit_kitchen_table window_dark_kitchen_table 2,1 0
+window 11 3,1 window_tall_lit_living_shelves window_tall_dark_living_shelves 3,1 1
+window 11 4,1 window_tall_lit_living_doorway window_tall_dark_living_doorway 3,1 1
+window 11 5,1 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 5,1 0
+window 11 6,1 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 6,1 0
+movers 11 3,0:4 4,0:4 1,1:2 0,1:1 1,0:5
+east 11 
+pieces 11 3,0 27 4235992866
+pieces 11 4,0 27 4235992866
+pieces 11 1,1 27 1071569132
+pieces 11 0,1 27 3938333252
+pieces 11 1,0 27 4235992866
+house 12 5 6 1|0,0,0 1,0,0 2,0,2 3,0,0 4,0,2 0,1,0 1,1,2 2,1,2 3,1,0 4,1,2 0,2,0 1,2,1 2,2,0 3,2,0 4,2,0 0,3,0 1,3,1 2,3,2 3,3,0 4,3,0 1,4,0 2,4,1 3,4,0 4,4,0 0,5,0 1,5,0 2,5,0|0,5 3,1 4,3 5,1
+then 12 0 3183523230
+window 12 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
+window 12 1,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,0 0
+window 12 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
+window 12 3,0 window_lit_living_shelves window_dark_living_shelves 3,0 0
+window 12 4,0 window_lit_living_doorway window_dark_living_doorway 3,0 0
+window 12 0,1 window_lit_bedroom_drawers window_dark_bedroom_drawers 0,1 0
+window 12 1,1 window_lit_bedroom_bed window_dark_bedroom_bed 0,1 0
+window 12 2,1 window_lit_bathroom_shower window_dark_bathroom_shower 2,1 0
+window 12 3,1 window_lit_blind window_dark_blind 3,1 0
+window 12 4,1 window_lit_cat window_dark_cat 4,1 0
+window 12 0,2 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,2 0
+window 12 1,2 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,2 0
+window 12 2,2 window_lit_bathroom_mirror window_dark_bathroom_mirror 2,2 0
+window 12 3,2 window_lit_drawn window_dark_drawn 3,2 0
+window 12 4,2 window_lit_cooler window_dark_cooler 4,2 0
+window 12 0,3 window_lit_shutters window_dark_shutters 0,3 0
+window 12 1,3 window_lit_drawn window_dark_drawn 1,3 0
+window 12 2,3 window_lit_bathroom_towels window_dark_bathroom_towels 2,3 0
+window 12 3,3 window_lit_blind window_dark_blind 3,3 0
+window 12 4,3 window_lit_cooler window_dark_cooler 4,3 0
+window 12 1,4 window_lit_flowers window_dark_flowers 1,4 0
+window 12 2,4 window_lit_bathroom_washing window_dark_bathroom_washing 2,4 0
+window 12 3,4 window_lit_drawn window_dark_drawn 3,4 0
+window 12 4,4 window_lit_cooler window_dark_cooler 4,4 0
+window 12 0,5 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,5 0
+window 12 1,5 window_lit_bedroom_airing_mirrored window_dark_bedroom_airing_mirrored 0,5 0
+window 12 2,5 window_lit_bathroom_towels window_dark_bathroom_towels 2,5 0
+movers 12 0,2:0 1,2:0 2,4:2 0,5:4 1,5:4
+east 12 
+pieces 12 0,2 27 3700698154
+pieces 12 1,2 27 3964383432
+pieces 12 2,4 27 3044949236
+pieces 12 0,5 27 4235992866
+pieces 12 1,5 27 4235992866
+house 13 6 4 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,2 5,0,0 0,1,0 2,1,0 3,1,0 4,1,0 5,1,0 0,2,0 1,2,1 2,2,2 3,2,1 4,2,0 0,3,0 1,3,0 2,3,0 3,3,0 5,3,0|1,0
+then 13 1 2631998683
+window 13 0,0 window_lit_kitchen_stove window_dark_kitchen_stove 0,0 0
+window 13 1,0 window_lit_shutters window_dark_shutters 1,0 0
+window 13 2,0 window_lit_drawn window_dark_drawn 2,0 0
+window 13 3,0 window_lit_bedroom_drawers window_dark_bedroom_drawers 3,0 0
+window 13 4,0 window_lit_bedroom_bed window_dark_bedroom_bed 3,0 0
+window 13 5,0 window_lit_cooler window_dark_cooler 5,0 0
+window 13 0,1 window_lit_kitchen_table window_dark_kitchen_table 0,1 0
+window 13 2,1 window_lit_flowers window_dark_flowers 2,1 0
+window 13 3,1 window_tall_lit_bedroom_drawers window_tall_dark_bedroom_drawers 3,1 1
+window 13 4,1 window_tall_lit_bedroom_bed window_tall_dark_bedroom_bed 3,1 1
+window 13 5,1 window_lit_cooler window_dark_cooler 5,1 0
+window 13 0,2 window_lit_bathroom_washing window_dark_bathroom_washing 0,2 0
+window 13 1,2 window_lit_cat window_dark_cat 1,2 0
+window 13 2,2 window_lit_drawn window_dark_drawn 2,2 0
+window 13 3,2 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 3,2 0
+window 13 4,2 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 3,2 0
+window 13 0,3 window_lit_blind window_dark_blind 0,3 0
+window 13 1,3 window_lit_bedroom_airing window_dark_bedroom_airing 1,3 0
+window 13 2,3 window_lit_bedroom_bed window_dark_bedroom_bed 1,3 0
+window 13 3,3 window_lit_cat window_dark_cat 3,3 0
+window 13 5,3 window_lit_cooler window_dark_cooler 5,3 0
+movers 13 0,0:1 3,2:0 4,2:0 0,2:2 1,3:4 2,3:4 0,1:5
+east 13 
+pieces 13 0,0 27 327293090
+pieces 13 3,2 27 1382740010
+pieces 13 4,2 27 2900518566
+pieces 13 0,2 27 4012279974
+pieces 13 1,3 27 3405200530
+pieces 13 2,3 27 4235992866
+pieces 13 0,1 27 4235992866
+house 14 3 1 1|0,0,1 1,0,0|
+then 14 0 2300219833
+window 14 0,0 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 0,0 0
+window 14 1,0 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 1,0 0
+movers 14 
+east 14 
+house 15 8 1 1|0,0,2 1,0,2 2,0,0 3,0,0 4,0,0 5,0,0 6,0,0 7,0,0|
+then 15 0 487814345
+window 15 0,0 window_lit_bedroom_drawers window_dark_bedroom_drawers 0,0 0
+window 15 1,0 window_lit_bedroom_bed window_dark_bedroom_bed 0,0 0
+window 15 2,0 window_lit_flowers window_dark_flowers 2,0 0
+window 15 3,0 window_lit_shutters window_dark_shutters 3,0 0
+window 15 4,0 window_lit_kitchen_stove window_dark_kitchen_stove 4,0 0
+window 15 5,0 window_lit_drawn window_dark_drawn 5,0 0
+window 15 6,0 window_lit_cooler window_dark_cooler 6,0 0
+window 15 7,0 window_lit_blind window_dark_blind 7,0 0
+movers 15 4,0:1
+east 15 
+pieces 15 4,0 27 2850245242
+house 16 1 1 0|0,0,0|
+then 16 0 3867147961
+window 16 0,0 window_lit_kitchen_stove window_dark_kitchen_stove 0,0 0
+movers 16 
+east 16 
+house 17 9 5 1|0,0,0 1,0,0 2,0,0 3,0,1 4,0,0 5,0,2 6,0,1 7,0,0 8,0,0 0,1,0 1,1,0 2,1,0 3,1,0 4,1,0 5,1,0 6,1,0 7,1,2 8,1,0 0,2,0 1,2,0 2,2,0 3,2,1 4,2,0 5,2,0 6,2,0 7,2,0 8,2,0 0,3,0 1,3,0 2,3,0 3,3,0 4,3,0 5,3,0 6,3,1 7,3,2 8,3,0 1,4,1 2,4,0 3,4,0 4,4,1 5,4,2 6,4,0 8,4,0|4,3
+then 17 0 3812628952
+window 17 0,0 window_lit_kitchen_table window_dark_kitchen_table 0,0 0
+window 17 1,0 window_lit_cooler window_dark_cooler 1,0 0
+window 17 2,0 window_lit_blind window_dark_blind 2,0 0
+window 17 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 17 4,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 4,0 0
+window 17 5,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 4,0 0
+window 17 6,0 window_lit_drawn window_dark_drawn 6,0 0
+window 17 7,0 window_lit_cooler window_dark_cooler 7,0 0
+window 17 8,0 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 8,0 0
+window 17 0,1 window_lit_kitchen_stove window_dark_kitchen_stove 0,1 0
+window 17 1,1 window_lit_cooler window_dark_cooler 1,1 0
+window 17 2,1 window_lit_flowers window_dark_flowers 2,1 0
+window 17 3,1 window_lit_drawn window_dark_drawn 3,1 0
+window 17 4,1 window_lit_shutters window_dark_shutters 4,1 0
+window 17 5,1 window_lit_cooler window_dark_cooler 5,1 0
+window 17 6,1 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 6,1 0
+window 17 7,1 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 6,1 0
+window 17 8,1 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 8,1 0
+window 17 0,2 window_lit_kitchen_table window_dark_kitchen_table 0,2 0
+window 17 1,2 window_lit_cooler window_dark_cooler 1,2 0
+window 17 2,2 window_lit_blind window_dark_blind 2,2 0
+window 17 3,2 window_lit_cooler window_dark_cooler 3,2 0
+window 17 4,2 window_lit_flowers window_dark_flowers 4,2 0
+window 17 5,2 window_lit_cat window_dark_cat 5,2 0
+window 17 6,2 window_lit_drawn window_dark_drawn 6,2 0
+window 17 7,2 window_lit_cooler window_dark_cooler 7,2 0
+window 17 8,2 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 8,2 0
+window 17 0,3 window_lit_kitchen_stove window_dark_kitchen_stove 0,3 0
+window 17 1,3 window_lit_cooler window_dark_cooler 1,3 0
+window 17 2,3 window_lit_drawn window_dark_drawn 2,3 0
+window 17 3,3 window_lit_cooler window_dark_cooler 3,3 0
+window 17 4,3 window_lit_blind window_dark_blind 4,3 0
+window 17 5,3 window_lit_cooler window_dark_cooler 5,3 0
+window 17 6,3 window_lit_bedroom_drawers window_dark_bedroom_drawers 6,3 0
+window 17 7,3 window_lit_bedroom_bed window_dark_bedroom_bed 6,3 0
+window 17 8,3 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 8,3 0
+window 17 1,4 window_lit_cooler window_dark_cooler 1,4 0
+window 17 2,4 window_lit_cat window_dark_cat 2,4 0
+window 17 3,4 window_lit_bathroom_washing window_dark_bathroom_washing 3,4 0
+window 17 4,4 window_lit_bedroom_drawers window_dark_bedroom_drawers 4,4 0
+window 17 5,4 window_lit_bedroom_bed window_dark_bedroom_bed 4,4 0
+window 17 6,4 window_lit_shutters window_dark_shutters 6,4 0
+window 17 8,4 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 8,4 0
+movers 17 8,1:2 0,1:1 0,3:1 8,3:2 3,4:2
+east 17 1,2 3,2
+pieces 17 8,1 27 963735120
+pieces 17 0,1 27 178652482
+pieces 17 0,3 27 759223270
+pieces 17 8,3 27 1096782672
+pieces 17 3,4 27 3565759270
+house 18 8 1 1|0,0,1 1,0,0 2,0,2 3,0,0 4,0,0 5,0,1 6,0,0 7,0,2|
+then 18 0 3292814793
+window 18 0,0 window_lit_bedroom_airing window_dark_bedroom_airing 0,0 0
+window 18 1,0 window_lit_bedroom_bed window_dark_bedroom_bed 0,0 0
+window 18 2,0 window_lit_shutters window_dark_shutters 2,0 0
+window 18 3,0 window_lit_drawn window_dark_drawn 3,0 0
+window 18 4,0 window_lit_cat window_dark_cat 4,0 0
+window 18 5,0 window_lit_blind window_dark_blind 5,0 0
+window 18 6,0 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 6,0 0
+window 18 7,0 window_lit_cat window_dark_cat 7,0 0
+movers 18 0,0:4 1,0:4 6,0:1
+east 18 
+pieces 18 0,0 27 2766589530
+pieces 18 1,0 27 4235992866
+pieces 18 6,0 27 1684158100
+house 19 6 1 1|0,0,0 1,0,0 2,0,1 3,0,0 4,0,1 5,0,2|
+then 19 2 4078460465
+window 19 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 19 1,0 window_lit_drawn window_dark_drawn 1,0 0
+window 19 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
+window 19 3,0 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 3,0 0
+window 19 4,0 window_lit_blind window_dark_blind 4,0 0
+window 19 5,0 window_lit_cat window_dark_cat 5,0 0
+movers 19 2,0:1
+east 19 
+pieces 19 2,0 27 801807326
+house 20 6 2 1|0,0,0 1,0,2 2,0,2 4,0,0 5,0,0 0,1,2 1,1,0 2,1,0 3,1,0 5,1,0|0,4 1,3
+then 20 1 3331514908
+window 20 0,0 window_lit_living_lamp window_dark_living_lamp 0,0 0
+window 20 1,0 window_lit_living_books window_dark_living_books 0,0 0
+window 20 2,0 window_lit_bathroom_mirror window_dark_bathroom_mirror 2,0 0
+window 20 4,0 window_lit_flowers window_dark_flowers 4,0 0
+window 20 5,0 window_lit_cooler window_dark_cooler 5,0 0
+window 20 0,1 window_lit_living_shelves window_dark_living_shelves 0,1 0
+window 20 1,1 window_lit_living_doorway window_dark_living_doorway 0,1 0
+window 20 2,1 window_lit_bathroom_washing window_dark_bathroom_washing 2,1 0
+window 20 3,1 window_lit_cooler window_dark_cooler 3,1 0
+window 20 5,1 window_lit_cooler window_dark_cooler 5,1 0
+movers 20 2,1:2
+east 20 
+pieces 20 2,1 27 2735358522
+house 21 4 5 1|1,0,0 2,0,1 3,0,2 0,1,2 1,1,0 2,1,1 3,1,0 0,2,1 1,2,0 2,2,0 3,2,0 0,3,2 1,3,0 2,3,1 3,3,2 1,4,0 2,4,0 3,4,0|4,1
+then 21 2 3223516854
+window 21 1,0 window_lit_shutters window_dark_shutters 1,0 0
+window 21 2,0 window_lit_bathroom_washing window_dark_bathroom_washing 2,0 0
+window 21 3,0 window_lit_kitchen_table window_dark_kitchen_table 3,0 0
+window 21 0,1 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 0,1 0
+window 21 1,1 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 1,1 0
+window 21 2,1 window_lit_bathroom_mirror window_dark_bathroom_mirror 2,1 0
+window 21 3,1 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 3,1 0
+window 21 0,2 window_lit_kitchen_stove window_dark_kitchen_stove 0,2 0
+window 21 1,2 window_lit_cat window_dark_cat 1,2 0
+window 21 2,2 window_lit_bathroom_towels window_dark_bathroom_towels 2,2 0
+window 21 3,2 window_lit_bathroom_shower window_dark_bathroom_shower 3,2 0
+window 21 0,3 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 0,3 0
+window 21 1,3 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 1,3 0
+window 21 2,3 window_lit_bathroom_mirror window_dark_bathroom_mirror 2,3 0
+window 21 3,3 window_lit_kitchen_table window_dark_kitchen_table 3,3 0
+window 21 1,4 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 1,4 0
+window 21 2,4 window_lit_bathroom_shower window_dark_bathroom_shower 2,4 0
+window 21 3,4 window_lit_kitchen_stove window_dark_kitchen_stove 3,4 0
+movers 21 2,0:2 0,2:1 1,3:2 3,4:1
+east 21 4,1
+pieces 21 2,0 27 170430778
+pieces 21 0,2 27 4233624226
+pieces 21 1,3 27 1388476180
+pieces 21 3,4 27 712407710
+house 22 3 6 1|0,0,0 1,0,1 2,0,0 1,1,2 0,2,0 1,2,0 2,2,0 0,3,2 2,3,0 0,4,0 1,4,0 2,4,2 0,5,0 1,5,0|0,5 2,0
+then 22 2 134970567
+window 22 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
+window 22 1,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,0 0
+window 22 2,0 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,0 0
+window 22 1,1 window_lit_blind window_dark_blind 1,1 0
+window 22 0,2 window_lit_living_books_mirrored window_dark_living_books_mirrored 0,2 0
+window 22 1,2 window_lit_living_lamp_mirrored window_dark_living_lamp_mirrored 0,2 0
+window 22 2,2 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,2 0
+window 22 0,3 window_lit_drawn window_dark_drawn 0,3 0
+window 22 2,3 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,3 0
+window 22 0,4 window_lit_blind window_dark_blind 0,4 0
+window 22 1,4 window_lit_cat window_dark_cat 1,4 0
+window 22 2,4 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 2,4 0
+window 22 0,5 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,5 0
+window 22 1,5 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,5 0
+movers 22 2,0:2 2,3:2 0,5:0 1,5:0
+east 22 0,2 3,2
+pieces 22 2,0 27 2698975046
+pieces 22 2,3 27 2693988568
+pieces 22 0,5 27 3556669494
+pieces 22 1,5 27 628869736
+house 23 3 2 1|0,0,0 1,0,0 2,0,0 0,1,0 1,1,0|1,4
+then 23 2 3911395113
+window 23 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 23 1,0 window_lit_blind window_dark_blind 1,0 0
+window 23 2,0 window_lit_bathroom_washing window_dark_bathroom_washing 2,0 0
+window 23 0,1 window_lit_cooler window_dark_cooler 0,1 0
+window 23 1,1 window_lit_flowers window_dark_flowers 1,1 0
+movers 23 2,0:2
+east 23 0,2
+pieces 23 2,0 27 1250177014
+house 24 8 3 1|0,0,0 1,0,0 2,0,1 3,0,0 5,0,1 0,1,2 1,1,0 2,1,1 3,1,2 4,1,0 5,1,2 6,1,0 7,1,1 0,2,1 1,2,0 2,2,0 3,2,1 4,2,1 5,2,0 6,2,0 7,2,0|
+then 24 1 3015875933
+window 24 0,0 window_lit_kitchen_table window_dark_kitchen_table 0,0 0
+window 24 1,0 window_lit_cooler window_dark_cooler 1,0 0
+window 24 2,0 window_lit_drawn window_dark_drawn 2,0 0
+window 24 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 24 5,0 window_lit_cooler window_dark_cooler 5,0 0
+window 24 0,1 window_lit_drawn window_dark_drawn 0,1 0
+window 24 1,1 window_lit_bedroom_airing window_dark_bedroom_airing 1,1 0
+window 24 2,1 window_lit_bedroom_bed window_dark_bedroom_bed 1,1 0
+window 24 3,1 window_lit_bathroom_towels window_dark_bathroom_towels 3,1 0
+window 24 4,1 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 4,1 0
+window 24 5,1 window_lit_cat window_dark_cat 5,1 0
+window 24 6,1 window_lit_shutters window_dark_shutters 6,1 0
+window 24 7,1 window_lit_cooler window_dark_cooler 7,1 0
+window 24 0,2 window_lit_kitchen_stove window_dark_kitchen_stove 0,2 0
+window 24 1,2 window_lit_cooler window_dark_cooler 1,2 0
+window 24 2,2 window_lit_shutters window_dark_shutters 2,2 0
+window 24 3,2 window_lit_kitchen_table window_dark_kitchen_table 3,2 0
+window 24 4,2 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 4,2 0
+window 24 5,2 window_lit_cooler window_dark_cooler 5,2 0
+window 24 6,2 window_lit_flowers window_dark_flowers 6,2 0
+window 24 7,2 window_lit_cooler window_dark_cooler 7,2 0
+movers 24 1,1:4 2,1:4 4,1:2 0,2:1
+east 24 
+pieces 24 1,1 27 2799778228
+pieces 24 2,1 27 4235992866
+pieces 24 4,1 27 1299916760
+pieces 24 0,2 27 3550616472
+house 25 4 2 1|0,0,0 1,0,1 2,0,0 3,0,2 0,1,0 1,1,0 3,1,0|
+then 25 0 1797012271
+window 25 0,0 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 0,0 0
+window 25 1,0 window_lit_cooler window_dark_cooler 1,0 0
+window 25 2,0 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 2,0 0
+window 25 3,0 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 3,0 0
+window 25 0,1 window_lit_kitchen_table window_dark_kitchen_table 0,1 0
+window 25 1,1 window_lit_cooler window_dark_cooler 1,1 0
+window 25 3,1 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 3,1 0
+movers 25 2,0:1
+east 25 
+pieces 25 2,0 27 2268557548
+house 26 4 6 1|0,0,0 1,0,0 2,0,2 3,0,0 0,1,0 1,1,0 2,1,0 3,1,0 0,2,2 1,2,0 2,2,0 3,2,0 0,3,0 1,3,0 2,3,0 3,3,0 0,4,0 1,4,0 2,4,0 3,4,0 0,5,0 1,5,0 2,5,2 3,5,0|2,0 3,3 5,5
+then 26 0 1901623486
+window 26 0,0 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 0,0 0
+window 26 1,0 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 1,0 0
+window 26 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
+window 26 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 26 0,1 window_lit_cat window_dark_cat 0,1 0
+window 26 1,1 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 1,1 0
+window 26 2,1 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 2,1 0
+window 26 3,1 window_lit_cooler window_dark_cooler 3,1 0
+window 26 0,2 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 0,2 0
+window 26 1,2 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 1,2 0
+window 26 2,2 window_lit_kitchen_stove window_dark_kitchen_stove 2,2 0
+window 26 3,2 window_lit_cooler window_dark_cooler 3,2 0
+window 26 0,3 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 0,3 0
+window 26 1,3 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 1,3 0
+window 26 2,3 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 2,3 0
+window 26 3,3 window_lit_cooler window_dark_cooler 3,3 0
+window 26 0,4 window_lit_shutters window_dark_shutters 0,4 0
+window 26 1,4 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 1,4 0
+window 26 2,4 window_lit_kitchen_stove window_dark_kitchen_stove 2,4 0
+window 26 3,4 window_lit_cooler window_dark_cooler 3,4 0
+window 26 0,5 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 0,5 0
+window 26 1,5 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 1,5 0
+window 26 2,5 window_lit_kitchen_table window_dark_kitchen_table 2,5 0
+window 26 3,5 window_lit_cooler window_dark_cooler 3,5 0
+movers 26 0,0:2 1,1:1 1,4:1 0,5:2 2,2:1 1,0:5
+east 26 
+pieces 26 0,0 27 3686732480
+pieces 26 1,1 27 295316024
+pieces 26 1,4 27 2926152486
+pieces 26 0,5 27 674363110
+pieces 26 2,2 27 482984620
+pieces 26 1,0 27 4235992866
+house 27 4 1 1|0,0,0 1,0,0 2,0,2 3,0,0|0,0
+then 27 0 1212339922
+window 27 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 27 1,0 window_lit_blind window_dark_blind 1,0 0
+window 27 2,0 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 2,0 0
+window 27 3,0 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 2,0 0
+movers 27 
+east 27 
+house 28 8 1 1|0,0,1 1,0,0 2,0,0 3,0,1 4,0,1 6,0,0|
+then 28 1 3087157034
+window 28 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
+window 28 1,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,0 0
+window 28 2,0 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 2,0 0
+window 28 3,0 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 3,0 0
+window 28 4,0 window_lit_kitchen_stove window_dark_kitchen_stove 4,0 0
+window 28 6,0 window_lit_flowers window_dark_flowers 6,0 0
+movers 28 0,0:0 1,0:0 3,0:5
+east 28 
+pieces 28 0,0 27 1634822892
+pieces 28 1,0 27 1589808648
+pieces 28 3,0 27 4235992866
+house 29 4 6 1|0,0,0 1,0,1 2,0,1 3,0,0 1,1,0 3,1,0 0,2,1 1,2,2 2,2,0 3,2,2 0,3,0 1,3,0 2,3,0 3,3,2 0,4,2 1,4,0 2,4,0 0,5,1 1,5,0 2,5,0 3,5,0|
+then 29 0 378089544
+window 29 0,0 window_lit_bedroom_airing window_dark_bedroom_airing 0,0 0
+window 29 1,0 window_lit_bedroom_bed window_dark_bedroom_bed 0,0 0
+window 29 2,0 window_lit_cooler window_dark_cooler 2,0 0
+window 29 3,0 window_lit_drawn window_dark_drawn 3,0 0
+window 29 1,1 window_lit_cat window_dark_cat 1,1 0
+window 29 3,1 window_lit_shutters window_dark_shutters 3,1 0
+window 29 0,2 window_lit_bedroom_drawers window_dark_bedroom_drawers 0,2 0
+window 29 1,2 window_lit_bedroom_bed window_dark_bedroom_bed 0,2 0
+window 29 2,2 window_lit_cooler window_dark_cooler 2,2 0
+window 29 3,2 window_lit_blind window_dark_blind 3,2 0
+window 29 0,3 window_lit_shutters window_dark_shutters 0,3 0
+window 29 1,3 window_lit_blind window_dark_blind 1,3 0
+window 29 2,3 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 2,3 0
+window 29 3,3 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 2,3 0
+window 29 0,4 window_lit_cat window_dark_cat 0,4 0
+window 29 1,4 window_lit_flowers window_dark_flowers 1,4 0
+window 29 2,4 window_lit_cooler window_dark_cooler 2,4 0
+window 29 0,5 window_lit_living_lamp window_dark_living_lamp 0,5 0
+window 29 1,5 window_lit_living_books window_dark_living_books 0,5 0
+window 29 2,5 window_lit_cooler window_dark_cooler 2,5 0
+window 29 3,5 window_lit_drawn window_dark_drawn 3,5 0
+movers 29 0,0:4 1,0:4 0,5:3 1,5:3
+east 29 
+pieces 29 0,0 27 4235992866
+pieces 29 1,0 27 4235992866
+pieces 29 0,5 27 4235992866
+pieces 29 1,5 27 2410906902
+house 30 8 1 1|2,0,0 3,0,0 4,0,0 5,0,0 6,0,0 7,0,0|
+then 30 0 2307272061
+window 30 2,0 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 2,0 0
+window 30 3,0 window_lit_bathroom_washing window_dark_bathroom_washing 3,0 0
+window 30 4,0 window_lit_flowers window_dark_flowers 4,0 0
+window 30 5,0 window_lit_cooler window_dark_cooler 5,0 0
+window 30 6,0 window_lit_blind window_dark_blind 6,0 0
+window 30 7,0 window_lit_cooler window_dark_cooler 7,0 0
+movers 30 3,0:2 2,0:5
+east 30 
+pieces 30 3,0 27 3073396820
+pieces 30 2,0 27 4235992866
+house 31 7 5 0|0,0,2 2,0,1 3,0,0 5,0,2 0,1,0 2,1,1 3,1,2 4,1,1 5,1,0 6,1,0 0,2,1 1,2,0 2,2,1 3,2,2 4,2,2 5,2,2 6,2,0 0,3,1 1,3,0 2,3,0 3,3,2 4,3,1 5,3,1 6,3,0 0,4,1 1,4,0 2,4,1 3,4,0 4,4,0 6,4,2|0,1 1,3 2,1
+then 31 1 2518613965
+window 31 0,0 window_lit_blind window_dark_blind 0,0 0
+window 31 2,0 window_lit_cooler window_dark_cooler 2,0 0
+window 31 3,0 window_lit_cat window_dark_cat 3,0 0
+window 31 5,0 window_lit_shutters window_dark_shutters 5,0 0
+window 31 0,1 window_lit_cat window_dark_cat 0,1 0
+window 31 2,1 window_lit_cooler window_dark_cooler 2,1 0
+window 31 3,1 window_lit_living_lamp window_dark_living_lamp 3,1 0
+window 31 4,1 window_lit_living_books window_dark_living_books 3,1 0
+window 31 5,1 window_lit_blind window_dark_blind 5,1 0
+window 31 6,1 window_lit_cooler window_dark_cooler 6,1 0
+window 31 0,2 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,2 0
+window 31 1,2 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 0,2 0
+window 31 2,2 window_lit_cooler window_dark_cooler 2,2 0
+window 31 3,2 window_lit_bedroom_drawers window_dark_bedroom_drawers 3,2 0
+window 31 4,2 window_lit_bedroom_bed window_dark_bedroom_bed 3,2 0
+window 31 5,2 window_lit_cat window_dark_cat 5,2 0
+window 31 6,2 window_lit_cooler window_dark_cooler 6,2 0
+window 31 0,3 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,3 0
+window 31 1,3 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,3 0
+window 31 2,3 window_lit_cooler window_dark_cooler 2,3 0
+window 31 3,3 window_lit_shutters window_dark_shutters 3,3 0
+window 31 4,3 window_lit_drawn window_dark_drawn 4,3 0
+window 31 5,3 window_lit_blind window_dark_blind 5,3 0
+window 31 6,3 window_lit_cooler window_dark_cooler 6,3 0
+window 31 0,4 window_lit_living_lamp window_dark_living_lamp 0,4 0
+window 31 1,4 window_lit_living_books window_dark_living_books 0,4 0
+window 31 2,4 window_lit_cooler window_dark_cooler 2,4 0
+window 31 3,4 window_lit_living_shelves window_dark_living_shelves 3,4 0
+window 31 4,4 window_lit_living_doorway window_dark_living_doorway 3,4 0
+window 31 6,4 window_lit_shutters window_dark_shutters 6,4 0
+movers 31 
+east 31 
+house 32 8 2 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,2 6,0,0 7,0,0 0,1,1 1,1,0 4,1,0 5,1,0 6,1,0 7,1,1|
+then 32 1 198849254
+window 32 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 32 1,0 window_lit_drawn window_dark_drawn 1,0 0
+window 32 2,0 window_lit_bathroom_washing_mirrored window_dark_bathroom_washing_mirrored 2,0 0
+window 32 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 32 4,0 window_lit_blind window_dark_blind 4,0 0
+window 32 6,0 window_lit_cooler window_dark_cooler 6,0 0
+window 32 7,0 window_lit_flowers window_dark_flowers 7,0 0
+window 32 0,1 window_lit_cooler window_dark_cooler 0,1 0
+window 32 1,1 window_lit_flowers window_dark_flowers 1,1 0
+window 32 4,1 window_tall_lit_living_shelves window_tall_dark_living_shelves 4,1 1
+window 32 5,1 window_tall_lit_living_doorway window_tall_dark_living_doorway 4,1 1
+window 32 6,1 window_lit_cooler window_dark_cooler 6,1 0
+window 32 7,1 window_lit_cat window_dark_cat 7,1 0
+movers 32 2,0:2
+east 32 
+pieces 32 2,0 27 2734263164
+house 33 3 6 0|0,0,0 1,0,2 2,0,0 0,1,0 1,1,0 2,1,0 0,2,0 1,2,0 2,2,0 0,3,0 1,3,0 2,3,2 0,4,1 1,4,0 2,4,0 0,5,0 1,5,0 2,5,1|1,3 2,0 3,5 4,4 5,4
+then 33 1 1865766284
+window 33 0,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,0 0
+window 33 1,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,0 0
+window 33 2,0 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 2,0 0
+window 33 0,1 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,1 0
+window 33 1,1 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 0,1 0
+window 33 2,1 window_lit_cooler window_dark_cooler 2,1 0
+window 33 0,2 window_lit_flowers window_dark_flowers 0,2 0
+window 33 1,2 window_lit_drawn window_dark_drawn 1,2 0
+window 33 2,2 window_lit_cooler window_dark_cooler 2,2 0
+window 33 0,3 window_tall_lit_bedroom_drawers window_tall_dark_bedroom_drawers 0,3 1
+window 33 1,3 window_tall_lit_bedroom_bed window_tall_dark_bedroom_bed 0,3 1
+window 33 2,3 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 2,3 0
+window 33 0,4 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 0,4 0
+window 33 1,4 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 0,4 0
+window 33 2,4 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 2,4 0
+window 33 0,5 window_lit_flowers window_dark_flowers 0,5 0
+window 33 1,5 window_lit_blind window_dark_blind 1,5 0
+window 33 2,5 window_lit_cooler window_dark_cooler 2,5 0
+movers 33 
+east 33 
+house 34 1 6 1|0,0,0 0,1,2 0,2,0 0,3,1 0,4,1 0,5,2|5,4
+then 34 0 1945709609
+window 34 0,0 window_lit_bathroom_mirror window_dark_bathroom_mirror 0,0 0
+window 34 0,1 window_lit_bathroom_towels window_dark_bathroom_towels 0,1 0
+window 34 0,2 window_lit_bathroom_washing window_dark_bathroom_washing 0,2 0
+window 34 0,3 window_lit_bathroom_towels window_dark_bathroom_towels 0,3 0
+window 34 0,4 window_lit_cat window_dark_cat 0,4 0
+window 34 0,5 window_lit_bathroom_shower window_dark_bathroom_shower 0,5 0
+movers 34 0,2:2 0,3:5
+east 34 2,2 3,5
+pieces 34 0,2 27 3044949236
+pieces 34 0,3 27 4235992866
+house 35 9 4 0|0,0,1 1,0,0 2,0,0 3,0,1 4,0,0 5,0,0 6,0,0 7,0,0 8,0,2 0,1,1 2,1,0 3,1,0 4,1,0 5,1,0 6,1,0 7,1,0 8,1,1 0,2,0 1,2,0 2,2,2 3,2,2 4,2,0 5,2,0 6,2,0 7,2,1 8,2,2 0,3,0 1,3,0 2,3,0 3,3,2 4,3,1 5,3,0 7,3,1 8,3,0|
+then 35 1 1914208486
+window 35 0,0 window_lit_kitchen_stove window_dark_kitchen_stove 0,0 0
+window 35 1,0 window_lit_drawn window_dark_drawn 1,0 0
+window 35 2,0 window_lit_flowers window_dark_flowers 2,0 0
+window 35 3,0 window_lit_bathroom_towels window_dark_bathroom_towels 3,0 0
+window 35 4,0 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 4,0 0
+window 35 5,0 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 5,0 0
+window 35 6,0 window_lit_living_doorway_mirrored window_dark_living_doorway_mirrored 6,0 0
+window 35 7,0 window_lit_living_shelves_mirrored window_dark_living_shelves_mirrored 6,0 0
+window 35 8,0 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 8,0 0
+window 35 0,1 window_lit_kitchen_table window_dark_kitchen_table 0,1 0
+window 35 2,1 window_lit_shutters window_dark_shutters 2,1 0
+window 35 3,1 window_lit_flowers window_dark_flowers 3,1 0
+window 35 4,1 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 4,1 0
+window 35 5,1 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 5,1 0
+window 35 6,1 window_tall_lit_living_shelves window_tall_dark_living_shelves 6,1 1
+window 35 7,1 window_tall_lit_living_doorway window_tall_dark_living_doorway 6,1 1
+window 35 8,1 window_lit_kitchen_stove window_dark_kitchen_stove 8,1 0
+window 35 0,2 window_lit_kitchen_stove window_dark_kitchen_stove 0,2 0
+window 35 1,2 window_lit_bedroom_drawers window_dark_bedroom_drawers 1,2 0
+window 35 2,2 window_lit_bedroom_bed window_dark_bedroom_bed 1,2 0
+window 35 3,2 window_lit_bathroom_mirror window_dark_bathroom_mirror 3,2 0
+window 35 4,2 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 4,2 0
+window 35 5,2 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 5,2 0
+window 35 6,2 window_lit_shutters window_dark_shutters 6,2 0
+window 35 7,2 window_lit_cat window_dark_cat 7,2 0
+window 35 8,2 window_lit_kitchen_refrigerator_mirrored window_dark_kitchen_refrigerator_mirrored 8,2 0
+window 35 0,3 window_lit_kitchen_refrigerator window_dark_kitchen_refrigerator 0,3 0
+window 35 1,3 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 1,3 0
+window 35 2,3 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 1,3 0
+window 35 3,3 window_lit_bathroom_shower window_dark_bathroom_shower 3,3 0
+window 35 4,3 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 4,3 0
+window 35 5,3 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 5,3 0
+window 35 7,3 window_lit_drawn window_dark_drawn 7,3 0
+window 35 8,3 window_lit_bathroom_mirror_mirrored window_dark_bathroom_mirror_mirrored 8,3 0
+movers 35 
+east 35 
+house 36 3 3 1|0,0,0 1,0,0 2,0,2 0,1,0 1,1,0 2,1,0 0,2,1 1,2,2 2,2,0|1,3 2,1
+then 36 1 3933835282
+window 36 0,0 window_lit_living_lamp window_dark_living_lamp 0,0 0
+window 36 1,0 window_lit_living_books window_dark_living_books 0,0 0
+window 36 2,0 window_lit_kitchen_stove window_dark_kitchen_stove 2,0 0
+window 36 0,1 window_lit_bedroom_drawers window_dark_bedroom_drawers 0,1 0
+window 36 1,1 window_lit_bedroom_bed window_dark_bedroom_bed 0,1 0
+window 36 2,1 window_lit_bathroom_towels window_dark_bathroom_towels 2,1 0
+window 36 0,2 window_lit_living_lamp window_dark_living_lamp 0,2 0
+window 36 1,2 window_lit_living_books window_dark_living_books 0,2 0
+window 36 2,2 window_lit_kitchen_stove window_dark_kitchen_stove 2,2 0
+movers 36 0,0:3 1,0:3 2,2:1 2,1:5
+east 36 2,1 1,5
+pieces 36 0,0 27 4235992866
+pieces 36 1,0 27 4235992866
+pieces 36 2,2 27 106503126
+pieces 36 2,1 27 4235992866
+house 37 7 1 0|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,2 6,0,0|
+then 37 1 547352634
+window 37 0,0 window_lit_bathroom_towels_mirrored window_dark_bathroom_towels_mirrored 0,0 0
+window 37 1,0 window_lit_shutters window_dark_shutters 1,0 0
+window 37 2,0 window_lit_bathroom_shower_mirrored window_dark_bathroom_shower_mirrored 2,0 0
+window 37 3,0 window_lit_bathroom_towels window_dark_bathroom_towels 3,0 0
+window 37 4,0 window_lit_cooler window_dark_cooler 4,0 0
+window 37 5,0 window_lit_blind window_dark_blind 5,0 0
+window 37 6,0 window_lit_kitchen_stove window_dark_kitchen_stove 6,0 0
+movers 37 
+east 37 
+house 38 6 3 0|1,0,0 2,0,0 3,0,1 4,0,0 0,1,0 1,1,0 3,1,1 4,1,0 5,1,0 0,2,0 1,2,1 2,2,0 3,2,1 4,2,0 5,2,0|
+then 38 1 1561572303
+window 38 1,0 window_lit_drawn window_dark_drawn 1,0 0
+window 38 2,0 window_lit_kitchen_stove_mirrored window_dark_kitchen_stove_mirrored 2,0 0
+window 38 3,0 window_lit_blind window_dark_blind 3,0 0
+window 38 4,0 window_lit_flowers window_dark_flowers 4,0 0
+window 38 0,1 window_lit_bedroom_bed_mirrored window_dark_bedroom_bed_mirrored 0,1 0
+window 38 1,1 window_lit_bedroom_drawers_mirrored window_dark_bedroom_drawers_mirrored 0,1 0
+window 38 3,1 window_lit_living_shelves window_dark_living_shelves 3,1 0
+window 38 4,1 window_lit_living_doorway window_dark_living_doorway 3,1 0
+window 38 5,1 window_lit_kitchen_stove window_dark_kitchen_stove 5,1 0
+window 38 0,2 window_lit_cat window_dark_cat 0,2 0
+window 38 1,2 window_lit_shutters window_dark_shutters 1,2 0
+window 38 2,2 window_lit_kitchen_table_mirrored window_dark_kitchen_table_mirrored 2,2 0
+window 38 3,2 window_lit_cooler window_dark_cooler 3,2 0
+window 38 4,2 window_lit_blind window_dark_blind 4,2 0
+window 38 5,2 window_lit_kitchen_table window_dark_kitchen_table 5,2 0
+movers 38 
+east 38 
+house 39 9 1 1|0,0,0 1,0,0 2,0,0 3,0,0 4,0,0 5,0,1 6,0,1 7,0,2 8,0,0|
+then 39 1 133122239
+window 39 0,0 window_lit_cooler window_dark_cooler 0,0 0
+window 39 1,0 window_lit_living_books_mirrored window_dark_living_books_mirrored 1,0 0
+window 39 2,0 window_lit_living_lamp_mirrored window_dark_living_lamp_mirrored 1,0 0
+window 39 3,0 window_lit_cooler window_dark_cooler 3,0 0
+window 39 4,0 window_lit_bathroom_washing window_dark_bathroom_washing 4,0 0
+window 39 5,0 window_lit_bedroom_airing window_dark_bedroom_airing 5,0 0
+window 39 6,0 window_lit_bedroom_bed window_dark_bedroom_bed 5,0 0
+window 39 7,0 window_lit_kitchen_table window_dark_kitchen_table 7,0 0
+window 39 8,0 window_lit_bathroom_mirror window_dark_bathroom_mirror 8,0 0
+movers 39 4,0:2 5,0:4 6,0:4
+east 39 
+pieces 39 4,0 27 1223433436
+pieces 39 5,0 27 3648491344
+pieces 39 6,0 27 4235992866
+houses 99 1370 3641679284
+houses 199 2418 846944353
+houses 299 2361 1145189730
+houses 399 2583 3907903303
+houses 499 2248 2745558182
+houses 599 2524 163016308
+houses 699 2367 1837531978
+houses 799 2217 177227755
+houses 899 2228 4234803831
+houses 999 2357 1145651902
+houses 1099 2244 1945837995
+houses 1199 2001 3524552393
+houses 1299 2288 2816561738
+houses 1399 2306 43373697
+houses 1499 2573 638578692
+houses 1599 2470 293626834
+houses 1699 2119 634544664
+houses 1799 2286 1023896344
+houses 1899 2272 303808410
+houses 1999 2209 553951630
+houses 2039 904 94618154

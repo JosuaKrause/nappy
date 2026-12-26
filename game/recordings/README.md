@@ -12,8 +12,12 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`city-dressing/`** makes three cities and asks what is laid on them on four days, and asks for houses' windows
+  and rooms' lights. `city-dressing/ask.sh --help` says how it is run; its answers stand in
+  `crates/city-dressing/tests/old_game/`, and the crate's tests write the same lines.
 
-**A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
+**A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/` or beside the module
+that answers it, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
 small set is asked again and never edited.
 
