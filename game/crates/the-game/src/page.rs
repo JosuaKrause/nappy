@@ -29,6 +29,9 @@ const FIRST_SHEETS: [&str; 7] = [
     "ui",
 ];
 
+/// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge.
+const LATER_SHEETS: [&str; 5] = ["buildings", "park", "decoration", "garbage", "city_edge"];
+
 /// How many px of the layout one px of the ground is.
 const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.0);
 /// How many pieces round her are worked out before the first picture, at most this many in one call of the browser's, so that
@@ -50,7 +53,9 @@ enum Stage {
     Told,
     /// The city stands, and what lies round her is worked out.
     Laying(Box<Play>),
-    /// It is drawn as soon as its sheets are there.
+    /// It is drawn, and the world stands until everything of its first picture is there.
+    Waiting(Box<Play>),
+    /// She walks. From here on nothing waits for a sheet: what stands on one that is still to come is not drawn yet.
     Walked(Box<Play>),
 }
 
@@ -60,6 +65,8 @@ pub struct Page {
     made: Rc<Made>,
     seed: i64,
     run: Option<RunState>,
+    /// The sheet of who walks.
+    parent: &'static str,
     stage: Option<Stage>,
     controls: Controls,
     returned: ReturnWindow,
@@ -91,9 +98,15 @@ impl Page {
             0 => SEED,
             asked => asked,
         };
+        let run = run_of(seed, &config);
         let page = Self {
             seed,
-            run: Some(run_of(seed, &config)),
+            parent: if run.header().parent_is_father() {
+                "father"
+            } else {
+                "mother"
+            },
+            run: Some(run),
             config,
             made: Rc::new(made),
             stage: Some(Stage::Told),
@@ -115,19 +128,16 @@ impl Page {
         .with_figures(true)
     }
 
-    fn first_sheets(&self) -> Vec<SheetId> {
-        let is_the_father = self
-            .run
-            .as_ref()
-            .is_some_and(|run| run.header().parent_is_father());
-        let parent = if is_the_father { "father" } else { "mother" };
-        let named = |sheet: &SheetId| {
-            let name = self.made.sheet(*sheet);
-            name.is_some_and(|name| name == parent || FIRST_SHEETS.contains(&name))
-        };
-        let all = (0..).map(SheetId);
-        let all = all.take_while(|sheet| self.made.sheet(*sheet).is_some());
-        all.filter(named).collect()
+    /// Whether a street needs this sheet, whoever walks it.
+    fn is_first(&self, name: &str) -> bool {
+        name == self.parent || FIRST_SHEETS.contains(&name)
+    }
+
+    fn sheets_named(&self, is_asked: impl Fn(&str) -> bool) -> Vec<SheetId> {
+        let all = (0..).map_while(|line| Some((SheetId(line), self.made.sheet(SheetId(line))?)));
+        all.filter(|(_, name)| is_asked(name))
+            .map(|(sheet, _)| sheet)
+            .collect()
     }
 
     /// One piece of the start.
@@ -135,7 +145,8 @@ impl Page {
         match stage {
             Stage::Told if *lent.picture == 0 => {
                 lent.loading.say("the city", 0, 1);
-                lent.sheets.need(&self.first_sheets(), *lent.now);
+                let sheets = self.sheets_named(|name| self.is_first(name));
+                lent.sheets.need(&sheets, *lent.now);
                 Stage::Told
             }
             Stage::Told => {
@@ -169,26 +180,33 @@ impl Page {
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
                 self.controls.match_the_pause(false);
+                Stage::Waiting(play)
+            }
+            Stage::Waiting(mut play) => {
+                let (here, of) = lent.sheets.ready();
+                lent.loading.say("the pictures", here, of);
+                self.play_on(&mut play, false, lent);
+                if here < of {
+                    return Stage::Waiting(play);
+                }
+                lent.figures.reach("she_can_walk", *lent.now);
+                let sheets =
+                    self.sheets_named(|name| self.is_first(name) || LATER_SHEETS.contains(&name));
+                lent.sheets.need(&sheets, *lent.now);
                 Stage::Walked(play)
             }
             Stage::Walked(mut play) => {
-                let (here, of) = lent.sheets.ready();
-                lent.loading.say("the pictures", here, of);
-                if here == of {
-                    lent.figures.reach("she_can_walk", *lent.now);
-                }
-                self.play_on(&mut play, here == of, lent);
+                self.play_on(&mut play, true, lent);
                 Stage::Walked(play)
             }
         }
     }
 
     /// The input, the steps that are due, and the picture.
-    fn play_on(&mut self, play: &mut Play, is_here: bool, lent: &mut Lent<'_>) {
+    fn play_on(&mut self, play: &mut Play, may_step: bool, lent: &mut Lent<'_>) {
         self.controls.turn(lent.fit.is_turned);
         self.hear(play, lent);
-        // The world stands until everything of the first picture is there.
-        if is_here {
+        if may_step {
             for _ in 0..lent.turn.steps {
                 let keys = self.controls.her_keys(play.config().ground_rule());
                 play.step(1.0 / STEPS_A_SECOND, keys);

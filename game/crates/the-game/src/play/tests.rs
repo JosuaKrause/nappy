@@ -203,3 +203,29 @@ fn the_city_of_a_seed_is_the_one_the_old_game_made() {
         );
     }
 }
+
+/// Two pictures a step, as on a screen of 60 a second. On the old phone's page both she and the camera stood for one picture and
+/// went on in the next.
+#[test]
+fn from_picture_to_picture_she_and_the_camera_go_on_evenly() {
+    let mut play = play("?at=700,1000");
+    walk(&mut play, Vec2::DOWN, 12);
+    let mut places = Vec::new();
+    for _ in 0..8 {
+        walk(&mut play, Vec2::DOWN, 1);
+        for between in [0.0, 0.5] {
+            let seen = play.day.her.seen();
+            let her = seen.place_before.lerp(seen.place, between);
+            places.push([her.y(), picture(&mut play, between).now().view.position.y()]);
+        }
+    }
+    for which in [0, 1] {
+        let went: Vec<f64> = places
+            .windows(2)
+            .map(|two| two[1][which] - two[0][which])
+            .collect();
+        assert!(went.iter().all(|px| *px > 1.0), "{went:?}");
+        let uneven = went.windows(2).map(|two| (two[1] - two[0]).abs());
+        assert!(uneven.fold(0.0, f64::max) < 0.25, "{went:?}");
+    }
+}

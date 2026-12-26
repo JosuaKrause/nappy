@@ -2,9 +2,9 @@
 //! and hand-drawn streets.
 
 use base::{Cell, CitySizes, OrderedMap, Rect, StreetLattice, Vec2};
-use facts::{CityDraft, CityNow, EventPlan, Today};
+use facts::{CityDraft, CityNow, Today};
 use paint::{PictureId, Pictures, Region, SheetId};
-use ports::{Dressing, TagNow};
+use ports::{DaysPlans, Dressing, TagNow, WhatComesToStand};
 use rows::ground_kit;
 use rows::ground_tiles as tiles;
 use std::cell::RefCell;
@@ -122,7 +122,12 @@ impl Dressing for Floors {
     fn laid(&self) -> &[(&'static str, Vec2)] {
         unimplemented!("the ground asks only which ground a tile is")
     }
-    fn make_way_for(&mut self, _plan: &EventPlan, _today: &mut Today) {
+    fn make_way_for(
+        &mut self,
+        _what: WhatComesToStand<'_>,
+        _plans: &dyn DaysPlans,
+        _today: &mut Today,
+    ) {
         unimplemented!("the ground asks only which ground a tile is")
     }
     fn tag_at(&self, _tile: Cell) -> Option<TagNow> {
