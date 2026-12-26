@@ -16,11 +16,12 @@ extends RefCounted
 ## turns no arrow. Off a street (a junction box, a park) it is the walk's next step. *(The builder's pick, open to the
 ## player's overturn; the alternative is the next step tile by tile, which turns three or four ways in a second beside
 ## a body.)* **It is right where she can go on that way in her own lane**, as far as she comes before she could answer
-## that it has gone or to where the walk turns: no road, not even a tile past the turn, where she comes before she has
-## turned, no barred row and nothing that stops her or the pram (`HerRoom`). An arrow goes up only where the walk's
+## that it has gone or to where the walk turns: no road and no barred row, not even a tile past the turn, where she
+## comes before she has turned, and nothing that stops her or the pram (`HerRoom`). An arrow goes up only where the walk's
 ## next tiles, its turns included, are right for a second longer than that, so that she has the time to read it.
-## **Where it may turn sooner or later it turns where being late to turn does no harm**: onto a crosswalk as soon as
-## one lies beside it, and before the lane at the curb.
+## **Where it may turn sooner or later it turns where being late to turn does no harm**: onto the last
+## crosswalk that will do as soon as it lies beside her, off a junction's corner in the row before the last, and before
+## the lane at the curb.
 ##
 ## **The walk is swept once the day is planned** (`get_ready()`), while she still waits inside her home; on a start
 ## with no such wait (a developer's) when it is first asked. A sweep looks at the whole city.
@@ -158,9 +159,9 @@ func _has_one_as_she_goes_on(from: Vector2i, goes: Vector2i, heading: Vector2) -
 			return false
 	return true
 
-## The next step of the walk home from `tile`: of those on a shortest one the step onto a crosswalk that lies beside it,
-## else the one she can be late to answer with the least harm (`_harm_of()`), `first` where that is level. Zero at her
-## door.
+## The next step of the walk home from `tile`: of those on a shortest one the step onto a crosswalk that lies beside it
+## where none further on will do, else the one she can be late to answer with the least harm (`_harm_of()`), `first`
+## where that is level. Zero at her door.
 func _next_step(tile: Vector2i, first: Vector2i) -> Vector2i:
 	if _way.steps_from(tile) <= 0:
 		return Vector2i.ZERO
@@ -171,12 +172,22 @@ func _next_step(tile: Vector2i, first: Vector2i) -> Vector2i:
 	for other in _STEPS:
 		if not _is_nearer(tile + other, tile):
 			continue
-		if _map.is_crossing(tile + other):
+		if _map.is_crossing(tile + other) and not _is_as_near_past_it(tile, step, other):
 			return other
 		if _harm_of(tile, other) < least:
 			step = other
 			least = _harm_of(tile, other)
 	return step
+
+## Whether the walk along `step` from `tile` is as short past the crosswalk that lies beside it to the side of
+## `across`, so that a later one leads home too: an arrow along the street does not turn at each it passes.
+func _is_as_near_past_it(tile: Vector2i, step: Vector2i, across: Vector2i) -> bool:
+	var at := tile
+	while _map.is_crossing(at + across):
+		if step == across or not _is_nearer(at + step, at):
+			return false
+		at += step
+	return true
 
 ## What comes of answering the next arrow a tile late after `step` from `tile`: 2 where the walk turns on the tile it
 ## leads to, past which she is off it, 1 where a road or a crosswalk lies behind that tile, else 0.

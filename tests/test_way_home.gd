@@ -96,6 +96,7 @@ func run(t: TestRunner) -> void:
 	_test_it_never_leads_onto_a_road_but_by_a_crosswalk(t)
 	_test_no_step_past_which_the_road_is_a_tile_away(t)
 	_test_it_turns_onto_a_crosswalk_at_its_near_edge(t)
+	_test_it_goes_on_past_a_crosswalk_where_the_next_will_do(t)
 	_test_it_turns_off_a_box_where_being_late_does_no_harm(t)
 	_test_none_leads_up_to_a_turn_right_before_a_barrier(t)
 	_test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t)
@@ -196,6 +197,20 @@ func _test_it_turns_onto_a_crosswalk_at_its_near_edge(t: TestRunner) -> void:
 		steps.append(_step(home, map, at, Vector2.LEFT, Vector2i.LEFT))
 	t.check(steps == ([Vector2i.LEFT, Vector2i.UP] as Array[Vector2i]) and map.is_crossing(at + Vector2i.UP)
 			and map.is_crossing(at + Vector2i(-1, -1)), "on along the street, and up as soon as the crosswalk is beside her (%s)" % [steps])
+
+## Two crosswalks between her and her door across the street: the first turns no arrow that points along the street,
+## and the second, right before the door, does.
+func _test_it_goes_on_past_a_crosswalk_where_the_next_will_do(t: TestRunner) -> void:
+	var map := _city()
+	var street := _street(Vector2i(2, 2))
+	var door := map.home_tile_rect()
+	var crosswalks: Array[int] = [door.position.x + 5, door.position.x]
+	for x in crosswalks:
+		map.fill_rect(Rect2i(x, street.position.y + 2, 2, street.size.y - 4), GameEnums.TileType.CROSSING)
+	var home := _home(map, _Reach.new())
+	var steps := crosswalks.map(func(x: int) -> Vector2i:
+			return _step(home, map, Vector2i(x + 1, street.end.y - 2), Vector2.LEFT, Vector2i.LEFT))
+	t.check(steps == [Vector2i.LEFT, Vector2i.UP], "past the first and over the second (%s)" % [steps])
 
 ## On the corner of a box across from her door, a tile before the walk's last turn: both ways are equally short, and
 ## the step is the turn even where one straight on stands, since a tile past the next one she would be out of the box.
