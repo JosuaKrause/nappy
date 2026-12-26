@@ -4,3 +4,8 @@
   their playgrounds and furniture, the tutorial's ground and the fixtures. `game/recordings/facts/ask_blocks.sh --help`
   says how it is run; `facts`'s test `old_game_blocks` reads it, and `blocks.sha256` is the checksum of the large
   set of 20 seeds and 200 invented parks.
+- `ask_plan_rules.sh` (with `ask_plan_rules.gd` and `plan_rules.gd`) records what the day's plan asks of the city's
+  map (the calm areas, the day's targets, legal ground, masts, what blocks her) and plans of rows changed as seals
+  and walls change them. `game/recordings/facts/ask_plan_rules.sh --help` says how it is run; `facts`'s test
+  `old_game_plans` reads it, and `plan-rules.sha256` is the checksum of the large set's answers, 24 cities. The old
+  game's script errors in such a run are its own: it gives no narrow target where it has no region plan.
