@@ -94,13 +94,15 @@ pub struct LookSpec {
 impl LookSpec {
     /// A row with no picture of its own: nothing is drawn for it.
     pub fn none() -> Self {
-        todo!()
+        Self { picture: event_def::Look::None, warning_picture: WarningPicture::GuardAlert, casts_a_shadow: true, trails_behind: 0.0, may_be_a_pelican: false, guard_sides: Vec::new(), flashes: false, only_in_its_badge: false, variants: 1, along_its_street: false }
     }
 
     /// A row drawn as `picture`, casting a shadow, standing in the guard's raised hand while it warns, trailing
     /// nothing, drawn through its hold, ridden by no pelican, posting a guard on both sides.
     pub fn of(picture: event_def::Look) -> Self {
-        todo!()
+        let mut spec = Self::none();
+        spec.picture = picture;
+        spec
     }
 
     /// The same look, standing in `picture` while it warns.
@@ -147,12 +149,17 @@ impl LookSpec {
 
     /// The same look, drawn in one of `count` pictures of the same thing.
     pub fn in_variants(&self, count: i64) -> Self {
-        todo!()
+        debug_assert!(count >= 1, "a look is drawn in at least one picture");
+        let mut next = self.clone();
+        next.variants = count;
+        next
     }
 
     /// The same look posting a guard on `sides` of its band (`-1`/`+1`), and on none for an empty list.
     pub fn guarded_on(&self, sides: &[i64]) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.guard_sides = sides.to_vec();
+        next
     }
 
     /// Standing so that it faces along its street, the way the traffic of the lane beside it goes
@@ -175,7 +182,7 @@ impl LookSpec {
     /// only where this holds (`EventFootprints::box_of()`), so a badge's picture is never taken for a thing
     /// standing there, and only such a row owes a shape and, standing still, a body.
     pub fn is_drawn_in_the_world(&self) -> bool {
-        todo!()
+        self.picture != event_def::Look::None && !self.only_in_its_badge
     }
 
     /// The picture it stands in while it warns, whose largest decides whether its warning would stand in her
@@ -211,7 +218,14 @@ impl LookSpec {
     /// nothing is saved for it. 0 for a look with one picture, and no hash is worked out for it. The one place
     /// the reading is made: a live event holds its answer (`EventInstance::picture_variant()`).
     pub fn variant_at(&self, tile: Cell) -> i64 {
-        todo!()
+        if self.variants <= 1 {
+            return 0;
+        }
+        let mut mixed = (i64::from(tile.x).wrapping_mul(73_856_093) ^ i64::from(tile.y).wrapping_mul(19_349_663)) & 0xFFFF_FFFF;
+        for _ in 0..2 {
+            mixed = (mixed ^ (mixed >> 16)).wrapping_mul(0x045d_9f3b) & 0xFFFF_FFFF;
+        }
+        (mixed ^ (mixed >> 16)) % self.variants
     }
 
     /// Whether it stands facing along its street.
@@ -221,6 +235,6 @@ impl LookSpec {
 
     /// The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
     pub fn guard_sides(&self) -> &[i64] {
-        todo!()
+        &self.guard_sides
     }
 }

@@ -254,55 +254,106 @@ pub struct EventDraft {
 impl EventDraft {
     /// A draft of the row called `row_id`, for a city whose streets are laid out on `lattice`.
     pub fn new(row_id: &'static str, lattice: &Rc<StreetLattice>) -> Self {
-        todo!()
+        Self {
+            id: row_id,
+            lattice: Rc::clone(lattice),
+            kind: EventKind::Recurring,
+            ambient_source: event_def::AmbientSource::None,
+            noun: "",
+            noun_plural: "",
+            first_day: 1,
+            last_day: 0,
+            scripted_day: 0,
+            act_tag: 1,
+            weight: 1.0,
+            max_per_day: 1,
+            ground_weights: OrderedMap::new(),
+            placement: Vec::new(),
+            repeat_every: 0.0,
+            duration: 0.0,
+            spawn_mode: event_def::SpawnMode::Map,
+            from_day_after: None,
+            on_her_way: None,
+            sent_ahead: None,
+            departs_at: 0.0,
+            pavement_side: event_def::Pavement::Any,
+            leaves_a_lane: false,
+            spans_the_street: false,
+            closes_its_street: false,
+            drawn_to_sack_piles: false,
+            role: event_def::Role::None,
+            counts_charges_as: "",
+            catch_named_as: "",
+            set_off_within: 0.0,
+            look: LookSpec::none(),
+            body: BodySpec::none(),
+            field: FieldSpec::of(6.0, 40.0, 150.0),
+            warning: WarningSpec::lasting(crate::warning_spec::DEFAULT_SECONDS),
+            route: RouteSpec::none(),
+            flock: FlockSpec::none(),
+            hold: HoldSpec::none(),
+            lethal: LethalSpec::none(),
+            pursuit: None,
+            notice: None,
+            hunts: None,
+            hunting: None,
+            vehicle: None,
+            aftermath: Aftermath::none(),
+            thought: ThoughtSpec::undeclared(),
+        }
     }
 
     /// The row this draft describes. It is handed a copy, so a draft written again after this call changes
     /// nothing already built.
     pub fn build(&self) -> Rc<EventDef> {
-        todo!()
+        Rc::new(EventDef::new(self))
     }
 
     /// A set piece a day owes once, which `validate()` requires to be sited from her walk.
     pub fn one_shot(&mut self) {
-        todo!()
+        self.kind = EventKind::OneShot;
     }
 
     /// A row something places itself, on the exact `day` (0, the day nobody plays, for the rows only a director
     /// or a building places), and the act it belongs to narratively: a scripted row's own first day is the
     /// first day of its act (`EventDef::own_first_day()`), the one thing the act is read for.
     pub fn scripted_on(&mut self, day: i64, act: i64) {
-        todo!()
+        self.kind = EventKind::Scripted;
+        self.scripted_day = day;
+        self.act_tag = act;
     }
 
     /// Stands from dawn where `source` puts it (`EventDef::AmbientSource`), never drawn from a bag.
     pub fn ambient(&mut self, source: event_def::AmbientSource) {
-        todo!()
+        self.kind = EventKind::Ambient;
+        self.ambient_source = source;
     }
 
     /// The tiles an instance may be placed on.
     pub fn ground(&mut self, tiles: &[TileType]) {
-        todo!()
+        self.placement = tiles.to_vec();
     }
 
     /// How many times its weight the row weighs on one kind of ground (`EventDef::weight_on()`).
     pub fn weighed_on(&mut self, on_ground: placement_ground::Kind, times: f64) {
-        todo!()
+        self.ground_weights.insert(on_ground, times);
     }
 
     /// How often the row is drawn against the others (`weight`) and the most of it a day stands (`most`).
     pub fn drawn(&mut self, weight: f64, most: i64) {
-        todo!()
+        self.weight = weight;
+        self.max_per_day = most;
     }
 
     /// What the run log calls one of the row and several of it.
     pub fn counted_as(&mut self, noun: &'static str, noun_plural: &'static str) {
-        todo!()
+        self.noun = noun;
+        self.noun_plural = noun_plural;
     }
 
     /// How the row is sited.
     pub fn sited(&mut self, mode: event_def::SpawnMode) {
-        todo!()
+        self.spawn_mode = mode;
     }
 
     /// From the day after `day` the row is sited as `mode` says and notices her as `how` says (`None` for no
@@ -313,22 +364,22 @@ impl EventDraft {
         mode: event_def::SpawnMode,
         how: Option<NoticeSpec>,
     ) {
-        todo!()
+        self.from_day_after = Some(DaySwitch::after(day, mode, how));
     }
 
     /// Her walk sites the row (`OnHerWay`): on a tile of its own ground, or at a building's front it pastes.
     pub fn sited_from_her_walk(&mut self, at_a_front: bool) {
-        todo!()
+        self.on_her_way = Some(if at_a_front { OnHerWay::at_a_front() } else { OnHerWay::on_its_ground() });
     }
 
     /// The dawn or a unit's draw places the row, not her walk: what a copy of a row her walk sites says when
     /// its building alone places it.
     pub fn not_sited_from_her_walk(&mut self) {
-        todo!()
+        self.on_her_way = None;
     }
 
     /// The director sends the row ahead of her on an ordinary day, the way `how` says.
     pub fn sent_ahead(&mut self, how: &SentAhead) {
-        todo!()
+        self.sent_ahead = Some(how.clone());
     }
 }
