@@ -10,8 +10,8 @@
 
 **Built beside the steps:** an event that cannot reach her is not worked out ahead for the halo (the record sunny-ibis-crisp-ibis).
 It saves 0.41 ms a picture on a desktop page (0.33 to 0.47); nothing of it is measured on a phone.
-The hint to turn back asks each body's box before anything else of it (the record sunny-ibis-spotted-bunny): 0.29 to
-0.41 ms a tick less on a desktop page, none of it timed on a phone.
+The hint to turn back keeps each body's size and asks its box first (the record sunny-ibis-spotted-bunny): 0.18 to
+0.21 ms a tick less on a desktop page, none of it timed on a phone.
 
 - **Step 2:** a plan runs as far as the ground is known clear, and a changed body cuts it. Counted on day 1, 10.1 walkers a tick take a whole step because they come to the next tile, at 110 us each on the machine it was measured on: about a ms a tick in all, of which step 2 can save what the look ahead and the laying cost on clear ground.
 - **Step 4:** the lanes' queues and who is at which junction are kept and not gathered anew each tick.
