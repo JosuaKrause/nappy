@@ -226,3 +226,105 @@ fn a_corner_that_comes_out_beyond_the_farthest_stop_is_no_road() {
         "the straight one"
     );
 }
+
+/// A stop at `x` whose road comes from the east, or from both sides, the west first.
+fn a_stop_from(x: f64, ways: &[Vec2]) -> FrontStop {
+    let at = Vec2::new(x, street_line());
+    let one = |out: &Vec2| StopOnAWay {
+        out: *out,
+        at,
+        furthest: at,
+    };
+    FrontStop(ways.iter().map(one).collect())
+}
+
+#[test]
+fn the_days_coin_says_which_way_up_the_street_comes_first_and_each_runs_to_its_own_edge() {
+    let (map, today) = town(None);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let refused = Corners {
+        refused: true,
+        ..Corners::default()
+    };
+    let stop = a_stop_from(1000.0, &[Vec2::LEFT, Vec2::RIGHT]);
+    let car = VehicleFootprint::of("crowd_car");
+    let ends = |other: bool| -> Vec<f64> {
+        let found = roads_to_a_stop(now, &stop, other, &car, &refused);
+        found.iter().map(|road| road[1].x()).collect()
+    };
+    let east = now.world_size().x() - 16.0;
+    assert_eq!(ends(false), [16.0, east]);
+    assert_eq!(ends(true), [east, 16.0]);
+}
+
+#[test]
+fn no_corner_is_asked_where_no_crossing_is_left_on_the_map() {
+    let (map, today) = town(None);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let refused = Corners {
+        refused: true,
+        ..Corners::default()
+    };
+    // The box ahead of a stop past the last street would lie past the map's edge.
+    let stop = a_stop_from(now.world_size().x() + 100.0, &[Vec2::RIGHT]);
+    let found = roads(&map, &today, &stop, &refused);
+    assert_eq!(found.len(), 1);
+    assert!(refused.asked.borrow().is_empty());
+}
+
+#[test]
+fn a_corner_that_comes_out_past_the_stop_ends_there_and_not_back_at_it() {
+    let (map, today) = town(None);
+    let mut stop = a_stop(1000.0);
+    stop.0[0].furthest = Vec2::new(5000.0, street_line());
+    stop.0[0].at = Vec2::new(150.0, street_line());
+    let turns = Corners {
+        begins: Vec2::new(700.0, 300.0),
+        last: Vec2::new(900.0, street_line()),
+        ..Corners::default()
+    };
+    let found = roads(&map, &today, &stop, &turns);
+    let edge = found[1][0];
+    assert!(edge.x() > 150.0, "{edge:?}");
+    assert_ne!(found[1][1], stop.0[0].at);
+}
+
+#[test]
+fn a_long_vehicle_goes_through_its_turns_places_and_on_to_the_edge_it_has_not_passed() {
+    let (map, today) = town(None);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let engine = VehicleFootprint::of("fire_truck");
+    let corner_from_below = |last: f64| {
+        let turns = Corners {
+            begins: Vec2::new(16.0, 300.0),
+            last: Vec2::new(last, street_line()),
+            ..Corners::default()
+        };
+        let stop = a_stop(3000.0);
+        let found = roads_to_a_stop(now, &stop, false, &engine, &turns);
+        assert!(found.len() > 1);
+        found[1].clone()
+    };
+    // Its places end before the box's edge: the leg goes on to it.
+    let short = corner_from_below(20.0);
+    let far = short[short.len() - 1];
+    assert_eq!(short[short.len() - 2], Vec2::new(16.0, 300.0));
+    assert_eq!(short[short.len() - 3], Vec2::new(20.0, street_line()));
+    assert!(
+        short[1].x() > 20.0 && short[2] == Vec2::new(20.0, street_line()),
+        "{short:?} {far:?}"
+    );
+    // And past it, where the last of them stands, nothing is added.
+    let passed = corner_from_below(2900.0);
+    assert_eq!(passed[1], Vec2::new(2900.0, street_line()));
+    assert_eq!(passed.len(), short.len() - 1);
+}

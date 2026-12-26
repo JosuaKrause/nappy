@@ -1016,3 +1016,204 @@ fn a_car_of_the_events_marks_soon_where_it_closes_and_the_loudest_mark_names_the
     events.live.take(soon);
     assert_eq!(mark_over_her(&events, &open, &her), (Alert::None, None));
 }
+
+#[test]
+fn the_first_box_is_a_box_and_short_of_one_is_a_px_short() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let streets = lattice.up();
+    assert_eq!(junction_boxes::holding(streets, 1.0), Some(0));
+    assert_eq!(junction_boxes::holding(streets, -100_000.0), None);
+    let start = streets.start_px(2);
+    assert_eq!(junction_boxes::short_of(streets, 2, true), start - 1.0);
+    let end = streets.end_px(2);
+    assert_eq!(junction_boxes::short_of(streets, 2, false), end + 1.0);
+}
+
+#[test]
+fn a_plan_off_a_corner_is_measured_straight_to_its_box() {
+    let rows = catalogue();
+    let row = rows.all().iter().find(|row| row.field_reach() < 50.0);
+    let plan = EventPlan::new(row.expect("a quiet row"), Vec2::new(500.0, 500.0), &[]);
+    let corner = plan.bounds().end();
+    let near = |off: f64| {
+        let at = corner + Vec2::new(off, off);
+        plans_near(Rect::at(at, Vec2::new(5.0, 5.0)), 200.0, &[&plan])
+    };
+    // 140 px each way is 198 px off the corner, and 145 px each way 205 px.
+    assert_eq!(near(140.0), [0]);
+    assert!(near(145.0).is_empty());
+}
+
+#[test]
+fn a_parked_vehicle_keeps_off_a_pit_under_the_strip_that_is_hidden_behind_it_too() {
+    let rows = catalogue();
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let map = CityDraft::new(&lattice, GroundRule::shipped())
+        .laid()
+        .clone();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    // On a sidewalk of a street across the screen, where a parked vehicle hides ground behind it.
+    let at = Vec2::new(
+        lattice.up().start_px(3) + 500.0,
+        lattice.across().start_px(1) + 20.0,
+    );
+    let hides = |row: &&Rc<EventDef>| {
+        if !(row.has_a_body() && !row.stands_in_ranks() && row.body().keeps_off_tree_pits()) {
+            return false;
+        }
+        let stance = BodyStance::of(&now, row, at, Vec2::DOWN);
+        let top = stance.ground_it_covers().bounds(0.0).position.y();
+        row.body().stands_on_its_ground() && stance.parked_ground().position.y() < top - 1.0
+    };
+    let van = Rc::clone(rows.all().iter().find(hides).expect("such a row"));
+    let parked = BodyStance::of(&now, &van, at, Vec2::DOWN).parked_ground();
+    // A tree whose pit reaches a px into the strip and no further.
+    let place = Vec2::new(
+        parked.center().x(),
+        parked.position.y() - tree_pit_reach() + 1.0,
+    );
+    let street = StreetId {
+        junction: Cell::new(1, 1),
+        runs_up: true,
+    };
+    let tile = (place / 32.0).floor().to_cell();
+    let tree = Fixture::new(FixtureKind::StreetTree, place, tile, street, Vec2::ZERO);
+    assert!(stands(&van, at, &[tree]).1);
+}
+
+/// How far a tree's pit reaches round it, read off the city's own answer.
+fn tree_pit_reach() -> f64 {
+    let street = StreetId {
+        junction: Cell::new(1, 1),
+        runs_up: true,
+    };
+    let at = Vec2::new(500.0, 500.0);
+    let tree = Fixture::new(
+        FixtureKind::StreetTree,
+        at,
+        Cell::new(15, 15),
+        street,
+        Vec2::ZERO,
+    );
+    let fixtures = CityFixtures::new(&[tree], &base::TileGrid::even());
+    let hits = |off: f64| {
+        let ground = Rect::at(Vec2::new(500.0 + off, 500.0), Vec2::new(1.0, 1.0));
+        fixtures.has_a_pit_under(ground)
+    };
+    f64::from(
+        (0..200)
+            .rev()
+            .find(|off| hits(f64::from(*off)))
+            .expect("a pit"),
+    ) + 1.0
+}
+
+/// A drawn city with the road of its second street across over `road` columns and paved over the blocks of `paved`,
+/// and for every column there whether the front at it is short of road.
+fn short_columns(road: std::ops::Range<i32>, paved: &[i64]) -> Vec<bool> {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let across = lattice.across();
+    let row = across.start_of(1) as i32;
+    let mut draft = CityDraft::new(&lattice, GroundRule::shipped());
+    for x in road.clone() {
+        draft.set_tile(
+            Cell::new(x, row + across.road_start() as i32),
+            TileType::Road,
+        );
+    }
+    for &block in paved {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: false,
+            corridor: 1,
+            from_block: block,
+            to_block: block,
+        });
+    }
+    let map = draft.laid().clone();
+    let today = Today::new(&map);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    road.map(|x| is_short_of_road(now, Cell::new(x, row)))
+        .collect()
+}
+
+#[test]
+fn a_front_between_two_paved_stretches_is_short_just_where_neither_side_has_the_engines_room() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let up = lattice.up();
+    let engine = base::VehicleFootprint::of("fire_truck").half_length(false);
+    let room = 835.0 + 226.8 + 125.0 + 2.0 * engine;
+    let (row, wide) = (
+        lattice.across().start_of(1) as i32,
+        CityDraft::new(&lattice, GroundRule::shipped())
+            .laid()
+            .size_in_tiles()
+            .x,
+    );
+    let short = short_columns(0..wide, &[3, 7]);
+    let mut draft = CityDraft::new(&lattice, GroundRule::shipped());
+    for block in [3, 7] {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: false,
+            corridor: 1,
+            from_block: block,
+            to_block: block,
+        });
+    }
+    let map = draft.laid().clone();
+    let grid = map.grid();
+    let road = row + lattice.across().road_start() as i32;
+    let driveable = |x: i32| map.is_driveable_at(false, Cell::new(x, road));
+    let mut kinds = [0, 0];
+    for x in up.block_middle(3) as i32..up.block_middle(7) as i32 {
+        if !driveable(x) {
+            continue;
+        }
+        let from = (0..x).rev().find(|x| !driveable(*x)).expect("paving west");
+        let to = (x..wide).find(|x| !driveable(*x)).expect("paving east");
+        let middle = grid.middle_of(Cell::new(x, road)).x();
+        let west = middle - grid.start_of(Cell::new(from + 1, road)).x();
+        let east = grid.start_of(Cell::new(to, road)).x() - middle;
+        let want = west < room && east < room;
+        assert_eq!(
+            short[x as usize], want,
+            "column {x}: {west} and {east} of {room}"
+        );
+        kinds[usize::from(want)] += 1;
+    }
+    assert!(kinds[0] > 0 && kinds[1] > 0, "{kinds:?}");
+}
+
+#[test]
+fn a_road_that_ends_at_no_paving_is_never_short_however_near_it_ends() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let middle = lattice.up().block_middle(5) as i32;
+    // Ten tiles of road, and paving far off on the same street.
+    let short = short_columns(middle - 5..middle + 5, &[0]);
+    assert!(short.iter().all(|short| !short), "{short:?}");
+}
+
+#[test]
+fn nothing_is_now_until_it_is_closing_and_her_own_walk_counts() {
+    let row = a_deadly_row();
+    assert_eq!(
+        mark(&row, -1.0, |_| {}),
+        Alert::None,
+        "inside its core and still"
+    );
+    let mut her = HerNow::standing(Vec2::ZERO, Vec2::RIGHT);
+    her.velocity = Vec2::new(100.0, 0.0);
+    let event = EventNow::standing(&row, Vec2::new(row.core_within() + 60.0, 0.0));
+    let mut events = FakeEvents::default();
+    events.live.seat_made(|id| EventNow { id, ..event });
+    let open = OpenGround::new(GroundRule::shipped());
+    assert_eq!(mark_over_her(&events, &open, &her).0, Alert::Now);
+    her.velocity = Vec2::new(-100.0, 0.0);
+    assert_eq!(mark_over_her(&events, &open, &her).0, Alert::None);
+}
