@@ -16,8 +16,10 @@ extends RefCounted
 ##   door, a body on her lane that is no barrier passed as if it were not there. *into a barrier*: it ran her straight into a body or a closed tile at which the turn-back thought would send
 ##   her back. *through though a way round*: it led her past such a body by the road although home can be walked to
 ##   from there round every street shut to her; *through, the only way*: the same where it cannot.
-## - **ticks**: every tick of the thought's work from the first question after the draws, in ms: the first, the most
-##   and how many until there was an arrow.
+## - **made ready**: the work at the day's start, in ms.
+## - **ticks**: the thought's work a tick, in ms, until there was an arrow, asked every eight tiles of a walk home across
+##   the city with the units drawn as she comes near them, and then once after every other unit of the day was drawn
+##   between two ticks, which no walk does.
 ##
 ## The barriers and the ground round them are worked out here from the map alone, never asked of `WayHome`.
 
@@ -55,8 +57,11 @@ func _one(t: TestRunner, seed_value: int, day: int) -> void:
 	_streets = ShutStreets.new(_map)
 	_way = WayHome.new(_map, func() -> DayReach: return _reach, ShutStreets.new(_map))
 	_way.begin_walk()
+	var label := "WAY_HOME seed %d day %d" % [seed_value, day]
+	var began := Time.get_ticks_usec()
 	_way.get_ready()
-	var asked_early := _way.toward(_far_corner(), Vector2.ZERO)
+	print("%s made ready in %.1f ms" % [label, (Time.get_ticks_usec() - began) / 1000.0])
+	_walk_toward_her_home(label, events)
 	var size := _map.tile_to_world(_map.size_in_tiles())
 	var at := Vector2.ZERO
 	while at.y < size.y:
@@ -66,8 +71,7 @@ func _one(t: TestRunner, seed_value: int, day: int) -> void:
 			at.x += 600.0
 		at.y += 600.0
 	_find_the_barriers()
-	var label := "WAY_HOME seed %d day %d" % [seed_value, day]
-	_time_it(label, asked_early)
+	_say_the_ticks("%s ticks, every unit drawn at once" % label, _ticks_from(_far_corner()))
 	_count_the_ground(label)
 	_enter_the_shut_streets(label)
 	_follow_it(label, seed_value * 100 + day)
@@ -78,19 +82,29 @@ func _one(t: TestRunner, seed_value: int, day: int) -> void:
 	booted.free_all()
 	seat.end()
 
-## A tile of open ground far from her home, whose walk home crosses much of the city.
+## A tile of open ground far from her home with a walk to it, which crosses much of the city.
 func _far_corner() -> Vector2i:
-	var home := _map.home_tile()
-	var size := _map.size_in_tiles()
-	var best := home
+	var foot := _led_home(_reach.shut())
+	var best := _map.home_tile()
 	for segment in _map.street_segments():
 		var tile := segment.tile_rect().position
-		if (tile - home).length_squared() > (best - home).length_squared() and size.x > 0 and not _reach.is_shut(tile):
+		if foot.steps_from(tile) > foot.steps_from(best) and not _reach.is_shut(tile):
 			best = tile
 	return best
 
-func _time_it(label: String, _early: Vector2i) -> void:
-	var tile := _far_corner()
+## Her walk home from there, the units ahead of her drawn at every stop as they are when she comes near them, and the
+## thought asked at each.
+func _walk_toward_her_home(label: String, events: EventManager) -> void:
+	var at := _far_corner()
+	var walk := _led_home(_reach.shut()).walk_from(at, Vector2i.UP)
+	var ticks: Array[float] = []
+	for i in range(0, walk.size(), 8):
+		events.draw_the_ground_round(_map.tile_to_world(walk[i]), 1000.0)
+		if _map.passable(walk[i], Mover.on_foot()) and not _map.home_tile_rect().has_point(walk[i]):
+			ticks.append_array(_ticks_from(walk[i]))
+	_say_the_ticks("%s ticks, drawn as she walks" % label, ticks)
+
+func _ticks_from(tile: Vector2i) -> Array[float]:
 	var ticks: Array[float] = []
 	var step := Vector2i.ZERO
 	while step == Vector2i.ZERO and ticks.size() < MOST_TICKS:
@@ -98,7 +112,13 @@ func _time_it(label: String, _early: Vector2i) -> void:
 		_way.carry_on()
 		step = _way.toward(tile, Vector2.ZERO)
 		ticks.append((Time.get_ticks_usec() - began) / 1000.0)
-	print("%s ticks: first %.2f, most %.2f, %d until an arrow" % [label, ticks[0], ticks.max(), ticks.size()])
+	return ticks
+
+func _say_the_ticks(what: String, ticks: Array[float]) -> void:
+	var sorted := ticks.duplicate()
+	sorted.sort()
+	print("%s: %d, median %.2f ms, one in twenty over %.2f, most %.2f" % [what, ticks.size(), sorted[sorted.size() / 2],
+			sorted[sorted.size() * 19 / 20], sorted.back()])
 
 ## The arrow from `tile`, waited for while the way is worked out anew.
 func _arrow(tile: Vector2i, standing := Vector2i.ZERO) -> Vector2i:

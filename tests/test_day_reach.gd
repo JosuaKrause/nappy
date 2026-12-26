@@ -139,6 +139,12 @@ func _test_a_body_drawn_later_shuts_the_way_once_told(t: TestRunner) -> void:
 	t.check(not reach.reaches(BEYOND) and reach.is_shut(Vector2i(ACROSS, 5)),
 			"told of a barricade drawn across the street, the ground beyond it is cut off")
 	t.check(reach.reaches(Vector2i(10, 5)), "and home's side of it is still reached")
+	var before := reach.shut_count()
+	reach.shut_more([_across(map, ACROSS), _across(map, ACROSS - 4)] as Array[EventPlan])
+	var after := reach.shut_after(before, 1000)
+	t.check(after.size() == reach.shut_count() - before and after.has(Vector2i(ACROSS - 4, 5))
+			and not after.has(Vector2i(ACROSS, 5)), "what a later draw shuts is told apart from what was shut (%s)" % [after])
+	t.check(reach.shut_after(before, 2) == after.slice(0, 2), "a share of it at a time")
 
 ## **A shortest way from home** (`way_from_home()`): home first and the tile last, a tile a step,
 ## over open ground only, as short as the street allows; none where a body cuts the tile off.

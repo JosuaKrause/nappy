@@ -85,7 +85,8 @@ func get_ready() -> void:
 	pass
 
 ## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how
-## she goes it, a way she can walk from where she stands, read from the world and never from the way she faces;
+## she goes it, a way she can walk from where she stands. The direction is read from the world and never from the way she
+## faces; the manner may be her heading's to say, whether that way lies ahead of her or behind (`ThoughtWay.going()`);
 ## `ThoughtWay.none()` where the hint names no way or none is true now. **Read the tick the hint applies**
 ## (`HintWatch`), before `shown()`, and the arrow the cloud carries follows from it until `is_over()` says it
 ## has stopped being true. A watcher whose hint is its arrow does not ask while this is none. It answers for the
@@ -143,7 +144,7 @@ func cloud_down() -> void:
 ## **Called when this watcher asks again while its own cloud stands** (the same hint, applying once more, as a
 ## second press into a barrier does). **Answers whether the cloud's way moves with it**: true where the way it states
 ## now is the one that stands, so that the cloud takes it and `is_over()` judges it from then on (only turn back, whose
-## second press is the press the cloud is about; the way to the park, whose watcher asks again for its own cloud each tick it stands so that the cloud carries the route's next step from where she stands); false, the default, where the cloud keeps the way it went up with,
+## second press is the press the cloud is about; the way to the park, whose watcher asks again for its own cloud each tick it stands so that the cloud carries the route's next step from where she stands; the walk home, which does the same with the next step home); false, the default, where the cloud keeps the way it went up with,
 ## since the way this watcher states when it asks again is not the one its `is_over()` judges (the wrong way's
 ## watcher, armed again off the route; a thing seen, which asks about another thing once its own is spent). It
 ## disarms nothing and counts no show: it is the same cloud.

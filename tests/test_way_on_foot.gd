@@ -116,5 +116,5 @@ func _test_the_shares_add_up_to_the_sweep_at_once(t: TestRunner) -> void:
 		for x in map.size_in_tiles().x:
 			if at_once.steps_from(Vector2i(x, y)) != shared.steps_from(Vector2i(x, y)):
 				differ += 1
-	t.check(not map.post_tiles().is_empty() and shares > 10 and differ == 0,
-			"posts %d, shares %d, tiles that differ %d" % [map.post_tiles().size(), shares, differ])
+	t.check(not map.tiles_shut_to(Mover.POSTS).is_empty() and shares > 10 and differ == 0,
+			"posts %d, shares %d, tiles that differ %d" % [map.tiles_shut_to(Mover.POSTS).size(), shares, differ])
