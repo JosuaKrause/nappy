@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # minty-bunny — A courtyard has two entrances · filed 2026-12-15
 

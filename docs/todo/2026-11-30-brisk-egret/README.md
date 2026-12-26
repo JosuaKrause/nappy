@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # brisk-egret — The atlas pages' GPU upload, read with a window in view · filed 2026-11-30
 

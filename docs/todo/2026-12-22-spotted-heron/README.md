@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # spotted-heron — Walkers are held for good on one spot at a roadblock, some inside each other · filed 2026-12-22
 
