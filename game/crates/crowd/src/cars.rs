@@ -10,16 +10,32 @@ mod free_start;
 mod gap;
 mod index;
 mod long_turn;
+mod on_the_street;
 mod over_a_line;
 mod people;
 mod road;
+mod sizes;
 mod strike;
 mod turn;
 
 #[expect(unused_imports, reason = "the kit makes it once it has a body")]
 pub use car::Car;
-pub use free_start::CarFreeStart;
+#[expect(
+    unused_imports,
+    reason = "the keeper and the kit ask for it once they have bodies"
+)]
+pub use free_start::{CarFreeStart, SaysOfCars};
+#[expect(
+    unused_imports,
+    reason = "the keeper and the kit ask for it once they have bodies"
+)]
+pub use people::PeopleOnTheRoad;
 pub use road::Road;
+#[expect(
+    unused_imports,
+    reason = "the keeper and the kit ask for it once they have bodies"
+)]
+pub use sizes::CarSizes;
 #[expect(
     unused_imports,
     reason = "the horn and the caret ask it once they have a body"
