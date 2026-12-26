@@ -69,8 +69,8 @@ cannot end the day.
   is gone only once she could not be watching, and a sent car leaves on through roads from box to
   box (`EventDeparture`, `WayOn.leg_to_leave_by()`); it turns round only where a body put down on its
   road since its leg was built leaves it no leg, and falls to the way out every event has; one longer than a road is wide stands there instead.
-- **A long car is sent only where the whole of it fits.** It is taken round no hole (`WayOn.driven()`): no street has the room for it to change its
-  lane and back. So whatever opens a hole in the road waits while a car has yet to drive over the place, and counts as there from its
+- **A long car is sent only where the whole of it fits.** It is taken round no hole (`WayOn.driven()`): it would swing over the sidewalk to change its
+  lane beside one. So whatever opens a hole in the road waits while a car has yet to drive over the place, and counts as there from its
   badge on (`SetOffWatch`).
 - **A car that stops where it noticed her stops in junction boxes**, standing in the crossing
   traffic's way for a whole chase. One that notices her with any of its body on a junction drives on

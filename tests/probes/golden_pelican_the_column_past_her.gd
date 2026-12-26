@@ -13,10 +13,11 @@ extends RefCounted
 ## how many struck her, the points landed on her (least, middle, most) before any walk gives some back, and how many had
 ## all three trucks past her within `FOR`; the seconds from the badge until the front of the first was level with her (middle);
 ## for how long trucks stood in her view, and whether before a red light, behind however many cars, and how many cars of the
-## crowd the three were made in (THE_COLUMN_STOOD);
+## crowd each of the three was made in, the front one first (THE_COLUMN_STOOD), with how far from her each such car was;
 ## and with the traffic, how many cars stood in that lane behind the column as she had stood `STANDS_FOR` in it, and at the end.
 ## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines);
-## with the traffic only `WITH_TRAFFIC` in the first `CITIES_WITH_TRAFFIC` cities, since a crowd's tick is dear.
+## with the traffic only `WITH_TRAFFIC` in the first `CITIES_WITH_TRAFFIC` cities, since a crowd's tick is dear;
+## `COLUMN_SEEDS=411,733` for other cities.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEEDS: Array[int] = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
@@ -33,11 +34,29 @@ const CITIES_WITH_TRAFFIC := 3
 enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, STANDS_THEN_STEPS_OFF, FOLLOWS, WALKS_AWAY }
 const WITH_TRAFFIC: Array[Does] = [Does.AT_THE_CURB, Does.STANDS_THEN_STEPS_OFF, Does.WALKS_AWAY]
 
+## What the camera shows of the crowd: the square round where she looks (`ScreenCrowdView`).
+class _SeenFrom extends CrowdView:
+	var _her: Stroller
+
+	func _init(her: Stroller) -> void:
+		_her = her
+
+	## Overrides CrowdView.drawn_box.
+	func drawn_box() -> Rect2:
+		return camera_square().grow(DrawnView.MARGIN)
+
+	## Overrides CrowdView.camera_square.
+	func camera_square() -> Rect2:
+		return Rect2(Stroller.view_centre_of(_her) - Vector2.ONE * 320.0, Vector2.ONE * 640.0)
+
 func run(t: TestRunner) -> void:
 	var columns := {}
 	var traffic := OS.get_environment("COLUMN_WITH_TRAFFIC") == "1"
 	var ways: Array = WITH_TRAFFIC if traffic else Does.values()
-	for seed_value: int in SEEDS.slice(0, CITIES_WITH_TRAFFIC if traffic else SEEDS.size()):
+	var seeds: Array = Array(OS.get_environment("COLUMN_SEEDS").split(",", false)).map(func(it: String) -> int: return int(it))
+	if seeds.is_empty():
+		seeds = SEEDS.slice(0, CITIES_WITH_TRAFFIC if traffic else SEEDS.size())
+	for seed_value: int in seeds:
 		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 13)
@@ -100,7 +119,7 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	var elapsed := 0.0
 	var level := -1.0
 	var queued := 0
-	var made_on_a_car := 0
+	var made_on: Array[int] = []
 	# For how many truck-seconds a truck within the view's height of her stood, by why, and where each was on the tick before.
 	var stood := {}
 	var were_at: Dictionary[EventInstance, float] = {}
@@ -115,11 +134,10 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 		if trucks.is_empty() and elapsed >= BADGE:
 			var front := PendingWarning.in_its_lane(def, her.global_position, Vector2(lane_x, 0.0), Vector2(0.0, going), 24.0,
 					map.world_size().y - 24.0, events.visible_view())
-			made_on_a_car = 0
 			for i in Tuning.COLUMN_TRUCKS:
 				trucks.append(events.spawn_warned(def, PackedVector2Array([front - Vector2(0.0, going * Tuning.COLUMN_SPACING * i),
 						Vector2(lane_x, map.world_size().y - 24.0 if going > 0.0 else 24.0)])))
-				made_on_a_car += _cars_under(crowd, trucks[-1])
+				made_on.append(_cars_under(crowd, trucks[-1], her.global_position))
 		var walks := Vector2.ZERO
 		var from := REACTS + (BADGE if does == Does.STEPS_OFF_AT_THE_TRUCK else 0.0)
 		if does == Does.STANDS_THEN_STEPS_OFF:
@@ -156,8 +174,8 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 			level = elapsed
 		passed = not trucks.is_empty() and here.all(func(truck: EventInstance) -> bool:
 				return (truck.global_position.y - her.global_position.y) * going > 40.0)
-	print("THE_COLUMN_STOOD %s at %.2f going %.0f: %s, landed %.0f, made on %d cars" % [Does.keys()[does], place, going, stood, landed,
-			made_on_a_car])
+	print("THE_COLUMN_STOOD %s at %.2f going %.0f: %s, landed %.0f, made on %s cars" % [Does.keys()[does], place, going, stood, landed,
+			made_on])
 	var queued_at_the_end := _cars_that_stand(crowd, lane_x, her.global_position.y, going)
 	if crowd:
 		crowd.clear()
@@ -178,15 +196,18 @@ func _is_before_a_red_light(map: CityMap, lights: TrafficSignals, at: Vector2, g
 			return GiveWay.is_red(lights, box, true)
 	return false
 
-## How many of the crowd's cars `truck` is in, as it is made.
-func _cars_under(crowd: Crowd, truck: EventInstance) -> int:
+## How many of the crowd's cars `truck` is in, as it is made, and each one's way from her at `her` printed.
+func _cars_under(crowd: Crowd, truck: EventInstance, her: Vector2) -> int:
 	if crowd == null:
 		return 0
 	var ground := truck.vehicle_ground()
 	var it := RoadShare.Car.new(truck.global_position, truck.facing_now(), ground.half_extents(truck.facing_now()))
-	return crowd.agents().filter(func(agent: CrowdAgent) -> bool:
+	var under := crowd.agents().filter(func(agent: CrowdAgent) -> bool:
 			return agent.lane().kind() == CrowdAgent.Kind.CAR and it.overlap(agent.global_position, agent.heading(),
-					VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(agent.heading())) > 0.0).size()
+					VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(agent.heading())) > 0.0)
+	for agent: CrowdAgent in under:
+		print("THE_COLUMN_ON_A_CAR %s from her, the truck %s" % [(agent.global_position - her).round(), (truck.global_position - her).round()])
+	return under.size()
 
 ## How many of the crowd's cars stand in that lane before her as it is driven, `COUNTS_BACK` px back.
 func _cars_that_stand(crowd: Crowd, lane_x: float, her_y: float, going: float) -> int:
@@ -222,4 +243,6 @@ func _city_with_her(t: TestRunner, day: int, seed_value: int, map: CityMap) -> A
 	her.add_to_group("player")
 	RunCity.events(city).use_player(her)
 	RunCity.events(city).use_view_focus(StrollerViewFocus.new(her))
+	if OS.get_environment("COLUMN_WITH_TRAFFIC") == "1":
+		RunCity.crowd(city).equip(_SeenFrom.new(her), CrowdTiming.new(), AtlasLibrary.new())
 	return [city, her]

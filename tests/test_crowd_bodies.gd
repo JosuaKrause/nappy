@@ -19,6 +19,21 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const SEED := 4242
 const STEP := 1.0 / 60.0
 
+## A screen that shows the square round a place, as `ScreenCrowdView` does round the camera.
+class _SeenFrom extends CrowdView:
+	var _at := Vector2.ZERO
+
+	func look_at(at: Vector2) -> void:
+		_at = at
+
+	## Overrides CrowdView.drawn_box.
+	func drawn_box() -> Rect2:
+		return camera_square().grow(DrawnView.MARGIN)
+
+	## Overrides CrowdView.camera_square.
+	func camera_square() -> Rect2:
+		return Rect2(_at - Vector2.ONE * 320.0, Vector2.ONE * 640.0)
+
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := a_crowd(t, map)
@@ -343,6 +358,22 @@ func _test_a_car_a_drawn_body_lands_on_is_recycled_out_of_view(t: TestRunner, cr
 		else:
 			t.check(on_it.position == was,
 					"and one she can see is left where it is, to drive out of the body")
+	# Nearer than `OUT_OF_SIGHT` and yet off the screen, where an army truck is made: the camera's own view is asked.
+	var seen := _SeenFrom.new()
+	var library := AtlasLibrary.new()
+	library.acquire(Crowd.ATLAS_GROUP)
+	for away: float in [450.0, 330.0]:
+		crowd.equip(seen, CrowdTiming.new(), library)
+		crowd.start_day(1, _rng(1), Vector2.ZERO)
+		crowd.clear()
+		var near := place_on(crowd, map, CrowdAgent.Kind.CAR, corridor, lane, covered_from + 16.0, 1.0)
+		var near_was := near.position
+		seen.look_at(near_was + Vector2(0.0, away))
+		crowd.use_focus(FakeCrowdFocus.new(near_was + Vector2(0.0, away)))
+		crowd.recycle_cars_on(covered)
+		t.check((near.position != near_was) == (away > 400.0),
+				"a car %.0f px from where she looks, a body on it, goes only where no part of it is on the screen" % away)
+	crowd.equip(null, CrowdTiming.new(), library)
 	# **The body half of "lane tile or body"**: a car whose centre is on the next tile along, its
 	# capsule reaching the middle of the covered one (20px past the middle of the covered tile is
 	# 4px into the next), is on the body though the tile under its centre is clear.

@@ -310,6 +310,20 @@ func _test_a_long_one_goes_round_nothing(t: TestRunner) -> void:
 	map = fresh.call()
 	hole.call(map, Vector2(north, middle.y - 400.0))
 	t.check(_way_on(map).driven(_convoy, leg) == leg, "one in the other lane is no matter")
+	for vertical: bool in [true, false]:
+		for way: float in [1.0, -1.0]:
+			var street := up if vertical else map.lattice().across()
+			var its_line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, way))
+			var others := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, -way))
+			var along := (middle.y if vertical else middle.x) - 400.0
+			var at := func(line: float, on: float) -> Vector2: return Vector2(line, along + on * way) if vertical else Vector2(along + on * way, line)
+			var drives := PackedVector2Array([at.call(its_line, -200.0), at.call(its_line, 200.0)])
+			var which := "on a street %s, driven %s" % ["up" if vertical else "across", "on" if way > 0.0 else "back"]
+			map = fresh.call()
+			hole.call(map, at.call(others, 0.0))
+			t.check(_way_on(map).driven(_convoy, drives) == drives, "%s: past a hole in the other lane" % which)
+			hole.call(map, at.call(its_line, 0.0))
+			t.check(_way_on(map).driven(_convoy, drives).is_empty(), "%s: never round one in its own" % which)
 	map = fresh.call()
 	hole.call(map, leg[1] + Vector2(0.0, 40.0))
 	t.check(_way_on(map).driven(_convoy, leg).is_empty() and _way_on(map).driven(_patrol, leg) == leg,

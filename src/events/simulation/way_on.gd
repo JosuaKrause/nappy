@@ -21,7 +21,7 @@ extends RefCounted
 ## every leg here and of the first leg the director lays (`EventDirector.leg_in_the_lane()`): round
 ## anything standing in its own lane by the street's other lane, where that lane is free past it,
 ## and then asked whole of the ground (`_drives_clear()`). **One longer than a road is wide (`LongTurn`) goes round nothing**:
-## no road has the room for it to change its lane and back beside a hole, so it takes the way out of a box that leads past
+## it would swing over the sidewalk to change its lane beside a hole, so it takes the way out of a box that leads past
 ## none, or has no way.
 ##
 ## No stream is drawn from: a leg is a function of where the row stands, where she is and the map.
@@ -142,9 +142,8 @@ func leg_to_leave_by(row: EventDef, at: Vector2, heading: Vector2,
 ## something across both lanes still stops it.
 ##
 ## **A vehicle that turns as a long one does (`LongTurn.is_for()`, the army truck) is never taken round anything.** To change
-## its lane within a tile it swings its nose over the sidewalk and its load over the hole, and a change gentle enough to keep
-## it on the road is longer than the street. So a hole in its lane refuses it the way, and so does one its turn at a junction
-## comes over (`_turns_clear()`).
+## its lane within a tile it swings its nose over the sidewalk and its load over the hole. So a hole in its lane refuses it the
+## way, and so does one its turn at a junction comes over (`_turns_clear()`).
 func driven(row: EventDef, path: PackedVector2Array) -> PackedVector2Array:
 	if path.size() < 2:
 		return PackedVector2Array()
