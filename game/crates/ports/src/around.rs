@@ -483,6 +483,62 @@ pub struct ScreenFit {
     pub has_touch: bool,
 }
 
+impl ScreenFit {
+    /// How the game lies on a window of this size: turned on a device with a touchscreen whose window is upright.
+    pub fn of(window: Vec2, has_touch: bool) -> Self {
+        Self {
+            window,
+            is_turned: base::screen::wants_rotation(window, has_touch),
+            has_touch,
+        }
+    }
+
+    /// The box the game is laid out in, as it is presented: 1280 by 720, or 720 by 1280 while turned.
+    pub fn presented(self) -> Vec2 {
+        if self.is_turned {
+            base::screen::ROTATED_SIZE
+        } else {
+            base::screen::DESIGN_SIZE
+        }
+    }
+
+    /// Where that box lies on the window, in its px: as large as fits with its shape kept, in the middle, black at the
+    /// sides (the old game's `window/stretch/aspect` of `keep`). Whole px, as the engine lays it (`Window::_update_viewport_size()`).
+    pub fn on_the_window(self) -> Rect {
+        let (window, asked) = (self.window, self.presented());
+        if window.x() < 1.0 || window.y() < 1.0 {
+            return Rect::default();
+        }
+        let (asked_shape, shape) = (asked.x() / asked.y(), window.x() / window.y());
+        let size = if base::floats::is_equal_approx(asked_shape, shape) {
+            window
+        } else if asked_shape < shape {
+            Vec2::new(window.y() * asked_shape, window.y())
+        } else {
+            Vec2::new(window.x(), window.x() / asked_shape)
+        };
+        let size = size.floor();
+        Rect::at(((window - size) / 2.0).round(), size)
+    }
+
+    /// A place on the window, in its px, in the box as it is presented. What lies beside the box comes out beside it.
+    pub fn to_presented(self, on_the_window: Vec2) -> Vec2 {
+        let lies = self.on_the_window();
+        if !lies.has_area() {
+            return Vec2::ZERO;
+        }
+        // The engine's transform turned round, each number in 32 bits.
+        let large = self.presented();
+        let (across, down) = (lies.size.x / large.x, lies.size.y / large.y);
+        let whole = 1.0 / (across * down);
+        let (across, down) = (down * whole, across * whole);
+        Vec2 {
+            x: across * on_the_window.x + across * -lies.position.x,
+            y: down * on_the_window.y + down * -lies.position.y,
+        }
+    }
+}
+
 /// The browser's store. Implemented by the shell. What is written is there for the next call at once; whether the
 /// browser kept it is told later ([`crate::Told::SaveSettled`]).
 pub trait Store {
@@ -715,3 +771,6 @@ impl LivesADay for FakeDays {
         self.ended += 1;
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -8,8 +8,11 @@ classes, and change nothing of it.
   outside the repository, and `base/large.sha256` holds its checksums.
   `cities.cuts` beside them holds what no question makes up: the outlines the old game cuts in cities it builds, with
   the engine's answers.
+- **`controls/`** plays sessions of touches, clicks and keys to the old touch controls and writes down what her step would
+  read after each; `controls/ask.sh --help` says how it is run. What happens stands in the file beside the answers. Its small set is
+  `crates/controls/tests/old_game/controls.answers`, and `controls/large.sha256` the sum of the large one.
 
-**A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
+**A question of `base` is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
 sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
 again and never edited.
 

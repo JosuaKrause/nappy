@@ -135,7 +135,7 @@ pub(crate) fn whole_in(text: &str) -> Option<i64> {
 }
 
 /// The number `text` is, or `None` where it is none: `is_valid_float()`, then `float()`.
-pub(crate) fn float_in(text: &str) -> Option<f64> {
+pub fn float_in(text: &str) -> Option<f64> {
     let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
     let (front, exponent) = digits.split_once(['e', 'E']).unwrap_or((digits, ""));
     let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
