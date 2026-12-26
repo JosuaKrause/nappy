@@ -756,8 +756,18 @@ impl LaneKind for Walker {
         seen.dress = roll;
         self.look.motion = StandingMotion::of(roll);
     }
+    fn begin_its_picture_anew(&mut self, seen: &mut CrowdSeen) {
+        if std::mem::take(&mut self.look.begins_anew) {
+            seen.travelled = 0.0;
+            seen.covered_last_step = 0.0;
+            self.look.motion.begin();
+            self.look.held_for = 0;
+            self.look.unseen_step = Vec2::ZERO;
+            seen.stands = self.look.motion.now();
+        }
+    }
     fn go_on_in_its_picture(&mut self, seen: &mut CrowdSeen, covered: Vec2, is_seen: bool) {
-        self.look.begin_anew_if_asked(seen);
+        self.begin_its_picture_anew(seen);
         if is_seen {
             let ground = covered.dot(eight_direction::way(i64::from(seen.way)));
             seen.travelled += ground;
@@ -779,7 +789,6 @@ impl LaneKind for Walker {
         }
     }
     fn face_in_its_picture(&mut self, seen: &mut CrowdSeen, lane: &LaneNow, is_seen: bool) {
-        self.look.begin_anew_if_asked(seen);
         if is_seen || self.look.held_for > 0 {
             self.look.face(seen, heads(lane, seen.velocity));
         }
@@ -1234,15 +1243,6 @@ fn heads(lane: &LaneNow, velocity: Vec2) -> Vec2 {
 }
 
 impl Look {
-    fn begin_anew_if_asked(&mut self, seen: &mut CrowdSeen) {
-        if std::mem::take(&mut self.begins_anew) {
-            seen.travelled = 0.0;
-            seen.covered_last_step = 0.0;
-            self.motion.begin();
-            self.held_for = 0;
-            self.unseen_step = Vec2::ZERO;
-        }
-    }
     fn face(&mut self, seen: &mut CrowdSeen, heading: Vec2) {
         let turned = |way: u8, heading: Vec2| {
             u8::try_from(eight_direction::update(i64::from(way), heading, IDLE_SPEED))

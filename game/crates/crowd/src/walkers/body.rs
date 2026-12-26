@@ -104,7 +104,7 @@ struct Core {
     /// The tile it asked its map about last and that tile's ground, so that a place still in it is one look at a box.
     tile: Cell,
     tile_ground: Rect,
-    next_box: Option<NextBox>,
+    next_box: std::cell::Cell<Option<NextBox>>,
     /// What its look ahead was worked out for, `None` where it has to look anew.
     looked: Option<Looked>,
     is_held_by_a_body: bool,
@@ -198,7 +198,7 @@ impl Core {
     fn face(&mut self, runs_up: bool) {
         self.lane.runs_up = runs_up;
         self.is_faced_anew = true;
-        self.next_box = None;
+        self.next_box.set(None);
         self.end_the_plan();
     }
 
@@ -217,11 +217,16 @@ impl Core {
     }
     fn box_ahead(&self) -> NextBox {
         let along = self.lane.along();
-        self.next_box
-            .filter(|kept| {
-                along > kept.from && along < kept.to && self.lane.direction == kept.direction
-            })
-            .unwrap_or_else(|| self.work_out_the_box())
+        if let Some(kept) = self.next_box.get()
+            && along > kept.from
+            && along < kept.to
+            && self.lane.direction == kept.direction
+        {
+            return kept;
+        }
+        let next = self.work_out_the_box();
+        self.next_box.set(Some(next));
+        next
     }
     /// The junction some of its body is in, its end nearer the map's corner asked first.
     fn junction_occupied(&self) -> Option<Cell> {
@@ -512,7 +517,7 @@ impl Body {
             is_faced_anew: true,
             tile: Cell::ZERO,
             tile_ground: Rect::default(),
-            next_box: None,
+            next_box: std::cell::Cell::new(None),
             looked: None,
             is_held_by_a_body: false,
             turned_in: None,
@@ -547,6 +552,9 @@ impl Body {
         body.dress();
         LaneBody::is_drawn_from_here(&mut body.core);
         body.made_anew(streets);
+        // Its picture is made as it joins the crowd, seen or not: its first step is counted along the way it is drawn in.
+        body.kind
+            .face_in_its_picture(&mut body.core.seen, &body.core.lane, true);
         Ok(body)
     }
 
@@ -611,16 +619,8 @@ impl Body {
     fn made_anew(&mut self, streets: &Streets<'_>) {
         let velocity = self.velocity(streets);
         let is_a_car = self.is_a_car();
+        self.kind.begin_its_picture_anew(&mut self.core.seen);
         let core = &mut self.core;
-        if is_a_car {
-            core.next_box = Some(core.box_ahead());
-        }
-        core.now.junction_ahead = is_a_car.then(|| core.junction_ahead());
-        core.now.box_held = if is_a_car {
-            core.box_held().map(|(junction, arms, _)| (junction, arms))
-        } else {
-            None
-        };
         core.now.lane = core.lane_key();
         core.now.runs_up = core.travels_up();
         let lane = &core.lane;
@@ -634,11 +634,27 @@ impl Body {
         now.direction = lane.direction;
         now.along = lane.along() * lane.direction;
         now.nose = core.nose;
-        now.turn = lane.turn;
-        now.run_up = lane.run_up;
         now.is_held_back = core.is_held_back;
         now.is_held_at_a_hut = self.kind.is_held_at_a_hut();
         now.cruise = lane.cruise;
+        core.seen.place = lane.place;
+        core.seen.heading = lane.heading;
+        core.seen.velocity = velocity;
+        core.seen.is_shown = !now.is_held_at_a_hut;
+        core.now.is_out_of_sight = core.is_out_of_view(streets);
+        if is_a_car {
+            self.made_anew_for_the_cars();
+        }
+    }
+    /// What only a car has: the junction before it, its turn, its place in the queue and whom it waits for. Of a walker it
+    /// stays as [`LaneBodyNow::standing`] has it.
+    fn made_anew_for_the_cars(&mut self) {
+        let core = &mut self.core;
+        core.now.junction_ahead = Some(core.junction_ahead());
+        core.now.box_held = core.box_held().map(|(junction, arms, _)| (junction, arms));
+        let (lane, now) = (&core.lane, &mut core.now);
+        now.turn = lane.turn;
+        now.run_up = lane.run_up;
         now.gap_ahead = lane.gap_ahead;
         now.leader_speed = lane.leader_speed;
         now.junction_hold = lane.junction_hold;
@@ -648,11 +664,6 @@ impl Body {
         now.waits_for_people = self.kind.waits_for_people();
         now.has_its_turn = self.kind.has_its_turn();
         now.has_stood = self.kind.has_stood();
-        core.seen.place = lane.place;
-        core.seen.heading = lane.heading;
-        core.seen.velocity = velocity;
-        core.seen.is_shown = !now.is_held_at_a_hut;
-        core.now.is_out_of_sight = core.is_out_of_view(streets);
     }
 
     // ---- its step

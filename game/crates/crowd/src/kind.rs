@@ -45,6 +45,9 @@ pub trait LaneKind {
     /// It comes in anew at the field's edge, where it may be somebody else to look at. It has its rolled coat again as this
     /// is asked.
     fn come_in_anew(&mut self, _seen: &mut CrowdSeen, _roll: i64) {}
+    /// Where it was set down anew since this was asked last, its picture is at its beginning again. The body asks before
+    /// anybody looks.
+    fn begin_its_picture_anew(&mut self, _seen: &mut CrowdSeen) {}
     /// Its picture goes on by `covered`: its stride, its wheels, how it holds itself. The body calls it once the kind's call
     /// that said so ([`LaneBody::picture_goes_on`]) has returned, and for the steps gone by a plan. `is_seen` is whether the
     /// last picture had it: one nobody sees has its way made up for as it is seen again.
