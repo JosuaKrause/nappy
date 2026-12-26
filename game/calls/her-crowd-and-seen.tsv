@@ -114,7 +114,7 @@ street-things	GarbageSacks	sites_on	calls	1	src/city/city.gd:1861
 street-things	GarbageSacks.Placed	at	calls	3	src/city/city.gd:1869
 street-things	GarbageSacks.Placed	body	calls	1	src/city/prop.gd:58
 street-things	GarbageSacks.Placed	get_instance_id	calls	2	src/city/city.gd:1876
-street-things	GarbageSacks.Placed	picture	calls	1	src/city/prop.gd:56
+street-things	GarbageSacks.Placed	picture	calls	1	src/city/prop.gd:56	ports::TagNow::picture
 street-things	GarbageSacks.Placed	site	calls	1	src/city/prop.gd:55
 street-things	GarbageSacks.Placed	stops_her	calls	1	src/city/city.gd:1875
 street-things	GarbageSacks.Placed	tiles_under	calls	1	src/city/city.gd:1876	maybe: base::GroundShape::tiles_under facts::ParkStanding::tiles_under
@@ -214,7 +214,7 @@ houses	WindowDeal	lights_with	calls	2	src/city/building.gd:1098	maybe: ports::Wi
 houses	WindowDeal	look_at	calls	2	src/city/building.gd:1155	maybe: ports::Windows::look_at
 houses	WindowDeal	mover_at	calls	3	src/city/building.gd:1102	maybe: ports::Windows::mover_at
 houses	WindowDeal	moving_in_bay	calls	1	src/city/building.gd:1128
-houses	WindowDeal	moving_windows	calls	2	src/city/building.gd:1101
+houses	WindowDeal	moving_windows	calls	2	src/city/building.gd:1101	maybe: ports::Windows::moving_windows
 houses	WindowDeal	new	makes	1	src/city/building.gd:1116	the-game::WindowDeal
 
 ## city-making
@@ -347,11 +347,11 @@ crowd-keeper	PanTimetable	new	makes	1	src/crowd/crowd.gd:1822
 crowd-keeper	PanTimetable	next	calls	3	src/crowd/crowd.gd:1824	ports::PanOverTheCity::next
 crowd-keeper	PanTimetable	picture_at	calls	1	src/crowd/crowd.gd:1946	ports::PanOverTheCity::picture_at
 crowd-keeper	PanTimetable.Entry	along_at	calls	1	src/crowd/crowd.gd:1957
-crowd-keeper	PanTimetable.Entry	enters	calls	1	src/crowd/crowd.gd:1943
-crowd-keeper	PanTimetable.Entry	lane	calls	1	src/crowd/crowd.gd:1956
-crowd-keeper	PanTimetable.Entry	leaves	calls	2	src/crowd/crowd.gd:1944
+crowd-keeper	PanTimetable.Entry	enters	calls	1	src/crowd/crowd.gd:1943	ports::PannedCar::enters
+crowd-keeper	PanTimetable.Entry	lane	calls	1	src/crowd/crowd.gd:1956	ports::PannedCar::lane
+crowd-keeper	PanTimetable.Entry	leaves	calls	2	src/crowd/crowd.gd:1944	ports::PannedCar::leaves
 crowd-keeper	PanTimetable.Entry	point_at	calls	2	src/crowd/crowd.gd:1931	maybe: ports::CameraWay::point_at
-crowd-keeper	PanTimetable.Entry	speed	calls	1	src/crowd/crowd.gd:1961
+crowd-keeper	PanTimetable.Entry	speed	calls	1	src/crowd/crowd.gd:1961	ports::PannedCar::speed
 her	ParentFigure	cover	calls	1	src/player/stroller.gd:601
 her	ParentFigure	foot	calls	1	src/player/stroller.gd:1404
 her	ParentFigure	frame	calls	1	src/player/stroller.gd:1392
@@ -361,7 +361,7 @@ her	ParentFigure	parent_picture	calls	1	src/player/stroller.gd:1403
 her	ParentFigure	restart	calls	1	src/player/stroller.gd:1277
 her	ParentFigure	show_between_ticks	calls	1	src/player/stroller.gd:628	maybe: base::DrawnStep::show_between_ticks
 her	ParentFigure	step_at	calls	2	src/player/stroller.gd:182	maybe: rows::PlacePerson::step_at facts::BlockPlan::step_at
-her	ParentFigure	way_after	calls	1	src/player/stroller.gd:1439
+her	ParentFigure	way_after	calls	1	src/player/stroller.gd:1439	maybe: ports::HerFigure::way_after
 her	ParentFigure	way_facing	calls	2	src/player/stroller.gd:1056
 her	PushingFigure	is	asks	1	src/player/stroller.gd:1405
 her	PushingFigure	is_stroller_farther	calls	1	src/player/stroller.gd:1368
@@ -370,15 +370,6 @@ her	PushingFigure	stroller_foot	calls	1	src/player/stroller.gd:1408
 her	PushingFigure	stroller_picture	calls	1	src/player/stroller.gd:1407
 her	PushingFigure	stroller_place	calls	2	src/player/stroller.gd:1056
 hints	PushingFigure	stroller_region	calls	2	src/player/hints/hint_pictures.gd:117	rows::picture_names::stroller_region
-looks-of-people-and-animals	StandingMotion	follow	calls	1	src/events/simulation/views/pursuer_look.gd:79
-looks-of-vehicles-and-barriers	StandingMotion	follow	calls	3	src/events/simulation/views/checkpoint_look.gd:59
-the-cordon	StandingMotion	follow	calls	1	src/resistance/cordon_officer.gd:153
-looks-of-people-and-animals	StandingMotion	keep_the_head_still	calls	1	src/events/simulation/views/pursuer_look.gd:80
-looks-of-vehicles-and-barriers	StandingMotion	keep_the_head_still	calls	2	src/events/simulation/views/roadblock_look.gd:258
-looks-of-people-and-animals	StandingMotion	new	makes	1	src/events/simulation/views/event_look.gd:496	the-game::StandingMotion
-the-cordon	StandingMotion	new	makes	1	src/resistance/cordon_officer.gd:28	the-game::StandingMotion
-looks-of-people-and-animals	StandingMotion	take_seed	calls	1	src/events/simulation/views/event_look.gd:497
-the-cordon	StandingMotion	take_seed	calls	1	src/resistance/cordon_officer.gd:52
 day-flow	ThoughtBubble	CLOUD	reads	1	src/day/loss_hold.gd:227	rows::picture_names::CLOUD
 hints	ThoughtBubble	fade_to	calls	1	src/player/hints/hint_watch.gd:364
 hints	ThoughtBubble	free	calls	1	src/player/hints/hint_watch.gd:205
@@ -631,8 +622,8 @@ street-things	CityFronts	doorways	calls	2	src/city/city.gd:1831
 an-event	CityFronts	facade_behind	calls	1	src/events/simulation/event_instance.gd:2877
 the-event-manager	CityFronts	facade_behind	calls	1	src/events/simulation/event_spawner.gd:460
 the-event-manager	CityFronts	front_tile	calls	1	src/city/poster_walls.gd:249
-street-things	CityFronts	house_doors	calls	2	src/city/city.gd:1436
-the-event-manager	CityFronts	house_doors	calls	1	src/events/simulation/day_planner.gd:206
+street-things	CityFronts	house_doors	calls	2	src/city/city.gd:1436	ports::Fronts::house_doors
+the-event-manager	CityFronts	house_doors	calls	1	src/events/simulation/day_planner.gd:206	ports::Fronts::house_doors
 the-event-manager	CityFronts	is_a_front	calls	2	src/city/poster_walls.gd:251
 resistance	CityFronts	mark_the_burnt_frontage	calls	1	src/resistance/resistance_director.gd:857
 street-things	CityFronts	mark_the_burnt_frontage	calls	1	src/city/city.gd:1797
@@ -642,7 +633,7 @@ resistance	CityFronts	present_block	calls	1	src/resistance/happenings.gd:464
 resistance	CityFronts	seal_home_door	calls	1	src/resistance/happenings.gd:365
 street-things	CityFronts	sheet_ground	calls	1	src/city/city.gd:1829
 the-event-manager	CityFronts	switch_power	calls	2	src/city/blackout.gd:132
-the-event-manager	CityFronts	upper_windows	calls	1	src/events/simulation/day_planner.gd:206
+the-event-manager	CityFronts	upper_windows	calls	1	src/events/simulation/day_planner.gd:206	ports::Fronts::upper_windows
 resistance	CityFronts	way_in_behind	calls	1	src/resistance/resistance_director.gd:880
 street-things	LampShine	draw_near	calls	4	src/city/lamp_light.gd:39
 water-and-edge	LampShine	draw_near	calls	1	src/city/city_edge.gd:214
@@ -1013,8 +1004,8 @@ looks-of-people-and-animals	MarkNode	visible	writes	2	src/events/simulation/view
 the-cordon	ModelledFigure	ATLAS_GROUP	reads	2	src/resistance/cordon_officer.gd:67
 the-event-manager	ModelledFigure	ATLAS_GROUP	reads	2	src/events/simulation/event_manager.gd:145
 the-event-manager	ModelledFigure	DOGS_ATLAS_GROUP	reads	2	src/events/simulation/event_manager.gd:146
-looks-of-people-and-animals	ModelledFigure	DOG_STANDS_UP	reads	4	src/events/simulation/views/charging_dog_look.gd:52
-looks-of-people-and-animals	ModelledFigure	Legs	reads	4	src/events/simulation/views/charging_dog_look.gd:28
+looks-of-people-and-animals	ModelledFigure	DOG_STANDS_UP	reads	4	src/events/simulation/views/charging_dog_look.gd:52	ports::ModelledFigure::DOG_STANDS_UP
+looks-of-people-and-animals	ModelledFigure	Legs	reads	4	src/events/simulation/views/charging_dog_look.gd:28	ports::modelled_figure::Legs
 looks-of-people-and-animals	ModelledFigure	Pose.ALERT	reads	2	src/events/simulation/views/charging_dog_look.gd:90
 looks-of-vehicles-and-barriers	ModelledFigure	Pose.ALERT	reads	1	src/events/simulation/views/checkpoint_look.gd:24
 picture-tables	ModelledFigure	Pose.ALERT	reads	1	src/events/simulation/views/pursuer_pose.gd:23
@@ -1038,8 +1029,8 @@ the-cordon	ModelledFigure	Pose.STANDING	reads	1	src/resistance/cordon_officer.gd
 looks-of-people-and-animals	ModelledFigure	Pose.WALKING	reads	6	src/events/simulation/views/dog_walker_look.gd:56
 the-cordon	ModelledFigure	Pose.WALKING	reads	2	src/resistance/cordon_officer.gd:137
 looks-of-people-and-animals	ModelledFigure	Pose.WALKING_BARKING	reads	1	src/events/simulation/views/dog_walker_look.gd:61
-looks-of-people-and-animals	ModelledFigure	RANT_WALKS	reads	1	src/events/simulation/views/rant.gd:25
-looks-of-people-and-animals	ModelledFigure	SHUFFLE_CYCLE	reads	2	src/events/simulation/views/rant.gd:22
+looks-of-people-and-animals	ModelledFigure	RANT_WALKS	reads	1	src/events/simulation/views/rant.gd:25	ports::ModelledFigure::RANT_WALKS
+looks-of-people-and-animals	ModelledFigure	SHUFFLE_CYCLE	reads	2	src/events/simulation/views/rant.gd:22	ports::ModelledFigure::SHUFFLE_CYCLE
 looks-of-people-and-animals	ModelledFigure	STANDS_STEP	reads	1	src/events/simulation/views/pursuer_look.gd:70
 looks-of-vehicles-and-barriers	ModelledFigure	STANDS_STEP	reads	1	src/events/simulation/views/roadblock_look.gd:254
 the-cordon	ModelledFigure	WALK_PICTURES	reads	1	src/resistance/carried_poles.gd:26
@@ -1052,22 +1043,22 @@ looks-of-people-and-animals	ModelledFigure	charging_dog	calls	1	src/events/simul
 picture-tables	ModelledFigure	charging_dog	calls	1	src/events/simulation/views/event_pictures.gd:206
 looks-of-people-and-animals	ModelledFigure	dog_walker	calls	1	src/events/simulation/views/dog_walker_look.gd:22
 picture-tables	ModelledFigure	dog_walker	calls	1	src/events/simulation/views/event_pictures.gd:202
-looks-of-people-and-animals	ModelledFigure	filled	calls	1	src/events/simulation/views/charging_dog_look.gd:75
-looks-of-people-and-animals	ModelledFigure	foot	calls	1	src/events/simulation/views/event_look.gd:490
-the-cordon	ModelledFigure	foot	calls	2	src/resistance/cordon_officer.gd:183
-the-cordon	ModelledFigure	frame	calls	1	src/resistance/cordon_officer.gd:137
+looks-of-people-and-animals	ModelledFigure	filled	calls	1	src/events/simulation/views/charging_dog_look.gd:75	ports::ModelledFigure::filled
+looks-of-people-and-animals	ModelledFigure	foot	calls	1	src/events/simulation/views/event_look.gd:490	ports::ModelledFigure::foot
+the-cordon	ModelledFigure	foot	calls	2	src/resistance/cordon_officer.gd:183	ports::ModelledFigure::foot
+the-cordon	ModelledFigure	frame	calls	1	src/resistance/cordon_officer.gd:137	ports::ModelledFigure::frame
 looks-of-people-and-animals	ModelledFigure	ground_a_cycle	calls	1	src/events/simulation/views/loose_dog_look.gd:69
-looks-of-people-and-animals	ModelledFigure	ground_seen	calls	1	src/events/simulation/views/dog_walker_look.gd:37
+looks-of-people-and-animals	ModelledFigure	ground_seen	calls	1	src/events/simulation/views/dog_walker_look.gd:37	ports::modelled_figure::ground_seen
 looks-of-vehicles-and-barriers	ModelledFigure	guard	calls	1	src/events/simulation/views/checkpoint_look.gd:11
 picture-tables	ModelledFigure	guard	calls	3	src/events/simulation/views/event_looks.gd:66
-looks-of-people-and-animals	ModelledFigure	into_a_cycle	calls	1	src/events/simulation/views/loose_dog_look.gd:47
-looks-of-people-and-animals	ModelledFigure	is_mirrored	calls	1	src/events/simulation/views/event_look.gd:492	maybe: base::eight_direction::is_mirrored paint::Turn::is_mirrored
-the-cordon	ModelledFigure	is_mirrored	calls	1	src/resistance/cordon_officer.gd:184	maybe: base::eight_direction::is_mirrored paint::Turn::is_mirrored
-looks-of-people-and-animals	ModelledFigure	is_passing	calls	1	src/events/simulation/views/pursuer_look.gd:40
+looks-of-people-and-animals	ModelledFigure	into_a_cycle	calls	1	src/events/simulation/views/loose_dog_look.gd:47	ports::ModelledFigure::into_a_cycle
+looks-of-people-and-animals	ModelledFigure	is_mirrored	calls	1	src/events/simulation/views/event_look.gd:492	ports::ModelledFigure::is_mirrored
+the-cordon	ModelledFigure	is_mirrored	calls	1	src/resistance/cordon_officer.gd:184	ports::ModelledFigure::is_mirrored
+looks-of-people-and-animals	ModelledFigure	is_passing	calls	1	src/events/simulation/views/pursuer_look.gd:40	ports::ModelledFigure::is_passing
 looks-of-people-and-animals	ModelledFigure	loose_dog	calls	1	src/events/simulation/views/loose_dog_look.gd:21
 picture-tables	ModelledFigure	loose_dog	calls	1	src/events/simulation/views/event_pictures.gd:204
-looks-of-people-and-animals	ModelledFigure	off_his_ground	calls	3	src/events/simulation/views/dog_walker_look.gd:78
-the-cordon	ModelledFigure	off_his_ground	calls	2	src/resistance/cordon_officer.gd:141
+looks-of-people-and-animals	ModelledFigure	off_his_ground	calls	3	src/events/simulation/views/dog_walker_look.gd:78	ports::ModelledFigure::off_his_ground
+the-cordon	ModelledFigure	off_his_ground	calls	2	src/resistance/cordon_officer.gd:141	ports::ModelledFigure::off_his_ground
 looks-of-people-and-animals	ModelledFigure	picture	calls	2	src/events/simulation/views/charging_dog_look.gd:137	rows::PictureSizes::picture
 the-cordon	ModelledFigure	picture	calls	1	src/resistance/cordon_officer.gd:182	rows::PictureSizes::picture
 looks-of-people-and-animals	ModelledFigure	policeman	calls	1	src/events/simulation/views/figure_look.gd:57
@@ -1077,7 +1068,7 @@ looks-of-people-and-animals	ModelledFigure	robber	calls	1	src/events/simulation/
 picture-tables	ModelledFigure	robber	calls	2	src/events/simulation/views/event_pictures.gd:196
 looks-of-people-and-animals	ModelledFigure	shadow_box	calls	2	src/events/simulation/views/dog_walker_look.gd:43
 picture-tables	ModelledFigure	shadow_box	calls	1	src/events/simulation/event_footprints.gd:180
-looks-of-people-and-animals	ModelledFigure	shadow_filled	calls	1	src/events/simulation/views/charging_dog_look.gd:84
+looks-of-people-and-animals	ModelledFigure	shadow_filled	calls	1	src/events/simulation/views/charging_dog_look.gd:84	ports::ModelledFigure::shadow_filled
 looks-of-people-and-animals	ModelledFigure	shouter	calls	1	src/events/simulation/views/figure_look.gd:60
 picture-tables	ModelledFigure	shouter	calls	1	src/events/simulation/views/event_pictures.gd:200
 looks-of-people-and-animals	ModelledFigure	standing_step	calls	1	src/events/simulation/views/pursuer_look.gd:81
@@ -1088,7 +1079,7 @@ looks-of-vehicles-and-barriers	ModelledFigure	step	calls	1	src/events/simulation
 looks-of-people-and-animals	ModelledFigure	steps_between_ticks	calls	2	src/events/simulation/views/event_look.gd:478
 looks-of-people-and-animals	ModelledFigure	walked_dog	calls	2	src/events/simulation/views/dog_walker_look.gd:23
 picture-tables	ModelledFigure	walked_dog	calls	1	src/events/simulation/views/event_pictures.gd:202
-looks-of-people-and-animals	ModelledFigure.Legs	ground	calls	4	src/events/simulation/views/charging_dog_look.gd:118
+looks-of-people-and-animals	ModelledFigure.Legs	ground	calls	4	src/events/simulation/views/charging_dog_look.gd:118	ports::Legs::ground
 looks-of-people-and-animals	ModelledFigure.Legs	new	makes	4	src/events/simulation/views/charging_dog_look.gd:28
 street-things	Overhangs	add	calls	1	src/city/city.gd:854
 crowd-keeper	Overhangs	covers	calls	1	src/crowd/crowd_agent.gd:408	paint::Overhangs::covers
@@ -1230,14 +1221,6 @@ street-things	ParkPeople	Pose.SITTING	reads	1	src/city/city.gd:1996	rows::Pose::
 street-things	ParkPeople	placed	calls	1	src/city/city.gd:1991
 street-things	ParkPeople.Placed	at	calls	2	src/city/city.gd:1992
 street-things	ParkPeople.Placed	pose	calls	1	src/city/city.gd:1996
-figures	ParkPersonClock	BETWEEN_BLINKS	reads	2	src/world/standing_motion.gd:138	rows::park_person_clock::BETWEEN_BLINKS
-figures	ParkPersonClock	BETWEEN_TURNS	reads	2	src/world/standing_motion.gd:76	rows::park_person_clock::BETWEEN_TURNS
-figures	ParkPersonClock	BLINK	reads	2	src/world/standing_motion.gd:120	rows::park_person_clock::BLINK
-figures	ParkPersonClock	BREATH	reads	2	src/world/standing_motion.gd:36	rows::park_person_clock::BREATH
-figures	ParkPersonClock	BREATH_IN_SHARE	reads	3	src/world/standing_motion.gd:72	rows::park_person_clock::BREATH_IN_SHARE
-figures	ParkPersonClock	HELD_TURN	reads	1	src/world/standing_motion.gd:158	rows::park_person_clock::HELD_TURN
-figures	ParkPersonClock	ON_BOTH_LEGS	reads	1	src/world/standing_motion.gd:144	rows::park_person_clock::ON_BOTH_LEGS
-figures	ParkPersonClock	ON_ONE_LEG	reads	2	src/world/standing_motion.gd:73	rows::park_person_clock::ON_ONE_LEG
 the-cordon	ParkPersonLook	STANDING_FRAME	reads	1	src/resistance/park_leaver.gd:95
 the-cordon	ParkPersonLook	cast_on_foot	calls	1	src/resistance/park_leaver.gd:88
 the-cordon	ParkPersonLook	draw_on_foot	calls	1	src/resistance/park_leaver.gd:108
@@ -1403,8 +1386,8 @@ an-event	Bump	direction	calls	1	src/events/simulation/behaviours/event_bump.gd:1
 crowd-keeper	Bump	direction	calls	1	src/crowd/crowd.gd:1607
 an-event	Bump	overlap	calls	1	src/events/simulation/behaviours/event_bump.gd:112
 crowd-keeper	Bump	overlap	calls	1	src/crowd/crowd.gd:1603
-an-event	Bump	startle_left	calls	1	src/events/simulation/behaviours/event_bump.gd:158
-crowd-keeper	Bump	startle_left	calls	2	src/crowd/crowd_excitement.gd:214
+an-event	Bump	startle_left	calls	1	src/events/simulation/behaviours/event_bump.gd:158	maybe: ports::shared::startle_left
+crowd-keeper	Bump	startle_left	calls	2	src/crowd/crowd_excitement.gd:214	maybe: ports::shared::startle_left
 day-flow	CameraFocus	new	makes	1	src/day/opening_shot.gd:164
 day-flow	CameraFocus	where	calls	1	src/day/opening_shot.gd:337
 day-flow	CameraView	shown_by	calls	1	src/run/day_director.gd:560
@@ -1480,8 +1463,8 @@ screens	ExcitementSource	contribution_at	calls	1	src/ui/excitement_halo.gd:79
 the-event-manager	ExcitementSource	contribution_at	calls	3	src/events/simulation/event_sources.gd:35
 screens	ExcitementSource	expected_gross_at	calls	1	src/ui/excitement_halo.gd:254
 an-event	ExcitementSource	invalidate_contribution	calls	4	src/events/simulation/event_instance.gd:132
-an-event	ExcitementSource	is_outranked	calls	1	src/events/simulation/event_excitement.gd:242
-screens	ExcitementSource	is_outranked	calls	1	src/ui/excitement_halo.gd:77
+an-event	ExcitementSource	is_outranked	calls	1	src/events/simulation/event_excitement.gd:242	maybe: ports::ExcitementSources::is_outranked
+screens	ExcitementSource	is_outranked	calls	1	src/ui/excitement_halo.gd:77	maybe: ports::ExcitementSources::is_outranked
 day-flow	ExcitementSource	landed	calls	2	src/run/day_director.gd:535
 screens	ExcitementSource	landed	calls	2	src/ui/excitement_halo.gd:240
 the-event-manager	ExcitementSource	landed	calls	1	src/events/simulation/event_manager.gd:557
@@ -1536,6 +1519,22 @@ screens	Sitting	get_node_or_null	calls	1	src/ui/save_indicator.gd:304
 frame-figures	Sitting	keep_frame_record_file	calls	1	src/telemetry/frame_recorder.gd:357
 frame-figures	Sitting	kept_frame_timing	calls	1	src/telemetry/frame_recorder.gd:113
 screens	Sitting	restart_requested_at_msec	calls	1	src/ui/title_screen.gd:530
+figures	StandingMotion	begin	calls	2	src/crowd/walker_look.gd:53	ports::StandingMotion::begin
+figures	StandingMotion	breathes_out	calls	1	src/crowd/walker_look.gd:175	maybe: ports::StandsNow::breathes_out
+looks-of-people-and-animals	StandingMotion	follow	calls	1	src/events/simulation/views/pursuer_look.gd:79	ports::StandingMotion::follow
+looks-of-vehicles-and-barriers	StandingMotion	follow	calls	3	src/events/simulation/views/checkpoint_look.gd:59	ports::StandingMotion::follow
+the-cordon	StandingMotion	follow	calls	1	src/resistance/cordon_officer.gd:153	ports::StandingMotion::follow
+looks-of-people-and-animals	StandingMotion	keep_the_head_still	calls	1	src/events/simulation/views/pursuer_look.gd:80	ports::StandingMotion::keep_the_head_still
+looks-of-vehicles-and-barriers	StandingMotion	keep_the_head_still	calls	2	src/events/simulation/views/roadblock_look.gd:258	ports::StandingMotion::keep_the_head_still
+figures	StandingMotion	look	calls	1	src/crowd/walker_look.gd:175
+figures	StandingMotion	new	makes	1	src/crowd/walker_look.gd:32	the-game::StandingMotion
+looks-of-people-and-animals	StandingMotion	new	makes	1	src/events/simulation/views/event_look.gd:496	the-game::StandingMotion
+the-cordon	StandingMotion	new	makes	1	src/resistance/cordon_officer.gd:28	the-game::StandingMotion
+figures	StandingMotion	run_on	calls	1	src/crowd/walker_look.gd:71	ports::StandingMotion::run_on
+figures	StandingMotion	take_seed	calls	1	src/crowd/walker_look.gd:45
+looks-of-people-and-animals	StandingMotion	take_seed	calls	1	src/events/simulation/views/event_look.gd:497
+the-cordon	StandingMotion	take_seed	calls	1	src/resistance/cordon_officer.gd:52
+figures	StandingMotion	weight	calls	1	src/crowd/walker_look.gd:175
 screens	SummaryModel	body	calls	1	src/ui/day_summary.gd:188
 screens	SummaryModel	body_sentence	calls	1	src/ui/day_summary.gd:188
 screens	SummaryModel	brief_text	calls	2	src/ui/day_summary.gd:189
@@ -1832,12 +1831,12 @@ crowd-keeper	LaneMover.Lane	find_no_junction_to_hold_at	calls	1	src/crowd/crowd.
 crowd-keeper	LaneMover.Lane	follow_at_a_gap	calls	2	src/crowd/crowd.gd:944
 cars	LaneMover.Lane	gap_ahead	calls	7	src/crowd/car_strategy.gd:559	maybe: ports::LaneNow::gap_ahead ports::LaneBodyNow::gap_ahead
 crowd-keeper	LaneMover.Lane	gap_ahead	calls	2	src/crowd/crowd.gd:1028	maybe: ports::LaneNow::gap_ahead ports::LaneBodyNow::gap_ahead
-cars	LaneMover.Lane	gate_hold	calls	3	src/crowd/car_strategy.gd:449	maybe: ports::LaneNow::gate_hold
+cars	LaneMover.Lane	gate_hold	calls	3	src/crowd/car_strategy.gd:449	maybe: ports::LaneNow::gate_hold ports::LaneBodyNow::gate_hold
 cars	LaneMover.Lane	has_just_turned_in	calls	2	src/crowd/car_strategy.gd:566	maybe: ports::LaneNow::has_just_turned_in
 cars	LaneMover.Lane	is_in_the_arc	calls	18	src/crowd/car_over_a_line.gd:48	maybe: ports::LaneNow::is_in_the_arc ports::LaneBodyNow::is_in_the_arc
 cars	LaneMover.Lane	is_out_of_view	calls	1	src/crowd/car_strategy.gd:277	maybe: ports::LaneBody::is_out_of_view
 cars	LaneMover.Lane	is_vertical	calls	45	src/crowd/car_over_a_line.gd:34
-cars	LaneMover.Lane	junction_hold	calls	4	src/crowd/car_strategy.gd:447	maybe: ports::LaneNow::junction_hold
+cars	LaneMover.Lane	junction_hold	calls	4	src/crowd/car_strategy.gd:447	maybe: ports::LaneNow::junction_hold ports::LaneBodyNow::junction_hold
 cars	LaneMover.Lane	keep_off_its_line	calls	1	src/crowd/car_strategy.gd:270	maybe: ports::LaneBody::keep_off_its_line
 crowd-keeper	LaneMover.Lane	kind	calls	16	src/crowd/crowd.gd:575
 cars	LaneMover.Lane	lane_centre	calls	3	src/crowd/car_strategy.gd:586
@@ -1854,7 +1853,7 @@ crowd-keeper	LaneMover.Lane	map	calls	1	src/crowd/crowd_excitement.gd:255
 cars	LaneMover.Lane	position_across	calls	8	src/crowd/car_strategy.gd:903
 cars	LaneMover.Lane	position_along	calls	8	src/crowd/car_over_a_line.gd:45
 crowd-keeper	LaneMover.Lane	see_a_door_ahead	calls	1	src/crowd/crowd.gd:1387
-crowd-keeper	LaneMover.Lane	shape	calls	3	src/crowd/crowd.gd:577
+crowd-keeper	LaneMover.Lane	shape	calls	3	src/crowd/crowd.gd:577	ports::CrowdBody::shape
 cars	LaneMover.Lane	stands_on_a_street	calls	1	src/crowd/car_strategy.gd:948
 cars	LaneMover.Lane	start_in_a_lane	calls	1	src/crowd/car_strategy.gd:354	maybe: ports::LaneBody::start_in_a_lane
 cars	LaneMover.Lane	strategy	calls	1	src/crowd/gap_in_the_traffic.gd:94
@@ -1874,14 +1873,14 @@ figures	LanePlaces	stretches_within	calls	1	src/crowd/pan_timetable.gd:200	ports
 figures	LaneRun	corridor	calls	1	src/crowd/pan_timetable.gd:161	facts::LaneRun::corridor
 crowd-keeper	LaneRun	direction	calls	1	src/crowd/crowd.gd:1957	facts::LaneRun::direction
 figures	LaneRun	direction	calls	4	src/crowd/pan_timetable.gd:162	facts::LaneRun::direction
-crowd-keeper	LaneRun	heading	calls	1	src/crowd/crowd.gd:1960
-figures	LaneRun	heading	calls	1	src/crowd/pan_timetable.gd:73
+crowd-keeper	LaneRun	heading	calls	1	src/crowd/crowd.gd:1960	ports::LaneRun::heading
+figures	LaneRun	heading	calls	1	src/crowd/pan_timetable.gd:73	ports::LaneRun::heading
 figures	LaneRun	is_vertical	calls	3	src/crowd/pan_timetable.gd:161
-crowd-keeper	LaneRun	key	calls	1	src/crowd/crowd.gd:1957
-figures	LaneRun	key	calls	2	src/crowd/pan_timetable.gd:208
-figures	LaneRun	of_the_cars	calls	1	src/crowd/pan_timetable.gd:137
+crowd-keeper	LaneRun	key	calls	1	src/crowd/crowd.gd:1957	ports::LaneRun::key
+figures	LaneRun	key	calls	2	src/crowd/pan_timetable.gd:208	ports::LaneRun::key
+figures	LaneRun	of_the_cars	calls	1	src/crowd/pan_timetable.gd:137	ports::LaneRun::of_the_cars
 figures	LaneRun	offset	calls	1	src/crowd/pan_timetable.gd:161	facts::LaneRun::offset
-figures	LaneRun	point	calls	4	src/crowd/pan_timetable.gd:164
+figures	LaneRun	point	calls	4	src/crowd/pan_timetable.gd:164	ports::LaneRun::point
 cars	LaneStrategy	_closed_today	reads	1	src/crowd/car_strategy.gd:1686
 cars	LaneStrategy	_field	reads	2	src/crowd/car_strategy.gd:351
 cars	LaneStrategy	_lane	reads	190	src/crowd/car_strategy.gd:208	ports::LaneBody::lane
@@ -1951,7 +1950,7 @@ crowd-keeper	LaneStrategy	waits_for_people	calls	2	src/crowd/crowd.gd:1147	ports
 crowd-keeper	LaneStrategy	way_past	calls	1	src/crowd/crowd.gd:892
 cars	WalkOver	a_tick_goes_by	calls	1	src/crowd/people_on_the_road.gd:52
 cars	WalkOver	ahead_to	calls	3	src/crowd/gap_in_the_traffic.gd:105
-cars	WalkOver	goes	calls	1	src/crowd/people_on_the_road.gd:100
+cars	WalkOver	goes	calls	1	src/crowd/people_on_the_road.gd:100	ports::WalkOver::goes
 cars	WalkOver	goes_along	calls	1	src/crowd/gap_in_the_traffic.gd:49
 cars	WalkOver	has_waited	calls	2	src/crowd/gap_in_the_traffic.gd:74	ports::WalkOver::has_waited
 cars	WalkOver	junction	calls	14	src/crowd/car_over_a_line.gd:65	ports::WalkOver::junction

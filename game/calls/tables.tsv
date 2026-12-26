@@ -916,7 +916,6 @@ crowd-keeper	Tuning	BUMP_STEP_ASIDE	reads	1	src/crowd/crowd.gd:1621	base::tuning
 walkers	Tuning	BUMP_STEP_ASIDE	reads	2	src/crowd/walker_strategy.gd:717	base::tuning::BUMP_STEP_ASIDE
 an-event	Tuning	BUMP_STEP_ASIDE_TIME	reads	1	src/events/simulation/behaviours/event_bump.gd:121	base::tuning::BUMP_STEP_ASIDE_TIME
 crowd-keeper	Tuning	BUMP_STEP_ASIDE_TIME	reads	1	src/crowd/crowd.gd:1621	base::tuning::BUMP_STEP_ASIDE_TIME
-figures	Tuning	BUMP_STEP_ASIDE_TIME	reads	1	src/world/standing_motion.gd:76	base::tuning::BUMP_STEP_ASIDE_TIME
 walkers	Tuning	BUMP_STEP_ASIDE_TIME	reads	2	src/crowd/walker_strategy.gd:717	base::tuning::BUMP_STEP_ASIDE_TIME
 city-making	Tuning	CALM_ZONE_BLOCKS	reads	5	src/city/city_generator.gd:454	base::tuning::CALM_ZONE_BLOCKS
 city-making	Tuning	CALM_ZONE_SHAPES	reads	1	src/city/city_generator.gd:543	base::tuning::CALM_ZONE_SHAPES
@@ -1903,7 +1902,7 @@ street-judge	DrawnBoxes	people_of	calls	2	src/events/model/street_rules/in_view_
 street-judge	DrawnBoxes	people_reach	calls	2	src/events/model/street_rules/in_view_rule.gd:56
 street-judge	DrawnBoxes	vehicle_of	calls	2	src/events/model/street_rules/in_view_rule.gd:53
 street-judge	DrawnBoxes.Drawn	box	calls	2	src/events/model/street_rules/in_view_rule.gd:71
-street-judge	DrawnBoxes.Drawn	is_hidden_by	calls	2	src/events/model/street_rules/in_view_rule.gd:64	maybe: facts::DrawnBox::is_hidden_by facts::ChalkMarks::is_hidden_by
+street-judge	DrawnBoxes.Drawn	is_hidden_by	calls	2	src/events/model/street_rules/in_view_rule.gd:64	facts::DrawnBox::is_hidden_by
 picture-tables	DrawnBoxes.Drawn	new	makes	5	src/events/simulation/placement_pictures.gd:39	paint::Drawn
 cars	DrivenWay	PLACES_EVERY	reads	8	src/crowd/car_strategy.gd:628	facts::DrivenWay::PLACES_EVERY
 events-that-drive-or-leave	DrivenWay	PLACES_EVERY	reads	1	src/events/simulation/behaviours/event_route_walk.gd:289	facts::DrivenWay::PLACES_EVERY
@@ -1926,15 +1925,15 @@ events-that-drive-or-leave	DrivenWay	turns_after	calls	4	src/events/simulation/b
 cars	DrivenWay	turns_onto	calls	2	src/crowd/car_strategy.gd:688	facts::DrivenWay::turns_onto
 events-that-drive-or-leave	DrivenWay	turns_onto	calls	1	src/events/simulation/behaviours/event_route_walk.gd:265	facts::DrivenWay::turns_onto
 finding-the-way	DrivenWay	vehicle	calls	1	src/world/way_past_her.gd:208	facts::DrivenWay::vehicle
-events-that-drive-or-leave	DrivenWay.Piece	begins_after	calls	1	src/events/simulation/behaviours/event_car_driving.gd:438	maybe: facts::WayPiece::begins_after
-finding-the-way	DrivenWay.Piece	begins_after	calls	8	src/world/way_past_her.gd:195	maybe: facts::WayPiece::begins_after
-events-that-drive-or-leave	DrivenWay.Piece	heading	calls	2	src/events/simulation/behaviours/event_car_driving.gd:382
-finding-the-way	DrivenWay.Piece	heading	calls	3	src/world/way_past_her.gd:223
-events-that-drive-or-leave	DrivenWay.Piece	length	calls	1	src/events/simulation/behaviours/event_car_driving.gd:452
-finding-the-way	DrivenWay.Piece	length	calls	3	src/world/way_past_her.gd:193
-events-that-drive-or-leave	DrivenWay.Piece	place	calls	1	src/events/simulation/behaviours/event_car_driving.gd:445
-finding-the-way	DrivenWay.Piece	place	calls	4	src/world/way_past_her.gd:223
-finding-the-way	DrivenWay.Piece	there	calls	7	src/world/way_past_her.gd:150
+events-that-drive-or-leave	DrivenWay.Piece	begins_after	calls	1	src/events/simulation/behaviours/event_car_driving.gd:438	facts::WayPiece::begins_after
+finding-the-way	DrivenWay.Piece	begins_after	calls	8	src/world/way_past_her.gd:195	facts::WayPiece::begins_after
+events-that-drive-or-leave	DrivenWay.Piece	heading	calls	2	src/events/simulation/behaviours/event_car_driving.gd:382	facts::WayPiece::heading
+finding-the-way	DrivenWay.Piece	heading	calls	3	src/world/way_past_her.gd:223	facts::WayPiece::heading
+events-that-drive-or-leave	DrivenWay.Piece	length	calls	1	src/events/simulation/behaviours/event_car_driving.gd:452	facts::DrivenWay::length
+finding-the-way	DrivenWay.Piece	length	calls	3	src/world/way_past_her.gd:193	facts::DrivenWay::length
+events-that-drive-or-leave	DrivenWay.Piece	place	calls	1	src/events/simulation/behaviours/event_car_driving.gd:445	facts::WayPiece::place
+finding-the-way	DrivenWay.Piece	place	calls	4	src/world/way_past_her.gd:223	facts::WayPiece::place
+finding-the-way	DrivenWay.Piece	there	calls	7	src/world/way_past_her.gd:150	facts::WayPiece::there
 dawn-phases	EventPlan	AMBIENT_ROOM	reads	1	src/events/model/dawn_phases/dawn_ambient.gd:114	facts::EventPlan::AMBIENT_ROOM
 the-event-manager	EventPlan	AMBIENT_ROOM	reads	1	src/events/simulation/event_manager.gd:998	facts::EventPlan::AMBIENT_ROOM
 escape-building	EventPlan	arrive_aged	calls	1	src/finale/building_plan.gd:215	facts::EventPlan::arrive_aged
@@ -2371,17 +2370,17 @@ street-things	ParkFurniture	solids	calls	1	src/city/city.gd:2020	facts::ParkFurn
 street-things	ParkFurniture	trees	calls	1	src/city/city.gd:1950	facts::ParkFurniture::trees
 street-things	ParkFurniture	trees_within_a_fence	calls	1	src/city/city.gd:1950	facts::ParkFurniture::trees_within_a_fence
 the-cordon	ParkFurniture	way_round_what_stands	calls	1	src/resistance/park_cordon.gd:884	facts::ParkFurniture::way_round_what_stands
-dawn-phases	ParkFurniture.Bench	drawn	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:115
-park-people	ParkFurniture.Bench	drawn	calls	1	src/city/park_people.gd:145
-park-people	ParkFurniture.Bench	way	calls	1	src/city/park_people.gd:148
-street-things	ParkFurniture.Bench	way	calls	1	src/city/city.gd:1942
+dawn-phases	ParkFurniture.Bench	drawn	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:115	facts::ParkStanding::drawn
+park-people	ParkFurniture.Bench	drawn	calls	1	src/city/park_people.gd:145	facts::ParkStanding::drawn
+park-people	ParkFurniture.Bench	way	calls	1	src/city/park_people.gd:148	facts::ChildSpot::way
+street-things	ParkFurniture.Bench	way	calls	1	src/city/city.gd:1942	facts::ChildSpot::way
 park-people	ParkFurniture.Standing	at	calls	1	src/city/park_people.gd:148	facts::Standing::at
 street-things	ParkFurniture.Standing	at	calls	7	src/city/city.gd:1940	facts::Standing::at
 street-things	ParkFurniture.Standing	get_instance_id	calls	2	src/city/city.gd:2022
-street-things	ParkFurniture.Standing	stops_a_chaser	calls	1	src/city/city.gd:2021	maybe: facts::ParkStanding::stops_a_chaser
-park-people	ParkFurniture.Standing	thing	calls	1	src/city/park_thing.gd:54
-street-things	ParkFurniture.Standing	thing	calls	2	src/city/city.gd:1957
-street-things	ParkFurniture.Standing	tiles_under	calls	1	src/city/city.gd:2023	maybe: base::GroundShape::tiles_under facts::ParkStanding::tiles_under
+street-things	ParkFurniture.Standing	stops_a_chaser	calls	1	src/city/city.gd:2021	facts::ParkStanding::stops_a_chaser
+park-people	ParkFurniture.Standing	thing	calls	1	src/city/park_thing.gd:54	facts::PlayPiece::thing
+street-things	ParkFurniture.Standing	thing	calls	2	src/city/city.gd:1957	facts::PlayPiece::thing
+street-things	ParkFurniture.Standing	tiles_under	calls	1	src/city/city.gd:2023	facts::ParkStanding::tiles_under
 city-making	ParkLayout	SMALL	reads	1	src/city/city_generator.gd:1088	facts::ParkLayout::SMALL
 park-people	ParkLayout	is_clear	calls	1	src/city/park_people.gd:213	facts::ParkLayout::is_clear
 atlas-and-ground	ParkLayout	laid_out	calls	1	src/city/ground_paving.gd:113	facts::ParkLayout::laid_out
@@ -2401,19 +2400,19 @@ atlas-and-ground	ParkPaths	place	calls	2	src/city/ground_paving.gd:519	facts::Pa
 park-people	ParkPaths	place	calls	2	src/city/park_people.gd:162	facts::ParkPaths::place
 atlas-and-ground	ParkPaths	runs	calls	2	src/city/ground_paving.gd:521	facts::ParkPaths::runs
 park-people	ParkPaths	runs	calls	1	src/city/park_people.gd:159	facts::ParkPaths::runs
-atlas-and-ground	ParkPaths.Way	points	calls	4	src/city/ground_paving.gd:566
-park-people	ParkPaths.Way	straights	calls	1	src/city/park_people.gd:160
-atlas-and-ground	ParkPaths.Way	toward	calls	4	src/city/ground_paving.gd:567
+atlas-and-ground	ParkPaths.Way	points	calls	4	src/city/ground_paving.gd:566	facts::ParkWay::points
+park-people	ParkPaths.Way	straights	calls	1	src/city/park_people.gd:160	facts::ParkWay::straights
+atlas-and-ground	ParkPaths.Way	toward	calls	4	src/city/ground_paving.gd:567	facts::ParkWay::toward
 the-event-manager	PelicanState	count_a_draw	calls	1	src/events/simulation/event_spawner.gd:197	facts::PelicanState::count_a_draw
 the-event-manager	PelicanState	draws	calls	2	src/events/simulation/event_spawner.gd:212	facts::PelicanState::draws
 park-people	Playground	CHILDS_ROOM	reads	2	src/city/park_people.gd:55	facts::Playground::CHILDS_ROOM
 park-people	Playground	children	calls	1	src/city/park_people.gd:223	facts::Playground::children
 atlas-and-ground	Playground	mat	calls	1	src/city/ground_paving.gd:546	facts::Playground::mat
 resistance	Playground	swing_reach	calls	1	src/resistance/resistance_director.gd:813	facts::Playground::swing_reach
-park-people	Playground.Spot	at	calls	1	src/city/park_people.gd:226
-park-people	Playground.Spot	is_on_foot	calls	1	src/city/park_people.gd:231	maybe: facts::ChildSpot::is_on_foot
-park-people	Playground.Spot	room	calls	1	src/city/park_people.gd:224
-park-people	Playground.Spot	way	calls	1	src/city/park_people.gd:231
+park-people	Playground.Spot	at	calls	1	src/city/park_people.gd:226	facts::PlayPiece::at
+park-people	Playground.Spot	is_on_foot	calls	1	src/city/park_people.gd:231	facts::ChildSpot::is_on_foot
+park-people	Playground.Spot	room	calls	1	src/city/park_people.gd:224	facts::ChildSpot::room
+park-people	Playground.Spot	way	calls	1	src/city/park_people.gd:231	facts::ChildSpot::way
 street-things	PosterState	INTACT	reads	1	src/city/poster_art.gd:28	facts::PosterState::INTACT
 houses	PosterState	NONE	reads	1	src/city/building.gd:1644	facts::PosterState::NONE
 the-event-manager	PosterState	count_a_tear	calls	1	src/city/poster_walls.gd:594	facts::PosterState::count_a_tear
@@ -2849,11 +2848,11 @@ the-event-manager	TrafficSignals	use_power	calls	2	src/city/blackout.gd:133	fact
 cars	TrafficSignals	walk_is_open	calls	1	src/crowd/gap_in_the_traffic.gd:73	facts::TrafficSignals::walk_is_open
 street-things	TrafficSignals	walk_is_open	calls	1	src/city/walk_light.gd:96	facts::TrafficSignals::walk_is_open
 walkers	TrafficSignals	walk_is_open	calls	1	src/crowd/curb_places.gd:43	facts::TrafficSignals::walk_is_open
-city-dressing	TrafficSignals.Head	heading	calls	1	src/city/street_fixture_plan.gd:120
-street-things	TrafficSignals.Head	heading	calls	1	src/city/city.gd:896
-street-things	TrafficSignals.Head	junction	calls	1	src/city/city.gd:895
-city-dressing	TrafficSignals.Head	place	calls	3	src/city/street_fixture_plan.gd:113
-street-things	TrafficSignals.Head	place	calls	3	src/city/city.gd:892
+city-dressing	TrafficSignals.Head	heading	calls	1	src/city/street_fixture_plan.gd:120	facts::SignalHead::heading
+street-things	TrafficSignals.Head	heading	calls	1	src/city/city.gd:896	facts::SignalHead::heading
+street-things	TrafficSignals.Head	junction	calls	1	src/city/city.gd:895	facts::SignalHead::junction
+city-dressing	TrafficSignals.Head	place	calls	3	src/city/street_fixture_plan.gd:113	facts::SignalHead::place
+street-things	TrafficSignals.Head	place	calls	3	src/city/city.gd:892	facts::SignalHead::place
 city-making	TutorialGround	claims	calls	1	src/city/city_generator.gd:1853	facts::TutorialGround::claims
 city-dressing	TutorialGround	for_city	calls	1	src/city/street_trees.gd:282	facts::TutorialGround::for_city
 city-making	TutorialGround	for_city	calls	1	src/city/city_generator.gd:329	facts::TutorialGround::for_city
@@ -2866,15 +2865,15 @@ city-making	TutorialGround	plain_blocks	calls	2	src/city/city_generator.gd:422	f
 city-dressing	TutorialGround	walks	calls	1	src/city/street_fixture_plan.gd:104	facts::TutorialGround::walks
 city-making	TutorialGround	walks	calls	1	src/city/city_generator.gd:2176	facts::TutorialGround::walks
 routes	TutorialGround	walks	calls	1	src/routes/tutorial_walks.gd:23	facts::TutorialGround::walks
-city-making	TutorialGround.Walk	junctions	calls	1	src/city/city_generator.gd:2190
-routes	TutorialGround.Walk	junctions	calls	1	src/routes/tutorial_route.gd:1069
-city-dressing	TutorialGround.Walk	lesson_street_keys	calls	1	src/city/street_fixture_plan.gd:105	maybe: facts::LessonWalk::lesson_street_keys
-routes	TutorialGround.Walk	lesson_street_keys	calls	1	src/routes/tutorial_route.gd:1048	maybe: facts::LessonWalk::lesson_street_keys
-city-making	TutorialGround.Walk	park_block	calls	1	src/city/city_generator.gd:2197
-routes	TutorialGround.Walk	park_block	calls	2	src/routes/tutorial_route.gd:1061
-city-making	TutorialGround.Walk	park_street_far_junction	calls	1	src/city/city_generator.gd:2191	maybe: facts::LessonWalk::park_street_far_junction
-routes	TutorialGround.Walk	park_street_key	calls	2	src/routes/tutorial_route.gd:1053	maybe: facts::LessonWalk::park_street_key
-routes	TutorialGround.Walk	walked_before	calls	1	src/routes/tutorial_route.gd:1058	maybe: facts::LessonWalk::walked_before
+city-making	TutorialGround.Walk	junctions	calls	1	src/city/city_generator.gd:2190	facts::LessonWalk::junctions
+routes	TutorialGround.Walk	junctions	calls	1	src/routes/tutorial_route.gd:1069	facts::LessonWalk::junctions
+city-dressing	TutorialGround.Walk	lesson_street_keys	calls	1	src/city/street_fixture_plan.gd:105	facts::LessonWalk::lesson_street_keys
+routes	TutorialGround.Walk	lesson_street_keys	calls	1	src/routes/tutorial_route.gd:1048	facts::LessonWalk::lesson_street_keys
+city-making	TutorialGround.Walk	park_block	calls	1	src/city/city_generator.gd:2197	facts::LessonWalk::park_block
+routes	TutorialGround.Walk	park_block	calls	2	src/routes/tutorial_route.gd:1061	facts::LessonWalk::park_block
+city-making	TutorialGround.Walk	park_street_far_junction	calls	1	src/city/city_generator.gd:2191	facts::LessonWalk::park_street_far_junction
+routes	TutorialGround.Walk	park_street_key	calls	2	src/routes/tutorial_route.gd:1053	facts::LessonWalk::park_street_key
+routes	TutorialGround.Walk	walked_before	calls	1	src/routes/tutorial_route.gd:1058	facts::LessonWalk::walked_before
 finding-the-way	WorldMap	BLOCKED	reads	1	src/world/walk_field_repair.gd:30	facts::world_map::BLOCKED
 finding-the-way	WorldMap	UNREACHED	reads	1	src/world/walk_field_repair.gd:102	facts::world_map::UNREACHED
 escape-building	WorldMap	_size	reads writes	4	src/interior/interior_map_plan.gd:193

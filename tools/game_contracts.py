@@ -33,9 +33,9 @@ answer:
 - `away: ` and why nobody asks it in the new game;
 - nothing, or `maybe: ` and a head of the same name elsewhere in the crate: both are open.
 
-`--write-calls` fills by itself what has the same name in what answers for the class, and gives a line without an answer
-the head that another part's line for the same member has. What fails: an open line, a head its crate does not have, a
-call with no line and a line for no call.
+`--write-calls` keeps every answer whose head is still there. It fills by itself what has the same name in what answers
+for the class, and gives a line without an answer the head that another part's line for the same member has. What fails:
+an open line, a head its crate does not have, a call with no line and a line for no call.
 
 **The part that names everybody is left out** (`the-game`, `rigs`, `scene-recipes`), and so is a contract that names a
 part: that is turned round in the contract and is no name a part waits for.
@@ -462,6 +462,8 @@ class Fills:
 
     REPLACES = re.compile(r"src/[\w/]+\.gd")
     ITEM = re.compile(r"\s*pub (?:struct|enum|trait|type|fn|const) (\w+)")
+    # A trait that asks for others has their functions too.
+    BUILDS_ON = re.compile(r"\bpub trait (\w+)(?:<[^{]*?>)?\s*:\s*([^{]+)\{")
     OPEN_FIELD = re.compile(r"\bpub struct (\w+)[^{;(]*\{\s*(?:#\[[^\]]*\]\s*)*pub\b")
 
     def __init__(self, root: Path, game: old_game.OldGame) -> None:
@@ -472,6 +474,7 @@ class Fills:
         self._heads: dict[str, dict[str, None]] = collections.defaultdict(dict)
         self._open: set[str] = set()
         self._made_by_the_root: set[str] = set()
+        self._builds_on: dict[str, list[str]] = {}
         by_path = {script.path: name for name, script in game.scripts.items() if not script.outer}
         for name in game.scripts:
             self._of_the_same_name(name)
@@ -499,6 +502,8 @@ class Fills:
         """A file's own words on what it replaces hold for all of it, an item's for the item."""
         text = path.read_text(encoding="utf-8")
         self._open |= {f"{crate}::{name}" for name in self.OPEN_FIELD.findall(text)}
+        for name, others in self.BUILDS_ON.findall(text):
+            self._builds_on[f"{crate}::{name}"] = [f"{crate}::{other}" for other in WORD.findall(others)]
         module = path.parent.name if path.stem in ("mod", "lib") else path.stem
         waiting: list[str] = []
         whole: list[str] = []
@@ -514,6 +519,12 @@ class Fills:
                 waiting = []
         for old in whole:
             self._holders[old][f"{crate}::{module}"] = None
+
+    def lacks(self, answer: str) -> bool:
+        """Whether an answer names a head its crate does not have."""
+        if answer.startswith(AWAY.strip()):
+            return False
+        return any(missing(name, self._crates, self._game.scripts) for name in answer.split())
 
     def head(self, call: Call) -> str:
         """The head of the same name, one of the same name elsewhere in the crates after `maybe: `, or nothing."""
@@ -535,10 +546,13 @@ class Fills:
             word = camel(value)
             return next((f"{holder}::{word}" for holder in holders if self._has(holder, word)), "")
         word = member.lstrip("_")
-        for head in self._heads[owner]:
+        # A class within another is answered for by what answers for the whole, unless it has its own.
+        around = dict.fromkeys((owner, owner.split(".")[0]))
+        for head in itertools.chain.from_iterable(self._heads[name] for name in around):
             if head.endswith(f"::{word}"):
                 return head
-        for holder in self._holders[owner]:
+        holders = list(itertools.chain.from_iterable(self._holders[name] for name in around))
+        for holder in itertools.chain(holders, *(self._builds_on.get(holder, []) for holder in holders)):
             if self._has(holder, word):
                 return f"{holder}::{word}"
             if holder.endswith(f"::{word}"):
@@ -571,13 +585,17 @@ def write_calls(root: Path) -> None:
     part_of = parts(root)
     game = old_game.OldGame(root / "src")
     wanted = calls(game, part_of)
-    answers = {line.call: line.answer for line in call_lines(root) if not line.open}
+    fills = Fills(root, game)
+    answers = {}
+    for line in call_lines(root):
+        if not line.open:
+            # A head that went elsewhere is looked for anew, and its line is open where none is found.
+            answers[line.call] = fills.head(line.call) if fills.lacks(line.answer) else line.answer
     met = {
         (call.owner, call.member): answer
         for call, answer in sorted(answers.items())
-        if not answer.startswith(AWAY.strip())
+        if answer and not answer.startswith((AWAY.strip(), MAYBE))
     }
-    fills = Fills(root, game)
     written: dict[str, list[tuple[str, Call]]] = {name: [] for name in LISTS}
     for call, asked in wanted.items():
         part = part_of.get(call.owner.split(".")[0], UNTOLD)
@@ -629,7 +647,7 @@ def main() -> int:
     doing = parser.add_mutually_exclusive_group()
     doing.add_argument("--count", action="store_true", help="the names each part takes, and how many are met")
     doing.add_argument("--count-calls", action="store_true", help="the calls met and open, and who asks whom for much")
-    doing.add_argument("--write-calls", action="store_true", help="write the lists of calls anew, every answer kept")
+    doing.add_argument("--write-calls", action="store_true", help="write the lists of calls anew, answers kept")
     doing.add_argument("--open-calls-pass", action="store_true", help="count the open calls and do not fail for them")
     asked = parser.parse_args()
     if asked.count_calls:

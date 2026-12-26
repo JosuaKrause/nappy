@@ -49,7 +49,7 @@ resistance	EventInstance	body_position	calls	16	src/resistance/resistance_direct
 the-event-manager	EventInstance	body_position	calls	1	src/events/simulation/event_manager.gd:631
 looks-of-people-and-animals	EventInstance	clock	calls	8	src/events/simulation/views/charging_dog_look.gd:99	ports::EventSeen::clock
 looks-of-vehicles-and-barriers	EventInstance	clock	calls	12	src/events/simulation/views/boom_look.gd:45	ports::EventSeen::clock
-the-run-log	EventInstance	closes_on	calls	1	src/telemetry/telemetry_observer.gd:744
+the-run-log	EventInstance	closes_on	calls	1	src/telemetry/telemetry_observer.gd:744	ports::LiveEvent::closes_on
 resistance	EventInstance	core_reaches	calls	1	src/resistance/contact_point.gd:162
 the-event-manager	EventInstance	counts_as_one_barrier	calls	3	src/events/simulation/event_manager.gd:839	maybe: rows::EventDef::counts_as_one_barrier rows::FieldSpec::counts_as_one_barrier
 looks-of-people-and-animals	EventInstance	covered_in_the_last_tick	calls	2	src/events/simulation/views/event_look.gd:480
@@ -80,7 +80,7 @@ looks-of-vehicles-and-barriers	EventInstance	facade_behind	calls	1	src/events/si
 looks-of-people-and-animals	EventInstance	facing_now	calls	29	src/events/simulation/views/charging_dog_look.gd:40
 looks-of-vehicles-and-barriers	EventInstance	facing_now	calls	8	src/events/simulation/views/boom_look.gd:37
 the-event-manager	EventInstance	facing_now	calls	13	src/events/simulation/checkpoint_controller.gd:207
-the-run-log	EventInstance	field_reaches	calls	3	src/telemetry/telemetry_observer.gd:750
+the-run-log	EventInstance	field_reaches	calls	3	src/telemetry/telemetry_observer.gd:750	ports::LiveEvent::field_reaches
 frame-figures	EventInstance	field_rings	calls	1	src/dev/debug_layers.gd:193
 frame-figures	EventInstance	field_shape	calls	1	src/dev/debug_layers.gd:199
 screens	EventInstance	flashes_as_it_goes_off	calls	1	src/ui/blast_light.gd:39	maybe: rows::LookSpec::flashes_as_it_goes_off
@@ -121,7 +121,7 @@ hints	EventInstance	has_chatted	calls	2	src/player/hints/walk_through_hut_watche
 the-event-manager	EventInstance	has_chatted	calls	1	src/events/simulation/checkpoint_controller.gd:251	maybe: ports::GuardNow::has_chatted
 the-run-log	EventInstance	has_given_up	calls	1	src/telemetry/telemetry_observer.gd:990
 the-event-manager	EventInstance	has_lost_its_guard	calls	1	src/events/simulation/event_streaming.gd:320
-resistance	EventInstance	has_parked	calls	1	src/resistance/resistance_director.gd:3086	ports::EventCore::has_parked
+resistance	EventInstance	has_parked	calls	1	src/resistance/resistance_director.gd:3086	ports::EventState::has_parked
 looks-of-vehicles-and-barriers	EventInstance	has_power	calls	4	src/events/simulation/views/boom_look.gd:40	ports::EventSeen::has_power
 looks-of-people-and-animals	EventInstance	has_stopped_her	calls	1	src/events/simulation/views/event_look.gd:243
 picture-tables	EventInstance	has_stopped_her	calls	1	src/events/simulation/views/pursuer_pose.gd:36
@@ -190,18 +190,18 @@ looks-of-people-and-animals	EventInstance	is_silenced	calls	2	src/events/simulat
 hints	EventInstance	is_solid	calls	1	src/player/hints/seen_things.gd:177
 the-event-manager	EventInstance	is_solid	calls	2	src/events/simulation/event_manager.gd:579
 resistance	EventInstance	is_solid_within	calls	1	src/resistance/contact_point.gd:220
-looks-of-people-and-animals	EventInstance	is_standing_for_its_notice	calls	2	src/events/simulation/views/charging_dog_look.gd:106
-picture-tables	EventInstance	is_standing_for_its_notice	calls	1	src/events/simulation/views/pursuer_pose.gd:32
-frame-figures	EventInstance	is_telegraphing	calls	1	src/dev/debug_readout.gd:404
-looks-of-people-and-animals	EventInstance	is_telegraphing	calls	4	src/events/simulation/views/event_look.gd:234
-picture-tables	EventInstance	is_telegraphing	calls	1	src/events/simulation/views/pursuer_pose.gd:21
-resistance	EventInstance	is_telegraphing	calls	1	src/resistance/resistance_director.gd:3361
-the-run-log	EventInstance	is_telegraphing	calls	2	src/telemetry/telemetry_observer.gd:936
-looks-of-people-and-animals	EventInstance	is_telegraphing_still	calls	1	src/events/simulation/views/event_look.gd:408
-looks-of-people-and-animals	EventInstance	is_waiting	calls	4	src/events/simulation/views/charging_dog_look.gd:103
-picture-tables	EventInstance	is_waiting	calls	1	src/events/simulation/views/pursuer_pose.gd:26
-resistance	EventInstance	is_waiting	calls	3	src/resistance/resistance_director.gd:3247
-the-run-log	EventInstance	is_waiting	calls	3	src/telemetry/telemetry_observer.gd:969
+looks-of-people-and-animals	EventInstance	is_standing_for_its_notice	calls	2	src/events/simulation/views/charging_dog_look.gd:106	ports::EventState::is_standing_for_its_notice
+picture-tables	EventInstance	is_standing_for_its_notice	calls	1	src/events/simulation/views/pursuer_pose.gd:32	ports::EventState::is_standing_for_its_notice
+frame-figures	EventInstance	is_telegraphing	calls	1	src/dev/debug_readout.gd:404	ports::EventState::is_telegraphing
+looks-of-people-and-animals	EventInstance	is_telegraphing	calls	4	src/events/simulation/views/event_look.gd:234	ports::EventState::is_telegraphing
+picture-tables	EventInstance	is_telegraphing	calls	1	src/events/simulation/views/pursuer_pose.gd:21	ports::EventState::is_telegraphing
+resistance	EventInstance	is_telegraphing	calls	1	src/resistance/resistance_director.gd:3361	ports::EventState::is_telegraphing
+the-run-log	EventInstance	is_telegraphing	calls	2	src/telemetry/telemetry_observer.gd:936	ports::EventState::is_telegraphing
+looks-of-people-and-animals	EventInstance	is_telegraphing_still	calls	1	src/events/simulation/views/event_look.gd:408	ports::EventState::is_telegraphing_still
+looks-of-people-and-animals	EventInstance	is_waiting	calls	4	src/events/simulation/views/charging_dog_look.gd:103	ports::EventState::is_waiting
+picture-tables	EventInstance	is_waiting	calls	1	src/events/simulation/views/pursuer_pose.gd:26	ports::EventState::is_waiting
+resistance	EventInstance	is_waiting	calls	3	src/resistance/resistance_director.gd:3247	ports::EventState::is_waiting
+the-run-log	EventInstance	is_waiting	calls	3	src/telemetry/telemetry_observer.gd:969	ports::EventState::is_waiting
 looks-of-vehicles-and-barriers	EventInstance	its_guards_feet	calls	1	src/events/simulation/views/checkpoint_look.gd:49
 the-event-manager	EventInstance	its_guards_feet	calls	1	src/events/simulation/checkpoint_controller.gd:600
 the-cordon	EventInstance	leave_along	calls	1	src/resistance/park_cordon.gd:1086
@@ -307,93 +307,93 @@ looks-of-people-and-animals	EventInstance	vehicle_ground	calls	2	src/events/simu
 looks-of-vehicles-and-barriers	EventInstance	vehicle_ground	calls	2	src/events/simulation/views/event_vehicle_look.gd:319	maybe: rows::EventDef::vehicle_ground
 hints	EventInstance	visible	reads	1	src/player/hints/seen_things.gd:198
 the-event-manager	EventInstance	visible	reads	1	src/events/simulation/event_manager.gd:623
-frame-figures	EventInstance	walks	calls	1	src/dev/event_route_lines.gd:52	ports::EventCore::walks
-looks-of-people-and-animals	EventInstance	walks	calls	1	src/events/simulation/views/event_look.gd:407	ports::EventCore::walks
+frame-figures	EventInstance	walks	calls	1	src/dev/event_route_lines.gd:52	ports::EventState::walks
+looks-of-people-and-animals	EventInstance	walks	calls	1	src/events/simulation/views/event_look.gd:407	ports::EventState::walks
 resistance	EventInstance	warning_rect	calls	1	src/resistance/resistance_director.gd:3372
-resistance	EventInstance	warns_by_radius	calls	1	src/resistance/resistance_director.gd:3361
-the-run-log	EventInstance	warns_by_radius	calls	1	src/telemetry/telemetry_observer.gd:1023
+resistance	EventInstance	warns_by_radius	calls	1	src/resistance/resistance_director.gd:3361	ports::EventState::warns_by_radius
+the-run-log	EventInstance	warns_by_radius	calls	1	src/telemetry/telemetry_observer.gd:1023	ports::EventState::warns_by_radius
 the-cordon	EventInstance	was_sent_at_her	calls	1	src/resistance/park_cordon.gd:1074	maybe: rows::EventDef::was_sent_at_her
 screens	EventInstance	was_warned_of	calls	2	src/ui/danger_edge.gd:164
 the-event-manager	EventInstance	was_warned_of	calls	1	src/events/simulation/event_manager.gd:868
-the-cordon	EventInstance	way_left	calls	1	src/resistance/park_cordon.gd:1660
+the-cordon	EventInstance	way_left	calls	1	src/resistance/park_cordon.gd:1660	ports::EventNow::way_left
 events-sent-to-her	EventInstance	where_its_officer_may_get_out	calls	1	src/events/simulation/events_ahead.gd:327
 looks-of-people-and-animals	EventInstance	where_its_placards_point	calls	1	src/events/simulation/views/event_look.gd:882
 looks-of-people-and-animals	EventInstance	where_the_held_stood	calls	1	src/events/simulation/views/held_passer_by_look.gd:60
 looks-of-vehicles-and-barriers	EventInstance	world_map	calls	1	src/events/simulation/views/checkpoint_look.gd:29	maybe: facts::src::world_map
-events-that-chase	EventInstance.Figure	age	calls	4	src/events/simulation/behaviours/event_officer.gd:61
-events-that-chase	EventInstance.Figure	appear_where_it_stands	calls	3	src/events/simulation/behaviours/event_barrier_post.gd:107
-events-that-chase	EventInstance.Figure	arrive_at	calls	3	src/events/simulation/behaviours/event_barrier_post.gd:105	maybe: ports::EventCore::arrive_at
-events-that-drive-or-leave	EventInstance.Figure	arrive_at	calls	4	src/events/simulation/behaviours/event_departure.gd:275	maybe: ports::EventCore::arrive_at
+events-that-chase	EventInstance.Figure	age	calls	4	src/events/simulation/behaviours/event_officer.gd:61	ports::EventNow::age
+events-that-chase	EventInstance.Figure	appear_where_it_stands	calls	3	src/events/simulation/behaviours/event_barrier_post.gd:107	ports::EventCore::appear_where_it_stands
+events-that-chase	EventInstance.Figure	arrive_at	calls	3	src/events/simulation/behaviours/event_barrier_post.gd:105	ports::EventCore::arrive_at
+events-that-drive-or-leave	EventInstance.Figure	arrive_at	calls	4	src/events/simulation/behaviours/event_departure.gd:275	ports::EventCore::arrive_at
 events-that-drive-or-leave	EventInstance.Figure	as_node	calls	6	src/events/simulation/behaviours/event_door_queue.gd:57
-events-that-chase	EventInstance.Figure	be_done	calls	2	src/events/simulation/behaviours/event_grab.gd:163
-events-that-drive-or-leave	EventInstance.Figure	be_done	calls	1	src/events/simulation/behaviours/event_departure.gd:173
-events-that-chase	EventInstance.Figure	be_only_its_barrier	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:189	maybe: ports::EventCore::be_only_its_barrier
-events-that-chase	EventInstance.Figure	begin	calls	3	src/events/simulation/behaviours/event_officer.gd:134
-events-that-drive-or-leave	EventInstance.Figure	begin	calls	1	src/events/simulation/behaviours/event_departure.gd:243
-events-that-chase	EventInstance.Figure	body_place	calls	1	src/events/simulation/behaviours/event_pursuit.gd:146	maybe: ports::EventNow::body_place
-events-that-chase	EventInstance.Figure	charge_began	calls	1	src/events/simulation/behaviours/event_pursuit.gd:160
+events-that-chase	EventInstance.Figure	be_done	calls	2	src/events/simulation/behaviours/event_grab.gd:163	ports::EventCore::be_done
+events-that-drive-or-leave	EventInstance.Figure	be_done	calls	1	src/events/simulation/behaviours/event_departure.gd:173	ports::EventCore::be_done
+events-that-chase	EventInstance.Figure	be_only_its_barrier	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:189	ports::EventCore::be_only_its_barrier
+events-that-chase	EventInstance.Figure	begin	calls	3	src/events/simulation/behaviours/event_officer.gd:134	ports::EventCore::begin
+events-that-drive-or-leave	EventInstance.Figure	begin	calls	1	src/events/simulation/behaviours/event_departure.gd:243	ports::EventCore::begin
+events-that-chase	EventInstance.Figure	body_place	calls	1	src/events/simulation/behaviours/event_pursuit.gd:146	ports::EventNow::body_place
+events-that-chase	EventInstance.Figure	charge_began	calls	1	src/events/simulation/behaviours/event_pursuit.gd:160	ports::EventCore::charge_began
 events-that-chase	EventInstance.Figure	charge_ended	calls	1	src/events/simulation/behaviours/event_barrier_post.gd:206
-events-that-chase	EventInstance.Figure	charge_radius	calls	3	src/events/simulation/behaviours/event_pursuit.gd:139
-events-that-chase	EventInstance.Figure	chase_age	calls	2	src/events/simulation/behaviours/event_pursuit.gd:296	maybe: ports::EventCore::chase_age
-events-that-chase	EventInstance.Figure	clear_line_to	calls	6	src/events/simulation/behaviours/event_investigation.gd:124
+events-that-chase	EventInstance.Figure	charge_radius	calls	3	src/events/simulation/behaviours/event_pursuit.gd:139	ports::EventState::charge_radius
+events-that-chase	EventInstance.Figure	chase_age	calls	2	src/events/simulation/behaviours/event_pursuit.gd:296	ports::EventState::chase_age
+events-that-chase	EventInstance.Figure	clear_line_to	calls	6	src/events/simulation/behaviours/event_investigation.gd:124	ports::EventState::clear_line_to
 events-that-drive-or-leave	EventInstance.Figure	comes_out	calls	1	src/events/simulation/behaviours/event_door_queue.gd:91
-events-that-drive-or-leave	EventInstance.Figure	end_its_route	calls	2	src/events/simulation/behaviours/event_route_walk.gd:123
+events-that-drive-or-leave	EventInstance.Figure	end_its_route	calls	2	src/events/simulation/behaviours/event_route_walk.gd:123	ports::EventCore::end_its_route
 events-that-drive-or-leave	EventInstance.Figure	gait_phase	calls	1	src/events/simulation/behaviours/event_car_driving.gd:186
-events-that-chase	EventInstance.Figure	give_up	calls	2	src/events/simulation/behaviours/event_grab.gd:170
+events-that-chase	EventInstance.Figure	give_up	calls	2	src/events/simulation/behaviours/event_grab.gd:170	ports::EventCore::give_up
 events-that-drive-or-leave	EventInstance.Figure	goes_in	calls	2	src/events/simulation/behaviours/event_route_walk.gd:188
 events-that-drive-or-leave	EventInstance.Figure	goes_inside	calls	1	src/events/simulation/behaviours/event_door_queue.gd:82
-events-that-drive-or-leave	EventInstance.Figure	has_parked	calls	3	src/events/simulation/behaviours/event_car_driving.gd:527
-events-that-chase	EventInstance.Figure	has_someone_to_take	calls	1	src/events/simulation/behaviours/event_investigation.gd:95
-events-that-chase	EventInstance.Figure	heading	calls	6	src/events/simulation/behaviours/event_flock.gd:174
-events-that-drive-or-leave	EventInstance.Figure	heading	calls	12	src/events/simulation/behaviours/event_car_driving.gd:184
-events-that-chase	EventInstance.Figure	hold_the_notice	calls	1	src/events/simulation/behaviours/event_pursuit.gd:299	maybe: ports::EventCore::hold_the_notice
+events-that-drive-or-leave	EventInstance.Figure	has_parked	calls	3	src/events/simulation/behaviours/event_car_driving.gd:527	ports::EventState::has_parked
+events-that-chase	EventInstance.Figure	has_someone_to_take	calls	1	src/events/simulation/behaviours/event_investigation.gd:95	ports::EventState::has_someone_to_take
+events-that-chase	EventInstance.Figure	heading	calls	6	src/events/simulation/behaviours/event_flock.gd:174	ports::EventState::heading
+events-that-drive-or-leave	EventInstance.Figure	heading	calls	12	src/events/simulation/behaviours/event_car_driving.gd:184	ports::EventState::heading
+events-that-chase	EventInstance.Figure	hold_the_notice	calls	1	src/events/simulation/behaviours/event_pursuit.gd:299	ports::EventCore::hold_the_notice
 events-that-chase	EventInstance.Figure	is_gone	calls	3	src/events/simulation/behaviours/event_grab.gd:108	maybe: ports::GuardNow::is_gone
 events-that-drive-or-leave	EventInstance.Figure	is_gone	calls	3	src/events/simulation/behaviours/event_car_driving.gd:212	maybe: ports::GuardNow::is_gone
 events-that-chase	EventInstance.Figure	is_on_its_way_out	calls	7	src/events/simulation/behaviours/event_barrier_post.gd:78
 events-that-drive-or-leave	EventInstance.Figure	is_on_its_way_out	calls	5	src/events/simulation/behaviours/event_car_driving.gd:203
 events-that-chase	EventInstance.Figure	is_only_its_barrier	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:78
 events-that-drive-or-leave	EventInstance.Figure	is_only_its_barrier	calls	1	src/events/simulation/behaviours/event_departure.gd:168
-events-that-chase	EventInstance.Figure	is_past_its_warning	calls	1	src/events/simulation/behaviours/event_pursuit.gd:307
-events-that-chase	EventInstance.Figure	is_shut_off	calls	2	src/events/simulation/behaviours/event_pursuit.gd:178
-events-that-chase	EventInstance.Figure	is_standing_for_its_notice	calls	1	src/events/simulation/behaviours/event_pursuit.gd:370
-events-that-chase	EventInstance.Figure	is_telegraphing	calls	11	src/events/simulation/behaviours/event_flock.gd:161
-events-that-chase	EventInstance.Figure	is_telegraphing_still	calls	1	src/events/simulation/behaviours/event_pursuit.gd:131
-events-that-drive-or-leave	EventInstance.Figure	is_telegraphing_still	calls	2	src/events/simulation/behaviours/event_car_driving.gd:529
-events-that-chase	EventInstance.Figure	is_waiting	calls	9	src/events/simulation/behaviours/event_flock.gd:161
-events-that-drive-or-leave	EventInstance.Figure	is_waiting	calls	1	src/events/simulation/behaviours/event_car_driving.gd:531
-events-that-drive-or-leave	EventInstance.Figure	lay_its_body_on	calls	1	src/events/simulation/behaviours/event_car_driving.gd:498
+events-that-chase	EventInstance.Figure	is_past_its_warning	calls	1	src/events/simulation/behaviours/event_pursuit.gd:307	ports::EventState::is_past_its_warning
+events-that-chase	EventInstance.Figure	is_shut_off	calls	2	src/events/simulation/behaviours/event_pursuit.gd:178	ports::EventCore::is_shut_off
+events-that-chase	EventInstance.Figure	is_standing_for_its_notice	calls	1	src/events/simulation/behaviours/event_pursuit.gd:370	ports::EventState::is_standing_for_its_notice
+events-that-chase	EventInstance.Figure	is_telegraphing	calls	11	src/events/simulation/behaviours/event_flock.gd:161	ports::EventState::is_telegraphing
+events-that-chase	EventInstance.Figure	is_telegraphing_still	calls	1	src/events/simulation/behaviours/event_pursuit.gd:131	ports::EventState::is_telegraphing_still
+events-that-drive-or-leave	EventInstance.Figure	is_telegraphing_still	calls	2	src/events/simulation/behaviours/event_car_driving.gd:529	ports::EventState::is_telegraphing_still
+events-that-chase	EventInstance.Figure	is_waiting	calls	9	src/events/simulation/behaviours/event_flock.gd:161	ports::EventState::is_waiting
+events-that-drive-or-leave	EventInstance.Figure	is_waiting	calls	1	src/events/simulation/behaviours/event_car_driving.gd:531	ports::EventState::is_waiting
+events-that-drive-or-leave	EventInstance.Figure	lay_its_body_on	calls	1	src/events/simulation/behaviours/event_car_driving.gd:498	ports::EventCore::lay_its_body_on
 events-that-chase	EventInstance.Figure	looks_for_a_way_round	calls	1	src/events/simulation/behaviours/event_pursuit.gd:213
-events-that-chase	EventInstance.Figure	notice_has_run	calls	1	src/events/simulation/behaviours/event_pursuit.gd:294
-events-that-chase	EventInstance.Figure	notice_her	calls	2	src/events/simulation/behaviours/event_investigation.gd:96
-events-that-chase	EventInstance.Figure	notice_is_a_warning	calls	1	src/events/simulation/behaviours/event_pursuit.gd:151
-events-that-chase	EventInstance.Figure	notice_time	calls	1	src/events/simulation/behaviours/event_pursuit.gd:296	maybe: ports::EventCore::notice_time
+events-that-chase	EventInstance.Figure	notice_has_run	calls	1	src/events/simulation/behaviours/event_pursuit.gd:294	ports::EventState::notice_has_run
+events-that-chase	EventInstance.Figure	notice_her	calls	2	src/events/simulation/behaviours/event_investigation.gd:96	ports::EventCore::notice_her
+events-that-chase	EventInstance.Figure	notice_is_a_warning	calls	1	src/events/simulation/behaviours/event_pursuit.gd:151	ports::EventState::notice_is_a_warning
+events-that-chase	EventInstance.Figure	notice_time	calls	1	src/events/simulation/behaviours/event_pursuit.gd:296	ports::EventState::notice_time
 events-that-chase	EventInstance.Figure	pin_its_body_at	calls	1	src/events/simulation/behaviours/event_barrier_post.gd:115
-events-that-chase	EventInstance.Figure	place	calls	39	src/events/simulation/behaviours/event_barrier_post.gd:67
-events-that-drive-or-leave	EventInstance.Figure	place	calls	32	src/events/simulation/behaviours/event_car_driving.gd:274
+events-that-chase	EventInstance.Figure	place	calls	39	src/events/simulation/behaviours/event_barrier_post.gd:67	ports::EventNow::place
+events-that-drive-or-leave	EventInstance.Figure	place	calls	32	src/events/simulation/behaviours/event_car_driving.gd:274	ports::EventNow::place
 events-that-chase	EventInstance.Figure	runs_vertically	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:100
 events-that-chase	EventInstance.Figure	solid_axis	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:133
 events-that-drive-or-leave	EventInstance.Figure	solid_axis	calls	4	src/events/simulation/behaviours/event_car_driving.gd:498
-events-that-chase	EventInstance.Figure	step_by	calls	2	src/events/simulation/behaviours/event_grab.gd:149	maybe: ports::EventCore::step_by
-events-that-drive-or-leave	EventInstance.Figure	step_by	calls	2	src/events/simulation/behaviours/event_departure.gd:234	maybe: ports::EventCore::step_by
-events-that-chase	EventInstance.Figure	stopped_her	calls	1	src/events/simulation/behaviours/event_officer.gd:95
-events-that-drive-or-leave	EventInstance.Figure	take_back_its_step	calls	1	src/events/simulation/behaviours/event_car_driving.gd:241
-events-that-drive-or-leave	EventInstance.Figure	travelled	calls	7	src/events/simulation/behaviours/event_car_driving.gd:185
-events-that-drive-or-leave	EventInstance.Figure	turn_its_body_to	calls	1	src/events/simulation/behaviours/event_car_driving.gd:503	maybe: ports::EventCore::turn_its_body_to
-events-that-chase	EventInstance.Figure	turn_to	calls	6	src/events/simulation/behaviours/event_barrier_post.gd:109	maybe: ports::EventCore::turn_to
-events-that-drive-or-leave	EventInstance.Figure	turn_to	calls	8	src/events/simulation/behaviours/event_departure.gd:94	maybe: ports::EventCore::turn_to
+events-that-chase	EventInstance.Figure	step_by	calls	2	src/events/simulation/behaviours/event_grab.gd:149	ports::EventCore::step_by
+events-that-drive-or-leave	EventInstance.Figure	step_by	calls	2	src/events/simulation/behaviours/event_departure.gd:234	ports::EventCore::step_by
+events-that-chase	EventInstance.Figure	stopped_her	calls	1	src/events/simulation/behaviours/event_officer.gd:95	ports::EventCore::stopped_her
+events-that-drive-or-leave	EventInstance.Figure	take_back_its_step	calls	1	src/events/simulation/behaviours/event_car_driving.gd:241	ports::EventCore::take_back_its_step
+events-that-drive-or-leave	EventInstance.Figure	travelled	calls	7	src/events/simulation/behaviours/event_car_driving.gd:185	ports::EventSeen::travelled
+events-that-drive-or-leave	EventInstance.Figure	turn_its_body_to	calls	1	src/events/simulation/behaviours/event_car_driving.gd:503	ports::EventCore::turn_its_body_to
+events-that-chase	EventInstance.Figure	turn_to	calls	6	src/events/simulation/behaviours/event_barrier_post.gd:109	ports::EventCore::turn_to
+events-that-drive-or-leave	EventInstance.Figure	turn_to	calls	8	src/events/simulation/behaviours/event_departure.gd:94	ports::EventCore::turn_to
 events-that-chase	EventInstance.Figure	unpin_its_body	calls	1	src/events/simulation/behaviours/event_barrier_post.gd:125
-events-that-chase	EventInstance.Figure	wait_for_her_again	calls	1	src/events/simulation/behaviours/event_pursuit.gd:255	maybe: ports::EventCore::wait_for_her_again
-events-that-drive-or-leave	EventInstance.Figure	walk_anew	calls	1	src/events/simulation/behaviours/event_route_walk.gd:217
+events-that-chase	EventInstance.Figure	wait_for_her_again	calls	1	src/events/simulation/behaviours/event_pursuit.gd:255	ports::EventCore::wait_for_her_again
+events-that-drive-or-leave	EventInstance.Figure	walk_anew	calls	1	src/events/simulation/behaviours/event_route_walk.gd:217	ports::EventCore::walk_anew
 events-that-drive-or-leave	EventInstance.Figure	walk_further	calls	1	src/events/simulation/behaviours/event_route_walk.gd:237
-events-that-chase	EventInstance.Figure	walk_on	calls	2	src/events/simulation/behaviours/event_grab.gd:150	maybe: ports::EventCore::walk_on
-events-that-drive-or-leave	EventInstance.Figure	walk_on	calls	6	src/events/simulation/behaviours/event_departure.gd:235	maybe: ports::EventCore::walk_on
-events-that-chase	EventInstance.Figure	walks	calls	2	src/events/simulation/behaviours/event_investigation.gd:80
-events-that-drive-or-leave	EventInstance.Figure	walks	calls	7	src/events/simulation/behaviours/event_car_driving.gd:483
-events-that-chase	EventInstance.Figure	warning_went_up	calls	2	src/events/simulation/behaviours/event_pursuit.gd:153
-events-that-chase	EventInstance.Figure	warns_by_radius	calls	6	src/events/simulation/behaviours/event_pursuit.gd:145
+events-that-chase	EventInstance.Figure	walk_on	calls	2	src/events/simulation/behaviours/event_grab.gd:150	ports::EventCore::walk_on
+events-that-drive-or-leave	EventInstance.Figure	walk_on	calls	6	src/events/simulation/behaviours/event_departure.gd:235	ports::EventCore::walk_on
+events-that-chase	EventInstance.Figure	walks	calls	2	src/events/simulation/behaviours/event_investigation.gd:80	ports::EventState::walks
+events-that-drive-or-leave	EventInstance.Figure	walks	calls	7	src/events/simulation/behaviours/event_car_driving.gd:483	ports::EventState::walks
+events-that-chase	EventInstance.Figure	warning_went_up	calls	2	src/events/simulation/behaviours/event_pursuit.gd:153	ports::EventCore::warning_went_up
+events-that-chase	EventInstance.Figure	warns_by_radius	calls	6	src/events/simulation/behaviours/event_pursuit.gd:145	ports::EventState::warns_by_radius
 events-that-chase	EventInstance.Figure	way_round_to_her	calls	2	src/events/simulation/behaviours/event_pursuit.gd:172
-events-that-chase	EventInstance.Figure	would_let_its_men_out_clear_of_her	calls	1	src/events/simulation/behaviours/event_investigation.gd:95
-events-that-chase	EventInstance.Figure	would_stand_in_her_view	calls	2	src/events/simulation/behaviours/event_investigation.gd:94
+events-that-chase	EventInstance.Figure	would_let_its_men_out_clear_of_her	calls	1	src/events/simulation/behaviours/event_investigation.gd:95	ports::EventState::would_let_its_men_out_clear_of_her
+events-that-chase	EventInstance.Figure	would_stand_in_her_view	calls	2	src/events/simulation/behaviours/event_investigation.gd:94	ports::EventState::would_stand_in_her_view
 the-event-manager	EventSurroundings	atlas	calls	3	src/events/simulation/event_manager.gd:143
 the-event-manager	EventSurroundings	city_map	calls	1	src/events/simulation/event_world.gd:165	maybe: facts::src::city_map
 the-event-manager	EventSurroundings	for_show	calls	1	src/events/simulation/shot_events.gd:70
@@ -409,7 +409,7 @@ the-event-manager	EventSurroundings	reading	calls	1	src/events/simulation/event_
 the-event-manager	EventSurroundings	rows	calls	1	src/events/simulation/event_world.gd:245	ports::AroundAnEvent::rows
 the-event-manager	EventSurroundings	switch_power	calls	1	src/events/simulation/event_manager.gd:977
 the-event-manager	EventSurroundings	timing	calls	2	src/events/simulation/event_manager.gd:671
-the-event-manager	EventSurroundings	trace	calls	1	src/events/simulation/event_world.gd:196
+the-event-manager	EventSurroundings	trace	calls	1	src/events/simulation/event_world.gd:196	ports::AroundAnEvent::trace
 the-event-manager	EventSurroundings	where_she_is	calls	1	src/events/simulation/event_world.gd:66
 the-event-manager	EventSurroundings	world_drawn_in	calls	1	src/events/simulation/event_world.gd:225
 looks-of-people-and-animals	EventTrail	ground_covered	calls	3	src/events/simulation/views/figure_look.gd:148
@@ -603,7 +603,7 @@ events-sent-to-her	WayConfirmation	ground_round	calls	1	src/events/simulation/ev
 resistance	WayConfirmation	new	makes	1	src/resistance/resistance_director.gd:3016
 
 ## events-sent-to-her
-the-event-manager	EncounterWatch	caught_by	calls	1	src/events/simulation/event_manager.gd:479
+the-event-manager	EncounterWatch	caught_by	calls	1	src/events/simulation/event_manager.gd:479	maybe: ports::SendsToHer::caught_by
 the-event-manager	EncounterWatch	count_under	calls	2	src/events/simulation/event_manager.gd:330
 the-event-manager	EncounterWatch	end_day	calls	1	src/events/simulation/event_manager.gd:466	maybe: ports::SendsToHer::end_day ports::LivesADay::end_day
 the-event-manager	EncounterWatch	new	makes	1	src/events/simulation/event_manager.gd:124	the-game::EncounterWatch
@@ -686,7 +686,7 @@ the-event-manager	WalkEvents	unit_draw	calls	2	src/events/simulation/shot_events
 
 ## events-that-chase
 an-event	EventBarrierPost	body_position	calls	1	src/events/simulation/event_instance.gd:477
-looks-of-vehicles-and-barriers	EventBarrierPost	chaser_side	calls	4	src/events/simulation/views/roadblock_look.gd:106
+looks-of-vehicles-and-barriers	EventBarrierPost	chaser_side	calls	4	src/events/simulation/views/roadblock_look.gd:106	maybe: ports::PostsSeen::chaser_side
 an-event	EventBarrierPost	has_left_its_body	calls	4	src/events/simulation/event_instance.gd:856
 events-that-drive-or-leave	EventBarrierPost	has_left_its_body	calls	4	src/events/simulation/behaviours/event_departure.gd:109
 looks-of-vehicles-and-barriers	EventBarrierPost	has_left_its_body	calls	1	src/events/simulation/views/roadblock_look.gd:65
@@ -701,7 +701,7 @@ events-that-drive-or-leave	EventBarrierPost	send_the_far_guard_off	calls	1	src/e
 looks-of-vehicles-and-barriers	EventBarrierPost	sides_still_posted	calls	2	src/events/simulation/views/roadblock_look.gd:223
 events-that-drive-or-leave	EventBarrierPost	stand_as_the_barrier	calls	1	src/events/simulation/behaviours/event_departure.gd:241
 an-event	EventBarrierPost	take_its_departure	calls	1	src/events/simulation/behaviours/event_behaviours.gd:144
-events-that-drive-or-leave	EventBarrierPost	tiles_under_the_band	calls	1	src/events/simulation/behaviours/event_departure.gd:119	ports::EventCore::tiles_under_the_band
+events-that-drive-or-leave	EventBarrierPost	tiles_under_the_band	calls	1	src/events/simulation/behaviours/event_departure.gd:119	ports::EventState::tiles_under_the_band
 an-event	EventBarrierPost	walk_the_far_guard_off	calls	1	src/events/simulation/event_instance.gd:840
 looks-of-vehicles-and-barriers	EventBarrierPost	where_the_far_guard_walks	calls	2	src/events/simulation/views/roadblock_look.gd:608
 looks-of-vehicles-and-barriers	EventBarrierPost	which_way_the_far_guard_walks	calls	2	src/events/simulation/views/roadblock_look.gd:359
@@ -713,10 +713,10 @@ an-event	EventFlock	offsets	calls	1	src/events/simulation/event_instance.gd:1410
 an-event	EventFlock	velocities	calls	1	src/events/simulation/event_instance.gd:1416
 an-event	EventFlock.Bird	at	calls	1	src/events/simulation/event_instance.gd:1923
 looks-of-people-and-animals	EventFlock.Bird	at	calls	8	src/events/simulation/views/flock_look.gd:30
-an-event	EventFlock.Bird	heading	calls	1	src/events/simulation/event_instance.gd:1923
-looks-of-people-and-animals	EventFlock.Bird	heading	calls	3	src/events/simulation/views/flock_look.gd:39
+an-event	EventFlock.Bird	heading	calls	1	src/events/simulation/event_instance.gd:1923	ports::EventState::heading
+looks-of-people-and-animals	EventFlock.Bird	heading	calls	3	src/events/simulation/views/flock_look.gd:39	ports::EventState::heading
 looks-of-people-and-animals	EventFlock.Bird	lift	calls	4	src/events/simulation/views/flock_look.gd:33
-looks-of-people-and-animals	EventFlock.Bird	phase	calls	1	src/events/simulation/views/flock_look.gd:42
+looks-of-people-and-animals	EventFlock.Bird	phase	calls	1	src/events/simulation/views/flock_look.gd:42	ports::EventSeen::phase
 an-event	EventFlock.Bird	speed	reads	1	src/events/simulation/event_instance.gd:1923
 an-event	EventGrab	held	calls	2	src/events/simulation/event_instance.gd:2667
 an-event	EventGrab	is_holding	calls	1	src/events/simulation/event_instance.gd:2658
@@ -736,7 +736,7 @@ an-event	EventOfficer	let_out_of	calls	1	src/events/simulation/event_instance.gd
 an-event	EventOfficer	new	makes	1	src/events/simulation/behaviours/event_behaviours.gd:106	the-game::EventOfficer
 an-event	EventOfficer	stopped_for	calls	1	src/events/simulation/event_instance.gd:1695
 an-event	EventOfficer	take_its_departure	calls	1	src/events/simulation/behaviours/event_behaviours.gd:142
-events-that-drive-or-leave	EventOfficer	walk_back	calls	1	src/events/simulation/behaviours/event_departure.gd:221
+events-that-drive-or-leave	EventOfficer	walk_back	calls	1	src/events/simulation/behaviours/event_departure.gd:221	maybe: ports::Ability::walk_back ports::EventCore::walk_back
 an-event	EventOfficer	walks_back	calls	1	src/events/simulation/event_instance.gd:2692
 events-that-drive-or-leave	EventOfficer	walks_back	calls	2	src/events/simulation/behaviours/event_departure.gd:121
 an-event	EventPursuit	forget_her_run	calls	1	src/events/simulation/event_instance.gd:2682
@@ -754,7 +754,7 @@ an-event	EventCarDriving	note_the_pose	calls	1	src/events/simulation/event_insta
 events-that-chase	EventCarDriving	stand_for_her	calls	1	src/events/simulation/behaviours/event_investigation.gd:109
 an-event	EventCarDriving	strikes	calls	1	src/events/simulation/event_instance.gd:1949
 an-event	EventCarDriving	turn_the_body	calls	1	src/events/simulation/event_instance.gd:830
-an-event	EventCarDriving	will_strike	calls	1	src/events/simulation/event_instance.gd:1962
+an-event	EventCarDriving	will_strike	calls	1	src/events/simulation/event_instance.gd:1962	maybe: ports::LiveEvent::will_strike ports::Ability::will_strike
 events-that-chase	EventDeparture	LEAVING_GIVES_UP	reads	1	src/events/simulation/behaviours/roadblock_far_guard.gd:126
 an-event	EventDeparture	along	calls	1	src/events/simulation/event_instance.gd:1506
 events-that-chase	EventDeparture	avoids	calls	1	src/events/simulation/behaviours/roadblock_far_guard.gd:118
@@ -769,7 +769,7 @@ an-event	EventDeparture	speed	calls	2	src/events/simulation/event_instance.gd:75
 an-event	EventDeparture	stands_facing_her_first	calls	1	src/events/simulation/event_instance.gd:2495
 events-that-chase	EventDeparture	take_the_walk	calls	1	src/events/simulation/behaviours/event_officer.gd:120
 an-event	EventDeparture	walks_a_way	calls	1	src/events/simulation/event_instance.gd:2692
-an-event	EventDeparture	way_left	calls	1	src/events/simulation/event_instance.gd:1510
+an-event	EventDeparture	way_left	calls	1	src/events/simulation/event_instance.gd:1510	maybe: ports::EventNow::way_left
 events-that-chase	EventDeparture	way_out_from	calls	1	src/events/simulation/behaviours/roadblock_far_guard.gd:106
 an-event	EventRouteWalk	advance	calls	3	src/events/simulation/behaviours/event_notice_run.gd:38
 events-that-chase	EventRouteWalk	advance	calls	2	src/events/simulation/behaviours/event_investigation.gd:81
@@ -922,7 +922,7 @@ events-sent-to-her	SpawnSiting	over	calls	3	src/events/simulation/pending_warnin
 events-sent-to-her	SpawnSiting	start_out_of_sight	calls	1	src/events/simulation/events_ahead.gd:390	ports::WhereToStart::start_out_of_sight
 resistance	SpawnSiting	start_out_of_sight	calls	2	src/resistance/resistance_director.gd:1372	ports::WhereToStart::start_out_of_sight
 events-sent-to-her	SpawnSiting.Ask	box	reads	4	src/events/simulation/pending_warning.gd:191
-events-sent-to-her	SpawnSiting.Ask	her	reads	2	src/events/simulation/pending_warning.gd:380
+events-sent-to-her	SpawnSiting.Ask	her	reads	2	src/events/simulation/pending_warning.gd:380	ports::StartAsk::her
 events-sent-to-her	SpawnSiting.Ask	view	reads	5	src/events/simulation/pending_warning.gd:191
 resistance	SpawnSiting.Start	across	reads	1	src/resistance/resistance_director.gd:1311	ports::Start::across
 resistance	SpawnSiting.Start	at	reads	1	src/resistance/resistance_director.gd:1373	ports::Start::at
@@ -1194,8 +1194,8 @@ events-sent-to-her	RouteTree	is_ahead	calls	1	src/events/simulation/walk_siting.
 city-making	RouteTree	is_on_the_tree	calls	2	src/city/city_generator.gd:1526	facts::RouteTree::is_on_the_tree
 closures-and-regions	RouteTree	is_on_the_tree	calls	2	src/routes/closure_planner.gd:587	facts::RouteTree::is_on_the_tree
 closures-and-regions	RouteTree	rim	calls	1	src/routes/closure_planner.gd:569	facts::RouteTree::rim
-frame-figures	RouteTree.Branch	area	reads	1	src/dev/route_lines.gd:93
-frame-figures	RouteTree.Branch	routes	reads	1	src/dev/route_lines.gd:94
+frame-figures	RouteTree.Branch	area	reads	1	src/dev/route_lines.gd:93	facts::RouteBranch::area
+frame-figures	RouteTree.Branch	routes	reads	1	src/dev/route_lines.gd:94	facts::RouteBranch::routes
 saves-and-counts	TutorialRoute	Place.DEAD_END	reads	1	src/autoload/visit_counter.gd:389
 day-flow	TutorialRoute	Place.NONE	reads	3	src/day/day_controller.gd:58
 saves-and-counts	TutorialRoute	Place.PARK	reads	1	src/autoload/visit_counter.gd:391
@@ -1314,8 +1314,8 @@ events-sent-to-her	RowGround	offers_for	calls	2	src/events/simulation/sited_grou
 dawn-phases	RowGround	offers_for_role	calls	2	src/events/model/dawn_phases/dawn_scripted.gd:40	ports::GroundForRows::offers_for_role
 events-sent-to-her	RowGround	roads	calls	1	src/events/simulation/sited_ground.gd:113
 resistance	RowGround	tiles_for	calls	1	src/resistance/resistance_director.gd:954
-dawn-draws	RowGround	weights	calls	2	src/events/model/ruled_location_ground.gd:281
-dawn-phases	RowGround	weights	calls	1	src/events/model/dawn_phases/dawn_draw.gd:92
+dawn-draws	RowGround	weights	calls	2	src/events/model/ruled_location_ground.gd:281	ports::GroundForRows::weights
+dawn-phases	RowGround	weights	calls	1	src/events/model/dawn_phases/dawn_draw.gd:92	ports::GroundForRows::weights
 dawn-draws	RowGround.Weights	deep	calls	1	src/events/model/unit_fills.gd:115
 dawn-draws	RowGround.Weights	gap	calls	1	src/events/model/ruled_location_ground.gd:281
 dawn-phases	RowGround.Weights	of	calls	1	src/events/model/event_scheduler.gd:271

@@ -177,6 +177,27 @@ class CallsTest(unittest.TestCase):
         self.assertIn(ROOM.replace("ports::Traffic::room_ahead", "ports::Traffic"), self.read("her-crowd-and-seen"))
         self.assertIn(SLOW, self.read("her-crowd-and-seen"))
 
+    def test_a_class_within_another_and_a_trait_built_on_another_are_answered_for(self) -> None:
+        """`Car.Door` has what answers for `Car`, and `Traffic` what `Room` holds."""
+        self.put("src/car.gd", "class_name Car\nclass Door:\n\tfunc room_ahead(_lane: int) -> float:\n\t\treturn 0.0\n")
+        self.put("src/walker.gd", "class_name Walker\nfunc step(door: Car.Door) -> void:\n\tdoor.room_ahead(1)\n")
+        self.put(
+            "game/crates/ports/src/road.rs",
+            "pub trait Room {\n    fn room_ahead(&self);\n}\npub trait Traffic: Room {\n    fn stops(&self);\n}\n",
+        )
+        self.put("game/contracts.tsv", "walkers\tWalker\tCar\ttrait\tports::Traffic::stops\t\n")
+        tool.write_calls(self.root)
+        self.assertIn(
+            "Car.Door\troom_ahead\tcalls\t1\tsrc/walker.gd:3\tports::Room::room_ahead\n",
+            self.read("her-crowd-and-seen"),
+        )
+
+    def test_a_head_that_went_elsewhere_is_found_again_and_a_lost_one_opens_its_line(self) -> None:
+        self.failures(ROOM.replace("Traffic::room_ahead", "Lost::room_ahead") + SLOW.replace("away: a", "ports::Lost"))
+        tool.write_calls(self.root)
+        self.assertIn(ROOM, self.read("her-crowd-and-seen"))
+        self.assertNotIn("ports::Lost", self.read("her-crowd-and-seen"))
+
     def test_a_head_is_given_to_the_other_parts_line_and_a_reason_is_not(self) -> None:
         self.put("src/place.gd", CALLS["src/walker.gd"].replace("Walker", "Bus").replace("Place.WIDE", "1.0"))
         self.put("game/parts-of-the-old-game.tsv", "Walker\twalkers\nCar\tcars\nBus\tbuses\nlamp\tthe-game\n")
