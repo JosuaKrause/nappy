@@ -1,9 +1,12 @@
 extends RefCounted
-## `StreetLoop`: what shuts a street from house to house and never stands still, one row a thing. Its pictures are the
-## atlas's (`AtlasTable`), which is data, so nothing is mocked. A row of barricades that goes away from the camera is cut by the
-## lines under its trestles' feet, which are read against the row's own picture.
+## `StreetLoop`: what shuts a street from house to house, one row a thing: the burst water main, whose water never stands
+## still, and the fence round street works, which has a shadow and nothing that moves. Its pictures are the
+## atlas's (`AtlasTable`), which is data, so nothing is mocked. What goes away from the camera is cut by the
+## lines under its feet, which are read against its own picture.
 
-const THINGS: Array[StringName] = [&"burst_water_main"]
+const THINGS: Array[StringName] = [&"burst_water_main", &"works_fence"]
+const MAIN := &"burst_water_main"
+const FENCE := &"works_fence"
 
 func run(t: TestRunner) -> void:
 	_test_what_moves_is_on_a_page_by_number_and_what_stands_still_on_one_of_colors(t)
@@ -12,6 +15,9 @@ func run(t: TestRunner) -> void:
 	_test_a_row_that_goes_away_is_cut_where_its_trestles_stand(t)
 	_test_it_stands_for_itself_by_a_small_picture_in_its_colors(t)
 	_test_each_kind_of_street_has_a_hole_of_its_own(t)
+	_test_the_fence_shows_every_point_of_its_picture_once(t)
+	_test_the_fences_posts_are_cut_where_they_stand(t)
+	_test_the_fence_alone_has_a_shadow_and_it_is_on_a_page(t)
 
 func _loops_of(thing: StringName) -> Array[StreetLoop.Loop]:
 	var found: Array[StreetLoop.Loop] = []
@@ -36,7 +42,7 @@ func _test_what_moves_is_on_a_page_by_number_and_what_stands_still_on_one_of_col
 					t.check(_is_by_number(table, named) == (pictures.size() > 1), "%s is held by number only where it moves" % named)
 					t.check(EventPictures.native_size(named) == EventPictures.native_size(pictures[0]),
 							"%s is as large as the others of its round" % named)
-			t.check(moving == 1, "one part of it moves (%d)" % moving)
+			t.check(moving == int(thing == MAIN), "%s: its water moves and nothing else does (%d)" % [thing, moving])
 
 func _test_a_round_shows_every_picture_and_begins_again(t: TestRunner) -> void:
 	for thing in THINGS:
@@ -72,17 +78,16 @@ func _test_a_row_of_barricades_stands_at_either_end_of_the_ground_it_shuts(t: Te
 ## ends on the line its trestle's outermost leg ends on: the picture's first drawn column is drawn on the last line of it and not on
 ## the line under that.
 func _test_a_row_that_goes_away_is_cut_where_its_trestles_stand(t: TestRunner) -> void:
-	for thing in THINGS:
-		for is_paved: bool in [false, true]:
-			var rows: Dictionary[String, bool] = {}
-			var parts: Array[StreetLoop.Part] = []
-			for part in StreetLoop.of(thing).on_a_street(false, is_paved).parts():
-				if part.piece().parts()[0].has_area():
-					rows[part.pictures()[0]] = true
-					parts.append(part)
-			t.check(rows.size() == 2, "%s has a row at either end (%s)" % [thing, rows.keys()])
-			for named in rows:
-				_the_parts_are_the_row(t, named, parts.filter(func(part: StreetLoop.Part) -> bool: return part.pictures()[0] == named))
+	for is_paved: bool in [false, true]:
+		var rows: Dictionary[String, bool] = {}
+		var parts: Array[StreetLoop.Part] = []
+		for part in StreetLoop.of(MAIN).on_a_street(false, is_paved).parts():
+			if part.piece().parts()[0].has_area():
+				rows[part.pictures()[0]] = true
+				parts.append(part)
+		t.check(rows.size() == 2, "it has a row at either end (%s)" % [rows.keys()])
+		for named in rows:
+			_the_parts_are_the_row(t, named, parts.filter(func(part: StreetLoop.Part) -> bool: return part.pictures()[0] == named))
 
 func _the_parts_are_the_row(t: TestRunner, named: String, parts: Array[StreetLoop.Part]) -> void:
 	var image := Image.load_from_file("res://art/%s.png" % named)
@@ -116,8 +121,76 @@ func _test_it_stands_for_itself_by_a_small_picture_in_its_colors(t: TestRunner) 
 				"%s is on a page of colors" % icon)
 
 func _test_each_kind_of_street_has_a_hole_of_its_own(t: TestRunner) -> void:
-	for thing in THINGS:
-		var first := {}
-		for loop in _loops_of(thing):
-			first[loop.pictures()[0]] = true
-		t.check(first.size() == 4, "%s has a hole for each of the four streets (%d)" % [thing, first.size()])
+	var first := {}
+	for loop in _loops_of(MAIN):
+		first[loop.pictures()[0]] = true
+	t.check(first.size() == 4, "it has a hole for each of the four streets (%d)" % first.size())
+
+func _the_fence(runs_up: bool) -> Array[StreetLoop.Part]:
+	return StreetLoop.of(FENCE).on_a_street(runs_up, true).parts()
+
+## The parts of a canvas a part of the fence shows, all of it where it is in one piece.
+func _shown_by(part: StreetLoop.Part, image: Image) -> Array[Rect2]:
+	var whole: Array[Rect2] = [Rect2(Vector2.ZERO, image.get_size())]
+	return part.piece().parts() if part.piece().parts()[0].has_area() else whole
+
+func _test_the_fence_shows_every_point_of_its_picture_once(t: TestRunner) -> void:
+	for runs_up: bool in [false, true]:
+		var parts := _the_fence(runs_up)
+		var image := Image.load_from_file("res://art/%s.png" % parts[0].pictures()[0])
+		var wrong := 0
+		for y in image.get_height():
+			for x in image.get_width():
+				if image.get_pixel(x, y).a == 0.0:
+					continue
+				var times := 0
+				for part in parts:
+					for shown in _shown_by(part, image):
+						times += int(shown.has_point(Vector2(x, y)))
+				wrong += int(times != 1)
+		t.check(wrong == 0, "running %s: every point of it is in one part (%d are not)" % ["up" if runs_up else "across", wrong])
+
+## **On a street running across the fence goes away from the camera.** Each of its ten feet ends a part, on the line the foot's outer end
+## ends on: something is drawn there on that line and nothing on the one under it. A sign is one part, sorted on its last line. What
+## lies on the ground between the two rows is under her from the far wall to the near one.
+func _test_the_fences_posts_are_cut_where_they_stand(t: TestRunner) -> void:
+	var parts := _the_fence(false)
+	var image := Image.load_from_file("res://art/%s.png" % parts[0].pictures()[0])
+	var used := image.get_used_rect()
+	var feet := {used.position.x: 0, used.end.x - 1: 0}
+	var signs := 0
+	for part in parts:
+		var stands_on := int(part.middle().y + part.piece().foot())
+		var shown := part.piece().parts()[0]
+		var last := 0.0
+		for band in part.piece().parts():
+			last = maxf(last, band.end.y)
+		if shown.size.x > image.get_width() * 0.5:
+			t.check(stands_on < used.get_center().y and last >= used.end.y, "what lies on the ground is sorted at its far end (line %d)" % stands_on)
+			continue
+		t.check(stands_on == int(last), "a post or a sign is sorted on its last line (%d of %d)" % [stands_on, last])
+		var outer := -1
+		for column: int in feet:
+			outer = column if column >= shown.position.x and column < shown.end.x else outer
+		signs += int(outer < 0)
+		if outer >= 0:
+			feet[outer] = int(feet[outer]) + 1
+			t.check(_is_drawn_near(image, outer, stands_on - 1) and not _is_drawn_near(image, outer, stands_on),
+					"a post ends where its foot does (line %d)" % stands_on)
+	t.check(signs == 2 and feet.values() == [5, 5], "two signs, and a row of five feet at either end (%d, %s)" % [signs, feet])
+
+## Whether anything is drawn on `line` within 3 px of the column `outer`, where a foot's end is and the mesh is not.
+func _is_drawn_near(image: Image, outer: int, line: int) -> bool:
+	for column in range(maxi(0, outer - 3), mini(image.get_width(), outer + 4)):
+		if image.get_pixel(column, line).a > 0.0:
+			return true
+	return false
+
+func _test_the_fence_alone_has_a_shadow_and_it_is_on_a_page(t: TestRunner) -> void:
+	for loop in _loops_of(MAIN):
+		t.check(loop.shadow() == &"", "ground torn open casts none")
+	for runs_up: bool in [false, true]:
+		var loop := StreetLoop.of(FENCE).on_a_street(runs_up, true)
+		t.check(AtlasTable.baked().has_region(loop.shadow()), "%s is on a page" % loop.shadow())
+		var size := EventPictures.native_size(String(loop.shadow()))
+		t.check(Rect2(Vector2.ZERO, size).has_point(loop.middle_of_the_shadow()), "and the middle of the street is on it")

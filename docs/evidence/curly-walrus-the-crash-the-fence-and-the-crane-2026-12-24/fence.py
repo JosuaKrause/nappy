@@ -296,5 +296,18 @@ def works(scene, up):
     fence(on, -HALF, -1.0)
 
 
-THINGS = {"works_fence_up": lambda scene: works(scene, True), "works_fence_across": lambda scene: works(scene, False)}
+def sign(scene):
+    """What stands for the fence in a thought: one panel on its two feet, with its banner, and the plate hung on it."""
+    on = Laid(scene, True)
+    half = 34.0
+    feet(on, (-half, half), 0.0)
+    panel(on, -half + 1.6, half - 1.6, 0.0, True)
+    closed(scene, on.at(0.0, -2.4), 0.0, 22.0)
+
+
+THINGS = {
+    "works_fence_up": lambda scene: works(scene, True),
+    "works_fence_across": lambda scene: works(scene, False),
+    "works_fence_icon": sign,
+}
 assert blend and ORANGE_DARK
