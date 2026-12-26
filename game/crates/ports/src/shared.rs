@@ -541,6 +541,9 @@ fn paints_along<'a>(
 
 /// A source of excitement as its owner knows it: what it gives where, and later. Implemented by an event's core and by
 /// a body of the crowd, so that the sums below stand once.
+///
+/// **It is asked for no reach.** The sums ask it at every place and moment, so [`Gives::gives_at`] answers 0 where it
+/// cannot be felt, which is what the old skips by reach and by the silent distance come to.
 pub trait Gives {
     /// What it gives at `at` when it will be `after` seconds older and gone on as it goes, a second, walls counted.
     fn gives_at(&self, world: &dyn WorldMap, at: Vec2, after: f64) -> f64;

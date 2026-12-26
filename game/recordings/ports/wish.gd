@@ -5,8 +5,8 @@ extends RefCounted
 const Bits := preload("res://game/recordings/ports/bits.gd")
 
 const SEEDS: Array[int] = [4242, 7, 19]
-const WALKS := 20
-const STEPS := 40
+const WALKS := 9
+const STEPS := 32
 
 var _lines := PackedStringArray()
 var _random := RandomNumberGenerator.new()

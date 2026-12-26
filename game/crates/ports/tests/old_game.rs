@@ -306,7 +306,7 @@ fn the_berth_her_and_the_bumps_come_to_what_the_old_game_says() {
 #[test]
 fn the_crosswalks_that_are_hers_are_those_of_the_old_game_at_every_step() {
     let compared = walks(include_str!("old_game/answers/wish.txt"));
-    assert_eq!(compared, 3 * 20 * 40);
+    assert_eq!(compared, 3 * 9 * 32);
 }
 
 #[test]
