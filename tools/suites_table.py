@@ -39,15 +39,23 @@ CONTRACTS = ("base", "rows", "facts", "ports", "paint")
 
 COLUMNS = ("suite", "lines", "checks", "part", "also", "becomes", "why")
 
+NOT_OWED_COLUMNS = ("suite", "part", "why")
+
+# The cross-check of `--doubtful`. A script that more suites than this name is one they build their
+# scene with (the map, an event's row, the mother as a body), so naming it says nothing of the part.
+# A script a suite calls this often is one it tests, whether or not its opening comment names it.
+NAMED_BY_MANY = 40
+USED_OFTEN = 5
+
 # Which part takes each old class, as the plan of the move cuts src/: the classes it names by part,
 # then a part for each folder for the classes it does not name. A city class of the data layer
 # (tools/layer_map.py) that no part names goes to `rows`.
 PART_CLASSES: dict[str, str] = {
     "base": "Field GameEnums GroundRule GroundShape HerGround Offscreen Palette SeededOrder TileAxis TileGrid "
-    "UnshortenedGround VehicleFootprint VehicleThere VehicleTouch Tuning PursuitSpec StreetLattice StreetSection "
+    "UnshortenedGround VehicleFootprint VehicleThere VehicleTouch Tuning SixteenDirection PursuitSpec StreetLattice StreetSection "
     "CitySizes StreetSide StreetLane ShutLanes EightDirection MarbleBag RectBuckets RunTrace FrameTiming BuildInfo "
     "CityExit Stride WheelBob RollingWheels DrawnStep FrontGrid FrontPlaces",
-    "rows": "RunConfig DevFlags DaySpec ResistanceSteps Texts Fixture FixtureKinds",
+    "rows": "SeenCase RunConfig DevFlags DaySpec ResistanceSteps Texts Fixture FixtureKinds",
     "facts": "WorldMap CityMap StreetNetwork Tile BlockLayout BlockPlan CityState RouteCells Mover MoveProposal "
     "ProposedMoves SeparationPass RoadShare BlockedLayer DrivenWay GateState CityFixtures CalmEdge ParkLayout "
     "ParkPaths ParkFurniture Playground HeldStreets TutorialGround CrowdLanes ReachabilityGrid ReachabilityFlood "
@@ -55,7 +63,7 @@ PART_CLASSES: dict[str, str] = {
     "BodyStance ShutGround EventSave WhereItStands StandingPiece DrawnBoxes Location LossCause DayEnd RunState "
     "RunCalendar RunFacts RunHeader RunStateRegistry RunSubState SettledState HintLedger AttemptSpendState "
     "PelicanState PosterState ResistanceRunState LocationOffer LocationFit StreetSpread ThroughRoads DayEvents "
-    "InteriorTile",
+    "InteriorTile MarkReach",
     "paint": "AtlasLibrary SceneryDrawer ScenerySprite SceneryLayer SceneryResidence GroundShadow EntityHalo "
     "SourceRim MarkNode Sprites DrawLayer WorldLayers WorldContext Overhangs Footprint RectCut AtlasTable "
     "ShadowDrawer FrontDrawer RoofDrawer ModelledFigure",
@@ -112,7 +120,7 @@ PART_CLASSES: dict[str, str] = {
     "EventDoorQueue RoadblockFarGuard TrailingBack",
     "events-that-drive-or-leave": "EventCarDriving EventCarBerth EventDeparture EventRouteWalk WayOn",
     "looks-of-vehicles-and-barriers": "EventVehicleLook ModelledVehicle RoadblockLook CheckpointLook BoomLook "
-    "StreetLoopLook SidewalkFillingLook CrashLook SteamGrates VanCrewClock FireLook BuildingFire",
+    "StreetLoopLook SidewalkFillingLook CrashLook SteamGrates VanCrewClock FireLook BuildingFire VehicleLamps",
     "picture-tables": "EventFootprints EventPictures PlacementPictures EventLooks EventDrawer PursuerPose Rant",
     "dawn-draws": "UnitDraw DayUnits UnitBags WholeWalkBag UnitFills UnitRoom PlacementUnit MarbleDraw "
     "MarbleDrawJob DayLocations DayReach RuledLocationGround LocationGround StreetLocations SteppedWork",
@@ -177,6 +185,17 @@ refreshes those guesses and never touches a judged row's part, also, becomes or 
 on such a row, so a new suite is judged in the change that adds it.
 
 --apply FILE takes one row a line, `suite|part|also|becomes|why`, with - for no other part.
+
+The cross-check (--doubtful, part of --check). A suite named for the class it drives often holds rules
+that stand in another class, which another part builds. So for each suite the script takes the
+scripts of src/ it names (those its opening comment names, those it preloads, those it calls
+{USED_OFTEN} times or more), leaves out what more than {NAMED_BY_MANY} suites name and what a contract
+holds, and prints each part that owns one of the rest and stands in neither `part` nor `also`. A row
+of the kind `gone` is not asked. Such a part is answered by opening the suite: where a check holds a
+rule of that part, the row names it (as `part` where it is the rule the suite is about, else in
+`also`); where the suite only builds its scene with the script or reads what it gives, the reason
+goes into game/suites-not-owed.tsv, `suite`, `part`, `why`, tab separated. --check fails on a part
+with neither, and on a reason that no part asks for any more.
 """
 
 
@@ -231,11 +250,10 @@ def layer_of(rel: str) -> str:
     return ""
 
 
-def class_parts(root: Path) -> tuple[dict[str, str], dict[str, str]]:
-    """Each class_name of src/ and each script's file stem, with the part that takes it."""
+def script_parts(root: Path) -> list[tuple[str, str, str]]:
+    """Each script of src/ that a part takes: its path, its class_name (or "") and the part."""
     named = {name: part for part, names in PART_CLASSES.items() for name in names.split()}
-    by_class: dict[str, str] = {}
-    by_stem: dict[str, str] = {}
+    found_scripts: list[tuple[str, str, str]] = []
     for path in sorted((root / "src").rglob("*.gd")):
         rel = path.relative_to(root).as_posix()
         found = re.search(r"^class_name\s+(\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
@@ -247,11 +265,16 @@ def class_parts(root: Path) -> tuple[dict[str, str], dict[str, str]]:
         while part is None and "/" in folder:
             folder = folder.rsplit("/", 1)[0]
             part = PART_FOLDERS.get(folder)
-        if part is None:
-            continue
-        if name:
-            by_class[name] = part
-        by_stem[path.stem] = part
+        if part is not None:
+            found_scripts.append((rel, name, part))
+    return found_scripts
+
+
+def class_parts(root: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Each class_name of src/ and each script's file stem, with the part that takes it."""
+    scripts = script_parts(root)
+    by_class = {name: part for _, name, part in scripts if name}
+    by_stem = {Path(rel).stem: part for rel, _, part in scripts}
     return by_class, by_stem
 
 
@@ -377,6 +400,92 @@ def check(root: Path) -> list[str]:
     for row in rows:
         problems += row_problems(row, parts)
     problems += [f"{row.suite}: {NOT_JUDGED}" for row in rows if not row.judged()]
+    return problems + open_doubts(root, rows)
+
+
+def scripts_named(text: str, names: dict[str, str], paths: dict[str, str]) -> tuple[Counter[str], set[str]]:
+    """How often a suite's code names each script, and those its opening or a preload names.
+
+    `names` maps a class_name to itself and `paths` a script's res:// path to the name it goes by."""
+    code = "\n".join(code_lines(text))
+    uses = Counter(word for word in re.findall(r"\b[A-Z]\w+\b", code) if word in names)
+    loads = re.findall(r"\b(?:pre)?load\(\s*\"res://(src/[\w/]+\.gd)\"", code)
+    preloaded = [paths[path] for path in loads if path in paths]
+    uses.update(preloaded)
+    opening: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("func "):
+            break
+        if line.startswith("#"):
+            opening.append(line)
+    said = {word for word in re.findall(r"\b[A-Z]\w+\b", "\n".join(opening)) if word in names}
+    return uses, said | set(preloaded)
+
+
+def doubts(root: Path, rows: list[Row]) -> dict[tuple[str, str], dict[str, int]]:
+    """For each row, the parts it does not name that own a script the suite tests by name."""
+    scripts = script_parts(root)
+    part_of = {name or Path(rel).stem: part for rel, name, part in scripts}
+    names = {name: name for _, name, _ in scripts if name}
+    paths = {rel: name or Path(rel).stem for rel, name, _ in scripts}
+    found = {
+        row.suite: scripts_named((root / "tests" / row.suite).read_text(encoding="utf-8"), names, paths)
+        for row in rows
+        if (root / "tests" / row.suite).is_file()
+    }
+    named_by = Counter(name for uses, said in found.values() for name in set(uses) | said)
+    out: dict[tuple[str, str], dict[str, int]] = {}
+    for row in rows:
+        if row.suite not in found or row.becomes == "gone":
+            continue
+        uses, said = found[row.suite]
+        tested = said | {name for name, count in uses.items() if count >= USED_OFTEN}
+        covered = {row.part, *row.also.split(",")}
+        for name in sorted(tested):
+            part = part_of[name]
+            if named_by[name] <= NAMED_BY_MANY and part not in covered and part not in CONTRACTS:
+                out.setdefault((row.suite, part), {})[name] = uses[name]
+    return out
+
+
+def not_owed_path(root: Path) -> Path:
+    return root / "game" / "suites-not-owed.tsv"
+
+
+def read_not_owed(root: Path) -> tuple[dict[tuple[str, str], str], list[str]]:
+    """The reasons why a part owes a suite nothing, and what is wrong with the list's shape."""
+    path = not_owed_path(root)
+    if not path.is_file():
+        return {}, []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    name = path.relative_to(root).as_posix()
+    problems: list[str] = []
+    if not lines or lines[0].split("\t") != list(NOT_OWED_COLUMNS):
+        problems.append(f"{name}: the first line must be the column names: {' '.join(NOT_OWED_COLUMNS)}")
+    reasons: dict[tuple[str, str], str] = {}
+    for number, line in enumerate(lines[1:], start=2):
+        cells = line.split("\t")
+        if len(cells) != len(NOT_OWED_COLUMNS) or not cells[2].strip():
+            problems.append(f"{name} line {number}: expected a suite, a part and a reason, tab separated")
+            continue
+        if (cells[0], cells[1]) in reasons:
+            problems.append(f"{name} line {number}: {cells[0]} and {cells[1]} stand there twice")
+        reasons[cells[0], cells[1]] = cells[2]
+    return reasons, problems
+
+
+def open_doubts(root: Path, rows: list[Row]) -> list[str]:
+    """Each doubtful part with no reason given, and each reason that no doubt asks for."""
+    reasons, problems = read_not_owed(root)
+    found = doubts(root, rows)
+    for (suite, part), names in sorted(found.items()):
+        if (suite, part) not in reasons:
+            counted = ", ".join(f"{name} x{count}" for name, count in sorted(names.items()))
+            problems.append(f"{suite}: doubtful: names neither as part nor as also '{part}', which owns {counted}")
+    problems += [
+        f"{suite}: a reason why '{part}' owes nothing, which nothing asks for"
+        for suite, part in sorted(set(reasons) - set(found))
+    ]
     return problems
 
 
@@ -418,7 +527,8 @@ def parser() -> argparse.ArgumentParser:
         allow_abbrev=False,
     )
     mode = p.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="fail on a missing, stray or unjudged row or a wrong cell")
+    mode.add_argument("--check", action="store_true", help="fail on a missing, stray, unjudged or doubtful row")
+    mode.add_argument("--doubtful", action="store_true", help="print the parts a row may miss, with no reason given")
     mode.add_argument("--fill", action="store_true", help="add and drop rows, recount, guess the rows not judged")
     mode.add_argument("--summary", action="store_true", help="count the judged rows by kind")
     mode.add_argument("--apply", metavar="FILE", type=Path, help="write the judged rows of FILE into the table")
@@ -440,6 +550,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.digest is not None:
         print(digest(root, args.digest, args.width))
+        return 0
+    if args.doubtful:
+        for problem in open_doubts(root, read_table(root)[0]):
+            print(problem)
         return 0
     problems: list[str] = []
     if args.check:

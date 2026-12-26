@@ -1,0 +1,65 @@
+suite	part	why
+test_auto_screenshot.gd	controls	The walk words press the input actions through the call the touch controls use; no check asks anything of the controls.
+test_building_way_out.gd	rigs	The scripted walker in the building is named as the caller of the calls held; every check asks the building's own answers.
+test_car_front.gd	crowd-keeper	Named as the second asker of the strike box; no check calls it.
+test_checkpoints.gd	her	Her baby is stood with her and read to measure what the hold charges, which is the event's toll.
+test_city_edge.gd	street-things	The opening leaves what a lamp lays on the ground to the lamp's own suites; here the edge's lanterns are only read lit or dark.
+test_city_edge.gd	the-event-manager	The opening leaves when the street lamps burn to their own suites; here the edge's lanterns only follow them.
+test_city_signal_lights.gd	closures-and-regions	The city calls the region planner itself; the wall's place is the planner's and the checks hold only what the city does with it.
+test_city_world.gd	the-game	The builder is only how the sources of excitement are stood with the world.
+test_crowd_field.gd	scene-recipes	A recipe's builder only makes the stretch the crowd's field is asked on.
+test_crowd_pockets.gd	city-making	The streets of a hand-drawn map are only laid for the cars to stand on.
+test_day6_yeller_met.gd	picture-tables	The man's drawn box is only how the check tells whether he is in the camera's view.
+test_day_streets.gd	finding-the-way	The region is a record of the siting read off its fields; the checks hold what today's streets derive.
+test_encounters.gd	saves-and-counts	The names the counter sends are the counter's own suite; no check here calls it.
+test_event_barrier_post.gd	an-event	The abilities are only how a post is composed, as the game composes it.
+test_event_director.gd	finding-the-way	The way-finder is only how the check measures where she can walk.
+test_event_manager.gd	rigs	The development rig is only how a test stands a row at a chosen spot.
+test_event_plan.gd	closures-and-regions	A door's bodies are made by hand the way the region planner makes them; the checks ask the plan.
+test_event_views.gd	figures	The walker's figure is named as sharing the table of views; no check asks the figure.
+test_events_scheduler.gd	routes	A day's routes are only grown as the ground the scheduler's walls are asked beside.
+test_events_scheduler.gd	the-event-manager	The day's calm areas are only made the way the day planner makes them.
+test_events_start_clearance.gd	day-flow	The day director is only how each day is started before the ground round her is read.
+test_front_graffiti.gd	street-things	Posters are only hung so that a tag has a sheet to lie over and under.
+test_ground_paving.gd	city-dressing	The tile sources only name which piece the paving lays; which source a route tile takes is the dressing's own.
+test_hint_signs.gd	figures	The thought bubble is only what lays the sign; the checks ask which sign each hint has.
+test_hud.gd	day-flow	The day is handed to the screen by hand, where the game connects it to the run's flow.
+test_invincible.gd	screens	The screen is only built with the flag set so that its header is read; the flag's loss rules are held.
+test_junction_boxes.gd	events-sent-to-her	The director is named as resting on the boxes; no check calls it.
+test_junction_boxes.gd	events-that-drive-or-leave	The way on is named as resting on the boxes; no check calls it.
+test_kept_walk_field.gd	finding-the-way	The repair of a walk field has its own suite; here the kept field is only asked against a fresh sweep.
+test_lane_mover.gd	city-making	The streets of a hand-drawn map are only laid for bodies to be recycled on.
+test_loss_lines.gd	day-flow	The day's controller only hands the ending ids over; the rule held is that the text table has a line for each.
+test_move_poses.gd	resistance	The resistance only ticks in the played day, which the root owes.
+test_navigator_fallbacks.gd	the-game	The builder is named as handing the game's crowd its way-finder; the checks use a crowd handed none.
+test_no_pop_in.gd	looks-of-people-and-animals	The drawn box of a look is only what is measured; the rule held is where an arriving thing is made.
+test_park_cordon.gd	closures-and-regions	A park's ground is only looked up by the planner's call so that the cordon can be placed round it.
+test_prediction_reuse.gd	walkers	The mover's kinds only name the two sorts of body the warning's projection is asked for.
+test_regions.gd	the-event-manager	The mast sites are only worked out so that a real day can be planned.
+test_repeatable_day.gd	rigs	The route rig only walks the day; what is compared is where her and the events stand.
+test_resistance_crossing.gd	closures-and-regions	A region door is only stood so that the task at it can be played.
+test_resistance_neighbor_walks.gd	day-flow	The day director is only how the days are started.
+test_resistance_placement_kinds.gd	street-judge	The offered ground is only asked so that a task's site can be held against it.
+test_resistance_reach_contacts.gd	street-judge	The opening names the judge's acceptance of a queued mast; the checks hold the director's marks and contacts.
+test_resistance_sealed_ground.gd	dawn-phases	The way confirmation is named as what the director's draw asks; the rule held is that a mark stays off sealed ground.
+test_resistance_sent_places.gd	dawn-phases	The confirmation's step is only read to work out how far ahead the ground has drawn.
+test_route_rig.gd	day-flow	A day and its clock are only built so that the rig's planner has a run to plan in.
+test_route_tree.gd	closures-and-regions	The calm areas and the home street are the input the routes are grown from.
+test_row_ground.gd	dawn-phases	The scheduler and the roads to a front are named as askers of a row's ground; no check calls them.
+test_scene_recipe_draft.gd	day-flow	The day's world is what a draft run is handed; no check asks a rule of the day.
+test_scene_recipe_install.gd	street-judge	The judge runs real so that an authored thing stands as the day's own; the rule held is the recipe runtime's.
+test_scenery_ground.gd	city-dressing	The tile sources only say which picture each tile of the made map is.
+test_scenery_region.gd	city-dressing	The tile sources are only the input; the rules held are how a region lays each kind.
+test_scenery_residency.gd	city-dressing	The tile sources only fill the map whose regions come and go.
+test_seals.gd	the-event-manager	The spawner's footprint and the mast sites are only how the check measures what a seal leaves open.
+test_spent_park.gd	the-event-manager	The mast sites are only worked out so that a real day can be planned.
+test_streets_coming_in.gd	city-making	The streets of a hand-drawn map are only laid for the crowd's box to reach.
+test_through_roads.gd	city-making	The streets of a hand-drawn map are only laid as the input.
+test_traffic_index.gd	walkers	The lane mover is named as what does something with the answers; no check calls it.
+test_traffic_signals.gd	the-event-manager	The blackout is named as what cuts the power, which the checks set by hand.
+test_tutorial_dog.gd	dawn-phases	The scheduler's placing of the dog on later days is held by the scheduler's suite, which the opening names.
+test_unit_draw_in_steps.gd	street-judge	The judge runs real under the draw; the rule held is that drawing in steps changes nothing.
+test_visuals.gd	atlas-and-ground	The ground layers are named for where a picture is drawn; the checks read the baked pixels.
+test_visuals.gd	street-things	The decals and props are named for where a picture is drawn; the checks read the baked pixels.
+test_walk_siting.gd	street-judge	What the judge says of a place is its own suites'; the checks hold which place the walk takes.
+test_walker_views.gd	walkers	The mover's steering speed is only read to bound how far a walker goes in the ticks checked.

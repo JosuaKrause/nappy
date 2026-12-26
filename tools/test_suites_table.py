@@ -108,6 +108,57 @@ class SuitesTableTests(unittest.TestCase):
         st.apply(self.root, "test_baby_wakes.gd|her|-|carried over|The baby wakes.")
         self.assertEqual(st.digest(self.root, [], 100), "")
 
+    def doubtful(self, opening: str, body: str = "\tpass\n") -> list[str]:
+        self.write("src/world/way.gd", "class_name Navigator\n")
+        self.write("src/city/city_map.gd", "class_name CityMap\n")
+        for part in ("finding-the-way", "facts"):
+            (self.root / "game" / "crates" / part).mkdir(parents=True, exist_ok=True)
+        self.write("tests/test_baby_wakes.gd", f"{opening}\nfunc run(t):\n{body}")
+        self.fill()
+        self.judge()
+        return self.check()
+
+    def reason(self, part: str) -> None:
+        self.write("game/suites-not-owed.tsv", f"suite\tpart\twhy\ntest_baby_wakes.gd\t{part}\tOnly stood.\n")
+
+    def test_a_part_that_owns_a_script_the_opening_names_is_doubtful(self) -> None:
+        self.assertEqual(
+            self.doubtful("## Asks `Navigator`."),
+            [
+                "test_baby_wakes.gd: doubtful: names neither as part nor as also 'finding-the-way', "
+                "which owns Navigator x0"
+            ],
+        )
+
+    def test_a_script_called_often_or_preloaded_is_doubtful(self) -> None:
+        often = "\tNavigator.a()\n" * st.USED_OFTEN
+        self.assertEqual(len(self.doubtful("## The baby.", often)), 1)
+        preload = '\tvar way = preload("res://src/world/way.gd")\n'
+        self.assertEqual(len(self.doubtful("## The baby.", preload)), 1)
+        self.assertEqual(self.doubtful("## The baby.", "\tNavigator.a()\n"), [])
+
+    def test_a_script_named_in_a_text_is_no_preload(self) -> None:
+        self.assertEqual(self.doubtful("## The baby.", '\tvar allowed = "res://src/world/way.gd"\n'), [])
+
+    def test_a_contracts_script_is_never_doubtful(self) -> None:
+        self.assertEqual(self.doubtful("## Stands on a `CityMap`."), [])
+
+    def test_a_reason_or_the_part_in_the_row_answers_a_doubt(self) -> None:
+        self.doubtful("## Asks `Navigator`.")
+        self.reason("finding-the-way")
+        self.assertEqual(self.check(), [])
+        st.apply(self.root, "test_baby_wakes.gd|her|finding-the-way|carried over|The baby wakes.")
+        self.assertEqual(
+            self.check(),
+            ["test_baby_wakes.gd: a reason why 'finding-the-way' owes nothing, which nothing asks for"],
+        )
+
+    def test_a_script_that_many_suites_name_is_left_out(self) -> None:
+        self.write("src/world/way.gd", "class_name Navigator\n")
+        for number in range(st.NAMED_BY_MANY + 1):
+            self.write(f"tests/test_many_{number}.gd", "## Asks `Navigator`.\nfunc run(t):\n\tpass\n")
+        self.assertEqual(st.open_doubts(self.root, self.fill()), [])
+
     def test_the_checked_in_table_passes(self) -> None:
         self.assertEqual(st.check(st.ROOT), [])
 
