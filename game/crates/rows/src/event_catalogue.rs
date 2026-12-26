@@ -4,6 +4,12 @@ use crate::{ChargerTiming, DaySpec, EventDef};
 use base::{EventKind, OrderedMap, StreetLattice, tuning};
 use std::rc::Rc;
 
+use base::GroundShape;
+use crate::catalogue_rows::{self, Writing};
+use crate::event_def::Look;
+use crate::pursuit_spec::Start;
+use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, PursuitSpec, TakeSpec, WarningSpec};
+
 /// The id of the burnt-shell row, and the `run.attempt_spend().scars()` id day 3's fire leaves
 /// (`_burning_building()`'s own `aftermath.scar_id()`): read by `EventDef::burns_its_front()` and by
 /// `CityFronts::mark_the_burnt_frontage()`, which turns the building behind the scar burnt.
@@ -238,15 +244,6 @@ pub const VAN_TELEGRAPH: f64 = 4.4;
 /// roads has a picture of its own (`BarrierKit::boom()`).
 pub const CHECKPOINT_BOOM_RADIUS: f64 = 12.0;
 
-/// Which of the men on foot gets out of a vehicle: what tells one of `EventCatalogue::man_out_of()`'s rows from another.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-struct ManOutOf {
-    row: &'static str,
-    catch_is_a_stop: bool,
-    keeps_his_least_gap: bool,
-    warns_by_his_hand_alone: bool,
-}
-
 /// Every event in the game, defined in code: reviewable in a diff, validated on load, and assertable over the
 /// whole catalogue in a test. See docs/EVENTS.md for the catalogue table and the reasoning behind each row.
 #[derive(Clone, Debug)]
@@ -270,7 +267,6 @@ pub struct EventCatalogue {
     /// Derived copies of the pursuer on foot, as he gets out of a vehicle, keyed by his row's id, whether his
     /// catch is a stop, whether he keeps his least gap and whether he warns by his raised hand alone. See
     /// `man_out_of()`.
-    men_out_of_vehicles: OrderedMap<ManOutOf, Rc<EventDef>>,
     task_guard_sent: Rc<EventDef>,
     /// **What an explosion leaves in the road, one lane wide**, and it stays there for the rest of the sequence
     /// like `impact_crater`: `duration` 0, silent, solid, and its radii `barricade`'s for the same reason as
@@ -303,7 +299,62 @@ impl EventCatalogue {
     ///
     /// It stops the program on a row that `EventDef::validate()` has anything to say of.
     pub fn new(chargers: &ChargerTiming, lattice: &Rc<StreetLattice>) -> Self {
-        todo!()
+        let lattice = Rc::clone(lattice);
+        let writing = Writing { lattice: &lattice, chargers };
+        let all = catalogue_rows::build(writing);
+        let find = |id: &str| Rc::clone(all.iter().find(|def| def.id() == id).expect("the catalogue has the row"));
+        let mut hot = OrderedMap::new();
+        for def in &all {
+            if def.answers_to_heat() {
+                for level in 1..Self::heat_levels() {
+                    hot.insert((def.id(), level), def.at_heat(level, chargers));
+                }
+            }
+        }
+        let mut fire = Self::without_its_aftermath(&find("burning_building")).redraft();
+        fire.body = BodySpec::solid(GroundShape::point(30.0)).unmet().parked();
+        fire.field = find("burning_building").field().at_peak(18.0).pulsing_every(3.0);
+        fire.not_sited_from_her_walk();
+        fire.scripted_on(0, 1);
+        fire.ground(&[]);
+        let source = find("finale_explosion");
+        let mut bang = Self::without_its_aftermath(&source).redraft();
+        bang.field = source.field().through_walls();
+        bang.warning = WarningSpec::lasting(crate::warning_spec::DEFAULT_SECONDS);
+        bang.set_off_within = 0.0;
+        bang.repeat_every = FINALE_EXPLOSION_INTERVAL;
+        let mut rat = find("alley_mouse").redraft();
+        rat.look = LookSpec::of(Look::Rat);
+        let abduction = find("abduction");
+        let hot_van = hot.get(&(abduction.id(), tuning::RESISTANCE_GOAL)).cloned().unwrap_or_else(|| Rc::clone(&abduction));
+        let mut van = hot_van.redraft();
+        van.hunts = None;
+        van.hunting = van.hunting.as_ref().map(|hunt| hunt.one_in(1));
+        let mut lesson = catalogue_rows::charging_dog(writing).redraft();
+        lesson.id = "charging_dog_tutorial";
+        let mut guard = catalogue_rows::alley_robbery(writing).redraft();
+        guard.id = "task_guard";
+        guard.duration = TASK_GUARD_CHASES_FOR_GROUND / tuning::PURSUER_SPEED;
+        let sent = catalogue_rows::robber_giving_chase(writing);
+        let mut sent_draft = sent.redraft();
+        sent_draft.id = "task_guard_sent";
+        sent_draft.warning = sent.warning().badged_for(tuning::WARNING_ALONE_MAX);
+        sent_draft.counts_charges_as = "task_guard";
+        let the_lane_crater = catalogue_rows::build_lane_crater(writing);
+        Self {
+            chargers: chargers.clone(),
+            building_fire: fire.build(),
+            building_rat: rat.build(),
+            explosion_outside: bang.build(),
+            escape_van: van.build(),
+            lesson_dog: lesson.build(),
+            task_guard: guard.build(),
+            task_guard_sent: sent_draft.build(),
+            the_lane_crater,
+            all,
+            hot,
+            lattice,
+        }
     }
 
     /// **The run's catalogue for `timing` on `lattice`**: `held` when it is built from both already, a new one
@@ -315,13 +366,16 @@ impl EventCatalogue {
         timing: &ChargerTiming,
         lattice: &Rc<StreetLattice>,
     ) -> Self {
-        todo!()
+        match held {
+            Some(held) if held.chargers.same_as(timing) && Rc::ptr_eq(&held.lattice, lattice) => held,
+            _ => Self::new(timing, lattice),
+        }
     }
 
     /// **The charger timing the game ships**: every charger warns for `CHARGER_WARNING` and notices her within
     /// `CHARGER_REACH` times the radius its row is written with.
     pub fn shipped_charger_timing() -> ChargerTiming {
-        todo!()
+        ChargerTiming::of(CHARGER_WARNING, CHARGER_REACH)
     }
 
     /// **How this catalogue plays every charger's warning and notice**: what its rows are built from, and what
@@ -338,20 +392,23 @@ impl EventCatalogue {
     /// Every heat level a run can reach. Progress runs 0..`RESISTANCE_GOAL`; a task completed past the goal
     /// adds nothing, because full heat is the qualification rather than the last errand.
     pub fn heat_levels() -> i64 {
-        todo!()
+        tuning::RESISTANCE_GOAL + 1
     }
 
     /// Every row, built and validated once, in catalogue order: what `tools/cost_table.gd` walks, its table's
     /// fixed row order being this one. The game asks per day (`available_on()`, `of_kind()`, `by_id()`), and so
     /// does a suite (`CatalogueRows::every()`).
     pub fn all(&self) -> &[Rc<EventDef>] {
-        todo!()
+        &self.all
     }
 
     /// This row at a resistance level, derived once per run and kept: the cache in front of
     /// `EventDef::at_heat()`, because a day asks for the same heated row once per candidate placement.
     pub fn heated(&self, def: &Rc<EventDef>, level: i64) -> Rc<EventDef> {
-        todo!()
+        if !def.answers_to_heat() || level <= 0 {
+            return Rc::clone(def);
+        }
+        self.hot.get(&(def.id(), level)).cloned().unwrap_or_else(|| def.at_heat(level, &self.chargers))
     }
 
     /// **The roadblock the escape stands on its streets**: the row at full heat, its guards hunting, exactly as
@@ -359,7 +416,7 @@ impl EventCatalogue {
     /// band costs nothing and, once the guard on her side has left his post for good, the guard at the far post
     /// walks off too, as on every day (`_roadblock()`, `RoadblockFarGuard`).
     pub fn escape_roadblock(&self) -> Rc<EventDef> {
-        todo!()
+        self.heated(&self.by_id("roadblock").expect("the catalogue has a roadblock"), tuning::RESISTANCE_GOAL)
     }
 
     /// **The van the escape sends**: the unmarked van as it comes for her, every one, at every run heat (inbox
@@ -369,7 +426,7 @@ impl EventCatalogue {
     /// back as it is whatever the run's resistance, the cache keyed on a row's id and the level never reaching
     /// it. A derived copy, built once and validated in `all()`.
     pub fn escape_van(&self) -> &Rc<EventDef> {
-        todo!()
+        &self.escape_van
     }
 
     /// **A row with the marks it leaves on a run taken off it**: the scar it records, the row it spawns when it
@@ -380,7 +437,9 @@ impl EventCatalogue {
     /// A **derived copy, never a mutation**, for the reason `EventDef::at_heat()` gives. Its body is the row's
     /// own value, shared: a body is never changed in place.
     pub fn without_its_aftermath(def: &Rc<EventDef>) -> Rc<EventDef> {
-        todo!()
+        let mut draft = def.redraft();
+        draft.aftermath = Aftermath::none();
+        draft.build()
     }
 
     /// **The fire in the building's stairwell**: `burning_building` without its aftermath, and the whole hazard
@@ -391,7 +450,7 @@ impl EventCatalogue {
     /// places it (`BuildingPlan`), not her walk, so it is a scripted row on no day rather than a one-shot. Its
     /// id stays the row's, being the same fire to everything that counts or logs it.
     pub fn building_fire(&self) -> &Rc<EventDef> {
-        todo!()
+        &self.building_fire
     }
 
     /// **The explosion outside, as it reaches her inside the building**: `finale_explosion` without its crater,
@@ -402,24 +461,24 @@ impl EventCatalogue {
     /// is each time it comes, with its notice over, since what the windows say is that it has already happened
     /// (`BuildingPlan`). Its id stays the row's.
     pub fn explosion_outside(&self) -> &Rc<EventDef> {
-        todo!()
+        &self.explosion_outside
     }
 
     /// **What crosses the basement before her**: `alley_mouse` in every number, drawn as a rat from its model,
     /// since a mouse of its true size is five pixels long beside her and no animal to the eye. Its id stays the
     /// row's.
     pub fn building_rat(&self) -> &Rc<EventDef> {
-        todo!()
+        &self.building_rat
     }
 
     pub fn by_id(&self, id: &str) -> Option<Rc<EventDef>> {
-        todo!()
+        self.all.iter().find(|def| def.id() == id).cloned()
     }
 
     /// The loudspeaker mast (the first row that is one, in catalogue order): what the masts' sites, the day's
     /// masts and the resistance's mast task are made of.
     pub fn mast(&self) -> Option<Rc<EventDef>> {
-        todo!()
+        self.all.iter().find(|def| def.is_a_mast()).cloned()
     }
 
     /// **The day-3 lesson's own row for `row`**: for the charging dog, `charging_dog_tutorial`, the dog under
@@ -429,19 +488,22 @@ impl EventCatalogue {
     /// derived copy, built once: it shares the dog's picture and every number, and the day's roll never places
     /// it.
     pub fn lesson_of(&self, row: &Rc<EventDef>) -> Rc<EventDef> {
-        todo!()
+        if row.id() != "charging_dog" {
+            return Rc::clone(row);
+        }
+        Rc::clone(&self.lesson_dog)
     }
 
     /// **The alley robber who guards a chalk mark**: the alley robbery row itself, standing in the mark's alley
     /// (`ResistanceDirector::_maybe_set_a_trap()`).
     pub fn mark_guard(&self) -> Rc<EventDef> {
-        todo!()
+        self.by_id("alley_robbery").expect("the catalogue has the mark's guard")
     }
 
     /// **The guard a door sets on her when she walks under its raised boom**, the row `CheckpointController` is
     /// handed to send (`_door_guard()`).
     pub fn door_guard(&self) -> Rc<EventDef> {
-        todo!()
+        self.by_id("door_guard").expect("the catalogue has the door's guard")
     }
 
     /// **Day 13's task guard: the alley robber, waiting in a band round the roadblock**
@@ -453,19 +515,19 @@ impl EventCatalogue {
     /// decides which roadblocks he comes from. A derived copy, built once, as the catalogue's rows are never
     /// placed by the day's roll.
     pub fn task_guard(&self) -> &Rc<EventDef> {
-        todo!()
+        &self.task_guard
     }
 
     /// Every def that may appear on this day, in catalogue order, in the shape `heat` puts them in.
     ///
     /// Where a caller has none of its own: `heat` is `0`.
     pub fn available_on(&self, day: i64, heat: i64) -> Vec<Rc<EventDef>> {
-        todo!()
+        self.all.iter().filter(|def| def.available_on(day)).map(|def| self.heated(def, heat)).collect()
     }
 
     /// Where a caller has none of its own: `heat` is `0`.
     pub fn of_kind(&self, kind: EventKind, day: i64, heat: i64) -> Vec<Rc<EventDef>> {
-        todo!()
+        self.available_on(day, heat).into_iter().filter(|def| def.is_of_kind(kind)).collect()
     }
 
     /// The day-10 neighbor: the same row walking home from out in the city along a path the director gives it,
@@ -474,14 +536,19 @@ impl EventCatalogue {
     /// `EventInstance::leave_for_a_completed_task()` turns away from her. A copy rather than a second row,
     /// since it is the same person in the same picture.
     pub fn neighbor_heading_home(&self) -> Rc<EventDef> {
-        todo!()
+        let row = self.by_id("neighbor").expect("the catalogue has the neighbor");
+        let mut draft = row.redraft();
+        draft.body = row.body().parked();
+        draft.route = row.route().parking_where_it_arrives();
+        draft.departs_at = NEIGHBOR_RUN_SPEED;
+        draft.build()
     }
 
     /// The pursuer on foot on the walk `spec` describes: the policeman until guards walk the city, the
     /// guardsman once they do (`DaySpec::guards_walk_the_city()`: from day 9 on a day's, and in the escape's
     /// city).
     pub fn on_foot_on(&self, spec: &DaySpec) -> Rc<EventDef> {
-        todo!()
+        self.by_id(if spec.guards_walk_the_city() { "guardsman_giving_chase" } else { "policeman_giving_chase" }).expect("the catalogue has both men on foot")
     }
 
     /// **The man `vehicle` lets out on the walk `spec` describes** (`EventDef::investigates()`): the patrol
@@ -526,7 +593,16 @@ impl EventCatalogue {
     ///
     /// A derived copy rather than a catalogue row, as a heated row is: the same man, met another way.
     pub fn man_out_of(&self, vehicle: &EventDef, spec: &DaySpec) -> Rc<EventDef> {
-        todo!()
+        let named = if vehicle.names_its_mens_catch() { vehicle.id() } else { "" };
+        Self::out_of(
+            &self.on_foot_on(spec),
+            vehicle.presses_by_its_men(),
+            vehicle.keeps_its_mens_least_gap(),
+            vehicle.its_man_warns_by_his_raised_hand_alone(),
+            vehicle.takes_a_passer_by_by().as_ref(),
+            vehicle.counts_its_men_as(),
+            named,
+        )
     }
 
     /// **Day 13's task guard, sent at her from out of her view**
@@ -538,6 +614,62 @@ impl EventCatalogue {
     /// robber a task sends (inbox #849 in minty-dolphin); his charges count as the task guard's
     /// (`EventDef::charges_counted_as()`).
     pub fn task_guard_sent(&self) -> &Rc<EventDef> {
-        todo!()
+        &self.task_guard_sent
+    }
+}
+
+impl EventCatalogue {
+    fn writing(&self) -> Writing<'_> {
+        Writing {
+            lattice: &self.lattice,
+            chargers: &self.chargers,
+        }
+    }
+
+    /// The man a vehicle lets out, made from the man on foot with what the vehicle's row says of him.
+    #[allow(clippy::too_many_arguments)] // one line each of what a vehicle says of its man
+    fn out_of(
+        on_foot: &Rc<EventDef>,
+        stops: bool,
+        keeps_his_gap: bool,
+        hand_alone: bool,
+        take: Option<&TakeSpec>,
+        counted_as: &'static str,
+        named_as: &'static str,
+    ) -> Rc<EventDef> {
+        let mut draft = on_foot.redraft();
+        let warning = WarningSpec::lasting(tuning::WARNING_ALONE_MAX);
+        draft.warning = if hand_alone {
+            warning.by_the_raised_hand_alone()
+        } else {
+            warning
+        };
+        let mut chase = on_foot
+            .pursuit()
+            .expect("a man on foot pursues")
+            .starting_by(Start::SetsOffBesideHer)
+            .standing();
+        if stops {
+            draft.lethal = LethalSpec::none();
+            chase = chase.stopping_her_for(OFFICER_STOP_EXCITEMENT);
+        }
+        if let Some(take) = take {
+            draft.lethal = LethalSpec::none();
+            draft.body = on_foot.body().walked_into();
+            chase = chase.after_a_passer_by(take);
+        }
+        if keeps_his_gap {
+            chase = chase.let_out_no_nearer_than(base::pursuit::least_gap_beside_her(
+                on_foot.standoff_reach(),
+            ));
+        }
+        draft.pursuit = Some(chase);
+        if !counted_as.is_empty() {
+            draft.counts_charges_as = counted_as;
+        }
+        if !named_as.is_empty() {
+            draft.catch_named_as = named_as;
+        }
+        draft.build()
     }
 }
