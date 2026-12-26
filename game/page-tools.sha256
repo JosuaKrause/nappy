@@ -1,0 +1,6 @@
+# What makes a page of the compiled game: wasm-bindgen, in the version game/Cargo.toml names, since the two only
+# understand each other in one version. The machine it is for, its SHA-256 and where it stands under
+# https://github.com/wasm-bindgen/wasm-bindgen/releases/download/. tools/game.sh page installs it and nothing else.
+x86_64-unknown-linux-gnu 98086fb6ceb07d67906c476c7d1ea86fa1a0c6b8ccf5d1023acdaf7088fec862 0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz
+aarch64-apple-darwin b3aa94863df5fda275ba85dd57b3efbe594adf3112d2c21b869d6621da964c0a 0.2.131/wasm-bindgen-0.2.131-aarch64-apple-darwin.tar.gz
+x86_64-apple-darwin 562673e35c0bb5932bcf1ee24596156ad6a4e061f6e8661aea9ad93751626dcf 0.2.131/wasm-bindgen-0.2.131-x86_64-apple-darwin.tar.gz

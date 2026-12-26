@@ -8,6 +8,9 @@ classes, and change nothing of it.
   crate's tests; a large one goes to a folder outside the repository, and `base/large.sha256` holds its checksums.
   `cities.cuts` beside them holds what no question makes up: the outlines the old game cuts in cities it builds, with
   the engine's answers.
+- **`controls/`** plays sessions of touches, clicks and keys to the old touch controls and writes down what her step would
+  read after each; `controls/ask.sh --help` says how it is run. What happens stands in the file beside the answers. Its small set is
+  `crates/controls/tests/old_game/controls.answers`, and `controls/large.sha256` the sum of the large one.
 - **`rows/`** asks for the event rows, their pictures, the days, the city's kits and what stands in the street
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
@@ -16,7 +19,7 @@ classes, and change nothing of it.
   running until the baby's meter is full. Its answers stand in `crates/the-game/tests/her_walks/answers/`, since holding
   them takes her step and her slide together. `her/ask.sh --help` says how it is run.
 
-**A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
+**A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
 small set is asked again and never edited.
 
