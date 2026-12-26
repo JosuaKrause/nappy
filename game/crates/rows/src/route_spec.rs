@@ -145,7 +145,7 @@ impl RouteSpec {
 
     /// How its route is built.
     pub fn kind(&self) -> Kind {
-        self.kind.clone()
+        self.kind
     }
 
     /// The most tiles a route runs along its street, one running up the screen or one across it.

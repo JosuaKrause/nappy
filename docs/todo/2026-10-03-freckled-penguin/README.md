@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # freckled-penguin — Rethink the masts · filed 2026-10-03
 

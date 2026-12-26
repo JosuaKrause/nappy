@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # rosy-elk — The dog walker's screen-edge badge draws the walker alone · filed 2026-12-08
 
