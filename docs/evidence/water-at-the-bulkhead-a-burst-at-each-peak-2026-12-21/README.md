@@ -1,0 +1,3 @@
+# The water at the bulkhead: D with a white burst at each peak
+
+Clips for the pictures page, six seconds each, of the same moment: the water of "Water D alone", a white burst going up from the edge as it reaches a peak, and the stone left wet as an afterimage when the water sinks back. `water-burst-clear-3x.gif` and `water-burst-small-3x.gif` are the two strengths, three times as large; `water-burst-clear-game-size.gif` is the first at the game's size. The burst's outline is the cell of the water's own Voronoi pattern, swelling out for that moment. The rail and the shadows are missing. The work is pull request #2516.
