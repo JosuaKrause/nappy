@@ -1,5 +1,6 @@
 //! What a car decides of itself, from its lane as it is lent it; how it drives by that is held in `cars/tests/driving.rs`.
 
+mod as_a_kind;
 mod gives_way;
 mod lent;
 mod rules;

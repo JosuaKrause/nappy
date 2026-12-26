@@ -7,7 +7,7 @@ use facts::{CityMap, CityNow, DrivenWay, MoveId, Moves, Today, TrafficSignals};
 use ports::{
     BerthAsk, Brakes, CrowdId, CrowdView, FakeCrowd, FakeField, FakePastHer, FakeTraffic, FakeWays,
     HerCrossing, HerOnTheStreet, InALane, LaneBody, LaneBodyNow, LaneNow, PastHer, PastHerAnswer,
-    Streets, TurnNow,
+    Pockets, Streets, TurnNow,
 };
 
 /// The body: its lane, and what it was told.
@@ -22,6 +22,10 @@ pub struct Lent {
     pub stood_at: Vec<Vec2>,
     pub stood_along: Vec<f64>,
     pub drove_on: Vec<f64>,
+    /// The box it says it holds, and the lane and speed, then the lane and line, it was last put on.
+    pub box_held: Option<(Cell, u8, bool)>,
+    pub entered: Option<(i64, f64)>,
+    pub stepped_over: Option<(i64, f64)>,
 }
 
 impl Lent {
@@ -36,6 +40,9 @@ impl Lent {
             stood_at: Vec::new(),
             stood_along: Vec::new(),
             drove_on: Vec::new(),
+            box_held: None,
+            entered: None,
+            stepped_over: None,
         }
     }
 }
@@ -60,7 +67,7 @@ impl LaneBody for Lent {
         (a_crosswalk::JUNCTION, 100.0)
     }
     fn box_held(&self) -> Option<(Cell, u8, bool)> {
-        None
+        self.box_held
     }
     fn steps_on_this_ground(&self, _covered: f64) -> u32 {
         1
@@ -89,8 +96,12 @@ impl LaneBody for Lent {
     fn picture_goes_on(&mut self, _covered: Vec2) {}
     fn is_drawn_from_here(&mut self) {}
     fn start_in_a_lane(&mut self, _lane: InALane) {}
-    fn enter_a_lane(&mut self, _lane: i64, _speed: f64) {}
-    fn step_over_to(&mut self, _lane: i64, _center: f64) {}
+    fn enter_a_lane(&mut self, lane: i64, speed: f64) {
+        self.entered = Some((lane, speed));
+    }
+    fn step_over_to(&mut self, lane: i64, center: f64) {
+        self.stepped_over = Some((lane, center));
+    }
     fn turn_into(&mut self, lane: InALane, center: f64, _from_corridor: i64) {
         self.lane.runs_up = lane.runs_up;
         self.lane.corridor = lane.corridor;
@@ -124,6 +135,22 @@ impl LaneBody for Lent {
     fn ask_to_be_set_down_anew(&mut self) {}
 }
 
+/// Whether a place may lie in a pocket, and whether its tile does.
+#[derive(Clone, Copy, Default)]
+pub struct Pocket {
+    pub may: bool,
+    pub holds: bool,
+}
+
+impl Pockets for Pocket {
+    fn may_hold(&self, _: Vec2) -> bool {
+        self.may
+    }
+    fn holds(&self, _: Cell) -> bool {
+        self.holds
+    }
+}
+
 /// What she means to a car, as the test says it: the answer to its way, and apart from it whether it may set off.
 #[derive(Clone)]
 pub struct Says {
@@ -153,6 +180,8 @@ pub struct Round {
     pub says: Says,
     pub curbs: FakeTraffic,
     pub huts: FakeCrowd,
+    /// Every lane round the body is one nobody gets out of, or may be.
+    pub pocket: Pocket,
     pub moves: Moves,
     pub lights: TrafficSignals,
 }
@@ -169,6 +198,7 @@ impl Round {
             },
             curbs: FakeTraffic::default(),
             huts: FakeCrowd::default(),
+            pocket: Pocket::default(),
             moves: Moves::default(),
             map,
         }
@@ -191,7 +221,7 @@ impl Round {
             turns: &turns,
             ways: &ways,
             field: &field,
-            pockets: &field,
+            pockets: &self.pocket,
             clear: &field,
             view: &view,
             city: CityNow {
