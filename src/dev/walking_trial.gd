@@ -128,7 +128,7 @@ class Page extends RefCounted:
 		var bytes: Variant = JavaScriptBridge.eval("window.nappyTrial ? window.nappyTrial.ground : null")
 		return bytes if bytes is PackedByteArray else PackedByteArray()
 
-	## `HOW_TO_MEASURE` of the trial's `shared/page.ts`.
+	## `HOW_TO_MEASURE` of the trial's `shared/record.ts`.
 	func how_to_measure() -> Dictionary:
 		var how: String = JavaScriptBridge.eval("JSON.stringify(window.nappyTrial.how)")
 		return JSON.parse_string(how)
