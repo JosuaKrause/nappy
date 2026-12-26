@@ -64,7 +64,22 @@ def commands(text: str) -> set[str]:
 
 class WhenItRunsTests(unittest.TestCase):
     def test_only_main_and_a_label_start_it(self) -> None:
-        self.assertEqual(TRIGGERS, {"push": {"branches": ["main"]}, "pull_request": {"types": ["labeled"]}})
+        self.assertEqual(
+            TRIGGERS,
+            {
+                "push": {"branches": ["main"]},
+                # Its base has to be main: a check stays on the commit when the base is changed.
+                "pull_request": {"types": ["labeled"], "branches": ["main"]},
+            },
+        )
+
+    def test_a_run_says_in_its_title_whether_tests_were_asked_for(self) -> None:
+        title = CI["run-name"]
+        self.assertEqual(evaluate(title, labeled("run-tests")), "Tests asked for: #42")
+        self.assertNotIn("Tests asked for", evaluate(title, labeled("fable-only")))
+        self.assertEqual(evaluate(title, PUSH).strip(), "")
+        tool = (ROOT / "tools" / "request-ci.sh").read_text()
+        self.assertIn('startswith("Tests asked for")', tool)
 
     def test_no_other_workflow_starts_on_a_branch_or_a_pull_request(self) -> None:
         for path in WORKFLOWS.glob("*.yml"):
@@ -132,14 +147,26 @@ NEEDED = tuple(name for name in JOBS if name != "test")
 
 
 class WhatTestSaysTests(unittest.TestCase):
-    def verdict(self, asked: str = "true", docs_only: str = "false", **results: str) -> int:
+    def closing(
+        self, asked: str = "true", docs_only: str = "false", **results: str
+    ) -> subprocess.CompletedProcess[str]:
         step = JOBS["test"]["steps"][0]
         env = {"PATH": os.environ["PATH"], "ASKED": asked, "DOCS_ONLY": docs_only}
         for key, value in step["env"].items():
             job = re.search(r"needs\.([\w-]+)\.result", str(value))
             if job:
                 env[key] = results.get(job[1].replace("-", "_"), "success")
-        return subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, check=False).returncode
+        return subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, text=True, check=False)
+
+    def verdict(self, asked: str = "true", docs_only: str = "false", **results: str) -> int:
+        return self.closing(asked, docs_only, **results).returncode
+
+    def test_a_run_nobody_asked_for_ends_well_and_says_so(self) -> None:
+        skipped = {job.replace("-", "_"): "skipped" for job in NEEDED}
+        done = self.closing(asked="false", **skipped)
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("no tests asked for", done.stdout)
+        self.assertNotEqual(self.verdict(asked="true", **skipped), 0)
 
     def test_it_waits_for_every_other_job(self) -> None:
         self.assertEqual(sorted(JOBS["test"]["needs"]), sorted(NEEDED))
@@ -163,6 +190,31 @@ class WhatTestSaysTests(unittest.TestCase):
 
 
 class LocalRunTests(unittest.TestCase):
+    def test_every_shard_is_run_once_whatever_the_number_of_lanes(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            tree = Path(folder)
+            for name in ("tools/ci-local.sh", ".github/workflows/ci.yml"):
+                (tree / name).parent.mkdir(parents=True, exist_ok=True)
+                (tree / name).write_text((ROOT / name).read_text())
+            (tree / "tools" / "test.sh").write_text('echo "$2" >> shards\n')
+            (tree / "tools" / "check.sh").write_text("")
+            (tree / "uv").write_text("#!/bin/sh\n")
+            for name in ("tools/ci-local.sh", "tools/test.sh", "tools/check.sh", "uv"):
+                (tree / name).chmod(0o755)
+            for name in ("tools/test.sh", "tools/check.sh"):
+                (tree / name).write_text("#!/usr/bin/env bash\n" + (tree / name).read_text())
+            subprocess.run(["git", "init", "--quiet", str(tree)], check=True, capture_output=True)
+            done = subprocess.run(
+                [tree / "tools" / "ci-local.sh", *["--only", "shards", "--shards", "40", "--jobs", "4", "--pr", "1"]],
+                env={**os.environ, "PATH": f"{tree}:{os.environ['PATH']}"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            ran = (tree / "shards").read_text().split()
+            self.assertEqual(sorted(ran), sorted(f"{i}/40" for i in range(1, 41)))
+
     def test_it_has_a_step_for_every_script_ci_runs(self) -> None:
         listed = subprocess.run(
             [ROOT / "tools" / "ci-local.sh", "--list"], capture_output=True, text=True, check=True
@@ -190,7 +242,12 @@ STUB = """#!/usr/bin/env bash
 # `gh` for the cases below: answers from files in $STUB, and logs every write.
 case "$1 $2" in
     "pr view")
-        if [[ "$*" == *" -q "* ]]; then echo true; else cat "$STUB/view.json"; fi ;;
+        if [[ "$*" == *" -q "* ]]; then echo true; exit; fi
+        cat "$STUB/view.json"
+        echo x >> "$STUB/views"
+        if [[ -e "$STUB/merges" && "$(wc -l < "$STUB/views")" -ge 3 ]]; then
+            sed 's/"OPEN"/"MERGED"/' "$STUB/view.json" > "$STUB/next" && mv "$STUB/next" "$STUB/view.json"
+        fi ;;
     "pr checks") if [[ -e "$STUB/checks.json" ]]; then cat "$STUB/checks.json"; else echo "[]"; fi ;;
     "pr edit")
         echo "$*" >> "$STUB/writes"
@@ -198,6 +255,12 @@ case "$1 $2" in
     "pr merge") echo "$*" >> "$STUB/writes" ;;
     "api repos/"*workflows/ci.yml/runs*)
         if [[ -e "$STUB/run" ]]; then echo "$(cat "$STUB/run") https://example.test/run"; fi ;;
+    "api repos/"*"actions/runs/1/jobs"*) cat "$STUB/history.json" ;;
+    "api repos/"*"actions/runs/5/jobs"*) cat "$STUB/jobs.json" ;;
+    "api repos/"*"runs?branch=main&"*) echo '{"workflow_runs":[{"id":1,"path":".github/workflows/ci.yml"}]}' ;;
+    "api repos/"*"runs?head_sha="*)
+        if [[ "$*" == *" -q "* || ! -e "$STUB/jobs.json" ]]; then exit 1; fi
+        echo '{"workflow_runs":[{"id":5,"path":".github/workflows/ci.yml"}]}' ;;
     *) exit 1 ;;
 esac
 """
@@ -241,6 +304,7 @@ class ToolCase(unittest.TestCase):
             "mergeStateStatus": "BLOCKED",
             "headRefOid": "a" * 40,
             "headRefName": "stub-branch",
+            "baseRefName": "main",
             "url": "https://example.test/pull/42",
             "autoMergeRequest": {"enabledAt": "2026-12-26T00:00:00Z"},
             "reviewDecision": "APPROVED",
@@ -260,6 +324,7 @@ class ToolCase(unittest.TestCase):
             "STUB": str(self.stub),
             "REQUEST_CI_START_WAIT_SECONDS": "0",
             "AWAIT_MERGE_NO_RUN_SECONDS": "0",
+            "AWAIT_MERGE_POLL_SECONDS": "1",
         }
         environment.pop("NAPPY_AGENT_ROLE", None)
         return subprocess.run([tool, *arguments], env=environment, capture_output=True, text=True, check=False)
@@ -311,12 +376,14 @@ class AskingTests(ToolCase):
         self.assertIn("would ask", self.ask("--dry-run").stdout)
         self.assertEqual(self.writes(), [])
 
-    def test_another_label_after_a_run_leaves_its_answer(self) -> None:
+    def test_another_label_after_a_run_takes_its_place(self) -> None:
+        # GitHub reads a required check in the workflow's newest run alone, and that one has no `test`.
         later = [check("classify", "SKIPPED", 6), check("no tests asked for", "SUCCESS", 6)]
-        self.view(GREEN + later)
-        self.assertIn("green", self.ask().stdout)
-        self.view(RED + later)
-        self.assertIn("red", self.ask().stderr)
+        for earlier in (GREEN, RUNNING, RED):
+            self.view(earlier + later)
+            self.assertIn("would ask", self.ask("--dry-run").stdout)
+        done = self.run_tool(ROOT / "tools" / "await-merge.sh", "--max-poll", "0", "42")
+        self.assertIn("#42 a label put on since took the place of the run asked for", done.stdout)
 
     def test_a_newer_run_counts_and_not_the_older_answer(self) -> None:
         self.view([check("classify", "", 6), *GREEN])
@@ -331,7 +398,12 @@ class AskingTests(ToolCase):
         self.assertIn("red", self.ask().stderr)
 
     def test_what_cannot_merge_is_refused(self) -> None:
-        for fields in ({"state": "CLOSED"}, {"isDraft": True}, {"mergeable": "CONFLICTING"}):
+        for fields in (
+            {"state": "CLOSED"},
+            {"isDraft": True},
+            {"mergeable": "CONFLICTING"},
+            {"baseRefName": "another-branch"},
+        ):
             self.view(**fields)
             self.assertEqual(self.ask().returncode, 1, fields)
         self.assertEqual(self.writes(), [])
@@ -354,6 +426,63 @@ class AskingTests(ToolCase):
         self.view(RUNNING)
         done = self.run_tool(wait, "--max-poll", "0", "42")
         self.assertIn("#42 not merged within the cap", done.stdout)
+
+
+class WaitingTests(ToolCase):
+    """How long tools/await-merge.sh waits, over what a run of ci.yml lists at each point."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.view(RUNNING)
+        took = {"classify": 10, "hooks": 160, "cost-table": 100, "gates": 600, "test": 2}
+        took |= {f"shards ({i})": 1200 for i in range(1, 13)}
+        jobs = [
+            {
+                "name": name,
+                "conclusion": "success",
+                "started_at": "2026-12-26T00:00:00Z",
+                "completed_at": f"2026-12-26T00:{s // 60:02}:{s % 60:02}Z",
+            }
+            for name, s in took.items()
+        ]
+        (self.stub / "history.json").write_text(json.dumps({"jobs": jobs}))
+
+    def jobs(self, *rows: tuple[str, str], started: str | None = None) -> None:
+        listed = [
+            {"name": n, "status": s, "conclusion": None, "started_at": started, "completed_at": None} for n, s in rows
+        ]
+        (self.stub / "jobs.json").write_text(json.dumps({"jobs": listed}))
+
+    def wait(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+        return self.run_tool(ROOT / "tools" / "await-merge.sh", *arguments, "42")
+
+    def seconds(self) -> int:
+        found = re.search(r"\((-?\d+) s from now\)", self.wait("--estimate-only").stdout)
+        self.assertIsNotNone(found)
+        return int(found[1]) if found else 0
+
+    def test_right_after_the_ask_it_reckons_with_the_shards_to_come(self) -> None:
+        self.jobs(("classify", "queued"), ("hooks", "queued"), ("cost-table", "queued"))
+        # Twelve of 1200 s, six at once, less the minute it looks early.
+        self.assertAlmostEqual(self.seconds(), 2 * 1200 - 60, delta=5)
+
+    def test_the_shards_that_wait_take_turns(self) -> None:
+        self.jobs(*((f"shards ({i})", "queued") for i in range(1, 13)))
+        self.assertAlmostEqual(self.seconds(), 2 * 1200 - 60, delta=5)
+        self.jobs(("shards (12)", "queued"), ("gates", "queued"))
+        self.assertAlmostEqual(self.seconds(), 1200 - 60, delta=5)
+
+    def test_a_docs_only_run_waits_for_no_shards(self) -> None:
+        self.jobs(("shards", "completed"), ("gates", "queued"))
+        self.assertAlmostEqual(self.seconds(), 600 - 60, delta=5)
+
+    def test_it_never_gives_up_on_a_run_with_an_unfinished_job(self) -> None:
+        # Long past every estimate, with no time to spare, and merged at the third look.
+        self.jobs(("shards (1)", "in_progress"), started="2026-12-25T00:00:00Z")
+        (self.stub / "merges").touch()
+        done = self.wait("--max-poll", "0")
+        self.assertIn("merged #42", done.stdout)
+        self.assertEqual(done.returncode, 0, done.stdout)
 
 
 class LandingTests(ToolCase):
@@ -393,17 +522,26 @@ class LandingTests(ToolCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.writes(), ["pr merge 42 --squash"])
 
-    def test_a_red_newest_run_stops_it_whatever_another_label_started_since(self) -> None:
+    def test_a_red_newest_run_stops_it_and_says_how_to_ask_again(self) -> None:
         self.view(RED)
-        self.checks(
-            ("shards (1)", "pass", 4),
-            ("test", "fail", 5),
-            ("classify", "skipping", 6),
-            ("no tests asked for", "pass", 6),
-        )
+        self.checks(("test", "pass", 4), ("test", "fail", 5))
         done = self.run_tool(self.tool, "42")
         self.assertEqual(done.returncode, 1)
         self.assertIn("failing check(s)", done.stderr)
+        self.assertIn("tools/request-ci.sh --again 42", done.stderr)
+
+    def test_a_label_put_on_after_the_run_makes_it_ask_again(self) -> None:
+        (self.stub / "starts").touch()
+        self.view([*GREEN, check("classify", "SKIPPED", 6), check("no tests asked for", "SUCCESS", 6)])
+        self.assertEqual(self.run_tool(self.tool, "42").returncode, 0)
+        self.assertIn("pr edit 42 --add-label run-tests", self.writes())
+
+    def test_a_pull_request_into_another_branch_is_not_landed(self) -> None:
+        self.view(GREEN, baseRefName="another-branch", mergeStateStatus="CLEAN")
+        done = self.run_tool(self.tool, "42")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("not into main", done.stderr)
+        self.assertNotIn("pr merge 42 --squash", self.writes())
 
     def test_an_unapproved_one_is_not_asked_for(self) -> None:
         self.view(reviewDecision="REVIEW_REQUIRED")

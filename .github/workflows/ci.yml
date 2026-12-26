@@ -57,6 +57,13 @@
 # since each boots the engine.
 name: ci
 
+# A pull request's run says in its title whether its tests were asked for: tools/request-ci.sh tells by
+# it that the run it finds is the one it asked for. A push to main keeps GitHub's own title.
+run-name: >-
+  ${{ github.event_name == 'push' && ' '
+  || github.event.label.name == 'run-tests' && format('Tests asked for: #{0}', github.event.pull_request.number)
+  || format('No tests asked for, another label: #{0}', github.event.pull_request.number) }}
+
 # **A push to a branch starts nothing, and neither does opening a pull request.** The one event of a
 # pull request this workflow reads is a label put on it, and the one label that asks for a run is
 # `run-tests`. The run is on the merge result, as every `pull_request` run is, and its checks are
@@ -71,6 +78,10 @@ name: ci
 # run gets to it, so its label is put on before the run is asked for, and a label changed after a
 # green run is looked at by asking again (tools/request-ci.sh --again).
 #
+# **Only a pull request into main is run, and only its `test` counts**: a check stays with its commit when
+# the pull request's base is changed, so a `test` earned against another branch, whose own changes no
+# test saw, would count for main. A pull request that was moved to main has none and is asked for then.
+#
 # `workflow_dispatch` is not the way to ask: GitHub does not count a dispatched run on the head
 # branch toward a check a ruleset requires.
 on:
@@ -78,6 +89,7 @@ on:
     branches: [main]
   pull_request:
     types: [labeled]
+    branches: [main]
 
 # Read-only: a check reads the pull request's description, its labels and the issues it names
 # through the API,
@@ -91,7 +103,9 @@ permissions:
 # older answers a question nobody is asking and holds machines while it does. A push to main is
 # grouped by its own commit, so no run of main is ever cancelled by the next merge: the deploy waits
 # for the run of the commit it builds, and that run is the check on what several merges come to
-# together. A run another label started stands alone, so it cannot cancel one that was asked for.
+# together. A run another label started stands alone, so it cannot cancel one that was asked for. It
+# takes that one's place all the same: GitHub reads a required check in a workflow's newest run alone, so
+# the tests are asked for again, which the tools say (tools/lib_pr_tests.sh).
 concurrency:
   group: >-
     ci-${{ github.event_name == 'push' && github.sha

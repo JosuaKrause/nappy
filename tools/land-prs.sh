@@ -27,7 +27,7 @@
 #
 # The PRs are handled in the given order, and it stops, naming the PR and the reason, on: a red
 # check (the failing checks' names and the PR's URL -- see below for why this is not restricted to
-# gh's own `--required` filter), a conflict with main, a PR closed without merging, or a PR that
+# gh's own `--required` filter), a base other than main, a conflict with main, a PR closed without merging, or a PR that
 # edits the old queue. On a red check or a conflict it first turns the PR's auto-merge off and says
 # whether GitHub confirmed it, since whatever is pushed to fix the PR is reviewed before it lands.
 # A later PR in the list is left untouched when an earlier one stops the run; the PRs before it
@@ -71,7 +71,7 @@ the fallback if that still fails with GitHub's "clean status" error. GitHub then
 its checks are green and its approval is in; main's ruleset dismisses an approval when a commit is
 pushed afterwards, so a later push blocks the merge instead of slipping through.
 
-Before merging a PR it stops on: a conflict with main (resolve it with tools/update-pr.sh), a red
+Before merging a PR it stops on: a base other than main, a conflict with main (resolve it with tools/update-pr.sh), a red
 check (the failing checks' names and the PR's URL), a PR closed without merging, and a PR that
 edits the old single-file docs/DECISIONS.md, TODO.md or REVIEW.md main has as files (convert it
 with tools/convert-queue-edits.py; --dry-run reports it). On a conflict or a red check it turns the
@@ -250,7 +250,7 @@ if [[ "$dry_run" -eq 1 ]]; then
         else
             echo "  checks:     none red right now"
         fi
-        echo "  tests:      $(pr_tests_state "$pr_json") (none: nobody asked for them on this head)"
+        echo "  tests:      $(pr_tests_state "$pr_json") (none: nobody asked for them on this head; replaced: another label took the run's place)"
     done
     echo
     echo "dry run: nothing changed -- no gh pr merge, no tests asked for, no waiting, no pull, no tools/prune-merged.sh"
@@ -267,7 +267,7 @@ report=()
 for n in "${prs[@]}"; do
     echo
     echo "== PR #$n =="
-    pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName,reviewDecision)" \
+    pr_json="$(read_pr "$n" state,mergeable,mergeStateStatus,url,headRefName,baseRefName,reviewDecision)" \
         || refuse "gh pr view $n failed: $pr_json"
     state="$(pr_field "$pr_json" state)"
     url="$(pr_field "$pr_json" url)"
@@ -283,6 +283,10 @@ for n in "${prs[@]}"; do
         continue
     fi
 
+    if [[ "$(pr_field "$pr_json" baseRefName)" != main ]]; then
+        stop_with_auto_merge_off "$n" "PR #$n ($url) goes into $(pr_field "$pr_json" baseRefName) and not into main, where no tests are run: change its base to main first (gh pr edit $n --base main)"
+    fi
+
     if [[ "$merge_state" == DIRTY || "$(pr_field "$pr_json" mergeable)" == CONFLICTING ]]; then
         stop_with_auto_merge_off "$n" "PR #$n ($url) conflicts with main: resolve it with tools/update-pr.sh $n"
     fi
@@ -296,7 +300,8 @@ for n in "${prs[@]}"; do
     failing="$(red_checks "$n")"
     if [[ -n "$failing" ]]; then
         stop_with_auto_merge_off "$n" "PR #$n ($url): failing check(s) --
-$failing"
+$failing
+(if the failure was the machine's, or the run was canceled: tools/request-ci.sh --again $n, then land it again once \`test\` is green or under way)"
     fi
 
     if [[ "$merge_state" == CLEAN ]]; then

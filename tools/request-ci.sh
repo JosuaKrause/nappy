@@ -15,8 +15,9 @@
 # It then waits until the run exists, up to START_WAIT_SECONDS, since GitHub starts none, and says
 # nothing, for a pull request that conflicts with main.
 #
-# Any pull request will do, one that rolls several up into one included: it asks for the run of the
-# number it is given and never merges.
+# Any pull request into main will do, one that rolls several up into one included: it asks for the run
+# of the number it is given and never merges. One into another branch is refused, since a `test` earned
+# there would still stand on the commit once the base is changed to main, and ci.yml starts none for it.
 #
 # Every GitHub call goes through the caller's own agent identity (tools/lib_agent_role.sh), so run it
 # through `uv run python tools/agent-identity.py run <role> -- tools/request-ci.sh ...`.
@@ -37,9 +38,10 @@ Asks GitHub to run the full tests of each pull request, on its merge with main, 
 Nothing else starts one: not a push, not opening the pull request. tools/land-prs.sh asks by itself,
 so this is for having the tests without landing. It never merges.
 
-A pull request whose head has a green `test` or a run under way is left alone, and one whose `test`
-is red is refused, since the same commit gives the same answer; --again asks all the same. A closed
-pull request, a draft and one that conflicts with main are refused. Exits 0 when every pull request
+A pull request whose head has a green `test` or a run under way is left alone, unless another label put
+on since took that run's place, which GitHub then reads instead. One whose `test` is red is refused,
+since the same commit gives the same answer; --again asks all the same. A closed pull request, a draft,
+one into another branch than main and one that conflicts with main are refused. Exits 0 when every pull request
 has a run or a green `test`, and 1 otherwise, naming each that has not.
 
   --again             Ask even where the head has a green or a red `test` or a run under way (which
@@ -93,13 +95,14 @@ source "$root/tools/lib_pr_tests.sh"
 gh_err="$(mktemp)"
 trap 'rm -f "$gh_err"' EXIT
 
-# The newest pull-request run of ci.yml on commit $1 as "<id> <url>", or "0" when there is none.
+# The newest run of ci.yml on commit $1 whose tests were asked for (its title says so, `run-name` in
+# ci.yml) as "<id> <url>", or "0" when there is none.
 # Fails when GitHub cannot be read.
 newest_run() {
     local line
     line="$(agent_run gh api \
-        "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$1&event=pull_request&per_page=1" \
-        --jq '(.workflow_runs[0] // empty) | "\(.id) \(.html_url)"' 2>"$gh_err")" || return 1
+        "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$1&event=pull_request&per_page=30" \
+        --jq '([.workflow_runs[] | select(.display_title | startswith("Tests asked for"))][0] // empty) | "\(.id) \(.html_url)"' 2>"$gh_err")" || return 1
     echo "${line:-0}"
 }
 
@@ -133,7 +136,7 @@ ask() {
 
 failed=0
 for n in "${prs[@]}"; do
-    if ! info="$(agent_run gh pr view "$n" --json state,isDraft,mergeable,headRefOid,statusCheckRollup 2>"$gh_err")" \
+    if ! info="$(agent_run gh pr view "$n" --json state,isDraft,mergeable,headRefOid,baseRefName,statusCheckRollup 2>"$gh_err")" \
             || ! jq -e '.headRefOid | strings' >/dev/null 2>&1 <<<"$info"; then
         echo "PR #$n: could not be read: $(cat "$gh_err")" >&2
         failed=1
@@ -145,6 +148,8 @@ for n in "${prs[@]}"; do
         reason="it is not open"
     elif [[ "$(jq -r .isDraft <<<"$info")" == true ]]; then
         reason="it is a draft, and the tests are for a pull request that is ready to be merged"
+    elif [[ "$(jq -r .baseRefName <<<"$info")" != main ]]; then
+        reason="it goes into $(jq -r .baseRefName <<<"$info") and not into main, and only what goes into main is tested at GitHub"
     elif [[ "$(jq -r .mergeable <<<"$info")" == CONFLICTING ]]; then
         reason="it conflicts with main, where GitHub starts no run: resolve it with tools/update-pr.sh $n"
     fi

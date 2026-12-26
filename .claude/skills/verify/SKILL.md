@@ -161,8 +161,9 @@ which a report or a review does not list as a failure. **The rule is about tests
 CI measures** (inbox #1307 in grassy-trout): while an optimization of a test's time (a suite's duration, the speed
 of the test run itself) is being written, its versions are compared locally and in quick
 succession, since CI's cycle is too slow for that, and the proof that it works is CI's timings,
-which are more reliable than a local machine's; a builder reads them from the shard logs of the
-pull request's run (`gh run view <run id> --log`), where the runner prints one
+which are more reliable than a local machine's; `tools/request-ci.sh` gets such a run before the pull
+request lands, and a builder reads the times from the shard logs of that
+run (`gh run view <run id> --log`), where the runner prints one
 `-- test_<suite>.gd  N ms` line per suite. A measurement of the game (a probe of the dawn's
 time, the crowd tick, a frame profile) is outside the rule and is measured as its brief says, with the machine's load read beside it (`references/windowed-capture.md`, "A measurement is read with the machine's load").
 

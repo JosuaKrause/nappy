@@ -174,8 +174,10 @@ around.
 **Before you hand back, run what CI will run, as far as verify asks of your change** ("What runs
 where"): `tools/ci-local.sh --only gates,hooks,cost-table,game --pr <n>` once the pull request is open,
 and the suites your change touches and their neighbors by name, where `PARTIAL RUN` is expected; all of
-`tools/ci-local.sh` where the change reaches what every suite loads or the brief says so; `--only
-gates,hooks` where nothing the game loads changed. The description names that run, its outcome and what
+`tools/ci-local.sh` where the change reaches what every suite loads (the runner and its rigs, an
+autoload, `Tuning`, the city's generation, `project.godot`) or the brief says so; `--only gates,hooks`
+where nothing the game loads changed, with `cost-table` or `game` where the script changed is one they
+run. The description names that run, its outcome and what
 it says it did not run.
 
 **No push starts a run at GitHub, so there is none to wait for**: push, open the pull request, hand back

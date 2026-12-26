@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Waits for auto-merged pull requests to merge: sleeps until an estimate of when their CI ends,
-# then polls every 20 seconds, and exits when every PR is MERGED or one has to be fixed. It only
+# Waits for auto-merged pull requests to merge: looks every five minutes until an estimate of when their
+# CI ends, which it makes anew each time, then every 20 seconds, and exits when every PR is MERGED or one has to be fixed. It only
 # reads GitHub (gh pr view/checks, gh api GET), so it needs no identity and
 # .claude/hooks/github-write-guard.sh lets it run bare.
 #
@@ -20,14 +20,17 @@
 # duration the same-named job took in the recent successful `ci.yml` runs on main, the shortest of
 # the last three so the estimate undershoots; the latest of those over all jobs, minus one minute.
 # The shards take turns, six at once on a pull request, so their share is what is left of them all
-# divided by six, or the longest one where that is more. A job with no match takes the shortest duration among the run's jobs that do match; no estimate at all means polling from
-# now. A job GitHub has not created yet (a matrix that waits on `plan`) is not counted, which only
-# undershoots further. A batch waits for the latest PR's estimate. The numbers (three runs, one
-# minute, 20 seconds, 30 minutes) are the filer's proposal, not the player's.
+# divided by six, or the longest one where that is more. GitHub opens them only once `plan` has ended, so a run that has
+# none yet is reckoned with all of main's. A job with no match takes the shortest duration among the run's jobs that do match; no estimate at all means polling from
+# now. A batch waits for the latest PR's estimate. **It never gives up on a run that is still going**:
+# while one has an unfinished job it goes on, and GitHub ends every job by its own time limit. The
+# numbers (three runs, one minute, five minutes, 20 seconds, 30 minutes) are the filer's proposal, not
+# the player's.
 #
 # Nothing starts a pull request's tests but tools/request-ci.sh, which tools/land-prs.sh calls, so
 # one whose head shows no run for three minutes (NO_RUN_SECONDS) is reported as never asked for
-# instead of being waited on: a commit pushed after the ask is the usual way there.
+# instead of being waited on: a commit pushed after the ask is the usual way there, and a label put on
+# after it another.
 #
 # Quiet by default (inbox #1072 in gentle-walrus): the estimate on one line, then one result line
 # per PR and main's CI run; --verbose keeps the per-event lines. Every PR is confirmed: one failing PR does not end the script. A PR that cannot merge on its own
@@ -40,7 +43,8 @@
 # Bash 3.2-safe, like the rest of tools/ -- see tools/lint.sh's own header.
 set -uo pipefail
 
-POLL_SECONDS=20
+POLL_SECONDS="${AWAIT_MERGE_POLL_SECONDS:-20}"
+LOOK_SECONDS=300
 HISTORY_RUNS=3
 MARGIN_SECONDS=60
 DEFAULT_MAX_POLL_MINUTES=30
@@ -63,8 +67,9 @@ usage: tools/await-merge.sh [--help|-h] [--estimate-only] [--verbose] [--max-pol
 Waits for pull requests whose auto-merge is on (tools/land-prs.sh) to merge. It computes when their
 CI should end (for each unfinished job of the PR's latest ci.yml run, its start plus that job's
 shortest duration in the last three successful ci.yml runs on main, the shards six at once; the
-latest over all jobs, minus one minute), sleeps until then, and polls every 20 seconds until every PR is MERGED. A batch waits
-for the latest PR's estimate. Only reads GitHub.
+latest over all jobs, minus one minute), looks every five minutes until then, reckoning anew each time,
+and then every 20 seconds until every PR is MERGED. It goes on for as long as a run has an unfinished
+job. A batch waits for the latest PR's estimate. Only reads GitHub.
 
 Quiet by default, so reading its output costs little: one line for the estimate at the start,
 then at the end one line per PR (merged with its prune command, or why it failed) and main's CI run
@@ -77,7 +82,7 @@ closed unmerged, auto-merge off, not approved, no tests asked for on its head, t
 
   --estimate-only     Print each PR's estimate and the time the wait would end, and exit.
   --verbose           Also print every event as it happens (per-poll lines), for debugging.
-  --max-poll <min>    The cap past the estimate (or past now, with no estimate): default 30.
+  --max-poll <min>    How long to go on once no run has an unfinished job: default 30.
 
   tools/await-merge.sh 1069
   tools/await-merge.sh --estimate-only 1069 1070
@@ -185,7 +190,10 @@ estimate_finish_epoch() {
     jq -r --argjson h "$history" --argjson now "$now" --argjson margin "$MARGIN_SECONDS" \
         --argjson atonce "$PR_SHARDS_AT_ONCE" '
         ([.jobs[] | $h[.name] | select(. != null)] | min) as $fallback
-        | [.jobs[] | select(.status != "completed")
+        | (if any(.jobs[]; .name == "no tests asked for") then [] else .jobs end) as $jobs
+        | (if ($jobs | length) == 0 or any($jobs[]; (.name | startswith("shards")) or .name == "test") then []
+           else [$h | keys[] | select(startswith("shards (")) | {name: ., status: "queued"}] end) as $unopened
+        | [($jobs + $unopened)[] | select(.status != "completed")
             | ((if .status == "in_progress" and .started_at != null
                 then (.started_at | fromdateiso8601) else $now end) as $start
               | ($h[.name] // $fallback) as $dur
@@ -228,6 +236,7 @@ merged_branches=()
 failures=()
 history="$(history_durations)"
 latest=""
+cap="$((max_poll_minutes * 60))"
 for n in "${prs[@]}"; do
     info="$(view_pr "$n")" || exit 1
     state="$(jq -r .state <<<"$info")"
@@ -303,16 +312,14 @@ if [[ -n "$latest" && "$latest" -gt "$now" ]]; then
 else
     wait_until="$now"
 fi
-deadline="$((wait_until + max_poll_minutes * 60))"
-echo "wait: sleep until $(iso "$wait_until") ($((wait_until - now)) s from now), then poll every ${POLL_SECONDS} s until $(iso "$deadline") at most"
+deadline="$((wait_until + cap))"
+echo "wait: CI should end about $(iso "$wait_until") ($((wait_until - now)) s from now); a look every ${LOOK_SECONDS} s until then, every ${POLL_SECONDS} s after, and an end $((cap / 60)) min after no run has an unfinished job"
 if [[ "$estimate_only" -eq 1 ]]; then
     exit 0
 fi
 
-if [[ "$wait_until" -gt "$now" ]]; then
-    sleep "$((wait_until - now))"
-fi
-
+next_look="$((now + LOOK_SECONDS))"
+going=0
 while true; do
     still=()
     still_branches=()
@@ -353,10 +360,16 @@ while true; do
             failures+=("#$n $reason")
             continue
         fi
-        if [[ "$(pr_tests_state "$info")" == none && "$(($(date +%s) - now))" -ge "$NO_RUN_SECONDS" ]]; then
-            note "PR #$n has no run of its tests on its head ($url)" >&2
-            failures+=("#$n its tests were not asked for on its head (tools/land-prs.sh $n)")
-            continue
+        if [[ "$(($(date +%s) - now))" -ge "$NO_RUN_SECONDS" ]]; then
+            case "$(pr_tests_state "$info")" in
+                none) reason="its tests were not asked for on its head (tools/land-prs.sh $n)" ;;
+                replaced) reason="a label put on since took the place of the run asked for: ask again (tools/land-prs.sh $n)" ;;
+            esac
+            if [[ -n "$reason" ]]; then
+                note "PR #$n: $reason ($url)" >&2
+                failures+=("#$n $reason")
+                continue
+            fi
         fi
         still+=("$n"); still_branches+=("$branch")
     done
@@ -365,12 +378,29 @@ while true; do
     if [[ ${#pending[@]} -eq 0 ]]; then
         finish
     fi
-    if [[ "$(date +%s)" -ge "$deadline" ]]; then
+    # Reckoned anew every five minutes, and before giving up: the shards open late and a machine may be long
+    # in coming. While a run has an unfinished job there is an estimate, and nothing is given up.
+    at="$(date +%s)"
+    if [[ "$at" -ge "$next_look" || "$at" -ge "$deadline" ]]; then
+        next_look="$((at + LOOK_SECONDS))"
+        going=0
         for n in "${pending[@]}"; do
-            note "PR #$n still not merged after the cap (${max_poll_minutes} min past the estimate)" >&2
+            est="$(estimate_finish_epoch "$n" "$history" "$at")"
+            [[ -n "$est" ]] || continue
+            if [[ "$going" -eq 0 || "$est" -gt "$wait_until" ]]; then wait_until="$est"; fi
+            going=1
+        done
+        if [[ "$going" -eq 1 ]]; then deadline="$(((wait_until > at ? wait_until : at) + cap))"; fi
+    fi
+    if [[ "$going" -eq 0 && "$at" -ge "$deadline" ]]; then
+        for n in "${pending[@]}"; do
+            note "PR #$n still not merged after the cap (${max_poll_minutes} min without an unfinished job)" >&2
             failures+=("#$n not merged within the cap")
         done
         finish
     fi
-    sleep "$POLL_SECONDS"
+    nap="$((wait_until - at))"
+    if [[ "$nap" -gt "$LOOK_SECONDS" ]]; then nap="$LOOK_SECONDS"; fi
+    if [[ "$nap" -lt "$POLL_SECONDS" ]]; then nap="$POLL_SECONDS"; fi
+    sleep "$nap"
 done

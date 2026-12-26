@@ -213,8 +213,9 @@ time; the player asks for tests that are isolated and not flaky instead.
 **A pull request's tests at GitHub run once it is ready to be merged, to see whether something was
 missed, and every commit of `main` runs all of them** (snowy-elk). Before that a builder runs them on
 their own machine (**verify**). A run belongs to the commit it was asked for on, so a push after it
-needs a new ask, and the old green counts for nothing. A `fable-only` label is on the pull request
-before the ask, since the check reads it then.
+needs a new ask, and the old green counts for nothing. **Every label a pull request gets is on it before
+the ask**: the `fable-only` check reads it then, and one put on later starts a run without tests that takes
+the asked one's place, so the tests are asked for again. Only a pull request into `main` is tested.
 
 **How a merge goes**, once the review is ready:
 
