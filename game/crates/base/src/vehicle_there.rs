@@ -352,3 +352,6 @@ impl VehicleThere {
 fn stays_beside(off: f64, goes: f64, clear: f64) -> bool {
     minf(off, off + goes) > clear || maxf(off, off + goes) < -clear
 }
+
+#[cfg(test)]
+mod tests;

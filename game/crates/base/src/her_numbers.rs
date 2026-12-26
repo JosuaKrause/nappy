@@ -68,3 +68,6 @@ pub fn share_at(distance: f64, reach: f64) -> f64 {
     }
     clampf(1.0 - distance / reach, 0.0, 1.0)
 }
+
+#[cfg(test)]
+mod tests;

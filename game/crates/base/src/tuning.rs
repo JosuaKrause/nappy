@@ -1385,19 +1385,4 @@ fn first_unfair_clause(chase: &Chase) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn out_of_sight_is_the_corner_of_the_view_led_the_furthest() {
-        let across = VIEW_HALF_EXTENT.x()
-            + CAMERA_LOOK_AHEAD
-            + CAMERA_LEAD_GROWS_ACROSS_MOST
-            + VIEW_SHAKE_PX;
-        let up = VIEW_HALF_EXTENT.y() + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX;
-        assert_eq!(
-            OUT_OF_SIGHT,
-            (across * across + up * up).sqrt() + OUT_OF_SIGHT_SPARE
-        );
-    }
-}
+mod tests;

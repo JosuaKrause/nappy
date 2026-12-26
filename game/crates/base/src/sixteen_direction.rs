@@ -47,3 +47,6 @@ pub fn update(current: i64, heading: Vec2) -> i64 {
     }
     current
 }
+
+#[cfg(test)]
+mod tests;

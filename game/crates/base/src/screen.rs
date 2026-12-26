@@ -80,3 +80,6 @@ pub const DOUBLE_TAP_SECONDS: f64 = 0.35;
 pub const FOCUS_LEFT: Vec2 = Vec2::new(240.0, 480.0);
 
 pub const FOCUS_RIGHT: Vec2 = Vec2::new(1040.0, 480.0);
+
+#[cfg(test)]
+mod tests;
