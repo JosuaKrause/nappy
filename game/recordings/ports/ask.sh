@@ -15,7 +15,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 answers="$root/game/crates/ports/tests/old_game/answers"
-subjects=(numbers wish impact)
+subjects=(numbers wish impact lines city lands mark)
 
 usage() { sed -n '2,12s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
@@ -33,7 +33,7 @@ for time in first second; do
     for subject in "${subjects[@]}"; do
         echo "== $subject, the $time time"
         "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/ports/ask.gd -- \
-            "$subject" "$asked/$time"
+            "$subject" "$asked/$time" --no-save
         test -s "$asked/$time/$subject.txt"
     done
 done
