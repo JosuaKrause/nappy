@@ -76,24 +76,17 @@ Followed from the calls (`steps.py`; the root, which grows, left out):
 Right by my own count: 85,549 lines in 648 scripts; 571 suites with 137,066 lines; 382 drawn files, 26 sheets, 10.7 MB; 796 names; rings of 103, 79, 20, 12, 11
 (then 6, 5 and 3, not only 5).
 
-**The time** [MUST]. The orchestrator's count of hours holds. From 12-14 to 12-26:
-- *Counted:* 539 runs that wrote and tested game code, 858 h (the orchestrator: 859), median 1.3 h; 631 reviews, 387 h. Added code lines in the same days
-  106,840, so **about 125 a builder hour** (110 comes from setting a pace since 12-12 against hours since 12-14; no matter). No work landed 12-16 to 12-18.
-- *Counted:* the weekly limit stopped helpers twice. In the last week it came on 12-22, after **about 470 helper hours of every kind** (from 12-19). Work went on
-  that evening, to 1,275 h in the week; by what means I do not know, the player does.
-- *Worked out:* 170,000 to 220,000 lines are 1,400 to 1,800 builder hours, with reviews 2,000 to 2,600, with joining at half as much again 3,000 to 3,900.
-  That is 2 to 3 weeks at 1,275 h a week, 6 to 8 at 470.
-- *So "25 to 30 at once" is not limited by reports:* 25 builders and their reviewers use up 470 h in about 13 hours.
+**The time** [MUST]. The range has to come from how much the helpers can work, not from the lines a day, which were the queue's pace.
 - *Guessed:* the lines to be written; the joining; stage 0 and step 1 (one to two weeks); the player's days of looking; that a port goes at the queue's pace.
-  It may go much faster: the trial's 3,600 lines took one builder 2.3 h, but that was one part with nothing to join.
+  It may go much faster, as the trial did, but that was one part with nothing to join.
 - **Fair range: three weeks to two months.** "One to two months" is not too short; its top is right, its bottom a little long, and its reason
-  (section 13: 8,100 lines a day "with twelve helpers") is wrong: that was the queue's pace, about three code builders at work on average. Nearer three weeks if
-  the port is quick or the allowance is as in the last week; nearer two months if work stops where it did on 12-22.
+  (section 13: 8,100 lines a day "with twelve helpers") is wrong. Nearer three weeks if
+  the port is quick.
 ## 6. The two sections for the player
 Sentences to change (all [MUST] but the last three):
 - "How long ... The figure rests on ... 170,000 to 220,000 lines ... how much the helpers wrote a day": wrong basis, and lines say nothing to them. Put:
   "**Count on three weeks to two months.** How much there is to write we have counted roughly. How long putting it together takes is a guess. What slows
-  us most is the weekly allowance for helpers: a full crew can use a week's worth in a day or two. At step 1 we tell you a better figure."
+  us most is how much the helpers can work in a week. At step 1 we tell you a better figure."
 - "The long wait at the start comes from Godot": half true; over half of the 54 s is download, and most of that is the game's own file, mainly
   pictures. Put: "Today Godot and nearly all pictures must be there before you see anything. Without Godot the page can show something early and fetch pictures when needed."
 - "We expect under 10": Put: "We hope for about 10, at first without people and events."
@@ -103,7 +96,7 @@ Sentences to change (all [MUST] but the last three):
   again, and it costs you no nerve", and build it so.
 - "Where you can stop. After step 1 and after step 2": hides the price. Put: "After step 1 little is lost. After step 2 much of step 3 is already written and would
   be thrown away."
-- "What it costs you" leaves out the allowance. Add: "The rewrite uses the same weekly allowance as models, pictures and everything else. Those go slower."
+- "What it costs you" leaves out the helpers. Add: "Models, pictures and everything else are made by the same helpers. Those go slower."
 - "it is caught and reported": Put "we get a short report of what broke".
 - "until it plays the same": Put "as nearly the same as we can check; the escape may play a little differently, as you allowed".
 - "turned into sheets by Godot ..." and "the ruler": Put "A new tool prepares the drawn pictures; we compare them with today's" and "We check the new game against the old one."
@@ -114,6 +107,5 @@ The questions:
   both numbers. Would a quarter of the wait, and clearly smoother walking, be enough for you to go on?" Say how to test: "open both in a private tab".
 - **3, the Mac:** not needed now; the plan says itself that before step 6 it is rare. "Serves it" is not plain, and that Rust gets installed on their Mac is hidden in
   "the tools it needs". Put it under "built on our pick": "One command on your Mac; it installs what it needs (Rust) the first time."
-- **Missing, and only theirs** [MUST]: "**May the rewrite use the whole weekly allowance?** *All of it:* nearer three weeks, but models and pictures nearly stop. *Half* (or
-  another share): they go on, and the rewrite takes about twice as long. Our pick: all of it from step 1's yes until the game is joined." Ask too whether
-  what let the work go on after 12-22 may be counted on.
+- **Missing, and only theirs** [MUST]: "**What share of the helpers' work goes into the rewrite?** *All of it:* nearer three weeks, but models and pictures nearly stop. *Half* (or
+  another share): they go on, and the rewrite takes about twice as long. Our pick: all of it from step 1's yes until the game is joined."

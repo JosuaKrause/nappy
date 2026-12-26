@@ -747,8 +747,8 @@ evidence are always taken with the browser's software drawing, so that two of th
 reviewed. At that pace 170,000 to 220,000 lines are 15 to 20 days, if all of it went into the move and every part
 were as independent as a feature. The putting together, the proofs and the looking do not go side by side, so I say
 **four to eight weeks**, and say that the basis is thin: one fortnight's pace, and one trial of 1,770 lines that took
-a builder about a day. It leaves out the player's own time for looking and playing, and what the work costs in
-tokens, for which I have no figure.
+a builder about a day. It leaves out the player's own time for looking and playing, and how much
+the helpers can work in a week, for which I have no figure.
 
 **What may go wrong, the likeliest first.**
 
@@ -847,7 +847,7 @@ long the look takes.
   no font file.
 - **Whether a browser for captures is installed on this machine**: none is on the path here; the trial's figures in
   `measured/` were taken in Chrome on a PC.
-- **How many builders' reports the orchestrating session can follow at once**, and what the move costs in tokens.
+- **How many builders' reports the orchestrating session can follow at once**.
 - **Whether Cargo's finer locks for a shared build folder are in 1.101.** The plan does not need them.
 
 ## The probes

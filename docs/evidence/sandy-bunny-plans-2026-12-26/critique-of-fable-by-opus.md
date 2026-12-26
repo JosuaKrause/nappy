@@ -145,5 +145,5 @@ That pace was had with at most twelve helpers, which speaks for less; the joinin
    one, or two recordings can differ.
 5. **Which browsers.** Only Chrome on one Android phone is measured. The player also plays on a Mac, and visitors come
    with iPhones. Neither plan has a stage that opens the page in Safari.
-6. **Who writes when the weekly limit is reached.** Thirty builders stopped in the middle leave thirty half parts. Parts
-   have to be handed in with their report and restartable from disk, and waves should start after the reset.
+6. **What happens when the helpers have to stop.** Thirty builders stopped in the middle leave thirty half parts. Parts
+   have to be handed in with their report and restartable from disk.

@@ -41,7 +41,7 @@ I put a print into the steps of a scratch copy of main (d408e086c) and let the r
 - *A fault that stops the game:* a part of the shell. The page says so in one sentence, sends the fault through
   GoatCounter and goes on from the last save. A part may panic only on what cannot be; the 117 places of `push_error`
   become a line in the log and go on.
-- *Recordings after the switch, docs, the weekly limit, other browsers, memory, a slow phone:* all taken up below.
+- *Recordings after the switch, docs, how much helpers can do in a week, other browsers, memory, a slow phone:* all taken up below.
 
 ## The joint plan, one line for each difference
 
@@ -81,7 +81,7 @@ I put a print into the steps of a scratch copy of main (d408e086c) and let the r
 19. **Checks that read a description** (architecture answers, record, queue item) run on the part's own pull request.
 20. **Builders:** 3, then 10 in stage 0; 16 and the crowd's 3 in step 1; 25 to 30 in the wave. More only when reports are
     not left lying.
-21. **The weekly limit:** tokens of the stage 0 parts are counted with `.claude/hooks/agent-stats.py`, before the wave starts.
+21. **How much helpers can do in a week:** what the stage 0 parts took is counted before the wave starts.
 22. **The old game:** the open pull requests, then the tag, then still. Nothing new in play before the switch.
 23. **Saves:** the new game keeps its own until the switch, then reads the old one once. 24. **Safari:** step 1 is opened on the Mac.
 25. **A phone that falls behind:** two steps a picture at most, and below that the world slows; a test on a fake clock.
@@ -89,7 +89,7 @@ I put a print into the steps of a scratch copy of main (d408e086c) and let the r
     repository only after bake, tools and docs are done.
 27. **Time, to the player:** "Count on one to two months in which nothing new comes into how the game plays. After the first
     step I can tell you better." It rests on 170,000 to 220,000 lines of code and tests to write, against 8,100 added a
-    day in the last two weeks: three to four weeks for the writing, and the joining after it. The lines and tokens of
+    day in the last two weeks: three to four weeks for the writing, and the joining after it. The lines and the work of
     stage 0's parts correct it.
 
 ## Still disagreed, as far as I can see

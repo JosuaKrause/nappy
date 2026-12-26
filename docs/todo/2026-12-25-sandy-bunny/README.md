@@ -6,7 +6,7 @@ priority: now
 
 **How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6, and each is an item below; from step 1 on each is something the player opens on the phone.
 
-**What waits for the player,** both only once step 1 stands: how much of the weekly allowance the rewrite may use, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
+**What waits for the player,** both only once step 1 stands: what share of the helpers' work goes into the rewrite, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
 
 **The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md` and `docs/playtests/2026-12-26-calm-ibis.md`), direct quotes, in the order said:
 

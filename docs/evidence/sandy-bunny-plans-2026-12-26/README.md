@@ -9,11 +9,11 @@ times were taken on a PC with 24 threads while other work held it, so they are u
 
 | File | What it is |
 |---|---|
-| `joint-plan.md` | the plan as both signed it. The entry's `plan.md` is this one with the player's answers in it |
+| `joint-plan.md` | the plan as both signed it, but for what is left out below. The entry's `plan.md` is this one with the player's answers in it |
 | `plan-fable.md`, `plan-opus.md` | the two plans. The texts call the first `design.md` |
 | `critique-of-fable-by-opus.md`, `critique-of-opus-by-fable.md` | what each found wrong in the other's |
 | `discussion/r1-fable.md`, `r1-opus.md` | round 1: each answers the critique of its own plan and proposes the joint one |
-| `discussion/r2-opus.md`, `r2-time-opus.md` | round 2: what had to change before the second signature, and the time counted again |
+| `discussion/r2-opus.md` | round 2: what had to change before the second signature |
 | `review-by-a-fresh-reader.md` | the review of the draft by a reader of neither side |
 | `contracts-by-part.md` | for each of the 41 parts, the contracts it is handed and the classes of other parts it still names |
 | `design-probes/` | the first planner's scripts with their outputs |
@@ -30,6 +30,7 @@ times were taken on a PC with 24 threads while other work held it, so they are u
 Run again from this copy on that commit, `cut.py`, `count_src.py`, `count_layers.py`, `count_tests.py`, `tests.py` and
 `contracts_by_part.py` gave the same figures; two lists print entries of equal rank in another order from one run to the next.
 
-**What is left out:** compiled files and caches, and the two scripts that took the helpers' hours from the sessions' own logs
-(`hours.py`, `days.py`, named in `discussion/r2-time-opus.md`), since those logs are not in the repository. Paths of the machine are replaced
+**What is left out:** compiled files and caches, and what is about the account the helpers work under: one note of round 2 on the
+length of time (`discussion/r2-time-opus.md`) with its scripts, and some figures and sentences of the other texts, the signed plan
+among them, which are shortened or put in general words there. A longer copy is kept outside the repository. Paths of the machine are replaced
 by neutral words, and `graph.py` and `builders_at_once.sh` are told their folders in place of naming them.

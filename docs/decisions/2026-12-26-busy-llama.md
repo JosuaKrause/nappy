@@ -34,7 +34,7 @@ Two planners, a Fable and an Opus one, wrote a plan each apart, criticized each 
 
 **The Opus planner conceded:** the bake of the drawn pictures without Godot is a part of its own, before the switch; no browser text; three authors for the contracts and not one; recorded answers looked up by step and question and never by their order; a real city, made by the new game, before the first gate; one to two weeks as a length of time. **It held** that the big wave of parts waits behind the first gate, one module for the angles with two sources, and that a gate missed twice is the player's to decide on and not a stop of our own.
 
-**The fresh reader changed:** walks recorded for the proof, since nobody walks in the old full runs; the phone's speed asked again at steps 3 and 4; the start called fair only once people and events are in it; the length of time, from the hours helpers really used; room for more in the game as a reason of the player's own, with a figure for it.
+**The fresh reader changed:** walks recorded for the proof, since nobody walks in the old full runs; the phone's speed asked again at steps 3 and 4; the start called fair only once people and events are in it; the length of time, counted again; room for more in the game as a reason of the player's own, with a figure for it.
 
 **What the plan rejected,** each with its reason, is in its last section ("What was rejected, and why"): among them a gate on a recorded city, a trait for each of the old classes' 1,159 public methods, an engine or `wgpu`, Rust's own sines, new behavior before the switch, and an address that changes as soon as one day can be played.
 
@@ -53,4 +53,4 @@ The pull requests that were not ready stay open and are brought up to date for t
 
 - That the line stands on entries about the old game's tests, rigs and speed too, and not only on those that change how it plays (the filer's reading of the plan's section 14, which lets nothing under `src/`, `tests/` and `scenes/` change).
 - That models and pictures go on during the move (the plan's, told to them with the question they said yes to).
-- How much of the weekly allowance the rewrite takes, and what is enough at steps 1 and 2. They are asked once step 1 stands.
+- What share of the helpers' work goes into the rewrite, and what is enough at steps 1 and 2. They are asked once step 1 stands.

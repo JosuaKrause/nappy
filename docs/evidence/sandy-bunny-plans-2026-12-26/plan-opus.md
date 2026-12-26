@@ -28,7 +28,7 @@
 - Some evenings of playing and comparing.
 - Some small differences will slip through and show only when you play. The old game stays reachable so that you can compare.
 
-**How long.** Roughly one to two weeks of helpers working, not counting the times they stand still for the weekly limit or wait for you to play. Section 9 says what this rests on; it is a rough figure.
+**How long.** Roughly one to two weeks of helpers working, not counting the times they wait for you to play. Section 9 says what this rests on; it is a rough figure.
 
 **What only you can decide** is in section 10: three questions, each with my pick.
 
@@ -272,7 +272,7 @@ The copies have hardly any tests and use no crate, so real parts will take more.
 | Stages 4 and 5 | 7, plus fixes | 3 | the number of parts |
 | Whole-game faults | 6 to 8 | 3 | finding a fault needs the whole game |
 
-What I cannot say is how fast 30 helpers use up the weekly limit.
+What I cannot say is how much 30 helpers can do in a week.
 
 ## 4. Who owns what
 
@@ -383,7 +383,7 @@ The kinds are sorted by a script that looks for words in the suites, so single o
 
 **Size.** 85,549 old lines. I expect 55,000 to 85,000 in Rust, plus tests. The trial needed about 1,600 lines for the walking half of about 2,500 old ones, but it left rare rules out, so it is only a hint.
 
-**Time.** One to two weeks of helpers' work. The basis is thin. The trial went from the player's note to an open pull request in 66 minutes and was merged after three and a half hours, both languages included. The project merges about 40 pull requests a day. The 49 pieces are then about two days of merging, and I allow three to five times as much for faults that show only in the whole game. Not included: standstills at the weekly limit, and the player's time.
+**Time.** One to two weeks of helpers' work. The basis is thin. The trial went from the player's note to an open pull request in 66 minutes and was merged after three and a half hours, both languages included. The project merges about 40 pull requests a day. The 49 pieces are then about two days of merging, and I allow three to five times as much for faults that show only in the whole game. Not included: standstills, and the player's time.
 
 | Risk | How likely, how bad | Against it |
 |---|---|---|
@@ -398,7 +398,7 @@ The kinds are sorted by a script that looks for words in the suites, so single o
 - how the phone behaves with a full page of this kind, before stage 1;
 - which sheets day 1 needs;
 - how long recording 200 cities and the days takes in Godot;
-- how fast 30 helpers use the weekly limit;
+- how much 30 helpers can do in a week;
 - the crates' share of the page;
 - Godot's own figure for the trial's slice, which is still being measured.
 

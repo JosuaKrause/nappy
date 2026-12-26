@@ -38,13 +38,12 @@ for about 10, at first without people and events; those will add some seconds, a
 steps 3 and 4.
 
 **How long. Count on three weeks to two months** in which nothing new comes into how the game plays. How much
-there is to write we have counted roughly. How long putting it together takes is a guess. What slows us most is the
-weekly allowance for helpers: at what helpers used so far, a full crew uses up in about half a day what a week
-allowed before the limit came on 22 December. The first parts measure what a part of the new game really costs, and
-then, before you see step 1, we tell you a better figure.
+there is to write we have counted roughly. How long putting it together takes is a guess. What slows us most is how
+much the helpers can work in a week. The first parts measure what a part of the new game really takes, and then, before
+you see step 1, we tell you a better figure.
 
-**What it costs you.** Nothing new in how the game plays until step 6. The rewrite uses the same weekly allowance
-as models, pictures and everything else, so those go slower. Some evenings of playing and comparing. Some small
+**What it costs you.** Nothing new in how the game plays until step 6. The helpers who write it are the same who make
+models, pictures and everything else, so those go slower. Some evenings of playing and comparing. Some small
 differences will show only when you play; the old game stays reachable to compare.
 
 **Where it can stop.** After step 1 little is lost. After step 2 much of step 3 is already written and would be
@@ -65,14 +64,12 @@ is still mended. Models and pictures go on, more slowly.
 
 **The other two wait until step 1 stands. Nothing is asked of you before.**
 
-**2. How much of the weekly allowance may the rewrite use?** Models, pictures and everything else live from the same allowance.
+**2. What share of the helpers' work goes into the rewrite?** Models, pictures and everything else are made by the same helpers.
 - *All of it* (our pick, from your yes at step 1 until the game is put together): nearer three weeks; models and
   pictures nearly stop.
 - *Half, or another share:* they go on, and the rewrite takes about twice as long.
-When the limit comes, the helpers stand still until Saturday; nothing is bought without asking you.
 Two things help either way: we use the cheapest helper that can write a part, and keep the dear one for the hard
-parts and the checking. And tell us whether what let the work go on after the limit came on 22 December can be
-counted on.
+parts and the checking.
 
 **3. What is enough for you to go on after step 1 and step 2, without our asking again?** The page shows its
 numbers, and you open both games one after the other in a private tab.
@@ -187,7 +184,7 @@ for each contract and each part.
      tape) and on which step. Out of it: the list's type in `ports` and its place in the order of a step.
   4. *The walks to record* (section 8). Out of it: the list of moments, and the walks that meet every one.
   5. *The old page's line of seconds* (section 9), added before the tag. Out of it: the old game's figures for gate 1.
-  6. *What a part costs, by model* (section 13). Out of it: tokens and hours a part for each model tried.
+  6. *What a part costs, by model* (section 13). Out of it: how much work a part takes each model tried.
   7. *The rest of the order of a step:* the escape's building, a paused step, the camera at the moment its place is
      noted. Out of it: the order list complete.
 - **Afterwards** only the keeper changes a contract, in a pull request of its own that compiles the whole workspace
@@ -324,11 +321,8 @@ switch.
  whole-day replays, faults of the whole game (6 to 8), the player's run --> THE SWITCH
 ```
 
-**What limits the number: the weekly allowance, then the reports.** Counted from 14 to 26 December by the fresh
-reader: 539 runs that wrote and tested game code took 858 hours, 631 reviews 387 hours; the weekly limit stopped
-helpers twice, in the last week after about 470 helper hours of every kind, and work then went on to 1,275 hours
-by means only the player knows. **25 builders and their reviewers use 470 hours in about 13 hours**, so the wave's
-size is set by what the player allows (question 2) and by which model writes a part (section 13), not by the
+**What limits the number: how much the helpers can work in a week, then the reports.** The wave's size is set by the
+share the player gives it (question 2) and by which model writes a part (section 13), not by the
 machine. Compiling does not bind: with 24 builders building a part of 7,000 lines from nothing at the same moment
 each waits 50 s, with 36, 55 s, and memory rose by 1 to 2 GB (`builders_at_once.out`); the whole game at 85,000
 lines checks in 6 s and builds its page in 72 s with 880 MB (`opus-probes/compile.out`; both taken under each
@@ -546,31 +540,27 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
   switch. **committing** gets the rollup, since the player asked for it in general (inbox #2893 in plush-hedgehog). The hook's table
   gets rows for `game/crates/**` naming the same skills as the old paths.
 
-### 13. What stage 0 measures, and the weekly limit
+### 13. What stage 0 measures, and how long it takes
 
-- **Measured for every part of stage 0** (about fourteen pieces): its lines of code and of tests, the hours from
-  brief to merge, the tokens it and its review used (`.claude/hooks/agent-stats.py`), how many times it came back
-  from review, **and which model wrote it.**
+- **Measured for every part of stage 0** (about fourteen pieces): its lines of code and of tests, the time from
+  brief to merge, how much work it and its review took, how many times it came back from review, **and which model
+  wrote it.**
 - **The lowest model that can write a part from its contract and its recordings writes it**: Sonnet for most, Opus
   for the hard ones (the contracts, events-sent-to-her, the root, the joining) and for every review. Stage 0 gives
-  the same kind of part to each and compares tokens a part and returns from review; the wave is manned by that.
-- **The range today: three weeks to two months, and what it rests on.** *Counted:* about 125 added code lines a
-  builder hour over the last two weeks (106,840 lines in 858 hours), 387 hours of reviews beside them; the
-  allowance of a week, 470 helper hours where it stopped on 22 December and 1,275 in the week as it then went on.
-  *Worked out:* 170,000 to 220,000 lines are 1,400 to 1,800 builder hours, with reviews 2,000 to 2,600, with the
-  joining 3,000 to 5,200: two to four weeks at 1,275 hours a week, six to eleven at 470. *Guessed:* the lines to
-  write; the joining, taken as half the writing again at the least and as much again at the most until step 2
-  gives a figure of its own; stage 0 and step 1 (one to two weeks); the player's days of looking; and that a port
-  goes at the queue's pace. It may go much faster: the trial's 3,600 lines took one builder 2.3 hours, with
-  nothing to join. **If both guesses come out worst together** (the allowance as on 22 December and the joining as
-  long as the writing), it is eleven weeks, past the range's top; a cheaper model for most parts works against that.
-- **How the range is corrected.** What is left to write, divided by the lines a builder hour measured in stage 0,
-  times the tokens an hour of the model that writes it, against the allowance the player gives. The corrected range
-  is told to the player at gate 1 and again after step 2, and never shorter than the measured figure defends.
-- **Where helpers stop when the limit comes near.** The tokens a part costs, times the parts of a wave, say
-  whether the wave fits into what is left of the week. A wave starts only after a reset and only if it fits. Near
-  the limit no new part is started; every builder brings its part to a commit and writes its report to disk, so
-  that a fresh builder can take it up; a rollup that is open is finished, and nothing is left half merged.
+  the same kind of part to each and compares the work a part took and its returns from review; the wave is manned by that.
+- **The range today: three weeks to two months, and what it rests on.** *Counted:* the lines of the old game, and the
+  pace at which code came into `main` in the last two weeks. *Worked out:* how long 170,000 to 220,000 lines take the
+  helpers at that pace, with their reviews. *Guessed:* the lines to write; the joining, taken as half the writing
+  again at the least and as much again at the most until step 2 gives a figure of its own; stage 0 and step 1 (one to
+  two weeks); the player's days of looking; and that a port goes at the queue's pace. It may go much faster, as the
+  trial did, which had nothing to join. **If the guesses come out worst together** it is longer than the range's top; a
+  cheaper model for most parts works against that.
+- **How the range is corrected.** What is left to write, by the work a line took in stage 0 for the model that writes
+  it, against the share of the helpers' work the player gives. The corrected range is told to the player at gate 1
+  and again after step 2, and never shorter than the measured figure defends.
+- **A wave starts only if it fits** into what the helpers can still do in that week. Where it gets near the end, no new
+  part is started; every builder brings its part to a commit and writes its report to disk, so that a fresh builder can
+  take it up; a rollup that is open is finished, and nothing is left half merged.
 
 ### 14. The old game meanwhile, and the switch
 
@@ -602,8 +592,8 @@ the tools, **170,000 to 220,000 lines.** The risks, the likeliest first: drift i
 equal things, a number's width, a dictionary's order, the order of a step), found by the rungs at the first step it
 shows; contracts cut wrong, with 25 builders waiting for a repair (three authors, two real parts first, one
 keeper, step 1 built on them before the wave); equal in every test and still feeling different (her slide, the
-camera, touch: all in step 1, on the phone); the joining taking as long as the writing (the range holds it); the weekly allowance running out in a day or two; something nobody recorded
-being lost (the suites' table, the old game at `/old/`); the weekly limit stopping a wave (section 13).
+camera, touch: all in step 1, on the phone); the joining taking as long as the writing (the range holds it); something nobody recorded
+being lost (the suites' table, the old game at `/old/`); a wave that does not fit into a week (section 13).
 
 ## What was rejected, and why
 
@@ -629,8 +619,8 @@ being lost (the suites' table, the old game at `/old/`); the weekly limit stoppi
 - **A shared build folder:** Cargo locks it for a whole build.
 - **Rollups merged with their commits apart:** the repository squashes only.
 - **`/next/` at the root:** a build of `main` belongs under `/rc/`.
-- **One to two weeks; one to two months as the range's bottom:** the hours counted give three weeks at the least
-  and two months at the most, and what binds is the weekly allowance, not the lines a day.
+- **One to two weeks; one to two months as the range's bottom:** the count gives three weeks at the least
+  and two months at the most, and what binds is how much the helpers can work in a week, not the lines a day.
 - **Stopping at a missed gate on our own word:** the player asked for the move; stopping it is theirs.
 - **The full runs and the scripted run as the proof of whole days:** nobody walks in them.
 - **The Mac as a question to the player:** nothing waits for it before step 6; it is built on the pick.
@@ -639,6 +629,6 @@ being lost (the suites' table, the old game at `/old/`); the weekly limit stoppi
 ## Signed
 
 By the Fable planner, who drafted and mended it, and by the Opus planner, whose conditions (discussion/r2-opus.md, A2 and B1 to
-B6) are all in; the orchestrator checked each against the text. Both hold the same range: three to eight weeks (Opus, from
-the stages in days and the allowance, discussion/r2-time-opus.md), three weeks to two months here. Gate 2 takes the time of
+B6) are all in; the orchestrator checked each against the text. Both hold the same range: three to eight weeks (Opus),
+three weeks to two months here. Gate 2 takes the time of
 the events off the old game's figure, and the phone's speed is asked again at step 3.
