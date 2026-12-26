@@ -3,6 +3,9 @@
 //! Ported from Clipper2 1.5.4 (`clipper.core.h`), copyright Angus Johnson 2010-2025, under the Boost Software License
 //! 1.0, which stands beside this file as LICENSE-CLIPPER2.txt.
 
+#[cfg(test)]
+mod tests;
+
 use crate::Vec2;
 
 /// How many whole steps a px has: the first power of two above the 100,000 that Godot's five digits ask for.

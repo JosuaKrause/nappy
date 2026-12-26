@@ -17,14 +17,6 @@
 //! **What the docs name.** A class that no crate has yet is the old game's under `src/`, and a `tests/*.gd` is the old
 //! suite that holds the sentence, until its rule is carried over.
 
-// Heads whose bodies are still to be written neither read their fields nor their arguments. The two expectations fail
-// the build once the last body stands, and then go.
-#![expect(
-    dead_code,
-    unused_variables,
-    reason = "the bodies are still to be written"
-)]
-
 pub mod angles;
 mod build_info;
 mod city_exit;

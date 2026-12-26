@@ -6,8 +6,10 @@ use base::Vec2;
 use base::polygons::{clip, convex_hull, intersect, is_clockwise, merge};
 use std::collections::BTreeMap;
 
+type Question = fn(&mut Inputs, &mut Answers);
+
 /// Each question that is asked as often as the others.
-const QUESTIONS: [(&str, fn(&mut Inputs, &mut Answers)); 5] = [
+const QUESTIONS: [(&str, Question); 5] = [
     ("one cut", one_cut),
     ("cuts in a row", cuts_in_a_row),
     ("a swept outline", swept),
@@ -195,12 +197,14 @@ pub fn the_cuts_of_cities(bytes: &[u8]) {
             let (count, after) = left.split_first_chunk().expect("an outline has a count");
             let (corners, after) = after.split_at(8 * usize::from(u16::from_le_bytes(*count)));
             left = after;
-            let part = |bytes: &[u8]| f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-            let corners = corners.chunks_exact(8);
+            let part = |bytes: &[u8; 4]| f32::from_le_bytes(*bytes);
+            let (corners, _) = corners.as_chunks::<4>();
+            let (corners, _) = corners.as_chunks::<2>();
             corners
-                .map(|corner| Vec2 {
-                    x: part(corner),
-                    y: part(&corner[4..]),
+                .iter()
+                .map(|[x, y]| Vec2 {
+                    x: part(x),
+                    y: part(y),
                 })
                 .collect::<Vec<Vec2>>()
         };
@@ -227,6 +231,10 @@ pub fn the_cuts_of_cities(bytes: &[u8]) {
         );
         *held.entry(name).or_default() += 1;
     }
-    assert!(!held.is_empty(), "no cut was held");
+    assert_eq!(
+        held.len(),
+        3,
+        "not every kind of cut was asked for: {held:?}"
+    );
     println!("cities: the same {held:?}");
 }

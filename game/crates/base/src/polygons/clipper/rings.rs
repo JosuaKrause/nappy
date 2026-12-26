@@ -24,9 +24,9 @@ struct Corner {
 /// One outline. While it is open, `front` is the edge that grows it at `first` and `back` the one that grows it at
 /// the corner after that.
 #[derive(Default)]
-pub struct Ring {
-    pub front: Option<EdgeId>,
-    pub back: Option<EdgeId>,
+struct Ring {
+    front: Option<EdgeId>,
+    back: Option<EdgeId>,
     /// `None` once it was joined to another or thrown away.
     first: Option<CornerId>,
     joined_to: Option<RingId>,
@@ -52,12 +52,14 @@ pub struct Rings {
 }
 
 impl Rings {
-    pub fn ring(&self, ring: RingId) -> &Ring {
-        &self.rings[ring]
+    /// The edge that grows the front of `ring`, and the one that grows its back.
+    pub fn grown_by(&self, ring: RingId) -> (Option<EdgeId>, Option<EdgeId>) {
+        (self.rings[ring].front, self.rings[ring].back)
     }
 
-    pub fn ring_mut(&mut self, ring: RingId) -> &mut Ring {
-        &mut self.rings[ring]
+    pub fn hand_to(&mut self, ring: RingId, front: Option<EdgeId>, back: Option<EdgeId>) {
+        self.rings[ring].front = front;
+        self.rings[ring].back = back;
     }
 
     /// A new ring of the one corner `at`.
@@ -108,11 +110,9 @@ impl Rings {
         ring.back = None;
     }
 
-    /// Puts all corners of `other` onto the front of `ring`, or onto its back.
-    pub fn join(&mut self, ring: RingId, other: RingId, at_the_front: bool) {
-        let (Some(front), Some(others)) = (self.rings[ring].first, self.rings[other].first) else {
-            return;
-        };
+    /// Puts all corners of `other` onto the front of `ring`, or onto its back, and gives the edge that grows that end now.
+    pub fn join(&mut self, ring: RingId, other: RingId, at_the_front: bool) -> Option<EdgeId> {
+        let (front, others) = (self.rings[ring].first?, self.rings[other].first?);
         let (back, others_back) = (self.corners[front].next, self.corners[others].next);
         self.link(front, others_back);
         self.link(others, back);
@@ -120,10 +120,17 @@ impl Rings {
             self.rings[ring].first = Some(others);
         }
         let gone = &mut self.rings[other];
-        gone.front = None;
-        gone.back = None;
+        let (front, back) = (gone.front.take(), gone.back.take());
         gone.first = None;
         gone.joined_to = Some(ring);
+        let kept = &mut self.rings[ring];
+        if at_the_front {
+            kept.front = front;
+            front
+        } else {
+            kept.back = back;
+            back
+        }
     }
 
     /// Notes that the ring of `corner` may run level there.

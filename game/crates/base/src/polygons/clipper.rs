@@ -291,7 +291,7 @@ impl Sweep {
     /// Whether `edge` is the one that grows its ring's front. An edge without a ring grows none.
     fn is_front(&self, edge: EdgeId) -> bool {
         let ring = self.edges[edge].ring;
-        ring.is_some_and(|ring| self.rings.ring(ring).front == Some(edge))
+        ring.is_some_and(|ring| self.rings.grown_by(ring).0 == Some(edge))
     }
 
     /// Whether the answer ends at `edge`.
@@ -536,16 +536,7 @@ impl Sweep {
             return self.join_rings(other, one);
         }
         let at_the_front = self.is_front(one);
-        let (front, back) = (self.rings.ring(gone).front, self.rings.ring(gone).back);
-        self.rings.join(ring, gone, at_the_front);
-        let kept = self.rings.ring_mut(ring);
-        let grows_on = if at_the_front {
-            kept.front = front;
-            front
-        } else {
-            kept.back = back;
-            back
-        };
+        let grows_on = self.rings.join(ring, gone, at_the_front);
         if let Some(edge) = grows_on {
             self.edges[edge].ring = Some(ring);
         }
@@ -558,18 +549,18 @@ impl Sweep {
         let (ring, other_ring) = (self.edges[one].ring, self.edges[other].ring);
         if ring == other_ring {
             if let Some(ring) = ring {
-                let ring = self.rings.ring_mut(ring);
-                std::mem::swap(&mut ring.front, &mut ring.back);
+                let (front, back) = self.rings.grown_by(ring);
+                self.rings.hand_to(ring, back, front);
             }
             return;
         }
         for (ring, from, to) in [(ring, one, other), (other_ring, other, one)] {
             if let Some(ring) = ring {
-                let ring = self.rings.ring_mut(ring);
-                if ring.front == Some(from) {
-                    ring.front = Some(to);
+                let (front, back) = self.rings.grown_by(ring);
+                if front == Some(from) {
+                    self.rings.hand_to(ring, Some(to), back);
                 } else {
-                    ring.back = Some(to);
+                    self.rings.hand_to(ring, front, Some(to));
                 }
             }
         }
@@ -696,6 +687,8 @@ impl Sweep {
     fn cross_edges_up_to(&mut self, top: i64) {
         self.find_crossings(top);
         let mut crossings = std::mem::take(&mut self.crossings);
+        // Clipper2 leaves the order of two at one place to its library's sort, which keeps it for up to 16 crossings. No
+        // cut of the game's cities has more than two between two heights.
         crossings.sort_by_key(|crossing| (std::cmp::Reverse(crossing.at.y), crossing.at.x));
         for nth in 0..crossings.len() {
             // Only neighbors can cross. Where rounding has put another crossing first, the next that can goes ahead.

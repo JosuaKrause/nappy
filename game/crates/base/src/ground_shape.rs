@@ -57,6 +57,7 @@ pub const WHEEL_DEPTH: f64 = 0.6;
 
 /// How many samples a side each pixel of the baked picture is covered by: 16 samples a pixel, so the edge's
 /// coverage steps are finer than the alpha `palette::SHADOW` draws them at.
+#[expect(dead_code, reason = "nothing bakes the picture yet")]
 const PICTURE_SUPERSAMPLES: i64 = 4;
 
 /// One ground-plane shape for an object, independent of its picture — the datum the shadow and the collision
