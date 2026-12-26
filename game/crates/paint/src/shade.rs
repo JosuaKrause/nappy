@@ -1,7 +1,7 @@
 //! The dark the houses throw on each other and on the street: what is handed over, and the reckoning with outlines.
 
 use crate::{DrawList, Drawn, Layer, Shape};
-use base::{CellRect, Color, Rect, TileGrid, Vec2, palette};
+use base::{CellRect, Color, Rect, TileGrid, Vec2, palette, polygons};
 
 /// Dark ground or a dark part of a roof: outlines, each bent outward or in, **none of which lie on another**, so that what
 /// two houses shade is no darker than what one does. Replaces `src/city/shade_area.gd`.
@@ -21,12 +21,29 @@ impl Shade {
     }
     /// The box round all of it, of no size for none.
     pub fn bounds(&self) -> Rect {
-        todo!()
+        let mut boxes = self.0.iter().map(|piece| box_of(piece));
+        let first = boxes.next().unwrap_or_default();
+        boxes.fold(first, Rect::merge)
     }
     /// Adds what of this outline is not dark yet.
     pub fn lay(&mut self, outline: Vec<Vec2>) {
-        let _ = outline;
-        todo!()
+        let mut fresh = vec![outline];
+        for piece in &self.0 {
+            fresh = cut_all(fresh, piece);
+            if fresh.is_empty() {
+                return;
+            }
+        }
+        for piece in fresh {
+            self.keep(&piece);
+        }
+    }
+    /// Adds a piece that is known to lie on none already here.
+    fn keep(&mut self, piece: &[Vec2]) {
+        let tidy = tidied(piece);
+        if tidy.len() >= 3 && size_of(&tidy) >= Self::LEAST_PIECE {
+            self.0.push(tidy);
+        }
     }
     /// Adds what of `other` is not dark yet.
     pub fn lay_all(&mut self, other: &Self) {
@@ -36,13 +53,33 @@ impl Shade {
     }
     /// What of it lies in these.
     pub fn within(&self, areas: &[Rect]) -> Self {
-        let _ = areas;
-        todo!()
+        let mut inside = Self::default();
+        for piece in &self.0 {
+            let around = box_of(piece);
+            for area in areas {
+                if area.encloses(around) {
+                    inside.keep(piece);
+                    break;
+                }
+                if area.intersects(around) {
+                    for part in polygons::intersect(piece, &corners(*area)) {
+                        inside.keep(&part);
+                    }
+                }
+            }
+        }
+        inside
     }
     /// What is left of it beside these outlines.
     pub fn without(&self, outlines: &[Vec<Vec2>]) -> Self {
-        let _ = outlines;
-        todo!()
+        let left = outlines
+            .iter()
+            .fold(self.0.clone(), |left, outline| cut_all(left, outline));
+        let mut outside = Self::default();
+        for piece in left {
+            outside.keep(&piece);
+        }
+        outside
     }
     /// The same, `by` farther on: a thing's own shadow put to its foot.
     pub fn moved(&self, by: Vec2) -> Self {
@@ -88,8 +125,85 @@ pub fn corner_of_tile(tile: base::Cell, grid: &TileGrid) -> Vec<Vec2> {
 
 /// How large an outline is, in square px.
 pub fn size_of(outline: &[Vec2]) -> f64 {
-    let _ = outline;
-    todo!()
+    let last = outline.last().into_iter();
+    let twice = last
+        .chain(outline)
+        .zip(outline)
+        .fold(0.0, |twice, (before, corner)| twice + before.cross(*corner));
+    twice.abs() * 0.5
+}
+
+/// The box round one outline.
+fn box_of(outline: &[Vec2]) -> Rect {
+    let Some(first) = outline.first() else {
+        return Rect::default();
+    };
+    outline
+        .iter()
+        .fold(Rect::at(*first, Vec2::ZERO), |around, corner| {
+            around.expand(*corner)
+        })
+}
+
+fn cut_all(from: Vec<Vec<Vec2>>, by: &[Vec2]) -> Vec<Vec<Vec2>> {
+    let around = box_of(by);
+    let mut left = Vec::with_capacity(from.len());
+    for piece in from {
+        if box_of(&piece).intersects(around) {
+            left.extend(cut(&piece, by));
+        } else {
+            left.push(piece);
+        }
+    }
+    left
+}
+
+/// `piece` less `by`, in pieces with no hole. Where `by` lies wholly inside, the cut is a ring, so the piece is halved
+/// through the hole first and each half is left with a notch.
+fn cut(piece: &[Vec2], by: &[Vec2]) -> Vec<Vec<Vec2>> {
+    let left = polygons::clip(piece, by);
+    // A hole comes as an outline that runs the other way.
+    let hole = left
+        .iter()
+        .find(|part| polygons::is_clockwise(part) && size_of(part) >= Shade::LEAST_PIECE);
+    let Some(hole) = hole else {
+        return left
+            .into_iter()
+            .filter(|part| !polygons::is_clockwise(part))
+            .collect();
+    };
+    let around = box_of(piece).grow(1.0);
+    let (corner, size) = (around.position, around.size);
+    let middle = box_of(hole).center().x();
+    let halves = [
+        Rect::at(corner, Vec2::new(middle - corner.x(), size.y())),
+        Rect::at(
+            Vec2::new(middle, corner.y()),
+            Vec2::new(around.end().x() - middle, size.y()),
+        ),
+    ];
+    halves
+        .iter()
+        .flat_map(|half| polygons::intersect(piece, &corners(*half)))
+        .flat_map(|part| cut(&part, by))
+        .collect()
+}
+
+/// The outline without the corners that stand on the one before them, which no triangle can be cut from.
+fn tidied(piece: &[Vec2]) -> Vec<Vec2> {
+    let mut kept: Vec<Vec2> = Vec::with_capacity(piece.len());
+    for corner in piece {
+        if kept
+            .last()
+            .is_none_or(|last| last.distance_to(*corner) > Shade::ONE_CORNER)
+        {
+            kept.push(*corner);
+        }
+    }
+    while kept.len() > 1 && kept[0].distance_to(kept[kept.len() - 1]) <= Shade::ONE_CORNER {
+        kept.pop();
+    }
+    kept
 }
 
 /// A roof as it stands in the light. `houses` makes one for each house and the root hands them all to `shadows`, which
@@ -157,3 +271,6 @@ impl RoofOutlines for FakeShades {
         self.0.clone()
     }
 }
+
+#[cfg(test)]
+mod tests;

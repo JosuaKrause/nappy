@@ -1,0 +1,25 @@
+# The page on which the painter's fixed lists are drawn, and its card. No crate of the game: it stands outside the workspace.
+[package]
+name = "painter-page"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+base = { path = "../../game/crates/base" }
+paint = { path = "../../game/crates/paint" }
+painter = { path = "../../game/crates/painter" }
+js-sys = "=0.3.108"
+wasm-bindgen = "=0.2.131"
+web-sys = { version = "=0.3.108", features = ["HtmlCanvasElement", "ImageBitmap", "WebGl2RenderingContext", "WebGlBuffer", "WebGlContextAttributes", "WebGlFramebuffer", "WebGlProgram", "WebGlShader", "WebGlTexture", "WebGlUniformLocation", "WebGlVertexArrayObject"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[workspace]
