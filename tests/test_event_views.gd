@@ -60,7 +60,6 @@ const FAMILY_DICTS := {
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
 	"pigeon_down": EventPictures.PIGEON_DOWN_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
-	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
 	"held_passer_by_body": EventPictures.HELD_PASSER_BY_BODY_BY_VIEW,
 	"held_passer_by_trim": EventPictures.HELD_PASSER_BY_TRIM_BY_VIEW,
@@ -84,16 +83,14 @@ const ANIMAL_SIDE_REUSE := {
 ## `facings.csv` marks every one of these "existing canonical source" too.
 const VEHICLE_SIDE_REUSE := {
 	"unmarked_van": EventPictures.UNMARKED_VAN,
-	"army_truck": EventPictures.ARMY_TRUCK,
 }
 
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `unmarked_van` and `army_truck` are west-authored.
+## `unmarked_van` is west-authored.
 const VEHICLE_SIDE_FACES_WEST := {
 	"unmarked_van": true,
-	"army_truck": true,
 }
 
 func run(t: TestRunner) -> void:
@@ -1208,23 +1205,20 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 # `draw_body()` that decides it — see that function's own doc comment and
 # `docs/evidence/svg-vehicles-2026-09-10/facings.csv`.
 
-## Which catalogue row exercises each vehicle family's own heading source: `fire_truck` and
-## `military_convoy` are mobile and reach every sector in real play, and `abduction` (while idling)
+## Which catalogue row exercises each drawn vehicle family's own heading source: `abduction` (while idling)
 ## never turns away from its own fixed siting, but `setup()`'s `face` argument sets `_heading` and the
 ## starting `_view_sector` the same way regardless, so every sector is reachable here.
 const VEHICLE_DEF_ID := {
 	"unmarked_van": "abduction",
-	"army_truck": "military_convoy",
 }
 
 ## Each vehicle family's own mirror per sector (0 E .. 7 NE), transcribed directly from
 ## `facings.csv`'s own `mirror_x` column rather than re-derived from `EightDirection.is_mirrored()`
 ## — so a mistake in `_draw_eight_view()`'s `side_faces_west` inversion cannot cancel a mistake
 ## here. Every family matches `EXPECTED_MIRRORED` exactly except at sectors 0 (E) and 4 (W), which
-## invert for the five whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
+## invert for the one whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
 const VEHICLE_MIRROR_BY_SECTOR := {
 	"unmarked_van": [true, false, false, true, false, true, false, false],
-	"army_truck": [true, false, false, true, false, true, false, false],
 }
 
 ## The whole binding, per family and per sector: the view `EIGHT_VIEW_BY_SECTOR` names, and the
@@ -1419,7 +1413,6 @@ func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> void:
 	var looks := {
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
-		EventDef.Look.ARMY_TRUCK: EventPictures.ARMY_TRUCK_BY_VIEW,
 	}
 	t.check(EventPictures.WHEELS_BY_LOOK.size() == looks.size(),
 			"the drawn moving vehicles and nothing else roll on wheels of their own (%d looks)"

@@ -115,6 +115,8 @@ var _is_long := false
 ## What it knows of the crowd's cars, for one that keeps behind them and takes a junction whole (`RoadShare`): the long
 ## one. Null for one that keeps its course among them.
 var _share: RoadShare = null
+## Its number among the event's long cars (`RoadShare.joins()`).
+var _is_the := 0
 ## How far it may go before it is in one of them.
 var _room_behind_a_car := INF
 var _ahead_before := false
@@ -166,6 +168,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 		if map.has_street_lattice() and LongTurn.is_for(row.vehicle_ground()):
 			_is_long = true
 			_share = map.road_share()
+			_is_the = _share.joins()
 			route.pull_its_back_by(TrailingBack.new(map.lattice().ground_rule().drawn()))
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
@@ -333,7 +336,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 
 # --------------------------------------------------------------------------- among the crowd's cars ---
 
-## How far it may drive on its way before it is in one of the crowd's cars, less the few px it keeps from it, and the
+## How far it may drive on its way before it is in one of the crowd's cars or a long one of the events' before it, less the few px it keeps from it, and the
 ## junctions it takes for itself: each its body is in, and the next on its way from as far off as the crowd's cars need to be out
 ## of it, once no car of theirs is in its lane before it and neither the light nor she holds it at the line. Until then those before
 ## it have the next one, and the one after that on either way (`_clears_its_way()`). **One she stands still, or that does not
@@ -347,8 +350,8 @@ func _asks_for_room(at: Vector2) -> float:
 	var clears_in := (street + 2.0 * VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)) / Tuning.CAR_SPEED.x
 	var from := clears_in * _course.speed()
 	var way := _route.its_way(at, minf(from + street, _left), 0.0)
-	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)), way, ground)
-	var room := _share.room_along(way, ground, from + street)
+	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)), way, ground, _is_the)
+	var room := _share.room_along(way, ground, from + street, _is_the)
 	for end: float in [-1.0, 0.0, 1.0]:
 		var box := _map.lattice().junction_at(_map.world_to_tile(at + _heading_was * ground.half_extents(_heading_was).x * end))
 		if box.x >= 0:
@@ -370,7 +373,7 @@ func _asks_for_room(at: Vector2) -> float:
 			if to_the_box < minf(room, _left) and not _past_her.holds_before_the_junction():
 				_share.takes(box)
 			_clears_its_way(box, _heading_was.round(), way)
-	_share.is_held(is_held or is_held_by_her)
+	_share.is_held(is_held or is_held_by_her, _is_the)
 	return room - CarStrategy.FIGURE_SETBACK
 
 ## The cars before it go first: at `box`, the next it comes to driving along `heading`, at the one after it straight on, where

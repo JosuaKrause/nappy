@@ -2801,10 +2801,15 @@ func _night_raid() -> EventDef:
 func _military_convoy() -> EventDef:
 	var row := _draft("military_convoy")
 	row.look(LookSpec.of(EventDef.Look.ARMY_TRUCK))
-	row.body(BodySpec.footprint(GroundShape.point(26.0)).walked_round().going_on())
+	# **The body is the ground its model stands on** (`VehicleFootprint`), 172 px long and 55 wide, and it drives as every
+	# vehicle of the events' does: solid, lethal only in front of it on the road while it drives, giving way where the
+	# crowd's cars do.
+	row.body(BodySpec.footprint(VehicleFootprint.of(&"army_truck").shape(false)).walked_round().going_on())
+	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"army_truck"))
 	row.from_day(13)
 	row.ground([GameEnums.TileType.ROAD])
-	row.field(FieldSpec.of(22.0, 76.0, 300.0))
+	# Priced from its middle, as every vehicle's at its real size is, so its length makes no street louder.
+	row.field(FieldSpec.of(22.0, 76.0, 300.0).from_its_centre())
 	# As a place the day planned, faster than a walk, so the escape distance is the forward reach:
 	# `outer radius · Field.scale(e)` at 152px/s (e = 0.304) is 431px, 3.47s, plus the row's margin.
 	# Day 13's column is this row warned first (`EventSpawner.as_warned()`): that copy's badge alone

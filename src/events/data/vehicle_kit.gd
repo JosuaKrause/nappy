@@ -176,7 +176,7 @@ static func _make_all() -> Array[VehicleKit]:
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
 		VehicleKit.new("army_truck", EventDef.Look.ARMY_TRUCK, &"vehicle_army_truck",
-				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(120.0, 92.0))._driving(),
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(120.0, 92.0))._driving()._in_the_game(),
 		VehicleKit.new("riot_van", riot, &"vehicle_riot_van",
 				STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
 				._with_sliding_doors(Vector2(38.0, 42.0), Vector2(62.0, 42.0), Vector2(0.0, 110.0)),

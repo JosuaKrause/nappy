@@ -44,6 +44,7 @@ func run(t: TestRunner) -> void:
 	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRules.plain(), Vector2.RIGHT)
 	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRule.new(GroundRule.LEAST, 1.0), Vector2.DOWN)
 	_test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t)
+	_test_the_column_has_room_for_all_its_trucks(t)
 	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
@@ -431,3 +432,34 @@ func _test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t
 	happenings.tick(STEP, near, Vector2.UP * Tuning.WALK_SPEED)
 	t.check(events.pending_warnings().size() == 1, "and one once she is within it of the road's middle, x = 2512")
 	events.free()
+
+## Wherever on the main road she is when the column comes, its three trucks stand one behind the other at its spacing, on the
+## road: near either end too, where a front truck held at the road's end would have the others on one spot.
+func _test_the_column_has_room_for_all_its_trucks(t: TestRunner) -> void:
+	var map := _drawn_city(Lattices.seven_up_six_across(8, 2))
+	var tall := map.world_size().y
+	var came := 0
+	var squeezed: Array[String] = []
+	var y := Tuning.TILE_SIZE
+	while y < tall:
+		var run_state := RunState.new()
+		run_state.start_run(RUN_SEED)
+		var events := FakeEventManager.new()
+		var happenings := ResistanceHappenings.new()
+		happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(), FakeCityFronts.new(), null, null)
+		happenings.start_day(ResistanceHappenings.COLUMN_DAY)
+		var her := Vector2(2512.0, y)
+		happenings.tick(EventDirector.ON_HER_WAY_AFTER, her, Vector2.UP * Tuning.WALK_SPEED)
+		for warning in events.pending_warnings():
+			while not warning.tick(STEP, her):
+				pass
+		var trucks := events.instances()
+		came += 1 if trucks.size() == Tuning.COLUMN_TRUCKS else 0
+		for i in range(1, trucks.size()):
+			var apart := absf(trucks[i].position.y - trucks[i - 1].position.y)
+			if not is_equal_approx(apart, Tuning.COLUMN_SPACING) or trucks[i].position.y < 0.0 or trucks[i].position.y > tall:
+				squeezed.append("she at %.0f, %.0f apart" % [y, apart])
+		events.free()
+		y += Tuning.TILE_SIZE * 4.0
+	t.check(came > 0, "there were columns to ask (%d)" % came)
+	t.check(squeezed.is_empty(), "and no two trucks of one are nearer than its spacing (%s)" % [squeezed])

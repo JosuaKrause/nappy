@@ -11,6 +11,9 @@ extends RefCounted
 ## (`takes()`, `clears()`, `asks()`), as it steps, before
 ## the crowd does; the crowd then keeps out of them and tells where its cars are and which boxes they hold (`Crowd`), only
 ## while somebody asks. So each reads the other as of the last step of it.
+##
+## **There may be several of the event's long cars at once** (day 13's three trucks), each under a number of its own
+## (`joins()`). They stand behind each other as they do behind the crowd's (`_is_before()`), and the crowd makes way for each.
 
 ## What a car that holds a box holds it on: the street up the screen, the one across it, or both (their sum) in a turn.
 const HELD_UP := 1
@@ -32,6 +35,9 @@ class Car extends RefCounted:
 	func at() -> Vector2:
 		return _at
 
+	func heading() -> Vector2:
+		return _heading
+
 	## How far its ground reaches along `axis` to each side of its middle.
 	func reach_along(axis: Vector2) -> float:
 		return absf(_heading.dot(axis)) * _half.x + absf(_heading.orthogonal().dot(axis)) * _half.y
@@ -45,14 +51,49 @@ class Car extends RefCounted:
 			least = minf(least, reach_along(axis) + other.reach_along(axis) - absf((there - _at).dot(axis)))
 		return least
 
-var _asked := 0
-## The event's car itself, for as long as it asks.
-var _it: Car = null
-## The way it drives from where it is, and its ground.
-var _way: DrivenWay = null
-var _ground: VehicleFootprint = null
-## Whether a red light holds it at the junction before it, or she does.
-var _is_held := false
+## One of the event's long cars, for as long as it asks.
+class LongCar extends RefCounted:
+	## The car itself, the way it drives from where it is, and its ground.
+	var _it: Car
+	var _way: DrivenWay
+	var _ground: VehicleFootprint
+	## Whether a red light holds it at the junction before it, or she does.
+	var _is_held := false
+	## For how many of the crowd's ticks it is still told, and how many asks of the others' it has let pass.
+	var _asked := _TELLS_FOR
+	var _silent_for := 0
+
+	func _init(it: Car, way: DrivenWay, ground: VehicleFootprint) -> void:
+		_it = it
+		_way = way
+		_ground = ground
+
+	func car() -> Car:
+		return _it
+
+	func hold(held: bool) -> void:
+		_is_held = held
+
+	func is_held() -> bool:
+		return _is_held
+
+	## One of the crowd's ticks has gone by; whether it is still told after it.
+	func is_told_on() -> bool:
+		_asked -= 1
+		return _asked > 0
+
+	## Another of them has asked; whether this one still does, `among` so many.
+	func is_still_there(among: int) -> bool:
+		_silent_for += 1
+		return _silent_for <= _TELLS_FOR * among
+
+	## Whether the way before it leads over the ground of `there`.
+	func drives_into(there: Car) -> bool:
+		return _way.pieces().any(func(piece: DrivenWay.Piece) -> bool:
+				return RoadShare._reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length())
+
+var _joined := 0
+var _long: Dictionary[int, LongCar] = {}
 var _taken: Dictionary[Vector2i, bool] = {}
 ## The boxes it comes to behind others, each with the way those before it drive into it.
 var _cleared: Dictionary[Vector2i, Vector2] = {}
@@ -62,16 +103,24 @@ var _held: Dictionary = {}
 
 # -------------------------------------------------------------------------- the event's car ---
 
-## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it and `ground` under it.
-func asks(it: Car, way: DrivenWay, ground: VehicleFootprint) -> void:
-	_asked = _TELLS_FOR
-	_it = it
-	_way = way
-	_ground = ground
+## The number one of the event's long cars asks under from here on, higher than that of each before it.
+func joins() -> int:
+	_joined += 1
+	return _joined
+
+## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it and `ground` under it. `who` is its
+## number, which one that is alone needs none of.
+func asks(it: Car, way: DrivenWay, ground: VehicleFootprint, who: int = 0) -> void:
+	for other: int in _long.keys():
+		if other != who and not _long[other].is_still_there(_long.size()):
+			_long.erase(other)
+	var held := _long.has(who) and _long[who].is_held()
+	_long[who] = LongCar.new(it, way, ground)
+	_long[who].hold(held)
 
 ## A red light holds it at the junction before it, or she does, or nothing does any more.
-func is_held(held: bool) -> void:
-	_is_held = held
+func is_held(held: bool, who: int = 0) -> void:
+	_long[who].hold(held)
 
 ## It takes the junction `box`, for this tick.
 func takes(box: Vector2i) -> void:
@@ -90,14 +139,18 @@ func is_in_the_way_in(box: Vector2i, vertical: bool, turns: bool) -> bool:
 
 ## **How far along `way` a vehicle of `ground` gets before it is in one of the crowd's cars**, in px, looking `sees` px down
 ## it, as those cars stand now; `INF` where it is in none. One that is behind its middle where it stands is no matter: that
-## one waits for it.
-func room_along(way: DrivenWay, ground: VehicleFootprint, sees: float) -> float:
+## one waits for it. `who` asks, and the event's other long cars that are before it (`_is_before()`) count as the crowd's do.
+func room_along(way: DrivenWay, ground: VehicleFootprint, sees: float, who: int = 0) -> float:
 	var pieces := way.pieces()
 	if pieces.is_empty():
 		return INF
 	var from := pieces[0].place(0.0)
 	var faces := pieces[0].heading()
-	var near := _cars.filter(func(car: Car) -> bool:
+	var cars := _cars.duplicate()
+	for other: int in _long:
+		if other != who and _is_before(other, who, faces):
+			cars.append(_long[other].car())
+	var near := cars.filter(func(car: Car) -> bool:
 			var off := car.at() - from
 			return off.length() < sees + 2.0 * ground.half_length(false) and not (off.dot(faces) <= 0.0
 					and car.overlap(from, faces, ground.half_extents(faces)) > -_BESIDE))
@@ -114,6 +167,13 @@ func room_along(way: DrivenWay, ground: VehicleFootprint, sees: float) -> float:
 		if first <= piece.length():
 			return piece.begins_after() + first
 	return INF
+
+## Whether the event's long car `other` has the road before `who`, who faces `faces`: whichever is in front of two that drive
+## the same way, and the one that was there first of two that meet, so that never both wait.
+func _is_before(other: int, who: int, faces: Vector2) -> bool:
+	return other < who or _long[other].car().heading().dot(faces) > _THE_SAME_WAY
+
+const _THE_SAME_WAY := 0.9
 
 ## How deep two cars may lie in each other's ground and count as past each other: a car's picture is no box at its corners.
 const _GRAZES := 1.0
@@ -135,35 +195,29 @@ static func _reaches(piece: DrivenWay.Piece, half: Vector2, car: Car) -> float:
 
 ## Whether an event's car asks where its cars are.
 func is_asked() -> bool:
-	return _asked > 0
+	return not _long.is_empty()
 
 ## Whether a car of the crowd set down at `at`, or coming out of a turn there, facing `heading` and reaching `half`, would
 ## be `gap` px clear of the event's car in its lane, and out of the road it is about to drive: the lanes' own index knows only
 ## the crowd's.
 func is_clear_of_it(at: Vector2, heading: Vector2, half: Vector2, gap: float) -> bool:
-	if _asked <= 0 or _it == null:
-		return true
-	if _it.overlap(at, heading, half + Vector2(gap, 0.0)) > 0.0:
-		return false
-	return not _drives_into(Car.new(at, heading, half))
+	return not _long.values().any(func(it: LongCar) -> bool:
+			return it.car().overlap(at, heading, half + Vector2(gap, 0.0)) > 0.0 or it.drives_into(Car.new(at, heading, half)))
 
 ## Its cars are at `cars` and hold the boxes `held`.
 func tell(cars: Array[Car], held: Dictionary) -> void:
-	_asked -= 1
-	_cars = cars if _asked > 0 else ([] as Array[Car])
-	_held = held.duplicate() if _asked > 0 else {}
+	for who: int in _long.keys():
+		if not _long[who].is_told_on():
+			_long.erase(who)
+	_cars = cars if is_asked() else ([] as Array[Car])
+	_held = held.duplicate() if is_asked() else {}
 
 ## Whether the event's car is about to drive over the ground somebody walks who sets out from `from` along `heading`, as far as
 ## a road is wide. One that a red light holds, or she, comes over nobody's.
 func comes_over(from: Vector2, heading: Vector2) -> bool:
-	if _asked <= 0 or _way == null or _is_held:
-		return false
-	return _drives_into(Car.new(from + heading * _OVER_A_ROAD, heading, Vector2(_OVER_A_ROAD, _AS_WIDE_AS_HE_IS)))
-
-## Whether the way before the event's car leads over the ground of `there`.
-func _drives_into(there: Car) -> bool:
-	return _way.pieces().any(func(piece: DrivenWay.Piece) -> bool:
-			return _reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length())
+	return _long.values().any(func(it: LongCar) -> bool:
+			return not it.is_held() and it.drives_into(
+					Car.new(from + heading * _OVER_A_ROAD, heading, Vector2(_OVER_A_ROAD, _AS_WIDE_AS_HE_IS))))
 
 ## Half of the widest road there is, and half of somebody on foot, in px.
 const _OVER_A_ROAD := 64.0

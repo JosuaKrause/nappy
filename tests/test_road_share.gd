@@ -10,6 +10,7 @@ func run(t: TestRunner) -> void:
 	_test_who_is_in_the_way_in_a_box(t)
 	_test_what_was_told_is_let_go(t)
 	_test_the_road_it_is_about_to_drive(t)
+	_test_several_long_cars_at_once(t)
 
 func _car(at: Vector2, heading: Vector2) -> RoadShare.Car:
 	return RoadShare.Car.new(at, heading, VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(heading))
@@ -105,3 +106,41 @@ func _test_the_road_it_is_about_to_drive(t: TestRunner) -> void:
 	share.clears(Vector2i.ONE, Vector2.RIGHT)
 	t.check(share.boxes_cleared() == {Vector2i.ONE: Vector2.RIGHT} and share.boxes_cleared().is_empty(),
 			"a box is for those before it, for one tick")
+
+## Three trucks one behind the other, and one that crosses their way: each stands behind the one before it, of two that meet
+## the one that came later waits, and the crowd keeps clear of every one of them until it asks no more.
+func _test_several_long_cars_at_once(t: TestRunner) -> void:
+	var share := RoadShare.new()
+	var truck := VehicleFootprint.of(&"army_truck")
+	var half := truck.half_extents(Vector2.RIGHT)
+	var front := share.joins()
+	var behind := share.joins()
+	var crossing := share.joins()
+	var its_way := func(at: Vector2, heading: Vector2) -> DrivenWay:
+		var way := DrivenWay.new()
+		way.goes_straight(at, heading, 300.0)
+		return way
+	var ask := func(who: int, at: Vector2, heading: Vector2) -> void:
+		share.asks(RoadShare.Car.new(at, heading, truck.half_extents(heading)), its_way.call(at, heading) as DrivenWay, truck, who)
+	var tell := func() -> void:
+		ask.call(front, Vector2(200.0, 0.0), Vector2.RIGHT)
+		ask.call(behind, Vector2.ZERO, Vector2.RIGHT)
+	tell.call()
+	t.close_to(share.room_along(its_way.call(Vector2.ZERO, Vector2.RIGHT) as DrivenWay, truck, 300.0, behind),
+			200.0 - 2.0 * half.x, "the one behind has the road up to the tail of the one before it")
+	t.check(share.room_along(its_way.call(Vector2(200.0, 0.0), Vector2.RIGHT) as DrivenWay, truck, 300.0, front) == INF,
+			"which nothing holds")
+	var from_below := Vector2(200.0, 200.0)
+	ask.call(crossing, from_below, Vector2.UP)
+	t.check(share.room_along(its_way.call(from_below, Vector2.UP) as DrivenWay, truck, 300.0, crossing) < 200.0,
+			"one that meets them later waits for the one in its way")
+	ask.call(crossing, Vector2(400.0, 0.0), Vector2.UP)
+	t.check(share.room_along(its_way.call(Vector2(200.0, 0.0), Vector2.RIGHT) as DrivenWay, truck, 300.0, front) == INF,
+			"and those that were there first do not wait for it")
+	t.check(not share.is_clear_of_it(Vector2(200.0, 0.0), Vector2.RIGHT, half, 8.0)
+			and not share.is_clear_of_it(Vector2(-60.0, 0.0), Vector2.RIGHT, half, 8.0), "no car is set down in any of them")
+	share.is_held(true, front)
+	t.check(share.comes_over(Vector2(120.0, 50.0), Vector2.UP), "the one behind still comes over a road the light holds the front one on")
+	for i in 40:
+		tell.call()
+	t.check(share.is_clear_of_it(Vector2(400.0, -120.0), Vector2.UP, truck.half_extents(Vector2.UP), 8.0), "one that asks no more is forgotten, with no crowd to count its ticks")
