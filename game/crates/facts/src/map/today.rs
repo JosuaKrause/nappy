@@ -1027,6 +1027,18 @@ impl WorldMap for CityNow<'_> {
         &self.today.tiles
     }
 
+    fn walkable_lut(&self) -> &[u8] {
+        &Tile::WALKABLE
+    }
+
+    fn ground_lets(&self, tile: Cell, layers: i64) -> bool {
+        self.map.ground_lets(tile, layers)
+    }
+
+    fn is_open_to_sight(&self, x: i64, y: i64) -> bool {
+        self.map.is_open_to_sight(x, y)
+    }
+
     fn is_street(&self, tile: Cell) -> bool {
         self.map.is_street(tile)
     }
