@@ -71,8 +71,8 @@ alone, and compare check counts only between runs of the same suites.
 
 **A builder verifies on their own machine; GitHub's run of a branch is asked for once the pull request
 is ready to be merged, to see whether something was missed; `main` runs everything at every commit**
-(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`), and ends with what
-it did not run. **Name that run and what it left out in the pull request's description**: it is what a
+(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`: `gates`, `hooks`, `rust`, `cost-table`,
+`game`, `shards`, `browser`), and ends with what it did not run. **Name that run and what it left out in the pull request's description**: it is what a
 reviewer reads in place of CI.
 
 **Which of it a builder runs before handing over** goes by how long it takes: everything takes well over
@@ -86,6 +86,8 @@ a quarter of an hour on the machine the builders share (the record snowy-elk has
   generation of the city, the engine's version or `project.godot`.
 - **Only the parts that read it, where nothing the game loads changed** (a tool, a skill, a doc):
   `--only gates,hooks`, and `cost-table` or `game` where the script changed is one they run.
+- **A change to the game in Rust:** `tools/game.sh check`, which the part `rust` runs too, with
+  `--only gates,hooks,rust` where the pull request carries more than `game/` ("The game in Rust").
 
 A run that came back red at GitHub is reproduced here, by the `REPLAY` line below, not by pushing to ask
 a question.
@@ -108,10 +110,11 @@ between passes (a `static var`, an autoload field) before CI does.
 
 ## The game in Rust
 
-**`tools/game.sh check` is the whole local check of `game/`**, and none of the commands above says
-anything about it: they start Godot, which does not read that folder. `check <part>` is a part's own,
-takes seconds and is green before the part is handed in; `tools/game.sh --help` lists the rest. GitHub
-runs the same `check` when the pull request lands, so a red one is reproduced here with that command.
+**`tools/game.sh check` is the whole local check of `game/`**, and the commands that start
+Godot say nothing about it, since Godot does not read that folder. `check <part>` is a part's own,
+takes seconds and is green before the part is handed in; `tools/game.sh --help` lists the rest. GitHub's
+job `rust` runs the same `check`, and `tools/test_game.sh`, which plants one break of each kind and has
+the check name it. So a red one is reproduced here with the same command.
 
 - **A comparison with a recording is made on the builders' Linux, not at GitHub**: the old game's
   sines are those of the system's own library, whose last bits differ from version to version. The
@@ -131,22 +134,28 @@ runs the same `check` when the pull request lands, so a red one is reproduced he
 `tools/ci_classify.py` in CI's first job, never by the title. There is none until the tests were asked
 for on the head as it stands:
 
-- **On a pull request that touches `src/` or `tests/`, or anything that is not documentation**:
-  every check ran and passed — the repository's consistency checks and every test of the game.
+- **On a pull request that touches `src/` or `tests/`, or anything that is neither documentation nor
+  the game in Rust**: every check ran and passed — the repository's consistency checks, the check of
+  the game in Rust and every test of the Godot game.
+- **On a pull request that changes `game/`, `tools/game.sh` and its own scripts, and documents at most**:
+  every consistency check and the check of the game in Rust ran and passed, and the Godot game's
+  tests were skipped, since nothing they read changed. `game/.gdignore` is no such file: it keeps Godot
+  out of the folder, so a change to it runs everything.
 - **On a docs-only pull request** — every file Markdown or under `docs/`, none under `src/` or
   `tests/`, none of `docs/TELEMETRY.md` or `docs/COSTS.md`, which the game's
   own checks read, and no `.gdignore`, which decides whether Godot imports `docs/` at all: every
-  consistency check ran and passed, and the game's tests were skipped (bouncy-heron 20), since
+  consistency check and the check of the game in Rust ran and passed, and the Godot game's tests were
+  skipped (bouncy-heron 20), since
   nothing they read changed. A pull request touching `src/` or `tests/` is never docs-only, so it
   never skips them.
 - **On a queue update** — every file under `docs/todo/`, `docs/review/` or `docs/playtests/`: as
   docs-only, plus the queue update's mechanical checks.
 
 **The two kinds of check are told apart by what a check is about, not by how long it takes.** A
-test of the game — the boot check, the two runner fixtures `tools/test.sh` must fail on, the full
+test of the Godot game — the boot check, the two runner fixtures `tools/test.sh` must fail on, the full
 suite in shards, and the browser check, which exports the release build and plays it in Chrome —
-is skipped on a docs-only pull request. A check that the repository agrees with
-itself runs on every one, Godot or not: the doc lint, the CLI help test, the hook tests, the
+is skipped where only documents and the game in Rust change. The job `rust` runs on every
+one whose tests are asked for, and so does a check that the repository agrees with itself, Godot or not: the doc lint, the CLI help test, the hook tests, the
 agent-role test, the Python gate, the telemetry table's check (`tools/ci_telemetry_kinds.py`), the
 cost table's check (`tools/cost-table.sh --check`, the one that needs Godot), and the pull
 request's own checks, which read its files, its description and its labels:

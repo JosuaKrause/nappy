@@ -28,16 +28,19 @@ miss:**
 of a crate's `lib.rs` says what it holds.
 
 - **The contracts are `base`, `rows`, `facts`, `ports` and `paint`**, each naming only those before it;
-  `paint` does not name `ports`. **Every other crate is a part** and names contracts only. Then a part is
-  written and tested while every other part is empty, and a wrong dependency does not compile (inbox #2897 in
-  calm-ibis). `the-game` alone puts parts together and owns the order of a step.
+  `paint` does not name `ports`. **Every other crate is a part**, lists all five in its `Cargo.toml` whether
+  it uses them or not, and names no other part. Then a part is written and tested while every other part is
+  empty, and a wrong dependency does not pass the check (inbox #2897 in calm-ibis). Four crates may name
+  parts: `the-game`, the root, which puts them together and owns the order of a step, and `rigs`,
+  `scene-recipes` and `runner-and-comparer`, which play the whole game.
 - **What a part needs of another part, it asks of a contract**: a finished value in `facts`, a trait with a
   fake in `ports`, a function or a number in `base`. Where none meets it, ask the contracts' keeper, who alone
   changes a contract; a copy in the part is a second place that decides the same thing.
-- **No crate from outside** but those in the workspace's `Cargo.toml`, each only where the crate check allows
-  it.
-- **A struct is a plain value with every field `pub`, or it has none `pub`** and is asked through its
-  functions.
+- **A crate from outside belongs to one crate**: `libm` and `indexmap` to `base`, the browser's to `shell`. A
+  part reaches them through that one, and no other crate from outside comes in.
+- **A field is `pub` only on a plain value**: a struct that derives `Clone` and has every field open, since
+  what can be copied has nothing to guard. Every other struct has all its fields closed and is asked through
+  its functions.
 - **Names say what a thing is, in American English**, never the mother's or the baby's name ("Names are
   content" in `CLAUDE.md`).
 - **A doc comment says what the thing is and why it is so, in the present tense.** A module that answers for
@@ -172,13 +175,14 @@ same default where it does not.
 
 ## The one command
 
-`tools/game.sh` runs everything with the pinned toolchain; `--help` lists what it can do. `check <part>` is
-format, `clippy` with warnings as errors, the part's tests and the crate check; without a name it checks the
-workspace.
+`tools/game.sh` runs everything with one pinned Rust, which it installs on first use; `--help` lists what it
+can do. `check <part>` is the format, what the crate may name and use, `clippy` with warnings as errors and
+the part's tests; without a name it checks the whole workspace.
 
-- **What the compiler and the lints hold is not worked round.** An `#[allow]` carries its reason on its line,
-  and none lifts the bans that keep the two games equal: `HashMap`, a float function outside `base`, a clock
-  outside the shell, `unsafe` in a part. The check refuses an `allow` of these.
+- **What the compiler and the check hold is not worked round**: no `HashMap` or `HashSet`, no float function
+  of `f64` or `f32` whose last digit the machine decides outside `base`, no clock outside the shell, no
+  `unsafe` code anywhere, no `pub` field but on a plain value. An `allow` of one of these fails the check too;
+  one of any other lint carries its reason on its line. `game/README.md` has the table.
 - **Time is handed in.** A part that reads a clock plays differently on every machine and has no test.
 - **Each checkout has a build folder of its own** (`game/target`, ignored by git), since Cargo locks it for a
   whole build. A conflict in `Cargo.lock` is solved by letting Cargo write it again.
