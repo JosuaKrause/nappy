@@ -252,3 +252,19 @@ fn each_way_of_a_shadow_is_named_as_it_faces() {
         );
     }
 }
+
+/// `FADE_IN_SECONDS`, `FADE_OUT_SECONDS` and `MAX_ALPHA` of the old `entity_halo.gd`.
+#[test]
+fn a_halo_takes_three_tenths_to_come_and_eight_tenths_to_go_and_is_never_solid() {
+    let at = |strength| HaloNow {
+        color: Color::WHITE,
+        strength,
+    };
+    let mut halo = at(0.0);
+    halo.ease_toward(at(1.0), 0.15);
+    assert!((halo.strength - 0.5).abs() < 1e-9, "{}", halo.strength);
+    halo = at(1.0);
+    halo.ease_toward(at(0.0), 0.4);
+    assert!((halo.strength - 0.5).abs() < 1e-9, "{}", halo.strength);
+    assert_eq!(HALO_MOST, 0.75);
+}

@@ -129,3 +129,9 @@ fn corners_in_one_line_shade_nothing_and_what_is_laid_later_counts() {
     }
     assert_eq!(covered(&shade), 200.0);
 }
+
+#[test]
+fn a_piece_of_a_quarter_px_is_the_least_that_is_kept() {
+    let kept = |wide| !dark(&[Rect::new(0.0, 0.0, wide, 0.5)]).is_empty();
+    assert!(kept(0.6) && !kept(0.4));
+}
