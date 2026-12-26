@@ -486,7 +486,8 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
   address, with the seconds until its city stood and until she could walk (task 5 of stage 0; here the old start
   holds 1.3 s for the city and 4.2 s for planning the day). The new page shows the same line and, as the trial
   does, saves its figures as a file (the player: "Make it also record stats that I can download", inbox #2866 in
-  gentle-lynx).
+  gentle-lynx). On the player's phone the trial's page times one step of 800 walking people, a slice of the game
+  alone: 0.132 ms in Rust and 16.2 to 16.5 ms in Godot (`docs/evidence/sunny-ibis-the-phone-after-the-engine-change-2026-12-26/`).
 - **The old wait is the line's second figure**, until she could walk, and gate 1's 10 seconds and its quarter are read
   against it. The 53.7 s ends when the loading screen goes, which is before the day is planned: under the same limits
   she could walk about 30 s later (two runs on a busy desktop computer).
@@ -602,8 +603,9 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 
 ### 14. The old game meanwhile, and the switch
 
-- **Finished first:** the pull requests that are nearly ready: #2891 (day 1's cars at the second crossing), #2892 (the
-  thought of home), #2898 (the fallen house front) and #2899 (the army truck). Then the tag `last-godot`.
+- **Finished first:** the pull requests that are nearly ready: #2891 (day 1's cars at the second crossing), #2898 (the
+  fallen house front) and #2899 (the army truck). Then the tag `last-godot`. The thought of home, a house and an arrow
+  in her cloud (#2892), is built in the game in Rust instead (golden-kestrel); its pull request stays open as the source.
 - **Wait for the switch, open as they are:** #2640 (touching any moving car ends the day, but at its back), #2781 (the
   escape's street), #2762 (what shuts a whole street, as models) and #2748 (lit windows shine at dusk). They are brought up
   to date for the new game right after it ("need to update the PRs later for after the migration", inbox #2897 in
