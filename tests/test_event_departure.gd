@@ -155,8 +155,9 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 	var left := -1.0
 	var clock := 0.0
 	var gone_near_her := false
-	# Beside its road, or it would stand for her.
-	var her := Vector2(2.0 * TILE, TILE)
+	# Beside its road and clear of its side, or it would stand for her.
+	var beside := Vector2(0.0, 2.5 * TILE)
+	var her := Vector2(2.0 * TILE, 0.0) + beside
 	# She walks along beside it, keeping it within her sight.
 	for _i in int((EventDeparture.LEAVING_GIVES_UP * 2.0 + 2.0) / STEP):
 		where.tell(her)
@@ -167,7 +168,7 @@ func _test_by_legs_it_is_held_to_her_sight(t: TestRunner) -> void:
 		if instance.is_gone():
 			gone_near_her = instance.position.distance_to(her) <= Tuning.OUT_OF_SIGHT
 			break
-		her = her.move_toward(instance.position + Vector2(0.0, TILE), Tuning.WALK_SPEED * 1.5 * STEP)
+		her = her.move_toward(instance.position + beside, Tuning.WALK_SPEED * 1.5 * STEP)
 	t.check(left >= 0.0, "it leaves at the end of its route")
 	t.check(not gone_near_her and not instance.is_gone(),
 			"and %.0fs after, with her in sight of it all the while, it is still there"

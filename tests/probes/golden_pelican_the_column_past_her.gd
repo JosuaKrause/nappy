@@ -3,12 +3,15 @@ extends RefCounted
 ## and what they land on her, by what she does.
 ##
 ## The column is made as `ResistanceHappenings` makes it, in its lane just out of her view, with its badge up for a second
-## before (`BADGE`), at `PLACES` along the main road and from both ends, with no crowd and no lights. She is one of `Does`:
+## before (`BADGE`), at `PLACES` along the main road and from both ends, with no crowd and no lights; with
+## `COLUMN_WITH_TRAFFIC=1` among day 13's cars and people, under the lights. She is one of `Does`:
 ## on the sidewalk at the curb beside its lane; in the lane and off it to that curb, half a second after the badge goes up,
-## or half a second after the first truck is made; in the lane and staying there; or on the sidewalk until the last has
+## or half a second after the first truck is made; in the lane and staying there; in the lane for `STANDS_FOR` and off it then;
+## or on the sidewalk until the last has
 ## passed her and then after it on the road for as long as it is near. Printed for each, over all cities: how many columns,
 ## how many struck her, the points landed on her (least, middle, most) before any walk gives some back, and how many had
-## all three trucks past her within `FOR`.
+## all three trucks past her within `FOR`; the seconds from the badge until the front of the first was level with her (middle);
+## and with the traffic, how many cars stood in that lane behind the column as she had stood `STANDS_FOR` in it, and at the end.
 ## **It is a measurement, not a test.** Run: tools/test.sh probes/golden_pelican_the_column_past_her.gd  (THE_COLUMN lines)
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -18,7 +21,11 @@ const STEP := 1.0 / 60.0
 const BADGE := 1.0
 const REACTS := 0.5
 const FOR := 24.0
-enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, FOLLOWS }
+const STANDS_FOR := 10.0
+## How long the one who stands and then steps off is watched, and how far behind her the cars are counted, in px.
+const FOR_WHO_STEPS_OFF_LATE := 60.0
+const COUNTS_BACK := 1400.0
+enum Does { AT_THE_CURB, STEPS_OFF_AT_THE_BADGE, STEPS_OFF_AT_THE_TRUCK, STAYS_IN_THE_LANE, STANDS_THEN_STEPS_OFF, FOLLOWS }
 
 func run(t: TestRunner) -> void:
 	var columns := {}
@@ -49,8 +56,18 @@ func run(t: TestRunner) -> void:
 			struck += 1 if one["struck"] else 0
 			passed += 1 if one["passed"] else 0
 		landed.sort()
-		print("THE_COLUMN %s: %d columns, struck her in %d, all past her in %d, landed %.1f / %.1f / %.1f" % [Does.keys()[does],
-				played.size(), struck, passed, landed[0], landed[landed.size() / 2], landed[-1]])
+		var level: Array[float] = []
+		var queued := 0
+		var queued_at_the_end := 0
+		for one: Dictionary in played:
+			if float(one["level"]) >= 0.0:
+				level.append(float(one["level"]))
+			queued += int(one["queued"])
+			queued_at_the_end += int(one["queued_at_the_end"])
+		level.sort()
+		print("THE_COLUMN %s: %d columns, struck her in %d, all past her in %d, landed %.1f / %.1f / %.1f, level with her after %.1f s in %d, cars behind %d then %d" % [Does.keys()[does],
+				played.size(), struck, passed, landed[0], landed[landed.size() / 2], landed[-1],
+				level[level.size() / 2] if not level.is_empty() else -1.0, level.size(), queued, queued_at_the_end])
 
 func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: float, going: float, does: Does) -> Dictionary:
 	var events := RunCity.events(city)
@@ -61,7 +78,8 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	var curb_side := signf(lane_x - street.middle_px(spine))
 	var curb := street.middle_px(spine) + curb_side * street.road_px() * 0.5
 	var beside := curb + curb_side * 16.0
-	var in_the_lane := does in [Does.STEPS_OFF_AT_THE_BADGE, Does.STEPS_OFF_AT_THE_TRUCK, Does.STAYS_IN_THE_LANE]
+	var in_the_lane := does in [Does.STEPS_OFF_AT_THE_BADGE, Does.STEPS_OFF_AT_THE_TRUCK, Does.STAYS_IN_THE_LANE,
+			Does.STANDS_THEN_STEPS_OFF]
 	her.global_position = Vector2(lane_x if in_the_lane else beside, map.world_size().y * place)
 	(her.get_node("CameraTickPlace") as CameraTickPlace).hold_at(Stroller.view_centre_of(her))
 	events.use_player(her)
@@ -71,7 +89,16 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 	var struck := false
 	var passed := false
 	var elapsed := 0.0
-	while elapsed < BADGE + FOR and not struck:
+	var level := -1.0
+	var queued := 0
+	var for_all := BADGE + (FOR_WHO_STEPS_OFF_LATE if does == Does.STANDS_THEN_STEPS_OFF else FOR)
+	var crowd: Crowd = RunCity.crowd(city) if OS.get_environment("COLUMN_WITH_TRAFFIC") == "1" else null
+	if crowd:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 13
+		crowd.start_day(13, rng, her.global_position)
+		crowd.use_focus(FakeCrowdFocus.new(her.global_position))
+	while elapsed < for_all and not struck and not (passed and does == Does.STANDS_THEN_STEPS_OFF):
 		if trucks.is_empty() and elapsed >= BADGE:
 			var front := PendingWarning.in_its_lane(def, her.global_position, Vector2(lane_x, 0.0), Vector2(0.0, going), 24.0,
 					map.world_size().y - 24.0, events.visible_view())
@@ -80,7 +107,9 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 						Vector2(lane_x, map.world_size().y - 24.0 if going > 0.0 else 24.0)])))
 		var walks := Vector2.ZERO
 		var from := REACTS + (BADGE if does == Does.STEPS_OFF_AT_THE_TRUCK else 0.0)
-		if does in [Does.STEPS_OFF_AT_THE_BADGE, Does.STEPS_OFF_AT_THE_TRUCK] and elapsed >= from:
+		if does == Does.STANDS_THEN_STEPS_OFF:
+			from = STANDS_FOR
+		if does in [Does.STEPS_OFF_AT_THE_BADGE, Does.STEPS_OFF_AT_THE_TRUCK, Does.STANDS_THEN_STEPS_OFF] and elapsed >= from:
 			walks = Vector2(clampf(beside - her.global_position.x, -1.0, 1.0), 0.0)
 		elif does == Does.FOLLOWS and passed:
 			walks = Vector2(clampf(lane_x - her.global_position.x, -1.0, 1.0), going).normalized()
@@ -88,18 +117,41 @@ func _the_column(t: TestRunner, city: City, her: Stroller, map: CityMap, place: 
 		her.global_position += her.velocity * STEP
 		events.step_what_is_ahead(STEP)
 		events.step_the_encounters(STEP)
+		if crowd:
+			crowd.step(STEP)
+		if elapsed < STANDS_FOR and elapsed + STEP >= STANDS_FOR:
+			queued = _cars_that_stand(crowd, lane_x, her.global_position.y, going)
 		elapsed += STEP
 		landed += events.excitement_sources().total_at(her.global_position) * STEP
 		var here := trucks.filter(func(truck: Variant) -> bool: return is_instance_valid(truck))
 		for truck: EventInstance in here:
 			struck = struck or truck.is_lethal_at(her.global_position)
+		if level < 0.0 and not trucks.is_empty() and is_instance_valid(trucks[0]) \
+				and (trucks[0].global_position.y - her.global_position.y) * going > -def.vehicle_ground().half_length(true):
+			level = elapsed
 		passed = not trucks.is_empty() and here.all(func(truck: EventInstance) -> bool:
 				return (truck.global_position.y - her.global_position.y) * going > 40.0)
+	var queued_at_the_end := _cars_that_stand(crowd, lane_x, her.global_position.y, going)
+	if crowd:
+		crowd.clear()
 	her.velocity = Vector2.ZERO
 	for instance: EventInstance in events.instances().duplicate():
 		events.retire(instance)
 	await PhysicsTicks.pass_ticks(t, 1)
-	return {"landed": landed, "struck": struck, "passed": passed}
+	return {"landed": landed, "struck": struck, "passed": passed, "level": level, "queued": queued,
+			"queued_at_the_end": queued_at_the_end}
+
+## How many of the crowd's cars stand in that lane before her as it is driven, `COUNTS_BACK` px back.
+func _cars_that_stand(crowd: Crowd, lane_x: float, her_y: float, going: float) -> int:
+	if crowd == null:
+		return 0
+	var stand := 0
+	for agent in crowd.agents():
+		var back := (her_y - agent.global_position.y) * going
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and agent.speed() < 2.0 and back > 0.0 and back < COUNTS_BACK \
+				and absf(agent.global_position.x - lane_x) < 8.0:
+			stand += 1
+	return stand
 
 ## A real city on `map` (the generated map of `seed_value`) in the tree, over a run of its own, its events told
 ## it is `day`, and a stand-in for her at a sidewalk beside a building, returned as `[city, her]`.
