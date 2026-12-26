@@ -7,9 +7,11 @@ use crate::below::*;
 
 /// The day's plan. The part `dawn-phases` makes it; the live events own it afterwards and place the rows that wait for
 /// her walk.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct DayPlan {
-    /// Every plan in the order it was placed; `PlanId` is the place in this list.
+    /// The catalogue's rows in the order dawn placed them, then the seals, the bodies of the regions' walls and those of
+    /// their doors; what is sent while she walks comes after. `PlanId` is the place in this list, so the number of a
+    /// row is the same in `DayEvents`.
     plans: Vec<EventPlan>,
     /// The booms of the day's checkpoints.
     gates: Gates,
@@ -24,13 +26,32 @@ pub struct DayPlan {
 
 impl DayPlan {
     /// A plan of these rows over the calm areas `calm`.
-    pub fn new(plans: Vec<EventPlan>, gates: Gates, calm: CalmAreas, spoiled: Vec<CellRect>) -> Self {
-        Self { plans, gates, doors: Vec::new(), belongs_to_a_day: true, calm, spoiled }
+    pub fn new(
+        plans: Vec<EventPlan>,
+        gates: Gates,
+        calm: CalmAreas,
+        spoiled: Vec<CellRect>,
+    ) -> Self {
+        Self {
+            plans,
+            gates,
+            doors: Vec::new(),
+            belongs_to_a_day: true,
+            calm,
+            spoiled,
+        }
     }
 
     /// The plan of the escape's city, with the doors she may run to.
     pub fn of_the_escape(plans: Vec<EventPlan>, calm: CalmAreas, doors: Vec<Vec2>) -> Self {
-        Self { plans, gates: Gates::default(), doors, belongs_to_a_day: false, calm, spoiled: Vec::new() }
+        Self {
+            plans,
+            gates: Gates::default(),
+            doors,
+            belongs_to_a_day: false,
+            calm,
+            spoiled: Vec::new(),
+        }
     }
 
     /// Every plan, in the order placed.

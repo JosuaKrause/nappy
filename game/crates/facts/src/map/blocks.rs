@@ -134,20 +134,6 @@ impl BlockLayout {
     pub fn carve_monument(&mut self, rect: CellRect, kind: Monument) {
         todo!()
     }
-
-    /// The carves by name, each a tile rect, empty where the block has none: `open_rect`, `playground`, `square`,
-    /// `alley`, `passage` (the court's first archway) and `monument`, with `monument_kind` the `Monument` standing
-    /// on the last, and `more_passages` (a list of rects) the archways after the first, named only where the court
-    /// has more than one.
-    pub fn capture(&self) -> CellSet {
-        todo!()
-    }
-
-    /// The layout `carves` describes, as `capture()` names them. A saved scene from before the squares had
-    /// monuments names no `monument`, and its layout has none.
-    pub fn restored(carves: &CellSet) -> Self {
-        todo!()
-    }
 }
 
 /// One block's arc: the ordered list of purposes it may pass through, planned at generation. The point of planning
@@ -287,6 +273,17 @@ pub struct CityState {
 }
 
 impl CityState {
+    /// How far each block has come, for the save: what the run's history decides and no plan can say. Old name:
+    /// `snapshot`, whose keys and texts the save keeps.
+    pub fn to_data(&self) -> Json {
+        todo!()
+    }
+
+    /// Reads what `to_data()` gives, an old save's as well. A number may come with a point.
+    pub fn restore(&mut self, data: &Json) {
+        todo!()
+    }
+
     /// Back to day 1 with every block at the start of its arc.
     pub fn reset(&mut self) {
         todo!()
@@ -296,7 +293,7 @@ impl CityState {
     /// as the arc's last step. The stage comes from a save, and a save holds the run seed rather than the city, so
     /// a save written by a build whose generator made a different city is restored onto arcs that are not the ones
     /// it advanced.
-    pub fn purpose_of(&self, plans: &CellSet, block: Cell) -> BlockPurpose {
+    pub fn purpose_of(&self, plans: &BlockPlans, block: Cell) -> BlockPurpose {
         todo!()
     }
 
@@ -304,7 +301,7 @@ impl CityState {
     /// is placed, so events are placed into the city the day actually has. Advancing is a loop rather than a single
     /// step because a run can be resumed on a later day (`--day 9`), and a block two scheduled steps behind has to
     /// arrive where it would have been rather than lag by however many days were skipped.
-    pub fn begin_day(&mut self, plans: &CellSet, day: i64) {
+    pub fn begin_day(&mut self, plans: &BlockPlans, day: i64) {
         todo!()
     }
 
@@ -317,7 +314,7 @@ impl CityState {
     /// arc takes its `REQUISITIONED` step if that is the step it is waiting on, whatever the step's own cause or
     /// day: a step scheduled for day 13 is taken a day early, and the step `CityGenerator._plan_the_swing_park()`
     /// gave a park whose arc had none waits for exactly this (`BlockCause.TAKEN`).
-    pub fn take(&mut self, plans: &CellSet, block: Cell, day: i64) -> bool {
+    pub fn take(&mut self, plans: &BlockPlans, block: Cell, day: i64) -> bool {
         todo!()
     }
 
@@ -325,7 +322,14 @@ impl CityState {
     /// day 11's market boarded up ahead of her, day 12's park taken once she has reached its swing. Only the step
     /// the arc is waiting on, and only if it becomes `purpose`: the arc is still a line walked forward one step at
     /// a time, and what moves is when, never what. `cause` is what the run log says did it.
-    pub fn advance_now(&mut self, plans: &CellSet, block: Cell, day: i64, purpose: BlockPurpose, cause: BlockCause) -> bool {
+    pub fn advance_now(
+        &mut self,
+        plans: &BlockPlans,
+        block: Cell,
+        day: i64,
+        purpose: BlockPurpose,
+        cause: BlockCause,
+    ) -> bool {
         todo!()
     }
 
@@ -337,13 +341,19 @@ impl CityState {
     /// A cause fired at a block. Advances its arc if the next step was waiting for exactly that cause and the day
     /// has come; otherwise nothing happens, which is the point — a fire in a block whose arc has no fire in it
     /// leaves a scar and changes nothing about the block. Returns true if the block moved.
-    pub fn apply_cause(&mut self, plans: &CellSet, block: Cell, cause: BlockCause, day: i64) -> bool {
+    pub fn apply_cause(
+        &mut self,
+        plans: &BlockPlans,
+        block: Cell,
+        cause: BlockCause,
+        day: i64,
+    ) -> bool {
         todo!()
     }
 
     /// Blocks that are calm ground right now. A day can only be won on calm ground, so this is the list the
     /// scheduler and anything drawing the city both care about.
-    pub fn calm_blocks(&self, plans: &CellSet) -> Vec<Cell> {
+    pub fn calm_blocks(&self, plans: &BlockPlans) -> Vec<Cell> {
         todo!()
     }
 }

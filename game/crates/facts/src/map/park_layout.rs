@@ -18,6 +18,16 @@ pub struct ParkPaths {
 }
 
 impl ParkPaths {
+    /// How far apart the bends of a path are and how far each goes to the side, in px: `(aside, along)`.
+    pub const CURVES: [(i64, i64); 3] = [(24, 72), (56, 112), (104, 152)];
+
+    /// How far the open place reaches from its middle, by its name.
+    pub const PLACES: [(&str, Vec2); 3] = [
+        ("large", Vec2::new(84.0, 60.0)),
+        ("middle", Vec2::new(64.0, 46.0)),
+        ("small", Vec2::new(46.0, 32.0)),
+    ];
+
     /// How far past its rim the round place widens softly into a way, and how wide it is there to each side of the
     /// way's middle.
     pub const WIDENS: f64 = 16.0;
@@ -125,6 +135,12 @@ pub struct ParkLayout {
 }
 
 impl ParkLayout {
+    /// The least playground, in tiles.
+    pub const SMALL: Cell = Cell::new(3, 3);
+
+    /// How wide a way has to stay for her past what stands in a park, in px: her body and four px of air.
+    pub const HER_WAY: f64 = tuning::PLAYER_BODY_RADIUS * 2.0 + 4.0;
+
     /// The park on `tiles` of `grid`, drawn from `number`, with `ways_in` (none for an open park) and its paths of
     /// `style`. Where a playground already lies at `lies` the paths are laid along it instead. `middle` is what
     /// should stand in the open place, one of `ParkThings.FEET`, or nothing.
@@ -132,7 +148,15 @@ impl ParkLayout {
     /// The old default of `style`: `Style.SWINGING`.
     /// The old default of `lies`: `Rect2i()`.
     /// The old default of `middle`: `&""`.
-    pub fn new(grid: &TileGrid, tiles: CellRect, number: i64, ways_in: &[WayIn], style: PathStyle, lies: CellRect, middle: &str) -> Self {
+    pub fn new(
+        grid: &TileGrid,
+        tiles: CellRect,
+        number: i64,
+        ways_in: &[WayIn],
+        style: PathStyle,
+        lies: CellRect,
+        middle: &str,
+    ) -> Self {
         todo!()
     }
 

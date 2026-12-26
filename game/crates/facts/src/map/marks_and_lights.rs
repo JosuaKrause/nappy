@@ -22,6 +22,9 @@ pub struct ChalkMarks {
 }
 
 impl ChalkMarks {
+    /// Half as wide and half as deep as a mark is drawn, in px.
+    pub const HALF_EXTENT: Vec2 = Vec2::new(16.0, 16.0);
+
     pub fn new(map: &CityMap) -> Self {
         todo!()
     }
@@ -64,6 +67,11 @@ pub enum SignalPhase {
 /// the light.
 #[derive(Clone, Debug)]
 pub struct TrafficSignals {
+    /// The junctions with lights standing on them (`has_lights()`), read off the map once: the old class asks the map
+    /// it holds.
+    with_lights: CellSet,
+    /// Every light of the city (`heads()`), read off the map once.
+    heads: Vec<SignalHead>,
     /// Simulated seconds since the day began (`Crowd.start_day()` sets it back to zero).
     elapsed: f64,
     /// Whether the lights have power.
@@ -75,6 +83,13 @@ pub struct TrafficSignals {
 }
 
 impl TrafficSignals {
+    /// Whether whoever comes along a street that runs up the screen (`vertical`), or across it, has to stop at the
+    /// crossroads `junction` now: a light decides it and shows no green. **Amber is not green.** The old `GiveWay.is_red()`,
+    /// which was handed the signals.
+    pub fn is_red(&self, junction: Cell, vertical: bool) -> bool {
+        todo!()
+    }
+
     /// Whether the lights have power (see `_powered`).
     pub fn is_powered(&self) -> bool {
         todo!()
@@ -110,7 +125,7 @@ impl TrafficSignals {
     /// Every head of the city, junction by junction down each street with lights and one to each of `HEADINGS`, but
     /// where the city has no sidewalk under it: what the city draws and what the map's fixtures place the lights by
     /// (`StreetFixturePlan`). A fact about the lattice, as `has_lights()` is.
-    pub fn heads(&self) -> Vec<SignalHead> {
+    pub fn heads(&self) -> &[SignalHead] {
         todo!()
     }
 

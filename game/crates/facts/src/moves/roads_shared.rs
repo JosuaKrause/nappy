@@ -225,7 +225,13 @@ pub struct WayPiece {
 }
 
 impl WayPiece {
-    pub fn new(vehicle: &VehicleFootprint, from: Vec2, heading: Vec2, length: f64, begins: f64) -> Self {
+    pub fn new(
+        vehicle: &VehicleFootprint,
+        from: Vec2,
+        heading: Vec2,
+        length: f64,
+        begins: f64,
+    ) -> Self {
         todo!()
     }
 

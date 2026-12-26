@@ -16,6 +16,9 @@ pub struct Playground {
 }
 
 impl Playground {
+    /// How much ground a child at play takes, in px.
+    pub const CHILDS_ROOM: Vec2 = Vec2::new(14.0, 26.0);
+
     /// The playground on `ground`, in px of the city.
     pub fn new(ground: Rect) -> Self {
         todo!()
@@ -140,6 +143,9 @@ pub struct ParkFurniture {
 }
 
 impl ParkFurniture {
+    /// What the bin beside a bench is called among the things of a park.
+    pub const BIN: &str = "bin";
+
     /// The grass between what is drawn of a bench and what is drawn of anything else.
     pub const ROOM: f64 = 4.0;
 

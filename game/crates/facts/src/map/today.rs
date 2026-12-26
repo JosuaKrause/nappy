@@ -139,7 +139,12 @@ impl Today {
 
     /// Records one body's footprint and the lanes of the road it shuts under `owner`, as `obstruct_tiles()` does
     /// one that is known by its tiles alone.
-    pub fn obstruct_body(&mut self, owner: BodyOwner, tiles_covered: &[Cell], lanes_shut: &ShutLanes) {
+    pub fn obstruct_body(
+        &mut self,
+        owner: BodyOwner,
+        tiles_covered: &[Cell],
+        lanes_shut: &ShutLanes,
+    ) {
         todo!()
     }
 
@@ -197,7 +202,7 @@ impl Today {
     }
 
     /// The one calm area barriers stand around today, or `Vector2i(-1, -1)` (`_fenced_park`).
-    pub fn fenced_park_block(&self) -> Cell {
+    pub fn fenced_park_block(&self) -> Option<Cell> {
         todo!()
     }
 
@@ -258,6 +263,12 @@ pub struct CityNow<'a> {
 }
 
 impl CityNow<'_> {
+    /// Today's calm ground as areas, each with its ground and the streets it is entered from, in the order of
+    /// `Today::calm_blocks_now()`. The old game's `ClosurePlanner.calm_areas()`.
+    pub fn calm_areas(&self) -> Vec<CalmArea> {
+        todo!()
+    }
+
     /// Whether the street segment a tile stands on is held today. False for a tile inside a junction or a block
     /// interior, where `StreetNetwork.segment_containing` names no segment at all.
     pub fn is_held_at(&self, tile: Cell) -> bool {

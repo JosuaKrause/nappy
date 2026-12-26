@@ -8,8 +8,7 @@ use crate::below::*;
 /// each `sidewalk | road | sidewalk` across. A lane is a strip of one of those bands, running the length of a
 /// corridor: a tile of a sidewalk, or half of the road whatever its width (`StreetLane`).
 #[derive(Clone, Debug)]
-pub struct CrowdLanes {
-}
+pub struct CrowdLanes {}
 
 impl CrowdLanes {
     /// How far each footway lane is pushed away from the middle of its own footway, in px. The careful line has to
@@ -22,7 +21,12 @@ impl CrowdLanes {
     /// A precinct has no carriageway between its two footways, so every tile across it is somewhere a person may
     /// be; handed the street's own list, the middle of a pedestrianised street would stay empty, since those tiles
     /// are the carriageway on every other street.
-    pub fn walkable_offsets(map: &CityMap, vertical: bool, index: i64, along_tile: i64) -> Vec<i64> {
+    pub fn walkable_offsets(
+        map: &CityMap,
+        vertical: bool,
+        index: i64,
+        along_tile: i64,
+    ) -> Vec<i64> {
         todo!()
     }
 
@@ -43,7 +47,12 @@ impl CrowdLanes {
     /// so the two lanes of a sidewalk leave a gap between them worth aiming at: the inner lane toward its curb and
     /// the outer one toward the building fronts (`StreetLane.is_inner()`).
     /// Old name: `walker_lane_centre`.
-    pub fn walker_lane_center(street: &StreetSection, index: i64, offset: i64, offsets: &[i64]) -> f64 {
+    pub fn walker_lane_center(
+        street: &StreetSection,
+        index: i64,
+        offset: i64,
+        offsets: &[i64],
+    ) -> f64 {
         todo!()
     }
 
@@ -96,7 +105,13 @@ impl CrowdLanes {
     /// A corridor chosen in proportion to how busy it is, restricted to an inclusive range of corridor indices —
     /// the streets that are actually inside the crowd's field. This is what makes a route decision out of a grid: a
     /// uniform crowd would make every street equally loud, and then there would be nothing to choose between them.
-    pub fn pick_corridor_in_range(rng: &mut Random, map: &CityMap, vertical: bool, range_inclusive: Cell, cars: bool) -> i64 {
+    pub fn pick_corridor_in_range(
+        rng: &mut Random,
+        map: &CityMap,
+        vertical: bool,
+        range_inclusive: Cell,
+        cars: bool,
+    ) -> i64 {
         todo!()
     }
 

@@ -6,8 +6,7 @@ use crate::below::*;
 
 /// Per-tile-type behaviour. The single place that answers "what does this ground do".
 #[derive(Clone, Debug, PartialEq)]
-pub struct Tile {
-}
+pub struct Tile {}
 
 impl Tile {
     pub fn is_walkable(kind: TileType) -> bool {
@@ -81,8 +80,7 @@ pub enum Kind {
 /// tile share nothing worth a common name, and `CityMap`'s guarantees (route redundancy, the doorstep exemption)
 /// have no meaning inside a building with one way through it.
 #[derive(Clone, Debug, PartialEq)]
-pub struct InteriorTile {
-}
+pub struct InteriorTile {}
 
 impl InteriorTile {
     pub fn is_walkable(kind: Kind) -> bool {

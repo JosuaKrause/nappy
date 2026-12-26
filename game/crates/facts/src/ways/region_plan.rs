@@ -1,5 +1,10 @@
 //! The day's walls and doors between the city's regions, and the state of a checkpoint's boom.
 //!
+//! **Cut from the old `region_planner.gd`.** Which region each junction is in is laid while the city is made
+//! (`CityDraft::record_junction_regions()`), and the questions of the regions are the map's (`CityMap::ground_region_of()`,
+//! `boundary_segments()`, `home_region()`, `region_has_calm()`). This is what a *day* makes of them. The bodies here are
+//! as dawn stood them; while she walks, the same bodies are asked for in the `DayPlan`, which holds them too.
+//!
 //! Replaces `src/routes/region_plan.gd`, `src/routes/gate_state.gd`.
 
 use crate::below::*;
@@ -28,7 +33,7 @@ pub struct RegionPlan {
     /// One `GateState` per street door, in the same order as `_doors`: `Crowd` reads this to know where today's
     /// gates are and to raise and lower them; the `checkpoint_gate` `EventPlan` at the same crossing carries the
     /// identical object.
-    gates: Vec<GateId>,
+    gates: Gates,
     /// Where the traffic lights stand that a wall of today stands over, which are not seen today.
     lights_down: Vec<Vec2>,
 }
@@ -65,17 +70,17 @@ impl RegionPlan {
     }
 
     /// The gates of today's street doors, in the order of `door_segments()`.
-    pub fn gates(&self) -> &[GateId] {
-        todo!()
+    pub fn gates(&self) -> &Gates {
+        &self.gates
     }
 
     /// Records `segment` as wall today.
-    pub fn add_wall(&mut self, segment: &Segment) {
+    pub fn add_wall(&mut self, segment: Segment) {
         todo!()
     }
 
     /// Records `segment` as a door today.
-    pub fn add_door(&mut self, segment: &Segment) {
+    pub fn add_door(&mut self, segment: Segment) {
         todo!()
     }
 
@@ -85,28 +90,28 @@ impl RegionPlan {
     }
 
     /// Takes the traffic lights standing at `places` down for the day.
-    pub fn take_down_lights(&self, places: &[Vec2]) {
+    pub fn take_down_lights(&mut self, places: &[Vec2]) {
         todo!()
     }
 
     /// Adds the plan one wall body stands as.
-    pub fn add_wall_plan(&mut self, body: &EventPlan) {
+    pub fn add_wall_plan(&mut self, body: EventPlan) {
         todo!()
     }
 
     /// Adds the plans a wall stands as.
-    pub fn add_wall_plans(&self, bodies: &[EventPlan]) {
+    pub fn add_wall_plans(&mut self, bodies: Vec<EventPlan>) {
         todo!()
     }
 
     /// Adds the plan one door body stands as.
-    pub fn add_door_plan(&mut self, body: &EventPlan) {
+    pub fn add_door_plan(&mut self, body: EventPlan) {
         todo!()
     }
 
     /// Adds the gate of the street door just recorded.
-    pub fn add_gate(&mut self, gate: GateId) {
-        todo!()
+    pub fn add_gate(&mut self, gate: GateState) -> GateId {
+        self.gates.add(gate)
     }
 }
 

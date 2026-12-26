@@ -10,13 +10,13 @@ use crate::below::*;
 #[derive(Clone, Debug)]
 pub enum DayWalk {
     /// A day's own routes.
-    Routes(RouteTree),
+    Routes(Box<RouteTree>),
     /// The escape: one way through the city to the exit, with no choice in it.
-    Escape(EscapeWalk),
+    Escape(Box<EscapeWalk>),
 }
 
 /// The walk of the escape's city: the streets she runs along, from the building to the city's edge.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct EscapeWalk {
     pub streets: Vec<StreetId>,
     /// The ground of the walk.

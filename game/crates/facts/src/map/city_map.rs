@@ -15,9 +15,17 @@ pub type BlockPlans = OrderedMap<Cell, BlockPlan>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PrecinctSpan {
     pub runs_up: bool,
-    pub corridor: i32,
-    pub from_block: i32,
-    pub to_block: i32,
+    pub corridor: i64,
+    pub from_block: i64,
+    pub to_block: i64,
+}
+
+impl PrecinctSpan {
+    /// Whether the precinct crosses the main road `main_road`, which runs up the screen. The old game's
+    /// `CityGenerator.lies_across_the_main_road()`.
+    pub fn lies_across(self, main_road: i64) -> bool {
+        !self.runs_up && self.from_block < main_road && main_road <= self.to_block
+    }
 }
 
 /// The two blocks of the power station and its front door, once the generator has placed it.
@@ -48,7 +56,7 @@ pub struct CityMap {
     size: Cell,
     /// Each tile's `TileType`, by row, as the city is first laid (every block at the start of its arc).
     tiles: Vec<u8>,
-    main_road: i32,
+    main_road: i64,
     home_block: Cell,
     home_rect: CellRect,
     power_station: Option<PowerStation>,
@@ -126,7 +134,7 @@ impl CityMap {
 
     /// Which region the ground of `segment` is in, or none where it is the boundary of two. The old game's
     /// `RegionPlanner.ground_region_of()`, whose answer for none is -1.
-    pub fn ground_region_of(&self, segment: &Segment) -> Option<i32> {
+    pub fn ground_region_of(&self, segment: &Segment) -> Option<i64> {
         todo!()
     }
 
@@ -137,7 +145,25 @@ impl CityMap {
     }
 
     /// The region the home is in. The old game's `RegionPlanner.home_region()`.
-    pub fn home_region(&self) -> i32 {
+    pub fn home_region(&self) -> i64 {
+        todo!()
+    }
+
+    /// The block whose arc makes it the park with the swing of day 12; none where the city plans none. The old game's
+    /// `CityGenerator.swing_park()`.
+    pub fn swing_park(&self) -> Option<Cell> {
+        todo!()
+    }
+
+    /// The three points a street door on `segment` stands its bodies at: a hut on each sidewalk and the gate between
+    /// them, at the end its wall stands (`wall_stands_at_a()`). The old game's `RegionPlanner.door_positions()`.
+    pub fn door_positions(&self, segment: &Segment) -> [Vec2; 3] {
+        todo!()
+    }
+
+    /// Every point a street door could ever stand at, over all the boundary's streets. The old game's
+    /// `MastSites.possible_door_points()`.
+    pub fn possible_door_points(&self) -> Vec<Vec2> {
         todo!()
     }
 
@@ -286,7 +312,7 @@ impl CityMap {
 
     /// Which regions held a calm area when generation drew them, one byte per region, `1` or `0`
     /// (`_region_has_calm`).
-    pub fn region_has_calm(&self) -> &[u8] {
+    pub fn region_has_calm(&self) -> &[bool] {
         todo!()
     }
 

@@ -47,7 +47,16 @@ impl Location {
     /// passes none.
     /// The old default of `kind`: `Kind.SECTION`.
     /// The old default of `whole`: `Rect2i()`.
-    pub fn new(segment: &Segment, section: i64, tiles: CellRect, center: Vec2, view: i64, available: bool, kind: LocationKind, whole: CellRect) -> Self {
+    pub fn new(
+        segment: &Segment,
+        section: i64,
+        tiles: CellRect,
+        center: Vec2,
+        view: View,
+        available: bool,
+        kind: LocationKind,
+        whole: CellRect,
+    ) -> Self {
         todo!()
     }
 

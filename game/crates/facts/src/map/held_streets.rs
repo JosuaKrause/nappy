@@ -76,7 +76,7 @@ impl HeldStreets {
     }
 
     /// Every held segment's key.
-    pub fn keys(&self) -> Vec<Json> {
+    pub fn keys(&self) -> Vec<StreetId> {
         todo!()
     }
 

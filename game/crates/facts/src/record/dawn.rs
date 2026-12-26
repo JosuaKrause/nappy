@@ -34,6 +34,9 @@ pub struct Dawn {
 impl Dawn {
     /// The city and the ground on it; none until both are made.
     pub fn city_now(&self) -> Option<CityNow<'_>> {
-        Some(CityNow { map: self.city.as_deref()?, today: self.today.as_ref()? })
+        Some(CityNow {
+            map: self.city.as_deref()?,
+            today: self.today.as_ref()?,
+        })
     }
 }

@@ -9,7 +9,7 @@ use crate::below::*;
 /// What the manager needs to spawn one instance. An `AHEAD_OF_PLAYER` plan has no position: the day decides that
 /// one more cat is owed and the director decides where, later, out of where the player turns out to walk.
 /// `is_placed()` is the question everything that reasons about geometry has to ask first.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct EventPlan {
     row: Rc<EventDef>,
     /// The row the plan was made with, as its maker handed it: what `_def` is fitted from when the plan's place
@@ -359,7 +359,7 @@ impl EventPlan {
         todo!()
     }
 
-    /// Whether a row is one the zero-cost line has to get past — the reading PLAYTEST-71 settled, stated once here
+    /// Whether a row is one the zero-cost line has to get past, stated once here
     /// and read by every rule in this section. A line along a route is a walk from the doorstep to the calm that
     /// never enters a placed row's reach.
     pub fn counts_against_the_line(&self) -> bool {

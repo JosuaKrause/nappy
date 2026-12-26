@@ -8,7 +8,7 @@ use crate::below::*;
 /// way the body was sited facing, and then handed round: where its center stands, whether it lies down the screen,
 /// whether a vehicle standing still shows its side, the direction its spine lies along, and its pieces where they
 /// stand.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct BodyStance {
     /// The row this stance is of: whether its body drives, how it lies, the pieces it is made of.
     row: EventDef,
@@ -48,7 +48,15 @@ impl BodyStance {
     /// Not asked for directly: `of()` and `of_plan()` are how a stance is made.
     /// The old default of `tile_grid`: `null`.
     /// The old default of `street_lattice`: `null`.
-    pub fn new(row: &EventDef, center: Vec2, vertical: bool, side_on: bool, facing: Vec2, tile_grid: Option<&TileGrid>, street_lattice: Option<&StreetLattice>) -> Self {
+    pub fn new(
+        row: &EventDef,
+        center: Vec2,
+        vertical: bool,
+        side_on: bool,
+        facing: Vec2,
+        tile_grid: Option<&TileGrid>,
+        street_lattice: Option<&StreetLattice>,
+    ) -> Self {
         todo!()
     }
 

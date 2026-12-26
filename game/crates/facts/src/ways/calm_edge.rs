@@ -128,3 +128,15 @@ impl CalmEntrance {
         todo!()
     }
 }
+
+/// Somewhere today can be won: its own ground and the streets it is entered from. The old game's
+/// `ClosurePlanner.CalmArea`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CalmArea {
+    /// The block that anchors it.
+    pub block: Cell,
+    /// Its tiles: what "reachable" is asked about.
+    pub rect: CellRect,
+    /// The streets that open onto it.
+    pub access: Vec<Segment>,
+}

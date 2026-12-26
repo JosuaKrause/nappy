@@ -194,7 +194,7 @@ impl PosterState {
     }
 
     /// Tears the top sheet on `tile` the `tear`th way. Answers whether there was an intact sheet to tear.
-    pub fn tear(&self, tile: Cell, tear_index: i64) -> bool {
+    pub fn tear(&mut self, tile: Cell, tear_index: i64) -> bool {
         todo!()
     }
 

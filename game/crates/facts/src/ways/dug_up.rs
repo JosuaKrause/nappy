@@ -8,7 +8,7 @@ use crate::below::*;
 /// over a trench: its tiles are closed ground to everybody (`CityMap.close_streets()`), and its body stops her
 /// (`City`). It is dug only where it is in nobody's way (`in_the_street()`). An alley or an archway may open on a
 /// closed street between its two barriers, and whoever comes out of it walks there.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct RoadDugUp {
     filling: StreetFillingPicture,
     middle: Vec2,
@@ -48,8 +48,7 @@ impl RoadDugUp {
 /// door's one body on each of the street's bands (`by_bands()`). Arithmetic only: it names no map and no row, and
 /// `SealPlanner` and `RegionPlanner` ask it.
 #[derive(Clone, Debug, PartialEq)]
-pub struct StreetSpread {
-}
+pub struct StreetSpread {}
 
 impl StreetSpread {
     /// The index in `by_bands()`'s answer of the body that stands on the road: the low sidewalk's first, the high

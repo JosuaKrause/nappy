@@ -10,7 +10,8 @@ use crate::below::*;
 pub struct RouteBranch {
     /// The block that anchors the area.
     pub area: Cell,
-    /// Each route as its cells, from the junction beside the home to the area.
+    /// One or two routes, each as its cells from the area to the doorstep: the first is the random walk, the second,
+    /// where the map allowed one, the shortest way that shares none of its ground.
     pub routes: Vec<Vec<Cell>>,
 }
 
@@ -19,17 +20,18 @@ pub struct RouteBranch {
 pub struct GrownRoutes {
     /// In the order they were grown.
     pub branches: Vec<RouteBranch>,
-    /// Each cell on the tree, with the cell before it on the way from home; the first has none.
-    pub parents: OrderedMap<Cell, Option<Cell>>,
-    /// Which branches run through a cell, by their place in `branches`.
-    pub branches_of_cell: OrderedMap<Cell, Vec<i64>>,
-    /// The cells of the stretch from her door to the first junction.
-    pub home_cells: Vec<Cell>,
+    /// Each node on the tree, with the node before it on the way from home; -1 for one with none.
+    pub parents: OrderedMap<i64, i64>,
+    /// Which branches run through a node, by their place in `branches`.
+    pub branches_of_node: OrderedMap<i64, Vec<i64>>,
+    /// The nodes of the home street, where every branch ends.
+    pub home_nodes: Vec<i64>,
     pub home_street: Option<StreetId>,
-    /// The streets the walk runs along, in order.
+    /// The streets the tree touches, in the order of `StreetNetwork::segments()`.
     pub streets: Vec<StreetId>,
-    /// Streets taken into the walk beside the tree: a lesson walk's.
-    pub adopted: Vec<StreetId>,
+    /// The ways taken into the tree beside its own branches, in the order taken,
+    /// each as its cells from its far end toward the doorstep.
+    pub adopted: Vec<Vec<Cell>>,
     /// The tiles of the cells where a route to a park ends.
     pub end_tiles: CellSet,
 }
@@ -41,15 +43,22 @@ pub struct GrownRoutes {
 #[derive(Clone, Debug)]
 pub struct RouteTree {
     grown: GrownRoutes,
-    /// The cells' children, turned round from `parents` once.
-    children: OrderedMap<Cell, Vec<Cell>>,
-    cells: RouteCells,
+    /// The nodes after each node, turned round from `parents` once.
+    children: OrderedMap<i64, Vec<i64>>,
+    grid: Rc<ReachabilityGrid>,
+    /// Her doorstep.
+    start: Vec2,
     corridor: Corridor,
 }
 
 impl RouteTree {
-    /// The routes as the part `routes` found them, over the cells of the map, with the corridor made for them.
-    pub fn grown(grown: GrownRoutes, cells: RouteCells, corridor: Corridor) -> Self {
+    /// The routes as the part `routes` found them, over the grid they grew on, with the corridor made for them.
+    pub fn grown(
+        grown: GrownRoutes,
+        grid: Rc<ReachabilityGrid>,
+        corridor: Corridor,
+        map: &CityMap,
+    ) -> Self {
         todo!()
     }
 
@@ -150,7 +159,7 @@ impl RouteTree {
 
     /// How far off the corridor every reachable node is, counted in grid steps. Zero is on the tree; `Corridor` is
     /// what turns this into the byte-a-tile answer placement actually asks.
-    pub fn node_depths(&self) -> OrderedMap<Cell, i64> {
+    pub fn node_depths(&self) -> OrderedMap<i64, i64> {
         todo!()
     }
 
@@ -209,7 +218,6 @@ pub struct Branch {
     routes: Vec<Vec<Json>>,
 }
 
-
 /// What a probe to one calm area may not step on (`_is_barred()`), as grid nodes: the area's own ground, the cells
 /// of its streets (both sidewalks and the carriageway) and of its edge, and each of its junctions' boxes (node ->
 /// the box's index), with the keys of its streets.
@@ -229,4 +237,3 @@ pub struct AreaBars {
     /// True for the witness (`for_the_run()`): nothing is barred.
     is_open: bool,
 }
-
