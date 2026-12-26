@@ -3,7 +3,8 @@
 //! [`Painter::paint`] goes through a sorted [`DrawList`] once and fills a [`CardWork`], which the shell carries out. **It
 //! decides nothing but how few calls that takes**: what is told apart by a program in the old game (a coat by number, a
 //! halo, light that is added, a glass that shines by itself) is a number of each quad here, so a call ends only where a
-//! seventeenth picture has to be read, or the colors under it are drained. Nothing is made for a picture that is drawn: every buffer is filled anew and keeps its room.
+//! seventeenth picture has to be read, or the colors under it are drained. Nothing is made for a picture that is drawn: every
+//! buffer is filled anew and keeps its room.
 
 mod glass;
 mod lines;

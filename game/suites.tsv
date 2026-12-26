@@ -146,7 +146,7 @@ test_door_clearance_rule.gd	15	4	street-judge	-	carried over	Nothing is placed w
 test_door_opening.gd	213	24	day-flow	-	without the tree	Her street door opens, holds her for a beat, lets her out and shuts in the first picture she is clear of it.
 test_door_step_out.gd	121	20	day-flow	-	without the tree	The game walks her down out of her door, turns her to the route's way and hands her back.
 test_doorstep_hold.gd	40	8	day-flow	-	carried over	The ground below her door is kept from the crowd while she stands on it and given back once when she leaves.
-test_draw_layers.gd	282	35	paint	event-looks	check of the Rust	Everything drawn sits on its layer in the reason's order and long footprints sort by slices at their feet; the scan for a stray z_index is Godot's.
+test_draw_layers.gd	282	35	paint	event-looks	check of the Rust	Everything drawn sits on its layer in the reason's order and long footprints sort by slices at their feet; the scan for a stray z_index is Godot's. Carried: `paint/src/layer/tests.rs`, `paint/src/looks/tests.rs`. Owed by `event-looks`: a spread is drawn in slices over its body's run.
 test_drawn_step.gd	34	7	base	figures	without the tree	A figure's stride counts the ground covered and is drawn between two steps, so its legs neither jump nor slide. Carried: `base/src/drawn_step/tests.rs`. How far into a tick the engine draws a body is Godot's and is not carried.
 test_drawn_view.gd	352	38	ports	crowd,figures,screens	without the tree	Nothing off screen is redrawn, and every warning cue is back on the frame it can be seen.
 test_dropping_arm.gd	38	6	resistance	the-cordon	carried over	The arm drops a cordon pole and has the next one ready by the next place, staying empty after the last.
@@ -235,11 +235,11 @@ test_ground_layers.gd	124	15	bake	atlas-and-ground	carried over	The one ground s
 test_ground_paving.gd	270	26	atlas-and-ground	city-making	carried over	Crosswalk bars, curbs and road lines lie whole on their tiles on roads of every width.
 test_ground_pieces.gd	24	4	atlas-and-ground	-	carried over	Every kind of ground has a floor picture, and a route's tinted curb is paved as the curb it tints.
 test_ground_rule.gd	28	10	base	facts	carried over	Each kind of length is shortened by its own share, and an unknown setting is refused by name. Carried: `base/src/ground_rule/tests.rs`. Owed by `facts`: a map hands out its lattice's rule.
-test_ground_shadow.gd	190	32	shadows	paint	without the tree	An object's contact shadow is drawn on the shadow layer and redrawn only when what casts it changes.
+test_ground_shadow.gd	190	32	shadows	paint	without the tree	An object's contact shadow is drawn on the shadow layer and redrawn only when what casts it changes. Carried: `paint/src/looks/tests.rs`, the shadow's layer and its eight ways. Owed by `shadows`: what casts which shadow.
 test_ground_tiles.gd	57	4	city-dressing	atlas-and-ground	carried over	Each sidewalk tile's curb is that of its own street, and cracks keep off painted road.
 test_halo.gd	1111	109	screens	crowd,an-event,the-event-manager,her	without the tree	Only the loudest live sources in reach join the halo, with shares that decay and add up to what the bar gained.
-test_halo_behind.gd	62	4	paint	an-event,event-looks	without the tree	A crash's rim sits behind its cars and is given back when its slices go.
-test_harbor_water.gd	169	21	water-and-edge	-	without the tree	The harbor's water in her view is never missing at any frame rate, is drawn a part a frame and only while seen, and its waves join round the wall without a seam.
+test_halo_behind.gd	62	4	paint	an-event,event-looks	without the tree	A crash's rim sits behind its cars and is given back when its slices go. Carried: `paint/src/layer/tests.rs`, `paint/src/looks/tests.rs`.
+test_harbor_water.gd	169	21	water-and-edge	-	without the tree	The harbor's water in her view is never missing at any frame rate, is drawn a part a frame and only while seen, and its waves join round the wall without a seam. Carried: `painter/src/water/tests.rs`.
 test_heaps_in_the_city.gd	32	7	city-dressing	street-things	without the tree	A large garbage heap's tiles are on the map's solid ground while it stands and off it when it goes.
 test_heat.gd	659	94	rows	an-event,her,street-judge	without the tree	Every row stays fair at every step of the heat the resistance adds, and the patrol, raid and roadblock turn harsher at their thresholds. Carried: the cases about rows alone, in `rows`. Owed by `an-event`: the patrol and the vans as live events, patrolling, stopping, letting men out and streaming.
 test_held_ground.gd	19	4	crowd	-	carried over	A hold keeps off the crowd's cars everything that could drive into its area.
@@ -306,7 +306,7 @@ test_one_notice_rule.gd	21	5	street-judge	-	carried over	No two waiting rows not
 test_one_sidewalk_open_rule.gd	160	24	street-judge	-	carried over	No street of her routes has both sidewalks closed by what a draw put there.
 test_opening_shot.gd	386	47	day-flow	routes,crowd	without the tree	Day 1's camera goes from the park along the tutorial route to her door and hands the view back.
 test_orientation.gd	293	37	controls	screens	browser	A portrait touch window turns the whole view and every button and touch turns with it.
-test_overhangs.gd	32	6	paint	houses,crowd	carried over	What is under an overhang is marked as under it, and a car in the dark there is hidden until its near end is out.
+test_overhangs.gd	32	6	paint	houses,crowd	carried over	What is under an overhang is marked as under it, and a car in the dark there is hidden until its near end is out. Carried: `paint/src/looks/tests.rs`. Owed by `crowd`: a car's foremost point, so that it is seen from its nose on.
 test_pan_timetable.gd	86	8	figures	crowd,day-flow	carried over	The cars of the opening camera's way are laid out beforehand, fill the picture and are each handed out once.
 test_park_cordon.gd	1238	94	the-cordon	resistance,finding-the-way,an-event	without the tree	Day 12's park is closed by police walking in from out of sight, leaving a last gap that reaches home.
 test_park_cordon_ground.gd	89	13	the-cordon	-	carried over	The cordon's last gap is chosen from a sweep outside the park, asked of the held walk field.
@@ -444,11 +444,11 @@ test_scenery_animation.gd	266	26	houses	picture-tables	without the tree	Rotors a
 test_scenery_ground.gd	70	6	atlas-and-ground	-	without the tree	Every ground tile fills the rectangle the map gives it, and a view asks only for the regions it covers.
 test_scenery_region.gd	185	19	atlas-and-ground	-	without the tree	A region of ground of uneven tiles is drawn with no gap, nothing twice and its pictures unscaled.
 test_scenery_residency.gd	753	89	atlas-and-ground	houses,frame-figures	without the tree	What is drawn near the view is built the same each time it comes back and takes no random draw from the game.
-test_scenery_water.gd	28	2	atlas-and-ground	water-and-edge	without the tree	An open water cell is drawn in parts cut where it crosses the water picture's edge.
+test_scenery_water.gd	28	2	atlas-and-ground	water-and-edge	without the tree	An open water cell is drawn in parts cut where it crosses the water picture's edge. Carried: `paint/src/harbor/tests.rs`.
 test_scheduler_mouse_piles.gd	40	2	dawn-phases	city-dressing,dawn-draws	carried over	The alley mouse stands beside a garbage pile more often than alley ground alone would put it.
 test_scratch_canvas.gd	13	1	text-and-menus	-	gone	Opens items on Godot's rendering server and leaves their freeing to its leak warning, a fact of the engine alone.
 test_scripted_phase.gd	140	11	dawn-phases	dawn-draws	carried over	A scripted row draws an open location by weight and passes over one that takes nothing.
-test_sea_wall_splash.gd	30	5	water-and-edge	-	without the tree	The water splashed up the sea wall lies at the foot of the wall's cells.
+test_sea_wall_splash.gd	30	5	water-and-edge	-	without the tree	The water splashed up the sea wall lies at the foot of the wall's cells. Carried: `paint/src/harbor/tests.rs`, `painter/src/tests.rs`.
 test_seals.gd	2340	189	seals	routes,closures-and-regions,street-judge	carried over	Every street off the day's routes carries a seal, and no seal cuts her way or stands on the routes, doorstep or main road.
 test_seeded_order.gd	47	6	base	-	carried over	An order drawn from names is even across streets and corners and the same every time. Carried: `base/src/seeded_order/tests.rs`.
 test_seen_things.gd	669	95	hints	an-event,picture-tables,event-looks	carried over	A thing ahead is named once, only when wholly in view, by the case it is to her way.
@@ -457,7 +457,7 @@ test_sent_rows_keep_to_the_road.gd	530	7	an-event	closures-and-regions,her,the-e
 test_sentence_lines.gd	143	11	text-and-menus	screens	carried over	A screen's prose breaks only between sentences and only where it must, never at a decimal or a clock.
 test_sentence_lines_render.gd	89	2	text-and-menus	screens	without the tree	A screen's text is drawn on exactly the lines it was broken into, none wrapped again.
 test_set_off_watch.gd	238	29	the-event-manager	her,an-event	carried over	A step onto a set-off place sends the masked man or raises an explosion's badge, which waits while it could be seen.
-test_shade_area.gd	66	10	shadows	-	carried over	A patch of shade darkens no spot twice, whatever is laid on it or cut from it.
+test_shade_area.gd	66	10	shadows	-	carried over	A patch of shade darkens no spot twice, whatever is laid on it or cut from it. Carried: `paint/src/shade/tests.rs`.
 test_shapes.gd	494	111	base	slide,shadows,rows,seals,crowd,an-event	without the tree	One shape per object gives both its solid body and its shadow, with reach and distance computed alike. Carried: `base/src/ground_shape/tests.rs`, and the catalogue's rows against their shapes in `rows`. Owed: the sealed candidates against their shapes, by `seals`; the body in the world, the hard seal, the building's body and the car's strike box, by the parts that stop her, the events and the cars; the shadow picture, by `shadows`. The engine's collision resource is not carried.
 test_shared_bag.gd	108	14	base	dawn-draws	carried over	A marble bag that stands in several bags is one bag wherever it is drawn from. Carried: `base/src/marble_bag/tests.rs`. A bag as a marble of another, which no caller does, is not carried.
 test_shared_ground_rule.gd	114	15	street-judge	dawn-phases	carried over	No row is put down within the spacing of what stands or in the end of a parked vehicle.
