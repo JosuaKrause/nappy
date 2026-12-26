@@ -55,12 +55,25 @@ impl Color {
 
     /// `share` of the way to `other`, the share narrowed first.
     pub fn lerp(self, other: Self, share: f64) -> Self {
-        todo!()
+        let share = share as f32;
+        let part = |from: f32, to: f32| from + (to - from) * share;
+        Self {
+            r: part(self.r, other.r),
+            g: part(self.g, other.g),
+            b: part(self.b, other.b),
+            a: part(self.a, other.a),
+        }
     }
 
     /// Each part but the last taken down by `share` of itself.
     pub fn darkened(self, share: f64) -> Self {
-        todo!()
+        let left = 1.0 - share as f32;
+        Self {
+            r: self.r * left,
+            g: self.g * left,
+            b: self.b * left,
+            a: self.a,
+        }
     }
 
     /// The same color, `a` solid.
