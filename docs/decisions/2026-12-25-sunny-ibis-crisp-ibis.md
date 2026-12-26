@@ -5,7 +5,9 @@
 five seconds. An event now states to that projection the distance its field is zero beyond
 (`EventExcitement._silent_from_where_it_stands()`: `EventDef.silent_beyond()`), and is not sampled where she and
 it, each on its present course, never come that near. A crowd body already did this. The same method serves the
-present rate, so the flock and leaving exemptions are written once. A flock and a leaving event are always sampled.
+present rate, so the flock and leaving exemptions are written once. A flock is always sampled in the projection; a
+leaving event is never sampled there (`EventExcitement._projects()` answers false for it, before the skip is asked).
+The present rate works the field of both out.
 
 **Why nothing seen changes.** The distance is the row's and does not move with intensity, pulse, swell, phase or
 speed, and the projection itself holds the thing's present rate and course: a row quiet or still now is projected
