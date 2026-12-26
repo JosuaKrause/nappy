@@ -396,7 +396,8 @@ the fire, its own `aftermath.calls_in()` calls the `fire_truck` in from off scre
 day does, and the engine comes along the street from the west and parks before the fire for the
 rest of the day, in the lane it comes down, here the far one from the fire.
 The scripted walk stands after seeing the fire until the engine drives into view, then retreats
-north and returns south to watch it parked from the sidewalk. It manages the ordinary noise
+north up the roadway of the street running up and comes back south to watch it parked from there,
+just above that street's crosswalk. It manages the ordinary noise
 exposure by walking away; standing beside the engine remains dangerous.
 
 ## Construction schema

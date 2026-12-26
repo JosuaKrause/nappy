@@ -312,6 +312,9 @@ explain, and before changing the runner or its fixtures.
 - **Which part of the local run a builder owes** ("What runs where"), everything only where every suite
   loads what changed because it takes longer than about 15 minutes, is the orchestrator's rule
   (snowy-elk). The player's words are that builders can verify locally.
+- **That a change which moves where anything is at a given moment owes `tools/scene-recipes.sh`**
+  ("What runs where"), and that this hand run is enough, with no CI job that plays the scenes, are the
+  builder's proposal (tall-chipmunk).
 - **That a check of how fast something ran asserts its bound only where `CI=true` and prints its
   time otherwise, that a new one does the same, and that each script does it through one helper**
   ("What each one cannot see") are the filer's proposal, open to the player's correction
