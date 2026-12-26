@@ -165,3 +165,11 @@ fn a_reset_forgets_where_she_settled() {
     settled.reset();
     assert_eq!(settled, SettledState::new());
 }
+
+#[test]
+fn a_tick_counted_is_one_and_its_seconds_are_reckoned_in_64_bits() {
+    let mut header = RunHeader::new();
+    header.count_a_play_tick();
+    assert_eq!(header.play_ticks(), 1);
+    assert_eq!(header.play_seconds(), 1.0 / 30.0);
+}

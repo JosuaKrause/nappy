@@ -405,3 +405,14 @@ fn a_run_written_as_a_result_is_read_back_and_a_fault_is_named() {
         "value.data"
     );
 }
+
+#[test]
+fn a_new_run_has_not_joined_the_resistance() {
+    assert!(!RunState::new().has_joined_resistance());
+}
+
+/// A time just short of a minute is short of it in 64 bits, and a whole minute in 32.
+#[test]
+fn a_countdown_is_reckoned_in_64_bits() {
+    assert_eq!(RunState::format_clock_hundredths(59.999_998_5), "0:59.99");
+}
