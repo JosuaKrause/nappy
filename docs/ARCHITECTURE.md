@@ -8,6 +8,7 @@ Godot 4.7, GDScript. 2D scene tree with y-sorting for the 2.5D look.
 project.godot
 icon.png
 docs/                     design documentation (this folder)
+game/                     the new game in Rust, which nothing here reads (game/README.md)
 scenes/
   main.tscn               root: takes the run off the `Sitting`, holds World + HUD
   world/city.tscn         generated city container
