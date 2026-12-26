@@ -165,6 +165,16 @@ func front_places(name: String, of: FrontPlaces) -> Array[String]:
 	return [_named(name, _list(of._feet, _place))]
 
 
+## `FALLS_FORM`: the walls that can fall into each street, in the order they were added.
+func falls(of: FallPlaces) -> Array[String]:
+	return [_named("streets", _pairs(of._by_street, _street, func(here: Array) -> String: return _list(here, _wall_fall)))]
+
+
+## `FALLEN_FORM`: the walls that lie in the streets today, in the order they fell.
+func fallen(of: Array[WallFall]) -> Array[String]:
+	return [_named("walls", _list(of, _wall_fall))]
+
+
 ## `LOCATIONS_FORM`: the day's locations as dawn left them, before a unit draws, with what a draw is handed beside them.
 ## `plans` are the day's plans, the list a location's and a draw's plans are named by, by their places in it.
 func locations(of: Array[Location], draw: UnitDraw, plans: Array[EventPlan], day_seed: int) -> Array[String]:
@@ -264,6 +274,17 @@ func dressing(kept_free: Array[Rect2], kept_open: Array[Rect2], sacks: Array, li
 
 
 # --------------------------------------------------------------------- pieces ---
+
+## `FALL_FORM`.
+func _wall_fall(fall: WallFall) -> String:
+	return "{%s}" % ",".join([
+		_named("lot", _cells(fall.lot_of_the_house())),
+		_named("side", _text(str(WallFall.Wall.find_key(fall.side())))),
+		_named("middle", _place(fall.middle())),
+		_named("floors", _whole(fall.floors())),
+		_named("bricks", _whole(fall.bricks())),
+	])
+
 
 ## `LOCATION_FORM`.
 func _location(location: Location, plans: Array[EventPlan]) -> String:

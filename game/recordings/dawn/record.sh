@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Records the old game's dawns (the city, the ground at three moments, the lesson walk, the routes, the houses' doors
-# and windows, the region's walls, the fire streets, the closures, the day's plan, its units' draws, what lies on the
-# streets and the run) as files in the forms of the crate `facts`.
+# and windows, the region's walls, the fire streets, the closures, the walls that can fall and that did, the day's plan,
+# its units' draws, what lies on the streets and the run) as files in the forms of the crate `facts`.
 #
 #   game/recordings/dawn/record.sh small             # the small set, checked in beside the tests of `facts`
 #   game/recordings/dawn/record.sh large <folder>    # the large set into a folder outside the repository
@@ -47,7 +47,8 @@ record() {
     mkdir -p "$into"
     if ! "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/dawn/record.gd -- \
             "$set_name" "$into" --no-save >"$log" 2>&1 || grep -qE '^(SCRIPT )?ERROR' "$log"; then
-        grep -E -A4 'ERROR|FAULT' "$log" | head -60 >&2
+        # `head` closing the pipe early fails the line under `pipefail`, which must not end the script here.
+        grep -E -A4 'ERROR|FAULT' "$log" | head -60 >&2 || true
         echo "record.sh: the recording failed" >&2
         exit 1
     fi

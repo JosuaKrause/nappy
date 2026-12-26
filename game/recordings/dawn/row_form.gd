@@ -71,7 +71,11 @@ func _change(start: EventDef, declared: EventDef) -> Dictionary:
 		"as_wide_as": null,
 		"spans_the_road": false,
 		"vehicle": null,
+		"heap": null,
 	}
+	# A fallen front's heap is the only body named after the wall that fell, which the seals choose.
+	if to._loops_as != from._loops_as and to._loops_as != &"":
+		change["heap"] = to._loops_as
 	var shape := to.ground_shape()
 	var reshaped := shape != null and not shape.is_rect() and not shape.is_segment() \
 			and _difference(shape, from.ground_shape(), "") != ""
@@ -92,6 +96,11 @@ func _remade(start: EventDef, change: Dictionary) -> EventDef:
 	var leaves_nothing: bool = change["leaves_nothing"]
 	var sides: Array[int] = change["guard_sides"]
 	var body := start.body()
+	# Built only where the name differs, so that the catalogue's own row is answered as it is.
+	if change["heap"] != null:
+		var heap: StringName = change["heap"]
+		var lattice := start.lattice()
+		body = BodySpec.filling_a_street(heap, lattice.across().width_px(), lattice.up().width_px()).walked_round().parked()
 	if change["point"] != null:
 		var radius: float = change["point"]
 		body = body.reshaped(GroundShape.point(radius))
@@ -130,6 +139,8 @@ func _fields(file: RefCounted, id: String, level: int, of_the_day: bool, change:
 		file.call("_named", "spans_the_road", file.call("_yes", spans)),
 		file.call("_named", "vehicle",
 				file.call("_text", str(change["vehicle"])) if change["vehicle"] != null else "null"),
+		file.call("_named", "heap",
+				file.call("_text", str(change["heap"])) if change["heap"] != null else "null"),
 	]
 	return [
 		file.call("_named", "id", file.call("_text", id)),

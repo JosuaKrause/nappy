@@ -52,7 +52,8 @@ func _large_runs() -> Array[Array]:
 
 ## The runs of the small set, two of the large one's: each plays up to the last day it writes, as the large set does.
 ## The days are picked to hold a lesson walk (1 and 2), streets a house may burn on (3), a park's fence with the
-## region's walls (11, with a fallen tree and a cordon on the second run) and a day after a mast is silenced (13).
+## region's walls (11, with a fallen tree and a cordon on the second run), a day after a mast is silenced (13) and fallen
+## house fronts (11 and 13).
 func _small_runs() -> Array[Array]:
 	return [
 		[FIRST_SEED, {}, [1, 3, 11] as Array[int], "all"],

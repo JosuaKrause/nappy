@@ -4,12 +4,12 @@ extends RefCounted
 ## `DayDirector` and ended as a day won, so the next dawn is made from what the run has done: the steps she touched,
 ## the calm ground she settled on, the one-shots it spent and the marks its events left.
 ##
-## Each result is written where the next one reads it, not at the end of the day. Five stand-ins of the game's own
+## Each result is written where the next one reads it, not at the end of the day. Six stand-ins of the game's own
 ## classes are what look in, each doing what its class does and saying that it was asked: the tutorial's walks (asked
 ## once the ground is repainted), the day's streets (told the routes, the region, the fires and the closures, and asked
 ## for the fire streets before and after the seals), the day planner (which answers the day's plan), the bags of the
-## day's units (asked as each unit starts its draw) and the listener told of each row put down (asked before the
-## garbage makes way for it).
+## day's units (asked as each unit starts its draw), the city's fronts (asked for the walls that can fall, and told which
+## fell) and the listener told of each row put down (asked before the garbage makes way for it).
 ##
 ## **Every unit of a day is drawn at its start**, since the stream radius is without end, in the order a walk would take
 ## them in were she everywhere at once. What each unit draws is the same in whatever order (`UnitDraw`).
@@ -73,6 +73,22 @@ class Bags extends UnitBags:
 		return inner.bag_for(unit)
 
 
+class Fronts extends CityFronts:
+	var on_falls := Callable()
+	var on_fallen := Callable()
+
+	## Overrides CityFronts.falls.
+	func falls() -> FallPlaces:
+		var found := super()
+		on_falls.call(found)
+		return found
+
+	## Overrides CityFronts.show_the_fallen.
+	func show_the_fallen(fallen: Array[WallFall]) -> void:
+		on_fallen.call(fallen)
+		super(fallen)
+
+
 ## The city that stands, answered as the day's world, she put down where `main` puts her: just out of her door.
 class Standing extends DayWorldSource:
 	var city: City
@@ -117,6 +133,9 @@ var _rows: RowForm
 var _file: DawnFile
 var _planning := false
 var _fire_asks := 0
+## How often the planner asked for the walls that can fall, and said which fell.
+var _fall_asks := 0
+var _fall_shows := 0
 ## The day's plan while its units draw, and null where the day's files are not written.
 var _plan: DayPlanner.Plan
 ## The houses' doors and upper windows as the region plan was handed them.
@@ -181,6 +200,7 @@ func open(tree: SceneTree, folder: String, seed_value: int, asked: Dictionary, w
 	_city.use_tutorial_walks(walks)
 	_host.add_child(_city)
 	_city.build(rows, _map)
+	_look_at_the_fronts()
 
 	var builder := SimulationBuilder.new(rows)
 	builder.equip(trace, atlas, timing)
@@ -246,6 +266,22 @@ func open(tree: SceneTree, folder: String, seed_value: int, asked: Dictionary, w
 	_standing.baby = _baby
 
 
+## Puts the recorder's fronts in the place of the city's, over the same buildings and door, before anything is handed
+## them.
+func _look_at_the_fronts() -> void:
+	var stood := _city.fronts()
+	var looking := Fronts.new()
+	looking._buildings = stood._buildings
+	looking._home_door = stood._home_door
+	looking._door_x_range = stood._door_x_range
+	looking._map = stood._map
+	looking._run = stood._run
+	looking._trace = stood._trace
+	looking.on_falls = _on_falls_asked
+	looking.on_fallen = _on_walls_fallen
+	_city._fronts = looking
+
+
 ## Takes the run through day `day`: starts it as the game starts one, touches what the policy has her touch, settles
 ## her on calm ground, ends the day as won and lets one frame pass, which frees what was let go.
 func play(day: int) -> void:
@@ -283,7 +319,10 @@ func close() -> void:
 
 ## The faults of the rows' form, which stop the recording as a run's own do.
 func row_faults() -> Array[String]:
-	return _rows.fault() if _rows != null else []
+	var found: Array[String] = []
+	for fault: String in (_rows.fault() if _rows != null else [] as Array[String]):
+		found.append("seed %d %s" % [_seed, fault])
+	return found
 
 
 # ------------------------------------------------------------------- what looks in ---
@@ -319,9 +358,31 @@ func _on_streets_begun() -> void:
 func _on_planning_starts() -> void:
 	_planning = true
 	_fire_asks = 0
+	_fall_asks = 0
+	_fall_shows = 0
 	var fronts := _city.fronts()
 	if _fronts_handed != [fronts.house_doors()._feet, fronts.upper_windows()._feet]:
 		faults.append("seed %d day %d: the seals are handed other doors or windows than the region plan" % [_seed, _day])
+
+
+## The walls that can fall, as the seals are handed them and before one is let fall.
+func _on_falls_asked(falls: FallPlaces) -> void:
+	_fall_asks += 1
+	_record("falls", _file.falls(falls))
+	_count("days a wall may fall")
+
+
+## Which walls the seals let fall, as the houses are told. A day no front may fall on has the planner ask for no walls
+## and hand the seals none.
+func _on_walls_fallen(fallen: Array[WallFall]) -> void:
+	_fall_shows += 1
+	if _fall_asks == 0:
+		_record("falls", _file.falls(FallPlaces.new()))
+	_record("fallen", _file.fallen(fallen))
+	if not fallen.is_empty():
+		_count("days with a fallen wall")
+	for fall in fallen:
+		_count("fallen wall %s" % WallFall.Wall.find_key(fall.side()))
 
 
 func _on_fire_streets_asked() -> void:
@@ -336,6 +397,9 @@ func _on_fire_streets_asked() -> void:
 
 func _on_planned(plan: DayPlanner.Plan, day_seed: int) -> void:
 	_planning = false
+	if _fall_asks > 1 or _fall_shows != 1:
+		faults.append("seed %d day %d: the walls that can fall were asked for %d times and the fallen told %d times"
+				% [_seed, _day, _fall_asks, _fall_shows])
 	if _fire_asks != 2:
 		faults.append("seed %d day %d: the planner asked for the fire streets %d times, not twice"
 				% [_seed, _day, _fire_asks])

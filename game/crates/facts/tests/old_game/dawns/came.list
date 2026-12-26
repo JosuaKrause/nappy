@@ -7,19 +7,24 @@ closure PARK 8
 closure ROADWORKS 1
 closure RUBBLE 2
 days a house may burn 1
+days a wall may fall 3
+days with a fallen wall 3
 days with a region door 3
 days with a region wall 3
+fallen wall NORTH 4
+fallen wall SOUTH 4
+fallen wall WEST 3
 lesson walks 2
-sacks and heaps 2547
-seal barricade 11
-seal burnt_out_car 174
-seal burst_water_main 93
+sacks and heaps 2525
+seal barricade 14
+seal burnt_out_car 204
+seal burst_water_main 99
 seal cafe_tables 159
 seal car_accident 55
-seal collapsed_frontage 24
+seal collapsed_frontage 11
 seal construction 137
 seal delivery_van 125
-seal fallen_tree 7
+seal fallen_tree 8
 seal market_stall 202
 seal moving_van 171
 seal scaffolding 63

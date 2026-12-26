@@ -34,6 +34,9 @@ classes, and change nothing of it.
   tree pits, which the repaint clears none of; `today-closed` still holds its soft seals and its seals' tree pits.
 - `house-doors` and `upper-windows` are what the houses say once they stand, as the walls and doors and the seals are
   handed them.
+- `falls` is every wall that can fall into each street, as the standing houses offer them to the seals, and empty on a
+  day no front may fall on, when the old game does not ask the houses. `fallen` is the walls the seals let fall, which
+  the houses are then shown without; their heaps are the seals of `day-plan` whose row's `heap` names them.
 - `locations` is what the draw of the day's units starts from. `draws` is every unit's draw: the recorder's walk has no
   end to its reach, so all of them draw as the day starts. A unit's rows are the same in whatever order they draw.
 - `dressing` is what lies on the city once the day is planned and every unit drawn. The plans it gives way to are the
@@ -44,10 +47,13 @@ classes, and change nothing of it.
   settles on calm ground and goes home. Nothing ticks, and every event of a day is put in the world at its start, which
   is where a mark on the city is left.
 
-**What of a dawn has no file of its own.** `seals`: its answer is the plans of `day-plan` that are seals. `street-judge`
+**What of a dawn has no file of its own.** `seals`: its answer is the plans of `day-plan` that are seals, and `fallen`.
+`street-judge`
 and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
-`day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written.
+`day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
+escape's dawn, whose seals are handed the walls that can fall too: no run here goes past the last day. The crossing of
+the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the

@@ -8,7 +8,7 @@ use super::{Form, FormField, Written as W};
 pub const TODAY_MOMENTS: [&str; 3] = ["today-painted", "today-closed", "today-sealed"];
 
 /// Every form a file is written in, in the order of the chain.
-pub const RESULTS: [&Form; 15] = [
+pub const RESULTS: [&Form; 17] = [
     &CITY_FORM,
     &TAGS_FORM,
     &TODAY_FORM,
@@ -19,6 +19,8 @@ pub const RESULTS: [&Form; 15] = [
     &REGION_PLAN_FORM,
     &FIRES_FORM,
     &CLOSURES_FORM,
+    &FALLS_FORM,
+    &FALLEN_FORM,
     &DAY_PLAN_FORM,
     &LOCATIONS_FORM,
     &DRAWS_FORM,
@@ -390,6 +392,11 @@ pub const BODY_CHANGE_FORM: Form = Form {
             W::Maybe(&W::Text),
             "the one of vehicles(), where the catalogue's row may be any of several: a car of a row of burnt-out cars; null where they are the same",
         ),
+        field(
+            "heap",
+            W::Maybe(&W::Text),
+            "the name filling_a_street() was handed where _loops_as is not the catalogue's, a fallen front's heap (WallFall.heap()); the body is then that of filling_a_street(), walked_round() and parked(); null elsewhere",
+        ),
     ],
 };
 
@@ -544,6 +551,43 @@ pub const CLOSURES_FORM: Form = Form {
         "closures",
         W::List(&W::Of(&CLOSURE_FORM)),
         "closures()",
+    )],
+};
+
+/// One wall that can fall into a street (`rows::WallFall`).
+pub const FALL_FORM: Form = Form {
+    name: "fall",
+    old: "WallFall",
+    fields: &[
+        field("lot", W::Tiles, "lot_of_the_house()"),
+        field("side", W::Named("WallFall.Wall"), "side()"),
+        field("middle", W::Place, "middle()"),
+        field("floors", W::Whole, "floors()"),
+        field("bricks", W::Whole, "bricks()"),
+    ],
+};
+
+/// The walls that can fall today, which the seals are handed: asked of the houses that stand, and none on a day no
+/// front may fall on. Each street's walls are in the order they were added, which is part of the order they are tried
+/// in.
+pub const FALLS_FORM: Form = Form {
+    name: "falls",
+    old: "FallPlaces",
+    fields: &[field(
+        "streets",
+        W::Pairs(&W::Street, &W::List(&W::Of(&FALL_FORM))),
+        "_by_street, from CityFronts.falls()",
+    )],
+};
+
+/// The walls the seals let fall, in the order they fell, which the houses are then told.
+pub const FALLEN_FORM: Form = Form {
+    name: "fallen",
+    old: "FallPlaces",
+    fields: &[field(
+        "walls",
+        W::List(&W::Of(&FALL_FORM)),
+        "fallen(), as CityFronts.show_the_fallen() is handed it",
     )],
 };
 

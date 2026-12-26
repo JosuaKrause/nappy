@@ -12,8 +12,9 @@
 //! | `fires` | `today-painted`, the routes, the walls and doors | `closures-and-regions` | `FireStreets` |
 //! | `closures` | `today-painted` and all of the above | `closures-and-regions` | `Vec<RoadClosure>` |
 //! | `today-closed` | the closures taken out, their streets, the walls', the doors' and the home's held | `Today`, here | `Today` |
-//! | (no file: asked of the houses that stand) the walls that can fall | the city, on a day that may have a fallen front | `houses` | `FallPlaces` |
-//! | (no file: in the day's plan) the seals | `today-closed`, the houses' doors and windows, all of the above | `seals` | plans in the `DayPlan`, and which walls fell in the `FallPlaces` |
+//! | `falls` | the city's buildings as the day dresses them, on a day that may have a fallen front | `houses` | `FallPlaces` |
+//! | (no file: in the day's plan) the seals | `today-closed`, the houses' doors and windows, the walls that can fall, all of the above | `seals` | plans in the `DayPlan` |
+//! | `fallen` | the same, as the seals are laid | `seals` | `FallPlaces::fallen()` |
 //! | `today-sealed` | the seals' streets held, their soft tiles marked | `Today`, here | `Today` |
 //! | `day-plan` | `today-sealed` and all of the above, the resistance's wishes | `dawn-phases` | `DayPlan` |
 //! | `locations` | the day's plan as dawn answers it | `dawn-phases` | `plan::Location`, one each |
