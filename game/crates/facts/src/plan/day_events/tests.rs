@@ -49,6 +49,23 @@ fn what_stood_before_the_rows_and_what_the_run_left_spoil_nothing() {
 }
 
 #[test]
+fn rows_added_together_stand_in_their_order_and_spoil_as_each_would_alone() {
+    let mut events = DayEvents::over(calm(&[]), Vec::new());
+    events.add_all(vec![
+        a_plan("busker", Vec2::new(1310.0, 1100.0)),
+        a_plan("busker", Vec2::new(2500.0, 2500.0)),
+        a_plan("busker", Vec2::new(1100.0, 1100.0)),
+    ]);
+    let places: Vec<Vec2> = events
+        .placements()
+        .iter()
+        .map(EventPlan::placed_at)
+        .collect();
+    assert_eq!(places[1], Vec2::new(2500.0, 2500.0));
+    assert_eq!(events.spoilers_of(NEAR), [PlanId(0), PlanId(2)]);
+}
+
+#[test]
 fn a_calm_area_she_settled_in_is_no_unused_ground() {
     let calm = calm(&[NEAR, Cell::new(9, 9)]);
     assert_eq!(calm.unused_ground(), [calm.ground_of(FAR)]);

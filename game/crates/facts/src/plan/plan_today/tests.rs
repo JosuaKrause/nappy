@@ -102,3 +102,45 @@ fn a_beat_is_asked_for_its_noise_every_half_tile() {
     assert!(plan.is_loud_on(beside(13.0)));
     assert!(!plan.is_loud_on(beside(19.5)));
 }
+
+#[test]
+fn streaming_does_not_look_for_an_event_that_comes_where_she_stands() {
+    let mut comes = a_plan("busker", HERE);
+    comes.come_where_she_stands();
+    let today = PlanToday::of(&comes);
+    assert_eq!(today.streaming_distance_from(&comes, HERE), f64::INFINITY);
+}
+
+#[test]
+fn an_event_is_noted_to_have_moved_only_while_it_is_in_the_world() {
+    let plan = a_plan("busker", HERE);
+    let mut today = PlanToday::of(&plan);
+    let there = Standing {
+        at: Vec2::new(1.0, 2.0),
+        facing: Vec2::UP,
+    };
+    let further = Standing {
+        at: Vec2::new(3.0, 4.0),
+        facing: Vec2::LEFT,
+    };
+    today.moved_to(further);
+    assert!(!today.is_in_the_world());
+    assert_eq!(today.where_it_stands_now(&plan), plan.body_at());
+    today.enter_the_world(there);
+    assert!(today.is_in_the_world());
+    today.moved_to(further);
+    assert_eq!(today.where_it_stands_now(&plan), further.at);
+    assert_eq!(today.faces_now(&plan), further.facing);
+    today.leave_the_world(EventSave::default());
+    assert!(!today.is_in_the_world());
+}
+
+#[test]
+fn a_plan_is_kept_in_the_world_once_something_asks_for_it() {
+    let plan = a_plan("busker", HERE);
+    let mut today = PlanToday::of(&plan);
+    assert!(!today.is_kept_in_the_world());
+    today.keep_in_the_world();
+    today.leave_the_world(EventSave::default());
+    assert!(today.is_kept_in_the_world(), "for the rest of the day");
+}

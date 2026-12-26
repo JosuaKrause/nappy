@@ -255,3 +255,101 @@ fn what_fills_a_sidewalk_stands_as_far_from_each_corner_as_it_reaches() {
     assert!(ends_at_its_corners(&map, body, at(bottom - 0.25)));
     assert!(!ends_at_its_corners(&map, body, at(bottom + 0.75)));
 }
+
+// Which way what faces along its street is turned on a junction box, where no lane is beside it: the old
+// `PlanBuilder.parked_heading()`.
+
+fn a_row(lattice: &StreetLattice, id: &str) -> Rc<EventDef> {
+    let lattice = Rc::new(lattice.clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    rows.by_id(id).expect("a row")
+}
+
+/// The way a leaf blower, which faces along its street, faces on each tile across the first whole junction box of
+/// `lattice`, on a drawn map with nothing on it.
+fn across_a_junction_box(lattice: &StreetLattice) -> Vec<Vec2> {
+    let map = CityDraft::new(lattice, lattice.ground_rule()).finish();
+    let today = Today::new(&map);
+    let map = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let row = a_row(lattice, "leaf_blower");
+    let first = Cell::new(
+        lattice.up().start_of(1) as i32,
+        lattice.across().start_of(1) as i32 + 1,
+    );
+    (0..lattice.up().width() as i32)
+        .map(|east| {
+            let at = lattice.grid().middle_of(first + Cell::new(east, 0));
+            unplanned_heading(&map, &row, at)
+        })
+        .collect()
+}
+
+#[test]
+fn what_faces_along_its_street_looks_west_on_the_western_half_of_a_junction_alone() {
+    let (west, east) = (Vec2::LEFT, Vec2::RIGHT);
+    // A street of six tiles is halved between two tiles; of seven the middle tile is still on the western half.
+    let six = a_lattice(&[("streets-up", "64,64")]);
+    assert_eq!(
+        across_a_junction_box(&six),
+        [west, west, west, east, east, east]
+    );
+    assert_eq!(
+        across_a_junction_box(&a_lattice(&[])),
+        [west, west, west, west, east, east, east]
+    );
+}
+
+#[test]
+fn a_plan_is_turned_as_its_row_stands_on_its_street() {
+    let lattice = a_lattice(&[]);
+    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+    // The sidewalk at each side of a street running up the screen, a block along from its first junction.
+    let (west, down) = (
+        lattice.up().start_of(1) as i32,
+        lattice.across().width() as i32 + 3,
+    );
+    let east = west + lattice.up().width() as i32 - 1;
+    let [west, east] = [west, east].map(|across| Cell::new(across, down));
+    for tile in [west, east] {
+        draft.fill_rect(CellRect::at(tile, Cell::new(1, 1)), TileType::Sidewalk);
+    }
+    let map = draft.finish();
+    let today = Today::new(&map);
+    let map = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let turned = |id: &str, tile: Cell| {
+        let at = lattice.grid().middle_of(tile);
+        let mut plan = EventPlan::new(&a_row(&lattice, id), at, &[]);
+        park_along(&map, &mut plan);
+        plan.faces()
+    };
+    // A parked vehicle faces the way of the lane beside it, and so does what faces along its street.
+    for id in ["delivery_van", "leaf_blower"] {
+        assert_eq!(turned(id, west), Vec2::DOWN, "{id}");
+        assert_eq!(turned(id, east), Vec2::UP, "{id}");
+    }
+    // Any other row keeps the way it faced, and so does a parked vehicle where no lane is beside it.
+    assert_eq!(turned("busker", east), Vec2::RIGHT);
+    let in_the_road = west + Cell::new(2, 0);
+    assert_eq!(turned("delivery_van", in_the_road), Vec2::RIGHT);
+}
+
+#[test]
+fn a_row_owed_to_her_walk_keeps_its_row_and_its_role_and_no_place() {
+    let lattice = a_lattice(&[]);
+    let crew = a_row(&lattice, "poster_crew");
+    let beat = [Vec2::new(640.0, 96.0), Vec2::new(704.0, 96.0)];
+    let mut drawn = EventPlan::new(&crew, beat[0], &beat);
+    drawn.give_role(BlockerRole::Wall);
+    drawn.face(Vec2::UP);
+    let owed = owed_to_her_walk(&drawn);
+    assert!(!owed.is_placed());
+    assert!(owed.walks().is_empty());
+    assert_eq!(owed.role(), BlockerRole::Wall);
+    assert!(owed.is_the_same_row_as(&drawn));
+}

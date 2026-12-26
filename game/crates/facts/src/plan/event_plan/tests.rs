@@ -2,11 +2,17 @@
 //! no city. The old `tests/test_event_plan.gd`; what the walk notes of a plan is `plan_today`'s.
 
 use super::*;
+use base::EventKind;
 use base::floats::is_equal_approx;
 use rows::body_spec::BodySpec;
-use rows::event_def::{HEAT_HUNTS_LEVEL, Pavement};
+use rows::event_def::{HEAT_HUNTS_LEVEL, Pavement, Role};
 use rows::field_spec::FieldSpec;
 use rows::lethal_spec::LethalSpec;
+use rows::route_spec::{Kind, RouteSpec};
+use rows::{
+    Aftermath, DaySwitch, HoldSpec, NoticeSpec, OnHerWay, PursuitSpec, WarningSpec,
+    sent_ahead::SentAhead,
+};
 
 const HERE: Vec2 = Vec2::new(320.0, 320.0);
 const HER_REACH: f64 = 14.0;
@@ -454,4 +460,309 @@ fn a_row_quieter_than_the_decay_is_never_loud_even_on_the_ground_itself() {
     let playground = a_plan("playground", GROUND.center());
     assert_eq!(playground.row().loud_within(), 0.0);
     assert!(!playground.is_loud_on(GROUND));
+}
+
+/// A row drafted from nothing, changed by `write`.
+fn drafted(write: impl FnOnce(&mut EventDraft)) -> Rc<EventDef> {
+    let mut draft = EventDraft::new("drafted", &the_lattice());
+    write(&mut draft);
+    draft.build()
+}
+
+fn a_plan_of(row: &Rc<EventDef>) -> EventPlan {
+    EventPlan::new(row, HERE, &[])
+}
+
+#[test]
+fn a_plan_is_of_its_row_by_the_rows_id() {
+    let named = |id| drafted(|draft| draft.id = id);
+    let one = a_plan_of(&named("one"));
+    assert_eq!(one.row_id(), "one");
+    assert!(one.is_the_same_row_as(&a_plan_of(&named("one"))));
+    assert!(!one.is_the_same_row_as(&a_plan_of(&named("other"))));
+}
+
+#[test]
+fn a_plan_passes_on_each_measure_of_its_row() {
+    let row = drafted(|draft| {
+        draft.body = BodySpec::solid(GroundShape::point(23.0));
+        draft.field = FieldSpec::of(10.0, 40.0, 90.0);
+        draft.route = RouteSpec::at(100.0, Kind::AlongStreet);
+        draft.warning = WarningSpec::lasting(3.5);
+        draft.hold = HoldSpec::for_seconds(2.0).from(7.0);
+        draft.notice = Some(NoticeSpec::at(55.0));
+        draft.aftermath = Aftermath::none().calling_in("fire_engine");
+    });
+    let plan = a_plan_of(&row);
+    assert_eq!(plan.obstructs_within(), 23.0);
+    assert_eq!(plan.solid_reach(), 23.0);
+    assert_eq!(plan.ground_shape(), Some(GroundShape::point(23.0)));
+    assert_eq!(plan.telegraphs_for(), 3.5);
+    assert_eq!(plan.notice_within(), 55.0);
+    assert_eq!(plan.detain_distance(), 30.0);
+    assert_eq!(plan.calls_in(), "fire_engine");
+    // Three reaches that differ, so that none can stand for another.
+    let (heard, field, line) = (row.heard_within(), row.field_reach(), row.line_reach());
+    assert!(heard != field && field != line && line != heard);
+    assert_eq!(plan.heard_within(), heard);
+    assert_eq!(plan.field_reach(), field);
+    assert_eq!(plan.line_reach(), line);
+}
+
+#[test]
+fn a_catch_shuts_the_ground_of_a_row_that_holds_its_place_alone() {
+    let standing = drafted(|draft| draft.lethal = LethalSpec::within(80.0));
+    assert_eq!(a_plan_of(&standing).catch_shuts_within(), 80.0);
+    let mut moving = standing.redraft();
+    moving.route = RouteSpec::at(100.0, Kind::AlongStreet);
+    assert_eq!(a_plan_of(&moving.build()).catch_shuts_within(), 0.0);
+}
+
+/// Which of the yes-or-no questions a plan passes on from its row are answered yes.
+fn yes_of(plan: &EventPlan) -> Vec<&'static str> {
+    [
+        ("holds her", plan.detains_her()),
+        ("holds again", plan.detains_again()),
+        ("boom", plan.is_a_boom()),
+        ("fixed body", plan.stands_as_a_fixed_body()),
+        ("ends the day", plan.ends_the_day()),
+        ("ambient", plan.is_ambient()),
+        ("paces", plan.paces_a_beat()),
+        ("pursues", plan.pursues()),
+        ("sent ahead", plan.is_sent_ahead()),
+        ("set off by a place", plan.is_set_off_by_a_place()),
+        ("one shot", plan.is_a_one_shot()),
+        ("handed to her walk", plan.is_handed_to_her_walk()),
+        ("sited from her walk", plan.is_sited_from_her_walk()),
+        ("set piece on her way", plan.is_a_set_piece_on_her_way()),
+        ("at a front", plan.stands_at_a_front()),
+        ("mast", plan.is_a_mast()),
+        ("spans the street", plan.spans_the_street()),
+    ]
+    .into_iter()
+    .filter_map(|(name, yes)| yes.then_some(name))
+    .collect()
+}
+
+#[test]
+fn each_yes_of_a_plan_comes_from_its_own_part_of_the_row() {
+    let yes = |write: fn(&mut EventDraft)| yes_of(&a_plan_of(&drafted(write)));
+    let none: [&str; 0] = [];
+    assert_eq!(yes(|_| {}), none);
+    assert_eq!(
+        yes(|draft| draft.hold = HoldSpec::for_seconds(2.0)),
+        ["holds her"]
+    );
+    assert_eq!(
+        yes(|draft| draft.hold = HoldSpec::for_seconds(2.0).again()),
+        ["holds her", "holds again"]
+    );
+    let boom = |draft: &mut EventDraft| {
+        draft.body = BodySpec::solid(GroundShape::point(20.0)).while_lowered();
+    };
+    assert_eq!(yes(boom), ["boom"]);
+    assert_eq!(
+        yes(|draft| draft.body = BodySpec::solid(GroundShape::point(20.0))),
+        ["fixed body"]
+    );
+    assert_eq!(
+        yes(|draft| draft.lethal = LethalSpec::within(80.0)),
+        ["ends the day"]
+    );
+    assert_eq!(yes(|draft| draft.kind = EventKind::Ambient), ["ambient"]);
+    assert_eq!(
+        yes(|draft| draft.route = RouteSpec::at(40.0, Kind::AlongStreet).pacing()),
+        ["paces"]
+    );
+    assert_eq!(
+        yes(|draft| draft.pursuit = Some(PursuitSpec::at(90.0))),
+        ["pursues"]
+    );
+    assert_eq!(
+        yes(|draft| draft.sent_ahead = Some(SentAhead::at_once())),
+        ["sent ahead"]
+    );
+    assert_eq!(
+        yes(|draft| draft.set_off_within = 50.0),
+        ["set off by a place"]
+    );
+    assert_eq!(yes(|draft| draft.kind = EventKind::OneShot), ["one shot"]);
+    assert_eq!(
+        yes(|draft| draft.on_her_way = Some(OnHerWay::on_its_ground())),
+        ["handed to her walk", "sited from her walk"]
+    );
+    assert_eq!(
+        yes(|draft| draft.on_her_way = Some(OnHerWay::at_a_front())),
+        ["handed to her walk", "sited from her walk", "at a front"]
+    );
+    let set_piece = |draft: &mut EventDraft| {
+        draft.kind = EventKind::OneShot;
+        draft.on_her_way = Some(OnHerWay::on_its_ground());
+    };
+    assert_eq!(
+        yes(set_piece),
+        ["one shot", "sited from her walk", "set piece on her way"]
+    );
+    assert_eq!(yes(|draft| draft.role = Role::Mast), ["mast"]);
+    assert_eq!(
+        yes(|draft| draft.spans_the_street = true),
+        ["spans the street"]
+    );
+}
+
+#[test]
+fn a_plan_is_sited_as_its_row_is_on_the_day_asked() {
+    let row = drafted(|draft| {
+        draft.from_day_after = Some(DaySwitch::after(4, SpawnMode::TowardPlayer, None));
+    });
+    assert_eq!(a_plan_of(&row).spawn_mode_on(4), SpawnMode::Map);
+    assert_eq!(a_plan_of(&row).spawn_mode_on(5), SpawnMode::TowardPlayer);
+}
+
+#[test]
+fn a_plan_keeps_what_it_is_told_of_itself() {
+    let mut plan = a_plan_of(&drafted(|_| {}));
+    assert!(!plan.is_silent_from_dawn());
+    assert!(!plan.comes_where_she_stands());
+    assert_eq!(plan.first_comes_in(), 0.0);
+    assert_eq!(plan.arrives_aged(), 0.0);
+    assert_eq!(plan.mast_id(), "");
+    assert_eq!(plan.gate(), None);
+    plan.silence_from_dawn();
+    plan.come_where_she_stands();
+    plan.come_first_in(6.5);
+    plan.arrive_aged(2.5);
+    plan.stand_as_a_mast("mast_3");
+    plan.stand_as_the_boom_of(GateId(3));
+    assert!(plan.is_silent_from_dawn());
+    assert!(plan.comes_where_she_stands());
+    assert_eq!(plan.first_comes_in(), 6.5);
+    assert_eq!(plan.arrives_aged(), 2.5);
+    assert_eq!(plan.mast_id(), "mast_3");
+    assert_eq!(plan.gate(), Some(GateId(3)));
+}
+
+#[test]
+fn a_plan_stays_off_the_ground_it_is_told_to_for_the_seconds_it_is_told() {
+    let mut plan = a_plan_of(&drafted(|_| {}));
+    let stairs = Rect::new(10.0, 20.0, 30.0, 40.0);
+    assert!(!plan.stays_off(stairs.center()));
+    assert_eq!(plan.comes_after_it(), 0.0);
+    plan.stay_off(stairs, 4.5);
+    assert!(plan.stays_off(stairs.center()));
+    assert!(!plan.stays_off(stairs.end() + Vec2::ONE));
+    assert_eq!(plan.comes_after_it(), 4.5);
+}
+
+#[test]
+fn a_plan_comes_again_on_its_clock_or_on_her_next_step_onto_its_ground() {
+    let once = a_plan_of(&drafted(|_| {}));
+    assert!(!once.repeats());
+    assert_eq!(once.comes_again_every(), 0.0);
+
+    let row = drafted(|draft| draft.repeat_every = 30.0);
+    let mut clocked = a_plan_of(&row);
+    assert!(clocked.repeats());
+    assert_eq!(clocked.comes_again_every(), 30.0);
+    clocked.come_again_every(12.0);
+    assert_eq!(clocked.comes_again_every(), 12.0);
+    clocked.come_again_every(0.0);
+    assert!(!clocked.repeats());
+
+    let mut stepped = a_plan_of(&drafted(|_| {}));
+    assert!(!stepped.comes_whenever_she_steps_on_it());
+    stepped.come_whenever_she_steps_on(Rect::new(0.0, 0.0, 10.0, 10.0));
+    assert!(stepped.comes_whenever_she_steps_on_it());
+    assert!(stepped.repeats(), "with no clock of its own");
+    assert_eq!(stepped.comes_again_every(), 0.0);
+}
+
+#[test]
+fn only_a_step_from_off_its_ground_onto_it_sends_a_fresh_one() {
+    let (off, also_off) = (Vec2::new(-5.0, 5.0), Vec2::new(-6.0, 5.0));
+    let (on, also_on) = (Vec2::new(5.0, 5.0), Vec2::new(6.0, 5.0));
+    let mut plan = a_plan_of(&drafted(|_| {}));
+    assert!(!plan.is_stepped_onto(off, on), "it has no such ground");
+    plan.come_whenever_she_steps_on(Rect::new(0.0, 0.0, 10.0, 10.0));
+    assert!(plan.is_stepped_onto(off, on));
+    assert!(!plan.is_stepped_onto(on, also_on), "she stands on it still");
+    assert!(!plan.is_stepped_onto(on, off));
+    assert!(!plan.is_stepped_onto(off, also_off));
+}
+
+#[test]
+fn a_plan_rests_for_what_its_clock_leaves_after_the_warning_and_the_time_it_lasts() {
+    let resting = |every| {
+        let row = drafted(|draft| {
+            draft.warning = WarningSpec::lasting(3.0);
+            draft.duration = 5.0;
+            draft.repeat_every = every;
+        });
+        a_plan_of(&row).rests_for()
+    };
+    assert_eq!(resting(20.0), 12.0);
+    assert_eq!(resting(6.0), 0.0);
+    assert_eq!(resting(0.0), f64::INFINITY);
+}
+
+#[test]
+fn a_beat_denies_only_what_both_its_ends_reach() {
+    let yeller = row("homeless_yeller");
+    let beat = [Vec2::ZERO, Vec2::new(100.0, 0.0)];
+    let pacing = EventPlan::new(&yeller, beat[0], &beat);
+    assert!(pacing.walks_a_beat());
+    assert!(pacing.denies(Vec2::new(50.0, 0.0), 60.0));
+    assert!(!pacing.denies(Vec2::new(10.0, 0.0), 60.0), "one end only");
+    assert!(!pacing.denies(Vec2::new(90.0, 0.0), 60.0), "the other only");
+    let standing = EventPlan::new(&yeller, beat[0], &[]);
+    assert!(standing.denies(Vec2::new(10.0, 0.0), 60.0));
+}
+
+#[test]
+fn a_plan_of_what_stands_already_keeps_its_row_wherever_it_is_moved() {
+    let lattice = seven_up_six_across();
+    let catalogue = rows_on(&lattice);
+    let (up, across) = (a_road_tile(&lattice, true), a_road_tile(&lattice, false));
+    // The roadblock is fitted to the narrow street where a plan of its own is made there.
+    let roadblock = catalogue.by_id("roadblock").expect("a row");
+    assert!(!Rc::ptr_eq(
+        EventPlan::new(&roadblock, across, &[]).row(),
+        &roadblock
+    ));
+    let mut stands = EventPlan::as_it_stands(&roadblock, across, Vec2::UP);
+    assert!(Rc::ptr_eq(stands.row(), &roadblock));
+    assert_eq!(stands.placed_at(), across);
+    assert_eq!(stands.faces(), Vec2::UP);
+    stands.came_at(up);
+    stands.came_at(across);
+    assert!(Rc::ptr_eq(stands.row(), &roadblock));
+}
+
+/// The middle of the box where the first streets past the map's edge cross, on the game's blocks.
+fn in_a_junction() -> Vec2 {
+    let lattice = the_lattice();
+    let (up, across) = (lattice.up(), lattice.across());
+    px_at(
+        &lattice,
+        up.start_of(1) as f64 + up.width() as f64 * 0.5,
+        across.start_of(1) as f64 + across.width() as f64 * 0.5,
+    )
+}
+
+#[test]
+fn a_plan_turned_after_its_ground_was_asked_shuts_and_covers_the_ground_it_turned_to() {
+    let at = in_a_junction();
+    let turned_to = |way: Vec2| {
+        let mut van = a_plan("moving_van", at);
+        van.face(way);
+        (van.shut_ground().clone(), van.body_ground().clone())
+    };
+    let (along, down) = (turned_to(Vec2::RIGHT), turned_to(Vec2::DOWN));
+    assert_ne!(along.0, down.0);
+    assert_ne!(along.1, down.1);
+    let mut van = a_plan("moving_van", at);
+    van.face(Vec2::RIGHT);
+    assert_eq!((van.shut_ground(), van.body_ground()), (&along.0, &along.1));
+    van.face(Vec2::DOWN);
+    assert_eq!((van.shut_ground(), van.body_ground()), (&down.0, &down.1));
 }

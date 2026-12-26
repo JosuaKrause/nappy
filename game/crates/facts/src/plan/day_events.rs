@@ -8,8 +8,8 @@ use crate::below::*;
 
 /// What the day's events are, read through one object while dawn plans them: the rows in the order they were
 /// placed, and the facts derived from them — which calm areas each spoils and whether one is a pursuit — kept in
-/// step with every row added. The dawn's context makes one per walk (`DawnContext.events()`, with `over()`) and the
-/// dawn's passes are its only writers;
+/// step with every row added. Dawn makes one for each walk with `over()`, and the dawn's passes are its only
+/// writers. Each fact is worked out once, as its row arrives, so a row is not changed once it is added.
 #[derive(Clone, Debug)]
 pub struct DayEvents {
     calm: CalmAreas,
@@ -97,8 +97,8 @@ impl DayEvents {
 /// The day's calm areas as dawn sees them: which they are, the calm ground and the calm tiles of each, which of
 /// them she settled in this act, and the one that does not count today. A calm area is a park or a quiet block
 /// where the baby can settle; its calm ground is the part of its lot she settles on
-/// (`ClosurePlanner.calm_area_rect()`: a courtyard's court, a park's open rect). Worked out once and handed to
-/// whoever asks:
+/// (`ClosurePlanner.calm_area_rect()`: a courtyard's court, a park's open rect). Worked out once, by `of()`, and
+/// handed to whoever asks, so that no two of dawn's passes and the walk's sitings disagree about an area.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CalmAreas {
     blocks: Vec<Cell>,
