@@ -65,27 +65,327 @@ pub const BOOM_ARM_STANDS: f64 = 1.0;
 /// Seconds a booth's door stands open for the guard who comes out of it.
 pub const DOOR_OPEN_SECONDS: f64 = 0.7;
 
+/// One picture as the table holds it: its name, the middle on the picture and on its shadow, and the picture
+/// whose shadow it takes, empty for its own.
+type Row = (&'static str, Vec2, Vec2, &'static str);
+
+fn of_row(row: &Row) -> Picture {
+    Picture::new(row.0, row.1, row.2, row.3)
+}
+
+/// Every piece, in the order the old table holds them.
+const PIECES: &[Row] = &[
+    (
+        "police_sidewalk_up",
+        Vec2::new(42.0, 25.0),
+        Vec2::new(55.0, 10.0),
+        "",
+    ),
+    (
+        "police_sidewalk_beyond_up",
+        Vec2::new(42.0, 25.0),
+        Vec2::new(55.0, 10.0),
+        "",
+    ),
+    (
+        "police_road_up",
+        Vec2::new(66.0, 62.0),
+        Vec2::new(79.0, 19.0),
+        "",
+    ),
+    (
+        "police_road_open_up",
+        Vec2::new(66.0, 25.0),
+        Vec2::new(79.0, 10.0),
+        "",
+    ),
+    (
+        "police_alley_up",
+        Vec2::new(34.0, 25.0),
+        Vec2::new(47.0, 10.0),
+        "",
+    ),
+    (
+        "police_sidewalk_across",
+        Vec2::new(14.0, 59.0),
+        Vec2::new(20.0, 38.0),
+        "",
+    ),
+    (
+        "police_sidewalk_beyond_across",
+        Vec2::new(14.0, 59.0),
+        Vec2::new(20.0, 38.0),
+        "",
+    ),
+    (
+        "police_road_across",
+        Vec2::new(42.0, 85.0),
+        Vec2::new(75.0, 50.0),
+        "",
+    ),
+    (
+        "police_road_open_across",
+        Vec2::new(14.0, 71.0),
+        Vec2::new(21.0, 50.0),
+        "",
+    ),
+    (
+        "police_alley_across",
+        Vec2::new(14.0, 55.0),
+        Vec2::new(20.0, 34.0),
+        "",
+    ),
+    (
+        "army_sidewalk_up",
+        Vec2::new(42.0, 63.0),
+        Vec2::new(78.0, 8.0),
+        "",
+    ),
+    (
+        "army_road_up",
+        Vec2::new(66.0, 63.0),
+        Vec2::new(102.0, 8.0),
+        "",
+    ),
+    (
+        "army_road_open_up",
+        Vec2::new(66.0, 63.0),
+        Vec2::new(102.0, 8.0),
+        "",
+    ),
+    (
+        "army_alley_up",
+        Vec2::new(34.0, 63.0),
+        Vec2::new(70.0, 8.0),
+        "",
+    ),
+    (
+        "army_sidewalk_across",
+        Vec2::new(12.0, 92.0),
+        Vec2::new(47.0, 38.0),
+        "",
+    ),
+    (
+        "army_road_across",
+        Vec2::new(45.0, 104.0),
+        Vec2::new(81.0, 50.0),
+        "",
+    ),
+    (
+        "army_road_open_across",
+        Vec2::new(12.0, 104.0),
+        Vec2::new(47.0, 50.0),
+        "",
+    ),
+    (
+        "army_alley_across",
+        Vec2::new(12.0, 88.0),
+        Vec2::new(47.0, 34.0),
+        "",
+    ),
+];
+
+/// The booth on each of the four sidewalks, shut. The upper one and the two of a street running up show their
+/// front, and the lower one its back.
+const BOOTHS: &[(sidewalk_filling::Place, Row)] = &[
+    (
+        sidewalk_filling::Place::Upper,
+        (
+            "hut_upper",
+            Vec2::new(37.0, 97.0),
+            Vec2::new(74.0, 35.0),
+            "",
+        ),
+    ),
+    (
+        sidewalk_filling::Place::Lower,
+        (
+            "hut_lower",
+            Vec2::new(37.0, 70.0),
+            Vec2::new(73.0, 35.0),
+            "",
+        ),
+    ),
+    (
+        sidewalk_filling::Place::Left,
+        ("hut_left", Vec2::new(42.0, 92.0), Vec2::new(70.0, 29.0), ""),
+    ),
+    (
+        sidewalk_filling::Place::Right,
+        (
+            "hut_right",
+            Vec2::new(42.0, 92.0),
+            Vec2::new(67.0, 29.0),
+            "",
+        ),
+    ),
+];
+
+/// The same booths with the door open. The lower one's door is on the road's side, out of sight behind it.
+const BOOTHS_OPEN: &[(sidewalk_filling::Place, Row)] = &[
+    (
+        sidewalk_filling::Place::Upper,
+        (
+            "hut_upper_open",
+            Vec2::new(39.0, 97.0),
+            Vec2::new(74.0, 35.0),
+            "hut_upper",
+        ),
+    ),
+    (
+        sidewalk_filling::Place::Left,
+        (
+            "hut_left_open",
+            Vec2::new(42.0, 92.0),
+            Vec2::new(70.0, 29.0),
+            "hut_left",
+        ),
+    ),
+    (
+        sidewalk_filling::Place::Right,
+        (
+            "hut_right_open",
+            Vec2::new(42.0, 92.0),
+            Vec2::new(67.0, 29.0),
+            "hut_right",
+        ),
+    ),
+];
+
+/// The boom from lowered to raised, over the road of a street running up the screen.
+const BOOMS_UP: &[Row] = &[
+    (
+        "boom_up_0",
+        Vec2::new(75.0, 57.0),
+        Vec2::new(90.0, 17.0),
+        "",
+    ),
+    (
+        "boom_up_1",
+        Vec2::new(75.0, 57.0),
+        Vec2::new(101.0, 17.0),
+        "",
+    ),
+    (
+        "boom_up_2",
+        Vec2::new(75.0, 91.0),
+        Vec2::new(102.0, 17.0),
+        "",
+    ),
+    (
+        "boom_up_3",
+        Vec2::new(75.0, 118.0),
+        Vec2::new(89.0, 17.0),
+        "",
+    ),
+    (
+        "boom_up_4",
+        Vec2::new(75.0, 130.0),
+        Vec2::new(89.0, 17.0),
+        "",
+    ),
+    (
+        "boom_up_5",
+        Vec2::new(75.0, 132.0),
+        Vec2::new(89.0, 17.0),
+        "",
+    ),
+];
+
+/// The same over the road of a street running across.
+const BOOMS_ACROSS: &[Row] = &[
+    (
+        "boom_across_0",
+        Vec2::new(20.0, 99.0),
+        Vec2::new(45.0, 66.0),
+        "",
+    ),
+    (
+        "boom_across_1",
+        Vec2::new(20.0, 99.0),
+        Vec2::new(45.0, 66.0),
+        "",
+    ),
+    (
+        "boom_across_2",
+        Vec2::new(20.0, 99.0),
+        Vec2::new(67.0, 66.0),
+        "",
+    ),
+    (
+        "boom_across_3",
+        Vec2::new(20.0, 128.0),
+        Vec2::new(87.0, 66.0),
+        "",
+    ),
+    (
+        "boom_across_4",
+        Vec2::new(20.0, 172.0),
+        Vec2::new(96.0, 66.0),
+        "",
+    ),
+    (
+        "boom_across_5",
+        Vec2::new(20.0, 188.0),
+        Vec2::new(98.0, 66.0),
+        "",
+    ),
+];
+
 /// Whose roadblocks stand on `day`.
 pub fn force_on(day: i64) -> Force {
-    todo!()
+    if day >= ARMY_FROM_DAY {
+        Force::Army
+    } else {
+        Force::Police
+    }
 }
 
 /// The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the
 /// same one.
 pub fn piece(force: Force, of_it: Piece, runs_up: bool) -> Picture {
-    todo!()
+    let whose = match force {
+        Force::Police => "police",
+        Force::Army => "army",
+    };
+    let part = match (of_it, force) {
+        (Piece::Sidewalk, _) | (Piece::SidewalkBeyond, Force::Army) => "sidewalk",
+        (Piece::SidewalkBeyond, Force::Police) => "sidewalk_beyond",
+        (Piece::Alley, _) => "alley",
+        (Piece::RoadOpen, _) => "road_open",
+        (Piece::Road, _) => "road",
+    };
+    let way = if runs_up { "up" } else { "across" };
+    let named = format!("{whose}_{part}_{way}");
+    PIECES
+        .iter()
+        .find(|row| row.0 == named)
+        .map(of_row)
+        .expect("the kit has a picture for every force, part and way")
 }
 
 /// The booth on `place`, its door open where it is and shows, its lamps lit where there is power.
 ///
 /// Where a caller has none of its own: `open` is `false`, `powered` is `true`.
 pub fn booth(place: sidewalk_filling::Place, open: bool, powered: bool) -> Picture {
-    todo!()
+    let shut = BOOTHS.iter().find(|(where_it_is, _)| *where_it_is == place);
+    let opened = BOOTHS_OPEN
+        .iter()
+        .find(|(where_it_is, _)| *where_it_is == place);
+    let its = if open && opened.is_some() {
+        opened
+    } else {
+        shut
+    };
+    let its = its
+        .map(|(_, row)| of_row(row))
+        .expect("every place has a booth");
+    if powered { its } else { its.without_power() }
 }
 
 /// How many pictures a boom's arm takes from lowered (0) to raised (the last).
 pub fn boom_steps() -> i64 {
-    todo!()
+    BOOMS_UP.len() as i64
 }
 
 /// The boom at `step`, over the road of a street running up the screen where `runs_up`, its lamps lit where
@@ -93,13 +393,41 @@ pub fn boom_steps() -> i64 {
 ///
 /// Where a caller has none of its own: `powered` is `true`.
 pub fn boom(runs_up: bool, step: i64, powered: bool) -> Picture {
-    todo!()
+    let steps: &[Row] = if runs_up { BOOMS_UP } else { BOOMS_ACROSS };
+    // A step below zero counts from the end, as an index of the old list does.
+    let at = if step < 0 {
+        steps.len() as i64 + step
+    } else {
+        step
+    };
+    let its = usize::try_from(at)
+        .ok()
+        .and_then(|at| steps.get(at))
+        .map(of_row)
+        .expect("a boom is asked for by a step it has");
+    if powered { its } else { its.without_power() }
 }
 
 /// Every picture a row drawn as `look` can show, whichever force's it is; empty for a look that is drawn
 /// another way.
 pub fn drawn_as(look: event_def::Look) -> Vec<Picture> {
-    todo!()
+    let mut found: Vec<Picture> = Vec::new();
+    if matches!(
+        look,
+        event_def::Look::Roadblock | event_def::Look::ClosingRoadblock
+    ) {
+        found.extend(PIECES.iter().map(of_row));
+    } else if look == event_def::Look::CheckpointHut {
+        found.extend(BOOTHS.iter().map(|(_, row)| of_row(row)));
+        found.extend(BOOTHS_OPEN.iter().map(|(_, row)| of_row(row)));
+        let dark: Vec<Picture> = found.iter().map(Picture::without_power).collect();
+        found.extend(dark);
+    } else if look == event_def::Look::CheckpointGate {
+        found.extend(BOOMS_UP.iter().chain(BOOMS_ACROSS).map(of_row));
+        let dark: Vec<Picture> = found.iter().map(Picture::without_power).collect();
+        found.extend(dark);
+    }
+    found
 }
 
 /// The picture that stands for a row drawn as `look` at any size, in a thought or a badge, for a roadblock of
@@ -107,7 +435,17 @@ pub fn drawn_as(look: event_def::Look) -> Vec<Picture> {
 ///
 /// Where a caller has none of its own: `force` is `Force::Police`.
 pub fn icon(look: event_def::Look, force: Force) -> String {
-    todo!()
+    if look == event_def::Look::Roadblock {
+        piece(force, Piece::Sidewalk, true).picture()
+    } else if look == event_def::Look::ClosingRoadblock {
+        piece(force, Piece::Road, true).picture()
+    } else if look == event_def::Look::CheckpointHut {
+        booth(sidewalk_filling::Place::Upper, false, true).picture()
+    } else if look == event_def::Look::CheckpointGate {
+        boom(true, 0, true).picture()
+    } else {
+        String::new()
+    }
 }
 
 /// One picture of the kit.
@@ -127,29 +465,45 @@ impl Picture {
         on_the_shadow: Vec2,
         shadow_of: &'static str,
     ) -> Self {
-        todo!()
+        let shadow = if shadow_of.is_empty() {
+            named
+        } else {
+            shadow_of
+        };
+        Self {
+            named: format!("{FOLDER}{named}"),
+            middle: on_the_picture,
+            middle_of_the_shadow: on_the_shadow,
+            shadow_named: format!("{FOLDER}{shadow}_shadow"),
+        }
     }
 
     pub fn picture(&self) -> String {
-        todo!()
+        self.named.clone()
     }
 
     /// The same one with its lamps out, for a city with no power: a booth or a boom, whose shadow is the same.
     pub fn without_power(&self) -> Self {
-        todo!()
+        Self {
+            named: format!("{}_dark", self.named),
+            ..self.clone()
+        }
     }
 
     pub fn shadow(&self) -> String {
-        todo!()
+        self.shadow_named.clone()
     }
 
     /// The point of its canvas, from the top left, that lies on the middle of its ground.
     pub fn middle(&self) -> Vec2 {
-        todo!()
+        self.middle
     }
 
     /// The same point of its shadow's canvas.
     pub fn middle_of_the_shadow(&self) -> Vec2 {
-        todo!()
+        self.middle_of_the_shadow
     }
 }
+
+#[cfg(test)]
+mod tests;

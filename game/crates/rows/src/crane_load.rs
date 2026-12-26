@@ -11,6 +11,7 @@
 //!
 //! Replaces `src/events/data/crane_load.gd`.
 
+use crate::street_loop;
 use base::Vec2;
 
 const FOLDER: &str = "illustrated/crane-load/";
@@ -19,17 +20,17 @@ const PICTURES: i64 = 84;
 
 /// The tank, its slings, the hook and the ropes.
 pub fn tank() -> Loop {
-    todo!()
+    Loop::new("load", "crane_load", Vec2::new(79.0, 244.0))
 }
 
 /// What it shades of the street, but for what the crane's own shadow covers already.
 pub fn shadow() -> Loop {
-    todo!()
+    Loop::new("shadow", "crane_load_shadow", Vec2::new(144.0, 81.0))
 }
 
 /// One swing, in seconds.
 pub fn lasts() -> f64 {
-    todo!()
+    PICTURES as f64 * street_loop::SECONDS_A_PICTURE
 }
 
 /// The pictures of one loop and where the middle of the street lies on them.
@@ -42,25 +43,32 @@ pub struct Loop {
 
 impl Loop {
     pub fn new(named: &'static str, page_of_it: &'static str, on_the_picture: Vec2) -> Self {
-        todo!()
+        Self {
+            named: format!("{FOLDER}{named}"),
+            page: page_of_it,
+            middle: on_the_picture,
+        }
     }
 
     /// The number of its picture at `seconds` on the crane's clock, from 0.
     pub fn number_at(&self, seconds: f64) -> i64 {
-        todo!()
+        base::floats::floori(seconds / street_loop::SECONDS_A_PICTURE).rem_euclid(PICTURES)
     }
 
     pub fn picture(&self, number: i64) -> String {
-        todo!()
+        format!("{}_{number:02}", self.named)
     }
 
     /// The atlas group that holds them all.
     pub fn page(&self) -> &'static str {
-        todo!()
+        self.page
     }
 
     /// The point of every canvas, from the top left, that lies on the middle of the street.
     pub fn middle(&self) -> Vec2 {
-        todo!()
+        self.middle
     }
 }
+
+#[cfg(test)]
+mod tests;

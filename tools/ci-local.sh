@@ -220,6 +220,7 @@ hooks() {
 rust() {
     step rust "the new game" ./tools/game.sh check
     step rust "what its check has to catch" ./tools/test_game.sh
+    step rust "the bake without Godot" ./tools/bake-atlases.sh --test-without-godot
 }
 
 # Takes the piece of work $1 for the lane that asks, once: fails when another has it. A file made with

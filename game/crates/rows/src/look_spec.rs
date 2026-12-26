@@ -94,65 +94,97 @@ pub struct LookSpec {
 impl LookSpec {
     /// A row with no picture of its own: nothing is drawn for it.
     pub fn none() -> Self {
-        todo!()
+        Self {
+            picture: event_def::Look::None,
+            warning_picture: WarningPicture::GuardAlert,
+            casts_a_shadow: true,
+            trails_behind: 0.0,
+            may_be_a_pelican: false,
+            guard_sides: vec![-1, 1],
+            flashes: false,
+            only_in_its_badge: false,
+            variants: 1,
+            along_its_street: false,
+        }
     }
 
     /// A row drawn as `picture`, casting a shadow, standing in the guard's raised hand while it warns, trailing
     /// nothing, drawn through its hold, ridden by no pelican, posting a guard on both sides.
     pub fn of(picture: event_def::Look) -> Self {
-        todo!()
+        let mut spec = Self::none();
+        spec.picture = picture;
+        spec
     }
 
     /// The same look, standing in `picture` while it warns.
     pub fn warning_as(&self, picture: WarningPicture) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.warning_picture = picture;
+        next
     }
 
     /// The same look with no shadow put down under its body.
     pub fn casting_no_shadow(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.casts_a_shadow = false;
+        next
     }
 
     /// The same look drawing something it trails up to `reach` px behind its body.
     pub fn trailing(&self, reach: f64) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.trails_behind = reach;
+        next
     }
 
     /// The same look, a rider of it drawn as the pelican about one time in 400.
     pub fn maybe_a_pelican(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.may_be_a_pelican = true;
+        next
     }
 
     /// The same look, the sky lighting up as it goes off.
     pub fn flashing_as_it_goes_off(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.flashes = true;
+        next
     }
 
     /// The same look, its picture drawn only in its screen-edge badge and nothing of it in the world.
     pub fn drawn_only_in_its_badge(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.only_in_its_badge = true;
+        next
     }
 
     /// The same look, drawn in one of `count` pictures of the same thing.
     pub fn in_variants(&self, count: i64) -> Self {
-        todo!()
+        debug_assert!(count >= 1, "a look is drawn in at least one picture");
+        let mut next = self.clone();
+        next.variants = count;
+        next
     }
 
     /// The same look posting a guard on `sides` of its band (`-1`/`+1`), and on none for an empty list.
     pub fn guarded_on(&self, sides: &[i64]) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.guard_sides = sides.to_vec();
+        next
     }
 
     /// Standing so that it faces along its street, the way the traffic of the lane beside it goes
     /// (`PlanBuilder::parked_heading()`): the man with the leaf blower, who sweeps the tube over the sidewalk
     /// ahead of him and not over the road.
     pub fn facing_along_its_street(&self) -> Self {
-        todo!()
+        let mut next = self.clone();
+        next.along_its_street = true;
+        next
     }
 
     /// The picture it is drawn as, which is the silhouette its badge carries (`EventPictures::icon_for()`).
     pub fn picture(&self) -> event_def::Look {
-        todo!()
+        self.picture
     }
 
     /// **Whether anything of it is drawn in the world**: not for a row with no picture
@@ -161,34 +193,34 @@ impl LookSpec {
     /// only where this holds (`EventFootprints::box_of()`), so a badge's picture is never taken for a thing
     /// standing there, and only such a row owes a shape and, standing still, a body.
     pub fn is_drawn_in_the_world(&self) -> bool {
-        todo!()
+        self.picture != event_def::Look::None && !self.only_in_its_badge
     }
 
     /// The picture it stands in while it warns, whose largest decides whether its warning would stand in her
     /// view.
     pub fn warning_picture(&self) -> WarningPicture {
-        todo!()
+        self.warning_picture
     }
 
     /// Whether a shadow is put down under its body.
     pub fn casts_a_shadow(&self) -> bool {
-        todo!()
+        self.casts_a_shadow
     }
 
     /// How far behind its body, in px, it draws something it trails: 0 for a look that trails nothing.
     pub fn trails_behind(&self) -> f64 {
-        todo!()
+        self.trails_behind
     }
 
     /// Whether a rider of it may be the run's one pelican: the cyclist, which is the only row that draws from
     /// the run's pelican bag.
     pub fn may_be_drawn_as_a_pelican(&self) -> bool {
-        todo!()
+        self.may_be_a_pelican
     }
 
     /// Whether the sky lights up as it goes off: the escape city's explosion.
     pub fn flashes_as_it_goes_off(&self) -> bool {
-        todo!()
+        self.flashes
     }
 
     /// **Which of its pictures a thing of this look standing on `tile` is drawn in**: a number from 0 to one
@@ -197,16 +229,28 @@ impl LookSpec {
     /// nothing is saved for it. 0 for a look with one picture, and no hash is worked out for it. The one place
     /// the reading is made: a live event holds its answer (`EventInstance::picture_variant()`).
     pub fn variant_at(&self, tile: Cell) -> i64 {
-        todo!()
+        if self.variants <= 1 {
+            return 0;
+        }
+        let mut mixed = (i64::from(tile.x).wrapping_mul(73_856_093)
+            ^ i64::from(tile.y).wrapping_mul(19_349_663))
+            & 0xFFFF_FFFF;
+        for _ in 0..2 {
+            mixed = (mixed ^ (mixed >> 16)).wrapping_mul(0x045d_9f3b) & 0xFFFF_FFFF;
+        }
+        (mixed ^ (mixed >> 16)) % self.variants
     }
 
     /// Whether it stands facing along its street.
     pub fn faces_along_its_street(&self) -> bool {
-        todo!()
+        self.along_its_street
     }
 
     /// The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
     pub fn guard_sides(&self) -> &[i64] {
-        todo!()
+        &self.guard_sides
     }
 }
+
+#[cfg(test)]
+mod tests;

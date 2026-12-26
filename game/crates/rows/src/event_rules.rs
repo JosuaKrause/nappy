@@ -3,7 +3,12 @@
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/events/model/event_scheduler.gd`, `src/events/model/dawn_phases/dawn_masts.gd`, `src/events/model/dawn_phases/dawn_draw.gd`, `src/events/simulation/event_director.gd`.
 
 use crate::EventDef;
-use base::{BlockerRole, Vec2};
+use crate::event_def::SpawnMode;
+use base::floats::{maxf, roundi};
+use base::{BlockerRole, TileType, Vec2, tuning};
+
+/// The net points of a walk through a row's middle from which on it is a wall and no friction.
+pub const WALL_WORTH_OF_COST: f64 = tuning::METER_MAX * 0.36;
 
 /// And nothing of any kind lands inside this of anything else, which is about two tiles: close enough that a
 /// café and a shouting man can share a corner, far enough that neither is drawn inside the other.
@@ -40,7 +45,17 @@ pub const EVENT_SPACING_SAME: f64 = 256.0;
 /// A row with neither a body nor a lethal field needs none of this: nothing about it can be stood inside, and
 /// nothing about it raises the mark.
 pub fn clearance_around_her(def: &EventDef) -> f64 {
-    todo!()
+    let mut reach = 0.0;
+    if def.obstructs_within() > 0.0 {
+        reach = body_reach_round_a_point(def) + tuning::PLAYER_BODY_RADIUS;
+    }
+    if def.ends_the_day() {
+        reach = maxf(reach, def.heard_within());
+    }
+    if reach <= 0.0 {
+        return 0.0;
+    }
+    reach + maxf(tuning::TILE_SIZE as f64 * 0.5, def.stands_off_its_tile_by())
 }
 
 /// What the day is placing a row **for**, which is the only thing that makes *wall* and *friction* mean
@@ -87,7 +102,19 @@ pub fn clearance_around_her(def: &EventDef) -> f64 {
 ///
 /// Where a caller has none of its own: `day` is `0`.
 pub fn role_for(def: &EventDef, day: i64) -> BlockerRole {
-    todo!()
+    if def.spawn_mode_on(day) != SpawnMode::Map || def.is_ambient() || def.is_scenery() {
+        return BlockerRole::None;
+    }
+    if def.is_a_one_shot() {
+        return BlockerRole::SetPiece;
+    }
+    if def.ends_the_day()
+        || def.walk_through_cost() >= WALL_WORTH_OF_COST
+        || takes_a_whole_sidewalk(def)
+    {
+        return BlockerRole::Wall;
+    }
+    BlockerRole::Friction
 }
 
 /// **Whether a row's own numbers leave no way past it along a sidewalk it may stand on** — the passability
@@ -118,7 +145,9 @@ pub fn role_for(def: &EventDef, day: i64) -> BlockerRole {
 /// that does not pace — are outside this too, by asking `EventDef::has_a_line_to_avoid()` rather than repeating
 /// the list.
 pub fn leaves_no_line_along_a_sidewalk(def: &EventDef) -> bool {
-    todo!()
+    def.stands_on(TileType::Sidewalk)
+        && def.has_a_line_to_avoid()
+        && (def.reaches_the_far_lane() || def.shuts_its_sidewalk())
 }
 
 /// The scar id a mast she silenced leaves at its foot. No catalogue row answers it, so `DawnScars` places
@@ -128,7 +157,7 @@ pub const SILENCED_MAST: &str = "silenced_mast";
 /// The id of a mast queued for day 11's task at `foot` (`EventManager::queue_a_mast()`), the same every day it
 /// is planned again from its scar, and never a `MastSites` site's own id.
 pub fn added_mast_id(foot: Vec2) -> String {
-    todo!()
+    format!("added-{}-{}", roundi(foot.x()), roundi(foot.y()))
 }
 
 /// **Whether a drawn row's route stays on its location's run** (`RuledLocationGround`'s
@@ -158,3 +187,17 @@ pub const ON_HER_WAY_AFTER: f64 = 18.0;
 /// tiles of up to `WalkSiting::LOCATIONS_A_LOOK` locations, and doing that sixty times a second while she walks
 /// into a corner is the one hitch on the beat of the day she is meant to be watching.
 pub const ON_HER_WAY_LOOK: f64 = 1.0;
+
+/// How far a body reaches from the point it is asked round.
+fn body_reach_round_a_point(def: &EventDef) -> f64 {
+    if def.body().stands_on_its_ground() {
+        def.solid_reach()
+    } else {
+        def.obstructs_within()
+    }
+}
+
+/// Whether nobody walks past it on its own sidewalk. One who paces a beat leaves the sidewalk again.
+fn takes_a_whole_sidewalk(def: &EventDef) -> bool {
+    !def.paces_a_beat() && leaves_no_line_along_a_sidewalk(def)
+}

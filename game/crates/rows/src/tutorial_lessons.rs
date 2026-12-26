@@ -24,6 +24,9 @@
 use crate::day_spec;
 use base::OrderedMap;
 
+#[cfg(test)]
+mod tests;
+
 /// The lessons along a route, numbered as the progression numbers them: (1) get to the park is the walk itself,
 /// then (2) a shut sidewalk, answered on the other one, (3) a noise source with little room, (4) crossing the
 /// road with no cars about, (5) crossing the road with cars, and (6) timing the yeller. Day 2's own are (7) a
@@ -98,7 +101,11 @@ pub const PACES_HER_SIDEWALK: &str = "homeless_yeller";
 
 /// The layout of the walk `walk` (`DaySpec::tutorial_walk()`): day 1's lessons, day 2's, and none for no walk.
 pub fn layout_for(walk: day_spec::TutorialWalk) -> Layout {
-    todo!()
+    match walk {
+        day_spec::TutorialWalk::First => first_walks_layout(),
+        day_spec::TutorialWalk::Second => second_walks_layout(),
+        day_spec::TutorialWalk::None => Layout::new(&OrderedMap::new(), &[], &[]),
+    }
 }
 
 /// **One row the dawn stands on a route**: the row, the lesson street it stands on (an index into the route's
@@ -114,27 +121,32 @@ pub struct Slot {
 
 impl Slot {
     pub fn new(row_id: &'static str, street: i64, sidewalk: Sidewalk, from: From) -> Self {
-        todo!()
+        Self {
+            row_id,
+            street,
+            sidewalk,
+            from,
+        }
     }
 
     /// The catalogue row the slot stands.
     pub fn row_id(&self) -> &'static str {
-        todo!()
+        self.row_id
     }
 
     /// The index of the lesson street the row stands on.
     pub fn street(&self) -> i64 {
-        todo!()
+        self.street
     }
 
     /// Which sidewalk of that street the row stands on.
     pub fn sidewalk(&self) -> Sidewalk {
-        todo!()
+        self.sidewalk
     }
 
     /// Where along the sidewalk its offers start.
     pub fn from(&self) -> From {
-        todo!()
+        self.from
     }
 }
 
@@ -150,17 +162,17 @@ pub struct NamedMouth {
 
 impl NamedMouth {
     pub fn new(junction: i64, picture: &'static str) -> Self {
-        todo!()
+        Self { junction, picture }
     }
 
     /// The index of the route junction the street straight on meets the route at.
     pub fn junction(&self) -> i64 {
-        todo!()
+        self.junction
     }
 
     /// The seal picture's id.
     pub fn picture(&self) -> &'static str {
-        todo!()
+        self.picture
     }
 }
 
@@ -179,28 +191,70 @@ impl Layout {
     ///
     /// Where a caller has none of its own: `streets` is `{}`, `slots` is `&[]`, `mouths` is `&[]`.
     pub fn new(streets: &OrderedMap<Lesson, i64>, slots: &[Slot], mouths: &[NamedMouth]) -> Self {
-        todo!()
+        Self {
+            streets: streets.clone(),
+            slots: slots.to_vec(),
+            mouths: mouths.to_vec(),
+        }
     }
 
     /// The index of the lesson street `lesson` stands on, or -1 where the layout has none (a crossing, which is
     /// a junction, or a lesson the walk does not teach).
     pub fn street_of(&self, lesson: Lesson) -> i64 {
-        todo!()
+        self.streets.get(&lesson).copied().unwrap_or(-1)
     }
 
     /// Whether the lesson on street `street` takes the sidewalk she comes onto it by, so that the line crosses
     /// there (`TutorialLessons::TAKES_THE_SIDEWALK_SHE_COMES_BY`).
     pub fn is_crossed_onto(&self, street: i64) -> bool {
-        todo!()
+        TAKES_THE_SIDEWALK_SHE_COMES_BY
+            .iter()
+            .any(|&lesson| self.street_of(lesson) == street)
     }
 
     /// The rows the dawn stands on the route, in the order it stands them.
     pub fn slots(&self) -> &[Slot] {
-        todo!()
+        &self.slots
     }
 
     /// The mouths of the route whose seal picture the walk names.
     pub fn named_mouths(&self) -> Vec<NamedMouth> {
-        todo!()
+        self.mouths.clone()
     }
+}
+
+/// Day 1's: the streets of lessons 2, 3, 4 and 6, and the three rows the dawn stands; the dog walker of street 1 has no
+/// slot of the dawn's.
+fn first_walks_layout() -> Layout {
+    let mut streets = OrderedMap::new();
+    streets.insert(Lesson::AShutSidewalk, 0);
+    streets.insert(Lesson::NoiseWithLessRoom, 1);
+    streets.insert(Lesson::CrossingWithNoCars, 2);
+    streets.insert(Lesson::TimingTheYeller, 3);
+    let slots = [
+        Slot::new(SHUTS_HER_FIRST_SIDEWALK, 0, Sidewalk::Far, From::Middle),
+        Slot::new(SHUTS_HER_SIDEWALK, 2, Sidewalk::Far, From::ArrivalBox),
+        Slot::new(PACES_HER_SIDEWALK, 3, Sidewalk::Far, From::ArrivalBox),
+    ];
+    Layout::new(&streets, &slots, &[])
+}
+
+/// Day 2's: the pinch on street 1's line sidewalk from its middle, the repair crew on street 2's far sidewalk from the
+/// box she arrives by (the line changes side there, so the sidewalk she arrives toward is the one the crew shuts), and
+/// the loud crash in the mouth straight on at junction 1, the bend where the first street turns onto the second.
+fn second_walks_layout() -> Layout {
+    let mut streets = OrderedMap::new();
+    streets.insert(Lesson::APinchOnHerSidewalk, 1);
+    streets.insert(Lesson::CrossingInTraffic, 2);
+    let slots = [
+        Slot::new(A_PINCH, 1, Sidewalk::Line, From::Middle),
+        Slot::new(
+            SHUTS_HER_SIDEWALK_IN_TRAFFIC,
+            2,
+            Sidewalk::Far,
+            From::ArrivalBox,
+        ),
+    ];
+    let mouths = [NamedMouth::new(1, THE_LOUD_CRASH)];
+    Layout::new(&streets, &slots, &mouths)
 }

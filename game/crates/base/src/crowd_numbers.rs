@@ -3,7 +3,11 @@
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/crowd/crowd.gd`, `src/world/give_way.gd`, `src/crowd/car_strategy.gd`, `src/crowd/lane_mover.gd`, `src/crowd/walker_strategy.gd`, `src/crowd/clear_ground.gd`,
 //! `src/crowd/long_turn.gd`, `src/world/navigator.gd`, `src/crowd/car_turn.gd`, `src/crowd/car_strike.gd`.
 
-use crate::{Cell, StreetSection, Vec2, VehicleFootprint};
+use crate::floats::minf;
+use crate::{Cell, StreetSection, Vec2, VehicleFootprint, tuning, vehicle_footprint};
+
+/// How long a vehicle is on the ground, in px, from which it turns with its back wheels behind.
+pub(crate) const LONGER_THAN: f64 = 128.0;
 
 /// Speed of the deflection a contact gives the player. Well under `tuning::WALK_SPEED`, so a bump knocks her
 /// off her line without steering her.
@@ -59,25 +63,39 @@ pub const CAR_ZEBRA_WAIT_RADIUS: f64 = 56.0;
 /// axis: inside a corridor the one it is in, in the block band between two the one that lies the way it is
 /// pointing.
 pub fn box_index(crossing: &StreetSection, along: f64, direction: f64) -> i64 {
-    todo!()
+    let along_tile = crossing.coordinate_at(along);
+    let index = crossing.index_at(along_tile);
+    if crossing.offset_at(along_tile) < 0 && direction > 0.0 {
+        return index + 1;
+    }
+    index
 }
 
 /// The world coordinate of box `index`'s near edge for a body travelling `direction`: its low edge going up the
 /// axis, its high edge going down.
 pub fn box_near_edge(crossing: &StreetSection, index: i64, direction: f64) -> f64 {
-    todo!()
+    if direction > 0.0 {
+        crossing.start_px(index)
+    } else {
+        crossing.end_px(index)
+    }
 }
 
 /// How far from a nose `nose` ahead of its centre at `along` to the near edge of the box it comes to
 /// (`box_index()`): negative once the nose is inside.
 pub fn distance_to_box(crossing: &StreetSection, along: f64, direction: f64, nose: f64) -> f64 {
-    todo!()
+    let edge = box_near_edge(crossing, box_index(crossing, along, direction), direction);
+    (edge - along) * direction - nose
 }
 
 /// The junction a body in the corridor `corridor` (the street it drives along) comes to at box `index`, as
 /// `TrafficSignals` and the crowd's holds key it.
 pub fn junction_at(index: i64, corridor: i64, vertical: bool) -> Cell {
-    todo!()
+    if vertical {
+        Cell::new(corridor as i32, index as i32)
+    } else {
+        Cell::new(index as i32, corridor as i32)
+    }
 }
 
 /// **The line a car holds at**, for something `distance` ahead of its nose it gives way at: `short` of it
@@ -85,7 +103,7 @@ pub fn junction_at(index: i64, corridor: i64, vertical: bool) -> Cell {
 /// the car stops a little before the paint or the box rather than on it. Not clamped: one already nearer is a
 /// negative room.
 pub fn stop_line(distance: f64, short: f64) -> f64 {
-    todo!()
+    distance - short
 }
 
 /// How hard a car speeds up, in px/s each second: what its horn counts the way it covers by while it speeds up
@@ -124,7 +142,7 @@ pub const FIGURE_SETBACK: f64 = 6.0;
 /// Distance a car needs to stop from a given speed. Used by the crossing logic and asserted against
 /// `tuning::CAR_ZEBRA_SIGHT` in `tests/crowd_rig.gd`.
 pub fn braking_distance(speed: f64) -> f64 {
-    todo!()
+    speed * speed / (2.0 * tuning::CAR_BRAKE)
 }
 
 /// **Whether a car running up the screen where `vertical`, or across it, has room to stand clear of a junction
@@ -140,7 +158,15 @@ pub fn braking_distance(speed: f64) -> f64 {
 ///
 /// Where a caller has none of its own: `pace` is `0.0`.
 pub fn has_room_past_a_box(vertical: bool, far_side: f64, gap: f64, pace: f64) -> bool {
-    todo!()
+    let car = VehicleFootprint::of(vehicle_footprint::CROWD_CAR);
+    let mut room = gap - 2.0 * car.half_length(vertical);
+    if room >= far_side {
+        room += minf(
+            pace * tuning::CAR_HEADWAY_TIME,
+            pace * pace / (2.0 * CAR_ZEBRA_APPROACH_BRAKE),
+        );
+    }
+    room >= far_side + car.least_gap(vertical)
 }
 
 /// How fast an agent closes on its lane centre. Slow enough that a corner reads as a turn.
@@ -192,7 +218,7 @@ pub const BACK: f64 = 30.0;
 
 /// Whether `vehicle` is one of them.
 pub fn is_for(vehicle: &VehicleFootprint) -> bool {
-    todo!()
+    vehicle.on_the_ground().x() > LONGER_THAN
 }
 
 /// The share of its step something keeps, at the least, to be making ground: a slide along a wall met nearly
@@ -202,10 +228,19 @@ pub const MAKES_GROUND: f64 = 0.25;
 
 /// An (along, cross) pair as a world point, for whichever axis is the along one.
 pub fn world(vertical: bool, along: f64, cross: f64) -> Vec2 {
-    todo!()
+    if vertical {
+        Vec2::new(cross, along)
+    } else {
+        Vec2::new(along, cross)
+    }
 }
 
 /// Whether a car at `centre`, pointing along `heading` at `speed`, strikes somebody standing at `here`.
 pub fn hits(centre: Vec2, heading: Vec2, speed: f64, here: Vec2) -> bool {
-    todo!()
+    speed >= tuning::CAR_STRIKE_MIN_SPEED
+        && VehicleFootprint::of(vehicle_footprint::CROWD_CAR)
+            .front_covers(centre, heading, here, 1.0)
 }
+
+#[cfg(test)]
+mod tests;

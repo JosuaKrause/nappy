@@ -23,6 +23,9 @@
 
 use base::{CityExit, Ending};
 
+#[cfg(test)]
+mod tests;
+
 pub const TITLE_NAME: &str = "Nappy";
 
 pub const TITLE_PREMISE: &str = "Fourteen days. One pram. Get her to sleep and get her home.";
@@ -579,12 +582,20 @@ pub const LAST_NIGHT_HEADER: &str = "the power station's front door";
 /// What a crying day's reason says for the cause `LossCause` named: the group's own sentence, else the general
 /// one.
 pub fn crying_reason(cause: &str) -> String {
-    todo!()
+    CRYING_BY_GROUP
+        .iter()
+        .find(|&&(group, _)| group == cause)
+        .map_or(DAY_LOST_CRYING, |&(_, reason)| reason)
+        .to_string()
 }
 
 /// The one place nerves become text on screen: a star per nerve, `-` for none, and never a digit. The HUD, the
 /// summary screens and the pause screen all read the count through it, so a digit or a word for the count
 /// cannot creep back into one more place that shows it.
 pub fn nerve_stars(nerves: i64) -> String {
-    todo!()
+    if nerves > 0 {
+        "*".repeat(usize::try_from(nerves).unwrap_or(0))
+    } else {
+        "-".to_string()
+    }
 }
