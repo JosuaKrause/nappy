@@ -10,7 +10,7 @@ use base::{
     CitySizes, EventKind, StreetLattice, TileType, VehicleFootprint, crowd_numbers, tuning,
 };
 use rows::event_def::SpawnMode;
-use rows::{BodySpec, EventCatalogue, EventDef, SidewalkStance, TakeSpec};
+use rows::{BodySpec, DaySpec, EventCatalogue, EventDef, SidewalkStance, TakeSpec};
 use std::rc::Rc;
 
 /// What the baby's meter loses a second while she runs, and gains by it: numbers of the part `her`.
@@ -330,4 +330,21 @@ fn an_explosion_leaves_the_catalogues_own_crater() {
         &left.expect("it leaves one"),
         &row(&rows, "lane_crater")
     ));
+}
+
+/// Two vans of a day let out the same row, as two of any other kind are the same row.
+#[test]
+fn every_vehicle_of_a_kind_lets_out_the_same_man() {
+    let rows = catalogue();
+    let spec = DaySpec::for_day(10, tuning::DAY_LENGTH_SECONDS);
+    let mut asked = 0;
+    for vehicle in rows.all() {
+        let sent = rows.heated(vehicle, EventCatalogue::heat_levels());
+        if sent.investigates() {
+            asked += 1;
+            let (one, other) = (rows.man_out_of(&sent, &spec), rows.man_out_of(&sent, &spec));
+            assert!(Rc::ptr_eq(&one, &other), "{}", vehicle.id());
+        }
+    }
+    assert!(asked > 0);
 }

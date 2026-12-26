@@ -5,7 +5,9 @@ use base::{Cell, EventKind, Rect, StreetLattice, TileType, Vec2, tuning};
 use rows::event_def::SpawnMode;
 use rows::placement_ground::Kind;
 use rows::pursuit_spec::Start;
-use rows::{EventCatalogue, EventDef, PictureSizes, SidewalkStance, event_boxes, event_rules};
+use rows::{
+    DaySpec, EventCatalogue, EventDef, PictureSizes, SidewalkStance, event_boxes, event_rules,
+};
 use std::rc::Rc;
 
 const DAYS: i64 = 14;
@@ -102,6 +104,19 @@ pub fn ask_all(tables: &mut Tables, sizes: &PictureSizes, lattice: &Rc<StreetLat
         let lesson = rows.lesson_of(row);
         if !Rc::ptr_eq(&lesson, row) {
             made.push((format!("lesson:{}", row.id()), lesson));
+        }
+    }
+    for day in [8, 10] {
+        let spec = DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS);
+        made.push((format!("on foot on {day}"), rows.on_foot_on(&spec)));
+        for vehicle in rows.all() {
+            for level in [0, EventCatalogue::heat_levels()] {
+                let sent = rows.heated(vehicle, level);
+                if sent.investigates() || sent.takes_a_passer_by_by().is_some() {
+                    let named = format!("out of {} at {level} on {day}", vehicle.id());
+                    made.push((named, rows.man_out_of(&sent, &spec)));
+                }
+            }
         }
     }
     let first: Vec<Answers> = made.iter().map(|(_, row)| ask(sizes, row)).collect();
