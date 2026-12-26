@@ -1,39 +1,9 @@
-//! The other half of `game/recordings/base/asking.gd`: the same inputs drawn, and the answers laid beside the old ones.
-//!
-//! A copy of `base`'s reader: a test reaches its files by a plain `mod` only, so none is shared between two crates.
+//! The other half of `game/recordings/base/asking.gd`, as far as `facts` asks: the same inputs drawn, and the answers laid
+//! beside the old ones. `base` has a reader of its own beside its tests, since a crate's tests name no file of another's.
 
-use base::{Cell, CellRect, Color, Rect, Vec2};
+use base::{Cell, Rect, Vec2};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-
-const EDGES: [f64; 26] = [
-    0.0,
-    -0.0,
-    1.0,
-    -1.0,
-    0.5,
-    -0.5,
-    1.5,
-    2.5,
-    -2.5,
-    0.00001,
-    -0.00001,
-    0.1,
-    0.35,
-    32.0,
-    -32.0,
-    64.0,
-    std::f64::consts::PI,
-    std::f64::consts::TAU,
-    1e9,
-    -1e9,
-    1e15,
-    0.0000099999,
-    16777217.0,
-    f64::INFINITY,
-    f64::NEG_INFINITY,
-    f64::NAN,
-];
 
 /// The row of inputs of one question, the same as the old game's side draws.
 pub struct Inputs {
@@ -74,28 +44,7 @@ impl Inputs {
         least + self.share() * (most - least)
     }
 
-    pub fn number(&mut self) -> f64 {
-        match self.bits() % 16 {
-            0 => EDGES[self.whole(0, EDGES.len() as i64 - 1) as usize],
-            1..5 => self.whole(-500, 500) as f64,
-            5..8 => self.whole(-8000, 8000) as f64 / 4.0,
-            8..13 => self.between(-5000.0, 5000.0),
-            13 => self.between(-0.001, 0.001),
-            14 => self.between(-1.0, 1.0),
-            _ => self.between(-1e12, 1e12),
-        }
-    }
-
-    pub fn finite(&mut self) -> f64 {
-        let value = self.number();
-        if value.is_finite() { value } else { 7.25 }
-    }
-
-    pub fn place(&mut self) -> Vec2 {
-        let x = self.number();
-        Vec2::new(x, self.number())
-    }
-
+    /// A place on a city's ground or a little outside it, one part in four on the edge of a tile.
     pub fn ground(&mut self) -> Vec2 {
         let x = self.along();
         Vec2::new(x, self.along())
@@ -114,15 +63,6 @@ impl Inputs {
         Cell::new(x, self.whole(least, most) as i32)
     }
 
-    pub fn rect(&mut self) -> Rect {
-        let at = self.ground();
-        if self.bits() % 4 == 0 {
-            return Rect::at(at, 32.0 * self.cell(0, 12).to_vec2());
-        }
-        let wide = self.between(0.0, 400.0);
-        Rect::at(at, Vec2::new(wide, self.between(0.0, 400.0)))
-    }
-
     pub fn one_of<T: Clone>(&mut self, of: &[T]) -> T {
         of[self.whole(0, of.len() as i64 - 1) as usize].clone()
     }
@@ -137,10 +77,6 @@ pub struct Answers {
 impl Answers {
     pub fn whole(&mut self, value: i64) {
         self.bytes.extend(value.to_le_bytes());
-    }
-
-    pub fn short(&mut self, value: i64) {
-        self.bytes.extend((value as i16).to_le_bytes());
     }
 
     pub fn yes(&mut self, value: bool) {
@@ -172,19 +108,9 @@ impl Answers {
         self.place(value.size);
     }
 
-    pub fn cells(&mut self, value: CellRect) {
-        self.rect(value.to_rect());
-    }
-
     pub fn text(&mut self, value: &str) {
         self.bytes.extend((value.len() as u32).to_le_bytes());
         self.bytes.extend(value.as_bytes());
-    }
-
-    pub fn color(&mut self, value: Color) {
-        for part in [value.r, value.g, value.b, value.a] {
-            self.part(part);
-        }
     }
 
     pub fn places(&mut self, values: &[Vec2]) {
@@ -234,7 +160,7 @@ impl Asking {
         }
     }
 
-    /// Puts the question `name` to `base` as often as the old game was asked, and notes the first case that differs.
+    /// Puts the question `name` to `facts` as often as the old game was asked, and notes the first case that differs.
     pub fn ask(&mut self, name: &str, mut question: impl FnMut(&mut Inputs, &mut Answers)) {
         let told = self
             .told
@@ -255,7 +181,7 @@ impl Asking {
                         + &format!(" {:02x?}", &bytes[from..end])
                 };
                 self.faults.push(format!(
-                    "{name}, case {case} of {}, from byte {at} of {}:\n  the old game {}\n  base         {}",
+                    "{name}, case {case} of {}, from byte {at} of {}:\n  the old game {}\n  the new game {}",
                     told.cases,
                     answers.bytes.len(),
                     near(rest),
@@ -271,18 +197,9 @@ impl Asking {
         }
     }
 
-    /// The same for what goes through an angle, which only a build with the old game's angles can answer.
-    pub fn ask_by_angles(&mut self, name: &str, question: impl FnMut(&mut Inputs, &mut Answers)) {
-        if cfg!(feature = "old-game-angles") {
-            self.ask(name, question);
-        } else {
-            self.told.remove(name);
-        }
-    }
-
     pub fn finish(self) {
         let unasked: Vec<_> = self.told.keys().collect();
-        assert!(unasked.is_empty(), "nobody asked `base` about {unasked:?}");
+        assert!(unasked.is_empty(), "nobody asked `facts` about {unasked:?}");
         assert!(self.asked > 0, "no case was asked");
         assert!(self.faults.is_empty(), "\n{}", self.faults.join("\n"));
         println!("{}: {} cases are the same", self.subject, self.asked);

@@ -19,6 +19,15 @@ classes, and change nothing of it.
   the trees would have no body. The small set, seed 4242 with 40 cases, stands beside the other answers of `facts`; the
   tests (`crates/facts/tests/old_game/the_city.rs`) read another folder's with `OLD_GAME_ANSWERS`. `facts/large-cities.sha256`
   holds the checksums of seeds 1 to 24 with 5000 cases.
+- **`facts/routes.gd`** grows the routes of days over cities it makes and asks what the game asks of them: the trees and
+  their corridors, the grid they grow on and the floods over it, both lesson walks, and the bodies of a region's wall
+  (`routes_questions.gd`). It writes each city, and each tree and walk in the form of `facts` (`routes_file.gd`). The
+  pictures are baked first (`tools/bake-atlases.sh`), since a street tree's ground is asked of its picture, then
+  `godot --headless --path . --script res://game/recordings/facts/routes.gd -- <folder> <seeds> <days> <cases>` from the
+  repository's root, the folder being there. The small set is seeds 4245 and 4247 on days 0, 1 and 9 with 12 cases, beside
+  the other answers of `facts`; the test `old_game` reads another folder's with `OLD_GAME_ANSWERS`.
+  `facts/routes.sha256` holds the checksums of seeds 1 to 24 on days 0 to 14 with 40 cases, every third city on streets
+  of other widths. The script says how long the old game took to grow each day's routes.
 - **`facts/days.gd`** asks what `facts` answers for what a day changes in the city: the ground a dawn paints and shuts,
   the calm areas' edges and fences, closed streets, roads dug up and the flood round them, over cities it generates. Run
   from the repository's root as `godot --headless --path . --script res://game/recordings/facts/ask.gd -- days <file>
