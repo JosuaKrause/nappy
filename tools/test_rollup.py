@@ -17,13 +17,14 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -442,9 +443,21 @@ class TextTests(unittest.TestCase):
         return rollup.Part(pull, "https://x", frozenset())
 
     def test_the_table_reads_back_what_it_was_written_from(self) -> None:
-        rows = [lib_rollup.Row(1, "[game] a | b", "a" * 40, "https://x"), lib_rollup.Row(2, "c", "b" * 40, "")]
+        rows = [lib_rollup.Row(1, "[game] a | b", "a" * 40, "https://x"), lib_rollup.Row(2, "c", "b" * 40, "https://y")]
         self.assertEqual(lib_rollup.read_rows(f"Text.\n\n{lib_rollup.table(rows)}\n\nMore."), rows)
         self.assertEqual(lib_rollup.read_rows(f"| #1 | no table | {'a' * 40} | x |"), [])
+
+    def test_the_table_is_read_from_a_commit_message_as_github_wraps_it(self) -> None:
+        rows = [
+            lib_rollup.Row(
+                n, f"[game] A title of part {n} that is longer than one line of it", str(n) * 40, f"https://{n}"
+            )
+            for n in (1, 2)
+        ]
+        lines = f"Two.\n\n{lib_rollup.table(rows)}\n\nMore.".split("\n")
+        wrapped = "\n".join(textwrap.fill(line, 72, break_long_words=False, break_on_hyphens=False) for line in lines)
+        self.assertNotIn(lib_rollup.table(rows), wrapped)
+        self.assertEqual(lib_rollup.read_rows(wrapped), rows)
 
     def test_long_descriptions_are_cut_to_fit_and_keep_the_lines_a_check_reads(self) -> None:
         long = "\n\n".join(["A paragraph of some length."] * 4000) + "\n\nFiled from #7\nNo queue item: a reason\n"

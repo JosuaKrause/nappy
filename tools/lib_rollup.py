@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 TABLE_HEAD = "| Pull request | What it brings | Approved head | Its review |"
 TABLE_RULE = "|---|---|---|---|"
-ROW = re.compile(r"^\| #(?P<number>\d+) \| (?P<title>.*?) \| (?P<head>[0-9a-f]{40}) \| (?P<review>\S*) \|$")
+ROW = re.compile(r" \| #(?P<number>\d+) \| (?P<title>.*?) \| (?P<head>[0-9a-f]{40}) \| (?P<review>\S+) \|")
 
 
 @dataclass(frozen=True)
@@ -37,18 +37,19 @@ def table(rows: Sequence[Row]) -> str:
 
 
 def read_rows(text: str) -> list[Row]:
-    """The parts the first such table of `text` names, in its order; none when it has no such table."""
+    """The parts the first such table of `text` names, in its order; none when it has no such table.
+
+    Read across line breaks: GitHub wraps a squashed commit's message at 72 characters, the table's rows
+    with it.
+    """
+    flat = " ".join(text.split())
+    start = f"{TABLE_HEAD} {TABLE_RULE}"
+    at = flat.find(start)
+    if at < 0:
+        return []
+    at += len(start)
     found: list[Row] = []
-    inside = False
-    for line in text.replace("\r\n", "\n").split("\n"):
-        if not inside:
-            inside = line.strip() == TABLE_HEAD
-            continue
-        if line.strip() == TABLE_RULE:
-            continue
-        match = ROW.match(line.strip())
-        if match is None:
-            break
+    while match := ROW.match(flat, at):
         found.append(
             Row(
                 number=int(match.group("number")),
@@ -57,4 +58,5 @@ def read_rows(text: str) -> list[Row]:
                 review=match.group("review"),
             )
         )
+        at = match.end()
     return found
