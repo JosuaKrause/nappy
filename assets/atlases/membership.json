@@ -3256,7 +3256,6 @@
         "src/resistance/contact_point.gd"
       ],
       "members": [
-        "art/props/bollard.svg",
         "art/props/chalk_mark.svg",
         "art/props/chalk_mark_touched.svg",
         "art/props/fountain.svg",
@@ -11850,12 +11849,14 @@
       "consumers": [
         "src/city/city_edge.gd",
         "src/city/fixture_sprite.gd",
+        "src/city/prop.gd",
         "src/city/quay_lantern.gd",
         "src/city/quay_rail.gd",
         "src/city/traffic_light.gd",
         "src/resistance/cordon_tape.gd",
         "src/routes/closure_marker.gd",
-        "src/events/data/street_filling.gd"
+        "src/events/data/street_filling.gd",
+        "src/events/data/street_loop.gd"
       ],
       "members": [
         "art/closures/barrier_across.svg",
@@ -11883,6 +11884,7 @@
         "art/illustrated/street-fillings/roadworks_across_shadow.png",
         "art/illustrated/street-fillings/roadworks_up.png",
         "art/illustrated/street-fillings/roadworks_up_shadow.png",
+        "art/props/bollard.svg",
         "art/props/street_lamp_light.svg",
         "art/illustrated/street-fixtures/street_lamp_south.png",
         "art/illustrated/street-fixtures/street_lamp_south_lit.png",
@@ -11956,7 +11958,9 @@
         "art/illustrated/street-fixtures/bin_over_c.png",
         "art/illustrated/street-fixtures/bin_trash_a.png",
         "art/illustrated/street-fixtures/bin_trash_b.png",
-        "art/illustrated/street-fixtures/bin_trash_c.png"
+        "art/illustrated/street-fixtures/bin_trash_c.png",
+        "art/illustrated/works-fence/across.png",
+        "art/illustrated/works-fence/up.png"
       ]
     },
     "stroller": {
@@ -15292,17 +15296,6 @@
         "art/illustrated/burst-water-main/barrier_right.png",
         "art/illustrated/burst-water-main/barrier_above.png",
         "art/illustrated/burst-water-main/barrier_below.png"
-      ]
-    },
-    "works_fence": {
-      "lifetime": "resident: the fence round street works may shut a pedestrian street on any day (`EventPictures.VEHICLE_PAGES`)",
-      "padding": "transparent",
-      "consumers": [
-        "src/events/data/street_loop.gd"
-      ],
-      "members": [
-        "art/illustrated/works-fence/across.png",
-        "art/illustrated/works-fence/up.png"
       ]
     },
     "mother_carrying": {

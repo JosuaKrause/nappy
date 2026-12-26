@@ -349,7 +349,7 @@ const _END_CELL_DAYS: Array[int] = [1, 2]
 ## clears the whole walk.** The drawn city's precinct street `(1, 11, 0)` holds the end cell of a route
 ## at its east end and, at its west end, the junction box the route runs through and the first cell of the street, which it
 ## runs through too. On a day that offers
-## it only the burst main and the works fence, the same picture at the street's middle covers the end
+## it only the burst main and the works fence, 226 and 144px long, the same picture at the middle of this street of 256px covers the end
 ## cell and no site clears the whole walk, so the seal stands where it clears the end cell alone, its
 ## own bodies reaching a cell the walk carries (the box at the street's other end). Asked on streets of
 ## square tiles and blocks of eight (`Lattices.square_tiles()`), as the case above is.

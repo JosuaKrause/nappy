@@ -9,7 +9,7 @@ const NorthSouthStreet := preload("res://tests/north_south_street.gd")
 const ROW := "burst_water_main"
 const FENCE := "works_fence"
 const PAGES: Array[StringName] = [&"events", &"shadows", &"burst_water_main_across", &"burst_water_main_up",
-	&"burst_water_main_paved_across", &"burst_water_main_paved_up", &"burst_water_main_still", &"works_fence"]
+	&"burst_water_main_paved_across", &"burst_water_main_paved_up", &"burst_water_main_still", &"street_kit"]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()

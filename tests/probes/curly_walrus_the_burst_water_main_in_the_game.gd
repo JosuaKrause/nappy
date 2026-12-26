@@ -10,7 +10,7 @@ extends RefCounted
 ## `ROW=works_fence` asks for the fence round street works in the main's place, which stands on the paved streets alone.
 ## `ON_SEED` is the city (4242), `ON_DAY` the day (1), and `NTH` takes a later main of that kind than the first. The street trees, the people, the cars and
 ## every other event are taken off the streets, so that nothing stands beside it that is still drawn the old way; `FULL=1` leaves
-## them.
+## them, and counts the draw calls again with the people and the cars hidden, with the trees hidden and with both.
 ##
 ##     SHOTS=<folder> LIGHT=-dusk DAYLIGHT=0.05 godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/curly_walrus_the_burst_water_main_in_the_game.gd
@@ -21,7 +21,7 @@ const DAY := 1
 const TICKS_A_PICTURE := 3
 const PAGES: Array[StringName] = [
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still", &"works_fence",
+	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
 ## Where she stands: how far from the end of the thing's ground along the street, and from the middle of the street, in px.
 const STAND := {
@@ -121,19 +121,33 @@ func _take(t: TestRunner, place: String) -> void:
 	var stance := BodyStance.of_plan(_city.map(), seal)
 	print("SHOT %s at %s, solid on %s, paved %s" % [place, middle, stance.parked_ground(), paved])
 	await _count_the_draw_calls(t, middle)
+	if OS.get_environment("FULL") != "":
+		var crowd: Array[CanvasItem] = []
+		crowd.assign(RunCity.crowd(_city).agents())
+		var trees: Array[CanvasItem] = []
+		trees.assign(_city.props())
+		await _count_the_draw_calls(t, middle, "no people, no cars", crowd)
+		await _count_the_draw_calls(t, middle, "no trees", trees)
+		await _count_the_draw_calls(t, middle, "neither", crowd + trees)
 	var light := OS.get_environment("LIGHT")
 	for n in maxi(1, int(OS.get_environment("CLIP"))):
 		await _save(t, "%s%s-%04d" % [place, light, n])
 		await _pass(t, TICKS_A_PICTURE)
 
-## Prints how many draw calls a picture takes with the thing in view and with it hidden, its shadow included.
-func _count_the_draw_calls(t: TestRunner, middle: Vector2) -> void:
+## Prints how many draw calls a picture takes with the thing in view and with it hidden, its shadow included, the game standing
+## still between the two and `hidden` out of both.
+func _count_the_draw_calls(t: TestRunner, middle: Vector2, what := "all", hidden: Array[CanvasItem] = []) -> void:
+	var was_paused := t.get_tree().paused
+	t.get_tree().paused = true
+	var showed := hidden.filter(func(one: CanvasItem) -> bool: return one.visible)
+	for one: CanvasItem in showed:
+		one.visible = false
 	var its: Array[CanvasItem] = []
 	for event: EventInstance in RunCity.events(_city).instances():
 		if event.body_position().distance_to(middle) <= 1.0:
 			its.append(event)
 			for node in event.get_parent().get_children():
-				if node is StreetLoopLook.Laid and (node as Node2D).global_position.distance_to(middle) < 200.0:
+				if (node is StreetLoopLook.Laid or node is SpreadLook.Slice) and (node as Node2D).global_position.distance_to(middle) < 200.0:
 					its.append(node as CanvasItem)
 	var calls: Array[int] = []
 	for shown: bool in [true, false]:
@@ -146,8 +160,11 @@ func _count_the_draw_calls(t: TestRunner, middle: Vector2) -> void:
 	for one in its:
 		one.modulate.a = 1.0
 		one.visible = true
+	for one: CanvasItem in showed:
+		one.visible = true
+	t.get_tree().paused = was_paused
 	await _pass(t, 2)
-	print("CALLS %d with it, %d without it, %d nodes" % [calls[0], calls[1], its.size()])
+	print("CALLS (%s) %d with it, %d without it, %d nodes" % [what, calls[0], calls[1], its.size()])
 
 ## Walks her `way` by her own keys for a second and a half, which is longer than the way to what stops her.
 func _walk_into_it(t: TestRunner, way: Vector2) -> void:

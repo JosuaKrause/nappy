@@ -4,7 +4,8 @@ extends RefCounted
 ## `SEALS` is every body of a seal, by what it stands in: a tree's pit (but for a fallen tree, which stands on one) or a body of
 ## the region's wall. `ALLEYS` and `COURTS` are how many of each there are, how many no way from her door leads into, and how
 ## many of those the mains alone cut off: the day's ground is walked from her door past every seal and closed street, once
-## with the mains and once without them.
+## with the mains and once without them. `PAVED` is what stands on each pedestrian street, by the street and where along it, and
+## whether it is before a door or an alley's mouth; one with nothing on it is `open`.
 ## It reads nothing only this branch has, so the same file measures a checkout of main.
 ##
 ## `CITIES` is how many cities (3) and `DAYS` which days, with commas (1,5). `ROW` is the row that is meant by a main
@@ -32,6 +33,10 @@ func _measure(day: PlacementProbeDay, i: int, number: int) -> void:
 	var mains := 0
 	var found := {}
 	var rows: Dictionary[String, int] = {}
+	var paved: Dictionary[String, String] = {}
+	for segment in map.street_network().segments():
+		if map.has_street(segment.key()) and TutorialRoute.is_a_precinct(map, segment):
+			paved[str(segment.key())] = "open"
 	for body in day.standing():
 		if body.is_in_the_wall():
 			continue
@@ -44,6 +49,8 @@ func _measure(day: PlacementProbeDay, i: int, number: int) -> void:
 		var ways: Dictionary = streets.get_or_add(street.key(), {})
 		ways["road" if street.section().is_road(across) else ("low" if across < street.section().road_start() else "high")] = true
 		rows[body.row_id()] = int(rows.get(body.row_id(), 0)) + 1
+		if paved.has(str(street.key())):
+			paved[str(street.key())] = "%s %s %s" % [body.row_id(), body.placed_at(), _shut_by(day, street, body)]
 		if body.row_id() != _row:
 			continue
 		mains += 1
@@ -53,6 +60,7 @@ func _measure(day: PlacementProbeDay, i: int, number: int) -> void:
 				print("MAIN city %d day %d street %s at %s: %s" % [i, number, street.key(), body.placed_at(), what])
 	var whole := streets.values().filter(func(ways: Dictionary) -> bool: return ways.has("road") or ways.size() > 1).size()
 	print("DAY city %d day %d: %d streets, %d whole, %d mains, %s, %s" % [i, number, streets.size(), whole, mains, found, rows])
+	print("PAVED city %d day %d: %s" % [i, number, paved])
 	print("SEALS city %d day %d: %s" % [i, number, _stands_in(day)])
 	var reached := _reached(day, true)
 	var without_mains := _reached(day, false)

@@ -2320,7 +2320,7 @@ street with an end cell at one end and a route through the box and into the stre
 the other. **A street where no picture of the day stands clear of even the end cells carries no
 seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
 cells from. A pedestrian street with an end cell at each end is sealed before the burnt-out cars come on day 4 too: of its two pictures
-until then the burst water main is too long to stand between the two cells, and the fence round street works is not. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
+until then the burst water main is too long to stand between the two cells, and on the game's streets the fence round street works is not. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
 
