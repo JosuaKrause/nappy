@@ -3,8 +3,13 @@
 
     tools/game_contracts.py            # every failure, and exit code 1 where there is one
     tools/game_contracts.py --count    # how many names each part takes, and how many of them are met
+    tools/game_contracts.py --count-calls    # how many calls are met and open, and which parts ask each other for much
+    tools/game_contracts.py --open-calls-pass    # the check, with the open calls counted and not failed
+    tools/game_contracts.py --write-calls    # the lists of calls anew, every answer in them kept
 
-Three things are read:
+A part stops at a call and not at a class, so there are two lists, of the names and of the calls.
+
+**The names.** Three things are read:
 
 - `src/`, for which script names which class. The old game stands still, so this is the same every time;
 - `game/parts-of-the-old-game.tsv`, for the part that answers for each script;
@@ -18,6 +23,20 @@ line twice, a line that says something is still to be met, and a name of the las
 have. `the-game::Class` says that the root makes the part's own type of that class; there the class has to be one of
 the old game, since the part that will have it may still be empty.
 
+**The calls**, `game/calls/`: a line for each member of a class that a part asks of another part or a contract, found by
+`tools/lib_old_game_calls.py`, which says what counts as one. The lists are three, by who has to meet the call:
+`events.tsv`, `her-crowd-and-seen.tsv` and `tables.tsv` for what lies in `base`, `rows` and `facts`. A line: the asking
+part, the class, the member (`?` for a class that cannot be told), how it is asked, how often, one place, and the
+answer:
+
+- the head that meets it, written as in the first list, more than one with a space between;
+- `away: ` and why nobody asks it in the new game;
+- nothing, or `maybe: ` and a head of the same name elsewhere in the crate: both are open.
+
+`--write-calls` fills by itself what has the same name in what answers for the class, and gives a line without an answer
+the head that another part's line for the same member has. What fails: an open line, a head its crate does not have, a
+call with no line and a line for no call.
+
 **The part that names everybody is left out** (`the-game`, `rigs`, `scene-recipes`), and so is a contract that names a
 part: that is turned round in the contract and is no name a part waits for.
 
@@ -28,10 +47,14 @@ from __future__ import annotations
 
 import argparse
 import collections
+import itertools
 import re
 import sys
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
+
+import lib_old_game_calls as old_game
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACTS = ("base", "rows", "facts", "ports", "paint")
@@ -45,12 +68,15 @@ WORD = re.compile(r"\b[A-Za-z_]\w*\b")
 CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
 SCRIPT_PATH = re.compile(r"res://(src/[\w/]+\.gd)")
 DEFINES = re.compile(r"\b(?:fn|struct|enum|trait|type|const|static|mod|union)\s+(\w+)")
+# What another crate can name: `pub` alone, since `pub(crate)` is closed to it.
+OPENS = re.compile(r"\bpub\s+(?:const\s+)?(?:fn|struct|enum|trait|type|const|static|mod|union)\s+(\w+)")
 RE_EXPORT = re.compile(r"\bpub use [^;]*;")
 # What has members of its own. An `impl` is named by what it is for.
 HAS_MEMBERS = re.compile(r"\b(struct|enum|trait|union|impl)\b([^;{]*)\{")
 RUST_TEXT = re.compile(r'"(?:\\.|[^"\\])*"', re.S)
-# A field or a variant: a name at the beginning of a piece between two commas.
-MEMBER = re.compile(r"^\s*(?:#\[\s*\]\s*)*(?:pub(?:\(\s*\))?\s+)?(\w+)")
+# A variant, and a field others can read: a name at the beginning of a piece between two commas.
+VARIANT = re.compile(r"^\s*(?:#\[\s*\]\s*)*(\w+)")
+FIELD = re.compile(r"^\s*(?:#\[\s*\]\s*)*pub\s+(\w+)")
 
 
 @dataclass(frozen=True)
@@ -135,7 +161,7 @@ def taken(source: Path, part_of: dict[str, str]) -> set[Name]:
 
 @dataclass(frozen=True)
 class Crate:
-    """The names a crate defines: all of them, those of each module's file, and the members of each type."""
+    """The names a crate gives to others: all of them, those of each module's file, and the members of each type."""
 
     names: frozenset[str]
     modules: dict[str, frozenset[str]]
@@ -143,23 +169,23 @@ class Crate:
 
 
 def names_of(crate: Path) -> Crate:
-    """Every name the crate's source defines."""
+    """Every name the crate's source defines that another crate can name."""
     names: set[str] = set()
     modules: dict[str, frozenset[str]] = {}
     members: dict[str, set[str]] = collections.defaultdict(set)
     for path in crate.glob("src/**/*.rs"):
         text = "\n".join(line.split("//")[0] for line in path.read_text(encoding="utf-8").splitlines())
         text = RUST_TEXT.sub('""', text)
-        here = set(DEFINES.findall(text))
+        here = set(OPENS.findall(text))
         for shared in RE_EXPORT.findall(text):
             here |= set(WORD.findall(shared))
         for block in HAS_MEMBERS.finditer(text):
             kind, head = block.groups()
             if named := type_of(kind, head):
-                members[named] |= members_in(kind, inside(text, block.end()))
+                members[named] |= members_in(kind, inside(text, block.end()), " for " in outside(head, "<", ">"))
         module = path.parent.name if path.stem in ("mod", "lib") else path.stem
         shared_here = {word for shared in RE_EXPORT.findall(text) for word in WORD.findall(shared)}
-        modules[module] = modules.get(module, frozenset()) | set(DEFINES.findall(outside(text, "{", "}"))) | shared_here
+        modules[module] = modules.get(module, frozenset()) | set(OPENS.findall(outside(text, "{", "}"))) | shared_here
         names |= here
     return Crate(frozenset(names), modules, {named: frozenset(those) for named, those in members.items()})
 
@@ -197,13 +223,15 @@ def outside(text: str, opens: str, closes: str) -> str:
     return "".join(kept)
 
 
-def members_in(kind: str, body: str) -> set[str]:
-    """The names a type's block gives it: what a function takes is none, nor what a variant holds."""
+def members_in(kind: str, body: str, of_a_trait: bool) -> set[str]:
+    """The open names a type's block gives it: what a function takes is none, nor what a variant holds.
+
+    A trait's functions are open wherever they stand."""
     flat = outside(body, "{([", "})]")
     if kind in ("impl", "trait"):
-        return set(DEFINES.findall(flat))
+        return set((DEFINES if of_a_trait or kind == "trait" else OPENS).findall(flat))
     pieces = outside(flat, "<", ">").split(",")
-    return {found.group(1) for piece in pieces if (found := MEMBER.match(piece))}
+    return {found.group(1) for piece in pieces if (found := (VARIANT if kind == "enum" else FIELD).match(piece))}
 
 
 def check(root: Path) -> list[str]:
@@ -253,7 +281,7 @@ def lines(listed: Path) -> list[Line]:
     ]
 
 
-def missing(name: str, crates: dict[str, Crate], codes: dict[str, str]) -> str:
+def missing(name: str, crates: dict[str, Crate], codes: Collection[str]) -> str:
     """What the crate a name starts with lacks of it, or nothing."""
     crate, *path = name.split("::")
     if crate == "the-game":
@@ -273,23 +301,352 @@ def missing(name: str, crates: dict[str, Crate], codes: dict[str, str]) -> str:
     return f"{crate} has no {'::'.join(lacks)} ({name})" if lacks else ""
 
 
+# ---- the calls
+
+# Which list a class's calls stand in: by the part that answers for it, and for one of `ports` by the class.
+OF_THE_EVENTS = {
+    "an-event",
+    "closures-and-regions",
+    "dawn-draws",
+    "dawn-phases",
+    "events-sent-to-her",
+    "events-that-chase",
+    "events-that-drive-or-leave",
+    "finding-the-way",
+    "hints",
+    "resistance",
+    "routes",
+    "seals",
+    "street-judge",
+    "the-event-manager",
+}
+OF_THE_EVENTS_IN_PORTS = {
+    "DoorHolds",
+    "EventBus",
+    "EventReports",
+    "JunctionBoxes",
+    "PlacementView",
+    "VehicleDoor",
+    "Warning",
+    "WarningBoard",
+    "WayIn",
+}
+TABLES = ("base", "rows", "facts")
+LISTS = ("events", "her-crowd-and-seen", "tables")
+UNTOLD = "?"
+AWAY, MAYBE = "away: ", "maybe: "
+HEAD = """\
+# What one part of the old game asks of another, one line a member. A line: the asking part, the class, the member, how
+# it is asked, how often, one place, and the head that meets it (crate::module::Name::function) or `away: ` and why.
+# A line with no answer or with `maybe: ` is open. tools/game_contracts.py writes, fills and checks it,
+# and its header says how.
+"""
+BOTH_WAYS = 25
+
+
+@dataclass(frozen=True, order=True)
+class Call:
+    """One member of one class that one part asks for."""
+
+    owner: str
+    member: str
+    part: str
+
+
+@dataclass
+class Asked:
+    """How a call is asked in the old game."""
+
+    how: set[str]
+    times: int
+    place: str
+    # The parts whose classes answer, more than one where they override each other.
+    answers: set[str]
+
+
+@dataclass(frozen=True)
+class CallLine:
+    """One line of a list of calls."""
+
+    where: str
+    call: Call
+    answer: str
+
+    @property
+    def open(self) -> bool:
+        return not self.answer or self.answer.startswith(MAYBE)
+
+
+def calls(game: old_game.OldGame, part_of: dict[str, str]) -> dict[Call, Asked]:
+    """Every call that crosses a border of the new game."""
+    uses, doubts = game.asked()
+    found: dict[Call, Asked] = {}
+
+    def keep(call: Call, how: str, place: str, answers: str) -> None:
+        asked = found.setdefault(call, Asked(set(), 0, place, set()))
+        asked.how.add(how)
+        asked.answers.add(answers)
+        asked.times += 1
+
+    for use in uses:
+        part, there = part_of.get(use.script, ""), part_of.get(use.owner.split(".")[0], "")
+        answers = part_of.get(use.answered_by.split(".")[0], "") if use.answered_by else there
+        # An overriding class is a border of its own only where the declaring class is none.
+        if asks(part) and answers not in ("", part) and (not use.answered_by or there == part):
+            keep(Call(use.owner, use.member, part), use.how, f"{use.path}:{use.line}", answers)
+    for doubt in doubts:
+        if asks(part := part_of.get(doubt.script, "")):
+            keep(Call(UNTOLD, doubt.member, part), "unknown", f"{doubt.path}:{doubt.line}", UNTOLD)
+    return found
+
+
+def asks(part: str) -> bool:
+    """Whether a part's own questions need a head: a contract's are turned round, and the root names everybody."""
+    return bool(part) and part not in CONTRACTS and part not in NAMES_EVERYBODY
+
+
+def list_of(call: Call, asked: Asked) -> str:
+    """The list a call stands in."""
+    if asked.answers <= set(TABLES):
+        return "tables"
+    of_the_events = asked.answers & OF_THE_EVENTS or call.owner.split(".")[0] in OF_THE_EVENTS_IN_PORTS
+    return "events" if of_the_events else "her-crowd-and-seen"
+
+
+def call_lines(root: Path) -> list[CallLine]:
+    """The lines of every list of calls."""
+    return [
+        CallLine(f"{name}.tsv:{at}", Call(owner, member, part), answer.strip())
+        for name in LISTS
+        if (path := root / "game" / "calls" / f"{name}.tsv").exists()
+        for at, (part, owner, member, _how, _times, _place, answer, *_) in rows(path, 7)
+    ]
+
+
+def check_calls(root: Path, open_pass: bool) -> list[str]:
+    """Every failure of the lists of calls."""
+    part_of = parts(root)
+    game = old_game.OldGame(root / "src")
+    wanted = calls(game, part_of)
+    crates = {crate: names_of(root / "game" / "crates" / crate) for crate in CONTRACTS}
+    failures = []
+    seen: set[Call] = set()
+    for line in call_lines(root):
+        where = f"{line.where}: {line.call.part} asks {line.call.owner} for {line.call.member}"
+        if line.call in seen:
+            failures.append(f"{where}: a second line")
+        seen.add(line.call)
+        if line.call not in wanted:
+            failures.append(f"{where}: the old game does not, or not across this border")
+        if line.open:
+            failures += [] if open_pass else [f"{where}: nothing meets it"]
+        elif line.answer.startswith(AWAY.strip()):
+            failures += [] if line.answer.removeprefix(AWAY.strip()).strip() else [f"{where}: away, and no reason"]
+        else:
+            heads = line.answer.split()
+            failures += [f"{where}: {fault}" for name in heads if (fault := missing(name, crates, game.scripts))]
+    for call in sorted(wanted.keys() - seen):
+        failures.append(
+            f"calls: no line for {call.part}, which asks {call.owner} for {call.member} at {wanted[call].place}"
+        )
+    return failures
+
+
+def parts(root: Path) -> dict[str, str]:
+    """The part that answers for each script."""
+    return {script: part for _, (script, part, *_) in rows(root / "game/parts-of-the-old-game.tsv", 2)}
+
+
+class Fills:
+    """Finds the head of the same name in what answers for a class."""
+
+    REPLACES = re.compile(r"src/[\w/]+\.gd")
+    ITEM = re.compile(r"\s*pub (?:struct|enum|trait|type|fn|const) (\w+)")
+    OPEN_FIELD = re.compile(r"\bpub struct (\w+)[^{;(]*\{\s*(?:#\[[^\]]*\]\s*)*pub\b")
+
+    def __init__(self, root: Path, game: old_game.OldGame, part_of: dict[str, str]) -> None:
+        self._crates = {crate: names_of(root / "game" / "crates" / crate) for crate in CONTRACTS}
+        self._game, self._part_of = game, part_of
+        # What answers for each class, as `crate::Type` and `crate::module`, the surest first.
+        self._holders: dict[str, dict[str, None]] = collections.defaultdict(dict)
+        self._heads: dict[str, dict[str, None]] = collections.defaultdict(dict)
+        self._open: set[str] = set()
+        by_path = {script.path: name for name, script in game.scripts.items() if not script.outer}
+        for name in game.scripts:
+            self._of_the_same_name(name)
+        for crate in CONTRACTS:
+            for path in sorted((root / "game" / "crates" / crate / "src").glob("**/*.rs")):
+                self._replaced(crate, path, by_path)
+        for line in lines(root / "game" / "contracts.tsv"):
+            for head in line.met_by:
+                if head.split("::")[0] in CONTRACTS:
+                    self._heads[line.name.takes][head] = None
+                    self._holders[line.name.takes][head.rpartition("::")[0] if head.count("::") > 1 else head] = None
+
+    def _of_the_same_name(self, name: str) -> None:
+        outer, _, inner = name.rpartition(".")
+        word = inner or outer
+        for crate in CONTRACTS:
+            if word in self._crates[crate].members:
+                self._holders[name][f"{crate}::{word}"] = None
+            if snake(word) in self._crates[crate].modules:
+                self._holders[name][f"{crate}::{snake(word)}"] = None
+
+    def _replaced(self, crate: str, path: Path, by_path: dict[str, str]) -> None:
+        """A file's own words on what it replaces hold for all of it, an item's for the item."""
+        text = path.read_text(encoding="utf-8")
+        self._open |= {f"{crate}::{name}" for name in self.OPEN_FIELD.findall(text)}
+        module = path.parent.name if path.stem in ("mod", "lib") else path.stem
+        waiting: list[str] = []
+        whole: list[str] = []
+        for line in text.splitlines():
+            named = [by_path[old] for old in self.REPLACES.findall(line) if old in by_path]
+            if line.startswith("//!"):
+                whole += named
+            elif line.lstrip().startswith("///"):
+                waiting += named
+            elif item := self.ITEM.match(line):
+                for old in waiting + whole:
+                    self._holders[old][f"{crate}::{item.group(1)}"] = None
+                waiting = []
+        for old in whole:
+            self._holders[old][f"{crate}::{module}"] = None
+
+    def head(self, call: Call) -> str:
+        """The head of the same name, one of the same name elsewhere in the crates after `maybe: `, or nothing."""
+        owner, member = call.owner, call.member
+        if owner not in self._game.scripts or member == "is":
+            return ""
+        if member == "new":
+            word = owner.rpartition(".")[2]
+            own = [holder for holder in self._holders[owner] if holder.endswith(f"::{word}")]
+            made = [f"{holder}::new" for holder in own if self._has(holder, "new")]
+            # What is a plain value is made by naming its fields.
+            return (made or [holder for holder in own if holder in self._open] or [""])[0]
+        kind, _, value = member.rpartition(".")
+        if kind:
+            holders = [holder for holder in self._holders[owner] if holder.endswith(f"::{kind}")]
+            holders += [f"{crate}::{kind}" for crate in CONTRACTS if kind in self._crates[crate].members]
+            word = camel(value)
+            return next((f"{holder}::{word}" for holder in holders if self._has(holder, word)), "")
+        word = member.lstrip("_")
+        for head in self._heads[owner]:
+            if head.endswith(f"::{word}"):
+                return head
+        for holder in self._holders[owner]:
+            if self._has(holder, word):
+                return f"{holder}::{word}"
+            if holder.endswith(f"::{word}"):
+                return holder
+        elsewhere = [
+            f"{crate}::{holder}::{word}"
+            for crate, has in self._crates.items()
+            for holder, those in itertools.chain(has.members.items(), has.modules.items())
+            if word in those and "_" in word and not holder.startswith("Fake")
+        ]
+        return MAYBE + " ".join(elsewhere) if 0 < len(elsewhere) < 3 else ""
+
+    def _has(self, holder: str, word: str) -> bool:
+        crate, _, name = holder.partition("::")
+        name = name.rpartition("::")[2]
+        there = self._crates[crate]
+        return word in there.members.get(name, ()) or word in there.modules.get(name, ())
+
+
+def snake(name: str) -> str:
+    return re.sub(r"(?<=[a-z\d])(?=[A-Z])", "_", name).lower()
+
+
+def camel(name: str) -> str:
+    return "".join(word.capitalize() for word in name.lower().split("_"))
+
+
+def write_calls(root: Path) -> None:
+    """The lists anew: the calls of the old game, each with the answer it had or one that can be found by its name."""
+    part_of = parts(root)
+    game = old_game.OldGame(root / "src")
+    wanted = calls(game, part_of)
+    answers = {line.call: line.answer for line in call_lines(root) if not line.open}
+    met = {
+        (call.owner, call.member): answer
+        for call, answer in sorted(answers.items())
+        if not answer.startswith(AWAY.strip())
+    }
+    fills = Fills(root, game, part_of)
+    written: dict[str, list[tuple[str, Call]]] = {name: [] for name in LISTS}
+    for call, asked in wanted.items():
+        part = part_of.get(call.owner.split(".")[0], UNTOLD)
+        written[list_of(call, asked)].append((part, call))
+    folder = root / "game" / "calls"
+    folder.mkdir(exist_ok=True)
+    for name, those in written.items():
+        text = HEAD
+        for part, group in itertools.groupby(sorted(those), key=lambda one: one[0]):
+            text += f"\n## {'the class cannot be told' if part == UNTOLD else part}\n"
+            for _, call in group:
+                asked = wanted[call]
+                answer = answers.get(call) or met.get((call.owner, call.member)) or fills.head(call)
+                how = " ".join(sorted(asked.how))
+                text += "\t".join(
+                    (call.part, call.owner, call.member, how, str(asked.times), asked.place, answer)
+                ).rstrip("\t")
+                text += "\n"
+        (folder / f"{name}.tsv").write_text(text, encoding="utf-8")
+
+
+def count_calls(root: Path) -> None:
+    """How far the lists are, and which parts ask each other for much in both directions."""
+    part_of = parts(root)
+    wanted = calls(old_game.OldGame(root / "src"), part_of)
+    counted: dict[str, collections.Counter[str]] = {name: collections.Counter() for name in LISTS}
+    for line in call_lines(root):
+        kind = "open" if line.open else "away" if line.answer.startswith(AWAY.strip()) else "met"
+        counted[line.where.split(".tsv")[0]][kind] += 1
+    print(f"{'':24}{'lines':>7}{'met':>7}{'away':>7}{'open':>7}")
+    for name, count in [*counted.items(), ("in all", sum(counted.values(), collections.Counter[str]()))]:
+        print(f"{name:24}{count.total():7}{count['met']:7}{count['away']:7}{count['open']:7}")
+    print(f"asked in {sum(asked.times for asked in wanted.values())} places")
+    print(
+        f"the class cannot be told: {sum(asked.times for call, asked in wanted.items() if call.owner == UNTOLD)} places"
+    )
+    between: dict[tuple[str, str], set[tuple[str, str]]] = collections.defaultdict(set)
+    for call, asked in wanted.items():
+        for part in asked.answers - {*CONTRACTS, UNTOLD}:
+            between[call.part, part].add((call.owner, call.member))
+    for (one, other), there in sorted(between.items(), key=lambda pair: -len(pair[1])):
+        back = between.get((other, one), set())
+        if one < other and min(len(there), len(back)) > BOTH_WAYS:
+            print(f"{one} asks {other} for {len(there)} things, and is asked for {len(back)}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--count", action="store_true", help="the names each part takes, and how many are met")
+    doing = parser.add_mutually_exclusive_group()
+    doing.add_argument("--count", action="store_true", help="the names each part takes, and how many are met")
+    doing.add_argument("--count-calls", action="store_true", help="the calls met and open, and who asks whom for much")
+    doing.add_argument("--write-calls", action="store_true", help="write the lists of calls anew, every answer kept")
+    doing.add_argument("--open-calls-pass", action="store_true", help="count the open calls and do not fail for them")
     asked = parser.parse_args()
+    if asked.count_calls:
+        count_calls(ROOT)
+        return 0
+    if asked.write_calls:
+        write_calls(ROOT)
+        return 0
     if asked.count:
-        part_of = {script: part for _, (script, part, *_) in rows(ROOT / "game/parts-of-the-old-game.tsv", 2)}
+        part_of = parts(ROOT)
         wanted = taken(ROOT / "src", part_of)
         met = {line.name for line in lines(ROOT / "game/contracts.tsv") if line.met_by and not line.still}
         for part, count in sorted(collections.Counter(name.part for name in wanted).items()):
             print(f"{part:34}{count:5}{sum(name.part == part for name in wanted & met):5}")
         print(f"{'in all':34}{len(wanted):5}{len(wanted & met):5}")
         return 0
-    failures = check(ROOT)
+    failures = check(ROOT) + check_calls(ROOT, asked.open_calls_pass)
     for failure in failures:
         print(failure, file=sys.stderr)
     if not failures:
-        print("every name is met")
+        waiting = sum(line.open for line in call_lines(ROOT))
+        print(f"every name is met, and {waiting} calls are open" if waiting else "every name and every call is met")
     return 1 if failures else 0
 
 
