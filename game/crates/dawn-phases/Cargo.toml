@@ -1,0 +1,17 @@
+[package]
+name = "dawn-phases"
+description = "The day's plan, phase by phase"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base.workspace = true
+rows.workspace = true
+facts.workspace = true
+ports.workspace = true
+paint.workspace = true
+
+[lints]
+workspace = true

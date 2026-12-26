@@ -9,9 +9,9 @@ serves the release `tools/root-release.txt` names, which a pull request moves, a
 `https://nappy.josuakrause.com/rc/` serves the build of `main`, rebuilt at every push to it, no tag
 needed (inbox #1811 in speckled-elk; below). `.github/workflows/ci.yml` runs lint, check, the full
 suite, sharded, and the browser check — the release Web export, built and played in Chrome exactly as
-the deploy builds and plays it — on every push to `main`, and on a pull request when its tests are asked for. A docs-only pull request
-gets the consistency checks alone (**verify**). A push to a pull request starts nothing and cancels
-nothing; asking again cancels its older run, and a run on `main` is never canceled. A push to `main` is never docs-only, so every commit the deploy builds has had every
+the deploy builds and plays it — on every push to `main`, and on a pull request when its tests are asked for. A pull request of
+documents and the game in Rust alone gets the consistency checks and that game's own check (**verify**). A push to a pull request starts nothing and cancels
+nothing; asking again cancels its older run, and a run on `main` is never canceled. A push to `main` never skips the Godot game's tests, so every commit the deploy builds has had every
 check. `.github/workflows/deploy.yml` fires on a push to `main` and on a release tag (`vX.Y.Z`). On
 `main`: verify, plan, the export and browser check of the root's release and of `main`, assembly,
 publish. On a tag: verify, then the GitHub Release, and nothing published to Pages. **The deploy
