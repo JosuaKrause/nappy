@@ -341,7 +341,8 @@ fn dawn(
     for change in old.cells() {
         tiles[change.x as usize] = change.y as u8;
     }
-    faults.same("tile types", tiles, today.tile_types());
+    let now = CityNow { map, today: &today };
+    faults.same("tile types", tiles, now.tile_types());
     faults.same("calm blocks", old.cells(), today.calm_blocks_now().to_vec());
     faults.same(
         "playgrounds",

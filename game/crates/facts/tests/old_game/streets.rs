@@ -389,7 +389,8 @@ fn marks(o: &mut Answers, map: &CityMap) {
     let marks = map.chalk_marks();
     cell_list(o, marks.tiles().iter());
     let today = Today::new(map);
-    for &mouth in today.tiles_of_type(TileType::Alley) {
+    let now = CityNow { map, today: &today };
+    for &mouth in now.tiles_of_type(TileType::Alley) {
         for &tile in marks.tiles() {
             let off = tile - mouth;
             if tile == mouth || off.x * off.x + off.y * off.y == 1 {

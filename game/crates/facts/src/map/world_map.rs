@@ -167,18 +167,10 @@ pub trait WorldMap {
 
     /// The ground a sweep over the whole map runs on for `mover`: each tile `UNREACHED`, or `BLOCKED` where a layer
     /// of the day's record `mover` names stands. The ground's own types are not laid out: a sweep reads them off
-    /// `walk_tiles()` itself, a lookup per neighbor against a call.
+    /// `walk_tiles()` itself, a lookup per neighbor against a call. **A map that shows less than those tiles hold (an
+    /// authored scene's stretch) answers this itself** and shuts what it does not show, or a sweep walks out of it.
     fn ground_for(&self, mover: Mover) -> Vec<i32> {
-        let size = self.size_in_tiles();
-        let mut ground = vec![UNREACHED; size.x as usize * size.y as usize];
-        self.blocked().lay_out(
-            &mut ground,
-            i64::from(size.x),
-            i64::from(size.y),
-            mover.layers_blocked(),
-            BLOCKED,
-        );
-        ground
+        ground_of_the_record(self, mover)
     }
 
     /// Whether a wall stands between two points deeply enough to keep a source's excitement at one from reaching
@@ -265,6 +257,20 @@ pub trait WorldMap {
     fn goes_along_a_wall_from(&self) -> f64 {
         deg_to_rad(15.0)
     }
+}
+
+/// `WorldMap::ground_for()` as the day's record alone shuts it, for a map that has more to shut.
+pub(super) fn ground_of_the_record<M: WorldMap + ?Sized>(map: &M, mover: Mover) -> Vec<i32> {
+    let size = map.size_in_tiles();
+    let mut ground = vec![UNREACHED; size.x as usize * size.y as usize];
+    map.blocked().lay_out(
+        &mut ground,
+        i64::from(size.x),
+        i64::from(size.y),
+        mover.layers_blocked(),
+        BLOCKED,
+    );
+    ground
 }
 
 /// Open ground: a map with no ground of its own, where every tile may be stood on, every line is clear, and there is no

@@ -24,6 +24,7 @@ pub struct CityDraft {
 impl CityDraft {
     /// Paints every block as its plan begins, which the generator does once the arcs are laid and before it asks which
     /// ground is walkable and which is calm. The old `map.repaint(CityState.new())`, with nothing shut and nothing told.
+    /// What it writes is the ground itself, not what an authored scene shows of it.
     pub fn repaint(&mut self) {
         let mut today = self.the_ground_as_laid();
         today.repaint(
@@ -32,7 +33,11 @@ impl CityDraft {
             &DawnWishes::default(),
             &mut RunTrace::new(),
         );
-        self.map.set_tiles(today.tile_types());
+        let painted = CityNow {
+            map: &self.map,
+            today: &today,
+        };
+        self.map.set_tiles(painted.walk_tiles().to_vec());
         self.is_painted = true;
         self.before_the_first_day = OnceCell::from(today);
     }
@@ -103,15 +108,18 @@ impl CityDraft {
         &self.map
     }
 
-    /// The finished city, which nobody writes to again. Whatever follows from its facts is worked out here, the calm
-    /// edges and the parks' layouts included, so that nothing is made while the game runs.
+    /// The finished city, which nobody writes to again. The calm edges, the parks' layouts and what stands in them are
+    /// worked out here, so that none of them is made while she walks. The chalk marks wait for whoever asks first, which
+    /// is a dawn.
     pub fn finish(self) -> CityMap {
         self.map.work_out_the_blocks();
         self.map
     }
 
-    /// Lays an authored scene over the city (the part `scene-recipes`).
-    pub fn lay_a_scene(&mut self, scene: AuthoredScene) {
+    /// Lays an authored scene over the city (the part `scene-recipes`), its stretch over the ground its dawn painted. From
+    /// here on the map answers for what the scene shows; `CityMap::whole_city()` answers for all of the city. A scene walks
+    /// no tutorial, so the city has no tutorial's ground from here on.
+    pub fn lay_a_scene(&mut self, mut scene: AuthoredScene) {
         let mut tiles = if scene.dawn_tiles.is_empty() {
             self.map.laid_tiles().to_vec()
         } else {
@@ -124,7 +132,12 @@ impl CityDraft {
                 }
             }
         }
-        self.map.facts_mut().scene = Some(scene);
+        if !scene.dawn_tiles.is_empty() {
+            scene.dawn_tiles.clone_from(&tiles);
+        }
+        let facts = self.map.facts_mut();
+        facts.tutorial_ground = None;
+        facts.scene = Some(scene);
         self.map.set_tiles(tiles);
         self.forget_the_day();
     }
@@ -393,7 +406,8 @@ pub struct AuthoredScene {
     pub window: CellRect,
     /// Whether the scene is a whole city's window rather than a stretch of its own.
     pub has_exterior: bool,
-    /// The tiles as the scene's dawn painted them, by row; empty where the day paints them as ever.
+    /// The tiles as the scene's dawn painted them, by row, of the whole city: a repaint puts them back. Empty where the
+    /// day paints them as ever.
     pub dawn_tiles: Vec<u8>,
     /// The streets the scene closes.
     pub closures: Vec<RoadClosure>,

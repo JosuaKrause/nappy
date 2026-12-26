@@ -3,6 +3,7 @@
 //! Replaces `src/city/city_map.gd` for what changes from day to day and within one. `Today` is a value of its own that
 //! the `Day` holds; the map beside it is never written to.
 
+use super::world_map::ground_of_the_record;
 use crate::below::*;
 use std::cell::OnceCell;
 
@@ -29,49 +30,6 @@ const TILE_TYPES: [TileType; 13] = [
 
 fn type_of(byte: u8) -> TileType {
     TILE_TYPES[usize::from(byte)]
-}
-
-/// The part of a map an authored scene lays its edges round: the rectangle a recipe shows and the stretch of streets
-/// a task scene shows. Tiles outside are not the laid ones to whoever asks what a tile is.
-#[derive(Clone, Debug, Default)]
-struct SceneEdges {
-    window: Option<CellRect>,
-    stretch: Option<CellSet>,
-}
-
-impl SceneEdges {
-    fn of(map: &CityMap) -> Self {
-        let Some(scene) = map.scene() else {
-            return Self::default();
-        };
-        Self {
-            window: scene.has_exterior.then_some(scene.window),
-            stretch: scene
-                .stretch
-                .as_ref()
-                .map(|stretch| stretch.tiles.keys().copied().collect()),
-        }
-    }
-
-    /// What `tile` is, over the laid `tiles` of a map `size` tiles across and down: void outside a stretch, alley
-    /// outside a recipe's window, building off the map.
-    fn tile_at(&self, tiles: &[u8], size: Cell, tile: Cell) -> TileType {
-        let in_bounds = tile.x >= 0 && tile.y >= 0 && tile.x < size.x && tile.y < size.y;
-        if let Some(stretch) = &self.stretch
-            && !(in_bounds && stretch.has(&tile))
-        {
-            return TileType::Building;
-        }
-        if let Some(window) = self.window
-            && !window.has_cell(tile)
-        {
-            return TileType::Alley;
-        }
-        if !in_bounds {
-            return TileType::Building;
-        }
-        type_of(tiles[index_of(size, tile)])
-    }
 }
 
 /// A tile's place in a grid `size` tiles across and down, by row.
@@ -147,10 +105,6 @@ pub struct DawnWishes {
 /// **The escape** dawns with `repaint_for_the_escape()` and closes no street, so steps 2 and 3 are left out and the
 /// closures' pits of the last day stay empty; its holds are cleared and none held, and its seals and bodies follow.
 ///
-/// An authored scene's edges are always on here and in the map. The old map can switch them off for a moment
-/// (`witness_only()`, `restore_edges()`), where a scene's day grows its route tree and region plan over the whole
-/// city; whoever plans a scene's day here needs a second map without the scene, or a way to ask past the edges.
-///
 /// Its form in a file is `FORM_OF_TODAY`: what a dawn leaves in it, before anything is stood on it by the walk.
 #[derive(Clone, Debug)]
 pub struct Today {
@@ -158,14 +112,12 @@ pub struct Today {
     /// Each tile's `TileType` today, by row.
     tiles: Vec<u8>,
     /// Where each type of tile lies, in the order of the rows: worked out when first asked, and dropped by whatever
-    /// writes tiles.
-    tiles_by_type: [OnceCell<Vec<Cell>>; TILE_TYPES.len()],
+    /// writes tiles. The first lists are those of the whole city, the second those of what an authored scene shows.
+    tiles_by_type: [[OnceCell<Vec<Cell>>; TILE_TYPES.len()]; 2],
     /// Tiles across and down.
     size: Cell,
     /// The streets' layout, which says what lane a tile names.
     lattice: StreetLattice,
-    /// The edges of an authored scene; none in a run.
-    edges: SceneEdges,
     calm_blocks: Vec<Cell>,
     playgrounds: Vec<CellRect>,
     /// The calm areas shut because she used them.
@@ -197,7 +149,6 @@ impl Today {
             tiles_by_type: Default::default(),
             size: map.size_in_tiles(),
             lattice: map.lattice().clone(),
-            edges: SceneEdges::of(map),
             calm_blocks: Vec::new(),
             playgrounds: Vec::new(),
             shut_calm: Vec::new(),
@@ -612,36 +563,8 @@ impl Today {
         self.blocked.todays_closed_tiles()
     }
 
-    /// Every tile's type as `tile_at()` answers it, a byte a tile, row by row (a tile's place is `y *
-    /// size_in_tiles().x + x`): what a whole-map reader that would ask `tile_at()` of every tile takes in one call.
-    /// A map answering as its own grid hands the grid; one showing a stretch or a recipe's rectangle only is asked
-    /// tile by tile, as the game asks it.
-    pub fn tile_types(&self) -> Vec<u8> {
-        if self.edges.window.is_none() && self.edges.stretch.is_none() {
-            return self.tiles.clone();
-        }
-        (0..self.tiles.len())
-            .map(|index| {
-                let tile = cell_at(self.size, index);
-                self.edges.tile_at(&self.tiles, self.size, tile) as u8
-            })
-            .collect()
-    }
-
     pub fn is_closed(&self, tile: Cell) -> bool {
         self.closed_tile_set().has(&tile)
-    }
-
-    /// Every tile of a given type, as `tile_at()` answers it. Cached, since the scheduler samples these every day;
-    /// each writer of the tiles drops the lists it can change, and each switch of the recipe window or the stretch
-    /// drops them all, so a list is never the other state's.
-    pub fn tiles_of_type(&self, kind: TileType) -> &[Cell] {
-        self.tiles_by_type[kind as usize].get_or_init(|| {
-            (0..self.tiles.len())
-                .map(|index| cell_at(self.size, index))
-                .filter(|tile| self.edges.tile_at(&self.tiles, self.size, *tile) == kind)
-                .collect()
-        })
     }
 }
 
@@ -649,22 +572,52 @@ impl Today {
 ///
 /// This is what a part is handed where the old code holds a `CityMap`. It is as small as two references, so it is
 /// passed by value, and it is never kept: no type of a part has a lifetime.
+///
+/// **What an authored scene shows of the ground is the map's to say**, so the same day is read over the whole city through
+/// `CityMap::whole_city()` and over the scene through the map that shows it.
 #[derive(Clone, Copy, Debug)]
 pub struct CityNow<'a> {
     pub map: &'a CityMap,
     pub today: &'a Today,
 }
 
+impl<'a> CityNow<'a> {
+    /// Every tile of a given type, as `tile_at()` answers it. Cached, since the scheduler samples these every day; each
+    /// writer of the tiles drops the lists, and what a scene shows has lists of its own.
+    pub fn tiles_of_type(&self, kind: TileType) -> &'a [Cell] {
+        let CityNow { map, today } = *self;
+        let lists = &today.tiles_by_type[usize::from(map.shows_a_part())];
+        lists[kind as usize].get_or_init(|| {
+            (0..today.tiles.len())
+                .map(|index| cell_at(today.size, index))
+                .filter(|tile| map.tile_shown(&today.tiles, *tile) == kind)
+                .collect()
+        })
+    }
+}
+
 impl CityNow<'_> {
+    /// Every tile's type as `tile_at()` answers it, a byte a tile, row by row (a tile's place is `y *
+    /// size_in_tiles().x + x`): what a whole-map reader that would ask `tile_at()` of every tile takes in one call.
+    /// A map answering as its own grid hands the grid; one showing a stretch or a recipe's rectangle only is asked
+    /// tile by tile, as the game asks it.
+    pub fn tile_types(&self) -> Vec<u8> {
+        let tiles = &self.today.tiles;
+        if !self.map.shows_a_part() {
+            return tiles.clone();
+        }
+        (0..tiles.len())
+            .map(|index| self.tile_at(cell_at(self.today.size, index)) as u8)
+            .collect()
+    }
+
     /// Whether `tile` is ground an authored stretch cut off: walkable in the city, void in the scene, which is the end of
-    /// one of its streets rather than a wall. False where no scene lays a stretch.
+    /// one of its streets rather than a wall. False where no scene's stretch is shown.
     pub fn is_cut_off(&self, tile: Cell) -> bool {
         let today = self.today;
-        today.edges.stretch.as_ref().is_some_and(|stretch| {
-            in_bounds(today.size, tile)
-                && !stretch.has(&tile)
-                && Tile::is_walkable(type_of(today.tiles[index_of(today.size, tile)]))
-        })
+        self.map.is_void(tile)
+            && in_bounds(today.size, tile)
+            && Tile::is_walkable(type_of(today.tiles[index_of(today.size, tile)]))
     }
 
     /// Today's calm ground as areas, each with its ground and the streets it is entered from, in the order of
@@ -733,9 +686,7 @@ impl CityNow<'_> {
     }
 
     pub fn tile_at(&self, tile: Cell) -> TileType {
-        self.today
-            .edges
-            .tile_at(&self.today.tiles, self.today.size, tile)
+        self.map.tile_shown(&self.today.tiles, tile)
     }
 
     /// Walkable *and* open: what the player can actually use today. Anything choosing a place to put something — an
@@ -1049,6 +1000,15 @@ impl WorldMap for CityNow<'_> {
 
     fn walkable_lut(&self) -> &[u8] {
         &Tile::WALKABLE
+    }
+
+    /// The day's record, and outside an authored scene's stretch everything, for a mover the ground stops.
+    fn ground_for(&self, mover: Mover) -> Vec<i32> {
+        let mut ground = ground_of_the_record(self, mover);
+        if mover.is_blocked_by(Mover::GROUND) {
+            self.map.shut_the_void(&mut ground);
+        }
+        ground
     }
 
     fn ground_lets(&self, tile: Cell, layers: i64) -> bool {

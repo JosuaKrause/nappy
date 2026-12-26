@@ -1,9 +1,10 @@
 extends RefCounted
-## What the game asks of a made city's map (`CityMap`, `WorldMap`), for `game/crates/facts/tests/old_game/the_city.rs`. Asked by
-## `cities.gd`; every question's name ends with the city's seed.
+## What the game asks of a made city's map (`CityMap`, `WorldMap`), for `game/crates/facts/tests/old_game/the_city.rs` and
+## `the_scenes.rs`. Asked by `cities.gd`, where every question's name ends with the city's seed, and by `scenes.gd`, where
+## it ends with the scene and the state it is asked in.
 ##
-## The day's record of the ground is filled by hand before the last questions: tiles that a soft seal, a closure and bodies
-## shut, drawn like every other input.
+## The day's record of the ground is filled by hand before the last questions: tiles that a soft seal and bodies shut, drawn
+## like every other input. No street is closed here: closed ground is asked by the proof of the closures.
 
 const Asking := preload("../base/asking.gd")
 const Inputs := Asking.Inputs
@@ -12,13 +13,14 @@ const Answers := Asking.Answers
 const _NOWHERE := Vector3i(-99, -99, -99)
 
 
-func ask_all(asking: Asking, map: CityMap, seed_value: int) -> void:
+func ask_all(asking: Asking, map: CityMap, label: String) -> void:
 	var ask := func(name: String, question: Callable, rarer := 1) -> void:
-		asking.ask("%s %d" % [name, seed_value], question.bind(map), rarer)
+		asking.ask("%s %s" % [name, label], question.bind(map), rarer)
 	# What draws no input is asked once.
 	var ask_once := func(name: String, question: Callable) -> void:
-		asking.ask("%s %d" % [name, seed_value], question.bind(map), 1000000, 1)
+		asking.ask("%s %s" % [name, label], question.bind(map), 1000000, 1)
 	ask_once.call("the whole city", _whole)
+	ask_once.call("the tutorial's ground", _tutorial)
 	ask.call("a tile", _tile)
 	ask.call("a block", _block, 10)
 	ask_once.call("a park", _park)
@@ -29,21 +31,87 @@ func ask_all(asking: Asking, map: CityMap, seed_value: int) -> void:
 	ask.call("a body on the main road", _body)
 	ask.call("a wall between", _wall)
 	ask.call("a line", _line)
-	_fill_the_day(map, seed_value)
+	_fill_the_day(map, label)
 	ask.call("a line today", _line)
 	ask.call("a tile today", _tile_today)
 	ask_once.call("the ground today", _ground_today)
 
 
-## The ground of day 13, when the arcs of its blocks are far on.
-func ask_of_a_later_day(asking: Asking, map: CityMap, seed_value: int) -> void:
+## What an authored scene makes of the ground, one tile after another and all of it. `is_laid` where no day has painted the
+## map, so that its chalk marks are those of the city as laid: a day's are asked by the proof of the streets.
+func ask_of_a_scene(asking: Asking, map: CityMap, label: String, is_laid: bool) -> void:
+	asking.ask("a tile of the scene %s" % label, _scene_tile.bind(map))
+	asking.ask("the ground of the scene %s" % label, _scene_ground.bind(map, is_laid), 1000000, 1)
+
+
+func _scene_tile(i: Inputs, o: Answers, map: CityMap) -> void:
+	var tile := _any_tile(i, map)
+	o.whole(map.tile_at(tile))
+	# A map without one cannot be asked whether a tile is in its stretch: nobody does.
+	o.yes(map.has_stretch() and map.in_stretch(tile))
+	o.yes(map.is_void(tile))
+	o.yes(map.is_cut_off(tile))
+	o.yes(map.is_open(tile))
+	o.whole(map.tile_type_at_world(map.tile_to_world(tile)))
+
+
+func _scene_ground(_i: Inputs, o: Answers, map: CityMap, is_laid: bool) -> void:
+	o.yes(map.has_stretch())
+	_digest(o, Array(map.tile_types()))
+	for type: GameEnums.TileType in GameEnums.TileType.values():
+		_digest_of_cells(o, map.tiles_of_type(type))
+	_digest_of_cells(o, map.calm_tiles())
+	_digest(o, Array(map.walk_tiles()))
+	_digest(o, Array(map.walk_field(map.world_to_tile(map.doorstep_world_position()))))
+	for mover in _movers():
+		_digest(o, Array(map.ground_for(mover)))
+	if is_laid:
+		_cells(o, map.chalk_marks().tiles())
+
+
+## A long list as its length and one number that goes over all of it, in 64 bits that wrap.
+func _digest(o: Answers, numbers: Array) -> void:
+	var sum := 0
+	for number: int in numbers:
+		sum = sum * 1000003 + number
+	o.whole(numbers.size())
+	o.whole(sum)
+
+
+func _digest_of_cells(o: Answers, tiles: Array) -> void:
+	var numbers := []
+	for tile: Vector2i in tiles:
+		numbers.append(tile.y * 1000 + tile.x)
+	_digest(o, numbers)
+
+
+func _digest_of_streets(o: Answers, segments: Array[StreetNetwork.Segment]) -> void:
+	var numbers := []
+	for segment in segments:
+		var key := segment.key()
+		numbers.append((key.y * 1000 + key.x) * 2 + key.z)
+	_digest(o, numbers)
+
+
+## The ground as a new day finds it: no body, no seal and no hold.
+func empty_the_day(map: CityMap) -> void:
 	map.clear_day_obstructions()
 	map.clear_day_soft_seals()
 	map.clear_day_holds()
+
+
+## Paints `map` as `day` has it when the arcs of its blocks were told of each day before.
+func paint_the_day(map: CityMap, day: int) -> void:
+	empty_the_day(map)
 	var state := CityState.new()
-	for day in range(1, 14):
-		state.begin_day(map.plans_by_block(), day)
+	for each in range(1, day + 1):
+		state.begin_day(map.plans_by_block(), each)
 	map.repaint(state)
+
+
+## The ground of day 13, when the arcs of its blocks are far on.
+func ask_of_a_later_day(asking: Asking, map: CityMap, seed_value: int) -> void:
+	paint_the_day(map, 13)
 	asking.ask("a tile %d" % seed_value, _tile.bind(map))
 	asking.ask("a wall between %d" % seed_value, _wall.bind(map))
 
@@ -83,16 +151,27 @@ func _whole(_i: Inputs, o: Answers, map: CityMap) -> void:
 	o.whole(map.least_building_rows())
 	o.cell(CityGenerator.swing_park(map))
 	o.places(PackedVector2Array(map.post_positions()))
-	_cells(o, map.post_tiles().keys())
+	_digest_of_cells(o, map.post_tiles().keys())
 	o.places(MastSites.possible_door_points(map))
-	for segment in RegionPlanner.boundary_segments(map):
-		_key(o, segment)
-	for segment in map.street_segments():
-		_key(o, segment)
-	for node in range(-1, StreetNetwork.node_total() + 1):
-		o.whole(map.region_of_node(node))
+	_digest_of_streets(o, RegionPlanner.boundary_segments(map))
+	_digest_of_streets(o, map.street_segments())
+	_digest(o, range(-1, StreetNetwork.node_total() + 1).map(map.region_of_node))
 	for type: GameEnums.TileType in [GameEnums.TileType.ALLEY, GameEnums.TileType.CROSSING, GameEnums.TileType.HOME]:
-		_cells(o, map.tiles_of_type(type))
+		_digest_of_cells(o, map.tiles_of_type(type))
+
+
+func _tutorial(_i: Inputs, o: Answers, map: CityMap) -> void:
+	var ground := map.tutorial_ground()
+	o.yes(ground != null)
+	if ground == null:
+		return
+	_cells(o, ground.park_blocks())
+	_cells(o, ground.plain_blocks())
+	for key in ground.marked_streets():
+		o.cell(Vector2i(key.x, key.y))
+		o.whole(key.z)
+	for rect in ground.paving_kept_off():
+		_cell_rect(o, rect)
 
 
 func _any_tile(i: Inputs, map: CityMap) -> Vector2i:
@@ -261,8 +340,8 @@ func _line(i: Inputs, o: Answers, map: CityMap) -> void:
 
 
 ## Shuts ground for the day: small patches of a soft seal and of bodies, one in six of which gives way.
-func _fill_the_day(map: CityMap, seed_value: int) -> void:
-	var i := Inputs.new("the day %d" % seed_value)
+func _fill_the_day(map: CityMap, label: String) -> void:
+	var i := Inputs.new("the day %s" % label)
 	for _patch in 400:
 		for tile in _patch_of(i, map):
 			map.seal_soft_tile(tile)
@@ -288,8 +367,8 @@ func _tile_today(i: Inputs, o: Answers, map: CityMap) -> void:
 
 
 func _ground_today(_i: Inputs, o: Answers, map: CityMap) -> void:
-	_cells(o, map.obstructed_tiles().keys())
-	_cells(o, map.tiles_shut_to(Mover.TODAY).keys())
+	_digest_of_cells(o, map.obstructed_tiles().keys())
+	_digest_of_cells(o, map.tiles_shut_to(Mover.TODAY).keys())
 	for mover in _movers():
 		var ground := map.ground_for(mover)
 		o.whole(ground.size())

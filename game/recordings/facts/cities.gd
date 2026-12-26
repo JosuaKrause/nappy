@@ -20,7 +20,7 @@ func record(folder: String, is_large: bool) -> void:
 		var map := writer.made(seed_value)
 		writer.keep(map, seed_value, folder)
 		list.store_line("%d %s" % [seed_value, writer.sizes_of(seed_value)])
-		questions.ask_all(asking, map, seed_value)
+		questions.ask_all(asking, map, str(seed_value))
 		questions.ask_of_a_later_day(later, map, seed_value)
 	list.close()
 	asking.close()

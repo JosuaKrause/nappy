@@ -66,6 +66,12 @@ fn a_fault_in_a_file_is_refused_where_it_is() {
         (&["seed"], text("7"), "value.seed", "no whole number"),
         (&["size"], wholes(&[4]), "value.size", "not 2 numbers"),
         (
+            &["size"],
+            wholes(&[4, 4]),
+            "value.size",
+            "a city of another size",
+        ),
+        (
             &["home_rect"],
             wholes(&[1, 2, 3]),
             "value.home_rect",
@@ -257,4 +263,21 @@ fn a_fixture_of_every_kind_and_of_either_side_goes_through_a_file() {
         };
         assert_eq!(map.fixtures().of_kind(kind).len(), many, "{kind:?}");
     }
+}
+
+/// The lessons of day 1 are laid round her home and by the main road, which a file holds, and are no part of it themselves.
+#[test]
+fn the_tutorials_ground_is_made_again_from_what_the_file_holds() {
+    let lattice = lattice();
+    let (home, main_road, seed) = (Cell::new(4, 5), 6, 31);
+    let mut city = a_city();
+    city.generated_from(seed);
+    city.record_home_block(home);
+    city.lay_main_road(main_road);
+    let map = read(&city.finish().to_json()).expect("it is well written");
+    let streets = |ground: &TutorialGround| ground.marked_streets();
+    let read = streets(map.tutorial_ground().expect("a run's city has one"));
+    let made = |home: Cell| streets(&TutorialGround::for_city(main_road, seed, home, &lattice));
+    assert_eq!(read, made(home));
+    assert_ne!(read, made(Cell::ZERO));
 }

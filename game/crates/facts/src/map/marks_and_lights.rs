@@ -115,7 +115,7 @@ impl ChalkMarks {
         let mut by_mouth = OrderedMap::new();
         let mut set = CellSet::new();
         let mut pictures = Vec::new();
-        for &mouth in now.today.tiles_of_type(TileType::Alley) {
+        for &mouth in now.tiles_of_type(TileType::Alley) {
             if !is_a_mouth(now, mouth) {
                 continue;
             }

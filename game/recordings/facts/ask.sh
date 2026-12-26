@@ -19,7 +19,7 @@ root="$(cd "$here/../../.." && pwd)"
 small="$root/game/crates/facts/tests/old_game/answers"
 
 # Each is a script beside this one that says what it asks.
-subjects=(places cities streets routes days blocks plans plan_rules run)
+subjects=(places cities scenes streets routes days blocks plans plan_rules run)
 
 usage() { sed -n '2,15s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 

@@ -29,30 +29,35 @@ fn a_city_comes_back_as_it_was_read() {
 fn a_city_answers_as_the_old_game_does() {
     let mut asking = Asking::of("cities");
     for city in cities("cities.list") {
-        let map = &city.map;
-        let mut ask = |name: &str, question: &dyn Fn(&mut Inputs, &mut Answers)| {
-            asking.ask(&format!("{name} {}", city.seed), question);
-        };
-        let mut today = Today::new(map);
-        let now = CityNow { map, today: &today };
-        ask("the whole city", &|_, o| whole(o, &now));
-        ask("a tile", &|i, o| tile(i, o, &now));
-        ask("a block", &|i, o| block(i, o, map));
-        ask("a park", &|_, o| park(o, map));
-        ask("a calm edge", &|_, o| calm_edge(o, map));
-        ask("a street", &|i, o| street(i, o, map));
-        ask("a kind of street", &|i, o| kind(i, o, map));
-        ask("a place", &|i, o| place(i, o, &now));
-        ask("a body on the main road", &|i, o| body(i, o, map));
-        ask("a wall between", &|i, o| wall(i, o, &now));
-        ask("a line", &|i, o| line(i, o, &now));
-        fill_the_day(&mut today, map, city.seed);
-        let now = CityNow { map, today: &today };
-        ask("a line today", &|i, o| line(i, o, &now));
-        ask("a tile today", &|i, o| tile_today(i, o, &now));
-        ask("the ground today", &|_, o| ground_today(o, &now));
+        let label = city.seed.to_string();
+        ask_all(&mut asking, &city.map, Today::new(&city.map), &label);
     }
     asking.finish();
+}
+
+/// Every question of `city_questions.gd`, asked of `map` on `today`, on which nothing stands yet.
+pub fn ask_all(asking: &mut Asking, map: &CityMap, mut today: Today, label: &str) {
+    let mut ask = |name: &str, question: &dyn Fn(&mut Inputs, &mut Answers)| {
+        asking.ask(&format!("{name} {label}"), question);
+    };
+    let now = CityNow { map, today: &today };
+    ask("the whole city", &|_, o| whole(o, &now));
+    ask("the tutorial's ground", &|_, o| tutorial(o, map));
+    ask("a tile", &|i, o| tile(i, o, &now));
+    ask("a block", &|i, o| block(i, o, map));
+    ask("a park", &|_, o| park(o, map));
+    ask("a calm edge", &|_, o| calm_edge(o, map));
+    ask("a street", &|i, o| street(i, o, map));
+    ask("a kind of street", &|i, o| kind(i, o, map));
+    ask("a place", &|i, o| place(i, o, &now));
+    ask("a body on the main road", &|i, o| body(i, o, map));
+    ask("a wall between", &|i, o| wall(i, o, &now));
+    ask("a line", &|i, o| line(i, o, &now));
+    fill_the_day(&mut today, map, label);
+    let now = CityNow { map, today: &today };
+    ask("a line today", &|i, o| line(i, o, &now));
+    ask("a tile today", &|i, o| tile_today(i, o, &now));
+    ask("the ground today", &|_, o| ground_today(o, &now));
 }
 
 /// The old game's map was painted for day 13 before these were asked; here it is the map of the first day.
@@ -73,11 +78,39 @@ fn no_later_day_moves_what_the_map_says_of_the_ground() {
     asking.finish();
 }
 
-fn cells<'a>(o: &mut Answers, tiles: impl ExactSizeIterator<Item = &'a Cell>) {
+pub fn cells<'a>(o: &mut Answers, tiles: impl ExactSizeIterator<Item = &'a Cell>) {
     o.whole(tiles.len() as i64);
     for tile in tiles {
         o.cell(*tile);
     }
+}
+
+/// A long list as its length and one number that goes over all of it, in 64 bits that wrap.
+pub fn digest(o: &mut Answers, numbers: impl Iterator<Item = i64>) {
+    let (mut count, mut sum) = (0, 0_i64);
+    for number in numbers {
+        count += 1;
+        sum = sum.wrapping_mul(1_000_003).wrapping_add(number);
+    }
+    o.whole(count);
+    o.whole(sum);
+}
+
+pub fn digest_of_cells<'a>(o: &mut Answers, tiles: impl Iterator<Item = &'a Cell>) {
+    digest(
+        o,
+        tiles.map(|tile| i64::from(tile.y) * 1000 + i64::from(tile.x)),
+    );
+}
+
+fn digest_of_streets<'a>(o: &mut Answers, segments: impl Iterator<Item = &'a Segment>) {
+    digest(
+        o,
+        segments.map(|segment| {
+            let StreetId { junction, runs_up } = segment.key();
+            (i64::from(junction.y) * 1000 + i64::from(junction.x)) * 2 + i64::from(runs_up)
+        }),
+    );
 }
 
 fn cell_rect(o: &mut Answers, rect: CellRect) {
@@ -118,23 +151,35 @@ fn whole(o: &mut Answers, now: &CityNow) {
     o.whole(map.least_building_rows());
     o.cell(map.swing_park().unwrap_or(Cell::new(-1, -1)));
     o.places(&map.post_positions());
-    cells(o, map.post_tiles().iter());
+    digest_of_cells(o, map.post_tiles().iter());
     o.places(&map.possible_door_points());
-    for segment in map.boundary_segments() {
-        key(o, Some(segment));
-    }
-    for segment in map.street_segments() {
-        key(o, Some(&segment));
-    }
-    for node in -1..=StreetNetwork::node_total() {
-        o.whole(map.region_of_node(node));
-    }
+    digest_of_streets(o, map.boundary_segments().into_iter());
+    digest_of_streets(o, map.street_segments().iter());
+    digest(
+        o,
+        (-1..=StreetNetwork::node_total()).map(|node| map.region_of_node(node)),
+    );
     for kind in [TileType::Alley, TileType::Crossing, TileType::Home] {
-        cells(o, map.laid_tiles_of_type(kind).iter());
+        digest_of_cells(o, map.laid_tiles_of_type(kind).iter());
     }
 }
 
-fn any_tile(i: &mut Inputs, map: &CityMap) -> Cell {
+fn tutorial(o: &mut Answers, map: &CityMap) {
+    let ground = map.tutorial_ground();
+    o.yes(ground.is_some());
+    let Some(ground) = ground else { return };
+    cells(o, ground.park_blocks().iter());
+    cells(o, ground.plain_blocks().iter());
+    for StreetId { junction, runs_up } in ground.marked_streets() {
+        o.cell(junction);
+        o.whole(runs_up.into());
+    }
+    for rect in ground.paving_kept_off() {
+        cell_rect(o, rect);
+    }
+}
+
+pub fn any_tile(i: &mut Inputs, map: &CityMap) -> Cell {
     let size = map.size_in_tiles();
     let x = i.whole(-3, i64::from(size.x) + 2) as i32;
     Cell::new(x, i.whole(-3, i64::from(size.y) + 2) as i32)
@@ -289,7 +334,7 @@ fn wall(i: &mut Inputs, o: &mut Answers, now: &CityNow) {
     o.yes(now.wall_between(from, to, depth, thin));
 }
 
-fn movers() -> [Mover; 7] {
+pub fn movers() -> [Mover; 7] {
     [
         Mover::lattice(),
         Mover::ground(),
@@ -314,8 +359,8 @@ fn line(i: &mut Inputs, o: &mut Answers, now: &CityNow) {
     }
 }
 
-fn fill_the_day(today: &mut Today, map: &CityMap, seed: i64) {
-    let mut i = Inputs::of(&format!("the day {seed}"));
+fn fill_the_day(today: &mut Today, map: &CityMap, label: &str) {
+    let mut i = Inputs::of(&format!("the day {label}"));
     for _ in 0..400 {
         for tile in patch(&mut i, map) {
             today.seal_soft_tile(tile);
@@ -346,8 +391,8 @@ fn tile_today(i: &mut Inputs, o: &mut Answers, now: &CityNow) {
 }
 
 fn ground_today(o: &mut Answers, now: &CityNow) {
-    cells(o, now.obstructed_tiles().keys());
-    cells(o, now.tiles_shut_to(Mover::TODAY).iter());
+    digest_of_cells(o, now.obstructed_tiles().keys());
+    digest_of_cells(o, now.tiles_shut_to(Mover::TODAY).iter());
     for mover in movers() {
         let ground = now.ground_for(mover);
         let is_shut = |cell: &i32| *cell == facts::BLOCKED;
