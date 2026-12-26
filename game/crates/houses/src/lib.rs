@@ -14,6 +14,8 @@ mod house;
 mod houses;
 mod kept;
 mod laid;
+#[cfg(test)]
+mod old_answers;
 mod put_up;
 mod roof_outlines;
 mod roof_units;

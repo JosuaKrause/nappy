@@ -122,7 +122,8 @@ fn reduced(places: Vec<Vec2>, slack: f32) -> Vec<Vec2> {
     kept
 }
 
-/// The line through `places` with every place left out that lies within `slack` of the ones kept round it.
+/// The line through `places` with every place left out that lies within `slack` of the ones kept round it. The farthest place
+/// begins the second half and is no end of the first, so the place before it is kept too: the engine's own way.
 fn straightened(places: &[Vec2], slack: f32) -> Vec<Vec2> {
     if places.len() < 3 {
         return places.to_vec();
@@ -138,8 +139,7 @@ fn straightened(places: &[Vec2], slack: f32) -> Vec<Vec2> {
     if most <= slack {
         return vec![first, last];
     }
-    let mut kept = straightened(&places[..=line], slack);
-    kept.pop();
+    let mut kept = straightened(&places[..line], slack);
     kept.extend(straightened(&places[line..], slack));
     kept
 }

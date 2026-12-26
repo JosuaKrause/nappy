@@ -4,6 +4,7 @@
 mod trace;
 
 use super::{RoofSilhouettes, traced_pictures};
+use crate::old_answers as old;
 use crate::roof_units::STATION_STACK;
 use base::{Json, OrderedMap, Rect, Vec2};
 use paint::{RoofOutlines, Shade};
@@ -41,6 +42,18 @@ fn table(outline: &str) -> (Json, PictureSizes) {
     let text = format!("{{\"roof_outlines\": {{{}}}}}", lines.join(", "));
     let file = Json::parse(&text).expect("the test's own table");
     (file, PictureSizes::new(sizes, OrderedMap::new()))
+}
+
+/// The px of a picture that are more than half opaque, read from its own file.
+fn solid_px_of(name: &str) -> Solid {
+    let picture = drawn_art::picture(name);
+    let (wide, high) = (picture.width(), picture.height());
+    let px = (0..high).flat_map(|y| (0..wide).map(move |x| (x, y)));
+    Solid {
+        wide: wide as i32,
+        high: high as i32,
+        is_solid: px.map(|(x, y)| picture.alpha(x, y) > SOLID).collect(),
+    }
 }
 
 fn bounds(shade: &Shade) -> Rect {
@@ -119,15 +132,8 @@ fn two_patches_have_an_outline_each_and_a_slant_is_straightened() {
 fn every_picture_of_a_roofs_equipment_throws_a_shadow_to_its_south_west() {
     let mut outlines = OrderedMap::new();
     for name in traced_pictures().filter(|name| *name != STATION_STACK) {
-        let picture = drawn_art::picture(name);
-        let (wide, high) = (picture.width(), picture.height());
-        let px = (0..high).flat_map(|y| (0..wide).map(move |x| (x, y)));
-        let solid = Solid {
-            wide: wide as i32,
-            high: high as i32,
-            is_solid: px.map(|(x, y)| picture.alpha(x, y) > SOLID).collect(),
-        };
-        let foot = Vec2::new(wide as f64 * 0.5, high as f64);
+        let solid = solid_px_of(name);
+        let foot = Vec2::new(f64::from(solid.wide) * 0.5, f64::from(solid.high));
         let about_its_foot = |outline: Vec<Vec2>| outline.iter().map(|at| *at - foot).collect();
         let found: Vec<Vec<Vec2>> = solid
             .outlines(SLACK)
@@ -146,5 +152,62 @@ fn every_picture_of_a_roofs_equipment_throws_a_shadow_to_its_south_west() {
             "{name} falls to the west: {on:?}"
         );
         assert!(on.end().y() > 0.0, "{name} falls to the south: {on:?}");
+    }
+}
+
+/// The outlines the engine traced, by picture, as numbers in their written form: `game/recordings/houses/outlines.gd`.
+fn traced_by_the_engine() -> OrderedMap<String, String> {
+    let lines = old::lines_of("outlines.txt").expect("every set has the outlines");
+    let mut found = OrderedMap::new();
+    for line in lines.iter().filter(|line| line.starts_with("outline ")) {
+        let words: Vec<&str> = line.split(' ').collect();
+        found.insert(words[1].to_owned(), words[3].to_owned());
+    }
+    found
+}
+
+/// The stack is a drawing whose px only the engine's own reader of drawings gives, so its outline is not traced here.
+#[test]
+fn a_pictures_outline_is_the_one_the_engine_traces() {
+    let engine = traced_by_the_engine();
+    for name in traced_pictures().filter(|name| *name != STATION_STACK) {
+        let mine: Vec<String> = solid_px_of(name)
+            .outlines(SLACK)
+            .iter()
+            .map(|outline| {
+                let numbers = outline.iter().flat_map(|at| [at.x, at.y]);
+                let numbers: Vec<String> = numbers.map(|number| number.to_string()).collect();
+                numbers.join(",")
+            })
+            .collect();
+        assert_eq!(
+            engine.get(&name.to_owned()),
+            Some(&mine.join(";")),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn each_thing_on_a_roof_throws_the_old_games_shadow() {
+    let records: Vec<String> = traced_by_the_engine()
+        .iter()
+        .map(|(name, outlines)| format!("\"{name}\": [[{}]]", outlines.replace(';', "],[")))
+        .collect();
+    let table = format!("{{\"roof_outlines\": {{{}}}}}", records.join(", "));
+    let table = Json::parse(&table).expect("the engine's outlines as the bake writes them");
+    let read = RoofSilhouettes::read(&table, &old::sizes()).expect("a whole table");
+    let lines = old::lines_of("outlines.txt").expect("every set has the outlines");
+    let thrown: Vec<&String> = lines
+        .iter()
+        .filter(|it| it.starts_with("thrown "))
+        .collect();
+    assert_eq!(thrown.len(), traced_pictures().count() + 16);
+    for line in thrown {
+        let words: Vec<&str> = line.split(' ').collect();
+        let links = u32::try_from(old::whole(words[3])).ok();
+        let shade = read.shadow_of(words[1], old::long(words[2]), links);
+        let mine: Vec<String> = shade.0.iter().map(|one| old::of_places(one)).collect();
+        assert_eq!(words[4], mine.join(";"), "{} {}", words[1], words[3]);
     }
 }

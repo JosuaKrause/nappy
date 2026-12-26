@@ -470,4 +470,6 @@ impl Pasting for Houses {
 }
 
 #[cfg(test)]
+mod old_game;
+#[cfg(test)]
 mod tests;
