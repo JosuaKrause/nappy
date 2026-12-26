@@ -6,7 +6,6 @@
 //! crowd is and what the keeper does with one is in the traits [`crate::LaneBody`] and [`crate::CrowdBody`].
 
 use crate::{CarId, CrowdId, HerCrossing, HerOnTheStreet, WalkerId};
-use base::floats::{clampf, maxf, minf, move_toward};
 use base::{Cell, Color, HerGround, Random, Rect, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
@@ -560,9 +559,10 @@ impl Berth {
             self.slant = 0.0;
             return;
         }
-        let wanted = clampf(left / Self::STRAIGHTENS_WITHIN, -1.0, 1.0) * Self::SLANTS;
-        self.slant = move_toward(self.slant, wanted, Self::STEERS * travel);
-        self.over = maxf(0.0, self.over + self.slant * travel);
+        let wanted =
+            base::floats::clampf(left / Self::STRAIGHTENS_WITHIN, -1.0, 1.0) * Self::SLANTS;
+        self.slant = base::floats::move_toward(self.slant, wanted, Self::STEERS * travel);
+        self.over = base::floats::maxf(0.0, self.over + self.slant * travel);
     }
     /// How far over it is `travel` px further on, by the four parts the way is laid in.
     pub fn over_after(&self, travel: f64) -> f64 {
@@ -583,8 +583,8 @@ impl Berth {
         let mut on = 0.0;
         let mut index = (way.length() / Self::LAID_EVERY) as usize;
         while index + 1 < count && on <= length {
-            let part = minf(Self::LAID_EVERY, length - on);
-            let over = minf(f64::from(places[index]), f64::from(places[index + 1]));
+            let part = base::floats::minf(Self::LAID_EVERY, length - on);
+            let over = base::floats::minf(f64::from(places[index]), f64::from(places[index + 1]));
             way.goes_straight(from + heading * on + toward * over, heading, part);
             on += Self::LAID_EVERY;
             index += 1;
@@ -598,7 +598,7 @@ impl Berth {
     /// that lane.
     pub fn spare_in(lane: &StreetLane, half_wide: f64) -> f64 {
         let band = lane.band();
-        maxf(
+        base::floats::maxf(
             0.0,
             (band.y() - band.x()) * 0.5 - half_wide - Self::OFF_THE_MIDDLE,
         )
