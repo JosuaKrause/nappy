@@ -400,7 +400,7 @@ jobs:
         run: |
           set -euo pipefail
           args=(--release build/release --main build/main --main-build "$MAIN_BUILD"
-            --social-card art/social-card.png --out build/site)
+            --trial trials/rust-and-typescript/built --social-card art/social-card.png --out build/site)
           if [[ "$ROOT_MOVED" == true ]]; then
             args+=(--root-moved)
           fi

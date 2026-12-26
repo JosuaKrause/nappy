@@ -31,6 +31,10 @@ the root, anything but a success lays the root's release out alone, `rc/` forwar
 and the notice printed says so (the deploy puts it in the job's summary). On any other push the root
 is the one already live, so the assembly refuses, nothing new is published, and the live site,
 its `/rc/` the last build of main that worked, stays as it was.
+
+**A trial's built pages go under `rc/trial/`** (`--trial`, `trials/rust-and-typescript/built`), a test page
+of its own that the game's pages neither name nor need. Pages that are missing or cannot be laid out are
+left out with a notice: a failed trial never holds the game back.
 """
 
 from __future__ import annotations
@@ -42,6 +46,7 @@ import sys
 from pathlib import Path
 
 MAIN_DIR = "rc"
+TRIAL_DIR = "trial"
 
 # Put first in the root page's <head>: a page asked for ?rc=1 goes to the candidate at once.
 ROOT_FORWARD = (
@@ -126,6 +131,21 @@ def assemble(release: Path, main: Path | None, social_card: Path, out: Path) -> 
         (out / MAIN_DIR / "index.html").write_text(EMPTY_CANDIDATE_PAGE, encoding="utf-8")
 
 
+def lay_out_the_trial(trial: Path, out: Path) -> str | None:
+    """Lays the trial's pages beside main's, or says why not; nothing here stops the deploy."""
+    target = out / MAIN_DIR / TRIAL_DIR
+    if not (trial / "index.html").is_file():
+        return f"The trial's pages are left out: {trial} has no index.html."
+    if target.exists():
+        return f"The trial's pages are left out: the build of main has a {TRIAL_DIR}/ of its own."
+    try:
+        shutil.copytree(trial, target)
+    except (OSError, shutil.Error) as error:
+        shutil.rmtree(target, ignore_errors=True)
+        return f"The trial's pages are left out: {error}"
+    return None
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="tools/assemble-site.py",
@@ -160,6 +180,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="this push changed the root's release; a failed build of main then publishes the root alone"
         " rather than refusing",
     )
+    parser.add_argument(
+        "--trial",
+        type=Path,
+        metavar="DIR",
+        help=f"a trial's built pages, for {MAIN_DIR}/{TRIAL_DIR}/; left out with a notice when they cannot be laid out",
+    )
     return parser.parse_args(argv)
 
 
@@ -171,6 +197,10 @@ def main(argv: list[str]) -> int:
     except AssembleError as error:
         print(f"refusing: {error}", file=sys.stderr)
         return 1
+    if args.trial is not None and main_export is not None:
+        trial_notice = lay_out_the_trial(args.trial, args.out)
+        if trial_notice:
+            print(trial_notice)
     published = f"{main_export} under {MAIN_DIR}/" if main_export else f"no build of main ({MAIN_DIR}/ forwards)"
     print(f"assembled {args.out}: {args.release} at the root, {published}")
     if notice:

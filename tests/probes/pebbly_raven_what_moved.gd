@@ -22,7 +22,7 @@ func run(t: TestRunner) -> void:
 			for thing in things.others():
 				found.append("%s %s" % [thing.thing(), thing.at()])
 			for tree in things.trees():
-				found.append("tree %s %s" % [tree.at(), tree.kind()])
+				found.append("tree %s %s" % [tree.at(), tree.thing()])
 			for one in found:
 				print("WM %d %s %s %s" % [number, block, size, one])
 	t.check(true, "printed")

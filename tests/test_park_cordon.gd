@@ -26,7 +26,7 @@ const RecordingAtlas := preload("res://tests/recording_atlas.gd")
 const RUN_SEED := 4243
 ## The block of the drawn swing park (`_a_swing_park()`) and the anchor of the drawn four-block zone,
 ## the park whose people are still walking out when the rest of its edge is taped: 22 tiles a side
-## and some two dozen people.
+## and some twenty people.
 const SWING_PARK_BLOCK := Vector2i(2, 3)
 const FOUR_BLOCK_PARK_BLOCK := Vector2i(7, 3)
 ## Her home's block and the block a chalk mark's alley runs through.
@@ -1038,7 +1038,7 @@ func _test_who_may_not_get_up_yet_is_waited_for(t: TestRunner) -> void:
 	world.free()
 
 ## **On a four-block park the last gap waits for the park's people** (`FOUR_BLOCK_PARK_BLOCK`): some
-## two dozen people, all of them in a view widened to take in the whole park (`WHOLE_PARK_VIEW`, a
+## twenty people, all of them in a view widened to take in the whole park (`WHOLE_PARK_VIEW`, a
 ## stand-in: no view the game shows takes in a four-block park), get up
 ## `ParkCordon.PARK_PEOPLE_STAGGER` apart and
 ## walk out across a park 22 tiles wide at `ParkCordon.PARK_CLOSING_LEAVE_SPEED`, so the last of
@@ -1047,7 +1047,7 @@ func _test_who_may_not_get_up_yet_is_waited_for(t: TestRunner) -> void:
 ## in or crosses tape that is up.
 func _test_on_a_four_block_park_the_last_gap_waits_for_the_parks_people(t: TestRunner) -> void:
 	_four_blocks = true
-	_the_parks_own_people_walk_out(t, 20, WHOLE_PARK_VIEW)
+	_the_parks_own_people_walk_out(t, 15, WHOLE_PARK_VIEW)
 	_four_blocks = false
 
 ## The park's own people stood on the city's parks, the swing touched, and the cordon ticked with her

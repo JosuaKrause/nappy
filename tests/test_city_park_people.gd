@@ -130,7 +130,7 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 			% [crossing, pictures.size()])
 
 ## **A park stands what its one owner has, and no more** (`CityMap.park_furniture()`): a `ParkThing` at the place of each of its
-## things, and what stops her (`ParkFurniture.solids()`) is solid on the ground its foot covers, a tree and a lamp nowhere.
+## things, and what stops her (`ParkFurniture.solids()`) is solid on the ground its foot covers, a tree at its trunk, and a lamp nowhere.
 func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> void:
 	var parks := _dress(1)
 	var owed: Array[Vector2] = []
@@ -167,7 +167,7 @@ func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> voi
 	owed.sort()
 	stood.sort()
 	t.check(not owed.is_empty() and stood == owed, "each thing the map has in a park stands once (%d, owed %d)" % [stood.size(), owed.size()])
-	t.check(unlike == 0, "what is solid is so on its foot, a tree and a lamp nowhere (%d are not)" % unlike)
+	t.check(unlike == 0, "what is solid is so on its foot, a tree at its trunk and a lamp nowhere (%d are not)" % unlike)
 
 ## **What is too high to run over is on the map's record of solid bodies** once the parks have their people, and nothing else of a
 ## park is; asked again it is there once, so that the next day's clearing takes all of it.
