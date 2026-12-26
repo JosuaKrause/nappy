@@ -79,10 +79,20 @@ impl SolidThings for FakeSolidThings {
 
 /// Her slide, which the part `slide` implements and `her` is handed.
 pub trait Slide {
-    /// Moves her two circles from `from` by `by`, along whatever stands in the way.
-    fn slide(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid;
+    /// Moves her circle, [`base::tuning::PLAYER_BODY_RADIUS`] round `from`, by `by`, along whatever stands in the way, and
+    /// with it the stroller's, [`base::her_numbers::PRAM_BODY_RADIUS`] round this place beside hers, `None` while the baby
+    /// is on her arm and there is none. `along_from` is how far off straight into a wall the way has to be for her to go
+    /// along it rather than stand still, in radians: the world's ([`facts::WorldMap::goes_along_a_wall_from`]).
+    fn slide(
+        &self,
+        from: Vec2,
+        stroller: Option<Vec2>,
+        by: Vec2,
+        solid: &SolidNearHer,
+        along_from: f64,
+    ) -> Slid;
     /// Moves her by `by` until the first touch, as a shove does.
-    fn push(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid;
+    fn push(&self, from: Vec2, stroller: Option<Vec2>, by: Vec2, solid: &SolidNearHer) -> Slid;
 }
 
 /// Where a slide ended.
@@ -93,23 +103,31 @@ pub struct Slid {
     pub touched: Vec<SolidOf>,
 }
 
-/// A slide that goes the whole way or, where that ends in something solid, not at all, and then says what it touched.
+/// A slide that goes the whole way or, where she or the stroller would end in something solid, not at all, and then says
+/// what was touched.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FakeSlide;
 
 impl Slide for FakeSlide {
-    fn slide(&self, from: Vec2, _facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid {
+    fn slide(
+        &self,
+        from: Vec2,
+        stroller: Option<Vec2>,
+        by: Vec2,
+        solid: &SolidNearHer,
+        _along_from: f64,
+    ) -> Slid {
         let to = from + by;
         let touched: Vec<SolidOf> = solid
             .iter()
-            .filter(|thing| thing.holds(to))
+            .filter(|thing| thing.holds(to) || stroller.is_some_and(|off| thing.holds(to + off)))
             .map(|thing| thing.of)
             .collect();
         let to = if touched.is_empty() { to } else { from };
         Slid { to, touched }
     }
-    fn push(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid {
-        self.slide(from, facing, by, solid)
+    fn push(&self, from: Vec2, stroller: Option<Vec2>, by: Vec2, solid: &SolidNearHer) -> Slid {
+        self.slide(from, stroller, by, solid, 0.0)
     }
 }
 

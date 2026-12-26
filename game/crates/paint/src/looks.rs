@@ -145,11 +145,12 @@ impl RoofOutlines for FakeShades {
     }
 }
 
-/// What hangs over the street: a mark under it is raised to [`crate::Layer::Warning`], and one over a thing it hides
-/// whole is not drawn. Replaces `src/world/overhangs.gd`.
+/// What hangs over the street: a mark under it is raised to [`crate::Layer::Warning`], and one over a thing of which
+/// nothing is out of its dark yet is not drawn. The root lays the day's on the list before the looks draw
+/// ([`DrawList::lie_under`]), and a look that draws a mark asks the list for it. Replaces `src/world/overhangs.gd`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Overhangs {
-    /// The ground each lies over, and the part of it that hides what stands there whole.
+    /// The ground each lies over, and the part of it that is dark, with no size for none.
     pub areas: Vec<(Rect, Rect)>,
 }
 
@@ -159,18 +160,33 @@ impl Overhangs {
         self.areas.iter().any(|(over, _)| over.intersects(area))
     }
 
-    /// Whether a thing that draws on `area` is hidden whole.
-    pub fn hides(&self, area: Rect) -> bool {
+    /// Whether a thing is still in the dark whole. `foremost` is the place of its ground that is farthest down the picture,
+    /// where it would come out first.
+    pub fn hides(&self, foremost: Vec2) -> bool {
         self.areas
             .iter()
-            .any(|(_, dark)| dark.has_area() && dark.encloses(area))
+            .any(|(_, dark)| dark.has_area() && dark.has_point(foremost))
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::slice_feet;
-    use base::Vec2;
+    use super::{Overhangs, slice_feet};
+    use base::{Rect, Vec2};
+
+    #[test]
+    #[ignore = "runs once the bodies of base are in"]
+    fn a_thing_in_a_tunnel_has_its_mark_as_soon_as_its_foremost_edge_is_out_of_the_dark() {
+        let rect = |y, height| Rect::at(Vec2::new(0.0, y), Vec2::new(100.0, height));
+        let mut list = crate::DrawList::default();
+        list.lie_under(&Overhangs {
+            areas: vec![(rect(0.0, 60.0), rect(0.0, 40.0))],
+        });
+        assert!(list.overhangs().hides(Vec2::new(50.0, 39.0)));
+        assert!(!list.overhangs().hides(Vec2::new(50.0, 41.0)));
+        list.clear();
+        assert!(list.overhangs().covers(rect(50.0, 9.0)), "it stays there");
+    }
 
     #[test]
     fn slices_come_from_far_to_near_whichever_end_is_named_first() {

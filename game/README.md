@@ -10,6 +10,8 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
 - **Every other crate is a part.** It names contracts and no other part, in its code and in its tests, so that it is
   written and tested alone. `the-game`, the root, puts the parts together, and what plays the whole game
   (`rigs`, `scene-recipes`, `runner-and-comparer`) names it.
+- **`the-callers`** is no part: in its `tests/` stand the calls of the old scripts against the contracts, written before
+  the parts were. A change of a contract may give a line of it another name and takes none out.
 - What a crate holds is the first line of its `src/lib.rs`. All of them list all five contracts, so that nobody has
   to edit a manifest to use one.
 - A crate from outside stands in `Cargo.toml` in one version, and one crate alone may name it: `libm` and `indexmap`
